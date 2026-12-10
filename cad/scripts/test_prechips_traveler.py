@@ -133,17 +133,22 @@ def test_latest_release_renders_pro_then_hobby_then_prints_hobby_pdf(process, mo
 _WOOD_SHOP = '''[cutting_fluids.wood]
 materials = ["white-oak"]
 drill = "dry"
+[cutting_fluids.cast_iron]
+materials = ["gray-iron"]
+drill = "dry"
 '''
 
 
 @pytest.mark.parametrize(
-    ("material", "wood"), [("white-oak", True), ("lathe-c360", False), (None, False)]
+    ("material", "config"),
+    [("white-oak", "wood"), ("gray-iron", "gray-iron"), ("lathe-c360", None), (None, None)],
 )
-def test_only_a_wood_plan_renders_with_the_wood_turning_config(
-    process, monkeypatch, material, wood
+def test_only_a_wood_or_gray_iron_plan_renders_with_its_turning_config(
+    process, monkeypatch, material, config
 ):
     # Owner ruling 2026-12-02 (Q41 a): past 10 D in wood only, gated on the
-    # plan's material as the shop's [cutting_fluids.wood] lists it.
+    # plan's material as the shop's [cutting_fluids.wood] lists it; gray iron
+    # likewise (delegated ruling (Main) 2026-12-09, Q78: gray iron drill_pecking max_ld 12 (short, breaking chips; pecked ≤1×D with full retract and reduced feed); precedent owner ruling Q41 a (wood max_ld 12); #2144).
     out, author = process
     author("smoke_part")
     if material is not None:
@@ -155,8 +160,8 @@ def test_only_a_wood_plan_renders_with_the_wood_turning_config(
     calls = _uv_stub(monkeypatch)
     assert wrapper.main(["smoke_part", "--out", str(out)]) == 0
     _probe, *runs, _printing = calls
-    config = str(plans.PROCESS_ROOT / plans.WOOD_TURNING_CONFIG.name)
-    expected = ["--turning-config", config] if wood else []
+    names = {"wood": plans.WOOD_TURNING_CONFIG.name, "gray-iron": plans.GRAY_IRON_TURNING_CONFIG.name}
+    expected = [] if config is None else ["--turning-config", str(plans.PROCESS_ROOT / names[config])]
     assert [run[run.index("--out") + 2:] for run in runs] == [expected, expected]
 
 
@@ -167,6 +172,44 @@ def test_the_wood_turning_config_raises_only_the_drill_depth_limit():
     assert config["pecking"]["max_ld"] > 10.0
     assert plans.turning_config("dt_crank_handle") == plans.WOOD_TURNING_CONFIG
     assert plans.turning_config("dt_crank_handle_ferrule") is None
+
+
+def _max_ld(stem: str) -> float:
+    """The drill_pecking limit prechips renders ``stem`` with: its turning
+    config's, else the packaged 10 D."""
+    config = plans.turning_config(stem)
+    if config is None:
+        return 10.0
+    return tomllib.loads(config.read_text(encoding="utf-8"))["pecking"]["max_ld"]
+
+
+def test_gray_iron_drills_to_12_diameters_and_no_further(tmp_path):
+    # delegated ruling (Main) 2026-12-09, Q78: gray iron drill_pecking max_ld 12 (short, breaking chips; pecked ≤1×D with full retract and reduced feed); precedent owner ruling Q41 a (wood max_ld 12); #2144.
+    # MHA-DT-05's 2X Ø.295 holes, drilled right through from the counterbore
+    # floors: 11.97 D passes in gray iron, not in steel, and 12.1 D does not
+    # pass in gray iron either.
+    plan = tomllib.loads(plans.plan_path("dt_cone_pivot_post").read_text(encoding="utf-8"))
+    drill = next(
+        op for setup in plan["setups"] for op in setup.get("operations", ())
+        if op.get("tool") == "drill-m-taper-length"
+    )
+    hole_mm = plan["parameters"]["m_hole_mm"]
+    assert drill["hole_depth_mm"] == "{{process.m_hole_mm}}"
+    ld = hole_mm / 7.493
+    assert ld == pytest.approx(11.97, abs=0.005)
+    assert plans.turning_config("dt_cone_pivot_post") == plans.GRAY_IRON_TURNING_CONFIG
+    assert 10.0 < ld <= _max_ld("dt_cone_pivot_post")
+    assert 12.1 > _max_ld("dt_cone_pivot_post")
+    config = tomllib.loads(plans.GRAY_IRON_TURNING_CONFIG.read_text(encoding="utf-8"))
+    assert config.keys() == {"pecking"} and config["pecking"].keys() == {"max_ld"}
+    # The same hole in a steel plan renders with prechips' packaged 10 D.
+    root = tmp_path / "process"
+    (root / "steel_part").mkdir(parents=True)
+    (root / "steel_part" / "plan.toml").write_text('material_key = "4140-ht-28-32-hrc"\n', encoding="utf-8")
+    (root / "shop").mkdir()
+    (root / "shop" / "fluids.toml").write_text(_WOOD_SHOP, encoding="utf-8")
+    assert plans.turning_config("steel_part", root) is None
+    assert ld > 10.0
 
 
 _FAMILY = '''title = "Smoke pair"
@@ -569,13 +612,13 @@ def test_standing_renders_the_shop_page_and_prints_it_beside(process, shop, monk
     assert _printed(pdf) == html.resolve().as_uri()
 
 
-def test_standing_on_two_sheets_passes(process, shop, monkeypatch):
-    # Owner 2026-12-02 (#3993): the shop values may take a second sheet.
+def test_standing_on_any_number_of_sheets_passes(process, shop, monkeypatch):
+    # Owner 2026-12-09: the standing page has no sheet limit.
     out, _author = process
     _uv_stub(monkeypatch)
     monkeypatch.setattr(
         wrapper, "print_pdf",
-        lambda _browser, html, pdf: pdf.write_bytes(_pdf(html.resolve().as_uri(), sheets=2)),
+        lambda _browser, html, pdf: pdf.write_bytes(_pdf(html.resolve().as_uri(), sheets=3)),
     )
     assert wrapper.main(["--standing", "--out", str(out)]) == 0
     assert all(path.exists() for path in wrapper.standing_paths(out))
@@ -653,13 +696,10 @@ def test_standing_failed_print_removes_the_page(process, shop, monkeypatch):
 
 
 @pytest.mark.parametrize(("printed", "error"), [
-    (lambda uri: _pdf(uri, sheets=3), "the page prints on 3 sheets; the owner's limit is 2 "
-     "(shorten a row, or tighten prechips' standing layout)"),
-    (lambda uri: _pdf(uri, sheets=0), "the page prints on 0 sheets; the owner's limit is 2 "
-     "(shorten a row, or tighten prechips' standing layout)"),
+    (lambda uri: _pdf(uri, sheets=0), "the page prints on 0 sheets"),
     (lambda uri: b"%PDF-1.4 " + uri.encode(), "shop-standing-instructions.pdf is not a readable PDF"),
 ])
-def test_standing_off_its_sheet_limit_fails_and_removes_the_page(
+def test_standing_print_without_a_sheet_fails_and_removes_the_page(
     process, shop, monkeypatch, printed, error,
 ):
     out, _author = process

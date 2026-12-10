@@ -655,8 +655,6 @@ def context(
             f"the sawn blank less END A's skim, {bar_min:.3f}-{bar_max:.3f}, is not "
             f"{LENGTH_MARGIN_MM} inside the length band {g['length_band']}"
         )
-    _agree(plan, "length_dro_min_mm", length_lo + p["probe_radius_mm"])
-    _agree(plan, "length_dro_max_mm", length_hi + p["probe_radius_mm"])
 
     # The top skim: the height one level over its band's floor; the narrowest
     # bar still loses a level at its middle, and at its ends too with the

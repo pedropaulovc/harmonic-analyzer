@@ -29,16 +29,4 @@
   <text class="label" x="420" y="68">(probe it: Z+{{cad.crank_boss_faces_station_min_in:.3dot}}–{{cad.crank_boss_faces_station_max_in:.3dot}})</text>
   <line class="leader" x1="444.73" y1="75" x2="444.73" y2="170.67"/>
   <circle class="leader-dot" cx="444.73" cy="170.67" r="2"/>
-  <text class="label" x="20" y="396">BS-0 head (schematic), carrier</text>
-  <text class="label" x="20" y="412">on the foot spigot, its tail</text>
-  <text class="label" x="20" y="428">shimmed in the driver slot</text>
-  <line class="leader" x1="190.56" y1="381" x2="190.56" y2="309.24"/>
-  <circle class="leader-dot" cx="190.56" cy="309.24" r="2"/>
-  <text class="label" x="560" y="412">BS-0 tailstock centre in</text>
-  <text class="label" x="560" y="428">the top spigot</text>
-  <line class="leader" x1="557" y1="400" x2="514.13" y2="282.0"/>
-  <circle class="leader-dot" cx="514.13" cy="282.0" r="2"/>
-  <text class="label" x="250" y="444">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
-  <line class="leader" x1="272.09" y1="429" x2="272.09" y2="347.57"/>
-  <circle class="leader-dot" cx="272.09" cy="347.57" r="2"/>
 </svg>

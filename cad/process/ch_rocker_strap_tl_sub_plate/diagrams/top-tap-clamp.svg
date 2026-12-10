@@ -24,7 +24,8 @@
   <text class="label" x="420.95" y="275.78">T-handle wrench (schematic)</text>
   <line class="leader" x1="416.95" y1="271.78" x2="355.68" y2="271.78"/>
   <circle class="leader-dot" cx="355.68" cy="271.78" r="2"/>
-  <text class="label" x="20" y="262.83">4-40 plug tap, by hand, through,</text>
+  <line class="arrow" x1="262" y1="286" x2="262" y2="322"/>
+  <text class="label" x="20" y="262.83">4-40 plug tap, fed down by hand, through,</text>
   <text class="label" x="20" y="278.83">its point drawn at the underside</text>
   <line class="leader" x1="60" y1="282.83" x2="278.57" y2="378.83"/>
   <circle class="leader-dot" cx="278.57" cy="378.83" r="2"/>

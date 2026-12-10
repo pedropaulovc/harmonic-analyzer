@@ -46,7 +46,10 @@
 # offset from the hub's axis, the strap's tip on a third block beyond it. The
 # arm's angle for the #47 is set by the strap's top edge: an arc
 # symmetric about the hub, so the 3D probe reads the same Y on it at X
-# -3.94 and X +3.94.
+# -4.50 and X +4.50: 2.0 off the step clamps' lines at X ±2.50, whose tops
+# may stand 1.50 over the strap (Setup 3's check), so the probe's body (R .83;
+# its .80 reach, #4213) passes them; the ball's centre at the strap's
+# mid-thickness, set from a touch on its top.
 #
 # Route for speed: two loads per arm, both on one table setup that stays for
 # the lot (blocks and clamps set once); the alternative,
@@ -152,7 +155,7 @@ hub_pilot_bore_in = 0.246
 # G54 DRO in mm (G21). Its offset sqrt(dX^2 + dY^2) at most half the
 # drawing's Ø.004 position of the hub's Ø.40 to A (the bore), 0.05 mm (.002
 # rounded down to the DRO's 0.01). test_ch_rocker_arm_process binds the zone.
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 bore_offset_max_mm = 0.05
 # The F bore's band in mm for the same DRO reading (prechips binds it in
 # inches only; test_ch_rocker_arm_process binds these to the manifest).
@@ -356,7 +359,7 @@ feed = "saw arm lowered by hand"
 instruction = "Each blank: vise on, parallels as in Holding; the blank on them, centred on the jaws; tighten, then tap it down until neither parallel moves."
 
 [[setups.operations]]
-instruction = "3D probe: on the blank's left end, `G10 L20 P1 X0`; on its right end, read X and enter `G10 L20 P1 X<half that reading>`. On its front face, toward +Y: `G10 L20 P1 Y-.0549`."
+instruction = "3D probe: on the blank's left end, `G10 L20 P1 X0`; on its right end, read X and enter `G10 L20 P1 X<half that reading>`. On its front face, toward +Y, the ball's centre .10 under the blank's top (over the moving jaw): `G10 L20 P1 Y-.0571`."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the blank's top near its left end: `G10 L20 P1 Z0`. Console `M6 T5` (the 1/2 in HSS end mill, about {{process.hss_half_projection_mm:in.2f}} in out of the collet)."
@@ -367,7 +370,7 @@ speed_kind = "spindle"
 tool = "em-half-hss"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on, set 1292. MDI, line by line: `G0 Z.3937`; `G0 X-.5000 Y-.3937`; `G0 Z.0787`; `G1 Z-{{process.saddle_rough_mm:in.4dot}} F1.97` (in the air, in front of the blank); `G1 Y1.3937 F5.0`; `G1 X0`; `G1 Y-.3937`; `G1 X.5000`; `G1 Y1.3937`; `G0 Z.3937`. Three full-width passes along Y, each running out over both jaws."
+instruction = "Spindle on, set 1292. MDI, line by line: `G0 X-.5000 Y-.3937`; `G0 Z.3937`; `G0 Z.0787`; `G1 Z-{{process.saddle_rough_mm:in.4dot}} F1.97` (in the air, in front of the blank); `G1 Y1.3937 F5.0`; `G1 X0`; `G1 Y-.3937`; `G1 X.5000`; `G1 Y1.3937`; `G0 Z.3937`. Three full-width passes along Y, each running out over both jaws."
 rpm = 1292
 feed = "5 in/min"
 milling_cuts = [
@@ -563,7 +566,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 3, the arm turned over: strap face 2 up, the faced end G down in the gap, the strap's top edge (the concave one) to the back; one tip on the tip block (before the #47 the strap's two ends are alike)."
 datum = "Program ch-rocker-arm-02-second-end-holes. `G54` per arm: X0 Y0 the hub's axis, +X toward the tip block, the top edge trammed along X; Z0 the strap's top face (3D probe)."
-diagram = { file = "diagrams/second-end.svg", alt = "Section from the front: the arm turned over on the blocks, end G down in the gap; the 1/2 in end mill, to scale, on its first pass, facing the hub's top end {{cad.hub_end_height_in:.3dot}} above the strap. Plan: the arm, its right tip on the tip block, the end mill over the hub fed along −X; the tram's stations on the top edge at X −3.9402 and +3.9402." }
+diagram = { file = "diagrams/second-end.svg", alt = "Section from the front: the arm turned over on the blocks, end G down in the gap; the 1/2 in end mill, to scale, on its first pass, facing the hub's top end {{cad.hub_end_height_in:.3dot}} above the strap. Plan: the arm, its right tip on the tip block, the end mill over the hub fed along −X; the tram's stations on the top edge at X −4.5000 and +4.5000." }
 envelope = { x_span_mm = ["{{process.strap_tip_x_mm}}", "{{process.strap_tip_x_mm}}"], y_span_mm = ["{{process.strap_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{cad.hub_end_supply_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{process.bore_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_oal_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-145.978, 145.978], supports_mm = [-6.35, 6.35], section_mm = { y = "{{process.strap_depth_mm}}", z = "{{cad.strap_thickness_mm}}" } }
@@ -573,8 +576,8 @@ instruction = "Turn the arm over (strap face 2 up, end G down in the gap), the s
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Tram the arm: 3D probe on the strap's back (concave) edge, toward −Y, at X −3.9402, then at X +3.9402; read Y at each touch." },
-  { kind = "check", text = "The two readings within .002 of each other." },
+  { kind = "action", text = "Tram the arm: 3D probe on the strap's back (concave) edge at X −4.5000, then at X +4.5000 (2.0 clear of each clamp). At each: the strap top's place on Z there (Reading a size, a face's place; Z0 kept); X and Y back to the station, .20 off the edge, Z to that − .1100 (the ball's centre at mid-thickness); the edge's place on Y, toward −Y (Y0 kept)." },
+  { kind = "check", text = "The two places within .002 of each other." },
   { kind = "stop", text = "Not: tap the high end round about the hub, X0 Y0 again on the hub and read both again." },
 ]
 
@@ -642,8 +645,8 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "First arm only, at the file's end, still clamped, spindle stopped: the 3D probe for the #47, into the F bore below the hub's top; touch +X, −X, +Y and −Y, reading the `G54` DRO at each." },
-  { kind = "check", text = "Offset √(dX² + dY²) (dX, dY: pair means) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (span + twice {{process.probe_radius_mm:in.4dot}}) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
+  { kind = "action", text = "First arm only, at the file's end, still clamped, spindle off: 3D probe for the #47, its ball's centre .10 down the F bore; the places of its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
+  { kind = "check", text = "Offset √(dX² + dY²) (dX, dY: the pairs' means) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (the X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Either out: before the next arm, re-find X0 Y0 on the hub and reread the bore. Still out: Ø under alone, hand-turn the F drill through and reread; else the arm is scrap: log the readings." },
 ]
 

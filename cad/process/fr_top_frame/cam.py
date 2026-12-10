@@ -155,6 +155,9 @@ CAM_TOOLS = (
     "drill-21",
 )
 IN = 25.4
+# A probe touch starts the ball's centre this far off the face (the standing
+# page's Zeroing row, .20-.25 in): the reach checks take the far end.
+PROBE_START_MM = 0.25 * IN
 # ANSI #2 combined drill and countersink, 60° included: the shop record names
 # the tool, not its geometry.
 CENTRE_DRILL = {
@@ -2159,12 +2162,12 @@ def context(
     # The clampings on the table (cam_nc holds each to the mill's travel and
     # to the spindle's reach on the table, cnc.toml cnc.pm-30mv): the files
     # each runs, the probe touches the plan makes there (G54 Y: the ball's
-    # centre at the face plus its radius and the start's 2.54 clear), where
+    # centre at the face plus its radius and the start's PROBE_START_MM clear), where
     # G54 Y0 stands back from the table's front edge (the table's middle and
     # its middle T-slot TABLE_HALF_WIDTH_MM behind it, the slots
     # T_SLOT_PITCH_MM apart) and the rear-most Y of what stands on the table.
     probe_r = _shop_tool(plan, shop, "probe")["diameter_mm"] / 2
-    touch = probe_r + APPROACH_MM
+    touch = probe_r + PROBE_START_MM
 
     def rear_of(program: str, *extra: float) -> float:
         return _r(max([s["y"][1] if "y" in s else s["centre"][1] + s["radius"]
@@ -2182,8 +2185,10 @@ def context(
     goose_reach = abs(goose_z) + goose["nominal_dia"] / 2 - probe_r
     frame_stations = {
         # Setup 17: the web's sides 1.00 short of the pocket's far end, that
-        # wall and each cut half's bosses on their outboard side.
-        16: [pocket_touch - IN, pocket_touch, col_z + boss_r + touch],
+        # wall and each cut half's bosses on their outboard side, the ball
+        # started .20 off the boss (the plan prints it: from .25 the rear
+        # boss's touch passes the spindle's Y reach).
+        16: [pocket_touch - IN, pocket_touch, col_z + boss_r + probe_r + 0.20 * IN],
         # Setup 18 touches only inside the E hole, which files 16 and 17
         # drilled from this place.
         18: [],

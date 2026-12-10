@@ -19,7 +19,7 @@ cad/process/
 
 The machine premise is a CNC mill and a manual lathe (owner ruling
 2026-11-17): milled work runs on the CNC-converted PM-30MV (FluidNC
-controller, CNCjs sender, Z touch plate as tool setter and 3D touch probe) from the
+controller, CNCjs sender, plunger tool setter and 3D touch probe) from the
 part's posted NC programs, with speed of manufacture the priority, and turned
 work runs on the manual PM-1127VF-LB lathe.
 
@@ -678,23 +678,23 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   restart (machine position starts from wherever the table stands; logbook
   2026-11-06), and a reset in motion. A stall or a crash is on the list as
   shop practice (open-loop steppers lose steps), not from FluidNC's pages.
-- What needs the home: machine-coordinate moves. CNCjs expands each `M6` into
-  `G53` moves to its tool-change and tool-probe positions (cncjs v1.11.5
-  `GrblController.js`), and the hand-tap files retract with `G53 G0 Z`.
-- Not kept by a reset: a `G43.1` tool length offset (FluidNC v3.7.8
-  `GCode.cpp`, `gc_init` clears the parser state). Whether the shop's `M6`
-  sets one is not on record: the owner's probing widget
-  (pedropaulovc/cncjs-probe f1d00ee) writes work offsets with `G10 L20` and
-  only stores a measured tool length in CNCjs (`global.toolchange.TOOL_OFFSET`),
-  and CNCjs's `M6` follows its server setting `tool.toolChangePolicy` (`G10
-  L20`, `G43.1`, or custom commands), which lives on the shop PC
-  (pedropaulovc/cncjs-probe#4). So after a Reset, or a homing, the travelers
-  run the interrupted file again from its start: a file that loads a tool
-  opens with its `M6`, which measures the tool in the spindle again, right
-  under any of the three. A file with no `M6` (`cam.py`'s `LOAD_FIRST_TOOL`
-  leaves it out: `ch-channel-lever-07-hub`, and the slitting-saw and notch files) says in
-  its plan what comes first: a console `M6` for the tool in the spindle, or
-  the saw's own touch-off.
+- What needs the home: machine-coordinate moves. The tool-change steps move
+  in machine coordinates to the setter (`G53`, machine X −531.006 Y −150.781;
+  cad/config/shop-equipment/cnc.toml `cnc.pm-30mv-controller`), and the
+  hand-tap files retract with `G53 G0 Z`.
+- Not kept by a reset: a `G43.1` tool length offset (FluidNC v4.1.1
+  `GCode.cpp` 70-73, `gc_init` clears the parser state). The shop sets none:
+  every tool-change step sends `G49`, and Measure tool moves `G54` Z by the
+  new tool's length difference against the setter reference in `G59.3`, both
+  saved in the controller (cncjs-whb04b6-el400-integration PR #40). So
+  after a Reset, or a homing, the travelers run the interrupted file again
+  from its start: `G54` already carries the tool in the spindle. A file that
+  loads a tool opens with its `M6`, where the operator runs the cncjs-probe
+  widget's Go to tool change and Measure tool (macros 4 and 5 without it).
+  A file with no `M6` (`cam.py`'s `LOAD_FIRST_TOOL` leaves it out:
+  `ch-channel-lever-07-hub`, and the slitting-saw and notch files) says in
+  its plan what comes first: a console `M6` (the standing page's Tool
+  changes row) for the tool in the spindle, or the saw's own touch-off.
 - After a homing the stored G54 comes back with the home, as near as the home
   switches repeat; that figure is not on record (#3581). Owner ruling
   2026-12-02 (Pedro): the travelers take the home as bringing G54 back, so
@@ -743,7 +743,7 @@ A recipe has five parts (and the as-machined declaration, below):
   and end `M30`, so the controller is Idle where FluidNC allows jogging;
   `_gcode.check_tap_stop` proves it. A new tool starts at
   `M5`, a `%msg` naming it and the speed to set, and `M6 T<n>`: CNCjs pauses
-  there ("Ignore M6") and the operator runs the tool-change macros, which
+  there ("Ignore M6") and the operator runs the widget's tool change, which
   measure the tool on the setter and leave `G21 G94 G90 G49` with the head
   parked high over it. So every section then restates `G17 G20 G90 G94 G54`,
   moves to its first X Y before it lowers Z and carries F on its feeds

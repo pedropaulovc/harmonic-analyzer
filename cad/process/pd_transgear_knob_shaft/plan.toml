@@ -178,8 +178,17 @@
 #   cutter's rim never passes X-1.165.
 #   The tailstock's centre enters the stub at X+.970; the cutter's rim
 #   never passes X+.925 and at |Y| under .5 never X+.764.
-# - The probe's ball for the axis check runs at X-1.00 and X-.70 on the .375
-#   (Setup 4), at X-1.15 and X-.55 on the journal (Setup 9); for X0 it starts
+# - The axis check is the lever indicator's (on its base on the mill's head):
+#   its stylus at X-1.00 and X-.70 on the .375 (Setup 4), at X-1.15 and X-.55
+#   on the journal (Setup 9). The 3D probe cannot work there: its exposed
+#   stylus is taken as .80 and its body R .83 (#4222's WP-500 rule), and the
+#   BS-0's chuck (taken as Ø5.0, its face flush with the jaw faces at X-1.30
+#   or X-1.33) rises 2.5 over the axis within .83 of every place on the .375
+#   or the journal (they end .67 and .70 from the jaw faces). The probe works
+#   only on the tips and F, its axis 1.18 or more from the jaw faces and .91
+#   or more from the tailstock centre's point at X+.97 (the stub's end; the
+#   60° point rises .80 over the axis only 1.39 behind it): Y0 from the tips
+#   (half of D + .0571) at X-.116, the teeth's middle; for X0 it starts
 #   at X+.15, Y-.19 (its inner edge .135 off the axis, clear of the stud's
 #   .1235) and touches F's edge.
 # - The Z0 touch: the cutter's centre at Y-.850 (the probe's Y0 on the axis),
@@ -288,16 +297,16 @@ axis_agree_in = 0.001
 check_x1_in = -1.0
 check_behind_in = 1.0
 check_dx_in = 0.3
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 # X0 on F's edge: the ball's centre .19 off the axis, F's edge at r .17665:
-# sqrt(.0549² - (.19 - .17665)²) = .0532 along X, the probe radius less a
-# .0017 shortfall.
-x_probe_set_in = 0.0532
-x_probe_short_in = 0.0017
+# sqrt(.0571² - (.19 - .17665)²) = .05552 along X, set as .0556 (within
+# .0001): the probe radius less a .0015 shortfall.
+x_probe_set_in = 0.0556
+x_probe_short_in = 0.0015
 probe_x_start_in = 0.15
 probe_y_off_in = -0.19
-# The probe's Y0 on the .375's axis: .1875 + .0549 from the ball's centre.
-probe_y_set_in = -0.2424
+# The probe's Y0 touch on the tips at the teeth's middle (x_touch_in).
+probe_tip_behind_in = 0.116
 cutter_rpm = 108
 cutter_feed_in_min = 1.5
 plunge_feed_in_min = 0.5
@@ -330,14 +339,12 @@ span_check_max_mm = 2.5019
 span_stop_space = 3
 # Setup 9: the journal in the head's 3-jaw over the shim, .45 gripped: F
 # 1.33 from the jaw faces, the cutter's rim (X-1.165 at most) .165 clear of
-# them. The axis check on the journal at X-1.150 and X-.550; the probe's Y0
-# on the journal's axis: half of .2485 + .0549 (the reading is relative).
+# them. The indicator's axis check on the journal at X-1.150 and X-.550.
 s9_grip_in = 0.45
 s9_out_in = 1.33
 s9_check_x1_in = -1.15
 s9_check_behind_in = 1.15
 s9_check_dx_in = 0.6
-probe_y_journal_in = -0.1792
 phase_y_in = 0.044
 s9_piece_length_mm = 69.901
 s9_jaw_face_mm = 11.43
@@ -759,19 +766,19 @@ gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "probe"
+tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`); turn the head so no jaw stands at the top. The ball beside the .375's operator side, about {{process.check_behind_in:.2dot}} behind F (between the jaws and the run-out), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (O.D. to axis −.1875 − probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`. Touch toward +Y again; read DRO Y. Raise clear."
-inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_set_in:.4dot}}: the head's axis runs along X. If not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
-gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
+instruction = "Lever indicator on its base on the mill's head (the probe's body would meet the chuck this close to it); turn the head so no jaw stands at the top. Its stylus on the .375's operator side, about {{process.check_behind_in:.2dot}} behind F (between the jaws and the run-out), level with the axis by eye, preloaded; zero the dial. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G1 Y.1000 F5.`, `G90`: along the .375. Read the dial. Raise clear."
+inspection = "The dial within {{process.axis_agree_in:.4dot}} of zero (25 divisions): the head's axis runs along X. If not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Probe raised: the ball over the stud by eye, about {{process.probe_x_start_in:.2dot}} past F (no X0 yet); `G0 Y{{process.probe_y_off_in:.4dot}}`; lower it level with the axis by eye, beside the stud, clear of it. Touch F's edge toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} − corner shortfall {{process.x_probe_short_in:.4dot}}): the ball meets F's corner off the axis, not a face. Raise; probe out."
+instruction = "Y0, X0. 3D probe in (console `M6 T99`). The ball level with the axis by eye, beside the tips' operator side {{process.probe_tip_behind_in:.2dot}} behind F: touch toward +Y, `G10 L20 P1 Y<−(half of D + .0571)>` (−half of D − probe radius {{process.probe_radius_mm:in.4dot}}). Raise; over the stud {{process.probe_x_start_in:.2dot}} past F; `G0 Y{{process.probe_y_off_in:.4dot}}`; lower it level with the axis, clear of the stud. Touch F's edge toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} − corner shortfall {{process.x_probe_short_in:.4dot}}). Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -794,7 +801,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Jog Z up .05; `G0 Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, then .0001 steps, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Jog Z up .05; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, then .0001 steps, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1085,19 +1092,19 @@ instruction = "The BS-0 bolted and set as Setup 4: the table's left end, plate A
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "probe"
+tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). The ball beside the journal's operator side, about {{process.s9_check_behind_in:.2dot}} behind F (just clear of the jaws), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_journal_in:.4dot}}` (O.D. to axis −.1243 − probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 Y-.1000`, `G0 X{{process.s9_check_dx_in:.4dot}}`, `G90`. Touch toward +Y again; read DRO Y. Raise clear."
-inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_journal_in:.4dot}}: the head's axis runs along X. If not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
-gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
+instruction = "Lever indicator on its base on the mill's head, as Setup 4; turn the head so no jaw stands at the top. Its stylus on the journal's operator side, about {{process.s9_check_behind_in:.2dot}} behind F (just clear of the jaws), level with the axis by eye, preloaded; zero the dial. `G91 G0 Y-.1000`, `G0 X{{process.s9_check_dx_in:.4dot}}`, `G1 Y.1000 F5.`, `G90`: along the journal. Read the dial. Raise clear."
+inspection = "The dial within {{process.axis_agree_in:.4dot}} of zero (25 divisions): the head's axis runs along X. If not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Turn the head so a tooth's tip stands level with the axis on the operator's side (−Y); lock. Probe raised: the ball over the stud by eye, about {{process.probe_x_start_in:.2dot}} past F; `G0 Y{{process.probe_y_off_in:.4dot}}`; lower it level with the axis by eye, clear of the stud. Touch F's edge (that tooth's tip) toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} − corner shortfall {{process.x_probe_short_in:.4dot}}), as Setup 4. Raise; probe out."
+instruction = "Y0, X0. A tooth's tip level with the axis at −Y; head locked. 3D probe in (console `M6 T99`). The ball level with the axis, beside that tip {{process.probe_tip_behind_in:.2dot}} behind F: touch toward +Y, `G10 L20 P1 Y<−(half of D + .0571)>` (−half of D − probe radius {{process.probe_radius_mm:in.4dot}}). Raise; over the stud {{process.probe_x_start_in:.2dot}} past F; `G0 Y{{process.probe_y_off_in:.4dot}}`; lower it level with the axis. Touch F's edge toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} − corner shortfall {{process.x_probe_short_in:.4dot}}). Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1120,7 +1127,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the moves. Jog Z up .05; unlock the head's spindle, crank on, the same way, to 40 holes past Op 420's hole (one tooth on): a tip again at −Y; lock. `G0 Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a cutter tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`, D as Setup 3 wrote it. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0 for the moves. Jog Z up .05; unlock the head's spindle, crank on, the same way, to 40 holes past Op 420's hole (one tooth on): a tip again at −Y; lock. `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a cutter tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`, D as Setup 3 wrote it. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 instruction = "Re-pick a space. Spindle stopped (`M5`), the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, turning the piece by hand in the snug jaws so the tooth enters a space; rock the cutter and turn the piece until the tooth touches neither flank. Tighten the jaws evenly. `G0 Y{{process.y_index_in:.4dot}}`."

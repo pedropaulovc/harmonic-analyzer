@@ -63,6 +63,9 @@ LOAD_FIRST_TOOL = ("sm-gooseneck-01-form-a", "sm-gooseneck-02-form-b")
 # list among these.
 CAM_TOOLS = ("em-half", "ball")
 IN = 25.4
+# A probe touch starts the ball's centre this far off the face (the standing
+# page's Zeroing row, .20-.25 in): the reach checks take the far end.
+PROBE_START_MM = 0.25 * IN
 # Moves to and from the cut run this far above the plate top (over the lag
 # screws' heads, SCREW_HEAD_TOP_MM); descents start
 # this far above it.
@@ -760,12 +763,12 @@ def context(
     # The clampings on the table (cam_nc holds each to the mill's travel and
     # to the spindle's reach on the table, cnc.toml cnc.pm-30mv; #4225): each
     # plate's file and the probe's touches (the back edge's from the probe
-    # radius and 2.54 behind it, the end's 1/2 in behind the front edge),
+    # radius and PROBE_START_MM behind it, the end's 1/2 in behind the front edge),
     # G54 Y0 where the plan puts the plate's back edge on the table, and the
     # back edge the rear-most of what stands there (the board flush with it,
     # the clamps' studs and heels beyond the plate's ends in front of it).
     _agree(plan, "form_y0_table_mm", p["form_back_table_mm"] - g["y_back"])
-    stations = [_r(g["y_back"] + probe + 2.54), _r(g["y_front"] + 12.7)]
+    stations = [_r(g["y_back"] + probe + PROBE_START_MM), _r(g["y_front"] + 12.7)]
     lines_of = {op[0]: op[2] for job in jobs for op in job["ops"]}
     clampings = []
     for (name, sections), key in zip(PROGRAMS, plates):

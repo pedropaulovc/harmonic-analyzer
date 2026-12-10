@@ -388,11 +388,11 @@ def test_the_gooseneck_ties_the_halves_zeros_where_both_clampings_read_it(ctx) -
     rear, front = (-x, y), (x, -y)  # file 20's frame turned end for end and rolled over (22), rolled over (23)
     setup = _setup("files 22, 23")
     texts = [op.get("inspection", "") + op.get("instruction", "") for op in setup["operations"]]
-    rear_op = next(t for t in texts if "Gooseneck DRO X" in t)
+    rear_op = next(t for t in texts if "Gooseneck middle X" in t)
     assert rear[0] == pytest.approx(PLAN["parameters"]["socket_x_in"] * 25.4, abs=0.01)
-    assert f"Gooseneck DRO X {{{{process.socket_x_in:.4dot}}}}, Y {rear[1] / 25.4:.4f}".replace("Y 0.", "Y .") in rear_op
-    tie = next(t for t in texts if "e_X = <this DRO X + Op 920's DRO X>" in t)
-    assert "e_Y = <this DRO Y + Op 920's DRO Y>" in tie and "within .005" in tie
+    assert f"Gooseneck middle X {{{{process.socket_x_in:.4dot}}}}, Y {rear[1] / 25.4:.4f}".replace("Y 0.", "Y .") in rear_op
+    tie = next(t for t in texts if "e_X = <this middle's X + Op 920's X>" in t)
+    assert "e_Y = <this middle's Y + Op 920's Y>" in tie and "within .005" in tie
     assert front[1] / 25.4 > -0.25 and rear[1] / 25.4 > -0.25
 
 

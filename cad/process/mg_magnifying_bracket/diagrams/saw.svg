@@ -21,5 +21,5 @@
   <line class="leader" x1="300" y1="252.9" x2="420" y2="340"/>
   <circle class="leader-dot" cx="300" cy="252.9" r="2"/>
   <text class="label" x="420" y="344">one as-bought long edge: mark it O (never cut)</text>
-  <text class="label" x="40" y="370">Mic the thickness and calipers the width first.</text>
+  <text class="label" x="40" y="370">Calipers the thickness and the width first.</text>
 </svg>

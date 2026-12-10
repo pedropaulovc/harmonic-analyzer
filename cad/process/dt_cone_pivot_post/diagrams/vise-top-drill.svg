@@ -1,29 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
-  <!-- From the side, as Setup 16's picture: the post upright on the vise bed, the jaws on the body. The taper-length M drill (to scale) in the second hole at Y-.51, its full diameter 1.80 below the counterbore floor, its point .09 deeper; the first hole drilled (hidden). -->
+  <!-- From the side, as Setup 16's picture: the post upright on two 1/2 in thin parallels, the jaws on the body. The taper-length M drill (to scale) right through the second hole at Y-.51, its full diameter .04 past the foot, its point .09 deeper, between the parallels; the first hole drilled (hidden). -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
-  <text class="title" x="20" y="22">Op 900 (dt-cone-pivot-post-07-mount-holes, T6): each hole's full diameter 1.80 below its counterbore floor (2.2 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 17 (dt-cone-pivot-post-08-mount-holes, T6): each hole right through, .04 past the foot (2.2 px/mm)</text>
   <rect class="clamp" x="219.3" y="321.12" width="66.0" height="98.88"/>
   <rect class="clamp" x="374.7" y="321.12" width="66.0" height="98.88"/>
   <line class="fixture-table" x1="153.3" y1="420.0" x2="506.7" y2="420.0"/>
-  <rect class="part-kept" x="285.3" y="270.24" width="89.4" height="149.76"/>
-  <rect class="part-kept" x="283.06" y="211.57" width="93.88" height="58.67"/>
-  <circle class="part-kept" cx="330.0" cy="241.13" r="24.08"/>
-  <circle class="holes" cx="330.0" cy="241.13" r="12.25"/>
-  <rect class="holes" x="288.84" y="211.57" width="25.32" height="13.41"/>
-  <rect class="holes" x="345.84" y="211.57" width="25.32" height="13.41"/>
-  <line class="hidden" x1="350.26" y1="224.98" x2="350.26" y2="325.56"/>
-  <line class="hidden" x1="366.74" y1="224.98" x2="366.74" y2="325.56"/>
-  <rect class="part-removed" x="293.26" y="224.98" width="16.48" height="100.58"/>
-  <path class="cutter" d="M301.5 330.52L309.74 325.56L309.74 163.17L304.25 158.77L298.75 167.57L293.26 163.17L293.26 325.56Z"/>
-  <line class="arrow" x1="320.74" y1="176.37" x2="320.74" y2="202.77"/>
-  <line class="centre-line" x1="330.0" y1="428.8" x2="330.0" y2="189.57"/>
+  <rect class="fixture-support" x="285.3" y="392.06" width="6.99" height="27.94"/>
+  <rect class="fixture-support" x="367.71" y="392.06" width="6.99" height="27.94"/>
+  <rect class="part-kept" x="285.3" y="242.30" width="89.4" height="149.76"/>
+  <rect class="part-kept" x="283.06" y="183.63" width="93.88" height="58.67"/>
+  <circle class="part-kept" cx="330.0" cy="213.19" r="24.08"/>
+  <circle class="holes" cx="330.0" cy="213.19" r="12.25"/>
+  <rect class="holes" x="288.84" y="183.63" width="25.32" height="13.41"/>
+  <rect class="holes" x="345.84" y="183.63" width="25.32" height="13.41"/>
+  <line class="hidden" x1="350.26" y1="197.04" x2="350.26" y2="392.06"/>
+  <line class="hidden" x1="366.74" y1="197.04" x2="366.74" y2="392.06"/>
+  <rect class="part-removed" x="293.26" y="197.04" width="16.48" height="195.02"/>
+  <path class="cutter" d="M301.5 399.25L309.74 394.30L309.74 135.23L304.25 130.83L298.75 139.63L293.26 135.23L293.26 394.30Z"/>
+  <line class="arrow" x1="320.74" y1="148.43" x2="320.74" y2="174.83"/>
+  <line class="centre-line" x1="330.0" y1="400.86" x2="330.0" y2="161.63"/>
   <text class="label" x="420" y="52">M drill in {{process.m_peck_in:.2dot}} pecks: its full diameter</text>
-  <text class="label" x="420" y="68">{{process.m_top_depth_in:.2dot}} below the counterbore floor (Z-2.0400)</text>
-  <line class="leader" x1="417" y1="72" x2="303.97" y2="185.17"/>
-  <circle class="leader-dot" cx="303.97" cy="185.17" r="2"/>
+  <text class="label" x="420" y="68">{{process.m_past_in:.2dot}} past the foot (Z-3.7700)</text>
+  <line class="leader" x1="417" y1="72" x2="303.97" y2="157.23"/>
+  <circle class="leader-dot" cx="303.97" cy="157.23" r="2"/>
   <text class="label" x="470" y="300">the first hole (hidden)</text>
-  <line class="leader" x1="467" y1="303.56" x2="366.74" y2="303.56"/>
-  <circle class="leader-dot" cx="366.74" cy="303.56" r="2"/>
+  <line class="leader" x1="467" y1="296" x2="366.74" y2="275.62"/>
+  <circle class="leader-dot" cx="366.74" cy="275.62" r="2"/>
+  <text class="datum-label" x="20" y="52">X0 Y0 this hole's counterbore centre</text>
+  <text class="datum-label" x="20" y="68">(probed); Z0 the top face</text>
+  <line class="leader" x1="120" y1="75" x2="292" y2="183.63"/>
+  <circle class="leader-dot" cx="292" cy="183.63" r="2"/>
+  <text class="label" x="20" y="400">foot on two 1/2 in thin parallels</text>
+  <line class="leader" x1="159.0" y1="404" x2="288.8" y2="406.06"/>
+  <circle class="leader-dot" cx="288.8" cy="406.06" r="2"/>
   <text class="label" x="560" y="400">jaws (sections) on the body</text>
   <line class="leader" x1="557" y1="388" x2="407.7" y2="332.12"/>
   <circle class="leader-dot" cx="407.7" cy="332.12" r="2"/>

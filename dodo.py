@@ -4035,8 +4035,9 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             # test_gauge_choice validates every gauge-choice declaration.
             str((REPO_ROOT / "cad" / "config" / "gauge-choice.toml").resolve()),
             # The prechips_traveler and crank-handle process tests read the
-            # wood-turning config.
+            # wood-turning and gray-iron-turning configs.
             str(_process_plans.WOOD_TURNING_CONFIG.resolve()),
+            str(_process_plans.GRAY_IRON_TURNING_CONFIG.resolve()),
             # test_check_register reads every check and necessity register.
             *(
                 str(path.resolve())
@@ -4561,9 +4562,10 @@ def _prechips_task(stem: str) -> dict[str, Any]:
             # The render refuses an undeclared micrometer check on a caliper-wide
             # band, or a declaration its plan does not bear out (gauge_choice.check).
             str((REPO_ROOT / "cad" / "config" / "gauge-choice.toml").resolve()),
-            # A wood plan renders with the wood turning config's deeper
+            # A wood or gray iron plan renders with its turning config's deeper
             # drilling limit (_process_plans.turning_config).
             str(_process_plans.WOOD_TURNING_CONFIG.resolve()),
+            str(_process_plans.GRAY_IRON_TURNING_CONFIG.resolve()),
             *_executed_closure(cmd),
         }),
         "task_dep": [f"package:manifest:{part}" for part in parts],

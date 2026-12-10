@@ -129,13 +129,13 @@ pivot_on_plate_x_mm = 18.0
 # the bores: pd-transgear-arm-01-holes put the pivot pivot_from_end_mm from the blank's left end
 # and on its centre line, .500 in from each ground edge. With the 3D probe
 # (probe_radius_mm, its effective radius: cnc.toml cnc.touch-probe, half
-# its 2.79 mm calibrated tip): from -X on the left end, X =
+# its 2.903 mm calibrated tip): from -X on the left end, X =
 # pivot_on_plate_x_mm less pivot_from_end_mm less its radius; from +Y on
 # the ground edge nearer the fixed jaw (the centre line at Y -1.500, the
 # edge .500 above it), Y = that edge plus its radius (cam.py checks both).
-probe_radius_mm = 1.395
-arm_x_set_mm = 2.705
-arm_y_set_mm = -24.005
+probe_radius_mm = 1.4515
+arm_x_set_mm = 2.6485
+arm_y_set_mm = -23.9485
 plate_jaw_top_mm = 6.845
 plate_drill_past_mm = 1.0
 # The arm on the plate along X: from the pivot round's back to the square end,
@@ -154,9 +154,9 @@ outline_through_mm = 0.254
 # Codjiflo r1 on #3876: re-running the outline with X0 shifted cuts the
 # tapered flanks too and plunges into solid past .010). G54 X is set on the
 # square end itself: end_x_set_mm is its station on the plate
-# (arm_end_on_plate_mm) plus the probe's .0549 radius (probe_radius_mm); end_cut_x_mm the
+# (arm_end_on_plate_mm) plus the probe's .0571 radius (probe_radius_mm); end_cut_x_mm the
 # cutter's centre touching it (plus the 1/4 in cutter's radius).
-end_x_set_mm = 148.295
+end_x_set_mm = 148.3515
 end_cut_x_mm = 150.075
 outline_rough_offset_mm = 3.429
 outline_level_max_mm = 1.0
@@ -373,11 +373,11 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm
 
 [[setups.operations]]
 instruction = "Blank clamped as in Holding: `G54` Z0 face A, from the blank's top less T, and Y0 the fixed jaw's face."
-instruction_detailed = "3D probe, ball on the blank's rear face beside the written T, at its middle: `G10 L20 P1 Z` T (Z0 is then face A, the parallels' top). The probe on the fixed jaw's face above the blank, toward +Y: `G10 L20 P1 Y-.0549`."
+instruction_detailed = "3D probe, ball on the blank's rear face beside the written T, at its middle: `G10 L20 P1 Z<the middle thickness T>` (T, the blank's middle reading written on the rear face; Z0 is then face A, the parallels' top). The probe on the fixed jaw's face above the blank, toward +Y: `G10 L20 P1 Y-.0571`."
 
 [[setups.operations]]
 instruction = "The blank still clamped: `G54` X0 on its left end."
-instruction_detailed = "3D probe on the blank's left end toward +X, at its centre line (Y −.5000), the ball at mid-thickness (the station Setup 3 picks up again before pd-transgear-arm-05-outline): `G10 L20 P1 X-.0549`. Probe out."
+instruction_detailed = "3D probe on the blank's left end toward +X, at its centre line (Y −.5000), the ball at mid-thickness (the station Setup 3 picks up again before pd-transgear-arm-05-outline): `G10 L20 P1 X-.0571`. Probe out."
 
 [[setups.operations]]
 fluid = "drill"
@@ -488,7 +488,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still clamped, blow out the chips: the pivot bore."
-inspection = "Pivot bore (drawing: Ø.196 +.004/0): the .196 pin enters by hand, the .200 pin does not. .196 stops: scrape both mouths' burrs, gauge again; still stops, still clamped: the #8 drill (.199) in T5's chuck, console `M6 T5`; set 1600, `M3`; `G0 Z1.0000`, `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z.4000`, `G1 Z{{process.drill_8_tip_mm:in.4dot}} F3.2`, `G0 Z1.0000`, `M5`; gauge again. .200 enters: oversize; scrap it and make another from Setup 1."
+inspection = "Pivot bore (drawing: Ø.196 +.004/0): the .196 pin enters by hand, the .200 pin does not. .196 stops: scrape both mouths' burrs, gauge again; still stops, still clamped: the #8 drill (.199) in T5's chuck, console `M6 T5`; set 1600, `M3`; `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z1.0000`, `G0 Z.4000`, `G1 Z{{process.drill_8_tip_mm:in.4dot}} F3.2`, `G0 Z1.0000`, `M5`; gauge again. .200 enters: oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.pivot_bore_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -498,7 +498,7 @@ gauge_checks = [{ gauge = "pin-gauges", nogo_mm = 3.2258 }]
 
 [[setups.operations]]
 instruction = "The spot face: its depth below the rear face (the calipers' depth rod), subtracted from the thickness written at the blank's left end (the pivot end)."
-inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2800, `M3`; `G0 Z1.0000`, `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z.4000`, `G1 Z` ({{cad.spot_face_floor_in:.4dot}} less E, worked out) `F1.4`, `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: scrap it and make another from Setup 1."
+inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2800, `M3`; `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z1.0000`, `G0 Z.4000`, `G1 Z<{{cad.spot_face_floor_in:.4dot}} − E> F1.4` (spot face floor {{cad.spot_face_floor_in:.4dot}} − E, the excess), `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.spot_face_floor_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.spot_face_dia_band_mm}}" },
@@ -521,7 +521,7 @@ beam = { axis = "x", hold = "plate", extent_mm = ["{{process.arm_start_on_plate_
 
 [[setups.operations]]
 instruction = "Clamp the sub-plate as in Holding. `G54` Z0 on its top, Y0 the fixed jaw's face, X0 its left end."
-instruction_detailed = "3D probe, ball over the sub-plate's top: `G10 L20 P1 Z0`. The probe on the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0549`; on the sub-plate's left end toward +X: `G10 L20 P1 X-.0549`. Probe out."
+instruction_detailed = "3D probe, ball over the sub-plate's top: `G10 L20 P1 Z0`. The probe on the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0571`; on the sub-plate's left end toward +X: `G10 L20 P1 X-.0571`. Probe out."
 
 [[setups.operations]]
 fluid = "aluminium.drill"
@@ -607,7 +607,7 @@ gauge_checks = [{ gauge = "dti", max_mm = 0.0254 }]
 
 [[setups.operations]]
 instruction = "Pick up `G54` X and Y on the arm, not the plate (the screws' clearance in the bores lets the arm sit up to .006 off the tapped holes; pd-transgear-arm-01-holes put the bores on the blank's end and edges)."
-instruction_detailed = "3D probe, its ball at the arm's mid-thickness: on the blank's left end toward +X, at Y −1.5000: `G10 L20 P1 X{{process.arm_x_set_mm:in.4dot}}` (pivot station {{process.pivot_on_plate_x_mm:in.4dot}} − pivot from the left end {{process.pivot_from_end_mm:in.4dot}} − probe radius .0549). On the blank's ground edge nearer the fixed jaw toward −Y, 1/2 in in from the left end: `G10 L20 P1 Y{{process.arm_y_set_mm:in.4dot}}` (centre line −1.5000 + half the blank's width .5000 + probe radius .0549). Probe out. Z0 stays the plate's top."
+instruction_detailed = "3D probe, its ball at the arm's mid-thickness: on the blank's left end toward +X, at Y −1.5000: `G10 L20 P1 X{{process.arm_x_set_mm:in.4dot}}` (pivot station {{process.pivot_on_plate_x_mm:in.4dot}} − pivot from the left end {{process.pivot_from_end_mm:in.4dot}} − probe radius .0571). On the blank's ground edge nearer the fixed jaw toward −Y, 1/2 in in from the left end: `G10 L20 P1 Y{{process.arm_y_set_mm:in.4dot}}` (centre line −1.5000 + half the blank's width .5000 + probe radius .0571). Probe out. Z0 stays the plate's top."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -639,7 +639,7 @@ tool = "em-quarter"
 drilling = "none"
 sizing = "other"
 instruction = "If the station is over: set `G54` X on the square end and cut it back by D, straight passes along Y with the 1/4 in end mill's side at full depth, at most .010 a pass; set 2800."
-instruction_detailed = "If the station is over: 3D probe on the square end's face toward −X at Y −1.5000, its ball at mid-thickness: `G10 L20 P1 X{{process.end_x_set_mm:in.4dot}}` (square end station {{process.arm_end_on_plate_mm:in.4dot}} + probe radius .0549). Console `M6 T11`; set 2800, `M3`; `G0 Z1.0000`; each pass `G0 X<its X> Y-1.0500`, `G1 Z-.0100 F1.0`, `G1 Y-1.9500 F14.3`, `G0 Z1.0000`; then `M5`. Passes at X {{process.end_cut_x_mm:in.4dot}} less .010, .010 lower each, the last at {{process.end_cut_x_mm:in.4dot}} less D (only that one if D is .010 or less)."
+instruction_detailed = "If the station is over: 3D probe on the square end's face toward −X at Y −1.5000, its ball at mid-thickness: `G10 L20 P1 X{{process.end_x_set_mm:in.4dot}}` (square end station {{process.arm_end_on_plate_mm:in.4dot}} + probe radius .0571). Console `M6 T11`; set 2800, `M3`; each pass `G0 X<its X> Y-1.0500`, `G0 Z1.0000`, `G1 Z-.0100 F1.0`, `G1 Y-1.9500 F14.3`, `G0 Z1.0000`; then `M5`. Passes at X {{process.end_cut_x_mm:in.4dot}} less .010, .010 lower each, the last at {{process.end_cut_x_mm:in.4dot}} less D (that one alone if D ≤ .010)."
 inspection = "Arm lifted off, the station as in Op 280 and the width across the corners (it grows about .085 x D): station {{cad.end_face_station_min_in:.2f}}–{{cad.end_face_station_max_in:.2f}}, width {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}}. Both in band: Setup 4. Still over: both ops again. Station under or width over: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.end_face_station_band_mm}}" },

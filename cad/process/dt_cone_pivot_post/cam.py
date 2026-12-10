@@ -32,12 +32,13 @@ dt-cone-pivot-post-05-pad-face the first pad; 168° on,
 dt-cone-pivot-post-04-north-face the N end; 12° on, 05 again for the second
 pad and dt-cone-pivot-post-06-journal the journal bore through both pads.
 With the spigots off, the post stands upright in the vise:
-dt-cone-pivot-post-07-mount-holes helixes both counterbores, spots their
-floors and drills each hole 1.80 below its floor; then upside down on its top
-face, the jaws on the crank boss's faces: dt-cone-pivot-post-08-mount-holes-foot
-spots the foot and drills each hole 1.79 up to meet it (the holes are 11.8
-drill diameters long: drilled from both ends, their full diameters overlap
-.10).
+dt-cone-pivot-post-07-counterbores helixes both counterbores, the jaws on the
+body's lowest 1.77; then, the foot lifted onto two thin parallels and each
+hole's X0 Y0 picked up on its counterbore, dt-cone-pivot-post-08-mount-holes
+(run once for each hole) spots its floor and drills it right through, its
+full diameter ``process.m_past_in`` past the foot (11.97 drill diameters in
+one hole: pecks of ``process.m_peck_mm`` at the deep-hole speed and feed,
+delegated ruling Q77's precedent).
 
 Work frames (G54):
 - Dividing head (01-06): X0 the cone axis on the post's axis, +X along the
@@ -47,8 +48,8 @@ Work frames (G54):
   cross-bore's second side (the N end), 192° the second socket (pad).
 - Vise, upright (07): X0 Y0 the post's axis, +X along the jaws toward the
   crank boss's S end; Z0 the top face.
-- Vise, upside down (08): X0 Y0 the post's axis, +Y along the crank boss
-  toward its S end; Z0 the foot face.
+- Vise, upright on thin parallels (08): X0 Y0 one hole's counterbore centre
+  (+Y away from the post's axis), +X along the jaws; Z0 the top face.
 
 The crank axis is cut at the separation's middle above the cone axis
 (``process.separation_aim_in``), not at the model's 3.194, which is the
@@ -84,10 +85,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         (("journal_spot",), ("journal_drill",), ("journal_ream",)),
     ),
     (
-        "dt-cone-pivot-post-07-mount-holes",
-        (("counterbores",), ("mount_spot",), ("mount_drill",)),
+        "dt-cone-pivot-post-07-counterbores",
+        (("counterbores",),),
     ),
-    ("dt-cone-pivot-post-08-mount-holes-foot", (("foot_spot",), ("foot_drill",))),
+    ("dt-cone-pivot-post-08-mount-holes", (("mount_spot",), ("mount_drill",))),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -113,6 +114,19 @@ PECK_REENTRY_MM = 0.5
 JAW_DEPTH_MM = IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
+# A Hole Wizard counterbore's Ø is a clearance pocket on the inch .XX grade,
+# ±.01 about its printed size (drawing guidelines rule 3,
+# cad/scripts/_wizard_pocket_band.py); the export carries the .XXX band.
+WIZARD_POCKET_BAND_MM = 0.01 * IN
+# The M drill through 12 diameters (the plan's [parameters] note; delegated
+# ruling (Main) 2026-12-09: owner question timed out, default (B) applied,
+# owner may reverse; no owner precedent (follows delegated ruling Q77); #2144): the shop setting less the Irwin
+# "Metal Drilling" deep-hole table's deepest row, speed 40 % and feed per
+# rev 20 % less, the rpm set to the nearest 10; pecks of one diameter at most.
+DEEP_SPEED = 0.6
+DEEP_FEED_PER_REV = 0.8
+# The thin parallels under the foot (fixtures.parallels-lms-1232).
+PARALLEL_THICK_MM = IN / 8
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -356,6 +370,8 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "north": north,
         "south": south,
         "pad_face": pad_face,
+        "pad_station": pad["station"],
+        "pad_length": pad["length"],
         "cross_bore": crank["cross_bore_dia"],
         "sleeve_r": crank["nominal_dia"] / 2,
         "sleeve_length": crank["sleeve_length"],
@@ -391,6 +407,31 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         _agree(plan, key, value)
     _agree(plan, "crank_bore_depth_in", g["north"] + g["south"])
     _agree(plan, "journal_bore_depth_in", 2 * g["pad_face"])
+    # The bonds (note 4): each piece is turned to its hole as measured, inside
+    # the window from the hole's largest reading less the band's top to its
+    # smallest less the band's bottom. The hole is accepted while that window
+    # is process.bond_window_min_in or wider; the aim is the window's middle.
+    for name in ("cone_boss", "crank_boss"):
+        lo, hi = features["features"][name]["bond_clearance"]
+        if not math.isclose(p["bond_aim_in"] * IN, (lo + hi) / 2, abs_tol=0.001):
+            raise ValueError(f"process.bond_aim_in is not the middle of {name}'s bond_clearance")
+        if p["bond_window_min_in"] * IN > hi - lo:
+            raise ValueError(f"process.bond_window_min_in is wider than {name}'s bond_clearance")
+    # The 1/2 end mill's fixed stickout in the Weldon holder: the cross-bore's
+    # bottom below the head's crown, plus .25 for the holder's nose.
+    if p["endmill_out_in"] * IN < g["head_r_max"] - p["cross_bore_bottom_in"] * IN + 0.25 * IN:
+        raise ValueError("process.endmill_out_in leaves the holder's nose on the head's crown")
+    # Op 770 narrows pad 2's window by pad 1's reading R (Op 690) so the faces
+    # stay cone_boss_north_face's length apart: Z from length_min - R to
+    # length_max - R, inside the station band. Every R the station band
+    # accepts leaves pad 2 a window, and the aim lies in it when R is the aim.
+    (s_lo, s_hi), (l_lo, l_hi) = g["pad_station"], g["pad_length"]
+    for r in (s_lo, g["pad_face"], s_hi):
+        lo, hi = max(s_lo, l_lo - r), min(s_hi, l_hi - r)
+        if lo > hi:
+            raise ValueError(f"pad 1 at {r:.4f} mm leaves pad 2 no window")
+    if not max(s_lo, l_lo - g["pad_face"]) <= g["pad_face"] <= min(s_hi, l_hi - g["pad_face"]):
+        raise ValueError("process.pad_face_in is outside pad 2's window when pad 1 is at it")
     # Both holds drive the post by the BS-0's carrier on the foot spigot.
     if p["carrier_grip_min_in"] > p["spigot_dia_in"]:
         raise ValueError(f"the BS-0 carrier does not close on the Ø{p['spigot_dia_in']:g} in foot spigot")
@@ -407,13 +448,27 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     cuts = {
         "cross bore": em, "socket": em, "south face": em, "north face": em, "pad face": em,
         "counterbores": em4, "crank spot": spot_tool, "journal spot": spot_tool, "mount spot": spot_tool,
-        "foot spot": spot_tool, "crank drill": d27, "journal drill": d27, "crank ream": ream,
-        "journal ream": ream, "mount drill": dm, "foot drill": dm,
+        "crank drill": d27, "journal drill": d27, "crank ream": ream,
+        "journal ream": ream, "mount drill": dm,
     }
     for name, dia in cuts.items():
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), dia, abs_tol=1e-3):
             raise ValueError(f"'{name}' cutter_dia_mm is not its tool's Ø{dia}")
-    speeds = {name: _setting(plan, shop, name) for name in cuts}
+    speeds = {name: _setting(plan, shop, name) for name in cuts if name != "mount drill"}
+    m_op, m_cut = _op_with_cut(plan, "mount drill")
+    base = shop["settings"]["dt-post-drill-m-gray-iron"]
+    base_rpm = float(base["rpm"])
+    base_feed = float(re.fullmatch(r"([\d.]+) in/min", base["feed"]).group(1)) * IN
+    m_rpm = round(base_rpm * DEEP_SPEED, -1)
+    m_feed = m_rpm * base_feed / base_rpm * DEEP_FEED_PER_REV
+    if p["m_rpm"] != m_rpm or m_op["rpm"] != m_rpm or _cut(plan, "mount drill", "rpm") != m_rpm:
+        raise ValueError(f"the M drill's deep-hole rpm is {m_rpm:g}")
+    _agree(plan, "m_feed_mm", m_feed)
+    if not math.isclose(_cut(plan, "mount drill", "feed_mm_min"), m_feed, abs_tol=PLAN_TOL_MM):
+        raise ValueError("'mount drill' feed_mm_min is not process.m_feed_mm")
+    if p["m_peck_mm"] > dm + 1e-6:
+        raise ValueError("process.m_peck_mm is over one M drill diameter")
+    speeds["mount drill"] = (m_rpm, m_feed)
     # The 1/2 end mill's flutes, from its setting (every 1/2 end mill cut runs at it).
     em_flutes = shop["settings"][_op_with_cut(plan, "cross bore")[0]["settings"]]["flutes"]
     if not g["bore_dia"][0] <= ream <= g["bore_dia"][1] or not g["journal_dia"][0] <= ream <= g["journal_dia"][1]:
@@ -498,29 +553,37 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     cam_nc.ream_end_face_clear("reamer-4385", journal_ream_tip, journal_tip + _point(d27), -g["pad_face"], -math.inf)
 
     # The mounting holes: the counterbores to the middle of their depth band,
-    # the M drill's full diameter process.m_top_depth_in below their floors
-    # and process.m_foot_depth_in up from the foot, overlapping.
+    # the M drill right through, its full diameter process.m_past_mm past
+    # the foot.
     cbore_floor = -_mid(g["cbore_depth"])
     m_peck = p["m_peck_mm"]
-    for name in ("mount drill", "foot drill"):
-        if _op_with_cut(plan, name)[0]["peck"] != {"step_mm": "{{process.m_peck_mm}}", "retract": "full"}:
-            raise ValueError(f"'{name}' peck is not process.m_peck_mm with full retract")
-    _agree(plan, "m_top_depth_mm", p["m_top_depth_in"] * IN)
-    _agree(plan, "m_foot_depth_mm", p["m_foot_depth_in"] * IN)
-    top_full = cbore_floor - p["m_top_depth_mm"]
-    foot_full = -p["m_foot_depth_mm"]
-    overlap = p["m_top_depth_mm"] + p["m_foot_depth_mm"] - (height + cbore_floor)
-    if not 0 < overlap <= 5.0:
-        raise ValueError(f"the two halves' full diameters overlap {overlap:.3f} mm, not 0-5")
+    if m_op["peck"] != {"step_mm": "{{process.m_peck_mm}}", "retract": "full"}:
+        raise ValueError("'mount drill' peck is not process.m_peck_mm with full retract")
+    _agree(plan, "m_peck_mm", p["m_peck_in"] * IN)
+    _agree(plan, "m_past_mm", p["m_past_in"] * IN)
+    _agree(plan, "m_hole_mm", height + cbore_floor + p["m_past_mm"])
+    _agree(plan, "m_hole_mm", p["m_hole_in"] * IN)
+    top_full = cbore_floor - p["m_hole_mm"]
+    if not p["m_past_mm"] > 0:
+        raise ValueError("the M drill's full diameter does not reach past the foot")
+    cbore_nominal = _mid(g["cbore_dia"])
+    for key in ("cbore_dia_min_in", "cbore_dia_min_mm"):
+        _agree(plan, key, cbore_nominal - WIZARD_POCKET_BAND_MM)
+    for key in ("cbore_dia_max_in", "cbore_dia_max_mm"):
+        _agree(plan, key, cbore_nominal + WIZARD_POCKET_BAND_MM)
     cb_pitch = _cut(plan, "counterbores", "axial_doc_mm")
     mount_top_tip = top_full - _point(dm)
-    mount_foot_tip = foot_full - _point(dm)
 
-    # The vise (shop vise-pm-6): jaws on the body (07), or on the crank
-    # boss's faces with the post on its top face (08).
+    # The vise (shop vise-pm-6): the jaws on the body, the foot on the bed
+    # (07), then on two thin parallels against the jaws (08); the drill's
+    # point comes out between them.
     vise = shop["workholding"]["vise-pm-6"]
     _agree(plan, "vise_jaw_height_mm", vise["jaw_height_mm"])
+    _agree(plan, "foot_parallel_mm", p["foot_parallel_in"] * IN)
+    if mount_top_tip <= -height - p["foot_parallel_mm"]:
+        raise ValueError("the M drill's point reaches the vise bed under the parallels")
     jaw_top = vise["jaw_height_mm"] - height
+    jaw_top08 = jaw_top - p["foot_parallel_mm"]
     if jaw_top >= -(height - g["head_from"]):
         raise ValueError("the jaws reach the head: the upright post is gripped on its body")
     jaw_x = (-vise["jaw_width_mm"] / 2, vise["jaw_width_mm"] / 2)
@@ -542,7 +605,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             "axes": [[0.0, 1.0, 0.0], [-up[2], 0.0, up[0]], up],
         }
     frames["top"] = {"origin": [0.0, height, 0.0], "axes": [[0, 0, 1], [1, 0, 0], [0, 1, 0]]}
-    frames["foot"] = {"origin": [0.0, 0.0, 0.0], "axes": [[1, 0, 0], [0, 0, 1], [0, -1, 0]]}
+    hole_y = max(g["mounts"])
+    frames["hole"] = {"origin": [hole_y, height, 0.0], "axes": [[0, 0, 1], [1, 0, 0], [0, 1, 0]]}
 
     # The work's highest point at each index: the head, the sleeve's ends and
     # the pads at their angles (hold 2), each end's corner.
@@ -689,7 +753,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     hole_checks(f"{name}@1", g["pad_face"], [list(centre)], journal_tip, d27 / 2, hold_boxes)
     hole_checks(f"{name}@2", g["pad_face"], [list(centre)], journal_ream_tip, ream / 2, hold_boxes, ream_=True)
 
-    # 07: upright in the vise, the jaws on the body.
+    # 07: upright in the vise, the jaws on the body's lowest 1.77, the foot on
+    # the bed: the counterbores (the end mill's side push wants the full grip).
     name = PROGRAMS[6][0]
     holes07 = [[0.0, _r(y)] for y in g["mounts"]]
     vise07 = [
@@ -703,44 +768,35 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         lines += _helix(tuple(xy), cbore_r, SAFE_MM / 2, cbore_floor, cb_pitch, SAFE_MM, c07)
     job("endmill-carbide-3fl-1-4", "endmill", "counterbores", "top", "counterbores", "counterbores",
         lines, flutes=3, stock=top_stock)
-    lines = []
-    for xy in holes07:
-        lines += _spot(tuple(xy), cbore_floor - spot, SAFE_MM, c07)
-    job("spot", "drill", "mount spot", "top", "mount_spot", "mounting hole spots", lines + [f"G0 Z{c07:.3f}"],
-        tip_angle=SPOT_DEG, stock=top_stock)
-    lines = [f"G0 Z{c07:.3f}"]
-    for xy in holes07:
-        lines += _pecked(tuple(xy), cbore_floor, mount_top_tip, m_peck, SAFE_MM)
-    job("drill-m-taper-length", "drill", "mount drill", "top", "mount_drill", "mounting holes from the top",
-        lines + [f"G0 Z{c07:.3f}"], tip_angle=DRILL_POINT_DEG, stock=top_stock)
-    program(name, ["endmill-carbide-3fl-1-4", "spot", "drill-m-taper-length"],
-            ["counterbores", "mount spot", "mount drill"], 0.0, mount_top_tip)
+    program(name, ["endmill-carbide-3fl-1-4"], ["counterbores"], 0.0, cbore_floor)
     helix_checks(f"{name}@0", 0.0, holes07, cbore_r, em4, vise07)
-    expect.append([f"{name}@0", "depth", {"z_min": _r(cbore_floor)}])
-    hole_checks(f"{name}@1", 0.0, holes07, cbore_floor - spot, spot_tool / 2, vise07)
-    hole_checks(f"{name}@2", 0.0, holes07, mount_top_tip, dm / 2, vise07)
 
-    # 08: upside down on the top face, the jaws on the crank boss's faces.
+    # 08: the foot on two thin parallels against the jaws (the jaws on 1.27),
+    # X0 Y0 the hole's counterbore centre, run once for each hole: the spot
+    # and the M drill right through. The jaws and the parallels are placed
+    # from the hole (+Y away from the post's axis).
     name = PROGRAMS[7][0]
-    holes08 = [[_r(x), 0.0] for x in g["mounts"]]
+    hole08 = [[0.0, 0.0]]
+    y0 = -hole_y
     vise08 = [
-        _box("fixed jaw", jaw_x, (-g["north"] - JAW_DEPTH_MM, -g["north"]), jaw_top),
-        _box("moving jaw", jaw_x, (g["south"], g["south"] + JAW_DEPTH_MM), jaw_top),
+        _box("fixed jaw", jaw_x, (y0 - g["body_r"] - JAW_DEPTH_MM, y0 - g["body_r"]), jaw_top08),
+        _box("moving jaw", jaw_x, (y0 + g["body_r"], y0 + g["body_r"] + JAW_DEPTH_MM), jaw_top08),
+        _box("fixed-jaw parallel", jaw_x, (y0 - g["body_r"], y0 - g["body_r"] + PARALLEL_THICK_MM), -height),
+        _box("moving-jaw parallel", jaw_x, (y0 + g["body_r"] - PARALLEL_THICK_MM, y0 + g["body_r"]), -height),
     ]
-    foot_stock = ((-g["head_r_max"], g["head_r_max"]), (-g["north"], g["south"]), (-height, 0.0))
-    lines = []
-    for xy in holes08:
-        lines += _spot(tuple(xy), -spot, SAFE_MM, c07)
-    job("spot", "drill", "foot spot", "foot", "foot_spot", "mounting hole spots on the foot", lines + [f"G0 Z{c07:.3f}"],
-        tip_angle=SPOT_DEG, stock=foot_stock)
-    lines = [f"G0 Z{c07:.3f}"]
-    for xy in holes08:
-        lines += _pecked(tuple(xy), 0.0, mount_foot_tip, m_peck, SAFE_MM)
-    job("drill-m-taper-length", "drill", "foot drill", "foot", "foot_drill", "mounting holes from the foot",
-        lines + [f"G0 Z{c07:.3f}"], tip_angle=DRILL_POINT_DEG, stock=foot_stock)
-    program(name, ["spot", "drill-m-taper-length"], ["foot spot", "foot drill"], 0.0, mount_foot_tip)
-    hole_checks(f"{name}@0", 0.0, holes08, -spot, spot_tool / 2, vise08)
-    hole_checks(f"{name}@1", 0.0, holes08, mount_foot_tip, dm / 2, vise08)
+    hole_stock = ((-g["north"], g["south"]), (y0 - g["head_r_max"], y0 + g["head_r_max"]), (-height, 0.0))
+    lines = _spot((0.0, 0.0), cbore_floor - spot, SAFE_MM, c07)
+    job("spot", "drill", "mount spot", "hole", "mount_spot", "mounting hole spot", lines + [f"G0 Z{c07:.3f}"],
+        tip_angle=SPOT_DEG, stock=hole_stock)
+    lines = [f"G0 Z{c07:.3f}"] + _pecked((0.0, 0.0), cbore_floor, mount_top_tip, m_peck, SAFE_MM)
+    job("drill-m-taper-length", "drill", "mount drill", "hole", "mount_drill", "mounting hole right through",
+        lines + [f"G0 Z{c07:.3f}"], tip_angle=DRILL_POINT_DEG, stock=hole_stock)
+    program(name, ["spot", "drill-m-taper-length"], ["mount spot", "mount drill"], 0.0, mount_top_tip)
+    hole_checks(f"{name}@0", 0.0, hole08, cbore_floor - spot, spot_tool / 2, vise08)
+    hole_checks(f"{name}@1", 0.0, hole08, mount_top_tip, dm / 2, vise08)
+    # Q77's precedent: every peck at most process.m_peck_mm from the floor,
+    # every feed at the deep-hole feed or slower.
+    expect.append([f"{name}@1", "pecks", {"z_top": _r(cbore_floor), "peck": p["m_peck_mm"], "feed": _r(m_feed)}])
 
     return {
         "stem": STEM,

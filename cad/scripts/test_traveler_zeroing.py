@@ -1,18 +1,20 @@
 """Every traveler zeroes X, Y and Z on the work with the 3D probe.
 
-Issue #3867 (owner 2026-11-29: the 3D touch probe is on hand, wired to the
-FluidNC probe pin and calibrated; the SainSmart puck on the toolsetter pin is
-the tool setter only, parked for every ``M6``, and never goes on the work):
-the mechanical edge finder and the end mill dragged on a feeler leaf gave way
-to touches the controller stops on. The shop's standing page (row "Zeroing")
-prints the touch once: an incremental ``G38.2`` toward the face at ``F3.0``,
-back to ``G90``, then the step's ``G10 L20 P1``. A side touch stops with the
-ball's centre the probe's effective radius short of the face, which is half
-the calibrated effective tip in the inventory (``cnc.toml``
-``cnc.touch-probe``); a plan whose recipe needs it carries it as
-``process.probe_radius_mm``. A Z touch sets the face's own height: the probe's
-reference length is taken on the puck by the same stylus trip, so its
-pre-travel cancels.
+Issue #3867 (owner 2026-11-29: the 3D touch probe on the FluidNC probe pin
+sets the zeros, and nothing but the probe goes on the work; since 2026-12-07
+the probe is a XUNKUANER WP-500 and the tool setter a Bobbercycle, owner's
+probing manual cncjs-whb04b6-el400-integration PR #40): the mechanical edge
+finder and the end mill dragged on a feeler leaf gave way to the probe. The
+shop's standing page (row "Zeroing") sets every zero as the owner's probing
+manual does (owner rulings 2026-12-08/09): on the trigger the controller
+latched, never where the probe stopped, by the probe widget (X, Y on its
+Zero tab, Z by Z zero + setter reference), a step's entry then typed from
+the DRO; without the widget, the manual's own fallbacks (Appendix C's Z
+macro, Appendix A's X/Y by hand), never a stop-based ``G38.2``. A side
+entry carries the probe's effective radius, half the calibrated effective
+tip in the inventory (``cnc.toml`` ``cnc.touch-probe``, the WP-500's at F30
+mm/min, owner ruling 2026-12-08, #4213); a plan whose recipe needs it
+carries it as ``process.probe_radius_mm``.
 
 Across every printed string of an enrolled plan, its pictures' text and the
 standing page:
@@ -22,7 +24,8 @@ standing page:
 - no Z zero set by a hand touch (a tool dragged on a feeler leaf or a gauge
   block), unless kept for a named reason in :data:`KEEP_HAND_Z` (the probe
   cannot reach there), and no plate or puck on the work;
-- every ``G38.2`` is the standing touch: incremental (``G91`` right before
+- every ``G38.2`` a plan still prints (until #4253 converts them) is
+  incremental (``G91`` right before
   it), back to ``G90`` right after, at the calibration feed, with no ``P``
   word (FluidNC applies it raw in millimetres, with no tool length offset);
 - the probe radius the standing page and the plans print is the inventory's,
@@ -48,48 +51,50 @@ EDGE_FINDER = re.compile(r"\bedge[- ]?find(?:er|ing)?\b|\bedge[- ]?found\b|\bthe
 # tool, in a string that drags a tool on a leaf or a block.
 HAND_TOUCH = re.compile(r"\bfeeler\b|\bleaf\b|\bdrag(?:s|ging)?\b", re.IGNORECASE)
 Z_SET = re.compile(r"G10 L20 P1 Z(?!<the DRO Z)")
-# The puck is the tool setter, parked for M6: a plan never zeroes on it.
+# A plate or puck on the work: a plan never zeroes on one (the 3D probe does).
 PLATE_ON_WORK = re.compile(r"\b(?:Z|touch) plate\b|\bpuck\b|\bZ<T\b", re.IGNORECASE)
 # The standing touch: `G91 G38.2 <axis><travel> F<feed>`, then `G90`.
 G38 = re.compile(r"G38\.\d")
-TOUCH = re.compile(r"`G91 G38\.2 ([XYZ])(-?\.\d{4}) F(\d+\.\d)`, `G90`")
-# A probe offset printed as a value: G10 L20 P1 X-.0549.
+TOUCH = re.compile(r"`G91 G38\.2 ([XYZ])(-?\.\d{4}) F(\d+\.\d\d?)`, `G90`")
+# A probe offset printed as a value: G10 L20 P1 X-.0571.
 RADIUS_WORD = re.compile(r"G10 L20 P1 [XY]([−-]?\.\d{4})\b")
 
 # Plans that keep the edge finder: {stem: {exact printed text: why the 3D
 # probe cannot do it}}. The text must still print, or the entry goes.
-_THIN_EDGE = "the stop plate is .040 thick: the probe's 1/8 in ball would reach the block's side under its locating edge"
+_THIN_EDGE = "the stop plate is .040 thick: the probe's 3 mm ball would reach the block's side under its locating edge"
 # The stop and fence (.074-.079 tall) keep their top edges' .008 air
 # chamfer, so .066-.071 of flat face stands over the plate; a ball resting
 # on the plate has its centre .0625 up, leaving .0035-.0085 for the touch.
 # The probe's stylus and body are not the limit (#3906, owner 2026-12-01:
 # the body's face 2.00 above the ball's centre).
-_LOW = "the end stop and fence stand only .074-.079 over the plate: the 1/8 in ball cannot get below their tops without riding on the plate"
+_LOW = "the end stop and fence stand only .074-.079 over the plate: the 3 mm ball cannot get below their tops without riding on the plate"
 # N, the foot's end, is .20 tall and .70 right of the strap, whose top
 # stands 2.23-2.28 above the seat before Setup 6 faces it. The probe's body
-# (Ø1.915, its face 2.00 above the ball's centre; owner 2026-12-01, #3906,
+# (Ø1.654, its face 1.358 above the ball's centre; the WP-500's nominal,
 # gauges.touch-probe-3d) would come down below the strap's top while
 # reaching .90 past N; the edge finder's slim shank does not.
-_DEEP = "on N, .20 tall and .70 from the strap, the probe's body (Ø1.915, 2.00 above its ball) would come down on the strap's top: the edge finder's slim shank reaches it"
+_DEEP = "on N, .20 tall and .70 from the strap, the probe's body would come down on the strap's top: the edge finder's slim shank reaches it"
 KEEP_EDGE_FINDER: dict[str, dict[str, str]] = {
     "ms_stop_plate": {
         "the edge finder, then the 3D probe.": _THIN_EDGE,
-        "Edge finder (900 rpm) on the plate's locating edge from the left, its tip in the .040 plate only (too thin for the ball), `G10 L20 P1 X-.1000`.": _THIN_EDGE,
+        "Edge finder (900 rpm) on the plate's locating edge from the left, its tip in the .040 plate only (too thin for the ball), `G10 L20 P1 X-.1000` (locating edge .0000 − edge finder radius .1000).": _THIN_EDGE,
     },
     "ch_rocker_strap": {
         "The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out": _LOW,
     },
     "ch_rocker_strap_tl_sub_plate": {
         "(edge finder: they stand only .074 over the plate, too low for the probe's ball)": _LOW,
-        "Spindle off: tap guide out, the edge finder in the collet; MDI `M3`, set 900 rpm by hand. Finder on the cut fence face from the front, at its middle, between the notches: `G10 L20 P1 Y-.1000`; on the cut stop face from the right: `G10 L20 P1 X.1000` (its .100 radius).": _LOW,
-        "`M5`, spindle stopped: edge finder out, 3D probe in.": "the edge finder kept for the cut fence and stop faces comes out before the probe goes in: " + _LOW,
+        "Spindle off: tap guide out, the edge finder in the collet (Z-free swap: no Measure tool). Tip on the plate top in front of the fence over a .002 leaf: note Z; lift, pull the leaf; Z to the noted Z + .035 (tip .037 over the plate, .037 under the .074 fence and stop tops). MDI `M3`, set 900 rpm by hand. Finder on the cut fence face from the front, at its middle, between the notches: `G10 L20 P1 Y-.1000` (fence face .0000 − edge finder radius .1000); on the cut stop face from the right: `G10 L20 P1 X.1000` (stop face .0000 + edge finder radius .1000).": _LOW,
+        "`M5`, spindle stopped: edge finder out, 3D probe in": "the edge finder kept for the cut fence and stop faces comes out before the probe goes in: " + _LOW,
     },
     "dt_arbor_pedestal": {
-        "Edge finder (900 rpm), not the probe (on N, .20 tall, its body, 2.00 above the ball, would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000`.": _DEEP,
+        "Edge finder (900 rpm), not the probe (on N, .20 tall, its body would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000` (N .0000 + edge finder radius .1000).": _DEEP,
         "the .200 edge finder, its tip on the foot above the parallels.": _DEEP,
     },
     "pd_feed_rack": {
-        "edge finder (900 rpm), its tip .008 over the crests": "the rod's centre stands .008 over the crests: the probe's 1/8 in ball would meet the crests before the rod's widest point",
+        "edge finder (900 rpm), its tip .008 over the crests": "the rod's centre stands .008 over the crests: the probe's 3 mm ball would meet the crests before the rod's widest point",
+        "the edge finder in": "the probe comes out before the edge finder goes in for the rod touches over the crests, which the probe's ball cannot reach",
+        "Edge finder out.": "the edge finder kept for the rod touches over the crests comes out after them",
     },
 }
 # Plans that keep a hand Z touch: {stem: {exact printed text: why the 3D
@@ -130,10 +135,10 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
         "A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`": _SAW,
     },
     "pd_feed_rack": {
-        "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 1/8 in ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",
+        "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 3 mm ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",
     },
     "pd_rack_pinion": {
-        "and the block's top: `G10 L20 P1 Z<.0020 + half of w + half of A − H>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height to the arbor's crest the probe read; the tool setter would meet the stub arbor's nut, not the cutter",
+        "and the block's top: `G10 L20 P1 Z<.0020 + half of w − C>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height under the arbor's axis the lever indicator read; the tool setter would meet the stub arbor's nut, not the cutter",
     },
     "pd_transgear_feed_pinion": {
         "between that tooth's flat side and the block's top: `G10 L20 P1 Z<K + .0020 + half of w>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height the probe read; the tool setter would meet the stub arbor's nut, not the cutter",
@@ -163,7 +168,7 @@ def probe_radius_in() -> str:
 
 
 def touch_feed_in() -> float:
-    return round(probe()["touch_feed_mm_min"] / IN, 1)
+    return round(probe()["touch_feed_mm_min"] / IN, 2)
 
 
 def standing_texts() -> Iterator[tuple[str, str]]:
@@ -197,7 +202,7 @@ def findings(
         if HAND_TOUCH.search(bare) and Z_SET.search(bare):
             found.append(f"{where}: a Z zero set at a hand touch (the 3D probe): …{bare[:120]}…")
         if plan:
-            found += [f"{where}: …{m[0]}… (the puck stays parked; the 3D probe sets Z0)" for m in PLATE_ON_WORK.finditer(text)]
+            found += [f"{where}: …{m[0]}… (only the 3D probe sets a zero on the work)" for m in PLATE_ON_WORK.finditer(text)]
         touches = list(TOUCH.finditer(text))
         if len(G38.findall(text)) != len(touches):
             found.append(f"{where}: a G38 that is not `G91 G38.2 <axis><travel> F<feed>`, `G90`")
@@ -294,15 +299,33 @@ def test_every_kept_hand_method_still_prints_and_says_why(table: dict[str, dict[
     assert stale == [], "\n".join(stale)
 
 
-def test_the_standing_page_prints_the_touch_and_the_radius() -> None:
+def test_the_standing_page_zeroes_on_the_latched_trigger() -> None:
     texts = list(standing_texts())
-    zeroing = [text for _, text in texts if "G38.2" in text]
-    assert len(zeroing) == 1, "the standing page prints the touch once"
+    # No stop-based touch anywhere on the page (owner 2026-12-09): no zero
+    # at the stop position, and no G38.2 fallback.
+    assert not any(G38.search(text) for _, text in texts)
+    zeroing = [text for _, text in texts if "the trigger the controller latched" in text]
+    assert len(zeroing) == 1, "the standing page prints the zeroing once"
     text = zeroing[0]
-    assert f"G10 L20 P1 X-{probe_radius_in()}" in text and f"stops the probe radius, {probe_radius_in()}, short" in text
-    assert "`G10 L20 P1 Z0`" in text
-    assert {m[1] for m in TOUCH.finditer(text)} == {"X", "Z"}
+    radius = probe_radius_in()
+    assert "never from where the probe stopped" in text
+    assert "Zero tab" in text and "Z zero + setter reference" in text
+    assert f"the probe radius, {radius}" in text
+    assert f"`G10 L20 P1 X<n − {radius}>` touching toward +X, `X<n + {radius}>` toward −X" in text
+    assert "`G10 L20 P1 X<the DRO X + n>`" in text
+    # The fallbacks are the manual's: Appendix C's Z macro, and for X and Y
+    # (no macro) Appendix A's "3D probe out of service" line.
+    assert "Appendix C): Z by the macro named `0 Z zero + setter reference`" in text
+    assert "never sent as printed (it would zero where the probe stopped)" in text
+    assert "Appendix A (3D probe out of service) says: no XY probing, zero X and Y by hand" in text
     assert findings(texts, KEEP_STANDING_FINDER, {}, plan=False) == []
+
+
+def test_the_standing_page_pins_are_the_controllers() -> None:
+    controller = _shop_equipment.load()["cnc"]["pm-30mv-controller"]
+    pins = {key: controller[key].split()[0] for key in ("probe_pin", "toolsetter_pin")}
+    text = next(text for _, text in standing_texts() if "Status shows" in text)
+    assert f"`{pins['probe_pin']}` (probe), `{pins['toolsetter_pin']}` (setter)" in text
 
 
 def test_plan_probe_radii_are_the_inventory_radius() -> None:
@@ -333,8 +356,8 @@ def test_plan_probe_radii_are_the_inventory_radius() -> None:
         "T1, spindle off, just dragging on a .200 gauge block: G10 L20 P1 Z.2000.",
         "Z plate on the plate's top, clip on T1: `G10 L20 P1 Z<T>`.",
         "The puck on the table: `G10 L20 P1 Z.5000`.",
-        "3D probe on the face: `G38.2 X.2000 F3.0`, `G10 L20 P1 X-.0549`.",
-        "3D probe on the face: `G91 G38.2 X.2000 F6.0`, `G90`, `G10 L20 P1 X-.0549`.",
+        "3D probe on the face: `G38.2 X.2000 F3.0`, `G10 L20 P1 X-.0571`.",
+        "3D probe on the face: `G91 G38.2 X.2000 F6.0`, `G90`, `G10 L20 P1 X-.0571`.",
         "3D probe on the face: `G91 G38.2 Z-.4000 F3.0 P.5000`, `G90`.",
         "3D probe on the face from the left: `G10 L20 P1 X-.0550`.",
         "3D probe on the face from the left: `G10 L20 P1 X-.0626`.",
@@ -348,11 +371,11 @@ def test_hand_zeroing_and_a_stray_touch_are_caught(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "3D probe on the fixed jaw's face from −Y: `G10 L20 P1 Y-.0549`.",
+        "3D probe on the fixed jaw's face from −Y: `G10 L20 P1 Y-.0571`.",
         "3D probe, ball over the plate's top: `G10 L20 P1 Z0`.",
         "3D probe, ball over the table: `G10 L20 P1 Z.5000`.",
         "With the axes stopped, `G10 L20 P1 Z<the DRO Z + .0020>` lowers Z0 .0020; the .002 leaf then slides.",
-        "Touch: `G91 G38.2 Y-.2000 F3.0`, `G90`; on the right side read X, `G10 L20 P1 X<half that reading>`.",
+        "Touch: `G91 G38.2 Y-.2000 F1.18`, `G90`; on the right side read X, `G10 L20 P1 X<half that reading>`.",
     ],
 )
 def test_probe_zeroing_passes(text: str) -> None:

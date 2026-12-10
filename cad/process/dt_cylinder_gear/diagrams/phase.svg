@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from the cam face, to scale at 80 px/in (the drop exaggerated by nothing: 3° is drawn as it is): the gear (teeth not drawn) hanging on the setting mandrel in a V-block (schematic), the V-block on a 1-2-3 block flat on its 2 x 3 face, taped to the V-block at the rim, the notch (.016 wide, .12 deep) cut out of the rim at the right with a .013 pin in it, to scale, level with the gear's axis at the right; the cam's circle .3402 off the bore, 3° below the notch's line; the height gauge (outline) at the right, its scriber from above. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 8, Op 420: the notch level at the right; the cam's top read</text>
+  <text class="title" x="20" y="22">Setup 8, Op 430: the notch level at the right; the cam's top read</text>
   <rect class="fixture-table" x="10" y="410" width="740" height="20"/>
   <rect class="fixture-support" x="220" y="330" width="160" height="80"/>
   <path class="fixture-vise" d="M220 330L220 210L260 210L300 250L340 210L380 210L380 330Z"/>

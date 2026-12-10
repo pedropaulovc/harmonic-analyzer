@@ -39,10 +39,9 @@ part and revision) and prints that page to
 ``shop-standing-instructions.pdf`` beside it; a release ships the PDF under
 ``travelers/``. A resolved prechips without the ``standing`` command (argparse
 ``invalid choice``) exits 1 with a message naming the release it needs. The
-page fits at most two sheets (owner 2026-11-25 designed one sheet; 2026-12-02,
-#3993, allowed a second for the shop values the travelers use): a print on
-more sheets exits 1 and removes both files, so a row that grows the page
-fails loudly.
+page takes as many sheets as its rows need (owner 2026-12-09: the standing
+page has no sheet limit); a print that is not a readable PDF of at least one
+sheet exits 1 and removes both files.
 
 Before anything renders, every part the plan names must have a feature bundle
 built from this checkout's geometry (``_features_provenance``, #3668): a
@@ -155,8 +154,6 @@ PRINT_LOCK_ENV = "HARMONIC_TRAVELER_PRINT_LOCK"
 # and the name its HTML, PDF and released file carry.
 STANDING_STEM = "standing"
 STANDING_NAME = "shop-standing-instructions"
-# The most sheets the standing page may print on (owner 2026-12-02, #3993).
-STANDING_MAX_SHEETS = 2
 
 
 def standing_paths(out: Path = _process_plans.CAD_OUT) -> tuple[Path, Path]:
@@ -458,11 +455,8 @@ def _standing(out: Path) -> int:
             with _telemetry.span("prechips.pdf", stem=STANDING_STEM, browser=Path(printer).name):
                 print_pdf(printer, html, pdf)
             sheets = pdf_sheets(pdf)
-            if not 1 <= sheets <= STANDING_MAX_SHEETS:
-                raise RuntimeError(
-                    f"the page prints on {sheets} sheets; the owner's limit "
-                    f"is {STANDING_MAX_SHEETS} (shorten a row, or tighten prechips' standing layout)"
-                )
+            if sheets < 1:
+                raise RuntimeError(f"the page prints on {sheets} sheets")
         except RuntimeError as exc:
             return _fail(root, STANDING_STEM, exc, 1, outputs)
         _telemetry.info(f"{STANDING_STEM}: printed {pdf.name}")

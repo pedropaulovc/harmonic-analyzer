@@ -514,7 +514,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, 22.86], clamp_mm = ["{
 instruction = "Load the slug as Holding, the offcut at the jaws' right ends. Tap it down onto the parallels while snugging the vise; Ops 160–180 orient it. 3D probe in (console `M6 T99`)."
 
 [[setups.operations]]
-instruction = "Orient: the 1/16 drill, shank first, pushed to the floor of spanner hole 1 and resting there (do not lift it); the 3D probe .03–.05 over the shank's top about .2 out from the front face, `G91 G38.2 Z-.1000 F3.0`, `G90` (no `G10`: this sets no zero): read the DRO's work Z. Move the shank to hole 2, touch the same way at the same X and read again."
+instruction = "Orient: the 1/16 drill, shank first, pushed to the floor of spanner hole 1 and resting there (do not lift it); the 3D probe .03–.05 over the shank's top about .2 out from the front face, `G91 G38.2 Z-.1000 F1.18`, `G90` (no `G10`: this sets no zero): read the DRO's work Z. Move the shank to hole 2, touch the same way at the same X and read again."
 
 [[setups.operations]]
 instruction = "If the readings are more than {{process.orient_band_mm:in.4dot}} apart: loosen, turn the slug a touch by the stub (the higher hole down), snug, and repeat Op 160."
@@ -526,7 +526,7 @@ gauge_checks = [{ gauge = "mill-z-dro", band_width_mm = "{{process.orient_band_m
 
 [[setups.operations]]
 instruction = "`G54` X0: the front face; Y0: the outside's axis; Z0: its top line at the hole. All with the 3D probe."
-instruction_detailed = "The 3D probe still in from Op 150. Ball about .10 below the nut's top and near its axis in Y, left of the front face: touch toward +X, `G10 L20 P1 X-.0549`. Raise; jog to X.1800 about .4 off the outside toward −Y, lower to about .23 below the top: touch toward +Y, `G10 L20 P1 Y0`; raise, cross over, lower and touch toward −Y, `G10 L20 P1 Y<half the DRO's work Y>`. Raise; MDI `G0 X{{process.tap_x_mm:in.4dot}} Y0`, ball over the top line: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#1 centre drill)."
+instruction_detailed = "The 3D probe still in from Op 150. Ball about .10 below the nut's top and near its axis in Y, left of the front face: touch toward +X, `G10 L20 P1 X-.0571`. Raise; jog to X.1800 about .4 off the outside toward −Y, lower to about .23 below the top: touch toward +Y, `G10 L20 P1 Y0`; raise, cross over, lower and touch toward −Y, `G10 L20 P1 Y<half the DRO's work Y>`. Raise; MDI `G0 X{{process.tap_x_mm:in.4dot}} Y0`, ball over the top line: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#1 centre drill)."
 
 [[setups.operations]]
 speed_kind = "spindle"

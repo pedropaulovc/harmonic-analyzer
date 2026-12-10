@@ -64,13 +64,13 @@
 # the tap stop is its own file ending M30 over its hole (dt-arbor-pedestal-06-apex-tap).
 #
 # Zeroing: every X/Y and Z zero the 3D probe (the standing
-# page's touch); its 1/8 in ball touches a 1/8 in parallel's top.
+# page's touch); its 3 mm ball touches a 1/8 in parallel's top.
 # Except Setup 6's X0, on N: the foot's end, .20 tall, .70 right of the
 # strap, whose top stands 2.23-2.28 above the seat until Setup 6 faces it
 # (the blanks' lengths less the seat skim). A ball on N has its centre under
-# .20 above the seat, so the probe's body (Ø1.915, its face 2.00 above the
-# ball's centre: owner 2026-12-01, #3906, gauges.touch-probe-3d) would stand
-# under 2.20, below the strap's top, while reaching .90 past N, .20 over the
+# .20 above the seat, so the probe's body (Ø1.654, its face 1.358 above the
+# ball's centre: the WP-500's nominal, gauges.touch-probe-3d) would stand
+# under 1.56, below the strap's top, while reaching .83 past N, .13 over the
 # strap. The .200 edge finder (900 rpm, its .100 radius) sets that X0.
 # Setup 6's Y0 and Z0 are probed, the jaws open, before the first part goes
 # in.
@@ -153,6 +153,9 @@ face_step_max_mm = 1.27
 # far face's stock. Held to ±.005 (half the strap's band: the step's floor
 # is cut from the bar face, the far face from the near end).
 depth_top_mm = 29.464
+# The seat's Ra in microinches, the inch drawing's unit (cam.py checks it
+# against the export's 3.2 µm: the preferred value 125).
+seat_ra_uin = 125
 depth_top_min_mm = 29.337
 depth_top_max_mm = 29.591
 # Facing: the 1/2 in carbide end mill, Haas 03-0060 (shop
@@ -519,7 +522,7 @@ instruction_detailed = "Before the first blank goes in, the stacks in place and 
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 the blank's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "The blank clamped as Holding says. 3D probe: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; the blank's LEFT end toward +X, `G10 L20 P1 X-.0549`. Probe out: the file's `M6 T1` loads the end mill."
+instruction_detailed = "The blank clamped as Holding says. 3D probe: touch the fixed jaw's face toward +Y, its ball .10 below the jaw top and 1.00 or more along the jaw from the blank (the probe's body clear of it), `G10 L20 P1 Y-.0571`; its ball .10 below the blank's top, the blank's LEFT end toward +X, `G10 L20 P1 X-.0571`. Probe out: the file's `M6 T1` loads the end mill."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -557,7 +560,7 @@ instruction_detailed = "Before the first blank goes in, the stacks in place and 
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 the blank's RIGHT end, Y0 the fixed jaw's face (W): 3D probe."
-instruction_detailed = "The blank clamped as Holding says. 3D probe: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; the blank's RIGHT end toward −X, `G10 L20 P1 X.0549` (plus: the ball's centre is right of the end)."
+instruction_detailed = "The blank clamped as Holding says. 3D probe: touch the fixed jaw's face toward +Y, its ball .10 below the jaw top and 1.00 or more along the jaw from the blank (the probe's body clear of it), `G10 L20 P1 Y-.0571`; its ball .10 below the blank's top, the blank's RIGHT end toward −X, `G10 L20 P1 X.0571` (right end .0000 + probe radius .0571)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -598,7 +601,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the near end N, Y0 the fixed jaw's face (W): 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the blank, below the jaw top, toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the sawn top, N (the blank's LEFT side) toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: touch the fixed jaw's face toward +Y, its ball .10 below the jaw top and 1.00 or more along the jaw from the blank (the probe's body clear of it), `G10 L20 P1 Y-.0571`; its ball .10 below the sawn top, N (the blank's LEFT side) toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced seat, the sawn top's high point less the {{process.seat_skim_mm:in.3dot}} skim (3D probe)."
@@ -611,7 +614,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-arbor-pedestal-03-seat (`M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out); set 2800): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop look at the seat."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "At the `M6 T2` stop: the whole end faced, Ra {{cad.foot_seat_finish_ra}} µm or finer: an even end-mill finish, no tears, no sawn patch."
+inspection = "At the `M6 T2` stop: the whole end faced, Ra {{process.seat_ra_uin:d}} µin or finer: an even end-mill finish, no tears, no sawn patch."
 gauge_checks = "other"
 milling_cuts = [
   { name = "seat", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.seat_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -668,8 +671,8 @@ instruction = "Before the first part goes in, `G54` Z0: the parallels' top, touc
 instruction_detailed = "Before the first part goes in, the parallels in place and the jaws open: 3D probe, ball over the fixed-jaw parallel's top: `G10 L20 P1 Z0`. Raise Z."
 
 [[setups.operations]]
-instruction = "The part clamped as Holding says: `G54` X0 the seat (the RIGHT end), Y0 the fixed jaw's face (W): 3D probe. A part marked s (Setup 3): Z0 lowered by s; this setup's last op puts it back."
-instruction_detailed = "The part clamped as Holding says. 3D probe: touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0549`; the seat (the part's RIGHT end) toward −X, `G10 L20 P1 X.0549` (plus: the ball's centre is right of the end). A part marked s (Setup 3): `G10 L20 P1 Z<the DRO Z + s>`; write t = s on the sheet (t = 0 unmarked)."
+instruction = "The part clamped as Holding says. A part marked s (Setup 3), first, with the tool that holds `G54` Z still in: Z0 lowered by s, its setter reference; this setup's last op puts it back. Then the 3D probe in, no Measure tool: `G54` X0 the seat (the RIGHT end), Y0 the fixed jaw's face (W)."
+instruction_detailed = "The part clamped as Holding says. A part marked s (Setup 3), first, the tool that holds `G54` Z still in (op 200's probe on the first part, else the file's last tool): `G10 L20 P1 Z<the DRO Z + s>`, its setter reference; write t = s on the sheet (t = 0 unmarked). Then the probe in (console `M6 T99`, no Measure tool: X and Y only). 3D probe: touch the fixed jaw's face toward +Y, its ball .10 below the jaw top and 1.00 or more along the jaw from the part (the probe's body clear of it), `G10 L20 P1 Y-.0571`; its ball .10 below N, the seat (the part's RIGHT end) toward −X, `G10 L20 P1 X.0571` (seat .0000 + probe radius .0571)."
 
 [[setups.operations]]
 instruction = "First blank only: prove dt-arbor-pedestal-04-step-bore in air with Z0 raised {{process.step_prove_raise_mm:in.3dot}} in, not 1.000: at 1.000 the V drill would reach the uncut near end. Then Z0 back."
@@ -731,8 +734,8 @@ gauge_checks = [
 # lowering from where this part's Z0 stands (codjiflo #3876 r1 P1). Every
 # lowering adds to t, which the setup's last op takes back before the next
 # pedestal: Z0 is set on the parallels only before the first part.
-instruction = "Strap or foot over its band: reclamp as before (Z0 stays where this part left it) and pick X0 up again on the seat, as the setup's first op, the foot's excess right of the seat; lower `G54` Z by the strap's excess over its target; run dt-arbor-pedestal-04-step-bore to the `M6 T2` (its upper levels cut air). Unclamp; op 260 again."
-instruction_detailed = "Strap or foot over: reclamp; 3D probe on the seat toward −X, `G10 L20 P1 X<.0549 − e>`, e the foot's reading less {{cad.foot_top_height_mm:in.4dot}} (0 with the foot in band): X0 moves e toward +X, the step's wall e toward the seat. The strap's target: {{process.step_floor_mm:in.4dot}} less s (s = 0 unmarked). `G10 L20 P1 Z<the DRO Z + (the strap reading − the target)>`; add the strap reading − the target to t (the strap in band: skip it). Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled). Unclamp; op 260 again."
+instruction = "Strap or foot over its band: reclamp as before (Z0 stays where this part left it); lower `G54` Z by the strap's excess over its target, the file's last tool in; then pick X0 up again on the seat with the probe, the foot's excess right of the seat; run dt-arbor-pedestal-04-step-bore to the `M6 T2` (its upper levels cut air). Unclamp; op 260 again."
+instruction_detailed = "Strap or foot over: reclamp. The file's last tool in (it holds `G54` Z), target {{process.step_floor_mm:in.4dot}} − s: `G10 L20 P1 Z<the DRO Z + (the strap reading − the target)>`, its setter reference; add that excess to t (strap in band: skip). Then console `M6 T99`, no Measure tool; ball .10 below N, on the seat toward −X: `G10 L20 P1 X<.0571 − e>` (seat .0000 + probe radius .0571 − e), e the foot's reading − {{cad.foot_top_height_mm:in.4dot}} (0 in band): X0 and the step's wall move e toward the seat. Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled). Unclamp; op 260 again."
 
 [[setups.operations]]
 instruction = "Every part, kept or scrap, before the next goes in: `G10 L20 P1 Z<the DRO Z − t>`: Z0 is the parallels' top again."
@@ -752,12 +755,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}",
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.step_floor_mm}}", y = "{{cad.east_side_width_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Before the first part goes in, the jaws open: `G54` Y0 the fixed jaw's face (W) and Z0 the parallels' top (the seat), touched with the 3D probe. Both stand for every part."
-instruction_detailed = "Before the first part goes in, the 1/2 in parallels in place and the jaws open. 3D probe: its ball .10 below the jaw top, touch the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`; raise Z; ball over the fixed-jaw parallel's outer half, clear of the jaw: `G10 L20 P1 Z0`. Raise Z; probe out."
+instruction = "Before the first part goes in, the jaws open: `G54` Y0 the fixed jaw's face (W) and Z0 the parallels' top (the seat), both from the fixed jaw with the 3D probe (Z on its top, the jaw height less the parallels'). Both stand for every part."
+instruction_detailed = "Before the first part goes in, the 1/2 in parallels in place and the jaws open. 3D probe: its ball .10 below the jaw top, touch the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`; raise Z; ball over the fixed jaw's top, mid-width (not down on the parallel: the probe's body would land on the jaw): `G10 L20 P1 Z{{process.upright_grip_mm:in.4dot}}` (jaw top {{process.vise_jaw_height_mm:in.4dot}} − parallel height {{process.parallel_height_mm:in.4dot}}): Z0 is the parallels' top. Raise Z; probe out."
 
 [[setups.operations]]
 instruction = "The part clamped as Holding says: `G54` X0 the near end N (the RIGHT side): the .200 edge finder, its tip on the foot above the parallels. Y0 stands."
-instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm), not the probe (on N, .20 tall, its body, 2.00 above the ball, would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000`."
+instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm), not the probe (on N, .20 tall, its body would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000` (N .0000 + edge finder radius .1000)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -873,7 +876,7 @@ instruction_detailed = "The 1-1/2 in parallels in place and the jaws open: 3D pr
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 its LEFT side, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "The blank clamped as Holding says. 3D probe: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; the blank's LEFT side toward +X, `G10 L20 P1 X-.0549`. Probe out: the file's `M6 T7` loads the 1/2 in HSS end mill."
+instruction_detailed = "The blank clamped as Holding says. 3D probe: touch the fixed jaw's face toward +Y, its ball .10 below the jaw top and 1.00 or more along the jaw from the blank (the probe's body clear of it), `G10 L20 P1 Y-.0571`; its ball .10 below the blank's top, the blank's LEFT side toward +X, `G10 L20 P1 X-.0571`. Probe out: the file's `M6 T7` loads the 1/2 in HSS end mill."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -889,7 +892,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over T: clamp it again as before and pick X0 up again on its LEFT side with the 3D probe (as op 440; Y0, the fixed jaw, stands); `G10 L20 P1 Z<the DRO Z + (the reading − T)>`; run dt-arbor-pedestal-07-pad again and mic again. Under T less {{process.pad_finish_band_mm:in.3dot}}: saw a new pad blank (op 40) and make the pad again in this setup."
+instruction = "Over T: clamp it again as before. First, the 1/2 in end mill still in (it holds `G54` Z): `G10 L20 P1 Z<the DRO Z + (the reading − T)>`, its setter reference. Then the probe in (console `M6 T99`, no Measure tool: X only): X0 again on its LEFT side (as op 440; Y0, the fixed jaw, stands); run dt-arbor-pedestal-07-pad again and mic again. Under T less {{process.pad_finish_band_mm:in.3dot}}: saw a new pad blank (op 40) and make the pad again in this setup."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -927,11 +930,11 @@ steps = [
 
 [[setups.operations]]
 instruction = "`G54` X0 and Y from the bore: 3D probe on its walls; the seat is Y0, {{cad.arbor_bore_height_in:.3dot}} from the bore's centre (the jaws close on the foot: nothing else is reachable)."
-instruction_detailed = "3D probe in the bore, its ball .10 below F. X: on the bore's left wall `G10 L20 P1 X0`; on its right wall read the DRO X; MDI `G0 X<half that reading>`; `G10 L20 P1 X0`. Y: on the bore's wall toward the moving jaw `G10 L20 P1 Y0`; on the wall toward the fixed jaw read the DRO Y; MDI `G0 Y<half that reading>`; `G10 L20 P1 Y-{{cad.arbor_bore_height_mm:in.4dot}}` (the bore's centre, {{cad.arbor_bore_height_mm:in.4dot}} below the seat)."
+instruction_detailed = "3D probe in the bore, its ball .10 below F. X: on the bore's left wall `G10 L20 P1 X0`; on its right wall read the DRO X; MDI `G0 X<half that reading>`; `G10 L20 P1 X0`. Y: on the bore's wall toward the moving jaw `G10 L20 P1 Y0`; on the wall toward the fixed jaw read the DRO Y; MDI `G0 Y<half that reading>`; `G10 L20 P1 Y-{{cad.arbor_bore_height_mm:in.4dot}}` (bore centre −{{cad.arbor_bore_height_mm:in.4dot}} from the seat); the ball is centred, so no probe radius enters, and Y0 is the seat."
 
 [[setups.operations]]
-instruction = "Before dt-arbor-pedestal-08-outline cuts W away: 3D probe on W toward −X, its ball .10 below F: the DRO X less .0549 (the probe's radius) is the bore from W."
-inspection = "Bore from W {{cad.arbor_bore_lateral_min_in:.3dot}}–{{cad.arbor_bore_lateral_max_in:.3dot}}, the DRO X less .0549.\nStop: Outside: the part is scrap; note the reading in the logbook."
+instruction = "First pedestal only (Setup 5's program holds the second, W on the same fixed jaw), before dt-arbor-pedestal-08-outline cuts W away: 3D probe on W toward −X, its ball .10 below F: the DRO X less .0571 (the probe's radius) is the bore from W."
+inspection = "Bore from W {{cad.arbor_bore_lateral_min_in:.3dot}}–{{cad.arbor_bore_lateral_max_in:.3dot}}, the DRO X less .0571.\nStop: Outside: the part is scrap; note the reading in the logbook."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.arbor_bore_lateral_band_mm}}" }]
 
 [[setups.operations]]

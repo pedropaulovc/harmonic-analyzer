@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from the side, to scale at 80 px/in: a gear (teeth not drawn) hanging by its bore's top on the 3/8 setting mandrel laid in a V-block (schematic: its V and which face is 1.5 or 2 in are not on record), the V-block standing on a 1-2-3 block flat on its 2 x 3 face (1.000 tall), on the surface plate; a .040 pin in the top space, the lever indicator's stylus (schematic) on it. The mandrel's top drawn 2.45 over the plate; the tips' lowest point 1.456 under it. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 6, Op 380: tooth runout to the bore, a pin in the top space under the indicator</text>
+  <text class="title" x="20" y="22">Setup 6, Op 390: tooth runout to the bore, a pin in the top space under the indicator</text>
   <rect class="fixture-table" x="10" y="410" width="740" height="20"/>
   <rect class="fixture-support" x="250" y="330" width="160" height="80"/>
   <path class="fixture-vise" d="M250 330L250 210L290 210L330 250L370 210L410 210L410 330Z"/>

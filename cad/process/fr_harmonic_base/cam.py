@@ -87,6 +87,9 @@ LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # list among these (the saw, the hand tools, the collets and taps are not).
 CAM_TOOLS = ("em-3-8", "spot", "drill-43", "drill-7", "chamfer", "spotface-em", "stub-4", "drill-21", "tap-guide")
 IN = 25.4
+# A probe touch starts the ball's centre this far off the face (the standing
+# page's Zeroing row, .20-.25 in): the reach and jog checks take the far end.
+PROBE_START_MM = 0.25 * IN
 # ANSI #2 combined drill and countersink, 60° included (catalogue sizes).
 CENTRE_DRILL = {"body_mm": 3 / 16 * IN, "pilot_mm": 5 / 64 * IN, "pilot_length_mm": 5 / 64 * IN, "point_deg": 60.0}
 DRILL_POINT_DEG = 118.0
@@ -1216,8 +1219,22 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # and the rear-most Y of what stands on the table (the part's face
     # toward the column: blocks, clamps and studs all stand in front of it).
     # Probe touches: the ball's centre at the face plus its radius
-    # and the start's 2.54 clear.
-    touch = p["probe_radius_mm"] + 2.54
+    # and the start's PROBE_START_MM clear.
+    touch = p["probe_radius_mm"] + PROBE_START_MM
+    # The WP-500's body (R .83) clears only what stands at most .80 over the
+    # ball (#4222). Deck up, Setup 10 sets Y on the deck plate's milled far
+    # edge at Z2.0000 (lower, the plate stands .25 inboard over the far
+    # wall) and Setup 12 on the rough pad's faces at Z1.3000 (the flange's
+    # stand under the pad's lands); both touch the ends at Y2.5000, behind
+    # the front T-slot clamps' straps, and the table 3 in behind the middle.
+    _agree(plan, "plate_half_width_mm", p["plate_width_mm"] / 2)
+    _agree(plan, "plate_edge_probe_y_mm", p["plate_width_mm"] / 2 + p["probe_radius_mm"])
+    pad_rough = (pad[0] + ff, abs(pad[1]) + ff)
+    _agree(plan, "pad_rough_half_mm", pad_rough[1])
+    _agree(plan, "pad_rough_probe_y_mm", pad_rough[1] + p["probe_radius_mm"])
+    for key, side in (("pad_rough_probe_min_mm", -1.0), ("pad_rough_probe_max_mm", 1.0)):
+        _agree(plan, key, 2 * pad_rough[0] + side * 0.254)
+    deck_up_touches = [2.5 * IN, 3 * IN]
     # R1/R2's four touches (toward -Y and +Y among them) in clamping B; A,
     # turned end for end, visits the same walls negated.
     ref_wall = f["ref_hole_r1"]["nominal_dia"] / 2 - p["probe_radius_mm"]
@@ -1254,10 +1271,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # past their feet's ends fit its length.
     if cross_out + 4 * IN + p["cross_strap_out_mm"] > p["table_x_mm"] / 2:
         raise ValueError("the cross seats' plates and step clamps reach past the table's ends")
-    # Its touches: the flange's ends toward ∓X (from 2.54 outside), the
-    # ball 1/4 in out from the uprights; the land toward +Y; Z at Y-1.
+    # Its touches: the flange's ends toward ∓X (from PROBE_START_MM outside),
+    # the ball 1/4 in out from the uprights; the land toward +Y; Z at Y-1.
     cross_touch_x = flange[0] + touch
-    cross_reach = {"x": [-cross_touch_x, cross_touch_x], "y": [-IN / 4, -(p["cross_probe_y_mm"] + 2.54), -IN]}
+    cross_reach = {"x": [-cross_touch_x, cross_touch_x], "y": [-IN / 4, -(p["cross_probe_y_mm"] + PROBE_START_MM), -IN]}
 
     clampings = [
         {"name": "01 plate (each run)", "jog": "plate", "programs": ["fr-harmonic-base-01-plate"],
@@ -1265,16 +1282,16 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         {"name": "06/14 underside (each run)", "jog": "under", "programs": ["fr-harmonic-base-06-under-rough", "fr-harmonic-base-14-under-finish"],
          "reach": {"y": [welded_y + touch]}, "table_y0_mm": p["under_y0_table_mm"], "rear_mm": bar_half},
         {"name": "07/08 rough top A", "jog": "rough_a", "programs": ["fr-harmonic-base-07-marks", "fr-harmonic-base-08-top-rough"],
-         "reach": {"y": [welded_y + touch]}, "table_y0_mm": p["rough_y0_table_mm"], "rear_mm": bar_half},
+         "reach": {"y": [p["plate_width_mm"] / 2 + touch, *deck_up_touches]}, "table_y0_mm": p["rough_y0_table_mm"], "rear_mm": bar_half},
         {"name": "08 rough top B", "jog": "rough_b", "programs": ["fr-harmonic-base-08-top-rough"],
          "reach": {"y": [p["mark_y_mm"] - (p["mark_dia_mm"] / 2 - p["probe_radius_mm"]), welded_y + touch]},
          "table_y0_mm": p["rough_y0_table_mm"], "rear_mm": bar_half},
         {"name": "09-11 finish top A", "jog": "finish_a", "programs": ["fr-harmonic-base-09-top-finish", "fr-harmonic-base-10-holes-a", "fr-harmonic-base-11-c-tap"],
-         "reach": {"y": [flange[1] + ff + touch]}, "table_y0_mm": p["finish_y0_table_mm"], "rear_mm": flange[1] + ff},
+         "reach": {"y": [pad_rough[1] + touch, *deck_up_touches]}, "table_y0_mm": p["finish_y0_table_mm"], "rear_mm": flange[1] + ff},
         {"name": "09, 12, 13 finish top B", "jog": "finish_b", "programs": ["fr-harmonic-base-09-top-finish", "fr-harmonic-base-12-holes-b", "fr-harmonic-base-13-b1-tap"],
-         "reach": {"y": [*ref_reach, flange[1] + touch]}, "table_y0_mm": p["finish_y0_table_mm"], "rear_mm": flange[1] + ff},
+         "reach": {"y": [*ref_reach, abs(pad[1]) + touch]}, "table_y0_mm": p["finish_y0_table_mm"], "rear_mm": flange[1] + ff},
         {"name": "16, 17 sockets A", "jog": "socket_a", "programs": ["fr-harmonic-base-16-socket-a2", "fr-harmonic-base-17-socket-a4"],
-         "offsets": socket_offsets(("A2", "A4")), "reach": {"y": [-y for y in ref_reach]}, "table_y0_mm": p["socket_y0_table_mm"], "rear_mm": flange[1]},
+         "offsets": socket_offsets(("A2", "A4")), "reach": {"y": [*(-y for y in ref_reach), 3 * IN]}, "table_y0_mm": p["socket_y0_table_mm"], "rear_mm": flange[1]},
         {"name": "18, 19 sockets B", "jog": "socket_b", "programs": ["fr-harmonic-base-18-socket-a1", "fr-harmonic-base-19-socket-a3"],
          "offsets": socket_offsets(("A1", "A3")), "reach": {"y": ref_reach}, "table_y0_mm": p["socket_y0_table_mm"], "rear_mm": flange[1]},
         {"name": "15 cross seats (each face)", "jog": "cross", "programs": ["fr-harmonic-base-15-cross"],

@@ -34,10 +34,6 @@
   <text class="label" x="708" y="176">(dashed), half a strip off</text>
   <line class="leader" x1="704" y1="156" x2="521.81" y2="146.15"/>
   <circle class="leader-dot" cx="521.81" cy="146.15" r="2"/>
-  <text class="label" x="708" y="236">step clamps on studs</text>
-  <text class="label" x="708" y="252">(schematic)</text>
-  <line class="leader" x1="704" y1="232" x2="692" y2="206.46"/>
-  <circle class="leader-dot" cx="692" cy="206.46" r="2"/>
   <text class="label" x="604" y="294">FRONT edge, flush with the bar's front edge</text>
   <line class="leader" x1="602" y1="290" x2="541.89" y2="267"/>
   <circle class="leader-dot" cx="541.89" cy="267" r="2"/>
@@ -67,13 +63,6 @@
   <line class="leader" x1="596" y1="458" x2="514" y2="465.61"/>
   <circle class="leader-dot" cx="514" cy="465.61" r="2"/>
   <text class="label" x="600" y="462">fixture bar</text>
-  <line class="leader" x1="596" y1="482" x2="479" y2="506.14"/>
-  <circle class="leader-dot" cx="479" cy="506.14" r="2"/>
-  <text class="label" x="600" y="486">screw jack, near each long edge (schematic)</text>
-  <line class="leader" x1="596" y1="506" x2="448" y2="509.61"/>
-  <circle class="leader-dot" cx="448" cy="509.61" r="2"/>
-  <text class="label" x="600" y="510">1 in parallel on edge, across the bar</text>
-  <text class="label" x="600" y="526">(the 1-2-3 block, 1 in up, behind it)</text>
   <line class="leader" x1="200" y1="380" x2="364.78" y2="420.81"/>
   <circle class="leader-dot" cx="364.78" cy="420.81" r="2"/>
   <text class="label" x="20" y="376">1/2 in end mill, one cut</text>

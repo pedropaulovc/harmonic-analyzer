@@ -271,14 +271,14 @@ instruction = "Two 1 in parallels on the vise bed, one against each jaw; the spo
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face: 3D probe toward +Y."
-instruction_detailed = "3D probe in; its ball over the spoil plate, .10 below the jaw top. Touch the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0549`. Probe up clear."
+instruction_detailed = "3D probe in; its ball over the spoil plate, .10 below the jaw top. Touch the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0571`. Probe up clear."
 
 [[setups.operations]]
 instruction = "The blank on the spoil plate, as in Holding; close the vise and tap the blank down."
 
 [[setups.operations]]
 instruction = "`G54` X0 the blank's left end, Z0 its top: 3D probe."
-instruction_detailed = "Ball .10 below the blank top, touch its left end toward +X: `G10 L20 P1 X-.0549`. Ball over the plate's centre: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "Ball .10 below the blank top, touch its left end toward +X: `G10 L20 P1 X-.0571`. Ball over the plate's centre: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 fluid = "drill"

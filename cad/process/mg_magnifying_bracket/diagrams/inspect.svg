@@ -23,7 +23,7 @@
   <text class="label" x="140" y="126">inside corner under the foot as cut: R.040 max</text>
   <line class="leader" x1="200" y1="204.35" x2="240" y2="166"/>
   <circle class="leader-dot" cx="200" cy="204.35" r="2"/>
-  <text class="label" x="240" y="162">neck {{cad.neck_inner_face_thickness_min_in:.2dot}}–{{cad.neck_inner_face_thickness_max_in:.2dot}}: miked in Setup 7</text>
+  <text class="label" x="240" y="162">neck {{cad.neck_inner_face_thickness_min_in:.2dot}}–{{cad.neck_inner_face_thickness_max_in:.2dot}}: calipers in Setup 8</text>
   <line class="leader" x1="295.1" y1="220" x2="380" y2="200"/>
   <circle class="leader-dot" cx="295.1" cy="220" r="2"/>
   <text class="label" x="380" y="196">1/4-20 through: a screw runs in by hand</text>

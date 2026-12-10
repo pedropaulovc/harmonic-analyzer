@@ -36,7 +36,7 @@
   <text class="title" x="531.76" y="52">Section at X 1.7927, from the right end</text>
   <text class="label" x="531.76" y="70">through the cutter; the ring's centre</text>
   <text class="label" x="531.76" y="86">is at X .9252, behind</text>
-  <text class="label" x="668.08" y="458.68" text-anchor="middle">support plate on two 1 in parallels</text>
+  <text class="label" x="668.08" y="458.68" text-anchor="middle">plate on the 4 in set's 1 in pair</text>
   <line class="leader" x1="668.08" y1="446.68" x2="668.08" y2="345.72"/>
   <circle class="leader-dot" cx="668.08" cy="345.72" r="2"/>
   <line class="leader" x1="628.08" y1="446.68" x2="549.97" y2="376.2"/>

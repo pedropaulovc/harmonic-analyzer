@@ -1,31 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 300 px/in, from the front (looking +Y, X right, Z up): the bar (Ø.625, cut short) and its face, the spigot, the leaves, the pivot and the Ø.110 tail stub; the probe's 1/8 ball on the bar's face with its centre .2625 over the axis, its bottom .20, above the spigot; X0 the leaves' tail-side face, 1.0534 toward the tail. -->
+  <!-- Hand picture, to scale at 300 px/in, from the front (looking +Y, X right, Z up): the bar (Ø.625, cut short) and its face, the spigot, the leaves, the pivot and the Ø.110 tail stub; the probe's ball (r .0592) on the leaves' tail-side corner, its centre .0455 past X0 and .1192 over the axis, its bottom .06, over the pivot; X0 the leaves' tail-side face. The 3-jaw's faces stand at X-1.20, left of the picture. -->
   <rect class="paper" x="0" y="0" width="760" height="350"/>
-  <text class="title" x="20" y="22">Op 110: X0 from the bar's face (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Op 110: X0 on the leaves' tail-side corner (to scale, 300 px/in)</text>
   <rect class="part-kept" x="21.00" y="146.25" width="99.00" height="187.50"/>
   <rect class="part-kept" x="120.00" y="230.90" width="228.00" height="18.21"/>
   <rect class="part-kept" x="348.00" y="214.62" width="88.02" height="50.76"/>
   <rect class="part-kept" x="436.02" y="230.90" width="75.00" height="18.21"/>
   <rect class="part-kept" x="511.02" y="223.50" width="90.00" height="33.00"/>
   <line class="centre-line" x1="20.00" y1="240.00" x2="740.00" y2="240.00"/>
-  <rect class="cutter" x="132.75" y="53.25" width="12.00" height="108.00"/>
-  <circle class="cutter" cx="138.75" cy="161.25" r="18.75"/>
-  <line class="arrow" x1="178.75" y1="161.25" x2="163.75" y2="161.25"/>
-  <line class="dims" x1="168.75" y1="240.00" x2="168.75" y2="180.00"/>
-  <line class="dims" x1="138.75" y1="180.00" x2="174.75" y2="180.00"/>
-  <text class="label" x="174.8" y="214.6">{{process.probe_over_axis_in:.2dot}}</text>
+  <rect class="cutter" x="443.67" y="53.25" width="12.00" height="150.99"/>
+  <circle class="cutter" cx="449.67" cy="204.24" r="17.76"/>
+  <line class="arrow" x1="500.00" y1="204.24" x2="472.00" y2="204.24"/>
+  <line class="dims" x1="480.00" y1="240.00" x2="480.00" y2="222.00"/>
+  <line class="dims" x1="449.67" y1="222.00" x2="486.00" y2="222.00"/>
+  <text class="label" x="445.0" y="338.0">.0600: the ball's bottom over the axis</text>
+  <line class="leader" x1="480.00" y1="326.00" x2="480.00" y2="234.00"/>
+  <circle class="leader-dot" cx="480.00" cy="234.00" r="2.00"/>
   <line class="datum" x1="436.02" y1="80.00" x2="436.02" y2="320.00"/>
-  <text class="datum-label" x="440.0" y="92.0">X0</text>
-  <line class="dims" x1="120.00" y1="339.00" x2="120.00" y2="309.00"/>
-  <line class="dims" x1="120.00" y1="330.00" x2="436.02" y2="330.00"/>
-  <text class="label" x="278.0" y="324.0" text-anchor="middle">{{process.face_to_north_in:.4dot}}</text>
-  <text class="label" x="260.0" y="70.0">3D probe, its ball on the bar's face</text>
-  <line class="leader" x1="262.00" y1="75.00" x2="144.75" y2="86.25"/>
-  <circle class="leader-dot" cx="144.75" cy="86.25" r="2.00"/>
-  <text class="label" x="560.0" y="200.0">the leaves' tail-side face</text>
-  <line class="leader" x1="562.00" y1="205.00" x2="433.02" y2="222.62"/>
-  <circle class="leader-dot" cx="433.02" cy="222.62" r="2.00"/>
+  <text class="datum-label" x="410.0" y="92.0">X0</text>
+  <text class="label" x="470.0" y="96.0">3D probe (stem schematic),</text>
+  <text class="label" x="470.0" y="112.0">its ball on the leaves' corner</text>
+  <line class="leader" x1="468.00" y1="104.00" x2="455.67" y2="130.00"/>
+  <circle class="leader-dot" cx="455.67" cy="130.00" r="2.00"/>
+  <text class="label" x="490.0" y="150.0">the corner .0346 under its centre:</text>
+  <text class="label" x="490.0" y="166.0">short of a face's .0571 by .0116</text>
+  <line class="leader" x1="488.00" y1="162.00" x2="437.02" y2="213.62"/>
+  <circle class="leader-dot" cx="437.02" cy="213.62" r="2.00"/>
+  <text class="label" x="150.0" y="300.0">the leaves' tail-side face</text>
+  <line class="leader" x1="300.00" y1="290.00" x2="434.02" y2="258.00"/>
+  <circle class="leader-dot" cx="434.02" cy="258.00" r="2.00"/>
   <text class="label" x="330.0" y="200.0">spigot</text>
   <line class="leader" x1="332.00" y1="205.00" x2="256.02" y2="230.90"/>
   <circle class="leader-dot" cx="256.02" cy="230.90" r="2.00"/>
+  <text class="label" x="620.0" y="285.0">tail stub</text>
+  <line class="leader" x1="622.00" y1="275.00" x2="580.00" y2="256.50"/>
+  <circle class="leader-dot" cx="580.00" cy="256.50" r="2.00"/>
 </svg>

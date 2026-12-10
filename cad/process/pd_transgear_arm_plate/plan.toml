@@ -171,13 +171,13 @@ bond_area_mm2 = 1628.71
 # end round at +X, the top edge at -X), the datum-C edge at +Y against the
 # fixed jaw; Z0 face A. x_set_mm and y_set_mm are the 3D probe's entries
 # (its effective radius, probe_radius_mm: cnc.toml cnc.touch-probe, half its
-# 2.79 mm calibrated tip) on the blank's round end and its datum-C edge;
+# 2.903 mm calibrated tip) on the blank's round end and its datum-C edge;
 # z_touch_x_mm, z_touch_y_mm the miked spot (the blank's middle, 1/2 in in
 # from its front edge) where the 3D probe sets Z0 on the raw top. cam.py
 # checks them.
-probe_radius_mm = 1.395
-x_set_mm = 16.381
-y_set_mm = 20.445
+probe_radius_mm = 1.4515
+x_set_mm = 16.4375
+y_set_mm = 20.5015
 z_touch_x_mm = -16.129
 z_touch_y_mm = -6.35
 # Facing the rear face: the 3/8 in end mill, two levels, the first at
@@ -491,7 +491,7 @@ steps = [
 
 [[setups.operations]]
 instruction = "`G54` X0 and Y0 at K with the 3D probe: toward −X on the R end, toward −Y on the C edge."
-instruction_detailed = "3D probe in, its ball's centre about .12 above the block's top (between the blank's top and face A, clear of the block). On the R end toward −X, at mid-width: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (end round .4900 + waste {{process.round_waste_mm:in.4dot}} + probe radius .0549). On the C edge toward −Y, 1/2 in in from the R end: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (C edge .7500 + probe radius .0549)."
+instruction_detailed = "3D probe in, its ball's centre about .12 above the block's top (between the blank's top and face A, clear of the block). On the R end toward −X, at mid-width: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (end round .4900 + waste {{process.round_waste_mm:in.4dot}} + probe radius .0571). On the C edge toward −Y, 1/2 in in from the R end: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (C edge .7500 + probe radius .0571)."
 
 [[setups.operations]]
 instruction = "The blank lies along X: back the probe off .10 in +Y; MDI `G0 X-1.2992` (1/2 in in from the far end of the shortest blank), touch the C edge again toward −Y and read the work Y."
@@ -500,7 +500,7 @@ gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0508 }]
 
 [[setups.operations]]
 instruction = "`G54` Z0: face A, from the thickness written on the blank and the 3D probe touched on its top over the miked spot."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the blank's middle, 1/2 in in from its front edge). 3D probe, ball over the blank: `G10 L20 P1 Z` followed by the written thickness. Probe out; console `M6 T1` (3/8 in end mill, at least 1.00 in out of its collet)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the blank's middle, 1/2 in in from its front edge). 3D probe, ball over the blank: `G10 L20 P1 Z<the middle thickness>` (the blank's middle reading, written over this spot in Setup 1). Probe out; console `M6 T1` (3/8 in end mill, at least 1.00 in out of its collet)."
 
 [[setups.operations]]
 instruction = "Through this setup no flood or mist coolant and no water, at most a light air blast (the paper tape soaks and lets go); a fluid only where an op names one, a drop on the tool, never poured on the work. CA softens with heat: if the blank is too warm to hold a finger on, Feed Hold and let it cool."
@@ -598,7 +598,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "If a pin's end sits higher than {{process.sink_pin_depth_min_mm:in.4dot}} below the rear face (rim small): sink that hole alone deeper by its shortfall, the target {{process.sink_pin_depth_mid_mm:in.4dot}} less that pin end's depth below the rear face, and stand the .250 pin in it again."
-instruction_detailed = "If a pin's end sits higher than {{process.sink_pin_depth_min_mm:in.4dot}} below the rear face: its shortfall is the target {{process.sink_pin_depth_mid_mm:in.4dot}} less that reading. Console `M6 T6`; set 420, `M3`; `G0 Z.5000`, then `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_1_y_mm:in.4dot}}` (the hole farther from the C edge) or `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_2_y_mm:in.4dot}}` (the nearer); `G1 Z` at that hole's last plunge Z (the first time, the op above's {{process.sink_tip_mm:in.4dot}}) less the shortfall, `F.84`; write the new Z down; `G0 Z.5000`, `M5`. Z0 is not moved."
+instruction_detailed = "If a pin's end sits higher than {{process.sink_pin_depth_min_mm:in.4dot}} below the rear face: its shortfall is the target {{process.sink_pin_depth_mid_mm:in.4dot}} less that reading. Console `M6 T6`; set 420, `M3`; `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_1_y_mm:in.4dot}}` (the hole farther from the C edge) or `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_2_y_mm:in.4dot}}` (the nearer), then `G0 Z.5000`; `G1 Z<that hole's last plunge Z − the shortfall> F.84` (last plunge Z, the first time the op above's {{process.sink_tip_mm:in.4dot}}, − the shortfall); write the new Z down; `G0 Z.5000`, `M5`. Z0 is not moved."
 inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face, both countersinks. Both in band: go on. Still higher: this op again. Lower: the countersink is oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] }]
 

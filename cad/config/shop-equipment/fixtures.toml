@@ -31,18 +31,22 @@
 
 # Owner (Pedro) 2026-12-08: "LittleMachineShop 6745 not in hand". The
 # archived inventory's photo and package record did not hold; the shop does
-# not have this set. It stays a record because plans still name it (its 1/16
-# steps, 4 in length and 9/64 and 5/32 shims): to buy, or those setups move
-# to the 1232 sets below.
+# not have this set. Plans name it (its 1/16 steps, 4 in length and 9/64
+# and 5/32 shims), so it is to buy: delegated ruling (Main) 2026-12-09,
+# owner question timed out, default applied (buy LMS 6745); owner may
+# reverse; no precedent; #2144.
 [fixtures.parallels-lms-6745]
 name = "Parallel set, 1/2-1 in (archived inventory)"
 kind = "parallels_set"
 make = "LittleMachineShop"
 sku = "6745"
 status = "to_order"
-note = "Not in hand (owner 2026-12-08); the archived inventory recorded possession by photo and LittleMachineShop package. The set (LittleMachineShop 6745 page, read 2026-11-26): parallels 1/8 in thick and 4 in long, nine matched pairs 1/2 to 1 in high in 1/16 in steps, and two shim pairs 9/64 and 5/32 in. MHA-CH-02 Setup 2 uses the 15/16 in pair under its spoil plate and the 1 in pair stacked on the 1/2 in pair to face it (#3607)."
+purchase = "LittleMachineShop 6745, Thin Parallels, 4 in Long, 11 Pairs, Premium, $99.95, in stock (read live 2026-12-09)"
+note = "Not in hand (owner 2026-12-08); to buy: delegated ruling (Main) 2026-12-09, owner question timed out, default applied (buy LMS 6745); owner may reverse; no precedent; #2144. The plans that name it stay as they are; the archived inventory recorded possession by photo and LittleMachineShop package. The set (LittleMachineShop 6745 page, read 2026-11-26): parallels 1/8 in thick and 4 in long, nine matched pairs 1/2 to 1 in high in 1/16 in steps, and two shim pairs 9/64 and 5/32 in. MHA-CH-02 Setup 2 uses the 15/16 in pair under its spoil plate and the 1 in pair stacked on the 1/2 in pair to face it (#3607)."
 cite = [
   "Owner (Pedro) 2026-12-08: \"LittleMachineShop 6745 not in hand\"",
+  "Delegated ruling (Main) 2026-12-09, owner question timed out, default applied (buy LMS 6745); owner may reverse; no precedent; #2144",
+  "LittleMachineShop 6745 page (read live 2026-12-09, Scrapfly): \"Sale price $99.95\"; \"In stock\"; \"SKU:6745\"",
   "LittleMachineShop 6745, Thin Parallels, 4\" Long, 11 Pairs, Premium, https://littlemachineshop.com/products/thin-parallels-4-long-11-pairs-sized-by-16ths (read 2026-11-26): \"Parallels are 1/8\\\" thick and 4\\\" long\"; \"Heights are 1/2\\\", 9/16\\\", 5/8\\\", 11/16\\\", 3/4\\\", 13/16\\\", 7/8\\\", 15/16\\\", 1\\\"\"; \"Two pairs of shims are 9/64\\\" and 5/32\\\"\"",
 ]
 
@@ -89,52 +93,37 @@ note = "Not owned: to buy. One on each MHA-FR-03 column, under its MHA-FR-02 soc
 
 # --- measuring equipment on the mill -------------------------------------
 
-# The tool setter: the SainSmart Z-axis touch plate, a round aluminium puck in
-# a black insulating body with a red/black lead and an alligator clip. Owner
-# (Pedro) 2026-11-29, relayed by Main: on hand, Amazon B07Z5X9YHJ; the same
-# object as the puck with a clip in his 2025-06-28 drawer photo (session
-# 01a1ec3d-1388-736b-8b76-9ff8f5129d8a). Listing read live 2026-11-29
-# (scrapfly): "SainSmart CNC Router Z-Axis Tool Setting Touch Probe,
-# Compatible with Grbl/Mach 3"; ABS and aluminium; item dimensions 1.18 x 1.18
-# x 0.55 in; its Parameter table: diameter 1.38 in, thickness 0.79 in,
-# effective surface diameter 0.98 in, cable 43.3 in, 2-pin connector. Buyers'
-# reviews read it about 14 mm and uneven (13.8-14.1 mm); its thickness does not
-# enter any zero, because it never goes on the work.
-# Roles (owner 2026-11-29): the 3D probe sets X0, Y0 and Z0 on the work; this
-# puck only measures each tool's length at M6, parked at one fixed spot on the
-# table (workflow A). The probe is measured on it first as the reference
-# length, then touches Z0. Both touches stop on the probe's own trip (Pn:P), so
-# its 0.36 mm pretravel cancels: the owner's trip check (2026-11-29) proved the
-# ball touching the puck trips Pn:P only, never Pn:T. The repeatability it must
-# hold: the tool length it carries enters every Z a second tool cuts, so a
-# quarter of a ±.001 in Z band (owner to measure, #3905). The parked spot is
-# the machine position over the puck's centre after homing, entered in CNCjs's
-# tool change settings; the owner reports it, and it is recorded in cnc.toml
-# then. The 2026-11-20 session's "Z probe" is this puck: Pn:T
-# on 4.1.1 (the notes' "Pn:P" is 3.7.8's report, when the pins were ORed), and
-# G38.2 Z-10 F30 stopped with [PRB:-100.006,-20.000,-142.644:1].
-[fixtures.tool-setter-sainsmart]
-name = "SainSmart Z-axis touch plate (aluminium puck) with clip lead, used as the tool setter"
+# The tool setter: a Bobbercycle tool setter, normally closed, on the FluidNC
+# toolsetter pin, bolted at one spot on the table (owner, Pedro, 2026-12-07,
+# relayed by Main: it replaced the SainSmart puck, which is retired). Every
+# M6 measures the tool in the spindle on it through the cncjs-probe widget's
+# Go to tool change and Measure tool (macros 4 and 5), and Z zero + setter
+# reference or Setter reference with current tool (macro 0 or 3) measures
+# the tool that set Z0 as the reference (the G59.3
+# setter reference, cnc.toml cnc.pm-30mv-controller). Normally closed: an
+# unplugged or broken lead reads as tripped, so every probe move refuses to
+# start (ALARM 4); the Setter press test (macro 6), once per widget page
+# load, proves it responds. The
+# repeatability the tool length must hold: it enters every Z a second tool
+# cuts, so a quarter of a ±.001 in Z band, .0127 mm; Setter check's three slow
+# touches must agree within 0.01 mm, and the owner's runs spread 0.006 and
+# 0.000 mm over five touches with an end mill, 0.006 mm over three with the
+# jobber drill in its chuck (PR #38 section 3 and Appendix B). Its height
+# enters no zero: only the difference between two triggers on it does. Its
+# machine position is cnc.toml cnc.pm-30mv-controller tool_setter_mpos_mm.
+[fixtures.tool-setter-bobbercycle]
+name = "Bobbercycle tool setter (normally closed plunger)"
 kind = "tool_setter"
 status = "on_hand"
-source = "https://www.amazon.com/dp/B07Z5X9YHJ"
-purchase = "Amazon ASIN B07Z5X9YHJ ($11.99 list read live 2026-11-29); order not recorded"
-plate_dia_mm = 35.052
-contact_dia_mm = 24.892
-wiring = "puck lead to ESP32 gpio.21, the FluidNC toolsetter pin (gpio.21:low:pu), clip to GND: about 3.0 V apart, 0 V puck on clip; reported as Pn:T on FluidNC 4.1.1"
-role = "tool setter only: parked at a fixed spot on the table, where every M6 measures the tool in the spindle, the 3D probe first as the reference length"
-parked_spot = "a fixed table spot: after homing, the spindle jogged over the puck's centre, its machine position X and Y read and entered as the probe position in CNCjs's tool change settings; the owner reports it, then cnc.toml records it"
+wiring = "the Z jack P21, on the FluidNC toolsetter pin (cnc.toml cnc.pm-30mv-controller toolsetter_pin)"
+role = "tool setter only: every M6 (Go to tool change and Measure tool, macros 4 and 5) and every setter reference (Z zero + setter reference or Setter reference with current tool, macro 0 or 3) measures the tool in the spindle on it"
 repeatability_required_mm = 0.0127
-repeatability_check = "ten M6 measurements of one tool at the parked spot spread .0005 in or less (owner to measure, #3905)"
-probe_trip_check = "validated by the owner 2026-11-29: the 3D probe's ball lowered onto the puck with the clip off showed only Pn:P in CNCjs, never Pn:T (#3867)"
-note = "The clip goes on the tool being measured, never on the 3D probe. Check it before a measurement: tap the puck on the clip, not on the bit, and watch for the touch in CNCjs."
+repeatability_check = "Setter check (macro 2), weekly or when in doubt: three slow touches at F30 agree within 0.01 mm"
+repeatability_measured = "five slow touches with an end mill spread 0.006 mm, then 0.000 mm (2026-12-06); macro 2 with the 13/32 jobber drill in its chuck -196.181, -196.175, -196.175 (2026-12-07)"
+note = "Keep its top clean: a chip on the button adds its thickness to the next tool length. Run the Setter press test (macro 6) after each widget page load, before the first tool measurement: ALARM 5 there means it did not respond, so measure no tool."
 cite = [
-  "Owner (Pedro) 2026-11-29, relayed by Main: on hand, SainSmart Z-axis touch plate, Amazon B07Z5X9YHJ; it is the aluminium puck with a clip in the 2025-06 drawer photo, one object; the 3D probe locates X0, Y0 and Z0 on the work; the puck is the tool probe at M6 only, parked at a fixed recorded table spot; the ETS is removed.",
-  "https://www.amazon.com/dp/B07Z5X9YHJ read live 2026-11-29 (scrapfly): item dimensions 1.18 x 1.18 x 0.55 in; Parameter table diameter 1.38\", thickness 0.79\", cable length 43.3\", effective surface diameter 0.98\"; ABS and aluminium; reviews: 'measures 14.0mm on one side and 13.8mm on the other', '~0.55in/14mm ... 13.98mm to 14.10'.",
-  "Session 01a1ec3d-1388-736b-8b76-9ff8f5129d8a (2026-11-18): the owner's drawer photo 20250628_224703534_iOS.heic shows the aluminium puck on a black insulating body with a coiled red/black lead, a red alligator clip, and the 3D probe.",
-  "Owner's shop notes, 2026-11-29, relayed verbatim by Main: plate -> ESP32 P21 (gpio.21), clip -> GND, toolsetter_pin gpio.21:low:pu; meter P21-GND ~3.0 V apart, 0 V plate on clip; tap the plate on the clip, not the bit.",
-  "Session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a (2026-11-20): the Z probe on gpio.21 reads Pn:T; G38.2 Z-10 F30 -> [PRB:-100.006,-20.000,-142.644:1].",
-  "Owner (Pedro) 2026-11-29, relayed by Main: trip check validated, with the 3D probe's ball on the puck and the clip off only Pn:P appears; the Z0 method (probe touch, G10 L20 P1 Z0, no pre-travel correction) stands.",
+  "Owner (Pedro) 2026-12-07, relayed by Main: the Bobbercycle replaced the SainSmart puck; retire the puck record (normally closed, gpio.21:pu, X -531.006 Y -150.781, repeatability from PR #38).",
+  "pedropaulovc/cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual, head 014da763): README pin table (toolsetter Pn:T, normally closed, Z jack P21, gpio.21:pu; machine X -531.006, Y -150.781); section 1 (normally closed: an unplugged cable reads as triggered, ALARM 4); section 3 prechecks (clean setter top, macro 6 daily, macro 2 within 0.01 mm, end mill -347.038 three times, jobber drill -196.181/-196.175/-196.175); Appendix B (5 slow touches spread 0.006 then 0.000 mm).",
 ]
 
 # --- workholding ------------------------------------------------------------

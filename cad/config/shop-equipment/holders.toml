@@ -24,7 +24,7 @@ purchase = "$99.95 (read live 2026-11-16)"
 sizes_in = ["1/8", "3/16", "1/4", "5/16", "3/8", "7/16", "1/2", "9/16", "5/8", "11/16", "3/4", "7/8"]
 runout_tir_in = 0.00059
 drawbar = "7/16-20"
-note = "Owned (owner 2026-11-16). Its 5/16 in collet holds the 3D touch probe's 5/16 in shank (gauges.touch-probe-3d; owner 2026-11-29). Gauge length unmeasured: the ch_rocker_strap, ch_rocker_strap_tl_sub_plate and mg_magnifying_clamp plans' r8_collet_gauge_mm still cites the archived LMS 4860 set."
+note = "Owned (owner 2026-11-16). Its 5/16 in collet held the retired 3D probe's 5/16 in shank (owner 2026-11-29); the WP-500's shank (gauges.touch-probe-3d) is not recorded yet (#4213). Gauge length unmeasured: the ch_rocker_strap, ch_rocker_strap_tl_sub_plate and mg_magnifying_clamp plans' r8_collet_gauge_mm still cites the archived LMS 4860 set."
 
 # ER-32 collets for the lathe's ER-32 holder (fixtures.er32-shank-holder-shars-202-1430);
 # owner 2026-12-06: standard accuracy, not AA/ultra-precision. Four sizes

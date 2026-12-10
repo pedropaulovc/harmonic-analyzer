@@ -29,6 +29,6 @@
   <text class="label" x="440.0" y="310.0">vise jaws</text>
   <line class="leader" x1="436.0" y1="306.0" x2="253.1" y2="160.2"/>
   <circle class="leader-dot" cx="253.1" cy="160.2" r="2.5"/>
-  <text class="label" x="16.0" y="388.0">Section across the jaws. The slice is gripped on the bar's two as-bought 3/4 in faces,</text>
+  <text class="label" x="16.0" y="388.0">Section across the jaws. The slice is gripped across its 3/4 thickness, on the two as-bought wide faces,</text>
   <text class="label" x="16.0" y="406.0">its 1-1/4 in width along the jaws, end L to the left.</text>
 </svg>

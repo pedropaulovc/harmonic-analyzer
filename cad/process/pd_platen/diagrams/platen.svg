@@ -16,10 +16,6 @@
   <rect class="clamp" x="826.5" y="190.54" width="137.5" height="26"/>
   <rect class="clamp" x="-53.5" y="288.96" width="137.5" height="26"/>
   <rect class="clamp" x="826.5" y="288.96" width="137.5" height="26"/>
-  <text class="label" x="640" y="84">step clamps on studs, as Setup 2</text>
-  <text class="label" x="640" y="100">(schematic; the bar's ends run off the page)</text>
-  <line class="leader" x1="700" y1="104" x2="865.5" y2="190.54"/>
-  <circle class="leader-dot" cx="865.5" cy="190.54" r="2"/>
   <line class="datum" x1="190" y1="80" x2="190" y2="397.5"/>
   <text class="datum-label" x="194" y="90">X0, the left edge</text>
   <line class="datum" x1="-2.5" y1="120" x2="733" y2="120"/>
@@ -51,11 +47,7 @@
   <text class="label" x="580" y="620">({{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, drawn thicker)</text>
   <line class="leader" x1="576" y1="644" x2="492.84" y2="662.13"/>
   <circle class="leader-dot" cx="492.84" cy="662.13" r="2"/>
-  <text class="label" x="580" y="648">fixture bar on its 1-2-3 blocks and</text>
-  <text class="label" x="580" y="664">1 in parallels (one in view, across it)</text>
-  <line class="leader" x1="576" y1="688" x2="460" y2="704.25"/>
-  <circle class="leader-dot" cx="460" cy="704.25" r="2"/>
-  <text class="label" x="580" y="692">screw jack, near each long edge (schematic)</text>
+  <text class="label" x="580" y="648">fixture bar</text>
   <line class="leader" x1="180" y1="506" x2="330.44" y2="609.4"/>
   <circle class="leader-dot" cx="330.44" cy="609.4" r="2"/>
   <text class="label" x="20" y="510">1/2 in end mill at</text>

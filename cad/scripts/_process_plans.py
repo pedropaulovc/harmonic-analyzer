@@ -77,19 +77,26 @@ def plan_path(stem: str) -> Path:
 # with (owner ruling 2026-12-02, placeholder-traveler question 41, option a:
 # a twist drill may run past 10 diameters in wood only).
 WOOD_TURNING_CONFIG = PROCESS_ROOT / "wood-turning.toml"
+# The same for gray iron (delegated ruling (Main) 2026-12-09, Q78: gray iron drill_pecking max_ld 12 (short, breaking chips; pecked ≤1×D with full retract and reduced feed); precedent owner ruling Q41 a (wood max_ld 12); #2144).
+GRAY_IRON_TURNING_CONFIG = PROCESS_ROOT / "gray-iron-turning.toml"
 
 
 def turning_config(stem: str, root: Path | None = None) -> Path | None:
     """``WOOD_TURNING_CONFIG`` when the stem's plan names a wood
-    ``material_key`` (one the shop's ``[cutting_fluids.wood]`` lists), else
-    None: prechips' packaged limits."""
+    ``material_key`` (one the shop's ``[cutting_fluids.wood]`` lists),
+    ``GRAY_IRON_TURNING_CONFIG`` for a gray iron one (``[cutting_fluids.
+    cast_iron]``), else None: prechips' packaged limits."""
     root = PROCESS_ROOT if root is None else Path(root)
     plan = tomllib.loads((root / stem / "plan.toml").read_text(encoding="utf-8"))
     material = plan.get("material_key")
     if material is None:
         return None
-    wood = load_shop(root / "shop")["cutting_fluids"]["wood"]["materials"]
-    return root / WOOD_TURNING_CONFIG.name if material in wood else None
+    fluids = load_shop(root / "shop")["cutting_fluids"]
+    if material in fluids["wood"]["materials"]:
+        return root / WOOD_TURNING_CONFIG.name
+    if material in fluids["cast_iron"]["materials"]:
+        return root / GRAY_IRON_TURNING_CONFIG.name
+    return None
 
 
 def family_parts(stem: str, root: Path | None = None) -> dict[str, str]:

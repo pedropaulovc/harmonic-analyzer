@@ -36,5 +36,5 @@
   <line class="leader" x1="360" y1="380" x2="282" y2="380"/>
   <circle class="leader-dot" cx="282" cy="380" r="2"/>
   <text class="label" x="364" y="384">1/2 in parallels; Z0 their top (the east end),</text>
-  <text class="label" x="364" y="400">probed on the fixed-jaw one before the block goes in</text>
+  <text class="label" x="364" y="400">set from the fixed jaw's top before the block goes in</text>
 </svg>

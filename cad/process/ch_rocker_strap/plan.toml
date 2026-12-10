@@ -539,7 +539,7 @@ steps = [
 
 # Z0 is the 3D probe on the bare plate top. X0 and Y0 keep the .200 edge
 # finder: the end stop and the fence stand at most fence_height_mm (.079)
-# over the plate, so the 3D probe's 1/8 in ball cannot get below their tops
+# over the plate, so the 3D probe's 3 mm ball cannot get below their tops
 # without riding on the plate.
 [[setups.operations]]
 instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out; console `M6 T1` (the 1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out)."

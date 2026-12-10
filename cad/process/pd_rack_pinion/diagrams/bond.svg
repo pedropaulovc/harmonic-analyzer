@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
   <!-- Hand picture, a section through the axis from above, to scale at 90 px/in: the backing plate (4 in square by 1/2 in) on the jaw steps of the 6 in 4-jaw (schematic jaws and body), the tape-CA-tape stack and the sawn blank (1/8 thick) set on it, its centre-punch mark on the point of the MT3 dead centre (60° point; the centre's body and the tailstock quill schematic, not on record), the quill brought up snug: the bond grabs with the blank on the axis. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
-  <text class="title" x="20" y="22">Setup 2, Op 50: the blank set on the CA, its punch mark on the dead centre's point (to scale, 90 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 60: the blank set on the CA, its punch mark on the dead centre's point (to scale, 90 px/in)</text>
   <rect class="fixture-vise" x="224" y="50" width="60" height="400"/>
   <path class="clamp" d="M336 70L336 54L284 54L284 86L300 86L300 70Z"/>
   <path class="clamp" d="M336 430L336 446L284 446L284 414L300 414L300 430Z"/>

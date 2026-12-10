@@ -541,6 +541,13 @@ def context(
         raise ValueError(f"the bar's {blank_x:.3f} leaves nothing to face to the width")
     height = depth + far_stock
     _agree(plan, "depth_top_mm", height)
+    # The seat's Ra in microinches, the inch drawing's unit: the ISO 1302
+    # preferred value the sheet prints (3.2 µm is Ra 125, not 126).
+    seat_ra_um = features["features"]["foot_seat"]["finish_ra"]
+    if not math.isclose(seat_ra_um, 3.2) or p["seat_ra_uin"] != 125:
+        raise ValueError(
+            f"process.seat_ra_uin {p['seat_ra_uin']}: the drawing's seat is Ra {seat_ra_um:g} µm"
+        )
     if blank_z <= height:
         raise ValueError(
             f"the bar's {blank_z:.3f} is not over the depth plus the far face's stock {height:.3f}"

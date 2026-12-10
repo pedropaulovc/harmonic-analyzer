@@ -147,11 +147,11 @@ left_end_skim_mm = 1.524
 # the length (the end cuts' beam station).
 right_end_station_mm = 271.272
 # The length window on the work X DRO: the length band plus the 3D probe's
-# effective radius (cnc.toml cnc.touch-probe, half its 2.79 mm calibrated
+# effective radius (cnc.toml cnc.touch-probe, half its 2.903 mm calibrated
 # tip; test_traveler_zeroing pins it). cam.py checks them.
-probe_radius_mm = 1.395
-length_dro_min_mm = 270.889
-length_dro_max_mm = 271.397
+probe_radius_mm = 1.4515
+length_dro_min_mm = 270.9455
+length_dro_max_mm = 271.4535
 # U to the raw top (the thinnest and the thickest bar less the underside
 # skim), and the raw rear (the thickest bar less the front skim): the
 # to-size faces start from the thickest. cam.py checks them.
@@ -404,7 +404,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; touch the blank's LEFT end toward +X, `G10 L20 P1 X-.1149` (LEFT end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0549): X0 is the finished end."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; touch the blank's LEFT end toward +X, `G10 L20 P1 X-.1171` (LEFT end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571): X0 is the finished end."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the skimmed underside, the face up's high point less the {{process.underside_skim_mm:in.3dot}} skim."
@@ -447,7 +447,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Before clamping: mic U to the top at the blank's middle and write it down. Clamp it as Holding says and repeat Setup 2's probe X0 and Y0."
-instruction_detailed = "Before clamping: mic U to the top at the blank's middle; write it down. Clamp it as Holding says. 3D probe: the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`; the LEFT end toward +X, `G10 L20 P1 X-.1149` (LEFT end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0549)."
+instruction_detailed = "Before clamping: mic U to the top at the blank's middle; write it down. Clamp it as Holding says. 3D probe: the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`; the LEFT end toward +X, `G10 L20 P1 X-.1171` (LEFT end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, from that reading and the probe touched on the top at the blank's middle."
@@ -485,7 +485,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Repeat Setup 2's probe X0 and Y0 (the blank was re-gripped; Y0 is now the top)."
-instruction_detailed = "3D probe: the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`; the LEFT end toward +X, `G10 L20 P1 X-.1149` (LEFT end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0549)."
+instruction_detailed = "3D probe: the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`; the LEFT end toward +X, `G10 L20 P1 X-.1171` (LEFT end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the front face, the face up's high point less {{process.front_skim_mm:in.3dot}}."
@@ -518,7 +518,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Before clamping: mic F to the face up at the blank's middle and write it down. Clamp it as Holding says and repeat Setup 2's probe X0 and Y0 (Y0 is now U)."
-instruction_detailed = "Before clamping: mic F to the face up at the blank's middle; write it down. Clamp it as Holding says. 3D probe: the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`; the LEFT end toward +X, `G10 L20 P1 X-.1149` (LEFT end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0549)."
+instruction_detailed = "Before clamping: mic F to the face up at the blank's middle; write it down. Clamp it as Holding says. 3D probe: the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`; the LEFT end toward +X, `G10 L20 P1 X-.1171` (LEFT end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, from that reading and the probe touched on the face up at the blank's middle."
@@ -556,7 +556,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Before clamping: read F to R with the calipers at the rail's middle and write it down. Clamp it as Holding says and repeat Setup 2's probe X0 and Y0: X0 {{process.left_end_skim_mm:in.3dot}} right of the sawn LEFT end, where pd-platen-guide-05-ends-drill mills it."
-instruction_detailed = "Before clamping: calipers over F to R at the rail's middle; write it down. Clamp it as Holding says. 3D probe: the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`; the sawn LEFT end toward +X, `G10 L20 P1 X-.1149` (LEFT end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0549). The end mill takes that end back to X0, so the hole stations count from the end it leaves."
+instruction_detailed = "Before clamping: calipers over F to R at the rail's middle; write it down. Clamp it as Holding says. 3D probe: the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`; the sawn LEFT end toward +X, `G10 L20 P1 X-.1171` (LEFT end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571). The end mill takes that end back to X0, so the hole stations count from the end it leaves."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallel's top (F), from that reading and the probe touched on R at the rail's middle."
@@ -609,7 +609,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "File done, still clamped: the length, before tapping. Over: run pd-platen-guide-05-ends-drill again from its start (set 2800) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again."
-instruction_detailed = "3D probe: touch the right end toward −X: the work X DRO reads the length + .0549. Probe out. Over: run pd-platen-guide-05-ends-drill again from its start (set 2800) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again."
+instruction_detailed = "3D probe: touch the right end toward −X: the work X DRO reads the length + .0571. Probe out. Over: run pd-platen-guide-05-ends-drill again from its start (set 2800) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again."
 inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Under, or still over after the re-run: scrap it and make another from Setup 1 (both ends and the holes are the program's from one X0)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 
@@ -682,7 +682,7 @@ instruction = "Before clamping: scrape the tap burrs on F and R flush with a scr
 
 [[setups.operations]]
 instruction = "Before clamping: read U to the top with the calipers at the rail's middle and write it down. Clamp it as Holding says; X0 on the milled LEFT end and Y0 on the fixed jaw's face with the 3D probe."
-instruction_detailed = "Before clamping: calipers over U to the top at the rail's middle; write it down. Clamp it as Holding says. 3D probe: the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`; the milled LEFT end toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "Before clamping: calipers over U to the top at the rail's middle; write it down. Clamp it as Holding says. 3D probe: the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`; the milled LEFT end toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top, from that reading and the probe touched on the top at the rail's middle."

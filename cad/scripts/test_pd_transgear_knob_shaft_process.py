@@ -24,6 +24,7 @@ import _gcode
 import _live_centre_tools as tools
 import _process_plans
 import _shop_equipment
+from _test_probe_body import BODY_R_IN, REACH_IN
 import cam_nc
 import export_features
 import pd_transgear_knob_shaft_spec as spec
@@ -280,18 +281,39 @@ def test_the_probe_numbers_are_the_probes() -> None:
     probe = _shop_equipment.load()["cnc"]["touch-probe"]
     radius = P["probe_radius_mm"] / IN
     assert radius == pytest.approx(probe["effective_tip_dia_mm"] / 2 / IN, abs=1e-4)
-    assert P["probe_y_set_in"] == pytest.approx(-(P["blank_x_in"] / 2 + radius), abs=1e-4)
     # X0 on F's edge: the ball's centre off the axis by probe_y_off_in.
     edge = P["od_nominal_in"] / 2
     off = abs(P["probe_y_off_in"])
     assert P["x_probe_set_in"] == pytest.approx(math.sqrt(radius**2 - (off - edge) ** 2), abs=1e-4)
     # The ball's inside edge clears the stud on its way in.
     assert off - radius > P["stud_max_in"] / 2
-    # The axis check runs on the .375, clear of the jaws and the run-out; the
-    # traveler gives its place from F ("about 1.00 behind F").
+    # The indicator's axis check runs on the .375, clear of the jaws and the
+    # run-out; the traveler gives its place from F ("about 1.00 behind F").
     assert P["check_behind_in"] == pytest.approx(-P["check_x1_in"], abs=1e-9)
     for x in (P["check_x1_in"], P["check_x1_in"] + P["check_dx_in"]):
         assert -P["s4_out_in"] < x - radius and x + radius < -(P["runout_z_in"] - P["f_z_in"])
+    # The Y0 touch: the ball on the tips at the teeth's middle, inside F to R.
+    teeth = TIPS["length_nominal"] / IN
+    assert P["probe_tip_behind_in"] == pytest.approx(-P["x_touch_in"], abs=1e-9)
+    assert radius < P["probe_tip_behind_in"] < teeth - radius
+
+
+def test_the_probe_body_clears_the_chuck_and_the_centre() -> None:
+    """#4222's WP-500 rule: the stylus out of the body is taken as .80, the
+    body R .83. Every touch is at the axis's height, so the BS-0's chuck
+    (taken as Ø5.0, rising 2.5 over the axis, its face flush with the jaw
+    faces) must stand more than R from the probe's axis, and so must the
+    tailstock centre's point (the front stub's end, f_z_in past F) unless
+    its 60° cone is still under the reach there."""
+    body_r, reach = BODY_R_IN, REACH_IN
+    tail = P["f_z_in"]
+    assert reach / math.tan(math.radians(30)) > body_r  # the cone alone never reaches it
+    for out in (P["s4_out_in"], P["s9_out_in"]):
+        for x in (-P["probe_tip_behind_in"], P["x_probe_set_in"], P["probe_x_start_in"]):
+            assert x - (-out) > body_r
+    # X0: the probe's axis off the axis by probe_y_off_in, toward the point.
+    for x in (P["x_probe_set_in"], P["probe_x_start_in"]):
+        assert math.hypot(tail - x, P["probe_y_off_in"]) > body_r
 
 
 def test_the_z_touch_keeps_the_arbor_nut_beside_the_piece() -> None:
@@ -344,9 +366,8 @@ def test_the_holds_are_the_headers() -> None:
     assert P["s9_piece_length_mm"] == pytest.approx(piece * IN, abs=0.01)
     teeth_mid = F["rear_end"]["length_nominal"] / IN + TIPS["length_nominal"] / IN / 2
     assert P["s9_teeth_station_mm"] == pytest.approx(teeth_mid * IN, abs=0.01)
-    # The axis check on the journal, clear of the jaw faces and of R.
+    # The indicator's axis check on the journal, clear of the jaw faces and of R.
     radius = P["probe_radius_mm"] / IN
-    assert P["probe_y_journal_in"] == pytest.approx(-(P["journal_dia_mm"] / IN / 2 + radius), abs=2e-4)
     assert P["s9_check_behind_in"] == pytest.approx(-P["s9_check_x1_in"], abs=1e-9)
     for x in (P["s9_check_x1_in"], P["s9_check_x1_in"] + P["s9_check_dx_in"]):
         assert -P["s9_out_in"] < x - radius and x + radius < -TIPS["length_nominal"] / IN

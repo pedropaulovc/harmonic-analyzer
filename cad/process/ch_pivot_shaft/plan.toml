@@ -195,13 +195,13 @@ flat_from_mm = 2.543
 flat_to_mm = 8.639
 vise_jaw_to_x0_mm = 172.644
 # Both flats' Y0 pick-up on the O.D.: the 3D probe's effective radius
-# (cnc.toml cnc.touch-probe, half its 2.79 mm calibrated tip;
+# (cnc.toml cnc.touch-probe, half its 2.903 mm calibrated tip;
 # test_traveler_zeroing pins it), and the shaft's axis that far plus the
 # bought rod's radius off the O.D. it touches (stock_dia_in, the stock
 # record's Ø; cam.py recomputes it from the export's as-supplied O.D. and
 # refuses a mismatch).
-probe_radius_mm = 1.395
-y0_probe_mm = 4.57
+probe_radius_mm = 1.4515
+y0_probe_mm = 4.6265
 # The O.D. to axis term the traveler prints in y0_probe_mm's derivation
 # (#3993): half stock_dia_in, the bought rod's radius.
 od_to_axis_mm = 3.175

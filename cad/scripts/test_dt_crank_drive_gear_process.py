@@ -22,8 +22,10 @@ import pytest
 import _cam_programs
 import _gcode
 import _process_plans
+from _test_probe_body import BODY_R_IN, REACH_IN
 import cam_nc
 import dt_cone_gear_tl_arbor_assembly_spec as kit
+import dt_cone_gear_tl_keyed_arbor_spec as keyed
 import dt_crank_drive_gear_spec as spec
 import export_features
 
@@ -131,8 +133,20 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     assert P["x_cross_in"] == pytest.approx(-crossing / c, abs=1e-4)
     assert P["x_north_in"] == pytest.approx(-width / c, abs=1e-4)
     # The probe's ball on the leaning chamfered face.
-    assert P["x_probe_set_in"] == pytest.approx(probe / c, abs=1e-4)
-    assert P["x_probe_set_in"] == pytest.approx(probe + P["x_probe_lean_in"], abs=1e-4)
+    # Touched x0_touch_rise_in over the cutter's height, where the leaning
+    # face stands its drift, rise tan 12°, toward −X.
+    assert P["x0_drift_in"] == pytest.approx(P["x0_touch_rise_in"] * t, abs=1e-4)
+    assert P["x_probe_lean_in"] == pytest.approx(probe / c - probe, abs=1e-4)
+    assert P["x_probe_set_in"] == pytest.approx(probe / c - P["x0_drift_in"], abs=1e-4)
+    # That high, the ball stays inside the rim touching the face and clears
+    # Op 170's Ø1.75 collar on its way down past it (.33 long, on the face).
+    ball = P["probe_ball_r_in"]
+    collar_r = max(keyed.COLLAR_DIAS) / IN / 2
+    collar_len = keyed.COLLAR_LENGTH / IN
+    def from_axis(past_face: float) -> float:
+        return P["x0_touch_rise_in"] / c - t * (crossing + past_face)
+    assert from_axis(ball) + ball < od / 2 - 0.05
+    assert from_axis(collar_len + ball) - ball > collar_r + 0.05
     # The probe's Y0 on the grip's axis; the axis's rise along the check.
     assert P["grip_dia_in"] == pytest.approx(kit.arbor.GRIP_DIA / IN, abs=5e-3)
     assert P["grip_r_in"] == pytest.approx(P["grip_dia_in"] / 2, abs=1e-4)
@@ -158,11 +172,16 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     south_corner = x_face - od / 2 * s
     assert south_corner - width * c + probe < P["x_rim_in"] < south_corner - probe
     # The X0 touch: the ball's centre at the cutter's plane, in Op 160's frame
-    # (Z0 the ball's bottom on the grip's crest .15 from the jaws).
+    # (Z0 the ball's bottom on the grip's crest probe_station_in from the jaws).
     standoff = (P["standoff_min_in"] + P["standoff_max_in"]) / 2
-    rise = (standoff - 0.15 + width - crossing) * s
+    rise = (standoff - P["probe_station_in"] + width - crossing) * s
+    # At that station the probe's body (_test_probe_body) stays off a chuck face flush with the jaws, and the ball
+    # stays on the grip short of the neck.
+    station = P["probe_station_in"]
+    assert station / c + REACH_IN * t > BODY_R_IN + 0.05
+    assert station + P["probe_ball_r_in"] < P["standoff_min_in"] - kit.arbor.NECK_LENGTH / IN - 0.05
     crest = P["grip_r_in"] / c + P["probe_ball_r_in"] * (1 / c - 1)
-    assert P["x0_probe_z_in"] == pytest.approx(rise - crest - P["probe_ball_r_in"], abs=2e-4)
+    assert P["x0_probe_z_in"] == pytest.approx(rise - crest - P["probe_ball_r_in"] + P["x0_touch_rise_in"], abs=2e-4)
 
 
 def test_the_span_sets_the_depth() -> None:

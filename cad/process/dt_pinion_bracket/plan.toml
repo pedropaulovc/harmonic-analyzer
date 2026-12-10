@@ -212,8 +212,8 @@ probe_depth_mm = 3.81
 # The 3D probe's effective radius (cnc.toml cnc.touch-probe; test_traveler_zeroing
 # pins it). dt-pinion-bracket-04-edge's X0 from the pivot end's apex: the end's radius
 # plus that radius, left of the pivot bore's axis; cam.py checks it.
-probe_radius_mm = 1.395
-pivot_apex_x_mm = -9.015
+probe_radius_mm = 1.4515
+pivot_apex_x_mm = -9.0715
 # Heights above the vise's bed for the capacity check.
 blank_top_mm = 9.525
 strap_width_mm = 15.0
@@ -354,7 +354,7 @@ instruction = "Load the blank centred on the stacks: check with the rule that it
 
 [[setups.operations]]
 instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe, its ball {{process.probe_depth_mm:in.3dot}} below the blank's top (below the jaw tops): the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; the blank's LEFT end toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe, its ball {{process.probe_depth_mm:in.3dot}} below the blank's top (below the jaw tops): the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; the blank's LEFT end toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: face A on the stacks, set by touching face B near the blank's left end with the 3D probe, less the thickness written beside the L. Then the end mill in."
@@ -530,7 +530,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 the pivot bore's axis, the pivot end's radius written on face B in Setup 3 right of the pivot end's apex: 3D probe."
-instruction_detailed = "3D probe: the fixed jaw's face beside the strap toward +Y, its ball below the jaw tops, `G10 L20 P1 Y-.0549`. The pivot end's apex toward +X, the ball centred on the end's half height and on the strap's thickness: `G10 L20 P1 X−<R + .0549>`, R the pivot end's radius written on face B, in inches (the probe's radius added; X{{process.pivot_apex_x_mm:in.4dot}} at R{{cad.pivot_end_radius_in:.3dot}})."
+instruction_detailed = "3D probe: the fixed jaw's face beside the strap toward +Y, its ball {{process.probe_depth_mm:in.3dot}} below the jaw tops, `G10 L20 P1 Y-.0571`. The pivot end's apex toward +X, the ball centred on the end's half height and on the strap's thickness: `G10 L20 P1 X-<R + .0571>` (the apex −R − probe radius .0571); R the pivot end's radius written on face B in Setup 3; at R{{cad.pivot_end_radius_in:.3dot}}, X{{process.pivot_apex_x_mm:in.4dot}}."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the seat flank, touched with the 3D probe on the flank clear of the seat."
@@ -582,7 +582,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "If the .157 pin is refused: clear the chips and gauge again. Still refused, or the depth short: `G10 L20 P1 Z<the DRO Z + the depth's shortfall>` (skip this for the pin alone); run dt-pinion-bracket-04-edge again from its start: the end mill's second circles take out what sprang back. Gauge again."
+instruction = "If the .157 pin is refused: clear the chips and gauge again. Still refused, or the depth short: `G10 L20 P1 Z<the DRO Z + {{cad.follower_seat_depth_mm:in.3dot}} − the depth the rod read>` (skip this for the pin alone); run dt-pinion-bracket-04-edge again from its start: the end mill's second circles take out what sprang back. Gauge again."
 
 [[setups.operations]]
 instruction = "If the .160 pin enters or the seat is too deep (the metal is gone), or the .157 pin is still refused after the second run (the program's circle cuts no larger): that strap is scrap; make another from Setup 1. Check the seat drill and Z0 before the second strap."

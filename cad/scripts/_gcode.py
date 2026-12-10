@@ -706,8 +706,8 @@ def check_tool_changes(
     tool's first feed move only rapids run, and any that moves X or Y stays
     above the stock top. With ``loads_first`` the program's first M6 comes
     before any move or S word: the program never runs on the tool length the
-    previous program left. No G28/G30/G53 anywhere: the sender (CNCjs) makes
-    every tool-change move itself. Each M6 resumes as
+    previous program left. No G28/G30/G53 anywhere: the operator's
+    tool-change macros make every tool-change move. Each M6 resumes as
     :func:`check_tool_change_resume` requires."""
     findings = check_tool_change_resume(program)
     changes = program.tool_changes

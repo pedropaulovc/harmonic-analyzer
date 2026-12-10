@@ -394,7 +394,7 @@ joint_y_mm = -38.1
 tram_length_mm = 76.2
 tram_clear_mm = 2.54
 wall_probe_y_mm = 57.15
-edge_y_reach_mm = 42.162
+edge_y_reach_mm = 46.0285
 top_half_y_min_mm = -43.18
 top_half_y_max_mm = 101.727
 top_half_y_span_mm = 144.907
@@ -482,7 +482,7 @@ title = "Check and mark the slab"
 machine = "Bench"
 indexing = "none"
 uses = ["surface-plate"]
-diagram = { file = "diagrams/slab.svg", alt = "The 3 x 8 x 8 in slab, side A up, to scale: X along the sawn length, the FOOT along one bar edge; dashed, where Setups 3 to 6 mill the part's outline, pocket, cavity and stud holes, and where Setup 2 drills the foot holes." }
+diagram = { file = "diagrams/slab.svg", alt = "The 3 x 8 x 8 in slab, side A up, to scale: X along the sawn length, the FOOT along one bar edge; dashed, where Setups 3 to 6 mill the part's outline, pocket, cavity, stud and datum holes, and where Setup 2 drills the foot holes." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -515,10 +515,10 @@ beam = { axis = "x", hold = "solid", extent_mm = [-101.6, 101.6], seat_mm = [-10
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the sawn ends, Y0 midway between sides A and B, Z0 the FOOT edge (3D probe)."
-instruction_detailed = "3D probe, its ball 1/4 in below the FOOT edge and 1/2 in in from side A, clear of the clamps: touch the left sawn end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X plus the shift>` (the Holding's: X0 then stands where Setup 3 picks it). At X0 touch side B toward +Y: `G10 L20 P1 Y0`; raise, cross over, touch side A toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Ball on the FOOT edge at X0 Y0: `G10 L20 P1 Z0`."
-inspection = "The DRO X at the right end, before halving, 8.050–8.170 (slab {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long). If outside: the bar is not the one the files are posted for; do not cut, exchange it and start again at Setup 1."
+instruction_detailed = "3D probe, its ball 1/4 in below the FOOT edge and 1/2 in in from side A, clear of the clamps: X0 midway between the sawn ends, the left first, the middle at the Holding's shift (Reading a size: X0 then stands where Setup 3 picks it); note their size. At X0, Y0 midway between sides B and A, side B first (Reading a size). Ball on the FOOT edge at X0 Y0: `G10 L20 P1 Z0`."
+inspection = "The size between the sawn ends {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} (the slab's length). If outside: the bar is not the one the files are posted for; do not cut, exchange it and start again at Setup 1."
 gauge_checks = [
-  { gauge = "mill-x-dro", band_mm = [204.465, 207.513] },
+  { gauge = "mill-x-dro", band_mm = [201.676, 204.724] },
 ]
 
 [[setups.operations]]
@@ -556,7 +556,7 @@ uses = ["probe", "rule"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off, table wiped. Four 1-2-3 blocks lying flat (1 in up), their 3 in sides along Y, each flush with a sawn end: the back pair flush with the far bar edge, the front pair 1/2 in in front of them. The slab on them, side A up, FOOT edge toward you, its 8 in length along X; its middle {{process.stud_y_mm:in.2f}} in front of the middle T-slot's centre line: the far bar edge 2.75 behind that line (steel rule), the FOOT edge {{process.slab_overhang_mm:in.2f}} out past the table's front edge (the spindle does not reach past the table's front edge; each clamping cuts the back of the slab). DTI in the spindle, its stylus reaching back over the far bar edge onto its face: the far edge along X within .0005 over 6 in (tap the slab round). Op 60 picks the zero now, before the clamps. Then, for file 02, two step clamps (1268 kit) along X, each on a stud in a T-nut in the middle T-slot 1 in beyond a sawn end, its toe 1/2 in onto the slab over a back corner block, its heel on step blocks level with the slab beyond the stud; tighten, read the DTI again. After file 02: two studs down through the stud holes into T-nuts in the middle T-slot, a flange nut on each in its counterbore; the clamps come off, the blocks stay."
+holding = "Vise off, table wiped. Four 1-2-3 blocks lying flat (1 in up), their 3 in sides along Y, each flush with a sawn end: the back pair flush with the far bar edge, the front pair 1/2 in in front of them. The slab on them, side A up, FOOT edge toward you, its 8 in length along X; its middle {{process.stud_y_mm:in.2f}} in front of the middle T-slot's centre line: the far bar edge 2.75 behind that line (steel rule), the FOOT edge {{process.slab_overhang_mm:in.2f}} out past the table's front edge (the spindle does not reach past the table's front edge; each clamping cuts the back of the slab). DTI in the spindle, its stylus reaching back over the far bar edge onto its face: the far edge along X within .0005 over 6 in (tap the slab round). Op 60 picks the zero now, before the clamps. Then, for file 02: two T-nuts for the studs slid into the middle T-slot first, parked near the middle clear of the stud holes; two step clamps (1268 kit) along X, each on a stud in a T-nut in the middle T-slot 1 in beyond a sawn end, its toe 1/2 in onto the slab over a back corner block, its heel on step blocks level with the slab beyond the stud; tighten, read the DTI again. After file 02: two studs down through the stud holes into the parked T-nuts, a flange nut on each in its counterbore; the clamps come off, the blocks stay."
 datum = "Programs fr-rocker-arm-support-02-studs to -05-a-top-outline. `G54`: X0 midway between the sawn ends, Y0 the slab's middle, {{process.stud_y_mm:in.2f}} in front of the middle T-slot's centre line, +Y away from the FOOT edge; Z0 the slab's mid-plane, H below side A (3D probe)."
 diagram = { file = "diagrams/side_a.svg", alt = "File 02, to scale. Plan: the slab on four 1-2-3 blocks lying flat under its corners, 3 in along Y, the FOOT edge out past the table's front edge; a step clamp at each end from a stud in the middle T-slot, each toe over a back corner block; the two stud holes on the middle T-slot, the datum hole on the middle line in front of the middle, over the front T-slot. Section along X down the middle T-slot, through the stud holes: the slab 1 in above the table on the blocks; each clamp's stud in a T-nut in the slot, a flange nut on the clamp, its heel on step blocks beyond the stud; the 13/32 drill at the bottom of the right stud hole, through the slab over the T-slot." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.top_half_y_span_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.slab_a_top_max_mm}}", "{{process.stud_above_seat_mm}}"], deepest_cut_mm = ["{{process.stud_tip_above_table_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_mm}}"] }
@@ -568,10 +568,10 @@ beam = { axis = "x", hold = "between", extent_mm = [-101.6, 101.6], supports_mm 
 
 [[setups.operations]]
 instruction = "Before the clamps: `G54` X0 midway between the sawn ends, Y0 {{process.stud_y_mm:in.2f}} in front of the middle T-slot's centre line, Z0 H below side A (3D probe)."
-instruction_detailed = "3D probe, 1/4 in in from the far bar edge and 1/2 in below side A (the front of the slab is out of the spindle's reach): touch the left sawn end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X−5.5000 (the probe's body clear of the left end), the ball 1/8 in down in the middle T-slot: touch its front wall toward −Y and its back wall toward +Y; at the mean, `G10 L20 P1 Y{{process.stud_y_mm:in.4dot}}` (the middle T-slot's centre). Ball on side A's middle: `G10 L20 P1 Z<H>`."
-inspection = "The DRO X at the right end, before halving, 8.050–8.170, as at Op 30. If outside: a chip or burr is under the ball; clean both ends and probe again."
+instruction_detailed = "3D probe, 1/4 in in from the far bar edge and 1/2 in below side A (the front of the slab is out of the spindle's reach): X0 midway between the sawn ends, the left first (Reading a size); note their size. At X−5.5000 (the probe's body clear of the left end), the ball 1/8 in down in the middle T-slot: Y midway between its front and back walls, the middle at Y{{process.stud_y_mm:in.4dot}} (the middle T-slot's centre; Reading a size). Ball on side A's middle: `G10 L20 P1 Z<H>`."
+inspection = "The size between the sawn ends {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}}, as at Op 30. If outside: a chip or burr is under the ball; clean both ends and probe again."
 gauge_checks = [
-  { gauge = "mill-x-dro", band_mm = [204.465, 207.513] },
+  { gauge = "mill-x-dro", band_mm = [201.676, 204.724] },
 ]
 
 [[setups.operations]]
@@ -623,7 +623,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Studs: slide a T-nut along the middle T-slot under each stud hole. Two 3/8-16 studs (1268 kit) down through the holes into them, a flange nut on each down in its counterbore, on full thread; pick the kit's stud length whose end stands at most {{process.stud_above_seat_mm:in.2f}} above the counterbore's floor. Tighten both nuts, then take the two step clamps off; the corner blocks stay."
+instruction = "Studs: slide the two parked T-nuts along the middle T-slot under the stud holes. Two 3/8-16 studs (1268 kit) down through the holes into them, a flange nut on each down in its counterbore, on full thread; pick the kit's stud length whose end stands at most {{process.stud_above_seat_mm:in.2f}} above the counterbore's floor. Tighten both nuts, then take the two step clamps off; the corner blocks stay."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -664,8 +664,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Console `M6 T99`: the 3D probe. In the pocket, the DRO at Z .2700 (the ball .020 above the floor, its centre .030 under the top-face wall's edge: probed now, before file 05 chamfers that edge): at Y{{process.wall_probe_y_mm:in.2f}} touch the left wall toward −X, raise Z clear of the boss, cross over, touch the right wall toward +X; at X0 touch the top-face wall toward +Y and write its DRO Y in the logbook (Op 240 adds the foot wall's)."
-inspection = "Pocket {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X: the two DRO readings' difference plus .110. If under: run fr-rocker-arm-support-04-a-top-walls again (`M6 T1`, the end mill {{process.em_projection_mm:in.2f}} out of the collet; its second pass takes off what the cutter's spring left) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
+instruction = "Console `M6 T99`: the 3D probe, `G54` kept (Reading a size). In the pocket, the DRO at Z .2700 (the ball .020 above the floor, its centre .030 under the top-face wall's edge: probed now, before file 05 chamfers that edge): at Y{{process.wall_probe_y_mm:in.2f}} the size between the left and right walls, the left first, raising Z clear of the boss to cross over; at X0 the top-face wall's place, touching toward +Y: write it in the logbook (Op 240 adds the foot wall's)."
+inspection = "Pocket {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X: the size between the walls. If under: run fr-rocker-arm-support-04-a-top-walls again (`M6 T1`, the end mill {{process.em_projection_mm:in.2f}} out of the collet; its second pass takes off what the cutter's spring left) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
 ]
@@ -718,10 +718,10 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0127] }]
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the part's middle: X0 Y{{process.stud_y_mm:in.4dot}} on the datum hole's centre; Z0 H below side A (3D probe)."
-instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line, now behind the middle): touch its walls toward −X and +X; at the mean, `G10 L20 P1 X0` (the datum hole's centre). Touch its walls toward −Y and +Y; at the mean, `G10 L20 P1 Y{{process.stud_y_mm:in.4dot}}` (the datum hole's centre). Raise Z clear; ball on side A's boss between the holes: `G10 L20 P1 Z<H>`."
+instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line, now behind the middle): X0 midway between its walls, then Y midway between them, the middle at Y{{process.stud_y_mm:in.4dot}} (the datum hole's centre; Reading a size). Raise Z clear; ball on side A's boss between the holes: `G10 L20 P1 Z<H>`."
 
 [[setups.operations]]
-instruction = "Studs: two 3/8-16 studs down through the stud holes into the front T-slot's T-nuts, a flange nut on each down in its counterbore, on full thread, each stud's end at most {{process.stud_above_seat_mm:in.2f}} above the counterbore's floor; tighten both. Then probe the datum hole again as at Op 190 (do not set it), and run the DTI over the end face again as at Op 180."
+instruction = "Studs: two 3/8-16 studs down through the stud holes into the front T-slot's T-nuts, a flange nut on each down in its counterbore, on full thread, each stud's end at most {{process.stud_above_seat_mm:in.2f}} above the counterbore's floor; tighten both. Then the datum hole's middle in X and Y again, `G54` kept (Reading a size, a hole's middle; do not set it), and run the DTI over the end face again as at Op 180."
 inspection = "The hole's centre within .001 of X0 and of Y{{process.stud_y_mm:in.2f}}; the end face still within .0005 over the 3 in. If one moved: loosen both nuts, tap the slab back, tighten, and check again; still out, pick the zero again (Op 190) with the studs in."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [0.0, 0.0254] },
@@ -761,8 +761,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Console `M6 T99`: the 3D probe. In the pocket, the DRO at Z .2700, as at Op 150: at Y{{process.wall_probe_y_mm:in.2f}} touch the left wall toward −X, raise Z clear of the boss, cross over, touch the right wall toward +X; at X0 touch the foot wall toward +Y."
-inspection = "Pocket {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X (the two DRO readings' difference plus .110) and along Y (this DRO Y plus Op 150's plus .110). If under: run fr-rocker-arm-support-07-a-foot-walls again (`M6 T1`) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
+instruction = "Console `M6 T99`: the 3D probe, `G54` kept (Reading a size). In the pocket, the DRO at Z .2700, as at Op 150: at Y{{process.wall_probe_y_mm:in.2f}} the size between the left and right walls, the left first, raising Z clear of the boss to cross over; at X0 the foot wall's place, touching toward +Y."
+inspection = "Pocket {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X (the size between the walls) and along Y (this place's Y plus Op 150's). If under: run fr-rocker-arm-support-07-a-foot-walls again (`M6 T1`) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
   { gauge = "mill-y-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
@@ -811,10 +811,10 @@ beam = { axis = "x", hold = "between", extent_mm = [-101.6, 101.6], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the part's middle: X0 Y-{{process.stud_y_mm:in.4dot}} on the datum hole's centre (3D probe)."
-instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line, in front of the middle): touch its walls toward −X and +X; at the mean, `G10 L20 P1 X0` (the datum hole's centre). Touch its walls toward −Y and +Y; at the mean, `G10 L20 P1 Y-{{process.stud_y_mm:in.4dot}}` (the datum hole's centre)."
+instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line, in front of the middle): X0 midway between its walls, then Y midway between them, the middle at Y-{{process.stud_y_mm:in.4dot}} (the datum hole's centre; Reading a size)."
 
 [[setups.operations]]
-instruction = "Drop each stud through its hole into its T-nut in the middle T-slot, a flange nut on each on the boss, on full thread, tight; each stud's end at most {{process.stud_above_seat_mm:in.2dot}} above the boss. Then probe the datum hole again as at Op 270 (do not set it), and run the DTI along the far bar edge again."
+instruction = "Drop each stud through its hole into its T-nut in the middle T-slot, a flange nut on each on the boss, on full thread, tight; each stud's end at most {{process.stud_above_seat_mm:in.2dot}} above the boss. Then the datum hole's middle in X and Y again, `G54` kept (Reading a size, a hole's middle; do not set it), and run the DTI along the far bar edge again."
 inspection = "The hole's centre within .001 of X0 and of Y-{{process.stud_y_mm:in.2f}}; the far edge still within .0005 over 6 in. If one moved: loosen both nuts, tap the part back, tighten, and check again; still out, pick the zero again (Op 270) with the studs in."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [0.0, 0.0254] },
@@ -824,10 +824,10 @@ gauge_checks = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Z0 on side B's boss between the nuts: `G10 L20 P1 Z<H>`. Touch side B at six places 1/4 in in from the sawn ends (by the far bar edge, the middle, over the front jacks); note the readings." },
-  { kind = "action", text = "Run each of the seven jacks up by hand to just touch the slant face (see Holding). Touch the six places again." },
-  { kind = "check", text = "Each within .001 of its first reading." },
-  { kind = "stop", text = "A place has risen: back off the jacks near it, run them up lighter, touch again." },
+  { kind = "action", text = "Z0 on side B's boss between the nuts: `G10 L20 P1 Z<H>`. Note the place on Z (Reading a size) of side B at six places 1/4 in from the sawn ends: by the far bar edge, the middle, over the front jacks." },
+  { kind = "action", text = "Run each of the seven jacks up by hand to just touch the slant face (see Holding); read the six places again." },
+  { kind = "check", text = "Each within .001 of its first place." },
+  { kind = "stop", text = "A place has risen: back off the jacks near it, run them up lighter, read again." },
 ]
 
 [[setups.operations]]
@@ -862,8 +862,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Console `M6 T99`: the 3D probe. In pocket B, the DRO at Z .2700 (the ball .020 above the floor, its centre .030 under the top-face wall's edge: probed now, before file 11 chamfers that edge): at Y{{process.wall_probe_y_mm:in.2f}} touch the left wall toward −X, raise Z clear of the boss and the studs' ends, cross over, touch the right wall toward +X; at X0 touch the top-face wall toward +Y and write its DRO Y in the logbook (Op 430 adds the foot wall's)."
-inspection = "Pocket B {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X: the two DRO readings' difference plus .110. If under: run fr-rocker-arm-support-10-b-top-walls again (`M6 T1`, the end mill {{process.em_projection_mm:in.2f}} out of the collet) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
+instruction = "Console `M6 T99`: the 3D probe, `G54` kept (Reading a size). In pocket B, the DRO at Z .2700 (the ball .020 above the floor, its centre .030 under the top-face wall's edge: probed now, before file 11 chamfers that edge): at Y{{process.wall_probe_y_mm:in.2f}} the size between the left and right walls, the left first, raising Z clear of the boss and the studs' ends to cross over; at X0 the top-face wall's place, touching toward +Y: write it in the logbook (Op 430 adds the foot wall's)."
+inspection = "Pocket B {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X: the size between the walls. If under: run fr-rocker-arm-support-10-b-top-walls again (`M6 T1`, the end mill {{process.em_projection_mm:in.2f}} out of the collet) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
 ]
@@ -915,10 +915,10 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0127] }]
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the part's middle: X0 Y{{process.stud_y_mm:in.4dot}} on the datum hole's centre (3D probe)."
-instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line, now behind the middle): touch its walls toward −X and +X; at the mean, `G10 L20 P1 X0` (the datum hole's centre). Touch its walls toward −Y and +Y; at the mean, `G10 L20 P1 Y{{process.stud_y_mm:in.4dot}}` (the datum hole's centre)."
+instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line, now behind the middle): X0 midway between its walls, then Y midway between them, the middle at Y{{process.stud_y_mm:in.4dot}} (the datum hole's centre; Reading a size)."
 
 [[setups.operations]]
-instruction = "Drop each stud through its hole into its T-nut in the front T-slot, a flange nut on each on the boss, on full thread, tight; each stud's end at most {{process.stud_above_seat_mm:in.2dot}} above the boss. Then probe the datum hole again as at Op 370 (do not set it), and run the DTI over the end face again as at Op 360."
+instruction = "Drop each stud through its hole into its T-nut in the front T-slot, a flange nut on each on the boss, on full thread, tight; each stud's end at most {{process.stud_above_seat_mm:in.2dot}} above the boss. Then the datum hole's middle in X and Y again, `G54` kept (Reading a size, a hole's middle; do not set it), and run the DTI over the end face again as at Op 360."
 inspection = "The hole's centre within .001 of X0 and of Y{{process.stud_y_mm:in.2f}}; the end face still within .0005 over the 3 in. If one moved: loosen both nuts, tap the part back, tighten, and check again; still out, pick the zero again (Op 370) with the studs in."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [0.0, 0.0254] },
@@ -928,10 +928,10 @@ gauge_checks = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Z0 on the boss between the nuts: `G10 L20 P1 Z<H>`. Touch side B over each jack: Y3.7500 at X−3.7500, X0 and X3.7500; the slant face at X±3.5000, Y0 and Y−1.7000; note each." },
-  { kind = "action", text = "Run the seven jacks up by hand to just touch (see Holding); touch the seven places again." },
-  { kind = "check", text = "Each within .001 of its first reading." },
-  { kind = "stop", text = "A place has risen: back off the jacks near it, run them up lighter, touch again." },
+  { kind = "action", text = "Z0 on the boss between the nuts: `G10 L20 P1 Z<H>`. `G54` kept, the place on Z (Reading a size, a face's place) of side B over each jack: Y3.7500 at X−3.7500, X0 and X3.7500; of the slant face at X±3.5000, Y0 and Y−1.7000; note each." },
+  { kind = "action", text = "Run the seven jacks up by hand to just touch (see Holding); the seven places again, the same way." },
+  { kind = "check", text = "Each within .001 of its first place." },
+  { kind = "stop", text = "A place has risen: back off the jacks near it, run them up lighter, read the places again." },
 ]
 
 [[setups.operations]]
@@ -966,8 +966,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Console `M6 T99`: the 3D probe. In pocket B, the DRO at Z .2700, as at Op 330: at Y{{process.wall_probe_y_mm:in.2f}} touch the left wall toward −X, raise Z clear of the boss and the studs' ends, cross over, touch the right wall toward +X; at X0 touch the foot wall toward +Y."
-inspection = "Pocket B {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X (the two DRO readings' difference plus .110) and along Y (this DRO Y plus Op 330's plus .110). If under: run fr-rocker-arm-support-13-b-foot-walls again (`M6 T1`) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
+instruction = "Console `M6 T99`: the 3D probe, `G54` kept (Reading a size). In pocket B, the DRO at Z .2700, as at Op 330: at Y{{process.wall_probe_y_mm:in.2f}} the size between the left and right walls, the left first, raising Z clear of the boss and the studs' ends to cross over; at X0 the foot wall's place, touching toward +Y."
+inspection = "Pocket B {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall along X (the size between the walls) and along Y (this place's Y plus Op 330's). If under: run fr-rocker-arm-support-13-b-foot-walls again (`M6 T1`) and probe again; if it is still under, stop: the end mill cuts small. Note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
   { gauge = "mill-y-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
@@ -1025,8 +1025,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Before the nuts come off, console `M6 T99`: the 3D probe. Down in the cavity slot, the DRO at Z .0575 (the ball's bottom; its centre just under the rim's chamfer; lower, the probe's body would come down over the studs' ends), touch the cavity's two walls along X at Y0 and its two walls along Y at X0, raising Z clear of the boss to cross over (the tabs stand 1.000 off these lines). Then run a scriber's point round the slot's floor against the wall."
-inspection = "Cavity {{cad.cavity_size_min_in:.2dot}}–{{cad.cavity_size_max_in:.2dot}} along X and Y (the DRO readings' difference plus .110). If under: run file 15 again (its second pass takes what the cutter's spring left) and probe again; still under: stop, the end mill cuts small; note it in the logbook. The scriber drops into the groove all round but at the tabs; where a skin stops it, mark it: Op 500 saws it with the tabs."
+instruction = "Before the nuts come off, console `M6 T99`: the 3D probe, `G54` kept. Down in the cavity slot, the DRO at Z .1100 (the ball's bottom: its centre at .167, .023 under the rim chamfer's foot at .190; the probe body's bottom face, 1.358 over the centre, at 1.525, over the boss and frame tops, H at most 1.505): the size between the cavity's two walls along X at Y0 and between its two walls along Y at X0 (Reading a size), raising Z clear of the boss to cross over (the tabs stand 1.000 off these lines). Then run a scriber's point round the slot's floor against the wall."
+inspection = "Cavity {{cad.cavity_size_min_in:.2dot}}–{{cad.cavity_size_max_in:.2dot}} along X and Y (the sizes between the walls). If under: run file 15 again (its second pass takes what the cutter's spring left) and probe again; still under: stop, the end mill cuts small; note it in the logbook. The scriber drops into the groove all round but at the tabs; where a skin stops it, mark it: Op 500 saws it with the tabs."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.cavity_size_band_mm}}" },
   { gauge = "mill-y-dro", band_mm = "{{cad.cavity_size_band_mm}}" },

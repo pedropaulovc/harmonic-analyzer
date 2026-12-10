@@ -498,7 +498,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 in thick, against each jaw. The hub lying along the jaws, centred on them, front face to the LEFT, its barrel on the parallels' inner top edges and gripped by the jaws; the seat and relief hang clear of both. Between the parallels a {{process.cross_parallel_gap_mm:in.3dot}} gap: the #14 runs out into it. Wipe the barrel and the jaw faces dry. Tap the barrel down onto both edges while closing the vise, then close it with a full firm pull of the handle and check both parallels are pinned: neither slides under a finger."
+holding = "The PM 6 in vise. A 1 in parallel, 1/8 in thick, against each jaw. The hub lying along the jaws, centred on them, front face to the LEFT, its barrel on the parallels' inner top edges and gripped by the jaws; the seat and relief hang clear of both. Between the parallels a {{process.cross_parallel_gap_mm:in.3dot}} gap: the #14 runs out into it. Wipe the barrel and the jaw faces dry. Tap the barrel down onto both edges while closing the vise, then close it with a full firm pull of the handle and check both parallels are pinned: neither slides under a finger."
 datum = "Program dt-crank-hub-01-pin-hole (`cam:dt_crank_hub`). `G54`: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. The hub disturbed: seat it again and repeat Ops 170–190 (once the hole is spotted, Op 180's touch on the top line beside the hole, not over it); once cutting has begun, run the file again from its start (the spot and the #14 follow the started hole) and gauge this hub's hole station as Op 210 says; outside, it is scrap."
 diagram = { file = "diagrams/cross.svg", alt = "dt-crank-hub-01-pin-hole T2, to scale: a section at the hole seen from the rear face, the fixed jaw at the right: the barrel on the inner top edges of two 1 in parallels against the jaws; the #14 down through the barrel and the bore, its point at Z-.9741 in the gap between the parallels. Beside it, from the front, the front face at the left: the hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from it." }
 envelope = { x_span_mm = ["{{cad.rear_face_length_mm}}", 6.35], y_span_mm = ["{{cad.barrel_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_axis_height_mm}}", "{{process.barrel_radius_mm}}", "{{process.drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_14_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
@@ -518,15 +518,15 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{cad.barrel_dia_mm}}"],
 
 [[setups.operations]]
 instruction = "`G54` Y0: the barrel's axis, half its diameter (calipers) from the fixed jaw."
-instruction_detailed = "Calipers over the barrel. 3D probe in, about 1 in left of the hub's front face, its ball's centre about .30 below the jaw top, above the parallel: touch the fixed jaw's face toward +Y from the hub's side: `G10 L20 P1 Y<half your barrel reading − .0549>`; for .880, Y.3851."
+instruction_detailed = "Calipers over the barrel. 3D probe in, about 1 in left of the hub's front face, its ball's centre about .30 below the jaw top, above the parallel: touch the fixed jaw's face toward +Y from the hub's side: `G10 L20 P1 Y<half your barrel reading − .0571>` (half barrel − probe radius .0571); for .880, `G10 L20 P1 Y.3829` (half barrel .4400 − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the barrel's top line, the 3D probe over it."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 Y0`; jog X until the ball is over the barrel about .7 in right of the front face (by eye); ball down onto the barrel's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
-instruction = "`G54` X0: the front face, the 3D probe touching toward +X at Y0, its ball's centre .157 below the top line (on the face, between the seat's top and the bore)."
-instruction_detailed = "Raise Z clear; jog X until the ball is about .3 left of the front face; MDI `G0 Z-.2195` (Z0 was set on the ball's bottom; its 1/8 ball's centre then stands .157 below the top line); touch the face toward +X: `G10 L20 P1 X-.0549`. Raise Z clear. Probe out."
+instruction = "`G54` X0: the front face, the 3D probe touching toward +X at Y0, its ball's centre .160 below the top line (on the face, between the seat's top and the bore)."
+instruction_detailed = "Raise Z clear; `G0 Y0`; jog X until the ball is about .3 left of the front face; MDI `G0 Z-.2195` (Z0 was set on the ball's bottom; its ball's centre then stands .160 below the top line); touch the face toward +X: `G10 L20 P1 X-.0571`. Raise Z clear. Probe out."
 
 [[setups.operations]]
 fluid = "drill"

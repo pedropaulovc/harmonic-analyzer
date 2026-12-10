@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
-  <!-- Plan from above, 2.4 px/mm, as Setup 9's picture (Z0 the faced end): the sleeve turned; the P1 blade (to scale) with its tailstock-side face at Z-2.90, fed in to a Ø.12 neck, the live centre still in the end (from fixtures.live-centre-mt3: its point in the Ø.10 mouth, the nose, then the bearing body, running off the picture's edge). The neck is then sawn through, spindle stopped. -->
+  <!-- Plan from above, 2.4 px/mm, as Setup 9's picture (Z0 the faced end): the sleeve turned; the parting blade (to scale) with its tailstock-side face at Z-2.90, fed in to a Ø.12 neck, the live centre still in the end (from fixtures.live-centre-mt3: its point in the Ø.10 mouth, the nose, then the bearing body, running off the picture's edge). The neck is then sawn through, spindle stopped. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
   <text class="title" x="20" y="22">Op 480: the blade in at Z-2.9000 to a Ø.12 neck, the centre still in (2.4 px/mm)</text>
   <rect class="fixture-vise" x="292.93" y="89.29" width="36.0" height="141.42"/>
   <rect class="clamp" x="328.93" y="96.49" width="36.0" height="21.6"/>
   <rect class="clamp" x="328.93" y="201.91" width="36.0" height="21.6"/>
-  <text class="label" x="40" y="52">3-jaw (schematic)</text>
-  <line class="leader" x1="158.6" y1="56" x2="312.13" y2="89.29"/>
-  <circle class="leader-dot" cx="312.13" cy="89.29" r="2"/>
   <rect class="part-rest" x="319.21" y="118.09" width="45.72" height="83.82"/>
   <rect class="part-rest" x="364.93" y="118.09" width="9.14" height="83.82"/>
   <rect class="part-rest" x="374.07" y="133.73" width="5.34" height="52.54"/>
@@ -17,7 +14,7 @@
   <polygon class="clamp" points="554.7,160.0 579.5,145.7 579.5,128.9 660.2,128.9 660.2,97.5 760.0,97.5 760.0,222.5 660.2,222.5 660.2,191.1 579.5,191.1 579.5,174.3"/>
   <path class="cutter" d="M379.41 163.66L383.22 163.66L383.22 240.46L379.41 240.46Z"/>
   <line class="arrow" x1="392.82" y1="226.06" x2="392.82" y2="192.46"/>
-  <text class="label" x="420" y="270">P1 blade in to a Ø{{process.part_neck_in:.2dot}} neck at Z-{{cad.crank_boss_sleeve_length_in:.2dot}};</text>
+  <text class="label" x="420" y="270">parting blade in to a Ø{{process.part_neck_in:.2dot}} neck at Z-{{cad.crank_boss_sleeve_length_in:.2dot}};</text>
   <text class="label" x="420" y="286">then, spindle stopped, the neck sawn through</text>
   <line class="leader" x1="417" y1="258" x2="381.3" y2="192.46"/>
   <circle class="leader-dot" cx="381.3" cy="192.46" r="2"/>

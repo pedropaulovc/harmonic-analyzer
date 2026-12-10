@@ -1,12 +1,12 @@
 """Travelers show where their work-zero numbers come from (#3993).
 
-The owner, reading the sub-plate traveler: "the 3D probe reads X -.5549 on the
-LEFT end", and nothing on the sheet says where .5549 comes from. Two rules:
+The owner, reading the sub-plate traveler: "the 3D probe reads X -.5571 on the
+LEFT end", and nothing on the sheet says where .5571 comes from. Two rules:
 
 - The shop standing page prints every shop value a traveler's numbers depend
   on, with its value and the record it comes from (block
   ``standing-shop-values`` in ``cad/process/shop/standing.toml``), so a
-  traveler cites the value by name ("probe radius .0549") instead of a bare
+  traveler cites the value by name ("probe radius .0571") instead of a bare
   number. :func:`test_the_standing_page_prints_the_shop_values` holds each row
   to its record.
 - Every work-zero entry that is not a bare value shows its terms right after
@@ -14,8 +14,8 @@ LEFT end", and nothing on the sheet says where .5549 comes from. Two rules:
   reader needs the terms to check the reading too). An X or Y entry set
   with the 3D probe or the edge finder other than the bare radius is a sum of
   named terms, one of them a named shop radius:
-  ``G10 L20 P1 X-.5549`` (left end −.5000 − probe radius .0549); a reading
-  the operator checks ("reads Y -2.5549") likewise. A Z entry other than zero
+  ``G10 L20 P1 X-.5571`` (left end −.5000 − probe radius .0571); a reading
+  the operator checks ("reads Y -2.5571") likewise. A Z entry other than zero
   names what it is: ``G10 L20 P1 Z.0200`` (the skim). Where every term
   resolves (a literal or the plan's ``{{process.*}}`` parameters), the terms
   must add up to the entry; a ``{{cad.*}}`` term is held by the plan's
@@ -45,7 +45,7 @@ VALUE = rf"(?:{_BINDING}|{_LITERAL})"
 # An entry the operator types: a whole code span.
 SPAN_ENTRY = re.compile(rf"`G10 L20 P1 ([XYZ])({VALUE})`")
 # A reading off the DRO: every axis value in a clause that opens with
-# "reads", up to the clause's end ("reads Y-2.5949 before ..., Y-2.5549 after").
+# "reads", up to the clause's end ("reads Y-2.5971 before ..., Y-2.5571 after").
 READS = re.compile(r"\breads?\b")
 CLAUSE_END = re.compile(r"[.;:](?=\s|$)")
 READING = re.compile(rf"(?<![\w{{])([XYZ]) ?({VALUE})(?![\w}}])")
@@ -113,7 +113,7 @@ def derivation_findings(text: str, params: dict[str, float]) -> list[str]:
             continue
         d = DERIVATION.match(text, end)
         if d is None:
-            example = "(the skim)" if axis == "Z" else "(left end −.5000 − probe radius .0549)"
+            example = "(the skim)" if axis == "Z" else "(left end −.5000 − probe radius .0571)"
             found.append(f"{shown}: no derivation after it (#3993: {shown} {example})")
             continue
         inside = d[1]
@@ -187,21 +187,21 @@ def test_every_work_zero_entry_shows_its_derivation(stem: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "the 3D probe reads X -.5549 on the LEFT end",
-        "the LEFT end toward +X, `G10 L20 P1 X-.1149`.",
-        "`G10 L20 P1 X-.1149` (its .0549 radius plus the .060 skim)",
-        "`G10 L20 P1 X-.5549` (left end −.5000 − probe radius .0550)",
-        "`G10 L20 P1 X-.5549` (left end −.5000 − probe radius .0649)",
-        "`G10 L20 P1 X-.5549` (−.5000 − probe radius .0549)",
+        "the 3D probe reads X -.5571 on the LEFT end",
+        "the LEFT end toward +X, `G10 L20 P1 X-.1171`.",
+        "`G10 L20 P1 X-.1171` (its .0571 radius plus the .060 skim)",
+        "`G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0550)",
+        "`G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0649)",
+        "`G10 L20 P1 X-.5571` (−.5000 − probe radius .0571)",
         "`G10 L20 P1 Z.0200`.",
         "`G10 L20 P1 Z.0200` (.0200)",
         "`G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`.",
         "`G10 L20 P1 X-.1749` (left end −.1000 − edge finder radius .0749)",
         "`G10 L20 P1 Z.1000`.",
-        "`G10 L20 P1 Z-.0549`.",
-        "the probe reads Y-2.5949 (front edge −2.5000 − edge stock .0400 − probe radius .0549) before, Y-2.5549 after.",
-        "it reads Y-2.5549 (front edge −2.5000 − probe radius .0549) and Z .1970 once faced.",
-        "`G10 L20 P1 X-.5549` (left end −.5000 − corner radius .0549)",
+        "`G10 L20 P1 Z-.0571`.",
+        "the probe reads Y-2.5971 (front edge −2.5000 − edge stock .0400 − probe radius .0571) before, Y-2.5571 after.",
+        "it reads Y-2.5571 (front edge −2.5000 − probe radius .0571) and Z .1970 once faced.",
+        "`G10 L20 P1 X-.5571` (left end −.5000 − corner radius .0571)",
     ],
 )
 def test_a_bare_or_wrong_derivation_is_caught(text: str) -> None:
@@ -211,18 +211,18 @@ def test_a_bare_or_wrong_derivation_is_caught(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "the 3D probe reads X -.5549 (left end −.5000 − probe radius .0549) on the LEFT end",
-        "`G10 L20 P1 X-.1149` (left end −.0600 skim − probe radius .0549)",
+        "the 3D probe reads X -.5571 (left end −.5000 − probe radius .0571) on the LEFT end",
+        "`G10 L20 P1 X-.1171` (left end −.0600 skim − probe radius .0571)",
         "`G10 L20 P1 X.1000` (its .100 radius)",
-        "`G10 L20 P1 Y-.0549`; `G10 L20 P1 Z0`",
+        "`G10 L20 P1 Y-.0571`; `G10 L20 P1 Z0`",
         "`G10 L20 P1 Z.0200` (the skim)",
         "`G10 L20 P1 Z{{process.end_skim_mm:in.4dot}}` (the {{process.end_skim_mm:in.3dot}} skim)",
         "`G10 L20 P1 Z<the DRO Z + .0100>`",
-        "`G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end {{cad.end_in:.4dot}} − probe radius .0549)",
-        "W = 3.9940 enters `G10 L20 P1 Y-.0609` (W 3.9940 − 4.0000 nominal − probe radius .0549)",
-        "`G10 L20 P1 Y.2739` (pin radius .2190 + probe radius .0549)",
-        "the probe reads Y-2.5949 (front edge −2.5000 − edge stock .0400 − probe radius .0549) before, Y-2.5549 (front edge −2.5000 − probe radius .0549) after.",
-        "it reads X .0549 at Y0 and Z .1970 (the thickness target).",
+        "`G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end {{cad.end_in:.4dot}} − probe radius .0571)",
+        "W = 3.9940 enters `G10 L20 P1 Y-.0631` (W 3.9940 − 4.0000 nominal − probe radius .0571)",
+        "`G10 L20 P1 Y.2761` (pin radius .2190 + probe radius .0571)",
+        "the probe reads Y-2.5971 (front edge −2.5000 − edge stock .0400 − probe radius .0571) before, Y-2.5571 (front edge −2.5000 − probe radius .0571) after.",
+        "it reads X .0571 at Y0 and Z .1970 (the thickness target).",
     ],
 )
 def test_a_shown_derivation_passes(text: str) -> None:
@@ -230,8 +230,8 @@ def test_a_shown_derivation_passes(text: str) -> None:
 
 
 def test_bound_terms_must_add_up() -> None:
-    params = {"x_set_mm": -0.1149 * IN, "skim_mm": 0.06 * IN}
-    good = "`G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.skim_mm:in.4dot}} skim − probe radius .0549)"
+    params = {"x_set_mm": -0.1171 * IN, "skim_mm": 0.06 * IN}
+    good = "`G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.skim_mm:in.4dot}} skim − probe radius .0571)"
     assert derivation_findings(good, params) == []
     assert derivation_findings(good, {**params, "skim_mm": 0.07 * IN}) != []
 
@@ -257,11 +257,17 @@ def _expected_rows() -> Iterator[tuple[str, str, list[str]]]:
     probe = inventory["cnc"]["touch-probe"]
     yield "Probe radius", "cnc.touch-probe", [probe_radius_in(), f"{probe['effective_tip_dia_mm']:g} mm"]
     body = inventory["gauges"]["touch-probe-3d"]
+    # The WP-500's body: the vendor's nominal figures, printed to three places.
+    def nominal(mm: float) -> str:
+        return f"{mm / IN:.3f}".removeprefix("0")
+
     yield "Probe body", "gauges.touch-probe-3d", [
-        f"Ø{_in(body['body_diameter_mm'])}",
-        _in(body["body_length_mm"]),
-        _in(body["stylus_length_mm"]),
+        f"Ø{nominal(body['body_diameter_mm'])}",
+        f"{nominal(body['body_length_mm'])} long",
+        f"{nominal(body['body_face_to_ball_centre_mm'])} above the ball's centre",
     ]
+    ball = shop["tools"]["touch-probe-3d"]["diameter_mm"]
+    yield "Ball radius", "tools.touch-probe-3d", [_in(ball / 2), f"Ø{ball:g} mm"]
     finder = inventory["tools"]["edge-finder"]
     tip = re.search(r"(\.\d{3}) in", finder["name"])[1]
     assert f"{float(tip) / 2:.4f}".removeprefix("0") == EDGE_FINDER_RADIUS
@@ -299,7 +305,8 @@ def test_the_standing_page_prints_the_shop_values() -> None:
 
 def test_the_standing_page_names_the_radius_its_zeroing_row_uses() -> None:
     texts = dict(standing_texts())
-    zeroing = next(text for text in texts.values() if "G38.2" in text)
-    assert f"stops the probe radius, {probe_radius_in()}, short" in zeroing
+    zeroing = next(text for text in texts.values() if "the trigger the controller latched" in text)
+    assert f"plus or minus the probe radius, {probe_radius_in()}" in zeroing
+    assert f"`G10 L20 P1 X<n − {probe_radius_in()}>` touching toward +X" in zeroing
     assert derivation_findings(zeroing, {}) == []
     assert all(derivation_findings(text, {}) == [] for _, text in printed(texts, "standing"))

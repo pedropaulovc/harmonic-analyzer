@@ -25,6 +25,7 @@ import _cam_programs
 import _gcode
 import _live_centre_tools as tools
 import _process_plans
+from _test_probe_body import BODY_R_IN
 import cam_nc
 import export_features
 import pd_transgear_feed_pinion_spec as spec
@@ -182,6 +183,22 @@ def test_the_cutter_clears_the_jaws_and_the_centre() -> None:
     # Full depth and run-out against the drawing.
     assert P["x_end_in"] - P["x_rear_in"] >= TIPS["full_depth_min"] / IN
     assert P["x_end_in"] - P["x_rear_in"] + 0.057 <= TIPS["cutter_runout_max"] / IN
+
+
+def test_the_probe_body_clears_the_chuck_the_tailstock_and_the_work() -> None:
+    """#4222's WP-500 rule: the stylus out of the body is taken as .80, the
+    body R .83. The BS-0's chuck (taken as Ø5.0, its face flush with the jaw
+    faces) rises 2.5 over the axis, so every touch beside or over the tips
+    keeps the probe's axis more than R in X from the jaw faces; the 1-2-3
+    block's top (3 in, under the axis's 3.94) is read with the axis more than
+    R off the tips as well."""
+    body_r = BODY_R_IN
+    jaws = -P["stick_out_in"]
+    first = -(P["step_z_in"] + 0.15)
+    for x in (first, first - P["check_dx_in"]):
+        assert x - jaws > body_r
+    assert P["block_off_in"] == pytest.approx(-P["block_y_in"], abs=1e-9)
+    assert -P["block_y_in"] - TIPS["dia"][1] / IN / 2 > body_r
 
 
 def test_the_flats_wall_and_checks_are_the_drawings() -> None:

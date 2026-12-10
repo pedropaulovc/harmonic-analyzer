@@ -28,7 +28,7 @@ The declared shop is the equipment in `drawing-guidelines.md` ("Who reads these
 drawings"), plus the shop's process equipment:
 
 - **CNC mill:** a CNC-converted PM-30MV running FluidNC and CNCjs with manual
-  tool change, a Z touch plate as tool setter, a non-spinning 3D touch probe
+  tool change, a plunger tool setter, a non-spinning 3D touch probe
   and a `.200 in` mechanical edge finder. Spindle speed (`100–2800 rpm`
   on the low belt) is set by hand on the headstock knob; X and Y have
   ballscrews.
@@ -243,13 +243,13 @@ still asks of every hole whether the sheet's route drills it in solid.
   or edge-find (a faced fixture top, a milled fence or stop face, a vise fixed
   jaw, a faced bar end, a reamed bore axis — rule 10).
 - On the CNC mill, the traveler makes clear how `Z0` ties to `M6` tool-length
-  probing on the Z touch plate (the tool setter), and when `G54` must be picked up or
+  measurement on the tool setter, and when `G54` must be picked up or
   re-verified (once per vise/fixture installation, and after any fixture move,
   controller reset, stall or E-stop). The shop standing instructions state the
   tool-setter tie and the standing re-verify conditions for every sheet that
   points to them (rule T18); such a sheet states each setup's own pick-up and
-  any departure at its step. Any tool too wide for the plate's
-  .98 in contact face (such as a large fly cutter) or that must never spin (`3D touch
+  any departure at its step. Any tool the setter cannot measure (a saw on its
+  arbor, a large fly cutter) or that must never spin (`3D touch
   probe — SPINDLE OFF`) states its touch-off rule explicitly.
 - Whenever a setup claims `G54 unchanged`, every intervening action must leave
   those physical zero surfaces undisturbed. If a tape layer, shim or flip shifts
@@ -464,8 +464,8 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   Zeroing row prints, is followed by its terms: one space, then a
   parenthesis holding only signed, named terms that add up to the entry,
   one of them the shop radius by name:
-  `` `G10 L20 P1 X-.5549` (left end −.5000 − probe radius .0549) ``, and
-  "reads Y -.0609 (W 3.9940 − 4.0000 nominal − probe radius .0549)". A
+  `` `G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0571) ``, and
+  "reads Y -.0631 (W 3.9940 − 4.0000 nominal − probe radius .0571)". A
   non-zero Z entry names what it is: `` `G10 L20 P1 Z.0200` (the skim) ``.
   Bind each term (`{{process.…}}`, `{{cad.…}}`) where the entry is bound; a
   remark that is not a term goes after the parenthesis. Every shop value a
@@ -599,7 +599,8 @@ instructions page with any disclaimers that apply to all travelers this way
 all reviewers are on the same page on what is common sense"). Every review
 receives its text with the sheet. Anything it covers is common sense in this
 shop: units and `G20` (owner 2026-11-29: every file, console entry and DRO
-reading in inches, the controller never switched to mm), speeds and belts,
+reading in inches; the probe widget's steps leave mm, and `G20` after each
+brings inches back), speeds and belts,
 homing and when to home again, what follows
 a homing again (owner 2026-12-02: no setup prints its own branch), Feed Hold / Reset, tool changes at an `M6`,
 proving a file in air, burrs off before a face seats, the work stop and its rod

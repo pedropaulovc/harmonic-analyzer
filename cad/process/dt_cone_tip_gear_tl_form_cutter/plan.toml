@@ -137,7 +137,7 @@ scribe_feed_per_min_mm = 71.12
 scribe_plunge_per_min_mm = 35.56
 # Setup 2's X0: the 3D probe's effective ball radius (as dt_crank_pin); its
 # Y pick-ups and Z0 touch in the overhang, past the flat's end.
-probe_radius_mm = 1.395
+probe_radius_mm = 1.4515
 probe_x_mm = 4.5
 # Setup 3: the length's cut, a little long; filed back to BitLength.
 cut_off_in = 0.47
@@ -299,8 +299,8 @@ instruction = "`G54` X0 the tip end: 3D probe toward +X on the blank's axis."
 instruction_detailed = "Jog Z up until the ball clears the blank's top; X left until the ball is about .2 in left of the tip end; MDI `G0 Y.0000`; jog Z down to the blank's axis height; touch the tip end toward +X: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`. Jog X left .2 in and Z up clear."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the blank's top past the flat, the 3D probe over the axis. Probe out."
-instruction_detailed = "MDI `G0 X{{process.probe_x_mm:in.4dot}} Y.0000`: over the blank, past where the flat will end; ball over the blank's top: `G10 L20 P1 Z0`. Probe out."
+instruction = "`G54` Z0: the blank's top past the flat, the 3D probe over the axis; the probe comes out at the file's `M6 T1`."
+instruction_detailed = "MDI `G0 X{{process.probe_x_mm:in.4dot}} Y.0000`: over the blank, past where the flat will end; ball over the blank's top: `G10 L20 P1 Z0`; the probe comes out at the file's `M6 T1`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -398,7 +398,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/trial.svg", alt = "To scale: the C360 trial blank end-on, OD .1696; the soft bit in MHA-DT-37-TL-02 cutting one space down to the floor Ø{{process.trial_floor_in:.4dot}}, its feed arrowed." }
+diagram = { file = "diagrams/lathe.svg", alt = "Op 150, to scale, from above: the 1/4 C360 rod in the lathe chuck, its end turned to the MHA-DT-37 OD .1696, the sharp-nose tool at the end of a pass, its feed toward the chuck arrowed." }
 
 [[setups.operations]]
 instruction = "Trial, soft: fit the bit in MHA-DT-37-TL-02 by the MHA-DT-37-TL-00 fitting sheet."
@@ -407,13 +407,14 @@ instruction = "Trial, soft: fit the bit in MHA-DT-37-TL-02 by the MHA-DT-37-TL-0
 instruction = "On the lathe, as the MHA-DT-37 traveler turns its gear blank: turn a trial blank of the 1/4 C360 rod to the MHA-DT-37 OD .1696."
 
 [[setups.operations]]
-instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Mike it over two Ø.047 pins in opposite spaces; ink a flank with a marker and cut it again for rub marks."
-inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on a marker-inked flank."
-diagram = { file = "diagrams/pins.svg", alt = "To scale: the trial blank with both spaces cut, a Ø.047 pin in each, the micrometer (schematic) over the pins reading .2023–.2048." }
-gauge_checks = [{ gauge = "micrometers", band_mm = [5.13842, 5.20192] }]
+instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest); ink a flank of one with a marker and cut that space again for rub marks."
+diagram = { file = "diagrams/trial.svg", alt = "Op 160, to scale: the C360 trial blank end-on, OD .1696; the soft bit in MHA-DT-37-TL-02 cutting one space down to the floor Ø{{process.trial_floor_in:.4dot}}, its feed arrowed." }
 
 [[setups.operations]]
-instruction = "Within .2023–.2048 and no rub marks: go on to Setup 5. Over .2048 at Ø{{process.trial_floor_in:.4dot}}: the form is narrow; saw a new blank (Setup 1). Under .2023: file the form's flanks a little narrower to the print, then Op 140 again and a new trial blank. Rub marks: file that wall's lean deeper, then Op 140 again and a new trial blank."
+instruction = "Mike the trial over two Ø.047 pins in its opposite spaces; look at the inked flank under the loupe. Within the band and no rub marks: go on to Setup 5. Over .2048 at Ø{{process.trial_floor_in:.4dot}}: the form is narrow; saw a new blank (Setup 1). Under .2023: file the form's flanks a little narrower to the print, then Op 140 again and a new trial blank. Rub marks: file that wall's lean deeper, then Op 140 again and a new trial blank."
+inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on the inked flank."
+diagram = { file = "diagrams/pins.svg", alt = "Op 170, to scale: the trial blank with both spaces cut, a Ø.047 pin in each, the micrometer (schematic) over the pins reading .2023–.2048." }
+gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"

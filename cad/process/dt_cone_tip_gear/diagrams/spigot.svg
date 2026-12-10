@@ -15,7 +15,7 @@
   <rect class="part-removed" x="301.98" y="244.10" width="45.00" height="84.65"/>
   <path class="cutter" d="M301.98 244.10L306.78 244.10L321.78 364.11L286.98 364.11Z"/>
   <line class="arrow" x1="347.98" y1="385.11" x2="275.98" y2="385.11"/>
-  <text class="label" x="270.0" y="389.1" text-anchor="end">feed toward the chuck</text>
+  <text class="label" x="353.0" y="389.1">feed toward the chuck</text>
   <line class="dims" x1="436.98" y1="137.25" x2="436.98" y2="115.25"/>
   <text class="label" x="437.0" y="109.2" text-anchor="middle">Z-{{process.z_south_in:.4dot}}</text>
   <line class="dims" x1="301.98" y1="137.25" x2="301.98" y2="97.25"/>
