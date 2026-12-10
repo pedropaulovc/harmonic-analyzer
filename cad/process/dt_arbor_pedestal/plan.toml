@@ -637,7 +637,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-15"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.hold_down_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.hold_down_hole_dia_band_mm}}", depth_mm = "{{cad.foot_top_height_mm}}" }
 fluid = "drill"
 instruction = "Same file, `M6 T3`: #15 drill down from the seat, one plunge, its full diameter {{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.2dot}} below the seat) into the waste the step removes in Setup 5, which opens the hole; set 1300."
 diagram = { file = "diagrams/seat-drill.svg", alt = "Across the jaws from the right end, 3 px/mm, and the seat from above: the #15 drill, to scale, at the bottom of its plunge from the seat, its full diameter {{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.2dot}} below the seat), into the waste the step removes." }

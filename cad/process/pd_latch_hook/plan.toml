@@ -817,7 +817,7 @@ instruction = "3D probe, ball over the spoil plate's bare top beside the tape: `
 speed_kind = "spindle"
 tool = "drill-30"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.screw_holes_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.screw_holes_dia_band_mm}}", depth_mm = "{{cad.strip_thickness_mm}}" }
 instruction = "Run pd-latch-hook-03-holes (`M6 T3`: set 2800, then Cycle Start; about 1 min): the #30 drills each screw hole through the base in one feed, the near hole first, its point {{process.holes_tip_z_mm:in.3dot}} from Z0, in the spoil plate."
 settings = "pd-drill-30-c260"
 hole_depth_mm = "{{cad.strip_thickness_mm}}"

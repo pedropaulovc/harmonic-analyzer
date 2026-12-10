@@ -319,7 +319,7 @@ speed_kind = "spindle"
 tool = "drill-3-16"
 fluid = "drill"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.pivot_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pivot_bore_dia_band_mm}}", depth_mm = 53.848 }
 instruction = "The 3/16 (.1875) drill in the tailstock drill chuck, at least {{process.drill_out_in:.2dot}} out of it. Feed it in until its lips just touch the spot's rim and zero the quill scale there. Drill to {{process.drill_depth_in:.2dot}} on the scale in pecks of {{process.drill_peck_in:.2dot}}, backing right out each time: oak dust packs the flutes. The hole is the drill's (the drawing's 3/16 DRILL THRU), not read; it runs past where Op 130 parts the nose."
 diagram = { file = "diagrams/drill.svg", alt = "To scale: the 3/16 drill from the tailstock, its full diameter {{process.drill_depth_in:.2dot}} in from the butt end." }
 rpm = 1500

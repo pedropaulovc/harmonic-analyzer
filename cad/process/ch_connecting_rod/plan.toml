@@ -1136,7 +1136,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "reamer-0775"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.pin_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pin_hole_dia_band_mm}}", depth_mm = "{{process.fork_thickness_mm}}" }
 instruction = "Same file, `M6 T5`: ream each hole through with the .0775 reamer, in and out at feed, its tip {{process.ream_past_mm:in.3dot}} past face D (its full diameter through); set 2000."
 diagram = { file = "diagrams/fork-ream.svg", alt = "Section along fork 1: the .0775 reamer, to scale, through both tines either side of the slot, its tip just under face D, in the air. From above: the reamer in fork 1's pin hole." }
 rpm = 2000

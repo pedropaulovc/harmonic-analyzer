@@ -546,7 +546,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}", depth_mm = "{{cad.back_face_depth_mm}}" }
 instruction = "Same file, `M6 T3`: #9 drill through clamp holes 1 and 2, its full diameter {{process.drill_past_mm:in.3dot}} past the back face, between the parallels, no peck; set 1150."
 fluid = "drill"
 diagram = { file = "diagrams/drill-9.svg", alt = "To scale, a section across the jaws at clamp hole 1: the #9 drill through F and the back face, its point at Z{{process.drill_9_tip_mm:in.3dot}}, in the air between the parallels; the 1/8 vise rod on the outer stack under the moving jaw." }
@@ -654,7 +654,7 @@ instruction = "Pickup check before cutting: MDI `G0 Z.1969`, then `G0 X-{{cad.cl
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
-sizing = { kind = "band", band_mm = ["{{process.slot_cutter_min_mm}}", "{{process.slot_cutter_max_mm}}"] }
+sizing = { kind = "band", band_mm = ["{{process.slot_cutter_min_mm}}", "{{process.slot_cutter_max_mm}}"], depth_mm = "{{process.blank_thickness_mm}}" }
 instruction = "Run pd-support-bar-04-slots (`M6 T7`; set 2800): slot 3, then slot 4, each through the bar: the cutter ramps round the slot's racetrack clockwise (the wall on its left, conventional with `M3`), {{process.slot_step_max_mm:in.3dot}} deeper each lap, to {{process.slot_past_mm:in.3dot}} past the back face, then one level lap. Brush the chips clear."
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
@@ -666,7 +666,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
-sizing = { kind = "band", band_mm = ["{{process.slot_cbore_cutter_min_mm}}", "{{process.slot_cbore_cutter_max_mm}}"] }
+sizing = { kind = "band", band_mm = ["{{process.slot_cbore_cutter_min_mm}}", "{{process.slot_cbore_cutter_max_mm}}"], depth_mm = "{{cad.clamp_slot_3_cbore_depth_mm}}" }
 instruction = "Same file, no stop, the same cutter: each slot's counterbore, {{process.slot_cbore_width_mm:in.4dot}} wide, the same way round, {{process.slot_cbore_step_max_mm:in.3dot}} deeper each lap, to {{cad.clamp_slot_3_cbore_depth_mm:in.3dot}} below F, then one level lap on its floor: its square corner leaves the floor's corners R{{cad.clamp_slot_3_floor_corner_r_max_mm:in.3dot}} MAX."
 diagram = { file = "diagrams/slots-cbore.svg", alt = "Enlarged from above, to scale: slot 3 cut through, its counterbore hatched round it, the 1/8 in end mill at the counterbore's first point, the cutter's centre path round the racetrack clockwise. Plan: the bar as the setup picture, the cutter at slot 3." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"

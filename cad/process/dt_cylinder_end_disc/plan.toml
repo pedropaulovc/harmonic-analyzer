@@ -227,7 +227,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-v"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = 6.0 }
 fluid = "drill"
 instruction = "Drill V through from the tailstock until the drill's full diameter is about .05 into the plate: the hole is the mandrel's in Setup 3."
 diagram = { file = "diagrams/block-drill.svg", alt = "Op 90, to scale: the V drill through the blank from the tailstock, its full diameter .05 into the backing plate." }

@@ -343,7 +343,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-54"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.cross_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.cross_hole_dia_band_mm}}", depth_mm = "{{cad.stock_dia_mm}}" }
 instruction = "Cycle Start: the #54 drill (T2, set 2800) pecks the eye through the blank into the air under it, {{process.eye_peck_mm:in.3dot}} in pecks, full retract between."
 settings = "pn-drill-54-c360"
 peck = { step_mm = "{{process.eye_peck_mm}}", retract = "full" }

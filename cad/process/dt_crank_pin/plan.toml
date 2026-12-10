@@ -233,7 +233,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-45"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.ring_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.ring_hole_dia_band_mm}}", depth_mm = "{{cad.envelope_z_mm}}" }
 fluid = "drill"
 instruction = "Cycle Start: the #45 drill (T2, set 2800) pecks the hole through the pin into the air under it, {{process.hole_peck_mm:in.3dot}} in pecks, full retract between; a drop on the spot first."
 settings = "dt-drill-45-12l14"

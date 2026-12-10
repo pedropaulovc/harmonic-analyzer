@@ -504,7 +504,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-41"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.foot_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.foot_hole_dia_band_mm}}", depth_mm = "{{cad.foot_top_height_mm}}" }
 instruction = "Same file, `M6 T3`: #41 drill down from the seat, one plunge, its full diameter {{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.3dot}} below the seat) into the waste the step removes in Setup 6, which opens the hole; set 2600."
 diagram = { file = "diagrams/seat-drill.svg", alt = "The blank upright in the vise, the seat faced: the #41 drill, to scale, down from the seat at the foot hole, its full diameter past the foot top into the waste the step removes." }
 rpm = 2600

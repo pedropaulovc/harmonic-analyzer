@@ -405,7 +405,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{cad.ac_mm}}" }
 instruction = "Same file, `M6 T4`: F drill through both corners, no peck, its full diameter {{process.cross_drill_past_mm:in.3dot}} past the lower corner, into the air past the parallels' ends; set 2400. At least 1.10 out of its collet or chuck: it reaches .96 below the jaw tops."
 fluid = "drill"
 settings = "clamp-drill-f-brass"

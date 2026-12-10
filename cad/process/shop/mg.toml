@@ -149,6 +149,7 @@ fluid = "drill"
 [tools.drill-1-2]  # Drills 1/2; MHA-MG-10 1/2 DRILL THRU
 description = "1/2 (.5000 in) drill, 115-piece index"
 diameter_mm = 12.7
+flute_length_mm = 114.3  # ASME B94.11M jobber, 4-1/2 in (owner 2026-12-09: LMS 6955)
 
 # --- Placeholder process plans' tools (quotes-2026-11-17-rev3.xlsx) ----------
 # The tools the placeholder plans name (cad/process/<stem>/plan.toml with
@@ -161,18 +162,23 @@ diameter_mm = 12.7
 [tools.drill-60]  # Drills #60
 description = "#60 (.0400 in) drill, 115-piece index"
 diameter_mm = 1.016
+flute_length_mm = 17.4625  # ASME B94.11M jobber, 11/16 in
 [tools.drill-37]  # Drills #37
 description = "#37 (.1040 in) drill, 115-piece index"
 diameter_mm = 2.6416
+flute_length_mm = 36.5125  # ASME B94.11M jobber, 1-7/16 in
 [tools.drill-16]  # Drills #16
 description = "#16 (.1770 in) drill, 115-piece index"
 diameter_mm = 4.4958
+flute_length_mm = 55.5625  # ASME B94.11M jobber, 2-3/16 in
 [tools.drill-10]  # Drills #10
 description = "#10 (.1935 in) drill, 115-piece index"
 diameter_mm = 4.9149
+flute_length_mm = 61.9125  # ASME B94.11M jobber, 2-7/16 in
 [tools.reamer-1885]  # B-reamer-.1885
 description = ".1885 in HSS chucking reamer"
 diameter_mm = 4.7879
+flute_length_mm = 28.575  # Shars 404-7303 / ASME B94.2, 1-1/8 in flute
 
 # --- MHA-MG-08 wheel bar (cad/process/mg_wheel_bar/plan.toml) ---
 # The axle bore's drill (owner ruling 2026-11-24, fit audit question 18: the
@@ -180,6 +186,7 @@ diameter_mm = 4.7879
 [tools.drill-3-16]  # Drills 3/16; MHA-MG-08 3/16 DRILL THRU
 description = "3/16 (.1875 in) drill, 115-piece index"
 diameter_mm = 4.7625
+flute_length_mm = 58.7375  # ASME B94.11M jobber, 2-5/16 in
 
 # --- Drawing cross-check additions (2026-11-19) -------------------------------
 # Tools the v50 drawings call for that the quote workbook left out, from the

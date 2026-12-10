@@ -400,7 +400,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-13-32"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = 3.308 }
 instruction = "Same file, `M6 T2` (13/32 drill, at least {{process.bore_drill_out_min_in:.2dot}} out of the chuck; set 646): the bore drilled through to size at X0 Y0, no peck."
 diagram = { file = "diagrams/bore-drill.svg", alt = "Op 80, to scale, the 24-tooth wheel drawn. From above: the 13/32 drill in the milled bore at X0 Y0. Seen from +X, cut through the axis: the drill through the plate, its lips taking 1/128 a side off the milled bore, its point in the air between the parallels." }
 settings = "pd-removable-drill-13-32-steel"
@@ -428,7 +428,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-40"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.pin_hole_a_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pin_hole_a_dia_band_mm}}", depth_mm = 3.308 }
 instruction = "Same file, `M6 T4` (#40, {{process.drill_out_min_in:.2dot}}–{{process.drill_out_max_in:.2dot}} out of the chuck: short, so it starts in its spot without bending; set 2369): both pin holes through, no peck. The file ends with the drill raised and the spindle stopped: still clamped, try the bore."
 diagram = { file = "diagrams/drill.svg", alt = "Op 100, to scale, the 24-tooth wheel drawn. From above: the #40 drill in pin hole 1, the two holes in line with two teeth, 7.5° off the line of the gap pins; the drilled bore. Seen from +X, cut through pin hole 1 and the axis: the drill through the plate, its point in the air between the parallels." }
 settings = "pd-removable-drill-40-steel"
