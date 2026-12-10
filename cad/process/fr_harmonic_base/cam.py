@@ -477,7 +477,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         "gcode": [
             f"G0 Z{_f(CLAMP_RISE_MM)}",
             "M5",
-            "%msg PAUSE: SPINDLE STOPPED. MOVE THE TWO CLAMPS TO THE FRONT T-SLOT, TOES OVER THE FRONT BLOCKS: CYCLE START",
+            "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. MOVE THE TWO CLAMPS TO THE FRONT T-SLOT, TOES OVER THE FRONT BLOCKS:"
+            " SPINDLE ON, CYCLE START",
             "M0",
         ],
     }
@@ -724,6 +725,9 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         return _turned(up_.lines)
 
     def span_stop(key: str, clear: float, tool: str = "em-3-8") -> None:
+        # The chamfer mill's stop (files 09 and 14) goes straight into M6 T1:
+        # Cycle Start with the spindle still off, and on again after the swap.
+        resume = "CYCLE START, SPINDLE STILL OFF (T1 NEXT)" if tool == "chamfer" else "SPINDLE ON, CYCLE START"
         manual[key] = {
             "tool": numbers[tool],
             "label": names[tool],
@@ -731,7 +735,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             "gcode": [
                 f"G0 Z{_f(clear)}",
                 "M5",
-                "%msg PAUSE: SPINDLE STOPPED. MOVE THE TWO CLAMPS TO THE MIDDLE T-SLOT, TOES ON THE CUT SPAN: CYCLE START",
+                "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. MOVE THE TWO CLAMPS TO THE MIDDLE T-SLOT, TOES ON THE CUT SPAN: "
+                + resume,
                 "M0",
             ],
         }
@@ -1193,8 +1198,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                 "gcode": [
                     f"G0 Z{_f(socket_top + CLAMP_RISE_MM)}",
                     "M5",
-                    f"%msg PAUSE: SPINDLE STOPPED. TRY THE MHA-FR-03 TUBE IN {tag}. SLIDES IN BY HAND, NO ROCK: RESET, NEXT FILE."
-                    " TIGHT: CYCLE START (THE NEXT CIRCLE)",
+                    f"%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. TRY THE MHA-FR-03 TUBE IN {tag}. SLIDES IN BY HAND, NO ROCK:"
+                    " RESET, NEXT FILE. TIGHT: SPINDLE ON, CYCLE START (THE NEXT CIRCLE)",
                     "M0",
                 ],
             }

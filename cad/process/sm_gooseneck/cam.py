@@ -641,8 +641,8 @@ def context(
             "gcode": [
                 f"G0 Z{SCREW_LIFT_MM:.3f}",
                 "M5",
-                "%msg PAUSE: SPINDLE STOPPED. A 1/4 X 1 IN LAG SCREW AND ITS WASHER THROUGH EACH STUD HOLE"
-                " INTO THE SPOIL BOARD, SNUG, WRENCH OFF, THEN CYCLE START",
+                "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. A 1/4 X 1 IN LAG SCREW AND ITS WASHER THROUGH EACH STUD HOLE"
+                " INTO THE SPOIL BOARD, SNUG, WRENCH OFF, SPINDLE ON, THEN CYCLE START",
                 "M0",
             ],
         }

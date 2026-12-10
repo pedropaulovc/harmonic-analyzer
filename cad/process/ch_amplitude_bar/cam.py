@@ -998,18 +998,19 @@ def context(
         for key in side
     }
     # The witness-line stop after each notch's light pass: the saw is at its
-    # clear height beyond the load (the pass's last line), the spindle is
-    # stopped, and the operator looks at the marker lines across the body,
-    # the saw and the cap. The instruction is a CNCjs %msg line, which CNCjs
-    # shows when the M0 pauses it; the next section restarts the spindle.
+    # clear height beyond the load (the pass's last line), the operator
+    # switches the spindle off at its switch (no controller stop reaches it,
+    # cnc.toml NoSpindle) and looks at the marker lines across the body, the
+    # saw and the cap, then switches it on again for the next section. The
+    # instruction is a CNCjs %msg line, which CNCjs shows when the M0 pauses it.
     line_stop = {
         "tool": numbers["saw"],
         "label": names["saw"],
         "setting": "SPINDLE STAYS OFF",
         "gcode": [
             "M5",
-            "%msg PAUSE: SPINDLE STOPPED. BOTH WITNESS LINES ON THE SAW UNBROKEN:"
-            " CYCLE START. A LINE BROKEN: THE SAW SLIPPED, DO NOT RESTART",
+            "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. BOTH WITNESS LINES ON THE SAW UNBROKEN:"
+            " SPINDLE ON, CYCLE START. A LINE BROKEN: THE SAW SLIPPED, DO NOT RESTART",
             "M0",
         ],
     }

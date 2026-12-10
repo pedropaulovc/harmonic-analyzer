@@ -769,6 +769,39 @@ def check_stops_wait(program: Program) -> list[Finding]:
     ]
 
 
+# The PM-30MV's FluidNC has no spindle class (cad/config/shop-equipment/cnc.toml,
+# cnc.pm-30mv-controller: NoSpindle, the speed set by hand): a file's M5, an M0
+# or M6 stop, Feed Hold and Reset all leave the spindle turning, and only its
+# own switch stops it (#4346, #4353). An operator message saying the spindle
+# is stopped or off reads as done what the builder still has to do; "SPINDLE
+# OFF AT ITS SWITCH" (an instruction) and "SPINDLE STAYS OFF" pass.
+_CONTROLLER_STOP = re.compile(
+    r"\bSPINDLE\s+(?:IS\s+)?(?:STOPPED|STOPS|OFF)\b(?!\s+AT\s+ITS\s+SWITCH)|\bSTOPS\s+THE\s+SPINDLE\b",
+    re.IGNORECASE,
+)
+
+
+def check_spindle_claims(program: Program) -> list[Finding]:
+    """No operator message in the file, a ``%msg`` CNCjs shows at a stop or a
+    comment, credits the controller with stopping the spindle
+    (:data:`_CONTROLLER_STOP`): the builder reads it on the CNCjs console at
+    the machine, beside a cutter still turning."""
+    findings = []
+    for number, raw in enumerate(program.path.read_text(encoding="utf-8").splitlines(), 1):
+        text = raw.strip()
+        messages = [text[5:]] if text.lower().startswith("%msg ") else _COMMENT.findall(text)
+        findings += [
+            Finding(
+                program.name, "spindle_claim",
+                f"line {number}: {claim[0]!r} says the spindle stopped, but no controller stop reaches it "
+                "(cnc.toml NoSpindle): say SPINDLE OFF AT ITS SWITCH",
+            )
+            for message in messages
+            for claim in _CONTROLLER_STOP.finditer(message)
+        ]
+    return findings
+
+
 def check_tool_changes(
     program: Program, z_top: float, tools: Sequence[int], loads_first: bool = False
 ) -> list[Finding]:
