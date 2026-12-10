@@ -221,16 +221,19 @@ resolution_mm = 0.0254
 range_mm = [0.0, 0.14]
 resolution_mm = 0.001
 
-# The owner's other indicators (owner inventory 2026-11-17, Pedro, PR #2874;
-# ownership is cad/config/shop-equipment/, same keys): two .001 in dial
-# indicators and "one digital 0.000'' indicator", recorded as written: a
-# three-place inch display, .001 in. No travel was stated, so none is
-# declared. The release's tool list reads them (ha_assembly_package).
+# The owner's plunger indicators (owner inventory 2026-11-17, PR #2874, and
+# specs confirmed 2026-12-09, #4299; ownership and makes are in
+# cad/config/shop-equipment/gauges.toml, same keys): two Grizzly .001 in
+# (0.0254 mm) dial indicators with 1 in (25.4 mm) travel, and one Clockwise
+# Tools DIGR-0105 .0005 in (0.0127 mm) digital indicator with 1 in (25.4 mm)
+# travel. The release's tool list reads them (ha_assembly_package).
 [gauges.dial-indicators]
+range_mm = [0.0, 25.4]
 resolution_mm = 0.0254
 
 [gauges.digital-indicator]
-resolution_mm = 0.0254
+range_mm = [0.0, 25.4]
+resolution_mm = 0.0127
 
 # PM-30MV X DRO scale read as a length gauge (feed-lever length, TL-26 plan,
 # "Grip end to length" setup). Range: machines.pm-30mv X travel; resolution: archive
