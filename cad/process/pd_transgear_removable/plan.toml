@@ -355,7 +355,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [9.398, 10.414] }, { gauge = "ca
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0, first: the hub's axis, the 3D probe on the hub's outside."
-instruction_detailed = "3D probe in. Ball about .15 below the hub's top. X: beside the hub's −X side, level with its middle by eye, touch toward +X, `G10 L20 P1 X0`; raise, cross over, lower, touch toward −X, `G10 L20 P1 X<half the DRO's work X>`. Y: at X{{process.hub_touch_x_in:.4dot}}, the ball between pin A and the hub, touch toward +Y, `G10 L20 P1 Y0`; raise, cross over, lower beside pin B, touch toward −Y, `G10 L20 P1 Y<half the DRO's work Y>`."
+instruction_detailed = "3D probe in. Ball about .15 below the hub's top. X: beside the hub's −X side, level with its middle by eye: X0 midway between the hub's two sides as Reading a size says, from −X first; between them raise, cross over and lower. Y: at X{{process.hub_touch_x_in:.4dot}}, the ball between pin A and the hub: Y0 midway the same way, toward +Y first; between them raise, cross over and lower beside pin B."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the plate's upper face, the 3D probe on a tooth."
@@ -381,7 +381,7 @@ instruction = "If a step stands proud in Op 40: `G10 L20 P1 Z<the DRO Z + .0010>
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0, final: midway between the two gap pins, the 3D probe."
-instruction_detailed = "3D probe in; ball centre at Z{{process.pin_touch_z_in:.4dot}}, under the pins' tops: cross a pin only at Z.5000. X: at pin A (T12 Y-{{process.t12_pin_centre_mm:in.4dot}}, T18 Y-{{process.t18_pin_centre_mm:in.4dot}}, T24 Y-{{process.t24_pin_centre_mm:in.4dot}}) touch its −X side toward +X, `G10 L20 P1 X0`; raise, cross, lower, touch toward −X, `G10 L20 P1 X<half the DRO's work X>`. At pin B (Y+ the same) the same two touches, reading only: e is half the sum of the two readings; at the second, `G10 L20 P1 X<the DRO's work X − e/2>`. Y: at X0, touch pin A's inner side toward −Y, `G10 L20 P1 Y0`; pin B's toward +Y, `G10 L20 P1 Y<half the DRO's work Y>`."
+instruction_detailed = "3D probe in; ball centre at Z{{process.pin_touch_z_in:.4dot}}, under the pins' tops: cross a pin only at Z.5000. X: at pin A (T12 Y-{{process.t12_pin_centre_mm:in.4dot}}, T18 Y-{{process.t18_pin_centre_mm:in.4dot}}, T24 Y-{{process.t24_pin_centre_mm:in.4dot}}): X0 midway between its two sides as Reading a size says, from −X first; raise, cross, lower between them. At pin B (Y+ the same): its middle on X, e (Reading a size, a pin's middle; X0 kept). Then `G10 L20 P1 X<the DRO X − e/2>`: X0 midway between the two pins. Y: at X0, Y0 midway between pin A's and pin B's inner sides as Reading a size says, pin A's first (toward −Y)."
 inspection = "e within ±.0020: the two pins stand square across the jaws. If e is over that, a pin is not seated in its gap: ease the vise, seat the wheel and the pins again, then this op again, Op 30 again, and Op 50's Z shift again if it was made."
 gauge_checks = [{ gauge = "mill-x-dro", offset_band_mm = [-0.0508, 0.0508] }]
 

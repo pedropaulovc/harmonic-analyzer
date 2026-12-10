@@ -89,9 +89,9 @@ deterministic gates on the same plan the traveler prints from:
   its recipe selects: cut depths and hole bottoms, spindle speeds per tool
   section (a speed change needs an `M0`), `M0` stops and `M6` tool changes
   with the tool retracted above the stock top, the spindle stopped where the
-  recipe asks and an operator comment before each, a single probed work zero
-  (`G38.2` then `G10 L20 P1`, spindle off), rapids above the stock top,
-  program bounds and keep-out regions.
+  recipe asks and an operator comment before each, rapids above the stock
+  top, program bounds and keep-out regions. No file probes or sets a work
+  zero: the operator zeroes by the standing page's Zeroing row.
 - **`drill_entry`** (run by `prechips:<stem>` before any sheet renders)
   reads the part's geometry (`features.toml` and the face inventory beside its
   STEP) for drilled holes whose wall is open on one side along them, or whose
@@ -137,9 +137,11 @@ still asks of every hole whether the sheet's route drills it in solid.
 - Every value the operator types into the controller or reads off it (a
   `G10 L20 P1` zero, an MDI or console move, a DRO reading or target, a
   level's or a picture's Z or X/Y) is in inches, to the posted file's four
-  places where it is a position (`G10 L20 P1 Y-.1000`); no sheet tells the
-  operator to send `G20` or `G21` (owner 2026-11-29: every NC file is posted
-  in `G20` and the traveler is inch throughout).
+  places where it is a position (`G10 L20 P1 Y-.1000`). No per-part
+  traveler tells the operator to send `G20` or `G21` (owner 2026-11-29:
+  every NC file is posted in `G20` and the traveler is inch throughout;
+  `test_traveler_inches.py`): only the shop standing page prints the `G20`
+  after a probe widget step (Rule T18).
 
 ### Rule T2 — Every drawing requirement is made and accepted
 

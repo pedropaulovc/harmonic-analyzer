@@ -884,34 +884,6 @@ def check_tap_stop(program: Program, tool: int, at: tuple[float, float], machine
     return findings
 
 
-def check_probe_zero(program: Program, axis: str, value: float, z_top: float) -> list[Finding]:
-    """The probe sets one work zero: exactly one ``G10 L20 P1``, naming only
-    ``axis`` = ``value``, straight after a ``G38.2`` along ``axis`` alone; no
-    feed move in the program and the spindle off at every probing move (a
-    touch probe is never spun); every rapid that moves X or Y stays above the
-    stock top ``z_top`` (the probe descends beside the stock by ``G38.3``)."""
-    findings = []
-    offsets = [p for p in program.probes if p.code == 10.0]
-    if len(offsets) != 1:
-        return [Finding(program.name, "probe", f"{len(offsets)} G10 L20 P1 settings, expected 1")]
-    offset = offsets[0]
-    if dict(offset.axes).keys() != {axis} or not _close(dict(offset.axes)[axis], value):
-        findings.append(Finding(program.name, "probe", f"line {offset.line}: G10 L20 P1 sets {dict(offset.axes)}, expected {axis}{value:.3f}"))
-    before = [p for p in program.probes if p.line < offset.line]
-    if not before or before[-1].code != 38.2 or [a for a, _v in before[-1].axes] != [axis]:
-        findings.append(Finding(program.name, "probe", f"line {offset.line}: G10 L20 P1 not straight after a G38.2 along {axis}"))
-    for p in program.probes:
-        if p.spindle_on:
-            findings.append(Finding(program.name, "probe", f"line {p.line}: probing with the spindle on"))
-    if program.cutting:
-        findings.append(Finding(program.name, "probe", f"{len(program.cutting)} feed moves in a probe section"))
-    for m in program.moves:
-        lateral = not (_close(m.start[0], m.end[0]) and _close(m.start[1], m.end[1]))
-        if lateral and min(m.start[2], m.end[2]) <= z_top + _TOL_MM:
-            findings.append(Finding(program.name, "probe", f"G0 to X{m.end[0]:.3f} Y{m.end[1]:.3f} at Z{min(m.start[2], m.end[2]):.3f}, not above {z_top:.3f}"))
-    return findings
-
-
 def check_holes(program: Program, centres: Iterable[Sequence[float]], z_bottom: float) -> list[Finding]:
     """Every expected hole is plunged to ``z_bottom`` and nothing else is plunged.
 

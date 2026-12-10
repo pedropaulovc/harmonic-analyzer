@@ -757,8 +757,7 @@ A recipe has five parts (and the as-machined declaration, below):
   section on that tool. `_gcode` splits a file at its `M6`s into
   tool sections, named `FILE@k` in expectations, and checks the tools called,
   each stop and tool change (retracted above the stock, spindle stopped where
-  hands go in, commented), each section's S words and the probe's single
-  `G10 L20 P1` straight after its `G38.2`.
+  hands go in, commented) and each section's S words.
 - `LOAD_FIRST_TOOL`: the programs that load their own first tool the same
   way (`M5`, `%msg`, `M6 T<n>` straight after the preamble's `G54`, before
   any move); any other program runs on the tool already in the spindle and

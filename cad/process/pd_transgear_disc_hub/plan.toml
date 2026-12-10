@@ -762,14 +762,14 @@ instruction = "`G54` Y0: the axis, half of D from the fixed jaw, the 3D probe."
 instruction_detailed = "3D probe in (console `M6 T99`), on the fixed jaw's face right of the hub, its ball's centre about .20 below the jaw top, touched toward +Y: `G10 L20 P1 Y<half of D − .0571>` (half of D − probe radius .0571); for D .5400, `G10 L20 P1 Y.2129` (half of D .2700 − probe radius .0571)."
 
 [[setups.operations]]
-instruction = "Orient: the largest pin of the set that enters it in the flange hole 30° off the top on the moving-jaw side, about 1 in out past the spigot's end, resting in the hole (do not lift it). The 3D probe on its −Y side toward +Y, then on its +Y side toward −Y, past the spigot's end; average the two DRO Y readings."
+instruction = "Orient: the largest pin of the set that enters it in the flange hole 30° off the top on the moving-jaw side, about 1 in out past the spigot's end, resting in the hole (do not lift it). Past the spigot's end, the pin's middle on Y with the 3D probe, its −Y side first (Reading a size, a pin's middle; Y0 kept)."
 
 [[setups.operations]]
-instruction = "If the average is more than {{process.orient_band_mm:in.4dot}} from Y{{process.orient_pin_y_mm:in.4dot}}: loosen, turn the hub a touch by the pin ({{process.orient_band_mm:in.4dot}} of pin movement is 1° of turn), snug, and repeat Op 260."
+instruction = "If the middle is more than {{process.orient_band_mm:in.4dot}} from Y{{process.orient_pin_y_mm:in.4dot}}: loosen, turn the hub a touch by the pin ({{process.orient_band_mm:in.4dot}} of pin movement is 1° of turn), snug, and repeat Op 260."
 
 [[setups.operations]]
-instruction = "Average inside: close the vise with a full firm pull of the handle and check both parallels are pinned, neither sliding under a finger; touch both sides once more, then pull the pin out of the hole."
-inspection = "After tightening: the pin's average Y within {{process.orient_band_mm:in.4dot}} of Y{{process.orient_pin_y_mm:in.4dot}}, either side (the tap 90° from one flange hole ±1°)."
+instruction = "Middle inside: close the vise with a full firm pull of the handle and check both parallels are pinned, neither sliding under a finger; the pin's middle once more, then pull the pin out of the hole."
+inspection = "After tightening: the pin's middle within {{process.orient_band_mm:in.4dot}} of Y{{process.orient_pin_y_mm:in.4dot}}, either side (the tap 90° from one flange hole ±1°)."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, "{{process.orient_band_mm}}"] }]
 
 [[setups.operations]]
