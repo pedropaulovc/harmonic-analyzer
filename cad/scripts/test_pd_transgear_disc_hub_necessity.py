@@ -44,6 +44,25 @@ def _platen_with_spigot(frame_in: float) -> float:
     return stack.statistical_mm
 
 
+def _collar_with_flange_at_002(monkeypatch: pytest.MonkeyPatch, features) -> float:
+    """The statistical collar air with ``features`` opened (D21's .002) and
+    the flange's rear face at ⊥ .002."""
+    terms = dict(AIR.COLLAR_AIR.terms)
+    terms[FLANGE] *= 2.0
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            AIR,
+            "COLLAR_AIR",
+            AIR.AirStack(
+                AIR.COLLAR_AIR.name,
+                AIR.COLLAR_AIR.nominal_mm,
+                terms,
+                AIR.COLLAR_AIR_MIN,
+            ),
+        )
+        return COLLAR._opened(*features)
+
+
 def test_the_frames_print_the_ruled_values():
     assert HUB.SPIGOT_END_PERPENDICULARITY == pytest.approx(0.002 * IN)
     assert HUB.FLANGE_FACE_PERPENDICULARITY == pytest.approx(0.001 * IN)
