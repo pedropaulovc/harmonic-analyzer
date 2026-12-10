@@ -24,6 +24,7 @@
   <rect class="fixture-support" x="125.0" y="230.0" width="40.0" height="60.0"/>
   <rect class="fixture-support" x="229.8" y="226.3" width="2.5" height="80.0"/>
   <rect class="fixture-support" x="270.0" y="226.3" width="60.0" height="40.0"/>
+  <rect class="fixture-support" x="282.0" y="280.0" width="18.8" height="80.0"/>
   <circle class="fixture-support" cx="291.4" cy="338.0" r="9.0"/>
   <rect class="clamp" x="468.0" y="319.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="506.0" cy="327.5" r="3.8"/>
@@ -40,7 +41,7 @@
   <circle class="cutter" cx="380.0" cy="328.0" r="1.1"/>
   <line class="datum" x1="280.0" y1="338.0" x2="320.0" y2="338.0"/>
   <line class="datum" x1="300.0" y1="358.0" x2="300.0" y2="318.0"/>
-  <text class="datum-label" x="240.0" y="368.0">X0 Y0</text>
+  <text class="datum-label" x="240.0" y="376.0">X0 Y0</text>
   <text class="label" x="14.0" y="160.0">toward the column</text>
   <text class="label" x="14.0" y="460.0">toward you</text>
   <line class="dims" x1="26.0" y1="360.0" x2="26.0" y2="338.0"/>

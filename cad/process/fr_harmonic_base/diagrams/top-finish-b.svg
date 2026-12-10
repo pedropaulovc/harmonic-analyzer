@@ -23,6 +23,7 @@
   <rect class="fixture-support" x="125.0" y="223.7" width="40.0" height="60.0"/>
   <rect class="fixture-support" x="229.8" y="220.0" width="2.5" height="80.0"/>
   <rect class="fixture-support" x="270.0" y="220.0" width="60.0" height="40.0"/>
+  <rect class="fixture-support" x="282.0" y="280.0" width="18.8" height="80.0"/>
   <circle class="fixture-support" cx="291.4" cy="331.7" r="9.0"/>
   <rect class="bond" x="467.0" y="316.5" width="15.0" height="22.0"/>
   <rect class="clamp" x="468.0" y="319.5" width="70.0" height="16.0"/>
@@ -48,7 +49,7 @@
   <circle class="holes" cx="228.9" cy="284.2" r="2.0"/>
   <line class="datum" x1="280.0" y1="331.7" x2="320.0" y2="331.7"/>
   <line class="datum" x1="300.0" y1="351.7" x2="300.0" y2="311.7"/>
-  <text class="datum-label" x="240.0" y="361.7">X0 Y0</text>
+  <text class="datum-label" x="275.0" y="376.0">X0 Y0</text>
   <text class="label" x="14.0" y="160.0">toward the column</text>
   <text class="label" x="14.0" y="460.0">toward you</text>
   <line class="dims" x1="26.0" y1="360.0" x2="26.0" y2="331.7"/>
@@ -85,12 +86,12 @@
   <text class="label" x="604.0" y="502.0">in clamping A, now in front (C1, C3, C5</text>
   <text class="label" x="604.0" y="518.0">drilled and tapped there)</text>
   <text class="label" x="14.0" y="554.0">1.42: the frame's middle (X0 Y0) behind the table's front edge, as in clamping A.</text>
-  <text class="label" x="405.6" y="332.8" text-anchor="end">B1</text>
+  <text class="label" x="405.6" y="316.0" text-anchor="end">B1</text>
   <text class="label" x="261.4" y="289.2">C2</text>
   <text class="label" x="233.9" y="289.2">C4</text>
   <text class="label" x="384.0" y="419.8">C1</text>
   <text class="label" x="261.4" y="384.2">C3</text>
   <text class="label" x="233.9" y="384.2">C5</text>
-  <text class="label" x="420.0" y="361.8" text-anchor="middle">R1</text>
-  <text class="label" x="180.0" y="361.8" text-anchor="middle">R2</text>
+  <text class="label" x="420.0" y="376.0" text-anchor="middle">R1</text>
+  <text class="label" x="180.0" y="376.0" text-anchor="middle">R2</text>
 </svg>

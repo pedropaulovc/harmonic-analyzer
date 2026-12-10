@@ -21,9 +21,9 @@
   <line class="hidden" x1="159.5" y1="232.3" x2="440.5" y2="232.3"/>
   <line class="hidden" x1="431.6" y1="232.3" x2="431.6" y2="346.0"/>
   <line class="hidden" x1="168.4" y1="232.3" x2="168.4" y2="346.0"/>
-  <rect class="clamp" x="405.0" y="269.5" width="70.0" height="16.0"/>
+  <polygon class="clamp" points="408.7,259.3 476.0,278.6 471.6,294.0 404.3,274.7"/>
   <circle class="holes" cx="443.0" cy="277.5" r="3.8"/>
-  <rect class="clamp" x="125.0" y="269.5" width="70.0" height="16.0"/>
+  <polygon class="clamp" points="124.0,278.6 191.3,259.3 195.7,274.7 128.4,294.0"/>
   <circle class="holes" cx="157.0" cy="277.5" r="3.8"/>
   <circle class="cutter" cx="167.3" cy="346.0" r="1.1"/>
   <line class="datum" x1="280.0" y1="221.0" x2="320.0" y2="221.0"/>

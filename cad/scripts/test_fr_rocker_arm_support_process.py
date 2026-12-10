@@ -184,7 +184,7 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value) -> None:
         # Side B's boss blocks widened over the stud holes.
         ({"boss_block_x_mm": 28.0}, "meets a block"),
         # The stud line pushed far enough back that its counterbore leaves the boss.
-        ({"stud_y_mm": 37.0, "slab_strap_y_mm": 37.0}, "reaches past the boss"),
+        ({"stud_y_mm": 37.5, "slab_strap_y_mm": 37.5}, "reaches past the boss"),
         # Jacks on the rim but drawn in toward the pocket: the slab's corners overhang them.
         ({"rim_jack_x_mm": 83.0, "rim_jack_y_mm": 83.0}, "past its corner jacks"),
         # The chamfer mill so far out of the collet that under 2.5 diameters stay in it.

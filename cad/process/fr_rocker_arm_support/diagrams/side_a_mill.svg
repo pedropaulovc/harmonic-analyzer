@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in): section along Y at X0, FOOT (-Y) on the left, frame Y0 at page x 380. The table 209.55 deep, its front edge 68.453 in front of Y0 (the slab's front 33.3 past it), T-slots at 41.275, 104.775 and 168.275 from the front edge. The slab 203.2 wide, 76.2 thick on 25.4 blocks (Y -63.5 to 12.7 and 25.4 to 101.6, behind the section). Side A's top half milled (Y -38.1 back): outline at Y 88.9 down to 2.54 under Z0, slant to 8.38 at the top, pocket ring to the web face 6.35 above Z0 between the wall at 82.55 and the boss at 50.8; in front of the joint the slab uncut. The 3/8 end mill (Ø9.525, 63.5 out of the collet) at the top-face outline's bottom. The stud Ø9.52 and its flange nut in the Ø28.58 x 19.05 counterbore at Y 36.322 are off this section (X ±31.75); the datum hole Ø10.32 at Y -36.322 in it. -->
+  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in): section along Y at X0, FOOT (-Y) on the left, frame Y0 at page x 380. The table 209.55 deep, its front edge 68.453 in front of Y0 (the slab's front 33.3 past it), T-slots at 41.275, 104.775 and 168.275 from the front edge. The slab 203.2 wide, 76.2 thick on 25.4 blocks (Y -63.5 to 12.7 and 25.4 to 101.6, behind the section). Side A's top half milled (Y -38.1 back): outline at Y 88.9 down to 2.54 under Z0, slant to 8.38 at the top, pocket ring to the web face 6.35 above Z0 between the wall at 82.55 and the boss at 50.8; in front of the joint the slab uncut. The 3/8 end mill (Ø9.525, 63.5 out of the collet) at the top-face outline's bottom. The stud Ø9.52 and its flange nut in the Ø26.99 x 19.05 counterbore at Y 36.322 are off this section (X ±31.75); the datum hole Ø10.32 at Y -36.322 in it. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="20.0" y="18.0">Files 03 to 05: section across the slab at X0, the FOOT edge on the left (to scale, 38 px/in)</text>
   <rect class="fixture-table" x="277.4" y="340.0" width="314.3" height="30.0"/>
@@ -12,7 +12,7 @@
   <rect class="part-removed" x="456.2" y="187.6" width="76.2" height="61.0"/>
   <polygon class="part-kept" points="227.6,301.9 532.4,301.9 532.4,248.6 513.4,248.6 513.4,232.2 503.8,230.9 503.8,235.2 456.2,235.2 456.2,187.6 227.6,187.6"/>
   <rect class="holes" x="317.8" y="187.6" width="15.5" height="114.3"/>
-  <rect class="hidden" x="413.1" y="187.6" width="42.9" height="28.6" fill="none"/>
+  <rect class="hidden" x="414.3" y="187.6" width="40.5" height="28.6" fill="none"/>
   <rect class="clamp" x="427.4" y="197.1" width="14.3" height="163.9"/>
   <rect class="clamp" x="415.5" y="202.7" width="38.1" height="13.5"/>
   <path class="cutter" d="M513.4 248.6L513.4 153.3L527.7 153.3L527.7 248.6A7.1 1.8 0 0 1 513.4 248.6Z"/>
