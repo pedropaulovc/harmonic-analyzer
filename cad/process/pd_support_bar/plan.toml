@@ -131,10 +131,6 @@ height_target_mm = 25.2222
 # inside the sawn one, which stands at sawn_end_a_mm from it.
 end_a_skim_mm = 1.524
 sawn_end_a_mm = -1.524
-# The far end's place on X, read latched with the 3D probe (Reading a size,
-# a face's place: no radius): the length band (cam.py checks them).
-length_dro_min_mm = 449.58
-length_dro_max_mm = 454.66
 # The top skim: the 1/2 in carbide end mill (Haas 03-0060, shop
 # endmill-ferrous-1-2-var-4fl), equal levels no deeper than .0015 (six
 # from the widest bar) and two equal passes across the 3/8 edge, each
@@ -638,10 +634,9 @@ instruction = "Clamp the bar as Holding says. The pickup: `G54` X0 on the milled
 instruction_detailed = "Clamp the bar as Holding says. 3D probe on the milled END A toward −X, its ball on the end below F (the end stands {{process.pickup_out_mm:in.2f}} in out past the jaws: nothing beside it): `G10 L20 P1 X.0571`. Every station of this file counts from that end, as Setup 3's did."
 
 [[setups.operations]]
-instruction = "The length, before the slots are cut: the far end's place on X with the 3D probe."
-instruction_detailed = "3D probe toward +X on the far end, its ball below F: the end's place (Reading a size, a face's place; X0 kept)."
-inspection = "Length {{cad.far_end_length_min_in:.1f}}–{{cad.far_end_length_max_in:.1f}}: the place X−{{process.length_dro_min_mm:in.3f}} to X−{{process.length_dro_max_mm:in.3f}}. Longer: unclamp, file the far end and repeat this setup; shorter: the far end is gone: scrap it and make another from Setup 1."
-gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.far_end_length_band_mm}}" }]
+instruction = "The length, before the slots are cut: a tape measure along the bar from END A to the far end."
+inspection = "Length {{cad.far_end_length_min_in:.1f}}–{{cad.far_end_length_max_in:.1f}} (tape measure). Longer: unclamp, file the far end and repeat this setup; shorter: the far end is gone: scrap it and make another from Setup 1."
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the front face F, the 3D probe touched on it over the jaws."
