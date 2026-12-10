@@ -392,7 +392,7 @@ settings = "lathe-csk-c360"
 cut_diameter_mm = "{{cad.countersinks_dia_max_mm}}"
 diagram = { file = "diagrams/bar-csk.svg", alt = "The 90° countersink from the tailstock in the #7 hole's mouth at the seat face." }
 inspection = "Countersink under Ø{{cad.countersinks_dia_max_in:.2dot}}, held by the quill: fed {{process.csk_feed_in:.3dot}} from first touch, never past {{process.csk_feed_max_in:.3dot}} (that gives Ø{{cad.countersinks_dia_max_in:.2dot}}); its rim runs round the hole."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-tailstock-quill", max_mm = 0.8636 }]
 
 [[setups.operations]]
 fluid = "tap"
@@ -521,7 +521,7 @@ settings = "lathe-csk-c360"
 cut_diameter_mm = "{{cad.countersinks_dia_max_mm}}"
 diagram = { file = "diagrams/regrip-csk.svg", alt = "The 90° countersink from the tailstock in the #7 hole's mouth at the dish's floor." }
 inspection = "Countersink under Ø{{cad.countersinks_dia_max_in:.2dot}}, held by the quill as Op 130: fed {{process.csk_feed_in:.3dot}} from first touch, never past {{process.csk_feed_max_in:.3dot}}; its rim runs round the hole."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-tailstock-quill", max_mm = 0.8636 }]
 
 [[setups.operations]]
 fluid = "tap"

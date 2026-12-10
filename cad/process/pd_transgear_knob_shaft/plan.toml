@@ -1035,7 +1035,7 @@ cut_diameter_mm = "{{cad.rear_tap_dia_mm}}"
 hole_depth_mm = "{{process.drill_depth_mm}}"
 peck = { step_mm = 1.778, retract = "full" }
 inspection = "The end at Ze: the piece held, and the depth is {{cad.rear_tap_drill_depth_min_in:.3dot}}–{{cad.rear_tap_drill_depth_max_in:.3dot}} on the quill scale. At Ze − s (pushed in by s): drill on, lightly, to {{process.drill_depth_in:.3dot}} + s on the same zero and read the end again, s always counted from Ze."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-tailstock-quill", band_mm = "{{cad.rear_tap_drill_depth_band_mm}}" }]
 
 [[setups.operations]]
 fluid = "tap"

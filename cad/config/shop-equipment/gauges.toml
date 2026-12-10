@@ -132,6 +132,11 @@ note = "The PM-1127VF-LB's DRO, carriage (Z) axis (dro.pm-1127vf-lb: 5 um, owner
 status = "on_hand"
 note = "The PM-1127VF-LB's DRO, cross-slide (X) axis (dro.pm-1127vf-lb: 5 um, owner 2026-11-21; axes, owner 2026-11-24: \"dro main slide and cross sline not compound\": the carriage and the cross slide, not the compound). Its accuracy over the 7 mm drive-pin offset is not recorded (flagged): the dt_crankshaft plan proves the offsets on a slug before the shaft."
 
+[gauges.lathe-tailstock-quill]
+status = "on_hand"
+cite = ["Owner (Pedro) 2026-12-09 (#4300): \"quill 4in 0.001 resolution\""]
+note = "The PM-1127VF-LB tailstock quill scale (4 in travel, .001 in resolution; range_mm and resolution_mm live in cad/process/shop/common.toml)."
+
 # Owner inventory 2026-11-17 (Pedro, PR #2874) and 2026-12-09 (#4299):
 # two Grizzly .001 in plunger dial indicators (1 in travel), one Clockwise Tools
 # DIGR-0105 .0005 in plunger digital indicator (1 in travel), and one Mitutoyo

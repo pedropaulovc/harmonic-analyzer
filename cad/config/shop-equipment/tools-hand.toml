@@ -323,8 +323,14 @@ note = "Owned (owner 2026-11-30). MHA-DT-37-TL-01: tells hardening heat, where t
 [tools.loupe-10x-reticle]
 name = "10x measuring loupe with a reticle"
 kind = "loupe"
+sku = "B0G3NN3KBX"
+source = "https://www.amazon.com/dp/B0G3NN3KBX"
 status = "on_hand"
-note = "Owned (owner 2026-11-30); machining-dfm.md, T006 special cutter, names its .1 mm reticle. MHA-DT-37-TL-01: compares the filed form with its scribed line and sheet 2's enlargement."
+cite = [
+  "Owner (Pedro) 2026-11-30: owned 10x measuring loupe with 0.1 mm reticle",
+  "Owner (Pedro) 2026-12-09 (#4299): \"confirm B0G3NN3KBX\"",
+]
+note = "Owned (owner 2026-11-30; Amazon ASIN B0G3NN3KBX confirmed 2026-12-09, #4299); machining-dfm.md, T006 special cutter, names its .1 mm reticle. MHA-DT-37-TL-01: compares the filed form with its scribed line and sheet 2's enlargement. Intentionally not registered as a prechips [gauges.*] record: 34/49 loupe ops are visual magnification and several reticle ops intentionally interpolate below the 0.1 mm division (#4299)."
 
 [tools.diamond-hone-fine]
 name = "Fine diamond hone, 600 grit or finer, flat plate (credit-card size or larger)"

@@ -707,7 +707,7 @@ drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.latch_pin_hole_dia_band_mm}}", depth_mm = "{{process.latch_ream_depth_mm}}" }
 instruction = "The .1240 reamer; set 600. Its lead chamfer on the hole's mouth, zero the quill scale; feed slowly until it reads {{process.latch_ream_depth_mm:in.3dot}} plus its .020 chamfer, and withdraw with the spindle running."
 inspection = "Depth, at least {{cad.latch_pin_hole_depth_min_in:.2f}} at full diameter: the quill read {{process.latch_ream_depth_mm:in.3dot}} plus the .020 chamfer before withdrawing. A short reading: ream again to the reading before unchucking."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "lathe-tailstock-quill", min_mm = "{{cad.latch_pin_hole_depth_mm}}" }]
 fluid = "ream"
 diagram = { file = "diagrams/latch-ream.svg", alt = "To scale, the same section: the .1240 reamer in the latch-pin hole to {{process.latch_ream_depth_mm:in.3dot}} plus its .020 chamfer." }
 rpm = 600
