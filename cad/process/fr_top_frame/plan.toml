@@ -1948,7 +1948,7 @@ milling_cuts = [
 ]
 hole_depth_mm = 12.2
 peck = { step_mm = 1.524, retract = "full" }
-inspection = "The .060 pin gauge passes through from the ream into the top face. If not: console `M6 T12` (set 2800), `M3 S2800`, `G0 X.2906 Y3.5491`, `G0 Z1.4764`; spindle on at its switch, hands clear; `G1 Z.9387 F2.8`, `G0 Z1.4764`, `M5`; spindle off at its switch, stopped (.020 past the file's Z.9587); the pin again; still not: stop and note it in the logbook."
+inspection = "The .060 pin gauge passes through from the ream into the top face. If not: console `M6 T12`; MDI `G0 X.2906 Y3.5491`, `G0 Z1.4764`; spindle on, set 2800; `G1 Z.9387 F2.8`, `G0 Z1.4764` (.020 past the file); Spindle row, the pin again; still not: stop, note it in the logbook."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 
 # Recess depth (Ops 910, 990). The ball is Ø3.007 (common.toml
@@ -2039,7 +2039,7 @@ milling_cuts = [
 ]
 hole_depth_mm = 12.2
 peck = { step_mm = 1.524, retract = "full" }
-inspection = "The .060 pin gauge passes through from the ream into the top face. If not: console `M6 T12` (set 2800), `M3 S2800`, `G0 X-.2906 Y3.5560`, `G0 Z1.4764`; spindle on at its switch, hands clear; `G1 Z.9387 F2.8`, `G0 Z1.4764`, `M5`; spindle off at its switch, stopped (.020 past the file's Z.9587); the pin again; still not: stop and note it in the logbook."
+inspection = "The .060 pin gauge passes through from the ream into the top face. If not: console `M6 T12`; MDI `G0 X-.2906 Y3.5560`, `G0 Z1.4764`; spindle on, set 2800; `G1 Z.9387 F2.8`, `G0 Z1.4764` (.020 past the file); Spindle row, the pin again; still not: stop, note it in the logbook."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [1.524, 1.778] }]
 
 [[setups.operations]]
