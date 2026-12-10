@@ -1057,7 +1057,7 @@ inspection = "N ends flush (a fingernail across them finds no step) and both B f
 gauge_checks = [{ gauge = "calipers", min_mm = "{{process.screw_tip_below_min_mm}}" }]
 
 [[setups.operations]]
-instruction = "Only if the N ends step or a B face rocks: loosen the screws, reseat the halves and tighten again; check again. Only if a tip reads under {{process.screw_tip_below_min_mm:in.3dot}}: unbolt; calipers on each screw, under its head to its tip (over 1.250: not the 90280A201; stop, no substitute); check both halves' depths again (outside a band: as that half's own depth check says); bolt up and check again."
+instruction = "Only if the N ends step or a B face rocks: loosen the screws, reseat the halves and tighten again; check again. Only if a tip reads under {{process.screw_tip_below_min_mm:in.3dot}}: unbolt; calipers on each screw, under its head to its tip: one over 1.250 is not a 90280A201, so set it aside and use a new 90280A201 in its place; check both halves' depths again (outside a band: as that half's own depth check says); bolt up and check again."
 
 [[setups.operations]]
 instruction = "Mic the column this clamp goes on (MHA-FR-03, 1020 DOM tube, 1.000 OD × .120 wall) where the clamp will sit, two readings 90° apart; record both for this pair. The bore is accepted on them."
