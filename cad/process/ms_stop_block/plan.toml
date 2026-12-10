@@ -337,6 +337,11 @@ id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
 
+[[tools]]
+id = "loupe"
+name = "10x measuring loupe, its reticle in .0039 in divisions"
+ref = "loupe-10x-reticle"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the slice"
@@ -495,7 +500,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stop-block-04-height (`M6 T1`; set 2800): face the top down to Z {{cad.envelope_y_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.height_top_mm:in.3dot}}. Unclamp; calipers the height at both ends and write each down, the end-L one as H: the chamfer legs (Ops 290 and 360) and the thumb tap's stop (Op 450) are taken from them."
+instruction = "Run ms-stop-block-04-height (`M6 T1`; set 2800): face the top down to Z {{cad.envelope_y_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.height_top_mm:in.3dot}}. Unclamp; calipers the height at both ends; write the end-L one down as H: the thumb tap's stop (Op 450) is taken from it."
 settings = "stop-em-half-c360"
 inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, locating edge to top face, calipers at both ends. The rebate is set from the top face, so aim {{cad.top_face_height_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_height_band_mm}}" }]
@@ -577,7 +582,7 @@ instruction = "Any other miss (the height over its band, the roof under, the reb
 [[setups]]
 machine_kind = "other"
 title = "Locating end and its roof chamfer"
-uses = ["probe"]
+uses = ["probe", "loupe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -615,8 +620,14 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, `M6 T3` (1/4 in 90° chamfer mill, at least .50 out of its collet; set 2800): one pass along the roof's corner, the edge of the locating end and the top face, its point {{process.chamfer_tip_depth_mm:in.3dot}} below the end and its axis {{process.chamfer_offset_mm:in.3dot}} outside the top face: chamfer {{cad.roof_chamfer_1_size_in:.2dot}} × 45° (the 45° is the chamfer mill's, not gauged)."
 settings = "stop-chamfer-c360"
-inspection = "Chamfer leg {{cad.roof_chamfer_1_size_min_in:.3dot}}–{{cad.roof_chamfer_1_size_max_in:.3dot}}, unclamped: this end's Op 160 height less the calipers' span across the end, locating edge to the chamfer's edge (about .52). Op 300's 'reading' is this leg. Under: the next op. Over: scrap it; saw another slice (Setup 1)."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.roof_chamfer_1_size_band_mm}}" }]
+# The leg is read from the end face (#4371: a calipers' jaw laid over the
+# chamfer touches its highest point under the jaw, so the span moves with
+# where the jaw sits; #3970 read the hub's chamfers the same way): the loupe
+# (tools.loupe-10x-reticle, .1 mm divisions, .0039 in) rests on the end and,
+# looking straight down, the 45° face is a band as wide as the leg on the
+# end: .030-.050 is 7.6-12.7 divisions.
+inspection = "Chamfer leg {{cad.roof_chamfer_1_size_min_in:.3dot}}–{{cad.roof_chamfer_1_size_max_in:.3dot}} (7.6–12.7 divisions of .0039), unclamped: the loupe on the end, straight down, the band from the chamfer's edge to the top face's, near both sides; the smaller, × .0039, is Op 300's 'reading'. Under: the next op. Over: scrap it; saw another slice (Setup 1)."
+gauge_checks = "other"
 milling_cuts = [
   { name = "locating chamfer", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.chamfer_tip_depth_mm}}", radial_woc_mm = "{{process.chamfer_tip_depth_mm}}", stations_mm = "{{process.far_top_mm}}" },
 ]
@@ -662,7 +673,7 @@ instruction = "Length over {{cad.far_end_length_max_in:.3dot}}, still clamped: `
 [[setups]]
 machine_kind = "other"
 title = "Far end's roof chamfer"
-uses = ["probe"]
+uses = ["probe", "loupe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -689,8 +700,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Run ms-stop-block-08-far-chamfer (`M6 T3`, chamfer mill; set 2800): one pass across the jaws along the roof's far corner, the far end and the top face, its point {{process.chamfer_tip_depth_mm:in.3dot}} below the top face and its axis {{process.chamfer_offset_mm:in.3dot}} outside the far end: chamfer {{cad.roof_chamfer_2_size_in:.2dot}} × 45°."
 settings = "stop-chamfer-c360"
-inspection = "Chamfer leg {{cad.roof_chamfer_2_size_min_in:.3dot}}–{{cad.roof_chamfer_2_size_max_in:.3dot}}, read as in Setup 7 after unclamping. Under: the next op. Over: the brass is gone: scrap it and saw another slice (Setup 1)."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.roof_chamfer_2_size_band_mm}}" }]
+inspection = "Chamfer leg {{cad.roof_chamfer_2_size_min_in:.3dot}}–{{cad.roof_chamfer_2_size_max_in:.3dot}}, read as in Setup 7 after unclamping, the loupe on the far end. Under: the next op. Over anywhere: the brass is gone: scrap it and saw another slice (Setup 1)."
+gauge_checks = "other"
 milling_cuts = [
   { name = "far chamfer", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.chamfer_tip_depth_mm}}", radial_woc_mm = "{{process.chamfer_tip_depth_mm}}", stations_mm = "{{cad.envelope_x_mm}}" },
 ]

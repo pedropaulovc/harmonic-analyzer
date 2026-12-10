@@ -477,12 +477,17 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: touch the sharp-nose tool on the nose at its rim, beside the centre, DRO Z0. Face the step at Z-{{process.step_z_in:.4dot}} out to the tips, then turn the boss from Z0 to the step in passes of .002 a side, its root sharp (R{{cad.step_face_root_radius_max_mm:in.3dot}} MAX). From Ø.316 down, after each pass, spindle stopped: quill back, try the MHA-PD-17 hub on from the nose, quill snug and locked. Stop when the hub slides on to the step by hand. Mike the boss: write B."
+# The boss's last steps are finer than the fit (#4377): the hub's bore is
+# .3135 to under .3140 (its GO and NO-GO, MHA-PD-17 Op 150), and the fit
+# leaves .0000-.0010 (pd_transgear_disc_hub_spec.BOSS_CLEARANCE_LIMITS). At
+# Ø.3145 the hub cannot go on; from there each pass takes .0004 off the
+# diameter, so the first pass the hub goes on leaves .0004 or less.
+instruction = "Spindle stopped: touch the sharp-nose tool on the nose at its rim, beside the centre, DRO Z0. Face the step at Z-{{process.step_z_in:.4dot}} out to the tips, then turn the boss to the step, its root sharp (R{{cad.step_face_root_radius_max_mm:in.3dot}} MAX): .002 a side to Ø.318, .0005 a side or less to Ø.3145, miked; then .0002 a side. After each, spindle stopped: quill back, try the MHA-PD-17 hub on, quill snug and locked; stop once it slides on to the step by hand. Mike the boss: write B."
 diagram = { file = "diagrams/boss.svg", alt = "To scale, from above: the sharp-nose tool at the boss's root, the step at Z-{{process.step_z_in:.4dot}}; the MT3 live centre in the nose." }
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, light"
 cut_diameter_mm = "{{process.boss_dia_mm}}"
-inspection = "The hub slides on to the step by hand with no shake and no rock. Shake: scrap; a new piece."
+inspection = "The hub slides on to the step by hand with no shake and no rock. Shake or rock: scrap; a new piece."
 gauge_checks = "other"
 
 [[setups.operations]]
