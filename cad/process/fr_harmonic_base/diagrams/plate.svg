@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the plate 13.25 x 12 TOP up, its back edge (Y0) 6.50 behind the table's front edge, its front half over the edge; five 1-2-3 blocks on a 1 x 3 face: three 3 in along X, 1.50 to 2.50 in front of the back edge, at X 0 and +/-4.50; two 3 in along Y, 3.40 to 6.40 in front of it, at X +/-6.00; two step clamps from the middle T-slot, toes over the back blocks, dashed in the front T-slot over the front blocks (after the stop); dashed and hatched, the back edge's .565 rip and the ends to X +/-6.58 back to 6.25 in front of the back edge; the 3/8 end mill at the rip. Section at X-4.50, 40 px/in, seen from the right: the plate .75 on a block 2 in up, the end mill's end .030 below the plate. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the plate 13.25 x 12 TOP up, its back edge (Y0) 6.95 behind the table's front edge, its front half over the edge; five 1-2-3 blocks on a 1 x 3 face: three 3 in along X, 1.50 to 2.50 in front of the back edge, at X 0 and +/-4.50; two 3 in along Y, 3.85 to 6.85 in front of it, at X +/-6.00; two step clamps from the middle T-slot, toes over the back blocks, dashed in the front T-slot over the front blocks (after the stop); dashed and hatched, the back edge's .565 rip and the ends to X +/-6.58 back to 6.25 in front of the back edge; the 3/8 end mill at the rip. Section at X-4.50, 40 px/in, seen from the right: the plate .75 on a block 2 in up, the end mill's end .030 below the plate. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 2, file 01: plan and section at the back edge (to scale; plan 20 px/in, section 40 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
@@ -9,18 +9,18 @@
   <text class="label" x="14.0" y="272.5">middle</text>
   <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
   <text class="label" x="14.0" y="222.5">back</text>
-  <rect class="part-rest" x="167.5" y="230.0" width="265.0" height="240.0"/>
-  <rect class="fixture-support" x="180.0" y="260.0" width="60.0" height="20.0"/>
-  <rect class="fixture-support" x="270.0" y="260.0" width="60.0" height="20.0"/>
-  <rect class="fixture-support" x="360.0" y="260.0" width="60.0" height="20.0"/>
+  <rect class="part-rest" x="167.5" y="221.0" width="265.0" height="240.0"/>
+  <rect class="fixture-support" x="180.0" y="251.0" width="60.0" height="20.0"/>
+  <rect class="fixture-support" x="270.0" y="251.0" width="60.0" height="20.0"/>
+  <rect class="fixture-support" x="360.0" y="251.0" width="60.0" height="20.0"/>
   <rect class="fixture-support" x="410.0" y="298.0" width="20.0" height="60.0"/>
   <rect class="fixture-support" x="170.0" y="298.0" width="20.0" height="60.0"/>
-  <rect class="part-removed" x="167.5" y="230.0" width="265.0" height="11.3"/>
-  <rect class="part-removed" x="431.6" y="241.3" width="0.9" height="113.7"/>
-  <rect class="part-removed" x="167.5" y="241.3" width="0.9" height="113.7"/>
-  <line class="hidden" x1="159.5" y1="241.3" x2="440.5" y2="241.3"/>
-  <line class="hidden" x1="431.6" y1="241.3" x2="431.6" y2="355.0"/>
-  <line class="hidden" x1="168.4" y1="241.3" x2="168.4" y2="355.0"/>
+  <rect class="part-removed" x="167.5" y="221.0" width="265.0" height="11.3"/>
+  <rect class="part-removed" x="431.6" y="232.3" width="0.9" height="113.7"/>
+  <rect class="part-removed" x="167.5" y="232.3" width="0.9" height="113.7"/>
+  <line class="hidden" x1="159.5" y1="232.3" x2="440.5" y2="232.3"/>
+  <line class="hidden" x1="431.6" y1="232.3" x2="431.6" y2="346.0"/>
+  <line class="hidden" x1="168.4" y1="232.3" x2="168.4" y2="346.0"/>
   <rect class="clamp" x="405.0" y="269.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="443.0" cy="277.5" r="3.8"/>
   <rect class="hidden" x="415.0" y="319.5" width="70.0" height="16.0" fill="none"/>
@@ -29,23 +29,23 @@
   <circle class="holes" cx="157.0" cy="277.5" r="3.8"/>
   <rect class="hidden" x="115.0" y="319.5" width="70.0" height="16.0" fill="none"/>
   <circle class="hidden" cx="147.0" cy="327.5" r="3.8" fill="none"/>
-  <circle class="cutter" cx="210.0" cy="237.5" r="3.8"/>
-  <line class="arrow" x1="216.0" y1="237.5" x2="250.0" y2="237.5"/>
-  <line class="datum" x1="280.0" y1="230.0" x2="320.0" y2="230.0"/>
-  <line class="datum" x1="300.0" y1="250.0" x2="300.0" y2="210.0"/>
-  <text class="datum-label" x="306.0" y="208.0">X0 Y0</text>
+  <circle class="cutter" cx="210.0" cy="228.5" r="3.8"/>
+  <line class="arrow" x1="216.0" y1="228.5" x2="250.0" y2="228.5"/>
+  <line class="datum" x1="280.0" y1="221.0" x2="320.0" y2="221.0"/>
+  <line class="datum" x1="300.0" y1="241.0" x2="300.0" y2="201.0"/>
+  <text class="datum-label" x="306.0" y="190.0">X0 Y0</text>
   <text class="label" x="14.0" y="160.0">toward the column</text>
   <text class="label" x="14.0" y="460.0">toward you</text>
-  <line class="dims" x1="96.0" y1="360.0" x2="96.0" y2="230.0"/>
+  <line class="dims" x1="96.0" y1="360.0" x2="96.0" y2="221.0"/>
   <line class="dims" x1="92.0" y1="360.0" x2="100.0" y2="360.0"/>
-  <line class="dims" x1="92.0" y1="230.0" x2="100.0" y2="230.0"/>
-  <text class="label" x="84.0" y="376.0">6.50</text>
-  <line class="dims" x1="210.0" y1="203.0" x2="210.0" y2="217.0"/>
-  <line class="arrow" x1="210.0" y1="210.0" x2="186.0" y2="210.0"/>
-  <text class="label" x="215.0" y="215.0">A</text>
-  <line class="dims" x1="210.0" y1="475.0" x2="210.0" y2="489.0"/>
-  <line class="arrow" x1="210.0" y1="482.0" x2="186.0" y2="482.0"/>
-  <text class="label" x="215.0" y="487.0">A</text>
+  <line class="dims" x1="92.0" y1="221.0" x2="100.0" y2="221.0"/>
+  <text class="label" x="84.0" y="376.0">6.95</text>
+  <line class="dims" x1="210.0" y1="194.0" x2="210.0" y2="208.0"/>
+  <line class="arrow" x1="210.0" y1="201.0" x2="186.0" y2="201.0"/>
+  <text class="label" x="215.0" y="206.0">A</text>
+  <line class="dims" x1="210.0" y1="466.0" x2="210.0" y2="480.0"/>
+  <line class="arrow" x1="210.0" y1="473.0" x2="186.0" y2="473.0"/>
+  <text class="label" x="215.0" y="478.0">A</text>
   <text class="label" x="604.0" y="330.0">step clamp from the middle T-slot,</text>
   <line class="leader" x1="601.0" y1="326.0" x2="440.0" y2="271.5"/>
   <circle class="leader-dot" cx="440.0" cy="271.5" r="2.0"/>
@@ -58,14 +58,14 @@
   <line class="leader" x1="601.0" y1="402.0" x2="420.0" y2="310.0"/>
   <circle class="leader-dot" cx="420.0" cy="310.0" r="2.0"/>
   <text class="label" x="604.0" y="428.0">hatched and dashed: the .565 rip and</text>
-  <line class="leader" x1="601.0" y1="424.0" x2="410.0" y2="242.3"/>
-  <circle class="leader-dot" cx="410.0" cy="242.3" r="2.0"/>
+  <line class="leader" x1="601.0" y1="424.0" x2="410.0" y2="233.3"/>
+  <circle class="leader-dot" cx="410.0" cy="233.3" r="2.0"/>
   <text class="label" x="604.0" y="444.0">the back halves of both ends to 13.16</text>
   <text class="label" x="200.0" y="120.0">3/8 end mill at the rip, feeding along X</text>
-  <line class="leader" x1="214.0" y1="125.0" x2="214.0" y2="234.5"/>
-  <circle class="leader-dot" cx="214.0" cy="234.5" r="2.0"/>
+  <line class="leader" x1="214.0" y1="125.0" x2="214.0" y2="225.5"/>
+  <circle class="leader-dot" cx="214.0" cy="225.5" r="2.0"/>
   <text class="label" x="14.0" y="536.0">X0 Y0: midway between the plate's ends, on its back edge (toward the column).</text>
-  <text class="label" x="14.0" y="552.0">6.50: the plate's back edge behind the table's front edge; the plate's front half over the edge.</text>
+  <text class="label" x="14.0" y="552.0">6.95: the plate's back edge behind the table's front edge; the plate's front half over the edge.</text>
   <rect class="fixture-table" x="640.0" y="290.0" width="182.0" height="12.0"/>
   <rect class="fixture-support" x="652.0" y="210.0" width="40.0" height="80.0"/>
   <polygon class="part-kept" points="640.0,210.0 729.4,210.0 729.4,180.0 640.0,180.0 642.4,187.6 637.6,194.8 641.6,202.4"/>

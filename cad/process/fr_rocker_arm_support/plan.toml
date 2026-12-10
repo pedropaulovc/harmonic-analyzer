@@ -165,17 +165,18 @@ outline_past_mm = 2.54
 # and boss_margin_mm, so file 15's slot at the cavity wall never meets it.
 boss_half_mm = 50.8
 boss_margin_mm = 3.0
-# The studs: 13/32 holes at X ±stud_x_mm on a line stud_y_mm behind the
-# middle (half the T-slot pitch, slot_pitch_mm): over the middle T-slot in
-# each side's first clamping, over the front one turned end for end. File
-# 02 counterbores them stud_cbore_dia_mm across and stud_cbore_depth_mm deep
+# The studs: 13/32 holes at X ±stud_x_mm on a line stud_y_mm (1.43 in) behind
+# the middle: over the middle T-slot in each side's first clamping (top half)
+# and over the front T-slot turned end for end (foot half), placing the foot
+# half's cavity-rim chamfer inside the spindle's measured Y-min reach (#4238).
+# File 02 counterbores them stud_cbore_dia_mm across and stud_cbore_depth_mm deep
 # in side A's boss (waste: file 15 frees it), so side A's nuts sit below
 # the top; side B's sit on the boss's uncut face. Each stud's end stands at
 # most stud_above_seat_mm above its nut's seat: the rapids clear it at
 # 2.000 above the top, and the recipe keeps the spindle nose clear above it
 # wherever the nose comes over a nut, every tool, every clamping.
 stud_x_mm = 31.75
-stud_y_mm = 31.75
+stud_y_mm = 36.322
 slot_pitch_mm = 63.5
 stud_cbore_dia_mm = 28.575
 stud_cbore_depth_mm = 19.05
@@ -292,7 +293,7 @@ boss_block_x_mm = 25.4
 # ±slab_strap_x_mm over the back corner blocks, on the slot's line (Y
 # +slab_strap_y_mm, the stud line).
 slab_strap_x_mm = 88.9
-slab_strap_y_mm = 31.75
+slab_strap_y_mm = 36.322
 # Setups 5 and 6's seven jacks under side A's slant face, set alike in both
 # (each clamping cuts the back of the slab; nothing is cut in front of the
 # front row): the back row at Y +rim_jack_y_mm (X 0 and ±rim_jack_x_mm),
@@ -315,38 +316,39 @@ slab_strap_y_mm = 31.75
 rim_jack_x_mm = 90.17
 rim_jack_y_mm = 86.36
 front_jack_y_mm = 43.18
-# The mill's Y reach (#4225; cad/config/shop-equipment/cnc.toml cnc.pm-30mv,
-# owner measurement 2026-12-08): the spindle reaches the table only from its
-# front edge to 180 mm (7.09) behind it, cam_nc holding each clamping 3 mm
-# inside each end; the table is 8.25 deep (table_depth_mm), its three
-# T-slots slot_pitch_mm apart (slot_width_mm wide), the middle one on the
-# table's middle, slot_y_mm behind the front edge (PM-30MV manual p. 6,
-# fixtures.toml's citation). And the column's bellows bracket (cnc.toml
-# cnc.pm-30mv column_reach_mm, 7.00) stands behind the spindle just above
-# the table: whatever stands on the table stays column_floor_mm (.39) short
-# of it, so no more than 6.61 behind the spindle's front-most position in a
-# clamping (cam_nc holds each clamping to it). The slab (8.01 wide) is
-# more than either, and its outline (7.00 high plus the cutter) too, so
-# each side is cut in two clampings, each cutting the back of the slab, its
-# middle slab_y0_mm behind the table's
-# front edge and its front edge slab_overhang_mm past it: the FOOT toward
-# you, the stud line on the middle T-slot (the top half: everything at or
-# behind the joint line, joint_y_mm, 1.50 in front of the middle), then
-# turned end for end about the vertical, the stud holes now over the front
-# T-slot (the foot half: everything in front of it). Each half's files and
-# touches span top_half_y_* and foot_half_y_* in their own G54 (the moves;
-# the sawn ends' and the far bar edge's touches 1/4 in in from it; the
-# middle T-slot's walls; the datum hole; the tram along the first
-# clamping's end face, tram_length_mm long ending tram_clear_mm short of
-# the joint; the jacks' check touches; the pocket's back wall and its X
-# walls, probed wall_probe_y_mm behind the middle): the back extreme is the
-# outermost rough pass, on the widest bar's far edge, 2.25 mm inside the
-# reach; the front extremes 29.8 and 10.0 mm behind the table's front edge.
-# The slab's far face then stands top_half_column_gap_mm and
-# foot_half_column_gap_mm short of the bracket at the front-most Y (at
-# least column_floor_mm). The edge setup (Setup 2) touches its faces
-# edge_y_reach_mm either side of the middle T-slot, the slab 3.84 short of
-# the bracket.
+# The mill's Y reach (#4225/#4238; cad/config/shop-equipment/cnc.toml
+# cnc.pm-30mv, owner measurement 2026-12-09): the spindle reaches the table
+# only from 10.92 mm (.43 in) to 190.92 mm (7.52 in) behind its front edge,
+# cam_nc holding each clamping 3 mm inside each end (13.92-187.92 mm); the
+# table is 8.25 deep (table_depth_mm), its three T-slots slot_pitch_mm apart
+# (slot_width_mm wide), the middle one on the table's middle, slot_y_mm behind
+# the front edge (PM-30MV manual p. 6, fixtures.toml's citation). And the
+# column's bellows bracket (cnc.toml cnc.pm-30mv column_reach_mm, 7.00) stands
+# behind the spindle just above the table: whatever stands on the table stays
+# column_floor_mm (.39) short of it, so no more than 6.61 behind the spindle's
+# front-most position in a clamping (cam_nc holds each clamping to it). The
+# slab (8.01 wide) is more than either, and its outline (7.00 high plus the
+# cutter) too, so each side is cut in two clampings, each cutting the back of
+# the slab: the FOOT toward you, the stud line (stud_y_mm behind the middle)
+# on the middle T-slot (the top half: middle top_slab_y0_mm behind the front
+# edge, front edge top_slab_overhang_mm past it; everything at or behind the
+# joint line, joint_y_mm, 1.50 in front of the middle), then turned end for
+# end about the vertical, the stud holes now over the front T-slot (the foot
+# half: middle foot_slab_y0_mm behind the front edge, .36 in farther back,
+# uncut front edge foot_slab_overhang_mm past it; everything in front of the
+# joint). Each half's files and touches span top_half_y_* and foot_half_y_* in
+# their own G54 (the moves; the sawn ends' and the far bar edge's touches 1/4
+# in in from it; the middle T-slot's walls; the datum hole; the tram along the
+# first clamping's end face, tram_length_mm long ending tram_clear_mm short of
+# the joint; the jacks' check touches; the pocket's back wall and its X walls,
+# probed wall_probe_y_mm behind the middle): the back extreme is the outermost
+# rough pass, on the widest bar's far edge, 17.7 and 8.6 mm inside the
+# margined reach; the front extremes 25.3 and 14.6 mm behind the table's front
+# edge (both inside 13.92-187.92 mm). The slab's far face then stands
+# top_half_column_gap_mm and foot_half_column_gap_mm short of the bracket at
+# the front-most Y (at least column_floor_mm). The edge setup (Setup 2)
+# touches its faces edge_y_reach_mm either side of the middle T-slot, the slab
+# 3.84 short of the bracket.
 #
 # The re-picks, mm. Every later clamping picks X0 Y0 on the datum hole
 # (file 02 drills it with the stud holes on the middle line, stud_y_mm in
@@ -388,8 +390,10 @@ front_jack_y_mm = 43.18
 table_depth_mm = 209.55
 slot_y_mm = 104.775
 slot_width_mm = 14.0
-slab_y0_mm = 73.025
-slab_overhang_mm = 28.702
+top_slab_y0_mm = 68.453
+top_slab_overhang_mm = 33.274
+foot_slab_y0_mm = 77.597
+foot_slab_overhang_mm = 24.13
 joint_y_mm = -38.1
 tram_length_mm = 76.2
 tram_clear_mm = 2.54
@@ -557,10 +561,10 @@ uses = ["probe", "rule"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off, table wiped. Four 1-2-3 blocks lying flat (1 in up), their 3 in sides along Y, each flush with a sawn end: the back pair flush with the far bar edge, the front pair 1/2 in in front of them. The slab on them, side A up, FOOT edge toward you, its 8 in length along X; its middle {{process.stud_y_mm:in.2f}} in front of the middle T-slot's centre line: the far bar edge 2.75 behind that line (steel rule), the FOOT edge {{process.slab_overhang_mm:in.2f}} out past the table's front edge (the spindle does not reach past the table's front edge; each clamping cuts the back of the slab). DTI in the spindle, its stylus reaching back over the far bar edge onto its face: the far edge along X within .0005 over 6 in (tap the slab round). Op 60 picks the zero now, before the clamps. Then, for file 02: two T-nuts for the studs slid into the middle T-slot first, parked near the middle clear of the stud holes; two step clamps (1268 kit) along X, each on a stud in a T-nut in the middle T-slot 1 in beyond a sawn end, its toe 1/2 in onto the slab over a back corner block, its heel on step blocks level with the slab beyond the stud; tighten, read the DTI again. After file 02: two studs down through the stud holes into the parked T-nuts, a flange nut on each in its counterbore; the clamps come off, the blocks stay."
+holding = "Vise off, table wiped. Four 1-2-3 blocks lying flat (1 in up), their 3 in sides along Y, each flush with a sawn end: the back pair flush with the far bar edge, the front pair 1/2 in in front of them. The slab on them, side A up, FOOT edge toward you, its 8 in length along X; its middle {{process.stud_y_mm:in.2f}} in front of the middle T-slot's centre line: the far bar edge 2.57 behind that line (steel rule), the FOOT edge {{process.top_slab_overhang_mm:in.2f}} out past the table's front edge (the spindle does not reach past the table's front edge; each clamping cuts the back of the slab). DTI in the spindle, its stylus reaching back over the far bar edge onto its face: the far edge along X within .0005 over 6 in (tap the slab round). Op 60 picks the zero now, before the clamps. Then, for file 02: two T-nuts for the studs slid into the middle T-slot first, parked near the middle clear of the stud holes; two step clamps (1268 kit) along X, each on a stud in a T-nut in the middle T-slot 1 in beyond a sawn end, its toe 1/2 in onto the slab over a back corner block, its heel on step blocks level with the slab beyond the stud; tighten, read the DTI again. After file 02: two studs down through the stud holes into the parked T-nuts, a flange nut on each in its counterbore; the clamps come off, the blocks stay."
 zero = { offset = "`G54`", x = "midway between the sawn ends", y = "the slab's middle, {{process.stud_y_mm:in.2f}} in front of the middle T-slot's centre line, +Y away from the FOOT edge", z = "the slab's mid-plane, H below side A (3D probe)" }
 datum = "Programs fr-rocker-arm-support-02-studs to -05-a-top-outline."
-diagram = { file = "diagrams/side_a.svg", alt = "File 02, to scale. Plan: the slab on four 1-2-3 blocks lying flat under its corners, 3 in along Y, the FOOT edge out past the table's front edge; a step clamp at each end from a stud in the middle T-slot, each toe over a back corner block; the two stud holes on the middle T-slot, the datum hole on the middle line in front of the middle, over the front T-slot. Section along X down the middle T-slot, through the stud holes: the slab 1 in above the table on the blocks; each clamp's stud in a T-nut in the slot, a flange nut on the clamp, its heel on step blocks beyond the stud; the 13/32 drill at the bottom of the right stud hole, through the slab over the T-slot." }
+diagram = { file = "diagrams/side_a.svg", alt = "File 02, to scale. Plan: the slab on four 1-2-3 blocks lying flat under its corners, 3 in along Y, the FOOT edge out past the table's front edge; a step clamp at each end from a stud in the middle T-slot, each toe over a back corner block; the two stud holes on the middle T-slot, the datum hole on the middle line in front of the middle, clear of the blocks. Section along X down the middle T-slot, through the stud holes: the slab 1 in above the table on the blocks; each clamp's stud in a T-nut in the slot, a flange nut on the clamp, its heel on step blocks beyond the stud; the 13/32 drill at the bottom of the right stud hole, through the slab over the T-slot." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.top_half_y_span_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.slab_a_top_max_mm}}", "{{process.stud_above_seat_mm}}"], deepest_cut_mm = ["{{process.stud_tip_above_table_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_mm}}"] }
 vise_hold = "other"
 # The slab on its corner blocks, the half below the outline's bottom left
@@ -582,7 +586,7 @@ steps = [
   { kind = "check", text = "No soft-limit alarm at either; the rule reads at least .39 to the bracket (planned {{process.top_half_column_gap_mm:in.2f}})." },
   { kind = "stop", text = "An alarm, or under .39: do not run the files. Set the slab to the Holding's place again and repeat from Op 60." },
 ]
-diagram = { file = "diagrams/reach.svg", alt = "To scale, plan from above: the 8.25 in table and its three T-slots, the band the spindle reaches (from its front edge back, the files kept .12 inside each end), the column's bellows bracket 7.00 behind the spindle. Left, the first clamping: the slab FOOT toward you on its studs in the middle T-slot, its front 1.13 off the table, the joint line 1.50 in front of its middle, the half behind it cut. Right, turned end for end: the studs in the front T-slot, the foot half cut. The spindle's front-most position in each and the slab's far face against the bracket." }
+diagram = { file = "diagrams/reach.svg", alt = "To scale, plan from above: the 8.25 in table and its three T-slots, the band the spindle reaches (from .43 behind its front edge back, the files kept .12 inside each end), the column's bellows bracket 7.00 behind the spindle. Left, the first clamping: the slab FOOT toward you on its studs in the middle T-slot, its front 1.31 off the table, the joint line 1.50 in front of its middle, the half behind it cut. Right, turned end for end: the studs in the front T-slot, the slab .36 farther back, the foot half cut. The spindle's front-most position in each and the slab's far face against the bracket." }
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -603,7 +607,7 @@ tool = "drill-13-32"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T3` (13/32 drill; set 600): the three holes through the slab, full-retract pecks every {{process.stud_peck_mm:in.3dot}}: the stud holes over the middle T-slot, the datum hole over the front one. Every later clamping picks its zero on the datum hole. The holes are waste: they go with the cavity."
+instruction = "Same file, `M6 T3` (13/32 drill; set 600): the three holes through the slab, full-retract pecks every {{process.stud_peck_mm:in.3dot}}: the stud holes over the middle T-slot, the datum hole on the middle line in front of the middle (clear of the blocks; the drill point stops .84 above the table). Every later clamping picks its zero on the datum hole. The holes are waste: they go with the cavity."
 rpm = 600
 feed = "{{process.stud_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = 80.553
@@ -704,10 +708,10 @@ uses = ["probe", "rule"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Nuts off; unscrew both studs (their T-nuts stay in the middle T-slot for Setup 5). Lift the slab off the blocks, turn it end for end about the vertical, side A still up, and set it back on the same four blocks, where they stand: the FOOT edge now away from you, the milled top half toward you, its top face .63 out past the table's front edge (side B's uncut bar edge under it {{process.slab_overhang_mm:in.2f}}), the stud holes over the front T-slot. Slide a T-nut along the front T-slot under each stud hole. DTI on the end face file 05 cut (Op 180); the studs go in after the zero (Op 200), a flange nut on each in its counterbore."
+holding = "Nuts off; unscrew both studs (their T-nuts stay in the middle T-slot for Setup 5). Lift the slab off the blocks, slide all four blocks .36 in back (back pair flush with the slab's far bar edge, front pair 1/2 in in front of them), turn the slab end for end about the vertical, side A still up, and set it back on the four blocks: the FOOT edge now away from you, the milled top half toward you, its top face .45 out past the table's front edge (side B's uncut bar edge under it {{process.foot_slab_overhang_mm:in.2f}}), the stud holes over the front T-slot. Slide a T-nut along the front T-slot under each stud hole. DTI on the end face file 05 cut (Op 180); the studs go in after the zero (Op 200), a flange nut on each in its counterbore."
 zero = { offset = "`G54`", x = "the part's middle, the slab turned (X model −X)", y = "the part's middle, the slab turned (Y model −Y), +Y away from the top face", z = "the slab's mid-plane, H below side A (3D probe)" }
 datum = "Programs fr-rocker-arm-support-06-a-foot-mill to -08-a-foot-outline. The datum hole's centre at X0 Y{{process.stud_y_mm:in.4dot}}."
-diagram = { file = "diagrams/side_a_turned.svg", alt = "File 06, to scale. Section along Y at X0, the table's front edge on the left: the slab turned end for end on the same corner blocks, its milled top half toward you out past the front edge; the stud and flange nut in its counterbore, in a T-nut in the front T-slot; the datum hole over the middle T-slot; the foot half behind the joint line hatched, what files 06 to 08 cut; the 3/8 in end mill on file 06's first level at the far bar edge, feeding toward −X, into the page." }
+diagram = { file = "diagrams/side_a_turned.svg", alt = "File 06, to scale. Section along Y at X0, the table's front edge on the left: the slab turned end for end on the corner blocks slid .36 in back, its milled top half toward you out past the front edge; the stud and flange nut in its counterbore, in a T-nut in the front T-slot; the datum hole behind the middle T-slot; the foot half behind the joint line hatched, what files 06 to 08 cut; the 3/8 in end mill on file 06's first level at the far bar edge, feeding toward −X, into the page." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.foot_half_y_span_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.slab_a_top_max_mm}}", "{{process.stud_above_seat_mm}}"], deepest_cut_mm = ["{{process.stud_tip_above_table_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_mm}}"] }
 vise_hold = "other"
 # As Setup 3: the slab on its corner blocks, the half below the outline's
@@ -803,7 +807,7 @@ uses = ["probe", "rule"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Nuts off; unscrew both studs (the front T-slot's T-nuts stay for Setup 6). Take the four corner blocks away. Lay two 1 x 4 in parallels of the set flat (1/8 in) along Y, side by side, under where the boss will stand, and stand a corner block on each on a 1 x 3 face, 3 in along Y: 2-1/8 in up, together 2 in wide. Roll the part over about its length, X (side B up, the FOOT edge toward you again), and set the boss on the two blocks, the stud holes over the middle T-slot's T-nuts, the FOOT edge {{process.slab_overhang_mm:in.2f}} out past the table's front edge. DTI in the spindle, its stylus reaching back over the far bar edge onto its face: the far edge along X within .0005 over 6 in, as in Setup 3 (tap the part round). The studs go back after the zero (Op 280), a flange nut on each on the boss. Then seven jacks under side A's slant face, each its top on the slant face (Op 290), centred .10 in inside the top face or .23 in inside the end faces, or on the middle. At the top face's middle, at the two end faces' middles and under the end faces 1.70 in in front of the middle: a Little Giant jack screw (HHIP 3900-0266 set, 2-1/4 to 3-3/8 in), about 3.27, 2.80 and 2.57 in up. At the top face's two corners: a screw jack (HHIP 3901-0076, .91 to 1.18 in) on each of the other two corner blocks, standing on a 1 x 3 face on a parallel laid flat, about 3.25 up. The slab's back corners stand .77 from the corner jacks, its sawn ends .48 and its far edge .61 past the jacks; nothing is cut in front of the front pair; no two jacks are more than 3.55 apart."
+holding = "Nuts off; unscrew both studs (the front T-slot's T-nuts stay for Setup 6). Take the four corner blocks away. Lay two 1 x 4 in parallels of the set flat (1/8 in) along Y, side by side, under where the boss will stand, and stand a corner block on each on a 1 x 3 face, 3 in along Y: 2-1/8 in up, together 2 in wide. Roll the part over about its length, X (side B up, the FOOT edge toward you again), and set the boss on the two blocks, the stud holes over the middle T-slot's T-nuts, the FOOT edge {{process.top_slab_overhang_mm:in.2f}} out past the table's front edge. DTI in the spindle, its stylus reaching back over the far bar edge onto its face: the far edge along X within .0005 over 6 in, as in Setup 3 (tap the part round). The studs go back after the zero (Op 280), a flange nut on each on the boss. Then seven jacks under side A's slant face, each its top on the slant face (Op 290), centred .10 in inside the top face or .23 in inside the end faces, or on the middle. At the top face's middle, at the two end faces' middles and under the end faces 1.70 in in front of the middle: a Little Giant jack screw (HHIP 3900-0266 set, 2-1/4 to 3-3/8 in), about 3.27, 2.80 and 2.57 in up. At the top face's two corners: a screw jack (HHIP 3901-0076, .91 to 1.18 in) on each of the other two corner blocks, standing on a 1 x 3 face on a parallel laid flat, about 3.25 up. The slab's back corners stand .77 from the corner jacks, its sawn ends .48 and its far edge .61 past the jacks; nothing is cut in front of the front pair; no two jacks are more than 3.55 apart."
 zero = { offset = "`G54`", x = "the part's middle", y = "the part's middle, +Y away from the FOOT edge", z = "the mid-plane, H below side B (3D probe)" }
 datum = "Programs fr-rocker-arm-support-09-b-top-mill to -11-b-top-outline. The datum hole's centre at X0 Y-{{process.stud_y_mm:in.4dot}}."
 diagram = { file = "diagrams/side_b.svg", alt = "File 09, to scale. Left, plan from above, the part drawn as its outline, pocket and boss, the table's front edge and T-slots under it, the FOOT toward you: the two blocks on their parallels under the boss, the two studs through the boss in the middle T-slot, and the seven jacks under the rim just inside the outline: screw jacks on blocks at the top face's corners, jack screws at the top face's middle, the end faces' middles and under the end faces toward the foot. Right, section along X through the studs: the boss on its blocks, the studs and flange nuts in T-nuts in the middle T-slot, a jack screw under each end face, the 3/8 in end mill on a rough level over the left end, feeding toward +X." }
@@ -904,7 +908,7 @@ uses = ["probe", "rule"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Back the jacks off; nuts off; unscrew both studs (their T-nuts stay). Lift the part off the boss blocks, turn it end for end about the vertical, side B still up, and set the boss back on the same two blocks: the FOOT edge now away from you, the milled top half toward you, its top face .63 out past the table's front edge, the stud holes over the front T-slot's T-nuts. DTI on the end face file 11 cut (Op 360); the studs go back after the zero (Op 380), a flange nut on each on the boss. Then the seven jacks at the same places (Op 390): move the two screw jacks on their blocks, the parallels out from under them, to the front pair (under the end faces 1.70 in in front of the middle, now toward the top face), about 3.02 up, and two jack screws from there to the back corners (now the foot's): the back row's three jack screws about 2.38 up, the end faces' middles 2.80."
+holding = "Back the jacks off; nuts off; unscrew both studs (their T-nuts stay). Lift the part off the boss blocks, slide the two boss blocks and their parallels .36 in back on the table, turn the part end for end about the vertical, side B still up, and set the boss back on the two blocks: the FOOT edge now away from you, the milled top half toward you, its top face .45 out past the table's front edge, the stud holes over the front T-slot's T-nuts. DTI on the end face file 11 cut (Op 360); the studs go back after the zero (Op 380), a flange nut on each on the boss. Then the seven jacks at the same places under the part (Op 390): move the two screw jacks on their blocks, the parallels out from under them, to the front pair (under the end faces 1.70 in in front of the middle, now toward the top face), about 3.02 up, and two jack screws from there to the back corners (now the foot's): the back row's three jack screws about 2.38 up, the end faces' middles 2.80."
 zero = { offset = "`G54`", x = "the part's middle", y = "the part's middle, the part turned (Y model −Y), +Y away from the top face", z = "the mid-plane, H below side B (3D probe)" }
 datum = "Programs fr-rocker-arm-support-12-b-foot-mill to -15-cavity. The datum hole's centre at X0 Y{{process.stud_y_mm:in.4dot}}."
 diagram = { file = "diagrams/side_b_turned.svg", alt = "File 12, to scale. Left, plan from above, the part drawn as its outline, pocket and boss, the table's front edge and T-slots under it, turned, the top face toward you: the two blocks on their parallels under the boss, the two studs through the boss in the front T-slot, jack screws under the foot's corners and middle and at the end faces' middles, screw jacks on blocks under the end faces toward the top face; the 3/8 in end mill at the start of file 12's first pass, right of the boss, feeding toward −X. Right, section along X through the studs: the boss on its blocks, the studs and flange nuts in T-nuts in the front T-slot, a jack screw under each end face." }

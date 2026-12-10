@@ -22,9 +22,9 @@
 # 2. Pre-weld milling, each piece alone on two 1-2-3 blocks on the table:
 #    file 01 rips the plate to 10.87 (both long edges, .565 each) and mills
 #    its ends to 13.16, in two runs with the plate turned end for end about
-#    the vertical between them (the spindle reaches 180 mm back from the
-#    table's front edge, owner measurement 2026-12-08: the edge being cut
-#    toward the column, the other half over the front edge); file 02 each wall to 13.16 x 1.55 (the joint face, the top,
+#    the vertical between them (the spindle reaches Y 10.92-190.92 mm back
+#    from the table's front edge, owner measurement 2026-12-09, #4238: the
+#    edge being cut toward the column, the other half over the front edge); file 02 each wall to 13.16 x 1.55 (the joint face, the top,
 #    stays as rolled); files 03 and 04 the ribs to length, to 1.37 high and
 #    their half-lap notches; file 05 each end bar to 11.40 long, its inner
 #    (joint) face, and from its underside the pocket share with its two
@@ -314,10 +314,11 @@ weld_allow_mm = 1.524
 welded_wall_face_mm = 144.399
 welded_plate_top_mm = 56.896
 welded_bar_top_mm = 49.276
-# Post-weld clampings: the spindle reaches Y 0-180 mm back from the table's
-# front edge (owner measurement 2026-12-08: usable Y travel 180 mm; cnc.toml
-# cnc.pm-30mv) and the column's bellows bracket stands just above the table
-# behind it (owner 2026-12-08), so every top and underside job cuts the
+# Post-weld clampings: the spindle reaches Y 10.92-190.92 mm back from the
+# table's front edge (owner measurement 2026-12-09, #4238: 0.43 in at Y min,
+# 180 mm Y travel; cnc.toml cnc.pm-30mv) and the column's bellows bracket
+# stands just above the table behind it (owner 2026-12-08), so every top and
+# underside job cuts the
 # band toward the column, the frame's other half over the front edge, in
 # two clampings, the frame turned end for end about the vertical between
 # them. The rough top's B re-picks on two marks A spots in front of its
@@ -336,7 +337,7 @@ rough_overlap_mm = 3.175
 span_split_mm = 40.64
 # Where each setup's G54 Y0 stands, back from the table's front edge (the
 # plate's ripped edge; the frame's middle): cam_nc holds every clamping's
-# reach inside the spindle's 3-177 there. The table's T-slots stand
+# reach inside the spindle's 13.92-187.92 mm there (#4238). The table's T-slots stand
 # tslot_front_mm and tslot_middle_mm behind its front edge (8.25 deep,
 # three slots 2.50 apart about its middle); a frame's clamps stand in the
 # front slot for a band file's first span and in the middle one for the
@@ -344,23 +345,23 @@ span_split_mm = 40.64
 # the frame's middle (the cam recipe agrees them).
 tslot_front_mm = 41.275
 tslot_middle_mm = 104.775
-plate_y0_table_mm = 165.1
+plate_y0_table_mm = 176.53
 under_y0_table_mm = 24.0
-rough_y0_table_mm = 17.0
-finish_y0_table_mm = 25.0
-socket_y0_table_mm = 25.0
+rough_y0_table_mm = 28.0
+finish_y0_table_mm = 36.0
+socket_y0_table_mm = 36.0
 # Setup 14 (cross seats): the uprights' faces, the middle T-slot under
 # the angle plates' middle, 1 in behind them.
 cross_y0_table_mm = 79.375
 under_toe1_mm = 17.275
 under_toe2_mm = 80.775
-rough_toe1_mm = 24.275
-rough_toe2_mm = 87.775
-finish_toe1_mm = 16.275
-finish_toe2_mm = 79.775
+rough_toe1_mm = 13.275
+rough_toe2_mm = 76.775
+finish_toe1_mm = 5.275
+finish_toe2_mm = 68.775
 # The end bars' blocks (deck up): two under each, end to end, from
 # bar_block_front_mm in front of the middle (the front ones' faces then
-# about .07 behind the table's front edge in the rough top's clamping).
+# about .50 behind the table's front edge in the rough top's clamping).
 bar_block_front_mm = 15.24
 # Each clamping's jog check (G54 Y, sizes: the plan prints the signs): the
 # lowest and highest Y its files and touches take the spindle to (the cam
@@ -386,13 +387,14 @@ cross_jog_hi_mm = 6.35
 
 # --- holding positions (inch in the comments) --------------------------
 # Pre-weld blocks: under the plate three 1.50 to 2.50 in front of its back
-# edge (at the middle and 4.50 each side) and two 3 in along Y, 3.40 to
-# 6.40 in front of it, 6.00 each side (the table is 8.25 deep); the back
-# edge 6.50 behind the table's front edge, so the clamps from the middle
-# T-slot (2.37 in front of the edge) cross the ends behind the span cut
-# first (from plate_end_split_mm, 3.25: clamp half-width .45 + cutter
-# radius .1875 + .24), then move to the front T-slot (4.87) over the front
-# blocks, in front of the span by the edge;
+# edge (at the middle and 4.50 each side) and two 3 in along Y, 3.85 to
+# 6.85 in front of it, 6.00 each side (the table is 8.25 deep); the back
+# edge 6.95 behind the table's front edge, so the clamps from the middle
+# T-slot (2.825 in front of the edge, straps angled slightly back over the
+# back blocks) cross the ends behind the span cut first (from
+# plate_end_split_mm, 3.75: clamp half-width .45 + cutter radius .1875 +
+# .29), then move to the front T-slot (5.325) over the front blocks, in
+# front of the span by the edge;
 # under a wall .60 back from its near edge, one at its middle and one
 # 4.75 each side; under the long rib four, 2.25 and 6.50 each side of its
 # middle; under the cross rib two, 2.68 each side of its middle (its notch
@@ -401,7 +403,7 @@ cross_jog_hi_mm = 6.35
 # flat (1 in up, 2 in across it), flush with its far (outer) face, at its
 # middle and 4.00 each side.
 plate_block_near_mm = 38.1
-plate_block_front_mm = 86.36
+plate_block_front_mm = 97.79
 plate_block_x_mm = 114.3
 plate_far_block_x_mm = 152.4
 strip_block_back_mm = 15.24
@@ -437,7 +439,7 @@ plate_probe_min_mm = 336.550
 plate_probe_max_mm = 339.725
 plate_probe_y_mm = 158.75
 plate_band_mm = 158.75
-plate_end_split_mm = 82.55
+plate_end_split_mm = 95.25
 # --- the walls and ribs (files 02-04): levels at most strip_level_mm; the
 # notches' bands (calipers).
 strip_level_mm = 3.175
@@ -958,10 +960,10 @@ uses = ["probe", "dti"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off, table wiped. The spindle does not reach the table's back edge and nothing may stand on the table behind the work (the column's bellows bracket is just above the table): the edge milled first goes toward the column, the plate's other half over the table's front edge. Five 1-2-3 blocks standing on a 1 x 3 face (2 in up): three with their 3 in sides along X, from {{process.plate_block_near_mm:in.2f}} to 1 in more in front of the plate's back edge, one at the middle and one {{process.plate_block_x_mm:in.2f}} each side; two with their 3 in sides along Y from {{process.plate_block_front_mm:in.2f}} in front of it, at X ±{{process.plate_far_block_x_mm:in.2f}}, their front faces about .10 behind the table's front edge. Caution: the work's weight sits only about 1/2 in behind those front blocks, so a push on the overhanging half tips it off toward you. Here and in every later setup that hangs the work over the table's front edge, until it is clamped and whenever it is unclamped, turned or slid, keep a hand on its back half and never lean on the front half; move clamps one at a time. No cut more than 1 in past a block. The plate on them TOP up, 13-1/4 in along X, its back edge {{process.plate_y0_table_mm:in.2f}} behind the table's front edge (just in front of the back T-slot's centre line), its front half over the table's front edge. Two step clamps (LMS 1268 kit) from studs in the middle T-slot beyond the ends of the plate, toes over the back blocks, each heel on step blocks level with the plate; file 01 stops for them to move to the front T-slot, toes over the front blocks. DTI: the back edge along X within .010 over 12 in (it is rolled, not milled)."
+holding = "Vise off, table wiped. The spindle does not reach the table's back edge and nothing may stand on the table behind the work (the column's bellows bracket is just above the table): the edge milled first goes toward the column, the plate's other half over the table's front edge. Five 1-2-3 blocks standing on a 1 x 3 face (2 in up): three with their 3 in sides along X, from {{process.plate_block_near_mm:in.2f}} to 1 in more in front of the plate's back edge, one at the middle and one {{process.plate_block_x_mm:in.2f}} each side; two with their 3 in sides along Y from {{process.plate_block_front_mm:in.2f}} in front of it, at X ±{{process.plate_far_block_x_mm:in.2f}}, their front faces about .10 behind the table's front edge. Caution: the work's weight sits less than 1 in behind those front blocks, so a push on the overhanging half tips it off toward you. Here and in every later setup that hangs the work over the table's front edge, until it is clamped and whenever it is unclamped, turned or slid, keep a hand on its back half and never lean on the front half; move clamps one at a time. No cut more than 1 in past a block. The plate on them TOP up, 13-1/4 in along X, its back edge {{process.plate_y0_table_mm:in.2f}} behind the table's front edge (just behind the back T-slot's centre line), its front half over the table's front edge. Two step clamps (LMS 1268 kit) from studs in the middle T-slot beyond the ends of the plate, straps angled slightly back so their toes bear over the back blocks, each heel on step blocks level with the plate; file 01 stops for them to move to the front T-slot, toes over the front blocks. DTI: the back edge along X within .010 over 12 in (it is rolled, not milled)."
 zero = { offset = "`G54`", x = "midway between the plate's ends", y = "the back edge (toward the column); +Y toward the column", z = "the plate's top" }
 datum = "Program fr-harmonic-base-01-plate. Z0 by 3D probe."
-diagram = { file = "diagrams/plate.svg", alt = "To scale, plan and section: the 12 x 13-1/4 plate on five 1-2-3 blocks, its back edge toward the column 6.50 behind the table's front edge, its front half over the front edge; two step clamps from the middle T-slot over the back blocks, dashed where the stop moves them (the front T-slot, over the front blocks); dashed, the back edge's .565 rip and the back halves of both ends to 13.16; the 3/8 end mill at the bottom of the back edge's pass, .030 below the plate." }
+diagram = { file = "diagrams/plate.svg", alt = "To scale, plan and section: the 12 x 13-1/4 plate on five 1-2-3 blocks, its back edge toward the column 6.95 behind the table's front edge, its front half over the front edge; two step clamps from the middle T-slot over the back blocks, dashed where the stop moves them (the front T-slot, over the front blocks); dashed, the back edge's .565 rip and the back halves of both ends to 13.16; the 3/8 end mill at the bottom of the back edge's pass, .030 below the plate." }
 envelope = { x_span_mm = ["{{process.plate_cut_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.plate_band_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{process.plate_thick_max_mm}}"], deepest_cut_mm = ["{{process.block_cut_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-179.4, 179.4], supports_mm = [-114.3, 114.3], section_mm = { y = 152.4, z = 19.05 } }
@@ -1268,7 +1270,7 @@ machine_ref = "pm-30mv"
 holding = "The frame deck up (look under it before setting it down). Clamping A: the pocket's painted R toward you, its W on your left; clamping B: turned end for end, the pocket's painted R at the back, its W on your right, on the same blocks, jack and clamps the same way. As in Setup 2, nothing stands behind the frame: each clamping cuts the far band, toward the column, the frame's other half over the table's front edge; between clampings the frame turns end for end about the vertical. Five 1-2-3 blocks lying flat (1 in up), the 1 in parallel pair and a small screw jack (it sets .90 to 1.18 in): four under the end bars' outer walls, 3 in along Y, two under each end bar end to end, from {{process.bar_block_front_mm:in.2f}} in front of the frame's middle back to 5.40 behind it, their outer faces {{process.clamp_block_out_mm:in.2f}} inside the end bars' ends (clear of the flange's outline cut); the fifth under the far wall's middle, 3 in along X, its back face .10 inside the far face; the parallels on edge, 4 in along Y from .10 inside the far face, under the far wall at X ±3.45; the jack under the ribs' crossing (1.12 up), screwed up snug. The frame's middle {{process.rough_y0_table_mm:in.2f}} behind the table's front edge. Two step clamps from studs in the front T-slot beyond the ends, each toe on an end bar's top {{process.toe_x_mm:in.2f}} from the middle, {{process.rough_toe1_mm:in.2f}} behind it, over its block; at each file's stop they move to the middle T-slot, toes {{process.rough_toe2_mm:in.2f}} behind the middle on the span just cut. Every T-slot runs under the frame, so no clamp reaches its middle: the jack under the ribs' crossing takes the deck's push there. The blocks, parallels and clamps all stand in front of the frame's far face. No cut more than 1 in past a block, parallel or jack."
 zero = { offset = "`G54` (A)", x = "midway between the end bars' outer ends", y = "the frame's middle ({{process.plate_half_width_mm:in.3f}} in front of the deck plate's milled far edge); +Y toward the column", z = "the finished underside, {{process.finish_stock_mm:in.3dot}} above the blocks' tops" }
 datum = "Programs fr-harmonic-base-07-marks and fr-harmonic-base-08-top-rough, one frame. Y0 touched at Z2.0000: lower, the plate stands .25 inboard over the far wall, within the probe body's reach. Z0 by 3D probe. B: the same frame turned end for end, re-picked on the two centre-drill marks A spots in front of the middle."
-diagram = { file = "diagrams/top-rough.svg", alt = "To scale, plan and section A-A of clamping A: the frame deck up on five 1-2-3 blocks, two 1 in parallels and a jack, its middle 0.67 behind the table's front edge and its front half over the front edge; two step clamps from the front T-slot on the end bars' tops just behind the middle (dashed, their place in the middle T-slot after the stop); the far band file 08 cuts (deck, lands, pad and flange outlines to .125 in front of the middle) and the two centre-drill marks 4.00 each side of the middle, .50 in front of it, the #2 centre drill at the left one; in section, the same centre drill at the left mark, 4.00 beyond the cut." }
+diagram = { file = "diagrams/top-rough.svg", alt = "To scale, plan and section A-A of clamping A: the frame deck up on five 1-2-3 blocks, two 1 in parallels and a jack, its middle 1.10 behind the table's front edge and its front half over the front edge; two step clamps from the front T-slot on the end bars' tops just behind the middle (dashed, their place in the middle T-slot after the stop); the far band file 08 cuts (deck, lands, pad and flange outlines to .125 in front of the middle) and the two centre-drill marks 4.00 each side of the middle, .50 in front of it, the #2 centre drill at the left one; in section, the same centre drill at the left mark, 4.00 beyond the cut." }
 envelope = { x_span_mm = ["{{process.welded_x_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.band_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.top_work_mm}}"], deepest_cut_mm = ["{{process.top_deepest_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = "other"
 # The welded box bends as its section across Z: the deck (.51 x 10.89),

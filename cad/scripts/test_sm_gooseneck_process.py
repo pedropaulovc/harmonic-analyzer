@@ -161,10 +161,10 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
 
 
 def test_each_plate_stays_inside_the_mills_reach_on_the_table(context, tmp_path) -> None:
-    """#4225: each plate's file and touches inside the spindle's 3-177 mm
-    back from the table's front edge where the plan puts the board, and the
-    board's back edge (flush with the plate's) clear of the column's
-    bracket."""
+    """#4225/#4238: each plate's file and touches inside the spindle's
+    13.9-187.9 mm back from the table's front edge where the plan puts the
+    board, and the board's back edge (flush with the plate's) clear of the
+    column's bracket."""
     _post(context, tmp_path)
     travel = SHOP["machines"]["pm-30mv"]["travel_mm"]
     assert cam_nc.travel_findings(tmp_path, context["clampings"], travel) == []

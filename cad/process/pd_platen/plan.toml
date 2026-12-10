@@ -165,20 +165,20 @@ y0_from_bar_front_mm = 143.637
 x_set_mm = -95.1775
 y_set_mm = -145.0885
 # Where the bar goes on the table (Setups 2-6: it stays clamped, so every
-# file runs in one placement): the spindle reaches only Y 0-180 mm back
-# from the table's front edge (owner measurement 2026-12-08; cnc.toml
-# cnc.pm-30mv, held 3 mm inside each end) and the column's bellows bracket
-# stands just above the table behind it. The bar's front edge
-# bar_front_table_mm (.52 in) behind the table's front edge puts G54 Y0
+# file runs in one placement): the spindle reaches only Y 10.92-190.92 mm back
+# from the table's front edge (owner measurement 2026-12-09, #4238; cnc.toml
+# cnc.pm-30mv, held 3 mm inside each end, 13.92-187.92 mm) and the column's
+# bellows bracket stands just above the table behind it. The bar's front edge
+# bar_front_table_mm (.95 in) behind the table's front edge puts G54 Y0
 # bar_y0_table_mm behind it (cam.py agrees it): about the middle of the
-# 11.94-14.39 pd-platen-04-platen's reach allows (Setups 2-5 allow
-# 6.94-15.71, Setup 2's touch on the bar's front edge the lower); the
+# 22.86-25.31 pd-platen-04-platen's reach allows (Setups 2-5 allow
+# 17.86-26.63, Setup 2's touch on the bar's front edge the lower); the
 # largest blank's back edge then stands 13.6 short of the bracket at that
 # file's front-most Y. Each setup's jog check before
 # cutting (G54 Y, sizes: the plan prints the signs): the lowest and
 # highest Y its files and touches take the spindle to (cam.py agrees them).
-bar_front_table_mm = 13.208
-bar_y0_table_mm = 156.845
+bar_front_table_mm = 24.13
+bar_y0_table_mm = 167.767
 bar_jog_lo_mm = 151.439
 bar_jog_hi_mm = 17.653
 face_jog_lo_mm = 139.374

@@ -25,20 +25,21 @@
 control = "GRBL"
 drive = "ballscrews on X and Y"
 repeatability_mm = 0.02
-# Where the Y travel sits over the table (owner measurement 2026-12-08):
-# at the Y front limit the spindle axis is over the table's front edge
-# (table_y_front_mm back from it); it reaches the Y travel (cad/process/
-# shop/common.toml machines.pm-30mv travel_mm, the shop's one travel record:
-# a new travel reading changes only that file, #4238) behind that, so with
-# 180 mm the back 29.55 mm of the 8.25 in (209.55 mm) table is out of the
-# spindle's reach. Cause (owner, 2026-12-08, photo): the CNC conversion's Y
-# max limit switch, mounted at the edge of the mill base, stops the table
-# short of the catalogue's 222.25 mm; moving it would restore the range but
-# is substantial work and needs the makerspace's authorization. The owner's
-# numbers are round: cam_nc holds a clamping placed on the table
-# table_y_reach_margin_mm inside each end (a few mm, taken as 3), and each
-# traveler's jog check at the machine catches the rest.
-table_y_front_mm = 0.0
+# Where the Y travel sits over the table (owner measurement 2026-12-09, #4238):
+# at the Y front limit (Y min) the spindle axis is 0.43 in (10.922 mm,
+# table_y_front_mm) behind the table's front edge; it reaches the Y travel
+# (cad/process/shop/common.toml machines.pm-30mv travel_mm, 180 mm, the shop's
+# one travel record: a new travel reading changes only that file, #4238) behind
+# that, to 190.922 mm (7.52 in; conservative vs the owner's 7.6 in / 193.04 mm
+# reading at Y max), so the back 18.63 mm of the 8.25 in (209.55 mm) table is
+# out of the spindle's reach. Cause (owner, 2026-12-08, photo): the CNC
+# conversion's Y max limit switch, mounted at the edge of the mill base, stops
+# the table short of the catalogue's 222.25 mm; moving it would restore the
+# range but is substantial work and needs the makerspace's authorization.
+# cam_nc holds a clamping placed on the table table_y_reach_margin_mm inside
+# each end (3 mm, giving 13.922..187.922 mm), and each traveler's jog check at
+# the machine catches the rest.
+table_y_front_mm = 10.922
 table_y_reach_margin_mm = 3.0
 # Behind the spindle the column's bellows lower bracket (owner 2026-12-08:
 # "the column bellows lower bracket is just above the table height") stands
@@ -57,6 +58,7 @@ cite = [
   "Owner (Pedro) 2026-11-16, relayed by Main: PM-30MV CNC-converted, GRBL, ballscrews on X/Y; positioning repeatability ±0.02 mm (owner value).",
   "Owner measurement 2026-12-08 (Pedro, relayed by Main): usable Y travel 180 mm limit to limit; at MPos Y -180 the spindle axis is at the table's front edge, at MPos Y 0 180 mm behind it (round values, ± a few mm). Cause (owner, 2026-12-08, photo): the Y max limit switch of the CNC conversion is mounted at the edge of the mill base and stops the table short of the catalogue's 222 mm; relocating it needs the makerspace's authorization.",
   "Owner 2026-12-08 (Pedro, relayed by Main): \"the column bellows lower bracket is just above the table height is what you are looking for\": the table passes under it, work and fixtures above the table do not.",
+  "Owner measurement 2026-12-09 (Pedro, #4238): \"table front 7.6 in from spindle centerr at y max ; 0.43 at y min\" (table_y_front_mm = 10.922; Y travel kept at FluidNC's 180 mm -> 10.922..190.922 mm, conservative vs 7.6 in / 193.04 mm at Y max).",
 ]
 
 # PM-30MV controller, sender and tool-length and probing kit. Owner (Pedro)

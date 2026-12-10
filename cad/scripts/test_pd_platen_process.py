@@ -209,8 +209,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
 
 
 def test_every_setup_stays_inside_the_mills_reach_on_the_table(ctx, tmp_path) -> None:
-    """#4225: the bar placed once for Setups 2-6, each setup's files and
-    touches inside the spindle's 3-177 mm back from the table's front edge,
+    """#4225/#4238: the bar placed once for Setups 2-6, each setup's files and
+    touches inside the spindle's 13.9-187.9 mm back from the table's front edge,
     and what stands farthest back clear of the column's bracket. The edges'
     old 2.54 mm Y approach left pd-platen-04-platen no placement window."""
     _post(ctx, tmp_path)

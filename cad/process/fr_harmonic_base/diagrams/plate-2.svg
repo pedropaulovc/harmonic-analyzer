@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table and T-slots as in the first run; the plate turned end for end about the vertical, its milled edge (11.435 in front of the new back edge) in front over the table's front edge, the milled halves of its ends in front; the new back edge 6.50 behind the table's front edge; the same five blocks; the step clamps from the middle T-slot, toes on the back half; the 3D probe's ball touching the left end's milled half 6.25 in front of the back edge; dashed, this run's rip and the back halves of the ends. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the table and T-slots as in the first run; the plate turned end for end about the vertical, its milled edge (11.435 in front of the new back edge) in front over the table's front edge, the milled halves of its ends in front; the new back edge 6.95 behind the table's front edge; the same five blocks; the step clamps from the middle T-slot, toes on the back half; the 3D probe's ball touching the left end's milled half 6.25 in front of the back edge; dashed, this run's rip and the back halves of the ends. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 2, second run: the plate turned end for end (plan, to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
@@ -9,51 +9,51 @@
   <text class="label" x="14.0" y="272.5">middle</text>
   <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
   <text class="label" x="14.0" y="222.5">back</text>
-  <polygon class="part-rest" points="167.5,230.0 432.5,230.0 432.5,333.7 431.6,333.7 431.6,458.7 168.4,458.7 168.4,333.7 167.5,333.7"/>
-  <rect class="part-kept" x="168.4" y="456.3" width="263.2" height="2.4"/>
-  <rect class="part-kept" x="168.4" y="333.7" width="2.4" height="125.0"/>
-  <rect class="part-kept" x="429.2" y="333.7" width="2.4" height="125.0"/>
-  <rect class="fixture-support" x="180.0" y="260.0" width="60.0" height="20.0"/>
-  <rect class="fixture-support" x="270.0" y="260.0" width="60.0" height="20.0"/>
-  <rect class="fixture-support" x="360.0" y="260.0" width="60.0" height="20.0"/>
+  <polygon class="part-rest" points="167.5,221.0 432.5,221.0 432.5,324.7 431.6,324.7 431.6,449.7 168.4,449.7 168.4,324.7 167.5,324.7"/>
+  <rect class="part-kept" x="168.4" y="447.3" width="263.2" height="2.4"/>
+  <rect class="part-kept" x="168.4" y="324.7" width="2.4" height="125.0"/>
+  <rect class="part-kept" x="429.2" y="324.7" width="2.4" height="125.0"/>
+  <rect class="fixture-support" x="180.0" y="251.0" width="60.0" height="20.0"/>
+  <rect class="fixture-support" x="270.0" y="251.0" width="60.0" height="20.0"/>
+  <rect class="fixture-support" x="360.0" y="251.0" width="60.0" height="20.0"/>
   <rect class="fixture-support" x="410.0" y="298.0" width="20.0" height="60.0"/>
   <rect class="fixture-support" x="170.0" y="298.0" width="20.0" height="60.0"/>
-  <line class="hidden" x1="159.5" y1="241.3" x2="440.5" y2="241.3"/>
-  <line class="hidden" x1="431.6" y1="241.3" x2="431.6" y2="355.0"/>
-  <line class="hidden" x1="168.4" y1="241.3" x2="168.4" y2="355.0"/>
+  <line class="hidden" x1="159.5" y1="232.3" x2="440.5" y2="232.3"/>
+  <line class="hidden" x1="431.6" y1="232.3" x2="431.6" y2="346.0"/>
+  <line class="hidden" x1="168.4" y1="232.3" x2="168.4" y2="346.0"/>
   <rect class="clamp" x="405.0" y="269.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="443.0" cy="277.5" r="3.8"/>
   <rect class="clamp" x="125.0" y="269.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="157.0" cy="277.5" r="3.8"/>
-  <circle class="cutter" cx="167.3" cy="355.0" r="1.1"/>
-  <line class="datum" x1="280.0" y1="230.0" x2="320.0" y2="230.0"/>
-  <line class="datum" x1="300.0" y1="250.0" x2="300.0" y2="210.0"/>
-  <text class="datum-label" x="306.0" y="208.0">X0 Y0</text>
+  <circle class="cutter" cx="167.3" cy="346.0" r="1.1"/>
+  <line class="datum" x1="280.0" y1="221.0" x2="320.0" y2="221.0"/>
+  <line class="datum" x1="300.0" y1="241.0" x2="300.0" y2="201.0"/>
+  <text class="datum-label" x="306.0" y="190.0">X0 Y0</text>
   <text class="label" x="14.0" y="160.0">toward the column</text>
   <text class="label" x="14.0" y="460.0">toward you</text>
-  <line class="dims" x1="96.0" y1="360.0" x2="96.0" y2="230.0"/>
+  <line class="dims" x1="96.0" y1="360.0" x2="96.0" y2="221.0"/>
   <line class="dims" x1="92.0" y1="360.0" x2="100.0" y2="360.0"/>
-  <line class="dims" x1="92.0" y1="230.0" x2="100.0" y2="230.0"/>
-  <text class="label" x="84.0" y="376.0">6.50</text>
+  <line class="dims" x1="92.0" y1="221.0" x2="100.0" y2="221.0"/>
+  <text class="label" x="84.0" y="376.0">6.95</text>
   <text class="label" x="604.0" y="268.0">step clamps from the middle T-slot,</text>
   <line class="leader" x1="601.0" y1="264.0" x2="440.0" y2="271.5"/>
   <circle class="leader-dot" cx="440.0" cy="271.5" r="2.0"/>
   <text class="label" x="604.0" y="284.0">toes on the plate's back (uncut) half</text>
   <text class="label" x="604.0" y="306.0">the milled edge, now in front over</text>
-  <line class="leader" x1="601.0" y1="302.0" x2="380.0" y2="458.7"/>
-  <circle class="leader-dot" cx="380.0" cy="458.7" r="2.0"/>
+  <line class="leader" x1="601.0" y1="302.0" x2="380.0" y2="449.7"/>
+  <circle class="leader-dot" cx="380.0" cy="449.7" r="2.0"/>
   <text class="label" x="604.0" y="322.0">the table's front edge</text>
   <text class="label" x="604.0" y="344.0">kept after this setup (heavy-edged strips):</text>
-  <line class="leader" x1="601.0" y1="340.0" x2="430.4" y2="390.0"/>
-  <circle class="leader-dot" cx="430.4" cy="390.0" r="2.0"/>
+  <line class="leader" x1="601.0" y1="340.0" x2="430.4" y2="381.0"/>
+  <circle class="leader-dot" cx="430.4" cy="381.0" r="2.0"/>
   <text class="label" x="604.0" y="360.0">milled in the first run (the edge and the</text>
   <text class="label" x="604.0" y="376.0">front halves of the ends)</text>
   <text class="label" x="604.0" y="398.0">dashed: this run's rip and ends</text>
-  <line class="leader" x1="601.0" y1="394.0" x2="410.0" y2="241.3"/>
-  <circle class="leader-dot" cx="410.0" cy="241.3" r="2.0"/>
+  <line class="leader" x1="601.0" y1="394.0" x2="410.0" y2="232.3"/>
+  <circle class="leader-dot" cx="410.0" cy="232.3" r="2.0"/>
   <text class="label" x="14.0" y="500.0">3D probe's ball touching the left end's milled</text>
-  <line class="leader" x1="166.3" y1="486.0" x2="166.3" y2="356.0"/>
-  <circle class="leader-dot" cx="166.3" cy="356.0" r="2.0"/>
+  <line class="leader" x1="166.3" y1="486.0" x2="166.3" y2="347.0"/>
+  <circle class="leader-dot" cx="166.3" cy="347.0" r="2.0"/>
   <text class="label" x="14.0" y="516.0">half, 6.25 in front of the back edge</text>
-  <text class="label" x="14.0" y="552.0">6.50: the new back edge behind the table's front edge, as in the first run.</text>
+  <text class="label" x="14.0" y="552.0">6.95: the new back edge behind the table's front edge, as in the first run.</text>
 </svg>

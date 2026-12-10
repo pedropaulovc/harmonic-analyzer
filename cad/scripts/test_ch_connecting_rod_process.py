@@ -244,10 +244,10 @@ def test_the_slot_program_stops_after_a_light_pass_for_the_witness_lines(
 
 
 def test_each_saw_pass_starts_and_ends_clear_of_the_crowns(ctx, tmp_path) -> None:
-    """#4225: each pass runs only its chord's half-width past the load at
+    """#4225/#4238: each pass runs only its chord's half-width past the load at
     each end, so no tooth is in a crown where it comes down or leaves, and
-    the file leaves the vise a window inside the spindle's 3-177 mm on the
-    table (the saw's whole radius past each end left 0.5 mm)."""
+    the file leaves the vise a window inside the spindle's 13.9-187.9 mm on
+    the table (the saw's whole radius past each end left 0.5 mm)."""
     p = PLAN["parameters"]
     r = p["saw_dia_mm"] / 2
     load = p["blanks_per_load"] * p["blank_pitch_mm"]
