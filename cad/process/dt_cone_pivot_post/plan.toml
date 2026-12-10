@@ -1459,7 +1459,7 @@ instruction = "Lower the jack screw (or the stack) and take it out; unclamp; the
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 on the first counterbore's centre; Z0 the top face: 3D probe."
-instruction_detailed = "3D probe in (console `M6 T99`, no Measure tool: it sets Z0). The ball in the counterbore, .13 below the top face, centred in it by eye: the Ø.453 leaves the ball about .17 off each wall, closer than the standing page's .20–.25 (no room for more). X0 midway between its walls as Reading a size says, toward −X first; `G0 X0`; Y0 midway the same way, toward −Y first; `G0 Y0`; Z up clear. Over the top face at `X.4000 Y0`: `G10 L20 P1 Z0`; Z up clear."
+instruction_detailed = "3D probe in (console `M6 T99`, no Measure tool: it sets Z0). The ball in the counterbore, .13 below the top face, centred in it by eye. X0 midway between its walls as Reading a size says, toward −X first; `G0 X0`; Y0 midway the same way, toward −Y first; `G0 Y0`; Z up clear. Over the top face at `X.4000 Y0`: Z0 there by Z zero + setter reference, as Zeroing says; Z up clear."
 
 [[setups.operations]]
 fluid = "drill"
@@ -1489,7 +1489,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The other hole: 3D probe in (console `M6 T99`, no Measure tool: X and Y only); `G54` X0 Y0 on its counterbore's centre as in Op 920 (the ball about .17 off each wall), Z0 kept; run the file again (Ops 930–940). Then, before unclamping, each hole with pin gauges from the top."
+instruction = "The other hole: 3D probe in (console `M6 T99`, no Measure tool: X and Y only); `G54` X0 Y0 on its counterbore's centre as in Op 920, Z0 kept; run the file again (Ops 930–940). Then, before unclamping, each hole with pin gauges from the top."
 inspection = "The {{cad.mount_east_dia_min_in:.3dot}} GO pin, held by its end, enters its full length from the counterbore floor; the {{cad.mount_east_dia_max_in:.3dot}} NO-GO pin (the band's upper limit, DRILLED HOLES +.004/0) does not enter."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
 

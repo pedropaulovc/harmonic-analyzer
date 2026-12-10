@@ -131,10 +131,10 @@ height_target_mm = 25.2222
 # inside the sawn one, which stands at sawn_end_a_mm from it.
 end_a_skim_mm = 1.524
 sawn_end_a_mm = -1.524
-# The length on the work X DRO, the far end touched with the 3D probe: the
-# length band plus its effective radius (cam.py checks them).
-length_dro_min_mm = 451.0315
-length_dro_max_mm = 456.1115
+# The far end's place on X, read latched with the 3D probe (Reading a size,
+# a face's place: no radius): the length band (cam.py checks them).
+length_dro_min_mm = 449.58
+length_dro_max_mm = 454.66
 # The top skim: the 1/2 in carbide end mill (Haas 03-0060, shop
 # endmill-ferrous-1-2-var-4fl), equal levels no deeper than .0015 (six
 # from the widest bar) and two equal passes across the 3/8 edge, each
@@ -412,7 +412,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Mic the bar's thickness (3/8) and width (1 in) at its end, 9 in and 18 in along it."
-inspection = "Thickness {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} (it is the finished thickness: never cut); width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}. Outside: measure again; still outside: saw no blank from this bar (the programs assume this section)."
+inspection = "Thickness {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} (it is the finished thickness: never cut); width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}. Outside: saw no blank from this bar (the programs assume this section)."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.back_face_depth_band_mm}}" },
   { gauge = "micrometers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] },
@@ -638,9 +638,9 @@ instruction = "Clamp the bar as Holding says. The pickup: `G54` X0 on the milled
 instruction_detailed = "Clamp the bar as Holding says. 3D probe on the milled END A toward −X, its ball on the end below F (the end stands {{process.pickup_out_mm:in.2f}} in out past the jaws: nothing beside it): `G10 L20 P1 X.0571`. Every station of this file counts from that end, as Setup 3's did."
 
 [[setups.operations]]
-instruction = "The length, before the slots are cut: the 3D probe on the far end toward +X; the work X DRO reads −(the length + .0571)."
-instruction_detailed = "3D probe on the far end toward +X, its ball below F: the work X DRO reads −(the length + .0571)."
-inspection = "Length {{cad.far_end_length_min_in:.1f}}–{{cad.far_end_length_max_in:.1f}}: the DRO −{{process.length_dro_min_mm:in.3f}} to −{{process.length_dro_max_mm:in.3f}}. Longer: unclamp, file the far end and repeat this setup; shorter: the far end is gone: scrap it and make another from Setup 1."
+instruction = "The length, before the slots are cut: the far end's place on X with the 3D probe."
+instruction_detailed = "3D probe toward +X on the far end, its ball below F: the end's place (Reading a size, a face's place; X0 kept)."
+inspection = "Length {{cad.far_end_length_min_in:.1f}}–{{cad.far_end_length_max_in:.1f}}: the place X−{{process.length_dro_min_mm:in.3f}} to X−{{process.length_dro_max_mm:in.3f}}. Longer: unclamp, file the far end and repeat this setup; shorter: the far end is gone: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.far_end_length_band_mm}}" }]
 
 [[setups.operations]]
