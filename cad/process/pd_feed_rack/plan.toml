@@ -189,7 +189,7 @@ section_min_mm = 4.6101
 section_max_mm = 4.9149
 # The length's target, the middle of 10.62 ±.01 (cam.py checks it).
 length_target_mm = 269.748
-# Setup 2: the left end's skim (a hand-sawn end's lean and burr; author's
+# Setup 2: the left end's skim (the rack's own end as bought: its lean and burr; author's
 # choice). The 3D probe's effective radius (cnc.toml cnc.touch-probe, half
 # its 2.903 mm calibrated tip) for the tap line's Y touch (cam.py checks it).
 left_end_skim_mm = 0.762
@@ -395,7 +395,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe a line 10.75 from the rack's end with the combination square. The rack in the aluminium soft jaws, the line 1/16 out past them; saw on the waste side with the 12 in hacksaw, light strokes. File both ends' burrs off and mark the rack's own end LEFT: every X counts from it."
+instruction = "Scribe a line 10.75 from the rack's end with the combination square. The rack in the aluminium soft jaws, the line 1/16 out past them; saw on the waste side with the 12 in hacksaw, light strokes. Mark the rack's own end LEFT: every X counts from it."
 inspection = "Piece {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long on the combination square's 12 in blade. Shorter: saw another; longer: saw again."
 gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
@@ -407,7 +407,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The set's 1 in parallel on its 9/16 in, one stack against the FIXED jaw, centred. The piece teeth up on it along the jaws, the front face against the FIXED jaw, the LEFT end to the left and {{process.end_overhang_mm:in.2dot}} in out past the jaws' left side (the calipers' depth rod). Tap it down onto the stack while closing the vise; the crests stay under the jaw tops."
-zero = { offset = "`G54`", x = "{{process.left_end_skim_mm:in.3dot}} right of the sawn LEFT end (the finished end)", y = "the front face, +Y toward the fixed jaw", z = "the crests" }
+zero = { offset = "`G54`", x = "{{process.left_end_skim_mm:in.3dot}} right of the LEFT end (the rack's own end, marked in Op 20; the finished end)", y = "the front face, +Y toward the fixed jaw", z = "the crests" }
 datum = "Program pd-feed-rack-01-left. The file starts with an `M6` for the end mill. pd-feed-rack-02-right, holds A and B: the zeros their steps set."
 diagram = { file = "diagrams/ends.svg", alt = "To scale, from the front at the left end, with an inset from above: the piece teeth up on the stack at the fixed jaw, its LEFT end {{process.end_overhang_mm:in.2dot}} in out past the jaws; the 1/4 in end mill's side on the left end's last pass at X0, its end {{process.end_past_mm:in.3dot}} under the flat top; from above, the pass runs −Y across the strip." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.section_mm}}", "{{process.em_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.section_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.end_floor_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }

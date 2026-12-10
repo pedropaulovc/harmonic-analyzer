@@ -446,7 +446,7 @@ instruction_detailed = "Before the blank goes in, the parallels in place and the
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 P, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "The blank clamped as Holding says. 3D probe: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the blank's top, on P toward +X, `G10 L20 P1 X-.0571`. The blank stands above the jaw tops: never touch lower, or the probe's body meets it."
+instruction_detailed = "The blank clamped as Holding says. 3D probe: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the blank's top, on P toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -515,7 +515,7 @@ instruction_detailed = "Depth over {{cad.body_back_depth_max_in:.3dot}}: `G10 L2
 # at a fixed X (cam.py _step) and its face passes start beside P, so X0
 # moved the shortfall toward the far end recuts only the step face.
 [[setups.operations]]
-instruction = "Step face from P under its band: metal is left on it: `G10 L20 P1 X<the DRO X − the shortfall>`; run pn-pen-v-block-04-front again (the face passes cut air, the step reaches further) and check again. The step face over, or the front step out: scrap it and make another from Setup 1 (the file cuts the step's depth from the front face: a re-run cannot change it)."
+instruction = "Step face from P under its band: metal is left on it: `G10 L20 P1 X<the DRO X − ({{cad.neck_steps_station_in:.3dot}} − the reading)>`; run pn-pen-v-block-04-front again (the face passes cut air, the step reaches further) and check again. The step face over, or the front step out: scrap it and make another from Setup 1 (the file cuts the step's depth from the front face: a re-run cannot change it)."
 
 [[setups.operations]]
 instruction = "Unclamp; mark the face up FRONT. Calipers' outside jaws: the neck between the two step floors, .700 in nominal; the back step sits at the neck's thickness plus the front step from the front face."
@@ -731,7 +731,7 @@ instruction_detailed = "3D probe: its ball .10 below the jaw top, on the fixed j
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the 3D probe on the fixed-jaw parallel 1.00 left of the block."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X-1.0000 Y-.0900` (P .0000 − 1.0000): left of P, over the fixed jaw's parallel, off the jaw; the block stands above the jaw tops, so the probe's body must touch well clear of it. 3D probe, ball over the parallel: `G10 L20 P1 Z0`."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-1.0000 Y-.0900` (P .0000 − 1.0000): left of P, over the fixed jaw's parallel, off the jaw. 3D probe, ball over the parallel: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"

@@ -341,7 +341,7 @@ speed_kind = "other"
 tool = "square"
 drilling = "none"
 sizing = "other"
-instruction = "Pick the sheet's straightest factory edge: with a marker write BACK along it on the face that will go down, and LEFT at one end of it. Set the combination square's blade {{process.blank_y_in:.2dot}} out of its head and, the head run along the BACK edge, scribe a line the sheet's whole length with the blade's end."
+instruction = "Pick the sheet's straightest factory edge: with a marker write BACK along it on the face that will go down, and LEFT at one end of it; file a small nick in that edge 1 in from the other end (alcohol leaves it). Set the combination square's blade {{process.blank_y_in:.2dot}} out of its head and, the head run along the BACK edge, scribe a line the sheet's whole length with the blade's end."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -411,7 +411,7 @@ tool = "tape"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Tape the strip's whole marked face: two strips of the tape along its length, butted, trimmed flush with its edges and ends with a knife; the first flush with its sawn edge (seam .79 from the BACK edge, .62 off the plate's seam). Write BACK and LEFT again on the tape." },
+  { kind = "action", text = "Tape the strip's whole marked face: two strips along its length, butted, trimmed flush all round with a knife; the first flush with its sawn edge (seam .79 from the BACK edge, .62 off the plate's seam). Write BACK and LEFT again on the tape, from the nick (Op 20)." },
   { kind = "action", text = "Burnish both tapes down hard with the round back of a screwdriver handle: every strip, edges included. No bubble or lifted edge." },
 ]
 
