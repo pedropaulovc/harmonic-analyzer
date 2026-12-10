@@ -1092,7 +1092,7 @@ speed_kind = "other"
 tool = "dial"
 drilling = "none"
 sizing = "other"
-instruction = "Before the first gear: the mandrel's top {{process.mandrel_top_min_in:.2dot}} or over the plate on the height gauge, as in Op 390. Throw: gears 0 and 10 as Op 410 finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
+instruction = "Before the first gear: the mandrel's top {{process.mandrel_top_min_in:.2dot}} or over the plate on the height gauge, as in Op 380. Throw: gears 0 and 10 as Op 410 finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
 inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap, and every gear turned since the last that passed is read too (out: scrap); set the fixture again by the sheet's steps 16–22 before the next."
 gauge_checks = [{ gauge = "dial-indicators", band_mm = [17.18056, 17.38376] }]
 
