@@ -65,14 +65,16 @@
 #
 # Zeroing: every X/Y and Z zero is the 3D probe (cnc.toml cnc.touch-probe;
 # the shop's standing page prints its touch and loads it); its 3 mm ball
-# sits on a 1/8 in parallel's top. Its reach is unmeasured (#4213): every
-# touch is placed so nothing within the body's radius (.83,
-# gauges.touch-probe-3d) stands more than .80 above the ball's centre. The
+# sits on a 1/8 in parallel's top. Its body (R .83, gauges.touch-probe-3d)
+# stands 1.358 above the ball's centre (the vendor's drawing, #4213), 1.258
+# with the .10 the reach tests keep: every touch is placed so nothing within
+# the body's radius stands more than that above the ball's centre. The
 # lying setups' 1-1/2 in parallels and the pair's 1 in parallels leave the
 # jaw tops .27 and .77 above them; upright on the 5/8 in parallels they
-# stand 1.14 above, so Setup 3's Z0 is set on the fixed jaw's top at the
-# calipers' reading of that step, and Setup 2's jaw-face touch is taken
-# 1.50 along the jaw from the standing blank. The Z plate stays parked as the
+# stand 1.1445 above, so Setup 3's Z0 touch on the parallel's top leaves the
+# jaw top 1.087 above the ball's centre (.171 to spare), taken before the
+# first blank (2.03 above the parallels) stands beside it; Setup 2's
+# jaw-face touch is taken 1.50 along the jaw from the standing blank. The Z plate stays parked as the
 # tool setter. The pair's Y0, the split line, is the fixed jaw's face less
 # the back's miked pre-face depth (Main, 2026-11-20): the back's outside face
 # is against that jaw.
@@ -530,18 +532,18 @@ instruction = "If the leaf enters, snug or tight: loosen the vise to snug, tap t
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the left and right faces, then on the fixed jaw 1.50 left of the blank."
-instruction_detailed = "Calipers: the first blank's width across the gripped faces. 3D probe, ball .10 below the sawn top: X0 midway between the LEFT and RIGHT faces as Reading a size says, the LEFT first. Raise Z; MDI `G0 X-1.8750` (the ball 1.50 left of the blank, the probe's body clear of it). Ball .10 below the jaw top, the fixed jaw's face toward +Y: `G10 L20 P1 Y<half the width − .0571>` (half the width − probe radius .0571; Zeroing); for .750, `G10 L20 P1 Y.3179` (half width .3750 − probe radius .0571)."
+instruction_detailed = "Calipers: the first blank's width across the gripped faces. 3D probe, ball .10 below the sawn top: X0 midway between the LEFT and RIGHT faces as Reading a size says, the LEFT first. Raise Z; MDI `G0 X-1.8750` (the ball 1.50 left of the blank, the probe's body clear of it). Ball .10 below the jaw top, the fixed jaw's face toward +Y: `G10 L20 P1 Y<half the width − .0571>` (half the width − probe radius .0571); for .750, `G10 L20 P1 Y.3179` (half width .3750 − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced first end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
-instruction_detailed = "3D probe, ball over the sawn top near each corner and the middle; at the highest: `G10 L20 P1 Z.0200` (the {{process.end_skim_mm:in.3dot}} skim). Probe out; console `M6 T1` (1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2dot}} in out))."
+instruction_detailed = "3D probe, ball over the sawn top near each corner and the middle; at the highest: `G10 L20 P1 Z.0200` (the {{process.end_skim_mm:in.3dot}} skim). Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "work-stop"
 drilling = "none"
 sizing = "other"
-instruction = "Work stop: its rod's tip on the blank's LEFT face."
+instruction = "Work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the blank's LEFT face."
 inspection = "The rod's top at most {{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (the calipers' depth rod beside it). Each later blank: a .002 feeler leaf does not enter between it and the rod."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.stop_rod_top_max_mm}}"] }]
 
@@ -550,7 +552,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-01-first-end (`M6 T1`, 1/2 in end mill; set 2800): face the first end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again."
+instruction = "Run sh-column-clamp-01-first-end (`M6 T1`: 1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; set 2800): face the first end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "first end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.end_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -573,13 +575,14 @@ envelope = { x_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}", along_jaws_mm = "{{process.blank_section_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_section_mm}}", y = "{{process.blank_section_mm}}" }, vise_left = "other" }
 
-# The WP-500's reach is unmeasured (#4213; taken as .80): the fixed jaw's
-# top stands upright_grip_mm (1.1445) above the 5/8 in parallels, past it,
-# so Z0 is set on the jaw top at the calipers' reading of that step, before
-# a blank (2.03 above the parallels) stands beside it.
+# The WP-500's reach (1.258 above the ball's centre, #4213): on the
+# parallel's top the fixed jaw's top, upright_grip_mm (1.1445) above it,
+# stands 1.087 above the ball's centre, .171 inside the reach; a blank
+# (2.03 above the parallels) beside the touch would not be, so Z0 is set
+# before the first blank goes in.
 [[setups.operations]]
-instruction = "Before the first blank goes in: `G54` Z0 on the parallels' top, set from the fixed jaw's top: the probe on the jaw top, at the calipers' reading of the jaw top above the parallel. The vise holds no blank yet: beside a standing blank, {{process.upright_top_max_mm:in.2dot}} above the parallels, the probe's body would come down on its top."
-instruction_detailed = "Before the first blank goes in, the vise holding only the parallels, its jaws open wide: the calipers' depth rod from the fixed jaw's top down to its parallel's top; write the reading (near {{process.upright_grip_mm:in.4dot}}: the jaw's {{process.vise_jaw_height_mm:in.4dot}} less the parallel's {{process.parallel_height_mm:in.3dot}}). 3D probe, ball over the middle of the fixed jaw's top: `G10 L20 P1 Z<the reading>` (the jaw top stands that far above Z0). Not touched on the parallel: the jaw beside it stands 1.14 above it, and the probe's body would come down on the jaw. Raise Z to the top of its travel before loading the blank."
+instruction = "Before the first blank goes in: `G54` Z0 on the parallels' top, the 3D probe on the fixed jaw's parallel. The vise holds no blank yet: beside a standing blank, {{process.upright_top_max_mm:in.2dot}} above the parallels, the probe's body would come down on its top."
+instruction_detailed = "Before the first blank goes in, the vise holding only the parallels, its jaws open wide: 3D probe, ball over the outer half of the fixed jaw's parallel (the half away from the jaw, the ball clear of the jaw's face): `G10 L20 P1 Z0`. Raise Z to the top of its travel before loading the blank."
 
 [[setups.operations]]
 instruction = "Clamp the first blank as the Holding line says. Repeat Setup 2's probe touch-off: X0 Y0 on the bar's axis (the blank was turned over). Z0 stands."
@@ -737,7 +740,7 @@ speed_kind = "other"
 tool = "work-stop"
 drilling = "none"
 sizing = "other"
-instruction = "Work stop: its rod's tip on the blank's N end. Fronts first, the rod at the LEFT. For the backs: slide the rod back out of the vise, take X0 again on the first back by the table's row, then set the rod on its RIGHT end."
+instruction = "Work stop: its rod's tip on the blank's N end. Fronts first, the rod at the LEFT. For the backs: slide the rod back out of the vise, take X0 again on the first back by the table's row, then unbolt the stop's base, bolt it to the table off the vise's RIGHT end and set the rod on the back's RIGHT end."
 inspection = "The rod's top at most {{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (the calipers' depth rod beside it). Each later blank: a .002 feeler leaf does not enter between it and the rod."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.stop_rod_top_max_mm}}"] }]
 
@@ -785,7 +788,7 @@ speed_kind = "other"
 tool = "work-stop"
 drilling = "none"
 sizing = "other"
-instruction = "Work stop: its rod's tip on the blank's RIGHT end (N)."
+instruction = "Work stop, its base off the vise's RIGHT end as Setup 6's backs left it: its rod's tip on the blank's RIGHT end (N)."
 inspection = "The rod's top at most {{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (the calipers' depth rod beside it). Each later blank: a .002 feeler leaf does not enter between it and the rod."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.stop_rod_top_max_mm}}"] }]
 
@@ -877,7 +880,7 @@ speed_kind = "other"
 tool = "work-stop"
 drilling = "none"
 sizing = "other"
-instruction = "Work stop: its rod's tip on the blank's LEFT end (N)."
+instruction = "Work stop, its base moved to the table off the vise's LEFT end: its rod's tip on the blank's LEFT end (N)."
 inspection = "The rod's top at most {{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (the calipers' depth rod beside it). Each later blank: a .002 feeler leaf does not enter between it and the rod."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.stop_rod_top_max_mm}}"] }]
 
@@ -1051,7 +1054,7 @@ instruction_detailed = "3D probe, its ball .10 below the pair's top: touch the N
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the probe on the back's parallel left of the pair."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.8000 Y<the mean pre-face depth − .0900>`: .80 left of the N ends, .09 off the fixed jaw over the back's {{process.parallel_thickness_mm:in.3dot}} thick parallel, which runs on left from under the back, against the fixed jaw; the 1-2-3 block, which stands .94 above the ball, is 1.245 to the right (its left face .50 left of the bore at X {{cad.bore_location_in:.3f}}), clear of the probe's body. 3D probe, ball over the parallel: `G10 L20 P1 Z0`. Probe out; console `M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.bore_mill_projection_min_mm:in.2dot}} in out; the holder's face clears the block and the fixed jaw at the bore's bottom)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.8000 Y<the mean pre-face depth − .0900>`: .80 left of the N ends, .09 off the fixed jaw over the back's {{process.parallel_thickness_mm:in.3dot}} thick parallel, which runs on left from under the back, against the fixed jaw; the 1-2-3 block, which stands .94 above the ball, is 1.245 to the right (its left face .50 left of the bore at X {{cad.bore_location_in:.3f}}), clear of the probe's body. 3D probe, ball over the parallel: `G10 L20 P1 Z0`. Probe out. The file's `M6 T1` takes the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.bore_mill_projection_min_mm:in.2dot}} in out; the holder's face clears the block and the fixed jaw at the bore's bottom)."
 
 # sh-column-clamp-11-pair-bore runs at the Haas chart's slotting setting
 # (chart setting, NOT measured): the rough helix cuts the cutter's full
@@ -1128,14 +1131,14 @@ instruction_detailed = "3D probe: ball .10 below the jaw top, touch the fixed ja
 
 [[setups.operations]]
 instruction = "`G54` Z0: the mating face as it stands, touched with the 3D probe on its N-end pad, beside the bore. A back written SHORT in Setup 9: Z0 then {{process.short_face_raise_mm:in.3dot}} higher, so the face-off takes {{process.short_face_off_mm:in.3dot}}."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.1575 Y-.3150` (over the N-end pad, clear of the bore). 3D probe, ball over the pad: `G10 L20 P1 Z0`. A back written SHORT in Setup 9: then `G10 L20 P1 Z<the DRO Z − {{process.short_face_raise_mm:in.3dot}}>`: the face-off then takes {{process.short_face_off_mm:in.3dot}}. Probe out; console `M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2dot}} in out)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.1575 Y-.3150` (over the N-end pad, clear of the bore). 3D probe, ball over the pad: `G10 L20 P1 Z0`. A back written SHORT in Setup 9: then `G10 L20 P1 Z<the DRO Z − {{process.short_face_raise_mm:in.3dot}}>`: the face-off then takes {{process.short_face_off_mm:in.3dot}}. Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "work-stop"
 drilling = "none"
 sizing = "other"
-instruction = "Work stop: its rod's tip on the blank's RIGHT end (N)."
+instruction = "Work stop, its base moved to the table off the vise's RIGHT end: its rod's tip on the blank's RIGHT end (N)."
 inspection = "The rod's top at most {{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (the calipers' depth rod beside it). Each later blank: a .002 feeler leaf does not enter between it and the rod."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.stop_rod_top_max_mm}}"] }]
 
@@ -1144,7 +1147,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-back-13-face-off (`M6 T1`; 2800): face the mating face down {{cad.grip_offset_mm:in.3dot}} at Z −{{cad.grip_offset_mm:in.3dot}} in one level, across the half bore. Unclamp; mic the depth, mating face to outside face, at both ends."
+instruction = "Run sh-column-clamp-back-13-face-off (`M6 T1`: the 1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; 2800): face the mating face down {{cad.grip_offset_mm:in.3dot}} at Z −{{cad.grip_offset_mm:in.3dot}} in one level, across the half bore. Unclamp; mic the depth, mating face to outside face, at both ends."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 inspection = "Depth {{cad.depth_min_in:.3dot}}–{{cad.depth_max_in:.3dot}}, miked at the N end and the far end; and at each end the grip offset, that end's recorded pre-face depth less its reading here, {{cad.grip_offset_min_in:.3dot}}–{{cad.grip_offset_max_in:.3dot}}."
 gauge_checks = [
@@ -1165,7 +1168,7 @@ instruction = "Too little off on a back not written SHORT (at either end, depth 
 instruction = "Too little off on a SHORT back (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands). The cut is the largest, over both ends, of {{process.short_face_off_mm:in.3dot}} − that end's offset; either end's depth reading less it under {{cad.depth_min_in:.3dot}}: do not cut. Otherwise, `G10 L20 P1 Z<the DRO Z + that cut>`; run sh-column-clamp-back-13-face-off again and re-check."
 
 [[setups.operations]]
-instruction = "Too much off (at either end, depth under {{cad.depth_min_in:.3dot}} or offset over {{cad.grip_offset_max_in:.3dot}}), one band short and the other full, or a SHORT back's cut that would leave a depth under {{cad.depth_min_in:.3dot}}: scrap the pair (the face is cut away; the bore was cut in the pair) and make another pair from Setup 1."
+instruction = "Too much off (at either end, depth under {{cad.depth_min_in:.3dot}} or offset over {{cad.grip_offset_max_in:.3dot}}); at an end, depth over {{cad.depth_max_in:.3dot}} with the offset already {{cad.grip_offset_max_in:.3dot}}, or the offset under {{cad.grip_offset_min_in:.3dot}} with the depth already {{cad.depth_min_in:.3dot}} (a further cut breaks the other limit); or a SHORT back's cut that would leave a depth under {{cad.depth_min_in:.3dot}}: scrap the pair (the face is cut away; the bore was cut in the pair) and make another pair from Setup 1."
 
 [[setups]]
 machine_kind = "other"

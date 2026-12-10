@@ -299,8 +299,8 @@ def test_the_probe_numbers_are_the_probes() -> None:
 
 
 def test_the_probe_body_clears_the_chuck_and_the_centre() -> None:
-    """#4222's WP-500 rule: the stylus out of the body is taken as .80, the
-    body R .83. Every touch is at the axis's height, so the BS-0's chuck
+    """The WP-500's body (#4213, `_test_probe_body`): R .827, its face 1.358
+    above the ball's centre, 1.258 with the kept clearance. Every touch is at the axis's height, so the BS-0's chuck
     (taken as Ø5.0, rising 2.5 over the axis, its face flush with the jaw
     faces) must stand more than R from the probe's axis, and so must the
     tailstock centre's point (the front stub's end, f_z_in past F) unless

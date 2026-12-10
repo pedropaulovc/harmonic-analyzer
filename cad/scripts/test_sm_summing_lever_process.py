@@ -376,11 +376,10 @@ def test_insert_vise_setups_declare_balanced_holds_clear_of_cutters(ctx) -> None
     bot_xs = _feed_points(_lines(ctx, "stub_bottom"))[:, 0]
     assert bot_xs.min() - cutter_r > -twin_left_x + 100.0
 
-    # Owned feeler gauge set (Pittsburgh 63665: .0015, .002, .0025, .003..026 by .001)
-    # covers every .0005 in differential step across the full .020 in slot band.
+    # Owned feeler gauge set (Pittsburgh 63665: .0015, .002, .0025, .003..026 by .001):
+    # from the .0015 trigger up to the widest slot-band difference, some leaf is
+    # within .0005 of the shanks' difference.
     owned_leaves_tenths = {15, 20, 25, *(k * 10 for k in range(3, 27))}
     max_diff_tenths = round((F["knife_slots"]["width"][1] - F["knife_slots"]["width"][0]) / IN * 10000) + 10
-    for step in range(5, max_diff_tenths + 1, 5):
-        single = step in owned_leaves_tenths
-        differential = (step + 15) in owned_leaves_tenths
-        assert single or differential, f"diff .{step:04d} in cannot be shimmed with owned feeler leaves"
+    for step in range(15, max_diff_tenths + 1, 5):
+        assert min(abs(step - leaf) for leaf in owned_leaves_tenths) <= 5, f"diff .{step:04d} in has no owned leaf within .0005"

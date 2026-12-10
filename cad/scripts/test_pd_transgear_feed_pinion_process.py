@@ -186,8 +186,8 @@ def test_the_cutter_clears_the_jaws_and_the_centre() -> None:
 
 
 def test_the_probe_body_clears_the_chuck_the_tailstock_and_the_work() -> None:
-    """#4222's WP-500 rule: the stylus out of the body is taken as .80, the
-    body R .83. The BS-0's chuck (taken as Ø5.0, its face flush with the jaw
+    """The WP-500's body (#4213, `_test_probe_body`): R .827, its face 1.358
+    above the ball's centre, 1.258 with the kept clearance. The BS-0's chuck (taken as Ø5.0, its face flush with the jaw
     faces) rises 2.5 over the axis, so every touch beside or over the tips
     keeps the probe's axis more than R in X from the jaw faces; the 1-2-3
     block's top (3 in, under the axis's 3.94) is read with the axis more than

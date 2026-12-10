@@ -371,7 +371,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Mark the blank {{process.cut_off_in:.2dot}} in back from P1 with the calipers. Grip it by the rest of the blank, away from the tip, the mark about .25 in out of the jaws, and saw on the jaws' side of the mark."
+instruction = "Mark the blank {{process.cut_off_in:.2dot}} in back from P1 with the calipers. Grip it by the rest of the blank, away from the tip, the mark about .25 in out of the jaws. While the bit is soft: break the step edge at the flat's end and the flat's long edges outside the shoulders with the needle file, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, the form's edges left sharp (note 2); no burr under the loupe. Then saw on the jaws' side of the mark."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -415,7 +415,7 @@ diagram = { file = "diagrams/trial.svg", alt = "Op 160, to scale: the C360 trial
 instruction = "Mike the trial over two Ø.047 pins in its opposite spaces; look at the inked flank under the loupe. Within the band and no rub marks: go on to Setup 5. Over .2048 at Ø{{process.trial_floor_in:.4dot}}: the form is narrow; saw a new blank (Setup 1). Under .2023: file the form's flanks a little narrower to the print, then Op 140 again and a new trial blank. Rub marks: file that wall's lean deeper, then Op 140 again and a new trial blank."
 inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on the inked flank."
 diagram = { file = "diagrams/pins.svg", alt = "Op 170, to scale: the trial blank with both spaces cut, a Ø.047 pin in each, the micrometer (schematic) over the pins reading .2023–.2048." }
-gauge_checks = "other"
+gauge_checks = [{ gauge = "micrometers", band_mm = [5.13842, 5.20192] }]
 
 [[setups]]
 machine_kind = "other"
