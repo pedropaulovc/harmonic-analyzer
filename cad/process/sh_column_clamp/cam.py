@@ -147,6 +147,11 @@ CENTRE_DRILL = {
 }
 # Jobber drills' point (the shop records give the diameter only).
 DRILL_POINT_DEG = 118.0
+# The calipers' realistic repeatability, ~.001 in (the shop records it in
+# cad/docs/tolerance-gdt-assessment.md's instrument table and
+# cad/config/gauge-choice.toml; common.toml's gauges.calipers records only
+# the .0005 resolution).
+CALIPER_REPEATABILITY_MM = 0.0254
 # A tap file's first motion: G53 G0 to machine Z0, the homed top (as the
 # magnifying clamp's recipe: FluidNC sets an axis's machine position to its
 # homing mpos_mm, default 0, and Z homes up); the owner (Pedro) confirmed
@@ -1278,9 +1283,29 @@ def _back_context(
     station = min(h["station"] for h in g["holes"])
     if p["spacer_block_width_mm"] / 2 >= station - head:
         raise ValueError("the 1-2-3 block reaches the screw heads")
-    if p["screw_length_mm"] >= front_min + pre_min:
+    # The least pair Setup 9 accepts: the thinnest front and a SHORT back at
+    # the window's floor, the screw at its longest (its nominal: ASME
+    # B18.6.3 holds the length to −.06/+0). Its tip must stand under the
+    # back face by the bench check's printed minimum (#4336).
+    screw_tip = (
+        front_min + min(pre_min, p["pre_face_short_min_mm"]) - p["screw_length_mm"]
+    )
+    if screw_tip <= 0:
         raise ValueError(
             "the screws stand out of the back face against the fixed jaw in the least pair"
+        )
+    _agree(plan, "screw_tip_least_pair_mm", screw_tip)
+    # A depth-rod reading seats twice, the beam on the back face and the rod
+    # on the recessed tip: each carries the calipers' repeatability.
+    if p["screw_tip_below_min_mm"] < 2 * CALIPER_REPEATABILITY_MM - 1e-9:
+        raise ValueError(
+            "process.screw_tip_below_min_mm is under the depth reading's two "
+            "seats' caliper repeatability"
+        )
+    if screw_tip < p["screw_tip_below_min_mm"]:
+        raise ValueError(
+            f"the least pair's screw tip, {screw_tip:.3f} under the back face, is under "
+            "process.screw_tip_below_min_mm"
         )
     _agree(
         plan, "pair_jaw_span_mm", front_depth + pre_depth + p["spacer_block_length_mm"]
