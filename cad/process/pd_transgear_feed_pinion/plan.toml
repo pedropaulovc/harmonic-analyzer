@@ -551,7 +551,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Raise; over the tips, `G0 Y0`. Touch the crest downward: `G10 L20 P1 Z<half of D>` (half of D, the crest over the axis): Z0 on the axis. Raise; `G91 G0 X{{process.check_dx_in:.4dot}}`, `G90`, `G0 Y{{process.block_y_in:.4dot}}`: the ball .15 behind the step, {{process.block_off_in:.2dot}} off the axis. Stand the 1-2-3 block on end under it, 3 in tall, its 2 in side along X; the place on Z of the top's middle (Reading a size, a face's place): write it as K. Raise; leave the block where it stands."
+instruction = "Raise; over the tips, `G0 Y0`; note the DRO X. Touch the crest downward: `G10 L20 P1 Z<half of D>` (half of D, the crest over the axis): Z0 on the axis. Back over the work: `G0 X<the noted X + {{process.check_dx_in:.4dot}}> Y{{process.block_y_in:.4dot}}`: the ball .15 behind the step, {{process.block_off_in:.2dot}} off the axis. The 1-2-3 block on end under it (3 in tall, 2 in along X); the place on Z of the top's middle (Reading a size, a face's place): write it as K. Raise; the block stays."
 
 [[setups.operations]]
 speed_kind = "other"

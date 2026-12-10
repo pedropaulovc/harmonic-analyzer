@@ -737,7 +737,7 @@ instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool:
 
 [[setups.operations]]
 instruction = "`G54` X0: 3D probe toward −X on the top face, {{process.probe_face_z_in:.2dot}} above the axis (clear of the spigot and the tailstock centre)."
-instruction_detailed = "MDI `G54 G0 Y0`; Z up to `Z1.0000` (clear over the head), X right until the ball stands about .15 right of the top face, then Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571), L written in Setup 3. Jog X right .2 and Z up clear."
+instruction_detailed = "MDI `G54 G0 Y0`; X right until the ball stands about .15 right of the top face, then Z down to `Z1.0000` (clear over the head) and to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571), L written in Setup 3. Jog X right .2 and Z up clear."
 
 [[setups.operations]]
 fluid = "mill"
@@ -1157,12 +1157,12 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_
 
 [[setups.operations]]
 instruction = "3D probe in. `G54` Y0, Z0 on the body about .75 toward the foot from the cone axis (between the pads and the foot face, the probe's body clear of the sleeve); `G54` X0 on the top face as in Setup 4, the sleeve level."
-instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball .40 above the axis about .75 left of the pads' axis: Y0 midway between the body's two sides as Reading a size says, from −Y first, Z up, across and down between them; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). Then Z up to `Z1.0000` (clear over the level sleeve), X right until the ball stands about .15 right of the top face, Z down to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571); X right .2, Z up clear."
+instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball .40 above the axis about .75 left of the pads' axis: Y0 midway between the body's two sides as Reading a size says, from −Y first, Z up, across and down between them; Z up, over Y0 on the body's top, `G10 L20 P1 Z<Db/2>` (Db the body reading, Setup 3). Then `G0 Y0`, X right until the ball stands about .15 right of the top face; Z down to `Z1.0000` (clear over the level sleeve) and to `Z.7000`; touch toward −X: `G10 L20 P1 X<L − 1.500 + .0571>` (length L − cone axis height 1.500 + probe radius .0571); X right .2, Z up clear."
 
 [[setups.operations]]
 instruction = "Sleeve upright: 30 more crank turns the same way to the same hole; then the jack set back under the sleeve's N end, run up to touch. At X+{{process.separation_aim_in:.3dot}} the place of the sleeve's −Y side (Reading a size; Op 610's Y0 kept) at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}. Lower the jack, move the crank one hole of the 15-hole circle toward the places agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and read both again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
 inspection = "The two places within {{process.upright_tol_in:.3dot}} of each other."
-gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.1524 }]
+gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.1016 }]
 
 [[setups.operations]]
 fluid = "mill"
@@ -1224,7 +1224,7 @@ uses = ["probe", "jack"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 12.0247 }
-holding = "Unchanged from Setup 11."
+holding = "As Setup 11, the jack moved to under the body {{process.jack_from_top_in:.2dot}} from the top face (Op 670)."
 datum = "`G54` as Setup 11."
 envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold2_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.dh12_top_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", 21.006], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"

@@ -543,7 +543,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`, no Measure tool). The ball over the leaves' crest, between their faces; touch downward: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). `G0 Z.5000`. Jog it over the pivot, .10 from the leaves; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch the leaves' tail-side corner toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (tail-side face .0000 + probe radius .0571 − on a corner, not a face, {{process.probe_edge_lead_in:.4dot}}): X0 the tail-side face. `G0 Z.5000`; console `G49`."
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`, no Measure tool). Ball over the leaves' crest, between their faces, touching down: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). Jog X, Y over the pivot, .10 from the leaves; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch the leaves' tail-side corner toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (tail-side face .0000 + probe radius .0571 − on a corner, not a face, {{process.probe_edge_lead_in:.4dot}}): X0 the tail-side face. `G0 Z.5000`; console `G49`."
 diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the leaves' tail-side corner, which it meets .0346 under its centre, .0116 short of a face's .0571; its bottom {{process.probe_over_axis_in:.2dot}} over the axis above the pivot; X0 the tail-side face; the 3-jaw 1.20 behind it, out of the picture." }
 
 [[setups.operations]]

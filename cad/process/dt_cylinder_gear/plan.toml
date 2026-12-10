@@ -830,21 +830,21 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). X0: jog the ball, by eye, into the gap between the jaw fronts and blank 1, about .10 short of its back face, {{process.probe_y_back_face_in:.2dot}} out toward you and {{process.probe_over_axis_in:.2dot}} above the axis (on the face, the body over the rims). `G91 G38.2 X.3000 F1.18`, `G90`, `G10 L20 P1 X{{process.probe_x_set_in:.4dot}}`. Out: `G91 G0 X-.1000`, `G0 Y-{{process.probe_out_in:.4dot}}`, `G90`: the ball outside the rims."
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). X0: jog the ball, by eye, into the gap between the jaw fronts and blank 1, about .10 short of its back face, {{process.probe_y_back_face_in:.2dot}} out toward you and {{process.probe_over_axis_in:.2dot}} above the axis (on the face, the body over the rims). Touch toward +X: `G10 L20 P1 X{{process.probe_x_set_in:.4dot}}` (Zeroing). Out: `G91 G0 X-.1000`, `G0 Y-{{process.probe_out_in:.4dot}}`, `G90`: the ball outside the rims."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Both sides of blank 1 at the ball's height, the DRO Y written at each touch. `G0 X{{process.probe_x_near_in:.4dot}}` (over blank 1's rim): `G91 G38.2 Y.9500 F1.18`, `G90`; `G91 G0 Y-.1000`, `G0 Z1.0000`, `G0 Y{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`; `G91 G38.2 Y-.8000 F1.18`, `G90`; `G91 G0 Y.1000`, `G90`. A1 = half the sum of the two: blank 1's midpoint."
+instruction = "Blank 1's middle in Y at the ball's height. `G0 X{{process.probe_x_near_in:.4dot}}` (over blank 1's rim): the places of its two sides (Reading a size, a face's place each, the frame kept), toward +Y first; to cross: `G91 G0 Y-.1000`, `G0 Z1.0000`, `G0 Y{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`; after the second, `G91 G0 Y.1000`, `G90`. A1 = half the sum of the two places."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Blank 10 the same, from its far side: `G0 X{{process.probe_x_far_in:.4dot}}`; `G91 G38.2 Y-.3000 F1.18`, `G90`; `G91 G0 Y.1000`, `G0 Z1.0000`, `G0 Y-{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`; `G91 G38.2 Y.9500 F1.18`, `G90`: A10 = half the sum. Whatever the Check, out first: `G91 G0 Y-.3000`, `G90`. A1 and A10 agreed: `G10 L20 P1 Y<the DRO Y − A10>` (+ the DRO Y, the ball now; − A10, blank 10's midpoint): Y0 on the gang's axis."
+instruction = "Blank 10 the same, from its far side: `G0 X{{process.probe_x_far_in:.4dot}}`; its two places, toward −Y first; to cross: `G91 G0 Y.1000`, `G0 Z1.0000`, `G0 Y-{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`: A10 = half their sum. Whatever the Check, out first: `G91 G0 Y-.3000`, `G90`. A1 and A10 agreed: `G10 L20 P1 Y<the DRO Y − A10>` (+ the DRO Y, the ball now; − A10, blank 10's midpoint): Y0 on the gang's axis."
 inspection = "A1 and A10 (midpoints: true at any ball height) agree within {{process.axis_agree_in:.4dot}}: the gang's axis runs along X. Not: slacken the tailstock's bolts, tap it over in Y to bring A10 toward A1 by their difference, tighten; the op before and this one again."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0127 }]
 
@@ -853,14 +853,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); `G91 G38.2 Z-.4000 F1.18`, `G90`, `G10 L20 P1 Z<half blank 5's tips (card)>`: Z0 the axis. `G0 Z3.0000`."
+instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); touch it downward: `G10 L20 P1 Z<half blank 5's tips (card)>` (Zeroing): Z0 the axis. `G0 X{{process.x_touch_in:.4dot}} Y0`; `G0 Z3.0000`."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "`G0 X{{process.block_x_in:.4dot}} Y{{process.block_mid_y_in:.4dot}}`; the 4.000 gauge block on end under the ball, wide faces toward you, 1.0 clear of the tailstock. `G0 Z.2000`; `G91 G38.2 Z-.3000 F1.18`, `G90`: write Zb (DRO Z) and Xb (machine X, CNCjs MPos). Its face: `G91 G0 Z.2000`, `G0 Y-.4000`, `G0 Z-.5500`, `G90`; `G91 G38.2 Y.4000 F1.18`, `G90`: Ye = machine Y + probe radius .0571. `G91 G0 Y-.1000`, `G90`; `G0 Z3.0000`; probe out. The block stays, a rag over it."
+instruction = "`G0 X{{process.block_x_in:.4dot}} Y{{process.block_mid_y_in:.4dot}}`; the 4.000 gauge block on end under the ball, wide faces toward you, 1.0 clear of the tailstock; Xb: machine X (CNCjs MPos). `G0 Z.2000`; the block top's place on Z (Reading a size; Z0 kept): Zb. `G0 X{{process.block_x_in:.4dot}} Y<{{process.block_mid_y_in:.4dot}} − .4000>`, `G0 Z<Zb − .3500>`; the face's place on Y toward +Y, plus MPos Y less DRO Y: Ye, machine Y. `G91 G0 Y-.1000`, `G90`; `G0 Z3.0000`; probe out. The block stays, a rag over it."
 diagram = { file = "diagrams/zero.svg", alt = "To scale, from the tail end: the probe's ball on the top of the 4.000 gauge block standing on end on the table in front of the gang (Zb)." }
 
 [[setups.operations]]
@@ -877,7 +877,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z for the cutter. Jog Z up until the cutter stands well clear of the rims and the block. `G53 G0 X<Xb> Y<Ye − .8000>`: the cutter's centre .80 beyond the block's face toward you, its teeth over the block's top and its nut clear of it; the rag off. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`. `G0 Z1.0000`; the rag back over the block."
+instruction = "Z for the cutter. Jog Z up until the cutter stands well clear of the rims and the block. `G53 G0 X<Xb> Y<Ye − .8000>`: the cutter's centre .80 past the block's face, its teeth over its top, its nut clear; the rag off. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`. `G0 Z1.0000`; the rag back over the block."
 
 [[setups.operations]]
 speed_kind = "other"

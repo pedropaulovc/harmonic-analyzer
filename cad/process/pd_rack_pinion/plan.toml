@@ -508,7 +508,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0, the tailstock still back. 3D probe in (console `M6 T99`). The ball .05–.10 past the outer disc's tail-side face, at the axis by eye, its centre about 1.1 over the axis by eye (between the washer and the rims; under .80 the probe's body meets the blank): touch toward −X, `G10 L20 P1 X<t + .0571>` (disc t + probe radius .0571). Raise; probe out. Bring the tailstock's centre into the arbor's end, snug, lock it."
+instruction = "X0, the tailstock still back. 3D probe in (console `M6 T99`). The ball .20–.25 off the outer disc's tail-side face, at the axis by eye, its centre about 1.1 over the axis by eye (between the washer and the rims; under .80 the probe's body meets the blank): touch toward −X, `G10 L20 P1 X<t + .0571>` (disc t + probe radius .0571). Raise; probe out. Bring the tailstock's centre into the arbor's end, snug, lock it."
 
 [[setups.operations]]
 speed_kind = "other"

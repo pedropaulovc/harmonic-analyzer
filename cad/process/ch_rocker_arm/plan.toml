@@ -576,8 +576,8 @@ instruction = "Turn the arm over (strap face 2 up, end G down in the gap), the s
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Tram the arm: 3D probe on the strap's back (concave) edge, toward −Y, at X −4.5000, then at X +4.5000 (2.0 clear of each clamp). At each: first the ball down on the strap's top there, note DRO Z; raise, back .20 off the edge, Z to that − .1100 (the ball's centre at mid-thickness); touch, read Y." },
-  { kind = "check", text = "The two readings within .002 of each other." },
+  { kind = "action", text = "Tram the arm: 3D probe on the strap's back (concave) edge at X −4.5000, then at X +4.5000 (2.0 clear of each clamp). At each: the strap top's place on Z there (Reading a size, a face's place; Z0 kept); X and Y back to the station, .20 off the edge, Z to that − .1100 (the ball's centre at mid-thickness); the edge's place on Y, toward −Y (Y0 kept)." },
+  { kind = "check", text = "The two places within .002 of each other." },
   { kind = "stop", text = "Not: tap the high end round about the hub, X0 Y0 again on the hub and read both again." },
 ]
 
@@ -645,8 +645,8 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "First arm only, at the file's end, still clamped, spindle stopped: the 3D probe for the #47, into the F bore, its ball's centre .10 under the hub's top; touch +X, −X, +Y and −Y, reading the `G54` DRO at each." },
-  { kind = "check", text = "Offset √(dX² + dY²) (dX, dY: pair means) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (span + twice {{process.probe_radius_mm:in.4dot}}) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
+  { kind = "action", text = "First arm only, at the file's end, still clamped, spindle off: 3D probe for the #47, its ball's centre .10 down the F bore; the places of its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
+  { kind = "check", text = "Offset √(dX² + dY²) (dX, dY: the pairs' means) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (the X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Either out: before the next arm, re-find X0 Y0 on the hub and reread the bore. Still out: Ø under alone, hand-turn the F drill through and reread; else the arm is scrap: log the readings." },
 ]
 

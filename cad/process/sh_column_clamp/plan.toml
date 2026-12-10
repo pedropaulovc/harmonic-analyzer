@@ -529,7 +529,7 @@ instruction = "If the leaf enters, snug or tight: loosen the vise to snug, tap t
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the left and right faces, then on the fixed jaw 1.50 left of the blank."
-instruction_detailed = "Calipers: the first blank's width across the gripped faces. 3D probe, ball .10 below the sawn top: the LEFT face toward +X, `G10 L20 P1 X0`; the RIGHT face toward −X, `G10 L20 P1 X<half the DRO X reading>`. Raise Z; MDI `G0 X-1.8750` (the ball 1.50 left of the blank, the probe's body clear of it). Ball .10 below the jaw top, the fixed jaw's face toward +Y: `G10 L20 P1 Y<half the width − .0571>` (half the width − probe radius .0571); for .750, `G10 L20 P1 Y.3179` (half width .3750 − probe radius .0571)."
+instruction_detailed = "Calipers: the first blank's width across the gripped faces. 3D probe, ball .10 below the sawn top: X0 midway between the LEFT and RIGHT faces as Reading a size says, the LEFT first. Raise Z; MDI `G0 X-1.8750` (the ball 1.50 left of the blank, the probe's body clear of it). Ball .10 below the jaw top, the fixed jaw's face toward +Y: `G10 L20 P1 Y<half the width − .0571>` (half the width − probe radius .0571; Zeroing); for .750, `G10 L20 P1 Y.3179` (half width .3750 − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced first end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."

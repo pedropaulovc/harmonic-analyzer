@@ -590,7 +590,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). The ball beside the grip's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (rule; nearer, its body meets the chuck), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (grip to axis −{{process.grip_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}): Y0 on the axis. Raise clear; `G0 Y0`; touch the crest downward: `G10 L20 P1 Z0`."
+instruction = "3D probe in (console `M6 T99`). The ball beside the grip's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (rule; nearer, its body meets the chuck), level with the axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (grip to axis −{{process.grip_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}): Y0 on the axis. Raise clear; `G0 Y0`; touch the crest downward: `G10 L20 P1 Z0` (Zeroing); X and Y back over the work (jog X over the crest, `G0 Y0`)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -606,7 +606,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. From `G0 Z{{process.probe_clear_z_in:.4dot}}`, the ball at Y0 .08 past the chamfered face, `G0 Z{{process.x0_probe_z_in:.4dot}}` (its centre {{process.x0_touch_rise_in:.3dot}} over the cutter's height, over the nut): touch the chamfered face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} + face lean {{process.x_probe_lean_in:.4dot}} − the face's drift up {{process.x0_drift_in:.4dot}}). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: touch the rim's top downward, DRO Z: R. `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X3.0000 Y0`: touch the block's top downward, DRO Z: K. Raise; probe out."
+instruction = "X0. From `G0 Z{{process.probe_clear_z_in:.4dot}}`, the ball at Y0 .08 past the chamfered face, `G0 Z{{process.x0_probe_z_in:.4dot}}` (its centre {{process.x0_touch_rise_in:.3dot}} over the cutter's height, over the nut): touch the chamfered face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} + face lean {{process.x_probe_lean_in:.4dot}} − the face's drift up {{process.x0_drift_in:.4dot}}). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: the rim top's place on Z (Reading a size; Z0 kept): R. `G0 X3.0000 Y0` (X, Y first): the block top's place on Z the same way: K. probe out."
 
 [[setups.operations]]
 speed_kind = "other"

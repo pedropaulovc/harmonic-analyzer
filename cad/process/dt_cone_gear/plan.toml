@@ -1030,14 +1030,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 and the crest. 3D probe in (console `M6 T99`). The ball beside the gear's outside, operator's side, at the axis's height, about .15 behind the free face by eye (1.10 off the jaw faces); touch toward +Y: `G10 L20 P1 Y<−D/2 − {{process.probe_radius_mm:in.4dot}}>` (−D/2 − probe radius {{process.probe_radius_mm:in.4dot}}); Y0 on the axis. Raise; `G0 Y0`; touch the crest downward: DRO Z, R."
+instruction = "Y0 and the crest. 3D probe in (console `M6 T99`). The ball beside the gear's outside, operator's side, at the axis's height, about .15 behind the free face by eye (1.10 off the jaw faces); touch toward +Y: `G10 L20 P1 Y<−D/2 − {{process.probe_radius_mm:in.4dot}}>` (−D/2 − probe radius {{process.probe_radius_mm:in.4dot}}); Y0 on the axis. Raise; `G0 Y0`; the crest's place on Z (Reading a size, a face's place; Z0 kept): R."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0 and the block. Raise; `G0 Y-.0900`; the ball .10 in front of the free face, `G0 Z<R − D/2 − .0600>` (centre at the axis); touch toward −X, on the face's ring outside the bore: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}` (free face .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.0000`, `G90`. Over the 1-2-3 block, touch its top: DRO Z, K. A = R − K − D/2. Probe out; console `G49`."
+instruction = "X0 and the block. X and Y first: `G0 Y-.0900`, the ball .10 in front of the free face (jog X); then `G0 Z<R − D/2 − .0600>` (centre at the axis); touch toward −X, on the face's ring outside the bore: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}` (free face .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.0000`, `G90`. Over the 1-2-3 block, its top's place on Z the same way: K. A = R − K − D/2. Probe out; console `G49`."
 diagram = { file = "diagrams/probe.svg", alt = "To scale, from above: the probe's ball on the gear's free face, .09 to the operator's side of the axis; the probe's body (R .83) dashed, .48 clear of the jaw faces 1.25 behind X0, the free face." }
 
 [[setups.operations]]
@@ -1274,14 +1274,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "The axis's line, the arbor bare. Mike the Ø.220 pilot: P. 3D probe in (console `M6 T99`). The ball beside the pilot's middle (S + .33 from the jaw faces), operator's side, at the axis's height by eye; touch toward +Y: `G10 L20 P1 Y<−P/2 − {{process.probe_radius_mm:in.4dot}}>` (−P/2 − probe radius {{process.probe_radius_mm:in.4dot}}); Y0 on the axis. Raise; `G0 Y0`; touch the pilot's crest downward: DRO Z, R."
+instruction = "The axis's line, the arbor bare. Mike the Ø.220 pilot: P. 3D probe in (console `M6 T99`). The ball beside the pilot's middle (S + .33 from the jaw faces), operator's side, at the axis's height by eye; touch toward +Y: `G10 L20 P1 Y<−P/2 − {{process.probe_radius_mm:in.4dot}}>` (−P/2 − probe radius {{process.probe_radius_mm:in.4dot}}); Y0 on the axis. Raise; `G0 Y0`; the pilot crest's place on Z (Reading a size, a face's place; Z0 kept): R."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0 and the block. Raise; the ball .10 past the arbor's end, `G0 Z<R − P/2 − .0600>` (centre at the axis); touch toward −X, on the end: `G10 L20 P1 X<J − S − .2934 + {{process.probe_radius_mm:in.4dot}}>` (the end J − S past the shoulder − width .2934 + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.0000`, `G90`. Over the 1-2-3 block, touch its top: DRO Z, K. A = R − K − P/2. Probe out; console `G49`."
+instruction = "X0 and the block. X and Y first: the ball .10 past the arbor's end (jog X, `G0 Y0`); then `G0 Z<R − P/2 − .0600>` (centre at the axis); touch toward −X, on the end: `G10 L20 P1 X<J − S − .2934 + {{process.probe_radius_mm:in.4dot}}>` (the end J − S past the shoulder − width .2934 + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.0000`, `G90`. Over the 1-2-3 block, its top's place on Z the same way: K. A = R − K − P/2. Probe out; console `G49`."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1378,14 +1378,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "The axis's line. Calipers' jaws from a jaw's face to the arbor's end: J; mike the Ø.275 pilot: P. 3D probe in (console `M6 T99`). The ball beside the pilot's middle (S + .33 from the jaw faces), operator's side, at the axis's height by eye; touch toward +Y: `G10 L20 P1 Y<−P/2 − {{process.probe_radius_mm:in.4dot}}>` (−P/2 − probe radius {{process.probe_radius_mm:in.4dot}}); Y0 on the axis. Raise; `G0 Y0`; touch the pilot's crest downward: DRO Z, R."
+instruction = "The axis's line. Calipers' jaws from a jaw's face to the arbor's end: J; mike the Ø.275 pilot: P. 3D probe in (console `M6 T99`). The ball beside the pilot's middle (S + .33 from the jaw faces), operator's side, at the axis's height by eye; touch toward +Y: `G10 L20 P1 Y<−P/2 − {{process.probe_radius_mm:in.4dot}}>` (−P/2 − probe radius {{process.probe_radius_mm:in.4dot}}); Y0 on the axis. Raise; `G0 Y0`; the pilot crest's place on Z (Reading a size, a face's place; Z0 kept): R."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0 and the block. Raise; `G0 Y-.0700`; the ball .10 past the arbor's end, `G0 Z<R − P/2 − .0600>` (centre at the axis); touch toward −X, on the end's ring outside the centre hole: `G10 L20 P1 X<J − S − .2934 + {{process.probe_radius_mm:in.4dot}}>` (the end J − S past the shoulder − width .2934 + probe radius {{process.probe_radius_mm:in.4dot}}). `G91 G0 X.3000`, `G0 Z1.5000`, `G90`. Raise over the tailstock; on the 1-2-3 block's top: DRO Z, K. A = R − K − P/2. Probe out; console `G49`."
+instruction = "X0 and the block. X and Y first: `G0 Y-.0700`, the ball .10 past the arbor's end (jog X); then `G0 Z<R − P/2 − .0600>` (centre at the axis); touch toward −X, on the end's ring outside the centre hole: `G10 L20 P1 X<J − S − .2934 + {{process.probe_radius_mm:in.4dot}}>` (as Op 520). `G91 G0 X.3000`, `G0 Z1.5000`, `G90`. Over the tailstock, the block top's place on Z the same way: K. A = R − K − P/2. Probe out; console `G49`."
 
 [[setups.operations]]
 speed_kind = "other"
