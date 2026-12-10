@@ -586,7 +586,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Lever indicator's base on the mill's head (it rides Z). Stylus on the grip's operator side at its axis's height, .15 from the jaws, preloaded: zero. `G91 G1 X{{process.check_dx_in:.4dot}} Z{{process.check_dz_in:.4dot}} F5.`, `G90`; read: S. Stylus on the crest .15 from the jaws at its highest (jog Y), preloaded: zero; write the DRO Z. `G91 G0 Z.2000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`; jog Z down, .0001 steps near, to zero again: the rise is the DRO Z less the written one. Base off."
 inspection = "S within {{process.axis_agree_in:.4dot}} (25 divisions): the axis runs along X; else slacken the head's bolts, tap its tail round toward the reading, tighten, again. Rise {{process.check_dz_min_in:.3dot}}–{{process.check_dz_max_in:.3dot}}: {{process.tilt_deg:g}}° within {{process.tilt_tol_deg:g}}°; else unlock the swivel, tap the nose up if low (down if high), lock, again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", offset_band_mm = [-0.0254, 0.0254] }, { gauge = "mill-z-dro", band_mm = [3.4798, 4.0894] }]
 
 [[setups.operations]]
 speed_kind = "other"

@@ -7,7 +7,7 @@
   <rect class="part-kept" x="107.2" y="129.5" width="135" height="141.1"/>
   <rect class="part-kept" x="267.2" y="129.5" width="92.8" height="141.1"/>
   <rect class="part-kept" x="360" y="160" width="12" height="80"/>
-  <rect class="part-kept" x="372" y="150.6" width="228" height="98.8"/>
+  <path class="part-kept" d="M372 150.6L600 150.6L603 163L600 175.3L603 187.7L600 200L603 212.3L600 224.7L603 237L600 249.4L372 249.4Z"/>
   <rect class="part-kept" x="242.2" y="149" width="25" height="102"/>
   <rect class="part-removed" x="242.2" y="129.5" width="25" height="19.5"/>
   <rect class="part-removed" x="242.2" y="251" width="25" height="19.5"/>
@@ -19,4 +19,6 @@
   <line class="datum" x1="360" y1="120" x2="360" y2="96"/>
   <text class="datum-label" x="356" y="90">F</text>
   <text class="label" x="298" y="296">tips</text>
+  <text class="label" x="400" y="116">stud, shortened at the break: its</text>
+  <text class="label" x="400" y="132">Ø{{process.stub_dia_in:.3dot}} stub and the live centre beyond</text>
 </svg>
