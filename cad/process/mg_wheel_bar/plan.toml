@@ -115,12 +115,6 @@ top_width_mm = 21.336
 # sawn left end (the end cuts' beam station).
 left_end_skim_mm = 1.524
 right_end_station_mm = 235.204
-# The length on the work X DRO, the right end touched from the right with the
-# 3D probe: the length band plus its effective radius (cnc.toml
-# cnc.touch-probe; test_traveler_zeroing pins it). cam.py checks them.
-probe_radius_mm = 1.4515
-length_dro_min_mm = 232.5915
-length_dro_max_mm = 237.6715
 # Facing: the 1/2 in carbide end mill (Haas 03-0060, shop
 # endmill-ferrous-1-2-var-4fl), equal levels no deeper than .040 and two
 # equal passes across the 3/8 edge, each 5.0125 mm (.197 in: 9.525 +
@@ -564,8 +558,8 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "File done, still clamped: the length."
-instruction_detailed = "3D probe on the right end, toward −X: the work X DRO reads the length + .0571."
-inspection = "Length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Over: run mg-wheel-bar-04-right again, still clamped, and read again. Under: the bar is scrap (both ends count from the one milled left end)."
+instruction_detailed = "3D probe: the right end's place on X, toward −X (Reading a size, a face's place; X0 kept on the milled left end): the length."
+inspection = "Length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: run mg-wheel-bar-04-right again, still clamped, and read again. Under: the bar is scrap (both ends count from the one milled left end)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 
 [[setups.operations]]

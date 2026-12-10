@@ -135,12 +135,6 @@ left_end_skim_mm = 1.524
 # The right end's finished station from the sawn left end: the skim plus
 # the length (the end cuts' beam station).
 right_end_station_mm = 271.272
-# Op 220's length window on the work X DRO: the length band plus the 3D
-# probe's effective radius (cnc.toml cnc.touch-probe, half its 2.903 mm
-# calibrated tip; test_traveler_zeroing pins it). cam.py checks them.
-probe_radius_mm = 1.4515
-length_dro_min_mm = 270.9455
-length_dro_max_mm = 271.4535
 # Raw tops the to-size faces start from: the thickest bar less the skim
 # taken off its other side. cam.py checks them.
 height_raw_max_mm = 17.8308
@@ -556,8 +550,8 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "File done, still clamped: take the #43 drill out of the spindle (keep it for the next op) and fit the 3D probe; then the length, before tapping. Over: run pd-platen-bottom-guide-05-ends-drill again from its start (set 2800) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again."
-instruction_detailed = "Take the #43 drill out of its collet and keep it for hole 1's station; fit the 3D probe in the spindle. Touch the right end toward −X: the work X DRO reads the length + .0571. Probe out. Over: run pd-platen-bottom-guide-05-ends-drill again from its start (set 2800) and Reset at its `M6 T2` stop; read it again."
-inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Under, or still over after the re-run: scrap it and saw another blank (Setup 1) (both ends and the holes are the program's from one X0)."
+instruction_detailed = "Take the #43 drill out of its collet and keep it for hole 1's station; fit the 3D probe in the spindle. The right end's place on X, toward −X (Reading a size, a face's place; X0 kept): the length. Probe out. Over: run pd-platen-bottom-guide-05-ends-drill again from its start (set 2800) and Reset at its `M6 T2` stop; read it again."
+inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}. Under, or still over after the re-run: scrap it and saw another blank (Setup 1) (both ends and the holes are the program's from one X0)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 
 [[setups.operations]]

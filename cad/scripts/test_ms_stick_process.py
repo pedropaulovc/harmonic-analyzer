@@ -400,19 +400,19 @@ def test_the_outline_diagram_draws_the_posted_entries(ctx) -> None:
         )
 
 
-def test_the_registration_band_is_the_probes_radius() -> None:
-    """Op 290 reads the 3D probe back on the datum end: its console band
-    is the offset Ops 60, 160 and 250 enter, the probe's radius, ±0.025."""
-    radius = PLAN["parameters"]["probe_radius_mm"]
+def test_the_registration_band_straddles_the_datum_end() -> None:
+    """Op 290 reads the datum end's place (Reading a size, latched): X0 is
+    on that face, so its band is 0 ±.001, not the probe's radius the
+    entries of Ops 60, 160 and 250 carry."""
     bands = [
-        check["band_mm"]
+        check["offset_band_mm"]
         for setup in PLAN["setups"]
         for op in setup["operations"]
         if isinstance(op.get("gauge_checks"), list)
         for check in op["gauge_checks"]
         if check["gauge"] == "mill-x-dro"
     ]
-    assert bands == [pytest.approx([radius - 0.025, radius + 0.025])]
+    assert bands == [pytest.approx([-0.0254, 0.0254])]
 
 
 def _model(
@@ -503,7 +503,7 @@ OP_REFERENCES = {
     ("Setup 4 datum", 250): "`G54` X0 on the milled DATUM END",
     ("Setup 4 datum", 260): "ball over the RULED FACE",
     ("Setup 5 inspection", 250): "`G54` X0 on the milled DATUM END",
-    ("Setup 5 inspection", 290): "find the DATUM END",
+    ("Setup 5 inspection", 290): "the DATUM END's place",
     ("Setup 5 inspection", 260): "ball over the RULED FACE",
     ("Setup 5 inspection", 340): "Break the other edges",
 }
