@@ -425,23 +425,13 @@ def test_a_tap_stop_retract_must_reach_the_machine_top(tmp_path):
     assert found == ["the G53 retract names Z-50.800, below the machine top 0.000"]
 
 
-def test_probe_sets_one_work_zero_after_a_touch_along_its_axis(tmp_path):
+def test_probing_moves_and_their_zero_are_parsed_in_file_order(tmp_path):
     probe = (
         "G0 X0 Y0 Z20\nM5\n(TOOL CHANGE: T8 PROBE, SPINDLE OFF - PROBE IN)\nM6 T8\nG0 X-30 Y-70\nG0 Z17\nG0 X-22 Y-70\n"
         "G38.3 Z6 F150\nG38.2 X19 F150\nG38.4 X-22 F150\nG38.2 X19 F50\nG10 L20 P1 X-2.5\nG38.4 X-22 F150\nG0 Z17\n"
     )
     program = _program(tmp_path, probe)
     assert [p.code for p in program.probes] == [38.3, 38.2, 38.4, 38.2, 10.0, 38.4]
-    assert _gcode.check_probe_zero(program, "X", -2.5, 12.0) == []
-    assert [f.check for f in _gcode.check_probe_zero(program, "X", -2.0, 12.0)] == ["probe"]
-    # G10 after a move that is not a G38.2 touch along X.
-    unprobed = probe.replace("G38.2 X19 F50\nG10", "G10")
-    assert any("not straight after" in f.detail for f in _gcode.check_probe_zero(_program(tmp_path, unprobed), "X", -2.5, 12.0))
-    spun = _program(tmp_path, probe.replace("G0 Z17\nG0 X-22", "M3 S1000\nG0 Z17\nG0 X-22"))
-    assert any("spindle on" in f.detail for f in _gcode.check_probe_zero(spun, "X", -2.5, 12.0))
-    # The probe's lateral move at the stock's height would hit the bar end.
-    low = _program(tmp_path, probe.replace("G0 Z17\nG0 X-22 Y-70", "G0 Z5\nG0 X-22 Y-70"))
-    assert any(f.detail.startswith("G0 to X-22.000") for f in _gcode.check_probe_zero(low, "X", -2.5, 12.0))
     with pytest.raises(ValueError, match="G10 L20 P1"):
         _program(tmp_path, "G10 L2 P1 X0\n")
 

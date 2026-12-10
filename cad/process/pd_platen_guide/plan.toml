@@ -607,7 +607,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "File done, still clamped: the length, before tapping. Over: run pd-platen-guide-05-ends-drill again from its start (set 2800) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again."
+instruction = "File done, still clamped: the length, the right end's place on X with the 3D probe, before tapping. Over: run pd-platen-guide-05-ends-drill again from its start (set 2800) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again."
 instruction_detailed = "3D probe: the right end's place on X, toward −X (Reading a size, a face's place; X0 kept): the length. Probe out. Over: run pd-platen-guide-05-ends-drill again from its start (set 2800) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again."
 inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}. Under, or still over after the re-run: scrap it and make another from Setup 1 (both ends and the holes are the program's from one X0)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]

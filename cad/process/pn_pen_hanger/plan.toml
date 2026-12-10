@@ -562,17 +562,17 @@ instruction = "`G54` Y0 fixed-side packing block's inner face (flush with U-guid
 instruction_detailed = "3D probe, ball .10 below the packing block's top and about .6 past the upper flange (clear of the U-guide), on the fixed-side block's inner face toward +Y: `G10 L20 P1 Y-.0571`. Then on lower flange outer face, ball .10 below flange end, toward +X: `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
-instruction = "Read strap rise and upper flange drop on the X DRO: touch the 3D probe toward −X on the strap top end (ball .06 below the strap front, at Y-.2400), then on the upper flange outer face (ball .10 below the flange end, at Y-.2400)."
-inspection = "Rise (top end X less .0571 probe radius, from foot X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper flange drop (top end X less upper flange X) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: do not cut the slots; scrap the hanger and make a new one from Setup 1."
+instruction = "Strap rise and upper flange drop on X: the 3D probe toward −X, the strap top end's place on X (ball .06 below the strap front, at Y-.2400), then the upper flange outer face's place on X (ball .10 below the flange end, at Y-.2400) (Reading a size, a face's place; X0 kept)."
+inspection = "Rise (the top end's place, from foot X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper flange drop (the top end's place less the upper flange's) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: do not cut the slots; scrap the hanger and make a new one from Setup 1."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.foot_rise_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.guide_plates_upper_drop_band_mm}}" },
 ]
 
 [[setups.operations]]
-instruction = "`G54` Z0 the flanges' far ends: 3D probe, its ball over the middle of each flange end in turn (clear of the packing blocks); set Z0 on the higher one."
-instruction_detailed = "3D probe, ball over the middle of the lower flange end (note machine Z), then of the upper flange end (note Z). On the higher one: `G10 L20 P1 Z0`."
-inspection = "The two noted flange heights differ by .008 at most (inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}). Over .008: do not cut the slots; scrap the hanger and make a new one from Setup 1."
+instruction = "`G54` Z0 the flanges' far ends: 3D probe, its ball over the middle of each flange end in turn (clear of the packing blocks); Z0 on the higher one."
+instruction_detailed = "3D probe, ball over the middle of the lower flange end: Z0 there by Z zero + setter reference, as Zeroing says. Then X and Y over the middle of the upper flange end: Z zero + setter reference there too, and its place on Z reckoned as Reading a size says ((last − first) ÷ 25.4 from the `G54` Z in Status before and after). Above 0: that Z0 stands. 0 or below: put Z0 back on the lower end as Reading a size says."
+inspection = "That place within ±.008 of 0 (inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}). Over .008: do not cut the slots; scrap the hanger and make a new one from Setup 1."
 gauge_checks = [{ gauge = "mill-z-dro", band_width_mm = 0.2032 }]
 
 [[setups.operations]]

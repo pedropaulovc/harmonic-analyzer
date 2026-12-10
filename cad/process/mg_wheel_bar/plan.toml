@@ -560,7 +560,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "File done, still clamped: the length."
+instruction = "File done, still clamped: the length, the right end's place on X with the 3D probe."
 instruction_detailed = "3D probe: the right end's place on X, toward −X (Reading a size, a face's place; X0 kept on the milled left end): the length."
 inspection = "Length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: run mg-wheel-bar-04-right again, still clamped, and read again. Under: the bar is scrap (both ends count from the one milled left end)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]

@@ -24,10 +24,10 @@ standing page:
 - no Z zero set by a hand touch (a tool dragged on a feeler leaf or a gauge
   block), unless kept for a named reason in :data:`KEEP_HAND_Z` (the probe
   cannot reach there), and no plate or puck on the work;
-- every ``G38.2`` a plan still prints (until #4253 converts them) is
-  incremental (``G91`` right before
-  it), back to ``G90`` right after, at the calibration feed, with no ``P``
-  word (FluidNC applies it raw in millimetres, with no tool length offset);
+- no ``G38`` (a stop-based touch) and no two-touch midpoint read where the
+  probe stopped (``half the DRO``, two readings ``equal and opposite``, a
+  ``standing Z touch``): the standing page's Reading a size and Z zero +
+  setter reference read on the latched trigger (#4253);
 - the probe radius the standing page and the plans print is the inventory's,
   in inches to four places.
 """
@@ -53,9 +53,13 @@ HAND_TOUCH = re.compile(r"\bfeeler\b|\bleaf\b|\bdrag(?:s|ging)?\b", re.IGNORECAS
 Z_SET = re.compile(r"G10 L20 P1 Z(?!<the DRO Z)")
 # A plate or puck on the work: a plan never zeroes on one (the 3D probe does).
 PLATE_ON_WORK = re.compile(r"\b(?:Z|touch) plate\b|\bpuck\b|\bZ<T\b", re.IGNORECASE)
-# The standing touch: `G91 G38.2 <axis><travel> F<feed>`, then `G90`.
+# A stop-based touch or a reading taken where the probe stopped (#4253).
 G38 = re.compile(r"G38\.\d")
-TOUCH = re.compile(r"`G91 G38\.2 ([XYZ])(-?\.\d{4}) F(\d+\.\d\d?)`, `G90`")
+STOP_READ = re.compile(
+    r"\bhalf (?:the|that|of the) (?:DRO|reading)|\bequal and opposite\b|\bstanding Z touch\b"
+    r"|\baverage (?:the two |[XYZ] )?(?:DRO )?(?:[XYZ] )?readings?\b",
+    re.IGNORECASE,
+)
 # A probe offset printed as a value: G10 L20 P1 X-.0571.
 RADIUS_WORD = re.compile(r"G10 L20 P1 [XY]([−-]?\.\d{4})\b")
 
@@ -167,10 +171,6 @@ def probe_radius_in() -> str:
     return f"{probe()['effective_tip_dia_mm'] / 2 / IN:.4f}".removeprefix("0")
 
 
-def touch_feed_in() -> float:
-    return round(probe()["touch_feed_mm_min"] / IN, 2)
-
-
 def standing_texts() -> Iterator[tuple[str, str]]:
     path = _process_plans.SHOP_DIR / "standing.toml"
     yield from printed(tomllib.loads(path.read_text(encoding="utf-8")), "standing")
@@ -194,7 +194,7 @@ def findings(
     texts: list[tuple[str, str]], keep_finder: dict[str, str], keep_hand_z: dict[str, str], plan: bool = True
 ) -> list[str]:
     found = []
-    radius, feed = probe_radius_in(), touch_feed_in()
+    radius = probe_radius_in()
     for where, text in texts:
         bare = _kept(text, keep_finder)
         found += [f"{where}: …{bare[max(0, m.start() - 30):m.end() + 30]}… (the 3D probe)" for m in EDGE_FINDER.finditer(bare)]
@@ -203,12 +203,8 @@ def findings(
             found.append(f"{where}: a Z zero set at a hand touch (the 3D probe): …{bare[:120]}…")
         if plan:
             found += [f"{where}: …{m[0]}… (only the 3D probe sets a zero on the work)" for m in PLATE_ON_WORK.finditer(text)]
-        touches = list(TOUCH.finditer(text))
-        if len(G38.findall(text)) != len(touches):
-            found.append(f"{where}: a G38 that is not `G91 G38.2 <axis><travel> F<feed>`, `G90`")
-        for m in touches:
-            if float(m[3]) != feed:
-                found.append(f"{where}: {m[0]} touches at F{m[3]}, not the calibration feed F{feed}")
+            found += [f"{where}: …{m[0]}… (read on the latched trigger: Reading a size, Z zero + setter reference)" for m in G38.finditer(text)]
+            found += [f"{where}: …{m[0]}… (read on the latched trigger: Reading a size)" for m in STOP_READ.finditer(text)]
         bare = _kept(text, keep_finder)
         # A probe offset within .003 of the radius that is not it (a
         # stale calibration), the bare ball's radius, or the .200 edge
@@ -232,8 +228,6 @@ RAISE = re.compile(r"\braise\b|\bZ up\b|\bup clear\b|\bprobe out\b|\bclear of th
 # its touches: its sentence counts as one side touch.
 READING = re.compile(r"\bReading a size\b")
 SENTENCE_END = re.compile(r"\.(?:\s|$)")
-# A rapid to a bore's centre keeps the ball inside the bore it touched.
-RAPID_INSIDE = ("MDI `G0 X<half that reading>`", "MDI `G0 Y<half that reading>`")
 
 
 def unraised_rapids(stem: str) -> list[str]:
@@ -247,7 +241,7 @@ def unraised_rapids(stem: str) -> list[str]:
             for m in RAPID_XY.finditer(text):
                 beside = _beside(beside, text[pos:m.start()])
                 pos = m.end()
-                if beside and not text.startswith(RAPID_INSIDE, m.start()):
+                if beside:
                     found.append(f"{stem} Setup {si} op {oi}: {text[max(0, m.start() - 60):m.end()]}… (raise Z first)")
                 beside = False
             beside = _beside(beside, text[pos:])
@@ -370,8 +364,11 @@ def test_plan_probe_radii_are_the_inventory_radius() -> None:
         "Z plate on the plate's top, clip on T1: `G10 L20 P1 Z<T>`.",
         "The puck on the table: `G10 L20 P1 Z.5000`.",
         "3D probe on the face: `G38.2 X.2000 F3.0`, `G10 L20 P1 X-.0571`.",
-        "3D probe on the face: `G91 G38.2 X.2000 F6.0`, `G90`, `G10 L20 P1 X-.0571`.",
-        "3D probe on the face: `G91 G38.2 Z-.4000 F3.0 P.5000`, `G90`.",
+        "3D probe on the face: `G91 G38.2 X.2000 F1.18`, `G90`, `G10 L20 P1 X-.0571`.",
+        "Touch: `G10 L20 P1 X0`; on the right side toward −X, `G10 L20 P1 X<half the DRO X reading>`.",
+        "Touch both sides again at that Z: the two DRO X readings are equal and opposite within .0010.",
+        "MDI `G0 X1.0000 Y0`. The standing Z touch: `G10 L20 P1 Z0`.",
+        "Probe its −Y and +Y sides past the jaws and average the two DRO Y readings.",
         "3D probe on the face from the left: `G10 L20 P1 X-.0550`.",
         "3D probe on the face from the left: `G10 L20 P1 X-.0626`.",
         "3D probe on the face from the left: `G10 L20 P1 X-.1000`.",
@@ -388,7 +385,7 @@ def test_hand_zeroing_and_a_stray_touch_are_caught(text: str) -> None:
         "3D probe, ball over the plate's top: `G10 L20 P1 Z0`.",
         "3D probe, ball over the table: `G10 L20 P1 Z.5000`.",
         "With the axes stopped, `G10 L20 P1 Z<the DRO Z + .0020>` lowers Z0 .0020; the .002 leaf then slides.",
-        "Touch: `G91 G38.2 Y-.2000 F1.18`, `G90`; on the right side read X, `G10 L20 P1 X<half that reading>`.",
+        "3D probe: X0 midway between the walls as Reading a size says, toward −X first; `G0 X0`.",
     ],
 )
 def test_probe_zeroing_passes(text: str) -> None:
