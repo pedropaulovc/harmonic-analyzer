@@ -1366,7 +1366,7 @@ inspection = "Cross hole Ø{{cad.cross_hole_dia_min_in:.3dot}}–{{cad.cross_hol
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.cross_hole_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If the GO does not pass: T2 still in, MDI `G0 X{{process.cross_x_mm:in.4dot}} Y0 Z.0394`, `M3 S1000`, `G1 Z{{process.cross_drill_tip_mm:in.4dot}} F{{process.drill_9_feed_per_min_mm:in.1f}}`, `G0 Z.3937`, `M5`; spindle off at its switch, stopped; gauge again. Still tight, or the NO-GO enters: the shaft is scrap; start again from Setup 1."
+instruction = "If the GO does not pass: T2 still in, MDI `G0 X{{process.cross_x_mm:in.4dot}} Y0 Z.0394`, `M3 S1000`; spindle on at its switch, set 1000, hands clear; `G1 Z{{process.cross_drill_tip_mm:in.4dot}} F{{process.drill_9_feed_per_min_mm:in.1f}}`, `G0 Z.3937`, `M5`; spindle off at its switch, stopped; gauge again. Still tight, or the NO-GO enters: the shaft is scrap; start again from Setup 1."
 
 [[setups]]
 machine_kind = "other"

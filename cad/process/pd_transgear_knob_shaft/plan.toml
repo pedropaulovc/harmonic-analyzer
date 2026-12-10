@@ -788,7 +788,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off at its switch, stopped: the 7/8 stub arbor in the 3/4 R8 collet, the #7 cutter on it between its spacers, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
+instruction = "Spindle row first. The 7/8 stub arbor in the 3/4 R8 collet, the #7 cutter on it between its spacers, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less (25 divisions). If over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -1118,7 +1118,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off at its switch, stopped: the #7 cutter on the stub arbor as Setup 4, teeth leaning clockwise seen from above. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
+instruction = "Spindle row first. The #7 cutter on the stub arbor as Setup 4, teeth leaning clockwise seen from above. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less (25 divisions). If over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 

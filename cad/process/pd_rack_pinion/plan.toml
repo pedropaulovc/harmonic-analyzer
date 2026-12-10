@@ -579,7 +579,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-rack-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass; each run ends with the cutter at Y{{process.y_index_in:.4dot}}, clear of the outside, and the spindle stopped. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}: calipers' knife edges over 17 teeth, square to the teeth, rocked for the least reading: W."
+instruction = "Run pd-rack-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass; each run ends with the cutter at Y{{process.y_index_in:.4dot}}, clear of the outside: spindle off at its switch, stopped. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space; hands clear, spindle on (set {{process.cutter_rpm:g}}), run it again. After space {{process.span_stop_space:g}}: calipers' knife edges over 17 teeth, square to the teeth, rocked for the least reading: W."
 inspection = "Acceptance, the depth {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} from Ø{{process.od_nominal_in:.4dot}}: each finish pass with the Y DRO at Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} (aim Y{{process.plunge_in:.4dot}}). Outside it: stop; Op 270. Reference check only (the span is REF on the drawing), W after space 18: {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}, carry on to space 150; out of it, Op 270."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = "{{cad.tips_plunge_band_mm}}" }, { gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 15-hole circle with the sector arms taking in 5 holes: the pin moves from the first arm's hole to the second's, 4 spaces, then the arms are swung on." }
@@ -599,7 +599,7 @@ speed_kind = "other"
 tool = "pin-gauges"
 drilling = "none"
 sizing = "other"
-instruction = "After the last space, spindle stopped, the cutter clear. The .040 pin laid in the top space along the teeth; lever indicator on its base on the table, stylus on the pin's top: zero it. Index 12 spaces (13 every other time: 12, 13, 12 …), the pin in the top space each time, and read: 12 readings round the blank."
+instruction = "After the last space, the cutter clear. The .040 pin laid in the top space along the teeth; lever indicator on its base on the table, stylus on the pin's top: zero it. Index 12 spaces (13 every other time: 12, 13, 12 …), the pin in the top space each time, and read: 12 readings round the blank."
 inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or less ({{cad.tips_runout_max_mm:.3f}} mm on the indicator). Over: scrap; make another from Setup 1, then Setup 3 from Op 160, indicating the outside first."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 

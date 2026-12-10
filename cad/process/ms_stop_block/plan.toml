@@ -535,7 +535,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Gauge the 1/8 in end mill by what it cuts (three flutes cannot be miked across): spindle stopped, set 2800; plunge it .050 into the waste end by the fixed jaw, which ms-stop-block-06-locating-end or ms-stop-block-07-far-end faces off. MDI: `M3 S2800`, `G0 X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_y_mm:in.4dot}}`, `G0 Z.0394`, `G1 Z-.0500 F{{process.slot_test_feed_per_min_mm:in.1f}}`, `G0 Z.1969`, `M5`."
+instruction = "Gauge the 1/8 in end mill by what it cuts (three flutes cannot be miked across): plunge it .050 into the waste end by the fixed jaw, which ms-stop-block-06-locating-end or ms-stop-block-07-far-end faces off. MDI: `M3 S2800`, `G0 X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_y_mm:in.4dot}}`, `G0 Z.0394`; spindle on at its switch, set 2800, hands clear; `G1 Z-.0500 F{{process.slot_test_feed_per_min_mm:in.1f}}`, `G0 Z.1969`, `M5`; spindle off at its switch, stopped."
 settings = "stop-em-eighth-c360"
 milling_cuts = [
   { name = "slot test plunge", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{process.slot_test_x_mm}}" },

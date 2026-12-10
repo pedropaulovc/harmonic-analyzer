@@ -526,7 +526,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off at its switch, stopped: the 7/8 stub arbor in, the #4 cutter on it on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
+instruction = "Spindle row first. The 7/8 stub arbor in, the #4 cutter on it on the arbor's key, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
 inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less (25 divisions). Over: cutter off; wipe its faces and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -565,7 +565,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-alignment-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass, in by Y over the neck at the drum's chuck-side end and fed +X to end A. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 3 teeth between the four spaces, rocked for the least reading: W."
+instruction = "Run dt-alignment-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass, in by Y over the neck at the drum's chuck-side end and fed +X to end A. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, as the Spindle row: calipers' knife edges over the 3 teeth between the four spaces, rocked for the least reading: W."
 inspection = "W {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}}: carry on round to space 32. Over (the shallow first run): Op 170. Under: the teeth are thin; scrap, a new piece from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tips_span_band_mm}}" }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 16-hole circle with the sector arms taking in 5 holes: one full turn of the crank, then the pin moves from the first arm's hole to the second's, 4 hole spaces; then the arms are swung on." }
@@ -581,7 +581,7 @@ milling_cuts = [
 instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as Op 160 for {{process.span_stop_space:g}} more spaces and read W over 3 of the new teeth: in band, carry on round past space 32 and again through every space cut before this correction (the tally shows them; the plate comes back to the same holes). Still over: this op again."
 
 [[setups.operations]]
-instruction = "After the last space, the spindle stopped and the cutter clear: the V-block off, the tailstock's centre wound back, the piece out of the head's chuck."
+instruction = "After the last space, the cutter clear, as the Spindle row: the V-block off, the tailstock's centre wound back, the piece out of the head's chuck."
 inspection = "32 spaces, every tooth alike where the circle closed, each space full depth from end A to the neck. A thin tooth where the circle closed: scrap; a new piece from Setup 1."
 gauge_checks = "other"
 

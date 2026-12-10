@@ -595,7 +595,7 @@ milling_cuts = [
 [[setups.operations]]
 steps = [
   { kind = "action", text = "While pd-latch-hook-01-sheet runs, air blast the chips off as it goes; no flood or mist coolant and no water (the paper tape soaks and lets go)." },
-  { kind = "stop", text = "If the cut smokes or smells hot (CA softens with heat): Feed Hold, then Reset; spindle off at its switch, stopped; jog Z up clear and wait until the blank is cool to a finger." },
+  { kind = "stop", text = "If the cut smokes or smells hot (CA softens with heat): Feed Hold (the Feed Hold row); jog Z up clear and wait until the blank is cool to a finger." },
 ]
 
 [[setups]]

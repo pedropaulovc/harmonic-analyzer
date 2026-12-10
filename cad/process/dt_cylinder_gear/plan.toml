@@ -872,7 +872,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off at its switch, stopped: the 7/8 stub arbor in the 3/4 R8 collet, the #2 cutter (Ø{{process.cutter_dia_in:.2dot}} over its tips) on it over its key, teeth cutting with `M3` (clockwise seen from above), nut tight. Count the cutter's teeth; calipers across its tips; mike its width across the flat sides of its teeth, inside the form: write w; calipers across the arbor's nut. Lever indicator on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
+instruction = "Spindle row first. The 7/8 stub arbor in the 3/4 R8 collet, the #2 cutter (Ø{{process.cutter_dia_in:.2dot}} over its tips) on it over its key, teeth cutting with `M3` (clockwise seen from above), nut tight. Count the cutter's teeth; calipers across its tips; mike its width across the flat sides of its teeth, inside the form: write w; calipers across the arbor's nut. Lever indicator on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
 inspection = "{{process.cutter_teeth_min:g}} teeth or more, tips Ø{{process.cutter_dia_min_in:.2dot}}–{{process.cutter_dia_max_in:.2dot}}, nut Ø{{process.stub_nut_max_in:.2dot}} or under, side to side {{process.cutter_side_tir_in:.3dot}} or less ({{process.cutter_side_tir_mm:.3f}} mm). Teeth, tips or nut out: not this cutter or arbor (the moves and the arbor's bending assume them). Runout over: wipe the faces, mount again, read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
@@ -912,7 +912,7 @@ speed_kind = "other"
 tool = "pins"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, the cutter out at Y{{process.y_index_in:.4dot}}. Unlock; 10 whole crank turns: space 91 at the cutter, spaces 1 and 61 at the top and the bottom; lock. The .040 pair in them over blanks 1–3 (a dab of {{fluid.centre}}), ends past blank 1's back face: mike over them beside blank 1, less its tips (card): P1. Slide the pair along to blanks 8–10, ends past blank 10's rim: mike beside blank 10, less its tips: P10."
+instruction = "The cutter out at Y{{process.y_index_in:.4dot}}; then as the Spindle row. Unlock; 10 whole crank turns: space 91 at the cutter, spaces 1 and 61 at the top and the bottom; lock. The .040 pair in them over blanks 1–3 (a dab of {{fluid.centre}}), ends past blank 1's back face: mike over them beside blank 1, less its tips (card): P1. Slide the pair along to blanks 8–10, ends past blank 10's rim: mike beside blank 10, less its tips: P10."
 diagram = { file = "diagrams/pins.svg", alt = "To scale, across the gang: the .040 pair in opposite spaces at the top and the bottom, the micrometer over them; the reading less the blank's tips." }
 inspection = "First run: about {{process.pins_first_in:.4dot}} (.004 shallow; the next op sets the depth). Later, P1 and P10 {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}}: unlock, 30 turns (space 61 at the cutter), lock; on to the op after next. Under {{process.pins_less_od_min_in:.4dot}}: thin teeth; the load is scrap. Over {{process.pins_spread_stop_in:.4dot}} apart: the gang moved; the load is scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.pins_less_od_min_mm}}", "{{process.pins_less_od_max_mm}}"] }]
@@ -953,7 +953,7 @@ speed_kind = "other"
 tool = "torque-wrench"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, the head still on space 61: the stub arbor and cutter out. Mike the saw: write s. Wipe the arbor's step, the cap and the saw's faces; the saw on the 1 in step, teeth cutting with `M3`, the cap's M8 screw at 15 ft·lb on the torque wrench. Lever indicator on its base on the head, on the saw's side near its rim: one turn by hand."
+instruction = "The head still on space 61, as the Spindle row: the stub arbor and cutter out. Mike the saw: write s. Wipe the arbor's step, the cap and the saw's faces; the saw on the 1 in step, teeth cutting with `M3`, the cap's M8 screw at 15 ft·lb on the torque wrench. Lever indicator on its base on the head, on the saw's side near its rim: one turn by hand."
 inspection = "Side to side {{process.saw_side_tir_in:.3dot}} or less ({{process.saw_side_tir_mm:.3f}} mm): the .014 blade has .002 under the notch's .016 MAX. Over: wipe the faces, mount again, read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.saw_side_tir_mm}}"] }]
 
@@ -984,11 +984,11 @@ diagram = { file = "diagrams/notch.svg", alt = "dt-cylinder-gear-02-notch, to sc
 milling_cuts = [
   { name = "notch", kind = "side", phase = "finish", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, axial_doc_mm = "{{process.saw_width_mm}}", radial_woc_mm = "{{process.notch_mm}}", rpm = 215, feed_mm_min = "{{process.saw_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
 ]
-inspection = "Spindle stopped: the .016 minus pin does not enter the notch at blank 1 or blank 10 (the drawing's {{cad.notch_width_max_mm:in.3dot}} MAX). It enters: the notch is wide; the load is scrap, and the saw is changed before the next. Depth {{cad.notch_depth_min_in:.2dot}}–{{cad.notch_depth_max_in:.2dot}}: the program's, not gauged."
+inspection = "As the Spindle row, the .016 minus pin does not enter the notch at blank 1 or blank 10 (the drawing's {{cad.notch_width_max_mm:in.3dot}} MAX). It enters: the notch is wide; the load is scrap, and the saw is changed before the next. Depth {{cad.notch_depth_min_in:.2dot}}–{{cad.notch_depth_max_in:.2dot}}: the program's, not gauged."
 gauge_checks = [{ gauge = "pin-gauges-minus", nogo_mm = 0.4064 }]
 
 [[setups.operations]]
-instruction = "Saw clear; spindle stopped. Tailstock back. Nut and collar off; the ten gears off the seat one at a time, blank 10 first, each straight into its own envelope. The arbor out of the head."
+instruction = "Saw clear; then as the Spindle row. Tailstock back. Nut and collar off; the ten gears off the seat one at a time, blank 10 first, each straight into its own envelope. The arbor out of the head."
 
 [[setups]]
 machine_kind = "other"

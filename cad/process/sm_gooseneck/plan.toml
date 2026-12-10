@@ -427,7 +427,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-gooseneck-01-form-a (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck, then stops: spindle off, the end mill raised 2 in."
+instruction = "Run sm-gooseneck-01-form-a (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck, then stops, the end mill raised 2 in: spindle off at its switch, stopped."
 rpm = 1250
 feed = "{{process.stud_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 milling_cuts = [
@@ -439,7 +439,7 @@ speed_kind = "other"
 tool = "wrench"
 drilling = "none"
 sizing = "other"
-instruction = "At the file's stop: a 1/4 x 1 in hex lag screw with its 1/4 in washer, 1 in O.D., through each stud hole, centred in it, into the spoil board, snug with the 7/16 wrench (the form is then screwed down before the arc frees it); the wrench off the table. Cycle start."
+instruction = "At the file's stop: a 1/4 x 1 in hex lag screw with its 1/4 in washer, 1 in O.D., through each stud hole, centred in it, into the spoil board, snug with the 7/16 wrench (the form is then screwed down before the arc frees it); the wrench off the table. Spindle on, Cycle Start."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -527,7 +527,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-gooseneck-02-form-b (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck, then stops: spindle off, the end mill raised 2 in."
+instruction = "Run sm-gooseneck-02-form-b (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck, then stops, the end mill raised 2 in: spindle off at its switch, stopped."
 rpm = 1250
 feed = "{{process.stud_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 milling_cuts = [
@@ -539,7 +539,7 @@ speed_kind = "other"
 tool = "wrench"
 drilling = "none"
 sizing = "other"
-instruction = "At the file's stop: a 1/4 x 1 in hex lag screw with its 1/4 in washer, 1 in O.D., through each stud hole, centred in it, into the spoil board, snug with the 7/16 wrench (the form is then screwed down before the arc frees it); the wrench off the table. Cycle start."
+instruction = "At the file's stop: a 1/4 x 1 in hex lag screw with its 1/4 in washer, 1 in O.D., through each stud hole, centred in it, into the spoil board, snug with the 7/16 wrench (the form is then screwed down before the arc frees it); the wrench off the table. Spindle on, Cycle Start."
 
 [[setups.operations]]
 speed_kind = "spindle"
