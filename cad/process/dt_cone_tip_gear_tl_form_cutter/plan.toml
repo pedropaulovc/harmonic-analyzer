@@ -292,7 +292,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, 76.2], clamp_mm = ["{{
 
 [[setups.operations]]
 instruction = "`G54` Y0 the blank's axis: 3D probe on both sides of the overhang."
-instruction_detailed = "3D probe in, its ball level with the blank's axis at X about .18 in from the tip end: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear, then from the +Y side `G10 L20 P1 Y<half the DRO's work Y reading>`."
+instruction_detailed = "3D probe in, its ball level with the blank's axis at X about .18 in from the tip end: Y0 midway between the blank's two sides as Reading a size says, from the −Y side first; between them jog Z up clear, across, and back down to the axis's height."
 
 [[setups.operations]]
 instruction = "`G54` X0 the tip end: 3D probe toward +X on the blank's axis."

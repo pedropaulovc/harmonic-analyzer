@@ -110,11 +110,10 @@ def test_the_printed_blank_bores_are_the_specs() -> None:
 
 
 def test_the_y0_centre_find_agrees_to_the_clock_stack() -> None:
-    """Op 190 accepts the seat's centre-find on the agreement the kit's
-    keyway clock stack books for the keyseat's centring."""
-    agreement = PLAN["parameters"]["probe_agreement_in"] * IN
-    assert agreement == pytest.approx(clock.KEYSEAT_PROBE_AGREEMENT, abs=1e-6)
-    assert agreement / 2 == pytest.approx(clock.KEYSEAT_CENTRING, abs=1e-6)
+    """Op 190 accepts the seat's latched middle (Reading a size) on the
+    centring the kit's keyway clock stack books for the keyseat."""
+    centring = PLAN["parameters"]["probe_centring_in"] * IN
+    assert centring == pytest.approx(clock.KEYSEAT_CENTRING, abs=1e-6)
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -> None:

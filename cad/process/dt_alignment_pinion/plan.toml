@@ -503,8 +503,8 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the drum's operator side, .50 from its chuck-side end, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y0`. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the drum. Touch toward +Y again; read DRO Y. Raise the probe clear."
-inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of 0: the head's axis runs along X. Not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
+instruction = "3D probe in (console `M6 T99`). Its ball beside the drum's operator side, .50 from its chuck-side end, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y0`. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the drum. Toward +Y again, its place (Reading a size, a face's place; Y0 kept). Raise the probe clear."
+inspection = "That place within {{process.axis_agree_in:.4dot}} of 0: the head's axis runs along X. Not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
 gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
 [[setups.operations]]

@@ -262,7 +262,7 @@ def _beside(beside: bool, segment: str) -> bool:
 @pytest.mark.parametrize(
     "segment",
     [
-        "Raise it, cross over, lower it again and touch toward −Y: `G10 L20 P1 Y<half the DRO's work Y>`. ",
+        "Raise it, cross over, lower it again; Y0 midway as Reading a size says, toward −Y last. ",
         "Repeat Setup 2's X0 Y0 (the blank was turned over), then ",
         "3D probe Y0 on the fixed jaw and X0 on T, then ",
     ],
