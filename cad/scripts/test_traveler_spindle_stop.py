@@ -64,24 +64,7 @@ def findings(texts: Iterator[tuple[str, str]]) -> list[str]:
     ]
 
 
-# fr_harmonic_base's clamp-move stops still credit the file (#4351): its
-# sheet does not render on main (diagram_clipping), so the fix waits there.
-# Strict: the test fails once the plan is fixed, and this entry must go.
-WAITING = {"fr_harmonic_base": "#4351"}
-
-
-@pytest.mark.parametrize(
-    "stem",
-    [
-        pytest.param(
-            stem,
-            marks=pytest.mark.xfail(strict=True, reason=WAITING[stem]),
-        )
-        if stem in WAITING
-        else stem
-        for stem in _process_plans.TRAVELER_STEMS
-    ],
-)
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
 def test_no_plan_credits_the_controller_with_a_spindle_stop(stem: str) -> None:
     plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
     assert findings(plan_text(plan, stem)) == []
