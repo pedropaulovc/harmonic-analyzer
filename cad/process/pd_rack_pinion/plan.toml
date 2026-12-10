@@ -372,7 +372,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The backing plate in the 6 in 4-jaw on its four edges, seated flat on the jaw steps, the jaws tight. The blank bonded to the plate's front face by its rear face: blue tape on each, thick CA between. The plate lies under the whole blank: the facing, the outside and the drill all cut over it, and the drill and the reamer end in it."
-datum = "Z0 (carriage DRO) the out face, then the faced front face (Op 70). Every size here is cut in this one chucking: the outside runs true to the bore."
+zero = { offset = "Carriage DRO", z = "the out face, then the faced front face (Op 70)" }
+datum = "Every size here is cut in this one chucking: the outside runs true to the bore."
 diagram = { file = "diagrams/face.svg", alt = "Op 70, to scale: a section through the 4-jaw, the 4 in backing plate on the jaw steps and the blank taped and glued to its front face; the AR tool faces the out face from the centre out." }
 lathe_hold = "other"
 turning_support = { kind = "chuck_only", chuck_z_mm = -16.0 }
@@ -482,7 +483,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs; its MagXact MX-100M scale DRO) / BS-0 di
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 150 }
 holding = "The cutting arbor by its Ø.75 body in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. On its journal: a backing disc, the blank (front face toward the chuck), the other backing disc, the washer and the 7/16-20 nut, tight. The BS-0 tailstock's centre in the arbor's end. Rigidity: the arbor held at both ends; the discs back the teeth to just under the roots."
-datum = "Program pd-rack-pinion-01-teeth (`cam:pd_rack_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the blank's rear face, +X toward the tail (Op 170); Z0 the cutter's central plane on the head's axis (Op 240); Y0 the cutter's tooth tip on Ø{{process.od_nominal_in:.4dot}}, +Y into the blank (Op 250): the depth of cut is read from it."
+zero = { offset = "`G54`", x = "the blank's rear face, +X toward the tail (Op 170)", y = "the cutter's tooth tip on Ø{{process.od_nominal_in:.4dot}}, +Y into the blank (Op 250)", z = "the cutter's central plane on the head's axis (Op 240)" }
+datum = "Program pd-rack-pinion-01-teeth (`cam:pd_rack_pinion`); it loads no tool and runs on the cutter's own touch-offs. The depth of cut is read from Y0."
 diagram = { file = "diagrams/teeth.svg", alt = "pd-rack-pinion-01-teeth, to scale. From above: the head's 3-jaw, the arbor's body, the backing discs either side of the blank, the washer and nut, the tailstock centre; the cutter on the operator's side at its Y entry behind the front face, the feed +X arrowed." }
 envelope = { x_span_mm = 80.0, y_span_mm = 120.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
