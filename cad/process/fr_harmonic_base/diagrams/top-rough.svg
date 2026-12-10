@@ -53,8 +53,8 @@
   <line class="dims" x1="22.0" y1="360.0" x2="30.0" y2="360.0"/>
   <line class="dims" x1="22.0" y1="338.0" x2="30.0" y2="338.0"/>
   <text class="label" x="14.0" y="376.0">1.10</text>
-  <text class="label" x="112.8" y="438.0" text-anchor="end">W end</text>
-  <text class="label" x="487.2" y="438.0">E end</text>
+  <text class="label" x="112.8" y="446.0" text-anchor="end">W end</text>
+  <text class="label" x="487.2" y="446.0">E end</text>
   <text class="label" x="604.0" y="290.0">step clamp from the front T-slot, its toe</text>
   <line class="leader" x1="601.0" y1="286.0" x2="506.0" y2="335.5"/>
   <circle class="leader-dot" cx="506.0" cy="335.5" r="2.0"/>
