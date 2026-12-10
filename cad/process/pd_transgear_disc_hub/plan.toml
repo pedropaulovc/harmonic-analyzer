@@ -665,9 +665,9 @@ instruction = "If the GO is refused in Op 150: still chucked, spindle stopped, o
 # result against the drawing's own limit (review r1: no split of the
 # allowance): its swing scaled from the read radius to its rim plus its
 # diameter times the tilt, their worst sum. Flange (Ø.84, read at r .37):
-# F × .42/.37 = 1.14 F, plus .84 × R / (2 × .20) = 2.1 R. Spigot end
-# (Ø.477, read at r .2085): S × .2385/.2085 = 1.15 S, plus .477 × R / .40
-# = 1.19 R. Over L .10 (the stylus short of .20 in) R's factors double. The
+# Wf × .42/.37 = 1.14 Wf, plus .84 × R / (2 × .20) = 2.1 R. Spigot end
+# (Ø.477, read at r .2085): Ws × .2385/.2085 = 1.15 Ws, plus .477 × R /
+# .40 = 1.19 R. Over L .10 (the stylus short of .20 in) R's factors double. The
 # limits, on the 0.001 mm indicator: ⊥ .001 is 0.025 mm, ⊥ .002 is
 # 0.051 mm. A face's dish about the spindle (a cross-slide out of square)
 # reads no swing at any radius and is held by the facing, not read: the
@@ -675,12 +675,12 @@ instruction = "If the GO is refused in Op 150: still chucked, spindle stopped, o
 # over 6 in dishes it .00003, 3% of .001 (Codjiflo r1 on #4389).
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Still chucked, spindle stopped, the DTI on the carriage, its tip on the flange's rear face .05 in from the rim; turn the chuck one turn by hand and write the swing, in the indicator's mm: F. Then the same on the spigot's end, .03 in from its rim: S."
+instruction = "Still chucked, spindle stopped, the DTI on the carriage, its tip on the flange's rear face .05 in from the rim; turn the chuck one turn by hand and write the swing, in the indicator's mm: Wf. Then the same on the spigot's end, .03 in from its rim: Ws."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The bore against the spindle: the DTI's ball on the bore's wall about .05 in inside the spigot's end, preloaded; zero it and set the carriage DRO to Z0 there. Wind in to Z-.2000 (Z-.1000 if the stylus will not reach) and read: a. Back to Z0, the chuck half a turn by hand, zero, the same depth: b. The same at a quarter and at three quarters of a turn: c, d."
-inspection = "R = √((a − b)² + (c − d)²). Flange 1.14 F + 2.1 R, 0.025 mm or less (⊥ {{cad.flange_rear_face_perpendicularity_max_mm:in.3dot}} {{cad.bore_datum}}); spigot end 1.15 S + 1.19 R, 0.051 mm or less (⊥ {{cad.spigot_end_perpendicularity_max_mm:in.3dot}} {{cad.bore_datum}}); to Z-.1000, R's factors doubled. Over: scrapped; make another from Setup 1."
+instruction = "The bore against the spindle: the DTI's ball on the bore's wall about .05 in inside the spigot's end, preloaded; zero it and set the carriage DRO to Z0 there. Wind in to Z-.2000 (Z-.1000 if the stylus will not reach) and read, signed (+ clockwise on the dial, for all four): a. Back to Z0, the chuck half a turn by hand, zero, the same depth: b. The same at a quarter and at three quarters of a turn: c, d."
+inspection = "R = √((a − b)² + (c − d)²). Flange 1.14 Wf + 2.1 R, {{cad.flange_rear_face_perpendicularity_max_mm:.3f}} mm or less (⊥ {{cad.flange_rear_face_perpendicularity_max_mm:in.3dot}} {{cad.bore_datum}}); spigot end 1.15 Ws + 1.19 R, {{cad.spigot_end_perpendicularity_max_mm:.3f}} mm or less (⊥ {{cad.spigot_end_perpendicularity_max_mm:in.3dot}} {{cad.bore_datum}}); to Z-.1000, R's factors doubled. Over: scrapped; make another from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{cad.flange_rear_face_perpendicularity_max_mm}}"] }, { gauge = "dti", band_mm = [0.0, "{{cad.spigot_end_perpendicularity_max_mm}}"] }]
 
 [[setups]]
