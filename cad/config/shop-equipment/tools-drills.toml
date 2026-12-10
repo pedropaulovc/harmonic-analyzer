@@ -2,9 +2,14 @@
 # the ownership of the drills the placeholder process plans name, from the
 # owner's quote workbook quotes-2026-11-17-rev3.xlsx (owner 2026-11-19): its
 # Drills sheet for the 115-piece index members, its Items rows for the drills
-# to buy. Description and diameter_mm are cad/process/shop/ under the same
-# key; no field here repeats one there. TOML, deliberately not YAML; no COM
-# build closure reads it: it is in no leaf's cache key.
+# to buy. Owner confirmation (Pedro, 2026-12-09): the owned 115-piece drill
+# index is a standard TiN-coated HSS jobber-length set (1/16-1/2 in by 64ths,
+# A-Z, #1-#60), matching LittleMachineShop SKU 6955
+# (https://littlemachineshop.com/products/drill-set-115-piece-jobber-length-hss-made-in-usa)
+# and ANSI/ASME B94.11M / NAS 907 jobber flute lengths. Description,
+# diameter_mm and flute_length_mm live in cad/process/shop/ under the same key;
+# no field here repeats one there. TOML, deliberately not YAML; no COM build
+# closure reads it: it is in no leaf's cache key.
 
 [tools.drill-60]
 kind = "drill"

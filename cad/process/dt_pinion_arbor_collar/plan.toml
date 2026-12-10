@@ -293,7 +293,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-5-16"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{process.drill_run_mm}}" }
 instruction = "Feed the 5/16 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{process.drill_run_in:.2f}}: the drill's full diameter then runs past the parting line."
 diagram = { file = "diagrams/lathe-drill.svg", alt = "Op 60, to scale: the O.D. turned; the 5/16 drill from the tailstock, run {{process.drill_run_in:.2f}} on the quill from the spot's rim: its full diameter past the parting line." }
 settings = "lathe-drill-5-16-1018"
@@ -353,7 +353,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-1-16"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.pin_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pin_hole_dia_band_mm}}", depth_mm = "{{cad.outer_dia_mm}}" }
 instruction = "Cycle Start: the 1/16 drill (T2, set 2800) pecks the pin hole through the top wall, the bore and the bottom wall into the air under it, {{process.pin_peck_mm:in.3dot}} in pecks, full retract between."
 fluid = "drill"
 rpm = 2800

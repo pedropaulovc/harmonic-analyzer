@@ -221,16 +221,19 @@ resolution_mm = 0.0254
 range_mm = [0.0, 0.14]
 resolution_mm = 0.001
 
-# The owner's other indicators (owner inventory 2026-11-17, Pedro, PR #2874;
-# ownership is cad/config/shop-equipment/, same keys): two .001 in dial
-# indicators and "one digital 0.000'' indicator", recorded as written: a
-# three-place inch display, .001 in. No travel was stated, so none is
-# declared. The release's tool list reads them (ha_assembly_package).
+# The owner's plunger indicators (owner inventory 2026-11-17, PR #2874, and
+# specs confirmed 2026-12-09, #4299; ownership and makes are in
+# cad/config/shop-equipment/gauges.toml, same keys): two Grizzly .001 in
+# (0.0254 mm) dial indicators with 1 in (25.4 mm) travel, and one Clockwise
+# Tools DIGR-0105 .0005 in (0.0127 mm) digital indicator with 1 in (25.4 mm)
+# travel. The release's tool list reads them (ha_assembly_package).
 [gauges.dial-indicators]
+range_mm = [0.0, 25.4]
 resolution_mm = 0.0254
 
 [gauges.digital-indicator]
-resolution_mm = 0.0254
+range_mm = [0.0, 25.4]
+resolution_mm = 0.0127
 
 # PM-30MV X DRO scale read as a length gauge (feed-lever length, TL-26 plan,
 # "Grip end to length" setup). Range: machines.pm-30mv X travel; resolution: archive
@@ -376,6 +379,7 @@ description = "#2 centre drill"
 [tools.jig-drill-29]
 description = "#29 (.136 in) drill"
 diameter_mm = 3.4544
+flute_length_mm = 44.45  # ASME B94.11M jobber, 1-3/4 in (owner 2026-12-09: LMS 6955)
 [tools.jig-tap-8-32-plug]
 description = "8-32 UNC plug tap; small T-handle tap wrench with a centre hole in its top"
 short = "#8-32 tap"
@@ -394,6 +398,7 @@ short = "file"
 [tools.jig-drill-43]
 description = "#43 (.089 in) drill, 115-piece index"
 diameter_mm = 2.2606
+flute_length_mm = 31.75  # ASME B94.11M jobber, 1-1/4 in (owner 2026-12-09: LMS 6955)
 # Turned by hand under the spring tap guide in the spindle (MHA-MG-02): the
 # wrench needs a centre hole in its top for the guide's point.
 [tools.jig-tap-4-40-plug]
@@ -420,9 +425,11 @@ resolution_mm = 0.005
 description = "#30 (.1285 in) drill, 115-piece index"
 short = "#30 drill"
 diameter_mm = 3.2639
+flute_length_mm = 41.275  # ASME B94.11M jobber, 1-5/8 in (owner 2026-12-09: LMS 6955)
 [tools.riser-drill-9]
 description = "#9 (.1960 in) drill, 115-piece index"
 diameter_mm = 4.9784
+flute_length_mm = 61.9125  # ASME B94.11M jobber, 2-7/16 in (owner 2026-12-09: LMS 6955)
 [tools.riser-countersink]
 description = "3/8 in 82° countersink"
 short = "82° countersink"
@@ -444,12 +451,15 @@ short = "82° countersink"
 [tools.block-drill-15]
 description = "#15 (.180 in) drill, 115-piece index"
 diameter_mm = 4.572
+flute_length_mm = 55.5625  # ASME B94.11M jobber, 2-3/16 in (owner 2026-12-09: LMS 6955)
 [tools.jig-drill-f]
 description = "F (.257 in) drill, 115-piece index"
 diameter_mm = 6.5278
+flute_length_mm = 73.025  # ASME B94.11M jobber, 2-7/8 in (owner 2026-12-09: LMS 6955)
 [tools.block-drill-5-16]
 description = "5/16 in drill, 115-piece index"
 diameter_mm = 7.9375
+flute_length_mm = 80.9625  # ASME B94.11M jobber, 3-3/16 in (owner 2026-12-09: LMS 6955)
 
 # The base-bar set's 5/16 in end mill (source as ch.toml's basebar-* records;
 # the ch plans named above use it); MHA-PD-07's plan plunges its round
@@ -581,12 +591,14 @@ flute_length_mm = 12.7
 helix_deg = 30
 # 3/16 in: read by MHA-DT-08 (the handle's counterbore, bored on the lathe with
 # it in the AXA No. 2 boring holder, shop/dt.toml) and MHA-MG-05 (the wheel's
-# spoke windows, shop/mg.toml). Its page's length of cut and helix are not on
-# record.
+# spoke windows, shop/mg.toml). McMaster 88815A23 page, read live 2026-12-09
+# (https://www.mcmaster.com/88815A23/): Length of Cut 5/8 in, Helix Angle 30°.
 [tools.endmill-carbide-3fl-3-16]
 description = "3/16 in 3-flute uncoated carbide square end mill, 2 in OAL (McMaster 88815A23)"
 short = "3/16 end mill"
 diameter_mm = 4.7625
+flute_length_mm = 15.875
+helix_deg = 30
 [tools.endmill-carbide-3fl-1-4]
 description = "1/4 in 3-flute uncoated carbide square end mill, 3 in OAL (McMaster 88815A43)"
 short = "1/4 end mill"
@@ -864,6 +876,7 @@ feed_unit = "in/min"
 [tools.jig-drill-7]
 description = "#7 (.201 in) drill, 115-piece index"
 diameter_mm = 5.1054
+flute_length_mm = 61.9125  # ASME B94.11M jobber, 2-7/16 in (owner 2026-12-09: LMS 6955)
 [tools.jig-tap-1-4-20-plug]
 description = "1/4-20 UNC hand tap; T-handle tap wrench with a centre hole in its top"
 short = "1/4-20 tap"
@@ -877,42 +890,57 @@ tap_drill_mm = 5.1054
 # size or a Tap coverage thread. diameter_mm is the drill or reamer's nominal
 # size. Ownership is the inventory's status under the same key
 # (cad/config/shop-equipment/).
+# Flute lengths for the 115-piece index drills below: ASME B94.11M / NAS 907
+# standard jobber flute lengths (owner 2026-12-09: owned TiN-coated HSS jobber
+# set, matching LMS 6955; exact inch fraction × 25.4).
 [tools.drill-3-64]  # Drills 3/64
 description = "3/64 (.0469 in) drill, 115-piece index"
 diameter_mm = 1.190625
+flute_length_mm = 19.05  # ASME B94.11M jobber, 3/4 in
 [tools.drill-54]  # Drills #54
 description = "#54 (.0550 in) drill, 115-piece index"
 diameter_mm = 1.397
+flute_length_mm = 22.225  # ASME B94.11M jobber, 7/8 in
 [tools.drill-53]  # Drills #53
 description = "#53 (.0595 in) drill, 115-piece index"
 diameter_mm = 1.5113
+flute_length_mm = 22.225  # ASME B94.11M jobber, 7/8 in
 [tools.drill-1-16]  # Drills 1/16
 description = "1/16 (.0625 in) drill, 115-piece index"
 diameter_mm = 1.5875
+flute_length_mm = 22.225  # ASME B94.11M jobber, 7/8 in
 [tools.drill-52]  # 115-piece index; MHA-DT-20 tip-dowel hole (fit audit question 11)
 description = "#52 (.0635 in) drill, 115-piece index"
 diameter_mm = 1.6129
+flute_length_mm = 22.225  # ASME B94.11M jobber, 7/8 in
 [tools.drill-51]  # Drills #51
 description = "#51 (.0670 in) drill, 115-piece index"
 diameter_mm = 1.7018
+flute_length_mm = 25.4  # ASME B94.11M jobber, 1 in
 [tools.drill-50]  # Drills #50
 description = "#50 (.0700 in) drill, 115-piece index"
 diameter_mm = 1.778
+flute_length_mm = 25.4  # ASME B94.11M jobber, 1 in
 [tools.drill-49]  # Drills #49
 description = "#49 (.0730 in) drill, 115-piece index"
 diameter_mm = 1.8542
+flute_length_mm = 25.4  # ASME B94.11M jobber, 1 in
 [tools.drill-41]  # Drills #41
 description = "#41 (.0960 in) drill, 115-piece index"
 diameter_mm = 2.4384
+flute_length_mm = 34.925  # ASME B94.11M jobber, 1-3/8 in
 [tools.drill-32]  # Drills #32
 description = "#32 (.1160 in) drill, 115-piece index"
 diameter_mm = 2.9464
+flute_length_mm = 41.275  # ASME B94.11M jobber, 1-5/8 in
 [tools.drill-31]  # Drills #31
 description = "#31 (.1200 in) drill, 115-piece index"
 diameter_mm = 3.048
+flute_length_mm = 41.275  # ASME B94.11M jobber, 1-5/8 in
 [tools.drill-25]  # Drills #25
 description = "#25 (.1495 in) drill, 115-piece index"
 diameter_mm = 3.7973
+flute_length_mm = 47.625  # ASME B94.11M jobber, 1-7/8 in
 [tools.drill-21]  # Drills #21
 description = "#21 (.1590 in) drill, 115-piece index"
 diameter_mm = 4.0386
@@ -924,42 +952,54 @@ flute_length_mm = 53.975
 [tools.drill-14]  # Drills #14
 description = "#14 (.1820 in) drill, 115-piece index"
 diameter_mm = 4.6228
+flute_length_mm = 55.5625  # ASME B94.11M jobber, 2-3/16 in
 [tools.drill-4]  # Drills #4; MHA-FR-02 4X Ø.206 +.004/0 near-wall clearance, each boss before welding (owner ruling 2026-12-07, Q64 A)
 description = "#4 (.2090 in) drill, 115-piece index"
 diameter_mm = 5.3086
+flute_length_mm = 63.5  # ASME B94.11M jobber, 2-1/2 in
 [tools.drill-1]  # Drills #1; MHA-DT-03-TL-08 Ø.228 DRILL THRU (drawing callout 2026-11-20, #2356)
 description = "#1 (.2280 in) drill, 115-piece index"
 diameter_mm = 5.7912
+flute_length_mm = 66.675  # ASME B94.11M jobber, 2-5/8 in
 [tools.drill-b]  # Drills B
 description = "B (.2380 in) drill, 115-piece index"
 diameter_mm = 6.0452
+flute_length_mm = 69.85  # ASME B94.11M jobber, 2-3/4 in
 [tools.drill-c]  # Drills C
 description = "C (.2420 in) drill, 115-piece index"
 diameter_mm = 6.1468
+flute_length_mm = 69.85  # ASME B94.11M jobber, 2-3/4 in
 [tools.drill-e]  # Drills E; MHA-FR-02 2X E DRILL THRU (owner ruling 2026-11-24, fit audit OQ19)
 description = "E (.2500 in) drill, 115-piece index"
 short = "E drill"
 diameter_mm = 6.35
+flute_length_mm = 69.85  # ASME B94.11M jobber, 2-3/4 in
 [tools.drill-n]  # Drills N
 description = "N (.3020 in) drill, 115-piece index"
 diameter_mm = 7.6708
+flute_length_mm = 77.7875  # ASME B94.11M jobber, 3-1/16 in
 [tools.drill-31-64]  # Drills 31/64
 description = "31/64 (.4844 in) drill, 115-piece index"
 diameter_mm = 12.303125
+flute_length_mm = 111.125  # ASME B94.11M jobber, 4-3/8 in
 [tools.drill-13-32]  # Drills 13/32; MHA-PD and MHA-FR-05 (stud holes)
 description = "13/32 (.4062 in) drill, 115-piece index"
 diameter_mm = 10.31875
+flute_length_mm = 98.425  # ASME B94.11M jobber, 3-7/8 in
 [tools.reamer-4990]  # B-reamer-.4990
 description = ".4990 in HSS chucking reamer"
 short = ".4990 reamer"
 diameter_mm = 12.6746
+flute_length_mm = 50.8  # Shars 404-7303 / ASME B94.2, 2 in flute
 [tools.reamer-1240]  # B-reamer-.1240
 description = ".1240 in HSS chucking reamer"
 diameter_mm = 3.1496
+flute_length_mm = 22.225  # Shars 404-7303 / ASME B94.2, 7/8 in flute
 [tools.reamer-1260]  # B-reamer-.1260
 description = ".1260 in HSS chucking reamer"
 short = ".1260 reamer"
 diameter_mm = 3.2004
+flute_length_mm = 22.225  # Shars 404-7303 / ASME B94.2, 7/8 in flute
 [tools.tap-0-80-bottoming]  # F-tap-bottoming-0-80; Tap coverage #0-80 UNF
 description = "Bottoming hand tap #0-80 UNF, HSS"
 short = "#0-80 bottoming tap"
@@ -1120,9 +1160,11 @@ description = "Round adjustable split dies, HSS, 13/16 in OD: #0-80 UNF and #4-4
 description = "1/4 in HSS 2-flute square end mill, 5/8 in LOC (McMaster 3051A51)"
 short = "1/4 end mill"
 diameter_mm = 6.35
+flute_length_mm = 15.875  # McMaster 3051A51, 5/8 in LOC
 [tools.drill-27-64]  # 115-piece index; MHA-DT-27 winding mandrel (shank) and the MHA-PD-19 press hole's pre-drill (#2425)
 description = "27/64 (.4219 in) drill, 115-piece index"
 diameter_mm = 10.715625
+flute_length_mm = 100.0125  # ASME B94.11M jobber, 3-15/16 in
 # The owned Pittsburgh SAE/metric 32-piece feeler set (inventory
 # gauges.feeler-gauges, owner 2026-11-19), Harbor Freight 63665 (also sold as
 # 32214): 32 blades in 31 sizes, the .010 twice, leaves .0015-.035 in (.0015,
@@ -1168,10 +1210,12 @@ short = "sharp-nose tool"
 description = ".0930 in HSS chucking reamer"
 short = ".0930 reamer"
 diameter_mm = 2.3622
+flute_length_mm = 19.05  # McMaster 8803A197 (Alvord-Polk) / ASME B94.2, 3/4 in flute
 [tools.reamer-0615]  # MHA-DT-03 .0615 REAM THRU (T012, T018), MHA-DT-04 .0615 REAM .20, MHA-DT-38 .0615 REAM THRU (owner direction 2026-11-28: one 1/16-family reamer); MHA-DT-12-TL-01 .0615 REAM .200 (owner ruling 2026-11-30)
 description = ".0615 in HSS chucking reamer"
 short = ".0615 reamer"
 diameter_mm = 1.5621
+flute_length_mm = 12.7  # McMaster 8803A139 (Alvord-Polk) / ASME B94.2, 1/2 in flute
 # Haas Tooling 09-0241 30-piece radius gauge set (cad/config/shop-equipment/
 # gauges.radius-gauges, on hand since 2026-12-03): 15 convex and 15 concave
 # leaves, 1/32 to 1/4 in by 1/64 in (k/64 * 25.4 mm, k = 2..16).

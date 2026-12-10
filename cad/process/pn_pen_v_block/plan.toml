@@ -660,7 +660,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-30"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.pivot_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pivot_bore_dia_band_mm}}", depth_mm = "{{process.bore_drill_depth_mm}}" }
 fluid = "drill"
 instruction = "Same file, `M6 T5`: #30 drill (the bore's finish size) down into the slot, its full diameter {{process.drill_past_mm:in.3dot}} past the slot's roof, pecks of {{process.peck_30_mm:in.3dot}} with full retract; set 2800."
 settings = "pn-drill-30-c360"

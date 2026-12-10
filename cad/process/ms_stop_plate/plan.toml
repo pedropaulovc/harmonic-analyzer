@@ -327,7 +327,7 @@ fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-49"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = [1.8542, 1.9558] }  # MHA-MS-02 2X Ø.073 +.004/0 (DRILLED HOLES)
+sizing = { kind = "band", band_mm = [1.8542, 1.9558], depth_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm}}" }  # MHA-MS-02 2X Ø.073 +.004/0 (DRILLED HOLES)
 instruction = "Same file, `M6 T2`: #49 drill through the plate and into the block, {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} below the block face (its full diameter; the point goes on), pecks of {{process.pilot_peck_mm:in.3dot}} with full retract; set 2800."
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"
@@ -375,7 +375,7 @@ fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-41"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.clearance_hole_1_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.clearance_hole_1_dia_band_mm}}", depth_mm = "{{cad.outer_face_thickness_mm}}" }
 instruction = "The plate was turned over: in the air run the #41 comes down over each pilot's centre; off by a visible amount: Feed Hold and Reset, unclamp, flush the plate against the block again, set X0 and Y0 again and air-run again. Run ms-stop-plate-02-open (`M6 T3`, #41; set 2800): open both holes through the plate, the #41's full diameter {{process.open_past_mm:in.3dot}} past the plate into the block's window."
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"

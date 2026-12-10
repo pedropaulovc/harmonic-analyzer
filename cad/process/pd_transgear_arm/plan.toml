@@ -446,7 +446,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.pivot_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pivot_bore_dia_band_mm}}", depth_mm = "{{cad.rear_face_thickness_stock_mm}}" }
 instruction = "Same file, `M6 T5`: the #9 drill through the pivot from the spot face's floor, following the #14 hole, its full diameter {{process.drill_past_mm:in.3dot}} past face A, in and out at feed; set 1600. The #9 drill is the bore (drawing: #9 DRILL THRU)."
 fluid = "drill"
 diagram = { file = "diagrams/holes-bore.svg", alt = "To scale, the section at the pivot: the #9 drill through from the spot face's floor, its full diameter {{process.drill_past_mm:in.3dot}} past face A." }
@@ -462,7 +462,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "reamer-1260"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.pin_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pin_bore_dia_band_mm}}", depth_mm = "{{cad.rear_face_thickness_stock_mm}}" }
 instruction = "Same file, `M6 T6`: the .1260 reamer through the pin bore, in and out at feed; set 1200."
 fluid = "ream"
 diagram = { file = "diagrams/holes-ream.svg", alt = "To scale, the section at the pin bore C: the .1260 reamer through, its end {{process.ream_past_mm:in.3dot}} past face A; its lead chamfer drawn schematic." }
@@ -704,7 +704,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer-1240"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.latch_pin_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.latch_pin_hole_dia_band_mm}}", depth_mm = "{{process.latch_ream_depth_mm}}" }
 instruction = "The .1240 reamer; set 600. Its lead chamfer on the hole's mouth, zero the quill scale; feed slowly until it reads {{process.latch_ream_depth_mm:in.3dot}} plus its .020 chamfer, and withdraw with the spindle running."
 inspection = "Depth, at least {{cad.latch_pin_hole_depth_min_in:.2f}} at full diameter: the quill read {{process.latch_ream_depth_mm:in.3dot}} plus the .020 chamfer before withdrawing. A short reading: ream again to the reading before unchucking."
 gauge_checks = "other"

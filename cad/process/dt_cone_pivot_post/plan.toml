@@ -383,6 +383,7 @@ ref = "drill-27-64"
 id = "reamer-4385"
 name = ".4385 reamer, 7/16 over"
 ref = "reamer-4385"
+reach_mm = "{{process.reamer_4385_projection_mm}}"
 
 [[tools]]
 id = "drill-m-taper-length"
@@ -1208,7 +1209,7 @@ fluid = "ream"
 speed_kind = "spindle"
 tool = "reamer-4385"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.crank_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.crank_bore_dia_band_mm}}", depth_mm = "{{cad.crank_boss_faces_length_mm}}" }
 instruction = "Same file, `M6 T5`, the .4385 reamer in the drill chuck, 3.00 to {{process.reamer_4385_projection_mm:in.2f}} of it out of the jaws (the sleeve {{process.crank_bore_depth_in:.3dot}} + {{process.ream_past_mm:in.2dot}} past): through, fed in and back out running, its full diameter past the sleeve's lower end (set 430). The bore is the reamer's size (no band to gauge: the journals of MHA-DT-11 are turned to it)."
 diagram = { file = "diagrams/dh-crank-ream.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the .4385 reamer through the sleeve, its tip {{process.ream_past_mm:in.2dot}} past the finished N face below; its end chamfer drawn schematic." }
 settings = "dt-post-ream-4385-gray-iron"
@@ -1359,7 +1360,7 @@ fluid = "ream"
 speed_kind = "spindle"
 tool = "reamer-4385"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.journal_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.journal_bore_dia_band_mm}}", depth_mm = "{{cad.cone_boss_north_face_length_mm}}" }
 instruction = "Same file, `M6 T5`: the .4385 reamer through, fed in and back out running (set 430). The bore is the reamer's size (MHA-DT-04's journals are turned to it)."
 diagram = { file = "diagrams/dh-journal-ream.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the .4385 reamer through both pads, its tip {{process.ream_past_mm:in.2dot}} past the lower pad's face; its end chamfer drawn schematic." }
 settings = "dt-post-ream-4385-gray-iron"
@@ -1478,7 +1479,7 @@ fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-m-taper-length"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.mount_east_dia_band_mm}}", depth_mm = "{{process.m_hole_mm}}" }
 instruction = "Same file, `M6 T6`, the taper-length M drill in the drill chuck, {{process.m_through_projection_mm:in.2f}} of it out of the jaws, its whole 4 in flute (gripped on the shank only): the hole right through, its full diameter {{process.m_past_in:.2dot}} past the foot (Z-3.7700, the point .09 deeper), in {{process.m_peck_in:.2dot}} pecks, clearing the chips each peck (set {{process.m_rpm:g}}; the file feeds it at {{process.m_feed_mm:in.2f}} in/min: a deep hole, slow speed, light feed)."
 rpm = 620
 feed = "{{process.m_feed_mm:in.2f}} in/min"

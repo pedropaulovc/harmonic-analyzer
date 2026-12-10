@@ -491,7 +491,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-50"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.set_screw_tap_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.set_screw_tap_dia_band_mm}}", depth_mm = "{{cad.set_screw_tap_into_axis_mm}}" }
 instruction = "Same file, `M6 T4`: #50 down into the bore, its full diameter to the bore's axis ({{cad.set_screw_tap_into_axis_in:.3dot}} below the top line), pecks of {{process.peck_50_mm:in.3dot}} with full retract; set 2800. At least 1.00 out of the chuck: it reaches {{process.tap_tip_below_jaw_top_mm:in.2dot}} below the jaw tops."
 fluid = "drill"
 rpm = 2800

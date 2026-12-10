@@ -1150,7 +1150,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer-0930"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}", depth_mm = 5.08 }
 instruction = "The .0930 reamer {{process.ream_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: through the spigot into the gap behind it, its tip to Z-{{process.ream_tip_in:.3dot}}, fed in and back out with the spindle running."
 diagram = { file = "diagrams/jig-ream-0930.svg", alt = "As Op 660's picture: the .0930 reamer, {{process.ream_stickout_in:.2f}} in out, through the spigot into the spacer gap, its tip at Z-{{process.ream_tip_in:.3dot}} from the spigot face." }
 rpm = 600
@@ -1226,7 +1226,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer-0930"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}", depth_mm = 5.08 }
 instruction = "The shaft: the .0930 reamer as for the slug, Z set at X0 on the dome's apex to +H; each hole through the spigot into the gap, its tip to Z-{{process.ream_tip_in:.3dot}}, fed in and back out running; the moves as above."
 rpm = 600
 feed = "carriage handwheel, steady"
@@ -1269,7 +1269,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer-0930"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}", depth_mm = 5.08 }
 instruction = "If re-reaming: cross slide to that hole's proved target, the move ending in −X, gib locked, DRO re-read. Ream it again through the spigot, its tip to Z-{{process.ream_tip_in:.3dot}}, fed in and back out running; then try the pin and read it again as above (the slug's offsets, or the shaft's)."
 rpm = 600
 feed = "carriage handwheel, steady"
@@ -1344,7 +1344,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.cross_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.cross_hole_dia_band_mm}}", depth_mm = "{{cad.hub_shaft_dia_ref_mm}}" }
 fluid = "drill"
 instruction = "Same file, `M6 T2`: the #9 through the stub in one feed (L/D 1.9), its full diameter {{process.drill_past_mm:in.3dot}} past the stub's underside; set 1000."
 rpm = 1000

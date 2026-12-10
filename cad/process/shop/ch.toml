@@ -31,9 +31,11 @@ description = "#2 centre drill"
 [tools.basebar-rail-drill]
 description = "#29 (.136 in) drill"
 diameter_mm = 3.4544
+flute_length_mm = 44.45  # ASME B94.11M jobber, 1-3/4 in (owner 2026-12-09: LMS 6955)
 [tools.basebar-bracket-drill]
 description = "#12 (.189 in) drill"
 diameter_mm = 4.8006
+flute_length_mm = 58.7375  # ASME B94.11M jobber, 2-5/16 in (owner 2026-12-09: LMS 6955)
 [tools.basebar-tap]
 description = "8-32 plug tap"
 tap_drill_mm = 3.4544
@@ -112,6 +114,7 @@ diameter_mm = 12.7
 [tools.jig-drill-11-32]
 description = "11/32 (.3438 in) drill, 115-piece index"
 diameter_mm = 8.73125
+flute_length_mm = 87.3125  # ASME B94.11M jobber, 3-7/16 in (owner 2026-12-09: LMS 6955)
 
 # The 1/2 in end mill on TL-26/TL-28, the riser's (TL-24) Setups 3-4 and the
 # blocks' faces (TL-22/TL-32) (owner ruling 2026-11-16, prechips #436): the speed and
@@ -153,6 +156,7 @@ feed_unit = "in/min"
 [tools.riser-drill-quarter]
 description = "1/4 in drill, 115-piece index"
 diameter_mm = 6.35
+flute_length_mm = 69.85  # ASME B94.11M jobber, 2-3/4 in (owner 2026-12-09: LMS 6955)
 
 # Source: ch_rocker_arm_tl_oblique_{pivot,feed}_block/plan.toml (MHA-CH-06-TL-22
 # and TL-32, v50). The blocks also use saw-evolution-14, jig-em-half (the LMS
@@ -223,9 +227,11 @@ feed_unit = "in/min"
 [tools.drill-25-64]
 description = "25/64 (.3906 in) drill, 115-piece index"
 diameter_mm = 9.921875
+flute_length_mm = 95.25  # ASME B94.11M jobber, 3-3/4 in (owner 2026-12-09: LMS 6955)
 [tools.reamer-4000]
 description = ".4000 in HSS straight-flute chucking reamer"
 diameter_mm = 10.16
+flute_length_mm = 44.45  # ASME B94.2 / Alvord-Polk 10748, 1-3/4 in flute
 
 # The strap traveler's fixture, so its plan's ref resolves: the plan prints
 # its own name and description. Ownership is cad/config/shop-equipment/
@@ -268,15 +274,19 @@ short = "bond saddles"
 [tools.drill-47]  # Drills #47
 description = "#47 (.0785 in) drill, 115-piece index"
 diameter_mm = 1.9939
+flute_length_mm = 25.4  # ASME B94.11M jobber, 1 in
 [tools.drill-d]  # Drills D
 description = "D (.2460 in) drill, 115-piece index"
 diameter_mm = 6.2484
+flute_length_mm = 69.85  # ASME B94.11M jobber, 2-3/4 in
 [tools.drill-h]  # Drills H
 description = "H (.2660 in) drill, 115-piece index"
 diameter_mm = 6.7564
+flute_length_mm = 73.025  # ASME B94.11M jobber, 2-7/8 in
 [tools.reamer-0775]  # B-reamer-.0775
 description = ".0775 in HSS chucking reamer"
 diameter_mm = 1.9685
+flute_length_mm = 19.05  # McMaster 8803A168 (Alvord-Polk 10099) / ASME B94.2, 3/4 in flute
 [tools.tap-1-72-plug]  # Tap coverage #1-72 UNF
 description = "#1-72 UNF plug hand tap (OSG 1010700)"
 short = "#1-72 tap"

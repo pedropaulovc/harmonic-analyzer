@@ -1524,7 +1524,7 @@ speed_kind = "spindle"
 tool = "drill-e"
 diagram = { file = "diagrams/under-e.svg", alt = "To scale, the section through the crossbar at an E hole: the E drill through, its point in the air under the crossbar, the crossbar's jack .95 inboard of the hole, the table 3 in below." }
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.hanger_holes_dia_band_mm}}", depth_mm = 40.0 }
 fluid = "drill"
 instruction = "Same file, `M6 T9` (the E drill; set 900): the rear E hole through the crossbar, pecked .25. When the file ends: console `M6 T99`, the 3D probe, .10 down the E hole: its middle in X (Reading a size, a hole's middle; `G54` kept)."
 rpm = 900
@@ -1572,7 +1572,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-e"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.hanger_holes_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.hanger_holes_dia_band_mm}}", depth_mm = 40.0 }
 fluid = "drill"
 instruction = "Same file, `M6 T9` (the E drill; set 900): the front E hole through the crossbar, pecked .25, as the rear's. When the file ends: console `M6 T99`, the 3D probe, .10 down the E hole: its middle in X (Reading a size, a hole's middle; `G54` kept)."
 rpm = 900
@@ -1707,7 +1707,7 @@ speed_kind = "spindle"
 tool = "reamer"
 diagram = { file = "diagrams/ream.svg", alt = "To scale, the section through the crossbar at a ream: the .1240 reamer at the ream's depth." }
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.dowel_reams_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.dowel_reams_dia_band_mm}}", depth_mm = "{{process.ream_depth_mm}}" }
 fluid = "ream"
 # The ream follows the spindle, which faced A in this clamping and which
 # Op 560's sweep holds square to the table: the drawing's perpendicularity
@@ -1755,7 +1755,7 @@ speed_kind = "spindle"
 tool = "drill-33-64"
 diagram = { file = "diagrams/goose.svg", alt = "To scale, the section across EAST at the gooseneck, underside up: the 33/64 drill in from the hub's face through the hub and EAST, its point in the air under EAST's top; EAST's jack screw 1.0 along EAST under its top beside the exit; the #7 set-screw hole from the side meeting the bore." }
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.gooseneck_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.gooseneck_dia_band_mm}}", depth_mm = 44.4 }
 fluid = "drill"
 instruction = "Same file, `M6 T5` (the 33/64 drill in the drill chuck; set 450): pecked .25 at a time, in from the hub's face through the hub and EAST, across the set-screw hole, out through EAST's top beside its jack screw."
 rpm = 450
@@ -1828,7 +1828,7 @@ peck = { step_mm = 3.048, retract = "full" }
 speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.dowel_reams_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.dowel_reams_dia_band_mm}}", depth_mm = "{{process.ream_depth_mm}}" }
 fluid = "ream"
 instruction = "Same file, `M6 T11` (the .1240 reamer; set 300): the front ream in and out at feed, as the rear's."
 inspection = "At the `M6 T12` stop, as the rear's: no dowel enters by hand; pins in the ream and the front E hole, pushed toward −X, calipers over them less half their sizes, .295–.305. Out: stop, note it in the logbook."

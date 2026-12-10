@@ -659,7 +659,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-1-16"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.pin_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pin_hole_dia_band_mm}}", depth_mm = "{{process.bar_dia_mm}}" }
 instruction = "Same file, `M6 T4`: the 1/16 drill (at least {{process.drill_projection_min_mm:in.2f}} in out of the chuck) pecks the pin hole through the bar into the air under it, {{process.pin_peck_mm:in.3dot}} in pecks, full retract between; set 2800."
 fluid = "drill"
 rpm = 2800

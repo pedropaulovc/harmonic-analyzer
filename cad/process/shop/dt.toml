@@ -14,9 +14,11 @@
 [tools.jig-drill-23-64]
 description = "23/64 (.3594 in) drill, 115-piece index"
 diameter_mm = 9.128125
+flute_length_mm = 88.9  # ASME B94.11M jobber, 3-1/2 in (owner 2026-12-09: LMS 6955)
 [tools.reamer-0376]
 description = ".001 over 3/8 (.3760) HSS straight-flute chucking reamer"
 diameter_mm = 9.5504
+flute_length_mm = 44.45  # Shars 404-7303 / ASME B94.2, 1-3/4 in flute
 # The crank pin ring (dt_crank_pin_ring) closes its .040 brass wire, ends
 # butted, between two pliers twisting the ends sideways, as a jump ring is
 # closed: smooth jaws leave the bright brass unmarked, fine tips reach either
@@ -37,38 +39,49 @@ short = "chain-nose pliers"
 [tools.drill-45]  # Drills #45
 description = "#45 (.0820 in) drill, 115-piece index"
 diameter_mm = 2.0828
+flute_length_mm = 28.575  # ASME B94.11M jobber, 1-1/8 in
 [tools.drill-26]  # Drills #26
 description = "#26 (.1470 in) drill, 115-piece index"
 diameter_mm = 3.7338
+flute_length_mm = 47.625  # ASME B94.11M jobber, 1-7/8 in
 [tools.drill-15-64]  # dt_cone_gear_tl_index_plate: the stock BS-0 plate's screw-hole drill (owner fact 2026-11-24)
 description = "15/64 (.2344 in) drill, 115-piece index"
 diameter_mm = 5.953125
+flute_length_mm = 66.675  # ASME B94.11M jobber, 2-5/8 in
 [tools.drill-20]  # Drills #20
 description = "#20 (.1610 in) drill, 115-piece index"
 diameter_mm = 4.0894
+flute_length_mm = 53.975  # ASME B94.11M jobber, 2-1/8 in
 [tools.drill-3]  # Drills #3
 description = "#3 (.2130 in) drill, 115-piece index"
 diameter_mm = 5.4102
+flute_length_mm = 63.5  # ASME B94.11M jobber, 2-1/2 in
 [tools.drill-l]  # Drills L
 description = "L (.2900 in) drill, 115-piece index"
 diameter_mm = 7.366
+flute_length_mm = 74.6125  # ASME B94.11M jobber, 2-15/16 in
 [tools.drill-m]  # Drills M
 description = "M (.2950 in) drill, 115-piece index"
 diameter_mm = 7.493
+flute_length_mm = 77.7875  # ASME B94.11M jobber, 3-1/16 in
 [tools.drill-m-taper-length]  # MHA-DT-05 2X Ø.295 (M) DRILL THRU ALL
 description = "M (.2950 in) taper-length HSS drill, 4 in flute, 6-3/8 in overall (Qualtech DWDTLM)"
 diameter_mm = 7.493
+flute_length_mm = 101.6  # Qualtech DWDTLM, 4 in flute
 [tools.drill-v]  # Drills V
 description = "V (.3770 in) drill, 115-piece index"
 diameter_mm = 9.5758
+flute_length_mm = 92.075  # ASME B94.11M jobber, 3-5/8 in
 [tools.drill-3-8]  # 115-piece index (1/16-1/2 by 64ths); MHA-DT-31's 3/8 DRILL THRU bore (D27)
 description = "3/8 (.3750 in) drill, 115-piece index"
 diameter_mm = 9.525
+flute_length_mm = 92.075  # ASME B94.11M jobber, 3-5/8 in
 [tools.taper-pin-reamer]  # B-reamer-taper-pin
 description = "Taper-pin reamer 1:48 (No. 3) for MHA-DT-09"
 [tools.reamer-2510]  # B-reamer-.2510
 description = ".2510 in HSS chucking reamer"
 diameter_mm = 6.3754
+flute_length_mm = 38.1  # Shars 404-7303 / ASME B94.2, 1-1/2 in flute
 # The 7/16 "over" member of the Shars 404-7303 over/under set: both MHA-DT-05
 # journal bores .4385 +.0005/0 and the MHA-DT-11 drive-pin jig's bore (owner
 # ruling 2026-11-23, tool audit Q11: "Both bores dia .4385 +.0005/0 (7/16 over
@@ -78,6 +91,8 @@ diameter_mm = 6.3754
 description = ".4385 in HSS chucking reamer (7/16 over, Shars 404-7303 set)"
 short = ".4385 reamer"
 diameter_mm = 11.1379
+flute_length_mm = 44.45  # Shars 404-7303 / ASME B94.2, 1-3/4 in flute (7 in OAL)
+shank_diameter_mm = 9.4742  # ASME B94.2 max reduced shank .3730 in (.3730-.3720 in)
 [tools.tap-1-4-28-plug]  # Tap coverage 1/4-28 UNF
 description = "1/4-28 UNF plug hand tap (OSG 1120408)"
 short = "1/4-28 tap"
@@ -230,6 +245,7 @@ description = "Swiss-pattern needle file set"
 [tools.reamer-3740]  # inventory tools.reamer-3740
 description = ".3740 in HSS chucking reamer (3/8 under, Shars 404-7303 set)"
 diameter_mm = 9.4996
+flute_length_mm = 44.45  # Shars 404-7303 / ASME B94.2, 1-3/4 in flute
 [tools.reamers-adjustable-lms-5948]  # inventory tools.reamers-adjustable-lms-5948
 description = "Adjustable reamer set, .250-.375 in, 4 pieces (LMS 5948)"
 short = "adjustable reamer"
@@ -465,6 +481,7 @@ description = "1/2 in JT33 drill chuck on a 1/2 in straight-shank arbor (HHIP 99
 description = "1/8 in 90° solid carbide spotting drill, 2 in overall (Titan TC18708)"
 short = "1/8 spot drill"
 diameter_mm = 3.175
+flute_length_mm = 6.35  # Titan TC18708, 1/4 in flute
 # Bore .4385: owner ruling 2026-11-23, tool audit Q11 (it was .4500).
 [tools.dt-crankshaft-drive-pin-jig]
 description = "Drive-pin jig (shop-made, for the crankshaft): 1 in 1018 bar 4.75 long, Ø.750 shank 2.00 long for the AXA No. 4 holder; 3/8 clearance 1.90 deep from the shank end; .4385 bore reamed in place 2.95 deep; 10-32 set screw on a brass pad 1.25 from the front face"
@@ -503,6 +520,7 @@ description = "17-7 PH stainless steel shim stock, full hard (Condition C), .015
 [tools.drill-2]
 description = "#2 (.2210 in) drill, 115-piece index"
 diameter_mm = 5.6134
+flute_length_mm = 66.675  # ASME B94.11M jobber, 2-5/8 in
 # Shop-made from the owned 1/2 x 3/4 in 6061 bar; ownership:
 # shop-equipment/ fixtures.dt-pinion-spring-drill-cover.
 [tools.dt-pinion-spring-drill-cover]
@@ -895,6 +913,7 @@ fluid = "drill"
 [tools.drill-7-16]  # Drills 7/16
 description = "7/16 (.4375 in) drill, 115-piece index"
 diameter_mm = 11.1125
+flute_length_mm = 103.1875  # ASME B94.11M jobber, 4-1/16 in
 # T024's #8-32 nut on the round arbor MHA-DT-03-TL-07 (11/32 across flats)
 # at 10 in-lb dry on the torque driver: an 11/32 1/4-drive socket, to buy.
 [tools.socket-11-32-quarter-drive]

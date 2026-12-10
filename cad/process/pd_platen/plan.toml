@@ -797,7 +797,7 @@ fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-50"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.socket_a1_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.socket_a1_dia_band_mm}}", depth_mm = "{{process.thickness_target_mm}}" }
 instruction = "Same file, `M6 T3` (#50 drill in the drill chuck; set 2800): the four sockets A1–A4 through, one plunge each, its full diameter {{process.drill_past_mm:in.3dot}} under the plate, into the relief pockets."
 diagram = { file = "diagrams/drill-50.svg", alt = "To scale, a section through socket A1: the #50 drill through the plate and its tape, its full diameter {{process.drill_past_mm:in.3dot}} under it, its point in the relief pocket, where the bar's tape is cut away." }
 rpm = 2800

@@ -223,7 +223,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-33"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.web_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.web_hole_dia_band_mm}}", depth_mm = 7.62 }
 instruction = "The web hole first: feed the #33 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{process.web_drill_depth_in:.2dot}}: through the web (between Z-{{cad.pilot_depth_in:.3dot}} and Z-{{cad.pocket_y_mm:in.3dot}}) and on into what the pocket removes in Setup 2 (drawing: {{cad.web_hole_drill}} DRILL THRU, Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}})."
 diagram = { file = "diagrams/bar-drill.svg", alt = "To scale: the #33 drill from the tailstock, its full diameter at the quill reading {{process.web_drill_depth_in:.2dot}}, through the web." }
 settings = "lathe-drill-33-c360"
@@ -324,7 +324,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "endmill-1-4"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.pocket_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pocket_dia_band_mm}}", depth_mm = "{{cad.pocket_depth_mm}}" }
 instruction = "The head pocket: the 1/4 end mill in the tailstock drill chuck, short. Feed it until its end just touches the rear face and zero the quill scale there. Plunge by hand at the quill to {{cad.pocket_depth_in:.3dot}}, in light steps and never forced, centred on the #33 hole (the pocket's pilot); back out every .03 to clear chips. Its square corner leaves the floor's R{{cad.pocket_corner_radius_max_mm:in.3dot}} MAX."
 diagram = { file = "diagrams/regrip-pocket.svg", alt = "To scale: the 1/4 end mill from the tailstock plunged {{cad.pocket_depth_in:.3dot}} into the rear face over the #33 hole: the head pocket." }
 settings = "lathe-plunge-1-4-c360"

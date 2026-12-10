@@ -350,7 +350,7 @@ speed_kind = "spindle"
 fluid = "drill"
 tool = "drill-30"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.cross_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.cross_hole_dia_band_mm}}", depth_mm = "{{process.bar_dia_mm}}" }
 instruction = "Same file, `M6 T2`: the #30 drill (at least {{process.drill_projection_min_mm:in.2dot}} in out of the chuck) pecks the cross hole through the bar into the air under it, {{process.drill_peck_mm:in.3dot}} in pecks, full retract between; set {{process.drill_rpm:g}}."
 rpm = 1800
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"

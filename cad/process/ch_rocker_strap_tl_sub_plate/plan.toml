@@ -484,7 +484,7 @@ fluid = "mill_hss"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.counterbore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.counterbore_dia_band_mm}}", depth_mm = 4.699 }
 instruction = "Same file: the hub counterbore, T1 plunged {{cad.counterbore_depth_min_in:.3dot}}–{{cad.counterbore_depth_max_in:.3dot}} deep at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}."
 rpm = 2250
 feed = "{{process.cbore_plunge_feed_per_min_mm:in.1f}} in/min plunge"

@@ -68,30 +68,39 @@ fluid = "mill_hss"
 [tools.drill-57]  # Drills #57
 description = "#57 (.0430 in) drill, 115-piece index"
 diameter_mm = 1.0922
+flute_length_mm = 19.05  # ASME B94.11M jobber, 3/4 in (owner 2026-12-09: LMS 6955)
 [tools.drill-44]  # Drills #44
 description = "#44 (.0860 in) drill, 115-piece index"
 diameter_mm = 2.1844
+flute_length_mm = 28.575  # ASME B94.11M jobber, 1-1/8 in
 [tools.drill-40]  # Drills #40
 description = "#40 (.0980 in) drill, 115-piece index"
 diameter_mm = 2.4892
+flute_length_mm = 34.925  # ASME B94.11M jobber, 1-3/8 in
 [tools.drill-11]  # 115-piece index #11; MHA-PD-20 #11 DRILL THRU (D17, Q7b)
 description = "#11 (.1910 in) drill, 115-piece index"
 diameter_mm = 4.8514
+flute_length_mm = 58.7375  # ASME B94.11M jobber, 2-5/16 in
 [tools.drill-33]  # Drills #33
 description = "#33 (.1130 in) drill, 115-piece index"
 diameter_mm = 2.8702
+flute_length_mm = 38.1  # ASME B94.11M jobber, 1-1/2 in
 [tools.drill-27]  # Drills #27
 description = "#27 (.1440 in) drill, 115-piece index"
 diameter_mm = 3.6576
+flute_length_mm = 47.625  # ASME B94.11M jobber, 1-7/8 in
 [tools.reamer-2490]  # B-reamer-.2490
 description = ".2490 in HSS chucking reamer"
 diameter_mm = 6.3246
+flute_length_mm = 38.1  # Shars 404-7303 / ASME B94.2, 1-1/2 in flute
 [tools.reamer-4800]  # MHA-PD-06 Ø.4800 bore (owner ruling 2026-11-29, #3902, H2)
 description = ".4800 in HSS chucking reamer"
 diameter_mm = 12.192
+flute_length_mm = 50.8  # ASME B94.2 / Alvord-Polk 10908 / Morse 1655H, 2 in flute
 [tools.drill-15-32]  # Drills 15/32, under the .4800 reamer
 description = "15/32 (.4688 in) drill, 115-piece index"
 diameter_mm = 11.90625
+flute_length_mm = 109.5375  # ASME B94.11M jobber, 4-5/16 in
 [tools.tap-4-40-spiral-point]  # Owner ruling 2026-11-20, #2427: MHA-PD-11 and MHA-PD-27 #4-40 THRU taps
 description = "Spiral-point (gun) hand tap #4-40 UNC, HSS; T-handle tap wrench with a centre hole in its top"
 short = "#4-40 tap"
@@ -535,6 +544,7 @@ feed_unit = "in/min"
 [tools.drill-3-32]  # 115-piece index; MHA-PD-14 ear-bend mandrel (shank)
 description = "3/32 (.0938 in) drill, 115-piece index"
 diameter_mm = 2.38125
+flute_length_mm = 31.75  # ASME B94.11M jobber, 1-1/4 in
 # The 2X #30 screw holes through the formed hook's .032 C26000 base, on the
 # spoil plate. C26000 is not a LittleMachineShop "Cutting Speeds" row (read
 # live 2026-11-22, lathe.toml header); its Brass drilling row is 160-175

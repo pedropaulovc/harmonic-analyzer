@@ -409,7 +409,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-5-16"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.arbor_bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.arbor_bore_dia_band_mm}}", depth_mm = "{{cad.broad_face_b_thickness_mm}}" }
 instruction = "Same file, `M6 T4`: 5/16 drill through both arbor bores the same way, to size; set 750."
 fluid = "drill"
 diagram = { file = "diagrams/flat-drill-516.svg", alt = "dt-pinion-bracket-02-flat T4, to scale: the 5/16 drill through the arbor bore at X {{process.arbor_1_x_mm:in.4dot}}, its point at Z{{process.arbor_drill_tip_mm:in.4dot}}." }

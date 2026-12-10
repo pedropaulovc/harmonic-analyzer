@@ -295,7 +295,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-3-64"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = ["{{process.tap_drill_min_mm}}", "{{process.tap_drill_max_mm}}"] }
+sizing = { kind = "band", band_mm = ["{{process.tap_drill_min_mm}}", "{{process.tap_drill_max_mm}}"], depth_mm = "{{cad.stud_tap_drill_depth_mm}}" }
 instruction = "3/64 drill in the tailstock chuck, short out of it. Spindle stopped: hold the .100 gauge block flat on the faced top face over the spot, feed the drill's point onto it and zero the quill scale there; take the block away. Drill until the scale reads {{process.drill_scale_in:.3dot}}: full diameter {{cad.stud_tap_drill_depth_min_in:.2dot}}–{{cad.stud_tap_drill_depth_max_in:.2dot}} deep. Back out to clear chips every .040 in."
 settings = "pn-lathe-drill-3-64-c360"
 cut_diameter_mm = "{{cad.stud_tap_dia_mm}}"

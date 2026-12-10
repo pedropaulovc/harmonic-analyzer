@@ -391,7 +391,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-50"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.anchor_tap_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.anchor_tap_dia_band_mm}}", depth_mm = "{{process.blank_thickness_max_mm}}" }
 fluid = "drill"
 instruction = "Same file, `M6 T3` (#50, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 2800): the anchor hole through, pecks of {{process.peck_50_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the underside, into air."
 diagram = { file = "diagrams/hub-end-drill.svg", alt = "dt-crank-arm-01-hub-end T3, to scale: the seat and round cut; the #50 through the anchor hole {{cad.anchor_tap_station_in:.2dot}} from the seat's axis and {{cad.anchor_tap_edge_offset_in:.3dot}} below the T edge, between the jaws, its point at Z{{process.anchor_drill_tip_mm:in.4dot}}, into air left of the parallels." }
@@ -492,7 +492,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.pivot_tap_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pivot_tap_dia_band_mm}}", depth_mm = "{{process.blank_thickness_max_mm}}" }
 fluid = "drill"
 instruction = "Same file, `M6 T4` (#43, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 2800): the pivot hole through, pecks of {{process.peck_43_mm:in.3dot}} with full retract, into air."
 diagram = { file = "diagrams/handle-drill.svg", alt = "dt-crank-arm-03-handle-end T4, to scale: the handle end rounded; the #43 through the pivot hole {{cad.pivot_tap_station_in:.2dot}} from the seat's axis, its point at Z{{process.pivot_drill_tip_mm:in.4dot}}, into air." }

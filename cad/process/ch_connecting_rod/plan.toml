@@ -1044,7 +1044,7 @@ drilling = "none"
 sizing = "other"
 instruction = "First load, and whenever the screw has been loosened: the .001 in dial indicator on its magnetic base, its plunger square on the tips of the teeth. Turn the spindle one turn backward by hand (counter-clockwise seen from above, so no tooth catches the plunger). The needle drops into every gullet: read its peaks, on the tips, only. R = the highest peak less the lowest."
 inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.slot_saw_radial_tir_max_mm:in.3dot}} to {{process.slot_saw_radial_tir_max_mm:in.3dot}} (the file is posted for a {{process.saw_dia_mm:in.3dot}} saw). Over: re-seat the saw as for A; read both again. Over after two tries, or under: log D and R, set the saw aside, fit another and redo the first-load saw ops."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dial-indicators", offset_band_mm = [-0.4064, 0.4064] }]
 
 [[setups.operations]]
 instruction = "Only after homing (`$H`) since ch-connecting-rod-06-bore parked T1: from the homed Z, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (the station, X and Y only), then the touch-off below, Z only."
@@ -1136,7 +1136,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "reamer-0775"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.pin_hole_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.pin_hole_dia_band_mm}}", depth_mm = "{{process.fork_thickness_mm}}" }
 instruction = "Same file, `M6 T5`: ream each hole through with the .0775 reamer, in and out at feed, its tip {{process.ream_past_mm:in.3dot}} past face D (its full diameter through); set 2000."
 diagram = { file = "diagrams/fork-ream.svg", alt = "Section along fork 1: the .0775 reamer, to scale, through both tines either side of the slot, its tip just under face D, in the air. From above: the reamer in fork 1's pin hole." }
 rpm = 2000

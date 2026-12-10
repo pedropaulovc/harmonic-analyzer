@@ -56,6 +56,7 @@ feed_unit = "in/min"
 [tools.drill-8]  # Drills #8
 description = "#8 (.1990 in) drill, 115-piece index"
 diameter_mm = 5.0546
+flute_length_mm = 61.9125  # ASME B94.11M jobber, 2-7/16 in (owner 2026-12-09: LMS 6955)
 [tools.frame-clearance-stub-drill]  # G-drill-4-stub; Drills #4
 description = "#4 (.209) short-length (screw-machine) drill"
 diameter_mm = 5.3086
@@ -63,6 +64,7 @@ flute_length_mm = 23.622  # McMaster 2896A514 "Maximum Drilling Depth 0.93"
 [tools.drill-33-64]  # G-drill-33-64; Drills 33/64
 description = "33/64 drill, 1/2 in reduced shank"
 diameter_mm = 13.096875
+flute_length_mm = 76.2  # Zoro G910858682 (Eagle 1090-033-I) Silver & Deming, 3 in flute (read live 2026-12-09)
 [tools.tap-10-32-bottoming]  # Tap coverage #10-32 UNF
 description = "#10-32 UNF bottoming hand tap (OSG 1025308)"
 [tools.tap-10-32-plug]  # Tap coverage #10-32 UNF
@@ -77,6 +79,7 @@ tap_drill_mm = 4.0386  # #21 (.159), the drill the 10-32 UNF tap is sized on (dr
 [tools.drill-51-taper-length]  # MHA-FR-02 #51 DRILL 2X Ø.067 THRU FROM REAM POINT
 description = "#51 (.0670 in) taper-length HSS drill, 2 in flute, 3-3/4 in overall (MSC 63725519)"
 diameter_mm = 1.7018
+flute_length_mm = 50.8  # Cleveland C08618 / MSC 63725519, 2 in flute
 [tools.number-stamps]  # MHA-FR-01 STAMP "2" 1/8 FIGURE STAMP
 description = "Steel number stamp set, 1/8 in characters"
 [tools.tap-10-32-bottoming-pulley]  # MHA-FR-01 10-32 UNF ↧ 1.81 from the spot face; MHA-FR-02 10-32 UNF ↧ 1.81 from the spot face

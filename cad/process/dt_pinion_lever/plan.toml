@@ -548,7 +548,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{process.bar_thickness_max_mm}}" }
 instruction = "Same file, `M6 T5` (F drill, in the drill chuck; set 900): drill the bore, its point {{process.drill_tip_mm:in.3dot}} below face B, short of the floor; then the reference hole through, its full diameter {{process.drill_past_mm:in.3dot}} past the far face, into the air between the parallels."
 diagram = { file = "diagrams/top-drill.svg", alt = "T5, to scale: dt-pinion-lever-04-top-holes, a section along the rod through the hub's axis seen from the front, the rod to the right; the F drill at X0 Y0, its point at Z-.3100 ({{process.drill_tip_mm:in.3dot}} below face B), short of the bore's floor (dashed); the fixed jaw and its parallel behind." }
 rpm = 900

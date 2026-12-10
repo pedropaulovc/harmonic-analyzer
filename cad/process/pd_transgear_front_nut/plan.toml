@@ -480,7 +480,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "drill-1-16"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.spanner_hole_1_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.spanner_hole_1_dia_band_mm}}", depth_mm = "{{process.spanner_depth_mm}}" }
 instruction = "Same file, `M6 T2` (1/16, at least {{process.spanner_tool_out_min_in:.2dot}} out of the chuck): both holes, the full diameter {{cad.spanner_hole_1_depth_in:.2dot}} below the front face, one feed each; set 2800. The file ends with the spindle stopped and the drill raised clear."
 settings = "pd-nut-drill-1-16-c360"
 hole_depth_mm = "{{process.spanner_depth_mm}}"

@@ -227,7 +227,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-d"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{cad.run_mm}}" }
 instruction = "Feed the D drill in until its lips just touch the rim of the spot, or of the D hole already there, and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}, backing fully out to clear chips every {{cad.bore_dia_mm:in.2dot}} in: the drill's full diameter then runs through both hubs and past the second parting line."
 diagram = { file = "diagrams/bar-drill.svg", alt = "The D drill from the tailstock, to scale, at the end of its cut: its full diameter through both hubs and past the second parting line." }
 settings = "lathe-drill-d-1018"

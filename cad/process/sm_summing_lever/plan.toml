@@ -495,7 +495,7 @@ milling_cuts = [{ name = "spots", kind = "drill", phase = "rough", cutter_dia_mm
 speed_kind = "spindle"
 tool = "drill-35"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.spring_taps_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.spring_taps_dia_band_mm}}", depth_mm = 14.0 }
 fluid = "drill"
 settings = "drill-35-gray-iron"
 instruction = "Same file, `M6 T5`, the #35; set 2750. The 20 holes through the plate and on into side B's stock below it, pecked; their positions are the program's, in the same `G54` as the slots and end faces."
@@ -508,7 +508,7 @@ milling_cuts = [{ name = "spring holes", kind = "drill", phase = "rough", cutter
 speed_kind = "spindle"
 tool = "drill-24"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.boss_tap_dia_band_mm}}" }
+sizing = { kind = "band", band_mm = "{{cad.boss_tap_dia_band_mm}}", depth_mm = 22.0 }
 fluid = "drill"
 settings = "drill-24-gray-iron"
 diagram = { file = "diagrams/side-a-boss.svg", alt = "To scale across, a section through the boss: the #24 at the bottom of its last peck, through the boss, its point in side B's stock." }

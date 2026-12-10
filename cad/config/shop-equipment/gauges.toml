@@ -16,13 +16,15 @@
 
 # --- gauges ---------------------------------------------------------------
 
-# Kind only; its range and resolution are cad/process/shop/ gauges.dti.
-# Make unrecorded: the archived LittleMachineShop entry was a .0005 in DTI,
-# not the owner's 1 um lever indicator (2026-11-17).
+# Kind and make only; its range and resolution are cad/process/shop/ gauges.dti.
+# Owner confirmed Mitutoyo 1 um / 0.14 mm lever indicator (2026-11-17, #2888;
+# make confirmed 2026-12-09 and logbook/entries/2026-10-29-vise-install-and-first-cuts.md;
+# model number not yet recorded in the repo).
 [gauges.dti]
 kind = "dial_test_indicator"
+make = "Mitutoyo"
 status = "on_hand"
-note = "owner confirmed on hand 2026-11-19"
+note = "Owner confirmed on hand 2026-11-19; make confirmed Mitutoyo 2026-12-09 (1 um / 0.14 mm lever indicator; exact model number not yet recorded)."
 
 # Grade only; its range and resolution are cad/process/shop/ gauges.pin-gauges.
 # Not owned (owner, Pedro, 2026-11-17, answering what is physically in the
@@ -130,22 +132,33 @@ note = "The PM-1127VF-LB's DRO, carriage (Z) axis (dro.pm-1127vf-lb: 5 um, owner
 status = "on_hand"
 note = "The PM-1127VF-LB's DRO, cross-slide (X) axis (dro.pm-1127vf-lb: 5 um, owner 2026-11-21; axes, owner 2026-11-24: \"dro main slide and cross sline not compound\": the carriage and the cross slide, not the compound). Its accuracy over the 7 mm drive-pin offset is not recorded (flagged): the dt_crankshaft plan proves the offsets on a slug before the shaft."
 
-# Owner inventory 2026-11-17 (Pedro, PR #2874): "2 0.001'' dial indicators,
-# one 1um lever indicator and one digital 0.000'' indicator". The lever
-# indicator is gauges.dti. Resolutions are cad/process/shop/, same keys;
-# no make, model or travel was stated (the archived inventory's one Mitutoyo
-# 1 in-travel dial indicator carried #1413 placeholder values).
+# Owner inventory 2026-11-17 (Pedro, PR #2874) and 2026-12-09 (#4299):
+# two Grizzly .001 in plunger dial indicators (1 in travel), one Clockwise Tools
+# DIGR-0105 .0005 in plunger digital indicator (1 in travel), and one Mitutoyo
+# 1 um lever indicator (gauges.dti). Ranges and resolutions live in
+# cad/process/shop/common.toml under the same keys.
 [gauges.dial-indicators]
-name = "Dial indicators"
+name = "Grizzly plunger dial indicators, .001 in, 1 in travel"
 kind = "dial_indicator"
+make = "Grizzly"
 status = "on_hand"
 pieces = 2
-note = "One .001 in Grizzly dial indicator was used at the makerspace 2026-11-04 (logbook; #2288); owner's or makerspace's not recorded."
+cite = ["Owner (Pedro) 2026-12-09 (#4299): \"plunger 2x dial indicators grizzly 1 thou resolution 1 in travel\""]
+note = "Two on-hand Grizzly .001 in plunger dial indicators with 1 in travel (model numbers not recorded)."
 
 [gauges.digital-indicator]
-name = "Digital indicator"
+name = "Clockwise Tools DIGR-0105 plunger digital indicator, .0005 in, 1 in travel"
 kind = "digital_indicator"
+make = "Clockwise Tools"
+sku = "DIGR-0105"
+source = "https://clockwisetools.com/products/clockwise-tools-digr-0105-digital-indicator-0-1-25-4mm"
 status = "on_hand"
+pieces = 1
+cite = [
+  "Owner (Pedro) 2026-12-09 (#4299): \"1x plunder clockwise tools digr-105 0.5 thou resolution 1 in travel\"",
+  "Clockwise Tools DIGR-0105 product page (read 2026-12-09): range 0-1 in / 25.4 mm, graduation 0.0005 in / 0.01 mm, accuracy +/-0.001 in / 0.03 mm, 3/8 in stem, 4-48 UNF tip",
+]
+note = "Plunger digital indicator; inch-mode resolution .0005 in (0.0127 mm) and 1 in (25.4 mm) travel in cad/process/shop/common.toml."
 
 # Three magnetic indicator bases (owner, Pedro, 2026-11-17: "3 magnetic
 # indicator bases"). MHA-DT-00 step 4B, the most any sheet sets up at once,
