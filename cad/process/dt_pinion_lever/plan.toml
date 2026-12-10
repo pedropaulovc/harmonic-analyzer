@@ -517,7 +517,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "After dt-pinion-lever-02-top-rod: the rod's top below face B, for the station check in Setup 4, 3D probe."
-instruction_detailed = "Console `M6 T99`. MDI `G0 X1.5750 Y0` (over the rod's axis, halfway along it); the ball .03–.05 over the rod's top: `G91 G38.2 Z-.1000 F1.18`, `G90`. Write down the DRO Z: the rod's top below face B, about −.080. Raise Z clear; probe out."
+instruction_detailed = "Console `M6 T99`. MDI `G0 X1.5750 Y0` (over the rod's axis, halfway along it): the rod's top's place on Z there (Reading a size, a face's place; Z0 kept): the rod's top below face B, about −.080. Write it down. Raise Z clear; probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -614,12 +614,12 @@ instruction_detailed = "3D probe: the fixed jaw's face beside the piece toward +
 
 [[setups.operations]]
 instruction = "`G54` X0: the hub's axis, {{process.ref_hole_y_mm:in.3dot}} in right of the reference hole, the 3D probe centred in it along X."
-instruction_detailed = "The ball in the reference hole (near the piece's middle, toward the moving jaw), .05 below its top, near its middle: `G91 G38.2 X-.2000 F1.18`, `G90`, `G10 L20 P1 X0` (a temporary zero, only to find the hole's centre); off that wall, `G91 G0 X.0300`, `G90`; `G91 G38.2 X.2000 F1.18`, `G90`, read the DRO X. MDI `G0 X<half that reading>`; `G10 L20 P1 X-{{process.ref_hole_y_mm:in.4dot}}` (reference hole centre −{{process.ref_hole_y_mm:in.4dot}} from the hub's axis)."
+instruction_detailed = "The ball in the reference hole (near the piece's middle, toward the moving jaw), .05 below its top, centred in it by eye: the hole's middle at X−{{process.ref_hole_y_mm:in.4dot}} as Reading a size says (the middle at a value; reference hole centre −{{process.ref_hole_y_mm:in.4dot}} from the hub's axis), its left wall first."
 
 [[setups.operations]]
-instruction = "The piece where Setup 2 cut it: the ball still in the reference hole, touch its front and back walls the same way along Y and read the mean's work Y."
-instruction_detailed = "`G91 G38.2 Y-.2000 F1.18`, `G90`, write down the DRO Y; off that wall, `G91 G0 Y.0300`, `G90`; `G91 G38.2 Y.2000 F1.18`, `G90`, write it down; their mean. `G91 G0 Y-.0300`, `G90`; raise the ball out of the hole."
-inspection = "The mean reads −.800 ± .004. Else: unclamp, seat the piece again (edge F hard on the fixed jaw, down on both parallels) and take this setup again from its first step."
+instruction = "The piece where Setup 2 cut it: the ball still in the reference hole, its middle on Y (Reading a size, a hole's middle; Y0 kept)."
+instruction_detailed = "The reference hole's middle on Y (Reading a size, a hole's middle; Y0 kept), its front wall first; write it down. Raise the ball out of the hole."
+inspection = "The middle reads −.800 ± .004. Else: unclamp, seat the piece again (edge F hard on the fixed jaw, down on both parallels) and take this setup again from its first step."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [20.2184, 20.4216] }]
 
 [[setups.operations]]
@@ -658,7 +658,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "After dt-pinion-lever-06-crown-dome-rod: the crown's apex height, 3D probe."
-instruction_detailed = "Console `M6 T99`. MDI `G0 X0 Y0`; the ball .03–.05 over the crown: `G91 G38.2 Z-.1000 F1.18`, `G90`; write down the DRO Z as A. Raise Z clear; probe out."
+instruction_detailed = "Console `M6 T99`. MDI `G0 X0 Y0`: the crown's place on Z there (Reading a size, a face's place; Z0 kept); write it down as A. Raise Z clear; probe out."
 inspection = "A, the apex's height above face B as the ball cut it: {{cad.crown_overall_min_in:.3dot}}–{{cad.crown_overall_max_in:.3dot}} (Setup 4 calipers it). Not gauged, the program's interpolated path: SR {{cad.crown_radius_min_in:.2dot}}–{{cad.crown_radius_max_in:.2dot}}, the ball end mill's rings about the hub's axis."
 gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.crown_overall_band_mm}}" }]
 

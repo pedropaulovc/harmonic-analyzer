@@ -678,19 +678,19 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0: the spigot's axis along X, the 3D probe on both sides."
-instruction_detailed = "Console `M6 T99`, 3D probe in. Its ball about {{process.probe_below_in:.2dot}} below the spigot's face, on the spigot's −X side, at Y0 by eye: touch toward +X, `G10 L20 P1 X0`. Raise Z clear of the spigot, cross over, lower to the same Z and touch the +X side toward −X: `G10 L20 P1 X<half the DRO X>`."
-inspection = "Touch both sides again at that Z: the two DRO X readings are equal and opposite within .0010; else set X0 again."
+instruction_detailed = "Console `M6 T99`, 3D probe in. Its ball about {{process.probe_below_in:.2dot}} below the spigot's face, on the spigot's −X side, at Y0 by eye: X0 midway between the spigot's two sides as Reading a size says, from −X first; between them raise Z clear of the spigot, cross over and lower to the same Z."
+inspection = "The spigot's middle on X again at that Z (Reading a size, a pin's middle; X0 kept): within .0005 of 0; else set X0 again."
 gauge_checks = [{ gauge = "mill-x-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
 instruction = "`G54` Y0: the spigot's axis along Y, the 3D probe on both sides at X0."
-instruction_detailed = "Raise Z, jog to X0 beyond the spigot's −Y side. Ball {{process.probe_below_in:.2dot}} below the spigot's face: touch toward +Y, `G10 L20 P1 Y0`. Raise Z clear of the spigot, cross over, lower to the same Z and touch the +Y side toward −Y: `G10 L20 P1 Y<half the DRO Y>`."
-inspection = "Touch both sides again at that Z: the two DRO Y readings are equal and opposite within .0010; else set Y0 again."
+instruction_detailed = "Raise Z, jog to X0 beyond the spigot's −Y side. Ball {{process.probe_below_in:.2dot}} below the spigot's face: Y0 midway between the spigot's two sides as Reading a size says, from −Y first; between them raise Z clear of the spigot, cross over and lower to the same Z."
+inspection = "The spigot's middle on Y again at that Z (Reading a size, a pin's middle; Y0 kept): within .0005 of 0; else set Y0 again."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
 instruction = "`G54` Z0: the spigot's face, the 3D probe."
-instruction_detailed = "Raise Z clear of the spigot; MDI `G0 X{{process.z_touch_x_in:.4dot}} Y0` (on the spigot's face, between the bore and the edge). The standing Z touch: `G10 L20 P1 Z0`. Raise Z; probe out."
+instruction_detailed = "Raise Z clear of the spigot; MDI `G0 X{{process.z_touch_x_in:.4dot}} Y0` (on the spigot's face, between the bore and the edge): Z0 there by Z zero + setter reference, as Zeroing says. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -822,18 +822,18 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.rim_dia_mm}}"], su
 
 [[setups.operations]]
 instruction = "`G54` Z0: the rim's top, the 3D probe."
-instruction_detailed = "Console `M6 T99`, 3D probe in. Over the rim's top beside the groove, at the wheel's highest point by eye: the standing Z touch, `G10 L20 P1 Z0`."
+instruction_detailed = "Console `M6 T99`, 3D probe in. Over the rim's top beside the groove, at the wheel's highest point by eye: Z0 there by Z zero + setter reference, as Zeroing says."
 
 [[setups.operations]]
 instruction = "`G54` X0: the wheel's axis, the 3D probe on the rim's O.D. both sides, at one height."
-instruction_detailed = "Jog beyond the rim's +X side, Y over the rim's width; lower to Z-{{process.rim_probe_below_in:.4dot}}. Touch toward −X, `G10 L20 P1 X0`. Raise Z above the rim, cross over, lower to the same Z and touch toward +X: `G10 L20 P1 X<half the DRO X>`."
-inspection = "Touch both sides again at that Z: the two DRO X readings are equal and opposite within .0010; else set X0 again."
+instruction_detailed = "Jog beyond the rim's +X side, Y over the rim's width; lower to Z-{{process.rim_probe_below_in:.4dot}}. X0 midway between the rim's two sides as Reading a size says, from +X first (toward −X); between them raise Z above the rim, cross over and lower to the same Z."
+inspection = "The rim's middle on X again at that Z (Reading a size, a pin's middle; X0 kept): within .0005 of 0; else set X0 again."
 gauge_checks = [{ gauge = "mill-x-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
 instruction = "`G54` Y0: the rim's mid-width, the 3D probe on both faces at X0."
-instruction_detailed = "At X0, the ball {{process.face_probe_below_in:.2dot}} below the rim's top, off its −Y face: touch toward +Y, `G10 L20 P1 Y0`. Raise Z above the rim, cross over, lower to the same Z and touch the +Y face toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Then the Z touch again at X0, beside the groove: `G10 L20 P1 Z0`."
-inspection = "Touch both faces again: the two DRO Y readings are equal and opposite within .0010; else set Y0 again."
+instruction_detailed = "At X0, the ball {{process.face_probe_below_in:.2dot}} below the rim's top, off its −Y face: Y0 midway between the rim's two faces as Reading a size says, from −Y first; between them raise Z above the rim, cross over and lower to the same Z. Then, before the probe leaves the rim, its middle on Y again the same way (Reading a size, a pin's middle; Y0 kept) for the check below. Then Z0 again at X0, beside the groove, by Z zero + setter reference."
+inspection = "That middle within .0005 of 0; else set Y0 again."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
