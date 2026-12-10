@@ -527,7 +527,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.piece_span_mm}}"], supports_mm = [0, "{{process.piece_span_mm}}"], section_mm = { diameter = "{{process.least_section_mm}}" } }
 
 [[setups.operations]]
-instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, at 0° (level); its tailstock on the same slot, the centre withdrawn, its block 2 in or more past where the nose will stand until Op 130 (the probe works at the nose). Set the index for 12 spaces as the Index line says."
+instruction = "Bolt the BS-0 to the table's left end, its base keys in the centre T-slot, nose toward +X, at 0° (level); its tailstock on the same slot, the centre withdrawn, its block 2 in or more past where the nose will stand until Op 130 (the probe works at the nose). Set the index for 12 spaces as the Index line says: direct indexing, the worm out of mesh, the plunger in a notch of the 24. The worm stays out of mesh through the last space."
 diagram = { file = "diagrams/index.svg", alt = "The head's direct-index plate: the plunger moved on two notches of the 24 for each of the 12 spaces." }
 
 [[setups.operations]]
@@ -535,7 +535,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The stub in the head's 3-jaw as Holding. Lever indicator on its base on the table: on the tips near the step, then near their far end, as the head turns one full turn by its crank."
+instruction = "The stub in the head's 3-jaw as Holding. Lever indicator on its base on the table: on the tips near the step, then near their far end, as the spindle turns one full turn by hand (spindle unlocked, the plunger out; the worm stays out of mesh). Then the plunger back in its notch; lock the spindle."
 inspection = "Each reads {{process.tir_in:.3dot}} total or less ({{process.tir_mm:.3f}} mm on the indicator): the tips were turned with the bore. Over: aluminium foil under the jaw at the high reading; indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
@@ -567,7 +567,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Slide the tailstock up its slot until its centre, standing .75 or more out of its block, reaches the nose; bolt it. Bring the centre into the nose bore's mouth, snug by hand, lock it. Lever indicator on the tips near the step: one full turn of the head."
+instruction = "Slide the tailstock up its slot until its centre, standing .75 or more out of its block, reaches the nose; bolt it. Bring the centre into the nose bore's mouth, snug by hand, lock it. Lever indicator on the tips near the step: one full turn of the spindle by hand as in Op 90, then the plunger back in its notch and the spindle locked."
 inspection = "{{process.tir_in:.3dot}} total or less ({{process.tir_mm:.3f}} mm on the indicator). Over: the centre is off the axis; withdraw it, set the tailstock again on its slot and its height screw, then this op again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 

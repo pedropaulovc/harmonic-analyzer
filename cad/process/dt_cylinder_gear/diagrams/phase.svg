@@ -4,7 +4,7 @@
   <text class="title" x="20" y="22">Setup 8, Op 430: the notch level at the right; the cam's top read</text>
   <rect class="fixture-table" x="10" y="410" width="740" height="20"/>
   <rect class="fixture-support" x="220" y="330" width="160" height="80"/>
-  <path class="fixture-vise" d="M220 330L220 210L260 210L300 250L340 210L380 210L380 330Z"/>
+  <path class="clamp" d="M220 330L220 210L260 210L300 250L340 210L380 210L380 330Z"/>
   <circle class="part-kept" cx="300" cy="228.8" r="101.44"/>
   <circle class="part-rest" cx="327.18" cy="230.22" r="48.2"/>
   <circle class="clamp" cx="300" cy="228.8" r="15.0"/>

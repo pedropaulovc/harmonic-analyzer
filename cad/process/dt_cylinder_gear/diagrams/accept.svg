@@ -4,7 +4,7 @@
   <text class="title" x="20" y="22">Setup 6, Op 390: tooth runout to the bore, a pin in the top space under the indicator</text>
   <rect class="fixture-table" x="10" y="410" width="740" height="20"/>
   <rect class="fixture-support" x="250" y="330" width="160" height="80"/>
-  <path class="fixture-vise" d="M250 330L250 210L290 210L330 250L370 210L410 210L410 330Z"/>
+  <path class="clamp" d="M250 330L250 210L290 210L330 250L370 210L410 210L410 330Z"/>
   <circle class="part-kept" cx="330" cy="228.85" r="101.44"/>
   <circle class="part-rest" cx="330" cy="228.85" r="76.8"/>
   <circle class="clamp" cx="330" cy="228.8" r="15.0"/>

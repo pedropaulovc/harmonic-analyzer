@@ -25,9 +25,9 @@
   <circle class="part-kept" cx="640" cy="187.62" r="47.62"/>
   <text class="label" x="542.38" y="109.98">← +Y</text>
   <line class="datum" x1="572.38" y1="140" x2="707.62" y2="140"/>
-  <path class="cutter" d="M394.37 30L394.37 238.25L389.61 241.11L384.84 238.25L384.84 30L389.61 27Z"/>
+  <path class="cutter" d="M394.37 30L394.37 238.25L389.61 241.11L384.84 238.25L384.84 30L387.22 26L389.61 34L391.99 26L394.37 30Z"/>
   <rect class="holes" x="635.24" y="140" width="9.52" height="95.25"/>
-  <path class="cutter" d="M644.76 30L644.76 238.25L640 241.11L635.24 238.25L635.24 30L640 27Z"/>
+  <path class="cutter" d="M644.76 30L644.76 238.25L640 241.11L635.24 238.25L635.24 30L637.62 26L640 34L642.38 26L644.76 30Z"/>
   <line class="arrow" x1="415.61" y1="40" x2="415.61" y2="80"/>
   <text class="label" x="375.61" y="52" text-anchor="end">1/16 drill, {{process.pin_peck_mm:in.3dot}} pecks, full retract,</text>
   <text class="label" x="375.61" y="68" text-anchor="end">through into air</text>

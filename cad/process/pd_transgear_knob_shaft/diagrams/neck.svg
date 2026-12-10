@@ -5,7 +5,7 @@
   <line class="centre-line" x1="40" y1="200" x2="600" y2="200"/>
   <rect class="part-kept" x="40" y="129.5" width="180" height="141.1"/>
   <rect class="part-kept" x="220" y="160" width="12" height="80"/>
-  <rect class="part-kept" x="232" y="150.6" width="368" height="98.8"/>
+  <path class="part-kept" d="M232 150.6L600 150.6L603 163L600 175.3L603 187.7L600 200L603 212.3L600 224.7L603 237L600 249.4L232 249.4Z"/>
   <rect class="part-removed" x="220" y="129.5" width="12" height="30.5"/>
   <rect class="part-removed" x="220" y="240" width="12" height="30.5"/>
   <polygon class="cutter" points="220,240 224.8,240 308,420 220,420"/>
@@ -16,6 +16,7 @@
   <line class="datum" x1="232" y1="144" x2="232" y2="64"/>
   <text class="datum-label" x="236" y="58">Z-{{process.neck_z_in:.3dot}}</text>
   <text class="label" x="100" y="112">tips</text>
-  <text class="label" x="440" y="132">stud Ø.247</text>
+  <text class="label" x="440" y="116">stud Ø.247, shortened at the break: its</text>
+  <text class="label" x="440" y="132">Ø{{process.stub_dia_in:.3dot}} stub and the live centre beyond</text>
   <text class="label" x="320" y="380">neck Ø{{cad.neck_dia_in:.3dot}}, corners R{{process.corner_r_max_in:.3dot}} MAX</text>
 </svg>

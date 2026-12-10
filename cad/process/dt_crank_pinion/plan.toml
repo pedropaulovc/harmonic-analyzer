@@ -75,7 +75,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Ends", "Toothed face: the end the teeth run out at, faced first in Setup 2. The boss is the other end. The trial hole of Setup 1 is in the stub and never reaches the part."],
+  ["Ends", "Toothed face: the end the teeth open onto, faced first in Setup 2 (Z0). The boss is the other end: the cutter runs out onto it. The trial hole of Setup 1 is in the stub and never reaches the part."],
   ["Bore", "Reamed with the adjustable reamer as proved in Setup 1. The tag ends with the finished bore's reading (Op 100): the crankshaft MHA-DT-11's seat is turned to it."],
   ["Not here", "The 1/8 cross hole is drilled and reamed through the boss and the crankshaft together at assembly."],
 ]
@@ -445,8 +445,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 16 }
 holding = "The piece's 7/8 in stub in the head's 3-jaw, the turned end out: the toothed face {{process.stick_out_in:.2dot}} in from the jaw faces (rule), 1.25 in the jaws. Behind the piece, on the side away from the cutter: a V-block on its side on a 1-2-3 block, a 1/8 parallel and feeler leaves, its V's centre at the axis, touching the tips along the teeth, strapped to the table (Op 180). The head's spindle locked for every cut."
-zero = { offset = "`G54`", x = "the toothed face, +X away from the head", y = "the cutter's tooth tip on the tips' nominal Ø{{process.od_nominal_in:.3dot}}, +Y into the piece", z = "the cutter's central plane at the piece's axis" }
-datum = "Program dt-crank-pinion-01-teeth (`cam:dt_crank_pinion`); it loads no tool and runs on the cutter's own touch-offs. X0 is set in Op 140, Z0 in Op 160, Y0 in Op 170."
+zero = { offset = "`G54`", x = "the toothed face, +X away from the head", y = "first the piece's axis (3D probe, Op 140), for the moves of Ops 160–170; then the cutter's tooth tip on the tips' nominal Ø{{process.od_nominal_in:.3dot}} (Op 170), +Y into the piece", z = "the cutter's central plane at the piece's axis" }
+datum = "Program dt-crank-pinion-01-teeth (`cam:dt_crank_pinion`); it loads no tool and runs on the cutter's own touch-offs. X0 is set in Op 140, Z0 in Op 160; Y0 first at the axis in Op 140, then at the tooth tip in Op 170."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-pinion-01-teeth, to scale, from above: the head's 3-jaw, the piece's stub in it, neck, boss and tips; the V-block behind; the cutter on the operator's side at its Y entry over the boss, just behind the teeth; the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -471,14 +471,14 @@ drilling = "none"
 sizing = "other"
 instruction = "Lever indicator's magnetic base on the mill's head casting. Stylus on the neck's operator side at the axis's height by eye, .75 from the jaw faces, a little preload: zero the dial. `G91 G1 X{{process.check_dx_in:.4dot}} F5.`, `G90`: along the neck; read the dial. Stylus up; base off the head."
 inspection = "The dial within {{process.axis_agree_in:.4dot}} (25 divisions) of zero: the head's axis runs along X. Not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", offset_band_mm = [-0.0254, 0.0254] }]
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Y0: the ball beside the neck's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (rule; nearer, its body meets the chuck), at the axis's height by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (neck to axis −{{process.neck_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). X0: the ball past the toothed face, at the axis's height, about .22 toward you (between the bore and the roots): touch toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`. Raise; probe out."
+instruction = "3D probe in (console `M6 T99`). Interim Y0 at the axis: the ball beside the boss's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (rule; nearer, its body meets the chuck), at the axis's height by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (boss to axis −{{process.neck_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). X0: the ball past the toothed face, at the axis's height, about .22 toward you (between the bore and the roots): touch toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"

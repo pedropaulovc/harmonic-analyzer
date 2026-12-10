@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross-slide at the bottom), a section through the axis, to scale at 200 px/in: the 5/8 bar (process.bar_dia_in) 1.00 out of the jaw fronts (process.end_stickout_mm), the rest of the blank back through the chuck into the spindle bore, to a break line. The 3-jaw's body and jaws are schematic (their sizes are not on record). The blank turned round, the back end out. The AR tool schematic (not on record), in light skims toward the length (overall 9.9949, process.overall_in, read from the faced head end with the height gauge between skims); Z0 on the last skim. Hatched: a skim. -->
+  <!-- Hand picture, from above (the cross-slide at the bottom), a section through the axis, to scale at 200 px/in: the 5/8 bar (process.bar_dia_in) 1.00 out of the jaw fronts (process.end_stickout_mm), the rest of the blank back through the chuck into the spindle bore, to a break line. The 3-jaw's body and jaws are schematic (their sizes are not on record). The blank turned round, the back end out. The AR tool schematic (not on record): a clean-up skim, then the excess over the length (overall 9.9949, process.overall_in, read from the faced head end with the height gauge) faced off by the carriage DRO, Z0 on the faced end (Op 50). Hatched: a skim. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
   <text class="title" x="20" y="22">Setup 3, Op 30: turned round, the AR tool faces the back end toward the length (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="298" y="71.5" width="56" height="217"/>
@@ -10,9 +10,7 @@
   <line class="centre-line" x1="20" y1="180" x2="740" y2="180"/>
   <path class="cutter" d="M600 188L630 200L630 288L622 285L614 288L606 288L606 212Z"/>
   <line class="arrow" x1="648" y1="258" x2="648" y2="208"/>
-  <line class="datum" x1="600" y1="50" x2="600" y2="84"/>
-  <text class="datum-label" x="606" y="62">Z0</text>
-  <text class="label" x="560" y="330" text-anchor="end">back end: skims to the length, DRO Z0 on the last</text>
+  <text class="label" x="560" y="330" text-anchor="end">back end: DRO Z0 on its face; skims to the length</text>
   <text class="label" x="560" y="346" text-anchor="end">AR tool, to the centre, no pip</text>
   <line class="leader" x1="562" y1="326" x2="618" y2="268"/>
   <circle class="leader-dot" cx="618" cy="268" r="2"/>

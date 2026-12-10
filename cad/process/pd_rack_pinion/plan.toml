@@ -528,7 +528,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Lever indicator's base on the mill's head (it rides Z). Stylus on the body's operator side at the axis's height, .15 from the jaw faces, preloaded: zero. `G91 G1 X{{process.check_dx_in:.4dot}} F5.`, `G90`: along the body; read: S. Stylus up; the base stays on. Stand the 1-2-3 block on end in front of the blank (your side), 3 in tall, its 2 in along X, centred on the blank by eye, its back face 1 in from the blank's outside (rule)."
 inspection = "S within {{process.axis_agree_in:.4dot}} ({{process.axis_agree_mm:.3f}} mm on the indicator) of zero: the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 180, then this op again."
-gauge_checks = "other"
+gauge_checks = [{ gauge = "dti", offset_band_mm = [-0.0254, 0.0254] }]
 
 [[setups.operations]]
 speed_kind = "other"

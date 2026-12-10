@@ -1000,7 +1000,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/accept.svg", alt = "A gear hanging on the setting mandrel in the V-blocks, a .040 pin in its top space under the lever indicator; two pins in opposite spaces under the micrometer." }
+diagram = { file = "diagrams/accept.svg", alt = "A gear hanging on the setting mandrel in the V-blocks, a .040 pin in its top space under the lever indicator." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1011,21 +1011,21 @@ instruction = "Each gear: the stone's fine (320) side flat on the back face's ri
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "pins"
+tool = "mandrel"
 drilling = "none"
 sizing = "other"
-instruction = "Each gear: mike its tips; the .040 pair in opposite spaces (60 apart), held with a dab of {{fluid.centre}}; mike over them; less the tips. Wipe the pins and the spaces clean after."
-inspection = "Over pins less tips {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}} (the drawing's plunge {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}). Out: scrap the gear; its replacement comes from a further load of ten (Setups 1–5), faced to the set's shortfall (Setup 3)."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.pins_less_od_min_mm}}", "{{process.pins_less_od_max_mm}}"] }]
+instruction = "Before the first gear: the 3/8 setting mandrel in the V-blocks, the height gauge on the plate on the mandrel's top."
+inspection = "Mandrel's top {{process.mandrel_top_min_in:.2dot}} or over the plate (the hanging gear's tips reach 1.456 under it). Under: the 1-2-3 blocks on their 1 x 3 faces (2.000 tall) and read again."
+gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.mandrel_top_min_mm}}", 304.8] }]
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Before the first gear: the mandrel in the V-blocks, the height gauge on the plate on the mandrel's top. Then tooth runout to the bore, each gear: hanging on the setting mandrel in the V-blocks (the bore's top on the mandrel's top). A .040 pin in the top space, the lever indicator on the pin. Turn the gear 10 spaces at a time; at each, the pin in the space now on top and the indicator on it: 12 readings."
-inspection = "Mandrel's top {{process.mandrel_top_min_in:.2dot}} or over the plate (the hanging gear's tips reach 1.456 under it). Under: the 1-2-3 blocks on their 1 x 3 faces (2.000 tall) and read again. Runout: largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or under ({{cad.tips_runout_max_mm:.3f}} mm). Over: scrap the gear; a replacement as above."
-gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.mandrel_top_min_mm}}", 304.8] }, { gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
+instruction = "Tooth runout to the bore, each gear: hanging on the setting mandrel in the V-blocks (the bore's top on the mandrel's top). A .040 pin in the top space, the lever indicator on the pin. Turn the gear 10 spaces at a time; at each, the pin in the space now on top and the indicator on it: 12 readings."
+inspection = "Runout: largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or under ({{cad.tips_runout_max_mm:.3f}} mm). Over: scrap the gear; its replacement comes from a further load of ten (Setups 1–5), faced to the set's shortfall (Setup 3)."
+gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -1072,7 +1072,7 @@ diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's hal
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
 cut_diameter_mm = "{{cad.cam_dia_mm}}"
-inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; its replacement as in Op 380. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
+inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; its replacement as in Op 390. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
 
 [[setups]]
@@ -1092,7 +1092,7 @@ speed_kind = "other"
 tool = "dial"
 drilling = "none"
 sizing = "other"
-instruction = "Before the first gear: the mandrel's top {{process.mandrel_top_min_in:.2dot}} or over the plate on the height gauge, as in Op 390. Throw: gears 0 and 10 as Op 410 finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
+instruction = "Before the first gear: the mandrel's top {{process.mandrel_top_min_in:.2dot}} or over the plate on the height gauge, as in Op 380. Throw: gears 0 and 10 as Op 410 finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
 inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap, and every gear turned since the last that passed is read too (out: scrap); set the fixture again by the sheet's steps 16–22 before the next."
 gauge_checks = [{ gauge = "dial-indicators", band_mm = [17.18056, 17.38376] }]
 
@@ -1121,7 +1121,7 @@ instruction = "Polish the cosmetic faces (the back face, the web face and the ca
 
 [[setups.operations]]
 instruction = "Final check, each gear: mike it over the cam (cam face to back face) and across the rim; write the final thickness on the tally card."
-inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}; rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Out: scrap the gear; its replacement as in Op 380."
+inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}; rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Out: scrap the gear; its replacement as in Op 390."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_face_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.web_face_width_band_mm}}" }]
 
 [[setups.operations]]

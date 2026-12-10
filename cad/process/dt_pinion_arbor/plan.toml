@@ -484,9 +484,9 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw on the blank's 5/8 bar, the back end {{process.end_stickout_mm:in.2f}} in out of the jaw fronts, the head end back through the chuck into the spindle bore."
-zero = { offset = "Carriage DRO", z = "the back end faced in the first op" }
+zero = { offset = "Carriage DRO", z = "the faced back end: the AR tool's nose touched on it each time the blank is chucked again (Op 50)" }
 datum = "The length is read from the faced head end with the height gauge."
-diagram = { file = "diagrams/back-end.svg", alt = "To scale: the blank turned round, the back end {{process.end_stickout_mm:in.2f}} in out; the AR tool faces it in light skims toward the length, DRO Z0 on the last." }
+diagram = { file = "diagrams/back-end.svg", alt = "To scale: the blank turned round, the back end {{process.end_stickout_mm:in.2f}} in out; the AR tool faces it: a clean-up skim, then the measured excess by the carriage DRO." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -25.4 }
 
@@ -500,20 +500,20 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the back end square in light skims toward the length, to the centre with no pip; set DRO Z0 on the last skim."
+instruction = "Face the back end square with one clean-up skim, .010 deep at most, to the centre with no pip."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Between skims, take the blank out and stand it on its back end on the surface plate: the height gauge's scriber on the faced head end reads the length. Aim {{process.overall_in:.4dot}}, an in-process target (the drawing's 10.0 is REF). Write the final reading on the traveler."
+instruction = "Take the blank out and stand it on its back end on the surface plate: the height gauge's scriber on the faced head end reads the length. Aim {{process.overall_in:.4dot}}, an in-process target (the drawing's 10.0 is REF). Write each reading on the traveler; the last is the length."
 inspection = "Back end to the faced head end {{process.overall_min_in:.3dot}}–{{process.overall_max_in:.4dot}} (in process; shorter leaves no metal under the back crown)."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.overall_min_mm}}", "{{process.overall_max_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over {{process.overall_max_in:.4dot}}: chuck it again as in this setup and take another skim from the back end, then Op 40 again. Under {{process.overall_min_in:.3dot}}: the blank is scrap; saw another (Setup 1)."
+instruction = "Over {{process.overall_max_in:.4dot}}: chuck it again as in this setup; spindle stopped, the AR tool's nose touched on the faced end, carriage DRO Z0. Face off the reading less {{process.overall_in:.4dot}} by the DRO, in skims .030 deep at most, the last .005; then Op 40 again. Under {{process.overall_min_in:.3dot}}: the blank is scrap; saw another (Setup 1)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1007,13 +1007,13 @@ cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: mike the shaft at Z+2.2 and Z+8.6 (the journals) and at Z+1.0, Z+3.5, Z+7.5 and Z+9.2. Journals smooth to the nail, no chatter (Ra 63)."
-inspection = "Journals: each .001–.003 under its strap's SF or SB (note 1: turned to the measured strap bores); AF and AB are the in-process aims, and the journal whose aim is under A is skimmed to it as below. The bond lands (Z+3.5 and Z+7.5): at least .002 under D, else skim them as below. Elsewhere (the spans, REF): at A, an in-process aim; MHA-DT-33 accepts them in Setup 8."
+instruction = "Spindle stopped: mike the shaft at Z+2.2 and Z+8.6 (the journals) and at Z+1.0, Z+3.5, Z+7.5 and Z+9.2. Journals smooth to the nail, no chatter (Ra 63). Z+1.0 over A: repeat Op 540's trailing skim (.002 per side max) to Z+{{process.rest_joint_in:.2f}}, then this op again. Otherwise on to Op 560."
+inspection = "Journals: each .001–.003 under its strap's SF or SB (note 1: turned to the measured strap bores); AF and AB are the in-process aims, a journal over its aim skimmed to it in Op 570. The bond lands (Z+3.5, Z+7.5): .002–.008 under D; less than .002 under: Op 590 skims them; more than .008 under: the arbor is scrap. Elsewhere (the spans, REF): at A, an in-process aim; MHA-DT-33 accepts them in Setup 8."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shaft_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If Z+1.0 mikes over A, repeat Op 540's trailing skim (.002 per side max) to Z+{{process.rest_joint_in:.2f}} first. Then switch to leading mode for the remaining passes: with the rest bolted on, clamp the AR tool behind its fingers (L {{process.rest_lead_max_in:.2dot}} max); lift the rest off leaving the tool clamped, touch the AR left edge on the head's rear face (DRO Z0), and bolt the rest back without moving the tool."
+instruction = "Switch to leading mode for the rest of this setup: with the rest bolted on, clamp the AR tool behind its fingers (L {{process.rest_lead_max_in:.2dot}} max); lift the rest off leaving the tool clamped, touch the AR left edge on the head's rear face (DRO Z0), and bolt the rest back without moving the tool."
 
 [[setups.operations]]
 # Leading follower on uniform finished shaft A; cuts end >= Z+1.50 (38.1 mm) so leading pads [Z-.50, Z-.25] stay >= Z+1.00.
@@ -1026,7 +1026,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "After Op 560: skim that stretch only to its aim (.002 per side max, leading jaws on finished A): front journal Z+{{cad.front_journal_station_in:.2dot}}–{{cad.front_journal_end_station_in:.2dot}} to AF, back Z+{{cad.back_journal_station_in:.2dot}}–{{cad.back_journal_end_station_in:.2dot}} to AB, or a span/land from Z+1.50 up to A ({{process.journal_aim_in:.4dot}} cap); then Op 550 again."
+instruction = "If Op 550 read a journal over its aim or a span over A: skim that stretch only to its aim (.002 per side max, leading jaws on finished A): front journal Z+{{cad.front_journal_station_in:.2dot}}–{{cad.front_journal_end_station_in:.2dot}} to AF, back Z+{{cad.back_journal_station_in:.2dot}}–{{cad.back_journal_end_station_in:.2dot}} to AB, or a span/land from Z+1.50 up to A ({{process.journal_aim_in:.4dot}} cap). Then mike it again as Op 550 (the rest stays in leading mode; Op 560 is not repeated): still over, this op again; in, on to Op 580."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
