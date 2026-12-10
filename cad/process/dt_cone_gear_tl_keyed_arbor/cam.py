@@ -258,9 +258,14 @@ def context(
         _box("moving jaw", (jaw_left, jaw_left + width), (-grip_r - JAW_DEPTH_MM, -grip_r), jaw_top),
     ]
 
-    # Y0's centre-find on the seat: the probe's ball lowered beside the seat
-    # at the touch height clears the seat and the jaw, touches the seat (not
-    # the jaw), and the far side's move lands it as far out as the near one.
+    # Y0's centre-find on the seat (Reading a size, X0 midway): the probe's
+    # ball lowered beside the seat at the touch height clears the seat and
+    # the jaw, touches the seat (not the jaw), and the far side's move lands
+    # it as far out as the near one. The near side's widget zero puts that
+    # side at Y0, a probe radius past the ball's centre at the trigger, so
+    # the axis stands at touch_y less the probe radius in that frame. After
+    # each touch the Zero tab backs the ball off the seat by its retraction,
+    # toward the jaw: that too clears the least grip's jaw.
     ball_r = p["probe_ball_dia_mm"] / 2
     reach = seat_r + ball_r
     lift = seat_r + p["centre_touch_z_mm"] + ball_r  # the ball's centre over the axis
@@ -268,11 +273,14 @@ def context(
         raise ValueError("centre_touch_z_mm: the ball does not meet the seat's side")
     touch_y = math.sqrt(reach**2 - lift**2)
     lower_y = p["centre_touch_y_mm"]
+    jaw_y = f["grip"]["dia"][0] / 2  # the least grip's jaw face from the axis
     if math.hypot(lift, lower_y) - reach < 0.25:
         raise ValueError("centre_touch_y_mm: the ball comes down within .25 mm of the seat")
-    if grip_r - (lower_y + ball_r) < 0.5:
+    if jaw_y - (lower_y + ball_r) < 0.5:
         raise ValueError("centre_touch_y_mm: the ball comes down within .5 mm of a jaw")
-    _agree(plan, "centre_far_y_mm", touch_y + lower_y)
+    if jaw_y - (touch_y + p["zero_retract_mm"] + ball_r) < 0.5:
+        raise ValueError("centre_touch_z_mm: the Zero tab's back-off brings the ball within .5 mm of a jaw")
+    _agree(plan, "centre_far_y_mm", touch_y + lower_y - p["probe_radius_mm"])
     # X0's touch on the thread end: the ball's equator at the axis's height.
     _agree(plan, "probe_x_touch_z_mm", -(seat_r + ball_r))
 

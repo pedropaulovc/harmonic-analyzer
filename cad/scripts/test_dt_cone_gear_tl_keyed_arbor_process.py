@@ -110,11 +110,10 @@ def test_the_printed_blank_bores_are_the_specs() -> None:
 
 
 def test_the_y0_centre_find_agrees_to_the_clock_stack() -> None:
-    """Op 190 accepts the seat's centre-find on the agreement the kit's
-    keyway clock stack books for the keyseat's centring."""
-    agreement = PLAN["parameters"]["probe_agreement_in"] * IN
-    assert agreement == pytest.approx(clock.KEYSEAT_PROBE_AGREEMENT, abs=1e-6)
-    assert agreement / 2 == pytest.approx(clock.KEYSEAT_CENTRING, abs=1e-6)
+    """Op 190 accepts the seat's latched middle (Reading a size) on the
+    centring the kit's keyway clock stack books for the keyseat."""
+    centring = PLAN["parameters"]["probe_centring_in"] * IN
+    assert centring == pytest.approx(clock.KEYSEAT_CENTRING, abs=1e-6)
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -> None:
@@ -144,9 +143,12 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("wall_width_step_in", 0.001, "wall_width"),
         ("em_one_projection_mm", 10.0, "em_one_projection_mm"),
         ("centre_touch_z_mm", 2.0, "centre_touch_z_mm"),
-        ("centre_touch_y_mm", 4.9, "centre_touch_y_mm"),
+        # Lower on the seat's flank: the Zero tab's 2 mm back-off meets the jaw.
+        ("centre_touch_z_mm", -1.5, "back-off"),
+        ("zero_retract_mm", 2.5, "back-off"),
+        ("centre_touch_y_mm", 3.8, "centre_touch_y_mm"),
         ("centre_touch_y_mm", 5.8, "centre_touch_y_mm"),
-        ("centre_far_y_mm", 10.6, "centre_far_y_mm"),
+        ("centre_far_y_mm", 8.9187, "centre_far_y_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
