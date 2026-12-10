@@ -405,7 +405,7 @@ def test_the_registration_band_straddles_the_datum_end() -> None:
     on that face, so its band is 0 ±.001, not the probe's radius the
     entries of Ops 60, 160 and 250 carry."""
     bands = [
-        check["band_mm"]
+        check["offset_band_mm"]
         for setup in PLAN["setups"]
         for op in setup["operations"]
         if isinstance(op.get("gauge_checks"), list)
