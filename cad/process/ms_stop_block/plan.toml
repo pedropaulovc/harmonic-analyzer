@@ -514,7 +514,7 @@ instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before; `G1
 [[setups]]
 machine_kind = "other"
 title = "Rebate"
-uses = ["probe"]
+uses = ["probe", "loupe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -625,8 +625,9 @@ settings = "stop-chamfer-c360"
 # where the jaw sits; #3970 read the hub's chamfers the same way): the loupe
 # (tools.loupe-10x-reticle, .1 mm divisions, .0039 in) rests on the end and,
 # looking straight down, the 45° face is a band as wide as the leg on the
-# end: .030-.050 is 7.6-12.7 divisions.
-inspection = "Chamfer leg {{cad.roof_chamfer_1_size_min_in:.3dot}}–{{cad.roof_chamfer_1_size_max_in:.3dot}} (7.6–12.7 divisions of .0039), unclamped: the loupe on the end, straight down, the band from the chamfer's edge to the top face's, near both sides; the smaller, × .0039, is Op 300's 'reading'. Under: the next op. Over: scrap it; saw another slice (Setup 1)."
+# end: .030-.050 is 7.62-12.70 divisions, printed 7.7-12.7 so the
+# reading's × .0039 stays inside the band.
+inspection = "Chamfer leg {{cad.roof_chamfer_1_size_min_in:.3dot}}–{{cad.roof_chamfer_1_size_max_in:.3dot}} (7.7–12.7 divisions of .0039), unclamped: the loupe on the end, straight down, the band from the chamfer's edge to the top face's, near both sides; the smaller, × .0039, is Op 300's 'reading'. Under: the next op. Over: scrap it; saw another slice (Setup 1)."
 gauge_checks = "other"
 milling_cuts = [
   { name = "locating chamfer", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.chamfer_tip_depth_mm}}", radial_woc_mm = "{{process.chamfer_tip_depth_mm}}", stations_mm = "{{process.far_top_mm}}" },
