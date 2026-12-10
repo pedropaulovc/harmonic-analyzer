@@ -506,6 +506,8 @@ OP_REFERENCES = {
     ("Setup 5 inspection", 290): "the DATUM END's place",
     ("Setup 5 inspection", 260): "ball over the RULED FACE",
     ("Setup 5 inspection", 340): "Break the other edges",
+    ("Op 390", 340): "Break the other edges",
+    ("Op 390", 350): "Lay the stick on the surface plate",
 }
 
 
