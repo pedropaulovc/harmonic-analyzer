@@ -499,7 +499,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Jog Z up .05, then `G0 Y-1.7000` (toward the operator): the cutter stands clear beside the piece. `G0 X-.1600 Z0`: its centre over the tips, near the toothed face. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<−.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Jog Z up .05, then `G0 Y-1.7000` (toward the operator): the cutter stands clear beside the piece. `G0 X-.1600`, then `G0 Z0`: its centre over the tips, near the toothed face. Turn a tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<−.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "other"

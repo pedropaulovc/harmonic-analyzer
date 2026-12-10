@@ -558,7 +558,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Bring the ball .2 past the nose; `G0 Y-.1100 Z-.0592`: the ball's centre level with the axis, .11 off it, over the nose face between the bore and the boss's edge. Touch the nose toward −X: `G10 L20 P1 X.0571`. Raise; probe out."
+instruction = "X0. Bring the ball .2 past the nose; `G0 Y-.1100`, then `G0 Z-.0592`: the ball's centre level with the axis, .11 off it, over the nose face between the bore and the boss's edge. Touch the nose toward −X: `G10 L20 P1 X.0571`. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"

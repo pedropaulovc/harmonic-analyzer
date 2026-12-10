@@ -877,7 +877,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z for the cutter. Jog Z up until the cutter stands well clear of the rims and the block. `G53 G0 X<Xb> Y<Ye − .8000>`: the cutter's centre .80 past the block's face, its teeth over its top, its nut clear; the rag off. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`. `G0 Z1.0000`; the rag back over the block."
+instruction = "Z for the cutter. Jog Z up until the cutter stands well clear of the rims and the block. `G53 G0 X<Xb> Y<Ye − .8000>`: the cutter's centre .80 past the block's face, its teeth over its top, its nut clear; the rag off. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`. That `G53 G0` line again, then `G0 Z1.0000`; the rag back over the block."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -958,7 +958,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z for the saw. Jog Z up until the saw clears the rims and the block. `G53 G0 X<Xb> Y<Ye − .7000>`: the saw's rim over the block's top, its cap clear of the face; the rag off. Jog Z down, .001 steps near, until the leaf below just drags. A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. `G0 Z1.0000`; lift the block away."
+instruction = "Z for the saw. Jog Z up until the saw clears the rims and the block. `G53 G0 X<Xb> Y<Ye − .7000>`: the saw's rim over the block's top, its cap clear of the face; the rag off. Jog Z down, .001 steps near, until the leaf below just drags. A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. That `G53 G0` line again, then `G0 Z1.0000`; lift the block away."
 
 [[setups.operations]]
 speed_kind = "other"

@@ -1419,7 +1419,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.127] }]
 
 [[setups.operations]]
 instruction = "`G54` Y0: 3D probe on the head's sides; Z0: the top face; X0: the crank boss's N face, from F (Setup 13)."
-instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball about .30 below the top face beside the head: Y0 midway between the head's two sides as Reading a size says, from −Y first, Z up, across and down between them; Z up. Over the top face at Y.3000 beside the filed stub: `G10 L20 P1 Z0`. The ball at Y.3000, `Z-.5400`, left of the N face: touch toward +X, `G10 L20 P1 X<−F − .0571>` (N face −F − probe radius .0571); X left .2, Z up clear."
+instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball about .30 below the top face beside the head: Y0 midway between the head's two sides as Reading a size says, from −Y first, Z up, across and down between them; Z up. Over the top face at Y.3000 beside the filed stub: `G10 L20 P1 Z0`. The ball left of the N face at Y.3000, then `Z-.5400`: touch toward +X, `G10 L20 P1 X<−F − .0571>` (N face −F − probe radius .0571); X left .2, Z up clear."
 
 [[setups.operations]]
 fluid = "mill"

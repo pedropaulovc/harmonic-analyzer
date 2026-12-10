@@ -673,8 +673,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Probe out (Z up clear); console `M6 T1`; spindle on at 2800. Face both fillers to h = .5000 (the 1/2 in pair) + D (Setup 4) − .0010, one level, four passes .2000 apart: MDI `G0 X-.3500 Y.0500`, `G0 Z1.0000`, `G1 Z<h> F5`, `G1 X2.3500 F38.1` (2800 rpm × 4 teeth × .0034), `G1 Y-.1500`, `G1 X-.3500`, `G1 Y-.3500`, `G1 X2.3500`, `G1 Y-.5500`, `G1 X-.3500`, `G0 Z1.0000`. Spindle off; unclamp."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "Each filler h − .001 to h + .001 tall, calipers at its four corners."
-gauge_checks = "other"
+inspection = "Each filler h − .001 to h + .001 tall, 0–1 in micrometer at its four corners."
+gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.0254, 0.0254], nominal_mm = "{{process.filler_height_mm}}" }]
 milling_cuts = [
   { name = "filler", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 0.748, radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, 50.8] },
 ]

@@ -1756,7 +1756,7 @@ inspection = "R2 less R1, in X and in Y, within .001 of the same difference writ
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.r_pick_x_low_mm}}", "{{process.r_pick_x_high_mm}}"] }]
 
 [[setups.operations]]
-instruction = "`G0 Z2.5000`, then A2: `G0 X<A2's transferred X> Y<A2's transferred Y>`, `G10 L20 P3 X0 Y0` (`G56`); A4: `G0 X<A4's transferred X> Y<A4's transferred Y>`, `G10 L20 P5 X0 Y0` (`G58`): X and Y only here. Each land's height h over Z0, at its centre: Reading a size on Z, its first note on Z0 as it stands, the second by Z zero + setter reference on the land (the ball .12–.31 over it); Z0 back as Reading a size says. Log h for A2 and for A4 (nominal {{process.land_height_mm:in.4dot}})."
+instruction = "A2: `G0 X<A2's transferred X> Y<A2's transferred Y>`, then `G0 Z2.5000`; `G10 L20 P3 X0 Y0` (`G56`); A4: `G0 X<A4's transferred X> Y<A4's transferred Y>`, `G10 L20 P5 X0 Y0` (`G58`): X and Y only here. Each land's height h over Z0, at its centre: Reading a size on Z, its first note on Z0 as it stands, the second by Z zero + setter reference on the land (the ball .12–.31 over it); Z0 back as Reading a size says. Log h for A2 and for A4 (nominal {{process.land_height_mm:in.4dot}})."
 
 [[setups.operations]]
 instruction = "Probe out; console `M6 T1` (the 3/8 end mill). This departs from the standing page's tool changes: Measure tool moves only `G54` Z, so `G56` and `G58` take their Z now, with T1 in: `G10 L20 P3 Z<the DRO Z − A2's h + {{process.land_height_mm:in.4dot}}>`, `G10 L20 P5 Z<the DRO Z − A4's h + {{process.land_height_mm:in.4dot}}>`: each land at {{process.land_height_mm:in.4dot}}, the floor {{cad.socket_a1_depth_in:.3dot}} under it, for T1 only."

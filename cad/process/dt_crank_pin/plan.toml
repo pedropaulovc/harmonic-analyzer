@@ -239,11 +239,11 @@ instruction = "Load the pin: set the big end out past the jaws' left face, .24�
 
 [[setups.operations]]
 instruction = "`G54` X0 the big end's rim: 3D probe."
-instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end, then touch the pin's top from above (the standing Z touch, no `G10`); note that machine Z, and keep Y there. Raise, move left of the big end; lower to the noted Z less (B/2 + ball radius {{process.ball_radius_mm:in.4dot}}; B, Op 10): the ball's centre on the axis. Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (crown's apex −.0295 − probe radius .0571)."
+instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end; note the DRO Y. The pin top's place on Z (Reading a size, a face's place): Zt. `G0 Y<the noted Y>`, X left of the big end; `G0 Z<Zt − (B/2 + {{process.ball_radius_mm:in.4dot}})>` (B, Op 10; ball radius): the ball's centre on the axis. Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (crown's apex −.0295 − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the pin's axis: 3D probe on both sides of the overhang, Y0 at the midpoint."
-instruction_detailed = "Raise the probe above the pin's top; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}` (its ball clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower to the noted Z of Op 30 less (B/2 + ball radius {{process.ball_radius_mm:in.4dot}}): the ball's centre at the pin's axis. Touch that side toward +Y: `G10 L20 P1 Y0`. Raise it, cross over to the fixed-jaw side, lower it again and touch toward −Y: `G10 L20 P1 Y<half the DRO's work Y>`."
+instruction_detailed = "Raise the probe above the pin's top; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}` (its ball clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower to `Z<Zt − (B/2 + {{process.ball_radius_mm:in.4dot}})>` (Zt, Op 30): the ball's centre at the pin's axis. Touch that side toward +Y: `G10 L20 P1 Y0`. Raise it, cross over to the fixed-jaw side, lower it again and touch toward −Y: `G10 L20 P1 Y<half the DRO's work Y>`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the pin's top at the hole, the 3D probe over the axis."
