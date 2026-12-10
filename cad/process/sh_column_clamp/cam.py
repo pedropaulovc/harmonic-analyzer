@@ -1287,12 +1287,14 @@ def _back_context(
     # the window's floor, the screw at its longest (its nominal: ASME
     # B18.6.3 holds the length to −.06/+0). Its tip must stand under the
     # back face by the bench check's printed minimum (#4336).
-    tip = front_min + min(pre_min, p["pre_face_short_min_mm"]) - p["screw_length_mm"]
-    if tip <= 0:
+    screw_tip = (
+        front_min + min(pre_min, p["pre_face_short_min_mm"]) - p["screw_length_mm"]
+    )
+    if screw_tip <= 0:
         raise ValueError(
             "the screws stand out of the back face against the fixed jaw in the least pair"
         )
-    _agree(plan, "screw_tip_least_pair_mm", tip)
+    _agree(plan, "screw_tip_least_pair_mm", screw_tip)
     # A depth-rod reading seats twice, the beam on the back face and the rod
     # on the recessed tip: each carries the calipers' repeatability.
     if p["screw_tip_below_min_mm"] < 2 * CALIPER_REPEATABILITY_MM - 1e-9:
@@ -1300,9 +1302,9 @@ def _back_context(
             "process.screw_tip_below_min_mm is under the depth reading's two "
             "seats' caliper repeatability"
         )
-    if tip < p["screw_tip_below_min_mm"]:
+    if screw_tip < p["screw_tip_below_min_mm"]:
         raise ValueError(
-            f"the least pair's screw tip, {tip:.3f} under the back face, is under "
+            f"the least pair's screw tip, {screw_tip:.3f} under the back face, is under "
             "process.screw_tip_below_min_mm"
         )
     _agree(

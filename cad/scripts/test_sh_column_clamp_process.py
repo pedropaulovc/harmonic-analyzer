@@ -443,6 +443,22 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
     return seeded
 
 
+@pytest.mark.parametrize("half", list(PARTS))
+def test_each_half_ear_drill_reaches_its_plan_tip_height(context, half) -> None:
+    # The ear drill's deepest Z is the half's own drill tip height, past the
+    # mating face: no other number in the recipe may stand in for it (#4345).
+    own = next(part for part in PLAN["parts"] if part["id"] == half)["parameters"]
+    tip = (own if "drill_tip_height_mm" in own else PLAN["parameters"])[
+        "drill_tip_height_mm"
+    ]
+    depths = [
+        float(match.group(1))
+        for line in _lines(context, f"{half}.ear_drill")
+        if (match := re.match(r"G1 Z(-?[\d.]+)", line))
+    ]
+    assert min(depths) == pytest.approx(tip, abs=1e-3)
+
+
 @pytest.mark.parametrize(
     ("key", "pick", "change", "check"),
     [
