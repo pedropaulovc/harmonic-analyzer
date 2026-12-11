@@ -325,8 +325,9 @@ HARVESTED_MASS_KG = HARVESTED_VOLUME_MM3 * 7.20e-6
 # 6b).  Owner ruling 2026-11-23, tool audit Q11 (option B): "Both bores dia
 # .4385 +.0005/0 (7/16 over reamer of the Shars set), both journals .4375
 # 0/-.0008".  The bores were Ø.4500 and Ø.483 +.0010/+.0005, sized for .4500
-# and .4835 reamers the shop never owned (the inventory owns only the LMS
-# 5948 adjustable set and the .3760); one bought reamer now cuts both:
+# and .4835 reamers the shop never owned (at the time, the inventory owned
+# only the LMS 5948 adjustable set and the .3760); the Shars 404-7303 .4385
+# reamer (tools.reamer-4385, on hand since 2026-12-03) now cuts both:
 #
 #   crank:   bore .4385 +.0005/.0000, shaft .4375 (crankshaft MHA-DT-11)
 #   journal: bore .4385 +.0005/.0000, shaft .4375 (cone shaft MHA-DT-04)

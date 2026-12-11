@@ -150,8 +150,8 @@ if PRESS_INTERFERENCE[1] - PRESS_INTERFERENCE[0] < 0.0254 - 1e-9:
 PRESS_DIA_MIN = PRESS_DIA + min(PRESS_DIA_BAND)  # .4390
 
 # --- Bore: reamed through after pressing --------------------------------------
-# The .2490 chucking reamer's size (#290 fit D8; reamer-2490, to order: not
-# on hand) under the knob shaft's journal, which is turned to this bore: the
+# The .2490 chucking reamer's size (#290 fit D8; tools.reamer-2490, on hand,
+# Shars 404-7303 set) under the knob shaft's journal, which is turned to this bore: the
 # plate's former running bore.  The sheet prints the reamer's size and no
 # band (drawing-guidelines rule 4, form 2).  BORE_DIA_LIMITS is the
 # ANALYSIS band, what the reamer is

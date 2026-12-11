@@ -277,8 +277,9 @@ TOOLS: tuple[Tool, ...] = (
         r"GAUGE BLOCKS?|\bBLOCKS ON THAT STOP",
         ("shop-equipment:gauges.gauge-blocks-mitutoyo",),
     ),
-    # Presence is the shop-equipment record's (not owned, owner 2026-11-17);
-    # the range and resolution are the shop directory's.
+    # Presence is the shop-equipment record's (gauges.pin-gauges stays to_order
+    # until the plus half is bought; the minus half gauges.pin-gauges-minus is
+    # on_hand since 2026-12-03); the range and resolution are the shop directory's.
     Tool(
         "Pin gauges",
         r"GAUGE PINS?|PIN GAUGES?",

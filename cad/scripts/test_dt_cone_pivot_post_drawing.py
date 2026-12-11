@@ -805,8 +805,9 @@ def test_plan_names_the_ray_its_basic_angle_runs_to() -> None:
 
 def test_both_bores_read_size_then_ream_thru_and_flag_their_fit_note() -> None:
     """Novice-rubric screen (rules 12, 26 and 4): neither banded bore named a
-    process, and RUNS ON named a mate but no fit.  Both are reamed with owned
-    reamers (.4500 and .4835, cone_pivot_post_spec), so each callout reads
+    process, and RUNS ON named a mate but no fit.  Both are reamed .4385
+    (tools.reamer-4385, Shars 404-7303 set, cone_pivot_post_spec), so each
+    callout reads
     size, REAM, THRU and flags the numbered note that states its standard
     running fit.  The crank bore's process and flag share its one row under
     the size: a third row dropped onto the head's top edge, and the 12° arc

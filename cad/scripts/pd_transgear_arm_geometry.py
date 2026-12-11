@@ -266,7 +266,8 @@ KNOB_BORE_OFFSET = DISC.CENTRE_DISTANCE * (
     math.cos(_MESH_ANGLE) * ARM_N[0] + math.sin(_MESH_ANGLE) * ARM_N[1]
 )
 
-# #2415: .1260 +.0005/0, cut by the owned .1260 reamer (the bushings'), so
+# #2415: .1260 +.0005/0, cut by the owned .1260 reamer (tools.reamer-1260,
+# Shars 404-7303 set, the bushings'), so
 # the pin's Ø.1250 journal slips through and only its land presses.
 PIN_BORE_DIA = 3.2004  # .126
 PIN_BORE_DIA_BAND = (0.0127, 0.0)  # (upper, lower) deviations, reamed

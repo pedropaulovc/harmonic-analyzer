@@ -471,8 +471,8 @@ RELIEF_AREA_RATIO_MIN = RELIEF_AREA_MIN / THREAD_STRESS_AREA
 
 # --- Journal: .249, turned to the MHA-PD-28 bush's .249 reamed bore ----------
 # #290 fit D8 (owner ruling 2026-10-30: 6 mm -> .249): the bush (reamed after
-# it is pressed into the arm plate) takes the .2490 reamer (reamer-2490, to
-# order: not on hand); the cup's pilot is an end-milled bonded seat.
+# it is pressed into the arm plate) takes the .2490 reamer (tools.reamer-2490,
+# on hand, Shars 404-7303 set); the cup's pilot is an end-milled bonded seat.
 # Drawing-guidelines rule 4, form 2 (made to fit): turned last to the bush bore
 # and tried in it; prints REF. JOURNAL_DIA_BAND is the analysis band (unprinted):
 # .002 looser triples bore shake (paid by reducer backlash and collar-air tilt
