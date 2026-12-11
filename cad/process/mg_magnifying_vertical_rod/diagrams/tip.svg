@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 2: the tip end {{process.tip_pull_in:.2dot}} out; Op 40 faces the sawn end .03 off (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="20">Setup 2: the tip end {{process.tip_pull_in:.2dot}} out; Op 20 faces the sawn end .03 off (to scale, 300 px/in)</text>
   <!-- To scale, 300 px/in: the Ø.250 bar, the collet's nose .45 behind Z0, the
        stub's faced end Z+.10, about .03 faced off the sawn end. The rest of
        this setup's removal shown hatched: the Ø.112 #4-40 blank to the
        shoulder at Z{{cad.step_datum_out_far_z_mm:in.2dot}}, the stub faced off to Z0, the tip's 45 deg chamfer
        to the Ø.085 minor and the .0625 relief to Ø.068. The AR tool
        schematic (not on record). The dead centre drawn backed off: it comes
-       up for Ops 60-80, after the centre drill. -->
+       up for Ops 40-60, after the centre drill. -->
   <!-- The ER-32 collet holder, schematic (the holder's body, nut and collet; the 4-jaw
        gripping its shank lies off the picture): the collet's nose where
        the 3-jaw's jaw fronts were, to scale from the part. -->
@@ -31,7 +31,7 @@
   <path class="clamp" d="M640.0 200L692.0 170L782.0 170L782.0 230L692.0 230Z"/>
   <line class="leader" x1="700" y1="170" x2="700" y2="150"/>
   <text class="label" x="560" y="128">dead centre, backed off:</text>
-  <text class="label" x="560" y="144">in the stub for Ops 60–80</text>
+  <text class="label" x="560" y="144">in the stub for Ops 40–60</text>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <line class="datum" x1="470" y1="100" x2="470" y2="150"/>
   <text class="datum-label" x="410" y="94">Z0 the tip's finished plane</text>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 1, Op 50. Side elevation from the operator's side, to scale at 250 px/in, held as in Op 10, the outside turned (Ø.770 to Z-.44). The V drill (Ø.377 = 94.25 px, 118 deg point) from the tailstock at the end of its feed: quill scale .44 (cad.run_in) from the lips touching the spot's Ø.25 rim puts its point .515 deep and its full diameter .477 deep, past the part-off kerf (Z-.364 to -.4265). Drawn short to a break line (its length is not on record). The parting line dashed. -->
+  <!-- Setup 1, Op 40. Side elevation from the operator's side, to scale at 250 px/in, held as in Op 10, the outside turned (Ø.770 to Z-.44). The V drill (Ø.377 = 94.25 px, 118 deg point) from the tailstock at the end of its feed: quill scale .44 (cad.run_in) from the lips touching the spot's Ø.25 rim puts its point .515 deep and its full diameter .477 deep, past the part-off kerf (Z-.364 to -.4265). Drawn short to a break line (its length is not on record). The parting line dashed. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 50: the V drill from the tailstock, past the parting line (to scale, 250 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 40: the V drill from the tailstock, past the parting line (to scale, 250 px/in)</text>
   <rect class="part-rest" x="90" y="90.6" width="217.5" height="218.8"/>
   <rect class="part-rest" x="307.5" y="103.75" width="110" height="192.5"/>
   <rect class="part-removed" x="288.75" y="152.9" width="128.75" height="94.2"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, a half section on the axis (the axis at the top, the tool side below), to scale at 150 px/in: the slice in the 3-jaw, the rim, its groove and the blade's gap cut; the AR turned a quarter on the tool post, along the bed, its nose toward the chuck and outermost, at the recess's floor Z-.0823 (cad.spokes_z_from_max_in) and the rim bore Ø3.46 (cad.rim_bore_dia_mm). Hatched: the recess between Ø1.30 (recess_end_dia_in) and the rim bore. Chuck schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 2, Op 80: the AR along the bed cuts the back recess and the rim bore (half section, to scale)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 70: the AR along the bed cuts the back recess and the rim bore (half section, to scale)</text>
   <path class="fixture-vise" d="M265.00 50.00L265.00 436.00L202.00 436.00L209.00 397.40L202.00 358.80L209.00 320.20L202.00 281.60L209.00 243.00L202.00 204.40L209.00 165.80L202.00 127.20L209.00 88.60L202.00 50.00Z"/>
   <rect class="clamp" x="265.00" y="362.00" width="60.00" height="60.00"/>
   <path class="part-kept" d="M400.00 62.00L400.00 159.50L387.65 159.50L387.65 321.84L399.48 321.84L399.48 357.27L379.45 357.27L375.85 351.95L372.25 357.27L352.23 357.27L352.23 318.50L335.35 318.50L335.35 357.27L332.50 357.27L332.50 362.00L265.00 362.00L265.00 62.00Z"/>
@@ -11,7 +11,7 @@
   <line class="arrow" x1="467.50" y1="204.50" x2="467.50" y2="257.00"/>
   <line class="datum" x1="400.00" y1="30.00" x2="400.00" y2="58.00"/>
   <text class="datum-label" x="406" y="44">Z0 the hub's back face</text>
-  <text class="label" x="455" y="110">boss left Ø{{process.recess_end_dia_in:.2dot}}: turned next (Op 90)</text>
+  <text class="label" x="455" y="110">boss left Ø{{process.recess_end_dia_in:.2dot}}: turned next (Op 80)</text>
   <line class="leader" x1="453.00" y1="106.00" x2="394.00" y2="152.00"/>
   <circle class="leader-dot" cx="394.00" cy="152.00" r="2.00"/>
   <text class="label" x="455" y="170">hatched: the back recess, from</text>
@@ -24,7 +24,7 @@
   <text class="label" x="455" y="397">floor and the rim bore</text>
   <line class="leader" x1="453.00" y1="393.00" x2="445.00" y2="320.00"/>
   <circle class="leader-dot" cx="445.00" cy="320.00" r="2.00"/>
-  <text class="label" x="455" y="425">groove and gap, cut in Ops 60–70</text>
+  <text class="label" x="455" y="425">groove and gap, cut in Ops 50–60</text>
   <line class="leader" x1="453.00" y1="421.00" x2="344.50" y2="339.50"/>
   <circle class="leader-dot" cx="344.50" cy="339.50" r="2.00"/>
   <text class="label" x="20" y="150">half section on the axis,</text>

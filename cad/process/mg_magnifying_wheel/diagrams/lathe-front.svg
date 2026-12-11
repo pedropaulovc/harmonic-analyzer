@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, a half section on the axis (the axis at the top), to scale at 150 px/in: the wheel turned round, each jaw of the 4-jaw on the rim's O.D. over a soft strip, the rim's front face .10 proud of the jaw fronts (rim_proud_in), nothing behind the wheel; the lever indicator's point in the blade's gap on the rim's front face. The raw front, the Ø4 waste ring on it, toward the tailstock. Chuck body (drawn short), jaw and indicator schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 3, Op 140: the wheel in the 4-jaw, the rim's front face indicated (half section, to scale)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 120: the wheel in the 4-jaw, the rim's front face indicated (half section, to scale)</text>
   <path class="fixture-vise" d="M227.50 50.00L227.50 436.00L164.50 436.00L171.50 397.40L164.50 358.80L171.50 320.20L164.50 281.60L171.50 243.00L164.50 204.40L171.50 165.80L164.50 127.20L171.50 88.60L164.50 50.00Z"/>
   <rect class="clamp" x="227.50" y="364.03" width="89.52" height="60.00"/>
   <rect class="part-rest" x="272.02" y="357.27" width="45.00" height="6.75"/>
@@ -13,7 +13,7 @@
   <line class="datum" x1="400.00" y1="30.00" x2="400.00" y2="58.00"/>
   <text class="datum-label" x="406" y="44">the raw front</text>
   <text class="label" x="455" y="110">raw front: the Ø4 waste ring on</text>
-  <text class="label" x="455" y="126">it, turned away next (Op 150)</text>
+  <text class="label" x="455" y="126">it, turned away next (Op 130)</text>
   <line class="leader" x1="453.00" y1="122.00" x2="419.20" y2="137.00"/>
   <circle class="leader-dot" cx="419.20" cy="137.00" r="2.00"/>
   <text class="label" x="455" y="200">lever indicator (schematic): its</text>

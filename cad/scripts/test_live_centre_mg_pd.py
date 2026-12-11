@@ -37,27 +37,27 @@ def _lever_ops() -> dict[str, tuple[tools.Tool, float, float]]:
     pilot_r = LEVER["pilot_dia_in"] / 2
     shoulder = -LEVER["pilot_length_in"]
     return {
-        "Op 60: the AR tool touched on the pilot's shoulder": (
+        "Op 50: the AR tool touched on the pilot's shoulder": (
             tools.AR,
             shoulder,
             pilot_r,
         ),
-        "Op 60: the thread's length turned from the shoulder": (
+        "Op 50: the thread's length turned from the shoulder": (
             tools.AR,
             shoulder,
             LEVER["thread_major_min_in"] / 2,
         ),
-        "Op 80: the bit touched on the stub's end at the pilot's rim": (
+        "Op 60: the bit touched on the stub's end at the pilot's rim": (
             tools.THREADING_BIT,
             0.0,
             pilot_r,
         ),
-        "Op 110: the bit's passes from over the pilot": (
+        "Op 80: the bit's passes from over the pilot": (
             tools.THREADING_BIT,
             LEVER["thread_start_z_in"] - stub,
             pilot_r,
         ),
-        "Op 190: the blade's plunges over the stub": (
+        "Op 110: the blade's plunges over the stub": (
             tools.BLADE,
             0.1 - LEVER["stub_in"],
             LEVER["neck_dia_in"] / 2,
