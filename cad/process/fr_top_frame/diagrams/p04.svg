@@ -21,8 +21,8 @@
   <line class="leader" x1="40.0" y1="92.0" x2="36.4" y2="162.0"/>
   <circle class="leader-dot" cx="36.4" cy="162.0" r="2.0"/>
   <text class="label" x="40.0" y="88.0">break: the rail runs on to the left (inset)</text>
-  <rect class="hidden" x="131.4" y="150.0" width="243.8" height="7.6" fill="none"/>
-  <rect class="hidden" x="131.4" y="233.8" width="243.8" height="7.6" fill="none"/>
+  <rect class="hidden" x="70.1" y="150.0" width="365.8" height="7.6" fill="none"/>
+  <rect class="hidden" x="70.1" y="233.8" width="365.8" height="7.6" fill="none"/>
   <text class="label" x="40.0" y="50.0">X0 the rail's middle; the far end on a jack screw on a 1-2-3 block (inset below)</text>
   <text class="label" x="40.0" y="70.0">The rail top down, its flange on 1/2 parallels (dashed) along both jaws</text>
   <text class="label" x="40.0" y="345.0">Inset, same scale: the rail's far end, 14.75 to the left of its right end</text>

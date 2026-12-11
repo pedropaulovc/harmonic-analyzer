@@ -18,6 +18,6 @@
   <circle class="leader-dot" cx="257.4" cy="119.1" r="2.0"/>
   <text class="label" x="40.0" y="36.0">the copes (Setup 8)</text>
   <text class="label" x="275.1" y="45.8">fixed jaw, Y0 (EAST's inner face); dashed: the 1/2 parallels</text>
-  <rect class="hidden" x="323.6" y="90.0" width="172.7" height="5.4" fill="none"/>
-  <rect class="hidden" x="323.6" y="162.9" width="172.7" height="5.4" fill="none"/>
+  <rect class="hidden" x="280.5" y="90.0" width="259.1" height="5.4" fill="none"/>
+  <rect class="hidden" x="280.5" y="162.9" width="259.1" height="5.4" fill="none"/>
 </svg>

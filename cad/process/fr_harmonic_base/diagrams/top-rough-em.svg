@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the frame deck up, clamping A (R toward you, W on the left), its middle (X0 Y0) 1.10 behind the table's front edge, its front half over the edge; four 1-2-3 blocks lying flat (1 in up) under the end bars, 3 in along Y, from .60 in front of the middle to 5.40 behind it, the fifth under the far wall's middle, the 1 in parallels on edge at X +/-3.45, a 15/16 x 4 in parallel laid flat along Y bridging the front T-slot with the jack on it under the ribs' crossing; step clamps from the front T-slot, toes on the end bars .52 behind the middle, dashed in the middle T-slot 3.02 behind it after the stop; heavy outline (cut here), the far band file 08 cuts (to .125 in front of the middle), its outlines dashed; the two marks 4.00 each side of the middle, .50 in front of it. The 3/8 end mill on the deck in the far span, feeding along X; the split between the spans 1.60 behind the middle dashed. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the frame deck up, clamping A (R toward you, W on the left), its middle (X0 Y0) 1.10 behind the table's front edge, its front half over the edge; four 1-2-3 blocks lying flat (1 in up) under the end bars, 3 in along Y, from .60 in front of the middle to 5.40 behind it, the fifth under the far wall's middle, the 1 x 6 in parallels on edge at X +/-3.45, 6 in along Y from .10 inside the far face, a 1-5/8 x 6 in parallel laid flat along X (X -3.00 to +3.00, .50 to 2.125 behind the table's front edge) bridging the front T-slot with the jack on it under the ribs' crossing; step clamps from the front T-slot, toes on the end bars .52 behind the middle, dashed in the middle T-slot 3.02 behind it after the stop; heavy outline (cut here), the far band file 08 cuts (to .125 in front of the middle), its outlines dashed; the two marks 4.00 each side of the middle, .50 in front of it. The 3/8 end mill on the deck in the far span, feeding along X; the split between the spans 1.60 behind the middle dashed. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 10, file 08, T1: the 3/8 end mill roughing the far band, clamping A (plan, to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
@@ -16,12 +16,12 @@
   <rect class="hidden" x="134.4" y="239.3" width="331.2" height="197.4" fill="none"/>
   <rect class="fixture-support" x="435.0" y="290.0" width="40.0" height="60.0"/>
   <rect class="fixture-support" x="435.0" y="230.0" width="40.0" height="60.0"/>
-  <rect class="fixture-support" x="367.8" y="226.3" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="367.8" y="226.3" width="2.5" height="120.0"/>
   <rect class="fixture-support" x="125.0" y="290.0" width="40.0" height="60.0"/>
   <rect class="fixture-support" x="125.0" y="230.0" width="40.0" height="60.0"/>
-  <rect class="fixture-support" x="229.8" y="226.3" width="2.5" height="80.0"/>
+  <rect class="fixture-support" x="229.8" y="226.3" width="2.5" height="120.0"/>
   <rect class="fixture-support" x="270.0" y="226.3" width="60.0" height="40.0"/>
-  <rect class="fixture-support" x="299.2" y="280.0" width="18.8" height="80.0"/>
+  <rect class="fixture-support" x="240.0" y="317.5" width="120.0" height="32.5"/>
   <circle class="fixture-support" cx="308.6" cy="338.0" r="9.0"/>
   <polygon class="hidden" points="480.0,340.5 480.0,242.5 479.7,239.1 478.7,235.8 477.0,232.7 474.8,230.1 472.2,227.9 469.1,226.3 465.8,225.3 462.4,224.9 137.6,224.9 134.2,225.3 130.9,226.3 127.8,227.9 125.2,230.1 123.0,232.7 121.3,235.8 120.3,239.1 120.0,242.5 120.0,340.5" fill="none"/>
   <polygon class="hidden" points="475.0,340.5 475.0,242.5 474.8,240.1 474.0,237.7 472.9,235.5 471.3,233.6 469.4,232.0 467.2,230.9 464.9,230.2 462.4,229.9 137.6,229.9 135.1,230.2 132.8,230.9 130.6,232.0 128.7,233.6 127.1,235.5 126.0,237.7 125.2,240.1 125.0,242.5 125.0,340.5" fill="none"/>
