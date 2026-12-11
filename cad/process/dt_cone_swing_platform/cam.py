@@ -135,7 +135,7 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped edge; the
-# parallels' thickness (1/8 in, fixtures.parallels-lms-6745); a 1-2-3 block
+# parallels' thickness (1/8 in, fixtures.parallels-lms-1232); a 1-2-3 block
 # standing on edge under the spoil plate (3 x 1 in footprint, 2 in up,
 # fixtures.blocks-123); a step clamp's footprint (LMS 1268 kit: about 1 x 4
 # in, 2 in tall above the plate with its step block), its nose

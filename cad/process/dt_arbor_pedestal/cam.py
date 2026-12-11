@@ -40,9 +40,9 @@ the flanks and the crown through the strap, round the pad.
 
 Work frames (G54), each set in its setup:
 - dt-arbor-pedestal-01-width: X0 the blank's left end, Y0 the fixed jaw (the far face's bar
-  face), Z0 the stacks' top (W).
-- dt-arbor-pedestal-02-depth: X0 the blank's RIGHT end, Y0 the fixed jaw (W), Z0 the stacks' top
-  (the far face's bar face).
+  face), Z0 the parallels' top (W).
+- dt-arbor-pedestal-02-depth: X0 the blank's RIGHT end, Y0 the fixed jaw (W), Z0 the parallels'
+  top (the far face's bar face).
 - dt-arbor-pedestal-03-seat: X0 the near end (the LEFT side), Y0 the fixed jaw (W), Z0 the faced
   seat.
 - dt-arbor-pedestal-04-step-bore: X0 the seat (the RIGHT end), Y0 the fixed jaw (W), Z0 the parallels'
@@ -756,8 +756,8 @@ def context(
     _agree(plan, "tap_reach_min_mm", top - major_wall + p["plug_tap_lead_mm"])
     _agree(plan, "tap_reach_max_mm", top - (g["crown_y"] - bore_r) - 1.0)
 
-    # Vise grips: jaw height less the parallels (upright), the stacks
-    # (lying), the step's parallels and the foot's parallel.
+    # Vise grips: jaw height less the parallels under the part: upright,
+    # lying, the step's and the foot's.
     jaw = p["vise_jaw_height_mm"]
     upright_grip = jaw - p["parallel_height_mm"]
     lying_grip = jaw - p["riser_height_mm"]
@@ -822,7 +822,8 @@ def context(
 
     # Setups 4 and 6 (rigidity, owner 2026-11-29): the jaws grip enough of
     # the upright part that its top stands within REACH_MAX_MM of their
-    # tops: Setup 4 on the set's 5/32 in shim parallels, Setup 6 on its 1/2 in
+    # tops: Setup 4 on the vise bed (seat_parallel_height_mm 0: the 6 in
+    # set's lowest, 1/2 in, would stand its seat over), Setup 6 on the 1/2 in
     # pair, whose jaw tops stay below the bore (the vise does not close
     # across it).
     seat_grip = jaw - p["seat_parallel_height_mm"]

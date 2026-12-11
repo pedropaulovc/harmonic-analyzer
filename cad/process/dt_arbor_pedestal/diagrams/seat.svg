@@ -1,29 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- 3 px/mm. Across the jaws seen from the RIGHT end: +Y (the fixed jaw, W) right, +X out of the page (F faces you; X0, N, away). Plan of the seat from above, fixed jaw at the top. The 5/32 in shim parallels (seat_parallel_height_mm 3.969) 1/8 in thick against each jaw; the jaw tops seat_grip_mm 40.977 above them. The 1/2 in end mill (38.1 px, 12 % end arc) on dt-arbor-pedestal-03-seat's one level Z0, pass Y -11.932 (wholly over the blank), running +X (NC line 29), toward you; drawn short to a break. -->
+  <!-- 3 px/mm. Across the jaws seen from the RIGHT end: +Y (the fixed jaw, W) right, +X out of the page (F faces you; X0, N, away). Plan of the seat from above, fixed jaw at the top. The blank stands on the vise bed, no parallels (seat_parallel_height_mm 0); the jaw tops seat_grip_mm 44.945 above it. The 1/2 in end mill (38.1 px, 12 % end arc) on dt-arbor-pedestal-03-seat's one level Z0, pass Y -11.932 (wholly over the blank), running +X (NC line 29), toward you; drawn short to a break. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 4 (dt-arbor-pedestal-03-seat), 3 px/mm: face the seat; the #15 drill is the next picture's</text>
   <rect class="fixture-vise" x="64.18" y="380" width="211.63" height="14"/>
   <rect class="clamp" x="84.18" y="245.16" width="50" height="134.84"/>
   <rect class="clamp" x="205.81" y="245.16" width="50" height="134.84"/>
-  <rect class="fixture-support" x="134.18" y="368.09" width="9.52" height="11.91"/>
-  <rect class="fixture-support" x="196.28" y="368.09" width="9.52" height="11.91"/>
   <text class="label-on-clamp" x="109.18" y="330" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="230.81" y="330" text-anchor="middle">fixed</text>
-  <line class="leader" x1="258" y1="362" x2="201" y2="374"/>
-  <circle class="leader-dot" cx="201" cy="374" r="2"/>
-  <text class="label" x="262" y="366">5/32 in shim parallels at each jaw</text>
-  <rect class="part-arriving" x="134.19" y="192.83" width="71.63" height="175.26"/>
-  <rect class="part-kept" x="134.19" y="194.36" width="71.63" height="173.73"/>
-  <rect class="part-removed" x="134.19" y="192.83" width="71.63" height="2.52"/>
-  <line class="active-face" x1="134.19" y1="194.36" x2="205.81" y2="194.36"/>
-  <path class="cutter" d="M189.06 189.79L189.06 109.01L150.96 109.01L150.96 189.79A19.05 4.57 0 0 0 189.06 189.79Z"/>
-  <line class="leader" x1="290" y1="186.36" x2="201.81" y2="194.36"/>
-  <circle class="leader-dot" cx="201.81" cy="194.36" r="2"/>
+  <line class="leader" x1="258" y1="362" x2="201" y2="378"/>
+  <circle class="leader-dot" cx="201" cy="378" r="2"/>
+  <text class="label" x="262" y="366">the blank on the vise bed, no parallels</text>
+  <rect class="part-arriving" x="134.19" y="204.74" width="71.63" height="175.26"/>
+  <rect class="part-kept" x="134.19" y="206.27" width="71.63" height="173.73"/>
+  <rect class="part-removed" x="134.19" y="204.74" width="71.63" height="2.52"/>
+  <line class="active-face" x1="134.19" y1="206.27" x2="205.81" y2="206.27"/>
+  <path class="cutter" d="M189.06 201.7L189.06 120.92L150.96 120.92L150.96 201.7A19.05 4.57 0 0 0 189.06 201.7Z"/>
+  <line class="leader" x1="290" y1="186.36" x2="201.81" y2="206.27"/>
+  <circle class="leader-dot" cx="201.81" cy="206.27" r="2"/>
   <text class="label" x="294" y="190.36">the seat: {{process.seat_skim_mm:in.3dot}} off the sawn end; Z0</text>
   <text class="label" x="294" y="125">1/2 in end mill, Z0, pass Y -.4698:</text>
   <text class="label" x="294" y="141">+X, toward you</text>
-  <line class="leader" x1="290" y1="131" x2="190" y2="135"/>
-  <circle class="leader-dot" cx="190" cy="135" r="2"/>
+  <line class="leader" x1="290" y1="131" x2="190" y2="146.91"/>
+  <circle class="leader-dot" cx="190" cy="146.91" r="2"/>
   <text class="label" x="78.19" y="249.16" text-anchor="end">jaw tops</text>
   <text class="label" x="470" y="232">The seat from above:</text>
   <rect class="part-kept" x="520" y="250" width="88.39" height="71.63"/>

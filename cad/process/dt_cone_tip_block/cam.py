@@ -53,7 +53,7 @@ Work frames (G54), each set in its setup:
 - dt-cone-tip-block-10-south-csk: X0 the seat (right, the block to -X) shifted by H - 1.500, Y0 the
   fixed jaw (E), Z0 the nominal depth below S (touched off on S).
 - dt-cone-tip-block-11-slit: X0 the top (right, the block to -X), Y0 the fixed jaw (N), Z0 the
-  stacks' top (E); Z is the saw's lower face.
+  parallels' top (E); Z is the saw's lower face.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock. The
@@ -159,12 +159,9 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' lengths: dt-cone-tip-block-11-slit's stacks the 4 in set's,
-# the lying and on-edge setups the 6 in set's 1-1/2 in pair (shop-equipment
-# fixtures.parallels-lms-6745 and fixtures.parallels-lms-1232).
+# parallels' length, 6 in (shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
-LYING_PARALLEL_LENGTH_MM = 6 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # The saw's arbor (the owned R8 stepped arbor: its body above the saw, its
 # cap below) clears the block's top end by at least this at the slit's full
 # depth: the reach past the arbor is (the saw - the arbor) / 2 less this.
@@ -982,10 +979,10 @@ def context(
         raise ValueError("the cap's screw head is not inside the cap")
     _agree(plan, "saw_below_max_mm", cap_t + stand_max)
     below = p["saw_below_max_mm"]
-    # At the cut the cap and screw hang this far below the stacks' top, right
-    # of TOP: lower than the parallels' top. The keep-outs below end the
-    # stacks at the jaws' right side; the traveler has the builder check at
-    # every clamping that no parallel stands past it.
+    # At the cut the cap and screw hang this far below the parallels' top,
+    # right of TOP. The keep-outs below end the parallels at the jaws' right
+    # side; the traveler has the builder check at every clamping that no
+    # parallel stands past it.
     _agree(plan, "saw_below_stack_top_mm", below - saw_z)
     # The arbor's lowest point from the spindle nose: the record's nose to the
     # cap's lower face (no saw fitted) plus the saw, rounded up, plus the
@@ -1086,8 +1083,9 @@ def context(
         raise ValueError(
             "process.spacer_under_max_mm is finer than the thinnest feeler leaf"
         )
-    # The spacer strip's top, a keep-out of the saw's file (below).
-    strip_top = bar_w_max - p["riser_height_mm"]
+    # The spacer strip's top, a keep-out of the saw's file (below): it lies
+    # on the parallels, its sawn width up.
+    strip_top = strip_max
     _agree(plan, "saw_clear_z_mm", f["west_face"]["width"][1] + CLEAR_MM + below)
     saw_clear = p["saw_clear_z_mm"]
     _agree(plan, "saw_touch_x_mm", radius - TOUCH_IN_MM)
@@ -1473,10 +1471,7 @@ def context(
 
     def parallels(across: float, along: tuple[float, float]) -> list[dict]:
         centre = (along[0] + along[1]) / 2
-        x = (
-            centre - LYING_PARALLEL_LENGTH_MM / 2,
-            centre + LYING_PARALLEL_LENGTH_MM / 2,
-        )
+        x = (centre - PARALLEL_LENGTH_MM / 2, centre + PARALLEL_LENGTH_MM / 2)
         return [
             _box("fixed-jaw parallel", x, (-t_par, 0.0), 0.0),
             _box("moving-jaw parallel", x, (-across, -across + t_par), 0.0),
@@ -1522,9 +1517,10 @@ def context(
         if gap <= 0:
             raise ValueError(f"process.{key}: the hole can reach a parallel")
         _agree(plan, key, gap)
-    # dt-cone-tip-block-11-slit: the jaws inward of the overhang, the stacks inside them, the
-    # spacer strip standing on the vise bed at the jaws' left end, and the
-    # block itself (the arbor's parts must miss it at every Z).
+    # dt-cone-tip-block-11-slit: the jaws inward of the overhang, the
+    # parallels ending at their right side, the spacer strip lying on the
+    # parallels' left ends, and the block itself (the arbor's parts must miss
+    # it at every Z).
     side = -overhang
     slit_jaws = [
         _box("fixed jaw", (side - jaw_w, side), (0.0, JAW_DEPTH_MM), lying_grip),
@@ -1535,10 +1531,10 @@ def context(
             lying_grip,
         ),
     ]
-    slit_stacks = [
-        _box("fixed-jaw stack", (side - PARALLEL_LENGTH_MM, side), (-t_par, 0.0), 0.0),
+    slit_parallels = [
+        _box("fixed-jaw parallel", (side - PARALLEL_LENGTH_MM, side), (-t_par, 0.0), 0.0),
         _box(
-            "moving-jaw stack",
+            "moving-jaw parallel",
             (side - PARALLEL_LENGTH_MM, side),
             (-depth, -depth + t_par),
             0.0,
@@ -1546,20 +1542,20 @@ def context(
     ]
     slit_strip = _box(
         "the spacer strip",
-        (side - jaw_w, side - jaw_w + strip_max),
+        (side - PARALLEL_LENGTH_MM, side - PARALLEL_LENGTH_MM + bar_w_max),
         (-depth, 0.0),
         strip_top,
     )
     block = _box("the block", (-length, 0.0), (-depth, 0.0), f["west_face"]["width"][1])
-    solids = slit_jaws + slit_stacks + [slit_strip, block]
+    solids = slit_jaws + slit_parallels + [slit_strip, block]
     # The spindle nose (process.spindle_nose_dia_mm, the mill's record) stands
     # saw_nose_above_min_mm or more over the saw's upper face, the thinnest
     # blade the plan accepts setting it lowest. Swept along every point the
     # saw's file visits, from the touch-off it starts at through every rapid
     # and feed, it passes NOSE_CLEAR_MM over each shape under it: a shape
     # under the swept path sets the bound at its own top. At the slit's full
-    # depth the nose reaches past TOP over W; the spacer strip stands at the
-    # jaws' far end and never comes under it.
+    # depth the nose reaches past TOP over W; the spacer strip lies at the
+    # parallels' far end and never comes under it.
     nose_r = p["spindle_nose_dia_mm"] / 2
     nose_lift = p["blade_min_mm"] + nose_above
     saw_path = _path(
@@ -1791,7 +1787,7 @@ def context(
         [
             name,
             "keep_out",
-            {"radius": radius, "boxes": slit_jaws + slit_stacks + [slit_strip]},
+            {"radius": radius, "boxes": slit_jaws + slit_parallels + [slit_strip]},
         ],
     ]
     # The arbor round the saw, part by part, as cut and as proved in air

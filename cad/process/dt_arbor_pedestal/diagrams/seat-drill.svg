@@ -5,26 +5,24 @@
   <rect class="fixture-vise" x="64.18" y="380" width="211.63" height="14"/>
   <rect class="clamp" x="84.18" y="245.16" width="50" height="134.84"/>
   <rect class="clamp" x="205.81" y="245.16" width="50" height="134.84"/>
-  <rect class="fixture-support" x="134.18" y="368.09" width="9.52" height="11.91"/>
-  <rect class="fixture-support" x="196.28" y="368.09" width="9.52" height="11.91"/>
   <text class="label-on-clamp" x="109.18" y="330" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="230.81" y="330" text-anchor="middle">fixed</text>
-  <line class="leader" x1="258" y1="362" x2="201" y2="374"/>
-  <circle class="leader-dot" cx="201" cy="374" r="2"/>
-  <text class="label" x="262" y="366">5/32 in shim parallels at each jaw</text>
-  <rect class="part-kept" x="134.19" y="194.36" width="71.63" height="173.73"/>
-  <line class="hidden" x1="134.19" y1="209.6" x2="205.81" y2="209.6"/>
-  <path class="cutter" d="M176.85 114.77L176.85 212.6L170 216.72L163.14 212.6L163.14 114.77L170 111.77Z"/>
-  <line class="arrow" x1="150" y1="124.77" x2="150" y2="154.77"/>
-  <line class="leader" x1="290" y1="155.59" x2="177" y2="175"/>
-  <circle class="leader-dot" cx="177" cy="175" r="2"/>
+  <line class="leader" x1="258" y1="362" x2="201" y2="378"/>
+  <circle class="leader-dot" cx="201" cy="378" r="2"/>
+  <text class="label" x="262" y="366">the blank on the vise bed, no parallels</text>
+  <rect class="part-kept" x="134.19" y="206.27" width="71.63" height="173.73"/>
+  <line class="hidden" x1="134.19" y1="221.51" x2="205.81" y2="221.51"/>
+  <path class="cutter" d="M176.85 126.68L176.85 224.51L170 228.63L163.14 224.51L163.14 126.68L170 123.68Z"/>
+  <line class="arrow" x1="150" y1="136.68" x2="150" y2="166.68"/>
+  <line class="leader" x1="290" y1="155.59" x2="177" y2="186.91"/>
+  <circle class="leader-dot" cx="177" cy="186.91" r="2"/>
   <text class="label" x="294" y="159.59">#15 drill, one plunge, the hole spotted first</text>
-  <line class="leader" x1="290" y1="179.59" x2="201.81" y2="209.6"/>
-  <circle class="leader-dot" cx="201.81" cy="209.6" r="2"/>
+  <line class="leader" x1="290" y1="179.59" x2="201.81" y2="221.51"/>
+  <circle class="leader-dot" cx="201.81" cy="221.51" r="2"/>
   <text class="label" x="294" y="183.59">foot top {{cad.foot_top_height_in:.2dot}} below the seat:</text>
   <text class="label" x="294" y="199.59">the drill's full diameter runs {{process.hold_drill_past_mm:in.3dot}} past it, into waste</text>
-  <line class="leader" x1="290" y1="220" x2="170" y2="216.72"/>
-  <circle class="leader-dot" cx="170" cy="216.72" r="2"/>
+  <line class="leader" x1="290" y1="220" x2="170" y2="228.63"/>
+  <circle class="leader-dot" cx="170" cy="228.63" r="2"/>
   <text class="label" x="294" y="224">point {{process.hold_tip_depth_mm:in.3dot}} below the seat</text>
   <text class="label" x="78.19" y="249.16" text-anchor="end">jaw tops</text>
   <text class="label" x="470" y="232">The seat from above:</text>
