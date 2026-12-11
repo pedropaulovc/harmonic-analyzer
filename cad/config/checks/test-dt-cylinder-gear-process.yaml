@@ -1,0 +1,21 @@
+# Check register for test_dt_cylinder_gear_process.py (tolerance-policy.md,
+# "Checks in spec modules and tests"; cad/scripts/check_register.py).
+checks:
+  - id: C-01
+    check: "t_clamp_in_lb <= cam_fixture.CLAMP_TORQUE_IN_LBF"
+    kind: joint
+    reason: "clamp torque exceeds fixture stub retention check"
+    source: "tools.torque-driver-real-avid-smart-torq (10-70 in-lb, 5/32 hex bit) capped under dt_cylinder_gear_tl_cam_fixture_spec.CLAMP_TORQUE_IN_LBF (14.07 in-lb)"
+    basis: worst_case
+  - id: C-02
+    check: "friction_min_in_lb > t_rough_bound"
+    kind: joint
+    reason: "gear slips on TL-01 and peens clock pin"
+    source: "12 in-lb dry at conservative nut factor K=0.25 (Shigley Table 8-15 dry 0.20 plus scatter), μ=0.15 at bore edge vs Machinery's Handbook Table 3a 0.50 hp*min/in^3 (198 ksi) brass bound at .010 DOC x .0025 in/rev"
+    basis: worst_case
+  - id: C-03
+    check: "friction_min_in_lb > t_finish_bound"
+    kind: joint
+    reason: "gear slips during cam finish pass"
+    source: "same lower-bound bore-edge friction as C-02 against Machinery's Handbook Table 3a 198 ksi brass bound at .0055 DOC x .0010 in/rev"
+    basis: worst_case

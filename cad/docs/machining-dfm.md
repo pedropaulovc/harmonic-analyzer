@@ -1311,35 +1311,37 @@ backs off the #8-32 nut. There is no tail centre: the overhang is the owner-acce
 ### Cylinder-gear cam
 
 The cam is turned last, on the fixture MHA-DT-12-TL-01. The body is gripped in the four-jaw chuck
-with the stub in line with one pair of jaws, its Ø3.25 OD (the register) indicated to .001 TIR
-with a dial test indicator (MHA-DT-12-TL-00 step 8), and left there for all 20 gears. The throw
-is then set, not cut to a number, and read as a gap near a dial test indicator's zero instead of
-as .68 of travel on a dial indicator (whose error over that travel the shop does not know, and
-which the orbiting stub would leave). The test indicator is set on the side of the stub (step 9)
-and zeroed where the stub stands nearest it, found by rocking the chuck until the reading turns
-back (step 10). The chuck is turned half a turn (step 11), which puts the stub twice the throw
-farther away, and the shop's gauge blocks .1004, .130 and .450 wrung to .6804 are held between
-the stub and the stylus (step 12). Rocking the chuck and the blocks, the reading must turn back
-within .001 of zero (step 13); if not, one jaw of the pair in line with the stub is loosened and
-the other tightened, and the work repeats from step 9 (step 14), which leaves all four jaws
-tight at the check. The gap's errors, each added to the next, are the check's .001, a division
-of the shop's 0.001 mm lever indicator (.00004), three turn-backs of half a division (.00006) and
-the stack (.00009): .00119, half of it on the throw. With the stack's .00004 rounding and each
-gear's bore float on the stub (.0007) that is .0013 in worst case, inside MHA-DT-12's ±.0020; the
-stub hole's ±.002 station
-drops out. Steps 1 to 14 are on sheet 1 and are done once; steps 15 to 19, for each gear, are on
-sheet 2 beside the exploded view. Each gear goes on the stub by its reamed bore, with the notched
-tooth space over the clock pin, is turned against the pin in the direction the cut pushes it
-(step 17) and is clamped by the
-screw in the stub's end, tightened snug by hand with a 5/32 hex key turned by its short arm
-(step 28; ~370 lbf preload). The clamp's back-face friction carries the cut (~10.5 in·lbf even if
-all force acts at the bore edge at `μ = 0.15`, ~16.7 in·lbf over the clamp cone), not the Ø.0375
-clock pin (which yields brass at a few lbf and only clocks the gear). Because Setup 3 grips the
-concentric Ø1.92 boss and Setups 4–5 stack ten blanks face to face on it, the traveler keeps the
-boss concentric into Setup 7 and caps interrupted roughing passes on TL-00 at **.010 a side at
-.0025 in/rev** (300 rpm), keeping peak cut torque at the boss's `R.960` worst arm about the stub
-to **2.6 in·lbf** (`Kc = 110 ksi` C360; 4.8 in·lbf at the conservative `198 ksi` medium-brass
-bound), 2.2–4.0× below bore-edge friction alone (`test_dt_cylinder_gear_process.py`,
+with the stub in line with one pair of jaws (MHA-DT-12-TL-00 steps 13–14), its Ø3.25 OD (the
+register) indicated to .0005 TIR with a dial test indicator (step 15), and left there for all 20
+gears. The throw is then set, not cut to a number, and read as a gap near a dial test indicator's
+zero instead of as .68 of travel on a dial indicator (whose error over that travel the shop does
+not know, and which the orbiting stub would leave). The test indicator is set on the side of the
+stub and zeroed where the stub stands nearest it, found by rocking the chuck until the reading
+turns back (step 16). The chuck is turned half a turn (step 17), which puts the stub twice the
+throw farther away, and the shop's gauge blocks .1004, .130 and .450 wrung to .6804 are held
+between the stub and the stylus (step 18). Rocking the chuck and the blocks, the reading must turn
+back within .001 of zero (step 19); if not, one jaw of the pair in line with the stub is loosened
+and the other tightened, and the work repeats from step 16 (step 20), which leaves all four jaws
+tight at the check (cross-axis OD check, steps 21–22). The gap's errors, each added to the next,
+are the check's .001, a division of the shop's 0.001 mm lever indicator (.00004), three turn-backs
+of half a division (.00006) and the stack (.00009): .00119, half of it on the throw. With the
+stack's .00004 rounding and each gear's bore float on the stub (.0007) that is .0013 in worst case,
+inside MHA-DT-12's ±.0020; the stub hole's ±.002 station drops out. Steps 1 to 22 are on sheet 1
+and are done once; steps 23 to 31, for each gear, are on sheet 2 beside the exploded view. Each
+gear goes on the stub by its reamed bore, with the notched tooth space over the clock pin (steps
+23–25), is turned clockwise onto the pin in the direction the cut pushes it (step 26) and is
+clamped by the #10-32 screw in the stub's end (steps 27–29; Setup 7 tightens it to **12 in-lb
+dry** with the owned torque driver's 5/32 hex bit, under the spec's 14.1 in-lb upper-bound hand
+torque so stub retention, bearing and washer checks stay conservative). Even at a conservative
+upper dry nut factor `K = 0.25` (252.6 lbf minimum preload) and `μ = 0.15` acting at the bore edge
+alone (`r .188`), back-face friction supplies **7.1 in·lbf** (`9.0 in·lbf` at Machinery's Handbook
+lubricated `μ = 0.19`), carrying the cut without loading the Ø.0375 clock pin (which yields brass
+at a few lbf and only clocks the gear). Because Setup 3 grips the concentric Ø1.92 boss and Setups
+4–5 stack ten blanks face to face on it, the traveler keeps the boss concentric into Setup 7 and
+caps interrupted roughing passes on TL-00 at **.010 a side at .0025 in/rev** (300 rpm), keeping
+peak cut torque at the boss's `R.960` worst arm about the stub to **4.75 in·lbf** at the
+Machinery's Handbook Table 3a `0.50 hp·min/in³` (`198 ksi`) brass bound (finish pass `1.03 in·lbf`),
+below lower-bound bore-edge friction alone (`test_dt_cylinder_gear_process.py`,
 [#3932](https://github.com/pedropaulovc/harmonic-analyzer/issues/3932)). Cut with spindle forward
 and tool in front so the cut pushes the gear clockwise onto the pin (`CUT_TURNS_GEAR_CLOCKWISE`),
 keep tooth-tip edge breaks at the notched tooth space ≤ .003 (the pin seats just under the tips),

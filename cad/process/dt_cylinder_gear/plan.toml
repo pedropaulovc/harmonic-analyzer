@@ -81,19 +81,21 @@
 #   The shoulder's friction at 33 in-lb (29.8 in-lb) holds the whole load at
 #   the pitch radius (26.9 in-lb).
 # - Setup 7: the cam fixture's own sheet sets its grip (TL-00 step 14). The
-#   fixture's single 10-32 clamp (370 lbf preload from ~14 in-lb on the 5/32
-#   hex key's short arm, dt_cylinder_gear_tl_cam_fixture_spec) carries the cut
-#   by back-face friction, not the Ø.0375 clock pin (which yields brass at a
-#   few lbf and only clocks the gear). Even if all friction acts at the bore
-#   edge (r .188, μ .15 dry brass on steel), back-face friction supplies 10.5
-#   in-lb (16.7 in-lb over the clamp cone). Setup 3 grips the concentric Ø1.92
-#   boss and Setups 4-5 stack ten blanks face to face on it, so the boss stays
-#   concentric into Setup 7; instead of adding a second eccentric roughing
-#   fixture, Op 370 caps interrupted passes at .010 a side at .0025 in/rev
-#   (300 rpm), keeping peak cut torque at the boss's R.960 worst arm about the
-#   stub to 2.6 in-lb (Kc 110 ksi C360; 4.8 in-lb at the 198 ksi medium-brass
-#   bound), 2.2-4.0x below bore-edge friction alone. Spindle forward with the
-#   tool in front always pushes the gear clockwise onto the clock pin
+#   fixture's single 10-32 clamp is tightened to 12 in-lb dry with the owned
+#   torque driver's 5/32 hex bit (under the 14.1 in-lb upper-bound hand torque
+#   in dt_cylinder_gear_tl_cam_fixture_spec, so stub retention, brass bearing
+#   and washer bending checks stay conservative). Even at a conservative upper
+#   dry nut factor K = 0.25 (Shigley Table 8-15), 12 in-lb gives 252.6 lbf
+#   minimum preload, supplying 7.13 in-lb of back-face friction at the bore
+#   edge alone (r .188, μ .15 dry brass on steel; 9.04 in-lb at Machinery's
+#   Handbook lubricated μ .19), carrying the cut without loading the Ø.0375
+#   clock pin. Setup 3 grips the concentric Ø1.92 boss and Setups 4-5 stack ten
+#   blanks face to face on it, so the boss stays concentric into Setup 7;
+#   Op 370 caps interrupted passes at .010 a side at .0025 in/rev (300 rpm),
+#   keeping peak cut torque at the boss's R.960 worst arm about the stub to
+#   4.75 in-lb at the Machinery's Handbook Table 3a 0.50 hp*min/in^3 (198 ksi)
+#   brass bound (finish pass 1.03 in-lb). Spindle forward with the tool in
+#   front always pushes the gear clockwise onto the clock pin
 #   (CUT_TURNS_GEAR_CLOCKWISE). Test recomputes the torque margin (#3932).
 #
 # The depth (gears.toml first-article rule). The drawing gives the plunge
@@ -418,6 +420,7 @@ phase_pin_in = 0.013
 throw_swing_min_in = 0.6764
 throw_swing_max_in = 0.6844
 cam_aim_in = 1.204
+cam_clamp_torque_in_lb = 12
 cam_rough_in = 1.215
 cam_rough_z_in = 0.005
 cam_swing_mm = 66.04
@@ -475,7 +478,7 @@ ref = "live-centre-mt3"
 
 [[tools]]
 id = "torque-driver"
-name = "Torque driver, 10–70 in-lb, with its 1/4 in square-drive adapter"
+name = "Torque driver, 10–70 in-lb, with its 1/4 in square-drive adapter and 5/32 hex bit"
 ref = "torque-driver-real-avid-smart-torq"
 
 [[tools]]
@@ -1028,11 +1031,11 @@ gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 [[setups]]
 machine_kind = "lathe"
 title = "Turn the cam on the cam fixture MHA-DT-12-TL-01"
-uses = ["fixture", "dti", "gauge-block"]
+uses = ["fixture", "torque-driver", "dti", "gauge-block"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 13–22. Each gear on it by steps 23–29: wipe the fixture face, stub, clock pin and the gear's back face and notched tooth space clean of brass chips (a chip tilts or mis-clocks the gear), bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, the washer and screw snug (5/32 hex key by its short arm; check the gear does not turn counter-clockwise by hand)."
+holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 13–22. Each gear on it by steps 23–29: wipe the fixture face, stub, clock pin and the gear's back face and notched tooth space clean of brass chips (a chip tilts or mis-clocks the gear), bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, the washer and screw tightened to {{process.cam_clamp_torque_in_lb:g}} in-lb dry (torque driver, 5/32 hex bit; check the gear does not turn counter-clockwise by hand)."
 zero = { offset = "Carriage DRO", z = "each gear's own web face (re-touched per gear; matched-set thicknesses vary)" }
 datum = "The fixture's stub (the bore) and clock pin (the notch) set the cam's throw and its phase; each gear's own web face is touched beyond the boss."
 diagram = { file = "diagrams/cam.svg", alt = "To scale: a gear on the cam fixture in the 4-jaw, its boss out, turning eccentric to the bore; the AR tool roughing the boss toward the cam." }
