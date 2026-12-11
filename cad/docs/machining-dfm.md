@@ -1292,19 +1292,20 @@ arbor's Ø.61 in the head's chuck with its shoulder at least .98 from the jaw fa
 cutter's radius, its run past the blank's face and air), indicate its Ø.40 neck and Ø.220 pilot
 within .0005 TIR as the head turns (shim a jaw if needed), wipe the shoulder, seat, blank faces
 and collar clean and dry, tighten the #8-32 nut to **10 in-lb dry** (both target and ceiling: at
-`K = 0.20`, `d = .164` that supplies 305 lbf preload while keeping the Ø.107 min thread relief at
-63% of 1018 CD yield in tension and 92% von Mises under tightening torsion) and feed conventional
-**+X toward the collar** with the horizontal #5 cutter on the operator's side (`-Y`) at `Z0` under
-`M3`. Because collar TL-08 floats on the pilot (.003–.017 diametral clearance), slip resistance
-takes zero credit from the collar: the integral Ø.40 shoulder alone (`.390` min OD over T024's
-`.2518` max bore, mean radius `.1605 in`) supplies **7.34 in·lbf** at `μ = 0.15` (**5.87 in·lbf**
-at `μ = 0.12`). On the vertical PM-30MV the horizontal disc cutter's primary cutting force lies in
-the horizontal XY plane (axial `+X` and radial `+Y` through the arbor axis), producing zero nominal
-torque about the arbor axis; only flank imbalance can twist the blank, and even 100% of the peak
-48DP C67500 slab load (108 rpm, 1.4 in/min, `0.70 hp·min/in³`, 11.1–13.3 lbf on 12–10 teeth)
-applied tangentially at T024's `R.250` pitch radius is **2.76–3.32 in·lbf** (2.2–2.7× below
-shoulder friction alone, and still below `μ = 0.12` friction even at a `1.00 hp·min/in³` steel
-ceiling; verified in `test_dt_cone_gear_process.py`, [#3227](https://github.com/pedropaulovc/harmonic-analyzer/issues/3227)).
+an upper-bound `K = 0.20`, `d = .164` that produces 305 lbf preload while keeping the Ø.107 min
+thread relief at 63% of 1018 CD yield in tension and 92% von Mises under tightening torsion) and
+feed conventional **+X toward the collar** with the horizontal #5 cutter on the operator's side
+(`-Y`) at `Z0` under `M3`. Because collar TL-08 floats on the pilot (.003–.017 diametral
+clearance), slip resistance takes zero credit from the collar: at a conservative dry upper nut
+factor `K = 0.25` (243.9 lbf minimum preload), the integral Ø.40 shoulder alone (`.390` min OD
+over T024's `.2518` max bore, mean radius `.1605 in`) supplies **5.87 in·lbf** at `μ = 0.15`. On
+the vertical PM-30MV the horizontal disc cutter's primary cutting force lies in the horizontal XY
+plane (axial `+X` and radial `+Y` through the arbor axis), producing zero nominal torque about the
+arbor axis; only flank imbalance can twist the blank, and even 100% of the peak 48DP C67500 slab
+load (108 rpm, 1.4 in/min, `0.70 hp·min/in³`, 11.1–13.3 lbf on 12–10 teeth) applied tangentially
+at T024's `R.250` pitch radius is **2.76–3.32 in·lbf** (1.77–2.13× below lower-bound `K = 0.25`,
+`μ = 0.15` shoulder friction alone; verified in `test_dt_cone_gear_process.py` C-03,
+[#3227](https://github.com/pedropaulovc/harmonic-analyzer/issues/3227)).
 Because shoulder friction holds T024 against creep, no turning load reaches the floating collar or
 backs off the #8-32 nut. There is no tail centre: the overhang is the owner-accepted compliance.
 
@@ -1326,12 +1327,14 @@ tight at the check (cross-axis OD check, steps 21–22). The gap's errors, each 
 are the check's .001, a division of the shop's 0.001 mm lever indicator (.00004), three turn-backs
 of half a division (.00006) and the stack (.00009): .00119, half of it on the throw. With the
 stack's .00004 rounding and each gear's bore float on the stub (.0007) that is .0013 in worst case,
-inside MHA-DT-12's ±.0020; the stub hole's ±.002 station drops out. Steps 1 to 22 are on sheet 1
-and are done once; steps 23 to 31, for each gear, are on sheet 2 beside the exploded view. Each
+inside MHA-DT-12's ±.0020; the stub hole's ±.002 station drops out. Steps 1 to 15 are on sheet 1
+and are done once; sheet 2 carries steps 16 to 22 (throw set-up, done once, above the exploded
+view) and steps 23 to 31 (for each gear, under the setting table). Each
 gear goes on the stub by its reamed bore, with the notched tooth space over the clock pin (steps
 23–25), is turned clockwise onto the pin in the direction the cut pushes it (step 26) and is
 clamped by the #10-32 screw in the stub's end (steps 27–29; Setup 7 tightens it to **12 in-lb
-dry** with the owned torque driver's 5/32 hex bit, under the spec's 14.1 in-lb upper-bound hand
+dry** with the owned torque driver's 5/32 hex bit — superseding TL-00 step 28's hand-snug hex-key
+wording pending a COM/farm pass — under the spec's 14.1 in-lb upper-bound hand
 torque so stub retention, bearing and washer checks stay conservative). Even at a conservative
 upper dry nut factor `K = 0.25` (252.6 lbf minimum preload) and `μ = 0.15` acting at the bore edge
 alone (`r .188`), back-face friction supplies **7.1 in·lbf** (`9.0 in·lbf` at Machinery's Handbook

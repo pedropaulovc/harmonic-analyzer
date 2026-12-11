@@ -40,16 +40,17 @@
 #   #2356, quoted in machinist_exceptions.yaml TV-001). Slip (#3227): the
 #   collar floats on the pilot (.003-.017 diametral clearance) and is given no
 #   friction credit; the integral Ø.40 shoulder (.390 min OD over T024's .2518
-#   max bore, mean r .1605) at 10 in-lb dry (K .20, d .164 -> 305 lbf preload;
+#   max bore, mean r .1605) at 10 in-lb dry (K .20 upper preload 305 lbf ->
 #   relief Ø.107 min tensile 33.9 ksi, 63% of 1018 CD yield, combined von
-#   Mises 92%) supplies 7.34 in-lb at μ .15 (5.87 at μ .12). On the vertical
-#   PM-30MV with the horizontal #5 cutter centered on Z0 on the operator's side
-#   (-Y), conventional +X feed toward the collar under M3 puts the primary cut
-#   force in the horizontal XY plane (zero nominal torque about the arbor
-#   axis); even 100% of the peak 48DP C675 load (108 rpm, 1.4 in/min, .70
-#   hp·min/in³ -> 11.1 lbf on 12 teeth, 13.3 lbf on 10) at T024's R.250 pitch
-#   radius is 2.76-3.32 in-lb, 2.2-2.7x below shoulder friction alone, so T024
-#   does not creep and cannot back off the #8-32 nut. Test recomputes it.
+#   Mises 92%; K .25 lower preload 243.9 lbf -> 5.87 in-lb at μ .15). On the
+#   vertical PM-30MV with the horizontal #5 cutter centered on Z0 on the
+#   operator's side (-Y), conventional +X feed toward the collar under M3 puts
+#   the primary cut force in the horizontal XY plane (zero nominal torque about
+#   the arbor axis); even 100% of the peak 48DP C675 load (108 rpm, 1.4 in/min,
+#   .70 hp·min/in³ -> 11.1 lbf on 12 teeth, 13.3 lbf on 10) at T024's R.250
+#   pitch radius is 2.76-3.32 in-lb, 1.77-2.13x below K .25 / μ .15 shoulder
+#   friction alone, so T024 does not creep and cannot back off the #8-32 nut.
+#   Verified in test_dt_cone_gear_process.py (C-03).
 # - Setups 7 and 11 index each gear by the table 'Gears' (no single Index
 #   line serves several gears); Setup 10, one gear, prints its own.
 # - Setup 11, mill, T030-T120 on the keyed arbor kit MHA-DT-03-TL-05 by its
