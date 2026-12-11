@@ -29,7 +29,7 @@
   <polygon class="part-removed" points="196.0,380.0 220.0,380.0 220.0,404.0"/>
   <polygon class="cutter" points="189.6,373.6 226.4,410.4 233.4,403.4 196.6,366.6"/>
   <polygon class="cutter" points="210.0,380.0 221.3,391.3 231.2,381.4 219.9,370.1"/>
-  <text class="label" x="300.0" y="396.0">4-1/2 in angle grinder, 60-grit flap disc at 45°</text>
+  <text class="label" x="300.0" y="396.0">4-1/2 in angle grinder, flap disc at 45°</text>
   <line class="leader" x1="296.0" y1="392.0" x2="226.0" y2="384.0"/>
   <circle class="leader-dot" cx="226.0" cy="384.0" r="2.0"/>
   <text class="label" x="300.0" y="440.0">bench vise jaws (piece gripped low to stop chatter)</text>
