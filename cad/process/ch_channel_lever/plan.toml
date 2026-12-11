@@ -528,7 +528,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only: unclamp, lift out the blank against the fixed jaw (lowest number), mic it near its left end, write H on face A beside its number, put it back flush and reclamp."
-inspection = "Hub {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}}. Over: `G10 L20 P1 Z<the DRO Z + (the reading − {{process.hub_thickness_mm:in.4dot}})>`, write that signed shift on the plate's left end, rerun ch-channel-lever-01-face-b, and re-mic (update H). Under: scrap load, apply the same Z0 shift, load 4 new blanks (Op 140)."
+inspection = "Hub {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}}. Over: `G10 L20 P1 Z<the DRO Z + (the reading − {{process.hub_thickness_mm:in.4dot}})>`, write that signed shift on the plate's left end, rerun ch-channel-lever-01-face-b, and re-mic (update H). Under: scrap load, apply and write that same signed Z0 shift on the plate's left end, load 4 new blanks (Op 140)."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_far_face_length_band_mm}}" }]
 
 # Full-width slots (ae = D): the Haas 03-0060 on the chart's slotting rule,

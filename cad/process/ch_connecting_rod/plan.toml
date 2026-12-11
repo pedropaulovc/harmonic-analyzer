@@ -1038,7 +1038,7 @@ inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.slot_
 gauge_checks = [{ gauge = "dial-indicators", offset_band_mm = [-0.4064, 0.4064] }]
 
 [[setups.operations]]
-instruction = "Set `G54` Z0 from saw lower face (if homed `$H` since `06-bore`, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` from homed Z first): spindle stopped, LOW tooth over fixed-jaw fork (.118 in over crown), jog Z down (.001 steps) until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf)."
+instruction = "Set `G54` Z0 from saw lower face (Only after homing (`$H`) since `06-bore`, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` from the homed Z first): spindle stopped, LOW tooth over fixed-jaw fork (.118 in over crown), jog Z down (.001 steps) until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1072,9 +1072,9 @@ milling_cuts = [
 steps = [
   { kind = "action", text = "Every load, ch-connecting-rod-07-slot ended, spindle off at its switch, stopped, still clamped: brush burrs from the slot; check witness lines and the fork against the fixed jaw." },
   { kind = "check", text = "Lines unbroken; width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .105 pin enters, the .108 does not." },
-  { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z<the DRO Z − s>`, s = .1040 − largest entering pin + .001; rerun ch-connecting-rod-07-slot; recheck. Line broken: redo first-load saw ops before next load." },
+  { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z<the DRO Z − s>`, s = .105 − largest entering pin + .001; rerun ch-connecting-rod-07-slot; recheck. Line broken: redo first-load saw ops before next load." },
 ]
-inspection = "Every load: near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips at crown); depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} (depth rod). Shallow: shift X +shortfall, rerun, shift back. Over/tine out/deep: REJECT."
+inspection = "Near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips); depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} (depth rod). Shallow: `G10 L20 P1 X<the DRO X + the shortfall>`, rerun, then `G10 L20 P1 X<the DRO X − the shortfall>`. Over/tine out/deep: REJECT."
 gauge_checks = [
   { gauge = "pin-gauges-minus", band_mm = "{{cad.fork_slot_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_slot_depth_band_mm}}" },
@@ -1083,7 +1083,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Jog Z only up until the saw clears; remove arbor (saw stays clamped). Console `M6 T99` for the 3D probe and reset `G54` Z0 on the fixed-jaw fork's F face: `G10 L20 P1 Z{{process.fork_thickness_mm:in.4dot}}` (drill chuck goes in at `M6 T3`)."
+instruction = "Jog Z only up until the saw clears; remove arbor (saw stays clamped). Console `M6 T99` for the 3D probe and reset `G54` Z0 on the fixed-jaw fork's F face: `G10 L20 P1 Z{{process.fork_thickness_mm:in.4dot}}` (the fork's F face above the plate); drill chuck goes in at `M6 T3`."
 
 [[setups.operations]]
 fluid = "drill"

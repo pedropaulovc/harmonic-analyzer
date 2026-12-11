@@ -617,7 +617,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Only if Op 160 read over: X shift e = foot excess (else 0); Z drop d = ear excess (or length excess capped at ear − {{cad.outboard_face_thickness_min_in:.4dot}} − .001; 0 if length − d < {{cad.foot_end_length_min_in:.3dot}}). If e or d ≠ 0: T1 in, `G10 L20 P1 Z<the DRO Z + d>`; reclamp, re-probe X0 Y0, `G10 L20 P1 X<the DRO X + e>`, rerun ch-pivot-bracket-05-step, remeasure."
+instruction = "Only if Op 160 read over (excess = reading − nominal): X shift e = foot excess if foot over, else 0. Z drop d = ear excess if ear over; else if length over, min(length excess, max(0, ear − {{cad.outboard_face_thickness_min_in:.4dot}} − .001)); else 0 (set d = 0 if length − d < {{cad.foot_end_length_min_in:.3dot}}). If e > 0 or d > 0: T1 in, `G10 L20 P1 Z<the DRO Z + d>`; reclamp, re-probe X0 Y0, `G10 L20 P1 X<the DRO X + e>`, rerun ch-pivot-bracket-05-step, remeasure."
 inspection = "All three in band: Setup 7. Still over (d = 0 or capped): rub outboard face or foot end flat on stone's 320 face until in band (foot end square to I). Under: scrap."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.outboard_face_thickness_band_mm}}" },

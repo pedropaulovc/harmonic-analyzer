@@ -591,9 +591,10 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "First arm only, still clamped, spindle off at its switch, stopped: 3D probe .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept). Unclamp every arm to the bench." },
+  { kind = "action", text = "First arm only, still clamped, spindle off at its switch, stopped: 3D probe .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
   { kind = "check", text = "Offset √(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Out: re-find X0 Y0 on hub and reread; Ø under alone, hand-turn F drill and reread; else scrap and log." },
+  { kind = "action", text = "Pass (and arms 2–20): unclamp to the bench." },
 ]
 
 [[setups]]

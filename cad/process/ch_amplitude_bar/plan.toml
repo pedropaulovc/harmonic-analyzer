@@ -789,7 +789,7 @@ inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.foot_
 gauge_checks = [{ gauge = "dial-indicators", offset_band_mm = [-0.4063, 0.4063] }]
 
 [[setups.operations]]
-instruction = "`G54` Z0 from saw lower face (if homed since parking, MDI `G0 X-{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` at homed Z first): spindle stopped, LOW tooth .12 in over P1 end; jog Z down ({{process.saw_touch_step_mm:in.4dot}} steps) until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z<that bar's L-to-R reading + .0020>`."
+instruction = "`G54` Z0 from saw lower face (Only after homing (`$H`) since parking, MDI `G0 X-{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` from the homed Z first): spindle stopped, LOW tooth .12 in over P1 end; jog Z down ({{process.saw_touch_step_mm:in.4dot}} steps) until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z<that bar's L-to-R reading + .0020>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -861,7 +861,7 @@ gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.measured_length
 
 [[setups.operations]]
 instruction = "Stand a 1-2-3 block on the surface plate backed by a V-block as a stop. Lay each bar side by side with bar 1 (L down, foot ends gently against stop, top ends on level support) and read top-end step e to .001 with caliper depth rod (+ if this bar is longer; bar 1 e = 0). Write x near each top end and sort into 5 loads of near-equal x."
-instruction_detailed = "Stand a 1-2-3 block near plate's left edge backed by a V-block. Lay each bar touching bar 1, L down, both foot ends against stop, far top ends on one level support. Zero calipers closed, rest beam on longer top end, read step e to .001 twice (within .001; + if this bar longer, bar 1 e = 0). Write x on top end; sort into 5 loads of four."
+instruction_detailed = "Stand a 1-2-3 block near plate's left edge backed by a V-block. Lay each bar touching bar 1, L down, both foot ends against stop, far top ends on one level support. Zero calipers closed, rest beam on longer top end, read step e to .001 twice (within .001; + if this bar longer, bar 1 e = 0). Write x on top end; sort into 5 loads of four of near-equal x."
 inspection = "Each x = e + (L1 − {{cad.top_end_length_in:.2f}}) in 0–{{process.top_excess_max_mm:in.3dot}}. Over: trim top end back and recompare. Under 0: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.top_excess_max_mm}}"] }]
 
@@ -896,7 +896,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.foot_flush_max_mm
 
 [[setups.operations]]
 instruction = "`G54` Y0 fixed jaw, X0 top end at length (farthest-right top end less its x; must be largest x of load), Z0 down face (P1 top less miked L-to-R): 3D probe. Then `M6 T6` ({{process.half_mill_long_projection_mm:in.2dot}} out)."
-instruction_detailed = "3D probe. Y: loads 2–5 note `G54` Y (Status) before and after touching fixed jaw toward +Y (`G10 L20 P1 Y-.0571`) to record drift ((last − first) ÷ 25.4). X: farthest-right top end toward −X (`G10 L20 P1 X<x + .0571>`, e.g. x = .060 -> `X.1171`, top end +.0600 x + probe radius .0571). Z: P1 top inside jaws (`G10 L20 P1 Z<P1 top L-to-R>`). Console `M6 T6` ({{process.half_mill_long_projection_mm:in.2dot}} out)."
+instruction_detailed = "3D probe. Y: loads 2–5 note `G54` Y before/after touching fixed jaw toward +Y (`G10 L20 P1 Y-.0571`) to record drift ((last − first) ÷ 25.4). X: farthest-right top end (must have load's largest x; else stop and recheck x) toward −X: `G10 L20 P1 X<x + .0571>` (e.g. x = .060 -> `X.1171`, top end +.0600 x + probe radius .0571). Z: P1 top (`G10 L20 P1 Z<P1 top L-to-R>`). Console `M6 T6` ({{process.half_mill_long_projection_mm:in.2dot}} out)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -935,7 +935,7 @@ inspection = "A ≤ ({{process.saw_swept_max_mm:in.4dot}} − t) × {{process.sa
 gauge_checks = [{ gauge = "dti", max_mm = "{{process.saw_axial_nominal_mm}}" }]
 
 [[setups.operations]]
-instruction = "`G54` Z0 from saw lower face (if homed since parking, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` at homed Z first): spindle stopped, LOW tooth .12 in over P1 end; jog Z down ({{process.saw_touch_step_mm:in.4dot}} steps) until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z<that bar's L-to-R reading + .0020>`."
+instruction = "`G54` Z0 from saw lower face (Only after homing (`$H`) since parking, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` from the homed Z first): spindle stopped, LOW tooth .12 in over P1 end; jog Z down ({{process.saw_touch_step_mm:in.4dot}} steps) until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z<that bar's L-to-R reading + .0020>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
