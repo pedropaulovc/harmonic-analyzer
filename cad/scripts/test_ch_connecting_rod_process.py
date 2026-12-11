@@ -451,11 +451,11 @@ def _inches(mm: float) -> str:
 def test_the_plate_edge_is_milled_between_blocks_on_parallels() -> None:
     """Rigidity (owner ruling 2026-11-29, rule T9): the width op stands the
     support plate on edge on the vise bed between two 1-2-3 blocks a side, on
-    end, the fixed jaw's on the set's 1/2 in pair and the moving jaw's on its
-    9/16 in pair, so its milled edge stands .39-.45 over their tops (on the
-    shim pair it was milled about 2.4 in over the jaws' grip). The op prints
-    the hold and those heights; its picture draws every block and parallel
-    in the supports' fill."""
+    end, each side's on a 1/2 in pair of the 6 in set (owner ruling
+    2026-12-10: the two LMS 1232 sets, four of each height), so its milled
+    edge stands .45 over their tops (on the shim pair it was milled about 2.4
+    in over the jaws' grip). The op prints the hold and that height; its
+    picture draws every block and parallel in the supports' fill."""
     p = PLAN["parameters"]
     (op,) = [
         op
@@ -464,21 +464,18 @@ def test_the_plate_edge_is_milled_between_blocks_on_parallels() -> None:
     ]
     text = op["instruction_detailed"]
     assert "shim" not in text
-    assert p["edge_parallel_low_mm"] == pytest.approx(0.5 * 25.4)
-    assert p["edge_parallel_high_mm"] == pytest.approx(9 / 16 * 25.4)
+    assert p["edge_parallel_mm"] == pytest.approx(0.5 * 25.4)
     assert p["edge_block_height_mm"] == pytest.approx(3 * 25.4)
     assert (
-        "the 4 in set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the"
-        " moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in"
-        " across the jaws, 2 in along X)"
+        "a 1/2 in pair of the 6 in set at each jaw; on each pair two 1-2-3 blocks"
+        " on end (3 in up, 1 in across the jaws, 2 in along X)"
     ) in text
     assert "on the vise bed between the blocks" in text
     assert "its ends 1 in past the blocks" in text
-    over = [
-        _inches(p["support_plate_width_mm"] - p[pair] - p["edge_block_height_mm"])
-        for pair in ("edge_parallel_high_mm", "edge_parallel_low_mm")
-    ]
-    assert f"its top {over[0]}–{over[1]} over the blocks' tops" in text
+    over = _inches(
+        p["support_plate_width_mm"] - p["edge_parallel_mm"] - p["edge_block_height_mm"]
+    )
+    assert f"its top {over} over the blocks' tops" in text
     svg = (_process_plans.plan_path(STEM).parent / op["diagram"]["file"]).read_text(
         encoding="utf-8"
     )
@@ -543,21 +540,21 @@ def test_the_thickness_gate_is_the_flats_tolerance_row() -> None:
             },
             "misses the moving parallel",
         ),
+        # The shop owns only the 6 in parallels (LMS 1232, owner ruling
+        # 2026-12-10): a 15/16 or 9/16 in pair is refused.
+        ({"parallel_height_mm": 23.8125}, "process.parallel_height_mm is no pair"),
+        ({"edge_parallel_mm": 14.2875}, "process.edge_parallel_mm is no pair"),
         # The width op (rigidity, owner ruling 2026-11-29): the plate on edge
-        # between 1-2-3 blocks on end on the 1/2 and 9/16 in pairs. Blocks 3
-        # in across overfill the vise's opening; on the 15/16 pair the jaws
-        # grip under a third of a block; 3.5 in blocks reach the end mill's
-        # tip; 1.2 in blocks clamp under a third of the plate; the blocks on
-        # the bed leave a 4.06 sawn edge 1.06 over them, and on their 2 in
-        # side 1.56; 1.5 in blocks along X leave the plate's ends 1.5 in past.
+        # between 1-2-3 blocks on end on 1/2 in pairs. Blocks 3 in across
+        # overfill the vise's opening; on the 7/8 pairs the jaws grip under a
+        # third of a block; 3.5 in blocks reach the end mill's tip; 1.2 in
+        # blocks clamp under a third of the plate; blocks on their 2 in side
+        # leave a 4.06 sawn edge 1.56 over them; 1.5 in blocks along X leave
+        # the plate's ends 1.5 in past.
         ({"edge_block_across_mm": 76.2}, "fit the vise's opening"),
-        ({"edge_parallel_high_mm": 23.8125}, "grip the edge blocks less"),
+        ({"edge_parallel_mm": 22.225}, "grip the edge blocks less"),
         ({"edge_block_height_mm": 88.9}, "pass clear over the edge blocks"),
         ({"edge_block_height_mm": 30.0}, "clamp less than the shop's fraction"),
-        (
-            {"edge_parallel_low_mm": 0.0, "edge_parallel_high_mm": 0.0},
-            "more than 1 in over the edge blocks",
-        ),
         ({"edge_block_height_mm": 50.8}, "more than 1 in over the edge blocks"),
         ({"edge_block_along_mm": 38.1}, "more than 1 in past the edge blocks"),
         # The plate faced alone on the 6 in set's 1-1/2 in pair (#3732, D58,

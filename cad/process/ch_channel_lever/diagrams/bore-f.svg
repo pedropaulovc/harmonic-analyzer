@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- ch-channel-lever-03-bore, the F drill (Op 280). Section across the jaws at 2.6 px/mm from the plan's [parameters], as the Setup 2 picture: the 15/16 in parallels (parallel_height_mm), the plate faced to .583 (spoil_plate_thickness_mm), the jaws, four blanks faced to hub_thickness_mm; the pocket floor pocket_b_floor_mm. The drill to scale (cam.py tools), its point where cam.py stops it: drill_past_mm plus the 118 deg point. Drawn short above the work (break). Styles: prechips.palette. -->
+<!-- ch-channel-lever-03-bore, the F drill (Op 280). Section across the jaws at 2.6 px/mm from the plan's [parameters], as the Setup 2 picture: the 1 in parallels (parallel_height_mm), the plate faced to .520 (spoil_plate_thickness_mm), the jaws, four blanks faced to hub_thickness_mm; the pocket floor pocket_b_floor_mm. The drill to scale (cam.py tools), its point where cam.py stops it: drill_past_mm plus the 118 deg point. Drawn short above the work (break). Styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" width="640" height="430" font-family="sans-serif" font-size="12">
 <rect class="paper" width="640" height="430"/>
 <text class="title" x="20" y="22">ch-channel-lever-03-bore, the F drill: section at the hubs (left of the jaws), from the left end</text>
 <rect class="fixture-vise" x="50.00" y="350.41" width="324.16" height="14"/>
 <rect class="hidden" fill="none" x="64.40" y="233.51" width="15.6" height="116.9"/>
 <rect class="hidden" fill="none" x="344.16" y="233.51" width="15.6" height="116.9"/>
-<rect class="hidden" fill="none" x="80.00" y="288.50" width="8.25" height="61.91"/>
-<rect class="hidden" fill="none" x="332.60" y="288.50" width="8.25" height="61.91"/>
-<rect class="fixture-plate" x="80.00" y="250.00" width="260.86" height="38.50"/>
+<rect class="hidden" fill="none" x="80.00" y="284.37" width="8.25" height="66.04"/>
+<rect class="hidden" fill="none" x="332.60" y="284.37" width="8.25" height="66.04"/>
+<rect class="fixture-plate" x="80.00" y="250.00" width="260.86" height="34.37"/>
 <rect class="part-kept" x="80.00" y="230.15" width="66.04" height="19.85"/>
 <rect class="part-kept" x="146.04" y="230.15" width="66.04" height="19.85"/>
 <rect class="part-kept" x="212.08" y="230.15" width="66.04" height="19.85"/>

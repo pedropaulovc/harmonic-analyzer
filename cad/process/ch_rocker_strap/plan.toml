@@ -348,7 +348,7 @@ face_cutter_dia_mm = 12.7
 # from spindle nose to tip.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-parallel_height_mm = 25.4        # 1 in parallels (shop-equipment fixtures.parallels-lms-6745).
+parallel_height_mm = 25.4        # A 1 in pair of the 6 in parallels (shop-equipment fixtures.parallels-lms-1232).
 plate_overhang_mm = 85.76        # (plate length − jaw width)/2, plate centred in the jaws.
 # Owner ruling 2026-12-07 (Pedro): "jacks under the plate ends". The plate
 # overhangs each jaw side by plate_overhang_mm and the blank's ends stand

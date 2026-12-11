@@ -1,27 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Op 110: the spoil plate faced alone, flat on the 4 in set's 1 in pair stacked on its 1/2 in pair (facing_stack_mm), one stack against each jaw, the jaws on the plate. Section across the jaws from the LEFT end at 2.6 px/mm: the plate's thickness and milled width, the jaws (vise_jaw_height_mm), T1 (face_cutter_dia_mm) on a pass along X. Schematic: the jaws' depth and the vise bed. Styles: prechips.palette. -->
+<!-- Op 110: the spoil plate faced alone, flat on the 1-1/2 in pair of the 6 in parallels (facing_riser_height_mm), one against each jaw, the jaws on the plate. Section across the jaws from the LEFT end at 2.6 px/mm: the plate's bought thickness (spoil_plate_bought_mm), the .105 faced off it to .520 (spoil_plate_thickness_mm) and its milled width, the jaws (vise_jaw_height_mm), T1 (face_cutter_dia_mm) on a pass along X at the last level. Schematic: the jaws' depth and the vise bed. Styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" font-family="sans-serif" font-size="12">
 <rect class="paper" width="640" height="420"/>
 <text class="title" x="20" y="22">Op 110, facing the spoil plate: section across the jaws from the LEFT end</text>
 <rect class="fixture-vise" x="40.00" y="330" width="340.86" height="14"/>
 <rect class="clamp" x="64.40" y="213.14" width="15.6" height="116.86"/>
 <rect class="clamp" x="340.86" y="213.14" width="15.6" height="116.86"/>
-<rect class="fixture-support" x="80.00" y="296.98" width="8.25" height="33.02"/>
-<rect class="fixture-support" x="80.00" y="230.94" width="8.25" height="66.04"/>
-<rect class="fixture-support" x="332.60" y="296.98" width="8.25" height="33.02"/>
-<rect class="fixture-support" x="332.60" y="230.94" width="8.25" height="66.04"/>
+<rect class="fixture-support" x="80.00" y="230.94" width="8.25" height="99.06"/>
+<rect class="fixture-support" x="332.60" y="230.94" width="8.25" height="99.06"/>
 <rect class="fixture-plate" x="80.00" y="189.67" width="260.86" height="41.27"/>
-<rect class="part-removed" x="80.00" y="189.67" width="260.86" height="2.08"/>
-<path class="cutter" d="M258.24 188.75L258.24 60L251.64 63L245.03 60L238.43 63L231.83 60L225.22 60L225.22 188.75A16.51 3 0 0 0 258.24 188.75Z"/>
+<rect class="part-removed" x="80.00" y="189.67" width="260.86" height="6.93"/>
+<path class="cutter" d="M258.24 193.60L258.24 60L251.64 63L245.03 60L238.43 63L231.83 60L225.22 60L225.22 193.60A16.51 3 0 0 0 258.24 193.60Z"/>
 <circle class="leader" cx="209.22" cy="100" r="5" fill="none"/>
 <circle class="leader-dot" cx="209.22" cy="100" r="1.6"/>
 <text class="label" x="199.22" y="96" text-anchor="end">T1, 1/2 in (drawn short), on a pass</text>
 <text class="label" x="199.22" y="112" text-anchor="end">along X, out of the view, by hand jog</text>
 <text class="label" x="60.40" y="207.14" text-anchor="end">fixed jaw</text>
 <text class="label" x="360.46" y="207.14">moving jaw</text>
-<line class="leader" x1="140.00" y1="370.00" x2="84.13" y2="313.49"/>
-<line class="leader" x1="140.00" y1="370.00" x2="84.13" y2="263.96"/>
-<line class="leader" x1="280.86" y1="370.00" x2="336.73" y2="263.96"/>
-<text class="label" x="20" y="386.00">one stack against each jaw: the 1 in pair on the 1/2 in pair; the plate flat on them,</text>
+<line class="leader" x1="140.00" y1="370.00" x2="84.13" y2="290.00"/>
+<line class="leader" x1="280.86" y1="370.00" x2="336.73" y2="290.00"/>
+<text class="label" x="20" y="386.00">the 1-1/2 in pair of the 6 in parallels, one against each jaw; the plate flat on them,</text>
 <text class="label" x="20" y="400.00">milled edge to the moving jaw, gripped by the jaws, its top about .36 above them</text>
 </svg>

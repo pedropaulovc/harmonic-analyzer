@@ -174,33 +174,40 @@ def test_a_root_band_the_1_8_end_mill_cannot_leave_is_refused() -> None:
         ({"jaw_start_mm": 20.0}, "jaw_start_mm"),
         # The jaw-top band's ends: the grip floor, the faced hub's clearance
         # (the old 7.112 band end left 0.521 mm over the moving jaw, #3607),
-        # and a faced plate's band reaching past them (.567 lifts the jaws to
-        # .265).
+        # and a faced plate's band reaching past them (.504 lifts the jaws to
+        # .266).
         ({"jaw_top_min_mm": 5.9}, "shop's minimum"),
         ({"jaw_top_max_mm": 7.112}, "clear of the jaws' top"),
         (
             {
-                "spoil_plate_thickness_min_mm": 14.4,
-                "spoil_plate_thickness_max_mm": 15.2164,
+                "spoil_plate_thickness_min_mm": 12.8,
+                "spoil_plate_thickness_max_mm": 13.616,
             },
             "outside the traveler's band",
         ),
-        # The 15/16 in pair (#3607, D44): the 1 in pair needs the shims back.
-        ({"parallel_height_mm": 25.4}, "support_height_mm"),
-        # Facing on the 1 in + 1/2 in stack: grip, the top over the jaws, and
-        # stock to face.
-        ({"facing_stack_mm": 39.6875}, "on its stack less than the shop's minimum"),
-        ({"facing_stack_mm": 30.0}, "stand clear over the jaws"),
-        ({"spoil_plate_bought_mm": 14.9}, "nothing to face"),
+        # The shop owns only the 6 in parallels (LMS 1232, owner ruling
+        # 2026-12-10): a 15/16 in pair or a 1-9/16 in stack is refused.
+        ({"parallel_height_mm": 23.8125}, "no pair of the 6 in parallels"),
+        ({"facing_riser_height_mm": 39.6875}, "no pair of the 6 in parallels"),
+        ({"edge_parallel_mm": 14.2875}, "no pair of the 6 in parallels"),
+        # Facing on the 1-1/2 in pair: on the 1-5/8 the jaws grip under the
+        # shop's minimum; on the 1-1/4 the faced top stands under the jaws;
+        # and stock to face.
+        (
+            {"facing_riser_height_mm": 41.275},
+            "on its parallels less than the shop's minimum",
+        ),
+        ({"facing_riser_height_mm": 31.75}, "stand clear over the jaws"),
+        ({"spoil_plate_bought_mm": 13.3}, "nothing to face"),
         # The width op (rigidity, owner ruling 2026-11-29): the plate on edge
-        # between 1-2-3 blocks on end on the 1/2 and 9/16 in pairs. Blocks 3
-        # in across overfill the vise's opening; on the 15/16 pair the jaws
-        # grip under a third of a block; 3.5 in blocks reach the end mill's
-        # tip; 1.2 in blocks clamp under a third of the plate; blocks on their
-        # 2 in side leave the edge 1.5 in over them; 1.5 in blocks along X
-        # leave the plate's ends 1.5 in past them.
+        # between 1-2-3 blocks on end on 1/2 in pairs. Blocks 3 in across
+        # overfill the vise's opening; on the 7/8 pairs the jaws grip under a
+        # third of a block; 3.5 in blocks reach the end mill's tip; 1.2 in
+        # blocks clamp under a third of the plate; blocks on their 2 in side
+        # leave the edge 1.5 in over them; 1.5 in blocks along X leave the
+        # plate's ends 1.5 in past them.
         ({"edge_block_across_mm": 76.2}, "fit the vise's opening"),
-        ({"edge_parallel_high_mm": 23.8125}, "grip the edge blocks less"),
+        ({"edge_parallel_mm": 22.225}, "grip the edge blocks less"),
         ({"edge_block_height_mm": 88.9}, "pass clear over the edge blocks"),
         ({"edge_block_height_mm": 30.0}, "clamp less than the shop's fraction"),
         ({"edge_block_height_mm": 50.8}, "more than 1 in over the edge blocks"),
@@ -241,12 +248,13 @@ def _inches(mm: float) -> str:
 def test_the_spoil_plate_edge_is_milled_between_blocks_on_parallels() -> None:
     """Rigidity (owner ruling 2026-11-29, rule T9): the width op stands the
     plate on edge on the vise bed between two 1-2-3 blocks a side, on end,
-    the fixed jaw's on the set's 1/2 in pair and the moving jaw's on its 9/16
-    in pair, so its milled edge stands .39-.45 over their tops (on the shim
-    pair it was milled 2.39 in over the jaws' grip). The hold's op prints the
-    hold and those heights (owner 2026-11-29: the width op, a wall of text,
-    is split into width, hold, touch and cut); the cut's picture draws every
-    block and parallel in the supports' fill."""
+    each side's on a 1/2 in pair of the 6 in parallels (owner ruling
+    2026-12-10: the two LMS 1232 sets, four of each height), so its milled
+    edge stands .45 over their tops (on the shim pair it was milled 2.39 in
+    over the jaws' grip). The hold's op prints the hold and those heights
+    (owner 2026-11-29: the width op, a wall of text, is split into width,
+    hold, touch and cut); the cut's picture draws every block and parallel
+    in the supports' fill."""
     p = PLAN["parameters"]
     ops = PLAN["setups"][1]["operations"]
     (hold,) = [op for op in ops if "Set up to mill one long edge" in op["instruction"]]
@@ -254,28 +262,23 @@ def test_the_spoil_plate_edge_is_milled_between_blocks_on_parallels() -> None:
     text = hold["instruction"]
     assert "shim" not in text + op["instruction"]
     assert ops.index(op) == ops.index(hold) + 2
-    assert p["edge_parallel_low_mm"] == pytest.approx(0.5 * 25.4)
-    assert p["edge_parallel_high_mm"] == pytest.approx(9 / 16 * 25.4)
+    assert p["edge_parallel_mm"] == pytest.approx(0.5 * 25.4)
     assert p["edge_block_height_mm"] == pytest.approx(3 * 25.4)
     assert (
-        "the 4 in set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the"
-        " moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in"
-        " across the jaws, 2 in along X)"
+        "a 1/2 in pair of the 6 in parallels at each jaw; on each pair two 1-2-3"
+        " blocks on end (3 in up, 1 in across the jaws, 2 in along X)"
     ) in text
     assert "on the vise bed between the blocks" in text
     assert "its ends 1 in past the blocks" in text
-    over = [
-        _inches(p["spoil_plate_width_mm"] - p[pair] - p["edge_block_height_mm"])
-        for pair in ("edge_parallel_high_mm", "edge_parallel_low_mm")
-    ]
-    bought = [
-        _inches(p["spoil_plate_bought_width_mm"] - p[pair] - p["edge_block_height_mm"])
-        for pair in ("edge_parallel_high_mm", "edge_parallel_low_mm")
-    ]
-    assert (
-        f"its top about {bought[0]}–{bought[1]} over the blocks' tops"
-        f" ({over[0]}–{over[1]} once milled)"
-    ) in text
+    over = _inches(
+        p["spoil_plate_width_mm"] - p["edge_parallel_mm"] - p["edge_block_height_mm"]
+    )
+    bought = _inches(
+        p["spoil_plate_bought_width_mm"]
+        - p["edge_parallel_mm"]
+        - p["edge_block_height_mm"]
+    )
+    assert f"its top about {bought} over the blocks' tops ({over} once milled)" in text
     svg = (_process_plans.plan_path(STEM).parent / op["diagram"]["file"]).read_text(
         encoding="utf-8"
     )
