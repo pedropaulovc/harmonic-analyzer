@@ -591,7 +591,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 fluid = "copper_alloys.mill"
-instruction = "Run pn-pen-hanger-02-slots (`M6 T4`, 1/8 in carbide end mill, >= .60 in out of collet, set 2800, air blast on the chips): cut both slots in line through the .063 brass flanges, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep, two passes .0380 either side of centre ({{process.slot_width_mm:in.4dot}} wide)."
+instruction = "Run pn-pen-hanger-02-slots (`M6 T4`, 1/8 in carbide end mill, >= {{process.slot_projection_min_mm:in.2dot}} in out of collet, set 2800, air blast on the chips): cut both slots in line through the .063 brass flanges, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep, two passes .0380 either side of centre ({{process.slot_width_mm:in.4dot}} wide)."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "slots", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", axial_doc_mm = "{{process.slot_level_mm}}", radial_woc_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{cad.guide_plates_reach_mm}}" },

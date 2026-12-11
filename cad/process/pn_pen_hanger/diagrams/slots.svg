@@ -23,13 +23,13 @@
   <text class="label" x="564.5" y="146.3">vise jaws (outline)</text>
   <!-- Slot floor -->
   <line class="leader" x1="155.6" y1="150.2" x2="322.9" y2="150.2"/>
-  <line class="leader" x1="467.5" y1="78.0" x2="399.5" y2="107.2"/>
-  <circle class="leader-dot" cx="399.5" cy="107.2" r="2"/>
+  <line class="leader" x1="467.5" y1="78.0" x2="399.5" y2="101.6"/>
+  <circle class="leader-dot" cx="399.5" cy="101.6" r="2"/>
   <text class="label" x="471.5" y="66.0">twin packing 1-2-3 blocks on 1-1/4 in parallels:</text>
   <text class="label" x="471.5" y="82.0">top {{process.packing_top_mm:in.3dot}} above Z0, bottom .125 above strap</text>
   <!-- 1/8 in end mill at slot floor -->
   <path class="cutter" d="M312.8 149.02L312.8 99.08L310.2 101.58L307.6 99.08L304.9 101.58L302.3 99.08L302.3 149.02A5.25 1.26 0 0 0 312.8 149.02Z"/>
-  <line class="arrow" x1="320.0" y1="101.5" x2="374.0" y2="101.5"/>
+  <line class="arrow" x1="320.0" y1="92.0" x2="374.0" y2="92.0"/>
   <text class="label" x="20" y="44">1/8 in end mill at slots' floor, cutting {{fluid.copper_alloys.mill}}</text>
   <text class="label" x="20" y="60">along X through both brass flanges in line</text>
   <line class="leader" x1="286" y1="40" x2="310.20" y2="125.0"/>
