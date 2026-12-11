@@ -405,12 +405,17 @@ def test_x0_is_reprobed_on_the_blank_at_every_clamping_and_reseat() -> None:
     op180 = face_d["operations"][4]
     assert "Release and reseat" in op180["instruction"]
     assert "`G10 L20 P1 X-.0571`" in op180["instruction"]
-    # Setup 4: Op 220 probes Y0, Z0 and X0 on load 1; Op 260 re-probes X0 after
-    # unclamping to mic; Setup 6 Op 460 probes Z0 and X0 for each later load.
+    # Setup 4: Op 220 probes Y0, Z0 and X0 on load 1; Op 260 keeps T2 in for
+    # any Z0 shift + setter reference before Z-free M6 T99 X0 re-probe; Setup 6
+    # Op 460 probes Z0 and X0 for each later load.
     op220 = finish_f["operations"][0]
     assert "`G10 L20 P1 X-.0571`" in op220["instruction_detailed"]
     op260 = finish_f["operations"][4]
-    assert "`G10 L20 P1 X-.0571`" in op260["instruction"]
+    assert "`G10 L20 P1 X-.0571`" in op260["inspection"]
+    assert op260["inspection"].index("G10 L20 P1 Z") < op260["inspection"].rindex("Z-free `M6 T99`")
+    assert "probe Z0 on bare plate and X0 on clamped fixed-jaw blank" in op260["inspection"]
+    op120 = face_f["operations"][8]
+    assert op120["inspection"].index("G10 L20 P1 Z") < op120["inspection"].index("Z-free `M6 T99`")
     op460 = outline["operations"][-1]
     assert "`G10 L20 P1 X-.0571`" in op460["instruction"]
 

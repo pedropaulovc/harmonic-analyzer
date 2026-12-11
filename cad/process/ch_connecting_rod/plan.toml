@@ -785,7 +785,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only: unclamp, lift out the blank against the fixed jaw, and mic the fork near its right end."
-inspection = "Fork {{process.fork_thickness_mm:in.4dot}} ±.001 over D and F (in-process target; drawing prints ({{cad.fork_far_face_thickness_in:.3dot}}) REF). Over: reseat flush, re-probe X0 (Op 90), `G10 L20 P1 Z<the DRO Z + (the reading − {{process.fork_thickness_mm:in.4dot}})>`, rerun ch-connecting-rod-01-rough-2. Under: scrap load; touch Z0 on plate again before next load."
+inspection = "Fork {{process.fork_thickness_mm:in.4dot}} ±.001 over D and F (in-process target; drawing prints ({{cad.fork_far_face_thickness_in:.3dot}}) REF). Over: T2 still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{process.fork_thickness_mm:in.4dot}})>` (setter reference), reseat flush, re-probe X0 (Z-free `M6 T99`, Op 90; probe out), rerun ch-connecting-rod-01-rough-2. Under: scrap load; probe Z0 on plate again before next load."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.0706, 6.1214] }]
 
 [[setups.operations]]
@@ -814,7 +814,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 # edges, so from the jaws, after the shift.
 [[setups.operations]]
 instruction = "Every load, before the pair goes in (vise open, plate alone on parallels): 3D probe (`M6 T99`) on the fixed jaw's face to set `G54` Y0 from W, this load's width; then turn the pair over and clamp it as in the Holding."
-instruction_detailed = "W = the sum of the two widths written on this load's blanks in Setup 1. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y<−.0571 + (W − 4.0000)>`, which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0631` (W 3.9940 − 4.0000 nominal − probe radius .0571) and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
+instruction_detailed = "W = the sum of the two widths written on this load's blanks in Setup 1. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe (`M6 T99`), its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y<−.0571 + (W − 4.0000)>`, which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0631` (W 3.9940 − 4.0000 nominal − probe radius .0571) and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
 
 [[setups.operations]]
 instruction = "Every load, clamped: with the 3D probe (in from Op 140), set `G54` Z0 on face D of the blank against the fixed jaw, and `G54` X0 on its left end. Probe out."
@@ -943,8 +943,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "First load only: unclamp, lift out the blank against the fixed jaw, read its ring and shank, put it back flush and reclamp, then re-probe `G54` X0 on its left end (`M6 T99`, toward +X: `G10 L20 P1 X-.0571`; probe out)."
-inspection = "Ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (the micrometers); shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} (the calipers). Ring over: write the excess (the reading − {{cad.ring_far_face_thickness_in:.4dot}}) on this sheet for the later loads; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.ring_far_face_thickness_in:.4dot}})>`, and run ch-connecting-rod-05-finish-2 again. Ring under, or shank outside its band: the load is scrap; touch Z0 on the plate again before the next load."
+instruction = "First load only: unclamp, lift out the blank against the fixed jaw, read its ring and shank, put it back flush and reclamp (keep T2 in until Check passes or Z0 is shifted)."
+inspection = "Ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} (mic); shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} (calipers). Pass: re-probe X0 (Z-free `M6 T99`, left end +X: `G10 L20 P1 X-.0571`; probe out). Over: write excess (reading − {{cad.ring_far_face_thickness_in:.4dot}}); T2 in, `G10 L20 P1 Z<DRO Z + excess>` (setter reference), re-probe X0 (Z-free `M6 T99`, probe out), rerun 05-finish-2. Under/shank out: scrap; before next load probe Z0 on bare plate and X0 on clamped fixed-jaw blank."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.ring_far_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.shank_far_face_thickness_band_mm}}" },
