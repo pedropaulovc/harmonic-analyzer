@@ -1184,7 +1184,7 @@ machine_kind = "other"
 title = "Fit and weld the box (W1, W2, W3)"
 machine = "Vulcan OmniPro 220 (MIG) on the weld table (makerspace)"
 indexing = "none"
-uses = ["welder", "weld-table", "magnets", "jacket", "gloves", "square", "feeler"]
+uses = ["welder", "weld-table", "magnets", "grinder", "jacket", "gloves", "square", "feeler"]
 holding = "The two walls standing on the weld table on their cut edges, TOP edges up, outer faces out; the plate with its ribs on them deck up (TOP up), the ribs between the walls; each end bar standing on its underside, TOP up, its pocket share open toward the plate, slid in along X over the long rib's end until its inner face meets the plate's end and both walls' ends. The table's clamps: one across each end bar onto the plate, one across each wall's middle onto the plate; a magnet inside each corner, wall to end bar."
 datum = "The weld table's top (the underside); the plate's edges and ends."
 diagram = { file = "diagrams/weld-box.svg", alt = "To scale, plan and end section of the box on the weld table deck up: the walls under the plate's edges, each outer face .25 past the plate's edge; the end bars against the plate's ends, the long rib's ends under their roofs; clamps and magnets; the diagonals measured; the welding order of W1 to W3 numbered." }
