@@ -726,7 +726,7 @@ instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line,
 steps = [
   { kind = "action", text = "The probe 1 in above side A at X0: jog to `G54` Y{{process.foot_half_y_min_mm:in.3f}} and Y{{process.foot_half_y_max_mm:in.3f}}, this half's reach (files 06–08 and this setup's touches); at Y{{process.foot_half_y_min_mm:in.3f}} hold the steel rule level from the slab's far face to the column's bellows bracket." },
   { kind = "check", text = "No soft-limit alarm at either; the rule reads at least .39 to the bracket (planned {{process.foot_half_column_gap_mm:in.2f}})." },
-  { kind = "stop", text = "An alarm, or under .39: do not run the files. Check the studs stand in the front T-slot and repeat from Op 170." },
+  { kind = "stop", text = "An alarm, or under .39: do not run the files. Check the studs stand in the front T-slot and repeat from Op 160." },
 ]
 
 [[setups.operations]]
@@ -917,7 +917,7 @@ steps = [
 steps = [
   { kind = "action", text = "The probe 1 in above side B at X0: jog to `G54` Y{{process.foot_half_y_min_mm:in.3f}} and Y{{process.foot_half_y_max_mm:in.3f}}, this half's reach (files 12–15 and this setup's touches); at Y{{process.foot_half_y_min_mm:in.3f}} hold the steel rule level from the slab's far face to the column's bellows bracket." },
   { kind = "check", text = "No soft-limit alarm at either; the rule reads at least .39 to the bracket (planned {{process.foot_half_column_gap_mm:in.2f}})." },
-  { kind = "stop", text = "An alarm, or under .39: do not run the files. Check the studs stand in the front T-slot and repeat from Op 330." },
+  { kind = "stop", text = "An alarm, or under .39: do not run the files. Check the studs stand in the front T-slot and repeat from Op 320." },
 ]
 
 [[setups.operations]]

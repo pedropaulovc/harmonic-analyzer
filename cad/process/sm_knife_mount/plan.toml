@@ -634,7 +634,7 @@ instruction = "Only if B read shallow, still clamped: s = the drawing's depth le
 instruction = "Only if the tap drill is to go deeper, still clamped: s = the depth it lacks, plus any s it took here before (write s on the sheet). B's pin out of B (the chuck passes over it). Console `M6 T4`, the #25 back in the drill chuck; set 900; {{fluid.drill}} on the drill. MDI: `M3 S900`, `G0 X{{process.tap_x_mm:in.4dot}} Y-{{cad.dowel_hole_row_mm:in.4dot}}`, `G0 Z{{process.redrill_clear_mm:in.4dot}}`, `G0 Z{{process.redrill_r_plane_mm:in.4dot}}`; spindle on at its switch, set 900, hands clear; `G1 Z<{{process.tap_drill_tip_height_mm:in.4dot}} − s> F{{process.redrill_25_feed_per_min_mm:in.1f}}`, `G0 Z{{process.redrill_clear_mm:in.4dot}}`, `M5`; spindle off at its switch, stopped. Read its depth again as above; then B's pin back in B."
 
 [[setups.operations]]
-instruction = "First blank: measure the #10-24 bottoming tap's chamfer (point to first full thread, calipers), note as c. Over {{process.tap_chamfer_max_mm:in.3dot}}: full thread reaches only D − c (D the tap drill depth); if D − c ≥ {{cad.stud_tap_thread_depth_min_in:.3dot}}, stop Op 270 at noted Z less D; else deepen by Op 230 if D stays ≤ {{cad.stud_tap_drill_depth_max_in:.3dot}}, or swap tap."
+instruction = "Measure the #10-24 bottoming tap's chamfer once on blank 1 (point to first full thread, calipers), note as c. Each blank, if c > {{process.tap_chamfer_max_mm:in.3dot}}: full thread reaches only D − c (D this blank's tap drill depth); if D − c ≥ {{cad.stud_tap_thread_depth_min_in:.3dot}}, stop Op 270 at noted Z less D; else deepen via Op 230 (if D stays ≤ {{cad.stud_tap_drill_depth_max_in:.3dot}}) or swap tap."
 inspection = "Bottoming tap chamfer c ≤ {{process.tap_chamfer_max_mm:in.3dot}} (calipers), or D − c ≥ {{cad.stud_tap_thread_depth_min_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = [0.0, "{{process.tap_chamfer_max_mm}}"] }]
 
@@ -651,7 +651,7 @@ speed_kind = "other"
 tool = "tap-plug"
 drilling = "none"
 sizing = "other"
-instruction = "B's pin out (keep with blank). MDI `G0 X{{process.tap_ref_x_mm:in.4dot}}`; stand #10-24 plug tap in wrench on A, jog Z until guide point is fully home, note DRO Z. Jog up, MDI `G0 X{{process.tap_x_mm:in.4dot}}`; tap by hand under guide (spindle off, half turn back each turn), pushing guide home before 1/2 in, stopping at noted Z less {{process.plug_tap_point_mm:in.3dot}}. Jog up, back out, blow out."
+instruction = "B's pin out (keep with blank). MDI `G0 X{{process.tap_ref_x_mm:in.4dot}}`; stand #10-24 plug tap in wrench on A, jog Z until guide point is fully home, note DRO Z. Jog up, MDI `G0 X{{process.tap_x_mm:in.4dot}}`; tap by hand under guide (spindle off, half turn back each turn), guide point pushed home before 1/2 in, stopping at noted Z less {{process.plug_tap_point_mm:in.3dot}}. Jog up, back out, blow out."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
@@ -776,7 +776,7 @@ sizing = "other"
 instruction = "Deburr every edge and the mouths of the three holes, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, scraper and smooth file; in the bore and B the scraper only at the mouths, nothing inside. Wash off the oil with soap and water; dry."
 
 [[setups.operations]]
-instruction = "Bore position (surface plate, height gauge): on A, GO pin top past F less half GO = from A; on S with GO and B's pin (Setup 7), GO top less half GO minus B pin top less half B pin = from B. Compute dA = (from A) − .824, dB = (from B) − .300, r = √((|dA| + {{process.bore_err_a_mm:in.4dot}})² + (|dB| + {{process.bore_err_b_mm:in.4dot}})²)."
+instruction = "Bore position (surface plate, height gauge): on A, GO pin top past F − half GO = from A; on S with GO and B's pin (Setup 7), (GO top − half GO) − (B pin top − half B pin) = from B. Compute dA = (from A) − .824, dB = (from B) − .300, r = √((|dA| + {{process.bore_err_a_mm:in.4dot}})² + (|dB| + {{process.bore_err_b_mm:in.4dot}})²)."
 inspection = "From A {{process.bore_from_a_min_mm:in.4dot}}–{{process.bore_from_a_max_mm:in.4dot}}, from B {{process.bore_from_b_min_mm:in.4dot}}–{{process.bore_from_b_max_mm:in.4dot}}, r ≤ .0040 (Ø.008 zone): pass, skip Op 380. Over: do not scrap — Op 380 decides."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = ["{{process.bore_from_a_min_mm}}", "{{process.bore_from_a_max_mm}}"] },
@@ -784,7 +784,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Only if Op 370 did not prove r ≤ .0040: repeat both setups on the surface plate with the DTI on the height gauge zeroed on a gauge-block stack wrung to each pin's height-gauge reading (each top = stack + DTI mm ÷ 25.4). Recompute r = √((|dA| + {{process.bore_fine_err_a_mm:in.4dot}})² + (|dB| + {{process.bore_fine_err_b_mm:in.4dot}})²)."
+instruction = "Only if Op 370 did not prove r ≤ .0040: repeat both setups on the surface plate with the DTI on the height gauge zeroed on a gauge-block stack wrung to each pin's height-gauge reading (each top = stack + DTI mm ÷ 25.4). Recompute from A, from B (as Op 370) and r = √((|dA| + {{process.bore_fine_err_a_mm:in.4dot}})² + (|dB| + {{process.bore_fine_err_b_mm:in.4dot}})²)."
 inspection = "r ≤ .0040 (Ø.008 position zone to A|B): pass. Over: bore is out of zone; scrap and remake from Setup 1."
 gauge_checks = "other"
 
