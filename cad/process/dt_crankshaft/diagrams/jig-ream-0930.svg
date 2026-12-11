@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- As Op 660's picture. The .0930 reamer (2.3622 = 18.9 px; its lead not on record: square end with the 12 % cue) ream_stickout_in 1.63 out, its tip at Z-.200 (ream_tip_in): through the 3.937 spigot into the 1/8 gap behind it, fed in and back out running. -->
+  <!-- As Op 470's picture. The .0930 reamer (2.3622 = 18.9 px; its lead not on record: square end with the 12 % cue) ream_stickout_in 1.63 out, its tip at Z-.200 (ream_tip_in): through the 3.937 spigot into the 1/8 gap behind it, fed in and back out running. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Op 670: the .0930 reamer through each hole, tip to Z-{{process.ream_tip_in:.3dot}} (8 px/mm)</text>
+  <text class="title" x="20" y="22">Op 480: the .0930 reamer through each hole, tip to Z-{{process.ream_tip_in:.3dot}} (8 px/mm)</text>
   <line class="centre-line" x1="20" y1="150" x2="740" y2="150"/>
   <rect class="part-kept" x="223.83" y="111.9" width="176.17" height="76.2"/>
   <rect class="part-kept" x="400" y="80" width="31.5" height="140"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="sans-serif" font-size="13">
   <!-- Hand picture from the side, the pin to scale at 300 px/in: shank Ø.0615 (18.45 px), .19 long, tip Ø.0375 x .090 (11.25 x 27 px), .28 overall. The pin at 45 deg, end A's edge on the stone, rolled between finger and thumb (fingers not drawn). The two-grit stone schematic (its size is in the shop record, not drawn to scale), broken at both ends. -->
   <rect class="paper" x="0" y="0" width="760" height="260"/>
-  <text class="title" x="20" y="22">Setup 5, Op 190: the pin rolled at a slant on the stone's 320-grit face (pin to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 160: the pin rolled at a slant on the stone's 320-grit face (pin to scale, 300 px/in)</text>
   <path class="cutter" d="M120 170L640 170L634 195L640 220L120 220L126 195Z"/>
   <g transform="rotate(-45 330 170)"><path class="part-kept" d="M330 151.55L387 151.55L387 155.15L414 155.15L414 166.4L387 166.4L387 170L330 170Z"/></g>
   <text class="label" x="460" y="245">two-grit stone, 320-grit face up</text>

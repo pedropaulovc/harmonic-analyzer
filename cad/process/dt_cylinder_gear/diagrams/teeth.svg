@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -30 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above (the operator at the bottom, -Y), to scale at 70 px/in: the gang arbor in the BS-0's 3-jaw (schematic) with its shoulder 1.49 from the jaw fronts, the ten blanks, collar and nut, the BS-0 tailstock's centre in the tail centre (the tailstock schematic, drawn 2.0 wide as assumed); the 48DP #2 cutter (Ø1.75) at full depth, its centre at X-.33 (reach 1.205 toward the jaws; at full depth its edge stands .053 short of blank 1's back face, so it enters in air), its end position at X2.90 dashed. -->
   <rect class="paper" x="0" y="-30" width="760" height="400"/>
-  <text class="title" x="20" y="-8">Setup 5, Op 280: dt-cylinder-gear-01-teeth, the cutter's Y entry and +X pass, from above (to scale, 70 px/in)</text>
+  <text class="title" x="20" y="-8">Setup 5, Op 260: dt-cylinder-gear-01-teeth, the cutter's Y entry and +X pass, from above (to scale, 70 px/in)</text>
   <line class="centre-line" x1="40" y1="125" x2="740" y2="125"/>
   <path class="part-rest" d="M80.2 103.65L230 103.65L230 111.84L434.4 111.84L434.4 115.38L449.8 115.38L449.8 118.7L454.7 118.7L454.7 116.36L496.0 116.36L496.0 133.65L454.7 133.65L454.7 131.3L449.8 131.3L449.8 134.62L434.4 134.62L434.4 138.16L230 138.16L230 146.35L80.2 146.35Z"/>
   <path class="part-kept" d="M230.0 36.24L238.26 36.24L238.26 57.8L251.0 57.8L251.0 192.2L238.26 192.2L238.26 213.76L230.0 213.76Z"/>

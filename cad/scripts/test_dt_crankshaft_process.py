@@ -122,34 +122,34 @@ def _live_ops() -> dict[str, tuple[centre_tools.Tool, float, float]]:
     # A fit diameter is turned to its mate's bore less up to .0023.
     fit = 0.0023 / 2
     return {
-        "Op 150: the sharp-nose tool touched on F's rim": (
+        "Op 130: the sharp-nose tool touched on F's rim": (
             centre_tools.SHARP_NOSE,
             0.0,
             s["pinion_r"] - fit,
         ),
-        "Ops 150-160: the necks": (centre_tools.SHARP_NOSE, -s["seat_step"], s["neck_r"]),
-        "Op 180: the faces that point at F": (
+        "Op 130: the necks": (centre_tools.SHARP_NOSE, -s["seat_step"], s["neck_r"]),
+        "Op 140: the faces that point at F": (
             centre_tools.SHARP_NOSE,
             -s["seat_step"],
             s["pinion_r"] - fit,
         ),
-        "Ops 190-210: the steps and the faces that point at the chuck": (
+        "Ops 150-160: the steps and the faces that point at the chuck": (
             centre_tools.SHARP_NOSE,
             -s["inboard_journal"],
             s["neck_r"],
         ),
-        "Op 300: the part-off": (centre_tools.BLADE, -p["part_z_in"] - width, 0.0),
-        "Op 450: the sharp-nose tool touched on the slug's end": (
+        "Op 220: the part-off": (centre_tools.BLADE, -p["part_z_in"] - width, 0.0),
+        "Op 330: the sharp-nose tool touched on the slug's end": (
             centre_tools.SHARP_NOSE,
             0.0,
             s["journal_r"] - fit,
         ),
-        "Ops 450-460: the slug's step and spigot face": (
+        "Op 330: the slug's step and spigot face": (
             centre_tools.SHARP_NOSE,
             -p["slug_seat_z_in"],
             s["hub_r"] - fit,
         ),
-        "Op 510: the slug's part-off": (centre_tools.BLADE, -p["slug_part_z_in"] - width, 0.0),
+        "Op 360: the slug's part-off": (centre_tools.BLADE, -p["slug_part_z_in"] - width, 0.0),
     }
 
 
@@ -163,10 +163,10 @@ def test_the_sharp_nose_tools_ops_and_the_part_offs_keep_the_live_centre(op: str
 @pytest.mark.parametrize(
     "op",
     [
-        "Op 50: the journals roughed from F",
-        "Op 110: the journals finished from F",
-        "Op 120: the pinion seat from F",
-        "Op 440: the slug's journal from its end",
+        "Op 40: the journals roughed from F",
+        "Op 90: the journals finished from F",
+        "Op 100: the pinion seat from F",
+        "Op 320: the slug's journal from its end",
     ],
 )
 def test_the_ar_tools_passes_from_the_end_keep_the_dead_centre(op: str) -> None:
@@ -176,10 +176,10 @@ def test_the_ar_tools_passes_from_the_end_keep_the_dead_centre(op: str) -> None:
     p = _plan()["parameters"]
     s = _stations()
     radius = {
-        "Op 50: the journals roughed from F": p["journal_rough_in"] / 2,
-        "Op 110: the journals finished from F": s["journal_r"],
-        "Op 120: the pinion seat from F": s["pinion_r"],
-        "Op 440: the slug's journal from its end": s["journal_r"],
+        "Op 40: the journals roughed from F": p["journal_rough_in"] / 2,
+        "Op 90: the journals finished from F": s["journal_r"],
+        "Op 100: the pinion seat from F": s["pinion_r"],
+        "Op 320: the slug's journal from its end": s["journal_r"],
     }[op]
     room = centre_tools.room_in(centre_tools.AR, 0.0, radius, p["centre_mouth_in"])
     assert room < centre_tools.ROOM_IN

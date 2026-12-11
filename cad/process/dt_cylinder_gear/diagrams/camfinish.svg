@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -70 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 150 px/in, the operator's half only, sectioned through the spindle's axis (the cam's) and the bore's, .3402 apart: the cam fixture's Ø3.25 x 1.00 body, a 4-jaw jaw on its rim .70 deep (schematic height), and its stub standing .25 into the gear's bore; the gear's rim, back face on the fixture, teeth not drawn; the Ø1.204 cam standing .182 out of the web face; the Ø.47 x .045 washer on the cam face and the 10-32 screw's Ø5/16 x .19 head. The sharp-nose tool (schematic; its R.004 nose and tip under .016 wide are the shop record's) at the root corner. -->
   <rect class="paper" x="0" y="-70" width="760" height="400"/>
-  <text class="title" x="20" y="-48">Setup 7, Op 410: the sharp-nose tool finishes the cam and faces out of the corner (to scale, 150 px/in)</text>
+  <text class="title" x="20" y="-48">Setup 7, Op 380: the sharp-nose tool finishes the cam and faces out of the corner (to scale, 150 px/in)</text>
   <line class="centre-line" x1="230" y1="0" x2="600" y2="0"/>
   <rect class="fixture-plate" x="250" y="0" width="150" height="243.75"/>
   <rect class="fixture-plate" x="400" y="22.8" width="37.5" height="56.4"/>
