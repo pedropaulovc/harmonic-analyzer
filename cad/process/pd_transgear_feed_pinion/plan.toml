@@ -581,16 +581,13 @@ speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle off at its switch, stopped: calipers from the flat to the boss's far side, and depth rod from the nose rim beside the centre to the flat's wall."
+instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle off at its switch, stopped: calipers from the flat to the boss's far side (wall position checked after Op 200 once the centre is out)."
 settings = "endmill-carbide-3fl-1-4-lathe-1018"
 milling_cuts = [
   { name = "flat", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", stations_mm = "{{process.flat_station_mm}}" },
 ]
-inspection = "Flat to the boss's far side .1360–.1460 plus half of B (about {{process.flat_check_min_in:.4dot}}–{{process.flat_check_max_in:.4dot}}): the drawing's {{cad.flat_to_axis_min_in:.3dot}}–{{cad.flat_to_axis_max_in:.3dot}} from the axis. Nose to the wall {{process.wall_from_nose_min_in:.3dot}}–{{process.wall_from_nose_max_in:.3dot}}. Thick by e: `G10 L20 P1 Z<the DRO Z + e>`, run it again. Thin: scrap."
-gauge_checks = [
-  { gauge = "calipers", band_mm = ["{{process.flat_check_min_mm}}", "{{process.flat_check_max_mm}}"] },
-  { gauge = "calipers", band_mm = ["{{process.wall_from_nose_min_mm}}", "{{process.wall_from_nose_max_mm}}"] },
-]
+inspection = "Flat to the boss's far side .1360–.1460 plus half of B (about {{process.flat_check_min_in:.4dot}}–{{process.flat_check_max_in:.4dot}}): the drawing's {{cad.flat_to_axis_min_in:.3dot}}–{{cad.flat_to_axis_max_in:.3dot}} from the axis. Thick by e: `G10 L20 P1 Z<the DRO Z + e>`, run it again. Thin: scrap."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.flat_check_min_mm}}", "{{process.flat_check_max_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -636,9 +633,9 @@ milling_cuts = [
 instruction = "If the Y DRO at a finish pass is outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}, or W after space 3 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Mike D again. Index to the next space, uncut, as Op 180. From `G0 Y{{process.y_index_in:.4dot}}` at `X{{process.x_touch_y_in:.4dot}}`, touch a tooth's tip on the tips on the {{process.leaf_in:.3dot}} leaf and set Y0 with Op 170's `G10` from that D, the MagXact too. Then Op 180 on round to space 12 and past space 1, the shallow spaces cut again at the right depth. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, a new piece from Setup 1."
 
 [[setups.operations]]
-instruction = "Withdraw the tailstock's centre; the piece out of the head's chuck."
-inspection = "12 spaces, every tooth alike where the circle closed, each space running out at the step. A thin tooth where the circle closed: scrap; a new piece from Setup 1."
-gauge_checks = "other"
+instruction = "Withdraw the tailstock's centre; the piece out of the head's chuck. With the nose open, read nose face to flat wall with the calipers' depth rod."
+inspection = "12 spaces, every tooth alike where the circle closed, each space running out at the step; nose to flat wall {{process.wall_from_nose_min_in:.3dot}}–{{process.wall_from_nose_max_in:.3dot}}. Thin tooth or wall out: scrap; restart Setup 1."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.wall_from_nose_min_mm}}", "{{process.wall_from_nose_max_mm}}"] }]
 
 [[setups]]
 machine_kind = "lathe"

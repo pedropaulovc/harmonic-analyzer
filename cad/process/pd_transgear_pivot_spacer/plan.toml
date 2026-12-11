@@ -345,7 +345,7 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: push the spacer off with the P1 blade's tailstock-side face on the rim where it overhangs the shoulder, a strip of paper between, winding the carriage toward the tailstock. Mike the length at four places round the rim, a quarter turn apart."
-inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at each of the four places, micrometer. Over: wipe clean, re-seat as Op 120, skim excess, re-mike. Under: scrap spacer, part off stub mandrel, pull bar out, restart Setup 2."
+inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at each of the four places, micrometer. Over: wipe clean, re-seat as Op 120, skim excess, re-mike. Under: scrap spacer, pull bar out {{process.jaw_clearance_in:.2dot}} farther, part off stub mandrel behind Ø{{process.mandrel_body_dia_in:.2dot}} body, pull to stickout, restart Setup 2."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups]]

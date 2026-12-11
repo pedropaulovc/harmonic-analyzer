@@ -398,7 +398,7 @@ fluid = "form"
 diagram = { file = "diagrams/bar-relief.svg", alt = "To scale: the 1/16 P1 blade's chuck-side face on the shoulder, its tip plunged to the press diameter, cutting the AR's fillet out of the root." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-inspection = "Root square, no fillet, step or groove; press Ø by root PILOT + {{process.press_over_pilot_min_in:.4dot}} to +{{cad.step_interference_max_in:.4dot}}, mike. Over: AR finish pass ≤.0005/side, re-relieve (Ops 100–110). Under or groove: scrap."
+inspection = "Root square, no fillet/step/groove; press Ø by root PILOT + {{process.press_over_pilot_min_in:.4dot}} to +{{cad.step_interference_max_in:.4dot}}, mike. Over: swap AR in, re-touch X on press Ø through leaf, take ≤.0005/side pass, re-relieve (Ops 100–110). Under/groove: scrap."
 gauge_checks = [{ gauge = "micrometers", offset_band_mm = [0.01778, 0.04064], nominal_mm = "{{cad.step_dia_mm}}" }]
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 

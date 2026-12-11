@@ -492,7 +492,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, 22.86], clamp_mm = ["{
 instruction = "Load slug and offcut as Holding, tapped onto parallels, vise snug; 3D probe in (console `M6 T99`). Push 1/16 drill shank to floor of hole 1; probe over shank ~.2 off front face, note DRO X; Z zero + setter reference, Status, note `G54` Z. Move shank to hole 2 at noted X: Z zero + setter reference, Status, note `G54` Z. Diff = (2nd − 1st) ÷ 25.4."
 
 [[setups.operations]]
-instruction = "If Diff exceeds ±{{process.orient_band_mm:in.4dot}}: loosen, turn slug slightly (higher hole down), snug, repeat Op 120. Once within ±{{process.orient_band_mm:in.4dot}}: close vise with a full firm pull, check both parallels pinned, re-probe holes 1 and 2 as Op 120, pull shank out."
+instruction = "Adjust slug until Diff is within ±{{process.orient_band_mm:in.4dot}} (if out: loosen, turn higher hole down, snug, repeat Op 120), then close vise with a full firm pull, check both parallels pinned, re-probe holes 1 and 2 as Op 120, and pull shank out."
 inspection = "After tightening: Diff within ±{{process.orient_band_mm:in.4dot}} of 0 (tap 90° ±1° from spanner holes). Out: loosen, turn stub, repeat Op 120."
 gauge_checks = [{ gauge = "mill-z-dro", band_width_mm = "{{process.orient_band_mm}}" }]
 
@@ -583,7 +583,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the rear face) on it, the nut held square by its outside, turning it a quarter between strokes, until the face is flat all round and the length mikes {{process.length_file_min_in:.3dot}}–{{process.length_file_max_in:.3dot}} (the aim: it keeps the set screw's station centred; mike between every few strokes)."
-inspection = "Length {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}} across faces at rim, micrometer. Under {{cad.far_end_length_min_in:.2dot}}: scrap; restart Setup 1 (under aim but in band goes on to Op 250)."
+inspection = "Length {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}} across faces at rim, micrometer. Under {{cad.far_end_length_min_in:.2dot}}: scrap; restart Setup 1 (under aim but in band goes on; Op 250 reads the station)."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.far_end_length_band_mm}}" }]
 
 [[setups.operations]]
