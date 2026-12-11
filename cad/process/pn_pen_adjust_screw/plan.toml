@@ -224,12 +224,9 @@ instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar end and 
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
-instruction = "Mike the blank at both ends and the middle: the head is the bar as bought. Write the middle reading on the traveler: Op 100 sets Y0 from it."
-inspection = "Blank Ø{{process.head_skim_min_in:.4dot}}–{{process.head_skim_max_in:.4dot}} at all three stations."
+instruction = "Mike the blank at both ends and the middle: the head is the bar as bought. Write the middle reading on the traveler: Op 60 sets Y0 from it."
+inspection = "Blank Ø{{process.head_skim_min_in:.4dot}}–{{process.head_skim_max_in:.4dot}} at all three stations.\nStop: Over {{process.head_skim_max_in:.4dot}} anywhere: Op 40 skims the head. Under {{process.head_skim_min_in:.3dot}}: saw another blank (Setup 5 needs at least {{process.head_skim_min_in:.3dot}})."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.223, 6.35] }]
-
-[[setups.operations]]
-instruction = "Over {{process.head_skim_max_in:.4dot}} anywhere: Op 50 skims the head. Under {{process.head_skim_min_in:.3dot}}: saw a blank from another length of the bar (the Setup 5 hold needs a head of at least {{process.head_skim_min_in:.3dot}})."
 
 [[setups]]
 machine_kind = "lathe"
@@ -238,7 +235,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the blank, the head end {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
-zero = { offset = "Carriage DRO", z = "the head end, faced in Op 40" }
+zero = { offset = "Carriage DRO", z = "the head end, faced in Op 30" }
 datum = "The eye's station and the head's length run from it."
 diagram = { file = "diagrams/head-end.svg", alt = "The blank in the 3-jaw, the head end out: faced square." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
@@ -265,15 +262,11 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Only if Op 20 read over {{process.head_skim_max_in:.4dot}}: skim Z0 to Z-{{process.head_turn_in:.2dot}} to {{process.head_skim_min_in:.4dot}}–{{process.head_skim_max_in:.4dot}}, aiming .2475, then mike it. Otherwise skip."
-inspection = "Head Ø{{process.head_skim_min_in:.4dot}}–{{process.head_skim_max_in:.4dot}} (skimmed heads only)."
+inspection = "Head Ø{{process.head_skim_min_in:.4dot}}–{{process.head_skim_max_in:.4dot}} (skimmed heads only).\nStop: Under {{process.head_skim_min_in:.4dot}}: scrap the blank and make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.223, 6.35] }]
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Skimmed under {{process.head_skim_min_in:.4dot}}: scrap the blank and make another from Setup 1."
 
 [[setups]]
 machine_kind = "lathe"
@@ -283,7 +276,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw on the blank, the thread end {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
 zero = { offset = "Carriage DRO", z = "the thread end as faced" }
-datum = "The length is read with the calipers across both faces (Op 80), from the head end faced in Op 40."
+datum = "The length is read with the calipers across both faces (Op 50), from the head end faced in Op 30."
 diagram = { file = "diagrams/thread-end.svg", alt = "The blank turned round, the thread end out: faced to the screw's length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -293,20 +286,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the thread end square in light skims toward {{cad.length_in:.2dot}}, reading the length between them (Op 80); stop inside {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}."
+instruction = "Face the thread end square in light skims toward {{cad.length_in:.2dot}}; between skims stop the spindle, take the blank out, caliper across both faces and re-chuck {{process.end_stickout_in:.2dot}} in out. Stop inside {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} and write the final reading on the traveler for Op 110."
+inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}.\nStop: Under {{cad.length_min_in:.2dot}}: scrap the blank and saw another (Setup 1)."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Between skims, stop the spindle, take the blank out and read it across both faces with the calipers; chuck it again, the thread end {{process.end_stickout_in:.2dot}} in out. Write the final reading on the traveler: Op 160 sets the shoulder from it."
-inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Under {{cad.length_min_in:.2dot}}: scrap the blank and saw another (Setup 1)."
 
 [[setups]]
 machine_kind = "other"
@@ -316,7 +301,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in parallel of the 6 in long, 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each, its left end flush with the jaws' left face (a rule across both). The blank on its top edge along the jaws, the head end to the LEFT, set {{process.head_overhang_mm:in.2dot}} in out past the jaws' left face with the calipers' depth rod, never under .24; the 1 in offcut (Op 10) on the parallel's right end, so the moving jaw closes square. Tap both down onto the parallel while closing the vise. Under the eye nothing but air."
-zero = { offset = "`G54`", x = "the head end (faced in Op 40), +X along the blank", y = "the blank's axis, +Y toward the fixed jaw", z = "the top of the O.D." }
+zero = { offset = "`G54`", x = "the head end (faced in Op 30), +X along the blank", y = "the blank's axis, +Y toward the fixed jaw", z = "the top of the O.D." }
 datum = "Program pn-pen-adjust-screw-01-eye (`cam:pn_pen_adjust_screw`). The file starts with an `M6` for the centre drill."
 diagram = { file = "diagrams/eye.svg", alt = "To scale: the blank on a 1 x 6 in parallel on edge between the jaws, its head end .25 in out past the jaws' left face; the #54 drill through the eye .16 in from the head end, its point in the air under it; a 1 in offcut on the parallel's right end balances the jaws." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", 3.175], y_span_mm = ["{{cad.stock_dia_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.stock_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.eye_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_54_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
@@ -357,11 +342,8 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Unclamp; a .055 pin gauge enters the eye through, a .059 does not."
-inspection = "Eye Ø{{cad.cross_hole_dia_min_in:.3dot}}–{{cad.cross_hole_dia_max_in:.3dot}}."
+inspection = "Eye Ø{{cad.cross_hole_dia_min_in:.3dot}}–{{cad.cross_hole_dia_max_in:.3dot}}.\nStop: .055 does not enter or .059 does: scrap the blank and make another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.cross_hole_dia_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "The .055 pin does not enter, or the .059 does: the drill is not a #54 or ran out; scrap the blank and make another from Setup 1."
 
 [[setups]]
 machine_kind = "lathe"
@@ -371,14 +353,14 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Thread end out, as in Setup 3: 3-jaw over a brass shim wrap on the head, the wrap trimmed to stay behind the jaw fronts; the thread end set {{process.spigot_stickout_mm:in.3dot}} in out of the jaw fronts with the calipers' depth rod (3 × the head's least Ø.245, the shop's limit for a step-turned hold); the head end toward the chuck."
 zero = { offset = "Carriage DRO", z = "the thread end" }
-datum = "Touched with the AR tool. The shoulder is at Z−(the Op 80 length − {{process.shoulder_aim_in:.3dot}}), .025–.045 in out of the jaw fronts."
+datum = "Touched with the AR tool. The shoulder is at Z−(the Op 50 length − {{process.shoulder_aim_in:.3dot}}), .025–.045 in out of the jaw fronts."
 diagram = { file = "diagrams/spigot.svg", alt = "To scale: the head in the 3-jaw over a shim wrap, the thread end .735 in out; the spigot turned to Ø.058 in .080 in steps toward the chuck; the AR tool's square left edge at the shoulder, .025–.045 in clear of the jaw fronts." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.spigot_stickout_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none", load_diameter_mm = "{{process.head_load_dia_mm}}" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -18.669 }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Set the AR tool square to the axis, its point the leftmost part of tool and holder. Touch the thread end, DRO Z0; spindle stopped, bring the tool's left edge to the jaw fronts: the DRO reads from Z−(the Op 80 length − .295) to Z−{{process.spigot_stickout_mm:in.3dot}} (the spigot stickout), else re-chuck (Op 80 length over 1.025: face the thread end to 1.025 first, touch Z0 again). The shoulder's Z: −(that length − {{process.shoulder_aim_in:.3dot}}); for 1.020, Z−.7000. Never feed past it."
+instruction = "Set the AR tool square to the axis, its point the leftmost part of tool and holder. Touch the thread end, DRO Z0; spindle stopped, bring the tool's left edge to the jaw fronts: the DRO reads from Z−(the Op 50 length − .295) to Z−{{process.spigot_stickout_mm:in.3dot}} (the spigot stickout), else re-chuck (Op 50 length over 1.025: face the thread end to 1.025 first, touch Z0 again). The shoulder's Z: −(that length − {{process.shoulder_aim_in:.3dot}}); for 1.020, Z−.7000. Never feed past it."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -402,17 +384,13 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The last step ends at the shoulder's Z (Op 160), never past it: the tool's R.016 nose leaves the R{{cad.fillet_shoulder_radius_min_in:.2dot}}–{{cad.fillet_shoulder_radius_max_in:.2dot}} fillet. There, carriage still, feed the cross slide out to face the shoulder square, stopping as the point clears the head's O.D. (the jaw fronts are .025–.045 behind the point), then back off along +Z."
+instruction = "The last step ends at the shoulder's Z (Op 110), never past it: the tool's R.016 nose leaves the R{{cad.fillet_shoulder_radius_min_in:.2dot}}–{{cad.fillet_shoulder_radius_max_in:.2dot}} fillet. There, carriage still, feed the cross slide out to face the shoulder square, stopping as the point clears the head's O.D. (the jaw fronts are .025–.045 behind the point), then back off along +Z."
 settings = "lathe-ar-c360"
 feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 load_diameter_mm = "{{process.head_load_dia_mm}}"
-inspection = "Spindle stopped, miked at the thread end, the middle and by the shoulder: spigot Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #0-80 class 2A major)."
+inspection = "Spindle stopped, miked at thread end, middle and shoulder: spigot Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (#0-80 class 2A major).\nStop: Outside at any station: scrap the screw and remake from Setup 1 (never pass back over the spigot)."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Over {{cad.step_dia_max_in:.4dot}} or under {{cad.step_dia_min_in:.4dot}} at any station: scrap the screw and make another from Setup 1 (never a pass back over the spigot)."
 
 [[setups]]
 machine_kind = "other"
@@ -424,7 +402,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/die.svg", alt = "Op 210: the head in the bench vise's soft jaws, the spigot up; the #0-80 die in its die stock cutting down the spigot, half a turn on and a quarter back." }
+diagram = { file = "diagrams/die.svg", alt = "Op 150: the head in the bench vise's soft jaws, the spigot up; the #0-80 die in its die stock cutting down the spigot, half a turn on and a quarter back." }
 
 [[setups.operations]]
 fluid = "thread"
@@ -441,13 +419,13 @@ tool = "die"
 drilling = "none"
 sizing = "other"
 fluid = "thread"
-instruction = "Cut down, half a turn on and a quarter back, until the calipers' depth rod from the spigot's end to the die's top face reads {{process.die_stop_in:.2dot}} − T: the chamfered face is then {{process.die_stop_in:.2dot}} from the end, aimed short of {{cad.thread_length_in:.2dot}} of full thread (the die's chamfered start cuts no full thread; Op 220 runs it on). Never past {{process.die_stop_max_in:.2dot}} (the shoulder is about .70 from the end). Back the die off."
+instruction = "Cut down, half a turn on and a quarter back, until the calipers' depth rod from the spigot's end to the die's top face reads {{process.die_stop_in:.2dot}} − T: the chamfered face is then {{process.die_stop_in:.2dot}} from the end, aimed short of {{cad.thread_length_in:.2dot}} of full thread (the die's chamfered start cuts no full thread; Op 160 runs it on). Never past {{process.die_stop_max_in:.2dot}} (the shoulder is about .70 from the end). Back the die off."
 feed = "by hand, die stock"
 inspection = "Calipers from the thread end to where the full thread stops: {{cad.thread_length_min_in:.2dot}}–{{cad.thread_length_max_in:.2dot}}. The MHA-PN-VN-53 #0-80 nut (the screw's mate) runs on by hand to the full thread's end, without forcing and without shake."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Full thread short: run the die on a quarter turn at a time, never past {{process.die_stop_max_in:.2dot}}, and read Op 210's check again. Tight on the nut: back the spreading screw out an eighth of a turn so the die closes, run the die down again to the same stop and try again. Shake, a torn thread or a full thread over {{cad.thread_length_max_in:.2dot}}: scrap the screw and make another from Setup 1."
+instruction = "Full thread short: run the die on a quarter turn at a time, never past {{process.die_stop_max_in:.2dot}}, and read Op 150's check again. Tight on the nut: back the spreading screw out an eighth of a turn so the die closes, run the die down again to the same stop and try again. Shake, a torn thread or a full thread over {{cad.thread_length_max_in:.2dot}}: scrap the screw and make another from Setup 1."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -457,12 +435,6 @@ sizing = "other"
 instruction = "Take the burrs off the eye's two ends and the thread's start; break the head end's and the shoulder's outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
-instruction = "A .055 pin gauge through the eye: calipers from the head end to the pin's far side read {{process.eye_far_side_min_in:.4dot}}–{{process.eye_far_side_max_in:.4dot}} (the eye's station plus half the pin, .0275). Then the calipers' outside jaws across the head end and the shoulder face, the spigot beside the jaw."
-inspection = "Eye {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}} from the head end; head {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}} long."
+instruction = "A .055 pin gauge through the eye: calipers from the head end to the pin's far side read {{process.eye_far_side_min_in:.4dot}}–{{process.eye_far_side_max_in:.4dot}} (station + .0275). Calipers' outside jaws across head end and shoulder face. Wipe clean and dry (FINISH: plain; no coating) and bag with its number."
+inspection = "Eye {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}} from the head end; head {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}} long.\nStop: Either out of limits: scrap the screw and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "Eye or head out of its limits: scrap the screw and make another from Setup 1."
-
-[[setups.operations]]
-instruction = "Wipe the screw clean and dry (FINISH: plain; no coating) and bag it with its number."

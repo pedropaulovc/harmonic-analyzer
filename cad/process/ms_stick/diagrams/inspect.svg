@@ -20,6 +20,6 @@
   <text class="label" x="270" y="208">{{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}}, height gauge</text>
   <!-- Width, by the micrometer. -->
   <path class="dims" d="M44 70 L20 70 M44 176 L20 176 M28 70 L28 176"/>
-  <text class="label" x="34" y="240">width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}}: calipers, Op 220</text>
+  <text class="label" x="34" y="240">width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}}: calipers, Op 150</text>
   <path class="leader" d="M28 176 L60 228"/>
 </svg>

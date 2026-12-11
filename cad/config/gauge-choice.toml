@@ -130,10 +130,10 @@ reason = "Each knife slot's reading is written down and sizes its insert's shank
 
 [[micrometer]]
 plan = "sh_column_clamp"
-where = "Op 580"
-reason = "The recorded pre-face depths set the pair's Y0 and are subtracted in Op 730 to give the .015-.025 grip offset, and the SHORT window leaves only .001 of margin."
+where = "Op 440"
+reason = "The recorded pre-face depths set the pair's Y0 and are subtracted in Op 540 to give the .015-.025 grip offset, and the SHORT window leaves only .001 of margin."
 
 [[micrometer]]
 plan = "sh_column_clamp"
-where = "Op 730"
-reason = "The grip offset limit (.015-.025) is computed from Op 580's recorded pre-face depth less this depth reading, and the same readings size the recut G10."
+where = "Op 540"
+reason = "The grip offset limit (.015-.025) is computed from Op 440's recorded pre-face depth less this depth reading, and the same readings size the recut G10."

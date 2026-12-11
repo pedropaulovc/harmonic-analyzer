@@ -118,11 +118,8 @@ instruction = "Stone the burr off both ends of each pin on the 320-grit face of 
 
 [[setups.operations]]
 instruction = "Measure each pin's length across the ends with calipers."
-inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} on both pins."
+inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} on both pins.\nStop: Over {{cad.length_max_in:.2dot}}: file its sawn end again (Op 30), then Ops 40–50. Under {{cad.length_min_in:.2dot}}: scrap and make another (Ops 10–50)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "If a pin is over {{cad.length_max_in:.2dot}}: file its sawn end again as in Op 30, then Ops 40 and 50 again. If under {{cad.length_min_in:.2dot}}: scrap it and make another, Ops 10 to 50 on the rest of the rod."
 
 [[setups.operations]]
 instruction = "Wipe both pins with a light film of {{fluid.steel.finish}}, the drawing's finish on the bare steel, and bag them with their number."

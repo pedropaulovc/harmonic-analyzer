@@ -379,12 +379,8 @@ uses = ["tape", "glue", "accelerator"]
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "{{process.jaw_top_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "`G54` Z0 on the spoil plate's top: 3D probe."
-instruction_detailed = "3D probe, ball over the spoil plate's top: `G10 L20 P1 Z0`."
-
-[[setups.operations]]
-instruction = "`G54` Y0 the fixed jaw's face: 3D probe toward +Y."
-instruction_detailed = "3D probe, ball .10 below jaw top, touched on the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0571`."
+instruction = "`G54` Z0 on the spoil plate's top, Y0 the fixed jaw's face: 3D probe."
+instruction_detailed = "3D probe: ball over spoil plate's top, `G10 L20 P1 Z0`; ball .10 below jaw top on fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`."
 
 [[setups.operations]]
 instruction = "Load the strap blank BACK up on the spoil plate (spoil plate left end .05–.15 inside blank left end), close vise snug, and set `G54` X0 on the blank left end with the 3D probe toward +X."
@@ -441,15 +437,12 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T4` (1/8 in carbide end mill, >= .55 in out of collet, set 2800): strap outline anticlockwise in four levels to {{process.outline_through_mm:in.3dot}} into spoil plate, lifting over 14 tabs ({{process.tab_width_mm:in.3dot}} x {{process.tab_thickness_mm:in.3dot}}, seven per long edge). Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min."
+instruction = "Same file, `M6 T4` (1/8 in carbide end mill, >= .55 in out of collet, set 2800): strap outline anticlockwise in four levels to {{process.outline_through_mm:in.3dot}} into spoil plate over 14 tabs ({{process.tab_width_mm:in.3dot}} x {{process.tab_thickness_mm:in.3dot}}, seven/edge; plunges {{process.plunge_feed_per_min_mm:in.1f}} in/min). File ended, spindle off at its switch, stopped: unclamp, lift spoil plate and parallels, peel parallels and tape off all three."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "strap outline", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = ["{{process.strap_start_mm}}", "{{process.strap_end_mm}}"] },
 ]
 diagram = { file = "diagrams/strap-outline.svg", alt = "1/8 in end mill plunging on the strap outline at the top end over the spoil plate." }
-
-[[setups.operations]]
-instruction = "Unclamp strap blank; lift the spoil plate and its parallels from the vise, peel the parallels off and the tape off all three."
 
 [[setups]]
 machine_kind = "other"
@@ -457,7 +450,7 @@ title = "Bench: blank and bend the one-piece C260 brass U-guide"
 uses = ["square"]
 machine = "Bench / vise"
 indexing = "none"
-diagram = { file = "diagrams/plates.svg", alt = "Op 130, to scale: the .063 C260 brass strip on edge in the bench vise, its top edge .13 above the jaws, a file stroked along it." }
+diagram = { file = "diagrams/plates.svg", alt = "Op 110, to scale: the .063 C260 brass strip on edge in the bench vise, its top edge .13 above the jaws, a file stroked along it." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -479,7 +472,7 @@ tool = "mandrel"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe a web line .981 from each end (the flat web, 1.444, between them) and a flange line .847 from each end (where each bend starts on the flange side). Grip the web upright in the bench vise, one web line .06 above the jaw tops (level with the mandrel's centre), the 1/8 in drill-shank mandrel (R.06) on the jaw against the strip; fold that flange over the mandrel to 90°."
-diagram = { file = "diagrams/plates-bend.svg", alt = "Op 140, to scale: the strip upright in the bench vise, its bend line at the jaw tops, a flange folded over the 1/8 drill-shank mandrel to 90°." }
+diagram = { file = "diagrams/plates-bend.svg", alt = "Op 120, to scale: the strip upright in the bench vise, its bend line at the jaw tops, a flange folded over the 1/8 drill-shank mandrel to 90°." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -498,7 +491,7 @@ title = "Break out, deburr and inspect strap"
 uses = ["files", "air-chamfer", "air-chamfer-steel", "deburr"]
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/loose.svg", alt = "Op 160: plan of the Setup 2 frame clamped to the bench with its bottom tab row past the bench edge, and a front view of the 12 in hacksaw's blade down through the kerf at a tab." }
+diagram = { file = "diagrams/loose.svg", alt = "Op 140: plan of the Setup 2 frame clamped to the bench with its bottom tab row past the bench edge, and a front view of the 12 in hacksaw's blade down through the kerf at a tab." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -532,10 +525,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Degrease the strap front (lower 1.75 in) and the U-guide's outer flat web with Birchwood Casey Cleaner-Degreaser; let dry."
-
-[[setups.operations]]
-instruction = "Dry-fit the support block, the screw jack, the four 1-1/4 in parallels, twin packing blocks, strap, U-guide, and parchment-wrapped foot end-stop."
+instruction = "Degrease the strap front (lower 1.75 in) and U-guide outer flat web with Birchwood Casey Cleaner-Degreaser; let dry. Dry-fit the support block, screw jack, four 1-1/4 in parallels, twin packing blocks, strap, U-guide, and parchment-wrapped foot end-stop."
 inspection = "Lower flange flush with foot end and centred squarely over both foot corners; both packing blocks clear above the strap front (~.125 gap); U-guide sides flat against both packing blocks; flat web seated tight against strap front."
 gauge_checks = "other"
 
@@ -591,14 +581,11 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 fluid = "copper_alloys.mill"
-instruction = "Run pn-pen-hanger-02-slots (`M6 T4`, 1/8 in carbide end mill, >= {{process.slot_projection_min_mm:in.2dot}} in out of collet, set 2800, air blast on the chips): cut both slots in line through the .063 brass flanges, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep, two passes .0380 either side of centre ({{process.slot_width_mm:in.4dot}} wide)."
+instruction = "Run pn-pen-hanger-02-slots (`M6 T4`, 1/8 in carbide end mill, >= {{process.slot_projection_min_mm:in.2dot}} in out of collet, set 2800, air blast on chips): cut both slots in line through the .063 brass flanges, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep ({{process.slot_width_mm:in.4dot}} wide). File ended, spindle off at its switch, stopped: unclamp, lift hanger out by the strap, clear vise."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "slots", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", axial_doc_mm = "{{process.slot_level_mm}}", radial_woc_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{cad.guide_plates_reach_mm}}" },
 ]
-
-[[setups.operations]]
-instruction = "Unclamp, lift the hanger out by the strap, and clear the vise."
 
 [[setups]]
 machine_kind = "other"
