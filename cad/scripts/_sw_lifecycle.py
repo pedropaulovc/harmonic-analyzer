@@ -16,6 +16,7 @@ from __future__ import annotations
 import contextlib
 import enum
 import json
+import math
 import os
 import time
 from collections.abc import Callable, Iterable
@@ -84,43 +85,57 @@ def crash_report_pids() -> set[int]:
         return set()
 
 
-def has_active_crash(
+def active_crash_pids(
     baseline_crash_pids: set[int] | frozenset[int] = frozenset(),
-) -> bool:
-    """True when ``sldexitapp.exe`` indicates a crash of the current SolidWorks seat.
+) -> set[int]:
+    """Return running ``sldexitapp.exe`` PIDs that represent an active crash.
 
-    Returns ``True`` if any crash-handler PID is new relative to
-    ``baseline_crash_pids``, or if a running crash handler was created at or
-    after the newest running ``sldworks.exe`` process (a zombie crash). An
-    unrelated older crash dialog (created before the current healthy
-    ``sldworks.exe`` started) returns ``False``. Best-effort: ``False`` on probe
-    error.
+    Includes any crash-handler PID not in ``baseline_crash_pids`` (fresh crash),
+    plus any baselined crash-handler PID created at or after the newest running
+    ``sldworks.exe`` process (zombie crash). Excludes unrelated older crash
+    dialogs created before the current healthy ``sldworks.exe`` started.
+    Best-effort: returns ``set()`` on probe error.
     """
     try:
         from solidworks_mcp.adapters import sw_recovery
 
         current_crash = set(sw_recovery.crash_report_pids())
         if not current_crash:
-            return False
-        if current_crash - set(baseline_crash_pids):
-            return True
+            return set()
+        baseline = set(baseline_crash_pids)
+        active = current_crash - baseline
+        baselined_live = current_crash & baseline
+        if not baselined_live:
+            return active
         sw_pids = set(sw_recovery.pids_of_image(sw_recovery.SW_MAIN_PROCESS))
         if not sw_pids:
-            return False
+            return active
         sw_starts = [
             ts
             for pid in sw_pids
             if (ts := sw_recovery.process_started_at(pid)) is not None
         ]
         if not sw_starts:
-            return False
+            return active
         newest_sw = max(sw_starts)
-        return any(
-            (ts := sw_recovery.process_started_at(pid)) is not None and ts >= newest_sw
-            for pid in current_crash
-        )
+        for pid in baselined_live:
+            ts = sw_recovery.process_started_at(pid)
+            if ts is not None and ts >= newest_sw:
+                active.add(pid)
+        return active
     except Exception:  # noqa: BLE001 - best-effort health probe
-        return False
+        return set()
+
+
+def has_active_crash(
+    baseline_crash_pids: set[int] | frozenset[int] = frozenset(),
+) -> bool:
+    """True when ``sldexitapp.exe`` indicates a crash of the current SolidWorks seat.
+
+    Returns ``True`` if :func:`active_crash_pids` is non-empty. Best-effort:
+    ``False`` on probe error.
+    """
+    return bool(active_crash_pids(baseline_crash_pids))
 
 
 def is_connected() -> bool:
@@ -241,6 +256,56 @@ def _clear_active_seat_crash() -> None:
         clear_seat_crash(target)
 
 
+def _coerce_pid_set(raw: object) -> set[int]:
+    """Safely parse a JSON PID collection, ignoring malformed entries."""
+    if not isinstance(raw, (list, tuple, set)):
+        return set()
+    pids: set[int] = set()
+    for item in raw:
+        if isinstance(item, bool):
+            continue
+        try:
+            pids.add(int(item))
+        except (TypeError, ValueError):
+            continue
+    return pids
+
+
+def _coerce_started_map(raw: object) -> dict[int, float]:
+    """Safely parse a JSON ``pid -> epoch_s`` map, ignoring malformed entries."""
+    if not isinstance(raw, dict):
+        return {}
+    starts: dict[int, float] = {}
+    for key, value in raw.items():
+        if isinstance(key, bool) or isinstance(value, bool):
+            continue
+        try:
+            pid = int(key)
+            ts = float(value)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(ts):
+            starts[pid] = ts
+    return starts
+
+
+def _parse_env_baseline_crash_pids() -> set[int] | None:
+    """Parse ``HARMONIC_WATCHDOG_BASELINE_CRASH_PIDS`` if present."""
+    raw = os.environ.get(BASELINE_CRASH_PIDS_ENV)
+    if raw is None:
+        return None
+    pids: set[int] = set()
+    for token in raw.split(","):
+        token = token.strip()
+        if not token:
+            continue
+        try:
+            pids.add(int(token))
+        except ValueError:
+            continue
+    return pids
+
+
 def evaluate_seat_crash(
     path: Path | str,
     *,
@@ -279,10 +344,9 @@ def evaluate_seat_crash(
     get_started = sw_recovery.process_started_at if started_at_fn is None else started_at_fn
     get_state = sw_recovery.detect_state if detect_state_fn is None else detect_state_fn
 
-    poisoned_crash = {int(p) for p in record.get("crash_pids", [])}
-    poisoned_sw = {int(p) for p in record.get("sw_pids", [])}
-    raw_starts = record.get("sw_started_epoch_s") or {}
-    poisoned_starts = {int(k): float(v) for k, v in raw_starts.items()}
+    poisoned_crash = _coerce_pid_set(record.get("crash_pids"))
+    poisoned_sw = _coerce_pid_set(record.get("sw_pids"))
+    poisoned_starts = _coerce_started_map(record.get("sw_started_epoch_s"))
     poisoned_at = record.get("poisoned_at_epoch_s")
 
     # 1. If any crashed sldworks.exe instance is still alive as a zombie, stay poisoned.
@@ -305,12 +369,19 @@ def evaluate_seat_crash(
     if not live_sw:
         return SeatCrashStatus.POISONED, record
 
-    # Reject a SolidWorks process that already existed before the crash.
-    if isinstance(poisoned_at, (int, float)):
-        for pid in live_sw:
-            cur_start = get_started(pid)
-            if cur_start is not None and cur_start < float(poisoned_at) - _START_TIME_TOLERANCE_S:
-                return SeatCrashStatus.POISONED, record
+    # Fail closed if poisoned_at or any live sldworks.exe start time is
+    # missing, non-numeric, non-finite, or predates the crash.
+    if (
+        not isinstance(poisoned_at, (int, float))
+        or isinstance(poisoned_at, bool)
+        or not math.isfinite(float(poisoned_at))
+    ):
+        return SeatCrashStatus.POISONED, record
+    poisoned_epoch = float(poisoned_at)
+    for pid in live_sw:
+        cur_start = get_started(pid)
+        if cur_start is None or cur_start < poisoned_epoch - _START_TIME_TOLERANCE_S:
+            return SeatCrashStatus.POISONED, record
 
     try:
         state = get_state()
@@ -378,17 +449,18 @@ def ensure_ready() -> str:
                 return state.value
 
             timeout = _connect_timeout()
-            if state is SolidWorksState.STARTING:
+            if state is SolidWorksState.STARTING and not has_active_crash(pre_crash_pids):
                 span.set_attribute("action", "wait")
-                _wait(sw_recovery, timeout)
+                _wait(sw_recovery, timeout, baseline_crash_pids=pre_crash_pids)
             elif state is SolidWorksState.NOT_RUNNING:
                 span.set_attribute("action", "start")
-                _start(sw_recovery, timeout)
+                _start(sw_recovery, timeout, baseline_crash_pids=pre_crash_pids)
             else:  # DOTNET_SPLASH_WEDGE, MODAL_BLOCKED, RUNNING_DISCONNECTED, zombie crash
                 span.set_attribute("action", "recover")
                 _telemetry.warn(f"[sw] recovering SolidWorks from state={state.value}")
                 _kill_crash_handler()
-                _recover(sw_recovery, timeout)
+                pre_crash_pids &= set(sw_recovery.crash_report_pids())
+                _recover(sw_recovery, timeout, baseline_crash_pids=pre_crash_pids)
 
             recoveries = 0
             while True:
@@ -396,25 +468,25 @@ def ensure_ready() -> str:
                 if final is SolidWorksState.MODAL_BLOCKED:
                     _try_dismiss_modal(sw_recovery)
                     final = sw_recovery.detect_state()
-                fresh_crash = set(sw_recovery.crash_report_pids()) - pre_crash_pids
-                if final is SolidWorksState.CONNECTED and not fresh_crash:
+                active_crash = active_crash_pids(pre_crash_pids)
+                if final is SolidWorksState.CONNECTED and not active_crash:
                     break
                 if recoveries >= _MAX_ENSURE_RECOVERIES:
                     break
                 recoveries += 1
                 _telemetry.warn(
                     f"[sw] launch did not reach connected (state={final.value}, "
-                    f"fresh_crash={sorted(fresh_crash)}); recovering "
+                    f"active_crash={sorted(active_crash)}); recovering "
                     f"({recoveries}/{_MAX_ENSURE_RECOVERIES})"
                 )
                 _kill_crash_handler()
-                _recover(sw_recovery, timeout)
                 pre_crash_pids &= set(sw_recovery.crash_report_pids())
+                _recover(sw_recovery, timeout, baseline_crash_pids=pre_crash_pids)
 
-            fresh_crash = set(sw_recovery.crash_report_pids()) - pre_crash_pids
+            active_crash = active_crash_pids(pre_crash_pids)
             result = (
                 "crashed"
-                if fresh_crash and final is SolidWorksState.CONNECTED
+                if active_crash and final is SolidWorksState.CONNECTED
                 else final.value
             )
             span.set_attribute("recoveries", recoveries)
@@ -449,16 +521,23 @@ def force_recover() -> str:
     timeout = _connect_timeout()
     with _telemetry.span("sw.force_recover", service=_INFRA) as span:
         try:
+            pre_crash_pids = set(sw_recovery.crash_report_pids())
             _kill_crash_handler()
+            pre_crash_pids &= set(sw_recovery.crash_report_pids())
             with _telemetry.span("sw.stop", service=_INFRA):
                 _telemetry.event("sw.stop")
                 sw_recovery.stop_solidworks()
-            _start(sw_recovery, timeout)
+            _start(sw_recovery, timeout, baseline_crash_pids=pre_crash_pids)
             final_state = sw_recovery.detect_state()
             if final_state is SolidWorksState.MODAL_BLOCKED:
                 _try_dismiss_modal(sw_recovery)
                 final_state = sw_recovery.detect_state()
-            final = final_state.value
+            final = (
+                "crashed"
+                if final_state is SolidWorksState.CONNECTED
+                and has_active_crash(pre_crash_pids)
+                else final_state.value
+            )
             span.set_attribute("final_state", final)
             if final == CONNECTED_STATE:
                 _clear_active_seat_crash()
@@ -470,7 +549,10 @@ def force_recover() -> str:
             return "error"
 
 
-def wait_until_ready() -> str:
+def wait_until_ready(
+    *,
+    baseline_crash_pids: set[int] | frozenset[int] | None = None,
+) -> str:
     """Wait a short grace window (``_READY_GRACE_FRACTION`` of connect budget) after ``force_recover``.
 
     Caps extra wait on a dead seat to one grace window per retry instead of a
@@ -479,10 +561,18 @@ def wait_until_ready() -> str:
     from solidworks_mcp.adapters import sw_recovery
 
     grace = _connect_timeout() * _READY_GRACE_FRACTION
+    baseline = (
+        _parse_env_baseline_crash_pids()
+        if baseline_crash_pids is None
+        else set(baseline_crash_pids)
+    )
     with _telemetry.span("sw.wait_ready", service=_INFRA) as span:
         span.set_attribute("grace_s", grace)
         try:
-            _wait(sw_recovery, grace)
+            if baseline is None:
+                _wait(sw_recovery, grace)
+            else:
+                _wait(sw_recovery, grace, baseline_crash_pids=baseline)
         except Exception as exc:  # noqa: BLE001 - recovery must never fail the build
             _mark_span_error(span, exc)
             _telemetry.warn(f"[sw] wait_until_ready gave up after {grace:.0f}s ({exc})")
@@ -491,6 +581,8 @@ def wait_until_ready() -> str:
         if _state_value(sw_recovery) == "modal_blocked":
             _try_dismiss_modal(sw_recovery)
         final = _state_value(sw_recovery)
+        if final == CONNECTED_STATE and baseline is not None and has_active_crash(baseline):
+            final = "crashed"
         span.set_attribute("final_state", final)
         if final == CONNECTED_STATE:
             _clear_active_seat_crash()
@@ -520,21 +612,48 @@ def _kill_crash_handler() -> None:
         pass
 
 
-def _wait(sw_recovery, timeout: float) -> None:
+def _wait(
+    sw_recovery,
+    timeout: float,
+    baseline_crash_pids: set[int] | frozenset[int] | None = None,
+) -> None:
     with _telemetry.span("sw.wait_connected", service=_INFRA):
-        sw_recovery.wait_until_connected(timeout=timeout)
+        if baseline_crash_pids is None:
+            sw_recovery.wait_until_connected(timeout=timeout)
+        else:
+            sw_recovery.wait_until_connected(
+                timeout=timeout, baseline_crash_pids=baseline_crash_pids
+            )
 
 
-def _start(sw_recovery, timeout: float) -> None:
+def _start(
+    sw_recovery,
+    timeout: float,
+    baseline_crash_pids: set[int] | frozenset[int] | None = None,
+) -> None:
+    baseline = baseline_crash_pids
+    if baseline is None:
+        probe = getattr(sw_recovery, "crash_report_pids", None)
+        if callable(probe):
+            baseline = set(probe())
     with _telemetry.span("sw.start", service=_INFRA):
         _telemetry.event("sw.start", via="connector-launch")
         started = sw_recovery.start_solidworks()
     if started:
-        _wait(sw_recovery, timeout)
+        _wait(sw_recovery, timeout, baseline_crash_pids=baseline)
 
 
-def _recover(sw_recovery, timeout: float) -> None:
+def _recover(
+    sw_recovery,
+    timeout: float,
+    baseline_crash_pids: set[int] | frozenset[int] | None = None,
+) -> None:
+    baseline = baseline_crash_pids
+    if baseline is None:
+        probe = getattr(sw_recovery, "crash_report_pids", None)
+        if callable(probe):
+            baseline = set(probe())
     with _telemetry.span("sw.stop", service=_INFRA):
         _telemetry.event("sw.stop")
         sw_recovery.stop_solidworks()
-    _start(sw_recovery, timeout)
+    _start(sw_recovery, timeout, baseline_crash_pids=baseline)

@@ -107,11 +107,18 @@ _SPLASH_TITLE = "splash"
 _GW_OWNER = 4
 _PROC_QUERY = 0x1000
 _FILETIME_UNIX_EPOCH_TICKS = 116_444_736_000_000_000
-_BM_CLICK = 0x00F5
 _WM_COMMAND = 0x0111
+_BN_CLICKED = 0
 _IDCANCEL = 2
 _MAX_CANCEL_ATTEMPTS = 3
 _MODAL_CONFIRM_POLLS = 2
+_GRAPHICS_ISSUE_MARKERS: tuple[str, ...] = (
+    "graphics issue",
+    "disable enhanced graphics performance",
+    "enhanced graphics performance",
+    "launch rx system diagnostics",
+    "rx system diagnostics",
+)
 
 
 class StartupDialogKind(StrEnum):
@@ -336,12 +343,23 @@ def _classify_startup_dialog(
 ) -> StartupDialog | None:
     """Classify a visible ``#32770`` dialog owned by ``sldworks.exe``.
 
-    Returns ``None`` for modeless dialogs whose owner window remains enabled
-    (unless they carry the version-stamped ``SOLIDWORKS <year>`` Graphics Issue
-    title).
+    Matches the same SolidWorks modal titles and modality contract as
+    ``_watchdog._seat_modal_dialog``:
+
+    - ``SOLIDWORKS Design`` owned by a disabled ``splash`` window ->
+      :attr:`StartupDialogKind.DOTNET_SPLASH_WEDGE`.
+    - ``SOLIDWORKS Design`` with a disabled non-splash owner, or version-stamped
+      ``SOLIDWORKS <year>`` either standalone (``owner_hwnd == 0``) or with a
+      disabled non-splash owner -> :attr:`StartupDialogKind.GRAPHICS_ISSUE` when
+      dialog content matches Graphics Issue markers (and offers Cancel or a
+      DirectUI body), otherwise :attr:`StartupDialogKind.UNKNOWN_MODAL`.
+    - Unrelated titles, modeless dialogs (``owner_enabled=True``), unowned
+      non-version-stamped dialogs, and splash-owned non-wedge dialogs return
+      ``None``.
     """
+    stripped_title = title.strip()
     if (
-        title == _DIALOG_TITLE
+        stripped_title == _DIALOG_TITLE
         and owner_hwnd
         and owner_title == _SPLASH_TITLE
         and not owner_enabled
@@ -357,17 +375,25 @@ def _classify_startup_dialog(
             cancel_button=None,
         )
 
-    is_year_title = _is_version_stamped_solidworks_title(title)
-    is_modal = (not owner_hwnd) or (not owner_enabled)
-    if not is_modal and not is_year_title:
+    is_design_title = stripped_title == _DIALOG_TITLE
+    is_year_title = _is_version_stamped_solidworks_title(stripped_title)
+    if not is_design_title and not is_year_title:
+        return None
+
+    if owner_hwnd:
+        if owner_enabled or owner_title == _SPLASH_TITLE:
+            return None
+    elif not is_year_title:
         return None
 
     cancel_button = _find_cancel_button(controls)
     joined_text = " ".join(c.text for c in controls if c.text).lower()
     has_directui = any(c.class_name == "DirectUIHWND" for c in controls)
-    is_graphics_issue = (
-        "graphics issue" in joined_text
-        or (is_year_title and (cancel_button is not None or has_directui))
+    has_graphics_marker = any(
+        marker in joined_text for marker in _GRAPHICS_ISSUE_MARKERS
+    )
+    is_graphics_issue = has_graphics_marker and (
+        cancel_button is not None or has_directui
     )
 
     kind = (
@@ -486,7 +512,20 @@ def dismiss_startup_dialog(dialog: StartupDialog) -> bool:
         if dialog.cancel_button is not None:
             if _normalize_button_label(dialog.cancel_button.text) != "cancel":
                 return False
-            return bool(user32.PostMessageW(dialog.cancel_button.hwnd, _BM_CLICK, 0, 0))
+            # Post WM_COMMAND directly to the dialog rather than BM_CLICK on
+            # the button HWND: Win32 BM_CLICK can silently fail when the dialog
+            # is not the active foreground window (common on unattended relaunches).
+            control_id = (
+                dialog.cancel_button.control_id
+                if dialog.cancel_button.control_id > 0
+                else _IDCANCEL
+            )
+            wparam = (_BN_CLICKED << 16) | (control_id & 0xFFFF)
+            return bool(
+                user32.PostMessageW(
+                    dialog.hwnd, _WM_COMMAND, wparam, dialog.cancel_button.hwnd
+                )
+            )
         # DirectUI TaskDialog without an enumerated Button child: IDCANCEL (2)
         # triggers only the standard Cancel button, never custom command links.
         return bool(user32.PostMessageW(dialog.hwnd, _WM_COMMAND, _IDCANCEL, 0))
@@ -1058,7 +1097,10 @@ def detect_state() -> SolidWorksState:
 
 
 def recover_solidworks(
-    *, stop_timeout: float = 60.0, connect_timeout: float = 300.0
+    *,
+    stop_timeout: float = 60.0,
+    connect_timeout: float = 300.0,
+    baseline_crash_pids: set[int] | frozenset[int] | None = None,
 ) -> SolidWorksState:
     """Recover SolidWorks to a connected state (the ".NET splash wedge" fix).
 
@@ -1081,11 +1123,22 @@ def recover_solidworks(
         logger.error("Stop did not complete; aborting recovery")
         return detect_state()
 
+    # Snapshot pre-launch crash PIDs before starting SolidWorks so a crash
+    # during launch (before wait_until_connected enters) is never baselined.
+    baseline = (
+        set(crash_report_pids())
+        if baseline_crash_pids is None
+        else set(baseline_crash_pids)
+    )
+
     if not start_solidworks():
         logger.error("Launch could not be initiated; aborting recovery")
         return detect_state()
 
-    wait_until_connected(timeout=connect_timeout)
+    wait_until_connected(
+        timeout=connect_timeout,
+        baseline_crash_pids=baseline,
+    )
     final = detect_state()
     logger.info("recover_solidworks: final state = {}", final)
     return final

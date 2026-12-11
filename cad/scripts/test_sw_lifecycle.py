@@ -50,7 +50,10 @@ def _graphics_issue_dialog(
             DialogControl(0x103, "Button", "&Cancel", 2),
         )
     else:
-        controls = (DialogControl(0x201, "DirectUIHWND", "", 0),)
+        controls = (
+            DialogControl(0x200, "Static", "Graphics Issue detected on startup", 0),
+            DialogControl(0x201, "DirectUIHWND", "", 0),
+        )
     dialog = sw_recovery._classify_startup_dialog(
         hwnd=hwnd,
         pid=44808,
@@ -115,6 +118,101 @@ def test_classify_startup_dialog_detects_dotnet_wedge_graphics_issue_and_unknown
     )
     assert modeless is None
 
+    # Unowned #32770 windows with unrelated titles (e.g. Welcome / floating UI)
+    # must NOT be classified as UNKNOWN_MODAL.
+    for unrelated_title in ("Welcome - SOLIDWORKS", "Properties", ""):
+        assert (
+            sw_recovery._classify_startup_dialog(
+                hwnd=0x3100,
+                pid=100,
+                title=unrelated_title,
+                owner_hwnd=0,
+                owner_title="",
+                owner_enabled=False,
+                controls=(),
+            )
+            is None
+        )
+
+    # Unowned "SOLIDWORKS Design" (no disabled owner) is not matched, mirroring
+    # _watchdog._seat_modal_dialog.
+    assert (
+        sw_recovery._classify_startup_dialog(
+            hwnd=0x3200,
+            pid=100,
+            title="SOLIDWORKS Design",
+            owner_hwnd=0,
+            owner_title="",
+            owner_enabled=False,
+            controls=(),
+        )
+        is None
+    )
+
+    # Modeless SOLIDWORKS <year> dialog with an enabled owner is skipped.
+    assert (
+        sw_recovery._classify_startup_dialog(
+            hwnd=0x3300,
+            pid=100,
+            title="SOLIDWORKS 2026",
+            owner_hwnd=0x888,
+            owner_title="SOLIDWORKS",
+            owner_enabled=True,
+            controls=(
+                DialogControl(0x3301, "Static", "Graphics Issue", 0),
+                DialogControl(0x3302, "Button", "&Cancel", 2),
+            ),
+        )
+        is None
+    )
+
+    # Splash-owned non-wedge SOLIDWORKS <year> dialog is skipped.
+    assert (
+        sw_recovery._classify_startup_dialog(
+            hwnd=0x3400,
+            pid=100,
+            title="SOLIDWORKS 2026",
+            owner_hwnd=0x999,
+            owner_title="splash",
+            owner_enabled=False,
+            controls=(
+                DialogControl(0x3401, "Static", "Graphics Issue", 0),
+                DialogControl(0x3402, "Button", "&Cancel", 2),
+            ),
+        )
+        is None
+    )
+
+    # Non-Graphics-Issue SOLIDWORKS <year> modal with Cancel button or bare
+    # DirectUIHWND must stay UNKNOWN_MODAL (never auto-clicked).
+    non_graphics_cancel = sw_recovery._classify_startup_dialog(
+        hwnd=0x3500,
+        pid=100,
+        title="SOLIDWORKS 2026",
+        owner_hwnd=0,
+        owner_title="",
+        owner_enabled=False,
+        controls=(
+            DialogControl(0x3501, "Static", "Save changes to Part1?", 0),
+            DialogControl(0x3502, "Button", "&Yes", 6),
+            DialogControl(0x3503, "Button", "&Cancel", 2),
+        ),
+    )
+    assert non_graphics_cancel is not None
+    assert non_graphics_cancel.kind is StartupDialogKind.UNKNOWN_MODAL
+
+    bare_directui = sw_recovery._classify_startup_dialog(
+        hwnd=0x3600,
+        pid=100,
+        title="SOLIDWORKS 2026",
+        owner_hwnd=0,
+        owner_title="",
+        owner_enabled=False,
+        controls=(DialogControl(0x3601, "DirectUIHWND", "", 0),),
+    )
+    assert bare_directui is not None
+    assert bare_directui.kind is StartupDialogKind.UNKNOWN_MODAL
+
 
 def test_dismiss_startup_dialog_clicks_only_cancel_never_disable_graphics(
     monkeypatch: pytest.MonkeyPatch,
@@ -129,11 +227,13 @@ def test_dismiss_startup_dialog_clicks_only_cancel_never_disable_graphics(
     monkeypatch.setattr(sw_recovery.os, "name", "nt")
     monkeypatch.setattr(sw_recovery, "_declared_user32", lambda: fake_user32)
 
-    # Standard Graphics Issue dialog with three buttons: MUST click only Cancel (0x103).
-    gfx = _graphics_issue_dialog(with_buttons=True)
+    # Standard Graphics Issue dialog with three buttons: MUST post WM_COMMAND
+    # to dialog.hwnd for Cancel (control_id=2, lParam=cancel_button.hwnd),
+    # never BM_CLICK on an inactive button and never touching 0x101/0x102.
+    gfx = _graphics_issue_dialog(hwnd=0x9001, with_buttons=True)
     assert sw_recovery.dismiss_startup_dialog(gfx) is True
-    assert posted == [(0x103, sw_recovery._BM_CLICK, 0, 0)]
-    assert all(hwnd not in (0x101, 0x102) for hwnd, *_ in posted)
+    assert posted == [(0x9001, sw_recovery._WM_COMMAND, 2, 0x103)]
+    assert all(lparam not in (0x101, 0x102) for *_h, lparam in posted)
 
     # DirectUI-only Graphics Issue TaskDialog: MUST post WM_COMMAND IDCANCEL (2).
     posted.clear()
@@ -256,10 +356,14 @@ def test_ensure_ready_recovers_launch_time_dotnet_splash_wedge(
     monkeypatch.setattr(sw_recovery, "crash_report_pids", lambda: set())
     monkeypatch.setattr(sw_recovery, "detect_state", lambda: next(states))
     monkeypatch.setattr(
-        _sw_lifecycle, "_start", lambda _r, _t: actions.append("start")
+        _sw_lifecycle,
+        "_start",
+        lambda _r, _t, **_kw: actions.append("start"),
     )
     monkeypatch.setattr(
-        _sw_lifecycle, "_recover", lambda _r, _t: actions.append("recover")
+        _sw_lifecycle,
+        "_recover",
+        lambda _r, _t, **_kw: actions.append("recover"),
     )
     monkeypatch.setattr(_sw_lifecycle, "_kill_crash_handler", lambda: None)
 
@@ -277,7 +381,9 @@ def test_ensure_ready_bounds_launch_wedge_recovery_retries(
         sw_recovery, "detect_state", lambda: SolidWorksState.DOTNET_SPLASH_WEDGE
     )
     monkeypatch.setattr(
-        _sw_lifecycle, "_recover", lambda _r, _t: actions.append("recover")
+        _sw_lifecycle,
+        "_recover",
+        lambda _r, _t, **_kw: actions.append("recover"),
     )
     monkeypatch.setattr(_sw_lifecycle, "_kill_crash_handler", lambda: None)
 
@@ -349,7 +455,9 @@ def test_swallowed_lifecycle_errors_mark_span_error(
         sw_recovery, "stop_solidworks", lambda: (_ for _ in ()).throw(RuntimeError("stop-boom"))
     )
     monkeypatch.setattr(
-        _sw_lifecycle, "_wait", lambda _r, _t: (_ for _ in ()).throw(RuntimeError("wait-boom"))
+        _sw_lifecycle,
+        "_wait",
+        lambda _r, _t, **_kw: (_ for _ in ()).throw(RuntimeError("wait-boom")),
     )
 
     assert _sw_lifecycle.ensure_ready() == "error"
@@ -471,3 +579,232 @@ def test_seat_crash_poison_lifecycle_and_healthy_new_generation(
     )
     assert status is _sw_lifecycle.SeatCrashStatus.CLEAR
     assert not poison.exists()
+
+
+def test_evaluate_seat_crash_fails_closed_on_missing_start_time_or_poisoned_at(
+    tmp_path: Path,
+) -> None:
+    import json
+
+    poison = tmp_path / "com-seat.crash.json"
+    _sw_lifecycle.record_seat_crash(
+        poison,
+        reason="crash",
+        exit_code=86,
+        crash_pids=[29684],
+        sw_pids=[12345],
+        sw_started_epoch_s={12345: 100.0},
+        now=500.0,
+    )
+
+    # 1. process_started_at returns None for live sldworks.exe while crash dialog
+    #    is still open -> MUST stay POISONED (never fail open).
+    status, _ = _sw_lifecycle.evaluate_seat_crash(
+        poison,
+        crash_pids_fn=lambda: {29684},
+        sw_pids_fn=lambda: {55555},
+        started_at_fn=lambda _pid: None,
+        detect_state_fn=lambda: SolidWorksState.CONNECTED,
+    )
+    assert status is _sw_lifecycle.SeatCrashStatus.POISONED
+    assert poison.is_file()
+
+    # 2. Missing, non-numeric, or boolean poisoned_at_epoch_s -> MUST stay POISONED.
+    for bad_ts in (None, "not-a-timestamp", True, False):
+        payload = {
+            "schema": _sw_lifecycle.CRASH_STATE_SCHEMA,
+            "reason": "crash",
+            "exit_code": 86,
+            "crash_pids": [29684],
+            "sw_pids": [12345],
+            "sw_started_epoch_s": {"12345": 100.0},
+        }
+        if bad_ts is not None:
+            payload["poisoned_at_epoch_s"] = bad_ts
+        poison.write_text(json.dumps(payload), encoding="utf-8")
+        status, _ = _sw_lifecycle.evaluate_seat_crash(
+            poison,
+            crash_pids_fn=lambda: {29684},
+            sw_pids_fn=lambda: {55555},
+            started_at_fn=lambda _pid: 9999.0,
+            detect_state_fn=lambda: SolidWorksState.CONNECTED,
+        )
+        assert status is _sw_lifecycle.SeatCrashStatus.POISONED, bad_ts
+
+    # 3. Malformed field types in com-seat.crash.json must not raise TypeError/ValueError.
+    poison.write_text(
+        json.dumps(
+            {
+                "schema": _sw_lifecycle.CRASH_STATE_SCHEMA,
+                "crash_pids": [29684, "bad", None, True],
+                "sw_pids": None,
+                "sw_started_epoch_s": {"not-int": 1.0, "123": None},
+                "poisoned_at_epoch_s": 500.0,
+            }
+        ),
+        encoding="utf-8",
+    )
+    status, _ = _sw_lifecycle.evaluate_seat_crash(
+        poison,
+        crash_pids_fn=lambda: {29684},
+        sw_pids_fn=lambda: set(),
+        started_at_fn=lambda _pid: None,
+        detect_state_fn=lambda: SolidWorksState.NOT_RUNNING,
+    )
+    assert status is _sw_lifecycle.SeatCrashStatus.POISONED
+
+
+def test_ensure_ready_recovery_loop_does_not_exit_connected_on_surviving_zombie_crash(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Surviving zombie crash: pre-existing sldexitapp (started >= sldworks)
+    # persists even after _kill_crash_handler/_recover fail to clear it, while
+    # registry detect_state() stays stale CONNECTED. Must never return "connected"
+    # or clear the seat crash poison.
+    poison = tmp_path / "com-seat.crash.json"
+    _sw_lifecycle.record_seat_crash(
+        poison,
+        reason="crash",
+        exit_code=86,
+        crash_pids=[29684],
+        sw_pids=[12345],
+        sw_started_epoch_s={12345: 100.0},
+        now=200.0,
+    )
+    monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "1")
+    monkeypatch.setenv(_sw_lifecycle.CRASH_STATE_ENV, str(poison))
+    monkeypatch.setattr(sw_recovery, "crash_report_pids", lambda: {29684})
+    monkeypatch.setattr(sw_recovery, "pids_of_image", lambda _img: {12345})
+    monkeypatch.setattr(
+        sw_recovery,
+        "process_started_at",
+        lambda pid: {12345: 100.0, 29684: 200.0}.get(pid),
+    )
+    monkeypatch.setattr(sw_recovery, "detect_state", lambda: SolidWorksState.CONNECTED)
+    monkeypatch.setattr(_sw_lifecycle, "_kill_crash_handler", lambda: None)
+
+    recover_calls: list[set[int] | None] = []
+    monkeypatch.setattr(
+        _sw_lifecycle,
+        "_recover",
+        lambda _r, _t, baseline_crash_pids=None: recover_calls.append(
+            set(baseline_crash_pids) if baseline_crash_pids is not None else None
+        ),
+    )
+
+    result = _sw_lifecycle.ensure_ready()
+    assert result == "crashed"
+    assert len(recover_calls) == 1 + _sw_lifecycle._MAX_ENSURE_RECOVERIES
+    assert poison.is_file()
+
+
+def test_baseline_crash_pids_threaded_through_start_and_recover_solidworks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A crash spawned DURING start_solidworks() (before wait_until_connected enters)
+    # must NOT be baselined as stale in either _sw_lifecycle.ensure_ready(),
+    # _sw_lifecycle.force_recover(), or sw_recovery.recover_solidworks().
+    import importlib.util
+    import sys
+
+    live_crashes: set[int] = set()
+    observed_baselines: list[set[int] | None] = []
+
+    def fake_start() -> bool:
+        # Crash happens during launch, before wait_until_connected is entered!
+        live_crashes.add(44444)
+        return True
+
+    def fake_wait(timeout: float = 300.0, *, baseline_crash_pids=None) -> bool:
+        observed_baselines.append(
+            None if baseline_crash_pids is None else set(baseline_crash_pids)
+        )
+        baseline = (
+            set(live_crashes) if baseline_crash_pids is None else set(baseline_crash_pids)
+        )
+        return not bool(live_crashes - baseline)
+
+    # 1. sw_recovery.recover_solidworks() threads pre-launch baseline.
+    #    Load an isolated module copy so conftest's launch guard on the shared
+    #    module stays intact, and stub every lifecycle collaborator on the copy.
+    spec = importlib.util.spec_from_file_location(
+        "_isolated_sw_recovery", sw_recovery.__file__
+    )
+    assert spec is not None and spec.loader is not None
+    isolated = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = isolated
+    try:
+        spec.loader.exec_module(isolated)
+    finally:
+        sys.modules.pop(spec.name, None)
+    isolated.detect_state = lambda: isolated.SolidWorksState.NOT_RUNNING
+    isolated.stop_solidworks = lambda timeout=60.0: True
+    isolated.crash_report_pids = lambda: set(live_crashes)
+    isolated.start_solidworks = fake_start
+    isolated.wait_until_connected = fake_wait
+
+    isolated.recover_solidworks(connect_timeout=10.0)
+    assert observed_baselines == [set()]
+
+    # 2. _sw_lifecycle.ensure_ready() threads pre_crash_pids into _start -> _wait ->
+    #    wait_until_connected, and prunes killed PIDs before initial _recover.
+    live_crashes.clear()
+    observed_baselines.clear()
+    monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "1")
+    monkeypatch.setattr(_sw_lifecycle, "_kill_crash_handler", lambda: live_crashes.clear())
+    monkeypatch.setattr(sw_recovery, "stop_solidworks", lambda timeout=60.0: True)
+    monkeypatch.setattr(sw_recovery, "crash_report_pids", lambda: set(live_crashes))
+    monkeypatch.setattr(sw_recovery, "wait_until_connected", fake_wait)
+    states = iter(
+        [
+            SolidWorksState.NOT_RUNNING,
+            SolidWorksState.STARTING,
+            SolidWorksState.CONNECTED,
+        ]
+    )
+    monkeypatch.setattr(sw_recovery, "detect_state", lambda: next(states))
+    # First launch crashes (adds 44444), retry recovery succeeds cleanly.
+    launch_count = 0
+
+    def start_crash_then_ok() -> bool:
+        nonlocal launch_count
+        launch_count += 1
+        if launch_count == 1:
+            live_crashes.add(44444)
+        return True
+
+    monkeypatch.setattr(sw_recovery, "start_solidworks", start_crash_then_ok)
+
+    assert _sw_lifecycle.ensure_ready() == SolidWorksState.CONNECTED.value
+    # Both initial _start and retry _recover passed empty baseline (not {44444}).
+    assert observed_baselines == [set(), set()]
+
+    # 3. _sw_lifecycle.ensure_ready() in STARTING with an active zombie crash
+    #    recovers directly instead of waiting for the full connect timeout.
+    live_crashes.clear()
+    live_crashes.add(55555)
+    observed_baselines.clear()
+    monkeypatch.setattr(sw_recovery, "pids_of_image", lambda _img: {12345})
+    monkeypatch.setattr(
+        sw_recovery,
+        "process_started_at",
+        lambda pid: {12345: 100.0, 55555: 200.0}.get(pid),
+    )
+    starting_states = iter([SolidWorksState.STARTING, SolidWorksState.CONNECTED])
+    monkeypatch.setattr(sw_recovery, "detect_state", lambda: next(starting_states))
+    monkeypatch.setattr(sw_recovery, "start_solidworks", lambda: True)
+
+    assert _sw_lifecycle.ensure_ready() == SolidWorksState.CONNECTED.value
+    # _kill_crash_handler cleared 55555 before _recover -> wait saw empty baseline.
+    assert observed_baselines == [set()]
+
+    # 4. _sw_lifecycle.force_recover() threads pruned baseline and reports "crashed"
+    #    if a crash spawns during relaunch while detect_state reads stale CONNECTED.
+    live_crashes.clear()
+    live_crashes.add(66666)
+    observed_baselines.clear()
+    monkeypatch.setattr(sw_recovery, "detect_state", lambda: SolidWorksState.CONNECTED)
+    monkeypatch.setattr(sw_recovery, "start_solidworks", fake_start)
+
+    assert _sw_lifecycle.force_recover() == "crashed"
+    assert observed_baselines == [set()]

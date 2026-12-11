@@ -239,6 +239,20 @@ def _set_baseline_crash_pids(pids: Iterable[int]) -> None:
     )
 
 
+def _prune_baseline_crash_pids() -> None:
+    """Drop dead/killed PIDs from ``BASELINE_CRASH_PIDS_ENV`` without adding new ones.
+
+    Intersecting with live ``crash_report_pids()`` removes any ``sldexitapp.exe``
+    PID that recovery killed (preventing stale warnings or PID-reuse masking)
+    while guaranteeing a fresh crash spawned during recovery is never baselined
+    as stale (#433).
+    """
+    if _sw_lifecycle.BASELINE_CRASH_PIDS_ENV not in os.environ:
+        return
+    pruned = _baseline_crash_pids() & _sw_lifecycle.crash_report_pids()
+    _set_baseline_crash_pids(pruned)
+
+
 def _read_seat_holder() -> str | None:
     try:
         return _COM_HOLDER_PATH.read_text(encoding="utf-8").strip() or None
@@ -334,80 +348,94 @@ def _com_seat(label: str):
     _COM_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     holder = f"{label} pid={os.getpid()}"
     entered = time.monotonic()
-    with _telemetry.span(
-        f"com.seat.wait {label}", label=label, service=_telemetry.BUILD_INFRA_SERVICE
-    ) as wait_span:
-        polls = 0
-        while True:
-            try:
-                _COM_LOCK.acquire(timeout=_COM_SEAT_POLL_S)
-                break
-            except Timeout:
-                polls += 1
-                other = _read_seat_holder()
-                _telemetry.debug(
-                    f"[com.seat] {label} waiting for the SolidWorks seat"
-                    + (f" (held by {other})" if other else "")
-                )
-        acquired = time.monotonic()
-        waited = acquired - entered
-        wait_span.set_attribute("polls", polls)
-    poison_path = _com_poison_path()
-    crash_status, crash_record = _sw_lifecycle.evaluate_seat_crash(poison_path)
-    if crash_status is _sw_lifecycle.SeatCrashStatus.POISONED and crash_record is not None:
-        _COM_LOCK.release()
-        crash_pids = crash_record.get("crash_pids", [])
-        prior_label = crash_record.get("label") or "previous holder"
-        _telemetry.error(
-            f"{SEAT_POISONED_MARKER} {label}: SolidWorks crashed under {prior_label} "
-            f"(sldexitapp pids {crash_pids}); refusing to connect while this crashed "
-            "generation is still active",
-            label=label,
-            crash_pids=str(crash_pids),
-            service=_telemetry.BUILD_INFRA_SERVICE,
-        )
-        raise RuntimeError(
-            f"{SEAT_POISONED_MARKER} {label}: SolidWorks crashed under {prior_label} "
-            f"(sldexitapp pids {crash_pids}, exit {crash_record.get('exit_code', 86)}) "
-            "and this seat generation is still poisoned. Clear the crash dialog and "
-            "relaunch SolidWorks via the 3DEXPERIENCE shortcut before rerunning."
-        )
-    _write_seat_holder(holder)
+    acquired = entered
+    waited = 0.0
+    lock_held = False
+    holder_written = False
+    env_modified = False
     prev = os.environ.get(_COM_SEAT_HELD_ENV)
     prev_crash_state = os.environ.get(_sw_lifecycle.CRASH_STATE_ENV)
     prev_baseline = os.environ.get(_sw_lifecycle.BASELINE_CRASH_PIDS_ENV)
-    os.environ[_COM_SEAT_HELD_ENV] = holder
-    os.environ[_sw_lifecycle.CRASH_STATE_ENV] = str(poison_path)
-    if prev_baseline is None:
-        _set_baseline_crash_pids(_sw_lifecycle.crash_report_pids())
     try:
+        with _telemetry.span(
+            f"com.seat.wait {label}", label=label, service=_telemetry.BUILD_INFRA_SERVICE
+        ) as wait_span:
+            polls = 0
+            while True:
+                try:
+                    _COM_LOCK.acquire(timeout=_COM_SEAT_POLL_S)
+                    lock_held = True
+                    break
+                except Timeout:
+                    polls += 1
+                    other = _read_seat_holder()
+                    _telemetry.debug(
+                        f"[com.seat] {label} waiting for the SolidWorks seat"
+                        + (f" (held by {other})" if other else "")
+                    )
+            acquired = time.monotonic()
+            waited = acquired - entered
+            wait_span.set_attribute("polls", polls)
+        poison_path = _com_poison_path()
+        crash_status, crash_record = _sw_lifecycle.evaluate_seat_crash(poison_path)
+        if (
+            crash_status is _sw_lifecycle.SeatCrashStatus.POISONED
+            and crash_record is not None
+        ):
+            crash_pids = crash_record.get("crash_pids", [])
+            prior_label = crash_record.get("label") or "previous holder"
+            _telemetry.error(
+                f"{SEAT_POISONED_MARKER} {label}: SolidWorks crashed under {prior_label} "
+                f"(sldexitapp pids {crash_pids}); refusing to connect while this crashed "
+                "generation is still active",
+                label=label,
+                crash_pids=str(crash_pids),
+                service=_telemetry.BUILD_INFRA_SERVICE,
+            )
+            raise RuntimeError(
+                f"{SEAT_POISONED_MARKER} {label}: SolidWorks crashed under {prior_label} "
+                f"(sldexitapp pids {crash_pids}, exit {crash_record.get('exit_code', 86)}) "
+                "and this seat generation is still poisoned. Clear the crash dialog and "
+                "relaunch SolidWorks via the 3DEXPERIENCE shortcut before rerunning."
+            )
+        _write_seat_holder(holder)
+        holder_written = True
+        env_modified = True
+        os.environ[_COM_SEAT_HELD_ENV] = holder
+        os.environ[_sw_lifecycle.CRASH_STATE_ENV] = str(poison_path)
+        if prev_baseline is None:
+            _set_baseline_crash_pids(_sw_lifecycle.crash_report_pids())
         yield waited
     finally:
-        if prev is None:
-            os.environ.pop(_COM_SEAT_HELD_ENV, None)
-        else:
-            os.environ[_COM_SEAT_HELD_ENV] = prev
-        if prev_crash_state is None:
-            os.environ.pop(_sw_lifecycle.CRASH_STATE_ENV, None)
-        else:
-            os.environ[_sw_lifecycle.CRASH_STATE_ENV] = prev_crash_state
-        if prev_baseline is None:
-            os.environ.pop(_sw_lifecycle.BASELINE_CRASH_PIDS_ENV, None)
-        else:
-            os.environ[_sw_lifecycle.BASELINE_CRASH_PIDS_ENV] = prev_baseline
-        _clear_seat_holder(holder)
-        _COM_LOCK.release()
-        released = time.monotonic()
-        # The task span has already closed (the seat outlives it), so record
-        # the seat's total elapsed time as a structured log entry in logs.jsonl.
-        _telemetry.info(
-            f"[com.seat] {label} released after {released - entered:.1f}s total "
-            f"(waited {waited:.1f}s, held {released - acquired:.1f}s)",
-            wait_s=round(waited, 2),
-            held_s=round(released - acquired, 2),
-            elapsed_s=round(released - entered, 2),
-            service=_telemetry.BUILD_INFRA_SERVICE,
-        )
+        if env_modified:
+            if prev is None:
+                os.environ.pop(_COM_SEAT_HELD_ENV, None)
+            else:
+                os.environ[_COM_SEAT_HELD_ENV] = prev
+            if prev_crash_state is None:
+                os.environ.pop(_sw_lifecycle.CRASH_STATE_ENV, None)
+            else:
+                os.environ[_sw_lifecycle.CRASH_STATE_ENV] = prev_crash_state
+            if prev_baseline is None:
+                os.environ.pop(_sw_lifecycle.BASELINE_CRASH_PIDS_ENV, None)
+            else:
+                os.environ[_sw_lifecycle.BASELINE_CRASH_PIDS_ENV] = prev_baseline
+        if holder_written:
+            _clear_seat_holder(holder)
+        if lock_held:
+            _COM_LOCK.release()
+            released = time.monotonic()
+            if holder_written:
+                # The task span has already closed (the seat outlives it), so record
+                # the seat's total elapsed time as a structured log entry in logs.jsonl.
+                _telemetry.info(
+                    f"[com.seat] {label} released after {released - entered:.1f}s total "
+                    f"(waited {waited:.1f}s, held {released - acquired:.1f}s)",
+                    wait_s=round(waited, 2),
+                    held_s=round(released - acquired, 2),
+                    elapsed_s=round(released - entered, 2),
+                    service=_telemetry.BUILD_INFRA_SERVICE,
+                )
 
 
 def _tag_seat_wait(span, waited: float | None) -> None:
@@ -1103,8 +1131,10 @@ def _sw_preflight() -> None:
             "sw.memory_restart", commit_gb=round(commit, 1), budget_gb=budget
         )
         state = _sw_lifecycle.force_recover()
+        _prune_baseline_crash_pids()
         if state != _sw_lifecycle.CONNECTED_STATE:
             state = _sw_lifecycle.wait_until_ready()
+            _prune_baseline_crash_pids()
         span.set_attribute("final_state", state)
 
 
@@ -1135,6 +1165,7 @@ def _sw_ensure_once() -> None:
             state = _sw_lifecycle.wait_until_ready()
         if state == _sw_lifecycle.CONNECTED_STATE:
             _SW_ENSURED = True
+            _prune_baseline_crash_pids()
         elif _sw_lifecycle.is_makers_install():
             raise RuntimeError(
                 f"[sw] SolidWorks is not ready after ensure_ready (state={state}); "
@@ -1144,16 +1175,49 @@ def _sw_ensure_once() -> None:
     _sw_preflight()
 
 
-def _record_crash_if_seat_held(label: str, rc: int, crash_pids: set[int]) -> None:
-    """Poison the active COM seat generation before ``_com_seat`` releases (#381)."""
+def _read_active_seat_crash() -> dict[str, object] | None:
+    """Read the current seat crash poison record if ``HARMONIC_COM_CRASH_STATE`` is set."""
+    target = os.environ.get(_sw_lifecycle.CRASH_STATE_ENV)
+    if not target:
+        return None
+    return _sw_lifecycle.read_seat_crash(target)
+
+
+def _record_crash_if_seat_held(
+    label: str,
+    rc: int,
+    baseline_crash_pids: set[int] | frozenset[int],
+    *,
+    started: float,
+    prior_poison: dict[str, object] | None = None,
+) -> None:
+    """Poison the active COM seat generation before ``_com_seat`` releases (#381).
+
+    Preserves a fresh poison record already written by the child watchdog during
+    this attempt (which carries the exact ``seat_pid``/``seat_started_epoch_s``
+    and filtered crash PIDs). When ``dodo`` writes the poison record itself,
+    records only active/fresh crash PIDs relative to ``baseline_crash_pids`` so
+    unrelated stale crash dialogs are never swept into the poison.
+    """
     target = os.environ.get(_sw_lifecycle.CRASH_STATE_ENV)
     if not target:
         return
+    existing = _sw_lifecycle.read_seat_crash(target)
+    if existing is not None and existing != prior_poison:
+        poisoned_at = existing.get("poisoned_at_epoch_s")
+        if (
+            isinstance(poisoned_at, (int, float))
+            and not isinstance(poisoned_at, bool)
+            and math.isfinite(float(poisoned_at))
+            and float(poisoned_at) >= started - 1.0
+        ):
+            return
+    active_pids = _sw_lifecycle.active_crash_pids(baseline_crash_pids)
     _sw_lifecycle.record_seat_crash(
         target,
         reason="crash",
         exit_code=rc,
-        crash_pids=crash_pids,
+        crash_pids=active_pids,
         label=label,
     )
 
@@ -1199,6 +1263,7 @@ def _exec_com(
 
     if not _sw_autostart_enabled():
         pre_crash = _baseline_crash_pids()
+        prior_poison = _read_active_seat_crash()
         rc, started = run(append=False)
         if rc == _EXIT_SEAT_NOT_READY:
             _telemetry.warn(
@@ -1207,10 +1272,13 @@ def _exec_com(
                 exit_code=rc,
                 attempt=1,
             )
+            prior_poison = _read_active_seat_crash()
             rc, started = run(append=True)
         if rc:
             if rc == 86 or _sw_lifecycle.has_active_crash(pre_crash):
-                _record_crash_if_seat_held(label, rc, _sw_lifecycle.crash_report_pids())
+                _record_crash_if_seat_held(
+                    label, rc, pre_crash, started=started, prior_poison=prior_poison
+                )
             _fail_task(label, rc, started=started)
         return
 
@@ -1218,6 +1286,7 @@ def _exec_com(
     last = len(backoff)
     for attempt in range(last + 1):
         attempt_baseline = _baseline_crash_pids()
+        prior_poison = _read_active_seat_crash()
         # Capture per attempt so a failing retry records its own seat state
         # instead of reusing the previous attempt's capture.
         rc, started = run(append=(attempt > 0))
@@ -1231,7 +1300,13 @@ def _exec_com(
         )
         if not sw_broke or attempt == last:
             if rc == 86 or crash_active:
-                _record_crash_if_seat_held(label, rc, _sw_lifecycle.crash_report_pids())
+                _record_crash_if_seat_held(
+                    label,
+                    rc,
+                    attempt_baseline,
+                    started=started,
+                    prior_poison=prior_poison,
+                )
             _fail_task(label, rc, started=started)
         delay = backoff[attempt]
         _telemetry.warn(
@@ -1251,6 +1326,7 @@ def _exec_com(
         ):
             time.sleep(delay)
         state = _sw_lifecycle.force_recover()
+        _prune_baseline_crash_pids()
         # If recovery ends in any state other than connected (e.g. starting),
         # wait one bounded grace window (wait_until_ready) before retrying so
         # the retry does not burn its 60 s COM-attach window on a cold start.
@@ -1268,8 +1344,7 @@ def _exec_com(
                 "sw.cold_start_wait", label=label, state=state, attempt=attempt + 1
             )
             _sw_lifecycle.wait_until_ready()
-        if _sw_lifecycle.BASELINE_CRASH_PIDS_ENV in os.environ:
-            _set_baseline_crash_pids(_sw_lifecycle.crash_report_pids())
+            _prune_baseline_crash_pids()
 
 
 def _run(
