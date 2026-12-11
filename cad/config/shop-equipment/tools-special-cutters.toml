@@ -84,11 +84,11 @@ make = "TTC"
 sku = "51-502-961"
 pieces = 1
 source = "https://www.travers.com/product/ttc-51-502-961-needle-file-51-502-961"
-purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 51-502-961 (TTC 12-piece 5-1/2 in Swiss-pattern needle file set, cut 2, with handle), $19.75."
+purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 51-502-961 (TTC 12-piece 5-1/2 in Swiss-pattern needle file set, cut 2, with handle), $19.75; received (on hand 2026-12-10)."
 kind = "file_set"
-status = "not_received"
-note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. Drawing cross-check 2026-11-19: MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323); also referenced by dt_cone_tip_block and dt_cone_tip_gear."
-cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 51-502-961 TTC 12-piece 5-1/2 in Swiss-pattern needle file set, cut 2, with handle, $19.75"]
+status = "on_hand"
+note = "On hand (received 2026-12-10 from Travers Order #24536029). Drawing cross-check 2026-11-19: MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323); also referenced by dt_cone_tip_block and dt_cone_tip_gear."
+cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 51-502-961 TTC 12-piece 5-1/2 in Swiss-pattern needle file set, cut 2, with handle, $19.75", "Owner (Pedro) 2026-12-10, Travers Order #24536029 packing list line 2: 1 × 51-502-961 5-1/2\"#2\" OS12ASST.FILE/SET shipped ($19.75), marked on hand"]
 
 [tools.number-stamps]
 name = "Steel number stamp set"

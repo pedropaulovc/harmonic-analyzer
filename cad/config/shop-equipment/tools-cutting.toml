@@ -34,7 +34,7 @@ note = "Owner inventory 2026-11-13; lathe boring bar."
 
 # Owner inventory, 2026-11-13: the shop's 90 deg chamfer/countersinking cutter
 # (replaces Harvey 902345-C3).
-# No 82 deg countersink is owned.
+# The 3/8 in 82° countersink is tools.riser-countersink (on hand 2026-12-10).
 [tools.chamfer-mill-330ch-1-4-90]
 name = "330CH 1/4 in 90 deg included 2-flute chamfer mill, 2-1/2 in OAL"
 kind = "chamfer_mill"
@@ -218,11 +218,11 @@ make = "M.A. Ford"
 sku = "07-055-036"
 pieces = 1
 source = "https://www.travers.com/product/ma-ford-61037502-single-flute-countersink-07-055-036"
-purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 07-055-036 (M.A. Ford 61037502 3/8 in 82° HSS single-flute countersink, 1/4 in shank), $14.60."
+purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 07-055-036 (M.A. Ford 61037502 3/8 in 82° HSS single-flute countersink, 1/4 in shank), $14.60; received (on hand 2026-12-10)."
 kind = "countersink"
-status = "not_received"
-note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. The 3/8 in 82° countersink: MHA-PD-19 arm plate (Ø.312 x 82°) plan. (MHA-DT-03-TL-01 index plate left it: its screw seats are counterbores, owner fact 2026-11-24.)"
-cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 07-055-036 M.A. Ford 61037502 3/8 in 82° HSS single-flute countersink, $14.60"]
+status = "on_hand"
+note = "On hand (received 2026-12-10 from Travers Order #24536029). The 3/8 in 82° countersink: MHA-PD-19 arm plate (Ø.312 x 82°) plan. (MHA-DT-03-TL-01 index plate left it: its screw seats are counterbores, owner fact 2026-11-24.)"
+cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 07-055-036 M.A. Ford 61037502 3/8 in 82° HSS single-flute countersink, $14.60", "Owner (Pedro) 2026-12-10, Travers Order #24536029 packing list line 3: 1 × 07-055-036 3/8X82 61 FORD HS1FL COUNTERSINK shipped ($14.60), marked on hand"]
 
 # --- 90° countersink (MHA-PD-13 thumbnut) ------------------------------------
 
@@ -234,11 +234,11 @@ name = "M.A. Ford 61037503 3/8 in 90° HSS single-flute countersink, 1/4 in shan
 make = "M.A. Ford"
 sku = "07-055-066"
 pieces = 1
-purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 07-055-066 (M.A. Ford 61037503 3/8 in 90° HSS single-flute countersink, 1/4 in shank), $14.60."
+purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 07-055-066 (M.A. Ford 61037503 3/8 in 90° HSS single-flute countersink, 1/4 in shank), $14.60; received (on hand 2026-12-10)."
 kind = "countersink"
-status = "not_received"
-note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. MHA-PD-13 Ø.27 MAX X 90° BOTH ENDS: both thread-entry cones of the 1/4-20 thumbnut, fed from the tailstock (cad/process/pd_transgear_thumbnut)."
-cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 07-055-066 M.A. Ford 61037503 3/8 in 90° HSS single-flute countersink, $14.60"]
+status = "on_hand"
+note = "On hand (received 2026-12-10 from Travers Order #24536029). MHA-PD-13 Ø.27 MAX X 90° BOTH ENDS: both thread-entry cones of the 1/4-20 thumbnut, fed from the tailstock (cad/process/pd_transgear_thumbnut)."
+cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 07-055-066 M.A. Ford 61037503 3/8 in 90° HSS single-flute countersink, $14.60", "Owner (Pedro) 2026-12-10, Travers Order #24536029 packing list line 4: 1 × 07-055-066 3/8X90 61 FORD HS1FL COUNTERSINK shipped ($14.60), marked on hand"]
 
 # --- 5/8 in 90° countersink (MHA-DT-07 crank drive gear) ---------------------
 
