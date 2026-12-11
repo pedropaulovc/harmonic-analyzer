@@ -90,8 +90,8 @@ blank_length_max_mm = 146.05
 # at the pivot end and at least 1.48 at the square end of the shortest blank.
 pivot_from_end_mm = 13.9
 blank_end_margin_min_mm = 1.4
-# Holding: two 1 in parallels (shop-equipment fixtures.parallels-lms-6745) in
-# the 6 in PM vise (shop vise-pm-6).
+# Holding: two 1 in parallels (shop-equipment fixtures.parallels-lms-1232,
+# 1/8 in thick, 6 in long) in the 6 in PM vise (shop vise-pm-6).
 parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044

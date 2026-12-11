@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" font-family="sans-serif" font-size="13">
   <!-- Plan view at 2.4 px/mm: support 1-2-3 block centred under strap; twin
-       packing 1-2-3 blocks (2 in across Y x 3 in along X) on four 1-3/16 in
-       parallel stacks (1/2+11/16 outer, 9/16+5/8 inner) clamping the .480
-       brass U-guide .060 clear above the flared strap front. -->
+       packing 1-2-3 blocks (2 in across Y x 3 in along X) on four 1-1/4 in
+       parallels (6 in long, X -1.5..4.5 in from the foot, centred in the jaws; one at each jaw, one inner) clamping the .480
+       brass U-guide .125 clear above the flared strap front. -->
   <rect class="paper" x="0" y="0" width="760" height="490"/>
   <text class="title" x="20" y="22">Setup 5 (plan view): bond brass U-guide onto strap front between twin packing blocks; 24 h cure</text>
   <!-- Fixed and moving vise jaws (across-jaw span 113.8 mm = 273.1 px; Y_fixed=68, Y_moving=341.1) -->
   <rect class="clamp" x="56.0" y="42.0" width="380.8" height="26.0"/>
   <rect class="clamp" x="56.0" y="341.1" width="380.8" height="26.0"/>
-  <!-- Outer 1-3/16 in parallel stacks (1/2 + 11/16) against each jaw -->
-  <rect class="fixture-support" x="120.0" y="68.0" width="243.8" height="7.6" fill="none" stroke-dasharray="3 2"/>
-  <rect class="fixture-support" x="120.0" y="333.5" width="243.8" height="7.6" fill="none" stroke-dasharray="3 2"/>
-  <!-- Inner 1-3/16 in parallel stacks (9/16 + 5/8) clear of support block and strap -->
-  <rect class="fixture-support" x="120.0" y="132.8" width="243.8" height="7.6" fill="none" stroke-dasharray="3 2"/>
-  <rect class="fixture-support" x="120.0" y="268.7" width="243.8" height="7.6" fill="none" stroke-dasharray="3 2"/>
+  <!-- Outer 1-1/4 in parallels against each jaw -->
+  <rect class="fixture-support" x="63.6" y="68.0" width="365.8" height="7.6" fill="none" stroke-dasharray="3 2"/>
+  <rect class="fixture-support" x="63.6" y="333.5" width="365.8" height="7.6" fill="none" stroke-dasharray="3 2"/>
+  <!-- Inner 1-1/4 in parallels clear of support block and strap -->
+  <rect class="fixture-support" x="63.6" y="132.8" width="365.8" height="7.6" fill="none" stroke-dasharray="3 2"/>
+  <rect class="fixture-support" x="63.6" y="268.7" width="365.8" height="7.6" fill="none" stroke-dasharray="3 2"/>
   <!-- Support 1-2-3 block (dashed, under strap, Y=143.6..265.5, X=155..337.9) -->
   <rect class="fixture-support" x="155.0" y="143.6" width="182.9" height="121.9" fill="none" stroke-dasharray="4 3"/>
   <!-- Strap (FRONT up on support block, foot at X=155.0, top at X=543.9, flared edges under packing blocks) -->
   <path class="part-kept" d="M 543.9 186.2 L 543.9 232.6 L 155.0 219.2 L 155.0 189.9 Z"/>
   <!-- One-piece U-guide seated on strap front, foot end X=155.0..258.0, Y=189.9..219.2 -->
   <rect class="part-kept" x="155.0" y="189.9" width="103.0" height="29.3"/>
-  <!-- Fixed-side packing 1-2-3 block (Y=68.0..189.9, X=155.0..337.9, .060 above strap front) -->
+  <!-- Fixed-side packing 1-2-3 block (Y=68.0..189.9, X=155.0..337.9, .125 above strap front) -->
   <rect class="fixture-support" x="155.0" y="68.0" width="182.9" height="121.9" fill-opacity="0.35"/>
-  <!-- Moving-side packing 1-2-3 block (Y=219.2..341.1, X=155.0..337.9, .060 above strap front) -->
+  <!-- Moving-side packing 1-2-3 block (Y=219.2..341.1, X=155.0..337.9, .125 above strap front) -->
   <rect class="fixture-support" x="155.0" y="219.2" width="182.9" height="121.9" fill-opacity="0.35"/>
   <!-- Parchment-wrapped 1-2-3 end-stop block at foot end (X=94..155) -->
   <rect class="fixture-support" x="94.0" y="155.0" width="61.0" height="100.0"/>
@@ -38,7 +38,7 @@
   <text class="label" x="456.0" y="108.0">strap front (Loctite 638)</text>
   <line class="leader" x1="337.9" y1="125.0" x2="452.0" y2="144.0"/>
   <text class="label" x="456.0" y="140.0">twin packing 1-2-3 blocks on</text>
-  <text class="label" x="456.0" y="156.0">1-3/16 in parallel stacks (.060</text>
+  <text class="label" x="456.0" y="156.0">1-1/4 in parallels (.125</text>
   <text class="label" x="456.0" y="172.0">clear above flared strap front)</text>
   <line class="leader" x1="420.0" y1="230.0" x2="555.0" y2="275.0"/>
   <text class="label" x="559.0" y="279.0">screw jack under the strap,</text>

@@ -139,8 +139,8 @@ def test_the_recipes_program_passes_every_check_it_declares(ctx, tmp_path) -> No
     [
         ("seat_over_jaws_mm", 12.5, "seat_over_jaws_mm"),
         ("vise_jaw_height_mm", 50.0, "seat_over_jaws_mm"),
-        ("parallel_stack_mm", 40.0, "vise limits"),
-        ("parallel_stack_mm", 25.4, "seat_over_jaws_mm"),
+        ("parallel_height_mm", 40.0, "vise limits"),
+        ("parallel_height_mm", 25.4, "seat_over_jaws_mm"),
         ("slug_in", 0.45, "slug_in"),
         ("spot_dia_mm", 2.4, "under the drill"),
         ("dowel_drill_tip_mm", -8.5, "dowel_drill_tip_mm"),
@@ -268,10 +268,10 @@ def test_the_dowels_are_drilled_with_the_collar_still_on_its_slug() -> None:
     assert slug_part["tool"] == collar_part["tool"] == "cutoff"
     assert "Z-{{process.slug_in:.3dot}}" in slug_part["instruction"]
     assert "Z-{{process.part_off_in:.3dot}}" in collar_part["instruction"]
-    # The vise's grip as prechips reads it: the jaws over the stacks.
+    # The vise's grip as prechips reads it: the jaws over the parallels.
     hold = PLAN["setups"][1]["vise_hold"]
     assert hold["part_height_mm"] == pytest.approx(p["slug_in"] * 25.4)
-    grip = p["vise_jaw_height_mm"] - p["parallel_stack_mm"]
+    grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     assert grip >= SHOP["limits"]["vise_grip_min_mm"]
     assert grip >= SHOP["limits"]["vise_grip_fraction_min"] * hold["part_height_mm"]
     # All of it on the uncut stub, under the turned outside.
@@ -285,7 +285,7 @@ def test_the_dowels_are_drilled_with_the_collar_still_on_its_slug() -> None:
 def test_the_jaws_on_the_turned_outside_are_refused() -> None:
     plan = copy.deepcopy(PLAN)
     p = plan["parameters"]
-    p["parallel_stack_mm"] = 22.0
+    p["parallel_height_mm"] = 22.0
     p["seat_over_jaws_mm"] = 22.0 + (p["slug_in"] - p["pilot_supply_in"]) * 25.4 - p["vise_jaw_height_mm"]
     with pytest.raises(ValueError, match="reach the turned outside"):
         _context(plan)

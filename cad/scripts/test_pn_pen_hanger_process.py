@@ -186,7 +186,7 @@ def test_a_seeded_fault_in_a_program_is_caught(
 
 
 def test_setup_6_grips_packing_blocks_as_fixture_and_matches_upright_beam() -> None:
-    """Setup 6 jaws grip the twin packing 1-2-3 blocks on 1-3/16 in parallels,
+    """Setup 6 jaws grip the twin packing 1-2-3 blocks on 1-1/4 in parallels,
     not the U-guide directly; its upright beam clamp spans the jaw-backed band
     above bond_seat_mm (#4280)."""
     p = PLAN["parameters"]

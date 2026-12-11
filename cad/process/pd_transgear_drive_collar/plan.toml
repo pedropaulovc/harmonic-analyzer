@@ -17,7 +17,7 @@
 #   a .95 slug off: the collar and an uncut stub of bar behind it. Bore,
 #   outside and pilot are cut in the one chucking, so the pilot's wall over
 #   the bore is the print's.
-# - Setup 2, PM-30MV, vise: the slug on its parted end on two stacked
+# - Setup 2, PM-30MV, vise: the slug on its parted end on two 1-3/8 in
 #   parallels, pilot up, gripped on its stub below the turned outside (the
 #   collar alone, .185 long, gave the jaws 3.67 mm, under the shop's 6 mm:
 #   farm run 20261130T103659311Z, prechips vise_holding); G54 X0 Y0 the
@@ -160,21 +160,23 @@ part_off_in = 0.325
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
-# Against each jaw a stack of the set's 3/4 in and 9/16 in parallels
-# (fixtures.parallels-lms-6745, 1/2 to 1 in by 1/16), the slug's parted end
-# on their tops: the jaws grip 11.61 mm of the 24.13 mm slug (the shop's
-# 6 mm and one third, limits.vise_grip_*), all on the uncut stub, which is
-# 12.70 mm long under the turned outside; the jaw tops stand this far under
-# the seat face, 1.09 mm under the turned outside's end (1.02 mm on the
-# shortest pilot, over cam.py's 1.0 mm air). The lowest stacks the set
-# makes in 1/16 steps that keep the jaws off the turned outside: the
-# traveler review campaign (2026-11-30) found the earlier 3/4 + 5/8 stacks
-# left the round stub light in the jaws, where a lightly snugged round slips
-# under drill torque, so Setup 2 grips all it can and closes the vise with
-# a full pull. The stub is the bar's as-bought O.D. on both jaws, held flat
-# (rule T22: no rod on a round). cam.py recomputes the jaw tops.
-parallel_stack_mm = 33.3375
-seat_over_jaws_mm = 8.9662
+# Against each jaw a 1-3/8 in parallel (fixtures.parallels-lms-1232, 1/8 in
+# thick, 1/2 to 1-5/8 in by 1/8), the slug's parted end on their tops: the
+# jaws grip 10.02 mm of the 24.13 mm slug (over the shop's 6 mm and one
+# third, limits.vise_grip_*), all on the uncut stub, which is 12.70 mm long
+# under the turned outside; the jaw tops stand this far under the seat face,
+# 2.68 mm under the turned outside's end (2.61 mm on the shortest pilot,
+# over cam.py's 1.0 mm air). The lowest height the owned 1232 sets make
+# (1/8 steps, single or stacked) that keeps the jaws off the turned outside:
+# 1-1/4 in would put the jaw tops 0.49 mm over the turned outside's end.
+# (The earlier 1-5/16 in stack that gripped 11.61 mm needed 1/16-step
+# parallels the shop does not own: owner ruling 2026-12-10.) Round work slips under
+# drill torque at a light snug (traveler review campaign 2026-11-30), so
+# Setup 2 closes the vise dry with a full pull. The stub is the bar's
+# as-bought O.D. on both jaws, held flat (rule T22: no rod on a round).
+# cam.py recomputes the jaw tops.
+parallel_height_mm = 34.925
+seat_over_jaws_mm = 10.5537
 # Spots with the #1 centre drill: the two dowel holes Ø.030 on its pilot's
 # point, under the #43 (.089); its 1/8 body passes beside the pilot. cam.py
 # checks both.
@@ -407,13 +409,13 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 3/4 in and the 9/16 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The slug stands on its parted end on both stacks' tops, pilot up, the parting pip in the gap between them; gripped on its uncut Ø{{process.bar_dia_in:.3dot}} stub, centred along the jaws. Wipe the stub and the jaw faces dry. Tap the slug down onto both stacks while closing the vise, then close it with a full firm pull of the handle and check both stacks are pinned: neither slides under a finger. The jaw tops then stand {{process.seat_over_jaws_mm:in.3dot}} below the seat face, under the turned outside."
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1-3/8 in parallel, 1/8 thick, against each jaw. The slug stands on its parted end on both parallels' tops, pilot up, the parting pip in the gap between them; gripped on its uncut Ø{{process.bar_dia_in:.3dot}} stub, centred along the jaws. Wipe the stub and the jaw faces dry. Tap the slug down onto both parallels while closing the vise, then close it with a full firm pull of the handle and check both parallels are pinned: neither slides under a finger. The jaw tops then stand {{process.seat_over_jaws_mm:in.3dot}} below the seat face, under the turned outside."
 zero = { offset = "`G54`", x = "the turned outside's axis (3D probe on the outside)", y = "the turned outside's axis (3D probe on the outside)", z = "the seat face" }
 datum = "Program pd-transgear-drive-collar-01-holes (`cam:pd_transgear_drive_collar`). The holes lie on the X axis: dowels at X ±{{cad.dowel_a_offset_in:.4f}}. The slug disturbed before any cut: seat it again and repeat Ops 100–110. Disturbed once a hole is spotted: seat it again, ease the vise and turn the slug until the centre drill's point, jogged to X{{cad.dowel_a_offset_in:.4f}} Y0 and lowered, centres in that hole's spot or mouth; close the vise, repeat Ops 100–110 and run the file again (the dowel check in Op 140 follows the second ream)."
-diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the slug's axis: the slug on its parted end on the fixed jaw's stack of parallels (the moving jaw's in front of the cut, not drawn), gripped on its stub, the jaw tops under the turned outside; the pilot up, the reamed bore; the #43 drill in dowel hole A at X+{{cad.dowel_a_offset_in:.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the longest body's rear face, in the stub. From above: the drill on the X axis beside the pilot, X0 Y0 the outside's axis." }
-envelope = { x_span_mm = [22.225, 6.35], y_span_mm = [22.225, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}", -3.6322, "{{process.dowel_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_0930_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_out_min_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = 22.225, along_jaws_mm = 22.225, part_height_mm = 24.13, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-68.2244, -68.2244], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-# Across the jaws the slug rests on two 1/8 in parallel stacks against the jaws
+diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the slug's axis: the slug on its parted end on the fixed jaw's 1-3/8 in parallel (the moving jaw's in front of the cut, not drawn), gripped on its stub, the jaw tops under the turned outside; the pilot up, the reamed bore; the #43 drill in dowel hole A at X+{{cad.dowel_a_offset_in:.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the longest body's rear face, in the stub. From above: the drill on the X axis beside the pilot, X0 Y0 the outside's axis." }
+envelope = { x_span_mm = [22.225, 6.35], y_span_mm = [22.225, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.slug_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.slug_mm}}", -3.6322, "{{process.dowel_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_0930_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_out_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = 22.225, along_jaws_mm = 22.225, part_height_mm = 24.13, parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-68.2244, -68.2244], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+# Across the jaws the slug rests on two 1/8 in parallels against the jaws
 # (y = 3.175..19.05, a 15.875 mm air gap beneath both dowel holes on Y = 0,
 # y = 11.1125 mm). Section: stub chord width at the parallel inner edges
 # (15.556 mm) by the uncut solid stub height below the turned outside and bore

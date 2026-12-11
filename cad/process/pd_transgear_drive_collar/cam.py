@@ -21,7 +21,7 @@ chucking (no NC; owner ruling 2026-11-29 (#3902, operation video
 2:07/3:35): the bore is MHA-PD-08's knurled press), and parted off still on
 a slug of bar: the collar is too short to grip on its own (farm run
 20261130T103659311Z, prechips vise_holding: a 3.67 mm grip). The slug
-stands in the vise on its parted end on two stacked parallels, gripped on
+stands in the vise on its parted end on two parallels, gripped on
 its uncut stub below the turned outside, pilot up:
 pd-transgear-drive-collar-01-holes spots, drills #43 and reams the 2X .0930
 dowel holes from the seat face past the rear face's place into the stub.
@@ -336,16 +336,16 @@ def context(
         raise ValueError("the spot is not under the drill")
     spot = _spot_depth(p["spot_dia_mm"])
 
-    # Holding: the slug on its parted end on the stacks' tops, gripped on
-    # its stub; the seat face (Z0) the slug less the pilot above the stacks.
-    stack = p["parallel_stack_mm"]
-    grip = p["vise_jaw_height_mm"] - stack
+    # Holding: the slug on its parted end on the parallels' tops, gripped on
+    # its stub; the seat face (Z0) the slug less the pilot above the parallels.
+    parallels = p["parallel_height_mm"]
+    grip = p["vise_jaw_height_mm"] - parallels
     limits = shop["limits"]
     if grip < limits["vise_grip_min_mm"] or grip < limits["vise_grip_fraction_min"] * slug * IN:
         raise ValueError(
-            f"parallel_stack_mm: a {grip:.3f} mm grip on the {slug:g} in slug is under the shop's vise limits"
+            f"parallel_height_mm: a {grip:.3f} mm grip on the {slug:g} in slug is under the shop's vise limits"
         )
-    seat_over_jaws = stack + (slug - p["pilot_supply_in"]) * IN - p["vise_jaw_height_mm"]
+    seat_over_jaws = parallels + (slug - p["pilot_supply_in"]) * IN - p["vise_jaw_height_mm"]
     _agree(plan, "seat_over_jaws_mm", seat_over_jaws)
     turned = (p["outer_run_in"] - pilot_min) * IN
     if seat_over_jaws < turned + JAW_TURNED_AIR_MIN_MM:
