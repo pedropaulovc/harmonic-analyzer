@@ -489,8 +489,15 @@ def context(
 
     # Conventional with the clockwise spindle: the front edge (the stock at
     # +Y of the cutter) feeds +X, the back edge (the stock at -Y) feeds -X.
+    # The move from one edge to the other crosses the clamps' lane at
+    # mid-length, clear of the step clamps and their studs beyond the ends.
     front = passes([y_rough, y_final], x_lo, x_hi)
-    back = passes(back_ys, x_hi, x_lo)
+    back = [
+        f"G0 Z{clear_a:.3f}",
+        f"G0 X{x_mid:.3f}",
+        f"G0 Y{back_ys[0]:.3f}",
+        *passes(back_ys, x_hi, x_lo)[1:],
+    ]
     stock_a = [[x_left, x_right], [bar_front, bar_back], [z_under, bar_top]]
     em_half = {
         "tool": "em-half",
