@@ -39,11 +39,12 @@ relief.
   washer through the reamed hub hold it down. With the 1/8 in end mill:
   stop first, spindle off, the cutter at the plan's length-check gap over
   the bare plate between clamp pockets 1 and 2 (the operator's feeler check
-  of the tool setter's length), clear the waste between the
-  outline and the fence under both tips (the fence is notched there), rough
-  the outline at the finish stock down to the onion skin, finish the wall at
-  size down to the skin, then cut through the skin at size into the stack.
-  Every move keeps the cutter off the un-notched fence and the bushing.
+  of the tool setter's length), clear the thin waste strips between the
+  outline and the fence under both tips (the fence is notched there) and at
+  the front edge under the hub, rough the outline at the finish stock down to
+  the onion skin, finish the wall at size down to the skin, then cut through
+  the skin at size into the stack. Every move keeps the cutter off the
+  un-notched fence and the bushing.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws), plunges
 beside the stock at the cutting feed, plunges into metal (the outline levels)
@@ -81,7 +82,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ch-rocker-strap-02-hub", (("spot",), ("drill",), ("ream",))),
     (
         "ch-rocker-strap-03-outline",
-        (("length_check",), ("fence_sliver", "outline_rough", "outline_finish", "outline_through")),
+        (
+            ("length_check",),
+            ("fence_sliver", "front_sliver", "outline_rough", "outline_finish", "outline_through"),
+        ),
     ),
 )
 # Every program loads its own first tool (M6, the tool setter): none relies on
@@ -470,7 +474,7 @@ def context(
         )
 
     outline_rpm, outline_feed, outline_flutes = _setting(plan, shop, "outline rough")
-    for name in ("outline finish", "outline through", "fence sliver"):
+    for name in ("outline finish", "outline through", "fence sliver", "front sliver"):
         if _setting(plan, shop, name) != (outline_rpm, outline_feed, outline_flutes):
             raise ValueError(
                 f"'{name}' runs at another setting than 'outline rough': one job, one speed"
@@ -590,6 +594,109 @@ def context(
             for y in _steps(-bw, 0.0, 0.25)
             if math.dist((cx, cy), (x, y)) < top_radius - em_eighth - 0.01
         ]
+
+    # Front sliver (#3938): under the hub the rough slot narrows the front
+    # waste below sliver_width_min_mm (1.58 mm on a 1.500 blank, 1.48 mm on a
+    # 1.496 bar). Across hub_x +/- front_sliver_half_mm concentric rings about
+    # the bottom arc clear it from the through slot's outer edge (2r off the
+    # bottom arc) out past the blank's front edge (-bw), down to the through
+    # depth, before outline_rough runs. Outermost ring first, running the
+    # bottom arc's way (-X to +X, G3, conventional with the part on the left).
+    front_woc = _cut(plan, "front sliver", "radial_woc_mm")
+    if not finish_stock < front_woc <= em_eighth:
+        raise ValueError(
+            f"'front sliver' radial_woc_mm {front_woc} is not between the finish stock and the cutter"
+        )
+    _front_step, front_sliver_levels = _levels(
+        top4, through, _cut(plan, "front sliver", "axial_doc_mm")
+    )
+    bcx, bcy = xy(bottom["arc_centre"])
+    bottom_radius = math.dist((bcx, bcy), xy(bottom["ends"][0]))
+    if bcy <= 0:
+        raise ValueError("the bottom arc's centre is not on the fence side")
+    front_half = p["front_sliver_half_mm"]
+    fa, fb = hub_x - front_half, hub_x + front_half
+    flo, fhi = fa + r, fb - r
+    if not 0 <= fa < flo < fhi < fb <= bl:
+        raise ValueError(
+            f"front sliver X [{fa}, {fb}] is not inside the blank, a cutter wide"
+        )
+    # Outside the front-sliver span the front waste stays at least
+    # sliver_width_min_mm wide (even on a bar .004 under nominal width).
+    bw_min = bw - 0.004 * IN
+    for x in _steps(0.0, bl, 0.5):
+        if flo <= x <= fhi:
+            continue
+        edge = min(
+            (
+                y - math.sqrt(reach**2 - (sx - x) ** 2)
+                for sx, y in samples
+                if abs(sx - x) < reach
+            ),
+            default=0.0,
+        )
+        if bw_min + edge < strip_min:
+            raise ValueError(
+                f"at X {x:.2f}, outside the front-sliver window, the rough slot leaves a {bw_min + edge:.3f} mm strip against the front edge on a narrow bar (< sliver_width_min_mm {strip_min})"
+            )
+    # Conservative bond area of one front-waste half strictly under bottom_arc,
+    # outside the front-sliver window (symmetric left and right halves).
+    bot_left_x = xy(bottom["ends"][0])[0]
+    if bot_left_x >= fa:
+        raise ValueError(
+            f"front sliver left edge X {fa:.2f} reaches past bottom_arc end X {bot_left_x:.2f}"
+        )
+    n_area = 400
+    dx_area = (fa - bot_left_x) / n_area
+    half_area = sum(
+        max(
+            0.0,
+            bw
+            + (
+                bcy
+                - math.sqrt(
+                    (bottom_radius + reach) ** 2
+                    - (bot_left_x + (k + 0.5) * dx_area - bcx) ** 2
+                )
+            ),
+        )
+        * dx_area
+        for k in range(n_area)
+    )
+    if not math.isclose(p["front_waste_half_area_mm2"], half_area, abs_tol=1.0):
+        raise ValueError(
+            f"process.front_waste_half_area_mm2 {p['front_waste_half_area_mm2']:g}, recipe computes {half_area:.1f}"
+        )
+    high_x = flo if abs(flo - bcx) >= abs(fhi - bcx) else fhi
+    front_rings = []
+    for k in itertools.count(1):
+        rho = bottom_radius + (r + k * front_woc)
+        if k * front_woc > bw:
+            raise ValueError("the front-sliver rings never reach the front edge")
+        # Stop when this ring's outer edge clears -bw even at the ends of the span.
+        front_rings.append((rho, flo, fhi))
+        if bcy - math.sqrt(rho**2 - (high_x - bcx) ** 2) - r <= -bw:
+            break
+    front_gcode: list[str] = []
+    for z in front_sliver_levels:
+        for rho, x0, x1 in reversed(front_rings):
+            y0 = bcy - math.sqrt(rho**2 - (x0 - bcx) ** 2)
+            y1 = bcy - math.sqrt(rho**2 - (x1 - bcx) ** 2)
+            front_gcode += [
+                f"G0 Z{clear4:.4f}",
+                f"G0 X{x0:.4f} Y{y0:.4f}",
+                f"G0 Z{top4 + SAFE_MM:.4f}",
+                f"G1 Z{z:.4f} F{{plunge}}",
+                f"G3 X{x1:.4f} Y{y1:.4f} I{bcx - x0:.4f} J{bcy - y0:.4f} F{{feed}}",
+            ]
+    front_gcode.append(f"G0 Z{clear4:.4f}")
+    clearing.append({"x": [flo - 0.01, fhi + 0.01], "levels": front_sliver_levels})
+    cleared += [
+        [x, y]
+        for x in _steps(flo, fhi, 0.5)
+        for y in _steps(-bw, 0.0, 0.25)
+        if math.dist((bcx, bcy), (x, y)) > bottom_radius + em_eighth + 0.01
+    ]
 
     # Keep-outs: the fence (Y0 to its width, up to its height) but for the
     # notches, the notches' back walls and floors, and the bushing.
@@ -811,7 +918,7 @@ def context(
             "rough": {"step": rough_step, "levels": rough_levels},
             "finish": {"step": finish_step, "levels": finish_levels},
             "through": {"step": through_step, "levels": through_levels},
-            "sliver": {"gcode": sliver_gcode, "clearing": clearing, "cleared": cleared},
+            "sliver": {"gcode": sliver_gcode, "front_gcode": front_gcode, "clearing": clearing, "cleared": cleared},
             "fixtures": fixtures,
             "bushing": bushing,
             "length_check_at": [cx, cy],
@@ -1113,6 +1220,9 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
     otc = tool("em-eighth", ol["rpm"], ol["feed"], ol["plunge"], ol["dia"], flutes=3)
     ops["fence_sliver"] = rt.custom(
         outline_job, otc, "fence sliver", ol["sliver"]["gcode"]
+    )
+    ops["front_sliver"] = rt.custom(
+        outline_job, otc, "front sliver", ol["sliver"]["front_gcode"]
     )
     perimeter = rt.top_face(rt.model(outline_job), top4)
     heights = {

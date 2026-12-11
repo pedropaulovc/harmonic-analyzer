@@ -1,0 +1,71 @@
+"""The rocker strap's CAM recipe agrees with its model, plan and sliver guards."""
+
+from __future__ import annotations
+
+import copy
+import tomllib
+
+import pytest
+
+import _cam_programs
+import _process_plans
+import export_features
+
+STEM = "ch_rocker_strap"
+SHOP = _process_plans.load_shop()
+PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
+RECIPE = _cam_programs.load_recipe(STEM)
+FEATURES = export_features.requirement_manifest(STEM)
+
+
+def _context(plan: dict | None = None) -> dict:
+    return RECIPE.context(FEATURES, plan or PLAN, SHOP, "strap.step")
+
+
+def test_front_sliver_splits_the_front_ligament_before_outline_rough() -> None:
+    """#3938: under the hub outline_rough narrows the front waste to 1.58 mm
+    (1.48 mm on a 1.496 bar), below sliver_width_min_mm (2.5 mm). front_sliver
+    clears that span before outline_rough in conventional G3 passes (-X to +X),
+    leaving two front-waste halves each >= 2.5 mm wide; Setup 3 brings the CA
+    bead to 1/8 in inside the front edge and checks each half's bond area."""
+    ctx = _context()
+    ol = ctx["outline"]
+    outline_prog = dict(RECIPE.PROGRAMS)["ch-rocker-strap-03-outline"]
+    cut_ops = outline_prog[1]
+    assert cut_ops.index("fence_sliver") < cut_ops.index("front_sliver") < cut_ops.index("outline_rough")
+
+    front_lines = ol["sliver"]["front_gcode"]
+    g3_lines = [line for line in front_lines if line.startswith("G3 ")]
+    assert len(g3_lines) == len(ol["sliver"]["clearing"][-1]["levels"]) == 3
+    # Clearing covers both fence notches plus the front sliver window.
+    assert len(ol["sliver"]["clearing"]) == 3
+    hub_x = PLAN["parameters"]["hub_x_mm"]
+    front_clear = ol["sliver"]["clearing"][-1]
+    assert front_clear["x"][0] < hub_x < front_clear["x"][1]
+    # Cleared points include the front-waste ligament directly under the hub.
+    assert any(abs(x - hub_x) < 1.0 and y < -36.5 for x, y in ol["sliver"]["cleared"])
+
+    # Setup 3 CA bead reaches 1/8 inside the front edge, and the bond check
+    # uses each remaining front-waste half rather than the unsplit strip.
+    setup3 = PLAN["setups"][2]
+    ca_step = setup3["operations"][5]["steps"][0]["text"]
+    assert "1/8 inside the front edge" in ca_step
+    pieces = setup3["operations"][-1]["beam"]["bond"]["pieces"]
+    front_piece = next(p for p in pieces if "front waste" in p["name"])
+    assert front_piece["area_mm2"] == "{{process.front_waste_half_area_mm2}}"
+
+
+@pytest.mark.parametrize(
+    ("changes", "detail"),
+    [
+        ({"front_sliver_half_mm": 35.0}, "sliver_width_min_mm"),
+        ({"front_waste_half_area_mm2": 900.0}, "front_waste_half_area_mm2"),
+    ],
+)
+def test_front_sliver_guards_refuse_thin_strip_or_stale_bond_area(
+    changes: dict[str, float], detail: str
+) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"].update(changes)
+    with pytest.raises(ValueError, match=detail):
+        _context(plan)

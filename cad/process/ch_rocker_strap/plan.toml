@@ -105,7 +105,8 @@ face_stepover_mm = 5.588
 # the front edge. The hub is centred along the blank and 1.000 in from the
 # fence, not centred across: the outline slot then leaves 0.53 mm of blank at
 # the fence under the strap's tips (milled away, see the fence notches) and
-# 1.58 mm at the front edge under the hub.
+# 1.58 mm at the front edge under the hub (milled away before the outline, see
+# front_sliver_half_mm).
 hub_x_mm = 152.4
 hub_y_mm = 25.4
 # Edge clamps for the faces and the hub hole, X from the end stop: 1.00, 4.25,
@@ -307,6 +308,15 @@ fence_notch_outer_mm = 150.0
 # and checked by cam.py against the posted paths, not by prechips.
 fence_notch_depth_mm = 4.0
 fence_notch_floor_z_mm = 0.0
+# Front sliver (#3938): under the hub the rough slot reaches Y -1.438, leaving
+# a 1.58 mm (.062 in) front-waste ligament on a 1.500 blank (1.48 mm on a 1.496
+# bar), under sliver_width_min_mm across X 4.39-7.61 in. front_sliver mills
+# that strip away across hub_x +/- front_sliver_half_mm (X 4.25-7.75 in) before
+# outline_rough, leaving at least 2.79 mm (2.68 mm on a 1.496 bar) on each
+# remaining front-waste half. front_waste_half_area_mm2 is the conservative
+# bond area of one half strictly under bottom_arc (checked by cam.py).
+front_sliver_half_mm = 44.45
+front_waste_half_area_mm2 = 598.1
 # Hub hole: spot Ø.125 at the top with the 60° centre drill.
 spot_dia_mm = 3.175
 spot_point_deg = 60
@@ -681,7 +691,7 @@ steps = [
 # 10 seconds: one op.
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "GH1200 thick CA (1500 cps) on the plate's tape: a zigzag bead about 1/16 wide, lines about 3/4 apart, 1/4 inside the blank's place, clear of the counterbore, about 20 in in all; none on bare metal." },
+  { kind = "action", text = "GH1200 thick CA (1500 cps) on the plate's tape: a zigzag bead about 1/16 wide, lines about 3/4 apart, 1/8 inside the front edge and 1/4 inside the other edges, clear of the counterbore, about 20 in in all; none on bare metal." },
   { kind = "action", text = "Mist Starbond accelerator on the blank's tape (the face with no glue), two or three sprays." },
   { kind = "action", text = "Within about 10 seconds: lower the blank face 1 down, the FENCE edge on the fence and the end mark on the end stop, as in Setup 2. The glue grabs at once: no sliding after." },
 ]
@@ -734,11 +744,12 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, no stop. Fence sliver: clears the thin strip between outline and fence inside both fence notches (levels ≤ {{process.fence_sliver_step_mm:in.3dot}}) before the outline cuts."
+instruction = "Same file, no stop. Sliver clears: clears the thin strips at the fence inside both fence notches and at the front edge under the hub (levels ≤ {{process.fence_sliver_step_mm:in.3dot}}) before the outline cuts."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 fluid = "mill"
 milling_cuts = [
   { name = "fence sliver", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{process.fence_sliver_step_mm}}", radial_woc_mm = "{{process.outline_cutter_dia_mm}}", stations_mm = "{{cad.fence_notch_x_mm}}" },
+  { name = "front sliver", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{process.fence_sliver_step_mm}}", radial_woc_mm = "{{process.outline_cutter_dia_mm}}", stations_mm = "{{process.hub_x_mm}}" },
 ]
 
 # Outline rough, finish and through share the separated-pieces bond check and
@@ -751,7 +762,7 @@ sizing = "other"
 instruction = "Same file, no stop. Outline: rough slot {{process.outline_finish_stock_mm:in.3dot}} outside edge (levels ≤ {{process.outline_rough_step_mm:in.3dot}}) down to {{process.outline_skin_mm:in.3dot}} skin, finish wall at size, then cut skin through into tape stack above the plate. First blank: watch the first level pass outside the washer."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 fluid = "mill"
-beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_screw_x_mm}}", rests_on = "block" }, { kind = "jack", station_mm = "{{process.jack_x_mm}}", rests_on = "table" }], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }
+beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_screw_x_mm}}", rests_on = "block" }, { kind = "jack", station_mm = "{{process.jack_x_mm}}", rests_on = "table" }], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste (each half)", kind = "waste", area_mm2 = "{{process.front_waste_half_area_mm2}}" }] } }
 milling_cuts = [
   { name = "outline rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_rough_step_mm}}", radial_woc_mm = "{{process.outline_cutter_dia_mm}}", traverse_mm = "{{cad.outline_x_mm}}" },
   { name = "outline finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{cad.outline_wall_depth_mm}}", radial_woc_mm = "{{process.outline_finish_stock_mm}}", traverse_mm = "{{cad.part_x_mm}}" },
