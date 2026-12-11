@@ -91,9 +91,10 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped register; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' length (6 in, shop-equipment fixtures.parallels-lms-1232),
+# centred along the jaws under the body.
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # The vise jaws' height above the seat the parallels stand on (the shop's
 # workholding.vise-pm-6 jaw_height_mm, 1.7695 in): the plan repeats it.
 VISE_JAW_HEIGHT_MM = 44.9453

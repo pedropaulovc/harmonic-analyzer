@@ -154,8 +154,10 @@ overall_aim_max_in = 2.985
 overall_aim_min_mm = 75.565
 overall_aim_max_mm = 75.819
 grip_stickout_mm = 6.35
-# Setup 4 (mill, shop workholding.vise-pm-6, fixtures.parallels-lms-6745):
-# one 1 in parallel on edge under the grip, centred between the jaws.
+# Setup 4 (mill, shop workholding.vise-pm-6, fixtures.parallels-lms-1232,
+# 1/8 in thick, 6 in long): one 1 in parallel on edge under the grip,
+# centred between the jaws and along them (its ends 1/8 inside the jaws'
+# sides; the neck, seat and thread over it in air, under the grip's radius).
 parallel_height_mm = 25.4
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
@@ -541,7 +543,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise. One 1 in parallel of the 1/8 thick set on edge, centred between the jaws; the arbor on it along the jaws, the grip end to the LEFT and the Ø.61 grip centred along the jaws: the grip end {{process.grip_inset_mm:in.2dot}} in from their left side (rule). The jaws grip the grip only; the neck, seat and thread lie between them clear of them."
+holding = "The PM 6 in vise. One 1 in parallel (1/8 in thick, 6 in long) on edge, centred between the jaws and along them, its ends about 1/8 in inside the jaws' sides; the arbor on it along the jaws, the grip end to the LEFT and the Ø.61 grip centred along the jaws: the grip end {{process.grip_inset_mm:in.2dot}} in from their left side (rule). The jaws grip the grip only; the neck, seat and thread lie between them clear of them."
 zero = { offset = "`G54`", x = "the thread end (Setup 2's Z0), +X toward it", y = "the arbor's axis, +Y toward the fixed jaw", z = "the seat's top over the axis" }
 datum = "Programs dt-cone-gear-tl-keyed-arbor-01-flat to -08-walls-0630 (`cam:dt_cone_gear_tl_keyed_arbor`). 01 and 02 start with an `M6` for their end mill; the walls programs run on 02's."
 diagram = { file = "diagrams/flat.svg", alt = "dt-cone-gear-tl-keyed-arbor-01-flat T1, to scale: from above, the arbor between the vise jaws, its grip centred in them; from the front, on the 1 in parallel, the 1/4 end mill at the witness flat's plane over the grip, come down over the neck." }

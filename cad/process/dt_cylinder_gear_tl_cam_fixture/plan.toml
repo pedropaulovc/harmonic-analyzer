@@ -114,10 +114,11 @@ s3_turn_in = 0.5
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
-# A 1 in parallel, 1/8 in thick, along each jaw (fixtures.parallels-lms-6745,
-# 4 in long): the body's back face on their tops, the stub hole running out
-# into the gap between them. The front face (Z0) over the jaw tops: the
-# 1 in parallel plus the 1.000 body less the 1.7695 jaw; cam.py recomputes it.
+# A 1 in parallel, 1/8 in thick, along each jaw (fixtures.parallels-lms-1232,
+# 6 in long, centred along the jaws): the body's back face on their tops,
+# the stub hole running out into the gap between them. The front face (Z0)
+# over the jaw tops: the 1 in parallel plus the 1.000 body less the 1.7695
+# jaw; cam.py recomputes it.
 parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
 front_over_jaws_mm = 5.8547

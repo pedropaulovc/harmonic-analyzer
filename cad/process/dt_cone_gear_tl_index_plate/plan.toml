@@ -83,8 +83,8 @@ spoil_thickness_mm = 12.7
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
-parallel_height_mm = 25.4        # 1 in parallels (shop-equipment fixtures.parallels-lms-6745).
-parallel_thickness_mm = 3.175    # Their 1/8 in thickness (as dt_arbor_pedestal states for the set).
+parallel_height_mm = 25.4        # 1 in parallels (shop-equipment fixtures.parallels-lms-1232, 6 in long).
+parallel_thickness_mm = 3.175    # Their 1/8 in thickness (the same record).
 # Parallels and spoil plate: the blank's underside above the vise bed.
 support_height_mm = 38.1
 # The jaw tops above the spoil plate's top (the Y touch's room) and above
@@ -254,7 +254,7 @@ uses = ["probe", "telescoping"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred. The blank on the spoil plate, its as-supplied 5 in edges in the jaws, centred along them: the jaws grip the blank alone, their tops {{process.jaw_top_over_blank_min_mm:in.3dot}}–{{process.jaw_top_over_blank_max_mm:in.3dot}} above its top."
+holding = "Two 1 in parallels (6 in long) on the vise bed, one against each jaw, centred along them; the spoil plate on them, its 6 in along the jaws, centred, on the parallels' whole length. The blank on the spoil plate, its as-supplied 5 in edges in the jaws, centred along them: the jaws grip the blank alone, their tops {{process.jaw_top_over_blank_min_mm:in.3dot}}–{{process.jaw_top_over_blank_max_mm:in.3dot}} above its top."
 zero = { offset = "`G54`", x = "the blank's left end", y = "the fixed jaw's face; +Y toward the fixed jaw", z = "the blank's top (the front face)" }
 datum = "Programs dt-cone-gear-tl-index-plate-01-plate (T1–T4) and -03-outline (T4); -02-bore-spring only on a small bore. The plate's centre: X{{process.centre_x_mm:in.4dot}} Y{{process.centre_y_mm:in.4dot}}."
 diagram = { file = "diagrams/setup.svg", alt = "Plan, fixed jaw at the top: the blank in the vise on the spoil plate (hidden, narrower), the plate's outline and its holes, the #31 drill at the first hole of the 57-hole circle. Section across the jaws through the plate's centre: the parallels against the jaws, the spoil plate on them, the blank on it gripped by the jaws, the #31 drill to scale entering its spot." }
