@@ -156,6 +156,87 @@ find the current model and configuration.
 Historical plans stay unchanged as provenance, but their opening notice must say
 that they are not current status or schedule and must link to the project.
 
+### Issue priorities and labels (every new issue)
+
+Every new GitHub issue must be labeled at creation time (never open an unlabeled
+issue). `P1`/`P2`/`P3` labels record issue-level triage severity (while the
+project board sequences portfolio priority and target dates); judge priority by
+real impact on building and shipping the machine — not by copying a reviewer's
+tag (`Codjiflo P3`, `non-gating`, `machinist review FIX`) verbatim.
+
+#### Priority bar (`P1` / `P2` / `P3`)
+
+- **`P1` — Must have:** cannot safely cut, build, assemble, verify, or ship
+  without fixing it.
+  - Real physical safety or machine-crash hazards: spindle left on during a
+    hands-in, vise-open, or MDI step on the NoSpindle PM-30MV; real probe,
+    cutter, vise-jaw, or tailstock collisions; unmeasured machine travel or
+    home-switch limits needed before cutting.
+  - Real part-scrapping or impossible-to-make defects a machinist would not
+    trivially catch: wrong purchased SKU/size/alloy, cuts in a measured chatter
+    zone, broken workholding or bonding sequence, missing required tooling or
+    stock, truly unmachinable geometry, or hard drawing-vs-traveler/assembly
+    numerical contradictions.
+  - Broken toolchain or hard launch blockers: `doit` silently skipping tasks,
+    SolidWorks COM seat crashes/wedges, SolidWorks export bugs corrupting
+    printed dimensions, or legal/external release blockers.
+- **`P2` — Should have:** real, practical defect or deliverable worth doing
+  even though it does not immediately crash a machine or scrap a part — real
+  machining, DFM, tolerance, or drawing issues a machinist genuinely cares
+  about; dechatter cutting tests; part manufacturing tasks; missing shop
+  equipment/inventory records; real build, farm, cache, or test bugs; and real
+  `book/`, `web/`, `kickstarter/`, or `logbook/` work.
+- **`P3` — Nice to have:** optional polish, cleanup, and pedantic validation
+  theater — stale comments, docstrings, or SVG alt text; dead code or unused
+  constants; cosmetic SVG/diagram/spacing nits; `re-key-window` cosmetics;
+  automated review rule-lawyering (layout-audit spacing, form-2/form-3 or
+  necessity-register wording bureaucracy when a machinist can already read and
+  make the part); off-the-shelf hardware, Class ZZ pin, unfailing tap-wrench
+  headroom, or loose-cut feeler theater (see `#4408`–`#4418`); speculative
+  sub-thousandth worst-case stacks on a qty-1 hand-fitted machine; and obvious
+  bench hand-holding.
+  - Only keep or open a `P3` when it is cheap to fix and prevents accrual into a
+    `P1`/`P2` (for example, a safety/crash regression guard, a live shop trap,
+    or compounding drift in shared tooling/specs); avoid filing pure pedantry.
+- Omit `P1`/`P2`/`P3` only on umbrella `kind:tracker` issues.
+
+#### Labels to apply to every new issue
+
+1. **Priority (exactly one, unless `kind:tracker`):** `P1`, `P2`, or `P3`.
+2. **Kind or workstream area (at least one; combine when dual-nature):**
+   - CAD / engineering (`kind:*`): `kind:process` (travelers, CAM/NC, stock,
+     shop inventory, purchasing), `kind:drawing` (sheets, annotations,
+     templates, `ASSEMBLY.md`), `kind:geometry` (solid model shape, features,
+     fit-up, kinematics), `kind:tolerance` (bands, stacks, error budgets,
+     `cad/config/checks`), `kind:dfm` (makeability, metrology, assembly
+     feasibility), `kind:tooling` (required whenever any `*-tl-*` fixture/jig
+     part or kit assembly is in scope), `kind:build` (`doit`, farm, cache,
+     telemetry, tests, release, review pipeline), `kind:code-health` (refactors,
+     dead code, stale comments), `kind:docs` (CAD repo docs), `kind:dechatter`
+     (cutting-test sessions/results), `kind:tracker` (umbrella checklists).
+   - Non-CAD workstreams (`area:*`): `area:book`, `area:logbook`, `area:web`,
+     `area:kickstarter`, `area:ai-story`.
+   - Use `kind:*` rather than generic `bug` / `enhancement`.
+3. **CAD scope (when targeting 1–5 specific parts or assemblies):** canonical
+   dashed stems `part:<stem>` (from `cad/config/parts/<stem>.yaml`) and/or
+   `assembly:<stem>` (from `cad/config/assemblies/<stem>.yaml`). If a current
+   registry part or assembly lacks a label, create it (`CAD scope: part:<stem>`,
+   `#1D76DB`; `CAD scope: assembly:<stem>`, `#5319E7`). Omit `part:*` on
+   fleet-wide issues.
+4. **Subsystem (always derived from scope, or added directly on subsystem-wide
+   issues):** add `subsystem:<xx>` (`ch`, `dt`, `fr`, `ha`, `mg`, `ms`, `pd`,
+   `pn`, `sh`, `sm`) for every `part:<xx>-*` and `assembly:<xx>-*` label on the
+   issue.
+5. **Special / orthogonal labels (only when directly warranted):**
+   `needs:owner` (blocked on an owner decision, ruling, or physical shop
+   measurement — not merely citing a past ruling), `blocker` (confirmed
+   manufacturing/traveler/drawing blocker that must be fixed before cutting),
+   `re-key-window` (explicitly deferred to batch with the next COM re-key
+   window), `crash margin` (cutter-to-fixture or jaw clearance below safe
+   margin), `solidworks-pool` (SolidWorks farm/pool worker, transport, or
+   dispatch correctness), `machinist-review` / `machinist-review-evals`
+   (drawings awaiting machinist review, or blind-review eval cases).
+
 ## Clone with submodules
 
 This repo has submodules (e.g. `references`). Always clone recursively so they
@@ -225,8 +306,11 @@ Two GitHub Actions workflows run on Windows; both are advisory for now, and a re
    returned a verdict. A failed, rejected or still-pending request does not use
    up a round, and it does not count toward the exemption. After the second
    completed round, fix any P0/P1 finding and request another review only to
-   clear P0/P1s. Log every remaining P2/P3 finding as a GitHub issue in this
-   repository, link the issue from its review thread and resolve the thread.
+   clear P0/P1s. Log every remaining P2/P3 finding that clears the bar under
+   *Issue priorities and labels* above as a labeled GitHub issue in this
+   repository, link the issue from its review thread and resolve the thread
+   (for pure pedantry that would be closed as `P3`, note why on the thread and
+   resolve it without opening an issue).
    Those findings no longer block the merge. Open P0/P1 findings always block.
    The other gates still apply to the final head.
 3. **Visual inspection of renders:** do an eye pass over the rendered PNGs of
