@@ -301,59 +301,58 @@ def test_setup_7_steady_rest_and_follow_rest_geometry():
             elif op.get("speed_kind") == "spindle":
                 unscreened_spindle_ops[op_num] = op.get("tool", "")
 
-    for stage7a_op in (430, 480, 490, 500):
+    for stage7a_op in (330, 380, 390):
         sup = screened_ops[stage7a_op]["turning_support"]
         assert sup["kind"] == "tailstock"
         assert sup["centre_z_mm"] == pytest.approx(steady_mm, abs=1e-3)
 
-    # Stage 7a shoulder alignment: Op 430 clears above-neck Ø.420 to Z+.410; sub-Ø.420 cuts
-    # (Ops 430, 480, 490) stop .010 short at Z+.420, matching Op 500's .010 facing step.
+    # Stage 7a shoulder alignment: Op 330 clears above-neck Ø.420 to Z+.410; sub-Ø.420 cuts
+    # (Ops 330, 380) stop .010 short at Z+.420, matching Op 390's .010 facing step.
     neck_mm = f["neck"]["length_nominal"]
-    assert screened_ops[430]["turning_cuts"][0]["end_z_mm"] == pytest.approx(neck_mm, abs=1e-3)
+    assert screened_ops[330]["turning_cuts"][0]["end_z_mm"] == pytest.approx(neck_mm, abs=1e-3)
     for sub_neck_cut in (
-        screened_ops[430]["turning_cuts"][1],
-        screened_ops[480]["turning_cuts"][0],
-        screened_ops[490]["turning_cuts"][0],
+        screened_ops[330]["turning_cuts"][1],
+        screened_ops[380]["turning_cuts"][0],
+        screened_ops[380]["turning_cuts"][1],
     ):
         assert sub_neck_cut["end_z_mm"] == pytest.approx(neck_mm + 0.01 * IN, abs=1e-3)
-    assert screened_ops[500]["turning_cuts"][0]["max_axial_doc_mm"] == pytest.approx(
+    assert screened_ops[390]["turning_cuts"][0]["max_axial_doc_mm"] == pytest.approx(
         0.01 * IN, abs=1e-3
     )
 
-    # Ops 520-540 inherit trailing support and include the finished Stage 7a stub in minimum_diameter_mm.
+    # Ops 410-420 inherit trailing support and include the finished Stage 7a stub in minimum_diameter_mm.
     shaft_min_mm = f["shaft"]["dia"][0]
-    for op_id in (520, 530, 540):
+    for op_id in (410, 420):
         assert "turning_support" not in screened_ops[op_id]
         for cut in screened_ops[op_id]["turning_cuts"]:
             assert cut["minimum_diameter_mm"] <= shaft_min_mm + 1e-4
 
-    # Mid-shaft & back-crown leading-follower ops (570, 590, 620, 640, 650, 670, 690):
+    # Mid-shaft & back-crown leading-follower ops (450, 470, 480, 490, 500, 510, 530):
     # L <= .50 in, never crossing Z+1.00.
     lead_mm = p["rest_lead_max_in"] * IN
-    for op_id in (570, 590, 620, 640, 650, 670, 690):
+    for op_id in (450, 470, 480, 490, 500, 510, 530):
         sup = screened_ops[op_id]["turning_support"]
         assert sup["kind"] == "follower" and sup["side"] == "leading"
         assert sup["offset_mm"] + sup["pad_width_mm"] / 2 == pytest.approx(lead_mm, abs=1e-3)
         assert sup["disengage_z_mm"] - lead_mm >= joint_mm - 1e-3
 
-    # Op 670 relief rework disengages its leading follower strictly clear of the Z+4.20 step-up.
-    sup670 = screened_ops[670]["turning_support"]
-    assert sup670["disengage_z_mm"] - lead_mm > f["bond_relief"]["station_nominal"] + 1.0
+    # Op 510 relief rework disengages its leading follower strictly clear of the Z+4.20 step-up.
+    sup510 = screened_ops[510]["turning_support"]
+    assert sup510["disengage_z_mm"] - lead_mm > f["bond_relief"]["station_nominal"] + 1.0
 
-    # Op 690 back crown steps run shallowest-first (descending Z) and screen worst-case first-step depth.
+    # Op 530 back crown steps run shallowest-first (descending Z) and screen worst-case first-step depth.
     steps = _crown_steps(plan)
     assert [z for z, _ in steps] == sorted((z for z, _ in steps), reverse=True)
     first_step_max_mm = max_back_apex_mm - steps[0][0] * IN
-    assert screened_ops[690]["turning_cuts"][0]["max_axial_doc_mm"] >= first_step_max_mm - 1e-3
+    assert screened_ops[530]["turning_cuts"][0]["max_axial_doc_mm"] >= first_step_max_mm - 1e-3
 
     # Zero turning or facing spindle ops remain at cut_kind = "other": only centre-drilling
-    # (Op 60) and lathe-file ops (Ops 360, 410, 700, 710, 740).
+    # (Op 50) and lathe-file ops (Ops 280, 310, 540, 560).
     assert unscreened_spindle_ops == {
-        60: "centre-1",
-        360: "lathe-file",
-        410: "lathe-file",
-        700: "lathe-file",
-        710: "lathe-file",
-        740: "lathe-file",
+        50: "centre-1",
+        280: "lathe-file",
+        310: "lathe-file",
+        540: "lathe-file",
+        560: "lathe-file",
     }
 

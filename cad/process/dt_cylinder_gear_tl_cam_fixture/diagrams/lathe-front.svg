@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 80 px/in: the slice turned round, .40 (s3_grip_in) of the Ø3.25 back length (cad.register_dia_mm, Op 30's .55) in the jaws, the raw Ø4 ring out, the slice 1.15 thick as Setup 2 left it; the AR schematic facing the sawn front face to Z0, 1.000 from the back face. Hatched: what it takes off (L - 1.000, about .15 drawn). Chuck body (drawn short) and jaws schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Setup 3, Op 60: the AR faces the front face to Z0, the gear's seat (to scale, 80 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 40: the AR faces the front face to Z0, the gear's seat (to scale, 80 px/in)</text>
   <path class="fixture-vise" d="M130 50L200 50L200 410L193 407L186 410L179 407L172 410L165 407L158 410L151 407L144 410L137 407L130 410L130 50Z"/>
   <rect class="clamp" x="200" y="64" width="40" height="36"/>
   <rect class="clamp" x="200" y="360" width="40" height="36"/>
@@ -17,7 +17,7 @@
   <line class="leader" x1="418" y1="112" x2="294" y2="130"/>
   <circle class="leader-dot" cx="294" cy="130" r="2"/>
   <text class="label" x="420" y="200">the raw Ø4 ring, out of the jaws:</text>
-  <text class="label" x="420" y="216">Op 70 turns it to the register</text>
+  <text class="label" x="420" y="216">Op 50 turns it to the register</text>
   <line class="leader" x1="418" y1="212" x2="268" y2="84"/>
   <circle class="leader-dot" cx="268" cy="84" r="2"/>
   <text class="label" x="420" y="400">AR facing toward the axis</text>

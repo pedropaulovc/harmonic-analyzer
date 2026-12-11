@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Left, from the side, cut through the washer's axis, to scale at 400 px/in: Ø.470 (cad.outer_dia_mm) is 188 px, the #9 hole Ø.196 (cad.bore_dia_mm) 78.4 px, and the parted thickness .049 (cad.part_off_in: .045 plus the .004 lapping allowance) 19.6 px; the surface plate, the strip's thickness and the tape are schematic there. Right, from above, at 100 px/in: the washer Ø47 px with its hole Ø19.6 px, the strip its 2 in roll width (sanding-roll-220, McMaster 4687A223), 200 px; the plate and the strip's length are schematic (no size on record). The figure-8 is the path the washer's centre is rubbed along, the washer drawn at one place on it. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 2, Op 70: the head face lapped flat on the 220 strip (plate and tape schematic)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 60: the head face lapped flat on the 220 strip (plate and tape schematic)</text>
   <text class="label" x="40" y="54">From the side, cut through the axis (400 px/in)</text>
   <text class="label" x="440" y="54">From above (100 px/in)</text>
   <!-- Side view -->
@@ -17,7 +17,7 @@
   <line class="arrow" x1="220" y1="120" x2="220" y2="219"/>
   <text class="label" x="232" y="118">a fingertip pressing on its middle</text>
   <text class="label" x="40" y="160">the washer: bearing face up,</text>
-  <text class="label" x="40" y="176">head face (parted in Op 60) down</text>
+  <text class="label" x="40" y="176">head face (parted in Op 50) down</text>
   <line class="leader" x1="120" y1="180" x2="150" y2="225"/>
   <circle class="leader-dot" cx="150" cy="225" r="2"/>
   <text class="label" x="40" y="346">surface plate</text>

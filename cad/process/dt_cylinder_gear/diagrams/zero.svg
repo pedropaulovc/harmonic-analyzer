@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from the tail end along -X, to scale at 48 px/in: the gang's rim (Ø2.536) and boss on the BS-0's axis 3.937 over the table (the head schematic); the 4.000 gauge block standing on end on the table, its .35 side along Y, its face toward the operator at Y-3.175 and its middle at Y-3.00 in the probing frame (Y0 the axis); the 3D probe's ball (Ø.110) on its top. The probe's body (Ø1.915, 2.0 over the ball) is drawn as its stem only. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 5, Op 230: the probe on the gauge block's top, Zb (to scale, 48 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 220: the probe on the gauge block's top, Zb (to scale, 48 px/in)</text>
   <rect class="fixture-table" x="10" y="330" width="740" height="20"/>
   <line class="centre-line" x1="210.8" y1="141.0" x2="556.4" y2="141.0"/>
   <circle class="part-kept" cx="470" cy="141.02" r="60.86"/>

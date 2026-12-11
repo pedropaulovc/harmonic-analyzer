@@ -45,7 +45,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Faces", "Bearing face: the bar end faced in Op 10; it goes down on the gear's cam face. Head face: the end parted in Op 60 and lapped in Op 70; the clamp screw's head bears on it."],
+  ["Faces", "Bearing face: the bar end faced in Op 10; it goes down on the gear's cam face. Head face: the end parted in Op 50 and lapped in Op 60; the clamp screw's head bears on it."],
 ]
 
 [cad]
@@ -158,12 +158,8 @@ instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run
 settings = "lathe-ar-4140-ht"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, calipers."
+inspection = "Outside Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, calipers. Over: another finish pass. Under: part off as scrap, pull bar out to {{cad.stickout_in:.2dot}} in and restart at Op 10."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Outside over {{cad.outer_dia_max_in:.2dot}} in Op 20: take another finish pass and read it again. Under {{cad.outer_dia_min_in:.2dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -216,11 +212,8 @@ tool = "roll"
 drilling = "none"
 sizing = "other"
 instruction = "Rub the head face on the strip in figure-8 strokes, the pressure light and even, turning the washer a quarter turn every ten strokes, until no parting mark is left anywhere on it. Read it with the calipers at four places round the rim."
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at every place, calipers. Over: more strokes, then read again."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at every place, calipers. Over: more strokes, then read again. Under: scrap; restart from Setup 1, bar pulled out to {{cad.stickout_in:.2dot}} in."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "Under {{cad.length_min_in:.3dot}} in Op 70: scrap it; make another from Setup 1, the bar pulled out to {{cad.stickout_in:.2dot}} in again."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -236,4 +229,4 @@ inspection = "It does not rock on either face; no burr stands proud of either fa
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Rocks in Op 100 with a face down: rub that face on the strip as in Op 70, a few strokes at a time, until it lies still; break its two edges again as in Op 90, read it again (Op 70's band) and check again as in Op 100."
+instruction = "Rocks in Op 80 with a face down: rub that face on the strip as in Op 60, a few strokes at a time, until it lies still; break its two edges again as in Op 70, read it again (Op 60's band) and check again as in Op 80."

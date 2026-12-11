@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -30 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, across the gang, to scale at 110 px/in: a blank's rim (Ø2.536, its teeth not drawn) and boss, the .040 pair (minus and plus) seated in opposite spaces at the top and the bottom, their centres at r 1.253 (inside the tips' circle); the micrometer's anvil and spindle as outlines over them. -->
   <rect class="paper" x="0" y="-30" width="760" height="400"/>
-  <text class="title" x="20" y="-10">Setup 5, Op 290: over the .040 pair in spaces 1 and 61 (to scale, 110 px/in, the teeth not drawn)</text>
+  <text class="title" x="20" y="-10">Setup 5, Op 270: over the .040 pair in spaces 1 and 61 (to scale, 110 px/in, the teeth not drawn)</text>
   <circle class="part-kept" cx="300" cy="195" r="139.48"/>
   <circle class="part-rest" cx="300" cy="195" r="105.6"/>
   <circle class="paper" cx="300" cy="195" r="20.68"/>

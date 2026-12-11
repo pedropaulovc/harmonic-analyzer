@@ -196,7 +196,7 @@ tool = "ca-glue"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Thick CA on the plate's tape in a zigzag inside the blank's place, none on bare metal; mist the accelerator on the blank's tape. Within about 10 seconds set the blank on, its punch mark on the dead centre's point, and bring the quill up snug; wait 5 minutes, then withdraw the tailstock."
+instruction = "Thick CA on the plate's tape in a zigzag inside the blank's place, none on bare metal; mist the accelerator on the blank's tape. Within about 10 seconds set the blank on, its punch mark on the dead centre's point, and bring the quill up snug; hold about 30 s, wait 1 minute, then withdraw the tailstock."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -246,7 +246,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If any reading is under {{cad.length_min_in:.3dot}}: scrap it; make another from Setup 1. If any is over {{cad.length_max_in:.3dot}}: the cut is the thickest less .118; if the thinnest less the cut is under {{cad.length_min_in:.3dot}}, scrap it; make another from Setup 1. If not: peel the old tape and CA off the plate; tape and bond the disc as Ops 40–50, the tape cut clear of both V holes and no CA within .1 of them; centre it on the V drill in the tailstock chuck (Op 90) run through it into the plate's hole; press it flat round the drill with a block by hand 1 minute; after 5, back the drill out. Zero the DRO Z on the out face, face to Z minus the cut, then Op 100 again."
+instruction = "If any reading is under {{cad.length_min_in:.3dot}}: scrap it; make another from Setup 1. If any is over {{cad.length_max_in:.3dot}}: the cut is the thickest less .118; if the thinnest less the cut is under {{cad.length_min_in:.3dot}}, scrap it; make another from Setup 1. If not: peel the old tape and CA off the plate; tape and bond the disc as Ops 40–50, the tape cut clear of both V holes and no CA within .1 of them; centre it on the V drill in the tailstock chuck (Op 90) run through it into the plate's hole; press it flat round the drill with a block by hand about 30 s; wait 1 minute, then back the drill out. Zero the DRO Z on the out face, face to Z minus the cut, then Op 100 again."
 
 [[setups]]
 machine_kind = "lathe"
@@ -292,11 +292,9 @@ beam = "other"
 [[setups.operations]]
 speed_kind = "other"
 tool = "file"
+uses = ["pin-gauges"]
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: break both outside edges and both ends of the hole R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-
-[[setups.operations]]
-instruction = "Check the hole with the pin set: the Ø{{cad.bore_dia_min_in:.3dot}} pin enters and the Ø{{cad.bore_dia_max_in:.3dot}} pin does not."
+instruction = "Deburr: break both outside edges and both ends of the hole R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Check the hole with the pin set: the Ø{{cad.bore_dia_min_in:.3dot}} pin enters and the Ø{{cad.bore_dia_max_in:.3dot}} pin does not."
 inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]

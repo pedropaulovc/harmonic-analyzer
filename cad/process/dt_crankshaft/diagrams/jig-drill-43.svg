@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Plan from above, 8 px/mm. The slug in the jig (its journal in the .4385 bore, the 1/8 spacer in the gap behind the spigot, under the journal (hidden), the spigot 3.937 thick), the stub (.867 to the parted end) out toward the headstock. The #43 drill (2.2606 = 18.1 px) in the drill chuck, drill_43_stickout_in 1.63 out (the chuck schematic), 7.000 mm (pin_x_mm) off the stub's axis, its point at Z-.202 (drill_43_tip_in) from the spigot face, full diameter at .175: through the spigot into the gap behind it. The spot drill spots first (not drawn). The second hole the same at the other side; the shaft's holes later the same way. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Op 660: the #43 drill, {{process.pin_x_mm:in.4dot}} off the stub's axis, through the slug's spigot (8 px/mm)</text>
+  <text class="title" x="20" y="22">Op 470: the #43 drill, {{process.pin_x_mm:in.4dot}} off the stub's axis, through the slug's spigot (8 px/mm)</text>
   <line class="centre-line" x1="20" y1="150" x2="740" y2="150"/>
   <rect class="part-kept" x="223.83" y="111.9" width="176.17" height="76.2"/>
   <rect class="part-kept" x="400" y="80" width="31.5" height="140"/>

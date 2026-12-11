@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
   <!-- The finished pin from the side, to scale at 1000 px/in: the shank Ø.0615 nominal (61.5 px) .190 long (cad.shoulder), the tip Ø.0375 (cad.step_tip, 37.5 px), .280 overall (cad.length), both lengths from end A; edge breaks too small to draw. End A at the left. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="22">Setup 5, Op 200: the finished pin, end A at the left (to scale, 1000 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 170: the finished pin, end A at the left (to scale, 1000 px/in)</text>
   <path class="part-kept" d="M140 119.25L330 119.25L330 131.25L420 131.25L420 168.75L330 168.75L330 180.75L140 180.75Z"/>
   <line class="centre-line" x1="110" y1="150" x2="450" y2="150"/>
   <line class="datum" x1="140" y1="90" x2="140" y2="210"/>
