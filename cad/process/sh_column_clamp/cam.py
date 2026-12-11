@@ -171,12 +171,11 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' lengths: upright and the bolted pair on the 4 in set, lying on
-# the 6 in set's 1-1/2 in pair (shop-equipment fixtures.parallels-lms-6745
-# and fixtures.parallels-lms-1232).
+# parallels' length, every setup on the owner's two LittleMachineShop 1232
+# sets (shop-equipment fixtures.parallels-lms-1232: 6 in long, four of each
+# height).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
-LYING_PARALLEL_LENGTH_MM = 6 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The pair bore's shop setting: the Haas chart's slotting record for the
@@ -817,10 +816,7 @@ def _front_context(
         x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
-        span = (
-            mid - LYING_PARALLEL_LENGTH_MM / 2,
-            mid + LYING_PARALLEL_LENGTH_MM / 2,
-        )
+        span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         return [
             _box("moving-jaw parallels", span, (y[0], y[0] + t), 0.0),
             _box("fixed-jaw parallels", span, (y[1] - t, y[1]), 0.0),
@@ -1582,10 +1578,7 @@ def _back_context(
         x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
-        span = (
-            mid - LYING_PARALLEL_LENGTH_MM / 2,
-            mid + LYING_PARALLEL_LENGTH_MM / 2,
-        )
+        span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         return [
             _box("moving-jaw parallels", span, (y[0], y[0] + t), 0.0),
             _box("fixed-jaw parallels", span, (y[1] - t, y[1]), 0.0),
@@ -1618,11 +1611,25 @@ def _back_context(
     keep["outside_face"].append(_stop_rod(p, 0.0, -1, (-height, 0.0)))
     keep["face_off"].append(_stop_rod(p, 0.0, 1, (-height, 0.0), -pre_min))
     drill_keep = keep["outside_face"] + parallels(xr["outside"], (-height, 0.0))
-    pair_mid = width / 2
+    # The bolted pair's N ends stand pair_jaw_inset_mm in from the jaws' left
+    # end, the pair right of the jaws' centre: the back's parallel, stopped
+    # short of the bore, runs left past the jaws' end, and its middle must
+    # stand over the vise bed or it tips off before the pair is on it. The
+    # front's parallel is centred on the jaws.
+    jaw_mid = jaw_w / 2 - p["pair_jaw_inset_mm"]
+    _agree(plan, "vise_pair_inset_mm", -p["pair_jaw_inset_mm"])
+    back_parallel = (
+        bore_x - p["back_parallel_end_mm"] - PARALLEL_LENGTH_MM,
+        bore_x - p["back_parallel_end_mm"],
+    )
+    if (back_parallel[0] + back_parallel[1]) / 2 <= jaw_mid - jaw_w / 2:
+        raise ValueError(
+            "the back's parallel tips off the vise bed: its middle is past the jaws' end"
+        )
     pair_keep = [
         _box(
             "fixed jaw",
-            (pair_mid - jaw_w / 2, pair_mid + jaw_w / 2),
+            (jaw_mid - jaw_w / 2, jaw_mid + jaw_w / 2),
             (pre_min, pre_min + JAW_DEPTH_MM),
             p["vise_jaw_height_mm"] - p["pair_parallel_height_mm"],
         ),
@@ -1637,19 +1644,11 @@ def _back_context(
         ),
         _box(
             "front parallel",
-            (pair_mid - PARALLEL_LENGTH_MM / 2, pair_mid + PARALLEL_LENGTH_MM / 2),
+            (jaw_mid - PARALLEL_LENGTH_MM / 2, jaw_mid + PARALLEL_LENGTH_MM / 2),
             (-front_max, -front_min + t),
             0.0,
         ),
-        _box(
-            "back parallel",
-            (
-                bore_x - p["back_parallel_end_mm"] - PARALLEL_LENGTH_MM,
-                bore_x - p["back_parallel_end_mm"],
-            ),
-            (pre_min - t, pre_max),
-            0.0,
-        ),
+        _box("back parallel", back_parallel, (pre_min - t, pre_max), 0.0),
     ]
 
     tn = numbers

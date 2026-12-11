@@ -10,7 +10,7 @@
 #
 # Route: saw six blanks of 3/4 in square 1018 about 2.0 long. Setups 2-5 cut
 # all six alike: upright on the 5/8 in parallels, face the first end (sh-column-clamp-01-first-end),
-# turn over, face to the 1.890 width (sh-column-clamp-02-length); lying on the 6 in set's
+# turn over, face to the 1.890 width (sh-column-clamp-02-length); lying on two
 # 1-1/2 in parallels, one under each jaw (so every face stands above the
 # jaw tops), face the bottom face B (sh-column-clamp-03-bottom) and, B down, the top to the .630
 # height (sh-column-clamp-04-height). Setup 6, jaws on B and the top, skims the mating face and
@@ -321,13 +321,13 @@ drill_past_mm = 1.0
 # (its 5/64 pilot) = 1.8 in/min. Each half's drill: its own
 # drill_feed_per_min_mm. cam.py posts these.
 spot_feed_per_min_mm = 45.72
-# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-6745 and
-# fixtures.parallels-lms-1232, both 1/8 in thick): upright, a 5/8 in
-# parallel of the 4 in set against each jaw, so the faced end
+# Holding (shop workholding.vise-pm-6; fixtures.parallels-lms-1232, the
+# owner's two LittleMachineShop 1232 sets: 1/8 in thick, 6 in long, four of
+# each height): upright, a 5/8 in parallel against each jaw, so the faced end
 # stands at most .91 above the jaw tops (rule T9's 1 in: the tallest blank,
-# 2.05, less the 1.14 grip); lying, the 6 in set's 1-1/2 in parallels, one
-# against each jaw, so every lying face stands above the jaw tops; the
-# bolted pair (Setup 9) on a 1 in parallel of the 4 in set under each half.
+# 2.05, less the 1.14 grip); lying, a 1-1/2 in parallel against each jaw,
+# so every lying face stands above the jaw tops; the bolted pair (Setup 9)
+# on a 1 in parallel under each half.
 parallel_height_mm = 15.875
 pair_parallel_height_mm = 25.4
 riser_height_mm = 38.1
@@ -351,12 +351,21 @@ upright_top_max_mm = 51.562
 # assembly's own pair; a 1-2-3 block, its 1 in face between the heads; a
 # single 1 in parallel under each half, the back's stopped .625 from the
 # bore axis along the jaws (it would otherwise run under the bore: the back
-# is only .610 deep).
+# is only .610 deep). Stopped there, the back's 6 in parallel runs 5.68 left
+# of the N ends; with the pair centred on the 6.25 in jaws its middle would
+# stand .50 past the jaws' left end and it would tip off the vise bed. So
+# the pair sits 1.00 right of the jaws' centre (the shop's middle third
+# allows 1.04): its N ends pair_jaw_inset_mm (3.18) from the jaws' left end,
+# ((jaw width − 1.890 width)/2 + 1.00), which puts that parallel's middle
+# .50 inside the jaws' end; the front's parallel is centred on the jaws.
+# cam.py checks both insets and the back parallel's middle.
 screw_head_dia_mm = 6.858
 screw_head_height_mm = 3.9624
 screw_length_mm = 31.75
 spacer_block_width_mm = 25.4
 back_parallel_end_mm = 15.875
+pair_jaw_inset_mm = 80.73
+vise_pair_inset_mm = -80.73
 # Machine-capacity inputs (mm): heights from the table, tool lengths from
 # spindle nose to tip.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
@@ -637,7 +646,7 @@ uses = ["feelers", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 1-1/2 in parallels of the 6 in set, one against each jaw. The blank lying on them along the jaws, gripped across two opposite cold-finished faces, centred on the jaws; the face up becomes the bottom face B. Tap it down onto both parallels while closing the vise. Its top stands {{process.blank_section_in:.3dot}} above the parallels, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
+holding = "A 1-1/2 in parallel against each jaw. The blank lying on them along the jaws, gripped across two opposite cold-finished faces, centred on the jaws; the face up becomes the bottom face B. Tap it down onto both parallels while closing the vise. Its top stands {{process.blank_section_in:.3dot}} above the parallels, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
 programs = ["sh-column-clamp-03-bottom"]
 zero = { offset = "`G54`", x = "the blank's LEFT end, the near side N (scribed after this cut)", y = "the fixed jaw's face; +Y toward the fixed jaw", z = "the parallels' top" }
 datum = "Program sh-column-clamp-03-bottom. Each later blank: against the work stop; X0, Y0 and Z0 stand."
@@ -1022,14 +1031,14 @@ uses = ["stone", "deburr", "work-stop", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; the halves bolted with two MHA-SH-VN-53 screws (McMaster 90280A201, #8-32 × 1-1/4 narrow fillister, head Ø{{process.screw_head_dia_mm:in.3dot}} × {{process.screw_head_height_mm:in.3dot}} tall, heads on the front's outside face); a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. Under the pair, the 4 in set's 1 in parallels: one under the front, against the block; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore)."
+holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; the halves bolted with two MHA-SH-VN-53 screws (McMaster 90280A201, #8-32 × 1-1/4 narrow fillister, head Ø{{process.screw_head_dia_mm:in.3dot}} × {{process.screw_head_height_mm:in.3dot}} tall, heads on the front's outside face); a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. The pair right of the jaws' centre: its N ends {{process.pair_jaw_inset_mm:in.2dot}} from the jaws' LEFT end (rule), so the back's parallel keeps its middle over the vise bed. Under the pair, two 1 in parallels: one under the front, against the block, centred on the jaws; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore), running on left past the jaws' end."
 serves = ["front", "back"]
 programs = ["sh-column-clamp-11-pair-bore", "sh-column-clamp-12-bore-open"]
 zero = { offset = "`G54`", x = "the two N ends (flush, on the LEFT), the pair to +X", y = "the split line, +Y toward the fixed jaw (the back)", z = "the parallels' top (both B faces)" }
 datum = "Program sh-column-clamp-11-pair-bore. The bore at X {{cad.bore_location_in:.3f}} in, Y0. No work stop here. Every pair: every touch-off again (Y0 is that back's own depth)."
 diagram = { file = "diagrams/pair.svg", alt = "From above: the fixed jaw on the back's outside face, the back, the split line, the front, the two screw heads on the front's bar face with the 1-2-3 block between them against the moving jaw; one parallel along the front against the block, one along the back stopped short of the bore and running on left past the N ends to the Z0 touch at X −.8000; the 1/2 in end mill interpolates the full bore on the split line." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.pair_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.pair_parallel_height_mm}}", "{{cad.height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.pair_parallel_height_mm}}", "{{process.bore_tip_height_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.bore_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.bore_mill_projection_min_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.pair_jaw_span_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{cad.height_mm}}", parallel_height_mm = "{{process.pair_parallel_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.pair_jaw_span_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{cad.height_mm}}", parallel_height_mm = "{{process.pair_parallel_height_mm}}", overhang_mm = ["{{process.vise_pair_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.pair_depth_mm}}", z = "{{cad.height_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
@@ -1133,7 +1142,7 @@ uses = ["feelers", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The back alone, on the 1-1/2 in parallels of the 6 in set, one against each jaw (Setup 9's 1 in parallels out): the outside face down, B against the FIXED jaw, gripped on B and the top, centred; the mating face up, the half bore open upward. Tap it down onto both parallels while closing the vise."
+holding = "The back alone, on a 1-1/2 in parallel against each jaw (Setup 9's 1 in parallels out): the outside face down, B against the FIXED jaw, gripped on B and the top, centred; the mating face up, the half bore open upward. Tap it down onto both parallels while closing the vise."
 programs = ["sh-column-clamp-back-13-face-off"]
 zero = { offset = "`G54`", x = "the RIGHT end (N), the part to −X", y = "the fixed jaw's face (B)", z = "the mating face as it stands" }
 datum = "Program sh-column-clamp-back-13-face-off. Each later back: against the work stop, then Z0 again (it is taken on the back's own face); X0 and Y0 stand."
