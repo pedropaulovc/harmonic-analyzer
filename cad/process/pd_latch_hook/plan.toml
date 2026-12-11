@@ -546,14 +546,14 @@ tool = "glue"
 drilling = "none"
 sizing = "other"
 instruction = "Thick CA on the plate's tape (1/16 zigzag bead, 3/4 in spacing, 1/4 in inside edges; none on bare metal). Mist accelerator on blank's tape; within ~10 s seat blank (back edge on jaw strip, left end on square blade at plate's left end). Press with a flat block ~30 s, wait ~1 min. Push hard along and across with heel of hand; try each corner with a thumbnail."
-inspection = "No movement, no creak, no lifted corner. If it moves: jog Z clear, free with a blade (Op 110), peel all tape off blank, plate and jaw, then repeat Ops 70–80."
+inspection = "No movement, no creak, no lifted corner. If it moves: jog Z clear, plate stays in the vise, free blank with a blade (as Op 110), peel all tape off blank, plate and jaw, then repeat Ops 70–80."
 gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
   { kind = "action", text = "3D probe, ball over the spoil plate's bare top right of the tape: `G10 L20 P1 Z0`. Check stack: probe the blank's top 1/2 in in from each end (Reading a size, a face's place; Z0 kept); stack = that place − that end's Op 70 thickness. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}} out of the collet)." },
   { kind = "check", text = "Each stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the two within .002 of each other." },
-  { kind = "stop", text = "If out of band or ends apart by more: jog Z clear, free and peel as Op 110 does, then repeat Ops 70–90." },
+  { kind = "stop", text = "If out of band or ends apart by more: jog Z clear, plate stays in the vise, free and peel as Op 110, then repeat Ops 70–90." },
 ]
 
 [[setups.operations]]
@@ -561,7 +561,7 @@ speed_kind = "spindle"
 tool = "em-sixteenth"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-latch-hook-01-sheet (`M6 T1`: set 2800, Cycle Start; ~12 min): plunges into waste at quarter feed and cuts hook then trial strip in two levels, {{process.sheet_tip_into_plate_mm:in.3dot}} into the spoil plate. Air blast chips only; no flood, mist, or water (wet tape lets go). If it smokes or smells hot (CA softens): Feed Hold, jog Z clear, let cool to a finger."
+instruction = "Run pd-latch-hook-01-sheet (`M6 T1`: set 2800, Cycle Start; ~12 min): plunges into waste at quarter feed and cuts hook then trial strip in two levels, {{process.sheet_tip_into_plate_mm:in.3dot}} into the spoil plate. Air blast chips only; no flood, mist, or water (wet tape lets go). If it smokes or smells hot (CA softens): Feed Hold (the Feed Hold row), jog Z clear, let cool to a finger."
 settings = "endmill-carbide-3fl-1-16-downcut-c260"
 fluid = "mill"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.blank_length_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "hook", kind = "part", area_mm2 = "{{process.hook_bond_area_mm2}}", width_mm = "{{process.hook_least_width_mm}}" }, { name = "trial strip", kind = "part", area_mm2 = "{{process.trial_bond_area_mm2}}", width_mm = "{{process.trial_width_mm}}" }, { name = "waste", kind = "waste", area_mm2 = "{{process.sheet_waste_bond_area_mm2}}" }] } }

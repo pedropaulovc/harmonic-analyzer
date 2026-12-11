@@ -684,7 +684,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break screw holes' face-A mouths and K's rear mouth ({{cad.chamfer_max_in:.3dot}} max, one light hand turn of RD16.5; leave K's face-A chamfer and countersinks untouched). Air-chamfer outside edges both faces (R{{cad.edge_break_in:.3dot}} / {{cad.chamfer_max_in:.3dot}} max; steel inserts, depth 0.2 mm, try on scrap; file tight spots). Scrape any raised mouth burr; wash chips."
+instruction = "Break screw holes' face-A mouths and K's rear mouth ({{cad.chamfer_max_in:.3dot}} max, one light hand turn of RD16.5; leave K's face-A chamfer and countersinks untouched). Break outside edges both faces (R{{cad.edge_break_in:.3dot}} / {{cad.chamfer_max_in:.3dot}} max) with the air chamfer tool (steel inserts, depth 0.2 mm, try on scrap; file tight spots). Scrape any raised mouth burr; wash chips."
 inspection = "No sharp edge or burr anywhere."
 gauge_checks = "other"
 

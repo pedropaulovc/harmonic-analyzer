@@ -34,7 +34,7 @@
   <text class="label" x="44" y="376">moving jaw</text>
   <text class="label" x="290" y="376">fixed jaw</text>
   <line class="leader" x1="690" y1="311" x2="680" y2="384"/>
-  <text class="label" x="560" y="396">spacer S (Ops 60–70), on</text>
+  <text class="label" x="560" y="396">spacer S (Ops 50–60), on</text>
   <text class="label" x="560" y="411">the parallels' right ends</text>
   <line class="arrow" x1="235" y1="45" x2="235" y2="85"/>
   <line class="arrow" x1="512" y1="45" x2="512" y2="85"/>

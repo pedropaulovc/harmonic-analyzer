@@ -811,7 +811,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-disc-hub-03-set-screw-tap (`M6 T5`, tap guide in 1/2 collet, pointed end out, spindle off; ends Idle over hole). Note tap depth reference beside hole (work Z with tap point on step top line and guide home in wrench)."
+instruction = "Run pd-transgear-disc-hub-03-set-screw-tap (`M6 T5`, tap guide in 1/2 collet, pointed end out, spindle off; ends Idle over hole). Note tap depth reference beside hole (work Z with tap point on step top line and guide plunger bottomed in wrench)."
 instruction_detailed = "Run pd-transgear-disc-hub-03-set-screw-tap (`M6 T5`, tap guide in 1/2 collet, pointed end out, spindle off; ends Idle over hole). Depth ref: MDI `G0 X.1850`; stand #0-80 tap in wrench on step top line; jog Z down until guide point is fully home in wrench; note work Z. Jog Z up clear; MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`."
 
 [[setups.operations]]
@@ -819,7 +819,7 @@ speed_kind = "other"
 tool = "tap-0-80"
 drilling = "none"
 sizing = "other"
-instruction = "Tap #0-80 by hand under tap guide, spindle off, tap gripped well up shank in small T-handle wrench: guide home in wrench, turn with half-turn backs (stop at any rise in effort—#0 taps break easily) to noted Z less {{cad.set_screw_tap_into_axis_mm:in.4dot}} (bore axis). Jog Z clear, back tap out, blow out hole and bore, unclamp hub and spacer."
+instruction = "Tap #0-80 by hand under tap guide, spindle off, tap gripped well up shank in small T-handle wrench: guide plunger bottomed in wrench, turn with half-turn backs (stop at any rise in effort—#0 taps break easily) to noted Z less {{cad.set_screw_tap_into_axis_mm:in.4dot}} (bore axis). Jog Z clear, back tap out, blow out hole and bore, unclamp hub and spacer."
 diagram = { file = "diagrams/tap.svg", alt = "To scale across: the #0-80 tap in the T-handle wrench in the hole, its point at the bore's axis; the tap guide in the 1/2 collet, its spring point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"

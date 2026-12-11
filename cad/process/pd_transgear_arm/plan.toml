@@ -687,7 +687,7 @@ speed_kind = "spindle"
 tool = "reamer-1240"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.latch_pin_hole_dia_band_mm}}", depth_mm = "{{process.latch_ream_depth_mm}}" }
-instruction = "The .1240 reamer; set 600. Lead chamfer on mouth, zero quill scale; feed slowly to {{process.latch_ream_depth_mm:in.3dot}} plus .020 chamfer; withdraw spindle running. Still chucked, blow out and wipe dry; offer clean MHA-PD-VN-58 dowel (1/8 × 7/8) chamfered end first by hand, then remove."
+instruction = "The .1240 reamer; set 600. Lead chamfer on mouth, zero quill scale; feed slowly to {{process.latch_ream_depth_mm:in.3dot}} plus .020 chamfer; withdraw spindle running. Spindle off, stopped; still chucked, blow out and wipe dry; offer clean MHA-PD-VN-58 dowel (1/8 × 7/8) chamfered end first by hand, then remove."
 inspection = "Depth ≥{{cad.latch_pin_hole_depth_min_in:.2f}} (quill read {{process.latch_ream_depth_mm:in.3dot}} + .020; short: ream deeper now). Dowel must not enter past chamfer by hand (note 3 press fit); slides in: scrap and remake from Setup 1."
 gauge_checks = [{ gauge = "lathe-tailstock-quill", min_mm = "{{cad.latch_pin_hole_depth_mm}}" }]
 fluid = "ream"

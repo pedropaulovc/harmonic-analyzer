@@ -577,7 +577,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Scrape the tap entries on R and exits on F flush with the deburring scraper (no countersink). Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: outside edges with the air chamfer tool (steel inserts, depth 0.2 mm depth, tried on scrap first), the rest with the smooth file."
+instruction = "Scrape the tap entries on R and exits on F flush with the deburring scraper (no countersink). Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on scrap first), the rest with the smooth file."
 inspection = "No burr proud of any face or end; a #4-40 screw still runs through each tap by hand."
 gauge_checks = "other"
 
