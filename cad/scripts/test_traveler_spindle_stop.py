@@ -41,6 +41,7 @@ CONTROLLER_STOP = re.compile(
             r"\b(?:ends?|ended)\s+(?:with\s+)?(?:the\s+\w+\s+(?:raised|lifted)(?:\s+clear)?\s+and\s+)?"
             r"(?:the\s+)?spindle\s+(?:stopped|off)" + SWITCH,
             r"\bended,\s+(?:the\s+)?spindle\s+(?:stopped|off)" + SWITCH,
+            r"\bended\s+and\s+(?:the\s+)?spindle\s+(?:has\s+)?(?:stopped|off)" + SWITCH,
             # a stop or the file's end described as leaving the spindle stopped
             r"\b(?:stop|stops|pauses|paused|file's\s+end)\b(?:[^.;]|\.\d){0,40}?\bspindle\s+(?:stopped|off)\b"
             + SWITCH,
@@ -59,6 +60,12 @@ CONTROLLER_STOP = re.compile(
 )
 
 
+BARE_PLAN_M5 = re.compile(
+    r"`M5`(?!.{0,80}?(?:spindle\s+off\s+at\s+its\s+switch|Spindle\s+row))",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
 def findings(texts: Iterator[tuple[str, str]]) -> list[str]:
     return [
         f"{where}: {m[0]!r} credits the controller with starting or stopping the spindle (cnc.toml: NoSpindle)"
@@ -67,28 +74,19 @@ def findings(texts: Iterator[tuple[str, str]]) -> list[str]:
     ]
 
 
-# MDI remedies that still lean on `M3` in travelers this change does not
-# touch (#4361). Strict: the test fails once a plan is fixed, and its entry
-# must go.
-WAITING = {
-    "dt_cone_swing_platform": "#4361",
-    "dt_pinion_bracket": "#4361",
-    "pd_transgear_arm_plate": "#4361",
-}
+def bare_m5_findings(texts: Iterator[tuple[str, str]]) -> list[str]:
+    return [
+        f"{where}: {m[0]!r} without 'spindle off at its switch' (cnc.toml: NoSpindle)"
+        for where, text in texts
+        for m in BARE_PLAN_M5.finditer(text)
+    ]
 
 
-@pytest.mark.parametrize(
-    "stem",
-    [
-        pytest.param(stem, marks=pytest.mark.xfail(strict=True, reason=WAITING[stem]))
-        if stem in WAITING
-        else stem
-        for stem in _process_plans.TRAVELER_STEMS
-    ],
-)
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
 def test_no_plan_credits_the_controller_with_a_spindle_stop(stem: str) -> None:
     plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
-    assert findings(plan_text(plan, stem)) == []
+    texts = list(plan_text(plan, stem))
+    assert findings(iter(texts)) + bare_m5_findings(iter(texts)) == []
 
 
 @pytest.mark.parametrize("path", _process_plans.shop_files(), ids=lambda p: p.name)
@@ -136,10 +134,22 @@ def test_the_standing_page_says_the_switch_stops_it() -> None:
         "console `M6 T5`; set 1600, `M3`; `G0 X.5000 Y-.5000`, `G1 Z-.2000 F3.2`.",
         "MDI `G0 X.3672 Y0 Z.0394`, `M3 S400`, `G1 Z-.6841 F1.6`, `G0 Z.3937`, `M5`.",
         "p-07 has ended, spindle off; probe in.",
+        "When the file has ended and the spindle has stopped, still clamped: blow clean.",
     ],
 )
 def test_a_controller_stop_is_caught(text: str) -> None:
     assert findings(iter([("op", text)])) != []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "MDI: `G0 Z1.0000`, `M5`. Try the shaft again.",
+        "MDI: `G0 Z.5000`, `M5`. Z0 is not moved.",
+    ],
+)
+def test_bare_plan_m5_is_caught(text: str) -> None:
+    assert bare_m5_findings(iter([("op", text)])) != []
 
 
 @pytest.mark.parametrize(
@@ -157,7 +167,8 @@ def test_a_controller_stop_is_caught(text: str) -> None:
         "At its stop (end mill 1.50 up), spindle off at its switch, stopped: move the two clamps.",
         "Every few strokes stop the spindle and mike it at three stations.",
         "`G0 Z.0394`, `M3 S400`; spindle on at its switch, set 400, hands clear; `G1 Z-.6841 F1.6`.",
+        "`G0 Z.5000`, `M5`; spindle off at its switch, stopped. Z0 stands.",
     ],
 )
 def test_switch_wording_passes(text: str) -> None:
-    assert findings(iter([("op", text)])) == []
+    assert findings(iter([("op", text)])) + bare_m5_findings(iter([("op", text)])) == []

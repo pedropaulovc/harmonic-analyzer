@@ -410,7 +410,7 @@ speed_kind = "spindle"
 tool = "reamer-2510"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T5`: ream both pivot bores through, .2510 reamer in the drill chuck, its tip to {{process.ream_past_mm:in.3dot}} below face A; set 450. The file feeds the reamer in and back out, spindle running: no rapid leaves a bore. When the file has ended, still clamped: chips cleared and the bores wiped with {{fluid.fit}}: try the MHA-DT-19 shaft in each pivot bore (the reamed bores' gauge). Then Op 110 (Op 100 first for a torn arbor bore)."
+instruction = "Same file, `M6 T5`: ream both pivot bores through, .2510 reamer in drill chuck, tip {{process.ream_past_mm:in.3dot}} below face A; set 450 (feeds in and out, spindle running: no rapid leaves a bore). File ended, spindle off at its switch, stopped, still clamped: clear chips, wipe bores with {{fluid.fit}}, try MHA-DT-19 shaft in each pivot bore. Then Op 110 (Op 100 first for a torn arbor bore)."
 fluid = "ream"
 diagram = { file = "diagrams/flat-ream.svg", alt = "dt-pinion-bracket-02-flat T5, to scale: the .2510 reamer through the pivot bore, its end {{process.ream_past_mm:in.3dot}} below face A." }
 rpm = 450
@@ -422,7 +422,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If the shaft is refused: clear the chips and the oil, then flood the reamer with {{fluid.ream}}. Console `M6 T5` (.2510; set 450), then by MDI: `M3`, `G0 X<bore> Y-.6250`, `G0 Z.3994`, `G1 Z-.1000 F1.8000`, `G1 Z.3994 F1.8000`, `G0 Z1.0000`, `M5`, with X .6693 or 2.7559. Try the shaft again; it enters and turns now: then Op 100 if an arbor bore is torn, else Op 110."
+instruction = "If the shaft is refused: clear the chips and the oil, then flood the reamer with {{fluid.ream}}. Console `M6 T5` (.2510; set 450), then by MDI: `M3`, `G0 X<bore> Y-.6250` (X .6693 or 2.7559), `G0 Z.3994`; spindle on at its switch, set 450, hands clear; `G1 Z-.1000 F1.8000`, `G1 Z.3994 F1.8000`, `G0 Z1.0000`, `M5`; spindle off at its switch, stopped. Try the shaft again; it enters and turns now: then Op 100 if an arbor bore is torn, else Op 110."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -535,7 +535,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T6`: the 1/8 in end mill plunges to the seat's floor at Z {{process.seat_floor_z_mm:in.4f}}, circles once at Ø{{process.seat_floor_dia_mm:in.3dot}} and once at Ø{{process.seat_finish_dia_mm:in.4dot}}, the band's middle (a plunged 1/8 cuts only .125); set 2800. When the file has ended and the spindle has stopped, still clamped: blow the seat clean and gauge it: the .157 pin to the floor, the .160 pin, and the calipers' depth rod from the flank to the floor."
+instruction = "Same file, `M6 T6`: the 1/8 in end mill plunges to the seat's floor at Z {{process.seat_floor_z_mm:in.4f}}, circles once at Ø{{process.seat_floor_dia_mm:in.3dot}} and once at Ø{{process.seat_finish_dia_mm:in.4dot}}, the band's middle (a plunged 1/8 cuts only .125); set 2800. When the file has ended, spindle off at its switch, stopped, still clamped: blow the seat clean and gauge it: the .157 pin to the floor, the .160 pin, and the calipers' depth rod from the flank to the floor."
 diagram = { file = "diagrams/edge-mill.svg", alt = "dt-pinion-bracket-04-edge T6, to scale: the 1/8 end mill at the seat's floor, Z{{process.seat_floor_z_mm:in.4dot}}, on its Ø{{process.seat_finish_dia_mm:in.4dot}} finishing circle." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
