@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 467.74" width="720" height="467.74" font-family="Arial, Helvetica, sans-serif" font-size="14">
-<!-- Hand picture from the prechips turned-shaft template's render (prechips.shaft_diagrams): the domed shaft along the vise jaws, both flats milled on top, with only the across-flats size Op 310 checks; the flats' stations and lengths are Op 340's final checks, not this setup's. Styles: prechips.palette. -->
+<!-- Hand picture from the prechips turned-shaft template's render (prechips.shaft_diagrams): the domed shaft along the vise jaws, both flats milled on top, with only the across-flats size Op 220 checks; the flats' stations and lengths are Op 240's final checks, not this setup's. Styles: prechips.palette. -->
 <defs>
   <marker id="prechips-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M0 0L10 5L0 10z" fill="#111" />

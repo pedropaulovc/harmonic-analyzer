@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Op 110: the spoil plate faced alone, flat on the 1-1/2 in pair of the 6 in parallels (facing_riser_height_mm), one against each jaw, the jaws on the plate. Section across the jaws from the LEFT end at 2.6 px/mm: the plate's bought thickness (spoil_plate_bought_mm), the .105 faced off it to .520 (spoil_plate_thickness_mm) and its milled width, the jaws (vise_jaw_height_mm), T1 (face_cutter_dia_mm) on a pass along X at the last level. Schematic: the jaws' depth and the vise bed. Styles: prechips.palette. -->
+<!-- Op 100: the spoil plate faced alone, flat on the 1-1/2 in pair of the 6 in parallels (facing_riser_height_mm), one against each jaw, the jaws on the plate. Section across the jaws from the LEFT end at 2.6 px/mm: the plate's bought thickness (spoil_plate_bought_mm), the .105 faced off it to .520 (spoil_plate_thickness_mm) and its milled width, the jaws (vise_jaw_height_mm), T1 (face_cutter_dia_mm) on a pass along X at the last level. Schematic: the jaws' depth and the vise bed. Styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" font-family="sans-serif" font-size="12">
 <rect class="paper" width="640" height="420"/>
-<text class="title" x="20" y="22">Op 110, facing the spoil plate: section across the jaws from the LEFT end</text>
+<text class="title" x="20" y="22">Op 100, facing the spoil plate: section across the jaws from the LEFT end</text>
 <rect class="fixture-vise" x="40.00" y="330" width="340.86" height="14"/>
 <rect class="clamp" x="64.40" y="213.14" width="15.6" height="116.86"/>
 <rect class="clamp" x="340.86" y="213.14" width="15.6" height="116.86"/>

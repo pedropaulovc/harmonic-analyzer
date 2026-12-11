@@ -20,38 +20,33 @@
 
 [[micrometer]]
 plan = "ch_amplitude_bar"
-where = "Op 90"
+where = "Op 70"
 reason = "All eight corner readings must agree within the .003 riser spread limit, and the highest reading written on each block sets the face pass's touch-off."
 
 [[micrometer]]
 plan = "ch_amplitude_bar"
-where = "Op 150"
+where = "Op 130"
 reason = "All eight corner readings must agree within .001 for the bars' seating, a spread limit far tighter than the band."
 
 [[micrometer]]
-plan = "ch_amplitude_bar"
+plan = "ch_fulcrum_keeper"
 where = "Op 160"
-reason = "The re-check holds all eight corner readings within .001, a spread limit far tighter than the band."
+reason = "The lug reading sets the re-cut drop d, which Op 170 caps at the lug reading less its minimum less .001, a within-.001-of-a-limit computation."
 
 [[micrometer]]
 plan = "ch_fulcrum_keeper"
-where = "Op 240"
-reason = "The lug reading sets the re-cut drop d, which Op 260 caps at the lug reading less its minimum less .001, a within-.001-of-a-limit computation."
-
-[[micrometer]]
-plan = "ch_fulcrum_keeper"
-where = "Op 270"
-reason = "The re-cut lug reading repeats Op 240's, and Op 260's drop cap holds it to within .001 of the lug's minimum."
+where = "Op 170"
+reason = "The re-cut lug reading repeats Op 160's, and Op 170's drop cap holds it to within .001 of the lug's minimum."
 
 [[micrometer]]
 plan = "ch_pivot_bracket"
-where = "Op 240"
-reason = "The ear reading sets the re-cut drop d, which Op 260 caps at the ear reading less its minimum less .001, a within-.001-of-a-limit computation."
+where = "Op 160"
+reason = "The ear reading sets the re-cut drop d, which Op 170 caps at the ear reading less its minimum less .001, a within-.001-of-a-limit computation."
 
 [[micrometer]]
 plan = "ch_pivot_bracket"
-where = "Op 270"
-reason = "The re-cut ear reading repeats Op 240's, and Op 260's drop cap holds it to within .001 of the ear's minimum."
+where = "Op 170"
+reason = "The re-cut ear reading repeats Op 160's, and Op 170's drop cap holds it to within .001 of the ear's minimum."
 
 [[micrometer]]
 plan = "dt_cone_gear"

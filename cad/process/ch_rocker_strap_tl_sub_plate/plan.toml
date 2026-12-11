@@ -374,7 +374,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, at its `M0` set 1250: the slot, {{process.edge_finish_mm:in.3dot}} behind the plate's back edge, full width, alternate directions, levels ≤ {{process.slot_step_mm:in.3dot}}, tip {{process.cutter_tip_below_mm:in.2dot}} under the bar; through but for two tabs behind the plate's step clamps, {{process.slot_tab_mm:in.2dot}} long and {{process.slot_tab_height_mm:in.3dot}} over the underside. The tabs keep the plate joined to the rest of the bar to the end of the file."
+instruction = "Same file, at its `M0` set 1250: full-width slot {{process.edge_finish_mm:in.3dot}} behind the plate's back edge, levels ≤ {{process.slot_step_mm:in.3dot}}, tip {{process.cutter_tip_below_mm:in.2dot}} under bar; leaves two tabs behind the step clamps ({{process.slot_tab_mm:in.2dot}} × {{process.slot_tab_height_mm:in.3dot}})."
 settings = "basebar-slot-rough-6061-t6511"
 milling_cuts = [
   { name = "slot", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.slot_step_mm}}", radial_woc_mm = "{{process.half_cutter_dia_mm}}", rpm = 1250, feed_mm_min = 127.0, traverse_mm = [0, "{{cad.length_mm}}"] },
@@ -432,7 +432,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.width_mm}}", along_jaw
 # The cantilever from the jaws leaves the jacks out (they only push up, and
 # prechips' cantilever hold has no prop): the screen is an upper bound.
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.plate_overhang_mm}}", "{{process.jaw_right_x_mm}}"], section_mm = { y = "{{cad.width_mm}}", z = "{{cad.plate_top_height_mm}}" }, vise_left = "start" }
-inspection = ["After the file, before unclamping (ops 250–270), X0 and Y0 picked up again on the cut stop and fence faces (op 250): the pockets' far walls at Y −{{cad.pocket_back_wall_min_in:.4dot}} to −{{cad.pocket_back_wall_max_in:.4dot}} in, each wall's place (3D probe, Reading a size); the counterbore's centre at X {{cad.hub_x_min_in:.4dot}}–{{cad.hub_x_max_in:.4dot}}, Y −{{cad.hub_y_min_in:.4dot}} to −{{cad.hub_y_max_in:.4dot}} in (DTI, DRO). Out of band: stop, the plate is scrap. Not gauged, the program's path: the pockets' length and depth, the notches, the fence's width."]
+inspection = ["After the file, before unclamping (ops 220–240), X0 and Y0 picked up again on the cut stop and fence faces (op 220): the pockets' far walls at Y −{{cad.pocket_back_wall_min_in:.4dot}} to −{{cad.pocket_back_wall_max_in:.4dot}} in, each wall's place (3D probe, Reading a size); the counterbore's centre at X {{cad.hub_x_min_in:.4dot}}–{{cad.hub_x_max_in:.4dot}}, Y −{{cad.hub_y_min_in:.4dot}} to −{{cad.hub_y_max_in:.4dot}} in (DTI, DRO). Out of band: stop, the plate is scrap. Not gauged, the program's path: the pockets' length and depth, the notches, the fence's width."]
 gauge_checks = [
   { gauge = "mill-y-dro", band_mm = "{{cad.pocket_back_wall_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.hub_x_band_mm}}" },
@@ -451,20 +451,10 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-tl-sub-plate-02-top (`M6 T1`, 1/2 in end mill; set 2250). The fence top (passes along X) and the end-stop top (passes along Y) faced to {{cad.fence_height_in:.3dot}} above Z0 (Z{{cad.fence_height_mm:in.4dot}} in the file), three zigzag passes each."
+instruction = "Run ch-rocker-strap-tl-sub-plate-02-top (`M6 T1`, 1/2 in end mill; set 2250): face fence and stop tops to {{cad.fence_height_in:.3dot}} above Z0, then mill plate top to Z0 in one level (fifteen zigzag passes to {{process.wall_finish_mm:in.3dot}} off stop face)."
 settings = "em-half-hss-6061-v11-wide"
 milling_cuts = [
   { name = "fence and stop tops", kind = "end", phase = "finish", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.face_depth_max_mm}}", radial_woc_mm = "{{process.face_woc_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [0, "{{cad.length_mm}}"] },
-]
-
-[[setups.operations]]
-speed_kind = "spindle"
-tool = "em-half"
-drilling = "none"
-sizing = "other"
-instruction = "Same file: the plate top milled to Z0 in one level, fifteen zigzag passes along X from the front edge back, each in from the right end to {{process.wall_finish_mm:in.3dot}} off the stop face, stepping over along it."
-settings = "em-half-hss-6061-v11-wide"
-milling_cuts = [
   { name = "plate top", kind = "end", phase = "finish", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.floor_depth_max_mm}}", radial_woc_mm = "{{process.floor_woc_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [12.7, "{{cad.length_mm}}"] },
 ]
 
@@ -536,7 +526,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}: the ring cuts the full cutter width on the long legs. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor."
+instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor."
 settings = "endmill-carbide-3fl-1-8-6061"
 milling_cuts = [
   { name = "pocket centre lines", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.eighth_step_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = [32.5755, 43.6245, 115.1255, 126.1745, 204.0255, 215.0745, 286.5755, 297.6245] },
@@ -592,27 +582,20 @@ milling_cuts = [
 # per hole; the tool setter measures the tap guide at each file's M6, so no
 # program assumes its length.
 [[setups.operations]]
-instruction = "Stop check before ch-rocker-strap-tl-sub-plate-03-tap-clamp-1: measure each tap in the T-handle wrench from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in. Over: seat the tap's shank deeper in the wrench's jaws and measure again; still over, change to a shorter T-handle tap wrench with a centre hole in its top and repeat this check."
-instruction_detailed = "Stop check before ch-rocker-strap-tl-sub-plate-03-tap-clamp-1: measure the 4-40 and the #10-32 tap, each in the T-handle wrench, from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in, so the tap guide still reaches the wrench under the spindle. Over: seat the tap's shank deeper in the wrench's jaws and measure again; still over, change to a shorter T-handle tap wrench with a centre hole in its top and repeat this check."
-
-[[setups.operations]]
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-tl-sub-plate-03-tap-clamp-1, ch-rocker-strap-tl-sub-plate-04-tap-clamp-2, ch-rocker-strap-tl-sub-plate-05-tap-clamp-3 and ch-rocker-strap-tl-sub-plate-06-tap-clamp-4, one per hole, each with the steps below. Each loads T6 (the tap guide in the 1/2 in collet, pointed end out, spindle off), goes to Z top over its hole and ends Idle."
+instruction = "Run ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 through -06-tap-clamp-4 in turn, each with the tap step below. Each loads T6 (tap guide in 1/2 in collet, pointed end out, spindle off) and parks at Z top over its hole."
 feed = "by hand, T-handle tap wrench"
-
-[[setups.operations]]
-instruction = "4-40 tap in the T-handle wrench in the hole; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home."
-diagram = { file = "diagrams/top-tap-clamp.svg", alt = "Section across the jaws at clamp hole 2, inside the jaws: the 4-40 tap, to scale across, in the T-handle wrench in the hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour. ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 taps hole 1 first, at X 1.0000 in the overhang past the left jaw." }
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap by hand under the tap guide, spindle off, backing off to clear chips, until the tap is through: the spring keeps the point in the wrench and the tap square as it feeds, up to 1/2 in; should the point run out, jog Z down to push it home again. Back the tap out; jog Z up clear of the wrench before loading the next file."
+instruction = "Set the 4-40 tap in the T-handle wrench in the hole, jog Z down until the tap guide's point is pushed fully home in the wrench's centre hole, and tap through by hand (spindle off, backing off to clear chips; jog Z down if the spring runs out). Back tap out and jog Z clear before the next file."
+diagram = { file = "diagrams/top-tap-clamp.svg", alt = "Section across the jaws at clamp hole 2, inside the jaws: the 4-40 tap, to scale across, in the T-handle wrench in the hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour. ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 taps hole 1 first, at X 1.0000 in the overhang past the left jaw." }
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
