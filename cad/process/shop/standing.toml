@@ -270,9 +270,12 @@ rows = [
 
 # The shop values a traveler's numbers depend on (#3993, owner: "any shop
 # record value a traveler's numbers depend on ... is printed on the standing
-# page ... The traveler can then cite it by name instead of using a bare
-# number"). Each row's source record in cad/config/shop-equipment (inventory)
-# or cad/process/shop (prechips shop) is documented in these comments rather
+# page with its value and source record. The traveler can then cite it by
+# name instead of using a bare number").
+# Owner ruling 2026-12-11 (Pedro): omit raw inventory record keys from the
+# printed standing page; keep the human-readable item names and exact values.
+# Each row's source record in cad/config/shop-equipment (inventory) or
+# cad/process/shop (prechips shop) is documented in these comments rather
 # than printed on the sheet, and cad/scripts/test_traveler_zero_derivations.py
 # holds every printed value to it.
 # - Probe radius: cnc.touch-probe effective_tip_dia_mm 2.903 / 2 = 1.4515 mm

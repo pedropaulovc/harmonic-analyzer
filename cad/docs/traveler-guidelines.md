@@ -475,10 +475,11 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   Bind each term (`{{process.…}}`, `{{cad.…}}`) where the entry is bound; a
   remark that is not a term goes after the parenthesis. Every shop value a
   term cites (probe radius, probe body, edge finder radius, vise, parallels)
-  is printed with its record on the standing page's "Shop values the
-  travelers use" block, so a traveler names it and never restates its
-  source. `test_traveler_zero_derivations.py` holds the format, the sum and
-  the standing rows to their records.
+  is printed on the standing page's "Shop values the travelers use" block
+  (without raw inventory record keys; owner ruling 2026-12-11), so a traveler
+  names it and never restates its source. `test_traveler_zero_derivations.py`
+  holds the format, the sum and the standing rows to their inventory/shop
+  records.
 - A Tool / settings cell names what is used (owner 2026-11-30): never the
   unqualified "hand" ("hand", "by hand", "hand, light"). A hand-turned tap or
   reamer is "by hand, T-handle tap wrench", a die "by hand, die stock", a
