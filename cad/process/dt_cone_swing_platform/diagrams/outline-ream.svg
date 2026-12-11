@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
   <!-- Section at Y0 from the front, 8 px/mm, as Setup 4's picture. The .2510 reamer (6.3754 = 51 px; its lead drawn as a small 45 deg chamfer, schematic; cnc.toml cnc.ream-full-diameter records 0.51 mm) at X0 (dt-cone-swing-platform-05-seat-drills L42), its tip at Z-1.500 (ream_tip_mm): ream_past_mm 1.5 into the B-drilled hole in the plate, so its full diameter passes the bar's underside; in and out at feed. Under the plate the pivot block (1-2-3 block on edge, plate X292.1-368.3, Y47.6-73.0: the whole drawn width, cut at the section plane), its top 7 mm drawn, cut short. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Op 310 (dt-cone-swing-platform-05-seat-drills, T6): ream the pivot .2510 through, into the plate (section at Y0, 8 px/mm)</text>
+  <text class="title" x="20" y="22">Op 280 (dt-cone-swing-platform-05-seat-drills, T6): ream the pivot .2510 through, into the plate (section at Y0, 8 px/mm)</text>
   <rect class="fixture-support" x="216" y="281.6" width="328" height="56"/>
   <path class="hidden" d="M210 341.6L550 333.6"/>
   <rect class="fixture-plate" x="216" y="180" width="328" height="101.6"/>

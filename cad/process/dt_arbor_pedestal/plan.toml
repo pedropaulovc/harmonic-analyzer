@@ -444,10 +444,6 @@ id = "deburr"
 name = "Deburring scraper set"
 ref = "deburring-set"
 [[tools]]
-id = "square"
-name = "12 in combination square"
-ref = "combination-square-starrett-c11h-12"
-[[tools]]
 id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
@@ -487,24 +483,18 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the 1 x 1-1/4 in 1018 flat bar, the bar flat in the saw's vise. File the burr off both ends and the four long edges so each blank seats flat on the parallels. On each, mark one broad (1-1/4 in) face W and one narrow (1 in) face F with marking fluid (W stays as bought: the lateral datum; F is the far face's bar face), and the blank's number, 1 or 2, on W."
 feed = "saw arm lowered by hand"
-inspection = "Each blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long, calipers. Every program assumes this blank."
+inspection = "Each blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long, calipers (every program assumes this blank). Shorter: scrap and saw another; longer: saw back and measure again."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
-
-[[setups.operations]]
-instruction = "A blank shorter than {{process.blank_length_min_in:.2f}}: scrap it and saw another. Longer than {{process.blank_length_max_in:.2f}}: saw it again and measure again."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "No pad kept from an earlier lot, or op 390 calls for a new one: saw a {{process.pad_blank_length_min_mm:in.2f}}–{{process.pad_blank_length_max_mm:in.2f}} in length off the 1/2 x 3/4 in 6061 bar, the bar flat in the saw's vise; file the burrs off its ends and edges. Setup 7's vise grips its sawn ends."
-inspection = "Length {{process.pad_blank_length_min_mm:in.2f}}–{{process.pad_blank_length_max_mm:in.2f}}, calipers. The bar's thickness at most {{process.pad_bar_thickness_max_mm:in.3dot}}, its width at most {{process.pad_bar_width_max_mm:in.3dot}}, calipers.\nStop: The bar over either: Setup 7 cannot hold it; saw the pad blank from another 1/2 x 3/4 in bar."
+instruction = "No pad kept from an earlier lot, or op 330 calls for a new one: saw a {{process.pad_blank_length_min_mm:in.2f}}–{{process.pad_blank_length_max_mm:in.2f}} in length off the 1/2 x 3/4 in 6061 bar, the bar flat in the saw's vise; file the burrs off its ends and edges. Setup 7's vise grips its sawn ends."
+inspection = "Length {{process.pad_blank_length_min_mm:in.2f}}–{{process.pad_blank_length_max_mm:in.2f}}, bar ≤ {{process.pad_bar_thickness_max_mm:in.3dot}} × {{process.pad_bar_width_max_mm:in.3dot}}, calipers.\nStop: Short: saw another; long: saw back. Bar over: use another 1/2 × 3/4 bar."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.pad_blank_length_min_mm}}", "{{process.pad_blank_length_max_mm}}"] }]
 feed = "saw arm lowered by hand"
-
-[[setups.operations]]
-instruction = "A pad blank shorter than {{process.pad_blank_length_min_mm:in.2f}}: scrap it and saw another. Longer than {{process.pad_blank_length_max_mm:in.2f}}: saw it again and measure again."
 
 [[setups]]
 machine_kind = "other"
@@ -543,7 +533,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}})>`; run dt-arbor-pedestal-01-width again and measure again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap. After a shift, before the next blank goes in: `G54` Z0 on the parallels' top again, as op 60."
+instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}})>`; run dt-arbor-pedestal-01-width again and measure again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap. After a shift, before the next blank goes in: `G54` Z0 on the parallels' top again, as op 40."
 
 [[setups]]
 machine_kind = "other"
@@ -589,7 +579,7 @@ milling_cuts = [
 # band and leaves the gap under the strap (F to N less F to the floor less
 # J, Setup 7) unchanged. The far face then takes s less; at
 # near_end_depth_max F to N, Setup 8 still faces .010 off F.
-instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{process.depth_top_mm:in.4dot}})>`; run dt-arbor-pedestal-02-depth again and read again. Under {{process.depth_top_min_mm:in.4dot}} but {{cad.near_end_depth_max_in:.3dot}} or more: write s = {{process.depth_top_mm:in.4dot}} less the reading on W, by the blank's number; Setup 5 cuts the step s nearer F and the far face takes s less. Under {{cad.near_end_depth_max_in:.3dot}}: the part is scrap. After a shift, before the next blank goes in: `G54` Z0 on the parallels' top again, as op 100."
+instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{process.depth_top_mm:in.4dot}})>`; run dt-arbor-pedestal-02-depth again and read again. Under {{process.depth_top_min_mm:in.4dot}} but {{cad.near_end_depth_max_in:.3dot}} or more: write s = {{process.depth_top_mm:in.4dot}} less the reading on W, by the blank's number; Setup 5 cuts the step s nearer F and the far face takes s less. Under {{cad.near_end_depth_max_in:.3dot}}: the part is scrap. After a shift, before the next blank goes in: `G54` Z0 on the parallels' top again, as op 80."
 
 [[setups]]
 machine_kind = "other"
@@ -621,14 +611,11 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-arbor-pedestal-03-seat (`M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out); set 2800): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop look at the seat."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "At the `M6 T2` stop: the whole end faced, Ra {{process.seat_ra_uin:d}} µin or finer: an even end-mill finish, no tears, no sawn patch."
+inspection = "At the `M6 T2` stop: the whole end faced, Ra {{process.seat_ra_uin:d}} µin or finer (even end-mill finish, no tears, no sawn patch). Sawn patch left: abort, `G10 L20 P1 Z<the DRO Z + .0100>`, run dt-arbor-pedestal-03-seat again from the top and look again."
 gauge_checks = "other"
 milling_cuts = [
   { name = "seat", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.seat_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
 ]
-
-[[setups.operations]]
-instruction = "A sawn patch left on the seat: abort the file; `G10 L20 P1 Z<the DRO Z + .0100>`; run dt-arbor-pedestal-03-seat again from the top and look again."
 
 [[setups.operations]]
 fluid = "drill"
@@ -680,18 +667,14 @@ instruction_detailed = "Before the first part goes in, the parallels in place an
 
 [[setups.operations]]
 instruction = "The part clamped as Holding says. A part marked s (Setup 3), first, with the tool that holds `G54` Z still in: Z0 lowered by s; this setup's last op puts it back. Then the 3D probe in: `G54` X0 the seat (the RIGHT end), Y0 the fixed jaw's face (W)."
-instruction_detailed = "The part clamped as Holding says. A part marked s (Setup 3), first, the tool that holds `G54` Z still in (op 200's probe on the first part, else the file's last tool): `G10 L20 P1 Z<the DRO Z + s>`; write t = s on the sheet (t = 0 unmarked). Then the probe in (console `M6 T99`). 3D probe: touch the fixed jaw's face toward +Y, its ball .10 below the jaw top and 1.00 or more along the jaw from the part (the probe's body clear of it), `G10 L20 P1 Y-.0571`; its ball .10 below N, the seat (the part's RIGHT end) toward −X, `G10 L20 P1 X.0571` (seat .0000 + probe radius .0571)."
-
-[[setups.operations]]
-instruction = "First blank only: prove dt-arbor-pedestal-04-step-bore in air with Z0 raised {{process.step_prove_raise_mm:in.3dot}} in, not 1.000: at 1.000 the V drill would reach the uncut near end. Then Z0 back."
-instruction_detailed = "First blank only: `G10 L20 P1 Z<the DRO Z − {{process.step_prove_raise_mm:in.4dot}}>`: the drill's point then stands above N. Run dt-arbor-pedestal-04-step-bore, watching each move cut only air. Then `G10 L20 P1 Z<the DRO Z + {{process.step_prove_raise_mm:in.4dot}}>`."
+instruction_detailed = "The part clamped as Holding says. A part marked s (Setup 3), first, the tool that holds `G54` Z still in (op 170's probe on the first part, else the file's last tool): `G10 L20 P1 Z<the DRO Z + s>`; write t = s on the sheet (t = 0 unmarked). Then the probe in (console `M6 T99`). 3D probe: touch the fixed jaw's face toward +Y, its ball .10 below the jaw top and 1.00 or more along the jaw from the part (the probe's body clear of it), `G10 L20 P1 Y-.0571`; its ball .10 below N, the seat (the part's RIGHT end) toward −X, `G10 L20 P1 X.0571` (seat .0000 + probe radius .0571)."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-arbor-pedestal-04-step-bore (`M6 T1`; set 2800): the step to Z {{process.step_floor_mm:in.4dot}} in {{process.step_level_mm:in.3dot}} levels of passes across the width, each from W toward E (conventional), {{process.step_station_mm:in.3dot}} apart from the left end toward the seat, the last with the cutter's edge on the foot top; the hold-down hole opens. At the `M6 T2` stop look: the floor flat, the foot top a clean wall."
+instruction = "Run dt-arbor-pedestal-04-step-bore (`M6 T1`; set 2800; first blank's air proof raises Z0 {{process.step_prove_raise_mm:in.3dot}}, not 1.000, so the V drill clears the uncut near end): the step to Z {{process.step_floor_mm:in.4dot}} in {{process.step_level_mm:in.3dot}} levels of passes across the width, each from W toward E (conventional), {{process.step_station_mm:in.3dot}} apart from the left end toward the seat, the last with the cutter's edge on the foot top; the hold-down hole opens. At the `M6 T2` stop look: the floor flat, the foot top a clean wall."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "step", kind = "end", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.step_level_mm}}", radial_woc_mm = "{{process.step_station_mm}}", traverse_mm = ["{{cad.foot_top_height_mm}}", "{{process.upright_top_max_mm}}"] },
@@ -725,12 +708,12 @@ peck = "none"
 milling_cuts = [
   { name = "bore drill", kind = "drill", phase = "finish", cutter_dia_mm = 9.5758, flutes = 2, rpm = 650, feed_mm_min = "{{process.bore_drill_feed_per_min_mm}}", stations_mm = "{{cad.arbor_bore_height_mm}}" },
 ]
-inspection = "The arbor enters by hand, the strap's full depth.\nStop: Refused: blow out, wipe in {{fluid.fit}}, retry; then the V drill by hand in a tap wrench, forward only (as op 550). Still refused, or torn: scrap; mic the V drill before the next part."
+inspection = "The arbor enters by hand, the strap's full depth.\nStop: Refused: blow out, wipe in {{fluid.fit}}, retry; then the V drill by hand in a tap wrench, forward only (as op 450). Still refused, or torn: scrap; mic the V drill before the next part."
 gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Unclamp. Calipers across the strap beside the bore and across the foot."
-inspection = "Strap with the far face's stock {{process.step_floor_min_mm:in.4dot}}–{{process.step_floor_max_mm:in.4dot}} (F to the step's floor; s less on a part marked s), calipers beside the bore. Foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} thick (the seat to the foot top), calipers.\nStop: Strap or foot under its band: the part is scrap (cut away); op 280."
+inspection = "Strap with the far face's stock {{process.step_floor_min_mm:in.4dot}}–{{process.step_floor_max_mm:in.4dot}} (F to the step's floor; s less on a part marked s), calipers beside the bore. Foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} thick (the seat to the foot top), calipers.\nStop: Strap or foot under its band: the part is scrap (cut away); op 240."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.step_floor_min_mm}}", "{{process.step_floor_max_mm}}"] },
   { gauge = "calipers", band_mm = "{{cad.foot_top_height_band_mm}}" },
@@ -742,8 +725,8 @@ gauge_checks = [
 # lowering from where this part's Z0 stands (codjiflo #3876 r1 P1). Every
 # lowering adds to t, which the setup's last op takes back before the next
 # pedestal: Z0 is set on the parallels only before the first part.
-instruction = "Strap or foot over its band: reclamp as before (Z0 stays where this part left it); lower `G54` Z by the strap's excess over its target, the file's last tool in; then pick X0 up again on the seat with the probe, the foot's excess right of the seat; run dt-arbor-pedestal-04-step-bore to the `M6 T2` (its upper levels cut air). Unclamp; op 260 again."
-instruction_detailed = "Strap or foot over: reclamp. The file's last tool in (it holds `G54` Z), target {{process.step_floor_mm:in.4dot}} − s: `G10 L20 P1 Z<the DRO Z + (the strap reading − the target)>`; add that excess to t (strap in band: skip). Then console `M6 T99`; ball .10 below N, on the seat toward −X: `G10 L20 P1 X<.0571 − e>` (seat .0000 + probe radius .0571 − e), e the foot's reading − {{cad.foot_top_height_mm:in.4dot}} (0 in band): X0 and the step's wall move e toward the seat. Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled). Unclamp; op 260 again."
+instruction = "Strap or foot over its band: reclamp as before (Z0 stays where this part left it); lower `G54` Z by the strap's excess over its target, the file's last tool in; then pick X0 up again on the seat with the probe, the foot's excess right of the seat; run dt-arbor-pedestal-04-step-bore to the `M6 T2` (its upper levels cut air). Unclamp; op 220 again."
+instruction_detailed = "Strap or foot over: reclamp. The file's last tool in (it holds `G54` Z), target {{process.step_floor_mm:in.4dot}} − s: `G10 L20 P1 Z<the DRO Z + (the strap reading − the target)>`; add that excess to t (strap in band: skip). Then console `M6 T99`; ball .10 below N, on the seat toward −X: `G10 L20 P1 X<.0571 − e>` (seat .0000 + probe radius .0571 − e), e the foot's reading − {{cad.foot_top_height_mm:in.4dot}} (0 in band): X0 and the step's wall move e toward the seat. Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled). Unclamp; op 220 again."
 
 [[setups.operations]]
 instruction = "Every part, kept or scrap, before the next goes in: `G10 L20 P1 Z<the DRO Z − t>`: Z0 is the parallels' top again."
@@ -751,7 +734,7 @@ instruction = "Every part, kept or scrap, before the next goes in: `G10 L20 P1 Z
 [[setups]]
 machine_kind = "other"
 title = "Top end; apex hole: drill and tap 4-40 into the bore"
-uses = ["square", "probe"]
+uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -811,20 +794,12 @@ milling_cuts = [
   { name = "apex drill", kind = "drill", phase = "rough", cutter_dia_mm = 2.2606, flutes = 2, rpm = 2600, feed_mm_min = "{{process.apex_drill_feed_per_min_mm}}", stations_mm = "{{cad.envelope_y_mm}}" },
 ]
 
-# The reach limit: the mill's 17 in opening less the vise, the parallels,
-# this part, the collet, the tap guide's 3 1/8 in and 1 in to bring the
-# point down onto the wrench.
-[[setups.operations]]
-instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
-inspection = "The tap's point to the wrench's centre hole at most {{process.tap_wrench_reach_max_mm:in.2f}} in, calipers or the combination square's 12 in blade: longer will not fit under the tap guide.\nStop: Over: the part stays clamped; put the tap in a shorter T-handle wrench with a centre hole in its top, then this check again."
-gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
-
 [[setups.operations]]
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-arbor-pedestal-06-apex-tap: `M6 T6`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run dt-arbor-pedestal-06-apex-tap: `M6 T6`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole. Set the 4-40 plug tap in the T-handle tap wrench with the centre hole in its top."
 diagram = { file = "diagrams/apex-tap.svg", alt = "From the front, 3 px/mm: the 4-40 tap, to scale across, in the T-handle wrench (schematic) in the apex hole; the Fisher tap guide in the spindle, its 1/2 in shank and 3/16 point to scale, the point in the wrench's centre hole; tap, wrench and guide in the tool colour; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the apex, into the bore." }
 
 [[setups.operations]]
@@ -837,12 +812,9 @@ tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap by hand under the tap guide, spindle off: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}: the full thread runs through into the bore, the point stops short of the bore's far wall."
-instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn; push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}, the lead through the bore's wall, the point short of the far wall."
+instruction = "Tap by hand under the tap guide, spindle off: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (full thread into the bore, point short of the far wall). Jog Z up clear, back the tap out by hand, and blow the hole and bore out."
+instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn; push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}, the lead through the bore's wall, the point short of the far wall. Jog Z up clear, back the tap out by hand, and blow the hole and bore out."
 feed = "by hand, T-handle tap wrench"
-
-[[setups.operations]]
-instruction = "Jog Z up clear, back the tap out by hand; blow the hole and the bore out."
 
 # The strap pad Setup 8 props the strap on (rigidity, owner ruling
 # 2026-11-29: a shop-made sacrificial aluminium pad milled to the measured
@@ -851,7 +823,7 @@ instruction = "Jog Z up clear, back the tap out by hand; blow the hole and the b
 [[setups]]
 machine_kind = "other"
 title = "The strap pad: measure the gap, face the pad to it"
-uses = ["feeler", "files", "em-half", "probe"]
+uses = ["files", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -865,19 +837,10 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.pad_blank_length_m
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.pad_blank_length_max_mm}}"], supports_mm = [0, "{{process.pad_blank_length_max_mm}}"], section_mm = { x = "{{process.pad_bar_width_max_mm}}", z = "{{process.pad_finish_min_mm}}" } }
 
 [[setups.operations]]
-instruction = "A pad kept from an earlier lot (its thickness marked on it): measure the gaps as below. It serves when its thickness is at most T; Setup 8 makes up the difference with feeler leaves. Thicker than T, or no pad: make one here."
-
-[[setups.operations]]
-instruction = "Each pedestal, by its number: mic F to N across the foot, and F to the step's floor (the strap with the far face's stock) beside the bore; note both by the pedestal's number. Setup 8 sets its Z0 from this F to N."
-
-[[setups.operations]]
-instruction = "J, the moving jaw's top above Setup 8's parallel: the 1-1/4 in parallel of the 6 in set against the FIXED jaw as Setup 8 sets it, the jaws open; the end mill touched on the parallel's top and on the moving jaw's top, the DRO in inches. J = the jaw's Z less the parallel's, about {{process.foot_grip_mm:in.3dot}}."
-instruction_detailed = "Setup 8's 1-1/4 in parallel against the FIXED jaw, the jaws open. Console `M6 T1`. Spindle stopped, its tip just dragging a .002 feeler leaf on the parallel's top: note the DRO Z. Raise Z; the same on the moving jaw's top beside the parallel: note the DRO Z. J = the second less the first. Raise Z. Take it out before op 430's parallels go in."
-
-[[setups.operations]]
 steps = [
-  { kind = "action", text = "Each pedestal's gap: its F to N less its F to the floor less J, about {{process.strap_gap_mm:in.3dot}}. T, the pad's thickness: the smaller gap less .001. Note both gaps and T." },
-  { kind = "stop", text = "T under {{process.pad_thickness_min_mm:in.3dot}} or over {{process.pad_thickness_max_mm:in.3dot}}: mic both pedestals and J again, the parallel wiped and seated. A pedestal's F to N over its band (Setup 3) or its strap outside its band (Setup 5): that setup's remedy first, then the gaps and T again." },
+  { kind = "action", text = "Each pedestal (by number): mic F to N across foot (Setup 8 Z0) and F to step floor beside bore. Set a 1-1/4 parallel on the wiped vise bed against the moving jaw, measure J (moving jaw top to parallel, ~{{process.foot_grip_mm:in.3dot}}) with calipers' depth rod, then remove it." },
+  { kind = "action", text = "Gap = (F to N) − (F to floor) − J (~{{process.strap_gap_mm:in.3dot}}); T = smaller gap − .001. Kept pad marked ≤ T: skip rest of Setup 7." },
+  { kind = "stop", text = "T outside {{process.pad_thickness_min_mm:in.3dot}}–{{process.pad_thickness_max_mm:in.3dot}}: re-read pedestals and J (F to N or strap out of band: fix Setup 3/5 first)." },
 ]
 
 [[setups.operations]]
@@ -902,19 +865,16 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over T: clamp it again as before. First, the 1/2 in end mill still in (it holds `G54` Z): `G10 L20 P1 Z<the DRO Z + (the reading − T)>`. Then the probe in (console `M6 T99`): X0 again on its LEFT side (as op 440; Y0, the fixed jaw, stands); run dt-arbor-pedestal-07-pad again and mic again. Under T less {{process.pad_finish_band_mm:in.3dot}}: saw a new pad blank (op 40) and make the pad again in this setup."
+instruction = "Over T: clamp it again as before. First, the 1/2 in end mill still in (it holds `G54` Z): `G10 L20 P1 Z<the DRO Z + (the reading − T)>`. Then the probe in (console `M6 T99`): X0 again on its LEFT side (as op 350; Y0, the fixed jaw, stands); run dt-arbor-pedestal-07-pad again and mic again. Under T less {{process.pad_finish_band_mm:in.3dot}}: saw a new pad blank (op 30) and make the pad again in this setup."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "In the bench vise, top up between two scrap wood blocks, gripped on its long sides. Hacksaw off both unfaced ends just inside the faced middle, step and kerf to the waste; the second cut {{process.pad_length_min_mm:in.2f}}–{{process.pad_length_max_mm:in.2f}} from the first. File the sawn ends' burrs, not the faced top or the face under it. Mark its thickness on an edge, the larger of op 450's two readings (not T); the pad stays with this job's tools."
-inspection = "The pad {{process.pad_length_min_mm:in.2f}}–{{process.pad_length_max_mm:in.2f}} long, calipers; no unfaced step left on its top."
+instruction = "In the bench vise, top up between two scrap wood blocks, gripped on its long sides. Hacksaw off both unfaced ends just inside the faced middle, step and kerf to the waste; the second cut {{process.pad_length_min_mm:in.2f}}–{{process.pad_length_max_mm:in.2f}} from the first. File the sawn ends' burrs, not the faced top or the face under it. Mark its thickness on an edge, the larger of op 360's two readings (not T); the pad stays with this job's tools."
+inspection = "The pad {{process.pad_length_min_mm:in.2f}}–{{process.pad_length_max_mm:in.2f}} long, calipers; no unfaced step left on its top. Over or step left: file that end back square to band. Under {{process.pad_length_min_mm:in.2f}}: saw a new pad blank (op 30) and remake in this setup."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.pad_length_min_mm}}", "{{process.pad_length_max_mm}}"] }]
-
-[[setups.operations]]
-instruction = "Over {{process.pad_length_max_mm:in.2f}}, or a step left on its top: file that end back square, to {{process.pad_length_min_mm:in.2f}}–{{process.pad_length_max_mm:in.2f}} with no step; check again. Under {{process.pad_length_min_mm:in.2f}}: saw a new pad blank (op 40) and make the pad again in this setup."
 
 [[setups]]
 machine_kind = "other"
@@ -949,7 +909,7 @@ inspection = "Bore from W {{cad.arbor_bore_lateral_min_in:.3dot}}–{{cad.arbor_
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.arbor_bore_lateral_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "`G54` Z0: N, from F. The 3D probe touched on F over the foot, Z set to this pedestal's F-to-N reading (op 400)."
+instruction = "`G54` Z0: N, from F. The 3D probe touched on F over the foot, Z set to this pedestal's F-to-N reading (op 330)."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X0 Y-.1000`: the ball over the foot. 3D probe on F: `G10 L20 P1 Z<the F-to-N reading>`."
 
 # dt-arbor-pedestal-08-outline: the far face and the outline at the Haas
@@ -978,7 +938,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over its band: F to N again on the calipers, reclamp as before, pick X and Y up from the bore (op 500) and touch F, Z set to the new F-to-N reading (op 520). Strap over, the depth in band: the same, Z set to {{cad.near_end_depth_mm:in.4dot}} + e, e the strap less {{cad.strap_outer_face_depth_mm:in.4dot}}, if the depth less e stays {{cad.near_end_depth_min_in:.3dot}} or more. Run dt-arbor-pedestal-08-outline again: F faces down, the outline recuts on line; measure again. Depth or strap under, or no depth to spare: the part is scrap."
+instruction = "Depth over its band: F to N again on the calipers, reclamp as before, pick X and Y up from the bore (op 400) and touch F, Z set to the new F-to-N reading (op 420). Strap over, the depth in band: the same, Z set to {{cad.near_end_depth_mm:in.4dot}} + e, e the strap less {{cad.strap_outer_face_depth_mm:in.4dot}}, if the depth less e stays {{cad.near_end_depth_min_in:.3dot}} or more. Run dt-arbor-pedestal-08-outline again: F faces down, the outline recuts on line; measure again. Depth or strap under, or no depth to spare: the part is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -1016,7 +976,7 @@ gauge_checks = "other"
 steps = [
   { kind = "action", text = "Inspect each pedestal; record the readings with its number." },
   { kind = "check", text = "The arbor {{cad.arbor_bore_mates}} enters the bore by hand the full length of the strap; a 4-40 screw runs in by hand into the bore." },
-  { kind = "stop", text = "The arbor refused: turn the V drill through the bore again as op 550. A 4-40 screw refused: run the tap through the apex hole by hand again. Then try again." },
+  { kind = "stop", text = "The arbor refused: turn the V drill through the bore again as op 450. A 4-40 screw refused: run the tap through the apex hole by hand again. Then try again." },
 ]
 inspection = "Bore height {{cad.arbor_bore_height_min_in:.3dot}}–{{cad.arbor_bore_height_max_in:.3dot}}: the pedestal on its seat on the surface plate, the height gauge on the bore's bottom and top walls, their mean.\nStop: Still refused, or the bore height outside: the pedestal is scrap; note its number and the reading in the logbook."
 gauge_checks = [
@@ -1038,25 +998,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "If the enamel cannot follow now: wipe the pedestal with {{fluid.rust}} against rust, bag it and tag it with its number; wash it off before the enamel."
+instruction = "Prep for paint (if delaying paint, wipe with {{fluid.rust}}, bag and tag, then wash before painting): wash in detergent, rinse in clean water, and dry thoroughly. Mask the bore (3/8 dowel or rolled paper plug), the apex hole (4-40 screw), and the foot seat."
 
 [[setups.operations]]
-instruction = "Paint (the drawing: {{cad.finish}}): Rust-Oleum Stops Rust Flat Black 376855 over Rust-Oleum Stops Rust Clean Metal Primer 7780830, the paint maker's primer for bare metal."
-
-[[setups.operations]]
-instruction = "Wash the pedestal in detergent, rinse it in clean water and dry it thoroughly."
-
-[[setups.operations]]
-instruction = "Mask the bore (a 3/8 dowel or a rolled paper plug), the apex hole (a 4-40 screw) and the foot seat."
-
-[[setups.operations]]
-instruction = "Spray outdoors or in a well-ventilated space, at 50–90 °F and humidity under 70 %. Primer: shake the can a full minute after the ball rattles; 2 light coats a few minutes apart, the can 10–16 in off."
-
-[[setups.operations]]
-instruction = "Enamel straight after the primer: every unmasked face black, 2 or more light coats a few minutes apart, the can moving and at one distance, no runs. Any further coat within 1 hour or after 48 hours."
-
-[[setups.operations]]
-instruction = "Let it dry: tack-free in 2–4 hours, handle after 5–9 hours, fully dry in 24 hours."
-
-[[setups.operations]]
-instruction = "Unmask; wipe the bare bore, the apex thread and the seat with {{fluid.finish}}."
+instruction = "Paint ({{cad.finish}}), 50–90 °F, humidity <70 %: shake Rust-Oleum Clean Metal Primer 7780830 a full minute after the ball rattles and spray 2 light coats a few minutes apart (10–16 in off), followed straight after by 2+ light coats of Rust-Oleum Flat Black 376855 (any further coat within 1 h or after 48 h). Dry 24 h (tack-free 2–4 h, handle after 5–9 h). Unmask and wipe the bare bore, apex thread, and seat with {{fluid.finish}}."

@@ -320,8 +320,5 @@ instruction = "Deburr each collar with the smooth file: break the outside edges 
 
 [[setups.operations]]
 instruction = "Each collar: length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} across the two faces, calipers; the hole takes the {{cad.bore_dia_min_in:.3dot}} pin gauge and not the {{cad.bore_dia_max_in:.3dot}}."
-inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}; hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
+inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}; hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}. Out: scrap and repeat that collar's lathe setup, then Ops 140–160 (C100 and C050 come from the rest of their {{process.saw_piece_in:g}} in pieces; C175 needs a fresh Ø1.75 × 1.5 in piece)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "A collar that fails a check in Op 160 is scrapped, not reworked: make it again by repeating its lathe setup, then Ops 140–160. C100 and C050 come again from the rest of the same {{process.saw_piece_in:g}} in piece; the C175 piece is too short to hold a second time, so a C175 remake needs a fresh Ø1.75 × 1.5 in piece."

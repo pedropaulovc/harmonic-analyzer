@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
   <!-- Plan from above, 2.5 px/mm, as Setup 4's picture (+X right toward the pivot end, +Y up away from E; the pivot at (662, 280)), the plate drawn from 1 mm left of the left blocks to .79 in past the pivot. The 1/4 in end mill (6.35 = 15.9 px) on dt-cone-swing-platform-08-outline's first posted pass (L28-L29): plunged in air beside E at X-240.672 Y6.794, Z5.604 (level 1 of 8, 0.746 below the blank's top), running to X-232.509 Y-20.900 (+X, -Y) along the chamfer, taking the blank's SE corner. Then the rough pass round the outline 0.254 outside the line, anticlockwise (G3, conventional), 8 levels to Z-0.508, and the finish pass on the line. Under the plate: the left 1-2-3 blocks and the pivot block (cam.py's keep-outs), in the support fill where the plate shows and dashed under the blank. The two left step clamps' noses on the plate (cut at its edges). The post screws' ends (Ø6.35) in the post taps; the hold-down (#4-40, Ø.183) and wedge (#10-24, Ø.312) screw heads. -->
   <rect class="paper" x="0" y="0" width="760" height="560"/>
-  <text class="title" x="20" y="22">Op 410 (dt-cone-swing-platform-08-outline, T1): the 1/4 in end mill's first pass, round the chamfer corner, Z.2206 (2.5 px/mm)</text>
+  <text class="title" x="20" y="22">Op 370 (dt-cone-swing-platform-08-outline, T1): the 1/4 in end mill's first pass, round the chamfer corner, Z.2206 (2.5 px/mm)</text>
   <rect class="fixture-plate" x="24.5" y="50.69" width="687.5" height="381"/>
   <clipPath id="plate-drawn"><rect x="24.5" y="50.69" width="687.5" height="381"/></clipPath>
   <g clip-path="url(#plate-drawn)">

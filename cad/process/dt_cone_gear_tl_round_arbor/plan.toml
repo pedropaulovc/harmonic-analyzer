@@ -260,20 +260,16 @@ uses = ["live-centre", "nut", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Loosen the jaws, draw the piece out until the stub's faced end stands {{cad.stickout_in:.3dot}} in from the jaw fronts (rule), and tighten: {{process.bar_length_in:g}} − {{cad.stickout_in:.3dot}} in stays in the jaws. The MT3 live centre in the stub tip's centre hole until Op 190, the quill snug and locked; the tailstock backed off only where an op says."
+holding = "Loosen the jaws, draw the piece out until the stub's faced end stands {{cad.stickout_in:.3dot}} in from the jaw fronts (rule), and tighten: {{process.bar_length_in:g}} − {{cad.stickout_in:.3dot}} in stays in the jaws. The MT3 live centre in the stub tip's centre hole until Op 180, the quill snug and locked; the tailstock backed off only where an op says."
 zero = { offset = "Carriage DRO", z = "the thread's end plane again" }
-datum = "Each tool is touched on the stub's faced end and set to Z+{{process.centre_stub_in:.3dot}} (Ops 50, 140), the sharp-nose tool on the shoulder (Op 120), the blade as its ops say."
+datum = "Each tool is touched on the stub's faced end and set to Z+{{process.centre_stub_in:.3dot}} (Ops 40, 130), the sharp-nose tool on the shoulder (Op 110), the blade as its ops say."
 diagram = { file = "diagrams/long.svg", alt = "To scale: the piece {{cad.stickout_in:.2dot}} out of the 3-jaw, the live centre in the stub tip; the AR tool turning the grip Ø.61 from Z+.20 toward the chuck, past the part-off kerf." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.step_relief_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.jaw_z_mm}}", centre_z_mm = "{{process.centre_stub_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Swap the drill chuck for the MT3 live centre; leave the tailstock back for Op 50's touch."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "AR tool: spindle stopped, the tailstock back, touch it on the stub's faced end and set DRO Z+{{process.centre_stub_in:.3dot}}. Wipe the centre hole; bring the live centre into it, the quill snug and locked, and lock the tailstock. By hand: the tool's point at Z+{{process.turn_start_z_in:.3dot}} over the stub tip clears the live centre with daylight; run the carriage to Z{{process.grip_turn_end_z_mm:in.3dot}}: the tool stays clear of the jaws."
+instruction = "Swap the drill chuck for the MT3 live centre, leaving the tailstock back. AR tool: spindle stopped, touch it on the stub's faced end and set DRO Z+{{process.centre_stub_in:.3dot}}. Wipe the centre hole; bring the live centre into it, the quill snug and locked, and lock the tailstock. By hand: the tool's point at Z+{{process.turn_start_z_in:.3dot}} over the stub tip clears the live centre with daylight; run the carriage to Z{{process.grip_turn_end_z_mm:in.3dot}}: the tool stays clear of the jaws."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -404,7 +400,7 @@ settings = "lathe-thread-1018-32tpi"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped, half-nuts closed, the bit backed out: withdraw the tailstock; run the #8-32 nut on over the stub tip by the fingers. Bring the live centre back, the quill snug and locked."
-inspection = "The nut runs from the thread's end to the relief by the fingers, no wrench, without shake; tight: another .001 of compound as Op 150, then try again."
+inspection = "The nut runs from the thread's end to the relief by the fingers, no wrench, without shake; tight: another .001 of compound as Op 140, then try again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -466,7 +462,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a brass shim wrap on the Ø.61 grip, the grip end {{process.grip_stickout_in:.2dot}} in out of the jaw fronts; the rest of the arbor runs back into the chuck's bore, clear of everything."
 zero = { offset = "Carriage DRO", z = "the parted grip end" }
-datum = "Z0 touched with the AR tool in Op 220."
+datum = "Z0 touched with the AR tool in Op 210."
 diagram = { file = "diagrams/grip.svg", alt = "To scale: the arbor's grip in the 3-jaw over the shim wrap, its end .25 out; the AR tool facing the parted end to the 2.56 length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{process.grip_stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 
@@ -476,14 +472,10 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Before chucking: the arbor's length L end to end, calipers. Spindle stopped: change the gears back from the 32 TPI set to the feed gears this op's settings give. Chucked: touch the AR on the parted end, DRO Z0. Face to Z-(L − 2.560) in passes of .005 or less, the last to the centre with no pip."
+instruction = "Before chucking: the arbor's length L end to end, calipers. Spindle stopped: change the gears back from the 32 TPI set to the feed gears this op's settings give. Chucked: touch the AR on the parted end, DRO Z0. Face to Z-(L − 2.560) in passes of .005 or less, the last to the centre with no pip. Out of the chuck: caliper the length end to end."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Out of the chuck: the length end to end, calipers."
 inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}; over: rechuck as Setup 3 and face again; under: scrap the arbor, saw another piece, Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 

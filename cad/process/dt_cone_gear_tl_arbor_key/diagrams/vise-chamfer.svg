@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
   <!-- From above, 1 in = 320 px: the 1/16 key stock (blank_width_in .0625) is 20 px wide; its laid-out end stands 1/2 in (160 px) out past the soft jaws' end; the witness line is 5/16 in (100 px) from the end, so the file's near edge stays 3/16 in (60 px) clear of the jaws. The jaws' depth and the 8 in smooth file's face width are not on record: drawn schematic (the file 3/4 in wide, its length broken). The file lies at 45 degrees on B's front edge, stroked square across the bar; from above it hides the bar's end, drawn hidden under it. Section, 1 in = 1600 px (bar 100 px square; the .010 lines 16 px and the .015 limit lines 24 px from the edge on B and on the side face), cut through the file looking toward the bar end: the jaws are behind the cut, nothing under the file; the file's section is schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 1, Op 40: chamfer B's front edge on the bar's end, from above (1 in = 320 px)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 30: chamfer B's front edge on the bar's end, from above (1 in = 320 px)</text>
   <path class="clamp" d="M20 140L260 140L260 200L20 200L23 190L20 180L23 170L20 160L23 150Z"/>
   <path class="clamp" d="M20 220L260 220L260 280L20 280L23 270L20 260L23 250L20 240L23 230Z"/>
   <text class="label-on-clamp" x="40" y="176">soft jaw (back)</text>

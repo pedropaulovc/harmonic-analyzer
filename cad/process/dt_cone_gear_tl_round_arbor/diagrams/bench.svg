@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 200 px/in: the finished arbor from the side, the grip end at x=100, the thread end at x=612 (OVERALL_LENGTH 2.56); the smooth file schematic (not on record), at 45° on the thread end's edge. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 4, Op 240: the smooth file breaks the thread end's edge; the finished arbor (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 220: the smooth file breaks the thread end's edge; the finished arbor (to scale, 200 px/in)</text>
   <rect class="part-kept" x="100" y="139" width="254" height="122"/>
   <rect class="part-kept" x="354" y="160" width="96" height="80"/>
   <rect class="part-kept" x="450" y="174.9" width="48" height="50.2"/>
