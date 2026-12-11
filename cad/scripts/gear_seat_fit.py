@@ -13,7 +13,7 @@ derive from the land's published limits, so moving a land moves its bores:
   runout on the land (half of it, radially); test_cone_gear_mesh_design and
   crank_mesh_stack book that runout against the meshes.  On the land's
   0/-.0020 band the bore prints +.0018/+.0010, which the owned over reamer
-  (.2510, .3760) cuts.  On land 1 the key carries clock (cone_land_key's
+  (.2510 tools.reamer-2510, .3760 tools.reamer-0376) cuts.  On land 1 the key carries clock (cone_land_key's
   side clearances); on land 2 the bond does.
 
 Its own small module so only its importers re-key.

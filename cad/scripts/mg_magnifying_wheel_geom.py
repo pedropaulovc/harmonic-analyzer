@@ -82,7 +82,7 @@ DRUM_MID_Z = round((HUB_STEP_Z + HUB_FRONT_Z) / 2.0, 6)  # -11.01, the drum wire
 # The drum is bonded hard against the boss: its installed centre is half its
 # own (shorter) length off the boss face, not the spigot's midpoint.
 DRUM_SEATED_MID_Z = HUB_STEP_Z - DRUM_LEN / 2.0
-# Reamed on the set's .1885 reamer (to order, shop-equipment
+# Reamed on the set's .1885 reamer (on hand, Shars 404-7303 set, shop-equipment
 # tools.reamer-1885) with no band, the finished axle its gauge (MHA-MG-05
 # note 1; mg_wheel_group HUB_RUNNING is the analysis band), so the Ø prints
 # as a reference nominal.

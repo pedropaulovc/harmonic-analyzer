@@ -43,8 +43,9 @@ def on_xx_grid(value_mm: float) -> float:
     return round(math.floor(value_mm / 0.254 + 0.5) * 0.254, 9)
 
 
-# 5/16 in (owner ruling 2026-10-30): the arbor follows the owned .3135 over
-# reamer that cuts its strap and drum bores; 8 mm has no owned reamer.
+# 5/16 in (owner ruling 2026-10-30): the arbor follows the .3135 over
+# reamer size (Shars 404-7303 set and LMS 5948 adjustable set, on hand)
+# that cuts its strap and drum bores; 8 mm has no owned reamer.
 SHAFT_DIA = 7.9375
 # Origin to back-crown root: the back rim prints 9.35 (237.490) from the head
 # rear face at -0.66.  #1038 re-pitch: the 6.06 in drum moved the back land
@@ -271,7 +272,7 @@ EXPOSED_SHAFT_LEN = SHAFT_LEN - NECK_END_Z
 # R1 (U27 precedent, Main 2026-09-24): as-received 1/4 bar (#290) cannot hold a
 # press, so MHA-DT-15 is bonded with Loctite 638 (TDS max gap 0.25 mm). Fit
 # audit F14 (drawing-guidelines rule 4, form 3): reamed with the owned .2510
-# reamer (inventory tools.reamers "0.2510in") with no printed band; hand entry
+# reamer (tools.reamer-2510, Shars 404-7303 set) with no printed band; hand entry
 # of the rod is acceptance (".2510 REAM THRU; MHA-DT-15 ROD ENTERS BY HAND;
 # BOND LOCTITE 638"). CROSS_HOLE_DIA_BAND is the analysis band (.2510-.2515):
 # the largest ASTM A108 1/4 rod (ROD_DIA_BAND) enters with

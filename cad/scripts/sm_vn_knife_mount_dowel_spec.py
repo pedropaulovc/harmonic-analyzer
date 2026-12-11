@@ -134,8 +134,9 @@ HANGER_OFFSET_TOL = _XXX  # 0.127
 # ring), so the knockout stays.
 PRESS_DEPTH = 12.7  # .50 MIN, full diameter
 PRESS_DEPTH_PLACES = 2
-# The ream prints the owned .1240 chucking reamer's size (cad/process/shop/
-# inventory.toml) at four places and no band (drawing-guidelines rule 4,
+# The ream prints the owned .1240 chucking reamer's size (tools.reamer-1240,
+# Shars 404-7303 set in cad/config/shop-equipment/tools-reamers-taps.toml)
+# at four places and no band (drawing-guidelines rule 4,
 # form 3: the bought pin is the gauge; the MHA-PD-18 latch-pin precedent,
 # fit audit question 9).  PRESS_HOLE_DIA_BAND is the analysis band, what
 # that reamer cuts (REAM_H7), which the press and the frame's walls consume;

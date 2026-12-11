@@ -5,8 +5,8 @@ driven 15:150 by the knob shaft's finite #7/reference-14 PA20 48DP form (#2034:
 15:150 replaced 12:120 at the same 1:10 feed) and
 screwed to the brass hub's flange (MHA-PD-17, ``pd_transgear_disc_hub_spec``) by three #0-80 fillister
 screws (MHA-PD-VN-55, McMaster 91794A055; the joint is
-``pd_transgear_disc_hub_geometry``'s).  Its reamed Ø.501 bore clears the
-hub's Ø.498 spigot, which passes it and seats on the pinion sleeve's
+``pd_transgear_disc_hub_geometry``'s).  Its reamed Ø.480 bore (tools.reamer-4800,
+to order) clears the hub's Ø.477 spigot, which passes it and seats on the pinion sleeve's
 (MHA-PD-10) step face; the clearance lets MHA-PD-00 set the disc central to
 the running axis before its taps are transferred.  Its front face, clamped by
 the hub's flange, stands the spigot's length ahead of that step, and its rear

@@ -160,8 +160,8 @@ if not math.isclose(_bar_bore.AXLE_SHANK_MIN_IN * 25.4, _PIN[0], abs_tol=1e-9):
 if BAR_BOND_GAP[1] > _bar_bore.AXLE_BOND_GAP_MAX_IN * 25.4 + 1e-9:
     raise AssertionError(f"axle gap in the bar exceeds the ruled .0042: {BAR_BOND_GAP}")
 # Running fit (drawing-guidelines.md rule 4 (tighten only for function, and
-# name the mate)): the wheel's .1885 reamed bore (+.0005/0; the reamer is to
-# order, shop-equipment tools.reamer-1885) on the
+# name the mate)): the wheel's .1885 reamed bore (+.0005/0; tools.reamer-1885,
+# on hand, Shars 404-7303 set) on the
 # drill rod's supplier band.
 HUB_RUNNING = (0.02032, 0.04318)  # (.0008, .0017)
 # The largest finished bore: the loosest clearance on the largest pin.
