@@ -6,7 +6,7 @@
 <text class="label" x="46" y="186">surface plate</text>
 <rect class="fixture-support" x="54" y="80" width="16" height="60"/>
 <rect class="fixture-support" x="72" y="84" width="20" height="52"/>
-<!-- Op 420: past the plate's end, one support level with the plate under both top ends (schematic: its size is not on record), seen through the bars. -->
+<!-- Op 320: past the plate's end, one support level with the plate under both top ends (schematic: its size is not on record), seen through the bars. -->
 <rect class="fixture-support" x="500" y="88" width="40" height="42"/>
 <text class="label" x="20" y="210">a support level with the plate under both top ends (schematic)</text>
 <path class="leader" d="M250 200 L505 128"/>
