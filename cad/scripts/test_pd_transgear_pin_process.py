@@ -74,7 +74,7 @@ def test_the_arm_is_tried_on_the_shank_and_nothing_is_turned_to_a_reading(
     ops = [op for setup in plan["setups"] for op in setup["operations"]]
     text = " ".join(op["instruction"] + " " + op.get("inspection", "") for op in ops)
     assert "step_land" not in text and "plug" not in text.lower()
-    assert "the .127 pin does not enter" in ops[1]["inspection"]
+    assert "the .127 pin does not enter" in ops[0]["inspection"]
     trials = [
         op
         for op in ops
@@ -121,7 +121,7 @@ def test_the_stub_carries_the_centre_and_is_cut_at_the_tip_station(
     # (the station prints .XX). The cut is read from the seat.
     assert "tip_cut_in" not in parameters
     ops = plan["setups"][0]["operations"]
-    steps, cut, head, head_saw = ops[17], ops[18], ops[19], ops[20]
+    steps, cut, head, head_saw = ops[10], ops[11], ops[12], ops[13]
     assert steps["tool"] == cut["tool"] == head["tool"] == "blade"
     assert "-{{cad.far_end_station_in:.3dot}}" in steps["instruction"]
     for k in (1, 2, 3):
@@ -131,7 +131,7 @@ def test_the_stub_carries_the_centre_and_is_cut_at_the_tip_station(
     # once the centre is out: both ends are cut in with the centre in, the
     # head's core is sawn by hand with the centre still in, and the tip's
     # core at the bench, the stub in the vise.
-    assert len(ops) == 21
+    assert len(ops) == 14
     for op in (cut, head):
         assert "the centre still in" in op["instruction"]
     assert head_saw["tool"] == "hacksaw"
@@ -367,5 +367,5 @@ def test_the_touches_on_the_faced_end_are_made_with_the_quill_drawn_back(
     room = centre_tools.room_in(centre_tools.AR, 0.0, radius, parameters["centre_mouth_in"])
     assert room < centre_tools.ROOM_IN
     ops = plan["setups"][0]["operations"]
-    assert "Draw the quill back" in ops[5]["instruction"]
-    assert "the quill drawn back" in ops[9]["instruction"]
+    assert "Draw the quill back" in ops[3]["instruction"]
+    assert "the quill drawn back" in ops[6]["instruction"]

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" width="760" height="600" font-family="sans-serif" font-size="13">
   <!-- Hand picture, end view from the tailstock, to scale at 1200 px/in: the 15 teeth (tips Dia .3533, the first pass's root Dia .2615) and the stopped cutter's tooth from the operator's side in the bottom space at Y.0440, .0019 short of the root; the same gap of light between it and each flank. -->
   <rect class="paper" x="0" y="0" width="760" height="600"/>
-  <text class="title" x="20" y="22">Setup 9, Op 460: the stopped cutter's tooth re-picks a space, end view (to scale, 1200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 9, Op 450: the stopped cutter's tooth re-picks a space, end view (to scale, 1200 px/in)</text>
   <polygon class="part-kept" points="313.1,322.1 260.7,353.5 265.1,374.5 325.8,381.9 327.5,385.7 292.4,435.8 305,453.1 363.5,435.2 366.6,438 354.9,498 373.4,508.7 419.5,468.6 423.5,469.9 437.2,529.4 458.5,531.7 484.3,476.2 488.5,475.8 525.2,524.7 545.6,518 546.6,456.9 550.3,454.8 603.7,484.5 619.6,470.2 595.7,413.9 598.2,410.5 659,415.9 667.8,396.3 623,354.7 623.9,350.6 681.7,330.7 681.7,309.3 623.9,289.4 623,285.3 667.8,243.7 659,224.1 598.2,229.5 595.7,226.1 619.6,169.8 603.7,155.5 550.3,185.2 546.6,183.1 545.6,122 525.2,115.3 488.5,164.2 484.3,163.8 458.5,108.3 437.2,110.6 423.5,170.1 419.5,171.4 373.4,131.3 354.9,142 366.6,202 363.5,204.8 305,186.9 292.4,204.2 327.5,254.3 325.8,258.1 265.1,265.5 260.7,286.5 313.1,317.9"/>
   <circle class="leader-dot" cx="470" cy="320" r="3"/>
   <polygon class="cutter" points="310.8,317.9 253.2,284.9 253.2,128 138,128 138,512 253.2,512 253.2,355.1 310.8,322.1"/>

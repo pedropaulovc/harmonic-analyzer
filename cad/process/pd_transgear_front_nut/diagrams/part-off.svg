@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 300 px/in along and across the axis, from above (the cross-slide at the bottom): the slug's uncut Ø.500 stub in the 3-jaw, the jaw fronts 0.39 behind Z0, the front face (partoff_stickout_mm); the stub runs on into the jaws to the slug's parted end at Z-.900 (slug_in). The 3-jaw is schematic. The nut from Z0 to the blade, the turned length behind it to Z-.32; the #43 hole to Z-.45. The 1/16 P1 blade edge on, its tailstock-side face at Z-.224 (part_off_in), its tip at the thread; its body and holder schematic, to a break line. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 4, Op 270: part the nut off its slug at Z-.2240 (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 200: part the nut off its slug at Z-.2240 (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="267" y="84" width="56" height="242"/>
   <rect class="clamp" x="323" y="96" width="40" height="34"/>
   <rect class="clamp" x="323" y="280" width="40" height="34"/>

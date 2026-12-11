@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 180 px/in: the finished shaft in the 3-jaw (schematic) over the brass shim on the journal's rear .35, the MT3 live centre still in the front stub (fixtures.live-centre-mt3: its 60 deg point seated in the Ø.09 countersink, the cone to the point's base, then the nose, running off the picture's edge); the P1 blade from the operator's side, its chuck-side face on the tip's plane Z+.770, plunged to a Dia .04 core; the stock it removes hatched. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 10, Op 550: the P1 blade cuts the front stub's core at the tip (to scale, 180 px/in)</text>
+  <text class="title" x="20" y="22">Setup 10, Op 520: the P1 blade cuts the front stub's core at the tip (to scale, 180 px/in)</text>
   <line class="centre-line" x1="40" y1="190" x2="742.4" y2="190"/>
   <rect class="part-rest" x="85" y="167.1" width="63" height="0.5"/>
   <rect class="part-rest" x="85" y="212.4" width="63" height="0.5"/>

@@ -327,7 +327,7 @@ def test_the_z_touch_keeps_the_arbor_nut_beside_the_piece() -> None:
     # The Y touch starts with the cutter's centre there: its rim clear
     # beside the piece.
     assert P["y_touch_clear_in"] + radius < -(P["od_nominal_in"] / 2 + 0.1)
-    # Setup 9's second Z touch runs in Op 450's Y (zero: a tooth's tip on
+    # Setup 9's second Z touch runs in Op 440's Y (zero: a tooth's tip on
     # the tips' nominal Ø): the same rim position past the axis.
     assert P["y_touch_z_seated_in"] == pytest.approx(rim + P["od_nominal_in"] / 2, abs=1e-4)
 
@@ -456,31 +456,31 @@ def _centre_ops() -> dict[str, tuple[tools.Tool, float, float, bool]]:
             P["journal_rough_dia_in"] / 2,
             False,
         ),
-        "Op 300: the journal finished from the rear stub's end": (
+        "Op 290: the journal finished from the rear stub's end": (
             tools.SHARP_NOSE,
             0.0,
             F["journal"]["nominal_dia"] / IN / 2,
             True,
         ),
-        "Op 320: the rear stub parted to its core": (
+        "Op 310: the rear stub parted to its core": (
             tools.BLADE,
             P["rear_part_z_in"] - P["stub_end_z_in"],
             core_r,
             True,
         ),
-        "Op 520: the knurl wheel on the band": (
+        "Op 500: the knurl wheel on the band": (
             KNURL,
             P["knurl_edge_z_in"] - front,
             knurl_r,
             True,
         ),
-        "Op 540: the crests turned from the relief": (
+        "Op 510: the crests turned from the relief": (
             tools.SHARP_NOSE,
             P["crest_from_z_in"] - front,
             knurl_r,
             True,
         ),
-        "Op 550: the front stub parted to its core": (tools.BLADE, P["tip_z_in"] - front, core_r, True),
+        "Op 520: the front stub parted to its core": (tools.BLADE, P["tip_z_in"] - front, core_r, True),
     }
 
 

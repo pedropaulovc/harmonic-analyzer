@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 1, Op 80, T2: the 13/32 drill in the milled bore at X0 Y0 (the 24-tooth wheel drawn, 120 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 70, T2: the 13/32 drill in the milled bore at X0 Y0 (the 24-tooth wheel drawn, 120 px/in)</text>
   <rect class="clamp" x="25.6" y="104.0" width="268.8" height="19.2"/>
   <rect class="clamp" x="25.6" y="376.8" width="268.8" height="19.2"/>
   <rect class="fixture-support" x="25.6" y="123.2" width="268.8" height="30.0"/>

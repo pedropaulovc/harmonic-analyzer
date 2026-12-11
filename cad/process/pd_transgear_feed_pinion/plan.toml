@@ -581,16 +581,13 @@ speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle stopped; withdraw the tailstock's centre: calipers from the flat to the boss's far side; calipers' depth rod from the nose to the flat's wall. Then the centre back in as Op 130, and its indicator check again."
+instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle off at its switch, stopped: calipers from the flat to the boss's far side (wall position checked after Op 200 once the centre is out)."
 settings = "endmill-carbide-3fl-1-4-lathe-1018"
 milling_cuts = [
   { name = "flat", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", stations_mm = "{{process.flat_station_mm}}" },
 ]
-inspection = "Flat to the boss's far side .1360–.1460 plus half of B (about {{process.flat_check_min_in:.4dot}}–{{process.flat_check_max_in:.4dot}}): the drawing's {{cad.flat_to_axis_min_in:.3dot}}–{{cad.flat_to_axis_max_in:.3dot}} from the axis. Nose to the wall {{process.wall_from_nose_min_in:.3dot}}–{{process.wall_from_nose_max_in:.3dot}}. Thick by e: `G10 L20 P1 Z<the DRO Z + e>`, run it again. Thin: scrap."
-gauge_checks = [
-  { gauge = "calipers", band_mm = ["{{process.flat_check_min_mm}}", "{{process.flat_check_max_mm}}"] },
-  { gauge = "calipers", band_mm = ["{{process.wall_from_nose_min_mm}}", "{{process.wall_from_nose_max_mm}}"] },
-]
+inspection = "Flat to the boss's far side .1360–.1460 plus half of B (about {{process.flat_check_min_in:.4dot}}–{{process.flat_check_max_in:.4dot}}): the drawing's {{cad.flat_to_axis_min_in:.3dot}}–{{cad.flat_to_axis_max_in:.3dot}} from the axis. Thick by e: `G10 L20 P1 Z<the DRO Z + e>`, run it again. Thin: scrap."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.flat_check_min_mm}}", "{{process.flat_check_max_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -636,9 +633,9 @@ milling_cuts = [
 instruction = "If the Y DRO at a finish pass is outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}, or W after space 3 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Mike D again. Index to the next space, uncut, as Op 180. From `G0 Y{{process.y_index_in:.4dot}}` at `X{{process.x_touch_y_in:.4dot}}`, touch a tooth's tip on the tips on the {{process.leaf_in:.3dot}} leaf and set Y0 with Op 170's `G10` from that D, the MagXact too. Then Op 180 on round to space 12 and past space 1, the shallow spaces cut again at the right depth. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, a new piece from Setup 1."
 
 [[setups.operations]]
-instruction = "Withdraw the tailstock's centre; the piece out of the head's chuck."
-inspection = "12 spaces, every tooth alike where the circle closed, each space running out at the step. A thin tooth where the circle closed: scrap; a new piece from Setup 1."
-gauge_checks = "other"
+instruction = "Withdraw the tailstock's centre; the piece out of the head's chuck. With the nose open, read nose face to flat wall with the calipers' depth rod."
+inspection = "12 spaces, every tooth alike where the circle closed, each space running out at the step; nose to flat wall {{process.wall_from_nose_min_in:.3dot}}–{{process.wall_from_nose_max_in:.3dot}}. Thin tooth or wall out: scrap; restart Setup 1."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.wall_from_nose_min_mm}}", "{{process.wall_from_nose_max_mm}}"] }]
 
 [[setups]]
 machine_kind = "lathe"
@@ -702,16 +699,10 @@ diagram = { file = "diagrams/file.svg", alt = "To scale, from above: the finishe
 [[setups.operations]]
 speed_kind = "other"
 tool = "file"
+uses = ["deburr"]
 drilling = "none"
 sizing = "other"
-instruction = "The cutter's burrs off the tooth ends at the rear face and the step: the smooth file, light strokes along the tooth, until the burr is gone and no further: no break or chamfer on any flank, tip or root edge (the drawing's note). Then break the nose's outer edge and the flat's edges with one light stroke, .010 at most."
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "deburr"
-drilling = "none"
-sizing = "other"
-instruction = "Both bore mouths: the burr off with the deburring set's countersink blade, a light turn, .010 at most."
+instruction = "The cutter's burrs off the tooth ends at the rear face and the step: the smooth file, light strokes along the tooth, until the burr is gone and no further (no break or chamfer on any flank, tip or root edge). Break the nose's outer edge and the flat's edges with one light stroke, and both bore mouths with a light turn of the deburring set's countersink blade, .010 at most."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -720,7 +711,7 @@ uses = ["surface-plate", "dti"]
 drilling = "none"
 sizing = "other"
 instruction = "Wring a .135 and a .400 block into a .535 stack on the surface plate. Lever indicator on its base on the plate, stylus on the stack's top: zero it. Stand the sleeve on its rear face beside it; stylus on the step's face beside the boss, three places round it."
-inspection = "All three within ±{{process.step_zero_in:.3dot}} of zero (±{{process.step_zero_mm:.3f}} mm on the indicator): the step {{cad.step_face_station_min_in:.3dot}}–{{cad.step_face_station_max_in:.3dot}} from the rear face. Over: re-face as Op 220 by the excess if the length stays in band, then Ops 230–240 and this op again; if under {{cad.nose_face_station_min_in:.3dot}}, scrap. Under: scrap; a new piece from Setup 1."
+inspection = "All three within ±{{process.step_zero_in:.3dot}} of zero (±{{process.step_zero_mm:.3f}} mm on the indicator): the step {{cad.step_face_station_min_in:.3dot}}–{{cad.step_face_station_max_in:.3dot}} from the rear face. Over: re-face as Op 220 by the excess if the length stays in band, then Op 230 and this op again; if under {{cad.nose_face_station_min_in:.3dot}}, scrap. Under: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.step_face_station_band_mm}}" }]
 diagram = { file = "diagrams/step.svg", alt = "To scale: the sleeve standing on its rear face on the surface plate beside a .535 gauge-block stack; the lever indicator's stylus on the step's face beside the boss, zeroed on the stack." }
 

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.250 bar (cad.stock_dia_mm), its sawn end .62 out of the jaw fronts (face_stickout_in: 2.5 diameters, rule T9), .22 faced back to the .20 stub's end (cad.face_allowance_mm, centre_stub_in); Z0, the tip plane Op 60 sets once the bar is drawn out to 2.38 onto the dead centre, .20 behind the faced end. The 3-jaw's body and jaws are schematic (their sizes are not on record), the bar's rest runs on into the chuck. The AR tool schematic (not on record), its point on the faced end. No dead centre yet: it goes in at Op 60. Hatched: the face Op 40 takes off; dotted: the stub, waste. -->
+  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.250 bar (cad.stock_dia_mm), its sawn end .62 out of the jaw fronts (face_stickout_in: 2.5 diameters, rule T9), .22 faced back to the .20 stub's end (cad.face_allowance_mm, centre_stub_in); Z0, the tip plane Op 40 sets once the bar is drawn out to 2.38 onto the dead centre, .20 behind the faced end. The 3-jaw's body and jaws are schematic (their sizes are not on record), the bar's rest runs on into the chuck. The AR tool schematic (not on record), its point on the faced end. No dead centre yet: it goes in at Op 40. Hatched: the face Op 20 takes off; dotted: the stub, waste. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 40: the AR tool faces the bar end square, .02 off, the bar .62 out (to scale, 220 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 20: the AR tool faces the bar end square, .02 off, the bar .62 out (to scale, 220 px/in)</text>
   <path class="part-rest" d="M20 172.5L654.7 172.5L654.7 227.5L20 227.5L17 219.64L20 211.79L17 203.93L20 196.07L17 188.21L20 180.36Z"/>
   <rect class="part-waste" x="654.7" y="172.5" width="44.0" height="55.0"/>
   <rect class="part-removed" x="698.7" y="172.5" width="4.4" height="55.0"/>
@@ -13,7 +13,7 @@
   <line class="arrow" x1="738.7" y1="273.2" x2="738.7" y2="227.2"/>
   <line class="datum" x1="654.7" y1="50" x2="654.7" y2="92"/>
   <text class="datum-label" x="648.7" y="60" text-anchor="end">Z0 the tip plane</text>
-  <text class="datum-label" x="648.7" y="76" text-anchor="end">(set in Op 60)</text>
+  <text class="datum-label" x="648.7" y="76" text-anchor="end">(set in Op 40)</text>
   <text class="label" x="500" y="372" text-anchor="end">AR facing the sawn end .02 off (hatched):</text>
   <text class="label" x="500" y="388" text-anchor="end">the stub's end, Z+{{process.centre_stub_in:.2dot}}</text>
   <line class="leader" x1="502" y1="368" x2="716.7" y2="293.2"/>
@@ -21,6 +21,6 @@
   <text class="label" x="20" y="316">3-jaw on the Ø{{cad.stock_dia_mm:in.3dot}} bar, {{process.face_stickout_in:.2dot}} out</text>
   <line class="leader" x1="270" y1="312" x2="546.7" y2="250"/>
   <circle class="leader-dot" cx="546.7" cy="250" r="2"/>
-  <text class="label" x="20" y="60">Op 60 then draws the bar out to {{cad.stickout_in:.2dot}}</text>
+  <text class="label" x="20" y="60">Op 40 then draws the bar out to {{cad.stickout_in:.2dot}}</text>
   <text class="label" x="20" y="76">onto the MT3 live centre for the turning.</text>
 </svg>

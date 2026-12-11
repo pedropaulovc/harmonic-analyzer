@@ -2,7 +2,7 @@
   <!-- To scale, 300 px/in along and across the axis, from above: the bar, the turned outside and bevel as in bar-drill.svg, the #43 hole to Z-.45 (tap_drill_run_in). The #4-40 plug tap to scale across (major Ø.112 = 33.6 px), its point at the pencil mark's depth, Z-.40 (tap_mark_in); its shank, the T-handle wrench's body and the MT3 dead centre's point in its centre hole are schematic (their sizes are not on record), drawn short to a break line; the wrench's bar is not drawn. Styles: prechips.palette. -->
   <!-- The tap's end: the near half of its end face, an arc 12 % of its 33.6 px diameter deep (4 px), its apex at the stop point Z-.40 (rule T20 P4b). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 90: tap #4-40 by hand from the tailstock, spindle off (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 60: tap #4-40 by hand from the tailstock, spindle off (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="61.5" y="84" width="56" height="242"/>
   <rect class="clamp" x="117.5" y="96" width="40" height="34"/>
   <rect class="clamp" x="117.5" y="280" width="40" height="34"/>

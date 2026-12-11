@@ -17,7 +17,7 @@
   <line class="leader" x1="524" y1="307" x2="554" y2="316"/>
   <circle class="leader-dot" cx="554" cy="316" r="2"/>
   <text class="label" x="380" y="48">the pilot, left over MHA-PD-19's hole; Op 20 brings it down</text>
-  <text class="label" x="380" y="64">with the 220 strip on the file, Op 40 faces it off</text>
+  <text class="label" x="380" y="64">with the 220 strip on the file, Op 30 faces it off</text>
   <line class="leader" x1="545" y1="74" x2="551" y2="140"/>
   <circle class="leader-dot" cx="551" cy="140" r="2"/>
   <text class="label" x="20" y="372">3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, about {{process.pilot_stickout_in:g}} in out</text>

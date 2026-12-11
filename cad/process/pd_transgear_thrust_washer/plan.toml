@@ -178,12 +178,8 @@ instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers."
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers. Over: another light pass. Under: scrap; part off, pull bar out, restart Setup 2."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 30: take another light pass and read it again, then Op 50. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 20."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -226,7 +222,7 @@ uses = ["surface-plate", "drill-30"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/file.svg", alt = "Op 80: the smooth file flat on the surface plate, the washer on it nut face down under two fingertips, stroked along the file." }
+diagram = { file = "diagrams/file.svg", alt = "Op 70: the smooth file flat on the surface plate, the washer on it nut face down under two fingertips, stroked along the file." }
 vise_hold = "other"
 beam = "other"
 
@@ -236,7 +232,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the nut face) on it, the washer pressed flat under two fingertips, turning it a quarter between strokes, until the face is flat all round with no parting marks left and the thickness reads {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} on the calipers."
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces at three places round the rim, calipers."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at three places round rim, calipers. Under: scrap; pull blank out and restart Setup 2 (or saw new blank)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
@@ -245,26 +241,17 @@ tool = "roll"
 drilling = "none"
 sizing = "other"
 instruction = "Lay a 4 in strip of the 220 sanding roll flat on the surface plate, grit up; rub the nut face on it in figure-of-eight strokes under two fingertips until the file marks are gone and the face is an even satin all over."
-inspection = "Nut face: Look: an even satin face, flat out to the rim, no file marks or scratches across it, by eye and fingernail (Ra 63: 220 grit leaves about Ra 32)."
+inspection = "Nut face: even satin face, flat out to rim, no file marks or scratches, by eye and fingernail (Ra 63). Marks remain: scrap."
 gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "If the washer is thinner than {{cad.length_min_in:.3dot}} in Op 80, or the nut face keeps marks the roll cannot take out in Op 90: scrapped, not reworked. Pull the blank left in the chuck out to {{cad.stickout_in:.2dot}} in again and start again at Op 20; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of it left, saw a new blank (Op 10)."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Break both ends of the bore and both outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with a twist or a light stroke of the deburring set's countersink by hand, without touching either face's flat."
-
-[[setups.operations]]
-instruction = "Push the #30 drill's shank through the bore by hand from each face."
-inspection = "The shank passes through from both faces with no burr catching. The bore's size is the #30 drill's (Ø{{cad.bore_dia_min_in:.4dot}}–{{cad.bore_dia_max_in:.4dot}}), not gauged."
+instruction = "Break both ends of the bore and both outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with a twist or light stroke of the deburring set's countersink by hand, without touching either face's flat; push the #30 drill's shank through the bore from each face."
+inspection = "Shank passes from both faces with no burr catching (catches: break that mouth again). Bore size is the #30 drill's (Ø{{cad.bore_dia_min_in:.4dot}}–{{cad.bore_dia_max_in:.4dot}}), not gauged."
 gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "If the shank catches in Op 120: break that mouth again with the countersink and try again."
 
 [[setups.operations]]
 instruction = "Finish (drawing: oiled): wipe the washer clean and give it a light coat of {{fluid.finish}}."
