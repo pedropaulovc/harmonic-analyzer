@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above (the cross-slide at the bottom), a section through the axis, to scale at 200 px/in: the Ø1 bar (process.bar_dia_in) 1.36 out of the jaw fronts (process.stickout_mm), Z0 its faced end, the hub's REAR face. The 3-jaw's body and jaws are schematic (their sizes are not on record). The bar runs on into the chuck to a break line. The barrel Ø.88 (cad.barrel_dia_in) and the relief Ø.65 x .16 (cad.relief_dia_in, cad.relief_length_in) turned. The P1 blade to scale across (shop cutoff-blade-p1, 1/16 = 12.5 px), its tailstock-side face at Z-1.120 (process.part_off_in: .02 over length for Setup 2), cut in near the centre; its length runs on to a break line. Hatched: the kerf. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 60: the P1 blade parts the hub off, its tailstock-side face at Z-1.1200 (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 50: the P1 blade parts the hub off, its tailstock-side face at Z-1.1200 (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="186" y="54" width="56" height="292"/>
   <path class="part-rest" d="M40 100L314 100L314 300L40 300L37 292.86L40 285.71L37 278.57L40 271.43L37 264.29L40 257.14L37 250L40 242.86L37 235.71L40 228.57L37 221.43L40 214.29L37 207.14L40 200L37 192.86L40 185.71L37 178.57L40 171.43L37 164.29L40 157.14L37 150L40 142.86L37 135.71L40 128.57L37 121.43L40 114.29L37 107.14Z"/>
   <rect class="part-rest" x="314" y="112" width="9.5" height="176"/>

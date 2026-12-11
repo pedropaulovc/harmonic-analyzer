@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø1/2 rod (process.stock_dia_in) about .75 out of the jaw fronts (1.5 diameters; the rest of the blank in the chuck), before Op 120 draws it out to {{process.stickout_in}}. The 3-jaw's body and jaws are schematic (their sizes are not on record). Z0 the tip; the #4-40 blank Ø.1085 (process.thread_aim_dia_mm) to the seat at Z-.380 (process.seat_z_in), the rest of the rod as bought. The dead centre out. The round die to scale across its 13/16 OD (tools.dies-zoro-wb7365521946); its thickness and the die stock's body and handles are not on record (schematic, the handles ending in break lines); the quill's face schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 2, Op 100: the #4-40 die, squared on the quill's face, run on to the seat, the rod .75 out (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 60: the #4-40 die, squared on the quill's face, run on to the seat, the rod .75 out (to scale, 200 px/in)</text>
   <path class="part-kept" d="M40 140.00L150.61 140.00L150.61 240.00L40 240.00L37 223.33L40 206.67L37 190.00L40 173.33L37 156.67Z"/>
   <rect class="fixture-vise" x="-19.39" y="98.00" width="56" height="184.00"/>
   <rect class="clamp" x="36.61" y="110.00" width="40" height="30"/>

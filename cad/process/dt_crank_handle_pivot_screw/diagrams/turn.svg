@@ -15,7 +15,7 @@
   <line class="dims" x1="76.61" y1="96" x2="226.61" y2="96"/>
   <text class="label" x="100" y="88">about .75 out</text>
   <text class="label" x="300.00" y="140.00">the rest of the blank in the chuck; once faced and threaded here,</text>
-  <text class="label" x="300.00" y="156.00">drawn out to {{process.stickout_in:.3dot}} (Op 120) for the head, shoulder and relief</text>
+  <text class="label" x="300.00" y="156.00">drawn out to {{process.stickout_in:.3dot}} (Op 80) for the head, shoulder and relief</text>
   <text class="label" x="300.00" y="340.00">AR tool: face the tip square, about .03 off,</text>
   <text class="label" x="300.00" y="356.00">to the centre, no pip</text>
   <line class="leader" x1="296.00" y1="326.00" x2="250.61" y2="300.00"/>

@@ -244,15 +244,6 @@ settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "file"
-drilling = "none"
-sizing = "other"
-instruction = "Break the end's outer edge with the smooth file held flat, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-rpm = 200
-
 [[setups]]
 machine_kind = "lathe"
 title = "Cutting end: face to length"
@@ -271,14 +262,10 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the cutting end square in one light skim, to the centre with no pip."
+instruction = "Face the cutting end square in one light skim to the centre with no pip. Spindle stopped: take the bar out, caliper its length over both ends and write it down, then re-chuck {{process.end_stickout_mm:in.2dot}} in out with the collet end in the jaws."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle stopped: take the bar out; the calipers' jaws over both ends read its length; write it. Chuck it again {{process.end_stickout_mm:in.2dot}} in out, the collet end in the jaws."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -286,29 +273,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Touch the AR tool on the cutting end and zero the DRO Z. Face off the written length less {{process.length_aim_in:.3dot}} in light skims on the DRO Z, to the centre with no pip."
+instruction = "Touch the AR tool on the cutting end and zero DRO Z; face off (written length − {{process.length_aim_in:.3dot}}) in light skims to the centre with no pip. Spindle stopped: take the bar out and caliper its length over both ends."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "file"
-drilling = "none"
-sizing = "other"
-instruction = "Break the cutting end's outer edge with the smooth file held flat, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-rpm = 200
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle stopped: take the bar out; the calipers' jaws over both ends read the length; write it on the traveler."
-inspection = "Length {{cad.bar_length_min_in:.2dot}}–{{cad.bar_length_max_in:.2dot}}."
+inspection = "Length {{cad.bar_length_min_in:.2dot}}–{{cad.bar_length_max_in:.2dot}}.\nStop: Over {{cad.bar_length_max_in:.2dot}}: re-chuck {{process.end_stickout_mm:in.2dot}} in out, touch off, skim the excess, recheck. Under {{cad.bar_length_min_in:.2dot}}: scrap; saw another (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bar_length_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Over {{cad.bar_length_max_in:.2dot}}: chuck it again {{process.end_stickout_mm:in.2dot}} in out, touch the end, face the excess off on the DRO Z, break the edge again and read it again. Under {{cad.bar_length_min_in:.2dot}}: the bar is scrap; saw another (Setup 1)."
 
 [[setups]]
 machine_kind = "other"
@@ -326,16 +296,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.bar_length_mm}}"], clamp_mm = ["{{process.end_overhang_mm}}", "{{cad.bar_length_mm}}"], section_mm = { diameter = "{{process.bar_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 the bar's axis: 3D probe on both sides of the overhang."
-instruction_detailed = "3D probe in, its ball level with the bar's axis, on the bar between the cutting end and the jaws: Y0 midway between the bar's two sides as Reading a size says, from the −Y side first; between them jog Z up clear of the bar, across, and back down to the axis's height."
-
-[[setups.operations]]
-instruction = "`G54` X0 the cutting end: 3D probe toward +X on the bar's axis."
-instruction_detailed = "Jog Z up until the ball clears the bar's top; X left until the ball is about .3 in left of the cutting end; MDI `G0 Y.0000`; jog Z down to the bar's axis height; touch the cutting end toward +X: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`. Jog X left .3 in and Z up clear."
-
-[[setups.operations]]
-instruction = "`G54` Z0: the bar's top over the hole, the 3D probe over the axis. Probe out."
-instruction_detailed = "MDI `G0 X{{cad.cross_hole_station_in:.4dot}} Y.0000`: over the bar; ball over the bar's top: `G10 L20 P1 Z0`. Probe out."
+instruction = "`G54` Y0 bar axis, X0 cutting end, Z0 bar top: 3D probe."
+instruction_detailed = "3D probe in overhang at axis height: Y0 midway between sides (Reading a size, −Y first; raise Z clear between sides). Raise Z clear, jog X ~.3 left of cutting end, MDI `G0 Y.0000`, lower to axis height, touch cutting end toward +X: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`. Raise Z clear; MDI `G0 X{{cad.cross_hole_station_in:.4dot}} Y.0000`, touch bar top: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -356,7 +318,7 @@ fluid = "drill"
 tool = "drill-30"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.cross_hole_dia_band_mm}}", depth_mm = "{{process.bar_dia_mm}}" }
-instruction = "Same file, `M6 T2`: the #30 drill (at least {{process.drill_projection_min_mm:in.2dot}} in out of the chuck) pecks the cross hole through the bar into the air under it, {{process.drill_peck_mm:in.3dot}} in pecks, full retract between; set {{process.drill_rpm:g}}."
+instruction = "Same file, `M6 T2`: #30 drill (≥ {{process.drill_projection_min_mm:in.2dot}} in out of chuck; set {{process.drill_rpm:g}}) pecks through into air, {{process.drill_peck_mm:in.3dot}} in pecks, full retract. Program ends with T2 clear; spindle off at its switch, stopped; raise Z clear, blow chips, unclamp."
 rpm = 1800
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
 peck = { step_mm = "{{process.drill_peck_mm}}", retract = "full" }
@@ -366,9 +328,6 @@ milling_cuts = [
   { name = "cross drill", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.drill_30_dia_mm}}", flutes = 2, rpm = 1800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = "{{cad.cross_hole_station_mm}}" },
 ]
 
-[[setups.operations]]
-instruction = "The program has ended with T2 raised clear; spindle off at its switch, stopped. Jog Z up clear, X and Y untouched; blow the chips out and unclamp the bar."
-
 [[setups]]
 machine_kind = "lathe"
 title = "Cutting end: centre-drill, drill #43 into the cross hole, tap"
@@ -376,7 +335,7 @@ uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the bar, the marked cutting end {{process.end_stickout_mm:in.2dot}} in out of the jaw fronts (the calipers' depth rod; the cross hole .34 from it stays out of the jaws). Nothing stands behind the bar: Ops 160–190 open the hole by hand in light steps, and Op 170 checks, before the tap goes in, that it has not moved back."
+holding = "3-jaw on the bar, the marked cutting end {{process.end_stickout_mm:in.2dot}} in out of the jaw fronts (the calipers' depth rod; the cross hole .34 from it stays out of the jaws). Nothing stands behind the bar: Ops 80–100 open the hole by hand in light steps, and Op 90 checks, before the tap goes in, that it has not moved back."
 zero = { offset = "Tailstock quill scale", z = "the spot's rim, at the drill's lips" }
 datum = "The cutting end, faced in Setup 3."
 diagram = { file = "diagrams/tap-drill.svg", alt = "To scale: the bar {{process.end_stickout_mm:in.2dot}} in out of the 3-jaw, the cross hole across it; the #43 drill from the tailstock, its full diameter {{process.tap_drill_depth_in:.2dot}} deep at the cross hole's axis, its point in the hole short of the far wall." }
@@ -415,24 +374,14 @@ fluid = "tap"
 tool = "tap-plug"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off, in neutral. Put the MT3 dead centre in the tailstock. Pencil-mark the plug tap {{process.tap_mark_in:.2dot}} from its point and set it in the T-handle wrench. Put its point in the drilled hole, the dead centre's point in the wrench's centre hole to keep it on axis, the wrench's handle resting on the compound."
-feed = "by hand, T-handle tap wrench"
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "other"
-fluid = "tap"
-tool = "tap-plug"
-drilling = "none"
-sizing = "other"
-instruction = "Tap {{cad.set_screw_tap_thread}}: turn the chuck by hand with one hand, winding the tailstock handwheel in with the other so the centre follows the tap (.025 a turn). Back off every half turn; stop when the mark reaches the cutting end: the point is then in the cross hole, short of its far wall."
+instruction = "Spindle off, neutral; MT3 dead centre in tailstock. Pencil-mark #4-40 plug tap {{process.tap_mark_in:.2dot}} from point, T-handle resting on compound, dead centre in wrench's centre hole. Tap {{cad.set_screw_tap_thread}} turning chuck by hand while winding quill in (.025/turn), backing off each half turn, to the mark (point inside cross hole)."
 diagram = { file = "diagrams/tap.svg", alt = "To scale: the 4-40 plug tap in the drilled hole, its pencil mark at the cutting end, its point {{process.tap_mark_in:.2dot}} in, inside the cross hole; the T-handle wrench and the MT3 dead centre in its centre hole following it." }
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]
 machine_kind = "other"
 title = "Bench: clear the cross hole, check, oil"
-uses = ["soft-jaws"]
+uses = ["soft-jaws", "deburr"]
 machine = "Bench"
 holding = "Bench vise with aluminium soft jaws, the bar in their horizontal V-groove, the cutting end .50 in past the jaws' ends, the cross hole upright and clear of them."
 indexing = "none"
@@ -455,27 +404,12 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Break both mouths of the cross hole with the smooth file's corner, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; never file the cutting end's face."
+instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: break both bar end edges and cross-hole mouths with the smooth file, and the tapped hole mouth with a few hand turns of the deburring countersink; keep the cutting end face flat."
 
 [[setups.operations]]
-speed_kind = "other"
-tool = "deburr"
-drilling = "none"
-sizing = "other"
-instruction = "Deburr the tapped hole's mouth in the cutting end with the deburring set's countersink, a few turns by hand: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, the face itself untouched."
-
-[[setups.operations]]
-instruction = "Push the 6 in 1/8 O1 vise rod kept with the mill vise (the same 1/8 O1 stock as MHA-DT-37-TL-01) through the cross hole by hand. Calipers over the rod; with it in the hole, read with the calipers from the cutting end to the rod's far side. The station is the reading less half the rod's reading; write both."
-inspection = "The 1/8 rod passes through by hand; station {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}}."
+instruction = "Check cross hole with the 1/8 O1 vise rod: calipers over rod, then cutting end to rod's far side (station = reading − rod/2). Run an MHA-SH-VN-54 #4-40 × 1/4 cup-point set screw in by hand from the cutting end until its cup shows in the cross hole; remove it."
+inspection = "1/8 rod passes by hand; station {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}}; set screw runs freely into cross hole.\nStop: Rod or screw binds: re-clear with #30 or chase with plug tap and re-try. Station out of band: scrap; restart at Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "Run an MHA-SH-VN-54 set screw (#4-40 x 1/4 cup point) in by hand from the cutting end with its hex key: it turns freely until its cup shows in the cross hole. Take it out."
-inspection = "{{cad.set_screw_tap_thread}} full into the cross hole: the set screw runs by hand from the cutting end into the hole."
-gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "The rod or the screw binds: clear the hole again with the #30, or chase the thread with the plug tap to its mark, and try again. A station outside its band: the bar is scrap; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Wipe on {{fluid.rust}} against rust (FINISH: {{cad.finish}}). Bag the bar with its number."

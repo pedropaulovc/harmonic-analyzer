@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 150 px/in: the 1-1/16 in square oak in the 4-jaw, .82 in the jaws and 2.68 out (process.stickout_in), the butt end to the right. The chuck is schematic; tools' bodies end in break lines. The 1/4 end mill's plunged hole bored out to Ø0.45 x 0.17 deep at the butt end; the 3/16 carbide end mill clamped in the AXA No. 2 boring holder, its end on the floor and its near flute on the wall. The drilled hole dashed. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 2, Op 70: the counterbore bored out with the 3/16 end mill (to scale)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 60: the counterbore bored out with the 3/16 end mill (to scale)</text>
   <rect class="clamp" x="20" y="44.31" width="120" height="46"/>
   <rect class="clamp" x="20" y="249.69" width="120" height="46"/>
   <rect class="fixture-vise" x="-6" y="24.31" width="26" height="291.38"/>

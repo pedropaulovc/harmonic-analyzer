@@ -188,12 +188,8 @@ instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers."
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers.\nStop: Over {{cad.outer_dia_max_in:.3dot}}: another finish pass and re-read. Under {{cad.outer_dia_min_in:.3dot}}: part off as scrap, pull bar out to {{cad.stickout_in:.2dot}} in and restart at Op 10."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and read it again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -205,12 +201,8 @@ instruction = "Compound at 45°, parallel to the chamfer, untouched from here. S
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Chamfer {{cad.chamfer_datum_leg_min_in:.3dot}}–{{cad.chamfer_datum_leg_max_in:.3dot}} × 45°: DRO X = −2 × (leg + {{process.chamfer_nose_in:.4dot}} for the nose), so DRO X −{{process.chamfer_dro_min_in:.4dot}} to −{{process.chamfer_dro_max_in:.4dot}}; an even ring all round the end."
+inspection = "Chamfer {{cad.chamfer_datum_leg_min_in:.3dot}}–{{cad.chamfer_datum_leg_max_in:.3dot}} × 45°: DRO X −{{process.chamfer_dro_min_in:.4dot}} to −{{process.chamfer_dro_max_in:.4dot}} (2 × (leg + {{process.chamfer_nose_in:.4dot}})); even ring.\nStop: Short of −{{process.chamfer_dro_min_in:.4dot}}: another light pass. Past −{{process.chamfer_dro_max_in:.4dot}}: scrap, restart at Op 10."
 gauge_checks = [{ gauge = "lathe-x-dro", band_mm = "{{cad.chamfer_datum_leg_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If DRO X stopped short of −{{process.chamfer_dro_min_in:.4dot}} in Op 40: another light pass, then the Op 40 check again. Past −{{process.chamfer_dro_max_in:.4dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -267,7 +259,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the chamfered Setup 1 end, the wrap cut no wider than that so it stands no further out than the jaws; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the bushing axially: the jaw tips may stand proud of the chuck face."
 zero = { offset = "Carriage DRO", z = "the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end" }
-datum = "Preset from the length read in Op 100; the setting error, about .001 either way, plus a touch mark of at most .001, which only shortens it, stays inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band. DRO X reads diameter."
+datum = "Preset from the length read in Op 80; the setting error, about .001 either way, plus a touch mark of at most .001, which only shortens it, stays inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band. DRO X reads diameter."
 diagram = { file = "diagrams/regrip.svg", alt = "The bushing turned round, its chamfered end in the jaws over a shim wrap with nothing behind it: the parted end faced to length from the length read." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
@@ -281,12 +273,8 @@ instruction = "Read the length at the outer rim with the calipers; write it down
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, calipers."
+inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, calipers.\nStop: Over {{cad.length_max_in:.3dot}}: rechuck and repeat Op 80 from that reading. Under {{cad.length_min_in:.3dot}}: scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Over {{cad.length_max_in:.3dot}} in Op 100: chuck it again and repeat Op 100 from that reading. Under {{cad.length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1. Only a part in the band goes on to Op 120."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -294,16 +282,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Chuck it again as Op 100. Compound at 45°, parallel to the chamfer, untouched from here. Spindle running: nose on the end face, zero DRO Z; carriage back, cross-slide out, carriage beside the outside, nose on it, zero DRO X; carriage to Z0, locked. Each light pass: the cross-slide in, then the compound toward the chuck through the corner, stopping as the nose leaves the outside, short of the jaws; aim at DRO X −{{process.chamfer_dro_aim_in:.3dot}}."
+instruction = "Chuck it again as Op 80. Compound at 45°, parallel to the chamfer, untouched from here. Spindle running: nose on the end face, zero DRO Z; carriage back, cross-slide out, carriage beside the outside, nose on it, zero DRO X; carriage to Z0, locked. Each light pass: cross-slide in, then compound toward chuck through corner, stopping short of jaws; aim at DRO X −{{process.chamfer_dro_aim_in:.3dot}}."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Chamfer {{cad.chamfer_far_leg_min_in:.3dot}}–{{cad.chamfer_far_leg_max_in:.3dot}} × 45°: DRO X = −2 × (leg + {{process.chamfer_nose_in:.4dot}} for the nose), so DRO X −{{process.chamfer_dro_min_in:.4dot}} to −{{process.chamfer_dro_max_in:.4dot}}; an even ring all round the end."
+inspection = "Chamfer {{cad.chamfer_far_leg_min_in:.3dot}}–{{cad.chamfer_far_leg_max_in:.3dot}} × 45°: DRO X −{{process.chamfer_dro_min_in:.4dot}} to −{{process.chamfer_dro_max_in:.4dot}} (2 × (leg + {{process.chamfer_nose_in:.4dot}})); even ring.\nStop: Short of −{{process.chamfer_dro_min_in:.4dot}}: another light pass. Past −{{process.chamfer_dro_max_in:.4dot}}: scrap, restart at Setup 1."
 gauge_checks = [{ gauge = "lathe-x-dro", band_mm = "{{cad.chamfer_far_leg_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If DRO X stopped short of −{{process.chamfer_dro_min_in:.4dot}} in Op 120: another light pass, then the Op 120 check again. Past −{{process.chamfer_dro_max_in:.4dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -312,7 +296,7 @@ uses = ["pins"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "Op 140, a section on the axis, to scale: the bushing with both end chamfers and the reamed bore; the hand countersink's 90° cone in the left bore mouth, turned by hand and pressed in, breaking the mouth .005–.008." }
+diagram = { file = "diagrams/inspect.svg", alt = "Op 100, a section on the axis, to scale: the bushing with both end chamfers and the reamed bore; the hand countersink's 90° cone in the left bore mouth, turned by hand and pressed in, breaking the mouth .005–.008." }
 vise_hold = "other"
 beam = "other"
 

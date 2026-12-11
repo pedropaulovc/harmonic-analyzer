@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the trial blank end-on, to scale at 1000 px/in: the 1/4 C360 rod turned to the MHA-DT-37 OD .1696; the bit (soft, cut to length) in MHA-DT-37-TL-02 cutting the first space down to the floor Ø.0867 (process.trial_floor_in), drawn as a rectangle the width of the form's .0768 at the OD (schematic of its form), its feed arrowed; the opposite space is cut the same way after indexing. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Op 160: the soft trial cut, the bit cutting one space in the C360 trial blank, end-on (to scale, 1000 px/in)</text>
+  <text class="title" x="20" y="22">Op 100: the soft trial cut, the bit cutting one space in the C360 trial blank, end-on (to scale, 1000 px/in)</text>
   <circle class="part-kept" cx="300" cy="190" r="84.8"/>
   <rect class="cutter" x="261.6" y="35.2" width="76.8" height="111.45"/>
   <line class="arrow" x1="358.4" y1="45.2" x2="358.4" y2="95.2"/>
