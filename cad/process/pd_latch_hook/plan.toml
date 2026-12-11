@@ -344,7 +344,7 @@ ear_height_max_mm = 15.748
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
-parallel_height_mm = 25.4        # 1 in parallels (shop-equipment fixtures.parallels-lms-6745).
+parallel_height_mm = 25.4        # 1 in parallels (shop-equipment fixtures.parallels-lms-1232).
 jaw_top_over_plate_mm = 6.8453
 sheet_collet_over_jaw_mm = 12.1031
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm (as the base-bar plan).
@@ -721,7 +721,7 @@ gauge_checks = [
 instruction = "Plate out of the vise. Free each die half with the blade under the plate's tape as Op 190 does; peel the tape; acetone off any CA. Mark the halves OUT (the one cut nearer the fixed jaw) and IN on their top faces. File the burr off every cut edge except the faces; stone the faces' edges lightly, one stroke."
 
 [[setups.operations]]
-instruction = "Vise open about 4 in. Lay parallels flat on the bed in two layers (each 1/8 in thick): against each jaw the 1 in on the 15/16 in, and beside them the 1/2 in on the 9/16 in, all left ends in line. Lay OUT on the fixed jaw's stack and IN on the moving jaw's, back edges on the jaws, faces facing, both top ends (the halves' left ends as cut, where the face's straight run starts) 3/4 in left of the parallels' ends (the rule) and flush: the square's blade laid across both."
+instruction = "Vise open about 4 in. Lay parallels flat on the bed in two layers (each 1/8 in thick): against each jaw a 1-1/2 in on a 1-1/2 in, all left ends in line (the 6 in parallels' right ends run out past the halves' right ends). Lay OUT on the fixed jaw's pair and IN on the moving jaw's, back edges on the jaws, faces facing, both top ends (the halves' left ends as cut, where the face's straight run starts) 3/4 in left of the parallels' left ends (the rule) and flush: the square's blade laid across both."
 
 [[setups.operations]]
 speed_kind = "other"

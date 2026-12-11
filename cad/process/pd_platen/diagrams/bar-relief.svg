@@ -7,8 +7,8 @@
   <rect class="fixture-support" x="670" y="140" width="80" height="120"/>
   <circle class="fixture-support" cx="410" cy="280" r="12"/>
   <circle class="fixture-support" cx="410" cy="120" r="12"/>
-  <rect class="fixture-support" x="247.5" y="120" width="5" height="160"/>
-  <rect class="fixture-support" x="567.5" y="120" width="5" height="160"/>
+  <rect class="fixture-support" x="247.5" y="80" width="5" height="240"/>
+  <rect class="fixture-support" x="567.5" y="80" width="5" height="240"/>
   <rect class="clamp" x="20" y="150.63" width="110" height="20"/>
   <rect class="clamp" x="690" y="150.63" width="110" height="20"/>
   <rect class="clamp" x="20" y="229.37" width="110" height="20"/>

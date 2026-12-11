@@ -27,10 +27,10 @@
 # teeth, never from the supplied bore, and each pin hole's offset from the
 # bore axis (.2756 +/-.0015) is read with a named tool.
 # Route:
-# - Setup 1, PM-30MV, vise, each wheel in turn: the wheel lies hub up on a
-#   1-1/2 in riser against each jaw, two side by side (a 1-1/2 in parallel
-#   of the 6 in set and the 4 in set's 9/16 on 15/16 in, one parallel of
-#   each pair at each jaw): 1/4 in wide, so a gap pin (5/32 in O1 drill rod,
+# - Setup 1, PM-30MV, vise, each wheel in turn: the wheel lies hub up on
+#   two 1-1/2 in parallels side by side against each jaw (the two 6 in
+#   sets' four 1-1/2 in parallels, one of each matched pair at each jaw):
+#   1/4 in wide, so a gap pin (5/32 in O1 drill rod,
 #   1/2 in long, shop-made: fixtures.pd-transgear-removable-gap-pins) stands
 #   wholly on each jaw's pair in the tooth gap facing that jaw, and the
 #   plate's flat face bears on each pair inside the teeth' side chamfers
@@ -134,10 +134,9 @@ blank_z_in = 0.625
 # The PM 6 in vise (shop workholding.vise-pm-6).
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-# Against each jaw two 1-1/2 in risers side by side (fixtures.parallels-lms-
-# 1232 and fixtures.parallels-lms-6745, both 1/8 thick): a 1-1/2 in parallel
-# of the 6 in set, and the 4 in set's 9/16 in on its 15/16 in, one parallel
-# of each pair at each jaw. The jaw
+# Against each jaw two 1-1/2 in parallels side by side (fixtures.parallels-
+# lms-1232, two sets, four of each height, 1/8 thick), one of each matched
+# pair at each jaw. The jaw
 # tops stand 6.85 mm (.270) over the parallels, the grip on each gap pin (shop
 # limits vise_grip_min_mm 6.0, vise_grip_fraction_min of the pin's 12.7),
 # and 4.05 mm (.159) over the plate's upper face; each jaw's pair is 1/4
@@ -340,7 +339,7 @@ uses = ["gap-pins", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise. Against each jaw two risers side by side, 1/4 wide together, each {{process.parallel_stack_mm:in.3f}} tall: one of the 1-1/2 in parallels of the 6 in set, and the 4 in set's 9/16 in on its 15/16 in (one of each pair at each jaw). The wheel lies on them, hub up, a tooth gap facing each jaw; a gap pin stands on each jaw's pair in that gap, between the wheel and the jaw. Press the wheel down and close the vise on the two pins with a firm pull: the wheel turns until each pin sits in its gap. No parallel slides under a finger. The jaw tops stand {{process.pin_grip_mm:in.3dot}} over the parallels, the grip on each pin, and {{process.jaw_over_plate_mm:in.3dot}} over the plate; the pins stand {{process.gap_pin_over_plate_in:.2dot}} over it."
+holding = "The PM 6 in vise. Against each jaw two 1-1/2 in parallels side by side, 1/4 wide together, each {{process.parallel_stack_mm:in.3f}} tall: the four 1-1/2 in parallels of the two 6 in sets, one of each matched pair at each jaw. The wheel lies on them, hub up, a tooth gap facing each jaw; a gap pin stands on each jaw's pair in that gap, between the wheel and the jaw. Press the wheel down and close the vise on the two pins with a firm pull: the wheel turns until each pin sits in its gap. No parallel slides under a finger. The jaw tops stand {{process.pin_grip_mm:in.3dot}} over the parallels, the grip on each pin, and {{process.jaw_over_plate_mm:in.3dot}} over the plate; the pins stand {{process.gap_pin_over_plate_in:.2dot}} over it."
 zero = { offset = "`G54`", x = "first the hub's axis (Op 20, for the hub file), then the point midway between the two gap pins, the teeth's axis (Op 60, for the holes file)", y = "first the hub's axis (Op 20, for the hub file), then the point midway between the two gap pins, the teeth's axis (Op 60, for the holes file); +Y toward the fixed jaw: pin A at the moving jaw, pin B at the fixed jaw", z = "the plate's upper face, on a tooth (Op 30)" }
 datum = "A zero off or the wheel disturbed: seat it again. Hub still on: Ops 20 to 60 again. Hub already milled off: Op 60, then Op 30, then Op 50's Z shift again if it was made."
 diagram = { file = "diagrams/mill.svg", alt = "Op 40, to scale, the 24-tooth wheel drawn. From above: the wheel between the jaws, a gap pin in the tooth gap facing each jaw, the 1/4 in end mill on its first circle round the hub, .03 inside the pins, turning anticlockwise. Seen from +X, cut through the axis: the parallels, the pins standing on them, the plate, the hub cut down in levels to Z0." }
