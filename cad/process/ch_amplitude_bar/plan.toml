@@ -211,8 +211,8 @@ riser_face_mm = 0.127
 riser_height_min_mm = 24.638
 riser_height_max_mm = 25.781
 riser_reface_floor_mm = 24.765
-# Setup 2 faces the new pair on the 1 in pair of the parallel set
-# (fixtures.parallels-lms-6745), one against each jaw: each block stands
+# Setup 2 faces the new pair on a 1 in pair of the 6 in set
+# (fixtures.parallels-lms-1232, 6 in long), one against each jaw: each block stands
 # across the jaws, its 3 in length gripped on the bar's as-bought edges and
 # resting on both parallels; the two blocks side by side along the jaws,
 # centred (riser_pair_width_max_mm: the two widest side by side;
@@ -663,7 +663,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Skip this setup if a riser is kept from an earlier lot. The two new blocks in the PM 6 in vise on the 1 in pair from the parallel set, one parallel against each jaw. Each block stands across the jaws, TOP up, its 3 in length between them: the bar's as-bought edges against the jaws, never a sawn face, and it rests on both parallels. The two side by side along the jaws, centred. Their tops stand about .2 above the jaw tops; the jaws grip their lower .77 in."
+holding = "Skip this setup if a riser is kept from an earlier lot. The two new blocks in the PM 6 in vise on a 1 in pair of the 6 in parallels, one parallel against each jaw, centred along the jaws. Each block stands across the jaws, TOP up, its 3 in length between them: the bar's as-bought edges against the jaws, never a sawn face, and it rests on both parallels. The two side by side along the jaws, centred. Their tops stand about .2 above the jaw tops; the jaws grip their lower .77 in."
 zero = { offset = "`G54`", x = "the vise's left jaw side, +X along the jaws to the right", y = "the fixed jaw's face, +Y toward the fixed jaw", z = "the higher riser top" }
 datum = "Program ch-amplitude-bar-00-riser-face (end mill)."
 diagram = { file = "diagrams/riser.svg", alt = "From above: the two riser blocks side by side along the jaws, on a 1 in parallel at each jaw; the 1/2 in end mill, to scale, on a pass over both blocks, travelling along the jaws. From the left: one block across the jaws on the two parallels, its top above the jaw tops, the end mill facing it." }
@@ -676,7 +676,7 @@ instruction = "The vise empty. `G54` for ch-amplitude-bar-00-riser-face: Y0 the 
 instruction_detailed = "The vise open and empty. 3D probe, its ball .10 below the jaw top. Y: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`. X: on the fixed jaw's left side toward +X, `G10 L20 P1 X-.0571`. Raise Z clear."
 
 [[setups.operations]]
-instruction = "The 1 in pair from the parallel set on the vise bed, one against each jaw. Stand each block across the jaws on both parallels, TOP up, its 3 in length between the jaws (as-bought edges to the jaws); the two side by side along the jaws, centred. Close the vise, tapping each block down onto both parallels. Their tops stand about .2 above the jaw tops: ch-amplitude-bar-00-riser-face passes over the jaws."
+instruction = "A 1 in pair of the 6 in parallels on the vise bed, one against each jaw, centred along the jaws. Stand each block across the jaws on both parallels, TOP up, its 3 in length between the jaws (as-bought edges to the jaws); the two side by side along the jaws, centred. Close the vise, tapping each block down onto both parallels. Their tops stand about .2 above the jaw tops: ch-amplitude-bar-00-riser-face passes over the jaws."
 inspection = "Each block tight: pushed along the jaws by hand, neither moves. Loose: open the vise, brush the blocks and the parallels, set them again and close it tapping each block down."
 gauge_checks = "other"
 

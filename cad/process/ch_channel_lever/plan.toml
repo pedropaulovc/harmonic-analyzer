@@ -8,9 +8,9 @@
 #
 # Route: saw 20 blanks (nine from each of two 72 in bars, two from the 36 in)
 # and mic them; saw a new 6 in spoil plate off the 5/8 x 4 in 6061 flat every
-# lot. Setup 2 first mills the plate's width and faces it to .583; then, side
-# B up, four blanks per load across the jaws on the spoil plate on the 15/16
-# in parallels: face B to the hub's thickness (ch-channel-lever-01-face-b); pocket B down
+# lot. Setup 2 first mills the plate's width and faces it to .520; then, side
+# B up, four blanks per load across the jaws on the spoil plate on the 1 in
+# parallels: face B to the hub's thickness (ch-channel-lever-01-face-b); pocket B down
 # to the plate's near face (ch-channel-lever-02-pocket-b); spot, drill D, then F, the fulcrum bores
 # (ch-channel-lever-03-bore); spot and drill the #47 pin holes and the #21 spring holes (ch-channel-lever-04-holes).
 # Setup 3, turned over, side A up: pocket A down to the plate's far face
@@ -143,10 +143,10 @@ face_removal_max_mm = 0.3048
 # climbs.
 face_stepover_max_mm = 6.35
 # Holding (shop workholding.vise-pm-6): the spoil plate (5/8 in 6061, 6 x
-# 3.95 in, one long edge milled, its top faced to .583) on the 15/16 in pair
-# of the parallel set (fixtures.parallels-lms-6745, 1/8 in thick), one
-# parallel against each jaw; the blanks on the plate, gripped by their
-# edges. The jaws' top stands above the plate's top (Z0): the grip, under
+# 3.95 in, one long edge milled, its top faced to .520) on a 1 in pair of
+# the 6 in parallels (fixtures.parallels-lms-1232, 1/8 in thick, 6 in
+# long), one parallel against each jaw; the blanks on the plate, gripped by
+# their edges. The jaws' top stands above the plate's top (Z0): the grip, under
 # the faced blanks' top. The traveler gauges the jaws' top above the faced
 # plate, clamped alone, against the band jaw_top_min_mm-jaw_top_max_mm
 # (.237-.260): at least the shop's 6.0 mm grip, and the shop's jaw-clearance
@@ -160,12 +160,15 @@ face_stepover_max_mm = 6.35
 # 2026-11-26 (.025 shim stock on the 1 in parallels under the 1/2 in plate),
 # which failed three review rounds on its hold (sheets pinched by the jaws,
 # sheets dropping off the moving parallel when the vise opens, the depth
-# rod's reach at the moving jaw); flagged to the owner. The set steps in
-# 1/16 in, so only a plate faced between the bought sizes lands the band:
-# on the 15/16 pair, .578-.588 puts the jaws' top .244-.254 above it and
-# 1.18-1.44 mm under the faced hub. It is faced alone on the set's 1 in and
-# 1/2 in pairs stacked (facing_stack_mm), its top above the jaws, so the cutter
-# runs off every edge; then it goes onto the 15/16 pair and is clamped alone
+# rod's reach at the moving jaw); flagged to the owner. Owner ruling
+# 2026-12-10 (Pedro): the shop's parallels are the two LMS 1232 sets only
+# (1/2 to 1-5/8 in by 1/8 in, four of each height). On the 7/8 pair the
+# band needs a .635-.658 plate, thicker than the bought .625; so the 1 in
+# pair, the plate faced to .515-.525, which puts the jaws' top .245-.255
+# above it and 1.17-1.42 mm under the faced hub (parallels plus plate stand
+# within .001 of the earlier plan's). It is faced alone on the 1-1/2 in pair
+# (facing_riser_height_mm), its top above the jaws, so the cutter runs off
+# every edge; then it goes onto the 1 in pair and is clamped alone
 # for the gauge. Its width: one long edge milled to 3.940-3.960 (its hold
 # below), under the narrowest load of four blanks (3.984, from Setup 1's
 # .9960-1.0020 gate) so the jaws grip the blanks and never the plate, and
@@ -173,24 +176,23 @@ face_stepover_max_mm = 6.35
 # .057 or more on the moving parallel even when that parallel is pushed
 # against its jaw. The parallels stand loose: the moving one stays under the
 # plate's edge where the plate's clamping left it when the vise opens.
-parallel_height_mm = 23.8125
+parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
-facing_stack_mm = 38.1
+facing_riser_height_mm = 38.1
 # The width op's hold. Owner ruling 2026-11-29 (Pedro): fix the blind
-# traveler review's rigidity finding (rule T9): stood on edge on the 5/32 in
-# shim pair, the plate was gripped only over its lower 1.61 in and its top
+# traveler review's rigidity finding (rule T9): stood on edge on a shim
+# pair, the plate was gripped only over its lower 1.61 in and its top
 # edge was milled 2.39 in above the grip. It now stands on its edge on the
 # vise bed between two 1-2-3 blocks a side, each on end (edge_block_height_mm
 # up, edge_block_across_mm across the jaws, edge_block_along_mm along X),
 # end to end (4 in) and centred on the 6 in plate, so its ends stand 1 in
-# past them. The fixed jaw's blocks stand on the set's 1/2 in pair
-# (edge_parallel_low_mm), the moving jaw's on its 9/16 in pair
-# (edge_parallel_high_mm; the set has one pair of each height), one parallel
+# past them. Each jaw's blocks stand on a 1/2 in pair of the 6 in
+# parallels (edge_parallel_mm; the two 1232 sets hold four), one parallel
 # under each long edge of a block. The jaws close on the blocks and
 # parallels; the blocks clamp the plate's faces from about .5 to 3.5 in up.
 # Its edge (3.95 after the cut, 4.00 bought: spoil_plate_bought_width_mm)
-# then stands .39-.50 over the blocks' tops, and the end mill's tip, at the
-# milled edge, passes .39 or more over them. On the bed alone the blocks'
+# then stands .44-.50 over the blocks' tops, and the end mill's tip, at the
+# milled edge, passes .44 or more over them. On the bed alone the blocks'
 # tops would stand 3.00 up, the edge about 1 in over them. Rejected: the
 # plate flat on 1-2-3 blocks on the table under step clamps (a 5/8 in deep
 # side cut on no measured setting, and a second hold beside the vise); the
@@ -199,21 +201,20 @@ facing_stack_mm = 38.1
 # minimum and third, the blocks clamp a third of the plate's width, the end
 # mill's tip passes the jaw-clearance floor over them, and the edge and the
 # plate's ends stand no more than about 1 in past them (rule T9).
-edge_parallel_low_mm = 12.7
-edge_parallel_high_mm = 14.2875
+edge_parallel_mm = 12.7
 edge_block_height_mm = 76.2
 edge_block_across_mm = 25.4
 edge_block_along_mm = 50.8
 spoil_plate_bought_width_mm = 101.6
 spoil_plate_bought_mm = 15.875
-spoil_plate_thickness_mm = 14.8082
-spoil_plate_thickness_min_mm = 14.6812
-spoil_plate_thickness_max_mm = 14.9352
+spoil_plate_thickness_mm = 13.208
+spoil_plate_thickness_min_mm = 13.081
+spoil_plate_thickness_max_mm = 13.335
 spoil_plate_width_mm = 100.33
 spoil_plate_width_min_mm = 100.076
 spoil_plate_width_max_mm = 100.584
 spoil_plate_length_mm = 152.4
-support_height_mm = 38.6207
+support_height_mm = 38.608
 blank_width_min_mm = 25.2984
 blank_width_max_mm = 25.4508
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
@@ -447,10 +448,10 @@ uses = ["stone", "feeler", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The parallel set's 15/16 in pair on the bed of the 6 in PM vise, one against each jaw; on them the spoil plate, faced side up, 6 in along X, LEFT end to the left, its as-bought long edge against the fixed jaw (the plate ops below set it there once a lot). The jaws grip the four blanks of a load, never the plate; their top stands .237–.260 above the plate's top, at least .040 under the faced B face, so T1 passes over them."
+holding = "A 1 in pair of the 6 in parallels on the bed of the 6 in PM vise, one against each jaw; on them the spoil plate, faced side up, 6 in along X, LEFT end to the left, its as-bought long edge against the fixed jaw (the plate ops below set it there once a lot). The jaws grip the four blanks of a load, never the plate; their top stands .237–.260 above the plate's top, at least .040 under the faced B face, so T1 passes over them."
 zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (picked up on every load), +X toward the blanks' right ends", y = "the fixed jaw's face, +Y toward the fixed jaw: the blanks lie at −Y", z = "the spoil plate's top" }
 datum = "Programs ch-channel-lever-01-face-b (T1), ch-channel-lever-02-pocket-b (T1, T2), ch-channel-lever-03-bore (T3, T6, T7), ch-channel-lever-04-holes (T3, T4, T5)."
-diagram = { file = "diagrams/side_b.svg", alt = "Four blanks across the vise jaws on the spoil plate, B up, still whole rectangles (the outline comes in Setup 4); left of their left ends the 1-2-3 block that flushes them, its 3 in edge across blanks 1–3 and the plate's left edge, then (dashed) across blanks 2–4; what this setup cuts is hatched: B faced all over, each blank's 1/2 in slot along its centre line from past the right end to the hub with its arc round the hub at ±25°, the two 1/8 in rings round the hub at ±55°, then the bore at the hub and the pin and spring holes on the centre line. A 2.5 x detail shows one hub. A section across the jaws shows what rests on what: the 15/16 in parallels on the vise bed, one against each jaw; the 5/8 in plate faced to .583 on them, against the fixed jaw, its milled edge short of the moving jaw; the blanks on the plate, gripped by the jaws, whose top stands .237–.260 above the plate; T1 facing B on a row over blank 2." }
+diagram = { file = "diagrams/side_b.svg", alt = "Four blanks across the vise jaws on the spoil plate, B up, still whole rectangles (the outline comes in Setup 4); left of their left ends the 1-2-3 block that flushes them, its 3 in edge across blanks 1–3 and the plate's left edge, then (dashed) across blanks 2–4; what this setup cuts is hatched: B faced all over, each blank's 1/2 in slot along its centre line from past the right end to the hub with its arc round the hub at ±25°, the two 1/8 in rings round the hub at ±55°, then the bore at the hub and the pin and spring holes on the centre line. A 2.5 x detail shows one hub. A section across the jaws shows what rests on what: the 1 in parallels on the vise bed, one against each jaw; the 5/8 in plate faced to .520 on them, against the fixed jaw, its milled edge short of the moving jaw; the blanks on the plate, gripped by the jaws, whose top stands .237–.260 above the plate; T1 facing B on a row over blank 2." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_f_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.blank_length_min_mm}}"], supports_mm = ["{{process.jaw_start_mm}}", "{{process.jaw_end_mm}}"], section_mm = { y = "{{process.blank_pitch_mm}}", z = "{{process.blank_thickness_min_mm}}" } }
@@ -461,20 +462,20 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.blank_length_m
 # .250, back to front, over the 5/8 edge. Delegated ruling 2026-11-26 (Main),
 # no precedent; owner review #2144. Its hold (owner ruling 2026-11-29, rule
 # T9 rigidity): on the vise bed between 1-2-3 blocks on parallels, the edge
-# .39-.50 over the blocks (the edge_* parameters above). Owner 2026-11-29:
+# .44-.50 over the blocks (the edge_* parameters above). Owner 2026-11-29:
 # the op was a wall of text; it is now four ops (width, hold, touch, cut).
 [[setups.operations]]
 instruction = "Every lot, before the first load: calipers across the new spoil plate's width at its LEFT end: W."
 
 [[setups.operations]]
-instruction = "Set up to mill one long edge of the plate. On the vise bed, the 4 in set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair. Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks. Close the vise on the blocks, tapping the plate onto the bed and the blocks onto their parallels: its top about .44–.50 over the blocks' tops (.39–.45 once milled)."
+instruction = "Set up to mill one long edge of the plate. On the vise bed, a 1/2 in pair of the 6 in parallels at each jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair. Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks. Close the vise on the blocks, tapping the plate onto the bed and the blocks onto their parallels: its top about .50 over the blocks' tops (.45 once milled)."
 
 [[setups.operations]]
 instruction = "Console `M6 T1` (1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out). Spindle stopped, touch the T1 tip on the plate's top edge at the LEFT end over a .002 feeler leaf and note Z. Lift, pull the leaf and jog clear past the plate's RIGHT end."
 
 [[setups.operations]]
 instruction = "Mill one long edge: set 2800, start the spindle and bring Z to the noted Z less (.002 + W − 3.950). By hand jog, at most 10 in/min, three passes along X with the table moving right (conventional), each running off both ends: first with the cutter's centre over the edge's back face, then .250 nearer you, then .250 nearer again; lift and return past the RIGHT end between passes. Lift Z clear and stop the spindle."
-diagram = { file = "diagrams/plate_edge.svg", alt = "Section across the jaws from the LEFT end: the spoil plate on one long edge on the vise bed between two 1-2-3 blocks standing on end, the fixed jaw's blocks on the 1/2 in pair of parallels, the moving jaw's on the 9/16 in pair, one parallel under each long edge of a block; the jaws closed on the blocks and parallels, the blocks clamping the plate from about .5 to 3.5 in up; the milled edge 3.95 up, .39–.45 over the blocks' tops; T1, to scale, on the first pass, its centre over the plate's back face. From the front, the moving jaw drawn as an outline: the two front blocks end to end (4 in) on their parallel, centred on the 6 in plate, its ends 1 in past them; T1 crossing the plate from its RIGHT end to its LEFT." }
+diagram = { file = "diagrams/plate_edge.svg", alt = "Section across the jaws from the LEFT end: the spoil plate on one long edge on the vise bed between two 1-2-3 blocks standing on end, each jaw's blocks on a 1/2 in pair of parallels, one parallel under each long edge of a block; the jaws closed on the blocks and parallels, the blocks clamping the plate from about .5 to 3.5 in up; the milled edge 3.95 up, .45 over the blocks' tops; T1, to scale, on the first pass, its centre over the plate's back face. From the front, the moving jaw drawn as an outline: the two front blocks end to end (4 in) on their 6 in parallel, centred on the 6 in plate, its ends 1 in past them; T1 crossing the plate from its RIGHT end to its LEFT." }
 
 [[setups.operations]]
 instruction = "Every lot: open the vise and lift the plate out; its width."
@@ -482,26 +483,28 @@ inspection = "3.940–3.960 (the calipers across the plate, at both ends and the
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.spoil_plate_width_min_mm}}", "{{process.spoil_plate_width_max_mm}}"] }]
 
 [[setups.operations]]
-# 4 in stacks, not the 1232 pair: T and the faced thickness are read with the calipers under the plate's ends, 1 in past the 4 in parallels.
-instruction = "Every lot: take the blocks and the 1/2 and 9/16 in pairs out. Stack the 4 in set's 1 in pair on its 1/2 in pair, one stack against each jaw, centred along the jaws. Lay the plate flat on them, centred (its ends about 1 in past the stacks), milled edge toward the moving jaw, LEFT end to the left. Tap it down while closing the vise on the plate alone: its top stands about .36 above the jaws."
+# The 6 in parallels lie under the plate's whole length, one at each jaw: T
+# and the faced thickness are read with the calipers across the plate's end
+# in the middle, between the parallels.
+instruction = "Every lot: take the blocks and the 1/2 in pairs out. The 1-1/2 in pair of the 6 in parallels on the vise bed, one against each jaw, centred along the jaws. Lay the plate flat on them, centred, milled edge toward the moving jaw, LEFT end to the left. Tap it down while closing the vise on the plate alone: its top stands about .36 above the jaws."
 
 [[setups.operations]]
-instruction = "Calipers across the plate at both ends (the jaws over its end, past the stacks): T, the thicker reading. Spindle stopped, touch the T1 tip on its top over a .002 feeler leaf at that end and note Z. Lift, pull the leaf and jog clear past the RIGHT end."
+instruction = "Calipers across the plate's end at both ends, in the middle between the parallels: T, the thicker reading. Spindle stopped, touch the T1 tip on its top over a .002 feeler leaf at that end and note Z. Lift, pull the leaf and jog clear past the RIGHT end."
 
 [[setups.operations]]
-instruction = "Face the plate's top: set 2800, start the spindle and bring Z to the noted Z less (.002 + T − .583). Face the whole top by hand jog in overlapping passes along X at most .25 apart, running off both ends and over both jaws' tops, so no lip is left at the edges; more than .050 to take off: two levels. Lift Z clear and stop the spindle."
-diagram = { file = "diagrams/plate_face.svg", alt = "Section across the jaws from the LEFT end: the spoil plate flat on the 4 in set's 1 in pair stacked on its 1/2 in pair, one stack against each jaw, the jaws gripping the plate, its top about .36 above them; T1, to scale, on a facing pass along X." }
-inspection = "Still clamped: .578–.588 (the calipers at both ends, across the plate's end). Over .588: face it again (Op 100 and this op) with the thicker reading as T. Under .578: saw a new plate and start again from Op 40."
+instruction = "Face the plate's top down to the noted Z less (.002 + T − .520), in equal levels of at most .050 (three on a bought .625 plate): set 2800 and start the spindle; for each level lower Z by its share and face the whole top by hand jog in overlapping passes along X at most .25 apart, running off both ends and over both jaws' tops, so no lip is left at the edges. Lift Z clear and stop the spindle."
+diagram = { file = "diagrams/plate_face.svg", alt = "Section across the jaws from the LEFT end: the spoil plate flat on the 1-1/2 in pair of the 6 in parallels, one against each jaw, the jaws gripping the plate, its top about .36 above them; T1, to scale, on a facing pass along X." }
+inspection = "Still clamped: .515–.525 (the calipers at both ends, across the plate's end between the parallels). Over .525: face it again (Op 100 and this op) with the thicker reading as T. Under .515: saw a new plate and start again from Op 40."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.spoil_plate_thickness_min_mm}}", "{{process.spoil_plate_thickness_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Open the vise and lift the plate out; take the stacks out. File the burr off the plate's four top edges with light strokes, never below the faced top."
+instruction = "Open the vise and lift the plate out; take the 1-1/2 in pair out. File the burr off the plate's four top edges with light strokes, never below the faced top."
 inspection = "On the bench, a 6 in rule laid across the faced top at both ends and the middle: no rock, no burr or edge standing proud. Fail: file the proud edge again and recheck."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Every lot: the 15/16 in pair (4 in long) on the vise bed, one against each jaw, both wiped clean, their left ends at the jaws' left side; the plate on them, faced side up, its as-bought long edge against the fixed jaw and its LEFT end .75 out past the jaws' left side (the blanks flushed with that end then sit centred in the jaws). Tap it down while closing the vise on the plate alone."
-inspection = "Jaws' top .237–.260 above the plate's top (about .249 on a .583 plate): the calipers' depth rod beside each jaw, near the jaws' left side and the plate's right end. Outside, or the four over .002 apart: wipe the parallels, bed and plate, reclamp, check again. Still outside: check it is the 15/16 pair and the plate on the calipers (.578–.588); both right: stone the bed's and parallels' high spots."
+instruction = "Every lot: a 1 in pair of the 6 in parallels on the vise bed, one against each jaw, both wiped clean, their left ends at the jaws' left side; the plate on them, faced side up, its as-bought long edge against the fixed jaw and its LEFT end .75 out past the jaws' left side (the blanks flushed with that end then sit centred in the jaws). Tap it down while closing the vise on the plate alone."
+inspection = "Jaws' top .237–.260 above the plate's top (about .249 on a .520 plate): the calipers' depth rod beside each jaw, near the jaws' left side and the plate's right end. Outside, or the four over .002 apart: wipe the parallels, bed and plate, reclamp, check again. Still outside: check it is the 1 in pair and the plate on the calipers (.515–.525); both right: stone the bed's and parallels' high spots."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "{{process.jaw_top_max_mm}}"] }]
 
 [[setups.operations]]

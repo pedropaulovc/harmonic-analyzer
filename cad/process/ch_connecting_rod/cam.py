@@ -149,8 +149,9 @@ RUNOUT_TOL_MM = 0.0005
 # ruling 2026-11-28): no cut station more than about 1 in past the work's
 # jaws, parallels, blocks or clamp points with nothing under or on it.
 RIGID_REACH_MAX_MM = IN
-# The 6 in set's pair heights, 1/2 to 1-5/8 in by 1/8 (shop-equipment
-# fixtures.parallels-lms-1232): Setup 2 faces the plate on one of them.
+# The shop's parallels, the two 6 in sets' heights, 1/2 to 1-5/8 in by 1/8
+# (shop-equipment fixtures.parallels-lms-1232; owner ruling 2026-12-10: no
+# other set): every parallel the plan stands on is one of them.
 LMS_1232_HEIGHTS_MM = tuple(n * IN / 8 for n in range(4, 14))
 # Machinery's Handbook milling power for the saw's passes, the figures
 # prechips' milling screen takes for milling_material steel_1018: unit power
@@ -595,6 +596,11 @@ def context(
     _agree(plan, "floor_rough_1_mm", side1["floor_rough"])
 
     # Holding: the support plate on the parallels; the jaws' top above Z0.
+    for key in ("parallel_height_mm", "facing_riser_height_mm", "edge_parallel_mm"):
+        if not any(
+            math.isclose(p[key], h, abs_tol=PLAN_TOL_MM) for h in LMS_1232_HEIGHTS_MM
+        ):
+            raise ValueError(f"process.{key} is no pair of the 6 in set")
     support = p["parallel_height_mm"] + p["support_plate_thickness_mm"]
     _agree(plan, "support_height_mm", support)
     jaw_top = p["vise_jaw_height_mm"] - support
@@ -622,24 +628,23 @@ def context(
         )
     # The width op (rigidity, owner ruling 2026-11-29): the plate on its edge
     # on the vise bed between two 1-2-3 blocks a side, on end on a parallel
-    # pair each (the fixed jaw's the lower), the jaws closed on the blocks.
-    # They and the plate fit the vise's opening; the jaws grip the blocks the
-    # shop's minimum and fraction over the higher pair; the blocks clamp the
-    # shop's fraction of the plate's width; the end mill's tip, at the milled
-    # edge, passes the jaw-clearance floor over the higher blocks; and the
-    # widest sawn edge and the plate's ends stand no more than the rigidity
-    # screen past the lower blocks.
+    # pair each, the jaws closed on the blocks. They and the plate fit the
+    # vise's opening; the jaws grip the blocks the shop's minimum and
+    # fraction over their pair; the blocks clamp the shop's fraction of the
+    # plate's width; the end mill's tip, at the milled edge, passes the
+    # jaw-clearance floor over the blocks; and the widest sawn edge and the
+    # plate's ends stand no more than the rigidity screen past them.
     import cam_nc
 
     fraction = shop["limits"]["vise_grip_fraction_min"]
     block_h = p["edge_block_height_mm"]
-    low, high = p["edge_parallel_low_mm"], p["edge_parallel_high_mm"]
+    under_blocks = p["edge_parallel_mm"]
     opening = shop["workholding"]["vise-pm-6"]["opening_mm"]
     if 2 * p["edge_block_across_mm"] + p["support_plate_thickness_mm"] > opening:
         raise ValueError(
             "the edge blocks and the support plate do not fit the vise's opening"
         )
-    if p["vise_jaw_height_mm"] - high < max(
+    if p["vise_jaw_height_mm"] - under_blocks < max(
         shop["limits"]["vise_grip_min_mm"], fraction * block_h
     ):
         raise ValueError(
@@ -650,11 +655,14 @@ def context(
             "the edge blocks clamp less than the shop's fraction of the support plate"
         )
     if (
-        p["support_plate_width_min_mm"] - high - block_h
+        p["support_plate_width_min_mm"] - under_blocks - block_h
         < cam_nc.jaw_clearance_min_mm()
     ):
         raise ValueError("the end mill's tip does not pass clear over the edge blocks")
-    if p["support_plate_sawn_max_mm"] - low - block_h > RIGID_REACH_MAX_MM + 1e-6:
+    if (
+        p["support_plate_sawn_max_mm"] - under_blocks - block_h
+        > RIGID_REACH_MAX_MM + 1e-6
+    ):
         raise ValueError(
             "the support plate's edge stands more than 1 in over the edge blocks"
         )
@@ -669,10 +677,6 @@ def context(
     # faced top stands the jaw-clearance floor over them, so the cutter runs
     # off both long edges and leaves no proud strip along the jaws.
     riser = p["facing_riser_height_mm"]
-    if not any(
-        math.isclose(riser, h, abs_tol=PLAN_TOL_MM) for h in LMS_1232_HEIGHTS_MM
-    ):
-        raise ValueError("process.facing_riser_height_mm is no pair of the 6 in set")
     if p["vise_jaw_height_mm"] - riser < shop["limits"]["vise_grip_min_mm"]:
         raise ValueError(
             "the jaws grip the support plate on its parallels less than the shop's minimum"

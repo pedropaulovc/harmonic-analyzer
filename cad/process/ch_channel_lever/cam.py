@@ -15,7 +15,7 @@ the approach, safe and clearance heights and the vise jaws' depth
 (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): four 5/16 x 1 in blanks per load, side by
-side across the jaws on a faced 5/8 in aluminium spoil plate on 15/16 in
+side across the jaws on a faced 5/8 in aluminium spoil plate on 1 in
 parallels. Side B up: ch-channel-lever-01-face-b faces B to the hub's thickness, ch-channel-lever-02-pocket-b pockets B
 down to the plate's near face (the 1/2 in end mill's slot and its arc round
 the hub, then the 1/8 in end mill's rings into the bar-to-hub roots), ch-channel-lever-03-bore
@@ -108,6 +108,10 @@ PLAN_TOL_MM = 0.01
 # ruling 2026-11-28): no cut station more than about 1 in past the work's
 # jaws, parallels, blocks or clamp points with nothing under or on it.
 RIGID_REACH_MAX_MM = IN
+# The shop's parallels, the two 6 in sets' heights, 1/2 to 1-5/8 in by 1/8
+# (shop-equipment fixtures.parallels-lms-1232; owner ruling 2026-12-10: no
+# other set): every parallel the plan stands on is one of them.
+LMS_1232_HEIGHTS_MM = tuple(n * IN / 8 for n in range(4, 14))
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -495,7 +499,7 @@ def context(
     _agree(plan, "pocket_b_floor_mm", floor_b)
     _agree(plan, "pocket_a_floor_mm", floor_a)
 
-    # Holding: the spoil plate on the 15/16 in parallels; the jaws' top above
+    # Holding: the spoil plate on the 1 in parallels; the jaws' top above
     # Z0. The traveler gauges the jaws' top above the faced plate, clamped
     # alone, against a band (jaw_top_min_mm-jaw_top_max_mm); the guards and
     # the keep-outs run at that band's ends, so any plate the band accepts is
@@ -503,6 +507,11 @@ def context(
     # D44).
     import cam_nc
 
+    for key in ("parallel_height_mm", "facing_riser_height_mm", "edge_parallel_mm"):
+        if not any(
+            math.isclose(p[key], h, abs_tol=PLAN_TOL_MM) for h in LMS_1232_HEIGHTS_MM
+        ):
+            raise ValueError(f"process.{key} is no pair of the 6 in parallels")
     floor = cam_nc.jaw_clearance_min_mm()
     under = p["parallel_height_mm"]
     support = under + p["spoil_plate_thickness_mm"]
@@ -533,21 +542,21 @@ def context(
             )
     # The thinnest plate the band accepts.
     plate_t_min = p["vise_jaw_height_mm"] - under - jaw_top_max
-    # The plate is faced alone on the 1 in and 1/2 in parallels stacked: the
-    # jaws grip it at least the shop's minimum and its faced top stands the
-    # jaw-clearance floor over them, so the cutter runs off every edge and
-    # leaves no lip at the jaws. It is bought thicker than the band.
-    stack = p["facing_stack_mm"]
-    if p["vise_jaw_height_mm"] - stack < grip_min:
+    # The plate is faced alone on the 1-1/2 in parallels: the jaws grip it at
+    # least the shop's minimum and its faced top stands the jaw-clearance
+    # floor over them, so the cutter runs off every edge and leaves no lip at
+    # the jaws. It is bought thicker than the band.
+    riser = p["facing_riser_height_mm"]
+    if p["vise_jaw_height_mm"] - riser < grip_min:
         raise ValueError(
-            "the jaws grip the spoil plate on its stack less than the shop's minimum"
+            "the jaws grip the spoil plate on its parallels less than the shop's minimum"
         )
     if (
-        stack + p["spoil_plate_thickness_min_mm"] - p["vise_jaw_height_mm"]
+        riser + p["spoil_plate_thickness_min_mm"] - p["vise_jaw_height_mm"]
         < floor - 1e-6
     ):
         raise ValueError(
-            "the spoil plate's faced top does not stand clear over the jaws on its stack"
+            "the spoil plate's faced top does not stand clear over the jaws on its parallels"
         )
     if p["spoil_plate_bought_mm"] <= p["spoil_plate_thickness_max_mm"]:
         raise ValueError("the bought spoil plate leaves nothing to face")
@@ -569,22 +578,21 @@ def context(
         )
     # The width op (rigidity, owner ruling 2026-11-29): the plate on its edge
     # on the vise bed between two 1-2-3 blocks a side, on end on a parallel
-    # pair each (the fixed jaw's the lower), the jaws closed on the blocks.
-    # They and the bought plate fit the vise's opening; the jaws grip the
-    # blocks the shop's minimum and fraction over the higher pair; the blocks
-    # clamp the shop's fraction of the plate's width; the end mill's tip, at
-    # the milled edge, passes the jaw-clearance floor over the higher blocks;
-    # and the bought edge and the plate's ends stand no more than the
-    # rigidity screen past the lower blocks.
+    # pair each, the jaws closed on the blocks. They and the bought plate fit
+    # the vise's opening; the jaws grip the blocks the shop's minimum and
+    # fraction over their pair; the blocks clamp the shop's fraction of the
+    # plate's width; the end mill's tip, at the milled edge, passes the
+    # jaw-clearance floor over the blocks; and the bought edge and the
+    # plate's ends stand no more than the rigidity screen past them.
     fraction = shop["limits"]["vise_grip_fraction_min"]
     block_h = p["edge_block_height_mm"]
-    low, high = p["edge_parallel_low_mm"], p["edge_parallel_high_mm"]
+    under_blocks = p["edge_parallel_mm"]
     opening = shop["workholding"]["vise-pm-6"]["opening_mm"]
     if 2 * p["edge_block_across_mm"] + p["spoil_plate_bought_mm"] > opening:
         raise ValueError(
             "the edge blocks and the spoil plate do not fit the vise's opening"
         )
-    if p["vise_jaw_height_mm"] - high < max(grip_min, fraction * block_h):
+    if p["vise_jaw_height_mm"] - under_blocks < max(grip_min, fraction * block_h):
         raise ValueError(
             "the jaws grip the edge blocks less than the shop's minimum or fraction"
         )
@@ -592,9 +600,12 @@ def context(
         raise ValueError(
             "the edge blocks clamp less than the shop's fraction of the spoil plate"
         )
-    if p["spoil_plate_width_min_mm"] - high - block_h < floor:
+    if p["spoil_plate_width_min_mm"] - under_blocks - block_h < floor:
         raise ValueError("the end mill's tip does not pass clear over the edge blocks")
-    if p["spoil_plate_bought_width_mm"] - low - block_h > RIGID_REACH_MAX_MM + 1e-6:
+    if (
+        p["spoil_plate_bought_width_mm"] - under_blocks - block_h
+        > RIGID_REACH_MAX_MM + 1e-6
+    ):
         raise ValueError(
             "the spoil plate's edge stands more than 1 in over the edge blocks"
         )
