@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" width="760" height="600" font-family="sans-serif" font-size="13">
-  <!-- Plan, fixed jaw at the top, 3 px/mm: X0 the plate's left end, Y0 the fixed jaw's face, +Y up. Plate 6 x 5 x 1/2 (plate_length_mm 152.4, plate_width_mm 127), blank 107.95 x 38.1 at blank_left_x_mm / blank_back_y_mm 12.7. The vise's jaw width 158.67 is on record; the jaws' thickness is not (drawn 24 px, schematic). The 1 in parallels lie under the plate's front and back edges against the jaws, hidden: 1/8 in thick (as dt_arbor_pedestal's parallel_thickness_mm states for the same set); their length is not on record (drawn the jaws' length, schematic). The cutter: 1/16 end mill, outline_cutter_dia_mm 1.5748 = 4.72 px here, at the end of its entry move (X66.675 Y-43.967, Z0.369, level 1 of 2). -->
+  <!-- Plan, fixed jaw at the top, 3 px/mm: X0 the plate's left end, Y0 the fixed jaw's face, +Y up. Plate 6 x 5 x 1/2 (plate_length_mm 152.4, plate_width_mm 127), blank 107.95 x 38.1 at blank_left_x_mm / blank_back_y_mm 12.7. The vise's jaw width 158.67 is on record; the jaws' thickness is not (drawn 24 px, schematic). The 1 in parallels lie under the plate's front and back edges against the jaws, hidden: 1/8 in thick and 6 in long (fixtures.parallels-lms-1232), drawn under the plate's length. The cutter: 1/16 end mill, outline_cutter_dia_mm 1.5748 = 4.72 px here, at the end of its entry move (X66.675 Y-43.967, Z0.369, level 1 of 2). -->
   <rect class="paper" x="0" y="0" width="760" height="600"/>
   <text class="title" x="20" y="22">Setup 2: dt-cone-gear-tl-phasing-comb-01-outline's first level reaches the comb (plan 3 px/mm; detail 20 px/mm)</text>
   <rect class="fixture-vise" x="30.59" y="68" width="476.02" height="24"/>
@@ -7,8 +7,8 @@
   <rect class="fixture-vise" x="30.59" y="473" width="476.02" height="24"/>
   <text class="label-on-clamp" x="40.59" y="490">moving jaw</text>
   <rect class="fixture-plate" x="40" y="92" width="457.2" height="381"/>
-  <rect class="hidden" x="30.59" y="92" width="476.02" height="9.52"/>
-  <rect class="hidden" x="30.59" y="463.48" width="476.02" height="9.52"/>
+  <rect class="hidden" x="40" y="92" width="457.2" height="9.52"/>
+  <rect class="hidden" x="40" y="463.48" width="457.2" height="9.52"/>
   <rect class="bond" x="40" y="92" width="381" height="214.88"/>
   <rect class="part-waste" x="78.1" y="130.1" width="323.85" height="114.3"/>
   <path class="part-kept" d="M100.98,221.52 L379.08,221.52 L379.08,152.98 L100.98,152.98 L100.98,172.25 L129.18,172.25 L129.18,175.7 L152.05,175.7 L152.05,180.43 L174.1,180.43 L174.1,185.15 L196.98,185.15 L196.98,189.57 L212.2,189.57 L212.2,172.25 L338.73,172.25 A21.23,21.23 0 0 1 338.73,214.7 L100.98,214.7 Z"/>

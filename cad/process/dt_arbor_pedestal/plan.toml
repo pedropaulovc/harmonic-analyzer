@@ -10,7 +10,7 @@
 #
 # Route: saw; Setup 2 lying on W, face E to the width (dt-arbor-pedestal-01-width); Setup 3 the
 # far face's bar face down, face the near end (dt-arbor-pedestal-02-depth); Setup 4 upright on
-# the 5/32 in shim parallels, a sawn end up: face the seat, drill the #15
+# the vise bed, no parallels, a sawn end up: face the seat, drill the #15
 # hold-down hole from it into the waste above the foot
 # (dt-arbor-pedestal-03-seat); Setup 5 the near end up: mill the step down to
 # the strap, which opens the hold-down hole, then spot and drill V (.377)
@@ -34,10 +34,13 @@
 #
 # Rigidity (owner, Pedro, 2026-11-29: the blind traveler review's rigidity
 # findings gate; fixed as #3804 fixed the strap sub-plate's). Setup 4 stands
-# the blank on the set's 5/32 in shim parallels and Setup 6 the part on its
-# 1/2 in parallels (both were on 7/8 in), so the jaws grip more of it: the
-# seat, its spot and the #15 plunge stand at most .67 above the jaw tops
-# (were 1.39), the faced top end, the apex hole and its tap .91 (were 1.29).
+# the blank on the vise bed and Setup 6 the part on the 6 in set's 1/2 in
+# parallels (both were on 7/8 in), so the jaws grip more of it: the seat, its
+# spot and the #15 plunge stand at most .51 above the jaw tops (were 1.39),
+# the faced top end, the apex hole and its tap .91 (were 1.29). Setup 4 had
+# the 4 in set's 5/32 in shims; that set is not the shop's (owner ruling
+# 2026-12-10), and the 6 in set's lowest pair, 1/2 in, would stand the seat
+# 1.01 above the jaw tops, over the shop's 1 in.
 # Setup 6 stops at 1/2 in: lower, the jaws would close across the bore (its
 # lowest point 1.56 above the seat; the jaw tops 1.27). In Setup 8 the strap
 # stands 1.98 in out over the moving jaw, .18 above its top. The owner's
@@ -45,7 +48,7 @@
 # to the measured gap, under the strap; no gauge blocks under a cut. It
 # lies on the jaw's top from the foot top out to .78 short of the crown's
 # apex, wholly inside the outline: the outline's last level runs .010 below
-# the strap's underside, so a parallel (4 in long) under the strap would be
+# the strap's underside, so a parallel (6 in long) under the strap would be
 # cut, and the shop's jacks (23 mm and up) do not fit the gap. Nothing else
 # can hold the strap: the step has cut the near end away under it, and the
 # flanks are cut on W and E.
@@ -103,7 +106,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} wide at the foot (W to E), {{cad.near_end_depth_min_in:.3dot}}–{{cad.near_end_depth_max_in:.3dot}} deep (the far face to the near end), the strap {{cad.strap_outer_face_depth_min_in:.3dot}}–{{cad.strap_outer_face_depth_max_in:.3dot}} thick; the bore {{cad.arbor_bore_height_min_in:.3dot}}–{{cad.arbor_bore_height_max_in:.3dot}} above the seat."],
   ["Two blanks", "Both blanks go through each mill setup before the next: after the first, clamp the second as the Holding says, pick up again the zeros below, then run the file and its checks."],
-  ["Second blank's zeros", "Every zero taken on the part: each setup's X0, Setup 4's Z0 on the sawn top, Setup 8's X0, Y0 and Z0. The fixed jaw's Y0 and a stack or parallel Z0 stand."],
+  ["Second blank's zeros", "Every zero taken on the part: each setup's X0, Setup 4's Z0 on the sawn top, Setup 8's X0, Y0 and Z0. The fixed jaw's Y0 and a parallel's Z0 stand."],
 ]
 
 [cad]
@@ -249,19 +252,20 @@ spot_feed_per_min_mm = 45.72
 hold_drill_feed_per_min_mm = 99.06
 bore_drill_feed_per_min_mm = 49.53
 apex_drill_feed_per_min_mm = 66.04
-# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-6745, 1/2-1
-# in by 1/16 and two shim pairs 9/64 and 5/32, and fixtures.parallels-lms-1232,
-# the 6 in set's pairs; both 1/8 in thick): upright in Setup 4, a 5/32 in
-# shim parallel against each jaw; upright in Setup 6, a 1/2 in parallel
-# against each jaw (rigidity, owner 2026-11-29: the header); lying in Setups
-# 2 and 3, the 13/16 + 1/2 in parallels stacked against each jaw (1-5/16 in:
-# the 6 in set has no such pair); in Setup 5 the 6 in set's 1-3/8 in pair
-# (the jaw tops below the step's floor, a third of the part's height
-# gripped); in Setup 7 its 1-1/2 in pair (the pad blank's ends gripped); in
-# Setup 8 one of its 1-1/4 in pair against the fixed jaw, under the foot.
-seat_parallel_height_mm = 3.96875
+# Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-1232, the
+# 6 in set: 1/2-1-5/8 in by 1/8, four of each, 1/8 in thick; owner ruling
+# 2026-12-10: the shop's only parallels): upright in Setup 4, none, the blank
+# on the vise bed (rigidity, owner 2026-11-29: the header); upright in Setup
+# 6, a 1/2 in parallel against each jaw (the header); lying in Setups 2 and
+# 3, a 1-1/4 in parallel against each jaw (a single height of the set: the
+# faced E and N stand .42 and .64 above the jaw tops); in Setup 5 its
+# 1-3/8 in pair (the jaw tops below the step's floor, a third of the part's
+# height gripped); in Setup 7 its 1-1/2 in pair (the pad blank's ends
+# gripped); in Setup 8 one of its 1-1/4 in pair against the fixed jaw, under
+# the foot.
+seat_parallel_height_mm = 0.0
 parallel_height_mm = 12.7
-riser_height_mm = 33.3375
+riser_height_mm = 31.75
 step_riser_height_mm = 34.925
 pad_riser_height_mm = 38.1
 foot_riser_height_mm = 31.75
@@ -269,16 +273,16 @@ parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-# Grips: jaw height less the parallels or the stacks under the part.
-seat_grip_mm = 40.9766
+# Grips: jaw height less the parallels under the part.
+seat_grip_mm = 44.9453
 upright_grip_mm = 32.2453
-lying_grip_mm = 11.6078
+lying_grip_mm = 13.1953
 step_grip_mm = 10.0203
 pad_grip_mm = 6.8453
 foot_grip_mm = 13.1953
 # Above the jaw tops (cam.py checks each against the shop's 1 in): Setup
 # 4's faced seat on the longest blank, Setup 6's faced top end.
-seat_proud_max_mm = 16.9354
+seat_proud_max_mm = 12.9667
 top_proud_mm = 23.1267
 # Each part centred on the jaws: its ends (jaw width − its length along the
 # jaws)/2 in from the jaw sides. Lying in Setups 2-3 the longest blank, in
@@ -509,17 +513,17 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 13/16 in and the 1/2 in parallels of the 4 in set stacked against each jaw. The blank lying on them along the jaws, W DOWN, gripped on F (against the FIXED jaw) and the opposite narrow face, centred on the jaws. Tap it down onto both stacks while closing the vise. Its top stands {{process.blank_x_mm:in.3dot}} above the stacks, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
-zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face (F); +Y toward the fixed jaw", z = "the stacks' top (W)" }
+holding = "The 1-1/4 in parallels of the 6 in set, one against each jaw. The blank lying on them along the jaws, W DOWN, gripped on F (against the FIXED jaw) and the opposite narrow face, centred on the jaws. Tap it down onto both parallels while closing the vise. Its top stands {{process.blank_x_mm:in.3dot}} above the parallels, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
+zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face (F); +Y toward the fixed jaw", z = "the parallels' top (W)" }
 datum = "Program dt-arbor-pedestal-01-width (`cam:dt_arbor_pedestal`). The file starts with an `M6` for the end mill."
-diagram = { file = "diagrams/width.svg", alt = "Across the jaws from the right end, 4 px/mm: the blank lying along the jaws on the 13/16 + 1/2 in stacks at each jaw, W down, F against the fixed jaw; the 1/2 in end mill, to scale, on its first level on a pass wholly over the blank, running +X toward you, faces the top face down in levels to the width: it becomes the east side E." }
+diagram = { file = "diagrams/width.svg", alt = "Across the jaws from the right end, 4 px/mm: the blank lying along the jaws on the 1-1/4 in parallels at each jaw, W down, F against the fixed jaw; the 1/2 in end mill, to scale, on its first level on a pass wholly over the blank, running +X toward you, faces the top face down in levels to the width: it becomes the east side E." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_x_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.east_side_width_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_z_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.blank_x_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{process.blank_z_mm}}", z = "{{process.blank_x_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before the first blank goes in, `G54` Z0: the stacks' top, touched with the 3D probe on the fixed-jaw stack, the jaws open."
-instruction_detailed = "Before the first blank goes in, the stacks in place and the jaws open: 3D probe, ball over the fixed-jaw stack's top: `G10 L20 P1 Z0`. Raise Z. Not with the blank in: it covers the stacks."
+instruction = "Before the first blank goes in, `G54` Z0: the parallels' top, touched with the 3D probe on the fixed-jaw parallel, the jaws open."
+instruction_detailed = "Before the first blank goes in, the parallels in place and the jaws open: 3D probe, ball over the fixed-jaw parallel's top: `G10 L20 P1 Z0`. Raise Z. Not with the blank in: it covers the parallels."
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 the blank's left end, Y0 the fixed jaw's face: 3D probe."
@@ -539,7 +543,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}})>`; run dt-arbor-pedestal-01-width again and measure again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap. After a shift, before the next blank goes in: `G54` Z0 on the stacks' top again, as op 60."
+instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}})>`; run dt-arbor-pedestal-01-width again and measure again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap. After a shift, before the next blank goes in: `G54` Z0 on the parallels' top again, as op 60."
 
 [[setups]]
 machine_kind = "other"
@@ -548,17 +552,17 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The same stacks. The blank lying on them along the jaws, F DOWN, gripped on W (against the FIXED jaw) and E, the seat end (either sawn end) to the RIGHT, centred on the jaws. Tap it down onto both stacks while closing the vise. The face up becomes the near end; the lower {{process.lying_grip_mm:in.3dot}} of the blank is in the jaws."
-zero = { offset = "`G54`", x = "the blank's RIGHT end, the blank to −X", y = "the fixed jaw's face (W), +Y toward it", z = "the stacks' top (F)" }
+holding = "The same parallels. The blank lying on them along the jaws, F DOWN, gripped on W (against the FIXED jaw) and E, the seat end (either sawn end) to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The face up becomes the near end; the lower {{process.lying_grip_mm:in.3dot}} of the blank is in the jaws."
+zero = { offset = "`G54`", x = "the blank's RIGHT end, the blank to −X", y = "the fixed jaw's face (W), +Y toward it", z = "the parallels' top (F)" }
 datum = "Program dt-arbor-pedestal-02-depth."
-diagram = { file = "diagrams/depth.svg", alt = "Across the jaws from the right (seat) end, 4 px/mm: the blank lying on the same stacks, F down, W against the fixed jaw; the 1/2 in end mill, to scale, on its first level on a pass wholly over the blank, running +X toward you, faces the top face down in levels: it becomes the near end, the depth plus the far face's stock above F." }
+diagram = { file = "diagrams/depth.svg", alt = "Across the jaws from the right (seat) end, 4 px/mm: the blank lying on the same 1-1/4 in parallels, F down, W against the fixed jaw; the 1/2 in end mill, to scale, on its first level on a pass wholly over the blank, running +X toward you, faces the top face down in levels: it becomes the near end, the depth plus the far face's stock above F." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_z_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_top_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.blank_z_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{cad.east_side_width_mm}}", z = "{{process.blank_z_mm}}" }, vise_left = "end" }
 
 [[setups.operations]]
-instruction = "Before the first blank goes in, `G54` Z0: the stacks' top, touched with the 3D probe on the fixed-jaw stack, the jaws open."
-instruction_detailed = "Before the first blank goes in, the stacks in place and the jaws open: 3D probe, ball over the fixed-jaw stack's top: `G10 L20 P1 Z0`. Raise Z."
+instruction = "Before the first blank goes in, `G54` Z0: the parallels' top, touched with the 3D probe on the fixed-jaw parallel, the jaws open."
+instruction_detailed = "Before the first blank goes in, the parallels in place and the jaws open: 3D probe, ball over the fixed-jaw parallel's top: `G10 L20 P1 Z0`. Raise Z."
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 the blank's RIGHT end, Y0 the fixed jaw's face (W): 3D probe."
@@ -585,7 +589,7 @@ milling_cuts = [
 # band and leaves the gap under the strap (F to N less F to the floor less
 # J, Setup 7) unchanged. The far face then takes s less; at
 # near_end_depth_max F to N, Setup 8 still faces .010 off F.
-instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{process.depth_top_mm:in.4dot}})>`; run dt-arbor-pedestal-02-depth again and read again. Under {{process.depth_top_min_mm:in.4dot}} but {{cad.near_end_depth_max_in:.3dot}} or more: write s = {{process.depth_top_mm:in.4dot}} less the reading on W, by the blank's number; Setup 5 cuts the step s nearer F and the far face takes s less. Under {{cad.near_end_depth_max_in:.3dot}}: the part is scrap. After a shift, before the next blank goes in: `G54` Z0 on the stacks' top again, as op 100."
+instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{process.depth_top_mm:in.4dot}})>`; run dt-arbor-pedestal-02-depth again and read again. Under {{process.depth_top_min_mm:in.4dot}} but {{cad.near_end_depth_max_in:.3dot}} or more: write s = {{process.depth_top_mm:in.4dot}} less the reading on W, by the blank's number; Setup 5 cuts the step s nearer F and the far face takes s less. Under {{cad.near_end_depth_max_in:.3dot}}: the part is scrap. After a shift, before the next blank goes in: `G54` Z0 on the parallels' top again, as op 100."
 
 [[setups]]
 machine_kind = "other"
@@ -594,11 +598,11 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The set's 5/32 in shim parallels, one against each jaw. The blank upright on them, a sawn end up (it becomes the seat), gripped on W (against the FIXED jaw) and E, N to the LEFT, centred on the jaws. Tap it down onto both shims with a soft mallet while closing the vise; both shims pinned. The lower {{process.seat_grip_mm:in.2dot}} of it is in the jaws: the faced seat stands at most {{process.seat_proud_max_mm:in.2dot}} above the jaw tops."
+holding = "No parallels: wipe the vise bed clean. The blank upright on the bed, a sawn end up (it becomes the seat), gripped on W (against the FIXED jaw) and E, N to the LEFT, centred on the jaws. Tap it down onto the bed with a soft mallet while closing the vise. The lower {{process.seat_grip_mm:in.2dot}} of it is in the jaws: the faced seat stands at most {{process.seat_proud_max_mm:in.2dot}} above the jaw tops."
 zero = { offset = "`G54`", x = "the near end N (the blank's left side), +X toward F", y = "the fixed jaw's face (W), +Y toward it", z = "the faced seat" }
 datum = "Program dt-arbor-pedestal-03-seat. The hold-down hole at X {{cad.hold_down_hole_z_from_min_mm:in.4dot}}, Y −{{cad.hold_down_hole_lateral_mm:in.4dot}}."
-diagram = { file = "diagrams/seat.svg", alt = "Across the jaws from the right end, 3 px/mm, and the seat from above: the blank upright on the two 5/32 in shim parallels, a sawn end up, F toward you, N away; the 1/2 in end mill, to scale, at Z0 on a pass wholly over the blank, running +X, faces the seat {{process.seat_skim_mm:in.3dot}} off the sawn end. The #15 drill is the next picture's." }
-envelope = { x_span_mm = ["{{process.depth_top_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_parallel_height_mm}}", "{{process.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_oal_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+diagram = { file = "diagrams/seat.svg", alt = "Across the jaws from the right end, 3 px/mm, and the seat from above: the blank upright on the vise bed, a sawn end up, F toward you, N away; the 1/2 in end mill, to scale, at Z0 on a pass wholly over the blank, running +X, faces the seat {{process.seat_skim_mm:in.3dot}} off the sawn end. The #15 drill is the next picture's." }
+envelope = { x_span_mm = ["{{process.depth_top_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_oal_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.depth_top_mm}}", part_height_mm = "{{process.blank_length_max_mm}}", parallel_height_mm = "{{process.seat_parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.seat_grip_mm}}"], section_mm = { x = "{{process.depth_top_mm}}", y = "{{cad.east_side_width_mm}}" }, vise_left = "other" }
 

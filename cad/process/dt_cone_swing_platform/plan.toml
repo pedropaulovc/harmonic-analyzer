@@ -191,7 +191,8 @@ south_face_mm = 1.0
 north_face_max_mm = 2.2652
 end_woc_max_mm = 2.54
 # Holding, Setup 2 (shop workholding.vise-pm-6): two 1 in parallels
-# (fixtures.parallels-lms-6745) on the vise bed, one against each jaw; the
+# (fixtures.parallels-lms-1232, 6 in long, inside the 6.25 in jaws) on the
+# vise bed, one against each jaw; the
 # blank on them underside up, gripped on its edges, E on the fixed jaw. The
 # jaws' tops stand s2_jaw_top_mm over the underside (Z0): jaw height less
 # the parallels and the thinnest bar (cam.py).

@@ -178,12 +178,12 @@ def _jaw() -> float:
 
 
 def test_the_rigidity_holds_are_the_plans(ctx) -> None:
-    # Owner ruling 2026-11-29 (traveler rule T9): Setup 4 on the 5/32 in
-    # shim parallels, Setup 6 on the 1/2 in, each cut at most 1 in above the
-    # jaw tops; Setup 8's strap on the shop-made pad, which the outline's
-    # cutter keeps off.
+    # Owner ruling 2026-11-29 (traveler rule T9): Setup 4 on the vise bed
+    # (owner ruling 2026-12-10: the 6 in set's parallels only), Setup 6 on
+    # the 1/2 in, each cut at most 1 in above the jaw tops; Setup 8's strap
+    # on the shop-made pad, which the outline's cutter keeps off.
     params = PLAN["parameters"]
-    assert params["seat_parallel_height_mm"] == pytest.approx(5 / 32 * 25.4)
+    assert params["seat_parallel_height_mm"] == 0
     assert params["parallel_height_mm"] == pytest.approx(0.5 * 25.4)
     assert params["seat_proud_max_mm"] <= 25.4
     assert params["top_proud_mm"] <= 25.4
@@ -207,12 +207,14 @@ def test_the_rigidity_holds_are_the_plans(ctx) -> None:
     assert all(box["z_top"] > 0 for box in pad_boxes)
 
 
-def test_the_seat_on_7_8_parallels_is_refused() -> None:
+def test_the_seat_on_the_lowest_parallels_is_refused() -> None:
+    # The 6 in set's lowest pair, 1/2 in, stands the faced seat over 1 in
+    # above the jaw tops: Setup 4 stands on the vise bed instead.
     plan = copy.deepcopy(PLAN)
     params = plan["parameters"]
-    rise = 22.225 - params["seat_parallel_height_mm"]
-    params["seat_parallel_height_mm"] = 22.225
-    params["seat_grip_mm"] = _jaw() - 22.225
+    rise = 12.7 - params["seat_parallel_height_mm"]
+    params["seat_parallel_height_mm"] = 12.7
+    params["seat_grip_mm"] = _jaw() - 12.7
     params["seat_proud_max_mm"] += rise
     with pytest.raises(ValueError, match="above the jaw tops, over"):
         _context(plan)
@@ -221,8 +223,8 @@ def test_the_seat_on_7_8_parallels_is_refused() -> None:
 def test_setup_6_jaws_across_the_bore_are_refused() -> None:
     plan = copy.deepcopy(PLAN)
     params = plan["parameters"]
-    drop = params["parallel_height_mm"] - 5 / 32 * 25.4
-    params["parallel_height_mm"] = 5 / 32 * 25.4
+    drop = params["parallel_height_mm"]
+    params["parallel_height_mm"] = 0.0
     params["upright_grip_mm"] = _jaw() - params["parallel_height_mm"]
     params["top_proud_mm"] -= drop
     # The tap's stack stands on the parallels too (rounded down to .01 in).
