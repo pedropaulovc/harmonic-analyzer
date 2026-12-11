@@ -813,14 +813,21 @@ def context(
             f"inside the jaws' faces at Y {plate_front:.2f} and {plate_back:.2f}"
         )
     # Where the Tri Fly's insert sets Z0 (plan Op 50, the plate bare): its
-    # sweep off the fence face (the fence stands over the insert's leaf), the
-    # plate's front edge and the clamp pockets, and the insert turned to -X
-    # on bare plate, off the counterbore.
+    # whole sweep off the fence face (the fence stands over the insert's
+    # leaf) and the plate's front edge, off the raised end stop (X < 0) and
+    # the plate's right end, and off the clamp pockets; the insert turned to
+    # -X on bare plate, off the counterbore.
     zx, zy = p["face_zero_x_mm"], -p["face_zero_y_mm"]
     if zy + face_r > -FACE_CLEAR_MM or zy - face_r < plate_front + FACE_CLEAR_MM:
         raise ValueError(
             f"the Tri Fly's zero at Y {zy:.2f} sweeps Y {zy - face_r:.2f}..{zy + face_r:.2f}: not {FACE_CLEAR_MM} mm "
             f"off the fence face and the plate's front edge {plate_front:.2f}"
+        )
+    plate_end = p["plate_start_x_mm"] + p["plate_length_mm"]
+    if zx - face_r < FACE_CLEAR_MM or zx + face_r > plate_end - FACE_CLEAR_MM:
+        raise ValueError(
+            f"the Tri Fly's zero at X {zx:.2f} sweeps X {zx - face_r:.2f}..{zx + face_r:.2f}: not {FACE_CLEAR_MM} mm "
+            f"inside the end stop's face at X 0 and the plate's right end {plate_end:.2f}"
         )
     half_pocket = p["clamp_pocket_length_mm"] / 2
     for k in range(1, 5):
@@ -830,9 +837,9 @@ def context(
                 f"the Tri Fly's zero at X {zx:.2f} sweeps within {FACE_CLEAR_MM} mm of clamp pocket {k} at X {station:.2f}"
             )
     insert = (zx - face_r, zy)
-    if not p["plate_start_x_mm"] < insert[0] or math.dist(insert, (hub_x, hub_y)) < p["hub_relief_dia_mm"] / 2 + FACE_CLEAR_MM:
+    if math.dist(insert, (hub_x, hub_y)) < p["hub_relief_dia_mm"] / 2 + FACE_CLEAR_MM:
         raise ValueError(
-            f"the Tri Fly's insert at X {insert[0]:.2f} Y {insert[1]:.2f} is not on bare plate clear of the counterbore"
+            f"the Tri Fly's insert at X {insert[0]:.2f} Y {insert[1]:.2f} is not {FACE_CLEAR_MM} mm clear of the counterbore"
         )
     # Each face: one pass, fed -X from beside the blank's right end to past
     # its left, the cutter a radius and the approach clear of both ends.

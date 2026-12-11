@@ -303,7 +303,7 @@ spot_feed_mm_min = 71.12
 drill_feed_mm_min = 71.12
 # The plug tap's point stops at the drill's shallowest shoulder (.124). The
 # bottoming tap's stop Db is .110 (the full thread's nominal) plus its own
-# chamfer, n threads of 1/80 counted on the tap in Op 160, but never deeper
+# chamfer, n threads of 1/80 counted on the tap in Op 180, but never deeper
 # than .125: the Z-stop chain below (.0039) must stay above the drill's .129
 # full-diameter shoulder. n = 1: .1225, the full thread .110; n = 1 1/2:
 # .1250, the full thread about .106. Counted to the half thread, the count
@@ -489,7 +489,7 @@ instruction = "Hold A: unclamp and slide the piece right until its LEFT end stan
 
 [[setups.operations]]
 instruction = "3D probe in; `G54` X0 the LEFT end; the ball's height over the crests for the rod touches."
-instruction_detailed = "3D probe in (console `M6 T99` with Measure tool: Z0, the crests, carries to it); the LEFT end toward +X: `G10 L20 P1 X-.0571`. Z up clear; the ball over the strip's middle (`G0 Y.0938`) near tap 1's aim; `G0 Z{{process.rod_touch_z_mm:in.4dot}}`: its bottom {{process.rod_touch_z_mm:in.3dot}} over the crests, its centre .079 (ball radius .0592), the rod's top .045. A {{process.rod_leaf_mm:in.3dot}} feeler leaf slides under the ball, the widget showing No touch; it binds: tap the strip down onto the parallel and check again."
+instruction_detailed = "3D probe in (console `M6 T99` with Measure tool: Z0, the crests, carries to it); the LEFT end toward +X: `G10 L20 P1 X-.0571`. Z up clear; the ball over the strip's middle (`G0 Y-.0938`) near tap 1's aim; `G0 Z{{process.rod_touch_z_mm:in.4dot}}`: its bottom {{process.rod_touch_z_mm:in.3dot}} over the crests, its centre .079 (ball radius .0592), the rod's top .045. A {{process.rod_leaf_mm:in.3dot}} feeler leaf slides under the ball, the widget showing No touch; it binds: tap the strip down onto the parallel and check again."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -618,7 +618,7 @@ instruction = "The plug tap in the wrench, chucked once for all four holes. Zp b
 instruction_detailed = "MDI `G91 G0 X.1500`, `G90` (beside the hole, on the flat top). The plug tap in its wrench, standing on its point: jog Z down until the guide's point is pushed fully home in the wrench's centre hole; write the DRO Z as Zp. Jog Z up clear and MDI `G91 G0 X-.1500`, `G90`: back over hole 1."
 table = { columns = ["Tap", "Reference, DRO Z", "Stop, DRO Z"], rows = [
   ["Plug", "Zp = ____", "Zp − {{process.tap_point_depth_mm:in.4dot}} = ____"],
-  ["Bottoming", "Zb = ____", "Zb − Db (Op 160) = ____"],
+  ["Bottoming", "Zb = ____", "Zb − Db (Op 180) = ____"],
 ] }
 
 [[setups.operations]]
