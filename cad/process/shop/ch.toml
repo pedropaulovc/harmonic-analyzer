@@ -46,6 +46,9 @@ tap_drill_mm = 3.4544
 # No axial_ratio: no source states one, nor the inserts' lead or rake, so its
 # cuts keep prechips' configured 1.0 and the base bar's side 1 keeps five face
 # passes (owner ruling 2026-11-16, #2873; plan Setup 3).
+# The rocker strap (MHA-CH-13) faces its 1018 on the same cutter with the
+# three coated steel TCMT 32.52 inserts it shipped with (shop-equipment
+# tools-cutting.toml tools.basebar-trifly), its own description in its plan.
 [tools.basebar-trifly]
 description = "Shrum Tri Fly, 2 in, 3 TCGT 32.52 inserts, 3/4 in shank"
 diameter_mm = 50.8
@@ -101,6 +104,36 @@ tool = "basebar-trifly"
 material = "6061-t6511"
 rpm = 2500
 feed = "30 in/min"
+
+# Rocker-strap facing on the Tri Fly in 1018 CF with its steel inserts
+# (Shrum's TCMT 32.52 pack page, https://www.shrumsolutions.com/product-page/
+# tcmt-32-52-insert-pack-of-10, read 2026-12-11: "Grade 2025 for stainless
+# steels. Also works well in steel."). Chart setting, NOT measured: the Tri
+# Fly's dechatter trial (#3051) replaces it. Shrum's speeds-and-feeds page
+# (https://www.shrumsolutions.com/general-5, read 2026-12-11) gives the Tri
+# Fly in aluminium only (2500 rpm, .004-.006 in/tooth), so the speed is
+# Machinery's Handbook's (27th ed., references/machinerys-handbook): Table
+# 11, printed p. 1045, plain carbon steels 1006-1026 at 125-175 HB, face
+# milling, coated carbide: .039 in/tooth at 215 ft/min (optimum) and .020 at
+# 405 (average); Table 15d, printed p. 1058, V = Vopt × Ff × Fd × Far for
+# .004 in/tooth: feed ratio .004/.039 = .10, speed ratio 405/215 = 1.88, so
+# Ff = 4.87 (3.74 at 1.75 and 5.84 at 2.00, read along the .10 row); Fd =
+# 1.15 (.04 in deep at 15° lead, the table's shallowest depth and its lead
+# nearest the Tri Fly's square shoulder; the strap's cuts are .005-.0095
+# deep, where Fd only rises); Far = 1.00 (1-1/2 in wide under a 2 in cutter,
+# ar/D = .75, the table's own). V = 215 × 4.87 × 1.15 = 1204 ft/min: 2300 rpm
+# at 2 in, inside the PM-30MV's 100-2800 (machines.pm-30mv). The chip load is
+# the low end of Shrum's Tri Fly range, the one prechips passes on its face
+# cuts at axial_ratio 1 (the 6061 record above). 2300 × 3 × .004 = 27.6
+# in/min. Coolant: fluids.toml face_mill (owner ruling 2026-12-11).
+[settings.basebar-trifly-1018-cf]
+fluid = "face_mill"
+tool = "basebar-trifly"
+material = "rocker-1018-cold-finished"
+rpm = 2300
+chip_load_mm_per_tooth = 0.1016  # .004 in
+flutes = 3
+feed_unit = "in/min"
 
 # Source: end-bracket.toml and feed-lever.toml; the 2026-11-02 interim
 # routes (MHA-CH-06-TL-28/TL-26 v47), the v48 manifest notes (#29 tap

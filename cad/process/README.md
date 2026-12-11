@@ -112,13 +112,13 @@ across or behind the part in a view is left out of that view, which says so
 in a short callout (owner 2026-11-25: "rod is confusing on side view, better
 to replace with a callout saying its not shown"); it appears in at least one
 view of the picture, and a picture with only that view says in the callout
-which end the locator is on. Touch-off tools (the edge
-finder, the feeler) are not drawn in a cutting picture. Colour follows what
+which end the locator is on. Touch-off tools (the 3D
+probe, the feeler) are not drawn in a cutting picture. Colour follows what
 moves (owner 2026-11-25: "shouldnt the tap t handle be yellow since it is
 arguably part of the cutter"): the tool's yellow covers the tool and all
 that turns or travels with it or is held in the spindle (cutter, drill, tap,
 the tap wrench or T-handle, the tap guide, a drill chuck where drawn, the
-edge finder); grey is the work's surroundings (the rest of the bar,
+3D probe); grey is the work's surroundings (the rest of the bar,
 hardware, fixtures); the work stop keeps its own entry. Template pictures
 (`data-cad-template`) are drawn by prechips; the column clamp's
 `clamp-half` takes `data-stop="rod"` or `"rod-labelled"`, and its

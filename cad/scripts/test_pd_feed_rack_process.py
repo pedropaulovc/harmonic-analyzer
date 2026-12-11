@@ -164,8 +164,16 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("right_hold_overhang_mm", 100.0, "right_hold_overhang_mm"),
         ("measure_overhang_mm", 101.6, "measure_overhang_mm"),
         # Hold B's rod sits toward the jaws (the space on tap 3's tooth's
-        # left): 119.0 clears hold A but not hold B.
-        ("measure_overhang_mm", 119.0, "the edge finder would reach the jaws"),
+        # left): 123.0 keeps the probe's ball a diameter clear of the jaws in
+        # hold A but not in hold B.
+        ("measure_overhang_mm", 123.0, "the probe's ball would come within its diameter"),
+        # The ball's bottom .035 over Z0: with the crests a further .025 low
+        # it would stand over the rod's .045 top and pass over it.
+        ("rod_touch_z_mm", 0.889, "the ball could pass over the rod's top"),
+        ("rod_leaf_mm", 0.6, "the leaf does not fit under the ball"),
+        # The move over the rod .02 short: the ball starts under .20 off its
+        # other side.
+        ("rod_cross_mm", 7.874, "rod_cross_mm"),
         ("tap_inset_mm", 2.6, "tap_inset_mm"),
         ("y_touch_mm", 5.0, "y_touch_mm"),
         ("spot_dia_mm", 2.0, "spot"),

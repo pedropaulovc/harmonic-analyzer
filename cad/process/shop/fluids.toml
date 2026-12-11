@@ -39,11 +39,14 @@
 #   machine-oil film"; "oiled", "oil sealed") and the assembly sheets' OIL
 #   (ha_assembly_package.py TOOLS maps both to consumables.oil-iso-vg32). Not
 #   owned: to buy.
+# - Anchorlube: McMaster-Carr 10705K49, "Milling, Drilling, and Turning
+#   Coolant" (consumables.anchorlube, the packing list's line): the shop's
+#   coolant, owned.
 # Not used here, on hand: LPS Tapmatic #1 Gold (no sulfur or chlorinated
 # paraffins, "all metals"; the steel taps now take Viper's Venom, the brass
 # and aluminium taps Tap Magic Aluminum, which states it does not stain),
-# Anchorlube, South Bend way oil (the lathe's ways) and the stone lubricant
-# (the sharpening stones).
+# South Bend way oil (the lathe's ways) and the stone lubricant (the
+# sharpening stones).
 #
 # Operations:
 #   drill   twist, centre and spot drills, any machine
@@ -57,6 +60,9 @@
 #   mill    carbide end mills, chamfer mills and fly-cutter inserts, on the
 #           mill or from the tailstock
 #   mill_hss  HSS end mills (the LMS 6784 set and its kin)
+#   face_mill  an insert face mill (the Shrum Tri Fly) facing steel under a
+#           steady coolant film, brushed on before each pass: owner ruling
+#           2026-12-11 (Pedro), the rocker strap's faces, below
 #   saw     slitting and slotting saws on the mill
 #   centre  the tailstock dead centre's point
 #   fit     a bore or pin oiled for a trial fit
@@ -82,8 +88,11 @@ name = "ISO VG 32 machine oil"
 [fluids.paste-wax]
 name = "paste wax"
 
+[fluids.anchorlube]
+name = "Anchorlube"
+
 # Steels, stainless included: the high-sulfur oil wherever HSS cuts; carbide
-# turns and mills dry.
+# turns and mills dry, but for the Tri Fly's faces (face_mill).
 [cutting_fluids.steel]
 materials = [
   "lathe-1018-cold-finished",
@@ -105,6 +114,17 @@ form = "vipers-venom"
 knurl = "vipers-venom"
 mill = "dry"
 mill_hss = "vipers-venom"
+# face_mill: owner ruling 2026-12-11 (Pedro): the rocker strap's (MHA-CH-13)
+# faces on the Tri Fly are cut with coolant. Its first blank came off Op 130
+# (v55) bowed .050 and .085-.091 thick against .097-.099, roughing and
+# finishing chips yellow: a .098 strip heated dry at 2800 rpm under seven
+# overlapping end-mill passes lifted under its edge clamps. The ruling
+# overrides the Handbook's "carbide milling operations should be performed
+# dry" for this facing. Its other warning stands: an unsteady flow cracks the
+# carbide, so the film is brushed on before each pass, never splashed on
+# mid-cut. No tape is under the blank while its faces are cut; the taped
+# outline stays dry.
+face_mill = "anchorlube"
 saw = "vipers-venom"
 centre = "grease-sta-plex-red"
 fit = "wd-40"

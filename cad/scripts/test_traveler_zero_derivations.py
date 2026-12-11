@@ -12,7 +12,7 @@ LEFT end", and nothing on the sheet says where .5571 comes from. Two rules:
 - Every work-zero entry that is not a bare value shows its terms right after
   it, on both profiles (owner 2026-12-02: the datum prints on both, and a pro
   reader needs the terms to check the reading too). An X or Y entry set
-  with the 3D probe or the edge finder other than the bare radius is a sum of
+  with the 3D probe other than the bare radius is a sum of
   named terms, one of them a named shop radius:
   ``G10 L20 P1 X-.5571`` (left end −.5000 − probe radius .0571); a reading
   the operator checks ("reads Y -2.5571") likewise. A Z entry other than zero
@@ -49,13 +49,12 @@ SPAN_ENTRY = re.compile(rf"`G10 L20 P1 ([XYZ])({VALUE})`")
 READS = re.compile(r"\breads?\b")
 CLAUSE_END = re.compile(r"[.;:](?=\s|$)")
 READING = re.compile(rf"(?<![\w{{])([XYZ]) ?({VALUE})(?![\w}}])")
-SHOP_RADII = {"probe radius": None, "edge finder radius": ".1000"}
+SHOP_RADII = {"probe radius": None}
 DERIVATION = re.compile(r"\s\(([^()]*)\)")
 # A binary + or − between two terms has a space on each side; a sign does not.
 OPERATOR = re.compile(r" ([+−-]) ")
 BINDING = re.compile(r"([−+-]?)\{\{(cad|process)\.(\w+)(?::([^}]*))?\}\}")
 LITERAL = re.compile(rf"(?<![\w.]){_LITERAL}(?![\w])")
-EDGE_FINDER_RADIUS = SHOP_RADII["edge finder radius"]
 
 
 def _number(text: str, params: dict[str, float]) -> float | None:
@@ -74,7 +73,7 @@ def _number(text: str, params: dict[str, float]) -> float | None:
 def _bare(axis: str, text: str, params: dict[str, float]) -> bool:
     """Zero, or on X or Y a bare radius (the standing Zeroing row's own
     entry, literal or a parameter that holds it); a Z touch takes no radius."""
-    radii = set() if axis == "Z" else {probe_radius_in(), EDGE_FINDER_RADIUS}
+    radii = set() if axis == "Z" else {probe_radius_in()}
     if text.lstrip("−+-") in radii:
         return True
     value = _number(text, params)
@@ -144,8 +143,8 @@ def derivation_findings(text: str, params: dict[str, float]) -> list[str]:
                 found.append(f"{shown} ({inside}): names no shop radius (probe radius {probe_radius_in()})")
                 continue
             term, number = radii[0]
-            want = EDGE_FINDER_RADIUS if "edge finder radius" in term else probe_radius_in()
-            bound = number.lstrip("−+-") == "{{process.probe_radius_mm:in.4dot}}" and want != EDGE_FINDER_RADIUS
+            want = probe_radius_in()
+            bound = number.lstrip("−+-") == "{{process.probe_radius_mm:in.4dot}}"
             if number.lstrip("−+-") != want and not bound:
                 found.append(f"{shown} ({inside}): {number} is not the shop's {term.strip()} {want}")
                 continue
@@ -198,6 +197,7 @@ def test_every_work_zero_entry_shows_its_derivation(stem: str) -> None:
         "`G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`.",
         "`G10 L20 P1 X-.1749` (left end −.1000 − edge finder radius .0749)",
         "`G10 L20 P1 Z.1000`.",
+        "`G10 L20 P1 X.1000` (its .100 radius)",
         "`G10 L20 P1 Z-.0571`.",
         "the probe reads Y-2.5971 (front edge −2.5000 − edge stock .0400 − probe radius .0571) before, Y-2.5571 after.",
         "it reads Y-2.5571 (front edge −2.5000 − probe radius .0571) and Z .1970 once faced.",
@@ -213,7 +213,6 @@ def test_a_bare_or_wrong_derivation_is_caught(text: str) -> None:
     [
         "the 3D probe reads X -.5571 (left end −.5000 − probe radius .0571) on the LEFT end",
         "`G10 L20 P1 X-.1171` (left end −.0600 skim − probe radius .0571)",
-        "`G10 L20 P1 X.1000` (its .100 radius)",
         "`G10 L20 P1 Y-.0571`; `G10 L20 P1 Z0`",
         "`G10 L20 P1 Z.0200` (the skim)",
         "`G10 L20 P1 Z{{process.end_skim_mm:in.4dot}}` (the {{process.end_skim_mm:in.3dot}} skim)",
@@ -268,10 +267,6 @@ def _expected_rows() -> Iterator[tuple[str, str, list[str]]]:
     ]
     ball = shop["tools"]["touch-probe-3d"]["diameter_mm"]
     yield "Ball radius", "tools.touch-probe-3d", [_in(ball / 2), f"Ø{ball:g} mm"]
-    finder = inventory["tools"]["edge-finder"]
-    tip = re.search(r"(\.\d{3}) in", finder["name"])[1]
-    assert f"{float(tip) / 2:.4f}".removeprefix("0") == EDGE_FINDER_RADIUS
-    yield "Edge finder radius", "tools.edge-finder", [EDGE_FINDER_RADIUS, tip]
     vise = shop["workholding"]["vise-pm-6"]
     yield "PM 6 in vise", "workholding.vise-pm-6", [
         _in(vise["jaw_height_mm"]),

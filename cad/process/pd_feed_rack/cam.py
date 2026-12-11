@@ -24,7 +24,8 @@ again on the milled left end and pd-feed-rack-02-right mills the right end to th
 (Centred, each end 2.2 in past the jaws, the side pass bends the 3/16
 strip about 0.47 mm: prechips' milling_deflection refuses it.) Then the
 strip is re-gripped twice more and each tap's tooth is measured from an
-end with a rod in the space beside it and the edge finder (no program).
+end with a rod in the space beside it, its middle read with the 3D probe
+on both its sides (no program).
 Setup 3, teeth down: each hole is zeroed in X on its own tooth (``G10 L20
 P1 X`` over the tooth, E + t from the left end, as the plan's table
 writes it), so pd-feed-rack-03-spot (spot) and pd-feed-rack-04-drill (drill) are one-hole files at X0 Y0,
@@ -105,9 +106,9 @@ PECK_REENTRY_MM = 0.5
 # parallel's length (6 in, shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 6 * IN
-# The .200 in edge finder's radius (tools.edge-finder): holds A and B's rod
-# touches, the finder's tip over the crests (the end touches are the probe's).
-FINDER_R_MM = 0.1 * IN
+# The standing page's Zeroing row: the ball .20-.25 off a face before the
+# probe widget touches it (holds A and B's rod touches).
+PROBE_START_MM = (0.20 * IN, 0.25 * IN)
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The 3/64 drill against the tap drill's printed band: the shop records the
@@ -211,6 +212,15 @@ def _agree(plan: dict[str, Any], key: str, value: float) -> None:
 
 def _mid(band: list[float]) -> float:
     return (band[0] + band[1]) / 2
+
+
+def _pressure_angle_deg(gear_data: str) -> float:
+    """The rack's pressure angle as the drawing's gear data prints it
+    (``... 32 DP, 20° PA``)."""
+    match = re.search(r"(\d+(?:\.\d+)?)° PA\b", gear_data)
+    if match is None:
+        raise ValueError(f"teeth: no pressure angle in the gear data {gear_data!r}")
+    return float(match.group(1))
 
 
 def _spot_depth(dia: float) -> float:
@@ -379,6 +389,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "section": teeth["height_ref"],
         "width": back["depth_ref"],
         "pitch": teeth["pitch_ref"],
+        "pressure_angle_deg": _pressure_angle_deg(teeth["gear_data"]),
         "xs": [tap["at"][0] for tap in taps],
         "stations": [_printed_band(tap) for tap in taps],
         "station_nominals": [tap["station_nominal"] for tap in taps],
@@ -452,15 +463,52 @@ def context(
     _agree(plan, "hole_clamp_end_mm", hole_overhang + jaw_w)
 
     # The tooth measurement (no program): a rod in the space on each tap
-    # tooth's left, the edge finder touching both its sides. Holds A and B
-    # put the measured end measure_overhang_mm out past the jaws, so the
-    # finder, touching the rod's far side at the farthest tooth the window
-    # allows, stays clear of the jaw side by at least the finder's radius.
+    # tooth's left, its middle read with the 3D probe touching both its sides
+    # (the standing page's Reading a size, a pin's middle). The rod's centre
+    # stands just over the crests, so the ball, its bottom rod_touch_z_mm
+    # over them (Z0 the crests), meets the rod above its widest point: at one
+    # Z the ball's centre stands as far from the rod's centre at both
+    # triggers, so that offset and the probe radius cancel in the middle. A
+    # rod_leaf_mm leaf passing under the ball proves it clears the crests;
+    # the crests may lie as far below Z0 unseen, and the ball must still meet
+    # the rod's side, its bottom under the rod's top.
     half_pitch = g["pitch"] / 2
     _agree(plan, "half_pitch_mm", half_pitch)
     rod = _shop_tool(plan, shop, "rod")["diameter_mm"]
     _agree(plan, "rod_dia_mm", rod)
-    reach = p["measure_overhang_mm"] - FINDER_R_MM
+    rod_r = rod / 2
+    # The rod's centre over the crests, seated on both flanks
+    # (pd_feed_rack_spec.rack_gauge_pin_contact_mm): the addendum one
+    # module, the pitch over pi.
+    pa = math.radians(g["pressure_angle_deg"])
+    addendum = g["pitch"] / math.pi
+    rod_c = (rod_r / math.cos(pa) - g["pitch"] / 4) / math.tan(pa) - addendum
+    ball_r = _shop_tool(plan, shop, "probe")["diameter_mm"] / 2
+    touch_z, leaf = p["rod_touch_z_mm"], p["rod_leaf_mm"]
+    if not 0 < leaf < touch_z:
+        raise ValueError("process.rod_leaf_mm: the leaf does not fit under the ball")
+    touch_z_high = 2 * touch_z - leaf
+    if touch_z_high >= rod_c + rod_r:
+        raise ValueError(
+            "process.rod_touch_z_mm: the ball could pass over the rod's top"
+        )
+    # Over the rod to its other side: the first touch put X0 at the trigger
+    # plus or minus the probe radius, the ball's centre then (R + r) cos(the
+    # contact's angle over level) from the rod's centre; the typed move must
+    # leave the ball .20-.25 off the rod's other side at any Z the leaf allows.
+    start_min, start_max = PROBE_START_MM
+    for ball_z in (leaf, touch_z, touch_z_high):
+        rise = ball_z + ball_r - rod_c
+        offset = math.sqrt((rod_r + ball_r) ** 2 - rise**2) - probe_r
+        gap = p["rod_cross_mm"] - offset - rod_r - ball_r
+        if not start_min <= gap <= start_max:
+            raise ValueError(
+                f"process.rod_cross_mm: the ball starts {gap:.2f} mm off the rod's "
+                "other side, not .20-.25"
+            )
+    # Holds A and B put the measured end measure_overhang_mm out past the
+    # jaws, so the ball, started .25 off the rod's far side at the farthest
+    # tooth the window allows, stays a ball's diameter clear of the jaw side.
     far_left = g["stations"][0][1] + g["station_nominals"][1] + half_pitch
     far_right = (
         g["length_band"][1]
@@ -472,9 +520,10 @@ def context(
     # hold A (tap 2, the jaws on its right), toward them in hold B (tap 3,
     # the jaws on its left). Its middle's distance from the measured end:
     for middle in (far_left - half_pitch, far_right + half_pitch):
-        if middle + rod / 2 + 2 * FINDER_R_MM > reach:
+        if middle + rod_r + start_max + 4 * ball_r > p["measure_overhang_mm"]:
             raise ValueError(
-                "process.measure_overhang_mm: the edge finder would reach the jaws"
+                "process.measure_overhang_mm: the probe's ball would come within "
+                "its diameter of the jaws"
             )
     # Holds A and B leave the other end inside the jaws by this much.
     _agree(plan, "measure_inset_mm", p["measure_overhang_mm"] + jaw_w - length)
