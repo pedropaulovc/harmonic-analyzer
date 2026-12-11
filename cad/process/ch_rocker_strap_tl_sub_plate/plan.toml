@@ -70,7 +70,7 @@
 title = "Rocker-strap sub-plate"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "6061-T6511 aluminium flat, 1/2 × 6 in (OnlineMetals 1173)"
+material = "6061-T6511 aluminium flat, 1/2 × 6 in" # OnlineMetals 1173
 stock = "{{process.blank_thickness_in:fraction}} × {{process.blank_width_in:g}} in bar; {{process.quantity:d}} × {{process.blank_length_in:.1f}} in length."
 shop = "../shop"
 stock_refs = ["6061-flat-1-2x6-54in"]
@@ -323,7 +323,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:.1f}} in from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:g}} in bar, flat on the saw bed; the sawn length is the plate's finished length. Deburr both sawn ends."
-inspection = "Length {{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} (tape measure). Thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} at both ends (calipers), else stop: the programs are posted for that band."
+inspection = "Length {{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} (tape measure). Thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} at both ends (calipers), else stop: the programs are written for that band."
 gauge_checks = [{ gauge = "tape-measure", band_mm = [327.66, 332.74] }, { gauge = "calipers", band_mm = [12.573, 12.827] }]
 feed = "saw arm lowered by hand"
 
@@ -336,12 +336,12 @@ feed = "saw arm lowered by hand"
 machine_kind = "other"
 title = "Split the plate off; mill both long edges"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. Either broad face down on the five 1-2-3 blocks lying flat (1 in up, 3 in along X): three centred under the front 3 in of the bar (the plate), 1 in in from its ends and under its middle; two flush with the bar's back edge, 1 in in from its ends. Four step clamps (LMS 1268 kit) along X from studs beyond the bar's ends, one over the middle of each end block (2-1/2 in in from the end). The plate's blocks stay 1/2 in clear of the front edge and the slot line, the back blocks .45 in clear of the slot line; no step clamp over an edge the cutter runs along."
+holding = "Vise off. Either broad face down on the five 1-2-3 blocks lying flat (1 in up, 3 in along X): three centred under the front 3 in of the bar (the plate), 1 in in from its ends and under its middle; two flush with the bar's back edge, 1 in in from its ends. Four step clamps along X from studs beyond the bar's ends, one over the middle of each end block (2-1/2 in in from the end). The plate's blocks stay 1/2 in clear of the front edge and the slot line, the back blocks .45 in clear of the slot line; no step clamp over an edge the cutter runs along." # LMS 1268 kit
 zero = { offset = "`G54`", x = "{{cad.stop_width_mm:in.3dot}} in in from the bar's left sawn end", y = "2.540 in behind the bar's as-received front edge (the plate's fence face, cut in Setup 3); +Y toward the back of the table", z = "{{cad.plate_top_height_mm:in.3dot}} above the underside" }
-datum = "Program ch-rocker-strap-tl-sub-plate-01-split-edges (`cam:ch_rocker_strap_tl_sub_plate`), in the plate's frame. The bar moved: clamp it again, repeat the first operation, `G10 L20 P1 Y-2.5571` (front edge −2.5000 − probe radius .0571) on a finished edge, and run the file again."
+datum = "Program ch-rocker-strap-tl-sub-plate-01-split-edges, in the plate's frame. The bar moved: clamp it again, repeat the first operation, `G10 L20 P1 Y-2.5571` (front edge −2.5000 − probe radius .0571) on a finished edge, and run the file again."
 diagram = { file = "diagrams/split.svg", alt = "Plan of the bar on the table: five 1-2-3 blocks, three under the plate and two under the rest of the bar, and four step clamps along X; the plate is the front 3 in strip; the 1/2 in end mill, to scale, on the front edge's first pass, fed +X; then the slot behind the strip, but for two tabs behind the plate's step clamps, and the strip's back edge." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = [152.4, "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -1.016], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
@@ -420,7 +420,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.width_band_mm}}" }]
 machine_kind = "other"
 title = "Top: faces, plate top, walls, counterbore, notches, pockets, holes"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise indicated <.001 along X. The 1-1/2 in parallels of the 6 in set, one under each jaw, against the jaws, clear of the holes (the nearest is .85 in in from an edge). The plate on them, underside down, FRONT edge at the moving jaw, gripped on its two milled long edges (.27 in the jaws), centred on the jaws (LEFT end at the left); its top (Z0) stands .146 above the jaw tops and 3.38 in past each jaw, a jack under each end. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
@@ -432,7 +432,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.width_mm}}", along_jaw
 # The cantilever from the jaws leaves the jacks out (they only push up, and
 # prechips' cantilever hold has no prop): the screen is an upper bound.
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.plate_overhang_mm}}", "{{process.jaw_right_x_mm}}"], section_mm = { y = "{{cad.width_mm}}", z = "{{cad.plate_top_height_mm}}" }, vise_left = "start" }
-inspection = ["After the file, before unclamping (ops 220–240), X0 and Y0 picked up again on the cut stop and fence faces (op 220): the pockets' far walls at Y −{{cad.pocket_back_wall_min_in:.4dot}} to −{{cad.pocket_back_wall_max_in:.4dot}} in, each wall's place (3D probe, Reading a size); the counterbore's centre at X {{cad.hub_x_min_in:.4dot}}–{{cad.hub_x_max_in:.4dot}}, Y −{{cad.hub_y_min_in:.4dot}} to −{{cad.hub_y_max_in:.4dot}} in (DTI, DRO). Out of band: stop, the plate is scrap. Not gauged, the program's path: the pockets' length and depth, the notches, the fence's width."]
+inspection = ["After the file, before unclamping (ops 220–240), X0 and Y0 picked up again on the cut stop and fence faces (op 220): the pockets' far walls at Y −{{cad.pocket_back_wall_min_in:.4dot}} to −{{cad.pocket_back_wall_max_in:.4dot}} in, each wall's place (3D probe, Reading a size); the counterbore's centre at X {{cad.hub_x_min_in:.4dot}}–{{cad.hub_x_max_in:.4dot}}, Y −{{cad.hub_y_min_in:.4dot}} to −{{cad.hub_y_max_in:.4dot}} in (DTI, DRO). Out of band: stop, the plate is scrap."]
 gauge_checks = [
   { gauge = "mill-y-dro", band_mm = "{{cad.pocket_back_wall_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.hub_x_band_mm}}" },
@@ -444,7 +444,7 @@ instruction = "Once per vise setup, no plate in. 3D probe, ball over the top par
 instruction_detailed = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: `G10 L20 P1 Z-{{process.sp02_parallel_z_mm:in.4dot}}` (the plate's underside, which sits on it); on the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.sp02_y_set_mm:in.4dot}}` (back edge .5000 − probe radius .0571). Clamp the plate; the probe on its LEFT end toward +X: `G10 L20 P1 X{{process.sp02_x_set_mm:in.4dot}}` (left end −.5000 − probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
 
 [[setups.operations]]
-instruction = "The plate clamped and its X set: the jacks, under each end, centred on its width {{process.jack_inset_mm:in.2dot}} in from the end ({{process.jack_height_mm:in.3dot}} above the table): at the LEFT end the HHIP 3900-0070 machinist's jack on a 1-2-3 block lying flat, at the right end the HHIP 3900-0266 Little Giant jack screw on a 1-2-3 block on its 2 in side. DTI on its magnetic base, on the plate's top over each jack, zeroed; raise the jack until the needle just moves (.0005 at most), then lock it. Lower both before the vise opens."
+instruction = "The plate clamped and its X set: the jacks, under each end, centred on its width {{process.jack_inset_mm:in.2dot}} in from the end ({{process.jack_height_mm:in.3dot}} above the table): at the LEFT end the machinist's jack (3–4 in) on a 1-2-3 block lying flat, at the right end the Little Giant jack screw (2-1/4–3-3/8 in) on a 1-2-3 block on its 2 in side. DTI on its magnetic base, on the plate's top over each jack, zeroed; raise the jack until the needle just moves (.0005 at most), then lock it. Lower both before the vise opens." # HHIP 3900-0070, HHIP 3900-0266
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -494,7 +494,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T2` (1/8 in carbide end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800): both fence notches {{cad.notch_depth_in:.2dot}} back from Y0 down to Z0, inner ends at X {{cad.notch_left_end_x_in:.2f}} and X {{cad.notch_right_end_x_in:.2f}}, and the stop face over the left notch, levels ≤ {{process.eighth_step_mm:in.3dot}}; corners R.0625, the cutter's (R{{cad.corner_radius_max_in:.2dot}} max). Notches not gauged: the program's path."
+instruction = "Same file, `M6 T2` (1/8 in carbide end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800): both fence notches {{cad.notch_depth_in:.2dot}} back from Y0 down to Z0, inner ends at X {{cad.notch_left_end_x_in:.2f}} and X {{cad.notch_right_end_x_in:.2f}}, and the stop face over the left notch, levels ≤ {{process.eighth_step_mm:in.3dot}}; corners R.0625, the cutter's (R{{cad.corner_radius_max_in:.2dot}} max)."
 diagram = { file = "diagrams/top-notch.svg", alt = "The left end from above and from the front: the 1/8 in end mill, to scale, at its first level in the left fence notch, against the stop face, fed +X." }
 settings = "endmill-carbide-3fl-1-8-6061"
 milling_cuts = [

@@ -131,7 +131,7 @@
 title = "Amplitude bar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 1/4 in square (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 1/4 in square"
 stock = "{{process.blank_width_in:fraction}} in square bar, 72 in lengths; {{process.quantity:d}} × {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in blanks, two per length. The riser (made once, kept): two {{process.riser_width_min_mm:in.2dot}}–{{process.riser_width_max_mm:in.2dot}} in slices sawn across the 1 × 3 in 6061-T6511 bar."
 shop = "../shop"
 stock_refs = ["1018-square-1-4", "6061-flat-1x3"]
@@ -504,7 +504,7 @@ reamer_oal_mm = 63.5
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill" # Haas 03-0060
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "saw"
@@ -512,7 +512,7 @@ name = "2-3/4 x .064 HSS slitting saw, 1 in hole, on the R8 stepped saw arbor"
 ref = "slitting-saw-2-75-064"
 [[tools]]
 id = "saw-arbor"
-name = "R8 stepped saw arbor (owned): 1 in pilot step, body and cap 1.25 across, cap .50 thick, M8 x 1.25 countersunk screw (5 mm hex key), not keyed"
+name = "R8 stepped saw arbor: 1 in pilot step, body and cap 1.25 across, cap .50 thick, M8 x 1.25 countersunk screw (5 mm hex key), not keyed"
 ref = "saw-arbor-r8-stepped"
 [[tools]]
 id = "torque-wrench"
@@ -553,7 +553,7 @@ name = ".0775 reamer"
 ref = "reamer-0775"
 [[tools]]
 id = "em-half-long"
-name = "1/2 in long carbide end mill, Haas 03-0074"
+name = "1/2 in long carbide end mill" # Haas 03-0074
 ref = "endmill-ferrous-1-2-var-5fl-long"
 [[tools]]
 id = "cutoff-saw"
@@ -561,7 +561,7 @@ name = "Evolution miter saw"
 ref = "saw-evolution-14"
 [[tools]]
 id = "rule"
-name = "48 in steel rule, 1/64 in (Insize 7110-1200)"
+name = "48 in steel rule, 1/64 in" # Insize 7110-1200
 ref = "steel-rule-48"
 [[tools]]
 id = "arbor-press"
@@ -655,7 +655,7 @@ gauge_checks = [
 machine_kind = "other"
 title = "Face a new riser (skip if one is kept from an earlier lot)"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Skip this setup if a riser is kept from an earlier lot. The two new blocks in the PM 6 in vise on a 1 in pair of the 6 in parallels, one parallel against each jaw, centred along the jaws. Each block stands across the jaws, TOP up, its 3 in length between them: the bar's as-bought edges against the jaws, never a sawn face, and it rests on both parallels. The two side by side along the jaws, centred. Their tops stand about .2 above the jaw tops; the jaws grip their lower .77 in."
@@ -676,7 +676,7 @@ inspection = "Each block tight: pushed along the jaws by hand, neither moves. Lo
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "3D probe, ball over the higher riser top (the higher reading written in Setup 1): `G10 L20 P1 Z0`. Console `M6 T1` (1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out)."
+instruction = "3D probe, ball over the higher riser top (the higher reading written in Setup 1): `G10 L20 P1 Z0`. Console `M6 T1` (1/2 in end mill, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -701,7 +701,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_
 machine_kind = "other"
 title = "Foot ends and foot notches"
 uses = ["feelers", "pin-gauges", "torque-wrench", "square", "hex-bit-5mm", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The riser (made in Setups 1 and 2, then kept): its two blocks end to end on the vise bed, never clamped: the jaws close on the bars above it. Four blanks of any numbers side by side across the jaws on the riser, in positions P1 (against the fixed jaw) to P4 (against the moving jaw), each on its L face, its F face toward the fixed jaw, foot ends {{process.end_protrusion_mm:in.2dot}} past the left jaw side. The rest of each blank, about 25 in, hangs past the right jaw side: before every X move, check nothing stands in its sweep beside the table."
@@ -785,7 +785,7 @@ tool = "dial-indicator"
 drilling = "none"
 sizing = "other"
 instruction = "First load, and whenever the screw has been loosened: the .001 in dial indicator on its magnetic base, its plunger square on the tips of the teeth. Turn the spindle one turn backward by hand (counter-clockwise seen from above, so no tooth catches the plunger). The needle drops into every gullet: read its peaks, on the tips, only. R = the highest peak less the lowest."
-inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.foot_saw_radial_tir_max_mm:in.3dot}} to {{process.foot_saw_radial_tir_max_mm:in.3dot}} (the files are posted for a {{process.saw_dia_mm:in.3dot}} saw). Over: re-seat the saw as for A and read both again. Over after two tries, or under: note D and R in the logbook, set this saw aside, fit another and redo the first-load saw ops."
+inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.foot_saw_radial_tir_max_mm:in.3dot}} to {{process.foot_saw_radial_tir_max_mm:in.3dot}} (the files are programmed for a {{process.saw_dia_mm:in.3dot}} saw). Over: re-seat the saw as for A and read both again. Over after two tries, or under: note D and R in the logbook, set this saw aside, fit another and redo the first-load saw ops."
 gauge_checks = [{ gauge = "dial-indicators", offset_band_mm = [-0.4063, 0.4063] }]
 
 [[setups.operations]]
@@ -869,7 +869,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.top_excess_max_mm
 machine_kind = "other"
 title = "Top ends to length, top notches, pin holes"
 uses = ["feelers", "pin-gauges", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The riser as left in Setup 3, unclamped and brushed clean. The four bars of one load (sorted by x in Setup 4, any blank numbers) side by side across the jaws on the riser in positions P1 (against the fixed jaw) to P4 (against the moving jaw), each on its R face, its B face toward the fixed jaw, top ends {{process.end_protrusion_mm:in.2dot}} past the right jaw side: each bar as in Setup 3, rolled over about its length (L face up) and slid left along the jaws. Now the rest of each bar hangs about 25 in past the left jaw side: before every X move, check nothing stands in its sweep beside the table."

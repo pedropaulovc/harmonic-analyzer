@@ -34,7 +34,7 @@
 title = "Rocker strap"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished flat, 1/8 × 1-1/2 in (OnlineMetals 4807)"
+material = "1018 cold-finished flat, 1/8 × 1-1/2 in" # OnlineMetals 4807
 stock = "{{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat; {{process.quantity:d}} × {{process.blank_length_in:g}} in blanks."
 shop = "../shop"
 stock_refs = ["1018-flat-1-8x1-1-2"]
@@ -362,7 +362,7 @@ eighth_mill_projection_max_mm = 12.7
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill" # Haas 03-0060
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "em-eighth"
@@ -392,7 +392,7 @@ ref = "jig-files"
 id = "fixture"
 name = "Fixture MHA-CH-13-TL-00"
 ref = "strap-sub-plate"
-description = "Fixture MHA-CH-13-TL-00, made beforehand to its drawings: sub-plate TL-01, #10 SAE hub washer TL-VN-52 (McMaster 96659A104), 4 Mitee-Bite Pitbull 26000 4-40 edge clamps TL-VN-50, #10-32 × 5/8 button-head screw TL-VN-51 (McMaster 91255A267)"
+description = "Fixture MHA-CH-13-TL-00, made beforehand to its drawings: sub-plate TL-01, #10 SAE hub washer TL-VN-52, 4 Mitee-Bite Pitbull 4-40 edge clamps TL-VN-50, #10-32 × 5/8 button-head screw TL-VN-51" # McMaster 96659A104, Mitee-Bite 26000, McMaster 91255A267
 [[tools]]
 id = "tape"
 name = "Blue painter's tape"
@@ -486,12 +486,12 @@ feed = "saw arm lowered by hand"
 machine_kind = "other"
 title = "Face both sides; hub hole"
 uses = ["feelers", "dti", "fixture", "jack", "jack-screw", "blocks-123", "probe", "torque-driver", "hex-bit", "junior-hacksaw", "stone"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty."
+holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty."
 zero = { offset = "`G54`", x = "the end stop's face", y = "the fence face (blank at −Y)", z = "the sub-plate top" }
-datum = "Programs ch-rocker-strap-01-faces and ch-rocker-strap-02-hub (`cam:ch_rocker_strap`). One `G54` while the plate stays put, set in Op 30; hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}. After the plate moves: back the jacks off, indicate it, set all three zeros as Op 30 does and the jacks again, bare plate. Every file starts with an `M6`."
+datum = "Programs ch-rocker-strap-01-faces and ch-rocker-strap-02-hub. One `G54` while the plate stays put, set in Op 30; hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}. After the plate moves: back the jacks off, indicate it, set all three zeros as Op 30 does and the jacks again, bare plate."
 diagram = { file = "diagrams/hub.svg", alt = "Plan of the sub-plate: blank against the fence and the end stop under the edge clamps at X {{cad.clamp_stations_in}}; the 1/2 in end mill faces both sides in turns, then the hub hole at X {{cad.hub_x_in:.3f}} Y −{{cad.hub_y_in:.3f}}." }
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{process.ream_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # The vise grips the sub-plate, not the blank: every size here is the plate's.
@@ -512,7 +512,7 @@ steps = [
 # over the plate, so the 3D probe's 3 mm ball cannot get below their tops
 # without riding on the plate.
 [[setups.operations]]
-instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out; console `M6 T1` (the 1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out)."
+instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out; console `M6 T1` (the 1/2 in end mill, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out)."
 
 # The jacks go in after the plate is indicated and zeroed, and lift nothing
 # (owner ruling 2026-12-07, [parameters] jack_*).
@@ -617,7 +617,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Bond to the plate; outline"
 uses = ["stone", "pin-gauges", "feelers", "tape", "ca-glue", "gauge-blocks", "fixture", "ca-accelerator"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Blank bonded to the plate under its whole face: blue painter's tape on the plate and on the blank's face 1, GH1200 thick CA glue between (stack ~{{process.tape_stack_mm:in.3dot}}, proved on blank 1). Face 1 down, hub hole over the plate's empty counterbore (tape cut away there), FENCE edge on the fence and end mark on the end stop; screwed down at the hub with a #10 SAE washer TL-VN-52 centred on the hole and #10-32 × 5/8 button-head screw TL-VN-51. Edge clamps out of their pockets."
@@ -772,7 +772,6 @@ inspection = [
   "Every strap, from the hub centre: calipers over the .400 minus pin of the pin-gauge set in the hub hole, the reading less .200. Top edge {{cad.top_height_min_in:.3dot}}–{{cad.top_height_max_in:.3dot}} above and bottom edge {{cad.bottom_height_min_in:.3dot}}–{{cad.bottom_height_max_in:.3dot}} below, on the hub centreline (thickness was accepted in Op 100).",
   "First article only, the same way, at both ends: top corners {{cad.corner_slant_min_in:.3f}}–{{cad.corner_slant_max_in:.3f}} and bottom corners {{cad.foot_slant_min_in:.3f}}–{{cad.foot_slant_max_in:.3f}} (slant from hub centre to corner: rises {{cad.corner_rise_in:.3dot}} and {{cad.foot_rise_in:.3dot}}).",
   "First article only: tip lands {{cad.tip_length_min_in:.2dot}}–{{cad.tip_length_max_in:.2dot}} long, from the top edge to the top corner, calipers along the land.",
-  "Not gauged, the program's interpolated path: arc radii R{{cad.top_radius_min_in:.1f}}–{{cad.top_radius_max_in:.1f}} top and R{{cad.bottom_radius_min_in:.1f}}–{{cad.bottom_radius_max_in:.1f}} bottom, tip-land angle {{cad.tip_angle_min_deg:.1f}}–{{cad.tip_angle_max_deg:.1f}}°.",
 ]
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.top_height_band_mm}}" },

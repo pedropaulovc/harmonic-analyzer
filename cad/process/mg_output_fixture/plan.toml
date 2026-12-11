@@ -48,7 +48,7 @@
 title = "Output fixture"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-cutting brass, 360-H02 (half hard) extruded hex, 7/16 in across flats, the flats used as supplied (drawing: {{cad.material_spec}})"
+material = "C36000 free-cutting brass, 360-H02 (half hard) extruded hex, 7/16 in across flats, the flats used as supplied"
 stock = "{{process.blank_af_in:fraction}} in hex bar, a {{process.blank_x_in:g}} in piece (at least {{process.bar_length_min_in:.2f}} in): one fixture off its end."
 shop = "../shop"
 stock_refs = ["c360-hex-7-16"]
@@ -241,7 +241,7 @@ speed_kind = "spindle"
 tool = "turn"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the spigot to Z−{{cad.spigot_length_in:.3dot}}: rough to Ø.440 (the hex's corners first, an interrupted cut: passes of .015 a side), then one finish pass to Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (aim {{cad.spigot_dia_in:.3dot}}), the tool's R.016 nose leaving the shoulder's inside corner (R.040 MAX, title block). Face the shoulder square out to the flats at Z−{{cad.spigot_length_in:.3dot}}."
+instruction = "Turn the spigot to Z−{{cad.spigot_length_in:.3dot}}: rough to Ø.440 (the hex's corners first, an interrupted cut: passes of .015 a side), then one finish pass to Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (aim {{cad.spigot_dia_in:.3dot}}), the tool's R.016 nose leaving the shoulder's inside corner (R.040 MAX). Face the shoulder square out to the flats at Z−{{cad.spigot_length_in:.3dot}}."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
@@ -280,7 +280,7 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-plug" }
-instruction = "Drill #43 from the tailstock: feed it in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill, pecking every .06 to clear chips, until the scale reads {{cad.tap_axis_depth_in:.3dot}}: the full diameter is then {{cad.tap_axis_depth_min_in:.3dot}}–{{cad.tap_axis_depth_max_in:.3dot}} deep, to where the rod bore's axis will be. The depth is the quill scale's, not gauged."
+instruction = "Drill #43 from the tailstock: feed it in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill, pecking every .06 to clear chips, until the scale reads {{cad.tap_axis_depth_in:.3dot}}: the full diameter is then {{cad.tap_axis_depth_min_in:.3dot}}–{{cad.tap_axis_depth_max_in:.3dot}} deep, to where the rod bore's axis will be."
 diagram = { file = "diagrams/lathe-drill.svg", alt = "To scale: the #43 drill from the tailstock in the spigot end, its full diameter .49 deep, to where the rod bore's axis will be." }
 settings = "fixture-drill-43-c360"
 cut_diameter_mm = "{{cad.tap_dia_mm}}"
@@ -322,12 +322,12 @@ rpm = 200
 machine_kind = "other"
 title = "Cross bore through the corners, on the bar"
 uses = ["pin-gauges", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels, 1/8 in thick, one against each jaw, their LEFT ends {{process.cross_parallel_start_mm:in.2f}} in right of where the spigot face will be. The bar lies along the jaws, a corner straight UP and one DOWN, the spigot end to the LEFT, {{process.jaw_side_from_face_mm:in.2f}} in out past the jaws' left side (the calipers' depth rod from the jaw side to the spigot face): its lower diagonal flats rest on the parallels' inner top edges, gripped on the two vertical flats. Tap it down onto both edges while closing the vise. Under the bore nothing but air: the parallels start right of it."
 zero = { offset = "`G54`", x = "the spigot face, +X along the bar to the right", y = "the spigot's axis, +Y toward the fixed jaw", z = "the top corner" }
-datum = "Program mg-output-fixture-01-cross-bore (`cam:mg_output_fixture`)."
+datum = "Program mg-output-fixture-01-cross-bore."
 diagram = { file = "diagrams/cross.svg", alt = "The bar lying along the jaws, corner up, the spigot end .50 out past the jaws' left side, its lower diagonal flats on the parallels' inner edges from .75 in; the F drill, to scale, through both corners .49 from the spigot face, its point in the air left of the parallels (the centre drill's spot under it not drawn)." }
 envelope = { x_span_mm = ["{{cad.envelope_x_mm}}", 4.7625], y_span_mm = ["{{cad.hex_af_mm}}", 4.7625], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_top_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = "other"

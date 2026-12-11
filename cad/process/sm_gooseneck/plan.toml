@@ -373,7 +373,7 @@ steps = [
   { kind = "action", text = "Deburr every sawn edge of both plates; calipers each plate's thickness at both ends." },
   { kind = "stop", text = "A plate outside: read the bar along its length, saw that plate again where it reads in the band, and read it again." },
 ]
-inspection = "Every reading {{process.plate_thickness_min_in:.3dot}}–{{process.plate_thickness_max_in:.3dot}} (the programs are posted for that band)."
+inspection = "Every reading {{process.plate_thickness_min_in:.3dot}}–{{process.plate_thickness_max_in:.3dot}} (the programs are written for that band)."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.plate_thickness_min_mm}}", "{{process.plate_top_max_mm}}"] }]
 
 # --- Setup 3: plate A ---------------------------------------------------------
@@ -385,12 +385,12 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.plate_thickness_min_
 machine_kind = "other"
 title = "CNC mill: bend form plate A"
 uses = ["spoil-board", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. The 3/4 in MDF spoil board (9.5 x 6.5 in) on the table, its long edges along X, its back edge {{process.form_back_table_mm:in.2f}} in behind the table's front edge: the spindle reaches no further back and the column's bellows bracket stands just above the table behind it, so nothing may stand behind the board's back edge. Plate A on it, its A face up, its back edge toward the column and flush with the board's back edge, {{process.spoil_margin_mm:in.2f}} in in from each end of the board (the board's other {{process.spoil_front_mm:in.2f}} in in front of the plate), under three step clamps (LMS 1268) bearing through to it: left {{process.clamp_left_from_end_mm:in.2f}} in from the left end and {{process.clamp_left_from_back_mm:in.2f}} in from the back edge; middle {{process.clamp_mid_from_end_mm:in.2f}} and {{process.clamp_mid_from_back_mm:in.2f}}; waste {{process.clamp_waste_from_end_mm:in.2f}} and {{process.clamp_waste_from_back_mm:in.3f}}. The arc's last level cuts about .04 into the board. At the file's stop two 1/4 x 1 in hex lag screws, each with a 1 in O.D. washer, go through the stud holes into the board. The left and middle straps from studs beyond the left end, the waste strap from a stud beyond the right end; every stud and step block in front of the back edge (none in the T-slot under it)."
+holding = "Vise off. The 3/4 in MDF spoil board (9.5 x 6.5 in) on the table, its long edges along X, its back edge {{process.form_back_table_mm:in.2f}} in behind the table's front edge: the spindle reaches no further back and the column's bellows bracket stands just above the table behind it, so nothing may stand behind the board's back edge. Plate A on it, its A face up, its back edge toward the column and flush with the board's back edge, {{process.spoil_margin_mm:in.2f}} in in from each end of the board (the board's other {{process.spoil_front_mm:in.2f}} in in front of the plate), under three step clamps bearing through to it: left {{process.clamp_left_from_end_mm:in.2f}} in from the left end and {{process.clamp_left_from_back_mm:in.2f}} in from the back edge; middle {{process.clamp_mid_from_end_mm:in.2f}} and {{process.clamp_mid_from_back_mm:in.2f}}; waste {{process.clamp_waste_from_end_mm:in.2f}} and {{process.clamp_waste_from_back_mm:in.3f}}. The arc's last level cuts about .04 into the board. At the file's stop two 1/4 x 1 in hex lag screws, each with a 1 in O.D. washer, go through the stud holes into the board. The left and middle straps from studs beyond the left end, the waste strap from a stud beyond the right end; every stud and step block in front of the back edge (none in the T-slot under it)." # LMS 1268 step clamps
 zero = { offset = "`G54`", x = "the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the left end", y = "the arc's centre, {{process.form_back_y_mm:in.3f}} in in front of the back edge; +Y toward the column", z = "the plate top" }
-datum = "Program sm-gooseneck-01-form-a (`cam:sm_gooseneck`)."
+datum = "Program sm-gooseneck-01-form-a."
 diagram = { file = "diagrams/form_a.svg", alt = "Plan of plate A on the spoil board, to scale (2.1 px/mm): three step clamps, two on the form from the left, one on the waste corner from the right; the left end and back edge touched off. The 1/2 in end mill pecking the first stud hole; the arc and the groove have their own pictures." }
 envelope = { x_span_mm = ["{{process.plate_length_mm}}", "{{process.half_cutter_dia_mm}}"], y_span_mm = ["{{process.tool_y_span_mm}}"], work_top_mm = ["{{process.spoil_thickness_mm}}", "{{process.plate_top_max_mm}}"], deepest_cut_mm = ["{{process.spoil_thickness_mm}}", "{{process.tip_over_underside_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = "other"
@@ -484,12 +484,12 @@ instruction = "Take the two lag screws out and unclamp the form. Deburr the cut 
 machine_kind = "other"
 title = "CNC mill: bend form plate B"
 uses = ["spoil-board", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As plate A, mirrored: the spoil board where plate A's was (its back edge {{process.form_back_table_mm:in.2f}} in behind the table's front edge); plate B, its B face up and its back edge toward the column, flush with the board's back edge and {{process.spoil_margin_mm:in.2f}} in in from each end, under three step clamps (LMS 1268): the form's clamps {{process.clamp_left_from_end_mm:in.2f}} and {{process.clamp_mid_from_end_mm:in.2f}} in from the right end, from studs beyond the right end; the waste's {{process.clamp_waste_from_end_mm:in.2f}} in from the right end, from a stud beyond the left end; every stud and step block in front of the back edge. Distances from the back edge, and the lag screws at the file's stop, as plate A's."
+holding = "As plate A, mirrored: the spoil board where plate A's was (its back edge {{process.form_back_table_mm:in.2f}} in behind the table's front edge); plate B, its B face up and its back edge toward the column, flush with the board's back edge and {{process.spoil_margin_mm:in.2f}} in in from each end, under three step clamps: the form's clamps {{process.clamp_left_from_end_mm:in.2f}} and {{process.clamp_mid_from_end_mm:in.2f}} in from the right end, from studs beyond the right end; the waste's {{process.clamp_waste_from_end_mm:in.2f}} in from the right end, from a stud beyond the left end; every stud and step block in front of the back edge. Distances from the back edge, and the lag screws at the file's stop, as plate A's." # LMS 1268 step clamps
 zero = { offset = "`G54`", x = "the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the right end", y = "the arc's centre, {{process.form_back_y_mm:in.3f}} in in front of the back edge; +Y toward the column", z = "the plate top" }
-datum = "Program sm-gooseneck-02-form-b (`cam:sm_gooseneck`)."
+datum = "Program sm-gooseneck-02-form-b."
 diagram = { file = "diagrams/form_b.svg", alt = "Plan of plate B on the spoil board, to scale (2.1 px/mm), plate A mirrored: the form's two clamps from the right, the waste corner's from the left; the right end and back edge touched off. The 1/2 in end mill pecking the first stud hole; the arc and the groove have their own pictures." }
 envelope = { x_span_mm = ["{{process.plate_length_mm}}", "{{process.half_cutter_dia_mm}}"], y_span_mm = ["{{process.tool_y_span_mm}}"], work_top_mm = ["{{process.spoil_thickness_mm}}", "{{process.plate_top_max_mm}}"], deepest_cut_mm = ["{{process.spoil_thickness_mm}}", "{{process.tip_over_underside_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = "other"
@@ -583,7 +583,7 @@ title = "Bend the tube on the form"
 uses = ["digital-angle-gauge", "square", "steel-rule-48"]
 machine = "PM-30MV table, spindle off / bench"
 indexing = "none"
-holding = "Plate A groove face up on the clean table, its two stud holes over the front T-slot, the channel's closed end toward the column and the arc toward you. Two 3/8-16 studs in T-nuts (LMS 1268) up through both plates; plate B turned over onto A, groove to groove, the two back edges flush and B slid along them until its milled arc meets A's with no step; a flange nut on each stud."
+holding = "Plate A groove face up on the clean table, its two stud holes over the front T-slot, the channel's closed end toward the column and the arc toward you. Two 3/8-16 studs in T-nuts up through both plates; plate B turned over onto A, groove to groove, the two back edges flush and B slid along them until its milled arc meets A's with no step; a flange nut on each stud." # LMS 1268 kit
 datum = "The channel's closed end: the tube's end sits on it."
 diagram = { file = "diagrams/bend.svg", alt = "Plan of the form on the mill table bolted through its stud holes into the front T-slot: the tube's tail in the closed channel, its end on the channel's end; the tube pulled round the arc from pointing at the operator to pointing right, a little past square to the channel. The combination square on its side, its head on both back edges in front of its blade, the blade out to the right 4 in behind their front end; the leg's gap to the blade read just past the head and 6 in farther out." }
 envelope = "other"
@@ -655,7 +655,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Look along the bend inside and out under a bright light (if suspect, check O.D. across and square to the bend plane with calipers; diagnostic roundness within {{process.ovality_max_mm:in.3dot}})."
-inspection = "{{cad.bend_callout}}: no crease, ripple or wrinkle on the inside of the bend, no flat on its outside. A kink or crease: scrap the tube, order another 48 in (OnlineMetals 7322) and start again at Setup 1 (the form is kept)."
+inspection = "{{cad.bend_callout}}: no crease, ripple or wrinkle on the inside of the bend, no flat on its outside. A kink or crease: scrap the tube, order another 48 in and start again at Setup 1 (the form is kept)." # OnlineMetals 7322
 gauge_checks = "other"
 
 # --- Setup 7: the ends and the finish ---------------------------------------
