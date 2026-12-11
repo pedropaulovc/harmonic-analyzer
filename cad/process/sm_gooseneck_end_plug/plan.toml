@@ -306,23 +306,13 @@ sizing = "other"
 settings = "sm-end-plug-sharp-nose-1018"
 diagram = { file = "diagrams/regrip-root.svg", alt = "The plug turned round on its head in the 3-jaw over a shim wrap, the spigot finished: the sharp-nose tool, its chuck-side flank on the shoulder face, plunged up into the root to the spigot's Ø, cutting the AR's fillet out." }
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-instruction = "Sharp-nose tool on centre, spindle running, {{fluid.form}} on its nose. Touch the nose on the finished spigot about .10 from the shoulder until it just marks and set DRO X there to the spigot's last miked Ø (Op 110). Back out to DRO X that Ø plus .080 (.040 a side: clear of the AR's fillet, under the head's rim). Bring the tool's chuck-side flank onto the shoulder face until it just marks and lock the carriage."
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "sharp"
-drilling = "none"
-sizing = "other"
-instruction = "Feed the plunge by hand on the cross-slide handwheel (power feed off), light and steady, slowing over the last .010 on the radius, and stop at DRO X the miked Ø, no further: the nose cuts the AR's fillet out of the root and leaves its own corner, the sheet's R{{cad.shoulder_root_r_max_in:.3dot}} MAX. Back out in X and unlock the carriage."
-settings = "sm-end-plug-sharp-nose-1018"
-cut_diameter_mm = "{{cad.step_dia_mm}}"
+instruction = "Sharp-nose tool on centre, {{fluid.form}} on nose: touch the finished spigot .10 from the shoulder, set DRO X to Op 110's miked Ø, back out +.080; touch the chuck-side flank on the shoulder face and lock the carriage. Plunge by cross-slide handwheel (power feed off), slowing over the last .010 a side, stopping at DRO X = the miked Ø to cut the AR fillet out (R{{cad.shoulder_root_r_max_in:.3dot}} MAX); back out, unlock."
 inspection = "Root: square to the eye, no fillet, step or groove at the spigot's end (MHA-SM-01's arm end seats on this face); the spigot by micrometer next to the root as Op 110."
 gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.2286, -0.1016], nominal_mm = 9.398 }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If Op 130's root check fails: a fillet still showing: the tool did not reach the spigot or its nose has worn round; stone the nose sharp, touch on again and repeat Ops 120–130. A step at the root (the plunge stopped short): unlock the carriage, bring the flank onto the shoulder face again until it just marks and relock the carriage, plunge by hand again to the DRO X reading, then Op 130's check again. A groove into the spigot or the shoulder face (plunged past), or the spigot next to the root under the recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; make another from a new sawn piece (Setups 1 and 2)."
+instruction = "If Op 120's root check fails: a fillet still showing: stone the nose sharp and repeat Op 120. A step at the root: unlock the carriage, bring the flank onto the shoulder face again, relock, plunge by hand to DRO X = miked Ø, and re-check. A groove into the spigot or shoulder, or spigot under recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; remake from a new sawn piece (Setups 1–2)."
 
 [[setups]]
 machine_kind = "other"
@@ -347,10 +337,7 @@ inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}; 
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Long overall (Op 160): read a new L0 as in Op 90 (the bore record stands), then Op 100 with it (the shoulder untouched), Op 150 (the spigot end's edge broken again) and Op 160. Short overall or head length out (Op 160), or spigot under the recorded bore less {{cad.step_clearance_max_in:.3dot}} (Op 110): scrap; make another from a new sawn piece (Setups 1 and 2)."
+instruction = "Long overall (Op 150): read a new L0 as in Op 90 (the bore record stands), then Op 100 with it (the shoulder untouched), Op 140 (the spigot end's edge broken again) and Op 150. Short overall or head length out (Op 150): scrap; make another from a new sawn piece (Setups 1 and 2)."
 
 [[setups.operations]]
-instruction = "Wipe the plug clean, then a light film of {{fluid.finish}} over the head and into the tapped hole (finish: bare, oiled); leave the spigot and the shoulder dry and clean for the Loctite 638 bond."
-
-[[setups.operations]]
-instruction = "Tag the plug with the recorded MHA-SM-01 bore: it goes to that tube (Loctite 638, at MHA-SM-00)."
+instruction = "Wipe clean, then a light film of {{fluid.finish}} over the head and into the tapped hole (leave spigot and shoulder dry and clean for Loctite 638). Tag the plug with the recorded MHA-SM-01 bore for that tube (at MHA-SM-00)."

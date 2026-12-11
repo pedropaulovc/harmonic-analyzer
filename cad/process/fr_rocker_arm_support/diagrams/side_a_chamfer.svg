@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, 10.5 px/mm: section along X at Y0 through the +X end face, side A up: the pocket wall at 82.55 from the web face (6.35) to the slant (20.07 at Y0), the outline at 96.012; both rims chamfered 1.524 x 45°; the chamfer mill Ø6.35 with its point .508 inside the pocket wall and 2.032 under the rim. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="18">Op 170: side A's pocket rim chamfer, section along X at Y0 through the +X end face, side A up (enlarged 7x)</text>
+  <text class="title" x="20" y="18">Op 150: side A's pocket rim chamfer, section along X at Y0 through the +X end face, side A up (enlarged 7x)</text>
   <polygon class="part-kept" points="60.0,285.3 149.8,285.3 149.8,157.3 165.8,141.3 275.1,141.3 291.1,157.3 291.1,368.8 60.0,368.8"/>
   <path class="cutter" d="M144.4 162.6L111.1 129.3L111.1 36.3L127.8 41.3L161.1 31.3L177.8 36.3L177.8 129.3Z"/>
   <circle class="holes" cx="144.4" cy="99.3" r="9.0"/>

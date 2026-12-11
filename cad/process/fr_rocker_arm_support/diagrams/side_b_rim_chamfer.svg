@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 466" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, 15 px/mm: the web (12.7 thick) at the +X cavity wall (X 63.5), side B up; the cavity slot (to X 53.72) down to .762 above the A face, the boss beyond it; side A's groove at the A face; the chamfer mill Ø6.35 with its point .508 inside the wall and 2.032 under side B's rim, its flank on the 1.524 x 45° chamfer. -->
   <rect class="paper" x="0" y="0" width="760" height="466"/>
-  <text class="title" x="20" y="18">Op 470: side B's cavity rim chamfer, section of the web at the +X cavity wall, side B up (enlarged 10x)</text>
+  <text class="title" x="20" y="18">Op 420: side B's cavity rim chamfer, section of the web at the +X cavity wall, side B up (enlarged 10x)</text>
   <polygon class="part-rest" points="40.0,149.8 125.8,149.8 125.8,358.8 245.8,358.8 234.4,370.2 40.0,370.2"/>
   <polygon class="part-kept" points="272.5,202.6 295.4,179.8 400.0,179.8 400.0,370.2 295.4,370.2 272.5,347.4"/>
   <path class="cutter" d="M264.9 210.2L217.3 162.6L217.3 74.8L241.1 79.8L288.7 69.8L312.5 74.8L312.5 162.6Z"/>

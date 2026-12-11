@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Side view of E's end (looking +Y), B up: side A's slit from below, the 3/8 in end mill at the bottom of the slit from B, the .030 skin left between the two. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="14" y="20">Setup 11, Op 390: E's end-face slit from B (to scale, 5 px/mm; side view)</text>
+  <text class="title" x="14" y="20">Setup 11, Op 380: E's end-face slit from B (to scale, 5 px/mm; side view)</text>
   <path class="part-kept" d="M20.0 266.2L201.0 266.2L201.0 113.8L20.0 113.8Z"/>
   <path class="part-rest" d="M248.62 266.2L343.87 266.2L343.87 113.8L248.62 113.8Z"/>
   <path class="holes" d="M201.0 266.2L248.62 266.2L248.62 160.95L201.0 160.95Z"/>
