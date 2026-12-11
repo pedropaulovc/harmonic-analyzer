@@ -802,7 +802,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.rim_dia_mm}}"], su
 
 [[setups.operations]]
 instruction = "Console `M6 T99`, 3D probe: rough `G54` Z0 on rim top, X0 midway on rim O.D. at Z-{{process.rim_probe_below_in:.4dot}}, Y0 midway on rim faces at X0, then final `G54` Z0 at X0 beside groove."
-instruction_detailed = "Console `M6 T99`, 3D probe: rough Z0 on rim top by eye (Z zero + setter reference). Jog past +X, lower to Z-{{process.rim_probe_below_in:.4dot}}: X0 midway between +X and −X rim sides as Reading a size says (raise Z clear between sides). Raise Z clear of rim, jog to X0, lower ball {{process.face_probe_below_in:.2dot}} below top: Y0 midway between −Y and +Y faces the same way. Raise Z clear, then final Z0 at X0 beside groove by Z zero + setter reference."
+instruction_detailed = "Console `M6 T99`, 3D probe: rough Z0 on rim top by eye (Z zero + setter reference). Jog past +X, lower to Z-{{process.rim_probe_below_in:.4dot}}: X0 midway between +X and −X rim sides as Reading a size says (raise Z clear between sides). Raise Z clear of rim, jog to X0 and past −Y, lower ball {{process.face_probe_below_in:.2dot}} below top: Y0 midway between −Y and +Y faces the same way. Raise Z clear, then final Z0 at X0 beside groove by Z zero + setter reference."
 
 [[setups.operations]]
 instruction = "Check the clock: probe out; console `M6 T3`, the #60 drill in the chuck, {{process.tie2_out_min_in:.2dot}}–.60 out, the spindle left off. Jog to X0, the point in front of the rim's front face, level with the dot."
