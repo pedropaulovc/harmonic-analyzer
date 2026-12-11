@@ -337,8 +337,8 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "Op 50: the ball turner's p
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} concave leaf across the crown at 90° apart, trying the {{process.crown_feeler_end_in:.4dot}} feeler at the leaf ends and {{process.crown_feeler_middle_in:.3dot}} at the middle. Once passed, leave the bit's set screw alone until the rod's crown is cut."
-inspection = "Ball turner setting (Op 110 judges rod): neither feeler enters (R{{process.crown_feeler_r_min_in:.4dot}}–{{process.crown_feeler_r_max_in:.4dot}}, inside R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}); no pip, flat or ring. End enters (too round): depth rod .005 longer; middle enters (too flat): .005 shorter; face off and repeat Ops 30–60 (under 1.05 in left in collet: new offcut)."
+instruction = "Spindle stopped: hold the {{cad.dome_far_form_radius_in:fraction}} concave radius leaf across the crown 90° apart, trying {{process.crown_feeler_end_in:.4dot}} feeler at ends and {{process.crown_feeler_middle_in:.3dot}} at middle. Retry (after adjusting bit or on apex ring/point): face crown off, reset stickout {{process.end_stickout_in:.2dot}} out, re-chamfer {{process.dome_chamfer_in:.3dot}}, re-touch & swing-check (bit untouched), repeat Ops 50–60 (under 1.05 left in collet: new offcut). Once passed, leave bit's set screw alone until rod is crowned."
+inspection = "Setting (Op 110 judges rod): neither feeler enters (R{{process.crown_feeler_r_min_in:.4dot}}–{{process.crown_feeler_r_max_in:.4dot}}, inside R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}); no pip, flat or ring. End enters (too round): depth rod .005 longer; middle (too flat): .005 shorter, then retry. Apex flat: one more sweep .001 in & re-check; ring/point: retry."
 gauge_checks = [
   { gauge = "radius-gauges", go_mm = "{{cad.dome_far_form_radius_mm}}" },
   { gauge = "feeler-gauges", nogo_mm = 0.0508 },
@@ -461,7 +461,7 @@ inspection = "Front chamfer (loupe, 2 places 90° apart): {{cad.chamfer_front_le
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Calipers: each flat's length, back flat from crown apex less crown height (Op 110 apex − root), front flat as Op 110 root minus front-face-to-flat-end. Check O.D. under loupe and fingernail for collet/jaw marks."
+instruction = "Calipers: each flat's length; back flat = crown apex to its nearer end less crown height (Op 110 apex − root); front flat = Op 110 root less front face to its end toward the crown. Check O.D. under loupe and fingernail for collet/jaw marks."
 inspection = "From crown root: back flat {{cad.flat_back_station_min_in:.2dot}}–{{cad.flat_back_station_max_in:.2dot}}, front flat {{cad.flat_front_station_min_in:.2dot}}–{{cad.flat_front_station_max_in:.2dot}}; each {{cad.flat_back_length_min_in:.2dot}}–{{cad.flat_back_length_max_in:.2dot}} long. No raised collet/jaw mark on O.D. (raised: stone flat along O.D. and re-check)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_back_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
 

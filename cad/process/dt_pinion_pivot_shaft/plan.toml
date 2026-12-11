@@ -236,8 +236,8 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "Op 50: the ball turner's p
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Stand the offcut on its faced end on the surface plate. Zero the height gauge scriber on the apex; lower .001 at a time, sliding in from outside until it catches the cylindrical O.D. without riding onto the crown: note this crown height (Op 70 uses it). Once passed, leave the bit's set screw alone until both crowns are cut."
-inspection = "Trial crown {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high; no pip, flat or ring. Under: depth rod .010 shorter; over: .010 longer (each .010 moves crown ~.004); face off and repeat Ops 30–60 (under 1.05 in left in collet: new offcut)."
+instruction = "Stand offcut on its faced end on surface plate. Zero height gauge scriber on apex; lower .001 at a time, sliding in from outside until it catches O.D. without riding onto crown: note crown height (Op 70 uses it). Retry (after adjusting bit or on apex flat/ring/point): re-chuck crowned end (other end stays faced), face crown off, set stickout {{process.end_stickout_in:.2dot}} out, re-chamfer {{process.dome_chamfer_in:.3dot}}, re-touch & swing-check (bit untouched), repeat Ops 50–60 (under 1.05 left in collet: new offcut). Once passed, leave bit's set screw alone until both crowns are cut."
+inspection = "Trial crown {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high; no pip, flat or ring. Under: depth rod .010 shorter; over: .010 longer (each .010 moves crown ~.004), then retry. Apex flat/ring/point: retry."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
 
 [[setups]]

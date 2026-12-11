@@ -308,13 +308,12 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "To scale: the trial offcut
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} leaf (concave) square across the crown through the axis, at two places 90° apart, against a light. Once passed, leave the bit's set screw alone until both pins are crowned."
-inspection = "Trial crown R{{cad.dome_far_form_radius_in:.3dot}} (inside R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}): no light under the {{cad.dome_far_form_radius_in:fraction}} leaf; no pip, flat or ring. Light at ends (too round): set depth rod .005 longer; at middle (too flat): .005 shorter; face off (Op 70), reset stickout and repeat Ops 80–100 (under .30 left in bush: saw a new offcut)."
+inspection = "Trial crown R{{cad.dome_far_form_radius_in:.3dot}} (inside R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}): no light under {{cad.dome_far_form_radius_in:fraction}} leaf; no pip, flat or ring. Light at ends (too round): depth rod .005 longer; middle (too flat): .005 shorter; face off (Op 70), reset stickout {{process.end_stickout_in:.2dot}}, re-touch & swing-check (bit untouched), repeat Ops 90–100 (under .30 left in bush: new offcut)."
 gauge_checks = [{ gauge = "radius-gauges", go_mm = "{{cad.dome_far_form_radius_mm}}" }]
 
 [[setups]]
 machine_kind = "lathe"
 title = "End B: face to length, form the crown"
-uses = ["radius"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

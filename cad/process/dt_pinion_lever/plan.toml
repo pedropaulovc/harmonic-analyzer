@@ -443,7 +443,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the bar's thickness (write it down for Setup 3's Z0) and caliper its width near the end, at both edges."
+instruction = "Mike the bar's thickness at both edges near the end (write down their mean for Setup 3's Z0) and caliper its width."
 inspection = "Thickness {{process.bar_thickness_min_mm:in.3dot}}–{{process.bar_thickness_max_mm:in.3dot}}, width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}. Outside either: take the piece from a stretch of bar inside both."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.bar_thickness_min_mm}}", "{{process.bar_thickness_max_mm}}"] }, { gauge = "calipers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] }]
 
