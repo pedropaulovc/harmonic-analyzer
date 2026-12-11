@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 200 px/in along and across the axis, from above (the cross-slide at the bottom): Z0 the thread's end plane at x=670; the Ø.625 piece (cad.stock_dia_mm), the jaw fronts at Z-2.805 (cad.jaw_z_mm), the stub (dotted) from Z0 to its faced end at Z+.300 (centre_stub_in), its tip Ø.110 from Z+.100 (pilot_dia_in, pilot_end_z_in); grip Ø.61 to Z-1.290, neck Ø.40 to the shoulder at Z-.810, seat, pilot Ø.220 to Z-.390, relief Ø.112 to Z-.3275 (the blade's .0625), thread Ø.164 to Z0 (cad.*_far_out_*). The 3-jaw's body and jaws and the MT3 dead centre are schematic (their sizes are not on record); the piece's rest runs on into the chuck. The stub cut off and the tailstock withdrawn (not drawn). The P1 blade .0625 to scale, its tailstock-side face at Z-2.580 (cad.part_off_in), cut in to about Ø.10. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 210: the blade parts the arbor off .02 long at the grip end, near the jaws (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 200: the blade parts the arbor off .02 long at the grip end, near the jaws (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="12" y="67.5" width="57" height="265"/>
   <rect class="clamp" x="69" y="107.5" width="40" height="30"/>
   <rect class="clamp" x="69" y="262.5" width="40" height="30"/>

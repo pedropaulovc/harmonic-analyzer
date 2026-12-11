@@ -287,33 +287,23 @@ instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe.
 instruction_detailed = "3D probe in. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y: `G10 L20 P1 Y-.0571`. X: its ball .10 below the plate top, touch the plate's left end toward +X: `G10 L20 P1 X-.0571`. Probe out."
 
 [[setups.operations]]
-instruction = "Mike the blank 1/4 in in from its front edge at three spots: 1/2 in in from each end and at the middle. Write the three readings down: op 130 subtracts each from its Z reading to find the tape stack there."
-
-[[setups.operations]]
-instruction = "Clean: degrease the plate top and the blank's underside with isopropyl alcohol on a clean rag; wipe both dry with a fresh rag."
-
-# R1 (the hold): seams along the long cuts (X); the blank's seam offset from
-# the plate's by .82 in, so no cut line and no freed piece rides on a seam
-# of both layers: the plate's runs inside the U's slot (the waste tongue),
-# the blank's in its back margin.
-[[setups.operations]]
 speed_kind = "other"
 tool = "tape"
 drilling = "none"
 sizing = "other"
-instruction = "Tape the plate: two strips of the blue tape (1.41 in wide) along the jaws, each from the plate's left end (trimmed flush) to 5.0 in, 1/4 in past the blank's right end. The first flush with the plate's back edge (fixed jaw), the second butted to it: edges never overlapped, no gap over 1/32. Seam 1.41 in from the fixed jaw. The plate right of 5.0 in stays bare."
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "tape"
-drilling = "none"
-sizing = "other"
-instruction = "Tape the blank's whole underside: two strips along its length, butted, never overlapped, the first flush with its front edge, the second over the .09 in left at its back edge. Trim both flush with its edges and ends with a knife. Its seam lies .09 in from its back edge: on the plate, .82 in off the plate's seam."
-
-[[setups.operations]]
 steps = [
-  { kind = "action", text = "Burnish both tapes down hard with the round back of a screwdriver handle: every strip, edges included. No bubble or lifted edge." },
-  { kind = "action", text = "With a marker and a steel rule, mark the blank's place on the plate's tape: its left end {{process.blank_left_x_mm:in.2dot}} in from the plate's left end, its back edge {{process.blank_back_y_mm:in.2dot}} in from the plate's back edge." },
+  { kind = "action", text = "Degrease plate top and blank underside with isopropyl alcohol on a clean rag; wipe dry." },
+  { kind = "action", text = "Tape plate: two strips of blue tape (1.41 in wide) along jaws, left end (flush) to 5.0 in — first flush with back edge, second butted (no overlap, gap ≤ 1/32). Right of 5.0 in stays bare." },
+]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "tape"
+drilling = "none"
+sizing = "other"
+steps = [
+  { kind = "action", text = "Tape blank underside: two butted strips along its length (first flush with front edge, second over the .09 in left at back; seam .82 off plate seam); trim flush." },
+  { kind = "action", text = "Burnish both tapes down hard (screwdriver handle, no bubbles). Mark blank's place on plate tape: left end {{process.blank_left_x_mm:in.2dot}} from plate left, back edge {{process.blank_back_y_mm:in.2dot}} from back edge." },
 ]
 
 [[setups.operations]]
@@ -324,7 +314,7 @@ sizing = "other"
 steps = [
   { kind = "action", text = "CA zigzag 1/4 in inside the marks: a 1/16 bead, lines 3/4 in apart, about 6 in (.4 sq in); none on bare metal." },
   { kind = "action", text = "Mist accelerator on the blank's tape, two or three sprays." },
-  { kind = "action", text = "Within about 10 seconds: the blank tape down, left end and back edge on the marks (no sliding after); press flat with a block 1 minute; wait 5 minutes." },
+  { kind = "action", text = "Within ~10 s: lay blank tape-down on the marks (no sliding after); press flat with a block ~30 s; wait ~1 min." },
 ]
 
 [[setups.operations]]
@@ -332,34 +322,24 @@ instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L2
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Check, stack: spindle stopped, the tip dragging a .002 leaf on the blank's top at op 60's three spots; read Z. Stack = reading − .0020 (the leaf) − that spot's op 60 thickness." },
-  { kind = "check", text = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}; the two ends within .002 of each other." },
-  { kind = "stop", text = "Outside the band or ends differing more: Z up, plate left in the vise (`G54` stands); free the blank as ops 180–190 free the comb, peel the plate's tape; ops 70–110, then this op again." },
-]
-
-[[setups.operations]]
-steps = [
-  { kind = "action", text = "Check, push test: jog Z up 1 in clear. With the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail." },
-  { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 180–190 free the comb, peel the plate's tape, then ops 70–110 and ops 130–140 again (a blank op 150 has cut: scrap it, a new one by ops 20–30 and 60 first)." },
+  { kind = "action", text = "Spindle off at its switch, stopped: verify Z0 over bare plate with a .002 feeler leaf at `Z.0020` (just drags), then jog Z up 1 in. Push test: press blank hard along and across with hand heel; try lifting corners with a thumbnail." },
+  { kind = "check", text = "Feeler drags at .002; no movement, creak, or lifted corner." },
+  { kind = "stop", text = "Any movement: keep plate in vise (`G54` stands); free blank (ops 140–150), peel plate tape, repeat ops 60–100 (cut by op 110: scrap, new blank ops 20–30)." },
 ]
 
 # Two levels, each one pass at the finished size, entered from the air
 # through the blank's margin and left back out the same way. The last level
 # cuts through both tapes and the glue, so the comb and the waste each stay
-# on their own island of tape. CA softens with heat (the brief's cut
-# caution): the stop stops the feed and, by Reset, the spindle (FluidNC
-# refuses a jog in Hold), then waits for the blank to cool and repeats the
-# push test, the bond being what heat weakens; only a bond that holds goes
-# on to the standing page's Feed Hold rerun.
+# on their own island of tape. CA softens with heat: stop the feed, switch
+# off the spindle, reset, cool, and repeat the push test before resuming.
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-sixteenth"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Run dt-cone-gear-tl-phasing-comb-01-outline (`M6 T1`: set 2800; about 6 min): from the margin anticlockwise round the U and out, {{process.level_count:g}} levels each {{process.level_depth_mm:in.4dot}} deeper, the last {{process.outline_tip_into_plate_mm:in.3dot}} into the plate. Chips: air blast, nozzle clear of the spindle, hands off; no coolant (the tape soaks)." },
-  { kind = "stop", text = "Smoke or a hot smell (CA softens): Feed Hold, Reset, Z up; cool to a finger, op 140 again, then the file again from its start." },
+  { kind = "action", text = "Run dt-cone-gear-tl-phasing-comb-01-outline (`M6 T1`, set 2800; ~6 min): round the U in {{process.level_count:g}} levels of {{process.level_depth_mm:in.4dot}}, last {{process.outline_tip_into_plate_mm:in.3dot}} into plate. Air blast (nozzle clear of spindle); no coolant." },
+  { kind = "stop", text = "Smoke or hot smell (CA softens): Feed Hold, spindle off at its switch, stopped, Reset, Z up; cool, repeat op 100, restart file." },
 ]
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-16-downcut-c260"
@@ -407,10 +387,7 @@ instruction = "The comb still on the tape: read its grip span with the inside ja
 instruction = "The comb: slide the blade flat under the plate's tape at the comb's back edge (the stepped arm's) and work it along the whole length a little at a time, then under the spring arm from the closed end toward the open end, so the tape, not the comb, bends. Never lever the comb up from one end; never lift it by an edge or an arm while any tape still holds it."
 
 [[setups.operations]]
-instruction = "Lay the comb tape-up on the plate's bare top in front of its tape (about 2.2 in wide, along the edge that faced the moving jaw), hold it down flat with the other hand close to the peel line, and peel its tape back on itself, low and slow, along its length from the closed end toward the open end."
-
-[[setups.operations]]
-instruction = "Any CA spot on the comb or the plate: acetone on a rag (acetone softens CA). Tape adhesive film: isopropyl alcohol. Peel the plate's tape and wipe the plate."
+instruction = "Lay the comb tape-up on the plate's bare top, hold it flat close to the peel line, and peel its tape back on itself, low and slow, from the closed end toward the open end. Wipe any CA spot with acetone and tape adhesive with isopropyl alcohol; peel and wipe the plate."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -431,10 +408,4 @@ sizing = "other"
 instruction = "Break the outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file; leave both arms' inner edges (the spring arm's, and the stepped arm's at every level and the seat) sharp, burr off only (drawing MHA-DT-03-TL-02 leader note)."
 
 [[setups.operations]]
-instruction = "Measure the U with calipers: the setup's first three inspection lines, the grip span as read on the tape."
-
-[[setups.operations]]
-instruction = "Measure the blade steps with calipers: each riser from the open end along the stepped arm; each level's depth as the stepped arm's width at that level less its width at the MHA-DT-03-T030 seat (the seat line is the stepped arm's inner edge at the open end): the setup's last two inspection lines."
-
-[[setups.operations]]
-instruction = "Bag the comb with its number (FINISH: as cut)."
+instruction = "Measure the U and blade steps with calipers (all five inspection lines above, grip span as read on the tape; each level's depth as stepped arm width there less its width at the MHA-DT-03-T030 seat). Bag the comb with its number (FINISH: as cut)."

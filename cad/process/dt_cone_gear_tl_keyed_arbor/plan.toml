@@ -515,13 +515,9 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø.61 grip over a strip of paper, the parted end {{process.grip_stickout_mm:in.2dot}} in out of the jaw fronts; the neck, seat and thread back into the chuck, touching nothing."
 zero = { offset = "Carriage DRO", z = "the parted face's rim" }
-datum = "The rim is touched with the AR tool in Op 150."
+datum = "The rim is touched with the AR tool in Op 140."
 diagram = { file = "diagrams/grip-end.svg", alt = "To scale: the arbor in the 3-jaw on its grip over a paper strip, the parted end .25 out; the AR tool facing the neck's stub off to the overall length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.grip_dia_mm}}", stock_diameter_mm = "{{cad.grip_dia_mm}}", stickout_mm = "{{process.grip_stickout_mm}}", minimum_diameter_mm = "{{cad.grip_dia_mm}}", support = "none" }
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Before chucking: calipers from the thread end to the parted face, the jaw tips at the rims clear of the stub and the centre hole: write L."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -529,11 +525,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Chuck it. Spindle stopped: change the gears back from the 28 TPI set to the feed gears this op's settings give; touch the AR tool on the parted face's rim, DRO Z0. Face the stub off and on to Z−(L − 2.980) in skims, aiming {{process.overall_aim_min_in:.3dot}}–{{process.overall_aim_max_in:.3dot}} overall; break the outer edge lightly (the title block's edge break). Out of the chuck: calipers end to end, over the centre hole's rim, and from the grip end to the grip's step and to the shoulder."
+instruction = "Before chucking: calipers over the rims (clear of stub and centre hole), write L. Chuck it. Spindle stopped: switch back from 28 TPI to this op's feed gears; touch the AR tool on the parted rim, DRO Z0. Face the stub off and skim to Z−(L − 2.980), aiming {{process.overall_aim_min_in:.3dot}}–{{process.overall_aim_max_in:.3dot}} overall; lightly break the outer edge."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.grip_dia_mm}}"
-inspection = "Overall {{cad.thread_end_overall_min_in:.2dot}}–{{cad.thread_end_overall_max_in:.2dot}}; from the grip end the grip's step 1.68–1.70 and the shoulder 2.02–2.04. Over: chuck it again and skim. Under: scrap; saw another piece (Setup 1)."
+inspection = "Out of the chuck, calipers: overall {{cad.thread_end_overall_min_in:.2dot}}–{{cad.thread_end_overall_max_in:.2dot}} (over the centre hole's rim); from the grip end, grip step 1.68–1.70 and shoulder 2.02–2.04. Over: re-chuck and skim. Under: scrap; saw another (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_end_overall_band_mm}}" }]
 
 [[setups]]
@@ -556,7 +552,7 @@ instruction = "Stand the parallel; lay the arbor on it, grip end left, the grip 
 
 [[setups.operations]]
 instruction = "3D probe in. `G54` rough Y0, and Z0."
-instruction_detailed = "3D probe in. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.probe_y_mm:in.4dot}}` (fixed jaw .3050 − probe radius .0571). The jaw stands the grip's nominal half Ø from the axis; Op 190 centres it. Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, touch its top: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe in. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.probe_y_mm:in.4dot}}` (fixed jaw .3050 − probe radius .0571). The jaw stands the grip's nominal half Ø from the axis; Op 180 centres it. Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, touch its top: `G10 L20 P1 Z0`."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"
@@ -612,7 +608,7 @@ speed_kind = "spindle"
 tool = "em-one"
 drilling = "none"
 sizing = "other"
-instruction = "Mike the key MHA-DT-03-TL-06 across its sides: W. Run the walls program (03-walls-0605 to 08-walls-0630: the last four digits its width) first at or over W. Spindle stopped, blow the chips out; slide the key in by the fingers, chamfered edges down, to the end. Tight: run the next program and try again."
+instruction = "Mike the key MHA-DT-03-TL-06 across its sides: W. Run the walls program (03-walls-0605 to 08-walls-0630: the last four digits its width) first at or over W. Spindle off at its switch, stopped: blow the chips out; slide the key in by the fingers, chamfered edges down, to the end. Tight: run the next program and try again. Once accepted: raise the spindle clear and unclamp the arbor."
 inspection = "The key slides in to the end with no shake: note 1's .0000–.0005 over the key. Shake: scrap; make another from Setup 1. Still tight after 08-walls-0630: the end mill is worn; change it at a console `M6 T2` (the standing tool change), at least .55 out, and run 08 again."
 gauge_checks = "other"
 fluid = "mill"
@@ -621,9 +617,6 @@ feed = "1.68 in/min"
 milling_cuts = [
   { name = "walls", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_one_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.walls_level_mm}}", radial_woc_mm = "{{process.walls_radial_mm}}", rpm = 2800, feed_mm_min = "{{process.keyseat_feed_mm_min}}", traverse_mm = ["{{process.keyseat_from_mm}}", "{{process.keyseat_to_mm}}"] },
 ]
-
-[[setups.operations]]
-instruction = "Raise the spindle clear; unclamp the arbor."
 
 [[setups]]
 machine_kind = "other"

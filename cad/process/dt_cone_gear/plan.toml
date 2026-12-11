@@ -819,9 +819,7 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.od_min_mm}}
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Before chucking: file a hacksawn neck's stub down near the parted face. Mike the blank across its faces at the rim, outside any stub and clear of the dab: write L."
-inspection = "The stub .01 or less proud: calipers across the faces at the stub against across them at the rim. More: file again."
-gauge_checks = [{ gauge = "calipers", band_mm = [0, 0.254] }]
+instruction = "Before chucking: file any hacksawn neck's stub nearly flush with the parted face so Op 160's skims do not meet a step. Mike the blank across its faces at the rim, clear of the dab: write L."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1131,9 +1129,7 @@ speed_kind = "other"
 tool = "junior-hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Fingers round the gear's faces. Saw across the neck just under the end of the gear's turned outside (the step at Z-{{process.bar_turn_in:.2dot}} in Setup 6), light strokes, the last few slow so the gear does not drop. Out of the vise: file the neck's stub down to about .01 proud of the gear's sawn end, the gear held by its faces in the fingers, so Op 470's .005 skims never meet a step."
-inspection = "The stub .01 or less proud: calipers across the faces at the bore against across them at the rim. More: file again."
-gauge_checks = [{ gauge = "calipers", max_mm = 0.254 }]
+instruction = "Fingers round the gear's faces. Saw across the neck just under the end of the gear's turned outside (the step at Z-{{process.bar_turn_in:.2dot}} in Setup 6), light strokes, the last few slow so the gear does not drop. Out of the vise: file the neck's stub nearly flush with the gear's sawn end, held by its faces in the fingers, so Op 470's .005 skims do not meet a step."
 
 [[setups]]
 machine_kind = "lathe"

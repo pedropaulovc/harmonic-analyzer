@@ -157,7 +157,7 @@ tab_thickness_max_mm = 1.524
 [[notes]]
 title = "This job"
 rows = [
-  ["Route", "Setup 1 saws the blank and the spoil plate. Setup 2 runs dt-cone-gear-tl-index-plate-01-plate (all holes, counterbores, bore), -02-bore-spring only on a small bore, then -03-outline (the OD on four tabs). Setup 3 saws the tabs, deburrs and checks the finished sizes (ops 190–210)."],
+  ["Route", "Setup 1 saws the blank and the spoil plate. Setup 2 runs dt-cone-gear-tl-index-plate-01-plate (all holes, counterbores, bore), -02-bore-spring only on a small bore, then -03-outline (the OD on four tabs). Setup 3 saws the tabs, deburrs and checks the finished sizes (ops 180–190)."],
   ["Faces", "The front face is the blank's top in Setup 2 (Z0), the counterbores' side; the back face seats on the BS-0 head."],
 ]
 
@@ -341,7 +341,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "When the file has ended, spindle off at its switch, stopped: the bore's Ø with a telescoping gauge read on the micrometer, two places 90° apart."
-inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}} (in-process: the hub is .8245; under .8270 it may not enter, over .8320 it shakes). Under: op 130, then read again; still under: op 130 once more, then op 210's hub trial decides. Over: scrap it; saw another blank (Setup 1)."
+inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}} (in-process: the hub is .8245; under .8270 it may not enter, over .8320 it shakes). Under: op 130, then read again; still under: op 130 once more, then op 190's hub trial decides. Over: scrap it; saw another blank (Setup 1)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_min_mm}}", "{{process.bore_max_mm}}"] }]
 
 [[setups.operations]]
@@ -365,7 +365,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-tl-index-plate-03-outline (`M6 T4`, set 2800): the OD anticlockwise, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper; the last lifts over four tabs, {{process.tab_width_mm:in.2dot}} wide. Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min. At the stop, {{fluid.mill}} round the OD's line."
+instruction = "Run dt-cone-gear-tl-index-plate-03-outline (`M6 T4`, set 2800): the OD anticlockwise, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper; the last lifts over four tabs, {{process.tab_width_mm:in.2dot}} wide. Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min. At the stop, {{fluid.mill}} round the OD's line. When done, spindle off at its switch, stopped: unclamp and lift the blank off the spoil plate with the plate on its tabs."
 diagram = { file = "diagrams/outline.svg", alt = "Plan: the OD's cutter path round the plate with the four tabs at the plate's left, right, back and front; the 1/4 end mill, to scale, lifting over the tab toward the fixed jaw on the last level. Section through it: the tab left standing on the spoil plate, the end mill's end at the tab's top." }
 settings = "endmill-carbide-3fl-1-4-6061"
 # Under a side or slot cut's cross force and upward helix lift, the spoil plate
@@ -374,9 +374,6 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm
 milling_cuts = [
   { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.level_depth_mm}}", radial_woc_mm = 6.35, traverse_mm = [10.287, 116.713] },
 ]
-
-[[setups.operations]]
-instruction = "Unclamp; lift the blank off the spoil plate with the plate in it on its tabs."
 
 [[setups]]
 machine_kind = "other"
@@ -410,14 +407,12 @@ sizing = "other"
 instruction = "Every small hole's mouth on both faces and the counterbores' edges: a light turn of the countersink; the bore's two edges: the scraper. Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
-instruction = "Measure the OD with calipers at three places 60° apart."
-inspection = "Each {{cad.outside_dia_min_in:.2dot}}–{{cad.outside_dia_max_in:.2dot}}."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outside_dia_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "Each counterbore's depth: the calipers' depth rod from the front face to its floor."
-inspection = "Each {{cad.counterbores_depth_min_in:.3dot}}–{{cad.counterbores_depth_max_in:.3dot}}."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.counterbores_depth_band_mm}}" }]
+instruction = "Calipers: measure the OD at three places 60° apart, and each counterbore's depth with the depth rod from the front face to its floor."
+inspection = "OD {{cad.outside_dia_min_in:.2dot}}–{{cad.outside_dia_max_in:.2dot}} at all three places; each counterbore {{cad.counterbores_depth_min_in:.3dot}}–{{cad.counterbores_depth_max_in:.3dot}} deep."
+gauge_checks = [
+  { gauge = "calipers", band_mm = "{{cad.outside_dia_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.counterbores_depth_band_mm}}" },
+]
 
 [[setups.operations]]
 instruction = "On the BS-0 head: the plate on its hub, front face out; its three screws in. Set the index pin to each circle in turn and swing the crank round it: the holes' size and their place on the bore come from the drills and the program's path, cut from one zero in one clamping, and this proves them."
