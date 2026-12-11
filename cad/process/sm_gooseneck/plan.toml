@@ -219,7 +219,7 @@ spoil_margin_mm = 6.35
 spoil_front_mm = 12.7
 spoil_cut_max_mm = 1.524
 r8_collet_gauge_mm = 6.3         # As the sub-plate plan (archived LMS 4860).
-half_mill_projection_mm = 48.8   # As dechatter v11 measured it (sub-plate ch-rocker-strap-tl-sub-plate-01-split-edges).
+half_mill_projection_mm = 48.8   # As dechatter v11 measured it (sub-plate ch-rocker-strap-tl-sub-plate-01-edges).
 # The ball 1.60 of its 2-1/2 in out (.90 in of shank held): with T1's deepest
 # cut on the spoil board, a shorter ball would need the table above the spindle's
 # closest approach (machine capacity pairs the two).

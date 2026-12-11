@@ -510,3 +510,17 @@ section_mm = [34.925, 12.7]
 length_mm = 304.8
 status = "to_order"
 cite = ["https://noxmetals.com/products/6061-t6511-flat-bar-0-5x1-375x12-inch read live 2026-12-08: 1/2 x 1 3/8 in 6061-T6511 aluminum flat bar, 12 in $5.47 for 1 piece, $180 order minimum, cut length +1/8/-0 in", "https://www.onlinemetals.com/en/buy/aluminum/0-5-x-1-25-aluminum-rectangle-bar-6061-t6511-extruded/pid/1166 read live 2026-12-08: 1/2 x 1-1/4 in, 12 in $11.93 (the nearest OnlineMetals section; no 1-3/8 found)"]
+
+# The rocker-strap sub-plate's blank (owner ruling, Pedro, 2026-12-11: "buy
+# 1/2 × 3-1/2 in 6061-T6511 (OnlineMetals 17665, ~$32, 13 in cut)"), replacing
+# its 13 in length of the owned 1/2 x 6 in bar (stock.6061-flat-1-2x6-54in).
+# Ordered cut to 12.95 in so the supplier's +1/8 -0 cut lands inside the
+# plate's 13.0 +/-.1 length and the shop saws nothing (Main, 2026-12-11).
+[stock.6061-flat-1-2x3-1-2]
+form = "flat_bar"
+material = "6061-T6511 aluminium"
+note = "To order: OnlineMetals part 17665, 1/2 x 3-1/2 in rectangle bar 6061-T6511 extruded, one custom cut to 12.95 in (cut tolerance +.125/-0, so 12.95-13.075 in), $40.42 (read live 2026-12-11; a 13 in cut prices at $40.57, the 12 in standard length at $31.21). Allocation: ch-rocker-strap-tl-sub-plate (MHA-CH-13-TL-01), the whole piece (cad/process/ch_rocker_strap_tl_sub_plate/plan.toml Setups 1-2). Not owned."
+section_mm = [88.9, 12.7]
+length_mm = 328.93
+status = "to_order"
+cite = ["https://www.onlinemetals.com/en/buy/aluminum/0-5-x-3-5-aluminum-rectangle-bar-6061-t6511-extruded/pid/17665 read live 2026-12-11: 1/2 x 3 1/2 in 6061-T6511 extruded, custom cut 12.95 in $40.42 each, 13 in $40.57, cut tolerance +.125 -0; standard 12 in $31.21", "cad/process/ch_rocker_strap_tl_sub_plate/plan.toml [parameters] order_length_in, blank_width_in"]
