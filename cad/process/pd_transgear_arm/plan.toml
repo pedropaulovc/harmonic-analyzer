@@ -61,8 +61,8 @@
 title = "Transgear arm"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "AISI 1018 cold-finished steel, 3/8 x 1 in flat, precision ground (drawing: {{cad.material_spec}})"
-stock = "{{process.blank_z_in:fraction}} x {{process.blank_y_in:.0f}} in precision-ground 1018 flat (Online Metals 12095), one 12 in length: one blank {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}} in. Sub-plate: a 3.0 in piece sawn off the end of the 1/2 x 6 in 6061 flat."
+material = "AISI 1018 cold-finished steel, 3/8 x 1 in flat, precision ground"
+stock = "{{process.blank_z_in:fraction}} x {{process.blank_y_in:.0f}} in precision-ground 1018 flat, one 12 in length: one blank {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}} in. Sub-plate: a 3.0 in piece sawn off the end of the 1/2 x 6 in 6061 flat."
 shop = "../shop"
 stock_refs = ["1018-ground-flat-3-8x1", "6061-flat-1-2x6-54in"]
 material_key = "rocker-1018-cold-finished"
@@ -224,7 +224,7 @@ name = "#32 drill"
 ref = "drill-32"
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill"
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "drill-9"
@@ -332,7 +332,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}
 
 [[setups.operations]]
 instruction = "Mark one wide face A with marking fluid; the other is the rear face. Mic the blank's thickness at both ends and the middle; write each reading on the rear face beside its spot, each end's within 1/4 in of that end (clear of the spot face, cut .30–.80 from the left end): the middle one is T."
-inspection = "Every reading {{cad.rear_face_thickness_stock_min_in:.4dot}}–{{cad.rear_face_thickness_stock_max_in:.4dot}} (the drawing's ground stock, kept as supplied). Outside: the bar is off its ground size and the faces are never machined; scrap the blank and make no arm from this bar."
+inspection = "Every reading {{cad.rear_face_thickness_stock_min_in:.4dot}}–{{cad.rear_face_thickness_stock_max_in:.4dot}} (ground stock, kept as supplied). Outside: the bar is off its ground size and the faces are never machined; scrap the blank and make no arm from this bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_thickness_stock_band_mm}}" }]
 
 [[setups.operations]]
@@ -349,7 +349,7 @@ feed = "saw arm lowered by hand"
 machine_kind = "other"
 title = "Holes: pivot bore, spot face, pin bore"
 uses = ["pin-gauges", "drill-8", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels, each 1/8 thick, on the bed of the 6 in PM vise, one against each jaw: the 1.00 blank's holes at Y −.5000 stand .30 clear of each parallel. The blank on them face A down (the rear face up), along X, centred in the jaws' width; the jaws grip its two 1 in ground edges. Tap it down on the parallels with a soft hammer until neither parallel slides."
@@ -426,7 +426,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T4` (1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2dot}} in out); set 2800): plunge once over the pivot, at 1.4 in/min, to {{cad.spot_face_floor_in:.4dot}} above face A, and out at feed: the Ø.50 counterbore. The end mill's own .020 × 45° corner chamfer makes the floor's corner, the sheet's .020 X 45° MAX."
+instruction = "Same file, `M6 T4` (1/2 in end mill in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; set 2800): plunge once over the pivot, at 1.4 in/min, to {{cad.spot_face_floor_in:.4dot}} above face A, and out at feed: the Ø.50 counterbore. The end mill's own .020 × 45° corner chamfer makes the floor's corner (.020 X 45° MAX)."
 diagram = { file = "diagrams/holes-spot.svg", alt = "To scale, the section at the pivot: the 1/2 in end mill plunged to {{cad.spot_face_floor_in:.4dot}} above face A, the Ø.50 spot face, over the #14 hole." }
 rpm = 2800
 feed = "1.4 in/min"
@@ -439,7 +439,7 @@ speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.pivot_bore_dia_band_mm}}", depth_mm = "{{cad.rear_face_thickness_stock_mm}}" }
-instruction = "Same file, `M6 T5`: the #9 drill through the pivot from the spot face's floor, following the #14 hole, its full diameter {{process.drill_past_mm:in.3dot}} past face A, in and out at feed; set 1600. The #9 drill is the bore (drawing: #9 DRILL THRU)."
+instruction = "Same file, `M6 T5`: the #9 drill through the pivot from the spot face's floor, following the #14 hole, its full diameter {{process.drill_past_mm:in.3dot}} past face A, in and out at feed; set 1600. The #9 drill finishes the bore."
 fluid = "drill"
 diagram = { file = "diagrams/holes-bore.svg", alt = "To scale, the section at the pivot: the #9 drill through from the spot face's floor, its full diameter {{process.drill_past_mm:in.3dot}} past face A." }
 rpm = 1600
@@ -470,7 +470,7 @@ speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T7` (the 90° chamfer mill; set 2800): plunge its point down the pin bore to {{process.chamfer_tip_mm:in.4dot}} above face A and out at feed: a .008 × 45° break on the pin bore's rear mouth (the face opposite A), inside the drawing's {{cad.pin_mouth_leg_min_in:.3dot}}–{{cad.pin_mouth_leg_max_in:.3dot}} × 45° band."
+instruction = "Same file, `M6 T7` (the 90° chamfer mill; set 2800): plunge its point down the pin bore to {{process.chamfer_tip_mm:in.4dot}} above face A and out at feed: a .008 × 45° break on the pin bore's rear mouth (the face opposite A), inside the {{cad.pin_mouth_leg_min_in:.3dot}}–{{cad.pin_mouth_leg_max_in:.3dot}} × 45° band."
 diagram = { file = "diagrams/holes-chamfer.svg", alt = "To scale, the section at the pin bore C: the 90° chamfer mill's point {{process.chamfer_tip_mm:in.4dot}} above face A, breaking C's rear mouth." }
 rpm = 2800
 feed = "1.4 in/min"
@@ -485,7 +485,7 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.pivot_bore_dia_band_mm}
 
 [[setups.operations]]
 instruction = "The pin bore."
-inspection = "Pin bore (drawing: Ø.126 REAM THRU, MHA-PD-23 BONDED): the .127 pin does not enter from either face, by hand, never forced. The MHA-PD-23 pin is fitted to this bore on its own traveler. Rear mouth: an even ring of break all round; its size is read by the loupe in Setup 5. .127 enters: oversize; scrap it and make another from Setup 1."
+inspection = "Pin bore: the .127 pin does not enter from either face, by hand, never forced. The MHA-PD-23 pin is fitted to this bore on its own traveler. Rear mouth: an even ring of break all round; its size is read by the loupe in Setup 5. .127 enters: oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", nogo_mm = 3.2258 }]
 
 [[setups.operations]]
@@ -501,7 +501,7 @@ gauge_checks = [
 machine_kind = "other"
 title = "Outline on the screwed-down sub-plate"
 uses = ["stone", "tap-10-32", "tap-4-40", "pin-gauges", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same two 1 in parallels; the sub-plate on them, 6 in along X, LEFT edge to the left, gripped across its 3 in. pd-transgear-arm-02-plate to pd-transgear-arm-04-tap-pin drill and tap it with the arm off; then the arm lies face A down on it, held by two socket head cap screws, no washers: a #10-32 x 5/8 (head Ø.312 x .190) through the pivot bore, its head on the spot face's floor, and a #4-40 x 5/8 (head Ø.183 x .112) through the pin bore, its head on the rear face; both into the plate. The plate stays clamped from pd-transgear-arm-02-plate to the end of pd-transgear-arm-05-outline."
@@ -738,7 +738,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Re-gauge both bores after deburring, then their spacing. Not gauged, held by pd-transgear-arm-01-holes's one clamping from one `G54` with face A on the parallels: C's Y position and its squareness to A."
+instruction = "Re-gauge both bores after deburring, then their spacing."
 inspection = "The pivot bore's .196 and .200 pins and the pin bore's .127 pin as in Setup 2; spacing B to C: the largest set pin in B and the set's .126 pin in C, the calipers over both less half of each, {{cad.pin_bore_x_mm:in.4dot}} ±.002. A pin stopping at a mouth: scrape that burr again and re-gauge. The .200 pin entering B, the .127 entering C, or the spacing outside: scrap it; make another from Setup 1."
 gauge_checks = [
   { gauge = "pin-gauges", band_mm = "{{cad.pivot_bore_dia_band_mm}}" },
@@ -757,7 +757,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}. Wash off the oil and marking fluid, dry, and wipe the arm all over with {{fluid.finish}}; bag it."
+instruction = "Finish ({{cad.finish}}): wash off the oil and marking fluid, dry, and wipe the arm all over with {{fluid.finish}}; bag it."
 
 [[setups.operations]]
 instruction = "Not made here, left to the assembly (MHA-PD-00): the 2X Ø.1240 dowel holes (PD-00 step 14A drills pilots through the arm and the arm plate MHA-PD-19 together; 14D reams the arm's two, press fit), the 2X 8-32 tapped holes' match work (14R spots through the plate; 14T drills #29; 14U taps) and the MHA-PD-23 pin bonded into the pin bore (11A-11J). Send the arm to assembly with the plate."

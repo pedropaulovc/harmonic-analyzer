@@ -45,7 +45,7 @@
 title = "Transgear Knob Cup"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass round bar, 7/8 in (drawing: {{cad.material_name}})"
+material = "C36000 free-machining brass round bar, 7/8 in"
 stock = "Lot: {{process.quantity:d}} cup. Ø{{process.bar_dia_in:.3dot}} bar; the cup takes about {{process.bar_use_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["c360-round-7-8"]
@@ -221,7 +221,7 @@ speed_kind = "spindle"
 tool = "drill-33"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.web_hole_dia_band_mm}}", depth_mm = 7.62 }
-instruction = "The web hole first: feed the #33 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{process.web_drill_depth_in:.2dot}}: through the web (between Z-{{cad.pilot_depth_in:.3dot}} and Z-{{cad.pocket_y_mm:in.3dot}}) and on into what the pocket removes in Setup 2 (drawing: {{cad.web_hole_drill}} DRILL THRU, Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}})."
+instruction = "The web hole first: feed the #33 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{process.web_drill_depth_in:.2dot}}: through the web (between Z-{{cad.pilot_depth_in:.3dot}} and Z-{{cad.pocket_y_mm:in.3dot}}) and on into what the pocket removes in Setup 2 ({{cad.web_hole_drill}} thru, Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}})."
 diagram = { file = "diagrams/bar-drill.svg", alt = "To scale: the #33 drill from the tailstock, its full diameter at the quill reading {{process.web_drill_depth_in:.2dot}}, through the web." }
 settings = "lathe-drill-33-c360"
 cut_diameter_mm = "{{cad.web_hole_dia_mm}}"
@@ -323,7 +323,7 @@ cut_diameter_mm = "{{process.pilot_cutter_dia_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped, the tailstock back: bring the AR's tip to Zr through the {{process.touch_leaf_in:.3dot}} leaf again, at three places round the rim, turning the chuck by hand between them. Then the pocket with the calipers."
-inspection = "The leaf drags as in Op 90 at all three places: the cup held under the plunge. Pocket Ø{{cad.pocket_dia_min_in:.2dot}}–{{cad.pocket_dia_max_in:.2dot}}; depth {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} from the rear face, depth rod beside the #33 hole. With the length and the pilot depth in band, they hold the drawing's {{cad.pocket_callout}}."
+inspection = "The leaf drags as in Op 90 at all three places: the cup held under the plunge. Pocket Ø{{cad.pocket_dia_min_in:.2dot}}–{{cad.pocket_dia_max_in:.2dot}}; depth {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} from the rear face, depth rod beside the #33 hole. With the length and the pilot depth in band, they hold {{cad.pocket_callout}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" }]
 
 [[setups.operations]]
@@ -359,4 +359,4 @@ inspection = "The journal's end enters to the floor at all three places and pin 
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }]
 
 [[setups.operations]]
-instruction = "Finish (drawing: {{cad.finish}}): wipe the cup clean and give its outside a light coat of {{fluid.finish}}; keep the pilot dry and oil-free for its LOCTITE 641 bond on {{cad.pilot_mate}} at MHA-PD-00 step 24, which also faces the front face to the fitted pilot depth."
+instruction = "Finish ({{cad.finish}}): wipe the cup clean and give its outside a light coat of {{fluid.finish}}; keep the pilot dry and oil-free for its LOCTITE 641 bond on {{cad.pilot_mate}} at MHA-PD-00 step 24, which also faces the front face to the fitted pilot depth."

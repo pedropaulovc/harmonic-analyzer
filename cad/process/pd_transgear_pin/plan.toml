@@ -146,7 +146,7 @@
 title = "Transgear Pin"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "AISI 1018 cold-finished round, 1/4 in (drawing: Plain Carbon Steel)"
+material = "AISI 1018 cold-finished round, 1/4 in"
 stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.4dot}} × {{process.bar_length_in:g}} in blank sawn off the 72 in 1018 bar; the pin takes {{cad.pitch_in:.2dot}} in of it. For the split bush that holds it: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."
 shop = "../shop"
 stock_refs = ["1018-round-1-4", "c360-round-1-2"]  # owner 2026-11-19: the owned 1018 bar (registry alloy text: #3124); the brass is the split bush's (#3500)
@@ -354,7 +354,8 @@ ref = "jig-files"
 
 [[tools]]
 id = "radius"
-name = "Haas Tooling 09-0241 radius gauges"
+# Haas Tooling 09-0241.
+name = "Radius gauges, 1/32–1/4 in by 64ths"
 ref = "radius-gauges"
 
 [[tools]]
@@ -400,7 +401,7 @@ turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.jaw_z_mm}}", centre_
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Try the pin-gauge set's .126 pin, then its .127 pin, in the MHA-PD-18 pin bore from each face, by hand and clean, never forced."
-inspection = "Drawing note 1 (.0010–.0025 bond clearance on ≤.1250 shank): the .126 pin enters and the .127 pin does not enter the pin bore. Tight or oversize: stop; re-ream or remake MHA-PD-18 first."
+inspection = "Bond clearance (.0010–.0025 on ≤.1250 shank): the .126 pin enters and the .127 pin does not enter the pin bore. Tight or oversize: stop; re-ream or remake MHA-PD-18 first."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [3.2004, 3.2258] }]
 
 [[setups.operations]]
@@ -778,4 +779,4 @@ inspection = "Note 1: each mate enters by hand, turns free along journal, no sha
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Wipe the pin with {{fluid.finish}} (FINISH: oiled; MHA-PD-00 degreases it before the bond). Keep it with MHA-PD-18, MHA-PD-10, MHA-PD-24 and MHA-PD-29, the parts it was fitted to."
+instruction = "Finish: wipe the pin with {{fluid.finish}} (MHA-PD-00 degreases it before the bond). Keep it with MHA-PD-18, MHA-PD-10, MHA-PD-24 and MHA-PD-29, the parts it was fitted to."

@@ -504,4 +504,4 @@ inspection = "Thread {{cad.tap_thread}} through: screw runs freely end to end. B
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the nut clean and give it, thread included, a light coat of {{fluid.finish}}."
+instruction = "Finish: wipe the nut clean and give it, thread included, a light coat of {{fluid.finish}}."

@@ -122,4 +122,4 @@ inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} o
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Wipe both pins with a light film of {{fluid.steel.finish}}, the drawing's finish on the bare steel, and bag them with their number."
+instruction = "Wipe both pins with a light film of {{fluid.steel.finish}} and bag them with their number."

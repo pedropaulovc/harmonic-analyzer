@@ -393,7 +393,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle running: plunge until DRO X reads the Op 90 reading, no further. The blade cuts only the AR's fillet out of the root, leaving its own corner: the sheet's R{{cad.shoulder_root_r_max_in:.3dot}} MAX, which the AR's nose cannot form. Back the blade out in X and unlock the carriage."
+instruction = "Spindle running: plunge until DRO X reads the Op 90 reading, no further. The blade cuts only the AR's fillet out of the root, leaving its own corner (R{{cad.shoulder_root_r_max_in:.3dot}} MAX, which the AR's nose cannot form). Back the blade out in X and unlock the carriage."
 fluid = "form"
 diagram = { file = "diagrams/bar-relief.svg", alt = "To scale: the 1/16 P1 blade's chuck-side face on the shoulder, its tip plunged to the press diameter, cutting the AR's fillet out of the root." }
 settings = "lathe-part-1018"
@@ -485,4 +485,4 @@ sizing = "other"
 instruction = "Deburr outside edges (hub face, step, Ø.64 at shoulder, rear face) with the smooth file, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, keeping off thrust faces, shoulder face/root and press Ø. Break both bore ends with a light twist of the deburring set's countersink by hand, no burr on a face (assembly reams bore)."
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oil film): wipe the bush clean and give it a light coat of {{fluid.finish}}; wipe the press diameter and the bore dry before MHA-PD-00 step 11 presses and reams it."
+instruction = "Finish: wipe the bush clean and give it a light coat of {{fluid.finish}}; wipe the press diameter and the bore dry before MHA-PD-00 step 11 presses and reams it."

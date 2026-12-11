@@ -92,7 +92,7 @@
 title = "Column clamp front and back"
 part = "{{cad.front.drawing_number}} front, {{cad.back.drawing_number}} back"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 3/4 in square (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 3/4 in square"
 stock = "{{process.blank_section_in:fraction}} in square bar; {{process.blank_count:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in blanks ({{process.quantity:d}} fronts, {{process.quantity:d}} backs), {{process.sawn_bar_length_in:.1f}} in of bar with the kerfs."
 shop = "../shop"
 stock_refs = ["1018-square-3-4"]
@@ -403,7 +403,7 @@ stop_clear_min_mm = 3.48
 [[tools]]
 id = "em-half"
 number = 1
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill"
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "spot"
@@ -527,13 +527,13 @@ instruction = "File the burr off both ends and the four long edges of each blank
 machine_kind = "other"
 title = "First end"
 uses = ["feelers", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 5/8 in parallel against each jaw. The blank upright on them, a sawn end up, gripped across two opposite faces of the square, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
 programs = ["sh-column-clamp-01-first-end"]
 zero = { offset = "`G54`", x = "the bar's axis", y = "the bar's axis; +Y toward the fixed jaw", z = "the faced first end" }
-datum = "Program sh-column-clamp-01-first-end (`cam:sh_column_clamp`). The file starts with an `M6` for the end mill. Each later blank: against the work stop, then Z0 again (it is taken on the blank's own top); X0 and Y0 stand."
+datum = "Program sh-column-clamp-01-first-end. Each later blank: against the work stop, then Z0 again (it is taken on the blank's own top); X0 and Y0 stand."
 diagram = { file = "diagrams/first-end.svg", alt = "The blank upright on two 5/8 in parallels in the vise, a sawn end up; the 1/2 in end mill, to scale, on a pass over the end; the work stop's 3/8 in rod not shown in this view. From above: X0 Y0 on the axis, the pass direction, the rod reaching in from its post beside the vise to the blank's LEFT face; drawn back for the touch-offs." }
 envelope = { x_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # Squared (rule T22): N is the end the ear holes (Setups 7-8) and the pair bore (Setup 9) are each probed from, at points that can lie .5 apart on it, and the ear station .689 ±.004 from the bore is printed; a blank standing on its sawn end leans along the jaws by the saw's error (a miter-saw end is a few tenths of a mm out across 2 in, about .5°), .0044 over .5. The block check below holds it to .002 over the .9 the blank stands above the jaws (.13°), .0011 over .5; across the jaws the jaws hold it.
@@ -568,7 +568,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-01-first-end (`M6 T1`: 1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; set 2800): face the first end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again."
+instruction = "Run sh-column-clamp-01-first-end (`M6 T1`: 1/2 in end mill in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; set 2800): face the first end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "first end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.end_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -578,7 +578,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Other end to the width"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the blank turned over: the faced first end down on both parallels, the sawn end up."
@@ -633,7 +633,7 @@ instruction_detailed = "Over {{cad.width_max_in:.3dot}}: write the excess, the r
 machine_kind = "other"
 title = "Bottom face B"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1-1/2 in parallel against each jaw. The blank lying on them along the jaws, gripped across two opposite cold-finished faces, centred on the jaws; the face up becomes the bottom face B. Tap it down onto both parallels while closing the vise. Its top stands {{process.blank_section_in:.3dot}} above the parallels, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
@@ -673,7 +673,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Top face to the height"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, the blank turned over, its ends unchanged: B down on both parallels, N still at the LEFT end, gripped across the same two cold-finished faces, centred."
@@ -718,7 +718,7 @@ instruction = "Over {{cad.height_max_in:.3dot}}: reclamp as before; write the ex
 machine_kind = "other"
 title = "Mating face skim: a blank becomes a front or a back"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The blank lying along the jaws, gripped on B and the top: B against the FIXED jaw, the two cold-finished faces left horizontal; the face up becomes the mating face. A front (F1–F3): the N end at the LEFT. A back (K1–K3): the N end at the RIGHT. Centred on the jaws; tap it down onto both parallels while closing the vise."
@@ -769,7 +769,7 @@ machine_kind = "other"
 part = "front"
 title = "Fronts: outside face to the depth; drill both ear holes"
 uses = ["feelers", "pin-gauges", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels (1/8 in thick: the holes fall between them). A front, turned over end for end from Setup 6: the mating face down on both parallels, B against the FIXED jaw, gripped on B and the top, centred. Its RIGHT end is the near side N: the hole stations count from it."
@@ -853,7 +853,7 @@ machine_kind = "other"
 part = "back"
 title = "Backs: outside face to the pre-face depth; drill and tap both ears"
 uses = ["feelers", "pin-gauges", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels (1/8 in thick: the holes fall between them). A back, turned over end for end from Setup 6: the mating face down on both parallels, B against the FIXED jaw, gripped on B and the top, centred. Its LEFT end is the near side N: the hole stations count from it."
@@ -925,7 +925,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Every back, still clamped, before tapping: each hole's X from N, the calipers from the left end over the largest pin gauge that slips in, less half its Ø. Write both readings on this traveler with the blank's number: Setup 11 checks them against the bore."
-inspection = "Near hole {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}} and far hole {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} from N: the drawing's {{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}} about the bore, which the pair bore (Setup 9) puts {{cad.bore_location_in:.3dot}} from N. Outside: the hole is drilled off its place: scrap it and make another from Setup 1; take X0 on N again and reset the work stop before the next back."
+inspection = "Near hole {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}} and far hole {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} from N ({{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}} about the bore, which the pair bore in Setup 9 puts {{cad.bore_location_in:.3dot}} from N). Outside: the hole is drilled off its place: scrap it and make another from Setup 1; take X0 on N again and reset the work stop before the next back."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ear_near_x_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.ear_far_x_band_mm}}" },
@@ -955,7 +955,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Tap {{cad.ear_thread}} through by hand under tap guide, spindle off: stop when DRO Z (guide point pushed home) reads noted Z − {{process.tap_point_depth_mm:in.3dot}}. Jog Z up clear, back tap out and blow hole out."
 instruction_detailed = "Tap's point in hole; jog Z down until guide point pushed home. Turn wrench, half turn back each turn (push point home again before 1/2 in). Stop at noted Z − {{process.tap_point_depth_mm:in.3dot}}. Jog Z up clear, back tap out and blow out."
-inspection = "MHA-SH-VN-53 screw (#8-32 × 1-1/4 narrow fillister, McMaster 90280A201) runs through by hand.\nStop: Binds: chase under tap guide and retry; still binds with another screw or unused tap: scrap (Setup 1)."
+inspection = "MHA-SH-VN-53 screw (#8-32 × 1-1/4 narrow fillister) runs through by hand.\nStop: Binds: chase under tap guide and retry; still binds with another screw or unused tap: scrap (Setup 1)."
 gauge_checks = "other"
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
@@ -973,10 +973,10 @@ machine_kind = "other"
 part = "back"
 title = "Seat check, then the pair bore: each back bolted to its front"
 uses = ["stone", "deburr", "work-stop", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; the halves bolted with two MHA-SH-VN-53 screws (McMaster 90280A201, #8-32 × 1-1/4 narrow fillister, head Ø{{process.screw_head_dia_mm:in.3dot}} × {{process.screw_head_height_mm:in.3dot}} tall, heads on the front's outside face); a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. The pair right of the jaws' centre: its N ends {{process.pair_jaw_inset_mm:in.2dot}} from the jaws' LEFT end (rule), so the back's parallel keeps its middle over the vise bed. Under the pair, two 1 in parallels: one under the front, against the block, centred on the jaws; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore), running on left past the jaws' end."
+holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; the halves bolted with two MHA-SH-VN-53 screws (#8-32 × 1-1/4 narrow fillister, head Ø{{process.screw_head_dia_mm:in.3dot}} × {{process.screw_head_height_mm:in.3dot}} tall, heads on the front's outside face); a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. The pair right of the jaws' centre: its N ends {{process.pair_jaw_inset_mm:in.2dot}} from the jaws' LEFT end (rule), so the back's parallel keeps its middle over the vise bed. Under the pair, two 1 in parallels: one under the front, against the block, centred on the jaws; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore), running on left past the jaws' end."
 serves = ["front", "back"]
 programs = ["sh-column-clamp-11-pair-bore", "sh-column-clamp-12-bore-open"]
 zero = { offset = "`G54`", x = "the two N ends (flush, on the LEFT), the pair to +X", y = "the split line, +Y toward the fixed jaw (the back)", z = "the parallels' top (both B faces)" }
@@ -1002,8 +1002,8 @@ inspection = "Pre-face depth {{cad.pre_face_depth_min_in:.3dot}}–{{cad.pre_fac
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pre_face_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "On the surface plate: bolt a back to a front, mating faces together, B faces on plate, N ends flush against a 1-2-3 block, with two MHA-SH-VN-53 screws (McMaster 90280A201, #8-32 × 1-1/4 narrow fillisters; heads on front)."
-inspection = "N ends flush (no step to fingernail), B faces flat (no rock), no screw tip proud of back face (at least {{process.screw_tip_least_pair_mm:in.3dot}} recessed).\nStop: Step or rock: loosen, reseat, retighten. Proud tip: verify screw is 1-1/4 (90280A201) and both depths are in band."
+instruction = "On the surface plate: bolt a back to a front, mating faces together, B faces on plate, N ends flush against a 1-2-3 block, with two MHA-SH-VN-53 screws (#8-32 × 1-1/4 narrow fillisters; heads on front)."
+inspection = "N ends flush (no step to fingernail), B faces flat (no rock), no screw tip proud of back face (at least {{process.screw_tip_least_pair_mm:in.3dot}} recessed).\nStop: Step or rock: loosen, reseat, retighten. Proud tip: verify screw is 1-1/4 and both depths are in band."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1015,7 +1015,7 @@ instruction_detailed = "Clamp bolted pair snug, tapped onto parallels. 3D probe,
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the probe on the back's parallel left of the pair."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.8000 Y<the mean pre-face depth − .0900>`: .80 left of the N ends, .09 off the fixed jaw over the back's {{process.parallel_thickness_mm:in.3dot}} thick parallel, which runs on left from under the back, against the fixed jaw; the 1-2-3 block, which stands .94 above the ball, is 1.245 to the right (its left face .50 left of the bore at X {{cad.bore_location_in:.3f}}), clear of the probe's body. 3D probe, ball over the parallel: `G10 L20 P1 Z0`. Probe out. The file's `M6 T1` takes the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.bore_mill_projection_min_mm:in.2dot}} in out; the holder's face clears the block and the fixed jaw at the bore's bottom)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.8000 Y<the mean pre-face depth − .0900>`: .80 left of the N ends, .09 off the fixed jaw over the back's {{process.parallel_thickness_mm:in.3dot}} thick parallel, which runs on left from under the back, against the fixed jaw; the 1-2-3 block, which stands .94 above the ball, is 1.245 to the right (its left face .50 left of the bore at X {{cad.bore_location_in:.3f}}), clear of the probe's body. 3D probe, ball over the parallel: `G10 L20 P1 Z0`. Probe out. The file's `M6 T1` takes the 1/2 in end mill in the Weldon holder ({{process.bore_mill_projection_min_mm:in.2dot}} in out; the holder's face clears the block and the fixed jaw at the bore's bottom)."
 
 # sh-column-clamp-11-pair-bore runs at the Haas chart's slotting setting
 # (chart setting, NOT measured): the rough helix cuts the cutter's full
@@ -1070,7 +1070,7 @@ machine_kind = "other"
 part = "back"
 title = "Backs: face the grip offset off the mating face"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The back alone, on a 1-1/2 in parallel against each jaw (Setup 9's 1 in parallels out): the outside face down, B against the FIXED jaw, gripped on B and the top, centred; the mating face up, the half bore open upward. Tap it down onto both parallels while closing the vise."
@@ -1100,7 +1100,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-back-13-face-off (`M6 T1`: the 1/2 in end mill, Haas 03-0060, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; 2800): face the mating face down {{cad.grip_offset_mm:in.3dot}} at Z −{{cad.grip_offset_mm:in.3dot}} in one level, across the half bore. Unclamp; mic the depth, mating face to outside face, at both ends."
+instruction = "Run sh-column-clamp-back-13-face-off (`M6 T1`: the 1/2 in end mill in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; 2800): face the mating face down {{cad.grip_offset_mm:in.3dot}} at Z −{{cad.grip_offset_mm:in.3dot}} in one level, across the half bore. Unclamp; mic the depth, mating face to outside face, at both ends."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 inspection = "Depth {{cad.depth_min_in:.3dot}}–{{cad.depth_max_in:.3dot}}, miked at the N end and the far end; and at each end the grip offset, that end's recorded pre-face depth less its reading here, {{cad.grip_offset_min_in:.3dot}}–{{cad.grip_offset_max_in:.3dot}}."
 gauge_checks = [

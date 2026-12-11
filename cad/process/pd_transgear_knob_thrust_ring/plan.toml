@@ -105,7 +105,7 @@ ref = "feeler-gauges"
 
 [[tools]]
 id = "pins"
-name = "Class ZZ minus pin gauges, .251–.500 set (Haas 09-0116)"
+name = "Class ZZ minus pin gauges, .251–.500 set"
 ref = "pin-gauges-minus"
 
 [[tools]]
@@ -183,7 +183,7 @@ speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{cad.run_mm}}" }
-instruction = "Feed the F drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{cad.run_in:.2dot}}: the drill's full diameter then runs through the ring and past the parting line. The F drill is the bore (drawing: DRILL THRU, Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}})."
+instruction = "Feed the F drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{cad.run_in:.2dot}}: the drill's full diameter then runs through the ring and past the parting line. The F drill finishes the bore (Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}})."
 diagram = { file = "diagrams/bar-drill.svg", alt = "The F drill from the tailstock through, past the parting line." }
 settings = "lathe-drill-f-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
@@ -268,4 +268,4 @@ inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the ring clean and give it a light coat of {{fluid.finish}}."
+instruction = "Finish: wipe the ring clean and give it a light coat of {{fluid.finish}}."

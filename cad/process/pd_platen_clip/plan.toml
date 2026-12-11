@@ -60,7 +60,7 @@ revision = "{{cad.revision}}"
 material = "{{cad.material_spec}}"
 material_key = "c260-h02"
 milling_material = "brass"
-stock = "Qty {{process.quantity:g}}. C26000 H02 brass strip, .032 x 2 x 12 in (McMaster-Carr 8859K86, two strips): two {{process.blank_length_in:.2dot}} in blanks sawn off one end of the first strip."
+stock = "Qty {{process.quantity:g}}. C26000 H02 brass strip, .032 x 2 x 12 in (two strips): two {{process.blank_length_in:.2dot}} in blanks sawn off one end of the first strip."
 shop = "../shop"
 stock_refs = ["c260-h02-strip-032x2"]
 
@@ -346,7 +346,7 @@ steps = [
 machine_kind = "other"
 title = "CNC mill: bond the blanks to the spoil plate; cut the clips and the former"
 uses = ["plate", "accelerator", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top, room for the probe's touch and blank A's edge, and at the least stickout the collet's nose passes {{process.collet_over_jaw_mm:in.2dot}} over them at the cut. Blanks A and B bonded to its top: blue tape under their whole faces, on the plate and on each blank, and a zigzag CA bead between that runs under every part (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}); both left ends flush with the plate's left end, A's back edge against a 1/8 in strip of the tape on the fixed jaw's face (so no glue reaches the jaw) and B's against A's front edge."

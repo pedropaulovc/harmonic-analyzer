@@ -258,7 +258,8 @@ ref = "combination-square-starrett-c11h-12"
 
 [[tools]]
 id = "screw-jacks"
-name = "Small screw jacks, HHIP 3901-0076, two, .91 to 1.18 in"
+# HHIP 3901-0076.
+name = "Small screw jacks, two, .91 to 1.18 in"
 ref = "screw-jacks-hhip-3901-0076"
 
 [[tools]]
@@ -361,7 +362,7 @@ gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", min_mm = "{{pro
 machine_kind = "other"
 title = "Strap: 2x #29 screw holes, 2x 1/16 pin pilots and outline on tabs"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 7.25 in spoil plate on the two 1 in parallels of the 6 in set, bonded under its long edges (Op 40), on the vise bed between the jaws, centred; strap blank on the spoil plate, BACK up, gripped on its as-supplied edges, spoil plate left end .05–.15 inside blank left end (its right end then past the blank's). Close vise snug."
@@ -517,7 +518,8 @@ title = "Bond U-guide web to strap front (Loctite 638), 24 h cure"
 uses = ["feelers", "cleaner-degreaser", "square", "screw-jacks"]
 machine = "PM-30MV vise, swivel off (no spindle)"
 indexing = "none"
-holding = "Support 1-2-3 block laid flat (1 in high) on the bare vise bed, centred across the jaws, its 3 in along the jaws from the strap foot. One HHIP 3901-0076 screw jack on the bed under the strap 3.8 in from the foot (its Ø1.34 base between the support block's end and the jaws' right ends), run up to touch its underside without lifting it. Four 1-1/4 in parallels (6 in long, both sets' pairs), each centred along the jaws: one against each jaw and one just outside each side of the support block, 1/2 in clear of the strap edges, carrying two packing 1-2-3 blocks (laid flat, 1 in high x 2 in across jaws x 3 in along jaws) whose undersides sit .125 above the strap front so the flared strap edges clear both packing blocks and both vise jaws. Strap FRONT up on the support block, foot end to the left, 1.62 in inside the jaws' left ends, flush against a fourth parchment-wrapped 1-2-3 block end-stop (its 1 in side along the jaws, between the inner parallels); bent U-guide web down on the strap front between the two packing blocks, its lower flange flush with the strap foot and its sides square over the foot corners; the packing blocks hold it there through the cure."
+# Screw jack: HHIP 3901-0076.
+holding = "Support 1-2-3 block laid flat (1 in high) on the bare vise bed, centred across the jaws, its 3 in along the jaws from the strap foot. One small screw jack (.91–1.18 in) on the bed under the strap 3.8 in from the foot (its Ø1.34 base between the support block's end and the jaws' right ends), run up to touch its underside without lifting it. Four 1-1/4 in parallels (6 in long, both sets' pairs), each centred along the jaws: one against each jaw and one just outside each side of the support block, 1/2 in clear of the strap edges, carrying two packing 1-2-3 blocks (laid flat, 1 in high x 2 in across jaws x 3 in along jaws) whose undersides sit .125 above the strap front so the flared strap edges clear both packing blocks and both vise jaws. Strap FRONT up on the support block, foot end to the left, 1.62 in inside the jaws' left ends, flush against a fourth parchment-wrapped 1-2-3 block end-stop (its 1 in side along the jaws, between the inner parallels); bent U-guide web down on the strap front between the two packing blocks, its lower flange flush with the strap foot and its sides square over the foot corners; the packing blocks hold it there through the cure."
 datum = "None (no NC). Twin packing 1-2-3 blocks on 1-1/4 in parallels align the U-guide parallel to the jaws and clear of the flared strap edges; parchment-wrapped 1-2-3 end-stop flushes the lower flange with the strap foot."
 diagram = { file = "diagrams/bond.svg", alt = "Strap front up on support 1-2-3 block in vise; bent brass U-guide clamped between two packing 1-2-3 blocks on 1-1/4 in parallels clear above the flared strap edges, Loctite 638 under its flat vertical web." }
 envelope = "other"
@@ -541,7 +543,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "Slots: both in line through brass U-guide, after 24 h cure"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from Setup 5: bonded hanger front up on support 1-2-3 block and screw jack, U-guide clamped between twin packing 1-2-3 blocks resting on four 1-1/4 in parallels clear above the flared strap edges."
