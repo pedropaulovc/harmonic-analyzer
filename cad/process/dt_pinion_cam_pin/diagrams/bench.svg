@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 200 px/in: the split bush Ø.500 x .60 (process.bush_dia_in, bush_length_in) between the bench vise's aluminium soft jaws (schematic, their faces .15 short of the bush's face); the pin (Ø.156, about .79 long) in the bush, end A .25 out of its face, end B with its crown inside the bush (dashed). The smooth file (schematic, not on record) lies at 45° on end A's edge, clear of the bush and the jaws; its stroke arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 6, Op 260: end A's edge chamfered with the smooth file, from above (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 6, Op 160: end A's edge chamfered with the smooth file, from above (to scale, 200 px/in)</text>
   <rect class="clamp" x="296" y="110" width="94" height="40"/>
   <rect class="clamp" x="296" y="250" width="94" height="40"/>
   <rect class="clamp" x="300" y="150" width="120" height="100"/>
