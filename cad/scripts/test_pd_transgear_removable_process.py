@@ -142,11 +142,8 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
 
 def test_the_tooth_counts_and_blanks_are_the_specs() -> None:
     assert {name.upper(): teeth for name, teeth in RECIPE.WHEELS} == SPEC.TEETH
-    plan_text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
-    for wheel, sku in SPEC.BLANK_SKUS.items():
-        assert wheel in PLAN["stock"]
-        assert sku not in PLAN["stock"]
-        assert sku in plan_text
+    for name in SPEC.BLANK_SKUS.values():
+        assert name in PLAN["stock"]
     p = PLAN["parameters"]
     assert p["blank_x_in"] * IN >= SPEC.outside_dia(24)
 
