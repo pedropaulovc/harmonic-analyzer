@@ -45,7 +45,7 @@
 # with the quill drawn back.
 #
 # Flagged: the pin gauges (gauges.pin-gauges, the slot's two pins) and the
-# bench vise's aluminium soft jaws (tools-hand.toml soft-jaws-aluminium-5) are
+# bench vise's aluminium soft jaws (tools-hand.toml soft-jaws-aluminium-6) are
 # to order; the junior hacksaw (tools-hand.toml junior-hacksaw) is on hand. No
 # #4-40 ring gauge is on record: the thread is accepted on a #4-40 nut (the
 # MHA-MG-VN-52 hex nut, McMaster 92671A005), as MHA-MG-04's.
@@ -216,8 +216,8 @@ ref = "jig-files"
 
 [[tools]]
 id = "soft-jaws"
-name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
-ref = "soft-jaws-aluminium-5"
+name = "Aluminium soft jaws for the bench vise, magnetic, 6 in"
+ref = "soft-jaws-aluminium-6"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"

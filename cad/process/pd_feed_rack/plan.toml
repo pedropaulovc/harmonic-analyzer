@@ -112,7 +112,7 @@
 # price read live 2026-11-27): one 48 in rack gives four 10.75 pieces plus
 # kerfs (43.1 in): the part and three spares. Tools to order: the Fisher tap
 # guide (tools.tap-guide-fisher) and the bench vise's aluminium soft jaws
-# (tools.soft-jaws-aluminium-5). The rack is sawn with the 12 in hacksaw
+# (tools.soft-jaws-aluminium-6). The rack is sawn with the 12 in hacksaw
 # (tools.hacksaw-12, on hand).
 #
 # Zeroing (#3867): every end and face X/Y zero is the 3D probe, touched as
@@ -355,8 +355,8 @@ short = "deburring scraper"
 ref = "deburring-set"
 [[tools]]
 id = "soft-jaws"
-name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
-ref = "soft-jaws-aluminium-5"
+name = "Aluminium soft jaws for the bench vise, magnetic, 6 in"
+ref = "soft-jaws-aluminium-6"
 
 [[tools]]
 id = "feelers"

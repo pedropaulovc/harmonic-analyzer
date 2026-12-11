@@ -362,7 +362,7 @@ ref = "jig-files"
 [[tools]]
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise"
-ref = "soft-jaws-aluminium-5"
+ref = "soft-jaws-aluminium-6"
 
 [[tools]]
 id = "reamer-adj"

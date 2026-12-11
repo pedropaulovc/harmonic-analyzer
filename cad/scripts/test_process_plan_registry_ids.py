@@ -2,7 +2,7 @@
 
 A plan's tools reach the shop through ``ref``; prechips prints the record's
 name and description, never its key. A key typed into printed text
-("aluminium soft jaws (tools.soft-jaws-aluminium-5)") reads to the machinist
+("aluminium soft jaws (tools.soft-jaws-aluminium-6)") reads to the machinist
 as a part number nobody can buy (#3814's traveler review). Every string in an
 enrolled plan is printed or is an identifier field that holds a bare key
 (``ref``, ``tool``, ``settings``, ``gauge``), so a key cited in printed text

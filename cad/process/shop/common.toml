@@ -1420,13 +1420,13 @@ short = "junior hacksaw"
 description = "Hacksaw, 12 in blade, 24 TPI bi-metal"
 short = "hacksaw"
 
-# The bench vise's soft jaws (owner ruling 2026-11-29: none owned; to buy).
+# The bench vise's soft jaws (ordered 2026-12-09: PONY 29162, 6 in pair).
 # One magnetic aluminium pair serves every traveler's bench-vise grip.
 # Ownership and the purchase read: cad/config/shop-equipment/tools-hand.toml,
 # same key; the vise: cad/config/shop-equipment/fixtures.toml
 # fixtures.bench-vise-irwin-6.
-[tools.soft-jaws-aluminium-5]
-description = "Magnetic aluminium soft jaws for the 6 in bench vise, 5 x 1-1/8 in prism face (a horizontal and a vertical V-groove), pair"
+[tools.soft-jaws-aluminium-6]
+description = "Magnetic aluminium soft jaws for the 6 in bench vise, PONY 29162 6 in V-groove, pair"
 
 # The 4 in angle plate: MHA-FR-01 on edge and MHA-FR-02's rail upright (fr),
 # and the MHA-MG-01 bracket

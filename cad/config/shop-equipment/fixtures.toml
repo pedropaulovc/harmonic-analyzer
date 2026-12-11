@@ -142,7 +142,7 @@ note = "owner confirmed on hand 2026-11-19"
 # corrected to 6 in on 2026-12-02 (was recorded as 4.5 in). No prechips
 # workholding record: no plan sizes a setup from it (its opening and heights
 # are not read), so its jaw width stays here. Its soft jaws: tools-hand.toml
-# tools.soft-jaws-aluminium-5 (to buy).
+# tools.soft-jaws-aluminium-6 (ordered 2026-12-09, Amazon #114-1292137-0216245).
 [fixtures.bench-vise-irwin-6]
 name = "Irwin 6 in Steel Workshop Bench Vise, swivel base"
 kind = "vise"
@@ -695,6 +695,21 @@ sku = "3900-2125"
 source = "https://www.jbtools.com/hhip-universal-work-stop-3900-2125/"
 status = "on_hand"
 note = "Catalogue (read 2026-11-01): base 5/8 x 2 x 4-3/8 in with one 1/2 in hole, column 5/8 x 6-1/4 in, rod 3/8 x 10 in."
+
+[fixtures.lathe-stop-dsl-550]
+name = "Stop-Loc Deluxe Lathe Stop & Milling Vise Tool (DSL-550, .001 in & mm)"
+kind = "work_stop"
+make = "Stop-Loc"
+sku = "DSL-550"
+pieces = 1
+source = "https://www.penntoolco.com/stop-loc-lathe-stop-milling-vise-tool-deluxe-dsl-550/"
+purchase = "Ordered 2026-12-09 by owner (Penn Tool Co. Order #510748): 1 × Stop-Loc DSL-550 Deluxe Lathe Stop & Milling Vise Tool (.001 in & mm), $19.95."
+status = "not_received"
+note = "Ordered 2026-12-09 (Penn Tool Co. Order #510748), not yet received. Adjustable front collet/chuck stop for manual/CNC lathes and milling vises: gage lengths up to 5-1/2 in, stock shapes up to 3 in (round/square/hex), .001 in and mm scales, turret drill change up to 3/4 in. Separate from the table-mounted mill work stop fixtures.work-stop-hhip-3900-2125."
+cite = [
+  "Owner (Pedro) 2026-12-09, Penn Tool Co. Order #510748 confirmation: 1 × DSL-550 Stop-Loc Lathe Stop & Milling Vise Tool, Deluxe, $19.95",
+  "https://www.penntoolco.com/stop-loc-lathe-stop-milling-vise-tool-deluxe-dsl-550/ read 2026-12-10: Deluxe DSL-550 (.001 in & mm), gage lengths to 5-1/2 in, stock up to 3 in, $19.95",
+]
 
 # Taytools order of 2026-11-01, received (logbook 2026-11-05 and 2026-11-06:
 # the two Taytools blocks of fixtures.blocks-123 "joined with the Taytools

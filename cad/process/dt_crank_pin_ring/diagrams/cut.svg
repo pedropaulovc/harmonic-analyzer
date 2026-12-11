@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 650" width="760" height="650" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the bench vise seen along its jaws, to scale at 200 px/in: the Ø.040 brass wire (cad.ring_dia_in, 8 px). The soft jaws 1-1/8 in tall (shop tools.soft-jaws-aluminium-5, 225 px); their thickness across the vise is not on record and is drawn schematic. The 8 in smooth file (shop tools.jig-files) is drawn short, ending in a break line; its thickness is not on record and is drawn schematic. The 6 in length clamped 1.50 out (process.blank_length_in); the piece above the jaws is kept, the rest of the length below runs on to a break line. -->
+  <!-- Hand picture, the bench vise seen along its jaws, to scale at 200 px/in: the Ø.040 brass wire (cad.ring_dia_in, 8 px). The soft jaws (shop tools.soft-jaws-aluminium-6, PONY 29162) are drawn schematic: their height and thickness across the vise are not published (measure on receipt). The 8 in smooth file (shop tools.jig-files) is drawn short, ending in a break line; its thickness is not on record and is drawn schematic. The 6 in length clamped 1.50 out (process.blank_length_in); the piece above the jaws is kept, the rest of the length below runs on to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="650"/>
   <text class="title" x="20" y="22">Setup 1, Op 10: the wire 1.50 out of the soft jaws, filed through flush with their top (to scale, 200 px/in)</text>
   <rect class="clamp" x="256" y="390" width="120" height="225"/>
   <rect class="clamp" x="384" y="390" width="120" height="225"/>
   <text class="label-on-clamp" x="266" y="412">soft jaw</text>
   <text class="label-on-clamp" x="394" y="412">soft jaw</text>
-  <text class="label-on-clamp" x="266" y="430">1-1/8 tall</text>
   <path class="part-rest" d="M376 636L376 390L384 390L384 636L380 632Z"/>
   <rect class="part-kept" x="376" y="90" width="8" height="300"/>
   <path class="cutter" d="M384 362L680 362L676 369L680 376L676 383L680 390L384 390Z"/>

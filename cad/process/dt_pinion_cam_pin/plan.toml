@@ -48,7 +48,7 @@
 # 1103PCAMPOS). Flagged: the ball turner (shop/lathe.toml
 # tools.ball-radius-turner-lms-2569), the radius gauges
 # (gauges.radius-gauges) and the bench vise's aluminium soft jaws
-# (tools-hand.toml soft-jaws-aluminium-5) are to order; the junior hacksaw
+# (tools-hand.toml soft-jaws-aluminium-6) are to order; the junior hacksaw
 # that slits the bush is on hand. The O1 lathe settings in shop/dt.toml are LittleMachineShop's
 # low-end O1 row.
 title = "Pinion Cam Pin"
@@ -149,8 +149,8 @@ ref = "junior-hacksaw"
 
 [[tools]]
 id = "soft-jaws"
-name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
-ref = "soft-jaws-aluminium-5"
+name = "Aluminium soft jaws for the bench vise, magnetic, 6 in"
+ref = "soft-jaws-aluminium-6"
 
 [[tools]]
 id = "file"
