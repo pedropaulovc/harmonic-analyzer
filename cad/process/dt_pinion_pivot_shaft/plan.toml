@@ -203,8 +203,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the collet's nose; the nut tightened with the ER-32 spanner."
-zero = { offset = "Carriage DRO", z = "the offcut's end, faced in Op 40" }
-datum = "Z0 touched with the ball turner's tip in Op 80."
+zero = { offset = "Carriage DRO", z = "the offcut's end, faced in Op 30" }
+datum = "Z0 touched with the ball turner's tip in Op 40."
 diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the ER-32 collet: its end faced square." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -214,52 +214,14 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face one end of the offcut square, about .02 off, to the centre with no pip: it is the end the offcut stands on in Op 120."
+instruction = "Face one end of the offcut square (~.02 off, no pip; it stands on this end in Op 60). Flip end for end ({{process.end_stickout_in:.2dot}} out), face the other end the same way, then swing the compound to 45° and rough a {{process.dome_chamfer_in:.3dot}} chamfer on the corner (stays outside the crown; {{cad.dome_far_form_chamfer_max_in:.3dot}} would touch it)."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-speed_kind = "spindle"
-tool = "ar"
-drilling = "none"
-sizing = "other"
-instruction = "Flip the offcut end for end, {{process.end_stickout_in:.2dot}} in out of the collet, and face its other end the same way."
-settings = "lathe-ar-1018"
-power_feed = "cross"
-cut_diameter_mm = "{{cad.stock_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "ar"
-drilling = "none"
-sizing = "other"
-instruction = "Compound swung to 45°: with the AR tool's point on the faced end's corner, feed the compound in to rough the corner off, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D. It stays outside the crown (a {{cad.dome_far_form_chamfer_max_in:.3dot}} leg would touch it)."
-settings = "lathe-ar-1018"
-feed = "compound handwheel"
-cut_diameter_mm = "{{cad.stock_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle stopped: clamp the ball turner's 3/8 shank in an AXA No. 1 holder, the inner frame swung parallel to the spindle axis. Set the bit's tip level with the tailstock dead centre's point. Take the centre out and run the tailstock back: nothing may stand within 4 in beyond the faced end."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Set the bit to R{{cad.dome_far_form_radius_in:.3dot}}: lay a 1-2-3 block's ground edge across the inner frame's edges and read the bit's tip from it with the calipers' depth rod: {{process.ball_turner_rule_in:.4dot}} (the radius plus the turner's 3/16 from the frame's end to the pivot). Tighten the bit's set screw."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Inner frame parallel to the axis: bring the carriage up until the bit's tip just touches the faced end; lock the carriage and zero the DRO Z. The pivot is now one radius behind the faced plane, so the apex stays on it. The carriage stays locked until the crown is done."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the collet's nose and the nut must miss the outer frame's arms (they reach .19 either side of the pivot)."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "An arm touches the collet or the nut: unlock the carriage, set the offcut {{process.end_stickout_clear_in:.2dot}} in out of the collet (not .50: the arms gain .12 of clearance; under 3 × Ø.25) and repeat Ops 80–90."
+instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, inner frame parallel to axis, bit height to tailstock dead centre, tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}}: depth rod from 1-2-3 block across inner frame edges = {{process.ball_turner_rule_in:.4dot}} (R + 3/16 pivot offset); tighten set screw. Touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -270,17 +232,13 @@ sizing = "other"
 instruction = "Spindle on. Cross slide in until the bit just touches the chamfer in the sweep. Sweep the frame from parallel to the axis round toward you to {{cad.dome_far_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again, the last sweeps .001. Between them, spindle stopped, look at the apex under the loupe: stop feeding in when its flat just vanishes (the pivot is on the axis); never further, or the bit leaves a ring or a point."
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-diagram = { file = "diagrams/trial-crown.svg", alt = "Op 110: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
+diagram = { file = "diagrams/trial-crown.svg", alt = "Op 50: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Take the offcut out and stand it on its other faced end on the surface plate. Zero the height gauge's scriber on the apex; lower it .001 at a time, each time sliding its tip in from outside the O.D.: the rim is the highest setting at which it catches on the cylindrical O.D. without riding onto the crown. That reading is the crown height; note it: Op 140 uses it."
-inspection = "Trial crown {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high; no pip, flat or ring at the apex."
+instruction = "Stand offcut on its faced end on surface plate. Zero height gauge scriber on apex; lower .001 at a time, sliding in from outside until it catches O.D. without riding onto crown: note crown height (Op 70 uses it). Retry (after adjusting bit or on apex flat/ring/point): re-chuck crowned end (other end stays faced), face crown off, set stickout {{process.end_stickout_in:.2dot}} out, re-chamfer {{process.dome_chamfer_in:.3dot}}, re-touch & swing-check (bit untouched), repeat Ops 50–60 (under 1.05 left in collet: new offcut). Once passed, leave bit's set screw alone until both crowns are cut."
+inspection = "Trial crown {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high; no pip, flat or ring. Under: depth rod .010 shorter; over: .010 longer (each .010 moves crown ~.004), then retry. Apex flat/ring/point: retry."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Crown under {{cad.dome_far_height_min_in:.3dot}}: reset the bit (Op 70) to a depth-rod reading .010 shorter; over {{cad.dome_far_height_max_in:.3dot}}: .010 longer (each .010 moves the crown about .004). Set the offcut in the collet again as Op 40, {{process.end_stickout_in:.2dot}} in out, face the crown off and repeat Op 50, Ops 80–90 and Ops 110–120. Under 1.05 in left in the collet (2/3 of its length): saw a new trial offcut. A flat, ring or point at the apex: face it off and start again as above. Once it passes, leave the bit's set screw alone until both crowns are cut."
 
 [[setups]]
 machine_kind = "lathe"
@@ -291,7 +249,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page), flipped end for end: the {{process.collet_mm:d}} mm collet on the O.D., {{process.end_stickout_in:.2dot}} in out of the collet's nose, end A back through the collet into the holder's bore; the nut tightened with the ER-32 spanner."
 zero = { offset = "DRO", z = "end B" }
-datum = "DRO Z touched with the facing tool before each skim (Op 140), and with the ball turner's tip in Op 170."
+datum = "DRO Z touched with the facing tool before each skim (Op 70), and with the ball turner's tip in Op 90."
 diagram = { file = "diagrams/end-b.svg", alt = "The shaft flipped end for end in the ER-32 collet, end B out: faced to length." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -301,15 +259,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face end B square in light skims, reading the length between them (Op 150), to the body {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}} plus twice the Op 120 crown height, aiming {{cad.body_length_in:.3dot}} plus twice it."
+instruction = "Face end B in light skims to body {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}} + 2 × Op 60 crown height (aim {{cad.body_length_in:.3dot}} + 2×). Between skims, read length upright on surface plate against a 1-2-3 block with height gauge (0–6 calipers do not reach), then reset {{process.end_stickout_in:.2dot}} out and re-touch."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Between skims, take the shaft out, stand it on end A on the surface plate, held upright by hand against the side of a 1-2-3 block, and read end B with the height gauge (the 0–6 in calipers do not reach). Set it in the collet again {{process.end_stickout_in:.2dot}} out and touch the facing tool on end B before the next skim."
-inspection = "Faced length: the body {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}} plus twice the Op 120 crown height."
+inspection = "Faced length: the body {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}} plus twice the Op 60 crown height."
 gauge_checks = [{ gauge = "height-gauge", band_width_mm = 0.508, nominal_mm = "{{cad.dome_far_apex_z_mm}}" }]
 
 [[setups.operations]]
@@ -318,22 +272,14 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: rough end B's corner off as Op 50, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
+instruction = "Compound at 45°: rough end B's corner off as Op 30, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Ball turner in its holder, bit as set in Op 70 (set screw untouched), inner frame parallel to the axis: bring the carriage up until the tip just touches end B's faced end; lock the carriage and zero the DRO Z. It stays locked until the crown is done."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle stopped: cross slide out until the bit clears end B through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the collet's nose and the nut must miss the outer frame's arms."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "An arm touches the collet or the nut: unlock the carriage, set the shaft {{process.end_stickout_clear_in:.2dot}} in out of the collet (not .50: the arms gain .12 of clearance; under 3 × Ø.25) and repeat Ops 170–180."
+instruction = "Ball turner in holder (bit untouched from Op 40), inner frame parallel to axis: touch tip on end B, lock carriage and zero DRO Z. Spindle stopped: back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -341,26 +287,18 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep to {{cad.dome_far_form_sweep_deg:.0f}}°, feed in and look at crown B's apex as Op 110."
-inspection = "No pip, flat or ring at the apex."
+instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep to {{cad.dome_far_form_sweep_deg:.0f}}°, feed in and look at crown B's apex as Op 50."
+inspection = "No pip, flat or ring at the apex (flat: one more sweep .001 in and re-check; ring or point: scrap)."
 gauge_checks = "other"
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-diagram = { file = "diagrams/end-b-crown.svg", alt = "Op 200: end B crowned by the ball turner swept about its pivot on the axis." }
+diagram = { file = "diagrams/end-b-crown.svg", alt = "Op 100: end B crowned by the ball turner swept about its pivot on the axis." }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a flat is left at the apex: the pivot is short of the axis: one more sweep with the cross slide in .001, then Op 200's look again. If a ring or point is left: scrap the shaft and make another from Setup 1."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Take the shaft out and stand it on end A against the 1-2-3 block as Op 150. Zero the height gauge's scriber on crown B's apex. Lower it .001 at a time, each time sliding its tip in from outside the O.D.: the rim is the highest setting at which it catches on the cylindrical O.D. without riding onto the crown. That reading is crown B's height; note it: Op 300 uses it."
+instruction = "Stand the shaft on end A against the 1-2-3 block on the surface plate. Zero height gauge on crown B's apex and find the rim as Op 60: note crown B's height (Op 150 uses it)."
 inspection = "Crown B {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If crown B is outside its band: the shaft is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "lathe"
@@ -371,7 +309,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page), flipped end for end again: the {{process.collet_mm:d}} mm collet on the O.D., {{process.end_stickout_in:.2dot}} in out of the collet's nose, crown B back through the collet into the holder's bore; the nut tightened with the ER-32 spanner."
 zero = { offset = "DRO", z = "end A (faced in Op 20)" }
-datum = "DRO Z zeroed with the ball turner's tip in Op 250."
+datum = "DRO Z zeroed with the ball turner's tip in Op 130."
 diagram = { file = "diagrams/end-a-chamfer.svg", alt = "The shaft flipped end for end again in the ER-32 collet, end A out: its corner roughed off with a 45° chamfer." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -381,22 +319,14 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: rough end A's corner off as Op 50, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
+instruction = "Compound at 45°: rough end A's corner off as Op 30, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Ball turner in its holder, bit as set in Op 70 (set screw untouched), inner frame parallel to the axis: bring the carriage up until the tip just touches end A's faced end; lock the carriage and zero the DRO Z. It stays locked until the crown is done."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle stopped: cross slide out until the bit clears end A through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the collet's nose and the nut must miss the outer frame's arms."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If an arm touches the collet or the nut: unlock the carriage, set the shaft {{process.end_stickout_clear_in:.2dot}} in out of the collet (not .50: the arms gain .12 of clearance; under 3 × Ø.25) and repeat Ops 250–260."
+instruction = "Ball turner in holder (bit untouched from Op 40), inner frame parallel to axis: touch tip on end A, lock carriage and zero DRO Z. Spindle stopped: back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -404,26 +334,18 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep to {{cad.dome_datum_form_sweep_deg:.0f}}°, feed in and look at crown A's apex as Op 110."
-inspection = "No pip, flat or ring at the apex."
+instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep to {{cad.dome_datum_form_sweep_deg:.0f}}°, feed in and look at crown A's apex as Op 50."
+inspection = "No pip, flat or ring at the apex (flat: one more sweep .001 in and re-check; ring or point: scrap)."
 gauge_checks = "other"
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-diagram = { file = "diagrams/end-a-crown.svg", alt = "Op 280: end A crowned by the ball turner swept about its pivot on the axis." }
+diagram = { file = "diagrams/end-a-crown.svg", alt = "Op 140: end A crowned by the ball turner swept about its pivot on the axis." }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a flat is left at the apex: one more sweep with the cross slide in .001, then Op 280's look again. If a ring or point is left: scrap the shaft and make another from Setup 1."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Stand the shaft on crown B's apex on the surface plate against the 1-2-3 block's face. Height gauge: read crown A's apex; then find crown A's rim as Op 220 (highest setting that catches the O.D.) and read it. Body = crown A's rim − crown B's height (Op 220); crown A = its apex − its rim."
+instruction = "Stand the shaft on crown B's apex on the surface plate against the 1-2-3 block's face. Height gauge: read crown A's apex and rim as Op 110. Body = crown A's rim − crown B's height (Op 110); crown A = apex − rim."
 inspection = "Body {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}} rim to rim; crown A {{cad.dome_datum_height_min_in:.3dot}}–{{cad.dome_datum_height_max_in:.3dot}} high."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.dome_datum_height_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If the body is outside {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}}, or crown A outside its band: the shaft is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -444,11 +366,8 @@ instruction = "Break both crown rims R{{cad.edge_break_in:.3dot}} or chamfer {{c
 
 [[setups.operations]]
 instruction = "Look along the O.D. under the loupe where the collet gripped it, and draw a fingernail along it."
-inspection = "No collet mark or raised burr on the O.D."
+inspection = "No collet mark or raised burr on the O.D. (raised mark: stone flat along O.D., mike Ø{{cad.outer_dia_min_in:.4dot}}–{{cad.outer_dia_max_in:.4dot}} and re-check)."
 gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "If a collet mark is raised: stone it flush, the stone flat along the O.D., and mike the O.D. there: Ø{{cad.outer_dia_min_in:.4dot}}–{{cad.outer_dia_max_in:.4dot}}; then Op 330 again. Under the band, or a mark still felt: scrap the shaft and make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Wipe the shaft with {{fluid.finish}}. It leaves without its two Ø{{cad.cross_hole_front_dia_min_in:.4dot}}–{{cad.cross_hole_front_dia_max_in:.4dot}} spring-pin holes: MHA-DT-00 match-drills them through the MHA-DT-14 straps at assembly."

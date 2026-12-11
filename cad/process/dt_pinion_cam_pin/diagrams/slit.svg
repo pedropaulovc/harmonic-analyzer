@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, end view along the bush's axis, to scale at 300 px/in: the faced and drilled brass piece Ø.500 (process.bush_dia_in) with its #21 hole (Ø.159, shop drill-21) in the bench vise, its nick (filed in Op 30 at jaw 1) at the bottom; the junior hacksaw's blade (kerf schematic, about .025, not on record) at the end of the slit, down through the top wall into the hole, opposite the nick. The vise jaws are schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 2, Op 60: the slit sawn down into the hole, opposite the nick, seen along the axis (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 50: the slit sawn down into the hole, opposite the nick, seen along the axis (to scale, 300 px/in)</text>
   <rect class="clamp" x="225" y="140" width="80" height="140"/>
   <rect class="clamp" x="455" y="140" width="80" height="140"/>
   <circle class="part-kept" cx="380" cy="210" r="75"/>
