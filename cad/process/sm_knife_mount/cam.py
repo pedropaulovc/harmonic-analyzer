@@ -123,12 +123,11 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' lengths: on edge the 4 in set's 1 in pair, lying the 6 in set's
-# 1-1/2 in pair (shop-equipment fixtures.parallels-lms-6745 and
-# fixtures.parallels-lms-1232).
+# parallels' length, every setup on the owner's two LittleMachineShop 1232
+# sets (shop-equipment fixtures.parallels-lms-1232: 6 in long, four of each
+# height).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
-LYING_PARALLEL_LENGTH_MM = 6 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The least metal the recipe leaves between a drilled hole and the knife bore.
@@ -1004,12 +1003,10 @@ def context(
         ]
 
     def parallels(
-        x: tuple[float, float],
-        moving: tuple[float, float],
-        length: float = PARALLEL_LENGTH_MM,
+        x: tuple[float, float], moving: tuple[float, float]
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
-        span = (mid - length / 2, mid + length / 2)
+        span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         return [
             _box("moving-jaw parallel", span, (moving[0], moving[1] + t), 0.0),
             _box("fixed-jaw parallel", span, (-t, 0.0), 0.0),
@@ -1030,9 +1027,7 @@ def context(
         "bore": jaws(lying_grip, (0.0, height), (-width, -width)),
     }
     top_keep = keep["top_face"] + parallels((0.0, width), (-depth, -depth))
-    bore_keep = keep["bore"] + parallels(
-        (0.0, height), (-width, -width), LYING_PARALLEL_LENGTH_MM
-    )
+    bore_keep = keep["bore"] + parallels((0.0, height), (-width, -width))
 
     tn = numbers
     expect: list[list[Any]] = []

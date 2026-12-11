@@ -4,7 +4,7 @@
   <text class="title" x="20" y="22">Setup 3 (sm-knife-mount-02-front), 4 px/mm: K down on the 1-1/2 in parallels; face the front face F to the depth</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from S</text>
   <text class="title" x="520.0" y="50.0">Plan</text>
-  <!-- Rule T22: the vise rod, 6 in of 1/8 in O1 drill rod (3.175 mm, 12.7 px), on the 1.5 in stack of the two 3/4 in parallels (12.7 px) against the moving jaw, along U's bottom edge; the moving jaw stands out by the rod, the moving-side 1-1/2 in parallel under the piece against that stack. In the plan the jaws and the rod are cut short, as printed. -->
+  <!-- Rule T22: the vise rod, 6 in of 1/8 in O1 drill rod (3.175 mm, 12.7 px), on a third 1-1/2 in parallel (12.7 px; fixtures.parallels-lms-1232, the second set's) against the moving jaw, along U's bottom edge; the moving jaw stands out by the rod, the moving-side 1-1/2 in parallel under the piece against that third one. In the plan the jaws and the rod are cut short, as printed. -->
   <rect class="fixture-vise" x="77.3" y="400.0" width="292.9" height="16.0"/>
   <rect class="clamp" x="97.3" y="220.2" width="50.0" height="179.8"/>
   <rect class="clamp" x="300.2" y="220.2" width="50.0" height="179.8"/>
@@ -38,7 +38,7 @@
   <text class="label-on-clamp" x="578.4" y="309.9" text-anchor="middle">moving jaw</text>
   <text class="label" x="490.0" y="335.0">The jaws and the rod cut short.</text>
   <text class="label" x="40.0" y="140.0">1/8 in vise rod, on</text>
-  <text class="label" x="40.0" y="156.0">the 3/4 in stack</text>
+  <text class="label" x="40.0" y="156.0">a 1-1/2 in parallel</text>
   <line class="leader" x1="125.0" y1="160.0" x2="157.0" y2="238.0"/>
   <circle class="leader-dot" cx="157.0" cy="238.0" r="2"/>
 </svg>
