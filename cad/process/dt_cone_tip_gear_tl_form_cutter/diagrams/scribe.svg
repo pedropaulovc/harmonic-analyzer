@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the face from above (the tip end to the LEFT, as the program sees it from +Z), to scale at 140 px/mm: the flat on the 1/8 rod (cad.rod_dia_ref), the sawn end process.tip_stock_mm left of P1; the scribed line (cad.form_outline offset process.scribe_offset_mm outward) from the rod's edge along one shoulder, round the tip, out along the other shoulder; T2's 0.1 mm tip (tools.engravers-esao-30-0-1) on the line, its path arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="520"/>
-  <text class="title" x="20" y="22">Setup 2, Op 60, T2: the engraving bit scribes the form's outline on the flat (to scale, 140 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 40, T2: the engraving bit scribes the form's outline on the flat (to scale, 140 px/mm)</text>
   <path class="part-kept" d="M488.88 37.75L740 37.75L740 482.25L488.88 482.25Z"/>
   <line class="datum" x1="671.85" y1="37.75" x2="671.85" y2="104.04"/>
   <line class="datum" x1="671.85" y1="104.04" x2="670.14" y2="110.78"/>

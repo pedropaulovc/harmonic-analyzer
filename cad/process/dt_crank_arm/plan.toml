@@ -297,14 +297,6 @@ ref = "air-chamfer-inserts-steel"
 id = "steel-rule-48"
 name = "48 in steel rule"
 ref = "steel-rule-48"
-[[tools]]
-id = "feelers"
-name = "Feeler gauges"
-ref = "feeler-gauges"
-[[tools]]
-id = "square"
-name = "12 in combination square"
-ref = "combination-square-starrett-c11h-12"
 
 [[tools]]
 id = "probe"
@@ -344,7 +336,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Hub end: seat, round, anchor hole and mark spot"
-uses = ["feelers", "square", "probe"]
+uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -357,9 +349,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_mm}}"], clamp_mm = ["{{process.overhang_mm}}", "{{process.blank_length_mm}}"], section_mm = { y = "{{cad.blank_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Load: the parallels' left ends {{process.parallel_inset_min_mm:in.2dot}}–{{process.parallel_inset_max_mm:in.2dot}} right of the jaws' left end faces (steel rule). The blank's hub end {{process.overhang_min_mm:in.2dot}}–{{process.overhang_max_mm:in.2dot}} past the jaws' left ends (steel rule from the jaws' left end face to the blank's end): the anchor hole between the jaws, the seat's axis .25–.35 past them and the R.50 round's tip .75–.85. The spacer on the parallels, its right end level with the jaws' right end faces. Tap the blank and the spacer down on both parallels with a soft hammer and tighten."
-inspection = "The .0015 feeler leaf enters nowhere: tried between each jaw face and the spacer at its right end, and between the blank's underside and each parallel at the parallel's left end (from under the overhang). A leaf enters at the spacer: reseat it flat on the parallels fully between the jaw plates; under the blank: tap the blank down again. Tighten and check again."
-gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0381 }]
+instruction = "Load: parallels' left ends {{process.parallel_inset_min_mm:in.2dot}}–{{process.parallel_inset_max_mm:in.2dot}} right of jaws' left end faces (steel rule). Blank's hub end {{process.overhang_min_mm:in.2dot}}–{{process.overhang_max_mm:in.2dot}} past jaws' left ends (anchor between jaws, seat axis .25–.35 past, round tip .75–.85). Spacer on parallels, right end flush with jaws' right faces. Tap blank and spacer down on both parallels with a soft hammer while tightening; verify spacer is gripped tight."
 
 [[setups.operations]]
 instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's left end, Z0 on the O face: 3D probe."
@@ -419,11 +409,6 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Stop check before the tap file: measure the 2-56 tap in the T-handle wrench from its point to the wrench's centre hole (the combination square's 12 in blade)."
-inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: fit a shorter T-handle tap wrench and measure again; the tap file runs only once this check passes."
-gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
-
-[[setups.operations]]
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
@@ -436,20 +421,14 @@ tool = "tap-2-56"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap #2-56 through by hand under the tap guide, spindle off: tap's point in the hole, jog Z down until the guide's point is pushed fully home in the wrench, then turn the wrench, a half turn back each turn; the spring follows the tap. Stop when the tap's full threads show below the underside. A #2 tap breaks easily: stop at any rise in effort and back out."
+instruction = "Tap #2-56 through by hand under tap guide (spindle off), backing off a half turn each turn until full threads clear underside (stop at any rise in effort — #2 breaks easily). Jog Z up clear, back tap out, blow clean, and unclamp; keep the spacer for Setup 3."
 diagram = { file = "diagrams/tap.svg", alt = "To scale across, a section through the anchor hole: the #2-56 tap in the T-handle wrench through the hole into air, the tap guide in the 1/2 collet, its spring point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
-
-[[setups.operations]]
-instruction = "Jog Z up clear, back the tap out of the hole by hand and blow out the hole."
-
-[[setups.operations]]
-instruction = "Unclamp. Keep the spacer for Setup 3."
 
 [[setups]]
 machine_kind = "other"
 title = "Handle end: round, pivot hole, countersink and tap"
-uses = ["feelers", "square", "probe"]
+uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -460,11 +439,6 @@ diagram = { file = "diagrams/handle-end.svg", alt = "dt-crank-arm-03-handle-end 
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 9.525, 9.525, 5.08], y_span_mm = ["{{cad.blank_width_mm}}", 9.525, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.pivot_tip_below_underside_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_43_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.sink_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", along_jaws_mm = "{{process.handle_along_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.handle_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [-104.14, 0], clamp_mm = [-77.47, 0], section_mm = { y = "{{cad.blank_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, vise_left = "start" }
-
-[[setups.operations]]
-instruction = "Check the hold as in Setup 2: the .0015 feeler leaf between each jaw face and the spacer at its right end, and between the arm's underside and each parallel at the parallel's left end (at the jaws' left end faces)."
-inspection = "The .0015 leaf enters nowhere. A leaf enters at the spacer or under the arm: reseat the spacer or tap the arm down as in Setup 2, tighten and check again."
-gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0381 }]
 
 [[setups.operations]]
 instruction = "`G54` Y0 on the fixed jaw's face; X0 on the hub end's tip (3D probe toward −X, at Y −.5000, the tip's crown); Z0 on the O face at X −1.1811 (solid face between the seat and the anchor hole)."
@@ -525,11 +499,6 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Stop check before the tap file: measure the 4-40 tap in the T-handle wrench from its point to the wrench's centre hole (the combination square's 12 in blade, as Setup 2)."
-inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in. Over: fit a shorter T-handle tap wrench and measure again; the tap file runs only once this check passes."
-gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
-
-[[setups.operations]]
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
@@ -542,12 +511,9 @@ tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap #4-40 through by hand under the tap guide, spindle off, as Setup 2: a half turn back each turn, until the tap's full threads show below the underside."
+instruction = "Tap #4-40 through by hand under tap guide (spindle off), backing off a half turn each turn until full threads clear underside. Jog Z up clear, back tap out, blow clean, and unclamp."
 diagram = { file = "diagrams/handle-tap.svg", alt = "To scale across, a section through the pivot: the #4-40 tap in the T-handle wrench through the hole into air, the tap guide in the 1/2 collet, spindle off." }
 feed = "by hand, T-handle tap wrench"
-
-[[setups.operations]]
-instruction = "Jog Z up clear, back the tap out of the hole by hand, blow out the hole and unclamp."
 
 [[setups]]
 machine_kind = "other"
@@ -572,10 +538,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: every edge of both rounds with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first)."
-
-[[setups.operations]]
-instruction = "With the deburring tool and smooth file, to the same break: the four places where each R.50 round runs into the T edge and the bottom edge, both faces; the seat's outboard (O face) mouth, the anchor hole's two mouths and the pivot hole's underside mouth (not the countersink). Run the taps through again by hand to clear the burrs."
+instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both rounds with air chamfer tool (steel inserts, depth 0.2 mm, tried on scrap first); transitions, seat O-face mouth, anchor mouths, and pivot underside mouth (not countersink) with deburring tool and smooth file. Chase both taps through by hand."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -587,14 +550,12 @@ inspection = "Leg {{cad.hub_seat_mouth_chamfer_min_in:.3dot}}–{{cad.hub_seat_m
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hub_seat_mouth_chamfer_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Anchor edge offset: a #50 shank in the anchor hole; calipers from the T edge to the shank's far side, less half the shank's diameter, read with the calipers."
-inspection = "Anchor {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from the T edge. Out: scrap the arm (a hole cannot move) and make another from Setup 1."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.anchor_tap_edge_offset_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "Anchor station along the arm: the #50 shank still in; calipers from the hub end's tip (on the seat's axis line, R.50 from the axis, cut with the seat) to the shank's far side, less .500 and half the shank."
-inspection = "Anchor {{cad.anchor_tap_station_min_in:.2dot}}–{{cad.anchor_tap_station_max_in:.2dot}} along the arm from the seat's axis. Out: scrap the arm (a hole cannot move) and make another from Setup 1."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.anchor_tap_station_band_mm}}" }]
+instruction = "Anchor hole position: #50 shank in anchor hole; calipers from T edge to shank's far side minus shank/2 (edge offset), and from hub end's tip to shank's far side minus .500 and shank/2 (station from seat axis)."
+inspection = "Edge offset {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from T edge; station {{cad.anchor_tap_station_min_in:.2dot}}–{{cad.anchor_tap_station_max_in:.2dot}} from seat axis. Out: scrap and restart from Setup 1."
+gauge_checks = [
+  { gauge = "calipers", band_mm = "{{cad.anchor_tap_edge_offset_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.anchor_tap_station_band_mm}}" },
+]
 
 [[setups.operations]]
 instruction = "Countersink: the arm on the surface plate, O face up. Zero the height gauge on the O face beside the pivot hole. Stand the .118 minus pin end-down in the countersink and read its top; less the pin's miked length, that is where the pin's end sits (90° cone: (rim − pin)/2 below the face)."

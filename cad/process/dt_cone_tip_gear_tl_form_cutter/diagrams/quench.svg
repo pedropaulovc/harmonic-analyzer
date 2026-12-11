@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from the side, to scale at 100 px/in: the quench oil in a jar (schematic, about 2.4 in across); the bit (.44 long, 1/8 rod) point down, its shank end's last .10 (process.pliers_grip_in) in the chain-nose pliers' jaws, the jaws' tips under the oil with the bit; the pliers above to a break line (schematic). -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 5, Op 190: the bit quenched still in the pliers, point first (to scale, 100 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 130: the bit quenched still in the pliers, point first (to scale, 100 px/in)</text>
   <rect class="part-rest" x="250" y="150" width="8" height="210"/>
   <rect class="part-rest" x="502" y="150" width="8" height="210"/>
   <rect class="part-rest" x="250" y="352" width="260" height="8"/>

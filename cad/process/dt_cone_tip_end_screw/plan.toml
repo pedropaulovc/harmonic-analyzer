@@ -275,23 +275,9 @@ peck_reason = "18-8 makes stringy chips that pack in a .0625 drill's flutes and 
 # shortfall to the band's middle.
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Still chucked, spindle stopped, the tailstock left locked and only the quill wound back, the hole blown clean: take the 1/16 drill from the chuck and push its shank end into the hole by hand to the bottom (the square end stops where the full diameter ends). Caliper the drill's length; with it at the bottom, read how far it stands out of the end face with the calipers' depth rod; its length less that is the depth."
-inspection = "The 1/16 shank enters to the bottom; {{cad.end_hole_depth_min_in:.2dot}}–{{cad.end_hole_depth_max_in:.2dot}} deep at full diameter.\nStop: Over {{cad.end_hole_depth_max_in:.2dot}}: scrapped, not reworked; make another from a new screw."
+instruction = "Still chucked, spindle stopped, tailstock locked with quill wound back, hole blown clean: take the 1/16 drill from the chuck and push its shank end to the bottom (square end stops where full diameter ends). Caliper drill length minus stickout (depth rod) = full-diameter depth."
+inspection = "1/16 shank enters to bottom; {{cad.end_hole_depth_min_in:.2dot}}–{{cad.end_hole_depth_max_in:.2dot}} deep at full diameter.\nStop: Under {{cad.end_hole_depth_min_in:.2dot}}: re-chuck 1/16 drill, zero quill where it starts cutting on hole bottom, peck on by ({{cad.end_hole_depth_mm:in.3dot}} − depth), recheck. Over {{cad.end_hole_depth_max_in:.2dot}} or still shallow: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_hole_depth_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "drill-1-16"
-drilling = "twist_drill"
-sizing = "other"
-instruction = "If under {{cad.end_hole_depth_min_in:.2dot}} in Op 90: the 1/16 drill back in the chuck, a drop of {{fluid.drill}} on it; spindle running, feed it in until its point just starts to cut on the hole's bottom and zero the quill scale there. Feed on by {{cad.end_hole_depth_mm:in.3dot}} less the Op 90 depth, then Op 90 again; still shallow: scrapped."
-settings = "lathe-drill-1-16-18-8"
-cut_diameter_mm = 1.5875
-hole_depth_mm = "{{process.drill_depth_mm}}"
-fluid = "drill"
-peck = { step_mm = 1.5875, retract = "full" }
-peck_reason = "18-8 makes stringy chips that pack in a .0625 drill's flutes and snap it: backing fully out every .06 clears them"
 
 [[setups]]
 machine_kind = "other"
@@ -308,7 +294,4 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Break the hole's mouth, a {{cad.chamfer_max_in:.3dot}} max chamfer, with a twist of the deburring set's countersink by hand, without touching the end face's flat (it bears on the MHA-DT-38 bushing)."
-
-[[setups.operations]]
-instruction = "Finish (drawing: as supplied, passivated): wash off the oil and dry the screw; nothing else is applied."
+instruction = "Break the hole's mouth, a {{cad.chamfer_max_in:.3dot}} max chamfer, with a twist of the deburring set's countersink by hand without touching the end face's flat (bears on MHA-DT-38). Finish (as supplied, passivated): wash off the oil and dry the screw; nothing else is applied."

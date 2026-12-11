@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the bench vise from the front, to scale at 300 px/in: the screw upright, head up: the head Ø.42 x .12 (cad.head_dia_in, cad.head_length_in) with its .020 x 45° under-head chamfer just clear of the soft jaws (drawn .03 above them), the shoulder Ø.172 (cad.shoulder_dia_in) gripped over a paper wrap (its thickness not drawn), running down to a break line. The soft jaws are schematic (their size is not on record). The smooth file schematic (its width and thickness are not on record), coming across from the right and running out of the view. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 3, Op 280: the part-off pip filed flat, the file flat across the head face (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 180: the part-off pip filed flat, the file flat across the head face (to scale, 300 px/in)</text>
   <rect class="clamp" x="234.20" y="218.90" width="120" height="126.10"/>
   <rect class="clamp" x="405.80" y="218.90" width="120" height="126.10"/>
   <text class="label-on-clamp" x="244.20" y="240.90">soft jaw</text>

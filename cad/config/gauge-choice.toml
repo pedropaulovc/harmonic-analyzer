@@ -70,12 +70,12 @@ reason = "The body reading is written down as Db and Setup 11 probes the post's 
 
 [[micrometer]]
 plan = "dt_cone_tip_block"
-where = "Op 70"
+where = "Op 60"
 reason = "The middle N-to-S reading is written on each strip and the two strips' readings are compared: the spacer must be no thicker than the block and at most .002 thinner, and Setup 10 makes up the written difference with feeler leaves."
 
 [[micrometer]]
 plan = "dt_cone_tip_block"
-where = "Op 650"
+where = "Op 410"
 reason = "The largest saw-thickness reading is written down and added to the side runout as the kerf K, which must stay under .068 (the .070 slit less .002) with about .004 left for runout."
 
 [[micrometer]]

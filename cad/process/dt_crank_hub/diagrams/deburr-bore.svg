@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Op 230, from the front, a section through the hub's axis, 100 px/in: the 3/8 drill (shop drill-3-8, .375, 37.5 px) gripped on its shank upright in the vertical V-groove of the bench vise's aluminium soft jaws (schematic: their size is not on record), flutes up, its point ending in a point; the hub (seat Ø.76 x .31, barrel Ø.88, relief Ø.65 x .16, 1.10 long; the #14 cross hole .53 from the front face) turned down over it by hand, front face up. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 4, Op 230: the hub turned down over the 3/8 drill held in the soft jaws (to scale, 100 px/in)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 180: the hub turned down over the 3/8 drill held in the soft jaws (to scale, 100 px/in)</text>
   <rect class="fixture-vise" x="190" y="322" width="40" height="90"/>
   <rect class="fixture-vise" x="370" y="322" width="40" height="90"/>
   <rect class="clamp" x="230" y="330" width="51.25" height="70"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, diameters to scale at 300 px/in, lengths schematic: the 1/4 C360 rod in the lathe chuck, its end turned to the MHA-DT-37 OD .1696 as that traveler turns its gear blank; the sharp-nose tool at the end of a pass, the material the passes took off shaded, its feed toward the chuck arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Op 150: the trial blank turned to Ø.1696, the tool at the end of a pass (Ø to scale, 300 px/in; lengths schematic)</text>
+  <text class="title" x="20" y="22">Op 90: the trial blank turned to Ø.1696, the tool at the end of a pass (Ø to scale, 300 px/in; lengths schematic)</text>
   <rect class="fixture-vise" x="10.00" y="60.00" width="50.00" height="260.00"/>
   <rect class="clamp" x="60.00" y="72.00" width="70.00" height="80.50"/>
   <rect class="clamp" x="60.00" y="227.50" width="70.00" height="80.50"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 150 px/in: the 1-1/16 in square oak in the 4-jaw, .82 in the jaws and 2.68 out (process.stickout_in), the butt end to the right. The chuck is schematic; tools' bodies end in break lines. The blended handle on the dead centre, the smooth file across it, and the stations (from the floor, Z0) where the calipers read the nose, the waist and the swell. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 120: the steps blended to the profile; where the calipers read (to scale)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 110: the steps blended to the profile; where the calipers read (to scale)</text>
   <rect class="clamp" x="20" y="44.31" width="120" height="46"/>
   <rect class="clamp" x="20" y="249.69" width="120" height="46"/>
   <rect class="fixture-vise" x="-6" y="24.31" width="26" height="291.38"/>
