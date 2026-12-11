@@ -90,7 +90,7 @@
 title = "Platen"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass flat bar, 1/4 × 6 in (the part's spec: {{cad.material_spec}})"
+material = "C36000 free-machining brass flat bar, 1/4 × 6 in"
 stock = "Qty {{process.quantity:d}}: one piece {{process.blank_length_in:g}} in long, cut to length by the supplier. Fixture: the 1/2 × 6 × 18 in 6061 bar."
 shop = "../shop"
 stock_refs = ["c360-flat-1-4x6", "6061-flat-1-2x6-18in"]
@@ -396,7 +396,7 @@ name = "Feeler gauges"
 ref = "feeler-gauges"
 [[tools]]
 id = "pin-gauges"
-name = "Class ZZ minus pin gauges, .061–.250 set (Haas 09-0101)"
+name = "Class ZZ minus pin gauges, .061–.250 set"
 ref = "pin-gauges-minus"
 description = "Class ZZ minus pin gauges, .001 in steps: the guide holes read with the {{cad.guide_b1_dia_min_in:.3dot}} pin (GO) and the {{cad.guide_b1_dia_max_in:.3dot}} pin (NO-GO)"
 [[tools]]
@@ -463,7 +463,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Calipers the blank's thickness at the middle of each long edge and of each end; measure length and width with the combination square's 12 in blade."
-inspection = "Thickness {{process.blank_thickness_min_mm:in.3dot}}–{{process.blank_thickness_max_mm:in.3dot}}, length {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}}, width {{process.blank_width_min_mm:in.2f}}–{{process.blank_width_max_mm:in.2f}}. Outside: do not use this blank; the programs are posted for this plate."
+inspection = "Thickness {{process.blank_thickness_min_mm:in.3dot}}–{{process.blank_thickness_max_mm:in.3dot}}, length {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}}, width {{process.blank_width_min_mm:in.2f}}–{{process.blank_width_max_mm:in.2f}}. Outside: do not use this blank; the programs are written for this plate."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
   { gauge = "combination-square-starrett-c11h-12", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] },
@@ -483,10 +483,10 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "Fixture bar on the table"
 uses = ["square", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off the table. The 1/2 × 6 × 18 in 6061 bar on the two 1-2-3 blocks lying flat (1 in up), one crosswise under each end, 1/2 in in from the end; two 1 in parallels of the 6 in sets standing on edge across the bar under it, 5 in from each end, their back ends flush with its back edge (they run its full width); the two screw jacks under its middle, one near each long edge, run up finger-tight. No span under the bar is over 4 in. The bar's front edge {{process.bar_front_table_mm:in.2f}} in behind the table's front edge, measured with the combination square's blade at each end: the spindle reaches no further back and the column's bellows bracket stands just above the table behind it, so nothing may stand behind the bar's back edge. Two step clamps (LMS 1268 kit) on each end from studs beyond the ends, bearing over the block; no clamp, stud or nut more than 2 in in from an end, and studs in the front and middle T-slots only (none in the back T-slot, which now sits under the bar's back edge, so no clamp or heel protrudes behind the bar). Long edges along X by eye, within 1/16 in over the bar. The bar stays clamped until op 380."
+holding = "Vise off the table. The 1/2 × 6 × 18 in 6061 bar on the two 1-2-3 blocks lying flat (1 in up), one crosswise under each end, 1/2 in in from the end; two 1 in parallels of the 6 in sets standing on edge across the bar under it, 5 in from each end, their back ends flush with its back edge (they run its full width); the two screw jacks under its middle, one near each long edge, run up finger-tight. No span under the bar is over 4 in. The bar's front edge {{process.bar_front_table_mm:in.2f}} in behind the table's front edge, measured with the combination square's blade at each end: the spindle reaches no further back and the column's bellows bracket stands just above the table behind it, so nothing may stand behind the bar's back edge. Two step clamps (3/8-16 studs in 1/2 in T-slots) on each end from studs beyond the ends, bearing over the block; no clamp, stud or nut more than 2 in in from an end, and studs in the front and middle T-slots only (none in the back T-slot, which now sits under the bar's back edge, so no clamp or heel protrudes behind the bar). Long edges along X by eye, within 1/16 in over the bar. The bar stays clamped until op 380."
 zero = { offset = "`G54`", x = "{{process.x0_from_bar_left_mm:in.3f}} right of the bar's left end (where the platen's left edge will be)", y = "{{process.y0_from_bar_front_mm:in.3f}} behind the bar's front edge (where the platen's bottom edge will be); +Y toward the back of the table", z = "the skimmed bar top, its high point less {{process.bar_skim_mm:in.3dot}}" }
 datum = "Programs pd-platen-01-bar-skim and pd-platen-02-bar-relief. `G54` X and Y, set here once for every program of this traveler; Z0 here only."
 diagram = { file = "diagrams/bar.svg", alt = "To scale, from above: the fixture bar on the table, a 1-2-3 block under each end, a 1 in parallel on edge across it 5 in from each end, two screw jacks under the middle and two step clamps on each end; the 1/2 in end mill on a middle pass of pd-platen-01-bar-skim, along X, over the hatched patch where the blank goes; X0 {{process.x0_from_bar_left_mm:in.3f}} from the bar's left end, Y0 {{process.y0_from_bar_front_mm:in.3f}} behind its front edge." }
@@ -541,7 +541,7 @@ instruction = "Brush the chips off. Scribe a line across the bar top {{process.b
 machine_kind = "other"
 title = "Bond B up; first cut"
 uses = ["square", "ca-accelerator", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Blank bonded to the bar's skimmed top: ScotchBlue 2090 blue painter's tape on the bar and on face P, GH1200 thick CA glue between, the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} (miked). Face P down, B up, its left end on the scribed line, its FRONT edge flush with the bar's front edge, both within 1/16 in. Bar, blocks, parallels, jacks and clamps as Setup 2, untouched. Cuts on tape take no flood or mist coolant and no water, at most a light air blast; where an op names a fluid, a drop on the tool only (wet paper tape lets go). A cut smokes or smells hot (CA softens with heat): Feed Hold (the Feed Hold row); jog Z up clear and let the work cool to a finger."
@@ -596,7 +596,7 @@ instruction = "Free the blank by peeling, no solvent soak: slide a single-edge r
 machine_kind = "other"
 title = "Bond P up; second cut"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 3 with the blank turned over end for end: fresh tape on the bar and on the cut face B, glue between; B down, P up (the arrow pointing down), the FRONT edge again flush with the bar's front edge, the other end now on the scribed line, both within 1/16 in."
@@ -639,7 +639,7 @@ instruction = "Free the blank and clean it and the bar as op 130."
 machine_kind = "other"
 title = "Bond B up; third cut"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 3 with the blank turned over end for end again: fresh tape on the bar and on the cut face P, glue between; P down, B up (the arrow pointing up), the FRONT edge flush with the bar's front edge, the first end back on the scribed line, both within 1/16 in."
@@ -687,7 +687,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.third_cut_min_mm}
 machine_kind = "other"
 title = "Bond P up; thickness, edges, holes, counterbores, taps"
 uses = ["square", "ca-accelerator", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 3 with the blank turned over end for end: fresh tape on the bar and on face B, glue between; B down, P up (the arrow pointing down), the FRONT edge flush with the bar's front edge, the other end on the scribed line, both within 1/16 in; the bar's tape cut away over the four relief pockets. The plate lies mirrored against the drawing's view, its bottom edge at the back."
@@ -855,7 +855,7 @@ beam = "other"
 inspection = [
   "Thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}}, micrometer, at the middle of each long edge and of each end (it sets the clearance to the MHA-PD-06 disc). Over: op 360 skims B by the excess. Under: no stock is left: scrap it and make another from Setup 1.",
   "Form, the thickness's envelope (the drawing is to ASME Y14.5: perfect form at {{cad.back_face_thickness_max_in:.3dot}}): the platen free of all tape on the surface plate, each face down in turn; the largest thickness reading plus the thickest feeler leaf that enters under it anywhere, at most {{cad.back_face_thickness_max_in:.3dot}}. Over: straighten it by hand over the plate's edge and check again; still over: scrap it and make another from Setup 1.",
-  "Hole B1 from the left edge {{cad.guide_b1_station_min_in:.3dot}}–{{cad.guide_b1_station_max_in:.3dot}} and from the bottom edge {{cad.guide_b1_height_min_in:.3dot}}–{{cad.guide_b1_height_max_in:.3dot}}: the #27 drill's shank in the hole, the calipers from the edge over the shank, less half its Ø read with the calipers. The other holes are the program's from the same zero, not gauged. Outside: scrap it and make another from Setup 1.",
+  "Hole B1 from the left edge {{cad.guide_b1_station_min_in:.3dot}}–{{cad.guide_b1_station_max_in:.3dot}} and from the bottom edge {{cad.guide_b1_height_min_in:.3dot}}–{{cad.guide_b1_height_max_in:.3dot}}: the #27 drill's shank in the hole, the calipers from the edge over the shank, less half its Ø read with the calipers. Outside: scrap it and make another from Setup 1.",
   "Guide holes Ø{{cad.guide_b1_dia_min_in:.3dot}}–{{cad.guide_b1_dia_max_in:.3dot}}: the minus set's {{cad.guide_b1_dia_min_in:.3dot}} pin enters every hole, its {{cad.guide_b1_dia_max_in:.3dot}} pin enters none. The {{cad.guide_b1_dia_min_in:.3dot}} pin refused: run the #27 drill through by hand. The {{cad.guide_b1_dia_max_in:.3dot}} pin enters: scrap it and make another from Setup 1.",
 ]
 gauge_checks = [

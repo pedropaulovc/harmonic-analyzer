@@ -134,7 +134,7 @@ title = "Feed Rack"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "{{cad.material_spec}}"
-stock = "Qty {{process.quantity:d}}. One {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in piece of the SDP/SI A 1B12-Y324 rack (48 in, four pieces)."
+stock = "Qty {{process.quantity:d}}. One {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in piece of the 32 DP 20° PA, 3/16 × 3/16 in brass gear rack (48 in bar, four pieces)."
 shop = "../shop"
 stock_refs = ["sdp-rack-a-1b12-y324"]
 material_key = "rack-brass"
@@ -403,12 +403,12 @@ gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", band_mm = ["{{p
 machine_kind = "other"
 title = "Ends to the length; measure each tap's tooth"
 uses = ["feelers", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "One 1-1/2 in parallel against the FIXED jaw, centred. The piece teeth up on it along the jaws, the front face against the FIXED jaw, the LEFT end to the left and {{process.end_overhang_mm:in.2dot}} in out past the jaws' left side (the calipers' depth rod). Tap it down onto the parallel while closing the vise; the crests stay under the jaw tops."
 zero = { offset = "`G54`", x = "{{process.left_end_skim_mm:in.3dot}} right of the LEFT end (the rack's own end, marked in Op 20; the finished end)", y = "the front face, +Y toward the fixed jaw", z = "the crests" }
-datum = "Program pd-feed-rack-01-left. The file starts with an `M6` for the end mill. pd-feed-rack-02-right, holds A and B: the zeros their steps set."
+datum = "Program pd-feed-rack-01-left. pd-feed-rack-02-right, holds A and B: the zeros their steps set."
 diagram = { file = "diagrams/ends.svg", alt = "To scale, from the front at the left end, with an inset from above: the piece teeth up on the parallel at the fixed jaw, its LEFT end {{process.end_overhang_mm:in.2dot}} in out past the jaws; the 1/4 in end mill's side on the left end's last pass at X0, its end {{process.end_past_mm:in.3dot}} under the flat top; from above, the pass runs −Y across the strip." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.section_mm}}", "{{process.em_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.section_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.end_floor_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = [
@@ -527,12 +527,12 @@ table = { columns = ["Tap", "d from the LEFT end", "d − d1", "Band"], rows = [
 machine_kind = "other"
 title = "Spot, drill and tap the four holes, each on its tooth"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same 1-1/2 in parallel against the FIXED jaw. The strip teeth DOWN on it, flat top up, the front face toward you (the moving jaw), the LEFT end to the left, centred (both ends about 2.2 in out past the jaws). Tap it down onto the parallel while closing the vise."
 zero = { offset = "`G54`", x = "the hole's tooth", y = "the tap line, {{cad.tap_1_inset_in:.3dot}} in from the front face, +Y toward the back face", z = "the flat top" }
-datum = "Programs pd-feed-rack-03-spot and pd-feed-rack-04-drill, each run once per hole, and pd-feed-rack-05-tap, run once at hole 1. X0 moved for each hole from the LEFT end by its E + t from the table and back (`G10 L20 P1` X; This job's X0 onto a hole, X0 back to the LEFT end). Each file starts with an `M6`."
+datum = "Programs pd-feed-rack-03-spot and pd-feed-rack-04-drill, each run once per hole, and pd-feed-rack-05-tap, run once at hole 1. X0 moved for each hole from the LEFT end by its E + t from the table and back (`G10 L20 P1` X; This job's X0 onto a hole, X0 back to the LEFT end)."
 diagram = { file = "diagrams/drill.svg", alt = "To scale, from the front at tap 1 (the strip cut away on the tap line): the strip teeth down on the parallel at the fixed jaw, flat top up; the 3/64 drill in hole 1 over its tooth's centre (X0), its full diameter {{cad.tap_1_drill_depth_in:.3dot}} under the flat top (Z0); the moving jaw, in front, not drawn." }
 envelope = { x_span_mm = ["{{process.length_target_mm}}", 3.175], y_span_mm = ["{{process.section_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.section_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.drill_tip_over_stack_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.section_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.section_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.hole_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -636,5 +636,5 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Hole 1's inset: the #0-80 screw run into it; the calipers from the front face over its thread, less half the screw's thread read with the calipers."
-inspection = "{{cad.tap_1_inset_min_in:.3dot}}–{{cad.tap_1_inset_max_in:.3dot}} from the front face. The other holes are on the same Y0, not gauged. The four X stations are not gauged on the part either: the process holds them (each tooth read twice and its d inside its band in Setup 2, each X0 move read on the DRO, spot to tap in one clamping). Outside: scrap it and saw another piece (Setup 1)."
+inspection = "{{cad.tap_1_inset_min_in:.3dot}}–{{cad.tap_1_inset_max_in:.3dot}} from the front face. Outside: scrap it and saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tap_1_inset_band_mm}}" }]

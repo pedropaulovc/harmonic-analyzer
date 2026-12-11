@@ -65,7 +65,7 @@ revision = "{{cad.revision}}"
 material = ".032 C260 brass, H02 half hard"
 material_key = "c260-h02"
 milling_material = "brass"
-stock = "Qty {{process.quantity:g}}. Hook: 260 brass sheet .032 x 6 x 6 in, H02, ASTM B36 (McMaster-Carr 8956K425): one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in blank off a corner; the rest is the platen clips'. Former: 6061-T6511 flat bar 1/2 x 6 in, one {{process.die_blank_length_in:.2dot}} in length."
+stock = "Qty {{process.quantity:g}}. Hook: 260 brass sheet .032 x 6 x 6 in, H02, ASTM B36: one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in blank off a corner; the rest is the platen clips'. Former: 6061-T6511 flat bar 1/2 x 6 in, one {{process.die_blank_length_in:.2dot}} in length."
 shop = "../shop"
 stock_refs = ["c260-sheet-032-6x6", "6061-flat-1-2x6-54in"]
 standing = true
@@ -73,8 +73,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Parts", "One hook. The sheet file also cuts a trial strip beside it, and the former file cuts the former's two die halves from the 1/2 x 6 bar. The trial strip is pressed in the former before the hook and gates it. The pin hole (drawing note 2) is drilled at assembly, not on this sheet."],
-  ["Programs", "`cam:pd_latch_hook`: pd-latch-hook-01-sheet (Setup 2), pd-latch-hook-02-former (Setup 4), pd-latch-hook-03-holes (Setup 7). The same spoil plate, 1 in parallels and vise seat serve all three."],
+  ["Parts", "One hook. The sheet file also cuts a trial strip beside it, and the former file cuts the former's two die halves from the 1/2 x 6 bar. The trial strip is pressed in the former before the hook and gates it. The pin hole is drilled at assembly, not on this sheet."],
+  ["Programs", "pd-latch-hook-01-sheet (Setup 2), pd-latch-hook-02-former (Setup 4), pd-latch-hook-03-holes (Setup 7). The same spoil plate, 1 in parallels and vise seat serve all three."],
 ]
 
 [cad]
@@ -464,7 +464,8 @@ ref = "pin-gauges-minus"
 [[tools]]
 id = "surface-plate"
 name = "Granite surface plate"
-description = "Granite surface plate, 12 x 18 in (Grizzly G9651): the formed hook, 1.2 x 3.8 in, lies on it flat with room for the height gauge"
+# Grizzly G9651
+description = "Granite surface plate, 12 x 18 in: the formed hook, 1.2 x 3.8 in, lies on it flat with room for the height gauge"
 ref = "surface-plate"
 
 [[setups]]
@@ -515,7 +516,7 @@ steps = [
 machine_kind = "other"
 title = "CNC mill: bond the blank to the spoil plate; cut the hook and the trial strip"
 uses = ["plate", "accelerator", "probe", "square"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top, and at the least stickout the collet's nose passes {{process.sheet_collet_over_jaw_mm:in.2dot}} over them at the cut. The blank bonded to its top: blue tape under its whole face, on the plate and on the blank, and a zigzag CA bead between that runs under the hook and the strip (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}); its left end flush with the plate's left end, its back edge against a 1/8 in strip of the tape on the fixed jaw's face."
@@ -614,7 +615,7 @@ steps = [
 machine_kind = "other"
 title = "CNC mill: bond the die blank to the spoil plate; cut the former"
 uses = ["plate", "accelerator", "probe", "square", "tape"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws as in Setup 2. The die blank bonded to its top on a broad face, on the tape and a zigzag CA bead: its 6 in along the jaws, its left end flush with the plate's left end, its back (sawn) edge {{process.die_blank_back_y_abs_in:.3dot}} from the fixed jaw on a line marked on the tape. At the least stickout the collet clears the blank's top at the deepest level."
@@ -702,8 +703,15 @@ steps = [
   { kind = "stop", text = "Only the length out: seat the top end hard on the blade, press and read again; still out, Setups 4 and 5 again on a new die blank (Op 30). R, the first reading, out: Op 220." },
 ]
 
+# Re-computing the former dies from R (in): in cad/process/pd_latch_hook/plan.toml
+# set `former_design_yield_mpa` to
+# `former_design_yield_mpa - relation_yield_per_in_mpa * (R - relation_tip_x_yd_mm/25.4)`
+# and run `uv run python -m doit cam:pd_latch_hook`. Each time it stops it names one
+# entry and the value it computes: write that value in and run it again until it
+# ends cleanly and writes the programs, then run `prechips:pd_latch_hook` to
+# reprint this traveler.
 [[setups.operations]]
-instruction = "If R, Op 210's first reading (in), is out but within {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}, the dies miss this sheet; log both readings. In this job's plan.toml set the entry `former_design_yield_mpa` to {{process.former_design_yield_mpa:.1f}} − {{process.relation_yield_per_in_mpa:.0f}} × (R − {{process.relation_tip_x_yd_mm:in.3dot}}) and run `cam:pd_latch_hook`. Each time it stops it names one entry and the value it computes: write that value in and run it again, until it ends without an error and writes the programs. Print this traveler again (`prechips:pd_latch_hook`) and repeat Setups 1 to 5. If R is outside that range, the sheet is not half hard: set it aside; the job waits for half-hard stock."
+instruction = "If R, Op 210's first reading (in), is out but within {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}, the dies miss this sheet; log both readings. Compute the updated yield {{process.former_design_yield_mpa:.1f}} − {{process.relation_yield_per_in_mpa:.0f}} × (R − {{process.relation_tip_x_yd_mm:in.3dot}}) MPa, regenerate the former die program and reprint this traveler, then repeat Setups 1 to 5. If R is outside that range, the sheet is not half hard: set it aside; the job waits for half-hard stock."
 
 [[setups]]
 machine_kind = "other"
@@ -741,7 +749,7 @@ steps = [
 machine_kind = "other"
 title = "CNC mill: bond the hook's base to the spoil plate; drill the screw holes"
 uses = ["plate", "accelerator", "probe", "square", "tape", "pin-gauges"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws as in Setup 2. The hook's base bonded to its top on the tape and a CA dot, underside down, the ear standing up and the flat arm standing on edge in the air off the ear, toward the moving jaw: the ear's outer face {{process.holes_ear_x_on_plate_mm:in.2dot}} from the plate's left end, the base's edge on the fixed jaw's side {{process.holes_base_from_jaw_mm:in.2dot}} off that jaw, on lines marked on the tape."
@@ -834,4 +842,4 @@ inspection = "Both readings in setup's inspection line. If out: press again as f
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Bag the hook (FINISH: {{cad.finish}}). Keep the two die halves and the trial strip taped together with the hook: they are the former."
+instruction = "Bag the hook ({{cad.finish}}). Keep the two die halves and the trial strip taped together with the hook: they are the former."

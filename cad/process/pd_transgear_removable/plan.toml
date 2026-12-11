@@ -104,7 +104,7 @@
 title = "Removable Chain Sprocket"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "Bought steel ANSI #25 sprockets, plain bore, hub on one side, unplated; the supplier states no grade (drawing: {{cad.material_name}})"
+material = "Steel ANSI #25 sprockets, plain bore, hub on one side, unplated"
 stock = "Lot: 1 each of McMaster 6793K4 (T12), 6793K11 (T18) and 6793K17 (T24). Teeth, outside and plate faces are used as supplied."
 shop = "../shop"
 material_key = "rocker-1018-cold-finished"
@@ -116,7 +116,7 @@ standing = true
 title = "This job"
 rows = [
   ["Three wheels", "T12, T18 and T24 (12, 18 and 24 teeth) each go through Setup 1 alone, then all three through Setup 2. They differ only in the hub file and the holes file each runs, and in the figures tabled in Ops 10, 30 and 50."],
-  ["Programs", "`cam:pd_transgear_removable`. 12 teeth: 01-t12-hub, 02-t12-holes. 18 teeth: 03-t18-hub, 04-t18-holes. 24 teeth: 05-t24-hub, 06-t24-holes. Any wheel, only if Op 90 calls it: 07-bore-open. Each name after pd-transgear-removable-."],
+  ["Programs", "12 teeth: 01-t12-hub, 02-t12-holes. 18 teeth: 03-t18-hub, 04-t18-holes. 24 teeth: 05-t24-hub, 06-t24-holes. Any wheel, only if Op 90 calls it: 07-bore-open. Each name after pd-transgear-removable-."],
 ]
 
 [cad]
@@ -336,7 +336,7 @@ ref = "deburring-set"
 machine_kind = "other"
 title = "Each wheel in turn: mill the hub off flush, mill and drill the bore, drill the pin holes"
 uses = ["gap-pins", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. Against each jaw two 1-1/2 in parallels side by side, 1/4 wide together, each {{process.parallel_stack_mm:in.3f}} tall: the four 1-1/2 in parallels of the two 6 in sets, one of each matched pair at each jaw. The wheel lies on them, hub up, a tooth gap facing each jaw; a gap pin stands on each jaw's pair in that gap, between the wheel and the jaw. Press the wheel down and close the vise on the two pins with a firm pull: the wheel turns until each pin sits in its gap. No parallel slides under a finger. The jaw tops stand {{process.pin_grip_mm:in.3dot}} over the parallels, the grip on each pin, and {{process.jaw_over_plate_mm:in.3dot}} over the plate; the pins stand {{process.gap_pin_over_plate_in:.2dot}} over it."
@@ -349,7 +349,7 @@ beam = { axis = "y", hold = "between", extent_mm = [-26.0215, 26.0215], supports
 
 [[setups.operations]]
 instruction = "Each wheel as bought, before it goes in the vise: the calipers' depth rod from the hub's top down to the plate beside the hub, then their jaws over a tooth, across the plate's two faces."
-inspection = "Hub over the plate: T12 and T18 {{process.t12_hub_height_mm:in.3dot}}, T24 {{process.t24_hub_height_mm:in.3dot}}, each within ±{{process.hub_height_tol_in:.3dot}}. Plate {{process.plate_gate_min_in:.3dot}}–{{process.plate_gate_max_in:.3dot}}. The hub file starts {{process.hub_top_allow_in:.3dot}} above the first figure; the holes file ends {{process.through_mm:in.3dot}} below the drawing's (.110) plate. If a reading is outside: run no file on that wheel; it is not the catalogue's wheel, send it back and order another."
+inspection = "Hub over the plate: T12 and T18 {{process.t12_hub_height_mm:in.3dot}}, T24 {{process.t24_hub_height_mm:in.3dot}}, each within ±{{process.hub_height_tol_in:.3dot}}. Plate {{process.plate_gate_min_in:.3dot}}–{{process.plate_gate_max_in:.3dot}}. The hub file starts {{process.hub_top_allow_in:.3dot}} above the first figure; the holes file ends {{process.through_mm:in.3dot}} below the .110 plate. If a reading is outside: run no file on that wheel; it is the wrong sprocket, send it back and order another."
 gauge_checks = [{ gauge = "calipers", band_mm = [9.398, 10.414] }, { gauge = "calipers", band_mm = [2.54, 2.9972] }]
 
 [[setups.operations]]
@@ -464,9 +464,9 @@ inspection = "Each offset {{process.offset_accept_min_in:.4dot}}–{{process.off
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pin_hole_a_offset_band_mm}}" }, { gauge = "pin-gauges-minus", band_mm = "{{cad.pin_hole_a_offset_band_mm}}" }, { gauge = "pin-gauges-minus", band_mm = "{{cad.pin_hole_a_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Finish (drawing: as supplied, unplated): wipe each wheel clean and give it a light coat of {{fluid.finish}}."
+instruction = "Finish: wipe each wheel clean and give it a light coat of {{fluid.finish}}."
 
 [[setups.operations]]
-instruction = "The drawing's fit (the pin holes' callout: SLIPS FREELY ONTO PINS OF MHA-DT-11 AND MHA-PD-22), each wheel, with both parts at the bench, their pins pressed: offer the wheel to the two pins of MHA-DT-11 and push it on by hand."
+instruction = "Trial fit on MHA-DT-11 and MHA-PD-22: with both parts at the bench, their pins pressed, offer each wheel to the two pins of MHA-DT-11 and push it on by hand."
 inspection = "Slips on by finger pressure alone, flat on seat face, and off the same way: try each face toward seat, each turned half a turn (4 ways) on MHA-DT-11, then 4 ways on MHA-PD-22. Any way fails: scrap, reorder wheel."
 gauge_checks = "other"

@@ -465,6 +465,6 @@ sizing = "other"
 instruction = "Break the square's edges at both ends, the pivot end's edge and the groove's two edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, no burr left standing above the pivot's O.D.; leave the flats, the pivot's O.D. and the shoulder's corner otherwise untouched."
 
 [[setups.operations]]
-instruction = "Read the top face's station from the shoulder face with the calipers, one jaw on each. Wipe the rod with {{fluid.finish}} (FINISH: {{cad.finish}}) and bag it."
+instruction = "Read the top face's station from the shoulder face with the calipers, one jaw on each. Wipe the rod with {{fluid.finish}} ({{cad.finish}}) and bag it."
 inspection = "Shoulder to top face {{cad.top_face_station_min_in:.2dot}}–{{cad.top_face_station_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_station_band_mm}}" }]

@@ -70,7 +70,7 @@
 title = "Transgear Drive Collar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass, 360-H02 half-hard, extruded, 7/8 in round (drawing: {{cad.material_name}})"
+material = "C36000 free-machining brass, 360-H02 half-hard, extruded, 7/8 in round"
 stock = "Lot: {{process.quantity:d}} collar. A 3 in piece of the Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 takes about {{process.bar_use_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["c360-round-7-8"]
@@ -334,7 +334,7 @@ speed_kind = "spindle"
 tool = "reamer-2510"
 drilling = "none"
 sizing = "other"
-instruction = "Ream .2510 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{process.bore_ream_run_in:.2dot}} (past the collar's parting line, inside the drill's full diameter), and withdraw with the spindle still running. This is the finished bore (the sheet's REAM THRU); the bench reads its size in Op 170."
+instruction = "Ream .2510 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{process.bore_ream_run_in:.2dot}} (past the collar's parting line, inside the drill's full diameter), and withdraw with the spindle still running. This is the finished bore; the bench reads its size in Op 170."
 diagram = { file = "diagrams/bar-ream.svg", alt = "To scale, cut through the axis: the .2510 reamer from the tailstock, its end {{process.bore_ream_run_in:.2dot}} past Z0, inside the drill's full diameter." }
 settings = "lathe-ream-2510-c360"
 cut_diameter_mm = 6.3754
@@ -406,12 +406,12 @@ cut_diameter_mm = 22.225
 machine_kind = "other"
 title = "Drill and ream the dowel holes, the collar still on its slug"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1-3/8 in parallel, 1/8 thick, against each jaw. The slug stands on its parted end on both parallels' tops, pilot up, the parting pip in the gap between them; gripped on its uncut Ø{{process.bar_dia_in:.3dot}} stub, centred along the jaws. Wipe the stub and the jaw faces dry. Tap the slug down onto both parallels while closing the vise, then close it with a full firm pull of the handle and check both parallels are pinned: neither slides under a finger. The jaw tops then stand {{process.seat_over_jaws_mm:in.3dot}} below the seat face, under the turned outside."
 zero = { offset = "`G54`", x = "the turned outside's axis (3D probe on the outside)", y = "the turned outside's axis (3D probe on the outside)", z = "the seat face" }
-datum = "Program pd-transgear-drive-collar-01-holes (`cam:pd_transgear_drive_collar`). The holes lie on the X axis: dowels at X ±{{cad.dowel_a_offset_in:.4f}}. The slug disturbed before any cut: seat it again and repeat Ops 100–110. Disturbed once a hole is spotted: seat it again, ease the vise and turn the slug until the centre drill's point, jogged to X{{cad.dowel_a_offset_in:.4f}} Y0 and lowered, centres in that hole's spot or mouth; close the vise, repeat Ops 100–110 and run the file again (the dowel check in Op 140 follows the second ream)."
+datum = "Program pd-transgear-drive-collar-01-holes. The holes lie on the X axis: dowels at X ±{{cad.dowel_a_offset_in:.4f}}. The slug disturbed before any cut: seat it again and repeat Ops 100–110. Disturbed once a hole is spotted: seat it again, ease the vise and turn the slug until the centre drill's point, jogged to X{{cad.dowel_a_offset_in:.4f}} Y0 and lowered, centres in that hole's spot or mouth; close the vise, repeat Ops 100–110 and run the file again (the dowel check in Op 140 follows the second ream)."
 diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the slug's axis: the slug on its parted end on the fixed jaw's 1-3/8 in parallel (the moving jaw's in front of the cut, not drawn), gripped on its stub, the jaw tops under the turned outside; the pilot up, the reamed bore; the #43 drill in dowel hole A at X+{{cad.dowel_a_offset_in:.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the longest body's rear face, in the stub. From above: the drill on the X axis beside the pilot, X0 Y0 the outside's axis." }
 envelope = { x_span_mm = [22.225, 6.35], y_span_mm = [22.225, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.slug_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.slug_mm}}", -3.6322, "{{process.dowel_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_0930_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 22.225, along_jaws_mm = 22.225, part_height_mm = 24.13, parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-68.2244, -68.2244], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -463,7 +463,7 @@ sizing = "other"
 instruction = "Same file, `M6 T3` (the .0930 reamer, at least {{process.tool_out_min_in:.2dot}} out of the chuck): ream both dowel holes, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, fed in and fed out, no peck; set 1400. The file ends with the reamer raised clear; spindle off at its switch, stopped: still clamped, offer a MHA-SH-VN-60 dowel to each hole's mouth by hand."
 diagram = { file = "diagrams/mill-ream-dowel.svg", alt = "To scale, the same section: the .0930 reamer in dowel hole A, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, above the drill's cone; its lead chamfer drawn schematic." }
 settings = "pd-collar-ream-0930-c360"
-inspection = "Dowel holes: MHA-SH-VN-60 dowel does not enter either hole by hand past its lead (enters: oversize, scrap and make another from Setup 1). Note 1 (hole to rim .018 MIN) is held by the program (.0204 worst case)."
+inspection = "Dowel holes: MHA-SH-VN-60 dowel does not enter either hole by hand past its lead (enters: oversize, scrap and make another from Setup 1)."
 gauge_checks = "other"
 milling_cuts = [
   { name = "dowel ream", kind = "drill", phase = "finish", cutter_dia_mm = 2.3622, flutes = 4, rpm = 1400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = [11.1125] },
@@ -490,7 +490,7 @@ sizing = "other"
 instruction = "Bring the blade's chuck-side face onto the pilot's front face and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through to the bore: the body about {{process.body_supply_in:.3dot}} long behind the seat face."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Body B, calipers across the outer rim from the seat face to the parted rear face: {{cad.rear_face_supply_length_min_mm:in.3dot}} MIN (the sheet's supply). Under {{cad.rear_face_supply_length_min_mm:in.3dot}}: scrapped, not reworked; make another from Setup 1."
+inspection = "Body B, calipers across the outer rim from the seat face to the parted rear face: {{cad.rear_face_supply_length_min_mm:in.3dot}} MIN. Under {{cad.rear_face_supply_length_min_mm:in.3dot}}: scrapped, not reworked; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{cad.rear_face_supply_length_min_mm}}", 4.826] }]
 
 [[setups]]
@@ -516,7 +516,7 @@ tool = "pin-gauges"
 drilling = "none"
 sizing = "other"
 instruction = "Find the largest pin of the set that passes the full length of the bore by hand, never forced: b. Write it on the collar's tag as the bore's size: MHA-PD-08's knurl crests are turned to it."
-inspection = "Drawing note 4's walls over the bore: b .251 or under (the .252 pin does not pass) holds them on the least pilot (Ø.393) and the least undercut floor (Ø.373)."
+inspection = "Walls over the bore: b .251 or under (the .252 pin does not pass) holds them on the least pilot (Ø.393) and the least undercut floor (Ø.373)."
 gauge_checks = [{ gauge = "pin-gauges", nogo_mm = 6.4008 }]
 
 # Note 4 (WALL OVER BORE: PILOT .070 MIN, UNDERCUT .060 MIN) is the bore's
@@ -529,7 +529,7 @@ gauge_checks = [{ gauge = "pin-gauges", nogo_mm = 6.4008 }]
 instruction = "If b is .252 or over: read the pilot with the calipers (P) and the undercut's floor with the calipers' outside jaw tips (U). (P − b − .001) / 2 .070 or more and (U − b − .001) / 2 .060 or more: go on to Op 190. Either under: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the collar clean and give it a light coat of {{fluid.finish}}; wipe the bore and the dowel holes dry for their presses."
+instruction = "Finish: wipe the collar clean and give it a light coat of {{fluid.finish}}; wipe the bore and the dowel holes dry for their presses."
 
 [[setups.operations]]
 instruction = "Left to MHA-PD-00, not done here: the two MHA-SH-VN-60 dowels pressed; the three MHA-PD-09 wheels tried on the dowels; the pilot faced to fit (note 5); the rear face faced to fit (note 6), then the collar pressed on MHA-PD-08's knurl until the rear face seats on its front face."

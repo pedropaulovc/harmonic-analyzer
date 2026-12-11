@@ -94,7 +94,7 @@
 title = "Feed Pinion Sleeve"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 1/2 in round (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 1/2 in round"
 stock = "Qty {{process.quantity:g}}. One piece sawn {{process.blank_z_in:g}} in long."
 shop = "../shop"
 stock_refs = ["1018-round-1-2"]
@@ -410,7 +410,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the 1/2 in piece: for Ops 10–20 the end {{process.s1_face_out_in:.2dot}} in out of the jaw fronts (rule), no tailstock. From Op 20's draw-out {{process.s1_out_in:.2dot}} in out, 1.60 in the jaws, the MT3 dead centre in the nose's centre hole for the AR tool's Ops 30–40 (its holder would reach the live centre's nose); from Op 40's end to Op 50 the MT3 live centre in its place, backed off only for Op 50's trials of the hub."
 zero = { offset = "Carriage DRO", z = "the nose" }
-datum = "Z0 faced in Op 10, touched again with the AR tool in Op 30 after the draw-out and with the sharp-nose tool in Op 50. Tips, boss, step and bore are all cut in that one chucking: they run true together, and the step stands square to the bore within the drawing's .001 (not gauged)."
+datum = "Z0 faced in Op 10, touched again with the AR tool in Op 30 after the draw-out and with the sharp-nose tool in Op 50. Tips, boss, step and bore are all cut in that one chucking, so they run true together."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above, at Op 10: the 1/2 in piece in the 3-jaw {{process.s1_face_out_in:.2dot}} in out, no tailstock; the AR tool facing the end toward the centre, the .02 off hatched." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s1_out_mm}}", minimum_diameter_mm = "{{process.boss_dia_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = -41.91, centre_z_mm = 0.0 }
@@ -487,7 +487,7 @@ diagram = { file = "diagrams/boss.svg", alt = "To scale, from above: the sharp-n
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, light"
 cut_diameter_mm = "{{process.boss_dia_mm}}"
-inspection = "The hub slides on to the step by hand, no rock (the drawing's SLIDES ON, NO ROCK). Rock: scrap; a new piece."
+inspection = "The hub slides on to the step by hand, no rock. Rock: scrap; a new piece."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -513,19 +513,19 @@ instruction = "Ream .1260 from the tailstock: zero the quill scale with the ream
 diagram = { file = "diagrams/ream.svg", alt = "To scale, section: the .1260 reamer from the tailstock, {{process.ream_depth_in:.2dot}} deep, past the part-off's place." }
 settings = "lathe-ream-1260-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
-inspection = "The bore bright and round from end to end, no chatter rings, no drill marks left (Ra 63 on the drawing). Marks left: the drill ran out; scrap, a new piece."
+inspection = "The bore bright and round from end to end, no chatter rings, no drill marks left (Ra 63). Marks left: the drill ran out; scrap, a new piece."
 gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
 title = "CNC mill, dividing head level: the D-flat and the 12 teeth"
 uses = ["probe", "block", "dti", "stub-arbor", "feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs; its MagXact MX-100M scale DRO) / BS-0 dividing head level at the table's left end, its tailstock; the 1/4 end mill, then the 32DP #8 cutter on the 1 in R8 stub arbor"
+machine = "PM-30MV CNC (with MagXact MX-100M scale DRO) / BS-0 dividing head level at the table's left end, its tailstock; the 1/4 end mill, then the 32DP #8 cutter on the 1 in R8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 12 }
 holding = "The piece's 1/2 in stub in the head's 3-jaw, the turned end out: the nose {{process.stick_out_in:.2dot}} in from the jaw faces (rule), 1.00 in the jaws. The BS-0 tailstock's centre, standing .75 or more out of its block, lightly in the nose bore's mouth (from Op 130). Rigidity: the piece held at both ends. The head's spindle locked for every cut."
 zero = { offset = "`G54`", x = "the nose, +X toward the tail (Op 120)", y = "01: on the axis (Ops 100–110); 02: the cutter's tooth tip on Ø{{process.od_nominal_in:.4dot}}, +Y into the piece (Op 170)", z = "01: on the axis (Ops 100–110); 02: the cutter's central plane on the axis (Op 160)" }
-datum = "Programs pd-transgear-feed-pinion-01-flat and -02-teeth (`cam:pd_transgear_feed_pinion`). 01 loads the 1/4 end mill. 02 loads no tool and runs on the cutter's own touch-offs."
+datum = "Programs pd-transgear-feed-pinion-01-flat and -02-teeth. 01 loads the 1/4 end mill. 02 loads no tool and runs on the cutter's own touch-offs."
 diagram = { file = "diagrams/flat.svg", alt = "pd-transgear-feed-pinion-01-flat, to scale, from above: the head's 3-jaw, the piece's stub in it, the turned tips, step and boss, the tailstock centre in the nose bore's mouth; the 1/4 end mill at its first pass across the boss, the stepover to the second arrowed, the wall straight at X-.3020." }
 envelope = { x_span_mm = 80.0, y_span_mm = 80.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.endmill_out_mm}}" }
 vise_hold = "other"
@@ -586,7 +586,7 @@ settings = "endmill-carbide-3fl-1-4-lathe-1018"
 milling_cuts = [
   { name = "flat", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", stations_mm = "{{process.flat_station_mm}}" },
 ]
-inspection = "Flat to the boss's far side .1360–.1460 plus half of B (about {{process.flat_check_min_in:.4dot}}–{{process.flat_check_max_in:.4dot}}): the drawing's {{cad.flat_to_axis_min_in:.3dot}}–{{cad.flat_to_axis_max_in:.3dot}} from the axis. Thick by e: `G10 L20 P1 Z<the DRO Z + e>`, run it again. Thin: scrap."
+inspection = "Flat to the boss's far side .1360–.1460 plus half of B (about {{process.flat_check_min_in:.4dot}}–{{process.flat_check_max_in:.4dot}}, giving {{cad.flat_to_axis_min_in:.3dot}}–{{cad.flat_to_axis_max_in:.3dot}} from the axis). Thick by e: `G10 L20 P1 Z<the DRO Z + e>`, run it again. Thin: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.flat_check_min_mm}}", "{{process.flat_check_max_mm}}"] }]
 
 [[setups.operations]]
@@ -727,4 +727,4 @@ gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 diagram = { file = "diagrams/runout.svg", alt = "To scale, side view: the V-block and clamp on the surface plate, the minus pin level in its groove 1.2 out; the sleeve hung on the pin's end by its bore, nose outward; the .0625 pin in the top space; the lever indicator's stylus down on it." }
 
 [[setups.operations]]
-instruction = "Wipe the sleeve with {{fluid.finish}}: the drawing's finish, {{cad.finish}}."
+instruction = "Finish ({{cad.finish}}): wipe the sleeve with {{fluid.finish}}."

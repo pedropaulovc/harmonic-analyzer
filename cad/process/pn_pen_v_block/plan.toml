@@ -59,7 +59,7 @@
 title = "Pen V block"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C360 free-machining brass, 360-H02 (half hard) extruded flat bar (the drawing's MATERIAL: {{cad.material_name}})"
+material = "C360 free-machining brass, 360-H02 (half hard) extruded flat bar"
 stock = "{{process.blank_y_in:fraction}} x {{process.blank_z_in:fraction}} in flat bar; {{process.quantity:d}} × {{process.blank_x_in:.2f}}–{{process.blank_x_max_in:.2f}} in blank."
 shop = "../shop"
 stock_refs = ["c360-flat-3-4x1-1-4"]
@@ -333,12 +333,12 @@ gauge_checks = [
 machine_kind = "other"
 title = "Paper end P"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The blank upright on them, a sawn end up, gripped across its two wide faces (TOP to the fixed jaw), BACK to the RIGHT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "the blank's axis", y = "the blank's axis, +Y toward the fixed jaw", z = "the faced end" }
-datum = "Program pn-pen-v-block-01-paper-end (`cam:pn_pen_v_block`). The file starts with an `M6` for the end mill."
+datum = "Program pn-pen-v-block-01-paper-end."
 diagram = { file = "diagrams/paper-end.svg", alt = "To scale, across the jaws: the blank upright on two 1 in parallels, a sawn end up, TOP at the fixed jaw; the 1/2 in end mill on a middle pass along the jaws, .020 off: the paper end P." }
 envelope = { x_span_mm = [31.75, "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [19.05, "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 29.21], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 19.05, along_jaws_mm = 31.75, part_height_mm = 29.21, parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -365,7 +365,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Far end to the length"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the blank turned over: P down on both parallels, the sawn end up, TOP to the fixed jaw."
@@ -397,7 +397,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Back face and back neck step"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/8 in parallels of the 6 in set, one against each jaw. The blank lying on its narrow face along the jaws, BACK up, P to the LEFT, gripped across its two wide faces (TOP to the fixed jaw), centred on the jaws. Tap it down onto both parallels while closing the vise. Its top stands {{process.blank_z_in:.3dot}} above the parallels, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
@@ -431,7 +431,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Front face to the depth and front neck step"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The blank turned over about its length: the BACK face down on both parallels (it bears past the back step, the step's end standing {{cad.neck_front_station_in:.3dot}} clear), P still to the LEFT, gripped across the wide faces, the bottom (the wide face not marked TOP) to the fixed jaw, centred. Tap it down onto both parallels while closing the vise."
@@ -476,7 +476,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.neck_back_station_band_mm
 machine_kind = "other"
 title = "Bottom face B, relief slot, V groove"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The block lying along the jaws, the BOTTOM wide face up (TOP down on both parallels), P to the LEFT, gripped on the FRONT and BACK faces (BACK to the fixed jaw): the jaws bear on the body from the steps to the far end; the neck stands .08 clear of each. Centred; tap it down onto both parallels while closing the vise. The bottom stands .085 above the jaw tops."
@@ -526,7 +526,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T3`: the 1/8 in end mill (at least {{process.eighth_mill_projection_min_mm:in.3dot}} out of its collet) takes the slot's two corners at the step down to its own radius, R.0625, inside the drawing's R.065 (.060–.070), in levels of {{process.corner_step_max_mm:in.3dot}}; set 2800. Then unclamp; stand the block on its FRONT face on the surface plate."
+instruction = "Same file, `M6 T3`: the 1/8 in end mill (at least {{process.eighth_mill_projection_min_mm:in.3dot}} out of its collet) takes the slot's two corners at the step down to its own radius, R.0625 (band R.060–.070), in levels of {{process.corner_step_max_mm:in.3dot}}; set 2800. Then unclamp; stand the block on its FRONT face on the surface plate."
 settings = "pn-em-eighth-c360"
 inspection = "Height gauge at P (V) and far end (slot): V mouth {{cad.v_groove_mouth_near_min_in:.3dot}}–{{cad.v_groove_mouth_near_max_in:.3dot}} and {{cad.v_groove_mouth_far_min_in:.3dot}}–{{cad.v_groove_mouth_far_max_in:.3dot}}, slot walls {{cad.relief_near_wall_min_in:.3dot}}–{{cad.relief_near_wall_max_in:.3dot}} and {{cad.relief_far_wall_min_in:.3dot}}–{{cad.relief_far_wall_max_in:.3dot}}. Slot height {{cad.relief_height_min_in:.3dot}}–{{cad.relief_height_max_in:.3dot}} (depth rod).\nStop: Any outside: scrap (Setup 1)."
 gauge_checks = [
@@ -546,7 +546,7 @@ speed_kind = "other"
 tool = "protractor"
 drilling = "none"
 sizing = "other"
-instruction = "Look along the V from P: both flanks straight and meeting the flat ({{cad.v_groove_flat_width_min_in:.3dot}}–{{cad.v_groove_flat_width_max_in:.3dot}} flat held by the chamfer mill's sweep, not gauged)."
+instruction = "Look along the V from P: both flanks straight and meeting the flat."
 inspection = "Each flank {{cad.v_groove_flank_angle_deg_mm:.0f}}° ±1° to B: protractor blade on B, arm along flank, no light.\nStop: Outside: scrap and remake from Setup 1."
 gauge_checks = [{ gauge = "protractor", band_deg = [44.0, 46.0] }]
 
@@ -554,7 +554,7 @@ gauge_checks = [{ gauge = "protractor", band_deg = [44.0, 46.0] }]
 machine_kind = "other"
 title = "Top face to the height; pivot bore"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The block turned over: B down on both parallels (it bears on the slot's walls and the neck's lands), P to the LEFT, gripped on the FRONT and BACK faces, FRONT to the fixed jaw, centred. Tap it down while closing the vise. The bore exits into the slot, over the gap between the parallels."
@@ -626,7 +626,7 @@ diagram = { file = "diagrams/top-chamfer.svg", alt = "To scale, the same section
 machine_kind = "other"
 title = "Set-screw hole: drill and tap"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The block lying along the jaws, FRONT face up (BACK down on both parallels: it bears past the back step), P to the LEFT, gripped on B and the top, B to the fixed jaw, centred. Tap it down while closing the vise."
@@ -729,7 +729,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break outside edges R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max with air chamfer tool (its included inserts, depth 0.2 mm, tried on scrap), and neck steps, V ends, slot edges, bore exit and set-screw mouth with scraper and smooth file (keep off V flanks and bore seat). Wash oil and chips off; dry (FINISH: {{cad.finish}})."
+instruction = "Break outside edges R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max with air chamfer tool (its included inserts, depth 0.2 mm, tried on scrap), and neck steps, V ends, slot edges, bore exit and set-screw mouth with scraper and smooth file (keep off V flanks and bore seat). Wash oil and chips off; dry ({{cad.finish}})."
 
 [[setups.operations]]
 instruction = "Inspect, the block on the surface plate."

@@ -98,7 +98,7 @@
 title = "Transgear arm plate"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 1/4 x 1-1/2 in flat (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 1/4 x 1-1/2 in flat"
 stock = "{{process.blank_thickness_in:fraction}} x {{process.blank_width_in:fraction}} in flat bar, the 12 in length: one {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}} in blank. Spoil block: a 3.5 in length of the 1 x 3 in 6061 bar."
 shop = "../shop"
 stock_refs = ["1018-flat-1-4x1-1-2", "6061-flat-1x3"]
@@ -344,7 +344,7 @@ name = "3/8 in 82° countersink"
 ref = "riser-countersink"
 [[tools]]
 id = "hand-countersink"
-name = "RD16.5 RotoDrive 90° countersink, deburring set (Noga SP1007)"
+name = "RD16.5 RotoDrive 90° countersink, deburring set"
 short = "hand countersink"
 ref = "deburring-set"
 [[tools]]
@@ -357,7 +357,7 @@ name = "Files"
 ref = "jig-files"
 [[tools]]
 id = "deburr"
-name = "Deburring set (Noga SP1007): scrapers"
+name = "Deburring set: scrapers"
 ref = "deburring-set"
 [[tools]]
 id = "feeler-gauges"
@@ -449,7 +449,7 @@ gauge_checks = [
 machine_kind = "other"
 title = "Bonded on the spoil block: thickness, holes, countersinks, outline"
 uses = ["feeler-gauges", "tape", "ca-glue", "ca-accelerator", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the bed of the 6 in PM vise, one against each jaw. The spoil block on them, its 3 in width across the jaws (its as-bought 1 in edges in the jaws), centred along the jaws; tap it down and tighten: its top stands {{process.spoil_over_jaws_mm:in.3dot}} over the jaw tops. The blank bonded on its top face A down (rear face up): ScotchBlue 2090 blue painter's tape on the block and on face A, GH1200 thick CA glue between, the stack {{process.tape_stack_mm:in.3dot}} thick; its C edge flush with the block's edge at the FIXED jaw, its R end to the RIGHT, {{process.spoil_end_margin_mm:in.2dot}} in from the block's right end. Nothing else holds it. No flood or mist coolant and no water (wet tape lets go; at most a light air blast, or a single drop of fluid on a tool where named). CA softens with heat: if the blank gets too warm to hold a finger on, Feed Hold and let it cool."
@@ -554,7 +554,7 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.press_hole_dia_band_mm}}", depth_mm = "{{process.thickness_target_mm}}" }
-instruction = "Same file, `M6 T5` (the set's .4385 reamer in the drill chuck; set 400, a drop on the reamer only, wiped so none runs to the tape): ream K through, fed in and fed out, spindle running, {{process.ream_past_mm:in.3dot}} under face A. The file ends there. K is not gauged: MHA-PD-28's traveler turns the bush to this hole."
+instruction = "Same file, `M6 T5` (the set's .4385 reamer in the drill chuck; set 400, a drop on the reamer only, wiped so none runs to the tape): ream K through, fed in and fed out, spindle running, {{process.ream_past_mm:in.3dot}} under face A. The file ends there. MHA-PD-28's bush is turned to fit this hole."
 fluid = "ream"
 diagram = { file = "diagrams/bond-ream.svg", alt = "To scale, the same section at K: the .4385 reamer through K, its end {{process.ream_past_mm:in.3dot}} under face A; its lead chamfer drawn schematic (its length an estimate; the end goes over three times it under face A)." }
 rpm = 400
@@ -664,7 +664,7 @@ inspection = "At most {{cad.rear_face_thickness_max_in:.3dot}}. Over: straighten
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The .438 pin in K. Side edges: the calipers over the pin and each side edge at the kink and at the top. End round: over the pin and the round's far point on the centre line. The top edge's corners ({{cad.outline_top_left_y_min_in:.2dot}}–{{cad.outline_top_left_y_max_in:.2dot}} and {{cad.outline_top_right_y_min_in:.2dot}}–{{cad.outline_top_right_y_max_in:.2dot}} from K), the tapers and the kinks are the program's from the same zero as the round, not gauged."
+instruction = "The .438 pin in K. Side edges: the calipers over the pin and each side edge at the kink and at the top. End round: over the pin and the round's far point on the centre line."
 inspection = "Side edges {{process.side_over_plug_min_mm:in.3dot}}–{{process.side_over_plug_max_mm:in.3dot}} (edge {{cad.outline_edge_right_x_min_in:.3dot}}–{{cad.outline_edge_right_x_max_in:.3dot}} from K); end round {{process.round_over_plug_min_mm:in.3dot}}–{{process.round_over_plug_max_mm:in.3dot}} (R{{cad.outline_end_r_min_in:.3dot}}–{{cad.outline_end_r_max_in:.3dot}}). An edge or the round over: file it back by the excess, strokes along it, never across a face, and check again. Under: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.side_over_plug_min_mm}}", "{{process.side_over_plug_max_mm}}"] },

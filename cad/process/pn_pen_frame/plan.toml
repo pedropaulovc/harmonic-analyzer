@@ -54,7 +54,7 @@
 title = "Pen frame"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass (360-H02, extruded), 3/8 × 1-1/4 in flat bar (drawing: {{cad.material_spec}})"
+material = "C36000 free-machining brass (360-H02, extruded), 3/8 × 1-1/4 in flat bar"
 stock = "3/8 × 1-1/4 in flat bar; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in blank."
 shop = "../shop"
 stock_refs = ["c360-flat-3-8x1-1-4"]
@@ -293,14 +293,14 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the 4 in brass bar, the bar flat in the saw's vise. File the burr off both ends and the four long edges so the blank seats flat on the parallels. Mark one wide face BK (the back face) with marking fluid: Setups 2–5 grip that wide face and the other, BK to the fixed jaw. BK is the back face of the drawing's views, the face its .16 hole location is measured from."
+instruction = "Saw one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the 4 in brass bar, the bar flat in the saw's vise. File the burr off both ends and the four long edges so the blank seats flat on the parallels. Mark one wide face BK (the back face) with marking fluid: Setups 2–5 grip that wide face and the other, BK to the fixed jaw. BK is the back face the .16 hole location is measured from."
 feed = "saw arm lowered by hand"
 inspection = "Blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long, calipers. Shorter: saw another from the bar; longer: saw it again. Every program assumes this blank."
 gauge_checks = [{ gauge = "calipers", band_mm = [41.91, 44.45] }]
 
 [[setups.operations]]
 instruction = "Calipers: the blank's thickness (across the wide faces) and width (across the narrow faces), each at both ends. Setups 4 and 6 skim L and BK at a fixed height above the parallels: these windows give each skim {{process.bar_skim_min_mm:in.3dot}}–{{process.face_step_max_mm:in.3dot}}."
-inspection = "Thickness {{process.bar_thick_min_mm:in.3dot}}–{{process.bar_thick_max_mm:in.3dot}} and width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}, calipers. Outside either: the bar is not the 3/8 × 1-1/4 these programs are posted for; do not cut this blank: saw one from bar inside both bands."
+inspection = "Thickness {{process.bar_thick_min_mm:in.3dot}}–{{process.bar_thick_max_mm:in.3dot}} and width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}, calipers. Outside either: the bar is not the 3/8 × 1-1/4 these programs are written for; do not cut this blank: saw one from bar inside both bands."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.bar_thick_min_mm}}", "{{process.bar_thick_max_mm}}"] },
   { gauge = "calipers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] },
@@ -310,12 +310,12 @@ gauge_checks = [
 machine_kind = "other"
 title = "Top end T"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The blank upright on them, a sawn end up, gripped across its two wide faces (BK to the fixed jaw), the 1-1/4 width along the jaws, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "the bar's axis", y = "the bar's axis, +Y toward the fixed jaw (BK)", z = "the faced top end" }
-datum = "Program pn-pen-frame-01-top-end (`cam:pn_pen_frame`). The file starts with an `M6` for the end mill."
+datum = "Program pn-pen-frame-01-top-end."
 diagram = { file = "diagrams/top-end.svg", alt = "To scale, across the jaws: the blank upright on two 1 in parallels, a sawn end up, BK at the fixed jaw; the 1/2 in end mill on its second pass along the jaws, .020 off the sawn end." }
 envelope = { x_span_mm = ["{{process.blank_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_thick_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 44.45], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_thick_mm}}", along_jaws_mm = "{{process.blank_width_mm}}", part_height_mm = 44.45, parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -341,7 +341,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Bottom end B to the height"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the blank turned over: T down on both parallels, BK to the fixed jaw, the sawn end up."
@@ -378,7 +378,7 @@ instruction = "Over {{cad.top_face_height_max_in:.3dot}}: first, the end mill st
 machine_kind = "other"
 title = "Left face L"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in parallels against the jaws. The blank on edge on them, lying along the jaws, B to the LEFT, gripped across its two wide faces (BK to the fixed jaw), centred on the jaws; the edge up becomes the left face L. Tap it down onto both parallels while closing the vise. It stands {{process.blank_width_mm:in.3dot}} above the parallels, the lower {{process.upright_grip_mm:in.3dot}} in the jaws."
@@ -409,7 +409,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Right face to the width"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, the blank turned over on its edge: L down on both parallels, BK still to the fixed jaw, so T is now the LEFT end."
@@ -445,7 +445,7 @@ instruction = "Over {{cad.right_face_width_max_in:.3dot}}: first, the end mill s
 machine_kind = "other"
 title = "Back face"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/2 in parallels of the 6 in set, one against each jaw. The blank lying flat on them, BK up, gripped across its ends: B against the FIXED jaw, T against the moving jaw, L to the LEFT, centred on the jaws. Each parallel sits under an end, inside its .24 rail. Tap it down onto both parallels while closing the vise. Its top stands {{process.blank_thick_mm:in.3dot}} above the parallels, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
@@ -476,7 +476,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Front face to the depth; the window"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same 1-1/2 in parallels, under the ends only: the window falls between them, its walls .24 from each jaw, so each parallel clears the cutters by .11. The blank turned over end for end: BK down on both parallels, T against the FIXED jaw, B against the moving jaw, L to the LEFT, centred. Close the vise snug, not heavy: once the window is cut, the jaw force rides on the two .13 side rails. Tap it down onto both parallels while closing."
@@ -538,7 +538,7 @@ gauge_checks = [
 machine_kind = "other"
 title = "Bottom end: drill and tap the thumb-screw hole"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The frame upright on them, B up (T down), gripped across its front and back faces, the BACK face BK to the FIXED jaw, L to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise: the jaws grip the side rails and the top rail; the bottom rail stands above them."
@@ -580,7 +580,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still clamped: read the #43 drill's shank with the calipers and stand it shank-down in the hole. The calipers' outside jaws from L over the shank, less half the shank's Ø: the hole from L. The same from BK (it stands above the fixed jaw) over the shank: the hole from BK."
-inspection = "Hole from L {{cad.thumb_screw_tap_station_min_in:.3dot}}–{{cad.thumb_screw_tap_station_max_in:.3dot}}; from BK {{cad.thumb_screw_tap_depth_station_min_in:.3dot}}–{{cad.thumb_screw_tap_depth_station_max_in:.3dot}} (with the depth inside its band this keeps the thread's wall to each face at least {{process.tap_wall_min_mm:in.3dot}}, the drawing's WALL MIN). Outside either: the hole is drilled off its place: scrap it and make another from Setup 1."
+inspection = "Hole from L {{cad.thumb_screw_tap_station_min_in:.3dot}}–{{cad.thumb_screw_tap_station_max_in:.3dot}}; from BK {{cad.thumb_screw_tap_depth_station_min_in:.3dot}}–{{cad.thumb_screw_tap_depth_station_max_in:.3dot}} (with the depth inside its band this keeps the thread's wall to each face at least {{process.tap_wall_min_mm:in.3dot}}). Outside either: the hole is drilled off its place: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.thumb_screw_tap_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.thumb_screw_tap_depth_station_band_mm}}" },

@@ -137,7 +137,8 @@ ref = "cutoff-blade-p1"
 
 [[tools]]
 id = "pin-gauges"
-name = "Class ZZ minus pin gauges, .001 steps: .191 to .196 (Haas 09-0101)"
+# Haas 09-0101.
+name = "Class ZZ minus pin gauges, .001 steps: .191 to .196"
 ref = "pin-gauges-minus"
 
 [[tools]]
@@ -234,7 +235,7 @@ speed_kind = "spindle"
 tool = "drill-11"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{cad.run_mm}}" }
-instruction = "Feed the #11 drill in until its lips just touch the spot's rim; zero the tailstock quill scale. Drill in one steady feed until the scale reads {{cad.run_in:.2dot}}: its full diameter then runs through the spacer and past the parting line. The #11 drill is the bore (drawing: #11 DRILL THRU); drilled in the chucking that turned the outside in Op 30, it holds the drawing's .016 runout of the outside to the bore (not gauged)."
+instruction = "Feed the #11 drill in until its lips just touch the spot's rim; zero the tailstock quill scale. Drill in one steady feed until the scale reads {{cad.run_in:.2dot}}: its full diameter then runs through the spacer and past the parting line. The #11 drill finishes the bore in the same chucking that turned the outside in Op 30."
 diagram = { file = "diagrams/bar-drill.svg", alt = "The #11 drill from the tailstock through, past the parting line." }
 settings = "spacer-lathe-drill-11-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
