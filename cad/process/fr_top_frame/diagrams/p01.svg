@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale. Plan: rails 374.65 and crossbar 209.55 centred along the 158.67 jaws, Y0 the fixed jaw, CB 63.5 then two rails 38.1; at each end a 1-2-3 block lying flat, 50.8 along X by 76.2 across both rails, a jack screw on it under each rail 25.4 from its end. End view: parallels 12.7, pieces 50.8 tall, the 1/2 in end mill on the last level at 39.6875. -->
+  <!-- Generated hand picture, to scale. Plan: rails 374.65 and crossbar 209.55 centred along the 158.67 jaws, Y0 the fixed jaw, CB 63.5 then two rails 38.1; at each end a 1-2-3 block lying flat, 50.8 along X by 76.2 across both rails, a jack screw on it under each rail 25.4 from its end; the four 1/2 x 6 in parallels (152.4 x 3.175, dashed) centred along the jaws, one at each jaw and one under each joint, CB-R1 and R1-R2. End view: parallels 12.7, pieces 50.8 tall, the 1/2 in end mill on the last level at 39.6875. -->
   <rect class="paper" x="0" y="0" width="900" height="420"/>
   <text class="title" x="20" y="20">Setup 3, file 01: plan (left) and end view (right), to scale, 0.9 px/mm and 1.6 px/mm</text>
   <rect class="clamp" x="127.2" y="70.2" width="142.8" height="19.8"/>
@@ -43,6 +43,8 @@
   <circle class="leader-dot" cx="622.8" cy="233.2" r="2.0"/>
   <text class="label" x="620.0" y="116.0">cut away: down to 1.5625 above the parallels</text>
   <text class="label" x="591.3" y="362.0">parallels; Z0 their top</text>
-  <rect class="hidden" x="152.9" y="90.0" width="91.4" height="2.9" fill="none"/>
-  <rect class="hidden" x="152.9" y="212.9" width="91.4" height="2.9" fill="none"/>
+  <rect class="hidden" x="130.0" y="90.0" width="137.2" height="2.9" fill="none"/>
+  <rect class="hidden" x="130.0" y="145.8" width="137.2" height="2.9" fill="none"/>
+  <rect class="hidden" x="130.0" y="180.0" width="137.2" height="2.9" fill="none"/>
+  <rect class="hidden" x="130.0" y="212.9" width="137.2" height="2.9" fill="none"/>
 </svg>

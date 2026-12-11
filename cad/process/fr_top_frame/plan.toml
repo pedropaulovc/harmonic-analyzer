@@ -522,12 +522,8 @@ name = "48 in steel rule"
 ref = "steel-rule-48"
 [[tools]]
 id = "parallels-6"
-name = "Thin parallels, 6 in long, 1/2, 5/8 and 3/4 in pairs used (LittleMachineShop 1232)"
+name = "Thin parallels, 6 in long, 1/8 thick (LittleMachineShop 1232, two sets: four of each height); the 1/2 (all four), 5/8 and 3/4 in used"
 ref = "parallels-lms-1232"
-[[tools]]
-id = "parallels-4"
-name = "Parallels, 4 in long, 1/2 in pair used (LittleMachineShop 6745)"
-ref = "parallels-lms-6745"
 [[tools]]
 id = "straightedge"
 name = "Straightedge, 24 in, hardened steel, ground, .001 in (iGaging 36-024-KS)"
@@ -714,14 +710,14 @@ instruction = "Off the lathe: file the burrs off both ends' outer edges, no cham
 [[setups]]
 machine_kind = "other"
 title = "Vise: the rails' and crossbar's tops, to the pre-weld height (file 01)"
-uses = ["probe", "jack-screws", "blocks-123", "parallels-6", "parallels-4"]
+uses = ["probe", "jack-screws", "blocks-123", "parallels-6"]
 machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise square to X. On four 1/2 parallels: the 6 in pair at the jaws, under CB's and R2's outer edges, and the 4 in pair (the 1/2–1 in set) under the joints CB–R1 and R1–R2, so each bar stands on a parallel at both edges. From the fixed jaw: CB (2-1/2 across the jaws), then R1, R2 (1-1/2 across each), all 2 in high, centred along the jaws. At each end a 1-2-3 block lying flat across both rails' places (3 in along Y), and on it a jack screw under each rail 1 in in from its end, run up snug: the rails' undersides stand 3.39 above the table (the vise bed 2.89 and the parallels), past a jack screw's 3-3/8 alone; on the block's 1 in it reaches 3-1/4 to 4-3/8."
+holding = "Vise square to X. On the four 1/2 x 6 in parallels (both sets' 1/2 in pairs): one at each jaw, under CB's and R2's outer edges, and one under each joint, CB–R1 and R1–R2, so each bar stands on a parallel at both edges. From the fixed jaw: CB (2-1/2 across the jaws), then R1, R2 (1-1/2 across each), all 2 in high, centred along the jaws. At each end a 1-2-3 block lying flat across both rails' places (3 in along Y), and on it a jack screw under each rail 1 in in from its end, run up snug: the rails' undersides stand 3.39 above the table (the vise bed 2.89 and the parallels), past a jack screw's 3-3/8 alone; on the block's 1 in it reaches 3-1/4 to 4-3/8."
 zero = { offset = "`G54`", x = "midway between R1's ends", y = "the fixed jaw's face, +Y away from you", z = "the parallels' top" }
 datum = "fr-top-frame-01."
-diagram = { file = "diagrams/p01.svg", alt = "File 01, to scale: from above, the crossbar against the fixed jaw and the two rails beside it, centred along the jaws; at each end a 1-2-3 block (dashed) with a jack screw on it under each rail; the 1/2 in end mill's zigzag rows across all three. Beside it, the end view on the parallels: the top cut to 1.5625 above the parallels." }
+diagram = { file = "diagrams/p01.svg", alt = "File 01, to scale: from above, the crossbar against the fixed jaw and the two rails beside it, centred along the jaws, the four 1/2 x 6 in parallels (dashed) under them, one at each jaw and one under each joint; at each end a 1-2-3 block (dashed) with a jack screw on it under each rail; the 1/2 in end mill's zigzag rows across all three. Beside it, the end view on the parallels: the top cut to 1.5625 above the parallels." }
 envelope = { x_span_mm = ["{{process.rail_blank_length_mm}}", 12.7, 5.08], y_span_mm = [139.7, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.preweld_height_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 139.7, along_jaws_mm = "{{process.rail_blank_length_mm}}", part_height_mm = "{{process.bar_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [107.99, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 # The rails between the jack screws 1 in in from their ends; the crossbar

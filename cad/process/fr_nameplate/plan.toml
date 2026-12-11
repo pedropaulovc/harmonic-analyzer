@@ -166,7 +166,7 @@ plunge_feed_mm_min = 34.29
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
-parallel_height_mm = 25.4        # 1 in parallels (shop-equipment fixtures.parallels-lms-6745).
+parallel_height_mm = 25.4        # 1 in x 6 in parallels (shop-equipment fixtures.parallels-lms-1232).
 # The jaw tops above the plate top: jaw height - parallels - plate (recomputed).
 jaw_top_over_plate_mm = 6.8453
 # The collet's nose over the jaw tops with the tip at the cut, at the least
