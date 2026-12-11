@@ -135,8 +135,9 @@ feed = "7 in/min"
 # UF endmill feed table, row Mild steel (.2-.3 C): 0.002-0.008 in/tooth, stated
 # for 1/2 to 1-1/2 in cutters; AUTHOR'S CHOICE below 1/2 in, half the UF low
 # end, 0.001 in = 0.0254 mm/tooth.
+# LMS 6784 set.
 [tools.rocker-profile-cutter]
-description = "HSS 4-flute end mill from the LMS 6784 set"
+description = "HSS 4-flute end mill"
 
 [settings.rocker-profile-hss-low-carbon-steel]
 tool = "rocker-profile-cutter"
@@ -176,7 +177,7 @@ flute_length_mm = 69.85  # ASME B94.11M jobber, 2-3/4 in (owner 2026-12-09: LMS 
 description = "5/16-18 UNC plug tap; T-handle wrench"
 tap_drill_mm = 6.5278
 [tools.block-em-3-8]
-description = "3/8 in centre-cutting 2-flute end mill (LMS 6784 set)"
+description = "3/8 in centre-cutting 2-flute end mill"
 diameter_mm = 9.525
 # LOC .50 in: stub-length floor (typical catalogue: stub 1/2, regular 3/4);
 # LMS 6784 page states no LOC; owner ruling 2026-11-16.
@@ -287,8 +288,8 @@ flute_length_mm = 73.025  # ASME B94.11M jobber, 2-7/8 in
 description = ".0775 in HSS chucking reamer"
 diameter_mm = 1.9685
 flute_length_mm = 19.05  # McMaster 8803A168 (Alvord-Polk 10099) / ASME B94.2, 3/4 in flute
-[tools.tap-1-72-plug]  # Tap coverage #1-72 UNF
-description = "#1-72 UNF plug hand tap (OSG 1010700)"
+[tools.tap-1-72-plug]  # Tap coverage #1-72 UNF; OSG 1010700
+description = "#1-72 UNF plug hand tap"
 short = "#1-72 tap"
 tap_drill_mm = 1.5875  # 1/16 (.0625 in, tools.drill-1-16), ~58% thread: MHA-CH-07's Ø.060 +.004/0 crown hole excludes the usual #53 (.0595).
 
@@ -300,7 +301,7 @@ tap_drill_mm = 1.5875  # 1/16 (.0625 in, tools.drill-1-16), ~58% thread: MHA-CH-
 # owner 2026-11-24: its 1 in step, friction drive, not keyed). diameter_mm:
 # its 2-3/4 in × 25.4.
 [tools.slitting-saw-2-75-064]
-description = "HSS slitting saw, 2-3/4 in diameter, .064 in thick, 72 teeth (McMaster 3062A21)"
+description = "HSS slitting saw, 2-3/4 in diameter, .064 in thick, 72 teeth"
 short = "slitting saw"
 diameter_mm = 69.85
 

@@ -378,15 +378,15 @@ feed = "2.8 in/min"
 # Setup 3's workholding (design F's .150 base step is under the shop's
 # least vise grip): ownership and the making are cad/config/shop-equipment/
 # fixtures.toml, same key.
-[tools.pd-transgear-disc-hub-flange-mandrel]  # inventory fixtures.pd-transgear-disc-hub-flange-mandrel
-description = "Shop-made flange mandrel for MHA-PD-17: a 1/2 in round body with a pilot on its seat face fitted to the hub's bore (about Ø.3135), tapped #8-32, with an #8-32 socket head cap screw and a brass #10 washer, Ø.438 O.D. (McMaster 92916A480), to clamp the hub down"
+[tools.pd-transgear-disc-hub-flange-mandrel]  # inventory fixtures.pd-transgear-disc-hub-flange-mandrel; washer McMaster 92916A480
+description = "Shop-made flange mandrel for MHA-PD-17: a 1/2 in round body with a pilot on its seat face fitted to the hub's bore (about Ø.3135), tapped #8-32, with an #8-32 socket head cap screw and a brass #10 washer, Ø.438 O.D., to clamp the hub down"
 short = "flange mandrel"
 # The owned Kyocera 1800.0625.200 1/16 in (.0625) 4-flute carbide square end
 # mill, .200 in of flutes, 1/8 in shank, 1-1/2 in OAL, 30° helix
 # (cad/config/shop-equipment/tools-cutting.toml
 # tools.endmill-kyocera-1800-1-16, on hand, #3739).
 [tools.endmill-kyocera-1800-1-16]
-description = "1/16 in (.0625) 4-flute carbide square end mill, .200 in LOC, 1-1/2 in OAL, 1/8 in shank (Kyocera 1800.0625.200)"
+description = "1/16 in (.0625) 4-flute carbide square end mill, .200 in LOC, 1-1/2 in OAL, 1/8 in shank"
 short = "1/16 end mill"
 diameter_mm = 1.5875
 flute_length_mm = 5.08
@@ -466,8 +466,8 @@ description = "C36000 free-machining brass (360-H02, extruded), flat bar, 1/8 x 
 description = "C36000 free-machining brass (360-H02, extruded), round bar, 1-1/8 in"
 [stock.c360-round-5-8]
 description = "C36000 free-machining brass (360-H02, extruded), round bar, 5/8 in"
-[stock.sdp-rack-a-1b12-y324]
-description = "Brass gear rack, 32 DP 20° PA, 3/16 x 3/16 in, 48 in, commercial (SDP/SI A 1B12-Y324)"
+[stock.sdp-rack-a-1b12-y324]  # SDP/SI A 1B12-Y324
+description = "Brass gear rack, 32 DP 20° PA, 3/16 x 3/16 in, 48 in, commercial"
 
 # MHA-PD-02 platen (cnc/flat-b-pd-platen)
 # Plan: cad/process/pd_platen/plan.toml. Material key platen-c360: the C360
@@ -558,8 +558,8 @@ material = "c260-h02"
 fluid = "drill"
 rpm = 2800
 feed = "2.8 in/min"
-[stock.c260-sheet-032-6x6]
-description = "260 brass, ultra-formable, sheet, .032 x 6 x 6 in (McMaster-Carr 8956K425)"
+[stock.c260-sheet-032-6x6]  # McMaster-Carr 8956K425
+description = "260 brass, ultra-formable, sheet, .032 x 6 x 6 in"
 
 # --- MHA-PD-09 removable wheels (cad/process/pd_transgear_removable/plan.toml)
 # The three bought McMaster ANSI #25 plain-bore sprockets (6793K4, 6793K11,

@@ -157,7 +157,6 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
 _STANDING_FINDER = "names the radius the plans in KEEP_EDGE_FINDER print"
 KEEP_STANDING_FINDER: dict[str, str] = {
     "Edge finder radius": _STANDING_FINDER,
-    ".1000: half its .200 tip (tools.edge-finder).": _STANDING_FINDER,
 }
 
 
