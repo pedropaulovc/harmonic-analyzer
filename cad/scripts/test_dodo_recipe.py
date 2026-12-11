@@ -3789,7 +3789,13 @@ def test_check_gates_depend_on_everything_they_execute():
     """
     dodo = _load_dodo()
     gaps: dict[str, list[str]] = {}
-    for task in dodo.task_check():
+    all_checks = (
+        *dodo.task_check(),
+        dodo.task_check_features_bound(),
+        *(dodo.task_machinist_review() or ()),
+    )
+    for task in all_checks:
+        label = task.get("name") or task["basename"].removeprefix("check:")
         if task["actions"][0][0] is dodo._render_machinist_review_fitup:
             # Renders in-process and runs every time: its output, not its
             # code, keys the review it feeds (test_machinist_review_leaf).
@@ -3799,13 +3805,13 @@ def test_check_gates_depend_on_everything_they_execute():
             # test_machinist_review_leaf pins its complete local-import closure
             # and runtime-read rubric/exception inputs separately.
             assert set(dodo._machinist_review_file_deps(
-                task["name"].split(":", 1)[1]
+                label.split(":", 1)[1]
             )) <= set(task["file_dep"])
             continue
         declared = {str(Path(dep).resolve()) for dep in task["file_dep"]}
         command = task["actions"][0][1][0]
         entries = [Path(arg) for arg in command if str(arg).endswith(".py")]
-        assert entries, f"check:{task['name']} runs no .py entry point: {command}"
+        assert entries, f"check:{label} runs no .py entry point: {command}"
         executed = {
             path
             for entry in entries
@@ -3817,7 +3823,7 @@ def test_check_gates_depend_on_everything_they_execute():
         }
         missing = sorted(executed - declared)
         if missing:
-            gaps[task["name"]] = [
+            gaps[label] = [
                 str(Path(path).relative_to(REPO_ROOT)) for path in missing
             ]
     assert not gaps, "check:* gates execute undeclared inputs (stale-green): " + "; ".join(
@@ -4048,7 +4054,7 @@ def test_every_subprocess_launch_names_a_task_the_guard_can_map():
     """Every task action that launches a subprocess under a display label passes
     its doit task, so none can reach the guard's refusal at run time."""
     dodo = _load_dodo()
-    for task in dodo.task_check():
+    for task in (*dodo.task_check(), dodo.task_check_features_bound()):
         for action, args in task["actions"]:
             if action is dodo._run_stamped:
                 dodo._fastener_rows_env(args[3])  # raises on an unmappable task
@@ -5747,3 +5753,78 @@ def test_doit_single_mode_runs_all_explicitly_selected_tasks(tmp_path, flag):
     rc_group = DoitMain(ModuleTaskLoader(namespace)).run([flag, "prechips"])
     assert rc_group == 0
     assert ran == ["first", "second", "third"]
+
+
+def test_check_group_closure_has_no_com_tasks():
+    """``doit check`` must stay strictly SolidWorks-free (#1389).
+
+    No task in the default ``check`` group may reach any COM task (``part:``,
+    ``assembly:``, ``drawing:``, ``verify_soundness:``, ``verify:``,
+    ``preflight``, ``export``, ``package:``) through transitive ``task_dep``,
+    ``setup_tasks``, or ``file_dep`` -> producing-task edges. COM-reaching
+    checks (``check:features_bound`` and ``check:machinist_review:<stem>``)
+    remain standalone tasks wired into ``release`` / ``build``.
+    """
+    from doit.loader import load_tasks
+
+    dodo = _load_dodo()
+    tasks = {task.name: task for task in load_tasks(dict(vars(dodo)), allow_delayed=True)}
+    owners = {target: task.name for task in tasks.values() for target in task.targets}
+
+    com_prefixes = (
+        "part:",
+        "assembly:",
+        "drawing:",
+        "verify_soundness:",
+        "verify:",
+        "package:",
+    )
+    com_exact = {"export", "preflight"}
+
+    def is_com_task(name: str) -> bool:
+        return name in com_exact or name.startswith(com_prefixes)
+
+    def closure(root: str) -> set[str]:
+        seen: set[str] = set()
+        todo = [root]
+        while todo:
+            name = todo.pop()
+            if name in seen:
+                continue
+            seen.add(name)
+            task = tasks[name]
+            todo.extend(task.task_dep)
+            todo.extend(task.setup_tasks)
+            todo.extend(owners[path] for path in task.file_dep if path in owners)
+        return seen
+
+    check_members = set(tasks["check"].task_dep)
+    expected_offline = {f"check:{name}" for name in dodo._CHECK_NAMES}
+    assert expected_offline <= check_members
+
+    offenders = {
+        member: sorted(name for name in closure(member) if is_com_task(name))
+        for member in sorted(check_members)
+    }
+    offenders = {member: com for member, com in offenders.items() if com}
+    assert not offenders, (
+        "default `check` group reaches COM tasks: "
+        + "; ".join(
+            f"{member} -> {len(com)} ({', '.join(com[:3])})"
+            for member, com in offenders.items()
+        )
+    )
+
+    assert "check:features_bound" in tasks
+    assert tasks["check:features_bound"].subtask_of is None
+    assert "check:features_bound" not in check_members
+    assert "check:features_bound" in tasks["release"].task_dep
+
+    reviewed = {f"check:machinist_review:{stem}" for stem, _mode in dodo._reviewed_drawings()}
+    assert reviewed
+    for name in sorted(reviewed):
+        assert name in tasks
+        assert tasks[name].subtask_of is None
+        assert name not in check_members
+        assert name in tasks["build"].task_dep
+        assert name in tasks["release"].task_dep

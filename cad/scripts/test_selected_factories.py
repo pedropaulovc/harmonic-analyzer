@@ -271,7 +271,7 @@ def _replay_ordinary_definitions(dodo, ordinary, definitions, monkeypatch):
         return definitions[f"{family}:{subname}"]
     monkeypatch.setattr(dodo, "_canonical_subtask_definition", subtask)
     for name, task in ordinary.tasks.items():
-        if task.subtask_of is not None or task.has_subtask:
+        if task.subtask_of is not None or task.has_subtask or ":" in name:
             continue
         creator = getattr(dodo, f"task_{name}")
 

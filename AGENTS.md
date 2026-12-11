@@ -555,12 +555,13 @@ and otherwise it fails fast naming the farm run.
 | `package:features` | no (aggregator) | no | — (its leaves are) | yes |
 | `package:manifest:<stem>` (binds declarations into `features.toml`), `package:manifest` | **no** | no | no (submitter-side) | **yes** (`package:features:<stem>`) |
 | `verify:soundness` | no (aggregator) | no | — (its leaves are) | yes |
-| `check:math`, `check:config`, `check:graph`, `check:undefined_names`, `check:nameplate`, `check:numerals`, `check:recipe`, `check:cache`, `check:partiso`, `check:inert`, `check:budget` | **no** | no (parallel) | no (runs locally) | no |
-| `check:verify_telemetry` | **no** | no (opt-in; NOT in build/release) | no | no |
-| `check:machinist_review:<stem>` (one cached aggregate per drawing; opt-in enforcement) | **no** | no (parallel) | no (submitter-only) | **yes** (`drawing:<stem>` and its model) |
+| `check` (SolidWorks-free group: every offline `check:*` below, excluding `check:features_bound` and `check:machinist_review:<stem>`) | **no** | no (parallel) | no (runs locally) | no |
+| `check:math`, `check:config`, `check:graph`, `check:undefined_names`, `check:nameplate`, `check:numerals`, `check:recipe`, `check:cache`, `check:telemetry`, `check:watchdog`, `check:flagonly`, `check:partiso`, `check:inert`, `check:budget` | **no** | no (parallel) | no (runs locally) | no |
+| `check:verify_telemetry` | **no** | no (opt-in; NOT in build/release; inside `check`) | no | no |
+| `check:machinist_review:<stem>` (standalone, outside `check`; one cached aggregate per drawing; opt-in enforcement) | **no** | no (parallel) | no (submitter-only) | **yes** (`drawing:<stem>` and its model) |
 | `prechips:<stem>` (enrolled process travelers; in `build` and `release`, NOT in `build_bare`) | **no** (latest PyPI prechips via `uv tool run`; headless Edge/Chrome prints the hobby PDF) | no (parallel; needs its own scoped `features.toml`) | no (submitter-only) | **yes** (`package:features:<stem>`) |
 | `cam:<stem>` (enrolled NC programs; in `build` and `release`, NOT in `build_bare`) | **no** (needs FreeCAD 26.3+: `$HARMONIC_FREECAD` or a discovered `freecadcmd`; fails loud without it) | no (needs its own scoped `features.toml`) | no (submitter-only; no worker has FreeCAD) | **yes** (`package:features:<stem>`) |
-| `check:features_bound` | **no** | no (release only; validates scoped face refs and identical full STEP copy) | no | **yes** (`export`, every `package:features:<stem>` and the parts behind them) |
+| `check:features_bound` (standalone, outside `check`) | **no** | no (release only; validates scoped face refs and identical full STEP copy) | no | **yes** (`export`, every `package:features:<stem>` and the parts behind them) |
 | `gallery` | **no** (Blender + GPU) | no | no (submitter-only; no worker has Blender) | **yes** (`export`) |
 | `cache_status` | **no** | no (diagnostic) | no | no |
 | `build` (default), `build_bare`, `release` | meta | — | no (`release` publishes) | yes |
