@@ -22,7 +22,7 @@
 title = "Round Cutting Arbor Collar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel round, 3/8 in, outside diameter as supplied (drawing: low-carbon steel, e.g. 12L14 CF)"
+material = "1018 cold-finished steel round, 3/8 in, outside diameter as supplied"
 stock = "Ø{{process.stock_dia_in:.3dot}} bar, for {{process.quantity}} collar: saw a {{process.bar_length_in:g}} in piece off for the lathe; the collar takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["1018-round-3-8"]

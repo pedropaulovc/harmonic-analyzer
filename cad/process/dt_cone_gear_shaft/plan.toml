@@ -83,7 +83,7 @@
 title = "Cone Gear Shaft"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 5/8 in round (drawing: {{cad.material_name}})"
+material = "1018 cold-finished steel, 5/8 in round"
 stock = "Qty {{process.quantity:g}}. 5/8 in 1018 cold-finished round, 48 in bar: one {{process.blank_length_in:.2dot}} in piece."
 shop = "../shop"
 stock_refs = ["1018-round-5-8"]
@@ -99,7 +99,6 @@ rows = [
   ["Make first", "MHA-DT-05 (Setup 5 turns the journal to its cone bore), every MHA-DT-03 gear and MHA-DT-07 (Setup 3 turns the lands to their bores), and the key MHA-DT-VN-71 (Setups 6 and 7 try it)."],
   ["Ends", "End T is the tip's end, faced in Setup 2. Setup 3 cuts every station from it; its .15 stub and the stub at the journal's end carry the centre holes and are cut off."],
   ["Collar", "The collar's O.D. is the bar as supplied: never cut it, and grip nothing on it after Setup 3."],
-  ["Notes", "Note 1, note 2: the drawing's numbered notes."],
 ]
 
 [cad]
@@ -554,7 +553,7 @@ instruction = "Finish land 2 and the stub from Z0 to Z-{{process.rough_step_z_in
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.land_1_rough_mm}}"
-inspection = "Land 2 mikes B24 less {{cad.land_2_diametral_clearance_min_in:.4dot}}–{{cad.land_2_diametral_clearance_max_in:.4dot}}, and the 24T slides on (drawing note 2). Tight: another .0002 a side. Under: scrap the piece; saw another (Setup 1)."
+inspection = "Land 2 mikes B24 less {{cad.land_2_diametral_clearance_min_in:.4dot}}–{{cad.land_2_diametral_clearance_max_in:.4dot}}, and the 24T slides on. Tight: another .0002 a side. Under: scrap the piece; saw another (Setup 1)."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.land_2_diametral_clearance_band_mm}}" }]
 
 [[setups.operations]]
@@ -591,7 +590,7 @@ instruction = "Follow rest off: bring land 1's remaining stretch beside the coll
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.land_1_rough_mm}}"
-inspection = "Every gear slides along land 1 to its roughed end with no shake (drawing note 1). One tight: another .0002 a side. One shakes: scrap the piece; saw another (Setup 1). Mike land 1 and write it down: L1 (Setup 6 uses it)."
+inspection = "Every gear slides along land 1 to its roughed end with no shake. One tight: another .0002 a side. One shakes: scrap the piece; saw another (Setup 1). Mike land 1 and write it down: L1 (Setup 6 uses it)."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -799,12 +798,12 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "CNC mill: the keyseat"
 uses = ["probe", "loupe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in parallel (1/8 in thick, 6 in long) on edge, centred between the jaws and along them, its ends about 1/8 in inside the jaws' sides; the shaft on it along the jaws, the journal to the LEFT, the collar outside the jaws' left side with its tip-side face 1/16 in from it (rule), clear of the parallel's end. The jaws grip land 1 along its whole length; tap it down onto the parallel while closing. Land 1's top stands {{process.jaw_top_over_land_mm:in.3dot}} under the jaw tops: the cutter works down between the jaw faces."
 zero = { offset = "`G54`", x = "the collar's tip-side face, +X toward the tip", y = "the shaft's axis, +Y toward the fixed jaw", z = "land 1's top over the axis" }
-datum = "Program dt-cone-gear-shaft-01-keyseat (`cam:dt_cone_gear_shaft`). The file opens with `M6 T1`: the end mill goes in there."
+datum = "Program dt-cone-gear-shaft-01-keyseat."
 diagram = { file = "diagrams/keyseat.svg", alt = "dt-cone-gear-shaft-01-keyseat T1, to scale: from above, the shaft between the vise jaws, the collar outside their left side, the 1/16 end mill in the keyseat; from the front, the shaft on the 1 in parallel under the jaw tops." }
 envelope = { x_span_mm = ["{{cad.envelope_z_mm}}", 0.0], y_span_mm = ["{{cad.envelope_y_mm}}", 0.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 8.4582], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.land_1_dia_ref_mm}}", along_jaws_mm = "{{process.shaft_length_mm}}", part_height_mm = "{{cad.land_1_dia_ref_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.front_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -847,7 +846,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Spindle stopped, raised clear: blow the chips out and slide the key MHA-DT-VN-71 into the keyseat by the fingers, its chamfered edges down, along its whole length."
-inspection = "The key slides in the keyseat (drawing note 1). Tight at one place: a chip or burr; clear it and try again. Tight along its length: run the file again with the other end of the end mill. Then unclamp."
+inspection = "The key slides in the keyseat. Tight at one place: a chip or burr; clear it and try again. Tight along its length: run the file again with the other end of the end mill. Then unclamp."
 gauge_checks = "other"
 
 [[setups]]
@@ -880,8 +879,8 @@ instruction = "If the tip reads long: chuck the shaft as Setup 4's Holding says,
 
 [[setups.operations]]
 instruction = "Mike the key's height K. Seat it in the keyseat by the fingers, chamfered edges down: it lies flat on the floor, no rock. Hold it there and mike over it and land 1's far side: R. S = R − K."
-inspection = "S {{process.s_min_in:.3dot}}–{{process.s_max_in:.3dot}} (the drawing's {{cad.keyseat_s_min_in:.3dot}}–{{cad.keyseat_s_max_in:.3dot}}). The key rocks: the floor's corners ride its chamfers; scrap. S out of band: scrap; make another from Setup 1."
+inspection = "S {{process.s_min_in:.3dot}}–{{process.s_max_in:.3dot}}. The key rocks: the floor's corners ride its chamfers; scrap. S out of band: scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.keyseat_s_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Wipe the shaft with {{fluid.finish}} (FINISH: oiled) and bag it with its key."
+instruction = "Wipe the shaft with {{fluid.finish}} and bag it with its key."

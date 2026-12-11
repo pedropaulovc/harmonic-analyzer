@@ -67,7 +67,7 @@
 title = "Crank arm"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 5/16 x 1 in flat (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 5/16 x 1 in flat"
 stock = "{{process.blank_thickness_in:fraction}} x {{process.blank_width_in:.0f}} in flat bar, the 12 in length: one {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in blank and a 1.25 in spacer."
 shop = "../shop"
 stock_refs = ["1018-flat-5-16x1-12in"]
@@ -82,8 +82,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["As supplied", "Width and thickness are the bar's, as supplied (drawing note 1): no face or edge is machined."],
-  ["Not made here", "The seam (5/32 drill .17 deep, drawing note 3) is drilled at assembly, not here."],
+  ["As supplied", "Width and thickness are the bar's, as supplied: no face or edge is machined."],
+  ["Not made here", "The seam (5/32 drill .17 deep) is drilled at assembly, not here."],
 ]
 
 [cad]
@@ -327,7 +327,7 @@ gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_mi
 
 [[setups.operations]]
 instruction = "Mic the blank's thickness at both ends and the middle, and its width at the middle. Pick the better wide face as the OUTBOARD face and the straighter edge as the TOP edge; mark O on the outboard face and T on the top edge with marking fluid at the blank's left end (the hub end): O up, T away from you."
-inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width .996–1.004: the bar as supplied (drawing note 1), this traveler's incoming-stock gate. Outside either: the bar is not the drawing's; make no arm from it, saw the blank from another length of bar and mike it here again. Note the readings in the logbook."
+inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width .996–1.004: the bar as supplied, this traveler's incoming-stock gate. Outside either: make no arm from it, saw the blank from another length of bar and mike it here again. Note the readings in the logbook."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
   { gauge = "micrometers", band_mm = [25.2984, 25.5016] },
@@ -337,7 +337,7 @@ gauge_checks = [
 machine_kind = "other"
 title = "Hub end: seat, round, anchor hole and mark spot"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in pair of one 6 in parallel set on the bed of the 6 in PM vise, one against each jaw, their left ends a little right of the jaws' left end faces, so the seat and the anchor hole break through into air; they reach {{process.parallel_length_mm:in.2f}} along the jaws, past the jaws' right ends. The blank on them, O face up, the T edge against the fixed jaw, its hub end (marked) overhanging the jaws' left ends. The spacer on the parallels at the jaws' RIGHT ends, same way up, so the jaws close square on it and on the blank. The jaws stand {{process.jaw_top_mm:in.3dot}} above the O face."
@@ -399,7 +399,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Blow out the chips. Seat: telescoping gauge and micrometer across it at two places 90° apart, mid-thickness. Write both readings on a tag wired to the arm (the pivot-station check uses them); MHA-DT-31's seat is later turned to this arm by trial (drawing note 2), so the arm goes with it to the lathe."
+instruction = "Blow out the chips. Seat: telescoping gauge and micrometer across it at two places 90° apart, mid-thickness. Write both readings on a tag wired to the arm (the pivot-station check uses them); MHA-DT-31's seat is later turned to this arm by trial, so the arm goes with it to the lathe."
 # A tight seat is cut again in the same hold (owner ruling 2026-11-29,
 # failure actions): the file's helix again is a spring pass; over is scrap.
 inspection = "Seat Ø{{cad.hub_seat_dia_min_in:.3dot}}–{{cad.hub_seat_dia_max_in:.3dot}}, both readings. Under: still clamped, run dt-crank-arm-01-hub-end again to its `M6 T2` and Reset there (a spring pass round the seat; the round cuts air); gauge again. Over, or still under: scrap the blank and make another from Setup 1."
@@ -429,7 +429,7 @@ feed = "by hand, T-handle tap wrench"
 machine_kind = "other"
 title = "Handle end: round, pivot hole, countersink and tap"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the arm turned end for end about the vertical: O face still up, the T edge now against the MOVING jaw (the bottom edge on the fixed jaw), the handle end to the LEFT. The jaws' left end faces {{process.handle_jaw_end_min_mm:in.2f}}–{{process.handle_jaw_end_max_mm:in.2f}} from the hub end's tip (steel rule along the bar from the tip to the jaws' left end face): the seat and the anchor hole in the jaws, the handle end overhanging. The parallels slid left, their left ends now level with the jaws' left end faces (0–.03 right of them), their right ends about .25 short of the jaws' right ends; the spacer on the parallels again, its right end level with theirs. Tap the arm and the spacer down on both parallels and tighten."
@@ -559,7 +559,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Countersink: the arm on the surface plate, O face up. Zero the height gauge on the O face beside the pivot hole. Stand the .118 minus pin end-down in the countersink and read its top; less the pin's miked length, that is where the pin's end sits (90° cone: (rim − pin)/2 below the face)."
-inspection = "The pin's end at most (.122 − pin)/2 below the O face: .0020 with a .1180 pin, .0021 with a .1178 pin (rim at most Ø{{cad.pivot_tap_countersink_dia_max_in:.3dot}}). Lower: scrap the arm (the drawing's MAX, cut away) and make another from Setup 1."
+inspection = "The pin's end at most (.122 − pin)/2 below the O face: .0020 with a .1180 pin, .0021 with a .1178 pin (rim at most Ø{{cad.pivot_tap_countersink_dia_max_in:.3dot}}). Lower: scrap the arm and make another from Setup 1."
 gauge_checks = [
   { gauge = "pin-gauges-minus", band_mm = ["{{cad.pivot_tap_dia_mm}}", "{{cad.pivot_tap_countersink_dia_max_mm}}"] },
   { gauge = "height-gauge", band_mm = ["{{cad.pivot_tap_dia_mm}}", "{{cad.pivot_tap_countersink_dia_max_mm}}"] },

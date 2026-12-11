@@ -116,7 +116,7 @@
 title = "Cone tip block"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 1/2 × 2-1/4 in flat (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 1/2 × 2-1/4 in flat"
 stock = "{{process.bar_thickness_in:fraction}} × {{process.blank_y_in:fraction}} in flat bar; two strips {{process.strip_min_mm:in.2dot}}–{{process.strip_max_mm:in.2dot}} in wide sawn off its end: {{process.quantity:d}} part and the Setup 10 vise spacer."
 shop = "../shop"
 stock_refs = ["1018-flat-1-2x2-1-4"]
@@ -134,7 +134,7 @@ title = "This job"
 rows = [
   ["Finished", "Finished {{cad.top_face_height_min_in:.2dot}}–{{cad.top_face_height_max_in:.2dot}} high (SEAT to TOP), {{cad.west_face_width_min_in:.2dot}}–{{cad.west_face_width_max_in:.2dot}} wide (E to W), {{cad.south_face_depth_min_in:.2dot}}–{{cad.south_face_depth_max_in:.2dot}} deep (N to S)."],
   ["Halves", "The slit (Setup 10) splits the TOP end into the E half and the W half; the pinch hole runs through both."],
-  ["Not made here", "The {{cad.dowel_hole_drill}} drilled dowel hole (drawing NOTE 1) is drilled through MHA-DT-20 at assembly (MHA-DT-00 step 3), not here."],
+  ["Not made here", "The {{cad.dowel_hole_drill}} drilled dowel hole is drilled through MHA-DT-20 at assembly (MHA-DT-00 step 3), not here."],
   ["Waits", "Setup 8 waits for H, the measured MHA-DT-05 axis height."],
 ]
 
@@ -474,7 +474,7 @@ adjuster_wrench_reach_max_mm = 198.12
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill"  # Haas 03-0060
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "spot"
@@ -506,7 +506,7 @@ name = "2-3/4 in × .064 HSS slitting saw, 72 teeth, 1 in hole"
 ref = "slitting-saw-2-75-064"
 [[tools]]
 id = "arbor"
-name = "R8 stepped saw arbor, owned: 1 in pilot step, Ø1.25 × .50 cap, M8 × 1.25 countersunk hex socket screw, 5 mm key"
+name = "R8 stepped saw arbor: 1 in pilot step, Ø1.25 × .50 cap, M8 × 1.25 countersunk hex socket screw, 5 mm key"
 ref = "saw-arbor-r8-stepped"
 [[tools]]
 id = "tap-4-40"
@@ -640,12 +640,12 @@ instruction = "File the burr off both sawn faces and the edges of each strip. Wi
 machine_kind = "other"
 title = "S to the depth"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/2 in parallels of the 6 in set, one against each jaw. The strip lying flat on them, N down, its 2-1/4 length across the jaws: gripped on the bar's two cold-finished edges, SEAT against the FIXED jaw; E to the LEFT, centred along the jaws. Tap it down onto both parallels while closing the vise; the lower {{process.lying_grip_mm:in.3dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "face E (left)", y = "the fixed jaw's face (SEAT), +Y toward the fixed jaw", z = "the parallels' top (N)" }
-datum = "Program dt-cone-tip-block-01-depth. Z0 is set from the thickness read. The file starts with an `M6` for the end mill."
+datum = "Program dt-cone-tip-block-01-depth. Z0 is set from the thickness read."
 diagram = { file = "diagrams/depth.svg", alt = "Across the jaws from the right end, 5 px/mm: the strip lying N down on the 1-1/2 in parallels, gripped on the bar's edges, SEAT at the fixed jaw; the 1/2 in end mill on its first level, on the pass over the strip's middle, running into the page: the face up becomes S." }
 envelope = { x_span_mm = ["{{process.strip_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_target_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_width_max_mm}}", along_jaws_mm = "{{process.strip_max_mm}}", part_height_mm = "{{process.bar_thickness_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_strip_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -663,7 +663,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-01-depth (`M6 T1`, 1/2 in end mill Haas 03-0060 in Weldon holder, {{process.half_mill_projection_mm:in.2f}} in out; set 2800): face to Z {{process.depth_target_mm:in.4dot}} in equal levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.bar_thickness_max_mm:in.3dot}}. Unclamp; mark S; mic N to S at all four corners and the middle; write the middle reading on S."
+instruction = "Run dt-cone-tip-block-01-depth (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2f}} in out; set 2800): face to Z {{process.depth_target_mm:in.4dot}} in equal levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.bar_thickness_max_mm:in.3dot}}. Unclamp; mark S; mic N to S at all four corners and the middle; write the middle reading on S."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 inspection = "Depth {{cad.south_face_depth_min_in:.3dot}}–{{cad.south_face_depth_max_in:.3dot}}, N to S, miked at all four corners.\nStop: Over {{cad.south_face_depth_max_in:.3dot}}: wipe N and parallels clean, re-probe with the new reading and rerun. Under {{cad.south_face_depth_min_in:.3dot}}: scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.south_face_depth_band_mm}}" }]
@@ -680,7 +680,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "E skim"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/8 in parallels of the 6 in set, one against each jaw. The strip on edge on them, the unmarked sawn face down and E up, gripped on N and S: N (as bought) against the FIXED jaw; the unmarked bar edge (TOP to be) to the LEFT, SEAT to the right, centred along the jaws. Tap it down onto both parallels while closing the vise."
@@ -712,7 +712,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "TOP skim"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1/2 in parallels of the 6 in set, one against each jaw. The strip upright on them, SEAT down, the unmarked bar edge up (it becomes TOP), gripped on N and S: N against the FIXED jaw; the unmarked sawn face W to the LEFT, E to the right, centred along the jaws. Tap it down onto both parallels while closing the vise. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
@@ -744,7 +744,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "SEAT to the height; the foot hole"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same 1/2 in parallels. The strip upright on them, TOP down, SEAT up, gripped on N and S: N against the FIXED jaw; E to the LEFT, centred. Tap it down onto both parallels while closing the vise. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
@@ -854,7 +854,7 @@ instruction = "Unclamp; SEAT's burrs filed along its edges, never across the fac
 machine_kind = "other"
 title = "W to the width; the pinch hole"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/2 in parallels of the 6 in set, one hard against each jaw. The block on edge on them, E down, W up, gripped on N and S: N against the FIXED jaw; SEAT to the LEFT, centred along the jaws. Tap it down onto both parallels while closing the vise. The parallels are {{process.parallel_thickness_mm:in.3dot}} thick: the pinch hole exits E in the gap between the two, {{process.pinch_stack_clear_min_mm:in.3dot}} or more clear of each."
@@ -947,7 +947,7 @@ instruction = "Unclamp; scrape the pinch hole's mouth on W flush. Mark the face 
 machine_kind = "other"
 title = "Tap the pinch hole from E"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The block turned end over end: W down, E up, N still against the FIXED jaw; SEAT now to the RIGHT, centred. Tap it down onto both parallels while closing the vise."
@@ -991,7 +991,7 @@ instruction = "Unclamp; scrape the pinch hole's mouth on E flush."
 machine_kind = "other"
 title = "The adjuster: drill, countersink N, tap"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels, each hard against its jaw. The block lying N up, S down on them, gripped on E and W: E against the FIXED jaw; SEAT to the LEFT, centred. Tap it down onto both parallels while closing the vise. The adjuster, drilled and tapped through, exits S in the gap between the two {{process.parallel_thickness_mm:in.3dot}} thick parallels, {{process.adjuster_stack_clear_min_mm:in.3dot}} or more clear of each."
@@ -1003,7 +1003,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.width_target_mm}}"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_target_mm}}"], clamp_mm = [0, "{{process.length_target_mm}}"], section_mm = { y = "{{process.width_target_mm}}", z = "{{process.depth_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Input H: measured MHA-DT-05 journal axis height above MHA-DT-20 (drawing NOTE 2) to .0001 in (not yet measured: tag AWAITING DT-05 HEIGHT and stop here). Write shift D = H − 1.5000 with its sign (e.g. H 1.5030 → D +.0030), then clamp per Holding."
+instruction = "Input H: measured MHA-DT-05 journal axis height above MHA-DT-20 to .0001 in (not yet measured: tag AWAITING DT-05 HEIGHT and stop here). Write shift D = H − 1.5000 with its sign (e.g. H 1.5030 → D +.0030), then clamp per Holding."
 inspection = "H written on the block's tag (the drawn axis height is REF: the adjuster is made to H, within the match of Setup 11)."
 gauge_checks = "other"
 
@@ -1081,7 +1081,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "Countersink the adjuster at S"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The block turned end over end: lying S up, N down on them, gripped on E and W: E still against the FIXED jaw; SEAT now to the RIGHT, centred. Tap it down onto both parallels while closing the vise."
@@ -1115,7 +1115,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Saw the slit"
 uses = ["feelers", "soft-jaws", "square", "arbor", "hex-bit-5mm", "needle-files-swiss", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off; the 2-3/4 × .064 slitting saw on the R8 stepped saw arbor"
+machine = "PM-30MV CNC / vise, swivel off; the 2-3/4 × .064 slitting saw on the R8 stepped saw arbor"
 indexing = "none"
 machine_ref = "pm-30mv"
 # The 6 in parallels leave .25 in of the 6.25 in jaws at their left ends: too

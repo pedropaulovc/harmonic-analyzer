@@ -188,6 +188,6 @@ inspection = "Length {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Wipe the marker and the blue off B and the two side faces with acetone on a clean rag, then a fresh rag; let dry. Handle by the cut ends from here and bag the key with its number (FINISH: as supplied, no coating: it is bonded in the arbor's keyseat)."
+instruction = "Wipe the marker and the blue off B and the two side faces with acetone on a clean rag, then a fresh rag; let dry. Handle by the cut ends from here and bag the key with its number (no coating: it is bonded in the arbor's keyseat)."
 inspection = "No marker or blue left on any face, under a light."
 gauge_checks = "other"

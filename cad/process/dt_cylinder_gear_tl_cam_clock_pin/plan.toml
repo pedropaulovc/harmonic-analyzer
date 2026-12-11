@@ -410,4 +410,4 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }, { ga
 instruction = "Overall over {{cad.length_max_in:.3dot}} or shank over {{cad.shoulder_max_in:.3dot}}: rub end A square on the stone's 320-grit face, the pin held upright, a few strokes at a time, then Ops 160 and 170 again. Overall under {{cad.length_min_in:.3dot}}, shank under {{cad.shoulder_min_in:.3dot}}, or the shank will not enter the ream to the shoulder, or rocks in it: scrap the pin and make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Wipe the pin clean (FINISH: as machined) and bag it with its number for MHA-DT-12-TL-00."
+instruction = "Wipe the pin clean and bag it with its number for MHA-DT-12-TL-00."

@@ -18,7 +18,7 @@
 title = "Keyed Cutting Arbor Backing Collar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel round (drawing: low-carbon steel, e.g. 12L14 CF)"
+material = "1018 cold-finished steel round"
 stock = "One each: Ø{{process.stock_dia_in:.2dot}} × {{process.bar_length_in:g}} in piece (bought to that length), Ø{{process.stock_dia_c100_in:.2dot}} and Ø{{process.stock_dia_c050_in:.2dot}} bar (Setup 1 saws a {{process.saw_piece_in:g}} in piece off each); each collar takes {{cad.pitch_in:.2dot}} in of bar."
 shop = "../shop"
 stock_refs = ["1018-round-1-3-4", "1018-round-1", "1018-round-1-2"]

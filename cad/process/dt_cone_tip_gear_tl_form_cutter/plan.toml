@@ -37,7 +37,7 @@
 title = "Cone Tip Gear Fly Cutter Bit"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "AISI O1 drill rod, 1/8 in, annealed as supplied (drawing: {{cad.material_spec}})"
+material = "AISI O1 drill rod, 1/8 in, annealed as supplied"
 stock = "Qty {{process.quantity:g}}. 1/8 in O1 drill rod: one blank {{process.blank_x_in:g}} in long. The soft trial cut: 1/4 in C360 rod, about 1 in per trial blank."
 shop = "../shop"
 stock_refs = ["drill-rod-1-8", "c360-round-1-4"]
@@ -280,12 +280,12 @@ instruction = "Saw a {{process.blank_x_in:g}} in blank off the 1/8 O1 rod. File 
 machine_kind = "other"
 title = "Mill: the flat and the scribed form"
 uses = ["v-blocks", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "One V-block stood on a parallel in the PM 6 in vise, its V up and running along the jaws, its top at or above the jaw tops, gripped on its sides. The blank in the V, the tip end to the LEFT, {{process.tip_overhang_mm:in.2dot}} in out past the block's left end face (calipers' depth rod), never under .27 nor over .33; the V-block's clamp tightened over the blank at the block's right end. Nothing under the overhang."
 zero = { offset = "`G54`", x = "the tip end, +X along the blank toward the block", y = "the blank's axis, +Y toward the fixed jaw", z = "the blank's top" }
-datum = "Program dt-cone-tip-gear-tl-form-cutter-01-flat-form (`cam:dt_cone_tip_gear_tl_form_cutter`). The file starts with an `M6` for the end mill."
+datum = "Program dt-cone-tip-gear-tl-form-cutter-01-flat-form."
 diagram = { file = "diagrams/mill.svg", alt = "dt-cone-tip-gear-tl-form-cutter-01-flat-form, to scale, from the front and from above: the blank in the V-block, the tip end {{process.tip_overhang_mm:in.2dot}} in out past its left face; T1 mills the flat from the tip end back {{process.flat_end_in:.2dot}}; T2 scribes the form's outline on it, P1 {{process.tip_stock_mm:in.2dot}} back from the end." }
 envelope = { x_span_mm = ["{{process.tip_overhang_mm}}", "{{process.endmill_dia_mm}}", 5.0], y_span_mm = ["{{process.flat_y_mm}}", "{{process.flat_y_mm}}", "{{process.endmill_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_max_mm}}", "{{process.v_block_height_mm}}", "{{process.clamp_top_over_rod_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_min_mm}}", "{{process.v_block_height_mm}}", -10.0, "{{process.face_z_mm}}", -0.0254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.endmill_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tool_projection_min_mm}}"] }
 vise_hold = "other"
@@ -345,7 +345,7 @@ tool = "needle-files"
 drilling = "none"
 sizing = "other"
 instruction = "Rough-file waste outside the line (past tip, then sides to shoulders) to .002 short of the line, then finish-file flanks ({{cad.flat_side_clearance_deg:g}}° side lean) and tip ({{cad.flat_front_clearance_deg:g}}° front lean; digital angle gauge on file) until the line just vanishes and matches the 20:1 print under the loupe."
-inspection = "Form: MHA-DT-37 sheet 2's tooth space, to the line; clearances {{cad.flat_front_clearance_deg:g}}° front and {{cad.flat_side_clearance_deg:g}}° side (file tilt, not gauged). Accepted by trial cut."
+inspection = "Form: MHA-DT-37 sheet 2's tooth space, to the line; clearances {{cad.flat_front_clearance_deg:g}}° front and {{cad.flat_side_clearance_deg:g}}° side. Accepted by trial cut."
 gauge_checks = "other"
 
 [[setups.operations]]

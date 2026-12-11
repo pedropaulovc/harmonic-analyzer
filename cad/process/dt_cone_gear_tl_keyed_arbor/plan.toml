@@ -56,7 +56,7 @@
 title = "Keyed Cone Gear Cutting Arbor"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 5/8 in round (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 5/8 in round"
 stock = "Qty {{process.quantity:g}}. 5/8 in 1018 cold-finished round, 48 in bar: one {{process.blank_length_in:.2dot}} in piece."
 shop = "../shop"
 stock_refs = ["1018-round-5-8"]
@@ -314,7 +314,7 @@ ref = "jig-files"
 
 [[tools]]
 id = "nut"
-name = "The kit's 1/4-28 hex nut MHA-DT-03-TL-VN-50 (McMaster 95462A505)"
+name = "The kit's 1/4-28 hex nut MHA-DT-03-TL-VN-50"  # McMaster 95462A505
 ref = "dt-cone-gear-tl-vn-arbor-nut"
 
 [[tools]]
@@ -422,7 +422,7 @@ instruction = "Step the rest down in passes of .030 a side, each from Z0 toward 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-inspection = "Neck Ø{{process.neck_aim_in:.3dot}} ±.005 (the drawing's {{cad.neck_dia_min_in:.2dot}}–{{cad.neck_dia_max_in:.2dot}}, held to .500 max so the witness flat's cutter passes over it); pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}; thread major Ø{{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (1/4-28 UNF-2A). Over: one more light pass. Under: scrap the piece, saw another (Setup 1)."
+inspection = "Neck Ø{{process.neck_aim_in:.3dot}} ±.005 (held to .500 max so the witness flat's cutter passes over it); pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}; thread major Ø{{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (1/4-28 UNF-2A). Over: one more light pass. Under: scrap the piece, saw another (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pilot_dia_band_mm}}" }, { gauge = "micrometers", band_mm = ["{{process.thread_major_min_mm}}", "{{process.thread_major_max_mm}}"] }]
 
 [[setups.operations]]
@@ -536,12 +536,12 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_end_overall_band_m
 machine_kind = "other"
 title = "CNC mill: the witness flat and the keyseat"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in parallel (1/8 in thick, 6 in long) on edge, centred between the jaws and along them, its ends about 1/8 in inside the jaws' sides; the arbor on it along the jaws, the grip end to the LEFT and the Ø.61 grip centred along the jaws: the grip end {{process.grip_inset_mm:in.2dot}} in from their left side (rule). The jaws grip the grip only; the neck, seat and thread lie between them clear of them."
 zero = { offset = "`G54`", x = "the thread end (Setup 2's Z0), +X toward it", y = "the arbor's axis, +Y toward the fixed jaw", z = "the seat's top over the axis" }
-datum = "Programs dt-cone-gear-tl-keyed-arbor-01-flat to -08-walls-0630 (`cam:dt_cone_gear_tl_keyed_arbor`). 01 and 02 start with an `M6` for their end mill; the walls programs run on 02's."
+datum = "Programs dt-cone-gear-tl-keyed-arbor-01-flat to -08-walls-0630; the walls programs load no tool and run on 02's end mill."
 diagram = { file = "diagrams/flat.svg", alt = "dt-cone-gear-tl-keyed-arbor-01-flat T1, to scale: from above, the arbor between the vise jaws, its grip centred in them; from the front, on the 1 in parallel, the 1/4 end mill at the witness flat's plane over the grip, come down over the neck." }
 envelope = { x_span_mm = ["{{cad.envelope_z_mm}}", 0.0], y_span_mm = ["{{cad.envelope_y_mm}}", 0.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.grip_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 11.43], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_quarter_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_one_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.grip_dia_mm}}", along_jaws_mm = "{{process.arbor_length_mm}}", part_height_mm = "{{cad.grip_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-57.874, "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -634,7 +634,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Burr off the keyseat's and the flat's edges with a few light strokes of the smooth file, no deeper than the burr. Break every other outer edge lightly (the title block's edge break): the grip's step, the shoulder's, the seat's end, the pilot's at the relief and the thread's start. The groove's and the seat end's roots and the keyseat's floor corners stay sharp (R.004 MAX)."
+instruction = "Burr off the keyseat's and the flat's edges with a few light strokes of the smooth file, no deeper than the burr. Break every other outer edge lightly: the grip's step, the shoulder's, the seat's end, the pilot's at the relief and the thread's start. The groove's and the seat end's roots and the keyseat's floor corners stay sharp (R.004 MAX)."
 
 [[setups.operations]]
 instruction = "Calipers across the witness flat to the grip's far side, at the flat's middle."
@@ -643,7 +643,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_witness_across_band_
 
 [[setups.operations]]
 instruction = "Mike the key's height K. Seat it in the keyseat by the fingers, chamfered edges down, against the end nearest the shoulder: it lies flat on the floor, no rock. Hold it there and mike over it and the seat's far side: R. S = R − K."
-inspection = "S {{process.s_min_in:.3dot}}–{{process.s_max_in:.3dot}} (the drawing's {{cad.keyseat_s_min_in:.3dot}}–{{cad.keyseat_s_max_in:.3dot}}). The key rocks: the floor's corners ride its chamfers; scrap. S out of band: scrap; make another from Setup 1."
+inspection = "S {{process.s_min_in:.3dot}}–{{process.s_max_in:.3dot}}. The key rocks: the floor's corners ride its chamfers; scrap. S out of band: scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.keyseat_s_band_mm}}" }]
 
 [[setups.operations]]

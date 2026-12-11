@@ -156,8 +156,8 @@
 title = "Cylinder Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass, 2-5/8 in round (drawing: Brass)"
-stock = "Qty {{process.quantity:g}}, a matched set. 2-5/8 in C360 round, 12 in bar (to order; shared with the cone gears MHA-DT-03): twenty slices {{process.slice_in:.2dot}} thick."
+material = "C36000 free-machining brass, 2-5/8 in round"
+stock = "Qty {{process.quantity:g}}, a matched set. 2-5/8 in C360 round, 12 in bar (shared with the cone gears MHA-DT-03): twenty slices {{process.slice_in:.2dot}} thick."
 shop = "../shop"
 stock_refs = ["c360-round-gear-blanks"]
 material_key = "lathe-c360"
@@ -670,7 +670,7 @@ instruction = "Ream .3760 from the tailstock: feed the reamer slowly through unt
 diagram = { file = "diagrams/ream.svg", alt = "To scale: the .3760 reamer through the faced slice from the cam face, out of its back into the chuck's bore." }
 settings = "lathe-ream-0376-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
-inspection = "Spindle stopped: the 3/8 setting mandrel enters from the cam face by hand and turns with no shake (the drawing's MHA-DT-13 ENTERS, NO SHAKE); the bore bright, no chatter or drill marks. Not: scrap; saw another slice."
+inspection = "Spindle stopped: the 3/8 setting mandrel enters from the cam face by hand and turns with no shake; the bore bright, no chatter or drill marks. Not: scrap; saw another slice."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -679,7 +679,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: break the bore's edge at the cam face with the deburring set's countersink, a turn by hand (the title block's edge break, .010 MAX)."
+instruction = "Spindle stopped: break the bore's edge at the cam face with the deburring set's countersink, a turn by hand (.010 MAX)."
 
 [[setups.operations]]
 # minimum_diameter_mm = 48.49: hollow-equivalent solid Ø of Ø1.91 min boss with Ø.3765 bore.
@@ -696,7 +696,7 @@ diagram = { file = "diagrams/boss.svg", alt = "To scale: the bore reamed; the AR
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "Cam face to web face, calipers' depth rod at three places: {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}, an in-process target (the drawing's (.182) is REF). Short: face the web face again; long: Setup 3's rim check decides."
+inspection = "Cam face to web face, calipers' depth rod at three places: {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}, an in-process target ((.182) REF). Short: face the web face again; long: Setup 3's rim check decides."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.boss_length_min_mm}}", "{{process.boss_length_max_mm}}"] }]
 
 [[setups]]
@@ -728,7 +728,7 @@ instruction = "Spindle stopped: the AR tool touched on the back face, DRO Z0. Fa
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} and rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}} (the drawing's) at the three places. The aim is an in-process target: off it but in band, the gear is good and the next gear's aim takes it up. Over: skim. Under either: scrap; saw another slice."
+inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} and rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}} at the three places. The aim is an in-process target: off it but in band, the gear is good and the next gear's aim takes it up. Over: skim. Under either: scrap; saw another slice."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_face_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.web_face_width_band_mm}}" }]
 
 [[setups.operations]]
@@ -796,18 +796,18 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Tailstock back. Break each rim's two edges lightly with the smooth file, spindle stopped: a stroke at 45° on the corner, clear of the turned Ø (the title block's edge break). Leave the gang on the arbor and the nut tight: the arbor goes to the mill as it is."
+instruction = "Tailstock back. Break each rim's two edges lightly with the smooth file, spindle stopped: a stroke at 45° on the corner, clear of the turned Ø. Leave the gang on the arbor and the nut tight: the arbor goes to the mill as it is."
 
 [[setups]]
 machine_kind = "other"
 title = "CNC mill, dividing head: cut the 120 teeth and the notch"
 uses = ["probe", "dti", "gauge-block", "feelers", "stub-arbor", "saw-arbor", "torque-wrench", "pins"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left end, its tailstock at the right; the 48DP #2 cutter on the 7/8 stub arbor, then the .014 saw"
+machine = "PM-30MV CNC / BS-0 dividing head at the table's left end, its tailstock at the right; the 48DP #2 cutter on the 7/8 stub arbor, then the .014 saw"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 120 }
 holding = "The gang arbor by its Ø.61 grip in the BS-0's 3-jaw, {{process.grip_min_in:.2dot}} in or more in the jaws, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw fronts; the ten blanks clamped as Setup 4 left them. The BS-0 tailstock's centre in the arbor's tail centre, snug, locked. The head's spindle locked for every cut."
 zero = { offset = "`G54`", x = "blank 1's back face, +X toward the tailstock", y = "the cutting tool's tip {{process.first_run_shallow_in:.3dot}} short of the tips (the cutter) or on the tips' circle (the saw), +Y into the gang, and for the probe's moves before them the gang's axis", z = "the gang's axis, the tool's central plane there" }
-datum = "Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch (`cam:dt_cylinder_gear`); they load no tool and run on the cutter's and the saw's own touch-offs."
+datum = "Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch; they load no tool and run on the cutter's and the saw's own touch-offs."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-cylinder-gear-01-teeth, to scale, from above: the gang on the arbor between the BS-0's 3-jaw and its tailstock; the cutter on the operator's side at its Y entry in the air .33 behind blank 1's back face, the feed +X arrowed past blank 10." }
 envelope = { x_span_mm = 170.0, y_span_mm = 105.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.saw_arbor_nose_mm}}" }
 vise_hold = "other"
@@ -977,7 +977,7 @@ diagram = { file = "diagrams/notch.svg", alt = "dt-cylinder-gear-02-notch, to sc
 milling_cuts = [
   { name = "notch", kind = "side", phase = "finish", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, axial_doc_mm = "{{process.saw_width_mm}}", radial_woc_mm = "{{process.notch_mm}}", rpm = 215, feed_mm_min = "{{process.saw_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
 ]
-inspection = "As the Spindle row, the .016 minus pin does not enter the notch at blank 1 or blank 10 (the drawing's {{cad.notch_width_max_mm:in.3dot}} MAX). It enters: the notch is wide; the load is scrap, and the saw is changed before the next. Depth {{cad.notch_depth_min_in:.2dot}}–{{cad.notch_depth_max_in:.2dot}}: the program's, not gauged."
+inspection = "As the Spindle row, the .016 minus pin does not enter the notch at blank 1 or blank 10 ({{cad.notch_width_max_mm:in.3dot}} MAX). It enters: the notch is wide; the load is scrap, and the saw is changed before the next."
 gauge_checks = [{ gauge = "pin-gauges-minus", nogo_mm = 0.4064 }]
 
 [[setups.operations]]
@@ -1094,14 +1094,14 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Break the cam's edge at the cam face with the smooth file, a light stroke round (the title block's edge break, R.010 or .010 X 45° MAX). Not the bore, the cam's outside, the faces or the teeth."
+instruction = "Break the cam's edge at the cam face with the smooth file, a light stroke round (R.010 or .010 X 45° MAX). Not the bore, the cam's outside, the faces or the teeth."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "stone"
 drilling = "none"
 sizing = "other"
-instruction = "Polish the cosmetic faces (the back face, the web face and the cam face): a few light strokes flat on the stone's fine (320) side, oiled, only until the turning marks dull evenly. Not the bore, the cam's outside or the teeth (the drawing's finish, {{cad.finish}})."
+instruction = "Polish the cosmetic faces (the back face, the web face and the cam face): a few light strokes flat on the stone's fine (320) side, oiled, only until the turning marks dull evenly. Not the bore, the cam's outside or the teeth."
 
 [[setups.operations]]
 instruction = "Final check, each gear: mike it over the cam (cam face to back face) and across the rim; write the final thickness on the tally card. Wipe each gear clean and dry, and back into its envelope."

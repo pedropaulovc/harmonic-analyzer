@@ -90,7 +90,7 @@
 title = "Pinion engage lever"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 1/2 × 2-1/4 in flat (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 1/2 × 2-1/4 in flat"
 stock = "One piece about 4.75 long (at least {{process.piece_min_mm:in.2dot}}) sawn off its end: {{process.quantity:d}} part."
 shop = "../shop"
 stock_refs = ["1018-flat-1-2x2-1-4"]
@@ -461,12 +461,12 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.piece_min_mm}}", "{{
 machine_kind = "other"
 title = "Face B up: the upper half and the bore"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in mill vise (jaws {{process.vise_jaw_width_mm:in.2dot}} wide, so the fixed jaw's face stays open past both ends of the piece for the probe), the 1-1/2 in parallels of the 6 in set, one against each jaw ({{process.parallel_thickness_mm:in.3dot}} thick, so the reference hole breaks through into the air between them). The piece flat on them, face B up, its length along the jaws: gripped on the bar's two edges, edge F against the FIXED jaw, centred along the jaws. Tap it down onto both parallels while closing the vise; the lower {{process.lying_grip_mm:in.3dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "the hub's axis, {{process.hub_from_end_mm:in.3dot}} in from the piece's left end; +X along the rod toward its tip (the rod lies along the jaws, its tip to the right)", y = "the hub's axis, {{process.half_width_mm:in.4dot}} in from the fixed jaw's face; +Y toward the fixed jaw", z = "face B (the bar's top)" }
-datum = "Programs dt-pinion-lever-01-top-rough, dt-pinion-lever-02-top-rod, dt-pinion-lever-03-top-root and dt-pinion-lever-04-top-holes (`cam:dt_pinion_lever`), each starting with an `M6` for its first tool. The rod's axis is .200 below Z0 on Y0."
+datum = "Programs dt-pinion-lever-01-top-rough, dt-pinion-lever-02-top-rod, dt-pinion-lever-03-top-root and dt-pinion-lever-04-top-holes. The rod's axis is .200 below Z0 on Y0."
 diagram = { file = "diagrams/top.svg", alt = "T1, to scale: dt-pinion-lever-01-top-rough's first slot. Plan from above: the piece face B up between the jaws, edge F at the fixed jaw, X0 Y0 the hub's axis; the window and the lever dashed; the 1/4 in end mill on the slot at Y.4050 along the window's fixed-jaw side, its end at Z-.0372 (.037 below face B), travelling −X from the window's tip end, the slot behind it hatched. Below, a section across the rod at the cutter, X1.1811: the piece on the 1-1/2 in parallels, gripped on its edges, the jaws' tops .270 above the parallels." }
 envelope = { x_span_mm = ["{{process.piece_max_mm}}", "{{process.cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_width_max_mm}}", "{{process.cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.ref_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.root_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_width_max_mm}}", along_jaws_mm = "{{process.piece_max_mm}}", part_height_mm = "{{process.bar_thickness_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -580,12 +580,12 @@ instruction = "Unclamp; scrape the reference hole's exit flush (Setup 3 probes t
 machine_kind = "other"
 title = "Face B down: the lower half and the crown"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The piece turned end for end, face B down on them: the rod's tip now to the LEFT, edge F still against the FIXED jaw, centred along the jaws. Tap it down onto both parallels (on the frame, never on the lever) while closing the vise."
 zero = { offset = "`G54`", x = "the hub's axis, set {{process.ref_hole_y_mm:in.3dot}} in to the right of the reference hole Setup 2 drilled", y = "the hub's axis, {{process.half_width_mm:in.4dot}} in from the fixed jaw's face", z = "the parallels' top (face B), set from the miked thickness" }
-datum = "Programs dt-pinion-lever-05-crown-rough, dt-pinion-lever-06-crown-dome-rod and dt-pinion-lever-07-crown-root, each starting with an `M6` for its first tool. The rod lies along −X from the hub."
+datum = "Programs dt-pinion-lever-05-crown-rough, dt-pinion-lever-06-crown-dome-rod and dt-pinion-lever-07-crown-root. The rod lies along −X from the hub."
 diagram = { file = "diagrams/crown.svg", alt = "T1, to scale: dt-pinion-lever-05-crown-rough's first slot. Plan from above: the piece turned end for end, face B down, the rod's tip to the left, edge F at the fixed jaw, the reference hole toward the moving jaw with X0 1.500 right of it; Setup 2's window and the lever dashed below; the 1/4 in end mill on the slot at Y.4050 along the window's fixed-jaw side, its end at Z.4666, travelling −X. Below, a section across the rod at the cutter, X-1.1811: the piece face B down on the same parallels, Setup 2's window open below the rod." }
 envelope = { x_span_mm = ["{{process.piece_max_mm}}", "{{process.cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_width_max_mm}}", "{{process.cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.ball_low_z_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.root_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_width_max_mm}}", along_jaws_mm = "{{process.piece_max_mm}}", part_height_mm = "{{process.bar_thickness_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -681,7 +681,7 @@ gauge_checks = "other"
 instruction = "Inspect hub & rod Ø (micrometers), overall face B to apex (calipers), tip-to-back over end stubs (calipers), and rod station below face B (Op 60 reading + half rod top-bottom Ø at side stubs)."
 diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished lever from face B's side and from the rod's side: the hub with the bore, the SR crown, the Ø.24 rod; the tab stubs filed, on the hub's back opposite the rod, on the rod's tip face and on the rod's two sides at 1.57 from the hub's axis; where each size is measured: the hub's Ø square to the rod, the rod's Ø at three places and across the side stubs, tip to back over the end stubs, face B to the apex, the rod's station below face B." }
 instruction_detailed = "Hub Ø: mike square to rod near face B & crown, away from back stub (note larger). Rod Ø: mike top-bottom & sides at 3 places (near hub, through side stubs at {{process.mid_tab_station_mm:in.2dot}}, near tip). Calipers: face B to apex; tip face to hub back over both end stubs (less half hub Ø = rod length). Rod station = Op 60 reading (positive) + half rod top-bottom Ø at side stubs."
-inspection = "Hub Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}}, rod Ø{{cad.grip_rod_dia_min_in:.3dot}}–{{cad.grip_rod_dia_max_in:.3dot}} (over: smooth file). Overall {{cad.crown_overall_min_in:.3dot}}–{{cad.crown_overall_max_in:.3dot}} (SR {{cad.crown_radius_min_in:.2dot}}–{{cad.crown_radius_max_in:.2dot}} not gauged). Station {{cad.grip_rod_station_min_in:.3dot}}–{{cad.grip_rod_station_max_in:.3dot}}. Tip-to-back {{process.tip_to_back_min_mm:in.3dot}}–{{process.tip_to_back_max_mm:in.3dot}}; rod length {{cad.grip_rod_length_min_in:.3dot}}–{{cad.grip_rod_length_max_in:.3dot}} (over: file proud stub)."
+inspection = "Hub Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}}, rod Ø{{cad.grip_rod_dia_min_in:.3dot}}–{{cad.grip_rod_dia_max_in:.3dot}} (over: smooth file). Overall {{cad.crown_overall_min_in:.3dot}}–{{cad.crown_overall_max_in:.3dot}}. Station {{cad.grip_rod_station_min_in:.3dot}}–{{cad.grip_rod_station_max_in:.3dot}}. Tip-to-back {{process.tip_to_back_min_mm:in.3dot}}–{{process.tip_to_back_max_mm:in.3dot}}; rod length {{cad.grip_rod_length_min_in:.3dot}}–{{cad.grip_rod_length_max_in:.3dot}} (over: file proud stub)."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.hub_dia_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.grip_rod_dia_band_mm}}" },
@@ -696,6 +696,6 @@ inspection = "The rod slides in to the floor and turns by hand. Binds: re-scrape
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}. Wipe the lever clean and dry, then wipe a thin film of {{fluid.finish}} over every face and into the bore; wipe off the excess. No plating, no paint."
+instruction = "Wipe the lever clean and dry, then wipe a thin film of {{fluid.finish}} over every face and into the bore; wipe off the excess. No plating, no paint."
 inspection = "Bright metal under an even oil film, no rust spot."
 gauge_checks = "other"

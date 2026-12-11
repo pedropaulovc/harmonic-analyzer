@@ -266,7 +266,7 @@ steps = [
 machine_kind = "other"
 title = "CNC mill: bond the blank to the spoil plate; cut the comb out"
 uses = ["feelers", "plate", "accelerator", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top, room for the 3D probe's touch. The blank bonded to its top under its whole face: blue tape on the plate, CA glue, blue tape on the blank (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}), its left end and back edge {{process.blank_left_x_mm:in.2dot}} in from the plate's left end and back edge."
@@ -405,7 +405,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Break the outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file; leave both arms' inner edges (the spring arm's, and the stepped arm's at every level and the seat) sharp, burr off only (drawing MHA-DT-03-TL-02 leader note)."
+instruction = "Break the outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file; leave both arms' inner edges (the spring arm's, and the stepped arm's at every level and the seat) sharp, burr off only."
 
 [[setups.operations]]
-instruction = "Measure the U and blade steps with calipers (all five inspection lines above, grip span as read on the tape; each level's depth as stepped arm width there less its width at the MHA-DT-03-T030 seat). Bag the comb with its number (FINISH: as cut)."
+instruction = "Measure the U and blade steps with calipers (all five inspection lines above, grip span as read on the tape; each level's depth as stepped arm width there less its width at the MHA-DT-03-T030 seat). Bag the comb with its number."

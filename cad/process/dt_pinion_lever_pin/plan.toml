@@ -125,4 +125,4 @@ sizing = "other"
 instruction = "Stone the burr off both ends on the 320-grit face of the two-grit sharpening stone and break each end edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, rolling the pin on the stone at a slant."
 
 [[setups.operations]]
-instruction = "Wipe the pin with a light film of {{fluid.steel.finish}} (FINISH: bare steel, oil film) and bag it with its number."
+instruction = "Wipe the pin with a light film of {{fluid.steel.finish}} and bag it with its number."

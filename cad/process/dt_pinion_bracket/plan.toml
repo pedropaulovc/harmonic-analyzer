@@ -55,7 +55,7 @@
 title = "Pinion bracket strap"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 3/8 x 1-1/4 in flat (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 3/8 x 1-1/4 in flat"
 stock = "3/8 x 1-1/4 in flat bar; one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long makes both straps."
 shop = "../shop"
 stock_refs = ["1018-flat-3-8x1-1-4"]
@@ -240,7 +240,7 @@ centre_drill_oal_mm = 31.75
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill"  # Haas 03-0060
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "spot"
@@ -291,7 +291,7 @@ ref = "air-chamfer-inserts-steel"
 
 [[tools]]
 id = "reamer-adj"
-name = "Adjustable reamer set, .250-.375 in (LMS 5948), in a tap wrench"
+name = "Adjustable reamer set, .250-.375 in, in a tap wrench"  # LMS 5948
 ref = "reamers-adjustable-lms-5948"
 
 [[tools]]
@@ -332,12 +332,12 @@ gauge_checks = [
 machine_kind = "other"
 title = "Face B, both straps' bores and outlines"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/2 in parallels of the 6 in long, 1/8 in thick parallel set, one against each jaw, both centred along the jaws, their ends level with each other. The blank flat on them, centred so the parallels stand out at least {{process.parallel_standout_min_mm:in.3dot}} past each end (for the thickness check), face A down, gripped across the bar's two 1-1/4 in edges, the end marked L at the LEFT. Tap it down onto both parallels while closing the vise. Face B stands {{process.blank_top_mm:in.3dot}} above the parallels, the lower {{process.grip_mm:in.3dot}} of it in the jaws."
 zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face, +Y toward the fixed jaw", z = "face A on the parallels' top" }
-datum = "Program dt-pinion-bracket-02-flat (`cam:dt_pinion_bracket`). Z0 is set from face B and the blank's thickness. Pivot bores at X {{process.pivot_1_x_mm:in.3f}} and {{process.pivot_2_x_mm:in.3f}} in, arbor bores at X {{process.arbor_1_x_mm:in.3f}} and {{process.arbor_2_x_mm:in.3f}} in, all on the blank's centre line."
+datum = "Program dt-pinion-bracket-02-flat. Z0 is set from face B and the blank's thickness. Pivot bores at X {{process.pivot_1_x_mm:in.3f}} and {{process.pivot_2_x_mm:in.3f}} in, arbor bores at X {{process.arbor_1_x_mm:in.3f}} and {{process.arbor_2_x_mm:in.3f}} in, all on the blank's centre line."
 diagram = { file = "diagrams/flat.svg", alt = "dt-pinion-bracket-02-flat T1, to scale: plan from above, the blank on the parallels between the jaws, the L end at the left, the fixed jaw at the top; the 1/2 end mill on its fourth pass at Y-.5965 travelling −X, an arrow for the stepover to the next pass. Below, a section seen from the right end, the fixed jaw at the right: the end mill's end at Z {{cad.broad_face_b_thickness_mm:in.4dot}}, face B skimmed {{process.face_b_skim_mm:in.3dot}}." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.blank_x_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.arbor_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_long_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_x_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.blank_top_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_blank_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -345,7 +345,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face, Z0 face A on the parallels (from face B less the L reading): 3D probe. Then the end mill in."
-instruction_detailed = "3D probe, its ball {{process.probe_depth_mm:in.3dot}} below the blank's top (below the jaw tops): the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; the blank's LEFT end toward +X, `G10 L20 P1 X-.0571`. Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (over the blank near its left end), ball over face B: `G10 L20 P1 Z<the reading beside the L>`. Probe out. Console `M6 T1` (1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out))."
+instruction_detailed = "3D probe, its ball {{process.probe_depth_mm:in.3dot}} below the blank's top (below the jaw tops): the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; the blank's LEFT end toward +X, `G10 L20 P1 X-.0571`. Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (over the blank near its left end), ball over face B: `G10 L20 P1 Z<the reading beside the L>`. Probe out. Console `M6 T1` (1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out))."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -486,7 +486,7 @@ gauge_checks = [
 machine_kind = "other"
 title = "Follower seat, on edge"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 # The 1-1/2 in parallels, as Setup 2: no change of parallels between them.
@@ -581,4 +581,4 @@ gauge_checks = [
 
 # The cross hole is match-drilled at assembly (owner ruling 2026-11-21).
 [[setups.operations]]
-instruction = "Wipe every face and bore with a film of {{fluid.finish}} (finish: {{cad.finish}}). Bag the two straps together, tagged {{cad.drawing_number}} NO CROSS HOLE: the drawing's 1/16 cross hole is match-drilled through each strap and the MHA-DT-19 shaft together at assembly, MHA-DT-00 STEP 16; this traveler does not drill it."
+instruction = "Wipe every face and bore with a film of {{fluid.finish}}. Bag the two straps together, tagged {{cad.drawing_number}} NO CROSS HOLE: the 1/16 cross hole is match-drilled through each strap and the MHA-DT-19 shaft together at assembly, MHA-DT-00 STEP 16; this traveler does not drill it."

@@ -434,8 +434,6 @@ feed = "compound handwheel at 45°, steady, carriage locked; back out to clear c
 instruction = "Head chamfer 45° ({{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}}): compound 45°, holder square; touch chuck-side face on under-head face (DRO Z−{{process.under_head_z_in:.3dot}}), move to Z−{{process.head_chamfer_z_in:.3dot}}, corner on head OD, lock carriage, zero compound; feed {{process.head_chamfer_compound_in:.3dot}} along compound in light cuts; wind back."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
-inspection = "Not gauged: chamfer is the {{process.head_chamfer_compound_in:.3dot}} travel along the 45° compound ({{process.head_chamfer_aim_in:.3dot}} leg, inside Detail B's {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45°)."
-gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -488,4 +486,4 @@ sizing = "other"
 instruction = "Break burrs on slot, head face, and seat edges (R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave shoulder and thread untouched). Turn screw over in soft jaws (seat clear) and file a 45° thread-start chamfer ({{cad.thread_tip_chamfer_max_mm:in.3dot}} max, just cutting back first crest) all round the tip."
 
 [[setups.operations]]
-instruction = "Wipe the screw with {{fluid.finish}} (FINISH: {{cad.finish}}) and bag it."
+instruction = "Wipe the screw with {{fluid.finish}} and bag it."

@@ -37,8 +37,8 @@
 title = "Cone Tip End Screw"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "18-8 stainless steel, McMaster-Carr 91794A559 (1/4-28 x 3/4 in slotted fillister head screw), as supplied"
-stock = "Lot: {{process.quantity:d}} screw, bought: McMaster-Carr 91794A559, used as supplied but for the added hole. For the split bush that holds it: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."
+material = "18-8 stainless steel, 1/4-28 x 3/4 in slotted fillister head screw, as supplied"  # McMaster-Carr 91794A559
+stock = "Lot: {{process.quantity:d}} screw, 1/4-28 x 3/4 in slotted fillister head screw, used as supplied but for the added hole. For the split bush that holds it: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."  # McMaster-Carr 91794A559
 shop = "../shop"
 material_key = "lathe-18-8"
 turning_material = "stainless_304"
