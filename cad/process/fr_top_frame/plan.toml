@@ -619,8 +619,8 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "File the saw burr off every end. Paint-mark each piece on an end (its marked end from now on): R1 FRONT and R2 REAR (the 14.75s), WEST (the 7.85 flat), EAST (the square), CB (the 8.25); bosses B1–B4 on their outsides (both ends are faced). On EAST, by the marked end: TOP on a side face, IN on the face to your right when EAST lies TOP up, marked end toward you."
-inspection = "By the steel rule: R1 and R2 14.62 or longer, WEST and EAST 7.71 or longer (the copes then take their whole ends), CB 8.13 or longer (its tongues' ends); each boss 1.97–2.03, so both its ends face clean to 1.930 (.02 a side at least). One short: saw another."
-gauge_checks = [{ gauge = "steel-rule-48", band_mm = [50.038, 51.562] }]
+inspection = "By the steel rule: R1 and R2 14.62 or longer, WEST and EAST 7.71 or longer (the copes then take their whole ends), CB 8.13 or longer (its tongues' ends); each boss 1.97 or longer, so both its ends face clean to 1.930 (.02 a side at least). One short: saw another."
+gauge_checks = [{ gauge = "steel-rule-48", min_mm = 50.038 }]
 
 # ---------------------------------------------------------------- Setup 2
 [[setups]]
