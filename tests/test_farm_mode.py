@@ -1517,7 +1517,7 @@ def test_refresh_refuses_unknown_uncached_and_unselected_labels(
 @pytest.mark.parametrize(("selection", "expected_exit"), [
     (["group"], 2),
     (["leaf:x"], 0),
-    (["group", "leaf:x"], 2),
+    (["group", "leaf:x"], 0),
     (["leaf:x", "group"], 0),
     (["leaf:*"], 0),
     (["leaf:*", "group"], 0),

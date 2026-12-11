@@ -36,6 +36,33 @@ from doit.cmdparse import CmdParseError  # noqa: E402
 from doit.control import TaskControl  # noqa: E402
 from doit.doit_cmd import DoitMain  # noqa: E402
 
+# Work around doit 0.37's duplicate TaskControl.process() call under -s/--single
+# (issue #4303): the second pass re-enters Task.init_options() on already-parsed
+# tasks, returning None and silently dropping every task after the first.
+_PROCESS_UNSET = object()
+
+
+def _patch_task_control_process() -> None:
+    if getattr(TaskControl.process, "_ha_idempotent_process", False):
+        return
+    orig_process = TaskControl.process
+
+    def _process_once(self: TaskControl, task_selection) -> None:
+        key = None if task_selection is None else tuple(task_selection)
+        if (
+            self.selected_tasks is not None
+            and getattr(self, "_ha_processed_selection", _PROCESS_UNSET) == key
+        ):
+            return
+        orig_process(self, task_selection)
+        self._ha_processed_selection = key
+
+    _process_once._ha_idempotent_process = True
+    TaskControl.process = _process_once
+
+
+_patch_task_control_process()
+
 REPO_ROOT = Path(__file__).resolve().parent
 # Read as an AST literal by the pool; changing it changes the graph contract.
 SELECTIVE_EXECUTION_CAPABILITY = "canonical-closure-v1"
@@ -331,9 +358,6 @@ def _refresh_commands(commands, labels):
                             auto_delayed_regex=kwargs.get("auto_delayed_regex", False),
                         )
                         if kwargs.get("single", False):
-                            # Run reparses single-mode selectors; mirror its
-                            # task-option consumption on the isolated graph.
-                            control.process(self.sel_tasks)
                             selected = set(control.selected_tasks)
                         else:
                             selected = {

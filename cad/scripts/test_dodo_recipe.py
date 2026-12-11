@@ -5689,3 +5689,61 @@ def test_part_member_publication_loser_adopts_and_validates_winner_whole_set(
         ("A", None), ("B", None),
     ]
     assert not any(f.seats.values())
+
+
+@pytest.mark.parametrize("flag", ["-s", "--single"])
+def test_doit_single_mode_runs_all_explicitly_selected_tasks(tmp_path, flag):
+    """``doit -s`` with multiple selected tasks must run every one of them (#4303).
+
+    doit 0.37's Run._execute calls TaskControl.process(self.sel_tasks) twice in
+    single mode; without dodo's idempotent-process patch, the second pass hits
+    Task.init_options() returning None on already-parsed tasks and silently drops
+    every task after the first while exiting 0.
+    """
+    from doit.cmd_base import ModuleTaskLoader
+    from doit.control import TaskControl
+    from doit.doit_cmd import DoitMain
+
+    _load_dodo()
+    patched_process = TaskControl.process
+    assert getattr(patched_process, "_ha_idempotent_process", False) is True
+    # Reloading dodo must not stack duplicate wrappers on TaskControl.process.
+    _load_dodo()
+    assert TaskControl.process is patched_process
+
+    ran: list[str] = []
+
+    def record(stem: str) -> None:
+        ran.append(stem)
+
+    def task_dep():
+        return {"actions": [lambda: pytest.fail("task_dep must be skipped under -s")]}
+
+    def task_prechips():
+        for stem in ("first", "second", "third"):
+            yield {
+                "name": stem,
+                "task_dep": ["dep"],
+                "uptodate": [False],
+                "actions": [(record, [stem])],
+            }
+
+    namespace = {
+        "task_dep": task_dep,
+        "task_prechips": task_prechips,
+        "DOIT_CONFIG": {
+            "backend": "json",
+            "dep_file": str(tmp_path / ".doit.db"),
+        },
+    }
+    rc = DoitMain(ModuleTaskLoader(namespace)).run(
+        [flag, "prechips:first", "prechips:second", "prechips:third"]
+    )
+    assert rc == 0
+    assert ran == ["first", "second", "third"]
+
+    # Selecting the parent group under -s must still clear each subtask's task_dep.
+    ran.clear()
+    rc_group = DoitMain(ModuleTaskLoader(namespace)).run([flag, "prechips"])
+    assert rc_group == 0
+    assert ran == ["first", "second", "third"]

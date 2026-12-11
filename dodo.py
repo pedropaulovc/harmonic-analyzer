@@ -89,6 +89,7 @@ import time
 from pathlib import Path
 from collections.abc import Iterable
 from typing import Any
+from doit.control import TaskControl
 from doit.dependency import CHECKERS, Dependency, JsonDB, MD5Checker
 from doit.tools import config_changed
 from doit.loader import generate_tasks
@@ -517,6 +518,37 @@ def _save_success_checkpoint(self: Dependency, task, result_hash=None) -> None:
 
 
 Dependency.save_success = _save_success_checkpoint
+
+# --- Single-mode multi-task selection fix (issue #4303) ---------------------
+# doit 0.37's Run._execute calls self.control.process(self.sel_tasks) twice when
+# ``-s`` / ``--single`` is passed. On the second pass, Task.init_options(seq)
+# returns None because self.options was already populated on the first pass, so
+# TaskControl._process_filter terminates after the first task and silently drops
+# every subsequent task while exiting 0. Make repeated identical process() calls
+# on the same TaskControl idempotent; guard against stacked wrappers on reload.
+_PROCESS_UNSET = object()
+
+
+def _patch_task_control_process() -> None:
+    if getattr(TaskControl.process, "_ha_idempotent_process", False):
+        return
+    orig_process = TaskControl.process
+
+    def _process_once(self: TaskControl, task_selection) -> None:
+        key = None if task_selection is None else tuple(task_selection)
+        if (
+            self.selected_tasks is not None
+            and getattr(self, "_ha_processed_selection", _PROCESS_UNSET) == key
+        ):
+            return
+        orig_process(self, task_selection)
+        self._ha_processed_selection = key
+
+    _process_once._ha_idempotent_process = True
+    TaskControl.process = _process_once
+
+
+_patch_task_control_process()
 
 DOIT_CONFIG = {
     "backend": "json",
