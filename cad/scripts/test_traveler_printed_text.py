@@ -183,13 +183,13 @@ def shop_printed() -> Iterator[tuple[str, str]]:
         for key, record in shop.get(section, {}).items():
             if not isinstance(record, dict):
                 continue
-            for field in ("name", "description"):
+            for field in ("name", "short", "description"):
                 if isinstance(record.get(field), str):
                     yield f"{section}.{key}.{field}", record[field]
             for part in ("holder", "insert"):
                 sub = record.get(part)
                 if isinstance(sub, dict):
-                    for field in ("name", "description"):
+                    for field in ("name", "short", "description"):
                         if isinstance(sub.get(field), str):
                             yield f"{section}.{key}.{part}.{field}", sub[field]
 
@@ -358,6 +358,7 @@ def test_the_shop_prints_no_provenance_and_no_owner() -> None:
         "R8 stepped saw arbor (owned): 1 in arbor",
         "the owned 1/2 x 6 in bar",
         "0.0549 in (tools.touch-probe-3d)",
+        "1018 bar (stock.1018-flat-3x8) in holders.er32-r8",
         "1018 CF (the drawing's MATERIAL: Plain Carbon Steel)",
         "1018 CF (the part's spec: 1018)",
         "DXF in the release bundle's pdf folder beside the drawing",
@@ -509,7 +510,7 @@ def test_no_picture_prints_provenance_or_the_owner(stem: str) -> None:
     found = [
         f"{svg.name}: {line}"
         for svg in sorted((_process_plans.plan_path(stem).parent / "diagrams").glob("*.svg"))
-        for line in findings(svg.read_text(encoding="utf-8"))
+        for line in findings(svg.read_text(encoding="utf-8"), check_vendor_sku=True)
     ]
     assert not found, "picture text prints as typed:\n" + "\n".join(found)
 

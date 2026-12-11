@@ -56,7 +56,7 @@ BUILD_METADATA = re.compile(
     r"|\b(?:plan\.toml|cam\.py|dodo\.py|standing\.toml|features\.toml)\b"
     r"|\b(?:doit|prechips)\b"
     r"|\(owned\)|,\s*owned\b|\bthe owned\b|\bnot owned\b"
-    r"|\b(?:cnc|gauges|tools|workholding|fixtures|machines|consumables)\.[a-z0-9_-]+\b"
+    r"|\b(?:cnc|gauges|tools|workholding|fixtures|machines|consumables|stock|holders|hardware|dro|measured_cuts)\.[a-z0-9_-]+\b"
     r"|the drawing's MATERIAL|the part's (?:spec|record)"
     r"|\brelease bundle\b"
     r"|\bnot gauged\b"
@@ -233,22 +233,26 @@ def _embedded_svg(src: str) -> str | None:
     return urllib.parse.unquote(payload)
 
 
-def findings(sheet: str) -> list[str]:
+def findings(sheet: str, *, check_vendor_sku: bool = False) -> list[str]:
     """Each printed line (picture text included) with provenance, "owner",
-    an unnamed fluid or a repeat of the standing page, each bare "hand"
-    line of a tool or setting cell and each code span with a parenthesised
-    number to work out."""
+    an unnamed fluid, build/repo metadata or a repeat of the standing page
+    (and, when ``check_vendor_sku`` is set, a distributor catalog SKU), each
+    bare "hand" line of a tool or setting cell and each code span with a
+    parenthesised number to work out."""
     parser = _Sheet()
     parser.feed(sheet)
     found = []
+    checks = [
+        (PROVENANCE, "provenance"),
+        (OWNER, "owner"),
+        (VAGUE_FLUID, "unnamed fluid"),
+        (BUILD_METADATA, "build/repo metadata"),
+    ]
+    if check_vendor_sku:
+        checks.append((VENDOR_SKU, "distributor catalog SKU"))
     for line in "".join(parser.text).splitlines():
         line = " ".join(html.unescape(line).split())
-        for pattern, what in (
-            (PROVENANCE, "provenance"),
-            (OWNER, "owner"),
-            (VAGUE_FLUID, "unnamed fluid"),
-            (BUILD_METADATA, "build/repo metadata"),
-        ):
+        for pattern, what in checks:
             if match := pattern.search(line):
                 found.append(f"{what} ({match[0]!r}): {line}")
         for pattern, row in STANDING_REPEATS:
