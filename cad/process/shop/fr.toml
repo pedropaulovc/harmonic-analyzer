@@ -201,9 +201,6 @@ short = "angle grinder"
 [tools.parallels-lms-1232]
 description = "Thin parallels, LittleMachineShop 1232: 1/8 in thick, 6 in long, pairs 1/2 to 1-5/8 in high"
 short = "6 in parallels"
-[tools.parallels-lms-6745]
-description = "Parallels, LittleMachineShop 6745: 1/8 in thick, 4 in long, pairs 1/2 to 1 in high by 1/16"
-short = "4 in parallels"
 # MHA-FR-02 Setups 17-20 (owner ruling 2026-12-07, option C2), Setups 18
 # and 20's side hold on the crossbar and Setup 14's rail upright. Ownership:
 # cad/config/shop-equipment/fixtures.toml, same key.

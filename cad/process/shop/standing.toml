@@ -283,8 +283,8 @@ rows = [
 #   the record carries no diameter field).
 # - The vise: workholding.vise-pm-6 jaw_height_mm (bed slideway to jaw top),
 #   jaw_width_mm, opening_mm and bed_height_mm (table to bed).
-# - Parallels: fixtures.parallels-lms-6745's and fixtures.parallels-lms-1232's
-#   notes (the vendor's sizes).
+# - Parallels: fixtures.parallels-lms-1232's note (the vendor's sizes), the
+#   shop's only parallels (owner ruling 2026-12-10).
 # Not printed: the tool setter (fixtures.tool-setter-bobbercycle), because
 # only the difference between two triggers on it enters a zero.
 [notes.standing-shop-values]
@@ -296,5 +296,5 @@ rows = [
   ["Ball radius", ".0592: half the WP-500's ruby ball, Ø3.007 mm miked; where a step places the ball's centre, never as a probe radius (tools.touch-probe-3d)."],
   ["Edge finder radius", ".1000: half its .200 tip (tools.edge-finder)."],
   ["PM 6 in vise", "Jaws 1.7695 above the bed, 6.247 wide, opening to 5.750; bed 2.886 above the table (workholding.vise-pm-6)."],
-  ["Parallels", "LittleMachineShop 6745: 1/8 thick, 4 long; pairs 1/2 to 1 high by 1/16; shims 9/64 and 5/32 (fixtures.parallels-lms-6745). LittleMachineShop 1232: 1/8 thick, 6 long; pairs 1/2 to 1-5/8 high by 1/8 (fixtures.parallels-lms-1232)."],
+  ["Parallels", "LittleMachineShop 1232, two sets: 1/8 thick, 6 long; four of each height, 1/2 to 1-5/8 high by 1/8 (fixtures.parallels-lms-1232)."],
 ]
