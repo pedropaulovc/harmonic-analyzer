@@ -303,8 +303,8 @@ def test_setup_2_jacks_prop_both_overhangs_clear_of_every_cut(ctx) -> None:
     low, high = FIXTURES["machinists-jack-hhip-3900-0070"]["range_in"]
     assert low < far_face_in < high
     holding = PLAN["setups"][1]["holding"]
-    assert "HHIP 3900-0266) standing on a 1-2-3 block lying flat" in holding
-    assert "HHIP 3900-0070, 3–4 in) standing on the table" in holding
+    assert "Little Giant jack screw standing on a 1-2-3 block lying flat" in holding
+    assert "machinist's jack (3–4 in) standing on the table" in holding
     # The jacks come down before the vise opens: the setup's last op.
     assert "Lower both jacks, then unclamp" in PLAN["setups"][1]["operations"][-1]["instruction"]
 

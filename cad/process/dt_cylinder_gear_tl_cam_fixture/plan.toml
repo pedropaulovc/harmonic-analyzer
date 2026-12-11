@@ -61,7 +61,7 @@
 title = "Cylinder Gear Cam Turning Fixture"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 4 in round (drawing: {{cad.material_name}})"
+material = "1018 cold-finished steel, 4 in round"
 stock = "Lot: {{process.quantity:d}} body. A {{process.slice_in:.2dot}} slice of the 3 in piece of the Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 saws it."
 shop = "../shop"
 stock_refs = ["1018-round-4"]
@@ -351,12 +351,12 @@ instruction = "If over {{cad.front_face_station_max_in:.3dot}} in Op 60 or the r
 machine_kind = "other"
 title = "Drill and ream the stub hole through and the clock-pin hole blind"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat), a 1 in parallel along each jaw. The body back face down on both parallels, front face up, gripped across the register, centred along the jaws; tap it down onto both while closing the vise. The front face then stands {{process.front_over_jaws_mm:in.3dot}} above the jaw tops: the probe reaches the register all round."
 zero = { offset = "`G54`", x = "the register's axis (3D probe, Ops 80–90)", y = "the register's axis (3D probe, Ops 80–90), +Y toward the fixed jaw", z = "the front face (Op 100)" }
-datum = "Program dt-cylinder-gear-tl-cam-fixture-01-holes; Op 170 only, dt-cylinder-gear-tl-cam-fixture-02-pin-deepen (`cam:dt_cylinder_gear_tl_cam_fixture`). The stub hole at X0 Y{{cad.stub_hole_offset_mm:in.4dot}}, the clock-pin hole at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}. The body disturbed before the spots: seat it again, repeat Ops 80–100. Disturbed after: seat it, Ops 80–100, then turn it until the centre drill jogged over each hole and lowered centres in it; run the file again from its start."
+datum = "Program dt-cylinder-gear-tl-cam-fixture-01-holes; Op 170 only, dt-cylinder-gear-tl-cam-fixture-02-pin-deepen. The stub hole at X0 Y{{cad.stub_hole_offset_mm:in.4dot}}, the clock-pin hole at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}. The body disturbed before the spots: seat it again, repeat Ops 80–100. Disturbed after: seat it, Ops 80–100, then turn it until the centre drill jogged over each hole and lowered centres in it; run the file again from its start."
 diagram = { file = "diagrams/mill.svg", alt = "To scale, a section through the register's axis and the stub hole: the body back face down on the parallels, gripped across the register, its front face {{process.front_over_jaws_mm:in.3dot}} above the jaw tops; the 23/64 drill through the stub hole at Y{{cad.stub_hole_offset_mm:in.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the back face. From above: both holes, X0 Y0 the register's axis." }
 envelope = { x_span_mm = ["{{cad.register_dia_mm}}", 6.35], y_span_mm = ["{{cad.register_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.front_face_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.front_face_min_mm}}", "{{process.stub_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_3740_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.register_dia_mm}}", along_jaws_mm = "{{cad.register_dia_mm}}", part_height_mm = "{{cad.front_face_station_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-38.0619, -38.0619], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -450,7 +450,7 @@ milling_cuts = [
 [[setups.operations]]
 uses = ["pin-gauges-minus"]
 instruction = "File ended, still clamped: blow the clock-pin hole out. Measure the minus set's .061 pin's length with the calipers as P; drop it to the hole's floor and read how far its end stands above the front face, calipers' depth rod, as S. The depth is P − S."
-inspection = "Clock-pin hole depth {{cad.clock_pin_hole_depth_min_in:.3dot}}–{{cad.clock_pin_hole_depth_max_in:.3dot}} from the front face. Not gauged, held by the file from Ops 80–90's centred X0 Y0: the stub hole at Y{{cad.stub_hole_offset_mm:in.4dot}} and the clock-pin hole at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}, each ±.0020 from the register's axis."
+inspection = "Clock-pin hole depth {{cad.clock_pin_hole_depth_min_in:.3dot}}–{{cad.clock_pin_hole_depth_max_in:.3dot}} from the front face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clock_pin_hole_depth_band_mm}}" }]
 
 [[setups.operations]]

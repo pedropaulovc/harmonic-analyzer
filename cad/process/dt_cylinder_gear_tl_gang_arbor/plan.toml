@@ -52,7 +52,7 @@
 title = "Cylinder Gear Gang Arbor"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 5/8 in round (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 5/8 in round"
 stock = "Qty {{process.quantity:g}}. 5/8 in 1018 cold-finished round, 48 in bar: one {{process.blank_length_in:.2dot}} in piece."
 shop = "../shop"
 stock_refs = ["1018-round-5-8"]
@@ -207,7 +207,7 @@ ref = "jig-files"
 
 [[tools]]
 id = "nut"
-name = "The keyed arbor kit's 1/4-28 hex nut MHA-DT-03-TL-VN-50 (McMaster 95462A505)"
+name = "The keyed arbor kit's 1/4-28 hex nut MHA-DT-03-TL-VN-50"  # McMaster 95462A505
 ref = "dt-cone-gear-tl-vn-arbor-nut"
 
 [[tools]]
@@ -269,7 +269,7 @@ instruction = "The No. 1 centre drill in the tailstock drill chuck: touch its pi
 diagram = { file = "diagrams/centre.svg", alt = "To scale: the No. 1 centre drill from the tailstock in the faced thread end, its 60° cone to Ø{{process.centre_mouth_in:.4dot}}." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
-inspection = "The mouth across the calipers' knife jaws: Ø{{cad.tail_centre_dia_min_in:.3dot}}–{{cad.tail_centre_dia_max_in:.3dot}} (the drawing's). Small: feed .002 deeper on the quill and read again. Over: face .010 off the end and centre again."
+inspection = "The mouth across the calipers' knife jaws: Ø{{cad.tail_centre_dia_min_in:.3dot}}–{{cad.tail_centre_dia_max_in:.3dot}}. Small: feed .002 deeper on the quill and read again. Over: face .010 off the end and centre again."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tail_centre_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -290,7 +290,7 @@ diagram = { file = "diagrams/turn.svg", alt = "To scale: the piece in the 3-jaw 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-inspection = "Calipers: the grip Ø{{cad.grip_dia_min_in:.2dot}}–{{cad.grip_dia_max_in:.2dot}} (the drawing's). Over: one more light pass. Under: scrap the piece, saw another (Setup 1)."
+inspection = "Calipers: the grip Ø{{cad.grip_dia_min_in:.2dot}}–{{cad.grip_dia_max_in:.2dot}}. Over: one more light pass. Under: scrap the piece, saw another (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.grip_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -355,7 +355,7 @@ instruction = "Blade on centre, square. Spindle stopped: bring its chuck-side fa
 diagram = { file = "diagrams/relief.svg", alt = "To scale: the parting blade's tailstock-side face at Z-.5900, plunged to the Ø.18 relief between the thread and the pilot." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.thread_aim_mm}}"
-inspection = "Calipers' knife jaws: the relief Ø{{cad.relief_dia_min_in:.2dot}}–{{cad.relief_dia_max_in:.2dot}} (the drawing's). Over: plunge again. Under: scrap the piece, saw another (Setup 1)."
+inspection = "Calipers' knife jaws: the relief Ø{{cad.relief_dia_min_in:.2dot}}–{{cad.relief_dia_max_in:.2dot}}. Over: plunge again. Under: scrap the piece, saw another (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.relief_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -408,7 +408,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Chuck it. Spindle stopped: the 28 TPI gears back to this op's feed gears; touch the AR tool on the parted face's rim, DRO Z0. Face the stub off and on to Z−(L − 5.950) in skims, aiming {{process.overall_aim_min_in:.3dot}}–{{process.overall_aim_max_in:.3dot}} overall; break the outer edge lightly (the title block's edge break). Out of the chuck: calipers end to end over the centre hole's rim, then the outside jaws from the grip end to the shoulder face beside the seat."
+instruction = "Chuck it. Spindle stopped: the 28 TPI gears back to this op's feed gears; touch the AR tool on the parted face's rim, DRO Z0. Face the stub off and on to Z−(L − 5.950) in skims, aiming {{process.overall_aim_min_in:.3dot}}–{{process.overall_aim_max_in:.3dot}} overall; break the outer edge lightly. Out of the chuck: calipers end to end over the centre hole's rim, then the outside jaws from the grip end to the shoulder face beside the seat."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.grip_dia_mm}}"
@@ -431,7 +431,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Break every outer edge lightly with the smooth file (the title block's edge break): the shoulder's rim, the seat's end, the pilot's at the relief and the thread's start. The groove's corners stay sharp (R.004 MAX)."
+instruction = "Break every outer edge lightly with the smooth file: the shoulder's rim, the seat's end, the pilot's at the relief and the thread's start. The groove's corners stay sharp (R.004 MAX)."
 
 [[setups.operations]]
 instruction = "Slide a gear of the set on to the shoulder, the C175 collar MHA-DT-03-TL-04 on the pilot against it, and run the nut MHA-DT-03-TL-VN-50 on by hand to the collar."

@@ -73,7 +73,7 @@
 title = "Crank Drive Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 3 in round (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 3 in round"
 stock = "Qty {{process.quantity:g}}. 3 in 1018 cold-finished round, one {{process.blank_z_in:g}} in piece (bought to that length)."
 shop = "../shop"
 stock_refs = ["1018-round-3-and-7-8"]
@@ -556,12 +556,12 @@ instruction = "The keyway's burr off the parted face with a light stroke of the 
 machine_kind = "other"
 title = "CNC mill, dividing head tilted 12°: cut the 64 teeth"
 uses = ["kit", "probe", "blocks-123", "dti", "torque-driver", "socket", "stub-arbor", "feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left end, tilted {{process.tilt_deg:g}}° nose up; the 24DP #2 cutter on the 1 in R8 stub arbor"
+machine = "PM-30MV CNC / BS-0 dividing head at the table's left end, tilted {{process.tilt_deg:g}}° nose up; the 24DP #2 cutter on the 1 in R8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 64 }
 holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: parted face on the shoulder, chamfered face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry: clamped across its whole width, the rim {{process.rim_past_collar_in:.2dot}} past the collar. No tail centre. The head's spindle locked for every cut."
 zero = { offset = "`G54`", x = "the chamfered face at the cutter's height, +X toward the tail", y = "the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank", z = "the cutter's central plane where it crosses the gear's axis {{cad.tips_crossing_nominal_mm:in.2dot}} from the chamfered face" }
-datum = "Program dt-crank-drive-gear-01-teeth (`cam:dt_crank_drive_gear`); it loads no tool and runs on the cutter's own touch-offs. X0 is set in Op 180, Z0 in Op 200, Y0 in Op 210."
+datum = "Program dt-crank-drive-gear-01-teeth; it loads no tool and runs on the cutter's own touch-offs. X0 is set in Op 180, Z0 in Op 200, Y0 in Op 210."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-drive-gear-01-teeth, to scale. From the front: the head's 3-jaw tilted 12°, the arbor, the blank on it against the collar and nut, the cutter's edge at the axis's height. From above: the cutter on the operator's side at its Y entry behind the parted face, the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}", "{{process.rim_over_plane_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -676,7 +676,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "The cutter's burrs off the tooth ends: the smooth file flat on each face, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges: no chamfer, no blend (the drawing's gear data)."
+instruction = "The cutter's burrs off the tooth ends: the smooth file flat on each face, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges: no chamfer, no blend."
 
 [[setups.operations]]
-instruction = "Wipe the gear with {{fluid.finish}}: the drawing's finish, {{cad.finish}}."
+instruction = "Wipe the gear with {{fluid.finish}}."

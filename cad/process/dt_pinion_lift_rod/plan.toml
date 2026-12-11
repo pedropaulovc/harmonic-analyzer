@@ -201,7 +201,7 @@ ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
 id = "ball"
-name = "Ball turner (LittleMachineShop 2569)"
+name = "Ball turner"  # LittleMachineShop 2569
 ref = "ball-radius-turner-lms-2569"
 description = "Ball and radius turning tool, small: a bit on an inner frame swung by hand about a vertical pivot; it sweeps the SR.19 crown"
 
@@ -237,7 +237,7 @@ ref = "touch-probe-3d"
 
 [[tools]]
 id = "collet-holder"
-name = "ER-32 collet holder (Shars 202-1430), in the 4-jaw"
+name = "ER-32 collet holder, in the 4-jaw"  # Shars 202-1430
 ref = "er32-shank-holder-shars-202-1430"
 
 [[tools]]
@@ -408,12 +408,12 @@ gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}
 machine_kind = "other"
 title = "Mill both flats"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each. The rod lying on its top edge along the jaws, the crown to the LEFT, gripped on its O.D., centred on the jaws: the crown {{process.vise_jaw_from_x0_mm:in.2dot}} in past the left jaw side, the front face as far past the right. Tap it down onto the parallel while closing the vise. Its top stands {{process.jaw_top_over_od_mm:in.3dot}} under the jaw tops. The back flat lies on the overhang left of the jaws; the front flat at the jaws' right end, running just past their side; the cutter works down between the jaw faces, clear of them."
 zero = { offset = "`G54`", x = "the crown's apex, +X along the rod toward the front face", y = "the rod's axis", z = "the top of the O.D." }
-datum = "Program dt-pinion-lift-rod-01-flats (`cam:dt_pinion_lift_rod`). The file opens with `M6 T1`: the end mill goes in there."
+datum = "Program dt-pinion-lift-rod-01-flats."
 diagram = { file = "diagrams/flats.svg", alt = "The crowned rod lying along the vise jaws on a parallel; the 1/8 in end mill cuts both flats on top, the back flat on the left overhang." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.em_eighth_dia_mm}}"], y_span_mm = ["{{cad.stock_dia_mm}}", "{{process.em_eighth_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.stock_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.flat_back_across_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{cad.stock_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_jaw_from_x0_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -466,4 +466,4 @@ inspection = "From crown root: back flat {{cad.flat_back_station_min_in:.2dot}}�
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_back_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Wipe the rod with {{fluid.finish}} (FINISH: bright machined, oil film). It leaves without its Ø{{cad.cross_hole_dia_min_in:.3dot}} pin hole: MHA-DT-00 match-drills it through the MHA-DT-16 hub at assembly."
+instruction = "Wipe the rod with {{fluid.finish}}. It leaves without its Ø{{cad.cross_hole_dia_min_in:.3dot}} pin hole: MHA-DT-00 match-drills it through the MHA-DT-16 hub at assembly."

@@ -122,7 +122,7 @@ ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
 id = "ball"
-name = "Ball turner (LittleMachineShop 2569)"
+name = "Ball turner"  # LittleMachineShop 2569
 ref = "ball-radius-turner-lms-2569"
 description = "Ball and radius turning tool, small: a bit on an inner frame swung by hand about a vertical pivot; it sweeps each .05 crown"
 
@@ -138,7 +138,7 @@ ref = "dead-centre-mt3"
 
 [[tools]]
 id = "collet-holder"
-name = "ER-32 collet holder (Shars 202-1430), in the 4-jaw"
+name = "ER-32 collet holder, in the 4-jaw"  # Shars 202-1430
 ref = "er32-shank-holder-shars-202-1430"
 
 [[tools]]

@@ -88,7 +88,7 @@
 title = "Arbor pedestal"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel flat bar (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel flat bar"
 stock = "{{process.blank_x_in:fraction}} x {{process.blank_z_in:fraction}} in flat bar; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in blanks. The strap pad (Setup 7, made once): a {{process.pad_blank_length_min_mm:in.2f}}–{{process.pad_blank_length_max_mm:in.2f}} in length of the 1/2 x 3/4 in 6061-T6511 bar."
 shop = "../shop"
 stock_refs = ["1018-flat-1x1-1-4", "6061-flat-1-2x3-4"]
@@ -380,7 +380,7 @@ tap_wrench_reach_max_mm = 177.038
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill"  # Haas 03-0060
 short = "1/2 carbide end mill"
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
@@ -500,12 +500,12 @@ feed = "saw arm lowered by hand"
 machine_kind = "other"
 title = "Face E to the width"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/4 in parallels of the 6 in set, one against each jaw. The blank lying on them along the jaws, W DOWN, gripped on F (against the FIXED jaw) and the opposite narrow face, centred on the jaws. Tap it down onto both parallels while closing the vise. Its top stands {{process.blank_x_mm:in.3dot}} above the parallels, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
 zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face (F); +Y toward the fixed jaw", z = "the parallels' top (W)" }
-datum = "Program dt-arbor-pedestal-01-width (`cam:dt_arbor_pedestal`). The file starts with an `M6` for the end mill."
+datum = "Program dt-arbor-pedestal-01-width."
 diagram = { file = "diagrams/width.svg", alt = "Across the jaws from the right end, 4 px/mm: the blank lying along the jaws on the 1-1/4 in parallels at each jaw, W down, F against the fixed jaw; the 1/2 in end mill, to scale, on its first level on a pass wholly over the blank, running +X toward you, faces the top face down in levels to the width: it becomes the east side E." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_x_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.east_side_width_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_z_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.blank_x_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -524,7 +524,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-arbor-pedestal-01-width (`M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out); set 2800): face the top down to Z {{cad.east_side_width_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. Unclamp; calipers across the width. Mark this face E."
+instruction = "Run dt-arbor-pedestal-01-width (`M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out); set 2800): face the top down to Z {{cad.east_side_width_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. Unclamp; calipers across the width. Mark this face E."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 inspection = "Width {{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}}, W to E, calipers at both ends."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.east_side_width_band_mm}}" }]
@@ -539,7 +539,7 @@ instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G1
 machine_kind = "other"
 title = "Near end to the depth"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The blank lying on them along the jaws, F DOWN, gripped on W (against the FIXED jaw) and E, the seat end (either sawn end) to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The face up becomes the near end; the lower {{process.lying_grip_mm:in.3dot}} of the blank is in the jaws."
@@ -585,7 +585,7 @@ instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; `G1
 machine_kind = "other"
 title = "Seat; hold-down hole from the seat"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "No parallels: wipe the vise bed clean. The blank upright on the bed, a sawn end up (it becomes the seat), gripped on W (against the FIXED jaw) and E, N to the LEFT, centred on the jaws. Tap it down onto the bed with a soft mallet while closing the vise. The lower {{process.seat_grip_mm:in.2dot}} of it is in the jaws: the faced seat stands at most {{process.seat_proud_max_mm:in.2dot}} above the jaw tops."
@@ -609,7 +609,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-arbor-pedestal-03-seat (`M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out); set 2800): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop look at the seat."
+instruction = "Run dt-arbor-pedestal-03-seat (`M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out); set 2800): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop look at the seat."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 inspection = "At the `M6 T2` stop: the whole end faced, Ra {{process.seat_ra_uin:d}} µin or finer (even end-mill finish, no tears, no sawn patch). Sawn patch left: abort, `G10 L20 P1 Z<the DRO Z + .0100>`, run dt-arbor-pedestal-03-seat again from the top and look again."
 gauge_checks = "other"
@@ -650,7 +650,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "The step to the strap; the arbor bore"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-3/8 in parallels of the 6 in set, one against each jaw (1/8 in thick: the bore falls between them). The part lying along the jaws, N UP, F down on both parallels; gripped on W (against the FIXED jaw) and E; the seat to the RIGHT; centred on the jaws. The jaws grip only the lower {{process.step_grip_mm:in.3dot}} (a third of the part's height): the strap and the far face's stock. The step's floor stands {{process.step_floor_mm:in.3dot}} above the parallels, above the jaw tops; tap the part down onto both parallels and close the vise firmly."
@@ -735,12 +735,12 @@ instruction = "Every part, kept or scrap, before the next goes in: `G10 L20 P1 Z
 machine_kind = "other"
 title = "Top end; apex hole: drill and tap 4-40 into the bore"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1/2 in parallels back against the jaws (lower, the jaws would close across the bore). The part upright, the SEAT down on both parallels, the strap up, gripped on W (against the FIXED jaw) and E, N to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The jaws grip the foot and the strap's lower {{process.upright_grip_mm:in.2dot}}, below the bore; the faced top end stands {{process.top_proud_mm:in.2dot}} above the jaw tops."
 zero = { offset = "`G54`", x = "the near end N (the RIGHT side), the part to −X", y = "the fixed jaw's face (W), +Y toward it", z = "the parallels' top (the seat)" }
-datum = "Programs dt-arbor-pedestal-05-top-apex and dt-arbor-pedestal-06-apex-tap. The apex hole at X −{{cad.apex_tap_z_from_min_mm:in.4dot}}, Y −{{cad.apex_tap_lateral_mm:in.4dot}}, the top at Z {{cad.envelope_y_mm:in.4dot}}. Every file starts with an `M6` for its first tool."
+datum = "Programs dt-arbor-pedestal-05-top-apex and dt-arbor-pedestal-06-apex-tap. The apex hole at X −{{cad.apex_tap_z_from_min_mm:in.4dot}}, Y −{{cad.apex_tap_lateral_mm:in.4dot}}, the top at Z {{cad.envelope_y_mm:in.4dot}}."
 diagram = { file = "diagrams/apex.svg", alt = "From the front, 3 px/mm: the pedestal upright on the 1/2 in parallels, seat down, the strap up, N to the right, the moving jaw in front as an outline, its top below the bore; the 1/2 in end mill, to scale, on its first level on a pass wholly over the strap, running +X, faces the top end down to the crown's apex height. The #43 drill is the next picture's." }
 envelope = { x_span_mm = ["{{process.depth_top_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.apex_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.depth_top_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -824,12 +824,12 @@ feed = "by hand, T-handle tap wrench"
 machine_kind = "other"
 title = "The strap pad: measure the gap, face the pad to it"
 uses = ["files", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/2 in parallels of the 6 in set, one against each jaw. The pad blank (Setup 1) lying ACROSS the jaws on them, a 3/4 in face DOWN, gripped on its two sawn ends, centred along the jaws. Tap it down onto both parallels while closing the vise. Its lower {{process.pad_grip_mm:in.3dot}} is in the jaws; the face stops .08 short of each jaw, and the unfaced ends are sawn off after."
 zero = { offset = "`G54`", x = "the blank's LEFT side, the blank to +X", y = "the fixed jaw's face (the blank's end), +Y toward it", z = "the pad's faced top, T (this setup's measured thickness) above the parallels' top" }
-datum = "Program dt-arbor-pedestal-07-pad. The file starts with an `M6` for the end mill."
+datum = "Program dt-arbor-pedestal-07-pad."
 diagram = { file = "diagrams/pad.svg", alt = "Across the jaws from the right end, 4 px/mm: the pad blank lying across the jaws on the 1-1/2 in parallels, a 3/4 in face down, its ends gripped {{process.pad_grip_mm:in.3dot}} deep; the 1/2 in end mill, to scale, on its first level on a pass over the blank's middle, running +X toward you, faces the middle down to Z0, T above the parallels, .08 short of each jaw." }
 envelope = { x_span_mm = ["{{process.pad_bar_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.pad_blank_length_max_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.pad_riser_height_mm}}", "{{process.pad_bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.pad_riser_height_mm}}", "{{process.pad_finish_min_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.slot_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.pad_blank_length_max_mm}}", along_jaws_mm = "{{process.pad_bar_width_max_mm}}", part_height_mm = "{{process.pad_bar_thickness_max_mm}}", parallel_height_mm = "{{process.pad_riser_height_mm}}", overhang_mm = ["{{process.vise_pad_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -880,12 +880,12 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.pad_length_min_mm}}"
 machine_kind = "other"
 title = "Far face to the depth; flanks and crown"
 uses = ["feeler", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "One 1-1/4 in parallel of the 6 in set against the FIXED jaw only. The part F UP, the near end N of the foot down on that parallel; the foot gripped between the jaws by the seat (against the FIXED jaw) and the foot top (the moving jaw), centred on the jaws; the strap stands out over the moving jaw, {{process.foot_grip_mm:in.3dot}} of the foot's height in the jaws. Tap the foot down onto the parallel while closing the vise firmly. The pad (Setup 7) under the strap, on the moving jaw's top, carries it from the foot top to {{process.pad_reach_mm:in.2dot}} short of the crown's apex. The outline is cut above the jaw tops and round the pad."
 zero = { offset = "`G54`", x = "the bore's centre, +X toward W", y = "the seat (the fixed jaw's face), the part to −Y, set from the bore: its centre at Y −{{cad.arbor_bore_height_mm:in.4dot}}", z = "N (the parallel's top), set from F and the miked F to N" }
-datum = "Program dt-arbor-pedestal-08-outline. The crown about the bore, its apex at Y −{{cad.envelope_y_mm:in.4dot}}; the flanks' roots at the foot top, Y −{{cad.foot_top_height_mm:in.4dot}}. The file starts with an `M6` for the end mill."
+datum = "Program dt-arbor-pedestal-08-outline. The crown about the bore, its apex at Y −{{cad.envelope_y_mm:in.4dot}}; the flanks' roots at the foot top, Y −{{cad.foot_top_height_mm:in.4dot}}."
 diagram = { file = "diagrams/outline.svg", alt = "Plan from above, fixed jaw at the top, 4.6 px/mm: the pedestal far face up, the foot gripped by the seat (fixed jaw) and the foot top (moving jaw) on the 1-1/4 in parallel at the fixed jaw (hidden), the strap over the moving jaw, W to the right; the pad on the moving jaw's top under the strap, from the foot top toward the bore, inside the outline; the 1/2 in end mill, to scale, on the far face's first level on a pass wholly over the strap, running +X; then the outline profiles one flank, round the crown about the bore, and down the other flank, through the strap." }
 envelope = { x_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.foot_riser_height_mm}}", "{{process.depth_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.foot_riser_height_mm}}", "{{cad.strap_outer_face_z_from_min_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.foot_top_height_mm}}", along_jaws_mm = "{{cad.east_side_width_mm}}", part_height_mm = "{{process.depth_top_mm}}", parallel_height_mm = "{{process.foot_riser_height_mm}}", overhang_mm = ["{{process.vise_foot_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }

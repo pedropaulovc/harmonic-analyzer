@@ -67,7 +67,7 @@
 title = "Pinion pivot block"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 1/2 × 2-1/4 in flat (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 1/2 × 2-1/4 in flat"
 stock = "1/2 × 2-1/4 in flat bar; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in blanks."
 shop = "../shop"
 stock_refs = ["1018-flat-1-2x2-1-4"]
@@ -220,7 +220,7 @@ reamer_oal_mm = 152.4
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill"  # Haas 03-0060
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "spot"
@@ -287,7 +287,7 @@ ref = "cotton-swabs"
 
 [[tools]]
 id = "reamer-adj"
-name = "Adjustable reamer set, .250-.375 in (LMS 5948), in a tap wrench"
+name = "Adjustable reamer set, .250-.375 in, in a tap wrench"  # LMS 5948
 ref = "reamers-adjustable-lms-5948"
 
 [[tools]]
@@ -328,12 +328,12 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}
 machine_kind = "other"
 title = "Bottom face B"
 uses = ["files", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The blank on edge on them, a sawn face up, gripped across the bar's two cold-finished 2-1/4 in faces, centred on the jaws. The numbered face against the FIXED jaw: it becomes the back face K; mark it K now (it is never cut). The bar edge at the LEFT end becomes the east end: mark it E. Tap the blank down onto both parallels while closing the vise. The lower {{process.edge_grip_mm:in.2dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "the left end (E)", y = "the fixed jaw's face (K); +Y toward the fixed jaw", z = "the faced bottom face B" }
-datum = "Program dt-pinion-pivot-block-01-bottom (`cam:dt_pinion_pivot_block`). The file starts with an `M6` for the end mill."
+datum = "Program dt-pinion-pivot-block-01-bottom."
 diagram = { file = "diagrams/bottom.svg", alt = "Across the jaws from the right end and from the moving-jaw side, 4 px/mm: the blank on edge on two 1 in parallels, the back face K against the fixed jaw, a sawn face up; the 1/2 in end mill, to scale, on the pass least past the blank, its tip at Z0, entering the left end E and running +X along it, skims {{process.bottom_skim_mm:in.3dot}} off to the bottom face B." }
 envelope = { x_span_mm = ["{{process.blank_width_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_thickness_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.top_face_height_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_thickness_max_mm}}", along_jaws_mm = "{{process.blank_width_max_mm}}", part_height_mm = "{{process.blank_length_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -348,7 +348,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-pivot-block-01-bottom (`M6 T1`, 1/2 in end mill, Haas 03-0060, in Weldon holder {{process.half_mill_projection_mm:in.2f}} in out; set 2800): skim sawn top at Z0 ({{process.bottom_skim_mm:in.3dot}} off high point). Once clean, unclamp and mark this face B."
+instruction = "Run dt-pinion-pivot-block-01-bottom (`M6 T1`, 1/2 in end mill in Weldon holder {{process.half_mill_projection_mm:in.2f}} in out; set 2800): skim sawn top at Z0 ({{process.bottom_skim_mm:in.3dot}} off high point). Once clean, unclamp and mark this face B."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "bottom face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.bottom_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_width_max_mm}}"] },
@@ -360,7 +360,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "Top face to the height; drill both hold-down holes"
 uses = ["files", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw (1/8 in thick: the holes fall between them). The blank on edge, B down on both parallels, turned so the jaws grip the bar's two narrow edges (the end waste): E against the FIXED jaw, K at the LEFT. Centred on the jaws; tap it down onto both parallels while closing the vise. The lower {{process.edge_grip_mm:in.2dot}} of it is in the jaws."
@@ -421,7 +421,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "East end"
 uses = ["files", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1/2 in parallel against each jaw. The block upright on them, E up, gripped across B and the top: B against the FIXED jaw, K at the LEFT. Centred on the jaws; tap it down onto both parallels while closing the vise. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
@@ -453,7 +453,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "West end to the width"
 uses = ["files", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, the block turned over: the faced east end E down on both 1/2 in parallels, gripped across B and the top, the top against the FIXED jaw, K at the LEFT."
@@ -493,7 +493,7 @@ gauge_checks = [
 machine_kind = "other"
 title = "Front face to the depth; drill both bores, ream the pivot bore"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/2 in parallels of the 6 in set, one against each jaw (1/8 in thick: the bores fall between them). The block lying on them, K down, gripped across its two finished ends: the west end W against the FIXED jaw, B at the LEFT. Centred on the jaws; tap it down onto both parallels while closing the vise. The lower {{process.lying_grip_mm:in.3dot}} of it is in the jaws."
@@ -635,7 +635,7 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
+title = "Blacken with Oxpho-Blue"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench"
 indexing = "none"

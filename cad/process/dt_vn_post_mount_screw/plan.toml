@@ -44,8 +44,8 @@
 title = "Cone Pivot Post Mount Screw"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "Plain carbon steel, SAE J82 / ASME B18.6.3, zinc plated: MSC 40923906 (1/4-20 x 4 in slotted fillister head screw, threaded full length), as supplied"
-stock = "Lot: {{process.quantity:d}} screws, bought: MSC 40923906, used as supplied but for the head's under-head edge. For the split bush that holds them: a {{process.bush_saw_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."
+material = "Plain carbon steel, SAE J82 / ASME B18.6.3, zinc plated, 1/4-20 x 4 in slotted fillister head screw, threaded full length, as supplied"  # MSC 40923906
+stock = "Lot: {{process.quantity:d}} screws, 1/4-20 x 4 in slotted fillister head screws, used as supplied but for the head's under-head edge. For the split bush that holds them: a {{process.bush_saw_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."  # MSC 40923906
 shop = "../shop"
 # Plain low-carbon screw steel: the 1018 rows.
 material_key = "lathe-1018-cold-finished"
@@ -59,7 +59,7 @@ standing = true
 title = "This job"
 rows = [
   ["As bought", "The screw's thread, slot, head and length are left as bought: only the head's under-head edge is cut here. The screw is threaded right up to the head."],
-  ["Cut to fit", "Each screw is cut to its own hole at MHA-DT-00 (the drawing's note 1), not on this traveler."],
+  ["Cut to fit", "Each screw is cut to its own hole at MHA-DT-00, not on this traveler."],
 ]
 
 [cad]
@@ -312,7 +312,7 @@ instruction = "At X0, each pass starts with the compound wound back in, the nose
 settings = "lathe-al-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.head_dia_ref}}"
-inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° (the drawing's band): DRO Z {{process.chamfer_z_min_in:.4dot}}–{{process.chamfer_z_max_in:.4dot}} (the leg + .0092 for the nose radius).\nStop: Under: another .002 pass. Over: the head's bearing ring is short; scrap the screw, make another."
+inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45°: DRO Z {{process.chamfer_z_min_in:.4dot}}–{{process.chamfer_z_max_in:.4dot}} (the leg + .0092 for the nose radius).\nStop: Under: another .002 pass. Over: the head's bearing ring is short; scrap the screw, make another."
 gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.head_chamfer_band_mm}}" }]
 
 [[setups.operations]]
@@ -321,4 +321,4 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, take the bush out of the chuck and turn the screw out of it by its head. Rub any burr off the chamfer's edges with the smooth file without touching the under-head face's flat (it seats on MHA-DT-05's floor). Wipe the screw clean and wipe {{fluid.finish}} on the chamfer, bare steel through the zinc, as the drawing's finish says. Keep the bush for the second screw."
+instruction = "Spindle stopped, take the bush out of the chuck and turn the screw out of it by its head. Rub any burr off the chamfer's edges with the smooth file without touching the under-head face's flat (it seats on MHA-DT-05's floor). Wipe the screw clean and wipe {{fluid.finish}} on the chamfer, bare steel through the zinc. Keep the bush for the second screw."

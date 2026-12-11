@@ -148,7 +148,7 @@ speed_kind = "other"
 tool = "pliers"
 drilling = "none"
 sizing = "other"
-instruction = "Slide the ring off the shank. With one pair of chain-nose pliers on the wire each side of the joint, twist the ends sideways (never pull them apart radially, which opens the circle into an oval) until they line up and press them together end to end: a butt joint, ends square, NOT soldered (the drawing's note). Round the ring with the fingers if it has gone oval."
+instruction = "Slide the ring off the shank. With one pair of chain-nose pliers on the wire each side of the joint, twist the ends sideways (never pull them apart radially, which opens the circle into an oval) until they line up and press them together end to end: a butt joint, ends square, NOT soldered. Round the ring with the fingers if it has gone oval."
 diagram = { file = "diagrams/close.svg", alt = "Op 70, to scale, from above: the ring off the shank, the two chain-nose pliers either side of the joint twisting the ends sideways into a square butt joint." }
 
 [[setups.operations]]
@@ -175,4 +175,4 @@ sizing = "other"
 instruction = "If the ID is over the band with the ends butted: open the ring and clamp it in the soft jaws, the end to shorten level with their top as in Op 20. File it shorter by three times the excess (.001 of ID is about .003 of length) and deburr it as in Op 50. Close it as in Op 70, then Op 80 again."
 
 [[setups.operations]]
-instruction = "Wind, close and inspect the spare the same way (Ops 60–100). Bag the ring and the spare together, labelled with the drawing number: bright brass, no oil and no coating (the drawing's finish). The ring is opened, threaded through the crank pin's hole and closed again at assembly (MHA-DT-00), not here."
+instruction = "Wind, close and inspect the spare the same way (Ops 60–100). Bag the ring and the spare together, labelled with the drawing number: bright brass, no oil and no coating. The ring is opened, threaded through the crank pin's hole and closed again at assembly (MHA-DT-00), not here."

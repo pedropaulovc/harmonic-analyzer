@@ -111,7 +111,7 @@
 title = "Alignment Pinion Drum"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C360 brass, 3/4 in round (drawing: {{cad.material_spec}})"
+material = "C360 brass, 3/4 in round"
 stock = "Qty {{process.quantity:g}}. 3/4 in C360 round, one piece sawn {{process.blank_z_in:g}} in long."
 shop = "../shop"
 stock_refs = ["c360-round-gear-blanks"]
@@ -482,12 +482,12 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_dia_band_mm}}" }]
 machine_kind = "other"
 title = "CNC mill, dividing head level, the tailstock centre in end A: cut the 32 teeth"
 uses = ["probe", "dti", "stub-arbor", "feelers", "v-blocks", "blocks-123"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left end, level, its tailstock in line; the 48DP #4 cutter on the 7/8 stub arbor"
+machine = "PM-30MV CNC / BS-0 dividing head at the table's left end, level, its tailstock in line; the 48DP #4 cutter on the 7/8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 32 }
 holding = "The piece's stub in the head's 3-jaw, {{process.grip_in:.2dot}} in the jaws, end A out {{process.s2_out_in:.2dot}} in from the jaw faces (rule). From Op 130: the head's tailstock centre in end A's seat, snug and locked. From Op 150: behind the drum's middle, on the side away from the cutter, a V-block on its side on a 1-2-3 block, a 1/8 parallel and feeler leaves, its V on the tips, strapped to the table. The head's spindle locked for every cut."
 zero = { offset = "`G54`", x = "end A, +X away from the head (Op 100)", y = "the cutter's tooth tip .004 short of the drum's outside, +Y into the drum (Op 140)", z = "the cutter's central plane at the drum's axis (Op 120)" }
-datum = "Program dt-alignment-pinion-01-teeth (`cam:dt_alignment_pinion`); it loads no tool and runs on the cutter's own touch-offs."
+datum = "Program dt-alignment-pinion-01-teeth; it loads no tool and runs on the cutter's own touch-offs."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-alignment-pinion-01-teeth, to scale. From the front: the head's 3-jaw on the stub, neck and drum, the tailstock centre in end A, the cutter edge on at the axis's height. From above: the cutter on the operator's side at its Y entry over the neck, the V-block and its step clamp behind the drum's middle, the tailstock centre at end A; the feed +X arrowed." }
 envelope = { x_span_mm = 220.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -758,7 +758,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "The cutter's burrs off the tooth ends at both ends: the smooth file, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges (the drawing's note: remove burrs only, no chamfer)."
+instruction = "The cutter's burrs off the tooth ends at both ends: the smooth file, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges: remove burrs only, no chamfer."
 
 [[setups.operations]]
 instruction = "Length: on the surface plate against the 1-2-3 block, the height gauge on end B. Bore: the telescoping gauge in each mouth, two places 90° apart, read on the micrometer; then the 5/16 drill, shank first, pushed by hand from end B toward end A."

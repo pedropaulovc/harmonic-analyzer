@@ -44,7 +44,7 @@ material_key = "mill-17-7-ph-c"
 # prechips' milling-material row nearest the strip (it computes no force for
 # a drilled hole); the speeds are the shop setting's.
 milling_material = "stainless_304"
-stock = "Qty {{process.quantity:g}}. .015 x 6 x 50 in roll (McMaster-Carr 2325K19): one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in piece off a corner, its length along the roll's length; the rest replaces a failed piece."
+stock = "Qty {{process.quantity:g}}. .015 x 6 x 50 in roll: one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in piece off a corner, its length along the roll's length; the rest replaces a failed piece."
 shop = "../shop"
 stock_refs = ["ss177-c-roll-015x6"]
 
@@ -239,13 +239,13 @@ ref = "jig-files"
 id = "plate"
 name = "Spoil plate"
 ref = "sheet-spoil-plate"
-description = "Spoil plate 6 x 5 x 1/2 in 6061, made beforehand: a 5 in length sawn off the owned 1/2 x 6 in bar, sawn ends deburred, top as supplied"
+description = "Spoil plate 6 x 5 x 1/2 in 6061, made beforehand: a 5 in length sawn off the 1/2 x 6 in bar, sawn ends deburred, top as supplied"
 
 [[tools]]
 id = "cover"
 name = "Drill cover"
 ref = "dt-pinion-spring-drill-cover"
-description = "Drill cover: a 1 in length of the owned 1/2 x 3/4 in 6061 bar, made beforehand, sawn ends deburred"
+description = "Drill cover: a 1 in length of the 1/2 x 3/4 in 6061 bar, made beforehand, sawn ends deburred"
 
 [[tools]]
 id = "tape"
@@ -294,9 +294,9 @@ ref = "drill-2"
 
 [[tools]]
 id = "protractor"
-name = "PEC rectangular-head protractor (LMS 2748)"
+name = "PEC rectangular-head protractor"  # LMS 2748
 ref = "protractor"
-description = "PEC rectangular-head protractor (LMS 2748)"
+description = "PEC rectangular-head protractor"  # LMS 2748
 
 [[tools]]
 id = "pin-gauges"
@@ -338,12 +338,12 @@ steps = [
 machine_kind = "other"
 title = "CNC mill: bond the piece and its cover; drill the #30 hole"
 uses = ["plate", "cover", "accelerator", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top. The piece bonded to it, its left end {{process.piece_x_mm:in.2dot}} from the plate's left end and its back edge {{process.piece_y_mm:in.2dot}} off the fixed jaw; the cover bonded on it on its 1/2 in face, its left end flush with the piece's, centred across it. Each bond: blue tape on both faces, thick CA between (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}})."
 zero = { offset = "`G54`", x = "the plate's left end", y = "the fixed jaw's face (+Y toward it)", z = "the plate's bare top right of the tape" }
-datum = "Program dt-pinion-spring-01-hole (`cam:dt_pinion_spring`). The hole at X {{process.hole_x_mm:in.4dot}} Y {{process.hole_y_mm:in.4dot}}; the R plane .039 over the cover's highest top."
+datum = "Program dt-pinion-spring-01-hole. The hole at X {{process.hole_x_mm:in.4dot}} Y {{process.hole_y_mm:in.4dot}}; the R plane .039 over the cover's highest top."
 diagram = { file = "diagrams/hole.svg", alt = "dt-pinion-spring-01-hole T1, to scale. A section across the jaws through the hole: the spoil plate on a 1 in parallel at each jaw, its back edge on the fixed jaw; on its tape the piece, on the piece's tape the cover, the #30 drill at its last peck through the cover and the strip, its point at Z {{process.hole_tip_z_mm:in.4dot}}, in the plate. Below, plan of the plate's left end: the piece, the cover over its left end and the hole's station." }
 envelope = { x_span_mm = ["{{process.blank_length_mm}}"], y_span_mm = ["{{process.blank_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.cover_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.hole_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -522,7 +522,6 @@ vise_hold = "other"
 beam = "other"
 inspection = [
   "Foot bend's tangent {{cad.bend_foot_len_min_in:.3dot}}–{{cad.bend_foot_len_max_in:.3dot}} from the hole; the kink's start {{cad.kink_free_h_min_in:.3dot}}–{{cad.kink_free_h_max_in:.3dot}} from the hole and {{cad.kink_free_v_min_in:.3dot}}–{{cad.kink_free_v_max_in:.3dot}} from the foot (FREE); the flat {{cad.kink_included_angle_min_deg:.0f}}°–{{cad.kink_included_angle_max_deg:.0f}}° to the blade and {{cad.flat_length_min_in:.2dot}}–{{cad.flat_length_max_in:.2dot}} long: each inside its band on the template.",
-  "Both bends are formed over the Ø{{process.shank_dia_mm:in.4dot}} #2 shank; let go, the strip springs back to an inside R{{process.formed_radius_min_mm:in.4dot}}–{{process.formed_radius_max_mm:in.4dot}} at its thickness limits, inside the drawing's R{{cad.bend_radius_min_in:.3dot}}–{{cad.bend_radius_max_in:.3dot}}; not gauged.",
 ]
 gauge_checks = "other"
 
@@ -530,4 +529,4 @@ gauge_checks = "other"
 instruction = "Stand the spring on its aft edge on the template, foot outside face on the foot line and hole centre over its mark; check every band straight down with a loupe. Short of band: return to Setup 4 for a degree more. Past band (full-hard bends crack if reopened) or kink start outside box: scrap and remake from Setup 1."
 
 [[setups.operations]]
-instruction = "Degrease the spring with isopropyl alcohol on a clean rag and wipe it dry (FINISH: {{cad.finish}}); bag it labelled with the drawing number."
+instruction = "Degrease the spring with isopropyl alcohol on a clean rag and wipe it dry; bag it labelled with the drawing number."

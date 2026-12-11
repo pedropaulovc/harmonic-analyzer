@@ -74,7 +74,7 @@
 title = "Crank Handle"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "White oak, 1-1/16 in lumber square, grain along its length (drawing: {{cad.material_name}})"
+material = "White oak, 1-1/16 in lumber square, grain along its length"
 stock = "Qty {{process.quantity:g}}. One {{process.blank_length_in:.2dot}} in piece of the 1-1/16 in square, kiln-dried to the drawing's 6–8% MC, clear and straight-grained."
 shop = "../shop"
 stock_refs = ["white-oak-square-1-1-16"]
@@ -191,7 +191,7 @@ id = "bore-em"
 name = "3/16 in 3-flute carbide square end mill, in the AXA No. 2 boring holder"
 # The shop record (common.toml) describes the cutter alone since MHA-MG-05
 # mills with it too; this plan's use adds the holder.
-description = "3/16 in 3-flute uncoated carbide square end mill, 2 in OAL (McMaster 88815A23), in the AXA No. 2 V-groove boring holder"
+description = "3/16 in 3-flute uncoated carbide square end mill, 2 in OAL, in the AXA No. 2 V-groove boring holder"  # McMaster 88815A23
 ref = "endmill-carbide-3fl-3-16"
 
 [[tools]]
@@ -316,7 +316,7 @@ tool = "drill-3-16"
 fluid = "drill"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.pivot_bore_dia_band_mm}}", depth_mm = 53.848 }
-instruction = "The 3/16 (.1875) drill in the tailstock drill chuck, at least {{process.drill_out_in:.2dot}} out of it. Feed it in until its lips just touch the spot's rim and zero the quill scale there. Drill to {{process.drill_depth_in:.2dot}} on the scale in pecks of {{process.drill_peck_in:.2dot}}, backing right out each time: oak dust packs the flutes. The hole is the drill's (the drawing's 3/16 DRILL THRU), not read; it runs past where Op 120 parts the nose."
+instruction = "The 3/16 (.1875) drill in the tailstock drill chuck, at least {{process.drill_out_in:.2dot}} out of it. Feed it in until its lips just touch the spot's rim and zero the quill scale there. Drill to {{process.drill_depth_in:.2dot}} on the scale in pecks of {{process.drill_peck_in:.2dot}}, backing right out each time: oak dust packs the flutes. The hole runs past where Op 120 parts the nose."
 diagram = { file = "diagrams/drill.svg", alt = "To scale: the 3/16 drill from the tailstock, its full diameter {{process.drill_depth_in:.2dot}} in from the butt end." }
 rpm = 1500
 feed = "tailstock quill by hand, light; pecked, backing fully out"
@@ -351,7 +351,7 @@ diagram = { file = "diagrams/counterbore.svg", alt = "To scale: the 3/16 end mil
 rpm = 1500
 feed = "carriage handwheel, light, to the floor"
 cut_diameter_mm = 11.43
-inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.2dot}}–{{cad.counterbore_dia_max_in:.2dot}}. Small: another pass. Large: saw another piece (Setup 1). Floor corner is the square end mill's (< R{{cad.counterbore_corner_radius_max_mm:in.3dot}} MAX, not gauged)."
+inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.2dot}}–{{cad.counterbore_dia_max_in:.2dot}}. Small: another pass. Large: saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.counterbore_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -374,8 +374,6 @@ diagram = { file = "diagrams/seat.svg", alt = "To scale: the No. 3 centre drill 
 rpm = 1500
 feed = "tailstock quill by hand, light"
 cut_diameter_mm = 5.1
-inspection = "Not gauged: the 60° cone fed {{process.seat_feed_in:.3dot}} past its touch leaves legs of {{process.seat_feed_in:.3dot}} along the hole and {{process.seat_leg_in:.3dot}} across the floor, inside the {{cad.chamfer_max_in:.3dot}} MAX chamfer."
-gauge_checks = "other"
 
 # Ops 100 and 110 stay cut_kind = "other": prechips turning.toml carries only
 # metal materials (no white oak turning_material, and wood-turning.toml
@@ -483,7 +481,7 @@ tool = "ink"
 drilling = "none"
 sizing = "other"
 uses = ["swabs"]
-instruction = "Sand grip along grain with 220 roll until turning/file marks vanish (FINISH: P220), wipe dust. Mask nose face and counterbore mouth with trimmed tape discs on the wire (kept through Op 160). Swab India ink over grip and butt flat, wipe excess, dry 1 h, touch up any brown spots, dry overnight."
+instruction = "Sand grip along grain with 220 roll until turning/file marks vanish, wipe dust. Mask nose face and counterbore mouth with trimmed tape discs on the wire (kept through Op 160). Swab India ink over grip and butt flat, wipe excess, dry 1 h, touch up any brown spots, dry overnight."
 inspection = "Even black on grip and butt flat, no bare oak (else re-ink bare patch)."
 gauge_checks = "other"
 
@@ -494,5 +492,5 @@ drilling = "none"
 sizing = "other"
 uses = ["paper-320"]
 instruction = "Varnish, the tape discs still on: wipe on a thin coat of the satin polyurethane with a clean lint-free cloth; let it dry 3 hours. Rub lightly with the 320 paper, wipe the dust off. Second coat, 3 hours, 320, wipe. Third coat; leave it overnight. Peel the tape off and pull the wire."
-inspection = "Three coats (FINISH: 3x satin poly, P320 between): an even satin black, no runs; no varnish on the nose face, in the counterbore or in the hole. Varnish there: scrape it off with a knife's edge."
+inspection = "Three coats (satin poly, P320 between): an even satin black, no runs; no varnish on the nose face, in the counterbore or in the hole. Varnish there: scrape it off with a knife's edge."
 gauge_checks = "other"

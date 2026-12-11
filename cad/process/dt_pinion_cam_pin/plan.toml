@@ -122,7 +122,7 @@ ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
 id = "ball"
-name = "Ball turner (LittleMachineShop 2569)"
+name = "Ball turner"  # LittleMachineShop 2569
 ref = "ball-radius-turner-lms-2569"
 description = "Ball and radius turning tool, small: a bit on an inner frame swung by hand about a vertical pivot; it sweeps the convex R.12 crown"
 
@@ -385,4 +385,4 @@ inspection = "Chamfer {{cad.chamfer_end_a_leg_min_in:.3dot}}–{{cad.chamfer_end
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.chamfer_end_a_leg_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Wipe both pins with a light film of {{fluid.finish}} (FINISH: as-received drill rod, oiled) and bag them with their number."
+instruction = "Wipe both pins with a light film of {{fluid.finish}} and bag them with their number."

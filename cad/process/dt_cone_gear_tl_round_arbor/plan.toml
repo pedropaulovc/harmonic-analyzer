@@ -57,7 +57,7 @@
 title = "Round Cutting Arbor"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel round, 5/8 in (drawing: low-carbon steel, e.g. 12L14 CF)"
+material = "1018 cold-finished steel round, 5/8 in"
 stock = "Ø{{process.stock_dia_in:.3dot}} bar, for {{process.quantity}} arbor: saw a {{process.bar_length_in:g}} in piece off for the lathe, never the whole bar (it would run out past the spindle's rear end)."
 shop = "../shop"
 stock_refs = ["1018-round-5-8"]
@@ -191,7 +191,7 @@ ref = "threading-bits-lms-6685"
 
 [[tools]]
 id = "nut"
-name = "The kit's #8-32 hex nut (McMaster 90480A009)"
+name = "The kit's #8-32 hex nut"  # McMaster 90480A009
 ref = "dt-cone-gear-round-arbor-nut"
 
 [[tools]]
