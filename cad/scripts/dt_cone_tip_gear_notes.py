@@ -47,12 +47,14 @@ TOOTH_EDGE_NOTE = "NO EDGE BREAK ON TEETH."
 
 # Numbered notes (rule 7): note 1 the pivot's two fits, linked from the
 # pivot diameter; note 2 the teeth's mesh and fit route, linked from the
-# tip, thickness and root; note 3 the turner's centres; note 4 the spigot's
-# fit and its three mates by number and name (DT-37 machinist review, farm
-# run 20261126T132222616Z: the callout named them by number only).
+# tip, thickness and root; note 3 the spigot's fit and its three mates by
+# number and name (DT-37 machinist review, farm run 20261126T132222616Z: the
+# callout named them by number only; the retired CENTRES OK note was dropped
+# under #2468 once the single-chucking stepped route with sacrificial tail
+# stub replaced between-centres turning).
 PIVOT_NOTE_NUMBER = 1
 TEETH_NOTE_NUMBER = 2
-SPIGOT_NOTE_NUMBER = 4
+SPIGOT_NOTE_NUMBER = 3
 PIVOT_NOTE_FLAG = f"SEE NOTE {PIVOT_NOTE_NUMBER}"
 TEETH_NOTE_FLAG = f"SEE NOTE {TEETH_NOTE_NUMBER}"
 SPIGOT_NOTE_FLAG = f"SEE NOTE {SPIGOT_NOTE_NUMBER}"
@@ -101,9 +103,8 @@ def sheet_notes() -> str:
     the shared .0615 reamer). The pivot's printed band is the requirement,
     so both clearances it gives print as REF (rule 4, form 4; D50). Note 2
     names the mesh and the fit route of the tip, thickness and root bands,
-    with the teeth's do-not-cut. Note 3: the stems are turned between
-    centres, and a centre hole in either end harms nothing (rule 11). Note 4
-    is the spigot's bond in its three mates, each by number and name.
+    with the teeth's do-not-cut. Note 3 is the spigot's bond in its three
+    mates, each by number and name.
     """
     return "\n".join(
         (
@@ -114,7 +115,6 @@ def sheet_notes() -> str:
             f"{TEETH_NOTE_NUMBER}. TEETH MESH WITH {CYLINDER_MATE_NUMBER}: ACCEPT OVER PINS, "
             "THEN BY FEEL AT ASSEMBLY,",
             f"   PER GEAR DATA. {TOOTH_EDGE_NOTE}",
-            "3. CENTRES OK.",
             f"{SPIGOT_NOTE_NUMBER}. SPIGOT: BONDED FIT, {cone_tip_cluster.RETAINING_COMPOUND}, IN "
             f"{SHAFT_MATE_NUMBER} {SHAFT_MATE_TITLE}, {STEM_BORE_MATES[0]} AND",
             f"   {STEM_BORE_MATES[1]} {STEM_BORE_MATE_TITLE}S (CLEARANCE {SPIGOT_CLEARANCE_TEXT}).",
@@ -127,7 +127,7 @@ def sheet_notes() -> str:
 # note (rule 4).
 DIMENSION_CALLOUTS = {
     # The spigot's bonded fit with its compound (rule 26's fit name, as
-    # MHA-DT-04's note prints it); its clearance and mates are note 4.
+    # MHA-DT-04's note prints it); its clearance and mates are note 3.
     "SpigotDia": f"BONDED FIT, {cone_tip_cluster.RETAINING_COMPOUND}\n{SPIGOT_NOTE_FLAG}",
     # One banded diameter carries both of note 1's fits.
     "PivotDia": f"BONDED AND RUNNING FIT\n{PIVOT_NOTE_FLAG}",
