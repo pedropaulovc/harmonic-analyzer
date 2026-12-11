@@ -221,7 +221,12 @@ def test_the_blank_leaves_the_allowances() -> None:
     assert (2 * half - back) / math.sqrt(2) > P["od_nominal_in"] / 2 + 0.05
     lo, hi = (v / IN for v in TIPS["dia"])
     assert lo < P["od_aim_in"] < hi
-    assert WIDTH < P["od_cut_z_in"] < WIDTH + 0.012
+    rear_max = FEATURES["features"]["rear_face"]["width"][1] / IN
+    nose_r = 0.4 / IN  # TCGT110204-HAL R0.4 mm (.0157 in) corner radius
+    assert P["od_cut_z_in"] >= rear_max + nose_r
+    assert P["od_cut_z_in"] < rear_max + nose_r + 0.02
+    for cut in PLAN["setups"][1]["operations"][4]["turning_cuts"]:
+        assert cut["end_z_mm"] == pytest.approx(-P["od_cut_z_in"] * IN, abs=1e-4)
     # The bore's chamfer as a mouth diameter.
     bore = FEATURES["features"]["bore"]
     clo, chi = (v / IN for v in bore["chamfer"])

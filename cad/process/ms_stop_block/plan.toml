@@ -192,8 +192,8 @@ peck_43_mm = 2.032
 thumb_drill_past_mm = 0.5
 thumb_tip_height_mm = 4.51
 # Tap reaches below the face the tap enters, read on the DRO. The 4-40 plug
-# tap stops per part: the locating end's height H (Op 160) less its roof R
-# (Op 220) less thumb_tap_roof_clear_mm (.020), so its point is .020 under
+# tap stops per part: the locating end's height H (Op 90) less its roof R
+# (Op 120, or Op 130 if recut) less thumb_tap_roof_clear_mm (.020), so its point is .020 under
 # that roof whatever H and R read in their bands, and a plug tap's 3-5
 # thread lead ends inside the rebate, the thread full through the floor;
 # thumb_tap_reach_mm is that stop at the nominal H and R (cam.py checks
@@ -480,7 +480,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run ms-stop-block-04-height (`M6 T1`; set 2800): face top down to Z {{cad.envelope_y_mm:in.4dot}} in levels <= {{process.face_step_max_mm:in.3dot}} from {{process.height_top_mm:in.3dot}}. Unclamp; caliper height at both ends; write end-L reading as H for Op 280's tap stop."
 settings = "stop-em-half-c360"
-inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} (aim {{cad.top_face_height_in:.3dot}}), calipers at both ends.\nStop: Over {{cad.top_face_height_max_in:.3dot}}: reclamp, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_in:.3dot}})>`, re-run and re-check. Under {{cad.top_face_height_min_in:.3dot}}: scrap and saw another slice (Setup 1)."
+inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} (aim {{cad.top_face_height_in:.3dot}}), calipers at both ends.\nStop: Over {{cad.top_face_height_max_in:.3dot}}: reclamp, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_in:.3dot}})>`, re-run, re-check, and replace H with the new end-L reading. Under {{cad.top_face_height_min_in:.3dot}}: scrap (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_height_band_mm}}" }]
 milling_cuts = [
   { name = "top face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.bar_width_mm}}"] },
@@ -539,7 +539,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If Op 120 is out of band: rebate shallow -> `G10 L20 P1 Z<the DRO Z + ({{process.rebate_depth_aim_mm:in.3dot}} − the reading)>`; height under (roof in band) -> `G10 L20 P1 X<the DRO X − ({{process.rebate_height_aim_mm:in.3dot}} − the reading)>`; roof over (with height room) -> `G10 L20 P1 X<the DRO X + (the reading − {{process.roof_aim_mm:in.3dot}})>`; re-run ms-stop-block-05-rebate and re-check. Any other miss: scrap and saw another slice (Setup 1)."
+instruction = "If Op 120 is out of band: rebate shallow -> `G10 L20 P1 Z<the DRO Z + ({{process.rebate_depth_aim_mm:in.3dot}} − the reading)>`; height under (roof in band) -> `G10 L20 P1 X<the DRO X − ({{process.rebate_height_aim_mm:in.3dot}} − the reading)>`; roof over (with height room) -> `G10 L20 P1 X<the DRO X + (the reading − {{process.roof_aim_mm:in.3dot}})>`; re-run ms-stop-block-05-rebate, re-check, and write the new end-L roof reading down as R in place of Op 120's. Any other miss: scrap (Setup 1)."
 
 [[setups]]
 machine_kind = "other"
@@ -727,8 +727,8 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap 4-40 by hand under tap guide, spindle off: stop when DRO Z (guide point pushed home) reads `<noted Z − (H − R − {{process.thumb_tap_roof_clear_mm:in.4dot}})>` (H Op 90, R Op 120, − roof clear {{process.thumb_tap_roof_clear_mm:in.4dot}}; nominal − {{process.thumb_tap_reach_mm:in.3dot}}); never past it. Jog Z up clear, back tap out, blow out."
-instruction_detailed = "Tap's point in hole; jog Z down until guide point pushed home. Turn wrench, half turn back each turn. Stop at noted Z − (H − R − {{process.thumb_tap_roof_clear_mm:in.4dot}}) (H Op 90, R Op 120; nominal − {{process.thumb_tap_reach_mm:in.3dot}}). Jog Z up clear, back tap out and blow hole and rebate out."
+instruction = "Tap 4-40 by hand under tap guide, spindle off: stop when DRO Z (guide point pushed home) reads `<noted Z − (H − R − {{process.thumb_tap_roof_clear_mm:in.4dot}})>` (H Op 90, R Ops 120–130, − roof clear {{process.thumb_tap_roof_clear_mm:in.4dot}}; nominal − {{process.thumb_tap_reach_mm:in.3dot}}); never past it. Jog Z up clear, back tap out, blow out."
+instruction_detailed = "Tap's point in hole; jog Z down until guide point pushed home. Turn wrench, half turn back each turn. Stop at noted Z − (H − R − {{process.thumb_tap_roof_clear_mm:in.4dot}}) (H Op 90, R Ops 120–130; nominal − {{process.thumb_tap_reach_mm:in.3dot}}). Jog Z up clear, back tap out and blow hole and rebate out."
 inspection = "4-40 screw runs in by hand into the rebate; roof unmarked.\nStop: Binds: chase under guide to same DRO Z (never deeper) and retry; still binds or roof marked: scrap (Setup 1)."
 gauge_checks = "other"
 fluid = "tap"
