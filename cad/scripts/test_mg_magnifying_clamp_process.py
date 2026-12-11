@@ -120,6 +120,8 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
         ("thumb_tip_height_mm", 19.0, "thumb_tip_height_mm"),
         ("cross_tip_height_mm", -3.0, "cross_tip_height_mm"),
         ("cross_parallel_end_mm", 17.0, "under the bore"),
+        ("cross_parallel_out_mm", 80.0, "not on the vise bed"),
+        ("cross_parallel_out_mm", 40.0, "centred third"),
         ("face_stepover_mm", 5.0, "two passes"),
         ("drill_f_feed_per_min_mm", 300.0, "not its setting"),
         ("upright_grip_mm", 20.0, "upright_grip_mm"),

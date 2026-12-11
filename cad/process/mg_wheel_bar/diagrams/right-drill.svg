@@ -3,16 +3,16 @@
   <text class="title" x="20" y="20">Setup 4, #9 drill: section at a clamp hole, from the RIGHT end (1 in = 100 px)</text>
   <line class="fixture-table" x1="60" y1="400" x2="380" y2="400"/>
   <!-- Section at the hole, from the RIGHT end: the moving jaw on the LEFT;
-       both 1-1/2 in parallels at it, the 1/8 in vise rod at B, the bar .840 across
+       both 1-1/2 in parallels at it, the 1/8 in vise rod at B, the bar .800 across
        (T at the fixed jaw), .375 thick, F down. -->
-  <rect class="clamp" x="131" y="223" width="60" height="177"/>
+  <rect class="clamp" x="135" y="223" width="60" height="177"/>
   <rect class="clamp" x="287.5" y="223" width="60" height="177"/>
-  <text class="label-on-clamp" x="137" y="390">moving</text>
+  <text class="label-on-clamp" x="141" y="390">moving</text>
   <text class="label-on-clamp" x="297" y="390">fixed</text>
-  <rect class="fixture-support" x="191" y="250" width="12.5" height="150"/>
-  <rect class="fixture-support" x="203.5" y="250" width="12.5" height="150"/>
-  <circle class="part-rest" cx="197.25" cy="243.75" r="6.25"/>
-  <rect class="part-kept" x="203.5" y="212.5" width="84" height="37.5"/>
+  <rect class="fixture-support" x="195" y="250" width="12.5" height="150"/>
+  <rect class="fixture-support" x="207.5" y="250" width="12.5" height="150"/>
+  <circle class="part-rest" cx="201.25" cy="243.75" r="6.25"/>
+  <rect class="part-kept" x="207.5" y="212.5" width="80" height="37.5"/>
   <!-- The #9 drill to scale (cutter_dia_mm 4.9784 = 19.6 px), 118 deg point, its full diameter drill_past_mm 1.0 past F, its point at drill_9_tip_mm -2.496. Drawn short to a break line: drill_9_oal_mm 88.9 is its whole length, its length out of the chuck is not on record. -->
   <path class="cutter" d="M277.6 110.0L277.6 253.9L267.8 259.8L258.0 253.9L258.0 110.0L262.9 107.0L267.8 110.0L272.7 107.0Z"/>
   <line class="arrow" x1="237.8" y1="112" x2="237.8" y2="140"/>
@@ -26,9 +26,9 @@
   <text class="label" x="356" y="180">clamp holes {{cad.clamp_hole_1_height_in:.3dot}} from T</text>
   <line class="leader" x1="267.8" y1="261.1" x2="267.8" y2="410"/>
   <text class="label" x="261.8" y="422" text-anchor="end">the point exits here, in the air</text>
-  <line class="leader" x1="197" y1="238" x2="160" y2="200"/>
+  <line class="leader" x1="201" y1="238" x2="160" y2="200"/>
   <text class="label" x="60" y="196">1/8 vise rod at B</text>
-  <line class="leader" x1="209" y1="330" x2="120" y2="330"/>
+  <line class="leader" x1="213" y1="330" x2="120" y2="330"/>
   <text class="label" x="20" y="326">both 1-1/2 in</text>
   <text class="label" x="20" y="342">parallels, under B</text>
   <text class="label" x="356" y="90">#9 drill through each clamp hole, no peck:</text>
@@ -37,8 +37,8 @@
   <text class="title" x="430" y="270">Plan, fixed jaw at the top (1 in = 25 px)</text>
   <!-- Plan, fixed jaw at the top, 1 in = 25 px: X0 the milled left end at x 460, the row .197 from T at y 314.9. Setup 3's two #4-40 hanger taps (X .185 and .585, drawn at the tap's .112 major) and 3/16 axle bore (X 2.401); the #9 in clamp hole 1 (X 7.382), clamp hole 2 (X 8.760) already drilled. -->
   <rect class="clamp" x="525.3" y="280" width="156.2" height="30"/>
-  <rect class="clamp" x="525.3" y="331" width="156.2" height="30"/>
-  <rect class="part-kept" x="460" y="310" width="230" height="21"/>
+  <rect class="clamp" x="525.3" y="330" width="156.2" height="30"/>
+  <rect class="part-kept" x="460" y="310" width="230" height="20"/>
   <circle class="holes" cx="464.62" cy="314.9" r="1.4"/>
   <circle class="holes" cx="474.62" cy="314.9" r="1.4"/>
   <circle class="holes" cx="520" cy="314.9" r="2.33"/>

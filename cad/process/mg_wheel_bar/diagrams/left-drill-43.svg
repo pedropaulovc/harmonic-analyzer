@@ -5,11 +5,11 @@
   <!-- Section at hanger tap 1 (X .185), from the RIGHT end; tap 2 sits .400
        further in (X .585), over the parallels' length (X 14.3-166.7 mm) but
        clear of them across the jaws: they stand under edge B. -->
-  <path class="hidden" d="M131 223 H191 V400 H131 Z"/>
+  <path class="hidden" d="M135 223 H195 V400 H135 Z"/>
   <path class="hidden" d="M287.5 223 H347.5 V400 H287.5 Z"/>
-  <text class="label" x="137" y="390">moving</text>
+  <text class="label" x="141" y="390">moving</text>
   <text class="label" x="297" y="390">fixed</text>
-  <rect class="part-kept" x="203.5" y="212.5" width="84" height="37.5"/>
+  <rect class="part-kept" x="207.5" y="212.5" width="80" height="37.5"/>
   <!-- #43 drill to scale (Ø.0890 in = 8.9 px), 118 deg point, full diameter
        drill_past_mm past F into open air. -->
   <path class="cutter" d="M272.25 110.0L272.25 253.9L267.8 256.6L263.35 253.9L263.35 110.0L265.6 107.0L267.8 110.0L270.0 107.0Z"/>
@@ -34,8 +34,8 @@
   <text class="label" x="356" y="106">tap 1 at X {{cad.hanger_tap_1_station_in:.3f}}, tap 2 at X {{cad.hanger_tap_2_station_in:.3f}}</text>
   <text class="title" x="430" y="270">Plan, fixed jaw at the top (1 in = 25 px)</text>
   <rect class="clamp" x="471" y="280" width="156.2" height="30"/>
-  <rect class="clamp" x="471" y="331" width="156.2" height="30"/>
-  <rect class="part-kept" x="460" y="310" width="232.3" height="21"/>
+  <rect class="clamp" x="471" y="330" width="156.2" height="30"/>
+  <rect class="part-kept" x="460" y="310" width="232.3" height="20"/>
   <circle class="holes" cx="520" cy="314.9" r="2.33"/>
   <circle class="cutter" cx="464.6" cy="314.9" r="1.11"/>
   <circle class="holes" cx="474.6" cy="314.9" r="1.11"/>

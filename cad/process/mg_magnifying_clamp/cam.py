@@ -100,9 +100,12 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped flat; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' length (6 in, shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
+# Lying, the parallels hang past the jaws' left side; their middle stands at
+# least this far in on the vise bed (author's), so they cannot tip off it.
+PARALLEL_ON_BED_MIN_MM = 0.5 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 
@@ -416,6 +419,26 @@ def context(
     _agree(plan, "cross_tip_height_mm", corner_top + cross_tip)
     if bore_y - bore["dia"][1] / 2 <= p["cross_parallel_end_mm"]:
         raise ValueError("the parallels reach under the bore")
+    # The parallels' left ends cross_parallel_out_mm out past the jaws' left
+    # side: their middle stays on the vise bed, the clamp (bottom end X0,
+    # at most upright_top long) inside the jaws and its middle within the
+    # shop's centred band about the jaws' middle.
+    jaw_w = p["vise_jaw_width_mm"]
+    cross_par_x = (
+        p["cross_parallel_end_mm"] - PARALLEL_LENGTH_MM,
+        p["cross_parallel_end_mm"],
+    )
+    cross_jaw_x = (
+        cross_par_x[0] + p["cross_parallel_out_mm"],
+        cross_par_x[0] + p["cross_parallel_out_mm"] + jaw_w,
+    )
+    if (cross_par_x[0] + cross_par_x[1]) / 2 - cross_jaw_x[0] < PARALLEL_ON_BED_MIN_MM:
+        raise ValueError("the parallels' middle is not on the vise bed")
+    if cross_jaw_x[1] < upright_top:
+        raise ValueError("the clamp stands past the jaws' right side")
+    off = abs(upright_top / 2 - (cross_jaw_x[0] + jaw_w / 2))
+    if off > shop["limits"]["vise_centre_fraction_max"] * jaw_w / 2:
+        raise ValueError("the clamp's middle is outside the jaws' centred third")
 
     names = {t["id"]: t["name"] for t in plan["tools"]}
     numbers = {
@@ -622,23 +645,19 @@ def context(
     jaws_top = jaws(grip)
     # mg-magnifying-clamp-03-cross-bore: the parallels' tops corner_top below Z0, from the bottom end
     # cross_parallel_end_mm in, out to the left; the jaws above them grip the
-    # vertical flats to the jaw tops.
+    # vertical flats to the jaw tops, from cross_parallel_out_mm in from the
+    # parallels' left ends.
     par_top = -corner_top
-    par_x = (
-        p["cross_parallel_end_mm"] - PARALLEL_LENGTH_MM,
-        p["cross_parallel_end_mm"],
-    )
     cross_boxes = [
-        _box("moving-jaw parallel", par_x, (-hy, -gap / 2), par_top),
-        _box("fixed-jaw parallel", par_x, (gap / 2, hy), par_top),
+        _box("moving-jaw parallel", cross_par_x, (-hy, -gap / 2), par_top),
+        _box("fixed-jaw parallel", cross_par_x, (gap / 2, hy), par_top),
         _box(
             "vise bed",
-            (par_x[0], upright_top),
+            cross_jaw_x,
             (-hy, hy),
             par_top - p["parallel_height_mm"],
         ),
-        # The block centred on the jaws along X.
-        *jaws(cross_jaw_top, (jaw_x[0] + upright_top / 2, jaw_x[1] + upright_top / 2)),
+        *jaws(cross_jaw_top, cross_jaw_x),
     ]
 
     t = numbers

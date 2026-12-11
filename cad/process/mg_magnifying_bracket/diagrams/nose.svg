@@ -11,7 +11,7 @@
   <line class="centre-line" x1="170" y1="147.5" x2="260" y2="147.5"/>
   <line class="centre-line" x1="190.3" y1="110" x2="190.3" y2="185"/>
   <path class="hidden" d="M185.3 88.25 H190.3 A59.25 59.25 0 0 1 249.55 147.5 A59.25 59.25 0 0 1 190.3 206.75 H185.3"/>
-  <!-- The 1 in parallels (1/8 thick, 4 in long) against each jaw, under the
+  <!-- The 1 in parallels (1/8 thick, 6 in long) against each jaw, under the
        part, their right ends at the jaws' right side: outlines only, the
        part over them. -->
   <rect class="fixture-support" x="20" y="120" width="123.5" height="15.9" fill="none"/>
@@ -35,18 +35,19 @@
   <text class="label" x="300" y="204">the sawn stub, cut away by the profile</text>
   <text class="datum-label" x="20" y="290">Y0 the fixed jaw (L); X0 the seat, off to the left; Z0 the parallels' top (O).</text>
   <text class="label" x="20" y="320">The parallels' right ends at the jaws' right side: nothing under the nose.</text>
-  <text class="label" x="20" y="336">The foot stands inside the jaws at the left; the offcut at the jaws' left end (top right).</text>
+  <text class="label" x="20" y="336">The foot stands inside the jaws at the left; the offcut on the parallels at their left ends (top right).</text>
   <!-- Inset: the whole jaws from above, schematic at about 1.5 px/mm: the
        jaws 158.7 mm (238 px), the seat 3.335 in in from their right side,
-       the nose past it; the offcut stands at the jaws' left end, a sawn face
-       flush with their left side (its size drawn schematic). -->
+       the nose past it; the offcut stands on the parallels at their left ends,
+       .247 in (9.4 px) inside the jaws' left side, a sawn face flush with
+       them (its size drawn schematic). -->
   <text class="label" x="470" y="40">The whole jaws from above (schematic):</text>
   <rect class="clamp" x="470" y="48" width="238" height="12"/>
   <rect class="clamp" x="470" y="79" width="238" height="12"/>
   <rect class="part-kept" x="581" y="60" width="149" height="19"/>
-  <rect class="fixture-support" x="470" y="60" width="19" height="19"/>
-  <line class="leader" x1="479" y1="70" x2="466" y2="70"/>
-  <text class="label" x="462" y="74" text-anchor="end">the offcut, flush</text>
+  <rect class="fixture-support" x="479.4" y="60" width="19" height="19"/>
+  <line class="leader" x1="488" y1="70" x2="466" y2="70"/>
+  <text class="label" x="462" y="74" text-anchor="end">the offcut, on the parallels</text>
   <line class="leader" x1="60" y1="128" x2="40" y2="262"/>
   <text class="label" x="20" y="276">1 in parallels under the part (outlines)</text>
 </svg>

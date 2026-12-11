@@ -89,7 +89,7 @@ block_window_high_mm = 11.938
 block_window_depth_mm = 8.382
 # The block and the plate stacked: their height in the jaws.
 stack_height_mm = 13.208
-# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-6745 1/8 thick):
+# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-1232 1/8 thick):
 # a 1 in parallel against each jaw; the stack lies on them, gripped across its
 # .84 length. Its top stands this far below the jaw tops, so the plate is in
 # the jaws with the block: jaw height − parallel − stack.

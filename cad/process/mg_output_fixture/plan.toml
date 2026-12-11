@@ -106,9 +106,11 @@ form_half_width_in = 0.024
 corner_spot_dia_mm = 4.572
 # The F drill's full diameter this far past the lower corner, into air.
 cross_drill_past_mm = 1.0
-# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-6745): two 1
-# in parallels, 1/8 in thick, one against each jaw; the bar's lower diagonal
-# flats on their inner top edges, the gap between them 7/16 − 2 × 1/8.
+# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-1232): two 1
+# in parallels, 1/8 in thick, 6 in long, one against each jaw; the bar's
+# lower diagonal flats on their inner top edges, the gap between them 7/16 −
+# 2 × 1/8. From .25 in inside the jaws' left side they end at the jaws' right
+# side (6.25 in of the 6.247 in jaws), wholly on the vise bed.
 parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.

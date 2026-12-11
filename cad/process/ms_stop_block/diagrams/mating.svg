@@ -2,7 +2,7 @@
   <!-- To scale at 4 px/mm (the bar's 3/4 thickness = 76.2 px). The 1/2 in end mill Ø12.7 (milling_cuts "mating face") = 50.8 px, on ms-stop-block-02-mating's third pass, Y −10.737 (the one wholly over the slice), its end on the last level; at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="16" y="22">Setup 3 (ms-stop-block-02-mating): face the other sawn face down to the depth</text>
-  <!-- Rule T22: the vise rod, 6 in of 1/8 in O1 drill rod (3.175 mm, 12.7 px), on a third 1.5 in stack (the two 3/4 in parallels, 12.7 px) against the moving jaw, along the slice's bottom edge; the moving jaw stands out by the rod, the moving-side 1-1/2 in parallel under the slice against that third stack. -->
+  <!-- Rule T22: the vise rod, 6 in of 1/8 in O1 drill rod (3.175 mm, 12.7 px), on a third 1-1/2 in parallel (1/8 in thick, 12.7 px) against the moving jaw, along the slice's bottom edge; the moving jaw stands out by the rod, the moving-side 1-1/2 in parallel under the slice against that third parallel. -->
   <rect class="fixture-vise" x="95.2" y="330.0" width="196.9" height="22.0"/>
   <rect class="clamp" x="119.2" y="150.2" width="30.0" height="179.8"/>
   <rect class="clamp" x="238.1" y="150.2" width="30.0" height="179.8"/>
