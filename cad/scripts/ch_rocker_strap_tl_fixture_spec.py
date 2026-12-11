@@ -2,23 +2,23 @@ r"""Pure-data contract for the rocker-strap sub-plate fixture (MHA-CH-13-TL-00).
 
 PURE DATA, no SolidWorks/COM and no drawing imports. A shop fixture (owner
 ask 2026-11-17): the sub-plate MHA-CH-13-TL-01 with its fence and end stop
-milled integral, the hub washer MHA-CH-13-TL-VN-52 (a #10 SAE washer picked
-by measurement from the owned pack), four Mitee-Bite Pitbull 26000 edge
+milled integral, the hub washer MHA-CH-13-TL-VN-52 (an unselected #10 SAE
+washer from the owned pack), four Mitee-Bite Pitbull 26000 edge
 clamps MHA-CH-13-TL-VN-50 (each with its supplied #4-40 screw) in their
 pockets and the #10-32 x 5/8 button-head hub screw MHA-CH-13-TL-VN-51
-(owner rulings 2026-11-23: "change the screw to #10-32 ... The washer is
-then a #10 SAE washer you already own ... The made washer, its drawing and
-its lathe traveler are deleted."; "Pick one washer from the pack of 100 by
-measurement and keep it with the fixture"; reversing 2026-11-17's "Use a
-1/4-20 hub screw"). Owner ruling 2026-11-30: the hub plug MHA-CH-13-TL-02
-is retired ("A, retire TL-02"); the counterbore it sat in stays empty.
+(owner ruling 2026-11-23 replaced the made washer and 1/4-20 hub screw with
+a #10-32 screw and owned #10 SAE washer; owner ruling 2026-12-11 dropped
+washer selection since an unselected ASME B18.21.1 washer clears the outline
+cutter by 0.257 mm >= 0.22 mm). Owner ruling 2026-11-30: the hub plug
+MHA-CH-13-TL-02 is retired ("A, retire TL-02"); the counterbore it sat in
+stays empty.
 The ``_tl_`` stem keeps the kit out of every machine assembly and BOM
 (``_buildgraph.is_shop_fixture``). The strap blank and its tape are not kit
 items; the plan view shows the blank in phantom where it lies.
 
 Kit frame = the plate's frame = the strap programs' G54: X0 the end-stop
 face, Y0 the fence face, Z0 the plate top, +Z up. The kit shows the outline
-setup (the strap plan's RS04 stage): the washer on the blank's nominal top
+setup (ch-rocker-strap-03-outline, Setup 3): the washer on the blank's nominal top
 and the hub screw seated on it, every clamp in its pocket, its heel on the
 pocket's back wall. Every part is fixed (0 DOF).
 
@@ -61,7 +61,7 @@ QUANTITIES: dict[str, int] = {PLATE: 1, WASHER: 1, CLAMP: 4, SCREW: 1}
 
 # --- The blank the kit holds (not a kit item) ----------------------------------
 # The strap plan's tape stack under the blank (blue painter's tape on both
-# faces, CA glue between: tape_stack_mm 0.28 nominal, every bond miked into
+# faces, CA glue between: tape_stack_mm 0.28 nominal, blank 1 verified into
 # tape_stack_min_mm..tape_stack_max_mm); the blank at the finished strap
 # thickness's nominal (ch_rocker_arm_spec.ARM_THICKNESS, .098), the washer on
 # its top. All mirrored, so the kit does not re-key on the rocker arm's spec;
@@ -203,8 +203,8 @@ SCREW_TABLE_ROWS: tuple[tuple[str, ...], ...] = (
 # One action each, each check followed by its remedy (rules 22, 23). Sheet
 # 1: the fixture into the vise once, the fence indicated along X, the work
 # zero, the clamps. Sheet 2: each blank, in the order of the MHA-CH-13
-# traveler's setups (plan.toml: setup 1 saws, setups 2-4 face and make the
-# hub hole under the edge clamps, setup 5 cuts the outline on tape,
+# traveler's setups (plan.toml: setup 1 saws, setup 2 faces and makes the
+# hub hole under the edge clamps, setup 3 cuts the outline on tape,
 # screwed down through the washer). Parallels mirror the strap plan's
 # vise_parallel_height (1 in).
 _P, _W, _C, _S = (BOM_ITEMS[s] for s in BOM_ORDER)
@@ -271,17 +271,16 @@ _CLAMPED += (
     f"IF STEP {_CLAMP_CHECK} FAILS, RESEAT THE BLANK; REPEAT FROM STEP {_FIRST}.",
 )
 # The bond steps follow the traveler's (cad/process/ch_rocker_strap/plan.toml,
-# setup 5; owner rulings 2026-11-23: blue painter's tape on both faces, CA
+# setup 3; owner rulings 2026-11-23: blue painter's tape on both faces, CA
 # glue between, proved by a hand push test, no pull test), terse and one
 # action each (rule 22; machinist review of the v52 build: back off and
 # lift, tape and cut away, tape and trim, press and wait were each two). The
-# traveler carries the stack's band and its check (#3491: the sheet only
-# pointed at it), and the feeler check of the blank's seat at the fence and
-# the end stop. The blank goes down against the fence and the end stop with
-# its end mark on the stop, as it lay when its hub hole was drilled. The
+# traveler carries the stack's band and its blank-1 check (#3491: the sheet
+# only pointed at it). The blank goes down against the fence and the end stop
+# with its end mark on the stop, as it lay when its hub hole was drilled. The
 # clamps come out before the plate is taped: the plate's second strip runs
 # over their pockets, and it is cut away at the plate's front edge, short of
-# the moving jaw; the counterbore, Setup 4's chip and oil sump, is cleaned
+# the moving jaw; the counterbore, Setup 2's chip and oil sump, is cleaned
 # (panel review 2026-11-30).
 _TAPE_FIRST = _CLAMP_CHECK + 2
 _TAPED: tuple[str, ...] = (

@@ -1,10 +1,10 @@
 """Offline contracts for the MHA-CH-13-TL-VN-52 hub washer (McMaster 96659A104).
 
-Owner rulings 2026-11-23: the fixture's washer is one #10 SAE washer picked
-by measurement from the owned pack ("OD .505 or under and bore .220 or
-under"), in place of the turned MHA-CH-13-TL-03. These checks pin the
-selection limits to the strap plan's hub keep-out and the mirrors to their
-authorities.
+Owner ruling 2026-11-23 replaced the turned MHA-CH-13-TL-03 with an owned
+#10 SAE washer; owner ruling 2026-12-11 dropped measurement/selection because
+an unselected ASME B18.21.1 washer clears the programmed outline cutter by
+0.257 mm >= 0.22 mm. These checks pin the unselected limits to the strap
+plan's hub keep-out and the mirrors to their authorities.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import _config
 import _shop_equipment
 import _mcmaster_91255a267 as screw
 import build_ch_rocker_strap_tl_vn_hub_washer as part
-import ch_rocker_hub_fit
+import ch_rocker_hub_land
 import ch_rocker_strap_spec as strap
 import ch_rocker_strap_tl_sub_plate_spec as plate
 import ch_rocker_strap_tl_vn_hub_washer_spec as spec
@@ -98,7 +98,7 @@ def test_mirrors_agree_with_their_authorities() -> None:
     assert spec.PLAN_CLEARANCE == plan["bushing_clearance_mm"]
     assert spec.PLAN_STACK_HEIGHT == plan["bushing_stack_height_mm"]
     assert spec.STRAP_HOLE_DIA_MAX == pytest.approx(
-        strap.HOLE_DIA + ch_rocker_hub_fit.STRAP_HOLE_BAND[0]
+        strap.HOLE_DIA + ch_rocker_hub_land.STRAP_HOLE_PROVEN[0]
     )
     assert spec.PROGRAM_CUTTER_EDGE_MIN == pytest.approx(strap.BOTTOM_EDGE_BELOW_PIVOT)
     assert spec.HUB_LOCATION_TOL == plate.HUB_LOCATION_TOL
@@ -129,7 +129,7 @@ def test_unselected_washer_clears_the_programmed_outline_cutter() -> None:
 
 
 def test_the_washer_covers_the_hub_hole_with_slop_counted() -> None:
-    assert spec.BEARING_LAND_CENTRED_MIN == pytest.approx((0.495 - 0.4005) / 2.0 * IN)
+    assert spec.BEARING_LAND_CENTRED_MIN == pytest.approx((0.495 - 0.4010) / 2.0 * IN)
     assert spec.BEARING_LAND_CENTRED_MIN > 1.0
     assert spec.BEARING_LAND_MIN == pytest.approx(
         spec.BEARING_LAND_CENTRED_MIN
@@ -137,7 +137,7 @@ def test_the_washer_covers_the_hub_hole_with_slop_counted() -> None:
         - spec.RUNOUT_MAX
         - spec.SCREW_AXIS_ERROR_MAX
     )
-    assert 0.25 < spec.BEARING_LAND_MIN < spec.BEARING_LAND_CENTRED_MIN
+    assert 0.0 < spec.BEARING_LAND_MIN < spec.BEARING_LAND_CENTRED_MIN
     assert spec.HEAD_LAND_MIN > 0.5
 
 

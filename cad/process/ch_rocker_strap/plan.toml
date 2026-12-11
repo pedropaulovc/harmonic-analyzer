@@ -72,7 +72,6 @@ kerf_in = 0.125
 # .030 leaves .0155 at every flip
 # (ch_rocker_strap_tl_sub_plate_spec.BLANK_EDGE_CHAMFER_LEFT_MIN).
 blank_edge_chamfer_min_in = 0.030
-blank_edge_chamfer_max_in = 0.040
 # The finished strap's top-arc chamfers, both broad-face edges, and the
 # MHA-CH-01 foot-notch roots that seat on them: the drawings' limits
 # (features.toml top_arc.edge_chamfer_leg, MHA-CH-01 foot_notch
@@ -194,20 +193,21 @@ ream_tip_z_mm = -4.0
 # TL-VN-51 (McMaster 91255A267) through both into the plate. Owner ruling
 # 2026-12-11 dropped the earlier washer measurement/selection ritual: an
 # unselected ASME B18.21.1 #10 SAE washer centred on the screw reaches at most
-# 6.943 mm (inside bushing_flange_dia_mm / 2 = 6.945 mm, keeping the full
-# 0.5 mm keep-out clear of the 7.492 mm band and 0.80 mm clear of the 7.746 mm
-# programmed finish cutter), and pushed fully aside reaches 7.489 mm (still
-# 0.257 mm clear of the programmed cutter). bushing_stack_height_mm (.202)
-# covers the thickest washer (.065) plus head (.101).
-bushing_flange_dia_mm = 13.89
+# 6.943 mm (inside bushing_flange_dia_mm / 2 = 6.970 mm, leaving 0.028 mm
+# margin and keeping the full 0.5 mm keep-out inside the 7.492 mm band and
+# 0.80 mm clear of the 7.746 mm programmed finish cutter), and pushed fully
+# aside reaches 7.489 mm (0.257 mm clear of the programmed cutter, above the
+# 0.22 mm accepted floor). bushing_stack_height_mm (.202) covers the thickest
+# washer (.065) plus head (.101).
+bushing_flange_dia_mm = 13.94
 bushing_clearance_mm = 0.5
 bushing_stack_height_mm = 5.1308
 # Hold: blue painter's tape on the plate and on the blank, CA glue between
 # (shop-equipment consumables.hold-painters-tape-ca: ScotchBlue 2090, GH1200
 # thick, Starbond accelerator). Owner, 2026-11-23, R2: "it is widely used in
 # industry with much heavier requirements; take it as given it will work".
-# The stack (tape + glue + tape) is the record's: .011 nominal, every bond
-# miked into .009-.013 before the program runs.
+# The stack (tape + glue + tape) is the record's: .011 nominal, verified on
+# blank 1 into .009-.013 before the program runs.
 tape_stack_mm = 0.28
 tape_stack_min_mm = 0.23
 tape_stack_max_mm = 0.33
@@ -489,7 +489,7 @@ uses = ["feelers", "dti", "fixture", "jack", "jack-screw", "blocks-123", "probe"
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top and fence indicated within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty."
+holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty."
 zero = { offset = "`G54`", x = "the end stop's face", y = "the fence face (blank at −Y)", z = "the sub-plate top" }
 datum = "Programs ch-rocker-strap-01-faces and ch-rocker-strap-02-hub (`cam:ch_rocker_strap`). One `G54` while the plate stays put, set in Op 30; hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}. After the plate moves: back the jacks off, indicate it, set all three zeros as Op 30 does and the jacks again, bare plate. Every file starts with an `M6`."
 diagram = { file = "diagrams/hub.svg", alt = "Plan of the sub-plate: blank against the fence and the end stop under the edge clamps at X {{cad.clamp_stations_in}}; the 1/2 in end mill faces both sides in turns, then the hub hole at X {{cad.hub_x_in:.3f}} Y −{{cad.hub_y_in:.3f}}." }
@@ -546,7 +546,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-01-faces (`M6 T1`, 1/2 in end mill; set 2800): rough face 1 (Z {{cad.rough_face_1_z_in:.4dot}}), `M0` flip to face 2 up (end mark on stop) for rough face 2 (Z {{cad.rough_face_2_z_in:.4dot}}), `M0` unclamp and flip to face 1 up (stress release) for finish face 1 (Z {{cad.finish_face_1_z_in:.4dot}}), `M0` flip to face 2 up for finish face 2 (Z {{cad.thickness_in:.4dot}}). At each `M0`, spindle off at its switch, stopped, wipe plate, reclamp {{process.clamp_torque_in_lb:g}} in-lb, spindle on, Cycle Start. Leave blank clamped for Op 80."
+instruction = "Run ch-rocker-strap-01-faces (`M6 T1`, 1/2 in end mill; set 2800). At each `M0`: spindle off at its switch, stopped, wipe plate, flip end for end with FENCE edge on fence, reclamp {{process.clamp_torque_in_lb:g}} in-lb, spindle on, Cycle Start. Rough face 1 (Z {{cad.rough_face_1_z_in:.4dot}}) → face 2 up, end mark on stop (Z {{cad.rough_face_2_z_in:.4dot}}) → face 1 up, end mark right (Z {{cad.finish_face_1_z_in:.4dot}}) → face 2 up, end mark on stop (Z {{cad.thickness_in:.4dot}}). Leave clamped for Op 80."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "face rough", kind = "end", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_rough_doc_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },
@@ -596,7 +596,7 @@ tool = "hub-reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.hub_dia_band_mm}}", depth_mm = "{{cad.thickness_mm}}" }
 instruction = "Same file, `M6 T5`: ream through, .4000 reamer in the drill chuck; set 400 (feeds in and out, spindle running). Spindle off at its switch, stopped; unclamp and lift out."
-inspection = "Thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, micrometer at both ends and mid-length (note first blank's reading for Op 180). Thick: clean under blank, reseat face 2 up, re-run ch-rocker-strap-01-faces without flipping (passes 1–3 cut air; pass 4 skims Z {{cad.thickness_in:.4dot}}). Thick again or thin: scrap."
+inspection = "Mic thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, ends & mid-length (note blank 1 mid-length for Op 180). Thick: reseat face 2 up (FENCE on fence, end mark on stop, {{process.clamp_torque_in_lb:g}} in-lb), re-run ch-rocker-strap-01-faces skipping `M0` flips (pass 4 skims Z {{cad.thickness_in:.4dot}}). Off: scrap."
 diagram = { file = "diagrams/hub-ream.svg", alt = "Section across the jaws at the hub hole: the .4000 reamer, to scale, through the blank into the plate's counterbore, its end stopped above the counterbore's floor." }
 rpm = 400
 feed = "{{process.hub_ream_feed_per_min_mm:in.1f}} in/min, in and out"

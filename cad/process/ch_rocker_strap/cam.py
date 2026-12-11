@@ -118,7 +118,7 @@ CLEAR_MM = 5.0
 # The flip stop lifts the 1/2 in end mill this far above the plate, room to
 # release the clamps and turn the blank over beneath it.
 FLIP_LIFT_MM = 50.0
-# The tool-length check's point: Setup 5 cuts the plate's tape away in front
+# The tool-length check's point: Setup 3 cuts the plate's tape away in front
 # of the clamp pockets' back walls between pockets 1 and 2. A 1/2 in feeler
 # blade under the cutter, and the cutter itself, stay this far inside that
 # bare window; the cutter stands this far behind the plate's front edge (the

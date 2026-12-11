@@ -5,7 +5,7 @@
 #
 # N-01: the fence sweep. G54 is touched once: X0 on the end stop, Y0 on the
 # fence opposite the hub hole (strap traveler Op 30, fitting step 9), and
-# every strap program (RS01-RS04) runs in it. The plate's own features are
+# every strap program (ch-rocker-strap-01-faces..03-outline) runs in it. The plate's own features are
 # cut in the plate's frame, so a fence skewed to the table's X turns them
 # about that Y0 point: each fence notch, its far end 5.9 in either side of
 # the hub (the plan's hub +/- fence_notch_outer_mm, 150 mm), moves the sweep
@@ -33,7 +33,7 @@
 # Main, from the panel review), no owner precedent (N-01 above is itself
 # delegated); owner review #2144.
 #
-# N-03: the knife-gap feeler check (sheet 2, step 16; strap plan
+# N-03: the knife-gap feeler check (sheet 2, step 13; strap plan
 # clamp_knife_gap_max_in). Each Pitbull 26000 (TL-VN-50) grips only within
 # its .0075 total throw past the point its knife meets the blank's edge
 # (PITBULL-INST-0426); the pocket's back wall (1.877 +/-.002, owner ruling

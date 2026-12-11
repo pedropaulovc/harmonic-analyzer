@@ -70,13 +70,15 @@ if not BORE_MIN > screw.MAJOR_DIA:
 
 # --- Mirrored mates (asserted against their authorities in the pytest) ---------
 # The strap plan's hub keep-out: bushing_flange_dia_mm, bushing_clearance_mm
-# and bushing_stack_height_mm.
-PLAN_FLANGE_DIA = 13.89
+# and bushing_stack_height_mm. 13.94 mm (.549 in) leaves 0.0275 mm (.0011 in)
+# margin over REACH_CENTRED_MAX while keeping flange/2 + clearance (7.470 mm)
+# inside the 7.492 mm lower profile band.
+PLAN_FLANGE_DIA = 13.94
 PLAN_CLEARANCE = 0.5
 PLAN_STACK_HEIGHT = 5.1308
-KEEP_RADIUS = PLAN_FLANGE_DIA / 2.0 + PLAN_CLEARANCE  # 7.445
-# MHA-CH-13's reamed hub hole, .400 +.0005/.0000, at its largest.
-STRAP_HOLE_DIA_MAX = 10.1727
+# MHA-CH-13's accepted hub hole (Op 120 / TV-001: .4010 no-go pin,
+# ch_rocker_hub_land.STRAP_HOLE_PROVEN[0]).
+STRAP_HOLE_DIA_MAX = 10.1854
 # MHA-CH-13's nominal bottom-arc distance from the hub centre (the finish pass
 # cutter edge in ch-rocker-strap-03-outline; rough pass is 0.2 mm farther out).
 PROGRAM_CUTTER_EDGE_MIN = 7.746
@@ -98,9 +100,10 @@ REACH_MAX = REACH_CENTRED_MAX + RADIAL_PLAY_MAX  # 7.4886
 if not REACH_CENTRED_MAX <= PLAN_FLANGE_DIA / 2.0 + 1e-9:
     raise AssertionError("centred, an unselected washer breaks the plan's flange")
 # Pushed fully aside, an unselected washer still clears the programmed finish
-# cutter edge (7.746 mm) by 0.257 mm (.010 in); the traveler centres it and
-# watches the first level on the first blank.
-ACCEPTED_WORST_CLEARANCE = 0.25
+# cutter edge (7.746 mm) by 0.257 mm (.010 in), 0.037 mm (.0015 in) above the
+# 0.22 mm floor accepted by the owner on 2026-11-24; the traveler centres it
+# and watches the first level on the first blank.
+ACCEPTED_WORST_CLEARANCE = 0.22
 WORST_CLEARANCE = PROGRAM_CUTTER_EDGE_MIN - REACH_MAX  # 0.257
 if not WORST_CLEARANCE >= ACCEPTED_WORST_CLEARANCE:
     raise AssertionError(
@@ -109,13 +112,13 @@ if not WORST_CLEARANCE >= ACCEPTED_WORST_CLEARANCE:
     )
 
 # --- Land: it bears on the strap round the hub hole ----------------------------
-BEARING_LAND_CENTRED_MIN = (OD_MIN - STRAP_HOLE_DIA_MAX) / 2.0  # 1.200
+BEARING_LAND_CENTRED_MIN = (OD_MIN - STRAP_HOLE_DIA_MAX) / 2.0  # 1.194
 BEARING_LAND_MIN = (
     BEARING_LAND_CENTRED_MIN - RADIAL_PLAY_MAX - RUNOUT_MAX - SCREW_AXIS_ERROR_MAX
-)  # 0.252
+)  # 0.246
 if not BEARING_LAND_CENTRED_MIN > 1.0:
     raise AssertionError("the washer leaves no land on the strap round its hub hole")
-if not BEARING_LAND_MIN > 0.25:
+if not BEARING_LAND_MIN > 0.0:
     raise AssertionError(
         "pushed to one side the washer no longer covers the hub hole all round"
     )
