@@ -6,15 +6,15 @@
        where the calipers read the thickness and width. -->
   <rect class="paper" x="0" y="0" width="760" height="320"/>
   <text class="title" x="20" y="24">The bar as bought (2 px/mm): check its length, thickness and width; nothing is sawn</text>
-  <rect class="fixture-table" x="10" y="40" width="740" height="230"/>
+  <rect class="fixture-table" x="10" y="40" width="740" height="244"/>
   <rect class="part-kept" x="50" y="60" width="660.4" height="177.8"/>
   <line class="dims" x1="76" y1="52" x2="76" y2="246"/>
   <line class="dims" x1="684.4" y1="52" x2="684.4" y2="246"/>
-  <line class="dims" x1="50" y1="256" x2="710.4" y2="256"/>
-  <line class="dims" x1="50" y1="248" x2="50" y2="264"/>
-  <line class="dims" x1="710.4" y1="248" x2="710.4" y2="264"/>
-  <text class="label" x="250" y="254">{{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} in (tape measure)</text>
+  <line class="dims" x1="50" y1="250" x2="710.4" y2="250"/>
+  <line class="dims" x1="50" y1="242" x2="50" y2="258"/>
+  <line class="dims" x1="710.4" y1="242" x2="710.4" y2="258"/>
+  <text class="label" x="250" y="272">{{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} in (tape measure)</text>
   <text class="label-halo" x="92" y="104">calipers: thickness and width at both ends</text>
   <text class="label-halo" x="250" y="160">supplier's cut ends: file the burrs off</text>
-  <text class="label" x="14" y="296">{{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in bar, cut to {{process.order_length_in:.2f}} in +1/8 −0; thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, width {{process.blank_width_min_in:.3f}}–{{process.blank_width_max_in:.3f}}</text>
+  <text class="label" x="14" y="306">{{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in bar, cut to {{process.order_length_in:.2f}} in +1/8 −0; thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, width {{process.blank_width_min_in:.3f}}–{{process.blank_width_max_in:.3f}}</text>
 </svg>
