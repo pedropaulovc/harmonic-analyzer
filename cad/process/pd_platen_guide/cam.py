@@ -26,7 +26,7 @@ the length with the cutter's side, spots and drills all nine #43 holes
 through from R from one zero; pd-platen-guide-06-tap-1 to pd-platen-guide-14-tap-9 bring the tap guide over each for
 tapping by hand. The holes come before the finished height: at .29 a
 1/8 in parallel under either edge would sit under the hole exits. pd-platen-guide-15-height
-(U down, gripped on F and R on taller stacks, 1 17/32 in) faces the top to
+(U down, gripped on F and R on the 1-1/2 in parallels and a 22 ga brass shim, 1.525 in) faces the top to
 the height last, its last level clear of the jaw tops by the shop's floor.
 
 Work frames (G54), each set in its setup; X0 is always the finished left
@@ -38,7 +38,7 @@ end (the sawn end plus the left-end skim), +X along the rail:
 - pd-platen-guide-03-front: Y0 the fixed jaw (the rough top), Z0 the skimmed front face.
 - pd-platen-guide-04-depth/pd-platen-guide-05-ends-drill: Y0 the fixed jaw (U), Z0 the parallels' top (F), set from the
   miked thickness.
-- pd-platen-guide-15-height: Y0 the fixed jaw (R), Z0 the stacks' top (U), set from the miked
+- pd-platen-guide-15-height: Y0 the fixed jaw (R), Z0 the shim's top (U), set from the miked
   height.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -604,7 +604,7 @@ def context(
 
     # Vise: lying on the 1-1/2 in parallels, centred on the jaws. In pd-platen-guide-15-height the
     # finished .29 rail stands least above the jaw tops: it lies on its own,
-    # taller stacks, so its last level clears them by the shop's floor
+    # 1-1/2 in parallels raised by a 22 ga shim, so its last level clears them by the shop's floor
     # (cad/config/shop-equipment cnc.toml) and the jaws still grip the
     # shop's least (limits.vise_grip_min_mm).
     import cam_nc

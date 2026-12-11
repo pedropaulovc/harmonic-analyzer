@@ -160,12 +160,10 @@ SAFE_MM = 1.0
 # Moves between cuts run this far above the stock top.
 CLEAR_MM = 5.0
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' lengths: the 4 in set's two 3/4 in stacked outside the moving
-# jaw's, the 6 in set's 1-1/2 in pair under the bar (shop-equipment
-# fixtures.parallels-lms-6745 and fixtures.parallels-lms-1232).
+# parallels' length: the three 1-1/2 in parallels, two under the bar and one
+# outside the moving jaw's (shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
-LYING_PARALLEL_LENGTH_MM = 6 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # The least the 3D probe's ball starts clear of the end it is brought up to
 # (the standing page's .05-.10 off); its effective radius is the plan's
 # process.probe_radius_mm (test_traveler_zeroing pins it to cnc.touch-probe).
@@ -1004,7 +1002,7 @@ def context(
     x, y, _z = _to(frames["back"], [pivot["x"], pivot["y"], g["back_z"]])
     pivot_back = [_r(x), _r(y)]
     # The parallels: one against the fixed jaw under T's strip, one under the
-    # bottom edge's strip (the outer stack and the pin beyond the bar). Every
+    # bottom edge's strip (the outer parallel and the pin beyond the bar). Every
     # hole and slot, and the widest thing through it, exits between them.
     through = {
         **dict.fromkeys(holes, d9 / 2),
@@ -1240,13 +1238,12 @@ def context(
 
     def lying_keep(x: tuple[float, float]) -> list[dict[str, Any]]:
         mid = _mid(list(x))
-        along = (mid - LYING_PARALLEL_LENGTH_MM / 2, mid + LYING_PARALLEL_LENGTH_MM / 2)
-        outer = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
+        along = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         seat = -depth_lo
         return jaws(x, height, seat + lying_grip) + [
             _box("parallel at the fixed jaw", along, (-t, 0.0), seat),
             _box("parallel at the moving jaw", along, (-height, -height + t), seat),
-            _box("3/4 in stack at the moving jaw", outer, (-height - t, -height), seat),
+            _box("outer parallel at the moving jaw", along, (-height - t, -height), seat),
             _box(
                 ".125 pin at the bottom edge", x, (-height - pin, -height), seat + pin
             ),
