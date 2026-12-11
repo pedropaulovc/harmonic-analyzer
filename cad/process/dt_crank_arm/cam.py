@@ -14,7 +14,7 @@ exactly. Typed here, because neither record carries them: the #1 centre
 drill's catalogue geometry (it sets the spot depths), the twist drills' 118°
 point, the chamfer mill's 90°, the machine's Z top for the tap files'
 retract, the safe and clearance heights, the vise jaws' depth and the
-parallels' length (keep-out shapes only).
+parallels' thickness (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): the 1 x 5/16 bar is used as supplied
 (width and thickness, drawing note 1). The sawn blank lies outboard face up
@@ -104,9 +104,9 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped edge; the
-# parallels' length (4 in) and thickness (1/8 in, fixtures.parallels-lms-6745).
+# parallels' thickness (1/8 in, fixtures.parallels-lms-1232; their length is
+# the plan's parallel_length_mm).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
 PARALLEL_THICKNESS_MM = IN / 8
 # A cutter passes a jaw end or a part edge at no less than this.
 JAW_CLEARANCE_MM = 1.5
@@ -742,7 +742,7 @@ def context(
     # the jaws' left ends, their tops at the underside.
     def boxes(jaw_x0: float, par_x0: float) -> list[dict[str, Any]]:
         jaw_x = (jaw_x0, jaw_x0 + p["vise_jaw_width_mm"])
-        par_x = (par_x0, par_x0 + PARALLEL_LENGTH_MM)
+        par_x = (par_x0, par_x0 + p["parallel_length_mm"])
         return [
             _box("fixed jaw", jaw_x, (0.0, JAW_DEPTH_MM), jaw_top),
             _box("moving jaw", jaw_x, (-2 * half - JAW_DEPTH_MM, -2 * half), jaw_top),

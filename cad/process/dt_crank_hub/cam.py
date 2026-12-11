@@ -66,9 +66,9 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped barrel; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' length (6 in, shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The export's #14 band starts at the HA drill table's 4.623 mm, the shop

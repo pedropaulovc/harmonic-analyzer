@@ -110,9 +110,9 @@ length_target_in = 1.097
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
-# A 1 in parallel, 1/8 in thick, against each jaw; the barrel on their
-# inner top edges: the gap between them and the barrel's axis above their
-# tops (cam.py recomputes both).
+# A 1 in parallel of a 6 in set (fixtures.parallels-lms-1232), 1/8 in thick,
+# against each jaw; the barrel on their inner top edges: the gap between them
+# and the barrel's axis above their tops (cam.py recomputes both).
 parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
 cross_parallel_gap_mm = 16.002

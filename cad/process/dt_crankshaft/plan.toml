@@ -291,29 +291,37 @@ pin_guard_in = 0.0006
 # micrometer reading over pin and stub: offset = reading − stub/2 + .09325/2
 # − .0930 (the pin pushed onto the hole's inner wall by the anvil).
 pin_go_in = 0.093
-# Setup 8 (mill, shop workholding.vise-pm-6, fixtures.parallels-lms-6745,
-# 1/8 in thick, 4 in long): one 1 in parallel on edge under the journals, its
-# left end flush with the jaws' left face (its right end .45 right of F); the
-# shaft along the jaws on it, F to the right, the jaws' left face 3.55 from F
-# (on the outboard journal), the collar, the stub and the dome out past it.
-# The spacer: the pair's other 1 in parallel on edge against the moving jaw,
-# beside the first (its inner face .099 off the axis, clear of the first's
-# .0625), its right end 2.75 right of F (the jaws' right face at 6.247 −
-# 3.55 = 2.697); on it the proof slug, journal toward F, the journal's end
-# 1.20 right of F: the journal (1.60) runs to 2.80, so the spigot (Ø.687)
-# hangs past the parallel's end and the jaws; the slug's centre of mass
-# (about 2.47) lies over the parallel. The slug sits on the parallel's
-# corner, .023 lower than the shaft: only its diameter sets the jaw. The
-# shaft clears that parallel by the same .023. The 1.20 gap leaves the 3D
-# probe room to touch F (its ball .2 right of F).
+# Setup 8 (mill, shop workholding.vise-pm-6, fixtures.parallels-lms-1232,
+# 1/8 in thick, 6 in long): one 1 in parallel on edge under the journals, its
+# left end flush with the jaws' left face, its right end parallel_end_in
+# right of F (6.00 - 3.55 = 2.45); the shaft along the jaws on it, F to the
+# right, the jaws' left face 3.55 from F (on the outboard journal), the
+# collar, the stub and the dome out past it. The spacer: the proof slug on
+# the same parallel, journal toward F, the journal's end 1.20 right of F: the
+# journal (1.60) runs to 2.80, past the jaws' right face (6.247 - 3.55 =
+# 2.697), so the spigot (Ø.687) hangs clear of the jaws and of the
+# parallel's end. The slug's journal, turned to the shaft's smaller journal,
+# lies on the parallel's top edge as the shaft's journals do: only its
+# diameter sets the jaw. Its centre of mass (about 2.47) is at the parallel's
+# end, so it is held down until the jaws are snug. Owner ruling 2026-12-10:
+# the two LMS 1232 sets are the only parallels owned (with the 4 in ones
+# planned before, the parallel ended .45 right of F and the slug sat on a
+# second one against the moving jaw).
+# Pinned by the slug as well, the parallel no longer shows by sliding that
+# the shaft is down: the mean of the two pins' DTI readings, before and after
+# tightening, the spindle's Z untouched between them, shows a lift or a pitch
+# instead, to the shop's indicator row (dti_x0_mm). The pins stand 7.0 mm
+# either side of the axis, so a roll moves them equally up and down and
+# leaves their mean. The 1.20 gap leaves the 3D probe room to touch F (its
+# ball .2 right of F).
 slug_gap_in = 1.2
-spacer_parallel_end_in = 2.75
+parallel_end_in = 2.45
 riser_height_mm = 25.4
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-parallel_length_mm = 101.6
+parallel_length_mm = 152.4
 jaw_left_from_f_mm = 90.17
 # From the dome's apex (the beam's start): the jaws' left face, the cross
 # hole's station and the shaft's length.
@@ -394,7 +402,7 @@ ref = "cutoff-blade-p1"
 
 [[tools]]
 id = "jig"
-name = "Drive-pin jig (shop-made); its gap spacer the 1/2 in high, 1/8 in thick parallel of the set"
+name = "Drive-pin jig (shop-made); its gap spacer a 1/2 in high, 1/8 in thick parallel of the 6 in sets"
 ref = "dt-crankshaft-drive-pin-jig"
 
 [[tools]]
@@ -1112,7 +1120,7 @@ instruction = "If the jig bore is over a shaft journal by more than {{process.ji
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Load the slug: its centre-drilled journal end first into the jig, the gap spacer (the 1/2 in high parallel of the 1/8 in thick set) laid across under the journal between its spigot's rear face and the jig face, its top edge against the journal's underside. The set screw down on its journal (.23 from its end), snug, not tight. The spacer stays in while the holes are cut, so the drill's push cannot slide the work into the jig: the holes run level with the axis, clear above its top edge. The journal's end then sits 1.48 into the jig; its stub end, faced in Setup 6, stands out."
+instruction = "Load the slug: its centre-drilled journal end first into the jig, the gap spacer (a 1/2 in high parallel of the 1/8 in thick sets) laid across under the journal between its spigot's rear face and the jig face, its top edge against the journal's underside. The set screw down on its journal (.23 from its end), snug, not tight. The spacer stays in while the holes are cut, so the drill's push cannot slide the work into the jig: the holes run level with the axis, clear above its top edge. The journal's end then sits 1.48 into the jig; its stub end, faced in Setup 6, stands out."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1290,32 +1298,35 @@ uses = ["pin-plugs", "probe", "dti"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face; the shaft on its top edge along the jaws, F to the RIGHT, brass shim over both journals at the jaws. The jaw spacer is the proof slug on the pair's other 1 in parallel, on edge against the moving jaw beside the first; the slug's journal toward F, its spigot hanging past the parallel's end and the jaws. Under the hole nothing but air. Journals, shim and jaw faces wiped dry."
+holding = "The PM 6 in vise. One 1 in, 6 in long parallel of the 1/8 in thick sets standing on edge, centred between the jaws, its left end flush with the jaws' left face; the shaft on its top edge along the jaws, F to the RIGHT, brass shim over both journals at the jaws. The jaw spacer is the proof slug on the same parallel's top edge; the slug's journal toward F, its spigot hanging past the parallel's end and the jaws. Under the hole nothing but air. Journals, shim and jaw faces wiped dry."
 zero = { offset = "`G54`", x = "F, +X toward the jaws' right end", y = "the stub's axis", z = "the stub's top" }
 datum = "Program dt-crankshaft-01-cross-hole (`cam:dt_crankshaft`). The file starts with an `M6` for the centre drill."
-diagram = { file = "diagrams/cross-hole.svg", alt = "From the front, 3 px/mm: the shaft on its journals on a 1 in parallel on edge, F to the right, the jaws behind; the stub and the dome out past the jaws' left face; the #9 through the stub {{cad.cross_hole_station_in:.2f}} from F, its full diameter {{process.drill_past_mm:in.3dot}} past the underside; the slug as the spacer on a second parallel against the moving jaw, its journal's end {{process.slug_gap_in:.2f}} right of F." }
+diagram = { file = "diagrams/cross-hole.svg", alt = "From the front, 3 px/mm: the shaft on its journals on a 1 in parallel on edge, F to the right, the jaws behind; the stub and the dome out past the jaws' left face; the #9 through the stub {{cad.cross_hole_station_in:.2f}} from F, its full diameter {{process.drill_past_mm:in.3dot}} past the underside; the slug as the spacer on the same parallel, its journal's end {{process.slug_gap_in:.2f}} right of F, the parallel's right end {{process.parallel_end_in:.2f}} right of F." }
 envelope = { x_span_mm = ["{{process.part_length_mm}}", 12.7], y_span_mm = ["{{cad.spigot_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.stub_top_over_bed_mm}}", "{{process.cross_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_9_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.cross_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.outboard_journal_dia_ref}}", along_jaws_mm = "{{process.part_length_mm}}", part_height_mm = "{{cad.outboard_journal_dia_ref}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.left_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length_mm}}"], clamp_mm = ["{{process.left_overhang_mm}}", "{{process.part_length_mm}}"], section_mm = { diameter = "{{cad.hub_shaft_dia_least_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Load: the jaws' left face 3.55 in from F (on the outboard journal; calipers' depth rod). The spacer parallel's right end {{process.spacer_parallel_end_in:.2dot}} right of F; the slug on its corner, its journal's end {{process.slug_gap_in:.2dot}} right of F (rule), the same brass shim over its journal at the jaws. That {{process.slug_gap_in:.2dot}} gap is the probe's room at F."
+instruction = "Load: the jaws' left face 3.55 in from F (on the outboard journal; calipers' depth rod). The parallel's right end then {{process.parallel_end_in:.2dot}} right of F; the slug on it, its journal's end {{process.slug_gap_in:.2dot}} right of F (rule), the same brass shim over its journal at the jaws. Hold the slug down on the parallel until the jaws are snug: its spigot end overhangs the parallel. That {{process.slug_gap_in:.2dot}} gap is the probe's room at F."
 
 [[setups.operations]]
-instruction = "Before tightening: the pins' line level. The .0930 plus pin in one drive-pin hole, the DTI in the spindle on its top beside the stub; read. Move the pin to the other hole and read there. Roll the shaft and read both again until the two readings agree. Write them."
+instruction = "Before tightening: the pins' line level. The .0930 plus pin in one drive-pin hole, the DTI in the spindle on its top beside the stub; read. Move the pin to the other hole and read there. Roll the shaft and read both again until the two readings agree. Write them and their mean. From here until the readings after tightening, move the spindle in X and Y only: its Z stays where it is."
 inspection = "The pin's top in the two holes within {{process.pin_level_dti_mm:.2f}} mm of each other (the line within 0.4°; the drawing's ±1°)."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_level_dti_mm}}"] }]
 
 [[setups.operations]]
-instruction = "If over {{process.pin_level_dti_mm:.2f}} mm: open the vise a little, roll the shaft to raise the low hole, close it and read both again."
+instruction = "If over {{process.pin_level_dti_mm:.2f}} mm: open the vise a little, holding the slug down on the parallel, roll the shaft to raise the low hole, close it and read both again; write the new readings and mean."
 
 [[setups.operations]]
-instruction = "Tighten the vise with a full firm pull of the handle; check the parallel under the shaft is pinned by it (it does not slide under a finger); read the pin in both holes again."
-inspection = "Still within {{process.pin_level_dti_mm:.2f}} mm of each other."
-gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_level_dti_mm}}"] }]
+instruction = "Tighten the vise with a full firm pull of the handle, tapping the shaft and the slug down onto the parallel as it closes (the DTI moved clear in X and Y only, Z untouched); read the pin in both holes again."
+inspection = "Still within {{process.pin_level_dti_mm:.2f}} mm of each other, and their mean within {{process.dti_x0_mm:.3f}} mm of the mean before tightening, up or down (the shaft neither lifted nor pitched on the parallel)."
+gauge_checks = [
+  { gauge = "dti", band_mm = [0.0, "{{process.pin_level_dti_mm}}"] },
+  { gauge = "dti", band_mm = [0.0, "{{process.dti_x0_mm}}"] },
+]
 
 [[setups.operations]]
-instruction = "If over {{process.pin_level_dti_mm:.2f}} mm after tightening, or the parallel under the shaft slides: open the vise a little, tap the shaft down onto the parallel, roll it to raise the low hole, tighten fully and read both again."
+instruction = "If over {{process.pin_level_dti_mm:.2f}} mm after tightening, or the mean has moved more than {{process.dti_x0_mm:.3f}} mm: open the vise a little, holding the slug down on the parallel, tap the shaft down onto the parallel, roll it to raise the low hole, read both again and write the new readings and mean (Z untouched); then tighten fully as above and read both again."
 
 [[setups.operations]]
 instruction = "Take the .0930 plus pin out of the drive-pin hole."

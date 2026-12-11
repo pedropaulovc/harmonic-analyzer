@@ -352,9 +352,9 @@ def context(
         ],
     }
 
-    # Keep-outs: the jaws from their left face on (to their tops), the 4 in
-    # parallel under the journals from the same face (to its top, the
-    # journals' underside).
+    # Keep-outs: the jaws from their left face on (to their tops), the 6 in
+    # parallel under the journals and the slug from the same face (to its
+    # top, the journals' underside).
     jaw_x = (jaw_left, jaw_left + p["vise_jaw_width_mm"])
     parallel_x = (jaw_left, jaw_left + p["parallel_length_mm"])
     half = p["parallel_thickness_mm"] / 2
