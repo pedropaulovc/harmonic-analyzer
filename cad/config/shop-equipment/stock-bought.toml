@@ -41,12 +41,14 @@ cite = ["Online Metals order 1021751700 confirmation (PO harmonic-analyzer-02, 2
 # Owner (Pedro) 2026-11-17: the jig is no longer made, so its stock, less the
 # two base-bar lengths already cut, is free for fixture plates. The allocation
 # text in the rows below records what each piece was bought for, not a
-# current claim. First reuse: fixtures.strap-sub-plate, one 13 in length of
-# the 1/2 x 6 in 1173 bar. Lengths left on hand are not measured.
+# current claim. The strap sub-plate (fixtures.strap-sub-plate), first
+# allocated one 13 in length of the 1/2 x 6 in 1173 bar, takes a bought 1/2 x
+# 3-1/2 in blank instead (owner ruling 2026-12-11,
+# stock.6061-flat-1-2x3-1-2). Lengths left on hand are not measured.
 [stock.6061-flat-1-2x6-54in]
 form = "flat_bar"
 material = "6061-T6511 aluminium"
-note = "Bought (Online Metals order 1021704672, 2026-10-23): part 1173, 1/2 x 6 in rectangle 6061-T6511, 1 x 72 in, $201.74; no item notes on that order. Owned OnlineMetals 1173, 1/2 x 6 in, 54 in left of the original 72 in (owner-reported 2026-11-02). It was allocated to the TL-21 carrier and one TL-20 base bar (owner ruling #2083, 2026-10-30); both are deleted with the oblique jig (owner 2026-11-17). Now allocated to MHA-CH-13-TL-01 ch-rocker-strap-tl-sub-plate, one 13 in length (its registry process), to the MHA-SM-01 bend form (fixtures.sm-gooseneck-bend-form), two 9 in lengths (cad/process/sm_gooseneck/plan.toml Setup 2), and to the MHA-PD-14 latch hook's former (fixtures.pd-latch-hook-former), one 3.75 in length (cad/process/pd_latch_hook/plan.toml Setup 1); the rest is free. Purchased nominal dimensions are not receipt measurements."
+note = "Bought (Online Metals order 1021704672, 2026-10-23): part 1173, 1/2 x 6 in rectangle 6061-T6511, 1 x 72 in, $201.74; no item notes on that order. Owned OnlineMetals 1173, 1/2 x 6 in, 54 in left of the original 72 in (owner-reported 2026-11-02). It was allocated to the TL-21 carrier and one TL-20 base bar (owner ruling #2083, 2026-10-30); both are deleted with the oblique jig (owner 2026-11-17). Now allocated to the MHA-SM-01 bend form (fixtures.sm-gooseneck-bend-form), two 9 in lengths (cad/process/sm_gooseneck/plan.toml Setup 2), and to the MHA-PD-14 latch hook's former (fixtures.pd-latch-hook-former), one 3.75 in length (cad/process/pd_latch_hook/plan.toml Setup 1); the rest is free. Purchased nominal dimensions are not receipt measurements."
 section_mm = [152.4, 12.7]
 # length_mm: the 54 in left (owner-reported 2026-11-02); 72 in was bought.
 length_mm = 1371.6
@@ -70,6 +72,22 @@ section_mm = [19.05, 12.7]
 length_mm = 304.8
 status = "on_hand"
 cite = ["Online Metals order 1021704672 confirmation (2026-10-23), part 1164, 12 in x 1, $7.31"]
+
+# The rocker-strap sub-plate's blank (owner ruling, Pedro, 2026-12-11: "buy
+# 1/2 × 3-1/2 in 6061-T6511 (OnlineMetals 17665, ~$32, 13 in cut)"), replacing
+# its 13 in length of the 1/2 x 6 in bar above. Cut to 12.95 in so the
+# supplier's +1/8 -0 cut lands inside the plate's 13.0 +/-.1 length and the
+# shop saws nothing (Main, 2026-12-11). Owner (Pedro) 2026-12-11: "mark stock
+# as bought on hand". Catalogue nominals, not receipt measurements.
+[stock.6061-flat-1-2x3-1-2]
+form = "flat_bar"
+material = "6061-T6511 aluminium"
+note = "Bought (owner-reported 2026-12-11, on hand): OnlineMetals part 17665, 1/2 x 3-1/2 in rectangle bar 6061-T6511 extruded, one custom cut to 12.95 in (cut tolerance +.125/-0, so 12.95-13.075 in); the page priced that cut at $40.42 (read live 2026-12-11). No order record in the repository. Allocation: ch-rocker-strap-tl-sub-plate (MHA-CH-13-TL-01), the whole piece (cad/process/ch_rocker_strap_tl_sub_plate/plan.toml Setups 1-2)."
+section_mm = [88.9, 12.7]
+# length_mm: the 12.95 in ordered cut; it arrives up to 1/8 in longer.
+length_mm = 328.93
+status = "on_hand"
+cite = ["Owner (Pedro) 2026-12-11: \"mark stock as bought on hand\" (relayed by Main)", "https://www.onlinemetals.com/en/buy/aluminum/0-5-x-3-5-aluminum-rectangle-bar-6061-t6511-extruded/pid/17665 read live 2026-12-11: 1/2 x 3 1/2 in 6061-T6511 extruded, custom cut 12.95 in $40.42 each, cut tolerance +.125 -0"]
 
 [stock.acetal-blank-1-4x1-3-4]
 form = "rectangular_blank"

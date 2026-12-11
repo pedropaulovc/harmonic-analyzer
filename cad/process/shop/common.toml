@@ -1381,10 +1381,10 @@ flutes = 3
 feed_unit = "in/min"
 
 # --- The 1/2 in HSS end mill and its slot setting (ch, sm) --------------------
-# Moved here from ch.toml: the MHA-CH-13-TL-01 sub-plate's ch-rocker-strap-tl-sub-plate-01-split-edges slots the 1/2
-# x 6 in 6061 bar on the table with them, and the MHA-SM-01 bend form's plates
-# (cad/process/sm_gooseneck, sm-gooseneck-01-form-a and sm-gooseneck-02-form-b) are cut through on the table the same
-# way. Source: base-bar.toml; Pedro's route dated 2026-11-05 and table-clamped
+# Moved here from ch.toml: the MHA-CH-13-TL-01 sub-plate's ch-rocker-strap-tl-sub-plate-01-edges side-mills
+# the 1/2 x 3-1/2 in 6061 bar's long edges on the table with the end mill, and
+# the MHA-SM-01 bend form's plates (cad/process/sm_gooseneck, sm-gooseneck-01-form-a and
+# sm-gooseneck-02-form-b) are slotted through on the table with both. Source: base-bar.toml; Pedro's route dated 2026-11-05 and table-clamped
 # squaring sequence dated 2026-11-07. diameter_mm: the nominal size × 25.4. No
 # helix_deg or axial_ratio: no catalogue or measurement states a helix (owner
 # ruling 2026-11-16, #2873). flute_length_mm: the least its description's

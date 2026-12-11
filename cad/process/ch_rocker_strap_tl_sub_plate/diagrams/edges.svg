@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="13">
+  <!-- Setup 2. Plan, 2 px/mm (1 in = 50.8 px): the 13.0 x 3-1/2 in bar
+       (blank_width_in 3.5), the three 1-2-3 blocks lying flat (3 x 2 in
+       footprint) centred under the plate's 3 in, 1/2 in clear of both milled
+       edges, the two step clamps and their 3/8-16 studs (Ø 19.05 px; the
+       clamps' size and the studs' places schematic: not on record). Model Y
+       to the page: y = 60 + (24.384 - Y) x 2; the bar's as-received back edge
+       Y 24.384 (12.7 + 88.9 - 76.2 - 1.016), the plate's back edge Y 12.7, its
+       front edge Y -63.5, the bar's front edge Y -64.516; X from the left end,
+       x = 40 + 2 X (X0 is 12.7 mm in from the left end). The first cut drawn:
+       the 1/2 in end mill to scale (half_cutter_dia_mm 12.7 = 25.4 px) on
+       ch-rocker-strap-tl-sub-plate-01-edges's first pass, the front edge's rough level, centre Y
+       -70.104 at Z -4.661, fed +X from X -21.590 to 328.930; drawn at X +30,
+       on the part. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="16">ch-rocker-strap-tl-sub-plate-01-edges, plan (back of the table at the top, 2 px/mm): mill both long edges</text>
+  <rect class="fixture-table" x="0" y="24" width="760" height="276"/>
+  <!-- The bar: the back edge's .46 off, the plate, the front edge's .04 off. -->
+  <rect class="part-removed" x="40" y="60" width="660.4" height="23.37"/>
+  <rect class="part-kept" x="40" y="83.37" width="660.4" height="152.4"/>
+  <rect class="part-removed" x="40" y="235.77" width="660.4" height="2.03"/>
+  <rect class="part-arriving" x="40" y="60" width="660.4" height="177.8"/>
+  <!-- 1-2-3 blocks: 1 in in from each end and under the middle. -->
+  <rect class="fixture-support" x="90.8" y="108.77" width="152.4" height="101.6"/>
+  <rect class="fixture-support" x="294" y="108.77" width="152.4" height="101.6"/>
+  <rect class="fixture-support" x="497.2" y="108.77" width="152.4" height="101.6"/>
+  <!-- Step clamps along X on the plate's middle line, from studs beyond the
+       ends, over the end blocks' middles. -->
+  <rect class="clamp" x="0" y="143.69" width="179" height="31.75"/>
+  <rect class="clamp" x="561.4" y="143.69" width="198.6" height="31.75"/>
+  <circle class="clamp" cx="20" cy="159.57" r="9.53"/>
+  <circle class="clamp" cx="740" cy="159.57" r="9.53"/>
+  <!-- The 1/2 in end mill on the front edge's first pass; its passes. -->
+  <circle class="cutter" cx="125.4" cy="248.98" r="12.7"/>
+  <line class="arrow" x1="146" y1="267.5" x2="690" y2="267.5"/>
+  <line class="arrow" x1="690" y1="71.7" x2="80" y2="71.7"/>
+  <text class="label-halo" x="95" y="203">1-2-3 block, 1 in up</text>
+  <text class="label-on-clamp" x="600" y="164">step clamp</text>
+  <line class="leader" x1="712" y1="196" x2="738" y2="170"/>
+  <circle class="leader-dot" cx="738" cy="170" r="2"/>
+  <text class="label-halo" x="655" y="208">3/8-16 stud</text>
+  <!-- Y0: 2.540 in behind the as-received front edge (Setup 3's fence face). -->
+  <line class="datum" x1="65.4" y1="98.77" x2="65.4" y2="118.77"/>
+  <line class="datum" x1="55" y1="108.77" x2="76" y2="108.77"/>
+  <text class="datum-label" x="44" y="132">X0 Y0</text>
+  <text class="label-halo" x="160" y="52">back edge: {{process.back_rough_woc_mm:in.3dot}} roughing passes + {{process.edge_finish_mm:in.3dot}} finish, cutter moving −X</text>
+  <text class="label" x="150" y="286">1/2 in end mill, front edge: {{process.edge_rough_woc_mm:in.3dot}} rough + {{process.edge_finish_mm:in.3dot}} finish, cutter moving +X</text>
+  <text class="label-halo" x="300" y="229">plate, 3.00 wide</text>
+  <text class="label" x="44" y="320">LEFT end: X0 is {{cad.stop_width_mm:in.3dot}} in in from it. No step clamp over an edge the cutter runs along.</text>
+</svg>

@@ -168,7 +168,7 @@ def test_programs_cut_through_and_stop_for_each_tap(ctx) -> None:
         for program, check, kw in ctx["expect"]
         if check == "depth" and "@" not in program
     }
-    assert depth["ch-rocker-strap-tl-sub-plate-01-split-edges"] < spec.UNDERSIDE_Z
+    assert depth["ch-rocker-strap-tl-sub-plate-01-edges"] < spec.UNDERSIDE_Z
     assert depth["ch-rocker-strap-tl-sub-plate-02-top"] == pytest.approx(
         spec.UNDERSIDE_Z + P["drill_tip_below_mm"], abs=1e-3
     )
@@ -191,34 +191,19 @@ def _walk(lines: list[str]) -> list[tuple[str, tuple[float, ...], tuple[float, .
     return moves
 
 
-def test_slot_leaves_two_tabs_behind_the_plates_straps(ctx) -> None:
-    # Rigidity (owner, 2026-11-28): the slot's last level leaves a tab behind
-    # each of the plate's step clamps, slot_tab_height_mm over the underside,
-    # plunging once beyond the near tab at the plan's station; the back
-    # edge's lower level steps out into the slot, finishes the edge over each
-    # tab at its top and drops back down past it. No move reaching below the
-    # tabs' top enters a tab.
+def test_back_edge_passes_mill_the_bar_down_to_the_plate(ctx) -> None:
+    # Owner ruling 2026-12-11: the 1/2 x 3-1/2 in bar, no slot or tabs; the
+    # back edge's .46 comes off in side cuts. Its last pass leaves the
+    # plate's back edge, every pass runs -X (conventional, the stock at -Y),
+    # and none is wider than the 4.7 mm dechatter v11 found stable at 2250
+    # rpm, even on the widest bar the blank check lets through.
     lines = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
-    z_tab = spec.UNDERSIDE_Z + P["slot_tab_height_mm"]
-    reach = P["slot_tab_mm"] / 2 + P["half_cutter_dia_mm"] / 2
-    tabs = [
-        (spec.LEFT_END_X + s - reach, spec.LEFT_END_X + s + reach)
-        for s in (P["strap_inset_mm"], P["strap_right_x_mm"])
-    ]
-    for key in ("slot", "back_edge"):
-        for _g, start, end in _walk(lines[key]):
-            if min(start[2], end[2]) < z_tab - 1e-3:
-                lo, hi = sorted((start[0], end[0]))
-                assert not any(lo < b - 1e-3 and hi > a + 1e-3 for a, b in tabs), (key, start, end)
-    back = _walk(lines["back_edge"])
-    y_finish = back[1][2][1]
-    for a, b in tabs:
-        assert any(
-            s[1] == e[1] == y_finish and s[2] == e[2] == pytest.approx(z_tab, abs=1e-3)
-            and min(s[0], e[0]) <= a + 1e-3 and max(s[0], e[0]) >= b - 1e-3
-            for _g, s, e in back
-        ), (a, b)
-    plunges = [line for line in lines["slot"] if line.endswith("F{plunge}")]
-    assert len(plunges) == 1
-    x_at = [end[0] for _g, _s, end in _walk(lines["slot"][: lines["slot"].index(plunges[0])])][-1]
-    assert x_at + STATION_OFFSET == pytest.approx(_cut("slot tab plunge")["stations_mm"], abs=1e-3)
+    cuts = [(s, e) for g, s, e in _walk(lines["back_edge"]) if g == "G1" and s[0] != e[0]]
+    assert cuts and all(s[0] > e[0] for s, e in cuts)
+    edges = sorted({e[1] - P["half_cutter_dia_mm"] / 2 for _s, e in cuts}, reverse=True)
+    assert edges[-1] == pytest.approx(spec.BACK_EDGE_Y, abs=1e-3)
+    bar_front = spec.FRONT_EDGE_Y - P["edge_stock_mm"]
+    widest = bar_front + P["blank_width_max_in"] * 25.4
+    taken = [widest - edges[0], *(a - b for a, b in zip(edges, edges[1:]))]
+    assert max(taken) <= 4.7 + 1e-3, taken
+    assert taken[-1] == pytest.approx(P["edge_finish_mm"], abs=1e-3)

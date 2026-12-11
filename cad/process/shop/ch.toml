@@ -323,6 +323,9 @@ description = "1018 cold-finish carbon steel, square bar, 1/4 x 1/4 in"
 
 [stock.6061-flat-1-2x1-24in]
 description = "6061-T6511 aluminium, flat bar, 1/2 x 1 in, 24 in length"
+# The MHA-CH-13-TL-01 sub-plate's blank (cad/process/ch_rocker_strap_tl_sub_plate).
+[stock.6061-flat-1-2x3-1-2]
+description = "6061-T6511 aluminium, flat bar, 1/2 x 3-1/2 in, cut to 12.95 in"
 [stock.6061-flat-1x3]
 description = "6061-T6511 aluminium, flat bar, 1 x 3 in"
 [stock.6061-flat-5-8x4]
