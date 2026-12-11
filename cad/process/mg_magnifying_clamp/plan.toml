@@ -44,7 +44,7 @@
 title = "Magnifying clamp"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass, 360-H02 (half hard) extruded hex, 1/2 in across flats, the flats used as supplied (drawing: Brass)"
+material = "C36000 free-machining brass, 360-H02 (half hard) extruded hex, 1/2 in across flats, the flats used as supplied"
 stock = "{{process.blank_af_in:.3dot}} in hex bar; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in length."
 shop = "../shop"
 stock_refs = ["c360-hex-1-2"]
@@ -60,7 +60,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.block_height_min_in:.3dot}}–{{cad.block_height_max_in:.3dot}} long."],
-  ["Finish", "Brass black, Setup 6, once the Brass Black is in hand."],
+  ["Finish", "Brass black, Setup 6."],
 ]
 
 [cad]
@@ -278,12 +278,12 @@ gauge_checks = [
 machine_kind = "other"
 title = "Bottom end: face, drill and tap the rod hole"
 uses = ["square", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels, 1/8 in thick, one against each jaw. The blank upright on them, BOTTOM end up (either end of a fresh blank), gripped on flat A (to the fixed jaw) and its opposite, a corner pointing LEFT and one RIGHT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. Its sawn top stands at most {{cad.blank_length_max_mm:in.2f}} above the parallels ({{process.upright_top_max_mm:in.2f}} once faced), the lower {{process.upright_grip_mm:in.2dot}} of it in the jaws."
 zero = { offset = "`G54`", x = "the hex axis", y = "the hex axis; +Y toward the fixed jaw", z = "the faced bottom end" }
-datum = "Programs mg-magnifying-clamp-01-bottom and mg-magnifying-clamp-02-rod-tap (`cam:mg_magnifying_clamp`). Every file starts with an `M6` for its first tool."
+datum = "Programs mg-magnifying-clamp-01-bottom and mg-magnifying-clamp-02-rod-tap."
 diagram = { file = "diagrams/bottom.svg", alt = "Looking along the jaws, to scale: the blank upright on two parallels in the vise, bottom end up as sawn; the 1/2 in end mill on the first of its two passes faces it, the skim hatched." }
 envelope = { x_span_mm = ["{{cad.ac_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.af_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.rod_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.af_mm}}", along_jaws_mm = "{{cad.ac_mm}}", part_height_mm = "{{cad.blank_length_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_centred_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -328,7 +328,7 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T3`: #43 drill, {{cad.rod_drill_depth_in:.2dot}} deep to the full diameter, pecks of {{process.peck_43_mm:in.3dot}} with full retract; set 2800. The depth ({{cad.rod_drill_depth_min_in:.3dot}}–{{cad.rod_drill_depth_max_in:.3dot}}) is the program's Z from the faced end, not gauged. The clamp stays in the vise for the tap."
+instruction = "Same file, `M6 T3`: #43 drill, {{cad.rod_drill_depth_in:.2dot}} deep to the full diameter, pecks of {{process.peck_43_mm:in.3dot}} with full retract; set 2800. The clamp stays in the vise for the tap."
 fluid = "drill"
 diagram = { file = "diagrams/bottom-drill.svg", alt = "The blank upright on two parallels in the vise, bottom end up, faced; the #43 drill drills the rod hole." }
 settings = "clamp-drill-43-brass"
@@ -362,7 +362,7 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap by hand under the tap guide, spindle off, reading depth with the guide's point pushed fully home: stop at the noted Z less {{cad.rod_tap_reach_min_in:.3dot}}–{{cad.rod_tap_reach_max_in:.3dot}} (aim {{cad.rod_tap_reach_in:.3dot}}, thread {{cad.rod_thread_depth_min_in:.3dot}}–{{cad.rod_thread_depth_max_in:.3dot}} full, not gauged). Jog Z up clear, back tap out by hand and blow hole out."
+instruction = "Tap by hand under the tap guide, spindle off, reading depth with the guide's point pushed fully home: stop at the noted Z less {{cad.rod_tap_reach_min_in:.3dot}}–{{cad.rod_tap_reach_max_in:.3dot}} (aim {{cad.rod_tap_reach_in:.3dot}}). Jog Z up clear, back tap out by hand and blow hole out."
 instruction_detailed = "Tap's point in hole; jog Z down until guide's point is fully home (spring holds tap square). Turn wrench, 1/2 turn back each turn; push point home to read and stop at noted Z less {{cad.rod_tap_reach_min_in:.3dot}}–{{cad.rod_tap_reach_max_in:.3dot}} (aim {{cad.rod_tap_reach_in:.3dot}}, thread {{cad.rod_thread_depth_min_in:.3dot}}–{{cad.rod_thread_depth_max_in:.3dot}} full). Jog Z up clear, back tap out and blow hole out."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
@@ -371,7 +371,7 @@ fluid = "tap"
 machine_kind = "other"
 title = "Cross bore through the corners"
 uses = ["probe", "pin-gauges"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Same two 1 in parallels against the jaws ({{cad.cross_parallel_gap_mm:in.3dot}} gap between them), slid LEFT until their LEFT ends stand {{process.cross_parallel_out_mm:in.2f}} in out past the jaws' left side (steel rule), the rest of each on the vise bed. The clamp along the jaws, a corner straight UP and one DOWN, the faced bottom end to the LEFT, flat A to the fixed jaw, its bottom end {{process.cross_parallel_end_mm:in.3dot}} in left of the parallels' RIGHT ends, so they reach only that far under it; under the bore nothing but air (they stop {{cad.cross_parallel_clear_mm:in.3dot}} short of the drill). Its two lower diagonal flats on the parallels' inner top edges (the lower corner {{cad.cross_corner_drop_mm:in.3dot}} below their tops), gripped on the two vertical flats ({{cad.flat_width_mm:in.3dot}} tall); tap it down onto both edges while closing (no rock). The jaw tops stand above the clamp."
@@ -424,7 +424,7 @@ gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}
 machine_kind = "other"
 title = "Top end: face to length, drill and tap the thumb hole"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The parallels slid back against the jaws, wholly on the vise bed, under the clamp. The clamp upright, TOP end up (the faced bottom end down on both parallels), gripped on flat A (to the fixed jaw) and its opposite, the pair parallel to the cross bore, the bore's ends LEFT and RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise."
@@ -476,7 +476,7 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T3`: #43 drill down into the bore, its full diameter to the bore's axis, {{cad.thumb_drill_depth_in:.2dot}} deep; pecks of {{process.peck_43_mm:in.3dot}} with full retract; set 2800. The depth ({{cad.thumb_drill_depth_min_in:.3dot}}–{{cad.thumb_drill_depth_max_in:.3dot}}) is the program's Z, not gauged; look through the bore: the drill has broken into it."
+instruction = "Same file, `M6 T3`: #43 drill down into the bore, its full diameter to the bore's axis, {{cad.thumb_drill_depth_in:.2dot}} deep; pecks of {{process.peck_43_mm:in.3dot}} with full retract; set 2800. Look through the bore: the drill has broken into it."
 fluid = "drill"
 diagram = { file = "diagrams/top-drill.svg", alt = "The clamp upright on two parallels, top end up, faced to length, the bore's ends left and right; the #43 drill drills down into the bore." }
 settings = "clamp-drill-43-brass"
@@ -533,7 +533,7 @@ instruction = "Deburr: the bore's ends at both corners and inside, the top tap's
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken (once the Brass Black is in hand)"
+title = "Blacken with Brass Black"
 uses = ["sanding-roll", "oil", "brass-black", "cleaner-degreaser"]
 machine = "Bench"
 indexing = "none"

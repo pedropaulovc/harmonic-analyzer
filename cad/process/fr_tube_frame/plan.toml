@@ -185,4 +185,4 @@ gauge_checks = "other"
 
 [[setups.operations]]
 fluid = "finish"
-instruction = "Wipe each piece clean with a dry rag, then wipe a thin film of {{fluid.finish}} over the O.D. (the drawing's oil after inspection; the I.D. stays as bought). Store the five pieces lying flat together, bottom ends one way, for MHA-FR-00."
+instruction = "Wipe each piece clean with a dry rag, then wipe a thin film of {{fluid.finish}} over the O.D. (the I.D. stays as bought). Store the five pieces lying flat together, bottom ends one way, for MHA-FR-00."

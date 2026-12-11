@@ -62,10 +62,10 @@
 title = "Nameplate"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C26000 cartridge brass sheet, H02 (half hard), .063 in (drawing: {{cad.material_name}})"
+material = "C26000 cartridge brass sheet, H02 (half hard), .063 in"
 material_key = "c260-soft-sheet"
 milling_material = "brass"
-stock = "Qty {{process.quantity:g}}. The 6 x 6 in sheet, McMaster-Carr 8956K455: one {{process.blank_y_in:.2dot}} x {{process.blank_x_in:.2dot}} in strip sawn off one edge."
+stock = "Qty {{process.quantity:g}}. The 6 x 6 in sheet: one {{process.blank_y_in:.2dot}} x {{process.blank_x_in:.2dot}} in strip sawn off one edge."
 shop = "../shop"
 stock_refs = ["c260-sheet-063-6x6"]
 standing = true
@@ -74,7 +74,7 @@ standing = true
 title = "This job"
 rows = [
   ["Rest of the sheet", "About 3.7 x 6 in is left after the saw cut: keep it for MHA-PD-12 and MHA-PN-02, and for a second plate if this one is scrapped."],
-  ["Artwork", "fr-nameplate-resist.dxf, in the release bundle's pdf folder beside the drawing: its outer loop is the plate's outline, its inner loops the resist over the border, the letters and the scroll ornament between the two lines."],
+  ["Artwork", "fr-nameplate-resist.dxf: its outer loop is the plate's outline, its inner loops the resist over the border, the letters and the scroll ornament between the two lines."],
   ["Printer", "The film takes a laser printer's or photocopier's toner; an inkjet print does not transfer."],
 ]
 
@@ -369,7 +369,7 @@ steps = [
 machine_kind = "other"
 title = "CNC mill: bond the strip to the spoil plate; cut the holes and the outline"
 uses = ["plate", "accelerator", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top, and at the least stickout the collet's nose passes {{process.collet_over_jaw_mm:in.2dot}} over them at the cut. The strip bonded to its top, marked face down: blue tape under its whole face, on the plate and on the strip, and a zigzag CA bead between (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}); its LEFT end flush with the plate's left end, its BACK edge against a 1/8 in strip of the tape on the fixed jaw's face (so no glue reaches the jaw)."
@@ -462,7 +462,6 @@ beam = "other"
 inspection = [
   "Width {{cad.outline_width_min_in:.2dot}}–{{cad.outline_width_max_in:.2dot}} and height {{cad.outline_height_min_in:.2dot}}–{{cad.outline_height_max_in:.2dot}} over the straight edges (calipers).",
   "Each hole: the {{cad.hole_1_dia_min_in:.3dot}} minus pin goes in, the {{cad.hole_1_dia_max_in:.3dot}} minus pin does not.",
-  "Not gauged, the program's path: the corner shapes and each hole's {{cad.hole_1_edge_x_in:.2dot}} from its two edges.",
 ]
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.outline_width_band_mm}}" },

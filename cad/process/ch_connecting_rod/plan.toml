@@ -112,7 +112,7 @@
 title = "Connecting rod"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 1/4 x 2 in flat (the drawing's MATERIAL: Plain Carbon Steel; 1018 CF chosen)"
+material = "1018 cold-finished steel, 1/4 x 2 in flat"
 stock = "{{process.blank_thickness_in:fraction}} x {{process.blank_width_in:.0f}} in flat bar: two 72 in lengths and one 36 in; {{process.quantity:d}} × {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in blanks. Support plate: one 4 x 6 in piece of the 1/2 x 6 in 6061 flat, one long edge milled to 3.940–3.960."
 shop = "../shop"
 stock_refs = ["1018-flat-1-4x2-72in", "1018-flat-1-4x2-36in", "6061-flat-1-2x6-54in"]
@@ -555,7 +555,7 @@ reamer_oal_mm = 63.5
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill" # Haas 03-0060
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "em-eighth"
@@ -580,7 +580,7 @@ name = "2-3/4 x .064 HSS slitting saw, 1 in hole, on the R8 stepped saw arbor"
 ref = "slitting-saw-2-75-064"
 [[tools]]
 id = "saw-arbor"
-name = "R8 stepped saw arbor (owned): 1 in pilot step, body and cap 1.25 across, cap .50 thick, M8 x 1.25 countersunk screw (5 mm hex key), not keyed"
+name = "R8 stepped saw arbor: 1 in pilot step, body and cap 1.25 across, cap .50 thick, M8 x 1.25 countersunk screw (5 mm hex key), not keyed"
 ref = "saw-arbor-r8-stepped"
 [[tools]]
 id = "torque-wrench"
@@ -706,7 +706,7 @@ feed = "saw arm lowered by hand"
 machine_kind = "other"
 title = "Face F: skim and rough"
 uses = ["feelers", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Once per batch, the support plate first, alone: on one long edge on the vise bed between 1-2-3 blocks on 1/2 in pairs of the 6 in set (Ops 40–60), then flat on the 1-1/2 in pair of the 6 in set, gripped by the jaws (Op 70). Then a 1 in pair of the 6 in set on the vise bed, one against each jaw, both wholly between the jaws' sides; the support plate on them, its LEFT edge to the left and its milled edge toward the moving jaw. A pair of blanks side by side across the jaws on the plate, each on its D face (F up), numbers to the left, the lower number against the fixed jaw. Hold a 1-2-3 block's 2 in face across the two left ends and the plate's left edge and push them flush; then set the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod) and close the vise on the blanks (the plate, narrower than the load, is not gripped), tapping them down onto the plate."
@@ -793,7 +793,7 @@ instruction = "Unclamp the load and keep its two together; back to T1, clamp the
 machine_kind = "other"
 title = "Face D: rough, reseat, finish"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Take the load's two blanks and turn them over together as one stack about its length (D up, F on the plate): the higher number against the fixed jaw, the lower (against it in Setup 2) against the moving jaw; numbers still at the left ends. Left ends flushed with the 1-2-3 block against the plate's left edge, and the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod), as in Setup 2. Tap the blanks down while closing the vise."
@@ -886,7 +886,7 @@ instruction = "Unclamp the load and keep its two together, and repeat this setup
 machine_kind = "other"
 title = "Face F: finish, end, bore"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2: the load's two blanks turned back over together as one stack (F up, D on the plate), so each is back in its Setup 2 place, the lower number against the fixed jaw, numbers at the left ends; left ends flushed with the 1-2-3 block against the plate's left edge; the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends. Tap the blanks down while closing the vise."
@@ -973,7 +973,7 @@ gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad
 machine_kind = "other"
 title = "Face F: fork slot and pin hole"
 uses = ["feelers", "torque-wrench", "square", "hex-bit-5mm", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from Setup 4: the same load, F up, still clamped."
@@ -1034,7 +1034,7 @@ tool = "dial-indicator"
 drilling = "none"
 sizing = "other"
 instruction = "First load, and whenever the screw has been loosened: the .001 in dial indicator on its magnetic base, its plunger square on the tips of the teeth. Turn the spindle one turn backward by hand (counter-clockwise seen from above, so no tooth catches the plunger). The needle drops into every gullet: read its peaks, on the tips, only. R = the highest peak less the lowest."
-inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.slot_saw_radial_tir_max_mm:in.3dot}} to {{process.slot_saw_radial_tir_max_mm:in.3dot}} (the file is posted for a {{process.saw_dia_mm:in.3dot}} saw). Over: re-seat the saw as for A; read both again. Over after two tries, or under: log D and R, set the saw aside, fit another and redo the first-load saw ops."
+inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.slot_saw_radial_tir_max_mm:in.3dot}} to {{process.slot_saw_radial_tir_max_mm:in.3dot}} (the file is programmed for a {{process.saw_dia_mm:in.3dot}} saw). Over: re-seat the saw as for A; read both again. Over after two tries, or under: log D and R, set the saw aside, fit another and redo the first-load saw ops."
 gauge_checks = [{ gauge = "dial-indicators", offset_band_mm = [-0.4064, 0.4064] }]
 
 [[setups.operations]]
@@ -1124,8 +1124,6 @@ diagram = { file = "diagrams/fork-ream.svg", alt = "Section along fork 1: the .0
 rpm = 2000
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
 fluid = "ream"
-inspection = "Not gauged, the program's path: the pin hole's Ø{{cad.pin_hole_position_dia_in:.3dot}} position, {{cad.pin_hole_basic_from_a_in:.3f}} basic from the bore, is held by cutting the bore and the hole in this one clamping from one `G54` (over pins it spans past the 6 in calipers)."
-gauge_checks = "other"
 milling_cuts = [
   { name = "pin ream", kind = "drill", phase = "finish", cutter_dia_mm = 1.9685, flutes = 4, rpm = 2000, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = "{{process.pin_x_mm}}" },
 ]
@@ -1138,7 +1136,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Face F: outline on tabs"
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from Setups 4 and 5: the same load, F up, still clamped. The outline leaves each rod hanging in its frame on seven tabs, {{process.tab_width_mm:in.3dot}} wide and {{process.tab_thickness_mm:in.3dot}} thick on the shank's near face: two on the ring, five along the shank, alternately top and bottom."
@@ -1220,7 +1218,7 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Both mouths of the bore (the ring goes on its cam either way round): a 45° chamfer round each by hand, the deburring tool's blade in light strokes all round. Between strokes, the loupe on the ring's face, straight down: the band from face to bore is the leg. Stop at 2½ reticle divisions (.004 each) all round: leg {{cad.strap_bore_mouth_chamfer_nominal_in:.3dot}}, clearing MHA-DT-12's R{{cad.strap_bore_mouth_chamfer_clears_in:.3dot}} MAX cam root."
-inspection = "Each mouth, by the loupe: the chamfer present and even all round, no burr at either edge. Not gauged: the leg {{cad.strap_bore_mouth_chamfer_min_in:.3dot}}–{{cad.strap_bore_mouth_chamfer_max_in:.3dot}} (1¼–3¾ divisions) is held by the 2½-division stop. Missing or narrower somewhere: scrape on there to the stop."
+inspection = "Each mouth, by the loupe: the chamfer present and even all round, no burr at either edge. Missing or narrower somewhere: scrape on there to the stop."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1229,7 +1227,7 @@ steps = [
   { kind = "check", text = "Each rod: ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (micrometers; its near face and bore were checked on the mill); no tab stub standing proud." },
   { kind = "check", text = "First rod also (later rods hold these on the program's path): ring Ø{{cad.ring_dia_min_in:.2f}}–{{cad.ring_dia_max_in:.2f}}; shank {{cad.shank_right_flank_width_min_in:.2dot}}–{{cad.shank_right_flank_width_max_in:.2dot}} wide; fork {{cad.fork_width_min_in:.2dot}}–{{cad.fork_width_max_in:.2dot}} wide, its step {{cad.fork_boss_length_min_in:.2dot}}–{{cad.fork_boss_length_max_in:.2dot}} from the crown (calipers)." },
 ]
-inspection = "The shank's four corners at the ring and the fork's step, R{{cad.shank_right_flank_corner_r_min_in:.3dot}}–{{cad.shank_right_flank_corner_r_max_in:.3dot}}: process-held by the 1/8 in end mill's R.0625 in Setup 6. Ring over: rub its F face flat on the stone's 320 face and mic again. Ring Ø or shank width over: file it back evenly into its band, measure again, and the batch's other rods too. Otherwise outside: that rod is scrap; make another."
+inspection = "Ring over: rub its F face flat on the stone's 320 face and mic again. Ring Ø or shank width over: file it back evenly into its band, measure again, and the batch's other rods too. Otherwise outside: that rod is scrap; make another."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.ring_far_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.ring_dia_band_mm}}" },

@@ -267,7 +267,7 @@ speed_kind = "other"
 drilling = "none"
 sizing = "other"
 tool = "telescoping-gauges-starrett-s579gz"
-instruction = "Measure the MHA-SM-01 tube's bore at its end with a telescoping gauge and the micrometer and write it on this sheet: the spigot is that bore less {{cad.step_clearance_min_in:.3dot}}–{{cad.step_clearance_max_in:.3dot}} (drawing note 1). Before chucking the plug, read its length with the calipers, the jaw tips on the parted end's outer rim, clear of any parting pip at its centre, and write it on this sheet as L0 (about {{cad.part_off_in:.2dot}})."
+instruction = "Measure the MHA-SM-01 tube's bore at its end with a telescoping gauge and the micrometer and write it on this sheet: the spigot is that bore less {{cad.step_clearance_min_in:.3dot}}–{{cad.step_clearance_max_in:.3dot}}. Before chucking the plug, read its length with the calipers, the jaw tips on the parted end's outer rim, clear of any parting pip at its centre, and write it on this sheet as L0 (about {{cad.part_off_in:.2dot}})."
 
 [[setups.operations]]
 cut_kind = "other"

@@ -170,7 +170,7 @@ ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
 id = "ball"
-name = "Ball turner (LittleMachineShop 2569)"
+name = "Ball turner" # LittleMachineShop 2569
 ref = "ball-radius-turner-lms-2569"
 description = "Ball and radius turning tool, small: a bit on an inner frame swung by hand about a vertical pivot; it sweeps each SR.125 dome"
 
@@ -199,12 +199,12 @@ ref = "touch-probe-3d"
 
 [[tools]]
 id = "collet-holder"
-name = "ER-32 collet holder (Shars 202-1430), in the 4-jaw"
+name = "ER-32 collet holder, in the 4-jaw" # Shars 202-1430
 ref = "er32-shank-holder-shars-202-1430"
 
 [[tools]]
 id = "spanner"
-name = "ER-32 nut spanner (LMS 6824)"
+name = "ER-32 nut spanner" # LMS 6824
 ref = "er32-spanner-lms-6824"
 
 [[tools]]
@@ -434,12 +434,12 @@ gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}
 machine_kind = "other"
 title = "Mill both flats"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in parallel of the 6 in long set (1/8 in thick) standing on edge, centred between the jaws, 1/16 in clear of each. The shaft lying on its top edge along the jaws, gripped on its O.D., centred on the jaws: the datum tip {{process.vise_jaw_from_x0_mm:in.2dot}} in past the left jaw side, the far tip as far past the right. Tap it down onto the parallel while closing the vise. Its top stands {{process.jaw_top_over_od_mm:in.3dot}} under the jaw tops. The datum flat lies across the left jaw side, the far flat across the right; the cutter works down between the jaw faces, clear of them."
 zero = { offset = "`G54`", x = "the datum tip (the datum dome's apex), +X along the shaft", y = "the shaft's axis", z = "the top of the O.D." }
-datum = "Program ch-fulcrum-shaft-01-flats (`cam:ch_fulcrum_shaft`). The file starts with an `M6` for the end mill."
+datum = "Program ch-fulcrum-shaft-01-flats."
 diagram = { file = "diagrams/flats.svg", alt = "The domed shaft lying along the vise jaws on a parallel; the 1/8 in end mill cuts both flats on top, down between the jaw faces." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.em_eighth_dia_mm}}"], y_span_mm = ["{{cad.stock_dia_mm}}", "{{process.em_eighth_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.stock_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.flat_datum_across_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{cad.stock_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_jaw_from_x0_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }

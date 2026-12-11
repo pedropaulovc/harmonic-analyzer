@@ -56,7 +56,7 @@
 title = "Pivot bracket"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 3/4 in square (the drawing's MATERIAL: {{cad.material_name}}; the part's spec: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 3/4 in square"
 stock = "{{process.blank_section_in:fraction}} in square bar; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in blanks."
 shop = "../shop"
 stock_refs = ["1018-square-3-4"]
@@ -262,7 +262,7 @@ tap_guide_point_dia_mm = 4.7625
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill" # Haas 03-0060
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "spot"
@@ -366,12 +366,12 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}
 machine_kind = "other"
 title = "West side W"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/2 in parallels of the 6 in set, one against each jaw. The blank lying on them along the jaws, gripped on I (against the FIXED jaw) and its opposite, centred on the jaws; the face up becomes the west side W. Tap it down onto both parallels while closing the vise. Its top stands {{process.blank_section_in:.3dot}} above the parallels, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
 zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face (I); +Y toward the fixed jaw", z = "the parallels' top" }
-datum = "Program ch-pivot-bracket-01-west (`cam:ch_pivot_bracket`). The file starts with an `M6` for the end mill."
+datum = "Program ch-pivot-bracket-01-west."
 diagram = { file = "diagrams/west.svg", alt = "From the right end: the blank lying on a 1-1/2 in parallel at each jaw, I against the fixed jaw; the 1/2 in end mill, to scale, on the pass wholly over the blank, its tip on the skimmed face, which becomes the west side W." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_section_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", 17.78], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.blank_section_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -398,7 +398,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "East side to the width"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the blank turned over: W down on both parallels, gripped on I (against the FIXED jaw) and its opposite, centred. The face up becomes the east side E."
@@ -429,7 +429,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Seat; hold-down hole from the seat"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The blank upright on them, a sawn end up (it becomes the seat), gripped on W (against the FIXED jaw) and E, I to the LEFT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
@@ -490,7 +490,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Arch and bore"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/2 in parallels against each jaw (1/8 in thick: the bore falls between them). The part lying along the jaws, I UP, the opposite (still the bar's face) down on both parallels; gripped on W (against the FIXED jaw) and E; the seat to the RIGHT; centred on the jaws. The jaws grip only the lower {{process.lying_grip_mm:in.3dot}}, the waste under the ear that Setup 6 cuts away: the arch and the bore are cut above the jaw tops."
@@ -574,7 +574,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "Foot end and the L step"
 uses = ["stone", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The part turned over: I DOWN on both parallels, gripped on W (against the FIXED jaw) and E, the seat to the LEFT, centred. The jaws grip the lower {{process.lying_grip_mm:in.3dot}} of the ear; the step's floor stands above the jaw tops."
@@ -629,12 +629,12 @@ gauge_checks = [
 machine_kind = "other"
 title = "Apex hole: drill and tap 4-40 into the bore"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in parallels back against the jaws. The part upright, the SEAT down on both parallels, the arch up, gripped on W (against the FIXED jaw) and E, I to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The jaws grip the lower {{process.upright_grip_mm:in.2dot}}; the arch stands above them."
 zero = { offset = "`G54`", x = "the inboard face I (the RIGHT side), the part to −X", y = "the fixed jaw's face (W), +Y toward it", z = "the parallels' top (the seat)" }
-datum = "Programs ch-pivot-bracket-06-apex and ch-pivot-bracket-07-apex-tap. The apex hole at X −{{cad.apex_tap_station_mm:in.4dot}}, Y −{{cad.bore_lateral_mm:in.4dot}}, the apex at Z {{cad.arch_overall_height_mm:in.4dot}}. Every file starts with an `M6` for its first tool."
+datum = "Programs ch-pivot-bracket-06-apex and ch-pivot-bracket-07-apex-tap. The apex hole at X −{{cad.apex_tap_station_mm:in.4dot}}, Y −{{cad.bore_lateral_mm:in.4dot}}, the apex at Z {{cad.arch_overall_height_mm:in.4dot}}."
 diagram = { file = "diagrams/apex.svg", alt = "From the front: the bracket upright on two parallels, seat down, the arch up, I to the right; the #43 drill, to scale, down from the apex into the bore." }
 envelope = { x_span_mm = ["{{cad.foot_end_length_mm}}", "{{process.centre_drill_oal_mm}}"], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.centre_drill_oal_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.arch_overall_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.apex_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{cad.foot_end_length_mm}}", part_height_mm = "{{cad.arch_overall_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_seat_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -745,7 +745,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Height and apex hole: bracket on seat on surface plate; run a 4-40 screw into apex hole by hand until its end shows in bore. If blackening waits, wipe lightly with {{fluid.rust}} and bag."
-inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} (height gauge); arch R{{cad.arch_radius_min_in:.3dot}}–{{cad.arch_radius_max_in:.3dot}} blends cleanly (not gauged). Screw runs in (tight: hand-tap 4-40 to Setup 7 depth, blow out, retry); centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I (calipers over screw less half Ø). Still tight or out: scrap."
+inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} (height gauge); arch blends cleanly. Screw runs in (tight: hand-tap 4-40 to Setup 7 depth, blow out, retry); centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I (calipers over screw less half Ø). Still tight or out: scrap."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.arch_overall_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.apex_tap_station_band_mm}}" },
@@ -753,7 +753,7 @@ gauge_checks = [
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
+title = "Blacken with Oxpho-Blue"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench"
 indexing = "none"

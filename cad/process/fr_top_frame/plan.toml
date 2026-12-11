@@ -335,7 +335,7 @@ frame_pocket_half_mm = 68.834
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill" # Haas 03-0060
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "ball"
@@ -387,7 +387,7 @@ name = "1/4 in 90° chamfer mill"
 ref = "chamfer-mill-330ch-1-4-90"
 [[tools]]
 id = "em-5-16"
-name = "5/16 in end mill, LMS 6784"
+name = "5/16 in end mill" # LMS 6784
 ref = "basebar-counterbore"
 [[tools]]
 id = "drill-4"
@@ -462,7 +462,7 @@ description = "3/8-16 x 1-1/2 in socket head cap screws, seven"
 id = "angle-plate"
 name = "4 in angle plate, one leg drilled 13/32 twice, centred across it, 1.25 and 3.25 from the other leg's outer face (one of MHA-FR-01's two)"
 ref = "angle-plate-4"
-description = "Angle plate 4x4x4 webbed end (LMS 5386), one leg drilled 13/32 twice"
+description = "Angle plate 4x4x4 webbed end, one leg drilled 13/32 twice" # LMS 5386
 [[tools]]
 id = "rail-upright"
 name = "1 x 2 steel rail upright, 7.00 long, sawn square; in one 1 in face two 3/8-16 holes tapped 1-1/4 deep, 1.25 and 3.25 from one end"
@@ -470,24 +470,24 @@ ref = "frame-rail-upright"
 description = "Rail upright, 1 x 2 1018 flat, 7.00 in, two 3/8-16 tapped holes (shop-made)"
 [[tools]]
 id = "c-clamps-4"
-name = "C-clamps, Irwin Quick-Grip 225104, 4 in opening, 3 in throat, two"
+name = "C-clamps, 4 in opening, 3 in throat, two" # Irwin Quick-Grip 225104
 ref = "c-clamps-4"
-description = "C-clamps, Irwin Quick-Grip 225104: 4 in opening, 3 in throat, 9/16 in screw, two"
+description = "C-clamps, 4 in opening, 3 in throat, 9/16 in screw, two"
 [[tools]]
 id = "step-clamps"
-name = "Step clamps, LMS 1268 kit (3/8-16 studs, step blocks, T-slot nuts)"
+name = "Step clamps, clamping kit (3/8-16 studs, step blocks, T-slot nuts)" # LMS 1268 kit
 ref = "clamping-kit-lms-1268"
 [[tools]]
 id = "jack-screws"
-name = "Jack screws, HHIP 3900-0266, six, 2-1/4 to 3-3/8 in"
+name = "Jack screws, six, 2-1/4 to 3-3/8 in" # HHIP 3900-0266
 ref = "jack-screw-set-hhip-3900-0266"
 [[tools]]
 id = "machinists-jack"
-name = "Machinist's jack, HHIP 3900-0070, 3 to 4 in"
+name = "Machinist's jack, 3 to 4 in" # HHIP 3900-0070
 ref = "machinists-jack-hhip-3900-0070"
 [[tools]]
 id = "screw-jacks"
-name = "Small screw jacks, HHIP 3901-0076, two, .91 to 1.18 in"
+name = "Small screw jacks, two, .91 to 1.18 in" # HHIP 3901-0076
 ref = "screw-jacks-hhip-3901-0076"
 [[tools]]
 id = "blocks-123"
@@ -514,7 +514,7 @@ ref = "frame-crossbar-risers"
 description = "Crossbar risers, 1 x 2 1018 flat, two 2.990 in (shop-made)"
 [[tools]]
 id = "mb6"
-name = "Mitee-Bite MB-6 cam clamp (10206), 3/8-16"
+name = "Mitee-Bite MB-6 cam clamp, 3/8-16" # 10206
 ref = "edge-clamps-mb6"
 [[tools]]
 id = "rule"
@@ -522,11 +522,11 @@ name = "48 in steel rule"
 ref = "steel-rule-48"
 [[tools]]
 id = "parallels-6"
-name = "Thin parallels, 6 in long, 1/8 thick (LittleMachineShop 1232, two sets: four of each height); the 1/2 (all four), 5/8 and 3/4 in used"
+name = "Thin parallels, 6 in long, 1/8 thick (two sets: four of each height); the 1/2 (all four), 5/8 and 3/4 in used" # LittleMachineShop 1232
 ref = "parallels-lms-1232"
 [[tools]]
 id = "straightedge"
-name = "Straightedge, 24 in, hardened steel, ground, .001 in (iGaging 36-024-KS)"
+name = "Straightedge, 24 in, hardened steel, ground, .001 in" # iGaging 36-024-KS
 ref = "straightedge-24"
 [[tools]]
 id = "feelers"
@@ -711,7 +711,7 @@ instruction = "Off the lathe: file the burrs off both ends' outer edges, no cham
 machine_kind = "other"
 title = "Vise: the rails' and crossbar's tops, to the pre-weld height (file 01)"
 uses = ["probe", "jack-screws", "blocks-123", "parallels-6"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise square to X. On the four 1/2 x 6 in parallels (both sets' 1/2 in pairs): one at each jaw, under CB's and R2's outer edges, and one under each joint, CB–R1 and R1–R2, so each bar stands on a parallel at both edges. From the fixed jaw: CB (2-1/2 across the jaws), then R1, R2 (1-1/2 across each), all 2 in high, centred along the jaws. At each end a 1-2-3 block lying flat across both rails' places (3 in along Y), and on it a jack screw under each rail 1 in in from its end, run up snug: the rails' undersides stand 3.39 above the table (the vise bed 2.89 and the parallels), past a jack screw's 3-3/8 alone; on the block's 1 in it reaches 3-1/4 to 4-3/8."
@@ -736,7 +736,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-01-bars-top (`M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.em_half_projection_mm:in.2f}} in out); set 2800): zigzag rows across all three tops in levels down to {{process.preweld_height_mm:in.4dot}} above the parallels."
+instruction = "Run fr-top-frame-01-bars-top (`M6 T1`, the 1/2 in end mill, in the Weldon holder ({{process.em_half_projection_mm:in.2f}} in out); set 2800): zigzag rows across all three tops in levels down to {{process.preweld_height_mm:in.4dot}} above the parallels."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "bars top", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-187.325, 187.325] },
@@ -749,7 +749,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [39.5605, 39.8145] }]
 machine_kind = "other"
 title = "Vise: the front and rear rails' rebates and land slot (files 02 and 03)"
 uses = ["probe", "jack-screws", "blocks-123"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "First caliper R1's width across its sides (its 1-1/2) and write it down: Op 110's Z. On 1/2 parallels, R1 and R2 on their sides, undersides together in the middle, R2's top against the fixed jaw, R1's toward the moving jaw (so each rail's slot comes out on its inner face toward EAST's end); ends level, centred along the jaws, a 1-2-3 block and two jack screws at each end as Setup 3. File 02 cuts the outer sides (up), both rails' marked ends to your left (−X); file 03 after turning both rails over end for end, their marked ends then to your right (+X): file 03 cuts the land slot .59 right of X0, so on both rails the slot lies .59 toward the marked end, the end that goes to EAST at the fit-up."
@@ -821,7 +821,7 @@ settings = "ball-endmill-carbide-2fl-1-4-1018-cf"
 milling_cuts = [
   { name = "rails inner root", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.175, radial_woc_mm = 3.175, traverse_mm = [-187.325, 187.325] },
 ]
-inspection = "Calipers: flange .350–.410 thick at both ends (the drawing's {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} + .060 top allowance); slot .010–.030 over the {{cad.crossbar_width_nominal_in:.3dot}} tongue; each land .92–.98 past the slot (the drawing's .95 ±.03). Slot narrow: file both walls evenly into band; other out: stop, note it in the logbook."
+inspection = "Calipers: flange .350–.410 thick at both ends ({{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} + .060 top allowance); slot .010–.030 over the {{cad.crossbar_width_nominal_in:.3dot}} tongue; each land .92–.98 past the slot. Slot narrow: file both walls evenly into band; other out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [8.89, 10.414] }, { gauge = "calipers", band_mm = [23.368, 24.892] }]
 
 # ---------------------------------------------------------------- Setup 5
@@ -829,7 +829,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [8.89, 10.414] }, { gauge = "cal
 machine_kind = "other"
 title = "Vise: the rails' end copes, four (file 04)"
 uses = ["probe", "jack-screws", "blocks-123"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "First caliper the rail's height, top to underside, and write it down: Op 170's Z. Before the first cope, paint-mark each rail mid-length on its outer side's flange (the as-bought strip under the top; the slot is on the inner side): R1 FRONT or R2 REAR as its end mark says, and an arrow toward the slot's end (the marked end): the copes cut the end marks away. One rail top down, its top flange on 1/2 parallels and gripped across the flange, its outer side (R1's FRONT face, R2's REAR face) against the fixed jaw, the end to cope 7/8 out past the vise's right jaw end; a jack screw on a 1-2-3 block under the far end, as Setup 3. Run the file once per end: R1 then R2. For the second end the rail is turned end for end, top still down, its inner side now on the fixed jaw (the cope is centred on the rail, so the same file serves)."
@@ -861,7 +861,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Vise: the east and west rails' tops (file 05)"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "First caliper EAST's height, TOP to the face opposite, and write it down: Op 190's Z. On 1/2 parallels: EAST (2 in square) against the fixed jaw, its marked inner face on the jaw; then WEST, 2 in up. Ends level, centred along the jaws."
@@ -895,7 +895,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [45.7708, 46.0248] }, { gauge = 
 machine_kind = "other"
 title = "Vise: the east and west rails' inner sides (file 06)"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "First caliper WEST's width across its sides (its 1-1/2) and write it down: Op 210's Z. On 1/2 parallels, both on their outer sides, inner sides up: WEST's top against the fixed jaw, then EAST, its top (the face file 05 milled) toward the moving jaw and its marked end to your right (+X): file 06 leaves the hub's rib standing .12 right of EAST's middle, toward the marked end. Centred along the jaws, WEST's ends about level with EAST's (the file runs .35 past each end)."
@@ -940,7 +940,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Vise: the east and west rails' end copes (file 07)"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 # Tops down, as the rails in Setup 5: file 06 rebated both inner sides up to
@@ -977,7 +977,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Vise: the east rail's underside, the hub (file 08)"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "EAST alone, underside up, on 1/2 parallels; its inner side (rebated, the rib standing) against the fixed jaw, the rib (.12 off the middle) toward your left (−X); centred along the jaws."
@@ -1011,14 +1011,14 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hub_dia_band_mm}}" }, { g
 machine_kind = "other"
 title = "Vise: the east and west rails' outer sides; the east set screw (files 09, 10)"
 uses = ["probe", "screw-jacks", "parallels-6"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 # On the 5/8 parallels, not the 1/2: the webs' undersides stand the side
 # rails' .375 inner rebate above them, so the small screw jacks (23-30 mm
 # closed to open) under the webs need 25.4 there; on the 1/2 pair it was
 # 22.225, under their closed height (round 4).
-holding = "First caliper WEST's width, outer side to the inner face of its flange, and write it down: Op 280's Z. On the 6 in 5/8 parallels, outer sides up: WEST's top against the fixed jaw, EAST's hub layer against WEST's underside, EAST's top toward the moving jaw and its hub to your left (−X), so the set boss, spot face and #7 at X−.1216 fall on the hub file 08 left there. Centred along the jaws, WEST's copes about level with EAST's (the file runs .35 past each end). Jaw tight, then the two small screw jacks (HHIP 3901-0076, .91 to 1.18 in) on the vise bed, one under each web's free edge at X+1.0 (clear of the hub; each web's underside is 1.00 above the bed), run up finger snug."
+holding = "First caliper WEST's width, outer side to the inner face of its flange, and write it down: Op 280's Z. On the 6 in 5/8 parallels, outer sides up: WEST's top against the fixed jaw, EAST's hub layer against WEST's underside, EAST's top toward the moving jaw and its hub to your left (−X), so the set boss, spot face and #7 at X−.1216 fall on the hub file 08 left there. Centred along the jaws, WEST's copes about level with EAST's (the file runs .35 past each end). Jaw tight, then the two small screw jacks (.91 to 1.18 in) on the vise bed, one under each web's free edge at X+1.0 (clear of the hub; each web's underside is 1.00 above the bed), run up finger snug."
 zero = { offset = "`G54`", x = "midway between EAST's copes (its middle, as Setup 9)", y = "the fixed jaw", z = "the parallels' top" }
 datum = "fr-top-frame-09 and -10."
 diagram = { file = "diagrams/p09.svg", alt = "File 09, to scale: the end view, WEST and EAST on their inner sides on the 5/8 parallels, a small screw jack under each web's free edge; the 1/2 in end mill cutting the outer rebates (the outer sides faced first)." }
@@ -1095,7 +1095,7 @@ milling_cuts = [
 ]
 hole_depth_mm = 22.6
 peck = { step_mm = 3.81, retract = "full" }
-inspection = "When the file ends: the spot face Ø{{cad.set_spot_dia_min_in:.3dot}}–{{cad.set_spot_dia_max_in:.3dot}}; the set boss {{cad.set_boss_width_min_in:.2dot}}–{{cad.set_boss_width_max_in:.2dot}} along EAST; WEST's and EAST's flanges {{cad.west_rail_flange_width_min_in:.2dot}}–{{cad.west_rail_flange_width_max_in:.2dot}} across and .350–.410 thick (the drawing's {{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} plus the .060 top allowance), at both ends (calipers). Out: stop and note it in the logbook."
+inspection = "When the file ends: the spot face Ø{{cad.set_spot_dia_min_in:.3dot}}–{{cad.set_spot_dia_max_in:.3dot}}; the set boss {{cad.set_boss_width_min_in:.2dot}}–{{cad.set_boss_width_max_in:.2dot}} along EAST; WEST's and EAST's flanges {{cad.west_rail_flange_width_min_in:.2dot}}–{{cad.west_rail_flange_width_max_in:.2dot}} across and .350–.410 thick ({{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} plus the .060 top allowance), at both ends (calipers). Out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.set_spot_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.set_boss_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.west_rail_flange_width_band_mm}}" }, { gauge = "calipers", band_mm = [8.89, 10.414] }]
 
 [[setups.operations]]
@@ -1120,7 +1120,7 @@ feed = "by hand, T-handle tap wrench"
 machine_kind = "other"
 title = "Vise: the crossbar's sides (file 11, twice)"
 uses = ["probe", "parallels-6"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "First caliper CB's width across its sides (its 2-1/2) and write it down: Op 360's Z. CB on its side on the 6 in 1/2 parallels (the thin set, ±3.00), its top against the fixed jaw, centred along the jaws. File 11 cuts each side only between the pocket's ends (±2.71; file 12 takes the side waste beyond them, round the gussets), so after the turn CB seats on its uncut side at its full 2-1/2, on the parallels' last .29 at each end: Z0 holds. Run once, then turn CB over end for end about Y and run again."
@@ -1166,14 +1166,14 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_web_band_mm}}" }
 machine_kind = "other"
 title = "Table: the crossbar's ends, gussets and tongues (file 12)"
 uses = ["probe", "blocks-123", "step-clamps", "screw-jacks"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 # CB's middle over the middle T-slot keeps both ends' cuts inside the 180 mm
 # the spindle reaches behind the table's front edge (owner measurement
 # 2026-12-08; #4225), the clamps' studs in the front and rear T-slots clear
 # of the blocks.
-holding = "CB top up on two 1-2-3 blocks lying flat end to end under its middle (1 in up, 2 × 3 on the table, each 2 in along CB from the middle, the 3 in across it), under the web, CB's middle over the middle T-slot; two step clamps (LMS 1268 kit: 3/8-16 studs in the front and rear T-slots beside the blocks, one on each side of CB, step blocks under their heels) at CB's middle, over the blocks' joint, each strap across from its own side, its toe on CB's top at its own edge; each stud the shortest that takes its nut full, standing no more than {{process.clamp_top_mm:in.2f}} above CB's top (the file crosses from one end to the other .50 above that). Not out toward the ends: the quill's collar, 4.24 across and 1.00 over the spindle nose, comes down over a clamp there while the ends are cut. Under each end, one of the two small screw jacks (HHIP 3901-0076, .91 to 1.18 in: CB's underside is 1.00 up), its middle on CB's centre line {{process.cb_jack_from_end_mm:in.2f}} in from the end (under the bar's full body, clear of the through cut round the tongue), run up snug to CB before clamping."
+holding = "CB top up on two 1-2-3 blocks lying flat end to end under its middle (1 in up, 2 × 3 on the table, each 2 in along CB from the middle, the 3 in across it), under the web, CB's middle over the middle T-slot; two step clamps (3/8-16 studs in the front and rear T-slots beside the blocks, one on each side of CB, step blocks under their heels) at CB's middle, over the blocks' joint, each strap across from its own side, its toe on CB's top at its own edge; each stud the shortest that takes its nut full, standing no more than {{process.clamp_top_mm:in.2f}} above CB's top (the file crosses from one end to the other .50 above that). Not out toward the ends: the quill's collar, 4.24 across and 1.00 over the spindle nose, comes down over a clamp there while the ends are cut. Under each end, one of the two small screw jacks (.91 to 1.18 in: CB's underside is 1.00 up), its middle on CB's centre line {{process.cb_jack_from_end_mm:in.2f}} in from the end (under the bar's full body, clear of the through cut round the tongue), run up snug to CB before clamping."
 zero = { offset = "`G54`", x = "midway between CB's ends", y = "midway between its sides", z = "the blocks' top" }
 datum = "fr-top-frame-12."
 diagram = { file = "diagrams/p12.svg", alt = "File 12, to scale: from above, CB on its blocks, the two step clamps on the web, a screw jack under each end; at each end, the 3/8 in end mill's rows in from CB's sides shaping the gussets and the tongue, through to below the blocks' top." }
@@ -1216,7 +1216,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_gusset_band_mm}}
 machine_kind = "other"
 title = "Vise: each boss's cross holes, before welding (files 13, 14)"
 uses = ["probe", "parallels-6"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise back on the table, square to X as Setup 3. Each boss in turn (B1–B4): lying along the jaws, centred, on the 3/4 in pair of thin parallels (one against each jaw), gripped across its Ø; it rests on the parallels' inner edges, its crest .31 above the jaws. Either end to your left: that end becomes its top (Op 420 marks it)."
@@ -1308,7 +1308,7 @@ peck = { step_mm = 4.0, retract = "full" }
 machine_kind = "other"
 title = "Table: each side rail's pin holes, before welding (file 15)"
 uses = ["probe", "angle-plate", "rail-upright", "shcs", "step-clamps", "c-clamps-4", "blocks-123", "er16", "er16-4-5", "er16-wrench"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 # The spindle reaches 180 mm behind the table's front edge and the column's
@@ -1316,7 +1316,7 @@ machine_ref = "pm-30mv"
 # 2026-12-08): the plate facing away put the drill past that reach, facing
 # you put the foot's clamps within 10 mm of the bracket; turned a quarter
 # the pin holes lie 75-96 mm behind the front edge (#4225).
-holding = "Vise off. A 4 in angle plate on the table on its plain leg, its drilled leg up, turned a quarter so it stands along Y (the rail and the drill then sit over the table's middle, inside the spindle's reach): its face toward your right (+X), its foot to your left, centred on the middle T-slot and held down by two step clamps (LMS 1268 kit) from the left, toes on the foot between its webs, one each side of the slot, both studs in the middle T-slot beyond the foot's free edge, the straps splayed to their toes. Against its face the 7.00 rail upright stands on its end on the table, on edge (2 in along X, 1 in along Y), centred on the plate, its tapped 1 in face on the plate, bolted from the left by two 3/8-16 × 1-1/2 cap screws, 1.25 and 3.25 up. WEST, then EAST, each cope in turn: the rail on end on the table in front of the upright, the cope to be drilled up, its inner side flat on the upright's front face. First cope: its top face flush with the upright's right end, so EAST's hub stands .19 clear of the plate. Second cope: the rail turned end for end about Y, its inner side still on the upright: its underside flush with that end, its top face toward the plate, .44 clear of it; EAST's hub stands past the end, above the block. Two C-clamps across rail and upright, the upper centred .50 below the upright's top (.89 below the cope), the lower 5.30 up, above EAST's hub. Before tightening: a 1-2-3 block lying on a 1 × 3 face (2 in up) on the table against the face flush with the upright's end (the top face, then the underside), the rail pressed square to it (no light between)."
+holding = "Vise off. A 4 in angle plate on the table on its plain leg, its drilled leg up, turned a quarter so it stands along Y (the rail and the drill then sit over the table's middle, inside the spindle's reach): its face toward your right (+X), its foot to your left, centred on the middle T-slot and held down by two step clamps from the left, toes on the foot between its webs, one each side of the slot, both studs in the middle T-slot beyond the foot's free edge, the straps splayed to their toes. Against its face the 7.00 rail upright stands on its end on the table, on edge (2 in along X, 1 in along Y), centred on the plate, its tapped 1 in face on the plate, bolted from the left by two 3/8-16 × 1-1/2 cap screws, 1.25 and 3.25 up. WEST, then EAST, each cope in turn: the rail on end on the table in front of the upright, the cope to be drilled up, its inner side flat on the upright's front face. First cope: its top face flush with the upright's right end, so EAST's hub stands .19 clear of the plate. Second cope: the rail turned end for end about Y, its inner side still on the upright: its underside flush with that end, its top face toward the plate, .44 clear of it; EAST's hub stands past the end, above the block. Two C-clamps across rail and upright, the upper centred .50 below the upright's top (.89 below the cope), the lower 5.30 up, above EAST's hub. Before tightening: a 1-2-3 block lying on a 1 × 3 face (2 in up) on the table against the face flush with the upright's end (the top face, then the underside), the rail pressed square to it (no light between)."
 zero = { offset = "`G54`", x = "the rail's top face at the first cope (the upright's right end); at the second, turned, the top face at X−1.5600, so the file's X−.7800 is .780 from it either way", y = "the rail's inner side (the upright's front face)", z = "the cope's deepest point" }
 datum = "fr-top-frame-15."
 diagram = { file = "diagrams/rail-pin.svg", alt = "File 15, to scale: from your left (the plate's side), the side rail on end on the table, its cope up, its inner side C-clamped to the 7.00 upright bolted to the angle plate, the upper clamp .89 below the cope; the #21 in the ER16 chuck .50 into the cope's deepest point, .675 from the inner side; the section across the rail at the pin hole, .780 below the top face, the 1-2-3 block squaring it." }
@@ -1465,10 +1465,10 @@ instruction = "Let the frame cool in still air on the table to hand warm; no wat
 machine_kind = "other"
 title = "Table: rough the underside, drill the E holes (files 16, 17)"
 uses = ["probe", "dti", "dti-holder", "outrigger-bars", "shcs", "blocks-123", "machinists-jack", "jack-screws", "step-clamps", "feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The two outrigger bars along Y at X ±6.00 from the frame's boss pattern centre, on their 2 in faces, their back ends {{process.outrigger_bar_back_mm:in.2f}} in front of the table's back edge (the column's bellows bracket stands just above the table: nothing on it may reach further back), each overhanging 6.00 toward you: each held by two 3/8-16 × 1-1/2 socket head cap screws in their counterbores, heads below the bar's top, into kit T-nuts, one in the rear T-slot, one in the front (a stud and nut there would stand under the cut rail's clamp heel). On each bar two 1-2-3 blocks lying on a 1 × 3 face (2 in up, the 3 in along Y), each flush with its rail's outer edge: the back one's back face with R2's, the front one's front face with R1's; the frame stands 3 in up on them. The frame underside up, the crossbar along Y, its middle {{process.frame_table_offset_mm:in.2f}} toward you from the table's middle: WEST toward +X (your right), EAST toward −X, R1 FRONT toward you (−Y), R2 REAR away, toward the column. Under the crossbar: the machinist's jack (HHIP 3900-0070, 3–4 in) 2.6 in into the half being cut (.95 inboard of its E hole's station, so the hole, its ream and knockout are drilled within 1 in of it), run up snug; the fifth 1-2-3 block on end in the other half, its front face 1/16 inside the table's front edge, its 2 in across the crossbar. Six jack screws (HHIP 3900-0266 set, 2-1/4–3-3/8 in) under the half being cut, each run up snug before clamping: one under each boss's top rim, outside its recess; one under each side rail 1.6 in from the middle; one under the cut rail 3.3 in either side of the middle. Four step clamps (LMS 1268 kit, 3/8-16 studs, step blocks under their heels) on the half being cut, each toe on a flange's ledge beside its rail's web, toe and strap under A, where the file never reaches. Two on the cut rail's inner ledge over its blocks, each strap in across the frame's window to its stud, screwed into the bar's tapped hole {{process.frame_stud_from_middle_mm:in.3f}} from the frame's middle, clear of the blocks: stud and nut stand .88 over A, and the rows hop them. One on each side rail's outer ledge, its stud in the middle T-slot {{process.frame_clamp_stud_out_mm:in.2f}} or more outside the frame's edge (the rows run up to .88 past it). Each stud the shortest that takes its nut full, no more than {{process.clamp_top_mm:in.2f}} above its ledge. Rear half first. The front half is not slid under the spindle: the spindle does not reach that far back. The frame is turned end for end about its boss pattern's centre (R1 FRONT then away, WEST toward −X): bosses, rails and side rails land where they stood, so the bars, blocks, jack screws and clamps stay; the crossbar lands 1.18 to the other side, its jack and fifth block moved 1.18 along X with it. The half being cut always lies toward the column."
+holding = "The two outrigger bars along Y at X ±6.00 from the frame's boss pattern centre, on their 2 in faces, their back ends {{process.outrigger_bar_back_mm:in.2f}} in front of the table's back edge (the column's bellows bracket stands just above the table: nothing on it may reach further back), each overhanging 6.00 toward you: each held by two 3/8-16 × 1-1/2 socket head cap screws in their counterbores, heads below the bar's top, into kit T-nuts, one in the rear T-slot, one in the front (a stud and nut there would stand under the cut rail's clamp heel). On each bar two 1-2-3 blocks lying on a 1 × 3 face (2 in up, the 3 in along Y), each flush with its rail's outer edge: the back one's back face with R2's, the front one's front face with R1's; the frame stands 3 in up on them. The frame underside up, the crossbar along Y, its middle {{process.frame_table_offset_mm:in.2f}} toward you from the table's middle: WEST toward +X (your right), EAST toward −X, R1 FRONT toward you (−Y), R2 REAR away, toward the column. Under the crossbar: the machinist's jack (3–4 in) 2.6 in into the half being cut (.95 inboard of its E hole's station, so the hole, its ream and knockout are drilled within 1 in of it), run up snug; the fifth 1-2-3 block on end in the other half, its front face 1/16 inside the table's front edge, its 2 in across the crossbar. Six jack screws (2-1/4–3-3/8 in) under the half being cut, each run up snug before clamping: one under each boss's top rim, outside its recess; one under each side rail 1.6 in from the middle; one under the cut rail 3.3 in either side of the middle. Four step clamps (3/8-16 studs, step blocks under their heels) on the half being cut, each toe on a flange's ledge beside its rail's web, toe and strap under A, where the file never reaches. Two on the cut rail's inner ledge over its blocks, each strap in across the frame's window to its stud, screwed into the bar's tapped hole {{process.frame_stud_from_middle_mm:in.3f}} from the frame's middle, clear of the blocks: stud and nut stand .88 over A, and the rows hop them. One on each side rail's outer ledge, its stud in the middle T-slot {{process.frame_clamp_stud_out_mm:in.2f}} or more outside the frame's edge (the rows run up to .88 past it). Each stud the shortest that takes its nut full, no more than {{process.clamp_top_mm:in.2f}} above its ledge. Rear half first. The front half is not slid under the spindle: the spindle does not reach that far back. The frame is turned end for end about its boss pattern's centre (R1 FRONT then away, WEST toward −X): bosses, rails and side rails land where they stood, so the bars, blocks, jack screws and clamps stay; the crossbar lands 1.18 to the other side, its jack and fifth block moved 1.18 along X with it. The half being cut always lies toward the column."
 zero = { offset = "`G54`", x = "fr-top-frame-16: .5906 toward +X from the crossbar's middle (the socket pattern's centre); fr-top-frame-17, the frame turned: .5906 toward −X from the crossbar's middle", y = "midway between its pocket ends", z = "the blocks' top" }
 datum = "fr-top-frame-16; fr-top-frame-17, the frame turned. Files 18 to 23: picked up on the E hole of the half they cut, that half always toward the column (the E hole at X ±.5906, Y +3.5491 rear or +3.5560 front)."
 diagram = { file = "diagrams/under.svg", alt = "Files 16 and 17, to scale: from above, the frame underside up on the outrigger bars' blocks, jack, fifth block and clamps, the rear half toward the column: the 1/2 in end mill's rows over the rails' undersides between the boss bottoms, hopping the cut rail's two clamp studs; the rear E hole in the crossbar at Y3.5491; for file 17 the frame turned end for end, the front E hole at Y3.5560." }
@@ -1597,7 +1597,7 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hanger_holes_dia_band_m
 machine_kind = "other"
 title = "Table: rough the top; rest the frame overnight (files 18, 19)"
 uses = ["probe", "outrigger-bars", "shcs", "blocks-123", "machinists-jack", "jack-screws", "step-clamps", "crossbar-risers", "mb6"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The bars, their blocks, the jack and the fifth block as Setup 17. The frame rolled over about X from file 17's place (R1 FRONT now toward you, R2 REAR away toward the column, WEST still toward −X), top up on the four blocks under the rails, the hub hanging clear; the six jack screws under the half being cut as Setup 17, each run up snug before clamping: under each boss's bottom rim, under each side rail 1.6 in from the middle (EAST's clear of the hub's gusset plate, which reaches 1.18 from the gooseneck), under the cut rail 3.3 in either side of the middle. The file cuts every top face of the half toward the column and stops .50 past the middle, so the step clamps go on the other half: two toes on its rail's top over its blocks, each stud screwed into the bar's tapped hole {{process.frame_top_clamp_stud_out_mm:in.2f}} outside the rail. No strap goes over the crossbar: the T-slot nearest the middle, the front one, is .25 behind it, under the holder. The crossbar's web is held from the side instead, on that T-slot, just behind the fifth block: two risers (1 × 2, 2.990 long) standing on end either side of the web, each on a kit stud, T-nut and flange nut, their tapped ends toward the web. In one, the Mitee-Bite MB-6 cam clamp, its brass hex against the web's side; in the other, a 3/8-16 × 1-1/2 socket head cap screw run in until it seats, its head the stop on the web's other side. Turn the MB-6 clockwise with the 3/16 hex key until it grips. Each riser's stud the shortest that takes its flange nut full, its end no more than 1.00 above the riser's top: the MB-6 then stands 1.20 below the crossbar's top, the stop screw's head 1.07 and the stud ends .45. The cut half bears on its blocks and the jack screws under each cut; the welded crossbar and side rails tie it to the clamped half. Rear half first. The frame is turned end for end about its boss pattern's centre for the front half: R2 REAR toward you, WEST toward +X. The bosses and rails land where they stood, so the bars, blocks, jack screws and step clamps stay; the crossbar lands 1.18 to the other side, so the jack, the fifth block and the two risers (in their T-slot) move 1.18 along X with it, the risers still either side of the crossbar's web, .25 behind the middle; the jack screws run up snug under the front half."
@@ -1645,7 +1645,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Table: finish the underside; the dowel reams; the webs' position (files 20, 21)"
 uses = ["probe", "outrigger-bars", "shcs", "blocks-123", "machinists-jack", "jack-screws", "step-clamps", "micrometers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 17, rolled back over about X from file 19's place (R1 FRONT toward you, R2 REAR away toward the column, WEST toward +X), underside up, the rear half toward the column: the bars and their blocks where they stand; the crossbar's jack and fifth block, the six jack screws under the half being cut and the four step clamps as Setup 17 (the cut rail's two on its inner ledge, studs in the bars' tapped holes; the side rails' on their outer ledges, studs in the middle T-slot {{process.frame_clamp_stud_out_mm:in.2f}} or more outside the frame's edge), the clamps snug only (no harder than the frame needs to stay put). For the rear half, EAST's jack screw 1.1 in from the middle instead, 1.0 past the gooseneck: the 33/64 leaves EAST's top beside it. Rear half first; then the frame turned end for end about its boss pattern's centre as Setup 17 (the jack and fifth block moved 1.18 along X with the crossbar), and EAST's jack screw back at 1.6 in."
@@ -1863,7 +1863,7 @@ gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, 0.762] }, { gauge = "mil
 machine_kind = "other"
 title = "Table: finish the top, sockets and recesses (files 22, 23)"
 uses = ["probe", "outrigger-bars", "shcs", "blocks-123", "machinists-jack", "jack-screws", "step-clamps", "crossbar-risers", "mb6"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
+machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 18, rolled over about X from file 21's place (R2 REAR away toward the column, R1 FRONT toward you, WEST toward −X), top up on the four blocks under the rails, now on the finished underside A, the rear half toward the column: the bars and their blocks where they stand; the crossbar's jack and fifth block and the six jack screws under the half being cut as Setup 18, run up snug; the two step clamps on the other half's rail, studs in the bars' tapped holes, and the crossbar's web between the risers, the MB-6 and the stop, as Setup 18, snug. Rear half first; then the frame turned end for end about its boss pattern's centre as Setup 18 (the jack, the fifth block and the two risers moved 1.18 along X with the crossbar)."
@@ -1885,7 +1885,7 @@ diagram = { file = "diagrams/finish-top.svg", alt = "To scale, the section throu
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-top-frame-22-top-rear (`M6 T1`; set 2800): the rear half's tops, boss tops and keeper steps, a .020 finishing pass that leaves the drawing's Ra 125; the sockets' upper halves to Ø1.004 and the recesses to Ø1.083 × .647 (the middle of the drawing's .642–.652), interpolated, climbing (the bores' Ra 125 from the same .020 finishing pass)."
+instruction = "Run fr-top-frame-22-top-rear (`M6 T1`; set 2800): the rear half's tops, boss tops and keeper steps, a .020 finishing pass that leaves the drawing's Ra 125; the sockets' upper halves to Ø1.004 and the recesses to Ø1.083 × .647 (middle of .642–.652), interpolated, climbing (the bores' Ra 125 from the same .020 finishing pass)."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "top rear", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
@@ -2064,7 +2064,7 @@ uses = ["air-chamfer-inserts"]
 drilling = "none"
 sizing = "other"
 instruction = ".06 × 45° with the air chamfer tool (steel inserts, depth 1.5 mm, tried on a scrap edge first) where the drawing's views show it: the top's outer and window rims; the flanges' undersides at their outer and window edges; the webs' bottom edges; the free vertical corners of the lands, the hub's rib and the crossbar's pocket ends; the set boss's edges; each boss's top and bottom outer rims; the hub's end rim."
-inspection = "The scrap's chamfer .05–.07 along each face (calipers; the .06 at the title block's ±.01), before the frame's edges; out: reset the tool's depth and try again."
+inspection = "The scrap's chamfer .05–.07 along each face (calipers), before the frame's edges; out: reset the tool's depth and try again."
 gauge_checks = [{ gauge = "calipers", band_mm = [1.27, 1.778] }]
 
 [[setups.operations]]

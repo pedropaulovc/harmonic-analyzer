@@ -49,7 +49,7 @@
 title = "Magnifying Wheel"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 4 in round (drawing: {{cad.material_spec}})"
+material = "1018 cold-finished steel, 4 in round"
 stock = "Lot: {{process.quantity:d}} wheel. A {{process.slice_in:.2dot}} slice of the 3 in piece of Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 saws it."
 shop = "../shop"
 stock_refs = ["1018-round-4"]
@@ -404,8 +404,6 @@ instruction = "Mike the groover's width as W (about {{process.form_width_in:.3do
 diagram = { file = "diagrams/lathe-groove.svg", alt = "To scale, the rim enlarged: the R.024 groover plunged at Z-{{cad.groove_z_from_max_in:.4dot}}, the rim's mid-width, to the groove's bottom Ø{{cad.groove_bottom_dia_in:.3dot}}." }
 settings = "mg-wheel-form-r024-1018"
 cut_diameter_mm = "{{cad.rim_dia_mm}}"
-inspection = "Groove bottom Ø{{cad.groove_bottom_dia_min_in:.3dot}}–{{cad.groove_bottom_dia_max_in:.3dot}} and its place: not gauged, held by the two DRO settings above. Its R.024 is the groover's form."
-gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -639,12 +637,12 @@ instruction = "Hub long or spokes thick in Op 190: chuck and indicate again (Hol
 machine_kind = "other"
 title = "CNC mill, wheel flat: the boss-face wire tie hole, the six windows, the clock dot"
 uses = ["probe", "spoil-plate", "tape", "ca-glue", "ca-accelerator"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred, gripped across its 5 in. The wheel back down on the plate, about central, bonded by its rim's back face: blue tape in a ring on the plate, blue tape all round the rim's back face, thick CA between, {{process.tape_stack_mm:in.3dot}} in all. The hub's back face, .0035 proud of the rim's, is taped too and stands about {{process.hub_gap_mm:in.3dot}} off the bare plate: a spot of thick CA fills that and carries the hub. The spokes stand {{cad.spokes_station_in:.2dot}} over the rim's back face."
 zero = { offset = "`G54`", x = "the spigot's axis (3D probe, Op 230)", y = "the spigot's axis (3D probe, Op 230), +Y toward the fixed jaw", z = "the spigot's face (Op 230)" }
-datum = "Programs mg-magnifying-wheel-01-windows (T1–T4) and mg-magnifying-wheel-03-clock-point (T1) (`cam:mg_magnifying_wheel`). The wheel's clock on the plate is free: the file places the boss-face wire tie hole (on +Y, toward the fixed jaw), the spokes and the dot together."
+datum = "Programs mg-magnifying-wheel-01-windows (T1–T4) and mg-magnifying-wheel-03-clock-point (T1). The wheel's clock on the plate is free: the file places the boss-face wire tie hole (on +Y, toward the fixed jaw), the spokes and the dot together."
 diagram = { file = "diagrams/mill-flat.svg", alt = "To scale, a section across the jaws through the wheel's axis: the spoil plate on the parallels in the vise, the wheel back down on it, taped under the rim, a pad of CA under the hub; the #50 drill in the drill chuck counter-drilling the boss-face wire tie hole beside the spigot, on the fixed jaw's side." }
 envelope = { x_span_mm = ["{{process.rim_dia_max_mm}}", 4.7625], y_span_mm = ["{{process.rim_dia_max_mm}}", 4.7625], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.plate_parallel_mm}}", "{{process.plate_thickness_mm}}", "{{process.tape_stack_mm}}", "{{process.spigot_face_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.plate_parallel_mm}}", "{{process.plate_thickness_mm}}", "{{process.tape_stack_mm}}", "{{process.spigot_face_length_min_mm}}", "{{process.drill_60_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_50_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 127.0, along_jaws_mm = 152.4, part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.plate_parallel_mm}}", overhang_mm = [-3.1369, -3.1369], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -726,7 +724,7 @@ milling_cuts = [
   { name = "window clear", kind = "side", phase = "rough", cutter_dia_mm = 4.7625, axial_doc_mm = 1.52, radial_woc_mm = "{{process.window_stepover_mm}}", stations_mm = [20.0, 50.0, 80.0] },
   { name = "window finish", kind = "side", phase = "finish", cutter_dia_mm = 4.7625, axial_doc_mm = 4.56, radial_woc_mm = "{{process.window_finish_mm}}", stations_mm = [20.0, 50.0, 80.0] },
 ]
-inspection = "Each spoke {{process.spoke_mid_min_in:.2dot}}–{{process.spoke_mid_max_in:.2dot}} there: the drawing's {{cad.spokes_root_width_in:.2dot}} root to {{cad.spokes_tip_width_in:.2dot}} tip taper, {{process.spoke_mid_in:.2dot}} at mid-length. Fillets, the 60° spacing, the boss-face tie hole's place and its #50 depth: not gauged, held by the file (Op 230's zeros)."
+inspection = "Each spoke {{process.spoke_mid_min_in:.2dot}}–{{process.spoke_mid_max_in:.2dot}} there: {{cad.spokes_root_width_in:.2dot}} root to {{cad.spokes_tip_width_in:.2dot}} tip taper, {{process.spoke_mid_in:.2dot}} at mid-length."
 gauge_checks = [
   { gauge = "calipers", band_mm = [5.588, 6.096] },
 ]
@@ -781,12 +779,12 @@ instruction = "Free the wheel: slide a single-edge razor blade between the two t
 machine_kind = "other"
 title = "CNC mill, wheel on edge: the radial wire tie hole through the rim"
 uses = ["probe", "blocks"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The wheel on edge on the vise bed, the spigot toward you, the dot uppermost by eye. Four 1-2-3 blocks stood 3 in tall on the bed, their 1 in across the jaws: one between each jaw and the rim each side of the hub, each about {{process.block_from_axis_in:.1dot}} from the wheel's axis, touching neither hub, boss nor spigot. The jaws close on the blocks and the blocks on the rim's two faces, up to {{process.support_below_top_in:.2dot}} below the rim's top."
 zero = { offset = "`G54`", x = "the wheel's axis (3D probe on the rim, Op 310)", y = "the rim's mid-width (Op 310); +Y toward the fixed jaw", z = "the rim's top (Op 310)" }
-datum = "Program mg-magnifying-wheel-04-tie-2 (`cam:mg_magnifying_wheel`). The drill meets the groove's bottom at Z-{{process.groove_depth_mm:in.4dot}}."
+datum = "Program mg-magnifying-wheel-04-tie-2. The drill meets the groove's bottom at Z-{{process.groove_depth_mm:in.4dot}}."
 diagram = { file = "diagrams/mill-edge.svg", alt = "To scale. From the front, the moving jaw and the two front blocks left out: the wheel on edge on the vise bed, the fixed jaw and the two back 1-2-3 blocks behind it, one each side of the hub, the #60 drill over the rim's top at X0, the dot behind its point. Section across the jaws: jaw, block, rim, block, jaw; the drill in the groove's bottom." }
 envelope = { x_span_mm = ["{{process.rim_dia_max_mm}}", 6.35], y_span_mm = ["{{process.spigot_face_length_max_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.rim_dia_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.rim_dia_min_mm}}", "{{process.tie2_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_60_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.tie2_out_min_mm}}"] }
 # Gripped through the four blocks (comment above): declared, not modelled.
@@ -822,7 +820,7 @@ peck = { step_mm = 0.5, retract = "full" }
 milling_cuts = [
   { name = "tie 2 drill", kind = "drill", phase = "finish", cutter_dia_mm = 1.016, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_60_feed_per_min_mm}}", stations_mm = [50.0] },
 ]
-inspection = "Radial wire tie hole: the #60 drill's shank passes through from the groove. Its clock {{cad.tie2_from_spoke_deg:g}}° ±{{cad.tie2_from_spoke_tol_deg:g}}° from the spoke: not gauged, held by the dot (Op 320)."
+inspection = "Radial wire tie hole: the #60 drill's shank passes through from the groove."
 gauge_checks = "other"
 
 [[setups]]

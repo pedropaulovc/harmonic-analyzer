@@ -72,7 +72,7 @@
 title = "Rocker arm"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "AISI 1018: hub MHA-CH-12 bonded into strap MHA-CH-13 (the drawing's note 2)"
+material = "AISI 1018: hub MHA-CH-12 bonded into strap MHA-CH-13"
 stock = "Per arm: one finished hub MHA-CH-12 ({{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}} long, its Ø{{process.hub_pilot_bore_in:.3dot}} letter-D pilot bore drilled, its land a hand slide in a strap's reamed hole) and one finished strap MHA-CH-13; {{process.quantity:d}} arms. Bond saddles: 20 in of the 1/2 × 1 in 6061 bar."
 stock_refs = ["6061-flat-1-2x1-24in"]
 shop = "../shop"
@@ -260,7 +260,7 @@ ref = "ch-rocker-arm-bond-saddles"
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill" # Haas 03-0060
 short = "1/2 carbide end mill"
 ref = "endmill-ferrous-1-2-var-4fl"
 
@@ -329,7 +329,7 @@ ref = "touch-probe-3d"
 machine_kind = "other"
 title = "Bond saddles, once for the lot: six, a slot across each"
 uses = ["files", "probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), 6 in vise"
+machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "PM 6 in vise. The 1-1/2 in parallel pair of the 6 in set against the jaws; the blank on them, a 1 in face down, its 3-1/4 in along X, centred on the jaws, gripped on its two 1/2 in faces: .27 in the jaws, its top .23 above them."
@@ -458,10 +458,10 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "First hub end (datum G's end) to its height"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), vise off"
+machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. Two 1-2-3 blocks on the table, each on its 1 × 3 face (2 in up), 3 in along X, their inner ends .500 apart; a third, the tip block, the same way, its inner end {{process.tip_block_x_mm:in.3f}} right of the gap's middle, moved back from the gap blocks' line until the strap's right tip lies across its middle. The arm across them, strap face 1 up, the hub's lower end in the gap. A step clamp (LMS 1268) on the strap over each gap block, toes {{process.clamp_x_mm:in.2f}} either side of the hub."
+holding = "Vise off. Two 1-2-3 blocks on the table, each on its 1 × 3 face (2 in up), 3 in along X, their inner ends .500 apart; a third, the tip block, the same way, its inner end {{process.tip_block_x_mm:in.3f}} right of the gap's middle, moved back from the gap blocks' line until the strap's right tip lies across its middle. The arm across them, strap face 1 up, the hub's lower end in the gap. A step clamp on the strap over each gap block, toes {{process.clamp_x_mm:in.2f}} either side of the hub." # LMS 1268 step clamps
 zero = { offset = "`G54` per arm", x = "the hub's axis", y = "the hub's axis", z = "the strap's top face" }
 datum = "Program ch-rocker-arm-01-first-end. X0 Y0 by 3D probe on both sides of the hub's top end, each way; Z0 by 3D probe, on the strap over a block."
 diagram = { file = "diagrams/first-end.svg", alt = "Section from the front: the strap on two 1-2-3 blocks 2 in up, .500 apart, the hub's lower end in the gap; the 1/2 in end mill, to scale, on its first pass, its tip {{cad.hub_end_height_in:.3dot}} above the strap, facing the hub's top end. Plan: the step clamps over the blocks, the tip block, the end mill over the hub on the Y +{{process.face_pass_y_mm:in.3dot}} pass, fed along −X." }
@@ -506,7 +506,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "Second hub end; F bore and #47 rod-pin hole"
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), vise off"
+machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 3, the arm turned over: strap face 2 up, the faced end G down in the gap, the strap's top edge (the concave one) to the back; one tip on the tip block (before the #47 the strap's two ends are alike)."
@@ -636,7 +636,7 @@ steps = [
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
+title = "Blacken with Oxpho-Blue"
 uses = ["steel-wool", "alcohol", "swabs"]
 machine = "Bench"
 indexing = "none"

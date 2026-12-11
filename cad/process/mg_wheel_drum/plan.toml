@@ -110,7 +110,7 @@ ref = "jig-files"
 
 [[tools]]
 id = "hand-countersink"
-name = "RD16.5 RotoDrive 90° countersink, deburring set (Noga SP1007)"
+name = "RD16.5 RotoDrive 90° countersink, deburring set" # Noga SP1007
 short = "hand countersink"
 ref = "deburring-set"
 

@@ -56,7 +56,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["After joining", "Bore and length are finished after joining to MHA-CH-13 (drawing note 1, MHA-CH-06)."],
+  ["After joining", "Bore and length are finished after joining to MHA-CH-13 (MHA-CH-06)."],
 ]
 
 [cad]

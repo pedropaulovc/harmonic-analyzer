@@ -62,7 +62,7 @@
 title = "Summing lever"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "Body: Dura-Bar continuous-cast gray iron, as cast. Inserts: 4140 HT, 28–32 HRC (drawing: {{cad.material_spec}})"
+material = "Body: Dura-Bar continuous-cast gray iron, as cast. Inserts: 4140 HT, 28–32 HRC"
 stock = "Body: {{process.blank_thickness_in:.2f}} x {{process.blank_width_in:.2f}} flat, {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.3f}} long. Inserts: a 4.000 piece of .500 round."
 shop = "../shop"
 stock_refs = ["gray-iron-g2-rect-1-1-2x5-1-4", "4140-round-1-2-inserts"]
@@ -235,7 +235,7 @@ stub_overhang_mm = 23.3045
 
 [[tools]]
 id = "em-half"
-name = "1/2 in carbide end mill, Haas 03-0060"
+name = "1/2 in carbide end mill" # Haas 03-0060
 ref = "endmill-ferrous-1-2-var-4fl"
 [[tools]]
 id = "em-quarter"
@@ -364,10 +364,10 @@ machine_kind = "other"
 title = "Face A"
 diagram = { file = "diagrams/face-a.svg", alt = "To scale, front view: the blank on the 1 in parallels, its far end .25 past the jaws' left ends, the jack under the right overhang; the 1/2 in end mill on a pass at A's last level." }
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, its left end {{process.face_left_overhang_mm:in.2dot}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack (HHIP 3900-0070) under it .75 from that end, screwed up snug."
+holding = "Two 1 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, its left end {{process.face_left_overhang_mm:in.2dot}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack under it .75 from that end, screwed up snug." # HHIP 3900-0070
 zero = { offset = "`G54`", x = "the blank's left end", y = "the fixed jaw (P)", z = "the parallels' top (set from the fixed jaw's top, .7695 over them)" }
 datum = "Program sm-summing-lever-01-face-a."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.gate_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
@@ -388,7 +388,7 @@ fluid = "mill"
 # measured; no dechatter session yet): 2800 rpm, 4 flutes, .0034 in/tooth.
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
 milling_cuts = [{ name = "face a", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
-instruction = "Run sm-summing-lever-01-face-a: `M6 T1`, the 1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Zigzag passes along X until A is clean, down to {{process.face_a_thickness_mm:in.3f}} above the parallels."
+instruction = "Run sm-summing-lever-01-face-a: `M6 T1`, the 1/2 in end mill, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Zigzag passes along X until A is clean, down to {{process.face_a_thickness_mm:in.3f}} above the parallels."
 inspection = "A clean all over, no as-cast skin left. If skin is left: the blank is too thin to clean up; it goes back to the supplier."
 gauge_checks = "other"
 
@@ -397,7 +397,7 @@ machine_kind = "other"
 title = "Face B to the crests' height"
 diagram = { file = "diagrams/face-b.svg", alt = "To scale, front view: the blank A down, E .25 past the jaws' left ends, the jack under the right overhang; the 1/2 in end mill on a pass at B's last level." }
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the blank turned end for end and over: A down on the parallels, P still against the fixed jaw, E now the left end, .25 past the jaws; tapped down."
@@ -427,10 +427,10 @@ machine_kind = "other"
 title = "Side A: rough, finish, round, holes, slots"
 diagram = { file = "diagrams/side-a.svg", alt = "To scale: plan from above, the end blocks on the 1-2-3 blocks under the step clamps, the jack under the middle, the body inside the blank, the 1/2 in end mill on a rough pass; the front view below." }
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), vise off"
+machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. Two 1-2-3 blocks on the table, 3 in up, 1 in along X and 2 in along Y: one under each end block, its outer face .20 inside the blank's end, from .20 toward P to 1.80 away from the pivot axis. The blank on them A up, P toward the column. A step clamp (LMS 1268) on each end block, its toe over the 1-2-3 block: centred 1.30 from the pivot axis away from P (on the end block's waste, clear of the body and of every cut), its inner edge 3.50 from the middle rib at E, 3.70 at the far end, the strap running out past the blank's end. Under the blank, each run up until it just bears, then locked: an HHIP 3901-0076 screw jack on a 1-2-3 block 2 in up under the middle and the other under the boss (3.00 from the axis away from P); under the plate near P, 1.10 toward P from the axis, the machinist's jack (HHIP 3900-0070) 1.50 toward E from the middle and the jack screw (HHIP 3900-0266) 1.50 toward the far end."
+holding = "Vise off. Two 1-2-3 blocks on the table, 3 in up, 1 in along X and 2 in along Y: one under each end block, its outer face .20 inside the blank's end, from .20 toward P to 1.80 away from the pivot axis. The blank on them A up, P toward the column. A step clamp on each end block, its toe over the 1-2-3 block: centred 1.30 from the pivot axis away from P (on the end block's waste, clear of the body and of every cut), its inner edge 3.50 from the middle rib at E, 3.70 at the far end, the strap running out past the blank's end. Under the blank, each run up until it just bears, then locked: a small screw jack (.91 to 1.18 in) on a 1-2-3 block 2 in up under the middle and the other under the boss (3.00 from the axis away from P); under the plate near P, 1.10 toward P from the axis, the machinist's jack (3–4 in) 1.50 toward E from the middle and a jack screw (2-1/4 to 3-3/8 in) 1.50 toward the far end." # LMS 1268, HHIP 3901-0076, HHIP 3900-0070, HHIP 3900-0266
 zero = { offset = "`G54`", x = "the middle rib's centre, +X toward E", y = "the pivot axis, +Y toward P", z = "A, .60 above the axis" }
 datum = "Programs sm-summing-lever-03 to -07."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 12.7, 12.7], y_span_mm = ["{{process.gate_width_max_mm}}", 12.7, 12.7], work_top_mm = ["{{process.block_height_mm}}", "{{process.faced_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 63.5], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 19.05] }
@@ -599,7 +599,7 @@ machine_kind = "other"
 title = "Insert shanks square"
 diagram = { file = "diagrams/flats.svg", alt = "To scale, end view: a blank on the vise bed between the jaws, the 1/4 in end mill on flat 1's first pass, the pass into the page." }
 uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "On the vise bed, no parallels, along the fixed jaw. Flat 1: both blanks, gripped on the round, the first .25 from the jaws' left end and the second .50 after it. Flats 2, 3 and 4: one blank at a time centred along the jaws (its left end about 2.20 from the jaws' left end, inside the program's 4.50 sweep)."
@@ -645,10 +645,10 @@ machine_kind = "other"
 title = "Knife stubs"
 diagram = { file = "diagrams/stub.svg", alt = "To scale: plan, an insert gripped on its shank, W on the fixed jaw, the stub past the jaws' left end, the other insert mirrored at the right end to balance the jaws, the 1/4 in end mill on its side; the stub's end view with its ridge .219 from W." }
 uses = ["probe", "loupe", "deburr", "feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), its other end {{process.stub_overhang_mm:in.2dot}} past the jaws' left end (the program's {{cad.knife_stubs_length_nominal_in:.3dot}} stub and 1/16 in, steel rule), the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). The other insert lies mirrored on the parallels at the jaws' right end, gripped on its shank, to balance the jaws: if the two shanks' sW readings (Op 190) differ by .0015 or more, the owned feeler leaf nearest the difference beside the thinner shank, against the moving jaw. Tug both shanks by hand: neither moves. For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end, and the balance insert mirrored at the jaws' left end."
+holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), its other end {{process.stub_overhang_mm:in.2dot}} past the jaws' left end (the program's {{cad.knife_stubs_length_nominal_in:.3dot}} stub and 1/16 in, steel rule), the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). The other insert lies mirrored on the parallels at the jaws' right end, gripped on its shank, to balance the jaws: if the two shanks' sW readings (Op 190) differ by .0015 or more, the feeler leaf nearest the difference beside the thinner shank, against the moving jaw. Tug both shanks by hand: neither moves. For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end, and the balance insert mirrored at the jaws' left end."
 zero = { offset = "`G54`", x = "the stub's end", y = "for F W (on the fixed jaw), for E .4375 from W toward the fixed jaw (the ridge midway, .21875 from either)", z = "for -37 .4360 over S (on the parallels), for -38 S (then up)" }
 datum = "Programs sm-summing-lever-37 and -38, one insert at a time."
 envelope = { x_span_mm = ["{{process.insert_length_max_mm}}", 12.7], y_span_mm = [12.7, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.stub_parallel_mm}}", -0.508], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_insert_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_insert_projection_mm}}"] }
@@ -736,7 +736,7 @@ machine_kind = "other"
 title = "Side A again: slot floors to their inserts, spring holes tapped"
 diagram = { file = "diagrams/side-a-floors.svg", alt = "To scale: plan from above, side A up again, the end blocks on the 1-2-3 blocks under the step clamps, the jacks under side B's stock, the 3/8 in end mill in the slot at E; the front view below." }
 uses = ["probe", "tape", "tap-guide"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), vise off"
+machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off. As Setup 4, A up again: the end blocks on the same two 1-2-3 blocks, the step clamps over them, the four jacks under side B's stock as there, each run up until it just bears and locked."
@@ -791,7 +791,7 @@ machine_kind = "other"
 title = "Side B: rough, finish, round, the boss's tap, end faces"
 diagram = { file = "diagrams/side-b.svg", alt = "To scale: plan from above, side B up, P toward you, the blocks, clamps and jacks, the 1/2 in end mill on a rough pass; the front view below." }
 uses = ["probe", "tap-guide"]
-machine = "PM-30MV CNC (FluidNC, CNCjs), vise off"
+machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, the bar turned over about its long axis: B up, E still to the right, P now toward you. Each run up until it just bears, then locked, and left through the finish passes and the boss's tap: a screw jack on a 1-2-3 block 2 in up under the middle rib's crest; the machinist's jack under the web's A face beside the boss, .60 from the boss's hole toward the axis (clear of the tap's exit); under the plate's A face, 1.10 toward P from the axis and clear of the spring holes, the jack screw on a 1-2-3 block 1 in up 1.50 toward E from the middle, and the other screw jack on a 1-2-3 block 2 in up with a 1/2 in parallel on it 1.50 toward the far end."
@@ -872,10 +872,6 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-inspection = [
-  "Not gauged, held by the programs, each side cut in its one `G54` (Setups 4 and 11; C's depth, the plate's thickness and the 6.25 read in band): P {{cad.plate_edge_width_min_in:.2dot}}–{{cad.plate_edge_width_max_in:.2dot}} from the axis (-07 cuts it in the `G54` that turns the cylinder); Ø{{cad.pivot_cylinder_dia_min_in:.2dot}}–{{cad.pivot_cylinder_dia_max_in:.2dot}}, `<t − .200>` from Op 50's t (each half turned about an axis .60 under its own face), and the boss {{cad.boss_height_min_in:.2dot}}–{{cad.boss_height_max_in:.2dot}} high, `<t − c + .0122>` (Op 90); the boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}} and its top over C (-04 cuts both with C); 3X crests R{{cad.ribs_crest_radius_min_in:.2dot}}–{{cad.ribs_crest_radius_max_in:.2dot}}, 3X reach {{cad.ribs_reach_min_in:.2f}}–{{cad.ribs_reach_max_in:.2f}}, 2X {{cad.ribs_counter_angle_deg_mm:.1f}}°, 3X ribs {{cad.ribs_thickness_min_in:.2dot}}–{{cad.ribs_thickness_max_in:.2dot}} and 2X web arcs R{{cad.web_side_radius_min_in:.2f}}–{{cad.web_side_radius_max_in:.2f}} (the end mills' and the ball's paths); 12X R{{cad.ribs_corner_r_min_in:.2dot}}–{{cad.ribs_corner_r_max_in:.2dot}} (the 1/4 in ball's R.125); each slot {{cad.knife_slots_length_min_in:.2f}}–{{cad.knife_slots_length_max_in:.2f}} long, its end corners R{{cad.knife_slots_end_r_max_in:.2dot}} MAX (the 3/8 in end mill's R.1875); the spring holes' and the boss's drilled sizes, inside their drilled-hole bands (the #35's .1100, the #24's .1520); the threads' class 2B (the plug taps).",
-]
-gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -905,7 +901,7 @@ beam = "other"
 instruction = "Lever and inserts at room temperature, the heat gun unplugged and no flame near: degrease shank and slot with acetone and let it dry off. LOCTITE 638 on the shank; insert E into the slot at E, F into the far one: S on the floor, W pushed against the slot's plate-side wall, its shoulder flush with the end face. A 1/2 in parallel on edge in the slot on the shank's top, a 3 in C-clamp over it and B, pressing the shank onto the floor. Cure 24 h before load."
 
 [[setups.operations]]
-instruction = "Cured, clamps off. The V-blocks on the surface plate, one under the cylinder in each bay, the plate and the web clear of their tops, C up; an HHIP 3901-0076 screw jack under the boss, on parallels to reach. The test indicator on the height gauge: the jack run until C reads the same within .001 at the plate's free edge and beside the cylinder. At each end: the indicator nulled on C at the slot's middle, the gauge read (H1); then nulled on the ridge's crown, swept across it, read (H2). The ridge above C is `<H2 − H1 + .0004>` (+ .0004: the R.004 crown's drop under the sharp ridge the drawing gives; Op 270's window allows for it)."
+instruction = "Cured, clamps off. The V-blocks on the surface plate, one under the cylinder in each bay, the plate and the web clear of their tops, C up; a small screw jack (.91 to 1.18 in) under the boss, on parallels to reach. The test indicator on the height gauge: the jack run until C reads the same within .001 at the plate's free edge and beside the cylinder. At each end: the indicator nulled on C at the slot's middle, the gauge read (H1); then nulled on the ridge's crown, swept across it, read (H2). The ridge above C is `<H2 − H1 + .0004>` (+ .0004: the R.004 crown's drop under the sharp ridge the drawing gives; Op 270's window allows for it)."
 diagram = { file = "diagrams/vblocks.svg", alt = "To scale, end view from E: a V-block under the cylinder on the surface plate, the plate and web clear of its top, C up, the screw jack on parallels under the boss, the test indicator on the height gauge nulled on the ridge's crown." }
 inspection = "Each ridge above C {{cad.knife_stubs_ridge_above_c_min_in:.3dot}}–{{cad.knife_stubs_ridge_above_c_max_in:.3dot}}; the two ridges in line, E's and the far end's within {{cad.knife_slots_ridges_in_line_in:.3dot}} of each other. If out: the heat gun on the insert's end (the higher one if only in-line is out) to about 250 °C breaks the 638; pull the insert, gun off and unplugged, all cooled to room temperature; scrape the old 638 off shank and slot (deburring tool); Op 410 and this Op again; still out: scrap."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.knife_stubs_ridge_above_c_band_mm}}" }, { gauge = "dti", band_mm = [0.0, 0.1016] }]
