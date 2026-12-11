@@ -137,12 +137,12 @@ FIT_NOTE = "\n".join(
     (
         f"{FIT_NOTE_NUMBER}. TURN EACH FIT TO ITS MATE'S BORE LESS "
         f"{inch_text(_FIT_LEAST, 4)}-{inch_text(_FIT_MOST, 4)}:",
-        f"   <MOD-DIAM>{inch_text(SHAFT_DIA, 4)} IN "
-        f"{FIT_MATE_NAMES['dt-crank-hub']} {_HUB_NUMBER};",
-        f"   2X <MOD-DIAM>{inch_text(JOURNAL_DIA, 4)} IN "
-        f"{FIT_MATE_NAMES['dt-cone-pivot-post']} {_POST_NUMBER};",
-        f"   <MOD-DIAM>{inch_text(PINION_SEAT_DIA, 4)} IN "
-        f"{FIT_MATE_NAMES['dt-crank-pinion']} {_PINION_NUMBER}.",
+        f"   <MOD-DIAM>{inch_text(SHAFT_DIA, 4)} IN {_HUB_NUMBER} "
+        f"({FIT_MATE_NAMES['dt-crank-hub']});",
+        f"   2X <MOD-DIAM>{inch_text(JOURNAL_DIA, 4)} IN {_POST_NUMBER} "
+        f"({FIT_MATE_NAMES['dt-cone-pivot-post']}, CRANK BORE);",
+        f"   <MOD-DIAM>{inch_text(PINION_SEAT_DIA, 4)} IN {_PINION_NUMBER} "
+        f"({FIT_MATE_NAMES['dt-crank-pinion']}).",
     )
 )
 
@@ -155,6 +155,7 @@ FIT_NOTE = "\n".join(
 # review of 3d3ad23a09 gated the earlier wording's cut-off and forming order
 # as a method.  The plain end's leadered note links it.
 CENTRE_STUB_NOTE_NUMBER = 4
+CENTRE_STUB_CALLOUT = see_note(CENTRE_STUB_NOTE_NUMBER)
 CENTRE_STUB_NOTE = "\n".join(
     (
         f"{CENTRE_STUB_NOTE_NUMBER}. NO CENTRE HOLE IN THE FINISHED DOME; A CENTRE IN EXTRA STOCK",

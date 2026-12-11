@@ -79,6 +79,7 @@ from _surface_finish import surface_finish_by_key
 import _telemetry
 from build_dt_crankshaft import PINION_PIN_DIA, PINION_PIN_STATION_Y
 from dt_crankshaft_notes import (
+    CENTRE_STUB_CALLOUT,
     CENTRE_STUB_NOTE,
     CENTRES_NOTE,
     CROSS_HOLE_NOTE,
@@ -535,7 +536,7 @@ requirement(
             SHAFT_LENGTH - PIN_HOLE_HEIGHT,
             ("PIN_HOLE_HEIGHT", *_FAR, "REFERENCE_DIMENSIONS"),
         ),
-        "station_from": ("far_end", _FAR),
+        "station_ref_from": ("far_end", _FAR),
         "made_at": (
             "assembly",
             ((_NOTES, "CROSS_HOLE_CALLOUT"), (_NOTES, "CROSS_HOLE_NOTE")),
@@ -689,7 +690,7 @@ DIAMETER_POSITIONS = {
     "NeckDiaDim": (JOURNAL_END_X + 0.0006, 0.230),
 }
 # Fit diameters place fit name above value and link note 3 below so blocks stay
-# narrow enough for the #9 cross-hole and 16T pin leaders to pass clear.
+# narrow enough for the #14 cross-hole and 16T pin leaders to pass clear.
 # NeckDiaDim covers both necks, 2X Ø.4375 both bearing lands, and SpigotDiaDim
 # links note 2.
 CALLOUTS_ABOVE = {
@@ -706,6 +707,7 @@ CALLOUTS_BELOW = {
     "JournalDiaDim": FIT_CALLOUT,
     "PinionSeatDiaDim": FIT_CALLOUT,
     "SpigotDiaDim": SPIGOT_CALLOUT,
+    "DomeSphereRadius": CENTRE_STUB_CALLOUT,
 }
 # The Depth names its stack, and the three-place far-end collar stations
 # link note 2, on their own row: a callout below would lift the value into
@@ -749,7 +751,7 @@ DRIVE_PIN_CALLOUT_XY = (0.066, 0.250)
 # cleanly across the station extension line; its left edge sets the leader slope
 # cleared by DIAMETER_POSITIONS below.
 HOLE_CALLOUT_XY = (PIN_X + 0.077, 0.251)
-# The #9 cross-hole's Hole Wizard native size prints the title block's .XXX
+# The #14 cross-hole's Hole Wizard native size prints the title block's .XXX
 # on the inch sheet.
 WIZARD_CALLOUT_PRECISION = {"hw-diam": 3}
 # Punch-mark note (~53 mm, anchored upper-left) sits under the end view, left

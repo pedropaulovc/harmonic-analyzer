@@ -274,12 +274,15 @@ def test_note_3_names_each_mate_by_part_name_and_number() -> None:
     for stem, name in notes.FIT_MATE_NAMES.items():
         assert name == train.BOM_DESCRIPTIONS[stem].split(",")[0], stem
     assert rows[1:] == [
-        f"   Ø.3750 IN CRANK HUB {_config.parts('dt-crank-hub')['number']};",
-        "   2X Ø.4375 IN CONE PIVOT POST AND CRANK COLUMN "
-        f"{_config.parts('dt-cone-pivot-post')['number']};",
-        f"   Ø.3125 IN CRANK PINION {_config.parts('dt-crank-pinion')['number']}.",
+        f"   Ø.3750 IN {_config.parts('dt-crank-hub')['number']} (CRANK HUB);",
+        f"   2X Ø.4375 IN {_config.parts('dt-cone-pivot-post')['number']} "
+        "(CONE PIVOT POST AND CRANK COLUMN, CRANK BORE);",
+        f"   Ø.3125 IN {_config.parts('dt-crank-pinion')['number']} (CRANK PINION).",
     ]
-    assert set(notes.FIT_CLEARANCES) == {row.split()[-1].rstrip(";.") for row in rows[1:]}
+    assert set(notes.FIT_CLEARANCES) == {
+        row.split()[row.split().index("IN") + 1] for row in rows[1:]
+    }
+    assert drawing.CALLOUTS_BELOW["DomeSphereRadius"] == notes.CENTRE_STUB_CALLOUT
 
 
 def test_sheet_notes_block_rises_with_its_rows() -> None:
