@@ -113,14 +113,14 @@ def test_callouts_and_notes_name_every_mate_once() -> None:
     # Two lines of words at most (rule 7).
     assert all(len(text.splitlines()) <= 2 for text in callouts.values())
     # Rule 26's fit name: the bond with its compound, the one MHA-DT-04
-    # prints, then the flag to note 4, which names the three mates.
+    # prints, then the flag to note 3, which names the three mates.
     assert callouts["SpigotDia"] == (
         f"BONDED FIT, {cluster.RETAINING_COMPOUND}\n{notes.SPIGOT_NOTE_FLAG}"
     )
     pivot = callouts["PivotDia"]
     assert pivot == f"BONDED AND RUNNING FIT\n{notes.PIVOT_NOTE_FLAG}"
     sheet = notes.sheet_notes().splitlines()
-    assert len(sheet) == 7
+    assert len(sheet) == 6
     # The banded pivot: bonded in the bushing, its end running in the end
     # screw's hole; both mates by number and name, both clearances as REF
     # beside the band (rule 4, form 4).
@@ -135,10 +135,10 @@ def test_callouts_and_notes_name_every_mate_once() -> None:
         text = f"{spec.inch_text(clearance[0], 4)}-{spec.inch_text(clearance[1], 4)}"
         assert f"(CLEARANCE {text})" in pivot_note
     assert sheet[2].startswith(f"{notes.TEETH_NOTE_NUMBER}. TEETH MESH WITH MHA-DT-12")
-    assert sheet[4] == "3. CENTRES OK."
-    # Note 4: the banded spigot's bond, its three mates by number and name,
+    assert "CENTRES" not in "\n".join(sheet)
+    # Note 3: the banded spigot's bond, its three mates by number and name,
     # its clearance REF.
-    spigot_note = " ".join(" ".join(sheet[5:]).split())
+    spigot_note = " ".join(" ".join(sheet[4:]).split())
     assert spigot_note.startswith(
         f"{notes.SPIGOT_NOTE_NUMBER}. SPIGOT: BONDED FIT, {cluster.RETAINING_COMPOUND}, IN "
         "MHA-DT-04 CONE GEAR SHAFT, MHA-DT-03-T012 AND MHA-DT-03-T018 CONE GEARS"
