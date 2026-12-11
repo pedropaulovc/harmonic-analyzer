@@ -75,7 +75,7 @@ reason = "The middle N-to-S reading is written on each strip and the two strips'
 
 [[micrometer]]
 plan = "dt_cone_tip_block"
-where = "Op 410"
+where = "Op 420"
 reason = "The largest saw-thickness reading is written down and added to the side runout as the kerf K, which must stay under .068 (the .070 slit less .002) with about .004 left for runout."
 
 [[micrometer]]

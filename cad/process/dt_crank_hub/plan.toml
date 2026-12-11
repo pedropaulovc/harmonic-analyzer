@@ -508,7 +508,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{cad.barrel_dia_mm}}"],
 
 [[setups.operations]]
 instruction = "`G54` Y0 barrel axis (half calipered Ø from fixed jaw), Z0 barrel top line, X0 front face: 3D probe."
-instruction_detailed = "Caliper barrel Ø. 3D probe ~1 in left of front face, ball .30 below jaw top: touch fixed jaw toward +Y, `G10 L20 P1 Y<half barrel − .0571>` (.3829 for .880). Raise Z clear, MDI `G0 Y0`, jog over barrel ~.7 right of front face, touch top: `G10 L20 P1 Z0`. Raise Z clear, jog ~.3 left of front face, MDI `G0 Y0 Z-.2195` (centre .160 below top), touch front face toward +X: `G10 L20 P1 X-.0571`. Raise Z clear, probe out."
+instruction_detailed = "Caliper barrel Ø. 3D probe ~1 in left of front face, ball .30 below jaw top: touch fixed jaw toward +Y, `G10 L20 P1 Y<half barrel − .0571>` (.3829 for .880). Raise Z clear; MDI `G0 Y0`; jog over barrel ~.7 right of front face, touch top: `G10 L20 P1 Z0`. Raise Z clear; MDI `G0 Y0`; jog X ~.3 left of front face; MDI `G0 Z-.2195` (centre .160 below top), touch front face toward +X: `G10 L20 P1 X-.0571`. Raise Z clear, probe out."
 
 [[setups.operations]]
 fluid = "drill"
