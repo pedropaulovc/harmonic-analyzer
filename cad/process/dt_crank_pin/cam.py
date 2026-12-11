@@ -61,7 +61,7 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped pin; the spacer
-# (a wrung gauge-block pair, plan spacer_*) on the 4 in parallel's right end.
+# (a wrung gauge-block pair, plan spacer_*) on the 6 in parallel's right end.
 JAW_DEPTH_MM = IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
@@ -395,7 +395,7 @@ def context(
         },
     ]
 
-    # Keep-outs: the jaws from the overhang on (to their tops), the 4 in
+    # Keep-outs: the jaws from the overhang on (to their tops), the 6 in
     # parallel under the pin from the jaws' left face (to its top, the pin's
     # underside at the hole), the gauge-block spacer standing on the
     # parallel's right end.

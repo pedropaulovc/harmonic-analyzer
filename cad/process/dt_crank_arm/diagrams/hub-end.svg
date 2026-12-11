@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 480" width="1080" height="480" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 5 px/mm. Top: plan from above, +X right, +Y up toward the fixed jaw: the blank O face up, the T edge on the fixed jaw (Y0), its hub end LEFT, X0 its left end, overhanging the jaws' left ends 24.13 mm (process.overhang_mm), the anchor hole between the jaws, the seat's axis 7.62 mm past them; the two 1 in parallels, 1/8 thick, against the jaws dashed under it, their left ends 17.78 mm (process.parallel_inset_mm) right of the jaws' left ends. Bottom: a section along the line marked in plan, seen from the front (looking +Y, +X right): the fixed jaw and its parallel behind, the jaw tops 11.608 mm over the O face (process.jaw_top_mm); the moving jaw and its parallel in front of the cut, not drawn. The jaw and parallel run on to break lines. The plan runs on to the jaws' right ends (158.67 mm long, process.vise_jaw_width_mm): the parallels drawn their 4 in (101.6 mm, the LMS 6745 set), 17.78–119.38 from the jaws' left faces; dimensioned above the fixed jaw: the hub end's overhang and the parallels' inset, their bands as the Holding prints them; the spacer (Setup 1, about 1.25 off the same 5/16 x 1 bar: drawn 1.25 x 1, the length not on record closer than 'about') lying on the vise bed between the jaws, 126.9–158.7 from the jaws' left faces, its right end at the jaws' right ends, as the Holding puts it (owner ruling D49, issue #3686). The section stops at a break line short of it. The section at Y-12.7, through the seat. The 3/8 end mill (shop em, Ø9.525 mm) at X 21.399 Y-12.700, the +X point of its G2 helix (radius 4.8895, process.seat_path_radius_mm) about the seat's axis at X 16.51 (process.hub_waste_mm + R.50), on its level turn at Z-8.1915 (process.through_bottom_mm), 0.254 under the underside, travelling −Y (clockwise from above). Dashed: the seat Ø.76 and the R.50 round to come. In section it ends in its 12 % arc and runs up to a break line. -->
+  <!-- Hand picture, to scale at 5 px/mm. Top: plan from above, +X right, +Y up toward the fixed jaw: the blank O face up, the T edge on the fixed jaw (Y0), its hub end LEFT, X0 its left end, overhanging the jaws' left ends 24.13 mm (process.overhang_mm), the anchor hole between the jaws, the seat's axis 7.62 mm past them; the two 1 in parallels, 1/8 thick, against the jaws dashed under it, their left ends 17.78 mm (process.parallel_inset_mm) right of the jaws' left ends. Bottom: a section along the line marked in plan, seen from the front (looking +Y, +X right): the fixed jaw and its parallel behind, the jaw tops 11.608 mm over the O face (process.jaw_top_mm); the moving jaw and its parallel in front of the cut, not drawn. The jaw and parallel run on to break lines. The plan runs on to the jaws' right ends (158.67 mm long, process.vise_jaw_width_mm) and past them: the parallels drawn their 6 in (152.4 mm, process.parallel_length_mm, the LMS 1232 set), 17.78–170.18 from the jaws' left faces, dashed under the jaws, the blank and the spacer, drawn solid past the jaws' right ends; dimensioned above the fixed jaw: the hub end's overhang and the parallels' inset, their bands as the Holding prints them; the spacer (Setup 1, about 1.25 off the same 5/16 x 1 bar: drawn 1.25 x 1, the length not on record closer than 'about') lying on the parallels between the jaws, 126.9–158.7 from the jaws' left faces, its right end at the jaws' right ends, as the Holding puts it (owner ruling 2026-12-10: the 1232 sets are the only parallels owned). The section stops at a break line short of it. The section at Y-12.7, through the seat. The 3/8 end mill (shop em, Ø9.525 mm) at X 21.399 Y-12.700, the +X point of its G2 helix (radius 4.8895, process.seat_path_radius_mm) about the seat's axis at X 16.51 (process.hub_waste_mm + R.50), on its level turn at Z-8.1915 (process.through_bottom_mm), 0.254 under the underside, travelling −Y (clockwise from above). Dashed: the seat Ø.76 and the R.50 round to come. In section it ends in its 12 % arc and runs up to a break line. -->
   <rect class="paper" x="0" y="0" width="1080" height="480"/>
   <text class="title" x="20" y="22">Setup 2, dt-crank-arm-01-hub-end T1: the 3/8 end mill's G2 helix at the seat's bottom, Z-.3225, through into air (to scale, 5 px/mm)</text>
   <rect class="clamp" x="180.65" y="70" width="793.37" height="30"/>
@@ -7,21 +7,22 @@
   <text class="label-on-clamp" x="280" y="90">fixed jaw (the T edge on it)</text>
   <text class="label-on-clamp" x="186.65" y="247">moving jaw</text>
   <path class="part-kept" d="M60 100L60 103.17L60 106.35L60 109.53L60 112.7L60 115.88L60 119.05L60 122.22L60 125.4L60 128.57L60 131.75L60 134.93L60 138.1L60 141.27L60 144.45L60 147.62L60 150.8L60 153.97L60 157.15L60 160.32L60 163.5L60 166.68L60 169.85L60 173.02L60 176.2L60 179.38L60 182.55L60 185.72L60 188.9L60 192.07L60 195.25L60 198.43L60 201.6L60 204.77L60 207.95L60 211.12L60 214.3L60 217.47L60 220.65L60 223.82L60 227L599.75 227L599.75 223.82L599.75 220.65L599.75 217.47L599.75 214.3L599.75 211.12L599.75 207.95L599.75 204.77L599.75 201.6L599.75 198.43L599.75 195.25L599.75 192.07L599.75 188.9L599.75 185.72L599.75 182.55L599.75 179.38L599.75 176.2L599.75 173.02L599.75 169.85L599.75 166.68L599.75 163.5L599.75 160.32L599.75 157.15L599.75 153.97L599.75 150.8L599.75 147.62L599.75 144.45L599.75 141.27L599.75 138.1L599.75 134.93L599.75 131.75L599.75 128.57L599.75 125.4L599.75 122.22L599.75 119.05L599.75 115.88L599.75 112.7L599.75 109.53L599.75 106.35L599.75 103.17L599.75 100Z"/>
-  <line class="hidden" x1="269.55" y1="115.88" x2="777.55" y2="115.88"/>
-  <line class="hidden" x1="269.55" y1="211.12" x2="777.55" y2="211.12"/>
   <line class="centre-line" x1="20" y1="163.5" x2="745" y2="163.5"/>
   <text class="label" x="4" y="159.5">section</text>
   <rect class="part-rest" x="815.27" y="100" width="158.75" height="127"/>
-  <text class="label-halo" x="823.27" y="118">spacer about 1.25</text>
-  <text class="label-halo" x="823.27" y="134">(Setup 1) on the</text>
-  <text class="label-halo" x="823.27" y="150">vise bed, not on</text>
-  <text class="label-halo" x="823.27" y="166">the parallels; its</text>
-  <text class="label-halo" x="823.27" y="182">right end level with</text>
-  <text class="label-halo" x="823.27" y="198">the jaws' right ends</text>
-  <text class="label" x="771.55" text-anchor="end" y="140">parallels' right ends</text>
-  <text class="label" x="771.55" text-anchor="end" y="156">({{process.parallel_length_mm:in.2f}} long)</text>
-  <line class="leader" x1="773.55" y1="130" x2="777.55" y2="115.88"/>
-  <circle class="leader-dot" cx="777.55" cy="115.88" r="2"/>
+  <line class="hidden" x1="269.55" y1="115.88" x2="974.02" y2="115.88"/>
+  <line class="hidden" x1="269.55" y1="211.12" x2="974.02" y2="211.12"/>
+  <rect class="fixture-support" x="974.02" y="100" width="57.53" height="15.88"/>
+  <rect class="fixture-support" x="974.02" y="211.12" width="57.53" height="15.88"/>
+  <text class="label-halo" x="823.27" y="134">spacer about 1.25</text>
+  <text class="label-halo" x="823.27" y="150">(Setup 1) on the</text>
+  <text class="label-halo" x="823.27" y="166">parallels; its right</text>
+  <text class="label-halo" x="823.27" y="182">end level with the</text>
+  <text class="label-halo" x="823.27" y="198">jaws' right ends</text>
+  <text class="label" x="1075" text-anchor="end" y="284">parallels' right ends, past the</text>
+  <text class="label" x="1075" text-anchor="end" y="300">jaws' ({{process.parallel_length_mm:in.2f}} long)</text>
+  <line class="leader" x1="1040" y1="272" x2="1031.55" y2="219"/>
+  <circle class="leader-dot" cx="1031.55" cy="219" r="2"/>
   <line class="dims" x1="60" y1="36" x2="60" y2="96"/>
   <line class="dims" x1="180.65" y1="36" x2="180.65" y2="68"/>
   <line class="dims" x1="60" y1="44" x2="180.65" y2="44"/>
