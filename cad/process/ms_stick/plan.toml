@@ -478,7 +478,7 @@ instruction = "Stand a 1-2-3 block on the fixed jaw against the bar's rear face 
 steps = [
   { kind = "action", text = "With the heel of the hand push the blank hard along the bar and across it; try to lift each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: free the blank with a razor blade under the bar's tape (Op 220's way, the bar left clamped), peel and clean (Op 230), re-bond (Ops 90–100), then on from Op 120." },
+  { kind = "stop", text = "Any movement: free the blank with a razor blade under the bar's tape (Op 220's way, the bar left clamped), peel and clean (Op 230), re-bond and re-check (Ops 90–110), then on from Op 120." },
 ]
 
 [[setups.operations]]

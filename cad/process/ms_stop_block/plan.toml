@@ -835,12 +835,12 @@ sizing = "other"
 instruction = "Run ms-stop-block-12-plate-tap-2 (hole 2) and repeat Ops 360–380 on it: centre the tap guide, depth reference, plug tap, bottoming tap."
 
 [[setups.operations]]
-instruction = "Thread depth ({{cad.plate_tap_1_thread_depth_min_in:.2dot}}–{{cad.plate_tap_1_thread_depth_max_in:.2dot}}) is held by the bottoming tap's DRO Z. Run a 2-56 screw (>= 3/8 long) in each hole to its stop, mark at mating face, read mark to end; then unclamp and brush chips off block and jaws."
+instruction = "Thread depth ({{cad.plate_tap_1_thread_depth_min_in:.2dot}}–{{cad.plate_tap_1_thread_depth_max_in:.2dot}}) is held by the bottoming tap's DRO Z; leave block clamped. Run a 2-56 screw (>= 3/8 long) in each hole to its stop, mark at mating face, read mark to end."
 inspection = "Each hole takes the screw at least {{cad.plate_tap_1_thread_depth_min_in:.2dot}} deep (calipers, mark to end). The plate's screws run in by hand and seat."
 gauge_checks = [{ gauge = "calipers", min_mm = 6.096 }]
 
 [[setups.operations]]
-instruction = "Only if a hole takes less: blow it out and run the bottoming tap to the same DRO Z again, never deeper. Still less, by s: read pilot depth P (MHA-MS-03's Op 120); if {{process.plate_tap_reach_mm:in.3dot}} + s + .005 <= P − .010, tap to noted Z less that sum and retry. Still less: scrap and remake from Setup 1, paired as Op 330 says."
+instruction = "If a hole takes less: blow out and run the bottoming tap to the same DRO Z again, never deeper. Still less by s: read pilot depth P (MHA-MS-03's Op 120); if {{process.plate_tap_reach_mm:in.3dot}} + s + .005 <= P − .010, tap to noted Z less that sum and retry; else scrap and remake from Setup 1, paired as Op 330 says. Once both pass: unclamp and brush chips off block and jaws."
 
 [[setups]]
 machine_kind = "other"

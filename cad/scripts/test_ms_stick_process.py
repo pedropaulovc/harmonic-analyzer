@@ -490,7 +490,7 @@ OP_REFERENCES = {
     ("Op 110", 220): "Slide a single-edge razor blade",
     ("Op 110", 230): "peel its tape",
     ("Op 110", 90): "Degrease the bar's faced top",
-    ("Op 110", 100): "lower the blank, BACK down",
+    ("Op 110", 110): "push the blank hard",
     ("Op 110", 120): "`G54` Y0 the blank's rear edge",
     ("Op 140", 110): "free the blank with a razor blade",
     ("Setup 3 zero", 130): "Z0 is now the face itself",
