@@ -73,11 +73,11 @@ name = "TTC 12-111-086 #4-40 UNC H2 bottoming 3-flute bright HSS hand tap"
 make = "TTC"
 sku = "12-111-086"
 pieces = 1
-purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 12-111-086 (TTC #4-40 H2 bottoming-chamfer 3-flute bright HSS straight-flute hand tap), $8.29."
+purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 12-111-086 (TTC #4-40 H2 bottoming-chamfer 3-flute bright HSS straight-flute hand tap), $8.29; received (on hand 2026-12-10)."
 kind = "tap"
-status = "not_received"
-note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. Covers #4-40 blind/bottoming taps (MHA-DT-21, MHA-MG-06, MHA-PN-05)."
-cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 12-111-086 TTC #4-40 H2 bottoming 3-flute bright HSS hand tap, $8.29"]
+status = "on_hand"
+note = "On hand (received 2026-12-10 from Travers Order #24536029). Covers #4-40 blind/bottoming taps (MHA-DT-21, MHA-MG-06, MHA-PN-05)."
+cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 12-111-086 TTC #4-40 H2 bottoming 3-flute bright HSS hand tap, $8.29", "Owner (Pedro) 2026-12-10, Travers Order #24536029 packing list line 7: 1 × 12-111-086 4/40 H2-B F6 HAND TAP shipped ($8.29), marked on hand"]
 
 [tools.tap-4-40-spiral-point]
 name = "TTC Production 12-604-240 #4-40 UNC H2 plug-chamfer 2-flute bright HSS spiral-pointed tap"
@@ -85,11 +85,11 @@ make = "TTC"
 sku = "12-604-240"
 pieces = 1
 source = "https://www.travers.com/product/ttc-production-12-604-240-spiral-pointed-tap-12-604-240"
-purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 12-604-240 (TTC Production #4-40 H2 plug-chamfer 2-flute bright HSS spiral-pointed tap), $6.89."
+purchase = "Ordered 2026-12-06 by owner (Travers Order #24536029, USPS Economy Ground): 1 × Travers 12-604-240 (TTC Production #4-40 H2 plug-chamfer 2-flute bright HSS spiral-pointed tap), $6.89; received (on hand 2026-12-10)."
 kind = "tap"
-status = "not_received"
-note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. Owner ruling 2026-11-20 (Pedro), #2427: the platen rails' #4-40 UNC-2B THRU taps in 1018 (MHA-PD-11 and MHA-PD-27, split from it by #2410, the same .40 section and tap specs) stay through, using this spiral-point #4-40 tap."
-cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 12-604-240 TTC Production #4-40 H2 2-flute bright HSS spiral-pointed tap, $6.89"]
+status = "on_hand"
+note = "On hand (received 2026-12-10 from Travers Order #24536029). Owner ruling 2026-11-20 (Pedro), #2427: the platen rails' #4-40 UNC-2B THRU taps in 1018 (MHA-PD-11 and MHA-PD-27, split from it by #2410, the same .40 section and tap specs) stay through, using this spiral-point #4-40 tap."
+cite = ["Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 1 × 12-604-240 TTC Production #4-40 H2 2-flute bright HSS spiral-pointed tap, $6.89", "Owner (Pedro) 2026-12-10, Travers Order #24536029 packing list line 5: 1 × 12-604-240 4/40 H2 F8 SPIR.PT.TAP shipped ($6.89), marked on hand"]
 
 [tools.tap-6-32-plug]
 kind = "tap"
