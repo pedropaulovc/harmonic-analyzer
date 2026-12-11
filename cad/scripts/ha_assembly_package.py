@@ -240,7 +240,7 @@ TOOLS: tuple[Tool, ...] = (
     Tool("Edge finder", r"\bEDGE[- ]FIND\w*", ("shop-equipment:tools.edge-finder",)),
     Tool("Surface plate", r"SURFACE PLATE", ("shop-equipment:gauges.surface-plate",)),
     # MHA-PD-00 and MHA-SM-00 need any equal pair, which the owned 1232 sets
-    # give; the 6745 set is not in hand (owner 2026-12-08).
+    # give; they are the shop's only parallels (owner ruling 2026-12-10).
     Tool("Parallels", r"\bPARALLELS\b", ("shop-equipment:fixtures.parallels-lms-1232",)),
     Tool(
         "V-blocks",

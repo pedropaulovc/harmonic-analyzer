@@ -29,31 +29,13 @@
 # recorded the shop owning it, so it is to buy (or to record, if the shop has
 # one). No vendor or SKU is asserted for a tool to buy.
 
-# Owner (Pedro) 2026-12-08: "LittleMachineShop 6745 not in hand". The
-# archived inventory's photo and package record did not hold; the shop does
-# not have this set. Plans name it (its 1/16 steps, 4 in length and 9/64
-# and 5/32 shims), so it is to buy: delegated ruling (Main) 2026-12-09,
-# owner question timed out, default applied (buy LMS 6745); owner may
-# reverse; no precedent; #2144.
-[fixtures.parallels-lms-6745]
-name = "Parallel set, 1/2-1 in (archived inventory)"
-kind = "parallels_set"
-make = "LittleMachineShop"
-sku = "6745"
-status = "to_order"
-purchase = "LittleMachineShop 6745, Thin Parallels, 4 in Long, 11 Pairs, Premium, $99.95, in stock (read live 2026-12-09)"
-note = "Not in hand (owner 2026-12-08); to buy: delegated ruling (Main) 2026-12-09, owner question timed out, default applied (buy LMS 6745); owner may reverse; no precedent; #2144. The plans that name it stay as they are; the archived inventory recorded possession by photo and LittleMachineShop package. The set (LittleMachineShop 6745 page, read 2026-11-26): parallels 1/8 in thick and 4 in long, nine matched pairs 1/2 to 1 in high in 1/16 in steps, and two shim pairs 9/64 and 5/32 in. MHA-CH-02 Setup 2 uses the 15/16 in pair under its spoil plate and the 1 in pair stacked on the 1/2 in pair to face it (#3607)."
-cite = [
-  "Owner (Pedro) 2026-12-08: \"LittleMachineShop 6745 not in hand\"",
-  "Delegated ruling (Main) 2026-12-09, owner question timed out, default applied (buy LMS 6745); owner may reverse; no precedent; #2144",
-  "LittleMachineShop 6745 page (read live 2026-12-09, Scrapfly): \"Sale price $99.95\"; \"In stock\"; \"SKU:6745\"",
-  "LittleMachineShop 6745, Thin Parallels, 4\" Long, 11 Pairs, Premium, https://littlemachineshop.com/products/thin-parallels-4-long-11-pairs-sized-by-16ths (read 2026-11-26): \"Parallels are 1/8\\\" thick and 4\\\" long\"; \"Heights are 1/2\\\", 9/16\\\", 5/8\\\", 11/16\\\", 3/4\\\", 13/16\\\", 7/8\\\", 15/16\\\", 1\\\"\"; \"Two pairs of shims are 9/64\\\" and 5/32\\\"\"",
-]
-
 # Owner (Pedro) 2026-12-05, relayed by Main: he owns LittleMachineShop 1232,
 # ten pairs of thin parallels, 1/8 in thick and 6 in long, 1/2 to 1-5/8 in in
 # 1/8 in steps. Owner 2026-12-08: "2x LittleMachineShop 1232 in hand", so
-# two sets: four parallels of each height.
+# two sets: four parallels of each height. They are the shop's only
+# parallels: owner 2026-12-08, LittleMachineShop 6745 not in hand; owner
+# ruling 2026-12-10 re-planned every 6745 setup onto these two sets instead
+# of buying it (reverses the 2026-12-09 delegated buy ruling, #2144).
 [fixtures.parallels-lms-1232]
 name = "Thin parallels, 6 in long, 10 pairs, 1/2-1-5/8 in (two sets)"
 kind = "parallels_set"
@@ -65,6 +47,7 @@ note = "Owned, two sets (owner 2026-12-05, two sets 2026-12-08): four parallels 
 cite = [
   "Owner (Pedro) 2026-12-05, relayed by Main: he owns LittleMachineShop 1232",
   "Owner (Pedro) 2026-12-08: \"2x LittleMachineShop 1232 in hand\"",
+  "Owner (Pedro) 2026-12-10: re-plan the setups that used LittleMachineShop 6745 onto the two 1232 sets (6745 not bought)",
   "LittleMachineShop 1232, Thin Parallels, 6\" Long, 10 Pairs, https://littlemachineshop.com/products/thin-parallels-6-long-10-pairs (read 2026-12-05): \"Parallels are 1/8\\\" thick and 6\\\" long\"; \"Heights are 1/2\\\", 5/8\\\", 3/4\\\", 7/8\\\", 1\\\", 1-1/8\\\", 1-1/4\\\", 1-3/8\\\", 1-1/2\\\", and 1-5/8\\\"\"; \"hardened to 52 to 58 Rc\"; \"Parallel within 0.0002\\\" on the top and bottom. The pairs are matched in height within 0.0004\\\"\"",
 ]
 

@@ -3905,7 +3905,7 @@ def test_the_trial_stack_goes_together_at_the_located_step() -> None:
     assert screw_tip + slack < disc_rear
     # The pin's head and the plate's rear end clear the plate and each
     # other; the shaft's rear end, the lowest point, hangs inside the shop's
-    # 1 in parallels (archived parallels-lms-6745; shop-equipment: the set stops at 1 in).
+    # 1 in parallels (shop-equipment fixtures.parallels-lms-1232).
     plate_edges = (
         steps_arm.KNOB_BORE_STATION + plate.EDGE_MINUS_X,
         steps_arm.KNOB_BORE_STATION + plate.EDGE_PLUS_X,
