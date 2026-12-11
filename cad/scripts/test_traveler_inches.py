@@ -136,7 +136,6 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
     "dt_crankshaft": {
         "Lever indicator, 0.001 mm": _DTI,
         "{{process.dti_x0_mm:.3f}} mm": _DTI,
-        "{{process.pin_level_dti_mm:.2f}} mm": _DTI,
     }
     | _er32(12),
     "fr_harmonic_base": {

@@ -112,7 +112,11 @@ from dt_drive_train_acceptance_assembly_sheet import (
 from dt_cone_swing_platform_spec import POST_MOUNT_ENGAGEMENT_ASSEMBLY_FACT
 import dt_crank_drive_gear_spec as gear64
 import dt_crank_handle_pivot_screw_spec as handle_screw
-from dt_crank_hub_notes import FRONT_FACE_DATUM as HUB_FRONT_FACE_DATUM
+from dt_crank_hub_notes import (
+    CROSS_HOLE_DRILL as HUB_CROSS_HOLE_DRILL,
+    CROSS_HOLE_TAPER as HUB_CROSS_HOLE_TAPER,
+    FRONT_FACE_DATUM as HUB_FRONT_FACE_DATUM,
+)
 import dt_crank_pinion_spec as pinion
 from dt_crank_pinion_spec import SEAT_FEELER_MM as PINION_SEAT_FEELER
 from dt_cylinder_end_disc_spec import WASHER_THICK as BANK_WASHER_THICK
@@ -1601,9 +1605,15 @@ CONE_CRANK_STEPS = _note_text(
         # held pushed toward the tip block while it is turned and its screws
         # tightened (dt_cone_tip_air books that).
         "2S. THREAD MHA-DT-39 INTO MHA-DT-21 OVER THE MHA-DT-37 PIVOT.",
-        "2T. HOLD MHA-DT-05 PUSHED TOWARD MHA-DT-21 ALONG THE SHAFT THROUGH 2V.",
-        "2U. TURN MHA-DT-05 ON ITS SCREWS UNTIL THE MHA-DT-37 PIVOT RUNS FREE.",
-        "2V. TIGHTEN BOTH MHA-DT-VN-61 AND MHA-DT-VN-60: THE PIVOT RUNS FREE.",
+        # #2472: closing the split thread shifts MHA-DT-39 sideways by part of
+        # its 2A/2B clearance (more than the pivot's running clearance), so
+        # MHA-DT-VN-56 is snugged first and MHA-DT-05 aligned on the pinched
+        # screw, then loosened at 2X before step 3 sets the end play.
+        "2T. SNUG MHA-DT-VN-56 ACROSS THE SLIT.",
+        "2U. HOLD MHA-DT-05 PUSHED TOWARD MHA-DT-21 ALONG THE SHAFT THROUGH 2W.",
+        "2V. TURN MHA-DT-05 ON ITS SCREWS UNTIL THE MHA-DT-37 PIVOT RUNS FREE.",
+        "2W. TIGHTEN BOTH MHA-DT-VN-61 AND MHA-DT-VN-60: THE PIVOT RUNS FREE.",
+        "2X. LOOSEN MHA-DT-VN-56.",
         # DT-00 machinist round 1 (rule 22): the tip-block dowel is its own
         # block at the head of step 3, so the push and the plate hole's wipe
         # are one step each and step 2 keeps a letter for 2F's record.
@@ -1628,7 +1638,7 @@ CONE_CRANK_STEPS = _note_text(
         "3G. IF 3E FAILED, LIFT MHA-DT-21 OFF MHA-DT-20.",
         "3H. IF 3E FAILED, PULL MHA-DT-VN-69 OUT OF MHA-DT-21 AT 250 DEG C.",
         "3J. IF 3E FAILED, CLEAN BOTH HOLES OF CURED 638.",
-        "3K. IF 3E FAILED, REDO 2Q-2S AND 2V, HOLES IN LINE, THEN 3B-3E.",
+        "3K. IF 3E FAILED, REDO 2Q-2T AND 2W-2X, HOLES IN LINE, THEN 3B-3E.",
         # Owner decision C1 keyed (2026-11-09, PR #1992): the end screw sets
         # MHA-DT-04's end play against MHA-DT-38 (cone_stack_end_play
         # SHAFT_END_PLAY: 1/8 turn of 1/4-28 is 0.113) and the pinch screw
@@ -1665,12 +1675,17 @@ CONE_CRANK_STEPS = _note_text(
         # Rule 23 (PR 2 machinist review round 10): the pinch lock's bench
         # acceptance, worded as 3E's, once the end play is final.
         "3S. CHECK THAT MHA-DT-39 DOES NOT TURN IN MHA-DT-21 BY HAND.",
+        # #2472: verify the MHA-DT-37 pivot still runs free after 3N pinches
+        # MHA-DT-39 across the slit and 3P accepts the end play; if it binds,
+        # re-align MHA-DT-05 on the pinched screw (2N, 2U-2W) and recheck 3P-3T.
+        "3T. CHECK THAT THE MHA-DT-37 PIVOT STILL RUNS FREE.",
+        "3U. IF 3T BINDS, REDO 2N, 2U-2W, THEN 3P-3T.",
         # Owner rulings 2026-11-20 (#1177 friction-only, #3085 option B): a
         # post screw loosened later re-sets the post (2N eases both screws,
-        # 2T-2V set its yaw) and, as the post can shift along the shaft on the
-        # screws' float, indicates the end play again (3P-3S).  It lives here,
+        # 2U-2W set its yaw) and, as the post can shift along the shaft on the
+        # screws' float, indicates the end play again (3P-3T).  It lives here,
         # among the steps it cites, so check 5G can name it by one STEP head.
-        "3T. IF A MHA-DT-VN-61 IS EVER LOOSENED, REDO 2N, 2T-2V, THEN 3P-3S.",
+        "3V. IF A MHA-DT-VN-61 IS EVER LOOSENED, REDO 2N, 2U-2W, THEN 3P-3T.",
         # Codjiflo round 1 on #3550, delegated ruling 2026-11-24 (Main), no
         # precedent; owner review #2144: a keyed gear (T030-T054) that
         # hesitates in check 5C is not bonded, so 2H's strip cannot help it.
@@ -1681,12 +1696,12 @@ CONE_CRANK_STEPS = _note_text(
         # it.  It comes off only past T024 and the tip, so 2H-2J part them
         # first; the redo from 1B re-stacks, re-bonds and re-taps the tip.
         # Steps 1 and 2 have no letter left, so the remedy lives here beside
-        # 3T, check 5G's remedy; 3V-3X are conditioned on 3U's taking off as
+        # 3V, check 5G's remedy; 3X-3Z are conditioned on 3W's taking off as
         # 4L is on its recut.
-        "3U. IF A KEYED GEAR HESITATES IN CHECK 5C, TAKE IT OFF AFTER 2H-2J.",
-        "3V. CHECK A GEAR TAKEN OFF: BORE AND TEETH TO ITS MHA-DT-03 SHEET, NO SHAKE ON MHA-DT-04.",
-        "3W. IF IT FAILS, REMAKE IT TO THAT SHEET.",
-        "3X. AFTER 3U, REDO FROM 1B.",
+        "3W. IF A KEYED GEAR HESITATES IN CHECK 5C, TAKE IT OFF AFTER 2H-2J.",
+        "3X. CHECK A GEAR TAKEN OFF: BORE AND TEETH TO ITS MHA-DT-03 SHEET, NO SHAKE ON MHA-DT-04.",
+        "3Y. IF IT FAILS, REMAKE IT TO THAT SHEET.",
+        "3Z. AFTER 3W, REDO FROM 1B.",
         # User ruling 2026-09-28: the crank journal runs directly in the post;
         # the centres are fixed, and the only mesh requirement is no binding.
         # Delegated ruling 2026-11-17 on #2481 (option B; precedent #2365 and
@@ -1789,7 +1804,7 @@ CONE_CRANK_STEPS = _note_text(
         "6D. BOND MHA-DT-VN-59 INTO IT FLUSH AS 6, FACED END OUT.",
         "6E. LET IT CURE AS 6B BEFORE 6F.",
         # Rule 23: the two bonds' bench acceptance, the sheet 1 note's.
-        "6F. CHECK THAT MHA-DT-31 AND MHA-DT-VN-59 DO NOT TURN OR SLIDE BY HAND.",
+        "6F. CHECK MHA-DT-31 AND MHA-DT-VN-59 DO NOT TURN OR SLIDE BY HAND.",
         # D54 (#3646): its remedy.  A cured pair comes apart hot (LOCTITE 638
         # TDS, disassembly); the arm is bright steel and the chain is not on
         # yet, so nothing near forbids the heat (drawing-guidelines rule 23).
@@ -1805,35 +1820,38 @@ CONE_CRANK_STEPS = _note_text(
         # runs): the 2X MHA-SH-VN-60 stop it turning, so it only slides.
         f"6K. CHECK THAT {CRANK_CHAIN_WHEEL} SLIDES FREELY ON THE 2X MHA-SH-VN-60 WITH END",
         "   PLAY BETWEEN THE MHA-DT-11 COLLAR AND THE MHA-DT-31 HUB.",
-        # Round 17 (#2): the ream's functional stop (Main's ruling): the
-        # driven pin's MHA-DT-27 ring clears the hub (dt_crank_hub_notes,
-        # dt_crank_pin_ring_spec.PIN_PROUD), stated without a typed number.
-        "6L. TAPER-REAM 1:48 THRU MHA-DT-31 AND MHA-DT-11 UNTIL MHA-DT-09",
+        # #1678: the crankshaft is NOT pre-drilled alone; at assembly, with the
+        # hub front face flush on the dome root and punch marks aligned (6J),
+        # match-drill #14 through MHA-DT-31's pilot into MHA-DT-11 (6L), then
+        # taper-ream 1:48 through both (6M) until the driven pin's MHA-DT-27
+        # ring hole clears the hub (dt_crank_hub_notes, dt_crank_pin_ring_spec.
+        # PIN_PROUD).  Both drill and taper come from dt_crank_hub_notes.
+        f"6L. MATCH-DRILL {HUB_CROSS_HOLE_DRILL} THRU THE MHA-DT-31 PILOT AND MHA-DT-11.",
+        f"6M. TAPER-REAM {HUB_CROSS_HOLE_TAPER} THRU MHA-DT-31 AND MHA-DT-11 UNTIL MHA-DT-09",
         "   PUSHED IN BY HAND LEAVES ITS MHA-DT-27 RING HOLE CLEAR OF THE HUB.",
-        "6M. DRIVE MHA-DT-09, REMOVABLE BY A TAP ON ITS SMALL END.",
+        "6N. DRIVE MHA-DT-09, REMOVABLE BY A TAP ON ITS SMALL END.",
         # Owner ruling 2026-11-08 (#2144 item 9.2): one open strand of jack
         # chain, its end link screwed flat to the arm through its eye, the
         # ring closed with pliers through the far link's eye; the cut length
         # prints on MHA-DT-VN-65's own sheet.
-        "6N. SCREW THE END LINK OF MHA-DT-VN-65 FLAT TO MHA-DT-06 WITH MHA-DT-VN-70",
+        "6P. SCREW THE END LINK OF MHA-DT-VN-65 FLAT TO MHA-DT-06 WITH MHA-DT-VN-70",
         "   THROUGH ITS EYE.",
         # Rule 23 (integration proof run 20261109T062834910Z): the anchor
         # screw's bench acceptance.
-        "6P. CHECK THAT MHA-DT-VN-70 IS SEATED AND DOES NOT TURN BY HAND.",
-        "6Q. THREAD MHA-DT-27 THROUGH THE MHA-DT-09 CROSS-HOLE AND THE FAR LINK'S EYE.",
-        f"6R. CLOSE MHA-DT-27 WITH PLIERS TO ITS BUTT GAP ({acceptance_ref('ring-butt-gap')}).",
-        "6S. HANG MHA-DT-27 FROM THE MHA-DT-09 HEAD: CLEAR OF THE HUB.",
+        "6Q. CHECK THAT MHA-DT-VN-70 IS SEATED AND DOES NOT TURN BY HAND.",
+        "6R. THREAD MHA-DT-27 THRU THE MHA-DT-09 HOLE AND THE FAR LINK'S EYE.",
+        f"6S. CLOSE MHA-DT-27 WITH PLIERS TO ITS BUTT GAP ({acceptance_ref('ring-butt-gap')}).",
+        "6T. HANG MHA-DT-27 FROM THE MHA-DT-09 HEAD: CLEAR OF THE HUB.",
         # Rule 23 (rubric sample round 12, #1): the taper-pinned crank arm's
         # bench acceptance.
-        "6T. CHECK THAT MHA-DT-06 DOES NOT TURN OR SLIDE ON MHA-DT-11 BY HAND.",
+        "6U. CHECK THAT MHA-DT-06 DOES NOT TURN OR SLIDE ON MHA-DT-11 BY HAND.",
         # Owner ruling 2026-12-02 (Q40 B, simplified custom handle): nothing
         # is bonded; MHA-DT-34 is a loose ring and the end play comes from
         # the three printed lengths, none cut to a measured stack.  Rule 23:
         # the handle spins on the MHA-DT-32 shoulder, so the screw is staked
         # in the arm's through tap (user ruling 2026-10-15); no threadlocker.
-        "7. PASS MHA-DT-32 THROUGH MHA-DT-08 FROM THE BUTT,",
-        "   ITS HEAD INTO THE COUNTERBORE.",
-        "7A. SLIDE MHA-DT-34 ON THE MHA-DT-32 SHOULDER AGAINST THE MHA-DT-08 NOSE.",
+        "7. PASS MHA-DT-32 THRU MHA-DT-08 FROM THE BUTT, HEAD IN COUNTERBORE.",
+        "7A. SLIDE MHA-DT-34 ON MHA-DT-32'S SHOULDER AGAINST MHA-DT-08'S NOSE.",
         "7B. THREAD MHA-DT-32 INTO MHA-DT-06, NO THREADLOCKER, SHOULDER TIGHT.",
         "7C. CHECK MHA-DT-08'S END PLAY ON MHA-DT-32 "
         f"({acceptance_ref('handle-end-play')}).",
@@ -1873,7 +1891,7 @@ BANK_STEPS = _note_text(
         # ruling 2026-12-06 (Main), no precedent, #2144), and a re-faced or
         # remade gear comes back through 8-8A before the stack is measured
         # again (8K; Codjiflo r5 on #4166).
-        "8A. CHECK EACH MHA-DT-12'S MICED THICKNESS AND ITS FACE WIDTH AGAINST ITS DRAWING.",
+        "8A. CHECK EACH MHA-DT-12'S MICED THICKNESS AND FACE WIDTH PER ITS PRINT.",
         "8B. IF ONE IS OUTSIDE ITS LIMITS, RETURN TO STEP 8 WITH A REMADE GEAR.",
         # Each connecting rod comes pinned to its rocker arm (MHA-CH-00's
         # bench pinning step, cited by key): its ring is captured in the closed
@@ -2479,20 +2497,20 @@ CHECKS = _note_text(
         # the redo are one step each.
         "5D. IF ONE BINDS, LOOSEN MHA-DT-VN-51 THERE "
         f"(A BONDED GEAR HESITATES: STEP {_step_ref('post-and-tip-block', 'H')}, "
-        f"A KEYED ONE: STEP {_step_ref('end-play-set', 'U')}).",
+        f"A KEYED ONE: STEP {_step_ref('end-play-set', 'W')}).",
         "5E. REDO 5A-5C.",
         # Owner ruling 2026-11-20 (Pedro, #1177: no blind plate hole, so no
         # post dowel; #3085 option B): only the two MHA-DT-VN-61 screws'
-        # friction holds MHA-DT-05's yaw, which steps 2T-2V set, so the hold
+        # friction holds MHA-DT-05's yaw, which steps 2U-2W set, so the hold
         # names them beside the pedestals, and a loosened post screw re-sets
-        # the post by the remedy step 3R (2N, 2T-2V, then the end play again
-        # at 3M-3Q) before the checks are redone.  A check cites steps only
-        # under a STEP head, so 5G names 3R.  The hold and the redo stay one
+        # the post by the remedy step 3V (2N, 2U-2W, then the end play again
+        # at 3P-3T) before the checks are redone.  A check cites steps only
+        # under a STEP head, so 5G names 3V.  The hold and the redo stay one
         # line each ("A SCREW" is the only screw 5F names).  Rule 22's lint:
         # the hold is stated as a check (no imperative), so 5G's IF is a
         # remedy that follows its check.
         "5F. MHA-DT-02 AND MHA-DT-VN-61 STAY AS SET FROM HERE ON.",
-        f"5G. IF ONE LOOSENS, REDO CHECKS 4-8 (A SCREW: STEP {_step_ref('end-play-set', 'T')} FIRST).",
+        f"5G. IF ONE LOOSENS, REDO CHECKS 4-8 (A SCREW: STEP {_step_ref('end-play-set', 'V')} FIRST).",
         f"5H. VERIFY MHA-DT-VN-52'S STEP {_step_ref('other-base-mounting', 'L')} TURNS "
         f"({acceptance_ref('pivot-screw-engagement')}).",
         "5J. CHECK THAT MHA-DT-20 AND THE MHA-DT-VN-52 SHOULDER STAY SEATED.",
@@ -2643,9 +2661,9 @@ def _split_sequence_chain(
 # back to sheet 7's spare and every split from 4U on moved back (4U, 6M,
 # 8N; the rig's 15, 18B, 22C) to refill sheets 8-11.
 CONE_CONTINUED_FROM = f"{steps.step_number('post-and-tip-block')}A"
-CRANK_SHEET_FROM = f"{steps.step_number('end-play-set')}A"
-CRANK_SHEET_RIGHT_FROM = f"{steps.step_number('crank-mesh-checked')}U"
-CRANK_CONTINUED_FROM = f"{steps.step_number('crank-hub-fitted')}M"
+CRANK_SHEET_FROM = str(steps.step_number("end-play-set"))
+CRANK_SHEET_RIGHT_FROM = f"{steps.step_number('crank-mesh-checked')}R"
+CRANK_CONTINUED_FROM = f"{steps.step_number('crank-hub-fitted')}L"
 _CRANK_CONTINUED_HEADING = f"ASSEMBLY SEQUENCE CONT. - CRANK {CODE_KEY_POINTER}"
 (
     CONE_CRANK_PRIMARY,

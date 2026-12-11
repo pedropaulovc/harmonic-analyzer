@@ -310,15 +310,19 @@ def test_mha024_station_and_notes_belong_to_hub_and_shaft() -> None:
     assert drawing.PIN_HOLE_SPEC is spec.PIN_HOLE_SPEC
     assert drawing._PIN_HOLE_DIA == blind_cut_dia_mm(spec.PIN_HOLE_SPEC)
     assert spec.PIN_HOLE_HEIGHT == geometry.SERVICE_PIN_STATION == pytest.approx(13.462)
-    # The drill size reads first (the prefix of the native callout); the
-    # callout links numbered note 1, the matched taper ream naming both mating
-    # parts and its acceptance.
-    assert spec.CROSS_HOLE_PROCESS == "#9 DRILL"
-    assert notes.CROSS_HOLE_CALLOUT == f"SEE NOTE {notes.CROSS_HOLE_NOTE_NUMBER}"
+    # #1678: the crankshaft is NOT drilled alone; at assembly #14 is
+    # match-drilled through MHA-DT-31's pilot and both are taper-reamed 1:48
+    # together.  The station prints as a native reference (4.53), the drill
+    # reads first, and the callout below stays <= 31 characters per row.
+    assert "PinHoleStation" in spec.REFERENCE_DIMENSIONS
+    assert spec.CROSS_HOLE_PROCESS == "#14 DRILL"
+    assert notes.CROSS_HOLE_CALLOUT == f"AT ASSEMBLY, SEE NOTE {notes.CROSS_HOLE_NOTE_NUMBER}"
+    assert all(len(row) <= 31 for row in notes.CROSS_HOLE_CALLOUT.splitlines())
     note = " ".join(notes.CROSS_HOLE_NOTE.split())
     assert note.startswith(f"{notes.CROSS_HOLE_NOTE_NUMBER}. ")
     assert note in " ".join(notes.SHEET_NOTES.split())
-    assert "TAPER-REAM" in note
+    assert "MATCH-DRILL" in note
+    assert "TAPER-REAM 1:48" in note
     assert "MHA-DT-31" in note
     assert "MHA-DT-09" in note
     assert "MHA-DT-06" not in note

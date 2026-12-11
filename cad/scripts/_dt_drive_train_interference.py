@@ -46,14 +46,16 @@ from dt_vn_pinion_cam_set_screw_spec import LENGTH as _CAM_SET_SCREW_LENGTH
 from dt_vn_pinion_cam_set_screw_spec import THREAD as _CAM_SET_SCREW_THREAD
 
 
-# Crank taper pin in its PILOT holes (ch11 p.14): released drawings drill the
-# separate hub #14 (4.623) and shaft #9 (4.978), then taper-ream them together
-# at assembly.  Bound each overlap at 1.10 x the analytic
+# Crank taper pin in its PILOT holes (ch11 p.14; #1678): the hub pre-drills its
+# #14 (4.623) pilot, then at assembly #14 is match-drilled through the hub
+# pilot into the shaft and both are taper-reamed 1:48 together (so both model
+# holes are #14).  Bound each overlap at 1.10 x the analytic
 # frustum-minus-cylinder volume over the receiver span (hub barrel minus its
 # through bore; shaft diameter).  The arm is outboard of this station and has
 # no MHA-DT-09 overlap.
 
-_CS_PILOT = 4.978  # #9 drill (build_dt_crankshaft's wizard cross-hole)
+_HUB_PILOT = blind_cut_dia_mm(_HUB_PILOT_SPEC)
+_CS_PILOT = _HUB_PILOT  # #14 drill (build_dt_crankshaft's wizard cross-hole)
 
 
 def _pin_overlap(s0: float, s1: float, hole_dia: float) -> float:
@@ -66,8 +68,6 @@ def _pin_overlap(s0: float, s1: float, hole_dia: float) -> float:
         total += max(0.0, math.pi / 4.0 * (d * d - hole_dia * hole_dia)) * (s1 - s0) / n
     return total
 
-
-_HUB_PILOT = blind_cut_dia_mm(_HUB_PILOT_SPEC)
 
 # Hub -X face at s=PIN_PROUD; its axial shaft bore occupies the middle chord.
 _HUB_S0, _HUB_S1 = _PIN_PROUD, _PIN_PROUD + _HUB_W

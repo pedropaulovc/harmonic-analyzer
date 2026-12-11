@@ -1,9 +1,9 @@
-"""The crankshaft's traveler and cross-hole program agree with its model.
+"""The crankshaft's traveler agrees with its model.
 
-The cross hole is drilled through the finished stub in the vise overhang,
-stationed from the far end F; the drive-pin targets, the guard-banded
-acceptance and the faced length land inside the drawing's bands, and the
-plug pair gauges the drive-pin holes' band.
+The hub-pin cross hole (#1678) and pinion-pin hole are both match-drilled at
+assembly, so the crankshaft is a manual lathe traveler with no CNC mill setup;
+the drive-pin targets, the guard-banded acceptance and the faced length land
+inside the drawing's bands, and the plug pair gauges the drive-pin holes' band.
 """
 
 from __future__ import annotations
@@ -30,21 +30,13 @@ def _features() -> dict:
     return export_features.requirement_manifest(STEM)
 
 
-def test_the_program_drills_the_station_through_the_stub_into_air():
+def test_the_cross_hole_is_made_at_assembly_not_in_this_traveler():
     plan = _plan()
-    p = plan["parameters"]
-    features = _features()
-    ctx = _cam_programs.load_recipe(STEM).context(
-        features, plan, _process_plans.load_shop(), "crankshaft.step"
-    )
-    f = features["features"]
-    station = f["cross_hole"]["station_nominal"]
-    centres = [k["centres"] for _p, check, k in ctx["expect"] if check == "holes"]
-    assert centres == [[[round(-station, 3), 0.0]]] * 2
-    bottoms = [k["z_bottom"] for _p, check, k in ctx["expect"] if check == "holes"]
-    assert min(bottoms) < -f["hub_shaft"]["dia_ref"]
-    # Its far limit still lies in the overhang, past the jaws' left face.
-    assert f["cross_hole"]["station"][1] > p["jaw_left_from_f_mm"]
+    f = _features()["features"]
+    assert f["cross_hole"]["made_at"] == "assembly"
+    assert STEM not in _cam_programs.CAM_STEMS
+    assert all(setup.get("machine_ref") != "pm-30mv" for setup in plan["setups"])
+    assert "milling_material" not in plan
 
 
 def test_the_faced_length_puts_the_rim_inside_its_band():
