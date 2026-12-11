@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Section through the boss, side B up: the boss, the web toward the axis to the right, the machinist's jack under the web .60 from the hole, clear of the tap's exit; the #10-24 tap in the T-handle wrench under the tap guide; spindle off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="14" y="20">Setup 11, Op 380: the #10-24 tap through the boss, B up (to scale across, 5 px/mm; tap and guide lengths schematic)</text>
+  <text class="title" x="14" y="20">Setup 11, Op 370: the #10-24 tap through the boss, B up (to scale across, 5 px/mm; tap and guide lengths schematic)</text>
   <path class="part-kept" d="M252.38 340.0L347.62 340.0L347.62 244.75L252.38 244.75Z"/>
   <path class="part-kept" d="M347.62 309.88L497.62 309.88L497.62 274.88L347.62 274.88Z"/>
   <path class="part-threads" d="M287.94 340.0L312.06 340.0L312.06 244.75L287.94 244.75Z"/>

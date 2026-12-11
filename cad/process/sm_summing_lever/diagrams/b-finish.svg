@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Section across the bar between two ribs, side B up, P to the right: the cylinder, the plate and the web; side A's half, finished, below; the 1/4 in end mill on a finish pass over the plate's face. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="14" y="20">Setup 11, Op 360: the 1/4 in end mill finishing side B (to scale, 5 px/mm; section across a bay)</text>
+  <text class="title" x="14" y="20">Setup 11, Op 350: the 1/4 in end mill finishing side B (to scale, 5 px/mm; section across a bay)</text>
   <path class="part-kept" d="M497.15 190.0L496.66 197.46L495.2 204.79L492.8 211.87L489.49 218.57L485.34 224.79L480.41 230.41L474.79 235.34L468.57 239.49L461.87 242.8L454.79 245.2L447.46 246.66L440.0 247.15L432.54 246.66L425.21 245.2L418.13 242.8L411.43 239.49L405.21 235.34L399.59 230.41L394.66 224.79L390.51 218.58L387.2 211.87L384.8 204.79L383.34 197.46L382.85 190.0Z"/>
   <path class="part-kept" d="M492.65 205.75L640.02 205.75L640.02 190.0L492.65 190.0Z"/>
   <path class="part-kept" d="M307.86 205.75L387.35 205.75L387.35 190.0L307.86 190.0Z"/>

@@ -378,7 +378,7 @@ def _range_mm(record: dict) -> tuple[float, float]:
 
 def test_the_gooseneck_ties_the_halves_zeros_where_both_clampings_read_it(ctx) -> None:
     """No clamping after the turn reaches both E holes, so the front zero is
-    checked on the gooseneck, read in both Setup 20 clampings: Op 920 prints
+    checked on the gooseneck, read in both Setup 20 clampings: Op 900 prints
     where it lies in the rear's turned frame, and the front's reading is its
     negation, so the two readings add to the front zero's offset. Both lie
     inside the reach the column leaves (files 22 and 23 never go below
@@ -391,8 +391,8 @@ def test_the_gooseneck_ties_the_halves_zeros_where_both_clampings_read_it(ctx) -
     rear_op = next(t for t in texts if "Gooseneck middle X" in t)
     assert rear[0] == pytest.approx(PLAN["parameters"]["socket_x_in"] * 25.4, abs=0.01)
     assert f"Gooseneck middle X {{{{process.socket_x_in:.4dot}}}}, Y {rear[1] / 25.4:.4f}".replace("Y 0.", "Y .") in rear_op
-    tie = next(t for t in texts if "e_X = <this middle's X + Op 920's X>" in t)
-    assert "e_Y = <this middle's Y + Op 920's Y>" in tie and "within .005" in tie
+    tie = next(t for t in texts if "e_X = <this middle's X + Op 900's X>" in t)
+    assert "e_Y = <this middle's Y + Op 900's Y>" in tie and "within .005" in tie
     assert front[1] / 25.4 > -0.25 and rear[1] / 25.4 > -0.25
 
 

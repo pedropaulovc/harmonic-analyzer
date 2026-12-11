@@ -369,11 +369,8 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr every sawn edge of both plates."
-
-[[setups.operations]]
 steps = [
-  { kind = "action", text = "Calipers: each plate's thickness at both ends." },
+  { kind = "action", text = "Deburr every sawn edge of both plates; calipers each plate's thickness at both ends." },
   { kind = "stop", text = "A plate outside: read the bar along its length, saw that plate again where it reads in the band, and read it again." },
 ]
 inspection = "Every reading {{process.plate_thickness_min_in:.3dot}}–{{process.plate_thickness_max_in:.3dot}} (the programs are posted for that band)."
@@ -473,10 +470,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "Only if the trial piece will not go in: the calipers' depth rod down to the channel's bottom at its middle, from the plate top. Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z<the DRO Z + d>`. Take the two lag screws out; run sm-gooseneck-01-form-a again from its start: at its `M6 T1` the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet, set 1250 (it cuts only the board, d deeper); at its stop the lag screws back in; at its `M6 T2` the ball end mill, {{process.ball_projection_mm:in.2f}} out, set 2800. Lay the trial piece in again."
-
-[[setups.operations]]
-instruction = "Only if the channel reads {{process.groove_radius_mm:in.3dot}} deep or more and the trial piece still will not go in: look the ball end mill over under a loupe. Its ball chipped: take the two lag screws out; run the file again from its start: at `M6 T1` the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out, set 1250; at its stop the screws back in; at `M6 T2` a sound ball end mill, {{process.ball_projection_mm:in.2f}} out, set 2800. Lay the trial piece in again. The ball sound: blow the chips out, stone any ridge left between the ball's steps and lay it in again; still not: re-cut this plate (Setup 2, then this setup)."
+instruction = "Only if the trial piece will not go in: check the channel's depth at its middle (calipers' depth rod from plate top). Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z<the DRO Z + d>`, lag screws out, re-run sm-gooseneck-01-form-a (T1 {{process.half_mill_projection_mm:in.2f}} out, set 1250; lag screws back in at stop; T2 {{process.ball_projection_mm:in.2f}} out, set 2800), retry. {{process.groove_radius_mm:in.3dot}} or more: check ball end mill for a chip (swap and re-run if chipped), blow chips and stone any step ridge; still tight: re-cut this plate (Setup 2, then this setup)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -597,10 +591,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Spindle off, Z raised to the top. Two T-nuts in the front T-slot under plate A's stud holes, a 3/8-16 stud in each up through A. A groove face up, the channel's closed end toward the column, the arc toward you."
-
-[[setups.operations]]
-instruction = "Lay the trial piece (Setup 1's rest) in A's channel, its end on the channel's closed end, the rest running out over the front of the table."
+instruction = "Spindle off, Z raised to the top. Two T-nuts in the front T-slot under plate A's stud holes, a 3/8-16 stud in each up through A (groove face up, closed end toward column, arc toward you). Lay the trial piece (Setup 1's rest) in A's channel against its closed end, the rest out over the front of the table."
 
 [[setups.operations]]
 steps = [
@@ -611,10 +602,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "A step at the joint: loosen the nuts, tap B along the back edges and feel again. No step left: tighten both nuts, then Op 330. A step that will not tap out (one way at the front of the arc, the other at the top): the channels do not stand alike from the back edges: the next op."
-
-[[setups.operations]]
-instruction = "Only if the step will not tap out: both plates off; the trial piece in each channel in turn, the calipers flat on the face from the back edge to the tube's far side, less half the tube's O.D.: aim {{process.form_section_y_mm:in.3dot}}. Re-cut the plate farther from it: saw another (Setup 2) and run its setup again (Setup 3 or 4), its back edge touched off with care; then fit the form again."
+instruction = "Only if a step shows at the arc: loosen the nuts, tap B along the back edges, feel again and tighten. A step that will not tap out: both plates off; trial piece in each channel, calipers flat from back edge to tube's far side less half the tube's O.D. (aim {{process.form_section_y_mm:in.3dot}}); re-cut the plate farther off (Setup 2, then Setup 3 or 4) and re-fit."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -624,15 +612,12 @@ sizing = "other"
 instruction = "Slide the square along the back edges, its head in front of the blade, until the blade's edge is about 4 in behind their front end, the blade out to your right (clear of the leg at the widest wrap). Trial bend: pull the trial piece round the arc by hand, steadily, toward your right; hold it where the leg's back side has the same gap to the blade just past the head and 6 in farther out (48 in rule): 90° on the form. Let it go: it springs back."
 
 [[setups.operations]]
-instruction = "Both nuts off, plate B off. Lift the trial piece out of A's channel."
-
-[[setups.operations]]
-instruction = "Look along the trial's bend inside and out under a bright light."
+instruction = "Both nuts off, plate B off; lift the trial piece out of A's channel and look along its bend inside and out under a bright light."
 inspection = "No crease, ripple or wrinkle on the inside of the bend, no flat on its outside."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "A kink in the trial: feel the groove for a ridge or burr and check B's arc meets A's; pull steadily, the tube held down in the cove; trial-bend the piece's other end, then Op 350 again. That kinks too: each channel's depth as in Setup 3, less half the tube's O.D.; over {{process.groove_snug_max_mm:in.3dot}}, the groove lets the tube flatten: saw another plate (Setup 2), run its setup again (Setup 3 or 4), trial-bend a fresh length (another 48 in if none is left), then Op 350 again. Bend the blank only after a trial with no kink."
+instruction = "A kink in the trial: feel the groove for a ridge or burr and check B's arc meets A's; pull steadily, the tube held down in the cove; trial-bend the piece's other end, then Op 300 again. That kinks too: each channel's depth as in Setup 3, less half the tube's O.D.; over {{process.groove_snug_max_mm:in.3dot}}, the groove lets the tube flatten: saw another plate (Setup 2), run its setup again (Setup 3 or 4), trial-bend a fresh length (another 48 in if none is left), then Op 300 again. Bend the blank only after a trial with no kink."
 
 [[setups.operations]]
 steps = [
@@ -643,25 +628,19 @@ inspection = "Springback (90° less the reading) at most {{process.springback_ma
 gauge_checks = [{ gauge = "digital-angle-gauge", max_deg = "{{process.springback_max_deg}}" }]
 
 [[setups.operations]]
-instruction = "Lay the blank in A's channel as the trial piece. Plate B on as before: back edges flush, no step at the arc, nuts tight; the square on the back edges as for the trial."
-
-[[setups.operations]]
 speed_kind = "other"
 tool = "form"
 drilling = "none"
 sizing = "other"
-instruction = "Pull the blank round the arc on the form as the trial, on past square: hold it where its gap to the blade's edge 6 in out is less than its gap just past the head by the trial's springback × .105 in (6 in × tan 1°). Let it go: it springs back. Write that difference in the logbook."
+instruction = "Lay the blank in A's channel, plate B on flush (no step at the arc, nuts tight), square on the back edges as for the trial. Pull the blank round the arc past square: hold where its gap to the blade 6 in out is less than its gap just past the head by springback × .105 in (6 in × tan 1°). Release and write that difference in the logbook."
 
 [[setups.operations]]
-instruction = "Both nuts off, plate B off. Lift the tube out of A's channel."
-
-[[setups.operations]]
-instruction = "Read the bend's angle with the digital angle gauge as the trial's: zeroed on the table, the leg between the two 1-2-3 blocks, the gauge's base on the arm's outer side."
+instruction = "Both nuts off, plate B off; lift the tube out and read the bend angle with the digital angle gauge as the trial's (zeroed on table, leg between two 1-2-3 blocks, gauge base on arm's outer side)."
 inspection = "Bend {{cad.bend_angle_min_deg:.0f}}–{{cad.bend_angle_max_deg:.0f}}° (digital angle gauge)."
 gauge_checks = [{ gauge = "digital-angle-gauge", offset_band_deg = [-1.0, 1.0] }]
 
 [[setups.operations]]
-instruction = "Bend out of its band: back in the form as before (blank in A's channel, plate B on, flush, nuts tight, the square on the back edges). Under: pull on until the gap just past the head less the gap 6 in out is .21 in more than the logbook's (2° more). Over: push the leg back past where it rests by the logbook's springback plus 1°, each degree .105 in on that difference. Then read it again as the op before."
+instruction = "Bend out of its band: back in the form as before (blank in A's channel, plate B on, flush, nuts tight, the square on the back edges). Under: pull on until the gap just past the head less the gap 6 in out is .21 in more than the logbook's (2° more). Over: push the leg back past where it rests by the logbook's springback plus 1°, each degree .105 in on that difference. Then read it again as Op 340."
 
 # --- Setup 6: accept the bend -----------------------------------------------
 [[setups]]
@@ -675,19 +654,9 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Look along the bend inside and out under a bright light."
-inspection = "{{cad.bend_callout}}: no crease, ripple or wrinkle on the inside of the bend, no flat on its outside."
+instruction = "Look along the bend inside and out under a bright light (if suspect, check O.D. across and square to the bend plane with calipers; diagnostic roundness within {{process.ovality_max_mm:in.3dot}})."
+inspection = "{{cad.bend_callout}}: no crease, ripple or wrinkle on the inside of the bend, no flat on its outside. A kink or crease: scrap the tube, order another 48 in (OnlineMetals 7322) and start again at Setup 1 (the form is kept)."
 gauge_checks = "other"
-
-[[setups.operations]]
-steps = [
-  { kind = "action", text = "Diagnostic for a kink starting: read the O.D. with the calipers at the middle of the bend, across the bend's plane and square to it." },
-  { kind = "check", text = "The two readings' difference within {{process.ovality_max_mm:in.3dot}}: the bend is round." },
-  { kind = "stop", text = "Over: Op 430 again; a kink or crease: Op 450; none: on to Setup 7." },
-]
-
-[[setups.operations]]
-instruction = "A kink or a crease (the sheet's {{cad.bend_callout}}): scrap the tube. Order another 48 in of the tube (OnlineMetals 7322) and start again at Setup 1; the form is kept."
 
 # --- Setup 7: the ends and the finish ---------------------------------------
 [[setups]]
@@ -781,11 +750,4 @@ speed_kind = "other"
 tool = "sanding-roll"
 drilling = "none"
 sizing = "other"
-instruction = "Polish the tube all over with the 220 grit roll, along its length, until it is bright and even; wipe it clean."
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "oil"
-drilling = "none"
-sizing = "other"
-instruction = "Wipe a thin film of Barricade oil over the whole tube; wipe off the excess. Bag the part with its number."
+instruction = "Polish the tube all over with the 220 grit roll along its length until bright and even; wipe clean, apply a thin film of Barricade oil (wipe off excess), and bag with its part number."

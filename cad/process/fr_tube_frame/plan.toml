@@ -116,8 +116,8 @@ uses = ["soft-jaws"]
 machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
 holding = "The tube level in the soft jaws' horizontal V-groove along their whole 6 in, its bottom end {{process.stick_out_in:.2dot}} out past the jaws' end. The rest of the tube stands out level behind the vise, carried by the groove alone. Snug the vise by hand: a hard grip ovals the .120 wall."
-datum = "The bottom end chosen in Op 30: its face and its outside edge are the chamfer's two legs."
-diagram = { file = "diagrams/bench.svg", alt = "Op 50, to scale, from above and from the side: the tube level in the soft jaws' V-groove, its bottom end 1 in out, the mill file across the top of the outside edge with its face at 45° to the axis." }
+datum = "The bottom end chosen in Op 20: its face and its outside edge are the chamfer's two legs."
+diagram = { file = "diagrams/bench.svg", alt = "Op 40, to scale, from above and from the side: the tube level in the soft jaws' V-groove, its bottom end 1 in out, the mill file across the top of the outside edge with its face at 45° to the axis." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -128,11 +128,8 @@ tool = "rule"
 drilling = "none"
 sizing = "other"
 instruction = "Each piece, on the bench: lay the 48 in rule along it, its zero at one end, and read the other end."
-inspection = "Every piece {{process.accept_length_in:.2dot}} long or more (steel rule): the supply minimum {{cad.blank_developed_length_in:.2dot}} and {{process.file_allowance_in:.2dot}} for the filing of the bottom end."
+inspection = "Every piece {{process.accept_length_in:.2dot}} long or more (steel rule): the supply minimum {{cad.blank_developed_length_in:.2dot}} and {{process.file_allowance_in:.2dot}} for filing the bottom end. Short: set aside (four good pieces are the columns and a fifth the spare; with fewer than four, order more tube and repeat this op)."
 gauge_checks = [{ gauge = "steel-rule-48", min_mm = 1030.224 }]
-
-[[setups.operations]]
-instruction = "If a piece is short: set it aside; it is not a column, not the spare, and is not worked further. Four good pieces are the columns and a fifth good one the spare; with fewer than four good pieces, order more of the same tube, then Op 10 on the new pieces."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -149,7 +146,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "If the {{process.square_gap_in:.3dot}} leaf entered on the bottom end: clamp the tube as in Holding and file the high side of the end face down, the file flat across it, then Op 30's check again, and Op 10's length check against {{cad.blank_developed_length_in:.2dot}} MIN."
+instruction = "If the {{process.square_gap_in:.3dot}} leaf entered on the bottom end: clamp the tube as in Holding and file the high side of the end face down, the file flat across it, then Op 20's check again, and Op 10's length check against {{cad.blank_developed_length_in:.2dot}} MIN."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -166,7 +163,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "If the leg reads under {{process.reticle_accept_min_div:d}} divisions somewhere: file on there to {{process.reticle_aim_div:d}}. If over {{process.reticle_accept_max_div:d}}: file the end face back about .02 (the method of Op 40, then Op 30's check), and chamfer it again. Then Op 50's check again, and Op 10's length check against {{cad.blank_developed_length_in:.2dot}} MIN."
+instruction = "If the leg reads under {{process.reticle_accept_min_div:d}} divisions somewhere: file on there to {{process.reticle_aim_div:d}}. If over {{process.reticle_accept_max_div:d}}: file the end face back about .02 (the method of Op 30, then Op 20's check), and chamfer it again. Then Op 40's check again, and Op 10's length check against {{cad.blank_developed_length_in:.2dot}} MIN."
 
 [[setups.operations]]
 speed_kind = "other"
