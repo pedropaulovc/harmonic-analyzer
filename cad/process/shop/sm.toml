@@ -18,21 +18,21 @@
 description = "Spoil board, 3/4 in MDF, 9.5 x 6.5 in, flat on the mill table under the bend form plate, with two 1/4 x 1 in hex lag screws and two 1/4 x 1 in fender washers that screw the form down through its stud holes"
 short = "spoil board"
 
-# cad/config/shop-equipment/tools-hand.toml, same key (on hand).
+# cad/config/shop-equipment/tools-hand.toml, same key (on hand; TEKTON WCB90302).
 [tools.combination-wrenches-tekton-wcb90302]
-description = "TEKTON WCB90302 combination wrench set, 1/4-1 in and 6-24 mm"
+description = "TEKTON combination wrench set, 1/4-1 in and 6-24 mm"
 short = "wrench"
 
 [tools.drill-36]  # Drills #36
 description = "#36 (.1065 in) drill, 115-piece index"
 diameter_mm = 2.7051
 flute_length_mm = 36.5125  # ASME B94.11M jobber, 1-7/16 in (owner 2026-12-09: LMS 6955)
-[tools.tap-10-24-bottoming]  # Tap coverage #10-24 UNC
-description = "#10-24 UNC bottoming hand tap (OSG 1025000)"
+[tools.tap-10-24-bottoming]  # Tap coverage #10-24 UNC; OSG 1025000
+description = "#10-24 UNC bottoming hand tap"
 short = "#10-24 bottoming tap"
 tap_drill_mm = 3.7973  # #25 (.1495 in), MHA-SM-02's drawn tap drill
-[tools.tap-6-32-plug]  # Tap coverage #6-32 UNC
-description = "#6-32 UNC plug hand tap (OSG 1023700)"
+[tools.tap-6-32-plug]  # Tap coverage #6-32 UNC; OSG 1023700
+description = "#6-32 UNC plug hand tap"
 [tools.digital-angle-gauge]  # F-digital-angle-gauge
 description = "Digital angle gauge"
 

@@ -65,10 +65,10 @@ flute_length_mm = 23.622  # McMaster 2896A514 "Maximum Drilling Depth 0.93"
 description = "33/64 drill, 1/2 in reduced shank"
 diameter_mm = 13.096875
 flute_length_mm = 76.2  # Zoro G910858682 (Eagle 1090-033-I) Silver & Deming, 3 in flute (read live 2026-12-09)
-[tools.tap-10-32-bottoming]  # Tap coverage #10-32 UNF
-description = "#10-32 UNF bottoming hand tap (OSG 1025308)"
-[tools.tap-10-32-plug]  # Tap coverage #10-32 UNF
-description = "#10-32 UNF plug hand tap (OSG 1025200)"
+[tools.tap-10-32-bottoming]  # Tap coverage #10-32 UNF; OSG 1025308
+description = "#10-32 UNF bottoming hand tap"
+[tools.tap-10-32-plug]  # Tap coverage #10-32 UNF; OSG 1025200
+description = "#10-32 UNF plug hand tap"
 short = "#10-32 tap"
 tap_drill_mm = 4.0386  # #21 (.159), the drill the 10-32 UNF tap is sized on (drill-21).
 # --- Drawing cross-check additions (2026-11-19) -------------------------------
@@ -77,13 +77,13 @@ tap_drill_mm = 4.0386  # #21 (.159), the drill the 10-32 UNF tap is sized on (dr
 # rulings of that day. The comment cites the drawing callout or the inventory
 # record that holds the tool's ownership.
 [tools.drill-51-taper-length]  # MHA-FR-02 #51 DRILL 2X Ø.067 THRU FROM REAM POINT
-description = "#51 (.0670 in) taper-length HSS drill, 2 in flute, 3-3/4 in overall (MSC 63725519)"
+description = "#51 (.0670 in) taper-length HSS drill, 2 in flute, 3-3/4 in overall"
 diameter_mm = 1.7018
 flute_length_mm = 50.8  # Cleveland C08618 / MSC 63725519, 2 in flute
 [tools.number-stamps]  # MHA-FR-01 STAMP "2" 1/8 FIGURE STAMP
 description = "Steel number stamp set, 1/8 in characters"
-[tools.tap-10-32-bottoming-pulley]  # MHA-FR-01 10-32 UNF ↧ 1.81 from the spot face; MHA-FR-02 10-32 UNF ↧ 1.81 from the spot face
-description = "#10-32 UNF bottoming pulley tap, 6 in overall, 4 flutes (Regal 015326AS)"
+[tools.tap-10-32-bottoming-pulley]  # MHA-FR-01 10-32 UNF ↧ 1.81 from the spot face; MHA-FR-02 10-32 UNF ↧ 1.81 from the spot face; Regal 015326AS
+description = "#10-32 UNF bottoming pulley tap, 6 in overall, 4 flutes"
 short = "#10-32 pulley tap"
 tap_drill_mm = 4.0386  # #21 (.159), as tap-10-32-plug
 
@@ -108,11 +108,11 @@ feed_unit = "in/min"
 # through a resist; supplies #3168; the products are the planner's default,
 # confirmed 2026-12-01). Ownership: cad/config/shop-equipment/consumables.toml,
 # same keys.
-[tools.ferric-chloride-mg-415]
-description = "MG Chemicals 415 ferric chloride etchant, ready to use, 945 mL bottle (415-1L)"
+[tools.ferric-chloride-mg-415]  # MG Chemicals 415-1L
+description = "MG Chemicals 415 ferric chloride etchant, ready to use, 945 mL bottle"
 short = "ferric chloride"
-[tools.press-n-peel-blue]
-description = "Techniks Press-n-Peel Blue toner transfer film, 8.5 x 11 in sheets (PNPB20)"
+[tools.press-n-peel-blue]  # Techniks PNPB20
+description = "Techniks Press-n-Peel Blue toner transfer film, 8.5 x 11 in sheets"
 short = "transfer film"
 [tools.packing-tape-clear]
 description = "Clear polypropylene packing tape, 2 in wide"
@@ -157,8 +157,8 @@ description = "Alkyd metal primer"
 # The frame weldments' cross-screw drills ride in an ER16 collet chuck: the
 # drill chuck on its arbor is too long over a frame standing on its long edge
 # (#3891). Ownership: cad/config/shop-equipment/holders.toml, same keys.
-[tools.er16-collet-chuck-r8]
-description = "R8 shank ER16 collet chuck, 1.49 in out of the spindle nose (TMX 8-500-1608)"
+[tools.er16-collet-chuck-r8]  # TMX 8-500-1608
+description = "R8 shank ER16 collet chuck, 1.49 in out of the spindle nose"
 short = "ER16 collet chuck"
 # Its projection from the spindle nose, 1.49 in, is holders.er16-collet-chuck-r8
 # projection_in (cad/config/shop-equipment/holders.toml).
@@ -171,8 +171,8 @@ short = "ER16 5.5 mm collet"
 [tools.er16-collet-wrench]
 description = "ER16 collet wrench, hex nut, 25 mm across flats"
 short = "ER16 wrench"
-[tools.drill-21-extension-6]  # MHA-FR-01 cross-screw tap drills from the ER16 chuck
-description = "#21 (.1590 in) HSS aircraft extension drill, 135° split point, 2-1/8 in flute, 6 in overall (WL Fuller 24100159)"
+[tools.drill-21-extension-6]  # MHA-FR-01 cross-screw tap drills from the ER16 chuck; WL Fuller 24100159
+description = "#21 (.1590 in) HSS aircraft extension drill, 135° split point, 2-1/8 in flute, 6 in overall"
 short = "#21 extension drill, 6 in"  # 6 in overall
 diameter_mm = 4.0386
 flute_length_mm = 53.975
@@ -198,8 +198,8 @@ short = "angle grinder"
 # MHA-FR-02 Setups 3, 11 and 13 name their parallels by set (the 6 in
 # length matters in Setup 11). Ownership: cad/config/shop-equipment/fixtures.toml,
 # same key.
-[tools.parallels-lms-1232]
-description = "Thin parallels, LittleMachineShop 1232: 1/8 in thick, 6 in long, pairs 1/2 to 1-5/8 in high"
+[tools.parallels-lms-1232]  # LittleMachineShop 1232
+description = "Thin parallels: 1/8 in thick, 6 in long, pairs 1/2 to 1-5/8 in high"
 short = "6 in parallels"
 # MHA-FR-02 Setups 17-20 (owner ruling 2026-12-07, option C2), Setups 18
 # and 20's side hold on the crossbar and Setup 14's rail upright. Ownership:
@@ -210,6 +210,6 @@ description = "Outrigger bars, 1 x 2 1018 flat, two 13.25 in, counterbored, dril
 description = "Rail upright, 1 x 2 1018 flat, 7.00 in, two 3/8-16 tapped holes (shop-made)"
 [tools.frame-crossbar-risers]
 description = "Crossbar risers, 1 x 2 1018 flat, two 2.990 in, each drilled 13/32 and tapped 3/8-16 (shop-made)"
-[tools.edge-clamps-mb6]
-description = "Mitee-Bite MB-6 cam-action fixture clamps 10206, 3/8-16"
+[tools.edge-clamps-mb6]  # Mitee-Bite 10206
+description = "Mitee-Bite MB-6 cam-action fixture clamps, 3/8-16"
 short = "MB-6 cam clamp"

@@ -44,7 +44,7 @@
 # follows the AR's tools below (MHA-DT-VN-61's head edge).
 [tools.lathe-ar]
 name = "Warner AR"
-description = "A R Warner AR right-hand turning holder, 3/8 in shank, TCMT/TCGT 21.5x (ISO 1102) screw-on seat (LMS 4132)"
+description = "A R Warner AR right-hand turning holder, 3/8 in shank, TCMT/TCGT 21.5x (ISO 1102) screw-on seat"
 hand = "right"
 inserts = ["TCMT1102", "TCGT1102"]
 
@@ -74,8 +74,7 @@ inserts = ["TCMT1102", "TCGT1102"]
 # tool (common.toml lathe-tool-sharp-nose), not the AR.
 # Gray iron (prechips' gray_iron, iron.toml's settings) takes the HFP insert:
 # the Haas 02-0677 page gives cast iron (K) as HTP15's secondary material.
-[tools.insert-tcgt-21-51-hal]
-name = "Haas 02-0737"
+[tools.insert-tcgt-21-51-hal]  # Haas Tooling 02-0737
 description = "TCGT2151-HAL / TCGT110204-HAL carbide turning insert, HTSU10, polished high-positive aluminium chipbreaker, R1/64 corner"
 iso = "TCGT110204-HAL"
 ansi = "TCGT-21.51"
@@ -83,8 +82,7 @@ grade = "HTSU10"
 coating = "uncoated"
 materials = ["brass", "bronze", "aluminum_6061", "stainless_304"]
 
-[tools.insert-tcmt-21-51-hfp]
-name = "Haas 02-0677"
+[tools.insert-tcmt-21-51-hfp]  # Haas Tooling 02-0677
 description = "TCMT2151-HFP / TCMT110204-HFP carbide turning insert, HTP15, finishing positive chipbreaker, R1/64 corner"
 iso = "TCMT110204-HFP"
 ansi = "TCMT-21.51"
@@ -115,7 +113,7 @@ insert = "insert-tcmt-21-51-hfp"
 # same key. Same seat as the AR's, so the same steel insert.
 [tools.lathe-al]
 name = "Warner AL"
-description = "A R Warner AL left-hand turning holder, 3/8 in shank, TCMT/TCGT 21.5x (ISO 1102) screw-on seat (LMS 4132)"
+description = "A R Warner AL left-hand turning holder, 3/8 in shank, TCMT/TCGT 21.5x (ISO 1102) screw-on seat"
 hand = "left"
 inserts = ["TCMT1102", "TCGT1102"]
 
@@ -140,7 +138,7 @@ short = "parting blade"
 # cad/config/shop-equipment/tools-cutting.toml, same key, with its five
 # holders as members.
 [tools.qctp-axa-lms-2280]
-description = "AXA (series 100) wedge-type quick-change tool post set, LMS 2280: holders No. 1 turning and facing, No. 2 boring, turning and facing, No. 4 heavy-duty boring (5/8 or 3/4 in round shanks), No. 7 parting blade, No. 10 knurling, facing and turning"
+description = "AXA (series 100) wedge-type quick-change tool post set: holders No. 1 turning and facing, No. 2 boring, turning and facing, No. 4 heavy-duty boring (5/8 or 3/4 in round shanks), No. 7 parting blade, No. 10 knurling, facing and turning"
 
 [settings.lathe-ar-1018]
 fluid = "turn"
@@ -396,7 +394,7 @@ fluid = "drill"
 # sweeps by hand to the axis, where the surface speed falls to zero): 600 rpm
 # on steel is 39 ft/min at Ø.250, 1000 rpm on brass 65 ft/min.
 [tools.ball-radius-turner-lms-2569]
-description = "LittleMachineShop 2569 Ball and Radius Turning Tool, Small: convex radii to 3/4 in ball diameter, 3/8 in shank in an AXA No. 1 holder, pre-ground HSS bit"
+description = "Small ball and radius turning tool: convex radii to 3/4 in ball diameter, 3/8 in shank in an AXA No. 1 holder, pre-ground HSS bit"
 short = "ball turner"
 
 [settings.lathe-ball-turner-1018]

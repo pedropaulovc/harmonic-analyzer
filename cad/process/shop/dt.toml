@@ -65,7 +65,7 @@ description = "M (.2950 in) drill, 115-piece index"
 diameter_mm = 7.493
 flute_length_mm = 77.7875  # ASME B94.11M jobber, 3-1/16 in
 [tools.drill-m-taper-length]  # MHA-DT-05 2X Ø.295 (M) DRILL THRU ALL
-description = "M (.2950 in) taper-length HSS drill, 4 in flute, 6-3/8 in overall (Qualtech DWDTLM)"
+description = "M (.2950 in) taper-length HSS drill, 4 in flute, 6-3/8 in overall"
 diameter_mm = 7.493
 flute_length_mm = 101.6  # Qualtech DWDTLM, 4 in flute
 [tools.drill-v]  # Drills V
@@ -88,13 +88,13 @@ flute_length_mm = 38.1  # Shars 404-7303 / ASME B94.2, 1-1/2 in flute
 # reamer of the Shars set)"). Inventory record cad/config/shop-equipment/
 # tools.reamer-4385 (on hand since 2026-12-03).
 [tools.reamer-4385]
-description = ".4385 in HSS chucking reamer (7/16 over, Shars 404-7303 set)"
+description = ".4385 in HSS chucking reamer (7/16 over)"
 short = ".4385 reamer"
 diameter_mm = 11.1379
 flute_length_mm = 44.45  # Shars 404-7303 / ASME B94.2, 1-3/4 in flute (7 in OAL)
 shank_diameter_mm = 9.4742  # ASME B94.2 max reduced shank .3730 in (.3730-.3720 in)
-[tools.tap-1-4-28-plug]  # Tap coverage 1/4-28 UNF
-description = "1/4-28 UNF plug hand tap (OSG 1120408)"
+[tools.tap-1-4-28-plug]  # Tap coverage 1/4-28 UNF; OSG 1120408
+description = "1/4-28 UNF plug hand tap"
 short = "1/4-28 tap"
 [tools.broach-bushing-3-8-a]  # F-broach-bushing
 description = "Broach bushing 3/8 style A collared"
@@ -140,7 +140,7 @@ maker_chip_load_source = "Kodiak Cutting Tools, Micro End Mills - Carbide, uncoa
 # steps 8A-9T: "3/8 GROUND SETTING MANDREL"), so the push is between two
 # pieces of one bar.
 [tools.setting-mandrel-375]  # F-setting-mandrel-375
-description = "3/8 in ground setting mandrel: an offcut of the 3/8 precision-ground bar ordered for MHA-DT-13, long enough to pass both MHA-DT-02 pedestals, sawn ends deburred"
+description = "3/8 in ground setting mandrel: an offcut of the 3/8 precision-ground bar for MHA-DT-13, long enough to pass both MHA-DT-02 pedestals, sawn ends deburred"
 
 # --- MHA-DT-12 cylinder gear (cad/process/dt_cylinder_gear/plan.toml) --------
 # The blank's bore drills and reams at the cone gears' C36000 rows
@@ -196,17 +196,17 @@ fluid = "saw"
 # drawing cross-check of the placeholder plans (2026-11-19) and the owner's
 # rulings of that day. The comment cites the drawing callout or the inventory
 # record that holds the tool's ownership.
-[tools.boring-bars-meda-6045000]  # inventory tools.boring-bars-meda-6045000
-description = "MEDA 6045000 double-ended lathe boring bars for tool bits, 3/8 to 1 in"
+[tools.boring-bars-meda-6045000]  # inventory tools.boring-bars-meda-6045000 (MEDA 6045000)
+description = "Double-ended lathe boring bars for tool bits, 3/8 to 1 in"
 [tools.dt-cone-gear-cutting-arbor]  # MHA-DT-03 TOOTH CUTTING SETUP .002 TIR TO FINISHED BORE
 description = "Shop-made keyed cutting arbor kit for the cone gears: MHA-DT-03-TL-03 arbor, TL-04 backing collars, TL-06 key and arbor nut"
-[tools.dt-cone-gear-round-arbor]  # MHA-DT-03 T024 TOOTH CUTTING SETUP; owner ruling 2026-11-20 (#2356, Option 2)
-description = "Shop-made round cutting arbor kit for T024: MHA-DT-03-TL-07 arbor, TL-08 backing collar and a McMaster 90480A009 #8-32 hex nut"
-[tools.dt-cone-gear-round-arbor-nut]  # inventory fixtures.dt-cone-gear-round-arbor-nut; MHA-DT-03-TL-07's #8-32 thread is accepted on it
-description = "#8-32 UNC hex machine screw nut, 11/32 across flats (McMaster 90480A009), the round arbor kit's nut"
+[tools.dt-cone-gear-round-arbor]  # MHA-DT-03 T024 TOOTH CUTTING SETUP; owner ruling 2026-11-20 (#2356, Option 2); nut McMaster 90480A009
+description = "Shop-made round cutting arbor kit for T024: MHA-DT-03-TL-07 arbor, TL-08 backing collar and a #8-32 hex nut"
+[tools.dt-cone-gear-round-arbor-nut]  # inventory fixtures.dt-cone-gear-round-arbor-nut (McMaster 90480A009); MHA-DT-03-TL-07's #8-32 thread is accepted on it
+description = "#8-32 UNC hex machine screw nut, 11/32 across flats, the round arbor kit's nut"
 short = "#8-32 nut"
-[tools.dt-cone-gear-tl-vn-arbor-nut]  # inventory fixtures.dt-cone-gear-tl-vn-arbor-nut; MHA-DT-03-TL-03's 1/4-28 thread is accepted on it
-description = "1/4-28 UNF grade 5 hex nut, 7/16 across flats (McMaster 95462A505), the keyed arbor kit's nut MHA-DT-03-TL-VN-50"
+[tools.dt-cone-gear-tl-vn-arbor-nut]  # inventory fixtures.dt-cone-gear-tl-vn-arbor-nut (McMaster 95462A505); MHA-DT-03-TL-03's 1/4-28 thread is accepted on it
+description = "1/4-28 UNF grade 5 hex nut, 7/16 across flats, the keyed arbor kit's nut MHA-DT-03-TL-VN-50"
 short = "1/4-28 nut"
 [tools.dt-cone-gear-index-plate]  # MHA-DT-03 tooth indexing
 description = "Shop-made dividing-head index plate MHA-DT-03-TL-01 for the cone gears"
@@ -243,14 +243,14 @@ description = "Swiss-pattern needle file set"
 # 1/4 end mill's plunged hole out to Ø.45, its end leaving the floor flat and
 # its corner inside R.012 MAX.
 [tools.reamer-3740]  # inventory tools.reamer-3740
-description = ".3740 in HSS chucking reamer (3/8 under, Shars 404-7303 set)"
+description = ".3740 in HSS chucking reamer (3/8 under)"
 diameter_mm = 9.4996
 flute_length_mm = 44.45  # Shars 404-7303 / ASME B94.2, 1-3/4 in flute
-[tools.reamers-adjustable-lms-5948]  # inventory tools.reamers-adjustable-lms-5948
-description = "Adjustable reamer set, .250-.375 in, 4 pieces (LMS 5948)"
+[tools.reamers-adjustable-lms-5948]  # inventory tools.reamers-adjustable-lms-5948 (LMS 5948)
+description = "Adjustable reamer set, .250-.375 in, 4 pieces"
 short = "adjustable reamer"
-[tools.slitting-saw-1-032]  # inventory tools.slitting-saw-1-032; hole measured by the owner
-description = "Malco smooth-finish slitting saw, 1 in diameter, .032 in thick, .315 in hole (McMaster 3044A23)"
+[tools.slitting-saw-1-032]  # inventory tools.slitting-saw-1-032 (McMaster 3044A23); hole measured by the owner
+description = "Malco smooth-finish slitting saw, 1 in diameter, .032 in thick, .315 in hole"
 diameter_mm = 25.4
 [tools.steady-rest-pm-1127]  # inventory fixtures.steady-rest-pm-1127
 description = "PM-1127VF-LB steady rest"
@@ -373,12 +373,12 @@ description = "C67500 manganese bronze, round bar, 5/8 in"
 description = "gray cast iron (ASTM A48 class 40), continuous cast, round bar, 1-3/4 in (cast 1/8 in over)"
 [stock.gray-iron-round-1-1-4]
 description = "gray cast iron (ASTM A48 class 40), continuous cast, round bar, 1-1/4 in (cast 1/8 in over)"
-[stock.drill-rod-1-8]
-description = "AISI O1 tool steel drill rod, oil-hardening, annealed, ground, round bar, 1/8 in (McMaster-Carr 8893K148)"
+[stock.drill-rod-1-8]  # McMaster-Carr 8893K148
+description = "AISI O1 tool steel drill rod, oil-hardening, annealed, ground, round bar, 1/8 in"
 [stock.o1-drill-rod-5-32]
 description = "AISI O1 drill rod, precision ground, round bar, 5/32 in"
-[stock.taper-pin-no3-1-3-4]
-description = "12L14 carbon steel, ASME B18.8.2 No. 3 x 1-3/4 in taper pin (McMaster-Carr 98390A254)"
+[stock.taper-pin-no3-1-3-4]  # McMaster-Carr 98390A254
+description = "12L14 carbon steel, ASME B18.8.2 No. 3 x 1-3/4 in taper pin"
 [stock.key-stock-1-16-undersized]
 description = "1008-1045 carbon steel machine key stock, undersized, square bar, 1/16 in"
 
@@ -475,10 +475,10 @@ feed_unit = "in/min"
 # shaft in the shop-made jig on the cross slide. Not owned: to buy or make
 # (cad/config/shop-equipment/, same keys). diameter_mm is each tool's
 # nominal size.
-[tools.drill-chuck-jt33-straight-1-2]
-description = "1/2 in JT33 drill chuck on a 1/2 in straight-shank arbor (HHIP 9999-0013)"
+[tools.drill-chuck-jt33-straight-1-2]  # HHIP 9999-0013
+description = "1/2 in JT33 drill chuck on a 1/2 in straight-shank arbor"
 [tools.spot-drill-carbide-1-8]
-description = "1/8 in 90° solid carbide spotting drill, 2 in overall (Titan TC18708)"
+description = "1/8 in 90° solid carbide spotting drill, 2 in overall"
 short = "1/8 spot drill"
 diameter_mm = 3.175
 flute_length_mm = 6.35  # Titan TC18708, 1/4 in flute
@@ -931,8 +931,8 @@ short = "satin wipe-on poly"
 [tools.sandpaper-320]
 description = "320 grit sandpaper"
 short = "320 paper"
-[tools.clear-lacquer-spray-rustoleum-1906830]
-description = "Rust-Oleum Specialty Lacquer spray, clear gloss (1906830)"
+[tools.clear-lacquer-spray-rustoleum-1906830]  # Rust-Oleum 1906830
+description = "Rust-Oleum Specialty Lacquer spray, clear gloss"
 short = "clear lacquer spray"
 # --- MHA-DT-10 crank pinion (cad/process/dt_crank_pinion/plan.toml) ----------
 # The Ø.3135 bore: the N drill (.302) from the tailstock at lathe.toml's 1018
@@ -950,7 +950,7 @@ fluid = "drill"
 # fixtures.machinists-jack-hhip-3900-0070, on hand: 3-4 in), and the bond's
 # compound (inventory consumables.loctite-638, on hand).
 [tools.machinists-jack-hhip-3900-0070]
-description = "HHIP 3900-0070 machinist's jack, 3-4 in"
+description = "HHIP machinist's jack, 3-4 in"
 short = "jack"
 [tools.loctite-638]
 description = "LOCTITE 638 retaining compound"
@@ -959,7 +959,7 @@ short = "LOCTITE 638"
 # The jack under the drive-pin jig's head in Setup 7 (inventory
 # fixtures.jack-screw-set-hhip-3900-0266, on hand).
 [tools.jack-screw-set-hhip-3900-0266]
-description = "HHIP 3900-0266 Little Giant style jack screw set, 2-1/4 to 3-3/8 in"
+description = "HHIP Little Giant style jack screw set, 2-1/4 to 3-3/8 in"
 short = "jack set"
 # Gray-iron drilling and reaming on the PM-30MV (material "gray-iron",
 # iron.toml): LittleMachineShop "Cutting Speeds" (read live 2026-12-01),

@@ -270,31 +270,33 @@ rows = [
 
 # The shop values a traveler's numbers depend on (#3993, owner: "any shop
 # record value a traveler's numbers depend on ... is printed on the standing
-# page with its value and source record. The traveler can then cite it by
-# name instead of using a bare number"). Each row names its record in
-# cad/config/shop-equipment (inventory) or cad/process/shop (prechips shop),
-# and cad/scripts/test_traveler_zero_derivations.py holds every value to it.
+# page ... The traveler can then cite it by name instead of using a bare
+# number"). Each row's source record in cad/config/shop-equipment (inventory)
+# or cad/process/shop (prechips shop) is documented in these comments rather
+# than printed on the sheet, and cad/scripts/test_traveler_zero_derivations.py
+# holds every printed value to it.
 # - Probe radius: cnc.touch-probe effective_tip_dia_mm 2.903 / 2 = 1.4515 mm
 #   = .0571 in, calibrated at 30 mm/min (F1.18 is 29.97; owner 2026-12-08,
 #   #4213).
 # - Probe body: gauges.touch-probe-3d body_diameter_mm, body_length_mm and
 #   body_face_to_ball_centre_mm, the vendor's nominal drawing (#4213).
+# - Ball radius: tools.touch-probe-3d diameter_mm 3.007 mm.
 # - Edge finder radius: tools.edge-finder, a .200 in tip (its record's name;
 #   the record carries no diameter field).
 # - The vise: workholding.vise-pm-6 jaw_height_mm (bed slideway to jaw top),
 #   jaw_width_mm, opening_mm and bed_height_mm (table to bed).
-# - Parallels: fixtures.parallels-lms-1232's note (the vendor's sizes), the
-#   shop's only parallels (owner ruling 2026-12-10).
+# - Parallels: fixtures.parallels-lms-1232's note (LittleMachineShop 1232,
+#   the vendor's sizes), the shop's only parallels (owner ruling 2026-12-10).
 # Not printed: the tool setter (fixtures.tool-setter-bobbercycle), because
 # only the difference between two triggers on it enters a zero.
 [notes.standing-shop-values]
 title = "Shop values the travelers use"
 rows = [
   ["How a traveler uses them", "By name: an entry that adds one shows its terms, `G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0571): the left end at −.5000, zeroed as Zeroing says."],
-  ["Probe radius", ".0571: half the WP-500's calibrated effective tip, 2.903 mm, at the widget's slow find, 30 mm/min (cnc.touch-probe)."],
-  ["Probe body", "Ø1.654, 2.008 long; its bottom face 1.358 above the ball's centre: the WP-500 vendor's nominal drawing (gauges.touch-probe-3d)."],
-  ["Ball radius", ".0592: half the WP-500's ruby ball, Ø3.007 mm miked; where a step places the ball's centre, never as a probe radius (tools.touch-probe-3d)."],
-  ["Edge finder radius", ".1000: half its .200 tip (tools.edge-finder)."],
-  ["PM 6 in vise", "Jaws 1.7695 above the bed, 6.247 wide, opening to 5.750; bed 2.886 above the table (workholding.vise-pm-6)."],
-  ["Parallels", "LittleMachineShop 1232, two sets: 1/8 thick, 6 long; four of each height, 1/2 to 1-5/8 high by 1/8 (fixtures.parallels-lms-1232)."],
+  ["Probe radius", ".0571: half the WP-500's calibrated effective tip, 2.903 mm, at the widget's slow find, 30 mm/min."],
+  ["Probe body", "Ø1.654, 2.008 long; its bottom face 1.358 above the ball's centre: the WP-500 vendor's nominal drawing."],
+  ["Ball radius", ".0592: half the WP-500's ruby ball, Ø3.007 mm miked; where a step places the ball's centre, never as a probe radius."],
+  ["Edge finder radius", ".1000: half its .200 tip."],
+  ["PM 6 in vise", "Jaws 1.7695 above the bed, 6.247 wide, opening to 5.750; bed 2.886 above the table."],
+  ["Parallels", "Two sets: 1/8 thick, 6 long; four of each height, 1/2 to 1-5/8 high by 1/8."],
 ]

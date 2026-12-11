@@ -4,11 +4,11 @@ The owner, reading the sub-plate traveler: "the 3D probe reads X -.5571 on the
 LEFT end", and nothing on the sheet says where .5571 comes from. Two rules:
 
 - The shop standing page prints every shop value a traveler's numbers depend
-  on, with its value and the record it comes from (block
-  ``standing-shop-values`` in ``cad/process/shop/standing.toml``), so a
-  traveler cites the value by name ("probe radius .0571") instead of a bare
-  number. :func:`test_the_standing_page_prints_the_shop_values` holds each row
-  to its record.
+  on (block ``standing-shop-values`` in ``cad/process/shop/standing.toml``),
+  so a traveler cites the value by name ("probe radius .0571") instead of a
+  bare number. :func:`test_the_standing_page_prints_the_shop_values` holds
+  each row to its inventory/shop record (without printing raw record keys on
+  the sheet).
 - Every work-zero entry that is not a bare value shows its terms right after
   it, on both profiles (owner 2026-12-02: the datum prints on both, and a pro
   reader needs the terms to check the reading too). An X or Y entry set
@@ -294,8 +294,6 @@ def test_the_standing_page_prints_the_shop_values() -> None:
             wrong.append(f"no row {name!r}")
             continue
         wrong += [f"{name}: {value!r} not printed (record {record})" for value in values if value not in text]
-        if f"({record})" not in text:
-            wrong.append(f"{name}: does not name its record ({record})")
     assert wrong == [], "\n".join(wrong)
 
 

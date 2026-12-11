@@ -370,12 +370,12 @@ short = "ER-32 nut spanner"
 # beside the vise, its 3/8 in rod reaching between the jaws against the
 # blank's end. Ownership and source are cad/config/shop-equipment/
 # fixtures, same key.
-[tools.work-stop-hhip-3900-2125]
-description = "HHIP 3900-2125 universal work stop, 3/8 x 10 in rod, bolted to the mill table beside the vise"
+[tools.work-stop-hhip-3900-2125]  # HHIP 3900-2125
+description = "HHIP universal work stop, 3/8 x 10 in rod, bolted to the mill table beside the vise"
 short = "work stop"
 
-[tools.tap-guide-fisher]
-description = "Fisher spring tap guide No. 20 MTG (Shars 313-0073), 1/2 in shank in the 1/2 in R8 collet; its point seats in the tap wrench's centre hole"
+[tools.tap-guide-fisher]  # Shars 313-0073
+description = "Fisher spring tap guide No. 20 MTG, 1/2 in shank in the 1/2 in R8 collet; its point seats in the tap wrench's centre hole"
 short = "tap guide"
 
 # Source: end-bracket.toml and feed-lever.toml; the 2026-11-02 interim
@@ -566,8 +566,8 @@ body_length_mm = 203.2
 # on hand): MHA-MS-01's graduations (ms.toml, its brass setting) and the
 # scribed form line on MHA-DT-37-TL-01 (dt.toml, its O1 setting).
 # diameter_mm is the 1/8 in shank (the bit's body).
-[tools.engravers-esao-30-0-1]
-description = "30° included V engraving bit, 0.1 mm flat tip, 3.175 mm shank, titanium coated (ESAO 3.175*30*0.1)"
+[tools.engravers-esao-30-0-1]  # ESAO 3.175*30*0.1
+description = "30° included V engraving bit, 0.1 mm flat tip, 3.175 mm shank, titanium coated"
 diameter_mm = 3.175
 
 # --- 1/4 in carbide ball end mill (MHA-SM-01 gooseneck, MHA-DT-16 lever) ---
@@ -578,7 +578,7 @@ diameter_mm = 3.175
 # 2026-11-22 (https://www.mcmaster.com/8878A17/): "Length of Cut 3/4"", 2
 # flutes, centre cutting, 30° helix, mill diameter tolerance -0.002 to 0.
 [tools.ball-endmill-carbide-2fl-1-4]
-description = "1/4 in 2-flute uncoated carbide ball end mill, 3/4 in length of cut, 2-1/2 in OAL (McMaster 8878A17)"
+description = "1/4 in 2-flute uncoated carbide ball end mill, 3/4 in length of cut, 2-1/2 in OAL"
 short = "1/4 ball end mill"
 diameter_mm = 6.35
 flute_length_mm = 19.05
@@ -594,8 +594,8 @@ helix_deg = 30
 # on all four; "Length of Cut" 1/2, 1 1/8, 1 3/4 and 1 in. The pages also give
 # the mill diameter tolerance -0.0020 to 0.0000 in. With the helix declared,
 # prechips takes the axial force from it instead of axial_ratio 1.0.
-[tools.endmill-carbide-3fl-1-8]
-description = "1/8 in 3-flute uncoated carbide square end mill, 1-1/2 in OAL (McMaster 88815A18)"
+[tools.endmill-carbide-3fl-1-8]  # McMaster 88815A18
+description = "1/8 in 3-flute uncoated carbide square end mill, 1-1/2 in OAL"
 short = "1/8 end mill"
 diameter_mm = 3.175
 flute_length_mm = 12.7
@@ -605,25 +605,25 @@ helix_deg = 30
 # spoke windows, shop/mg.toml). McMaster 88815A23 page, read live 2026-12-09
 # (https://www.mcmaster.com/88815A23/): Length of Cut 5/8 in, Helix Angle 30°.
 [tools.endmill-carbide-3fl-3-16]
-description = "3/16 in 3-flute uncoated carbide square end mill, 2 in OAL (McMaster 88815A23)"
+description = "3/16 in 3-flute uncoated carbide square end mill, 2 in OAL"
 short = "3/16 end mill"
 diameter_mm = 4.7625
 flute_length_mm = 15.875
 helix_deg = 30
-[tools.endmill-carbide-3fl-1-4]
-description = "1/4 in 3-flute uncoated carbide square end mill, 3 in OAL (McMaster 88815A43)"
+[tools.endmill-carbide-3fl-1-4]  # McMaster 88815A43
+description = "1/4 in 3-flute uncoated carbide square end mill, 3 in OAL"
 short = "1/4 end mill"
 diameter_mm = 6.35
 flute_length_mm = 28.575
 helix_deg = 30
-[tools.endmill-carbide-3fl-3-8]
-description = "3/8 in 3-flute uncoated carbide square end mill, 4 in OAL (McMaster 88815A56)"
+[tools.endmill-carbide-3fl-3-8]  # McMaster 88815A56
+description = "3/8 in 3-flute uncoated carbide square end mill, 4 in OAL"
 short = "3/8 end mill"
 diameter_mm = 9.525
 flute_length_mm = 44.45
 helix_deg = 30
-[tools.endmill-carbide-3fl-1-2]
-description = "1/2 in 3-flute uncoated carbide square end mill, 3 in OAL (McMaster 88815A45)"
+[tools.endmill-carbide-3fl-1-2]  # McMaster 88815A45
+description = "1/2 in 3-flute uncoated carbide square end mill, 3 in OAL"
 short = "1/2 end mill"
 diameter_mm = 12.7
 flute_length_mm = 25.4
@@ -637,7 +637,7 @@ helix_deg = 30
 # (tan 37° = .754 against tan 35° = .700) keeps prechips' deflection estimate
 # on the safe side (#4073).
 [tools.endmill-ferrous-1-2-var-4fl]
-description = "1/2 in 4-flute variable-pitch AlCrN carbide end mill, 1-1/4 in LOC, 3 in OAL (Haas Tooling 03-0060)"
+description = "1/2 in 4-flute variable-pitch AlCrN carbide end mill, 1-1/4 in LOC, 3 in OAL"
 short = "1/2 end mill"
 diameter_mm = 12.7
 flute_length_mm = 31.75
@@ -649,7 +649,7 @@ helix_deg = 37
 # The long reach of the amplitude bar's end trims and the magnifying
 # bracket's neck. No helix_deg: variable pitch.
 [tools.endmill-ferrous-1-2-var-5fl-long]
-description = "1/2 in 5-flute variable-pitch AlTiN carbide end mill, 2 in LOC, 4 in OAL (Haas Tooling 03-0074)"
+description = "1/2 in 5-flute variable-pitch AlTiN carbide end mill, 2 in LOC, 4 in OAL"
 short = "1/2 long end mill"
 diameter_mm = 12.7
 flute_length_mm = 50.8
@@ -1014,20 +1014,20 @@ flute_length_mm = 22.225  # Shars 404-7303 / ASME B94.2, 7/8 in flute
 [tools.tap-0-80-bottoming]  # F-tap-bottoming-0-80; Tap coverage #0-80 UNF
 description = "Bottoming hand tap #0-80 UNF, HSS"
 short = "#0-80 bottoming tap"
-[tools.tap-0-80-plug]  # Tap coverage #0-80 UNF
-description = "#0-80 UNF plug hand tap (OSG 1000100)"
+[tools.tap-0-80-plug]  # Tap coverage #0-80 UNF; OSG 1000100
+description = "#0-80 UNF plug hand tap"
 short = "#0-80 tap"
 # The 3/64 (.0469) tap drill MHA-PD-26 prints for it (pd_feed_rack_spec
 # TAP_DRILL_MM; cad.tap_1_dia), nominal × 25.4 (tools.drill-3-64).
 tap_drill_mm = 1.190625
-[tools.tap-10-24-plug]  # Tap coverage #10-24 UNC
-description = "#10-24 UNC plug hand tap (OSG 1024901)"
+[tools.tap-10-24-plug]  # Tap coverage #10-24 UNC; OSG 1024901
+description = "#10-24 UNC plug hand tap"
 short = "#10-24 tap"
-[tools.tap-2-56-bottoming]  # Tap coverage #2-56 UNC
-description = "#2-56 UNC bottoming hand tap (OSG 1011108)"
+[tools.tap-2-56-bottoming]  # Tap coverage #2-56 UNC; OSG 1011108
+description = "#2-56 UNC bottoming hand tap"
 short = "#2-56 bottoming tap"
-[tools.tap-2-56-plug]  # Tap coverage #2-56 UNC
-description = "#2-56 UNC plug hand tap (OSG 1011008)"
+[tools.tap-2-56-plug]  # Tap coverage #2-56 UNC; OSG 1011008
+description = "#2-56 UNC plug hand tap"
 short = "#2-56 tap"
 [tools.tap-4-40-bottoming]  # F-tap-bottoming-4-40; Tap coverage #4-40 UNC
 description = "Bottoming hand tap #4-40 UNC, HSS"
@@ -1053,10 +1053,10 @@ description = "7/8 stub arbor, 3/4 straight shank"
 description = "48DP 20PA involute gear cutters #1 to #8"
 [tools.depth-micrometer]  # F-depth-micrometer
 description = "Depth micrometer, inch"
-[tools.pin-gauges]  # A1-pin-set-011-060, A1-pin-set-061-250, A1-pin-set-251-500; ownership: inventory gauges.pin-gauges (minus half: gauges.pin-gauges-minus)
-description = "Pin gauge sets .011-.500 in by .001, class ZZ, minus (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500) and plus"
-[tools.pin-gauges-minus]  # the minus boxes of A1-pin-set-011-060, -061-250 and -251-500; ownership: inventory gauges.pin-gauges-minus
-description = "Pin gauge sets .011-.500 in by .001, class ZZ minus (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500)"
+[tools.pin-gauges]  # A1-pin-set-011-060, A1-pin-set-061-250, A1-pin-set-251-500 (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500); ownership: inventory gauges.pin-gauges (minus half: gauges.pin-gauges-minus)
+description = "Pin gauge sets .011-.500 in by .001, class ZZ, minus and plus"
+[tools.pin-gauges-minus]  # the minus boxes of A1-pin-set-011-060, -061-250 and -251-500 (Shars 303-4501M0; Haas Tooling 09-0101, 09-0116); ownership: inventory gauges.pin-gauges-minus
+description = "Pin gauge sets .011-.500 in by .001, class ZZ minus"
 short = "minus pin gauges"
 # Generic 0-90 deg (4x90 deg) digital angle gauge (cad/config/shop-equipment/
 # gauges.toml gauges.digital-angle-gauge, on hand; kind stays there): 0-90 deg
@@ -1074,7 +1074,7 @@ resolution_deg = 0.01
 range_deg = [0.0, 180.0]
 resolution_deg = 1.0
 [tools.protractor]  # F-protractor
-description = "PEC rectangular-head protractor (LMS 2748)"
+description = "PEC rectangular-head protractor"
 short = "protractor"
 [tools.arbor-press]  # F-arbor-press
 description = "Arbor press, 1 ton"
@@ -1086,13 +1086,13 @@ short = "centre punch"
 description = "Nicholson 10 in mill second-cut file"
 [tools.india-stone-ib8]  # F-stone-norton-IB8
 description = "Norton IB8 India combination stone"
-[tools.sharpening-stone-two-grit]  # inventory tools.sharpening-stone-two-grit (on hand); tool audit 2026-11-23 level 0: the owned stone stands in for the India stone
-description = "Aluminium oxide two-grit sharpening stone, 6 x 2 x 1 in, 100 and 320 grit (McMaster-Carr 4506A2)"
+[tools.sharpening-stone-two-grit]  # inventory tools.sharpening-stone-two-grit (on hand; McMaster-Carr 4506A2); tool audit 2026-11-23 level 0: the owned stone stands in for the India stone
+description = "Aluminium oxide two-grit sharpening stone, 6 x 2 x 1 in, 100 and 320 grit"
 short = "sharpening stone"
 [tools.heat-gun]  # inventory tools.heat-gun
 description = "Heat gun"
-[tools.steel-rule-48]  # F-steel-rule-48
-description = "Steel rule, 48 in, finest graduation 1/64 in (Insize 7110-1200)"
+[tools.steel-rule-48]  # F-steel-rule-48; Insize 7110-1200
+description = "Steel rule, 48 in, finest graduation 1/64 in"
 short = "steel rule"
 # Tool audit 2026-11-23 (row transfer-punches): the fractional set only; a
 # number-size hole is spotted through with the same-number drill from the
@@ -1106,14 +1106,14 @@ short = "1-2-3 block"
 description = "V-blocks, two, 1.5 x 2 in, with two clamps"
 # Table hold-downs, named so a plan's Tools table shows the make and reach
 # (MHA-FR-02 traveler review, 2026-12-05); ownership in the inventory.
-[tools.clamping-kit-lms-1268]  # inventory fixtures.clamping-kit-lms-1268
-description = "Step clamps, LittleMachineShop 1268 clamping kit: 3/8-16 studs, step blocks, T-slot nuts, 1/2 in T-slot"
+[tools.clamping-kit-lms-1268]  # inventory fixtures.clamping-kit-lms-1268 (LittleMachineShop 1268)
+description = "Step clamp kit: 3/8-16 studs, step blocks, T-slot nuts, 1/2 in T-slot"
 short = "step clamps"
-[tools.screw-jacks-hhip-3901-0076]  # inventory fixtures.screw-jacks-hhip-3901-0076
-description = "Adjustable screw jacks, HHIP 3901-0076, two, 23-30 mm"
+[tools.screw-jacks-hhip-3901-0076]  # inventory fixtures.screw-jacks-hhip-3901-0076 (HHIP 3901-0076)
+description = "HHIP adjustable screw jacks, two, 23-30 mm"
 short = "screw jacks"
-[tools.straightedge-24]  # inventory tools.straightedge-24; MHA-FR-02 weld-table flatness under the frame (.010 gap over about 18 × 11)
-description = "Straightedge, 24 in, hardened steel, ground and lapped, accuracy .001 in (iGaging 36-024-KS)"
+[tools.straightedge-24]  # inventory tools.straightedge-24 (iGaging 36-024-KS); MHA-FR-02 weld-table flatness under the frame (.010 gap over about 18 × 11)
+description = "Straightedge, 24 in, hardened steel, ground and lapped, accuracy .001 in"
 short = "straightedge"
 
 # --- Drawing cross-check additions (2026-11-19) -------------------------------
@@ -1127,7 +1127,7 @@ description = "Carbide 60° centre drills, trade sizes 1, 3 and 6"
 # read live 2026-11-21: Length of Cut 1/8 in, 2 straight flutes; with the
 # 1/4 in mill diameter the 45° cone runs to a point.
 [tools.chamfer-mill-carbide-1-4-90]  # inventory tools.chamfer-mill-carbide-1-4-90
-description = "Carbide 1/4 in 90° chamfering end mill, 2-flute (McMaster 3073A46)"
+description = "Carbide 1/4 in 90° chamfering end mill, 2-flute"
 short = "chamfer mill"
 diameter_mm = 6.35
 flute_length_mm = 3.175
@@ -1147,7 +1147,7 @@ flute_length_mm = 3.175
 # RotoDrive countersink in SP1007; p.27's blade table, row RD16.5 / BC1651:
 # range 1-16.5 mm, angle 90°. MHA-PD-19 chamfers K's mouth with it.
 [tools.deburring-set]  # inventory tools.deburring-set (McMaster 4289A78 = Noga SP1007); MHA-MS-03 and MHA-PD-27 edges and hole mouths; MHA-PD-19 K chamfer (RD16.5)
-description = "7-piece deburring scraper and countersink set, Noga SP1007 (McMaster 4289A78), with the RD16.5 RotoDrive 90° countersink, 1-16.5 mm"
+description = "7-piece deburring scraper and countersink set, Noga SP1007, with the RD16.5 RotoDrive 90° countersink, 1-16.5 mm"
 short = "deburring set"
 # The 10x measuring loupe (inventory tools-hand.toml tools.loupe-10x-reticle,
 # owner 2026-11-30; its reticle in .1 mm divisions): MHA-DT-37-TL-01 compares
@@ -1165,17 +1165,17 @@ description = "10x measuring loupe with reticle"
 # listing gives no smallest hole, so the plans keep hole mouths on the
 # deburring set.
 [tools.air-chamfer-tool]  # inventory tools.air-chamfer-tool (AMTOVL AVL055)
-description = "AMTOVL mini air chamfer tool (AVL055): 45° chamfer, C0.1–1.5 mm (.004–.059 in), 30,000 rpm, 1/4 in air inlet at 90 psi; its included C inserts cut aluminium and brass"
+description = "AMTOVL mini air chamfer tool: 45° chamfer, C0.1–1.5 mm (.004–.059 in), 30,000 rpm, 1/4 in air inlet at 90 psi; its included C inserts cut aluminium and brass"
 short = "air chamfer tool"
 [tools.air-chamfer-inserts-steel]  # inventory tools.air-chamfer-inserts-steel (Travers 85-100-701)
-description = "Carbide triangular C-angle inserts for steel, TTC A100 (Travers 85-100-701, 4), for the mini air chamfer tool"
+description = "Carbide triangular C-angle inserts for steel, TTC A100, for the mini air chamfer tool"
 short = "steel inserts"
-[tools.die-stock-13-16]  # inventory holders.die-stock-13-16
-description = "Die stock for 13/16 in round dies (Drillco 3000DS1)"
-[tools.dies-zoro-wb7365521946]  # inventory tools.dies-zoro-wb7365521946
-description = "Round adjustable split dies, HSS, 13/16 in OD: #0-80 UNF and #4-40 UNC (Drill America DWTH1316-080, -440)"
+[tools.die-stock-13-16]  # inventory holders.die-stock-13-16 (Drillco 3000DS1)
+description = "Die stock for 13/16 in round dies"
+[tools.dies-zoro-wb7365521946]  # inventory tools.dies-zoro-wb7365521946 (Drill America DWTH1316-080, -440)
+description = "Round adjustable split dies, HSS, 13/16 in OD: #0-80 UNF and #4-40 UNC"
 [tools.endmill-hss-2fl-1-4]  # inventory tools.endmill-hss-2fl-1-4; MHA-DT-16 and the MHA-PD-16 pilot's and head pocket's flat floors (#2425, #3741)
-description = "1/4 in HSS 2-flute square end mill, 5/8 in LOC (McMaster 3051A51)"
+description = "1/4 in HSS 2-flute square end mill, 5/8 in LOC"
 short = "1/4 end mill"
 diameter_mm = 6.35
 flute_length_mm = 15.875  # McMaster 3051A51, 5/8 in LOC
@@ -1198,8 +1198,8 @@ short = "feeler gauges"
 [tools.calipers]  # inventory gauges.calipers
 description = "Calipers, 6 in, reading .0005 in, with depth rod"
 short = "calipers"
-[tools.micrometers]  # inventory gauges.micrometers
-description = "Outside micrometers, 0-1, 1-2 and 2-3 in, reading .0001 in (LittleMachineShop)"
+[tools.micrometers]  # inventory gauges.micrometers (LittleMachineShop)
+description = "Outside micrometers, 0-1, 1-2 and 2-3 in, reading .0001 in"
 short = "micrometers"
 
 # The mill's zeroing probe (#3867): inventory gauges.touch-probe-3d (wiring)
@@ -1215,8 +1215,8 @@ diameter_mm = 3.007
 short = "3D probe"
 [tools.gauge-blocks-mitutoyo]  # inventory gauges.gauge-blocks-mitutoyo
 description = "Mitutoyo 81-piece inch gauge block set, shop grade"
-[tools.surface-plate]  # inventory gauges.surface-plate; MHA-PD-24's length filed to ±.001 on it
-description = "Granite surface plate, 12 x 18 in (Grizzly G9651)"
+[tools.surface-plate]  # inventory gauges.surface-plate (Grizzly G9651); MHA-PD-24's length filed to ±.001 on it
+description = "Granite surface plate, 12 x 18 in"
 short = "surface plate"
 [tools.grooving-tool-020]  # MHA-MG-04 thread relief, corners R.008 max.; MHA-MG-07 thread relief, corners R.008 max.
 description = "HSS lathe grooving bit, .020 in wide or less, corners R.008 max."
@@ -1240,7 +1240,7 @@ flute_length_mm = 12.7  # McMaster 8803A139 (Alvord-Polk) / ASME B94.2, 1/2 in f
 [gauges.radius-gauges]
 sizes_mm = [0.79375, 1.190625, 1.5875, 1.984375, 2.38125, 2.778125, 3.175, 3.571875, 3.96875, 4.365625, 4.7625, 5.159375, 5.55625, 5.953125, 6.35]
 [tools.radius-gauges]  # inventory gauges.radius-gauges (on hand since 2026-12-03); MHA-PD-23 R.18 head dome
-description = "Haas Tooling 09-0241 radius gauge set, 1/32-1/4 in by 64ths, 15 convex and 15 concave leaves"
+description = "Radius gauge set, 1/32-1/4 in by 64ths, 15 convex and 15 concave leaves"
 short = "radius gauges"
 # Starrett 167 individual decimal radius gauges, .060 and .080 in (cad/config/
 # shop-equipment/ gauges.radius-gages-starrett-167-060-080): 1.524 and 2.032 mm.
@@ -1270,8 +1270,8 @@ short = "combination square"
 [tools.telescoping-gauges-starrett-s579gz]  # inventory gauges.telescoping-gauges-starrett-s579gz
 description = "Starrett S579Gz telescoping bore gauge set, 4 pieces"
 short = "telescoping gauges"
-[tools.threading-bits-lms-6685]  # MHA-DT-03-TL-03 1/4-28 UNF single-pointed (owner 2026-11-19); MHA-PD-08 1/4-20 UNC single-pointed (owner ruling 2026-11-29, #3902); MHA-MG-03 1/4-20 UNC single-pointed (owner 2026-11-19); MHA-DT-03-TL-07 #8-32 UNC single-pointed (drawing callout 2026-11-20, #2356)
-description = "5/16 in HSS threading tool bit, set of two (LMS 6685)"
+[tools.threading-bits-lms-6685]  # LMS 6685; MHA-DT-03-TL-03 1/4-28 UNF single-pointed (owner 2026-11-19); MHA-PD-08 1/4-20 UNC single-pointed (owner ruling 2026-11-29, #3902); MHA-MG-03 1/4-20 UNC single-pointed (owner 2026-11-19); MHA-DT-03-TL-07 #8-32 UNC single-pointed (drawing callout 2026-11-20, #2356)
+description = "5/16 in HSS threading tool bit, set of two"
 short = "threading bit"
 
 # --- Parts bonded to a plate on the CNC (ch, ms, dt, pd) ----------------------
@@ -1330,8 +1330,8 @@ short = "aviation snips"
 # The 220 sanding roll: MHA-SM-01's polish and MHA-CH-06's scuff before
 # blackening, moved here from sm.toml. Ownership: cad/config/shop-equipment/
 # consumables.toml, same key (on hand).
-[tools.sanding-roll-220]
-description = "Sanding roll, 2 in wide, 220 grit (McMaster 4687A223)"
+[tools.sanding-roll-220]  # McMaster 4687A223
+description = "Sanding roll, 2 in wide, 220 grit"
 short = "220 sanding roll"
 
 # The sheet parts' outline cutter, moved here from pd.toml: the MHA-PD-03
@@ -1349,7 +1349,7 @@ short = "220 sanding roll"
 # tools-special-cutters.toml, same key. diameter_mm and flute_length_mm: its
 # .0620 and .1860 × 25.4.
 [tools.endmill-carbide-3fl-1-16-downcut]
-description = "1/16 in (.0620) 3-flute carbide downcut square end mill, .186 length of cut, 1/8 shank (Harvey Tool 896262)"
+description = "1/16 in (.0620) 3-flute carbide downcut square end mill, .186 length of cut, 1/8 shank"
 short = "1/16 end mill"
 diameter_mm = 1.5748
 flute_length_mm = 4.7244
@@ -1426,13 +1426,13 @@ short = "hacksaw"
 # same key; the vise: cad/config/shop-equipment/fixtures.toml
 # fixtures.bench-vise-irwin-6.
 [tools.soft-jaws-aluminium-6]
-description = "Magnetic aluminium soft jaws for the 6 in bench vise, PONY 29162 6 in V-groove, pair"
+description = "Magnetic aluminium soft jaws for the 6 in bench vise, 6 in V-groove, pair"
 
 # The 4 in angle plate: MHA-FR-01 on edge and MHA-FR-02's rail upright (fr),
 # and the MHA-MG-01 bracket
 # upright (mg). Ownership: cad/config/shop-equipment/ fixtures.angle-plate-4.
 [tools.angle-plate-4]  # F-angle-plate-LMS-5386
-description = "Angle plate 4x4x4 webbed end (LMS 5386)"
+description = "Angle plate 4x4x4 webbed end"
 
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so
@@ -1489,8 +1489,8 @@ description = "C36000 free-machining brass (360-H02, extruded), round bar, 7/8 i
 description = "Drill rod (O1 or W1 tool steel, annealed, ground), round bar, 1/16 in"
 # Moved here from pn.toml (2026-12-01): shared by pn_pen_hanger (MHA-PN-02, its
 # U-guide strip) and fr_nameplate (MHA-FR-04, its 2.20 in strip).
-[stock.c260-sheet-063-6x6]
-description = "C26000 ultra-formable brass sheet, .063 x 6 x 6 in (McMaster-Carr 8956K455)"
+[stock.c260-sheet-063-6x6]  # McMaster-Carr 8956K455
+description = "C26000 ultra-formable brass sheet, .063 x 6 x 6 in"
 
 # --- Records two families' plans name (moved here from a family file) ---
 # Acetone: the FR etch supplies' degreaser and MHA-SM-03's bond prep.
