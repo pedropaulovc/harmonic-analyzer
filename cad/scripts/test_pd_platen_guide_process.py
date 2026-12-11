@@ -160,6 +160,9 @@ def test_the_height_is_faced_last_on_the_stacks_its_holes_would_not_clear(ctx) -
         ("stack_exit_clear_mm", 0.56, "stack_exit_clear_mm"),
         ("height_grip_mm", 6.5, "height_grip_mm"),
         ("height_jaw_clear_mm", 0.6, "height_jaw_clear_mm"),
+        # The shim band the traveler prints: 26 ga's .0159 is not its floor.
+        ("shim_thickness_min_mm", 0.4039, "shim_thickness_min_mm"),
+        ("shim_thickness_max_mm", 0.9, "shim_thickness_max_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -172,10 +175,12 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
 @pytest.mark.parametrize(
     ("stack_in", "detail"),
     [
-        # Setups 2-6's 1-1/2 in parallels: the last level .0205 over the jaw tops.
+        # The bare 1-1/2 in parallels: the last level .0205 over the jaw tops.
         (1.5, "jaw-clearance floor"),
-        # The set's 1/64 step above 1 17/32 in: the jaws grip under 6 mm.
-        (1 + 35 / 64, "vise_grip_min_mm"),
+        # The 1-1/2 in parallels under the thinnest owned shim, 26 ga (.0159).
+        (1.5 + 0.0159, "jaw-clearance floor"),
+        # The sets' next height, 1-5/8 in: the jaws grip under 6 mm.
+        (1.625, "vise_grip_min_mm"),
     ],
 )
 def test_the_height_stacks_clear_the_jaw_floor_and_still_grip(stack_in, detail) -> None:

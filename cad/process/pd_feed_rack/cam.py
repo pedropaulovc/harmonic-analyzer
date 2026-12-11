@@ -17,7 +17,7 @@ approach, safe and clearance heights and the vise jaws' depth (keep-out
 shapes only).
 
 Route (``plan.toml``): a piece of the bought SDP/SI A 1B12-Y324 brass rack,
-sawn by hand. Setup 2, teeth up on one parallel stack against the fixed
+sawn by hand. Setup 2, teeth up on one 1-1/2 in parallel against the fixed
 jaw: pd-feed-rack-01-left mills the left end with the cutter's side, that end .30 in past
 the jaws; re-gripped with the right end .30 in past them, X0 is touched
 again on the milled left end and pd-feed-rack-02-right mills the right end to the length.
@@ -102,9 +102,9 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallel's length (6 in, shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # The .200 in edge finder's radius (tools.edge-finder): holds A and B's rod
 # touches, the finder's tip over the crests (the end touches are the probe's).
 FINDER_R_MM = 0.1 * IN
@@ -421,7 +421,7 @@ def context(
         )
     probe_r = p["probe_radius_mm"]
 
-    # Holding: one stack of the parallels against the fixed jaw under the
+    # Holding: one parallel against the fixed jaw under the
     # strip (two 1/8 in parallels side by side would not fit a 3/16 strip),
     # the whole section inside the jaws, teeth up and teeth down alike.
     jaw_h, riser, t = (
@@ -732,10 +732,10 @@ def context(
         }
     }
 
-    # Keep-outs. pd-feed-rack-01-left, pd-feed-rack-02-right: the jaws over the piece, the stack under it
+    # Keep-outs. pd-feed-rack-01-left, pd-feed-rack-02-right: the jaws over the piece, the parallel under it
     # against the fixed jaw, centred on the jaws; the moving jaw at the
     # narrowest strip. pd-feed-rack-03-spot to pd-feed-rack-05-tap run at each of the four holes, so their
-    # shapes are the jaws and the stack seen from every hole's zero.
+    # shapes are the jaws and the parallel seen from every hole's zero.
     def end_keep(jaw_left: float) -> list[dict[str, Any]]:
         jaw_x = (jaw_left, jaw_left + jaw_w)
         mid = jaw_left + jaw_w / 2
@@ -743,7 +743,7 @@ def context(
             _box("moving jaw", jaw_x, (-h_min - JAW_DEPTH_MM, -h_min), jaw_top),
             _box("fixed jaw", jaw_x, (0.0, JAW_DEPTH_MM), jaw_top),
             _box(
-                "stack",
+                "parallel",
                 (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2),
                 (-t, 0.0),
                 -h_min,
@@ -766,7 +766,7 @@ def context(
             ),
             _box(f"fixed jaw {k}", span, (back, back + JAW_DEPTH_MM), jaw_top),
             _box(
-                f"stack {k}",
+                f"parallel {k}",
                 (centre - PARALLEL_LENGTH_MM / 2, centre + PARALLEL_LENGTH_MM / 2),
                 (back - t, back),
                 -h_min,
