@@ -598,6 +598,6 @@ sizing = "other"
 instruction = "Take the burr off the thread's start and end B's chamfer; leave the tip and the rod untouched."
 
 [[setups.operations]]
-instruction = "Finger-thread end B full length into bracket MHA-MG-01, slide clamp MHA-MG-02 along the plain rod, and inspect the screw seat near the tip under light. Wipe clean and dry (FINISH: machined) and bag with its number."
+instruction = "Finger-thread end B full length into bracket MHA-MG-01, slide clamp MHA-MG-02 along the plain rod, and inspect the screw seat near the tip under light. Wipe clean and dry, and bag with its number."
 inspection = "MHA-MG-01 threads freely without shake (tight: re-deburr thread start and retry). MHA-MG-02 slides without catching; screw seat free of burrs/dents/scratches (Ra 125). Shake, torn thread, catch, or marked seat: scrap."
 gauge_checks = "other"

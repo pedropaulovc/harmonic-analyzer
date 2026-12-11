@@ -623,6 +623,6 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Hole row height from T: .196 pin in clamp hole 1, calipers from T over pin less .098. Then wipe faces and holes with {{fluid.finish}} against rust (finish: {{cad.finish}}) and tag {{cad.drawing_number}}."
+instruction = "Hole row height from T: .196 pin in clamp hole 1, calipers from T over pin less .098. Then wipe faces and holes with {{fluid.finish}} against rust and tag {{cad.drawing_number}}."
 inspection = "{{cad.clamp_hole_1_height_min_in:.3dot}}–{{cad.clamp_hole_1_height_max_in:.3dot}} from T. Outside: scrap and remake from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clamp_hole_1_height_band_mm}}" }]

@@ -48,6 +48,6 @@
   <text class="label" x="254.0" y="284">thread {{cad.thread_length_min_in:.2dot}}–{{cad.thread_length_max_in:.2dot}} from Z0, cut toward the chuck</text>
   <line class="leader" x1="580.0" y1="173.0" x2="560.0" y2="150"/>
   <text class="label" x="520.0" y="146">pilot Ø{{process.pilot_dia_in:.2dot}}</text>
-  <text class="label" x="270" y="312">LMS 6685 5/16 bit, its point at</text>
+  <text class="label" x="270" y="312">5/16 threading bit, its point at</text>
   <text class="label" x="270" y="328">Z+{{process.thread_start_z_in:.2dot}} in air over the pilot</text>
 </svg>

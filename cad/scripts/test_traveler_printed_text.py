@@ -66,7 +66,7 @@ from collections.abc import Iterator
 import pytest
 
 import _process_plans
-from printed_text import OWNER, PROVENANCE, STANDING_REPEATS, bare_hand, findings
+from printed_text import BUILD_METADATA, OWNER, PROVENANCE, STANDING_REPEATS, VENDOR_SKU, bare_hand, findings
 
 # Fields that hold a key or a path, never printed text.
 IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad", "uses", "fluid"})
@@ -179,9 +179,19 @@ def shop_printed() -> Iterator[tuple[str, str]]:
     shop = _process_plans.load_shop()
     yield from printed(shop["standing"], "standing")
     yield from printed(shop["notes"], "notes")
-    for key, record in shop["tools"].items():
-        if isinstance(record.get("description"), str):
-            yield f"tools.{key}.description", record["description"]
+    for section in ("tools", "stock"):
+        for key, record in shop.get(section, {}).items():
+            if not isinstance(record, dict):
+                continue
+            for field in ("name", "short", "description"):
+                if isinstance(record.get(field), str):
+                    yield f"{section}.{key}.{field}", record[field]
+            for part in ("holder", "insert"):
+                sub = record.get(part)
+                if isinstance(sub, dict):
+                    for field in ("name", "short", "description"):
+                        if isinstance(sub.get(field), str):
+                            yield f"{section}.{key}.{part}.{field}", sub[field]
 
 
 def _found(pattern: re.Pattern[str], texts: Iterator[tuple[str, str]]) -> list[str]:
@@ -196,6 +206,25 @@ def _found(pattern: re.Pattern[str], texts: Iterator[tuple[str, str]]) -> list[s
 def test_a_traveler_prints_no_provenance(stem: str) -> None:
     found = _found(PROVENANCE, printed(plan(stem), stem))
     assert not found, "printed provenance (keep it in a TOML comment or a cite):\n" + "\n".join(found)
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_a_traveler_prints_no_build_metadata(stem: str) -> None:
+    found = _found(BUILD_METADATA, printed(plan(stem), stem))
+    assert not found, "printed build/repo/audit metadata (keep it in TOML comments):\n" + "\n".join(found)
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_a_traveler_prints_no_vendor_skus_outside_stock(stem: str) -> None:
+    # Rule T1 allows supplier/SKU in arriving stock/material when stock
+    # condition or blank geometry depends on it (e.g. bought sprocket blanks).
+    texts = (
+        (where, text)
+        for where, text in printed(plan(stem), stem)
+        if where not in {f"{stem}.stock", f"{stem}.material"}
+    )
+    found = _found(VENDOR_SKU, texts)
+    assert not found, "printed distributor catalog SKU (keep it in TOML comments):\n" + "\n".join(found)
 
 
 @pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
@@ -223,10 +252,18 @@ def test_no_step_re_words_the_standing_page(stem: str) -> None:
 
 def test_each_standing_repeat_names_a_standing_row() -> None:
     shop = _process_plans.load_shop()
-    labels = [label for key in shop["standing"]["notes"] for label, _ in shop["notes"][key]["rows"]]
+    headings = [
+        heading
+        for key in shop["standing"]["notes"]
+        for heading in (
+            [shop["notes"][key].get("title", "")]
+            + [label for label, _ in shop["notes"][key].get("rows", [])]
+        )
+        if heading
+    ]
     for _, row in STANDING_REPEATS:
         name = row.partition(" (")[0]
-        assert any(label.startswith(name) for label in labels), row
+        assert any(heading.startswith(name) for heading in headings), row
 
 
 @pytest.mark.parametrize(
@@ -250,6 +287,9 @@ def test_each_standing_repeat_names_a_standing_row() -> None:
         "`G10 L20 P1 Y-.0549` (the ball's centre stops its radius short of Y0)",
         "3D probe in, spindle off, its ball level with the shaft's axis.",
         "3D probe, spindle off: touch the fixed jaw's face.",
+        "PM-30MV CNC (FluidNC, CNCjs)",
+        "The file starts with an `M6` for T1.",
+        "Every file starts with an M6.",
     ],
 )
 def test_a_standing_repeat_is_caught(text: str) -> None:
@@ -301,8 +341,64 @@ def test_the_standing_page_says_chatter_once_and_the_footnote_points_to_it() -> 
 
 
 def test_the_shop_prints_no_provenance_and_no_owner() -> None:
-    found = _found(PROVENANCE, shop_printed()) + _found(OWNER, shop_printed())
+    found = (
+        _found(PROVENANCE, shop_printed())
+        + _found(OWNER, shop_printed())
+        + _found(BUILD_METADATA, shop_printed())
+        + _found(VENDOR_SKU, shop_printed())
+    )
     assert not found, "\n".join(found)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Program ch-fulcrum-keeper-01-far (`cam:ch_fulcrum_keeper`).",
+        "Edit plan.toml and run prechips:pd_latch_hook via doit.",
+        "R8 stepped saw arbor (owned): 1 in arbor",
+        "the owned 1/2 x 6 in bar",
+        "0.0549 in (tools.touch-probe-3d)",
+        "1018 bar (stock.1018-flat-3x8) in holders.er32-r8",
+        "1018 CF (the drawing's MATERIAL: Plain Carbon Steel)",
+        "1018 CF (the part's spec: 1018)",
+        "DXF in the release bundle's pdf folder beside the drawing",
+        "Not gauged, the program's interpolated path: profile.",
+        "Program posted for 1/4 in end mill.",
+        "Finish (drawing: bright machined, oiled): wipe clean.",
+        "Wipe clean (FINISH: bright machined, oiled).",
+    ],
+)
+def test_build_metadata_is_caught(text: str) -> None:
+    assert BUILD_METADATA.search(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "1/8 in 3-flute carbide end mill (McMaster 88815A18)",
+        "HSS 4-flute end mill from the LMS 6784 set",
+        "Fisher tap guide (Shars 313-0073)",
+        "1/4 in drill (Haas Tooling 03-0060)",
+        "1018 bar (OnlineMetals 4807)",
+        "1/4-28 screw (MSC 40923906)",
+    ],
+)
+def test_vendor_sku_is_caught(text: str) -> None:
+    assert VENDOR_SKU.search(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "PM-30MV CNC",
+        "Program ch-fulcrum-keeper-01-far; it loads no tool.",
+        "ScotchBlue 2090 painter's tape and Loctite 638",
+        "Mitee-Bite Pitbull 26000 edge clamp",
+        "Fisher spring tap guide No. 20 MTG",
+    ],
+)
+def test_shop_floor_text_passes_metadata_guards(text: str) -> None:
+    assert not BUILD_METADATA.search(text) and not VENDOR_SKU.search(text)
 
 
 @pytest.mark.parametrize(
@@ -414,7 +510,7 @@ def test_no_picture_prints_provenance_or_the_owner(stem: str) -> None:
     found = [
         f"{svg.name}: {line}"
         for svg in sorted((_process_plans.plan_path(stem).parent / "diagrams").glob("*.svg"))
-        for line in findings(svg.read_text(encoding="utf-8"))
+        for line in findings(svg.read_text(encoding="utf-8"), check_vendor_sku=True)
     ]
     assert not found, "picture text prints as typed:\n" + "\n".join(found)
 

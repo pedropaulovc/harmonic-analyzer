@@ -413,6 +413,6 @@ sizing = "other"
 instruction = "Break the back end's edge and the shoulder's outer edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the shank's O.D. and the dome untouched."
 
 [[setups.operations]]
-instruction = "Read shoulder face to dome apex with calipers' depth rod (beam on apex, rod down beside thread onto shoulder face) and inspect shank where collet gripped. Wipe axle with {{fluid.finish}} (FINISH: bright, oiled)."
+instruction = "Read shoulder face to dome apex with calipers' depth rod (beam on apex, rod down beside thread onto shoulder face) and inspect shank where collet gripped. Wipe axle with {{fluid.finish}}."
 inspection = "Shoulder to apex {{cad.thread_apex_length_min_in:.3dot}}–{{cad.thread_apex_length_max_in:.3dot}}; shank free of any mark you can feel. Out of band or marked shank: scrap and remake from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_apex_length_band_mm}}" }]

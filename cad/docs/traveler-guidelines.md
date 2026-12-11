@@ -157,9 +157,9 @@ still asks of every hole whether the sheet's route drills it in solid.
   size are verified. Require explicit per-piece checks only where scrap risk or
   fit demands them (tight fit bores/journals, press or sliding thicknesses,
   critical stack datums, incoming stock gates); cover CNC-interpolated shapes
-  and routine geometry with **First article only** checks or a brief
-  process-held statement (`Not gauged, the program's interpolated path: …`)
-  paired with one registration check. Never demand 100% dimensional inspection
+  and routine geometry with **First article only** checks or one registration
+  check, without defensive `"Not gauged: …"` disclaimers on the printed sheet
+  (owner ruling 2026-12-11). Never demand 100% dimensional inspection
   of a 20-piece hobby lot (see rule T10 and rule T15).
 - Every `SHARP`, `NO BURR`, local edge-break override and surface-finish
   requirement on the drawing is carried into the traveler's cutting and
@@ -361,8 +361,8 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   - requiring per-piece inspection across a multi-piece lot (`quantity > 1`) on
     CNC-repeated contours, angles, `.X`/`.XX` profile features or routine hole
     locations that cannot drift independently once the setup and first article
-    are proved (those belong at most under **First article only** or
-    `Not gauged, the program's path`);
+    are proved (those belong at most under **First article only** or one
+    registration check; do not add defensive `"Not gauged"` disclaimers);
   - repeating the same measurement in multiple ops/setups without an
     intervening cut or stress release that could change it;
   - multi-step surface-plate / sine-bar / gauge-block metrology setups on loose
@@ -446,12 +446,13 @@ defect** (`over_specification`, rule T15) just as a broken check is:
 - What the operator types or selects at the controller is a code span: wrap
   each G-code command, MDI line, CNCjs/FluidNC console command and parameter
   name in backticks (`` `G10 L20 P1 Z.0020` ``, `` `M6 T1` ``, `` `$H` ``,
-  `` `G54` ``, `` `cam:<stem>` ``), one span per command, so prechips prints it
+  `` `G54` ``), one span per command, so prechips prints it
   monospaced on a grey ground in every printed field (owner 2026-11-29). An
   axis zero named as a datum ("Z0 the top face") and a metric thread size
   ("M8 x 1.25") are prose. `test_traveler_code_spans.py` refuses a bare G or M
-  word, `$` command or `cam:` name in printed text; picture text prints as
-  typed and takes no backticks.
+  word or `$` command in printed text (`cam:` task names are forbidden in
+  printed text altogether by `printed_text.BUILD_METADATA`); picture text prints
+  as typed and takes no backticks.
 - A number the builder works out inside a line to type is written in angle
   brackets after its word's letter, the brackets in the span:
   `` `G10 L20 P1 Z<the DRO Z + .0100>` ``, `` `G0 X<half that reading>` ``

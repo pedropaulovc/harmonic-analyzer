@@ -8,8 +8,9 @@ prints from an enrolled plan or from the shop directory holds
 
 - a G or M word: ``G10 L20 P1 Z.0020``, ``G0``, ``G54``, ``M6 T1``, ``M5``
   (a metric thread size, ``M8 x 1.25`` or "its M8 screw", is not an M word);
-- a FluidNC console command: ``$H``, ``$#``;
-- a ``cam:`` task name.
+- a FluidNC console command: ``$H``, ``$#``.
+  (``cam:`` task names are no longer allowed in printed text at all;
+  ``printed_text.BUILD_METADATA`` rejects them.)
 
 A whole command is one span (``G10 L20 P1 Z<the DRO Z + d>``, ``M6 T1``);
 this test holds the words only. The walk follows the fields prechips prints;
@@ -42,8 +43,7 @@ M_WORD = re.compile(
     r"(?!\s+(?:[a-z-]+\s+){0,2}(?:screw|bolt|nut|thread|tap|washer|stud)s?\b)"
 )
 CONSOLE = re.compile(r"(?<![\w$])\$[A-Z#$]")
-TASK = re.compile(r"(?<![\w-])cam:[a-z0-9_]+")
-BARE = (G_WORD, M_WORD, CONSOLE, TASK)
+BARE = (G_WORD, M_WORD, CONSOLE)
 
 # The sheet's own title prints as typed (no markup), like part and revision.
 PLAN_TEXT = ("material", "stock", "note", "standing")
@@ -152,7 +152,7 @@ def test_bare_commands_are_caught() -> None:
         "tools": [{"description": "R8 arbor, M8 x 1.25 countersunk screw"}],
         "setups": [{
             "zero": {"offset": "G54", "z": "the plate's top (`G10 L20 P1 Z0`)"},
-            "datum": "Program p-01 (cam:p). `G54`: X0 the left end.",
+            "datum": "Program p-01. `G54`: X0 the left end.",
             "operations": [
                 {"instruction": "Console M6 T1. Spindle stopped: `G10 L20 P1 Z.0020`; its M8 screw."},
                 {"steps": [{"kind": "action", "text": "MDI G0 X.5000, then `M3 S600`."}]},
@@ -162,7 +162,6 @@ def test_bare_commands_are_caught() -> None:
     assert findings(plan_text(plan, "plan")) == [
         "plan.note: 'G10' outside backticks",
         "plan.note: '$#' outside backticks",
-        "plan.setups[0].datum: 'cam:p' outside backticks",
         "plan.setups[0].zero.offset: 'G54' outside backticks",
         "plan.setups[0].operations[0].instruction: 'M6' outside backticks",
         "plan.setups[0].operations[1].steps[0]: 'G0' outside backticks",
