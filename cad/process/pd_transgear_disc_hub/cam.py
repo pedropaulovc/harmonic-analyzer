@@ -112,9 +112,9 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped part; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' length (6 in, shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # The least air the recipe leaves between a drill and a shoulder it runs
 # beside, and the least seat of the hub's front face on the mandrel.
 AIR_MIN_MM = 0.2

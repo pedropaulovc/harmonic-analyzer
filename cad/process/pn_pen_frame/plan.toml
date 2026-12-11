@@ -177,10 +177,10 @@ tap_wall_min_mm = 1.8796
 # pn-drill-43-c360, sourced there): 2800 rpm × .001 in/rev = 2.8 in/min.
 spot_feed_per_min_mm = 71.12
 drill_43_feed_per_min_mm = 71.12
-# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-6745 and
-# fixtures.parallels-lms-1232, both 1/8 in thick): upright and on edge, a
-# 1 in parallel of the 4 in set against each jaw; lying, the 6 in set's
-# 1-1/2 in parallels, one against each jaw, as the column clamp plans lay
+# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-1232, 1/8 in
+# thick, 6 in long, four of each height): upright and on edge, a 1 in
+# parallel against each jaw; lying, the 1-1/2 in parallels, one against
+# each jaw, as the column clamp plans lay
 # them, under the end rails: the window lies between them and every face
 # stands above the jaw tops.
 parallel_height_mm = 25.4

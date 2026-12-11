@@ -2,7 +2,7 @@
   <!-- Side view at 3.307 px/mm: 1/8 in 3-flute carbide end mill cutting both
        aligned slots dry along X through the bonded one-piece .063 C260 brass
        U-guide (pn-pen-hanger-02-slots). Twin packing 1-2-3 blocks sit on
-       1-3/16 in parallel stacks (.060 clear above the strap front, top .0925
+       1-1/4 in parallels (.125 clear above the strap front, top .155
        above Z0). -->
   <rect class="paper" x="0" y="0" width="760" height="390"/>
   <text class="title" x="20" y="24">Setup 6 (side view, 3.3 px/mm): pn-pen-hanger-02-slots, 1/8 in end mill through both U-guide flanges</text>
@@ -14,23 +14,22 @@
   <path class="part-kept" d="M 168.5 115.0 H 173.8 V 186.0 Q 173.8 191.0 178.8 191.0 H 299.9 Q 304.9 191.0 304.9 186.0 V 115.0 H 310.2 V 186.0 Q 310.2 196.3 299.9 196.3 H 178.8 Q 168.5 196.3 168.5 186.0 Z"/>
   <rect class="part-removed" x="168.5" y="115.0" width="5.3" height="35.2"/>
   <rect class="part-removed" x="304.9" y="115.0" width="5.3" height="35.2"/>
-  <!-- Twin packing 1-2-3 blocks (dashed, on 1-3/16 in parallel stacks: Z_bed=30.1625..55.5625 -> y=107.2..191.0, .060 clear above strap) -->
-  <rect class="fixture-support" x="168.5" y="107.2" width="251.5" height="83.8" fill="none" stroke-dasharray="4 3"/>
+  <!-- Twin packing 1-2-3 blocks (dashed, on 1-1/4 in parallels: Z_bed=31.75..57.15 -> y=101.6..185.6, .125 clear above strap) -->
+  <rect class="fixture-support" x="168.5" y="101.6" width="251.5" height="84.0" fill="none" stroke-dasharray="4 3"/>
   <!-- Vise jaw top (Z_bed=44.945 -> y=142.3) -->
   <rect class="hidden" x="33.2" y="142.3" width="521.4" height="148.3"/>
-  <!-- The near 1-3/16 in parallel stacks (moving-jaw side: 1/2 in on the bed, 11/16 in on it; the inner 9/16 + 5/8 stack behind it, same height), 4 in long, X -.574..3.426 from the foot as the Setup 5 plan (bond.svg): Z_bed 0..30.1625 -> y=290.6..191.0, x=120.3..455.9; drawn see-through over the support block and strap behind them. -->
-  <rect class="fixture-support" x="120.3" y="191.0" width="335.6" height="99.6" fill-opacity="0.35"/>
-  <line class="hidden" x1="120.3" y1="248.6" x2="455.9" y2="248.6"/>
+  <!-- The near 1-1/4 in parallels (moving-jaw side; the inner one behind it, same height), 6 in long, X -1.5..4.5 in from the foot, centred in the jaws, as the Setup 5 plan (bond.svg): Z_bed 0..31.75 -> y=290.6..185.6, x=42.5..546.5; drawn see-through over the support block and strap behind them. -->
+  <rect class="fixture-support" x="42.5" y="185.6" width="504.0" height="105.0" fill-opacity="0.35"/>
   <text class="label" x="564.5" y="146.3">vise jaws (outline)</text>
   <!-- Slot floor -->
   <line class="leader" x1="155.6" y1="150.2" x2="322.9" y2="150.2"/>
-  <line class="leader" x1="467.5" y1="78.0" x2="399.5" y2="107.2"/>
-  <circle class="leader-dot" cx="399.5" cy="107.2" r="2"/>
-  <text class="label" x="471.5" y="66.0">twin packing 1-2-3 blocks on 1-3/16 in stacks:</text>
-  <text class="label" x="471.5" y="82.0">top {{process.packing_top_mm:in.3dot}} above Z0, bottom .060 above strap</text>
+  <line class="leader" x1="467.5" y1="78.0" x2="399.5" y2="101.6"/>
+  <circle class="leader-dot" cx="399.5" cy="101.6" r="2"/>
+  <text class="label" x="471.5" y="66.0">twin packing 1-2-3 blocks on 1-1/4 in parallels:</text>
+  <text class="label" x="471.5" y="82.0">top {{process.packing_top_mm:in.3dot}} above Z0, bottom .125 above strap</text>
   <!-- 1/8 in end mill at slot floor -->
   <path class="cutter" d="M312.8 149.02L312.8 99.08L310.2 101.58L307.6 99.08L304.9 101.58L302.3 99.08L302.3 149.02A5.25 1.26 0 0 0 312.8 149.02Z"/>
-  <line class="arrow" x1="320.0" y1="101.5" x2="374.0" y2="101.5"/>
+  <line class="arrow" x1="320.0" y1="92.0" x2="374.0" y2="92.0"/>
   <text class="label" x="20" y="44">1/8 in end mill at slots' floor, cutting {{fluid.copper_alloys.mill}}</text>
   <text class="label" x="20" y="60">along X through both brass flanges in line</text>
   <line class="leader" x1="286" y1="40" x2="310.20" y2="125.0"/>
@@ -47,8 +46,8 @@
   <text class="label" x="20" y="324">Side view from moving jaw: X0 foot end (left), Z0 flange free ends; slots ({{cad.slots_width_nominal_in:.3dot}}) x {{cad.slots_depth_mm:in.3dot}}</text>
   <text class="label" x="20" y="340">hatched, well clear of R.06 bends. Y0 fixed-side packing block inner face (U-guide outer side).</text>
   <text class="label" x="20" y="356">T4 at least {{process.slot_projection_min_mm:in.2dot}} out (clears packing blocks); cut {{fluid.copper_alloys.mill}} on C260 brass, air blast on the chips.</text>
-  <text class="label" x="462" y="166">1-3/16 parallel stacks under the packing blocks</text>
-  <text class="label" x="462" y="182">(1/2 + 11/16 at the jaws, 9/16 + 5/8 inner)</text>
+  <text class="label" x="462" y="166">1-1/4 in parallels under the packing blocks</text>
+  <text class="label" x="462" y="182">(one at each jaw, one inner on each side)</text>
   <line class="leader" x1="480" y1="186" x2="445" y2="270"/>
   <circle class="leader-dot" cx="445" cy="270" r="2"/>
 </svg>

@@ -175,10 +175,9 @@ drill_43_feed_per_min_mm = 71.12
 tap_reach_min_mm = 11.43
 tap_reach_max_mm = 12.192
 tap_reach_mm = 11.811
-# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-6745 and
-# fixtures.parallels-lms-1232, both 1/8 in thick): upright, a 1 in parallel
-# of the 4 in set against each jaw; lying, the 6 in set's 1-1/8 in
-# parallels, one against each jaw.
+# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-1232, 1/8 in
+# thick, 6 in long, four of each height): upright, a 1 in parallel against
+# each jaw; lying, the 1-1/8 in parallels, one against each jaw.
 parallel_height_mm = 25.4
 riser_height_mm = 28.575
 parallel_thickness_mm = 3.175
