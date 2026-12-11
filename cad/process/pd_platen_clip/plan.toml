@@ -521,4 +521,4 @@ sizing = "other"
 instruction = "Bows in band, tip length out. Over: squeeze harder in former; still over, file tip flush with rail end on plate, re-round full R by eye, break edges (R{{cad.edge_break_in:.3dot}} / {{cad.chamfer_max_in:.3dot}} max), re-check (Op 160). Under: flatten kink on plate, lightly press adjacent bow crest down (keep rise in band), re-check; still under at {{cad.bows_rise_min_in:.3dot}}: scrap and remake pair (Setups 1–3)."
 
 [[setups.operations]]
-instruction = "Before the second clip: stacks' ends flush again and its rail ends flush with them; squeeze it as hard as the squeeze that brought the first clip in band. Press and check it the same. Bag each clip with its number (FINISH: {{cad.finish}}). Keep the stacked die halves taped together with the clips' traveler: they are the bow former."
+instruction = "Before the second clip: stacks' ends flush again and its rail ends flush with them; squeeze it as hard as the squeeze that brought the first clip in band. Press and check it the same. Bag each clip with its number ({{cad.finish}}). Keep the stacked die halves taped together with the clips' traveler: they are the bow former."

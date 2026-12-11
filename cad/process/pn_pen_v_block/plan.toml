@@ -729,7 +729,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break outside edges R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max with air chamfer tool (its included inserts, depth 0.2 mm, tried on scrap), and neck steps, V ends, slot edges, bore exit and set-screw mouth with scraper and smooth file (keep off V flanks and bore seat). Wash oil and chips off; dry (FINISH: {{cad.finish}})."
+instruction = "Break outside edges R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max with air chamfer tool (its included inserts, depth 0.2 mm, tried on scrap), and neck steps, V ends, slot edges, bore exit and set-screw mouth with scraper and smooth file (keep off V flanks and bore seat). Wash oil and chips off; dry ({{cad.finish}})."
 
 [[setups.operations]]
 instruction = "Inspect, the block on the surface plate."

@@ -435,6 +435,6 @@ sizing = "other"
 instruction = "Take the burrs off the eye's two ends and the thread's start; break the head end's and the shoulder's outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
-instruction = "A .055 pin gauge through the eye: calipers from the head end to the pin's far side read {{process.eye_far_side_min_in:.4dot}}–{{process.eye_far_side_max_in:.4dot}} (station + .0275). Calipers' outside jaws across head end and shoulder face. Wipe clean and dry (FINISH: plain; no coating) and bag with its number."
+instruction = "A .055 pin gauge through the eye: calipers from the head end to the pin's far side read {{process.eye_far_side_min_in:.4dot}}–{{process.eye_far_side_max_in:.4dot}} (station + .0275). Calipers' outside jaws across head end and shoulder face. Wipe clean and dry (plain, no coating) and bag with its number."
 inspection = "Eye {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}} from the head end; head {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}} long.\nStop: Either out of limits: scrap the screw and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]

@@ -711,7 +711,7 @@ steps = [
 # ends cleanly and writes the programs, then run `prechips:pd_latch_hook` to
 # reprint this traveler.
 [[setups.operations]]
-instruction = "If R, Op 210's first reading (in), is out but within {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}, the dies miss this sheet; log both readings, update the springback allowance from R and regenerate the former die program, reprint this traveler, and repeat Setups 1 to 5. If R is outside that range, the sheet is not half hard: set it aside; the job waits for half-hard stock."
+instruction = "If R, Op 210's first reading (in), is out but within {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}, the dies miss this sheet; log both readings. Compute the updated yield {{process.former_design_yield_mpa:.1f}} − {{process.relation_yield_per_in_mpa:.0f}} × (R − {{process.relation_tip_x_yd_mm:in.3dot}}) MPa, regenerate the former die program and reprint this traveler, then repeat Setups 1 to 5. If R is outside that range, the sheet is not half hard: set it aside; the job waits for half-hard stock."
 
 [[setups]]
 machine_kind = "other"
@@ -842,4 +842,4 @@ inspection = "Both readings in setup's inspection line. If out: press again as f
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Bag the hook (FINISH: {{cad.finish}}). Keep the two die halves and the trial strip taped together with the hook: they are the former."
+instruction = "Bag the hook ({{cad.finish}}). Keep the two die halves and the trial strip taped together with the hook: they are the former."
