@@ -14,6 +14,6 @@
   <circle class="leader-dot" cx="467.8" cy="198.8" r="2.0"/>
   <text class="label" x="560.0" y="332.0">1/2 in end mill, rows along X</text>
   <text class="label" x="275.1" y="45.8">fixed jaw, Y0; dashed: the 1/2 parallels under the work</text>
-  <rect class="hidden" x="323.6" y="90.0" width="172.7" height="5.4" fill="none"/>
-  <rect class="hidden" x="323.6" y="235.7" width="172.7" height="5.4" fill="none"/>
+  <rect class="hidden" x="280.5" y="90.0" width="259.1" height="5.4" fill="none"/>
+  <rect class="hidden" x="280.5" y="235.7" width="259.1" height="5.4" fill="none"/>
 </svg>

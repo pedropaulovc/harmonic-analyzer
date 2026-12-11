@@ -234,8 +234,8 @@ Y_BELLOWS_PROUD_IN = 0.5
 COLUMN_REACH_MM = (COLUMN_COVER_IN - Y_BELLOWS_PROUD_IN) * IN
 COLUMN_FLOOR_MM = 10.0
 TABLE_HALF_WIDTH_MM = 8.25 * IN / 2
-# The parallels (LittleMachineShop 1232, 6 in; 6745, 4 in), 1/8 thick.
-PARALLEL_LENGTH_MM = {"parallels-6": 152.4, "parallels-4": 101.6}
+# The parallels (LittleMachineShop 1232), 6 in long, 1/8 thick.
+PARALLEL_LENGTH_MM = 6 * IN
 PARALLEL_THICKNESS_MM = 3.175
 # A step clamp (LMS 1268 kit) as the pictures draw it: a 5/8 strap, its toe
 # biting 8 mm onto the face, its heel an inch past the stud on its step
@@ -318,14 +318,6 @@ def _stack(p: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
     return {"radius": s["dia"] / 2, "reach": _r(reach), "holder_radius": QUILL_RADIUS_MM,
             "collar": [_r(QUILL_COLLAR_RADIUS_MM), _r(reach + gauge + QUILL_COLLAR_OVER_NOSE_MM)],
             "shape": "ball" if s["shape"] == "ballend" else "flat"}
-
-
-def _jaw_parallels(setup: dict[str, Any]) -> str:
-    """The parallels a vise setup stands its work on at the jaws: the 6 in
-    pair wherever it uses it (Setup 3's 4 in pair sits under the bars'
-    joints, not at the jaws), else the 4 in."""
-    uses = setup.get("uses", ())
-    return "parallels-4" if "parallels-4" in uses and "parallels-6" not in uses else "parallels-6"
 
 
 # --- plan and shop -----------------------------------------------------------
@@ -1843,7 +1835,7 @@ def context(
             "jaw_height": vise_rec["jaw_height_mm"],
             "across": _resolve(plan, hold["across_jaws_mm"], "vise_hold"),
             "parallel_height": _resolve(plan, hold["parallel_height_mm"], "vise_hold"),
-            "parallel_length": PARALLEL_LENGTH_MM[_jaw_parallels(setup)],
+            "parallel_length": PARALLEL_LENGTH_MM,
             "parallel_thickness": PARALLEL_THICKNESS_MM,
             "x_centre": _r(x_centre),
         }, "solids": []}
@@ -1990,7 +1982,7 @@ def context(
     # face on the fixed jaw (Y0, +Y into the jaw), gripped across its
     # pre-weld height, centred along the jaws, Z0 its cope's deepest point.
     jaw_half, jaw_h, jaw_d = vise_rec["jaw_width_mm"] / 2, vise_rec["jaw_height_mm"], 50.8
-    par, par_t, par_half = p["boss_parallel_height_mm"], PARALLEL_THICKNESS_MM, PARALLEL_LENGTH_MM["parallels-6"] / 2
+    par, par_t, par_half = p["boss_parallel_height_mm"], PARALLEL_THICKNESS_MM, PARALLEL_LENGTH_MM / 2
     bed = -math.sqrt(boss_r**2 - (boss_r - par_t) ** 2) - par
     xc = boss_len / 2
     boss_vise = [
@@ -2070,25 +2062,22 @@ def context(
     # 16-21: the next side's blocks and crossbar supports on the face cut.
     par = PARALLEL_THICKNESS_MM
 
-    def parallel(later: str, name: str, ys: tuple[float, float], top: float, plane: float) -> dict[str, Any]:
-        """The ``later`` program's parallel ``name`` at ``ys`` (this file's
+    def parallel(name: str, ys: tuple[float, float], top: float, plane: float) -> dict[str, Any]:
+        """The later program's parallel ``name`` at ``ys`` (this file's
         frame) on the face at ``top``, taken at ``plane``."""
-        length = PARALLEL_LENGTH_MM[_jaw_parallels(setup_of[later])]
-        return {"name": name, "x": (_r(-length / 2), _r(length / 2)), "y": tuple(sorted((_r(ys[0]), _r(ys[1])))),
+        return {"name": name, "x": (_r(-PARALLEL_LENGTH_MM / 2), _r(PARALLEL_LENGTH_MM / 2)), "y": tuple(sorted((_r(ys[0]), _r(ys[1])))),
                 "top": _r(top), "plane": _r(plane), "along": 0, "min_contact_mm": MIN_CONTACT_MM}
 
     fixed, moving = "the fixed-jaw parallel", "the moving-jaw parallel"
-    later_11, later_03 = "fr-top-frame-11-crossbar-side", "fr-top-frame-03-rails-inner"
-    later_08, later_09 = "fr-top-frame-08-east-hub", "fr-top-frame-09-side-rails-outer"
     support_of: dict[str, list[dict[str, Any]]] = {
-        "fr-top-frame-11-crossbar-side": [parallel(later_11, fixed, (-par, 0.0), cb_blank_w, cb_blank_w),
-                                          parallel(later_11, moving, (-hpw, -hpw + par), cb_blank_w, cb_blank_w)],
-        "fr-top-frame-02-rails-outer": [parallel(later_03, fixed, (-par, 0.0), rail_w, rail_w),
-                                        parallel(later_03, moving, (-2 * hpw, -2 * hpw + par), rail_w, rail_w)],
-        "fr-top-frame-05-side-rails-top": [parallel(later_08, fixed, (-east_trim - par, -east_trim), bar_h, east_pw),
-                                           parallel(later_08, moving, (-east_blank_w, -east_blank_w + par), bar_h, east_pw)],
-        "fr-top-frame-06-side-rails-inner": [parallel(later_09, fixed, (-par, 0.0), west_blank_w, west_blank_w),
-                                             parallel(later_09, moving, (east_top_y, east_top_y + par), east_blank_w, east_face)],
+        "fr-top-frame-11-crossbar-side": [parallel(fixed, (-par, 0.0), cb_blank_w, cb_blank_w),
+                                          parallel(moving, (-hpw, -hpw + par), cb_blank_w, cb_blank_w)],
+        "fr-top-frame-02-rails-outer": [parallel(fixed, (-par, 0.0), rail_w, rail_w),
+                                        parallel(moving, (-2 * hpw, -2 * hpw + par), rail_w, rail_w)],
+        "fr-top-frame-05-side-rails-top": [parallel(fixed, (-east_trim - par, -east_trim), bar_h, east_pw),
+                                           parallel(moving, (-east_blank_w, -east_blank_w + par), bar_h, east_pw)],
+        "fr-top-frame-06-side-rails-inner": [parallel(fixed, (-par, 0.0), west_blank_w, west_blank_w),
+                                             parallel(moving, (east_top_y, east_top_y + par), east_blank_w, east_face)],
     }
     for number, (kind, y_rest) in runs.items():
         if kind == "top":
