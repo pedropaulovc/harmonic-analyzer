@@ -38,7 +38,7 @@
 # owner; the steady rest leaves 1 in free past it with no carriage clearance
 # on record. The stub carries the centre and is cut off: the lever leaves
 # with no feature the drawing does not show. End B's face is cut in the same
-# hold (Op 190), so no setup holds the threaded end out of the chuck. Route
+# hold (Op 110), so no setup holds the threaded end out of the chuck. Route
 # chosen by the agent and approved by Main 2026-11-21 (the owner corrects
 # afterwards), over the steady rest, a follow rest, a chuck-only hold .95
 # out, a centre in end B and a die.
@@ -53,8 +53,8 @@
 # L03002-MT3's published sizes in fixtures.live-centre-mt3
 # (cad/scripts/_live_centre.py), checked against each tool's width and edge
 # by cad/scripts/test_live_centre_mg_pd.py: every op of Setup 3 keeps the
-# live centre, the part-off (Op 190) plunging over the stub, clear of it.
-# The tailstock taper is MT3 (machines.pm-1127vf-lb). Op 90's dry run proves
+# live centre, the part-off (Op 110) plunging over the stub, clear of it.
+# The tailstock taper is MT3 (machines.pm-1127vf-lb). Op 70's dry run proves
 # the clearance before the first pass.
 #
 # Flagged: the ball turner (tools.ball-radius-turner-lms-2569) is to order;
@@ -150,7 +150,7 @@ s3_collet_grip_mm = 15.24
 s6_collet_grip_mm = 35.05
 s7_collet_grip_mm = 40.0
 s3_slug_mm = 24.76
-# Op 190: the 1/16 P1 cutoff blade plunges at Z+.100 and Z+.050 first, then
+# Op 110: the 1/16 P1 cutoff blade plunges at Z+.100 and Z+.050 first, then
 # at Z0 (end B's face) last, each down to a Ø.06 neck (each under one blade
 # width apart, no web): each plunge cuts on the chuck side of any neck already
 # cut, so its cutting torque never passes through the Ø.06 neck; the stub
@@ -273,8 +273,8 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Before sawing, mike the bar at three places along the blank and slide the MHA-MG-02 clamp (made first) along it. Then scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the line. Then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way: Setup 3's filler slug, then Setup 6's trial offcut. File the burrs off every sawn end."
-inspection = "Every reading .248–.250 (the O.D. as bought: with the MHA-MG-02 bore at .257–.261, the drawing's .007–.013 clearance); the clamp slides without catching. Either fails: do not cut that bar."
+instruction = "Before sawing, mike the bar at three places along the blank (note whether any reading is over {{process.thread_major_max_in:.4dot}}, for Op 50) and slide the MHA-MG-02 clamp (made first) along it. Scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side, then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way (Setup 3's filler slug, then Setup 6's trial offcut). File burrs off every sawn end."
+inspection = "Every reading .248–.250 (note any over {{process.thread_major_max_in:.4dot}} for Op 50); the clamp slides without catching. Either fails: do not cut that bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.2992, 6.35] }]
 feed = "saw arm lowered by hand"
 
@@ -393,7 +393,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: seat the 20 TPI screw pitch gauge leaf along the thread (drifts out of step: gearbox is off 20 TPI — fix it and scrap; shallow: keep cutting). Once seated cleanly, back off cross slide and tailstock, steady rod by hand, and finger-thread bracket MHA-MG-01 over the pilot full length without forcing or shake; bring live centre back snug."
+instruction = "Spindle stopped: seat the 20 TPI screw pitch gauge leaf along the thread (drifts out of step: gearbox is off 20 TPI — fix it and scrap; shallow: keep cutting). Once seated cleanly, back off cross slide and tailstock, steady rod by hand, and finger-thread bracket MHA-MG-01 over the pilot full length without forcing or shake; bring live centre back snug, the quill locked."
 inspection = "20 TPI leaf seats with no drift; MHA-MG-01 threads full length by fingers without forcing or shake."
 gauge_checks = "other"
 
@@ -569,12 +569,14 @@ instruction = "Spindle on: feed cross slide in to touch chamfer, sweep from para
 diagram = { file = "diagrams/end-a-ball.svg", alt = "To scale: the ball turner's bit sweeping end A's SR.125 tip, its pivot on the axis .125 behind the faced plane, the frame's arms .19 either side of it." }
 settings = "lathe-ball-turner-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-inspection = "Spindle stopped, loupe and fingernail: no pip, flat or ring at tip, no step/ridge at rod (SR{{cad.dome_datum_radius_ref_in:.3dot}} REF from trial). Height gauge over tip as Op 220: {{cad.faced_length_min_in:.2dot}}–{{cad.faced_length_max_in:.2dot}}."
-gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
+inspection = "Still in collet, spindle stopped, loupe and fingernail: no pip, flat or ring at tip, no step/ridge at rod (SR{{cad.dome_datum_radius_ref_in:.3dot}} REF from trial). Flat at tip: one more .001 sweep and recheck. Ring/point or step/ridge: scrap."
+gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Flat at tip: one more sweep with cross slide in .001 (Op 250) and recheck. Ring/point at tip, step/ridge at rod, or length under {{cad.faced_length_min_in:.2dot}} (carriage moved): scrap and remake from Setup 1."
+instruction = "Once the tip passes Op 250, unclamp and read the length over the tip with the height gauge on the surface plate against the V-block (as Op 220)."
+inspection = "Length over the tip {{cad.faced_length_min_in:.2dot}}–{{cad.faced_length_max_in:.2dot}}. Under {{cad.faced_length_min_in:.2dot}} (carriage moved during a sweep): scrap and remake from Setup 1."
+gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
 
 [[setups]]
 machine_kind = "other"

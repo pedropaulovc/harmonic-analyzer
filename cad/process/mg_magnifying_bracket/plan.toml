@@ -924,6 +924,6 @@ instruction = "Brighten the faces with the 220 sanding roll, keeping the seat fl
 
 [[setups.operations]]
 instruction = "Swab Brownells Oxpho-Blue over the whole bracket with cotton swabs, including holes and thread (re-rub any stubborn spot with #0 steel wool and re-swab). Let work 60 s without drying, wipe nearly dry, and burnish dry with #0 steel wool; repeat a thin coat and burnish for a darker blue, then wipe on a thin film of {{fluid.finish}}."
-inspection = "Even blue, no bare spots; 1/4-20 screw runs through by hand and {{cad.mounting_hole_1_dia_min_in:.3dot}} pin enters both mounting holes. Tight: chase tap ({{fluid.tap}}) or #37 drill by hand, blow out, re-swab Oxpho-Blue, oil, and re-try; still tight: scrap."
+inspection = "Even blue, no bare spots; 1/4-20 screw runs through by hand and {{cad.mounting_hole_1_dia_min_in:.3dot}} pin enters both mounting holes. Tight: chase tap ({{fluid.tap}}) or #37 drill by hand, blow out, re-swab Oxpho-Blue, {{fluid.finish}}, and re-try; still tight: scrap."
 gauge_checks = [{ gauge = "pin-gauges", go_mm = "{{cad.mounting_hole_1_dia_mm}}" }]
 

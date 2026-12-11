@@ -108,7 +108,7 @@ rim_proud_in = 0.1
 s3_out_mm = 18.4
 indicate_tir_in = 0.002
 waste_dia_in = 3.44
-waste_feed_off_in = 0.05        # Op 150: power feed out this far short of its mid-gap stop; the handwheel on to it.
+waste_feed_off_in = 0.05        # Op 130: power feed out this far short of its mid-gap stop; the handwheel on to it.
 rough_leave_in = 0.01
 spigot_aim_under_in = 0.0015     # Mid-band of the drawing's .0005-.0025 clearance in the drum's bore (note 2).
 rough_shoulder_z_in = 0.443      # .010 short of the rim's front face at Z-.4531.
@@ -154,7 +154,7 @@ drill_60_tip_mm = -20.4052
 window_level_mm = 1.52
 window_bottom_mm = -18.07
 window_past_mm = 0.56
-# Op 310's check station. The drawing's root width (6.604) is taken 14.0 from the
+# Op 270's check station. The drawing's root width (6.604) is taken 14.0 from the
 # axis, inside the boss (R15.0), and its tip width (5.08) 45.0 from it, inside
 # the rim (bore R44.0): neither can be measured on the part. Halfway between
 # the boss and the rim bore, 29.5 from the axis, the same taper is
@@ -622,7 +622,7 @@ instruction = "Hub long or spokes thick in Op 190: chuck and indicate again (Hol
 # its own tape and a CA pad, process.hub_gap_mm);
 # the spokes stand 2.28 over the plate, so the end mill ends 0.56 below them
 # (window_past_mm) and 1.72 over the plate's top.
-# Probe (Ops 250-270): the ball at Z-2.54 beside the spigot, 6.46 over the
+# Probe (Op 230): the ball at Z-2.54 beside the spigot, 6.46 over the
 # boss face and 10.4 over the jaw tops; nothing else stands that high.
 # Rapids: between holes and windows at Z+5.0 (over the spigot's face, the
 # highest thing in the vise); the end mill's R plane, Z-12.51, is 1.0 over
@@ -802,7 +802,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.rim_dia_mm}}"], su
 
 [[setups.operations]]
 instruction = "Console `M6 T99`, 3D probe: rough `G54` Z0 on rim top, X0 midway on rim O.D. at Z-{{process.rim_probe_below_in:.4dot}}, Y0 midway on rim faces at X0, then final `G54` Z0 at X0 beside groove."
-instruction_detailed = "Console `M6 T99`, 3D probe: rough Z0 on rim top by eye (Z zero + setter reference). Jog past +X, lower to Z-{{process.rim_probe_below_in:.4dot}}: X0 midway between +X and −X rim sides as Reading a size says (raise Z clear between sides). At X0, ball {{process.face_probe_below_in:.2dot}} below top: Y0 midway between −Y and +Y faces the same way. Raise Z, then final Z0 at X0 beside groove by Z zero + setter reference."
+instruction_detailed = "Console `M6 T99`, 3D probe: rough Z0 on rim top by eye (Z zero + setter reference). Jog past +X, lower to Z-{{process.rim_probe_below_in:.4dot}}: X0 midway between +X and −X rim sides as Reading a size says (raise Z clear between sides). Raise Z clear of rim, jog to X0, lower ball {{process.face_probe_below_in:.2dot}} below top: Y0 midway between −Y and +Y faces the same way. Raise Z clear, then final Z0 at X0 beside groove by Z zero + setter reference."
 
 [[setups.operations]]
 instruction = "Check the clock: probe out; console `M6 T3`, the #60 drill in the chuck, {{process.tie2_out_min_in:.2dot}}–.60 out, the spindle left off. Jog to X0, the point in front of the rim's front face, level with the dot."

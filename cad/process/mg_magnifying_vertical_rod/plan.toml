@@ -16,7 +16,7 @@
 # round, the body in the collet: face the other end to the 4.92
 # body length, then sweep the R.13 dome with the LittleMachineShop 2569 ball
 # turner, its apex on the faced plane (the nut is tried on the thread at the
-# lathe, Op 170). Bench: deburr, bag (FINISH: machined).
+# lathe, Op 110). Bench: deburr, bag (FINISH: machined).
 #
 # The dome (owner ruling 2026-11-23, tool audit Q5, option D: "buy the
 # LittleMachineShop 'Ball and Radius Turning Tool, Small' (SKU 2569, $124.95;
@@ -45,7 +45,7 @@
 # Tools ZLC L03002-MT3's published sizes in fixtures.live-centre-mt3
 # (cad/scripts/_live_centre.py), checked against the AR tool's width and
 # edge by cad/scripts/test_mg_magnifying_vertical_rod_process.py: the centre
-# carries only the #4-40 blank's turning (Ops 70-80), each pass starting
+# carries only the #4-40 blank's turning (Ops 50-60), each pass starting
 # just inside the stub's end, where the AR's holder would reach the live
 # centre's nose.
 title = "Magnifying Vertical Rod"
@@ -93,10 +93,10 @@ s4_collet_grip_mm = 40.0
 # faced off before the tip is chamfered (authored).
 tip_stub_in = 0.1
 tip_stub_mm = 2.54
-# The No. 1 centre hole's mouth (Op 50).
+# The No. 1 centre hole's mouth (Op 30).
 centre_mouth_in = 0.08
 # Pulled out of the collet's nose: end_stickout_in + tip_stub_in + the .03 the
-# first facing takes off (Op 40), so the faced tip stands .45 out.
+# first facing takes off (Op 20), so the faced tip stands .45 out.
 tip_pull_in = 0.58
 tip_pull_mm = 14.732
 # Left on the thread blank's diameter by the rough pass, per side.

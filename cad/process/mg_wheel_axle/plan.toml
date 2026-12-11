@@ -60,7 +60,7 @@
 # edge by cad/scripts/test_live_centre_mg_pd.py: each pass of the blank's
 # turning (Ops 50-60) starts just inside the stub's end, where the AR
 # holder's tailstock side would reach the live centre's nose. The grooving
-# tool's plunges after them (Ops 80-90) stay on the dead centre too: the
+# tool's plunges after them (Ops 70-80) stay on the dead centre too: the
 # tool is ground from a 1/4 bit to no recorded tip length, so its body's
 # room by the live centre cannot be checked, and a centre change on the
 # finished thread blank gains nothing.

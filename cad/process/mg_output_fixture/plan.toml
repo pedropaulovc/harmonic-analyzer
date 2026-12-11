@@ -96,7 +96,7 @@ blade_width_in = 0.0625
 part_kerf_in = 0.075
 # Turning: shop settings.lathe-ar-c360 (sourced there).
 # The groove: the groover's half width, its record's R.024 nose (.048
-# wide; a stock 3/64 nose is .0469). Op 40 reads the tool with the calipers and sets the DRO
+# wide; a stock 3/64 nose is .0469). Op 30 reads the tool with the calipers and sets the DRO
 # to half its reading with its chuck-side flank on the face, so the DRO
 # reads its arc's centre; this is the figure the op quotes.
 form_half_width_in = 0.024
@@ -382,7 +382,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Blade square on centre height: touch chuck-side face on spigot face and set DRO Z to the blade width read across its cutting edge with calipers ({{process.blade_width_in:.4dot}} nominal; DRO then reads tailstock-side face). Part off with that face at Z−{{cad.envelope_x_in:.3dot}}."
+instruction = "Blade square on centre height: bring the blade's chuck-side face onto the spigot face and set DRO Z to the blade's width as read across its cutting edge with calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z−{{cad.envelope_x_in:.3dot}}."
 settings = "lathe-part-c360"
 cut_diameter_mm = 12.8316
 
