@@ -82,6 +82,19 @@ rows = [
   ["A failed check", "Stop with the part where it is and measure again; then do what the step says. Out of the drawing for good: scrap it, make another and note it in the logbook."],
   ["Units", "Inches (`G20`, never `G21`); only a bought tool's own metric marking is in mm."],
   ["Burrs", "File the burr off a milled or turned edge before that face goes down on parallels or against a jaw: a burr under the seat lifts the part and the next cut comes out thin."],
+  # Hand reaming direction (#3435): never reverse a fluted reamer; when the
+  # reamer is held shank-down, tip-up in the bench vise and the work turns by
+  # hand, the relative cut direction is clockwise viewed from above (the tip
+  # end) for a right-hand reamer.
+  ["Hand reaming", "Never turn a fluted reamer backwards, including when withdrawing it. When a right-hand reamer is held shank-down, tip-up in the bench vise and the part is turned by hand, turn the part clockwise viewed from above (the tip end) both going down and lifting off; verify against the reamer's actual hand."],
+  # Bonding prep (#3298: keep rust-preventive oil off bonded surfaces before
+  # epoxy; #2383: dry-fit axial stops and clear squeeze-out off adjacent
+  # sliding journals before retaining-compound cure).
+  ["Bonding", "Keep rust-preventive oil off bonding surfaces and degrease with acetone just before applying epoxy or retaining compound. For retaining-compound bonds, dry-fit and set any axial stop first, then wipe squeeze-out off adjacent sliding journals before cure."],
+  # Pressing pins through forks and spaced cheeks (#2524): backing only the far
+  # cheek lets press-fit friction on the near blade bend it inward across the
+  # running clearance.
+  ["Pressing pins through forks", "When pressing a pin through a fork, clevis or spaced cheeks, back both the far cheek and the internal slot (for example with a feeler pack filling the running clearance, pulled out after pressing) so press friction on the near blade does not bend it inward across the gap."],
   # Owner 2026-11-29: the chatter sentence every untested cut's op repeated
   # moves here, once; the cut's speed is marked instead (unproven_note above).
   # The sheet's unproven_note is the ✓ legend; this row gives only the chatter
@@ -242,6 +255,15 @@ rows = [
   # reviews it on #2144.
   ["Reading a size", "Two opposite faces a step names, its zero kept: axes stopped, Status, note `G54` X (Y alike; mm, as `$#` prints it). Zero tab: X on the first face, Status, note `G54` X; X on the opposite face from its other side, Status, note `G54` X: the size is these last two notes apart ÷ 25.4, latched on both faces. Then `G20` and, axes stopped, `G10 L20 P1 X<the DRO X + d>`, d = (the last note − the first note) ÷ 25.4; Status: `G54` X reads the first note again, within .003 mm. A step's X0 midway between them: no first note; after the last two, `G20` and `G10 L20 P1 X<the DRO X + e>`, e = (the last note − the one before) ÷ 50.8; the middle at a value v the step names: `X<the DRO X + e + v>`. A face's place, the zero kept: the first note, then one face's: the face stands at X (the last note − the first) ÷ 25.4, the face itself (no radius to add); the zero back as above. A hole's or a pin's middle: the first note, then its two opposite faces': the middle at X (their mean − the first note) ÷ 25.4; the zero back as above. Z alike: Z zero + setter reference in place of the Zero tab; once Z0 is back, Setter reference with current tool. A move typed between the touches: `G20` first. A step that still reads the DRO where the probe stopped is read this way instead: its reading is the face's place, plus or minus the .0571 the step adds; X0 at one face and half the DRO at the other is the X0 midway above."],
   ["Work stop", "HHIP stop, its 3/8 rod between the jaws: lock it on the first part after the touch-offs, later parts against it; slide it out before a touch-off beside the work."],
+  # Fisher spring tap guide (#3336; tools.tap-guide-fisher): reversible straight
+  # 3/16 in cylindrical plunger (1/2 in travel) that bottoms internally against
+  # the spring/tension setscrew; past solid, any further CNC Z jog loads the
+  # wrench and tap directly with no feel.
+  ["Spring tap guide", "Fisher spring tap guide in the 1/2 in R8 collet, spindle off at its switch. Near full retraction (1/2 in plunger travel), jog Z down in .001 in steps and stop the instant the 3/16 plunger stops retracting into the body (goes solid): past solid, the Z drive loads the tap wrench and tap directly with no feel, and small taps snap. Never jog past solid."],
+  # BS-0 dividing head (#4105: keep worm backlash taken up in one crank
+  # direction across first index and return moves; #4119: worm engagement state
+  # between crank/plate indexing and direct 24-hole-plate indexing).
+  ["BS-0 dividing head", "Engage the worm for crank and index-plate divisions; disengage it for direct 24-hole-plate indexing. On crank divisions, finish every move — including the first index and any return move — in the same crank direction so worm backlash stays taken up (overshoot and come back forward when moving against the indexing direction)."],
 ]
 
 [notes.standing-lathe]
@@ -266,6 +288,12 @@ rows = [
   # say what stands behind a held part.
   # Owner, Pedro, 2026-12-06, relayed by Main: short regrips only; bar into the spindle exempt.
   ["Tailstock thrust", "A short regrip (a part held with nothing behind it) without tailstock support takes a tool fed from the tailstock (drill, reamer, plunged end mill, centre drill, countersink, tap) only if its back face sits on the jaw fronts, a step ledge or a backstop, or if the hole is opened in light hand-fed steps and the length is checked afterwards. Bar held in the jaws and running back into the spindle is exempt: its own length in the jaws backs it."],
+  # Ball turner bit setting and trial-cut convergence (#3463; LittleMachineShop
+  # 2569 instructions: rotate the inner frame 90 deg, set straightedge-to-tip
+  # reading to target radius + 3/16 (miked bar radius + 3/16 for full
+  # hemispheres; shallow crowns use their larger target radius), swing back
+  # parallel before Z touch-off, and halve reversals on trial cuts).
+  ["Ball turner", "To set the bit radius on the ball turner, swing the inner frame 90° and lay a straightedge across its two edges: set the straightedge-to-tip reading to target radius + 3/16 (miked bar radius + 3/16 for a full hemisphere), so the cut radius is that reading minus 3/16, then swing the frame back parallel before touching Z. On trial cuts, halve the bit adjustment whenever the correction reverses direction so the radius converges."],
 ]
 
 # The shop values a traveler's numbers depend on (#3993, owner: "any shop
