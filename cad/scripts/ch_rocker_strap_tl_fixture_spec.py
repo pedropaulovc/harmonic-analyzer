@@ -170,19 +170,11 @@ SCREW_NUMBER = str(_config.parts("ch-rocker-strap-tl-vn-hub-screw")["number"])
 (WASHER_SKU,) = _config.parts("ch-rocker-strap-tl-vn-hub-washer")["supplier_skus"]
 if WASHER_SKU != washer.SKU:
     raise AssertionError("the washer's registry row and its catalogue disagree")
-# The washer's selection (owner ruling 2026-11-23: "OD .505 or under and
-# bore .220 or under"), checked once on sheet 1: the OD by micrometer, the
-# bore by the pin gauge of its limit, which must not enter (so the bore is
-# under the .220 the reach is worked at). The two limits are typed into the
-# step, as the clamp torque and the fence reading are: they select a bought
-# part at fitting, and no model dimension can carry a selection limit (the
-# washer is modelled at its catalogue nominal).
-WASHER_BORE_NO_GO = washer.SELECT_BORE_MAX
-WASHER_OD_TEXT = washer.SELECT_OD_TEXT
-WASHER_BORE_NO_GO_TEXT = washer.inch_text(WASHER_BORE_NO_GO, 3)
+# The washer is an unselected #10 SAE washer (owner ruling 2026-12-11): no
+# measurement or selection step is needed on sheet 1.
 BOM_DESCRIPTIONS: dict[str, str] = {
     PLATE: "STRAP SUB-PLATE, FENCE AND END STOP INTEGRAL",
-    WASHER: f"SAE WASHER NO. 10, McMASTER-CARR {WASHER_SKU}, SELECTED",
+    WASHER: f"SAE WASHER NO. 10, McMASTER-CARR {WASHER_SKU}",
     CLAMP: f"EDGE CLAMP, MITEE-BITE {CLAMP_SKU}, WITH ITS SCREW AND O-RING",
     SCREW: f"BUTTON HEAD SCREW {HUB_SCREW_THREAD}, McMASTER-CARR {HUB_SCREW_SKU}",
 }
@@ -248,16 +240,8 @@ _STEPS += (
     f"SET EACH ITEM {_C} IN ITS POCKET, CLAMPING EDGE TOWARD THE FENCE, BACK "
     "FACE ON THE POCKET WALL FARTHEST FROM THE FENCE.",
     f"RUN EACH ITEM {_C} SCREW IN FINGER TIGHT.",
-    f"CHECK: ITEM {_W} MIKES {WASHER_OD_TEXT} OR UNDER ON ITS OUTSIDE DIAMETER AND "
-    f"A {WASHER_BORE_NO_GO_TEXT} PIN GAUGE DOES NOT ENTER ITS BORE.",
 )
 _CLAMP_SET = _CHECK_STEP + 3
-_WASHER_CHECK = len(_STEPS)
-_STEPS += (
-    f"IF STEP {_WASHER_CHECK} FAILS, TAKE ANOTHER ITEM {_W} FROM ITS PACK AND "
-    f"REPEAT STEP {_WASHER_CHECK}.",
-    f"MARK ITEM {_W}: IT STAYS WITH THE FIXTURE.",
-)
 ASSEMBLY_STEPS = "\n".join(
     ("FITTING STEPS, ONCE (EACH BLANK: SHEET 2)", *numbered(_STEPS))
 )
@@ -314,8 +298,8 @@ _TAPED: tuple[str, ...] = (
     "MIST ACCELERATOR ON THE BLANK'S TAPE.",
     "LOWER THE BLANK, ITS FILE-NICKED END ON THE END STOP, AGAINST THE FENCE, "
     "IN 10 S.",
-    "PRESS THE BLANK DOWN FOR 1 MINUTE.",
-    "WAIT 5 MINUTES.",
+    "PRESS THE BLANK DOWN FOR 30 S.",
+    "WAIT 1 MINUTE.",
 )
 _PUSH_CHECK = _TAPE_FIRST + len(_TAPED)
 # A failed bond is peeled and cleaned, then made again from the wipe.
@@ -339,9 +323,9 @@ _AFTER: tuple[str, ...] = (
 )
 BLANK_STEPS = "\n".join(
     (
-        f"EACH BLANK (MHA-CH-13 TRAVELER), SETUPS 2-4, UNDER ITEM {_C}:",
+        f"EACH BLANK (MHA-CH-13 TRAVELER), SETUP 2, UNDER ITEM {_C}:",
         *numbered(_CLAMPED, start=_FIRST),
-        f"SETUP 5 (OUTLINE), ON {TAPE_NAME}:",
+        f"SETUP 3 (OUTLINE), ON {TAPE_NAME}:",
         *numbered(_TAPED, start=_TAPE_FIRST),
         *numbered(_AFTER, start=_AFTER_FIRST),
     )

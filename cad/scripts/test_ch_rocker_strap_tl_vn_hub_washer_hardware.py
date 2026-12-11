@@ -85,17 +85,11 @@ def test_modelled_washer_is_the_catalogue_nominal() -> None:
     )
 
 
-def test_selection_limits_are_the_owners_inside_the_standards_bands() -> None:
-    """Owner ruling 2026-11-23: "OD .505 or under and bore .220 or under"."""
-    assert spec.SELECT_OD_MAX == pytest.approx(0.505 * IN)
-    assert spec.SELECT_BORE_MAX == pytest.approx(0.220 * IN)
-    assert (spec.SELECT_OD_TEXT, spec.SELECT_BORE_TEXT) == (".505", ".220")
-    # ASME B18.21.1 Table 11, No. 10: OD .495-.515, ID .214-.227.
-    assert (DIMS.od_min, DIMS.od_max) == pytest.approx((0.495 * IN, 0.515 * IN))
-    assert (DIMS.id_min, DIMS.id_max) == pytest.approx((0.214 * IN, 0.227 * IN))
-    assert DIMS.od_min < spec.SELECT_OD_MAX < DIMS.od_max
-    assert DIMS.id_min < spec.SELECT_BORE_MAX < DIMS.id_max
-    assert spec.SELECT_BORE_MIN > screw.MAJOR_DIA
+def test_unselected_asme_limits_pass_the_screw() -> None:
+    """Owner ruling 2026-12-11: standard unselected ASME B18.21.1 #10 SAE washer."""
+    assert (spec.OD_MIN, spec.OD_MAX) == pytest.approx((0.495 * IN, 0.515 * IN))
+    assert (spec.BORE_MIN, spec.BORE_MAX) == pytest.approx((0.214 * IN, 0.227 * IN))
+    assert spec.BORE_MIN > screw.MAJOR_DIA
 
 
 def test_mirrors_agree_with_their_authorities() -> None:
@@ -106,48 +100,32 @@ def test_mirrors_agree_with_their_authorities() -> None:
     assert spec.STRAP_HOLE_DIA_MAX == pytest.approx(
         strap.HOLE_DIA + ch_rocker_hub_fit.STRAP_HOLE_BAND[0]
     )
+    assert spec.PROGRAM_CUTTER_EDGE_MIN == pytest.approx(strap.BOTTOM_EDGE_BELOW_PIVOT)
     assert spec.HUB_LOCATION_TOL == plate.HUB_LOCATION_TOL
     assert part.SKU == spec.SKU
-    # The selection limits' copies: the strap traveler and the fixture record.
-    assert plan["washer_od_max_mm"] == pytest.approx(spec.SELECT_OD_MAX)
-    assert plan["washer_bore_no_go_mm"] == pytest.approx(spec.SELECT_BORE_MAX)
+    assert "washer_od_max_mm" not in plan
+    assert "washer_bore_no_go_mm" not in plan
     record = _shop_record()
-    assert record["select_od_max_mm"] == pytest.approx(spec.SELECT_OD_MAX)
-    assert record["select_bore_max_mm"] == pytest.approx(spec.SELECT_BORE_MAX)
-    for text in (spec.SELECT_OD_TEXT, spec.SELECT_BORE_TEXT):
-        assert text in record["purchase"]
+    assert "select_od_max_mm" not in record
+    assert "select_bore_max_mm" not in record
 
 
-def test_pushed_to_one_side_the_selected_washer_stays_inside_the_guarded_radius() -> (
-    None
-):
-    """Half the OD, the bore's play on the smallest class 3A screw (major
-    .1840, ASME B1.1), the standard's whole OD-to-ID runout and the tapped
-    hole's position band, against the radius cam.py keeps the cutter's edge
-    out of (flange / 2 + clearance)."""
-    play = (0.220 - 0.1840) / 2.0 * IN
+def test_unselected_washer_clears_the_programmed_outline_cutter() -> None:
+    """An unselected ASME B18.21.1 washer centred on the screw stays inside the
+    plan's flange keep-out, and even pushed fully aside clears the programmed
+    7.746 mm finish cutter by 0.257 mm (.010 in)."""
+    play = (0.227 - 0.1840) / 2.0 * IN
     assert spec.RADIAL_PLAY_MAX == pytest.approx(play)
     assert spec.RUNOUT_MAX == pytest.approx(0.013 * IN)
-    reach = 0.505 / 2.0 * IN + play + 0.013 * IN + 0.002 * IN * math.sqrt(2.0)
-    assert spec.REACH_MAX == pytest.approx(reach)
-    assert spec.KEEP_RADIUS == pytest.approx(7.358)
-    assert spec.REACH_MAX <= spec.KEEP_RADIUS
-    # Owner ruling 2026-11-24: "Accept as is: centre the washer by eye, 0.5 mm
-    # centred, 0.22 mm worst case; the traveler says to centre it and to
-    # watch the first level." Pushed fully aside it is 0.22 mm (to the
-    # hundredth) from the cutter's nearest edge, not the plan's 0.5.
-    assert spec.WORST_CLEARANCE == pytest.approx(7.49 - reach)
-    assert round(spec.WORST_CLEARANCE, 2) == spec.ACCEPTED_WORST_CLEARANCE == 0.22
-    assert spec.WORST_CLEARANCE < spec.PLAN_CLEARANCE
-    # Centred by eye the rim stays inside the plan's flange diameter, so the
-    # cutter passes its whole 0.5 mm off.
+    reach_c = 0.515 / 2.0 * IN + 0.013 * IN + 0.002 * IN * math.sqrt(2.0)
+    assert spec.REACH_CENTRED_MAX == pytest.approx(reach_c)
     assert spec.REACH_CENTRED_MAX <= spec.PLAN_FLANGE_DIA / 2.0
+    assert spec.REACH_MAX == pytest.approx(reach_c + play)
+    assert spec.WORST_CLEARANCE == pytest.approx(spec.PROGRAM_CUTTER_EDGE_MIN - spec.REACH_MAX)
+    assert spec.WORST_CLEARANCE >= spec.ACCEPTED_WORST_CLEARANCE
     text = PLAN.read_text(encoding="utf-8")
     assert "centred on the hub hole: its rim even all round the hole" in text
     assert "watch the first level pass outside the washer" in text
-    # An unselected washer (the standard's largest OD and bore) would not.
-    worst = DIMS.od_max / 2.0 + (DIMS.id_max - screw.MAJOR_DIA_MIN) / 2.0
-    assert worst + spec.RUNOUT_MAX + spec.SCREW_AXIS_ERROR_MAX > spec.KEEP_RADIUS
 
 
 def test_the_washer_covers_the_hub_hole_with_slop_counted() -> None:

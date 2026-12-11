@@ -55,7 +55,7 @@ necessity:
     reason: "plate-top tilt wedges the MHA-CH-13 .098 +/-.001 thickness"
     source: "ch_rocker_arm_spec.ARM_THICKNESS and its +/-.001 band (MHA-CH-13 sliding fit in MHA-CH-03); the strap plan's plate_top_sweep_max_in: face 2 is cut on face 1 lying on the plate top, so the top's run-out over 12 in is the strap's end-to-end thickness wedge"
   - id: N-03
-    feature: "sheet 2, step 16: CHECK: ... A .004 FEELER LEAF DOES NOT ENTER AT ITS CLAMPING EDGE"
+    feature: "sheet 2, step 13: CHECK: ... A .004 FEELER LEAF DOES NOT ENTER AT ITS CLAMPING EDGE"
     kind: bought_seat
     reason: "MHA-CH-13-TL-VN-50 grips only inside its .0075 throw"
     source: "Mitee-Bite PITBULL-INST-0426 (26000: C .375, throw .0075); ch_rocker_strap_tl_sub_plate_spec.CLAMP_THROW and CLAMP_GAP_MAX (.008); ch_rocker_strap_tl_fixture_spec.KNIFE_GAP_MAX_IN and SHIM_UNDER_IN"

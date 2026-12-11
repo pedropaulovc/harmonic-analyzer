@@ -27,14 +27,13 @@ fence and its bottom arc away from it, its hub always at the plan's
 ``hub_x_mm``, ``-hub_y_mm``: over the centre of the plate's counterbored
 relief.
 
-- ch-rocker-strap-01-rough-faces (edge clamps on): rough face 1 at a fixed Z, stop for the flip (end
-  for end, the same edge on the fence), rough face 2. Release, turn over
-  (face 1 up), reseat.
-- ch-rocker-strap-02-finish-face-1: finish face 1. Release, turn over (face 2 up) and reseat.
-- ch-rocker-strap-03-finish-face-2-hub: finish face 2 to the finished thickness, spot, drill and ream the hub
-  hole into the relief, the tips above the relief's floor. The file ends
-  after the ream.
-- ch-rocker-strap-04-outline (edge clamps off): the blank bonded on blue painter's tape on both
+- ch-rocker-strap-01-faces (edge clamps on): rough face 1 at a fixed Z, flip
+  (end for end, same edge on fence), rough face 2, release and flip (stress
+  release), finish face 1, flip, finish face 2 to the finished thickness — one
+  M6 T1 per blank.
+- ch-rocker-strap-02-hub (still clamped): spot, drill and ream the hub hole
+  into the relief, the tips above the relief's floor.
+- ch-rocker-strap-03-outline (edge clamps off): the blank bonded on blue painter's tape on both
   faces with CA glue between, so Z is the plate top with the tape stack
   under the part; the fence and end stop locate it, a #10-32 screw and
   washer through the reamed hub hold it down. With the 1/8 in end mill:
@@ -67,20 +66,26 @@ COMMENT = "MHA-CH-13 rocker strap"
 # grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section: the flip stop), joined at M6 tool changes and M0 stops.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("ch-rocker-strap-01-rough-faces", (("face_1_rough",), ("flip",), ("face_2_rough",))),
-    ("ch-rocker-strap-02-finish-face-1", ("face_1_finish",)),
-    ("ch-rocker-strap-03-finish-face-2-hub", (("face_2_finish",), ("spot",), ("drill",), ("ream",))),
     (
-        "ch-rocker-strap-04-outline",
+        "ch-rocker-strap-01-faces",
+        (
+            ("face_1_rough",),
+            ("flip_rough",),
+            ("face_2_rough",),
+            ("flip_finish_1",),
+            ("face_1_finish",),
+            ("flip_finish_2",),
+            ("face_2_finish",),
+        ),
+    ),
+    ("ch-rocker-strap-02-hub", (("spot",), ("drill",), ("ream",))),
+    (
+        "ch-rocker-strap-03-outline",
         (("length_check",), ("fence_sliver", "outline_rough", "outline_finish", "outline_through")),
     ),
 )
 # Every program loads its own first tool (M6, the tool setter): none relies on
-# the tool and length the previous file left. ch-rocker-strap-01-rough-faces -> ch-rocker-strap-02-finish-face-1 -> ch-rocker-strap-03-finish-face-2-hub would hand
-# T1 on, but ch-rocker-strap-01-rough-faces follows ch-rocker-strap-04-outline's T2 on the next blank, ch-rocker-strap-04-outline follows ch-rocker-strap-03-finish-face-2-hub's T5,
-# and the plan sends a thin blank back for a skim (ch-rocker-strap-02-finish-face-1 or ch-rocker-strap-03-finish-face-2-hub again) or a
-# file is restarted after an abort on T3-T5: CNCjs keeps whatever length was
-# last set, so a carried-over tool would be cut with another's length.
+# the tool and length the previous file left.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (tools off the mill, the saw and the files, are not).
@@ -274,8 +279,8 @@ def context(
 
     # Faces at fixed Z (Z is thickness): face 1 roughs off half the nominal
     # allowance less the finish stock, face 2 roughs to two finish stocks over
-    # the finished thickness, then each face takes one finish stock (ch-rocker-strap-02-finish-face-1,
-    # ch-rocker-strap-03-finish-face-2-hub), so a nominal blank loses the same from each face. The plan's face
+    # the finished thickness, then each face takes one finish stock (passes 3 and 4
+    # of ch-rocker-strap-01-faces), so a nominal blank loses the same from each face. The plan's face
     # cuts take their depths from the same arithmetic (its prechips adapter,
     # cad.face_*_doc_mm); here the thinnest blank must still clean up.
     stock = p["face_finish_stock_mm"]
@@ -382,9 +387,9 @@ def context(
         raise ValueError(
             "'outline finish' radial_woc_mm is not process.outline_finish_stock_mm"
         )
-    # ch-rocker-strap-04-outline frame: the part's underside on the bond's stack (blue tape, CA
+    # ch-rocker-strap-03-outline frame: the part's underside on the bond's stack (blue tape, CA
     # glue, blue tape), so every part Z rises by the stack. The file is posted
-    # on the nominal stack; the operator mics each bond's stack into the
+    # on the nominal stack; the operator checks blank 1's stack against the
     # record's band. Rough and finish stop at the onion skin; the through
     # pass cuts the skin and into the stack, never the plate.
     stack = p["tape_stack_mm"]
@@ -687,18 +692,35 @@ def context(
     if missing:
         raise ValueError(f"plan tools lack {missing}")
 
-    # The flip: the end mill lifted, the spindle off at its switch (no
-    # controller stop reaches it, cnc.toml NoSpindle), the blank turned over
-    # end for end by hand (the same edge on the fence), the spindle on again
-    # for face 2's section. The instruction is a CNCjs %msg line, which CNCjs
-    # shows when the M0 pauses it.
-    flip_gcode = [
-        f"G0 Z{FLIP_LIFT_MM:.3f}",
-        "M5",
-        "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. RELEASE THE EDGE CLAMPS, TURN THE BLANK OVER END FOR END, SAME EDGE ON THE FENCE,"
-        " LEFT END ON THE END STOP, PLATE WIPED CLEAN, RE-CLAMP, SPINDLE ON, THEN CYCLE START",
-        "M0",
-    ]
+    # Three flip stops inside ch-rocker-strap-01-faces: the end mill lifted,
+    # the spindle off at its switch (no controller stop reaches it, cnc.toml
+    # NoSpindle), the blank turned over end for end by hand (the same edge on
+    # the fence), the spindle on again for the next face pass.
+    def _flip_section(msg: str) -> dict[str, Any]:
+        return {
+            "tool": numbers["em-half"],
+            "label": names["em-half"],
+            "setting": "SPINDLE STAYS OFF",
+            "gcode": [
+                f"G0 Z{FLIP_LIFT_MM:.3f}",
+                "M5",
+                f"%msg {msg}",
+                "M0",
+            ],
+        }
+
+    flip_rough = _flip_section(
+        "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. UNCLAMP, TURN BLANK OVER END FOR END"
+        " (FACE 2 UP, FENCE EDGE ON FENCE, END MARK ON END STOP), WIPE PLATE, RE-CLAMP 6 IN-LB, SPINDLE ON, CYCLE START"
+    )
+    flip_finish_1 = _flip_section(
+        "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. STRESS RELEASE: UNCLAMP, TURN BLANK OVER END FOR END"
+        " (FACE 1 UP, FENCE EDGE ON FENCE, END MARK RIGHT), WIPE PLATE, RE-CLAMP 6 IN-LB, SPINDLE ON, CYCLE START"
+    )
+    flip_finish_2 = _flip_section(
+        "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. UNCLAMP, TURN BLANK OVER END FOR END"
+        " (FACE 2 UP, FENCE EDGE ON FENCE, END MARK ON END STOP), WIPE PLATE, RE-CLAMP 6 IN-LB, SPINDLE ON, CYCLE START"
+    )
 
     # The tool-length check (owner ruling 2026-12-07, Pedro: "Tool-length
     # check"): the through cut stops only the tape stack's height less the
@@ -755,7 +777,7 @@ def context(
         "names": names,
         "numbers": numbers,
         "tool_changes": [
-            numbers[t] for t in ("em-half", "spot", "hub-drill", "hub-reamer")
+            numbers[t] for t in ("spot", "hub-drill", "hub-reamer")
         ],
         "face": {
             "rpm": face_rpm,
@@ -807,12 +829,9 @@ def context(
             "z": drill_tip,
         },
         "ream": {"rpm": ream_rpm, "feed": ream_feed, "dia": reamer_dia, "z": ream_tip},
-        "flip": {
-            "tool": numbers["em-half"],
-            "label": names["em-half"],
-            "setting": "SPINDLE STAYS OFF",
-            "gcode": flip_gcode,
-        },
+        "flip_rough": flip_rough,
+        "flip_finish_1": flip_finish_1,
+        "flip_finish_2": flip_finish_2,
         "length_check": {
             "tool": numbers["em-eighth"],
             "label": names["em-eighth"],
@@ -871,30 +890,19 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
 
     b_max = ctx["blank_max"]
     t1 = ctx["numbers"]["em-half"]
-    rs1, rs2, rs3, rs4 = (name for name, _ops in PROGRAMS)
+    rs1, rs2, rs3 = (name for name, _ops in PROGRAMS)
     out: list[tuple[str, str, dict[str, Any]]] = [
-        # ch-rocker-strap-01-rough-faces: both rough faces, one tool, the flip stop between them. Face 2
-        # starts from Z1 + SAFE_MM, above the thickest blank's top, so the
-        # file's stock top is that blank's.
+        # ch-rocker-strap-01-faces: all four face passes, one M6 T1, three flip stops.
         (rs1, "spindle", {"rpm": face["rpm"]}),
         (rs1, "tool_changes", {"z_top": b_max, "tools": [t1], "loads_first": True}),
-        (rs1, "pauses", {"z_top": b_max, "count": 1, "spindle_off": True}),
-        (rs1, "depth", {"z_min": z["face_2_rough"][1]}),
+        (rs1, "pauses", {"z_top": b_max, "count": 3, "spindle_off": True}),
+        (rs1, "depth", {"z_min": T}),
         (rs1, "rapids_clear", {"z_top": b_max}),
         (rs1, "air_feed", {"z_top": b_max}),
         (rs1, *faced("face_1_rough")),
         (rs1, *faced("face_2_rough")),
-        (rs2, "spindle", {"rpm": face["rpm"]}),
-        (
-            rs2,
-            "tool_changes",
-            {"z_top": z["face_1_finish"][2], "tools": [t1], "loads_first": True},
-        ),
-        (rs2, "pauses", {"z_top": z["face_1_finish"][2], "count": 0}),
-        (rs2, "depth", {"z_min": z["face_1_finish"][1]}),
-        (rs2, "rapids_clear", {"z_top": z["face_1_finish"][2]}),
-        (rs2, "air_feed", {"z_top": z["face_1_finish"][2]}),
-        (rs2, *faced("face_1_finish")),
+        (rs1, *faced("face_1_finish")),
+        (rs1, *faced("face_2_finish")),
     ]
     hub = [tuple(ctx["hub"])]
 
@@ -908,32 +916,23 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
         ]
 
     sections = [
-        (
-            [face["rpm"]],
-            [
-                ("depth", {"z_min": T}),
-                ("rapids_clear", {"z_top": z["face_2_finish"][2]}),
-                ("air_feed", {"z_top": z["face_2_finish"][2]}),
-                faced("face_2_finish"),
-            ],
-        ),
         ([ctx["spot"]["rpm"]], hole("spot")),
         ([ctx["drill"]["rpm"]], hole("drill")),
         ([ctx["ream"]["rpm"]], hole("ream", feed_out=True)),
     ]
     out += [
         (
-            rs3,
+            rs2,
             "tool_changes",
             {"z_top": T, "tools": ctx["tool_changes"], "loads_first": True},
         ),
-        (rs3, "spindle", {"rpm": [speeds for speeds, _checks in sections]}),
-        (rs3, "pauses", {"z_top": T, "count": 0}),
+        (rs2, "spindle", {"rpm": [speeds for speeds, _checks in sections]}),
+        (rs2, "pauses", {"z_top": T, "count": 0}),
     ]
     for k, (_speeds, checks) in enumerate(sections):
-        out += [(f"{rs3}@{k}", check, kw) for check, kw in checks]
+        out += [(f"{rs2}@{k}", check, kw) for check, kw in checks]
 
-    # ch-rocker-strap-04-outline: one tool, one speed. The fence-sliver rings first, then rough at
+    # ch-rocker-strap-03-outline: one tool, one speed. The fence-sliver rings first, then rough at
     # the finish stock outside the part and finish at the part edge, both to
     # the skin, then through at the part edge: anticlockwise, in the
     # elements' order, no tabs. The cutter misses the un-notched fence, the
@@ -941,9 +940,9 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
     ol = ctx["outline"]
     r, top4 = ol["dia"] / 2, ol["top"]
     out += [
-        (rs4, "spindle", {"rpm": ol["rpm"]}),
+        (rs3, "spindle", {"rpm": ol["rpm"]}),
         (
-            rs4,
+            rs3,
             "tool_changes",
             {
                 "z_top": top4,
@@ -953,12 +952,12 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
         ),
         # One stop: the length check, spindle off, over the bare plate at the
         # gap (not retracted: the feeler goes under the cutter there).
-        (rs4, "pauses", {"z_top": 0.0, "count": 1, "at": [tuple(ol["length_check_at"])], "spindle_off": True}),
-        (rs4, "depth", {"z_min": ol["bottom"]}),
-        (rs4, "rapids_clear", {"z_top": ol["top_max"]}),
-        (rs4, "air_feed", {"z_top": top4}),
+        (rs3, "pauses", {"z_top": 0.0, "count": 1, "at": [tuple(ol["length_check_at"])], "spindle_off": True}),
+        (rs3, "depth", {"z_min": ol["bottom"]}),
+        (rs3, "rapids_clear", {"z_top": ol["top_max"]}),
+        (rs3, "air_feed", {"z_top": top4}),
         (
-            rs4,
+            rs3,
             "outline",
             {
                 "elements": ol["elements"],
@@ -974,12 +973,12 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
             },
         ),
         (
-            rs4,
+            rs3,
             "cleared",
             {"points": ol["sliver"]["cleared"], "radius": r, "z": ol["bottom"]},
         ),
         (
-            rs4,
+            rs3,
             "keep_out",
             {"radius": r, "boxes": ol["fixtures"], "circles": [ol["bushing"]]},
         ),
@@ -1096,7 +1095,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
     ops["ream"] = rt.bore(
         ream_job, ream_tc, "ream hub", hub, re_["z"], T + SAFE_MM, T + CLEAR_MM
     )
-    # ch-rocker-strap-04-outline: the strap on the tape stack (its own model, raised by the stack). The
+    # ch-rocker-strap-03-outline: the strap on the tape stack (its own model, raised by the stack). The
     # fence-sliver rings (written by context()), then the walls' perimeter
     # outside, anticlockwise (conventional), entered at the bottom arc's -X
     # foot, away from the bushing; links clear the bushing's top. The top
@@ -1139,9 +1138,11 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
             offset=offset,
             **heights,
         )
-    # The manual sections, their G-code written by context(): the flip stop
+    # The manual sections, their G-code written by context(): the flip stops
     # and the outline's tool-length check.
-    ops["flip"] = ctx["flip"]
+    ops["flip_rough"] = ctx["flip_rough"]
+    ops["flip_finish_1"] = ctx["flip_finish_1"]
+    ops["flip_finish_2"] = ctx["flip_finish_2"]
     ops["length_check"] = ctx["length_check"]
     rt.generate(doc)
     return {"ops": ops}
