@@ -14,7 +14,7 @@
   <rect class="fixture-support" x="71.7" y="283.7" width="274.3" height="5.7"/>
   <!-- Under the middle (the end parallels are over 4 in apart): a 1-2-3 block
        lying flat, 3 in along the jaws and 2 in across (137.2 x 91.4 px),
-       the 6 in set's 1/2 in pair on edge on it, 6 in long (274.3 px); the same 1-1/2 in top. -->
+       a 1/2 in pair on edge on it, 6 in long (274.3 px); the same 1-1/2 in top. -->
   <rect class="fixture-support" x="140.2" y="134.0" width="137.2" height="91.4"/>
   <rect class="fixture-support" x="71.7" y="171.0" width="274.3" height="5.7"/>
   <rect class="fixture-support" x="71.7" y="183.0" width="274.3" height="5.7"/>

@@ -6,47 +6,47 @@
   <rect class="clamp" x="237.5" y="223" width="60" height="177"/>
   <text class="label-on-clamp" x="146" y="390">moving</text>
   <text class="label-on-clamp" x="247" y="390">fixed</text>
-  <!-- A 9/16 + 7/8 in stack against each jaw. -->
-  <rect class="fixture-support" x="200" y="256.25" width="12.5" height="143.75"/>
-  <rect class="fixture-support" x="225" y="256.25" width="12.5" height="143.75"/>
-  <!-- The bar on edge, T down; B faced from .840 to .430. -->
-  <rect class="part-kept" x="200" y="213.25" width="37.5" height="43"/>
-  <rect class="part-removed" x="200" y="172.25" width="37.5" height="41"/>
+  <!-- A 1-1/2 in parallel against each jaw. -->
+  <rect class="fixture-support" x="200" y="250" width="12.5" height="150"/>
+  <rect class="fixture-support" x="225" y="250" width="12.5" height="150"/>
+  <!-- The bar on edge, T down; B faced from .800 to .430. -->
+  <rect class="part-kept" x="200" y="207" width="37.5" height="43"/>
+  <rect class="part-removed" x="200" y="170" width="37.5" height="37"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 50 px),
-       drawn 28.45 mm (112 px) of the half_mill_projection_mm 36.32 it stands out of the Weldon holder, on mg-wheel-bar-05-height's
-       first level (Z 20.389; drawn at the .050 levels' 20.179, under 1 px off) on its pass at Y -3.675 (cutter centre), the
+       drawn 26.14 mm (102.9 px) of the half_mill_projection_mm 36.32 it stands out of the Weldon holder, on mg-wheel-bar-05-height's
+       first level (Z 19.380, the first of 10; its tip drawn there) on its pass at Y -3.675 (cutter centre), the
        pass least past the bar's edges: .020 past the moving-jaw edge. Its
        square end drawn as the near half of the end face, 12 % deep. The
        holder is not drawn. -->
-  <path class="cutter" d="M248.0 170.8L248.0 64.8L198.0 64.8L198.0 170.8A25.0 6.0 0 0 0 248.0 170.8Z"/>
+  <path class="cutter" d="M248.0 167.7L248.0 64.8L198.0 64.8L198.0 167.7A25.0 6.0 0 0 0 248.0 167.7Z"/>
   <line class="arrow" x1="243" y1="52" x2="223" y2="52"/>
   <text class="label" x="258" y="56">stepover Y +.0527 to −.1447 (cutter centre), each pass along the bar</text>
   <text class="label" x="258" y="84">1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the Weldon holder, on the first level</text>
-  <line class="datum" x1="80" y1="256.25" x2="150" y2="256.25"/>
-  <text class="datum-label" x="20" y="252">Z0 (T)</text>
-  <line class="datum" x1="237.5" y1="180" x2="237.5" y2="210"/>
+  <line class="datum" x1="80" y1="250" x2="150" y2="250"/>
+  <text class="datum-label" x="20" y="246">Z0 (T)</text>
+  <line class="datum" x1="237.5" y1="176" x2="237.5" y2="204"/>
   <text class="datum-label" x="244" y="200">Y0 (back face)</text>
-  <text class="label-halo" x="204" y="250">T</text>
+  <text class="label-halo" x="204" y="244">T</text>
   <line class="leader" x1="212" y1="195" x2="320" y2="150"/>
   <text class="label" x="322" y="148">edge B faced down to Z {{process.height_target_mm:in.4dot}} in levels</text>
-  <line class="dims" x1="340" y1="213.25" x2="340" y2="256.25"/>
-  <line class="dims" x1="330" y1="213.25" x2="350" y2="213.25"/>
-  <line class="dims" x1="330" y1="256.25" x2="350" y2="256.25"/>
-  <text class="label" x="355" y="240">height {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}}, calipers</text>
-  <text class="label" x="330" y="300">jaw tops .098 below the finished face;</text>
-  <text class="label" x="330" y="318">the hole row is in the jaws, near T</text>
+  <line class="dims" x1="340" y1="207" x2="340" y2="250"/>
+  <line class="dims" x1="330" y1="207" x2="350" y2="207"/>
+  <line class="dims" x1="330" y1="250" x2="350" y2="250"/>
+  <text class="label" x="355" y="234">height {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}}, calipers</text>
+  <text class="label" x="330" y="300">jaw tops .161 below the finished face;</text>
+  <text class="label" x="330" y="318">the hole row near T, mostly in the jaws</text>
   <line class="leader" x1="231" y1="350" x2="330" y2="350"/>
-  <text class="label" x="335" y="354">a 9/16 + 7/8 in parallel stacked against each jaw</text>
-  <!-- Inset (rule T9 jacks, traveler review 2026-11-30): from the front at 1 in = 14 px; the vise bed 2.886 in over the table, the stack 1.4375 in, the jaws 6.15 in wide, a Little Giant jack {{process.jack_inset_in}} in in from each end on a 1-2-3 block lying flat. -->
+  <text class="label" x="335" y="354">a 1-1/2 in parallel against each jaw</text>
+  <!-- Inset (rule T9 jacks, traveler review 2026-11-30): from the front at 1 in = 14 px; the vise bed 2.886 in over the table, the parallels 1.5 in, the jaws 6.15 in wide, a Little Giant jack {{process.jack_inset_in}} in in from each end on a 1-2-3 block standing on a 1 x 3 face (2 in tall). -->
   <text class="label" x="470" y="410">From the front, 1 in = 14 px</text>
   <line class="fixture-table" x1="470" y1="490" x2="760" y2="490"/>
   <rect class="fixture-vise" x="572.0" y="424.8" width="86.1" height="65.2"/>
-  <rect class="part-kept" x="550.6" y="417.7" width="128.8" height="11.8"/>
-  <rect class="fixture-support" x="554.1" y="476" width="14" height="14"/>
-  <rect class="fixture-support" x="557.6" y="429.5" width="7" height="46.5"/>
-  <rect class="fixture-support" x="661.9" y="476" width="14" height="14"/>
-  <rect class="fixture-support" x="665.4" y="429.5" width="7" height="46.5"/>
+  <rect class="part-kept" x="550.6" y="417.4" width="128.8" height="11.2"/>
+  <rect class="fixture-support" x="554.1" y="462" width="14" height="28"/>
+  <rect class="fixture-support" x="557.6" y="428.6" width="7" height="33.4"/>
+  <rect class="fixture-support" x="661.9" y="462" width="14" height="28"/>
+  <rect class="fixture-support" x="665.4" y="428.6" width="7" height="33.4"/>
   <line class="leader" x1="404" y1="466" x2="557.1" y2="466"/>
-  <text class="label" x="400" y="462" text-anchor="end">a jack screw on a 1-2-3 block</text>
+  <text class="label" x="400" y="462" text-anchor="end">a jack screw on a 1-2-3 block on edge</text>
   <text class="label" x="400" y="478" text-anchor="end">under each end, {{process.jack_inset_in:.2dot}} in from it</text>
 </svg>

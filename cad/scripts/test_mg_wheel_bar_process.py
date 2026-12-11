@@ -168,8 +168,8 @@ def _seed(ctx: dict, key: str, changes: dict[str, str]) -> dict:
         (
             "right_end",
             {
-                "G0 X242.875 Y-30.226": "G0 X242.875 Y8.890",
-                "G1 Y8.890 F{feed}": "G1 Y-30.226 F{feed}",
+                "G0 X242.875 Y-29.210": "G0 X242.875 Y8.890",
+                "G1 Y8.890 F{feed}": "G1 Y-29.210 F{feed}",
             },
             "engagement",
         ),

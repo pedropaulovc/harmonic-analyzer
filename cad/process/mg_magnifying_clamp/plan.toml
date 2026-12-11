@@ -111,14 +111,21 @@ cross_drill_past_mm = 1.0
 spot_feed_per_min_mm = 71.12
 drill_43_feed_per_min_mm = 71.12
 drill_f_feed_per_min_mm = 243.84
-# Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745): two
-# 1 in parallels, 1/8 in thick, one against each jaw. Upright, the bottom
-# end spans both. Lying corner up, the lower diagonal flats rest on their
-# inner top edges from the bottom end to cross_parallel_end_mm (3/8 in): the
-# parallels stop short of the bore, so the F drill exits into air.
+# Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-1232): two
+# 1 in parallels, 1/8 in thick, 6 in long, one against each jaw. Upright,
+# the bottom end spans both. Lying corner up, the lower diagonal flats rest
+# on their inner top edges from the bottom end to cross_parallel_end_mm (3/8
+# in): the parallels stop short of the bore, so the F drill exits into air.
+# They reach 6 in left from there, so the clamp cannot sit at the jaws'
+# middle (its parallels would hang 3 in past the jaws' left side, their
+# middle off the vise bed): their left ends stand cross_parallel_out_mm (2-1/4
+# in) out past the jaws' left side, 3-3/4 in of them on the bed, and the
+# clamp's middle stands .89 in right of the jaws' middle, inside the shop's
+# centred third (limits.vise_centre_fraction_max). cam.py checks both.
 parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
 cross_parallel_end_mm = 9.525
+cross_parallel_out_mm = 57.15
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
@@ -370,7 +377,7 @@ uses = ["probe", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Same two 1 in parallels against the jaws ({{cad.cross_parallel_gap_mm:in.3dot}} gap between them), slid LEFT so their RIGHT ends reach only {{process.cross_parallel_end_mm:in.3dot}} in under the clamp from its bottom end; under the bore nothing but air (they stop {{cad.cross_parallel_clear_mm:in.3dot}} short of the drill). The clamp along the jaws, a corner straight UP and one DOWN, the faced bottom end to the LEFT, flat A to the fixed jaw: its two lower diagonal flats on the parallels' inner top edges (the lower corner {{cad.cross_corner_drop_mm:in.3dot}} below their tops), gripped on the two vertical flats ({{cad.flat_width_mm:in.3dot}} tall)."
+holding = "Same two 1 in parallels against the jaws ({{cad.cross_parallel_gap_mm:in.3dot}} gap between them), slid LEFT until their LEFT ends stand {{process.cross_parallel_out_mm:in.2f}} in out past the jaws' left side (steel rule), the rest of each on the vise bed. The clamp along the jaws, a corner straight UP and one DOWN, the faced bottom end to the LEFT, flat A to the fixed jaw, its bottom end {{process.cross_parallel_end_mm:in.3dot}} in left of the parallels' RIGHT ends, so they reach only that far under it; under the bore nothing but air (they stop {{cad.cross_parallel_clear_mm:in.3dot}} short of the drill). Its two lower diagonal flats on the parallels' inner top edges (the lower corner {{cad.cross_corner_drop_mm:in.3dot}} below their tops), gripped on the two vertical flats ({{cad.flat_width_mm:in.3dot}} tall). The clamp then sits a little right of the jaws' middle: 6 in parallels cannot reach under a clamp at the middle and stay on the bed."
 zero = { offset = "`G54`", x = "the faced bottom end, +X toward the top end", y = "the hex axis, +Y toward the fixed jaw", z = "the top corner" }
 datum = "Program mg-magnifying-clamp-03-cross-bore."
 diagram = { file = "diagrams/cross.svg", alt = "The clamp lying along the jaws, corner up, its lower diagonal flats on the parallels' inner edges at the bottom end; the centre drill spots the top corner and the F drill drills through both corners {{cad.bore_height_in:.2dot}} from the bottom end, into air below." }
@@ -429,7 +436,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The parallels back against the jaws, full length under the clamp. The clamp upright, TOP end up (the faced bottom end down on both parallels), gripped on flat A (to the fixed jaw) and its opposite, the pair parallel to the cross bore, the bore's ends LEFT and RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise."
+holding = "The parallels slid back against the jaws, wholly on the vise bed, under the clamp. The clamp upright, TOP end up (the faced bottom end down on both parallels), gripped on flat A (to the fixed jaw) and its opposite, the pair parallel to the cross bore, the bore's ends LEFT and RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise."
 zero = { offset = "`G54`", x = "the hex axis", y = "the hex axis; +Y toward the fixed jaw", z = "the parallels' top (the faced bottom end)" }
 datum = "Programs mg-magnifying-clamp-04-top and mg-magnifying-clamp-05-thumb-tap."
 diagram = { file = "diagrams/top.svg", alt = "Looking along the jaws, to scale: the clamp upright on two parallels, top end up, the cross bore seen end on; the 1/2 in end mill on its last level faces the top to length, what it takes off hatched." }

@@ -30,7 +30,7 @@ H, then mill the notch between the foot and the neck, open at F, half the
 width deep, the neck's wall left 0.5 mm full. mg-magnifying-bracket-04-low, H down: face the low side
 L to the width, then mill the notch's other half through to mg-magnifying-bracket-03-notch's, so no
 thin skin is ever cut. The nose waste is sawn off at the
-bench. mg-magnifying-bracket-05-neck, on edge on the stacks, the foot past the jaws' left side: face
+bench. mg-magnifying-bracket-05-neck, on edge on the 1-1/2 in parallels, the foot past the jaws' left side: face
 the neck's inner face to the neck thickness and cut the inside corner under
 the foot (the end mill's corner, under the title block's INSIDE CORNERS R.040
 MAX; mg-magnifying-bracket-03-notch's cutter left its R.25 there). mg-magnifying-bracket-06-nose, on edge on the 1 in parallels, the nose past the jaws' right
@@ -46,7 +46,7 @@ Work frames (G54), each set in its setup:
   parallels (L).
 - mg-magnifying-bracket-04-low: X0 O (right, the part to -X), Y0 the fixed jaw (the seat), Z0 the
   parallels (H).
-- mg-magnifying-bracket-05-neck to mg-magnifying-bracket-07-lever-tap: X0 the seat (left), Y0 the fixed jaw (L), Z0 the stacks or the
+- mg-magnifying-bracket-05-neck to mg-magnifying-bracket-07-lever-tap: X0 the seat (left), Y0 the fixed jaw (L), Z0 the
   parallels (O).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -116,12 +116,13 @@ SAFE_MM = 1.0
 # Moves between cuts run this far above the stock top.
 CLEAR_MM = 5.0
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' lengths: on edge the 4 in set's, lying the 6 in set's 1-1/2 in
-# pair (shop-equipment fixtures.parallels-lms-6745 and
-# fixtures.parallels-lms-1232).
+# parallels' length (6 in, shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
-LYING_PARALLEL_LENGTH_MM = 6 * IN
+PARALLEL_LENGTH_MM = 6 * IN
+# On edge (mg-magnifying-bracket-05-neck, mg-magnifying-bracket-06-nose) the
+# offcut spacer on the parallels stands at least this far clear of the
+# part's end (author's): room for the cutter and the 3D probe beside it.
+OFFCUT_CLEAR_MM = IN
 # The nose outline's allowed stray of the cutter centre from its offset.
 OUTLINE_TOL_MM = 0.01
 # A plan number the recipe recomputes must agree to this (its rounding).
@@ -872,17 +873,20 @@ def context(
     # the nose end, then zigzag X passes to the foot's station and back.
     neck_top = neck_raw + r
     neck_in = _r(part_max - r + FACE_OVERHANG_MM)
-    # The offcut spacer of Setups 8 and 9 stands on the vise bed, F to O up,
-    # a sawn face flush with the jaws' far end, past the stacks' or the
-    # parallels' ends: offcut_long along the jaws, width tall.
+    # The offcut spacer of Setups 8 and 9 stands on the parallels at the
+    # jaws' far end, O down like the part (F to O up), a sawn face flush with
+    # the parallels' far ends: offcut_long along the jaws, width tall. The
+    # neck's parallels from the jaws' left side, the nose's to the jaws'
+    # right side.
     offcut_long = blank_max - seat_skim - part_min - p["kerf_in"] * IN
-    neck_stack_end = jaw_left + IN / 2 + PARALLEL_LENGTH_MM
-    nose_parallel_start = jaw_right - PARALLEL_LENGTH_MM
+    neck_parallels = (jaw_left, jaw_left + PARALLEL_LENGTH_MM)
+    nose_parallels = (jaw_right - PARALLEL_LENGTH_MM, jaw_right)
     if (
-        neck_stack_end > jaw_left + jaw_w - offcut_long
-        or nose_parallel_start < jaw_right - jaw_w + offcut_long
+        neck_parallels[1] - offcut_long < part_max + OFFCUT_CLEAR_MM
+        or nose_parallels[0] + offcut_long > -OFFCUT_CLEAR_MM
+        or PARALLEL_LENGTH_MM > jaw_w
     ):
-        raise ValueError("the offcut has no room on the bed beside the supports")
+        raise ValueError("the offcut has no room on the parallels beyond the part")
     foot_x = _r(foot + r)
     side_y = _r(r + APPROACH_MM)
     nclear = _r(neck_top + CLEAR_MM)
@@ -1141,9 +1145,9 @@ def context(
         }
     }
 
-    # Keep-outs: the jaws beside the gripped faces from the parallels' or
-    # stacks' top to the jaw top, across the jaw width; the parallels under
-    # the gripped faces' edges.
+    # Keep-outs: the jaws beside the gripped faces from the parallels' top
+    # to the jaw top, across the jaw width; the parallels under the gripped
+    # faces' edges.
     def jaws(
         z_top: float, x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
@@ -1184,13 +1188,13 @@ def context(
             _box("rod", span, (-long_max - rod_d, near_end), part_h / 2 + rod_d / 2),
             _box(
                 "fixed-jaw parallel",
-                centred(x, LYING_PARALLEL_LENGTH_MM),
+                centred(x, PARALLEL_LENGTH_MM),
                 (-t, 0.0),
                 0.0,
             ),
             _box(
                 "sawn-end parallel",
-                centred(x, LYING_PARALLEL_LENGTH_MM),
+                centred(x, PARALLEL_LENGTH_MM),
                 (-long_max, near_end + t),
                 0.0,
             ),
@@ -1237,28 +1241,23 @@ def context(
         + [
             _box(
                 "offcut",
-                (neck_jaws[1] - offcut_long, neck_jaws[1]),
+                (neck_parallels[1] - offcut_long, neck_parallels[1]),
                 (-thick, 0.0),
-                width - p["riser_height_mm"],
+                width,
             )
         ]
-        # The stacks' left ends .50 inside the jaws' left side.
-        + parallels(
-            0.0,
-            (jaw_left + IN / 2, neck_stack_end),
-            (-thick, 0.0),
-        ),
+        + parallels(0.0, neck_parallels, (-thick, 0.0)),
         "nose": [_box("foot", (0.0, foot), (-thick, 0.0), width)]
         + jaws(upright_grip, nose_jaws, (-thick, 0.0))
         + [
             _box(
                 "offcut",
-                (nose_jaws[0], nose_jaws[0] + offcut_long),
+                (nose_parallels[0], nose_parallels[0] + offcut_long),
                 (-thick, 0.0),
-                width - p["parallel_height_mm"],
+                width,
             )
         ]
-        + parallels(0.0, (nose_parallel_start, jaw_right), (-thick, 0.0)),
+        + parallels(0.0, nose_parallels, (-thick, 0.0)),
     }
 
     tn = numbers

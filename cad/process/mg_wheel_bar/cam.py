@@ -21,7 +21,7 @@ Route (plan text in ``plan.toml``): one blank of the 3/8 x 1-1/4 in 1018
 flat about 9.35 long; the 3/8 thickness is the drawing's depth as supplied.
 
 - mg-wheel-bar-02-top (on edge, edge B down, the front face F at the fixed jaw): edge A
-  faced down to the top face T, .840 above B.
+  faced down to the top face T, .800 above B.
 - mg-wheel-bar-03-left (lying, F down, T at the fixed jaw, the sawn left end just out past
   the jaws): the left end milled with the cutter's side to X0; the hanger
   hole and the axle bore spotted, drilled #15 and 3/16 (owner ruling
@@ -39,11 +39,11 @@ same milled end mg-wheel-bar-03-left cut, standing at least ``PICKUP_ROOM_MIN_MM
 the jaws for the 3D probe.
 
 Work frames (G54); X0 the finished left end in every one, +X along the bar:
-- mg-wheel-bar-02-top: Y0 the fixed jaw (F), Z0 the stacks' top (edge B), set from the
+- mg-wheel-bar-02-top: Y0 the fixed jaw (F), Z0 the parallels' top (edge B), set from the
   miked width.
 - mg-wheel-bar-03-left/mg-wheel-bar-04-right: Y0 the fixed jaw (T), Z0 the parallels' top (F), set from the
   miked thickness.
-- mg-wheel-bar-05-height: Y0 the fixed jaw (the back face), Z0 the stacks' top (T), set from
+- mg-wheel-bar-05-height: Y0 the fixed jaw (the back face), Z0 the parallels' top (T), set from
   the miked width.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -704,11 +704,11 @@ def context(
     # Frames (model point p -> axes · (p - origin)); X0 the finished left end
     # in every one.
     frames = {
-        # On edge, B on the stacks, F against the fixed jaw: T at top_w.
+        # On edge, B on the parallels, F against the fixed jaw: T at top_w.
         "top": _frame([left_x, top_y - top_w, front_z], [0, 0, -1], [0, 1, 0]),
         # Lying, F on the parallels, T against the fixed jaw.
         "lying": _frame([left_x, top_y, front_z], [0, 1, 0], [0, 0, 1]),
-        # On edge, T on the stacks, the back face against the fixed jaw.
+        # On edge, T on the parallels, the back face against the fixed jaw.
         "height": _frame([left_x, top_y, g["back_z"]], [0, 0, 1], [0, -1, 0]),
     }
     for key, frame in frames.items():

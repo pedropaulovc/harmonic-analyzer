@@ -63,9 +63,9 @@ SAFE_MM = 1.0
 # Moves to and from the hole run this far above the jaw tops.
 CLEAR_MM = 5.0
 # Keep-outs: each vise jaw's depth outward from the gripped flat; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' length (6 in, shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
+PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The 3D probe's side over-travel, 4 mm (closest listing, inventory

@@ -2,11 +2,11 @@
   <rect class="paper" x="0" y="0" width="780" height="430"/>
   <text class="title" x="20" y="20">Setup 3, #4-40 hand tap under spring guide (spindle stopped): section at tap 1 (1 in = 100 px)</text>
   <line class="fixture-table" x1="60" y1="400" x2="380" y2="400"/>
-  <path class="hidden" d="M131 223 H191 V400 H131 Z"/>
+  <path class="hidden" d="M135 223 H195 V400 H135 Z"/>
   <path class="hidden" d="M287.5 223 H347.5 V400 H287.5 Z"/>
-  <text class="label" x="137" y="390">moving</text>
+  <text class="label" x="141" y="390">moving</text>
   <text class="label" x="297" y="390">fixed</text>
-  <rect class="part-kept" x="203.5" y="212.5" width="84" height="37.5"/>
+  <rect class="part-kept" x="207.5" y="212.5" width="80" height="37.5"/>
   <!-- Spring tap guide (1/2 in = 50 px shank, class="cutter", shallow round-end arcs + pilot point) -->
   <path class="cutter" d="M242.8 44 A25 3.5 0 0 1 292.8 44 L292.8 82 A25 3.5 0 0 1 242.8 82 Z"/>
   <path class="cutter" d="M263.8 85 L271.8 85 L267.8 103 Z"/>
@@ -30,8 +30,8 @@
   <text class="label" x="261.8" y="422" text-anchor="end">tap exits into open air</text>
   <text class="title" x="430" y="270">Plan, fixed jaw at the top (1 in = 25 px)</text>
   <rect class="clamp" x="471" y="280" width="156.2" height="30"/>
-  <rect class="clamp" x="471" y="331" width="156.2" height="30"/>
-  <rect class="part-kept" x="460" y="310" width="232.3" height="21"/>
+  <rect class="clamp" x="471" y="330" width="156.2" height="30"/>
+  <rect class="part-kept" x="460" y="310" width="232.3" height="20"/>
   <circle class="holes" cx="520" cy="314.9" r="2.33"/>
   <circle class="cutter" cx="464.6" cy="314.9" r="1.4"/>
   <circle class="holes" cx="474.6" cy="314.9" r="1.4"/>
