@@ -188,6 +188,8 @@ def test_a_root_band_the_1_8_end_mill_cannot_leave_is_refused() -> None:
         # The shop owns only the 6 in parallels (LMS 1232, owner ruling
         # 2026-12-10): a 15/16 in pair or a 1-9/16 in stack is refused.
         ({"parallel_height_mm": 23.8125}, "no pair of the 6 in parallels"),
+        # An owned 7/8 in pair under the faced plate misses the support's height.
+        ({"parallel_height_mm": 22.225}, "support_height_mm"),
         ({"facing_riser_height_mm": 39.6875}, "no pair of the 6 in parallels"),
         ({"edge_parallel_mm": 14.2875}, "no pair of the 6 in parallels"),
         # Facing on the 1-1/2 in pair: on the 1-5/8 the jaws grip under the
