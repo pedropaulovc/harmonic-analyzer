@@ -247,11 +247,9 @@ def test_the_hold_meets_the_shops_grip_and_seats_the_plate_flat() -> None:
     assert grip == pytest.approx(p["pin_grip_mm"], abs=1e-3)
     assert grip >= limits["vise_grip_min_mm"]
     assert grip >= limits["vise_grip_fraction_min"] * pin_length
-    # The risers are what the sets make: the 6 in set's 1-1/2 in parallel
-    # and the 4 in set's 9/16 + 15/16 in, one parallel of each pair at each
-    # jaw, side by side.
+    # The risers are what the two 6 in sets make: two 1-1/2 in parallels
+    # side by side at each jaw, one of each matched pair.
     assert p["parallel_stack_mm"] == pytest.approx(1.5 * IN)
-    assert p["parallel_stack_mm"] == pytest.approx((9 / 16 + 15 / 16) * IN)
     assert p["parallel_stack_width_mm"] == pytest.approx(2 * p["parallel_thickness_mm"])
     pin = p["gap_pin_dia_mm"]
     for name, teeth in RECIPE.WHEELS:

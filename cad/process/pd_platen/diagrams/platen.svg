@@ -28,7 +28,7 @@
   <text class="title" x="20" y="460">Section across the bar at X5.3543, seen from the left end (1 in = 50 px): back on the left</text>
   <line class="fixture-table" x1="150" y1="720" x2="600" y2="720"/>
   <rect class="fixture-support" x="275" y="670" width="150" height="50"/>
-  <rect class="fixture-support" x="250" y="670" width="200" height="50"/>
+  <rect class="fixture-support" x="200" y="670" width="300" height="50"/>
   <rect class="fixture-support" x="440" y="670" width="20" height="50"/>
   <rect class="fixture-support" x="240" y="670" width="20" height="50"/>
   <rect class="fixture-plate" x="200" y="645" width="300" height="25"/>

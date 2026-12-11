@@ -17,8 +17,8 @@
 #   T-handle wrench on the MT3 dead centre, as MHA-PD-13's), so the thread
 #   runs full through the nut and square to the faced front; part a .90
 #   slug off: the nut, its kerf and an uncut stub of bar.
-# - Setup 2, PM-30MV, vise: the slug on its parted end on two stacked
-#   parallels (3/4 + 9/16), front face up, gripped on its stub below the
+# - Setup 2, PM-30MV, vise: the slug on its parted end on a 1-1/4 in
+#   parallel against each jaw, front face up, gripped on its stub below the
 #   turned outside; X0 Y0 the turned outside's axis, Z0 the front face.
 #   pd-transgear-front-nut-01-spanner-holes spots and drills the 2X 1/16
 #   holes .09 deep on the Ø.28 circle at X ±.14.
@@ -149,17 +149,19 @@ vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
-# Setup 2 (pd-transgear-front-nut-01-spanner-holes): against each jaw a
-# stack of the set's 3/4 in and 9/16 in parallels (fixtures.parallels-lms-
-# 6745, 1/2 to 1 in by 1/16), the slug's parted end on their tops: the jaws
-# grip 11.61 mm of the 22.86 mm slug (the shop's 6 mm and one third,
-# limits.vise_grip_*), all on the uncut stub, 14.73 mm long under the
-# turned outside; the jaw tops stand this far under the front face, 3.12
-# mm under the turned outside's end. The stub is the bar's as-bought O.D.
-# on both jaws, held flat (rule T22: no rod on a round), wiped dry, closed
+# Setup 2 (pd-transgear-front-nut-01-spanner-holes): against each jaw one
+# 1-1/4 in parallel of the 6 in sets (fixtures.parallels-lms-1232, 1/2 to
+# 1-5/8 in by 1/8, four of each height), the slug's parted end on their
+# tops: the jaws grip 13.20 mm of the 22.86 mm slug (the shop's 6 mm and
+# one third, limits.vise_grip_*), all on the uncut stub, 14.73 mm long
+# under the turned outside; the jaw tops stand this far under the front
+# face, 1.54 mm under the turned outside's end (the shop's 1.0 mm jaw
+# clearance, cnc.jaw-clearance). The next height, 1-3/8 in, grips 10.02 mm;
+# 1-1/4 in keeps the longer grip. The stub is the bar's as-bought O.D. on
+# both jaws, held flat (rule T22: no rod on a round), wiped dry, closed
 # with a full pull. cam.py recomputes the jaw tops.
-parallel_stack_mm = 33.3375
-front_over_jaws_mm = 11.2522
+upright_parallel_mm = 31.75
+front_over_jaws_mm = 9.6647
 # Spots with the #1 centre drill on its pilot's point only, Ø.040, under
 # the 1/16 (.0625) and the 3/64 (.0469). cam.py checks both.
 spot_dia_mm = 1.016
@@ -445,13 +447,13 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 3/4 in and the 9/16 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The slug stands on its parted end on both stacks' tops, the front face up, the parting pip in the gap between them; gripped on its uncut Ø{{process.bar_dia_in:.3dot}} stub, centred along the jaws. Wipe the stub and the jaw faces dry. Tap the slug down onto both stacks while closing the vise, then close it with a full firm pull of the handle and check both stacks are pinned: neither slides under a finger. The jaw tops then stand {{process.front_over_jaws_mm:in.3dot}} below the front face, under the turned outside."
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a 1-1/4 in parallel, 1/8 thick ({{process.upright_parallel_mm:in.3f}} tall). The slug stands on its parted end on both parallels' tops, the front face up, the parting pip in the gap between them; gripped on its uncut Ø{{process.bar_dia_in:.3dot}} stub, centred along the jaws. Wipe the stub and the jaw faces dry. Tap the slug down onto both parallels while closing the vise, then close it with a full firm pull of the handle and check both parallels are pinned: neither slides under a finger. The jaw tops then stand {{process.front_over_jaws_mm:in.3dot}} below the front face, under the turned outside."
 zero = { offset = "`G54`", x = "the turned outside's axis (3D probe on the outside)", y = "the turned outside's axis (3D probe on the outside)", z = "the front face" }
 datum = "Program pd-transgear-front-nut-01-spanner-holes (`cam:pd_transgear_front_nut`). The holes on the X axis at X ±{{cad.spanner_hole_1_x_mm:in.4dot}}. The slug disturbed before any cut: seat it again and repeat Ops 110–120; disturbed once a hole is spotted: scrapped, make another from Setup 1."
-diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the slug's axis: the slug on its parted end on the fixed jaw's stack of parallels, gripped on its stub, the jaw tops under the turned outside; the 1/16 drill in spanner hole 1 at X+.1400, its full diameter .09 below the front face. From above: the two holes on the X axis either side of the tapped hole." }
-envelope = { x_span_mm = [12.7, 6.35], y_span_mm = [12.7, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.slug_mm}}", "{{process.spanner_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_1_16_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spanner_tool_out_min_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = 12.7, along_jaws_mm = 12.7, part_height_mm = 22.86, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-72.9869, -72.9869], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-# Across the jaws the slug rests on two 1/8 in parallel stacks against the jaws
+diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the slug's axis: the slug on its parted end on the fixed jaw's parallel, gripped on its stub, the jaw tops under the turned outside; the 1/16 drill in spanner hole 1 at X+.1400, its full diameter .09 below the front face. From above: the two holes on the X axis either side of the tapped hole." }
+envelope = { x_span_mm = [12.7, 6.35], y_span_mm = [12.7, 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.upright_parallel_mm}}", "{{process.slug_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.upright_parallel_mm}}", "{{process.slug_mm}}", "{{process.spanner_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_1_16_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spanner_tool_out_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = 12.7, along_jaws_mm = 12.7, part_height_mm = 22.86, parallel_height_mm = "{{process.upright_parallel_mm}}", overhang_mm = [-72.9869, -72.9869], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+# Across the jaws the slug rests on two 1/8 in parallels against the jaws
 # (y = 3.175..9.525, a 6.35 mm air gap beneath both spanner holes on Y = 0,
 # y = 6.35 mm). Section: stub chord width at the parallel inner edges
 # (10.998 mm) by the solid uncut stub height below the #43 tap drill (11.43 mm),

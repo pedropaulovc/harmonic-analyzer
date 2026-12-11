@@ -18,8 +18,8 @@ and the vise jaws' depth (keep-out shapes only).
 Route (plan text in ``plan.toml``): the nut is turned, drilled and tapped
 #4-40 on the lathe on the end of the bar (no NC) and parted off on a .90
 slug, the nut, its kerf and an uncut stub of the 1/2 in bar. Setup 2 stands
-the slug on its parted end on two stacked parallels, gripped on the stub:
-pd-transgear-front-nut-01-spanner-holes spots and drills the two 1/16
+the slug on its parted end on a 1-1/4 in parallel at each jaw, gripped on
+the stub: pd-transgear-front-nut-01-spanner-holes spots and drills the two 1/16
 spanner holes in the front face. Setup 3 lays the slug along the jaws,
 gripped across the stub on two parallels' inner top edges, the nut out past
 the jaws' left face, turned until the 1/16 drill's shank reads the same Z
@@ -93,9 +93,9 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped part; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# lying hold's parallels (6 in long, inside the jaws) are kept out over the
+# jaws' whole width.
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
 # The least air the recipe leaves between a drill and a face it runs
 # beside.
 AIR_MIN_MM = 0.2
@@ -410,12 +410,12 @@ def context(
         }
 
     # --- pd-transgear-front-nut-01-spanner-holes: the slug on its parted
-    # end on the stacked parallels, gripped on its stub. Z0 the front face. --
-    grip = p["vise_jaw_height_mm"] - p["parallel_stack_mm"]
+    # end on a parallel at each jaw, gripped on its stub. Z0 the front face. --
+    grip = p["vise_jaw_height_mm"] - p["upright_parallel_mm"]
     if grip < shop["limits"]["vise_grip_min_mm"]:
-        raise ValueError("process.parallel_stack_mm: the jaws grip the slug under the shop's least")
+        raise ValueError("process.upright_parallel_mm: the jaws grip the slug under the shop's least")
     if grip < shop["limits"]["vise_grip_fraction_min"] * slug:
-        raise ValueError("process.parallel_stack_mm: the jaws grip under the shop's least fraction")
+        raise ValueError("process.upright_parallel_mm: the jaws grip under the shop's least fraction")
     front_jaw_top = -slug + grip
     _agree(plan, "front_over_jaws_mm", -front_jaw_top)
     # The jaw tops stay under the turned outside's end: the jaws bear on the
@@ -423,7 +423,7 @@ def context(
     import cam_nc
 
     if front_jaw_top > -turned - cam_nc.jaw_clearance_min_mm():
-        raise ValueError("process.parallel_stack_mm: the jaw tops reach the turned outside")
+        raise ValueError("process.upright_parallel_mm: the jaw tops reach the turned outside")
     # The spanner holes' full diameter at the depth band's middle, one feed.
     stated = _op_with_cut(plan, "spanner drill")[0]
     hole_depth = sum(g["hole_depth"]) / 2

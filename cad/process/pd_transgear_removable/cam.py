@@ -16,9 +16,8 @@ gap-pin centres to ``pd_transgear_removable_spec``), the #1 centre drill's
 catalogue geometry, the twist drill's 118° point and the approach heights.
 
 Route (plan text in ``plan.toml``): each wheel lies hub up on parallels in
-the vise (two 1-1/2 in risers side by side at each jaw, 1/4 in wide: a
-1-1/2 in parallel and a 9/16 on 15/16 in stack), gripped by two gap pins
-standing in the tooth gaps facing the jaws.
+the vise (two 1-1/2 in parallels side by side at each jaw, 1/4 in wide),
+gripped by two gap pins standing in the tooth gaps facing the jaws.
 ``-NN-tNN-hub`` mills the hub off in levels down to the plate's upper face
 with the 1/4 in end mill, in circles that stay inside the gap pins and
 inside the teeth's root circle; after the work zero is taken again from the
