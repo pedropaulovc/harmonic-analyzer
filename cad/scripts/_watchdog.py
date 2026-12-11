@@ -76,7 +76,9 @@ from __future__ import annotations
 import contextlib
 import enum
 import json
+import math
 import os
+import re
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -102,6 +104,10 @@ EXIT_SEAT_NOT_READY = 89
 # reads it): where to write, and the document's schema tag.
 SEAT_VERDICT_ENV = "HARMONIC_SEAT_VERDICT"
 SEAT_VERDICT_SCHEMA = "harmonic-seat-verdict/1"
+# Cross-process crash-poison path set by dodo._com_seat (#381) and pre-startup
+# crash-PID baseline set before ensure_ready (#433).
+CRASH_STATE_ENV = "HARMONIC_COM_CRASH_STATE"
+BASELINE_CRASH_PIDS_ENV = "HARMONIC_WATCHDOG_BASELINE_CRASH_PIDS"
 
 
 class SeatNotReady(SystemExit):
@@ -218,6 +224,7 @@ _HUNG_WARN_INTERVAL = 300.0
 _MODAL_CONFIRM_TICKS = 2
 _MODAL_DIALOG_CLASS = "#32770"
 _MODAL_DIALOG_TITLE = "SOLIDWORKS Design"
+_SOLIDWORKS_YEAR_TITLE_RE = re.compile(r"^SOLIDWORKS\s+\d{4}$", re.IGNORECASE)
 _SPLASH_TITLE = "splash"
 
 # Gate for the process-wide ``start()``: the probes are Win32-only. Module-level
@@ -304,6 +311,57 @@ def _clear_seat_verdict() -> None:
             os.remove(target)
 
 
+def _record_seat_crash_poison(reason: str, code: int, **fields: object) -> None:
+    """Persist crash state beside the seat lock so waiting workers stop (#381).
+
+    Best-effort and non-blocking: runs right before telemetry flush and
+    ``os._exit(86)`` when ``HARMONIC_COM_CRASH_STATE`` was set by
+    ``dodo._com_seat``.
+    """
+    if code != EXIT_CRASH:
+        return
+    target = os.environ.get(CRASH_STATE_ENV)
+    if not target:
+        return
+    with contextlib.suppress(Exception):
+        import _sw_lifecycle
+
+        raw_pids = fields.get("crash_pids")
+        if isinstance(raw_pids, (list, set, tuple)):
+            crash_pids = [int(p) for p in raw_pids]
+        else:
+            crash_pids = sorted(_crash_pids())
+        seat = _seat_fields
+        pid = seat.get("seat_pid")
+        started = seat.get("seat_started_epoch_s")
+        _sw_lifecycle.record_seat_crash(
+            target,
+            reason=reason,
+            exit_code=code,
+            crash_pids=crash_pids,
+            label=os.environ.get("HARMONIC_COM_SEAT", ""),
+            seat_pid=pid if type(pid) is int else None,
+            seat_started_epoch_s=float(started) if isinstance(started, (int, float)) else None,
+        )
+
+
+def _poisoned_crash_pids() -> set[int]:
+    """Crash PIDs belonging to an actively poisoned seat generation (#381).
+
+    Never baselined as stale if a COM subprocess starts while the poison is active.
+    """
+    target = os.environ.get(CRASH_STATE_ENV)
+    if not target:
+        return set()
+    with contextlib.suppress(Exception):
+        import _sw_lifecycle
+
+        status, record = _sw_lifecycle.evaluate_seat_crash(target)
+        if status is _sw_lifecycle.SeatCrashStatus.POISONED and record is not None:
+            return {int(p) for p in record.get("crash_pids", [])}
+    return set()
+
+
 def _abort(reason: str, message: str, code: int, **fields: object) -> None:
     """Record a fatal watchdog signal on BOTH telemetry channels, then flush.
 
@@ -313,16 +371,19 @@ def _abort(reason: str, message: str, code: int, **fields: object) -> None:
     explicit span a fatal exit would leave no trace-side record at all. Both
     carry the same structured attrs (reason / idle_s / last_op / exit code),
     so either channel alone reconstructs what happened. The seat verdict file
-    (:func:`_record_seat_verdict`) is written before either."""
+    (:func:`_record_seat_verdict`) and seat crash poison
+    (:func:`_record_seat_crash_poison`) are written before either."""
     _record_seat_verdict(reason, code, **fields)
-    _error(message, reason=reason, exit_code=code, **_seat_fields, **fields)
+    _record_seat_crash_poison(reason, code, **fields)
+    telemetry_fields = {k: v for k, v in fields.items() if k != "crash_pids"}
+    _error(message, reason=reason, exit_code=code, **_seat_fields, **telemetry_fields)
     with contextlib.suppress(Exception):
         with _telemetry.span(
             "watchdog.abort",
             reason=reason,
             exit_code=code,
             **_seat_fields,
-            **fields,
+            **telemetry_fields,
         ) as sp:
             sp.set_status(
                 _telemetry.Status(_telemetry.StatusCode.ERROR, f"{reason}: {message}")
@@ -350,6 +411,14 @@ def _sw_window_hung() -> bool:
     if _sw_recovery is None:
         return False
     return _sw_recovery.is_sldworks_window_hung()
+
+
+def _is_blocking_modal_title(title: str) -> bool:
+    """True for ``SOLIDWORKS Design`` or version-stamped ``SOLIDWORKS <year>``."""
+    stripped = title.strip()
+    return stripped == _MODAL_DIALOG_TITLE or bool(
+        _SOLIDWORKS_YEAR_TITLE_RE.fullmatch(stripped)
+    )
 
 
 def _seat_modal_dialog() -> tuple[int, str] | None:
@@ -409,18 +478,23 @@ def _seat_modal_dialog() -> tuple[int, str] | None:
 
         @enum_fn
         def on_window(h, _):
-            if (
-                not user32.IsWindowVisible(h)
-                or klass(h) != _MODAL_DIALOG_CLASS
-                or text(h) != _MODAL_DIALOG_TITLE
-            ):
+            if not user32.IsWindowVisible(h) or klass(h) != _MODAL_DIALOG_CLASS:
+                return True
+            title = text(h)
+            if not _is_blocking_modal_title(title):
                 return True
             pid = wintypes.DWORD()
             user32.GetWindowThreadProcessId(h, ctypes.byref(pid))
             if pid.value not in sw_pids:
                 return True
             owner = user32.GetWindow(h, 4)  # GW_OWNER
-            if not owner or user32.IsWindowEnabled(owner) or text(owner) == _SPLASH_TITLE:
+            is_year_title = bool(_SOLIDWORKS_YEAR_TITLE_RE.fullmatch(title.strip()))
+            if is_year_title:
+                # Version-stamped modals (e.g. "SOLIDWORKS 2026" Graphics Issue)
+                # can be standalone (owner == 0) or modal over a disabled owner.
+                if owner and (user32.IsWindowEnabled(owner) or text(owner) == _SPLASH_TITLE):
+                    return True
+            elif not owner or user32.IsWindowEnabled(owner) or text(owner) == _SPLASH_TITLE:
                 return True
             parts: list[str] = []
             classes: dict[str, int] = {}
@@ -465,20 +539,31 @@ class Watchdog:
         op_timeout: float = DEFAULT_OP_TIMEOUT,
         poll_interval: float = _POLL_INTERVAL,
         hung_warn_interval: float = _HUNG_WARN_INTERVAL,
-        crash_pids: Callable[[], set[int]] = _crash_pids,
-        hung_probe: Callable[[], bool] = _sw_window_hung,
-        dialog_probe: Callable[[], tuple[int, str] | None] = _seat_modal_dialog,
+        crash_pids: Callable[[], set[int]] | None = None,
+        baseline_crash_pids: set[int] | frozenset[int] | None = None,
+        hung_probe: Callable[[], bool] | None = None,
+        dialog_probe: Callable[[], tuple[int, str] | None] | None = None,
         modal_confirm_ticks: int = _MODAL_CONFIRM_TICKS,
         activity: Callable[[], float] = _telemetry.last_activity,
         exit_fn: Callable[[int], None] | None = None,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
+        if not math.isfinite(poll_interval) or poll_interval <= 0:
+            raise ValueError(
+                f"poll_interval must be finite and positive, got {poll_interval!r}"
+            )
         self.op_timeout = op_timeout
         self.poll_interval = poll_interval
         self.hung_warn_interval = hung_warn_interval
-        self._crash_pids = crash_pids
-        self._hung_probe = hung_probe
-        self._dialog_probe = dialog_probe
+        self._crash_pids = (
+            crash_pids if crash_pids is not None else lambda: _crash_pids()
+        )
+        self._hung_probe = (
+            hung_probe if hung_probe is not None else lambda: _sw_window_hung()
+        )
+        self._dialog_probe = (
+            dialog_probe if dialog_probe is not None else lambda: _seat_modal_dialog()
+        )
         self.modal_confirm_ticks = max(1, int(modal_confirm_ticks))
         self._modal_ticks = 0
         self._modal_hwnd: int | None = None
@@ -493,8 +578,14 @@ class Watchdog:
         self._hung_since: float | None = None
         # A dialog already up when we start is a leftover from a PREVIOUS crash;
         # the user may be running a healthy new SolidWorks beside it. Baseline
-        # those pids so only a NEW sldexitapp is treated as OUR crash.
-        self._baseline_crash_pids = set(self._crash_pids())
+        # those pids so only a NEW sldexitapp is treated as OUR crash -- UNLESS
+        # an explicit pre-startup baseline was supplied (so a crash during
+        # ensure_ready is never baselined as stale) or those pids belong to an
+        # actively poisoned seat generation (#381).
+        if baseline_crash_pids is not None:
+            self._baseline_crash_pids = set(baseline_crash_pids) - _poisoned_crash_pids()
+        else:
+            self._baseline_crash_pids = set(self._crash_pids()) - _poisoned_crash_pids()
         if self._baseline_crash_pids:
             _warn(
                 "stale SolidWorks crash dialog present at watchdog start "
@@ -502,26 +593,35 @@ class Watchdog:
                 "ignoring it; only a NEW crash dialog aborts this task"
             )
 
+    def check_fresh_crash(self) -> str | None:
+        """Abort immediately if a non-baselined ``sldexitapp.exe`` is running."""
+        fresh_crash = self._crash_pids() - self._baseline_crash_pids
+        if not fresh_crash:
+            return None
+        idle = max(0.0, self._clock() - self._activity())
+        last_op = _telemetry.last_activity_op()
+        _abort(
+            "crash",
+            "SolidWorks CRASHED: crash-report handler sldexitapp.exe is "
+            f"running (pids {sorted(fresh_crash)}, dialog 'SOLIDWORKS "
+            f"Design') -- aborting COM task (exit {EXIT_CRASH}); last "
+            f"activity {idle:.0f}s ago: {last_op}",
+            EXIT_CRASH,
+            pids=str(sorted(fresh_crash)),
+            crash_pids=sorted(fresh_crash),
+            idle_s=round(idle),
+            last_op=last_op,
+        )
+        self._exit(EXIT_CRASH)
+        return "crash"
+
     def tick(self) -> str | None:
         """One evaluation of all signals. Returns which signal fired (tests)."""
+        if self.check_fresh_crash() == "crash":
+            return "crash"
+
         idle = self._clock() - self._activity()
         last_op = _telemetry.last_activity_op()
-
-        fresh_crash = self._crash_pids() - self._baseline_crash_pids
-        if fresh_crash:
-            _abort(
-                "crash",
-                "SolidWorks CRASHED: crash-report handler sldexitapp.exe is "
-                f"running (pids {sorted(fresh_crash)}, dialog 'SOLIDWORKS "
-                f"Design') -- aborting COM task (exit {EXIT_CRASH}); last "
-                f"activity {idle:.0f}s ago: {last_op}",
-                EXIT_CRASH,
-                pids=str(sorted(fresh_crash)),
-                idle_s=round(idle),
-                last_op=last_op,
-            )
-            self._exit(EXIT_CRASH)
-            return "crash"
 
         dialog = self._dialog_probe()
         if dialog is not None:
@@ -617,6 +717,65 @@ class Watchdog:
 _active: Watchdog | None = None
 
 
+def _parse_op_timeout() -> float:
+    raw = os.environ.get("HARMONIC_COM_OP_TIMEOUT")
+    if raw is None or not raw.strip():
+        return DEFAULT_OP_TIMEOUT
+    try:
+        value = float(raw)
+    except ValueError:
+        return DEFAULT_OP_TIMEOUT
+    if not math.isfinite(value) or value < 0:
+        return DEFAULT_OP_TIMEOUT
+    return value
+
+
+def _parse_poll_interval(op_timeout: float) -> float:
+    raw = os.environ.get("HARMONIC_COM_POLL_INTERVAL")
+    if raw is None or not raw.strip():
+        poll = _POLL_INTERVAL
+    else:
+        try:
+            poll = float(raw)
+        except ValueError:
+            _warn(
+                f"invalid HARMONIC_COM_POLL_INTERVAL={raw!r} -- falling back to "
+                f"{_POLL_INTERVAL}s"
+            )
+            poll = _POLL_INTERVAL
+        else:
+            if not math.isfinite(poll) or poll <= 0:
+                _warn(
+                    f"non-positive HARMONIC_COM_POLL_INTERVAL={raw!r} -- falling "
+                    f"back to {_POLL_INTERVAL}s"
+                )
+                poll = _POLL_INTERVAL
+    if op_timeout > 0 and poll > op_timeout:
+        _warn(
+            f"HARMONIC_COM_POLL_INTERVAL={poll:g}s exceeds op timeout "
+            f"{op_timeout:g}s -- capping poll interval to {op_timeout:g}s"
+        )
+        poll = op_timeout
+    return poll
+
+
+def _parse_baseline_crash_pids() -> set[int] | None:
+    """Parse ``HARMONIC_WATCHDOG_BASELINE_CRASH_PIDS`` if supplied by dodo."""
+    raw = os.environ.get(BASELINE_CRASH_PIDS_ENV)
+    if raw is None:
+        return None
+    pids: set[int] = set()
+    for token in raw.split(","):
+        token = token.strip()
+        if not token:
+            continue
+        try:
+            pids.add(int(token))
+        except ValueError:
+            continue
+    return pids
+
+
 def start() -> Watchdog | None:
     """Start the process-wide watchdog (idempotent). Call right before the COM
     session opens (``run_build`` does); ``stop()`` it once the session closes so
@@ -632,18 +791,21 @@ def start() -> Watchdog | None:
         return None
     if _active is not None:
         return _active
-    try:
-        timeout = float(os.environ.get("HARMONIC_COM_OP_TIMEOUT", DEFAULT_OP_TIMEOUT))
-    except ValueError:
-        timeout = DEFAULT_OP_TIMEOUT
+    timeout = _parse_op_timeout()
     # Poll cadence is the detection granularity: an op timeout is only noticed on
-    # a tick, so keep poll <= timeout. Env-overridable (mirrors the timeout knob)
-    # to drive the crash/recover chain in a live test without a 15 s wait.
-    try:
-        poll = float(os.environ.get("HARMONIC_COM_POLL_INTERVAL", _POLL_INTERVAL))
-    except ValueError:
-        poll = _POLL_INTERVAL
-    _active = Watchdog(op_timeout=timeout, poll_interval=poll)
+    # a tick, so validate positive/finite and cap poll <= timeout (#433).
+    poll = _parse_poll_interval(timeout)
+    baseline = _parse_baseline_crash_pids()
+    dog = Watchdog(
+        op_timeout=timeout,
+        poll_interval=poll,
+        baseline_crash_pids=baseline,
+    )
+    # If SolidWorks already crashed during ensure_ready() or the seat is
+    # poisoned from the previous holder (#381/#433), abort immediately before
+    # sw.connect instead of waiting one poll interval or blocking to op timeout.
+    dog.check_fresh_crash()
+    _active = dog
     _active.start()
     # One armed line per COM session so any post-hoc read of logs.jsonl can
     # tell whether -- and with what limits -- the session was protected.

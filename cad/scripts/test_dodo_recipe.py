@@ -2845,7 +2845,7 @@ def test_autostart_ensures_sw_as_a_top_level_sibling_before_the_task(
 
     def fake_ensure():
         with dodo._telemetry.span("sw.ensure_ready"):
-            pass
+            return dodo._sw_lifecycle.CONNECTED_STATE
 
     monkeypatch.setattr(dodo._sw_lifecycle, "ensure_ready", fake_ensure)
 
@@ -2860,12 +2860,19 @@ def test_autostart_ensures_sw_as_a_top_level_sibling_before_the_task(
     ]
 
 
-def test_sw_ensure_once_runs_once_and_respects_the_opt_out(monkeypatch):
-    """``_sw_ensure_once`` calls ``ensure_ready`` at most once per worker (the
-    ``_SW_ENSURED`` guard) and not at all under ``HARMONIC_SW_AUTOSTART=0``."""
+def test_sw_ensure_once_runs_once_while_ready_and_respects_the_opt_out(monkeypatch):
+    """``_sw_ensure_once`` skips re-running ``ensure_ready`` while SolidWorks
+    stays ready, re-runs it if SolidWorks dies while idle (#433), and skips
+    entirely under ``HARMONIC_SW_AUTOSTART=0``."""
     dodo = _load_dodo()
     calls: list[int] = []
-    monkeypatch.setattr(dodo._sw_lifecycle, "ensure_ready", lambda: calls.append(1))
+    ready = True
+    monkeypatch.setattr(
+        dodo._sw_lifecycle,
+        "ensure_ready",
+        lambda: (calls.append(1), dodo._sw_lifecycle.CONNECTED_STATE)[1],
+    )
+    monkeypatch.setattr(dodo._sw_lifecycle, "is_ready", lambda *_a: ready)
     # The real preflight reads the live sldworks.exe commit and force-recovers
     # (stops and relaunches) SolidWorks past the budget.
     monkeypatch.setattr(dodo, "_sw_preflight", lambda: None)
@@ -2873,13 +2880,40 @@ def test_sw_ensure_once_runs_once_and_respects_the_opt_out(monkeypatch):
     monkeypatch.setattr(dodo, "_SW_ENSURED", False)
     monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "1")
     dodo._sw_ensure_once()
-    dodo._sw_ensure_once()  # guard: second call is a no-op
+    dodo._sw_ensure_once()  # still ready -> fast path, no second ensure_ready
     assert calls == [1]
+
+    # Mid-idle crash/disconnect -> must re-check and re-run ensure_ready (#433).
+    ready = False
+    dodo._sw_ensure_once()
+    assert calls == [1, 1]
 
     monkeypatch.setattr(dodo, "_SW_ENSURED", False)
     monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "0")
     dodo._sw_ensure_once()  # opt-out: never calls ensure_ready
-    assert calls == [1]
+    assert calls == [1, 1]
+
+
+def test_sw_ensure_once_gates_makers_cold_start_when_ensure_fails(monkeypatch):
+    """#433 P1: on 3DEXPERIENCE/Makers, a failed ensure_ready must refuse COM
+    connect explicitly instead of proceeding into an unsupported cold start."""
+    dodo = _load_dodo()
+    monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "1")
+    monkeypatch.setattr(dodo, "_SW_ENSURED", False)
+    monkeypatch.setattr(dodo, "_sw_preflight", lambda: None)
+    monkeypatch.setattr(
+        dodo._sw_lifecycle, "ensure_ready", lambda: "dotnet_splash_wedge"
+    )
+    monkeypatch.setattr(dodo._sw_lifecycle, "is_makers_install", lambda: True)
+
+    with pytest.raises(RuntimeError, match="3DEXPERIENCE/Makers"):
+        dodo._sw_ensure_once()
+    assert not dodo._SW_ENSURED
+
+    # Non-Makers desktop install degrades best-effort without setting _SW_ENSURED.
+    monkeypatch.setattr(dodo._sw_lifecycle, "is_makers_install", lambda: False)
+    dodo._sw_ensure_once()
+    assert not dodo._SW_ENSURED
 
 
 def test_task_span_carries_its_pipeline_stage_resource():
@@ -3714,6 +3748,177 @@ def test_sw_preflight_budget_rejects_non_finite_overrides(monkeypatch):
         assert dodo._sw_max_commit_gb() == dodo._SW_MAX_COMMIT_GB_DEFAULT, raw
     monkeypatch.setenv("HARMONIC_SW_MAX_COMMIT_GB", "12.5")
     assert dodo._sw_max_commit_gb() == 12.5
+
+
+def test_zombie_crash_beats_watchdog_poll_and_triggers_recovery(monkeypatch):
+    """#433 P1: a zombie crash leaves registry CONNECTED stale, so is_connected()
+    reads True. Folding active sldexitapp crash detection into sw_broke still
+    triggers recovery + retry."""
+    dodo = _load_dodo()
+    calls: list[str] = []
+    monkeypatch.setattr(dodo, "_sw_autostart_enabled", lambda: True)
+    monkeypatch.setattr(dodo, "_com_retry_backoff", lambda: (0,))
+    monkeypatch.setattr(
+        dodo,
+        "_run_subprocess",
+        lambda *_a, **_kw: (calls.append("run"), 1 if len(calls) == 1 else 0)[1],
+    )
+    monkeypatch.setattr(dodo._sw_lifecycle, "is_connected", lambda: True)
+    monkeypatch.setattr(dodo._sw_lifecycle, "has_active_crash", lambda *_a: True)
+    monkeypatch.setattr(
+        dodo._sw_lifecycle,
+        "force_recover",
+        lambda: (calls.append("recover"), "connected")[1],
+    )
+
+    dodo._exec_com(["x"], "drawing:thing")
+    assert calls == ["run", "recover", "run"], calls
+
+
+def test_retry_appends_to_crash_log_and_traces_backoff_sleep(tmp_path, monkeypatch):
+    """#433 P2: retries append to the log file instead of overwriting the failed
+    attempt's output, and wrap the backoff sleep in a named sw.retry_backoff span."""
+    dodo = _load_dodo()
+    monkeypatch.setattr(dodo, "LOGS", tmp_path)
+    monkeypatch.setattr(dodo, "_sw_autostart_enabled", lambda: True)
+    monkeypatch.setattr(dodo, "_com_retry_backoff", lambda: (7,))
+    monkeypatch.setattr(dodo._sw_lifecycle, "is_connected", lambda: True)
+    monkeypatch.setattr(dodo._sw_lifecycle, "has_active_crash", lambda *_a: False)
+    monkeypatch.setattr(dodo._sw_lifecycle, "force_recover", lambda: "connected")
+
+    slept: list[float] = []
+    monkeypatch.setattr(dodo.time, "sleep", slept.append)
+
+    spans: list[tuple[str, dict]] = []
+    orig_span = dodo._telemetry.span
+
+    @contextlib.contextmanager
+    def record_span(name, **attrs):
+        spans.append((name, attrs))
+        with orig_span(name, **attrs) as sp:
+            yield sp
+
+    monkeypatch.setattr(dodo._telemetry, "span", record_span)
+
+    attempt = 0
+
+    class _FakeProc:
+        def __init__(self, lines: list[str], rc: int) -> None:
+            self.stdout = iter(lines)
+            self._rc = rc
+
+        def wait(self) -> int:
+            return self._rc
+
+    def fake_popen(*_a, **_kw):
+        nonlocal attempt
+        attempt += 1
+        if attempt == 1:
+            return _FakeProc(["crash output from attempt 1\n"], 86)
+        return _FakeProc(["success output from attempt 2\n"], 0)
+
+    monkeypatch.setattr(dodo.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(dodo, "_fastener_rows_env", lambda _task: None)
+
+    dodo._exec_com(["python", "build.py"], "part:demo", log_stem="part-demo")
+
+    log_text = (tmp_path / "part-demo.log").read_text(encoding="utf-8")
+    assert "crash output from attempt 1" in log_text
+    assert "<<  part:demo: exit 86" in log_text
+    assert "success output from attempt 2" in log_text
+    assert log_text.splitlines()[-1] == "<<  part:demo: exit 0"
+    assert slept == [7]
+    backoff_spans = [(n, a) for n, a in spans if n == "sw.retry_backoff"]
+    assert len(backoff_spans) == 1
+    assert backoff_spans[0][1]["backoff_s"] == 7
+    assert backoff_spans[0][1]["exit_code"] == 86
+
+
+def test_com_seat_crash_poison_survives_lock_handoff_and_allows_recovery(
+    tmp_path, monkeypatch
+):
+    """#381: holder detects exit 86 -> poisons the seat generation before releasing
+    _com_seat -> waiting worker acquiring the lock stops BEFORE COM connection ->
+    recovery succeeds after clearing crash dialog + relaunching, AND also works
+    when a verified healthy new SolidWorks runs beside an unrelated old dialog."""
+    from solidworks_mcp.adapters import sw_recovery
+    from solidworks_mcp.adapters.sw_recovery import SolidWorksState
+
+    monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
+    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "1")
+    monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "0")
+    dodo = _load_dodo()
+
+    # Simulated machine process state.
+    state = SimpleNamespace(
+        crash_pids={29684},
+        sw_pids={12345},
+        starts={12345: 100.0},
+        sw_state=SolidWorksState.NOT_RUNNING,
+    )
+    monkeypatch.setattr(sw_recovery, "crash_report_pids", lambda: set(state.crash_pids))
+    monkeypatch.setattr(sw_recovery, "pids_of_image", lambda _img: set(state.sw_pids))
+    monkeypatch.setattr(sw_recovery, "process_started_at", lambda pid: state.starts.get(pid))
+    monkeypatch.setattr(sw_recovery, "detect_state", lambda: state.sw_state)
+
+    # Holder runs and hits exit 86; poison is written BEFORE _com_seat releases.
+    monkeypatch.setattr(dodo, "_run_subprocess", lambda *_a, **_kw: 86)
+    with pytest.raises(RuntimeError, match="exit 86"):
+        with dodo._com_seat("drawing:dt_pinion_arbor"):
+            dodo._exec_com(["python", "draw.py"], "drawing:dt_pinion_arbor")
+
+    assert not dodo._COM_LOCK.is_locked
+    assert dodo._com_poison_path().is_file()
+
+    # Crashed sldworks exited; sldexitapp 29684 is still running.
+    state.sw_pids = set()
+
+    # Waiting worker acquires seat -> MUST fail before launching any COM subprocess!
+    com_called = False
+
+    def forbidden_com(*_a, **_kw):
+        nonlocal com_called
+        com_called = True
+        return 0
+
+    monkeypatch.setattr(dodo, "_run_subprocess", forbidden_com)
+    with pytest.raises(RuntimeError, match=re.escape(dodo.SEAT_POISONED_MARKER)):
+        with dodo._com_seat("drawing:vn_counter_spring"):
+            dodo._exec_com(["python", "draw2.py"], "drawing:vn_counter_spring")
+
+    assert not com_called
+    assert not dodo._COM_LOCK.is_locked
+
+    # Verified healthy NEW SolidWorks instance running beside the unrelated old
+    # crash dialog 29684 -> waiter clears poison and proceeds cleanly!
+    state.sw_pids = {55555}
+    state.starts = {55555: time.time() + 10.0}
+    state.sw_state = SolidWorksState.CONNECTED
+    monkeypatch.setattr(dodo, "_run_subprocess", lambda *_a, **_kw: 0)
+    with dodo._com_seat("drawing:vn_counter_spring"):
+        dodo._exec_com(["python", "draw2.py"], "drawing:vn_counter_spring")
+    assert not dodo._com_poison_path().exists()
+    assert not dodo._COM_LOCK.is_locked
+
+    # Poison again, then clear crash dialog and relaunch -> waiter proceeds!
+    state.crash_pids = {33333}
+    state.sw_pids = {55555}
+    state.starts = {55555: 200.0}
+    state.sw_state = SolidWorksState.NOT_RUNNING
+    monkeypatch.setattr(dodo, "_run_subprocess", lambda *_a, **_kw: 86)
+    with pytest.raises(RuntimeError, match="exit 86"):
+        with dodo._com_seat("drawing:dt_pinion_arbor"):
+            dodo._exec_com(["python", "draw.py"], "drawing:dt_pinion_arbor")
+    assert dodo._com_poison_path().is_file()
+
+    state.crash_pids = set()
+    state.sw_pids = {77777}
+    state.starts = {77777: time.time() + 20.0}
+    state.sw_state = SolidWorksState.CONNECTED
+    monkeypatch.setattr(dodo, "_run_subprocess", lambda *_a, **_kw: 0)
+    with dodo._com_seat("drawing:sm_summing_lever"):
+        dodo._exec_com(["python", "draw3.py"], "drawing:sm_summing_lever")
+    assert not dodo._com_poison_path().exists()
 
 
 def test_export_cache_ships_every_file_it_certifies():

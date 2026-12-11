@@ -1049,10 +1049,16 @@ signals, three fatal, one log-only:
   (observed stuck 8.5 h+); process appearance is the earliest reliable event.
   A pid already alive when the watchdog starts is a stale dialog from an earlier
   crash and is ignored (warned once), so a healthy new SolidWorks can build next
-  to a lingering dialog.
+  to a lingering dialog — UNLESS that crash poisoned the active seat generation
+  across a `_com_seat` handoff (`com-seat.crash.json` beside `com-seat.lock`, #381)
+  or appeared during `ensure_ready` (#433). A waiting worker acquiring the lock
+  stops before `sw.connect` while the crashed generation stays active, and clears
+  automatically once the crash dialog is closed and SolidWorks is relaunched (or
+  a verified healthy new SolidWorks generation is running beside an old dialog).
 - **Modal dialog (fatal, exit 88).** A visible `#32770` message box titled
-  "SOLIDWORKS Design", owned by `sldworks.exe`, whose owner window (the main
-  frame) is disabled. No COM call completes until a human clicks, and the box
+  "SOLIDWORKS Design" or version-stamped `"SOLIDWORKS <year>"`, owned by
+  `sldworks.exe`, blocking the seat (disabled non-splash owner, or standalone
+  version-stamped modal). No COM call completes until a human clicks, and the box
   that started this (2026-09-02, mid top-assembly build: "Your system is
   running critically low on committed memory... SOLIDWORKS strongly
   recommends that you do not continue") precedes a crash, so the watchdog
@@ -1078,12 +1084,18 @@ the main thread is blocked inside the dead COM call and only a process exit free
 it. The doit parent then fails the task, and since the seat lock is held by the
 PARENT's `_com_seat`, the machine-global seat releases cleanly. Kill switch:
 `HARMONIC_COM_WATCHDOG=0`. On a local build, recovery after exit 86/87/88/89
-is automatic (`_exec_com`: kill, relaunch, retry). A farm leaf
+is automatic (`_exec_com`: kill, relaunch, retry). During post-crash relaunch,
+`sw_recovery` also watches for the version-stamped `"SOLIDWORKS <year>"` /
+`"Graphics Issue"` `#32770` modal (#453) and dismisses it by clicking **`Cancel`
+only** — never `Disable Enhanced Graphics Performance` (which mutates a
+persistent user preference) and never `Launch Rx System Diagnostics`. A farm leaf
 (`HARMONIC_SW_AUTOSTART=0`: the keeper owns the seat) never kills or
 relaunches SolidWorks: 86/87/88 fail the leaf for the pool to classify, and 89
 re-runs the leaf once on the same, untouched seat. By hand: clear the crash dialog,
 relaunch SolidWorks via the 3DEXPERIENCE Platform desktop shortcut (never
-COM-start it), rerun the build. The fatal/log-only contract is pinned by
+COM-start it), if the post-crash `"SOLIDWORKS <year>"` / `"Graphics Issue"`
+dialog appears click **`Cancel`** (not `Disable Enhanced Graphics Performance`),
+and rerun the build. The fatal/log-only contract is pinned by
 `check:watchdog` (`test_watchdog.py`).
 
 **Seat verdict for the farm pool.** doit turns 86/87/88/89 into build exit 2,
