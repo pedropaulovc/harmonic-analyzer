@@ -745,7 +745,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Height and apex hole: bracket on seat on surface plate; run a 4-40 screw into apex hole by hand until its end shows in bore. If blackening waits, wipe lightly with {{fluid.rust}} and bag."
-inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} (height gauge); arch R{{cad.arch_radius_min_in:.3dot}}–{{cad.arch_radius_max_in:.3dot}} blends cleanly. Screw runs in (tight: hand-tap 4-40 to Setup 7 depth, blow out, retry); centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I (calipers over screw less half Ø). Still tight or out: scrap."
+inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} (height gauge); arch blends cleanly. Screw runs in (tight: hand-tap 4-40 to Setup 7 depth, blow out, retry); centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I (calipers over screw less half Ø). Still tight or out: scrap."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.arch_overall_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.apex_tap_station_band_mm}}" },

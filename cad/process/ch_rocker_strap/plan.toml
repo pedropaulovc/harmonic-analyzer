@@ -392,7 +392,7 @@ ref = "jig-files"
 id = "fixture"
 name = "Fixture MHA-CH-13-TL-00"
 ref = "strap-sub-plate"
-description = "Fixture MHA-CH-13-TL-00, made beforehand to its drawings: sub-plate TL-01, #10 SAE hub washer TL-VN-52, 4 Mitee-Bite Pitbull 4-40 edge clamps TL-VN-50, #10-32 × 5/8 button-head screw TL-VN-51" # McMaster 96659A104, Mitee-Bite 26000, McMaster 91255A267
+description = "Fixture MHA-CH-13-TL-00, made beforehand to its drawings: sub-plate TL-01, #10 SAE hub washer TL-VN-52, 4 Mitee-Bite Pitbull 26000 4-40 edge clamps TL-VN-50, #10-32 × 5/8 button-head screw TL-VN-51" # McMaster 96659A104, McMaster 91255A267
 [[tools]]
 id = "tape"
 name = "Blue painter's tape"
@@ -489,7 +489,7 @@ uses = ["feelers", "dti", "fixture", "jack", "jack-screw", "blocks-123", "probe"
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty."
+holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty."
 zero = { offset = "`G54`", x = "the end stop's face", y = "the fence face (blank at −Y)", z = "the sub-plate top" }
 datum = "Programs ch-rocker-strap-01-faces and ch-rocker-strap-02-hub. One `G54` while the plate stays put, set in Op 30; hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}. After the plate moves: back the jacks off, indicate it, set all three zeros as Op 30 does and the jacks again, bare plate."
 diagram = { file = "diagrams/hub.svg", alt = "Plan of the sub-plate: blank against the fence and the end stop under the edge clamps at X {{cad.clamp_stations_in}}; the 1/2 in end mill faces both sides in turns, then the hub hole at X {{cad.hub_x_in:.3f}} Y −{{cad.hub_y_in:.3f}}." }
