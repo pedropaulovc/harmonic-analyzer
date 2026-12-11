@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 2, Op 140: the #4-40 die started on the chamfer, squared by the quill (13/16 die to scale; 300 px/in)</text>
+  <text class="title" x="20" y="20">Setup 2, Op 90: the #4-40 die started on the chamfer, squared by the quill (13/16 die to scale; 300 px/in)</text>
   <!-- To scale, 300 px/in: the 13/16 OD round die (tools.dies-zoro-wb7365521946)
        244 px across. The die's thickness is not on record: drawn .25 thick,
        schematic. The die stock and the tailstock quill (moving with the die)

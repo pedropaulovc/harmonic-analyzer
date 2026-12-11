@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, a half section on the axis (the axis at the top), to scale at 150 px/in, Z0 the spigot's face: the AR along the bed, its nose at the front recess's floor Z-.5319 (front_floor_z_in) and the rim bore Ø3.46 (cad.rim_bore_dia_mm); the spokes, .16 thick, left between the two recesses. Hatched: the recess from Ø1.30 (recess_end_dia_in) to the rim bore. Chuck schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 3, Op 180: the AR along the bed cuts the front recess (half section, to scale)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 160: the AR along the bed cuts the front recess (half section, to scale)</text>
   <path class="fixture-vise" d="M227.50 50.00L227.50 436.00L164.50 436.00L171.50 397.40L164.50 358.80L171.50 320.20L164.50 281.60L171.50 243.00L164.50 204.40L171.50 165.80L164.50 127.20L171.50 88.60L164.50 50.00Z"/>
   <rect class="clamp" x="227.50" y="364.03" width="89.52" height="60.00"/>
   <rect class="part-rest" x="272.02" y="357.27" width="45.00" height="6.75"/>

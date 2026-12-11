@@ -21,7 +21,7 @@
   <path class="cutter" d="M470 222.1L502 234.1L502 385L476 385L476 244.1Z"/>
   <line class="arrow" x1="455" y1="287.5" x2="405" y2="287.5"/>
   <text class="label" x="560" y="290">dead centre in the stub's</text>
-  <text class="label" x="560" y="306">centre hole (Ops 40–90)</text>
+  <text class="label" x="560" y="306">centre hole (Ops 40–80)</text>
   <line class="leader" x1="600" y1="276" x2="650" y2="240"/>
   <circle class="leader-dot" cx="650" cy="240" r="2"/>
   <text class="label" x="515" y="335">AR toward the shoulder:</text>

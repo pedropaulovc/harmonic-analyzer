@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, a half section on the axis (the axis at the top), to scale at 150 px/in: the sawn front faced clean; the AR turning the Ø4 waste ring off from the faced front back into the blade's gap, down to Ø3.44 (waste_dia_in), so the rim's front face stands open. Each pass ends at the provisional Z0 set with the AR's point midway across the gap (x 340.45, between the rim's front face at 332.02 and the ring's back at 348.89). Hatched: the ring. Chuck schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 3, Op 150: the AR turns the waste ring away, back into the gap (half section, to scale)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 130: the AR turns the waste ring away, back into the gap (half section, to scale)</text>
   <path class="fixture-vise" d="M227.50 50.00L227.50 436.00L164.50 436.00L171.50 397.40L164.50 358.80L171.50 320.20L164.50 281.60L171.50 243.00L164.50 204.40L171.50 165.80L164.50 127.20L171.50 88.60L164.50 50.00Z"/>
   <rect class="clamp" x="227.50" y="364.03" width="89.52" height="60.00"/>
   <rect class="part-rest" x="272.02" y="357.27" width="45.00" height="6.75"/>
@@ -13,7 +13,7 @@
   <line class="datum" x1="400.00" y1="30.00" x2="400.00" y2="58.00"/>
   <text class="datum-label" x="406" y="44">the faced front</text>
   <line class="datum" x1="340.45" y1="30.00" x2="340.45" y2="58.00"/>
-  <text class="datum-label" x="150" y="44">Op 150's stop: Z0 mid-gap</text>
+  <text class="datum-label" x="150" y="44">Op 130's stop: Z0 mid-gap</text>
   <text class="label" x="455" y="200">hatched: the waste ring, turned</text>
   <text class="label" x="455" y="216">off to Ø{{process.waste_dia_in:.2dot}} from the faced</text>
   <text class="label" x="455" y="232">front back into the gap</text>

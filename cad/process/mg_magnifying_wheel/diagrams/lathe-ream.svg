@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, a section on the axis, to scale at 240 px/in, the hub only (the slice cut short above and below): the slice in the 3-jaw, Z0 the hub's back face at the right; the #16 hole through the slice; the .1885 chucking reamer in the tailstock's drill chuck (schematic) half way through it, taking .0058 a side. Chuck jaws schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 120: the .1885 reamer from the tailstock, in the #16 hole (section on the axis, the hub enlarged, to scale)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 110: the .1885 reamer from the tailstock, in the #16 hole (section on the axis, the hub enlarged, to scale)</text>
   <path class="part-kept" d="M440.00 226.24L440.00 346.60L420.25 346.60L420.25 363.40L224.00 363.40L224.00 226.24Z"/>
   <path class="part-kept" d="M440.00 183.76L440.00 63.40L420.25 63.40L420.25 46.60L224.00 46.60L224.00 183.76Z"/>
   <path class="fixture-vise" d="M154.00 46.60L224.00 46.60L224.00 166.60L154.00 166.60Z"/>
@@ -16,7 +16,7 @@
   <text class="label" x="560" y="106">drill chuck (schematic)</text>
   <line class="leader" x1="558.00" y1="102.00" x2="524.00" y2="190.60"/>
   <circle class="leader-dot" cx="524.00" cy="190.60" r="2.00"/>
-  <text class="label" x="560" y="330">#16 hole, drilled in Op 110</text>
+  <text class="label" x="560" y="330">#16 hole, drilled in Op 100</text>
   <line class="leader" x1="558.00" y1="326.00" x2="272.00" y2="226.24"/>
   <circle class="leader-dot" cx="272.00" cy="226.24" r="2.00"/>
   <text class="label" x="20" y="300">3-jaw (schematic)</text>

@@ -85,7 +85,7 @@ reason = "Both readings feed into Op 200's derived limits: half the hub's larger
 
 [[micrometer]]
 plan = "mg_magnifying_wheel"
-where = "Op 210"
+where = "Op 190"
 reason = "Access, not resolution: the spokes lie .08 inside both rim faces and .24 inside the rim's O.D., so the calipers' straight jaws seat on the rim's faces and never reach them; the micrometer's anvil and spindle reach the spokes over the rim."
 
 [[micrometer]]

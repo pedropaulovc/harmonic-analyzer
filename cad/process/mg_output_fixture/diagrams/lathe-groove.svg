@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 1, Op 50: the R{{process.form_half_width_in:.3dot}} groover forms the FULL R groove (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="20">Setup 1, Op 30: the R{{process.form_half_width_in:.3dot}} groover forms the FULL R groove (to scale, 300 px/in)</text>
   <!-- To scale, 300 px/in along and across the axis: the hex across its
        corners (12.83 mm), the spigot Ø0.421 x .25, the FULL R groove
        (the R{{process.form_half_width_in:.3dot}} groover, root Ø.327) .138 from the face, the #43 hole

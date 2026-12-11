@@ -174,12 +174,8 @@ instruction = "Calipers the length at the outer rim; write it down (about {{cad.
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, calipers."
+inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, calipers. Over: rechuck, re-touch, preset from new reading, face to Z0 and re-check; under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If over {{cad.length_max_in:.3dot}} in Op 60: chuck it again and face it as in Op 60 from that reading (re-touch, preset, face to Z0), then calipers it again."
 
 [[setups]]
 machine_kind = "other"
@@ -199,9 +195,6 @@ sizing = "other"
 instruction = "Deburr: break the outside edges and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching the faced ends' flats."
 
 [[setups.operations]]
-instruction = "The hole takes the {{cad.bore_dia_min_in:.3dot}} pin gauge and not the {{cad.bore_dia_max_in:.3dot}}."
-inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
+instruction = "Pin-gauge the #10 hole, then wipe the spacer clean and apply a light coat of {{fluid.finish}} (FINISH: bright machined, oiled)."
+inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}: {{cad.bore_dia_min_in:.3dot}} pin enters, {{cad.bore_dia_max_in:.3dot}} does not."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the spacer clean and give it a light coat of {{fluid.finish}}."
