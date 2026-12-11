@@ -1,0 +1,21 @@
+# Check register for test_dt_cone_gear_process.py (tolerance-policy.md,
+# "Checks in spec modules and tests"; cad/scripts/check_register.py).
+checks:
+  - id: C-01
+    check: "sigma < yield_1018_cd"
+    kind: thread
+    reason: "nut tension necks the #8-32 thread relief"
+    source: "10 in-lb dry on tools.torque-driver-real-avid-smart-torq, nut factor K=0.20 dry unplated (Shigley Table 8-15), AISI 1018 cold-drawn yield 53.7 ksi (MatWeb, gang arbor C-14) over least Ø.107 relief section"
+    basis: worst_case
+  - id: C-02
+    check: "vm < yield_1018_cd"
+    kind: thread
+    reason: "combined tightening stress yields the #8-32 relief"
+    source: "10 in-lb dry with 50% tightening torsion and K=0.20 preload against AISI 1018 cold-drawn yield 53.7 ksi (MatWeb, gang arbor C-14) over least Ø.107 relief section"
+    basis: worst_case
+  - id: C-03
+    check: "t_shoulder_min > f_peak_bronze * r_pitch"
+    kind: joint
+    reason: "T024 slips on round arbor and scraps gear"
+    source: "10 in-lb dry at conservative nut factor K=0.25, μ=0.15 on integral Ø.40 shoulder face alone (TL-08 collar discounted) vs Machinery's Handbook Table 3a 0.70 hp*min/in^3 bronze peak slab load on 10 teeth at R.250 pitch radius"
+    basis: worst_case

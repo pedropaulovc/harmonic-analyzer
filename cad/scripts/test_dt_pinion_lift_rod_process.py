@@ -19,9 +19,11 @@ import pytest
 
 import _cam_programs
 import _process_plans
+import dt_pinion_lift_rod_spec as spec
 import export_features
 
 STEM = "dt_pinion_lift_rod"
+IN = 25.4
 PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
 SHOP = _process_plans.load_shop()
 RECIPE = _cam_programs.load_recipe(STEM)
@@ -34,6 +36,31 @@ def _context(plan: dict = PLAN, features: dict = FEATURES) -> dict:
 
 def test_context_accepts_the_plan() -> None:
     assert _context()["numbers"] == {"em-eighth": 1}
+
+
+def test_flat_stations_and_nc_cuts_match_the_printed_spec() -> None:
+    """Issue #3553 regression: the drawing spec, exported manifest, traveler
+    check and NC cut all agree on both flat stations from the crown root
+    (back .52 -> .51-.53; front 6.93 -> 6.92-6.94) and the NC cut lands on the
+    printed nominal rather than on a band edge."""
+    p = PLAN["parameters"]
+    leaf = p["dome_form_radius_in"] * IN
+    r_nom = spec.ROD_DIA / 2.0
+    crown_nom = leaf - (leaf**2 - r_nom**2) ** 0.5
+    for name, expected_mm in (
+        ("flat_back", spec.BACK_FLAT_EDGE_FROM_RIM),
+        ("flat_front", spec.FRONT_FLAT_EDGE_FROM_RIM),
+    ):
+        feat = FEATURES["features"][name]
+        assert feat["station_nominal"] == pytest.approx(expected_mm, abs=1e-6)
+        assert feat["station"] == pytest.approx(
+            [expected_mm - 0.01 * IN, expected_mm + 0.01 * IN], abs=1e-6
+        )
+        cut_root_mm = p[f"{name}_from_mm"] - crown_nom
+        assert cut_root_mm == pytest.approx(expected_mm, abs=0.025)
+    check_text = PLAN["setups"][5]["operations"][1]["inspection"]
+    assert "{{cad.flat_front_station_min_in:.2dot}}–{{cad.flat_front_station_max_in:.2dot}}" in check_text
+    assert "{{cad.flat_back_station_min_in:.2dot}}–{{cad.flat_back_station_max_in:.2dot}}" in check_text
 
 
 @pytest.mark.parametrize(

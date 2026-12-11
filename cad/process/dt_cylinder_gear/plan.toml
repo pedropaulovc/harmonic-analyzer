@@ -80,7 +80,23 @@
 #   under half the .002 plunge band; the depth check reads blanks 1 and 10.
 #   The shoulder's friction at 33 in-lb (29.8 in-lb) holds the whole load at
 #   the pitch radius (26.9 in-lb).
-# - Setup 7: the cam fixture's own sheet sets its grip (TL-00 step 14).
+# - Setup 7: the cam fixture's own sheet sets its grip (TL-00 step 14). The
+#   fixture's single 10-32 clamp is tightened to 12 in-lb dry with the owned
+#   torque driver's 5/32 hex bit (under the 14.1 in-lb upper-bound hand torque
+#   in dt_cylinder_gear_tl_cam_fixture_spec, so stub retention, brass bearing
+#   and washer bending checks stay conservative). Even at a conservative upper
+#   dry nut factor K = 0.25 (Shigley Table 8-15), 12 in-lb gives 252.6 lbf
+#   minimum preload, supplying 7.13 in-lb of back-face friction at the bore
+#   edge alone (r .188, μ .15 dry brass on steel; 9.04 in-lb at Machinery's
+#   Handbook lubricated μ .19), carrying the cut without loading the Ø.0375
+#   clock pin. Setup 3 grips the concentric Ø1.92 boss and Setups 4-5 stack ten
+#   blanks face to face on it, so the boss stays concentric into Setup 7;
+#   Op 370 caps interrupted passes at .010 a side at .0025 in/rev (300 rpm),
+#   keeping peak cut torque at the boss's R.960 worst arm about the stub to
+#   4.75 in-lb at the Machinery's Handbook Table 3a 0.50 hp*min/in^3 (198 ksi)
+#   brass bound (finish pass 1.03 in-lb). Spindle forward with the tool in
+#   front always pushes the gear clockwise onto the clock pin
+#   (CUT_TURNS_GEAR_CLOCKWISE). Test recomputes the torque margin (#3932).
 #
 # The depth (gears.toml first-article rule). The drawing gives the plunge
 # .0440-.0460 from the tips. Over two .040 pins in opposite spaces less the
@@ -404,6 +420,7 @@ phase_pin_in = 0.013
 throw_swing_min_in = 0.6764
 throw_swing_max_in = 0.6844
 cam_aim_in = 1.204
+cam_clamp_torque_in_lb = 12
 cam_rough_in = 1.215
 cam_rough_z_in = 0.005
 cam_swing_mm = 66.04
@@ -461,7 +478,7 @@ ref = "live-centre-mt3"
 
 [[tools]]
 id = "torque-driver"
-name = "Torque driver, 10–70 in-lb, with its 1/4 in square-drive adapter"
+name = "Torque driver, 10–70 in-lb, with its 1/4 in square-drive adapter and 5/32 hex bit"
 ref = "torque-driver-real-avid-smart-torq"
 
 [[tools]]
@@ -1000,7 +1017,7 @@ speed_kind = "other"
 tool = "stone"
 drilling = "none"
 sizing = "other"
-instruction = "Each gear: the stone's fine (320) side flat on the back face's rim and on the web face's rim, a few light strokes toward the centre, until no burr catches a fingernail at the tooth ends and the notch's ends; never into a tooth space or across the tips."
+instruction = "Each gear: the stone's fine (320) side flat on the back face's rim and on the web face's rim, a few light strokes toward the centre, until no burr catches a fingernail at the tooth ends and the notch's ends; never into a tooth space or across the tips. Leave the notched space's tooth-tip corners sharp (edge break .003 max: the TL-00 clock pin seats on those flanks just under the tips, and a larger break or burr shifts the cam phase)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1014,13 +1031,13 @@ gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 [[setups]]
 machine_kind = "lathe"
 title = "Turn the cam on the cam fixture MHA-DT-12-TL-01"
-uses = ["fixture", "dti", "gauge-block"]
+uses = ["fixture", "torque-driver", "dti", "gauge-block"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 13–22. Each gear on it by steps 23–29: bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, the washer and screw snug."
-zero = { offset = "Carriage DRO", z = "the web face" }
-datum = "The fixture's stub (the bore) and clock pin (the notch) set the cam's throw and its phase; the web face is touched beyond the boss."
+holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 13–22. Each gear on it by steps 23–29: wipe the fixture face, stub, clock pin and the gear's back face and notched tooth space clean of brass chips (a chip tilts or mis-clocks the gear), bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, the washer and screw tightened to {{process.cam_clamp_torque_in_lb:g}} in-lb dry (torque driver, 5/32 hex bit — supersedes TL-00 step 28's hand-snug hex-key wording; check the gear does not turn counter-clockwise by hand)."
+zero = { offset = "Carriage DRO", z = "each gear's own web face (re-touched per gear; matched-set thicknesses vary)" }
+datum = "The fixture's stub (the bore) and clock pin (the notch) set the cam's throw and its phase; each gear's own web face is touched beyond the boss."
 diagram = { file = "diagrams/cam.svg", alt = "To scale: a gear on the cam fixture in the 4-jaw, its boss out, turning eccentric to the bore; the AR tool roughing the boss toward the cam." }
 lathe_hold = "other"
 # Fixture body 1.00 thick gripped >= .50 in 4-jaw (TL-00 step 14: face >= .30 clear) + max .120 rim -> web face (Z0) <= .620 in (15.748 mm) from jaw fronts.
@@ -1028,15 +1045,16 @@ turning_support = { kind = "chuck_only", chuck_z_mm = -15.748 }
 
 [[setups.operations]]
 # minimum_diameter_mm = 29.45: hollow-equivalent solid Ø of Ø1.203 min cam with eccentric Ø.3765 bore at .3422 max throw.
+# max_radial_doc_mm = 0.254 (.010 in) caps interrupted-cut torque well below TL-00 clamp friction (#3932).
 cut_kind = "longitudinal_turning"
 turning_cuts = [
-  { name = "Cam rough", phase = "rough", start_z_mm = "{{cad.cam_length_mm}}", end_z_mm = 0.127, kept_start_z_mm = "{{cad.cam_length_mm}}", kept_end_z_mm = 0.127, start_diameter_mm = "{{process.cam_swing_mm}}", end_diameter_mm = 30.861, max_radial_doc_mm = 0.381, feed_mm_rev = 0.0635, minimum_diameter_mm = 29.45 },
+  { name = "Cam rough", phase = "rough", start_z_mm = "{{cad.cam_length_mm}}", end_z_mm = 0.127, kept_start_z_mm = "{{cad.cam_length_mm}}", kept_end_z_mm = 0.127, start_diameter_mm = "{{process.cam_swing_mm}}", end_diameter_mm = 30.861, max_radial_doc_mm = 0.254, feed_mm_rev = 0.0635, minimum_diameter_mm = 29.45 },
 ]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle forward only (reverse pushes the gear off the clock pin). Spindle stopped: touch the AR tool on the web face beyond the boss, DRO Z0. Rough the cam from the boss's end toward Ø{{process.cam_rough_in:.3dot}}, each pass to Z+{{process.cam_rough_z_in:.3dot}}: passes of .015 a side at most (light while the cut is interrupted), until the cam rounds up."
+instruction = "Spindle forward only, tool in front (clamp friction carries the cut, not the pin). Spindle stopped: touch AR on each gear's own web face beyond the boss, DRO Z0 (re-touch every gear). Rough toward Ø{{process.cam_rough_in:.3dot}}, each pass to Z+{{process.cam_rough_z_in:.3dot}}: .010 a side max until the cam rounds up."
 settings = "dt-lathe-ar-c360-slow"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.cam_swing_mm}}"
@@ -1051,12 +1069,12 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool. Spindle stopped: touch it on the web face beyond the boss, DRO Z0. Finish the cam toward Ø{{process.cam_aim_in:.3dot}} along to Z0, then face out of the corner at Z0 across the crescent the boss left, the point just marking the web face beyond: the root R.004 MAX, the nose's. Spindle stopped: mike the cam; write it on the tally card as Dc. Then step 31 of the sheet (the gear off)."
+instruction = "Sharp-nose tool, tool in front, spindle forward only. Spindle stopped: touch each gear's own web face beyond the boss, DRO Z0. Finish toward Ø{{process.cam_aim_in:.3dot}} to Z0, then face out at Z0 across the boss's crescent, just marking the web face (root R.004 MAX). Spindle stopped: mike the cam, write Dc on the card. Then step 31 of the sheet."
 diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's half sectioned through the spindle's axis and the bore's: the cam fixture's body and stub, the gear's rim on the fixture, the cam standing out of the web face; the sharp-nose tool at the root corner, feeding along to the web face, then out." }
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
 cut_diameter_mm = "{{cad.cam_dia_mm}}"
-inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps and skim. Under: scrap the gear; its replacement as in Op 360. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
+inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps (re-torqued to {{process.cam_clamp_torque_in_lb:g}} in-lb dry) and skim. Under: scrap the gear; its replacement as in Op 360. Gears 0 and 10 (the first of each load): through Setup 8 now; the next gear only when they pass."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
 
 [[setups]]

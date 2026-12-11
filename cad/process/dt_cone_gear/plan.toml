@@ -37,7 +37,20 @@
 #   Setups 6-9 need neither arbor. Only the index plate TL-01 is made first.
 # - Setup 10, mill, T024 on the round arbor MHA-DT-03-TL-07 (collar TL-08,
 #   #8-32 nut at 10 in-lb dry, no tail centre: owner ruling 2026-11-20,
-#   #2356, quoted in machinist_exceptions.yaml TV-001).
+#   #2356, quoted in machinist_exceptions.yaml TV-001). Slip (#3227): the
+#   collar floats on the pilot (.003-.017 diametral clearance) and is given no
+#   friction credit; the integral Ø.40 shoulder (.390 min OD over T024's .2518
+#   max bore, mean r .1605) at 10 in-lb dry (K .20 upper preload 305 lbf ->
+#   relief Ø.107 min tensile 33.9 ksi, 63% of 1018 CD yield, combined von
+#   Mises 92%; K .25 lower preload 243.9 lbf -> 5.87 in-lb at μ .15). On the
+#   vertical PM-30MV with the horizontal #5 cutter centered on Z0 on the
+#   operator's side (-Y), conventional +X feed toward the collar under M3 puts
+#   the primary cut force in the horizontal XY plane (zero nominal torque about
+#   the arbor axis); even 100% of the peak 48DP C675 load (108 rpm, 1.4 in/min,
+#   .70 hp·min/in³ -> 11.1 lbf on 12 teeth, 13.3 lbf on 10) at T024's R.250
+#   pitch radius is 2.76-3.32 in-lb, 1.77-2.13x below K .25 / μ .15 shoulder
+#   friction alone, so T024 does not creep and cannot back off the #8-32 nut.
+#   Verified in test_dt_cone_gear_process.py (C-03).
 # - Setups 7 and 11 index each gear by the table 'Gears' (no single Index
 #   line serves several gears); Setup 10, one gear, prints its own.
 # - Setup 11, mill, T030-T120 on the keyed arbor kit MHA-DT-03-TL-05 by its
@@ -1252,7 +1265,7 @@ uses = ["round-kit", "dti", "probe", "blocks-123", "feelers", "torque-driver", "
 machine = "PM-30MV CNC / BS-0 dividing head level at the table's left end; the #5 48DP cutter on the 7/8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 24 }
-holding = "The round arbor MHA-DT-03-TL-07 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.round_standoff_in:.2dot}} or more from the jaw faces. T024 on its seat, first face on the shoulder, the collar TL-08 against the parted face, the #8-32 nut at {{process.round_nut_torque_in_lb:g}} in-lb, dry. No tail centre. The dividing head's spindle locked for every cut. For the probe: a 1-2-3 block standing 3 in tall under the axis's line, 2 to 4 in past the arbor's end."
+holding = "The round arbor MHA-DT-03-TL-07 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.round_standoff_in:.2dot}} or more from the jaw faces. Shoulder and T024 faces wiped clean and dry (the shoulder's friction alone holds T024 against the cut, not the floating collar): T024 on its seat, first face on the shoulder, the collar TL-08 against the parted face, the #8-32 nut at {{process.round_nut_torque_in_lb:g}} in-lb, dry. No tail centre. Cut conventional +X toward the collar under `M3` on the operator's side, dividing head's spindle locked for every cut. For the probe: a 1-2-3 block standing 3 in tall under the axis's line, 2 to 4 in past the arbor's end."
 zero = { offset = "`G54`", x = "the blank's parted face; +X away from the dividing head (Op 520)", y = "the tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside (Op 560)", z = "the cutter's central plane on the arbor's axis (Op 550)" }
 datum = "Program dt-cone-gear-02-round-arbor; it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, Op 520). Z0 touched on the 1-2-3 block."
 diagram = { file = "diagrams/teeth-round.svg", alt = "dt-cone-gear-02-round-arbor, to scale, from above: the round arbor in the dividing head's 3-jaw, T024 against its shoulder, the collar and nut; the #5 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry and the +X feed arrowed." }
@@ -1300,7 +1313,7 @@ speed_kind = "other"
 tool = "torque-driver"
 drilling = "none"
 sizing = "other"
-instruction = "The cutter clear; lock the dividing head's spindle. T024 onto the seat, its first face (the dab) to the shoulder; the collar TL-08 on against it, then the #8-32 nut: {{process.round_nut_torque_in_lb:g}} in-lb, dry (torque driver, 11/32 socket)."
+instruction = "The cutter clear; lock the dividing head's spindle. Wipe the arbor's shoulder, seat, T024's faces and collar TL-08 clean and dry (the shoulder's friction alone carries the cut, not the floating collar). T024 onto the seat, its first face (the dab) to the shoulder; the collar TL-08 on against it, then the #8-32 nut: {{process.round_nut_torque_in_lb:g}} in-lb, dry (torque driver, 11/32 socket)."
 inspection = "The blank does not turn or slide by hand. It does: nut and collar off, wipe the faces and the seat, mount it again."
 gauge_checks = "other"
 

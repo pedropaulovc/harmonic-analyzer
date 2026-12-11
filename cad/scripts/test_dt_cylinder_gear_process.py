@@ -29,6 +29,7 @@ import cam_nc
 import draw_dt_cylinder_gear_tl_cam_turning_assembly as cam_sheet
 import dt_cone_gear_tl_keyed_arbor_spec as kit
 import dt_cylinder_gear_spec as spec
+import dt_cylinder_gear_tl_cam_fixture_spec as cam_fixture
 import dt_cylinder_gear_tl_gang_arbor_spec as arbor
 import export_features
 from stock_form_cutter import StockFormProfile
@@ -377,3 +378,55 @@ def test_chucking_1_cuts_the_web_face_after_the_push() -> None:
     # The pilot is light: the 23/64 opens a hole its chisel edge spans.
     pilot = next(op for op in PLAN["setups"][1]["operations"] if op.get("tool") == "pilot")
     assert pilot["cut_diameter_mm"] / IN > 0.18 * (23 / 64)
+
+
+def test_cam_fixture_clamp_friction_and_setup_guards() -> None:
+    """Issue #3932: TL-00 clamp friction at the Setup 7 torque-driver setting
+    carries the cut (not the Ø.0375 clock pin) using a genuine lower-bound
+    preload while staying under the spec's upper-bound retention/bearing torque,
+    notched-space tooth-tip break stays <= .003, Z0 is touched on each gear's
+    own web face, and the back face and notched tooth space are wiped clean of
+    brass chips before seating."""
+    assert cam_fixture.CUT_TURNS_GEAR_CLOCKWISE
+    t_clamp_in_lb = float(P["cam_clamp_torque_in_lb"])
+    assert 10.0 <= t_clamp_in_lb <= cam_fixture.CLAMP_TORQUE_IN_LBF
+    # Lower-bound preload at conservative dry nut factor K = 0.25 (Shigley
+    # Table 8-15 dry unplated 0.20 + upper scatter bound) and bore-edge friction
+    # at μ = 0.15 (conservative under Machinery's Handbook lubricated brass-on-
+    # steel 0.19 used in gang arbor C-16).
+    k_max = 0.25
+    d_screw_in = cam_fixture.SCREW.major_dia / IN
+    preload_min_lbf = t_clamp_in_lb / (k_max * d_screw_in)
+    mu_min = 0.15
+    r_bore_in = cam_fixture.GEAR_BORE_MAX / 2.0 / IN
+    friction_min_in_lb = mu_min * preload_min_lbf * r_bore_in
+
+    setup7 = PLAN["setups"][6]
+    rough_cut = setup7["operations"][0]["turning_cuts"][0]
+    finish_cut = setup7["operations"][1]["turning_cuts"][0]
+    r_boss_in = P["boss_dia_in"] / 2.0
+    r_cam_arm_in = (spec.CAM_DIA / 2.0 + spec.ECCENTRICITY) / IN
+
+    # Unit power 0.50 hp*min/in^3 = 198,000 lbf/in^2 for brass (Machinery's
+    # Handbook Table 3a, same basis as gang arbor C-15).
+    kc_brass_bound = 198_000.0
+    a_rough = rough_cut["max_radial_doc_mm"] / IN
+    f_rough = rough_cut["feed_mm_rev"] / IN
+    t_rough_bound = kc_brass_bound * a_rough * f_rough * r_boss_in
+    assert friction_min_in_lb > t_rough_bound
+
+    a_finish = finish_cut["max_radial_doc_mm"] / IN
+    f_finish = finish_cut["feed_mm_rev"] / IN
+    t_finish_bound = kc_brass_bound * a_finish * f_finish * r_cam_arm_in
+    assert friction_min_in_lb > t_finish_bound
+
+    deburr = PLAN["setups"][5]["operations"][0]["instruction"]
+    assert ".003 max" in deburr and "notched space" in deburr
+    assert "torque-driver" in setup7["uses"]
+    assert "{{process.cam_clamp_torque_in_lb:g}} in-lb dry" in setup7["holding"]
+    assert "back face" in setup7["holding"] and "notched tooth space" in setup7["holding"]
+    assert "each gear's own web face" in setup7["zero"]["z"]
+    assert "each gear's own web face" in setup7["operations"][0]["instruction"]
+    assert "tool in front" in setup7["operations"][0]["instruction"]
+    assert "Spindle forward only" in setup7["operations"][0]["instruction"]
+    assert "each gear's own web face" in setup7["operations"][1]["instruction"]

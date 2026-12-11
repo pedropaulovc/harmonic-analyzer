@@ -15,6 +15,7 @@ keyed arbor kit's setup table.
 from __future__ import annotations
 
 import copy
+import math
 import re
 import tomllib
 from fractions import Fraction
@@ -28,6 +29,7 @@ import _process_plans
 import cam_nc
 import dt_cone_gear_spec as spec
 import dt_cone_gear_tl_arbor_assembly_spec as kit
+import dt_cone_gear_tl_round_arbor_spec as round_arbor
 import export_features
 
 STEM = "dt_cone_gear"
@@ -258,3 +260,59 @@ def test_the_turning_screens_numbers_are_the_holds() -> None:
     # The bar's step stays inside the lathe's .10 margin and under Setup 7's jaws.
     assert P["s6_out_in"] - P["neck_end_in"] == pytest.approx(0.10)
     assert P["bs0_out_in"] > P["neck_end_in"]
+
+
+def test_t024_round_arbor_shoulder_friction_holds_the_cut() -> None:
+    """Issue #3227: T024 on the round arbor MHA-DT-03-TL-07 is held against
+    cutter torque by the integral shoulder's clamp friction alone (floating
+    collar TL-08 discounted) at 10 in-lb dry on the #8-32 nut, with the #8-32
+    relief staying under AISI 1018 cold-drawn yield."""
+    t_nut = float(P["round_nut_torque_in_lb"])
+    # Nut factor K = 0.20 dry unplated (Shigley Table 8-15, gang arbor C-14)
+    # for upper-bound relief stress; conservative K = 0.25 for lower-bound slip.
+    k_stress = 0.20
+    k_slip = 0.25
+    d_thread = round_arbor.THREAD_MAJOR / IN
+    f_clamp_stress = t_nut / (k_stress * d_thread)
+    f_clamp_min = t_nut / (k_slip * d_thread)
+
+    d_relief_min = (round_arbor.RELIEF_DIA - round_arbor._XXX) / IN
+    sigma = f_clamp_stress / (math.pi / 4.0 * d_relief_min**2)
+    tau = 16.0 * (0.5 * t_nut) / (math.pi * d_relief_min**3)
+    vm = math.hypot(sigma, math.sqrt(3.0) * tau)
+    yield_1018_cd = 53_700.0  # AISI 1018 cold drawn yield (MatWeb, gang arbor C-14)
+    assert sigma < yield_1018_cd
+    assert vm < yield_1018_cd
+
+    r_in = round_arbor.BORE_MAX_MM / 2.0 / IN
+    r_out = (round_arbor.STANDOFF_DIA - round_arbor._XX) / 2.0 / IN
+    r_mean = (r_in + r_out) / 2.0
+    # Conservative μ = 0.15 (under Machinery's Handbook lubricated brass-on-steel
+    # 0.19 used in gang arbor C-16) on the integral shoulder face alone.
+    t_shoulder_min = 0.15 * f_clamp_min * r_mean
+
+    rpm = float(P["cutter_rpm_c675"])
+    feed_in_min = float(P["cutter_feed_c675_mm_min"]) / IN
+    plunge_in = spec.stock_form_profile(24).plunge_mm / IN
+    d_cutter = 2.0 * RECIPE.CUTTER_R_IN
+    r_pitch = (24.0 / spec.DIAMETRAL_PITCH) / 2.0
+    root_space = (
+        math.pi / spec.DIAMETRAL_PITCH / 2.0
+        - 2.0 * (1.25 / spec.DIAMETRAL_PITCH)
+        * math.tan(math.radians(spec.PRESSURE_ANGLE_DEG))
+    )
+    form_edge = 2.0 * plunge_in / math.cos(math.radians(spec.PRESSURE_ANGLE_DEG)) + root_space
+    # Even 100% of peak slab cutting load on 10 teeth (worst case) applied
+    # tangentially at pitch radius is below lower-bound shoulder friction alone
+    # (Machinery's Handbook Table 3a unit power 0.70 hp*min/in^3 bronze bound).
+    fz_10 = feed_in_min / (rpm * 10.0)
+    h_peak = 2.0 * fz_10 * math.sqrt(plunge_in / d_cutter)
+    f_peak_bronze = 396_000.0 * 0.70 * h_peak * form_edge
+    assert t_shoulder_min > f_peak_bronze * r_pitch
+
+    setup10 = PLAN["setups"][9]
+    mount_op = setup10["operations"][5]["instruction"]
+    assert "clean and dry" in mount_op
+    assert "{{process.round_nut_torque_in_lb:g}} in-lb, dry" in mount_op
+    assert "clean and dry" in setup10["holding"]
+    assert "conventional +X toward the collar" in setup10["holding"]
