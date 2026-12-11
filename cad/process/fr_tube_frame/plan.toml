@@ -101,8 +101,8 @@ ref = "loupe-10x-reticle"
 
 [[tools]]
 id = "soft-jaws"
-name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
-ref = "soft-jaws-aluminium-5"
+name = "Aluminium soft jaws for the bench vise, magnetic, 6 in"
+ref = "soft-jaws-aluminium-6"
 
 [[tools]]
 id = "sanding-roll"
@@ -115,7 +115,7 @@ title = "Bench: check the pieces, finish the bottom end, polish"
 uses = ["soft-jaws"]
 machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
-holding = "The tube level in the soft jaws' horizontal V-groove along their whole 5 in, its bottom end {{process.stick_out_in:.2dot}} out past the jaws' end. The rest of the tube stands out level behind the vise, carried by the groove alone. Snug the vise by hand: a hard grip ovals the .120 wall."
+holding = "The tube level in the soft jaws' horizontal V-groove along their whole 6 in, its bottom end {{process.stick_out_in:.2dot}} out past the jaws' end. The rest of the tube stands out level behind the vise, carried by the groove alone. Snug the vise by hand: a hard grip ovals the .120 wall."
 datum = "The bottom end chosen in Op 30: its face and its outside edge are the chamfer's two legs."
 diagram = { file = "diagrams/bench.svg", alt = "Op 50, to scale, from above and from the side: the tube level in the soft jaws' V-groove, its bottom end 1 in out, the mill file across the top of the outside edge with its face at 45° to the axis." }
 envelope = "other"

@@ -104,7 +104,7 @@ NAMED_TOOLS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
         (r"\bCA accelerator\b", re.I, {"ca-accelerator-starbond"}),
         (r"\baviation snips\b", re.I, {"aviation-snips-straight"}),
         (r"\b220 (?:sanding )?roll\b|\bsanding roll\b", re.I, {"sanding-roll-220"}),
-        (r"\bsoft jaws\b", re.I, {"soft-jaws-aluminium-5"}),
+        (r"\bsoft jaws\b", re.I, {"soft-jaws-aluminium-6"}),
         (r"\btorque wrench\b", re.I, {"torque-wrench"}),
         (r"\barbor press\b", re.I, {"arbor-press"}),
         (r"\bBarricade\b", 0, {"barricade-birchwood-casey"}),

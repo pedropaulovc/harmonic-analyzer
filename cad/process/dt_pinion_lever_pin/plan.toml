@@ -15,7 +15,7 @@
 # Stock: 1/16 in drill rod is to order (cad/config/shop-equipment/
 # stock-to-order.toml drill-rod-1-16). The junior hacksaw is on hand
 # (tools-hand.toml tools.junior-hacksaw); the bench vise's aluminium soft
-# jaws are to buy (tools-hand.toml tools.soft-jaws-aluminium-5).
+# jaws are to buy (tools-hand.toml tools.soft-jaws-aluminium-6).
 title = "Pinion Lever Pin"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -59,8 +59,8 @@ ref = "junior-hacksaw"
 
 [[tools]]
 id = "soft-jaws"
-name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
-ref = "soft-jaws-aluminium-5"
+name = "Aluminium soft jaws for the bench vise, magnetic, 6 in"
+ref = "soft-jaws-aluminium-6"
 
 # Owned two-grit stone in place of the India stone (tool audit 2026-11-23,
 # level 0, india-stone-ib8: an India stone is aluminium oxide, as is the

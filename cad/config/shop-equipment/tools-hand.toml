@@ -325,21 +325,38 @@ name = "Koparneed 10x LED rechargeable measuring loupe with 4 glass reticles"
 kind = "loupe"
 make = "Koparneed"
 sku = "B0G3NN3KBX"
+pieces = 1
 source = "https://www.amazon.com/dp/B0G3NN3KBX"
 status = "not_received"
-purchase = "Ordered 2026-12-09 by owner (Amazon ASIN B0G3NN3KBX, Koparneed 10X LED Scale Loupe with 4 reticle scales, $29.90 listed)."
+purchase = "Ordered 2026-12-09 by owner (Amazon Order #114-1292137-0216245, Sold by Koparneed, Condition: Used - Good, arriving 2026-12-26 to 2027-01-02): 1 × Koparneed 10X LED/UV Rechargeable Scale Loupe with 4 reticle scales (ASIN B0G3NN3KBX), $22.39 (order subtotal $59.37, tax $6.27, grand total $65.64)."
 cite = [
   "Owner (Pedro) 2026-11-30: earlier on_hand record for 10x measuring loupe with 0.1 mm reticle (superseded 2026-12-09)",
   "Owner (Pedro) 2026-12-09 (#4299): selected and ordered Amazon ASIN B0G3NN3KBX (\"record B0G3NN3KBX ordered\")",
-  "https://www.amazon.com/dp/B0G3NN3KBX read with scrapfly 2026-12-09: Koparneed 10X Rechargeable LED/UV Scale Loupe with 4 interchangeable glass reticles (20 mm / 0.1 mm crosshair, NO 1 combo scale with 10-0-10 mm in 0.1 mm divisions / Ø0.1-0.6 mm circles / radius arcs / 0-90 deg angles, 1/16 in / 0.5 mm grid, and 0.1-3.0 mm spot chart), $29.90",
+  "Owner (Pedro) 2026-12-09, Amazon Order #114-1292137-0216245 confirmation: 1 × LED Scale Loupe 10X Rechargeable Jewelers Loupe with UV & LED Lights and 4 Reticle Scales (Sold by Koparneed, Used - Good), $22.39, arriving 2026-12-26 to 2027-01-02",
+  "https://www.amazon.com/dp/B0G3NN3KBX read with scrapfly 2026-12-09: Koparneed 10X Rechargeable LED/UV Scale Loupe with 4 interchangeable glass reticles (20 mm / 0.1 mm crosshair, NO 1 combo scale with 10-0-10 mm in 0.1 mm divisions / Ø0.1-0.6 mm circles / radius arcs / 0-90 deg angles, 1/16 in / 0.5 mm grid, and 0.1-3.0 mm spot chart), $29.90 new list",
 ]
-note = "Ordered 2026-12-09 (Amazon ASIN B0G3NN3KBX), not yet received (superseding the earlier 2026-11-30 on_hand record). Includes 20 mm / 0.1 mm crosshair and NO 1 combo reticles; verify reticle scale calibration against calipers or a 0.100 in pin gauge on arrival. machining-dfm.md, T006 special cutter, names its .1 mm reticle; MHA-DT-37-TL-01 compares the filed form with its scribed line and sheet 2's enlargement. Intentionally not registered as a prechips [gauges.*] record: 34/49 loupe ops are visual magnification and several reticle ops intentionally interpolate below the 0.1 mm division (#4299)."
+note = "Ordered 2026-12-09 (Amazon Order #114-1292137-0216245, ASIN B0G3NN3KBX, Used - Good), not yet received (superseding the earlier 2026-11-30 on_hand record). Includes 20 mm / 0.1 mm crosshair and NO 1 combo reticles; on arrival inspect lens clarity, all 4 glass reticles, and LED/UV USB charging (Used - Good unit) and verify reticle scale calibration against calipers or a 0.100 in pin gauge. machining-dfm.md, T006 special cutter, names its .1 mm reticle; MHA-DT-37-TL-01 compares the filed form with its scribed line and sheet 2's enlargement. Intentionally not registered as a prechips [gauges.*] record: 34/49 loupe ops are visual magnification and several reticle ops intentionally interpolate below the 0.1 mm division (#4299)."
 
 [tools.diamond-hone-fine]
 name = "Fine diamond hone, 600 grit or finer, flat plate (credit-card size or larger)"
 kind = "sharpening_stone"
 status = "to_order"
 note = "Not owned (owner 2026-11-30: \"no fine hone\"). To buy for MHA-DT-37-TL-01: hones the hardened bit's face flat and its edges keen; the owned two-grit stone (100/320) is too coarse for a .011 in tip."
+
+[tools.leather-strop-sharpal-205h]
+name = "SHARPAL 205H double-sided cowhide leather strop kit, 13.2 x 2.4 in, with 2 oz green polishing compound and angle guide"
+kind = "strop"
+make = "SHARPAL"
+sku = "205H"
+pieces = 1
+source = "https://www.amazon.com/dp/B0B58SGZKG"
+purchase = "Ordered 2026-12-09 by owner (Amazon Order #114-1292137-0216245, Sold by SHARPAL INC., arriving 2026-12-26 to 2027-01-02): 1 × SHARPAL 205H Double-Sided Leather Strop 13.2 x 2.4 in Kit (ASIN B0B58SGZKG), $22.99."
+status = "not_received"
+note = "Ordered 2026-12-09 (Amazon Order #114-1292137-0216245), not yet received. Vegetable-tanned genuine cowhide strop on beech wood handle (smooth and suede sides, 13.2 x 2.4 in overall / ~8.5 x 2.25 in stropping face), includes 2 oz (57 g) green polishing compound and 4-angle sharpening guide. Separate from tools.diamond-hone-fine (600+ grit flat diamond plate, still to_order)."
+cite = [
+  "Owner (Pedro) 2026-12-09, Amazon Order #114-1292137-0216245 confirmation: 1 × SHARPAL 205H Double-Sided Leather Strop 13.2\" x 2.4\" Kit (Sold by SHARPAL INC.), $22.99, arriving 2026-12-26 to 2027-01-02",
+  "https://www.amazon.com/dp/B0B58SGZKG read 2026-12-10: Model 205H, UPC 814744020749, smooth + suede cowhide, 2 oz green polishing compound, Angle Pyramid guide",
+]
 
 [tools.firebricks-soft-k23]
 name = "Soft insulating firebricks, K23 or K26, 2.5 x 4.5 x 9 in, 2 to 4"
@@ -498,15 +515,20 @@ status = "to_order"
 # upright to clear a bore, threaded and finished parts over their own paper
 # or brass shim wrap. One aluminium pair serves them all; no fibre or rubber
 # pads, since every finished face a traveler grips is already wrapped.
-[tools.soft-jaws-aluminium-5]
-name = "Magnetic aluminium soft jaws, prism face, 5 x 1-1/8 in, pair"
+[tools.soft-jaws-aluminium-6]
+name = "PONY 29162 6 in magnetic aluminium V-groove vise jaw caps, pair"
 kind = "soft_jaws"
-make = "Precise"
-sku = "3900-2265"
-source = "https://www.penntoolco.com/precise-5-x-1-1-8-aluminum-soft-prism-face-vise-jaws-with-magnet-3900-2265/"
-purchase = "Penn Tool Co. 3900-2265, Precise 5 x 1-1/8 in aluminum soft prism-face vise jaws with magnet, sold by the pair, $19.95, available (read live 2026-11-29). Listing: hardened aluminium alloy, two built-in circular permanent magnets on the back, a 120 deg horizontal V-groove and a vertical V-groove. Originally picked when the bench vise was recorded as 4.5 in; with the vise corrected to 6 in (2026-12-02), a 6 in pair (e.g. Precise 3900-2267) matches full jaw width."
-status = "to_order"
-note = "Not owned: to buy (owner 2026-11-29). The steel jaws of fixtures.bench-vise-irwin-6 (6 in, corrected from 4.5 in on 2026-12-02) hold the magnets; the 5 in pair leaves 1 in uncovered unless swapped for a 6 in pair before ordering. The pair's thickness is not published: the vise's opening with them on is not read."
+make = "PONY"
+sku = "29162"
+pieces = 2
+source = "https://www.amazon.com/dp/B0GTLTT7Z5"
+purchase = "Ordered 2026-12-09 by owner (Amazon Order #114-1292137-0216245, Sold by GreatStar Tools, arriving 2026-12-26 to 2027-01-02): 1 pair × PONY 29162 6 in Magnetic Aluminum Vise Jaw Caps for Pipe (V-type 6 in, ASIN B0GTLTT7Z5), $13.99."
+status = "not_received"
+note = "Ordered 2026-12-09 (Amazon Order #114-1292137-0216245), not yet received. Replaces the unbought 5 in Precise 3900-2265 candidate; full 6 in width matches the steel jaws of fixtures.bench-vise-irwin-6 (6 in, corrected from 4.5 in on 2026-12-02). Listing: aluminium alloy, magnetic backing, V-groove prism face for pipes/tubes/round stock (UPC 044295291620). Jaw height, thickness, and whether a vertical V-groove is present are not published — measure on receipt; if no vertical V-groove is present, update the upright vertical-V holds in dt_cone_tip_block, dt_cone_tip_gear, dt_crank_hub, dt_cylinder_gear_tl_cam_clock_pin, and pd_transgear_disc_hub (and their diagrams saw-stub.svg, deburr-bore.svg, bar-saw.svg, clear-bore.svg)."
+cite = [
+  "Owner (Pedro) 2026-12-09, Amazon Order #114-1292137-0216245 confirmation: 1 pair × PONY 6\" Magnetic Aluminum Vise Jaw Caps Pair for Pipe, 29162 (V-type 6\", Sold by GreatStar Tools), $13.99, arriving 2026-12-26 to 2027-01-02",
+  "https://www.amazon.com/dp/B0GTLTT7Z5 read 2026-12-10: PONY 29162, 6 in magnetic aluminium V-groove jaw covers pair (2PK), UPC 044295291620",
+]
 
 [tools.aviation-snips-straight]
 name = "Aviation snips, straight cut"

@@ -42,7 +42,7 @@
 # record: the thread is die-cut at the bench and accepted by the blank's
 # major (micrometer, before the die) and a hand trial of the MHA-PN-VN-53
 # nut (McMaster 92671A115, the screw's mate). The bench vise's aluminium soft
-# jaws are to order (tools-hand.toml soft-jaws-aluminium-5).
+# jaws are to order (tools-hand.toml soft-jaws-aluminium-6).
 title = "Pen Adjust Screw"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -181,8 +181,8 @@ ref = "jig-files"
 
 [[tools]]
 id = "soft-jaws"
-name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
-ref = "soft-jaws-aluminium-5"
+name = "Aluminium soft jaws for the bench vise, magnetic, 6 in"
+ref = "soft-jaws-aluminium-6"
 
 [[tools]]
 id = "die"
