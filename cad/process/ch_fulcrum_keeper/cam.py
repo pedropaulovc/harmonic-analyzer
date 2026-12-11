@@ -98,11 +98,9 @@ SAFE_MM = 1.0
 CLEAR_MM = 5.0
 PECK_REENTRY_MM = 0.5
 JAW_DEPTH_MM = IN
-# Upright on the 6745 set's 1 in pair (4 in long), lying on the 1232 set's
-# 1-1/2 in pair (6 in long; shop-equipment fixtures.parallels-lms-6745 and
-# fixtures.parallels-lms-1232).
-PARALLEL_LENGTH_MM = 4 * IN
-LYING_PARALLEL_LENGTH_MM = 6 * IN
+# Upright on the 1 in pair, lying on the 1-1/2 in pair, both of the 6 in long
+# set (shop-equipment fixtures.parallels-lms-1232).
+PARALLEL_LENGTH_MM = 6 * IN
 OUTLINE_TOL_MM = 0.01
 PLAN_TOL_MM = 0.01
 
@@ -968,13 +966,10 @@ def context(
         ]
 
     def parallels(
-        z_top: float,
-        x: tuple[float, float],
-        y: tuple[float, float],
-        length: float = PARALLEL_LENGTH_MM,
+        z_top: float, x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
-        span = (mid - length / 2, mid + length / 2)
+        span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         return [
             _box("moving-jaw parallels", span, (y[0], y[0] + t), z_top),
             _box("fixed-jaw parallels", span, (y[1] - t, y[1]), z_top),
@@ -989,9 +984,9 @@ def context(
         )
         + parallels(-(blank_min - seat_skim), (0.0, section), (-width, 0.0)),
         "arch": jaws(lying_grip, (-blank_max, 0.0), (-width, 0.0))
-        + parallels(0.0, (-blank_max, 0.0), (-width, 0.0), LYING_PARALLEL_LENGTH_MM),
+        + parallels(0.0, (-blank_max, 0.0), (-width, 0.0)),
         "step": jaws(lying_grip, lying, (-width, 0.0))
-        + parallels(0.0, lying, (-width, 0.0), LYING_PARALLEL_LENGTH_MM),
+        + parallels(0.0, lying, (-width, 0.0)),
         "apex": jaws(upright_grip, (-length, 0.0), (-width, 0.0))
         + parallels(0.0, (-length, 0.0), (-width, 0.0)),
     }

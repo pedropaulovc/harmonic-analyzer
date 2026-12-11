@@ -200,10 +200,9 @@ hold_drill_feed_per_min_mm = 99.06
 bore_drill_feed_per_min_mm = 76.2
 bore_open_feed_per_min_mm = 73.66
 apex_drill_feed_per_min_mm = 66.04
-# Holding (shop workholding.vise-pm-6; parallels 1/8 in thick): upright, a
-# 1 in parallel of fixtures.parallels-lms-6745 against each jaw; lying, the
-# 1-1/2 in pair of the 6 in set (fixtures.parallels-lms-1232) against each
-# jaw.
+# Holding (shop workholding.vise-pm-6; fixtures.parallels-lms-1232, the 6 in
+# long set, 1/8 in thick): upright, its 1 in pair against each jaw; lying,
+# its 1-1/2 in pair against each jaw.
 parallel_height_mm = 25.4
 riser_height_mm = 38.1
 parallel_thickness_mm = 3.175
