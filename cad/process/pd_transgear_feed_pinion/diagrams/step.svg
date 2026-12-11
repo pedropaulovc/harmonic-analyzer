@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
   <!-- Hand picture, side view, to scale at 250 px/in: the sleeve standing on its rear face on the surface plate, the tips (.535 long) below, the boss above; beside it a .535 gauge-block stack (.135 + .400, wrung); the lever indicator (schematic) on its base on the plate, its stylus on the step's face beside the boss, zeroed first on the stack's top. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 5, Op 250: the step's height from the rear face against a .535 gauge-block stack (to scale, 250 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 240: the step's height from the rear face against a .535 gauge-block stack (to scale, 250 px/in)</text>
   <rect class="fixture-table" x="20" y="360" width="720" height="40"/>
   <rect class="part-kept" x="243.53" y="226.25" width="112.95" height="133.75"/>
   <rect class="part-kept" x="260.84" y="137" width="78.32" height="89.25"/>

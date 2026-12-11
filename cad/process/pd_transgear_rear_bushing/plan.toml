@@ -154,12 +154,8 @@ instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers."
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers. Over: another finish pass. Under: scrap; part off, pull bar out, restart Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and read it again, then Op 40. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -213,7 +209,7 @@ uses = ["surface-plate"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/file.svg", alt = "Op 80: the smooth file flat on the surface plate, the bushing on it arm face down, held square by its outside and stroked along the file." }
+diagram = { file = "diagrams/file.svg", alt = "Op 70: the smooth file flat on the surface plate, the bushing on it arm face down, held square by its outside and stroked along the file." }
 vise_hold = "other"
 beam = "other"
 
@@ -223,7 +219,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the arm face) on it, the bushing held square by its outside, turning it a quarter between strokes, until the face is flat all round and the length mikes {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} (mike between every few strokes: a stroke takes well under a thou); then break both outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, clear of the faces."
-inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, micrometer."
+inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, micrometer. Under: scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
@@ -231,15 +227,9 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Break both ends of the bore, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with a twist of the deburring set's countersink by hand, without touching the bore's wall."
-
-[[setups.operations]]
-instruction = "Look down the bore from each end against a light."
-inspection = "The bore's wall bright and smooth, no chatter rings or tears, by eye. The bore's size is the .1260 reamer's; the running fit is accepted on the MHA-PD-23 pin (its traveler: the pin enters and turns free, no shake)."
+instruction = "Break both ends of the bore, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with a twist of the deburring set's countersink by hand, without touching the bore's wall; look down the bore from each end against a light."
+inspection = "Bore wall bright and smooth, no chatter rings or tears, by eye (chatter rings or tears: scrap; make another from Setup 1). Bore size is the .1260 reamer's; running fit accepted on MHA-PD-23 pin."
 gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "If the length is under {{cad.length_min_in:.3dot}} in Op 80, or the bore shows chatter rings or tears in Op 100: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give it, bore included, a light coat of {{fluid.finish}}."

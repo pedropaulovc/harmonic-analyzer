@@ -715,7 +715,7 @@ def _walk_pocket(
         op, index = ops[index], index + 1
         text = op.get("instruction", "")
         if "as Zr" in text:
-            assert text.startswith("Chuck it again as Op 100") and "Spindle stopped" in text
+            assert text.startswith("Chuck it again as Op 80") and "Spindle stopped" in text
             state["zr"], state["zr_chucking"] = state["face"] + state["rim"][0], state["chucking"]
         elif op.get("tool") == "endmill-1-4":
             # Zr is taken in this chucking before the thrust that may move it.
@@ -734,7 +734,7 @@ def _walk_pocket(
                 abs(state["face"] + r - state["zr"]) < 1e-6 for r in state["rim"]
             )
             state["reading"] = state["depth"][1]  # the depth rod beside the #33 hole
-        elif text.startswith("If the leaf in Op 140"):
+        elif text.startswith("If the leaf in Op 110"):
             out = not lo - 1e-6 <= state["reading"] <= hi + 1e-6
             if state["same"] and not (out and "or the depth is out of band" in text):
                 continue
@@ -745,10 +745,10 @@ def _walk_pocket(
             if any(d > hi + 1e-6 for d in depths):
                 assert "scrapped, not reworked" in text
                 return "scrapped", depths
-            if not state["same"] and "chuck it again as Op 100" in text:
+            if not state["same"] and "chuck it again as Op 80" in text:
                 state["chucking"] += 1
                 state["face"], state["rim"] = 0.0, [0.0, 0.0, 0.0]
-                if "take a new Zr as Op 120" in text:
+                if "take a new Zr as Op 90" in text:
                     state["zr"], state["zr_chucking"] = state["face"], state["chucking"]
             assert "shallowest reading's shortfall" in text
             # The end mill's end meets the floor's highest point; it plunges on
@@ -758,7 +758,7 @@ def _walk_pocket(
             state["depth"] = [
                 max(d, state["face"] + r - end) for r, d in zip(state["rim"], depths)
             ]
-            assert "do Op 140 again" in text
+            assert "do Op 110 again" in text
             index = leaf_op
     raise AssertionError("Ops 140-150 never end")
 
@@ -786,14 +786,14 @@ def test_the_pocket_steps_end_in_band_or_scrap_on_every_path(push, tip, error, o
 # The negative controls: the walk refuses the remedy text Codjiflo r1 on
 # #4199 found wrong.
 _OLD_REMEDY = (
-    "If the leaf in Op 140 dragged looser or tighter anywhere (the cup was "
+    "If the leaf in Op 110 dragged looser or tighter anywhere (the cup was "
     "pushed in or tipped): read the pocket's depth at three places round the "
     "#33 hole. If over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, "
     "not reworked; make another from Setup 1. If short of "
     "{{cad.pocket_depth_min_in:.3dot}} anywhere, and over nowhere: the end "
-    "mill's end on the floor, the quill zeroed there, plunge on as Op 130 by "
+    "mill's end on the floor, the quill zeroed there, plunge on as Op 100 by "
     "the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}; "
-    "then do Op 140 again."
+    "then do Op 110 again."
 )
 
 
@@ -806,7 +806,7 @@ def _with_remedy(text: str) -> list[dict]:
 
 def test_the_walk_refuses_a_re_chuck_without_a_new_zr():
     remedy = next(op for op in _regrip_ops() if op.get("instruction", "").startswith("If the leaf"))
-    ops = _with_remedy(remedy["instruction"].replace(" and take a new Zr as Op 120", ""))
+    ops = _with_remedy(remedy["instruction"].replace(" and take a new Zr as Op 90", ""))
     with pytest.raises(AssertionError, match="stale Zr"):
         _walk_pocket(ops, push=0.008)
 

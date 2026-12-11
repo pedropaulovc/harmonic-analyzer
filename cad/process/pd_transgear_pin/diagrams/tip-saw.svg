@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 140 px/in, from the front: the bench vise's aluminium soft jaws (schematic, their sizes not on record) gripping the stub's Ø.25 end (.10 long, its centre-hole end down), its shoulder at the jaws' top; above it the stub's Ø.112 (.0375), the blade's cut (.0625) in to the Ø.04 core (dotted), then the pin standing up: the tail Ø.112 (cad.step_dia_mm) .33 to the shoulder, the journal Ø.125 (cad.outer_dia_mm) to the seat 1.85 from the tip, the head Ø.20 (cad.step_head_dia_mm) left long; the stepped dome is too small to draw at this scale. The junior hacksaw's blade (tools.junior-hacksaw) edge-on, about .025 thick with its set (schematic: not on record), in the cut against the pin's side, stroking across; its frame not shown, its length past break lines. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3, Op 270: the junior hacksaw saws the tip's core, the stub in the soft jaws (to scale, 140 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 200: the junior hacksaw saws the tip's core, the stub in the soft jaws (to scale, 140 px/in)</text>
   <rect class="fixture-vise" x="200.00" y="390.00" width="360.00" height="8.00"/>
   <rect class="clamp" x="200.00" y="360.00" width="162.50" height="30.00"/>
   <rect class="clamp" x="397.50" y="360.00" width="162.50" height="30.00"/>

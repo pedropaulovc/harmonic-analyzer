@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 300 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.750 bar (stock_dia_in), the jaw fronts 1.395 behind Z0 (cad.jaw_z_mm), the part-off face at Z-1.220 (cad.part_off_in) with the 1/16 blade's kerf behind it: the bar from Z0 back to the kerf's far face is the bush's stock. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool is schematic (its holder's size is not on record), its point on Z0 part way in, facing toward the axis. Hatched: the face it takes off. The Ø.64 and press diameters, the shoulder, the B hole and the part-off come later in the setup and are not drawn (the later pictures show them). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 50: the AR tool faces the rear face to Z0 (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 40: the AR tool faces the rear face to Z0 (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="85.5" y="46.5" width="56" height="317"/>
   <path class="part-rest" d="M30 92.5L215.25 92.5L215.25 317.5L30 317.5L27 310L30 302.5L27 295L30 287.5L27 280L30 272.5L27 265L30 257.5L27 250L30 242.5L27 235L30 227.5L27 220L30 212.5L27 205L30 197.5L27 190L30 182.5L27 175L30 167.5L27 160L30 152.5L27 145L30 137.5L27 130L30 122.5L27 115L30 107.5L27 100Z"/>
   <rect class="part-kept" x="215.25" y="92.5" width="384.75" height="225"/>

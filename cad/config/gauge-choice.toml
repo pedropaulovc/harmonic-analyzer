@@ -115,13 +115,13 @@ reason = "The thickest of the four readings is written down and sets Op 130's re
 
 [[micrometer]]
 plan = "pd_transgear_front_nut"
-where = "Op 280"
+where = "Op 210"
 reason = "The length is filed to the .218-.222 aim, a .004 band that keeps the set screw's .095-.105 station from the rear face centred, inside the .21-.23 acceptance band."
 
 [[micrometer]]
 plan = "pd_transgear_thumbnut"
-where = "Op 50"
-reason = "The last crest reading is written down as D0 and sets the Setup 2 X datum at D0 + .002 (held to ±.001), and Op 240 accepts the rim against D0 - .001 to D0 + .005."
+where = "Op 30"
+reason = "The last crest reading is written down as D0 and sets the Setup 2 X datum at D0 + .002 (held to ±.001)."
 
 [[micrometer]]
 plan = "sm_summing_lever"

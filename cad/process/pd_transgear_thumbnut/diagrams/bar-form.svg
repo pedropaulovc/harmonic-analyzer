@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale, 300 px/in along and across the axis, from above (the cross-slide at the bottom, fed up the page): Z0 the seat face at x 600; the head's rear face at Z-.330 (cad.shoulder_head_in), x 501; the parting line at Z-.57, x 429; the jaw fronts at Z-.92, x 324. The knurled head Ø.81 (r 121.5 px), the neck's Ø.550 blank (process.neck_blank_dia_mm, r 82.5 px), the waist Ø.400 (cad.step_neck_dia_mm, r 60 px). The R7/32 (.219, 65.7 px) arc across the .33 neck: sagitta 22.5 px, from the blank at both faces to the waist at mid-neck. The form tool (form-tool-r219, .325-.330 nose, 98 px wide) plunged to the waist, its chuck-side face on the head's rear face, its shank broken off below. The rest of the bar, the chuck body and jaws are schematic past the parting line. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 90: the R7/32 form tool plunged to the waist (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 50: the R7/32 form tool plunged to the waist (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="228" y="40" width="56" height="330"/>
   <rect class="clamp" x="284" y="40" width="40" height="34"/>
   <rect class="clamp" x="284" y="336" width="40" height="34"/>

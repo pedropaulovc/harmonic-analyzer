@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom), the same pin as Op 200's picture: the head's cut (1/16 = 13.75 px) at Z-1.980 to Z-2.043 in to about Ø.04 (dotted, the core); the tip's cut in to Ø.04 and the stub on the live centre. The junior hacksaw's blade (tools.junior-hacksaw, 6 in, 32 TPI) seen edge-on from above, about .025 thick with its set (5.5 px, schematic: not on record), against the cut's tailstock-side face, stroking across the bar; its frame is above it and not shown, its length runs on past break lines. The 3-jaw's body and jaws are schematic (their sizes are not on record); the MT3 live centre from fixtures.live-centre-mt3, its 60 deg point seated in the Ø.08 countersink, its cone running off the picture's edge. Spindle stopped, the centre still in the stub. -->
+  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom), the same pin as Op 130's picture: the head's cut (1/16 = 13.75 px) at Z-1.980 to Z-2.043 in to about Ø.04 (dotted, the core); the tip's cut in to Ø.04 and the stub on the live centre. The junior hacksaw's blade (tools.junior-hacksaw, 6 in, 32 TPI) seen edge-on from above, about .025 thick with its set (5.5 px, schematic: not on record), against the cut's tailstock-side face, stroking across the bar; its frame is above it and not shown, its length runs on past break lines. The 3-jaw's body and jaws are schematic (their sizes are not on record); the MT3 live centre from fixtures.live-centre-mt3, its 60 deg point seated in the Ø.08 countersink, its cone running off the picture's edge. Spindle stopped, the centre still in the stub. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 210: the junior hacksaw saws the head's core through, spindle stopped, the centre still in (to scale, 220 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 140: the junior hacksaw saws the head's core through, spindle stopped, the centre still in (to scale, 220 px/in)</text>
   <rect class="fixture-vise" x="84.53" y="130.5" width="56" height="139"/>
   <path class="part-rest" d="M20 172.5L201.5 172.5L201.5 227.5L20 227.5L17 219.64L20 211.79L17 203.93L20 196.07L17 188.21L20 180.36Z"/>
   <rect class="part-rest" x="201.5" y="178.0" width="3.78" height="44.0"/>
@@ -28,7 +28,7 @@
   <text class="label" x="249.03" y="346">face (frame not shown): strokes across the bar until the core parts</text>
   <line class="leader" x1="247.03" y1="326" x2="216.28" y2="270"/>
   <circle class="leader-dot" cx="216.28" cy="270" r="2"/>
-  <text class="label" x="440" y="120">the tip's cut, in to Ø.04 (Op 190)</text>
+  <text class="label" x="440" y="120">the tip's cut, in to Ø.04 (Op 120)</text>
   <line class="leader" x1="560" y1="126" x2="661.5" y2="196"/>
   <circle class="leader-dot" cx="661.5" cy="196" r="2"/>
   <text class="label" x="690" y="280">live centre</text>

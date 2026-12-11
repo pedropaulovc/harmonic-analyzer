@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 300 px/in, looking down the bush's axis: the Ø.500 brass bush (bush_dia_in, r 75) reamed .1260 (r 18.9), upright in the bench vise's jaws (schematic, their sizes not on record), gripped across its O.D.; the nick filed on the rim (red) at the bottom, the slit line opposite it at the top. The junior hacksaw's blade (tools.junior-hacksaw) edge-on, about .025 thick with its set (7.5 px, schematic: not on record), part way down the slit toward the hole; its frame not shown, its length past break lines. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 260: the junior hacksaw slits the bush opposite the nick, in the bench vise (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 190: the junior hacksaw slits the bush opposite the nick, in the bench vise (to scale, 300 px/in)</text>
   <rect class="clamp" x="200" y="150" width="105" height="160"/>
   <rect class="clamp" x="455" y="150" width="105" height="160"/>
   <circle class="part-kept" cx="380" cy="230" r="75"/>

@@ -2,7 +2,7 @@
   <!-- Op 250, section at the hole seen from the front face as Setup 3's right view, 300 px to the inch across: the axis at y 330, the nut's outside (r .225, cut off at the bottom edge), the #4-40 thread's #43 hole (r .0445); the #0-80 tap (major Ø.060 = 18 px) in the hole, its point at the thread's axis. Above it the T-handle wrench's body and the tap guide's spring point in its centre hole, the guide in the 1/2 in R8 collet: their lengths are not on record, so drawn schematic and short, to break lines; the jaws, the parallels and the wrench's bar are not drawn. Styles: prechips.palette. -->
   <!-- The tap's end: the near half of its end face, an arc 12 % of its 18 px diameter deep (2.2 px), its apex at the thread's axis (rule T20 P4b). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Op 250: tap #0-80 by hand under the tap guide, spindle off (nut and tap 300 px/in; wrench, guide, collet schematic)</text>
+  <text class="title" x="20" y="22">Op 190: tap #0-80 by hand under the tap guide, spindle off (nut and tap 300 px/in; wrench, guide, collet schematic)</text>
   <circle class="part-kept" cx="380" cy="330" r="67.5"/>
   <circle class="holes" cx="380" cy="330" r="13.35"/>
   <rect class="holes" x="371" y="262.5" width="18" height="54.15"/>

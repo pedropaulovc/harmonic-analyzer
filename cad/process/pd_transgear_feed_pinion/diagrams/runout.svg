@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, side view, to scale at 200 px/in: a V-block (1.5 x 2 in, its groove's line dashed) on the surface plate, its clamp over the minus pin (Ø.126) laid level in the groove 1.0 above the plate, the pin standing 1.2 out of the block's end; the sleeve hung on the pin's free end by its bore, the nose outward, the tips (Ø.4528, .535 long) toward the block, the boss beyond; the .0625 gauge pin laid in the top tooth space along the teeth; the lever indicator (schematic) on its base on the plate, its stylus down on the .0625 pin over the tips' middle. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 5, Op 260: the sleeve on a minus pin in the V-block, the indicator on the .0625 pin (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 250: the sleeve on a minus pin in the V-block, the indicator on the .0625 pin (to scale, 200 px/in)</text>
   <rect class="fixture-table" x="20" y="380" width="720" height="40"/>
   <rect class="clamp" x="60" y="130" width="400" height="250"/>
   <line class="hidden" x1="60" y1="192.6" x2="460" y2="192.6"/>

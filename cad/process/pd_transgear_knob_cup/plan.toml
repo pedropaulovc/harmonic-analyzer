@@ -59,7 +59,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Make first", "Make MHA-PD-08 first: Op 70 accepts the pilot on its finished journal. That journal is turned last to the MHA-PD-28 bush's bore, which MHA-PD-00 step 11 reams in the MHA-PD-19 plate, so this cup is made after that ream."],
+  ["Make first", "Make MHA-PD-08 first: Op 60 accepts the pilot on its finished journal. That journal is turned last to the MHA-PD-28 bush's bore, which MHA-PD-00 step 11 reams in the MHA-PD-19 plate, so this cup is made after that ream."],
 ]
 
 [cad]
@@ -202,12 +202,8 @@ instruction = "Turn the outside from Z0 back to Z-{{process.outside_run_in:.2dot
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
-inspection = "Outside Ø{{cad.outside_dia_min_in:.3dot}}–{{cad.outside_dia_max_in:.3dot}}, calipers."
+inspection = "Outside Ø{{cad.outside_dia_min_in:.3dot}}–{{cad.outside_dia_max_in:.3dot}}, calipers. Over: another finish pass. Under: scrap; part off, pull bar out, restart Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outside_dia_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If the outside is over {{cad.outside_dia_max_in:.3dot}} in Op 20: another finish pass, then Op 20's check again. If under {{cad.outside_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -255,12 +251,8 @@ instruction = "The pilot: the end mill in the tailstock drill chuck, short. Touc
 diagram = { file = "diagrams/bar-pilot.svg", alt = "To scale: the 1/4 end mill from the tailstock plunged to the pilot's flat floor, {{cad.pilot_depth_in:.3dot}} from Z0." }
 settings = "lathe-plunge-1-4-c360"
 cut_diameter_mm = "{{process.pilot_cutter_dia_mm}}"
-inspection = "Accepted on its mate (drawing note 2: clearance {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{cad.pilot_diametral_clearance_max_in:.3dot}} on the {{cad.pilot_mate}} journal): the journal's end enters to the floor; P less J {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{process.pilot_pin_over_journal_max_in:.3dot}}. Depth {{cad.pilot_depth_min_in:.3dot}}–{{cad.pilot_depth_max_in:.3dot}} from the faced end, calipers' depth rod beside the #33 hole (a supply size); write it down."
+inspection = "Mate fit (clearance {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{cad.pilot_diametral_clearance_max_in:.3dot}}): {{cad.pilot_mate}} journal enters to floor; P − J {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{process.pilot_pin_over_journal_max_in:.3dot}}. Depth {{cad.pilot_depth_min_in:.3dot}}–{{cad.pilot_depth_max_in:.3dot}}, depth rod (write down). Short: plunge on. Over or fit out: scrap."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }, { gauge = "micrometers", band_mm = [0.0127, 0.1016] }, { gauge = "calipers", band_mm = "{{cad.pilot_depth_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If the pilot is short of {{cad.pilot_depth_min_in:.3dot}} in Op 70: plunge on, then Op 70's checks again. If over {{cad.pilot_depth_max_in:.3dot}}, the journal not entering, or P less J outside {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{process.pilot_pin_over_journal_max_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -294,9 +286,9 @@ uses = ["feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .20 in out. Nothing seats the cup axially, so Tailstock thrust (standing page) is met by light hand feeds: the pocket is plunged by hand in light steps over the #33 hole, and the rear face is read again after it (Op 140)."
+holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .20 in out. Nothing seats the cup axially, so Tailstock thrust (standing page) is met by light hand feeds: the pocket is plunged by hand in light steps over the #33 hole, and the rear face is read again after it (Op 110)."
 zero = { offset = "Carriage DRO", z = "the rear face, {{cad.rear_face_length_in:.2dot}} from the front face" }
-datum = "Z0 preset from the length read in Op 100 through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
+datum = "Z0 preset from the length read in Op 80 through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
 diagram = { file = "diagrams/regrip.svg", alt = "To scale: the cup turned round, the front end's {{process.regrip_grip_in:.2dot}} in the jaws over a shim wrap, nothing behind it; the AR tool facing the parted end to Z0, the rear face; the head pocket has its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outside_dia_mm}}", stock_diameter_mm = "{{cad.outside_dia_mm}}", stickout_mm = 5.08, minimum_diameter_mm = "{{cad.outside_dia_mm}}", support = "none" }
 
@@ -310,16 +302,12 @@ instruction = "The calipers on the length at the outer rim (about {{process.part
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
-inspection = "Length {{cad.rear_face_length_min_in:.2dot}}–{{cad.rear_face_length_max_in:.2dot}} across the faces, calipers (a supply size); write it down."
+inspection = "Length {{cad.rear_face_length_min_in:.2dot}}–{{cad.rear_face_length_max_in:.2dot}} across faces, calipers (write down). Over: rechuck and repeat from reading. Under: scrap; restart Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rear_face_length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If over {{cad.rear_face_length_max_in:.2dot}} in Op 100: chuck it again as Op 100 and repeat it from that reading. If under {{cad.rear_face_length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Chuck it again as Op 100. Spindle stopped: bring the AR's tip onto the rear face's outer rim with the {{process.touch_leaf_in:.3dot}} leaf between, until it just drags; write down the DRO Z reading as Zr. Back the AR clear."
+instruction = "Chuck it again as Op 80. Spindle stopped: bring the AR's tip onto the rear face's outer rim with the {{process.touch_leaf_in:.3dot}} leaf between, until it just drags; write down the DRO Z reading as Zr. Back the AR clear."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -335,12 +323,12 @@ cut_diameter_mm = "{{process.pilot_cutter_dia_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped, the tailstock back: bring the AR's tip to Zr through the {{process.touch_leaf_in:.3dot}} leaf again, at three places round the rim, turning the chuck by hand between them. Then the pocket with the calipers."
-inspection = "The leaf drags as in Op 120 at all three places: the cup held under the plunge. Pocket Ø{{cad.pocket_dia_min_in:.2dot}}–{{cad.pocket_dia_max_in:.2dot}}; depth {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} from the rear face, depth rod beside the #33 hole. With the length and the pilot depth in band, they hold the drawing's {{cad.pocket_callout}}."
+inspection = "The leaf drags as in Op 90 at all three places: the cup held under the plunge. Pocket Ø{{cad.pocket_dia_min_in:.2dot}}–{{cad.pocket_dia_max_in:.2dot}}; depth {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} from the rear face, depth rod beside the #33 hole. With the length and the pilot depth in band, they hold the drawing's {{cad.pocket_callout}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the leaf in Op 140 dragged looser or tighter anywhere (the cup was pushed in or tipped), or the depth is out of band: read the depth at three places round the #33 hole. All in band: on to Setup 3. Over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, not reworked; make another from Setup 1. Short of {{cad.pocket_depth_min_in:.3dot}} anywhere, over nowhere: if the leaf had changed, chuck it again as Op 100 and take a new Zr as Op 120. Then touch the end mill's end on the floor, zero the quill there, plunge on by the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}, and do Op 140 again."
+instruction = "If the leaf in Op 110 dragged looser or tighter anywhere (the cup was pushed in or tipped), or the depth is out of band: read the depth at three places round the #33 hole. All in band: on to Setup 3. Over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, not reworked; make another from Setup 1. Short of {{cad.pocket_depth_min_in:.3dot}} anywhere, over nowhere: if the leaf had changed, chuck it again as Op 80 and take a new Zr as Op 90. Then touch the end mill's end on the floor, zero the quill there, plunge on by the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}, and do Op 110 again."
 
 [[setups]]
 machine_kind = "other"
@@ -355,16 +343,10 @@ beam = "other"
 [[setups.operations]]
 speed_kind = "other"
 tool = "file"
+uses = ["deburr"]
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the outside edges at both faces with the smooth file and the pilot's and the pocket's mouths with the deburring set's scraper: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Leave both floors' corners as cut."
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "deburr"
-drilling = "none"
-sizing = "other"
-instruction = "Break both ends of the #33 hole with the deburring set's scraper blade, reached down the pilot and the pocket without touching their mouths: no burr standing on either floor."
+instruction = "Deburr the outside edges at both faces with the smooth file, and the pilot's and pocket's mouths plus both ends of the #33 hole (reaching down without touching the mouths) with the deburring set's scraper: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, no burr on either floor. Leave both floors' corners as cut."
 
 [[setups.operations]]
 instruction = "Web hole: the {{cad.web_hole_dia_min_in:.3dot}} pin enters it and the {{cad.web_hole_dia_max_in:.3dot}} pin does not."
@@ -373,7 +355,7 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.web_hole_dia_band_mm}}"
 
 [[setups.operations]]
 instruction = "Pilot again, after Setup 2's jaws held it: the {{cad.pilot_mate}} journal's end still enters to the floor, tried at three places round the mouth (a jaw-pressed wall closes the pilot)."
-inspection = "The journal's end enters to the floor at all three places and pin P of Op 70 still enters. Either refused: the cup is scrap, not reworked; make another from Setup 1."
+inspection = "The journal's end enters to the floor at all three places and pin P of Op 60 still enters. Either refused: the cup is scrap, not reworked; make another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }]
 
 [[setups.operations]]

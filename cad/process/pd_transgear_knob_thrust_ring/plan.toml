@@ -163,12 +163,8 @@ diagram = { file = "diagrams/bar-turn.svg", alt = "The AR tool turning the outsi
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers."
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers. Over: another finish pass. Under: scrap; part off, pull bar out, restart Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass, then Op 20's check again. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -213,18 +209,10 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the Setup 1 faced end (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the ring axially: the jaw tips may stand proud of the chuck face."
-zero = { offset = "Carriage DRO", z = "the parted face faced in Op 80, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end" }
-datum = "Z0 is preset from the length miked in Op 70 through a {{process.touch_leaf_in:.3dot}} feeler leaf, so the touch leaves no mark."
+zero = { offset = "Carriage DRO", z = "the parted face faced in Op 60, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end" }
+datum = "Z0 is preset from the length miked in Op 60 through a {{process.touch_leaf_in:.3dot}} feeler leaf, so the touch leaves no mark."
 diagram = { file = "diagrams/regrip.svg", alt = "The ring turned round, its front end in the jaws over a shim wrap with nothing behind it; the parted end faced to length from the miked length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "other"
-tool = "ar"
-drilling = "none"
-sizing = "other"
-instruction = "Mike the length at the outer rim; write it down (about {{cad.part_off_in:.3dot}} the first time). Chuck it. Spindle stopped, bring the AR's tip onto the parted end's outer rim with a {{process.touch_leaf_in:.3dot}} feeler leaf between, until the leaf just drags; set DRO Z to that length less {{cad.length_nominal_in:.3dot}}, plus the leaf."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -232,16 +220,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Pull the leaf out. Spindle running, face in light skims to Z0, the last no more than .002 deep and light for a smooth face (the second thrust face, Ra 63); unchuck and mike at the rim."
+instruction = "Mike the length at the outer rim (about {{cad.part_off_in:.3dot}}). Chuck it; spindle stopped, touch the AR's tip on the parted rim through a {{process.touch_leaf_in:.3dot}} feeler leaf until it drags and set DRO Z to miked length less {{cad.length_nominal_in:.3dot}}, plus the leaf. Leaf out, spindle running: face in light skims to Z0 (last ≤.002, smooth Ra 63); unchuck and mike at the rim."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces at three places round the rim, micrometer."
+inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at three places round rim, micrometer. Over: rechuck and repeat from reading. Under: scrap; restart Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If over {{cad.length_max_in:.3dot}} at any place in Op 80: chuck it again as Op 70 and repeat Ops 70–80 from that reading. If under {{cad.length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1 on the bar."
 
 [[setups]]
 machine_kind = "other"
