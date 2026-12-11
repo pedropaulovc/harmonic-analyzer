@@ -34,10 +34,10 @@
 # the strap and the MHA-DT-19 shaft together at MHA-DT-00 STEP 16 (SHAFT
 # DRILL SET) and drives the MHA-DT-VN-63 pin there.
 #
-# Route: saw the blank; Setup 2 lying on the 1 in + 1/2 in parallels stacked
-# under each jaw (dt-pinion-bracket-02-flat: face B, spot, drill C and 5/16, ream .2510,
+# Route: saw the blank; Setup 2 lying on the 1-1/2 in parallels, one against
+# each jaw (dt-pinion-bracket-02-flat: face B, spot, drill C and 5/16, ream .2510,
 # both outlines to their bridges); Setup 3 bench: saw each bridge, file the
-# stub, deburr; Setup 4 on edge on the same stacks, face A at the fixed jaw
+# stub, deburr; Setup 4 on edge on the same parallels, face A at the fixed jaw
 # (dt-pinion-bracket-04-edge: spot, drill #26, end-mill the seat's floor and wall); Setup 5
 # bench: deburr, inspect, oil.
 #
@@ -134,7 +134,7 @@ face_stepover_max_mm = 6.35
 face_b_skim_mm = 0.381
 # Bores: spot Ø.118 with the trade-size 1 carbide centre drill (1/8 body),
 # under the C and 5/16 drills (no chamfer at the mouth); each drill through, its
-# full diameter 1.0 mm past face A into the gap between the stacks, no peck
+# full diameter 1.0 mm past face A into the gap between the parallels, no peck
 # (L/D 1.5 and 1.2); its point (118°) below that. The reamer fed through to
 # .100 below face A, in and out, spindle running.
 bore_spot_dia_mm = 3.0
@@ -148,7 +148,7 @@ ream_stock_max_mm = 0.4064
 # Tru-Edge's .001 in/tooth (shop settings.endmill-carbide-3fl-1-8-1018-cf-
 # tru-edge: the 6G .0006 is under prechips' feed-factor table),
 # a full-width slot round the strap, in equal levels no deeper than .035 in
-# from face B through to .010 below face A, into the gap between the stacks;
+# from face B through to .010 below face A, into the gap between the parallels;
 # each level plunges at half the feed.
 outline_step_max_mm = 0.889
 outline_past_mm = 0.254
@@ -182,20 +182,22 @@ drill_c_feed_per_min_mm = 72.39
 drill_5_16_feed_per_min_mm = 57.15
 drill_26_feed_per_min_mm = 118.11
 ream_2510_feed_per_min_mm = 45.72
-# Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745, 1/8 in
-# thick): the set's 1 in and 1/2 in parallels stacked against each jaw (1.5
-# in), as the column clamp plans stack them, so the blank's face B and, on
-# edge, the strap's round ends stand above the jaw tops.
+# Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-1232, 1/8 in
+# thick, 6 in long): the set's 1-1/2 in parallels, one against each jaw, so
+# the blank's face B and, on edge, the strap's round ends stand above the jaw
+# tops. One height, no stack (the set has the 1-1/2 in pair).
 riser_height_mm = 38.1
 parallel_thickness_mm = 3.175
-# Each end of the shortest blank beyond the 4 in stacks, both centred:
-# (blank_length_min − 4 in) / 2 (cam.py recomputes it).
-overhang_min_mm = 6.985
+# The 6 in parallels are longer than the blank: both centred along the jaws,
+# they stand out past each end of the longest blank by (6 in −
+# blank_length_max) / 2; the thickness check sets the calipers' depth rod on
+# the fixed-jaw parallel's top there (cam.py recomputes it).
+parallel_standout_min_mm = 17.145
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-# The jaw height less the stacks: the lower .270 of the blank, or of the strap
-# on edge, in the jaws.
+# The jaw height less the parallels: the lower .270 of the blank, or of the
+# strap on edge, in the jaws.
 grip_mm = 6.8453
 # Each piece centred on the jaws: its ends (jaw width − its length)/2 in from
 # the jaw sides, the longest blank and the strap's overall length.
@@ -341,24 +343,23 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-# 4 in stacks, not the 1232 pair: the thickness check reaches under the blank's overhang past the 4 in parallels (overhang_min_mm).
-holding = "The 1 in and the 1/2 in parallels of the 4 in long, 1/8 in thick parallel set (LMS 6745) stacked against each jaw (1.5 in), both stacks centred along the jaws, their ends level with each other. The blank flat on them along the jaws, face A down, gripped across the bar's two 1-1/4 in edges, the end marked L at the LEFT. Face B stands {{process.blank_top_mm:in.3dot}} above the stacks, the lower {{process.grip_mm:in.3dot}} of it in the jaws."
-zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face, +Y toward the fixed jaw", z = "face A on the stacks' top" }
+holding = "The 1-1/2 in parallels of the 6 in long, 1/8 in thick parallel set, one against each jaw, both centred along the jaws, their ends level with each other. The blank flat on them along the jaws, face A down, gripped across the bar's two 1-1/4 in edges, the end marked L at the LEFT. Face B stands {{process.blank_top_mm:in.3dot}} above the parallels, the lower {{process.grip_mm:in.3dot}} of it in the jaws."
+zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face, +Y toward the fixed jaw", z = "face A on the parallels' top" }
 datum = "Program dt-pinion-bracket-02-flat (`cam:dt_pinion_bracket`). Z0 is set from face B and the blank's thickness. Pivot bores at X {{process.pivot_1_x_mm:in.3f}} and {{process.pivot_2_x_mm:in.3f}} in, arbor bores at X {{process.arbor_1_x_mm:in.3f}} and {{process.arbor_2_x_mm:in.3f}} in, all on the blank's centre line."
-diagram = { file = "diagrams/flat.svg", alt = "dt-pinion-bracket-02-flat T1, to scale: plan from above, the blank on the stacks between the jaws, the L end at the left, the fixed jaw at the top; the 1/2 end mill on its fourth pass at Y-.5965 travelling −X, an arrow for the stepover to the next pass. Below, a section seen from the right end, the fixed jaw at the right: the end mill's end at Z {{cad.broad_face_b_thickness_mm:in.4dot}}, face B skimmed {{process.face_b_skim_mm:in.3dot}}." }
+diagram = { file = "diagrams/flat.svg", alt = "dt-pinion-bracket-02-flat T1, to scale: plan from above, the blank on the parallels between the jaws, the L end at the left, the fixed jaw at the top; the 1/2 end mill on its fourth pass at Y-.5965 travelling −X, an arrow for the stepover to the next pass. Below, a section seen from the right end, the fixed jaw at the right: the end mill's end at Z {{cad.broad_face_b_thickness_mm:in.4dot}}, face B skimmed {{process.face_b_skim_mm:in.3dot}}." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.blank_x_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.arbor_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_long_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_x_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.blank_top_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_blank_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{cad.blank_x_mm}}", z = "{{cad.broad_face_b_thickness_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Load the blank centred on the stacks: check with the rule that it overhangs the stacks' ends equally, at least {{process.overhang_min_mm:in.3dot}} each end, so the calipers' jaws reach under each end for the thickness check. Tap it down onto both stacks while closing the vise."
+instruction = "Load the blank centred on the parallels: check with the rule that the parallels stand out past both its ends equally, at least {{process.parallel_standout_min_mm:in.3dot}} each end, so the calipers' depth rod lands on a parallel beside each end for the thickness check. Tap it down onto both parallels while closing the vise."
 
 [[setups.operations]]
 instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face: 3D probe."
 instruction_detailed = "3D probe, its ball {{process.probe_depth_mm:in.3dot}} below the blank's top (below the jaw tops): the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; the blank's LEFT end toward +X, `G10 L20 P1 X-.0571`."
 
 [[setups.operations]]
-instruction = "`G54` Z0: face A on the stacks, set by touching face B near the blank's left end with the 3D probe, less the thickness written beside the L. Then the end mill in."
+instruction = "`G54` Z0: face A on the parallels, set by touching face B near the blank's left end with the 3D probe, less the thickness written beside the L. Then the end mill in."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}`: over the blank near its left end; ball over face B: `G10 L20 P1 Z<the reading beside the L>`. Probe out. Console `M6 T1` (1/2 in end mill, Haas 03-0060, in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out))."
 
 [[setups.operations]]
@@ -368,7 +369,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-pinion-bracket-02-flat (`M6 T1`, 1/2 in end mill; set 2800): face B down to Z {{cad.broad_face_b_thickness_mm:in.4dot}} in one level ({{process.face_b_skim_mm:in.3dot}} off the 3/8 in bar), in passes across the blank no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped: check the thickness."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "Thickness {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}} at the `M6 T2` stop: the calipers' outside jaws at each end, between the jaws, the lower jaw under the blank where it overhangs the parallels."
+inspection = "Thickness {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}} at the `M6 T2` stop: the calipers' depth rod from face B down to the fixed-jaw parallel's top just past each end of the blank (face A sits on the parallels)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.broad_face_b_thickness_band_mm}}" }]
 milling_cuts = [
   { name = "face b", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_b_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
@@ -395,9 +396,9 @@ speed_kind = "spindle"
 tool = "drill-c"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T3`: C drill through both pivot bores, its full diameter {{process.drill_past_mm:in.3dot}} past face A into the gap between the stacks, no peck; set 950."
+instruction = "Same file, `M6 T3`: C drill through both pivot bores, its full diameter {{process.drill_past_mm:in.3dot}} past face A into the gap between the parallels, no peck; set 950."
 fluid = "drill"
-diagram = { file = "diagrams/flat-drill-c.svg", alt = "dt-pinion-bracket-02-flat T3, to scale: a section along the straps' centre line from the front; the C drill through the pivot bore at X {{process.pivot_1_x_mm:in.4dot}}, its point at Z{{process.pivot_drill_tip_mm:in.4dot}} in the gap between the stacks." }
+diagram = { file = "diagrams/flat-drill-c.svg", alt = "dt-pinion-bracket-02-flat T3, to scale: a section along the straps' centre line from the front; the C drill through the pivot bore at X {{process.pivot_1_x_mm:in.4dot}}, its point at Z{{process.pivot_drill_tip_mm:in.4dot}} in the gap between the parallels." }
 rpm = 950
 feed = "{{process.drill_c_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.broad_face_b_thickness_mm}}"
@@ -465,7 +466,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 instruction = "Run dt-pinion-bracket-03-outline (`M6 T6`, 1/8 in end mill, at least .63 in out of the collet): cut round each strap anticlockwise from its bridge — arbor end, seat flank, pivot end, far flank, back round the arbor end — in equal levels no deeper than {{process.outline_step_max_mm:in.3dot}}, through to {{process.outline_past_mm:in.3dot}} below face A; set 2800. Each strap stays held by its {{process.bridge_width_mm:in.3dot}} wide bridge at the arbor end."
-diagram = { file = "diagrams/flat-outline.svg", alt = "dt-pinion-bracket-03-outline T6, to scale: plan, the bores done; the 1/8 end mill on strap 1's seat flank, travelling −X on its anticlockwise round, the bridge left at the arbor end. Below, a section across the flanks at the same station: the slot through to {{process.outline_past_mm:in.3dot}} below face A, clear of the stacks." }
+diagram = { file = "diagrams/flat-outline.svg", alt = "dt-pinion-bracket-03-outline T6, to scale: plan, the bores done; the 1/8 end mill on strap 1's seat flank, travelling −X on its anticlockwise round, the bridge left at the arbor end. Below, a section across the flanks at the same station: the slot through to {{process.outline_past_mm:in.3dot}} below face A, clear of the parallels." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = 3.175, axial_doc_mm = "{{process.outline_step_max_mm}}", radial_woc_mm = 3.175, traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
@@ -521,11 +522,11 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-# 4 in stacks, as Setup 2: one stack setup for both, no change of parallels between them.
-holding = "The same stacks. One strap on edge, its far flank down on both stacks, the seat flank up, face A against the FIXED jaw, gripped across faces A and B, its pivot end at the LEFT, centred on the jaws. Tap it down onto both stacks while closing the vise. The lower {{process.grip_mm:in.3dot}} of its width is in the jaws; both round ends' apexes stand above the jaw tops."
+# The 1-1/2 in parallels, as Setup 2: no change of parallels between them.
+holding = "The same parallels. One strap on edge, its far flank down on both parallels, the seat flank up, face A against the FIXED jaw, gripped across faces A and B, its pivot end at the LEFT, centred on the jaws. Tap it down onto both parallels while closing the vise. The lower {{process.grip_mm:in.3dot}} of its width is in the jaws; both round ends' apexes stand above the jaw tops."
 zero = { offset = "`G54`", x = "the pivot bore's axis", y = "the fixed jaw's face (face A), +Y toward it", z = "the seat flank" }
 datum = "Program dt-pinion-bracket-04-edge. Seat at X {{cad.follower_seat_height_in:.3f}}, Y −{{cad.follower_seat_station_in:.3f}} in."
-diagram = { file = "diagrams/edge.svg", alt = "dt-pinion-bracket-04-edge T7, to scale: a section through the seat from the front, the strap on edge on the stacks, the seat flank up at Z0, the pivot end at the left (X0 on its bore), face A at the fixed jaw behind; the #26 at X {{cad.follower_seat_height_mm:in.4dot}}, its point {{process.seat_drill_floor_gap_mm:in.3dot}} above the floor. Beside it, a section at the seat seen from the right end, face A at the fixed jaw on the right." }
+diagram = { file = "diagrams/edge.svg", alt = "dt-pinion-bracket-04-edge T7, to scale: a section through the seat from the front, the strap on edge on the parallels, the seat flank up at Z0, the pivot end at the left (X0 on its bore), face A at the fixed jaw behind; the #26 at X {{cad.follower_seat_height_mm:in.4dot}}, its point {{process.seat_drill_floor_gap_mm:in.3dot}} above the floor. Beside it, a section at the seat seen from the right end, face A at the fixed jaw on the right." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", 5.08], y_span_mm = ["{{cad.broad_face_b_thickness_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.strap_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.strap_width_mm}}", "{{process.seat_floor_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_26_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.broad_face_b_thickness_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.strap_width_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_strap_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, "{{cad.envelope_y_mm}}"], section_mm = { y = "{{cad.broad_face_b_thickness_mm}}", z = "{{process.strap_width_mm}}" }, vise_left = "start" }

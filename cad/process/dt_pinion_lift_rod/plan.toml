@@ -147,7 +147,7 @@ collet_mm = 7
 s2_collet_grip_mm = 40.0
 s3_collet_grip_mm = 31.75
 s4_collet_grip_mm = 40.0
-# Mill (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745, 1/8 in
+# Mill (shop workholding.vise-pm-6 and fixtures.parallels-lms-1232, 1/8 in
 # thick): one 1 in parallel of the set standing on edge, centred between the
 # jaws, 1/16 in clear of each (two parallels would fill the 1/4 in gap and
 # take the grip off the rod); the rod lying on its top edge along the jaws,

@@ -5,7 +5,7 @@ part's exported ``features.toml`` and the plan/shop TOML, then runs
 :func:`build` inside headless FreeCAD (``freecadcmd``) with that context and
 checks the posted G-code against :func:`expectations`. The shaft's length,
 diameter and both flats (stations, length, across) come from the feature
-export; the riser stacks and the vise from ``plan.toml`` ``[parameters]``;
+export; the parallel and the vise from ``plan.toml`` ``[parameters]``;
 the end mill's diameter, speed and feed from the shop (``shop/``). Every path
 is written here (``rt.custom``): straight lines a recipe can state exactly.
 Typed here, because neither record carries them: the ramp's drop per leg, the

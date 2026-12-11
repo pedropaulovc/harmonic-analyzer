@@ -122,8 +122,7 @@ part_rpm = 400
 # length and its rear face sits 1.02 mm (.040) below the jaw tops; cam.py
 # refuses parallels that leave any of it above them. Setup 3 lies on the 6 in
 # set's 1 in pair (parallel_height_mm): the work cam at the jaws' right ends
-# and the balance cam at their left ends sit 5 in apart, both on one pair
-# (a 4 in parallel reaches only one of them).
+# and the balance cam at their left ends sit 5 in apart, both on one pair.
 parallel_height_mm = 25.4
 riser_height_mm = 34.925
 parallel_thickness_mm = 3.175

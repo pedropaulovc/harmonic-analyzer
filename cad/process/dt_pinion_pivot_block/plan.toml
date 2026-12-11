@@ -178,11 +178,10 @@ hold_feed_per_min_mm = 91.44
 bore_feed_per_min_mm = 76.2
 lift_feed_per_min_mm = 76.2
 ream_feed_per_min_mm = 82.55
-# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-6745 and
-# fixtures.parallels-lms-1232, both 1/8 in thick): on edge a 1 in parallel
-# against each jaw; upright a 1/2 in parallel against each jaw; lying the
-# 1232 set's 1-1/2 in pair, one against each jaw, so every faced face stands
-# above the jaw tops.
+# Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-1232, 1/8 in
+# thick, 6 in long, four of each height): on edge a 1 in parallel against
+# each jaw; upright a 1/2 in parallel against each jaw; lying the 1-1/2 in
+# pair, one against each jaw, so every faced face stands above the jaw tops.
 parallel_height_mm = 25.4
 short_parallel_height_mm = 12.7
 riser_height_mm = 38.1
