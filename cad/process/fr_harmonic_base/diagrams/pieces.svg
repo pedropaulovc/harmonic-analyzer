@@ -2,16 +2,16 @@
   <!-- Hand picture, to scale at 24 px/in. Plate 13.25 x 12 (as cut); end bars 11.40 x 2.50; walls 13.25 x 1.75; long rib 16.65 x 1.50; cross rib 9.95 x 1.50 (plan views); the 2 x 2-1/2 bar's 33 in cut plan. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 1: the seven pieces as sawn, and their marks (to scale, 24 px/in)</text>
-  <rect class="part-rest" x="20.0" y="42.0" width="318.0" height="288.0"/>
+  <rect class="part-kept" x="20.0" y="42.0" width="318.0" height="288.0"/>
   <text class="label" x="179.0" y="176.4" text-anchor="middle">1 PLATE, 3/4 x 12 x 13-1/4 as cut</text>
   <text class="label" x="179.0" y="195.6" text-anchor="middle">TOP: the face with fewer marks</text>
-  <rect class="part-rest" x="362.0" y="42.0" width="273.6" height="60.0"/>
+  <rect class="part-kept" x="362.0" y="42.0" width="273.6" height="60.0"/>
   <text class="label" x="369.2" y="76.8">2 BAR E, 2 x 2-1/2 x 11.40</text>
-  <rect class="part-rest" x="362.0" y="116.4" width="273.6" height="60.0"/>
+  <rect class="part-kept" x="362.0" y="116.4" width="273.6" height="60.0"/>
   <text class="label" x="369.2" y="151.2">2 BAR W, 2 x 2-1/2 x 11.40</text>
-  <rect class="part-rest" x="362.0" y="190.8" width="318.0" height="42.0"/>
+  <rect class="part-kept" x="362.0" y="190.8" width="318.0" height="42.0"/>
   <text class="label" x="369.2" y="216.6">3 WALL F, 3/4 x 1-3/4 x 13-1/4</text>
-  <rect class="part-rest" x="362.0" y="247.2" width="318.0" height="42.0"/>
+  <rect class="part-kept" x="362.0" y="247.2" width="318.0" height="42.0"/>
   <text class="label" x="369.2" y="273.0">3 WALL R, 3/4 x 1-3/4 x 13-1/4</text>
   <!-- The saw: plan of one bar flat on the miter saw's bed against its fence, the marked cut and the blade on its waste side (schematic: the saw's sizes are not on record). -->
   <text class="label" x="700" y="56">Sawing (plan, schematic)</text>
@@ -30,13 +30,13 @@
   <text class="label" x="700" y="264">blade on the waste side</text>
   <text class="label" x="700" y="280">of the marked line</text>
   <text class="label" x="700" y="300">saw bed: the shaded field</text>
-  <rect class="part-rest" x="20.0" y="346.8" width="399.6" height="36.0"/>
+  <rect class="part-kept" x="20.0" y="346.8" width="399.6" height="36.0"/>
   <text class="label" x="27.2" y="369.6">4 LONG RIB, 3/8 x 1-1/2 x 16.65 (E on one end)</text>
-  <rect class="part-rest" x="440.0" y="346.8" width="238.8" height="36.0"/>
+  <rect class="part-kept" x="440.0" y="346.8" width="238.8" height="36.0"/>
   <text class="label" x="447.2" y="369.6">5 CROSS RIB, 3/8 x 1-1/2 x 9.95 (R)</text>
-  <rect class="part-rest" x="20.0" y="446.0" width="273.6" height="24.0"/>
+  <rect class="part-kept" x="20.0" y="446.0" width="273.6" height="24.0"/>
   <text class="label" x="27.2" y="461.6">BAR E</text>
-  <rect class="part-rest" x="296.6" y="446.0" width="273.6" height="24.0"/>
+  <rect class="part-kept" x="296.6" y="446.0" width="273.6" height="24.0"/>
   <text class="label" x="303.8" y="461.6">BAR W</text>
   <rect class="part-rest" x="573.2" y="446.0" width="198.0" height="24.0"/>
   <text class="label" x="580.4" y="461.6">MHA-FR-02 crossbar</text>

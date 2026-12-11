@@ -9,12 +9,12 @@
   <text class="label" x="14.0" y="272.5">middle</text>
   <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
   <text class="label" x="14.0" y="222.5">back</text>
-  <rect class="part-rest" x="431.6" y="227.1" width="49.6" height="228.0"/>
-  <rect class="part-rest" x="118.8" y="227.1" width="49.6" height="228.0"/>
-  <rect class="part-rest" x="168.4" y="227.4" width="263.2" height="227.4"/>
+  <rect class="part-kept" x="431.6" y="227.1" width="49.6" height="228.0"/>
+  <rect class="part-kept" x="118.8" y="227.1" width="49.6" height="228.0"/>
+  <rect class="part-kept" x="168.4" y="227.4" width="263.2" height="227.4"/>
   <rect class="holes" x="134.4" y="242.4" width="331.2" height="197.4"/>
-  <rect class="part-rest" x="134.4" y="337.3" width="331.2" height="7.6"/>
-  <rect class="part-rest" x="287.6" y="242.4" width="7.6" height="197.4"/>
+  <rect class="part-kept" x="134.4" y="337.3" width="331.2" height="7.6"/>
+  <rect class="part-kept" x="287.6" y="242.4" width="7.6" height="197.4"/>
   <rect class="fixture-support" x="180.0" y="234.4" width="40.0" height="20.0"/>
   <rect class="fixture-support" x="280.0" y="234.4" width="40.0" height="20.0"/>
   <rect class="fixture-support" x="380.0" y="234.4" width="40.0" height="20.0"/>
@@ -82,8 +82,8 @@
   <rect class="fixture-table" x="711.1" y="214.0" width="165.0" height="7.2"/>
   <rect class="fixture-support" x="816.7" y="154.0" width="20.0" height="60.0"/>
   <rect class="fixture-support" x="718.0" y="154.0" width="20.0" height="60.0"/>
-  <polygon class="part-rest" points="621.3,154.0 838.7,154.0 838.7,139.0 843.7,139.0 843.7,108.0 828.7,108.0 828.7,139.0 631.3,139.0 631.3,108.0 616.3,108.0 616.3,139.0 621.3,139.0"/>
-  <polygon class="part-rest" points="726.2,139.0 733.8,139.0 733.8,111.6 726.2,111.6"/>
+  <polygon class="part-kept" points="621.3,154.0 838.7,154.0 838.7,139.0 843.7,139.0 843.7,108.0 828.7,108.0 828.7,139.0 631.3,139.0 631.3,108.0 616.3,108.0 616.3,139.0 621.3,139.0"/>
+  <polygon class="part-kept" points="726.2,139.0 733.8,139.0 733.8,111.6 726.2,111.6"/>
   <rect class="part-removed" x="828.7" y="108.0" width="15.0" height="0.8"/>
   <line class="active-face" x1="828.7" y1="108.4" x2="843.7" y2="108.4"/>
   <path class="cutter" d="M832.4,92.0 L832.4,107.9 A3.75,0.9 0 0 0 839.9,107.9 L839.9,92.0 L839.0,95.0 L837.1,89.0 L835.2,95.0 L833.3,89.0 L832.4,92.0 Z"/>

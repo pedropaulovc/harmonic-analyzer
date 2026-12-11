@@ -1,25 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 60 px/in. W1: the plate .75 thick, its end bevelled .38 x 45 deg from the underside, against the end bar's inner face (end bar Y -.06 to 1.94); W2: the plate's edge at Z 5.435 on the wall (Z 4.945 to 5.695), its lower edge bevelled .25 x 45 deg, the finished pad face Z 5.405 dashed; W3 in plan: the wall's end on the end bar, its outer end edge bevelled .50 x 45 deg, the finished pad (5.405) and flange (5.655) faces dashed; W4: a rib .375 on the plate, a 3/16 fillet one side. -->
-  <rect class="paper" x="0" y="0" width="900" height="380"/>
-  <text class="title" x="16" y="18">Setup 6: the joints in section (to scale, 60 px/in); dashed, the finished faces</text>
-  <polygon class="part-rest" points="40.0,210.6 136.0,210.6 136.0,165.6 40.0,165.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 60 px/in. W1: the plate .75 thick, its end bevelled .38 x 45 deg from the underside, against the end bar's inner face (end bar Y -.06 to 1.94); W2: the plate's edge at Z 5.435 on the wall (Z 4.945 to 5.695), its lower edge bevelled .25 x 45 deg, the finished pad face Z 5.405 dash-dot; W3 in plan: the wall's end on the end bar, its outer end edge bevelled .50 x 45 deg, the finished pad (5.405) and flange (5.655) faces dash-dot; W4: a rib .375 on the plate, a 3/16 fillet one side. Below: schematic of a piece gripped in the bench vise with the angle grinder's flap disc at 45 deg on the bevel. -->
+  <rect class="paper" x="0" y="0" width="900" height="540"/>
+  <text class="title" x="16" y="18">Setup 6: the joints in section (to scale, 60 px/in); dash-dot, the finished faces</text>
+  <polygon class="part-kept" points="40.0,210.6 136.0,210.6 136.0,165.6 40.0,165.6"/>
   <polygon class="part-removed" points="113.2,210.6 136.0,210.6 136.0,187.8"/>
-  <rect class="part-rest" x="136.0" y="183.6" width="84.0" height="120.0"/>
+  <rect class="part-kept" x="136.0" y="183.6" width="84.0" height="120.0"/>
   <text class="label" x="40.0" y="120.0">W1: plate end, 3/8 x 45°</text>
-  <rect class="part-rest" x="338.0" y="210.6" width="45.0" height="93.0"/>
-  <polygon class="part-rest" points="236.0,210.6 368.0,210.6 368.0,165.6 236.0,165.6"/>
+  <rect class="part-kept" x="338.0" y="210.6" width="45.0" height="93.0"/>
+  <polygon class="part-kept" points="236.0,210.6 368.0,210.6 368.0,165.6 236.0,165.6"/>
   <polygon class="part-removed" points="353.0,210.6 368.0,210.6 368.0,195.6"/>
-  <line class="hidden" x1="365.6" y1="312.0" x2="365.6" y2="150.0"/>
+  <line class="centre-line" x1="365.6" y1="312.0" x2="365.6" y2="150.0"/>
   <text class="label" x="236.0" y="120.0">W2: plate edge, 1/4 x 45°</text>
-  <rect class="part-rest" x="454.0" y="255.0" width="66.0" height="45.0"/>
+  <rect class="part-kept" x="454.0" y="255.0" width="66.0" height="45.0"/>
   <polygon class="part-removed" points="490.0,255.0 520.0,255.0 520.0,285.0"/>
-  <rect class="part-rest" x="520.0" y="234.0" width="72.0" height="90.0"/>
-  <line class="hidden" x1="448.0" y1="272.4" x2="598.0" y2="272.4"/>
-  <line class="hidden" x1="448.0" y1="257.4" x2="598.0" y2="257.4"/>
+  <rect class="part-kept" x="520.0" y="234.0" width="72.0" height="90.0"/>
+  <line class="centre-line" x1="448.0" y1="272.4" x2="598.0" y2="272.4"/>
+  <line class="centre-line" x1="448.0" y1="257.4" x2="598.0" y2="257.4"/>
   <text class="label" x="454.0" y="120.0">W3 (plan): wall end, 1/2 x 45°</text>
-  <rect class="part-rest" x="734.0" y="165.6" width="120.0" height="45.0"/>
-  <rect class="part-rest" x="770.0" y="210.6" width="22.5" height="82.2"/>
+  <rect class="part-kept" x="734.0" y="165.6" width="120.0" height="45.0"/>
+  <rect class="part-kept" x="770.0" y="210.6" width="22.5" height="82.2"/>
   <polygon class="bond" points="792.5,210.6 803.8,210.6 792.5,221.8"/>
   <text class="label" x="734.0" y="120.0">W4: 3/16 fillet</text>
-  <text class="label" x="16" y="362">Hatched: ground off. Dashed: the faces the outline cut leaves after welding (W2, W3).</text>
+  <text class="label" x="40.0" y="362.0">Grinding (schematic): piece low in the bench vise, flap disc at 45°</text>
+  <rect class="fixture-vise" x="110.0" y="455.0" width="160.0" height="42.0"/>
+  <rect class="clamp" x="125.0" y="418.0" width="35.0" height="37.0"/>
+  <rect class="clamp" x="220.0" y="418.0" width="35.0" height="37.0"/>
+  <rect class="part-kept" x="160.0" y="380.0" width="60.0" height="75.0"/>
+  <polygon class="part-removed" points="196.0,380.0 220.0,380.0 220.0,404.0"/>
+  <polygon class="cutter" points="189.6,373.6 226.4,410.4 233.4,403.4 196.6,366.6"/>
+  <polygon class="cutter" points="210.0,380.0 221.3,391.3 231.2,381.4 219.9,370.1"/>
+  <text class="label" x="300.0" y="396.0">4-1/2 in angle grinder, flap disc at 45°</text>
+  <line class="leader" x1="296.0" y1="392.0" x2="226.0" y2="384.0"/>
+  <circle class="leader-dot" cx="226.0" cy="384.0" r="2.0"/>
+  <text class="label" x="300.0" y="440.0">bench vise jaws (piece gripped low to stop chatter)</text>
+  <line class="leader" x1="296.0" y1="436.0" x2="255.0" y2="436.0"/>
+  <circle class="leader-dot" cx="255.0" cy="436.0" r="2.0"/>
+  <text class="label" x="16" y="526">Hatched: ground off. Dash-dot: the faces the outline cut leaves after welding (W2, W3).</text>
 </svg>

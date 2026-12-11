@@ -15,13 +15,15 @@
   <rect class="hidden" x="134.4" y="233.0" width="331.2" height="197.4" fill="none"/>
   <rect class="fixture-support" x="435.0" y="283.7" width="40.0" height="60.0"/>
   <rect class="fixture-support" x="435.0" y="223.7" width="40.0" height="60.0"/>
-  <rect class="fixture-support" x="367.8" y="220.0" width="2.5" height="120.0"/>
+  <rect class="fixture-support" x="381.2" y="220.0" width="2.5" height="120.0"/>
   <rect class="fixture-support" x="125.0" y="283.7" width="40.0" height="60.0"/>
   <rect class="fixture-support" x="125.0" y="223.7" width="40.0" height="60.0"/>
-  <rect class="fixture-support" x="229.8" y="220.0" width="2.5" height="120.0"/>
+  <rect class="fixture-support" x="216.4" y="220.0" width="2.5" height="120.0"/>
   <rect class="fixture-support" x="270.0" y="220.0" width="60.0" height="40.0"/>
   <rect class="fixture-support" x="240.0" y="317.5" width="120.0" height="32.5"/>
   <circle class="fixture-support" cx="291.4" cy="331.7" r="9.0"/>
+  <circle class="fixture-support" cx="242.6" cy="296.7" r="9.0"/>
+  <circle class="fixture-support" cx="357.4" cy="296.7" r="9.0"/>
   <rect class="bond" x="467.0" y="316.5" width="15.0" height="22.0"/>
   <rect class="clamp" x="468.0" y="319.5" width="70.0" height="16.0"/>
   <circle class="holes" cx="506.0" cy="327.5" r="3.8"/>

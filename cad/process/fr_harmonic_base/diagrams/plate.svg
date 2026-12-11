@@ -9,7 +9,7 @@
   <text class="label" x="14.0" y="272.5">middle</text>
   <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
   <text class="label" x="14.0" y="222.5">back</text>
-  <rect class="part-rest" x="167.5" y="221.0" width="265.0" height="240.0"/>
+  <rect class="part-kept" x="167.5" y="221.0" width="265.0" height="240.0"/>
   <rect class="fixture-support" x="180.0" y="251.0" width="60.0" height="20.0"/>
   <rect class="fixture-support" x="270.0" y="251.0" width="60.0" height="20.0"/>
   <rect class="fixture-support" x="360.0" y="251.0" width="60.0" height="20.0"/>
