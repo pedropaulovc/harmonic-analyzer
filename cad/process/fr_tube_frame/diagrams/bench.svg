@@ -20,7 +20,7 @@
   <line class="dims" x1="490" y1="272" x2="490" y2="296"/>
   <line class="dims" x1="430" y1="290" x2="490" y2="290"/>
   <text class="label" x="436" y="310">1.00 out</text>
-  <text class="label" x="20" y="240">rest of the tube, about 35 in,</text>
+  <text class="label" x="20" y="240">rest of the tube, about 34 in,</text>
   <text class="label" x="20" y="256">level, carried by the groove</text>
   <text class="label" x="620" y="48">From the side (jaws not shown)</text>
   <path class="part-rest" d="M624 140L660 140L660 200L624 200L628 185L620 170L628 155Z"/>
