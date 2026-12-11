@@ -32,9 +32,18 @@ its first-root position; no second general note restates that location.
   1. **`dt-cone-tip-gear` (T006, MHA-DT-37):** six leaves on a **Ø4.31 mm OD** solid, with an integral
      Ø.0615 in spigot (.76 in long, L/D about 12.6) to the south and an integral Ø.0615 in pivot (.25 in) to the north
      (owner decision C1 keyed, 2026-11-09, PR #1992). The single hardest part in the machine. Its
-     turning route is **not selected**: the part's process text and sheet note 3 (`CENTRES OK.`) name
-     centres and a steady, but no listed centre or steady rest fits a Ø.0615 stem
-     ([#2468](https://github.com/pedropaulovc/harmonic-analyzer/issues/2468)). The teeth are involute
+     turning route is selected by owner ruling 2026-12-02 Q25 (route a, implemented in
+     `cad/process/dt_cone_tip_gear/plan.toml`, using 5/8 C67500 bar `stock.c675-round-5-8` in
+     `cad/config/shop-equipment/stock-to-order.toml`): grip a 3 in piece 1.75 in out in the 3-jaw
+     (L/D 2.8, no steady rest), face and centre-drill a Ø.110 tail stub with a No. 1 centre drill,
+     then step-turn every diameter toward the chuck in one chucking (pivot in .125 steps, leaves,
+     spigot in .15 steps) so the uncut 5/8 bar always backs the cut; cut the six leaves on the BS-0
+     dividing head between the 3-jaw and the head's tailstock centre with the DT6-FORM1 fly cutter;
+     part into the bar at the spigot's end to a Ø.040 core with the lathe's live centre in the tail
+     stub, then saw off the core and tail stub at the bench vise (legacy `process:` text in
+     `cad/config/parts/dt-cone-tip-gear.yaml` and note 3 `CENTRES OK.` in `dt_cone_tip_gear_notes.py`
+     remain for a CAD/farm pass because both are SolidWorks COM inputs;
+     [#2468](https://github.com/pedropaulovc/harmonic-analyzer/issues/2468)). The teeth are involute
      flanks closed by a gap floor with printed diameter limits, and the floor, cut by DT6-FORM1, is
      Ø2.136 MIN / Ø2.201 MAX, the cutter running off over both stems (.011 in radial). T006 has no bore, so
      the former 0.62 mm web floor exception is gone. The thinnest cone web is now T012's 1.725 mm
@@ -1002,7 +1011,7 @@ farm validation of the route is claimed here.
 | part | stock / form | key features | machinability hazards | setups | route |
 |---|---|---|---|---|---|
 | **`dt-cone-gear`** ×19 (T012→T120) | round brass bar, extruded disc, face **7.4528 ±0.051** each, OD printed per gear at the AGMA (N + 2)/DP blank, +0/−0.05, capped by the cutter's form (`dt_cone_gear_spec.py`); tip gears T012 to T024 harder yellow metal (`material_tip_specification`; the title block still prints `Brass`, [#1080](https://github.com/pedropaulovc/harmonic-analyzer/issues/1080)) | T030+ round Ø9.525 bore broached for the land-1 1/16 key (1/16 A broach, 3/8 A bushing; keyway on +X, clocked to the phase-0 tooth); T024 reamed round Ø6.350 (+.0018/+.0010 in) and T012/T018 reamed Ø1.5621 (.0615 in, +.0005/−0 in), bonded slip fits (owner decision C1 keyed, 2026-11-09, PR #1992); 12 to 120 involute teeth PA20, tooth thickness ±0.075 (T012/T018/T024 +0.075/−0, which keeps their standard (N + 2)/DP blank: owner ruling 2026-11-22, [#2473](https://github.com/pedropaulovc/harmonic-analyzer/issues/2473) option G), 2.5D through-cut | **T012 web 1.725 mm (.0679 in) minimum** over its reamed bore (RV-03); T030 keyway-corner web .0631 in (RV-07); whole gear tiny → difficult workholding | ≥2 (turn/bore, indexed teeth) | stock 48DP PA20 range cutter per gear, **indexed**; T024 to T120 set up within 0.05 TIR of the finished bore (see [Cutter plan](#cutter-plan)). T012/T018: turn the OD and ream the bore in one chucking on the bar, then cut the teeth on the bar and part off; the sheet accepts them on tooth-space runout to the bore, .0015 TIR with the Ø.040 pin in every space (owner ruling 2026-11-21, [#3219](https://github.com/pedropaulovc/harmonic-analyzer/issues/3219) option D). Measure the keyed faces 64T to T030 as one stack and T024 to T006 as the bonded tip | 
-| **`dt-cone-tip-gear`** ×1 (T006, MHA-DT-37) | C67500 bar; six leaves Ø4.31 +0/−0.02 OD, face 7.4528 ±0.051, integral Ø.0615 in spigot × .76 south and Ø.0615 in pivot × .25 north, both −.0003/−.0013 in | DT6-FORM1 leaves, tooth thickness +0/−0.04; spigot bonded in MHA-DT-04's socket and through T012/T018; pivot carries the bonded MHA-DT-38 bushing and runs in MHA-DT-39 | spigot L/D about 12.6 whips; ~4 mm gear hard to grip; the cutter must run off over both stems | ≥2 (turn, indexed leaves) | turning **route not selected**: no listed centre or steady fits the Ø.0615 stems ([#2468](https://github.com/pedropaulovc/harmonic-analyzer/issues/2468)); leaves with the custom ground tool DT6-FORM1, indexed ([#2358](https://github.com/pedropaulovc/harmonic-analyzer/issues/2358)) | 
+| **`dt-cone-tip-gear`** ×1 (T006, MHA-DT-37) | C67500 bar (`stock.c675-round-5-8`, 5/8 in round); six leaves Ø4.31 +0/−0.02 OD, face 7.4528 ±0.051, integral Ø.0615 in spigot × .76 south and Ø.0615 in pivot × .25 north, both −.0003/−.0013 in | DT6-FORM1 leaves, tooth thickness +0/−0.04; spigot bonded in MHA-DT-04's socket and through T012/T018; pivot carries the bonded MHA-DT-38 bushing and runs in MHA-DT-39 | spigot L/D about 12.6 whips; ~4 mm gear hard to grip; the cutter must run off over both stems | 5 (saw, single-chucking step turn, BS-0 fly-cut leaves, part to core, bench saw/file) | Q25 route a (`cad/process/dt_cone_tip_gear/plan.toml`, owner ruling 2026-12-02, [#2468](https://github.com/pedropaulovc/harmonic-analyzer/issues/2468)): step-turn from 5/8 C67500 bar toward the 3-jaw in one chucking with a Ø.110 centre-drilled tail stub (no steady rest), cut six leaves with DT6-FORM1 on the BS-0 between 3-jaw and tailstock centre ([#2358](https://github.com/pedropaulovc/harmonic-analyzer/issues/2358)), part to a Ø.040 core on the live centre, saw off core and tail stub at the bench | 
 | **`dt-cone-gear-shaft`** ×1 | stepped steel bar; integral Ø12.2555 post journal, thrust collar then Ø9.525 keyed land 1 and Ø6.35 round land 2 | turned steps plus **a 1/16 square keyseat milled along the Ø9.525 land on +X** (S .335 +0/−.004 in, width .0625 +.0020/−0 in; carries the MHA-DT-VN-71 key); land 2 ends .030 in inside the bonded T024's bore with a reamed Ø.0615 × .20 in socket for the MHA-DT-37 spigot. Finish the post journal for its printed running clearance | the keyseat is 4.53 in long and one 1/16 end mill wide: a cutter broken in the slot scraps the shaft, and a long slot down one side can bow the Ø.375 land. The slender terminal land, its D-flats and the tailstock note are gone (C1 keyed) | lathe + 1 milling setup (keyseat) | manual lathe, drill and ream the end socket, then mill the keyseat before the post journal is finished to size: the land on V-blocks or on parallels in the vise, supported along its length, the 1/16 two-flute end mill (`cad/config/shop-equipment/tools-gear-cutting.toml` `tools.keyseat-endmill-1-16`; measure it first) at the mill's top speed, full depth in two passes. The recorded cutter is ground 0/+.002, so one pass lands inside the width band; an undersize cutter needs a second pass a few tenths to one side by the DRO ([#2467](https://github.com/pedropaulovc/harmonic-analyzer/issues/2467)). Try the key, and check the land for bow afterwards | 
 | **`dt-cone-tip-bushing`** ×1 (MHA-DT-38) | C36000 brass bar; Ø.228 × .160 in, both O.D. corners broken .04 × 45° (the corner toward T006 is the cone tip's nearest point to G19, #2697) | Ø.0615 in reamed bore, LOCTITE 638 bonded slip fit on the MHA-DT-37 pivot (#2469); north face bears on MHA-DT-39 | wall .0805 in minimum | 1 (turn, ream, part) | manual lathe | 
 | **`dt-cone-tip-end-screw`** ×1 (MHA-DT-39) | McMaster-Carr 91794A559 18-8 slotted fillister 1/4-28 × 3/4 (#2726) | 1/16 drilled × .12 in pivot hole concentric in the threaded end (running fit on the MHA-DT-37 pivot) | wall to the 2A thread root **.065 in MIN** (RV-01, rule 17 minor) | 1 (hold on the thread in a split bush in the 4-jaw) | manual lathe, centre drill, drill | 
@@ -1281,9 +1290,23 @@ T024's root (owner ruling 2026-11-20 on
 Option 2). The round bore takes no clock: index from wherever the first tooth lands. Grip the
 arbor's Ø.61 in the head's chuck with its shoulder at least .98 from the jaw faces (the 48DP
 cutter's radius, its run past the blank's face and air), indicate its Ø.40 neck and Ø.220 pilot
-within .0005 TIR as the head turns (shim a jaw if needed), tighten the nut at most 10 in-lb dry
-(its #8-32 relief is the arbor's weakest section) and feed toward the collar. There is no tail
-centre: the overhang is the owner-accepted compliance.
+within .0005 TIR as the head turns (shim a jaw if needed), wipe the shoulder, seat, blank faces
+and collar clean and dry, tighten the #8-32 nut to **10 in-lb dry** (both target and ceiling: at
+`K = 0.20`, `d = .164` that supplies 305 lbf preload while keeping the Ø.107 min thread relief at
+63% of 1018 CD yield in tension and 92% von Mises under tightening torsion) and feed conventional
+**+X toward the collar** with the horizontal #5 cutter on the operator's side (`-Y`) at `Z0` under
+`M3`. Because collar TL-08 floats on the pilot (.003–.017 diametral clearance), slip resistance
+takes zero credit from the collar: the integral Ø.40 shoulder alone (`.390` min OD over T024's
+`.2518` max bore, mean radius `.1605 in`) supplies **7.34 in·lbf** at `μ = 0.15` (**5.87 in·lbf**
+at `μ = 0.12`). On the vertical PM-30MV the horizontal disc cutter's primary cutting force lies in
+the horizontal XY plane (axial `+X` and radial `+Y` through the arbor axis), producing zero nominal
+torque about the arbor axis; only flank imbalance can twist the blank, and even 100% of the peak
+48DP C67500 slab load (108 rpm, 1.4 in/min, `0.70 hp·min/in³`, 11.1–13.3 lbf on 12–10 teeth)
+applied tangentially at T024's `R.250` pitch radius is **2.76–3.32 in·lbf** (2.2–2.7× below
+shoulder friction alone, and still below `μ = 0.12` friction even at a `1.00 hp·min/in³` steel
+ceiling; verified in `test_dt_cone_gear_process.py`, [#3227](https://github.com/pedropaulovc/harmonic-analyzer/issues/3227)).
+Because shoulder friction holds T024 against creep, no turning load reaches the floating collar or
+backs off the #8-32 nut. There is no tail centre: the overhang is the owner-accepted compliance.
 
 ### Cylinder-gear cam
 
@@ -1309,9 +1332,19 @@ sheet 2 beside the exploded view. Each gear goes on the stub by its reamed bore,
 tooth space over the clock pin, is turned against the pin in the direction the cut pushes it
 (step 17) and is clamped by the
 screw in the stub's end, tightened snug by hand with a 5/32 hex key turned by its short arm
-(step 18). One screw and a Ø.0375 pin hold it, and the cut is interrupted until the cam cleans
-up, so rough each cam close to size before it goes on the fixture and take light finishing cuts
-there.
+(step 28; ~370 lbf preload). The clamp's back-face friction carries the cut (~10.5 in·lbf even if
+all force acts at the bore edge at `μ = 0.15`, ~16.7 in·lbf over the clamp cone), not the Ø.0375
+clock pin (which yields brass at a few lbf and only clocks the gear). Because Setup 3 grips the
+concentric Ø1.92 boss and Setups 4–5 stack ten blanks face to face on it, the traveler keeps the
+boss concentric into Setup 7 and caps interrupted roughing passes on TL-00 at **.010 a side at
+.0025 in/rev** (300 rpm), keeping peak cut torque at the boss's `R.960` worst arm about the stub
+to **2.6 in·lbf** (`Kc = 110 ksi` C360; 4.8 in·lbf at the conservative `198 ksi` medium-brass
+bound), 2.2–4.0× below bore-edge friction alone (`test_dt_cylinder_gear_process.py`,
+[#3932](https://github.com/pedropaulovc/harmonic-analyzer/issues/3932)). Cut with spindle forward
+and tool in front so the cut pushes the gear clockwise onto the pin (`CUT_TURNS_GEAR_CLOCKWISE`),
+keep tooth-tip edge breaks at the notched tooth space ≤ .003 (the pin seats just under the tips),
+wipe the fixture, gear back face and notched tooth space clean of brass chips before seating, and
+touch Z0 on each gear's own web face (matched-set thicknesses vary).
 
 The phase is clocked by the pin, not set by reading. The fixture's holes are located at the shop's
 ±.002 row, so the stations, the register and the jaw pair's line give every gear the same error of
