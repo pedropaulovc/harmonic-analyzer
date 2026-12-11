@@ -376,6 +376,45 @@ def test_each_setup_places_the_pair_by_blank_number() -> None:
     )
 
 
+def test_x0_is_reprobed_on_the_blank_at_every_clamping_and_reseat() -> None:
+    """#3322: the support plate is narrower than the load and never gripped, so
+    every clamping and reseat (Setups 2, 3 and 4, plus the Setup 3 reseat and
+    the first-load reclamp before bore/slot/pin/outline) re-probes G54 X0 on
+    the left end of the blank against the fixed jaw instead of carrying X0 on
+    the plate's edge across loads."""
+    text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
+    assert "at the same X0" not in text
+    assert "X0 is picked up once" not in text
+    face_f, face_d, finish_f, fork, outline = PLAN["setups"][1:6]
+    # Setups 2, 3 and 4 zero X on the clamped fixed-jaw blank; Setups 5 and 6
+    # share Setup 4's clamping.
+    for setup in (face_f, face_d, finish_f):
+        assert "left end of the blank against the fixed jaw" in setup["zero"]["x"]
+    assert fork["zero"]["x"] == "unchanged from Setup 4"
+    assert outline["zero"]["x"] == "unchanged from Setup 4"
+    # Setup 2: Op 90 probes X0 every load; Op 130 loops back to Op 90.
+    op90 = face_f["operations"][5]
+    assert "Every load:" in op90["instruction"]
+    assert "`G10 L20 P1 X-.0571`" in op90["instruction_detailed"]
+    assert "from Op 90" in face_f["operations"][-1]["instruction"]
+    # Setup 3: Op 150 probes Z0 and X0 after clamping; Op 180 re-probes X0
+    # after the release-and-reseat.
+    op150 = face_d["operations"][1]
+    assert "`G10 L20 P1 Z0`" in op150["instruction_detailed"]
+    assert "`G10 L20 P1 X-.0571`" in op150["instruction_detailed"]
+    op180 = face_d["operations"][4]
+    assert "Release and reseat" in op180["instruction"]
+    assert "`G10 L20 P1 X-.0571`" in op180["instruction"]
+    # Setup 4: Op 220 probes Y0, Z0 and X0 on load 1; Op 260 re-probes X0 after
+    # unclamping to mic; Setup 6 Op 460 probes Z0 and X0 for each later load.
+    op220 = finish_f["operations"][0]
+    assert "`G10 L20 P1 X-.0571`" in op220["instruction_detailed"]
+    op260 = finish_f["operations"][4]
+    assert "`G10 L20 P1 X-.0571`" in op260["instruction"]
+    op460 = outline["operations"][-1]
+    assert "`G10 L20 P1 X-.0571`" in op460["instruction"]
+
+
 _NUMBER_LABEL = re.compile(
     r'<text class="label" x="[\d.]+" y="([\d.]+)" text-anchor="middle">([12])</text>'
 )
