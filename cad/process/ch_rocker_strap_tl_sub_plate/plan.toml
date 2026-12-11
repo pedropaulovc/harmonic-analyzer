@@ -391,7 +391,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, same speed: the back edge, cutter moving −X (conventional), the same two levels: roughing passes {{process.back_rough_woc_mm:in.3dot}} wide, then the finish {{process.edge_finish_mm:in.3dot}}. After the file, before unclamping, caliper the width; then mark the front edge FRONT and the left end LEFT."
+instruction = "Same file, same speed: the back edge, cutter moving −X (conventional), the same two levels: roughing passes {{process.back_rough_woc_mm:in.3dot}} wide, then the finish {{process.edge_finish_mm:in.3dot}}. The file has ended, the cutter raised clear: spindle off at its switch, stopped. Before unclamping, caliper the width; then mark the front edge FRONT and the left end LEFT."
 settings = "em-half-hss-6061-v11-wide"
 inspection = "Width {{cad.width_min_in:.3dot}}–{{cad.width_max_in:.3dot}} (calipers) at both ends and the middle, else stop."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.width_band_mm}}" }]
