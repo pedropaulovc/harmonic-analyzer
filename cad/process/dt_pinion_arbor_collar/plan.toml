@@ -89,19 +89,20 @@ part_off_stickout_mm = 24.13
 blade_width_in = 0.0625
 # Parting kerf: the P1 blade's width plus .0125 (authored), for wander.
 part_kerf_in = 0.075
-# Mill (shop workholding.vise-pm-6, fixtures.parallels-lms-6745, 1/8 in
+# Mill (shop workholding.vise-pm-6, fixtures.parallels-lms-1232, 1/8 in
 # thick): one 1 in parallel of the set standing on edge, centred between the
 # jaws, its left end flush with the jaws' left face; the blank lies on its
 # top edge with the turned end .50 in out past the jaws' left face; the 1 in
-# offcut on the parallel's right end balances the jaws.
+# offcut on the parallel's right end, near the jaws' right end, balances the
+# jaws.
 riser_height_mm = 25.4
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-# The LMS 6745 parallels are 4 in long (as the dt_pinion_bracket plan
-# records); the offcut spacer sits on the parallel's right end.
-parallel_length_mm = 101.6
+# The set's parallels are 6 in long; the offcut spacer sits on the
+# parallel's right end.
+parallel_length_mm = 152.4
 # The turned end past the jaws' left face; the pin hole drills in this
 # overhang (its .34 far limit plus half the centre drill's 1/8 body is .40).
 end_overhang_mm = 12.7
@@ -318,10 +319,10 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The blank on its top edge along the jaws, the turned end to the LEFT, set {{process.end_overhang_mm:in.2f}} in out past the jaws' left face with the calipers' depth rod, never under .45; the jaws close on the blank's 5/8 end. The 1 in offcut (Op 10) on the parallel's right end, so the moving jaw closes square. Tap both down onto the parallel while closing the vise. Under the pin hole nothing but air."
+holding = "The PM 6 in vise. One 1 in, 6 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The blank on its top edge along the jaws, the turned end to the LEFT, set {{process.end_overhang_mm:in.2f}} in out past the jaws' left face with the calipers' depth rod, never under .45; the jaws close on the blank's 5/8 end. The 1 in offcut (Op 10) on the parallel's right end, so the moving jaw closes square. Tap both down onto the parallel while closing the vise. Under the pin hole nothing but air."
 zero = { offset = "`G54`", x = "face F (faced in Op 20), +X along the blank", y = "the turned O.D.'s axis, +Y toward the fixed jaw", z = "the top of the turned O.D." }
 datum = "Program dt-pinion-arbor-collar-01-pin-hole (`cam:dt_pinion_arbor_collar`). The file starts with an `M6` for the centre drill."
-diagram = { file = "diagrams/pin-hole.svg", alt = "dt-pinion-arbor-collar-01-pin-hole T2, to scale, from the front: the blank on the 1 in x 4 in parallel on edge, face F {{process.end_overhang_mm:in.2f}} past the jaws' left face, the 1 in offcut on the parallel's right end; the 1/16 drill {{cad.pin_hole_station_in:.2dot}} from face F through both walls and the bore into the air under it." }
+diagram = { file = "diagrams/pin-hole.svg", alt = "dt-pinion-arbor-collar-01-pin-hole T2, to scale, from the front: the blank on the 1 in x 6 in parallel on edge, face F {{process.end_overhang_mm:in.2f}} past the jaws' left face, the 1 in offcut on the parallel's right end; the 1/16 drill {{cad.pin_hole_station_in:.2dot}} from face F through both walls and the bore into the air under it." }
 envelope = { x_span_mm = ["{{process.blank_length_mm}}", 3.175], y_span_mm = ["{{process.bar_dia_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.pin_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_1_16_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", along_jaws_mm = "{{process.blank_length_mm}}", part_height_mm = "{{process.bar_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.end_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_mm}}"], clamp_mm = ["{{process.end_overhang_mm}}", "{{process.blank_length_mm}}"], section_mm = { diameter = "{{cad.outer_dia_mm}}" }, vise_left = "start" }

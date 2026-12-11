@@ -62,7 +62,7 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped bar; the spacer
-# (an offcut of the bar) on the 4 in parallel's right end.
+# (an offcut of the bar) on the 6 in parallel's right end.
 JAW_DEPTH_MM = IN
 SPACER_MM = IN
 # A plan number the recipe recomputes must agree to this (its rounding).
@@ -373,7 +373,7 @@ def context(
         },
     ]
 
-    # Keep-outs: the jaws from the overhang on (to their tops), the 4 in
+    # Keep-outs: the jaws from the overhang on (to their tops), the 6 in
     # parallel under the blank from the jaws' left face (to its top, the
     # bar's underside), the spacer on the parallel's right end (to the bar's
     # top, above Z0 by the bar's and the turned radii's difference).

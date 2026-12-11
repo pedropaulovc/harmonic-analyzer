@@ -1,37 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the vise from the front (the operator's side, looking +Y): +X to the right, +Z up, the fixed jaw behind the blank; the moving jaw, in front, is not drawn. To scale at 5 px/mm: the blank 1.98 long (process.blank_length_in less the facing), Ø5/8 (process.bar_dia_in) with its turned Ø.59 x .80 end (cad.outer_dia_in, process.turn_length_in) to the LEFT, face F (X0) .50 past the jaws' left face (process.end_overhang_mm); the jaw tops 4.115 mm over the turned top (process.jaw_top_over_od_mm); the 1 in x 4 in parallel (process.riser_height_mm, process.parallel_length_mm) on edge, its left end flush with the jaws; the 1 in offcut on its right end. The jaw's height is from process.vise_jaw_height_mm; its length runs on to a break line; the vise bed is schematic. The 1/16 drill (process.drill_1_16_dia_mm, 7.9 px) at X 8.382 (cad.pin_hole_station_mm), its point at Z-15.963, dt-pinion-arbor-collar-01-pin-hole's posted depth: its full diameter 0.5 mm (process.pin_drill_past_mm) past the bottom wall, in air; it runs up to a break line. Dashed: the 5/16 bore. The #1 centre drill's spot (dt-pinion-arbor-collar-01-pin-hole T1) is under it and not drawn. -->
-  <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 3, dt-pinion-arbor-collar-01-pin-hole T2: the 1/16 drill pecks the pin hole through both walls, from the front (5 px/mm)</text>
-  <path class="clamp" d="M153.5 119.43L745 119.43L742 126.45L745 133.47L742 140.49L745 147.52L742 154.54L745 161.56L742 168.58L745 175.61L742 182.63L745 189.65L742 196.68L745 203.7L742 210.72L745 217.74L742 224.77L745 231.79L742 238.81L745 245.83L742 252.86L745 259.88L742 266.9L745 273.93L742 280.95L745 287.97L742 294.99L745 302.02L742 309.04L745 316.06L742 323.08L745 330.11L742 337.13L745 344.15L153.5 344.15Z"/>
-  <rect class="fixture-vise" x="153.5" y="344.15" width="591.5" height="14"/>
-  <rect class="fixture-support" x="153.5" y="217.15" width="508" height="127"/>
-  <rect class="part-kept" x="90" y="140" width="101.6" height="74.93"/>
-  <rect class="part-kept" x="191.6" y="137.78" width="149.86" height="79.38"/>
-  <rect class="part-rest" x="534.5" y="137.78" width="127" height="79.38"/>
-  <path class="hidden" d="M90 157.62L187.31 157.62L199.23 177.47L187.31 197.31L90 197.31"/>
-  <rect class="holes" x="127.94" y="140" width="7.94" height="74.93"/>
-  <path class="cutter" d="M135.88 50L135.88 217.43L131.91 219.81L127.94 217.43L127.94 50L129.93 53L131.91 50L133.9 53Z"/>
-  <line class="arrow" x1="149.91" y1="60" x2="149.91" y2="100"/>
-  <line class="datum" x1="90" y1="110" x2="90" y2="244.93"/>
-  <text class="datum-label" x="86" y="260.93">X0 face F</text>
-  <line class="datum" x1="50" y1="140" x2="191.6" y2="140"/>
-  <text class="datum-label" x="46" y="144" text-anchor="end">Z0</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the vise from the front (the operator's side, looking +Y): +X to the right, +Z up, the fixed jaw behind the blank; the moving jaw, in front, is not drawn. To scale at 4 px/mm: the blank 1.98 long (process.blank_length_in less the facing), Ø5/8 (process.bar_dia_in) with its turned Ø.59 x .80 end (cad.outer_dia_in, process.turn_length_in) to the LEFT, face F (X0) .50 past the jaws' left face (process.end_overhang_mm); the jaw tops 4.115 mm over the turned top (process.jaw_top_over_od_mm); the 1 in x 6 in parallel (process.riser_height_mm, process.parallel_length_mm) on edge, its left end flush with the jaws; the 1 in offcut on its right end, 5 in from the jaws' left face. The jaw's height is from process.vise_jaw_height_mm and its length from process.vise_jaw_width_mm (drawn whole); the vise bed is schematic. The 1/16 drill (process.drill_1_16_dia_mm, 6.35 px) at X 8.382 (cad.pin_hole_station_mm), its point at Z-15.963, dt-pinion-arbor-collar-01-pin-hole's posted depth: its full diameter 0.5 mm (process.pin_drill_past_mm) past the bottom wall, in air left of the parallel; it runs up to a break line. Dashed: the 5/16 bore. The #1 centre drill's spot (dt-pinion-arbor-collar-01-pin-hole T1) is under it and not drawn. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">Setup 3, dt-pinion-arbor-collar-01-pin-hole T2: the 1/16 drill pecks the pin hole through both walls, from the front (4 px/mm)</text>
+  <rect class="clamp" x="110.8" y="123.54" width="634.7" height="179.78"/>
+  <rect class="fixture-vise" x="110.8" y="303.32" width="634.7" height="12"/>
+  <rect class="fixture-support" x="110.8" y="201.72" width="609.6" height="101.6"/>
+  <rect class="part-kept" x="60" y="140" width="81.28" height="59.94"/>
+  <rect class="part-kept" x="141.28" y="138.22" width="119.89" height="63.5"/>
+  <rect class="part-rest" x="618.8" y="138.22" width="101.6" height="63.5"/>
+  <path class="hidden" d="M60 154.1L137.85 154.1L147.38 169.98L137.85 185.85L60 185.85"/>
+  <rect class="holes" x="90.35" y="140" width="6.35" height="59.94"/>
+  <path class="cutter" d="M96.7 50L96.7 201.94L93.53 203.85L90.35 201.94L90.35 50L91.94 53L93.53 50L95.11 53Z"/>
+  <line class="arrow" x1="107.9" y1="60" x2="107.9" y2="100"/>
+  <line class="datum" x1="60" y1="110" x2="60" y2="215"/>
+  <text class="datum-label" x="20" y="230">X0 face F</text>
+  <line class="datum" x1="30" y1="140" x2="141.28" y2="140"/>
+  <text class="datum-label" x="26" y="144" text-anchor="end">Z0</text>
   <text class="label" x="168" y="40">1/16 drill at X {{cad.pin_hole_station_mm:in.4dot}} (.33 from face F), pecks through the top wall,</text>
   <text class="label" x="168" y="56">the bore and the bottom wall into the air under it</text>
-  <line class="leader" x1="164" y1="44" x2="134.91" y2="80"/>
-  <circle class="leader-dot" cx="134.91" cy="80" r="2"/>
-  <text class="label" x="220" y="400">1 in x 4 in parallel on edge, centred, its left end flush with the jaws</text>
-  <line class="leader" x1="330" y1="388" x2="353.5" y2="324.15"/>
-  <circle class="leader-dot" cx="353.5" cy="324.15" r="2"/>
-  <text class="label-on-clamp" x="534.5" y="131.78">1 in offcut, on the parallel</text>
+  <line class="leader" x1="164" y1="44" x2="95.7" y2="80"/>
+  <circle class="leader-dot" cx="95.7" cy="80" r="2"/>
+  <text class="label" x="200" y="350">1 in x 6 in parallel on edge, centred, its left end flush with the jaws</text>
+  <line class="leader" x1="330" y1="338" x2="353.5" y2="290"/>
+  <circle class="leader-dot" cx="353.5" cy="290" r="2"/>
+  <text class="label-on-clamp" x="720.4" y="135" text-anchor="end">1 in offcut, on the parallel's right end</text>
   <text class="label" x="470" y="86">fixed jaw (behind); the moving jaw,</text>
   <text class="label" x="470" y="102">in front, not drawn</text>
-  <line class="dims" x1="90" y1="276" x2="153.5" y2="276"/>
-  <line class="dims" x1="90" y1="268" x2="90" y2="284"/>
-  <line class="dims" x1="153.5" y1="268" x2="153.5" y2="284"/>
-  <text class="label" x="20" y="312">face F {{process.end_overhang_mm:in.2f}}</text>
-  <text class="label" x="20" y="328">past the jaws'</text>
-  <text class="label" x="20" y="344">left face</text>
-  <line class="leader" x1="60" y1="300" x2="121.75" y2="278"/>
-  <circle class="leader-dot" cx="121.75" cy="278" r="2"/>
+  <line class="dims" x1="60" y1="262" x2="110.8" y2="262"/>
+  <line class="dims" x1="60" y1="254" x2="60" y2="270"/>
+  <line class="dims" x1="110.8" y1="254" x2="110.8" y2="270"/>
+  <text class="label" x="20" y="300">face F {{process.end_overhang_mm:in.2f}}</text>
+  <text class="label" x="20" y="316">past the jaws'</text>
+  <text class="label" x="20" y="332">left face</text>
+  <line class="leader" x1="60" y1="290" x2="85.4" y2="264"/>
+  <circle class="leader-dot" cx="85.4" cy="264" r="2"/>
 </svg>

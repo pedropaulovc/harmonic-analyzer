@@ -21,7 +21,7 @@ Route (plan text in ``plan.toml``): two straps from one sawn blank of 3/8 x
 1-1/4 in 1018 flat, end to end along it, face A (the bar's cold-finished
 face) down.
 
-- dt-pinion-bracket-02-flat (the blank lying on stacked parallels, gripped on the bar's edges):
+- dt-pinion-bracket-02-flat (the blank lying on the 1-1/2 in parallels, gripped on the bar's edges):
   face B to the thickness, spot all four bores, drill the pivot bores C and
   ream them .2510 (fed in and out), drill the arbor bores 5/16 to size
   (owner ruling 2026-11-24, fit audit question 12).
@@ -30,7 +30,7 @@ face) down.
   parallels, anticlockwise from one side of a bridge at the arbor end's apex
   round to its other side: the bridge alone holds each strap in the blank
   until the saw cuts across it (Setup 3).
-- dt-pinion-bracket-04-edge (one strap on edge on stacked parallels, A against the fixed jaw, the
+- dt-pinion-bracket-04-edge (one strap on edge on the same parallels, A against the fixed jaw, the
   far flank down, the seat flank up): spot the follower seat, drill it #26
   short of its floor, then the 1/8 in end mill plunges to the floor and
   interpolates the seat: one turn that flattens the floor, one that finishes
@@ -42,7 +42,7 @@ face) down.
 
 Work frames (G54), each set in its setup:
 - dt-pinion-bracket-02-flat: X0 the blank's LEFT end, Y0 the fixed jaw's face (the bar's edge,
-  the blank at -Y), Z0 the stacks' top (face A). The straps' pivot bores at
+  the blank at -Y), Z0 the parallels' top (face A). The straps' pivot bores at
   ``first_pivot_mm`` and one ``part_pitch_mm`` on, on the blank's centre line.
 - dt-pinion-bracket-04-edge: X0 the pivot bore's axis (the pivot end's apex found with the 3D
   probe, plus the end's radius), Y0 the fixed jaw's face (face A), Z0 the
@@ -133,13 +133,14 @@ CLEAR_MM = 5.0
 # the last depth cut there.
 REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' length (6 in, shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 4 * IN
-# A 0-1 in outside micrometer's anvil, .250 in across (Mitutoyo 103 series
-# and Starrett T436 catalogue pages): dt-pinion-bracket-02-flat's thickness check puts it under
-# the blank's overhang beyond the parallels.
-MIC_ANVIL_MM = 0.25 * IN
+PARALLEL_LENGTH_MM = 6 * IN
+# dt-pinion-bracket-02-flat's thickness check sets the calipers' depth rod on
+# the fixed-jaw parallel's top past each end of the blank: the parallels must
+# stand out at least this far past it (the rod's tip clear of the blank's
+# end, room to see it seated; author's).
+DEPTH_ROD_ROOM_MM = 0.25 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The posted outline's cutter centre may stray from its offset by this share
@@ -558,22 +559,23 @@ def context(
         raise ValueError(
             f"the outline slot comes {side:.3f} from a parallel's inner edge"
         )
-    # dt-pinion-bracket-02-flat's Z0 (face A on the stacks): the 3D probe touches face B,
+    # dt-pinion-bracket-02-flat's Z0 (face A on the parallels): the 3D probe touches face B,
     # as bought, at least the 1/2 in end mill's radius in from the blank's left
     # end and short of the first pivot bore (before anything is cut there), Z set to the
-    # micrometer's reading there (Op 20); no stack is exposed beside the
-    # blank. Its thickness check after facing puts the micrometer's anvil
-    # under the blank's overhang beyond the parallels at each end: the
-    # holding text centres the stacks along the jaws and the blank over
-    # them, ends checked equal with the rule, so each overhang is half the
-    # shortest blank less the parallels' length.
+    # calipers' reading there (Op 20); not on the parallels, whose 1/8 in tops
+    # beside the blank lie hard against the jaws' faces. Its thickness check
+    # after facing sets the calipers' depth rod on the fixed-jaw parallel's top
+    # past each end of the blank: the holding text centres the parallels along
+    # the jaws and the blank over them, ends checked equal with the rule, so
+    # each stands out half the parallels' length less the longest blank.
     _agree(plan, "z_touch_y_mm", -bar_w / 2)
     if not r <= p["z_touch_x_mm"] <= first:
         raise ValueError("the Z touch-off is not wholly on the blank's left end")
-    _agree(plan, "overhang_min_mm", (blank_min - PARALLEL_LENGTH_MM) / 2)
-    if (blank_min - PARALLEL_LENGTH_MM) / 2 < MIC_ANVIL_MM - 1e-9:
+    standout = (PARALLEL_LENGTH_MM - blank_max) / 2
+    _agree(plan, "parallel_standout_min_mm", standout)
+    if standout < DEPTH_ROD_ROOM_MM - 1e-9:
         raise ValueError(
-            "the blank overhangs the parallels less than the micrometer's anvil"
+            "the parallels stand out past the blank too little for the depth rod"
         )
 
     # dt-pinion-bracket-02-flat: face B to the thickness in one level.
@@ -633,7 +635,7 @@ def context(
             "the reamer's full diameter does not reach the strap's far face"
             " (cnc.ream-full-diameter)"
         )
-    # The reamer's flat end runs out into the gap between the stacks.
+    # The reamer's flat end runs out into the gap between the parallels.
     cam_nc.ream_end_face_clear(
         "reamer-2510", ream_tip, -p["drill_past_mm"], 0.0, -math.inf
     )
@@ -659,7 +661,7 @@ def context(
     half_bridge = p["bridge_width_mm"] / 2
     bridge = math.asin((half_bridge + r8) / out_radius)
 
-    # Vise: lying and on edge, both on the stacked parallels.
+    # Vise: lying and on edge, both on the 1-1/2 in parallels.
     grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "grip_mm", grip)
     if not grip < T:
@@ -667,12 +669,15 @@ def context(
     if not grip < W / 2:
         raise ValueError("on edge, the jaws reach the round ends' apex height")
     # dt-pinion-bracket-02-flat's probe ball below the jaw tops (it must touch the fixed
-    # jaw's face beside the blank) and on the blank's end.
+    # jaw's face beside the blank) and on the blank's end, its underside clear
+    # of the fixed-jaw parallel's top, which runs on past the blank's end.
     probe_z = p["blank_top_mm"] - p["probe_depth_mm"]
     if not (0 < probe_z < grip):
         raise ValueError("the probe's ball is not below the jaw tops on the blank")
+    if probe_z - p["probe_radius_mm"] <= 0:
+        raise ValueError("the probe's ball reaches the parallel beside the blank")
 
-    # dt-pinion-bracket-04-edge: Z0 the seat flank, the far flank on the stacks at -W; X0 the
+    # dt-pinion-bracket-04-edge: Z0 the seat flank, the far flank on the parallels at -W; X0 the
     # pivot bore's axis, the 3D probe touching the pivot end's apex (its
     # effective radius the plan's; test_traveler_zeroing pins it). The
     # operator adds the radius measured on each strap; the plan's worked
@@ -932,7 +937,7 @@ def context(
         },
     ]
 
-    # Keep-outs: the jaws beside the gripped span from the stacks' top to
+    # Keep-outs: the jaws beside the gripped span from the parallels' top to
     # the jaw top, across the jaw width; the parallels under the gripped
     # edges, 1/8 in thick against each jaw.
     jaw_w = p["vise_jaw_width_mm"]

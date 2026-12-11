@@ -495,7 +495,7 @@ def context(
     }
 
     # Keep-outs, per clamping: the jaws from their left face on (to their
-    # tops), the 4 in parallel under the bar from the same face (to its top,
+    # tops), the 6 in parallel under the bar from the same face (to its top,
     # the bar's underside).
     half = p["parallel_thickness_mm"] / 2
 
