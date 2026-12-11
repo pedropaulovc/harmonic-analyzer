@@ -101,22 +101,18 @@ def test_interference_literals_match_the_parts() -> None:
 
 
 def test_stack_stays_inside_the_strap_programs_hub_keep_out(plan: dict) -> None:
-    """Owner ruling 2026-11-23: one washer picked by measurement ("OD .505 or
-    under and bore .220 or under"); pushed fully to one side on the smallest
-    screw it stays inside the radius the outline program keeps its cutter
-    out of, and the thickest washer under the head inside the stack."""
+    """Owner ruling 2026-12-11: an unselected #10 SAE washer stays inside the
+    plan's flange keep-out when centred, clears the programmed finish cutter
+    even pushed fully aside, and fits under the stack height."""
     washer = spec.washer
-    keep = plan["bushing_flange_dia_mm"] / 2.0 + plan["bushing_clearance_mm"]
-    assert washer.REACH_MAX <= keep
-    assert washer.SELECT_OD_MAX <= plan["bushing_flange_dia_mm"]
+    assert washer.REACH_CENTRED_MAX <= plan["bushing_flange_dia_mm"] / 2.0
+    assert washer.OD_MAX <= plan["bushing_flange_dia_mm"]
     stack = washer.THICKNESS_MAX + spec.HUB_SCREW_HEAD_HEIGHT
     assert stack == pytest.approx(washer.STACK_HEIGHT_MAX)
     assert stack <= plan["bushing_stack_height_mm"]
     text = " ".join(spec.ASSEMBLY_STEPS.split())
-    assert "MIKES .505 OR UNDER ON ITS OUTSIDE DIAMETER" in text
-    assert "A .220 PIN GAUGE DOES NOT ENTER ITS BORE" in text
-    assert spec.WASHER_BORE_NO_GO == washer.SELECT_BORE_MAX
-    assert "IT STAYS WITH THE FIXTURE" in text
+    assert "MIKES .505" not in text
+    assert "PIN GAUGE" not in text
     blank = " ".join(spec.BLANK_STEPS.split())
     assert "CENTRED OVER ITS HUB HOLE" in blank
     # Rule 26 bans the private phrase; the traveler carries the owner's

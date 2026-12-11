@@ -1,3 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 4: last face and hub hole in the edge clamps (ch-rocker-strap-03-finish-face-2-hub). Shell: prechips.strap_diagrams; styles: prechips.palette. -->
+<!-- Setup 2: face both sides and hub hole in the edge clamps (ch-rocker-strap-01-faces, ch-rocker-strap-02-hub). Shell: prechips.strap_diagrams; styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" data-cad-template="plate-strap" data-step="hub"/>
