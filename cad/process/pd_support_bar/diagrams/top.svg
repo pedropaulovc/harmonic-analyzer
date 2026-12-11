@@ -42,12 +42,12 @@
   <circle class="fixture-support" cx="73.6" cy="567.15" r="12.7"/>
   <rect class="fixture-support" x="680.10" y="510.00" width="76.2" height="114.3"/>
   <circle class="fixture-support" cx="718.2" cy="567.15" r="9.52"/>
-  <!-- Midway along each overhang, 2.9 in past the jaw: a 3901-0076 screw jack (schematic) on seven parallels lying flat across the bar (6 in along Y, drawn short to break lines over the block; the 1-3/8 on top, 34.925 mm along X) on a 1-2-3 block on its 1 x 3 face (1 in along X, 3 in across), hidden under them. -->
+  <!-- Midway along each overhang, 2.9 in past the jaw: a 3901-0076 screw jack (schematic) on seven parallels lying flat across the bar (6 in along Y, drawn short to break lines over the block; the 1-5/8 on top, 41.275 mm along X) on a 1-2-3 block on its 1 x 3 face (1 in along X, 3 in across), hidden under them. -->
   <rect class="fixture-support" x="148.45" y="510.00" width="38.1" height="114.3"/>
-  <path class="fixture-support" d="M141.31 510L147.85 513L154.4 510L160.95 513L167.5 510L174.05 513L180.6 510L187.15 513L193.69 510L193.69 624.3L187.15 621.3L180.6 624.3L174.05 621.3L167.5 624.3L160.95 621.3L154.4 624.3L147.85 621.3L141.31 624.3Z"/>
+  <path class="fixture-support" d="M136.54 510L144.28 513L152.02 510L159.76 513L167.5 510L175.24 513L182.98 510L190.72 513L198.46 510L198.46 624.3L190.72 621.3L182.98 624.3L175.24 621.3L167.5 624.3L159.76 621.3L152.02 624.3L144.28 621.3L136.54 624.3Z"/>
   <circle class="fixture-support" cx="167.5" cy="567.15" r="9.52"/>
   <rect class="fixture-support" x="607.35" y="510.00" width="38.1" height="114.3"/>
-  <path class="fixture-support" d="M600.21 510L606.75 513L613.3 510L619.85 513L626.4 510L632.95 513L639.5 510L646.05 513L652.59 510L652.59 624.3L646.05 621.3L639.5 624.3L632.95 621.3L626.4 624.3L619.85 621.3L613.3 624.3L606.75 621.3L600.21 624.3Z"/>
+  <path class="fixture-support" d="M595.44 510L603.18 513L610.92 510L618.66 513L626.4 510L634.14 513L641.88 510L649.62 513L657.36 510L657.36 624.3L649.62 621.3L641.88 624.3L634.14 621.3L626.4 624.3L618.66 621.3L610.92 624.3L603.18 621.3L595.44 624.3Z"/>
   <circle class="fixture-support" cx="626.4" cy="567.15" r="9.52"/>
   <rect class="part-kept" x="54.53" y="560" width="682.75" height="14.29"/>
   <circle class="cutter" cx="535" cy="565.51" r="9.52"/>
@@ -59,8 +59,8 @@
   <text class="label" x="20" y="682">out past their left side. Rest of the setup: the fixed jaw's face probed first (Y0).</text>
   <text class="label" x="120" y="636">a jack under each end, 1/2 in in; at END A</text>
   <text class="label" x="120" y="650">on a 1-2-3 block, at the far end on the table</text>
-  <text class="label" x="198" y="604">screw jack on a</text><text class="label" x="198" y="618">parallel stack on a block</text>
-  <line class="leader" x1="196" y1="600" x2="172" y2="574"/>
+  <text class="label" x="204" y="604">screw jack on a</text><text class="label" x="204" y="618">parallel stack on a block</text>
+  <line class="leader" x1="202" y1="600" x2="172" y2="574"/>
   <circle class="leader-dot" cx="172" cy="574" r="2"/>
   <line class="leader" x1="118" y1="636" x2="78" y2="578"/>
   <circle class="leader-dot" cx="78" cy="578" r="2"/>

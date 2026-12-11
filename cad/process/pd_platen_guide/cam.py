@@ -625,6 +625,16 @@ def context(
             f"pd-platen-guide-15-height's stacks leave {height_grip:.3f} in the jaws, "
             f"under limits.vise_grip_min_mm {shop['limits']['vise_grip_min_mm']}"
         )
+    # The shim's thickness band, read with the calipers before it goes in:
+    # the thinnest keeps the last level the floor over the jaw tops, the
+    # thickest leaves the jaws the shop's least grip.
+    jaw_h, riser = p["vise_jaw_height_mm"], p["riser_height_mm"]
+    _agree(plan, "shim_thickness_min_mm", jaw_h + floor - height - riser)
+    _agree(
+        plan,
+        "shim_thickness_max_mm",
+        jaw_h - shop["limits"]["vise_grip_min_mm"] - riser,
+    )
     jaw_w = p["vise_jaw_width_mm"]
     _agree(plan, "vise_overhang_mm", (blank_max - jaw_w) / 2)
     _agree(plan, "vise_clamp_end_mm", (blank_max + jaw_w) / 2)

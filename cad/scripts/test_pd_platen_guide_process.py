@@ -160,6 +160,9 @@ def test_the_height_is_faced_last_on_the_stacks_its_holes_would_not_clear(ctx) -
         ("stack_exit_clear_mm", 0.56, "stack_exit_clear_mm"),
         ("height_grip_mm", 6.5, "height_grip_mm"),
         ("height_jaw_clear_mm", 0.6, "height_jaw_clear_mm"),
+        # The shim band the traveler prints: 26 ga's .0159 is not its floor.
+        ("shim_thickness_min_mm", 0.4039, "shim_thickness_min_mm"),
+        ("shim_thickness_max_mm", 0.9, "shim_thickness_max_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
