@@ -212,10 +212,10 @@ AR_WIDTH_IN, AR_RISE_DEG = 3 / 8, 30.0
 
 
 def test_the_back_end_passes_swap_to_the_dead_centre():
-    """Setup 7's passes from the back end (Ops 520-540) against the live
+    """Setup 7's passes from the back end (Ops 410-420) against the live
     centre of record (fixtures.live-centre-mt3), its point in the back end's
     centre hole: the AR tool's body, rising behind its point at the shaft's
-    least finished Ø, reaches the centre's nose, so Op 510 swaps to the dead
+    least finished Ø, reaches the centre's nose, so Op 400 swaps to the dead
     centre. A smaller centre that clears it fails here: the swap is then no
     longer needed."""
     p = _plan()["parameters"]
@@ -227,7 +227,7 @@ def test_the_back_end_passes_swap_to_the_dead_centre():
 
 
 def test_the_back_crowns_last_step_needs_the_dead_centre():
-    """The crown's steps (Op 690) close in on the centre hole: at the last,
+    """The crown's steps (Op 530) close in on the centre hole: at the last,
     Ø.12, the AR tool's point stands beside the centre's point, and the live
     centre of record would leave it under .03, so the dead centre stays in to
     the end of Setup 7."""
@@ -273,7 +273,7 @@ def test_setup_7_steady_rest_and_follow_rest_geometry():
     assert joint_mm < f["front_journal"]["station_nominal"]
     assert steady_mm - joint_mm >= 2.5 * IN
 
-    # Stage 7b default trailing follower (Ops 520-540): far pad edge T <= .40 in behind tool,
+    # Stage 7b default trailing follower (Ops 410-420): far pad edge T <= .40 in behind tool,
     # engages inside even the shortest accepted blank's back end, and at Z+1.00 stays on the cut bar.
     sup7 = setup7["turning_support"]
     assert sup7["kind"] == "follower"
@@ -285,7 +285,7 @@ def test_setup_7_steady_rest_and_follow_rest_geometry():
     assert sup7["engage_z_mm"] + trail_mm <= min_back_apex_mm
 
     # Walk all lathe ops: verify Stage 7a steady-rest overrides + shoulder alignment,
-    # Stage 7b trailing minimum_diameter_mm, leading-mode clearance, Op 690 shallowest-first order,
+    # Stage 7b trailing minimum_diameter_mm, leading-mode clearance, Op 530 shallowest-first order,
     # and complete turning_deflection coverage across Setups 2, 3, 6 and 7.
     op_num = 0
     screened_ops: dict[int, dict] = {}
