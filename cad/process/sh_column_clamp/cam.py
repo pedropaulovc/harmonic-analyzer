@@ -1615,9 +1615,9 @@ def _back_context(
     # end, the pair right of the jaws' centre: the back's parallel, stopped
     # short of the bore, runs left past the jaws' end, and its middle must
     # stand over the vise bed or it tips off before the pair is on it. The
-    # front's parallel is centred on the jaws.
+    # front's parallel is centred on the jaws (it is shorter than they are),
+    # and the whole pair must stand over it.
     jaw_mid = jaw_w / 2 - p["pair_jaw_inset_mm"]
-    _agree(plan, "vise_pair_inset_mm", -p["pair_jaw_inset_mm"])
     back_parallel = (
         bore_x - p["back_parallel_end_mm"] - PARALLEL_LENGTH_MM,
         bore_x - p["back_parallel_end_mm"],
@@ -1626,6 +1626,12 @@ def _back_context(
         raise ValueError(
             "the back's parallel tips off the vise bed: its middle is past the jaws' end"
         )
+    if not (
+        jaw_mid - PARALLEL_LENGTH_MM / 2 <= 0.0
+        and width <= jaw_mid + PARALLEL_LENGTH_MM / 2
+    ):
+        raise ValueError("the pair reaches past an end of the front's parallel")
+    _agree(plan, "vise_pair_inset_mm", -p["pair_jaw_inset_mm"])
     pair_keep = [
         _box(
             "fixed jaw",

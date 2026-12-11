@@ -358,7 +358,8 @@ upright_top_max_mm = 51.562
 # allows 1.04): its N ends pair_jaw_inset_mm (3.18) from the jaws' left end,
 # ((jaw width − 1.890 width)/2 + 1.00), which puts that parallel's middle
 # .50 inside the jaws' end; the front's parallel is centred on the jaws.
-# cam.py checks both insets and the back parallel's middle.
+# cam.py checks both insets, the back parallel's middle, and that the pair
+# stands wholly over the front's parallel.
 screw_head_dia_mm = 6.858
 screw_head_height_mm = 3.9624
 screw_length_mm = 31.75
