@@ -22,8 +22,10 @@ Task groups (the prefix says whether SolidWorks is required):
   package:manifest:<stem> bind declarations into features.toml (NO SolidWorks)
   package:manifest   aggregate every features.toml (NO SolidWorks)
   verify:<suite>     soundness/subsystems/kinematics gates (COM)
+  check              SolidWorks-FREE gate group (every offline check:* below; NO COM leaves in closure)
   check:<name>       math/config/graph/nameplate/recipe gates (NO SolidWorks)
-  check:machinist_review:<stem> cached blind reviews + judge (NO SolidWorks)
+  check:features_bound release binding gate (standalone, outside ``check``; reaches COM ``export``/``package:features``)
+  check:machinist_review:<stem> cached blind reviews + judge (standalone, outside ``check``; reaches COM ``drawing:<stem>``)
   prechips:<stem>    pro + hobby HTML travelers + hobby PDF, latest PyPI prechips (in build + release, not build_bare; NO SolidWorks)
   prechips:standing  shop standing instructions HTML + PDF, common to every traveler (with the travelers; NO SolidWorks)
   cam:<stem>         NC programs posted by headless FreeCAD CAM (freecadcmd) with cycle times (in build + release, not build_bare; NO SolidWorks; FreeCAD 26.3+ on the submitter)
@@ -89,6 +91,7 @@ import time
 from pathlib import Path
 from collections.abc import Iterable
 from typing import Any
+from doit.control import TaskControl
 from doit.dependency import CHECKERS, Dependency, JsonDB, MD5Checker
 from doit.tools import config_changed
 from doit.loader import generate_tasks
@@ -517,6 +520,37 @@ def _save_success_checkpoint(self: Dependency, task, result_hash=None) -> None:
 
 
 Dependency.save_success = _save_success_checkpoint
+
+# --- Single-mode multi-task selection fix (issue #4303) ---------------------
+# doit 0.37's Run._execute calls self.control.process(self.sel_tasks) twice when
+# ``-s`` / ``--single`` is passed. On the second pass, Task.init_options(seq)
+# returns None because self.options was already populated on the first pass, so
+# TaskControl._process_filter terminates after the first task and silently drops
+# every subsequent task while exiting 0. Make repeated identical process() calls
+# on the same TaskControl idempotent; guard against stacked wrappers on reload.
+_PROCESS_UNSET = object()
+
+
+def _patch_task_control_process() -> None:
+    if getattr(TaskControl.process, "_ha_idempotent_process", False):
+        return
+    orig_process = TaskControl.process
+
+    def _process_once(self: TaskControl, task_selection) -> None:
+        key = None if task_selection is None else tuple(task_selection)
+        if (
+            self.selected_tasks is not None
+            and getattr(self, "_ha_processed_selection", _PROCESS_UNSET) == key
+        ):
+            return
+        orig_process(self, task_selection)
+        self._ha_processed_selection = key
+
+    _process_once._ha_idempotent_process = True
+    TaskControl.process = _process_once
+
+
+_patch_task_control_process()
 
 DOIT_CONFIG = {
     "backend": "json",
@@ -1495,6 +1529,9 @@ _CHECK_NAMES = (
 # Checks outside the every-build set. verify_telemetry is opt-in;
 # features_bound is required only by release. Union must match the specs.
 _OPTIONAL_CHECK_NAMES = ("verify_telemetry", "features_bound")
+# Checks whose dependency closure reaches COM leaves stay outside the
+# SolidWorks-free ``check`` group as standalone ``check:<name>`` tasks (#1389).
+_COM_CHECK_NAMES = ("features_bound",)
 
 
 def _run_stamped(cmd: list[str], label: str, stamp: str, task: str) -> None:
@@ -4503,17 +4540,60 @@ def _check_task_names() -> tuple[str, ...]:
     return names
 
 
+def _offline_check_task_names() -> tuple[str, ...]:
+    """Subtasks of the SolidWorks-free ``check`` group (no COM tasks in closure)."""
+    return tuple(name for name in _check_task_names() if name not in _COM_CHECK_NAMES)
+
+
 def task_check():
     """SolidWorks-FREE checks -- host-budgeted independently of remote leaves.
 
     ``check:math`` / ``check:config`` wrap ``verify.py --suite ...`` (verify.py
     runs those two without connecting to SolidWorks); ``check:graph`` /
     ``check:nameplate`` / ``check:recipe`` wrap the pure-python unit tests via
-    pytest. None takes the COM seat lock; each reserves local CPU-worker slots.
+    pytest. None takes the COM seat lock or depends on any COM task; each
+    reserves local CPU-worker slots.
+
+    COM-reaching checks (``check:features_bound``,
+    ``check:machinist_review:<stem>``) are standalone tasks outside this group
+    so ``doit check`` never pulls SolidWorks leaves (#1389).
     """
-    for name in _check_task_names():
+    for name in _offline_check_task_names():
         yield _check_task(name)
-    yield from _machinist_review_tasks()
+
+
+def task_check_features_bound():
+    """Validate bound feature bundles against their exported neutral STEPs.
+
+    Standalone ``check:features_bound`` task outside the SolidWorks-free
+    ``check`` group (#1389): its own action is SolidWorks-free, but its closure
+    reaches ``export`` and every ``package:features:<stem>`` COM leaf. Required
+    by ``release``, not ``build``.
+    """
+    task = _check_task("features_bound")
+    task["basename"] = f"check:{task.pop('name')}"
+    return task
+
+
+def task_machinist_review():
+    """Cached blind machinist reviews and fit-up extracts for opted-in drawings.
+
+    Standalone ``check:machinist_review:<stem>`` (and assembly
+    ``check:machinist_review_fitup:<stem>``) tasks outside the SolidWorks-free
+    ``check`` group (#1389): each review depends on ``drawing:<stem>`` and its
+    model's COM closure. Wired directly into ``build`` and ``release``.
+    """
+    tasks = list(_machinist_review_tasks())
+    if not tasks:
+        return None
+
+    def _standalone():
+        for task in tasks:
+            standalone = dict(task)
+            standalone["basename"] = f"check:{standalone.pop('name')}"
+            yield standalone
+
+    return _standalone()
 
 
 def _prechips_task(stem: str) -> dict[str, Any]:
@@ -5187,6 +5267,15 @@ def _canonical_subtask_definition(family: str, subname: str) -> dict[str, Any]:
     raise ValueError(f"unknown canonical task: {family}:{subname}")
 
 
+def _standalone_check_doc(subname: str) -> str | None:
+    """Generator doc for ``check:*`` tasks kept outside the ``check`` group."""
+    if subname in _COM_CHECK_NAMES:
+        return task_check_features_bound.__doc__
+    if subname.startswith(("machinist_review:", "machinist_review_fitup:")):
+        return task_machinist_review.__doc__
+    return None
+
+
 def canonical_tasks(names: Iterable[str]) -> list[Task]:
     """Construct exactly these live doit tasks, never filtering fully built generators.
 
@@ -5226,13 +5315,25 @@ def canonical_tasks(names: Iterable[str]) -> list[Task]:
         elif not separator:
             creator = globals()[f"task_{family}"]
             task = Task(name, None, doc=creator.__doc__, has_subtask=True)
-            task.task_dep.extend(f"{family}:{child}" for child in family_names[family])
+            children = (
+                [
+                    child for child in family_names[family]
+                    if _standalone_check_doc(child) is None
+                ]
+                if family == "check"
+                else family_names[family]
+            )
+            task.task_dep.extend(f"{family}:{child}" for child in children)
             tasks.append(task)
         else:
             definition = _canonical_subtask_definition(family, subname)
             definition["name"] = name
+            standalone_doc = _standalone_check_doc(subname) if family == "check" else None
+            if standalone_doc is not None:
+                definition.setdefault("doc", standalone_doc)
             task = dict_to_task(definition)
-            task.subtask_of = family
+            if standalone_doc is None:
+                task.subtask_of = family
             tasks.append(task)
     return tasks
 
