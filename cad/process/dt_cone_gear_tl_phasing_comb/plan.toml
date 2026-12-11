@@ -322,9 +322,9 @@ instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L2
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Spindle off at its switch, stopped: verify Z0 over bare plate with a .002 feeler leaf at `Z.0020` (just drags), then jog Z up 1 in. Push test: press blank hard along and across with hand heel; try lifting corners with a thumbnail." },
+  { kind = "action", text = "Spindle off at its switch, stopped: verify Z0 over bare plate (.002 feeler just drags at `Z.0020`), jog Z up 1 in. Push blank hard along/across with hand heel; try lifting corners." },
   { kind = "check", text = "Feeler drags at .002; no movement, creak, or lifted corner." },
-  { kind = "stop", text = "Any movement: keep plate in vise (`G54` stands); free blank (ops 140–150), peel plate tape, repeat ops 60–100 (cut by op 110: scrap, new blank ops 20–30)." },
+  { kind = "stop", text = "Feeler misses/binds: console `M6 T99`, repeat op 90 and re-check. Movement: keep plate (`G54` stands), free blank (ops 140–150), peel plate tape, repeat ops 60–80 and op 100 (cut by op 110: scrap, ops 20–30)." },
 ]
 
 # Two levels, each one pass at the finished size, entered from the air

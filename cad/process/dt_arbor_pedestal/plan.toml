@@ -838,7 +838,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.pad_blank_leng
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Each pedestal (by number): mic F to N across foot (for Setup 8 Z0) and F to step floor beside bore; measure J (moving jaw top above Setup 8's 1-1/4 parallel) with calipers' depth rod (~{{process.foot_grip_mm:in.3dot}})." },
+  { kind = "action", text = "Each pedestal (by number): mic F to N across foot (Setup 8 Z0) and F to step floor beside bore. Set a 1-1/4 parallel on the wiped vise bed against the moving jaw, measure J (moving jaw top to parallel, ~{{process.foot_grip_mm:in.3dot}}) with calipers' depth rod, then remove it." },
   { kind = "action", text = "Gap = (F to N) − (F to floor) − J (~{{process.strap_gap_mm:in.3dot}}); T = smaller gap − .001. Kept pad marked ≤ T: skip rest of Setup 7." },
   { kind = "stop", text = "T outside {{process.pad_thickness_min_mm:in.3dot}}–{{process.pad_thickness_max_mm:in.3dot}}: re-read pedestals and J (F to N or strap out of band: fix Setup 3/5 first)." },
 ]
