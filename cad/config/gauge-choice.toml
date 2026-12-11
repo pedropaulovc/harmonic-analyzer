@@ -105,7 +105,7 @@ reason = "The thickness reading is summed with a feeler leaf against the .157 en
 
 [[micrometer]]
 plan = "pd_platen"
-where = "Op 330"
+where = "Op 220"
 reason = "The reading is written down and sets Setup 6's G10 Z0 for the final face to the ±.005 thickness band, whose budget already spends .002 on the tape stack."
 
 [[micrometer]]

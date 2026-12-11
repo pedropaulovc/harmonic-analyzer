@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2, Op 150, section through the axis, 200 px to the inch, the hold as Op 80's picture: the spigot turned, the flange's rear face faced, Z0 the spigot's end at x 290.8; the bore drilled N. The adjustable reamer (reamers-adjustable-lms-5948) set to .3135 (ream_second_set_in), to scale across (62.7 px), through the bore from the tailstock, its end square with the 12 % round cue just past the hub front face; spindle stopped, turned by hand. Its blades' length and the tap wrench on its square are not on record: the length is schematic, drawn short to a break line, the wrench and the tailstock centre not drawn. Styles: prechips.palette. -->
+  <!-- Setup 2, Op 130, section through the axis, 200 px to the inch, the hold as Op 70's picture: the spigot turned, the flange's rear face faced, Z0 the spigot's end at x 290.8; the bore drilled N. The adjustable reamer (reamers-adjustable-lms-5948) set to .3135 (ream_second_set_in), to scale across (62.7 px), through the bore from the tailstock, its end square with the 12 % round cue just past the hub front face; spindle stopped, turned by hand. Its blades' length and the tap wrench on its square are not on record: the length is schematic, drawn short to a break line, the wrench and the tailstock centre not drawn. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 150: the adjustable reamer through the bore by hand, spindle stopped</text>
+  <text class="title" x="20" y="22">Setup 2, Op 130: the adjustable reamer through the bore by hand, spindle stopped</text>
   <rect class="fixture-vise" x="100" y="60" width="80" height="280"/>
   <rect class="clamp" x="180" y="111" width="70" height="30"/>
   <rect class="clamp" x="180" y="259" width="70" height="30"/>
@@ -15,7 +15,7 @@
   <text class="label" x="444" y="294">adjustable reamer, turned clockwise</text>
   <text class="label" x="444" y="310">by hand (tap wrench not drawn)</text>
   <line class="leader" x1="262" y1="270" x2="300" y2="346"/>
-  <text class="label" x="304" y="350">the flange's rear face, faced in Op 110</text>
+  <text class="label" x="304" y="350">the flange's rear face, faced in Op 90</text>
   <text class="label" x="104" y="356">3-jaw</text>
   <line class="arrow" x1="540" y1="150" x2="480" y2="150"/>
 </svg>

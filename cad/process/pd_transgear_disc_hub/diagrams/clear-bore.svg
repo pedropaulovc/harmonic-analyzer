@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Op 380, from the front, a section through the hub's axis, 200 px/in: the adjustable reamer (shop reamers-adjustable-lms-5948, set as it last reamed, its blades .3135 = 62.7 px across) gripped on its shank upright in the vertical V-groove of the bench vise's aluminium soft jaws (schematic: the reamer's length and shank and the jaws' size are not on record), blades up; the hub (spigot Ø.477 x .144, flange Ø.84 x .06, step Ø.54 x .15, bore .3135; the #0-80 tap through the step .135 from the flange's rear face) turned down over it by hand. Styles: prechips.palette. -->
+  <!-- Op 330, from the front, a section through the hub's axis, 200 px/in: the adjustable reamer (shop reamers-adjustable-lms-5948, set as it last reamed, its blades .3135 = 62.7 px across) gripped on its shank upright in the vertical V-groove of the bench vise's aluminium soft jaws (schematic: the reamer's length and shank and the jaws' size are not on record), blades up; the hub (spigot Ø.477 x .144, flange Ø.84 x .06, step Ø.54 x .15, bore .3135; the #0-80 tap through the step .135 from the flange's rear face) turned down over it by hand. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 5, Op 380: the hub turned down over the adjustable reamer held in the soft jaws (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5, Op 330: the hub turned down over the adjustable reamer held in the soft jaws (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="183.75" y="322" width="40" height="90"/>
   <rect class="fixture-vise" x="376.25" y="322" width="40" height="90"/>
   <rect class="clamp" x="223.75" y="330" width="51.25" height="70"/>

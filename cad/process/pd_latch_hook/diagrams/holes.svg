@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" font-family="sans-serif" font-size="14">
   <!-- Hand picture, to scale at 8 px/mm, in HL03's frame (X0 the ear's outer face, Y0 the base's low edge, +Y toward the fixed jaw). From above: the spoil plate (part of it, to break lines) and its tape, the fixed jaw 20.828 mm from Y0 (holes_fixed_jaw_y_mm), the base 16.764 x 8.128 mm (base_end length, side_edge width) on the tape, the ear standing up along X0 .032 thick, the flat arm on edge in the ear's plane toward the moving jaw (cut short to a break line); the #30 drill, Ø3.2639 mm (drill_30_dia_mm), at the near hole X-5.639 Y4.039 (posted NC). From the moving jaw's side: the plate top, the tape stack 0.28 mm, the base .032, the ear up to 15.494 mm (ear_top), the drill's 118° point 1.005 mm below the plate top (holes_tip_z_mm), the drill drawn 25.4 mm long (drill_30_projection_min_mm) to a break line. -->
   <rect class="paper" x="0" y="0" width="1000" height="600"/>
-  <text class="title" x="20" y="24">Setup 7, Op 400, T3: the hook's base on the spoil plate, the #30 drill at the near hole (to scale, 203.2 px/in)</text>
+  <text class="title" x="20" y="24">Setup 7, Op 270, T3: the hook's base on the spoil plate, the #30 drill at the near hole (to scale, 203.2 px/in)</text>
   <rect class="fixture-plate" x="60.0" y="103.38" width="304.0" height="374.62"/>
   <path class="leader" d="M60.0,478.0 L110.67,472.0 L161.33,478.0 L212.0,472.0 L262.67,478.0 L313.33,472.0 L364.0,478.0"/>
   <rect class="clamp" x="60.0" y="63.38" width="304.0" height="40.0"/>

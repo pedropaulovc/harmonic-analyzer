@@ -149,7 +149,7 @@ plate_drill_43_tip_mm = -14.379
 # .010 into the plate; the finish pass at the cutter's radius in one level.
 outline_finish_mm = 0.254
 outline_through_mm = 0.254
-# A square end standing over its station (Op 280) is cut back by MDI with
+# A square end standing over its station (Op 240) is cut back by MDI with
 # the outline's 1/4 in end mill (owner ruling 2026-11-29, failure actions;
 # Codjiflo r1 on #3876: re-running the outline with X0 shifted cuts the
 # tapered flanks too and plunges into solid past .010). G54 X is set on the
@@ -295,11 +295,6 @@ id = "pin-gauges"
 name = "Pin gauges: .196 and .200 for the pivot bore and the pins beside them; .126 and .127 for the pin bore"
 ref = "pin-gauges"
 [[tools]]
-id = "square"
-name = "12 in combination square"
-ref = "combination-square-starrett-c11h-12"
-
-[[tools]]
 id = "loupe"
 name = "10x measuring loupe, its reticle in .0039 in divisions"
 ref = "loupe-10x-reticle"
@@ -373,12 +368,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_width_mm}}",
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm}}"], supports_mm = ["{{process.parallel_thickness_mm}}", 22.225], section_mm = { x = 19.05, z = "{{cad.spot_face_floor_mm}}" } }
 
 [[setups.operations]]
-instruction = "Blank clamped as in Holding: `G54` Z0 face A, from the blank's top less T, and Y0 the fixed jaw's face."
-instruction_detailed = "3D probe, ball on the blank's rear face beside the written T, at its middle: `G10 L20 P1 Z<the middle thickness T>` (T, the blank's middle reading written on the rear face; Z0 is then face A, the parallels' top). The probe on the fixed jaw's face above the blank, toward +Y: `G10 L20 P1 Y-.0571`."
-
-[[setups.operations]]
-instruction = "The blank still clamped: `G54` X0 on its left end."
-instruction_detailed = "3D probe on the blank's left end toward +X, at its centre line (Y −.5000), the ball at mid-thickness (the station Setup 3 picks up again before pd-transgear-arm-05-outline): `G10 L20 P1 X-.0571`. Probe out."
+instruction = "Blank clamped as in Holding: `G54` Z0 face A (from blank's top less T), Y0 fixed jaw face, X0 blank's left end: 3D probe."
+instruction_detailed = "3D probe: ball on rear face beside written T at middle: `G10 L20 P1 Z<the middle thickness T>` (Z0 is face A, parallels' top). Fixed jaw face above blank toward +Y: `G10 L20 P1 Y-.0571`. Blank's left end toward +X at centre line (Y −.5000), ball at mid-thickness: `G10 L20 P1 X-.0571`. Probe out."
 
 [[setups.operations]]
 fluid = "drill"
@@ -509,7 +500,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Outline on the screwed-down sub-plate"
-uses = ["stone", "square", "tap-10-32", "tap-4-40", "pin-gauges", "probe"]
+uses = ["stone", "tap-10-32", "tap-4-40", "pin-gauges", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -570,19 +561,11 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The #10-32 plug tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
-
-[[setups.operations]]
-instruction = "Stop check before pd-transgear-arm-03-tap-pivot: measure the #10-32 tap in the T-handle wrench from the point to the wrench's centre hole (calipers, or the combination square's 12 in blade); swap the wrench to the #4-40 tap and measure it the same way; then put the #10-32 back in the wrench."
-inspection = "Each at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the sub-plate, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: tap that hole with the plate out of the vise, flat on the table beside it (3.9 in more room), held by hand against the turn, the guide jogged over the hole; then clamp the plate again as in Holding and set `G54` Z0, Y0 and X0 again as in Op 160."
-gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", max_mm = "{{process.tap_wrench_reach_max_mm}}" }]
-
-[[setups.operations]]
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-03-tap-pivot: `M6 T10`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the pivot hole. Tap #10-32 through the plate by hand, the guide's point kept home in the wrench by jogging Z down as the tap feeds; back off each half turn. Jog Z up clear."
+instruction = "Put the #10-32 plug tap in the T-handle tap wrench (with centre hole in top). Run pd-transgear-arm-03-tap-pivot: `M6 T10`, tap guide in 1/2 in collet, pointed end out, spindle off; ends Idle at machine top over pivot hole. Tap #10-32 through plate by hand, keeping guide point home in wrench by jogging Z down as tap feeds; back off each half turn. Jog Z up clear."
 diagram = { file = "diagrams/tap.svg", alt = "To scale, a section across the jaws at the pivot station, the arm off: the #10-32 tap in its T-handle wrench through the sub-plate, the tap guide in the spindle above it, its point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
 fluid = "aluminium.tap"
@@ -593,18 +576,15 @@ tool = "tap-guide"
 drilling = "none"
 sizing = "other"
 instruction = "Swap the wrench to the #4-40 plug tap. Run pd-transgear-arm-04-tap-pin: the guide stays in (`M6 T10` again), spindle off; the file ends Idle at the machine top over the pin hole. Tap #4-40 through the plate the same way. Jog Z up clear; blow the plate clean and stone its top flat of any raised thread."
-inspection = "Each screw runs into its hole by hand. One binds: its tap through again under the guide; still binds with a second screw: the thread is torn: saw another sub-plate as Op 30 and start again from Op 160."
+inspection = "Each screw runs into its hole by hand. One binds: its tap through again under the guide; still binds with a second screw: the thread is torn: saw another sub-plate as Op 30 and start again from Op 150."
 gauge_checks = "other"
 diagram = { file = "diagrams/tap-pin.svg", alt = "To scale, the section at the pin station: the #4-40 tap in the wrench through the sub-plate, under the same tap guide, spindle off." }
 feed = "by hand, T-handle tap wrench"
 fluid = "aluminium.tap"
 
 [[setups.operations]]
-instruction = "Stone face A flat of the bores' exit burrs (the 320-grit face of the two-grit sharpening stone, flat on the face). Screw the arm down: face A on the plate, the #10-32 x 5/8 through the pivot bore and the #4-40 x 5/8 through the pin bore, both finger-tight."
-
-[[setups.operations]]
-instruction = "Square it: a DTI in the spindle on the blank's ground edge (the fixed jaw side), traverse X over the blank's length; swing the arm about the pivot screw until the reading holds, then tighten the #4-40 and the #10-32 (hex keys, firm, not heavy)."
-inspection = "The blank's edge reads within .001 over its length along X after tightening; the arm does not rock on the plate. Fail: back both screws off to finger-tight, square again, then tighten the #4-40 and the #10-32 and read again."
+instruction = "Stone face A flat of exit burrs (320 face). Screw arm face A down on plate with #10-32 × 5/8 (pivot) and #4-40 × 5/8 (pin), finger-tight. DTI in spindle on fixed-jaw ground edge, traverse X along blank; swing arm about pivot until reading holds, then tighten #4-40 and #10-32 (hex keys, firm, not heavy)."
+inspection = "Ground edge reads within .001 along X after tightening; arm does not rock on plate. Fail: loosen to finger-tight, square again, tighten #4-40 then #10-32, re-read."
 gauge_checks = [{ gauge = "dti", max_mm = 0.0254 }]
 
 [[setups.operations]]
@@ -633,7 +613,7 @@ inspection = "Station {{cad.end_face_station_min_in:.2f}}–{{cad.end_face_stati
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_face_station_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If the station is over: its excess D is the station reading less {{cad.end_face_station_in:.3dot}}. Pin out; screw the arm down again as in Op 240. A DTI in the spindle on the square end's face, traverse Y across it; swing the arm about the pivot screw until the reading holds within .001, then tighten the #4-40 and the #10-32."
+instruction = "If the station is over: its excess D is the station reading less {{cad.end_face_station_in:.3dot}}. Pin out; screw the arm down again as in Op 210. A DTI in the spindle on the square end's face, traverse Y across it; swing the arm about the pivot screw until the reading holds within .001, then tighten the #4-40 and the #10-32."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -642,7 +622,7 @@ drilling = "none"
 sizing = "other"
 instruction = "If the station is over: set `G54` X on the square end and cut it back by D, straight passes along Y with the 1/4 in end mill's side at full depth, at most .010 a pass; set 2800."
 instruction_detailed = "If the station is over: 3D probe on the square end's face toward −X at Y −1.5000, its ball at mid-thickness: `G10 L20 P1 X{{process.end_x_set_mm:in.4dot}}` (square end station {{process.arm_end_on_plate_mm:in.4dot}} + probe radius .0571). Console `M6 T11`; spindle on, set 2800; each pass `G0 X<its X> Y-1.0500`, `G0 Z1.0000`, `G1 Z-.0100 F1.0`, `G1 Y-1.9500 F14.3`, `G0 Z1.0000`. Passes at X {{process.end_cut_x_mm:in.4dot}} less .010, .010 lower each, the last at {{process.end_cut_x_mm:in.4dot}} less D (that one alone if D ≤ .010)."
-inspection = "Spindle row first; arm lifted off, the station as in Op 280 and the width across the corners (it grows about .085 x D): station {{cad.end_face_station_min_in:.2f}}–{{cad.end_face_station_max_in:.2f}}, width {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}}. Both in band: Setup 4. Still over: both ops again. Station under or width over: scrap it and make another from Setup 1."
+inspection = "Spindle row first; arm lifted off, the station as in Op 240 and the width across the corners (it grows about .085 x D): station {{cad.end_face_station_min_in:.2f}}–{{cad.end_face_station_max_in:.2f}}, width {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}}. Both in band: Setup 4. Still over: both ops again. Station under or width over: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.end_face_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.end_face_width_band_mm}}" },
@@ -707,19 +687,13 @@ speed_kind = "spindle"
 tool = "reamer-1240"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.latch_pin_hole_dia_band_mm}}", depth_mm = "{{process.latch_ream_depth_mm}}" }
-instruction = "The .1240 reamer; set 600. Its lead chamfer on the hole's mouth, zero the quill scale; feed slowly until it reads {{process.latch_ream_depth_mm:in.3dot}} plus its .020 chamfer, and withdraw with the spindle running."
-inspection = "Depth, at least {{cad.latch_pin_hole_depth_min_in:.2f}} at full diameter: the quill read {{process.latch_ream_depth_mm:in.3dot}} plus the .020 chamfer before withdrawing. A short reading: ream again to the reading before unchucking."
+instruction = "The .1240 reamer; set 600. Lead chamfer on mouth, zero quill scale; feed slowly to {{process.latch_ream_depth_mm:in.3dot}} plus .020 chamfer; withdraw spindle running. Still chucked, blow out and wipe dry; offer clean MHA-PD-VN-58 dowel (1/8 × 7/8) chamfered end first by hand, then remove."
+inspection = "Depth ≥{{cad.latch_pin_hole_depth_min_in:.2f}} (quill read {{process.latch_ream_depth_mm:in.3dot}} + .020; short: ream deeper now). Dowel must not enter past chamfer by hand (note 3 press fit); slides in: scrap and remake from Setup 1."
 gauge_checks = [{ gauge = "lathe-tailstock-quill", min_mm = "{{cad.latch_pin_hole_depth_mm}}" }]
 fluid = "ream"
 diagram = { file = "diagrams/latch-ream.svg", alt = "To scale, the same section: the .1240 reamer in the latch-pin hole to {{process.latch_ream_depth_mm:in.3dot}} plus its .020 chamfer." }
 rpm = 600
 cut_diameter_mm = 3.1496
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Still chucked, blow out the hole and wipe it dry. Offer an MHA-PD-VN-58 dowel (the 1/8 x 7/8 latch pin, clean and dry) to the hole by hand, chamfered end first; take it away again."
-inspection = "The dowel does not enter by hand past its chamfer (sheet note 3: press fit, does not enter by hand). It slides in: the hole is oversize; scrap the arm and make another from Setup 1."
-gauge_checks = "other"
 
 # --- Setup 5 ------------------------------------------------------------------
 [[setups]]

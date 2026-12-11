@@ -542,21 +542,14 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_targ
 instruction = "Before clamping: of the two #0-80 taps, the plug has 3–5 chamfered threads at its point, the bottoming tap fewer. Tag them. Count the bottoming tap's chamfered threads under a magnifier, to the half thread: n. Its stop depth Db: n = 1, .1225; n = 1 1/2, .1250 (no deeper: the tap must stop clear of the drill's {{cad.tap_1_drill_depth_in:.3dot}}). More than 1 1/2: do not tap; get a bottoming tap with 1–1 1/2."
 
 [[setups.operations]]
-instruction = "Stop check before clamping: each tap in the T-handle wrench measures at most {{process.tap_wrench_reach_max_mm:in.2f}} in from its point to the wrench's centre hole (the mill's 17 in less the vise, the parallel, the strip, the collet, the guide's 3 1/8 in and 1 in to bring the point down). Over: slide the tap farther into the wrench's chuck and measure again."
-
-[[setups.operations]]
-instruction = "Clamp as Holding says. Every probe touch first: `G54` Y0 the tap line, X0 the LEFT end, then E for each end into the table."
-instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; the front face left of the jaws toward +Y, from your side, `G10 L20 P1 Y-{{process.y_touch_mm:in.4dot}}` (front face −{{process.tap_inset_mm:in.4dot}} tap line inset − probe radius .0571). The LEFT end toward +X, `G10 L20 P1 X-.0571`: X0 is the LEFT end, E = 0 for holes 1 and 2. The RIGHT end's place on X, toward −X (Reading a size, a face's place; X0 kept): E for holes 3 and 4. Copy each t used from Setup 2; write E + t. X0 stays on the LEFT end between holes."
+instruction = "Clamp as Holding says. Every probe touch first: `G54` Y0 the tap line, X0 the LEFT end, E for each end into the table, and Z0 the flat top."
+instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; the front face left of the jaws toward +Y, from your side, `G10 L20 P1 Y-{{process.y_touch_mm:in.4dot}}` (front face −{{process.tap_inset_mm:in.4dot}} tap line inset − probe radius .0571). The LEFT end toward +X, `G10 L20 P1 X-.0571`: X0 is the LEFT end, E = 0 for holes 1 and 2. The RIGHT end's place on X, toward −X (Reading a size, a face's place; X0 kept): E for holes 3 and 4. Raise Z clear; ball over the flat top left of the jaws: `G10 L20 P1 Z0`. Probe out. Copy each t used from Setup 2; write E + t. X0 stays on the LEFT end between holes."
 table = { columns = ["Hole", "End", "t used (Setup 2)", "E, the end from the LEFT end", "E + t: spot, drill, taps"], rows = [
   ["1", "LEFT", "t1 = ____", "0", "____"],
   ["2", "LEFT", "t2 = ____", "0", "____"],
   ["3", "RIGHT", "t3 = ____", "E = ____", "____"],
   ["4", "RIGHT", "t4 = ____", "the same E", "____"],
 ] }
-
-[[setups.operations]]
-instruction = "`G54` Z0 the flat top: the 3D probe left of the jaws."
-instruction_detailed = "3D probe, ball over the flat top left of the jaws: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -610,14 +603,11 @@ feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
 [[setups.operations]]
-instruction = "The bottoming tap in the wrench, chucked once for all four holes. Hole 1 again: X0 back to the LEFT end from hole 4, then onto hole 1 (This job), the guide over it; Zb beside it as Zp was."
-
-[[setups.operations]]
 speed_kind = "other"
 tool = "tap-0-80-bottoming"
 drilling = "none"
 sizing = "other"
-instruction = "Bottom-tap all four holes the same way, each to the bottoming tap's stop, Zb − Db: the full thread {{cad.tap_1_thread_depth_min_in:.3dot}}–{{cad.tap_1_thread_depth_max_in:.3dot}} deep. Holes 2, 3 and 4: X0 back to the LEFT end, then onto the next, as for the plug tap. Blow each hole out."
+instruction = "The bottoming tap in the wrench, chucked once for all four holes. Hole 1 again: X0 back to the LEFT end from hole 4, then onto hole 1 (This job), the guide over it; take Zb beside hole 1 as Zp was. Bottom-tap all four holes the same way, each to the bottoming tap's stop, Zb − Db: the full thread {{cad.tap_1_thread_depth_min_in:.3dot}}–{{cad.tap_1_thread_depth_max_in:.3dot}} deep. Holes 2, 3 and 4: X0 back to the LEFT end, then onto the next, as for the plug tap. Blow each hole out."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 inspection = "In each hole a #0-80 screw (the MHA-SH-VN-59 fillister) runs in by hand to the thread's bottom. Binds: blow the hole out and run the bottoming tap again to its stop; still binds: try a second screw; binds on both (the thread is torn): scrap it and saw another piece (Setup 1)."
@@ -626,6 +616,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and check"
+uses = ["files"]
 machine = "Bench"
 holding = "In the hand."
 indexing = "none"
@@ -639,17 +630,8 @@ speed_kind = "other"
 tool = "deburring-set"
 drilling = "none"
 sizing = "other"
-instruction = "Take the burr off each tap's mouth flush with a scraper from the deburring set (no countersink: the spot's chamfer stays)."
-inspection = "No burr stands proud of the flat top at a tap; the #0-80 screw still runs into each by hand."
-gauge_checks = "other"
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "files"
-drilling = "none"
-sizing = "other"
-instruction = "Break the edges of both milled ends, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, smooth file; leave the teeth and the bought faces as they are."
-inspection = "No burr at either end; the teeth at the ends unbent."
+instruction = "Take the burr off each tap's mouth flush with a scraper from the deburring set (no countersink: the spot's chamfer stays). Break the edges of both milled ends, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with the smooth file; leave the teeth and the bought faces as they are."
+inspection = "No burr stands proud at a tap or either end; the teeth at the ends unbent; the #0-80 screw still runs into each tap by hand."
 gauge_checks = "other"
 
 [[setups.operations]]
