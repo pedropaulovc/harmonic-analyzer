@@ -1078,7 +1078,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Paint (FINISH: {{cad.finish}}): RAL 6005 moss-green alkyd enamel over alkyd metal primer. Wash the part in detergent, rinse, dry thoroughly. Mask the foot underside and the top face (tape, trimmed to the edges)."
+instruction = "Paint ({{cad.finish}}): RAL 6005 moss-green alkyd enamel over alkyd metal primer. Wash the part in detergent, rinse, dry thoroughly. Mask the foot underside and the top face (tape, trimmed to the edges)."
 
 [[setups.operations]]
 instruction = "Primer, then enamel, by each can's label: light coats, no runs; enamel within primer's recoat window; let dry per label. Unmask and wipe bare foot underside and top face with {{fluid.finish}}."

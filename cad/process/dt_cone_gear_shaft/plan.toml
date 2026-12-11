@@ -267,10 +267,6 @@ r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
 probe_radius_mm = 1.4515
 probe_y_mm = 3.3110
 probe_x_z_mm = 0.762
-# S's check (Setup 7): the micrometer over the key in the keyseat and land
-# 1's far side, less the key's height.
-s_min_in = 0.331
-s_max_in = 0.335
 
 [[tools]]
 id = "saw"
@@ -879,7 +875,7 @@ instruction = "If the tip reads long: chuck the shaft as Setup 4's Holding says,
 
 [[setups.operations]]
 instruction = "Mike the key's height K. Seat it in the keyseat by the fingers, chamfered edges down: it lies flat on the floor, no rock. Hold it there and mike over it and land 1's far side: R. S = R − K."
-inspection = "S {{process.s_min_in:.3dot}}–{{process.s_max_in:.3dot}}. The key rocks: the floor's corners ride its chamfers; scrap. S out of band: scrap; make another from Setup 1."
+inspection = "S {{cad.keyseat_s_min_in:.3dot}}–{{cad.keyseat_s_max_in:.3dot}}. The key rocks: the floor's corners ride its chamfers; scrap. S out of band: scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.keyseat_s_band_mm}}" }]
 
 [[setups.operations]]

@@ -154,7 +154,6 @@ lead_compound_in = 0.017
 # The head's under-head outer chamfer (.015-.025 X 45°) aimed at .020 (.028
 # along the 45° compound slide), its corner set on at the under-head station
 # plus the aim.
-head_chamfer_aim_in = 0.020
 head_chamfer_z_in = 2.535
 head_chamfer_compound_in = 0.028
 # The tip's thread-start chamfer (the drawing's .015 MAX) is filed at the

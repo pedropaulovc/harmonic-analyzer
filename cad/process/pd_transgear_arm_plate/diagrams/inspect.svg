@@ -22,7 +22,7 @@
   <text class="label" x="20" y="96">each screw hole from K (BASIC)</text>
   <line class="dims" x1="480" y1="170" x2="357.1" y2="126.5"/>
   <line class="leader" x1="498" y1="185" x2="560" y2="270"/>
-  <text class="label" x="470" y="288">K: reamed .4385, not gauged,</text>
+  <text class="label" x="470" y="288">K: reamed .4385,</text>
   <text class="label" x="470" y="304">chamfer at face A</text>
   <text class="label" x="20" y="330">Countersinks on the far (rear) face. Top edge, tapers and kinks: the program's.</text>
   <text class="label" x="20" y="366">Left for MHA-PD-00: the 2X Ø.1260 locating holes (14A, 14E), the bush press into K (11K) and its ream (11Q).</text>

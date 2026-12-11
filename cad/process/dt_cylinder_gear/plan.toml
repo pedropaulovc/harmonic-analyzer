@@ -696,7 +696,7 @@ diagram = { file = "diagrams/boss.svg", alt = "To scale: the bore reamed; the AR
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "Cam face to web face, calipers' depth rod at three places: {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}, an in-process target ((.182) REF). Short: face the web face again; long: Setup 3's rim check decides."
+inspection = "Cam face to web face, calipers' depth rod at three places: {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}, an in-process target (.182 REF). Short: face the web face again; long: Setup 3's rim check decides."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.boss_length_min_mm}}", "{{process.boss_length_max_mm}}"] }]
 
 [[setups]]

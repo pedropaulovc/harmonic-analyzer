@@ -157,9 +157,9 @@ still asks of every hole whether the sheet's route drills it in solid.
   size are verified. Require explicit per-piece checks only where scrap risk or
   fit demands them (tight fit bores/journals, press or sliding thicknesses,
   critical stack datums, incoming stock gates); cover CNC-interpolated shapes
-  and routine geometry with **First article only** checks or a brief
-  process-held statement (`Not gauged, the program's interpolated path: …`)
-  paired with one registration check. Never demand 100% dimensional inspection
+  and routine geometry with **First article only** checks or one registration
+  check, without defensive `"Not gauged: …"` disclaimers on the printed sheet
+  (owner ruling 2026-12-11). Never demand 100% dimensional inspection
   of a 20-piece hobby lot (see rule T10 and rule T15).
 - Every `SHARP`, `NO BURR`, local edge-break override and surface-finish
   requirement on the drawing is carried into the traveler's cutting and

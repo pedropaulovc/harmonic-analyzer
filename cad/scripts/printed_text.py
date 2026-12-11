@@ -45,6 +45,35 @@ PROVENANCE = re.compile(
     re.IGNORECASE,
 )
 OWNER = re.compile(r"\bowners?\b", re.IGNORECASE)
+# What a traveler never prints because it belongs to the build graph,
+# repository files, inventory ownership, or internal drawing/audit echoes
+# (owner direction 2026-12-11): doit task names, config/source filenames,
+# ownership tags, raw shop-inventory record keys, release packaging paths,
+# defensive "Not gauged" disclaimers, CAM "posted" wording, and redundant
+# drawing/title-block label echoes.
+BUILD_METADATA = re.compile(
+    r"\b(?:cam|part|drawing|assembly|prechips|package|verify|check):[a-z0-9_:-]+"
+    r"|\b(?:plan\.toml|cam\.py|dodo\.py|standing\.toml|features\.toml)\b"
+    r"|\b(?:doit|prechips)\b"
+    r"|\(owned\)|,\s*owned\b|\bthe owned\b|\bnot owned\b"
+    r"|\b(?:cnc|gauges|tools|workholding|fixtures|machines|consumables)\.[a-z0-9_-]+\b"
+    r"|the drawing's MATERIAL|the part's (?:spec|record)"
+    r"|\brelease bundle\b"
+    r"|\bnot gauged\b"
+    r"|\bposted (?:for|at|with|in|from)\b"
+    r"|\(drawing:|the drawing's note \d|\(FINISH:",
+    re.IGNORECASE,
+)
+# Distributor catalog SKUs stay in TOML comments and shop-equipment purchase
+# records, never in printed tool descriptions or operations (Rule T1 allows
+# supplier/SKU in a plan's arriving `stock`/`material` when stock condition or
+# blank geometry depends on it, so VENDOR_SKU is checked by
+# test_traveler_printed_text.py outside plan stock/material fields).
+VENDOR_SKU = re.compile(
+    r"\b(?:McMaster(?:-Carr)?|OnlineMetals|MSC|Shars|LMS|LittleMachineShop)\s+[A-Z0-9-]*\d[A-Z0-9-]*\b"
+    r"|\bHaas(?: Tooling)?\s+\d{2}-\d{4}\b",
+    re.IGNORECASE,
+)
 # A fluid or lubricant the sheet does not name (owner 2026-11-30: every
 # traveler names the product, from cad/process/shop/fluids.toml by material
 # and operation; prechips prints it). The product names themselves pass:
@@ -92,6 +121,8 @@ STANDING_REPEATS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bmm\s*=\s*in\b|\bin\s*[×x]\s*25\.4\b"), "Units"),
     (re.compile(rf"{_HOMING_EVENT}(?:,\s*(?:or\s+)?{_HOMING_EVENT})*,?\s+or\s+{_HOMING_EVENT}"), "Home again only after"),
     (re.compile(r"\bradius short\b|\b3D probe(?: in)?, spindle off\b", re.I), "Zeroing"),
+    (re.compile(r"\(FluidNC,\s*CNCjs\)", re.I), "PM-30MV CNC mill (controller and sender)"),
+    (re.compile(r"\b(?:the|every) file starts with an `?M6`?", re.I), "Tool changes (M6 at the start of each file)"),
 )
 # A number the builder works out, inside a line to type, written in
 # parentheses after its word's letter (`G10 L20 P1 Z(the DRO Z + .0100)`):
@@ -212,7 +243,12 @@ def findings(sheet: str) -> list[str]:
     found = []
     for line in "".join(parser.text).splitlines():
         line = " ".join(html.unescape(line).split())
-        for pattern, what in ((PROVENANCE, "provenance"), (OWNER, "owner"), (VAGUE_FLUID, "unnamed fluid")):
+        for pattern, what in (
+            (PROVENANCE, "provenance"),
+            (OWNER, "owner"),
+            (VAGUE_FLUID, "unnamed fluid"),
+            (BUILD_METADATA, "build/repo metadata"),
+        ):
             if match := pattern.search(line):
                 found.append(f"{what} ({match[0]!r}): {line}")
         for pattern, row in STANDING_REPEATS:

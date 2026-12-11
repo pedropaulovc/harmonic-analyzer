@@ -195,6 +195,6 @@ sizing = "other"
 instruction = "Deburr: break the outside edges and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching the faced ends' flats."
 
 [[setups.operations]]
-instruction = "Pin-gauge the #10 hole, then wipe the spacer clean and apply a light coat of {{fluid.finish}} (FINISH: bright machined, oiled)."
+instruction = "Pin-gauge the #10 hole, then wipe the spacer clean and apply a light coat of {{fluid.finish}}."
 inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}: {{cad.bore_dia_min_in:.3dot}} pin enters, {{cad.bore_dia_max_in:.3dot}} does not."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]

@@ -255,9 +255,6 @@ probe_centring_in = 0.0005
 # height: Z0 (the seat's top) less the seat's radius and the ball's.
 probe_x_offset_y_mm = 1.778
 probe_x_touch_z_mm = -6.2787
-# Setup 5: the key over the seat, and S read as that less the key.
-s_min_in = 0.331
-s_max_in = 0.335
 
 [[tools]]
 id = "saw"
@@ -643,7 +640,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_witness_across_band_
 
 [[setups.operations]]
 instruction = "Mike the key's height K. Seat it in the keyseat by the fingers, chamfered edges down, against the end nearest the shoulder: it lies flat on the floor, no rock. Hold it there and mike over it and the seat's far side: R. S = R − K."
-inspection = "S {{process.s_min_in:.3dot}}–{{process.s_max_in:.3dot}}. The key rocks: the floor's corners ride its chamfers; scrap. S out of band: scrap; make another from Setup 1."
+inspection = "S {{cad.keyseat_s_min_in:.3dot}}–{{cad.keyseat_s_max_in:.3dot}}. The key rocks: the floor's corners ride its chamfers; scrap. S out of band: scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.keyseat_s_band_mm}}" }]
 
 [[setups.operations]]
