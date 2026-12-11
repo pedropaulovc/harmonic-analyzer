@@ -220,8 +220,11 @@ journal_pass_start_in = 1.8
 front_z_in = 1.7
 neck_dia_in = 0.1
 blade_width_in = 0.0625
-# Setup 6 (mill, shop workholding.vise-pm-6, fixtures.parallels-lms-6745):
-# one 1 in parallel on edge under land 1.
+# Setup 6 (mill, shop workholding.vise-pm-6, fixtures.parallels-lms-1232,
+# 1/8 in thick, 6 in long): one 1 in parallel on edge under land 1, centred
+# along the jaws' 6.25 in, so its left end stands 1/8 inside the jaws' left
+# side, 3/16 clear of the collar's tip-side face (the collar hangs below
+# land 1's underside, the parallel's top).
 parallel_height_mm = 25.4
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
@@ -799,7 +802,7 @@ uses = ["probe", "loupe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise. One 1 in parallel of the 1/8 thick set on edge, centred between the jaws; the shaft on it along the jaws, the journal to the LEFT, the collar outside the jaws' left side with its tip-side face 1/16 in from it (rule). The jaws grip land 1 along its whole length; tap it down onto the parallel while closing. Land 1's top stands {{process.jaw_top_over_land_mm:in.3dot}} under the jaw tops: the cutter works down between the jaw faces."
+holding = "The PM 6 in vise. One 1 in parallel (1/8 in thick, 6 in long) on edge, centred between the jaws and along them, its ends about 1/8 in inside the jaws' sides; the shaft on it along the jaws, the journal to the LEFT, the collar outside the jaws' left side with its tip-side face 1/16 in from it (rule), clear of the parallel's end. The jaws grip land 1 along its whole length; tap it down onto the parallel while closing. Land 1's top stands {{process.jaw_top_over_land_mm:in.3dot}} under the jaw tops: the cutter works down between the jaw faces."
 zero = { offset = "`G54`", x = "the collar's tip-side face, +X toward the tip", y = "the shaft's axis, +Y toward the fixed jaw", z = "land 1's top over the axis" }
 datum = "Program dt-cone-gear-shaft-01-keyseat (`cam:dt_cone_gear_shaft`). The file opens with `M6 T1`: the end mill goes in there."
 diagram = { file = "diagrams/keyseat.svg", alt = "dt-cone-gear-shaft-01-keyseat T1, to scale: from above, the shaft between the vise jaws, the collar outside their left side, the 1/16 end mill in the keyseat; from the front, the shaft on the 1 in parallel under the jaw tops." }

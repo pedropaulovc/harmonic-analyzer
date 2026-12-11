@@ -98,6 +98,10 @@ def test_the_recipes_program_passes_every_check_it_declares(ctx, tmp_path) -> No
         ("drill_peck_mm", 2.0, "over half the #30"),
         ("drill_projection_min_mm", 20.0, "drill_projection_min_mm"),
         ("parallel_thickness_mm", 9.525, "as wide as the bar"),
+        # A parallel longer than the jaws: the spacer on its end is not gripped.
+        ("parallel_length_mm", 165.1, "runs out past the jaws"),
+        # A spacer reaching back along the parallel onto the bar.
+        ("spacer_length_mm", 110.0, "runs into the bar"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:

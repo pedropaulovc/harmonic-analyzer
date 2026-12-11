@@ -261,6 +261,12 @@ def context(
     if overhang >= length:
         raise ValueError("the cutting end's overhang leaves nothing in the jaws")
     _agree(plan, "clamp_end_mm", overhang + p["vise_jaw_width_mm"])
+    # The spacer on the parallel's right end (its left end flush with the
+    # jaws' left face): inside the jaws, so they grip it, and clear of the bar.
+    if p["parallel_length_mm"] > p["vise_jaw_width_mm"]:
+        raise ValueError("the parallel runs out past the jaws: the spacer on its end is not gripped")
+    if p["parallel_length_mm"] - p["spacer_length_mm"] < length - overhang:
+        raise ValueError("the spacer on the parallel's right end runs into the bar")
 
     spot_dia = p["spot_dia_mm"]
     if not math.isclose(_cut(plan, "cross spot", "cutter_dia_mm"), spot_dia, abs_tol=1e-6):
@@ -349,8 +355,8 @@ def context(
         },
     ]
 
-    # Keep-outs: the jaws from the overhang on (to their tops), the 4 in
-    # parallel under the bar from the jaws' left face (to its top, the bar's
+    # Keep-outs: the jaws from the overhang on (to their tops), the parallel
+    # under the bar from the jaws' left face (to its top, the bar's
     # underside).
     jaw_x = (overhang, overhang + p["vise_jaw_width_mm"])
     parallel_x = (overhang, overhang + p["parallel_length_mm"])

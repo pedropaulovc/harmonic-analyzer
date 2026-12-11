@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" font-family="sans-serif" font-size="13">
-  <!-- Hand picture: to scale at 100 px/in. Top: from above (+X right, +Y up), the shaft between the PM 6 in vise's jaws (their full 6.25 in length, schematic depth), land 1 gripped along them, the collar just outside their left side, X0 the collar's tip-side face, Y0 the axis; the 1/16 end mill (Ø.0625) on the keyseat, travelling -X from past land 1's end. Bottom: from the front (looking +Y), the shaft on the 1 in parallel on edge (4 in long), the fixed jaw's top behind (dashed), .39 over land 1's top (Z0). -->
+  <!-- Hand picture: to scale at 100 px/in. Top: from above (+X right, +Y up), the shaft between the PM 6 in vise's jaws (their full 6.25 in length, schematic depth), land 1 gripped along them, the collar just outside their left side, X0 the collar's tip-side face, Y0 the axis; the 1/16 end mill (Ø.0625) on the keyseat, travelling -X from past land 1's end. Bottom: from the front (looking +Y), the shaft on the 1 in parallel on edge (6 in long, centred along the jaws, its left end 1/8 in inside them, 3/16 clear of the collar), the fixed jaw's top behind (dashed), .39 over land 1's top (Z0). -->
   <rect class="paper" x="0" y="0" width="760" height="500"/>
   <text class="title" x="20" y="22">Setup 6, dt-cone-gear-shaft-01-keyseat T1: each level from past land 1's end toward the collar (to scale)</text>
   <rect class="clamp" x="60" y="97.25" width="624.7" height="34"/>
@@ -18,7 +18,7 @@
   <circle class="leader-dot" cx="364" cy="153" r="2"/>
   <path class="part-kept" d="M54 338.75L41.5 338.75L41.5 348.12L-128.5 348.12L-128.5 391.88L41.5 391.88L41.5 401.25L54 401.25Z"/>
   <path class="part-kept" d="M54 351.25L545.3 351.25L545.3 357.5L577.9 357.5L577.9 382.5L545.3 382.5L545.3 388.75L54 388.75Z"/>
-  <rect class="fixture-support" x="84" y="388.75" width="400.0" height="100.0"/>
+  <rect class="fixture-support" x="72.35" y="388.75" width="600.0" height="100.0"/>
   <text class="label" x="104" y="448.75">1 in parallel on edge, under land 1</text>
   <path class="hidden" d="M60 311.8L684.7 311.8"/>
   <text class="label" x="360" y="305.8">jaw tops (behind, dashed), {{process.jaw_top_over_land_mm:in.3dot}} over Z0</text>

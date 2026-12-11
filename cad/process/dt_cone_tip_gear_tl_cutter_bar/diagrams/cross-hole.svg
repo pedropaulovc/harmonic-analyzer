@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the vise from the front (looking +Y): +X right, +Z up, the fixed jaw behind the bar; the moving jaw, in front, is not drawn. To scale at 100 px/in: the 3/8 bar (process.bar_dia_mm) on the 1 in x 4 in parallel on edge (process.riser_height_mm, process.parallel_length_mm), its left end flush with the jaws' left face, the 1 in spacer of the same bar on its right end (process.spacer_length_mm); the cutting end .75 past it (process.end_overhang_mm); the jaw tops process.jaw_top_over_bar_mm over Z0; the #30 drill (Ø3.2639 mm) at X .34 (cad.cross_hole_station_in), its point at Z process.drill_tip_mm, in air under the bar; the bar and the jaw run on to break lines. -->
-  <rect class="paper" x="0" y="0" width="760" height="400"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 400" width="890" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the vise from the front (looking +Y): +X right, +Z up, the fixed jaw behind the bar; the moving jaw, in front, is not drawn. To scale at 100 px/in: the 3/8 bar (process.bar_dia_mm) on the 1 in x 6 in parallel on edge (process.riser_height_mm, process.parallel_length_mm), its left end flush with the jaws' left face, the 1 in spacer of the same bar on its right end (process.spacer_length_mm), 5 to 6 in from the jaws' left face; the cutting end .75 past it (process.end_overhang_mm); the jaw drawn its whole 6.25 in (process.vise_jaw_width_mm), the parallel's right end 1/4 in short of its right side; the jaw tops process.jaw_top_over_bar_mm over Z0; the #30 drill (Ø3.2639 mm) at X .34 (cad.cross_hole_station_in), its point at Z process.drill_tip_mm, in air under the bar. -->
+  <rect class="paper" x="0" y="0" width="890" height="400"/>
   <text class="title" x="20" y="22">Setup 4, dt-cone-tip-gear-tl-cutter-bar-01-cross-hole T2: the #30 pecks the cross hole through, from the front (100 px/in)</text>
-  <path class="clamp" d="M245 130.55L745 130.55L742 154.42L745 178.29L742 202.16L745 226.03L742 249.89L745 273.76L742 297.63L745 321.5L245 307.5Z"/>
-  <rect class="fixture-support" x="245" y="207.5" width="400" height="100"/>
-  <rect class="part-rest" x="545" y="170" width="100" height="37.5"/>
-  <rect class="fixture-vise" x="245" y="307.5" width="500" height="14"/>
+  <path class="clamp" d="M245 130.55L870 130.55L870 307.5L245 307.5Z"/>
+  <rect class="fixture-support" x="245" y="207.5" width="600" height="100"/>
+  <rect class="part-rest" x="745" y="170" width="100" height="37.5"/>
+  <rect class="fixture-vise" x="245" y="307.5" width="625" height="14"/>
   <rect class="part-kept" x="170" y="170" width="250" height="37.5"/>
   <rect class="holes" x="197.57" y="170" width="12.85" height="37.5"/>
   <path class="cutter" d="M197.57 40L197.57 211.44L204 215.3L210.43 211.44L210.43 40Z"/>
@@ -18,13 +18,13 @@
   <text class="label" x="260" y="56">pecked through into air</text>
   <line class="leader" x1="260" y1="60" x2="210.43" y2="70"/>
   <circle class="leader-dot" cx="210.43" cy="70" r="2"/>
-  <text class="label" x="250" y="388">1 in x 4 in parallel on edge, left end flush with the jaws</text>
+  <text class="label" x="250" y="388">1 in x 6 in parallel on edge, left end flush with the jaws</text>
   <line class="leader" x1="250" y1="376" x2="365" y2="297.5"/>
   <circle class="leader-dot" cx="365" cy="297.5" r="2"/>
-  <text class="label" x="560" y="350">1 in spacer of the same bar,</text>
-  <text class="label" x="560" y="366">on the parallel's right end</text>
-  <line class="leader" x1="560" y1="338" x2="595" y2="200"/>
-  <circle class="leader-dot" cx="595" cy="200" r="2"/>
+  <text class="label" x="690" y="350">1 in spacer of the same bar,</text>
+  <text class="label" x="690" y="366">on the parallel's right end</text>
+  <line class="leader" x1="690" y1="338" x2="795" y2="200"/>
+  <circle class="leader-dot" cx="795" cy="200" r="2"/>
   <text class="label-on-clamp" x="470" y="148.55">fixed jaw (behind); the moving jaw,</text>
   <text class="label-on-clamp" x="470" y="162.55">in front, not drawn</text>
   <line class="dims" x1="170" y1="357.5" x2="245" y2="357.5"/>

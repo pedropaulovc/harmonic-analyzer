@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 110 px/in. Top: from above (+X right, +Y up), the arbor between the PM 6 in vise's jaws (their full 6.25 in length, schematic depth), its Ø.61 grip centred along them (2.28 in from their left side), X0 the thread end, Y0 the axis; the 1/4 end mill on the first of its three passes over the flat (X-1.690 to -1.290), the pass direction and the .16 stepover arrowed. Bottom: from the front (looking +Y), the arbor on the 1 in parallel on edge (4 in long, centred under the grip), the 1/4 end mill at Z+.067 over the grip, its end a shallow arc 8 % deep (about 12 % with its outline), drawn short to a break line (1.00 out of the collet), Z0 the seat's top; the fixed jaw's top behind, .2765 over Z0. -->
+  <!-- Hand picture, to scale at 110 px/in. Top: from above (+X right, +Y up), the arbor between the PM 6 in vise's jaws (their full 6.25 in length, schematic depth), its Ø.61 grip centred along them (2.28 in from their left side), X0 the thread end, Y0 the axis; the 1/4 end mill on the first of its three passes over the flat (X-1.690 to -1.290), the pass direction and the .16 stepover arrowed. Bottom: from the front (looking +Y), the arbor on the 1 in parallel on edge (6 in long, centred under the grip and along the jaws, its ends 1/8 in inside them), the 1/4 end mill at Z+.067 over the grip, its end a shallow arc 8 % deep (about 12 % with its outline), drawn short to a break line (1.00 out of the collet), Z0 the seat's top; the fixed jaw's top behind, .2765 over Z0. -->
   <rect class="paper" x="0" y="0" width="760" height="560"/>
   <text class="title" x="20" y="22">Setup 4, dt-cone-gear-tl-keyed-arbor-01-flat T1: the 1/4 end mill at the witness flat's plane (to scale, 110 px/in)</text>
   <rect class="clamp" x="21.51" y="78.45" width="687.28" height="33"/>
@@ -15,9 +15,9 @@
   <line class="datum" x1="600" y1="105.4" x2="600" y2="123"/>
   <path class="part-kept" d="M600 387.1L548.58 387.1L548.58 390.78L541.7 390.78L541.7 385.56L520.8 385.56L520.8 380.01L497.7 380.01L497.7 381.98L495.5 381.98L495.5 373.45L458.1 373.45L458.1 367.13L272.2 367.13L272.2 434.23L458.1 434.23L458.1 427.91L495.5 427.91L495.5 419.38L497.7 419.38L497.7 421.35L520.8 421.35L520.8 415.81L541.7 415.81L541.7 410.58L548.58 410.58L548.58 414.26L600 414.26Z"/>
   <rect class="part-removed" x="414.1" y="367.13" width="44" height="5.5"/>
-  <rect class="fixture-support" x="145.15" y="434.23" width="440" height="110"/>
-  <text class="label" x="593.15" y="474.23">1 in parallel on edge,</text>
-  <text class="label" x="593.15" y="490.23">under the grip</text>
+  <rect class="fixture-support" x="35.15" y="434.23" width="660" height="110"/>
+  <text class="label" x="50.15" y="474.23">1 in parallel on edge,</text>
+  <text class="label" x="50.15" y="490.23">under the grip</text>
   <path class="hidden" d="M21.51 349.58L708.79 349.58"/>
   <text class="label" x="27.51" y="343.58">fixed jaw's top (behind, dashed)</text>
   <path class="cutter" d="M414.1 312.63L414.1 370.43Q427.85 374.83 441.6 370.43L441.6 312.63L437.67 309.63L433.74 312.63L429.81 309.63L425.89 312.63L421.96 309.63L418.03 312.63L414.1 309.63Z"/>
