@@ -308,9 +308,12 @@ pin_go_in = 0.093
 # planned before, the parallel ended .45 right of F and the slug sat on a
 # second one against the moving jaw).
 # Pinned by the slug as well, the parallel no longer shows by sliding that
-# the shaft is down: the DTI on the pins, read before and after tightening,
-# shows a lift instead, to the shop's indicator row (dti_x0_mm). The 1.20
-# gap leaves the 3D probe room to touch F (its ball .2 right of F).
+# the shaft is down: the mean of the two pins' DTI readings, before and after
+# tightening, the spindle's Z untouched between them, shows a lift or a pitch
+# instead, to the shop's indicator row (dti_x0_mm). The pins stand 7.0 mm
+# either side of the axis, so a roll moves them equally up and down and
+# leaves their mean. The 1.20 gap leaves the 3D probe room to touch F (its
+# ball .2 right of F).
 slug_gap_in = 1.2
 parallel_end_in = 2.45
 riser_height_mm = 25.4
@@ -1307,23 +1310,23 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length
 instruction = "Load: the jaws' left face 3.55 in from F (on the outboard journal; calipers' depth rod). The parallel's right end then {{process.parallel_end_in:.2dot}} right of F; the slug on it, its journal's end {{process.slug_gap_in:.2dot}} right of F (rule), the same brass shim over its journal at the jaws. Hold the slug down on the parallel until the jaws are snug: its spigot end overhangs the parallel. That {{process.slug_gap_in:.2dot}} gap is the probe's room at F."
 
 [[setups.operations]]
-instruction = "Before tightening: the pins' line level. The .0930 plus pin in one drive-pin hole, the DTI in the spindle on its top beside the stub; read. Move the pin to the other hole and read there. Roll the shaft and read both again until the two readings agree. Write them."
+instruction = "Before tightening: the pins' line level. The .0930 plus pin in one drive-pin hole, the DTI in the spindle on its top beside the stub; read. Move the pin to the other hole and read there. Roll the shaft and read both again until the two readings agree. Write them and their mean. From here until the readings after tightening, move the spindle in X and Y only: its Z stays where it is."
 inspection = "The pin's top in the two holes within {{process.pin_level_dti_mm:.2f}} mm of each other (the line within 0.4°; the drawing's ±1°)."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_level_dti_mm}}"] }]
 
 [[setups.operations]]
-instruction = "If over {{process.pin_level_dti_mm:.2f}} mm: open the vise a little, roll the shaft to raise the low hole, close it and read both again."
+instruction = "If over {{process.pin_level_dti_mm:.2f}} mm: open the vise a little, holding the slug down on the parallel, roll the shaft to raise the low hole, close it and read both again; write the new readings and mean."
 
 [[setups.operations]]
-instruction = "Tighten the vise with a full firm pull of the handle, tapping the shaft and the slug down onto the parallel as it closes; read the pin in both holes again."
-inspection = "Still within {{process.pin_level_dti_mm:.2f}} mm of each other, and neither more than {{process.dti_x0_mm:.3f}} mm above its reading before tightening (the shaft not lifted off the parallel)."
+instruction = "Tighten the vise with a full firm pull of the handle, tapping the shaft and the slug down onto the parallel as it closes (the DTI moved clear in X and Y only, Z untouched); read the pin in both holes again."
+inspection = "Still within {{process.pin_level_dti_mm:.2f}} mm of each other, and their mean within {{process.dti_x0_mm:.3f}} mm of the mean before tightening, up or down (the shaft neither lifted nor pitched on the parallel)."
 gauge_checks = [
   { gauge = "dti", band_mm = [0.0, "{{process.pin_level_dti_mm}}"] },
   { gauge = "dti", band_mm = [0.0, "{{process.dti_x0_mm}}"] },
 ]
 
 [[setups.operations]]
-instruction = "If over {{process.pin_level_dti_mm:.2f}} mm after tightening, or a reading has risen more than {{process.dti_x0_mm:.3f}} mm: open the vise a little, tap the shaft down onto the parallel, roll it to raise the low hole, tighten fully and read both again."
+instruction = "If over {{process.pin_level_dti_mm:.2f}} mm after tightening, or the mean has moved more than {{process.dti_x0_mm:.3f}} mm: open the vise a little, holding the slug down on the parallel, tap the shaft down onto the parallel, roll it to raise the low hole, read both again and write the new readings and mean (Z untouched); then tighten fully as above and read both again."
 
 [[setups.operations]]
 instruction = "Take the .0930 plus pin out of the drive-pin hole."
