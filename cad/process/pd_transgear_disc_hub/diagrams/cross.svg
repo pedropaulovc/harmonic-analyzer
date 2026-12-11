@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- Setup 4, Op 300, 300 px to the inch, both views the axis at y 230 and Z0 (the step's top line) at y 149, the jaw tops at y 67.5; both views the same moment, the #1 centre drill at the end of its feed. Left: section at the hole, seen along +X, the moving jaw at the left: the step (r 81) on the inner top edges (x 156.5, 243.5) of two 1 in parallels against the jaws (faces x 119, 281), their tops at y 298.3 (the spacer S stands behind the step, the same Ø, hidden by it). Right: seen from the front, the moving jaw removed: the flange's front face on the jaws' left face at x 520, the spigot's end at x 458.8, X0 the flange's rear face at x 502, the hole at x 542.5, the step's end (the hub front face) at x 565; the fixed jaw broken out between x 600 and 620 (about 5 in of it not drawn), and the spacer S, the turned slug (Ops 60–70), the step's Ø, .30 long (90 px), at the jaws' right end. The drills' chucks and the parallels below y 380 are not drawn. Styles: prechips.palette. -->
+  <!-- Setup 4, Op 270, 300 px to the inch, both views the axis at y 230 and Z0 (the step's top line) at y 149, the jaw tops at y 67.5; both views the same moment, the #1 centre drill at the end of its feed. Left: section at the hole, seen along +X, the moving jaw at the left: the step (r 81) on the inner top edges (x 156.5, 243.5) of two 1 in parallels against the jaws (faces x 119, 281), their tops at y 298.3 (the spacer S stands behind the step, the same Ø, hidden by it). Right: seen from the front, the moving jaw removed: the flange's front face on the jaws' left face at x 520, the spigot's end at x 458.8, X0 the flange's rear face at x 502, the hole at x 542.5, the step's end (the hub front face) at x 565; the fixed jaw broken out between x 600 and 620 (about 5 in of it not drawn), and the spacer S, the turned slug (Ops 50–60), the step's Ø, .30 long (90 px), at the jaws' right end. The drills' chucks and the parallels below y 380 are not drawn. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 4, Op 300: the hub lying along the jaws on the step; the #1 centre drill spots the tap hole</text>
+  <text class="title" x="20" y="22">Setup 4, Op 270: the hub lying along the jaws on the step; the #1 centre drill spots the tap hole</text>
   <rect class="clamp" x="40" y="67.5" width="79" height="312.5"/>
   <rect class="clamp" x="281" y="67.5" width="79" height="312.5"/>
   <rect class="fixture-support" x="119" y="298.3" width="37.5" height="81.7"/>
@@ -34,7 +34,7 @@
   <text class="label" x="44" y="376">moving jaw</text>
   <text class="label" x="290" y="376">fixed jaw</text>
   <line class="leader" x1="690" y1="311" x2="680" y2="384"/>
-  <text class="label" x="560" y="396">spacer S (Ops 60–70), on</text>
+  <text class="label" x="560" y="396">spacer S (Ops 50–60), on</text>
   <text class="label" x="560" y="411">the parallels' right ends</text>
   <line class="arrow" x1="235" y1="45" x2="235" y2="85"/>
   <line class="arrow" x1="512" y1="45" x2="512" y2="85"/>

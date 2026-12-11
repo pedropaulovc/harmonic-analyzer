@@ -26,7 +26,7 @@
 #   with the sharp-nose tool (the root R.004 MAX), then centre, drill N and
 #   ream .3135 through by hand with the adjustable reamer set by micrometer:
 #   the bore, the flange's rear face and the spigot's end are cut in one
-#   chucking; Op 170 reads both faces' swing to the spindle and Op 180 the
+#   chucking; Op 150 reads both faces' swing to the spindle and Op 160 the
 #   bore's tilt to it, so together they read each face against the bore
 #   (datum A; #4372: the swing alone never saw the bore). Nothing ties the bore to the step across chuckings (the
 #   sheet's only frames are to datum A, made here), so the step is not
@@ -133,7 +133,7 @@ standing = true
 title = "This job"
 rows = [
   ["Fixture to make", "Setup 3's flange mandrel, 1/2 in 1018 CF round, O.D. as bought: foot {{process.mandrel_body_mm:in.3dot}} ±.005 from the seat; pilot {{process.mandrel_pilot_length_mm:in.3dot}} long, finished after Setup 2 until the hub's bore slides on by hand, no shake (about Ø.3135); tapped #8-32 .65 deep. Clamp: #8-32 × 5/8 socket head cap screw, brass #10 washer Ø{{process.clamp_washer_od_mm:in.3dot}} O.D."],
-  ["Gauge", "The MHA-PD-06 disc, its bore reamed, tries the spigot (Op 110); a #0-80 screw tries the set-screw tap."],
+  ["Gauge", "The MHA-PD-06 disc, its bore reamed, tries the spigot (Op 90); a #0-80 screw tries the set-screw tap."],
 ]
 
 [cad]
@@ -146,7 +146,7 @@ quantity = 1
 bar_dia_in = 1.125
 # Setup 1: .02 faced, the hub's .374 parted length and its kerf.
 bar_use_in = 0.47
-# Setup 1, Ops 60-70: the spacer S, turned to the step's Ø at Op 30's
+# Setup 1, Ops 50-60: the spacer S, turned to the step's Ø at Op 30's
 # cross-slide reading and parted spacer_length_in long; its facing, length
 # and kerf. Setup 4 balances the vise with it (prechips vise_hold balance
 # "spacer": a block of the part's thickness across the jaws at their other
@@ -186,7 +186,7 @@ length_target_in = 0.354
 # finishes it and the flange's rear face.
 spigot_rough_dia_in = 0.49
 spigot_rough_length_in = 0.14
-# The spigot's finish (Op 110): the sharp-nose tool's nose R.003-.004 (the
+# The spigot's finish (Op 90): the sharp-nose tool's nose R.003-.004 (the
 # root's R.004 MAX), turned at the lathe's finest longitudinal power feed,
 # .0025 in/rev (the maker's page: longitudinal feeds .0025-.012 IPR, cross
 # feeds .001-.0056 IPR). Its cusp is f^2/(8r): at R.003, .0025^2/.024 =
@@ -203,7 +203,7 @@ spigot_rough_length_in = 0.14
 # tried and its shake S read, and the last cut takes half of (the aimed
 # shake, the middle of the clearance, less S), then a spring pass at the
 # same setting. The flange's rear face takes the .001 in/rev cross feed: its
-# cusp .00004. Op 110 faces it at Z-F, F = T (Op 80's miked
+# cusp .00004. Op 90 faces it at Z-F, F = T (Op 70's miked
 # flange-front-face to spigot-end length) less the flange's .060: the
 # flange's need, an in-process target the drawing does not print. T is the
 # overall .353-.355 less the Op 30 shoulder .148-.152, .201-.207, so F runs
@@ -215,7 +215,7 @@ spigot_aim_shake_in = 0.004
 # Setup 2 drills through from the spigot end: the quill reading past the
 # hub front face (inside the chuck's bore).
 drill_run_in = 0.75
-# The bore's hand ream (Op 150). The N drill (.302) leaves .0115 on the
+# The bore's hand ream (Op 130). The N drill (.302) leaves .0115 on the
 # diameter; a hand reamer takes .003-.005 at .250 and .004-.008 at .500
 # (Yankee Reamer, "Drilling the Right Diameter Before Reaming"), and no
 # owned drill lies between N and 5/16 (the 115-piece index), so the
@@ -260,8 +260,8 @@ flange_jaw_top_mm = -6.1087
 # the owned pack of hardware.ch-rocker-arm-tl-vn-oblique-bracket-screw), its
 # head Ø.270 x .164 at most and its major .164 (ASME B18.3, #8), through one
 # brass #10 washer, .200 x .438 (McMaster 92916A480, from the owned pack of
-# hardware.mg-vn-wheel-axle-back-washer), read at most 1/16 thick on the calipers in Op 200
-# (its thickness is not on record). Pushed aside on the screw the washer
+# hardware.mg-vn-wheel-axle-back-washer), at most 1/16 thick (ASME #10 brass
+# washer is .032-.049 thick). Pushed aside on the screw the washer
 # reaches .237 from the axis, inside the #2 centre drill's body at the holes
 # (.256), and bears on the spigot's end outside the largest bore; the head's
 # top stands at most flange_clamp_top_mm above Z0. Moves between holes run
@@ -458,8 +458,8 @@ title = "Bar: turn the flange and the step, part off long"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule); drawn out to it again in Op 60 for the spacer S."
-zero = { offset = "Carriage DRO", z = "the bar end faced in Op 10, the hub's front face; in Ops 60–70, the bar's new end faced in Op 60" }
+holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule); drawn out to it again in Op 50 for the spacer S."
+zero = { offset = "Carriage DRO", z = "the bar end faced in Op 10, the hub's front face; in Ops 50–60, the bar's new end faced in Op 50" }
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1-1/8 in bar in the 3-jaw, its end out; the AR facing it (hatched, the skim it takes) to Z0, the hub front face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 28.575, stock_diameter_mm = 28.575, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.step_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -20.32 }
@@ -489,7 +489,7 @@ turning_cuts = [
   { name = "Flange rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -16.764, kept_start_z_mm = -3.81, kept_end_z_mm = -5.334, start_diameter_mm = 28.575, end_diameter_mm = 21.59, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 21.59 },
   { name = "Flange finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -16.764, kept_start_z_mm = -3.81, kept_end_z_mm = -5.334, start_diameter_mm = 21.59, end_diameter_mm = "{{cad.flange_dia_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.flange_dia_least_mm}}" },
 ]
-inspection = "Flange Ø{{cad.flange_dia_min_in:.3dot}}–{{cad.flange_dia_max_in:.3dot}}, calipers."
+inspection = "Flange Ø{{cad.flange_dia_min_in:.3dot}}–{{cad.flange_dia_max_in:.3dot}}, calipers. Over: another finish pass. Under: part off as scrap and restart at Op 10."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flange_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -506,12 +506,8 @@ turning_cuts = [
   { name = "Step rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -3.81, kept_start_z_mm = 0.0, kept_end_z_mm = -3.81, start_diameter_mm = "{{cad.flange_dia_mm}}", end_diameter_mm = 13.97, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.97 },
   { name = "Step finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -3.81, kept_start_z_mm = 0.0, kept_end_z_mm = -3.81, start_diameter_mm = 13.97, end_diameter_mm = "{{cad.step_dia_mm}}", max_radial_doc_mm = 0.127, feed_mm_rev = 0.1016, minimum_diameter_mm = 13.462 },
 ]
-inspection = "Step Ø{{cad.step_dia_min_in:.3dot}}–{{cad.step_dia_max_in:.3dot}}, calipers; the shoulder (an in-process target) at {{process.flange_front_z_mm:in.3dot}} ±.002 from Z0, the AR touched on it reading the DRO: Op 110 then faces the flange to size with the spigot in its band."
+inspection = "Step Ø{{cad.step_dia_min_in:.3dot}}–{{cad.step_dia_max_in:.3dot}} (calipers); shoulder {{process.flange_front_z_mm:in.3dot}} ±.002 (DRO, for Op 90). Over Ø or short Z: finish cut; under Ø or past Z: part off as scrap and restart at Op 10."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_dia_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If a diameter is over its band in Ops 20–30: another finish pass, the calipers again; if a shoulder is short: face on to its Z; then Op 50. If a diameter is under its band, or a shoulder past its Z by more than its band: part the turned length off as scrap and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -547,7 +543,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Set the blade on the new end as Op 50. Part off with its tailstock-side face at Z-{{process.spacer_length_in:.2dot}}: the spacer S. Break its edges with a file; tag it with the hub for Setup 4."
+instruction = "Set the blade on the new end as Op 40. Part off with its tailstock-side face at Z-{{process.spacer_length_in:.2dot}}: the spacer S. Break its edges with a file; tag it with the hub for Setup 4."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
@@ -559,8 +555,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim on the step, the flange's front face pushed flat against the jaw fronts while tightening (the step all in the jaws); the parted end {{process.regrip_out_mm:in.3dot}} in out."
-zero = { offset = "Carriage DRO", z = "the spigot's end, faced in Op 80 to {{process.length_target_in:.3dot}} from the hub front face" }
-datum = "Z0 is preset from the length miked in Op 80."
+zero = { offset = "Carriage DRO", z = "the spigot's end, faced in Op 70 to {{process.length_target_in:.3dot}} from the hub front face" }
+datum = "Z0 is preset from the length miked in Op 70."
 diagram = { file = "diagrams/regrip.svg", alt = "To scale: the hub turned round, its step in the jaws over the shim wrap, the flange's front face on the jaw fronts; the AR facing the parted end (hatched, the skim) to Z0, the spigot's end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.step_dia_mm}}", stock_diameter_mm = "{{cad.flange_dia_mm}}", stickout_mm = "{{process.regrip_out_mm}}", minimum_diameter_mm = "{{cad.spigot_dia_ref_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -5.6896 }
@@ -575,12 +571,8 @@ instruction = "Mike the hub across the rims, clear of the parting pip: L0, hub f
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.flange_dia_mm}}"
-inspection = "Overall (T plus L0 less T0) {{cad.spigot_end_length_min_in:.3dot}}–{{cad.spigot_end_length_max_in:.3dot}}, micrometer."
+inspection = "Overall (T + L0 − T0) {{cad.spigot_end_length_min_in:.3dot}}–{{cad.spigot_end_length_max_in:.3dot}}, micrometer. Over: touch AR on end, set Z to excess, skim to Z0, re-mike T. Under: scrap and remake from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.spigot_end_length_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If the overall is over {{cad.spigot_end_length_max_in:.3dot}} in Op 80: spindle running, touch the AR lightly on the spigot end's rim; set DRO Z to the excess (the Op 80 overall less {{process.length_target_in:.3dot}}); face in light skims to Z0; mike T again, then Op 100. If it is under {{cad.spigot_end_length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -588,7 +580,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough the spigot from Z0 back to Z-{{process.spigot_rough_length_in:.3dot}} by the DRO, .030 cuts per side, to Ø{{process.spigot_rough_dia_in:.3dot}}: the sharp-nose tool finishes it and the flange's face in Op 110."
+instruction = "Rough the spigot from Z0 back to Z-{{process.spigot_rough_length_in:.3dot}} by the DRO, .030 cuts per side, to Ø{{process.spigot_rough_dia_in:.3dot}}: the sharp-nose tool finishes it and the flange's face in Op 90."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = 12.446
@@ -602,7 +594,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Write F = T (Op 80) less {{cad.flange_front_face_thickness_mm:in.3dot}}, the flange's thickness. Sharp-nose tool, on centre: turn the spigot from Z0 to Z-F at the .0025 in/rev power feed to Ø{{process.spigot_first_dia_in:.3dot}}, miked. Spindle stopped, try the reamed MHA-PD-06 disc on it and read its shake S as in the Check (too tight or loose: the next op). Then face the flange's rear face out to the rim at Z-F by the cross-slide handwheel, a slow steady skim, the root left sharp (R{{cad.spigot_root_radius_max_mm:in.3dot}} MAX)."
+instruction = "Write F = T (Op 70) less {{cad.flange_front_face_thickness_mm:in.3dot}}, the flange's thickness. Sharp-nose tool, on centre: turn the spigot from Z0 to Z-F at the .0025 in/rev power feed to Ø{{process.spigot_first_dia_in:.3dot}}, miked. Spindle stopped, try the reamed MHA-PD-06 disc on it and read its shake S as in the Check (too tight or loose: the next op). Then face the flange's rear face out to the rim at Z-F by the cross-slide handwheel, a slow steady skim, the root left sharp (R{{cad.spigot_root_radius_max_mm:in.3dot}} MAX)."
 settings = "lathe-sharp-nose-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_ref_mm}}"
@@ -614,7 +606,7 @@ gauge_checks = [{ gauge = "dti", band_mm = "{{cad.spigot_diametral_clearance_ban
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the disc does not go on in Op 110: feed in .0005 (.001 off the diameter), a spring pass, try again. If its shake S is under {{cad.spigot_diametral_clearance_min_in:.3dot}}: feed in half of ({{process.spigot_aim_shake_in:.3dot}} less S), a spring pass, try again. Once S reads in its band, finish Op 110: face the flange's rear face at Z-F. The face short of Z-{{cad.spigot_length_min_in:.3dot}} or the flange over {{cad.flange_front_face_thickness_max_in:.3dot}}: face on until the calipers give the flange as {{cad.flange_front_face_thickness_mm:in.3dot}}, never past Z-{{cad.spigot_length_max_in:.3dot}}; then Op 130. The shake over {{cad.spigot_diametral_clearance_max_in:.3dot}}, the face past Z-{{cad.spigot_length_max_in:.3dot}}, the flange under {{cad.flange_front_face_thickness_min_in:.3dot}}, or still over {{cad.flange_front_face_thickness_max_in:.3dot}} with the face at Z-{{cad.spigot_length_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "If the disc does not go on in Op 90: feed in .0005 (.001 off the diameter), a spring pass, try again. If its shake S is under {{cad.spigot_diametral_clearance_min_in:.3dot}}: feed in half of ({{process.spigot_aim_shake_in:.3dot}} less S), a spring pass, try again. Once S reads in its band, finish Op 90: face the flange's rear face at Z-F. The face short of Z-{{cad.spigot_length_min_in:.3dot}} or the flange over {{cad.flange_front_face_thickness_max_in:.3dot}}: face on until the calipers give the flange as {{cad.flange_front_face_thickness_mm:in.3dot}}, never past Z-{{cad.spigot_length_max_in:.3dot}}; then Op 110. The shake over {{cad.spigot_diametral_clearance_max_in:.3dot}}, the face past Z-{{cad.spigot_length_max_in:.3dot}}, the flange under {{cad.flange_front_face_thickness_min_in:.3dot}}, or still over {{cad.flange_front_face_thickness_max_in:.3dot}} with the face at Z-{{cad.spigot_length_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -632,7 +624,7 @@ speed_kind = "spindle"
 tool = "drill-n"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Feed the N drill in until its lips touch the spot's rim; zero the tailstock quill scale. Drill through in one steady feed until it reads {{process.drill_run_in:.2dot}} (the hole is under two diameters deep; brass clears its chips): the point breaks out of the hub front face inside the jaws; ease off as it does. It leaves the reamer about .006 a side, taken in two settings in Op 150."
+instruction = "Feed the N drill in until its lips touch the spot's rim; zero the tailstock quill scale. Drill through in one steady feed until it reads {{process.drill_run_in:.2dot}} (the hole is under two diameters deep; brass clears its chips): the point breaks out of the hub front face inside the jaws; ease off as it does. It leaves the reamer about .006 a side, taken in two settings in Op 130."
 diagram = { file = "diagrams/regrip-drill.svg", alt = "To scale: the hub in the jaws as Holding, the spigot turned; the N drill fed from the tailstock at the end of its feed, its point out of the hub front face; hatched, the hole it cuts." }
 settings = "lathe-drill-n-c360"
 cut_diameter_mm = 7.6708
@@ -646,7 +638,7 @@ speed_kind = "other"
 tool = "reamers-adjustable-lms-5948"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped. Set the reamer to {{process.ream_first_set_in:.3dot}} by the micrometer over two opposite blades; its centre on the tailstock centre, a tap wrench on its square, turn it clockwise only, winding the tailstock in to keep the centre seated, until the blades' back ends reach the spigot's end; draw it out still turning clockwise. Set it to {{process.ream_second_set_in:.4dot}}; ream again. Leave it set: Op 380 uses it."
+instruction = "Spindle stopped. Set the reamer to {{process.ream_first_set_in:.3dot}} by the micrometer over two opposite blades; its centre on the tailstock centre, a tap wrench on its square, turn it clockwise only, winding the tailstock in to keep the centre seated, until the blades' back ends reach the spigot's end; draw it out still turning clockwise. Set it to {{process.ream_second_set_in:.4dot}}; ream again. Leave it set: Op 330 uses it."
 feed = "by hand, T-handle tap wrench"
 diagram = { file = "diagrams/regrip-ream.svg", alt = "To scale across: the hub in the jaws as Holding, the bore drilled N; the adjustable reamer through it from the tailstock, turned by hand, spindle stopped." }
 inspection = "From the spigot's end, the Class ZZ .3135 plus GO passes through, the set's .314 minus NO-GO does not enter: bore Ø{{cad.bore_dia_min_in:.4dot}} to under {{cad.bore_dia_max_in:.4dot}}. Without the GO in hand, stop here: the bore cannot be accepted."
@@ -654,7 +646,7 @@ gauge_checks = [{ gauge = "zz-pins-3135-3140", band_mm = "{{cad.bore_dia_band_mm
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the GO is refused in Op 150: still chucked, spindle stopped, open the reamer {{process.ream_open_step_in:.4dot}} by the micrometer, ream the bore again as Op 150 and try both pins; refused again, repeat; then Op 170. If the NO-GO enters the bore: scrapped, not reworked; make another from Setup 1."
+instruction = "If the GO is refused in Op 130: still chucked, spindle stopped, open the reamer {{process.ream_open_step_in:.4dot}} by the micrometer, ream the bore again as Op 130 and try both pins; refused again, repeat; then Op 150. If the NO-GO enters the bore: scrapped, not reworked; make another from Setup 1."
 
 # Square to the bore (#4372): the faces are read against the spindle (Op
 # 170) and the bore's tilt against it (Op 180), the 180° way: the DRO and
@@ -690,10 +682,10 @@ uses = ["probe", "mandrel"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw; the flange mandrel standing on both, gripped across its Ø{{process.mandrel_dia_mm:in.3dot}} body, centred along the jaws. Wipe the body and the jaw faces dry; tap it down onto both while closing the vise, then close it with a full firm pull of the handle and check both parallels are pinned: neither slides under a finger. Op 190 sweeps its pilot with the hub off. Then the hub upright, the spigot up: its bore down over the pilot, its front face on the mandrel's seat; a brass #10 washer, Ø{{process.clamp_washer_od_mm:in.3dot}} O.D., on the spigot's end and the #8-32 × 5/8 socket head cap screw through it into the pilot, snugged with the 9/64 hex key's short arm. The jaw tops stand at Z{{process.flange_jaw_top_mm:in.4dot}}, under the hub's front face; the flange is in the air above them."
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw; the flange mandrel standing on both, gripped across its Ø{{process.mandrel_dia_mm:in.3dot}} body, centred along the jaws. Wipe the body and the jaw faces dry; tap it down onto both while closing the vise, then close it with a full firm pull of the handle and check both parallels are pinned: neither slides under a finger. Op 170 sweeps its pilot with the hub off. Then the hub upright, the spigot up: its bore down over the pilot, its front face on the mandrel's seat; a brass #10 washer, Ø{{process.clamp_washer_od_mm:in.3dot}} O.D., on the spigot's end and the #8-32 × 5/8 socket head cap screw through it into the pilot, snugged with the 9/64 hex key's short arm. The jaw tops stand at Z{{process.flange_jaw_top_mm:in.4dot}}, under the hub's front face; the flange is in the air above them."
 zero = { offset = "`G54`", x = "the mandrel's pilot (the bore's axis)", y = "the mandrel's pilot (the bore's axis)", z = "the flange's rear face" }
-datum = "Program pd-transgear-disc-hub-01-flange-holes (`cam:pd_transgear_disc_hub`). The pilot is swept with the DTI before the hub goes on. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. The hub disturbed before any cut: seat it again, snug the screw and repeat Op 200; the mandrel disturbed: repeat Ops 190–200. The hub disturbed once a hole is spotted: seat it again, ease the screw and turn the hub on the pilot until the centre drill's point, jogged to X{{cad.flange_hole_1_x_mm:in.4dot}} Y0 and lowered, centres in the first hole's spot; snug the screw, repeat Op 200 and run the file again."
-diagram = { file = "diagrams/flange.svg", alt = "Op 210, to scale: the hub upright on the flange mandrel in the vise, the mandrel on the 1 in parallels, gripped across its body, its pilot in the bore and its seat under the hub's front face just above the jaw tops; an #8-32 screw and a brass washer clamp the spigot's end down; the #2 centre drill spotting a hole's station on the Ø.70 circle." }
+datum = "Program pd-transgear-disc-hub-01-flange-holes (`cam:pd_transgear_disc_hub`). The pilot is swept with the DTI before the hub goes on. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. The hub disturbed before any cut: seat it again, snug the screw and repeat Op 180; the mandrel disturbed: repeat Ops 170–180. The hub disturbed once a hole is spotted: seat it again, ease the screw and turn the hub on the pilot until the centre drill's point, jogged to X{{cad.flange_hole_1_x_mm:in.4dot}} Y0 and lowered, centres in the first hole's spot; snug the screw, repeat Op 180 and run the file again."
+diagram = { file = "diagrams/flange.svg", alt = "Op 190, to scale: the hub upright on the flange mandrel in the vise, the mandrel on the 1 in parallels, gripped across its body, its pilot in the bore and its seat under the hub's front face just above the jaw tops; an #8-32 screw and a brass washer clamp the spigot's end down; the #2 centre drill spotting a hole's station on the Ø.70 circle." }
 envelope = { x_span_mm = ["{{cad.flange_dia_mm}}", 6.35], y_span_mm = ["{{cad.flange_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.mandrel_body_mm}}", "{{process.flange_rear_from_front_mm}}", "{{process.flange_clamp_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.mandrel_body_mm}}", "{{process.flange_rear_from_front_mm}}", "{{process.flange_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_51_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.flange_tool_out_min_mm}}"] }
 # The jaws bear flat on the mandrel's as-bought round body (rule T22: no
 # rod on a round), gripped 19.5 mm of its 20.32 mm body; Holding wipes it
@@ -715,10 +707,8 @@ inspection = "The hub's bore slides on the pilot by hand with no shake you can f
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Load the hub on the mandrel as Holding. `G54` Z0: the flange's rear face, the 3D probe at X0 Y.3150, clear of the spigot, the washer and the holes."
-instruction_detailed = "The calipers on the washer before it goes on. 3D probe in (console `M6 T99`), Z clear of the work and the screw's head; MDI `G0 X0 Y.3150`, ball over the flange's rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck."
-inspection = "Washer {{process.clamp_washer_max_mm:in.3dot}} or under thick and Ø{{process.clamp_washer_od_mm:in.3dot}} or under across, calipers: the moves between holes clear the screw's head over it, and the #2 centre drill's body clears its rim. Thicker or larger: take another from the pack."
-gauge_checks = [{ gauge = "calipers", band_mm = [0.0, "{{process.clamp_washer_max_mm}}"] }, { gauge = "calipers", band_mm = [0.0, "{{process.clamp_washer_od_mm}}"] }]
+instruction = "Load the hub on the mandrel as Holding (brass #10 washer and #8-32 screw). `G54` Z0: the flange's rear face, the 3D probe at X0 Y.3150, clear of the spigot, the washer and the holes."
+instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work and the screw's head; MDI `G0 X0 Y.3150`, ball over the flange's rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -737,7 +727,7 @@ tool = "drill-51"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Same file, `M6 T2` (#51, at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck): the three holes through the flange, the full diameter {{process.flange_drill_past_mm:in.3dot}} past its front face into the air over the jaw tops, one feed each; set 2800."
-diagram = { file = "diagrams/flange-drill.svg", alt = "Op 220, to scale: the hub on the flange mandrel as Holding; the #51 at the end of its feed through the flange, its full diameter past the flange's front face into the air over the jaw tops." }
+diagram = { file = "diagrams/flange-drill.svg", alt = "Op 200, to scale: the hub on the flange mandrel as Holding; the #51 at the end of its feed through the flange, its full diameter past the flange's front face into the air over the jaw tops." }
 settings = "pd-hub-drill-51-c360"
 hole_depth_mm = 1.924
 peck = "none"
@@ -748,8 +738,8 @@ inspection = "Holes Ø{{cad.flange_hole_1_dia_min_in:.3dot}}–{{cad.flange_hole
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.flange_hole_1_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If the .067 pin does not enter a hole in Op 220: run the #51 through that hole again, then gauge it again as Op 220; passing, Setup 4. If the .071 pin enters one: scrapped (the #51 drill is worn or bent); make another from Setup 1 with a new #51."
-instruction_detailed = "If the .067 pin does not enter a hole in Op 220: the #51 still in the chuck; MDI `G0 Z{{process.flange_clear_mm:in.4dot}}` (over the clamp screw's head), then `G0` to that hole's X Y (X{{cad.flange_hole_1_x_mm:in.4dot}} Y0; X{{cad.flange_hole_2_x_mm:in.4dot}} Y{{cad.flange_hole_2_y_mm:in.4dot}}; X{{cad.flange_hole_3_x_mm:in.4dot}} Y{{cad.flange_hole_3_y_mm:in.4dot}}), `G0 Z.0394`; spindle on at its switch, set 2800, hands clear; `G1 Z{{process.flange_drill_tip_mm:in.4dot}} F2.8`, `G0 Z{{process.flange_clear_mm:in.4dot}}`; as the Spindle row, gauge it again as Op 220; passing, Setup 4. If the .071 pin enters one: scrapped; make another from Setup 1 with a new #51."
+instruction = "If the .067 pin does not enter a hole in Op 200: run the #51 through that hole again, then gauge it again as Op 200; passing, Setup 4. If the .071 pin enters one: scrapped (the #51 drill is worn or bent); make another from Setup 1 with a new #51."
+instruction_detailed = "If the .067 pin does not enter a hole in Op 200: the #51 still in the chuck; MDI `G0 Z{{process.flange_clear_mm:in.4dot}}` (over the clamp screw's head), then `G0` to that hole's X Y (X{{cad.flange_hole_1_x_mm:in.4dot}} Y0; X{{cad.flange_hole_2_x_mm:in.4dot}} Y{{cad.flange_hole_2_y_mm:in.4dot}}; X{{cad.flange_hole_3_x_mm:in.4dot}} Y{{cad.flange_hole_3_y_mm:in.4dot}}), `G0 Z.0394`; spindle on at its switch, set 2800, hands clear; `G1 Z{{process.flange_drill_tip_mm:in.4dot}} F2.8`, `G0 Z{{process.flange_clear_mm:in.4dot}}`; as the Spindle row, gauge it again as Op 200; passing, Setup 4. If the .071 pin enters one: scrapped; make another from Setup 1 with a new #51."
 
 [[setups]]
 machine_kind = "other"
@@ -758,32 +748,29 @@ uses = ["pins", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw, their left ends flush with the jaws' left face (a rule across both). The hub lying along the jaws, its step on the parallels' inner top edges, gripped across the step; the flange's front face against the jaws' left face, the flange and the spigot out past it. The spacer S (Ops 60–70) across the jaws on the parallels at their right ends, so the moving jaw closes square. Wipe the step and the jaw faces dry before loading."
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw, their left ends flush with the jaws' left face (a rule across both). The hub lying along the jaws, its step on the parallels' inner top edges, gripped across the step; the flange's front face against the jaws' left face, the flange and the spigot out past it. The spacer S (Ops 50–60) across the jaws on the parallels at their right ends, so the moving jaw closes square. Wipe the step and the jaw faces dry before loading."
 zero = { offset = "`G54`", x = "the flange's rear face, +X along the hub", y = "the axis", z = "the step's top line" }
 datum = "Programs pd-transgear-disc-hub-02-set-screw and pd-transgear-disc-hub-03-set-screw-tap. The hole at X{{cad.set_screw_tap_station_mm:in.4dot}} Y0, 90° from one flange hole and 30° from the next. The jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0; moves between cuts run above them."
-diagram = { file = "diagrams/cross.svg", alt = "Op 300, pd-transgear-disc-hub-02-set-screw T3, to scale: a section at the hole seen from the jaws' left ends, the fixed jaw at the right: the hub's step on the inner top edges of two 1 in parallels, the tap's side up; the #1 centre drill spotting the step's top line. Beside it, from the front with the moving jaw removed, the same moment: the flange's front face on the jaws' left face, X0 the flange's rear face, the centre drill .135 right of it; past a break in the fixed jaw, the spacer S on the parallels' right ends." }
+diagram = { file = "diagrams/cross.svg", alt = "Op 270, pd-transgear-disc-hub-02-set-screw T3, to scale: a section at the hole seen from the jaws' left ends, the fixed jaw at the right: the hub's step on the inner top edges of two 1 in parallels, the tap's side up; the #1 centre drill spotting the step's top line. Beside it, from the front with the moving jaw removed, the same moment: the flange's front face on the jaws' left face, X0 the flange's rear face, the centre drill .135 right of it; past a break in the fixed jaw, the spacer S on the parallels' right ends." }
 envelope = { x_span_mm = ["{{cad.spigot_end_length_mm}}", 12.7], y_span_mm = ["{{cad.flange_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_axis_height_mm}}", "{{process.step_radius_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_axis_height_mm}}", "{{process.step_radius_mm}}", "{{process.tap_drill_tip_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.tap_tool_out_min_mm}}"] }
 # The jaws bear flat on the turned step (rule T22: a rod only on an
 # unfinished face where squareness matters). The step lies wholly in the
 # jaws, its top line under the jaw tops, so no lower parallel grips more;
 # against a round slipping under drill and tap torque at a light snug
-# (traveler review campaign, 2026-11-30) Op 280 closes the vise with a
+# (traveler review campaign, 2026-11-30) Op 250 closes the vise with a
 # full pull once oriented, on faces wiped dry in Holding.
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.step_dia_mm}}", along_jaws_mm = "{{cad.spigot_end_length_mm}}", part_height_mm = "{{cad.step_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.cross_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.spigot_end_length_mm}}"], clamp_mm = ["{{process.cross_overhang_mm}}", "{{cad.spigot_end_length_mm}}"], section_mm = { diameter = "{{cad.spigot_dia_ref_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Read the step across its O.D. with the calipers as D and write it here. Load the hub as Holding, the spacer S (Ops 60–70) on the parallels at their right ends, across the jaws. Tap the hub down onto the parallels while snugging the vise; Ops 250–280 orient it."
+instruction = "Read the step across its O.D. with the calipers as D and write it here. Load the hub as Holding, the spacer S (Ops 50–60) on the parallels at their right ends, across the jaws. Tap the hub down onto the parallels while snugging the vise; Ops 230–250 orient it."
 
 [[setups.operations]]
 instruction = "`G54` Y0: the axis, half of D from the fixed jaw, the 3D probe."
 instruction_detailed = "3D probe in (console `M6 T99`), on the fixed jaw's face right of the hub, its ball's centre about .20 below the jaw top, touched toward +Y: `G10 L20 P1 Y<half of D − .0571>` (half of D − probe radius .0571); for D .5400, `G10 L20 P1 Y.2129` (half of D .2700 − probe radius .0571)."
 
 [[setups.operations]]
-instruction = "Orient: the largest pin of the set that enters it in the flange hole 30° off the top on the moving-jaw side, about 1 in out past the spigot's end, resting in the hole (do not lift it). Past the spigot's end, the pin's middle on Y with the 3D probe, its −Y side first (Reading a size, a pin's middle; Y0 kept)."
-
-[[setups.operations]]
-instruction = "If the middle is more than {{process.orient_band_mm:in.4dot}} from Y{{process.orient_pin_y_mm:in.4dot}}: loosen, turn the hub a touch by the pin ({{process.orient_band_mm:in.4dot}} of pin movement is 1° of turn), snug, and repeat Op 260."
+instruction = "Orient: put the largest set pin that enters into the flange hole 30° off the top on the moving-jaw side (~1 in past spigot, resting in hole). Probe the pin's middle on Y past the spigot (−Y side first; Y0 kept). If off Y{{process.orient_pin_y_mm:in.4dot}} by more than {{process.orient_band_mm:in.4dot}}: loosen, turn hub slightly ({{process.orient_band_mm:in.4dot}} = 1°), snug, and re-probe."
 
 [[setups.operations]]
 instruction = "Middle inside: close the vise with a full firm pull of the handle and check both parallels are pinned, neither sliding under a finger; the pin's middle once more, then pull the pin out of the hole."
@@ -811,7 +798,7 @@ tool = "drill-3-64"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-0-80" }
 instruction = "Same file, `M6 T4` (3/64, at least {{process.tap_tool_out_min_in:.2dot}} out of the chuck): down through the step into the bore, its full diameter to the bore's axis ({{cad.set_screw_tap_into_axis_in:.3dot}} below the top line), {{process.peck_3_64_mm:in.3dot}} pecks with full retract; set 2800. The file ends."
-diagram = { file = "diagrams/cross-drill.svg", alt = "Op 310, to scale, the two views of Setup 4's picture: the 3/64 at the end of its feed down through the step, its full diameter at the bore's axis." }
+diagram = { file = "diagrams/cross-drill.svg", alt = "Op 280, to scale, the two views of Setup 4's picture: the 3/64 at the end of its feed down through the step, its full diameter at the bore's axis." }
 settings = "pd-hub-drill-3-64-c360"
 hole_depth_mm = "{{cad.set_screw_tap_into_axis_mm}}"
 peck = { step_mm = 1.0, retract = "full" }
@@ -824,24 +811,18 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-disc-hub-03-set-screw-tap: `M6 T5`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
-
-[[setups.operations]]
-instruction = "Tap depth reference: with the tap's point standing on the step's top line beside the hole and the tap guide's point pushed fully home in the wrench, note the DRO's work Z."
-instruction_detailed = "MDI `G0 X.1850` (on the top line, between the hole and the step's front face). Stand the tap in its wrench on its point there; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO's work Z. Jog Z up clear, MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`."
+instruction = "Run pd-transgear-disc-hub-03-set-screw-tap (`M6 T5`, tap guide in 1/2 collet, pointed end out, spindle off; ends Idle over hole). Note tap depth reference beside hole (work Z with tap point on step top line and guide plunger bottomed in wrench)."
+instruction_detailed = "Run pd-transgear-disc-hub-03-set-screw-tap (`M6 T5`, tap guide in 1/2 collet, pointed end out, spindle off; ends Idle over hole). Depth ref: MDI `G0 X.1850`; stand #0-80 tap in wrench on step top line; jog Z down until guide point is fully home in wrench; note work Z. Jog Z up clear; MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "tap-0-80"
 drilling = "none"
 sizing = "other"
-instruction = "Tap #0-80 by hand under the tap guide, spindle off, the tap gripped well up its shank in the small T-handle wrench: its point in the hole, jog Z down until the guide's point is pushed fully home, then turn the wrench, a half turn back each turn; the spring follows the tap. To read, push the point fully home again: stop at the noted Z less {{cad.set_screw_tap_into_axis_mm:in.4dot}}, the point at the bore's axis. A #0 tap breaks easily: stop at any rise in effort and back out."
+instruction = "Tap #0-80 by hand under tap guide, spindle off, tap gripped well up shank in small T-handle wrench: guide plunger bottomed in wrench, turn with half-turn backs (stop at any rise in effort—#0 taps break easily) to noted Z less {{cad.set_screw_tap_into_axis_mm:in.4dot}} (bore axis). Jog Z clear, back tap out, blow out hole and bore, unclamp hub and spacer."
 diagram = { file = "diagrams/tap.svg", alt = "To scale across: the #0-80 tap in the T-handle wrench in the hole, its point at the bore's axis; the tap guide in the 1/2 collet, its spring point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
-
-[[setups.operations]]
-instruction = "Jog Z up clear, back the tap out, blow out the hole and the bore. Unclamp the hub and the spacer."
 
 [[setups]]
 machine_kind = "other"
@@ -884,15 +865,12 @@ tool = "reamers-adjustable-lms-5948"
 drilling = "none"
 sizing = "other"
 instruction = "Clear the tap's breakthrough burr inside the bore: grip the adjustable reamer's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws, still set as it last reamed the bore, and lower the hub's bore over it by hand, turning the hub clockwise as seen from above, never backwards, through the full length; lift it off still turning clockwise. Blow out the bore and the tap."
-diagram = { file = "diagrams/clear-bore.svg", alt = "Op 380, to scale: the adjustable reamer upright on its shank in the vertical V-groove of the bench vise's aluminium soft jaws, blades up; the hub turned clockwise seen from above down over it, clearing the #0-80 tap's burr inside the bore." }
+diagram = { file = "diagrams/clear-bore.svg", alt = "Op 330, to scale: the adjustable reamer upright on its shank in the vertical V-groove of the bench vise's aluminium soft jaws, blades up; the hub turned clockwise seen from above down over it, clearing the #0-80 tap's burr inside the bore." }
 
 [[setups.operations]]
 instruction = "A #0-80 screw (the MHA-PD-VN-73 set screw serves) runs into the tap by hand and through into the bore. Then the 3/64 drill's shank in the tap: calipers from the flange's rear face to the shank's far side, less half the shank's Ø read with the calipers, is the station."
-inspection = "The screw runs in by hand to the bore. Station {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}} from the flange's rear face."
+inspection = "Screw runs into bore by hand; station {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}} from flange rear face. Binds: blow out, chase with #0-80 tap square by eye, re-try. Still binds or station out: scrap, remake from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.set_screw_tap_station_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "If the screw binds in Op 390: blow the tap out and run the #0-80 tap through it again by hand, square to the step by eye, then Op 390 again; still binding (the thread is torn), or the station outside its band: scrapped; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: {{cad.finish}}): wipe the hub clean and give it a light coat of {{fluid.finish}}, into the tap too."

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="14">
   <!-- Hand picture, to scale at 9 px/mm, looking along the bend line. The PM vise's jaws (jaw_height_mm 44.95, drawn short to a break line), the flat hook .032 thick (strip thickness) between them, its top bar 30.6 mm long flat, the mark at the jaw tops: below it 14.12 mm of the ear (ear_mark_from_end_mm) with the arm lying along the jaws toward the viewer (the view from the vise's left end); above, the base standing up. The 3/32 drill's shank, Ø2.381 mm (tools.drill-3-32), between the hook and the moving jaw, its axis 0.63 mm (shank_below_jaw_mm) under the jaw tops, so the jaws grip it above its equator; the bend starts at its axis, the mark (ear_mark_from_end_mm) at the jaw tops. The base pressed over toward the moving jaw to 91° (ear_press_deg), drawn dashed with its arrow; the flat block that pushes it is not on record: schematic. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="20" y="24">Setup 6, Op 340: the ear bent over the 3/32 drill's shank (from the vise's left end, to scale, 228.6 px/in)</text>
+  <text class="title" x="20" y="24">Setup 6, Op 230: the ear bent over the 3/32 drill's shank (from the vise's left end, to scale, 228.6 px/in)</text>
   <rect class="clamp" x="195.0" y="330.0" width="225.0" height="198.0"/>
   <rect class="clamp" x="448.75" y="330.0" width="225.0" height="198.0"/>
   <path class="leader" d="M195.0,528.0 L232.5,522.0 L270.0,528.0 L307.5,522.0 L345.0,528.0 L382.5,522.0 L420.0,528.0"/>

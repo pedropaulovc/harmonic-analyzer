@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="sans-serif" font-size="14">
   <!-- Hand picture, to scale at 40 px/in, from the front of the miter saw. The 1/2 x 6 in 6061 bar (stock 6061-flat-1-2x6-54in) flat on the saw bed against the fence, its end 3.75 in (die_blank_length_in) to the right of the blade; the blade (saw-evolution-14) seen edge-on, coming down on the squared line, its feed arrowed. The bed is schematic. -->
   <rect class="paper" x="0" y="0" width="900" height="420"/>
-  <text class="title" x="20" y="24">Setup 1, Op 40: the die blank sawn off the bar on the miter saw (from the front, to scale, 40 px/in)</text>
+  <text class="title" x="20" y="24">Setup 1, Op 30: the die blank sawn off the bar on the miter saw (from the front, to scale, 40 px/in)</text>
   <rect class="fixture-table" x="60.0" y="300.0" width="780.0" height="40.0"/>
   <text class="label" x="200.0" y="362.0" text-anchor="middle">saw bed (schematic)</text>
   <line class="leader" x1="200.0" y1="348.0" x2="200.0" y2="330.0"/>

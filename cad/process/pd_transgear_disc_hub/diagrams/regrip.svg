@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2, Op 80, section through the axis, 200 px to the inch: the hub turned round, its step (Ø.54, 108 px) in the 3-jaw over a shim wrap of brass shim (drawn .025 thick, schematic: its thickness is not on record), the flange's front face on the jaw fronts at x 250, the hub front face at x 220 inside the jaws; the parted end Ø.84 (168 px) at x 294.8 ({{process.part_off_in:.3dot}} from the hub front face), the AR facing about .02 off it (hatched) to Z0, the spigot's end, at x 290.8 ({{process.length_target_in:.3dot}} overall), feeding in toward the centre. The 3-jaw and the AR's holder are schematic. Styles: prechips.palette. -->
+  <!-- Setup 2, Op 70, section through the axis, 200 px to the inch: the hub turned round, its step (Ø.54, 108 px) in the 3-jaw over a shim wrap of brass shim (drawn .025 thick, schematic: its thickness is not on record), the flange's front face on the jaw fronts at x 250, the hub front face at x 220 inside the jaws; the parted end Ø.84 (168 px) at x 294.8 ({{process.part_off_in:.3dot}} from the hub front face), the AR facing about .02 off it (hatched) to Z0, the spigot's end, at x 290.8 ({{process.length_target_in:.3dot}} overall), feeding in toward the centre. The 3-jaw and the AR's holder are schematic. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 80: turned round, the step in the jaws over the shim wrap; the AR faces the parted end</text>
+  <text class="title" x="20" y="22">Setup 2, Op 70: turned round, the step in the jaws over the shim wrap; the AR faces the parted end</text>
   <rect class="fixture-vise" x="100" y="60" width="80" height="280"/>
   <rect class="clamp" x="180" y="111" width="70" height="30"/>
   <rect class="clamp" x="180" y="259" width="70" height="30"/>

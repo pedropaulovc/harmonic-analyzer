@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 570" font-family="sans-serif" font-size="14">
   <!-- Hand picture, to scale at 40 px/in (1.575 px/mm). Top left: the .032 x 6 x 6 in sheet (stock c260-sheet-032-6x6) laid out, a strip 2.00 in (blank_width_in) off one edge and the blank 4.50 in (blank_length_in) off the strip's end; the rest is the platen clips'. Top right: the 1/2 x 6 in 6061 bar (stock 6061-flat-1-2x6-54in) seen from above, the 3.75 in die blank (die_blank_length_in) marked off its end, the rest of the bar cut short to a break line. Below, from above: the sheet between the two scrap wood blocks in the bench vise at saw cut 1, the line 2.00 in from the sheet's edge and 1/2 in out past the vise jaws; the blocks' size and the bench vise jaws are not on record: schematic; the hacksaw blade's kerf is schematic. -->
   <rect class="paper" x="0" y="0" width="900" height="570"/>
-  <text class="title" x="20" y="24">Setup 1, Op 30: the sheet blank and the die blank marked off; the sheet at its first saw cut (to scale, 40 px/in)</text>
+  <text class="title" x="20" y="24">Setup 1, Op 20: the sheet blank and the die blank marked off; the sheet at its first saw cut (to scale, 40 px/in)</text>
   <rect class="part-rest" x="40.0" y="170.0" width="240.0" height="160.0"/>
   <rect class="part-kept" x="40.0" y="90.0" width="180.0" height="80.0"/>
   <rect class="part-rest" x="220.0" y="90.0" width="60.0" height="80.0"/>

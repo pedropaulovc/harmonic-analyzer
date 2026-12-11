@@ -139,7 +139,7 @@ instruction = "Saw the strip's end square (a skim). Then scribe {{process.blank_
 [[setups]]
 machine_kind = "other"
 title = "File the outline and corners, deburr, inspect"
-uses = ["stone", "soft-jaws"]
+uses = ["stone", "soft-jaws", "radius"]
 machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
 holding = "The aluminium soft jaws, on their flat faces: the piece flat between them with the edge or end being filed standing just above the jaws' top (no more than .06 out, so the thin plate does not chatter)."
@@ -173,15 +173,8 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Corners: file each of the four corners round to R{{cad.corners_radius_nominal_in:.2dot}}: first a 45° flat across the corner, then roll the smooth file over it, rocking from one edge round to the other, blending into both edges without a step. Read each with the .060 and .080 radius gauges' 90° concave corners held square across it, against the light."
-inspection = "Each corner R{{cad.corners_radius_min_in:.3dot}}–{{cad.corners_radius_max_in:.3dot}}: the .060 rests on its two ends (light at its middle or none), the .080 touches at its middle (light at its two ends or none)."
+inspection = "Each corner R{{cad.corners_radius_min_in:.3dot}}–{{cad.corners_radius_max_in:.3dot}}: the .060 rests on its two ends (light at its middle or none), the .080 touches at its middle (light at its two ends or none). Under R{{cad.corners_radius_min_in:.3dot}}: roll the file again and re-check. Over R{{cad.corners_radius_max_in:.3dot}}: scrap the plate and use the spare (saw and file another spare)."
 gauge_checks = [{ gauge = "radius-gages-starrett-167-060-080", band_mm = "{{cad.corners_radius_band_mm}}" }]
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "radius"
-drilling = "none"
-sizing = "other"
-instruction = "If the .060 gauge touches at its middle with light at its ends (corner under R{{cad.corners_radius_min_in:.3dot}}): roll the file over it again and read both gauges again as Op 40. If the .080 gauge shows light at its middle (corner over R{{cad.corners_radius_max_in:.3dot}}; a filed-away corner cannot be put back): scrap the plate; the spare takes its place, and another spare is sawn and filed as this traveler does. Then Op 60."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -204,19 +197,10 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish, {{cad.finish}}: here the whole plate is blackened and sealed with {{fluid.steel.finish}} (its holes are drilled at assembly and left bare and wiped with {{fluid.steel.finish}} there). Blacken it with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
+instruction = "Finish ({{cad.finish}}; test this setup once on a 1018 offcut first; the assembly-drilled holes stay bare and oiled at assembly): wipe the plates clean with alcohol to remove oil and filings. Hold each by its edges from here on; no sanding needed."
 
 [[setups.operations]]
-instruction = "Wipe the plates clean with alcohol to take off the oil and filings. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are bright metal already."
-
-[[setups.operations]]
-instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover both faces and every edge of each plate, dipping at each pass. A spot that will not darken: #0 steel wool, then the solution again. Let it work 60 seconds without drying, then wipe the plate nearly dry in one pass with a clean cloth."
-
-[[setups.operations]]
-instruction = "When it is completely dry, burnish it with #0 steel wool."
-
-[[setups.operations]]
-instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool; repeat until each plate is an even blue-black."
+instruction = "Soak a cotton swab in Brownells Oxpho-Blue and coat both faces and every edge of each plate (stubborn spots: #0 steel wool, then re-coat). Let it work 60 seconds without drying, wipe nearly dry in one pass with a clean cloth, and once completely dry burnish with #0 steel wool. Repeat thin coats, wiping and burnishing, until each plate is an even blue-black."
 
 [[setups.operations]]
 instruction = "Oil: wipe on {{fluid.steel.finish}}, leave it a few minutes, wipe off the excess. Bag the four plates and the spare together, labelled with the drawing number."
