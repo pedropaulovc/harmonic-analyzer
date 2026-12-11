@@ -871,7 +871,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Blow out the chips. Try the MHA-DT-VN-52 shoulder screw that goes with this platform down the pivot bore from the top, by hand."
+instruction = "Spindle off at its switch, stopped: blow out the chips. Try the MHA-DT-VN-52 shoulder screw that goes with this platform down the pivot bore from the top, by hand."
 inspection = "The shoulder enters the full depth by hand (the swing is tried at assembly)."
 gauge_checks = "other"
 
@@ -886,7 +886,7 @@ feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
 milling_cuts = [
   { name = "pivot re-ream", kind = "drill", phase = "finish", cutter_dia_mm = 6.3754, flutes = 6, rpm = 600, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = 0.0 },
 ]
-instruction = "If the shoulder is refused: blow out the chips and wet the bore with {{fluid.ream}}; console `M6 T6` (.2510 reamer, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 600). MDI: `G53 G0 Z0`, `G0 X0 Y0`, `M3 S600`, `G0 Z.5906`, `G1 Z{{process.ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.5906`, `G53 G0 Z0`, `M5`. Then the shoulder again (the op before)."
+instruction = "If the shoulder is refused: blow out the chips and wet the bore with {{fluid.ream}}; console `M6 T6` (.2510 reamer, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 600). MDI: `G53 G0 Z0`, `G0 X0 Y0`, `M3 S600`, `G0 Z.5906`; spindle on at its switch, set 600, hands clear; `G1 Z{{process.ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.5906`, `G53 G0 Z0`, `M5`; spindle off at its switch, stopped. Then the shoulder again (the op before)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -935,7 +935,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Spindle stopped, blow the chips away. Console `M6 T99`: the 3D probe in place of T1. At Y0, the pivot-end edge's place on X, toward −X (Reading a size, a face's place; X0 kept): X0 is the pivot's axis, so that place is the edge's station."
+instruction = "Spindle off at its switch, stopped: blow the chips away. Console `M6 T99`: the 3D probe in place of T1. At Y0, the pivot-end edge's place on X, toward −X (Reading a size, a face's place; X0 kept): X0 is the pivot's axis, so that place is the edge's station."
 inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis. Outside: the outline stands off the pivot and no cut moves it back: scrap the blank; make another from Setup 1. The next op checks the notch's width."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.north_edge_station_band_mm}}" }]
 
