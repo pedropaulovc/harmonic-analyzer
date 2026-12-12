@@ -10,6 +10,7 @@ from __future__ import annotations
 import _config
 from _surface_finish import surface_finish_by_key
 import dt_crank_hub_geometry as hub
+from dt_crank_hub_notes import CROSS_HOLE_TAPER
 import dt_crank_pinion_spec as pinion
 from dt_crank_drive_gear_spec import inch_text
 from dt_crankshaft_spec import (
@@ -36,21 +37,22 @@ def see_note(number: int) -> str:
     return f"SEE NOTE {number}"
 
 
-# Note 1: the MHA-DT-09 cross-hole.  The native callout prints the #9 drill
-# and SEE NOTE 1 (drawing-guidelines.md rule 7: size and process lines plus
-# at most two lines of words).  The note states the matched taper ream: the
-# mate it is reamed with, the pin it takes and its fit by the standard name
-# (rule 26: DRIVE, not LIGHT DRIVE), and the acceptance that ends the ream.
-# The acceptance is the crank hub's own note 1 for the same joint (#2231:
-# the driven pin's keeper ring MHA-DT-27 still clears the hub;
-# dt_crank_pin_ring_spec.PIN_PROUD books that clearance).  Two lines: rule 7
-# keeps the sheet's notes to about four short lines.
+# Note 1: the MHA-DT-09 cross-hole (#1678).  The shaft is NOT drilled alone:
+# at assembly, with crank hub MHA-DT-31 flush on the dome root, #14 is
+# match-drilled through MHA-DT-31's pre-drilled #14 pilot into this shaft and
+# both are taper-reamed 1:48 together (MHA-DT-31 note 1, MHA-DT-00 step 6).
+# The native callout prints the #14 drill and AT ASSEMBLY, SEE NOTE 1 (one
+# row <= 31 characters; rule 7: size and process lines plus at most two lines
+# of words).  Note 1 states the match-drill, taper ream (shared taper string),
+# mate, pin, fit by standard name (rule 26: DRIVE), and acceptance (keeper
+# ring MHA-DT-27 clears hub; dt_crank_pin_ring_spec.PIN_PROUD).  Two lines
+# <= 73 characters keep SHEET_NOTES at 11 rows, clear of OverallLength.
 CROSS_HOLE_NOTE_NUMBER = 1
-CROSS_HOLE_CALLOUT = see_note(CROSS_HOLE_NOTE_NUMBER)
+CROSS_HOLE_CALLOUT = f"AT ASSEMBLY, {see_note(CROSS_HOLE_NOTE_NUMBER)}"
 CROSS_HOLE_NOTE = "\n".join(
     (
-        f"{CROSS_HOLE_NOTE_NUMBER}. TAPER-REAM 1:48 AT ASSEMBLY WITH CRANK HUB MHA-DT-31 FOR PIN",
-        "   MHA-DT-09, DRIVE FIT; STOP WHILE KEEPER RING MHA-DT-27 CLEARS THE HUB.",
+        f"{CROSS_HOLE_NOTE_NUMBER}. AT ASSEMBLY, MATCH-DRILL THRU MHA-DT-31 PILOT AND TAPER-REAM {CROSS_HOLE_TAPER} FOR",
+        "   PIN MHA-DT-09, DRIVE FIT; STOP WHILE KEEPER RING MHA-DT-27 CLEARS HUB.",
     )
 )
 
@@ -135,12 +137,12 @@ FIT_NOTE = "\n".join(
     (
         f"{FIT_NOTE_NUMBER}. TURN EACH FIT TO ITS MATE'S BORE LESS "
         f"{inch_text(_FIT_LEAST, 4)}-{inch_text(_FIT_MOST, 4)}:",
-        f"   <MOD-DIAM>{inch_text(SHAFT_DIA, 4)} IN "
-        f"{FIT_MATE_NAMES['dt-crank-hub']} {_HUB_NUMBER};",
-        f"   2X <MOD-DIAM>{inch_text(JOURNAL_DIA, 4)} IN "
-        f"{FIT_MATE_NAMES['dt-cone-pivot-post']} {_POST_NUMBER};",
-        f"   <MOD-DIAM>{inch_text(PINION_SEAT_DIA, 4)} IN "
-        f"{FIT_MATE_NAMES['dt-crank-pinion']} {_PINION_NUMBER}.",
+        f"   <MOD-DIAM>{inch_text(SHAFT_DIA, 4)} IN {_HUB_NUMBER} "
+        f"({FIT_MATE_NAMES['dt-crank-hub']});",
+        f"   2X <MOD-DIAM>{inch_text(JOURNAL_DIA, 4)} IN {_POST_NUMBER} "
+        f"({FIT_MATE_NAMES['dt-cone-pivot-post']}, CRANK BORE);",
+        f"   <MOD-DIAM>{inch_text(PINION_SEAT_DIA, 4)} IN {_PINION_NUMBER} "
+        f"({FIT_MATE_NAMES['dt-crank-pinion']}).",
     )
 )
 
@@ -153,6 +155,7 @@ FIT_NOTE = "\n".join(
 # review of 3d3ad23a09 gated the earlier wording's cut-off and forming order
 # as a method.  The plain end's leadered note links it.
 CENTRE_STUB_NOTE_NUMBER = 4
+CENTRE_STUB_CALLOUT = see_note(CENTRE_STUB_NOTE_NUMBER)
 CENTRE_STUB_NOTE = "\n".join(
     (
         f"{CENTRE_STUB_NOTE_NUMBER}. NO CENTRE HOLE IN THE FINISHED DOME; A CENTRE IN EXTRA STOCK",

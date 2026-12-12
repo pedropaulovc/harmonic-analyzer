@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 9's hold, seen from the front, not to scale: the finished shaft upright, dome up, gripped on the Ø.687 spigot in the bench vise's aluminium soft jaws (schematic: their size is not on record), the journals, relief and seat hanging below between the jaws. Styles: prechips.palette. -->
+  <!-- Setup 8's hold, seen from the front, not to scale: the finished shaft upright, dome up, gripped on the Ø.687 spigot in the bench vise's aluminium soft jaws (schematic: their size is not on record), the journals, relief and seat hanging below between the jaws. Both cross-holes (the #14 hub taper-pin hole and the Ø.125 pinion pin hole) are made at assembly. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 9: the shaft upright in the bench vise's soft jaws on the spigot, dome up (not to scale)</text>
+  <text class="title" x="20" y="22">Setup 8: the shaft upright in the bench vise's soft jaws on the spigot, dome up (not to scale)</text>
   <rect class="fixture-vise" x="193" y="140" width="40" height="90"/>
   <rect class="fixture-vise" x="367" y="140" width="40" height="90"/>
   <rect class="clamp" x="233" y="140" width="40" height="60"/>
@@ -15,29 +15,29 @@
   <rect class="part-kept" x="285" y="310" width="30" height="40"/>
   <rect class="part-kept" x="288" y="350" width="24" height="10"/>
   <rect class="part-kept" x="290" y="360" width="20" height="60"/>
-  <rect class="holes" x="287" y="95" width="26" height="7"/>
   <rect class="holes" x="285" y="150" width="4" height="20"/>
   <rect class="holes" x="311" y="150" width="4" height="20"/>
-  <path class="cutter" d="M170 88L286 96L286 102L170 94Z"/>
-  <line class="arrow" x1="200" y1="78" x2="260" y2="82"/>
+  <path class="cutter" d="M170 120L272 148L272 154L170 126Z"/>
+  <line class="arrow" x1="200" y1="114" x2="255" y2="128"/>
   <text class="label" x="20" y="56">deburr: the smooth file's corner</text>
-  <text class="label" x="20" y="72">(schematic) on the cross hole's end</text>
+  <text class="label" x="20" y="72">(schematic) on the drive-pin holes</text>
+  <text class="label" x="20" y="88">and outside edges</text>
   <line class="centre-line" x1="300" y1="30" x2="300" y2="432"/>
   <text class="label" x="430" y="56">SR.26 dome up: the punch mark goes</text>
   <text class="label" x="430" y="72">on it, about .10 off the apex</text>
   <line class="leader" x1="428" y1="60" x2="306" y2="50"/>
   <circle class="leader-dot" cx="306" cy="50" r="2"/>
-  <text class="label" x="430" y="104">#9 cross hole through the (Ø.3750) stub:</text>
-  <text class="label" x="430" y="120">both ends deburred</text>
+  <text class="label" x="430" y="104">(Ø.3750) stub: cross hole made at</text>
+  <text class="label" x="430" y="120">assembly through MHA-DT-31</text>
   <line class="leader" x1="428" y1="108" x2="313" y2="98"/>
   <circle class="leader-dot" cx="313" cy="98" r="2"/>
   <text class="label" x="430" y="166">aluminium soft jaws (schematic) on the</text>
   <text class="label" x="430" y="182">Ø.687 spigot, in the bench vise</text>
   <line class="leader" x1="428" y1="170" x2="367" y2="170"/>
   <circle class="leader-dot" cx="367" cy="170" r="2"/>
-  <text class="label" x="20" y="120">2X .0930 drive-pin holes</text>
-  <text class="label" x="20" y="136">through the spigot</text>
-  <line class="leader" x1="150" y1="130" x2="287" y2="160"/>
+  <text class="label" x="20" y="168">2X .0930 drive-pin holes</text>
+  <text class="label" x="20" y="184">through the spigot</text>
+  <line class="leader" x1="168" y1="170" x2="287" y2="160"/>
   <circle class="leader-dot" cx="287" cy="160" r="2"/>
   <text class="label" x="20" y="280">journals, relief and seat hang</text>
   <text class="label" x="20" y="296">below, clear between the jaws</text>

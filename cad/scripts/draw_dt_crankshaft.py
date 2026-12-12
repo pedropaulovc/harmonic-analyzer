@@ -79,6 +79,7 @@ from _surface_finish import surface_finish_by_key
 import _telemetry
 from build_dt_crankshaft import PINION_PIN_DIA, PINION_PIN_STATION_Y
 from dt_crankshaft_notes import (
+    CENTRE_STUB_CALLOUT,
     CENTRE_STUB_NOTE,
     CENTRES_NOTE,
     CROSS_HOLE_NOTE,
@@ -162,7 +163,8 @@ _PIN_HOLE_DIA = blind_cut_dia_mm(PIN_HOLE_SPEC)
 # Feature requirements (drilled_block kinds) in the model frame: shaft axis
 # along +Y from dome root (y=0), stations measured from the far end (y =
 # SHAFT_LENGTH), drive-pin holes along +Y into the collar seat face at z =
-# +/-DRIVE_PIN_CIRCLE_RADIUS, and #9 cross hole along X. Bands match the sheet's
+# +/-DRIVE_PIN_CIRCLE_RADIUS, and #14 cross hole along X (match-drilled at
+# assembly through MHA-DT-31's pilot). Bands match the sheet's
 # printed precision and tolerances; declarations emit no sheet annotations.
 _P = DRAWING_PRECISION_BY_NAME
 _NOTES = "dt_crankshaft_notes"
@@ -514,13 +516,14 @@ requirement(
     },
     precision={"station": _P["PinionSeatStation"]},
 )
-# The #9 cross hole, drilled through along model X here; note 1 taper-reams
-# it 1:48 at assembly with MHA-DT-31.
+# The #14 cross hole (#1678), match-drilled through MHA-DT-31's pilot and
+# taper-reamed 1:48 at assembly (note 1); its station prints as a reference
+# (4.53) and no standalone crankshaft traveler drills it.
 requirement(
     "cross_hole",
-    kind="hole",
+    kind="assembly_hole",
     faces=(CylinderFace(_PIN_HOLE_DIA),),
-    requirements=("dia", "thru", "station"),
+    requirements=("dia", "thru"),
     fields={
         "at": ([-SHAFT_DIA / 2.0, PIN_HOLE_HEIGHT, 0.0], ("PIN_HOLE_HEIGHT", _SD)),
         "axis": ([1.0, 0.0, 0.0], (_FRAME,)),
@@ -529,15 +532,19 @@ requirement(
         "thru": (True, ("CROSS_HOLE_PROCESS",)),
         "process": ("drill", ("CROSS_HOLE_PROCESS",)),
         "drill": (CROSS_HOLE_PROCESS, ("CROSS_HOLE_PROCESS",)),
-        "station": (
-            _far_station(PIN_HOLE_HEIGHT, "PinHoleStation"),
-            ("PIN_HOLE_HEIGHT", *_FAR, *_PRINT),
+        "station_ref": (
+            SHAFT_LENGTH - PIN_HOLE_HEIGHT,
+            ("PIN_HOLE_HEIGHT", *_FAR, "REFERENCE_DIMENSIONS"),
         ),
-        "station_nominal": (SHAFT_LENGTH - PIN_HOLE_HEIGHT, ("PIN_HOLE_HEIGHT", *_FAR)),
-        "station_from": ("far_end", _FAR),
+        "station_ref_from": ("far_end", _FAR),
+        "made_at": (
+            "assembly",
+            ((_NOTES, "CROSS_HOLE_CALLOUT"), (_NOTES, "CROSS_HOLE_NOTE")),
+        ),
+        "callout": (CROSS_HOLE_CALLOUT, ((_NOTES, "CROSS_HOLE_CALLOUT"),)),
         "note": (CROSS_HOLE_NOTE, ((_NOTES, "CROSS_HOLE_NOTE"),)),
     },
-    precision={"dia": 3, "station": _P["PinHoleStation"]},
+    precision={"dia": 3, "station_ref": _P["PinHoleStation"]},
 )
 # The two reamed drive-pin holes (pressed MHA-SH-VN-60 pins for the MHA-PD-09
 # sprocket), .2756 +/-.0009 either side of the axis along model Z, through
@@ -683,7 +690,7 @@ DIAMETER_POSITIONS = {
     "NeckDiaDim": (JOURNAL_END_X + 0.0006, 0.230),
 }
 # Fit diameters place fit name above value and link note 3 below so blocks stay
-# narrow enough for the #9 cross-hole and 16T pin leaders to pass clear.
+# narrow enough for the #14 cross-hole and 16T pin leaders to pass clear.
 # NeckDiaDim covers both necks, 2X Ø.4375 both bearing lands, and SpigotDiaDim
 # links note 2.
 CALLOUTS_ABOVE = {
@@ -700,6 +707,7 @@ CALLOUTS_BELOW = {
     "JournalDiaDim": FIT_CALLOUT,
     "PinionSeatDiaDim": FIT_CALLOUT,
     "SpigotDiaDim": SPIGOT_CALLOUT,
+    "DomeSphereRadius": CENTRE_STUB_CALLOUT,
 }
 # The Depth names its stack, and the three-place far-end collar stations
 # link note 2, on their own row: a callout below would lift the value into
@@ -743,7 +751,7 @@ DRIVE_PIN_CALLOUT_XY = (0.066, 0.250)
 # cleanly across the station extension line; its left edge sets the leader slope
 # cleared by DIAMETER_POSITIONS below.
 HOLE_CALLOUT_XY = (PIN_X + 0.077, 0.251)
-# The #9 cross-hole's Hole Wizard native size prints the title block's .XXX
+# The #14 cross-hole's Hole Wizard native size prints the title block's .XXX
 # on the inch sheet.
 WIZARD_CALLOUT_PRECISION = {"hw-diam": 3}
 # Punch-mark note (~53 mm, anchored upper-left) sits under the end view, left

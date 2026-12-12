@@ -44,15 +44,6 @@ spot = "spot"
 reason = "The #14 cross hole enters the barrel's O.D.; the #2 centre drill spots it on the top line first (Setup 3)."
 
 [[declared]]
-plan = "dt_crankshaft"
-hole = "cross_hole"
-condition = "entry"
-mitigation = "spotted"
-drill = "drill-9"
-spot = "spot"
-reason = "The #9 cross hole enters the stub's O.D.; the centre drill spots it on the stub's top first (Setup 8)."
-
-[[declared]]
 plan = "dt_pinion_arbor"
 hole = "cross_hole"
 condition = "entry"

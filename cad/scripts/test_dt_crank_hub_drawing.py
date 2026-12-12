@@ -404,8 +404,13 @@ def test_matched_fits_and_distinct_pins_live_on_their_feature_callouts() -> None
     # MHA-DT-00 hub step also reads.  Where the hub sits before the ream is
     # the hub step's setting (pipeline review of 49287772c).
     assert dt_crank_hub_notes.CROSS_HOLE_CALLOUT == "SEE NOTE 1"
+    assert dt_crank_hub_notes.CROSS_HOLE_DRILL == "#14"
+    assert dt_crank_hub_notes.CROSS_HOLE_TAPER == "1:48"
+    assert dt_crankshaft_spec.PIN_HOLE_SPEC == dt_crank_hub_spec.SERVICE_PIN_HOLE_SPEC
     note = _flat(dt_crank_hub_notes.CROSS_HOLE_NOTE)
-    assert note.startswith("1. AT ASSEMBLY, TAPER-REAM 1:48 WITH CRANKSHAFT MHA-DT-11")
+    assert note.startswith(
+        "1. AT ASSEMBLY, MATCH-DRILL #14 THRU CRANKSHAFT MHA-DT-11 AND TAPER-REAM 1:48"
+    )
     assert "FOR TAPER PIN MHA-DT-09" in note
     assert "KEEPER RING MHA-DT-27" in note and "CLEARS THE HUB" in note
     assert "FLUSH" not in note
@@ -413,6 +418,8 @@ def test_matched_fits_and_distinct_pins_live_on_their_feature_callouts() -> None
     import draw_dt_drive_train_assembly as package
 
     hub_step = _flat(package.CONE_CRANK_STEPS.split("\n6. ")[1].split("\n7. ")[0])
+    assert "MATCH-DRILL #14 THRU THE MHA-DT-31 PILOT AND MHA-DT-11" in hub_step
+    assert hub_step.index("MATCH-DRILL #14") < hub_step.index("TAPER-REAM 1:48")
     assert "LEAVES ITS MHA-DT-27 RING HOLE CLEAR OF THE HUB" in hub_step
     assert "HANG MHA-DT-27 FROM THE MHA-DT-09 HEAD: CLEAR OF THE HUB" in hub_step
     # No MIN dimensioned to an outline of the pin, another part (Opus reviews
@@ -690,3 +697,31 @@ def test_service_pin_station_reference_is_saved_hidden_and_imported_per_view() -
     # part saves it hidden (no assembly instance renders it) and the drawing
     # shows it per view through _drawing_hidden_sketches to import them.
     assert "ServicePinStationReference" in dt_crank_hub_spec.DRAWING_DIMENSIONS
+
+
+def test_assembly_match_drill_stays_inside_the_no3_taper_pin_across_the_hub() -> None:
+    """#1678: the drill run through MHA-DT-31's pilot and MHA-DT-11 at assembly
+    must stay under the bought No. 3 taper pin's worst-case diameter at the
+    hub's far barrel wall, even at DRILLED HOLES oversize.  #9 (max .2000)
+    fails that check (.1958 worst pin); #14 (max .1860) leaves +.0098 in ream
+    stock at the hub exit and +.0152 in at the shaft exit."""
+    import dt_crank_pin_ring_spec as ring
+    import dt_crank_pin_spec as pin
+    from _hole_spec import HoleSpec, blind_cut_dia_mm
+    from _printed_tolerance import drilled_oversize_mm
+
+    taper = (pin.BIG_END_DIA - pin.SMALL_END_DIA) / pin.PIN_LENGTH
+    big_min = pin.BIG_END_DIA + pin.BIG_END_DIA_BAND[1]
+    proud_max = (pin.RING_HOLE_X + pin.RING_HOLE_X_BAND) + ring.WIRE_DIA / 2.0 + ring.HUB_CLEARANCE
+    barrel_max = geometry.HUB_BARREL_DIA + geometry.GENERAL_2PL_TOL_MM
+    hub_exit_worst = big_min - taper * (proud_max + barrel_max)
+    shaft_exit_worst = big_min - taper * (proud_max + (barrel_max + geometry.SHAFT_DIA) / 2.0)
+    oversize = drilled_oversize_mm(unit=geometry.UNIT)
+
+    pilot_max = blind_cut_dia_mm(dt_crankshaft_spec.PIN_HOLE_SPEC) + oversize
+    assert dt_crankshaft_spec.PIN_HOLE_SPEC == dt_crank_hub_spec.SERVICE_PIN_HOLE_SPEC
+    assert hub_exit_worst > pilot_max
+    assert shaft_exit_worst > pilot_max
+    # Negative control: the former #9 drill exceeds the No. 3 pin at hub exit.
+    drill_9_max = blind_cut_dia_mm(HoleSpec("drilled_number", "#9")) + oversize
+    assert drill_9_max > hub_exit_worst

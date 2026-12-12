@@ -153,7 +153,7 @@ ACCEPTANCES = (
     ),
     (
         "ring-butt-gap",
-        _step_ref("crank-hub-fitted", "R"),
+        _step_ref("crank-hub-fitted", "S"),
         "MHA-DT-27 BUTT GAP, CLOSED",
         "0-" + f"{RING_BUTT_GAP_BAND[1] / 25.4:.3f}".removeprefix("0"),
         "FEELERS",

@@ -21,6 +21,8 @@ from dt_crank_hub_geometry import (
     SEAM_DEPTH,
     SEAT_SLIP_CLEARANCE,
 )
+from dt_crank_hub_spec import SERVICE_PIN_HOLE_SPEC
+from dt_crank_pin_spec import BIG_END_DIA, PIN_LENGTH, SMALL_END_DIA
 
 
 def inch_text(value_mm: float, places: int) -> str:
@@ -110,27 +112,31 @@ SEAT_LENGTH_NOTE = (
     f"{SEAT_LENGTH_NOTE_NUMBER}. SEAT LENGTH ({inch_text(HUB_SEAT_LENGTH, 2)}): "
     f"MEASURED THICKNESS OF CRANK ARM MHA-DT-06 {SEAT_LENGTH_MATCH_BAND}."
 )
-# The cross-hole is drilled, then taper-reamed through hub and shaft together
-# at assembly.  Its callout carries SEE NOTE 1 and the numbered note states
-# the matched ream: the mate by name and number, the pin it takes, and the
-# acceptance -- the driven pin's keeper ring MHA-DT-27 still clear of the hub
-# (rule 4: a matched fit states its acceptance; dt_crank_pin_ring_spec.
-# PIN_PROUD books that clearance, and the MHA-DT-00 hub step reads the same
-# condition).  No number: no hub dimension carries the pin's position, and a
-# spec constant typed into the text is not model-owned (drawing-simplicity-
-# policy, Codjiflo P2 on #2095).  Where the hub sits on the shaft before the
-# ream (its front face flush with the crankshaft's dome root, the crank face
-# CRANK_FACE_Z) is an assembly setting the MHA-DT-00 hub step states, reading
-# FRONT_FACE_DATUM (pipeline review of 49287772c).  The note is too long for
+# The hub pre-drills its #14 pilot alone; the shaft is NOT drilled alone
+# (#1678).  At assembly, with the hub front face flush on the crankshaft's
+# dome root (FRONT_FACE_DATUM, MHA-DT-00 step 6), #14 is match-drilled through
+# this pilot into the shaft and the pair is taper-reamed 1:48 together for the
+# bought No. 3 taper pin MHA-DT-09 (#2368; #9 max .2000 would exceed the No. 3
+# pin's .1958 worst-case diameter at the hub's far barrel wall, whereas #14
+# max .1860 leaves +.0098 in ream stock there).  The drill and taper come from
+# their specs and are shared by this sheet, MHA-DT-11 and MHA-DT-00 step 6.
+# Its callout carries SEE NOTE 1 and the numbered note states the matched
+# drill, ream, mate, pin and acceptance -- the driven pin's keeper ring
+# MHA-DT-27 still clear of the hub (rule 4; dt_crank_pin_ring_spec.PIN_PROUD
+# books that clearance).  No number: no hub dimension carries the pin's
+# position, and a spec constant typed into the text is not model-owned
+# (drawing-simplicity-policy, Codjiflo P2 on #2095).  The note is too long for
 # a two-line callout, so it is numbered and flagged (rule 7).
 FRONT_FACE_DATUM = "MHA-DT-11 DOME ROOT"
+CROSS_HOLE_DRILL = SERVICE_PIN_HOLE_SPEC.size
+CROSS_HOLE_TAPER = f"1:{PIN_LENGTH / (BIG_END_DIA - SMALL_END_DIA):.0f}"
 CROSS_HOLE_NOTE_NUMBER = 1
 CROSS_HOLE_CALLOUT = f"SEE NOTE {CROSS_HOLE_NOTE_NUMBER}"
 CROSS_HOLE_NOTE = "\n".join(
     (
-        f"{CROSS_HOLE_NOTE_NUMBER}. AT ASSEMBLY, TAPER-REAM 1:48 WITH CRANKSHAFT MHA-DT-11 FOR",
-        "   TAPER PIN MHA-DT-09. STOP WHILE KEEPER RING MHA-DT-27, HUNG",
-        "   FROM THE DRIVEN PIN, STILL CLEARS THE HUB.",
+        f"{CROSS_HOLE_NOTE_NUMBER}. AT ASSEMBLY, MATCH-DRILL {CROSS_HOLE_DRILL} THRU CRANKSHAFT MHA-DT-11 AND",
+        f"   TAPER-REAM {CROSS_HOLE_TAPER} FOR TAPER PIN MHA-DT-09. STOP WHILE KEEPER RING",
+        "   MHA-DT-27, HUNG FROM THE DRIVEN PIN, STILL CLEARS THE HUB.",
     )
 )
 # The sheet's numbered notes, in one block (rule 7: at most four lines).

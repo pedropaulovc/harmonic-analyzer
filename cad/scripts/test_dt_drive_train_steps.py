@@ -185,16 +185,20 @@ def test_the_tip_is_measured_dry_then_bonded_on_the_feeler_in_two_cures() -> Non
 def test_the_end_screw_sets_the_end_play_after_the_pivot_runs_free() -> None:
     """The tip's lateral error is taken up by turning MHA-DT-05 on its screws
     until T006's pivot runs free in MHA-DT-39
-    (build_dt_drive_train_assembly.TIP_LATERAL_CAPACITY_MM); the post and the
-    block are tightened, and the block is doweled at step 3's head, before
-    MHA-DT-39 sets the end play and the pinch screw locks it."""
+    (build_dt_drive_train_assembly.TIP_LATERAL_CAPACITY_MM); #2472 snugs
+    MHA-DT-VN-56 before that alignment so it is made on the pinched screw,
+    loosens it after tightening the post and block, dowels the block at step
+    3's head, sets end play with MHA-DT-39, tightens MHA-DT-VN-56, checks the
+    screw lock AND checks the pivot still runs free with a redo if it binds."""
     placed = _step_body("post-and-tip-block")
     order = (
         "RUN BOTH MHA-DT-VN-61 IN, LOOSE ENOUGH TO TURN MHA-DT-05",
         "RUN MHA-DT-VN-60 UP THRU THE MHA-DT-20 COUNTERBORE",
         "THREAD MHA-DT-39 INTO MHA-DT-21",
+        "SNUG MHA-DT-VN-56 ACROSS THE SLIT",
         "TURN MHA-DT-05 ON ITS SCREWS UNTIL THE MHA-DT-37 PIVOT RUNS FREE",
         "TIGHTEN BOTH MHA-DT-VN-61 AND MHA-DT-VN-60",
+        "LOOSEN MHA-DT-VN-56",
     )
     positions = [placed.find(phrase) for phrase in order]
     assert -1 not in positions, positions
@@ -213,6 +217,10 @@ def test_the_end_screw_sets_the_end_play_after_the_pivot_runs_free() -> None:
         # Rule 23 (PR 2 machinist review round 10): the pinch lock's bench
         # acceptance comes once the end play is final.
         "CHECK THAT MHA-DT-39 DOES NOT TURN IN MHA-DT-21 BY HAND",
+        # #2472: verify the pivot still runs free after pinching MHA-DT-VN-56,
+        # and name the redo if it binds.
+        "CHECK THAT THE MHA-DT-37 PIVOT STILL RUNS FREE",
+        "IF 3T BINDS, REDO 2N, 2U-2W, THEN 3P-3T",
     )
     positions = [fitup.find(phrase) for phrase in order]
     assert -1 not in positions, positions

@@ -954,9 +954,10 @@ def test_drive_train_interference_contracts_use_fixed_runtime_oracles() -> None:
     # inch keeper ring (PIN_PROUD 4.572, keeper-ring hole at .15 in) a little
     # more, so a thinner stretch of the taper sits in both receivers.  #2368
     # made MHA-DT-09 the bought No. 3 pin (Ø.219 big end, against the turned
-    # pin's Ø.234), so still less taper stands over the #14 and #9 pilots.
+    # pin's Ø.234), and #1678 match-drills #14 through both hub and shaft at
+    # assembly (4.623 pilot in both, instead of the former #9 in the shaft).
     assert 66.6 < crank_allowed[hub_pair] < 67.4
-    assert 21.3 < crank_allowed[shaft_pair] < 21.9
+    assert 49.3 < crank_allowed[shaft_pair] < 50.0
     # MHA-SH-VN-58: each 5/64 BarPin pressed into its bar's Ø1.9685 ream (the
     # .0775 reamer, printed with no band) through both top-notch cheeks (6.35
     # bar less the .124 notch), and each RodPin into its rod's Ø1.9685 fork

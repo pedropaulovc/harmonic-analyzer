@@ -1,0 +1,13 @@
+checks:
+  - id: C-01
+    check: "hub_exit_worst > pilot_max"
+    kind: gap
+    reason: "drilled pilot exceeds No. 3 taper pin at hub exit"
+    source: "test_dt_crank_hub_drawing: ASME B18.8.2 No. 3 x 1-3/4 taper pin (dt_crank_pin_spec, 1:48 taper, big-end min) at max proud + max hub barrel OD against #14 pilot plus DRILLED HOLES +.004/-0 oversize (#1678, #2368)"
+    basis: worst_case
+  - id: C-02
+    check: "shaft_exit_worst > pilot_max"
+    kind: gap
+    reason: "drilled pilot exceeds No. 3 taper pin at shaft exit"
+    source: "test_dt_crank_hub_drawing: ASME B18.8.2 No. 3 x 1-3/4 taper pin (dt_crank_pin_spec, 1:48 taper, big-end min) at max proud + hub-to-shaft-far-wall depth against #14 pilot plus DRILLED HOLES +.004/-0 oversize (#1678, #2368)"
+    basis: worst_case

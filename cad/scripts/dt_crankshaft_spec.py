@@ -292,8 +292,14 @@ PINION_PIN_EDGE_TO_END_WORST = (
 )
 if PINION_PIN_EDGE_TO_END_WORST < dt_crank_pinion_spec.PIN_EDGE_MIN_WORST - 1e-9:
     raise AssertionError("W15 pin edge-to-shaft-end wall falls below its print-worst floor")
-# MHA-DT-09 hub-to-shaft cross-hole behind the crank arm.
-PIN_HOLE_SPEC = HoleSpec("drilled_number", "#9")
+# MHA-DT-09 hub-to-shaft cross-hole behind the crank arm (#1678).
+# Match-drilled #14 through MHA-DT-31's pre-drilled #14 pilot into MHA-DT-11 at
+# assembly, then taper-reamed 1:48 together for the bought ASME B18.8.2 No. 3 x
+# 1-3/4 taper pin (#2368).  A #9 drill (Ø.1960, max Ø.2000 at DRILLED HOLES)
+# through the hub would exceed the No. 3 pin's worst-case diameter at the hub's
+# far barrel wall (Ø.1958); #14 (Ø.1820, max Ø.1860) leaves +.0098 in ream stock
+# there and +.0152 in at the shaft exit even at print-worst.
+PIN_HOLE_SPEC = HoleSpec("drilled_number", "#14")
 PIN_HOLE_HEIGHT = SERVICE_PIN_STATION
 
 # Ch. 23 crank seat (CONTRACT-crank): integral Ø.689 seat spigot. Front face
@@ -652,14 +658,18 @@ if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
 # Read-only restatements: the overall is Depth + DomeHeight, and a spherical
 # cap of DomeHeight on the Ø.375 end already fixes its radius.  The 16T pin's
 # cross-hole is reamed to fit the pin at assembly, so its Ø is the pin's REF
-# (as on the 16T's own sheet).  The shank, the 2X journals and the 16T seat
+# (as on the 16T's own sheet).  The hub-pin cross-hole is match-drilled at
+# assembly through MHA-DT-31's #14 pilot (with the hub front face flush on the
+# dome root, #1678), so PinHoleStation prints as a reference dimension (4.53).
+# The shank, the 2X journals and the 16T seat
 # are each turned to their mate's bore less the running clearance (note 3;
 # fit audit 2026-11-23, MHA-DT-31.bore__MHA-DT-11.hub_shaft, MHA-DT-11.journals
 # and MHA-DT-10.bore__MHA-DT-11.pinion_seat), so each nominal is a REF; the
 # bands above stay as the analysis bands of the accepted fits.
 _FIT_REFERENCES = frozenset({"ShaftDiaDim", "JournalDiaDim", "PinionSeatDiaDim"})
 REFERENCE_DIMENSIONS = frozenset(
-    {"OverallLength", "DomeSphereRadius", "PinionPinHoleDia"} | _FIT_REFERENCES
+    {"OverallLength", "DomeSphereRadius", "PinionPinHoleDia", "PinHoleStation"}
+    | _FIT_REFERENCES
 )
 SPHERICAL_DIMENSIONS = frozenset({"DomeSphereRadius"})
 DIAMETER_REFERENCES = frozenset({"PinionPinHoleDia"} | _FIT_REFERENCES)
