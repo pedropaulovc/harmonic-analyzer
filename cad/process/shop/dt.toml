@@ -803,7 +803,7 @@ fluid = "mill_hss"
 
 # --- MHA-DT-07 crank drive gear (cad/process/dt_crank_drive_gear/plan.toml) ---
 # The blank's bore from the tailstock: 23/64 through, the south mouth's
-# .06 X 45° chamfer with a 5/8 in 90° countersink (to buy: the owned 1/4 in
+# .06 X 45° chamfer with the owned 5/8 in 90° countersink (the 1/4 in
 # chamfer mills and the 3/8 in countersink stop short of the Ø.50 mouth),
 # then the .3760 reamer. Drilling and countersinking at lathe.toml's 1018
 # drilling row (60 ft/min); the reamer at half of it, fed slowly, withdrawn

@@ -274,3 +274,35 @@ status = "on_hand"
 location = "makerspace"
 note = "The makerspace's, available to use. Make, model, rated pressure and the hose's coupler not recorded: the chamfer tool's 1/4 in inlet needs a plug that fits that coupler."
 cite = ["Owner (Pedro) 2026-11-28: the makerspace has an air compressor and hose"]
+
+# Saws and drill presses seen in the owner's shop photos (2025-06-28 and
+# 2025-07-24, catalogued 2026-10-02) and named again by the owner 2026-12-12
+# ("missing evolution miter saw, jet band saw, bench vise etc"). Whether each
+# is the owner's or the makerspace's is not recorded; no plan names them yet.
+[machines.bandsaw-jet-horizontal]
+name = "JET horizontal metal-cutting bandsaw"
+kind = "bandsaw"
+status = "on_hand"
+note = "Model, capacity, blade size and speeds not recorded (JET branding seen in the photo, model plate not legible)."
+cite = ["Owner (Pedro) 2026-12-12: \"jet band saw\" is missing from the inventory", "Owner's shop photos 2025-06-28 (june-batch_aa contact sheet), catalogued 2026-10-02: JET horizontal bandsaw"]
+
+[machines.bandsaw-portable]
+name = "Portable metal-cutting bandsaw (blue)"
+kind = "bandsaw"
+status = "on_hand"
+note = "Make, model and capacity not recorded (not legible in the photos)."
+cite = ["Owner's shop photos 2025-06-28 and 20250724_210709924_iOS.heic, catalogued 2026-10-02: a blue portable bandsaw on a bench"]
+
+[machines.drill-press-grizzly-floor]
+name = "Grizzly floor drill press"
+kind = "drill_press"
+status = "on_hand"
+note = "Model, chuck capacity, quill travel and speeds not recorded."
+cite = ["Owner's shop photos 2025-06-28 (june-batch_aa contact sheet), catalogued 2026-10-02: Grizzly floor drill press"]
+
+[machines.drill-press-microlux]
+name = "MicroLux compact variable-speed bench drill press"
+kind = "drill_press"
+status = "on_hand"
+note = "Model and chuck capacity not recorded (label not legible)."
+cite = ["Owner's shop photo 20250724_210709924_iOS.heic, catalogued 2026-10-02: MicroLux mini drill press"]

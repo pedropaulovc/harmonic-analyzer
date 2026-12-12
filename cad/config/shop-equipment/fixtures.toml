@@ -138,6 +138,15 @@ cite = [
 ]
 note = "Owner 2026-12-02: on hand, jaw width 6 in (corrected from 4.5 in recorded 2026-11-29). Model number not read off the vise; opening, throat and jaw height not measured."
 
+# Seen in the owner's shop photos (2025-06-28, catalogued 2026-10-02); whether
+# it is the owner's or the makerspace's is not recorded.
+[fixtures.drill-press-vise]
+name = "Drill-press vise"
+kind = "vise"
+status = "on_hand"
+note = "Make, jaw width and opening not recorded."
+cite = ["Owner's shop photos 2025-06-28 (june-batch_aa contact sheet), catalogued 2026-10-02: a small drill-press vise"]
+
 # The PM-1127VF-LB lathe's rests. Owner (Pedro) 2026-11-17: "already have
 # follow and steady rests for the lathe". Maximum work diameters measured by
 # the owner 2026-12-09 (#4300): steady rest 2.0 in, follow rest 1.9 in.
