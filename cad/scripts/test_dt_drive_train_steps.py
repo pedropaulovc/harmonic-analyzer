@@ -324,7 +324,7 @@ def test_crank_fit_looks_at_t120_before_the_full_turn_and_retention_drilling() -
         "4K. TURN MHA-DT-07 ONE FULL REVOLUTION BY HAND: IT MUST NEVER BIND",
         "4L. IF THE TEETH BIND, RECUT MHA-DT-10",
         "4M. AFTER A RECUT, REPEAT FROM 4E",
-        "4N. MATCH-DRILL THE MHA-DT-10",
+        "4N. MATCH-DRILL THRU MHA-DT-10",
         "4X. TURN MHA-DT-07 ONE FULL REVOLUTION AGAIN: NO BINDING",
         "4Y. CHECK MHA-DT-11'S END IS NOT BELOW MHA-DT-10",
         "4Z. DO NOT FACE THAT END",
@@ -376,7 +376,7 @@ def test_step_four_holds_the_collar_on_the_boss_and_leaves_the_end_proud() -> No
         "HOLD MHA-DT-11'S COLLAR HARD ON THE MHA-DT-05 BOSS, NO WASHER",
         f"SET MHA-DT-10 {sheet.inch_text(pinion.SEAT_FEELER_MM, sheet.FEELER_PLACES)} "
         "OFF THE BOSS BACK FACE WITH A FEELER",
-        "MATCH-DRILL THE MHA-DT-10",
+        "MATCH-DRILL THRU MHA-DT-10",
         "END IS NOT BELOW MHA-DT-10 (STRAIGHTEDGE).",
         "DO NOT FACE",
     )
@@ -394,7 +394,7 @@ def test_step_four_holds_the_collar_before_the_feeler_and_the_pin() -> None:
     positions = [
         body.index("HOLD MHA-DT-11'S COLLAR HARD ON THE MHA-DT-05 BOSS"),
         body.index("OFF THE BOSS BACK FACE WITH A FEELER"),
-        body.index("MATCH-DRILL THE MHA-DT-10"),
+        body.index("MATCH-DRILL THRU MHA-DT-10"),
     ]
     assert positions == sorted(positions)
 
