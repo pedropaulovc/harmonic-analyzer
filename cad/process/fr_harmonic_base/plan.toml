@@ -151,7 +151,7 @@ title = "Harmonic base (welded)"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel bar and plate, welded"
-stock = "3/4 x 12 in flat, one 13-1/4 in cut; 2 x 2-1/2 in flat, 33 in (2 × 11.40 in sawn here, the rest MHA-FR-02's crossbar); 3/4 x 1-3/4 in flat, 28 in (2 × 13-1/4 in sawn here); 3/8 x 1-1/2 in flat, 28 in (16.65 and 9.95 in sawn here)."
+stock = "3/4 x 12 in flat, one 13-1/4 in cut; 2 x 2-1/2 in flat, 33 in (2 × 11.45–11.58 in sawn here, the rest MHA-FR-02's crossbar); 3/4 x 1-3/4 in flat, 28 in (2 × 13-1/4 in sawn here); 3/8 x 1-1/2 in flat, 28 in (16.65 and 9.95 in sawn here)."
 shop = "../shop"
 stock_refs = ["1018-flat-3-4x12", "1018-flat-2x2-1-2", "1018-flat-3-4x1-3-4", "1018-flat-3-8x1-1-2"]
 material_key = "rocker-1018-cold-finished"
@@ -215,9 +215,13 @@ rib_thick_max_mm = 9.652
 rib_width_min_mm = 37.973
 rib_width_max_mm = 38.227
 # Saw lengths (saws.evolution, ±1/16 as sawn): the drawing's item-table
-# stock lengths (sheet 6); the end bars' 11.40 cut with the blade on the
-# waste side of the line (11.40 to 11.43), file 06 trimming them to 11.40.
-end_bar_saw_mm = 290.322
+# stock lengths (sheet 6); the end bars sawn 11.45-11.58 in (owner ruling
+# 2026-12-12, #4257: ordinary ±1/16 sawing, >= .025/end clean-up over 11.40,
+# leaving >= 9.47 in of the 33 in bar for MHA-FR-02's 8-1/4 crossbar), file 06
+# trimming them to 11.40. end_bar_saw_mm is the upper limit (11.58) file 06
+# clears and models as stock.
+end_bar_saw_min_mm = 290.83
+end_bar_saw_mm = 294.132
 wall_saw_mm = 336.55
 long_rib_saw_mm = 422.91
 cross_rib_saw_mm = 252.73
@@ -945,11 +949,11 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw square, each bar flat on the saw bed against the fence, the cut marked with the square: from the 2 x 2-1/2 bar two end bars {{process.end_bar_length_mm:in.2f}} long, the blade on the waste side of the line (at most {{process.end_bar_saw_mm:in.2f}}; the rest of the bar is the top frame's crossbar); from the 3/4 x 1-3/4 bar two walls {{process.wall_saw_mm:in.2f}}; from the 3/8 x 1-1/2 bar the long rib {{process.long_rib_saw_mm:in.2f}} and the cross rib {{process.cross_rib_saw_mm:in.2f}}. The plate is used as cut. File each sawn burr off."
+instruction = "Saw square, each bar flat on the saw bed against the fence, the cut marked with the square: from the 2 x 2-1/2 bar two end bars {{process.end_bar_saw_min_mm:in.2f}}–{{process.end_bar_saw_mm:in.2f}} long, aiming at 11.52 (leaving over 9-1/2 in of the 33 in bar for the top frame's 8-1/4 crossbar); from the 3/4 x 1-3/4 bar two walls {{process.wall_saw_mm:in.2f}}; from the 3/8 x 1-1/2 bar the long rib {{process.long_rib_saw_mm:in.2f}} and the cross rib {{process.cross_rib_saw_mm:in.2f}}. The plate is used as cut. File each sawn burr off."
 feed = "saw arm lowered by hand"
-inspection = "End bars {{process.end_bar_length_mm:in.2dot}}–{{process.end_bar_saw_mm:in.2dot}} long; walls {{process.wall_saw_mm:in.2dot}}, ribs {{process.long_rib_saw_mm:in.2dot}} and {{process.cross_rib_saw_mm:in.2dot}}, each ±1/16 (steel rule)."
+inspection = "End bars {{process.end_bar_saw_min_mm:in.2dot}}–{{process.end_bar_saw_mm:in.2dot}} long (at least .025 per end over {{process.end_bar_length_mm:in.2dot}} for file 06 clean-up); walls {{process.wall_saw_mm:in.2dot}}, ribs {{process.long_rib_saw_mm:in.2dot}} and {{process.cross_rib_saw_mm:in.2dot}}, each ±1/16 (steel rule)."
 gauge_checks = [
-  { gauge = "steel-rule-48", band_mm = ["{{process.end_bar_length_mm}}", "{{process.end_bar_saw_mm}}"] },
+  { gauge = "steel-rule-48", band_mm = ["{{process.end_bar_saw_min_mm}}", "{{process.end_bar_saw_mm}}"] },
   { gauge = "steel-rule-48", band_mm = [334.9625, 338.1375] },
   { gauge = "steel-rule-48", band_mm = [421.3225, 424.4975] },
   { gauge = "steel-rule-48", band_mm = [251.1425, 254.3175] },
@@ -1089,7 +1093,7 @@ datum = "Program fr-harmonic-base-06-end-bar. Z0 by 3D probe."
 diagram = { file = "diagrams/end-bar.svg", alt = "To scale, plan and section A-A across the bar: the end bar on three 1-2-3 blocks lying flat (1 in up) under its far 2 in, three step clamps over the blocks; the pocket share open on the near (inner) face, 1.55 deep from the top, the two bosses at X ±4.41 left full height, the two lugs from X ±2.955 to the bosses left 1.10 below the top; the 3/8 end mill at the pocket floor." }
 envelope = { x_span_mm = ["{{process.end_bar_saw_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_width_max_mm}}", "{{process.em_dia_mm}}", 5.08], work_top_mm = ["{{process.bar_block_height_mm}}", "{{process.bar_thick_max_mm}}"], deepest_cut_mm = ["{{process.bar_block_cut_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = "other"
-beam = { axis = "x", hold = "between", extent_mm = [-146.05, 146.05], supports_mm = [-88.9, 88.9], section_mm = { y = 19.812, z = 50.8 } }
+beam = { axis = "x", hold = "between", extent_mm = [-147.07, 147.07], supports_mm = [-88.9, 88.9], section_mm = { y = 19.812, z = 50.8 } }
 
 [[setups.operations]]
 instruction = "For each bar: clamp it; `G54` X0 midway between the sawn ends, Y0 the far face, Z0 its top (3D probe)."
@@ -1110,8 +1114,8 @@ gauge_checks = [
 ]
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
-  { name = "bar outline", kind = "side", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.rough_stepover_mm}}", traverse_mm = [-146.05, 146.05] },
-  { name = "bar outline finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.bar_finish_level_mm}}", radial_woc_mm = "{{process.finish_wall_mm}}", traverse_mm = [-146.05, 146.05] },
+  { name = "bar outline", kind = "side", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.rough_stepover_mm}}", traverse_mm = [-147.07, 147.07] },
+  { name = "bar outline finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.bar_finish_level_mm}}", radial_woc_mm = "{{process.finish_wall_mm}}", traverse_mm = [-147.07, 147.07] },
   { name = "share levels", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", traverse_mm = [-125.349, 125.349] },
   { name = "share walls", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.end_bar_pocket_mm}}", radial_woc_mm = "{{process.finish_wall_mm}}", traverse_mm = [-125.349, 125.349] },
 ]

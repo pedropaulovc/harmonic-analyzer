@@ -236,7 +236,7 @@ cite = ["Midwest Steel & Aluminum, 1018 Cold Roll Steel Flat Bar (https://www.mi
 [stock.1018-flat-2x2-1-2]
 form = "flat_bar"
 material = "1018 cold-finish carbon steel"
-note = "To order: 2 x 2-1/2 in 1018 cold-roll flat, one 33 in cut, Midwest Steel & Aluminum $111.72. Allocation: MHA-FR-02 item 4, the crossbar with its four gussets (8.25 cut), and MHA-FR-01 item 2, the two end bars with their bosses and lugs (11.40 cut each). Not owned."
+note = "To order: 2 x 2-1/2 in 1018 cold-roll flat, one 33 in cut, Midwest Steel & Aluminum $111.72. Allocation: MHA-FR-02 item 4, the crossbar with its four gussets (8.25 cut), and MHA-FR-01 item 2, the two end bars with their bosses and lugs (11.45–11.58 cut each, aim 11.52). Not owned."
 section_mm = [63.5, 50.8]
 length_mm = 838.2
 status = "to_order"
