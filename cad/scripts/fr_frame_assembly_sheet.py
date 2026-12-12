@@ -311,12 +311,16 @@ STEP_TEXT = {
     "upper-holes-drilled": (
         f"DRILL THE NEW SPOTS AS {_step(steps.LOWER_HOLES_DRILLED_KEY)}."
     ),
-    "frame-reassembled": (
-        f"FOR A FULL ANALYZER ({ha_steps.step_ref('frame-built')}), LEAVE THE COLUMNS "
+    "full-analyzer-castings-deferred": (
+        f"FOR A FULL ANALYZER ({ha_steps.step_ref('frame-built')}): LEAVE THE COLUMNS "
         f"AND {_TOP} OFF {_BASE} AFTER {_step('frame-lifted-for-drill')} WHILE STEPS "
         f"{steps.step_number('support-seated')}-{steps.step_number('post-bore-checked')} "
         f"AND THE MILL WORK OF {ha_steps.step_ref('drive-train-built')} RUN ON THE LOOSE "
-        f"CASTINGS; THEN RESEAT THE COLUMNS AND {_TOP} AS {_step(steps.FRAME_RESEATED_KEY)}."
+        "CASTINGS."
+    ),
+    "frame-reassembled": (
+        f"RESEAT THE COLUMNS AND {_TOP} ON {_BASE} ON THEIR MATCH MARKS AS "
+        f"{_step(steps.FRAME_RESEATED_KEY)}."
     ),
     steps.UPPER_HOLES_CHECKED_KEY: (
         f"REPEAT THE {_step(steps.LOWER_HOLES_CHECKED_KEY)} CHECK AT EACH {_TOP} "

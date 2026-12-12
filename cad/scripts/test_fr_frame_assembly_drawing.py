@@ -408,8 +408,9 @@ def test_tube_cross_holes_are_spotted_through_the_clearance_hole_not_drilled() -
     # order does not contradict the master build order.
     import ha_harmonic_analyzer_assembly_steps as ha_steps
 
-    assert ha_steps.step_ref("frame-built") in _step("frame-reassembled")
-    assert ha_steps.step_ref("drive-train-built") in _step("frame-reassembled")
+    assert ha_steps.step_ref("frame-built") in _step("full-analyzer-castings-deferred")
+    assert ha_steps.step_ref("drive-train-built") in _step("full-analyzer-castings-deferred")
+    assert "RESEAT THE COLUMNS" in _step("frame-reassembled")
     assert ha_steps.step_ref("frame-built") in _step("support-seated")
     assert notes.TRANSFER_PUNCH_TEXT == "13/64"
     assert notes.TRANSFER_PUNCH_TEXT in _step(steps.LOWER_HOLES_MARKED_KEY)

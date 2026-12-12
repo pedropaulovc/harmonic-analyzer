@@ -92,6 +92,7 @@ SEQUENCE: tuple[str, ...] = (
     "upper-holes-marked",
     "frame-lifted-for-drill",
     "upper-holes-drilled",
+    "full-analyzer-castings-deferred",
     "frame-reassembled",
     UPPER_HOLES_CHECKED_KEY,
     "upper-holes-reworked",
