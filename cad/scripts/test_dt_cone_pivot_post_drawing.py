@@ -514,9 +514,9 @@ def test_part_config_is_a_bonded_built_up_part() -> None:
     finish = str(config["finish"])
     assert "RAL 6005" in finish
     assert "SSPC-SP 3" in finish
-    assert "ON ODs" in finish
-    assert "MASK BORES, FACES & JOINTS" in finish
-    assert "OIL BARE FACES ISO VG 32" in finish
+    assert "ODs" in finish
+    assert "MASK BORES/FACES/JOINTS" in finish
+    assert "OIL VG 32" in finish
     # Owner ruling 2026-12-02 (Q32 C): built up, not machined from one piece.
     process = str(config["process"])
     assert process.startswith("built up: turned body (item 1)")

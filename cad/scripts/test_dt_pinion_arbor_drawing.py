@@ -1461,7 +1461,8 @@ def test_collar_pin_hole_callout_makes_the_pin_its_own_gauge() -> None:
     assert drawing.DIMENSION_CALLOUTS["PinHoleDia"].splitlines() == [
         "1/16 MATCH-DRILL THRU",
         "AT ASSEMBLY IN MHA-DT-33",
-        "MHA-DT-VN-63 MUST DRIVE",
+        "MHA-DT-VN-63: DRIVE FIT,",
+        "DOES NOT PUSH OUT BY HAND",
     ]
     assert not hasattr(drawing, "PIN_HOLE_INTERFERENCE")
 

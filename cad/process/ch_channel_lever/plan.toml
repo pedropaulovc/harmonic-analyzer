@@ -613,7 +613,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "First load only, still clamped: push the 1/4 in ground bar offcut (the MHA-CH-04 bar) into each of the four bores by hand, down to the plate. The program drills every bore the same way, D then F; every lever is tried through its bore after blackening (Op 460)."
+instruction = "First load only, still clamped: push the 1/4 in ground bar offcut (the MHA-CH-04 bar) into each of the four bores by hand, down to the plate. The program drills every bore the same way, D then F; every lever is tried through its bore after blackening (Op 470)."
 inspection = "The offcut enters each of the four bores down to the plate, no tight spot. Tight in one: mic the F drill (.2570) and change it if it is under, then turn the F drill through that bore by hand and try again. Still tight: that blank is scrap."
 gauge_checks = "other"
 
@@ -806,13 +806,18 @@ sizing = "other"
 instruction = "Deburr the edges, the bore's and holes' mouths and the pockets' edges: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. The outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first); the mouths and the pockets' edges with the smooth file and a scraper. Keep each load's four levers together until inspected."
 
 [[setups.operations]]
-instruction = "Inspect each lever: hub and web thickness, the web's offset, the tab stubs, and drop a bought MHA-SH-VN-58 dowel pin through the #47 hole."
-inspection = "Hub {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}} thick and web {{cad.plate_far_face_thickness_min_in:.3dot}}–{{cad.plate_far_face_thickness_max_in:.3dot}} thick (the micrometers); the web's near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's near face (the calipers' depth rod from the hub's B face across to the web beside it); no tab stub standing proud (file it); MHA-SH-VN-58 drops through the #47 hole under its own weight. Hub over: rub its A face flat on the stone's 320 face (B carries the offset) and mic again. #47 tight: scrape mouth burrs, then hand-turn #47 drill through and recheck (never larger). Hub under, #47 still tight, or the web or the offset outside: that lever is scrap; make another from Setup 1."
+instruction = "Inspect each lever: hub and web thickness, the web's offset, the tab stubs."
+inspection = "Hub {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}} thick and web {{cad.plate_far_face_thickness_min_in:.3dot}}–{{cad.plate_far_face_thickness_max_in:.3dot}} thick (the micrometers); the web's near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's near face (the calipers' depth rod from the hub's B face across to the web beside it); no tab stub standing proud (file it). Hub over: rub its A face flat on the stone's 320 face (B carries the offset) and mic again. Hub under, or the web or the offset outside: that lever is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.hub_far_face_length_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.plate_far_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.plate_near_face_offset_band_mm}}" },
 ]
+
+[[setups.operations]]
+instruction = "Each lever: drop a bought MHA-SH-VN-58 dowel pin through the #47 hole."
+inspection = "Pin drops through under its own weight. Tight: scrape mouth burrs, hand-turn #47 drill through and recheck (never larger); still tight: that lever is scrap."
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The lowest-numbered lever of each load only (the flip's registration and the proved outline): measure its hub, bar and tip."

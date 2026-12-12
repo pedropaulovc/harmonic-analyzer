@@ -1149,7 +1149,7 @@ def _feeler_stack_rows() -> tuple[tuple[str, str, str], ...]:
     exact = (
         # Rubric sample round 13 (#4): the cone set's feelers are leaves too;
         # T024's is a range since D4 (below).
-        (PINION_SEAT_FEELER, _step_ref("crank-mesh-checked", "F")),
+        (PINION_SEAT_FEELER, _step_ref("crank-mesh-checked", "G")),
         (bank.BANK_SPRING_SET, _step_ref("cylinder-bank-located", "D")),
         # DT-00 machinist round 1 (farm run 7): step 23C's look leaf.
         (acceptance_sheet.TIP_LOOK_LEAF_MM, _step_ref("other-base-mounting", "C")),
@@ -1699,7 +1699,7 @@ CONE_CRANK_STEPS = _note_text(
         # 3V, check 5G's remedy; 3X-3Z are conditioned on 3W's taking off as
         # 4L is on its recut.
         "3W. IF A KEYED GEAR HESITATES IN CHECK 5C, TAKE IT OFF AFTER 2H-2J.",
-        "3X. CHECK A GEAR TAKEN OFF: BORE AND TEETH TO ITS MHA-DT-03 SHEET, NO SHAKE ON MHA-DT-04.",
+        "3X. CHECK IT TO MHA-DT-03 (BORE, TEETH) WITH NO SHAKE ON MHA-DT-04.",
         "3Y. IF IT FAILS, REMAKE IT TO THAT SHEET.",
         "3Z. AFTER 3W, REDO FROM 1B.",
         # User ruling 2026-09-28: the crank journal runs directly in the post;
@@ -1732,57 +1732,59 @@ CONE_CRANK_STEPS = _note_text(
         # Rule 23 (rubric sample round 5): the press fit's bench acceptance
         # and its slip-fit remedy, the sheet 1 LOCTITE 638 note.
         "4A. CHECK THAT NEITHER MHA-SH-VN-60 TURNS OR PULLS OUT BY HAND.",
-        # Codjiflo r1 on #3721 (P1): 4C-4P oil, turn and hammer MHA-DT-11, so
-        # a pin bonded here cures before 4C (the sheet 1 note: 24 h before
-        # loading or oiling); 4S is MHA-DT-29's cure.
-        "4B. IF ONE DOES, BOND IT PER THE SHEET 1 NOTE, 24 H CURE BEFORE 4C.",
-        "4C. FIT MHA-DT-11 IN THE MHA-DT-05 CRANK BORE.",
-        "4D. SLIDE MHA-DT-10 ON WITHOUT ITS PIN, A TOOTH IN A GAP OF MHA-DT-07.",
+        # Codjiflo r1 on #3721 (P1): 4D-4Q oil, turn and hammer MHA-DT-11, so
+        # a pin bonded here cures before 4D (the sheet 1 note: 24 h before
+        # loading or oiling); split into 4B (bond) and 4C (cure) per rule 22
+        # (DT-00 machinist review); 4T is MHA-DT-29's cure.
+        "4B. IF ONE DOES, BOND IT PER THE SHEET 1 NOTE.",
+        "4C. IF 4B BONDED A PIN, LEAVE IT UNDISTURBED 24 H TO CURE.",
+        "4D. FIT MHA-DT-11 IN THE MHA-DT-05 CRANK BORE.",
+        "4E. SLIDE MHA-DT-10 ON WITHOUT ITS PIN, A TOOTH IN A GAP OF MHA-DT-07.",
         # Owner ruling D1 (2026-10-15): the collar bears on the boss with no
         # washer, the 16T's feeler is the end play, and the shaft end stands
         # proud of the 16T by dt_crankshaft_spec.SHAFT_END_PROUD_RANGE at
         # every accepted part set; it is left as it comes, not faced.  These
         # print in step 4 itself (rubric sample round 4: the separate crank end
         # fit block repeated the step and crowded sheet 10).  Owner ruling
-        # 2026-11-24, audit part 2 S5: 4T checks only that the end is not
+        # 2026-11-24, audit part 2 S5: 4Y checks only that the end is not
         # below the 16T's face, by straightedge (no depth-rod window).
-        "4E. HOLD MHA-DT-11'S COLLAR HARD ON THE MHA-DT-05 BOSS, NO WASHER.",
-        f"4F. SET MHA-DT-10 {inch_text(PINION_SEAT_FEELER, FEELER_PLACES)} OFF THE BOSS BACK FACE "
+        "4F. HOLD MHA-DT-11'S COLLAR HARD ON THE MHA-DT-05 BOSS, NO WASHER.",
+        f"4G. SET MHA-DT-10 {inch_text(PINION_SEAT_FEELER, FEELER_PLACES)} OFF THE BOSS BACK FACE "
         "WITH A FEELER.",
-        "4G. " + T120_DAYLIGHT_CHECK,
-        "4H. " + T120_DAYLIGHT_REMEDY,
-        "4J. TURN MHA-DT-07 ONE FULL REVOLUTION BY HAND: IT MUST NEVER BIND.",
+        "4H. " + T120_DAYLIGHT_CHECK,
+        "4J. " + T120_DAYLIGHT_REMEDY,
+        "4K. TURN MHA-DT-07 ONE FULL REVOLUTION BY HAND: IT MUST NEVER BIND.",
         # Rubric sample round 4: the bind remedy names what to check and how;
         # round 10 (rule 22): one action, the correction.  The band and
-        # shoulder are 4G's; 4J's remedy is the teeth's (Codjiflo r1 on #3090).
-        # The ruling's wording; its "THEN REPEAT FROM 4D" is 4L, one action a
+        # shoulder are 4H's; 4K's remedy is the teeth's (Codjiflo r1 on #3090).
+        # The ruling's wording; its "THEN REPEAT FROM 4E" is 4M, one action a
         # step (rule 22), conditioned on the recut so a free pair goes on.
-        f"4K. IF THE TEETH BIND, RECUT MHA-DT-10: EVERY TOOTH GAP "
+        f"4L. IF THE TEETH BIND, RECUT MHA-DT-10: EVERY TOOTH GAP "
         f"{inch_text(PINION_RECUT_GAP_WIDENING_MM, 3)} WIDER, CUTTER MOVED SIDEWAYS, SAME DEPTH.",
-        "4L. AFTER A RECUT, REPEAT FROM 4D.",
-        "4M. MATCH-DRILL THE MHA-DT-10 BOSS AT MID-LENGTH INTO MHA-DT-11.",
+        "4M. AFTER A RECUT, REPEAT FROM 4E.",
+        "4N. MATCH-DRILL THE MHA-DT-10 BOSS AT MID-LENGTH INTO MHA-DT-11.",
         # Rule 4 (8a1a516): a standard fit name; the part sheets' shared
         # "LIGHT HAMMER FIT" (pinion.PIN_FIT_LINES) is a drive fit.
-        f"4N. REAM TO FIT PIN {pinion.PIN_NUMBER}, A DRIVE FIT.",
+        f"4P. REAM TO FIT PIN {pinion.PIN_NUMBER}, A DRIVE FIT.",
         # Rule 23 (machinist review r8 of PR #2640): the drive fit's bench
         # check and slip-fit remedy, as every other pressed pin's, worded from
         # the part sheets' shared fit line (PIN_FIT_LINES).
-        f"4P. TAP {pinion.PIN_NUMBER} IN {PIN_FIT_FLUSH}.",
-        f"4Q. CHECK THAT {pinion.PIN_NUMBER} IS {PIN_FIT_ACCEPTANCE}.",
-        f"4R. IF IT IS, {SLIP_FIT_BOND}",
+        f"4Q. TAP {pinion.PIN_NUMBER} IN {PIN_FIT_FLUSH}.",
+        f"4R. CHECK THAT {pinion.PIN_NUMBER} IS {PIN_FIT_ACCEPTANCE}.",
+        f"4S. IF IT IS, {SLIP_FIT_BOND}",
         # Delegated ruling 2026-11-26 (Main), no precedent; owner review
-        # #2144 (D54; #3633, #3646): 4W turns DT-07
-        # through MHA-DT-29, so a pin bonded at 4R cures first, and both
+        # #2144 (D54; #3633, #3646): 4X turns DT-07
+        # through MHA-DT-29, so a pin bonded at 4S cures first, and both
         # bonds are accepted cured; one that still moves is not held, so it
         # comes out (MHA-DT-29, flush both sides, by a punch; MHA-SH-VN-60
         # out of its through ream by a punch from the collar's rear face).
-        f"4S. IF 4R BONDED {pinion.PIN_NUMBER}, LEAVE IT UNDISTURBED 24 H TO CURE.",
-        "4T. CHECK A PIN BONDED AT 4B OR 4R DOES NOT TURN OR SLIDE BY HAND.",
-        "4U. IF ONE DOES, TAKE IT OUT OF ITS HOLE.",
-        "4V. IF 4T FAILED, REDO 4B OR 4R AND 4S-4V ON BARE METAL FOR THAT PIN.",
-        "4W. TURN MHA-DT-07 ONE FULL REVOLUTION AGAIN: NO BINDING.",
-        "4X. CHECK MHA-DT-11'S END IS NOT BELOW MHA-DT-10 (STRAIGHTEDGE).",
-        "4Y. DO NOT FACE THAT END.",
+        f"4T. IF 4S BONDED {pinion.PIN_NUMBER}, LEAVE IT UNDISTURBED 24 H TO CURE.",
+        "4U. CHECK A PIN BONDED AT 4B OR 4S DOES NOT TURN OR SLIDE BY HAND.",
+        "4V. IF ONE DOES, TAKE IT OUT OF ITS HOLE.",
+        "4W. IF 4U FAILED, REDO 4B/4C OR 4S/4T AND 4U-4W ON BARE METAL.",
+        "4X. TURN MHA-DT-07 ONE FULL REVOLUTION AGAIN: NO BINDING.",
+        "4Y. CHECK MHA-DT-11'S END IS NOT BELOW MHA-DT-10 (STRAIGHTEDGE).",
+        "4Z. DO NOT FACE THAT END.",
         f"5. SLIDE {CRANK_CHAIN_WHEEL} ON MHA-DT-11, HOLES OVER THE 2X MHA-SH-VN-60.",
         # U33 (user, 2026-09-23): crank hub MHA-DT-31 in the arm and
         # seam-pinned by MHA-DT-VN-59; the MHA-DT-09 cross-hole runs behind
@@ -1916,8 +1918,8 @@ BANK_STEPS = _note_text(
         # reach), so sheet Y lies along mill table X (23 in travel) and sheet X
         # (6.62 in reach) lies along table Y with the X datum face toward the
         # column and the cantilevered base overhang supported.
-        "8M. PUT MHA-FR-01, NO CONE SET, ON THE MILL (SHEET Y ALONG TABLE X).",
-        "8N. TRAM THE BASE PAD, X DATUM TOWARD COLUMN, OVERHANG SUPPORTED.",
+        "8M. PUT MHA-FR-01 (NO CONE SET) ON MILL, HOLE-TABLE Y ALONG MILL X.",
+        "8N. TRAM BASE PAD, HOLE-TABLE X DATUM TO COLUMN, OVERHANG SUPPORTED.",
         "8P. STAND THE FRONT MHA-DT-02 ALONE ON THE MANDREL, ON THE BASE.",
         "8Q. EDGE-FIND BOTH MHA-FR-01 HOLE-TABLE DATUM FACES (SEE ITS PRINT).",
         f"{DRO_ZERO_STEP}. ZERO DRO X AND Y ON THE 8Q DATUM FACES.",
@@ -2075,16 +2077,14 @@ RIG_REWORDINGS: dict[str, tuple[tuple[str, str], ...]] = {
         (
             "TO THE PIN STATION; MATCH-DRILL 1/16 THRU MHA-DT-22 USING MHA-DT-33 AS GUIDE; DRIVE ",
             "TO THE COLLAR PIN POSITION PER MHA-DT-22.\n"
-            "MATCH-DRILL 1/16 THRU MHA-DT-22 VIA MHA-DT-33; DRIVE ",
+            "MATCH-DRILL 1/16 THRU MHA-DT-22 USING MHA-DT-33 AS GUIDE.\nDRIVE ",
         ),
         # Machinist review r8 of PR #2640 (rule 26): "crown end" was a private
         # label; the back end is plain.
         ("FROM ITS BACK CROWN END", "FROM ITS BACK END"),
-        ("THRU BOTH, BOTH ENDS SUB-FLUSH AND THEIR DEPTHS BELOW THE OD ", "THRU BOTH: ENDS SUB-FLUSH, "),
-        # R5 machinist review (rule 22): the depth spread is its sheet 16 row.
         (
-            f"WITHIN {COLLAR_PIN_DEPTH_SPREAD} OF EACH OTHER; THEN SLIDE ",
-            f"MATCHED ({acceptance_ref('collar-pin-ends')}).\nSLIDE ",
+            f"THRU BOTH, BOTH ENDS SUB-FLUSH AND THEIR DEPTHS BELOW THE OD WITHIN {COLLAR_PIN_DEPTH_SPREAD} OF EACH OTHER; THEN SLIDE ",
+            f"THRU BOTH, SUB-FLUSH ({acceptance_ref('collar-pin-ends')}).\nSLIDE ",
         ),
     ),
     # The drum is bonded to the setting MHA-DT-22 prints only as a REF:
@@ -2671,7 +2671,7 @@ def _split_sequence_chain(
 # 8N; the rig's 15, 18B, 22C) to refill sheets 8-11.
 CONE_CONTINUED_FROM = f"{steps.step_number('post-and-tip-block')}A"
 CRANK_SHEET_FROM = str(steps.step_number("end-play-set"))
-CRANK_SHEET_RIGHT_FROM = f"{steps.step_number('crank-mesh-checked')}R"
+CRANK_SHEET_RIGHT_FROM = f"{steps.step_number('crank-mesh-checked')}S"
 CRANK_CONTINUED_FROM = f"{steps.step_number('crank-hub-fitted')}L"
 _CRANK_CONTINUED_HEADING = f"ASSEMBLY SEQUENCE CONT. - CRANK {CODE_KEY_POINTER}"
 (

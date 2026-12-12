@@ -179,7 +179,8 @@ NOTES_XY = (0.020, 0.052)
 # both parts to +/-.005. Kept in the drawing module so dt_pinion_arbor_pin_spec
 # (imported by build_dt_pinion_arbor) stays unchanged.
 _PIN_HOLE_CALLOUT = (
-    f"1/16 MATCH-DRILL THRU\nAT ASSEMBLY IN {COLLAR_NUMBER}\n{_PIN_NUMBER} MUST DRIVE"
+    f"1/16 MATCH-DRILL THRU\nAT ASSEMBLY IN {COLLAR_NUMBER}\n"
+    f"{_PIN_NUMBER}: DRIVE FIT,\nDOES NOT PUSH OUT BY HAND"
 )
 
 # Feature-export declarations in model frame (+Z turning axis, head toward -Z,
@@ -787,10 +788,10 @@ PRINCIPAL_KEEP = {
     # clear of the (1.2) sag reference above it and the overall witnesses.
     "BackCapR": (BACK_RIM_X - 0.0353, 0.140),
     # Collar pin station and hole callout sit above the shaft (clear of lower
-    # station spans); pin callout sits at y=0.2277 between detail A's (3.0)
-    # below and the cross-hole callout shoulder above.
+    # station spans); 4-row pin callout sits at y=0.2305 so its underline
+    # clears detail A's (.12) below (>= 3 mm) and the cross-hole callout above.
     "PinStationFromHeadRear": (0.288, 0.207),
-    "PinHoleDia": (PIN_HOLE_CALLOUT_X, 0.2277),
+    "PinHoleDia": (PIN_HOLE_CALLOUT_X, 0.2305),
 }
 # Detail A neck diameter: line at x=0.140 keeps both witnesses inside the crop
 # circle on the neck; text rides above-left of the circle.
