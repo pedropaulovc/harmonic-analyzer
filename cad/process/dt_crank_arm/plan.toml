@@ -177,9 +177,10 @@ round_level_mm = 1.0239
 # flutes: 21.0 in/min (cam.py recomputes both from the setting).
 em_rpm = 2800
 em_feed_per_min_mm = 533.4
-# 3/8 in end mill, 4 in overall: at least 1.00 in out of its collet, so the
-# collet's nose stays over the jaw tops at the through depth.
-em_projection_min_mm = 25.4
+# 3/8 in end mill, 4 in overall, 1-3/4 in (44.45 mm) flutes: at least flute
+# length + 10 % (48.9 mm, 1.93 in; owner ruling 2026-11-25 on #3386) out of
+# its collet, so the collet grips only the shank and clears the jaw tops.
+em_projection_min_mm = 48.9
 # Spots with the #1 centre drill: the anchor and the match mark Ø.030 (on
 # the pilot's point: under the #50, and the punched mark's Ø.03); the pivot
 # Ø.080 (on the 60° countersink, under the #43).

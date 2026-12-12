@@ -6272,3 +6272,44 @@ def test_check_group_closure_has_no_com_tasks():
         assert name not in check_members
         assert name in tasks["build"].task_dep
         assert name in tasks["release"].task_dep
+
+
+def test_check_recipe_dechatter_deps_come_from_measured_cuts_records() -> None:
+    """#3440: check:recipe derives its dechatter HTML dependencies from
+    _measured_cuts.records() instead of globbing every dechatter/*.html, while
+    still tracking the *-results.json files test_measured_cuts reads."""
+    import _measured_cuts
+    import _process_plans
+
+    dodo = _load_dodo()
+    recipe = next(t for t in dodo.task_check() if t["name"] == "recipe")
+    file_deps = {str(Path(p).resolve()) for p in recipe["file_dep"]}
+    repo_root = dodo.REPO_ROOT
+
+    expected = {
+        str((repo_root / record[field]).resolve())
+        for record in _measured_cuts.records().values()
+        for field in ("report", "results")
+        if field in record
+    }
+    expected_results = {
+        str(p.resolve())
+        for p in (_process_plans.PROCESS_ROOT / "dechatter").glob("*-results.json")
+    }
+    assert expected <= file_deps
+    assert expected_results <= file_deps
+
+    # Unrelated HTML reports sitting in cad/process/dechatter/ must not widen
+    # check:recipe's cache key.
+    referenced_html = {
+        str((repo_root / record["report"]).resolve())
+        for record in _measured_cuts.records().values()
+    }
+    all_html = {
+        str(p.resolve())
+        for p in (_process_plans.PROCESS_ROOT / "dechatter").glob("*.html")
+    }
+    unrelated_html = all_html - referenced_html
+    assert unrelated_html, "fixture check: dechatter/ holds unreferenced HTML reports"
+    assert not (unrelated_html & file_deps)
+

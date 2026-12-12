@@ -317,24 +317,13 @@ length_in = [5.5]
 status = "to_order"
 cite = ["Owner ruling 2026-12-02 (Pedro), Q42 a (relayed by PlaceholderTravelers3891): sleeve and plugs from 1-1/4 x 5-1/2 gray-iron round, Speedy Metals", "Speedy Metals, 1-1/4 Rd Gray Cast Iron Class 40, https://www.speedymetals.com/pc-4276-8388-1-14-rd-gray-cast-iron-class-40.aspx read live 2026-12-02: dimensions oversize (+1/8 in), finish at listed size; by the inch $1.69, 0.38 lb, cut +1/8 -0", "cad/scripts/dt_cone_pivot_post_pieces.py SLEEVE_LENGTH, PLUG_LENGTH, PLUG_COUNT", "cad/process/dt_cone_pivot_post/plan.toml"]
 
-# MHA-PD-14 latch hook (#2527; owner ruling 2026-11-20 (Pedro): "no heat
-# treatment for now; pd-latch-hook should be changed to not require heat
-# treatment", then the half-hard brass strip below) and MHA-PD-03 platen
-# clip (cad/process/pd_platen_clip/plan.toml).
-# Owner ruling 2026-11-24 (form): "Use the sheet; buy strip only if the hook
-# takes a set." The on-hand .032 x 6 x 6 in sheet (stock-bought.toml
-# c260-sheet-032-6x6) is used first, the latch hook cut first as the temper
-# trial; this strip is NOT bought unless that hook takes a set. The row stays
-# because the platen-clip plan's stock line still names it.
-[stock.c260-h02-strip-032x2]
-form = "strip"
-material = "C26000 cartridge brass, H02 half hard, ASTM B36"
-note = "To order: McMaster-Carr 8859K86, 260 brass strip .032 x 2 x 12 in, H02 (1/2 hard), thickness -.002 to +.002, $12.97 each; buy two. Allocation: pd-platen-clip (MHA-PD-03), two 3.60 in blanks off one strip's end (both clips and the four laminations of their bow former, pd-platen-clip-01-sheet); pd-latch-hook (MHA-PD-14), only if the on-hand sheet's hook takes a set (owner ruling 2026-11-24): then one 2.00 x 4.50 in blank, the hook and its trial strip (cad/process/pd_latch_hook/plan.toml Setup 1), used as supplied with no heat treatment; the rest of the two strips is spare for trial bends. H01 quarter hard and annealed brass are not acceptable (pd_latch_hook_spec release check). Not owned."
-section_mm = [50.8, 0.8128]
-length_mm = 304.8
-pieces = 2
-status = "to_order"
-cite = ["McMaster-Carr 8859K86 https://www.mcmaster.com/8859K86/ read live 2026-11-20: Ultra-Formable 260 Brass strip 2 x 12 in, 0.032 in thick (-0.002 to 0.002), temper H02 (1/2 hard), ASTM B36, modulus 16,000 ksi, yield not rated, $12.97 each", "cad/config/parts/pd-latch-hook.yaml material_specification"]
+# MHA-PD-14 latch hook and MHA-PD-03 platen clip (#3522): owner ruling
+# 2026-11-24 (form): "Use the sheet; buy strip only if the hook takes a set."
+# Both plans now name the on-hand .032 x 6 x 6 in H02 sheet (stock-bought.toml
+# c260-sheet-032-6x6, McMaster-Carr 8956K425). Retired stock.c260-h02-strip-032x2
+# (McMaster-Carr 8859K86, .032 x 2 x 12 in H02 strip, $12.97 each) stays only
+# as the documented fallback if the latch hook takes a set or a clip blank is
+# scrapped.
 
 # MHA-FR-01 base (#620): owner ruling 2026-11-20 (Pedro), "Follow
 # recommendations unless noted otherwise": the base's route (cast with the
