@@ -688,7 +688,7 @@ def test_part_stamps_make_critical_properties() -> None:
     # Finish field's, stated once there (the sheet has no notes block); the
     # fits are cut once in that condition, so no heat-treat sequence.
     finish = config["finish"]
-    assert "28-32 HRC" in finish
+    assert "27-32 HRC" in finish
     assert "unpainted" in finish
     assert "hardening" not in finish
     assert "Brass" not in config["material_specification"]

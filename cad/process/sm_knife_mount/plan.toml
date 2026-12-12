@@ -1,6 +1,7 @@
 # MHA-SM-02 knife mount (qty 2): a 1.00 × 1.17 × .55 block of 4140/4142 HT,
-# pre-hardened 28-32 HRC as supplied, cut and finished in that condition (owner
-# ruling 2026-11-10, #2334 option B1: no heat treatment in the shop). Route
+# pre-hardened 27-32 HRC as supplied, cut and finished in that condition (owner
+# ruling 2026-11-10, #2334 option B1: no heat treatment in the shop; owner
+# ruling 2026-11-24, #3516: widened to 27-32 HRC to accept McMaster 8892K683). Route
 # (author's choice, for speed): two blanks and a trial coupon sawn off one
 # 5/8 × 1-1/4 bar (stock.4140-ht-flat-5-8x1-1-4, to buy); the bar's thickness
 # is the depth (model Z), its width the height (model Y), the sawn length the
@@ -35,7 +36,7 @@
 title = "Knife mount"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "4140/4142 HT alloy steel, heat treated (pre-hardened) 28-32 HRC as supplied, 5/8 × 1-1/4 in flat, every face skimmed"
+material = "4140/4142 HT alloy steel, heat treated (pre-hardened) 27-32 HRC as supplied, 5/8 × 1-1/4 in flat, every face skimmed"
 stock = "5/8 × 1-1/4 in flat bar, 6 in; {{process.quantity:d}} blanks and 1 trial coupon, each {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in."
 shop = "../shop"
 stock_refs = ["4140-ht-flat-5-8x1-1-4"]
@@ -589,7 +590,7 @@ diagram = { file = "diagrams/top-drill-b.svg", alt = "Across the jaws and in pla
 settings = "riser-drill-30-4140-ht"
 hole_depth_mm = "{{cad.dowel_hole_depth_mm}}"
 peck = { step_mm = 3.048, retract = "full" }
-peck_reason = "blind in 28-32 HRC steel and B's finished size (no reamer follows), L/D 2.9: backing out every diameter keeps the #30's chips from packing at the bottom and scoring the drilled wall that locates the hanger"
+peck_reason = "blind in 27-32 HRC steel and B's finished size (no reamer follows), L/D 2.9: backing out every diameter keeps the #30's chips from packing at the bottom and scoring the drilled wall that locates the hanger"
 milling_cuts = [
   { name = "dowel drill", kind = "drill", phase = "finish", cutter_dia_mm = 3.2639, flutes = 2, stations_mm = "{{cad.bottom_face_height_mm}}" },
 ]
@@ -605,7 +606,7 @@ diagram = { file = "diagrams/top-drill-tap.svg", alt = "Across the jaws and in p
 settings = "drill-25-4140-ht"
 hole_depth_mm = "{{cad.stud_tap_drill_depth_mm}}"
 peck = { step_mm = 3.556, retract = "full" }
-peck_reason = "blind in 28-32 HRC steel, the point about .48 deep (L/D 3.2 to the point): backing out every diameter keeps the #25's chips from packing at the bottom, where a jammed small drill breaks"
+peck_reason = "blind in 27-32 HRC steel, the point about .48 deep (L/D 3.2 to the point): backing out every diameter keeps the #25's chips from packing at the bottom, where a jammed small drill breaks"
 milling_cuts = [
   { name = "tap drill", kind = "drill", phase = "finish", cutter_dia_mm = 3.7973, flutes = 2, stations_mm = "{{cad.bottom_face_height_mm}}" },
 ]

@@ -49,7 +49,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Tip end", "TIP END: the blank's sawn end the form is made on (Setups 2-5); P1, the form's tip centre, is .02 in back from it until Setup 3 files that stock away."],
+  ["Tip end", "TIP END: the blank's sawn end the form is made on (Setups 2-3); P1, the form's tip centre, is .02 in back from it until Setup 3 files that stock away."],
   ["Face", "FACE: the milled flat, the cutting face."],
   ["The form", "The face form is MHA-DT-37 sheet 2's tooth space (the bit's note 1). Print MHA-DT-37 sheet 2 at 20:1 for Setup 3; the scribed line is its outline on the face, .002 in outside it."],
 ]
@@ -332,7 +332,7 @@ machine_kind = "other"
 title = "Bench: file the form to the line"
 uses = ["soft-jaws", "loupe", "digital-angle-gauge", "file"]
 machine = "Bench"
-holding = "Bench vise with aluminium soft jaws on the blank {{process.file_grip_in:g}} in back from the tip end, the face up and level (a parallel laid flat on the face, overhanging the tip; the digital angle gauge on the parallel reads 0°)."
+holding = "Bench vise with aluminium soft jaws on the blank {{process.file_grip_in:g}} in back from the tip end, the face up and level (a parallel laid flat on the face, overhanging the tip; the digital angle gauge on the parallel reads 0°; tighten the vise, then lift the parallel and gauge off)."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"

@@ -127,7 +127,7 @@ reserved:
                                    # actual ordinate scale and available magnifier range
     rolling_resistance_mm: 0.005   # 4140 HT knife insert (28-32 HRC, owner ruling
                                    # 2026-12-02 Q29 P: the knife stubs are hardened or prehardened
-                                   # steel) on the 28-32 HRC 4140 HT MHA-SM-02 seat. Worst stationary
+                                   # steel) on the 27-32 HRC 4140 HT MHA-SM-02 seat. Worst stationary
                                    # load (rect_half, 134.8 N): about 68 N on the rear mount over .55 in,
                                    # 4.85 N/mm. At the R.004 MAX ridge in the Ø.4985 bore (owner ruling
                                    # 2026-11-23, tool audit Q13), steel-on-steel Hertz line contact
