@@ -67,8 +67,8 @@ class LaunchError(Exception):
     """Why a command must stop before it changes anything; exit 2."""
 
 
-class ElevationRequiredError(LaunchError):
-    """A run started elevated cannot be probed or stopped without elevation."""
+class ElevationRequiredError(Exception):
+    """A run started elevated cannot be probed or stopped without elevation; exit 1."""
 
 
 class TokenElevation(StrEnum):
@@ -1707,17 +1707,14 @@ def cancel(run_dir: Path, why: str, binding_wait_s: int) -> int:
     supervisor = read_json(run_dir / "supervisor.json")
     needs_elevation = _finished is None and _requires_elevation(record)
     if was == "running":
+        if needs_elevation:
+            raise _elevation_error(record)
         # Every member at once: the supervisor cannot react to its child dying
         # by writing a `failed` record, and nothing is left to dispatch.
         # Recorded before anything waits, so a retry waits for the same tree:
         # the supervisor (one still starting has not joined its job) and what
         # an earlier attempt terminated, which the job no longer lists.
-        try:
-            job_terminated = terminate_job(record["job"])
-        except PermissionError:
-            if needs_elevation:
-                raise _elevation_error(record) from None
-            raise
+        job_terminated = terminate_job(record["job"])
         listed = {}
         for member in [
             *(read_json(run_dir / "terminated.json") or []),
@@ -1726,12 +1723,7 @@ def cancel(run_dir: Path, why: str, binding_wait_s: int) -> int:
         ]:
             listed.setdefault((member["pid"], member["created"]), member)
         write_json(run_dir / "terminated.json", list(listed.values()))
-        try:
-            stopped = _stop_process(supervisor)
-        except PermissionError:
-            if needs_elevation:
-                raise _elevation_error(record) from None
-            raise
+        stopped = _stop_process(supervisor)
         if not stopped:
             print(
                 f"farm-run cancel: supervisor {supervisor['pid']} did not exit; retry",
@@ -1904,7 +1896,9 @@ def _parser() -> argparse.ArgumentParser:
         runs(command)
     listing = sub.add_parser("list", help="one JSON line per run, newest first")
     listing.add_argument("--tag")
-    listing.add_argument("--state", choices=(*WATCH_EXIT_CODES, "running"))
+    listing.add_argument(
+        "--state", choices=(*WATCH_EXIT_CODES, "running", "elevation-required")
+    )
     listing.add_argument("--max-age-hours", type=int)
     runs(listing)
     stop = sub.add_parser("cancel", help="stop a run and cancel its farm leaves")
@@ -1957,6 +1951,9 @@ def main(argv: list[str] | None = None) -> int:
         if command == "watch":
             return watch(run_dir, options.poll_seconds)
         return cancel(run_dir, options.why, options.binding_wait_seconds)
+    except ElevationRequiredError as problem:
+        print(f"farm-run {command}: {problem}", file=sys.stderr)
+        return 1
     except LaunchError as problem:
         print(f"farm-run {command}: {problem}", file=sys.stderr)
         return 2

@@ -449,14 +449,18 @@ def test_a_run_returns_at_registration_and_keeps_its_outputs(launch, monkeypatch
     # trampoline, supervisor, or build (#4143).
     hook_dir = tmp_path / "caller-hook"
     hook_dir.mkdir()
+    sentinel = hook_dir / "sitecustomize_ran"
     (hook_dir / "sitecustomize.py").write_text(
-        "raise RuntimeError('caller PYTHONPATH hook must not execute')\n",
+        f"from pathlib import Path\n"
+        f"Path({str(sentinel)!r}).write_text('ran', encoding='utf-8')\n"
+        f"raise SystemExit(99)\n",
         encoding="utf-8",
     )
     monkeypatch.setenv("PYTHONPATH", str(hook_dir))
     root, start = launch
     code, run_dir = start("ok")
     assert code == 0
+    assert not sentinel.exists()
     assert _watch(root, run_dir) == 0
     status = json.loads((run_dir / "status.json").read_text(encoding="utf-8"))
     assert status["state"] == "succeeded"
@@ -818,16 +822,52 @@ def test_mixed_uac_elevation_refuses_cancel_status_and_watch_loudly(
         farm_build.main(
             ["cancel", run_dir.name, "--why", "test", "--runs-dir", str(root)]
         )
-        == 2
+        == 1
     )
     assert "started elevated" in capsys.readouterr().err
     assert not (run_dir / "status.json").exists()
+    assert not (run_dir / "terminated.json").exists()
 
-    assert farm_build.main(["status", run_dir.name, "--runs-dir", str(root)]) == 2
+    assert farm_build.main(["status", run_dir.name, "--runs-dir", str(root)]) == 1
     assert "started elevated" in capsys.readouterr().err
 
-    assert farm_build.main(["watch", run_dir.name, "--runs-dir", str(root)]) == 2
+    assert farm_build.main(["watch", run_dir.name, "--runs-dir", str(root)]) == 1
     assert "started elevated" in capsys.readouterr().err
+
+
+@windows_only
+def test_mixed_uac_elevation_cancel_refuses_before_writing_terminated_json(
+    tmp_path, monkeypatch, capsys
+):
+    root = tmp_path / "runs"
+    run_dir = _recorded_run(
+        root,
+        "20261201T024039799Z-" + "d" * 32,
+        elevation=farm_build.TokenElevation.ELEVATED.value,
+    )
+    monkeypatch.setattr(
+        farm_build,
+        "current_token_elevation",
+        lambda: farm_build.TokenElevation.STANDARD,
+    )
+    monkeypatch.setattr(
+        farm_build, "_run_state", lambda _dir: (None, True, "running")
+    )
+    monkeypatch.setattr(
+        farm_build,
+        "terminate_job",
+        lambda _job: pytest.fail("must not terminate job before elevation check"),
+    )
+
+    assert (
+        farm_build.main(
+            ["cancel", run_dir.name, "--why", "test", "--runs-dir", str(root)]
+        )
+        == 1
+    )
+    assert "started elevated" in capsys.readouterr().err
+    assert not (run_dir / "terminated.json").exists()
+    assert not (run_dir / "status.json").exists()
 
 
 @windows_only
@@ -854,7 +894,7 @@ def test_mixed_uac_elevation_refuses_cancel_retry_on_unopenable_terminated_membe
         farm_build.main(
             ["cancel", run_dir.name, "--why", "retry", "--runs-dir", str(root)]
         )
-        == 2
+        == 1
     )
     assert "started elevated" in capsys.readouterr().err
     assert not (run_dir / "status.json").exists()
@@ -899,6 +939,17 @@ def test_list_warns_without_crashing_on_mixed_uac_elevation(
         live_elevated.name: "elevation-required",
         orphaned_standard.name: "launcher-died",
     }
+
+    assert (
+        farm_build.main(
+            ["list", "--state", "elevation-required", "--runs-dir", str(root)]
+        )
+        == 0
+    )
+    filtered = [
+        json.loads(line)["run_id"] for line in capsys.readouterr().out.splitlines()
+    ]
+    assert filtered == [live_elevated.name]
 
 
 @windows_only
