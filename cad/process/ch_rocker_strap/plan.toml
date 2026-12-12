@@ -35,7 +35,7 @@ title = "Rocker strap"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished flat, 1/8 × 1-1/2 in" # OnlineMetals 4807
-stock = "{{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat; {{process.quantity:d}} × {{process.blank_length_in:g}} in blanks."
+stock = "{{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in blanks."
 shop = "../shop"
 stock_refs = ["1018-flat-1-8x1-1-2"]
 material_key = "rocker-1018-cold-finished"
@@ -61,6 +61,14 @@ part = "ch-rocker-strap"
 [parameters]
 quantity = 20
 blank_length_in = 12.0
+# Saw length band (#3936): 12.00 +.06/-.01 (11.99-12.06 in). At 11.99 in the
+# right-end waste strip stays 2.79 mm (> sliver_width_min_mm 2.5 mm; under
+# ~11.98 breaks it); at 12.06 in the blank stays .44 in inside the 13 in
+# sub-plate's right end and clears the Tri Fly's plunge.
+blank_length_min_in = 11.99
+blank_length_max_in = 12.06
+blank_length_min_mm = 304.546
+blank_length_max_mm = 306.324
 blank_width_in = 1.5
 blank_thickness_in = 0.125
 kerf_in = 0.125
@@ -470,13 +478,18 @@ ref = "jack-screw-set-hhip-3900-0266"
 id = "blocks-123"
 name = "1-2-3 block"
 ref = "blocks-123"
+[[tools]]
+id = "steel-rule-48"
+name = "48 in steel rule"
+ref = "steel-rule-48"
 
 [[setups]]
 machine_kind = "other"
 title = "Saw blanks"
+uses = ["steel-rule-48", "files"]
 machine = "Saw / bench"
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "Plan and front view: {{process.quantity:d}} blanks {{process.blank_length_in:g}} in long sawn one after another from the end of the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat, flat on the saw bed; the blade across the flat, lowered by hand." }
+diagram = { file = "diagrams/saw.svg", alt = "Plan and front view: {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long sawn one after another from the end of the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat, flat on the saw bed; the blade across the flat, lowered by hand." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -489,9 +502,11 @@ sizing = "other"
 steps = [
   { kind = "check", text = "Each bar before sawing: mic ends ({{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}})." },
   { kind = "stop", text = "Out of band: set bar aside." },
-  { kind = "action", text = "Saw {{process.quantity:d}} × {{process.blank_length_in:g}} in blanks flat on the bed. Mark one edge FENCE; file a nick 1/2 in from one end on the other (end mark). Chamfer ~1/32 (≥ {{process.blank_edge_chamfer_min_in:.3dot}}) × 45° along FENCE corners and ends; deburr other edge." },
+  { kind = "action", text = "Saw {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in ({{process.blank_length_in:.2f}} +.06/−.01) flat against a stop. Mark one edge FENCE; nick the other 1/2 in from one end (end mark). Chamfer ≥ {{process.blank_edge_chamfer_min_in:.3dot}} × 45° along FENCE corners and ends; deburr other edge." },
 ]
 feed = "saw arm lowered by hand"
+inspection = "Each blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long (48 in steel rule, 1/64 in graduations). Shorter: scrap it (under ~11.98 breaks the right-end sliver limit). Longer: trim on the saw."
+gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 # Setup 2: all clamped work on the sub-plate (ch-rocker-strap-01-faces, then
 # ch-rocker-strap-02-hub). Tool numbers: T1 the Tri Fly (loaded by hand in

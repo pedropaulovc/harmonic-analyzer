@@ -60,6 +60,14 @@ def test_front_sliver_splits_the_front_ligament_before_outline_rough() -> None:
     [
         ({"front_sliver_half_mm": 35.0}, "sliver_width_min_mm"),
         ({"front_waste_half_area_mm2": 900.0}, "front_waste_half_area_mm2"),
+        (
+            {"blank_length_min_in": 11.97, "blank_length_min_mm": 304.038},
+            "sliver_width_min_mm",
+        ),
+        (
+            {"blank_length_max_in": 12.15, "blank_length_max_mm": 308.61},
+            "Tri Fly plunge",
+        ),
     ],
 )
 def test_front_sliver_guards_refuse_thin_strip_or_stale_bond_area(
@@ -69,3 +77,21 @@ def test_front_sliver_guards_refuse_thin_strip_or_stale_bond_area(
     plan["parameters"].update(changes)
     with pytest.raises(ValueError, match=detail):
         _context(plan)
+
+
+def test_setup_1_specifies_blank_length_band_above_sliver_floor() -> None:
+    """#3936: Setup 1 enforces 11.99-12.06 in (12.00 +.06/-.01) so the right-end
+    waste strip stays above sliver_width_min_mm (2.5 mm)."""
+    p = PLAN["parameters"]
+    assert p["blank_length_min_in"] == 11.99
+    assert p["blank_length_max_in"] == 12.06
+    saw_op = PLAN["setups"][0]["operations"][0]
+    assert saw_op["gauge_checks"] == [
+        {
+            "gauge": "steel-rule-48",
+            "band_mm": [
+                "{{process.blank_length_min_mm}}",
+                "{{process.blank_length_max_mm}}",
+            ],
+        }
+    ]

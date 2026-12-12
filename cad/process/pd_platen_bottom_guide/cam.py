@@ -926,6 +926,7 @@ def context(
         [name, "pauses", {"z_top": depth, "count": 0}],
         [name, "depth", {"z_min": _r(tip)}],
     ]
+    end_stock = [list(axis) for axis in stocks["ends"]]
     end_checks = [
         ["depth", {"z_min": _r(end_z)}],
         ["rapids_clear", {"z_top": depth}],
@@ -944,6 +945,18 @@ def context(
             },
         ],
         [
+            "engagement",
+            {
+                "stock": end_stock,
+                "radius": r,
+                "max_radial": end_step,
+                "z": _r(end_z),
+                "window": [sorted((_r(-r), _r(-left_skim - r))), [beside[0], beside[1]]],
+                "min_length": height,
+                "cut": "conventional",
+            },
+        ],
+        [
             "side_passes",
             {
                 "axis": "X",
@@ -954,6 +967,18 @@ def context(
                 "cut": "conventional",
                 "span": height,
                 "below_z": depth,
+            },
+        ],
+        [
+            "engagement",
+            {
+                "stock": end_stock,
+                "radius": r,
+                "max_radial": end_step,
+                "z": _r(end_z),
+                "window": [sorted((_r(length + r), _r(right_raw + r))), [beside[0], beside[1]]],
+                "min_length": height,
+                "cut": "conventional",
             },
         ],
         ["keep_out", {"radius": r, "boxes": pb05_keep}],

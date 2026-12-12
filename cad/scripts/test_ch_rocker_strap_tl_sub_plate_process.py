@@ -207,3 +207,15 @@ def test_back_edge_passes_mill_the_bar_down_to_the_plate(ctx) -> None:
     taken = [widest - edges[0], *(a - b for a, b in zip(edges, edges[1:]))]
     assert max(taken) <= 4.7 + 1e-3, taken
     assert taken[-1] == pytest.approx(P["edge_finish_mm"], abs=1e-3)
+
+
+def test_setup_3_checks_t2_datum_corner_against_plate_top_with_dti() -> None:
+    """#3937: T2's notch passes end at nominal Z0 and can leave a proud pad at
+    the X 0-.25, Y -.25-0 datum corner; Setup 3 verifies it with the DTI before
+    unclamping and states the pass/rework remedy."""
+    setup3 = PLAN["setups"][2]
+    check_op = setup3["operations"][-1]
+    assert "DTI" in check_op["instruction"]
+    assert "X 0" in check_op["instruction"] and ".25" in check_op["instruction"]
+    assert "never proud" in check_op["inspection"]
+    assert "stone" in check_op["inspection"] and "re-sweep" in check_op["inspection"]

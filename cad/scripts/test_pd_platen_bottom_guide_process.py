@@ -213,3 +213,29 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [
+        # Left end run +Y instead of -Y (rail on cutter's right under M3: climb).
+        ("G0 X-7.493 Y8.890", "G1 Y-24.740 F{feed}"),
+        # Right end run -Y instead of +Y (rail on cutter's right under M3: climb).
+        ("G0 X279.936 Y-24.740", "G1 Y8.890 F{feed}"),
+    ],
+)
+def test_a_climb_end_pass_is_caught_by_engagement(
+    ctx, tmp_path, start: str, end: str
+) -> None:
+    """#3381: each end's engagement check proves conventional cutting under M3."""
+    seeded = copy.deepcopy(ctx)
+    lines = _lines(seeded, "ends")
+    i_start = lines.index(start)
+    i_end = lines.index(end, i_start)
+    y_start = start.split(" Y", 1)[1]
+    y_end = end.split(" ", 2)[1][1:]
+    lines[i_start] = f"{start.split(' Y', 1)[0]} Y{y_end}"
+    lines[i_end] = f"G1 Y{y_start} F{{feed}}"
+    _post(seeded, tmp_path)
+    found = [f for f in _findings(seeded, tmp_path) if f.check == "engagement"]
+    assert any("cuts climb under M3, declared conventional" in f.detail for f in found), found
