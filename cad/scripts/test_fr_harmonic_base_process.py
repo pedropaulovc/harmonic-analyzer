@@ -237,7 +237,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: "(spindle left on)",
             "pauses",
         ),
-        # A socket's tube stop left parked over the socket instead of 4.00 inboard.
+        # A socket's tube stop left parked over the socket instead of 14.00 inboard.
         (
             "fr-harmonic-base-16-socket-a2",
             "A2_stop1",

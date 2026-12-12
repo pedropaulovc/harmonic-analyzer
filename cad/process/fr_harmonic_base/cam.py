@@ -138,10 +138,12 @@ SOCKET_WCS = {"A1": "G55", "A2": "G56", "A3": "G57", "A4": "G58"}
 # tube is tried after each but the last.
 SOCKET_CIRCLES = 6
 # At each trial M0 stop (#4254), the 3/8 end mill lifts CLAMP_RISE_MM and
-# parks this far inboard along X (toward G54 X0, Y unchanged): clears the
-# Ø1.00 MHA-FR-03 tube (R 0.50 in) and the PM-30MV Ø4.24 quill collar
-# (R 2.12 in) by 1.38 in of radial air without changing the Y travel.
-SOCKET_PARK_X_MM = 4.0 * IN
+# parks 14.00 in inboard along X (toward the opposite end of the 18 in base,
+# Y unchanged): stays within the clamping's existing G54 X = ±8.07 in reach
+# while putting 13.50 in of horizontal air between the spindle axis and the
+# Ø1.00 x 41.0 in MHA-FR-03 tube so the vertical tube clears the PM-30MV head
+# housing, left-side control box, and right-side quill downfeed handles.
+SOCKET_PARK_X_MM = 14.0 * IN
 
 
 def _r(value: float) -> float:
@@ -1207,7 +1209,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                     f"G0 Z{_f(socket_top + CLAMP_RISE_MM)}",
                     f"G0 X{_f(park_x)} Y0.0000",
                     "M5",
-                    f"%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED (CUTTER PARKED 4.00 INBOARD). TRY THE MHA-FR-03 TUBE IN {tag}. SLIDES IN BY HAND, NO ROCK:"
+                    f"%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED (CUTTER PARKED 14.00 INBOARD). TRY THE MHA-FR-03 TUBE IN {tag}. SLIDES IN BY HAND, NO ROCK:"
                     " RESET, NEXT FILE. TIGHT: SPINDLE ON, CYCLE START (THE NEXT CIRCLE)",
                     "M0",
                 ],
