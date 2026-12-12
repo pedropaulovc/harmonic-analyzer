@@ -56,7 +56,7 @@ Each chapter ends with a **"Now make"** box: a real part from the machine.
 | 9 | Turning: facing, OD, shoulders | `dt-pinion-arbor-collar` blank (OD and facing), `ch-pivot-shaft` blank (facing and doming) |
 | 10 | Drilling, boring, reaming | `ch-rocker-arm` hub pivot bore; cross-drill bought `dt-crank-pin` (MHA-DT-09, McMaster-Carr 98390A254 No. 3 × 1-3/4 in taper pin) #45 keeper-ring hole |
 | 11 | Parting off to a length tolerance | the 20 rocker-arm hubs (`ch-rocker-hub` on the built-up route) and the 20 `ch-channel-lever` hubs; the 19 bushing spacers are retired, so hub length sets the .300 in (7.62 mm) channel pitch |
-| 12 | Slender work: steadies and followers | `dt-cone-gear-shaft` (Ø0.79375 mm (1/32 in) slender terminal land; mill four co-clocked gear-land flats, with the smallest continuing through the tip) |
+| 12 | Slender work: steadies and followers | `dt-cone-gear-shaft` (stepped two-land keyed shaft, `(Ø.3750)` land 1 and `(Ø.2500)` land 2, with `Ø.0615` reamed tip socket) |
 | 13 | Milling: squaring, profiling, edges | `ch-rocker-arm` (R800 concave top edge as a 2D profile, ×20) |
 | 14 | Hole patterns and tapping | `fr-rocker-arm-support` (4× 5/16 drilled foot clearances, `cad/scripts/fr_rocker_arm_support_spec.py`), the 20 Ø2.0 spring holes |
 | 15 | Indexing and the dividing head | `dt-cylinder-gear` 0.4 mm alignment notches, co-phased |
@@ -74,7 +74,7 @@ stock, setups, operations, inspection, and what went wrong the first time.
 |---|---|---|
 | 20 | Frame and base | `fr-harmonic-base`, `fr-tube-frame`, `fr-top-frame`, `pd-support-bar`, `fr-rocker-arm-support`, feet |
 | 21 | The crank and drive train | `dt-crank-arm`, `dt-crank-handle`, `dt-crank-pin` (bought No. 3 taper pin, cross-drilled only), `dt-crankshaft`, `dt-crank-drive-gear`, `dt-crank-pinion` |
-| 22 | **The cone gear set** | `dt-cone-gear` ×20 (T006-T120), `dt-cone-gear-shaft`, the swing platform and its pivot, tip collar, tip block and adjuster. Hardest chapter in the book: the T006 gear has a 0.64 mm minimum root-to-bore web on its 1/32 in (Ø0.794 mm) bore. |
+| 22 | **The cone gear set** | `dt-cone-gear` ×19 (T012–T120), `dt-cone-tip-gear` (MHA-DT-37, T006 with integral `Ø.0615` spigot and pivot), `dt-cone-gear-shaft`, `dt-cone-tip-bushing` (`MHA-DT-38`), `dt-cone-tip-end-screw` (`MHA-DT-39`), the swing platform, pivot and tip block. Hardest chapter in the book: twenty coaxial 48DP gears plus a shop-made T006 form cutter. |
 | 23 | The cylinder gear set | `dt-cylinder-gear` ×20 with integral eccentric cam and 0.4 mm index notch; `dt-cylinder-gear-shaft`, `dt-arbor-pedestal` |
 | 24 | The alignment pinion | `dt-alignment-pinion`, `dt-pinion-arbor`, bracket, lever, cam and lift rod (the sine/cosine setup mechanism) |
 | 25 | A channel, twenty times | `ch-connecting-rod`, `ch-rocker-arm` (with `ch-rocker-hub` on the built-up route), `ch-amplitude-bar`, `ch-channel-lever`, springs. Batch strategy: how to make twenty identical things without drift (one program for the milled parts; stops and fixtures on the lathe). |

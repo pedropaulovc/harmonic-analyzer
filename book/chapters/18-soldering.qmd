@@ -21,39 +21,42 @@ procedure.
 
 ## Check the keyed land and bonded tip fits
 
-Land 1 (Ø.3750 +.0000/−.0020 in / 9.525 +0/−0.051 mm) carries MHA-DT-07 (64T)
-and T120–T030 (MHA-DT-03), each bore reamed Ø.3750 +.0018/+.0010 in
-(.0010–.0038 in / 0.025–0.097 mm diametral slip clearance; `cad/scripts/cone_shaft_land_bands.py`,
-`cad/scripts/gear_seat_fit.py`). Mill the land-1 keyseat .0625 +.0020/−.0000 in
-wide to `S = .335 +.000/−.004 in` with floor corners `R.004 MAX`; broach each
-keyed gear bore with a 1/16 A broach in a 3/8 A bushing to `.0625 +.0020/−.0000 in`
-wide and `T = .4025 ±.003 in`, and file `.010 ±.005 in × 45°` chamfers on the
-two bottom long edges of the 4.86 in key (MHA-DT-VN-71, +.000/−.002 in) so it
-seats flat on the keyseat floor (`cad/scripts/cone_land_key.py`).
+Land 1 prints `(Ø.3750)` REF (9.525 mm) and is turned last to fit the finished
+gear bores of MHA-DT-07 (64T) and T120–T030 (MHA-DT-03), each reamed with an
+unbanded `Ø.3760 REAM` callout (design-analysis slip clearance `.0010–.0038 in`
+/ 0.025–0.097 mm diametral; `cad/scripts/cone_shaft_land_bands.py`,
+`cad/scripts/gear_seat_fit.py`). Mill the land-1 keyseat `(.0625)` REF wide to
+`S = .335 +.000/−.004 in` with floor corners `R.004 MAX`; broach each keyed gear
+bore with a 1/16 A broach in a 3/8 A bushing to `(.0625)` REF wide and
+`T = .4025 ±.003 in` (both widths governed by trial fit of `MHA-DT-VN-71`), and
+file `.010 ±.005 in × 45°` chamfers on the two bottom long edges of the 4.86 in
+key (`MHA-DT-VN-71`, `+.000/−.002 in`) so it seats flat on the keyseat floor
+(`cad/scripts/cone_land_key.py`).
 
-Round land 2 (Ø.2500 +.0000/−.0020 in / 6.350 +0/−0.051 mm) carries T024
-(reamed Ø.2500 +.0018/+.0010 in) and ends `.030 in` (`TIP_END_RECESS_MM = 0.762 mm`)
-inside T024's bore with a Ø.0615 +.0005/−.0000 in reamed socket `.20 in` deep
+Round land 2 prints `(Ø.2500)` REF (6.350 mm), turned to fit T024 (`Ø.2510 REAM`
+unbanded), and ends `.030 in` (`TIP_END_RECESS_MM = 0.762 mm`) inside T024's
+bore with an unbanded `Ø.0615 REAM` socket `.20 in` deep
 (`cad/scripts/cone_tip_cluster.py`). T006 (MHA-DT-37) carries an integral
-Ø.0615 −.0003/−.0013 in spigot (.76 in long) running south through T012 and
-T018 (each reamed Ø.0615 +.0005/−.0000 in) into the shaft socket (.0003–.0018 in /
-0.008–0.046 mm diametral bond clearance), and an integral Ø.0615 pivot (.25 in
-long) running north through the bonded brass bushing MHA-DT-38 (Ø.228 × .160 in,
-bore reamed Ø.0615) into the 1/16 in drilled end hole of the 1/4-28 end screw
-MHA-DT-39 (McMaster-Carr 91794A559, .0013–.0063 in / 0.033–0.160 mm diametral
-running clearance; `cad/scripts/cone_tip_cluster.py`). **TODO(cut it first):**
-broaching, reaming and LOCTITE 638 fixture-time practice have not been logged
-in `logbook/entries/`.
+`Ø.0615 −.0003/−.0013 in` spigot (.76 in long) running south through T012 and
+T018 (each unbanded `Ø.0615 REAM`; design-analysis bond clearance `.0003–.0018 in`
+/ 0.008–0.046 mm diametral) into the shaft socket, and an integral `Ø.0615`
+pivot (.25 in long) running north through the bonded brass bushing MHA-DT-38
+(`Ø.228 × .160 in`, unbanded `Ø.0615 REAM`) into the 1/16 in drilled end hole of
+the 1/4-28 end screw MHA-DT-39 (McMaster-Carr 91794A559, `.0013–.0063 in` /
+0.033–0.160 mm diametral running clearance; `cad/scripts/cone_tip_cluster.py`).
+**TODO(cut it first):** broaching, reaming and LOCTITE 638 fixture-time practice
+have not been logged in `logbook/entries/`.
 
 ## Fit the solid stack
 
-The 64T is .2617 ±.0010 in (6.6472 ±0.0254 mm) thick (`cad/scripts/dt_crank_drive_gear_spec.py`),
-and the twenty cone gears (T120–T006) are each .2934 ±.002 in (7.4528 ±0.051 mm)
+The 64T is `.2617 ±.0010 in` (6.6472 ±0.0254 mm) thick (`cad/scripts/dt_crank_drive_gear_spec.py`),
+and the twenty cone gears (T120–T006) are each `.2934 ±.002 in` (7.4528 ±0.051 mm)
 thick. Follow MHA-DT-00 steps 1–1K (`cad/scripts/draw_dt_drive_train_assembly.py`):
 seat MHA-DT-VN-71 filed edges down against the collar end of the keyseat, slide
 the 64T and T120–T030 onto the key, assemble T024, T012, T018 and MHA-DT-37 dry
-with no feeler until T018 bears on T024, and measure the twenty-gear stack at
-**5.868 ±.008 in (149.056 ±0.20 mm)** (`cad/scripts/dt_cone_gear_stack.py`).
+with no feeler until T018 bears on T024, and measure the twenty-gear stack
+against MHA-DT-00 sheet 16's printed window **5.861–5.876 in** (inward-rounded
+from `148.856–149.256 mm`, `STACK_L20_ACCEPT`; `cad/scripts/dt_cone_gear_stack.py`).
 Re-face the thickest gear if long, or remake the thinnest if short, then strip
 the four tip gears off.
 

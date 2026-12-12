@@ -26,31 +26,34 @@ TODO
 ## Keyed land-1 gear seats, bonded tip cluster and axial stack
 
 Under owner decision C1 keyed (2026-11-09, PR #1992), MHA-DT-04 has two gear
-lands: land 1 (Ø.3750 +.0000/−.0020 in / 9.525 +0/−0.051 mm) carries 64T and
-T120–T030 on a 1/16 in square key (MHA-DT-VN-71), and round land 2 (Ø.2500
-+.0000/−.0020 in / 6.350 +0/−0.051 mm) carries bonded T024. Each gear bore on
-lands 1 and 2 prints +.0018/+.0010 in over its land nominal for .0010–.0038 in
-(0.025–0.097 mm) diametral slip clearance (`cad/scripts/cone_shaft_land_bands.py`,
-`cad/scripts/gear_seat_fit.py`). The milled land-1 keyseat (`S = .335 +.000/−.004 in`,
-width `.0625 +.0020/−.0000 in`, floor corners `R.004 MAX`) and 1/16 A broached
-hub keyways (`T = .4025 ±.003 in`, width `.0625 +.0020/−.0000 in`) keep at least
-.0015 in (0.038 mm) radial top clearance over the filed key (`cad/scripts/cone_land_key.py`).
-T012, T018 and the MHA-DT-04 tip socket are reamed Ø.0615 +.0005/−.0000 in for
-LOCTITE 638 bonded slip fits (.0003–.0018 in / 0.008–0.046 mm diametral) on
-MHA-DT-37's Ø.0615 −.0003/−.0013 in spigot; MHA-DT-38 bonds on the matching
-pivot with the same clearance, and the pivot runs in MHA-DT-39's 1/16 in
-drilled end hole with .0013–.0063 in (0.033–0.160 mm) diametral running
+lands printed as reference made-to-fit sizes — land 1 `(Ø.3750)` in (9.525 mm)
+carrying 64T and T120–T030 on a 1/16 in square key (MHA-DT-VN-71), and round
+land 2 `(Ø.2500)` in (6.350 mm) carrying bonded T024 — each turned last to fit
+the finished gear bores. The drawings call out unbanded over-reamer sizes
+`Ø.3760 REAM` (64T, T120–T030) and `Ø.2510 REAM` (T024); the underlying design
+analysis budgets `.0010–.0038 in` (0.025–0.097 mm) diametral slip clearance
+(`cad/scripts/cone_shaft_land_bands.py`, `cad/scripts/gear_seat_fit.py`). Both
+the milled land-1 keyseat (`S = .335 +.000/−.004 in`, width `(.0625)` REF, floor
+corners `R.004 MAX`) and the 1/16 A broached hub keyways (`T = .4025 ±.003 in`,
+width `(.0625)` REF) are accepted by trial fit of `MHA-DT-VN-71`, keeping at
+least `.0015 in` (0.038 mm) radial top clearance over the filed key
+(`cad/scripts/cone_land_key.py`). T012, T018, the MHA-DT-04 tip socket, and
+MHA-DT-38 print unbanded `Ø.0615 REAM` for LOCTITE 638 bonded slip fits (design
+analysis `.0003–.0018 in` / 0.008–0.046 mm diametral) on MHA-DT-37's `Ø.0615
+−.0003/−.0013 in` spigot and pivot, and the pivot runs in MHA-DT-39's 1/16 in
+drilled end hole with `.0013–.0063 in` (0.033–0.160 mm) diametral running
 clearance (`cad/scripts/cone_tip_cluster.py`).
 
-Check the twenty dry-stacked .2934 ±.002 in (7.4528 ±0.051 mm) cone gears at
-5.868 ±.008 in (149.056 ±0.20 mm) (`cad/scripts/dt_cone_gear_stack.py`). Bond
-T024 on land 2 with one feeler leaf in .015–.020 in (0.381–0.508 mm;
-`STACK_FEELER_RANGE`, model `STACK_FEELER` .019 in / 0.4826 mm) off T030 so the
-keyed stack floats .0145–.0205 in (0.368–0.521 mm) (`STACK_FLOAT`) between
+Check the twenty dry-stacked `.2934 ±.002 in` (7.4528 ±0.051 mm) cone gears
+against MHA-DT-00 sheet 16's printed window **5.861–5.876 in** (inward-rounded
+from `148.856–149.256 mm`, `STACK_L20_ACCEPT`; `cad/scripts/dt_cone_gear_stack.py`).
+Bond T024 on land 2 with one feeler leaf in `.015–.020 in` (0.381–0.508 mm;
+`STACK_FEELER_RANGE`, model `STACK_FEELER` `.019 in` / 0.4826 mm) off T030 so
+the keyed stack floats `.0145–.0205 in` (0.368–0.521 mm) (`STACK_FLOAT`) between
 MHA-DT-04's integral thrust collar and T024. Set MHA-DT-04's own end play with
-MHA-DT-39 against MHA-DT-38 to 0.05–0.25 mm (.002–.009 in printed,
+MHA-DT-39 against MHA-DT-38 to `0.05–0.25 mm` (`.002–.009 in` printed,
 `SHAFT_END_PLAY`; `cad/scripts/cone_stack_end_play.py`), and verify at
-MHA-DT-00 step 23C that a .010 in feeler leaf passes between MHA-DT-38 and
+MHA-DT-00 step 23C that a `.010 in` feeler leaf passes between MHA-DT-38 and
 cylinder gear 19 (`cad/scripts/dt_cone_tip_air.py`). **TODO(cut it first):**
 shop verification of these fits has not yet been logged in `logbook/entries/`.
 
