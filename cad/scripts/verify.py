@@ -1810,9 +1810,10 @@ def _verify_magnifier_minimum_pose(adapter: Any, report: Report) -> None:
                     adapter,
                     component_named_ref(wire_name, "HubPoint", "POINT"),
                     named_ref("Front Plane", "PLANE"),
-                    end_min[2],  # signed (z < 0) so distance_driver seeds the -Z side
+                    end_min[2],
                     label="min-pose lever-wire hub depth",
                     verify=(wire_name, list(end_min)),
+                    flip=end_min[2] < 0.0,
                 )
                 _rebuild(adapter)
 

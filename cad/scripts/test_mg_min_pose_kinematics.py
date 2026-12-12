@@ -455,10 +455,11 @@ def test_min_pose_happy_path_gates_full_bidirectional_stroke_and_discards(
     assert adapter.discarded is True
     assert adapter.suppressed_mates == set()
 
-    # Transient hub-depth mate pinned wire_swing to DRUM_END_Z.
+    # Transient hub-depth mate pinned wire_swing to DRUM_END_Z with explicit flip.
     assert len(adapter.hub_depth_mates) == 1
     assert adapter.hub_depth_mates[0]["ref_a"]["feature"] == "HubPoint"
     assert adapter.hub_depth_mates[0]["distance"] == pytest.approx(wire_geom.DRUM_END_Z)
+    assert adapter.hub_depth_mates[0]["flip"] is (wire_geom.DRUM_END_Z < 0.0)
 
     # Exact nonlinear stroke extremes checked regardless of angle mate sign.
     rock_neg = adapter.geom["rock_neg_deg"]
@@ -522,4 +523,58 @@ def test_min_pose_positive_controls_catch_each_defect(
 
     failed = {label for label, _ in report.failed}
     assert expected_gate in failed
+    assert adapter.discarded is True
+
+
+def test_min_pose_distance_driver_passes_explicit_flip_without_active_contract(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Real ``_assembly.distance_driver`` must not call ``_seed_flip()`` /
+    ``_active_contract()`` during ``verify:kinematics`` (Codjiflo r2 P1)."""
+    import _assembly
+
+    adapter = _FakeMinPoseAdapter()
+    _wire_min_pose_seat(monkeypatch, tmp_path, adapter)
+    # Restore the real distance_driver and clear any active assembly contract so
+    # an omitted flip would raise RuntimeError inside _seed_flip().
+    monkeypatch.setattr(verify, "distance_driver", _assembly.distance_driver)
+    monkeypatch.setattr(_assembly, "_ACTIVE_CONTRACT", None)
+
+    captured_mates: list[dict[str, Any]] = []
+
+    def _fake_mate(
+        _adapter: Any,
+        label: str,
+        kind: str,
+        entities: list[Any],
+        *,
+        verify: tuple[str, list[float]] | None = None,
+        witness: tuple[list[float], list[float]] | None = None,
+        flip: bool = False,
+        **kw: Any,
+    ) -> dict[str, str]:
+        captured_mates.append(
+            {
+                "label": label,
+                "kind": kind,
+                "entities": entities,
+                "verify": verify,
+                "witness": witness,
+                "flip": flip,
+                **kw,
+            }
+        )
+        return {"name": "Distance_MinPoseHubZ"}
+
+    monkeypatch.setattr(_assembly, "_mate", _fake_mate)
+
+    report = verify.Report()
+    verify._verify_magnifier_minimum_pose(adapter, report)
+
+    assert report.failed == []
+    assert len(captured_mates) == 1
+    mate = captured_mates[0]
+    assert mate["kind"] == "distance"
+    assert mate["flip"] is (wire_geom.DRUM_END_Z < 0.0)
+    assert mate["distance"] == pytest.approx(abs(wire_geom.DRUM_END_Z))
     assert adapter.discarded is True
