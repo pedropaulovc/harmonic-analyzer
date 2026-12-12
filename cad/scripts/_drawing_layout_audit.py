@@ -454,7 +454,7 @@ def _dump_view(
         "type": int(reader.need(lambda: view.Type, -1)),
         "orientation": orientation,
         "pictorial": bool(is_pictorial(orientation)),
-        "visible": bool(reader.call(lambda: view.GetVisible(), True)),
+        "visible": bool(reader.need(lambda: view.GetVisible(), True)),
         "outline": _round(reader.need(lambda: view.GetOutline(), ())),
         "scale": _round(reader.call(lambda: view.ScaleRatio, ())),
         "display_mode": int(reader.call(lambda: view.GetDisplayMode2(), -1)),

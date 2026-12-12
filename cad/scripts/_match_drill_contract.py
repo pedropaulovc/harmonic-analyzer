@@ -21,16 +21,6 @@ from _feature_requirements import Requirement, requirements_for
 
 _MHA_NUMBER = re.compile(r"\bMHA-[A-Z]{2}(?:-[A-Z0-9]+)*\b")
 _ASSEMBLY_MADE_AT = frozenset({"assembly", "pair_drill"})
-_LINK_FIELDS = (
-    "transfer_part",
-    "pair_drill_master",
-    "made_with",
-    "transfer",
-    "mate",
-    "mates",
-    "note",
-    "callout",
-)
 _HOLE_LIKE_KINDS = frozenset(
     {"hole", "threaded_hole", "assembly_hole", "assembly_seats", "slot"}
 )
@@ -136,6 +126,13 @@ class ViolationKind(Enum):
     MISSING_MATE_LOCATING_OWNER = "missing-mate-locating-owner"
 
 
+class _MateOutcome(Enum):
+    ASSEMBLY = "assembly"
+    OWNER = "owner"
+    DOUBLE_REF = "double_ref"
+    UNRESOLVED = "unresolved"
+
+
 @dataclass(frozen=True)
 class FeatureSummary:
     stem: str
@@ -146,7 +143,6 @@ class FeatureSummary:
     ref_locating: tuple[str, ...]
     toleranced_locating: tuple[str, ...]
     mate_numbers: tuple[str, ...]
-    assembly_numbers: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -160,7 +156,9 @@ class LocatingViolation:
 
 
 def _strip_ref_suffix(name: str) -> str | None:
-    for suffix in ("_ref_mm", "_ref_deg", "_ref"):
+    if name.endswith("_ref_deg"):
+        return name[: -len("_ref_deg")] + "_deg"
+    for suffix in ("_ref_mm", "_ref"):
         if name.endswith(suffix):
             return name[: -len(suffix)]
     return None
@@ -169,10 +167,10 @@ def _strip_ref_suffix(name: str) -> str | None:
 def _is_locating_base(base: str) -> bool:
     if not base or any(base.endswith(suffix) for suffix in _METADATA_SUFFIXES):
         return False
-    if any(base == p or base.startswith(p + "_") or (p.endswith("_") and base.startswith(p)) for p in _NON_LOCATING_PREFIXES):
-        return False
     if base in _LOCATING_EXACT:
         return True
+    if any(base == p or base.startswith(p + "_") or (p.endswith("_") and base.startswith(p)) for p in _NON_LOCATING_PREFIXES):
+        return False
     return any(base.startswith(prefix) for prefix in _LOCATING_PREFIXES)
 
 
@@ -193,27 +191,25 @@ def classify_locating_fields(fields: Mapping[str, Any]) -> tuple[tuple[str, ...]
     return tuple(ref_locating), tuple(toleranced_locating)
 
 
-def _extract_references(
+def _extract_mate_numbers(
     fields: Mapping[str, tuple[Any, Any]], own_number: str
-) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """Return ``(mating_part_numbers, assembly_numbers)`` cited in cross-part fields."""
+) -> tuple[str, ...]:
+    """Return mating part numbers cited across string/text fields of a requirement."""
     parts: list[str] = []
-    assemblies: list[str] = []
-    for key in _LINK_FIELDS:
-        if key not in fields:
-            continue
+    for key in sorted(fields):
         raw = fields[key][0] if isinstance(fields[key], tuple) else fields[key]
-        text = " ".join(str(item) for item in raw) if isinstance(raw, (list, tuple)) else str(raw)
+        if isinstance(raw, str):
+            text = raw
+        elif isinstance(raw, (list, tuple)) and any(isinstance(item, str) for item in raw):
+            text = " ".join(item for item in raw if isinstance(item, str))
+        else:
+            continue
         for token in _MHA_NUMBER.findall(text):
-            if token == own_number or "-VN-" in token:
-                continue
-            if token.endswith("-00"):
-                if token not in assemblies:
-                    assemblies.append(token)
+            if token == own_number or "-VN-" in token or token.endswith("-00"):
                 continue
             if token not in parts:
                 parts.append(token)
-    return tuple(parts), tuple(assemblies)
+    return tuple(parts)
 
 
 def summarize_requirement(stem: str, number: str, req: Requirement) -> FeatureSummary:
@@ -229,7 +225,7 @@ def summarize_requirement(stem: str, number: str, req: Requirement) -> FeatureSu
         )
     )
     ref_locating, toleranced_locating = classify_locating_fields(req.fields)
-    mate_numbers, assembly_numbers = _extract_references(req.fields, number)
+    mate_numbers = _extract_mate_numbers(req.fields, number)
     return FeatureSummary(
         stem=stem,
         number=number,
@@ -239,7 +235,6 @@ def summarize_requirement(stem: str, number: str, req: Requirement) -> FeatureSu
         ref_locating=ref_locating,
         toleranced_locating=toleranced_locating,
         mate_numbers=mate_numbers,
-        assembly_numbers=assembly_numbers,
     )
 
 
@@ -286,6 +281,79 @@ def _assembly_covers(
     return frozenset((a,)) in assembly_located_pairs
 
 
+def _is_ref_only_made_at(item: FeatureSummary) -> bool:
+    return bool(item.made_at and item.ref_locating and not item.toleranced_locating)
+
+
+def _evaluate_mate(
+    summary: FeatureSummary,
+    mate_stem: str,
+    mate_features: Sequence[FeatureSummary],
+    assembly_located_pairs: frozenset[frozenset[tuple[str, str]]],
+) -> tuple[_MateOutcome, FeatureSummary | None]:
+    """Evaluate whether ``mate_stem`` owns locating dims for ``summary`` or forms a double-REF pair."""
+    exact = [item for item in mate_features if item.feature == summary.feature]
+    if exact:
+        if any(
+            _assembly_covers(
+                assembly_located_pairs, (summary.stem, summary.feature), (mate_stem, item.feature)
+            )
+            for item in exact
+        ):
+            return _MateOutcome.ASSEMBLY, None
+        if any(item.toleranced_locating for item in exact):
+            return _MateOutcome.OWNER, None
+        exact_ref = [item for item in exact if _is_ref_only_made_at(item)]
+        if exact_ref:
+            return _MateOutcome.DOUBLE_REF, exact_ref[0]
+
+    citing_self = [item for item in mate_features if summary.number in item.mate_numbers]
+    mutual_ref = [item for item in citing_self if _is_ref_only_made_at(item)]
+    citing_tol = [item for item in citing_self if item.toleranced_locating]
+
+    if mutual_ref:
+        if any(
+            _assembly_covers(
+                assembly_located_pairs, (summary.stem, summary.feature), (mate_stem, item.feature)
+            )
+            for item in mutual_ref
+        ):
+            return _MateOutcome.ASSEMBLY, None
+        return _MateOutcome.DOUBLE_REF, mutual_ref[0]
+
+    if any(
+        _assembly_covers(
+            assembly_located_pairs, (summary.stem, summary.feature), (mate_stem, item.feature)
+        )
+        for item in mate_features
+    ):
+        return _MateOutcome.ASSEMBLY, None
+
+    unlinked_ref = [
+        item for item in mate_features if _is_ref_only_made_at(item) and not item.mate_numbers
+    ]
+    toleranced_made_at = [
+        item
+        for item in mate_features
+        if item.made_at
+        and item.toleranced_locating
+        and (not item.mate_numbers or summary.number in item.mate_numbers)
+    ]
+    if unlinked_ref and not toleranced_made_at:
+        return _MateOutcome.DOUBLE_REF, unlinked_ref[0]
+
+    if citing_tol or toleranced_made_at:
+        return _MateOutcome.OWNER, None
+
+    unclaimed_tol = [
+        item for item in mate_features if item.toleranced_locating and not item.mate_numbers
+    ]
+    if unclaimed_tol:
+        return _MateOutcome.OWNER, None
+
+    return _MateOutcome.UNRESOLVED, None
+
+
 def audit_match_drill_locating(
     summaries_by_stem: Mapping[str, Sequence[FeatureSummary]],
     *,
@@ -327,7 +395,7 @@ def audit_match_drill_locating(
                 )
                 continue
 
-            resolved = False
+            resolved_owner: str | None = None
             double_ref_hit: FeatureSummary | None = None
             mate_stems: list[str] = []
             for mate_num in summary.mate_numbers:
@@ -340,55 +408,21 @@ def audit_match_drill_locating(
                     for item in summaries_by_stem[mate_stem]
                     if item.kind in _HOLE_LIKE_KINDS
                 ]
-                # Direct mating feature pointing back at us with REF-only locating dims -> double-REF!
-                mutual_ref = [
-                    item
-                    for item in mate_features
-                    if item.made_at
-                    and item.ref_locating
-                    and not item.toleranced_locating
-                    and summary.number in item.mate_numbers
-                ]
-                if mutual_ref:
-                    if _assembly_covers(
-                        assembly_located_pairs,
-                        (stem, summary.feature),
-                        (mate_stem, mutual_ref[0].feature),
-                    ):
-                        resolved = True
-                        verified.append((stem, summary.feature, "assembly"))
-                        break
-                    double_ref_hit = mutual_ref[0]
+                outcome, hit = _evaluate_mate(
+                    summary, mate_stem, mate_features, assembly_located_pairs
+                )
+                if outcome is _MateOutcome.DOUBLE_REF:
+                    if double_ref_hit is None:
+                        double_ref_hit = hit
                     continue
+                if outcome is _MateOutcome.ASSEMBLY:
+                    if resolved_owner is None:
+                        resolved_owner = "assembly"
+                    continue
+                if outcome is _MateOutcome.OWNER:
+                    if resolved_owner is None:
+                        resolved_owner = mate_stem
 
-                if any(item.toleranced_locating for item in mate_features):
-                    resolved = True
-                    verified.append((stem, summary.feature, mate_stem))
-                    break
-
-                if any(
-                    _assembly_covers(
-                        assembly_located_pairs,
-                        (stem, summary.feature),
-                        (mate_stem, item.feature),
-                    )
-                    for item in mate_features
-                ):
-                    resolved = True
-                    verified.append((stem, summary.feature, "assembly"))
-                    break
-
-                # Fallback check: mate has assembly-finished REF-only hole with no toleranced hole.
-                ref_only_mates = [
-                    item
-                    for item in mate_features
-                    if item.made_at and item.ref_locating and not item.toleranced_locating
-                ]
-                if ref_only_mates and double_ref_hit is None:
-                    double_ref_hit = ref_only_mates[0]
-
-            if resolved:
-                continue
             if double_ref_hit is not None:
                 violations.append(
                     LocatingViolation(
@@ -407,6 +441,9 @@ def audit_match_drill_locating(
                         ),
                     )
                 )
+                continue
+            if resolved_owner is not None:
+                verified.append((stem, summary.feature, resolved_owner))
                 continue
             mate_label = ", ".join(mate_stems) if mate_stems else ", ".join(summary.mate_numbers)
             violations.append(

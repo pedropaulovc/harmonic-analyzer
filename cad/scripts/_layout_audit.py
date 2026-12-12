@@ -118,9 +118,12 @@ INK_MATCH_WINDOW_M = 0.003
 # normal-weight strokes (NORMAL_EDGE_WIDTH_BAND_M) or unclaimed grey model
 # sketch strokes inside the drawable region (#1124).
 MODEL_EDGE_WIDTH_BANDS_M = ((0.00022, 0.00030), (0.00033, 0.00037))
-NORMAL_EDGE_WIDTH_BAND_M = (0.00016, 0.00022)
+NORMAL_EDGE_WIDTH_BAND_M = (0.00016, 0.000215)
 ANNOTATION_STROKE_MAX_M = 0.00022
 HIDDEN_EDGE_MAX_WIDTH_M = 0.00030
+# Border/keep-out inset (0.1 mm) for grey model-sketch stroke recovery so PDF
+# coordinate rounding on inner borders or portrait title-block rules cannot leak.
+SKETCH_BORDER_INSET_M = 0.0001
 # Tolerance (0.1 mm) for title-block text straddling a template cell divider (#852).
 TITLE_BLOCK_RULE_TOL_M = 0.0001
 # Measured inner box and cell divider rules for the embedded ASME B templates
@@ -425,14 +428,20 @@ def hidden_layer_count(dump: Mapping[str, Any]) -> int:
     return sum(not _prints(item, layers) for item in layered_items(dump))
 
 
+def _view_visible(view: Mapping[str, Any]) -> bool:
+    """Whether a dumped drawing view prints (``IView::GetVisible``)."""
+    return bool(view.get("visible", True))
+
+
 def audited_annotations(dump: Mapping[str, Any]) -> list[Mapping[str, Any]]:
-    """Every annotation the audit draws and matches to ink: each view's
+    """Every annotation the audit draws and matches to ink: each visible view's
     visible annotations, then the sheet's own visible ones (a sheet
     annotation owned by a view is already in that view's list). A hidden or
     template duplicate must not claim a visible annotation's printed text."""
     return [
         annotation
         for view in dump.get("views", ())
+        if _view_visible(view)
         for annotation in view.get("annotations", ())
         if not is_hidden(annotation)
     ] + [
@@ -899,11 +908,17 @@ def ink_sketch_strokes(
     *,
     region: DrawableRegion,
     keep_outs: Sequence[tuple[str, Box]] = (),
+    inset: float = SKETCH_BORDER_INSET_M,
 ) -> list[Segment]:
     """Solid mid-grey ``(128, 128, 128)`` model-sketch strokes strictly inside
-    ``region`` and outside ``keep_outs`` (e.g. zero-body supplier diagram
+    ``region`` (inset by ``inset``) and outside ``keep_outs`` unioned with the
+    sheet layout's measured title-block box (e.g. zero-body supplier diagram
     views whose sketches print grey while the border/title block sit outside
     the drawable region)."""
+    excluded = [box for _name, box in keep_outs]
+    layout_spec = _TITLE_BLOCK_LAYOUTS.get(str(dump.get("layout") or ""))
+    if layout_spec is not None:
+        excluded.append(layout_spec["box"])
     out: list[Segment] = []
     for raw in (dump.get("ink") or {}).get("sketch_strokes", ()):
         if raw[5]:
@@ -912,11 +927,15 @@ def ink_sketch_strokes(
         if segment.length <= 0.0:
             continue
         mx, my = (segment.x0 + segment.x1) / 2.0, (segment.y0 + segment.y1) / 2.0
-        if not (region.xmin < mx < region.xmax and region.ymin < my < region.ymax):
+        if not (
+            region.xmin + inset < mx < region.xmax - inset
+            and region.ymin + inset < my < region.ymax - inset
+        ):
             continue
         if any(
-            box.xmin <= mx <= box.xmax and box.ymin <= my <= box.ymax
-            for _name, box in keep_outs
+            box.xmin - inset <= mx <= box.xmax + inset
+            and box.ymin - inset <= my <= box.ymax + inset
+            for box in excluded
         ):
             continue
         out.append(segment)
@@ -1262,6 +1281,8 @@ def assign_sheet_text(
         for index, item in enumerate(text_items(annotation.get("display") or {}))
     }
     for v, view in enumerate(dump.get("views", ())):
+        if not _view_visible(view):
+            continue
         for s, section in enumerate(view.get("sections", ())):
             for t, item in enumerate(_section_label_items(section)):
                 options[("section", v, s, t)] = ink_options(item, spans, by_key)
@@ -2218,6 +2239,7 @@ def sheet_model(dump: Mapping[str, Any]) -> SheetModel:
     every_annotation = [
         annotation
         for view in views
+        if _view_visible(view)
         for annotation in view.get("annotations", ())
     ] + [annotation for annotation in dump.get("sheet_annotations", ()) if sheet_owned(annotation)]
     advance = calibrate_sheet_advance(every_annotation)
@@ -2261,7 +2283,7 @@ def sheet_model(dump: Mapping[str, Any]) -> SheetModel:
     outlines = [
         (str(view.get("name", "")), Box(*_floats(view.get("outline"))[:4]))
         for view in views
-        if bool(view.get("visible", True)) and len(_floats(view.get("outline"))) >= 4
+        if _view_visible(view) and len(_floats(view.get("outline"))) >= 4
     ]
     annotation_strokes = ink_annotation_strokes(dump)
 
@@ -2270,14 +2292,17 @@ def sheet_model(dump: Mapping[str, Any]) -> SheetModel:
     for v, view in enumerate(views):
         name = str(view.get("name", ""))
         outline = _floats(view.get("outline"))
+        visible = _view_visible(view)
         view_geometry.append(
             ViewGeometry(
                 name=name,
                 outline=Box(*outline[:4]) if len(outline) >= 4 else None,
                 pictorial=bool(view.get("pictorial")),
-                visible=bool(view.get("visible", True)),
+                visible=visible,
             )
         )
+        if not visible:
+            continue
         for annotation in view.get("annotations", ()):
             item = annotation_geometry(
                 annotation, owner=name, advance=advance, ink=ink_of(annotation), strokes=annotation_strokes
@@ -2352,28 +2377,34 @@ def sheet_model(dump: Mapping[str, Any]) -> SheetModel:
     # Fallback for visible views without Thick/legacy or dashed model edges:
     # 1) unclaimed Normal-weight (0.18 mm) solid black strokes (#1124 templates),
     # 2) unclaimed solid grey model-sketch strokes (zero-body diagram views).
-    missing_outlines = [
-        (name, box)
-        for name, box in outlines
+    # Always pass all visible outlines to ``view_edges`` so an overlapping
+    # missing view cannot steal strokes owned by a smaller visible view.
+    missing_names = {
+        name
+        for name, _box in outlines
         if not edges.get(name) and not hidden.get(name)
-    ]
-    if missing_outlines:
+    }
+    if missing_names:
         normal_candidates = _unclaimed_model_edges(
             ink_normal_edges(dump), annotations, require_parallel=True
         )
-        for name, recovered in view_edges(normal_candidates, missing_outlines).items():
+        for name, recovered in view_edges(normal_candidates, outlines).items():
+            if name not in missing_names:
+                continue
             edges[name] = recovered
             annotations.append(
                 AnnotationGeometry(label=f"view {name} geometry", kind="geometry", owner=name, segments=tuple(recovered))
             )
-        still_missing = [(name, box) for name, box in missing_outlines if not edges.get(name)]
-        if still_missing:
+        still_missing_names = {name for name in missing_names if not edges.get(name)}
+        if still_missing_names:
             sketch_candidates = _unclaimed_model_edges(
                 ink_sketch_strokes(dump, region=region, keep_outs=keep_outs),
                 annotations,
                 require_parallel=True,
             )
-            for name, recovered in view_edges(sketch_candidates, still_missing).items():
+            for name, recovered in view_edges(sketch_candidates, outlines).items():
+                if name not in still_missing_names:
+                    continue
                 edges[name] = recovered
                 annotations.append(
                     AnnotationGeometry(label=f"view {name} geometry", kind="geometry", owner=name, segments=tuple(recovered))
@@ -2619,6 +2650,7 @@ def find_tall_blocks(dump: Mapping[str, Any], *, limit: int = TEXT_ROW_LIMIT) ->
     owned = [
         (str(view.get("name", "")), annotation)
         for view in dump.get("views", ())
+        if _view_visible(view)
         for annotation in view.get("annotations", ())
     ] + [
         ("sheet", annotation)
@@ -3198,7 +3230,11 @@ def find_duplicate_thread_callouts(dump: Mapping[str, Any], sheet: SheetGeometry
     cross-checking sheet annotations against view annotations (Codex P2 on
     b294b7f5f).
     """
-    owners = [(str(view.get("name", "")), view.get("annotations") or ()) for view in dump.get("views", ())]
+    owners = [
+        (str(view.get("name", "")), view.get("annotations") or ())
+        for view in dump.get("views", ())
+        if _view_visible(view)
+    ]
     owners.append(
         (
             "sheet",
@@ -3732,7 +3768,11 @@ def find_duplicate_annotations(
     the sheet), anchored at the same position: the second prints over the
     first. Every cone-gear sheet carried its centre mark twice (#913), and
     the overdraw thickens the ink a reader sees."""
-    owners = [(str(view.get("name", "")), view.get("annotations") or ()) for view in dump.get("views", ())]
+    owners = [
+        (str(view.get("name", "")), view.get("annotations") or ())
+        for view in dump.get("views", ())
+        if _view_visible(view)
+    ]
     # Template annotations are the title block's, not the drawing's.
     owners.append(
         (

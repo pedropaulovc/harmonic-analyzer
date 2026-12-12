@@ -267,7 +267,13 @@ made to their mate.
      feature (`MHA-XX-nn IS TURNED TO THIS BORE`) and prints no acceptance
      of its own. A location is made to its mate the same way: it prints as
      REF, and a note linked to the feature gives the trial on the named
-     mate (`ALL MHA-XX-nn WHEELS DROP ON FREELY`).
+     mate (`ALL MHA-XX-nn WHEELS DROP ON FREELY`). A match-drilled or
+     assembly-finished feature whose locating dimensions all print as `REF`
+     names the mating sheet or assembly that owns the pilot/template or
+     locating dimensions (`TRANSFER FROM MHA-XX-nn`, `MATCH-DRILL THROUGH
+     MHA-XX-nn PILOT`, or `LOCATE PER MHA-XX-00`); vague `MATCH-DRILL WITH
+     MHA-XX-nn` with all-`REF` locations and no stated pilot/template owner is
+     incomplete.
   3. **Reamed to the bought mate.** Where the mate is bought to size (drill
      rod, ground shaft, dowel pin, shoulder screw), or one mate passes
      through several parts (a row of gears on one shaft), the hole takes a
@@ -887,7 +893,9 @@ one adequate method over another is not a defect.
   part must come out), never a colour; the diametral clearance on the part
   sheet inside that grade's gap; degrease; apply to the pin, not a blind
   seat; keep compound off running lands; set inside the fixture time when
-  it is set to a dimension; and the cure before first load or oiling. One
+  it is set to a dimension; state how a bonded pin or seat whose cured
+  alignment or spacing governs a downstream mating fit is held square and
+  aligned during cure (rule 4); and the cure before first load or oiling. One
   general note per package may carry the degrease, apply and cure rules.
   Retaining compound and threadlocker are not interchangeable.
 - **Red threadlocker (`262`, `263`) is a lock** on a seated thread of #10 or

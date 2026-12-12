@@ -5592,3 +5592,123 @@ def test_clean_title_block_has_zero_overlap_or_overflow_findings():
     }
     assert find_title_block_text_overlaps(portrait) == []
     assert find_title_block_cell_overflow(portrait) == []
+
+
+def test_fallback_view_edges_do_not_steal_strokes_from_overlapping_visible_view():
+    """Fallback 0.18 mm and grey-sketch recovery passes all visible outlines to
+    view_edges and keeps NORMAL_EDGE_WIDTH_BAND_M strictly below 0.22 mm so an
+    enclosing missing view cannot steal strokes owned by a smaller visible view."""
+    from _layout_audit import MODEL_EDGE_WIDTH_BANDS_M, NORMAL_EDGE_WIDTH_BAND_M
+
+    assert NORMAL_EDGE_WIDTH_BAND_M[1] < MODEL_EDGE_WIDTH_BANDS_M[0][0]
+
+    # Small visible view inside a larger enclosing view that has no own edges.
+    small = _view("Detail View B", (0.120, 0.120, 0.150, 0.150))
+    enclosing_missing = _view("Drawing View1", (0.080, 0.080, 0.200, 0.200))
+    dump = {
+        **_dump(
+            views=[enclosing_missing, small],
+            strokes=[
+                # 0.22 mm primary edge inside small view (must stay primary, not 0.18 mm fallback)
+                [0.125, 0.125, 0.145, 0.125, 0.00022, 0],
+                # 0.18 mm normal stroke inside small view (must belong to small, never stolen)
+                [0.125, 0.135, 0.145, 0.135, 0.00018, 0],
+            ],
+        ),
+        "ink": {
+            "spans": [],
+            "strokes": [
+                [0.125, 0.125, 0.145, 0.125, 0.00022, 0],
+                [0.125, 0.135, 0.145, 0.135, 0.00018, 0],
+            ],
+            # Grey sketch stroke inside small view (must also stay owned by small)
+            "sketch_strokes": [
+                [0.125, 0.142, 0.145, 0.142, 0.00013, 0],
+            ],
+        },
+    }
+    model = sheet_model(dump)
+    assert model.edgeless == (("Drawing View1", False),)
+    geom_owners = {a.owner for a in model.geometry.annotations if a.kind == "geometry"}
+    assert geom_owners == {"Detail View B"}
+
+
+def test_hidden_view_annotations_and_sections_are_skipped_everywhere():
+    """A hidden view carrying COM annotations with visible=1, duplicate
+    annotations, or a tall callout prints nothing and must not raise
+    text-unmatched, duplicate-annotation, tall-block, or MIN_MATCH_SHARE errors."""
+    from _layout_audit import audited_annotations
+
+    hidden_note_a = _note("HiddenNoteA", "UNPRINTED", (0.310, 0.150, 0.340, 0.1535))
+    hidden_note_b = _note("HiddenNoteB", "UNPRINTED", (0.310, 0.150, 0.340, 0.1535))
+    hidden_tall = {
+        "type": 6,
+        "name": "HiddenTall",
+        "visible": 1,
+        "owner_type": 0,
+        "pos": [0.310, 0.160, 0.0],
+        "leaders": [[0.310, 0.160, 0.0, 0.300, 0.160, 0.0]],
+        "display": {
+            "texts": [
+                {"t": f"LINE {i}", "pos": [0.310, 0.160 - i * 0.004, 0.0], "h": 0.0025}
+                for i in range(6)
+            ]
+        },
+        "note": {"text": "\n".join(f"LINE {i}" for i in range(6)), "balloon": False},
+    }
+    hidden_view = _view(
+        "Drawing View4",
+        (0.300, 0.140, 0.350, 0.180),
+        annotations=[hidden_note_a, hidden_note_b, hidden_tall],
+        sections=[
+            {
+                "label": "A",
+                "line": [0.305, 0.145, 0.0, 0.345, 0.145, 0.0],
+                "arrows": [0.305, 0.145, 0.0, 0.305, 0.150, 0.0, 0.345, 0.145, 0.0, 0.345, 0.150, 0.0],
+                "texts": [0.305, 0.152, 0.0, 0.345, 0.152, 0.0],
+                "text_height": 0.005,
+            }
+        ],
+        visible=False,
+    )
+    visible_dim = _dim("Len", "1.00", 0.070, 0.160, lines=[(0.060, 0.150, 0.080, 0.150)])
+    visible_view = _view("Drawing View1", (0.050, 0.100, 0.100, 0.150), annotations=[visible_dim])
+    dump = _dump(
+        views=[visible_view, hidden_view],
+        spans=[["1.00", 0.070, 0.160, 0.079, 0.1635]],
+        strokes=[[0.060, 0.110, 0.090, 0.110, 0.00035, 0]],
+        print_rest=False,
+    )
+    assert audited_annotations(dump) == [visible_dim]
+    findings = audit_dump(dump)
+    assert findings == []
+
+
+def test_portrait_sketch_strokes_exclude_left_title_block_border_and_inner_border():
+    """Portrait's measured title block starts at x=0.05835 (5.25 mm left of
+    dump['title_block'][0]=0.0636). Grey template strokes at x=0.05835 and
+    inner-border strokes rounded 1e-7 m inside region are both excluded."""
+    from _layout_audit import DrawableRegion, ink_sketch_strokes
+
+    region = DrawableRegion.from_margins(0.2794, 0.4318, left=0.0127, right=0.0127, bottom=0.0127, top=0.0127)
+    dump = {
+        "layout": "portrait",
+        "width": 0.2794,
+        "height": 0.4318,
+        "title_block": [0.0636, 0.0, 0.2794, 0.066],
+        "ink": {
+            "sketch_strokes": [
+                # Portrait title-block grey left border at x=0.05835 (left of 0.0636)
+                [0.05835, 0.01270, 0.05835, 0.06540, 0.00013, 0],
+                # Inner border stroke rounded 1e-7 m inside region.xmin
+                [0.0127 + 1e-7, 0.100, 0.0127 + 1e-7, 0.200, 0.00013, 0],
+                # Genuine model sketch stroke well inside drawable area
+                [0.100, 0.200, 0.140, 0.200, 0.00013, 0],
+            ]
+        },
+    }
+    keep_outs = (("title-block", Box(0.0636, 0.0, 0.2794, 0.066)),)
+    kept = ink_sketch_strokes(dump, region=region, keep_outs=keep_outs)
+    assert len(kept) == 1
+    assert kept[0].x0 == pytest.approx(0.100)
+    assert kept[0].y0 == pytest.approx(0.200)
