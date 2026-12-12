@@ -1137,6 +1137,66 @@ def test_every_pass_must_hop_the_tab(tmp_path, box_y, found):
         assert any(text in d for d in details), (text, details)
 
 
+def test_a_tab_hop_passes_when_another_pass_or_clearing_shares_the_tab_top_level(tmp_path):
+    # #3295: roughing pass R (offset 2, levels [-1, -2]) hops at Z-1.5 while
+    # finishing pass F (offset 1, levels [-1.5, -2]) has a level at Z-1.5.
+    passes = [
+        {"offset": 2.0, "levels": [-1.0, -2.0]},
+        {"offset": 1.0, "levels": [-1.5, -2.0]},
+    ]
+    tab = {**_TAB, "y": (-2.5, 0.5)}
+    rough = "G0 X5 Y-2 Z5\n" + _loop(-1.0, r=2.0) + _tabbed_loop(-2.0, r=2.0)
+    finish = "G0 Z5\nG0 X5 Y-1\n" + _loop(-1.5, r=1.0) + _tabbed_loop(-2.0, r=1.0) + "G0 Z5\n"
+    assert _gcode.check_outline(_program(tmp_path, rough + finish), _OUTLINE, passes, 0.0, tabs=[tab]) == []
+
+    # Same when only a clearing zone has a level equal to the tab top.
+    clear = "G0 X2 Y-4 Z5\nG1 Z-1.5 F100\nG1 X8\nG0 Z5\n"
+    zone = [{"x": (1.0, 9.0), "levels": [-1.5]}]
+    one = "G0 X5 Y-1 Z5\n" + _loop(-1.0) + _tabbed_loop(-2.0) + "G0 Z5\n"
+    assert _gcode.check_outline(_program(tmp_path, clear + one), _OUTLINE, _ONE_PASS["passes"], 0.0, clearing=zone, tabs=[_TAB]) == []
+
+    # Two passes sharing one offset: pass 0 at Z-1.5, pass 1 at Z-2 hopping at Z-1.5.
+    same_offset = [{"offset": 1.0, "levels": [-1.5]}, {"offset": 1.0, "levels": [-2.0]}]
+    two_same = "G0 X5 Y-1 Z5\n" + _loop(-1.5) + _tabbed_loop(-2.0) + "G0 Z5\n"
+    assert _gcode.check_outline(_program(tmp_path, two_same), _OUTLINE, same_offset, 0.0, tabs=[_TAB]) == []
+
+    # Two passes sharing one offset where earlier pass 0 (Z-2) hops at Z-1.5,
+    # while later pass 1 has a level at Z-1.5 and Z-2. Pass 0's hop must stay a
+    # hop (not advance stage to pass 1 and trigger false `late` findings on pass 0).
+    same_offset_later = [
+        {"offset": 1.0, "levels": [-2.0]},
+        {"offset": 1.0, "levels": [-1.5, -2.0]},
+    ]
+    two_same_later = (
+        "G0 X10 Y-1 Z5\n"
+        + _tabbed_loop(-2.0)
+        + "G0 Z5\nG0 X5 Y-1\n"
+        + _loop(-1.5)
+        + "G0 Z5\nG0 X10 Y-1\n"
+        + _tabbed_loop(-2.0)
+        + "G0 Z5\n"
+    )
+    assert _gcode.check_outline(_program(tmp_path, two_same_later), _OUTLINE, same_offset_later, 0.0, tabs=[_TAB]) == []
+    # And if pass 1 skips the Z-1.5 level, pass 0's hop must not satisfy pass 1's coverage.
+    no_pass1_at_tab = (
+        "G0 X10 Y-1 Z5\n"
+        + _tabbed_loop(-2.0)
+        + "G0 Z5\nG0 X10 Y-1\n"
+        + _tabbed_loop(-2.0)
+        + "G0 Z5\n"
+    )
+    missing_pass1 = [
+        f.detail
+        for f in _gcode.check_outline(_program(tmp_path, no_pass1_at_tab), _OUTLINE, same_offset_later, 0.0, tabs=[_TAB])
+    ]
+    assert any("Z-1.500" in d for d in missing_pass1), missing_pass1
+
+    # A hop off every pass offset inside the tab box at Z-1.5 is still stray.
+    stray_hop = rough.replace("G1 X4.0\nG1 Z-1.5\nG1 X6.0\nG1 Z-2.0", "G1 X4.0\nG1 Y-1.5\nG1 Z-1.5\nG1 X6.0\nG1 Y-2\nG1 Z-2.0")
+    found = [f.detail for f in _gcode.check_outline(_program(tmp_path, stray_hop + finish), _OUTLINE, passes, 0.0, tabs=[tab])]
+    assert any("off every pass offset" in d for d in found), found
+
+
 def test_cleared_waste_is_swept_at_depth(tmp_path):
     program = _program(tmp_path, "G0 X0 Y-4 Z5\nG1 Z-2 F100\nG1 X10\nG0 Z5\n")
     assert _gcode.check_cleared(program, [(5.0, -4.5), (10.0, -3.0)], 1.0, -2.0) == []
@@ -1619,6 +1679,48 @@ def test_engagement_lets_a_level_open_wider_and_refuses_plunges_into_stock(tmp_p
     assert [f.detail for f in found if "plunges" in f.detail] == [
         "X20.000 Y30.000 -> X20.000 Y30.000 Z2.000: plunges 3.000 into stock, over 0.000 (ramp, helix or enter from the air)"
     ]
+
+
+def test_max_plunge_uses_coordinate_tolerance_not_cell_size(tmp_path):
+    # #4228: with cell=0.25 and max_plunge=0.0, a straight plunge 0.10 deep
+    # (between _TOL_MM and cell) must be rejected, not masked by XY cell slack.
+    stock = ((0.0, 20.0), (0.0, 20.0), (0.0, 5.0))
+    kwargs = {"stock": stock, "radius": 3.0, "max_radial": None, "cell": 0.25}
+    shallow = _program(tmp_path, "M3 S2000\nG0 X10 Y10 Z8\nG1 Z4.9 F100\nG0 Z8\n")
+    found = _gcode.check_engagement(shallow, **kwargs, max_plunge=0.0)
+    assert [f.detail for f in found] == [
+        "X10.000 Y10.000 -> X10.000 Y10.000 Z4.900: plunges 0.100 into stock, over 0.000 (ramp, helix or enter from the air)"
+    ]
+    # Stopping at the stock top or plunging in air beside the stock passes.
+    air = _program(tmp_path, "M3 S2000\nG0 X-5 Y10 Z8\nG1 Z2 F100\nG0 Z8\n")
+    assert _gcode.check_engagement(air, **kwargs, max_plunge=0.0) == []
+    touch = _program(tmp_path, "M3 S2000\nG0 X10 Y10 Z8\nG1 Z5.0 F100\nG0 Z8\n")
+    assert _gcode.check_engagement(touch, **kwargs, max_plunge=0.0) == []
+    # Non-zero max_plunge allows up to _TOL_MM rounding and rejects 0.05 over.
+    within = _program(tmp_path, "M3 S2000\nG0 X10 Y10 Z8\nG1 Z3.998 F100\nG0 Z8\n")
+    assert _gcode.check_engagement(within, **kwargs, max_plunge=1.0) == []
+    over = _program(tmp_path, "M3 S2000\nG0 X10 Y10 Z8\nG1 Z3.95 F100\nG0 Z8\n")
+    assert [f.detail for f in _gcode.check_engagement(over, **kwargs, max_plunge=1.0)] == [
+        "X10.000 Y10.000 -> X10.000 Y10.000 Z3.950: plunges 1.050 into stock, over 1.000 (ramp, helix or enter from the air)"
+    ]
+
+
+@pytest.mark.parametrize("angle_deg", [0, 15, 45])
+@pytest.mark.parametrize("cell", [0.05, 0.03, 0.0254, 0.025, 0.0245, 0.023, 0.021, 0.02])
+def test_straight_full_width_slot_stays_within_diameter_plus_cell(tmp_path, angle_deg, cell):
+    # #3780: a 1/4 in (6.350 mm) cutter cutting a straight full-width slot must
+    # stay within D + cell across cell sizes without per-bin quantization jumps.
+    stock = ((0.0, 50.0), (0.0, 40.0), (0.0, 5.0))
+    rad = math.radians(angle_deg)
+    x0, y0 = 10.0, 10.0
+    x1, y1 = x0 + 20.123 * math.cos(rad), y0 + 20.123 * math.sin(rad)
+    text = f"M3 S2000\nG0 X{x0:.4f} Y{y0:.4f} Z8\nG1 Z2 F100\nG1 X{x1:.4f} Y{y1:.4f} F300\nG0 Z8\n"
+    program = _program(tmp_path, text)
+    assert _gcode.check_engagement(program, stock, 3.175, max_radial=6.35, z=2.0, cell=cell) == []
+    # A tighter limit still catches the full-width slot.
+    if cell == 0.025:
+        found = _gcode.check_engagement(program, stock, 3.175, max_radial=6.10, z=2.0, cell=cell)
+        assert len(found) == 1 and "radial > 6.100" in found[0].detail
 
 
 def test_a_shank_beside_a_wall_the_flutes_finished_must_stand_off_it(tmp_path):

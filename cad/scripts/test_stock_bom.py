@@ -332,22 +332,123 @@ def test_an_unknown_gauge_or_a_key_owned_twice_is_refused(
         stock_bom.load_plans(("part_a",), *paths)
 
 
-def test_the_readiness_sheet_counts_missing_gauges(tmp_path) -> None:
+def test_the_readiness_sheet_counts_missing_gauges_and_consumables(tmp_path) -> None:
     stock = {"brass": stock_bom.StockRow("brass", "brass bar", ON_HAND)}
     gauge = stock_bom.ToolLine("g", "g", stock_bom.ToolStatus.TO_ORDER)
+    oil = stock_bom.ToolLine("oil-iso-vg32", "ISO VG 32 machine oil", stock_bom.ToolStatus.TO_ORDER)
     lines = stock_bom.build_bom(
-        REGISTRY, stock, {"gear": stock_bom.PlanRefs(("brass",), (), (gauge,))}
+        REGISTRY, stock, {"gear": stock_bom.PlanRefs(("brass",), (), (gauge,), (oil,))}
     )
     path = tmp_path / "bom.xlsx"
     stock_bom.write_xlsx(lines, stock, path)
     with zipfile.ZipFile(path) as book:
         sheet = book.read("xl/worksheets/sheet1.xml").decode("utf-8")
-    # The gauge count (E2) is a COUNTIFS over the BOM's gauge rows, and it
-    # feeds the state (F2).
+    # The gauge (E2) and consumable (F2) counts are COUNTIFS over the BOM sheet
+    # and both feed the state (G2).
     assert ',"gauge",' in sheet
+    assert ',"consumable",' in sheet
     assert '<c r="E2"><f>' in sheet and "<v>1</v></c>" in sheet
-    assert "C2+D2+E2&gt;0" in sheet
+    assert '<c r="F2"><f>' in sheet and "<v>1</v></c>" in sheet
+    assert "C2+D2+E2+F2&gt;0" in sheet
     assert "<v>missing</v>" in sheet
+
+
+def test_plan_fluids_appear_as_consumables_and_gate_readiness(tmp_path, monkeypatch) -> None:
+    # #3933: non-dry cutting fluids (_fluid_keys) appear as consumable BOM rows
+    # and keep a part out of READY when any used fluid is not on hand.
+    shop, equipment = _plan_dir(
+        tmp_path,
+        monkeypatch,
+        'material_key = "1018"\n'
+        'stock_refs = ["brass"]\n'
+        '[cad]\npart = "gear"\n'
+        '[[setups]]\n'
+        'diagram = { file = "rinse.svg" }\n'
+        '[[setups.operations]]\n'
+        'fluid = "mill"\n'
+        '[[setups.operations]]\n'
+        'settings = "tap-brass"\n'
+        '[[setups.operations]]\n'
+        'fluid = "drill"\n'
+        'instruction = "Coat with {{fluid.fit}} before checking."\n',
+        '[settings.tap-brass]\nmaterial = "c360"\nfluid = "tap"\n'
+        '[fluids.venom]\nname = "Viper\'s Venom"\n'
+        '[fluids.magic]\nname = "Tap Magic Aluminum"\n'
+        '[fluids.wd]\nname = "WD-40"\n'
+        '[fluids.oil-iso-vg32]\nname = "ISO VG 32 machine oil"\n'
+        '[cutting_fluids.steel]\nmaterials = ["1018"]\n'
+        'mill = "dry"\ndrill = "venom"\nfit = "wd"\nfinish = "oil-iso-vg32"\n'
+        '[cutting_fluids.copper]\nmaterials = ["c360"]\ntap = "magic"\n',
+        '[consumables.venom]\nstatus = "on_hand"\n'
+        '[consumables.magic]\nstatus = "on_hand"\n'
+        '[consumables.wd]\nstatus = "on_hand"\n'
+        '[consumables.oil-iso-vg32]\nstatus = "to_order"\n',
+    )
+    (tmp_path / "part_a" / "rinse.svg").write_text(
+        "<svg><text>{{fluid.steel.finish}}</text></svg>", encoding="utf-8"
+    )
+    plan = stock_bom.load_plans(("part_a",), shop, equipment)["part-a"]
+    assert [(c.ref, c.name, c.status.value) for c in plan.consumables] == [
+        ("oil-iso-vg32", "ISO VG 32 machine oil", "to_order"),
+        ("magic", "Tap Magic Aluminum", "on_hand"),
+        ("venom", "Viper's Venom", "on_hand"),
+        ("wd", "WD-40", "on_hand"),
+    ]
+    stock = {"brass": stock_bom.StockRow("brass", "brass bar", ON_HAND)}
+    rows = stock_bom.requirements(
+        stock_bom.build_bom(REGISTRY, stock, {"gear": plan}), stock
+    )
+    assert [(r.type.value, r.ref, r.item, r.status) for r in rows if r.type is stock_bom.RequirementType.CONSUMABLE] == [
+        ("consumable", "oil-iso-vg32", "ISO VG 32 machine oil", "to_order"),
+        ("consumable", "magic", "Tap Magic Aluminum", "on_hand"),
+        ("consumable", "venom", "Viper's Venom", "on_hand"),
+        ("consumable", "wd", "WD-40", "on_hand"),
+    ]
+    (entry,) = stock_bom.readiness(rows)
+    assert (
+        entry.missing_stock,
+        entry.missing_tools,
+        entry.missing_gauges,
+        entry.missing_consumables,
+        entry.state,
+    ) == (0, 0, 0, 1, stock_bom.ReadinessState.MISSING)
+
+    # Once the oil is on hand, the same part becomes ready.
+    (equipment / "inventory.toml").write_text(
+        '[consumables.venom]\nstatus = "on_hand"\n'
+        '[consumables.magic]\nstatus = "on_hand"\n'
+        '[consumables.wd]\nstatus = "on_hand"\n'
+        '[consumables.oil-iso-vg32]\nstatus = "on_hand"\n',
+        encoding="utf-8",
+    )
+    ready_plan = stock_bom.load_plans(("part_a",), shop, equipment)["part-a"]
+    ready_rows = stock_bom.requirements(
+        stock_bom.build_bom(REGISTRY, stock, {"gear": ready_plan}), stock
+    )
+    (ready_entry,) = stock_bom.readiness(ready_rows)
+    assert (ready_entry.missing_consumables, ready_entry.state) == (
+        0,
+        stock_bom.ReadinessState.READY,
+    )
+
+
+def test_an_unknown_or_unresolved_plan_fluid_is_refused(tmp_path, monkeypatch) -> None:
+    shop, equipment = _plan_dir(
+        tmp_path,
+        monkeypatch,
+        'material_key = "1018"\n[cad]\npart = "gear"\n'
+        '[[setups]]\n[[setups.operations]]\nfluid = "drill"\n',
+        '[cutting_fluids.steel]\nmaterials = ["1018"]\ndrill = "missing-oil"\n',
+        "",
+    )
+    with pytest.raises(stock_bom.InventoryError, match="fluid ref 'missing-oil' not in the shop"):
+        stock_bom.load_plans(("part_a",), shop, equipment)
+
+    (shop / "common.toml").write_text(
+        '[cutting_fluids.steel]\nmaterials = ["1018"]\n', encoding="utf-8"
+    )
+    with pytest.raises(stock_bom.InventoryError, match="resolves to no product"):
+        stock_bom.load_plans(("part_a",), shop, equipment)
 
 
 def test_a_placeholder_plans_tools_appear_unenrolled(tmp_path, monkeypatch) -> None:

@@ -1713,11 +1713,21 @@ def check_outline(
                     if abs(distance - p["offset"]) <= element["tol"]
                 }
                 hops[tab["name"]] |= riding
-                if level is None:  # the hop: at a pass's offset, never stage
-                    if not riding:
-                        where = f"{_where(point)} is {distance:.3f}"
-                        stray.append(f"{where} from {element['name']}")
-                    continue
+                if riding:
+                    # If the active pass is riding over a tab and does not own
+                    # this Z level, keep it as a hop so a later same-offset pass
+                    # with a level at tab["top"] cannot steal it and advance stage.
+                    active_hop = (
+                        hop(m)
+                        and stage > 0
+                        and (stage - 1) in riding
+                        and not at(point[2], passes[stage - 1]["levels"])
+                    )
+                    if active_hop or not any(
+                        k + 1 >= stage and at(point[2], passes[k]["levels"])
+                        for k in riding
+                    ):
+                        continue
             waste = distance > farthest + element["tol"]
             if waste and any(
                 math.dist(c["centre"], point[:2]) <= c["radius"] + _TOL_MM
@@ -2005,6 +2015,80 @@ class Engagement:
     shank_gap: float = math.inf
 
 
+def _trap_cdf(x, a: float, b: float):
+    """CDF of ``Uniform(-a, a) + Uniform(-b, b)``: the fraction of a grid cell
+    with projected half-extents ``(a, b)`` along the travel axis that lies at
+    or below ``x``."""
+    import numpy as np
+
+    if b > a:
+        a, b = b, a
+    if a <= 0.0:
+        return (x >= 0.0).astype(float)
+    if b <= 0.0:
+        return np.clip((x + a) / (2.0 * a), 0.0, 1.0)
+    span, flat = a + b, a - b
+    out = np.zeros_like(x, dtype=float)
+    left = (x > -span) & (x < -flat)
+    mid = (x >= -flat) & (x <= flat)
+    right = (x > flat) & (x < span)
+    out[left] = (x[left] + span) ** 2 / (8.0 * a * b)
+    out[mid] = (x[mid] + a) / (2.0 * a)
+    out[right] = 1.0 - (span - x[right]) ** 2 / (8.0 * a * b)
+    out[x >= span] = 1.0
+    return out
+
+
+def _bin_counts(s, total: float, n: int, a1: float, a2: float):
+    """Distribute each removed cell's unit weight across ``n`` equal bins of
+    ``[0, total]`` by its 1D projection ``Uniform(-a1, a1) + Uniform(-a2, a2)``.
+    Splitting cells that straddle a bin boundary removes the per-bin count
+    quantization jump when ``total / n`` is not a multiple of the cell pitch."""
+    import numpy as np
+
+    if n == 1:
+        return np.array([float(len(s))])
+    step = total / n
+    span = a1 + a2
+    if span <= 0.0:
+        clipped = np.clip(s, 0.0, total)
+        return np.bincount(np.minimum((clipped / step).astype(int), n - 1), minlength=n).astype(float)
+    if span > step:
+        s_sorted = np.sort(s)
+        edges = np.arange(n + 1, dtype=float) * step
+        cum = np.empty(n + 1, dtype=float)
+        lo_idx = np.searchsorted(s_sorted, edges - span, side="right")
+        hi_idx = np.searchsorted(s_sorted, edges + span, side="left")
+        for idx, (edge, lo, hi) in enumerate(zip(edges, lo_idx, hi_idx)):
+            lo_i, hi_i = int(lo), int(hi)
+            cum[idx] = lo_i + (float(_trap_cdf(edge - s_sorted[lo_i:hi_i], a1, a2).sum()) if lo_i < hi_i else 0.0)
+        counts = np.diff(cum)
+        before = s_sorted[s_sorted < 0.0]
+        if len(before):
+            counts[0] += float(_trap_cdf(-before, a1, a2).sum())
+        return counts
+    k = np.floor(s / step).astype(int)
+    d_left = s - k * step
+    d_right = (k + 1) * step - s
+    f_left = np.where(d_left < span, _trap_cdf(-d_left, a1, a2), 0.0)
+    f_right = np.where(d_right < span, _trap_cdf(-d_right, a1, a2), 0.0)
+    f_mid = 1.0 - f_left - f_right
+    counts = np.zeros(n, dtype=float)
+    in_range = (k >= 0) & (k < n)
+    if in_range.any():
+        counts += np.bincount(k[in_range], weights=f_mid[in_range], minlength=n)
+    to_left = (f_left > 0.0) & (k >= 1) & (k <= n)
+    if to_left.any():
+        counts += np.bincount(k[to_left] - 1, weights=f_left[to_left], minlength=n)
+    to_right = (f_right > 0.0) & (k >= -1) & (k < n - 1)
+    if to_right.any():
+        counts += np.bincount(k[to_right] + 1, weights=f_right[to_right], minlength=n)
+    before = s < 0.0
+    if before.any():
+        counts[0] += float((1.0 - np.where(k[before] == -1, f_right[before], 0.0)).sum())
+    return counts
+
+
 def engagements(
     program: Program,
     stock: Sequence[Sequence[float]],
@@ -2033,15 +2117,17 @@ def engagements(
     (x0, x1), (y0, y1), (_z0, top) = stock
     reach = radius if shank is None else max(radius, shank[0] + shank[2])
     nx, ny = max(1, round((x1 - x0) / cell)), max(1, round((y1 - y0) / cell))
-    xs = x0 + (np.arange(nx) + 0.5) * (x1 - x0) / nx
-    ys = y0 + (np.arange(ny) + 0.5) * (y1 - y0) / ny
+    dx_cell, dy_cell = (x1 - x0) / nx, (y1 - y0) / ny
+    xs = x0 + (np.arange(nx) + 0.5) * dx_cell
+    ys = y0 + (np.arange(ny) + 0.5) * dy_cell
     height = np.full((nx, ny), float(top))
     for piece in tops:
         if piece["z_top"] > top:
             raise ValueError(f"a stock top at Z{piece['z_top']:.3f} stands over the stock's Z{top:.3f}")
         (px0, px1), (py0, py1) = piece["x"], piece["y"]
         height[np.ix_((xs >= px0) & (xs <= px1), (ys >= py0) & (ys <= py1))] = piece["z_top"]
-    area = (x1 - x0) / nx * (y1 - y0) / ny
+    area = dx_cell * dy_cell
+    r2_limit = radius * radius * (1.0 - 1e-12)
     result: list[Engagement] = []
     for index, m in enumerate(program.moves):
         if m.start == m.end and m.centre is None:
@@ -2065,7 +2151,7 @@ def engagements(
             span = dx * dx + dy * dy
             t = np.clip(((gx - a[0]) * dx + (gy - a[1]) * dy) / span, 0.0, 1.0) if span > 0 else 0.0
             d2 = (gx - a[0] - t * dx) ** 2 + (gy - a[1] - t * dy) ** 2
-            inside = d2 < radius * radius
+            inside = d2 < r2_limit
             window = height[i[0]:i[-1] + 1, j[0]:j[-1] + 1]
             if shank is not None:
                 over = window > z + shank[1] + _TOL_MM
@@ -2096,12 +2182,13 @@ def engagements(
             # The cutter centre first comes within the radius of a cell this
             # far (radians) before the cell's own angle.
             lead = np.arccos(np.clip((rho**2 + r_arc**2 - radius**2) / (2 * np.maximum(rho, 1e-9) * r_arc), -1.0, 1.0))
-            reached = np.clip(turned - lead, 0.0, sweep) / sweep
             # Per mm along the removed band's mean radius: an annular band w
             # wide (a side cut, a slot) then reads w.
             contact = max(r_arc + float(outward.mean()), cell)
             n = max(1, math.ceil(r_arc * sweep / rate - 1e-9))
             per_bin = contact * sweep / n
+            half_angle = (dx_cell + dy_cell) / (4.0 * contact)
+            counts = _bin_counts(turned - lead, sweep, n, half_angle, half_angle)
             # Moving clockwise, the left of travel is outward of the circle.
             offset = outward if m.motion is Motion.ARC_CW else -outward
         else:
@@ -2113,10 +2200,12 @@ def engagements(
                 continue
             along = ((rx - m.start[0]) * dx + (ry - m.start[1]) * dy) / length
             offset = ((rx - m.start[0]) * -dy + (ry - m.start[1]) * dx) / length
-            reached = np.clip(along - np.sqrt(np.clip(radius**2 - offset**2, 0.0, None)), 0.0, length) / length
+            reached = along - np.sqrt(np.clip(radius**2 - offset**2, 0.0, None))
             n = max(1, math.ceil(length / rate - 1e-9))
             per_bin = length / n
-        counts = np.bincount(np.minimum((reached * n).astype(int), n - 1), minlength=n)
+            counts = _bin_counts(
+                reached, length, n, dx_cell * abs(dx) / (2.0 * length), dy_cell * abs(dy) / (2.0 * length)
+            )
         radial = float(counts.max() * area / per_bin)
         centroid = float(offset.mean())
         side = "climb" if centroid < -cell else ("conventional" if centroid > cell else "both")
@@ -2220,7 +2309,7 @@ def check_engagement(
                 program.name, "engagement",
                 f"{where}: plunges {e.axial:.3f} into stock at F{m.feed:.1f}, over the plunge feed {plunge_feed:.1f}",
             ))
-        if max_plunge is not None and plunging and e.axial > max_plunge + cell:
+        if max_plunge is not None and plunging and e.axial > max_plunge + _TOL_MM:
             findings.append(Finding(
                 program.name, "engagement",
                 f"{where}: plunges {e.axial:.3f} into stock, over {max_plunge:.3f} (ramp, helix or enter from the air)",
