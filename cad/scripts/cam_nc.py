@@ -356,6 +356,103 @@ _NOT_PART_COORDINATES = re.compile(r"^\s*%|\bG(?:28|30|53)\b(?!\.)")
 # near a posted one, and not equal to it at four places, is the same
 # coordinate rounded from another source.
 _SAME_MOVE_IN = 0.00105
+_RUN_PROGRAM = re.compile(r"\bRun\s+([a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d\d-[a-z0-9]+(?:-[a-z0-9]+)*)\b")
+_M6_TOOL = re.compile(r"\bM6\s+T(\d+)\b")
+_OPTIONAL_M6 = re.compile(r"\b(?:if\s+reloaded|only\s+if)\b", re.IGNORECASE)
+_M0_WORD = re.compile(r"\bM0\b")
+_STOP_WORD = re.compile(r"\b(?:M0|stop|stops|pause|pauses)\b", re.IGNORECASE)
+_MANUAL_RPM = re.compile(r"\bset\s+(\d{2,5})\b(?!\s*(?:in|mm|deg|°|to\b))", re.IGNORECASE)
+_PROBE_TOOL = 99
+
+
+def _op_primary_text(op: dict[str, Any]) -> str:
+    if isinstance(op.get("instruction"), str):
+        return op["instruction"]
+    return "\n".join(
+        step["text"]
+        for step in op.get("steps", ())
+        if isinstance(step, dict) and isinstance(step.get("text"), str)
+    )
+
+
+def handoff_findings(plan_path: Path, directory: Path) -> list[_gcode.Finding]:
+    """Cross-check traveler M6 tool numbers, manual ``set <RPM>`` speeds, and
+    ``M0`` pause text in ``plan_path`` against the posted ``.nc`` files in
+    ``directory`` (#3061)."""
+    plan = _load_toml(plan_path)
+    posted = {nc.stem: _gcode.read_program(nc) for nc in sorted(directory.glob("*.nc"))}
+    if not posted:
+        return []
+    findings: list[_gcode.Finding] = []
+    program_texts: dict[str, list[str]] = {name: [] for name in posted}
+
+    for setup in plan.get("setups", ()):
+        active: str | None = None
+        for op in setup.get("operations", ()):
+            primary = _op_primary_text(op)
+            all_text = "\n".join(
+                t
+                for t in (primary, op.get("instruction_detailed"))
+                if isinstance(t, str) and t
+            )
+            runs = list(dict.fromkeys(m.group(1) for m in _RUN_PROGRAM.finditer(all_text) if m.group(1) in posted))
+            if len(runs) == 1:
+                active = runs[0]
+            elif len(runs) > 1:
+                active = None
+                continue
+            elif not re.search(r"\bSame\s+file\b", primary, re.IGNORECASE):
+                active = None
+                continue
+            if active is None:
+                continue
+            program_texts[active].append(all_text)
+            nc = posted[active]
+
+            # M6 T<n> tool numbers in the op's instruction must appear in the posted .nc
+            if not _OPTIONAL_M6.search(primary):
+                posted_tools = {s.tool for s in nc.tool_changes if s.tool is not None}
+                for match in _M6_TOOL.finditer(primary):
+                    tool_n = int(match.group(1))
+                    if tool_n == _PROBE_TOOL:
+                        continue
+                    if tool_n not in posted_tools:
+                        findings.append(_gcode.Finding(
+                            f"{active}.nc",
+                            "handoff",
+                            f"plan cites M6 T{tool_n}, posted file has M6 tools {sorted(posted_tools)}",
+                        ))
+
+            # Manual spindle speeds in the op's instruction must match posted S words
+            if nc.spindle_rpm:
+                posted_rpms = {round(rpm) for rpm in nc.spindle_rpm}
+                for match in _MANUAL_RPM.finditer(primary):
+                    rpm = int(match.group(1))
+                    if rpm not in posted_rpms:
+                        findings.append(_gcode.Finding(
+                            f"{active}.nc",
+                            "handoff",
+                            f"plan says 'set {rpm}', posted file has S words {sorted(posted_rpms)}",
+                        ))
+
+            # Explicit M0 stop mentions require posted M0 pauses
+            if _M0_WORD.search(primary) and not nc.pauses:
+                findings.append(_gcode.Finding(
+                    f"{active}.nc",
+                    "handoff",
+                    "plan mentions an M0 stop, but the posted file has 0 M0 pauses",
+                ))
+
+    for name, nc in posted.items():
+        if nc.pauses and program_texts[name]:
+            joined = "\n".join(program_texts[name])
+            if not _STOP_WORD.search(joined):
+                findings.append(_gcode.Finding(
+                    f"{name}.nc",
+                    "handoff",
+                    f"posted file has {len(nc.pauses)} M0 pause(s), but the plan ops running it describe no stop",
+                ))
+    return findings
 
 
 def _printed_strings(value: Any) -> list[str]:
@@ -617,8 +714,12 @@ def main(argv: list[str] | None = None) -> int:
             with _telemetry.span("cam.verify", stem=stem) as span:
                 checks = recipe.expectations(ctx)
                 diagrams = [path for name, path in inputs.items() if name.startswith("diagrams/")]
-                findings = (verify(checks, staging) + printed_coordinate_findings(plan_path, diagrams, staging)
-                            + travel_findings(staging, ctx.get("clampings", ()), shop["machines"]["pm-30mv"]["travel_mm"]))
+                findings = (
+                    verify(checks, staging)
+                    + printed_coordinate_findings(plan_path, diagrams, staging)
+                    + handoff_findings(plan_path, staging)
+                    + travel_findings(staging, ctx.get("clampings", ()), shop["machines"]["pm-30mv"]["travel_mm"])
+                )
                 span.set_attribute("cam.checks", len(checks))
                 span.set_attribute("cam.findings", len(findings))
             if findings:

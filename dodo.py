@@ -4809,18 +4809,54 @@ def task_machinist_review():
     return _standalone()
 
 
+def _fail_process_task(label: str, detail: str) -> None:
+    """Fail only the selected traveler or CAM task whose plan or recipe is invalid (#3243)."""
+    with _telemetry.span("task", label=label, service=_stage_name(label)):
+        raise RuntimeError(f"{label}: {detail}")
+
+
+def _failing_process_task(
+    stem: str, label: str, detail: str, targets: list[str],
+) -> dict[str, Any]:
+    return {
+        "name": stem,
+        "actions": [
+            (Path.unlink, [Path(targets[0])], {"missing_ok": True}),
+            (_fail_process_task, [label, detail]),
+        ],
+        "targets": targets,
+        "uptodate": [False],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+def _prechips_stems() -> list[str]:
+    import _process_plans
+
+    return sorted(set(_process_plans.TRAVELER_STEMS) | set(_process_plans.PLAN_ERRORS))
+
+
 def _prechips_task(stem: str) -> dict[str, Any]:
     import _process_plans
     import _shop_equipment
     from export_features import SUPPORTED_PARTS, bundle_paths
 
-    # The parts whose manifests the plan binds: its own, or a family's.
-    parts = _process_plans.part_stems(stem)
-    unexported = sorted(set(parts) - set(SUPPORTED_PARTS))
-    assert not unexported, f"traveler stem is not exported: {unexported}"
     label = f"prechips:{stem}"
-    plan = _process_plans.plan_path(stem)
     targets = _canonical_targets(label)
+    if error := _process_plans.PLAN_ERRORS.get(stem):
+        return _failing_process_task(stem, label, error, targets)
+    # The parts whose manifests the plan binds: its own, or a family's.
+    try:
+        parts = _process_plans.part_stems(stem)
+    except (OSError, UnicodeError, ValueError, KeyError) as exc:
+        return _failing_process_task(stem, label, str(exc), targets)
+    unexported = sorted(set(parts) - set(SUPPORTED_PARTS))
+    if unexported:
+        return _failing_process_task(
+            stem, label, f"traveler stem is not exported: {unexported}", targets,
+        )
+    plan = _process_plans.plan_path(stem)
     cmd = [
         sys.executable, str(SCRIPTS_DIR / "prechips_traveler.py"),
         stem, "--out", str(CAD_OUT),
@@ -4915,11 +4951,10 @@ def task_prechips():
     to every traveler, to ``shop-standing-instructions.html`` and ``.pdf``.
     ``build`` and ``release`` run every one (release ships the PDFs);
     ``build_bare`` runs none."""
-    import _process_plans
-
-    for stem in _process_plans.TRAVELER_STEMS:
+    stems = _prechips_stems()
+    for stem in stems:
         yield _prechips_task(stem)
-    if _process_plans.TRAVELER_STEMS:
+    if stems:
         yield _prechips_standing_task()
 
 
@@ -4928,6 +4963,8 @@ def _cam_task(stem: str) -> dict[str, Any]:
 
     label = f"cam:{stem}"
     targets = _canonical_targets(label)
+    if error := _cam_programs.CAM_ERRORS.get(stem):
+        return _failing_process_task(stem, label, error, targets)
     cmd = [
         sys.executable, str(SCRIPTS_DIR / "cam_nc.py"),
         stem, "--out", str(CAD_OUT),
@@ -4936,8 +4973,13 @@ def _cam_task(stem: str) -> dict[str, Any]:
     # The inputs manifest.json records, which a release re-checks, and the
     # as-machined report's FreeCAD script (run after the post, not an input
     # of the NC).
+    try:
+        inputs = _cam_programs.cam_inputs(stem, CAD_OUT)
+        parts = _cam_programs.cam_parts(stem)
+    except (OSError, UnicodeError, SyntaxError, ValueError, KeyError) as exc:
+        return _failing_process_task(stem, label, str(exc), targets)
     deps = {
-        *(str(p.resolve()) for p in _cam_programs.cam_inputs(stem, CAD_OUT).values()),
+        *(str(p.resolve()) for p in inputs.values()),
         str(_cam_programs.AS_MACHINED_RUNTIME_PATH.resolve()),
         *_executed_closure(cmd),
     }
@@ -4951,7 +4993,7 @@ def _cam_task(stem: str) -> dict[str, Any]:
         "file_dep": sorted({*deps, _source_text_dep(label, [runtime])}),
         # A family recipe posts from every part's bundle.
         "task_dep": [
-            f"package:manifest:{part}" for part in _cam_programs.cam_parts(stem)
+            f"package:manifest:{part}" for part in parts
         ],
         "targets": targets,
         # A failed post or check must not leave a previous success's stamp; the
@@ -5336,10 +5378,9 @@ def _canonical_subtask_names(family: str) -> list[str]:
             ),
         ]
     if family == "prechips":
-        import _process_plans
         import prechips_traveler
 
-        stems = list(_process_plans.TRAVELER_STEMS)
+        stems = _prechips_stems()
         return [*stems, prechips_traveler.STANDING_STEM] if stems else []
     if family == "cam":
         import _cam_programs
@@ -5396,11 +5437,15 @@ def _canonical_targets(name: str) -> list[str]:
         import _process_plans
         import prechips_traveler
 
-        outputs = (
-            prechips_traveler.standing_paths(CAD_OUT)
-            if subname == prechips_traveler.STANDING_STEM
-            else _process_plans.traveler_outputs(subname, CAD_OUT)
-        )
+        if subname == prechips_traveler.STANDING_STEM:
+            outputs = prechips_traveler.standing_paths(CAD_OUT)
+        elif subname in _process_plans.PLAN_ERRORS:
+            outputs = ()
+        else:
+            try:
+                outputs = _process_plans.traveler_outputs(subname, CAD_OUT)
+            except (OSError, UnicodeError, ValueError, KeyError):
+                outputs = ()
         return [
             str(REPORTS / f"prechips-{subname}.ok"),
             *(str(path) for path in outputs),
@@ -5408,9 +5453,16 @@ def _canonical_targets(name: str) -> list[str]:
     if family == "cam":
         import _cam_programs
 
+        if subname in _cam_programs.CAM_ERRORS:
+            outputs = ()
+        else:
+            try:
+                outputs = _cam_programs.cam_outputs(subname, CAD_OUT)
+            except (OSError, UnicodeError, SyntaxError, ValueError):
+                outputs = ()
         return [
             str(REPORTS / f"cam-{subname}.ok"),
-            *(str(path) for path in _cam_programs.cam_outputs(subname, CAD_OUT)),
+            *(str(path) for path in outputs),
         ]
     if family == "package":
         if subname.startswith("features:"):

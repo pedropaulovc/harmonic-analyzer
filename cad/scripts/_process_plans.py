@@ -9,9 +9,12 @@ sheet with its setup pictures. The hobby sheet is also printed to
 enrolled part (``build_bare`` none); ``release`` ships those PDFs under the
 bundle's ``travelers/``.
 
-Enrolment is the plan file itself: a part is enrolled when its plan is not a
-placeholder (``revision = "placeholder"``, the plans that only list a part's
-tools until its traveler is written). No list names the enrolled parts.
+Enrolment is the plan file itself: a part is enrolled when its plan carries the
+positive revision marker (``revision = "{{cad.revision}}"``). Placeholder plans
+(``revision = "placeholder"``) or plans with a missing/mistyped revision are not
+enrolled; an unreadable or invalid plan is recorded in ``PLAN_ERRORS`` so its
+own ``prechips:<stem>`` task fails without stopping the rest of the build graph
+from loading (#3243). No list names the enrolled parts.
 
 A **family plan** (owner rulings 2026-11-24) is one plan for several near-twin
 parts made on shared setups: ``cad/process/<family>/plan.toml`` binds each
@@ -41,24 +44,90 @@ PROCESS_ROOT = CAD_ROOT / "process"
 SHOP_DIR = PROCESS_ROOT / "shop"
 # A placeholder plan's ``revision``: the part is not enrolled.
 PLACEHOLDER_REVISION = "placeholder"
+# Positive enrolment marker: only a plan bound to the CAD revision enrols (#3243).
+ENROLLED_REVISION = "{{cad.revision}}"
+
+
+@functools.cache
+def _bound_parts(text: str, stem: str) -> tuple[tuple[str, str], ...]:
+    """``family_parts`` of a plan's ``text``, parsed once per text: task
+    loading asks for every enrolled plan's parts many times. Keyed on the
+    text, not the file's mtime: a rewrite inside one clock tick keeps the
+    mtime."""
+    plan = tomllib.loads(text)
+    parts: dict[str, str] = {}
+    for part in plan.get("parts", ()):
+        manifest = Path(part["file"])
+        # The scoped manifest of the output root beside this process root,
+        # as a one-part plan's [cad] names it: its directory is the part.
+        scoped = Path("../../out/features") / manifest.parent.name / "features.toml"
+        if manifest.as_posix() != scoped.as_posix():
+            raise ValueError(
+                f"{stem}: part {part['id']!r} binds {part['file']!r}, "
+                "not its ../../out/features/<stem>/features.toml manifest"
+            )
+        if part["id"] in parts:
+            raise ValueError(f"{stem}: two [[parts]] share the id {part['id']!r}")
+        parts[part["id"]] = manifest.parent.name
+    if len(set(parts.values())) != len(parts):
+        raise ValueError(f"{stem}: two [[parts]] bind one manifest")
+    return tuple(parts.items())
+
+
+def scan_plans(root: Path = PROCESS_ROOT) -> tuple[tuple[str, ...], dict[str, str]]:
+    """Scan every ``<stem>/plan.toml`` under ``root`` without failing module
+    import (#3243).
+
+    Returns ``(enrolled, errors)``:
+    - ``enrolled``: sorted stems whose plan parses cleanly, carries
+      ``revision == ENROLLED_REVISION``, has valid ``[[parts]]`` bindings (if a
+      family plan), and serves parts claimed by no other enrolled plan.
+    - ``errors``: ``stem -> diagnostic`` for any unreadable plan TOML, any
+      enrolled family plan with invalid ``[[parts]]``, or any enrolled plans
+      that claim the same part. A placeholder plan (or one with a missing or
+      mistyped revision) is simply not enrolled and produces no error here.
+    """
+    candidates: list[tuple[str, tuple[str, ...]]] = []
+    errors: dict[str, str] = {}
+    served_by: dict[str, list[str]] = {}
+    for plan in sorted(root.glob("*/plan.toml")):
+        stem = plan.parent.name
+        try:
+            text = plan.read_text(encoding="utf-8")
+            parsed = tomllib.loads(text)
+        except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
+            errors[stem] = f"unreadable process plan {plan}: {exc}"
+            continue
+        if parsed.get("revision") != ENROLLED_REVISION:
+            continue
+        try:
+            parts = tuple(dict(_bound_parts(text, stem)).values()) or (stem,)
+        except (ValueError, KeyError) as exc:
+            errors[stem] = f"invalid process plan {plan}: {exc}"
+            continue
+        candidates.append((stem, parts))
+        for part in parts:
+            served_by.setdefault(part, []).append(stem)
+    for part, owners in sorted(served_by.items()):
+        if len(owners) > 1:
+            joined = ", ".join(sorted(owners))
+            for owner in owners:
+                errors[owner] = f"part {part!r} served by more than one enrolled plan: {joined}"
+    enrolled = tuple(sorted(stem for stem, _parts in candidates if stem not in errors))
+    return enrolled, dict(sorted(errors.items()))
 
 
 def enrolled_stems(root: Path = PROCESS_ROOT) -> tuple[str, ...]:
-    """The parts with a traveler: each ``<stem>/plan.toml`` under ``root`` whose
-    ``revision`` is not ``PLACEHOLDER_REVISION``, sorted. A plan TOML cannot
-    read fails here, naming it, so no plan is silently left out."""
-    stems = []
-    for plan in root.glob("*/plan.toml"):
-        try:
-            revision = tomllib.loads(plan.read_text(encoding="utf-8")).get("revision")
-        except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
-            raise ValueError(f"unreadable process plan {plan}: {exc}") from exc
-        if revision != PLACEHOLDER_REVISION:
-            stems.append(plan.parent.name)
-    return tuple(sorted(stems))
+    """The parts with a valid enrolled traveler under ``root``, sorted."""
+    return scan_plans(root)[0]
 
 
-TRAVELER_STEMS: tuple[str, ...] = enrolled_stems()
+def plan_errors(root: Path = PROCESS_ROOT) -> dict[str, str]:
+    """Per-stem diagnostics for unreadable or invalid plans under ``root``."""
+    return scan_plans(root)[1]
+
+
+TRAVELER_STEMS, PLAN_ERRORS = scan_plans()
 # Each traveler file and the built-in prechips profile it is rendered with,
 # from the same plan; ``pro`` first.
 TRAVELER_PROFILES: dict[str, str] = {
@@ -109,32 +178,6 @@ def family_parts(stem: str, root: Path | None = None) -> dict[str, str]:
     if not path.is_file():
         return {}
     return dict(_bound_parts(path.read_text(encoding="utf-8"), stem))
-
-
-@functools.cache
-def _bound_parts(text: str, stem: str) -> tuple[tuple[str, str], ...]:
-    """``family_parts`` of a plan's ``text``, parsed once per text: task
-    loading asks for every enrolled plan's parts many times. Keyed on the
-    text, not the file's mtime: a rewrite inside one clock tick keeps the
-    mtime."""
-    plan = tomllib.loads(text)
-    parts: dict[str, str] = {}
-    for part in plan.get("parts", ()):
-        manifest = Path(part["file"])
-        # The scoped manifest of the output root beside this process root,
-        # as a one-part plan's [cad] names it: its directory is the part.
-        scoped = Path("../../out/features") / manifest.parent.name / "features.toml"
-        if manifest.as_posix() != scoped.as_posix():
-            raise ValueError(
-                f"{stem}: part {part['id']!r} binds {part['file']!r}, "
-                "not its ../../out/features/<stem>/features.toml manifest"
-            )
-        if part["id"] in parts:
-            raise ValueError(f"{stem}: two [[parts]] share the id {part['id']!r}")
-        parts[part["id"]] = manifest.parent.name
-    if len(set(parts.values())) != len(parts):
-        raise ValueError(f"{stem}: two [[parts]] bind one manifest")
-    return tuple(parts.items())
 
 
 def part_stems(stem: str, root: Path | None = None) -> tuple[str, ...]:
@@ -250,9 +293,3 @@ def traveler_outputs(stem: str, out: Path = CAD_OUT) -> tuple[Path, ...]:
         traveler_pdf_path(stem, out),
         *(path for pair in placeholder_paths(stem, out).values() for path in pair),
     )
-
-
-# One enrolled plan per part: a family's parts have no plan of their own.
-_served = [part for stem in TRAVELER_STEMS for part in part_stems(stem)]
-if _twice := sorted({part for part in _served if _served.count(part) > 1}):
-    raise ValueError(f"parts served by more than one enrolled plan: {_twice}")
