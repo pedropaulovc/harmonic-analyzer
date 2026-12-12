@@ -827,13 +827,15 @@ def test_the_spigot_seats_on_the_step_square_and_clear_of_the_disc() -> None:
     assert spec.SEAT_INNER_R == pytest.approx(
         (spec.BORE_DIA + spec.BORE_BAND[0]) / 2.0 + spec.EDGE_BREAK_MAX
     )
-    lower, upper = spec.SEAT_CONTACT_AREA_BOUNDS
+    import pd_transgear_feed_pinion_stock_checks as stock_checks
+
+    lower, upper = stock_checks.SEAT_CONTACT_AREA_BOUNDS
     assert 0.0 < lower <= upper < spec.SEAT_ANNULUS_AREA
-    assert spec.SEAT_CONTACT_AREA == lower
-    assert len(spec._SEAT_AREA_BOUNDS) == 4 * len(sleeve.manufactured_profiles())
+    assert stock_checks.SEAT_CONTACT_AREA == lower
+    assert len(stock_checks.SEAT_AREA_BOUNDS) == 4 * len(sleeve.manufactured_profiles())
     assert (lower, upper) == (
-        min(bounds[0] for bounds in spec._SEAT_AREA_BOUNDS),
-        min(bounds[1] for bounds in spec._SEAT_AREA_BOUNDS),
+        min(bounds[0] for bounds in stock_checks.SEAT_AREA_BOUNDS),
+        min(bounds[1] for bounds in stock_checks.SEAT_AREA_BOUNDS),
     )
     # Geometric control: the frames print the spec's values against A.
     assert spec.BORE_DATUM == sleeve.BORE_DATUM == "A"
@@ -1416,10 +1418,12 @@ def test_seat_bound_takes_full_depth_to_the_step() -> None:
     """codjiflo P2 (0247213): the sleeve prints only the full depth's MIN and
     the run-out's MAX, so a smaller cutter may cut full depth to the step.
     The seat's lower bound is then the whole form gap at every step corner."""
+    import pd_transgear_feed_pinion_stock_checks as stock_checks
+
     sleeve = spec.SLEEVE
     assert sleeve.FULL_DEPTH_MAX >= sleeve.FACE_WIDTH + sleeve.FACE_WIDTH_BAND
     full_gap = [
-        sleeve.step_seat_area_bounds_mm2(
+        stock_checks.step_seat_area_bounds_mm2(
             spec.SEAT_INNER_R,
             spec.SEAT_CONTACT_R,
             profile=profile,
@@ -1432,8 +1436,8 @@ def test_seat_bound_takes_full_depth_to_the_step() -> None:
             sleeve.FACE_WIDTH + sleeve.FACE_WIDTH_BAND,
         )
     ]
-    assert spec.SEAT_CONTACT_AREA == min(full_gap)
-    assert spec.SEAT_CONTACT_AREA > 0.0
+    assert stock_checks.SEAT_CONTACT_AREA == min(full_gap)
+    assert stock_checks.SEAT_CONTACT_AREA > 0.0
 
 
 def _plane_face(normal: tuple[float, float, float], z_mm: float):

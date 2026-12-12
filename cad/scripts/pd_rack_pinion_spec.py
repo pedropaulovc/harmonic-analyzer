@@ -48,7 +48,6 @@ from _printed_tolerance import (
     printed_band_mm,
 )
 from _mcmaster_91794a055 import FILLISTER_SIZE
-from paper_drive_stock_inspection import GaugeContact, toothspace_gauge_contact_mm
 from pd_transgear_disc_hub_geometry import (
     BOLT_CIRCLE_DIA,
     BOLT_CIRCLE_POSITION_TOL,
@@ -267,19 +266,8 @@ TOOTH_SPACE_GAUGE_PIN_DIA_MM = 1.016  # .040 nominal; use the actual certified d
 # it.  Printed at three inch places, floored so it never exceeds the booking.
 TOOTH_SPACE_RUNOUT_TIR_MM = toothspace_runout_tir_mm()
 TOOTH_SPACE_RUNOUT_TIR_TEXT = inch_text(inch_floor_mm(TOOTH_SPACE_RUNOUT_TIR_MM, 3), 3)
-
-
-def tooth_space_gauge_contacts(actual_pin_dia_mm: float) -> tuple[GaugeContact, ...]:
-    """Qualify actual certified pin contact over every accepted finite corner."""
-    return tuple(
-        toothspace_gauge_contact_mm(profile, actual_pin_dia_mm)
-        for profile in manufactured_profiles()
-    )
-
-
-_GAUGE_CORNERS = tooth_space_gauge_contacts(TOOTH_SPACE_GAUGE_PIN_DIA_MM)
-TOOTH_SPACE_GAUGE_ROOT_AIR_MIN_MM = min(contact.root_air_mm for contact in _GAUGE_CORNERS)
-TOOTH_SPACE_GAUGE_TIP_AIR_MIN_MM = min(contact.tip_air_mm for contact in _GAUGE_CORNERS)
+# Pin-contact qualification lives in the check-only module
+# ``pd_rack_pinion_stock_checks`` (#1637).
 
 
 # The physical reducer's assembled axis datum. Both gears are shop-cut

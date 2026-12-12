@@ -134,8 +134,8 @@ from pd_transgear_feed_pinion_spec import (
     TOOTH_SPACE_CALLOUT_PROPERTY,
     TOOTH_SPACE_INSPECTION_PHASE_RAD,
     UNIT,
-    endcut_volume_bounds_mm3,
 )
+from pd_transgear_feed_pinion_stock_checks import endcut_volume_bounds_mm3
 import pd_transgear_feed_pinion_callouts as callouts
 from pd_rack_pinion_spec import inch_text
 from pd_transgear_disc_hub_spec import OIL_HOLE_DIA, OIL_HOLE_SLEEVE_Z

@@ -497,15 +497,45 @@ def _drawing_component_stems(
     )
 
 
+# Generous node cap (>10x largest healthy census; PD-00 section has 149 leaves)
+# so a stale section wrapper producing an endless component tree (#2824/#2828)
+# fails in seconds with diagnostic context instead of burning the 900 s COM
+# watchdog budget.
+_COMPONENT_TREE_MAX_NODES = 2500
+# Periodic progress heartbeat interval during long component walks so a slow
+# finite walk updates telemetry and watchdog activity.
+_COMPONENT_TREE_HEARTBEAT_EVERY = 200
+
+
+def _view_identity(adapter: Any, view: Any) -> tuple[str, str]:
+    """Best-effort ``(view_name, sheet_name)`` for diagnostics on ``view``."""
+    vname = adapter._attempt(lambda: view.GetName2(), default=None)
+    sname = adapter._attempt(
+        lambda: _early_bound(view.Sheet, "ISheet").GetName(),
+        default=None,
+    )
+    return (
+        str(vname) if isinstance(vname, str) and vname else "<unknown>",
+        str(sname) if isinstance(sname, str) and sname else "<unknown>",
+    )
+
+
 @_telemetry.traced("drawing.component_leaves", label_param="label")
 def _view_component_leaves(
-    adapter: Any, view: Any, *, label: str
+    adapter: Any,
+    view: Any,
+    *,
+    label: str,
+    max_nodes: int = _COMPONENT_TREE_MAX_NODES,
+    heartbeat_every: int = _COMPONENT_TREE_HEARTBEAT_EVERY,
 ) -> tuple[_ComponentLeaf, ...]:
     """Return leaf drawing components of ``view`` in deterministic depth-first order.
 
     Siblings are sorted by natural name (:mod:`_component_order`) and tagged
     shown/hidden. Run once per balloon set (~3 s per walk) because inserting
-    balloons does not change component visibility.
+    balloons does not change component visibility. Bounded at ``max_nodes``
+    nodes with periodic heartbeat span events every ``heartbeat_every`` nodes
+    (#2828).
     """
     root = adapter._attempt(lambda: view.RootDrawingComponent2(False), default=None)
     if root is None:
@@ -518,8 +548,41 @@ def _view_component_leaves(
             drawing_components_by_name(_drawing_component_children(root))
         )
     ]
+    visited = 0
+    seen_names: set[str] = set()
+    first_repeated: str | None = None
     while pending:
         name, drawing_component, shown = pending.pop()
+        visited += 1
+        if first_repeated is None:
+            if name in seen_names:
+                first_repeated = name
+            else:
+                seen_names.add(name)
+        if visited > max_nodes:
+            vname, sname = _view_identity(adapter, view)
+            repeated = (
+                f", first repeated={first_repeated!r}"
+                if first_repeated is not None
+                else ""
+            )
+            raise RuntimeError(
+                f"{label}: drawing component walk exceeded {max_nodes} nodes on "
+                f"view {vname!r} (sheet {sname!r}): visited={visited}, "
+                f"pending={len(pending)}, leaves={len(leaves)}{repeated}"
+            )
+        if heartbeat_every > 0 and visited % heartbeat_every == 0:
+            _telemetry.event(
+                "drawing.component_leaves.heartbeat",
+                label=label,
+                visited=visited,
+                pending=len(pending),
+                leaves=len(leaves),
+            )
+            _telemetry.debug(
+                f"{label}: component walk heartbeat visited={visited} "
+                f"pending={len(pending)} leaves={len(leaves)}"
+            )
         shown = shown and bool(
             adapter._attempt(lambda dc=drawing_component: dc.Visible, default=True)
         )
@@ -532,7 +595,7 @@ def _view_component_leaves(
             continue
         leaf = _component_leaf(adapter, drawing_component, name, visible=shown)
         leaves.append(leaf)
-    _span_scan_attrs(leaves=len(leaves))
+    _span_scan_attrs(leaves=len(leaves), visited=visited)
     return tuple(leaves)
 
 

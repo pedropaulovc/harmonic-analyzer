@@ -5,7 +5,8 @@ Separate module so edits affect only recipes that use this scope.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -66,6 +67,41 @@ def export_part_stl(adapter: Any, out_path: Path) -> None:
     )
 
 
+_SW_DISPLAY_ANNOTATIONS = 31  # swUserPreferenceToggle_e.swDisplayAnnotations
+_SW_DETAILING_NO_OPTION = 0  # swUserPreferenceOption_e.swDetailingNoOptionSpecified
+
+
+@contextmanager
+def _model_annotations_hidden(adapter: Any, part_name: str) -> Iterator[None]:
+    """Hide part-owned PMI annotations during image export, then restore (#1047).
+
+    Must run only after the final ``.SLDPRT`` save so drawings still import all
+    part-owned PMI cleanly.
+    """
+    model = _early_bound(adapter.currentModel, "IModelDoc2")
+    extension = _early_bound(model.Extension, "IModelDocExtension")
+    toggle = (_SW_DISPLAY_ANNOTATIONS, _SW_DETAILING_NO_OPTION)
+    previous = bool(extension.GetUserPreferenceToggle(*toggle))
+    extension.SetUserPreferenceToggle(*toggle, False)
+    if bool(extension.GetUserPreferenceToggle(*toggle)):
+        raise RuntimeError(
+            f"{part_name} render: model annotations are still displayed"
+        )
+    succeeded = True
+    try:
+        yield
+    except BaseException:
+        succeeded = False
+        raise
+    finally:
+        extension.SetUserPreferenceToggle(*toggle, previous)
+        if succeeded and bool(extension.GetUserPreferenceToggle(*toggle)) != previous:
+            raise RuntimeError(
+                f"{part_name} render: model annotations did not restore to "
+                f"displayed={previous}"
+            )
+
+
 @_telemetry.traced("export.part_images", label_param="part_name")
 def save_part_and_images(
     adapter: Any,
@@ -109,21 +145,23 @@ def save_part_and_images(
     export_part_stl(adapter, stl_path)
 
     artefacts = {"part": str(part_path), "stl": str(stl_path)}
-    for view in views:
-        img_path = (png_dir / f"{part_name}_{view}.png").resolve()
-        check(
-            f"export_image {view}",
-            adapter.export_image(
-                {
-                    "file_path": str(img_path),
-                    "format_type": "png",
-                    "width": 1600,
-                    "height": 1000,
-                    "view_orientation": view,
-                }
-            ),
-        )
-        artefacts[view] = str(img_path)
+    if views:
+        with _model_annotations_hidden(adapter, part_name):
+            for view in views:
+                img_path = (png_dir / f"{part_name}_{view}.png").resolve()
+                check(
+                    f"export_image {view}",
+                    adapter.export_image(
+                        {
+                            "file_path": str(img_path),
+                            "format_type": "png",
+                            "width": 1600,
+                            "height": 1000,
+                            "view_orientation": view,
+                        }
+                    ),
+                )
+                artefacts[view] = str(img_path)
     return artefacts
 
 

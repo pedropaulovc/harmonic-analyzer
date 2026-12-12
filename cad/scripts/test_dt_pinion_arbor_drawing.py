@@ -2002,3 +2002,37 @@ def test_cross_hole_station_text_clears_the_shared_rear_face_witness() -> None:
     assert drawing.DETAIL_REAR_FACE_X == pytest.approx(rear_face)
     x, _y = drawing.DETAIL_KEEP["CrossHoleFromHeadRear"]
     assert rear_face - (x + drawing.CROSS_HOLE_STATION_TEXT_RIGHT) >= 0.002
+
+
+def test_detail_a_uses_deterministic_break_crop_not_random_jagged_outline() -> None:
+    """#2715/#3400: SolidWorks' jagged Crop2 outline randomises its polyline
+    on every build, breaking PDF ink determinism and machinist-review caching.
+    Detail A must use CropViewJaggedOutline=False with a fixed deterministic
+    break polyline spanning the cut neck edges and clearing NeckDia."""
+    import inspect
+
+    assert not hasattr(drawing, "DETAIL_BREAK_INTENSITY")
+    source = inspect.getsource(drawing._cropped_head_view)
+    assert "view.Crop2(False, True, 0)" in source
+    assert "Crop2(True," not in source
+
+    points = drawing._detail_break_points(drawing.DETAIL_CENTER)
+    assert len(points) == drawing.DETAIL_BREAK_SEGMENTS + 1
+    assert points == drawing._detail_break_points(drawing.DETAIL_CENTER)
+    cy = drawing.DETAIL_CENTER[1]
+    neck_half = drawing.DETAIL_RATIO * spec.NECK_DIA / 2000.0
+    # Endpoints land on the cut bottom and top neck edges at the crop left edge.
+    assert points[0] == pytest.approx((drawing.DETAIL_BREAK_X, cy - neck_half))
+    assert points[-1] == pytest.approx((drawing.DETAIL_BREAK_X, cy + neck_half))
+    # Every vertex stays inside the crop rectangle (>= break_x), right of the
+    # neck step (so it cuts the cylindrical neck), and left of NeckDia's
+    # witness overshoot so the break never touches the dimension.
+    neck_end_x = drawing._detail_x(spec.NECK_END_Z)
+    neck_dia_witness_left = drawing.NECK_DIA_XY[0] - WITNESS_OVERSHOOT_M
+    xs = [x for x, _ in points]
+    assert min(xs) == pytest.approx(drawing.DETAIL_BREAK_X)
+    assert min(xs) > neck_end_x + 0.002
+    assert max(xs) < neck_dia_witness_left - 0.0005
+    # Strictly monotone in y so the break never self-intersects.
+    ys = [y for _, y in points]
+    assert ys == sorted(ys) and len(set(ys)) == len(ys)

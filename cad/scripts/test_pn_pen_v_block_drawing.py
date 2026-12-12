@@ -1220,3 +1220,92 @@ def test_block_feature_bands_are_the_printed_ones() -> None:
     assert tap["dia"] == pytest.approx([_in(0.089), _in(0.093)], abs=1e-3)
     assert tap["height"] == pytest.approx([_in(0.46), _in(0.48)])
     assert tap["wall_min"][0] == pytest.approx(_in(0.064), abs=1e-3)
+
+
+def test_centre_section_re_resolves_the_section_handle_after_rebuild(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#2828: SetViewPosition + rebuild can stale a section's COM wrapper on
+    SOLIDWORKS 34.4.0, so _centre_section proves the section identity up front,
+    re-resolves after every rebuild, and returns the fresh handle for
+    curate_view_dimensions."""
+    import inspect
+    from types import SimpleNamespace
+
+    events: list[str] = []
+
+    class _FakeSection:
+        def __init__(self, tag: str, pos: tuple[float, float]) -> None:
+            self.tag = tag
+            self.Position = pos
+
+        def UpdateViewDisplayGeometry(self) -> None:
+            events.append(f"update:{self.tag}")
+
+        def SetViewPosition(self, pos, _flag) -> bool:
+            events.append(f"move:{self.tag}")
+            self.Position = (pos[0], pos[1])
+            return True
+
+    stale = _FakeSection("stale", (0.20, 0.20))
+    after_move = _FakeSection("after_move", (0.25, 0.20))
+    after_settle = _FakeSection("after_settle", (0.25, 0.20))
+    fresh_models = iter(["drawing_after_move", "drawing_after_settle"])
+    fresh_views = iter([after_move, after_settle])
+    adapter = SimpleNamespace(swApp="app", currentModel="drawing_initial")
+
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, *_: obj)
+    monkeypatch.setattr(drawing, "double_array", list)
+
+    def fake_identity(app, model, view, *, label):
+        assert (app, model, view, label) == ("app", "drawing_initial", stale, "v-block section A-A")
+        events.append("identity")
+        return "v-block-section-id"
+
+    def fake_resolve(app, identity, *, label):
+        assert (app, identity, label) == ("app", "v-block-section-id", "v-block section A-A")
+        model, view = next(fresh_models), next(fresh_views)
+        events.append(f"resolve:{view.tag}")
+        return model, view
+
+    def fake_project(_adapter, view, _anchor, *, label):
+        events.append(f"project:{view.tag}")
+        if view is stale:
+            return (drawing.SECTION_CENTER[0] - 0.01, drawing.SECTION_CENTER[1])
+        return drawing.SECTION_CENTER
+
+    def fake_rebuild(_adapter, *, label):
+        events.append("rebuild")
+
+    def fake_settle(_adapter, view, _anchor, **kwargs):
+        assert view is after_move
+        events.append(f"settle:{view.tag}")
+
+    monkeypatch.setattr(drawing, "_section_visibility_identity", fake_identity)
+    monkeypatch.setattr(drawing, "_resolve_section_visibility_view", fake_resolve)
+    monkeypatch.setattr(drawing, "model_point_in_view", fake_project)
+    monkeypatch.setattr(drawing, "rebuild_drawing", fake_rebuild)
+    monkeypatch.setattr(drawing, "settle_detail_projection", fake_settle)
+
+    returned = drawing._centre_section(adapter, stale)
+
+    assert returned is after_settle
+    assert adapter.currentModel == "drawing_after_settle"
+    assert events == [
+        "identity",
+        "update:stale",
+        "project:stale",
+        "move:stale",
+        "rebuild",
+        "resolve:after_move",
+        "update:after_move",
+        "project:after_move",
+        "settle:after_move",
+        "resolve:after_settle",
+    ]
+    # And build() binds the returned handle before curating dimensions.
+    source = inspect.getsource(drawing.build)
+    assert "section = _centre_section(adapter, section)" in source
+    assert source.index("section = _centre_section(adapter, section)") < source.index(
+        "view_label=\"section A-A\""
+    )

@@ -301,37 +301,10 @@ SEAT_INNER_R = _BORE_MAX / 2.0 + max(BORE_MOUTH_CHAMFER_LIMITS)
 SEAT_CONTACT_R = (SLEEVE.OUTSIDE_DIA + SLEEVE.OUTSIDE_DIA_BAND[1]) / 2.0
 
 
-# A real form cutter leaves partial-depth gaps at the step. Use the sleeve
-# owner's bounded end-envelope sections, never a full-depth ideal involute.
-# Compare every printed setting/tip/step/full-depth corner on the common
-# contact annulus; smaller step-minus-depth and inward tool translation can
-# only remove more of that annulus.  The sleeve prints only its full depth's
-# MIN and the run-out's MAX, past the step, so the deepest corner is full
-# depth at the step itself: the whole form gap, whatever cutter cut it.
+# The finite end-envelope seat-area check lives in the check-only module
+# ``pd_transgear_feed_pinion_stock_checks`` (#1637) so geometry-only consumers
+# of this spec do not inherit ``paper_drive_stock_envelope``.
 SEAT_ANNULUS_AREA = math.pi * (SEAT_CONTACT_R**2 - SEAT_INNER_R**2)
-_SEAT_AREA_BOUNDS = tuple(
-    SLEEVE.step_seat_area_bounds_mm2(
-        SEAT_INNER_R,
-        SEAT_CONTACT_R,
-        profile=profile,
-        station_mm=station,
-        full_depth_mm=min(full_depth, station),
-    )
-    for profile in SLEEVE.manufactured_profiles()
-    for station in (
-        SLEEVE.FACE_WIDTH - SLEEVE.FACE_WIDTH_BAND,
-        SLEEVE.FACE_WIDTH + SLEEVE.FACE_WIDTH_BAND,
-    )
-    for full_depth in (SLEEVE.FULL_DEPTH_MIN, SLEEVE.FULL_DEPTH_MAX)
-)
-SEAT_CONTACT_AREA_BOUNDS = (
-    min(lower for lower, _upper in _SEAT_AREA_BOUNDS),
-    min(upper for _lower, upper in _SEAT_AREA_BOUNDS),
-)
-SEAT_CONTACT_AREA = SEAT_CONTACT_AREA_BOUNDS[0]
-if not 0.0 < SEAT_CONTACT_AREA <= SEAT_CONTACT_AREA_BOUNDS[1] <= SEAT_ANNULUS_AREA:
-    raise AssertionError("the finite cutter leaves no bounded spigot seat")
-SEAT_ISLAND_FRACTION = SEAT_CONTACT_AREA / SEAT_ANNULUS_AREA
 
 # --- geometric control --------------------------------------------------------
 # All turned in one setup with the bore, datum A.  The flange's rear face

@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import datetime, timezone
+import hashlib
+import importlib.metadata
+import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import zipfile
 
+import PIL
 from PIL import Image
 import pytest
 
@@ -19,6 +26,7 @@ from _drawing_registry import DRAWINGS
 from _drawing_types import DRAWING_TEMPLATES, DrawingLayout
 from _gtol_frame import gtol_frame_xml as _gtol_frame_xml
 from _hole_spec import CLEARANCE_MM, THREAD_MAJOR_MM, blind_cut_dia_mm
+from _paths import CAD_ROOT
 import build_pd_platen_guide as guide
 import cut_release
 import draw_pd_platen_guide as drawing
@@ -42,6 +50,126 @@ def test_contact_preview_grid_preserves_legacy_layout_and_scales() -> None:
     assert _contact_preview_grid(10) == (4, 3)
     with pytest.raises(ValueError, match="at least 2 pages"):
         _contact_preview_grid(1)
+
+
+_CONTACT_PREVIEW_FAILURES_DIR = (
+    CAD_ROOT / "out" / "reports" / "failures" / "test_five_page_contact_preview"
+)
+
+
+def _file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _pypdfium2_version() -> str | None:
+    try:
+        return importlib.metadata.version("pypdfium2")
+    except importlib.metadata.PackageNotFoundError:
+        try:
+            import pypdfium2
+        except ImportError:
+            return None
+        return getattr(pypdfium2, "__version__", None)
+
+
+def _retain_contact_preview_failure_evidence(
+    pdf: Path,
+    png: Path,
+    *,
+    pixel_samples: dict[str, list[int] | tuple[int, ...]],
+    failure: BaseException,
+    root: Path = _CONTACT_PREVIEW_FAILURES_DIR,
+) -> Path:
+    """Retain already-created PDF/PNG and metadata on assertion failure (#1807).
+
+    Does not rerender or alter any production behavior.
+    """
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    dest = root / f"{stamp}-pid{os.getpid()}"
+    dest.mkdir(parents=True, exist_ok=True)
+    pdf_info: dict[str, object] = {"exists": pdf.exists()}
+    if pdf.exists():
+        copied_pdf = dest / pdf.name
+        shutil.copy2(pdf, copied_pdf)
+        pdf_info.update(
+            {
+                "filename": copied_pdf.name,
+                "bytes": copied_pdf.stat().st_size,
+                "sha256": _file_sha256(copied_pdf),
+            }
+        )
+    png_info: dict[str, object] = {"exists": png.exists()}
+    if png.exists():
+        copied_png = dest / png.name
+        shutil.copy2(png, copied_png)
+        with Image.open(copied_png) as img:
+            dpi = img.info.get("dpi")
+            png_info.update(
+                {
+                    "filename": copied_png.name,
+                    "bytes": copied_png.stat().st_size,
+                    "sha256": _file_sha256(copied_png),
+                    "size": list(img.size),
+                    "mode": img.mode,
+                    "dpi": [float(v) for v in dpi] if isinstance(dpi, tuple) else dpi,
+                }
+            )
+    payload = {
+        "failure": f"{type(failure).__name__}: {failure}",
+        "pdf": pdf_info,
+        "png": png_info,
+        "pixel_samples": {
+            key: list(value) for key, value in pixel_samples.items()
+        },
+        "versions": {
+            "python": sys.version,
+            "pillow": PIL.__version__,
+            "pypdfium2": _pypdfium2_version(),
+        },
+    }
+    (dest / "evidence.json").write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return dest
+
+
+def _assert_five_page_contact_preview(
+    pdf: Path,
+    png: Path,
+    colors: list[tuple[int, int, int]],
+    *,
+    failure_root: Path = _CONTACT_PREVIEW_FAILURES_DIR,
+) -> None:
+    centers = ((85, 82), (255, 82), (425, 82), (85, 247), (255, 247))
+    probe_points = (*centers, (425, 247), (85, 10))
+    samples: dict[str, tuple[int, ...]] = {}
+    failure: AssertionError | None = None
+    with Image.open(png) as preview:
+        for point in probe_points:
+            if point[0] < preview.width and point[1] < preview.height:
+                pixel = preview.getpixel(point)
+                samples[f"{point[0]},{point[1]}"] = (
+                    tuple(pixel) if isinstance(pixel, tuple) else (int(pixel),)
+                )
+        try:
+            assert preview.size == (510, 330)
+            assert preview.info["dpi"] == pytest.approx((30, 30), abs=0.1)
+            for center, color in zip(centers, colors, strict=True):
+                assert preview.getpixel(center) == pytest.approx(color, abs=2)
+            assert preview.getpixel((425, 247)) == (255, 255, 255)
+            assert preview.getpixel((85, 10)) == (255, 255, 255)
+        except AssertionError as exc:
+            failure = exc
+    if failure is not None:
+        evidence_dir = _retain_contact_preview_failure_evidence(
+            pdf,
+            png,
+            pixel_samples=samples,
+            failure=failure,
+            root=failure_root,
+        )
+        failure.add_note(f"retained contact-preview failure evidence under {evidence_dir}")
+        raise failure
 
 
 def test_five_page_contact_preview_preserves_aspect_and_unused_cell(
@@ -81,14 +209,47 @@ def test_five_page_contact_preview_preserves_aspect_and_unused_cell(
         expected_pages=5,
     )
 
-    with Image.open(png) as preview:
-        assert preview.size == (510, 330)
-        assert preview.info["dpi"] == pytest.approx((30, 30), abs=0.1)
-        centers = ((85, 82), (255, 82), (425, 82), (85, 247), (255, 247))
-        for center, color in zip(centers, colors, strict=True):
-            assert preview.getpixel(center) == pytest.approx(color, abs=2)
-        assert preview.getpixel((425, 247)) == (255, 255, 255)
-        assert preview.getpixel((85, 10)) == (255, 255, 255)
+    _assert_five_page_contact_preview(pdf, png, colors)
+
+
+def test_contact_preview_failure_retention_writes_evidence_on_mismatch(
+    tmp_path: Path,
+) -> None:
+    """#1807: on pixel mismatch, retain the already-created PDF/PNG, dimensions,
+    SHA-256 hashes, pixel samples, and Pillow/pypdfium2 versions without
+    rerendering."""
+    pdf = tmp_path / "five-pages.pdf"
+    png = tmp_path / "contact.png"
+    failure_root = tmp_path / "failures"
+    colors = [
+        (220, 20, 20),
+        (20, 180, 20),
+        (20, 20, 220),
+        (220, 180, 20),
+        (180, 20, 180),
+    ]
+    pdf.write_bytes(b"%PDF-1.4\n%%EOF\n")
+    Image.new("RGB", (510, 330), (255, 255, 255)).save(png, dpi=(30, 30))
+
+    with pytest.raises(AssertionError) as exc_info:
+        _assert_five_page_contact_preview(
+            pdf, png, colors, failure_root=failure_root
+        )
+
+    runs = list(failure_root.iterdir())
+    assert len(runs) == 1
+    retained = runs[0]
+    assert str(retained) in "\n".join(getattr(exc_info.value, "__notes__", ()))
+    assert (retained / pdf.name).read_bytes() == pdf.read_bytes()
+    assert (retained / png.name).read_bytes() == png.read_bytes()
+    evidence = json.loads((retained / "evidence.json").read_text(encoding="utf-8"))
+    assert evidence["pdf"]["sha256"] == _file_sha256(pdf)
+    assert evidence["png"]["sha256"] == _file_sha256(png)
+    assert evidence["png"]["size"] == [510, 330]
+    assert evidence["pixel_samples"]["85,82"] == [255, 255, 255]
+    assert evidence["versions"]["pillow"] == PIL.__version__
+    assert evidence["versions"]["pypdfium2"] == _pypdfium2_version()
+    assert "AssertionError" in evidence["failure"]
 
 
 def test_portrait_raster_crops_pdfium_width_rounding(

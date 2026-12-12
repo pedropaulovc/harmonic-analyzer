@@ -493,18 +493,20 @@ def test_native_builder_consumes_one_full_axial_profile_and_physical_inspection(
 
 
 def test_single_pin_contacts_every_actual_finite_corner_on_the_running_datum() -> None:
+    import pd_rack_pinion_stock_checks as stock_checks
+
     assert spec.TOOTH_SPACE_GAUGE_PIN_DIA_MM == pytest.approx(0.040 * 25.4)
     from _gear_quality import toothspace_runout_tir_mm
 
     assert spec.TOOTH_SPACE_RUNOUT_TIR_MM == toothspace_runout_tir_mm() == 0.0508
-    contacts = spec.tooth_space_gauge_contacts(1.0003)
+    contacts = stock_checks.tooth_space_gauge_contacts(1.0003)
     assert len(contacts) == len(spec.manufactured_profiles()) == 4
     for profile, contact in zip(spec.manufactured_profiles(), contacts, strict=True):
         assert profile.flank_parameter_min < contact.parameter < profile.flank_parameter_max
         assert contact.flank_point_mm == profile.flank_point(contact.parameter)
         assert contact.root_air_mm > 0.0 and contact.tip_air_mm > 0.0
         assert contact.center_radius_error_bound_mm < spec.TOOTH_SPACE_RUNOUT_TIR_MM
-    nominal = spec.tooth_space_gauge_contacts(spec.TOOTH_SPACE_GAUGE_PIN_DIA_MM)
+    nominal = stock_checks.tooth_space_gauge_contacts(spec.TOOTH_SPACE_GAUGE_PIN_DIA_MM)
     assert any(a.center_radius_mm != b.center_radius_mm for a, b in zip(
         contacts, nominal, strict=True
     ))
