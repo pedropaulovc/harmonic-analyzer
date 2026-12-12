@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the welded frame deck down (W on the right, R toward you), its middle (X0 Y0) .94 behind the table's front edge, its front half over the edge; the pocket open with the ribs; five 1-2-3 blocks on their 1 x 2 ends (3 in up): three under the deck's far edge at X 0 and +/-5.00, two under its middle from .60 in front of it to .40 behind at X +/-5.00; jack screws (circles) under each end bar at .68, 3.18 behind the middle and 1 in from its far end; step clamps from the front T-slot, toes on the end bars' outer walls .68 behind the middle, dashed in the middle T-slot 3.18 behind it after the stop; heavy outline (cut here), the far band file 06 faces (the far wall and the end bars' far halves, to .125 in front of the middle); the 3/8 end mill on the far wall 3 in left of the middle, 5.31 behind it, feeding along X. Section A-A at X-3.00 through the end mill, 20 px/in, seen from the right end: the end mill on the far wall's underside, heavy line (cut here). -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the welded frame deck down (W on the right, R toward you), its middle (X0 Y0) .94 behind the table's front edge, its front half over the edge; the pocket open with the ribs; five 1-2-3 blocks on their 1 x 2 ends (3 in up): three under the deck's far edge at X 0 and +/-5.00, two under its middle from .60 in front of it to .40 behind at X +/-5.00; jack screws (circles) under each end bar at .68, 3.18 behind the middle and 1 in from its far end; step clamps from the front T-slot, toes on the end bars' outer walls .68 behind the middle, dashed in the middle T-slot 3.18 behind it after file 07; heavy outline (cut here), the far band files 07 and 08 face (the far wall and the end bars' far halves, to .125 in front of the middle); the 3/8 end mill on the far wall 3 in left of the middle, 5.31 behind it, feeding along X. Section A-A at X-3.00 through the end mill, 20 px/in, seen from the right end: the end mill on the far wall's underside, heavy line (cut here). -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 9, file 06: the frame deck down, the far band (to scale, 20 px/in)</text>
+  <text class="title" x="16" y="18">Setup 9, files 07 and 08: the frame deck down, the far band (to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
   <line class="centre-line" x1="10.0" y1="327.5" x2="590.0" y2="327.5"/>
   <text class="label" x="14.0" y="322.5">front</text>
@@ -58,7 +58,7 @@
   <line class="leader" x1="601.0" y1="286.0" x2="506.0" y2="335.5"/>
   <circle class="leader-dot" cx="506.0" cy="335.5" r="2.0"/>
   <text class="label" x="604.0" y="306.0">toe on the end bar's outer wall .68 behind</text>
-  <text class="label" x="604.0" y="328.0">dashed: after the stop, from the middle</text>
+  <text class="label" x="604.0" y="328.0">dashed: after file 07, from the middle</text>
   <line class="leader" x1="601.0" y1="324.0" x2="520.0" y2="285.5"/>
   <circle class="leader-dot" cx="520.0" cy="285.5" r="2.0"/>
   <text class="label" x="604.0" y="344.0">T-slot, toes 3.18 behind the middle</text>
@@ -68,10 +68,10 @@
   <text class="label" x="604.0" y="388.0">1-2-3 block on its 1 x 2 end (3 in up)</text>
   <line class="leader" x1="601.0" y1="384.0" x2="412.0" y2="249.1"/>
   <circle class="leader-dot" cx="412.0" cy="249.1" r="2.0"/>
-  <text class="label" x="604.0" y="410.0">cut here (heavy outline): the far band file 06</text>
+  <text class="label" x="604.0" y="410.0">cut here (heavy outline): the far band, files</text>
   <line class="leader" x1="601.0" y1="406.0" x2="484.2" y2="347.6"/>
   <circle class="leader-dot" cx="484.2" cy="347.6" r="2.0"/>
-  <text class="label" x="604.0" y="426.0">faces, to .125 in front of the middle</text>
+  <text class="label" x="604.0" y="426.0">07 and 08 face, to .125 in front of the middle</text>
   <text class="label" x="604.0" y="448.0">the pocket, open (not cut)</text>
   <line class="leader" x1="601.0" y1="444.0" x2="430.0" y2="391.1"/>
   <circle class="leader-dot" cx="430.0" cy="391.1" r="2.0"/>

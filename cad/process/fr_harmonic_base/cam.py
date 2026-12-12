@@ -14,14 +14,24 @@ geometry, the jobber drills' 118° point, the safe and clamp heights, the lead
 in beyond the welded ends and the chamfer mill's tip clearance.
 
 Route (plan text in ``plan.toml``): the pieces are milled to size before
-welding (files 01-05, each lying flat on 1-2-3 blocks): the plate's edges and
+welding (files 01-06, each lying flat on 1-2-3 blocks): the plate's edges and
 ends, the walls and ribs to height and length (the ribs' half-lap notches),
 the end bars to length and width with their pocket share round the bosses and
-lugs. The welded box is then roughed (06 deck down, 07 marks and 08 deck up,
-in two clampings A and B), rested overnight and finished (09-13 deck up,
-14 deck down), the cross-screw seats drilled on the angle plate (15) and the
-four sockets bored in their transferred work offsets (16-19). Taps go by hand
-under the tap guide (11, 13).
+lugs. The welded box is then roughed (07-08 deck down, 09 marks and 10-11 deck
+up, in two clampings A and B), rested overnight and finished (12-17 deck up,
+18-19 deck down), the cross-screw seats drilled on the angle plate (20) and
+the four sockets bored in their transferred work offsets (21-24). Taps go by
+hand under the tap guide (15, 17).
+
+A clamp move is a file boundary, never an M0 (owner decision 2026-11-11,
+Pedro): the plate (01, 02) and each band (07-08, 10-11, 12-13, 18-19) is cut
+in two files, the span the clamps first hold off, then, once the operator has
+moved them onto that cut span, the span they held. FluidNC refuses jogs in the
+Hold an M0 leaves, and the shop's rerun rule (Feed Hold or chatter: run the
+file again from its start, cuts made cut air) does not hold across the move:
+the first span's passes run where the moved clamps then stand. Each file ends
+lifted, the controller Idle, and the next loads its tool (``M6``), so it
+moves across with the head parked high before it lowers.
 
 The PM-30MV reaches Y 10.92-190.92 mm back from the table's front edge (owner
 measurement 2026-12-09, #4238: 0.43 in at Y min, usable Y travel 180 mm;
@@ -34,22 +44,24 @@ end about the vertical for the other band. Each clamping is declared in
 the table).
 
 Work frames (each program's G54 unless named; +Y away from the operator):
-- 01: X0 midway between the plate's ends, Y0 the edge being ripped (the far one, the plate at -Y), Z0 its top.
-- 02-04: X0 midway between the sawn ends, Y0 the far edge (the piece at -Y), Z0 its top.
-- 05: X0 midway between the sawn ends, Y0 the outer face (the bar at -Y), Z0 the bar's top as it lies.
-- 06, 14: deck down; X0 midway between the ends, Y0 the frame's middle, Z0 the finished underside.
-- 07-13: deck up; X0 midway between the ends, Y0 the frame's middle, Z0 the finished underside.
+- 01, 02: X0 midway between the plate's ends, Y0 the edge being ripped (the far one, the plate at -Y), Z0 its top.
+- 03-05: X0 midway between the sawn ends, Y0 the far edge (the piece at -Y), Z0 its top.
+- 06: X0 midway between the sawn ends, Y0 the outer face (the bar at -Y), Z0 the bar's top as it lies.
+- 07, 08, 18, 19: deck down; X0 midway between the ends, Y0 the frame's middle, Z0 the finished underside.
+- 09-17: deck up; X0 midway between the ends, Y0 the frame's middle, Z0 the finished underside.
   Clamping A (the front band, model -Z, toward the column): X the model X, Y minus the model Z.
   Clamping B (the rear band toward the column): X minus the model X, Y the model Z.
-- 15: on the angle plate; X0 midway between the flange's ends, Y0 the underside (the part at -Y), Z0 the pad's face, up.
-- 16-19: deck up; each socket's own G55-G58 (X0 Y0 its transferred centre, Z0 the finished underside).
+- 20: on the angle plate; X0 midway between the flange's ends, Y0 the underside (the part at -Y), Z0 the pad's face, up.
+- 21-24: deck up; each socket's own G55-G58 (X0 Y0 its transferred centre, Z0 the finished underside).
 
 Toolpath rules (owner rulings 2026-11-16; #3691): faces zigzag; every side
 pass and outline cuts conventional (M3: the stock on the cutter's left);
 plunges beside the stock at the cutting feed, real G0 above it; drills peck
 with full retracts. The sockets' fit to MHA-FR-03's tube is found by trying it
-after each finishing circle (M5, M0): the file is reset at the stop where the
-tube slides in, so each socket is a file of its own.
+after each finishing circle (M5, M0): a look-only stop, the tube tried and
+taken out again, so the file still reruns from its start (the bores before
+the stop cut air). The file is reset at the stop where the tube slides in, so
+each socket is a file of its own.
 """
 
 from __future__ import annotations
@@ -60,29 +72,39 @@ from typing import Any
 
 STEM = "fr_harmonic_base"
 COMMENT = "MHA-FR-01 harmonic base"
+# Programs in order, each listing its operation keys (a literal: graph loading
+# reads the names by AST). A program whose keys are grouped in tuples is one
+# section per group (a FreeCAD Job, or a manual section: the socket's tube
+# stops), joined at M6 tool changes and M0 stops. A clamp move splits a cut
+# into two files (``-far``/``-near``; the plate's ``-ends``), never an M0.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("fr-harmonic-base-01-plate", (("plate",), ("plate_stop",), ("plate_near",))),
-    ("fr-harmonic-base-02-wall", ("wall",)),
-    ("fr-harmonic-base-03-long-rib", ("long_rib",)),
-    ("fr-harmonic-base-04-cross-rib", ("cross_rib",)),
-    ("fr-harmonic-base-05-end-bar", ("end_bar",)),
-    ("fr-harmonic-base-06-under-rough", (("under_rough",), ("under_rough_stop",), ("under_rough_near",))),
-    ("fr-harmonic-base-07-marks", ("marks",)),
-    ("fr-harmonic-base-08-top-rough", (("top_rough",), ("rough_stop",), ("top_rough_near",))),
-    ("fr-harmonic-base-09-top-finish", (("top_finish",), ("top_chamfer",), ("finish_stop",), ("top_finish_near",), ("top_chamfer_near",))),
-    ("fr-harmonic-base-10-holes-a", (("spots_a",), ("drill_a",))),
-    ("fr-harmonic-base-11-c-tap", (("tap_c1",),)),
-    ("fr-harmonic-base-12-holes-b", (("spots_b",), ("b1_drill",), ("drill_b",))),
-    ("fr-harmonic-base-13-b1-tap", (("tap_b1",),)),
-    ("fr-harmonic-base-14-under-finish", (("under_finish",), ("under_chamfer",), ("under_finish_stop",), ("under_finish_near",), ("under_chamfer_near",))),
-    ("fr-harmonic-base-15-cross", (("spot_faces",), ("stub",), ("tap_drill",))),
-    ("fr-harmonic-base-16-socket-a2", (("A2_bore",), ("A2_stop1",), ("A2_circle2",), ("A2_stop2",), ("A2_circle3",), ("A2_stop3",), ("A2_circle4",), ("A2_stop4",), ("A2_circle5",), ("A2_stop5",), ("A2_circle6",))),
-    ("fr-harmonic-base-17-socket-a4", (("A4_bore",), ("A4_stop1",), ("A4_circle2",), ("A4_stop2",), ("A4_circle3",), ("A4_stop3",), ("A4_circle4",), ("A4_stop4",), ("A4_circle5",), ("A4_stop5",), ("A4_circle6",))),
-    ("fr-harmonic-base-18-socket-a1", (("A1_bore",), ("A1_stop1",), ("A1_circle2",), ("A1_stop2",), ("A1_circle3",), ("A1_stop3",), ("A1_circle4",), ("A1_stop4",), ("A1_circle5",), ("A1_stop5",), ("A1_circle6",))),
-    ("fr-harmonic-base-19-socket-a3", (("A3_bore",), ("A3_stop1",), ("A3_circle2",), ("A3_stop2",), ("A3_circle3",), ("A3_stop3",), ("A3_circle4",), ("A3_stop4",), ("A3_circle5",), ("A3_stop5",), ("A3_circle6",))),
+    ("fr-harmonic-base-01-plate", ("plate",)),
+    ("fr-harmonic-base-02-plate-ends", ("plate_near",)),
+    ("fr-harmonic-base-03-wall", ("wall",)),
+    ("fr-harmonic-base-04-long-rib", ("long_rib",)),
+    ("fr-harmonic-base-05-cross-rib", ("cross_rib",)),
+    ("fr-harmonic-base-06-end-bar", ("end_bar",)),
+    ("fr-harmonic-base-07-under-rough-far", ("under_rough",)),
+    ("fr-harmonic-base-08-under-rough-near", ("under_rough_near",)),
+    ("fr-harmonic-base-09-marks", ("marks",)),
+    ("fr-harmonic-base-10-top-rough-far", ("top_rough",)),
+    ("fr-harmonic-base-11-top-rough-near", ("top_rough_near",)),
+    ("fr-harmonic-base-12-top-finish-far", (("top_finish",), ("top_chamfer",))),
+    ("fr-harmonic-base-13-top-finish-near", (("top_finish_near",), ("top_chamfer_near",))),
+    ("fr-harmonic-base-14-holes-a", (("spots_a",), ("drill_a",))),
+    ("fr-harmonic-base-15-c-tap", (("tap_c1",),)),
+    ("fr-harmonic-base-16-holes-b", (("spots_b",), ("b1_drill",), ("drill_b",))),
+    ("fr-harmonic-base-17-b1-tap", (("tap_b1",),)),
+    ("fr-harmonic-base-18-under-finish-far", (("under_finish",), ("under_chamfer",))),
+    ("fr-harmonic-base-19-under-finish-near", (("under_finish_near",), ("under_chamfer_near",))),
+    ("fr-harmonic-base-20-cross", (("spot_faces",), ("stub",), ("tap_drill",))),
+    ("fr-harmonic-base-21-socket-a2", (("A2_bore",), ("A2_stop1",), ("A2_circle2",), ("A2_stop2",), ("A2_circle3",), ("A2_stop3",), ("A2_circle4",), ("A2_stop4",), ("A2_circle5",), ("A2_stop5",), ("A2_circle6",))),
+    ("fr-harmonic-base-22-socket-a4", (("A4_bore",), ("A4_stop1",), ("A4_circle2",), ("A4_stop2",), ("A4_circle3",), ("A4_stop3",), ("A4_circle4",), ("A4_stop4",), ("A4_circle5",), ("A4_stop5",), ("A4_circle6",))),
+    ("fr-harmonic-base-23-socket-a1", (("A1_bore",), ("A1_stop1",), ("A1_circle2",), ("A1_stop2",), ("A1_circle3",), ("A1_stop3",), ("A1_circle4",), ("A1_stop4",), ("A1_circle5",), ("A1_stop5",), ("A1_circle6",))),
+    ("fr-harmonic-base-24-socket-a3", (("A3_bore",), ("A3_stop1",), ("A3_circle2",), ("A3_stop2",), ("A3_circle3",), ("A3_stop3",), ("A3_circle4",), ("A3_stop4",), ("A3_circle5",), ("A3_stop5",), ("A3_circle6",))),
 )
-# Every program loads its own first tool: each runs in a setup of its own,
-# and the taps' guide must set its length.
+# Every program loads its own first tool: each runs in a setup of its own (or
+# after a clamp move), and the taps' guide must set its length.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the hand tools, the collets and taps are not).
@@ -395,7 +417,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     flange = (plane("flange_east"), plane("flange_rear"), f["flange_corners"]["radius_nominal"])
     deck_top, land, flange_top = plane("deck_top"), plane("green_land"), plane("flange_top")
     pocket_depth = f["pocket"]["depth_nominal"]
-    # Deck up (07-13, 16-19) the frame lies with the band being cut toward
+    # Deck up (09-17, 21-24) the frame lies with the band being cut toward
     # the column. Clamping A, the front band (model -Z) toward it: machine X
     # is the model X, machine Y minus the model Z. Clamping B, turned end for
     # end: machine X minus the model X, machine Y the model Z (the W end on
@@ -454,12 +476,13 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     pp.plunge(-raw_half - r - LEAD_MM, rip - r, deep)
     pp.line(raw_half + r + LEAD_MM, rip - r)
     pp.up()
-    # The ends in two spans along Y, split at plate_end_split_mm: first the
-    # span away from the edge (over the table's front edge), while the two
-    # clamps from the middle T-slot hold the plate by the edge, toes over the
-    # blocks there; then a stop while the operator moves them to the front
-    # T-slot, toes over the front blocks on the span already cut; then the
-    # span by the edge. No clamp ever crosses an end where the cutter runs.
+    # The ends in two spans along Y, split at plate_end_split_mm: first (file
+    # 01) the span away from the edge (over the table's front edge), while the
+    # two clamps from the middle T-slot hold the plate by the edge, toes over
+    # the blocks there; file 01 ends lifted and the operator moves them to the
+    # front T-slot, toes over the front blocks on the span already cut; then
+    # file 02 cuts the span by the edge. No clamp ever crosses an end where
+    # the cutter runs, and file 01 never runs again once they have moved.
     split = p["plate_end_split_mm"]
 
     def ends(path: Path, y0: float, y1: float, first_in: str) -> None:
@@ -477,24 +500,13 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # end: the edge toward the column, the plate at -Y, over the front edge.
     plate_stock = ((-raw_half, raw_half), (-12 * IN, 0.0), (-plate_t, 0.0))
     jobs.append(em_job("plate", "plate edge and ends' spans off the edge", _turned(pp.lines), plate_stock))
-    manual["plate_stop"] = {
-        "tool": numbers["em-3-8"],
-        "label": names["em-3-8"],
-        "setting": "SPINDLE STAYS OFF",
-        "gcode": [
-            f"G0 Z{_f(CLAMP_RISE_MM)}",
-            "M5",
-            "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. MOVE THE TWO CLAMPS TO THE FRONT T-SLOT, TOES OVER THE FRONT BLOCKS:"
-            " SPINDLE ON, CYCLE START",
-            "M0",
-        ],
-    }
     pn = Path(CLAMP_RISE_MM, 0.0)
     ends(pn, rip - r - LEAD_MM, split, "feed")
     jobs.append(em_job("plate_near", "plate ends' spans by the edge", _turned(pn.lines), plate_stock))
-    standard("fr-harmonic-base-01-plate", 0.0, ["em-3-8"], [[em_rpm]], deep, pauses=1, spindle_off=True)
+    standard("fr-harmonic-base-01-plate", 0.0, ["em-3-8"], [[em_rpm]], deep)
+    standard("fr-harmonic-base-02-plate-ends", 0.0, ["em-3-8"], [[em_rpm]], deep)
 
-    # ---------------------------------------------------------- 02-04 strips
+    # ---------------------------------------------------------- 03-05 strips
     def strip(key: str, name: str, length: float, saw: float, width: float, height: float, thick: float,
               level: float, step: float, finish_levels: int, notch: tuple[float, float, float] | None) -> None:
         sp = Path(CLAMP_RISE_MM, 0.0)
@@ -545,14 +557,14 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     rib_w = (p["rib_width_min_mm"] + p["rib_width_max_mm"]) / 2
     _agree(plan, "wall_finish_depth_mm", wall_t + p["block_clear_mm"])
     _agree(plan, "rib_finish_depth_mm", rib_t + p["block_clear_mm"])
-    strip("wall", "fr-harmonic-base-02-wall", p["plate_length_mm"], p["wall_saw_mm"], wall_w, p["wall_height_mm"], wall_t,
+    strip("wall", "fr-harmonic-base-03-wall", p["plate_length_mm"], p["wall_saw_mm"], wall_w, p["wall_height_mm"], wall_t,
           p["strip_level_mm"], p["strip_stepover_mm"], 1, None)
-    strip("long_rib", "fr-harmonic-base-03-long-rib", p["long_rib_length_mm"], p["long_rib_saw_mm"], rib_w, p["rib_height_mm"], rib_t,
+    strip("long_rib", "fr-harmonic-base-04-long-rib", p["long_rib_length_mm"], p["long_rib_saw_mm"], rib_w, p["rib_height_mm"], rib_t,
           p["rib_level_mm"], p["strip_stepover_mm"], 3, (p["long_rib_notch_x_mm"], p["notch_width_mm"], p["notch_depth_mm"]))
-    strip("cross_rib", "fr-harmonic-base-04-cross-rib", p["cross_rib_length_mm"], p["cross_rib_saw_mm"], rib_w, p["rib_height_mm"], rib_t,
+    strip("cross_rib", "fr-harmonic-base-05-cross-rib", p["cross_rib_length_mm"], p["cross_rib_saw_mm"], rib_w, p["rib_height_mm"], rib_t,
           p["rib_level_mm"], p["strip_stepover_mm"], 3, (p["cross_rib_notch_x_mm"], p["notch_width_mm"], p["notch_depth_mm"]))
 
-    # ---------------------------------------------------------- 05 end bar
+    # ---------------------------------------------------------- 06 end bar
     bar_t = (p["bar_thick_min_mm"] + p["bar_thick_max_mm"]) / 2
     bar_w = (p["bar_width_min_mm"] + p["bar_width_max_mm"]) / 2
     bar_half = p["end_bar_length_mm"] / 2
@@ -573,7 +585,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     lug_x_in = flange[1] - sum(lug["near_y"]) / 2
     lug_y_lo = -(welded_end - (flange[0] - sum(lug["near_x"]) / 2))
     _agree(plan, "end_bar_lug_mm", lug["bottom_nominal"] + p["weld_allow_mm"])
-    # Op 570 reads the lugs' stations off file 05's programmed offsets: the
+    # Op 570 reads the lugs' stations off file 06's programmed offsets: the
     # lug's inner face off the share's back wall, its end face from its boss's
     # centre.
     _agree(plan, "lug_rise_mm", abs(lug_y_lo - back))
@@ -685,7 +697,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     bp = outer
     bar_stock = ((-raw, raw), (-bar_w, 0.0), (-bar_t, 0.0))
     jobs.append(em_job("end_bar", "end bar", bp.lines, bar_stock))
-    name = "fr-harmonic-base-05-end-bar"
+    name = "fr-harmonic-base-06-end-bar"
     standard(name, 0.0, ["em-3-8"], [[em_rpm]], bar_bottom)
     # The bar is deeper than the end mill's flutes: no feed move meets more
     # stock above its end than the flutes reach (the shank cuts nothing),
@@ -706,12 +718,12 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             "flute_length": shop_tool["em-3-8"]["flute_length_mm"], "cell": SHANK_CELL_MM,
         }])
 
-    # ---------------------------------------------------------- 06 / 14 underside
+    # ---------------------------------------------------------- 07-08 / 18-19 underside
     # Written over the near band (Y to rough_overlap_mm past the middle: the
     # jack under each end bar at the first span's toe holds its end within
     # 1 in), posted turned
     # end for end: the band toward the column. Each in two spans along Y
-    # (span_split_mm), a stop between: the far span while the clamps hold the
+    # (span_split_mm), a file each: the far span while the clamps hold the
     # end bars in front of it, the near span once they are moved onto the far
     # one. Only the end bars' rows and the outline's ends meet the clamps: the
     # wall's rows (and the chamfer's far side) all go in the far span.
@@ -731,23 +743,6 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                 _face(up_, half_x + r + LEAD_MM, inner_x, end_rows, z)
         return _turned(up_.lines)
 
-    def span_stop(key: str, clear: float, tool: str = "em-3-8") -> None:
-        # The chamfer mill's stop (files 09 and 14) goes straight into M6 T1:
-        # Cycle Start with the spindle still off, and on again after the swap.
-        resume = "CYCLE START, SPINDLE STILL OFF (T1 NEXT)" if tool == "chamfer" else "SPINDLE ON, CYCLE START"
-        manual[key] = {
-            "tool": numbers[tool],
-            "label": names[tool],
-            "setting": "SPINDLE STAYS OFF",
-            "gcode": [
-                f"G0 Z{_f(clear)}",
-                "M5",
-                "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. MOVE THE TWO CLAMPS TO THE MIDDLE T-SLOT, TOES ON THE CUT SPAN: "
-                + resume,
-                "M0",
-            ],
-        }
-
     welded_y = p["welded_wall_face_mm"]
     under_top = p["under_high_max_mm"]
     tops = _levels(p["under_start_mm"], ff, p["under_level_mm"] + 1e-6)
@@ -756,8 +751,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     for far, key in ((True, "under_rough"), (False, "under_rough_near")):
         lines = underside(welded_end, p["end_bar_length_mm"] / 2, welded_y - wall_t, p["welded_x_mm"] / 2 - p["end_bar_width_mm"], tops, under_top, far)
         jobs.append(em_job(key, "underside rough" + ("" if far else ", near span"), lines, under_stock))
-    span_stop("under_rough_stop", under_top + CLAMP_RISE_MM)
-    standard("fr-harmonic-base-06-under-rough", under_top, ["em-3-8"], [[em_rpm]], ff, pauses=1, spindle_off=True)
+    standard("fr-harmonic-base-07-under-rough-far", under_top, ["em-3-8"], [[em_rpm]], ff)
+    standard("fr-harmonic-base-08-under-rough-near", under_top, ["em-3-8"], [[em_rpm]], ff)
 
     pocket_half_y = f["pocket"]["width_nominal"] / 2
     fin_stock = ((-flange[0], flange[0]), (-flange[1], flange[1]), (0.0, ff))
@@ -785,11 +780,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     cp = Path(ff + CLAMP_RISE_MM, 0.0)
     _end_legs(cp, flange[0], CHAMFER_TIP_MM, under_overlap, split, under_leg_z, under_lead)
     jobs.append(chamfer_job("under_chamfer_near", "underside rim chamfer, near span", cp.lines, fin_stock))
-    span_stop("under_finish_stop", ff + CLAMP_RISE_MM, "chamfer")
-    standard("fr-harmonic-base-14-under-finish", ff, ["em-3-8", "chamfer", "em-3-8", "chamfer"],
-             [[em_rpm], [ch_rpm], [em_rpm], [ch_rpm]], under_leg_z, pauses=1, spindle_off=True)
+    for name in ("fr-harmonic-base-18-under-finish-far", "fr-harmonic-base-19-under-finish-near"):
+        standard(name, ff, ["em-3-8", "chamfer"], [[em_rpm], [ch_rpm]], under_leg_z)
 
-    # ---------------------------------------------------------- 07 / 08 rough top
+    # ---------------------------------------------------------- 09-11 rough top
     plate_top = p["welded_plate_top_mm"]
     bar_top = p["welded_bar_top_mm"]
     plate_half_w = p["plate_width_mm"] / 2
@@ -887,9 +881,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         return tp.lines
 
     stock_top = ((-welded_end, welded_end), (-welded_y, welded_y), (-ff, plate_top))
-    # One file for both clampings: each cuts the band toward the column.
+    # One pair of files for both clampings: each cuts the band toward the column.
     jobs.append(em_job("top_rough", "top rough, the band toward the column, far span", rough_top(True), stock_top))
-    span_stop("rough_stop", plate_top + CLAMP_RISE_MM)
     jobs.append(em_job("top_rough_near", "top rough, near span", rough_top(False), stock_top))
     spot_rpm = float(next(op["rpm"] for s in plan["setups"] for op in s.get("operations", ()) if op.get("tool") == "spot"))
     spot_feed = p["spot_feed_mm"]
@@ -908,10 +901,12 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     for x, y in marks:
         mp.drill(x, y, plate_top, mark_z, None)
     jobs.append(spot_job("marks", "centre-drill marks", mp.lines, stock_top))
-    name = "fr-harmonic-base-07-marks"
+    name = "fr-harmonic-base-09-marks"
     standard(name, plate_top, ["spot"], [[spot_rpm]], mark_z)
     expect.append([f"{name}@0", "holes", {"centres": [list(m) for m in marks], "z_bottom": _r(mark_z)}])
-    standard("fr-harmonic-base-08-top-rough", plate_top, ["em-3-8"], [[em_rpm]], past, pauses=1, spindle_off=True)
+    rough_files = ("fr-harmonic-base-10-top-rough-far", "fr-harmonic-base-11-top-rough-near")
+    for name in rough_files:
+        standard(name, plate_top, ["em-3-8"], [[em_rpm]], past)
     # The rough top cuts the box as welded (deck up): the plate on the walls,
     # the end bars beside them, each piece at its own top, air round them.
     # Every feed move meets at most a level's depth of it (stock an earlier
@@ -943,7 +938,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         for what, (hx, hy, rad), z_keep in (("deck", deck, deck_top + ff), ("pad", pad, land + ff), ("flange", flange, flange_top + ff))
         for sx in (1, -1) for sy in (1, -1)
     ]
-    for program in ("fr-harmonic-base-08-top-rough@0",):
+    for program in (f"{name}@0" for name in rough_files):
         expect += [
             [program, "engagement", {"stock": weld_stock, "radius": r, "max_radial": None,
                                      "max_axial": p["rough_level_max_mm"], "tops": weld_tops, "cell": 0.5,
@@ -953,7 +948,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             [program, "keep_out", {"radius": r, "boxes": finished, "circles": corners}],
         ]
 
-    # ---------------------------------------------------------- 09-13 finish top
+    # ---------------------------------------------------------- 12-17 finish top
     rough_top_z = deck_top + ff
 
     def finish_top(far: bool) -> list[str]:
@@ -985,14 +980,13 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         return cp_.lines
 
     stock_fin = ((-flange[0] - ff, flange[0] + ff), (-flange[1] - ff, flange[1] + ff), (-ff, rough_top_z))
-    # One file for both clampings, the band toward the column.
+    # One pair of files for both clampings, the band toward the column.
     jobs.append(em_job("top_finish", "top finish, the band toward the column, far span", finish_top(True), stock_fin))
     jobs.append(chamfer_job("top_chamfer", "top chamfers, far span", chamfers(True), stock_fin))
-    span_stop("finish_stop", rough_top_z + CLAMP_RISE_MM, "chamfer")
     jobs.append(em_job("top_finish_near", "top finish, near span", finish_top(False), stock_fin))
     jobs.append(chamfer_job("top_chamfer_near", "top chamfers, near span", chamfers(False), stock_fin))
-    standard("fr-harmonic-base-09-top-finish", rough_top_z, ["em-3-8", "chamfer", "em-3-8", "chamfer"],
-             [[em_rpm], [ch_rpm], [em_rpm], [ch_rpm]], past, pauses=1, spindle_off=True)
+    for name in ("fr-harmonic-base-12-top-finish-far", "fr-harmonic-base-13-top-finish-near"):
+        standard(name, rough_top_z, ["em-3-8", "chamfer"], [[em_rpm], [ch_rpm]], past)
 
     # Holes, each clamping its own band's, after that band's finish: every
     # one wholly on the deck it has just finished.
@@ -1034,7 +1028,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     order_a = ("C1", "C3", "C5", "R2", "R1")
     centres_a = spots("spots_a", "spot C1, C3, C5, R1, R2", holes_a)
     sevens("drill_a", "drill C1, C3, C5, R1, R2", order_a, holes_a)
-    name = "fr-harmonic-base-10-holes-a"
+    name = "fr-harmonic-base-14-holes-a"
     standard(name, rough_top_z, ["spot", "drill-7"], [[spot_rpm], [rpm_of["drill-7"]]], tip)
     expect += [
         [f"{name}@0", "holes", {"centres": centres_a, "z_bottom": 0.0}],
@@ -1045,7 +1039,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     b1.drill(*holes_b["B1"], deck_top, tip, p["b1_peck_mm"])
     jobs.append(drill_job("b1_drill", "drill-43", "drill B1", b1.lines, p["b1_feed_mm"]))
     sevens("drill_b", "drill C2, C4", ("C2", "C4"), holes_b)
-    name = "fr-harmonic-base-12-holes-b"
+    name = "fr-harmonic-base-16-holes-b"
     standard(name, rough_top_z, ["spot", "drill-43", "drill-7"],
              [[spot_rpm], [rpm_of["drill-43"]], [rpm_of["drill-7"]]], tip)
     expect += [
@@ -1071,10 +1065,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         expect.append([name_, "tap_stop", {"tool": numbers["tap-guide"], "at": [_r(x), _r(y)], "machine_top": MACHINE_Z_TOP_MM}])
         expect.append([name_, "air_feed", {"z_top": rough_top_z}])
 
-    tap_stop("tap_c1", "fr-harmonic-base-11-c-tap", "C1", "1/4-20", holes_a["C1"])
-    tap_stop("tap_b1", "fr-harmonic-base-13-b1-tap", "B1", "4-40", holes_b["B1"])
+    tap_stop("tap_c1", "fr-harmonic-base-15-c-tap", "C1", "1/4-20", holes_a["C1"])
+    tap_stop("tap_b1", "fr-harmonic-base-17-b1-tap", "B1", "4-40", holes_b["B1"])
 
-    # ---------------------------------------------------------- 15 cross seats
+    # ---------------------------------------------------------- 20 cross seats
     seat = f["cross_seat_west_front"]
     cross_x = abs(seat["at"][0])
     _agree(plan, "cross_x_mm", cross_x)
@@ -1142,7 +1136,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         t21.z = SAFE_MM
     t21.up()
     jobs.append({**drill_job("tap_drill", "drill-21", "#21 tap drills", t21.lines, p["drill_21_feed_mm"]), "plunge": start_feed, "stock": xstock})
-    name = "fr-harmonic-base-15-cross"
+    name = "fr-harmonic-base-20-cross"
     standard(name, 0.0, ["spotface-em", "stub-4", "drill-21"], [[sf_rpm], [rpm_of["stub-4"]], [rpm_of["drill-21"]]], cross_tip)
     expect += [
         [f"{name}@0", "holes", {"centres": [list(c) for c in centres], "z_bottom": _r(-sf_depth)}],
@@ -1156,7 +1150,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                                 "start": [start_mm, start_feed]}],
     ]
 
-    # ---------------------------------------------------------- 16-19 sockets
+    # ---------------------------------------------------------- 21-24 sockets
     sock = sockets["A1"]
     floor = land - sock["depth_nominal"]
     socket_top = land
@@ -1217,7 +1211,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             cp2 = Path(socket_top + CLAMP_RISE_MM, socket_top)
             circle(cp2, sizes[n])
             jobs.append(em_job(f"{tag}_circle{n + 1}", f"socket {tag} circle {n + 1}", cp2.lines, stock_s))
-        name = f"fr-harmonic-base-{16 + i:02d}-socket-{tag.lower()}"
+        name = f"fr-harmonic-base-{21 + i:02d}-socket-{tag.lower()}"
         standard(name, socket_top, ["em-3-8"], [[em_rpm]], floor, pauses=stops, at=[(park_x, 0.0)] * stops, spindle_off=True)
 
     # Every band job stays on the band toward the column, at most its
@@ -1258,9 +1252,9 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     ref_reach = [y + side * ref_wall for _x, y in refs_b.values() for side in (-1.0, 1.0)]
 
     def socket_offsets(tags: tuple[str, ...]) -> dict[str, tuple[float, float, float]]:
-        return {f"fr-harmonic-base-{16 + ('A2', 'A4', 'A1', 'A3').index(t):02d}-socket-{t.lower()}": (*socket_xy[t], 0.0) for t in tags}
+        return {f"fr-harmonic-base-{21 + ('A2', 'A4', 'A1', 'A3').index(t):02d}-socket-{t.lower()}": (*socket_xy[t], 0.0) for t in tags}
 
-    # Setup 14 (file 15, once per face): the frame on its flange on the
+    # Setup 14 (file 20, once per face): the frame on its flange on the
     # table, its underside (Y0) against two 1 x 2 uprights on edge (2 in
     # along Y, 1 in along X), each bolted through the drilled leg of a 4 in
     # angle plate standing beside a flange end, the leg's face
@@ -1292,24 +1286,28 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     cross_reach = {"x": [-cross_touch_x, cross_touch_x], "y": [-IN / 4, -(p["cross_probe_y_mm"] + PROBE_START_MM), -IN]}
 
     clampings = [
-        {"name": "01 plate (each run)", "jog": "plate", "programs": ["fr-harmonic-base-01-plate"],
+        {"name": "01, 02 plate (each run)", "jog": "plate", "programs": ["fr-harmonic-base-01-plate", "fr-harmonic-base-02-plate-ends"],
          "reach": {"y": [touch, -p["plate_probe_y_mm"]]}, "table_y0_mm": p["plate_y0_table_mm"], "rear_mm": 0.0},
-        {"name": "06/14 underside (each run)", "jog": "under", "programs": ["fr-harmonic-base-06-under-rough", "fr-harmonic-base-14-under-finish"],
+        {"name": "07, 08, 18, 19 underside (each run)", "jog": "under",
+         "programs": ["fr-harmonic-base-07-under-rough-far", "fr-harmonic-base-08-under-rough-near",
+                      "fr-harmonic-base-18-under-finish-far", "fr-harmonic-base-19-under-finish-near"],
          "reach": {"y": [welded_y + touch]}, "table_y0_mm": p["under_y0_table_mm"], "rear_mm": bar_half},
-        {"name": "07/08 rough top A", "jog": "rough_a", "programs": ["fr-harmonic-base-07-marks", "fr-harmonic-base-08-top-rough"],
+        {"name": "09-11 rough top A", "jog": "rough_a", "programs": ["fr-harmonic-base-09-marks", *rough_files],
          "reach": {"y": [p["plate_width_mm"] / 2 + touch, *deck_up_touches]}, "table_y0_mm": p["rough_y0_table_mm"], "rear_mm": bar_half},
-        {"name": "08 rough top B", "jog": "rough_b", "programs": ["fr-harmonic-base-08-top-rough"],
+        {"name": "10, 11 rough top B", "jog": "rough_b", "programs": list(rough_files),
          "reach": {"y": [p["mark_y_mm"] - (p["mark_dia_mm"] / 2 - p["probe_radius_mm"]), welded_y + touch]},
          "table_y0_mm": p["rough_y0_table_mm"], "rear_mm": bar_half},
-        {"name": "09-11 finish top A", "jog": "finish_a", "programs": ["fr-harmonic-base-09-top-finish", "fr-harmonic-base-10-holes-a", "fr-harmonic-base-11-c-tap"],
+        {"name": "12-15 finish top A", "jog": "finish_a",
+         "programs": ["fr-harmonic-base-12-top-finish-far", "fr-harmonic-base-13-top-finish-near", "fr-harmonic-base-14-holes-a", "fr-harmonic-base-15-c-tap"],
          "reach": {"y": [pad_rough[1] + touch, *deck_up_touches]}, "table_y0_mm": p["finish_y0_table_mm"], "rear_mm": flange[1] + ff},
-        {"name": "09, 12, 13 finish top B", "jog": "finish_b", "programs": ["fr-harmonic-base-09-top-finish", "fr-harmonic-base-12-holes-b", "fr-harmonic-base-13-b1-tap"],
+        {"name": "12, 13, 16, 17 finish top B", "jog": "finish_b",
+         "programs": ["fr-harmonic-base-12-top-finish-far", "fr-harmonic-base-13-top-finish-near", "fr-harmonic-base-16-holes-b", "fr-harmonic-base-17-b1-tap"],
          "reach": {"y": [*ref_reach, abs(pad[1]) + touch]}, "table_y0_mm": p["finish_y0_table_mm"], "rear_mm": flange[1] + ff},
-        {"name": "16, 17 sockets A", "jog": "socket_a", "programs": ["fr-harmonic-base-16-socket-a2", "fr-harmonic-base-17-socket-a4"],
+        {"name": "21, 22 sockets A", "jog": "socket_a", "programs": ["fr-harmonic-base-21-socket-a2", "fr-harmonic-base-22-socket-a4"],
          "offsets": socket_offsets(("A2", "A4")), "reach": {"y": [*(-y for y in ref_reach), 3 * IN]}, "table_y0_mm": p["socket_y0_table_mm"], "rear_mm": flange[1]},
-        {"name": "18, 19 sockets B", "jog": "socket_b", "programs": ["fr-harmonic-base-18-socket-a1", "fr-harmonic-base-19-socket-a3"],
+        {"name": "23, 24 sockets B", "jog": "socket_b", "programs": ["fr-harmonic-base-23-socket-a1", "fr-harmonic-base-24-socket-a3"],
          "offsets": socket_offsets(("A1", "A3")), "reach": {"y": ref_reach}, "table_y0_mm": p["socket_y0_table_mm"], "rear_mm": flange[1]},
-        {"name": "15 cross seats (each face)", "jog": "cross", "programs": ["fr-harmonic-base-15-cross"],
+        {"name": "20 cross seats (each face)", "jog": "cross", "programs": ["fr-harmonic-base-20-cross"],
          "reach": cross_reach, "table_y0_mm": p["cross_y0_table_mm"], "rear_mm": cross_rear},
     ]
     # Each clamping's jog check, printed before its first file: the lowest
@@ -1328,9 +1326,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         # Printed as sizes, the plan writing each sign.
         _agree(plan, f"{clamping['jog']}_jog_lo_mm", abs(min(ys)))
         _agree(plan, f"{clamping['jog']}_jog_hi_mm", abs(max(ys)))
-    # The band files' clamps: toes from the front T-slot for the first span,
-    # from the middle one after the stop, each clear of the span it holds
-    # off (half the strap's width, 11.4 mm at most, and the cutter's radius).
+    # The band files' clamps: toes from the front T-slot for the far span's
+    # file, from the middle one for the near span's, each clear of the span
+    # it holds off (half the strap's width, 11.4 mm at most, and the cutter's
+    # radius).
     for setup in ("under", "rough", "finish"):
         y0 = p[f"{setup}_y0_table_mm"]
         _agree(plan, f"{setup}_toe1_mm", p["tslot_front_mm"] - y0)

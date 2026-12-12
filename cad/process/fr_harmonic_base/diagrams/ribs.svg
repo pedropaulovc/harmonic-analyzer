@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 36 px/in. The long rib 16.625 x 1.50 x .375 flat on four 1-2-3 blocks at X +/-2.25 and +/-6.50, a step clamp over each; hatched, removed: its near edge to 1.37 from the far edge (Y0), the ends to X +/-8.26 and the half-lap notch .395 wide, .780 deep at X +.43 (E to the right). Below, the cross rib (file 04) 9.95 x 1.50 x .375 on two blocks at X +/-2.68, its TOP edge toward you (the cut edge), its R end to the right; hatched, removed: its TOP edge to 1.37, the ends to X +/-4.925 and the notch .395 wide, .780 deep in the TOP edge at X +.005. -->
+  <!-- Hand picture, to scale at 36 px/in. The long rib 16.625 x 1.50 x .375 flat on four 1-2-3 blocks at X +/-2.25 and +/-6.50, a step clamp over each; hatched, removed: its near edge to 1.37 from the far edge (Y0), the ends to X +/-8.26 and the half-lap notch .395 wide, .780 deep at X +.43 (E to the right). Below, the cross rib (file 05) 9.95 x 1.50 x .375 on two blocks at X +/-2.68, its TOP edge toward you (the cut edge), its R end to the right; hatched, removed: its TOP edge to 1.37, the ends to X +/-4.925 and the notch .395 wide, .780 deep in the TOP edge at X +.005. -->
   <rect class="paper" x="0" y="0" width="900" height="760"/>
-  <text class="title" x="16" y="18">Setup 4: file 03, the long rib on four blocks (above); file 04, the cross rib on two (below). Plan, to scale, 36 px/in</text>
+  <text class="title" x="16" y="18">Setup 4: file 04, the long rib on four blocks (above); file 05, the cross rib on two (below). Plan, to scale, 36 px/in</text>
   <rect class="fixture-table" x="46.8" y="196.0" width="806.4" height="165.6"/>
   <line class="centre-line" x1="46.8" y1="277.0" x2="853.2" y2="277.0"/>
   <rect class="part-rest" x="150.8" y="250.0" width="598.3" height="54.0"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 40 px/in: a section across the far face, the flange .50 thick, the pad's land to 1.88, the deck to 2.00; the 1/4 in 90° chamfer mill's cone on the pad's top edge cutting .06 x 45°; the flange's top edge .06 x 45° and the deck's .03 x 45° the same way; hatched, removed. -->
   <rect class="paper" x="0" y="0" width="900" height="380"/>
-  <text class="title" x="16" y="18">Setup 12, file 09, T5: the chamfer mill on the flange's, pad's and deck's top edges (section, to scale, 40 px/in)</text>
+  <text class="title" x="16" y="18">Setup 12, files 12 and 13, T5: the chamfer mill on the flange's, pad's and deck's top edges (section, to scale, 40 px/in)</text>
   <polygon class="part-kept" points="300.0,410.0 300.0,310.0 310.0,310.0 310.0,254.8 321.2,254.8 321.2,250.0 460.0,250.0 460.0,410.0"/>
   <polygon class="part-removed" points="300.0,312.4 300.0,310.0 302.4,310.0"/>
   <polygon class="part-removed" points="310.0,257.2 310.0,254.8 312.4,254.8"/>

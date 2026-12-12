@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the frame deck up, clamping A (R toward you, W on the left), its middle (X0 Y0) 1.10 behind the table's front edge, its front half over the edge; four 1-2-3 blocks lying flat (1 in up) under the end bars, 3 in along Y, from .60 in front of the middle to 5.40 behind it, the fifth under the far wall's middle, the 1 x 6 in parallels on edge at X +/-4.12, 6 in along Y from .10 inside the far face, a 1-5/8 x 6 in parallel laid flat along X (X -3.00 to +3.00, .50 to 2.125 behind the table's front edge) bridging the front T-slot with a jack on it under the ribs' crossing, plus two taller jacks on the table land at X +/-2.87, 1.75 behind the middle supporting the pocket ceiling; step clamps from the front T-slot, toes on the end bars .52 behind the middle, dashed in the middle T-slot 3.02 behind it after the stop; heavy outline (cut here), the far band file 08 cuts (to .125 in front of the middle), its outlines dashed; the two marks 4.00 each side of the middle, .50 in front of it. The 3/8 end mill on the deck in the far span, feeding along X; the split between the spans 1.60 behind the middle dashed. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: the table 8.25 deep, T-slots dash-dotted 1.625, 4.125 and 6.625 behind its front edge; the frame deck up, clamping A (R toward you, W on the left), its middle (X0 Y0) 1.10 behind the table's front edge, its front half over the edge; four 1-2-3 blocks lying flat (1 in up) under the end bars, 3 in along Y, from .60 in front of the middle to 5.40 behind it, the fifth under the far wall's middle, the 1 x 6 in parallels on edge at X +/-4.12, 6 in along Y from .10 inside the far face, a 1-5/8 x 6 in parallel laid flat along X (X -3.00 to +3.00, .50 to 2.125 behind the table's front edge) bridging the front T-slot with a jack on it under the ribs' crossing, plus two taller jacks on the table land at X +/-2.87, 1.75 behind the middle supporting the pocket ceiling; step clamps from the front T-slot, toes on the end bars .52 behind the middle, dashed in the middle T-slot 3.02 behind it after file 10; heavy outline (cut here), the far band files 10 and 11 cut (to .125 in front of the middle), its outlines dashed; the two marks 4.00 each side of the middle, .50 in front of it. The 3/8 end mill on the deck in the far span, feeding along X; the split between the spans 1.60 behind the middle dashed. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 10, file 08, T1: the 3/8 end mill roughing the far band, clamping A (plan, to scale, 20 px/in)</text>
+  <text class="title" x="16" y="18">Setup 10, files 10 and 11, T1: the 3/8 end mill roughing the far band, clamping A (plan, to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
   <line class="centre-line" x1="10.0" y1="327.5" x2="590.0" y2="327.5"/>
   <text class="label" x="14.0" y="322.5">front</text>
@@ -57,7 +57,7 @@
   <line class="leader" x1="601.0" y1="246.0" x2="506.0" y2="335.5"/>
   <circle class="leader-dot" cx="506.0" cy="335.5" r="2.0"/>
   <text class="label" x="604.0" y="266.0">on the end bar .52 behind the middle</text>
-  <text class="label" x="604.0" y="288.0">dashed: after the stop, from the middle</text>
+  <text class="label" x="604.0" y="288.0">dashed: after file 10, from the middle</text>
   <line class="leader" x1="601.0" y1="284.0" x2="520.0" y2="285.5"/>
   <circle class="leader-dot" cx="520.0" cy="285.5" r="2.0"/>
   <text class="label" x="604.0" y="304.0">T-slot, toes 3.02 behind the middle</text>
@@ -70,10 +70,10 @@
   <text class="label" x="604.0" y="370.0">jacks: crossing &amp; deck ceiling</text>
   <line class="leader" x1="601.0" y1="366.0" x2="365.4" y2="306.0"/>
   <circle class="leader-dot" cx="365.4" cy="306.0" r="2.0"/>
-  <text class="label" x="604.0" y="392.0">cut here (heavy outline): the far band file 08</text>
+  <text class="label" x="604.0" y="392.0">cut here (heavy outline): the far band, files</text>
   <line class="leader" x1="601.0" y1="388.0" x2="484.2" y2="344.5"/>
   <circle class="leader-dot" cx="484.2" cy="344.5" r="2.0"/>
-  <text class="label" x="604.0" y="408.0">cuts, to .125 in front of the middle;</text>
+  <text class="label" x="604.0" y="408.0">10 and 11, to .125 in front of the middle;</text>
   <text class="label" x="604.0" y="424.0">dashed, the outlines it cuts</text>
   <text class="label" x="604.0" y="446.0">mark, 4.00 right of the middle,</text>
   <line class="leader" x1="601.0" y1="442.0" x2="382.0" y2="350.0"/>

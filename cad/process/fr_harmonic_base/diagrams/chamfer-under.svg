@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 40 px/in: the frame deck down, a section across the far face; the 1/4 in 90° chamfer mill's cone on the edge between the finished underside and the flange's outer face, cutting .06 x 45°; hatched, removed. -->
   <rect class="paper" x="0" y="0" width="900" height="380"/>
-  <text class="title" x="16" y="18">Setup 13, file 14, T5: the chamfer mill on the underside's rim (section, to scale, 40 px/in)</text>
+  <text class="title" x="16" y="18">Setup 13, files 18 and 19, T5: the chamfer mill on the underside's rim (section, to scale, 40 px/in)</text>
   <rect class="part-kept" x="300.0" y="330.0" width="160.0" height="80.0"/>
   <polygon class="part-removed" points="300.0,332.4 300.0,330.0 302.4,330.0"/>
   <text class="label" x="472.0" y="370.0">the flange's outer face; the finished underside up</text>
