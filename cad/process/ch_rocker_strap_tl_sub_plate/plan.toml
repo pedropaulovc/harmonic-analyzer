@@ -406,7 +406,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Top: faces, plate top, walls, counterbore, notches, pockets, holes"
-uses = ["probe", "blocks-123", "jack", "jack-screw"]
+uses = ["probe", "blocks-123", "jack", "jack-screw", "files"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -596,13 +596,33 @@ diagram = { file = "diagrams/top-tap-hub.svg", alt = "Section across the jaws at
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
+# X0 and Y0 picked up again with the 3D probe low beside the cut stop and
+# fence faces (owner ruling 2026-12-11: the probe sets every zero). Their tops stand
+# .069-.079 over the plate (this setup's Inspection), their top edges filed
+# burr-free first, a break of .010 at most (the title block's), so each face
+# is plane to .059 above the plate at the least. The probe goes in through
+# Measure tool, so Z0 stays the plate top the file cut and the ball's bottom
+# stands at the work Z, its centre .0592 (the ball's radius, Ø3.007 mm)
+# higher. Window, work Z:
+# - at least .003: the plate top was cut at Z0 and the probe's and T1's
+#   setter measurements each repeat within .0005 (0.012 mm), so the ball
+#   clears the plate by .002 or more and nothing drags it;
+# - at most .0075: the centre .0667, under the .069 lowest top; above .059 it
+#   meets the break's lower edge, not the plane face, and sits r − √(r² −
+#   δ²) farther from the face than at the plane (δ its height over .059):
+#   .0005 at Z .0075.
+# The step prints Z .0050: the ball's bottom .005 over the plate, its centre
+# .0642, .0048 under the lowest top; worst case (.069 top, .010 chamfer) the
+# contact reads .0002 off, none on an unbroken .074 face. Nothing within the
+# probe body's radius (.827) stands over the plate but the .074 stop and
+# fence; the jaws are under the plate top.
 [[setups.operations]]
-instruction = "Before unclamping: pick up X0 and Y0 again on the cut stop face and on the cut fence face at its middle, between the notches (edge finder: they stand only .074 over the plate, too low for the probe's ball): the drawing dimensions the walls and hub from them."
-instruction_detailed = "Before unclamping. Spindle off: tap guide out, the edge finder in the collet (Z-free swap: no Measure tool). Tip on the plate top in front of the fence over a .002 leaf: note Z; lift, pull the leaf; Z to the noted Z + .035 (tip .037 over the plate, .037 under the .074 fence and stop tops). Spindle on at its switch, set 900 rpm by hand. Finder on the cut fence face from the front, at its middle, between the notches: `G10 L20 P1 Y-.1000` (fence face .0000 − edge finder radius .1000); on the cut stop face from the right: `G10 L20 P1 X.1000` (stop face .0000 + edge finder radius .1000)."
+instruction = "Before unclamping: X0 and Y0 picked up again with the 3D probe on the cut stop face and on the cut fence face at its middle, the ball's bottom .005 over the plate, its centre under their tops: the drawing dimensions the walls and hub from them."
+instruction_detailed = "Before unclamping. Spindle off, stopped: tap guide out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.3000 Y-.7500`, `G0 Z.0050`; stop face toward −X: `G10 L20 P1 X.0571` (stop face .0000 + probe radius .0571). Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.3000` (fence middle), `G0 Z.0050`; fence face toward +Y: `G10 L20 P1 Y-.0571` (fence face .0000 − probe radius .0571)."
 
 [[setups.operations]]
 instruction = "The pockets' far walls (3D probe), against this setup's Inspection."
-instruction_detailed = "Spindle off at its switch, stopped: edge finder out, 3D probe in (console `M6 T99` and Measure tool, as the standing page's Tool changes row: `G54` Z0 stays the plate top). Each pocket in turn: Z up clear; MDI `G0 X<its station> Y-1.6900` (its middle; stations X {{cad.pocket_stations_in}}); `G0 Z-.1000` (the ball's bottom .100 below the plate top, its centre about .04 below); its far wall's place (the one farthest from the fence), touching toward −Y (Reading a size, a face's place; `G54` kept). Band: this setup's Inspection."
+instruction_detailed = "The 3D probe still in. Each pocket in turn: Z up clear; MDI `G0 X<its station> Y-1.6900` (its middle; stations X {{cad.pocket_stations_in}}); `G0 Z-.1000` (the ball's bottom .100 below the plate top, its centre about .04 below); its far wall's place (the one farthest from the fence), touching toward −Y (Reading a size, a face's place; `G54` kept). Band: this setup's Inspection."
 
 [[setups.operations]]
 instruction = "Before unclamping: the counterbore's centre (DTI), against this setup's Inspection."

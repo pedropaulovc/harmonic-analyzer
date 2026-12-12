@@ -68,8 +68,9 @@ cite = [
 # C:/src/cncjs-whb04b6-el400-integration: flashed over a full-flash backup);
 # CNCjs v1.11.5 = cncjs/cncjs b56f643a1f178978ba4d416f508ed26ea1db5008. The
 # probe and tool-change kit and procedure are the owner's operator manual,
-# cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual, head
-# 014da763, "Version 2026-12-07", from live runs 2026-12-06 and -07). Owner's
+# cncjs-whb04b6-el400-integration docs/probing/README.md on main (6586163,
+# "Version 2026-12-09", cncjs-probe 0.2.1; first PRs #38/#40, live runs
+# 2026-12-06 and -07). Owner's
 # shop notes (2026-11-29, relayed verbatim by Main): "ESP32 DevKitC 38-pin,
 # bare GPIO (3.3V max). 3V3 is NEXT TO EN (reset): a meter slip resets the
 # board -> CNCjs disconnects, rehome. ... Pin changes need config.yaml edit +
@@ -78,7 +79,7 @@ cite = [
 # After: reconnect CNCjs, re-home. For a stop use CNCjs feed hold (!) or
 # Ctrl-X."
 [cnc.pm-30mv-controller]
-firmware = "FluidNC v4.1.1 (v3.7.8 until 2026-11-20)"
+firmware = "FluidNC v4.1.1"
 board = "ESP32 DevKitC 38-pin, bare GPIO (3.3 V max; config board: None), CP210x USB; its 3V3 pin is next to EN, so a meter slip there resets it"
 reset = "the 2-pin header bottom-left (EN-GND) reboots the controller: NOT an e-stop, motors and spindle are not cut; after it reconnect CNCjs and home again. A stop is CNCjs feed hold (!) or Ctrl-X"
 homing = "switches on all three axes"
@@ -99,8 +100,8 @@ acceleration_mm_per_sec2 = { x = 200.0, y = 200.0, z = 250.0 }
 # does not alarm.
 atc = "none"
 probe_hard_limit = false
-# Probe pins from the 2026-12-07 config export; the hardware on each is
-# cncjs-whb04b6-el400-integration PR #38's (docs/probing-manual).
+# Probe pins from the 2026-12-07 config export; the hardware on each is the
+# probing manual's (README pin table).
 probe_pin = "gpio.5:low:pu (active low, pull-up): the XUNKUANER WP-500 3D touch probe (gauges.touch-probe-3d), normally open, reported as Pn:P"
 toolsetter_pin = "gpio.21:pu (active high, pull-up): the Bobbercycle tool setter (fixtures.tool-setter-bobbercycle), normally closed (an unplugged or broken lead reads as tripped and every probe move alarms), reported as Pn:T"
 probe_check_mode_start = true
@@ -110,7 +111,7 @@ probe_check_mode_start = true
 # Resume program (PR #40 section 5; the macros 4 and 5 are the fallback,
 # Appendix C); the posts restate the modal state after it
 # (_gcode.check_tool_change_resume).
-sender = "CNCjs 1.11.5, Tool Change Policy \"Ignore M6 commands (Default)\": an M6 pauses the file with a banner; the cncjs-probe 0.2.0 widget at /probe/ runs every probe step (Tool change tab: Z zero + setter reference, Status, Setter check, Setter reference with current tool, Go to tool change, Measure tool, Setter press test; Zero tab: XY zeros); the CNCjs macros 0-6 send the same G-code as the fallback (PR #40 Appendix C)"
+sender = "CNCjs 1.11.5, Tool Change Policy \"Ignore M6 commands (Default)\": an M6 pauses the file with a banner; the cncjs-probe 0.2.1 widget at /probe/ runs every probe step (Tool change tab: Z zero + setter reference, Status, Setter check, Setter reference with current tool, Go to tool change, Measure tool, Setter press test; Zero tab: XY zeros) and reads the policy back into its Setup line (\"M6 policy: Ignore M6\"); the CNCjs macros 0-6 send the same G-code as the fallback (manual Appendix C)"
 # The widget's (and macros') fixed positions, in machine mm (PR #40 README
 # table): every XY move at Z -5, the tool swap and setter search start at
 # Z -85 over the setter. Each step forces G21 G94 G90 G49 and works in G54
@@ -132,7 +133,7 @@ display_units = "CNCjs units dropdown set to G20 (inches): the DRO shows the wor
 # FluidNC config report_inches is off: $# and status reports are in mm, whatever the modal units.
 offsets_report = "mm"
 status = "on_hand"
-note = "FluidNC 4.1.1 has expressions, parameters (3.8) and o-word flow control (3.9), which the PR #38 macros use, and no canned cycles (GCode.cpp 671: Unsupported GCode command): FreeCAD's post translates drill cycles to G0/G1. Owner confirmed on hand 2026-11-19."
+note = "FluidNC 4.1.1 has expressions, parameters (3.8) and o-word flow control (3.9), which the probing manual's macros use, and no canned cycles (GCode.cpp 671: Unsupported GCode command): FreeCAD's post translates drill cycles to G0/G1. Owner confirmed on hand 2026-11-19."
 cite = [
   "Owner (Pedro) 2026-11-16, relayed by Main: FluidNC config (board, homing, probe and toolsetter pins), CNCjs 1.11.5.",
   "Owner's shop notes, 2026-11-29, relayed verbatim by Main: 3D probe signal -> ESP32 P5 (gpio.5), probe/pin gpio.5:pd; touch plate -> ESP32 P21 (gpio.21), clip -> GND, probe/toolsetter_pin gpio.21:low:pu, meter P21-GND ~3.0 V apart, 0 V plate on clip; ESP32 DevKitC 38-pin, bare GPIO 3.3 V max, 3V3 next to EN; RESET is not an e-stop, use CNCjs feed hold (!) or Ctrl-X.",
@@ -143,6 +144,7 @@ cite = [
   "Session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a (C:/src/cncjs-whb04b6-el400-integration, 2026-11-20/21): FluidNC upgraded to v4.1.1; config probe section pin gpio.5:pd, toolsetter_pin gpio.21:low:pu, check_mode_start true; pin test 3D probe Pn:P, Z probe Pn:T; G38.2 Z-10 F120 (3D probe) and G38.2 Z-10 F30 (Z probe) each stopped with [PRB:...:1]; cncjs-probe 0.1.2 mounted at /probe/ (integration PR #28, beb143b).",
   "Owner's FluidNC v4.1.1 config.yaml, exported 2026-12-07 (C:/Users/pedro/OneDrive/Share/Seattle Makers/fluidnc-config.2026-12-07.tmp.yaml): axes x/y/z max_rate_mm_per_min 3000/3000/2000, acceleration_mm_per_sec2 200/200/250, max_travel_mm 531/180/356, soft_limits true, homing positive_direction true, mpos_mm 0; spindle NoSpindle (no atc); probe section pin gpio.5:low:pu, toolsetter_pin gpio.21:pu, check_mode_start true, no probe_hard_limit.",
   "pedropaulovc/cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual, head 014da763): README pin table: 3D probe Pn:P, normally open, jack P5, probe/pin gpio.5:low:pu (XUNKUANER WP-500); toolsetter Pn:T, normally closed, Z jack P21, probe/toolsetter_pin gpio.21:pu (Bobbercycle), at machine X -531.006 Y -150.781; XY travel at Z -5, swap and search from Z -85; macros 0-6 (Appendix A); Tool Change Policy Ignore M6, Resume after macros 4 and 5 (section 5); the G59.3 setter reference and ALARM 5 interlock (sections 1, 6); validation 2026-12-06/07 (Appendix B).",
+  "pedropaulovc/cncjs-whb04b6-el400-integration docs/probing/README.md on main 6586163 (\"Version 2026-12-09\", PR #44, cncjs-probe 0.2.1): FluidNC 4.1.1 and CNCjs 1.11.5, XUNKUANER WP-500 3D probe and Bobbercycle toolsetter; same pins, positions, macros and procedure as PR #38/#40, plus the widget's M6 policy readback and %wait before each M6 and M0 (section 5). Owner ruling 2026-12-11 (Pedro): every traveler follows this manual.",
 ]
 
 # The XUNKUANER WP-500's calibration, which every traveler uses (owner

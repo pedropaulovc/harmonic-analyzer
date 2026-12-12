@@ -68,13 +68,22 @@
 #
 # Zeroing: every X/Y and Z zero the 3D probe (the standing
 # page's touch); its 3 mm ball touches a 1/8 in parallel's top.
-# Except Setup 6's X0, on N: the foot's end, .20 tall, .70 right of the
-# strap, whose top stands 2.23-2.28 above the seat until Setup 6 faces it
-# (the blanks' lengths less the seat skim). A ball on N has its centre under
+# Setup 6's X0 is N, the foot's end, .20 tall, .70 right of the strap,
+# whose top stands 2.23-2.28 above the seat until Setup 6 faces it (the
+# blanks' lengths less the seat skim). A ball on N has its centre under
 # .20 above the seat, so the probe's body (Ø1.654, its face 1.358 above the
 # ball's centre: the WP-500's nominal, gauges.touch-probe-3d) would stand
-# under 1.56, below the strap's top, while reaching .83 past N, .13 over the
-# strap. The .200 edge finder (900 rpm, its .100 radius) sets that X0.
+# under 1.56, below the strap's top, while its edge reaches .77 left of N,
+# over the strap .70 away. So the probe touches F instead, the bar face,
+# the part's full height on the left: its ball .10 below the strap's sawn
+# top (2.13-2.18 above the seat), the body's face 1.26 over that top (any
+# centre from 2.28 - 1.358 = .92 up clears it; the jaw tops are 1.27), and
+# X0 goes onto N by F to N, r, miked across the foot: `X<−r − .0571>`.
+# Setup 3 faced N on F, so the two are parallel at every height, and the
+# touch is at the top, where the apex hole goes. Setup 8 faces F from N
+# with the same r (Setup 7 reads it off W), so r's error cancels from the
+# apex hole's station from the finished F (.200 ±.010): the hole goes .900
+# and the finished F 1.100 from the same N.
 # Setup 6's Y0 and Z0 are probed, the jaws open, before the first part goes
 # in.
 #
@@ -739,7 +748,7 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1/2 in parallels back against the jaws (lower, the jaws would close across the bore). The part upright, the SEAT down on both parallels, the strap up, gripped on W (against the FIXED jaw) and E, N to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The jaws grip the foot and the strap's lower {{process.upright_grip_mm:in.2dot}}, below the bore; the faced top end stands {{process.top_proud_mm:in.2dot}} above the jaw tops."
-zero = { offset = "`G54`", x = "the near end N (the RIGHT side), the part to −X", y = "the fixed jaw's face (W), +Y toward it", z = "the parallels' top (the seat)" }
+zero = { offset = "`G54`", x = "the near end N (the RIGHT side), the part to −X, set from F and the miked F to N", y = "the fixed jaw's face (W), +Y toward it", z = "the parallels' top (the seat)" }
 datum = "Programs dt-arbor-pedestal-05-top-apex and dt-arbor-pedestal-06-apex-tap. The apex hole at X −{{cad.apex_tap_z_from_min_mm:in.4dot}}, Y −{{cad.apex_tap_lateral_mm:in.4dot}}, the top at Z {{cad.envelope_y_mm:in.4dot}}."
 diagram = { file = "diagrams/apex.svg", alt = "From the front, 3 px/mm: the pedestal upright on the 1/2 in parallels, seat down, the strap up, N to the right, the moving jaw in front as an outline, its top below the bore; the 1/2 in end mill, to scale, on its first level on a pass wholly over the strap, running +X, faces the top end down to the crown's apex height. The #43 drill is the next picture's." }
 envelope = { x_span_mm = ["{{process.depth_top_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.apex_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
@@ -748,11 +757,11 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top
 
 [[setups.operations]]
 instruction = "Before the first part goes in, the jaws open: `G54` Y0 the fixed jaw's face (W) and Z0 the parallels' top (the seat), both from the fixed jaw with the 3D probe (Z on its top, the jaw height less the parallels'). Both stand for every part."
-instruction_detailed = "Before the first part goes in, the 1/2 in parallels in place and the jaws open. 3D probe: its ball .10 below the jaw top, touch the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`; raise Z; ball over the fixed jaw's top, mid-width (not down on the parallel: the probe's body would land on the jaw): `G10 L20 P1 Z{{process.upright_grip_mm:in.4dot}}` (jaw top {{process.vise_jaw_height_mm:in.4dot}} − parallel height {{process.parallel_height_mm:in.4dot}}): Z0 is the parallels' top. Raise Z; probe out."
+instruction_detailed = "Before the first part goes in, the 1/2 in parallels in place and the jaws open. 3D probe: its ball .10 below the jaw top, touch the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`; raise Z; ball over the fixed jaw's top, mid-width (not down on the parallel: the probe's body would land on the jaw): `G10 L20 P1 Z{{process.upright_grip_mm:in.4dot}}` (jaw top {{process.vise_jaw_height_mm:in.4dot}} − parallel height {{process.parallel_height_mm:in.4dot}}): Z0 is the parallels' top. Raise Z; the probe stays in for the first part's X0."
 
 [[setups.operations]]
-instruction = "The part clamped as Holding says: `G54` X0 the near end N (the RIGHT side): the .200 edge finder, its tip on the foot above the parallels. Y0 stands."
-instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm), not the probe (on N, .20 tall, its body would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000` (N .0000 + edge finder radius .1000)."
+instruction = "Before clamping, mic F to N across the foot: r, written on W by the part's number. The part clamped as Holding says: `G54` X0 the near end N (the RIGHT side), from F with the 3D probe and r. Y0 stands."
+instruction_detailed = "Before clamping: mic F to N across the foot, r; write r on W by the part's number (Setups 7 and 8 use it too). The part clamped as Holding says; the second part, the probe in (console `M6 T99`). 3D probe on F, not on N (N, .20 tall, is .70 from the strap, whose sawn top stands 2.23–2.28 above the seat: the probe's body would come down on it): its ball .10 below the strap's top (its body then 1.26 over it), F (the part's LEFT side) toward +X, `G10 L20 P1 X<−r − .0571>` (F −r − probe radius .0571): N is X0. Probe out: the file's `M6 T1` loads the end mill."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -838,7 +847,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.pad_blank_leng
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Each pedestal (by number): mic F to N across foot (Setup 8 Z0) and F to step floor beside bore. Set a 1-1/4 parallel on the wiped vise bed against the moving jaw, measure J (moving jaw top to parallel, ~{{process.foot_grip_mm:in.3dot}}) with calipers' depth rod, then remove it." },
+  { kind = "action", text = "Each pedestal (by number): F to N across foot, r on W (Setup 6; Setup 8 Z0), and mic F to step floor beside bore. Set a 1-1/4 parallel on the wiped vise bed against the moving jaw, measure J (moving jaw top to parallel, ~{{process.foot_grip_mm:in.3dot}}) with calipers' depth rod, then remove it." },
   { kind = "action", text = "Gap = (F to N) − (F to floor) − J (~{{process.strap_gap_mm:in.3dot}}); T = smaller gap − .001. Kept pad marked ≤ T: skip rest of Setup 7." },
   { kind = "stop", text = "T outside {{process.pad_thickness_min_mm:in.3dot}}–{{process.pad_thickness_max_mm:in.3dot}}: re-read pedestals and J (F to N or strap out of band: fix Setup 3/5 first)." },
 ]

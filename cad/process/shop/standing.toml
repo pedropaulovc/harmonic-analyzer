@@ -130,9 +130,9 @@ title = "PM-30MV CNC mill (FluidNC, CNCjs)"
 rows = [
   ["Speeds", "Low belt, 100–2800 rpm: no belt change. Set the rpm by hand when the step or the `M6` stop names it."],
   # Prechecks: the owner's probing manual, pedropaulovc/
-  # cncjs-whb04b6-el400-integration docs/probing/README.md (PR #40, merged
-  # 2026-12-08; owner 2026-12-08, relayed by Main: "check PR #40 for
-  # changes"), sections 2-3: the cncjs-probe 0.2.0 widget's Tool change and
+  # cncjs-whb04b6-el400-integration docs/probing/README.md ("Version
+  # 2026-12-09", main 6586163, PR #44; first merged as PR #40 2026-12-08),
+  # sections 2-3: the cncjs-probe 0.2.1 widget's Tool change and
   # Zero tabs run every step; the CNCjs macros are the fallback (Appendix C,
   # the same G-code under the same names). Every widget step forces G21 G94
   # G90 G49, and CNCjs shows the modal units: G20 after one keeps the DRO and
@@ -140,8 +140,10 @@ rows = [
   # from home (cnc.toml cnc.pm-30mv-controller tool_setter_mpos_mm). Status
   # prints that record's probe_pin and toolsetter_pin (test_traveler_zeroing
   # pins them). The setter lock: the setter buttons stay off until a Setter
-  # press test passes in the page (section 1).
-  ["Switching on", "CNCjs units at `G20` (inches), again after any reset (it wakes in `G21`) and after every widget step (each leaves `G21`). Home the mill (`$H`) once: the widget and any file's `G53` retract count from home. Tool Change Policy \"Ignore `M6` commands\". Probe widget, Tool change tab: Status shows `gpio.5:low:pu` (probe), `gpio.21:pu` (setter), `TLO` 0; State OK if Z0 kept. Each page load: setter top clean, Setter press test. No widget: same-named macros."],
+  # press test passes in the page (section 1). 0.2.1 reads the Tool Change
+  # Policy back into its Setup line ("M6 policy: Ignore M6"); any other
+  # reading keeps Resume program locked at an M6 (section 2 step 4).
+  ["Switching on", "CNCjs units at `G20` (inches), again after any reset (it wakes in `G21`) and after every widget step (each leaves `G21`). Home the mill (`$H`) once: the widget and any file's `G53` retract count from home. Tool Change Policy \"Ignore `M6` commands\"; the Probe widget's Setup line reads \"`M6` policy: Ignore `M6`\" (otherwise set it in the Tool widget, then close and reopen the port, never during a paused file). Probe widget, Tool change tab: Status shows `gpio.5:low:pu` (probe), `gpio.21:pu` (setter), `TLO` 0; State OK if Z0 kept. Each page load: setter top clean, Setter press test. No widget: same-named macros."],
   ["Home again only after", "A power cycle or a controller restart (the reset switch restarts it), an E-stop, an alarm, a limit switch hit, a stall or a crash. Homing brings the stored `G54` back."],
   # Owner ruling (Pedro, 2026-12-02): homing brings the stored `G54` back, so
   # no zero is re-checked after it, and no setup prints an "After homing
@@ -198,7 +200,7 @@ rows = [
   # head over the setter and a step may go on from the touched face (a
   # raise, a DRO read, a second touch). A DRO-only Z read sets no Z0 and
   # takes no reference. `$#` prints mm; only typed values are inches.
-  ["Shifting a zero; a file's first part", "`<...>` in a line to type is a number: type what it works out to, no brackets (sent so, it is refused). Axes stopped, no jog between reading the DRO and sending: `G10 L20 P1 Z<the DRO Z + d>` lowers Z0 d, `− d` raises it; on X or Y, `+ d` moves the zero toward −. Never type a `$#` value or `G10 L2` (mm). After any Z0 set or shift, any tool: Setter reference with current tool, that tool still in, before the next tool change, then `G20` (it parks over the setter like one). Prove each file in air on its first part, Z0 shifted up 1.0000 and back after: watch every move, through every `M6`, clear the work, jaws, parallels, clamps and stop."],
+  ["Shifting a zero; a file's first part", "`<...>` in a line to type is a number: type what it works out to, no brackets (sent so, it is refused). Axes stopped, no jog between reading the DRO and sending: `G10 L20 P1 Z<the DRO Z + d>` lowers Z0 d, `− d` raises it; on X or Y, `+ d` moves the zero toward −. Never type a `$#` value or `G10 L2` (mm). After any Z0 set or shift, any tool: Setter reference with current tool, that tool still in, before the next tool change, then `G20` (it parks over the setter like one). Not with a face mill: the setter reads its body, not its inserts; its step brings Z0 and the reference back with the 3D probe. Prove each file in air on its first part, Z0 shifted up 1.0000 and back after: watch every move, through every `M6`, clear the work, jaws, parallels, clamps and stop."],
   # Zeros with the 3D probe (#3867; inventory gauges.touch-probe-3d), as the
   # owner's probing manual (pedropaulovc/cncjs-whb04b6-el400-integration
   # docs/probing/README.md) sets them; owner rulings 2026-12-08/09, relayed
@@ -312,8 +314,6 @@ rows = [
 # - Probe body: gauges.touch-probe-3d body_diameter_mm, body_length_mm and
 #   body_face_to_ball_centre_mm, the vendor's nominal drawing (#4213).
 # - Ball radius: tools.touch-probe-3d diameter_mm 3.007 mm.
-# - Edge finder radius: tools.edge-finder, a .200 in tip (its record's name;
-#   the record carries no diameter field).
 # - The vise: workholding.vise-pm-6 jaw_height_mm (bed slideway to jaw top),
 #   jaw_width_mm, opening_mm and bed_height_mm (table to bed).
 # - Parallels: fixtures.parallels-lms-1232's note (LittleMachineShop 1232,
@@ -327,7 +327,6 @@ rows = [
   ["Probe radius", ".0571: half the WP-500's calibrated effective tip, 2.903 mm, at the widget's slow find, 30 mm/min."],
   ["Probe body", "Ø1.654, 2.008 long; its bottom face 1.358 above the ball's centre: the WP-500 vendor's nominal drawing."],
   ["Ball radius", ".0592: half the WP-500's ruby ball, Ø3.007 mm miked; where a step places the ball's centre, never as a probe radius."],
-  ["Edge finder radius", ".1000: half its .200 tip."],
   ["PM 6 in vise", "Jaws 1.7695 above the bed, 6.247 wide, opening to 5.750; bed 2.886 above the table."],
   ["Parallels", "Two sets: 1/8 thick, 6 long; four of each height, 1/2 to 1-5/8 high by 1/8."],
 ]

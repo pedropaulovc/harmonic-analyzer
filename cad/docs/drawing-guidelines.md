@@ -23,7 +23,7 @@ pin-gauge set in `.001 in` steps, feeler, radius and thread gauges, a square,
 a protractor and a digital angle gauge, a granite surface plate with a height
 gauge and dial, digital or test indicators on magnetic bases, V-blocks, a sine
 bar and gauge blocks, a between-centres or bench-centre setup, a lathe
-alignment bar, an edge finder and a touch probe on the mill, a measuring
+alignment bar, a 3D touch probe and tool setter on the mill, a measuring
 loupe, and a torque screwdriver and torque wrenches. There is no CMM, no
 optical comparator, no production line and no
 jig the package does not tell the builder to make.
@@ -53,7 +53,7 @@ the only capability figure a review may use.
 
 | feature, inch sheet | narrowest band held and checked | with |
 |---|---|---|
-| location of a drilled hole from a datum edge or bore | ±.005 | edge finder, DRO, spot drill; height gauge and pin |
+| location of a drilled hole from a datum edge or bore | ±.005 | 3D probe, DRO, spot drill; height gauge and pin |
 | location of a reamed or bored hole or a milled step, up to 6 in from its datum | ±.002 | as above, then ream or bore; surface plate, pin, indicator |
 | the same, more than 6 in from its datum, measured along the toleranced direction | ±.004 | DRO over long travel in a shop without temperature control |
 | milled width, thickness or slot | ±.001 | micrometer, gauge blocks |

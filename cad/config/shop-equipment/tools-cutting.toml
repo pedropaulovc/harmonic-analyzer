@@ -157,6 +157,7 @@ cite = [
   "Owner (Pedro) 2026-12-03: Shrum Solutions order arrived, \"tri fly face mill with 6 inserts\"",
   "Owner (Pedro) 2026-12-03 photos research/shop-evidence/2026-12-03/shrum-trifly-inserts-tray.jpg (6 inserts + 2 spare screws), research/shop-evidence/2026-12-03/shrum-trifly-insert-steel.jpg (coated steel insert), and research/shop-evidence/2026-12-03/shrum-trifly-insert-aluminum.jpg (polished uncoated aluminum insert)",
   "Shrum Solutions Tri Fly product page (https://www.shrumsolutions.com/product-page/tri-fly, read live 2026-12-03): $175.00, 2 in diameter, 3-flute, 3/4 in shank from solid 4140 bar, ships with 3 aluminum inserts and 3 steel inserts; TCMT 32.52 / TCGT 32.52",
+  "Shrum Solutions TCMT 32.52 insert pack page (https://www.shrumsolutions.com/product-page/tcmt-32-52-insert-pack-of-10, read live 2026-12-11): \"Grade 2025 for stainless steels.Also works well in steel.\": the steel inserts the rocker strap's faces run (cad/process/shop/ch.toml settings.basebar-trifly-1018-cf)",
 ]
 
 # --- carrier (MHA-CH-06-TL-21) plan workholding, tools and gauges ---------

@@ -19,8 +19,9 @@ carries it as ``process.probe_radius_mm``.
 Across every printed string of an enrolled plan, its pictures' text and the
 standing page:
 
-- no edge finder, unless the plan keeps it for a named reason in
-  :data:`KEEP_EDGE_FINDER` (the probe cannot reach there);
+- no edge finder, anywhere (owner ruling 2026-12-11: every traveler
+  assumes the WP-500 probe and the Bobbercycle setter; the earlier
+  low-, thin- and deep-face edge-finder exceptions are revoked);
 - no Z zero set by a hand touch (a tool dragged on a feeler leaf or a gauge
   block), unless kept for a named reason in :data:`KEEP_HAND_Z` (the probe
   cannot reach there), and no plate or puck on the work;
@@ -63,44 +64,6 @@ STOP_READ = re.compile(
 # A probe offset printed as a value: G10 L20 P1 X-.0571.
 RADIUS_WORD = re.compile(r"G10 L20 P1 [XY]([−-]?\.\d{4})\b")
 
-# Plans that keep the edge finder: {stem: {exact printed text: why the 3D
-# probe cannot do it}}. The text must still print, or the entry goes.
-_THIN_EDGE = "the stop plate is .040 thick: the probe's 3 mm ball would reach the block's side under its locating edge"
-# The stop and fence (.074-.079 tall) keep their top edges' .008 air
-# chamfer, so .066-.071 of flat face stands over the plate; a ball resting
-# on the plate has its centre .0625 up, leaving .0035-.0085 for the touch.
-# The probe's stylus and body are not the limit (#3906, owner 2026-12-01:
-# the body's face 2.00 above the ball's centre).
-_LOW = "the end stop and fence stand only .074-.079 over the plate: the 3 mm ball cannot get below their tops without riding on the plate"
-# N, the foot's end, is .20 tall and .70 right of the strap, whose top
-# stands 2.23-2.28 above the seat before Setup 6 faces it. The probe's body
-# (Ø1.654, its face 1.358 above the ball's centre; the WP-500's nominal,
-# gauges.touch-probe-3d) would come down below the strap's top while
-# reaching .90 past N; the edge finder's slim shank does not.
-_DEEP = "on N, .20 tall and .70 from the strap, the probe's body would come down on the strap's top: the edge finder's slim shank reaches it"
-KEEP_EDGE_FINDER: dict[str, dict[str, str]] = {
-    "ms_stop_plate": {
-        "the edge finder, then the 3D probe.": _THIN_EDGE,
-        "Edge finder (900 rpm) on the plate's locating edge from the left, its tip in the .040 plate only (too thin for the ball), `G10 L20 P1 X-.1000` (locating edge .0000 − edge finder radius .1000).": _THIN_EDGE,
-    },
-    "ch_rocker_strap": {
-        "The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out": _LOW,
-    },
-    "ch_rocker_strap_tl_sub_plate": {
-        "(edge finder: they stand only .074 over the plate, too low for the probe's ball)": _LOW,
-        "Spindle off: tap guide out, the edge finder in the collet (Z-free swap: no Measure tool). Tip on the plate top in front of the fence over a .002 leaf: note Z; lift, pull the leaf; Z to the noted Z + .035 (tip .037 over the plate, .037 under the .074 fence and stop tops). Spindle on at its switch, set 900 rpm by hand. Finder on the cut fence face from the front, at its middle, between the notches: `G10 L20 P1 Y-.1000` (fence face .0000 − edge finder radius .1000); on the cut stop face from the right: `G10 L20 P1 X.1000` (stop face .0000 + edge finder radius .1000).": _LOW,
-        "Spindle off at its switch, stopped: edge finder out, 3D probe in": "the edge finder kept for the cut fence and stop faces comes out before the probe goes in: " + _LOW,
-    },
-    "dt_arbor_pedestal": {
-        "Edge finder (900 rpm), not the probe (on N, .20 tall, its body would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000` (N .0000 + edge finder radius .1000).": _DEEP,
-        "the .200 edge finder, its tip on the foot above the parallels.": _DEEP,
-    },
-    "pd_feed_rack": {
-        "edge finder (900 rpm), its tip .008 over the crests": "the rod's centre stands .008 over the crests: the probe's 3 mm ball would meet the crests before the rod's widest point",
-        "the edge finder in": "the probe comes out before the edge finder goes in for the rod touches over the crests, which the probe's ball cannot reach",
-        "Edge finder out.": "the edge finder kept for the rod touches over the crests comes out after them",
-    },
-}
 # Plans that keep a hand Z touch: {stem: {exact printed text: why the 3D
 # probe cannot set that zero}}.
 # A saw's file loads no tool, so the saw is zeroed on its own tooth.
@@ -115,6 +78,9 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     },
     "ch_connecting_rod": {
         "until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}`": _SAW,
+    },
+    "ch_rocker_strap": {
+        "until a .002 leaf just drags under that insert on the bare plate: `G10 L20 P1 Z.0020`": "the Z0 is set at the 2 in Tri Fly's own insert: the tool setter searches under the spindle's axis, where it would touch the cutter's body, not its inserts on the 1 in rim (their drop below the body is unmeasured), so the insert itself touches the plate on the leaf, no setter reference is taken with it in, and the probe's Z zero + setter reference is restored before the next measured tool (owner ruling 2026-12-11)",
     },
     "dt_alignment_pinion": {
         "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
@@ -152,12 +118,6 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
         "until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
     },
 }
-# The standing page's shop-values row names the edge finder's radius for the
-# plans above that keep it (#3993): it sets no zero itself.
-_STANDING_FINDER = "names the radius the plans in KEEP_EDGE_FINDER print"
-KEEP_STANDING_FINDER: dict[str, str] = {
-    "Edge finder radius": _STANDING_FINDER,
-}
 
 
 def probe() -> dict:
@@ -189,14 +149,11 @@ def _kept(text: str, kept: dict[str, str]) -> str:
     return text
 
 
-def findings(
-    texts: list[tuple[str, str]], keep_finder: dict[str, str], keep_hand_z: dict[str, str], plan: bool = True
-) -> list[str]:
+def findings(texts: list[tuple[str, str]], keep_hand_z: dict[str, str], plan: bool = True) -> list[str]:
     found = []
     radius = probe_radius_in()
     for where, text in texts:
-        bare = _kept(text, keep_finder)
-        found += [f"{where}: …{bare[max(0, m.start() - 30):m.end() + 30]}… (the 3D probe)" for m in EDGE_FINDER.finditer(bare)]
+        found += [f"{where}: …{text[max(0, m.start() - 30):m.end() + 30]}… (the 3D probe)" for m in EDGE_FINDER.finditer(text)]
         bare = _kept(text, keep_hand_z)
         if HAND_TOUCH.search(bare) and Z_SET.search(bare):
             found.append(f"{where}: a Z zero set at a hand touch (the 3D probe): …{bare[:120]}…")
@@ -204,11 +161,10 @@ def findings(
             found += [f"{where}: …{m[0]}… (only the 3D probe sets a zero on the work)" for m in PLATE_ON_WORK.finditer(text)]
             found += [f"{where}: …{m[0]}… (read on the latched trigger: Reading a size, Z zero + setter reference)" for m in G38.finditer(text)]
             found += [f"{where}: …{m[0]}… (read on the latched trigger: Reading a size)" for m in STOP_READ.finditer(text)]
-        bare = _kept(text, keep_finder)
         # A probe offset within .003 of the radius that is not it (a
         # stale calibration), the bare ball's radius, or the .200 edge
         # finder's .1000 carried over. Sums such as radius + skim pass.
-        for m in RADIUS_WORD.finditer(bare):
+        for m in RADIUS_WORD.finditer(text):
             value = m[1].lstrip("−-")
             near = abs(float(value) - float(radius)) <= 0.003
             if value != radius and (near or value in {".0625", ".0626", ".1000"}):
@@ -288,12 +244,12 @@ def test_no_rapid_from_a_side_touch_without_a_raise(stem: str) -> None:
 
 @pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
 def test_every_traveler_zeroes_with_the_probe(stem: str) -> None:
-    found = findings(plan_texts(stem), KEEP_EDGE_FINDER.get(stem, {}), KEEP_HAND_Z.get(stem, {}))
+    found = findings(plan_texts(stem), KEEP_HAND_Z.get(stem, {}))
     assert found == [], "\n".join(found)
 
 
-@pytest.mark.parametrize("table", [KEEP_EDGE_FINDER, KEEP_HAND_Z], ids=["edge-finder", "hand-z"])
-def test_every_kept_hand_method_still_prints_and_says_why(table: dict[str, dict[str, str]]) -> None:
+def test_every_kept_hand_z_still_prints_and_says_why() -> None:
+    table = KEEP_HAND_Z
     stale = []
     for stem, kept in table.items():
         texts = [text for _, text in plan_texts(stem)]
@@ -324,7 +280,7 @@ def test_the_standing_page_zeroes_on_the_latched_trigger() -> None:
     assert "Appendix C): Z by the macro named `0 Z zero + setter reference`" in text
     assert "never sent as printed (it would zero where the probe stopped)" in text
     assert "Appendix A (3D probe out of service) says: no XY probing, zero X and Y by hand" in text
-    assert findings(texts, KEEP_STANDING_FINDER, {}, plan=False) == []
+    assert findings(texts, {}, plan=False) == []
 
 
 def test_the_standing_page_pins_are_the_controllers() -> None:
@@ -374,7 +330,7 @@ def test_plan_probe_radii_are_the_inventory_radius() -> None:
     ],
 )
 def test_hand_zeroing_and_a_stray_touch_are_caught(text: str) -> None:
-    assert findings([("plan", text)], {}, {}) != []
+    assert findings([("plan", text)], {}) != []
 
 
 @pytest.mark.parametrize(
@@ -388,10 +344,15 @@ def test_hand_zeroing_and_a_stray_touch_are_caught(text: str) -> None:
     ],
 )
 def test_probe_zeroing_passes(text: str) -> None:
-    assert findings([("plan", text)], {}, {}) == []
+    assert findings([("plan", text)], {}) == []
 
 
-def test_a_kept_hand_method_needs_its_exact_text() -> None:
+def test_a_kept_hand_z_needs_its_exact_text() -> None:
+    text = "until a .002 leaf just drags under the saw on the bar's top: `G10 L20 P1 Z.0020`"
+    assert findings([("plan", text)], {text: "the saw is the tool and its file loads none"}) == []
+    assert findings([("plan", text)], {"under the saw on the bar's top": "why"}) != []
+
+
+def test_an_edge_finder_is_never_kept() -> None:
     text = "Edge finder (900 rpm) on the 1/16 in slot's wall: G10 L20 P1 X-.1000."
-    assert findings([("plan", text)], {text: "the slot is narrower than the ball's over-travel"}, {}) == []
-    assert findings([("plan", text)], {"Edge finder (900 rpm) on the slot": "why"}, {}) != []
+    assert findings([("plan", text)], {text: "the slot is narrower than the ball"}) != []

@@ -27,9 +27,12 @@ checks it from arriving stock to finished part.
 The declared shop is the equipment in `drawing-guidelines.md` ("Who reads these
 drawings"), plus the shop's process equipment:
 
-- **CNC mill:** a CNC-converted PM-30MV running FluidNC and CNCjs with manual
-  tool change, a plunger tool setter, a non-spinning 3D touch probe
-  and a `.200 in` mechanical edge finder. Spindle speed (`100–2800 rpm`
+- **CNC mill:** a CNC-converted PM-30MV running FluidNC 4.1.1 and CNCjs with
+  manual tool change, a Bobbercycle plunger tool setter and a non-spinning
+  XUNKUANER WP-500 3D touch probe. Every traveler zeroes with the probe and
+  measures tools on the setter as the owner's probing manual says
+  (`cncjs-whb04b6-el400-integration` `docs/probing/README.md`; owner ruling
+  2026-12-11); no traveler uses an edge finder. Spindle speed (`100–2800 rpm`
   on the low belt) is set by hand on the headstock knob; X and Y have
   ballscrews.
 - **Manual lathe:** a PM-1127VF-LB lathe (belt A `70–380`, belt B `380–2200 rpm`, set on a spindle rpm readout) with a
@@ -243,7 +246,7 @@ still asks of every hole whether the sheet's route drills it in solid.
 - Every machining setup states its work zero in the setup's **Zero** table
   (`zero = { offset, x, y, z }` in the plan, one row per axis), each axis zero
   (`X0`, `Y0`, `Z0`) placed on a real physical feature the builder can touch
-  off, probe, indicate or edge-find (a faced fixture top, a milled fence or
+  off, probe or indicate (a faced fixture top, a milled fence or
   stop face, a vise fixed jaw, a faced bar end, a reamed bore axis — rule 10).
   The **Datum** prose does not repeat the table: it keeps the program, how and
   when the zero is set or checked, and what to do when it cannot be.
@@ -465,8 +468,8 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   after a letter inside a code span; a comment after a space
   (`` `M0 (MSG, …)` ``) passes.
 - A work-zero entry shows where its number comes from (#3993, owner
-  2026-12-02, both profiles). An X or Y zero set or read with the 3D probe
-  or the edge finder, other than the bare radius the standing page's
+  2026-12-02, both profiles). An X or Y zero set or read with the 3D probe,
+  other than the bare radius the standing page's
   Zeroing row prints, is followed by its terms: one space, then a
   parenthesis holding only signed, named terms that add up to the entry,
   one of them the shop radius by name:
@@ -475,7 +478,7 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   non-zero Z entry names what it is: `` `G10 L20 P1 Z.0200` (the skim) ``.
   Bind each term (`{{process.…}}`, `{{cad.…}}`) where the entry is bound; a
   remark that is not a term goes after the parenthesis. Every shop value a
-  term cites (probe radius, probe body, edge finder radius, vise, parallels)
+  term cites (probe radius, probe body, ball radius, vise, parallels)
   is printed on the standing page's "Shop values the travelers use" block
   (without raw inventory record keys; owner ruling 2026-12-11), so a traveler
   names it and never restates its source. `test_traveler_zero_derivations.py`
@@ -712,15 +715,15 @@ on the sheet image:
   one tool and another view with another, or a setup that drills with no
   picture of the drill, fails.
 - **P4b A round tool in side view carries the arc.** A square-ended end mill,
-  tap, tap guide body, edge finder or the stop's rod seen from the side ends
+  tap, tap guide body or the stop's rod seen from the side ends
   in a shallow arc (10–15 % of its diameter deep) whose apex is its true end,
   measured for P3 to that apex; a drill keeps its point. A flat-ended
   rectangle, or an arc so deep that a square end mill reads as a ball nose,
   fails.
-- **P4c Colour follows what moves.** The tool colour (key "tool, T-handle,
-  edge finder") covers the tool and all that turns or travels with it or is
+- **P4c Colour follows what moves.** The tool colour (key "tool, T-handle")
+  covers the tool and all that turns or travels with it or is
   held in the spindle: cutter, drill, tap, the tap wrench or T-handle, the
-  tap guide, a drill chuck where drawn, the edge finder. Grey (rest of bar,
+  tap guide, a drill chuck where drawn. Grey (rest of bar,
   hardware) is the work's surroundings only; the work stop keeps its own
   entry. A tap wrench, T-handle, chuck or guide drawn grey fails.
 - **P5 Unrecorded sizes are schematic.** A size with no record is drawn

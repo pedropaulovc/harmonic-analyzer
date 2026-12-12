@@ -12,10 +12,11 @@ plate's relief, fence notches and the bushing from ``plan.toml``
 from the shop (``shop/``).
 Typed here, because neither record carries them: the #2 centre drill's
 catalogue geometry (it sets the spot depth), the approach clearance, the face
-overhang past the blank's edges, the face-1 least skin, the safe and
-clearance heights, the flip's lift, the share of a printed band the posted
-outline may use, the through cut's margin to the strap and the plate, and
-the least spacing of the two tape layers' seams.
+overhang past the blank's edges, the face cutter's least clearance to the
+vise jaws, the clamp pockets and the counterbore, the face-1 least skin, the
+safe and clearance heights, the flip's lift, the share of a printed band the
+posted outline may use, the through cut's margin to the strap and the
+plate, and the least spacing of the two tape layers' seams.
 
 Route (owner, 2026-11-17, no tabs; process text in the plan): the 12 x
 1-1/2 x 1/8 in 1018 CF flat lies on a shop-made 6061 sub-plate gripped in the
@@ -27,12 +28,15 @@ fence and its bottom arc away from it, its hub always at the plan's
 ``hub_x_mm``, ``-hub_y_mm``: over the centre of the plate's counterbored
 relief.
 
-- ch-rocker-strap-01-faces (edge clamps on): rough face 1 at a fixed Z, flip
-  (end for end, same edge on fence), rough face 2, release and flip (stress
-  release), finish face 1, flip, finish face 2 to the finished thickness — one
-  M6 T1 per blank.
-- ch-rocker-strap-02-hub (still clamped): spot, drill and ream the hub hole
-  into the relief, the tips above the relief's floor.
+- ch-rocker-strap-01-faces (edge clamps on), on the 2 in Tri Fly the
+  operator loaded and zeroed on its own insert (Op 50; the tool setter
+  cannot measure its inserts, so the file loads no tool): rough face 1 at a
+  fixed Z, flip (end for end, same edge on fence), rough face 2, release and
+  flip (stress release), finish face 1, flip, finish face 2 to the finished
+  thickness — one straight pass a face, centred on the blank.
+- ch-rocker-strap-02-hub (clamped again face 2 up after the thickness
+  check): spot, drill and ream the hub hole into the relief, the tips above
+  the relief's floor.
 - ch-rocker-strap-03-outline (edge clamps off): the blank bonded on blue painter's tape on both
   faces with CA glue between, so Z is the plate top with the tape stack
   under the part; the fence and end stop locate it, a #10-32 screw and
@@ -46,9 +50,11 @@ relief.
   the skin at size into the stack. Every move keeps the cutter off the
   un-notched fence and the bushing.
 
-Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws), plunges
-beside the stock at the cutting feed, plunges into metal (the outline levels)
-at the plan's plunge feed, real G0 above the stock. The outline runs
+Toolpath rules (owner rulings 2026-11-16, 2026-12-11): each face one pass
+of the Tri Fly fed −X, toward the end stop (the clockwise cut drags the
+blank onto the fence and the stop), plunged beside the stock at the cutting
+feed; plunges into metal (the outline levels) at the plan's plunge feed,
+real G0 above the stock. The outline runs
 anticlockwise round the part: conventional with a clockwise spindle; the
 waste clearing runs the same way along the top arc. The reamer feeds in and
 out (a rapid retract can score the press-fit bore).
@@ -88,12 +94,14 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         ),
     ),
 )
-# Every program loads its own first tool (M6, the tool setter): none relies on
-# the tool and length the previous file left.
-LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Every program but the faces loads its own first tool (M6, the tool
+# setter): none relies on the tool and length the previous file left. The
+# faces run on the Tri Fly already in the spindle and zeroed on its own
+# insert (plan Op 50): the setter cannot measure its inserts.
+LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "ch-rocker-strap-01-faces")
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (tools off the mill, the saw and the files, are not).
-CAM_TOOLS = ("em-half", "em-eighth", "spot", "hub-drill", "hub-reamer")
+CAM_TOOLS = ("face-mill", "em-eighth", "spot", "hub-drill", "hub-reamer")
 IN = 25.4
 # ANSI #2 combined drill and countersink, 60° included: the shop record names
 # the tool, not its geometry.
@@ -104,12 +112,18 @@ CENTRE_DRILL = {
     "point_deg": 60.0,
 }
 # Face passes start and finish with the cutter this far clear of the blank's
-# ends, so every plunge and stepover link is in the air beside it.
+# ends, so every plunge is in the air beside it.
 APPROACH_MM = 2.54
 # Faces reach at least this far past the blank's fence and clamp edges, over
 # the fence, clamps and end stop, which stand below the faced top (the
 # context checks).
 FACE_OVERHANG_MM = 0.5
+# The face cutter's sweep keeps at least this far (1/8 in) inside the vise
+# jaws' faces (the plate's back and front faces), whose tops stand over the
+# faced top, and, where the Tri Fly's insert sets Z0 on the bare plate, off
+# the fence face, the clamp pockets and the counterbore: the author's
+# allowance for the plate's centring and the operator's jog.
+FACE_CLEAR_MM = 3.175
 # Face 1 roughs at a fixed Z; the thinnest blank the plan allows must still
 # lose at least this skin (.004 in) there, so the mill-finish face comes off.
 FACE_SKIN_MIN_MM = 0.1016
@@ -119,8 +133,9 @@ FACE_SKIN_MIN_MM = 0.1016
 SAFE_MM = 1.0
 # Moves between holes run this far above the stock top.
 CLEAR_MM = 5.0
-# The flip stop lifts the 1/2 in end mill this far above the plate, room to
-# release the clamps and turn the blank over beneath it.
+# The flip stop lifts the Tri Fly this far above the plate, room to release
+# the clamps and turn the blank over beneath it; each face pass starts and
+# ends there.
 FLIP_LIFT_MM = 50.0
 # The tool-length check's point: Setup 3 cuts the plate's tape away in front
 # of the clamp pockets' back walls between pockets 1 and 2. A 1/2 in feeler
@@ -231,29 +246,20 @@ def _inside(point: tuple[float, float], poly: list[tuple[float, float]]) -> bool
     return inside
 
 
-def _face_layout(width: float, dia: float, woc: float, name: str) -> dict[str, Any]:
-    """Zigzag face passes over a blank ``width`` wide at Y -width..0, each pass
-    taking ``woc`` (the plan cut's radial width) of stock no earlier pass cut,
-    the first included.
-
-    FreeCAD's MillFace lays its lines a whole percentage of the cutter apart
-    from the bottom of the face's box, inset a cutter radius, and cuts the top
-    line first: with the box flush with the fence edge that first pass runs
-    nearly full width. So the box's top sits a cutter diameter less one step
-    above Y0 (the cutter overhangs the fence, below the faced top), putting the
-    first line one step into the blank, and its bottom ``passes`` steps below
-    Y0, reaching at least FACE_OVERHANG_MM past the clamp edge. The plan must
-    declare the engagement this posts."""
-    reach = width + FACE_OVERHANG_MM
-    passes = math.ceil(reach / woc - 1e-9)
-    percent = math.ceil(100 * reach / (passes * dia) - 1e-9)
-    step = percent * dia / 100
-    if not math.isclose(step, woc, abs_tol=1e-3):
+def _face_pass(width: float, dia: float, woc: float, name: str) -> dict[str, Any]:
+    """One straight face pass over a blank ``width`` wide at Y -width..0, the
+    cutter centred on it: it takes the whole width (the plan cut's radial
+    width) and overhangs both edges by FACE_OVERHANG_MM at least."""
+    if not math.isclose(woc, width, abs_tol=1e-3):
         raise ValueError(
-            f"'{name}' radial_woc_mm {woc:.3f}: {passes} passes post {step:.3f} mm engagements "
-            f"(StepOver {percent}% of the {dia:.3f} mm cutter); declare that width"
+            f"'{name}' radial_woc_mm {woc:.3f}: one pass takes the blank's whole {width:.3f} mm"
         )
-    return {"passes": passes, "woc": step, "y": (-passes * step, dia - step)}
+    if dia / 2 - width / 2 < FACE_OVERHANG_MM - 1e-9:
+        raise ValueError(
+            f"'{name}': a {dia:.3f} mm cutter centred on the {width:.3f} mm blank overhangs its edges "
+            f"by {dia / 2 - width / 2:.3f} (< {FACE_OVERHANG_MM})"
+        )
+    return {"woc": width, "y": -width / 2}
 
 
 def _band(feature: dict[str, Any], *names: str) -> float:
@@ -381,7 +387,11 @@ def context(
                 f"outline not closed: {a['name']} ends {a['end']}, {b['name']} starts {b['start']}"
             )
 
-    em_half = _shop_tool(plan, shop, "em-half")["diameter_mm"]
+    face_dia = _shop_tool(plan, shop, "face-mill")["diameter_mm"]
+    if not math.isclose(p["face_cutter_dia_mm"], face_dia, abs_tol=1e-6):
+        raise ValueError(
+            f"process.face_cutter_dia_mm {p['face_cutter_dia_mm']} is not the face mill's Ø{face_dia}"
+        )
     em_eighth = _shop_tool(plan, shop, "em-eighth")["diameter_mm"]
     r = em_eighth / 2
     finish_stock = p["outline_finish_stock_mm"]
@@ -786,9 +796,64 @@ def context(
     if _setting(plan, shop, "face finish") != (face_rpm, face_feed, face_flutes):
         raise ValueError("'face finish' runs at another setting than 'face rough'")
     faces = {
-        key: _face_layout(bw, em_half, _cut(plan, name, "radial_woc_mm"), name)
+        key: _face_pass(bw, face_dia, _cut(plan, name, "radial_woc_mm"), name)
         for key, name in (("rough", "face rough"), ("finish", "face finish"))
     }
+    face_r = face_dia / 2
+    face_y = faces["rough"]["y"]
+    # The jaws grip the plate's back face (behind the fence) and its front
+    # face; their tops stand over the faced top, so the sweep stays inside
+    # both. Over the fence, the clamps and the end stop it passes above them
+    # (checked above).
+    plate_back = p["fence_width_mm"]
+    plate_front = -(p["plate_width_mm"] - p["fence_width_mm"])
+    if face_y + face_r > plate_back - FACE_CLEAR_MM or face_y - face_r < plate_front + FACE_CLEAR_MM:
+        raise ValueError(
+            f"the face cutter sweeps Y {face_y - face_r:.2f}..{face_y + face_r:.2f}: not {FACE_CLEAR_MM} mm "
+            f"inside the jaws' faces at Y {plate_front:.2f} and {plate_back:.2f}"
+        )
+    # Where the Tri Fly's insert sets Z0 (plan Op 50, the plate bare): its
+    # whole sweep off the fence face (the fence stands over the insert's
+    # leaf) and the plate's front edge, off the raised end stop (X < 0) and
+    # the plate's right end, and off the clamp pockets; the insert turned to
+    # -X on bare plate, off the counterbore.
+    zx, zy = p["face_zero_x_mm"], -p["face_zero_y_mm"]
+    if zy + face_r > -FACE_CLEAR_MM or zy - face_r < plate_front + FACE_CLEAR_MM:
+        raise ValueError(
+            f"the Tri Fly's zero at Y {zy:.2f} sweeps Y {zy - face_r:.2f}..{zy + face_r:.2f}: not {FACE_CLEAR_MM} mm "
+            f"off the fence face and the plate's front edge {plate_front:.2f}"
+        )
+    plate_end = p["plate_start_x_mm"] + p["plate_length_mm"]
+    if zx - face_r < FACE_CLEAR_MM or zx + face_r > plate_end - FACE_CLEAR_MM:
+        raise ValueError(
+            f"the Tri Fly's zero at X {zx:.2f} sweeps X {zx - face_r:.2f}..{zx + face_r:.2f}: not {FACE_CLEAR_MM} mm "
+            f"inside the end stop's face at X 0 and the plate's right end {plate_end:.2f}"
+        )
+    half_pocket = p["clamp_pocket_length_mm"] / 2
+    for k in range(1, 5):
+        station = p[f"clamp_{k}_x_mm"]
+        if abs(zx - station) < face_r + half_pocket + FACE_CLEAR_MM:
+            raise ValueError(
+                f"the Tri Fly's zero at X {zx:.2f} sweeps within {FACE_CLEAR_MM} mm of clamp pocket {k} at X {station:.2f}"
+            )
+    insert = (zx - face_r, zy)
+    if math.dist(insert, (hub_x, hub_y)) < p["hub_relief_dia_mm"] / 2 + FACE_CLEAR_MM:
+        raise ValueError(
+            f"the Tri Fly's insert at X {insert[0]:.2f} Y {insert[1]:.2f} is not {FACE_CLEAR_MM} mm clear of the counterbore"
+        )
+    # Each face: one pass, fed -X from beside the blank's right end to past
+    # its left, the cutter a radius and the approach clear of both ends.
+    face_x = (bl + face_r + APPROACH_MM, -(face_r + APPROACH_MM))
+
+    def _face_gcode(height: float, stock_top: float) -> list[str]:
+        return [
+            f"G0 Z{FLIP_LIFT_MM:.4f}",
+            f"G0 X{face_x[0]:.4f} Y{face_y:.4f}",
+            f"G0 Z{stock_top + SAFE_MM:.4f}",
+            f"G1 Z{height:.4f} F{{plunge}}",
+            f"G1 X{face_x[1]:.4f} F{{feed}}",
+            f"G0 Z{FLIP_LIFT_MM:.4f}",
+        ]
 
     names = {t["id"]: t["name"] for t in plan["tools"]}
     numbers = {
@@ -799,14 +864,15 @@ def context(
     if missing:
         raise ValueError(f"plan tools lack {missing}")
 
-    # Three flip stops inside ch-rocker-strap-01-faces: the end mill lifted,
+    # Three flip stops inside ch-rocker-strap-01-faces: the Tri Fly lifted,
     # the spindle off at its switch (no controller stop reaches it, cnc.toml
     # NoSpindle), the blank turned over end for end by hand (the same edge on
-    # the fence), the spindle on again for the next face pass.
+    # the fence), the coolant film brushed on again, the spindle on again for
+    # the next face pass.
     def _flip_section(msg: str) -> dict[str, Any]:
         return {
-            "tool": numbers["em-half"],
-            "label": names["em-half"],
+            "tool": numbers["face-mill"],
+            "label": names["face-mill"],
             "setting": "SPINDLE STAYS OFF",
             "gcode": [
                 f"G0 Z{FLIP_LIFT_MM:.3f}",
@@ -818,15 +884,18 @@ def context(
 
     flip_rough = _flip_section(
         "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. UNCLAMP, TURN BLANK OVER END FOR END"
-        " (FACE 2 UP, FENCE EDGE ON FENCE, END MARK ON END STOP), WIPE PLATE, RE-CLAMP 6 IN-LB, SPINDLE ON, CYCLE START"
+        " (FACE 2 UP, FENCE EDGE ON FENCE, END MARK ON END STOP), WIPE PLATE, RE-CLAMP 6 IN-LB,"
+        " BRUSH COOLANT FILM ON, SPINDLE ON, CYCLE START"
     )
     flip_finish_1 = _flip_section(
         "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. STRESS RELEASE: UNCLAMP, TURN BLANK OVER END FOR END"
-        " (FACE 1 UP, FENCE EDGE ON FENCE, END MARK RIGHT), WIPE PLATE, RE-CLAMP 6 IN-LB, SPINDLE ON, CYCLE START"
+        " (FACE 1 UP, FENCE EDGE ON FENCE, END MARK RIGHT), WIPE PLATE, RE-CLAMP 6 IN-LB,"
+        " BRUSH COOLANT FILM ON, SPINDLE ON, CYCLE START"
     )
     flip_finish_2 = _flip_section(
         "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. UNCLAMP, TURN BLANK OVER END FOR END"
-        " (FACE 2 UP, FENCE EDGE ON FENCE, END MARK ON END STOP), WIPE PLATE, RE-CLAMP 6 IN-LB, SPINDLE ON, CYCLE START"
+        " (FACE 2 UP, FENCE EDGE ON FENCE, END MARK ON END STOP), WIPE PLATE, RE-CLAMP 6 IN-LB,"
+        " BRUSH COOLANT FILM ON, SPINDLE ON, CYCLE START"
     )
 
     # The tool-length check (owner ruling 2026-12-07, Pedro: "Tool-length
@@ -845,8 +914,6 @@ def context(
             f"length check: a cutter {gap - go:.4f} mm long still passes, and the through cut at Z {through:.4f} then reaches the plate"
         )
     r8th = em_eighth / 2
-    plate_front = -(p["plate_width_mm"] - p["fence_width_mm"])
-    half_pocket = p["clamp_pocket_length_mm"] / 2
     window_x = (p["clamp_1_x_mm"] + half_pocket, p["clamp_2_x_mm"] - half_pocket)
     reach = max(r8th, LENGTH_CHECK_FEELER_HALF_WIDTH_MM) + LENGTH_CHECK_TAPE_CLEAR_MM
     if not window_x[0] + reach <= cx <= window_x[1] - reach:
@@ -889,15 +956,20 @@ def context(
         "face": {
             "rpm": face_rpm,
             "feed": face_feed,
-            "dia": em_half,
+            "dia": face_dia,
             "flutes": face_flutes,
-            "layouts": faces,
-            # (operation key, plan cut kind, faced Z, stock top before it)
+            "y": face_y,
+            "woc": {key: layout["woc"] for key, layout in faces.items()},
+            # (operation key, plan cut kind, faced Z, stock top before it,
+            # its pass)
             "passes": [
-                ["face_1_rough", "rough", z1, b_max],
-                ["face_2_rough", "rough", z2, z1],
-                ["face_1_finish", "finish", z3, z2],
-                ["face_2_finish", "finish", thick, z3],
+                [key, kind, z, top, _face_gcode(z, top)]
+                for key, kind, z, top in (
+                    ("face_1_rough", "rough", z1, b_max),
+                    ("face_2_rough", "rough", z2, z1),
+                    ("face_1_finish", "finish", z3, z2),
+                    ("face_2_finish", "finish", thick, z3),
+                )
             ],
         },
         "outline": {
@@ -979,16 +1051,16 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
     T = ctx["thick"]
     bl, bw, _bt = ctx["blank"]
     face = ctx["face"]
-    z = {key: (layout, height, top) for key, layout, height, top in face["passes"]}
+    z = {key: (kind, height) for key, kind, height, _top, _gcode in face["passes"]}
 
     def faced(key):
-        layout, height, _top = z[key]
+        kind, height = z[key]
         return (
             "face_passes",
             {
                 "z": height,
                 "y": (-bw, 0.0),
-                "max_engagement": face["layouts"][layout]["woc"],
+                "max_engagement": face["woc"][kind],
                 "radius": face["dia"] / 2,
                 "span": bl / 2,
                 "overhang": FACE_OVERHANG_MM,
@@ -996,12 +1068,12 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
         )
 
     b_max = ctx["blank_max"]
-    t1 = ctx["numbers"]["em-half"]
     rs1, rs2, rs3 = (name for name, _ops in PROGRAMS)
     out: list[tuple[str, str, dict[str, Any]]] = [
-        # ch-rocker-strap-01-faces: all four face passes, one M6 T1, three flip stops.
+        # ch-rocker-strap-01-faces: all four face passes on the Tri Fly
+        # already in and zeroed (no M6), three flip stops.
         (rs1, "spindle", {"rpm": face["rpm"]}),
-        (rs1, "tool_changes", {"z_top": b_max, "tools": [t1], "loads_first": True}),
+        (rs1, "tool_changes", {"z_top": b_max, "tools": [], "loads_first": False}),
         (rs1, "pauses", {"z_top": b_max, "count": 3, "spindle_off": True}),
         (rs1, "depth", {"z_min": T}),
         (rs1, "rapids_clear", {"z_top": b_max}),
@@ -1119,13 +1191,14 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
         )
 
     ops: dict[str, Any] = {}
-    # Faces: zigzag along X; each face model runs past both blank ends by a
-    # cutter diameter and the approach, so every plunge and stepover link is
-    # in the air beside the blank (over the end stop, below the faced top).
+    # Faces: one straight pass each, written by context(): fed -X along the
+    # blank's middle from a cutter radius and the approach past its right
+    # end to as far past its left, so the plunge is in the air beside the
+    # blank (over the plate, below the faced top). Each job's model is the
+    # cutter's swept band at the faced Z.
     fc = ctx["face"]
-    run = fc["dia"] + APPROACH_MM
-    for key, layout_key, height, stock_top in fc["passes"]:
-        layout = fc["layouts"][layout_key]
+    run = fc["dia"] / 2 + APPROACH_MM
+    for key, _kind, height, stock_top, gcode in fc["passes"]:
         label = key.replace("_", " ")
         target = rt.job(
             doc,
@@ -1135,25 +1208,16 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
                     doc,
                     f"{key}_model",
                     (-run, bl + run),
-                    tuple(layout["y"]),
+                    (fc["y"] - fc["dia"] / 2, fc["y"] + fc["dia"] / 2),
                     (0, height),
                 )
             ],
             ((0, bl), (-bw, 0), (0, stock_top)),
         )
         tc = tool(
-            "em-half", fc["rpm"], fc["feed"], fc["feed"], fc["dia"], flutes=fc["flutes"]
+            "face-mill", fc["rpm"], fc["feed"], fc["feed"], fc["dia"], flutes=fc["flutes"]
         )
-        ops[key] = rt.face(
-            target,
-            tc,
-            label,
-            rt.top_face(rt.model(target), height),
-            stock_top,
-            height,
-            layout["woc"],
-            safe=stock_top + SAFE_MM,
-        )
+        ops[key] = rt.custom(target, tc, label, gcode)
     # Hub hole, the faced strap in its frame: one job per tool.
     stock = ((0, bl), (-bw, 0), (0, T))
     hub = [tuple(ctx["hub"])]
