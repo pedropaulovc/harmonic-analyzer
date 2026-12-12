@@ -42,8 +42,6 @@ from mg_magnifying_wheel_geom import (  # noqa: F401 (re-export)
     HUB_DIA,
     HUB_FILLET_R,
     HUB_FRONT_Z,
-    HUB_LEN,
-    HUB_LEN_LIMITS,
     HUB_LEN_PLACES,
     HUB_STEP_Z,
     RIM_FILLET_R,
@@ -424,7 +422,6 @@ _SPOKE_PEN_SHIFT_MAX = (
         - _SPOKE_AXIAL[1]
     )
 )
-_WEB_SHIFT_MAX = max(_RIM_PEN_SHIFT_MAX, _SPOKE_PEN_SHIFT_MAX)
 LEVER_WIRE_WEB_GAP = min(
     _lever.RUN_GAPS["rim"] - _RIM_PEN_SHIFT_MAX,
     _lever.RUN_GAPS["spokes"] - _SPOKE_PEN_SHIFT_MAX,

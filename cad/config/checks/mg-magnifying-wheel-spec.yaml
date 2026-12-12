@@ -1,0 +1,15 @@
+# MHA-MG-05 magnifying wheel: checks asserted in mg_magnifying_wheel_spec
+# (check_register.py; tolerance-policy.md, "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "wheel wall"
+    kind: wall
+    reason: "tie hole, spigot, or groove breaks through thin wall"
+    source: "drawing-guidelines.md rule 17's .080 in (2.032 mm) wall target (WALL_TARGET_MM); TIE2_FACE_WALL checks the rim front/back ligament from GrooveFaceOffset (.16 +/-.01) across the .31 +/-.01 rim less .010 edge break, #60 drill radius (+.004), and 0.3 deg wander"
+    basis: worst_case
+  - id: C-02
+    check: "lever wire"
+    kind: gap
+    reason: "lever wire rubs the wheel rim or spokes"
+    source: "sh_vn_music_wire_lever_geom.CLEARANCE (0.25 mm) against RUN_GAPS['rim'] and RUN_GAPS['spokes'] less the controlling axial print chain from the spigot face (HubFrontZ .61 + GrooveFaceOffset .16 + rim axial width .31 / SpokeFaceOffset .08 + SpokeAxial .16)"
+    basis: worst_case
