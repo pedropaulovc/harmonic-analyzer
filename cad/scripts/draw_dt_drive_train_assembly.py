@@ -1919,7 +1919,7 @@ BANK_STEPS = _note_text(
         # (6.62 in reach) lies along table Y with the X datum face toward the
         # column and the cantilevered base overhang supported.
         "8M. PUT MHA-FR-01 (NO CONE SET) ON MILL, HOLE-TABLE Y ALONG MILL X.",
-        "8N. TRAM BASE PAD WITH ITS OVERHANG SUPPORTED, X DATUM TO COLUMN.",
+        "8N. TRAM PAD WITH OVERHANG SUPPORTED, HOLE-TABLE X DATUM TO COLUMN.",
         "8P. STAND THE FRONT MHA-DT-02 ALONE ON THE MANDREL, ON THE BASE.",
         "8Q. EDGE-FIND BOTH MHA-FR-01 HOLE-TABLE DATUM FACES (SEE ITS PRINT).",
         f"{DRO_ZERO_STEP}. ZERO DRO X AND Y ON THE 8Q DATUM FACES.",

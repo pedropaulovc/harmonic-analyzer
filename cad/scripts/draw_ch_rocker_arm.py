@@ -2475,7 +2475,10 @@ def _require_rod_through_callout(callout: Any) -> None:
         raise RuntimeError(f"detail E rod-pin callout has unreadable native rendered text: {texts!r}")
     native_text = " ".join(texts)
     _telemetry.info(f"detail E rod-pin callout: actual_native_rendered_text={native_text!r}, required='THRU'")
-    if "THRU" not in native_text.upper():
+    # Strip our appended ROD_PIN_DROP_THRU ("PIN MUST DROP THRU") so this gate
+    # checks the native Hole Wizard through condition rather than our own note.
+    without_note = native_text.upper().replace(ROD_PIN_DROP_THRU.upper(), "")
+    if "THRU" not in without_note:
         raise RuntimeError(f"detail E rod-pin callout lost its native through condition: {native_text!r}")
 
 
