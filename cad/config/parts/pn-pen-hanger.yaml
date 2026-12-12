@@ -2,6 +2,7 @@ pn-pen-hanger:
   number: MHA-PN-02
   material: "STRAP: 1018 CF; U-GUIDE: C260 BRASS"
   material_specification: 1/8 x 1-1/2 1018 CF flat (strap) + .063 C260 ultra-formable brass sheet (U-guide)
+  material_title: "1018 CF steel; C260 brass U-guide"
   # Stock: strap from 1/8 x 1-1/2 in 1018 cold-finish flat (stock.1018-flat-1-8x1-1-2,
   # on hand); one-piece bent U-guide bracket from .063 x 6 x 6 in ultra-formable C260
   # brass sheet (stock.c260-sheet-063-6x6, McMaster 8956K455, on hand).

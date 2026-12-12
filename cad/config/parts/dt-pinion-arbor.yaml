@@ -7,6 +7,7 @@ dt-pinion-arbor:
   # shaft. No geometry or fit change; Loctite 638 bonds either.
   material: 1018, 1020, 12L14 or 1144 cold-finished steel
   material_specification: "cold-finished steel bar: 1018, 1020 or 12L14 (ASTM A108), or 1144 stress-relieved (ASTM A311)"
+  material_title: 1018/1020/12L14 CF or 1144 steel
   finish: bright machined; protect with ISO VG 32 machine-oil film
   quantity: 1
   tolerance_class: machined_block

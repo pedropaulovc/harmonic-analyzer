@@ -9,6 +9,7 @@ dt-cylinder-gear-tl-vn-cam-clamp-screw:
   supplier_skus: ["91251A337"]
   material: Alloy Steel
   material_specification: "Alloy steel, black oxide, Rockwell C37, 170,000 psi; McMaster-Carr 91251A337"
+  material_title: Alloy steel, black oxide, HRC 37
   finish: black oxide
   quantity: 1
   tolerance_class: machined_block

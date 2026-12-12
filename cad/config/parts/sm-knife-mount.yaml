@@ -2,6 +2,7 @@ sm-knife-mount:
   number: MHA-SM-02
   material: AISI 4140/4142 HT steel
   material_specification: AISI 4140/4142 HT, pre-hardened, as supplied
+  material_title: AISI 4140/4142 HT, pre-hardened
   # Owner ruling 2026-11-10 (Pedro), #2334, option B1 with S1 and S2: the block is cut from 4140/4142 HT bar as supplied (28-32 HRC, widened to 27-32 HRC per owner ruling 2026-11-24, #3516, to accept McMaster 8892K683 at C27) with no heat treatment in the shop; both fits and the tap are cut once, in that condition, with HSS. It supersedes the 2026-11-08 owner ruling (SM-02 harden less: O1 drawn back to 40-45 HRC, fit sizes cut after hardening), whose own intent (a hardness the shop can still ream, no allowance, no lap) it keeps.
   # 27-32 HRC covers the mill's pre-hardened (quenched and tempered) condition including McMaster 8892K683 (listed Rockwell C27; Wingate Alloys 4140 HT https://wingatealloys.com/products/alloy-steel/4140-ht-4140-prehard/, Ameralloy 4140 https://ameralloy.com/product/alloy-steel-4140/). The lever's knife is a 4140 HT 28-32 HRC insert (owner ruling 2026-12-02, Q29 P), the same steel class as this seat; the mount's material is unchanged (owner ruling 2026-12-02, Q46 1); no check reads a harder seat.
   finish: "27-32 HRC as supplied; unpainted, oiled"

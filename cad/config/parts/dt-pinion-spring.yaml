@@ -3,6 +3,7 @@ dt-pinion-spring:
   number: MHA-DT-24
   material: 17-7 PH Cond C, .015 in
   material_specification: 17-7 PH stainless (UNS S17700) strip, Condition C, ASTM A693; 0.015 in +/-0.00075 in, from McMaster-Carr 2325K19
+  material_title: 17-7 PH Cond C, .015 in, ASTM A693
   finish: degreased after forming; bare stainless, no coating
   quantity: 1
   tolerance_class: machined_block

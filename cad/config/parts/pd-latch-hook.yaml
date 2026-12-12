@@ -4,6 +4,7 @@ pd-latch-hook:
   # pd_latch_hook_spec.MATERIAL_TITLE: the title block's MATERIAL cell.
   material: ".032 C260 brass, H02 half hard"
   material_specification: "C26000 cartridge brass strip .032 in +/-.002 in, H02 half hard, ASTM B36, as supplied; McMaster-Carr 8859K86 (2 x 12 in strip). H01 quarter hard and annealed tempers are not acceptable"
+  material_title: C26000 H02 brass, .032 in, ASTM B36
   # Material (#2527). Owner ruling 2026-11-20 (Pedro): "no heat treatment for
   # now; pd-latch-hook should be changed to not require heat treatment"; of the
   # stocks put to him he chose half-hard C26000 brass, McMaster 8859K86, used

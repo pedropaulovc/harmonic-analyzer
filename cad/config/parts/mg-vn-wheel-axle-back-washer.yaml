@@ -6,6 +6,7 @@ mg-vn-wheel-axle-back-washer:
   supplier_skus: [92916A480]
   material: Brass
   material_specification: "Brass washer, #10, 0.200 ID x 0.438 OD; McMaster-Carr 92916A480"
+  material_title: Brass
   finish: plain; no coating
   quantity: 1
   tolerance_class: machined_block

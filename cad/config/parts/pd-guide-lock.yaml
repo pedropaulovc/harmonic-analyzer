@@ -10,6 +10,7 @@ pd-guide-lock:
   # 1388K196 stays the example source.
   material: LOW-CARBON STEEL SHEET 1/16 in
   material_specification: Low-carbon steel sheet (ASTM A36, AISI 1008/1010 or 1018), 1/16 in, thickness as supplied within +/-.005 in (e.g. McMaster-Carr 1388K196 A36 precision-ground)
+  material_title: Low-carbon steel sheet 1/16, A36/1018
   finish: black oxide + oil; screw holes bare, oiled
   quantity: 4
   tolerance_class: machined_block

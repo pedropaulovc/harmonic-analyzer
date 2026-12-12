@@ -8,6 +8,7 @@ ch-rocker-strap-tl-sub-plate:
   number: MHA-CH-13-TL-01
   material: 6061-T6511 ALUMINUM
   material_specification: 6061-T6511 aluminum flat, 1/2 x 3-1/2 in, ASTM B221
+  material_title: 6061-T6511 aluminum, ASTM B221
   # Stock: OnlineMetals 17665, 1/2 x 3-1/2 in 6061-T6511 extruded flat, on hand
   # (owner ruling 2026-12-11; shop-equipment stock.6061-flat-1-2x3-1-2).
   finish: as machined

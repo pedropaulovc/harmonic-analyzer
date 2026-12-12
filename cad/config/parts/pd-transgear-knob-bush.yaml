@@ -3,6 +3,7 @@ pd-transgear-knob-bush:
   number: MHA-PD-28
   material: AISI 1018 cold-finished steel
   material_specification: AISI 1018 cold-finished steel round bar, ASTM A108, 3/4 in
+  material_title: AISI 1018 CF steel bar, ASTM A108
   finish: bright machined; protect with ISO VG 32 machine-oil film
   quantity: 1
   tolerance_class: machined_block

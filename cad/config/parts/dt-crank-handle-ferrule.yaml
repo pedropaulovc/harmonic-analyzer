@@ -4,6 +4,7 @@ dt-crank-handle-ferrule:
   description: "CRANK HANDLE FERRULE"
   material: C36000 brass rod, 1/2 in
   material_specification: C36000 free-machining brass rod, 1/2 in
+  material_title: C36000 brass rod, 1/2 in
   finish: clear lacquer on OD only; faces and bore bare
   quantity: 1
   tolerance_class: machined_block

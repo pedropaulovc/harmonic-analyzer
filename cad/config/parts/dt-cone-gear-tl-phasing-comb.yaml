@@ -16,6 +16,7 @@ dt-cone-gear-tl-phasing-comb:
   number: MHA-DT-03-TL-02
   material: C26000 BRASS, HALF-HARD
   material_specification: C26000 half-hard (H02) brass sheet, .020 in, ASTM B36 (OnlineMetals 1589)
+  material_title: C26000 H02 brass, .020 in, ASTM B36
   finish: as cut
   quantity: 1
   tolerance_class: machined_block

@@ -4,6 +4,7 @@ mg-magnifying-vertical-rod:
   # Owner ruling 2026-11-20 on #2404, "B": made from the bought 1/4 bar
   # (stock-bought.toml c360-round-1-4), reversing #290's 7/32 rod.
   material_specification: "C36000 brass rod, 1/4 in; Online Metals part 1257"
+  material_title: C36000 brass rod
   finish: machined
   quantity: 1
   tolerance_class: machined_block

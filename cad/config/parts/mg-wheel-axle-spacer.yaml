@@ -3,6 +3,7 @@ mg-wheel-axle-spacer:
   number: MHA-MG-11
   material: Brass
   material_specification: C36000 free-machining brass round bar, 7/16 in
+  material_title: C36000 free-machining brass bar
   finish: bright machined, oiled
   quantity: 1
   tolerance_class: machined_block

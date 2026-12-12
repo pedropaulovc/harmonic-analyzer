@@ -10,6 +10,7 @@ dt-cone-gear-tl-keyed-arbor:
   number: MHA-DT-03-TL-03
   material: LOW-CARBON STEEL, E.G. 12L14 CF
   material_specification: low-carbon cold-finished steel round, 5/8 in, ASTM A108 (12L14 or 1018)
+  material_title: 12L14 or 1018 CF steel, ASTM A108
   finish: as machined
   quantity: 1
   tolerance_class: machined_block

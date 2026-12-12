@@ -6,6 +6,7 @@ mg-vn-wheel-axle-nut:
   supplier_skus: [92671A005]
   material: Brass
   material_specification: "Brass hex nut, #4-40, 1/4 AF x 3/32; McMaster-Carr 92671A005"
+  material_title: Brass
   finish: plain; no coating
   quantity: 2
   tolerance_class: machined_block

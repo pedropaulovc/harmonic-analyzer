@@ -6,6 +6,7 @@ dt-vn-post-mount-screw:
   supplier_skus: ["40923906"]
   material: Plain Carbon Steel
   material_specification: Steel, SAE J82 / ASME B18.6.3, MSC 40923906, 1/4-20 x 4 in supplied stock
+  material_title: Steel, SAE J82 / ASME B18.6.3
   finish: SUPPLIED ZINC PLATING; OIL BARE CUT END AND HEAD CHAMFER
   quantity: 2
   tolerance_class: machined_block

@@ -883,7 +883,6 @@ def build_supplier_spring_drawing(
             "Manufacturing Notes",
         )
         properties = read_required_properties(model, names, required=names)
-        material_property = "Material Specification"
         finish = properties["Finish"]
         notes = properties["Manufacturing Notes"]
         document_title = properties["Title"]
@@ -903,7 +902,6 @@ def build_supplier_spring_drawing(
                 raise RuntimeError(
                     f"{source.stem}: stale source {name}: {properties[name]!r} != {value!r}"
                 )
-        material_property = "Material"
         finish = registry["finish"]
         if not isinstance(finish, str) or not finish.strip():
             raise RuntimeError(f"{source.stem}: registered purchased finish is empty")
@@ -971,13 +969,7 @@ def build_supplier_spring_drawing(
         else cells
     )
     draw, sheet = new_project_drawing(adapter, layout=spec.layout, unit=unit)
-    title_notes = _purchased_title_block(
-        adapter,
-        draw,
-        material=properties[material_property],
-        finish=finish,
-        material_property=material_property,
-    )
+    title_notes = _purchased_title_block(adapter, draw, finish=finish)
     title = f"{document_title} — Supplier and Installed Reference Drawing"
     stamp_drawing_summary(
         adapter,

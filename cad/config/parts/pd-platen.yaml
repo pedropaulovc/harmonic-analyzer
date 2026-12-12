@@ -2,6 +2,7 @@ pd-platen:
   number: MHA-PD-02
   material: Brass
   material_specification: C36000 free-machining brass plate, 1/4 in
+  material_title: C36000 free-machining brass plate
   finish: machined; chemically blackened (brass black)
   quantity: 1
   tolerance_class: plate_profile

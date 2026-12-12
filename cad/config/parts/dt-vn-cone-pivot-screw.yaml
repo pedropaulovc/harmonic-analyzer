@@ -6,6 +6,7 @@ dt-vn-cone-pivot-screw:
   supplier_skus: [91829A560]
   material: 18-8 stainless steel
   material_specification: 18-8 stainless steel, McMaster-Carr 91829A560
+  material_title: 18-8 stainless steel
   finish: plain
   quantity: 1
   tolerance_class: machined_block

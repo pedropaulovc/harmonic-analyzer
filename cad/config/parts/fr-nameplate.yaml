@@ -2,6 +2,7 @@ fr-nameplate:
   number: MHA-FR-04
   material: Brass
   material_specification: Brass sheet, .063 in C260 (C26000 cartridge brass; OnlineMetals 23624)
+  material_title: C26000 cartridge brass sheet
   finish: polished; etched field blackened
   quantity: 1
   tolerance_class: visual_noncritical
