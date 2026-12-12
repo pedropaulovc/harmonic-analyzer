@@ -146,11 +146,14 @@ blank_width_max_in = 3.535
 # traveler prints each entry's terms (#3993), which the derivation test sums:
 # X, the left end 12.7 (the stop width) less the radius; sp01 Y, the
 # finished front edge 63.5 (the plate's width less the fence width) plus
-# edge_stock_mm and the radius; sp02 Y, the fixed jaw at the back edge 12.7
+# edge_stock_mm and the radius (sp01_y_finished_set_mm once the front edge is
+# milled, #3648); sp02 Y, the fixed jaw at the back edge 12.7
 # less the radius; sp01 Z, block_height_mm plus the plate top's 10.5664 over
 # the underside; sp02 Z, that 10.5664.
+probe_radius_mm = 1.4515
 sp01_x_set_mm = -14.1515
 sp01_y_set_mm = -65.9675
+sp01_y_finished_set_mm = -64.9515
 sp01_table_z_mm = 35.9664
 sp02_x_set_mm = -14.1515
 sp02_y_set_mm = 11.2485
@@ -366,7 +369,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off. The bar broad face down on three 1-2-3 blocks (the two Taytools blocks plus one makerspace block) lying flat (1 in up, 3 in along X), centred under the plate's 3 in (their front ends .54 behind the bar's front edge), 1/2 in clear of both edges it mills: one 1 in in from each end, one under the middle. The plate's middle, 1.54 in behind the bar's front edge, over the table's middle T-slot (the front or back slot puts an edge's passes past the Y travel). Two step clamps along X from studs in that slot beyond the bar's ends, one over the middle of each end block (2-1/2 in in from the end); no step clamp over an edge the cutter runs along." # LMS 1268 kit
 zero = { offset = "`G54`", x = "{{cad.stop_width_mm:in.3dot}} in in from the bar's left end", y = "2.540 in behind the bar's as-received front edge (the plate's fence face, cut in Setup 3); +Y toward the back of the table", z = "{{cad.plate_top_height_mm:in.3dot}} above the underside" }
-datum = "Program ch-rocker-strap-tl-sub-plate-01-edges, in the plate's frame. The bar moved: clamp it again, repeat the first operation, `G10 L20 P1 Y-2.5571` (front edge −2.5000 − probe radius .0571) on a finished edge, and run the file again."
+datum = "Program ch-rocker-strap-tl-sub-plate-01-edges, in the plate's frame. The bar moved: clamp it again, repeat the first operation, `G10 L20 P1 Y{{process.sp01_y_finished_set_mm:in.4dot}}` (front edge −2.5000 − probe radius {{process.probe_radius_mm:in.4dot}}) on a finished edge, and run the file again."
 diagram = { file = "diagrams/edges.svg", alt = "Plan of the bar on the table: three 1-2-3 blocks under the plate's 3 in, the third under its middle, and two step clamps along X over the end blocks; the 1/2 in end mill, to scale, on the front edge's first pass, fed +X; then the back edge's .46 in, fed −X." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = [88.9, "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -1.016], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
