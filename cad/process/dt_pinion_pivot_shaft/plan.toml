@@ -28,22 +28,22 @@
 # outside the sphere.
 #
 # Flagged: the ball turner (shop/lathe.toml tools.ball-radius-turner-lms-2569)
-# is to order; the 1/4 in ground round (stock-to-order.toml
-# 1018-ground-round-1-4) is to order. The bar ruled and carted is ground
-# 12L14 (owner ruling 2026-11-24; McMaster 5227T232); the material line and
-# material_key below and the drawing still say 1018 until issue #3561 changes
-# them. 12L14 turns faster than 1018: the lathe-*-1018 settings this plan
-# uses are on the slow side for it and may be re-derived from the maker rows.
+# is to order; the 1/4 in ground 12L14 round (stock-to-order.toml
+# 12l14-ground-round-1-4, McMaster 5227T232; owner rulings 2026-11-24 and
+# 2026-12-11 A2, #3561) is to order. 12L14 turns faster than 1018: the
+# lathe-*-12l14 settings use the conservative 1018 rows (the AR already clamps
+# to the lathe's 2200 rpm top speed on Ø1/4 in).
 # Lengths over 6 in are read with the owned 0-12 in height gauge on the
 # surface plate (the owned calipers stop at 6 in).
 title = "Pinion Pivot Shaft"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "AISI 1018 cold-finished steel, precision-ground round, 1/4 in"
+material = "AISI 12L14 free-machining carbon steel, precision-ground round, 1/4 in"
 stock = "Ø{{process.stock_dia_in:.4dot}} ground bar; one blank {{process.blank_length_in:.2dot}} in long and one {{process.trial_offcut_in:.2dot}} in trial offcut (allow two saw kerfs)."
 shop = "../shop"
-stock_refs = ["1018-ground-round-1-4"]
-material_key = "lathe-1018-cold-finished"
+stock_refs = ["12l14-ground-round-1-4"]
+material_key = "lathe-12l14"
+# prechips turning.toml plain-carbon steel deflection proxy (same E = 207 GPa, conservative Kp for 12L14).
 turning_material = "steel_1018"
 
 standing = true
@@ -191,7 +191,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Face end A (the datum end in the pictures) square, about {{cad.face_stock_per_end_in:.3dot}} in off, to the centre with no pip; set DRO Z0 on it."
-settings = "lathe-ar-1018"
+settings = "lathe-ar-12l14"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
@@ -215,7 +215,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Face one end of the offcut square (~.02 off, no pip; it stands on this end in Op 60). Flip end for end ({{process.end_stickout_in:.2dot}} out), face the other end the same way, then swing the compound to 45° and rough a {{process.dome_chamfer_in:.3dot}} chamfer on the corner (stays outside the crown; {{cad.dome_far_form_chamfer_max_in:.3dot}} would touch it)."
-settings = "lathe-ar-1018"
+settings = "lathe-ar-12l14"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
@@ -230,7 +230,7 @@ tool = "ball"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle on. Cross slide in until the bit just touches the chamfer in the sweep. Sweep the frame from parallel to the axis round toward you to {{cad.dome_far_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again, the last sweeps .001. Between them, spindle stopped, look at the apex under the loupe: stop feeding in when its flat just vanishes (the pivot is on the axis); never further, or the bit leaves a ring or a point."
-settings = "lathe-ball-turner-1018"
+settings = "lathe-ball-turner-12l14"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 diagram = { file = "diagrams/trial-crown.svg", alt = "Op 50: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
 
@@ -260,7 +260,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Face end B in light skims to body {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}} + 2 × Op 60 crown height (aim {{cad.body_length_in:.3dot}} + 2×). Between skims, read length upright on surface plate against a 1-2-3 block with height gauge (0–6 calipers do not reach), then reset {{process.end_stickout_in:.2dot}} out and re-touch."
-settings = "lathe-ar-1018"
+settings = "lathe-ar-12l14"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 inspection = "Faced length: the body {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}} plus twice the Op 60 crown height."
@@ -273,7 +273,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Compound at 45°: rough end B's corner off as Op 30, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
-settings = "lathe-ar-1018"
+settings = "lathe-ar-12l14"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
@@ -290,7 +290,7 @@ sizing = "other"
 instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep to {{cad.dome_far_form_sweep_deg:.0f}}°, feed in and look at crown B's apex as Op 50."
 inspection = "No pip, flat or ring at the apex (flat: one more sweep .001 in and re-check; ring or point: scrap)."
 gauge_checks = "other"
-settings = "lathe-ball-turner-1018"
+settings = "lathe-ball-turner-12l14"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 diagram = { file = "diagrams/end-b-crown.svg", alt = "Op 100: end B crowned by the ball turner swept about its pivot on the axis." }
 
@@ -320,7 +320,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Compound at 45°: rough end A's corner off as Op 30, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
-settings = "lathe-ar-1018"
+settings = "lathe-ar-12l14"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
@@ -337,7 +337,7 @@ sizing = "other"
 instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep to {{cad.dome_datum_form_sweep_deg:.0f}}°, feed in and look at crown A's apex as Op 50."
 inspection = "No pip, flat or ring at the apex (flat: one more sweep .001 in and re-check; ring or point: scrap)."
 gauge_checks = "other"
-settings = "lathe-ball-turner-1018"
+settings = "lathe-ball-turner-12l14"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 diagram = { file = "diagrams/end-a-crown.svg", alt = "Op 140: end A crowned by the ball turner swept about its pivot on the axis." }
 

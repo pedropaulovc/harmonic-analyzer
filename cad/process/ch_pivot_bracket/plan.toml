@@ -87,7 +87,7 @@ quantity = 2
 # recommended): drilled F, .257 at the title block's DRILLED HOLES row, with
 # the other bores on the two 1/4 in shafts; the .2560 reamer and the Class
 # ZZ pins (gauges.zz-pins-2560-2600) are gone. Acceptance: a 1/4 in
-# ground-bar offcut (stock 1018-ground-round-1-4, the MHA-CH-05 shaft's bar)
+# ground-bar offcut (stock 12l14-ground-round-1-4, the MHA-CH-05 shaft's bar)
 # slides through the bore by hand.
 # The bar (stock.1018-square-3-4) and the blank the programs are posted for:
 # 1.45-1.50 in sawn (the 1.38 height, the seat skim and the arch's waste

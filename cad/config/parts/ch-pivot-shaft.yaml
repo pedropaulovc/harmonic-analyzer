@@ -1,11 +1,12 @@
 ch-pivot-shaft:
   number: MHA-CH-05
-  material: Plain Carbon Steel
-  material_specification: AISI 1018 steel, precision-ground rod, Ø1/4 in
+  # Owner ruling 2026-11-24 & 2026-12-11 A2 (#3561): 12L14 precision-ground round.
+  material: AISI 12L14 ground steel rod
+  material_specification: AISI 12L14 ground steel rod
   finish: machined, oiled
   quantity: 1
   tolerance_class: machined_block
   fit_class: shaft_in_bushing
   # Owner ruling 2026-11-20 (#2346): "Buy ground rod; it costs little and leaves the fit stacks alone."
-  process: "cut from Ø1/4 in precision-ground rod (steel), O.D. as supplied; both ends faced to length and domed on the lathe; two set-screw flats milled in line, one side"
+  process: "cut from Ø1/4 in precision-ground rod (12L14 steel), O.D. as supplied; both ends faced to length and domed on the lathe; two set-screw flats milled in line, one side"
   drawing_unit: in

@@ -7,7 +7,7 @@ as a part number nobody can buy (#3814's traveler review). Every string in an
 enrolled plan is printed or is an identifier field that holds a bare key
 (``ref``, ``tool``, ``settings``, ``gauge``), so a key cited in printed text
 is a leak in either form: dotted (``<section>.<key>``) or spelled out after
-its section or "shop" ("(shop vise-pm-6)", "(stock 1018-ground-round-1-4)",
+its section or "shop" ("(shop vise-pm-6)", "(stock 12l14-ground-round-1-4)",
 "(shop key saw-arbor-r8-stepped)"). The sections and keys are read from the
 shop directory and the inventory, so a new section or record is covered
 without editing this test. Setup and operation pictures print their SVG

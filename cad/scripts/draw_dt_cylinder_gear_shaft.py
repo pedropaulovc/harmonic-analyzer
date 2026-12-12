@@ -154,8 +154,9 @@ requirement(
 # The O.D. prints REF (bought ground stock), but the feature still carries a
 # band because prechips requires a banded diameter on as_supplied_outer. The
 # band is not printed on the sheet: it records the stock purchase requirement
-# (3/8 in SAE 1018/1045 ground round within +.0000/-.0008, issue #2346 owner
-# ruling 2026-11-20, cad/config/shop-equipment/stock-to-order.toml).
+# (3/8 in AISI 12L14 precision-ground round within +.0000/-.0008, McMaster
+# 5227T252, issue #2346 owner ruling 2026-11-20 and issue #3561 owner ruling
+# 2026-11-24 / 2026-12-11 A2, cad/config/shop-equipment/stock-to-order.toml).
 requirement(
     "outer",
     kind="diameter",

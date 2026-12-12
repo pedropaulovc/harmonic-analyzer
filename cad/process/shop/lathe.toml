@@ -148,6 +148,20 @@ sfm = 800
 feed_mm_rev = 0.1016
 feed_unit = "in/rev"
 
+# AR turning and facing on the 12L14 ground shafts (MHA-CH-04, MHA-CH-05,
+# MHA-DT-17, MHA-DT-19; owner rulings 2026-11-24 and 2026-12-11 A2, #3561):
+# Haas's chart above puts free-machining 12L14 in the same P0/P1 group as
+# 1018 (HTP15, 1295 ft/min), and 12L14 turns faster than 1018; the 800 ft/min
+# LMS carbide row is on the conservative side and already asks >12,000 rpm on
+# Ø1/4 in, clamping to the PM-1127VF-LB's 2200 rpm top speed.
+[settings.lathe-ar-12l14]
+fluid = "turn"
+tool = "lathe-ar-tcmt-hfp"
+material = "lathe-12l14"
+sfm = 800
+feed_mm_rev = 0.1016
+feed_unit = "in/rev"
+
 # AR turning on slender 1018 shafts between the chuck and a centre at the
 # lathe's finest longitudinal power feed (.0025 in/rev, feed column 1 knob C).
 # Moved from pd.toml: MHA-PD-23, MHA-PD-08, MHA-DT-01 and MHA-DT-04 turn with it.
@@ -340,16 +354,18 @@ fluid = "drill"
 # tool cuts on a full-width edge, as a parting blade does: it takes the
 # parting rule above, 300 rpm, fed by hand (fluid `form`, shop/fluids.toml).
 
-# The fulcrum shaft's flats, milled on the PM-30MV after its lathe setups: a
-# plan has one material_key, so the 1/8 in end mill's 1018 CF row at
-# Tru-Edge's chip load (ch.toml settings.endmill-carbide-3fl-1-8-1018-cf-tru-edge,
-# owner ruling 2026-11-17: 2800 rpm, .001 in/tooth, its sources there; the
-# 6G .0006 in/tooth is under prechips' feed-factor table) is repeated under
-# the lathe plans' key.
-[settings.endmill-carbide-3fl-1-8-lathe-1018]
+# The 12L14 ground shafts' flats (MHA-CH-04, MHA-CH-05, MHA-DT-17), milled on
+# the PM-30MV after their lathe setups: a plan has one material_key, so the
+# 1/8 in end mill's Tru-Edge low-carbon-steel chip load (common.toml
+# settings.endmill-carbide-3fl-1-8-1018-cf-tru-edge, owner ruling 2026-11-17:
+# 2800 rpm, .001 in/tooth; the 6G .0006 in/tooth is under prechips'
+# feed-factor table) is repeated under lathe-12l14. 12L14 mills easier than
+# 1018 and 2800 rpm is already the PM-30MV spindle ceiling (92 ft/min at
+# Ø1/8 in).
+[settings.endmill-carbide-3fl-1-8-lathe-12l14]
 fluid = "mill"
 tool = "endmill-carbide-3fl-1-8"
-material = "lathe-1018-cold-finished"
+material = "lathe-12l14"
 rpm = 2800
 chip_load_mm_per_tooth = 0.0254  # .001 in; 2800 × 3 × .001 = 8.4 in/min
 flutes = 3
@@ -397,9 +413,12 @@ fluid = "drill"
 description = "Small ball and radius turning tool: convex radii to 3/4 in ball diameter, 3/8 in shank in an AXA No. 1 holder, pre-ground HSS bit"
 short = "ball turner"
 
-[settings.lathe-ball-turner-1018]
+# 12L14 ground shafts (MHA-CH-04, MHA-CH-05, MHA-DT-17, MHA-DT-19): 12L14
+# turns faster than 1018, so 600 rpm (39 ft/min at Ø.250) stays conservative
+# for hand-sweeping the dome to the axis.
+[settings.lathe-ball-turner-12l14]
 tool = "ball-radius-turner-lms-2569"
-material = "lathe-1018-cold-finished"
+material = "lathe-12l14"
 rpm = 600
 feed = "inner frame swept by hand, cross slide in .003 a sweep at most"
 fluid = "form"
