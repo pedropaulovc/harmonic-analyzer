@@ -89,6 +89,28 @@ def test_plan_binds_the_base_from_its_feature_export() -> None:
     assert set(re.findall(r"\{\{process\.(\w+)", PLAN_TEXT)) <= set(PLAN["parameters"])
 
 
+def test_setup_1_end_bar_saw_band_leaves_cleanup_and_crossbar_stock() -> None:
+    """#4257: Op 20 saws the two end bars 11.45-11.58 in (±1/16 ordinary sawing,
+    >= .025/end clean-up over 11.40, leaving ample stock from the 33 in bar for
+    MHA-FR-02's 8-1/4 crossbar)."""
+    p = PLAN["parameters"]
+    lo_in = p["end_bar_saw_min_mm"] / 25.4
+    hi_in = p["end_bar_saw_mm"] / 25.4
+    fin_in = p["end_bar_length_mm"] / 25.4
+    assert lo_in == pytest.approx(11.45)
+    assert hi_in == pytest.approx(11.58)
+    assert hi_in - lo_in >= 0.125  # full ±1/16 ordinary sawing window
+    assert (lo_in - fin_in) / 2.0 >= 0.025 - 1e-9  # clean-up per end
+    # 33 in shared bar less two max-sawn end bars and three 1/8 in kerfs still
+    # leaves well over MHA-FR-02's 8-1/4 in crossbar.
+    assert 33.0 - 2.0 * hi_in - 3.0 * 0.125 > 8.25
+    op20 = PLAN["setups"][0]["operations"][1]
+    assert op20["gauge_checks"][0] == {
+        "gauge": "steel-rule-48",
+        "band_mm": ["{{process.end_bar_saw_min_mm}}", "{{process.end_bar_saw_mm}}"],
+    }
+
+
 def test_setup_7_rib_checks_fit_inside_six_inch_calipers() -> None:
     """#4279: Op 180 checks both tacked ribs with the owned 6 in calipers
     (using a 3.000 in 1-2-3 block spacer for the 6.820 in cross-rib line)."""

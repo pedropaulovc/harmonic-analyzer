@@ -542,6 +542,16 @@ id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
 
+[[tools]]
+id = "surface-plate"
+name = "Granite surface plate, 12 x 18 in"
+ref = "surface-plate"
+
+[[tools]]
+id = "feelers"
+name = "Feeler gauge set"
+ref = "feeler-gauges"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank, gate the bar"
@@ -984,7 +994,7 @@ instruction = "Take the hold-down and post screws out and lift the platform off 
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
-uses = ["deburr", "air-chamfer-steel", "files"]
+uses = ["deburr", "air-chamfer-steel", "files", "surface-plate", "feelers"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/bench.svg", alt = "The finished platform top up: the pivot bore and the top relief at the pivot end, the counterbored hold-down beside them, the two post taps near the marked end, the lock notch in the far edge, the chamfered corner." }
@@ -1010,6 +1020,14 @@ drilling = "none"
 sizing = "other"
 instruction = "Run the 1/4-20 tap through both post taps again by hand to clear the burrs; blow out the chips (the alcohol wipe before blackening takes off the oil)."
 feed = "by hand, T-handle tap wrench"
+
+# Issue #2371: cutting one long edge of 1018 CF flat to a taper can release
+# rolling stress and bow the bar; check the as-supplied Ra 63 underside U on
+# the granite surface plate before blackening, without milling or stoning U.
+[[setups.operations]]
+instruction = "Flatness and bow check after profiling (cutting the tapered edge on 1018 CF flat can release rolling stress): wipe the underside (U, Ra {{cad.underside_finish_ra_uin:d}} µin sliding face) and the granite surface plate clean, lay the platform U down on the plate, press lightly on each end in turn for rock (twist), and try a .005 feeler leaf under U along its length and across the pivot and post-mount ends."
+inspection = "No rock; the .005 feeler leaf does not enter under U. Bowed or twisted: never mill, face, or stone U (thickness is as supplied and U is the sliding face); straighten gently by pressing the crown back across soft wooden or brass blocks protecting U, a little at a time, and re-check on the surface plate and with the MHA-DT-VN-52 shoulder in the pivot bore. Still over .005 or bore binds: scrap and remake from Setup 1 from a straighter length of bar."
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.127 }]
 
 [[setups]]
 machine_kind = "other"

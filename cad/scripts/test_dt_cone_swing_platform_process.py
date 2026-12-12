@@ -420,3 +420,17 @@ def test_setup_3_blocks_stand_under_the_l_holes_and_the_pivot_end(ctx) -> None:
     assert ops["screw seats"]["milling_cuts"][0]["stations_mm"] == pytest.approx(plate["wedge"][1], abs=0.01)
     assert "1-2-3 blocks standing on edge (2 in up" in PLAN["setups"][2]["holding"]
     assert "blocks and clamps untouched" in PLAN["setups"][3]["holding"]
+
+
+def test_setup_5_checks_underside_flatness_without_milling_or_stoning() -> None:
+    """#2371: Setup 5 inspects the Ra 63 as-supplied underside U on the granite
+    surface plate with a .005 feeler leaf after taper profiling, and forbids
+    milling, facing, or stoning U."""
+    setup5 = PLAN["setups"][4]
+    assert "surface-plate" in setup5["uses"]
+    assert "feelers" in setup5["uses"]
+    op = setup5["operations"][-1]
+    assert "surface plate" in op["instruction"].lower()
+    assert ".005 feeler" in op["instruction"]
+    assert "never mill, face, or stone U" in op["inspection"]
+    assert op["gauge_checks"] == [{"gauge": "feeler-gauges", "nogo_mm": 0.127}]
