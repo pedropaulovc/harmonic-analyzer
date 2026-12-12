@@ -2093,7 +2093,7 @@ RIG_REWORDINGS: dict[str, tuple[tuple[str, str], ...]] = {
     "cam-pins-bonded": (
         (
             ", ONE INTO EACH MHA-DT-14 FOLLOWER SEAT WITH LOCTITE 638.",
-            " INTO EACH MHA-DT-14 FOLLOWER SEAT, LOCTITE 638.",
+            ", ONE PER MHA-DT-14 FOLLOWER SEAT, LOCTITE 638.",
         ),
     ),
     # The drum is bonded to the setting MHA-DT-22 prints only as a REF:
