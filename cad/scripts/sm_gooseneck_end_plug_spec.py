@@ -31,11 +31,9 @@ from __future__ import annotations
 
 import math
 
-import _config
 import sm_gooseneck_geom as geom
 import sm_gooseneck_spring_joint as joint
 import sm_gooseneck_arm_seat as seat
-from _package_units import drawing_unit
 from _printed_tolerance import printed_deviations
 
 # Frozen Numbers (cad/docs/subsystem-identities.md); the drawing test checks
@@ -49,9 +47,7 @@ if seat.SEAT_NUMBER != NUMBER:
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the joint
 # charges the geometry module's SHEET_UNIT, so the two must agree.
-UNIT = drawing_unit(
-    "parts/sm-gooseneck-end-plug", _config.parts("sm-gooseneck-end-plug")
-)
+UNIT = "in"
 if UNIT != geom.SHEET_UNIT:
     raise AssertionError("MHA-SM-05's registry unit is not its geometry's SHEET_UNIT")
 

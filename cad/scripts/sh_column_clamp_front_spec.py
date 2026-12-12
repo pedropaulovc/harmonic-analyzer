@@ -14,8 +14,6 @@ axis or a face, authored on the part.
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm, printed_deviations
 
 # Part-owned bore and ear geometry remains separate from the shared seating
@@ -49,9 +47,7 @@ from sh_column_clamp_fit import (  # noqa: F401
     stated_min,
 )
 
-UNIT = drawing_unit(
-    "parts/sh-column-clamp-front", _config.parts("sh-column-clamp-front")
-)
+UNIT = "in"
 
 BACK_ARC_MATE = "MHA-SH-02"
 

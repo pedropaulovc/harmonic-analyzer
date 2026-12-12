@@ -27,7 +27,6 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-import _config
 from _column_clamp_interface import ARC_DEPTH
 from _cone_axis_constants import FRAME_FRONT_COLUMN_Z
 import pd_rack_pinion_spec as DISC
@@ -36,7 +35,6 @@ import _mcmaster_90325a174 as PIVOT
 from _fit_close_running import measured_close_running_clearance_mm
 from _gear_quality import reducer_position_diameter_mm
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -52,7 +50,7 @@ from _hole_spec import DRILL_POINT_H, THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_m
 
 MM_PER_IN = 25.4
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/pd-transgear-arm", _config.parts("pd-transgear-arm"))
+UNIT = "in"
 
 
 def printed_reach_mm(

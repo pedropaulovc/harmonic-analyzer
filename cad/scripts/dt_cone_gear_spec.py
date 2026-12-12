@@ -27,7 +27,6 @@ import _config
 import cone_land_key
 import cone_tip_cluster
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from cone_pitch import SEAT_PITCH
 from cone_shaft_land_bands import GEAR_SEAT_BAND, SECTION_CONE_GEAR_TEETH
 from gear_seat_fit import seat_bore_band
@@ -44,7 +43,7 @@ MM_PER_IN = 25.4
 
 # #290: the family sheet's unit (its registry row's drawing_unit); every
 # printed limit below is authored for, and judged on, its decimal-inch grid.
-UNIT = drawing_unit("parts/dt-cone-gear", _config.parts("dt-cone-gear"))
+UNIT = "in"
 
 
 def inch_grid_mm(value_mm: float, places: int, rounding: Any = round) -> float:

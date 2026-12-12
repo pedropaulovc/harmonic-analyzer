@@ -4730,8 +4730,14 @@ def _check_graph_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             ),
             config_py,
             # test_package_unit_declarations reads every package's own raw
-            # drawing_unit row (#290 explicit declarations).
+            # drawing_unit row (#290) and checks every non-test script's
+            # literal *UNIT declarations against those rows (#2701).
             str((SCRIPTS_DIR / "test_package_unit_declarations.py").resolve()),
+            *(
+                str(_resolved(path))
+                for path in sorted(SCRIPTS_DIR.glob("*.py"))
+                if not path.name.startswith("test_")
+            ),
             *parts_registry_files(),
             *assembly_contract_files(),
             # test_part_coverage counts a tier-1 hardware.yaml row as the

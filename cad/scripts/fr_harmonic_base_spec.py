@@ -10,18 +10,16 @@ keep maps so part marks and drawing keeps stay aligned.
 
 from __future__ import annotations
 
-import _config
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from _surface_finish import SEAT_UM, SurfaceFinishControl
 from _cone_axis_constants import FRAME_FRONT_COLUMN_Z, FRAME_REAR_COLUMN_Z
 from frame_column_stations import COLUMN_SOCKET_DIAMETER, COLUMN_X
 
 # The sheet prints decimal inch (issue #290, ``drawing_unit: in``).
-UNIT = drawing_unit("parts/fr-harmonic-base", _config.parts("fr-harmonic-base"))
+UNIT = "in"
 
 MM_PER_IN = 25.4
 

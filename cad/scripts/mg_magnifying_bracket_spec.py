@@ -9,13 +9,9 @@ those printed limits.
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import edge_break_radius_mm, inside_corner_radius_mm, printed_band_mm
 
-UNIT = drawing_unit(
-    "parts/mg-magnifying-bracket", _config.parts("mg-magnifying-bracket")
-)
+UNIT = "in"
 
 # The matched-width foot has no lateral ledge or axial bridge fillet.
 # Outside free-foot rounds stay at the title block's .010 edge break; the

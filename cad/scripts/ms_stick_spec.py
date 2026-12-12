@@ -44,8 +44,6 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-import _config
-from _package_units import drawing_unit
 from _inch_wall_limits import WALL_TARGET_MM
 from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from ms_stick_geom import (
@@ -57,7 +55,7 @@ from ms_stick_geom import (
 )
 
 # The sheet unit the registry row declares.
-UNIT = drawing_unit("parts/ms-stick", _config.parts("ms-stick"))
+UNIT = "in"
 
 
 def inch_text(value_mm: float, places: int) -> str:

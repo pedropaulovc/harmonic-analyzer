@@ -35,7 +35,6 @@ import math
 import _config
 from _hole_spec import NUMBER_DRILL_MM, HoleSpec, drill_process
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -48,7 +47,7 @@ _ROW = _config.parts("dt-cylinder-gear-tl-cam-clamp-washer")
 if PART_NAME != "dt-cylinder-gear-tl-cam-clamp-washer":
     raise AssertionError("PART_NAME and the registry row it reads disagree")
 NUMBER = str(_ROW["number"])
-UNIT = drawing_unit("parts/dt-cylinder-gear-tl-cam-clamp-washer", _ROW)
+UNIT = "in"
 INCH = 25.4
 
 # Mirrored mates (asserted against their registry rows in the pytest). The

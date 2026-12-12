@@ -3541,13 +3541,6 @@ def test_config_deps_are_fine_grained():
         "tolerances/cone_drum_oblique_mesh.yaml",
         "tolerances/gear_tip.yaml",
         "parts/dt-cone-gear.yaml",
-        # cone_set_stack reads the drum, arbor and pedestal specs, whose sheet
-        # unit (#290 drawing_unit) lives on their own registry rows.
-        "parts/dt-cylinder-gear.yaml",
-        "parts/dt-cylinder-gear-shaft.yaml",
-        "parts/dt-arbor-pedestal.yaml",
-        # The cone shaft's land bands read its own row's drawing_unit (#290).
-        "parts/dt-cone-gear-shaft.yaml",
         "parts/_defaults.yaml",
         "title_block.yaml",
     }, _rel(cone, cfg)
@@ -3583,32 +3576,26 @@ def test_config_deps_are_fine_grained():
     # stamps. _recipe_files is the single source for the FULL/REFRESH digest AND the
     # file_dep, so narrowing it keeps that parity intact.
     frame_recipe = _rel(dodo._recipe_files("fr_frame"), cfg)
-    # #290 transition: a spec/geometry module the frame imports reads its own
-    # registry row (and with it the shared defaults) for its sheet's
-    # drawing_unit (UNIT); only those rows may appear.  Cutover removes the
-    # switch and this allowance.
-    drawing_unit_rows = {
+    # After the #290/#2701 spec-unit cutover, specs state their unit literally
+    # instead of reading _config.parts() at import; only fr_tube_frame_spec's
+    # mate part-number callout reads (base and top-frame rows) remain.
+    frame_part_rows = {
         "parts/_defaults.yaml",
-        "parts/ch-fulcrum-keeper.yaml",
-        "parts/dt-arbor-pedestal.yaml",
-        "parts/dt-crank-hub.yaml",
-        "parts/dt-crank-pin-ring.yaml",
-        "parts/dt-crank-pin.yaml",
-        "parts/dt-pinion-pivot-block.yaml",
         "parts/fr-harmonic-base.yaml",
-        "parts/fr-nameplate.yaml",
-        "parts/fr-rocker-arm-support.yaml",
         "parts/fr-top-frame.yaml",
-        "parts/fr-tube-frame.yaml",
-        "parts/sh-vn-sprocket-drive-pin.yaml",
-        "parts/sm-knife-mount.yaml",
-        "parts/sm-summing-lever.yaml",
-        "parts/sm-vn-knife-hanger-stud.yaml",
-        "parts/sm-vn-knife-mount-dowel.yaml",
     }
     assert not any(
-        t.startswith("parts/") and t not in drawing_unit_rows for t in frame_recipe
+        t.startswith("parts/") and t not in frame_part_rows for t in frame_recipe
     ), frame_recipe
+    # #2701 regression guard: editing ch-connecting-rod.yaml must not re-key
+    # unrelated drawings that import ch_connecting_rod_spec for geometry only.
+    pinion_lever_drawing_deps = _rel(
+        dodo._drawing_file_deps("dt_pinion_lever"),
+        cfg,
+    )
+    assert "parts/ch-connecting-rod.yaml" not in pinion_lever_drawing_deps, (
+        pinion_lever_drawing_deps
+    )
     assert "dimensions.yaml" not in frame_recipe
     # Assembly title stamping is a separate contract: every released assembly
     # drawing owns TOL_* properties and therefore tracks title_block.yaml, but

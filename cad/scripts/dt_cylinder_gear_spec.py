@@ -17,7 +17,6 @@ import dt_cylinder_gear_shaft_spec as arbor
 from _fit_deviations import deviations
 from _fit_ream_slide import REAM_SLIDE
 from _gear_fit_limits import gear_tip_band_mm
-from _package_units import drawing_unit
 from _printed_tolerance import printed_deviations
 from _gtol_cylinder import CylinderFace
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
@@ -28,7 +27,7 @@ MM_PER_IN = 25.4
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the bands,
 # places and roughness below are authored for it.
-UNIT = drawing_unit("parts/dt-cylinder-gear", _config.parts("dt-cylinder-gear"))
+UNIT = "in"
 
 # --- gear tooth system (build_dt_cylinder_gear.py / gear_train.yaml) ------------
 TEETH = int(_config.machine("gear_train", "cylinder_teeth"))

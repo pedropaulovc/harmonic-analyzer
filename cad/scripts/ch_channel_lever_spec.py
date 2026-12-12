@@ -12,10 +12,8 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _hole_spec import HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -27,7 +25,7 @@ from _surface_finish import SurfaceFinishControl
 # #290: the sheet prints decimal inch (the row's ``drawing_unit``). Lengths
 # stay millimetres, each fabricated one the exact decimal of its printed inch
 # value; the reach and the hub length are kinematic closures and stay exact.
-UNIT = drawing_unit("parts/ch-channel-lever", _config.parts("ch-channel-lever"))
+UNIT = "in"
 
 
 # --- Nominal geometry (DIMENSIONS.md "Chapter 17"). ---

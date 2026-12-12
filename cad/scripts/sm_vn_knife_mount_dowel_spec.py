@@ -40,14 +40,12 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _mcmaster_98381a473 import (
     DIA_BAND_IN,
     ENDS,
     DOWEL_SIZE,
     MM_PER_IN,
 )
-from _package_units import drawing_unit
 from _fit_ream_h7 import REAM_H7
 from _hole_spec import DRILL_POINT_H
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
@@ -55,10 +53,10 @@ from _supplier_pin_data import SupplierPinReference
 
 # The knife mount's slip hole and its depth print on its sheet, in
 # its unit (#290); the press ream's on MHA-FR-02's.
-_MOUNT_UNIT = drawing_unit("parts/sm-knife-mount", _config.parts("sm-knife-mount"))
+_MOUNT_UNIT = "in"
 # The press ream's size, depth and stations print on MHA-FR-02, in its unit,
 # read off its row (fr_top_frame_spec imports this module).
-_FRAME_UNIT = drawing_unit("parts/fr-top-frame", _config.parts("fr-top-frame"))
+_FRAME_UNIT = "in"
 
 SKU = "98381A473"
 DIA, LENGTH = DOWEL_SIZE  # 3.175 x 19.05
@@ -256,7 +254,7 @@ if SLIP_ENGAGEMENT_D_MIN < PRESS_ENGAGEMENT_MIN_D:
 
 # The pin's own sheet unit (#290 drawing_unit): an inch sheet's UNIT: IN
 # names the supplier REFs' unit, so they close without the inch suffix.
-SHEET_UNIT = drawing_unit("parts/sm-vn-knife-mount-dowel", _config.parts("sm-vn-knife-mount-dowel"))
+SHEET_UNIT = "in"
 
 # McMaster engineering drawing inspected 2026-10-19; supplier information
 # only. Installation/finished controls above are intentionally unchanged.

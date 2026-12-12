@@ -30,13 +30,9 @@ from _mcmaster_91251a337 import (
     PART_NO,
     THREAD as THREAD,
 )
-from _package_units import drawing_unit
 
 PART_NAME = "dt-cylinder-gear-tl-vn-cam-clamp-screw"
-UNIT = drawing_unit(
-    "parts/dt-cylinder-gear-tl-vn-cam-clamp-screw",
-    _config.parts("dt-cylinder-gear-tl-vn-cam-clamp-screw"),
-)
+UNIT = "in"
 SKU = PART_NO
 QUANTITY = 1
 if int(_config.parts("dt-cylinder-gear-tl-vn-cam-clamp-screw")["quantity"]) != QUANTITY:

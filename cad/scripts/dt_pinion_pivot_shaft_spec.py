@@ -15,10 +15,8 @@ part marks and drawing keeps (``test_dt_pinion_pivot_shaft_drawing.py``).
 
 from __future__ import annotations
 
-import _config
 from _fit_shaft_h import SHAFT_H
 from _gtol_cylinder import CylinderFace
-from _package_units import drawing_unit
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 import dt_vn_pinion_strap_pin_spec as _strap_pin
 from pinion_rig_layout import (
@@ -26,9 +24,7 @@ from pinion_rig_layout import (
     TORQUE_SHAFT_PIN_HOLE_Z,
 )
 
-UNIT = drawing_unit(
-    "parts/dt-pinion-pivot-shaft", _config.parts("dt-pinion-pivot-shaft")
-)
+UNIT = "in"
 SHAFT_DIA = 6.35  # 1/4 in: rides both pivot blocks' east bores and the straps
 # Set back-flush with the back block's outer face; ruling (c) moved the front
 # block inboard to the front strap (pinion_rig_layout), 192 -> 182.0, then

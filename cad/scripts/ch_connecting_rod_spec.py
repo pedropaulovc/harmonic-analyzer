@@ -10,20 +10,18 @@ from __future__ import annotations
 
 import math
 
-import _config
 import channel_frame_geom
 import _rocker_interface as rocker_interface
 import dt_cylinder_gear_spec
 from _gtol_cylinder import CylinderFace
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit. Lengths
 # stay physical millimetres, each the exact decimal of its printed inch value;
 # the centre distance is the kinematic closure and stays exact.
-UNIT = drawing_unit("parts/ch-connecting-rod", _config.parts("ch-connecting-rod"))
+UNIT = "in"
 
 # Nominal geometry (DIMENSIONS.md "Chapter 13 - Connecting rods").
 # Close the actual phased cam centre to the level rocker's pin. The rocker

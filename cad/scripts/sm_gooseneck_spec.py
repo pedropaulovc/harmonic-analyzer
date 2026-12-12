@@ -34,14 +34,12 @@ from __future__ import annotations
 
 import math
 
-import _config
 import sm_gooseneck_arm_seat as seat
 import sm_gooseneck_geom as geom
-from _package_units import drawing_unit
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit, and the
 # geometry module's SHEET_UNIT, so the two must agree.
-UNIT = drawing_unit("parts/sm-gooseneck", _config.parts("sm-gooseneck"))
+UNIT = "in"
 if UNIT != geom.SHEET_UNIT:
     raise AssertionError("MHA-SM-01's registry unit is not its geometry's SHEET_UNIT")
 

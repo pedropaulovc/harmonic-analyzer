@@ -35,13 +35,11 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _fit_deviations import deviations
 from _gear_fit_limits import gear_tip_band_mm
 from _gear_quality import toothspace_runout_tir_mm
 from _hole_spec import THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -66,7 +64,7 @@ from stock_form_cutter import (
 
 MM_PER_IN = 25.4
 
-UNIT = drawing_unit("parts/pd-rack-pinion", _config.parts("pd-rack-pinion"))
+UNIT = "in"
 
 
 def inch_text(value_mm: float, places: int) -> str:

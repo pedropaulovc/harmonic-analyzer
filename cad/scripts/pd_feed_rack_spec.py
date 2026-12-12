@@ -23,7 +23,6 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
-import _config
 import _gear_quality as quality
 from _hole_spec import (
     DRILL_POINT_H,
@@ -39,13 +38,12 @@ from _printed_tolerance import (
     edge_break_radius_mm,
     printed_band_mm,
 )
-from _package_units import drawing_unit
 
 import pd_transgear_feed_pinion_spec as FEED
 from pd_platen_spec import GUIDE_HOLE_X, PLATE_WIDTH
 
 # #290: the sheet prints decimal inch.
-UNIT = drawing_unit("parts/pd-feed-rack", _config.parts("pd-feed-rack"))
+UNIT = "in"
 
 MM_PER_IN = FEED.MM_PER_IN
 DP = FEED.DIAMETRAL_PITCH

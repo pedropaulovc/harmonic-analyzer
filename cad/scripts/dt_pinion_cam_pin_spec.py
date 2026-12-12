@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import _config
 from _gtol_cylinder import CylinderFace
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from dt_pinion_bracket_geometry import PIN_BORE as SEAT_DIA
@@ -29,7 +28,7 @@ from dt_pinion_cam_pin_geometry import (
 SEAT_BAND = (0.0762, 0.0)
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/dt-pinion-cam-pin", _config.parts("dt-pinion-cam-pin"))
+UNIT = "in"
 
 # U27 (Main, 2026-09-23): no press.  The stud is stock drill rod slipped into
 # the MHA-DT-14 strap's follower seat and bonded with LOCTITE 638, inside the

@@ -55,7 +55,6 @@ from _gtol_controls import GeometricControl, PartDatum
 from _gtol_cylinder import CylinderFace
 from _hole_spec import DRILL_POINT_H, THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _fit_ream_h7 import REAM_H7
 from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from pd_cluster_stack_band import FIT_LENGTH_BAND_IN, STACK_NAME
@@ -75,7 +74,7 @@ from stock_form_cutter import (
 )
 
 MM_PER_IN = 25.4
-UNIT = drawing_unit("parts/pd-transgear-knob-shaft", _config.parts("pd-transgear-knob-shaft"))
+UNIT = "in"
 EDGE_BREAK_MAX = edge_break_chamfer_mm(unit=UNIT)
 ENGAGEMENT_FLOOR_D = 1.5
 

@@ -32,11 +32,9 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _external_thread_limits import shank_float_max_mm
 from _hole_spec import NUMBER_DRILL_MM, THREAD_MAJOR_MM, HoleSpec
 from _inch_wall_limits import WALL_FLOOR_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -50,9 +48,7 @@ from pd_platen_spec import DRAWING_PRECISION_BY_NAME as PLATEN_PRECISION
 from pd_platen_spec import GUIDE_HOLE_DIA, GUIDE_HOLE_X, GUIDE_HOLE_Y, PLATE_WIDTH
 from pd_platen_spec import UNIT as PLATEN_UNIT
 
-UNIT = drawing_unit(
-    "parts/pd-platen-bottom-guide", _config.parts("pd-platen-bottom-guide")
-)
+UNIT = "in"
 MM_PER_IN = 25.4
 PLACES = 3
 BAND = printed_band_mm(PLACES, unit=UNIT)  # +/-.005

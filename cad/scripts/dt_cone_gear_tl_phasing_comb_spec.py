@@ -61,7 +61,6 @@ import math
 import _config
 import cone_tip_cluster as cluster
 import dt_cone_gear_spec as family
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from cone_stack_end_play import STACK_FEELER, STACK_FEELER_BAND
 
@@ -70,7 +69,7 @@ _ROW = _config.parts("dt-cone-gear-tl-phasing-comb")
 if PART_NAME != "dt-cone-gear-tl-phasing-comb":
     raise AssertionError("PART_NAME and the registry row it reads disagree")
 PART_NUMBER = str(_ROW["number"])
-UNIT = drawing_unit("parts/dt-cone-gear-tl-phasing-comb", _ROW)
+UNIT = "in"
 INCH = family.MM_PER_IN
 if UNIT != "in":
     raise AssertionError("the phasing comb prints in inch")

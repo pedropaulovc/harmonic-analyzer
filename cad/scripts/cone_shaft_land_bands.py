@@ -10,14 +10,12 @@ does not re-key every cone gear (Main ruling, 2026-09-25).
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import printed_deviations
 from _fit_shaft_h import SHAFT_H
 
 # #290: the shaft sheet's unit (its registry row's drawing_unit); every land
 # below prints, and is judged, in it.
-UNIT = drawing_unit("parts/dt-cone-gear-shaft", _config.parts("dt-cone-gear-shaft"))
+UNIT = "in"
 
 # Diameter bands, one NAMED class per land, applied to the model dimension
 # by build_dt_cone_gear_shaft, never "+0.00/-0.02" typed as sheet callout text.

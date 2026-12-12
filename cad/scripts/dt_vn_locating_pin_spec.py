@@ -26,9 +26,7 @@ y = 0, the rounded lead end at y = LENGTH.
 
 from __future__ import annotations
 
-import _config
 from _mcmaster_98381a417 import DIA_BAND_IN, DOWEL_SIZE, MM_PER_IN
-from _package_units import drawing_unit
 from _sprocket_seat_geometry import DRIVE_PIN_LENGTH_GRADE
 from _supplier_pin_data import SupplierPinReference
 
@@ -46,7 +44,7 @@ __all__ = [
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; it drops
 # the supplier REFs' inch suffix.
-UNIT = drawing_unit("parts/dt-vn-locating-pin", _config.parts("dt-vn-locating-pin"))
+UNIT = "in"
 
 SKU = "98381A417"
 DIA, LENGTH = DOWEL_SIZE  # 1.5875 x 9.525

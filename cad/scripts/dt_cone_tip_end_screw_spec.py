@@ -28,7 +28,6 @@ from __future__ import annotations
 
 import math
 
-import _config
 import cone_stack_end_play as end_play
 import cone_tip_cluster as tip
 import dt_cone_tip_gear_spec as tip_gear
@@ -44,13 +43,10 @@ from _mcmaster_91794a559 import (
     THREAD,
     THREAD_MINOR_MIN_MM,
 )
-from _package_units import drawing_unit
 from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 
 PART_NAME = "dt-cone-tip-end-screw"
-UNIT = drawing_unit(
-    "parts/dt-cone-tip-end-screw", _config.parts("dt-cone-tip-end-screw")
-)
+UNIT = "in"
 MM_PER_IN = tip.MM_PER_IN
 if SKU != tip.END_SCREW_SKU:
     raise AssertionError(f"MHA-DT-39 stock {SKU} is not {tip.END_SCREW_SKU}")

@@ -12,9 +12,7 @@ location is a +/- from the bore axis or a face, authored on the part.
 
 from __future__ import annotations
 
-import _config
 from _hole_spec import THREAD_MAJOR_MM
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm, printed_deviations
 from sh_column_clamp_back_geom import (  # noqa: F401
     BLOCK_DEPTH,
@@ -45,7 +43,7 @@ from sh_column_clamp_front_geom import (  # noqa: F401
     EAR_HOLE_Z,
 )
 
-UNIT = drawing_unit("parts/sh-column-clamp-back", _config.parts("sh-column-clamp-back"))
+UNIT = "in"
 
 FRONT_ARC_MATE = "MHA-SH-01"
 

@@ -4,11 +4,9 @@ from __future__ import annotations
 
 import math
 
-import _config
 import pinion_rig_layout as _rig
 from _fit_shaft_h import SHAFT_H
 from _gtol_cylinder import CylinderFace
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from dt_pinion_cam_geometry import CAM_LEN as _CAM_LEN
@@ -16,7 +14,7 @@ from dt_pinion_cam_geometry import SET_SCREW_Z as _CAM_SET_SCREW_Z
 from dt_pinion_lever_geometry import PIN_HOLE_DRILL as _PIN_HOLE_DRILL
 from pinion_rig_layout import LIFT_ROD_LEN
 
-UNIT = drawing_unit("parts/dt-pinion-lift-rod", _config.parts("dt-pinion-lift-rod"))
+UNIT = "in"
 ROD_DIA = 6.35
 # Back end sits flush with the back block; front end carries the lever hub past
 # the front block. Sized by pinion_rig_layout.LIFT_ROD_LEN so the lever throw
@@ -55,7 +53,7 @@ _IN = 25.4
 # drawing script, which may import both, proves every value at import time.
 # One pitch off the major each side is the screw's 45 deg point (the
 # ch_pivot_bracket_spec.SET_SCREW_POINT_DIA convention): the face that seats.
-CAM_UNIT = drawing_unit("parts/dt-pinion-cam", _config.parts("dt-pinion-cam"))
+CAM_UNIT = "in"
 CAM_LENGTH_PLACES = 2
 CAM_SET_SCREW_Z_PLACES = 2
 CAM_SET_SCREW_MAJOR_MAX = 0.086 * _IN

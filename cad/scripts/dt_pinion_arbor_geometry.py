@@ -16,9 +16,7 @@ from __future__ import annotations
 import math
 from itertools import product
 
-import _config
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from dt_pinion_bracket_geometry import THICKNESS as STRAP_T
 from dt_pinion_bracket_geometry import THICKNESS_LIMITS as STRAP_T_LIMITS
@@ -34,7 +32,7 @@ from pinion_rig_layout import (
 # #290: the registry row's drawing_unit (in) is MHA-DT-22's sheet unit.  Every
 # axial station and length on it prints at the title block's .XX: the land,
 # drum-station, pin, wall and run-out stacks all read them, so none is .X.
-UNIT = drawing_unit("parts/dt-pinion-arbor", _config.parts("dt-pinion-arbor"))
+UNIT = "in"
 LINEAR_XX_BAND = printed_band_mm(2, unit=UNIT)  # .XX title-block row, .01 in
 
 

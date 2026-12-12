@@ -37,8 +37,6 @@ from dataclasses import dataclass
 import dt_cone_gear_shaft_spec as shaft
 import dt_cone_pivot_post_spec as post
 import dt_crank_drive_gear_spec as gear64
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 
 Point = tuple[float, float, float]
@@ -60,7 +58,7 @@ BODY_Y = (-post.BORE_HEIGHT, post.BLOCK_HEIGHT - post.BORE_HEIGHT)
 # --- The print-worst terms ----------------------------------------------------
 # The post's rows print in its own sheet's unit, read from its registry row so
 # this stays right whichever conversion lands first (#290).
-POST_UNIT = drawing_unit("parts/dt-cone-pivot-post", _config.parts("dt-cone-pivot-post"))
+POST_UNIT = post.UNIT
 # Each moves a surface toward the other.
 #   the crank boss's north face, CrankBossStartZ at .XX
 CRANK_BOSS_NORTH = printed_band_mm(post.DRAWING_PRECISION_BY_NAME["CrankBossStartZ"], unit=POST_UNIT)

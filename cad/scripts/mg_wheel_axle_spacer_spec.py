@@ -30,7 +30,6 @@ from __future__ import annotations
 import _config
 import mg_vn_wheel_axle_back_washer_spec as _back
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_deviations
 from _surface_finish import SurfaceFinishControl
 from mg_magnifying_wheel_geom import HUB_BACK_Z
@@ -38,7 +37,7 @@ from mg_wheel_bar_geom import BAR_FRONT_Z
 from _recording_geometry import PEN_Z_MID
 
 # #290: the spacer's sheet prints decimal inch.
-UNIT = drawing_unit("parts/mg-wheel-axle-spacer", _config.parts("mg-wheel-axle-spacer"))
+UNIT = "in"
 
 # Bar face -> spacer -> back washer -> hub back face -> spokes' mid-plane on
 # the pen-rod line.

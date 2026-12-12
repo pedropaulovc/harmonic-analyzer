@@ -40,7 +40,6 @@ from __future__ import annotations
 import math
 
 import _config
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 
 PART_NAME = "dt-cylinder-gear-tl-cam-clock-pin"
@@ -49,7 +48,7 @@ _ROW = _config.parts("dt-cylinder-gear-tl-cam-clock-pin")
 if PART_NAME != "dt-cylinder-gear-tl-cam-clock-pin":
     raise AssertionError("PART_NAME and the registry row it reads disagree")
 NUMBER = str(_ROW["number"])
-UNIT = drawing_unit("parts/dt-cylinder-gear-tl-cam-clock-pin", _ROW)
+UNIT = "in"
 FIXTURE_NUMBER = str(_config.parts("dt-cylinder-gear-tl-cam-fixture")["number"])
 INCH = 25.4
 

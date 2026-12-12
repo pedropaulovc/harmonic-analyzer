@@ -28,7 +28,6 @@ from __future__ import annotations
 import math
 import sys
 
-import _config
 import _telemetry
 from _appearance import apply_material
 from _check import check
@@ -64,7 +63,6 @@ from _sketch_circle import define_circle
 from _holes import CLEARANCE_MM, HoleSpec, SharedCoordinate, wizard_holes
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
 from _document_units import apply_package_model_units
-from _package_units import drawing_unit
 from _part_properties import part_drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
@@ -91,7 +89,7 @@ PART_NAME = "pd-platen-clip"
 MATERIAL = "Brass"  # see _appearance.apply_material docstring
 # #290: the registry row's drawing_unit (in) is this sheet's unit; lengths are
 # physical millimetres, each the exact decimal of its printed inch value.
-UNIT = drawing_unit(f"parts/{PART_NAME}", _config.parts(PART_NAME))
+UNIT = "in"
 
 # ch22 p.55 rear photo: 86.7 of the 140 mm plate (0.619) x PLATE_HEIGHT
 # 134.82 = 83.5, on the .XX grid.

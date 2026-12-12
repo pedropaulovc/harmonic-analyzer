@@ -13,8 +13,6 @@ this module, so drawing data here would re-key them on every sheet edit.
 from __future__ import annotations
 import math
 
-import _config
-from _package_units import drawing_unit
 
 from top_frame_plane import FULCRUM_KEEPER_SEAT_Y
 # The top notch's plate.
@@ -28,7 +26,7 @@ MM_PER_IN = 25.4
 # value; the 1/4 square stock is as bought, and the bar length, the foot
 # notch's depth and the pin's drop close the rocker-bar-lever chain and stay
 # exact.
-UNIT = drawing_unit("parts/ch-amplitude-bar", _config.parts("ch-amplitude-bar"))
+UNIT = "in"
 
 # --- The foot notch's plate, the rocker strap: ch_rocker_arm_spec's .098
 # +/-.001, restated (test_ch_amplitude_bar_drawing checks the two agree). ---

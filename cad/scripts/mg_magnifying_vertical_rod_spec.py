@@ -14,8 +14,6 @@ shoulder at SHOULDER_X, the bottom dome's tip at ROD_LENGTH.
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 from mg_magnifying_vertical_rod_geom import (
     BODY_LENGTH,
     DOME_R,
@@ -82,9 +80,7 @@ __all__ = [
 ]
 
 # #290: the sheet prints decimal inch.
-UNIT = drawing_unit(
-    "parts/mg-magnifying-vertical-rod", _config.parts("mg-magnifying-vertical-rod")
-)
+UNIT = "in"
 
 # Full thread on the rod (drawing-guidelines.md rule 18 counts full thread
 # only): from one pitch behind the tip chamfer to the relief's far edge; the

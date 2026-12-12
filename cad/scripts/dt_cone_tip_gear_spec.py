@@ -27,7 +27,6 @@ import _config
 import cone_tip_cluster as cluster
 import dt_cone_gear_spec as family
 from _gtol_cylinder import CylinderFace
-from _package_units import drawing_unit
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from dt_cone_gear_notes import BLANK_DIA_REFERENCE_SKETCH
 
@@ -35,7 +34,7 @@ PART_NAME = "dt-cone-tip-gear"
 _ROW = _config.parts("dt-cone-tip-gear")
 PART_NUMBER = str(_ROW["number"])
 # The sheet's unit (the registry row's drawing_unit), as the family's.
-UNIT = drawing_unit("parts/dt-cone-tip-gear", _ROW)
+UNIT = "in"
 if PART_NAME != "dt-cone-tip-gear":
     raise AssertionError("PART_NAME and the registry row it reads disagree")
 MM_PER_IN = family.MM_PER_IN
