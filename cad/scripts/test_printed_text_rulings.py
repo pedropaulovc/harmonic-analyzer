@@ -213,7 +213,7 @@ def test_knife_mount_prints_its_heat_treatment_in_finish_only() -> None:
     # text does.
     assert re.search(r"\b4140/4142 HT\b", row["material_specification"])
     assert "HRC" not in row["material_specification"].upper()
-    assert re.search(r"28-32\s*HRC", row["finish"], re.IGNORECASE)
+    assert re.search(r"27-32\s*HRC", row["finish"], re.IGNORECASE)
     assert "UNPAINTED" in row["finish"].upper()
     texts = {
         name: text.upper()

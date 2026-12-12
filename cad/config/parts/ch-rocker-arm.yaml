@@ -6,7 +6,7 @@ ch-rocker-arm:
   quantity: 20
   tolerance_class: machined_block
   drawing_unit: in
-  process: "machined from solid stock"
+  process: "built up from MHA-CH-13 strap (1018 CF flat) and MHA-CH-12 hub (1018 round) bonded with LOCTITE 638 on a bond saddle; hub ends faced, F pivot bore and #47 rod-pin hole drilled, and black oxide finished on MHA-CH-06"
   machinist_exceptions:
     - id: "RV-01"
       kind: "accept"

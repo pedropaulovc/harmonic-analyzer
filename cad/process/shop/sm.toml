@@ -77,16 +77,17 @@ description = "Birchwood Casey Barricade rust protection oil"
 [stock.4130n-tube-1-2x0065]
 description = "4130-N seamless alloy steel tube, round tube, 1/2 in OD x .065 in wall"
 [stock.4140-ht-flat-5-8x1-1-4]
-description = "4140/4142 HT alloy steel, pre-hardened 28-32 HRC as supplied, flat bar, 5/8 x 1-1/4 in"
+description = "4140/4142 HT alloy steel, pre-hardened 27-32 HRC as supplied, flat bar, 5/8 x 1-1/4 in"
 [stock.gray-iron-g2-rect-1-1-2x5-1-4]
 # Dura-Bar's grade G2 is its ASTM A48 class 40 gray iron (stock-to-order.toml,
 # Q27 A); the printed line names the class, since a bare G2 reads as a G word.
 description = "Gray iron, Dura-Bar continuous-cast, ASTM A48 class 40, as-cast flat, 1-1/2 x 5-1/4 in"
 
 # --- MHA-SM-02 knife mount (cad/process/sm_knife_mount/plan.toml) ------------
-# Cutting settings on 4140/4142 HT, pre-hardened 28-32 HRC as supplied
-# (stock.4140-ht-flat-5-8x1-1-4), at the PM-30MV. Material key
-# 4140-ht-28-32-hrc. Hardness row: 28-32 HRC is 271-301 HB (Machinery's
+# Cutting settings on 4140/4142 HT, pre-hardened 27-32 HRC as supplied
+# (stock.4140-ht-flat-5-8x1-1-4; owner ruling 2026-11-24, #3516), at the
+# PM-30MV. Shared material key 4140-ht-28-32-hrc (also used by 28-32 HRC
+# round-bar plans). Hardness row: 27-32 HRC is ~265-301 HB (Machinery's
 # Handbook, comparative hardness table, PDF0871/p550), read in the handbook's
 # 275-325 HB rows.
 # End mill: Machinery's Handbook Table 11, Cutting Feeds and Speeds for

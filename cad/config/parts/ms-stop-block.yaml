@@ -6,4 +6,4 @@ ms-stop-block:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "milled .84 x .56 x .44 in brass block; window milled open into the plate-side face; #4-40 thumbscrew tap up through the head face; two #2-56 plate-screw holes match-drilled with its ms-stop-plate in one #49 pilot pass, then bottoming-tapped blind from the plate mating face (parts paired, not interchangeable)"
+  process: "milled .84 x .56 x .48 in brass block; window milled open into the plate-side face; #4-40 thumbscrew tap up through the head face; two #2-56 plate-screw holes match-drilled with its ms-stop-plate in one #49 pilot pass, then bottoming-tapped blind from the plate mating face (parts paired, not interchangeable)"

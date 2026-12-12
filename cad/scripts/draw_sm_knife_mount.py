@@ -290,7 +290,7 @@ TOP_KEEP = {
 # drilled #30 for MHA-SM-VN-53 (owner ruling 2026-11-24, fit audit OQ19, DRILLED
 # HOLES row), with depth printed as REF here and controlled in section A-A.
 LEVER_NUMBER = str(_config.parts("sm-summing-lever")["number"])
-# The bore is reamed to size in the supplied 28-32 HRC condition (Owner
+# The bore is reamed to size in the supplied 27-32 HRC condition (Owner
 # ruling 2026-11-10 (Pedro), #2334 option B1): the .4990 chucking reamer
 # (owner ruling 2026-11-23, tool audit Q13: "no 12 mm reamer"; .4991-.4995)
 # cuts inside the +.0015/0 band.
@@ -549,7 +549,7 @@ requirement(
 # the MHA-SM-03 trunnion (FRONT_KEEP "BoreDia", DIMENSION_CALLOUTS), Ra 63;
 # ⌖Ø.008|A|B at its BASIC .824 under A and BASIC .300 from B's axis
 # (BORE_FRAME_XY, BORE_BASIC_TEXT_XY, TAP_STATION_TEXT_XY), and ∥.002|A
-# (BORE_PARALLELISM_FRAME_XY). Reamed in the supplied 28-32 HRC condition.
+# (BORE_PARALLELISM_FRAME_XY). Reamed in the supplied 27-32 HRC condition.
 requirement(
     "knife_bore",
     kind="hole",

@@ -11,4 +11,4 @@ dt-cone-tip-gear-tl-form-cutter:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "on the end of a long 1/8 O1 drill rod, while soft: mill the flat to centre, scribe the tooth-space form on the face, file the form to the line with its front and side clearance, trial-cut brass; harden and temper the tip only; hone the face; cut to length and face the shank end"
+  process: "mill the flat and scribe; file the form; cut to length and file the shank end; soft trial cut in TL-02; harden and temper the tip; hone the face"

@@ -29,8 +29,9 @@ Key rulings:
   through both bores while tightening its screw (step 5); rear mount via the
   rock gauge (6G) before tightening its screw (6H).
 * 2026-11-10 (Pedro, #2334 option B1 with S1/S2, superseding the 2026-11-08 O1
-  40-45 HRC ruling): machined complete with HSS from as-supplied AISI 4140/4142
-  HT bar (28-32 HRC) with no shop heat treat. No check charges seat hardness;
+  40-45 HRC ruling) and 2026-11-24 (#3516, "Accept C27; widen the record to
+  C27-32"): machined complete with HSS from as-supplied AISI 4140/4142 HT bar
+  (27-32 HRC) with no shop heat treat. No check charges seat hardness;
   it need only out-rank the lever's soft parent-metal knife (#1611), and knife
   rolling resistance in the error budget remains an assumption to measure.
 """
@@ -104,7 +105,7 @@ SURFACE_FINISHES = (
 # General tolerances the printed places claim (title block, drawing-guidelines.md rule 3 (decimal places carry the tolerance)).
 _XX = printed_band_mm(2, unit=UNIT)
 _XXX = printed_band_mm(3, unit=UNIT)
-# The Ø.4985 bore is reamed through in the as-supplied 28-32 HRC condition
+# The Ø.4985 bore is reamed through in the as-supplied 27-32 HRC condition
 # (owner ruling 2026-11-10, #2334 option B1; owner ruling 2026-11-23, tool audit
 # Q13: dia .4985 +.0015/0, no 12 mm reamer). The .4990 chucking reamer
 # (shop-equipment tools.reamer-4990; ANSI B94.2 +.0001/+.0005, .4991-.4995)
