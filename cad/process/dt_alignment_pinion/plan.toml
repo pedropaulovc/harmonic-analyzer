@@ -516,7 +516,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0 and vertical level. Ball past end A, level with axis by eye, about .25 toward operator: touch end A toward −X (`G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`). Raise clear; `G0 Y<{{process.probe_radius_mm:in.4dot}} + half of D>` (over crest): read the crest's Z place at `X-.5000` and `X-5.5000` (Reading a size, a face's place each). Raise; probe out."
+instruction = "X0 and vertical level. Ball past end A, level with axis by eye, about .25 toward operator: touch end A toward −X (`G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`). Raise clear; `G0 Y<{{process.probe_radius_mm:in.4dot}} + half of D>` (over crest); at `X-.5000` and `X-5.5000`, read the crest's Z place (Reading a size, a face's place each). Raise; probe out."
 inspection = "The two Z places agree within {{process.axis_agree_in:.4dot}}: the head's swivel is level in the vertical plane. Not: loosen the BS-0's swivel lock, tilt its spindle level, lock it, and repeat Ops 90 and 100."
 gauge_checks = [{ gauge = "mill-z-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
@@ -550,8 +550,8 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. `G0 X-3.0000`, then `G0 Z0`: cutter clear beside drum, operator's side. Turn a tooth toward the drum; jog +Y (.001 steps near) until the {{process.leaf_in:.3dot}} leaf just drags: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` ({{process.first_run_shallow_in:.3dot}} shallow). Dry check, spindle stopped: `G0 Y-.0500`, `G0 X0.0000`, `G0 Y0.0000` (.004 off drum); turn cutter by hand past tailstock, then `G0 Y{{process.y_index_in:.4dot}}`."
-inspection = "At X0 Y0 Z0 (spindle stopped), cutter clears tailstock body and quill in X, and clears centre cone and quill by at least .06 in +Y (for the .047 cut plunge). Tight: retract to Y{{process.y_index_in:.4dot}}, move tailstock back for more centre stick-out (Op 130), and re-check."
+instruction = "Y0. `G0 X-3.0000`, then `G0 Z0`: cutter clear beside drum, operator's side. Turn a tooth toward the drum; jog +Y (.001 steps near) until the {{process.leaf_in:.3dot}} leaf just drags: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` ({{process.first_run_shallow_in:.3dot}} shallow). Dry check, spindle stopped: `G0 Y{{process.y_index_in:.4dot}}`, `G0 X0.0000`, then jog +Y slowly to `Y0.0000` watching clearance; turn cutter by hand, then `G0 Y{{process.y_index_in:.4dot}}`."
+inspection = "At X0 Y0 Z0 (spindle stopped), cutter clears tailstock body/quill in X and by .090+ in +Y, and centre cone by .096+ in +Y (.051 cut + .040 normal). Body/quill tight: Y{{process.y_index_in:.4dot}}, move tailstock back (Op 130). Cone tight: check X0, Y0, and Op 20 seat."
 gauge_checks = "other"
 
 [[setups.operations]]
