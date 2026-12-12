@@ -201,7 +201,9 @@ reamer_oal_mm = 88.9
 # arm, not the plate.
 tap_stack_max_mm = 289.052
 tap_wrench_reach_max_mm = 209.55
-quarter_mill_projection_min_mm = 19.05
+# 1/4 in end mill (28.575 mm flutes): flute length + 10 % minimum (31.43 mm,
+# 1.24 in; owner ruling 2026-11-25 on #3386).
+quarter_mill_projection_min_mm = 31.43
 # The 1/2 in end mill, Haas 03-0060, in the Shars 202-5303 Weldon R8 holder
 # (owner, Pedro, 2026-12-09, #4073): its set screw on the shank flat fixes
 # the stick-out at 1.43 in (36.32 mm) from the holder's face to the tip
@@ -596,7 +598,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-05-outline (`M6 T11`: 1/4 in end mill, at least .75 in out of the collet; set 2800): the rough pass .010 outside the outline in {{process.outline_levels:d}} levels to .010 into the plate, then the finish pass in one level at that depth, anticlockwise: the pivot round R.49, the two flanks, the square end. Air blast on the chips. Still screwed down, the square end's width."
+instruction = "Run pd-transgear-arm-05-outline (`M6 T11`: 1/4 in end mill, at least {{process.quarter_mill_projection_min_mm:in.2f}} in out of the collet; set 2800): the rough pass .010 outside the outline in {{process.outline_levels:d}} levels to .010 into the plate, then the finish pass in one level at that depth, anticlockwise: the pivot round R.49, the two flanks, the square end. Air blast on the chips. Still screwed down, the square end's width."
 inspection = "Square end {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}} wide across its two corners (the calipers). Over: run the file again as it stands (the rough levels pass in air; the finish pass takes off what the cutter sprang away from) and check again. Under: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_face_width_band_mm}}" }]
 fluid = "mill"

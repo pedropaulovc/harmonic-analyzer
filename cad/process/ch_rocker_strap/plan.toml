@@ -386,10 +386,11 @@ reamer_oal_mm = 177.8
 # Setup 2's shortest tool is bounded below by the collet's gauge alone, the
 # reach check's harshest case. The Tri Fly is never measured on the setter
 # (Op 50), so no file depends on its length.
-# 1/8 in end mill, 1-1/2 in overall, 1/2 in of flute: between this much out
-# of the collet and its flute length (4 diameters).
-eighth_mill_projection_min_mm = 12.0
-eighth_mill_projection_max_mm = 12.7
+# 1/8 in end mill, 1-1/2 in overall, 1/2 in (12.7 mm) of flute: at least
+# flute length + 10 % (13.97 mm, .55 in; owner ruling 2026-11-25 on #3386)
+# out of the collet, capped at .60 in so the tool stays stiff in 1018.
+eighth_mill_projection_min_mm = 13.97
+eighth_mill_projection_max_mm = 15.24
 
 [[tools]]
 id = "face-mill"
@@ -736,7 +737,7 @@ holding = "Blank bonded to the plate under its whole face: blue painter's tape o
 # set on lies behind the blank, and the bonded blank covers the hub
 # counterbore (Codjiflo #3876 r1): no zero is probed through the blank.
 zero = { offset = "`G54`, unchanged", x = "the end stop's face", y = "the fence face", z = "the sub-plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape)" }
-datum = "Program ch-rocker-strap-06-outline. The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-05-hub drilled it, and set the blank square. The jacks stay under the plate ends as Setup 2 set them. The plate moved under the bonded blank: peel the blank off, back the jacks off, indicate the plate, set all three zeros and jacks again on the bare plate as Setup 2 does, then re-tape and re-bond from Op 160."
+datum = "Program ch-rocker-strap-06-outline. The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-05-hub drilled it, and set the blank square. The jacks stay under the plate ends as Setup 2 set them. The plate moved under the bonded blank: peel it off, back the jacks off, indicate the plate, set all three zeros and jacks again on the bare plate as Setup 2 does; before ch-rocker-strap-06-outline cuts, re-tape and re-bond from Op 160; once cutting has begun, scrap the blank instead."
 diagram = { file = "diagrams/outline.svg", alt = "Plan of the sub-plate: blank bonded to the plate (blue tape, CA glue, blue tape) against the fence, no edge clamps; screw and washer at the hub hole; the fence notched under both tips of the strap; the 1/8 in end mill's slot runs round the whole outline, top arc toward the fence." }
 # Top: the strap on the thickest stack; deepest: the through cut stops in
 # the stack, above the plate top.

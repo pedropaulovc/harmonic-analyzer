@@ -254,8 +254,10 @@ drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
 drill_projection_max_mm = 112.8  # Archive 13/32 jobber, bounds the drills.
 # The 1/2 in end mill out of the collet as dechatter v11 measured it.
 half_mill_projection_mm = 48.8
-eighth_mill_projection_min_mm = 12.0
-eighth_mill_projection_max_mm = 12.7
+# 1/8 in end mill (12.7 mm flutes): flute length + 10 % minimum (13.97 mm,
+# .55 in; owner ruling 2026-11-25 on #3386), capped at .60 in.
+eighth_mill_projection_min_mm = 13.97
+eighth_mill_projection_max_mm = 15.24
 # Setup 3's jacks, one under each overhang, centred on the plate's width
 # jack_inset_mm in from its end (1 in clear of the clamp hole beside it),
 # set to the plate's underside: vise_bed_height_mm + parallel_height_mm

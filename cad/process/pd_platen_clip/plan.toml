@@ -8,9 +8,10 @@
 # to reach; the six bows are pressed in one squeeze per clip between matched
 # dies, the bow former, which the same file cuts from the same strip.
 #
-# Setup 1 at the bench: mike the C26000 H02 strip, saw two 3.60 in blanks
-# (A and B) off its end with the junior hacksaw, the strip sandwiched
-# between scrap wood blocks in the bench vise, file their burrs. Setup 2 on the
+# Setup 1 at the bench: mike the ~4 x 6 in remainder of the on-hand C26000 H02
+# 6 x 6 in sheet left after MHA-PD-14, saw two 2.00 x 3.60 in blanks (A and B)
+# off it with the junior hacksaw, the sheet sandwiched between scrap wood
+# blocks in the bench vise, and file their burrs. Setup 2 on the
 # PM-30MV: the spoil plate (fixtures.sheet-spoil-plate, 6 x 5 x 1/2 6061)
 # on 1 in parallels across the vise jaws, its back edge on the fixed jaw;
 # both blanks bonded to its top on blue painter's tape on the plate and on
@@ -33,14 +34,17 @@
 # The former's die radius springs back to the drawing's .06 rise: Ri/Rf =
 # 4x^3 - 3x + 1, x = Ri Y/(E t) (the springback relation the latch hook's
 # former record uses, fixtures.pd-latch-hook-former), E 16,000 ksi
-# (McMaster-Carr 8859K86), Y 290-359 MPa (the same record's range; Copper
-# Development Association, C26000 flat products, H02: 52 ksi = 359 MPa
-# typical), at the middle yield and the nominal strip; the recipe solves
-# the radius and checks that every corner of the yield range and the
-# strip's ±.002 lands inside the .05-.07 rise.
+# (McMaster-Carr's figure for its 260 strip, 8859K86), Y 290-359 MPa (the same
+# record's range; Copper Development Association, C26000 flat products, H02:
+# 52 ksi = 359 MPa typical), at the middle yield and the nominal .032 sheet;
+# the recipe solves the radius and checks that every corner of the yield range
+# and the sheet's ±.002 lands inside the .05-.07 rise.
 #
-# To order: the strip (stock-to-order.toml c260-h02-strip-032x2, McMaster
-# 8859K86; its rest goes to MHA-PD-14), the 1/16 downcut end mill
+# Owner ruling 2026-11-24 (#3522): "Use the sheet; buy strip only if the hook
+# takes a set." Both MHA-PD-14 and MHA-PD-03 use the on-hand .032 x 6 x 6 in
+# H02 sheet (stock-bought.toml c260-sheet-032-6x6, McMaster-Carr 8956K425;
+# MHA-PD-14 takes its 2.00 x 4.50 in blank first, leaving ~4 x 6 in for this
+# job). To order: the 1/16 downcut end mill
 # (tools-special-cutters.toml endmill-carbide-3fl-1-16-downcut, Harvey Tool
 # 896262, #3740) and the pin gauges (gauges.pin-gauges). The spoil plate is
 # to make from owned stock.
@@ -60,9 +64,9 @@ revision = "{{cad.revision}}"
 material = "{{cad.material_spec}}"
 material_key = "c260-h02"
 milling_material = "brass"
-stock = "Qty {{process.quantity:g}}. C26000 H02 brass strip, .032 x 2 x 12 in (two strips): two {{process.blank_length_in:.2dot}} in blanks sawn off one end of the first strip."
+stock = "Qty {{process.quantity:g}}. 260 brass sheet .032 × 6 × 6 in, H02, ASTM B36 (the ~4 × 6 in piece left after MHA-PD-14): two {{process.blank_width_in:.2dot}} × {{process.blank_length_in:.2dot}} in blanks sawn off it."
 shop = "../shop"
-stock_refs = ["c260-h02-strip-032x2"]
+stock_refs = ["c260-sheet-032-6x6"]
 
 # The shop's standing page carries what every traveler shares (units,
 # homing, Feed Hold, tool changes, proving a file); the finish prints at the
@@ -72,8 +76,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["First strip's rest", "Over 4.7 in is left after the two saw cuts: it is MHA-PD-14's, whose blank is 4.08 in."],
-  ["Spare strip", "The second strip is the spare: any new blank for this part comes from it."],
+  ["Cut after MHA-PD-14", "MHA-PD-14 takes its 2.00 × 4.50 in blank off one edge of the 6 × 6 in sheet first (proving the sheet's temper); this job saws both blanks from the ~4 × 6 in remainder."],
+  ["Remake stock", "Only ~1.9 × 3.6 in remains after both blanks (no full second pair); if a blank is scrapped, stop and order replacement .032 H02 brass (fallback 2 × 12 in strip or another 6 × 6 in sheet)."],
 ]
 
 [cad]
@@ -83,15 +87,16 @@ part = "pd-platen-clip"
 
 [parameters]
 quantity = 2
-# The blanks: sawn 3.60 in off the 2 in strip (its own width, as
-# supplied), each holding parts the recipe lays out; .032 as bought.
+# The blanks: two 2.00 x 3.60 in blanks sawn from the ~4 x 6 in remainder of
+# the on-hand 6 x 6 in sheet left after MHA-PD-14, each holding parts the
+# recipe lays out; .032 as bought.
 blank_length_in = 3.6
 blank_width_in = 2.0
 blank_thickness_in = 0.032
 blank_length_mm = 91.44
 blank_width_mm = 50.8
-# The strip's thickness as bought: McMaster-Carr 8859K86, .032 -.002/+.002
-# (stock-to-order.toml c260-h02-strip-032x2).
+# The sheet's thickness band: McMaster-Carr 8956K425 (stock-bought.toml
+# c260-sheet-032-6x6, H02 ASTM B36), .032 -.002/+.002.
 strip_thickness_min_in = 0.030
 strip_thickness_max_in = 0.034
 strip_thickness_min_mm = 0.762
@@ -310,18 +315,18 @@ ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: check the strip, saw two blanks"
+title = "Bench: check the sheet, saw two blanks"
 uses = ["plate"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/blank.svg", alt = "To scale: the 2 x 12 in strip laid out, blank A off its bought end, blank B next, each {{process.blank_length_in:.2dot}} in long and the strip's full 2 in wide, the rest kept for MHA-PD-14. Below, from above, the strip on edge between two wood blocks in the bench vise, the hacksaw blade on the line {{process.blank_length_in:.2dot}} in from the flush end, its kerf away from it (kerf and vise drawn schematic)." }
+diagram = { file = "diagrams/blank.svg", alt = "To scale: the 6 x 6 in sheet with MHA-PD-14's 2.00 x 4.50 in blank already taken off one edge, leaving the ~4 x 6 in remainder; blanks A and B, each {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in, laid out against the factory edge. Below, from above, the sheet on edge between two wood blocks in the bench vise at saw cut 1, the hacksaw blade on the line {{process.blank_length_in:.2dot}} in from the factory edge, its kerf on the waste side (kerf and vise drawn schematic)." }
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the strip as it arrives, 1 in in from each end."
-inspection = "Both readings {{process.strip_thickness_min_in:.3dot}}–{{process.strip_thickness_max_in:.3dot}}, else stop: it is not the .032 strip."
+instruction = "Mike the ~4 × 6 in sheet remainder left after MHA-PD-14, 1 in in from two opposite edges."
+inspection = "Both readings {{process.strip_thickness_min_in:.3dot}}–{{process.strip_thickness_max_in:.3dot}}, else stop: it is not the .032 sheet."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.strip_thickness_min_mm}}", "{{process.strip_thickness_max_mm}}"] }]
 
 [[setups.operations]]
@@ -329,7 +334,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Sandwich the strip between two scrap wood blocks (~3/4 × 3 × 9 in), bought end flush with both blocks; square a line {{process.blank_length_in:.2dot}} in from that end and clamp in bench vise (line 1/2 in past jaws). Saw straight down (waste side, light full-length strokes): blank A. Reverse blocks onto sawn end and saw blank B the same way. Keep the rest for MHA-PD-14."
+instruction = "Sandwich the ~4 × 6 in piece between two scrap wood blocks (~3/4 × 3 × 9 in), factory 6 in edge flush; mark {{process.blank_length_in:.2dot}} in from that edge, clamp (line 1/2 in past vise jaws), and saw off the trim strip (waste side, light full-length strokes). From that {{process.blank_length_in:.2dot}} × 6 in piece, saw blank A ({{process.blank_width_in:.2dot}} in wide) off one end, then blank B ({{process.blank_width_in:.2dot}} in) beside it."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -339,7 +344,7 @@ sizing = "other"
 steps = [
   { kind = "action", text = "Lay each blank on the spoil plate and file the saw burr off every sawn end, the file flat on the plate. Mark the blanks A and B." },
   { kind = "check", text = "Each lies flat: no end rocks or stands up when pressed." },
-  { kind = "stop", text = "An end still stands: saw a new blank off the spare strip the same way and try again." },
+  { kind = "stop", text = "An end still stands: press it flat on the plate and check again; if kinked, stop and order replacement .032 H02 brass (no full blank remains on the sheet)." },
 ]
 
 [[setups]]
@@ -357,7 +362,7 @@ holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on 
 # file re-run, every cut only traced again; a blank that let go once the file
 # has cut is the only scrap, and only that blank is replaced.
 zero = { offset = "`G54`", x = "the plate's left end", y = "the fixed jaw's bare face (the plate's back edge), +Y toward the fixed jaw", z = "the plate top, bare right of the tape" }
-datum = "Program pd-platen-clip-01-sheet. The file works {{process.tape_stack_mm:in.3dot}} above Z0 for the tape stack, starting each cut over the thickest stack ({{process.tape_stack_max_mm:in.3dot}}) and ending {{process.sheet_tip_into_plate_mm:in.3dot}} into the plate. Each clip's rail near end at X {{process.part_left_x_mm:in.3dot}}, the first clip's spring edge at Y {{process.clip_spring_edge_y_mm:in.3dot}}. The plate moved in the vise, both blanks fast on it: seat the plate again and set `G54` again as this setup does, then run the file again from its start (what is cut is only traced again). A blank moved before the file cut: free and re-bond (Ops 60–90). A blank moved once the file has cut: its cuts are out of place: scrap that blank and peel it and the plate's tape under it; saw and file one blank off the spare strip as Ops 20–30 do, then mike, clean, tape and bond it in its place as Ops 60–90 do, and run the file again from its start."
+datum = "Program pd-platen-clip-01-sheet. The file works {{process.tape_stack_mm:in.3dot}} above Z0 for the tape stack, starting each cut over the thickest stack ({{process.tape_stack_max_mm:in.3dot}}) and ending {{process.sheet_tip_into_plate_mm:in.3dot}} into the plate. Each clip's rail near end at X {{process.part_left_x_mm:in.3dot}}, the first clip's spring edge at Y {{process.clip_spring_edge_y_mm:in.3dot}}. The plate moved in the vise, both blanks fast on it: seat the plate again and set `G54` again as this setup does, then run the file again from its start (what is cut is only traced again). A blank moved before the file cut: free and re-bond (Ops 60–90). A blank moved once the file has cut: its cuts are out of place: scrap that blank and peel it and the plate's tape under it; stop and order replacement .032 H02 brass (no full blank remains on the sheet), then saw and file one blank as Ops 20–30 do, mike, clean, tape and bond it in its place as Ops 60–90 do, and run the file again from its start."
 diagram = { file = "diagrams/sheet.svg", alt = "Plan of the spoil plate in the vise, to scale: the plate's blue tape, four strips along X from its left end to 4 in, and blank A against the fixed jaw and blank B in front of it on it, both flush with the plate's left end; dashed, the tape seams along X; on A the two clips, rails toward the moving jaw, and the first lamination; on B the other three; each lamination split along its bow profile into a male half and a female half. The 1/16 in end mill at pd-platen-clip-01-sheet's first plunge, in clip 1's left hole, with a detail of the clockwise circle that opens it. A section across the jaws: the plate on a 1 in parallel at each jaw, its back edge on the fixed jaw, the blanks on their tape stack on top, the jaw tops {{process.jaw_top_over_plate_mm:in.3dot}} above the plate." }
 # Top: the thickest strip on the thickest tape stack; deepest: the cutter's
 # tip, .004 into the spoil plate. Across the jaws, the two blanks; along
@@ -463,7 +468,7 @@ steps = [
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Measure the first clip with calipers and the pins, and look over its outline: the setup's inspection lines." },
-  { kind = "stop", text = "Any size out of its band: scrap both clips (the second clip ran the same path) and stop. Find the cause (cutter, `G54`, the blank's seat), then repeat Setups 1 to 3 with two blanks off the spare strip." },
+  { kind = "stop", text = "Any size out of its band: scrap both clips (the second clip ran the same path) and stop. Find the cause (cutter, `G54`, the blank's seat), order replacement .032 H02 brass, then repeat Setups 1 to 3 with two new blanks." },
 ]
 
 [[setups]]

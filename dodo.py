@@ -4144,6 +4144,7 @@ def _collected_tests() -> list[Path]:
 
 def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     import _cam_programs
+    import _measured_cuts
     import _process_plans
     import _shop_equipment
 
@@ -4216,12 +4217,22 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             *(str(path.resolve()) for path in _shop_equipment.files()),
             # test_pm30mv_machine holds the machine definition to them.
             str(_cam_programs.MACHINE_PATH.resolve()),
-            # test_measured_cuts reads the dechatter reports and results files
-            # measured-cuts.toml names.
-            *(
-                str(path.resolve())
-                for pattern in ("*.html", "*.json")
-                for path in sorted((_process_plans.PROCESS_ROOT / "dechatter").glob(pattern))
+            # test_measured_cuts reads the report and results files
+            # measured-cuts.toml names, plus dechatter/*-results.json for the
+            # spindle-stops check (#3440: exclude unrelated dechatter/*.html).
+            *sorted(
+                {
+                    str((REPO_ROOT / record[field]).resolve())
+                    for record in _measured_cuts.records().values()
+                    for field in ("report", "results")
+                    if field in record
+                }
+                | {
+                    str(path.resolve())
+                    for path in (_process_plans.PROCESS_ROOT / "dechatter").glob(
+                        "*-results.json"
+                    )
+                }
             ),
             # test_cam_nc loads each CAM recipe by path (importlib, outside
             # cad/scripts); process tests read every plan at runtime, and a
