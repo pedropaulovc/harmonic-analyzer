@@ -260,6 +260,30 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                 },
             ],
         ]
+    import _cam_fixtures
+
+    _r_cut = p["cutter_dia_mm"] / 2
+    _t_cut = _cam_fixtures.tool_stack(_r_cut, p["stub_arbor_out_mm"], holder=_cam_fixtures.HolderKind.ARBOR)
+    _w = p["width_aim_in"] * IN
+    for _prog, _key, _jaw_x in (
+        ("dt-cone-gear-01-bar-end", "bar", -p["bs0_out_in"] * IN),
+        ("dt-cone-gear-02-round-arbor", "round", -(p["round_standoff_in"] * IN + _w)),
+        ("dt-cone-gear-03-keyed", "keyed", -(p["standoff_min_in"] * IN + _w)),
+    ):
+        # Smallest gear in each group sets the closest BS-0 jaw Y to the cutter
+        # (outer tip radius = root tip_r + plunge).
+        _grp = GROUPS[_key]
+        _od_r_min = (float(p[_grp["tip_r"]]) + float(p[_grp["plunge"]])) * IN
+        expect.append([
+            _prog,
+            "fixtures",
+            {
+                "tools": [_t_cut],
+                "solids": _cam_fixtures.dividing_head_solids(
+                    p["head_centre_height_mm"], _jaw_x, _r_cut + _od_r_min
+                ),
+            },
+        ])
     return {
         "stem": STEM,
         "step": step_path,

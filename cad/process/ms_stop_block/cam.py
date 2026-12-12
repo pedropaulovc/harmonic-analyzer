@@ -1210,6 +1210,16 @@ def context(
             f"every setting runs at 2800 rpm in the programs' checks, not {sorted(speeds)}"
         )
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+    )
     return {
         "stem": STEM,
         "step": step_path,

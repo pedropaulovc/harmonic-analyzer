@@ -1044,6 +1044,20 @@ def context(
         [name, "cleared", {"points": hole_centres, "radius": r, "z": levels[-1]}],
         [name, "keep_out", {"radius": r, "boxes": boxes}],
     ]
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # 1/16 in cutter at 0.100 in sheet margin clears the fixed jaw horizontally by 0.966 mm.
+            "pd-platen-clip-01-sheet": {"jaw_side_clearance": 0.9},
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

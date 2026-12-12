@@ -186,8 +186,12 @@ x_start_in = -6.14
 # The cut ends with the cutter's centre at end A: the space is full depth
 # there; the tailstock centre's cone in end A's seat (at the .23 top,
 # r .115 + .577 X) stays at least .0416 normal (1.06 mm) inside the cutter's
-# edge at the deepest the span allows (cam.py checks it).
+# edge at the deepest the span allows (cam.py checks it). Standing the
+# tailstock centre at least tailstock_standout_min_in (1.00 in) out of its
+# body leaves .125 in (3.175 mm) between the cutter's .875 leading edge and
+# the tailstock body, well above the 1.0 mm shop floor.
 x_end_in = 0.0
+tailstock_standout_min_in = 1.0
 # The Z touch: the cutter's centre a cutter radius (.875) past X-.075, so a
 # tooth pointing -X stands over the crest by end A and the arbor's nut
 # stays past the drum; the tailstock goes on after it.
@@ -541,7 +545,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Bolt the head's tailstock to the table in line with the head, its key in the centre T-slot, placed so its centre stands .90 or more out of its body when seated (rule; the cutter's edge reaches .875 past end A; Op 140 checks clearance dry). Lever indicator on its base, on the drum's top by end A, set to zero. Wind the tailstock's centre into end A's seat with a dab of {{fluid.centre}}, snug, and lock it."
+instruction = "Bolt the head's tailstock to the table in line with the head, its key in the centre T-slot, placed so its centre stands {{process.tailstock_standout_min_in:.2f}} or more out of its body when seated (rule; the cutter's edge reaches .875 past end A; Op 140 checks clearance dry). Lever indicator on its base, on the drum's top by end A, set to zero. Wind the tailstock's centre into end A's seat with a dab of {{fluid.centre}}, snug, and lock it."
 inspection = "The indicator moved .001 or less (25 divisions): the centre found the drum where it stood. Over: slacken the tailstock's bolts, let its centre find the seat, tighten; read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 

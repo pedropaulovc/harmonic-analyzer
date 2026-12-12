@@ -229,10 +229,10 @@ class Program:
             sections.append(Program(
                 self.path,
                 self.moves[start:end],
-                tuple(s for s in self.stops if first <= s.line < last),
+                tuple(replace(s, moves_before=s.moves_before - start) for s in self.stops if first <= s.line < last),
                 tuple(w for w in self.spindle if first <= w[0] < last),
                 tuple(n for n in self.machine_moves if first <= n < last),
-                tuple(p for p in self.probes if first <= p.line < last),
+                tuple(replace(p, moves_before=p.moves_before - start) for p in self.probes if first <= p.line < last),
                 index,
                 tuple(u for u in self.units if first <= u[0] < last),
                 tuple(n for n in self.length_lines if first <= n < last),
@@ -2558,7 +2558,20 @@ def check_fixtures(
                 if clearance <= 0.0:
                     continue
                 gap = np.hypot(np.maximum(across, 0.0), np.maximum(along, 0.0))
-                short = ~overlap & (gap < clearance - _TOL_MM)
+                side = float(solid.get("side_clearance", clearance))
+                top_cl = float(solid.get("top_clearance", clearance))
+                if side == clearance and top_cl == clearance:
+                    short = ~overlap & (gap < clearance - _TOL_MM)
+                elif side <= 0.0 and top_cl <= 0.0:
+                    short = np.zeros_like(overlap)
+                elif side <= 0.0:
+                    short = ~overlap & (across <= 0.0) & (along < top_cl - _TOL_MM)
+                elif top_cl <= 0.0:
+                    short = ~overlap & (along <= 0.0) & (across < side - _TOL_MM)
+                else:
+                    ax = np.maximum(across, 0.0) / side
+                    az = np.maximum(along, 0.0) / top_cl
+                    short = ~overlap & (np.hypot(ax, az) < 1.0 - _TOL_MM / max(side, top_cl))
                 if short.any():
                     k = int(np.argmin(np.where(short, gap, math.inf)))
                     key = (solid["name"], part)

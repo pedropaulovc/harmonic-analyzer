@@ -760,6 +760,22 @@ def context(
     ]
     expect += _bore_checks(open_name, opened, floor, cutter_r, open_boxes, small, [0.0, 0.0])
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # Hub cutter clears the indexing gap pins horizontally by 0.762-0.771 mm.
+            "pd-transgear-removable-01-t12-hub": {"side_clearances": {"gap pin A": 0.75, "gap pin B": 0.75}},
+            "pd-transgear-removable-03-t18-hub": {"side_clearances": {"gap pin A": 0.75, "gap pin B": 0.75}},
+            "pd-transgear-removable-05-t24-hub": {"side_clearances": {"gap pin A": 0.75, "gap pin B": 0.75}},
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

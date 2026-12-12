@@ -826,6 +826,20 @@ def context(
         ["pd-transgear-disc-hub-03-set-screw-tap", "air_feed", {"z_top": 0.0}],
     ]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # #2 centre drill body clears the floating #8-32 clamp washer horizontally by 0.489 mm.
+            "pd-transgear-disc-hub-01-flange-holes": {"side_clearances": {"clamp": 0.45}},
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

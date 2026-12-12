@@ -163,6 +163,24 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             },
         ],
     ]
+    import _cam_fixtures
+
+    _r_cut = p["cutter_dia_mm"] / 2
+    _od = p["od_aim_in"] * IN
+    # BS-0 jaw front face plane in G54 Z0: the parted face stands at x_north_in,
+    # and the chuck jaw faces stand standoff_min_in (1.26 in) behind the arbor
+    # shoulder along the 12-deg tilted axis (excluding arbor_grip_mm inside the chuck).
+    _jaw_x = (p["x_north_in"] - p["standoff_min_in"] / math.cos(incline)) * IN
+    expect.append([
+        PROGRAMS[0][0],
+        "fixtures",
+        {
+            "tools": [_cam_fixtures.tool_stack(_r_cut, p["arbor_nose_to_cutter_mm"], holder=_cam_fixtures.HolderKind.ARBOR)],
+            "solids": _cam_fixtures.dividing_head_solids(
+                p["head_centre_height_mm"], _jaw_x, _r_cut + _od / 2
+            ),
+        },
+    ])
     return {
         "stem": STEM,
         "step": step_path,

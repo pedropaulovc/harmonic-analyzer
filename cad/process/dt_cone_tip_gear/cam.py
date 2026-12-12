@@ -190,6 +190,26 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             },
         ],
     ]
+    import _cam_fixtures
+
+    _r_cut = p["cutter_dia_mm"] / 2
+    _od = features["features"]["tips"]["dia"][1] if "tips" in features["features"] else 10.0
+    # head_out_in (1.75 in) is from the tail end; G54 X0 is the north face (z_north_in = 0.55 in inside tail end),
+    # so the BS-0 jaw faces stand at -(head_out_in - z_north_in) and the tailstock centre meets the tail at +z_north_in.
+    # The fly cutter runs in a 3/8 R8 collet at bar_out_mm.
+    expect.append([
+        PROGRAMS[0][0],
+        "fixtures",
+        {
+            "tools": [_cam_fixtures.tool_stack(_r_cut, p["bar_out_mm"], holder=_cam_fixtures.HolderKind.R8)],
+            "solids": _cam_fixtures.dividing_head_solids(
+                p["head_centre_height_mm"],
+                -(p["head_out_in"] - p["z_north_in"]) * IN,
+                _r_cut + _od / 2,
+                tailstock_x=p["z_north_in"] * IN,
+            ),
+        },
+    ])
     return {
         "stem": STEM,
         "step": step_path,

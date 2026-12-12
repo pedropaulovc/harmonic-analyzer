@@ -1086,6 +1086,22 @@ def context(
             [program, "air_feed", {"z_top": depth}],
         ]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # End holes clear the 1/8 in parallel horizontally by 0.902 mm.
+            "pd-platen-guide-05-ends-drill": {
+                "side_clearances": {"parallel under the rough top": 0.85},
+            },
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

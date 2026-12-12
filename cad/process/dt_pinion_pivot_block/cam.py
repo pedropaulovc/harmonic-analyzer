@@ -963,6 +963,20 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # Front bores clear the 1/8 in fixed-jaw parallel horizontally by 0.970 mm.
+            "dt-pinion-pivot-block-05-front-bores": {"side_clearances": {"fixed-jaw parallel": 0.9}},
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

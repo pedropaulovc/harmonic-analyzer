@@ -2317,6 +2317,54 @@ def context(
         _agree(plan, f"{half}_half_column_gap_mm", column - (ys - low))
     _agree(plan, "top_b_column_gap_mm", column - (rear["b1"] - spans["b1"][0]))
 
+    import _cam_fixtures
+
+    # 01-foot: slab upright on the table, two LMS 1268 step clamps along X
+    # (strap 19.05 mm over Z0; coupled 3/8-16 studs 1 in past each slab end at
+    # foot_clamp_top); 5/16 drill runs in the 5/16 R8 collet (foot_drill_projection_mm).
+    # 02-slab..15-cavity: slab on 2 in 1-2-3 blocks (block_height_mm) over the
+    # table; 15-cavity@1 uses the R8 spindle-nose height (chamfer_projection_mm +
+    # r8_collet_gauge_mm) so the wider quill cylinder starts at the spindle nose
+    # while the narrow R8 collet face clears the studs horizontally by > 18 mm.
+    foot_half_x = p["blank_length_min_mm"] / 2
+    foot_solids = [
+        _cam_fixtures.table(-p["bar_width_min_mm"]),
+        *_cam_fixtures.step_clamp(0, IN, -foot_half_x, -1.0, 0.0, 0.0, foot_clamp_top),
+        *_cam_fixtures.step_clamp(0, IN, foot_half_x, 1.0, 0.0, 0.0, foot_clamp_top),
+    ]
+    slab_table = [_cam_fixtures.table(-(top + p["block_height_mm"]))]
+    fixture_overrides: dict[str, dict[str, Any]] = {
+        fr_foot: {
+            "solids": foot_solids,
+            "holders": {1: _cam_fixtures.HolderKind.R8},
+            "projections": {
+                0: p["spot_projection_mm"],
+                1: p["foot_drill_projection_mm"],
+            },
+        },
+        fr_cavity: {
+            "extra_solids": slab_table,
+            "projections": {
+                1: p["chamfer_projection_mm"] + p["r8_collet_gauge_mm"],
+            },
+            # reach already includes r8_collet_gauge_mm (spindle nose height), so
+            # pass gauge=0.0 to avoid double-counting r8_collet_gauge_mm on the quill collar.
+            "gauges": {1: 0.0},
+        },
+    }
+    for prog_name, _ops in PROGRAMS:
+        if prog_name not in fixture_overrides:
+            fixture_overrides[prog_name] = {"extra_solids": slab_table}
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides=fixture_overrides,
+    )
+
     return {
         "stem": STEM,
         "step": step_path,

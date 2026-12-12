@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: as clamping A, the frame turned end for end about the vertical (R at the back, W on the right), its middle again 1.42 behind the table's front edge: the band finished in A (with C1, C3, C5; light fill, kept after this setup) now in front over the table's front edge; R1 (now on the right) and R2 .705 in front of the middle, 6.00 each side, the 3D probe's ball in each; step clamps from the front T-slot over folded tape, toes .21 behind the middle (dashed: the middle T-slot after file 12); heavy outline (cut here), the new far band files 12 and 13 finish, the split 1.60 behind the middle dashed; the holes file 16 drills: B1, C2 and C4. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: as clamping A, the frame turned end for end about the vertical (R at the back, W on the right), its middle again 1.42 behind the table's front edge: the band finished in A (with C1, C3, C5; light fill, kept after this setup) now in front over the table's front edge; R1 (now on the right) and R2 .705 in front of the middle, 6.00 each side, the 3D probe's ball in each; step clamps (6 in straps, studs 2.25 past the ends) from the front T-slot over folded tape, toes .21 behind the middle (dashed: the middle T-slot after file 12); heavy outline (cut here), the new far band files 12 and 13 finish, the split 1.46 behind the middle dashed; the holes file 16 drills: B1, C2 and C4. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 12, files 12, 13 and 16: clamping B, the frame turned end for end (plan, to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
   <line class="centre-line" x1="10.0" y1="327.5" x2="590.0" y2="327.5"/>
-  <text class="label" x="14.0" y="322.5">front</text>
+  <text class="label" x="14.0" y="314.0">front</text>
   <line class="centre-line" x1="10.0" y1="277.5" x2="590.0" y2="277.5"/>
-  <text class="label" x="14.0" y="272.5">middle</text>
+  <text class="label" x="14.0" y="264.0">middle</text>
   <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
   <text class="label" x="14.0" y="222.5">back</text>
   <polygon class="part-rest" points="480.0,236.2 479.7,232.8 478.7,229.5 477.0,226.4 474.8,223.8 472.2,221.6 469.1,220.0 465.8,219.0 462.4,218.6 137.6,218.6 134.2,219.0 130.9,220.0 127.8,221.6 125.2,223.8 123.0,226.4 121.3,229.5 120.3,232.8 120.0,236.2 120.0,427.2 120.3,430.6 121.3,433.9 123.0,437.0 125.2,439.7 127.8,441.8 130.9,443.5 134.2,444.5 137.6,444.8 462.4,444.8 465.8,444.5 469.1,443.5 472.2,441.8 474.8,439.7 477.0,437.0 478.7,433.9 479.7,430.6 480.0,427.2"/>
@@ -29,17 +29,17 @@
   <circle class="fixture-support" cx="357.4" cy="296.7" r="9.0"/>
   <circle class="fixture-support" cx="408.4" cy="302.7" r="9.0"/>
   <rect class="bond" x="467.0" y="316.5" width="15.0" height="22.0"/>
-  <rect class="clamp" x="468.0" y="319.5" width="70.0" height="16.0"/>
-  <circle class="holes" cx="506.0" cy="327.5" r="3.8"/>
-  <rect class="hidden" x="468.0" y="269.5" width="70.0" height="16.0" fill="none"/>
-  <circle class="hidden" cx="506.0" cy="277.5" r="3.8" fill="none"/>
+  <rect class="clamp" x="468.0" y="319.5" width="120.0" height="16.0"/>
+  <circle class="holes" cx="526.2" cy="327.5" r="3.8"/>
+  <rect class="hidden" x="468.0" y="269.5" width="120.0" height="16.0" fill="none"/>
+  <circle class="hidden" cx="526.2" cy="277.5" r="3.8" fill="none"/>
   <rect class="bond" x="118.0" y="316.5" width="15.0" height="22.0"/>
-  <rect class="clamp" x="62.0" y="319.5" width="70.0" height="16.0"/>
-  <circle class="holes" cx="94.0" cy="327.5" r="3.8"/>
-  <rect class="hidden" x="62.0" y="269.5" width="70.0" height="16.0" fill="none"/>
-  <circle class="hidden" cx="94.0" cy="277.5" r="3.8" fill="none"/>
+  <rect class="clamp" x="12.0" y="319.5" width="120.0" height="16.0"/>
+  <circle class="holes" cx="73.8" cy="327.5" r="3.8"/>
+  <rect class="hidden" x="12.0" y="269.5" width="120.0" height="16.0" fill="none"/>
+  <circle class="hidden" cx="73.8" cy="277.5" r="3.8" fill="none"/>
   <rect class="active-face" x="115.8" y="215.0" width="368.4" height="126.7"/>
-  <line class="hidden" x1="115.8" y1="299.7" x2="484.2" y2="299.7"/>
+  <line class="hidden" x1="115.8" y1="302.5" x2="484.2" y2="302.5"/>
   <circle class="holes" cx="380.0" cy="423.8" r="2.0"/>
   <circle class="holes" cx="256.3" cy="379.2" r="2.0"/>
   <circle class="holes" cx="228.9" cy="379.2" r="2.0"/>
@@ -61,20 +61,20 @@
   <text class="label" x="14.0" y="376.0">1.42</text>
   <text class="label" x="112.8" y="431.7" text-anchor="end">E end</text>
   <text class="label" x="487.2" y="431.7">W end</text>
-  <text class="label" x="604.0" y="290.0">step clamps from the front T-slot over</text>
-  <line class="leader" x1="601.0" y1="286.0" x2="506.0" y2="335.5"/>
-  <circle class="leader-dot" cx="506.0" cy="335.5" r="2.0"/>
-  <text class="label" x="604.0" y="306.0">folded tape, toes .21 behind the middle</text>
+  <text class="label" x="604.0" y="290.0">6 in step clamps (stud 2.25 past end)</text>
+  <line class="leader" x1="601.0" y1="286.0" x2="526.2" y2="335.5"/>
+  <circle class="leader-dot" cx="526.2" cy="335.5" r="2.0"/>
+  <text class="label" x="604.0" y="306.0">over folded tape, toes .21 behind middle</text>
   <text class="label" x="604.0" y="328.0">dashed: after file 12, the middle T-slot</text>
-  <line class="leader" x1="601.0" y1="324.0" x2="520.0" y2="285.5"/>
-  <circle class="leader-dot" cx="520.0" cy="285.5" r="2.0"/>
+  <line class="leader" x1="601.0" y1="324.0" x2="535.0" y2="285.5"/>
+  <circle class="leader-dot" cx="535.0" cy="285.5" r="2.0"/>
   <text class="label" x="604.0" y="350.0">cut here (heavy outline): the new far band</text>
   <line class="leader" x1="601.0" y1="346.0" x2="484.2" y2="241.7"/>
   <circle class="leader-dot" cx="484.2" cy="241.7" r="2.0"/>
   <text class="label" x="604.0" y="366.0">files 12 and 13 finish</text>
   <text class="label" x="604.0" y="388.0">dashed: the split between its spans</text>
-  <line class="leader" x1="601.0" y1="384.0" x2="484.2" y2="299.7"/>
-  <circle class="leader-dot" cx="484.2" cy="299.7" r="2.0"/>
+  <line class="leader" x1="601.0" y1="384.0" x2="484.2" y2="302.5"/>
+  <circle class="leader-dot" cx="484.2" cy="302.5" r="2.0"/>
   <text class="label" x="604.0" y="410.0">the holes file 16 drills: B1 (#43),</text>
   <line class="leader" x1="601.0" y1="406.0" x2="409.5" y2="318.9"/>
   <circle class="leader-dot" cx="409.5" cy="318.9" r="2.0"/>

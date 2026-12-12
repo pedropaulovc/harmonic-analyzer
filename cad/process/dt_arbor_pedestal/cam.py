@@ -1555,6 +1555,20 @@ def context(
         [name, "keep_out", {"radius": r, "boxes": outline_keep}],
     ]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # Inflated pad keep-out (+PAD_PLACE_MM); actual pad clears by 3.50 mm, inflated box by 0.964 mm.
+            "dt-arbor-pedestal-08-outline": {"side_clearances": {"pad": 0.9}},
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

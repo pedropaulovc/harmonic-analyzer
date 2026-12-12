@@ -221,6 +221,35 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             },
         ],
     ]
+    import _cam_fixtures
+
+    _r1 = p["cutter_dia_mm"] / 2
+    _r2 = float(p["saw_dia_in"]) * IN / 2
+    _od = features["features"]["tips"]["dia"][1] if "tips" in features["features"] else 60.0
+    _jaw_x = -p["standoff_min_in"] * IN
+    _tail_x = p["arbor_end_in"] * IN
+    expect += [
+        [
+            "dt-cylinder-gear-01-teeth",
+            "fixtures",
+            {
+                "tools": [_cam_fixtures.tool_stack(_r1, p["arbor_nose_to_cutter_mm"], holder=_cam_fixtures.HolderKind.ARBOR)],
+                "solids": _cam_fixtures.dividing_head_solids(
+                    p["head_centre_height_mm"], _jaw_x, _r1 + _od / 2, tailstock_x=_tail_x
+                ),
+            },
+        ],
+        [
+            "dt-cylinder-gear-02-notch",
+            "fixtures",
+            {
+                "tools": [_cam_fixtures.tool_stack(_r2, p["saw_arbor_nose_mm"], holder=_cam_fixtures.HolderKind.ARBOR)],
+                "solids": _cam_fixtures.dividing_head_solids(
+                    p["head_centre_height_mm"], _jaw_x, _r2 + _od / 2, tailstock_x=_tail_x
+                ),
+            },
+        ],
+    ]
     return {
         "stem": STEM,
         "step": step_path,

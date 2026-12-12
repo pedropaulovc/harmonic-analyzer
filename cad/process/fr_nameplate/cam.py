@@ -519,6 +519,17 @@ def context(
         [name, "cleared", {"points": hole_centres, "radius": r, "z": levels[-1]}],
         [name, "keep_out", {"radius": r, "boxes": boxes}],
     ]
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={name: {"parallel_height": p["parallel_height_mm"]}},
+    )
     return {
         "stem": STEM,
         "step": step_path,

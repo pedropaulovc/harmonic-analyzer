@@ -1567,6 +1567,16 @@ def context(
         ["pd-support-bar-06-tap", "air_feed", {"z_top": 0.0}],
     ]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+    )
     return {
         "stem": STEM,
         "step": step_path,

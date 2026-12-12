@@ -476,6 +476,20 @@ def context(
     for (name, _keys), w in zip(PROGRAMS[2:], WALL_WIDTHS_IN):
         expect += slot_checks(name, walls[w], False)
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # Mill cutting flat on narrow arbor rod clears the vise jaws horizontally by 0.508 mm.
+            "dt-cone-gear-tl-keyed-arbor-01-flat": {"jaw_side_clearance": 0.5},
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

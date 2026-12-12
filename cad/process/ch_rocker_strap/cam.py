@@ -933,6 +933,98 @@ def context(
         f"G1 Z{top4_max + SAFE_MM:.4f} F{outline_plunge:.1f}",
         f"G0 Z{FACE_LIFT_MM:.3f}",
     ]
+    import _cam_fixtures
+
+    vise_rec = shop["workholding"]["vise-pm-6"]
+    plate_x0 = p["plate_start_x_mm"]
+    plate_l = p["plate_length_mm"]
+    plate_w = p["plate_width_mm"]
+    fence_w = p["fence_width_mm"]
+    vise_sol = _cam_fixtures.vise_solids(
+        vise_rec,
+        across=plate_w,
+        parallel_height=p["parallel_height_mm"],
+        x_centre=plate_x0 + plate_l / 2,
+        y_fixed=fence_w,
+        z_base=-p["plate_top_height_mm"],
+    )
+    fence_solid = _cam_fixtures.box(
+        "the sub-plate fence", (plate_x0, plate_x0 + plate_l), (0.0, fence_w), (0.0, p["fence_height_mm"])
+    )
+    end_stop = _cam_fixtures.box(
+        "the sub-plate end stop", (plate_x0, 0.0), (fence_w - plate_w, 0.0), (0.0, p["end_stop_height_mm"])
+    )
+    # Facing passes intentionally sweep over the sub-plate's low fence, end stop,
+    # and 4 Pitbull 26000 edge clamps at the designed strap thickness clearance
+    # (0.483 mm over fence/stop and 0.584 mm over clamps on 04-face-2-finish,
+    # guarded by lines 335-339); top_clearance preserves overlap detection while
+    # holding the vertical floor to each fixture's designed clearance.
+    face_fence_cl = max(0.1, round(thick - p["fence_height_mm"] - 0.05, 3))
+    face_stop_cl = max(0.1, round(thick - p["end_stop_height_mm"] - 0.05, 3))
+    face_clamp_cl = max(0.1, round(thick - p["clamp_height_mm"] - 0.05, 3))
+    face_fence_solid = _cam_fixtures.box(
+        "the sub-plate fence",
+        (plate_x0, plate_x0 + plate_l),
+        (0.0, fence_w),
+        (0.0, p["fence_height_mm"]),
+        top_clearance=face_fence_cl,
+    )
+    face_end_stop = _cam_fixtures.box(
+        "the sub-plate end stop",
+        (plate_x0, 0.0),
+        (fence_w - plate_w, 0.0),
+        (0.0, p["end_stop_height_mm"]),
+        top_clearance=face_stop_cl,
+    )
+    edge_clamps = [
+        _cam_fixtures.box(
+            f"edge clamp {k}",
+            (p[f"clamp_{k}_x_mm"] - half_pocket, p[f"clamp_{k}_x_mm"] + half_pocket),
+            (p["clamp_pocket_back_wall_y_mm"], -bw),
+            (0.0, p["clamp_height_mm"]),
+            top_clearance=face_clamp_cl,
+        )
+        for k in range(1, 5)
+    ]
+    # Outline (06-outline): edge clamps are removed; include the notched fence
+    # segments, notch floors/walls, end stop, and hub bushing. The through pass
+    # runs at Z = through (0.115 mm) over the notch floor (Z = 0.0), guarded by
+    # the feeler-gauge length check; the top arc passes inside the fence notches
+    # (0.029 mm from the fence face, 0.826 mm from the notch back wall), so
+    # side_clearance reflects each notch feature's designed clearance while
+    # preserving zero-overlap detection for cutter, holder, and collar.
+    outline_fixture_solids = [
+        _cam_fixtures.box(
+            b["name"],
+            tuple(b["x"]),
+            tuple(b["y"]),
+            (None, b["z_top"]),
+            side_clearance=(
+                0.0 if b["name"] == "fence"
+                else 0.8 if b["name"] == "notch wall"
+                else None
+            ),
+            top_clearance=round(through - 0.015, 3) if b["name"] == "notch floor" else None,
+        )
+        for b in fixtures
+    ]
+    bushing_solid = _cam_fixtures.cylinder(
+        bushing["name"],
+        bushing["centre"],
+        p["bushing_flange_dia_mm"] / 2,
+        (None, bushing["z_top"]),
+        # Plan designs bushing_clearance_mm = 0.5 mm horizontal air around the hub bushing flange.
+        side_clearance=p["bushing_clearance_mm"],
+    )
+    face_tool = _cam_fixtures.tool_stack(face_dia / 2, 45.0, holder=_cam_fixtures.HolderKind.R8)
+    hub_tools = [
+        _cam_fixtures.tool_stack(CENTRE_DRILL["body_mm"] / 2, 30.0, holder=_cam_fixtures.HolderKind.CHUCK),
+        _cam_fixtures.tool_stack(drill_dia / 2, 40.0, holder=_cam_fixtures.HolderKind.CHUCK),
+        _cam_fixtures.tool_stack(reamer_dia / 2, 50.0, holder=_cam_fixtures.HolderKind.CHUCK),
+    ]
+    ol_tool = _cam_fixtures.tool_stack(
+        em_eighth / 2, p["eighth_mill_projection_min_mm"], holder=_cam_fixtures.HolderKind.R8
+    )
     return {
         "stem": STEM,
         "step": step_path,
@@ -944,6 +1036,25 @@ def context(
         "hub_dia": hub["nominal_dia"],
         "names": names,
         "numbers": numbers,
+        "fixtures": {
+            "face_tools": [face_tool],
+            "face_solids": vise_sol + [face_fence_solid, face_end_stop] + edge_clamps,
+            "hub_tools": hub_tools,
+            "hub_solids": vise_sol + [fence_solid, end_stop] + edge_clamps,
+            "outline_tools": [ol_tool],
+            "outline_solids": vise_sol + [end_stop, bushing_solid] + outline_fixture_solids,
+            "supports": {
+                "ch-rocker-strap-01-face-1-rough": [
+                    _cam_fixtures.parallel_support("sub-plate seat after face 1 rough", (0.0, bl), (-bw, 0.0), b_max, z1, along=0),
+                ],
+                "ch-rocker-strap-02-face-2-rough": [
+                    _cam_fixtures.parallel_support("sub-plate seat after face 2 rough", (0.0, bl), (-bw, 0.0), z1, z2, along=0),
+                ],
+                "ch-rocker-strap-03-face-1-finish": [
+                    _cam_fixtures.parallel_support("sub-plate seat after face 1 finish", (0.0, bl), (-bw, 0.0), z2, z3, along=0),
+                ],
+            },
+        },
         "tool_changes": [
             numbers[t] for t in ("spot", "hub-drill", "hub-reamer")
         ],
@@ -1152,6 +1263,13 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
             {"radius": r, "boxes": ol["fixtures"], "circles": [ol["bushing"]]},
         ),
     ]
+    fx = ctx["fixtures"]
+    for name in FACE_PROGRAMS:
+        out.append((name, "fixtures", {"tools": fx["face_tools"], "solids": fx["face_solids"]}))
+        if name in fx["supports"]:
+            out.append((name, "supports", {"tools": fx["face_tools"], "supports": fx["supports"][name]}))
+    out.append((rs2, "fixtures", {"tools": fx["hub_tools"], "solids": fx["hub_solids"]}))
+    out.append((rs3, "fixtures", {"tools": fx["outline_tools"], "solids": fx["outline_solids"]}))
     return out
 
 

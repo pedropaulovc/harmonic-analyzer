@@ -1356,6 +1356,58 @@ def context(
         if p[f"{setup}_jog_lo_mm"] > p["platen_jog_lo_mm"] or p[f"{setup}_jog_hi_mm"] > p["platen_jog_hi_mm"]:
             raise ValueError(f"{setup}_jog: Setup 2's jog check (Setup 6's extremes) misses its reach")
 
+    import _cam_fixtures
+
+    # All four programs clamp the fixture bar at its left/right ends on 1-2-3
+    # blocks (block_height_mm). Keep-out uses CLAMP_TOP_MM = 1000 mm as a wall;
+    # check_fixtures models the real LMS 1268 straps (19.05 mm over bar top) and
+    # studs outside the bar ends.
+    z_table = -(bar_t - skim + p["block_height_mm"])
+    bar_solids = [
+        _cam_fixtures.table(z_table),
+        _cam_fixtures.box(
+            "left step clamp straps",
+            (bar_x[0] - clamp, bar_x[0] + clamp),
+            (bar_y[0] - clamp, bar_y[1] + clamp),
+            (0.0, _cam_fixtures.STRAP_THICK_MM),
+        ),
+        _cam_fixtures.box(
+            "right step clamp straps",
+            (bar_x[1] - clamp, bar_x[1] + clamp),
+            (bar_y[0] - clamp, bar_y[1] + clamp),
+            (0.0, _cam_fixtures.STRAP_THICK_MM),
+        ),
+        _cam_fixtures.box(
+            "left clamp studs",
+            (bar_x[0] - clamp, bar_x[0]),
+            (bar_y[0] - clamp, bar_y[1] + clamp),
+            (0.0, 2 * IN),
+        ),
+        _cam_fixtures.box(
+            "right clamp studs",
+            (bar_x[1], bar_x[1] + clamp),
+            (bar_y[0] - clamp, bar_y[1] + clamp),
+            (0.0, 2 * IN),
+        ),
+    ]
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            prog: {"solids": bar_solids}
+            for prog in (
+                "pd-platen-01-bar-skim",
+                "pd-platen-02-bar-relief",
+                "pd-platen-03-face",
+                "pd-platen-04-platen",
+            )
+        },
+    )
+
     return {
         "stem": STEM,
         "step": step_path,

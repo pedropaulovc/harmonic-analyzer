@@ -1005,6 +1005,16 @@ def context(
             [f"pd-platen-bottom-guide-{k:02d}-{key.replace('_', '-')}", "air_feed", {"z_top": depth}],
         ]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+    )
     return {
         "stem": STEM,
         "step": step_path,

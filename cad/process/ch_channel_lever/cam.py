@@ -1435,6 +1435,16 @@ def context(
         [name, "keep_out", {"radius": r8, "boxes": jaws}],
     ]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+    )
     return {
         "stem": STEM,
         "step": step_path,

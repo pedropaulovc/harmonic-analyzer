@@ -798,6 +798,24 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # every feed at the deep-hole feed or slower.
     expect.append([f"{name}@1", "pecks", {"z_top": _r(cbore_floor), "peck": p["m_peck_mm"], "feed": _r(m_feed)}])
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # Mounting holes on narrow post clear the 1/8 in moving-jaw parallel horizontally by 0.444 mm;
+            # section 1 (taper-length M drill) stands m_through_projection_mm out of the drill chuck per plan.
+            "dt-cone-pivot-post-08-mount-holes": {
+                "side_clearances": {"moving-jaw parallel": 0.4},
+                "projections": {1: p["m_through_projection_mm"]},
+            },
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

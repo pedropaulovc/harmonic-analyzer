@@ -901,6 +901,32 @@ def context(
         ["pd-feed-rack-05-tap", "air_feed", {"z_top": 0.0}],
     ]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # 3/16 in rack bar: spot drill clears jaws by 0.642-0.794 mm; drill clears parallels by 0.975 mm.
+            "pd-feed-rack-03-spot": {
+                "side_clearances": {
+                    "fixed jaw 2": 0.6,
+                    "fixed jaw 3": 0.6,
+                    "moving jaw 2": 0.75,
+                    "moving jaw 3": 0.75,
+                },
+            },
+            "pd-feed-rack-04-drill": {
+                # Blind hole stops 0.975 mm inside the thinnest bar (-h_min) and
+                # 1.102 mm above the parallel under the nominal 3/16 in section (-g["section"]).
+                "z_shifts": {"parallel 2": -SECTION_ROOM_MM, "parallel 3": -SECTION_ROOM_MM},
+            },
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

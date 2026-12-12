@@ -58,6 +58,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import _as_machined
+import _cam_fixtures  # noqa: F401 -- shared fixture builders tracked in cam:<stem> closure
 import _cam_programs
 import _features_provenance
 import _gcode

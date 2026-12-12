@@ -578,6 +578,26 @@ def context(
         for k, checks in enumerate(sections):
             expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # Plan Setup 2 Op 60 sets both the C drill (section 1) and the .2510 reamer
+            # (section 2) to at least cross_projection_min_mm out of the drill chuck.
+            "dt-pinion-arbor-01-cross-hole": {
+                "projections": {
+                    1: p["cross_projection_min_mm"],
+                    2: p["cross_projection_min_mm"],
+                },
+            },
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

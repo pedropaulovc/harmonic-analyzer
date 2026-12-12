@@ -1487,6 +1487,22 @@ def context(
         [name, "air_feed", {"z_top": neck}],
     ]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            "mg-magnifying-bracket-02-seat": {
+                "extra_solids": [_cam_fixtures.table(plate_top - plate_h)],
+            },
+        },
+    )
+
     return {
         "stem": STEM,
         "step": step_path,
