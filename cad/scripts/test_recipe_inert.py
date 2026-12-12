@@ -37,16 +37,38 @@ import _buildgraph as bg  # noqa: E402
 SCRIPTS = bg.SCRIPTS_DIR
 INERT = {Path(name).stem: SCRIPTS / name for name in bg.RECIPE_INERT_MODULES}
 
-# Rule 2: where tracked code may name the inert module, and what it may use there.
+# Rule 2: where tracked code may name an inert module, and what it may use there.
 CALL_SITES: dict[tuple[str, str], frozenset[str]] = {
-    # Connect-time provenance and the startup gate (it only reads, then either
-    # returns or ends the process before any document opens), and the post-save
-    # teardown.
+    # Connect-time provenance, startup gate, pre-build session clean, and
+    # post-save teardown.
     ("_session.py", "run_build"): frozenset(
-        {"note_seats_before_connect", "record_seat_provenance", "teardown_seat"}
+        {
+            "note_seats_before_connect",
+            "record_seat_provenance",
+            "discard_open_documents",
+            "_resident_output_documents",
+            "teardown_seat",
+        }
     ),
     # Release packaging's own teardown, after Pack-and-Go.
     ("package_native.py", "_release_seat"): frozenset({"release_seat_working_directory"}),
+    # Standalone verifiers, exporters, and probes discarding transient/read-only
+    # documents between checks (none is a part/assembly/drawing recipe).
+    ("verify.py", "_verify_static_one"): frozenset({"discard_open_documents"}),
+    ("verify.py", "_verify_motion_one"): frozenset({"discard_open_documents"}),
+    ("verify.py", "_verify_paper_feed_one"): frozenset({"discard_open_documents"}),
+    ("verify.py", "_verify_magnifier_minimum_pose"): frozenset({"discard_open_documents"}),
+    ("export_models.py", "main"): frozenset(
+        {"discard_open_documents", "_resident_output_documents"}
+    ),
+    ("build_kinematic_probe.py", "build"): frozenset({"discard_open_documents"}),
+    ("diagnostics/probe_face_identity.py", "_seat"): frozenset({"discard_open_documents"}),
+    ("diagnostics/probe_belt_axis_members.py", "build"): frozenset({"discard_open_documents"}),
+    ("diagnostics/probe_belt_diameter.py", "build"): frozenset({"discard_open_documents"}),
+    ("diagnostics/probe_belt_feature.py", "build"): frozenset({"discard_open_documents"}),
+    ("diagnostics/probe_belt_mate_dim_write.py", "build"): frozenset({"discard_open_documents"}),
+    ("diagnostics/probe_belt_mate_dims.py", "build"): frozenset({"discard_open_documents"}),
+    ("diagnostics/probe_belt_ratio_fix.py", "build"): frozenset({"discard_open_documents"}),
     # A failed drive-train package audit: the evidence PDF's directory, read
     # after the failure, nothing read back into the model.
     ("draw_dt_drive_train_assembly.py", "_export_failure_pdf"): frozenset({"OUT_FAILURES"}),
@@ -83,6 +105,8 @@ MUTATOR = re.compile(
 PINNED_MUTATORS = {
     ("_save_failure_document", "SaveAs3"),  # a COPY of the failing document
     ("_save_seat_image", "SaveBMP"),  # the viewport, no camera move
+    ("discard_open_documents", "CloseDoc"),  # pre-build clean & post-save teardown
+    ("discard_open_documents", "CloseAllDocuments"),  # backstop for hidden docs
     ("release_seat_working_directory", "SetCurrentWorkingDirectory"),  # teardown
     ("_process_handle", "OpenProcess"),  # kernel32, another process: read access
     ("_process_handle", "CloseHandle"),  # kernel32, the handle just opened
@@ -93,6 +117,7 @@ PINNED_MUTATORS = {
 MUTATOR_ROOTS = {
     "_save_failure_document": {"capture_com_failure"},
     "_save_seat_image": {"capture_com_failure"},
+    "discard_open_documents": {"teardown_seat"},
     "release_seat_working_directory": {"teardown_seat"},
 }
 # Entry points that run BEFORE an artefact is saved: nothing they reach may mutate.
@@ -109,14 +134,7 @@ READS: dict[str, frozenset[str]] = {
     "_com": frozenset({"_read_member", "_early_bound", "_scalar"}),
     "_preferences": frozenset({"_preference_id"}),
     "_rebuild": frozenset({"_FEATURE_ERROR", "active_configuration_name"}),
-    "_session": frozenset(
-        {
-            "_attributes_of",
-            # Teardown only (rule 3 pins teardown_seat's callers).
-            "discard_open_documents",
-            "_resident_output_documents",
-        }
-    ),
+    "_session": frozenset({"_attributes_of"}),
     "_sketch_closure": frozenset({"_sketch_state"}),
     "_telemetry": frozenset(),  # skipped from recipes itself; any use is fine
     "_watchdog": frozenset(),

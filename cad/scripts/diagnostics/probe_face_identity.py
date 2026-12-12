@@ -523,8 +523,9 @@ def resolve_census(adapter, census: dict, part_path: Path) -> list[dict]:
 
 def _seat(label: str, work) -> int:
     """Run ``work(adapter)`` under the single-seat lock and the build watchdog."""
+    import _seat_session
     import dodo
-    from _session import discard_open_documents, run_build
+    from _session import run_build
 
     def build(adapter):
         try:
@@ -532,7 +533,7 @@ def _seat(label: str, work) -> int:
         finally:
             # A replica left resident holds a document lock, and the next leaf
             # to open the same part on this seat would fail on it.
-            discard_open_documents(adapter)
+            _seat_session.discard_open_documents(adapter)
             adapter.currentModel = None
 
     with dodo._com_seat(label):

@@ -26,13 +26,12 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 )
 
 from _com import _early_bound, _read_member
-import _config
 from _custom_properties import apply_custom_properties
 from _drawing_layout_audit import run_layout_audit
 from _drawing_types import DRAWING_TEMPLATES, DrawingLayout, layout_report_path
 import _seat_forensics
 from _session import _visible_document_paths
-from _source_identity import _build_id
+from _source_identity import BUILD_REVISION, _build_id
 import _telemetry
 
 
@@ -239,12 +238,10 @@ def read_required_properties(
             )
         _telemetry.info("source part properties read after the document finished loading")
     revision = properties.get(TITLE_BLOCK_REVISION_PROPERTY)
-    if revision is not None:
-        expected = _config.release_revision()
-        if revision != expected:
-            raise RuntimeError(
-                f"source model Revision {revision!r} != current release {expected!r}"
-            )
+    if revision is not None and revision != BUILD_REVISION:
+        raise RuntimeError(
+            f"source model Revision {revision!r} != build revision {BUILD_REVISION!r}"
+        )
     return properties
 
 
@@ -875,7 +872,7 @@ def finalize_drawing(
 
     # Every sheet owns its own $PRPSHEET link. Point each at that sheet's first
     # real view after all views exist, validate the linked model's tolerance and
-    # current-release Revision properties, and hold every sheet to the same ASME B
+    # build Revision (DEV) properties, and hold every sheet to the same ASME B
     # contract.
     for sheet_name in sheet_names:
         if not ddoc.ActivateSheet(sheet_name):

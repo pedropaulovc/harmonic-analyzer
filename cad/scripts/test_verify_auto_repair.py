@@ -434,7 +434,7 @@ def test_auto_repair_saves_every_document_before_persisted_contact_gate(
 
         def GetCustomInfoValue(self, _configuration, property_name):
             return {
-                "Revision": _assembly._config.release_revision(),
+                "Revision": _assembly.BUILD_REVISION,
                 "Number": _assembly.assembly_contract(self.name).number,
             }[property_name]
 
@@ -585,7 +585,9 @@ def test_auto_repair_saves_every_document_before_persisted_contact_gate(
 
     monkeypatch.setattr(verify, "_export_assembly_images", render)
     monkeypatch.setattr(
-        verify, "discard_open_documents", lambda _adapter: _adapter.close_all_documents(True)
+        verify._seat_session,
+        "discard_open_documents",
+        lambda _adapter: _adapter.close_all_documents(True),
     )
 
     report = verify.Report()

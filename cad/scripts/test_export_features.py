@@ -890,6 +890,17 @@ def test_a_declaration_matching_no_face_fails_before_writing_the_manifest(tmp_pa
     assert not step.with_name("features.toml").exists()
 
 
+def test_failed_rebind_unlinks_previous_features_toml(tmp_path: Path) -> None:
+    """#3261: a failed rebind must not leave an earlier features.toml behind."""
+    step, selectors = _step(tmp_path, "ch_pivot_shaft")
+    manifest = bind_manifest("ch_pivot_shaft", step, selectors, revision="v40")
+    assert manifest.is_file()
+    selectors[None]["datum_end"] = (IdSelector(999),)
+    with pytest.raises(FeatureFaceError, match="matched no face"):
+        bind_manifest("ch_pivot_shaft", step, selectors, revision="v41")
+    assert not manifest.exists()
+
+
 def test_a_step_its_inventory_does_not_bind_fails_before_writing_the_manifest(tmp_path: Path) -> None:
     step, selectors = _step(tmp_path, "ch_pivot_shaft")
     step.write_bytes(step.read_bytes() + b"\n")

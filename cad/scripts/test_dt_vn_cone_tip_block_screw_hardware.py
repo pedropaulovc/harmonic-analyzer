@@ -213,7 +213,6 @@ def _record(monkeypatch, author) -> list[tuple]:
         _part_properties, "_read_member", lambda obj, name: getattr(obj, name)
     )
     monkeypatch.setattr(_rebuild, "_read_member", lambda obj, name: getattr(obj, name))
-    monkeypatch.setattr(_session, "_read_member", lambda obj, name: getattr(obj, name))
     monkeypatch.setattr(_sketch, "_read_member", lambda obj, name: getattr(obj, name))
     monkeypatch.setattr(
         _sketch_rectangle, "_read_member", lambda obj, name: getattr(obj, name)

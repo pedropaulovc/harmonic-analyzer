@@ -5,7 +5,6 @@ from typing import Any, Callable
 
 import pytest
 
-import _config
 from _assembly import _discard_copy_source, _save_new_assembly_as_copy
 from _assembly_contract import assembly_contract
 
@@ -146,10 +145,7 @@ def test_new_assembly_save_is_silent_copy_without_references(tmp_path: Path) -> 
 
     assert adapter.currentModel.options == 1 | 2 | 8
     assert target.read_bytes() == b"assembly"
-    assert (
-        adapter.currentModel.GetCustomInfoValue("", "Revision")
-        == _config.release_revision()
-    )
+    assert adapter.currentModel.GetCustomInfoValue("", "Revision") == "DEV"
     # The PART cell prints the slug, not "<name> assembly".
     assert adapter.currentModel.summary[0] == "fr-frame"
     assert adapter.currentModel.props["Number"] == assembly_contract("fr-frame").number
@@ -173,7 +169,7 @@ def test_in_place_save_restamps_stale_metadata_and_forces_the_save(
     )
     adapter = _Adapter()
     model = adapter.currentModel
-    model.props["Revision"] = _config.release_revision()
+    model.props["Revision"] = "DEV"
     model.props["Number"] = assembly_contract("fr-frame").number
     model.summary[0] = "fr-frame"
     if stale_field == "Title":
@@ -200,7 +196,7 @@ def test_in_place_save_restamps_stale_metadata_and_forces_the_save(
     assert sldasm.read_bytes() == saved_native_bytes(1, 1)
     assert model.summary[0] == "fr-frame"
     assert model.props["Number"] == assembly_contract("fr-frame").number
-    assert model.props["Revision"] == _config.release_revision()
+    assert model.props["Revision"] == "DEV"
 
 
 def test_in_place_save_leaves_current_identity_and_title_untouched(
@@ -214,7 +210,7 @@ def test_in_place_save_leaves_current_identity_and_title_untouched(
     target.write_bytes(original)
     adapter = _Adapter()
     model = adapter.currentModel
-    model.props["Revision"] = _config.release_revision()
+    model.props["Revision"] = "DEV"
     model.props["Number"] = assembly_contract("fr-frame").number
     model.summary[0] = "fr-frame"
     model.Save3 = lambda *_args: pytest.fail("clean complete assembly was saved")
@@ -284,7 +280,7 @@ def test_in_place_preflight_refuses_incomplete_or_unsupported_bytes(
     monkeypatch.setattr(_assembly, "OUT_SLDASM", tmp_path)
     adapter = _Adapter()
     model = adapter.currentModel
-    model.props["Revision"] = _config.release_revision()
+    model.props["Revision"] = "DEV"
     model.props["Number"] = assembly_contract("fr-frame").number
     model.summary[0] = "fr-frame"
     model.Save3 = lambda *_args: pytest.fail("invalid saved data reached native save")

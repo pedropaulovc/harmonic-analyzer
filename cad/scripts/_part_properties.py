@@ -11,7 +11,7 @@ from typing import Any
 import _telemetry
 from _com import _early_bound, _read_member
 from _package_units import DrawingUnit, drawing_unit
-from _source_identity import _git_commit_year, _git_sha
+from _source_identity import BUILD_REVISION, _git_commit_year, _git_sha
 
 
 def title_block_properties(*, unit: DrawingUnit = "mm") -> dict[str, str]:
@@ -57,18 +57,20 @@ def part_drawing_unit(part_name: str) -> DrawingUnit:
 def part_properties(part_name: str) -> dict[str, str]:
     """SolidWorks custom properties for ``part_name`` from the parts registry.
 
-    ``Revision`` is the next compact release number from ``release.yaml``;
-    per-part registry revisions are retained only as historical source data and
-    never override the release identity stamped into shipped CAD.  ``Title`` is
-    always the part's slug: it is what the title block's PART cell prints, one
-    convention on every sheet (user ruling 2026-09-26), so a registry
-    ``title:`` never reaches it (``test_buildgraph.test_part_cell_prints_the_slug``).
+    ``Revision`` is the constant :data:`BUILD_REVISION` (``DEV``); the release
+    number is stamped only onto the packaged copies (``package_native.py``), so
+    a ``release.yaml`` bump re-keys no part.  Per-part registry revisions are
+    retained only as historical source data and never override the stamped
+    revision.  ``Title`` is always the part's slug: it is what the title
+    block's PART cell prints, one convention on every sheet (user ruling
+    2026-09-26), so a registry ``title:`` never reaches it
+    (``test_buildgraph.test_part_cell_prints_the_slug``).
     """
     import _config
 
     props: dict[str, str] = {
         "Title": part_name,
-        "Revision": _config.release_revision(),
+        "Revision": BUILD_REVISION,
         "Generator": f"harmonic-analyzer @ {_git_sha()}",
         # The title block's "(c) <year> <holder>" line reads this via
         # $PRPSHEET:{COPYRIGHT_YEAR}; SolidWorks has no built-in year-only

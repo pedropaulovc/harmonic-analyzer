@@ -97,8 +97,9 @@ def test_copied_exports_bind_and_stage_exact_scoped_bytes(
         assert scoped == full
     stage = tmp_path / "stage"
 
-    checked = features_bound.check_bound_features(out)
-    staged = features_bound.stage_bound_features(out, stage)
+    revision = _config.release_revision()
+    checked = features_bound.check_bound_features(out, revision=revision)
+    staged = features_bound.stage_bound_features(out, stage, revision=revision)
 
     expected = {
         relative: content
@@ -133,7 +134,9 @@ def test_missing_configuration_step_never_stages(
     missing = export_features.configuration_step_paths(configured_feature_part, out)[INSTALLED_CONFIG]
     missing.unlink()
     with pytest.raises(features_bound.FeaturesBoundError, match="cannot read required file"):
-        features_bound.stage_bound_features(out, tmp_path / "stage")
+        features_bound.stage_bound_features(
+            out, tmp_path / "stage", revision=_config.release_revision()
+        )
     assert not (tmp_path / "stage").exists()
 
 
@@ -147,7 +150,7 @@ def test_unproduced_feature_leaf_never_stages_a_partial_package(tmp_path: Path, 
     before = _tree(out)
     stage = tmp_path / "stage"
     with pytest.raises(features_bound.FeaturesBoundError, match=re.escape(str(missing))):
-        features_bound.stage_bound_features(out, stage)
+        features_bound.stage_bound_features(out, stage, revision=_config.release_revision())
     assert not stage.exists()
     assert _tree(out) == before
 
@@ -174,9 +177,10 @@ def test_unbound_bundle_never_stages_or_repairs(
     scoped, full = _digests(out, stem)
     stage = tmp_path / "stage"
 
+    revision = _config.release_revision()
     for gate in (
-        lambda: features_bound.check_bound_features(out),
-        lambda: features_bound.stage_bound_features(out, stage),
+        lambda: features_bound.check_bound_features(out, revision=revision),
+        lambda: features_bound.stage_bound_features(out, stage, revision=revision),
     ):
         with pytest.raises(features_bound.FeaturesBoundError, match=diagnostic) as caught:
             gate()
@@ -198,9 +202,10 @@ def test_swapped_manifest_face_never_passes_or_stages(tmp_path: Path) -> None:
     before = _tree(out)
     stage = tmp_path / "stage"
 
+    revision = _config.release_revision()
     for gate in (
-        lambda: features_bound.check_bound_features(out),
-        lambda: features_bound.stage_bound_features(out, stage),
+        lambda: features_bound.check_bound_features(out, revision=revision),
+        lambda: features_bound.stage_bound_features(out, stage, revision=revision),
     ):
         with pytest.raises(features_bound.FeaturesBoundError, match=r"claimed by features"):
             gate()
@@ -239,7 +244,7 @@ def test_invalid_manifest_schema_never_stages(
     path.write_text(export_features._toml(manifest), encoding="utf-8")
     stage = tmp_path / "stage"
     with pytest.raises(features_bound.FeaturesBoundError, match=message):
-        features_bound.stage_bound_features(out, stage)
+        features_bound.stage_bound_features(out, stage, revision=_config.release_revision())
     assert not stage.exists()
 
 
@@ -267,7 +272,7 @@ def test_bundle_identity_and_face_inventory_must_be_exact(tmp_path: Path, mismat
     path.write_text(export_features._toml(manifest), encoding="utf-8")
     stage = tmp_path / "stage"
     with pytest.raises(features_bound.FeaturesBoundError, match=diagnostic):
-        features_bound.stage_bound_features(out, stage)
+        features_bound.stage_bound_features(out, stage, revision=_config.release_revision())
     assert not stage.exists()
 
 
@@ -275,9 +280,10 @@ def test_cli_exit_status_is_actionable(tmp_path: Path) -> None:
     script = str(Path(features_bound.__file__))
     # The two runs read disjoint trees, so start both before waiting on either:
     # each child spends seconds importing the exporter before it checks anything.
+    revision = _config.release_revision()
     runs = {
         name: subprocess.Popen(
-            [sys.executable, script, "--out", str(out)],
+            [sys.executable, script, "--out", str(out), "--revision", revision],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
         for name, out in (
@@ -294,3 +300,34 @@ def test_cli_exit_status_is_actionable(tmp_path: Path) -> None:
 
     (_out, bound_stderr), bound_code = results["bound"]
     assert bound_code == 0, bound_stderr
+
+
+def test_validated_step_checks_inventory_against_snapshot_bytes_not_disk_reread(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """#3261: _validated_step must verify the inventory against the STEP/inventory
+    snapshot bytes it already read and hashed, never re-reading from disk."""
+    out = tmp_path / "cad" / "out"
+    stem = export_features.DECLARED_PARTS[0]
+    _manifest, step = export_features.bundle_paths(stem, out)
+    write_bundle(stem, step)
+    inv_path = inventory_path(step)
+    original_read = features_bound._read
+    read_counts: dict[Path, int] = {}
+
+    def snapshot_then_mutate_disk(path: Path) -> bytes:
+        data = original_read(path)
+        read_counts[path] = read_counts.get(path, 0) + 1
+        # Corrupt the on-disk file immediately after the snapshot read; if
+        # read_inventory re-reads from disk instead of validating the snapshot
+        # bytes, validation will fail with a digest/JSON mismatch.
+        path.write_bytes(b"corrupted after snapshot read\n")
+        return data
+
+    monkeypatch.setattr(features_bound, "_read", snapshot_then_mutate_disk)
+
+    validated = dict(features_bound._validated_step(step))
+
+    assert read_counts == {step: 1, inv_path: 1}
+    assert validated[step] != b"corrupted after snapshot read\n"
+    assert validated[inv_path] != b"corrupted after snapshot read\n"

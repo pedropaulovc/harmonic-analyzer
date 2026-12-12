@@ -377,7 +377,7 @@ def _wire_min_pose_seat(
     def _discard(a: _FakeMinPoseAdapter) -> None:
         a.discarded = True
 
-    monkeypatch.setattr(verify, "discard_open_documents", _discard)
+    monkeypatch.setattr(verify._seat_session, "discard_open_documents", _discard)
 
 
 def test_minimum_pose_geometry_matches_error_budget_and_clears_wheel() -> None:

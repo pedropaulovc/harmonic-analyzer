@@ -15,7 +15,6 @@ from contextlib import contextmanager
 from enum import StrEnum
 from typing import Any
 
-import _config
 import _telemetry
 from _assembly_contract import AssemblyContract, assembly_contract
 from _bore_axis import _MATE_TOL_MM
@@ -30,7 +29,7 @@ from _component_references import (
 from _custom_properties import apply_custom_properties
 from _part_properties import _SUMMARY_TITLE, apply_summary_info, title_block_properties
 from _part_save import set_isometric_view
-from _source_identity import _git_commit_year, _git_sha
+from _source_identity import BUILD_REVISION, _git_commit_year, _git_sha
 from _paths import DEFAULT_VIEWS, OUT_PNG, OUT_SLDASM, OUT_SLDPRT
 from _rebuild import _FEATURE_ERROR, active_configuration_name, whats_wrong
 from _saved_display_data import assert_saved_display_data
@@ -48,15 +47,16 @@ from _visibility import assert_reference_geometry_hidden, blank_reference_geomet
 def assembly_title_properties(assembly_name: str) -> dict[str, str]:
     """Return title-block properties for an assembly document.
 
-    Assembly drawings use the tracked next release revision so native assemblies
-    and linked title blocks match leaf parts. ``TOL_*`` rows use the contract's
-    ``drawing_unit``.
+    Assemblies carry the constant build revision (``DEV``), matching leaf parts
+    so native assemblies and linked title blocks stay in lockstep; the release
+    number is stamped only onto packaged copies (``package_native.py``).
+    ``TOL_*`` rows use the contract's ``drawing_unit``.
     """
     contract = assembly_contract(assembly_name)
     return {
         "Title": assembly_name,
         "Number": contract.number,
-        "Revision": _config.release_revision(),
+        "Revision": BUILD_REVISION,
         "Generator": f"harmonic-analyzer @ {_git_sha()}",
         "COPYRIGHT_YEAR": _git_commit_year(),
         **title_block_properties(unit=contract.drawing_unit),
@@ -65,9 +65,9 @@ def assembly_title_properties(assembly_name: str) -> dict[str, str]:
 
 @_telemetry.traced("assembly.ensure_revision")
 def _ensure_assembly_identity(adapter: Any, asm_name: str, model: Any = None) -> bool:
-    """Restamp stale release Revision and frozen per-assembly Number."""
+    """Restamp stale build Revision (``DEV``) and frozen per-assembly Number."""
     target = adapter.currentModel if model is None else model
-    expected = _config.release_revision()
+    expected = BUILD_REVISION
     current = str(
         adapter._attempt(lambda: target.GetCustomInfoValue("", "Revision"), default="")
         or ""

@@ -280,10 +280,98 @@ def test_wait_until_connected_dismisses_graphics_issue_then_succeeds(
         lambda d: dismissed.append(d.hwnd) or True,
     )
     monkeypatch.setattr(sw_recovery, "is_connector_loaded", lambda: True)
+    monkeypatch.setattr(sw_recovery, "is_com_attachable", lambda: True)
     monkeypatch.setattr(sw_recovery.time, "sleep", lambda _s: None)
 
     assert sw_recovery.wait_until_connected(timeout=30.0) is True
     assert dismissed == [gfx.hwnd]
+
+
+def test_wait_until_connected_polls_for_com_attachability_after_connector_loads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#443: connector CONNECTED_LOAD_STATUS=2 does not end wait until COM attaches."""
+    attach_seq = iter([False, False, True])
+    attach_calls = 0
+
+    def fake_attachable() -> bool:
+        nonlocal attach_calls
+        attach_calls += 1
+        return next(attach_seq)
+
+    monkeypatch.setattr(sw_recovery, "crash_report_pids", lambda: set())
+    monkeypatch.setattr(sw_recovery, "find_startup_dialogs", lambda: [])
+    monkeypatch.setattr(sw_recovery, "is_connector_loaded", lambda: True)
+    monkeypatch.setattr(sw_recovery, "is_com_attachable", fake_attachable)
+    monkeypatch.setattr(sw_recovery.time, "sleep", lambda _s: None)
+
+    assert sw_recovery.wait_until_connected(timeout=30.0) is True
+    assert attach_calls == 3
+
+
+def test_wait_until_connected_times_out_and_detect_state_stays_starting_when_not_com_attachable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#443: if COM never attaches, wait times out and detect_state reports STARTING."""
+    now = [0.0]
+
+    def fake_monotonic() -> float:
+        return now[0]
+
+    def fake_sleep(seconds: float) -> None:
+        now[0] += seconds
+
+    monkeypatch.setattr(sw_recovery, "crash_report_pids", lambda: set())
+    monkeypatch.setattr(sw_recovery, "find_startup_dialogs", lambda: [])
+    monkeypatch.setattr(sw_recovery, "_running_images", lambda _c: {"sldworks.exe"})
+    monkeypatch.setattr(sw_recovery, "is_connector_loaded", lambda: True)
+    monkeypatch.setattr(sw_recovery, "is_com_attachable", lambda: False)
+    monkeypatch.setattr(sw_recovery.time, "monotonic", fake_monotonic)
+    monkeypatch.setattr(sw_recovery.time, "sleep", fake_sleep)
+
+    assert sw_recovery.wait_until_connected(timeout=5.0) is False
+    assert sw_recovery.detect_state() is SolidWorksState.STARTING
+
+    # Once COM becomes attachable, detect_state flips to CONNECTED.
+    monkeypatch.setattr(sw_recovery, "is_com_attachable", lambda: True)
+    assert sw_recovery.detect_state() is SolidWorksState.CONNECTED
+
+
+def test_is_com_attachable_initializes_and_balances_com_apartment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#443: is_com_attachable probes GetActiveObject with balanced CoInitialize/CoUninitialize."""
+    import sys
+
+    events: list[str] = []
+    fake_pythoncom = SimpleNamespace(
+        CoInitialize=lambda: events.append("CoInitialize"),
+        CoUninitialize=lambda: events.append("CoUninitialize"),
+    )
+    fake_win32com_client = SimpleNamespace(
+        GetActiveObject=lambda prog_id: (events.append(f"GetActiveObject:{prog_id}"), object())[1]
+    )
+    fake_win32com = SimpleNamespace(client=fake_win32com_client)
+
+    monkeypatch.setattr(sw_recovery.os, "name", "nt")
+    monkeypatch.setitem(sys.modules, "pythoncom", fake_pythoncom)
+    monkeypatch.setitem(sys.modules, "win32com", fake_win32com)
+    monkeypatch.setitem(sys.modules, "win32com.client", fake_win32com_client)
+
+    assert sw_recovery.is_com_attachable() is True
+    assert events == [
+        "CoInitialize",
+        "GetActiveObject:SldWorks.Application",
+        "CoUninitialize",
+    ]
+
+    # When GetActiveObject raises (not yet registered), returns False and still uninitializes.
+    events.clear()
+    fake_win32com_client.GetActiveObject = lambda _prog_id: (_ for _ in ()).throw(
+        RuntimeError("MK_E_UNAVAILABLE")
+    )
+    assert sw_recovery.is_com_attachable() is False
+    assert events == ["CoInitialize", "CoUninitialize"]
 
 
 def test_wait_until_connected_aborts_if_graphics_issue_persists(

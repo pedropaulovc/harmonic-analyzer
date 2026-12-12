@@ -20,6 +20,7 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 from .. import sw_type_info
+from ._open_trace import open_doc_span
 from ..base import (
     AdapterResult,
     AdapterResultStatus,
@@ -752,16 +753,18 @@ def _preload_component_file(adapter: Any, resolved_path: str) -> None:
             "(expected .sldprt or .sldasm)"
         )
     app = adapter.swApp
+    file_name = os.path.basename(resolved_path)
     adapter._attempt(lambda: app.DocumentVisible(False, doc_type), default=None)
     try:
         # Early-bound OpenDoc6 invokes by DISPID: pass literal 0 for the two
         # [out] errors/warnings slots and read the model back from the result
         # tuple (retval, errors, warnings). Passing a byref VARIANT here is a
         # late-binding idiom that InvokeTypes rejects.
-        result = adapter._attempt(
-            lambda: app.OpenDoc6(resolved_path, doc_type, 1, "", 0, 0),
-            default=None,
-        )
+        with open_doc_span("sw.preload_doc", file_name, resolved_path, preload=True):
+            result = adapter._attempt(
+                lambda: app.OpenDoc6(resolved_path, doc_type, 1, "", 0, 0),
+                default=None,
+            )
         loaded = result[0] if isinstance(result, tuple) else result
     finally:
         adapter._attempt(lambda: app.DocumentVisible(True, doc_type), default=None)

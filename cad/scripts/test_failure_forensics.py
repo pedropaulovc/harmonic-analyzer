@@ -898,13 +898,15 @@ def test_failure_png_refuses_unusable_document_type_before_saveas3(
 
 
 def test_teardown_directory_reads_and_moves_only_the_sldworks_owner(tmp_path, monkeypatch):
+    import _seat_session
+
     target = tmp_path / "parked"
     target.mkdir()
-    monkeypatch.setattr(_seat_forensics, "_seat_park_directory", lambda: target)
+    monkeypatch.setattr(_seat_session, "_seat_park_directory", lambda: target)
     before = str(tmp_path / "disposable")
     seat = _Seat(working_directory=before)
     assert seat._native_interfaces == ("ISldWorks",)
-    assert _seat_forensics.release_seat_working_directory(seat) == str(target)
+    assert _seat_session.release_seat_working_directory(seat) == str(target)
     assert seat.working_directory_moves == [str(target)]
     assert seat.working_directory_reads == [before, str(target)]
     assert _seat_forensics._seat_working_directory(_Adapter(sw=seat)) == {
@@ -916,7 +918,9 @@ def test_teardown_directory_reads_and_moves_only_the_sldworks_owner(tmp_path, mo
 def test_teardown_directory_rejects_other_closed_owners_before_a_move(
     tmp_path, monkeypatch, owner_role,
 ):
-    monkeypatch.setattr(_seat_forensics, "_seat_park_directory", lambda: tmp_path)
+    import _seat_session
+
+    monkeypatch.setattr(_seat_session, "_seat_park_directory", lambda: tmp_path)
     wrong_seat = {
         "IModelDoc2": _Model(tmp_path),
         "ISketch": _Sketch(contours=0, points=[]),
@@ -928,7 +932,7 @@ def test_teardown_directory_rejects_other_closed_owners_before_a_move(
         with pytest.raises(AttributeError):
             setattr(wrong_seat, member, lambda *args: True)
     with pytest.raises(AttributeError, match="GetCurrentWorkingDirectory"):
-        _seat_forensics.release_seat_working_directory(wrong_seat)
+        _seat_session.release_seat_working_directory(wrong_seat)
     assert _seat_forensics._seat_working_directory(_Adapter(sw=wrong_seat)) == {}
     assert not list(tmp_path.iterdir())
 
@@ -937,6 +941,8 @@ def test_teardown_directory_rejects_other_closed_owners_before_a_move(
 def test_teardown_directory_requires_native_boolean_and_directory_readback(
     tmp_path, monkeypatch, move_result,
 ):
+    import _seat_session
+
     class _RefusingMoveSeat(_Seat):
         __slots__ = ()
 
@@ -946,12 +952,12 @@ def test_teardown_directory_requires_native_boolean_and_directory_readback(
 
     target = tmp_path / "parked"
     target.mkdir()
-    monkeypatch.setattr(_seat_forensics, "_seat_park_directory", lambda: target)
+    monkeypatch.setattr(_seat_session, "_seat_park_directory", lambda: target)
     before = str(tmp_path / "disposable")
     seat = _RefusingMoveSeat(working_directory=before)
     refusal = "did not move" if move_result is True else "refused working directory"
     with pytest.raises(RuntimeError, match=refusal):
-        _seat_forensics.release_seat_working_directory(seat)
+        _seat_session.release_seat_working_directory(seat)
     assert seat.working_directory_moves == [str(target)]
     assert seat.working_directory_reads == [before] * (2 if move_result is True else 1)
 

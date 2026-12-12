@@ -2305,15 +2305,16 @@ def test_git_executable_is_resolved_absolute(tmp_path, monkeypatch):
         _source_identity._git_executable.cache_clear()
 
 
-def test_build_id_is_the_release_revision_in_full_and_depth_1_checkouts(
+def test_build_id_is_dev_in_full_and_depth_1_checkouts(
     tmp_path, monkeypatch
 ):
     """Real Git checkouts of the SAME commit, one full and one depth-1.
 
     The depth-1 clone is what a farm leaf gets: its history is truncated, so
     anything derived from a tag, a commit count or a walk is either different
-    or unavailable there. Both must stamp the release revision, and an
-    uncommitted edit must still mark the sheet.
+    or unavailable there. Both must stamp ``DEV`` (independent of
+    ``release.yaml``), and an uncommitted edit must still mark the sheet
+    ``DEV-dirty``.
     """
     import os
     import subprocess
@@ -2368,11 +2369,11 @@ def test_build_id_is_the_release_revision_in_full_and_depth_1_checkouts(
     monkeypatch.setattr(_source_identity, "CAD_ROOT", leaf)
     leaf_id = _source_identity._build_id()
 
-    assert full_id == leaf_id == "v9"
+    assert full_id == leaf_id == "DEV"
 
     git(leaf, "config", "status.showUntrackedFiles", "no")
     (leaf / "uncommitted.txt").write_text("operator edit\n", encoding="utf-8")
-    assert _source_identity._build_id() == "v9-dirty"
+    assert _source_identity._build_id() == "DEV-dirty"
 
 
 def test_build_id_translates_a_failed_dirty_probe(monkeypatch):
@@ -2404,13 +2405,11 @@ def test_assembly_title_properties_use_the_frozen_contract(monkeypatch):
     props = assembly_title_properties("fr-frame")
     assert props["Number"] == assembly_contract("fr-frame").number
     assert props["Title"] == "fr-frame"
-    assert props["Revision"] == _config.release_revision()
+    assert props["Revision"] == "DEV"
 
 
-def test_part_properties_use_release_revision():
-    import _config
-
-    assert part_properties("pd-platen-guide")["Revision"] == _config.release_revision()
+def test_part_properties_use_the_build_revision():
+    assert part_properties("pd-platen-guide")["Revision"] == "DEV"
 
 
 @pytest.mark.parametrize(

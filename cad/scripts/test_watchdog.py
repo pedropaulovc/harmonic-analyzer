@@ -30,6 +30,7 @@ import pytest
 import _paths
 import _session
 import _seat_forensics  # noqa: E402
+import _seat_session  # noqa: E402
 import _telemetry
 import _watchdog
 from _watchdog import EXIT_CRASH, EXIT_MODAL_DIALOG, EXIT_OP_TIMEOUT, Watchdog
@@ -479,9 +480,9 @@ def test_run_build_cleans_up_when_session_setup_fails(
     )
     monkeypatch.setattr(_watchdog, "start", Mock())
     monkeypatch.setattr(_watchdog, "stop", Mock())
-    monkeypatch.setattr(_session, "discard_open_documents", Mock())
+    monkeypatch.setattr(_seat_session, "discard_open_documents", Mock())
     monkeypatch.setattr(
-        _session, "_resident_output_documents", lambda _adapter: ["stuck.SLDDRW"]
+        _seat_session, "_resident_output_documents", lambda _adapter: ["stuck.SLDDRW"]
     )
     monkeypatch.setattr(_telemetry, "shutdown", Mock())
     monkeypatch.setattr(sys, "argv", ["build_probe.py"])
@@ -493,7 +494,7 @@ def test_run_build_cleans_up_when_session_setup_fails(
     adapter.disconnect.assert_called_once_with()
     # Setup discarded once and failed on the survivor; teardown still discards
     # (the seat must be left empty even when the session never built).
-    assert _session.discard_open_documents.call_args_list == [
+    assert _seat_session.discard_open_documents.call_args_list == [
         ((adapter,),),
         ((adapter,),),
     ]
@@ -558,8 +559,8 @@ def _run_session(
     )
     monkeypatch.setattr(_watchdog, "start", Mock())
     monkeypatch.setattr(_watchdog, "stop", Mock())
-    monkeypatch.setattr(_session, "discard_open_documents", Mock())
-    monkeypatch.setattr(_session, "_resident_output_documents", lambda _adapter: [])
+    monkeypatch.setattr(_seat_session, "discard_open_documents", Mock())
+    monkeypatch.setattr(_seat_session, "_resident_output_documents", lambda _adapter: [])
     monkeypatch.setattr(_session, "_pin_default_part_template", Mock())
     # Seat provenance is resolved once per PROCESS and cached in a module
     # global, so one session's reading (or its failure) would otherwise leak
@@ -596,7 +597,7 @@ def test_teardown_moves_the_seat_out_of_the_checkout(
     # TEMP sits under FARM_WORK_ROOT the two differ, and check:watchdog runs
     # on workers. Hard-coding gettempdir() would fail for an environmental
     # reason instead of a behavioural one.
-    temp = str(_seat_forensics._seat_park_directory())
+    temp = str(_seat_session._seat_park_directory())
     parked = str(_paths.CAD_ROOT / "out" / "sldprt")
     adapter, app = _seat(parked)
 
@@ -619,7 +620,7 @@ def test_a_seat_left_in_a_sibling_source_root_is_unparked_too(
     # fa07428b, the pinned root 6621e07a). A teardown that only left its own
     # checkout would leave that root pinned until the seat died, so the seat is
     # parked unconditionally.
-    temp = str(_seat_forensics._seat_park_directory())
+    temp = str(_seat_session._seat_park_directory())
     sibling = r"C:\harmonic\work\sources\6621e07aabfb412916eeae68\workspace\cad\out"
     adapter, app = _seat(sibling)
 
@@ -631,7 +632,7 @@ def test_a_seat_left_in_a_sibling_source_root_is_unparked_too(
 def test_a_seat_already_parked_there_is_left_alone(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    adapter, app = _seat(str(_seat_forensics._seat_park_directory()))
+    adapter, app = _seat(str(_seat_session._seat_park_directory()))
 
     assert _run_session(monkeypatch, adapter).warnings == []
 
@@ -669,7 +670,7 @@ def test_an_unreadable_working_directory_is_not_papered_over() -> None:
         SetCurrentWorkingDirectory=Mock(),
     )
     with pytest.raises(RuntimeError, match="unreadable"):
-        _seat_forensics.release_seat_working_directory(app)
+        _seat_session.release_seat_working_directory(app)
     app.SetCurrentWorkingDirectory.assert_not_called()
 
 
@@ -681,17 +682,17 @@ def test_an_empty_readback_from_the_park_directory_is_not_a_move(
     # from there, so a seat that cannot say where it is would be reported as
     # parked. Reachable off the farm: gettempdir() falls back to the process
     # directory with TMPDIR/TEMP/TMP unusable, which makes target == cwd.
-    monkeypatch.setattr(_seat_forensics.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(_seat_session.tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.chdir(tmp_path)
     # The precondition that makes the hole reachable, asserted so this test
     # cannot silently stop exercising it.
-    assert _seat_forensics._normal_path("") == _seat_forensics._normal_path(
-        _seat_forensics._seat_park_directory()
+    assert _seat_session._normal_path("") == _seat_session._normal_path(
+        _seat_session._seat_park_directory()
     )
     _adapter, app = _seat(str(_paths.CAD_ROOT / "out" / "sldprt"), moved="blank")
 
     with pytest.raises(RuntimeError, match="unreadable after move"):
-        _seat_forensics.release_seat_working_directory(app)
+        _seat_session.release_seat_working_directory(app)
 
     app.SetCurrentWorkingDirectory.assert_called_once_with(str(tmp_path))
 
@@ -709,15 +710,15 @@ def test_an_empty_reading_before_the_move_is_not_already_parked(
     # Passing None would only exercise the ``type(before) is not str`` clause;
     # this pins ``not before``, so deleting it fails here instead of silently
     # skipping the move.
-    monkeypatch.setattr(_seat_forensics.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(_seat_session.tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.chdir(tmp_path)
-    assert _seat_forensics._normal_path("") == _seat_forensics._normal_path(
-        _seat_forensics._seat_park_directory()
+    assert _seat_session._normal_path("") == _seat_session._normal_path(
+        _seat_session._seat_park_directory()
     )
     _adapter, app = _seat("")
 
     with pytest.raises(RuntimeError, match="unreadable"):
-        _seat_forensics.release_seat_working_directory(app)
+        _seat_session.release_seat_working_directory(app)
 
     app.SetCurrentWorkingDirectory.assert_not_called()
 
@@ -742,18 +743,17 @@ def test_a_temp_directory_inside_this_checkout_is_never_the_park_target(
     inside = checkout / "cad" / "out"
     inside.mkdir(parents=True)
     monkeypatch.setattr(_paths, "CAD_ROOT", checkout / "cad")
-    monkeypatch.setattr(_session, "CAD_ROOT", checkout / "cad")
-    monkeypatch.setattr(_seat_forensics.tempfile, "gettempdir", lambda: str(inside))
+    monkeypatch.setattr(_seat_session.tempfile, "gettempdir", lambda: str(inside))
     # Without this the candidate is skipped as a non-directory and the
     # disposable filter never runs at all.
     assert inside.is_dir()
 
-    target = _seat_forensics._seat_park_directory()
+    target = _seat_session._seat_park_directory()
 
     assert target.is_dir()
-    assert _seat_forensics._normal_path(target) != _seat_forensics._normal_path(inside)
+    assert _seat_session._normal_path(target) != _seat_session._normal_path(inside)
     assert (
-        _seat_forensics._normal_path(checkout) not in _seat_forensics._normal_path(target).parents
+        _seat_session._normal_path(checkout) not in _seat_session._normal_path(target).parents
     )
     adapter, app = _seat(str(inside / "sldprt"))
     assert _run_session(monkeypatch, adapter).warnings == []
@@ -773,13 +773,12 @@ def test_a_sibling_source_root_is_not_a_park_target_either(
     (mine / "cad").mkdir(parents=True)
     sibling.mkdir(parents=True)
     monkeypatch.setattr(_paths, "CAD_ROOT", mine / "cad")
-    monkeypatch.setattr(_session, "CAD_ROOT", mine / "cad")
     monkeypatch.setenv("FARM_WORK_ROOT", str(work_root))
-    monkeypatch.setattr(_seat_forensics.tempfile, "gettempdir", lambda: str(sibling))
+    monkeypatch.setattr(_seat_session.tempfile, "gettempdir", lambda: str(sibling))
 
-    target = _seat_forensics._normal_path(_seat_forensics._seat_park_directory())
+    target = _seat_session._normal_path(_seat_session._seat_park_directory())
 
-    assert _seat_forensics._normal_path(work_root) not in target.parents
+    assert _seat_session._normal_path(work_root) not in target.parents
 
 
 def test_a_close_that_fails_still_moves_the_seat_out_of_the_checkout(
@@ -795,7 +794,7 @@ def test_a_close_that_fails_still_moves_the_seat_out_of_the_checkout(
     # implementation reorders or adds a read, and then fails as a
     # ``StopIteration`` that ``_release_seat``'s ``except Exception`` turns
     # into a warning, surfacing as a confusing assert on the setter.
-    target = str(_seat_forensics._seat_park_directory())
+    target = str(_seat_session._seat_park_directory())
     _adapter, app = _seat(str(_paths.CAD_ROOT / "out" / "sldasm"))
     monkeypatch.setattr(
         package_native,
@@ -841,7 +840,7 @@ def test_connect_is_split_into_dispatch_identity_and_discard(
         return span(name, **attrs)
 
     monkeypatch.setattr(_telemetry, "span", record_span)
-    adapter, _app = _seat(str(_seat_forensics._seat_park_directory()))
+    adapter, _app = _seat(str(_seat_session._seat_park_directory()))
 
     _run_session(monkeypatch, adapter)
 
@@ -851,6 +850,67 @@ def test_connect_is_split_into_dispatch_identity_and_discard(
         "seat.identity",
         "sw.startup_wait",
         "seat.discard",
+    ]
+
+
+def test_discard_open_documents_emits_per_doc_and_backstop_child_spans(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#886: each CloseDoc(<title>) and CloseAllDocuments(True) gets a child span under seat.discard."""
+    opened: list[tuple[str, dict[str, object]]] = []
+    ops_inside_close: list[str] = []
+    span = _telemetry.span
+
+    def record_span(name, /, **attrs):
+        opened.append((name, attrs))
+        return span(name, **attrs)
+
+    monkeypatch.setattr(_telemetry, "span", record_span)
+    docs = [
+        SimpleNamespace(GetTitle=lambda: "mg-magnifier.SLDDRW"),
+        SimpleNamespace(GetTitle=lambda: "ha-harmonic-analyzer.SLDASM"),
+    ]
+    closed: list[str] = []
+    closed_all: list[bool] = []
+
+    def close_doc(title: str) -> None:
+        ops_inside_close.append(_telemetry.last_activity_op())
+        closed.append(title)
+        docs.pop(0)
+
+    def close_all(include_unsaved: bool) -> None:
+        ops_inside_close.append(_telemetry.last_activity_op())
+        closed_all.append(include_unsaved)
+
+    sw_app_cls = type(
+        "_SwApp",
+        (),
+        {
+            "IActiveDoc2": property(lambda self: docs[0] if docs else None),
+            "CloseDoc": staticmethod(close_doc),
+            "CloseAllDocuments": staticmethod(close_all),
+        },
+    )
+    adapter = SimpleNamespace(
+        swApp=sw_app_cls(),
+        _attempt=lambda call, default=None: call(),
+    )
+
+    with _telemetry.span("seat.discard"):
+        _seat_session.discard_open_documents(adapter)
+
+    assert closed == ["mg-magnifier.SLDDRW", "ha-harmonic-analyzer.SLDASM"]
+    assert closed_all == [True]
+    assert [name for name, _attrs in opened] == [
+        "seat.discard",
+        "seat.discard.close mg-magnifier.SLDDRW",
+        "seat.discard.close ha-harmonic-analyzer.SLDASM",
+        "seat.discard.close_all",
+    ]
+    assert ops_inside_close == [
+        "span-start seat.discard.close mg-magnifier.SLDDRW",
+        "span-start seat.discard.close ha-harmonic-analyzer.SLDASM",
+        "span-start seat.discard.close_all",
     ]
 
 
@@ -1118,4 +1178,137 @@ def test_deadline_subprocess_exits_with_real_os_exit_when_body_and_shutdown_bloc
         timeout=10,
     )
     assert done.returncode == 90, done.stdout + done.stderr
+
+
+def _package_seat(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, open_doc):
+    """package_native pointed at a tmp top assembly and a mock seat whose
+    ``OpenDoc6`` is ``open_doc``; returns the prepared-tree directory."""
+    import package_native
+
+    sldasm = tmp_path / "sldasm"
+    sldasm.mkdir()
+    (sldasm / f"{package_native.TOP_ASSEMBLY}.SLDASM").write_bytes(b"asm")
+    monkeypatch.setattr(package_native, "OUT_SLDASM", sldasm)
+    monkeypatch.setattr(package_native, "RELEASE_DIR", tmp_path / "release")
+    monkeypatch.setattr(
+        package_native._seat_session, "release_seat_working_directory", lambda _sw: None
+    )
+    seat = SimpleNamespace(
+        IActiveDoc2=None, CloseAllDocuments=Mock(), CloseDoc=Mock(), OpenDoc6=open_doc
+    )
+    monkeypatch.setattr(package_native, "attach_solidworks", lambda: (seat, "34.0"))
+    return tmp_path / "release" / "native"
+
+
+def test_a_pack_and_go_open_that_never_returns_trips_the_watchdog(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """package_native attaches through comtypes, not run_build, so it arms
+    _watchdog itself. A wedged OpenDoc6 must trigger EXIT_OP_TIMEOUT and name
+    the document in last_op, driven by a clock jump rather than wall time."""
+    import threading
+    import time
+    import package_native
+
+    released = threading.Event()
+    opening = threading.Event()
+    aborts: list[dict[str, object]] = []
+    exits: list[int] = []
+
+    def open_doc(path, *_args):
+        opening.set()
+        released.wait(5)
+        raise RuntimeError(f"seat killed while opening {Path(path).name}")
+
+    def record_abort(reason, message, code, **fields):
+        aborts.append({"reason": reason, "code": code, **fields})
+
+    def record_exit(code):
+        exits.append(code)
+        released.set()
+
+    dogs: list[Watchdog] = []
+
+    def start():
+        dog = Watchdog(
+            op_timeout=5.0,
+            poll_interval=0.01,
+            clock=lambda: time.monotonic() + (1000.0 if opening.is_set() else 0.0),
+            crash_pids=set,
+            hung_probe=lambda: False,
+            dialog_probe=lambda: None,
+            exit_fn=record_exit,
+        )
+        dog.start()
+        dogs.append(dog)
+        return dog
+
+    monkeypatch.setattr(_watchdog, "_abort", record_abort)
+    monkeypatch.setattr(_watchdog, "start", start)
+    monkeypatch.setattr(_watchdog, "stop", lambda: dogs[-1].stop())
+    out = _package_seat(tmp_path, monkeypatch, open_doc)
+
+    with pytest.raises(RuntimeError, match="seat killed while opening"):
+        package_native.package_native(out)
+
+    assert exits[:1] == [EXIT_OP_TIMEOUT]
+    assert (aborts[0]["reason"], aborts[0]["code"]) == ("op-timeout", EXIT_OP_TIMEOUT)
+    assert aborts[0]["last_op"] == (
+        f"span-start package.open {package_native.TOP_ASSEMBLY}.SLDASM"
+    )
+    assert dogs[-1]._stop.is_set()  # disarmed on the way out, even on failure
+
+
+def test_package_native_arms_the_watchdog_around_the_seat_session_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Armed before attach, disarmed after the seat is released (Pack-and-Go AND
+    release stamping are inside), and NOT armed for the SolidWorks-free print
+    checks and sidecar write -- the order run_build keeps."""
+    import package_native
+
+    events: list[str] = []
+    monkeypatch.setattr(_watchdog, "start", lambda: events.append("arm"))
+    monkeypatch.setattr(_watchdog, "stop", lambda: events.append("disarm"))
+    out = _package_seat(tmp_path, monkeypatch, Mock())
+    attach = package_native.attach_solidworks
+    monkeypatch.setattr(
+        package_native, "attach_solidworks", lambda: (events.append("attach"), attach())[1]
+    )
+    monkeypatch.setattr(
+        package_native,
+        "package_top_assembly",
+        lambda _sw, _out: (events.append("top"), ())[1],
+    )
+    monkeypatch.setattr(
+        package_native,
+        "package_drawings",
+        lambda _sw, _out, _sources: (events.append("drawings"), {})[1],
+    )
+    monkeypatch.setattr(
+        package_native,
+        "stamp_release",
+        lambda _sw, _out, _revision: (events.append("stamp"), {"pdfs": {}})[1],
+    )
+    monkeypatch.setattr(
+        package_native, "_release_seat", lambda _sw: events.append("release")
+    )
+    monkeypatch.setattr(
+        package_native,
+        "finish_release_prints",
+        lambda *_a: (events.append("prints"), {})[1],
+    )
+    monkeypatch.setattr(
+        package_native,
+        "write_sidecar",
+        lambda *_a, **_k: (events.append("sidecar"), {"solidworks_revision": "34.0"})[1],
+    )
+
+    package_native.package_native(out)
+
+    assert events == [
+        "arm", "attach", "release", "top", "drawings", "stamp", "release", "disarm",
+        "prints", "sidecar",
+    ]
+
 

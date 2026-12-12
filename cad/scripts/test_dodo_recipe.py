@@ -144,19 +144,85 @@ def test_assembly_drawing_depends_on_actual_assembly_execution():
     assert token in drawing["file_dep"]
 
 
-def test_release_revision_source_invalidates_native_and_drawing_tasks():
+def test_release_bump_rekeys_only_stamp_leaves(monkeypatch):
+    """The key-dump regression: a release.yaml bump moves only the two stamp leaves.
+
+    ``release.yaml`` is a declared input of ``package:stamp:solidworks`` and
+    ``package:stamp:slddrw`` and of no other cached COM leaf (0 parts, 0
+    assemblies, 0 drawings, 0 feature STEPs, 0 export, 0 pack). Every
+    cacheable leaf's remote-cache key is computed twice through the real dep
+    graph -- once as-is, once with release.yaml's content digest changed (what
+    a ``next_revision`` bump does). Transitive paths count: part, assembly,
+    drawing, feature-STEP and export digests fold their recipe closures, so any
+    helper that still read ``_config.release_revision`` would re-key its whole
+    family here.
+    """
+    import _buildgraph as bg
+
     dodo = _load_dodo()
     revision_source = str(dodo.RELEASE_VERSION_FILE)
+    original = dodo.ContentChecker._digest
+    rows = dodo._cache_rows()
 
-    part = next(task for task in dodo.task_part() if task["name"] == "pd_platen_guide")
-    assembly = next(task for task in dodo.task_assembly() if task["name"] == "pn_pen")
-    drawing = next(
-        task for task in dodo.task_drawing() if task["name"] == "pd_platen_guide"
-    )
+    carrying = sorted(label for label, deps in rows if revision_source in deps)
+    assert carrying == ["package:stamp:slddrw", "package:stamp:solidworks"]
 
-    assert revision_source in part["file_dep"]
-    assert revision_source in assembly["file_dep"]
-    assert revision_source in drawing["file_dep"]
+    def keys(target_rows: list[tuple[str, list[str]]]) -> dict[str, str]:
+        dodo._ARTEFACT_DIGEST_MEMO.clear()
+        # Memoize ContentChecker._digest per pass: every row hashes the same
+        # shared helpers/YAML files, and within one snapshot the digest is pure.
+        digest_fn = dodo.ContentChecker._digest
+        memo: dict[str, str] = {}
+
+        def cached_digest(file_path: str) -> str:
+            cached = memo.get(file_path)
+            if cached is None:
+                cached = digest_fn(file_path)
+                memo[file_path] = cached
+            return cached
+
+        return {
+            label: dodo._cache.key_inputs(deps, cached_digest)[0]
+            for label, deps in target_rows
+        }
+
+    before = keys(rows)
+
+    def bumped(file_path: str) -> str:
+        digest = original(file_path)
+        if str(Path(file_path).resolve()) == revision_source:
+            return f"bumped-{digest}"
+        return digest
+
+    monkeypatch.setattr(dodo.ContentChecker, "_digest", staticmethod(bumped))
+    after = keys(rows)
+
+    assert before.keys() == after.keys()
+    assert len(before) > 200  # every part, assembly, drawing, feature and gate leaf
+    moved = sorted(label for label in before if before[label] != after[label])
+    assert moved == ["package:stamp:slddrw", "package:stamp:solidworks"]
+
+    # Negative control: if a shared part helper re-introduces a
+    # _config.release_revision() read, parts immediately start moving on a bump.
+    orig_config_files_of = bg.config_files_of
+    part_props = (dodo.SCRIPTS_DIR / "_part_properties.py").resolve()
+    probe_script = (dodo.SCRIPTS_DIR / "build_pd_platen_guide.py").resolve()
+
+    def leaky_config_files_of(script: Path) -> frozenset[str]:
+        tokens = orig_config_files_of(script)
+        if Path(script).resolve() == part_props or any(
+            Path(dep).resolve() == part_props for dep in bg.module_deps_of(script)
+        ):
+            return tokens | {"release.yaml"}
+        return tokens
+
+    monkeypatch.setattr(dodo, "config_files_of", leaky_config_files_of)
+    leaky_rows = [("part:pd_platen_guide", dodo._part_file_deps(probe_script, "pd_platen_guide"))]
+    monkeypatch.setattr(dodo.ContentChecker, "_digest", staticmethod(original))
+    leaky_before = keys(leaky_rows)
+    monkeypatch.setattr(dodo.ContentChecker, "_digest", staticmethod(bumped))
+    leaky_after = keys(leaky_rows)
+    assert leaky_before["part:pd_platen_guide"] != leaky_after["part:pd_platen_guide"]
 
 
 def test_drawing_tasks_depend_on_all_selected_layout_templates():
@@ -1209,7 +1275,7 @@ def test_config_row_change_moves_only_its_readers_freshness_and_cache_key(
 
 @pytest.mark.parametrize(
     "member",
-    ["shared_registry", "drawing_types", "transitive_helper", "template", "revision"],
+    ["shared_registry", "drawing_types", "transitive_helper", "template"],
 )
 def test_shared_drawing_inputs_invalidate_freshness_and_cache_keys(
     isolated_drawing_keys, member
@@ -1235,8 +1301,6 @@ def test_shared_drawing_inputs_invalidate_freshness_and_cache_keys(
         )
         assert changed != text
         path.write_text(changed, encoding="utf-8")
-    elif member == "revision":
-        dodo.RELEASE_VERSION_FILE.write_text("next_revision: v999\n", encoding="utf-8")
     else:
         path = {
             "transitive_helper": scripts / "_drawing_common.py",
@@ -1246,6 +1310,14 @@ def test_shared_drawing_inputs_invalidate_freshness_and_cache_keys(
     after = snapshot()
     for stem in before:
         assert all(a != b for a, b in zip(before[stem], after[stem])), stem
+
+
+def test_release_revision_edit_leaves_drawing_keys_unchanged(isolated_drawing_keys):
+    """A drawing prints ``DEV``; only package:stamp:* reads release.yaml."""
+    dodo, _root, snapshot = isolated_drawing_keys()
+    before = snapshot()
+    dodo.RELEASE_VERSION_FILE.write_text("next_revision: v999\n", encoding="utf-8")
+    assert snapshot() == before
 
 
 def test_registry_imported_helper_remains_in_complete_drawing_closure(
@@ -3160,7 +3232,7 @@ def test_com_tasks_carry_no_inter_com_task_dep():
             f"verify_soundness:{t['name']} has a stray task_dep"
         )
     for t in dodo.task_package():
-        if t["name"].startswith("features:"):
+        if t["name"].startswith(("features:", "stamp:")) or t["name"] == "pack":
             assert not t.get("task_dep"), f"package:{t['name']} has a stray task_dep"
     aggregated = {
         "soundness": [f"verify_soundness:{stem}" for stem in dodo.ASSEMBLY_ORDER]
@@ -3348,7 +3420,6 @@ def test_config_deps_are_fine_grained():
         "parts/dt-cone-gear-shaft.yaml",
         "parts/_defaults.yaml",
         "title_block.yaml",
-        "release.yaml",
     }, _rel(cone, cfg)
     cylinder = dodo._config_deps(
         scripts / "build_dt_cylinder_gear.py", "dt_cylinder_gear", "part"
@@ -3357,8 +3428,7 @@ def test_config_deps_are_fine_grained():
     assert set(cone) <= whole
 
     # Editing ONE part's registry row rebuilds only that part: a leaf screw depends
-    # on its own row + shared defaults + title_block.yaml + release.yaml, nothing
-    # else.
+    # on its own row + shared defaults + title_block.yaml, nothing else.
     screw = dodo._config_deps(
         scripts / "build_sh_vn_brass_fillister_screw.py",
         "sh_vn_brass_fillister_screw",
@@ -3368,7 +3438,6 @@ def test_config_deps_are_fine_grained():
         "parts/sh-vn-brass-fillister-screw.yaml",
         "parts/_defaults.yaml",
         "title_block.yaml",
-        "release.yaml",
     }
 
     # No part depends on dimensions.yaml.
@@ -3417,10 +3486,10 @@ def test_config_deps_are_fine_grained():
     # Tolerance fit classes stay out of frame.
     assert not any(path.startswith("tolerances/") for path in frame_recipe), frame_recipe
     assert "title_block.yaml" in frame_recipe, frame_recipe
-    assert "release.yaml" in frame_recipe, frame_recipe
+    assert "release.yaml" not in frame_recipe, frame_recipe
     channel_recipe = _rel(dodo._recipe_files("ch_channel"), cfg)
     assert "parts/ch-vn-channel-spring-installed.yaml" in channel_recipe, channel_recipe
-    assert "release.yaml" in channel_recipe, channel_recipe
+    assert "release.yaml" not in channel_recipe, channel_recipe
     assert "title_block.yaml" in channel_recipe, channel_recipe
     # The part TEMPLATE narrows identically: no assembly generates parts
     # in-script any more (the channel's springs are configurations of their
@@ -4986,10 +5055,10 @@ def isolated_feature_keys(isolated_assembly_helper_keys, monkeypatch):
         dodo, "_feature_exporter_deps",
         lambda stem: [copied_sources[path] for path in exporters[stem]],
     )
-    monkeypatch.setattr(
-        dodo, "RELEASE_VERSION_FILE",
-        root / dodo.RELEASE_VERSION_FILE.relative_to(REPO_ROOT),
-    )
+    release_version = root / dodo.RELEASE_VERSION_FILE.relative_to(REPO_ROOT)
+    release_version.parent.mkdir(parents=True, exist_ok=True)
+    release_version.write_bytes(dodo.RELEASE_VERSION_FILE.read_bytes())
+    monkeypatch.setattr(dodo, "RELEASE_VERSION_FILE", release_version)
     provenance = root / dodo.FEATURE_PROVENANCE_PY.relative_to(REPO_ROOT)
     provenance.parent.mkdir(parents=True, exist_ok=True)
     provenance.write_bytes(dodo.FEATURE_PROVENANCE_PY.read_bytes())

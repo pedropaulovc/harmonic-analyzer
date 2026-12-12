@@ -2,10 +2,10 @@
 
 No SolidWorks document is opened or saved. ``export_models --features`` (the
 ``package:features:<stem>`` COM leaf) labels every face and writes the STEP and
-its face inventory; ``write_manifest(stem, step, revision=release_revision())``
-(``package:manifest:<stem>``, or ``export_features.py <stem>`` by hand) runs the
-drawing's face selectors over that inventory. Face sets come from the STEP's
-labels; its unmodified bytes supply ``step_sha256``.
+its face inventory; ``write_manifest(stem, step, revision=...)``
+(``package:manifest:<stem>``, or ``export_features.py <stem> --revision vNN`` by
+hand) runs the drawing's face selectors over that inventory. Face sets come from
+the STEP's labels; its unmodified bytes supply ``step_sha256``.
 
 Construction is one_piece unless the actual drawing notes explicitly supply
 BUILT_UP_PERMISSION_NOTE, whose exact, nonempty text must occur in DRAWING_NOTES.
@@ -626,6 +626,10 @@ def write_manifest(stem: str, step: Path, *, revision: str) -> Path:
 
     stem = _stem(stem)
     step = Path(step)
+    path = step.with_name(bundle_paths(stem)[0].name)
+    # Remove any previous features.toml before rebinding so a failed rebind
+    # never leaves a stale manifest behind (#3261).
+    path.unlink(missing_ok=True)
     content = step.read_bytes()
     manifest = requirement_manifest(stem)
     step_cite = f"harmonic-analyzer/cad/out/features/{stem}/{step.name}"
@@ -651,7 +655,6 @@ def write_manifest(stem: str, step: Path, *, revision: str) -> Path:
     manifest["step_sha256"] = hashlib.sha256(content).hexdigest()
     manifest["cite"]["step_sha256"] = [step_cite]
     manifest["drawing"]["revision"] = revision
-    path = step.with_name(bundle_paths(stem)[0].name)
     partial = path.with_suffix(".toml.partial")
     partial.write_text(_toml(manifest), encoding="utf-8", newline="\n")
     partial.replace(path)
@@ -670,11 +673,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=main.__doc__)
     parser.add_argument("stems", nargs="+", help="parts with a feature bundle")
     parser.add_argument("--out", type=Path, default=OUT, help="output root (default: cad/out)")
+    parser.add_argument(
+        "--revision",
+        required=True,
+        help="release revision stamped into features.toml drawing.revision",
+    )
     args = parser.parse_args(argv)
     _telemetry.set_service("export-features")
     _telemetry.configure()
     for stem in args.stems:
-        path = write_manifest(stem, bundle_paths(stem, args.out)[1], revision=_config.release_revision())
+        path = write_manifest(stem, bundle_paths(stem, args.out)[1], revision=args.revision)
         _telemetry.info(f"export-features: wrote {path}", part=stem)
     return 0
 
