@@ -491,8 +491,10 @@ layer, registers and exceptions) follows as the user turn. Traveler prompts and
 guidelines, `cad/process/<stem>/machinist_exceptions.yaml` and the
 traveler-only code (`machinist_review_traveler.py`, imported only for
 `--kind traveler`) stay out of part and assembly review keys. A traveler is
-reviewed from the CLI (`--kind traveler --pdf <traveler> [--companion-pdf
-<drawing>] [--traveler-html <html>]`); no build task reviews travelers yet.
+reviewed from the CLI (`--kind traveler --name <stem>-traveler --pdf <traveler>
+[--companion-pdf <drawing>] [--traveler-html <html>]`; `load_exceptions` strips
+the `-traveler` suffix so the default report directory stays out of the part
+leaf's `REPORT_DIR/<stem>/`); no build task reviews travelers yet.
 The isolated
 judge inspects the after sheets and receives that same kind-specific classification
 and evidence contract, not the reviewer's detection or report instructions.

@@ -4625,6 +4625,8 @@ def test_prechips_task_shape_and_complete_dependency_closure(synthetic_prechips_
     compiled = source.parent / "__pycache__" / "cam.cpython-314.pyc"
     compiled.parent.mkdir()
     compiled.write_bytes(b"\0")
+    stray_pyc = source.parent / "cam.pyc"
+    stray_pyc.write_bytes(b"\0")
     task = next(dodo.task_prechips())
     assert task["name"] == stem
     assert task["task_dep"] == [f"package:manifest:{stem}"]
@@ -4645,6 +4647,7 @@ def test_prechips_task_shape_and_complete_dependency_closure(synthetic_prechips_
     assert str((dodo.REPO_ROOT / "uv.lock").resolve()) not in deps
     assert str(unrelated.resolve()) not in deps
     assert str(compiled.resolve()) not in deps
+    assert str(stray_pyc.resolve()) not in deps
     assert str(step.resolve()) not in deps
     stamp = str(dodo.REPORTS / f"prechips-{stem}.ok")
     assert task["targets"] == [

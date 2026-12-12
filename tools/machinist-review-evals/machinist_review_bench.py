@@ -341,7 +341,20 @@ def run_directory(
     return directory
 
 
-def _read_review(path: Path, case: dict[str, Any]) -> dict[str, Any]:
+def _resolve_child_report(
+    aggregate_path: Path, relative: Path, recorded: Any
+) -> Path:
+    local = aggregate_path.parent / relative
+    if local.is_file():
+        return local
+    if isinstance(recorded, str) and recorded:
+        candidate = Path(recorded)
+        if candidate.is_file():
+            return candidate
+    return local
+
+
+def _read_single_review(path: Path, case: dict[str, Any]) -> dict[str, Any]:
     report = _json(path)
     if report.get("name") != case["package"] or report.get("kind") != case["kind"]:
         raise ValueError(f"{path}: report does not match eval package/kind")
@@ -355,33 +368,195 @@ def _read_review(path: Path, case: dict[str, Any]) -> dict[str, Any]:
     return report
 
 
+def _read_aggregate_review(path: Path, case: dict[str, Any]) -> dict[str, Any]:
+    """Read a ``machinist_review.py`` aggregate and its per-run/judge evidence."""
+    aggregate = _json(path)
+    if (
+        aggregate.get("name") != case["package"]
+        or aggregate.get("kind") != case["kind"]
+    ):
+        raise ValueError(f"{path}: aggregate does not match eval package/kind")
+    if aggregate.get("error") or aggregate.get("verdict") not in ("SHIP", "FIX"):
+        raise ValueError(f"{path}: aggregate review errored")
+    runs = aggregate.get("runs")
+    if not isinstance(runs, list) or not runs:
+        raise ValueError(f"{path}: aggregate has no runs")
+
+    valid_runs: list[dict[str, Any]] = []
+    prompt_hashes: set[str] = set()
+    events_files: list[str] = []
+    for summary in runs:
+        if not isinstance(summary, dict):
+            raise ValueError(f"{path}: malformed run summary")
+        if summary.get("error"):
+            continue
+        run_id = summary.get("run_id")
+        if not isinstance(run_id, str) or not run_id:
+            raise ValueError(f"{path}: run summary missing run_id")
+        run_path = _resolve_child_report(
+            path,
+            Path(case["package"]) / "runs" / run_id / f"{case['package']}.json",
+            summary.get("report"),
+        )
+        if not run_path.is_file():
+            raise ValueError(f"{path}: missing valid run report {run_path}")
+        run_report = _read_single_review(run_path, case)
+        prompt_hash = run_report.get("prompt_sha256")
+        if not isinstance(prompt_hash, str) or not prompt_hash:
+            raise ValueError(f"{run_path}: missing prompt_sha256")
+        prompt_hashes.add(prompt_hash)
+        if events := run_report.get("events_file"):
+            events_files.append(str(events))
+        valid_runs.append(run_report)
+    if not valid_runs:
+        raise ValueError(f"{path}: aggregate has no valid review runs")
+    if len(prompt_hashes) != 1:
+        raise ValueError(f"{path}: valid runs disagree on prompt_sha256")
+
+    judge = aggregate.get("judge")
+    if not isinstance(judge, dict):
+        raise ValueError(f"{path}: aggregate missing judge metadata")
+    if judge.get("error"):
+        raise ValueError(f"{path}: aggregate judge errored")
+    if not judge.get("skipped"):
+        judge_path = _resolve_child_report(
+            path,
+            Path(case["package"]) / "judge" / f"{case['package']}.json",
+            judge.get("report"),
+        )
+        if not judge_path.is_file():
+            raise ValueError(f"{path}: missing judge report {judge_path}")
+        judge_report = _json(judge_path)
+        if (
+            judge_report.get("name") != case["package"]
+            or judge_report.get("kind") != case["kind"]
+        ):
+            raise ValueError(f"{judge_path}: judge report does not match package/kind")
+        if (
+            judge_report.get("error")
+            or judge_report.get("blind") is not True
+            or judge_report.get("tool_events") != 0
+        ):
+            raise ValueError(
+                f"{judge_path}: judge report is errored or lacks blind-review evidence"
+            )
+        if events := judge_report.get("events_file"):
+            events_files.append(str(events))
+
+    confirmed = aggregate.get("confirmed")
+    rejected = aggregate.get("rejected")
+    if not isinstance(confirmed, list) or not isinstance(rejected, list):
+        raise ValueError(f"{path}: aggregate missing confirmed/rejected lists")
+    grouped: dict[str, list[dict[str, str]]] = {key: [] for key in mr.FINDING_KEYS}
+    for item in confirmed:
+        if not isinstance(item, dict):
+            raise ValueError(f"{path}: confirmed finding must be an object")
+        category = item.get("category")
+        if category not in grouped:
+            raise ValueError(f"{path}: unknown confirmed finding category {category!r}")
+        if category in mr.GATING_KEYS and not item.get("gating"):
+            continue
+        grouped[category].append(
+            {
+                "where": item.get("where"),
+                "issue": item.get("issue"),
+                "fix": item.get("fix"),
+            }
+        )
+    gating_findings = sum(len(grouped[key]) for key in mr.GATING_KEYS)
+    if aggregate.get("gating_count") != gating_findings:
+        raise ValueError(
+            f"{path}: gating_count does not match confirmed gating findings"
+        )
+    expected_verdict = "FIX" if gating_findings else "SHIP"
+    if aggregate["verdict"] != expected_verdict:
+        raise ValueError(
+            f"{path}: aggregate verdict {aggregate['verdict']!r} disagrees with "
+            f"{gating_findings} gating findings"
+        )
+    verdict = {
+        "verdict": aggregate["verdict"],
+        "summary": (
+            f"Aggregate {aggregate['verdict']}: {gating_findings} gating finding(s) "
+            f"from {len(valid_runs)}/{len(runs)} valid run(s) "
+            f"({len(confirmed)} confirmed, {len(rejected)} rejected)."
+        ),
+        **grouped,
+    }
+    mr.validate_verdict(verdict)
+    return {
+        "name": aggregate["name"],
+        "kind": aggregate["kind"],
+        "sources": aggregate.get("sources", []),
+        "source_sha256": aggregate["source_sha256"],
+        "verdict": verdict,
+        "passed": aggregate["verdict"] == "SHIP",
+        "blind": True,
+        "tool_events": 0,
+        "reviewer": aggregate["reviewer"],
+        "model": aggregate["model"],
+        "effort": aggregate["effort"],
+        "prompt_sha256": next(iter(prompt_hashes)),
+        "sheet_count": aggregate["sheet_count"],
+        "duration_s": aggregate["duration_s"],
+        "reviewed_at": aggregate["reviewed_at"],
+        "error": None,
+        "events_files": events_files,
+        "aggregate_report": str(path),
+        "gating_count": gating_findings,
+        "valid_runs": len(valid_runs),
+        "total_runs": len(runs),
+    }
+
+
+def _read_review(path: Path, case: dict[str, Any]) -> dict[str, Any]:
+    if path.name.endswith(".aggregate.json"):
+        return _read_aggregate_review(path, case)
+    return _read_single_review(path, case)
+
+
+def _find_report(directory: Path, package: str) -> Path | None:
+    for filename in (f"{package}.aggregate.json", f"{package}.json"):
+        candidate = directory / filename
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def _tokens(report: dict[str, Any]) -> int | None:
     """Count provider-reported usage, never estimate it from output characters."""
-    events = Path(report.get("events_file") or "")
-    if not events.is_file():
+    raw_files = report.get("events_files")
+    if isinstance(raw_files, list) and raw_files:
+        candidates = [Path(item) for item in raw_files if isinstance(item, str) and item]
+    elif single := report.get("events_file"):
+        candidates = [Path(single)]
+    else:
         return None
     counts = []
-    with events.open(encoding="utf-8") as stream:
-        for line in stream:
-            row = json.loads(line)
-            event = row.get("event", row)
-            usage = event.get("usage")
-            if event.get("type") not in ("result", "turn.completed") or not isinstance(
-                usage, dict
-            ):
-                continue
-            keys = (
-                (
-                    "input_tokens",
-                    "output_tokens",
-                    "cache_creation_input_tokens",
-                    "cache_read_input_tokens",
+    for events in candidates:
+        if not events.is_file():
+            continue
+        with events.open(encoding="utf-8") as stream:
+            for line in stream:
+                row = json.loads(line)
+                event = row.get("event", row)
+                usage = event.get("usage")
+                if event.get("type") not in ("result", "turn.completed") or not isinstance(
+                    usage, dict
+                ):
+                    continue
+                keys = (
+                    (
+                        "input_tokens",
+                        "output_tokens",
+                        "cache_creation_input_tokens",
+                        "cache_read_input_tokens",
+                    )
+                    if event["type"] == "result"
+                    else ("input_tokens", "output_tokens")
                 )
-                if event["type"] == "result"
-                else ("input_tokens", "output_tokens")
-            )
-            if all(type(usage.get(key, 0)) is int for key in keys):
-                counts.append(sum(usage.get(key, 0) for key in keys))
+                if all(type(usage.get(key, 0)) is int for key in keys):
+                    counts.append(sum(usage.get(key, 0) for key in keys))
     return sum(counts) if counts else None
 
 
@@ -432,9 +607,9 @@ def import_iteration(
     for case in evals:
         for config in present:
             reports = [
-                directory / f"{case['package']}.json"
+                found
                 for directory in sources[config]
-                if (directory / f"{case['package']}.json").is_file()
+                if (found := _find_report(directory, case["package"])) is not None
             ]
             if not reports:
                 raise ValueError(
@@ -477,7 +652,10 @@ def import_iteration(
         for config in present:
             for number, (source, report) in enumerate(matches[case["name"], config], 1):
                 directory = run_directory(iteration, case, config, number)
-                shutil.copyfile(source, directory / "outputs" / "review.json")
+                if source.name.endswith(".aggregate.json"):
+                    _write_json(directory / "outputs" / "review.json", report)
+                else:
+                    shutil.copyfile(source, directory / "outputs" / "review.json")
                 _write_json(
                     directory / "provenance.json",
                     {
@@ -1167,13 +1345,13 @@ def run_iteration(
         (directory / "reviewer.stdout.txt").write_text(proc.stdout, encoding="utf-8")
         (directory / "reviewer.stderr.txt").write_text(proc.stderr, encoding="utf-8")
         # FIX is expected in most evals: review exit 1 is not infrastructure failure.
-        source = reports / f"{case['package']}.json"
+        source = reports / f"{case['package']}.aggregate.json"
         if proc.returncode not in (0, 1) or not source.is_file():
             raise RuntimeError(
                 f"reviewer failed for {case['name']}: {proc.stderr[-800:]}"
             )
         report = _read_review(source, case)
-        shutil.copyfile(source, directory / "outputs" / "review.json")
+        _write_json(directory / "outputs" / "review.json", report)
         _save_timing(directory, report)
         telemetry.info(f"Reviewed {case['name']}/{config}/run-{number}")
 

@@ -253,9 +253,11 @@ def test_deflate_member_rejects_truncated_or_trailing_compressed_bytes(
 def test_compressed_pdf_cannot_allocate_beyond_its_declared_size(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Measure inflation, not cold imports of the shared comparison tool's deps.
-    __import__("numpy")
-    __import__("trimesh")
+    # Warm lazy imports and source compilation of the shared comparison tool
+    # (release_diff.py and its transitive deps) before measuring inflation.
+    _serve(monkeypatch, _archive([("pdf/warm.pdf", _pdf())]))
+    extract_release_pdfs(_release(), tmp_path / "warm")
+
     data = _archive([("pdf/part.pdf", b"x" * (8 * 1024 * 1024))])
     mutable = bytearray(data)
     central = data.rfind(b"pdf/part.pdf") - 46

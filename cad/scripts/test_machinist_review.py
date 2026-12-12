@@ -2578,8 +2578,19 @@ def test_traveler_declarations_load_from_process_directory(
     monkeypatch.setattr(machinist_review_traveler, "PROCESS_ROOT", tmp_path / "process")
     # Part exceptions in config/parts/ do not bleed into traveler reviews and vice versa.
     _write_exceptions_config(config_root, "probe_part", [dict(entry, id="RV-99")])
-    (loaded,) = machinist_review_traveler.load_exceptions("probe_part")
-    assert (loaded.id, loaded.kind) == ("TR-01", "accept")
+    for traveler_name in (
+        "probe_part",
+        "probe_part-traveler",
+        "probe-part-traveler",
+        "probe_part_traveler",
+    ):
+        (loaded,) = machinist_review_traveler.load_exceptions(traveler_name)
+        assert (loaded.id, loaded.kind) == ("TR-01", "accept")
+    # Namespacing with -traveler isolates default reports from REPORT_DIR/<stem>/.
+    assert (mr.REPORT_DIR / "probe_part-traveler") != (mr.REPORT_DIR / "probe_part")
+    # Bare suffix names do not strip to an empty stem.
+    assert machinist_review_traveler.process_stem("traveler") == "traveler"
+    assert machinist_review_traveler.process_stem("-traveler") == "_traveler"
     (part_loaded,) = machinist_exceptions.load_exceptions(config_root, "probe_part", "part")
     assert part_loaded.id == "RV-99"
 
