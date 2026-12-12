@@ -50,6 +50,7 @@ import sys
 import time
 import uuid
 from datetime import datetime, timezone
+from enum import StrEnum
 from pathlib import Path, PurePosixPath
 
 REPO_ROOT = Path(__file__).resolve().parent
@@ -64,6 +65,24 @@ _STOP_WAIT_S = 60
 
 class LaunchError(Exception):
     """Why a command must stop before it changes anything; exit 2."""
+
+
+class ElevationRequiredError(Exception):
+    """A run started elevated cannot be probed or stopped without elevation; exit 1."""
+
+
+class TokenElevation(StrEnum):
+    """Windows process token UAC elevation state."""
+
+    STANDARD = "standard"
+    ELEVATED = "elevated"
+
+
+class AccessDeniedOutcome(StrEnum):
+    """How :func:`await_exit` treats ``PermissionError`` on a recorded PID."""
+
+    EXITED = "exited"
+    RAISE = "raise"
 
 
 class FarmPreflightError(Exception):
@@ -204,6 +223,22 @@ if sys.platform == "win32":
     _kernel32.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
     _kernel32.WaitForSingleObject.restype = wintypes.DWORD
 
+    _advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
+    _advapi32.OpenProcessToken.argtypes = (
+        wintypes.HANDLE,
+        wintypes.DWORD,
+        ctypes.POINTER(wintypes.HANDLE),
+    )
+    _advapi32.OpenProcessToken.restype = wintypes.BOOL
+    _advapi32.GetTokenInformation.argtypes = (
+        wintypes.HANDLE,
+        ctypes.c_int,
+        wintypes.LPVOID,
+        wintypes.DWORD,
+        ctypes.POINTER(wintypes.DWORD),
+    )
+    _advapi32.GetTokenInformation.restype = wintypes.BOOL
+
     class _BasicLimits(ctypes.Structure):
         _fields_ = [
             ("PerProcessUserTimeLimit", ctypes.c_int64),
@@ -231,6 +266,8 @@ if sys.platform == "win32":
 _PROCESS_TERMINATE = 0x0001
 _PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 _SYNCHRONIZE = 0x00100000
+_TOKEN_QUERY = 0x0008
+_TOKEN_INFORMATION_ELEVATION = 20
 _STILL_ACTIVE = 259
 _ERROR_FILE_NOT_FOUND = 2
 _ERROR_INVALID_PARAMETER = 87
@@ -251,6 +288,44 @@ _BREAKAWAY = 0x01000000  # CREATE_BREAKAWAY_FROM_JOB
 def _require_windows() -> None:
     if sys.platform != "win32":
         raise LaunchError("farm runs are launched and tracked from Windows")
+
+
+def current_token_elevation() -> TokenElevation:
+    """Whether this process runs with an elevated Windows token."""
+    _require_windows()
+    token = wintypes.HANDLE()
+    if not _advapi32.OpenProcessToken(
+        _kernel32.GetCurrentProcess(), _TOKEN_QUERY, ctypes.byref(token)
+    ):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        elevated = wintypes.DWORD()
+        returned = wintypes.DWORD()
+        if not _advapi32.GetTokenInformation(
+            token,
+            _TOKEN_INFORMATION_ELEVATION,
+            ctypes.byref(elevated),
+            ctypes.sizeof(elevated),
+            ctypes.byref(returned),
+        ):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return TokenElevation.ELEVATED if elevated.value else TokenElevation.STANDARD
+    finally:
+        _kernel32.CloseHandle(token)
+
+
+def _requires_elevation(record: dict | None) -> bool:
+    """Whether ``record`` was started elevated and this caller is not."""
+    if not record or record.get("elevation") != TokenElevation.ELEVATED:
+        return False
+    return current_token_elevation() != TokenElevation.ELEVATED
+
+
+def _elevation_error(record: dict) -> ElevationRequiredError:
+    return ElevationRequiredError(
+        f"run {record['run_id']} was started elevated; "
+        "re-run from an elevated shell to inspect or cancel it"
+    )
 
 
 def _open_process(pid: int, access: int):
@@ -331,17 +406,33 @@ def _stop_process(identity: dict) -> bool:
         _kernel32.CloseHandle(handle)
 
 
-def await_exit(identity: dict, timeout_s: float) -> bool:
+def await_exit(
+    identity: dict,
+    timeout_s: float,
+    *,
+    on_access_denied: AccessDeniedOutcome = AccessDeniedOutcome.EXITED,
+) -> bool:
     """True once the recorded process has finished exiting, within ``timeout_s``.
 
     Finished means signalled: its handles (working directory, open files, its
     mapped image) are released. A terminated process reports an exit code, so
     :func:`process_alive` calls it dead, while it still holds them.
+
+    With the default ``AccessDeniedOutcome.EXITED``, a PID this caller cannot
+    open is treated as exited (the identity belongs to a process started at
+    this caller's elevation, so an unopenable PID now names another process).
+    Pass ``AccessDeniedOutcome.RAISE`` when the recorded process may have
+    higher elevation and ``PermissionError`` cannot prove exit.
     """
     _require_windows()
-    handle = _open_process(
-        int(identity["pid"]), _PROCESS_QUERY_LIMITED_INFORMATION | _SYNCHRONIZE
-    )
+    try:
+        handle = _open_process(
+            int(identity["pid"]), _PROCESS_QUERY_LIMITED_INFORMATION | _SYNCHRONIZE
+        )
+    except PermissionError:
+        if on_access_denied is AccessDeniedOutcome.RAISE:
+            raise
+        return True
     if handle is None:
         return True
     try:
@@ -403,7 +494,10 @@ def _members(job) -> list[dict]:
         capacity = max(2 * capacity, listing.assigned)
     members = []
     for pid in listing.ids[: listing.listed]:
-        handle = _open_process(pid, _PROCESS_QUERY_LIMITED_INFORMATION)
+        try:
+            handle = _open_process(pid, _PROCESS_QUERY_LIMITED_INFORMATION)
+        except PermissionError:
+            continue  # a departed member's PID reused by an unopenable process
         if handle is None:
             continue
         try:
@@ -485,8 +579,15 @@ def terminate_job(name: str) -> list[dict]:
         _kernel32.CloseHandle(job)
 
 
+def _clean_env(*drop: str) -> dict[str, str]:
+    """The current environment without ``drop`` keys."""
+    excluded = set(drop)
+    return {k: v for k, v in os.environ.items() if k not in excluded}
+
+
 def _spawn_detached(argv: list[str], **kwargs) -> subprocess.Popen:
     """Start ``argv`` outside the caller's console, group and (when allowed) job."""
+    kwargs.setdefault("env", _clean_env("PYTHONPATH"))
     common = dict(
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
@@ -798,6 +899,7 @@ def launch(options: argparse.Namespace) -> Path | None:
         "started_at": _now(),
         "snapshot": str(root / "snapshots" / run_id[-32:-20]),
         "job": f"Local\\harmonic-farm-{run_id}",
+        "elevation": current_token_elevation().value,
     }
     write_json(run_dir / "run.json", record, replace=False)
     # The trampoline starts the supervisor and exits, so no live parent chain
@@ -1045,11 +1147,9 @@ def _pool_farm(pool: Path, *args: str) -> subprocess.CompletedProcess[str]:
         str(pool / "farm.py"),
         *args,
     ]
-    env = {
-        k: v
-        for k, v in os.environ.items()
-        if k not in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "UV_NO_SYNC")
-    }
+    env = _clean_env(
+        "VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "UV_NO_SYNC", "PYTHONPATH"
+    )
     try:
         return subprocess.run(
             argv, cwd=REPO_ROOT, env=env, stdout=subprocess.PIPE, text=True
@@ -1271,6 +1371,19 @@ def _cache_hits(outputs: Path | None, farm_tasks: set[str]) -> int:
     return len(hits - farm_tasks)
 
 
+def _supervisor_alive(supervisor: dict | None, record: dict | None) -> bool:
+    """Whether ``supervisor`` is alive; refuses on mixed UAC elevation."""
+    if not supervisor or supervisor.get("created") is None:
+        return False
+    try:
+        created = process_identity(int(supervisor["pid"]))
+    except PermissionError:
+        if _requires_elevation(record):
+            raise _elevation_error(record) from None
+        return False
+    return created == int(supervisor["created"])
+
+
 def _run_state(run_dir: Path) -> tuple[dict | None, bool, str]:
     """``(status.json, supervisor alive, state)``.
 
@@ -1282,7 +1395,16 @@ def _run_state(run_dir: Path) -> tuple[dict | None, bool, str]:
     final = read_json(run_dir / "status.json")
     if final:
         return final, False, final["state"]
-    if process_alive(read_json(run_dir / "supervisor.json")):
+    record = read_json(run_dir / "run.json")
+    supervisor = read_json(run_dir / "supervisor.json")
+    try:
+        alive = _supervisor_alive(supervisor, record)
+    except ElevationRequiredError:
+        final = read_json(run_dir / "status.json")
+        if final:
+            return final, False, final["state"]
+        raise
+    if alive:
         return None, True, "running"
     final = read_json(run_dir / "status.json")
     if final:
@@ -1431,7 +1553,11 @@ def list_runs(
         started = _parse_time(record["started_at"])
         if max_age_h and (now - started).total_seconds() > max_age_h * 3600:
             continue
-        final, _alive, run_state = _run_state(run_dir)
+        try:
+            final, _alive, run_state = _run_state(run_dir)
+        except ElevationRequiredError as problem:
+            print(f"farm-run list: {problem}", file=sys.stderr)
+            final, run_state = None, "elevation-required"
         if state and run_state != state:
             continue
         rows.append(
@@ -1579,21 +1705,26 @@ def cancel(run_dir: Path, why: str, binding_wait_s: int) -> int:
     # Read after the state: a run whose supervisor.json was still being
     # written reads as launcher-died above, never as running without one.
     supervisor = read_json(run_dir / "supervisor.json")
+    needs_elevation = _finished is None and _requires_elevation(record)
     if was == "running":
+        if needs_elevation:
+            raise _elevation_error(record)
         # Every member at once: the supervisor cannot react to its child dying
         # by writing a `failed` record, and nothing is left to dispatch.
         # Recorded before anything waits, so a retry waits for the same tree:
         # the supervisor (one still starting has not joined its job) and what
         # an earlier attempt terminated, which the job no longer lists.
+        job_terminated = terminate_job(record["job"])
         listed = {}
         for member in [
             *(read_json(run_dir / "terminated.json") or []),
-            *terminate_job(record["job"]),
+            *job_terminated,
             supervisor,
         ]:
             listed.setdefault((member["pid"], member["created"]), member)
         write_json(run_dir / "terminated.json", list(listed.values()))
-        if not _stop_process(supervisor):
+        stopped = _stop_process(supervisor)
+        if not stopped:
             print(
                 f"farm-run cancel: supervisor {supervisor['pid']} did not exit; retry",
                 file=sys.stderr,
@@ -1608,7 +1739,19 @@ def cancel(run_dir: Path, why: str, binding_wait_s: int) -> int:
         # in use. (A supervisor that died closed its job: no tree is listed.)
         deadline = time.monotonic() + _STOP_WAIT_S
         for member in terminated:
-            if not await_exit(member, deadline - time.monotonic()):
+            try:
+                exited = (
+                    await_exit(
+                        member,
+                        deadline - time.monotonic(),
+                        on_access_denied=AccessDeniedOutcome.RAISE,
+                    )
+                    if needs_elevation
+                    else await_exit(member, deadline - time.monotonic())
+                )
+            except PermissionError:
+                raise _elevation_error(record) from None
+            if not exited:
                 print(
                     f"farm-run cancel: process {member['pid']} of the run has not "
                     "finished exiting; retry",
@@ -1753,7 +1896,9 @@ def _parser() -> argparse.ArgumentParser:
         runs(command)
     listing = sub.add_parser("list", help="one JSON line per run, newest first")
     listing.add_argument("--tag")
-    listing.add_argument("--state", choices=(*WATCH_EXIT_CODES, "running"))
+    listing.add_argument(
+        "--state", choices=(*WATCH_EXIT_CODES, "running", "elevation-required")
+    )
     listing.add_argument("--max-age-hours", type=int)
     runs(listing)
     stop = sub.add_parser("cancel", help="stop a run and cancel its farm leaves")
@@ -1806,6 +1951,9 @@ def main(argv: list[str] | None = None) -> int:
         if command == "watch":
             return watch(run_dir, options.poll_seconds)
         return cancel(run_dir, options.why, options.binding_wait_seconds)
+    except ElevationRequiredError as problem:
+        print(f"farm-run {command}: {problem}", file=sys.stderr)
+        return 1
     except LaunchError as problem:
         print(f"farm-run {command}: {problem}", file=sys.stderr)
         return 2

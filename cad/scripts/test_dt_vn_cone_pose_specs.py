@@ -10,6 +10,7 @@ from __future__ import annotations
 import functools
 import importlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -47,19 +48,35 @@ NATIVE_ROOTS = frozenset({
     "ctypes",
 })
 _LOADED_ROOTS = (
-    "import importlib, json, sys; importlib.import_module(sys.argv[1]); "
+    "import importlib, json, sys; sys.path.insert(0, sys.argv[1]); "
+    "importlib.import_module(sys.argv[2]); "
     "print(json.dumps(sorted({name.split('.', 1)[0] for name in sys.modules})))"
 )
 
 
-@functools.cache
-def _loaded_roots(module_name: str) -> frozenset[str]:
-    """Top-level modules a fresh interpreter holds after importing ``module_name``."""
+def _probe_loaded_roots(
+    module_name: str, *, env: dict[str, str] | None = None
+) -> frozenset[str]:
+    """Top-level modules an isolated interpreter holds after importing ``module_name``.
+
+    ``-I`` ignores ambient ``PYTHONPATH`` and user site-packages (such as an
+    agent harness's ``sitecustomize`` importing ``ctypes``) while keeping the
+    active virtualenv's site-packages intact (#4143).
+    """
     result = subprocess.run(
-        [sys.executable, "-c", _LOADED_ROOTS, module_name],
-        cwd=SCRIPTS, capture_output=True, text=True, check=True,
+        [sys.executable, "-I", "-c", _LOADED_ROOTS, str(SCRIPTS), module_name],
+        cwd=SCRIPTS,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return frozenset(json.loads(result.stdout))
+
+
+@functools.cache
+def _loaded_roots(module_name: str) -> frozenset[str]:
+    return _probe_loaded_roots(module_name)
 
 
 def _native_roots(module_name: str) -> set[str]:
@@ -76,6 +93,14 @@ def _pure_spec(module_name: str):
 @pytest.mark.parametrize("module_name", PURE_SPECS)
 def test_pose_vendor_specs_load_no_native_module(module_name: str) -> None:
     assert not _native_roots(module_name)
+
+
+def test_import_probe_ignores_ambient_pythonpath_sitecustomize(tmp_path: Path) -> None:
+    """#4143: an ambient PYTHONPATH sitecustomize loading ctypes must not taint probes."""
+    (tmp_path / "sitecustomize.py").write_text("import ctypes\n", encoding="utf-8")
+    poison_env = {**os.environ, "PYTHONPATH": str(tmp_path)}
+    roots = _probe_loaded_roots(PURE_SPECS[0], env=poison_env)
+    assert "ctypes" not in roots
 
 
 @pytest.mark.parametrize(
@@ -151,21 +176,33 @@ def test_native_recipes_load_the_vendor_scalars(
 # is imported, in a fresh interpreter; each one the recipe holds must follow.
 _PERTURBED_VALUES = """
 import importlib, json, numbers, sys
-spec = importlib.import_module(sys.argv[1])
+sys.path.insert(0, sys.argv[1])
+spec = importlib.import_module(sys.argv[2])
 moved = {}
 for name, value in list(vars(spec).items()):
     if name.isupper() and isinstance(value, numbers.Real) and not isinstance(value, bool):
         moved[name] = value + (1 if isinstance(value, int) else 0.5)
         setattr(spec, name, moved[name])
-recipe = importlib.import_module(sys.argv[2])
+recipe = importlib.import_module(sys.argv[3])
 print(json.dumps({n: [getattr(recipe, n), v] for n, v in moved.items() if hasattr(recipe, n)}))
 """
 
 
 def _perturbed_recipe_values(spec_name: str, recipe_name: str) -> dict[str, list[float]]:
     result = subprocess.run(
-        [sys.executable, "-c", _PERTURBED_VALUES, spec_name, recipe_name],
-        cwd=SCRIPTS, capture_output=True, text=True, check=True,
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            _PERTURBED_VALUES,
+            str(SCRIPTS),
+            spec_name,
+            recipe_name,
+        ],
+        cwd=SCRIPTS,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return json.loads(result.stdout.splitlines()[-1])
 
