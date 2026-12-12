@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
+  <!-- Setup 3 (ch-fulcrum-keeper-02-inner). Rule T22 hand picture at 5 px/mm. The blank (west_level_mm 17.78 across jaws, blank_section_mm 19.05 tall) lying on two inner 1-1/2 in parallels (riser_height_mm 38.1, parallel_thickness_mm 3.175), machined F against the fixed jaw, 1/8 in vise rod (vise_rod_dia_mm 3.175) on a third 1-1/2 in parallel against the moving jaw; jaw tops 6.845 mm over the parallels (lying_grip_mm). Jaws' depth and vise body are not on record: drawn schematic. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line. ch-fulcrum-keeper-02-inner's pass at Y -5.837 (cutter centre), the middle pass wholly over the blank, its tip at Z 18.542 (inner_skim_mm 0.508 off the top), fed +X (toward you); the passes at Y +0.257 and -11.930 (6.093 apart, inner_stepover_mm) are not drawn. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="20">Setup 3 (ch-fulcrum-keeper-02-inner): F on fixed jaw + vise rod, skim I</text>
+  <rect class="fixture-vise" x="90" y="360" width="285.25" height="18"/>
+  <rect class="clamp" x="120.47" y="135.27" width="60" height="224.73"/>
+  <rect class="clamp" x="285.25" y="135.27" width="60" height="224.73"/>
+  <rect class="fixture-support" x="180.47" y="169.5" width="15.88" height="190.5"/>
+  <rect class="fixture-support" x="196.35" y="169.5" width="15.88" height="190.5"/>
+  <rect class="fixture-support" x="269.37" y="169.5" width="15.88" height="190.5"/>
+  <circle class="part-rest" cx="188.41" cy="161.56" r="7.94"/>
+  <text class="label-on-clamp" x="150.47" y="270" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="315.25" y="270" text-anchor="middle">fixed</text>
+  <rect class="part-arriving" x="196.35" y="74.25" width="88.9" height="95.25"/>
+  <rect class="part-kept" x="196.35" y="76.79" width="88.9" height="92.71"/>
+  <rect class="part-removed" x="196.35" y="74.25" width="88.9" height="2.54"/>
+  <line class="active-face" x1="196.35" y1="76.79" x2="285.25" y2="76.79"/>
+  <path class="cutter" d="M287.82 69.17L287.82 34L283.85 37L279.88 34L275.91 37L271.94 34L267.97 37L264.01 34L260.04 37L256.07 34L252.1 37L248.13 34L244.16 37L240.19 34L236.22 37L232.26 34L228.29 37L224.32 34L224.32 69.17A31.75 7.62 0 0 0 287.82 69.17Z"/>
+  <line class="arrow" x1="218.32" y1="54" x2="194.32" y2="54"/>
+  <text class="label" x="300" y="38">1/2 in end mill, each pass along the blank,</text>
+  <text class="label" x="300" y="54">this one toward you (+X); stepping −Y</text>
+  <line class="leader" x1="281.25" y1="75.5" x2="375.25" y2="74"/>
+  <circle class="leader-dot" cx="281.25" cy="75.5" r="2"/>
+  <text class="label" x="379.25" y="78">skim {{process.inner_skim_mm:in.3dot}} → inner face I (square to F)</text>
+  <line class="leader" x1="186" y1="154" x2="156" y2="100"/>
+  <circle class="leader-dot" cx="186" cy="154" r="2"/>
+  <text class="label" x="16" y="84">1/8 in vise rod on</text>
+  <text class="label" x="16" y="100">3rd 1-1/2 in parallel</text>
+  <line class="leader" x1="275.25" y1="115" x2="375.25" y2="122"/>
+  <circle class="leader-dot" cx="275.25" cy="115" r="2"/>
+  <text class="label" x="379.25" y="126">machined F against the fixed jaw (right)</text>
+  <line class="leader" x1="250" y1="169.5" x2="375.25" y2="190"/>
+  <circle class="leader-dot" cx="250" cy="169.5" r="2"/>
+  <text class="label" x="379.25" y="194">raw opposite face down on two inner parallels</text>
+  <text class="label" x="379.25" y="234">jaw tops {{process.lying_grip_mm:in.3dot}} above the parallels</text>
+  <text class="label" x="379.25" y="254">three 1-1/2 in parallels (two inner + one under rod)</text>
+  <circle class="datum" cx="285.25" cy="169.5" r="3.5"/>
+  <line class="leader" x1="285.25" y1="169.5" x2="375.25" y2="305.5"/>
+  <circle class="leader-dot" cx="285.25" cy="169.5" r="2"/>
+  <text class="datum-label" x="379.25" y="309.5">Y0 the fixed jaw (F); Z0 the parallels' top</text>
+  <text class="label" x="20" y="392">Seen from the right end, looking −X: X0, the blank's left end, is the far end.</text>
+</svg>

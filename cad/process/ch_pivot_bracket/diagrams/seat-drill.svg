@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 4. Hand picture at 4.2 px/mm, from the right end, looking -X (I at the far end, X0). The blank upright on the 1 in parallels against each jaw (parallel_height_mm, parallel_thickness_mm), gripped on W (fixed jaw) and E, the jaw tops 19.545 over the parallels (upright_grip_mm); drawn 1.475 long less the seat skim (blank_length_min/max_mm, seat_skim_mm 0.508); W to E .640 (Setup 3). Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (parallel_thickness_mm). The #15 drill to scale (cutter_dia_mm 4.572; plan tool drill-15), 118 deg point, at the hold-down hole X 12.700, Y -8.128, its point at Z -8.470 (ch-pivot-bracket-03-seat's plunge): its full diameter 1.0 mm past the foot top (hold_drill_past_mm), into the waste Setup 6's step removes. Drawn short to a break line (its chuck is not drawn: no size on record). The centre drill's spot before it is not drawn. -->
+  <!-- Setup 5. Hand picture at 4.2 px/mm, from the right end, looking -X (I at the far end, X0). The blank upright on the 1 in parallels against each jaw (parallel_height_mm, parallel_thickness_mm), gripped on machined W (fixed jaw) and machined E, the jaw tops 19.545 over the parallels (upright_grip_mm); drawn 1.475 long less the seat skim (blank_length_min/max_mm, seat_skim_mm 0.508); W to E .640 (Setup 4). Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (parallel_thickness_mm). The #15 drill to scale (cutter_dia_mm 4.572; plan tool drill-15), 118 deg point, at the hold-down hole X 12.700, Y -8.128, its point at Z -8.470 (ch-pivot-bracket-04-seat's plunge): its full diameter 1.0 mm past the foot top (hold_drill_past_mm), into the waste Setup 7's step removes. Drawn short to a break line (its chuck is not drawn: no size on record). The centre drill's spot before it is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="24">Setup 4, ch-pivot-bracket-03-seat T3, the #15 drill: section at the hole, X .5000 (4.2 px/mm)</text>
+  <text class="title" x="20" y="24">Setup 5, ch-pivot-bracket-04-seat T3, the #15 drill: section at the hole, X .5000 (4.2 px/mm)</text>
   <rect class="fixture-vise" x="119.72" y="361.92" width="152.28" height="16"/>
   <rect class="clamp" x="230" y="173.15" width="42" height="188.77"/>
   <rect class="clamp" x="119.72" y="173.15" width="42" height="188.77"/>
@@ -18,7 +18,7 @@
   <line class="arrow" x1="171.86" y1="49.6" x2="171.86" y2="83.2"/>
   <text class="label" x="330" y="60">#15 drill, one plunge from the seat: its full diameter</text>
   <text class="label" x="330" y="76">{{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.2dot}} below the seat),</text>
-  <text class="label" x="330" y="92">into the waste Setup 6's step takes away</text>
+  <text class="label" x="330" y="92">into the waste Setup 7's step takes away</text>
   <line class="leader" x1="326" y1="66" x2="205.86" y2="58"/>
   <circle class="leader-dot" cx="205.86" cy="58" r="2"/>
   <line class="leader" x1="326" y1="140" x2="221.6" y2="125.6"/>

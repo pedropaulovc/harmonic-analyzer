@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 5. Hand picture at 5.5 px/mm (1 in = 139.7 px), the same frame as arch.svg. The part lying I up on the 1-1/2 in parallels (riser_height_mm 38.1), gripped on F (fixed jaw) and N, the seat at X0 on the right, the jaw tops 6.845 mm over the parallels (lying_grip_mm): the jaws grip only waste. The crown already profiled (the setup's first cut, arch.svg). The F drill (.257) to scale (cutter_dia_mm 6.5278; plan tool drill-f), 118 deg point, at the bore X -25.200, Y -6.985 (ch-fulcrum-keeper-04-crown-bore's plunge, hole_depth_mm 10.128): its full diameter bore_drill_past_mm past the lug's outer face's plane, into the waste Setup 6 removes. Shank drawn short with a break line. Jaws' depth and the vise body are not on record: drawn schematic. -->
+  <!-- Setup 6. Hand picture at 5.5 px/mm (1 in = 139.7 px), the same frame as arch.svg. The part lying I up on the 1-1/2 in parallels (riser_height_mm 38.1), gripped on F (fixed jaw) and N, the seat at X0 on the right, the jaw tops 6.845 mm over the parallels (lying_grip_mm): the jaws grip only waste. The crown already profiled (the setup's first cut, arch.svg). The F drill (.257) to scale (cutter_dia_mm 6.5278; plan tool drill-f), 118 deg point, at the bore X -25.200, Y -6.985 (ch-fulcrum-keeper-05-crown-bore's plunge, hole_depth_mm 10.128): its full diameter bore_drill_past_mm past the lug's outer face's plane, into the waste Setup 7 removes. Shank drawn short with a break line. Jaws' depth and the vise body are not on record: drawn schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 5, ch-fulcrum-keeper-04-crown-bore T5, the F drill (.257): the bore through the lug</text>
+  <text class="title" x="20" y="20">Setup 6, ch-fulcrum-keeper-05-crown-bore T5, the F drill (.257): the bore through the lug</text>
   <text class="label" x="20" y="45">From above (the fixed jaw at the top, the seat at the right):</text>
   <rect class="clamp" x="183.24" y="58" width="266.76" height="22"/>
   <text class="label-on-clamp" x="347.64" y="73" text-anchor="middle">fixed jaw</text>
@@ -20,16 +20,16 @@
   <text class="label" x="490" y="150.7">X −{{cad.bore_height_mm:in.4dot}} from the seat</text>
   <text class="label" x="20" y="204">Section along the bore's centre line (the moving jaw toward you):</text>
   <rect class="fixture-support" x="183.24" y="376" width="266.76" height="4"/>
-  <path class="part-kept" d="M243 271.23 H420 V376.01 H230 V321.43 H243 Z"/>
-  <rect class="holes" x="263.45" y="271.23" width="35.90" height="55.7"/>
-  <path class="cutter" d="M299.35 226.00L299.35 326.93L281.40 337.72L263.45 326.93L263.45 226.00L269.43 223.00L275.42 226.00L281.40 223.00L287.38 226.00L293.37 223.00Z"/>
-  <line class="centre-line" x1="281.4" y1="214" x2="281.4" y2="350"/>
+  <path class="part-kept" d="M243 274.02 H420 V376.00 H230 V324.22 H243 Z"/>
+  <rect class="holes" x="263.45" y="274.02" width="35.90" height="55.7"/>
+  <path class="cutter" d="M299.35 226.00L299.35 329.72L281.40 340.51L263.45 329.72L263.45 226.00L269.43 223.00L275.42 226.00L281.40 223.00L287.38 226.00L293.37 223.00Z"/>
+  <line class="centre-line" x1="281.4" y1="214" x2="281.4" y2="352"/>
   <line class="arrow" x1="245" y1="228" x2="245" y2="262"/>
   <line class="hidden" x1="183.24" y1="338.35" x2="440" y2="338.35"/>
-  <line class="hidden" x1="183.24" y1="315.93" x2="440" y2="315.93"/>
+  <line class="hidden" x1="183.24" y1="318.72" x2="440" y2="318.72"/>
   <text class="label" x="490" y="275.23">I up; the drill through the lug, its full diameter</text>
   <text class="label" x="490" y="291.23">{{process.bore_drill_past_mm:in.3dot}} past the lug's outer face's plane</text>
-  <text class="label" x="490" y="320.93">the lug's outer face's plane (Setup 6's step)</text>
+  <text class="label" x="490" y="320.93">the lug's outer face's plane (Setup 7's step)</text>
   <text class="label" x="490" y="350.35">jaw tops: the jaws grip waste only</text>
   <text class="datum-label" x="490" y="380">Z0 the parallels' top</text>
   <circle class="datum" cx="420" cy="376" r="3.5"/>

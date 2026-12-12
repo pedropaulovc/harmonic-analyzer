@@ -1,31 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 3. Hand picture at 4.5 px/mm. The 3/4 in blank (blank_section_mm 19.05) on a 1-1/2 in parallel against each jaw (riser_height_mm 38.1, parallel_thickness_mm 3.175), the jaw tops 6.845 mm over the parallels (lying_grip_mm). Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (parallel_thickness_mm). The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). ch-pivot-bracket-02-width's first level, Z 17.018 (width_level_mm 0.762 down from the top), on the pass at Y -8.312, the one wholly over the blank, fed +X (toward you); the other passes (4.888 apart) and the second level to Z 16.256 (the width, .640) are not drawn. -->
+  <!-- Setup 4 (ch-pivot-bracket-03-width). Rule T22 hand picture at 4.5 px/mm. The blank (inboard_level_mm 18.542 across jaws, west_level_mm 17.78 tall) lying W down on two inner 1-1/2 in parallels (riser_height_mm 38.1, parallel_thickness_mm 3.175), machined I against the fixed jaw, 1/8 in vise rod (vise_rod_dia_mm 3.175) on a third 1-1/2 in parallel against the moving jaw; jaw tops 6.845 mm over the parallels (lying_grip_mm). Jaws' depth and vise body are not on record: drawn schematic. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line. ch-pivot-bracket-03-width's first level, Z 17.018 (width_level_mm 0.762 down from 17.78), on the middle pass at Y -6.345 wholly over the blank, fed +X (toward you); the passes at Y +0.003 and -12.692 (6.347 apart, width_stepover_mm) and the second level to Z 16.256 (the width, .640) are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="24">Setup 3, ch-pivot-bracket-02-width, from the right end (4.5 px/mm)</text>
-  <rect class="fixture-vise" x="169.27" y="367.45" width="175.72" height="16"/>
+  <text class="title" x="20" y="24">Setup 4, ch-pivot-bracket-03-width: W down, I on fixed jaw + vise rod, face E (4.5 px/mm)</text>
+  <rect class="fixture-vise" x="148" y="367.45" width="207" height="16"/>
   <rect class="clamp" x="300" y="165.2" width="45" height="202.25"/>
-  <rect class="clamp" x="169.27" y="165.2" width="45" height="202.25"/>
-  <text class="label-on-clamp" x="322.5" y="181.2" text-anchor="middle">fixed</text>
-  <text class="label-on-clamp" x="191.77" y="181.2" text-anchor="middle">moving</text>
-  <rect class="fixture-support" x="214.27" y="196" width="14.29" height="171.45"/>
+  <rect class="clamp" x="157.27" y="165.2" width="45" height="202.25"/>
+  <text class="label-on-clamp" x="322.5" y="290" text-anchor="middle">fixed</text>
+  <text class="label-on-clamp" x="179.77" y="290" text-anchor="middle">moving</text>
+  <rect class="fixture-support" x="202.27" y="196" width="14.29" height="171.45"/>
+  <rect class="fixture-support" x="216.56" y="196" width="14.29" height="171.45"/>
   <rect class="fixture-support" x="285.71" y="196" width="14.29" height="171.45"/>
-  <rect class="part-kept" x="214.27" y="122.85" width="85.73" height="73.15"/>
-  <rect class="part-removed" x="214.27" y="115.99" width="85.73" height="6.86"/>
-  <line class="active-face" x1="214.27" y1="122.85" x2="300" y2="122.85"/>
-  <path class="cutter" d="M291.17 112.56L291.17 56.42L287.09 59.42L283.01 56.42L278.92 59.42L274.84 56.42L270.76 59.42L266.68 56.42L262.6 59.42L258.51 56.42L254.43 59.42L250.35 56.42L246.27 59.42L242.19 56.42L238.1 59.42L234.02 56.42L234.02 112.56A28.57 6.86 0 0 0 291.17 112.56Z"/>
-  <line class="arrow" x1="228.02" y1="83.42" x2="204.02" y2="83.42"/>
+  <circle class="part-rest" cx="209.42" cy="188.86" r="7.14"/>
+  <rect class="part-kept" x="216.56" y="122.85" width="83.44" height="73.15"/>
+  <rect class="part-removed" x="216.56" y="115.99" width="83.44" height="6.86"/>
+  <line class="active-face" x1="216.56" y1="122.85" x2="300" y2="122.85"/>
+  <path class="cutter" d="M300.02 112.56L300.02 56.42L295.94 59.42L291.86 56.42L287.78 59.42L283.70 56.42L279.61 59.42L275.53 56.42L271.45 59.42L267.37 56.42L263.29 59.42L259.20 56.42L255.12 59.42L251.04 56.42L246.96 59.42L242.88 56.42L242.88 112.56A28.57 6.86 0 0 0 300.02 112.56Z"/>
+  <line class="arrow" x1="236.88" y1="83.42" x2="212.88" y2="83.42"/>
   <circle class="datum" cx="300" cy="196" r="3.5"/>
-  <text class="label" x="301.17" y="46">1/2 in end mill, each pass along the blank,</text>
-  <text class="label" x="301.17" y="62">this one toward you (+X); stepping −Y</text>
+  <text class="label" x="315" y="46">1/2 in end mill, each pass along the blank,</text>
+  <text class="label" x="315" y="62">this one toward you (+X); stepping −Y</text>
   <line class="leader" x1="380" y1="116" x2="291" y2="119.42"/>
   <circle class="leader-dot" cx="291" cy="119.42" r="2"/>
-  <text class="label" x="384" y="120">faced in levels to Z {{cad.east_side_width_mm:in.4dot}}: this face becomes E</text>
-  <line class="leader" x1="380" y1="190" x2="286.5" y2="191.5"/>
-  <circle class="leader-dot" cx="286.5" cy="191.5" r="2"/>
-  <text class="label" x="384" y="194">W on the parallels</text>
-  <text class="label" x="384" y="234">parallels, jaw tops and I as in Setup 2</text>
+  <text class="label" x="384" y="120">faced in levels to Z {{cad.east_side_width_mm:in.4dot}}: E (parallel to W)</text>
+  <line class="leader" x1="206.5" y1="182" x2="148" y2="124"/>
+  <circle class="leader-dot" cx="206.5" cy="182" r="2"/>
+  <text class="label" x="12" y="108">1/8 in vise rod on</text>
+  <text class="label" x="12" y="124">3rd 1-1/2 in parallel</text>
+  <line class="leader" x1="380" y1="190" x2="260" y2="196"/>
+  <circle class="leader-dot" cx="260" cy="196" r="2"/>
+  <text class="label" x="384" y="194">machined W down on two inner parallels</text>
+  <text class="label" x="384" y="234">machined I against the fixed jaw (right)</text>
+  <text class="label" x="384" y="254">jaw tops {{process.lying_grip_mm:in.3dot}} above the parallels</text>
+  <text class="label" x="384" y="274">three 1-1/2 in parallels (two inner + one under rod)</text>
   <line class="leader" x1="380" y1="305" x2="300" y2="196"/>
   <circle class="leader-dot" cx="300" cy="196" r="2"/>
-  <text class="datum-label" x="384" y="309">Y0 the fixed jaw; Z0 the parallels' top</text>
+  <text class="datum-label" x="384" y="309">Y0 the fixed jaw (I); Z0 the parallels' top (W)</text>
   <text class="label" x="20" y="397">Seen from the right end, looking −X: X0, the blank's left end, is the far end.</text>
 </svg>

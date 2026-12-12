@@ -23,7 +23,7 @@
   <line class="leader" x1="380" y1="190" x2="286.5" y2="191.5"/>
   <circle class="leader-dot" cx="286.5" cy="191.5" r="2"/>
   <text class="label" x="384" y="194">the opposite face on the parallels</text>
-  <text class="label" x="384" y="234">I against the fixed jaw (right)</text>
+  <text class="label" x="384" y="234">cold-finished face against the fixed jaw (right)</text>
   <text class="label" x="384" y="254">jaw tops {{process.lying_grip_mm:in.3dot}} above the parallels</text>
   <text class="label" x="384" y="274">1-1/2 in parallels, one per jaw</text>
   <line class="leader" x1="380" y1="305" x2="300" y2="196"/>

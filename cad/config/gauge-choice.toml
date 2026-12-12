@@ -30,23 +30,23 @@ reason = "All eight corner readings must agree within .001 for the bars' seating
 
 [[micrometer]]
 plan = "ch_fulcrum_keeper"
-where = "Op 160"
-reason = "The lug reading sets the re-cut drop d, which Op 170 caps at the lug reading less its minimum less .001, a within-.001-of-a-limit computation."
+where = "Op 190"
+reason = "The lug reading sets the re-cut drop d, which Op 200 caps at the lug reading less its minimum less .001, a within-.001-of-a-limit computation."
 
 [[micrometer]]
 plan = "ch_fulcrum_keeper"
-where = "Op 170"
-reason = "The re-cut lug reading repeats Op 160's, and Op 170's drop cap holds it to within .001 of the lug's minimum."
+where = "Op 200"
+reason = "The re-cut lug reading repeats Op 190's, and Op 200's drop cap holds it to within .001 of the lug's minimum."
 
 [[micrometer]]
 plan = "ch_pivot_bracket"
-where = "Op 160"
-reason = "The ear reading sets the re-cut drop d, which Op 170 caps at the ear reading less its minimum less .001, a within-.001-of-a-limit computation."
+where = "Op 190"
+reason = "The ear reading sets the re-cut drop d, which Op 200 caps at the ear reading less its minimum less .001, a within-.001-of-a-limit computation."
 
 [[micrometer]]
 plan = "ch_pivot_bracket"
-where = "Op 170"
-reason = "The re-cut ear reading repeats Op 160's, and Op 170's drop cap holds it to within .001 of the ear's minimum."
+where = "Op 200"
+reason = "The re-cut ear reading repeats Op 190's, and Op 200's drop cap holds it to within .001 of the ear's minimum."
 
 [[micrometer]]
 plan = "dt_cone_gear"
