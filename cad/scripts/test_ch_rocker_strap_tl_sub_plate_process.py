@@ -218,4 +218,4 @@ def test_setup_3_checks_t2_datum_corner_against_plate_top_with_dti() -> None:
     assert "DTI" in check_op["instruction"]
     assert "X 0" in check_op["instruction"] and ".25" in check_op["instruction"]
     assert "never proud" in check_op["inspection"]
-    assert "stone" in check_op["inspection"] and "T2" in check_op["inspection"]
+    assert "stone" in check_op["inspection"] and "re-sweep" in check_op["inspection"]

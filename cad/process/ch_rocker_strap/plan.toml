@@ -502,7 +502,7 @@ sizing = "other"
 steps = [
   { kind = "check", text = "Each bar before sawing: mic ends ({{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}})." },
   { kind = "stop", text = "Out of band: set bar aside." },
-  { kind = "action", text = "Saw {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in ({{process.blank_length_in:.2f}} +.06/−.01) flat against a stop. Mark one edge FENCE; nick the other 1/2 in from one end. Chamfer ≥ {{process.blank_edge_chamfer_min_in:.3dot}} × 45° along FENCE corners and ends; deburr other edge." },
+  { kind = "action", text = "Saw {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in ({{process.blank_length_in:.2f}} +.06/−.01) flat against a stop. Mark one edge FENCE; nick the other 1/2 in from one end (end mark). Chamfer ≥ {{process.blank_edge_chamfer_min_in:.3dot}} × 45° along FENCE corners and ends; deburr other edge." },
 ]
 feed = "saw arm lowered by hand"
 inspection = "Each blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long (48 in steel rule, 1/64 in graduations). Shorter: scrap it (under ~11.98 breaks the right-end sliver limit). Longer: trim on the saw."
