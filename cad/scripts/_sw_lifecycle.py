@@ -38,7 +38,22 @@ _MAX_ENSURE_RECOVERIES = 2
 # Callers compare force_recover's return value against CONNECTED_STATE instead
 # of re-probing is_connected(), which would re-raise detect_state() failures.
 CONNECTED_STATE = "connected"
+# States returned when the probe itself failed rather than observing a concrete
+# non-connected SolidWorks lifecycle state (#769).
+_PROBE_ERROR_STATES = frozenset({"error", "unknown"})
 _INFRA = _telemetry.BUILD_INFRA_SERVICE
+
+
+def is_known_unready(state: str | None) -> bool:
+    """True when ``state`` is a concrete non-connected SolidWorks lifecycle state.
+
+    Distinguishes a known unready seat (e.g. ``starting``, ``not_running``,
+    ``dotnet_splash_wedge``, ``modal_blocked``, ``running_disconnected``,
+    ``crashed``) from ``connected`` and from probe-failure sentinels
+    (``error`` / ``unknown``) where best-effort fallback still lets the caller
+    attempt COM connect (#769).
+    """
+    return bool(state) and state != CONNECTED_STATE and state not in _PROBE_ERROR_STATES
 
 # Machine-global crash-poison contract shared across _com_seat lock handoffs (#381).
 CRASH_STATE_ENV = "HARMONIC_COM_CRASH_STATE"

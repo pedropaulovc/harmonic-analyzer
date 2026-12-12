@@ -808,3 +808,19 @@ def test_baseline_crash_pids_threaded_through_start_and_recover_solidworks(
 
     assert _sw_lifecycle.force_recover() == "crashed"
     assert observed_baselines == [set()]
+
+
+def test_is_known_unready_distinguishes_concrete_states_from_connected_and_probe_errors():
+    """#769: concrete non-connected states fail fast; connected and probe errors do not."""
+    for unready in (
+        SolidWorksState.STARTING.value,
+        SolidWorksState.NOT_RUNNING.value,
+        SolidWorksState.DOTNET_SPLASH_WEDGE.value,
+        SolidWorksState.MODAL_BLOCKED.value,
+        SolidWorksState.RUNNING_DISCONNECTED.value,
+        "crashed",
+    ):
+        assert _sw_lifecycle.is_known_unready(unready), unready
+
+    for allowed in (SolidWorksState.CONNECTED.value, "error", "unknown", "", None):
+        assert not _sw_lifecycle.is_known_unready(allowed), allowed

@@ -94,6 +94,101 @@ def test_this_session_captures_telemetry_in_scratch():
     assert not telemetry.is_relative_to(REPO_ROOT)
 
 
+def test_this_session_uses_redirected_temp(tmp_path):
+    """#885: tmp_path, tempfile, and child processes share the redirected temp root."""
+    import tempfile
+
+    temp_root = Path(tempfile.gettempdir()).resolve()
+    assert not temp_root.is_relative_to(REPO_ROOT)
+    assert not tmp_path.resolve().is_relative_to(REPO_ROOT)
+    with tempfile.TemporaryDirectory() as directory:
+        assert Path(directory).resolve().is_relative_to(temp_root)
+    child_temp = subprocess.check_output(
+        [sys.executable, "-c", "import tempfile; print(tempfile.gettempdir())"],
+        text=True,
+    ).strip()
+    assert Path(child_temp).resolve() == temp_root
+
+    ambient_raw = os.environ.get("HARMONIC_PROBE_AMBIENT_TEMP")
+    if ambient_raw:
+        ambient = Path(ambient_raw).resolve()
+        assert not tmp_path.resolve().is_relative_to(ambient)
+        assert not temp_root.is_relative_to(ambient)
+        assert not Path(child_temp).resolve().is_relative_to(ambient)
+    report_raw = os.environ.get("HARMONIC_PROBE_SESSION_REPORT")
+    if report_raw:
+        Path(report_raw).write_text(str(temp_root.parent), encoding="utf-8")
+
+
+def test_pytest_session_writes_nothing_to_ambient_temp(tmp_path):
+    """#885: a plain pytest run redirects basetemp and tempfile out of %TEMP%
+    and cleans up its session temp root on exit."""
+    ambient_temp = tmp_path / "ambient-system-temp"
+    ambient_temp.mkdir()
+    report_file = tmp_path / "session-root.txt"
+    env = dict(os.environ)
+    for key in (
+        "PYTEST_XDIST_WORKER",
+        "PYTEST_XDIST_TESTRUNUID",
+        "_HARMONIC_SESSION_TMP_DIR",
+        "HARMONIC_TEST_TMP_ROOT",
+        "PYTEST_ADDOPTS",
+        "PYTEST_DEBUG_TEMPROOT",
+    ):
+        env.pop(key, None)
+    for var in ("TMP", "TEMP", "TMPDIR"):
+        env[var] = str(ambient_temp)
+    env["HARMONIC_PROBE_AMBIENT_TEMP"] = str(ambient_temp)
+    env["HARMONIC_PROBE_SESSION_REPORT"] = str(report_file)
+
+    done = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "tests/test_root_conftest_isolation.py::test_this_session_uses_redirected_temp",
+        ],
+        cwd=REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert list(ambient_temp.iterdir()) == [], (
+        f"pytest created files in ambient %TEMP%: {list(ambient_temp.iterdir())}"
+    )
+    session_root = Path(report_file.read_text(encoding="utf-8").strip())
+    assert not session_root.exists(), f"session temp root leaked after exit: {session_root}"
+
+
+def test_stale_dead_session_temp_dirs_are_pruned_without_touching_live_ones(tmp_path):
+    """#885: crashed-session temp dirs (including read-only git objects) are
+    reaped on the next startup; live ones stay."""
+    import stat
+
+    import conftest
+
+    bucket = tmp_path / "bucket"
+    bucket.mkdir()
+    dead = bucket / "s-99999999-deadbeef"
+    dead.mkdir()
+    readonly_file = dead / "pack.idx"
+    readonly_file.write_text("stale", encoding="utf-8")
+    os.chmod(readonly_file, stat.S_IREAD)
+    live = bucket / f"s-{os.getpid()}-cafebabe"
+    live.mkdir()
+    (live / "active.txt").write_text("active", encoding="utf-8")
+
+    conftest._prune_stale_session_dirs(bucket)
+
+    assert not dead.exists()
+    assert (live / "active.txt").read_text(encoding="utf-8") == "active"
+
+
 def test_a_default_watchdog_exit_is_refused_instead_of_ending_pytest(
     solidworks_launch_refusals,
 ):

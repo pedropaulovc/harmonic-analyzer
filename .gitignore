@@ -354,6 +354,8 @@ download/
 
 # Local scratch exports and review conversions.
 tmp/
+# Pytest fallback temp root (#885).
+.test-tmp/
 
 # Comparison gallery — DERIVED, regenerable artefacts (they drift as the model or
 # the reference crops change, so tracking them dirtied the tree on every rebuild

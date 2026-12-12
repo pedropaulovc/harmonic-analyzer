@@ -2,10 +2,14 @@
 
 import _thread
 import atexit
+import ctypes
 import hashlib
 import importlib
 import importlib.util
 import os
+import secrets
+import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -15,6 +19,195 @@ from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
 import pytest
+
+_REPO_ROOT = Path(__file__).resolve().parent
+
+
+def _pid_is_alive(pid: int) -> bool:
+    """Return True if ``pid`` is currently running (used to prune dead test temp dirs)."""
+    if pid <= 0 or pid > 0xFFFFFFFF:
+        return False
+    if sys.platform == "win32":
+        from ctypes import wintypes
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        kernel32.GetExitCodeProcess.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(wintypes.DWORD),
+        ]
+        kernel32.GetExitCodeProcess.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel32.CloseHandle.restype = wintypes.BOOL
+        process_query_limited_information = 0x1000
+        still_active = 259
+        handle = kernel32.OpenProcess(process_query_limited_information, False, pid)
+        if not handle:
+            return ctypes.get_last_error() == 5
+        try:
+            code = wintypes.DWORD()
+            if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+                return True
+            return code.value == still_active
+        finally:
+            kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _is_writable_dir_candidate(path: Path) -> bool:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / f".probe-{os.getpid()}-{secrets.token_hex(4)}"
+        probe.write_bytes(b"")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
+def _repo_temp_bucket_name(repo_root: Path) -> str:
+    resolved = os.path.normcase(os.path.realpath(repo_root))
+    digest = hashlib.sha256(resolved.encode("utf-8")).hexdigest()[:8]
+    slug = (
+        "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in repo_root.name)
+        or "repo"
+    )
+    return f"{slug}-{digest}"
+
+
+def _resolve_test_temp_bucket(repo_root: Path) -> Path:
+    """Pick a Defender-excluded, checkout-external temp root for pytest (#885).
+
+    On Windows workstations where ``C:\\src`` exists (Defender-excluded), test
+    temp output lands under ``C:\\src\\.test-tmp\\<repo>-<hash>`` so neither
+    ``%TEMP%`` (Defender churn) nor the checkout itself (which breaks archive
+    cache, blind machinist-review, and seat-parking isolation checks) holds
+    test churn. Elsewhere, prefer a sibling ``.harmonic-test-tmp`` directory
+    outside both the checkout and the ambient ``%TEMP%``, falling back to the
+    gitignored ``<repo>/.test-tmp``.
+    """
+    override = os.environ.get("HARMONIC_TEST_TMP_ROOT", "").strip()
+    if override:
+        bucket = Path(override)
+        bucket.mkdir(parents=True, exist_ok=True)
+        return bucket
+
+    repo_resolved = repo_root.resolve()
+    bucket_name = _repo_temp_bucket_name(repo_resolved)
+    candidates: list[Path] = []
+    if sys.platform == "win32":
+        c_src = Path("C:/src")
+        if c_src.is_dir():
+            c_src_tmp = c_src / ".test-tmp" / bucket_name
+            if not c_src_tmp.resolve().is_relative_to(repo_resolved):
+                candidates.append(c_src_tmp)
+
+    ambient_temps = [
+        Path(val).resolve()
+        for key in ("TMP", "TEMP", "TMPDIR")
+        if (val := os.environ.get(key))
+    ]
+    sibling_base = repo_resolved.parent / ".harmonic-test-tmp"
+    sibling_outside_repo = (
+        repo_resolved.parent != repo_resolved
+        and not sibling_base.is_relative_to(repo_resolved)
+    )
+    if sibling_outside_repo and not any(
+        sibling_base == temp or sibling_base.is_relative_to(temp)
+        for temp in ambient_temps
+    ):
+        candidates.append(sibling_base / bucket_name)
+    elif sibling_outside_repo:
+        # Even when the checkout itself lives inside an ambient temp root
+        # (e.g. /tmp/work/repo), keep the sibling bucket outside REPO_ROOT so
+        # checkout-external isolation checks still hold.
+        candidates.append(sibling_base / bucket_name)
+
+    candidates.append(repo_resolved / ".test-tmp")
+    for candidate in candidates:
+        if _is_writable_dir_candidate(candidate):
+            return candidate
+    return candidates[-1]
+
+
+def _prune_stale_session_dirs(bucket: Path) -> None:
+    """Remove session temp dirs left by dead processes so the bucket stays bounded."""
+    try:
+        entries = list(bucket.iterdir())
+    except OSError:
+        return
+    for entry in entries:
+        if not entry.is_dir() or not entry.name.startswith("s-"):
+            continue
+        parts = entry.name.split("-")
+        if len(parts) < 3 or not parts[1].isdigit():
+            continue
+        if _pid_is_alive(int(parts[1])):
+            continue
+        _cleanup_tree(entry)
+
+
+def _remove_readonly(func, path, _exc) -> None:
+    try:
+        mode = stat.S_IRWXU if os.path.isdir(path) else (stat.S_IWRITE | stat.S_IREAD)
+        os.chmod(path, mode)
+        func(path)
+    except OSError:
+        pass
+
+
+def _cleanup_tree(path: Path) -> None:
+    if not path.exists():
+        return
+    try:
+        shutil.rmtree(path, onexc=_remove_readonly)
+    except OSError:
+        pass
+
+
+def _setup_session_temp() -> tuple[Path | None, Path]:
+    """Redirect session temp files out of ``%TEMP%`` before any scratch is created."""
+    worker_id = os.environ.get("PYTEST_XDIST_WORKER")
+    controller_tmp = os.environ.get("_HARMONIC_SESSION_TMP_DIR")
+    if controller_tmp and Path(controller_tmp).is_dir():
+        # Reuse the outer pytest session root for both xdist workers and nested
+        # pytest subprocesses (e.g. copied conftest.py tests) so nested runs do
+        # not leak orphan per-tmp_path buckets under C:\src\.test-tmp\.
+        prefix = f"w-{worker_id}" if worker_id else "n"
+        child_tmp = (
+            Path(controller_tmp)
+            / f"{prefix}-{os.getpid()}-{secrets.token_hex(3)}"
+        )
+        child_tmp.mkdir(parents=True, exist_ok=True)
+        for var in ("TMP", "TEMP", "TMPDIR"):
+            os.environ[var] = str(child_tmp)
+        tempfile.tempdir = str(child_tmp)
+        # Clean only this child's subdir; the outer controller owns the session root.
+        atexit.register(_cleanup_tree, child_tmp)
+        return None, child_tmp
+
+    bucket = _resolve_test_temp_bucket(_REPO_ROOT)
+    _prune_stale_session_dirs(bucket)
+    session_root = bucket / f"s-{os.getpid()}-{secrets.token_hex(4)}"
+    session_tmp = session_root / "tmp"
+    session_tmp.mkdir(parents=True, exist_ok=True)
+    for var in ("TMP", "TEMP", "TMPDIR"):
+        os.environ[var] = str(session_tmp)
+    os.environ["_HARMONIC_SESSION_TMP_DIR"] = str(session_tmp)
+    tempfile.tempdir = str(session_tmp)
+    # Registered first so LIFO atexit runs it after _SCRATCH and telemetry close.
+    atexit.register(_cleanup_tree, session_root)
+    return session_root, session_tmp
+
+
+_SESSION_TMP_ROOT, _SESSION_TMP_DIR = _setup_session_temp()
 
 # Isolate the session's environment before anything imports product code:
 # collection imports test modules (and through them dodo, _artifact_cache,
@@ -421,6 +614,7 @@ def _install_watchdog_exit_guard():
     sys.modules["_watchdog"]._hard_exit = _refuse_watchdog_exit
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
     """Isolate the test session from the machine it runs on.
 
@@ -449,6 +643,12 @@ def pytest_configure(config):
     and whatever ``NOSW_GUARD`` says, the watchdog's hard exit is refused the
     same way instead of ending pytest.
     """
+    if (
+        _SESSION_TMP_ROOT is not None
+        and not hasattr(config, "workerinput")
+        and getattr(config.option, "basetemp", None) is None
+    ):
+        config.option.basetemp = str(_SESSION_TMP_ROOT / "basetemp")
     if _TEST_SHARD:
         _test_shard(_TEST_SHARD)  # a bad value fails before any worker starts
     _install_cloud_guard(config)
