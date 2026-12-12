@@ -57,6 +57,7 @@ CALL_SITES: dict[tuple[str, str], frozenset[str]] = {
     ("verify.py", "_verify_static_one"): frozenset({"discard_open_documents"}),
     ("verify.py", "_verify_motion_one"): frozenset({"discard_open_documents"}),
     ("verify.py", "_verify_paper_feed_one"): frozenset({"discard_open_documents"}),
+    ("verify.py", "_verify_magnifier_minimum_pose"): frozenset({"discard_open_documents"}),
     ("export_models.py", "main"): frozenset(
         {"discard_open_documents", "_resident_output_documents"}
     ),

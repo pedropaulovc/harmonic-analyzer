@@ -2101,7 +2101,7 @@ def _verify_magnifier_minimum_pose(adapter: Any, report: Report) -> None:
             )
         finally:
             with _telemetry.span("verify.min_pose.discard", name=name):
-                discard_open_documents(adapter)
+                _seat_session.discard_open_documents(adapter)
                 adapter.currentModel = None
 
 
