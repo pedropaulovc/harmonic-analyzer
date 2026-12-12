@@ -158,8 +158,8 @@ def _seed(ctx: dict, pick, change) -> dict:
         ),
         # The first plunge rapided into the strip.
         (
-            lambda line: line.startswith("G1 Z1.304"),
-            lambda line: "G0 Z1.304",
+            lambda line: line.startswith("G1 Z1.338"),
+            lambda line: "G0 Z1.338",
             "rapid",
         ),
     ],

@@ -224,13 +224,11 @@ space_width_mm = 1.7
 rough_plunge_mm = 0.655
 plunge_mm = 1.163
 cutter_feed_mm_min = 101.6
-# Setup 4: .010 X 45° on the Ø.480 bore is Ø.500 across; the drawing's
-# .005-.015 (cad.bore_chamfer) is Ø.490-.510.
-csk_mouth_aim_in = 0.5
-csk_mouth_min_in = 0.49
-csk_mouth_max_in = 0.51
-csk_mouth_min_mm = 12.446
-csk_mouth_max_mm = 12.954
+# Setup 4: .010 X 45° on the Ø.480 bore (drawing cad.bore_chamfer .005-.015
+# leg, 0.127-0.381 mm). Read from the front face with the 10x measuring loupe
+# (tools.loupe-10x-reticle, .1 mm = .0039 in reticle divisions; #3970, #4384:
+# calipers' inside jaws touch a 45° cone at an unknown depth): the band's ends
+# are 1.27 and 3.81 divisions (1¼–3¾), stopping at 2½ (.25 mm, .0098 in).
 
 [[tools]]
 id = "saw"
@@ -333,6 +331,11 @@ ref = "jig-files"
 id = "deburr"
 name = "Deburring set, with its RD16.5 90° countersink"
 ref = "deburring-set"
+
+[[tools]]
+id = "loupe"
+name = "10x measuring loupe, its reticle in .0039 in divisions"
+ref = "loupe-10x-reticle"
 
 [[setups]]
 machine_kind = "other"
@@ -613,6 +616,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Bench: burrs off, the bore's chamfer, oil"
+uses = ["loupe"]
 machine = "Bench"
 holding = "In the hand."
 indexing = "none"
@@ -633,9 +637,9 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "The RD16.5 countersink in its handle, by hand in the front face's bore mouth, a little at a time. Calipers' inside jaws across the mouth; stop at Ø{{process.csk_mouth_aim_in:.3dot}}: the bore's .010 X 45°. The rear mouth: its burr off with a light turn, its edge broken .010 at most."
-inspection = "Mouth Ø{{process.csk_mouth_min_in:.3dot}}–{{process.csk_mouth_max_in:.3dot}} ({{cad.bore_chamfer_min_in:.3dot}}–{{cad.bore_chamfer_max_in:.3dot}} chamfer on the Ø.480 bore). Over: scrap; make another from Setup 1."
-gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.csk_mouth_min_mm}}", "{{process.csk_mouth_max_mm}}"] }]
+instruction = "Front face's bore mouth, {{cad.bore_chamfer_min_in:.3dot}}–{{cad.bore_chamfer_max_in:.3dot}} × 45°: the RD16.5 countersink in its handle by hand, a few light twists at a time. Blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg; stop at 2½ reticle divisions (.0039 each) all round. Rear mouth: burr off, edge broken .010 max."
+inspection = "Front mouth, by the loupe on the face: the band {{cad.bore_chamfer_min_in:.3dot}}–{{cad.bore_chamfer_max_in:.3dot}} wide (1¼–3¾ divisions of .0039) and even all round. Under: more light twists. Over 3¾ divisions anywhere: scrap; make another from Setup 1."
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Finish: wipe the disc with {{fluid.finish}}."

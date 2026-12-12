@@ -5,8 +5,8 @@
   <rect class="fixture-vise" x="100" y="60" width="80" height="280"/>
   <rect class="clamp" x="180" y="111" width="70" height="30"/>
   <rect class="clamp" x="180" y="259" width="70" height="30"/>
-  <rect class="fixture-support" x="180" y="141" width="70" height="5"/>
-  <rect class="fixture-support" x="180" y="254" width="70" height="5"/>
+  <rect class="part-rest" x="220" y="141" width="30" height="5"/>
+  <rect class="part-rest" x="220" y="254" width="30" height="5"/>
   <polygon class="part-kept" points="220,146 250,146 250,116 262,116 262,152.3 290.8,152.3 290.8,247.7 262,247.7 262,284 250,284 250,254 220,254"/>
   <rect class="part-removed" x="220" y="169.8" width="70.8" height="60.4"/>
   <line class="centre-line" x1="150" y1="200" x2="600" y2="200"/>
