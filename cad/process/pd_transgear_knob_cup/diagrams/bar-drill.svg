@@ -13,7 +13,7 @@
   <line class="arrow" x1="720" y1="176" x2="660" y2="176"/>
   <line class="datum" x1="500" y1="40" x2="500" y2="76"/>
   <text class="datum-label" x="506" y="50">Z0 the front face</text>
-  <text class="label" x="470" y="330">#33 drill to the quill reading {{process.web_drill_depth_in:.2dot}}: through</text>
+  <text class="label" x="470" y="330">#33 drill to the quill reading {{process.web_drill_depth_mm:in.2dot}}: through</text>
   <text class="label" x="470" y="346">the web and on into what the pocket removes</text>
   <line class="leader" x1="520" y1="318" x2="560" y2="222"/>
   <circle class="leader-dot" cx="560" cy="222" r="2"/>

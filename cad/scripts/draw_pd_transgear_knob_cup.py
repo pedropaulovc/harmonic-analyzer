@@ -214,12 +214,12 @@ FRONT_FINISH = (_FRONT_PICK, (_FRONT_PICK[0] + 0.037, _FRONT_PICK[1]))
 
 # Rule 19: the supply sizes and the fitted size, with the step that sets it;
 # the float it sets and how are the assembly step's.  Below the face view.
-NOTES = (
-    "NOTES:\n"
+NOTES_TEXT = (
     "1. LENGTH AND PILOT DEPTH ARE SUPPLY SIZES. FITTED\n"
     f"   PILOT DEPTH {PILOT_DEPTH_FITTED_TEXT} AT {step_ref('knob-stack-fitted')}.\n"
     f"{FIT_NOTE_TEXT}"
 )
+NOTES = f"NOTES:\n{NOTES_TEXT}"
 NOTES_XY = (0.020, 0.112)
 # Two-line finish caption (top-left anchored) sits right of the Ra value,
 # clear of PilotDepth above, BoreDia's upper arrow below, and the isometric.
@@ -232,7 +232,7 @@ FRONT_FINISH_CAPTION_XY = (FRONT_FINISH[1][0] + 0.016, FRONT_FINISH[1][1] + 0.01
 # CBORE_DEPTH, rear face at y = LENGTH). OD/length/pocket-OD use .XX, depths
 # use .XXX, web hole uses DRILLED HOLES, pilot prints REF (bonded to
 # MHA-PD-08 per note 2). Length and pilot depth are supply sizes (note 1).
-DRAWING_NOTES = NOTES
+DRAWING_NOTES = NOTES_TEXT
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_knob_cup"
 _NOTES = "pd_transgear_knob_cup_notes"

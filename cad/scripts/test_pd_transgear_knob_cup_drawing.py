@@ -609,7 +609,10 @@ def test_declarations_print_the_sheets_bands_and_supply_sizes() -> None:
     # faced at MHA-PD-00 to the fitted pilot depth.
     assert features["rear_face"]["supply"] and features["pilot"]["supply"]
     assert features["front_face"]["faced_at"] == "assembly"
-    assert manifest["notes"]["manufacturing"] == drawing.NOTES.splitlines()
+    assert manifest["notes"]["manufacturing"] == drawing.NOTES_TEXT.splitlines()
+    assert not any(
+        line.startswith("NOTES:") for line in manifest["notes"]["manufacturing"]
+    )
 
 
 def test_the_travelers_name_the_assembly_steps_they_leave_work_for():
@@ -827,3 +830,37 @@ def _check_accepted(ops: list[dict], push: float, tip: float, error: float) -> N
     result, depths = _walk_pocket(ops, push, tip, error)
     lo, hi = _POCKET_BAND
     assert result == "accepted" and all(lo - 1e-6 <= d <= hi + 1e-6 for d in depths)
+
+
+def test_the_cup_traveler_binds_drill_depths_from_mm_parameters() -> None:
+    """#3430 item 5: Op 40 (#33 web drill) and Op 50 (B pilot drill) bind
+    their hole_depth_mm (and sizing.depth_mm) to authored _mm parameters
+    instead of repeating _in parameters as literals."""
+    import tomllib
+
+    plan = tomllib.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "process"
+            / "pd_transgear_knob_cup"
+            / "plan.toml"
+        ).read_text(encoding="utf-8")
+    )
+    params = plan["parameters"]
+    assert "web_drill_depth_in" not in params
+    assert "pilot_drill_depth_in" not in params
+    web_mm = params["web_drill_depth_mm"]
+    pilot_mm = params["pilot_drill_depth_mm"]
+    assert spec.LENGTH - spec.CBORE_DEPTH < web_mm < params["part_off_in"] * IN
+    # B drill's lips zeroed on #33 rim: full diameter runs pilot_mm less half
+    # the 118 deg cone on (#33 dia); point ends above pilot floor.
+    b_point_mm = 0.5 * 6.0452 / math.tan(math.radians(59.0))
+    c33_cone_mm = 0.5 * spec.CLEAR_HOLE_DIA / math.tan(math.radians(59.0))
+    assert pilot_mm + (b_point_mm - c33_cone_mm) < spec.PILOT_DEPTH
+    setup1 = plan["setups"][0]["operations"]
+    drill33 = next(op for op in setup1 if op.get("tool") == "drill-33")
+    drill_b = next(op for op in setup1 if op.get("tool") == "drill-b")
+    assert drill33["hole_depth_mm"] == "{{process.web_drill_depth_mm}}"
+    assert drill33["sizing"]["depth_mm"] == "{{process.web_drill_depth_mm}}"
+    assert drill_b["hole_depth_mm"] == "{{process.pilot_drill_depth_mm}}"
+
