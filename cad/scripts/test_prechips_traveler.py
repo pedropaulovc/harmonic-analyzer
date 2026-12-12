@@ -769,17 +769,26 @@ def test_an_unreadable_plan_or_cam_recipe_is_reported_per_stem_without_raising(t
     (tmp_path / "bad_cam").mkdir()
     (tmp_path / "bad_cam" / "plan.toml").write_text('revision = "{{cad.revision}}"\n', encoding="utf-8")
     (tmp_path / "bad_cam" / "cam.py").write_text("def broken(:\n", encoding="utf-8")
+    (tmp_path / "bad_cam_type").mkdir()
+    (tmp_path / "bad_cam_type" / "plan.toml").write_text('revision = "{{cad.revision}}"\n', encoding="utf-8")
+    (tmp_path / "bad_cam_type" / "cam.py").write_text("PROGRAMS = None\n", encoding="utf-8")
+    (tmp_path / "bad_parts_type").mkdir()
+    (tmp_path / "bad_parts_type" / "plan.toml").write_text(
+        'revision = "{{cad.revision}}"\nparts = 123\n', encoding="utf-8"
+    )
 
     enrolled, errors = plans.scan_plans(tmp_path)
-    assert enrolled == ("bad_cam", "good_part")
-    assert list(errors) == ["bad_part"]
+    assert enrolled == ("bad_cam", "bad_cam_type", "good_part")
+    assert set(errors) == {"bad_part", "bad_parts_type"}
     assert "unreadable process plan" in errors["bad_part"]
+    assert "invalid process plan" in errors["bad_parts_type"]
 
     cam_errs = _cam_programs.cam_errors(tmp_path)
-    assert set(cam_errs) == {"bad_part", "orphan_cam", "bad_cam"}
+    assert set(cam_errs) == {"bad_part", "orphan_cam", "bad_cam", "bad_cam_type"}
     assert "unreadable process plan" in cam_errs["bad_part"]
     assert "no enrolled plan" in cam_errs["orphan_cam"]
     assert "unreadable CAM recipe" in cam_errs["bad_cam"]
+    assert "unreadable CAM recipe" in cam_errs["bad_cam_type"]
 
 
 def test_repo_has_no_plan_or_cam_enrolment_errors():

@@ -38,7 +38,6 @@ import traveler_ci
 _VALID_NS = frozenset({"cad", "process", "fluid", "shop"})
 _TOKEN_RE = re.compile(r"\{\{([a-z]+)\.([a-zA-Z0-9_.-]+)(?::([^}]*))?\}\}")
 _BAND_SUFFIX_RE = re.compile(r"^(.+)_(min_in|max_in|band_mm)$")
-_REF_SUFFIX_RE = re.compile(r"^(.+)_ref$")
 
 
 def _walk_plan_strings(
@@ -129,6 +128,54 @@ def _is_finite_positive(value: object) -> bool:
     )
 
 
+def _is_adapter_derived_band_field(feat: dict[str, Any], field: str, suffix: str) -> bool:
+    """True when ``<feat>_<field>_<suffix>`` is a scalar limit or adapter-derived
+    key backed by real manifest fields in ``feat`` (not a dropped/renamed field)."""
+    # Scalar *_min / *_max field rendered as *_min_in / *_max_in (e.g. root_r_max,
+    # root_radius_max, corner_radius_max).
+    if suffix == "min_in":
+        if f"{field}_min" in feat:
+            return True
+        if field.endswith("_r") and f"{field[:-2]}_radius_min" in feat:
+            return True
+    if suffix == "max_in":
+        if f"{field}_max" in feat:
+            return True
+        if field.endswith("_r") and f"{field[:-2]}_radius_max" in feat:
+            return True
+    # Coordinate-frame projections derived from feature geometry/stations.
+    if field in ("x_from", "y_from", "z_from") and any(
+        k in feat for k in ("at", "plane", "station", "center", "centre", "rise", "height", "x_from_pivot", "z_from_pivot")
+    ):
+        return True
+    # Fit/thread/station adapter shorthands backed by explicit manifest fields.
+    if field in ("clearance", "clearance_ref") and any(
+        k in feat for k in ("diametral_clearance", "mate", "fit", "open_to")
+    ):
+        return True
+    if field == "interference" and any(
+        k in feat for k in ("diametral_interference", "interference", "mate", "fit")
+    ):
+        return True
+    if field == "drill_dia" and "dia" in feat and "thread" in feat:
+        return True
+    if field == "reach" and any(k in feat for k in ("thread_depth", "tap_reach")):
+        return True
+    if field == "location" and "location_from_near_side" in feat:
+        return True
+    if field == "boss" and "station" in feat:
+        return True
+    if field in ("csk_dia", "countersink_dia") and any(
+        k in feat for k in ("countersink_dia_max", "csk_dia_max", "countersink_dia", "csk_dia", "thread", "nominal_dia")
+    ):
+        return True
+    if field == "cbore_corner_r" and any(
+        k in feat for k in ("cbore_corner_r_max", "counterbore_dia", "cbore_dia", "nominal_dia")
+    ):
+        return True
+    return False
+
+
 def cad_binding_findings(
     plan_dir: Path,
     plan: dict[str, Any],
@@ -136,37 +183,42 @@ def cad_binding_findings(
 ) -> list[str]:
     """Validate ``{{cad.*}}`` feature-field bindings and adapter manifest contracts."""
     findings: list[str] = []
-    adapter = plan.get("cad", {}).get("adapter")
-    if adapter is None and plan.get("parts"):
-        adapter = plan["parts"][0].get("adapter")
+    plan_adapter = plan.get("cad", {}).get("adapter")
+    part_adapters = {
+        part["id"]: part.get("adapter", plan_adapter)
+        for part in plan.get("parts", ())
+        if isinstance(part, dict) and isinstance(part.get("id"), str)
+    }
 
     # Adapter-level manifest contracts (#3585: turned_shaft/turned_bush dia_ref).
-    if adapter in ("turned_shaft", "turned_bush"):
-        for pid, manifest in manifests.items():
-            label = f"{pid}." if pid else ""
-            features = manifest.get("features", {})
-            outer = features.get("outer")
-            if isinstance(outer, dict):
-                reqs = set(outer.get("requirements", ()))
-                if (
-                    "dia" not in reqs
-                    and reqs & {"stock", "diametral_clearance"}
-                    and not _is_finite_positive(outer.get("dia_ref"))
-                ):
-                    findings.append(
-                        f"{label}outer.dia_ref: expected a finite positive number for {adapter}"
-                    )
-            pocket = features.get("pocket")
-            if adapter == "turned_bush" and isinstance(pocket, dict):
-                reqs = set(pocket.get("requirements", ()))
-                if (
-                    "dia" not in reqs
-                    and "diametral_clearance" in reqs
-                    and not _is_finite_positive(pocket.get("dia_ref"))
-                ):
-                    findings.append(
-                        f"{label}pocket.dia_ref: expected a finite positive number for {adapter}"
-                    )
+    for pid, manifest in manifests.items():
+        adapter = part_adapters.get(pid, plan_adapter)
+        if adapter not in ("turned_shaft", "turned_bush"):
+            continue
+        label = f"{pid}." if pid else ""
+        features = manifest.get("features", {})
+        outer = features.get("outer")
+        if isinstance(outer, dict):
+            reqs = set(outer.get("requirements", ()))
+            if (
+                "dia" not in reqs
+                and reqs & {"stock", "diametral_clearance"}
+                and not _is_finite_positive(outer.get("dia_ref"))
+            ):
+                findings.append(
+                    f"{label}outer.dia_ref: expected a finite positive number for {adapter}"
+                )
+        pocket = features.get("pocket")
+        if adapter == "turned_bush" and isinstance(pocket, dict):
+            reqs = set(pocket.get("requirements", ()))
+            if (
+                "dia" not in reqs
+                and "diametral_clearance" in reqs
+                and not _is_finite_positive(pocket.get("dia_ref"))
+            ):
+                findings.append(
+                    f"{label}pocket.dia_ref: expected a finite positive number for {adapter}"
+                )
 
     for where, text, scope_part in _plan_and_svg_strings(plan_dir, plan):
         for match in _TOKEN_RE.finditer(text):
@@ -212,46 +264,45 @@ def cad_binding_findings(
                     if field in feat:
                         val = feat[field]
                         reqs = feat.get("requirements", ())
-                        if suffix in ("min_in", "max_in"):
-                            if field not in reqs:
-                                findings.append(
-                                    f"{where}: {token} binds band on {feat_name}.{field}, "
-                                    f"not listed in requirements {list(reqs)}"
-                                )
-                            elif not (
-                                isinstance(val, list)
-                                and len(val) == 2
-                                and all(type(v) in (int, float) and math.isfinite(v) for v in val)
-                                and val[0] <= val[1]
-                            ):
-                                findings.append(
-                                    f"{where}: {token} expects a 2-number band on {feat_name}.{field}, "
-                                    f"got {val!r}"
-                                )
-                    elif f"{field}_ref" in feat and suffix in ("min_in", "max_in"):
-                        findings.append(
-                            f"{where}: {token} binds a tolerance band on {feat_name}.{field}, "
-                            f"which the manifest exports only as {field}_ref"
+                        prec = feat.get("precision", {})
+                        in_contract = field in reqs or (
+                            suffix == "band_mm" and isinstance(prec, dict) and field in prec
                         )
-                    break
+                        if not in_contract:
+                            findings.append(
+                                f"{where}: {token} binds band on {feat_name}.{field}, "
+                                f"not listed in requirements {list(reqs)}"
+                            )
+                        elif not (
+                            isinstance(val, list)
+                            and len(val) == 2
+                            and all(type(v) in (int, float) and math.isfinite(v) for v in val)
+                            and val[0] <= val[1]
+                        ):
+                            findings.append(
+                                f"{where}: {token} expects a 2-number band on {feat_name}.{field}, "
+                                f"got {val!r}"
+                            )
+                    elif f"{field}_ref" in feat:
+                        # A fit-controlled bore (e.g. dia_ref + diametral_clearance + mate_od_nominal)
+                        # derives its gauge band from the mate clearance.
+                        fit_derived_band = (
+                            suffix == "band_mm"
+                            and field == "dia"
+                            and "diametral_clearance" in feat
+                            and "mate_od_nominal" in feat
+                        )
+                        if not fit_derived_band:
+                            findings.append(
+                                f"{where}: {token} binds a tolerance band on {feat_name}.{field}, "
+                                f"which the manifest exports only as {field}_ref"
+                            )
+                    elif not _is_adapter_derived_band_field(feat, field, suffix):
+                        findings.append(
+                            f"{where}: {token} binds missing field {feat_name}.{field} "
+                            f"(feature fields: {sorted(feat)})"
+                        )
                 continue
-
-            if ref_match := _REF_SUFFIX_RE.match(key):
-                prefix = ref_match.group(1)
-                for mf in targets:
-                    features = mf.get("features", {})
-                    matched = [name for name in features if prefix.startswith(f"{name}_")]
-                    if not matched:
-                        continue
-                    feat_name = max(matched, key=len)
-                    field = prefix[len(feat_name) + 1 :]
-                    feat = features[feat_name]
-                    if f"{field}_ref" not in feat and field not in feat:
-                        # Adapter-derived helper keys (e.g. *_match_ref) are allowed
-                        # only when the stem does not drop a named ref; no-op unless
-                        # a feature has neither field nor field_ref and key is exact.
-                        pass
-                    break
     return findings
 
 
@@ -278,6 +329,7 @@ def test_plan_and_diagram_cad_bindings_match_requirement_manifest(stem: str) -> 
 
 def test_demoted_renamed_and_unknown_bindings_are_caught(tmp_path: Path) -> None:
     # #4233 / #4242: pivot_bore.top_relief_width demoted out of requirements
+    # (checked for both min_in/max_in and band_mm), missing field, and _ref demotion.
     plan_demoted = {
         "cad": {"adapter": "flat_bar"},
         "parameters": {"skim_mm": 0.5, "count": 2},
@@ -288,8 +340,13 @@ def test_demoted_renamed_and_unknown_bindings_are_caught(tmp_path: Path) -> None
                         "instruction": (
                             "Check {{cad.pivot_bore_top_relief_width_min_in:.3dot}}–"
                             "{{cad.pivot_bore_top_relief_width_max_in:.3dot}} and "
-                            "{{cad.arbor_bore_finish_ra}} and {{cad.adjuster_height_min_in:.3dot}}"
-                        )
+                            "{{cad.arbor_bore_finish_ra}} and {{cad.adjuster_height_min_in:.3dot}} "
+                            "and {{cad.pivot_bore_ghost_min_in:.3dot}}"
+                        ),
+                        "gauge_checks": [
+                            {"band_mm": "{{cad.pivot_bore_top_relief_width_band_mm}}"},
+                            {"band_mm": "{{cad.adjuster_height_band_mm}}"},
+                        ],
                     }
                 ]
             }
@@ -303,9 +360,33 @@ def test_demoted_renamed_and_unknown_bindings_are_caught(tmp_path: Path) -> None
         }
     }
     found = cad_binding_findings(tmp_path, plan_demoted, {"": manifest})
-    assert any("pivot_bore.top_relief_width, not listed in requirements" in f for f in found)
+    assert any("pivot_bore_top_relief_width_min_in" in f and "not listed in requirements" in f for f in found)
+    assert any("pivot_bore_top_relief_width_band_mm" in f and "not listed in requirements" in f for f in found)
     assert any("arbor_bore.finish_ra, absent from manifest" in f for f in found)
-    assert any("adjuster.height, which the manifest exports only as height_ref" in f for f in found)
+    assert any("adjuster_height_min_in" in f and "exports only as height_ref" in f for f in found)
+    assert any("adjuster_height_band_mm" in f and "exports only as height_ref" in f for f in found)
+    assert any("pivot_bore.ghost" in f and "missing field" in f for f in found)
+
+    # Family plans: check every manifest (not just parts[0]) and each part's own adapter.
+    family_plan = {
+        "parts": [
+            {"id": "front", "adapter": "flat_bar"},
+            {"id": "back", "adapter": "turned_shaft"},
+        ],
+        "setups": [{"operations": [{"instruction": "Check {{cad.bore_dia_min_in:.3dot}}"}]}],
+    }
+    family_manifests = {
+        "front": {"features": {"bore": {"requirements": ["dia"], "dia": [5.0, 5.1]}}},
+        "back": {
+            "features": {
+                "bore": {"requirements": [], "dia_ref": 5.0},
+                "outer": {"requirements": ["stock"]},
+            }
+        },
+    }
+    fam_found = cad_binding_findings(tmp_path, family_plan, family_manifests)
+    assert any("back.outer.dia_ref: expected a finite positive number for turned_shaft" in f for f in fam_found)
+    assert any("bore.dia, which the manifest exports only as dia_ref" in f for f in fam_found)
 
     # #3585: turned_shaft stock without outer.dia_ref
     shaft_plan = {"cad": {"adapter": "turned_shaft"}, "setups": []}
@@ -452,3 +533,44 @@ def test_traveler_ci_main_fails_fast_on_plan_errors(tmp_path: Path, monkeypatch)
     monkeypatch.setattr(_process_plans, "PLAN_ERRORS", {"broken_part": "unreadable TOML"})
     assert traveler_ci.main([]) == 2
     assert "broken_part" in summary_file.read_text(encoding="utf-8")
+
+
+def test_traveler_ci_runner_handles_system_exit_none_and_string() -> None:
+    import sys
+    from types import ModuleType
+
+    # Load _RUNNER_SOURCE with a stubbed prechips.cli.main to test _run_one directly.
+    pkg = ModuleType("prechips")
+    cli = ModuleType("prechips.cli")
+
+    def fake_main(argv: list[str]) -> int:
+        if argv == ["ok-none"]:
+            raise SystemExit(None)
+        if argv == ["err-str"]:
+            raise SystemExit("bad binding detail")
+        return 0
+
+    cli.main = fake_main  # type: ignore[attr-defined]
+    pkg.cli = cli  # type: ignore[attr-defined]
+    saved_pkg = sys.modules.get("prechips")
+    saved_cli = sys.modules.get("prechips.cli")
+    sys.modules["prechips"] = pkg
+    sys.modules["prechips.cli"] = cli
+    try:
+        ns: dict[str, Any] = {}
+        exec(compile(traveler_ci._RUNNER_SOURCE, "<runner>", "exec"), ns)
+    finally:
+        if saved_pkg is None:
+            sys.modules.pop("prechips", None)
+        else:
+            sys.modules["prechips"] = saved_pkg
+        if saved_cli is None:
+            sys.modules.pop("prechips.cli", None)
+        else:
+            sys.modules["prechips.cli"] = saved_cli
+
+    run_one = ns["_run_one"]
+    assert run_one(["s", "pro", ["ok-none"]]) == ["s", "pro", 0, ""]
+    stem, tag, code, detail = run_one(["s", "pro", ["err-str"]])
+    assert (stem, tag, code) == ("s", "pro", 1)
+    assert "bad binding detail" in detail

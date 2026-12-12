@@ -37,7 +37,7 @@ _SHORT_NUM_RANGE_RE = re.compile(
     r"(?<![a-z0-9])-(\d\d)\s*(?:[–—-]|\b(?:to|through)\b)\s*-(\d\d)(?![a-z0-9-])",
     re.IGNORECASE,
 )
-_RUN_PROG_RE = re.compile(r"\bRun\s+([a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d\d-[a-z0-9]+(?:-[a-z0-9]+)*)\b")
+_RUN_PROG_RE = re.compile(r"\b[Rr]un\s+([a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d\d-[a-z0-9]+(?:-[a-z0-9]+)*)\b")
 _M6_RE = re.compile(r"\bM6\s+T(\d+)\b")
 _M0_RE = re.compile(r"\bM0\b")
 _STOP_MENTION_RE = re.compile(
@@ -78,27 +78,46 @@ def _op_all_text(op: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
-def _recipe_tool_map(recipe: ModuleType) -> dict[int, set[str]]:
-    """Map 1-based tool number -> set of valid plan tool IDs in ``recipe``."""
+def _recipe_tool_map(recipe: ModuleType, plan: dict[str, Any] | None = None) -> dict[int, set[str]]:
+    """Map 1-based tool number -> set of valid plan tool IDs in ``recipe``,
+    honouring explicit ``tool['number']`` and ``plan['tools']`` ordering."""
+    plan_tools = [
+        t for t in (plan or {}).get("tools", ()) if isinstance(t, dict) and isinstance(t.get("id"), str)
+    ]
+    if hasattr(recipe, "CAM_TOOLS"):
+        allowed_ids = tuple(recipe.CAM_TOOLS)
+    else:
+        allowed_ids = tuple(
+            dict.fromkeys((*getattr(recipe, "FRONT_TOOLS", ()), *getattr(recipe, "BACK_TOOLS", ())))
+        )
+    allowed_set = set(allowed_ids)
+
+    # Explicit per-tool numbers in plan.toml (e.g. sh_column_clamp).
+    explicit = [t for t in plan_tools if "number" in t and (not allowed_set or t["id"] in allowed_set)]
+    if explicit:
+        mapping: dict[int, set[str]] = {}
+        for tool in explicit:
+            mapping.setdefault(int(tool["number"]), set()).add(tool["id"])
+        return mapping
+
+    # Recipes filter plan["tools"] in plan order by membership in CAM_TOOLS.
+    ordered = [t["id"] for t in plan_tools if t["id"] in allowed_set] if plan_tools else list(allowed_ids)
+    if not ordered:
+        ordered = list(allowed_ids)
+
     # Explicit override used by pd_transgear_feed_pinion (cutter=T1, endmill=ENDMILL_NUMBER=T2).
-    if hasattr(recipe, "ENDMILL_NUMBER") and hasattr(recipe, "CAM_TOOLS"):
+    if hasattr(recipe, "ENDMILL_NUMBER") and "endmill" in ordered:
         endmill_n = int(recipe.ENDMILL_NUMBER)
-        others = [t for t in recipe.CAM_TOOLS if t != "endmill"]
-        mapping: dict[int, set[str]] = {endmill_n: {"endmill"}}
+        others = [t for t in ordered if t != "endmill"]
+        mapping = {endmill_n: {"endmill"}}
         next_n = 1
-        for tool in others:
+        for tool_id in others:
             while next_n == endmill_n:
                 next_n += 1
-            mapping[next_n] = {tool}
+            mapping[next_n] = {tool_id}
             next_n += 1
         return mapping
-    if hasattr(recipe, "CAM_TOOLS"):
-        return {i: {tool} for i, tool in enumerate(recipe.CAM_TOOLS, 1)}
-    # Family recipes (sh_column_clamp) number the ordered union of FRONT_TOOLS + BACK_TOOLS.
-    combined = tuple(
-        dict.fromkeys((*getattr(recipe, "FRONT_TOOLS", ()), *getattr(recipe, "BACK_TOOLS", ())))
-    )
-    return {i: {tool} for i, tool in enumerate(combined, 1)}
+    return {i: {tool_id} for i, tool_id in enumerate(ordered, 1)}
 
 
 def _recipe_emits_m0(recipe_path: Path) -> bool:
@@ -192,12 +211,13 @@ def m6_tool_findings(
             primary = _op_primary_text(op)
             all_text = _op_all_text(op)
             runs = [m.group(1) for m in _RUN_PROG_RE.finditer(all_text) if m.group(1) in prog_set]
-            if runs or re.search(r"\bRun\s+the\s+wheel's\b|\bSame\s+file\b", primary, re.IGNORECASE):
+            if runs or re.search(r"\b[Rr]un\s+the\s+wheel's\b|\bSame\s+file\b", primary):
                 in_program = True
-            elif re.search(r"\b(?:console|MDI)\s+`?M6\b", primary, re.IGNORECASE):
-                # Hand/MDI fixture op outside a posted CAM program.
+            else:
+                in_program = False
                 continue
-            if not in_program:
+            if re.search(r"\b(?:console|MDI)\s+`?M6\b", primary, re.IGNORECASE):
+                # Hand/MDI fixture op outside a posted CAM program.
                 continue
             t_nums = [int(m.group(1)) for m in _M6_RE.finditer(primary) if int(m.group(1)) != _PROBE_TOOL]
             for tn in t_nums:
@@ -232,9 +252,9 @@ def rpm_findings(stem: str, plan: dict[str, Any]) -> list[str]:
                 continue
             primary = _op_primary_text(op)
             text_rpms = {int(m.group(1)) for m in _SET_RPM_RE.finditer(primary)}
-            if text_rpms and not (text_rpms & cut_rpms):
+            if text_rpms and not (text_rpms <= cut_rpms):
                 findings.append(
-                    f"{stem} Setup {si} Op {oi}: manual speed set {sorted(text_rpms)} "
+                    f"{stem} Setup {si} Op {oi}: manual speed set {sorted(text_rpms - cut_rpms)} "
                     f"does not match declared cut RPMs {sorted(cut_rpms)}"
                 )
     return findings
@@ -271,7 +291,7 @@ def test_plan_program_references_match_recipe_programs(stem: str) -> None:
 def test_plan_m6_tool_numbers_match_recipe_tools(stem: str) -> None:
     plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
     recipe = _cam_programs.load_recipe(stem)
-    tool_map = _recipe_tool_map(recipe)
+    tool_map = _recipe_tool_map(recipe, plan)
     assert tool_map, f"{stem}: recipe defines no tool table"
     programs = set(_cam_programs.program_names(stem))
     assert m6_tool_findings(stem, plan, tool_map, programs) == []
@@ -323,6 +343,40 @@ def test_handoff_mismatches_are_caught() -> None:
     assert rpm_findings("foo_part", plan) == [
         "foo_part Setup 1 Op 1: manual speed set [1200] does not match declared cut RPMs [2800]"
     ]
+    # Subset check: one matching RPM plus one drifted RPM must still fail;
+    # lowercase 'run' enters program mode and non-program ops reset it.
+    mixed_plan = {
+        "setups": [
+            {
+                "operations": [
+                    {
+                        "tool": "em-half",
+                        "instruction": "Lock; run foo-part-01-face (`M6 T2`; set 2800, then set 9999).",
+                        "milling_cuts": [{"name": "face", "rpm": 2800}],
+                    },
+                    {
+                        "tool": "hand-file",
+                        "instruction": "Manual deburr; mentions `M6 T99` and `M6 T8` outside program.",
+                    },
+                ]
+            }
+        ]
+    }
+    assert m6_tool_findings(
+        "foo_part", mixed_plan, {1: {"em-half"}, 2: {"drill-47"}}, {"foo-part-01-face"}
+    ) == [
+        "foo_part Setup 1 Op 1: M6 T2 loads ['drill-47'], but op.tool is 'em-half'",
+    ]
+    assert rpm_findings("foo_part", mixed_plan) == [
+        "foo_part Setup 1 Op 1: manual speed set [9999] does not match declared cut RPMs [2800]"
+    ]
+    # _recipe_tool_map honours explicit tool['number'] and plan['tools'] ordering.
+    fake_recipe = ModuleType("fake_recipe")
+    fake_recipe.CAM_TOOLS = ("b", "a")  # type: ignore[attr-defined]
+    plan_order = {"tools": [{"id": "a"}, {"id": "not-cam"}, {"id": "b"}]}
+    assert _recipe_tool_map(fake_recipe, plan_order) == {1: {"a"}, 2: {"b"}}
+    plan_explicit = {"tools": [{"id": "a", "number": 4}, {"id": "b", "number": 2}]}
+    assert _recipe_tool_map(fake_recipe, plan_explicit) == {4: {"a"}, 2: {"b"}}
     assert m0_stop_findings("foo_part", plan, emits_m0=False) == [
         "foo_part: plan.toml references M0 stop, but cam.py emits no M0"
     ]

@@ -4976,7 +4976,7 @@ def _cam_task(stem: str) -> dict[str, Any]:
     try:
         inputs = _cam_programs.cam_inputs(stem, CAD_OUT)
         parts = _cam_programs.cam_parts(stem)
-    except (OSError, UnicodeError, SyntaxError, ValueError, KeyError) as exc:
+    except (OSError, UnicodeError, SyntaxError, ValueError, KeyError, TypeError) as exc:
         return _failing_process_task(stem, label, str(exc), targets)
     deps = {
         *(str(p.resolve()) for p in inputs.values()),
@@ -5444,7 +5444,7 @@ def _canonical_targets(name: str) -> list[str]:
         else:
             try:
                 outputs = _process_plans.traveler_outputs(subname, CAD_OUT)
-            except (OSError, UnicodeError, ValueError, KeyError):
+            except (OSError, UnicodeError, ValueError, KeyError, TypeError):
                 outputs = ()
         return [
             str(REPORTS / f"prechips-{subname}.ok"),
@@ -5458,7 +5458,7 @@ def _canonical_targets(name: str) -> list[str]:
         else:
             try:
                 outputs = _cam_programs.cam_outputs(subname, CAD_OUT)
-            except (OSError, UnicodeError, SyntaxError, ValueError):
+            except (OSError, UnicodeError, SyntaxError, ValueError, TypeError):
                 outputs = ()
         return [
             str(REPORTS / f"cam-{subname}.ok"),

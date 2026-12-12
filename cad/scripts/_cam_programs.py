@@ -52,7 +52,14 @@ def program_names(stem: str, root: Path | None = None) -> tuple[str, ...]:
     for node in tree.body:
         target = node.target if isinstance(node, ast.AnnAssign) else (node.targets[0] if isinstance(node, ast.Assign) else None)
         if isinstance(target, ast.Name) and target.id == "PROGRAMS":
-            return tuple(name for name, _ops in ast.literal_eval(node.value))
+            raw = ast.literal_eval(node.value)
+            names: list[str] = []
+            for entry in raw:
+                name, _ops = entry
+                if not isinstance(name, str):
+                    raise TypeError(f"PROGRAMS entry name must be str, got {type(name).__name__}")
+                names.append(name)
+            return tuple(names)
     raise ValueError(f"{path} has no literal PROGRAMS")
 
 
@@ -63,7 +70,10 @@ def cam_errors(
     """Per-stem diagnostics for CAM recipes whose plan is unreadable/unenrolled
     or whose literal ``PROGRAMS`` cannot be read, without failing import (#3243)."""
     if enrolled is None:
-        valid_plans, plan_errs = _process_plans.scan_plans(root)
+        if root == PROCESS_ROOT:
+            valid_plans, plan_errs = _process_plans.TRAVELER_STEMS, _process_plans.PLAN_ERRORS
+        else:
+            valid_plans, plan_errs = _process_plans.scan_plans(root)
         enrolled_set = set(valid_plans)
     else:
         enrolled_set = set(enrolled)
@@ -81,7 +91,7 @@ def cam_errors(
             continue
         try:
             program_names(stem, root)
-        except (OSError, UnicodeError, SyntaxError, ValueError) as exc:
+        except (OSError, UnicodeError, SyntaxError, ValueError, TypeError) as exc:
             errors[stem] = f"unreadable CAM recipe {recipe_path(stem, root)}: {exc}"
     return errors
 

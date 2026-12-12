@@ -53,7 +53,13 @@ def _run_one(job):
         with contextlib.redirect_stderr(err_buf), contextlib.redirect_stdout(out_buf):
             code = cli_main(argv)
     except SystemExit as exc:
-        code = exc.code if isinstance(exc.code, int) else 1
+        if exc.code is None:
+            code = 0
+        elif isinstance(exc.code, int):
+            code = exc.code
+        else:
+            code = 1
+            err_buf.write(f"\\n{exc.code}\\n")
     except Exception as exc:
         return [stem, tag, 1, repr(exc)]
     return [stem, tag, 0 if code is None else int(code), (err_buf.getvalue() or out_buf.getvalue()).strip()]

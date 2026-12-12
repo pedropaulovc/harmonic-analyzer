@@ -356,9 +356,9 @@ _NOT_PART_COORDINATES = re.compile(r"^\s*%|\bG(?:28|30|53)\b(?!\.)")
 # near a posted one, and not equal to it at four places, is the same
 # coordinate rounded from another source.
 _SAME_MOVE_IN = 0.00105
-_RUN_PROGRAM = re.compile(r"\bRun\s+([a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d\d-[a-z0-9]+(?:-[a-z0-9]+)*)\b")
+_RUN_PROGRAM = re.compile(r"\b[Rr]un\s+([a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d\d-[a-z0-9]+(?:-[a-z0-9]+)*)\b")
 _M6_TOOL = re.compile(r"\bM6\s+T(\d+)\b")
-_OPTIONAL_M6 = re.compile(r"\b(?:if\s+reloaded|only\s+if)\b", re.IGNORECASE)
+_OPTIONAL_M6_QUALIFIER = re.compile(r"`?\s*\(\s*(?:if\s+reloaded|only\s+if\b)", re.IGNORECASE)
 _M0_WORD = re.compile(r"\bM0\b")
 _STOP_WORD = re.compile(r"\b(?:M0|stop|stops|pause|pauses)\b", re.IGNORECASE)
 _MANUAL_RPM = re.compile(r"\bset\s+(\d{2,5})\b(?!\s*(?:in|mm|deg|°|to\b))", re.IGNORECASE)
@@ -410,30 +410,31 @@ def handoff_findings(plan_path: Path, directory: Path) -> list[_gcode.Finding]:
             nc = posted[active]
 
             # M6 T<n> tool numbers in the op's instruction must appear in the posted .nc
-            if not _OPTIONAL_M6.search(primary):
-                posted_tools = {s.tool for s in nc.tool_changes if s.tool is not None}
-                for match in _M6_TOOL.finditer(primary):
-                    tool_n = int(match.group(1))
-                    if tool_n == _PROBE_TOOL:
-                        continue
-                    if tool_n not in posted_tools:
-                        findings.append(_gcode.Finding(
-                            f"{active}.nc",
-                            "handoff",
-                            f"plan cites M6 T{tool_n}, posted file has M6 tools {sorted(posted_tools)}",
-                        ))
+            posted_tools = {s.tool for s in nc.tool_changes if s.tool is not None}
+            for match in _M6_TOOL.finditer(primary):
+                if _OPTIONAL_M6_QUALIFIER.match(primary, match.end()):
+                    continue
+                tool_n = int(match.group(1))
+                if tool_n == _PROBE_TOOL:
+                    continue
+                if tool_n not in posted_tools:
+                    findings.append(_gcode.Finding(
+                        f"{active}.nc",
+                        "handoff",
+                        f"plan cites M6 T{tool_n}, posted file has M6 tools {sorted(posted_tools)}",
+                    ))
 
             # Manual spindle speeds in the op's instruction must match posted S words
-            if nc.spindle_rpm:
-                posted_rpms = {round(rpm) for rpm in nc.spindle_rpm}
-                for match in _MANUAL_RPM.finditer(primary):
-                    rpm = int(match.group(1))
-                    if rpm not in posted_rpms:
-                        findings.append(_gcode.Finding(
-                            f"{active}.nc",
-                            "handoff",
-                            f"plan says 'set {rpm}', posted file has S words {sorted(posted_rpms)}",
-                        ))
+            # (including spindle-off files, where posted_rpms is empty).
+            posted_rpms = {round(rpm) for rpm in nc.spindle_rpm}
+            for match in _MANUAL_RPM.finditer(primary):
+                rpm = int(match.group(1))
+                if rpm not in posted_rpms:
+                    findings.append(_gcode.Finding(
+                        f"{active}.nc",
+                        "handoff",
+                        f"plan says 'set {rpm}', posted file has S words {sorted(posted_rpms)}",
+                    ))
 
             # Explicit M0 stop mentions require posted M0 pauses
             if _M0_WORD.search(primary) and not nc.pauses:

@@ -102,7 +102,7 @@ def scan_plans(root: Path = PROCESS_ROOT) -> tuple[tuple[str, ...], dict[str, st
             continue
         try:
             parts = tuple(dict(_bound_parts(text, stem)).values()) or (stem,)
-        except (ValueError, KeyError) as exc:
+        except (ValueError, KeyError, TypeError) as exc:
             errors[stem] = f"invalid process plan {plan}: {exc}"
             continue
         candidates.append((stem, parts))
