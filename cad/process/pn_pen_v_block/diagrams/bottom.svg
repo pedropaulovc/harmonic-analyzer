@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale: the plan at 7 px/mm, the section at 5 px/mm, from the block's length (1.030). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out (half_mill_projection_min_mm, a least stick-out) to a break line; the collet not drawn. Shown on its skim of B at Z18.542, the pass at Y-10.408 over the block (the first, Y0.764, hangs over the fixed jaw), at X13, the same place in both views. Hatched: the relief slot it mills next, .260 (6.604 mm) deep, from the steps (.350) to the far end, between .120 and .740 from the front (the drawing); in the plan also the V along the neck that the chamfer mill cuts after (its own picture). Parallels: the 6 in set's 1-1/8 in pair (riser_height_mm). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
-  <rect class="paper" x="0" y="0" width="760" height="520"/>
-  <text class="title" x="20" y="24">pn-pen-v-block-05-bottom: bottom face B up, skimmed; the relief slot next (hatched), to scale</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale: the plan at 7 px/mm, the section at 5 px/mm, from the block's length (1.030). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out (half_mill_projection_min_mm, a least stick-out) to a break line; the collet not drawn. Shown milling the relief slot at X.8000 (20.32 mm), Y-.4900 (-12.446 mm), last level Z-.2600 (-6.604 mm below machined B = Z0), the same place in both views. B was skimmed in Setup 2 (no skim here). Hatched: the relief slot, .260 deep from the steps (.350) to the far end, between .120 and .740 from the front; in the plan also the V along the neck that the chamfer mill cuts next (its own picture). Parallels: the 6 in set's 1-1/8 in pair (riser_height_mm). Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <rect class="paper" x="0" y="0" width="780" height="520"/>
+  <text class="title" x="20" y="24">pn-pen-v-block-06-bottom: machined B up (Z0), milling the relief slot (hatched); V next, to scale</text>
   <path class="clamp" d="M104.23 94L295.13 94L298.13 98L295.13 102L298.13 106L295.13 110L104.23 110Z"/>
   <path class="clamp" d="M104.23 262.91L295.13 262.91L298.13 266.91L295.13 270.91L298.13 274.91L295.13 278.91L104.23 278.91Z"/>
   <text class="label-on-clamp" x="196" y="106" text-anchor="middle">fixed jaw (BACK)</text>
@@ -9,27 +9,25 @@
   <path class="part-kept" d="M70 124.22L132.23 124.22L132.23 110L253.13 110L253.13 262.91L132.23 262.91L132.23 248.68L70 248.68Z"/>
   <rect class="part-removed" x="132.23" y="131.34" width="120.9" height="110.24"/>
   <rect class="part-removed" x="70" y="144.45" width="62.23" height="84"/>
-  <circle class="cutter" cx="161" cy="182.86" r="44.45"/>
+  <circle class="cutter" cx="212.24" cy="197.12" r="44.45"/>
   <line class="datum" x1="70" y1="96.22" x2="70" y2="120.22"/>
   <text class="datum-label" x="66" y="110.22" text-anchor="end">X0 P</text>
-  <line class="arrow" x1="42" y1="302.91" x2="252" y2="302.91"/>
+  <line class="arrow" x1="130" y1="302.91" x2="265" y2="302.91"/>
   <text class="title" x="50" y="72">Plan (7 px/mm), the fixed jaw at the top</text>
-  <text class="label" x="40" y="330">The jaws on the FRONT and BACK faces from the steps</text>
+  <text class="label" x="40" y="330">Gripped flat on machined FRONT and BACK from the steps</text>
   <text class="label" x="40" y="346">to the far end; the neck stands {{process.back_step_depth_mm:in.2dot}} clear of each.</text>
-  <text class="label" x="40" y="362">Arrowed: the passes along X.</text>
+  <text class="label" x="40" y="362">Arrowed: slot passes along X from the open far end.</text>
   <rect class="fixture-vise" x="425.39" y="480" width="189.22" height="14"/>
   <rect class="clamp" x="425.39" y="255.27" width="40" height="224.73"/>
   <rect class="clamp" x="574.61" y="255.27" width="40" height="224.73"/>
   <rect class="fixture-support" x="465.39" y="337.12" width="15.88" height="142.88"/>
   <rect class="fixture-support" x="558.74" y="337.12" width="15.88" height="142.88"/>
-  <rect class="part-kept" x="465.39" y="241.88" width="109.22" height="95.25"/>
-  <rect class="part-removed" x="465.39" y="241.88" width="109.22" height="2.54"/>
+  <rect class="part-kept" x="465.39" y="244.41" width="109.22" height="92.71"/>
   <rect class="part-removed" x="480.63" y="244.41" width="78.74" height="33.02"/>
-  <path class="cutter" d="M554.32 236.79L554.32 117.41L550.35 120.41L546.38 117.41L542.41 120.41L538.45 117.41L534.48 120.41L530.51 117.41L526.54 120.41L522.57 117.41L518.6 120.41L514.63 117.41L510.66 120.41L506.7 117.41L502.73 120.41L498.76 117.41L494.79 120.41L490.82 117.41L490.82 236.79A31.75 7.62 0 0 0 554.32 236.79Z"/>
+  <path class="cutter" d="M544.13 269.81L544.13 150.43L540.16 153.43L536.19 150.43L532.22 153.43L528.25 150.43L524.28 153.43L520.32 150.43L516.35 153.43L512.38 150.43L508.41 153.43L504.44 150.43L500.47 153.43L496.5 150.43L492.53 153.43L488.57 150.43L484.6 153.43L480.63 150.43L480.63 269.81A31.75 7.62 0 0 0 544.13 269.81Z"/>
   <line class="datum" x1="614.61" y1="244.41" x2="644.61" y2="244.41"/>
-  <text class="datum-label" x="648.61" y="249.41">Z.7300, the pass</text>
-  <text class="title" x="420" y="72">Across the jaws at X.5118 (5 px/mm), fixed jaw at the right</text>
-  <line class="datum" x1="614.61" y1="337.12" x2="644.61" y2="337.12"/>
-  <text class="datum-label" x="648.61" y="342.12">Z0 the</text>
-  <text class="datum-label" x="648.61" y="358.12">parallels' top</text>
+  <text class="datum-label" x="648.61" y="249.41">Z.0000 (B)</text>
+  <line class="datum" x1="614.61" y1="277.43" x2="644.61" y2="277.43"/>
+  <text class="datum-label" x="648.61" y="282.43">Z-.2600 (floor)</text>
+  <text class="title" x="410" y="72">Across the jaws at X.8000 (5 px/mm), fixed jaw right</text>
 </svg>

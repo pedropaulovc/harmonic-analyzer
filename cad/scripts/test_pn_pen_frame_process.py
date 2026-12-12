@@ -103,7 +103,7 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
     stop = ctx["manual"]["tap"]
     # The tap from the bottom end at the drawing's .50 from L, .155 from the
-    # front face against the fixed jaw; L on the right, the frame to -X.
+    # back face BK against the fixed jaw; L on the right, the frame to -X.
     assert stop["tool"] == 5 and stop["at"] == [-12.7, -3.937]
     assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"
 
@@ -135,6 +135,7 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
         # The .22 top rail's window wall of the withdrawn PN-01 B1.
         ("window_near_mm", 5.588, "window_near_mm"),
         ("parallel_thickness_mm", 6.35, "window reaches a parallel"),
+        ("parallel_thickness_mm", 4.6, "two inner 1 in parallels"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
         ("bar_width_min_mm", 31.5, "bar_width_min_mm"),
         ("bar_thick_max_mm", 10.0, "bar_thick_max_mm"),
@@ -273,3 +274,66 @@ def test_a_tap_stop_that_holds_is_caught(ctx, tmp_path) -> None:
     seeded = _seed(ctx, "tap", "M30", "M0")
     _post(seeded, tmp_path)
     assert "tap_stop" in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(ctx) -> None:
+    # True 6-sided squaring (Rule T22): Setup 2 skims BK first (raw flat grip),
+    # Setups 3-6 hold machined BK flat on the fixed jaw with the 1/8 in vise rod
+    # against raw Front to cut T, B, L, and R square to BK, and Setups 7-8 then
+    # clamp genuinely parallel machined faces flat.
+    by_title = {setup["title"]: setup for setup in PLAN["setups"]}
+    skim = by_title["Back face BK"]["vise_hold"]
+    assert skim["fixed_jaw_face"] == "as_bought"
+    assert skim["moving_jaw_face"] == "as_bought"
+    assert skim["moving_jaw_contact"] == "flat"
+    for title in (
+        "Top end T",
+        "Bottom end B to the height",
+        "Left face L",
+        "Right face to the width",
+    ):
+        hold = by_title[title]["vise_hold"]
+        assert hold["fixed_jaw_face"] == "machined", title
+        assert hold["moving_jaw_face"] == "as_bought", title
+        assert hold["moving_jaw_contact"] == "rod", title
+    for title in (
+        "Front face to the depth; the window",
+        "Bottom end: drill and tap the thumb-screw hole",
+    ):
+        hold = by_title[title]["vise_hold"]
+        assert hold["fixed_jaw_face"] == "machined", title
+        assert hold["moving_jaw_face"] == "machined", title
+        assert hold["moving_jaw_contact"] == "flat", title
+    # All four rod setups carry a vise rod keep-out box in cam.py.
+    for program in (
+        "pn-pen-frame-02-top-end",
+        "pn-pen-frame-03-height",
+        "pn-pen-frame-04-left-face",
+        "pn-pen-frame-05-width",
+    ):
+        boxes = [
+            box["name"]
+            for p, check, kwargs in ctx["expect"]
+            if p == program and check == "keep_out"
+            for box in kwargs["boxes"]
+        ]
+        assert "vise rod" in boxes, program
+    # Setup 3 stands lightly on a sawn end: never claims "both parallels pinned"
+    # and plumbs the raw LEFT edge to the 1-2-3 block with a .002 feeler leaf.
+    top_end = by_title["Top end T"]
+    assert "both parallels pinned" not in top_end["holding"].lower()
+    assert "1-2-3 block" in top_end["operations"][0]["instruction"]
+    assert ".002" in top_end["operations"][0]["instruction"]
+    # Hand-authored diagrams: obsolete front.svg removed; every rod setup draws
+    # the vise rod with class="part-rest" and no spurious stop-rod.
+    diag_dir = _process_plans.plan_path(STEM).parent / "diagrams"
+    assert not (diag_dir / "front.svg").exists()
+    assert (diag_dir / "back.svg").exists()
+    assert (diag_dir / "square-check.svg").exists()
+    for svg_name in ("top-end.svg", "height.svg", "left.svg", "width.svg"):
+        svg_text = (diag_dir / svg_name).read_text(encoding="utf-8")
+        assert 'class="part-rest"' in svg_text, svg_name
+        assert 'class="stop-rod"' not in svg_text, svg_name
+    # No stale pre-squaring program name in plan.toml.
+    plan_text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
+    assert "pn-pen-frame-05-back-face" not in plan_text

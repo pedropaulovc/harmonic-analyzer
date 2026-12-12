@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" width="820" height="480" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, both views to scale at 5 px/mm from the sawn blank (1.150 in = 29.21 mm long, 1.250 in = 31.75 mm wide, 3/4 in = 19.05 mm thick). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Shown on pn-pen-v-block-01-bottom-skim's fourth pass, Y-.5965 (-15.151 mm), over the blank at Z.7300 (18.542 mm, bottom_level_mm), the same place in both views; the passes along X step across the jaws. Parallels: the 6 in set's 1-1/8 in pair, 1/8 in thick (riser_height_mm 28.575, parallel_thickness_mm 3.175). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <rect class="paper" x="0" y="0" width="820" height="480"/>
+  <text class="title" x="20" y="24">pn-pen-v-block-01-bottom-skim: the bottom face B skimmed first, to scale (5 px/mm)</text>
+  <path class="clamp" d="M50 114L300 114L303 118L300 122L303 126L300 130L50 130Z"/>
+  <text class="label-on-clamp" x="175" y="126" text-anchor="middle">fixed jaw (BACK)</text>
+  <path class="clamp" d="M50 288.75L300 288.75L303 292.75L300 296.75L303 300.75L300 304.75L50 304.75Z"/>
+  <text class="label-on-clamp" x="175" y="300.75" text-anchor="middle">moving jaw</text>
+  <path class="fixture-support" d="M65 130L285 130L288 133.97L285 137.94L288 141.91L285 145.88L65 145.88Z"/>
+  <path class="fixture-support" d="M65 272.88L285 272.88L288 276.85L285 280.82L288 284.79L285 288.75L65 288.75Z"/>
+  <rect class="part-kept" x="100" y="130" width="146.05" height="158.75"/>
+  <circle class="cutter" cx="173.03" cy="205.76" r="31.75"/>
+  <text class="title" x="80" y="78">Plan, fixed jaw at the top</text>
+  <line class="datum" x1="100" y1="104" x2="100" y2="144"/>
+  <text class="datum-label" x="80" y="100" text-anchor="end">X0 Y0</text>
+  <line class="leader" x1="82" y1="98" x2="100" y2="130"/>
+  <circle class="leader-dot" cx="100" cy="130" r="2"/>
+  <line class="arrow" x1="80" y1="258" x2="265" y2="258"/>
+  <rect class="fixture-vise" x="410" y="440" width="238.75" height="14"/>
+  <rect class="clamp" x="410" y="215.27" width="40" height="224.73"/>
+  <rect class="clamp" x="608.75" y="215.27" width="40" height="224.73"/>
+  <rect class="fixture-support" x="450" y="297.12" width="15.88" height="142.88"/>
+  <rect class="fixture-support" x="592.88" y="297.12" width="15.88" height="142.88"/>
+  <rect class="part-kept" x="450" y="201.87" width="158.75" height="95.25"/>
+  <rect class="part-removed" x="450" y="201.87" width="158.75" height="2.54"/>
+  <path class="cutter" d="M564.74 196.79L564.74 77.41L560.77 80.41L556.8 77.41L552.83 80.41L548.86 77.41L544.89 80.41L540.92 77.41L536.96 80.41L532.99 77.41L529.02 80.41L525.05 77.41L521.08 80.41L517.11 77.41L513.14 80.41L509.17 77.41L505.2 80.41L501.24 77.41L501.24 196.79A31.75 7.62 0 0 0 564.74 196.79Z"/>
+  <line class="datum" x1="648.75" y1="204.41" x2="678.75" y2="204.41"/>
+  <text class="datum-label" x="682.75" y="209.41">Z{{process.bottom_level_mm:in.4dot}}, the pass</text>
+  <line class="datum" x1="648.75" y1="297.12" x2="678.75" y2="297.12"/>
+  <text class="datum-label" x="682.75" y="302.12">Z0 the</text>
+  <text class="datum-label" x="682.75" y="318.12">parallels' top</text>
+  <text class="title" x="420" y="52">Across the jaws (fixed jaw at the right)</text>
+  <text class="label" x="28" y="346">Arrowed: passes run along X, stepping across jaws.</text>
+  <text class="label" x="28" y="370">Blank flat on 1-1/8 in parallels, raw 1-1/4 edges.</text>
+  <text class="label" x="28" y="386">Skim face up to {{process.bottom_level_mm:in.4dot}} above parallels: B.</text>
+  <text class="label" x="430" y="472">1-1/8 in parallels, against each jaw</text>
+</svg>

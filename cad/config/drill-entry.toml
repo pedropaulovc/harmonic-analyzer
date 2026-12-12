@@ -113,7 +113,7 @@ condition = "side"
 mitigation = "drilled_first"
 drill = "drill-30"
 before = ["drill-43"]
-reason = "The #30 pivot bore is drilled in solid (Setup 7) before the #43 set-screw tap drill breaks into it (Setup 8)."
+reason = "The #30 pivot bore is drilled in solid (Setup 8) before the #43 set-screw tap drill breaks into it (Setup 9)."
 
 [[declared]]
 plan = "dt_cone_tip_gear_tl_cutter_bar"

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
-  <!-- Setup 9, Op 320: a section across the block through the pivot bore, at 8 px/mm. The block 21.84 deep (FRONT left, BACK right) and 18.0 high (top_face height); the #30 bore (Ø3.264 mm, 26.1 px) 10.92 from the front face, down from the top into the relief slot (3.05-18.80 from the front, 6.60 high above B). The #30 drill to scale in the bore, its point in the slot; the T-handle tap wrench schematic. The soft jaws run on below: break lines. -->
+  <!-- Setup 10, Op 340: a section across the block through the pivot bore, at 8 px/mm. The block 21.84 deep (FRONT left, BACK right) and 18.0 high (top_face height); the #30 bore (Ø3.264 mm, 26.1 px) 10.92 from the front face, down from the top into the relief slot (3.05-18.80 from the front, 6.60 high above B). The #30 drill to scale in the bore, its point in the slot; the T-handle tap wrench schematic. The soft jaws run on below: break lines. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 9, Op 320: the #30 drill turned through the pivot bore in the T-handle wrench (section at the bore, 8 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 10, Op 340: the #30 drill turned through the pivot bore in the T-handle wrench (section at the bore, 8 px/mm)</text>
   <path class="clamp" d="M170 230 L290 230 L290 380 L260 374 L230 386 L200 374 L170 380 Z"/>
   <path class="clamp" d="M464.7 230 L584.7 230 L584.7 380 L554.7 374 L524.7 386 L494.7 374 L464.7 380 Z"/>
   <text class="label-on-clamp" x="180" y="252">soft jaw</text>

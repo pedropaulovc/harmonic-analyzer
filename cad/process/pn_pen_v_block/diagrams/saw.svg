@@ -15,5 +15,5 @@
   <line class="dims" x1="598" y1="232" x2="714.84" y2="232"/>
   <text class="label" x="560" y="250">{{process.blank_x_in:.2f}}–{{process.blank_x_max_in:.2f}} in</text>
   <text class="label" x="610" y="50">saw blade</text>
-  <text class="label" x="40" y="280">File the burrs off both sawn ends and the long edges; mark one wide face TOP, one narrow face BACK.</text>
+  <text class="label" x="40" y="280">File the burrs off both sawn ends and the long edges; mark one wide face B, one narrow face BACK.</text>
 </svg>
