@@ -119,8 +119,9 @@ class Nominal:
     d_max: float  # amplitude-bar full-scale station
 
     # Output chain (summing lever -> magnifying lever -> wheel -> pen).
-    # Clamp radii use conservative component operating bounds on plain stock
-    # (not native all-machine clearance proof, #748); pen sees `wire_moment_arm`.
+    # Clamp radii use conservative component operating bounds on plain stock;
+    # minimum and built poses are CAD-gated by verify:kinematics (#748);
+    # pen sees `wire_moment_arm`.
     lever_r_min: float  # conservative minimum knife -> clamp/bottom-rod axis
     lever_r_built: float  # unchanged model pose (KNIFE_LOCAL_X - CLAMP_LOCAL_X)
     lever_r_max: float  # conservative maximum before the free hemisphere
@@ -950,8 +951,8 @@ class NominalTrial:
         instead scales every ordinate down (``ordinate_scale_for`` against the
         component's ordinate CAPACITY). Neither nominal travel nor extra
         as-made fit-up travel is credited. Above the arm at the as-built station
-        the reading falls short of the stroke by ``stroke_fill``. Component
-        bounds do not prove native operating-pose clearance (#748)."""
+        the reading falls short of the stroke by ``stroke_fill``. Both the
+        minimum and built stations are natively CAD-gated in ``verify:kinematics``."""
         nom = self.nom
         pen_per_bar = pen_gain_per_arm_mm(nom) * abs(self.f_full)  # per arm mm
         peak = self.peak_bars(x * nom.d_max)
@@ -1432,11 +1433,10 @@ def monte_carlo(
 
 
 def _minimum_pose_wire_estimate(nom: Nominal) -> dict[str, float]:
-    """An OFFLINE estimate -- not a CAD gate -- of wire 1's straight rest run
-    with the clamp at its conservative component minimum (``wire_rest_run`` at
-    ``lever_r_min``) versus the wheel's pen-side faces. Reported so the waiver
-    in error_budget.yaml is an informed one; native assembly clearance and
-    articulation at that pose remain unproven (#748)."""
+    """Offline diagnostic of wire 1's straight rest run at the conservative
+    component minimum (``wire_rest_run`` at ``lever_r_min``) versus the wheel's
+    pen-side faces. Companion to the native SolidWorks minimum-pose clearance
+    and full-stroke articulation gate in ``verify:kinematics`` (#748)."""
     hook, end = wire_rest_run(nom, nom.lever_r_min)
     gaps = sh_vn_music_wire_lever_geom.run_gaps(hook, end)
     cx, cy = sh_vn_music_wire_lever_geom.WHEEL_X, mg_wheel_bar_geom.WHEEL_BAR_Y
@@ -1455,7 +1455,7 @@ def _minimum_pose_wire_estimate(nom: Nominal) -> dict[str, float]:
         "boss_face_gap_mm": gaps["boss"],
         "drum_back_lane_gap_mm": gaps["drum_back"],
         "drum_front_lane_gap_mm": gaps["drum_front"],
-        "note": "straight rest run only; no clamp/rod/threaded-joint/frame check, no articulation -- NOT a CAD gate",
+        "note": "offline straight-run companion diagnostic; native clearance and full-stroke articulation are gated by verify:kinematics (min-pose:mg-magnifier:*)",
     }
 
 
@@ -1615,7 +1615,7 @@ def closed_form_terms(
         "pct_fs_per_input": knife_per_input,
         "worst_broad_input": worst_broad,
         "pct_fs": knife_per_input[worst_broad],
-        "note": "all 20 configured CAD stations and every scaled scored reference are statically balanced with catalog force and pose-dependent physical moment arms; knife stall uses each case's conservative sum of spring-force magnitudes (reported beside the smaller resolved vertical load) over the explicitly neutral small-signal transfer; rest/preload only -- no gravity, writing friction, dynamics, or full-crank sweep; match the channel set, zero by sliding the gooseneck, verify measured force curves, and retain the #748 minimum-magnifier-pose limitation",
+        "note": "all 20 configured CAD stations and every scaled scored reference are statically balanced with catalog force and pose-dependent physical moment arms; knife stall uses each case's conservative sum of spring-force magnitudes (reported beside the smaller resolved vertical load) over the explicitly neutral small-signal transfer; rest/preload only -- no gravity, writing friction, dynamics, or full-crank sweep; match the channel set, zero by sliding the gooseneck, and verify measured force curves",
     }
     # Lost motion on load reversal: the strap's diametral clearance shifts the
     # rod by c when the ordinate changes sign (DC for a fixed-sign station).
@@ -1736,7 +1736,7 @@ def closed_form_terms(
     # Conservative component operating capacity: summed full-scale bars whose
     # k=0 peak fills half-stroke at min magnification (larger inputs scale down).
     # Gain uses wire moment arm, not clamp station radius; no credit for nominal
-    # or fit-up travel, and bounds do not prove native assembly clearance (#748).
+    # or fit-up travel. Both minimum and built poses are CAD-gated (#748).
     gain_min = pen_gain(nom, nom.lever_r_min)
     magnifier = {
         "lever_radius_min_mm": nom.lever_r_min,
@@ -1756,15 +1756,19 @@ def closed_form_terms(
         / (gain_min * abs(trial.f_full))
         * nom.d_max,
         "per_input": {n: asdict(setups[n]) for n in scored},
-        # Only the built station is CAD-gated; the conservative minimum
-        # component station is not native clearance/articulation proof.
+        # Both lever_r_min (verify:kinematics min-pose:mg-magnifier:*) and
+        # lever_r_built (build_mg_magnifier_assembly + chain:mg-magnifier:*)
+        # are natively CAD-gated; any input outside [lever_r_min, lever_r_built]
+        # is ungated and fails budget_closes.
         "inputs_at_ungated_pose": [
-            n for n in scored if setups[n].lever_r < nom.lever_r_built
+            n
+            for n in scored
+            if setups[n].lever_r < nom.lever_r_min - 1e-9
+            or setups[n].lever_r > nom.lever_r_built + 1e-9
         ],
-        "minimum_pose_cad_gated": False,  # build_mg_magnifier_assembly builds the
-        # built pose only; native operating-pose proof remains #748
+        "minimum_pose_cad_gated": True,  # verify:kinematics gates r_min over full +-stroke (#748)
         "minimum_pose_wire_estimate": _minimum_pose_wire_estimate(nom),
-        "note": "capacity = full-scale bars whose k=0 peak fills the half-stroke at the conservative component operating minimum (operating_clamp_radius_band); nominal model travel and extra as-made fit-up travel receive no capacity credit; lever radii are clamp/bottom-rod-axis stations, gain runs on the wire moment arm (hook_offset_x, wire lean); only the built station is CAD-gated, component bounds and offline wire estimates do not prove native assembly clearance or articulation (#748, reserved.readout.waive_minimum_pose)",
+        "note": "capacity = full-scale bars whose k=0 peak fills the half-stroke at the conservative component operating minimum (operating_clamp_radius_band); nominal model travel and extra as-made fit-up travel receive no capacity credit; lever radii are clamp/bottom-rod-axis stations, gain runs on the wire moment arm (hook_offset_x, wire lean); minimum and built stations are natively CAD-gated in verify:kinematics (#748)",
     }
     return {
         "knife": knife,
@@ -1953,9 +1957,6 @@ def build_report(budget: dict[str, Any] | None = None) -> dict[str, Any]:
         "reserved_allowance": {
             k: float(v["allowance_pct"]) for k, v in budget["reserved"].items()
         },
-        "minimum_pose_waived": bool(
-            budget["reserved"]["readout"].get("waive_minimum_pose", False)
-        ),
     }
     r["closure"] = closure(r, budget)
     return r
@@ -2162,7 +2163,6 @@ def budget_closes(r: dict[str, Any]) -> list[str]:
     for k in ("nominal_residual_mae", "readout", "timebase", "knife"):
         if cl[k] > allow[k]:
             bad.append(f"{k} {cl[k]:.3f} > allowance {allow[k]}")
-    # The remaining waiver suppresses the tracked minimum-pose defect.
     knife = r["closed_form"]["knife"]
     for name in knife["unbalanced_cases"]:
         case = knife["load_cases"][name]
@@ -2173,21 +2173,20 @@ def budget_closes(r: dict[str, Any]) -> list[str]:
             f"catalog counter moment {lo:.2f}..{hi:.2f} N mm; "
             "no catalog-valid counter setting"
         )
-    # TODO(#748): CAD-gate the magnifier's minimum pose.
     mag = r["closed_form"]["mg-magnifier"]
-    if (
-        mag["inputs_at_ungated_pose"]
-        and not mag["minimum_pose_cad_gated"]
-        and not r["minimum_pose_waived"]
-    ):
+    if not mag["minimum_pose_cad_gated"]:
         bad.append(
-            "magnifier minimum pose is not CAD-gated; conservative component bounds "
-            "do not prove clearance/articulation for "
+            "magnifier minimum pose is not CAD-gated; verify:kinematics must gate "
+            f"the {mag['lever_radius_min_mm']:.3f} mm operating minimum"
+        )
+    elif mag["inputs_at_ungated_pose"]:
+        bad.append(
+            "magnifier input outside the CAD-gated operating band "
+            f"[{mag['lever_radius_min_mm']:.3f}, {mag['lever_radius_built_mm']:.1f}] mm: "
             + ", ".join(
                 f"{n} (clamp {mag['per_input'][n]['lever_r']:.2f} mm from the knife)"
                 for n in mag["inputs_at_ungated_pose"]
             )
-            + f"; only the as-built {mag['lever_radius_built_mm']:.0f} mm station is gated"
         )
     if cl["total_mae"] > r["benchmark"]["mae_fs_pct"]:
         bad.append(
@@ -2425,27 +2424,25 @@ the component-only upper bound is {mag["lever_radius_max_mm"]:.3f} mm
 A sparse
 or small input with $P < {p_min_full:.2f}$ therefore cannot fill the stroke:
 its $k=0$ reading is $r_0 = {mag["pen_mm_per_full_scale_bar_at_built"]:.2f}\\,P$ mm
-and every reading error in step 3 is $15/r_0$ times larger; scale such an
+and every reading error in step 3 is ${cf["readout"]["pen_half_stroke_mm"]:.0f}/r_0$ times larger; scale such an
 input UP (multiply every ordinate by a constant, up to the capacity) before
 setting the bars -- step 3 removes it like any $f$.
 
-**Component bounds are not native clearance proof.** These stations come from
+**Operating-band stations and shop fit-up.** These stations come from
 `mg_magnifying_lever_geom.operating_clamp_radius_band()`, not the nominal model
 travel helper. The full one-sided clamp envelope from the actual bottom-rod/tap
 axis must remain inside finished stock and on cylindrical plain rod: clear of
 the earliest accepted thread root/runout, bracket near face and free hemisphere.
-Do not assume a centred half-depth envelope. Before setting the clamp, the fitter
-must verify the as-made sliding bore clearance, actual runout/thread boundary,
-bracket clearance and that the complete bore stays beyond the free hemisphere.
-Inspect both faces with the clamp loose, then secure it without binding or
-entering runout. As-made fit-up may admit more travel, but this procedure and the
+Do not assume a centred half-depth envelope. Both the conservative minimum pose
+({mag["lever_radius_min_mm"]:.3f} mm) and the as-built pose
+({mag["lever_radius_built_mm"]:.0f} mm) are natively CAD-gated in
+`verify:kinematics` for solid clearance and full bidirectional stroke
+articulation. Before setting the clamp on hardware, the fitter still verifies
+the as-made sliding bore clearance, actual runout/thread boundary, bracket
+clearance and that the complete bore stays beyond the free hemisphere. Inspect
+both faces with the clamp loose, then secure it without binding or entering
+runout. As-made fit-up may admit more travel, but this procedure and the
 published capacity do not credit it.
-
-Only the built pose is CAD-gated. Inputs below the built station still need
-native assembly clearance and full-stroke articulation proof, including the
-clamp, bottom rod, threaded bracket and wire. An offline straight-wire gap or
-component interval check cannot supply that proof: the minimum-pose waiver
-remains open (error_budget.yaml `waive_minimum_pose`, #748).
 
 $P(f)$ for 20 bars set at $f$ (from the table; check your arithmetic against it):
 
@@ -2541,28 +2538,6 @@ def _main() -> int:
             f"{r['closure']['nominal_residual_mae_fixture_common']:.3f} % MAE, "
             "not credited (delegated ruling 2026-11-17, #2361)"
         )
-        mag = r["closed_form"]["mg-magnifier"]
-        # TODO(#748): CAD-gate the magnifier's minimum pose, then drop this
-        # waiver.
-        if mag["inputs_at_ungated_pose"] and r["minimum_pose_waived"]:
-            est = mag["minimum_pose_wire_estimate"]
-            print(
-                "WAIVED: the magnifier's conservative component minimum (clamp at "
-                f"{mag['lever_radius_min_mm']:.3f} mm from the knife, wire arm "
-                f"{mag['wire_arm_min_mm']:.1f}) is not CAD-gated; it bounds the "
-                "poses scoring "
-                + ", ".join(
-                    f"{n} ({mag['per_input'][n]['lever_r']:.2f} mm)"
-                    for n in mag["inputs_at_ungated_pose"]
-                )
-                + " "
-                f"(offline straight-wire estimate: hook x {est['hook_x_mm']:.0f}; "
-                "wire surface gaps to the wheel's pen-side faces: rim "
-                f"{est['rim_face_gap_mm']:.2f}, spokes "
-                f"{est['spoke_face_gap_mm']:.2f}, boss "
-                f"{est['boss_face_gap_mm']:.2f} mm) -- component bounds and wire gaps "
-                "are not native clearance proof; closure is conditional on #748"
-            )
         print("\nBUDGET:", "closes" if not bad else "; ".join(bad))
     return 0 if not budget_closes(r) else 1
 

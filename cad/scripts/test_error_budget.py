@@ -474,8 +474,9 @@ def test_readout_procedure_publishes_operating_bounds_and_capacity(report, nom):
     assert "actual runout/thread boundary" in procedure
     assert "complete bore stays beyond the free hemisphere" in procedure
     assert "As-made fit-up may admit more travel" in procedure
-    assert "not native clearance proof" in procedure
-    assert "waive_minimum_pose" in procedure and "#748" in procedure
+    assert "natively CAD-gated in\n`verify:kinematics`" in procedure
+    assert "waive_minimum_pose" not in procedure
+    assert f"${report['closed_form']['readout']['pen_half_stroke_mm']:.0f}/r_0$" in procedure
 
 
 def test_readout_stick_reading_carries_the_registration_offset(report, nom):
@@ -925,31 +926,37 @@ def test_cam_shaft_axis_is_fixed_by_the_frame_not_the_part(nom):
     assert (longer.axis_dx, longer.axis_dy) == (nom.axis_dx, nom.axis_dy)
 
 
-def test_ungated_minimum_pose_fails_unless_waived(budget, report, nom):
-    """Every broad input is scored at or just above the conservative component
-    minimum, which build_mg_magnifier_assembly never builds; only the built
-    station is gated: the report names those
-    inputs with their stations, the gate fails on them unless the yaml records
-    the waiver (#748), and the offline wire estimate that rides the waiver
-    reproduces sh_vn_music_wire_lever_geom's own numbers at the as-built pose."""
+def test_minimum_pose_is_cad_gated_without_waiver(budget, report, nom):
+    """#748: both the conservative minimum pose and the built pose are natively
+    CAD-gated in verify:kinematics, so error_budget.yaml carries no waiver,
+    budget_closes passes without one, and ungated poses still fail unconditionally."""
+    import copy
     import sh_vn_music_wire_lever_geom
 
+    assert "waive_minimum_pose" not in budget["reserved"]["readout"]
+    assert "minimum_pose_waived" not in report
+
     mag = report["closed_form"]["mg-magnifier"]
-    assert mag["minimum_pose_cad_gated"] is False
+    assert mag["minimum_pose_cad_gated"] is True
+    assert mag["inputs_at_ungated_pose"] == []
     broad = [n for n in budget["reference_inputs"] if n != "pair_1_20"]
-    assert mag["inputs_at_ungated_pose"] == broad
     for name in broad:
-        assert mag["per_input"][name]["lever_r"] < nom.lever_r_built
+        assert nom.lever_r_min - 1e-9 <= mag["per_input"][name]["lever_r"] < nom.lever_r_built
     assert mag["per_input"]["pair_1_20"]["lever_r"] == nom.lever_r_built
-    strict = negative(budget, readout={"waive_minimum_pose": False})
-    bad = eb.budget_closes(eb.build_report(strict))
-    gate = [b for b in bad if b.startswith("magnifier minimum pose is not CAD-gated")]
-    assert len(gate) == 1, bad
-    for name in broad:
-        assert (
-            f"{name} (clamp {mag['per_input'][name]['lever_r']:.2f} mm from the knife)"
-            in gate[0]
-        )
+    assert eb.budget_closes(report) == []
+
+    # Negative controls: turning off the CAD-gate flag or placing an input
+    # outside [lever_r_min, lever_r_built] must fail budget_closes with no waiver.
+    ungated_flag = copy.deepcopy(report)
+    ungated_flag["closed_form"]["mg-magnifier"]["minimum_pose_cad_gated"] = False
+    bad_flag = eb.budget_closes(ungated_flag)
+    assert any(b.startswith("magnifier minimum pose is not CAD-gated") for b in bad_flag), bad_flag
+
+    out_of_band = copy.deepcopy(report)
+    out_of_band["closed_form"]["mg-magnifier"]["inputs_at_ungated_pose"] = ["all_ones"]
+    bad_band = eb.budget_closes(out_of_band)
+    assert any("outside the CAD-gated operating band" in b for b in bad_band), bad_band
+
     built = eb._minimum_pose_wire_estimate(
         dataclasses.replace(nom, lever_r_min=nom.lever_r_built)
     )

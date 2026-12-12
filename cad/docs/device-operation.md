@@ -106,7 +106,7 @@ Full procedure with the numbers: `READOUT.md` in the release bundle (or
 
 | step | what | why | provenance |
 |---|---|---|---|
-| 0 | **choose the ordinate scale** from the current release's `READOUT.md`: its capacity uses the conservative **component operating minimum**, not nominal model travel or extra travel admitted by as-made inspection. Keep $P(f)=\sum_i t_i(1+\kappa_i)$ no greater than the generated capacity rounded **down** to two decimals, with each $t_i$ read at the scaled station before division by $f$. Solve a broader input's scale from the table, not by proportion (idle bars retain a fixed read ordinate), then use the clamp-station table to fill the stroke, **no farther than the built 165 mm**. A sparse input may need scaling up within capacity and bar travel; otherwise reading errors grow by $25/r_0$. | the full one-sided clamp envelope must remain on cylindrical plain stock, clear of runout/thread, bracket and the free hemisphere. Check the as-made sliding bore and fit-up as described below; only the built pose is CAD-gated (#748). | book p. 99 ("scaled by adjusting the magnifying lever"); `error_budget.py` derives capacity from `operating_clamp_radius_band()`, not historical collar dimensions; [#748](https://github.com/pedropaulovc/harmonic-analyzer/issues/748) |
+| 0 | **choose the ordinate scale** from the current release's `READOUT.md`: its capacity uses the conservative **component operating minimum**, not nominal model travel or extra travel admitted by as-made inspection. Keep $P(f)=\sum_i t_i(1+\kappa_i)$ no greater than the generated capacity rounded **down** to two decimals, with each $t_i$ read at the scaled station before division by $f$. Solve a broader input's scale from the table, not by proportion (idle bars retain a fixed read ordinate), then use the clamp-station table to fill the stroke, **no farther than the built 165 mm**. A sparse input may need scaling up within capacity and bar travel; otherwise reading errors grow by $25/r_0$. | the full one-sided clamp envelope must remain on cylindrical plain stock, clear of runout/thread, bracket and the free hemisphere. Both the conservative minimum and built poses are natively CAD-gated in `verify:kinematics` (#748); check the as-made sliding bore and fit-up as described below. | book p. 99 ("scaled by adjusting the magnifying lever"); `error_budget.py` derives capacity from `operating_clamp_radius_band()`, not historical collar dimensions; [#748](https://github.com/pedropaulovc/harmonic-analyzer/issues/748) |
 | 1 | set bar $i$ to the linear station $f\,x_i \cdot 88$ mm; **record the ordinate it reads** from the station table, divided by $f$ so steps 3-4 use the function's own units | a bar at zero still moves (≈ 0.028 of full scale: the null lies behind the pivot); the ordinate-per-mm slope changes by +4.1 % across the range | Michelson's unevenly-stamped stick (book p. 34); here a linear stick + table |
 | 2 | crank in one direction; read the pen height $r_k$ (mm) off the trace's own mean line at $\theta_k$, i.e. after $2k$ turns with the crank arm pointing straight down (the saved pose), judged by eye; a digital angle gauge on the arm may be used if needed (owner ruling 2026-11-20, #2385) | the coefficients are the ordinates at those divisions | 1898 p. 10; book p. 8 |
 | 3 | **normalise**: $s = r_0 / (S + C_2)$ with $S = \sum x^{read}_i$, $C_2 = \sum x^{read}_i \kappa_i$; then $O'_k = r_k / s$ | the pen scale is unknown; the $k = 0$ reading is the greatest term and fixes it | 1898 pp. 10-11 (`obs.` $n = 0$ ≡ 100); book p. 99 |
@@ -138,16 +138,17 @@ $K_{\min}-D_{\max}/2-17=193.115$ mm. The shortest rod, thickest neck and
 greatest projection act together at this upper bound. These are component
 interval bounds, **not a native all-machine clearance or articulation proof**.
 
-Before setting the clamp, verify the **as-made sliding bore clearance** against
-the drawing's fit requirement. With the clamp loose, inspect both bore ends:
+Before setting the clamp on hardware, verify the **as-made sliding bore clearance**
+against the drawing's fit requirement. With the clamp loose, inspect both bore ends:
 the entire bore must clear the actual thread and runout, the bracket near face,
 and the free hemisphere. Check that the actual tap axis and block faces leave
 the required directional envelope inside finished stock. Secure the clamp and
 verify that it does not bind or enter runout. Then check the complete assembly
 through the required stroke in both directions, including clamp, bottom rod,
-threaded bracket and wire clearance. Offline intervals or straight-wire gaps
-do not replace that native/physical operating-pose evidence: **#748 remains
-open** and the minimum-pose budget waiver remains necessary.
+threaded bracket and wire clearance. Both the conservative minimum pose and the
+as-built pose are natively CAD-gated in `verify:kinematics` (solid clearance
+and full bidirectional stroke articulation, #748); the bench check confirms the
+actual machined parts match.
 
 The nominal `clamp_radius_band(block_depth)` helper is for model visualization
 and export, not published capacity. Inspection of a particular assembly may
@@ -207,8 +208,9 @@ change is how much the operator has to give up to fit the pen: published
 capacity keeps the complete directional clamp envelope on cylindrical plain
 body, clear of thread runout and the free hemisphere. A broad function needs
 the reduced scale solved in the current `READOUT.md`; fixed errors grow by the
-inverse scale. Use the current report to rank those terms. The conservative
-component limits do not close the native minimum-pose gate (#748).
+inverse scale. Use the current report to rank those terms. Both the conservative
+minimum pose and the as-built pose are natively CAD-gated in `verify:kinematics`
+(#748).
 
 ## For the impatient builder
 
