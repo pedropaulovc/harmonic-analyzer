@@ -78,18 +78,17 @@ reserved:
     # (delegated ruling 2026-11-17, #2361 option 1; owner review on #2144).
     fixture_common_cam_phase_deg: 0.47
   readout:                         # ordinate reading at the pen. The stroke is the CAD's
-                                   # output.yaml pen_trace_half_mm (15, verify:kinematics), NOT set here
+                                   # output.yaml pen_trace_half_mm (25, verify:kinematics), NOT set here
     reading_uncertainty_mm: 0.075  # half a 0.15 mm technical-pen line, read against the grid
     # error_budget.py fits every reference input to the output chain (loaded
     # spring coupling, wire ratio and the conservative COMPONENT operating
     # band from mg_magnifying_lever_geom.operating_clamp_radius_band()).
-    # Current knife-to-clamp/bottom-rod-axis bounds are 83.920 / 165 / 193.115 mm.
     # Fitted projection sets the rod position: free tip K=C-N/2-P+L, C=55 mm.
     # Credit the FULL derived 17 mm body bound from the actual interior tap axis,
     # never +/-8.5 mm centring. R_min=max(C-Nmin/2-Pmin+Tmax,C+Nmax/2)+17.
     # Rod length cancels from that runout stop. At the free end use the shortest
     # rod, thickest neck and largest projection together:
-    # R_max=Kmin-ROD_DIA_MAX/2-17=193.115 mm. Built 165 mm is unchanged.
+    # R_max=Kmin-ROD_DIA_MAX/2-17. Built 165 mm is unchanged.
     # clamp_radius_band(block_depth) is nominal MODEL travel, not capacity.
     # As-made inspection may admit more travel; published capacity credits none.
     # The pen sees the WIRE MOMENT ARM (error_budget.wire_moment_arm), not the
@@ -98,19 +97,12 @@ reserved:
     # When the arm needed for full stroke is below the conservative minimum,
     # scale ordinates down using the table-derived capacity. Above the arm at
     # the built station, keep that station and score the stroke shortfall.
-    # Only the as-built pose is CAD-gated (build_mg_magnifier_assembly): no
-    # clearance or articulation gate exercises the clamp, vertical rod and
-    # wire anywhere else, yet every broad input is scored with the clamp at or
-    # just above the conservative MINIMUM component station. These component
-    # intervals are not native all-machine clearance/articulation proof. That
-    # is an OPEN DESIGN ITEM (#748), not a budget assumption: check:budget fails
-    # unless waived here, and closure stays conditional on that pose being
-    # buildable. The fitter must verify as-made sliding bore clearance and that
+    # Both the as-built pose (build_mg_magnifier_assembly + verify:kinematics
+    # live chain) and the conservative minimum operating pose (verify:kinematics
+    # min-pose:mg-magnifier:*, full bidirectional +/-pen_trace_half_mm stroke
+    # interference + WIRE-1 articulation) are natively CAD-gated in SolidWorks
+    # (#748). The fitter still verifies as-made sliding bore clearance and that
     # the entire bore clears runout/thread, bracket and the free hemisphere.
-    # The report's straight-wire surface-gap estimate is offline only: it is
-    # not proof of the clamp, rod, threaded bracket or full operating stroke.
-    # TODO(#748): CAD-gate the magnifier's minimum pose, then drop this waiver.
-    waive_minimum_pose: true
     allowance_pct: 0.30            # scored as the MAE the benchmark uses: every coefficient
                                    # carries its own read AND the k=0 normaliser's read (scaled
                                    # by the physical r_k/r_0), uniform +/-reading each, averaged
