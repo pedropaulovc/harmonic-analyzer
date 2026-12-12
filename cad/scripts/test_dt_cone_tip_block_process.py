@@ -311,6 +311,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("saw_drive_torque_max_nm", 44.2, "saw_drive_torque_max_nm"),
         ("lying_grip_mm", 8.0, "lying_grip_mm"),
         ("east_grip_mm", 6.8453, "east_grip_mm"),
+        ("vise_rod_dia_mm", 7.0, "vise_rod_dia_mm"),
+        ("vise_bar_inset_mm", -50.6984, "vise_bar_inset_mm"),
         ("tap_stack_max_mm", 261.62, "tap_stack_max_mm"),
         ("adjuster_wrench_reach_max_mm", 200.0, "adjuster_wrench_reach_max_mm"),
         ("vise_slit_inset_mm", -120.0, "vise_slit_inset_mm"),
@@ -321,6 +323,46 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
     plan["parameters"][key] = value
     with pytest.raises(ValueError, match=detail):
         _context(plan)
+
+
+def test_squaring_order_and_vise_rod_keeps_faces_orthogonal(context) -> None:
+    """Rule T22: Setup 2 skims TOP perpendicular to as-bought N with a 1/8 in
+    vise rod on raw S, Setup 3 puts machined TOP on the fixed jaw with the
+    vise rod on raw SEAT to cut S parallel to N, and Setup 4 grips parallel
+    N/S flat while plumbing machined TOP square to the jaw tops."""
+    names = [name for name, _ops in RECIPE.PROGRAMS]
+    assert names[:4] == [
+        "dt-cone-tip-block-01-top",
+        "dt-cone-tip-block-02-depth",
+        "dt-cone-tip-block-03-east",
+        "dt-cone-tip-block-04-seat",
+    ]
+    s2, s3, s4 = PLAN["setups"][1], PLAN["setups"][2], PLAN["setups"][3]
+    assert s2["vise_hold"]["fixed_jaw_face"] == "as_bought"
+    assert s2["vise_hold"]["moving_jaw_contact"] == "rod"
+    assert s3["vise_hold"]["fixed_jaw_face"] == "machined"
+    assert s3["vise_hold"]["moving_jaw_contact"] == "rod"
+    assert s4["vise_hold"]["moving_jaw_contact"] == "flat"
+    assert {"square", "feelers"} <= set(s4["uses"])
+    assert "tap it down onto both parallels" not in s4["holding"].lower()
+    assert "plumb" in s4["holding"].lower()
+
+    rod_dia = PLAN["parameters"]["vise_rod_dia_mm"]
+    for prog, across in (
+        ("dt-cone-tip-block-01-top", PLAN["parameters"]["bar_thickness_max_mm"]),
+        ("dt-cone-tip-block-02-depth", PLAN["parameters"]["seat_raw_max_mm"]),
+    ):
+        boxes = next(
+            kwargs["boxes"]
+            for p_name, check, kwargs in context["expect"]
+            if p_name == prog and check == "keep_out"
+        )
+        by_name = {b["name"]: b for b in boxes}
+        assert "vise rod" in by_name, prog
+        assert by_name["vise rod"]["y"][0] == pytest.approx(-across - rod_dia)
+        assert by_name["moving jaw"]["y"][0] == pytest.approx(
+            -across - rod_dia - RECIPE.JAW_DEPTH_MM
+        )
 
 
 def _seed(ctx: dict, key: str, pick, change) -> dict:

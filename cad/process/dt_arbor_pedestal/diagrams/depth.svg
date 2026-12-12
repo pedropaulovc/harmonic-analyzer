@@ -1,37 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the RIGHT end (the seat end, X0): +Y (the fixed jaw, W) right, +X out of the page. The same 1-1/4 in parallels (riser_height_mm 31.75). The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-02-depth's first level Z 30.607, pass Y -11.932 (wholly over the blank), running +X toward you (NC line 33); drawn short to a break. -->
+  <!-- 4 px/mm. Across the jaws seen from the RIGHT end (the seat end, X0): +Y (the fixed jaw, W) right, +X out of the page. Three 1-1/4 in parallels (riser_height_mm 31.75): two under F (x=203.40..216.10, x=292.30..305.00), third against moving jaw (x=190.70..203.40) carrying the 1/8 in vise rod (r=6.35, cx=197.05, cy=241.65) against raw E. Blank across jaws 25.4 (101.6 px, x=203.40..305.00). The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-01-depth's first level Z 30.607 (Z 1.2050), pass Y -9.495 (Y -.3738, cx=267.02), running +X toward you; drawn short to a break. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3 (dt-arbor-pedestal-02-depth), 4 px/mm: face the top down; it becomes the near end N</text>
-  <rect class="fixture-vise" x="127.25" y="375" width="245.5" height="14"/>
-  <rect class="clamp" x="147.25" y="195.22" width="55" height="179.78"/>
-  <rect class="clamp" x="297.75" y="195.22" width="55" height="179.78"/>
-  <rect class="fixture-support" x="202.25" y="248" width="12.7" height="127"/>
-  <rect class="fixture-support" x="285.05" y="248" width="12.7" height="127"/>
-  <text class="label-on-clamp" x="174.75" y="365" text-anchor="middle">moving</text>
-  <text class="label-on-clamp" x="325.25" y="365" text-anchor="middle">fixed</text>
-  <rect class="part-arriving" x="202.25" y="121" width="95.5" height="127"/>
-  <rect class="part-kept" x="202.25" y="130.14" width="95.5" height="117.86"/>
-  <rect class="part-removed" x="202.25" y="121" width="95.5" height="9.14"/>
-  <line class="active-face" x1="202.25" y1="130.14" x2="297.75" y2="130.14"/>
-  <path class="cutter" d="M275.42 119.48L275.42 36.35L268.16 33.35L260.91 36.35L253.65 33.35L246.39 36.35L239.14 33.35L231.88 36.35L224.62 36.35L224.62 119.48A25.4 6.1 0 0 0 275.42 119.48Z"/>
-  <line class="hidden" x1="132.25" y1="195.22" x2="367.75" y2="195.22"/>
-  <text class="label" x="417.75" y="199.22">jaw tops</text>
-  <line class="leader" x1="470" y1="93.79" x2="289.75" y2="130.14"/>
-  <circle class="leader-dot" cx="289.75" cy="130.14" r="2"/>
-  <text class="label" x="474" y="97.79">N: Z {{process.depth_top_mm:in.4dot}}: the depth plus {{process.far_face_stock_mm:in.3dot}} on F</text>
+  <text class="title" x="20" y="22">Setup 2 (dt-arbor-pedestal-01-depth), 4 px/mm: face near end N, W fixed + 1/8 in vise rod</text>
+  <rect class="fixture-vise" x="115.7" y="375" width="264.3" height="14"/>
+  <rect class="clamp" x="135.7" y="195.22" width="55" height="179.78"/>
+  <rect class="clamp" x="305" y="195.22" width="55" height="179.78"/>
+  <rect class="fixture-support" x="190.7" y="248" width="12.7" height="127"/>
+  <rect class="fixture-support" x="203.4" y="248" width="12.7" height="127"/>
+  <rect class="fixture-support" x="292.3" y="248" width="12.7" height="127"/>
+  <text class="label-on-clamp" x="163.2" y="365" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="332.5" y="365" text-anchor="middle">fixed</text>
+  <rect class="part-arriving" x="203.4" y="121" width="101.6" height="127"/>
+  <rect class="part-kept" x="203.4" y="130.14" width="101.6" height="117.86"/>
+  <rect class="part-removed" x="203.4" y="121" width="101.6" height="9.14"/>
+  <line class="active-face" x1="203.4" y1="130.14" x2="305" y2="130.14"/>
+  <circle class="part-rest" cx="197.05" cy="241.65" r="6.35"/>
+  <path class="cutter" d="M292.42 119.47L292.42 36.35L285.16 33.35L277.91 36.35L270.65 33.35L263.39 36.35L256.14 33.35L248.88 36.35L241.62 36.35L241.62 119.47A25.4 6.1 0 0 0 292.42 119.47Z"/>
+  <line class="hidden" x1="120.7" y1="195.22" x2="375" y2="195.22"/>
+  <text class="label" x="400" y="199.22">jaw tops</text>
+  <line class="leader" x1="450" y1="93.79" x2="297" y2="130.14"/>
+  <circle class="leader-dot" cx="297" cy="130.14" r="2"/>
+  <text class="label" x="454" y="97.79">N: Z {{process.depth_top_mm:in.4dot}}: depth plus {{process.far_face_stock_mm:in.3dot}} on F</text>
   <text class="label" x="20" y="64">1/2 in end mill, level 1</text>
-  <text class="label" x="20" y="80">(Z 1.2050), pass Y -.4698:</text>
+  <text class="label" x="20" y="80">(Z 1.2050), pass Y -.3738:</text>
   <text class="label" x="20" y="96">+X, toward you</text>
-  <line class="leader" x1="150" y1="102" x2="226" y2="106.35"/>
-  <circle class="leader-dot" cx="226" cy="106.35" r="2"/>
-  <text class="label" x="250" y="236" text-anchor="middle">F down</text>
-  <text class="label" x="291.75" y="170.14" text-anchor="end">W</text>
-  <text class="label" x="208.25" y="170.14">E</text>
-  <circle class="datum" cx="297.75" cy="248" r="3.5"/>
-  <text class="datum-label" x="357.75" y="266">Y0 the fixed jaw (W); Z0 the parallels' top (F)</text>
-  <line class="leader" x1="436" y1="300" x2="291" y2="310"/>
-  <circle class="leader-dot" cx="291" cy="310" r="2"/>
-  <text class="label" x="440" y="304">the same 1-1/4 in parallels</text>
+  <line class="leader" x1="168" y1="98" x2="243" y2="106.35"/>
+  <circle class="leader-dot" cx="243" cy="106.35" r="2"/>
+  <text class="label" x="20" y="156">1/8 in vise rod on</text>
+  <text class="label" x="20" y="172">3rd parallel (raw E)</text>
+  <line class="leader" x1="120" y1="176" x2="197.05" y2="241.65"/>
+  <circle class="leader-dot" cx="197.05" cy="241.65" r="2"/>
+  <text class="label" x="254.2" y="236" text-anchor="middle">F down</text>
+  <text class="label" x="299" y="170.14" text-anchor="end">W</text>
+  <text class="label" x="209.4" y="170.14">raw E</text>
+  <circle class="datum" cx="305" cy="248" r="3.5"/>
+  <text class="datum-label" x="366" y="266">Y0 the fixed jaw (W); Z0 the parallels' top (F)</text>
+  <line class="leader" x1="436" y1="300" x2="298" y2="310"/>
+  <circle class="leader-dot" cx="298" cy="310" r="2"/>
+  <text class="label" x="440" y="304">three 1-1/4 in parallels (two under F, one for rod)</text>
   <text class="label" x="440" y="340">Looking along the jaws from the right end:</text>
   <text class="label" x="440" y="356">X0 the blank's right end (the seat end).</text>
 </svg>

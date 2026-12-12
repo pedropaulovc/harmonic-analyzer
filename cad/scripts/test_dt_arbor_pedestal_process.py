@@ -139,6 +139,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("hold_spot_dia_mm", 4.7, "not under its drill"),
         ("tap_reach_max_mm", 15.5, "tap_reach_max_mm"),
         ("step_grip_mm", 11.0, "step_grip_mm"),
+        ("vise_rod_dia_mm", 14.0, "vise_rod_dia_mm"),
         ("far_face_stock_mm", 0.5, "depth_top_mm"),
         ("vise_foot_inset_mm", -60.0, "vise_foot_inset_mm"),
         ("vise_step_inset_mm", -50.1269, "vise_step_inset_mm"),
@@ -178,12 +179,12 @@ def _jaw() -> float:
 
 
 def test_the_rigidity_holds_are_the_plans(ctx) -> None:
-    # Owner ruling 2026-11-29 (traveler rule T9): Setup 4 on the vise bed
-    # (owner ruling 2026-12-10: the 6 in set's parallels only), Setup 6 on
-    # the 1/2 in, each cut at most 1 in above the jaw tops; Setup 8's strap
-    # on the shop-made pad, which the outline's cutter keeps off.
+    # Owner ruling 2026-11-29 (traveler rule T9): Setups 4 and 6 both stand
+    # on the 6 in set's 1/2 in parallels (bridging the PM-6 vise's central
+    # leadscrew channel), each cut at most 1 in above the jaw tops; Setup 8's
+    # strap on the shop-made pad, which the outline's cutter keeps off.
     params = PLAN["parameters"]
-    assert params["seat_parallel_height_mm"] == 0
+    assert params["seat_parallel_height_mm"] == pytest.approx(0.5 * 25.4)
     assert params["parallel_height_mm"] == pytest.approx(0.5 * 25.4)
     assert params["seat_proud_max_mm"] <= 25.4
     assert params["top_proud_mm"] <= 25.4
@@ -207,17 +208,57 @@ def test_the_rigidity_holds_are_the_plans(ctx) -> None:
     assert all(box["z_top"] > 0 for box in pad_boxes)
 
 
-def test_the_seat_on_the_lowest_parallels_is_refused() -> None:
-    # The 6 in set's lowest pair, 1/2 in, stands the faced seat over 1 in
-    # above the jaw tops: Setup 4 stands on the vise bed instead.
+def test_the_seat_on_taller_parallels_is_refused() -> None:
+    # The next pair up in the 6 in set, 5/8 in, stands the faced seat over
+    # 1 in above the jaw tops: Setup 4 stays on the 1/2 in pair.
     plan = copy.deepcopy(PLAN)
     params = plan["parameters"]
-    rise = 12.7 - params["seat_parallel_height_mm"]
-    params["seat_parallel_height_mm"] = 12.7
-    params["seat_grip_mm"] = _jaw() - 12.7
+    rise = 15.875 - params["seat_parallel_height_mm"]
+    params["seat_parallel_height_mm"] = 15.875
+    params["seat_grip_mm"] = _jaw() - 15.875
     params["seat_proud_max_mm"] += rise
     with pytest.raises(ValueError, match="above the jaw tops, over"):
         _context(plan)
+
+
+def test_squaring_order_and_vise_rod_keeps_faces_orthogonal(ctx) -> None:
+    """Rule T22: Setup 2 faces near end N perpendicular to as-bought W with a
+    1/8 in vise rod on raw E; Setup 3 puts machined N on the fixed jaw with
+    the vise rod on raw F to cut E parallel to W; Setup 4 grips parallel W/E
+    flat on 1/2 in parallels (bridging the leadscrew slot) and plumbs N
+    square to the fixed-jaw top."""
+    names = [name for name, _ops in RECIPE.PROGRAMS]
+    assert names[:3] == [
+        "dt-arbor-pedestal-01-depth",
+        "dt-arbor-pedestal-02-width",
+        "dt-arbor-pedestal-03-seat",
+    ]
+    s2, s3, s4 = PLAN["setups"][1], PLAN["setups"][2], PLAN["setups"][3]
+    assert s2["vise_hold"]["fixed_jaw_face"] == "as_bought"
+    assert s2["vise_hold"]["moving_jaw_contact"] == "rod"
+    assert s3["vise_hold"]["fixed_jaw_face"] == "machined"
+    assert s3["vise_hold"]["moving_jaw_contact"] == "rod"
+    assert s4["vise_hold"]["moving_jaw_contact"] == "flat"
+    assert {"square", "feeler"} <= set(s4["uses"])
+    assert "tap it down onto the bed" not in s4["holding"].lower()
+    assert "plumb" in s4["holding"].lower()
+
+    rod_dia = PLAN["parameters"]["vise_rod_dia_mm"]
+    for prog, across in (
+        ("dt-arbor-pedestal-01-depth", PLAN["parameters"]["bar_x_max_mm"]),
+        ("dt-arbor-pedestal-02-width", PLAN["parameters"]["depth_top_max_mm"]),
+    ):
+        boxes = next(
+            kwargs["boxes"]
+            for p_name, check, kwargs in ctx["expect"]
+            if p_name == prog and check == "keep_out"
+        )
+        by_name = {b["name"]: b for b in boxes}
+        assert "vise rod" in by_name, prog
+        assert by_name["vise rod"]["y"][0] == pytest.approx(-across - rod_dia)
+        assert by_name["moving jaw"]["y"][0] == pytest.approx(
+            -across - rod_dia - RECIPE.JAW_DEPTH_MM
+        )
 
 
 def test_setup_6_jaws_across_the_bore_are_refused() -> None:

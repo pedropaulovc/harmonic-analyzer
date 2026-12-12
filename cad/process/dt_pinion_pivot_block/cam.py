@@ -19,24 +19,27 @@ shapes only).
 Route (plan text in ``plan.toml``): one blank of 1/2 x 2-1/4 in 1018 flat,
 sawn 1.05-1.15 long, per run; the bar's width is the block's width (X) with
 its waste on the ends, the sawn length its height (Y), the bar's thickness
-its depth (Z). dt-pinion-pivot-block-01-bottom (on edge, back face against the fixed jaw) skims a sawn
-face to the bottom face B. dt-pinion-pivot-block-02-top-holds (on edge, gripped on the bar's two edges, B
-down) faces the top to the height, then spots and drills both #9 hold-down
-holes through between the parallels. dt-pinion-pivot-block-03-east-end (upright, gripped on B and the top)
-skims the east bar edge to the east end; dt-pinion-pivot-block-04-width (turned over) faces the west
-end to the width. dt-pinion-pivot-block-05-front-bores (lying, gripped on the two ends) faces the front face
-to the depth, then spots both bores, drills the pivot bore C and the lift
-bore F through, and reams the pivot bore .2510 (owner ruling 2026-11-24,
-fit audit question 12; fit audit F26).
+its depth (Z). dt-pinion-pivot-block-01-bottom (on edge, back face against the
+fixed jaw, raw east edge E plumbed square to jaw tops) skims a sawn face to
+the bottom face B. dt-pinion-pivot-block-02-east-end (upright, machined B on
+the fixed jaw, 1/8 in vise rod on raw sawn top, K plumbed) skims the east bar
+edge to the east end E. dt-pinion-pivot-block-03-top-holds (on edge, B down,
+machined E on the fixed jaw, 1/8 in vise rod on raw W, inner 1 in parallel
+spaced 1/2 in off E by a flat 1/2 in parallel) faces the top to the height
+parallel to B, then spots and drills both #9 hold-down holes through from E.
+dt-pinion-pivot-block-04-width (upright, E down, parallel top and B flat)
+faces the west end to the width. dt-pinion-pivot-block-05-front-bores (lying,
+gripped flat on parallel W and E) faces the front face to the depth, then
+spots both bores, drills the pivot bore C and the lift bore F through, and
+reams the pivot bore .2510 (owner ruling 2026-11-24, fit audit question 12;
+fit audit F26).
 
 Work frames (G54), each set in its setup:
 - dt-pinion-pivot-block-01-bottom: X0 the east bar edge (the left end), Y0 the fixed jaw (the back
   face), Z0 the faced bottom face B.
-- dt-pinion-pivot-block-02-top-holds: X0 the back face, Y0 the fixed jaw (the east bar edge), Z0 the
-  parallels' top (B). The hold-downs' stations count from the east bar edge:
-  dt-pinion-pivot-block-03-east-end takes exactly ``east_skim_mm`` off that edge, so they land at their
-  drawn stations from the finished ends.
-- dt-pinion-pivot-block-03-east-end: X0 the back face, Y0 the fixed jaw (B), Z0 the faced east end.
+- dt-pinion-pivot-block-02-east-end: X0 the back face, Y0 the fixed jaw (B), Z0 the faced east end.
+- dt-pinion-pivot-block-03-top-holds: X0 the back face, Y0 the fixed jaw (finished east end E), Z0
+  the parallels' top (B).
 - dt-pinion-pivot-block-04-width: X0 the back face, Y0 the fixed jaw (the top face), Z0 the parallels'
   top (the east end).
 - dt-pinion-pivot-block-05-front-bores: X0 the bottom face B, Y0 the fixed jaw (the west end), Z0 the
@@ -60,8 +63,8 @@ COMMENT = "MHA-DT-18 pinion pivot block"
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("dt-pinion-pivot-block-01-bottom", ("bottom_face",)),
-    ("dt-pinion-pivot-block-02-top-holds", (("top_face",), ("hold_spot",), ("hold_drill",))),
-    ("dt-pinion-pivot-block-03-east-end", ("east_end",)),
+    ("dt-pinion-pivot-block-02-east-end", ("east_end",)),
+    ("dt-pinion-pivot-block-03-top-holds", (("top_face",), ("hold_spot",), ("hold_drill",))),
     ("dt-pinion-pivot-block-04-width", ("west_end",)),
     (
         "dt-pinion-pivot-block-05-front-bores",
@@ -545,6 +548,9 @@ def context(
     _agree(plan, "upright_grip_mm", upright_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
     t = p["parallel_thickness_mm"]
+    rod_dia = p["vise_rod_dia_mm"]
+    if not 0 < rod_dia < edge_grip:
+        raise ValueError("process.vise_rod_dia_mm must sit below the edge jaw tops")
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -563,11 +569,11 @@ def context(
         # On edge, sawn face up, the back face against the fixed jaw: the
         # east bar edge lands at the left end (X0).
         "bottom": _frame([raw_east, g["bottom"], 0.0], [0, 0, -1], [0, -1, 0]),
-        # On edge, B down, the east bar edge against the fixed jaw: the back
-        # face at the left (X0).
-        "top": _frame([raw_east, g["bottom"], 0.0], [1, 0, 0], [0, 1, 0]),
         # Upright, the east edge up, B against the fixed jaw.
         "east": _frame([g["east"], g["bottom"], 0.0], [0, -1, 0], [1, 0, 0]),
+        # On edge, B down, finished east end E against the fixed jaw: the back
+        # face at the left (X0).
+        "top": _frame([g["east"], g["bottom"], 0.0], [1, 0, 0], [0, 1, 0]),
         # Upright, the east end down, the top against the fixed jaw.
         "west": _frame([g["east"], g["top"], 0.0], [0, 1, 0], [-1, 0, 0]),
         # Lying, back face down, the west end against the fixed jaw.
@@ -584,8 +590,8 @@ def context(
             raise ValueError(f"{key}: the back face is not at X0")
     stocks = {
         "bottom": ((0.0, w_max), (-t_max, 0.0), (-(l_max - bottom_skim), bottom_skim)),
-        "top": ((0.0, t_max), (-w_max, 0.0), (0.0, edge_top)),
-        "east": ((0.0, t_max), (-height, 0.0), (-(w_max - east_skim), east_skim)),
+        "east": ((0.0, t_max), (-edge_top, 0.0), (-(w_max - east_skim), east_skim)),
+        "top": ((0.0, t_max), (-upright_top, 0.0), (0.0, edge_top)),
         "west": ((0.0, t_max), (-height, 0.0), (0.0, upright_top)),
         "front": ((0.0, height), (-width, 0.0), (0.0, t_max)),
     }
@@ -594,10 +600,10 @@ def context(
         x, y, z = _to(frames["top"], hole["at"])
         if not math.isclose(z, height, abs_tol=1e-6):
             raise ValueError(
-                f"{hole['name']} does not enter at the top in the dt-pinion-pivot-block-02-top-holds frame"
+                f"{hole['name']} does not enter at the top in the dt-pinion-pivot-block-03-top-holds frame"
             )
         holds.append([_r(x), _r(y)])
-    # The stations the sheet prints for dt-pinion-pivot-block-02-top-holds, from the east bar edge.
+    # The stations the sheet prints for dt-pinion-pivot-block-03-top-holds, from finished east end E.
     _agree(plan, "hold_west_y_mm", holds[0][1])
     _agree(plan, "hold_east_y_mm", holds[1][1])
     bores = []
@@ -609,11 +615,21 @@ def context(
             )
         bores.append([_r(x), _r(y)])
     pivots, lifts = bores[:1], bores[1:]
-    # The holes clear the parallels: dt-pinion-pivot-block-02-top-holds's against the bar edges (the
-    # narrowest bar puts the moving jaw's nearest), dt-pinion-pivot-block-05-front-bores's against the ends.
+    # The holes clear the parallels: in dt-pinion-pivot-block-03-top-holds a 1/2 in
+    # parallel laid flat on the bed against the fixed jaw spaces the inner standing
+    # 1 in parallel at Y ∈ [-inner_spacer - t, -inner_spacer] between the two #9
+    # holes, while the moving-side work parallel stands under the west waste; in
+    # dt-pinion-pivot-block-05-front-bores the parallels sit against the ends.
+    inner_spacer = p["short_parallel_height_mm"]
+    upright_top_min = w_min - east_skim
     for x, y in holds:
-        if not (-w_min + t < y - d9 / 2 and y + d9 / 2 < -t):
+        clears_inner = y - d9 / 2 > -inner_spacer or y + d9 / 2 < -inner_spacer - t
+        clears_moving = y - d9 / 2 > -upright_top_min + t
+        clears_fixed = y + d9 / 2 < 0.0
+        if not (clears_inner and clears_moving and clears_fixed):
             raise ValueError(f"the hold-down at Y {y} reaches a parallel ({t} thick)")
+    if hold_tip <= t - p["parallel_height_mm"]:
+        raise ValueError("the #9 drill tip reaches the flat 1/2 in spacer on the bed")
     for x, y in bores:
         big = max(dr, df)
         if not (-width + t < y - big / 2 and y + big / 2 < -t):
@@ -663,20 +679,20 @@ def context(
             (-t_max, 0.0),
             w_max,
         ),
-        "top_face": (
-            height_levels,
-            edge_top,
-            run((0.0, t_max)),
-            _stations((-w_max, 0.0), r, step_max),
-            (-w_max, 0.0),
-            t_max,
-        ),
         "east_end": (
             east_levels,
             east_skim,
             run((0.0, t_max)),
-            _stations((-height, 0.0), r, step_max),
-            (-height, 0.0),
+            _stations((-edge_top, 0.0), r, step_max),
+            (-edge_top, 0.0),
+            t_max,
+        ),
+        "top_face": (
+            height_levels,
+            edge_top,
+            run((0.0, t_max)),
+            _stations((-upright_top, 0.0), r, step_max),
+            (-upright_top, 0.0),
             t_max,
         ),
         "west_end": (
@@ -809,12 +825,27 @@ def context(
     jaw_w = p["vise_jaw_width_mm"]
 
     def jaws(
-        z_top: float, x: tuple[float, float], moving: tuple[float, float]
+        z_top: float,
+        x: tuple[float, float],
+        moving: tuple[float, float],
+        rod_z_top: float | None = None,
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
         span = (mid - jaw_w / 2, mid + jaw_w / 2)
+        if rod_z_top is None:
+            return [
+                _box("moving jaw", span, (moving[0] - JAW_DEPTH_MM, moving[1]), z_top),
+                _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
+            ]
+        rod_span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         return [
-            _box("moving jaw", span, (moving[0] - JAW_DEPTH_MM, moving[1]), z_top),
+            _box(
+                "moving jaw",
+                span,
+                (moving[0] - rod_dia - JAW_DEPTH_MM, moving[1] - rod_dia),
+                z_top,
+            ),
+            _box("vise rod", rod_span, (moving[0] - rod_dia, moving[1]), rod_z_top),
             _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
         ]
 
@@ -828,18 +859,39 @@ def context(
             _box("fixed-jaw parallel", span, (-t, 0.0), 0.0),
         ]
 
+    east_jaw_z = upright_grip - (w_min - east_skim)
+    edge_top_min = l_min - bottom_skim
     keep = {
         "bottom_face": jaws(
-            edge_grip - (l_min - bottom_skim), (0.0, w_max), (-t_max, -t_min)
+            edge_grip - edge_top_min, (0.0, w_max), (-t_max, -t_min)
         ),
-        "top_face": jaws(edge_grip, (0.0, t_max), (-w_max, -w_min)),
         "east_end": jaws(
-            upright_grip - (w_min - east_skim), (0.0, t_max), (-height, -height)
+            east_jaw_z,
+            (0.0, t_max),
+            (-edge_top, -edge_top_min),
+            rod_z_top=east_jaw_z,
+        ),
+        "top_face": jaws(
+            edge_grip,
+            (0.0, t_max),
+            (-upright_top, -upright_top_min),
+            rod_z_top=rod_dia,
         ),
         "west_end": jaws(upright_grip, (0.0, t_max), (-height, -height)),
         "front_face": jaws(lying_grip, (0.0, height), (-width, -width)),
     }
-    hold_keep = keep["top_face"] + parallels((0.0, t_max), (-w_max, -w_min))
+    top_mid = t_max / 2
+    top_span = (top_mid - PARALLEL_LENGTH_MM / 2, top_mid + PARALLEL_LENGTH_MM / 2)
+    hold_keep = keep["top_face"] + [
+        _box("moving-jaw parallel", top_span, (-upright_top, -upright_top_min + t), 0.0),
+        _box("inner 1 in parallel", top_span, (-inner_spacer - t, -inner_spacer), 0.0),
+        _box(
+            "flat 1/2 in spacer",
+            top_span,
+            (-inner_spacer, 0.0),
+            t - p["parallel_height_mm"],
+        ),
+    ]
     bore_keep = keep["front_face"] + parallels((0.0, height), (-width, -width))
 
     tn = numbers
@@ -885,7 +937,7 @@ def context(
 
     single = {
         "dt-pinion-pivot-block-01-bottom": "bottom_face",
-        "dt-pinion-pivot-block-03-east-end": "east_end",
+        "dt-pinion-pivot-block-02-east-end": "east_end",
         "dt-pinion-pivot-block-04-width": "west_end",
     }
     for name, key in single.items():
@@ -901,7 +953,7 @@ def context(
             *[[name, check, kwargs] for check, kwargs in face_checks(key)],
         ]
     spot_r = CENTRE_DRILL["body_mm"] / 2
-    name = "dt-pinion-pivot-block-02-top-holds"
+    name = "dt-pinion-pivot-block-03-top-holds"
     expect += [
         [
             name,

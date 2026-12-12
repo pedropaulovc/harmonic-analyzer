@@ -1,45 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the right end, the block's front face (+X): +Y (toward the fixed jaw, B) right, +X out of the page, K behind. The 1/2 in end mill, Haas 03-0060 (50.8 px; drawn short to a break, its 36.32 out of the Weldon holder does not fit; 12 % end arc) on dt-pinion-pivot-block-03-east-end's first level Z 1.270, pass Y -9.038 (wholly over the block), entering at K, +X (NC line 33). -->
+  <!-- 4 px/mm. Across the jaws seen from the right end, the block's front face (+X): +Y (toward the fixed jaw, machined B) right, +X out of the page, K behind (plumbed square to fixed-jaw top). Blank upright on two 1/2 in parallels (50.8 px; moving-side parallel slid 1/8 in off moving jaw under blank), edge_top_max_mm 28.194 (112.78 px, x=180..292.78), machined B against fixed jaw (x=292.78), raw sawn top against 1/8 in vise rod (r=6.35, cx=173.65, cy=295.7) held horizontally at mid-grip (~5/8 in above parallels) on moving jaw (x=117.30..167.30). The 1/2 in end mill (50.8 px, drawn short to a break) on dt-pinion-pivot-block-02-east-end's first level Z 1.270 (Z .0500), pass Y -10.866 (Y -.4278, cx=249.32), entering at K, +X toward you. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 4 (dt-pinion-pivot-block-03-east-end), 4 px/mm: upright on 1/2 in parallels, jaws on B and the top; skim E to the east end</text>
+  <text class="title" x="20" y="22">Setup 3 (dt-pinion-pivot-block-02-east-end), 4 px/mm: upright, B fixed + 1/8 in vise rod; skim E</text>
   <text class="title" x="40" y="50">Across the jaws, from the right end, the front face (+X toward you; K behind)</text>
-  <rect class="fixture-vise" x="110" y="410" width="240" height="16"/>
-  <rect class="clamp" x="130" y="230.2" width="50" height="179.8"/>
-  <rect class="clamp" x="280.6" y="230.2" width="50" height="179.8"/>
+  <rect class="fixture-vise" x="97.3" y="410" width="265.48" height="16"/>
+  <rect class="clamp" x="117.3" y="230.2" width="50" height="179.8"/>
+  <rect class="clamp" x="292.78" y="230.2" width="50" height="179.8"/>
   <rect class="fixture-support" x="180" y="359.2" width="12.7" height="50.8"/>
-  <rect class="fixture-support" x="267.9" y="359.2" width="12.7" height="50.8"/>
-  <text class="label-on-clamp" x="305.6" y="400" text-anchor="middle">fixed</text>
-  <text class="label-on-clamp" x="155" y="400" text-anchor="middle">moving</text>
-  <rect class="part-kept" x="180" y="140.8" width="100.6" height="218.4"/>
-  <rect class="part-removed" x="180" y="130.6" width="100.6" height="10.2"/>
-  <rect class="part-waste" x="180" y="300.3" width="100.6" height="58.9"/>
-  <rect class="hidden" x="180" y="153.2" width="100.6" height="19.9"/>
-  <rect class="hidden" x="180" y="220.2" width="100.6" height="19.9"/>
-  <line class="datum" x1="160" y1="140.8" x2="178" y2="140.8"/>
-  <text class="datum-label" x="156" y="145" text-anchor="end">Z0</text>
-  <line class="datum" x1="280.6" y1="150" x2="280.6" y2="170"/>
-  <text class="datum-label" x="285" y="168">Y0 (B)</text>
-  <text class="label-halo" x="230.3" y="270" text-anchor="middle">block</text>
-  <text class="label-halo" x="230.3" y="334" text-anchor="middle">west waste</text>
-  <text class="label-halo" x="250" y="190" text-anchor="middle">hold-downs</text>
-  <path class="cutter" d="M269.85 129.62L269.85 66L262.59 63L255.33 66L248.08 63L240.82 66L233.56 63L226.31 66L219.05 66L219.05 129.62A25.4 6.1 0 0 0 269.85 129.62Z"/>
+  <rect class="fixture-support" x="280.08" y="359.2" width="12.7" height="50.8"/>
+  <text class="label-on-clamp" x="317.78" y="400" text-anchor="middle">fixed</text>
+  <text class="label-on-clamp" x="142.3" y="400" text-anchor="middle">moving</text>
+  <rect class="part-kept" x="180" y="140.25" width="112.78" height="218.95"/>
+  <rect class="part-removed" x="180" y="130.09" width="112.78" height="10.16"/>
+  <rect class="part-waste" x="180" y="299.76" width="112.78" height="59.44"/>
+  <circle class="part-rest" cx="173.65" cy="295.7" r="6.35"/>
+  <line class="datum" x1="160" y1="140.25" x2="178" y2="140.25"/>
+  <text class="datum-label" x="156" y="144.25" text-anchor="end">Z0</text>
+  <line class="datum" x1="292.78" y1="150" x2="292.78" y2="170"/>
+  <text class="datum-label" x="297.78" y="168">Y0 (B)</text>
+  <text class="label-halo" x="236.39" y="230" text-anchor="middle">blank</text>
+  <text class="label-halo" x="236.39" y="334" text-anchor="middle">west waste</text>
+  <path class="cutter" d="M274.72 129.07L274.72 66L267.46 63L260.2 66L252.95 63L245.69 66L238.43 63L231.18 66L223.92 66L223.92 129.07A25.4 6.1 0 0 0 274.72 129.07Z"/>
   <text class="label" x="20" y="84">1/2 in end mill, level 1</text>
-  <text class="label" x="20" y="100">(Z .0500), pass Y -.3558:</text>
-  <text class="label" x="20" y="116">+X, out of the page; drawn</text>
-  <text class="label" x="20" y="132">short (break)</text>
-  <line class="leader" x1="184" y1="110" x2="218" y2="110"/>
-  <circle class="leader-dot" cx="218" cy="110" r="2"/>
-  <text class="label" x="364" y="120">E skim {{process.east_skim_mm:in.3dot}} (removed): its high point less</text>
-  <text class="label" x="364" y="136">{{process.east_skim_mm:in.3dot}} is Z0, the east end; the hold-downs were</text>
-  <text class="label" x="364" y="152">drilled counting from E, so this skim sets their stations</text>
-  <line class="leader" x1="360" y1="128" x2="282" y2="135"/>
-  <circle class="leader-dot" cx="282" cy="135" r="2"/>
-  <text class="label" x="364" y="200">Top face against the moving jaw, B against the fixed</text>
-  <text class="label" x="364" y="216">jaw (Y0); back face K at the left (X0, 3D probe).</text>
-  <line class="leader" x1="360" y1="380" x2="282" y2="380"/>
-  <circle class="leader-dot" cx="282" cy="380" r="2"/>
-  <text class="label" x="364" y="384">1/2 in parallels: the lower {{process.upright_grip_mm:in.2dot}} in the jaws</text>
-  <line class="leader" x1="360" y1="330" x2="282" y2="330"/>
-  <circle class="leader-dot" cx="282" cy="330" r="2"/>
-  <text class="label" x="364" y="334">west waste, faced off in Setup 5</text>
+  <text class="label" x="20" y="100">(Z .0500), pass Y -.4278:</text>
+  <text class="label" x="20" y="116">+X, out of the page</text>
+  <line class="leader" x1="172" y1="106" x2="223" y2="106"/>
+  <circle class="leader-dot" cx="223" cy="106" r="2"/>
+  <text class="label" x="20" y="196">1/8 in vise rod</text>
+  <text class="label" x="20" y="212">at mid-grip</text>
+  <text class="label" x="20" y="228">(raw sawn top)</text>
+  <line class="leader" x1="108" y1="224" x2="173.65" y2="295.7"/>
+  <circle class="leader-dot" cx="173.65" cy="295.7" r="2"/>
+  <text class="label" x="376" y="120">E skim {{process.east_skim_mm:in.3dot}} (removed): high point less</text>
+  <text class="label" x="376" y="136">{{process.east_skim_mm:in.3dot}} is Z0, the finished east end E</text>
+  <line class="leader" x1="372" y1="128" x2="294" y2="135"/>
+  <circle class="leader-dot" cx="294" cy="135" r="2"/>
+  <text class="label" x="376" y="200">Machined B against fixed jaw (Y0); raw sawn top</text>
+  <text class="label" x="376" y="216">against 1/8 in vise rod; K behind (X0) plumbed</text>
+  <text class="label" x="376" y="232">square to fixed-jaw top (.002 feeler refused).</text>
+  <line class="leader" x1="372" y1="380" x2="294" y2="380"/>
+  <circle class="leader-dot" cx="294" cy="380" r="2"/>
+  <text class="label" x="376" y="384">two 1/2 in parallels (moving-side 1/8 in off jaw)</text>
+  <line class="leader" x1="372" y1="330" x2="294" y2="330"/>
+  <circle class="leader-dot" cx="294" cy="330" r="2"/>
+  <text class="label" x="376" y="334">west waste, faced off in Setup 5</text>
 </svg>

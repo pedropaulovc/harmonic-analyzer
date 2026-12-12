@@ -1,33 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on the 1/2 in parallels, SEAT down, gripped on N and S (N on the fixed jaw); jaw tops upright_grip_mm 32.245 above the parallels; the 2-1/4 bar width (57.15) skimmed top_skim_mm 2.286: Z0 54.864 above the parallels. The 1/2 in end mill (50.8 px) on dt-cone-tip-block-03-top's first level Z1.524 (of 1.524, .762, 0), on the pass at Y-5.850 (L31), -X, into the page. -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on two 1/2 in parallels (50.8 px), SEAT down, N against the fixed jaw (x=420), raw S (bar_thickness_max_mm 12.7508 = 51.00 px, x=369.00) against the 1/8 in vise rod (Ø3.175 = 12.70 px, r=6.35) held horizontally at mid-grip (~5/8 in above parallels, cy=290.71) on the moving jaw (x=306.30..356.30); moving-side parallel slid 1/8 in off moving jaw under the strip (x=369.00..381.70); jaw tops upright_grip_mm 32.245 above parallels (y=226.22). Bar width 57.277 (229.11 px) skimmed top_skim_mm 2.286 (9.14 px): Z0 54.991 above parallels (y=135.24). The 1/2 in end mill (50.8 px) on dt-cone-tip-block-01-top's first level Z1.524 (Z.0600, y=129.14), pass Y-10.267 (Y-.4042, cx=378.93), running -X into the page. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 4 (dt-cone-tip-block-03-top, T1): skim TOP, the strip upright on 1/2 in parallels (4 px/mm)</text>
-  <rect class="fixture-vise" x="305.3" y="406" width="184.7" height="14"/>
-  <rect class="clamp" x="325.3" y="226.22" width="50" height="179.78"/>
+  <text class="title" x="20" y="22">Setup 2 (dt-cone-tip-block-01-top, T1): skim TOP, N fixed + 1/8 in vise rod on raw S (4 px/mm)</text>
+  <rect class="fixture-vise" x="286.3" y="406" width="203.7" height="14"/>
+  <rect class="clamp" x="306.3" y="226.22" width="50" height="179.78"/>
   <rect class="clamp" x="420" y="226.22" width="50" height="179.78"/>
-  <rect class="fixture-support" x="375.3" y="355.2" width="12.7" height="50.8"/>
+  <rect class="fixture-support" x="369" y="355.2" width="12.7" height="50.8"/>
   <rect class="fixture-support" x="407.3" y="355.2" width="12.7" height="50.8"/>
-  <text class="label-on-clamp" x="350.3" y="396" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="331.3" y="396" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="445" y="396" text-anchor="middle">fixed</text>
-  <rect class="part-kept" x="375.3" y="135.74" width="44.7" height="219.46"/>
-  <rect class="part-removed" x="375.3" y="126.6" width="44.7" height="9.14"/>
-  <path class="cutter" d="M422 123.55L422 40L414.74 37L407.49 40L400.23 37L392.97 40L385.71 37L378.46 40L371.2 40L371.2 123.55A25.4 6.1 0 0 0 422 123.55Z"/>
-  <circle class="leader" cx="346.6" cy="89.65" r="7"/>
-  <line class="leader" x1="341.6" y1="84.65" x2="351.6" y2="94.65"/>
-  <line class="leader" x1="341.6" y1="94.65" x2="351.6" y2="84.65"/>
-  <line class="datum" x1="472" y1="135.74" x2="492" y2="135.74"/>
-  <text class="datum-label" x="496" y="139.74">Z0 TOP skimmed (high point less {{process.top_skim_mm:in.3dot}})</text>
-  <text class="label" x="470" y="60">1/2 in end mill, {{process.face_step_max_mm:in.3dot}} levels to Z0;</text>
-  <text class="label" x="470" y="76">the pass at Y-.2303 running −X (into the page)</text>
-  <line class="leader" x1="466" y1="76" x2="422.6" y2="99.65"/>
-  <circle class="leader-dot" cx="422.6" cy="99.65" r="2"/>
-  <text class="label" x="520" y="250">N (fixed jaw)</text>
-  <line class="leader" x1="516" y1="246" x2="418" y2="235.2"/>
+  <rect class="part-kept" x="369" y="135.24" width="51" height="219.96"/>
+  <rect class="part-removed" x="369" y="126.1" width="51" height="9.14"/>
+  <circle class="part-rest" cx="362.65" cy="290.71" r="6.35"/>
+  <path class="cutter" d="M404.33 123.04L404.33 40L397.07 37L389.82 40L382.56 37L375.3 40L368.04 37L360.79 40L353.53 40L353.53 123.04A25.4 6.1 0 0 0 404.33 123.04Z"/>
+  <circle class="leader" cx="328.9" cy="89.65" r="7"/>
+  <line class="leader" x1="323.9" y1="84.65" x2="333.9" y2="94.65"/>
+  <line class="leader" x1="323.9" y1="94.65" x2="333.9" y2="84.65"/>
+  <line class="datum" x1="472" y1="135.24" x2="492" y2="135.24"/>
+  <text class="datum-label" x="496" y="139.24">Z0 TOP skimmed (high point less {{process.top_skim_mm:in.3dot}})</text>
+  <text class="label" x="456" y="60">1/2 in end mill, first level Z.0600, {{process.face_step_max_mm:in.3dot}} levels to Z0;</text>
+  <text class="label" x="456" y="76">pass at Y-.4042 running −X (into the page)</text>
+  <line class="leader" x1="452" y1="76" x2="404.9" y2="99.65"/>
+  <circle class="leader-dot" cx="404.9" cy="99.65" r="2"/>
+  <text class="label" x="500" y="250">N as bought (fixed jaw)</text>
+  <line class="leader" x1="496" y1="246" x2="418" y2="235.2"/>
   <circle class="leader-dot" cx="418" cy="235.2" r="2"/>
-  <text class="label" x="120" y="250">S (moving jaw)</text>
-  <line class="leader" x1="220" y1="246" x2="377.3" y2="235.2"/>
-  <circle class="leader-dot" cx="377.3" cy="235.2" r="2"/>
-  <text class="label" x="520" y="360">SEAT edge down on the 1/2 in parallels</text>
-  <line class="leader" x1="516" y1="356" x2="416" y2="379.2"/>
+  <text class="label" x="20" y="240">raw S against 1/8 in vise rod</text>
+  <text class="label" x="20" y="256">held at mid-grip (~5/8 in up)</text>
+  <line class="leader" x1="210" y1="252" x2="362.65" y2="290.71"/>
+  <circle class="leader-dot" cx="362.65" cy="290.71" r="2"/>
+  <text class="label" x="500" y="360">SEAT edge down on two 1/2 in parallels</text>
+  <text class="label" x="500" y="376">(moving-side parallel 1/8 in off moving jaw)</text>
+  <line class="leader" x1="496" y1="356" x2="416" y2="379.2"/>
   <circle class="leader-dot" cx="416" cy="379.2" r="2"/>
 </svg>
