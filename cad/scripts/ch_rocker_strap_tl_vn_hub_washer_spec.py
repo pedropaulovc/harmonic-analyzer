@@ -80,7 +80,7 @@ PLAN_STACK_HEIGHT = 5.1308
 # ch_rocker_hub_land.STRAP_HOLE_PROVEN[0]).
 STRAP_HOLE_DIA_MAX = 10.1854
 # MHA-CH-13's nominal bottom-arc distance from the hub centre (the finish pass
-# cutter edge in ch-rocker-strap-03-outline; rough pass is 0.2 mm farther out).
+# cutter edge in ch-rocker-strap-06-outline; rough pass is 0.2 mm farther out).
 PROGRAM_CUTTER_EDGE_MIN = 7.746
 # MHA-CH-13-TL-01: the hub hole's position from X0 and Y0, +/-.002 each way.
 HUB_LOCATION_TOL = 0.0508

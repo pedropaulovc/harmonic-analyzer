@@ -30,7 +30,7 @@ def test_front_sliver_splits_the_front_ligament_before_outline_rough() -> None:
     bead to 1/8 in inside the front edge and checks each half's bond area."""
     ctx = _context()
     ol = ctx["outline"]
-    outline_prog = dict(RECIPE.PROGRAMS)["ch-rocker-strap-03-outline"]
+    outline_prog = dict(RECIPE.PROGRAMS)["ch-rocker-strap-06-outline"]
     cut_ops = outline_prog[1]
     assert cut_ops.index("fence_sliver") < cut_ops.index("front_sliver") < cut_ops.index("outline_rough")
 
