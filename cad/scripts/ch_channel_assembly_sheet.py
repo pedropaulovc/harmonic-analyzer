@@ -17,8 +17,10 @@ import ch_vn_bracket_hold_down_screw_spec as hold_down_screw
 import ch_vn_frame_side_screw_spec as frame_side_screw
 import ch_vn_fulcrum_set_screw_spec as fulcrum_set_screw
 from _inch_fraction import inch_fraction
+from _printed_tolerance import printed_band_mm
 from _title_block_units import LENGTH_UNITS, render_number
 import ch_channel_assembly_steps as steps
+import ch_pivot_bracket_spec as _bracket
 from ch_channel_assembly_spec import (
     BAR_BOW_MAX_MM,
     BAR_GAP,
@@ -161,6 +163,15 @@ if END_HUB_LEAF_MM < RUNNING_FLOOR:
 # then accepted on the bars' least running gap, at the worst case of every
 # band with each bar at that bow, floored to .001 (the assembly spec's
 # bar-gap budget): a bank inside its bands always passes.
+# #849: right (south, ROT_Y_180) MHA-CH-08's local -X datum face is its outer
+# (+X) face, and left (north, IDENTITY) MHA-CH-08's local -X datum face is its
+# drum-side (-X) face; their nominal X offset is FOOT_W (.640 in). Set at the
+# title block's .XXX band (+/-.005 in -> .635-.645, .010 wide, not tight).
+SOUTH_BRACKET_X_BAND_MM = printed_band_mm(3, unit=UNIT)
+SOUTH_BRACKET_X_LIMITS_TEXT = (
+    f"{_inch(_bracket.FOOT_W - SOUTH_BRACKET_X_BAND_MM)}-"
+    f"{_inch(_bracket.FOOT_W + SOUTH_BRACKET_X_BAND_MM)}"
+)
 SETTINGS = (
     # (step key, the part the setting names (its BOM item prefixes the
     # setting) or None, setting, set to / accept, check with)
@@ -186,6 +197,13 @@ SETTINGS = (
         "LEFT LUG TO LAST HUB",
         _inch(REAR_KEEPER_LEAF_MM),
         "FEELER LEAF",
+    ),
+    (
+        "south-bracket-x-set",
+        BRACKET,
+        "X FACE SPAN",
+        SOUTH_BRACKET_X_LIMITS_TEXT,
+        "EDGE FINDER",
     ),
 )
 _SETTING_ROW = {key: row for row, (key, *_rest) in enumerate(SETTINGS, start=1)}

@@ -286,6 +286,13 @@ def test_setting_rows_are_cited_by_their_steps_and_clear_the_title_block() -> No
             notes.CROSS_SCREW_FULL_THREAD_LIMIT_TEXT,
             "CALIPER",
         ),
+        (
+            "3",
+            str(steps.step_number(steps.SUPPORT_X_SET_KEY)),
+            "ITEM 3 WEB FACE TO ITEM 1 END",
+            notes.SUPPORT_X_LIMITS_TEXT,
+            "CALIPER",
+        ),
     )
     for row in notes.SETTING_TABLE_ROWS:
         key = steps.SEQUENCE[int(row[1]) - 1]
@@ -342,6 +349,88 @@ def test_the_support_windows_face_the_short_ends_of_item_1() -> None:
     assert DECK_LENGTH > DECK_WIDTH
     assert "SHORT ENDS" in _step("support-seated")
     assert not any("LONG SIDES" in text for text in notes.STEP_TEXT.values())
+
+
+def test_support_x_locate_holds_rule_19_travel_and_step_order() -> None:
+    """#849 (owner ruling 2026-12-12): MHA-FR-05's +X central web face is
+    bench-located to +/-.015 in from MHA-FR-01's nameplate end face before the
+    four hold-down screws are tightened, keeping positive rule-19 bolt-hole
+    travel spare into the window and keeping >= 2.00 mm rule-17 web wall for
+    MHA-CH-08's transferred #8-32 seats (Variant B direct shaft locate)."""
+    from _printed_tolerance import printed_band_mm
+    import ch_channel_assembly_sheet as ch_sheet
+    import ch_pivot_bracket_spec as brk
+    import draw_dt_drive_train_assembly as dt_drawing
+    import dt_arbor_pedestal_spec as ped_spec
+    import fr_harmonic_base_spec as base_spec
+    import fr_rocker_arm_support_spec as sup_spec
+    import rocker_bracket_seat_layout as seat
+
+    nominal = base_spec.BOTTOM_LENGTH / 2.0 - (sup_spec.SUPPORT_WORLD_X + seat.WEB)
+    assert notes.SUPPORT_X_NOMINAL_MM == pytest.approx(nominal)
+    lo_str, hi_str = notes.SUPPORT_X_LIMITS_TEXT.split("-")
+    lo_mm, hi_mm = float(lo_str) * 25.4, float(hi_str) * 25.4
+    assert nominal - notes.SUPPORT_X_LOCATE_BAND_MM <= lo_mm < hi_mm <= (
+        nominal + notes.SUPPORT_X_LOCATE_BAND_MM
+    )
+    assert hi_mm < 6.0 * 25.4  # fits owned 6 in calipers depth rod
+    # Rule 19 (C-01): minimum 5/16 clearance hole over 1/4-20 holds worst-case
+    # travel into the +/-.015 window (0.635 <= 0.794 mm, +0.159 mm / .006 in spare).
+    float_min = (sup_spec.HOLE_DIA - 0.250 * 25.4) / 2.0
+    part_stack = (
+        printed_band_mm(base_spec.HOLE_TABLE_PRECISION, unit=base_spec.UNIT)
+        + printed_band_mm(3, unit=sup_spec.UNIT)
+        + printed_band_mm(2, unit=sup_spec.UNIT)
+        + seat.LINEAR_2PL
+        + printed_band_mm(2, unit=base_spec.UNIT)
+    )
+    travel_to_window = part_stack - notes.SUPPORT_X_LOCATE_BAND_MM
+    assert float_min > travel_to_window
+    # Rule 17 (C-02): transferred #8-32 seats keep >= .080 in (2.032 mm) wall
+    # to both web faces on both brackets (north set off back MHA-DT-02 left
+    # foot face at MHA-DT-00 step 10F, south outer datum face set off north
+    # drum-side datum face at MHA-CH-00 south-bracket-x-set).
+    far_web_err = (
+        notes.SUPPORT_X_LOCATE_BAND_MM
+        + printed_band_mm(2, unit=base_spec.UNIT)
+        + seat.LINEAR_2PL
+    )
+    ped_bore_lateral = printed_band_mm(
+        ped_spec.DRAWING_PRECISION_BY_NAME["BoreLateral"], unit=ped_spec.UNIT
+    )
+    north_seat_err = (
+        dt_drawing.BANK_X_LOCATE_BAND
+        + ped_bore_lateral
+        + dt_drawing.BACK_BRACKET_X_LOCATE_BAND
+        + brk.HOLE_X_BAND
+        + brk.PUNCH_FLOAT
+    )
+    south_seat_err = north_seat_err + ch_sheet.SOUTH_BRACKET_X_BAND_MM
+    min_web_wall_north = (
+        seat.WEB - far_web_err - north_seat_err - seat.SCREW_MAJOR_DIA / 2.0
+    )
+    min_web_wall_south = (
+        seat.WEB - far_web_err - south_seat_err - seat.SCREW_MAJOR_DIA / 2.0
+    )
+    assert min_web_wall_north >= seat.RULE12_WEB_TARGET
+    assert min_web_wall_south >= seat.RULE12_WEB_TARGET
+    steps = notes.steps
+    keys = (
+        "support-seated",
+        "support-screws-snugged",
+        steps.SUPPORT_X_SET_KEY,
+        steps.SUPPORT_SCREWED_KEY,
+        "support-x-checked",
+        "support-x-reset",
+        "support-flat-checked",
+        "support-heads-checked",
+    )
+    order = [steps.step_number(key) for key in keys]
+    assert order == list(range(order[0], order[0] + len(keys)))
+    assert notes.setting_row(steps.SUPPORT_X_SET_KEY) in _step(steps.SUPPORT_X_SET_KEY)
+    assert _step("support-x-checked").startswith("CHECK")
+    assert _step("support-x-reset").startswith("IF ")
+    assert f"STEP {steps.step_number('support-x-checked')} PASSES" in _step("support-x-reset")
 
 
 def _nameplate_keys() -> list[str]:

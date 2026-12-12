@@ -26,10 +26,13 @@ from fr_frame_attachment_spec import (
 from fr_frame_cross_screw import FAR_WALL_ENGAGEMENT_FLOOR_MM, NEAR_WALL_CLEARANCE_DIAMETER
 from fr_frame_setting_bands import TOP_AXIS_HEIGHT_BAND_MM
 from fr_harmonic_base_fasteners import base_cross_screw_far_wall_start_max_mm
+from fr_harmonic_base_spec import BOTTOM_LENGTH as BASE_BOTTOM_LENGTH
+from fr_rocker_arm_support_spec import SUPPORT_WORLD_X
 from fr_top_frame_spec import TOP_CROSS_SCREW_FAR_WALL_START_MAX
 from fr_tube_frame_spec import SUPPLY_LENGTH_MIN_IN as COLUMN_SUPPLY_LENGTH_MIN_IN
 from fr_vn_frame_cross_screw_spec import SHANK_LEN as CROSS_SCREW_SHANK_LEN
 import ha_harmonic_analyzer_assembly_steps as ha_steps
+from fr_rocker_arm_support_web_spec import WEB as SUPPORT_WEB
 
 # The fitter sheets print decimal inch (fr-frame.yaml ``drawing_unit``).
 UNIT = assembly_contract("fr-frame").drawing_unit
@@ -72,6 +75,32 @@ if CROSS_SCREW_FULL_THREAD_MIN_IN * 25.4 >= CROSS_SCREW_SHANK_LEN:
 # printed on its sheet as SUPPLY n.nn MIN): round 1 review, "LONG" gave no
 # length to cut to.
 COLUMN_ROUGH_CUT_LENGTH_TEXT = f"{COLUMN_SUPPLY_LENGTH_MIN_IN:.2f} MIN"
+
+# #849 (owner ruling 2026-12-12, Variant B + bench MHA-FR-05 locate): axis_dx is
+# held directly drum-shaft-to-pivot-shaft in MHA-DT-00 / MHA-CH-00, so
+# MHA-FR-05's X position no longer enters the error budget. It is bench-located
+# here to +/-.015 in from the MHA-FR-04 nameplate end face of MHA-FR-01 (+X
+# flange face) to MHA-FR-05's +X central web face (5.880 in, inside owned 6 in
+# calipers' depth rod from a combination square standing on the bench) purely so
+# MHA-CH-08's transferred #8-32 seats keep >= 2.00 mm web wall (rule 17; 2.48 mm
+# worst case) while keeping +0.159 mm worst-case bolt-hole travel spare to land
+# inside the +/-.015 window (rule 19). Printed rounded inward onto .001.
+SUPPORT_X_NOMINAL_MM = BASE_BOTTOM_LENGTH / 2.0 - (SUPPORT_WORLD_X + SUPPORT_WEB)
+SUPPORT_X_LOCATE_BAND_MM = 0.015 * 25.4  # +/-.015 in (0.381 mm)
+_SUPPORT_X_LOW_IN = (
+    math.ceil((SUPPORT_X_NOMINAL_MM - SUPPORT_X_LOCATE_BAND_MM) / 25.4 * 1000.0 - 1e-9)
+    / 1000.0
+)
+_SUPPORT_X_HIGH_IN = (
+    math.floor((SUPPORT_X_NOMINAL_MM + SUPPORT_X_LOCATE_BAND_MM) / 25.4 * 1000.0 + 1e-9)
+    / 1000.0
+)
+if _SUPPORT_X_LOW_IN > _SUPPORT_X_HIGH_IN:
+    raise AssertionError("the support X locate band holds no .001 inch window")
+SUPPORT_X_LIMITS_TEXT = (
+    f"{render_number(_SUPPORT_X_LOW_IN, UNIT, 3)}-"
+    f"{render_number(_SUPPORT_X_HIGH_IN, UNIT, 3)}"
+)
 
 # The tube match holes' finished drill, as the hole steps print it (.197).
 CROSS_HOLE_TEXT = render_number(TUBE_CROSS_HOLE_DIAMETER / 25.4, UNIT, 3)
@@ -158,6 +187,12 @@ _SETTINGS = (
         "cross-screws-measured",
         f"{_CROSS} FULL THREAD UNDER HEAD",
         CROSS_SCREW_FULL_THREAD_LIMIT_TEXT,
+        "CALIPER",
+    ),
+    (
+        steps.SUPPORT_X_SET_KEY,
+        f"{_SUPPORT} WEB FACE TO {_BASE} END",
+        SUPPORT_X_LIMITS_TEXT,
         "CALIPER",
     ),
 )
@@ -375,9 +410,30 @@ STEP_TEXT = {
         f"{steps.step_number('support-seated')}-{steps.step_number('post-bore-checked')} "
         f"RUN ON THE LOOSE CASTINGS AT {ha_steps.step_ref('frame-built')})."
     ),
+    "support-screws-snugged": (
+        f"START THE FOUR {_SUPPORT_SCREW} SCREWS THROUGH {_SUPPORT} INTO {_BASE}, "
+        f"FINGER-SNUG SO {_SUPPORT} STILL MOVES."
+    ),
+    steps.SUPPORT_X_SET_KEY: (
+        f"WITH A SQUARE STANDING ON THE BENCH AGAINST THE {_PLATE} END FACE OF "
+        f"{_BASE}, TAP {_SUPPORT} UNTIL ITS CENTRAL WEB FACE FACING THAT END "
+        f"MEASURES INSIDE {setting_row(steps.SUPPORT_X_SET_KEY)} FROM THE BLADE "
+        "AT BOTH ENDS OF THE WINDOW WITH A CALIPER DEPTH ROD."
+    ),
     steps.SUPPORT_SCREWED_KEY: (
-        f"DRIVE THE FOUR {_SUPPORT_SCREW} SCREWS DOWN THROUGH {_SUPPORT} INTO "
+        f"TIGHTEN THE FOUR {_SUPPORT_SCREW} SCREWS DOWN THROUGH {_SUPPORT} INTO "
         f"{_BASE}, EVENLY, UNTIL EVERY HEAD SEATS."
+    ),
+    "support-x-checked": (
+        f"CHECK BOTH ENDS OF THAT {_SUPPORT} WEB FACE STILL MEASURE INSIDE THE "
+        f"{_step(steps.SUPPORT_X_SET_KEY)} WINDOW FROM THE SQUARE BLADE WITH THE "
+        "CALIPER DEPTH ROD."
+    ),
+    "support-x-reset": (
+        f"IF EITHER END IS OUT, LOOSEN THE FOUR {_SUPPORT_SCREW} SCREWS TO FINGER-SNUG "
+        f"AND REPEAT STEPS {steps.step_number(steps.SUPPORT_X_SET_KEY)}-"
+        f"{steps.step_number(steps.SUPPORT_SCREWED_KEY)} UNTIL "
+        f"{_step('support-x-checked')} PASSES."
     ),
     "support-flat-checked": f"CHECK {_SUPPORT} LIES FLAT ON {_BASE}.",
     "support-heads-checked": f"CHECK EVERY {_SUPPORT_SCREW} HEAD BEARS ON {_SUPPORT}.",

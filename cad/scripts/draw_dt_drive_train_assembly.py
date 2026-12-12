@@ -99,9 +99,12 @@ from _simplified_names import simplified_name
 from _assembly_as_required import AS_REQUIRED
 import _telemetry
 from ch_channel_assembly_steps import NORTH_BRACKET_SET_KEY, RODS_PINNED_REF
+from ch_pivot_bracket_spec import FOOT_W as BRACKET_FOOT_W
+from channel_frame_geom import CAM_SHAFT_XY, ROCKER_PIVOT_XY
 import cone_line
 from cone_stack_end_play import STACK_FEELER_RANGE
 import cylinder_bank_layout as bank
+from dt_arbor_pedestal_spec import FOOT_WIDTH as PEDESTAL_FOOT_WIDTH
 import dt_cylinder_bank_setting_spec as bank_settings
 from dt_cone_gear_spec import CONE_TEETH, ROUND_BORE_TEETH
 import dt_drive_train_acceptance_assembly_sheet as acceptance_sheet
@@ -1044,6 +1047,32 @@ NORTH_EAR_Y_LIMITS = _inward_limits(
     _NORTH_EAR_Y - rockers.NORTH_EAR_LOCATE_BAND,
     _NORTH_EAR_Y + rockers.NORTH_EAR_LOCATE_BAND,
 )
+# #849 (owner ruling 2026-12-12 + Codjiflo r1 #4900305037/#4900305042/#4900305046):
+# Step 10 turns MHA-FR-01 90 deg on PM-30MV (hole-table X along mill X, Y0 to
+# column) so all touched faces lie <= 69.5 mm behind the spindle (+98.3 mm
+# above the 10 mm column floor, +110.5 mm Y travel spare) and the 113.23 mm
+# face-to-face span runs along the 531 mm mill X travel. Zeroing DRO X on back
+# MHA-DT-02's left (+X) foot side (its local -X BoreLateral datum) and setting
+# back MHA-CH-08's right (-X) side face (its local -X BoreLateral datum) avoids
+# loose-shaft wobble and drops MHA-FR-01 X0, BANK_X_LOCATE_BAND and MHA-FR-05
+# out of axis_dx. Printed as a full .010 in .XXX title-block window (4.453-4.463,
+# not tight -> no necessity entry), charging its exact max offset (0.1326 mm).
+BACK_BRACKET_X_GAP_MM = (
+    (ROCKER_PIVOT_XY[0] - CAM_SHAFT_XY[0])
+    - PEDESTAL_FOOT_WIDTH / 2.0
+    - BRACKET_FOOT_W / 2.0
+)
+_BACK_BRACKET_NOM_IN = round(BACK_BRACKET_X_GAP_MM / 25.4, FIT_LIMIT_PLACES)
+_BACK_BRACKET_LO_MM = (_BACK_BRACKET_NOM_IN - 0.005) * 25.4
+_BACK_BRACKET_HI_MM = (_BACK_BRACKET_NOM_IN + 0.005) * 25.4
+BACK_BRACKET_X_LOCATE_BAND = max(
+    BACK_BRACKET_X_GAP_MM - _BACK_BRACKET_LO_MM,
+    _BACK_BRACKET_HI_MM - BACK_BRACKET_X_GAP_MM,
+)
+BACK_BRACKET_X_LIMITS = (
+    f"{inch_text(_BACK_BRACKET_LO_MM, FIT_LIMIT_PLACES)}-"
+    f"{inch_text(_BACK_BRACKET_HI_MM, FIT_LIMIT_PLACES)}"
+)
 # The closed gear stack's acceptance, gear 0 cam face to gear 19 back face.
 _STACK_LENGTH = bank.G19_BACK_FACE_Z - bank.G0_CAM_FACE_Z
 STACK_WINDOW = inch_window(
@@ -1077,8 +1106,9 @@ def _step_ref(key: str, letter: str = "") -> str:
 
 
 SETTING_TABLE_TITLE = (
-    "SETTING TABLE - DRO ZEROED ON THE MHA-FR-01 HOLE-TABLE DATUM FACES AT STEP "
-    f"{_step_ref('cylinder-stack-accepted', 'R')}; W IS THE PART AS MICED"
+    "SETTING TABLE - DRO ZEROED AT "
+    f"{_step_ref('cylinder-stack-accepted', 'R')} (ROWS 2-3) AND "
+    f"{_step_ref(NORTH_BRACKET_SET_KEY, 'C')} (ROWS 5-6); W IS MICED"
 )
 SETTING_TABLE_HEADER = ("ROW", "STEP", "SETTING", "MEASURE FIRST", "SET TO / ACCEPT", "CHECK WITH")
 SETTING_TABLE_ROWS = (
@@ -1122,10 +1152,18 @@ SETTING_TABLE_ROWS = (
     ),
     (
         "5",
-        _step_ref(NORTH_BRACKET_SET_KEY, "B"),
+        _step_ref(NORTH_BRACKET_SET_KEY, "E"),
         "BACK MHA-CH-08 EAR INNER FACE, DRO Y",
         "-",
         NORTH_EAR_Y_LIMITS,
+        "DRO, EDGE FINDER",
+    ),
+    (
+        "6",
+        _step_ref(NORTH_BRACKET_SET_KEY, "F"),
+        "BACK MHA-CH-08 RIGHT SIDE, DRO X",
+        "-",
+        BACK_BRACKET_X_LIMITS,
         "DRO, EDGE FINDER",
     ),
 )
@@ -1319,7 +1357,8 @@ def lever_pin_peen_note_xy(tip: tuple[float, float]) -> tuple[float, float]:
     return (tip[0] + LEVER_PIN_PEEN_NOTE_DX, tip[1] + LEVER_PIN_PEEN_NOTE_RISE)
 
 
-# Step 10 screws the back MHA-CH-08 down with the channel's own hold-down.
+# Step 10 screws the back MHA-CH-08 down with the channel's own hold-down and
+# halves MHA-CH-05 in its bore for direct drum-to-rocker X location (#849).
 NORTH_BRACKET_SCREW = str(_config.parts("ch-vn-bracket-hold-down-screw")["number"])
 # Steps 8C-8E hang each MHA-CH-00 connecting rod and rocker arm pair on its cam by
 # their own numbers (rubric sample review of v47: "ROD + ARM PAIR" named no part).
@@ -1836,8 +1875,7 @@ CONE_CRANK_STEPS = _note_text(
         # chain, its end link screwed flat to the arm through its eye, the
         # ring closed with pliers through the far link's eye; the cut length
         # prints on MHA-DT-VN-65's own sheet.
-        "6P. SCREW THE END LINK OF MHA-DT-VN-65 FLAT TO MHA-DT-06 WITH MHA-DT-VN-70",
-        "   THROUGH ITS EYE.",
+        "6P. SCREW MHA-DT-VN-65 END LINK FLAT TO MHA-DT-06 WITH MHA-DT-VN-70.",
         # Rule 23 (integration proof run 20261109T062834910Z): the anchor
         # screw's bench acceptance.
         "6Q. CHECK THAT MHA-DT-VN-70 IS SEATED AND DOES NOT TURN BY HAND.",
@@ -1893,7 +1931,7 @@ BANK_STEPS = _note_text(
         # ruling 2026-12-06 (Main), no precedent, #2144), and a re-faced or
         # remade gear comes back through 8-8A before the stack is measured
         # again (8K; Codjiflo r5 on #4166).
-        "8A. CHECK EACH MHA-DT-12'S MICED THICKNESS AND FACE WIDTH PER ITS PRINT.",
+        "8A. CHECK EACH MHA-DT-12 MICED THICKNESS AND FACE WIDTH PER ITS PRINT.",
         "8B. IF ONE IS OUTSIDE ITS LIMITS, RETURN TO STEP 8 WITH A REMADE GEAR.",
         # Each connecting rod comes pinned to its rocker arm (MHA-CH-00's
         # bench pinning step, cited by key): its ring is captured in the closed
@@ -1906,7 +1944,7 @@ BANK_STEPS = _note_text(
         "8E. REPEAT 8C-8D FOR GEARS 1 TO 19 IN ORDER, ALL ALIKE.",
         "8F. CLAMP THE STACK LIGHTLY END TO END, GEAR 0 CAM FACE ON A STOP.",
         f"8G. MEASURE GEAR 19'S BACK FACE ON AN INDICATOR ZEROED ON {STACK_GAUGE_BLOCKS} GAUGE",
-        f"   BLOCKS ON THAT STOP: ACCEPT {STACK_GAUGE_BLOCKS} PLUS THE READING IN {STACK_WINDOW}.",
+        f"   BLOCKS ON THAT STOP: ACCEPT {STACK_GAUGE_BLOCKS} PLUS READING IN {STACK_WINDOW}.",
         # A re-faced or remade gear goes back through 8-8A, then the stack
         # is built and measured again (Codjiflo r5 on #4166).
         "8H. IF LONG, RE-FACE THE THICKEST GEAR'S CAM FACE.",
@@ -1980,7 +2018,7 @@ BANK_STEPS = _note_text(
         # review r7/r8 of PR #2640: no step removed the mandrel).
         "9K. PUSH MHA-DT-13 IN FROM THE BACK UNTIL EACH DOME STANDS PROUD "
         f"({acceptance_ref('arbor-dome')}): IT DRIVES THE MANDREL OUT THE FRONT.",
-        "9L. SPOT MHA-DT-13 THROUGH EACH MHA-DT-02 SET-SCREW TAP WITH A #43 DRILL, .02 DEEP.",
+        "9L. SPOT MHA-DT-13 THRU EACH MHA-DT-02 TAP WITH #43 DRILL, .02 DEEP.",
         "9M. BLOW OUT THE CHIPS.",
         "9N. RUN THE FRONT MHA-SH-VN-54 IN TIGHT, THEN THE BACK ONE.",
         "9P. CHECK THAT EACH GEAR TURNS FREE BY HAND.",
@@ -1995,17 +2033,21 @@ BANK_STEPS = _note_text(
         # and follow their rods); MHA-CH-00 sets the front bracket from it to
         # the ears' span.  Channel assembly MHA-CH-00 cites this step by key
         # (channel_steps.NORTH_BRACKET_SET_REF).  The bracket is a one-screw
-        # static clamp: 10G is its rule-23 bench check (rubric sample round 9).
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}. TAKE THE BACK MHA-CH-08 AND ONE {NORTH_BRACKET_SCREW}",
-        "   FROM MHA-CH-00 (MHA-FR-05 IS ON THE BASE, "
+        # static clamp: 10L is its rule-23 bench check (rubric sample round 9).
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}. TAKE THE BACK MHA-CH-08 AND ONE {NORTH_BRACKET_SCREW} FROM MHA-CH-00",
+        "   (MHA-FR-05 IS ON THE BASE, "
         f"{fr_frame_assembly_steps.step_ref(fr_frame_assembly_steps.SUPPORT_SCREWED_KEY)}).",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}A. STAND THE MHA-CH-08 ON THE MHA-FR-05 RAIL, FOOT TO THE BACK.",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}B. SET THE EAR INNER FACE TO ITS Y (SETTING TABLE ROW 5, {DRO_ZERO_STEP} ZERO).",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}C. CLAMP IT.",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}D. DRILL AND TAP THE RAIL THROUGH THE FOOT PER MHA-FR-05 VIEW B.",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}E. SCREW THE MHA-CH-08 DOWN WITH THE {NORTH_BRACKET_SCREW}.",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}F. RECHECK Y.",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}G. CHECK THAT THE MHA-CH-08 DOES NOT TURN ON MHA-FR-05 BY HAND.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}A. TURN MHA-FR-01 90 DEG: HOLE-TABLE X ON MILL X, Y DATUM TO COLUMN.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}B. TRAM MHA-FR-01 Y DATUM FACE PARALLEL TO MILL X.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}C. ZERO DRO Y ON Y DATUM, DRO X ON BACK MHA-DT-02 LEFT FOOT SIDE.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}D. STAND MHA-CH-08 ON MHA-FR-05 RAIL, FOOT BACK.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}E. SET THE EAR INNER FACE TO ITS Y (SETTING TABLE ROW 5, {_step_ref(NORTH_BRACKET_SET_KEY, 'C')} ZERO).",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}F. SET MHA-CH-08 RIGHT SIDE TO X (ROW 6, {_step_ref(NORTH_BRACKET_SET_KEY, 'C')} ZERO, EDGE FINDER).",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}G. CLAMP IT.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}H. DRILL AND TAP THE RAIL THROUGH THE FOOT PER MHA-FR-05 VIEW B.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}J. SCREW THE MHA-CH-08 DOWN WITH THE {NORTH_BRACKET_SCREW}.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}K. RECHECK Y (ROW 5) AND X (ROW 6).",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}L. CHECK THAT THE MHA-CH-08 DOES NOT TURN ON MHA-FR-05 BY HAND.",
     )
 )
 
@@ -2701,8 +2743,8 @@ _CRANK_CONTINUED_HEADING = f"ASSEMBLY SEQUENCE CONT. - CRANK {CODE_KEY_POINTER}"
     (CRANK_CONTINUED_FROM, _CRANK_CONTINUED_HEADING),
 )
 _BANK_CONTINUED_HEADING = "ASSEMBLY SEQUENCE CONT. - CYLINDER BANK"
-BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}R"
-BANK_LAST_FROM = f"{steps.step_number('cylinder-bank-located')}L"
+BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}U"
+BANK_LAST_FROM = f"{steps.step_number('cylinder-bank-located')}P"
 BANK_PRIMARY, BANK_CONTINUED, BANK_LAST = _split_sequence_chain(
     BANK_STEPS,
     (BANK_CONTINUED_FROM, _BANK_CONTINUED_HEADING),

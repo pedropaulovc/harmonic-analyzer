@@ -89,7 +89,7 @@ def test_every_toleranced_nominal_is_the_cad_constant(budget, nom):
     for key, feat in budget["critical_features"].items():
         if feat["nominal"] is None:
             assert key in (
-                "cam_phase", "mesh_lag_spread", "cone_flat_clock",
+                "cam_phase", "axis_dx", "mesh_lag_spread", "cone_flat_clock",
                 "cone_tip_bond_clock", "cone_key_play",
                 "rocker_tip_land", "stop_face_square", "station_setting",
             ), key
@@ -765,6 +765,72 @@ def test_registration_terms_shift_stations_per_arm_and_common_to_the_stop(nom):
 
     assert budget["stop_face_square"]["tolerance"] == pytest.approx(
         float(ms_sheet.STOP_FACE_FEELER) * 25.4)
+
+
+def test_axis_dx_is_a_common_machine_draw_matching_exact_kinematics(nom):
+    """#849: the drum-to-rocker x offset is shared by all 20 channels (one
+    drum shaft and one rocker pivot shaft per machine), so _channel_model draws
+    one offset per machine from column 0, and its linearised waveform error
+    matches exact deviated kinematics."""
+    x = eb.reference_inputs()["rect_half"]
+    sens = eb.gain_sensitivities(nom)
+    rng = np.random.default_rng(849)
+    v = rng.uniform(-0.5, 0.5, size=(3, eb.N_ELEMENTS))
+    common = np.broadcast_to(v[:, :1], v.shape)
+    actual = eb._channel_model(x, nom, {"axis_dx": v}, sens)
+    assert np.array_equal(
+        actual, eb._channel_model(x, nom, {"axis_dx": common}, sens)
+    )
+    # Exact deviated kinematics for draw 0's single machine-wide offset.
+    delta = float(v[0, 0])
+    shifted = dataclasses.replace(nom, axis_dx=nom.axis_dx + delta)
+    base_e = eb.coefficient_errors_pct(
+        eb.NominalTrial(nom).readout(
+            x, correct_second_harmonic=True, calibrated_stick=True
+        ),
+        x,
+    )
+    shifted_e = eb.coefficient_errors_pct(
+        eb.NominalTrial(shifted).readout(
+            x, correct_second_harmonic=True, calibrated_stick=True
+        ),
+        x,
+    )
+    assert np.max(np.abs(actual[0])) > 0.01
+    assert actual[0] == pytest.approx(shifted_e - base_e, abs=5e-3)
+
+
+def test_axis_dx_budget_matches_the_drum_support_and_bracket_stack(budget):
+    """#849 (owner ruling 2026-12-12 + PM-30MV envelope): axis_dx books the
+    direct pedestal-to-bracket worst-case stack (Check 4G pedestal X shift +
+    back MHA-DT-02 BoreLateral + DT-00 Row 6 + CH-00 Row 6 + MHA-CH-08
+    BoreLateral + F-drill bore radial play over MHA-CH-05), rounded up to the
+    thousandth."""
+    from _printed_tolerance import printed_band_mm
+    import ch_channel_assembly_sheet as ch_sheet
+    import ch_pivot_bracket_spec as brk
+    import ch_pivot_shaft_spec as pivot_shaft
+    import draw_dt_drive_train_assembly as dt_drawing
+    import dt_arbor_pedestal_spec as ped_spec
+    import dt_drive_train_acceptance_assembly_sheet as dt_acc
+
+    feat = budget["critical_features"]["axis_dx"]
+    assert feat["class"] == "channel"
+    assert feat["quantity"] == "phase"
+    ped_bore_lateral = printed_band_mm(
+        ped_spec.DRAWING_PRECISION_BY_NAME["BoreLateral"], unit=ped_spec.UNIT
+    )
+    brk_bore_lateral = printed_band_mm(2, unit=brk.UNIT)
+    bore_radial_play = (brk.BORE_DIA + brk.DRILL_GROWTH - pivot_shaft.SHAFT_DIA) / 2.0
+    worst = (
+        dt_acc.PEDESTAL_X_TRIPWIRE_MM
+        + ped_bore_lateral
+        + dt_drawing.BACK_BRACKET_X_LOCATE_BAND
+        + ch_sheet.SOUTH_BRACKET_X_BAND_MM
+        + brk_bore_lateral
+        + bore_radial_play
+    )
+    assert worst <= feat["tolerance"] < worst + 0.002
 
 
 def test_counter_spring_catalog_range_gates_every_station_case(

@@ -912,7 +912,8 @@ def test_cone_swing_check_requires_installed_stop_inspection_and_seating() -> No
     assert (turns - 1) * pitch - lead < stop_screw.MIN_USEFUL_ENGAGEMENT_MM
     assert turns * pitch <= stop_screw.LENGTH_MIN_MM + 1e-9
     assert turns == 10
-    assert "TURNS (SHEET 16 ROW 19). 5L. CHECK THAT ITS HEAD IS FULLY SEATED." in check
+    stop_row = drawing.acceptance_ref("stop-screw-engagement")
+    assert f"TURNS ({stop_row}). 5L. CHECK THAT ITS HEAD IS FULLY SEATED." in check
     assert "CHECK THAT MHA-DT-20 AND THE MHA-DT-VN-52 SHOULDER STAY SEATED" in check
 
 
@@ -2772,3 +2773,47 @@ def test_arbor_collar_step_match_drills_the_arbor_through_the_collar() -> None:
     MHA-DT-33 as guide instead of pre-drilling both parts to +/-.005."""
     body = _rig_step_body("arbor-collar-pinned")
     assert "MATCH-DRILL 1/16 THRU MHA-DT-22 USING MHA-DT-33 AS GUIDE" in body
+
+
+def test_north_bracket_x_is_located_directly_off_back_pedestal_in_pm30mv_envelope() -> None:
+    """#849 (owner ruling 2026-12-12 + Codjiflo r1): step 10 turns MHA-FR-01
+    90 deg (hole-table X along mill X, Y0 to column) so all touched faces fit
+    PM-30MV's 180 mm Y travel and 177.8 mm column reach (10 mm floor), and sets
+    back MHA-CH-08's right (-X) face off back MHA-DT-02's left (+X) foot side
+    at a full .010 in .XXX window (4.453-4.463, not tight)."""
+    from channel_frame_geom import CAM_SHAFT_XY, ROCKER_PIVOT_XY
+    import ch_pivot_bracket_spec as brk
+    import dt_arbor_pedestal_spec as ped
+    import fr_harmonic_base_spec as base_spec
+    import rocker_bank_layout as rockers
+
+    gap = (
+        (ROCKER_PIVOT_XY[0] - CAM_SHAFT_XY[0])
+        - ped.FOOT_WIDTH / 2.0
+        - brk.FOOT_W / 2.0
+    )
+    assert drawing.BACK_BRACKET_X_GAP_MM == pytest.approx(gap)
+    assert drawing.BACK_BRACKET_X_LIMITS == "4.453-4.463"
+    lo_in, hi_in = (float(s) for s in drawing.BACK_BRACKET_X_LIMITS.split("-"))
+    assert hi_in - lo_in == pytest.approx(0.010)  # full .XXX title-block width
+    # PM-30MV envelope check: Y0 to north ear inner face + .200 edge-finder radius
+    y_behind_spindle = (base_spec.BOTTOM_REAR_Z - rockers.NORTH_EAR_INNER_Z) + 0.100 * 25.4
+    assert y_behind_spindle < 177.8 - 10.0  # column_reach_mm - column_floor_mm
+    assert y_behind_spindle < 180.0  # usable mill-Y travel
+    assert gap < 531.0  # mill-X travel
+    n = drawing.steps.step_number(drawing.NORTH_BRACKET_SET_KEY)
+    row5 = drawing.SETTING_TABLE_ROWS[4]
+    row6 = drawing.SETTING_TABLE_ROWS[5]
+    assert row5[1] == f"{n}E"
+    assert row6 == (
+        "6",
+        f"{n}F",
+        "BACK MHA-CH-08 RIGHT SIDE, DRO X",
+        "-",
+        "4.453-4.463",
+        "DRO, EDGE FINDER",
+    )
+    assert f"{n}A. TURN MHA-FR-01 90 DEG: HOLE-TABLE X ON MILL X, Y DATUM TO COLUMN." in drawing.BANK_STEPS
+    assert f"{n}C. ZERO DRO Y ON Y DATUM, DRO X ON BACK MHA-DT-02 LEFT FOOT SIDE." in drawing.BANK_STEPS
+    assert f"{n}F. SET MHA-CH-08 RIGHT SIDE TO X (ROW 6, {n}C ZERO, EDGE FINDER)." in drawing.BANK_STEPS
+    assert f"{n}K. RECHECK Y (ROW 5) AND X (ROW 6)." in drawing.BANK_STEPS
