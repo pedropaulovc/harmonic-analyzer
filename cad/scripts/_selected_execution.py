@@ -80,7 +80,10 @@ _ORIG_PATH_IS_JUNCTION = Path.is_junction
 
 
 def _is_reparse_entry(entry: os.DirEntry[str]) -> bool:
-    if entry.is_symlink():
+    try:
+        if entry.is_symlink():
+            return True
+    except OSError:
         return True
     if os.name == "nt":
         try:
@@ -91,8 +94,17 @@ def _is_reparse_entry(entry: os.DirEntry[str]) -> bool:
     return False
 
 
+def _fs_entry_key(name: str) -> str:
+    """Host-OS directory lookup key matching ``Path.resolve()`` semantics."""
+    return name.lower() if os.name == "nt" else name
+
+
 def _workspace_path(workspace: Path, value: str) -> str:
     """The pool's path-only contract: resolved repo-relative POSIX spelling."""
+    if "\x00" in value:
+        raise SelectedExecutionError(
+            f"cannot normalize task path {value!r}: embedded null byte"
+        )
     try:
         candidate = Path(value)
         if not candidate.is_absolute():
@@ -133,7 +145,7 @@ class _WorkspacePathResolver:
             if self._workspace_str.endswith(os.sep)
             else self._workspace_str + os.sep
         )
-        self._root_prefix_nc = os.path.normcase(self._root_prefix)
+        self._normcase = os.path.normcase
         self._root_parts = [os.path.normcase(part) for part in self.workspace.parts]
         self._resolved: dict[str, str] = {self._workspace_str: self._workspace_str}
         self._dir_entries: dict[str, dict[str, tuple[str, bool]] | None | bool] = {}
@@ -144,17 +156,23 @@ class _WorkspacePathResolver:
             Path.resolve is _ORIG_PATH_RESOLVE
             and Path.is_junction is _ORIG_PATH_IS_JUNCTION
             and _workspace_path is _ORIG_WORKSPACE_PATH
+            and os.path.normcase is self._normcase
         )
 
     def _scan_dir(self, directory: str) -> dict[str, tuple[str, bool]] | None | bool:
         if directory in self._dir_entries:
             return self._dir_entries[directory]
         try:
+            entries: dict[str, tuple[str, bool]] | None | bool = {}
             with os.scandir(directory) as it:
-                entries: dict[str, tuple[str, bool]] | None | bool = {
-                    os.path.normcase(entry.name): (entry.name, _is_reparse_entry(entry))
-                    for entry in it
-                }
+                for entry in it:
+                    key = _fs_entry_key(entry.name)
+                    if key in entries:
+                        # Case-sensitive directory on a case-folding host:
+                        # force Path.resolve() fallback for ambiguous names.
+                        entries[key] = (entry.name, True)
+                    else:
+                        entries[key] = (entry.name, _is_reparse_entry(entry))
         except (FileNotFoundError, NotADirectoryError):
             entries = None
         except OSError:
@@ -184,7 +202,7 @@ class _WorkspacePathResolver:
         elif entries is None:
             resolved = os.path.join(resolved_parent, name)
         else:
-            hit = entries.get(os.path.normcase(name))
+            hit = entries.get(_fs_entry_key(name))
             if hit is None:
                 resolved = os.path.join(resolved_parent, name)
             else:
@@ -202,14 +220,26 @@ class _WorkspacePathResolver:
         cached = self._str_cache.get(value)
         if cached is not None:
             return cached
-        if not self._can_fast_resolve():
+        if "\x00" in value or not self._can_fast_resolve():
             return _workspace_path(self.workspace, value)
         try:
-            normalized = value.replace("/", os.sep) if os.sep != "/" else value
-            if os.path.isabs(normalized):
-                candidate_str = normalized
+            if os.name == "nt":
+                normalized = value.replace("/", os.sep)
+                drive, tail = os.path.splitdrive(normalized)
+                if drive and tail.startswith(os.sep):
+                    candidate_str = normalized
+                elif not drive and not tail.startswith(os.sep):
+                    candidate_str = os.path.join(self._workspace_str, normalized)
+                else:
+                    # Drive-less root-relative (\foo), drive-relative (C:foo),
+                    # or bare UNC roots: delegate to match Path.is_absolute().
+                    return _workspace_path(self.workspace, value)
             else:
-                candidate_str = os.path.join(self._workspace_str, normalized)
+                candidate_str = (
+                    value
+                    if value.startswith(os.sep)
+                    else os.path.join(self._workspace_str, value)
+                )
             if ".." in candidate_str.split(os.sep) or "." in candidate_str.split(os.sep):
                 resolved_str = str(Path(candidate_str).resolve(strict=False))
             else:
@@ -218,12 +248,12 @@ class _WorkspacePathResolver:
             raise SelectedExecutionError(
                 f"cannot normalize task path {value!r}: {error}"
             ) from error
-        if resolved_str.startswith(self._root_prefix):
-            result = resolved_str[len(self._root_prefix):].replace("\\", "/")
-            self._str_cache[value] = result
-            return result
-        if os.path.normcase(resolved_str).startswith(self._root_prefix_nc):
-            result = resolved_str[len(self._root_prefix):].replace("\\", "/")
+        if (
+            resolved_str.startswith(self._root_prefix)
+            and len(resolved_str) > len(self._root_prefix)
+        ):
+            rel = resolved_str[len(self._root_prefix):]
+            result = rel.replace(os.sep, "/") if os.sep != "/" else rel
             self._str_cache[value] = result
             return result
         candidate = Path(resolved_str)

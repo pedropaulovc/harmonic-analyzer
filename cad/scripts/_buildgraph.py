@@ -20,6 +20,7 @@ import contextlib
 import functools
 import hashlib
 import io
+import itertools
 import json
 import os
 import pickle
@@ -28,6 +29,7 @@ import stat
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from dataclasses import asdict, fields
 from enum import Enum
 from pathlib import Path
@@ -873,7 +875,10 @@ RECIPE_SKIP_MODULES = frozenset({
 
 def _is_reparse_entry(entry: os.DirEntry[str]) -> bool:
     """True when ``entry`` is a symlink or (on Windows) any reparse point/junction."""
-    if entry.is_symlink():
+    try:
+        if entry.is_symlink():
+            return True
+    except OSError:
         return True
     if os.name == "nt":
         try:
@@ -882,6 +887,28 @@ def _is_reparse_entry(entry: os.DirEntry[str]) -> bool:
             return True
         return bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT)
     return False
+
+
+def _entry_is_dir(entry: os.DirEntry[str]) -> bool:
+    try:
+        return entry.is_dir(follow_symlinks=True)
+    except OSError:
+        return False
+
+
+def _entry_is_file(entry: os.DirEntry[str]) -> bool:
+    try:
+        return entry.is_file(follow_symlinks=True)
+    except OSError:
+        return False
+
+
+def _dir_identity(path: Path) -> tuple[int, int] | None:
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return (st.st_dev, st.st_ino) if st.st_ino else None
 
 
 def _scandir_files(
@@ -894,26 +921,35 @@ def _scandir_files(
 ) -> list[tuple[Path, Path]]:
     """Enumerate files ending with ``suffix`` under ``root`` via ``os.scandir``.
 
-    Returns sorted ``(lexical_path, resolved_path)`` pairs. For non-reparse
-    entries under an already-resolved directory, ``resolved_dir / entry.name``
-    carries the exact on-disk casing with zero extra ``_getfinalpathname``
-    syscalls; symlinked or reparse entries fall back to :func:`_resolved`.
-    When ``Path.resolve`` is monkeypatched, always delegates to ``path.resolve``.
+    Returns sorted ``(lexical_path, resolved_path)`` pairs. Matches
+    ``Path.rglob``'s default ``recurse_symlinks=False`` by never descending into
+    symlinked or junction directories, and tracks visited directories as a
+    defense-in-depth cycle guard. For non-reparse entries under an
+    already-resolved directory, ``resolved_dir / entry.name`` carries the exact
+    on-disk casing with zero extra ``_getfinalpathname`` syscalls; symlinked or
+    reparse file entries fall back to :func:`_resolved`. When ``Path.resolve``
+    is monkeypatched, always delegates to ``path.resolve``.
     """
     use_fast = Path.resolve is _ORIG_PATH_RESOLVE
     resolved_root = _resolved(root)
     if use_fast and root.is_absolute():
         _RESOLVED_PATHS[str(root)] = resolved_root
     results: list[tuple[Path, Path]] = []
+    visited_paths: set[Path] = {resolved_root}
+    visited_inodes: set[tuple[int, int]] = set()
+    root_id = _dir_identity(resolved_root)
+    if root_id is not None:
+        visited_inodes.add(root_id)
 
     def walk(lexical_dir: Path, resolved_dir: Path, is_root: bool) -> None:
         try:
-            entries = list(os.scandir(lexical_dir))
+            with os.scandir(lexical_dir) as it:
+                entries = list(it)
         except OSError:
             return
         if not is_root and require_init:
             if not any(
-                e.name == "__init__.py" and e.is_file(follow_symlinks=True)
+                e.name == "__init__.py" and _entry_is_file(e)
                 for e in entries
             ):
                 return
@@ -921,15 +957,27 @@ def _scandir_files(
             name = entry.name
             lexical_child = lexical_dir / name
             reparse = _is_reparse_entry(entry)
-            if entry.is_dir(follow_symlinks=True):
-                if not recursive or name in skip_dirs:
+            if _entry_is_dir(entry):
+                if reparse or not recursive or name in skip_dirs:
                     continue
-                if use_fast and not reparse:
+                if use_fast:
                     resolved_child = resolved_dir / name
                     if lexical_child.is_absolute():
                         _RESOLVED_PATHS[str(lexical_child)] = resolved_child
                 else:
                     resolved_child = _resolved(lexical_child)
+                if resolved_child in visited_paths:
+                    continue
+                try:
+                    st = entry.stat(follow_symlinks=False)
+                    child_id = (st.st_dev, st.st_ino) if st.st_ino else None
+                except OSError:
+                    child_id = None
+                if child_id is not None:
+                    if child_id in visited_inodes:
+                        continue
+                    visited_inodes.add(child_id)
+                visited_paths.add(resolved_child)
                 walk(lexical_child, resolved_child, False)
                 continue
             if not name.endswith(suffix):
@@ -1026,12 +1074,21 @@ def _module_by_path() -> dict[Path, str]:
 # outside the checkout (farm workspaces run clean -ffdx) and best-effort;
 # HARMONIC_BUILDGRAPH_CACHE overrides the directory or disables it ("off").
 _FACTS_ENV = "HARMONIC_BUILDGRAPH_CACHE"
-# Beyond this many entries a save keeps only what this process used, so a
-# long-lived store sheds old source versions (~0.6 MB per 2k entries).
-_FACTS_MAX_ENTRIES = 10_000
+# Beyond this many entries a save trims the oldest entries while keeping every
+# entry used by this process, so a long-lived store sheds old source versions
+# without a single-leaf worker wiping the shared host store (~6-7k entries per
+# commit across all fact namespaces; 30k gives ~4-5 commits of headroom).
+_FACTS_MAX_ENTRIES = 30_000
 # Bump when the encoded shape of a stored fact changes without _buildgraph.py
 # itself changing.
 _FACTS_SCHEMA = 1
+_THIS_FILE = Path(__file__).resolve()
+
+
+@functools.lru_cache(maxsize=None)
+def _file_version_tag(path: Path) -> str:
+    """Short content hash of an external analyzer source file."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
 class _BuiltinsOnly(pickle.Unpickler):
@@ -1116,9 +1173,16 @@ class _FactStore:
         self._dirty = False
         # Merge with whatever a concurrent process saved since we loaded: every
         # entry is content-addressed, so any union of them is still correct.
+        # Move entries touched by this process to the tail so capacity trimming
+        # sheds the oldest unused entries instead of wiping the shared store.
         merged = {**self._read(self._path), **(self._entries or {})}
+        for key in self._used:
+            merged.pop(key, None)
+        merged.update(self._used)
         if len(merged) > _FACTS_MAX_ENTRIES:
-            merged = dict(self._used)
+            keep = max(len(self._used), _FACTS_MAX_ENTRIES)
+            drop = len(merged) - keep
+            merged = dict(itertools.islice(merged.items(), drop, None))
         try:
             self._path.parent.mkdir(parents=True, exist_ok=True)
             fd, temporary = tempfile.mkstemp(
@@ -1135,16 +1199,52 @@ class _FactStore:
 _FACTS = _FactStore()
 
 
-def _persisted_facts(name: str, encode=lambda value: value, decode=lambda raw: raw):
+def _persisted_facts(
+    name: str,
+    encode=lambda value: value,
+    decode=lambda raw: raw,
+    *,
+    version_files: tuple[Path, ...] = (),
+    version_salt: str = "",
+):
     """Keep a pure ``text -> facts`` function's results in :data:`_FACTS`.
 
     ``encode`` must reduce the result to builtin containers of strings (the
     store refuses to unpickle anything else) and ``decode`` must rebuild it.
     Exceptions (a ``SyntaxError``) are never stored: the next process re-raises
     them by parsing again.
+
+    Because the pickle filename only hashes ``_buildgraph.py``, any decorated
+    function defined outside ``_buildgraph.py`` automatically folds the SHA-256
+    of its own source file (plus any extra ``version_files`` / ``version_salt``)
+    into the fact key so analyzer edits invalidate stale persisted entries.
     """
 
     def wrap(function):
+        code_file = function.__code__.co_filename
+        source_path = (
+            Path(code_file).resolve()
+            if code_file and not (code_file.startswith("<") and code_file.endswith(">"))
+            else None
+        )
+        watched_files = tuple(
+            sorted(
+                {
+                    *(
+                        (source_path,)
+                        if source_path is not None and source_path != _THIS_FILE
+                        else ()
+                    ),
+                    *(Path(p).resolve() for p in version_files),
+                }
+            )
+        )
+        code_tag = (
+            hashlib.sha256(function.__code__.co_code).hexdigest()[:16]
+            if source_path is None and not watched_files
+            else ""
+        )
+
         @functools.wraps(function)
         def facts(text: str, *extra):
             digest = hashlib.sha256()
@@ -1154,7 +1254,18 @@ def _persisted_facts(name: str, encode=lambda value: value, decode=lambda raw: r
                 repr(sorted(e)) if isinstance(e, (set, frozenset)) else repr(e)
                 for e in extra
             )
-            for part in (name, text, *parts):
+            version_parts: list[str] = []
+            for path in watched_files:
+                try:
+                    version_parts.append(f"file:{_file_version_tag(path)}")
+                except OSError:
+                    fallback = hashlib.sha256(function.__code__.co_code).hexdigest()[:16]
+                    version_parts.append(f"code:{fallback}")
+            if code_tag:
+                version_parts.append(f"code:{code_tag}")
+            if version_salt:
+                version_parts.append(f"salt:{version_salt}")
+            for part in (name, *version_parts, text, *parts):
                 digest.update(part.encode("utf-8", "surrogatepass"))
                 digest.update(b"\0")
             key = digest.digest()
@@ -1462,6 +1573,11 @@ def is_racy_mtime(mtime_s: float) -> bool:
     return time.time_ns() - int(mtime_s * 1e9) < _RACY_NS
 
 
+def is_racy_mtime_ns(mtime_ns: int) -> bool:
+    """True when a nanosecond mtime is too recent to identify file content."""
+    return time.time_ns() - mtime_ns < _RACY_NS
+
+
 def read_source(path: Path) -> str:
     """``path``'s UTF-8 text, re-read only when its (mtime_ns, size) moved.
 
@@ -1492,6 +1608,15 @@ def read_source(path: Path) -> str:
     return text
 
 
+_CACHE_CLEAR_HOOKS: list[Callable[[], None]] = []
+
+
+def _register_cache_clear_hook(hook: Callable[[], None]) -> None:
+    """Register a process-cache clearer invoked by :func:`clear_import_caches`."""
+    if hook not in _CACHE_CLEAR_HOOKS:
+        _CACHE_CLEAR_HOOKS.append(hook)
+
+
 def clear_import_caches() -> None:
     """Forget every per-process fact about the local module tree: the module map,
     each module's direct imports, the import closures, the resolved paths and the
@@ -1506,8 +1631,11 @@ def clear_import_caches() -> None:
     _direct_local_imports.cache_clear()
     _module_closure.cache_clear()
     _stamps_in_closure.cache_clear()
+    _file_version_tag.cache_clear()
     _RESOLVED_PATHS.clear()
     _SOURCE_TEXT.clear()
+    for hook in _CACHE_CLEAR_HOOKS:
+        hook()
 
 
 # --- Syntax digests of recipe sources ---------------------------------------

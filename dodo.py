@@ -112,7 +112,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "cad" / "scripts"))
 # ``_resolved`` is the graph's per-process ``Path.resolve()`` memo (dropped by
 # ``clear_import_caches``); dodo's per-task path plumbing shares it.
 from _buildgraph import (  # noqa: E402
+    _ORIG_PATH_RESOLVE,
     _persisted_facts,
+    _register_cache_clear_hook,
     _resolved,
     ASSEMBLY_ORDER,
     CAD_OUT,
@@ -136,6 +138,7 @@ from _buildgraph import (  # noqa: E402
     fastener_rows_selected,
     interference_contract_file,
     is_racy_mtime,
+    is_racy_mtime_ns,
     machine_family_files,
     tolerance_family_files,
     module_deps_of,
@@ -1822,6 +1825,7 @@ def _write_stamp(label: str, stamp: str) -> None:
 
 
 _REL_TAG_CACHE: dict[tuple[Path, str], str] = {}
+_register_cache_clear_hook(_REL_TAG_CACHE.clear)
 
 
 def _rel_tag(f: str) -> str:
@@ -1831,16 +1835,23 @@ def _rel_tag(f: str) -> str:
     This matters because the recipe digest now feeds the cross-machine REMOTE CACHE
     KEY via ``_stable_artefact_digest`` -> an absolute tag would shift every
     assembly's key per checkout path and silently defeat cross-machine hits.
-    Falls back to the basename for a path outside the repo (none today; defensive)."""
+    Falls back to the basename for a path outside the repo (none today; defensive).
+
+    Only absolute paths are memoized (matching ``_buildgraph._resolved``):
+    relative paths depend on CWD and must re-resolve across ``os.chdir()``."""
+    use_cache = Path.resolve is _ORIG_PATH_RESOLVE
     key = (REPO_ROOT, f)
-    cached = _REL_TAG_CACHE.get(key)
-    if cached is not None:
-        return cached
+    if use_cache:
+        cached = _REL_TAG_CACHE.get(key)
+        if cached is not None:
+            return cached
+    p = Path(f)
     try:
-        tag = _resolved(Path(f)).relative_to(REPO_ROOT).as_posix()
+        tag = _resolved(p).relative_to(REPO_ROOT).as_posix()
     except ValueError:
         tag = os.path.basename(f)
-    _REL_TAG_CACHE[key] = tag
+    if use_cache and p.is_absolute():
+        _REL_TAG_CACHE[key] = tag
     return tag
 
 
@@ -1871,7 +1882,8 @@ def _digest_files(files: list[str], *, _memo: dict[str, str] | None = None) -> s
     return h.hexdigest()
 
 
-_WRITTEN_SIDECARS: dict[Path, tuple[str, str]] = {}
+_WRITTEN_SIDECARS: dict[Path, tuple[str, str, tuple[int, int]]] = {}
+_register_cache_clear_hook(_WRITTEN_SIDECARS.clear)
 
 
 def _write_digest_sidecar(path: Path, digest: str) -> str:
@@ -1879,8 +1891,13 @@ def _write_digest_sidecar(path: Path, digest: str) -> str:
     stat fast-path -- stays stable across no-op runs; a bump flips the content, hence
     the mtime, hence every dependent COM task). Returns the resolved path string."""
     cached = _WRITTEN_SIDECARS.get(path)
-    if cached is not None and cached[0] == digest and os.path.exists(cached[1]):
-        return cached[1]
+    if cached is not None and cached[0] == digest:
+        try:
+            st = os.stat(cached[1])
+        except OSError:
+            st = None
+        if st is not None and (st.st_mtime_ns, st.st_size) == cached[2]:
+            return cached[1]
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         current = path.read_text(encoding="utf-8").strip()
@@ -1889,7 +1906,17 @@ def _write_digest_sidecar(path: Path, digest: str) -> str:
     if current != digest:
         path.write_text(digest + "\n", encoding="utf-8")
     resolved = str(_resolved(path))
-    _WRITTEN_SIDECARS[path] = (digest, resolved)
+    try:
+        st = os.stat(resolved)
+    except OSError:
+        _WRITTEN_SIDECARS.pop(path, None)
+        return resolved
+    # Refuse to memoize racily-clean files (matching read_source): a same-size
+    # overwrite within one filesystem tick would keep (mtime_ns, size).
+    if is_racy_mtime_ns(st.st_mtime_ns):
+        _WRITTEN_SIDECARS.pop(path, None)
+    else:
+        _WRITTEN_SIDECARS[path] = (digest, resolved, (st.st_mtime_ns, st.st_size))
     return resolved
 
 
@@ -1913,9 +1940,13 @@ def _stl(stem: str) -> Path:
 def _part_configuration_outputs(stem: str) -> list[Path]:
     """Exact member STEP/PNG/certificate outputs owned only by this part task.
 
-    Reads only ``cad/config/parts/<dashed>.yaml`` (and checks ``_defaults.yaml``
-    for any default ``configuration_quantities``) so single-part tasks avoid
-    loading all ~185 part YAML files through ``_config._doc('parts')``.
+    Reads only ``cad/config/parts/<dashed>.yaml`` (and ``_defaults.yaml``) for
+    the common single-configuration case so single-part tasks avoid loading all
+    ~185 part YAML files through ``_config._doc('parts')`` (``_config.py`` and
+    ``_part_configuration_exports.py`` sit in recipe closures, so keeping the
+    single-file fast path here avoids re-keying parts). Any multi-configuration
+    part or schema/YAML mismatch delegates directly to
+    ``part_configuration_outputs`` so validation stays single-sourced.
     """
     dashed = stem.replace("_", "-")
     row_path = CONFIG_DIR / "parts" / f"{dashed}.yaml"
@@ -1925,58 +1956,29 @@ def _part_configuration_outputs(stem: str) -> list[Path]:
     defaults_text = read_source(defaults_path) if defaults_path.is_file() else ""
     text = read_source(row_path)
     if (
-        "configuration_quantities" not in text
-        and "configuration_quantities" not in defaults_text
+        "configuration_quantities" in text
+        or "configuration_quantities" in defaults_text
     ):
-        return []
-    if "configuration_quantities" in defaults_text:
         from _part_configuration_exports import part_configuration_outputs
 
         return part_configuration_outputs(stem, CAD_OUT)
     import yaml
-    from _part_configuration_exports import (
-        configuration_manifest_path,
-        member_export_paths,
-        mesh_key,
-    )
 
     loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
-    doc = yaml.load(text, Loader=loader) or {}
-    row = doc.get(dashed) if isinstance(doc, dict) else None
-    if not isinstance(row, dict) or row.get("configuration_quantities") is None:
-        return []
-    quantities = row.get("configuration_quantities")
-    default = row.get("default_configuration")
+    try:
+        doc = yaml.load(text, Loader=loader) or {}
+    except yaml.YAMLError:
+        doc = None
     if (
-        not isinstance(quantities, dict)
-        or not quantities
-        or not isinstance(default, str)
-        or default not in quantities
-        or any(
-            not isinstance(name, str)
-            or re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", name) is None
-            or not isinstance(quantity, int)
-            or isinstance(quantity, bool)
-            or quantity <= 0
-            for name, quantity in quantities.items()
-        )
+        not isinstance(doc, dict)
+        or set(doc) != {dashed}
+        or not isinstance(doc[dashed], dict)
+        or doc[dashed].get("configuration_quantities") is not None
     ):
         from _part_configuration_exports import part_configuration_outputs
 
         return part_configuration_outputs(stem, CAD_OUT)
-    names = (default, *(name for name in quantities if name != default))
-    if len({mesh_key(stem, name) for name in names}) != len(names):
-        from _part_configuration_exports import part_configuration_outputs
-
-        return part_configuration_outputs(stem, CAD_OUT)
-    directory = CAD_OUT / "part-neutral" / dashed
-    outputs: list[Path] = []
-    for name in names:
-        paths = member_export_paths(stem, name, names[0], CAD_OUT)
-        outputs.append(directory / paths["step"].name)
-        outputs.append(paths["png"])
-    outputs.append(configuration_manifest_path(stem, CAD_OUT))
-    return outputs
+    return []
 
 
 def _validate_part_configuration_outputs(stem: str, key: str) -> None:
@@ -3959,22 +3961,13 @@ def _machinist_review_leaf(
     return key, aggregate
 
 
-@functools.lru_cache(maxsize=1)
-def _review_mode_analyzer_tag() -> str:
-    return hashlib.sha256(
-        (SCRIPTS_DIR / "_machinist_review_mode.py").read_bytes()
-    ).hexdigest()[:16]
-
-
 @_persisted_facts(
     "drawing_review_mode",
     encode=lambda mode: mode.value,
     decode=MachinistReviewMode,
+    version_files=(Path(_ORIG_MODE_FOR_DRAWING.__code__.co_filename),),
 )
-def _persisted_review_mode_from_source(
-    text: str, analyzer_tag: str
-) -> MachinistReviewMode:
-    del analyzer_tag
+def _persisted_review_mode_from_source(text: str) -> MachinistReviewMode:
     from _machinist_review_mode import _mode_for_source
 
     return _mode_for_source("<drawing>", text)
@@ -3984,10 +3977,8 @@ def _cached_mode_for_drawing(script: Path) -> MachinistReviewMode:
     if mode_for_drawing is not _ORIG_MODE_FOR_DRAWING:
         return mode_for_drawing(script)
     try:
-        return _persisted_review_mode_from_source(
-            read_source(script), _review_mode_analyzer_tag()
-        )
-    except ValueError:
+        return _persisted_review_mode_from_source(read_source(script))
+    except (ValueError, SyntaxError):
         # Re-run through mode_for_drawing so the canonical path appears in the error.
         return mode_for_drawing(script)
 
