@@ -436,7 +436,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, 12.7], supports_mm = [3.1
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0: the turned outside's axis, the 3D probe on the outside."
-instruction_detailed = "3D probe in (console `M6 T99`). Raise Z clear; jog to X0 off the outside on its −Y side and lower the ball to about .20 below the front face: Y0 midway between the outside's two sides as Reading a size says, from −Y first; between them raise, cross over and lower. Raise Z clear; jog to Y0 off the outside on its −X side, lower: X0 midway the same way, from −X first."
+instruction_detailed = "3D probe in (console `M6 T99`). Raise Z clear; jog the ball, by eye, in line with the outside's axis in X, off its −Y side and lower it to about .20 below the front face: Y0 midway between the outside's two sides as Reading a size says, from −Y first; between them raise, cross over and lower. Raise Z clear; jog to Y0 off the outside on its −X side, lower: X0 midway the same way, from −X first."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the front face, the 3D probe at X0 Y.1200, between the tapped hole and the outside, off the holes' line."

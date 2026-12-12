@@ -237,6 +237,14 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: "(spindle left on)",
             "pauses",
         ),
+        # A socket's tube stop left parked over the socket instead of 4.00 inboard.
+        (
+            "fr-harmonic-base-16-socket-a2",
+            "A2_stop1",
+            lambda line: line.startswith("G0 X"),
+            lambda line: "G0 X0.0000 Y0.0000",
+            "pauses",
+        ),
         # A cross-screw tap drill run past its depth.
         (
             "fr-harmonic-base-15-cross",

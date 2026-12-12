@@ -137,6 +137,11 @@ SOCKET_WCS = {"A1": "G55", "A2": "G56", "A3": "G57", "A4": "G58"}
 # Finishing circles each socket gets: from the first size up in steps; the
 # tube is tried after each but the last.
 SOCKET_CIRCLES = 6
+# At each trial M0 stop (#4254), the 3/8 end mill lifts CLAMP_RISE_MM and
+# parks this far inboard along X (toward G54 X0, Y unchanged): clears the
+# Ø1.00 MHA-FR-03 tube (R 0.50 in) and the PM-30MV Ø4.24 quill collar
+# (R 2.12 in) by 1.38 in of radial air without changing the Y travel.
+SOCKET_PARK_X_MM = 4.0 * IN
 
 
 def _r(value: float) -> float:
@@ -1162,6 +1167,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     _agree(plan, "socket_last_dia_mm", sizes_last)
     sizes = [p["socket_first_dia_mm"] + k * p["socket_step_mm"] for k in range(SOCKET_CIRCLES)]
     stops = SOCKET_CIRCLES - 1
+    socket_xy = {tag: (sockets[tag]["at"][0], -sockets[tag]["at"][2]) for tag in ("A2", "A4")}
+    socket_xy |= {tag: (-sockets[tag]["at"][0], sockets[tag]["at"][2]) for tag in ("A1", "A3")}
     for i, tag in enumerate(("A2", "A4", "A1", "A3")):
         bp_ = Path(socket_top + CLAMP_RISE_MM, socket_top)
         bp_.lines.append(SOCKET_WCS[tag])
@@ -1190,6 +1197,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         circle(bp_, sizes[0])
         stock_s = ((-30.0, 30.0), (-30.0, 30.0), (floor - 5.0, socket_top))
         jobs.append(em_job(f"{tag}_bore", f"socket {tag}", bp_.lines, stock_s))
+        park_x = -math.copysign(SOCKET_PARK_X_MM, socket_xy[tag][0])
         for n in range(1, SOCKET_CIRCLES):
             manual[f"{tag}_stop{n}"] = {
                 "tool": numbers["em-3-8"],
@@ -1197,8 +1205,9 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                 "setting": "SPINDLE STAYS OFF",
                 "gcode": [
                     f"G0 Z{_f(socket_top + CLAMP_RISE_MM)}",
+                    f"G0 X{_f(park_x)} Y0.0000",
                     "M5",
-                    f"%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. TRY THE MHA-FR-03 TUBE IN {tag}. SLIDES IN BY HAND, NO ROCK:"
+                    f"%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED (CUTTER PARKED 4.00 INBOARD). TRY THE MHA-FR-03 TUBE IN {tag}. SLIDES IN BY HAND, NO ROCK:"
                     " RESET, NEXT FILE. TIGHT: SPINDLE ON, CYCLE START (THE NEXT CIRCLE)",
                     "M0",
                 ],
@@ -1207,7 +1216,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             circle(cp2, sizes[n])
             jobs.append(em_job(f"{tag}_circle{n + 1}", f"socket {tag} circle {n + 1}", cp2.lines, stock_s))
         name = f"fr-harmonic-base-{16 + i:02d}-socket-{tag.lower()}"
-        standard(name, socket_top, ["em-3-8"], [[em_rpm]], floor, pauses=stops, spindle_off=True)
+        standard(name, socket_top, ["em-3-8"], [[em_rpm]], floor, pauses=stops, at=[(park_x, 0.0)] * stops, spindle_off=True)
 
     # Every band job stays on the band toward the column, at most its
     # overlap in front of the middle (where the other half's clamps stand).
@@ -1245,8 +1254,6 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # turned end for end, visits the same walls negated.
     ref_wall = f["ref_hole_r1"]["nominal_dia"] / 2 - p["probe_radius_mm"]
     ref_reach = [y + side * ref_wall for _x, y in refs_b.values() for side in (-1.0, 1.0)]
-    socket_xy = {tag: (sockets[tag]["at"][0], -sockets[tag]["at"][2]) for tag in ("A2", "A4")}
-    socket_xy |= {tag: (-sockets[tag]["at"][0], sockets[tag]["at"][2]) for tag in ("A1", "A3")}
 
     def socket_offsets(tags: tuple[str, ...]) -> dict[str, tuple[float, float, float]]:
         return {f"fr-harmonic-base-{16 + ('A2', 'A4', 'A1', 'A3').index(t):02d}-socket-{t.lower()}": (*socket_xy[t], 0.0) for t in tags}

@@ -817,7 +817,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "File done, still bonded: the length and the height with the 3D probe, before tapping."
-instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; its ball beside the platen's edge at mid-thickness, clear of the bar. Reading a size, X: the left edge (corner BL), then the right edge (BR); then Y: the front edge (BL), then the back edge (TL); the step's zero back after each. Probe out."
+instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; its ball beside the platen's edge at mid-thickness, clear of the bar. Reading a size, X: left edge toward +X, then right edge toward −X; then Y: front edge toward +Y, then back edge toward −Y; the step's zero back after each. Probe out."
 inspection = "Length (the X notes) {{cad.right_edge_width_min_in:.3dot}}–{{cad.right_edge_width_max_in:.3dot}}; height (the Y notes) {{cad.top_edge_height_min_in:.3dot}}–{{cad.top_edge_height_max_in:.3dot}}. Over: run pd-platen-04-platen again from its start, check again; still over: smooth-file the right edge (length) or front edge (height) back square by the excess, in place; check again. Under: do not tap; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_edge_width_band_mm}}" }, { gauge = "mill-y-dro", band_mm = "{{cad.top_edge_height_band_mm}}" }]
 

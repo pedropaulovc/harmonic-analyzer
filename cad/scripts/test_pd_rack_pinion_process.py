@@ -227,10 +227,15 @@ def test_the_blank_leaves_the_allowances() -> None:
     assert P["od_cut_z_in"] < rear_max + nose_r + 0.02
     for cut in PLAN["setups"][1]["operations"][4]["turning_cuts"]:
         assert cut["end_z_mm"] == pytest.approx(-P["od_cut_z_in"] * IN, abs=1e-4)
-    # The bore's chamfer as a mouth diameter.
+    # The bore's chamfer is read directly as a 45° leg with the 10x loupe's
+    # 0.1 mm (.0039 in) reticle divisions (#4384; calipers' inside jaws sit at
+    # an unknown depth on the cone).
     bore = FEATURES["features"]["bore"]
-    clo, chi = (v / IN for v in bore["chamfer"])
-    dia = bore["nominal_dia"] / IN
-    assert P["csk_mouth_min_in"] == pytest.approx(dia + 2 * clo, abs=1e-3)
-    assert P["csk_mouth_max_in"] == pytest.approx(dia + 2 * chi, abs=1e-3)
-    assert P["csk_mouth_min_in"] < P["csk_mouth_aim_in"] < P["csk_mouth_max_in"]
+    clo_mm, chi_mm = bore["chamfer"]
+    reticle_mm = 0.1
+    assert 1.25 <= clo_mm / reticle_mm <= 1.35
+    assert 3.75 <= chi_mm / reticle_mm <= 3.85
+    op_chamfer = PLAN["setups"][3]["operations"][1]
+    assert "loupe" in PLAN["setups"][3].get("uses", [])
+    assert "1¼–3¾ divisions" in op_chamfer["inspection"]
+    assert "calipers" not in op_chamfer["instruction"].lower()

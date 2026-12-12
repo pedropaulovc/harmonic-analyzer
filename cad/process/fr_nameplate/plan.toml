@@ -4,7 +4,7 @@
 # blackened, the letters and border left proud and polished.
 #
 # Route chosen for speed:
-# Setup 1, bench and saw: mike the owned 6 x 6 sheet (stock-bought.toml
+# Setup 1, bench and saw: caliper the owned 6 x 6 sheet (stock-bought.toml
 #   c260-sheet-063-6x6, McMaster-Carr 8956K455) and saw a 2.20 in strip off
 #   one edge, the sheet between scrap boards in the miter saw's vise (as
 #   ms_stop_plate saws its sheet). The strip keeps the sheet's full 6 in
@@ -97,10 +97,10 @@ blank_width_mm = 55.88
 saw_error_mm = 1.5875
 blank_width_min_in = 2.14
 blank_width_max_in = 2.26
-# The sheet's thickness as bought: .063 ±.003 (ASTM B248, as pn_pen_hanger
-# reads the same sheet), inside the drawing's .063 ±.005.
-sheet_thickness_min_mm = 1.524
-sheet_thickness_max_mm = 1.6764
+# The sheet's thickness: the drawing's .063 ±.005 (.058–.068, back.thickness;
+# .058 less the .012 deepest etch holds the drawing's .046 MIN floor).
+sheet_thickness_min_mm = 1.4732
+sheet_thickness_max_mm = 1.7272
 # --- Layout on the spoil plate (work X/Y) ---
 # The plate's left edge this far in from the strip's left end (X0), its top
 # edge this far from Y0 (the fixed jaw's face).
@@ -140,17 +140,17 @@ blank_area_mm2 = 8516.112
 # The cutter's tip .004 in into the spoil plate (Z0 its top), at least
 # through_margin_min_mm below the thinnest sheet's underside on the thinnest
 # stack, no deeper than spoil_cut_max_mm. The depth runs from the thickest
-# sheet's top on the thickest stack (.013 + .066) to the tip in level_count
+# sheet's top on the thickest stack (.013 + .068) to the tip in level_count
 # equal levels, each at most Harvey's .5 x D slotting depth (SF_896200):
-# 2.108 / (.5 x 1.5748) = 2.68, so three levels of .7027 mm (.0277 in).
+# 2.1588 / (.5 x 1.5748) = 2.74, so three levels of .7196 mm (.0283 in).
 sheet_tip_z_mm = -0.1016
 sheet_tip_into_plate_mm = 0.1016
 through_margin_min_mm = 0.2
 spoil_cut_max_mm = 0.254
-sheet_depth_mm = 2.108
+sheet_depth_mm = 2.1588
 level_depth_max_fraction = 0.5
 level_count = 3
-level_depth_mm = 0.7027
+level_depth_mm = 0.7196
 # The 1/16 end mill (shop tools.endmill-carbide-3fl-1-16-downcut
 # diameter_mm; the recipe checks it).
 sheet_cutter_dia_mm = 1.5748
@@ -332,9 +332,9 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the sheet at three places along its straightest factory edge (Op 20 marks it BACK), 1/2 in in."
-inspection = "Every reading {{process.sheet_thickness_min_mm:in.3dot}}–{{process.sheet_thickness_max_mm:in.3dot}}. If one is outside: this is not the .063 sheet, and the route stops here (the cut's depth and the floor left under the etched field count on it)."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.sheet_thickness_min_mm}}", "{{process.sheet_thickness_max_mm}}"] }]
+instruction = "Measure the sheet's thickness with the calipers at three places along its straightest factory edge (Op 20 marks it BACK), 1/2 in in."
+inspection = "Every reading {{process.sheet_thickness_min_mm:in.3dot}}–{{process.sheet_thickness_max_mm:in.3dot}} (calipers). If one is outside: this is not the .063 sheet, and the route stops here (the cut's depth and the floor left under the etched field count on it)."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.sheet_thickness_min_mm}}", "{{process.sheet_thickness_max_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"
