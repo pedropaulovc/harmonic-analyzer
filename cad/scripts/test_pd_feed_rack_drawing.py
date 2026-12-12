@@ -161,9 +161,11 @@ def test_engagement_shortfall_and_walls_are_declared_minors() -> None:
     assert spec.TAP_FACE_WALL_MIN == pytest.approx(min(back, spec.TAP_FRONT_WALL_MIN))
     assert spec.TAP_FACE_WALL_STATEMENT in drawing.NOTES_TEXT
     assert min(spec.TAP_FACE_WALL_MIN, spec.TAP_TOOTH_WALL_MIN) < WALL_FLOOR_MM
+    from machinist_exceptions import load_exceptions
+
     declared = {
-        entry["id"]: entry["kind"]
-        for entry in _config.parts(builder.PART_NAME)["machinist_exceptions"]
+        entry.id: entry.kind
+        for entry in load_exceptions(_config.CONFIG_DIR, builder.PART_NAME, "part")
     }
     assert declared["RV-02"] == declared["RV-03"] == "minor"
     assert spec.ENGAGEMENT_STATEMENT in drawing.TAP_CALLOUT_BELOW

@@ -25,11 +25,9 @@ from __future__ import annotations
 
 from math import radians, sqrt, tan
 
-import _config
 from _external_thread_limits import THREAD_MAJOR_MIN_2A_MM
 from _hole_spec import THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     inside_corner_radius_mm,
@@ -42,7 +40,7 @@ from _cone_axis_constants import CHANNEL_Z0, FRAME_FRONT_COLUMN_Z
 # printed inch value; the shaft-axis height is the fulcrum's closure and stays
 # exact. The frame's receiver tap (KEEPER_TAP_SPEC) prints on MHA-FR-02's
 # sheet, still millimetres.
-UNIT = drawing_unit("parts/ch-fulcrum-keeper", _config.parts("ch-fulcrum-keeper"))
+UNIT = "in"
 
 # Machine-Z station shared by build_ch_channel_assembly (shaft, keeper, and
 # screw placement) and build_fr_top_frame (keeper taps). Centred on the 20-lever

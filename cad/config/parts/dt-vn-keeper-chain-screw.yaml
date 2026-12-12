@@ -6,6 +6,7 @@ dt-vn-keeper-chain-screw:
   supplier_skus: [92443A077]
   material: Brass
   material_specification: "Brass, slotted binding head, ASME B18.6.3; McMaster-Carr 92443A077"
+  material_title: Brass, ASME B18.6.3
   finish: plain
   quantity: 1
   tolerance_class: machined_block

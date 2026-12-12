@@ -128,16 +128,20 @@ def test_each_wall_under_the_floor_is_stated_at_its_quoted_value() -> None:
 
 
 def test_machinist_exceptions_cover_every_minor_wall() -> None:
-    row = _config.parts("pd-transgear-front-nut")
-    exceptions = {entry["id"]: entry for entry in row["machinist_exceptions"]}
+    from machinist_exceptions import load_exceptions
+
+    exceptions = {
+        entry.id: entry
+        for entry in load_exceptions(_config.CONFIG_DIR, "pd-transgear-front-nut", "part")
+    }
     assert set(exceptions) == {
         exception_id for exception_id, _w, _q in spec.MINOR_EXCEPTIONS.values()
     }
     for exception_id, _worst, quoted in spec.MINOR_EXCEPTIONS.values():
         entry = exceptions[exception_id]
-        assert entry["kind"] == "minor"
-        assert "delegated ruling 2026-11-30 (Main), #3902, design F, pending the owner" in entry["reason"]
-        assert f"{quoted / MM_PER_IN:.3f}".lstrip("0") in entry["where"]
+        assert entry.kind == "minor"
+        assert "delegated ruling 2026-11-30 (Main), #3902, design F, pending the owner" in entry.reason
+        assert f"{quoted / MM_PER_IN:.3f}".lstrip("0") in entry.where
 
 
 def test_the_spot_is_drilled_at_assembly_not_on_the_sheet() -> None:

@@ -6,6 +6,7 @@ pd-vn-transgear-hub-set-screw:
   supplier_skus: [91375A053]
   material: Alloy Steel
   material_specification: "Alloy steel, black oxide, Rockwell C45; #0-80 UNF-3A x 5/32 hex socket cup point, ASME B18.3 / ASTM F912; McMaster-Carr 91375A053"
+  material_title: Alloy steel, ASME B18.3 / ASTM F912
   finish: black oxide
   quantity: 2
   tolerance_class: machined_block

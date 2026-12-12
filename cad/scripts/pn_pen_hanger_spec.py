@@ -30,7 +30,6 @@ import math
 import _config
 from _hole_spec import HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_radius_mm,
@@ -62,7 +61,7 @@ PEN_ROD_NUMBER = _config.parts("pn-pen-rod")["number"]
 BAR_NUMBER = _config.parts("mg-wheel-bar")["number"]
 PIN_NUMBER = _config.parts("pn-pen-hanger-pin")["number"]
 # The registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/pn-pen-hanger", _config.parts("pn-pen-hanger"))
+UNIT = "in"
 
 # --- Placement: the strap top is flush with the bar top, its back face seats
 # on the bar front face, local x = 0 sits on the rod line's x so the slots

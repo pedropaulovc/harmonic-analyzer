@@ -23,10 +23,8 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-import _config
 import _sprocket_seat_geometry as seat_geometry
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     drilled_undersize_mm,
@@ -37,7 +35,7 @@ from dt_crank_pin_spec import BIG_END_DIA as SERVICE_PIN_BIG_END_DIA
 
 # The matched arm/hub set prints in the hub's unit; dt_crank_arm_spec asserts
 # the arm agrees.
-UNIT = drawing_unit("parts/dt-crank-hub", _config.parts("dt-crank-hub"))
+UNIT = "in"
 GENERAL_2PL_TOL_MM = printed_band_mm(2, unit=UNIT)
 EDGE_BREAK_MAX_MM = edge_break_chamfer_mm(unit=UNIT)
 

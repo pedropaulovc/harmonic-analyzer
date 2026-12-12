@@ -17,15 +17,13 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _hole_spec import HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 import _rocker_interface
 from _surface_finish import SurfaceFinishControl
 
-UNIT = drawing_unit("parts/ch-rocker-arm", _config.parts("ch-rocker-arm"))
+UNIT = "in"
 
 
 def inch_text(value_mm: float, places: int) -> str:

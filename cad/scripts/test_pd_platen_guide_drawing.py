@@ -410,15 +410,17 @@ def test_tap_walls_to_the_edges_pay_both_breaks_and_print_under_the_floor() -> N
         f"SEE NOTE {drawing.TAP_WALL_NOTE_NUMBER}"
     )
     assert drawing.TAP_WALL_NOTE.startswith(f"{drawing.TAP_WALL_NOTE_NUMBER}. ")
-    exceptions = _config.parts("pd-platen-guide")["machinist_exceptions"]
-    (entry,) = [entry for entry in exceptions if entry["id"] == "RV-01"]
-    assert entry["kind"] == "minor"
-    assert "WALL .059 MIN" in entry["where"] and ".140 ±.005" in entry["where"]
-    assert entry["reason"].startswith("Owner ruling 2026-11-08 (Pedro)")
+    from machinist_exceptions import load_exceptions
+
+    exceptions = load_exceptions(_config.CONFIG_DIR, "pd-platen-guide", "part")
+    (entry,) = [entry for entry in exceptions if entry.id == "RV-01"]
+    assert entry.kind == "minor"
+    assert "WALL .059 MIN" in entry.where and ".140 ±.005" in entry.where
+    assert entry.reason.startswith("Owner ruling 2026-11-08 (Pedro)")
     assert (
         "Delegated ruling 2026-11-09 (Main), pending owner confirmation; "
         "owner review #2144 item 2.3"
-    ) in entry["reason"]
+    ) in entry.reason
 
 
 def test_the_taps_print_plain_coordinates_without_gdt() -> None:
@@ -438,8 +440,10 @@ def test_the_taps_print_plain_coordinates_without_gdt() -> None:
     assert "±" not in drawing.TAP_WALL_NOTE and "LOC" not in drawing.TAP_WALL_NOTE
     assert not hasattr(drawing, "TAP_ROW_NOTE")
     assert len(drawing.HOLE_TAGS) == len(drawing.HOLE_STATIONS_MM) == 9
-    exceptions = _config.parts("pd-platen-guide")["machinist_exceptions"]
-    assert [entry["id"] for entry in exceptions] == ["RV-01"]
+    from machinist_exceptions import load_exceptions
+
+    exceptions = load_exceptions(_config.CONFIG_DIR, "pd-platen-guide", "part")
+    assert [entry.id for entry in exceptions] == ["RV-01"]
 
 
 class _PrintedTable:

@@ -39,15 +39,13 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _fit_shaft_h import SHAFT_H
 from _gtol_cylinder import CylinderFace
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from _surface_finish import SurfaceFinishControl
 from ch_pivot_bracket_spec import EAR_T, SET_SCREW_POINT_DIA
 
-UNIT = drawing_unit("parts/ch-pivot-shaft", _config.parts("ch-pivot-shaft"))
+UNIT = "in"
 MM_PER_IN = 25.4
 
 SHAFT_DIA = 0.25 * MM_PER_IN

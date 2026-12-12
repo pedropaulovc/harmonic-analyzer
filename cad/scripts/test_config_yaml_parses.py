@@ -166,3 +166,25 @@ def test_part_files_cannot_override_a_row_their_cache_key_omits(
     finally:
         _config._parts_registry.cache_clear()
         _config._doc.cache_clear()
+
+
+def test_part_files_reject_inline_machinist_exceptions(monkeypatch, tmp_path) -> None:
+    """Machinist exceptions live in cad/config/exceptions/, never in parts/*.yaml (#3663)."""
+    import _config
+
+    parts = tmp_path / "parts"
+    parts.mkdir()
+    (parts / "_defaults.yaml").write_text("defaults: {revision: A}\n", encoding="utf-8")
+    (parts / "probe-part.yaml").write_text(
+        yaml.safe_dump({"probe-part": {"number": "MHA-XX-01", "machinist_exceptions": []}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(_config, "CONFIG_DIR", tmp_path)
+    _config._parts_registry.cache_clear()
+    _config._doc.cache_clear()
+    try:
+        with pytest.raises(ValueError, match="cad/config/exceptions/probe-part.yaml"):
+            _config._doc("parts")
+    finally:
+        _config._parts_registry.cache_clear()
+        _config._doc.cache_clear()

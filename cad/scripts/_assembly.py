@@ -44,6 +44,9 @@ from _simplified_names import (
 from _visibility import assert_reference_geometry_hidden, blank_reference_geometry
 
 
+ASSEMBLY_TITLE_MATERIAL = "SEE COMPONENT DRAWINGS"
+
+
 def assembly_title_properties(assembly_name: str) -> dict[str, str]:
     """Return title-block properties for an assembly document.
 
@@ -59,21 +62,22 @@ def assembly_title_properties(assembly_name: str) -> dict[str, str]:
         "Revision": BUILD_REVISION,
         "Generator": f"harmonic-analyzer @ {_git_sha()}",
         "COPYRIGHT_YEAR": _git_commit_year(),
+        "Material Title": ASSEMBLY_TITLE_MATERIAL,
         **title_block_properties(unit=contract.drawing_unit),
     }
 
 
 @_telemetry.traced("assembly.ensure_revision")
 def _ensure_assembly_identity(adapter: Any, asm_name: str, model: Any = None) -> bool:
-    """Restamp stale build Revision (``DEV``) and frozen per-assembly Number."""
+    """Restamp stale build Revision (``DEV``), frozen Number, and Material Title."""
     target = adapter.currentModel if model is None else model
     expected = BUILD_REVISION
     current = str(
         adapter._attempt(lambda: target.GetCustomInfoValue("", "Revision"), default="")
         or ""
     )
-    revision_changed = current != expected
-    if revision_changed:
+    changed = current != expected
+    if changed:
         apply_custom_properties(adapter, {"Revision": expected}, model=target)
         _telemetry.event(
             "assembly.revision_restamped",
@@ -87,11 +91,24 @@ def _ensure_assembly_identity(adapter: Any, asm_name: str, model: Any = None) ->
         adapter._attempt(lambda: target.GetCustomInfoValue("", "Number"), default="")
         or ""
     )
-    if current_number == number:
-        return revision_changed
-    apply_custom_properties(adapter, {"Number": number}, model=target)
-    log(f"assembly Number {current_number!r} -> {number!r}")
-    return True
+    if current_number != number:
+        apply_custom_properties(adapter, {"Number": number}, model=target)
+        log(f"assembly Number {current_number!r} -> {number!r}")
+        changed = True
+
+    current_material = str(
+        adapter._attempt(
+            lambda: target.GetCustomInfoValue("", "Material Title"), default=""
+        )
+        or ""
+    )
+    if current_material != ASSEMBLY_TITLE_MATERIAL:
+        apply_custom_properties(
+            adapter, {"Material Title": ASSEMBLY_TITLE_MATERIAL}, model=target
+        )
+        log(f"assembly Material Title {current_material!r} -> {ASSEMBLY_TITLE_MATERIAL!r}")
+        changed = True
+    return changed
 
 
 @_telemetry.traced("assembly.ensure_title")
@@ -2955,9 +2972,9 @@ def _solved_mass_properties(adapter: Any, span: Any) -> Any:
 
     ``adapter.get_mass_properties()`` calls ``ForceRebuild3(False)`` (median
     169 s on top assembly, 79 s on drive-train, 30 days to 2026-09-27). When
-    ``NeedsRebuild2 == 0``, reads ``CreateMassProperty`` directly using the
-    adapter's unit conversions; falls back to ``adapter.get_mass_properties()``
-    if dirty or unavailable.
+    ``NeedsRebuild2 == 0``, reads ``CreateMassProperty2`` (``IMassProperty2``)
+    directly using the adapter's unit conversions; falls back to
+    ``adapter.get_mass_properties()`` if dirty or unavailable.
 
     Raises on any incomplete or non-finite read instead of zero-filling, so two
     placeholder digests can never falsely match and skip refresh gates.
@@ -2971,11 +2988,19 @@ def _solved_mass_properties(adapter: Any, span: Any) -> Any:
     model = adapter.currentModel
     status = saved_rebuild_status(adapter, model)
     span.set_attribute("needs_rebuild", status)
-    mass_props = (
-        adapter._attempt(lambda: model.Extension.CreateMassProperty(), default=None)
-        if status == 0
-        else None
-    )
+    mass_props = None
+    if status == 0:
+        # Clear pre-selection so CreateMassProperty2 measures the whole model.
+        adapter._attempt(lambda: model.ClearSelection2(True), default=None)
+        ext = adapter._attempt(
+            lambda: _early_bound(model.Extension, "IModelDocExtension"),
+            default=None,
+        )
+        if ext is not None:
+            mass_props = adapter._attempt(
+                lambda: _early_bound(ext.CreateMassProperty2(), "IMassProperty2"),
+                default=None,
+            )
     if mass_props is None:
         span.set_attribute("rebuild_skipped", False)
         return adapter.get_mass_properties()
@@ -2987,8 +3012,15 @@ def _solved_mass_properties(adapter: Any, span: Any) -> Any:
 
 
 def _fast_mass_properties(adapter: Any, mass_props: Any) -> dict[str, Any]:
-    """``MassProperties`` fields from an ``IMassProperty`` in the adapter's units.
+    """``MassProperties`` fields from an ``IMassProperty2`` in the adapter's units.
     Raises when any read fails or is not the expected finite number(s)."""
+    mass_props.UseSystemUnits = True
+    recalc = adapter._attempt(lambda: mass_props.Recalculate(), default=None)
+    if not recalc:
+        raise RuntimeError(
+            f"IMassProperty2.Recalculate() returned {recalc!r}; refusing to "
+            "fingerprint an incomplete mass-property read"
+        )
 
     def _numbers(label: str, value: Any, count: int) -> list[float]:
         if isinstance(value, (list, tuple)) and len(value) >= count:
@@ -3001,7 +3033,7 @@ def _fast_mass_properties(adapter: Any, mass_props: Any) -> dict[str, Any]:
             ):
                 return [float(v) for v in items]
         raise RuntimeError(
-            f"IMassProperty.{label} returned {value!r}; refusing to fingerprint "
+            f"IMassProperty2.{label} returned {value!r}; refusing to fingerprint "
             "an incomplete mass-property read"
         )
 
@@ -3233,9 +3265,9 @@ def save_assembly_in_place(
     with literal 0 for the two [out] slots (proven by ``repro_inplace_save.py``)
     and omits ``SaveReferenced (4)`` so referenced parts are never rewritten.
 
-    Skips saving when ``geometry_changed``, Number/Revision, and Title are all
-    unchanged so no-op refreshes stay byte-identical; otherwise forces a rewrite
-    via ``SetSaveFlag`` + ``Save3`` and asserts mtime advanced.
+    Skips saving when ``geometry_changed``, Number/Revision/Material Title, and
+    Title are all unchanged so no-op refreshes stay byte-identical; otherwise
+    forces a rewrite via ``SetSaveFlag`` + ``Save3`` and asserts mtime advanced.
     """
     asm = _early_bound(adapter.currentModel if model is None else model, "IModelDoc2")
     identity_changed = _ensure_assembly_identity(adapter, asm_name, asm)
@@ -3246,8 +3278,8 @@ def save_assembly_in_place(
         assert_saved_display_data(sldasm)
         # No-op refresh: geometry and metadata match last save; skip rewrite to keep md5.
         log(
-            f"{sldasm.name}: geometry, Number, Revision and Title unchanged -- .SLDASM left "
-            "intact (no md5 bump)"
+            f"{sldasm.name}: geometry, Number, Revision, Material Title and Title "
+            "unchanged -- .SLDASM left intact (no md5 bump)"
         )
         return False
 

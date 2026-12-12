@@ -50,13 +50,9 @@ from _mcmaster_90325a174 import (
     THREAD_LEN_LIMITS as THREAD_LEN_LIMITS,
     THREAD_MAJOR as THREAD_MAJOR,
 )
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import angular_band_deg
 
-UNIT = drawing_unit(
-    "parts/pd-vn-transgear-pivot-screw", _config.parts("pd-vn-transgear-pivot-screw")
-)
+UNIT = "in"
 
 # The faced tip's recess below the bar's front face, as fitted (user ruling
 # 2026-10-15): never proud of the platen's slide face.  .008-.020 (#290).

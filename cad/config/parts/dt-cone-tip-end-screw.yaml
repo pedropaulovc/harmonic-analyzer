@@ -6,14 +6,9 @@ dt-cone-tip-end-screw:
   supplier_skus: [91794A559]
   material: 18-8 stainless steel
   material_specification: 18-8 stainless steel, McMaster-Carr 91794A559 (1/4-28 x 3/4 in slotted fillister head screw)
+  material_title: 18-8 stainless steel
   finish: as supplied (passivated)
   quantity: 1
   tolerance_class: machined_block
   process: "purchased McMaster-Carr 91794A559 screw; one added operation: drill the 1/16 pivot hole concentric in the threaded end"
   drawing_unit: in
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "minor"
-      where: "sheet 1 end view, the 1/16 drilled pivot hole's callout: WALL .065 MIN"
-      finding: "wall from the drilled pivot hole to the external thread's root under the .080 target (rule 17)"
-      reason: "Owner ruling 2026-11-09 via PR #1992 (https://github.com/pedropaulovc/harmonic-analyzer/pull/1992), C1 keyed: the end screw is McMaster 91794A558 (1/4-28 x 5/8 slotted fillister) with a Ø1/16 pivot hole in its threaded end; the research quotes a .072 wall as a rule 17 minor. Owner ruling 2026-11-20 (#2726, \"B\"): the stock is now the 3/4 McMaster 91794A559, the same 1/4-28 UNF-2A thread. Owner ruling 2026-11-24, fit audit question 11 (\"end-screw hole drilled #52 (wall .065 MIN)\", approved as recommended): the hole is drilled, no longer reamed .0630. Owner direction 2026-11-28 (Pedro): one 1/16-family reamer; .0625 holes move to the .0615 reamer (1/16 under) and MHA-DT-37's stems .001 smaller, clearances unchanged; the drill changes only in size, #52 to 1/16, so the pivot's running clearance stays .0013-.0063. At the print worst case (dt_cone_tip_end_screw_spec.END_HOLE_WALL_WORST) the 1/4-28 UNF-2A minimum minor (0.1993 in, derived: pitch-diameter minimum 0.2225 less 0.649519 P) less the largest drilled hole (.0665, the DRILLED HOLES row's +.004 on .0625), with the hole .0005 off the thread axis (the shop table's .001 runout), leaves .0659, printed .065 MIN: above the .060 floor, under the .080 target. This accepts no other wall, band or callout departure."

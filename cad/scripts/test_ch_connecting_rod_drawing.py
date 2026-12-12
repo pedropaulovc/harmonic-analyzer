@@ -320,8 +320,10 @@ def test_pin_hole_is_the_reamed_press_hole_for_the_rod_pivot_pin() -> None:
         (0.0775, 0.0779), abs=1e-12
     )
     assert spec.PIN_HOLE_DIA == pytest.approx(0.0775 * 25.4)
+    from machinist_exceptions import load_exceptions
+
     assert "RV-04" not in {
-        row["id"] for row in _config.parts("ch-connecting-rod")["machinist_exceptions"]
+        row.id for row in load_exceptions(_config.CONFIG_DIR, "ch-connecting-rod", "part")
     }
     assert not hasattr(spec, "PIN_HOLE_SPEC")
     assert not _set_limits_calls()

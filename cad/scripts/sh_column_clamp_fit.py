@@ -32,10 +32,8 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _hole_spec import blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm, printed_deviations
 from fr_tube_frame_spec import MM_PER_IN, OUTER_DIA as COLUMN_DIA
 from sh_column_clamp_back_geom import BLOCK_DEPTH, GRIP_OFFSET
@@ -44,13 +42,7 @@ from sh_column_clamp_front_geom import COLUMN_BORE, EAR_HOLE_SPEC
 from sh_vn_clamp_screw_spec import SHANK_DIA as CLAMP_SCREW_MAJOR
 
 # Both arc sheets print the front row's unit; the matched pair shares one.
-UNIT = drawing_unit(
-    "parts/sh-column-clamp-front", _config.parts("sh-column-clamp-front")
-)
-assert (
-    drawing_unit("parts/sh-column-clamp-back", _config.parts("sh-column-clamp-back"))
-    == UNIT
-)
+UNIT = "in"
 
 COLUMN_MATE = "MHA-FR-03 COLUMN"
 

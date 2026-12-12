@@ -83,7 +83,9 @@ def test_registry_row_is_the_title_block_source() -> None:
     assert "1/2 in" in row["material"]
     assert len(str(row["material"])) <= 36
     assert int(row["quantity"]) == 1
-    assert "machinist_exceptions" not in row
+    from machinist_exceptions import load_exceptions
+
+    assert load_exceptions(_config.CONFIG_DIR, "dt-crank-handle-ferrule", "part") == ()
 
 
 def _block(name: str, value: str, callout: str) -> tuple[float, float, float, float]:

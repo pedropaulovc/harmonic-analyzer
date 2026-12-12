@@ -1,20 +1,22 @@
-"""Owner-declared machinist-review exceptions, stored per package config.
+"""Owner-declared machinist-review exceptions, one register per drawing package.
 
-Known, owner-accepted departures live next to the thing they concern — in
-``cad/config/parts/<dashed-name>.yaml`` under the part's key, or in the
-assembly's contract ``cad/config/assemblies/<dashed-stem>.yaml`` at top level
-(an assembly drawing ``<stem>_assembly`` reads its ``<stem>`` contract, the
-BUILDING.md naming) — never in one central list:
+Known, owner-accepted departures are declared per drawing in
+``cad/config/exceptions/<dashed-drawing-stem>.yaml`` (an assembly drawing keeps
+its ``-assembly`` suffix, as the necessity register does), never in one central
+list:
 
-    dt-crank-hub:
-      number: MHA-DT-31
-      ...
-      machinist_exceptions:
-        - id: RV-001
-          where: "sheet 1, front view, 25.20 overall length"
-          finding: "tight clearance band with no named mate (rule 4)"
-          reason: "CLEARS callout names the mate; owner accepts callout-local naming"
-          kind: accept
+    machinist_exceptions:
+      - id: RV-001
+        where: "sheet 1, front view, 25.20 overall length"
+        finding: "tight clearance band with no named mate (rule 4)"
+        reason: "CLEARS callout names the mate; owner accepts callout-local naming"
+        kind: accept
+
+The register is a sibling of ``cad/config/parts/<dashed>.yaml`` and of the
+assembly contract, not a key inside them: both are content-hashed inputs of the
+package's SolidWorks leaves, so rewording one entry there rebuilt the part or
+assembly and everything downstream of it (#3663, #2495, #1991). Only the
+machinist review and tests read this file; no build closure does.
 
 ``kind`` is an enum: ``accept`` (do not file the finding at all) or ``minor``
 (file it at most under minor, never gating). The review prompt receives every
@@ -59,28 +61,45 @@ def _entry(value: object, path: Path, index: int) -> MachinistException:
     return MachinistException(**fields)
 
 
-def load_exceptions(config_root: Path, name: str, kind: str) -> tuple[MachinistException, ...]:
+def register_path(config_root: Path, name: str) -> Path:
+    """The register of drawing package ``name`` (underscored or dashed)."""
+    return config_root / "exceptions" / f"{name.replace('_', '-')}.yaml"
+
+
+def load_exceptions(
+    config_root: Path, name: str, kind: str = "part"
+) -> tuple[MachinistException, ...]:
     """A part or assembly package's declared exceptions; () when the package
-    declares none. Traveler declarations are found by
+    has no register. Traveler declarations are found by
     ``machinist_review_traveler.load_exceptions``.
 
-    A missing config file is not an error: most packages declare nothing.
-    A malformed declaration is an error — a typo must never silently widen
+    A missing register is not an error: most packages declare nothing.
+    A malformed register is an error — a typo must never silently widen
     or narrow what the reviewer ignores.
     """
-    dashed = name.replace("_", "-")
-    if kind == "part":
-        subdir, stem = "parts", dashed
-    else:
-        # Assembly drawings keep the "-assembly" suffix; their config is the
-        # assembly's contract, named by the bare stem (BUILDING.md).
-        subdir, stem = "assemblies", dashed.removesuffix("-assembly")
-    return load_exceptions_file(config_root / subdir / f"{stem}.yaml", stem)
+    if kind not in ("part", "assembly"):
+        raise ValueError(f"unknown drawing kind: {kind!r}")
+    return _load_register(register_path(config_root, name))
+
+
+def _load_register(path: Path) -> tuple[MachinistException, ...]:
+    if not path.is_file():
+        return ()
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(doc, dict) or set(doc) != {"machinist_exceptions"}:
+        raise ValueError(f"{path}: must hold exactly the key 'machinist_exceptions'")
+    section = doc["machinist_exceptions"]
+    if not isinstance(section, list) or not section:
+        raise ValueError(f"{path}: machinist_exceptions must be a non-empty list")
+    return _entries(section, path)
 
 
 def load_exceptions_file(path: Path, stem: str) -> tuple[MachinistException, ...]:
     """The ``machinist_exceptions`` declared in ``path``, under ``stem`` or at
-    top level; () when the file is absent or declares none."""
+    top level; () when the file is absent or declares none.
+
+    Used for traveler declarations under ``cad/process/<stem>/machinist_exceptions.yaml``.
+    """
     if not path.is_file():
         return ()
     doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -95,6 +114,10 @@ def load_exceptions_file(path: Path, stem: str) -> tuple[MachinistException, ...
         return ()
     if not isinstance(section, list):
         raise ValueError(f"{path}: machinist_exceptions must be a list")
+    return _entries(section, path)
+
+
+def _entries(section: list, path: Path) -> tuple[MachinistException, ...]:
     entries = tuple(_entry(value, path, index) for index, value in enumerate(section))
     ids = [entry.id for entry in entries]
     if len(set(ids)) != len(ids):

@@ -8,9 +8,3 @@ dt-pinion-lever:
   tolerance_class: machined_block
   process: "machined (steel)"
   drawing_unit: in
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "accept"
-      where: "front view, the 2X R.065 at the two corners where the grip rod's root meets the hub OD (callout NOTHING SEATS IN THESE CORNERS)"
-      finding: "a three-place radius with no band of its own and no fit, wall or clearance named, so the third place reads as over-specification; print R.06 or R.07 (rule 3); or the radius stands over the title block's INSIDE CORNERS R.040 MAX"
-      reason: "Owner ruling 2026-12-02 (Pedro), Q17 b: \"print 2X R.065 (.060-.070) on MHA-DT-16, cut with the owned 1/8 end mill\", the tool audit Q9 limit of MHA-CH-02, CH-03, PN-01 and PN-05 (owner ruling 2026-11-23). It supersedes the 2026-10-18 acceptance of a sharp root under R.040 MAX, which needed a 1/16 end mill with .210 of flutes. Nothing seats in the root: the hub slips on MHA-DT-17 and the MHA-DT-30 pin crosses it round the wall from the rod. The three places are the ruled limit: under the title block's .XXX +/-.005, R.065 prints exactly .060-.070, the band the 1/8 in end mill's R.0625 sits in; a two-place R.06 or R.07 (+/-.01) would print .050-.070 or .060-.080, neither the ruled limit. The callout names why the corner may stand over INSIDE CORNERS R.040 MAX. The blend runs out toward the rod's crest and underside, where the root stays a sharp corner under the title block's limit (section A-A). Accepts these corners' places only, no other band or callout."

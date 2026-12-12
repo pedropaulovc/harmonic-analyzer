@@ -83,9 +83,7 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -125,7 +123,7 @@ from pd_transgear_arm_geometry import TIP_STATION as ARM_TIP_STATION
 from pd_vn_transgear_latch_pin_spec import PROUD as LATCH_PIN_PROUD
 from pd_latch_hook_bracket_screw_spec import HEAD_DIA, MAJOR_DIA, MAJOR_DIA_MIN
 
-UNIT = drawing_unit("parts/pd-latch-hook", _config.parts("pd-latch-hook"))
+UNIT = "in"
 
 # --- Printed bands -----------------------------------------------------------
 # The title block's DRILLED HOLES row: a drilled hole only grows.

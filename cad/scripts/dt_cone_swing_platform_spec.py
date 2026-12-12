@@ -17,12 +17,10 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _fit_deviations import deviations
 from _gtol_planar import PlanarFace
 from _hole_spec import CLEARANCE_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -49,7 +47,7 @@ from gear_seat_fit import GEAR_SEAT_CLEARANCE
 
 # The sheet unit the registry row declares (#290); every band below is read
 # for it.
-UNIT = drawing_unit("parts/dt-cone-swing-platform", _config.parts("dt-cone-swing-platform"))
+UNIT = "in"
 
 POST_ATTACHMENT_SPACING = dt_cone_pivot_post_spec.ATTACHMENT_SPACING
 POST_BLOCK_DIA = post_envelope.BLOCK_DIA

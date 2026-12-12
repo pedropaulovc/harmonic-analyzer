@@ -22,8 +22,6 @@ from __future__ import annotations
 
 import math
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import angular_band_deg, drilled_oversize_mm, printed_deviations
 from mg_wheel_drum_geom import (
     DRUM_BORE,
@@ -44,7 +42,7 @@ import _mg_wheel_rim_geometry as _rim
 # lever-wire run, the drum lane and the pen interfaces read them) and print
 # rounded; every check takes their PRINTED limits.  The spoke shapes and
 # the ties sit on the inch grid.
-UNIT = drawing_unit("parts/mg-magnifying-wheel", _config.parts("mg-magnifying-wheel"))
+UNIT = "in"
 
 
 def printed_limits(

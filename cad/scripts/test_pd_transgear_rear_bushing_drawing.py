@@ -82,7 +82,9 @@ def test_the_bore_runs_on_the_pin_and_names_it() -> None:
     assert loose > least_float
     drilled = spec.bore_cock_take_up((0.1285 + 0.004) * 25.4 - pin.DIA_MIN)
     assert drilled / 25.4 == pytest.approx(0.0145, abs=5e-5)
-    assert "machinist_exceptions" not in _config.parts("pd-transgear-rear-bushing")
+    from machinist_exceptions import load_exceptions
+
+    assert load_exceptions(_config.CONFIG_DIR, "pd-transgear-rear-bushing", "part") == ()
     entries = {
         entry["id"]: entry
         for entry in yaml.safe_load(

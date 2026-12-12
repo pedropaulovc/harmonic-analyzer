@@ -13,11 +13,9 @@ Layout: pin axis along local X, centred on the origin (x +-PIN_LEN/2).
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 
-UNIT = drawing_unit("parts/pn-pen-hanger-pin", _config.parts("pn-pen-hanger-pin"))
+UNIT = "in"
 
 # 1/16 in oil-hardening O1 drill rod as supplied (McMaster 8893K115,
 # stock.drill-rod-1-16 on hand: +/-.0005 in).

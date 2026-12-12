@@ -35,13 +35,11 @@ from __future__ import annotations
 
 from math import floor, sqrt
 
-import _config
 from _hole_spec import THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm, printed_deviations
 
-UNIT = drawing_unit("parts/ch-pivot-bracket", _config.parts("ch-pivot-bracket"))
+UNIT = "in"
 
 FOOT_W = 16.256  # .64: X, across the 16.933 support apex
 FOOT_H = 6.096  # .24

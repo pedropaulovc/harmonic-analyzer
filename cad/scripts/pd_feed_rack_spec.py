@@ -23,7 +23,6 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
-import _config
 import _gear_quality as quality
 from _hole_spec import (
     DRILL_POINT_H,
@@ -39,14 +38,12 @@ from _printed_tolerance import (
     edge_break_radius_mm,
     printed_band_mm,
 )
-from _package_units import drawing_unit
-from _inch_wall_limits import WALL_FLOOR_MM
 
 import pd_transgear_feed_pinion_spec as FEED
 from pd_platen_spec import GUIDE_HOLE_X, PLATE_WIDTH
 
 # #290: the sheet prints decimal inch.
-UNIT = drawing_unit("parts/pd-feed-rack", _config.parts("pd-feed-rack"))
+UNIT = "in"
 
 MM_PER_IN = FEED.MM_PER_IN
 DP = FEED.DIAMETRAL_PITCH
@@ -369,23 +366,9 @@ ENGAGEMENT_STATEMENT = (
 )
 
 
-def _require_minor(exception_id: str, what: str) -> None:
-    """Refuse a shortfall the registry row does not declare as a ``minor``
-    (sm_gooseneck_spring_joint.owner_minor)."""
-    declared = _config.parts("pd-feed-rack").get("machinist_exceptions") or ()
-    if not any(
-        isinstance(entry, dict)
-        and entry.get("id") == exception_id
-        and entry.get("kind") == "minor"
-        for entry in declared
-    ):
-        raise AssertionError(f"pd-feed-rack: no minor {exception_id} declares the {what}")
-
-
-if ENGAGEMENT_WORST_D < ENGAGEMENT_TARGET_D:
-    _require_minor("RV-02", "rack-screw engagement under 1.5D")
-if min(TAP_FACE_WALL_MIN, TAP_TOOTH_WALL_MIN) < WALL_FLOOR_MM:
-    _require_minor("RV-03", "rack-tap walls under the .060 floor")
+# RV-02 (engagement under 1.5D) and RV-03 (tap walls under .060) live in
+# cad/config/exceptions/pd-feed-rack.yaml and are checked by
+# test_pd_feed_rack_drawing.py so no spec module reads exception registers.
 
 
 def half_width(y: float) -> float:

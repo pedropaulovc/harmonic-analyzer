@@ -21,14 +21,10 @@ from __future__ import annotations
 
 import _config
 from _mcmaster_97175a344 import DIA, DIA_BAND_IN, LENGTH, PART_NO
-from _package_units import drawing_unit
 from _supplier_pin_data import SupplierPinReference
 
 PART_NAME = "dt-cylinder-gear-tl-vn-cam-stub"
-UNIT = drawing_unit(
-    "parts/dt-cylinder-gear-tl-vn-cam-stub",
-    _config.parts("dt-cylinder-gear-tl-vn-cam-stub"),
-)
+UNIT = "in"
 SKU = PART_NO
 QUANTITY = 1
 if int(_config.parts("dt-cylinder-gear-tl-vn-cam-stub")["quantity"]) != QUANTITY:

@@ -24,7 +24,6 @@ import _config
 from _fit_deviations import deviations
 from _hole_spec import DRILL_POINT_H, HoleSpec, TAP_DRILL_MM, THREAD_MAJOR_MM
 from _inch_wall_limits import WALL_FLOOR_MM
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 
 # #290: the sheet prints decimal inch (``drawing_unit: in``).  Lengths stay
@@ -32,7 +31,7 @@ from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 # square's length: a closure kept at 112.0 (with the v-block's height it sets
 # the stud eye's height, pn_pen_carriage_geom.STUD_HEAD_TOP_REST_Y), printed
 # rounded, 4.41.
-UNIT = drawing_unit("parts/pn-pen-rod", _config.parts("pn-pen-rod"))
+UNIT = "in"
 
 PEN_HANGER_NUMBER = _config.parts("pn-pen-hanger")["number"]
 PEN_V_BLOCK_NUMBER = _config.parts("pn-pen-v-block")["number"]

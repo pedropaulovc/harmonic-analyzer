@@ -40,13 +40,11 @@ from __future__ import annotations
 
 import math
 
-import _config
 import sm_vn_knife_mount_dowel_spec as DOWEL
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _hole_spec import DRILL_POINT_H, TAP_DRILL_MM, THREAD_MAJOR_MM, HoleSpec
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -57,7 +55,7 @@ from sm_summing_lever_interface import HEX_H, HEX_W
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the bands,
 # places and roughness below are authored for it.
-UNIT = drawing_unit("parts/sm-knife-mount", _config.parts("sm-knife-mount"))
+UNIT = "in"
 
 # --- fixed geometry for the drawing's view math (mirrors build_sm_knife_mount) ----
 # Ø.4985 knife-bearing bore.  Provenance: the 2026-09-02 ch18 p.42 re-read

@@ -25,14 +25,11 @@ import transgear_cluster_fit as FIT
 import pd_transgear_pin_spec as PIN
 from _gtol_planar import PlanarFace
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from pd_cluster_stack_band import STACK_NAME
 
-UNIT = drawing_unit(
-    "parts/pd-transgear-rear-bushing", _config.parts("pd-transgear-rear-bushing")
-)
+UNIT = "in"
 
 OD = 8.89  # .35
 OD_PLACES = 2

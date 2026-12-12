@@ -9,11 +9,10 @@ import math
 import _config
 from _gtol_planar import PlanarFace
 from _hole_spec import HoleSpec
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
-UNIT = drawing_unit("parts/pd-platen-guide", _config.parts("pd-platen-guide"))
+UNIT = "in"
 
 # R9-64: the guide screws' front receivers are #4-40 tapped THROUGH the rail,
 # as R9-48 made the rear row. A blind tap cannot hold full thread to the

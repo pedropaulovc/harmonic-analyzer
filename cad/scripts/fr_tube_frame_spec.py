@@ -11,7 +11,6 @@ from __future__ import annotations
 import math
 
 import _config
-from _package_units import drawing_unit
 from fr_frame_attachment_spec import (
     BASE_SCREW_Y,
     COLUMN_BOTTOM_Y,
@@ -24,7 +23,7 @@ from fr_frame_attachment_spec import (
 
 MM_PER_IN = 25.4
 # The sheet prints decimal inch (issue #290, ``drawing_unit: in``).
-UNIT = drawing_unit("parts/fr-tube-frame", _config.parts("fr-tube-frame"))
+UNIT = "in"
 
 # --- Regular open steel tube. The lower end enters the base socket; the upper
 # end receives a separately purchased recessed cap. The tube cut length follows

@@ -31,12 +31,10 @@ from __future__ import annotations
 
 import math
 
-import _config
 import pd_transgear_knob_bush_geometry as BUSH
 import pd_vn_transgear_knob_cup_screw_spec as SCREW
 from _gtol_planar import PlanarFace
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_deviations
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from pd_rack_pinion_spec import inch_ceil_mm, inch_floor_mm, inch_text
@@ -54,7 +52,7 @@ from pd_transgear_knob_shaft_spec import (
 
 MM_PER_IN = 25.4
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/pd-transgear-knob-cup", _config.parts("pd-transgear-knob-cup"))
+UNIT = "in"
 
 # --- Turned sizes ---------------------------------------------------------------
 # The bush's Ø.4375 rear stub at the .XX row: routine, nothing fits on it.

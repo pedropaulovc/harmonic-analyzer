@@ -20,14 +20,13 @@ from __future__ import annotations
 import _config
 import cone_land_key
 import dt_cone_gear_tl_keyed_arbor_spec as arbor
-from _package_units import drawing_unit
 
 PART_NAME = "dt-cone-gear-tl-arbor-key"
 _ROW = _config.parts("dt-cone-gear-tl-arbor-key")
 if PART_NAME != "dt-cone-gear-tl-arbor-key":
     raise AssertionError("PART_NAME and the registry row it reads disagree")
 PART_NUMBER = str(_ROW["number"])
-UNIT = drawing_unit("parts/dt-cone-gear-tl-arbor-key", _ROW)
+UNIT = "in"
 
 SIZE = cone_land_key.KEY_SIZE_MM
 SIZE_BAND = cone_land_key.KEY_STOCK_BAND

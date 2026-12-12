@@ -23,7 +23,9 @@ def test_registry_row_is_the_turned_brass_bushing() -> None:
     assert row["quantity"] == 1
     assert row["drawing_unit"] == spec.UNIT == "in"
     assert "ream the bore" in row["process"]
-    assert "machinist_exceptions" not in row
+    from machinist_exceptions import load_exceptions
+
+    assert load_exceptions(_config.CONFIG_DIR, spec.PART_NAME, "part") == ()
 
 
 def test_mates_are_named_by_their_registered_numbers() -> None:

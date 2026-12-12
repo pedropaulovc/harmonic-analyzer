@@ -13,14 +13,9 @@ dt-cylinder-gear-tl-gang-arbor:
   number: MHA-DT-12-TL-04
   material: LOW-CARBON STEEL, E.G. 12L14 CF
   material_specification: low-carbon cold-finished steel round, 5/8 in, ASTM A108 (12L14 or 1018)
+  material_title: 12L14 or 1018 CF steel, ASTM A108
   finish: as machined
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
   process: "turn from 5/8 in round in one chucking, the tail centre in the thread end's centre hole: the grip to the shoulder, the seat turned to the set's reamed bores, the pilot and thread relief, the shoulder's relief groove with the sharp-nose tool; single-point or die the 1/4-28 thread; part off and face the grip end; break edges, not the groove's roots"
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "minor"
-      where: "the tail centre hole's callout in the 1/4-28 thread end: CENTRE HOLE, HOLDS WALL .061 MIN"
-      finding: "wall between the tail centre hole's mouth and the 1/4-28 thread root below the .080 target, above the .060 floor (rules 17, 20)"
-      reason: "Owner ruling 2026-11-01: thin walls above the .060 floor but under the .080 target, with no geometry escape, are accepted as package-specific minor exceptions. The tail centre is the keyed arbor MHA-DT-03-TL-03's (dt_cone_gear_tl_keyed_arbor_spec.TAIL_CENTRE_WALL_MIN, .0618 at the Ø.070 mouth's +.005 and the thread's least root): the mouth cannot shrink further over the #1 centre drill's 3/64 pilot, and the 1/4-28 thread is the C175 collar's nut. Accepts this wall only."

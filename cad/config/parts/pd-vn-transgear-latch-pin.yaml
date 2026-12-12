@@ -6,6 +6,7 @@ pd-vn-transgear-latch-pin:
   supplier_skus: [98381A474]
   material: Alloy Steel
   material_specification: "Alloy steel dowel pin, 1/8 x 7/8, Round x Chamfer ends; McMaster-Carr 98381A474"
+  material_title: Alloy steel dowel pin
   finish: plain; no coating
   quantity: 1
   tolerance_class: machined_block

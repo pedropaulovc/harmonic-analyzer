@@ -8,6 +8,7 @@ sm-vn-gooseneck-shoulder-screw:
   # Owner ruling 2026-11-08 (Pedro), #2144 item 11.4: bare slotted McMaster
   # 91829A566, washer dropped.
   material_specification: "Slotted 18-8 stainless steel precision shoulder screw, passivated, 70,000 psi tensile, Rockwell B55; McMaster-Carr 91829A566"
+  material_title: 18-8 stainless steel, passivated
   finish: passivated
   # Where used only; the eye-on-shoulder and seating steps are the
   # MHA-SM-00 assembly's (sm_summing_assembly_sheet step 8B, check 3).

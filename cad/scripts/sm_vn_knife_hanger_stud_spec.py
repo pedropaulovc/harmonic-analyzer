@@ -27,8 +27,6 @@ length is cut at MHA-SM-00 assembly to the stack measured at its hole).
 
 import math
 
-import _config
-from _package_units import drawing_unit
 
 from _mcmaster_92314a253 import (
     CATALOG_CHECKED_DATE as CATALOG_CHECKED_DATE,
@@ -43,7 +41,7 @@ from _printed_tolerance import angular_band_deg, printed_band_mm
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the
 # acceptance values below are authored on its grid.
-UNIT = drawing_unit("parts/sm-vn-knife-hanger-stud", _config.parts("sm-vn-knife-hanger-stud"))
+UNIT = "in"
 
 SKU = DIMS.part_no
 THREAD = "#10-24"

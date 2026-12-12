@@ -436,6 +436,7 @@ def test_auto_repair_saves_every_document_before_persisted_contact_gate(
             return {
                 "Revision": _assembly.BUILD_REVISION,
                 "Number": _assembly.assembly_contract(self.name).number,
+                "Material Title": _assembly.ASSEMBLY_TITLE_MATERIAL,
             }[property_name]
 
         def SummaryInfo(self, _field):

@@ -7,6 +7,7 @@ dt-cone-gear-tl-arbor-collar:
   number: MHA-DT-03-TL-04
   material: LOW-CARBON STEEL, E.G. 12L14 CF
   material_specification: low-carbon cold-finished steel round, 1/2, 1 and 1-3/4 in, ASTM A108 (12L14 or 1018)
+  material_title: 12L14 or 1018 CF steel, ASTM A108
   finish: as machined
   quantity: 3
   default_configuration: C175

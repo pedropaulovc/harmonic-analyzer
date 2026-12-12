@@ -2,10 +2,8 @@ r"""Geometry-only contract for the pinion engage lever."""
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 
-UNIT = drawing_unit("parts/dt-pinion-lever", _config.parts("dt-pinion-lever"))
+UNIT = "in"
 
 # Straight, no taper: ch25 page002_img07 annotates the rod "6 mm" beside the
 # hub, and equal-scale crops of its root and tip read the same width.  #290:

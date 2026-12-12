@@ -20,7 +20,6 @@ from __future__ import annotations
 import math
 
 import _config
-from _package_units import drawing_unit
 from _gtol_planar import PlanarFace
 from _hole_spec import DRILL_POINT_H, HoleSpec, TAP_DRILL_MM
 from _inch_wall_limits import WALL_TARGET_MM
@@ -35,8 +34,7 @@ from _mcmaster_90114a124 import (
 from sh_vn_thumb_screw_spec import SHANK_DIA as THUMB_MAJOR_DIA
 
 # Both sheets print the block row's unit; the matched pair shares one.
-UNIT = drawing_unit("parts/ms-stop-block", _config.parts("ms-stop-block"))
-assert drawing_unit("parts/ms-stop-plate", _config.parts("ms-stop-plate")) == UNIT
+UNIT = "in"
 
 BLOCK_LENGTH = 21.336  # .84
 BLOCK_HEIGHT = 14.224  # .56

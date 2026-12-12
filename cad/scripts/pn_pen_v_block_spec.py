@@ -55,7 +55,6 @@ from _milled_corner_limit import (
     corner_prefix,
     corner_r_limits,
 )
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -73,7 +72,7 @@ import sh_vn_arbor_set_screw_spec as rod_set_screw
 # pn_pen_carriage_geom.STUD_HEAD_TOP_REST_Y) and V mouth width 12.0 (sets
 # marker axis, pn_pen_carriage_geom.MARKER_POS). Checks below use printed
 # limits (printed_deviations).
-UNIT = drawing_unit("parts/pn-pen-v-block", _config.parts("pn-pen-v-block"))
+UNIT = "in"
 # Undimensioned internal corners (V apex rounds) are governed by the title
 # block's INSIDE CORNERS R.040 MAX. Relief-slot corners at the step print their
 # own R.065 (RELIEF_CORNER_R below).

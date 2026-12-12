@@ -3,6 +3,7 @@ pd-transgear-arm:
   number: MHA-PD-18
   material: AISI 1018 cold-finished steel
   material_specification: AISI 1018 cold-finished steel bar, ASTM A108
+  material_title: AISI 1018 CF steel bar, ASTM A108
   finish: bright machined; protect with ISO VG 32 machine-oil film
   quantity: 1
   tolerance_class: machined_block
@@ -13,19 +14,3 @@ pd-transgear-arm:
     SET THE SPECIFIED CRITICAL S-K POSE BEFORE MATCH-REAMING.
     TWO MHA-PD-VN-64 DOWELS LOCATE; SCREWS CLAMP ONLY.
     DO NOT LOCATE BY COUNTERSINK CENTERING OR SCREW-HOLE FLOAT.
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "accept"
-      where: "the feed-stud bore's position (A|B) and perpendicularity (A) frames and the two locator holes' position frames (A|B|C)"
-      finding: "position and perpendicularity controls over-specified (rule 5)"
-      reason: "required by the whole-stack stock-form gate including the rigid two-hole registration yaw; stock dowels in reamed holes locate, the screws clamp (owner-accepted). Owner ruling 2026-11-20 (#1571): \"Follow recommendations unless noted otherwise\": the recommended option 1, the location names every printed frame."
-    - id: "RV-03"
-      kind: "accept"
-      where: "the MHA-PD-VN-58 latch pin's blind press hole"
-      finding: "pressed pin has no way out (rule 16)"
-      reason: "owner ruling 2026-10-27 (#1379): \"MHA-PD-18 latch pin should never come out.\" A permanent press; it is not removed in service, so rule 16's removal path does not apply (owner-accepted)"
-    - id: "RV-05"
-      kind: "accept"
-      where: "section A-A's counterbore floor nominal .2717 ±.002 (SEATS SPRING MHA-PD-VN-63)"
-      finding: "fabricated nominal off the .001 grid (rule 3)"
-      reason: "Delegated ruling 2026-11-20 (Main), following owner precedent 2026-10-31 (#290, spot-face floor 6.9 mm = MHA-PD-VN-63 installed height) and rule 3's calibrated-spring exemption; owner review #2144"

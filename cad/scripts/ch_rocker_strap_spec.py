@@ -18,8 +18,6 @@ from __future__ import annotations
 
 import math
 
-import _config
-from _package_units import drawing_unit
 from _rocker_interface import ARM_DEPTH, CENTER_Y, CURVE_RADIUS, PIVOT_MID_Y, R_BOTTOM
 from ch_rocker_arm_spec import (
     ARM_THICKNESS,
@@ -73,7 +71,7 @@ HUB_NUMBER = "MHA-CH-12"
 ROCKER_NUMBER = "MHA-CH-06"
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/ch-rocker-strap", _config.parts("ch-rocker-strap"))
+UNIT = "in"
 
 # The hub hole: the finished hub O.D.'s nominal, reamed (ch_rocker_hub_fit).
 HOLE_DIA = HUB_DIA

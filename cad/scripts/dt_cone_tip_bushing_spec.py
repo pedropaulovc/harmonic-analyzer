@@ -35,14 +35,12 @@ from __future__ import annotations
 
 import math
 
-import _config
 import cone_tip_cluster as tip
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 
 PART_NAME = "dt-cone-tip-bushing"
-UNIT = drawing_unit("parts/dt-cone-tip-bushing", _config.parts("dt-cone-tip-bushing"))
+UNIT = "in"
 MM_PER_IN = tip.MM_PER_IN
 
 OUTER_DIA = tip.BUSHING_OD_MM  # .228

@@ -1,0 +1,34 @@
+machinist_exceptions:
+  # TODO(#1625): remove RV-01 and the INSIDE CORNERS note when the title
+  # block gains its inside-corner default.
+  - id: "RV-01"
+    kind: "accept"
+    where: "inside corners at every shoulder: dome shank to seat spigot, collar to its rear land, the journals and the Ø.3125 seat step"
+    finding: "shoulder fillets/undercuts not sized at each step (rule 11) or a general inside-corner note in place of a title-block default"
+    reason: "owner ruling 2026-10-18 (fr-top-frame / sm-summing-lever / dt-cone-pivot-post precedent): turned with an R.010 MAX inside-corner ceiling, printed as one note until the shop-wide default goes in the title block under #1625 (owner-accepted)"
+  - id: "RV-02"
+    kind: "minor"
+    where: "sheet note 5, linked by SEE NOTE 5 from the 2X Ø.0930 REAM THRU drive-pin callout: 5. DRIVE-PIN HOLE TO SPIGOT RIM .019 MIN."
+    finding: "wall from each drive-pin hole to the Ø.689 seat-spigot rim below the .060 floor (rules 17, 20)"
+    reason: "owner ruling 2026-10-18 on PR #1654 (#991): .019 MIN at the smallest printed spigot (Ø.685) and the hole's worst position; the Ø.551 pin circle is shared with MHA-PD-09 and its drive collar, and between the wheel's Ø.406 bore and the spigot there is only .041 of radial room for both walls, so no pin circle meets .060 on both sides (a Ø.47 circle breaks the wheel's holes into its bore); the spigot diameter is held by the #25 chain wrapping the T12. Owner ruling 2026-11-13 (Pedro), #1679, option D: pins at the collar rim are the design, as on the original, and this wall is accepted for good with no redesign (owner-ruled shortfall). Owner ruling 2026-11-29 (#3902): the holes are reamed through the .155 collar, so the same wall runs the collar's length; its value is unchanged"
+  # RV-07 (the .036 MIN wall from the #54 knockouts to the spigot rim)
+  # retired: owner ruling 2026-11-29 (#3902) reams the drive-pin holes
+  # through the collar, which is its own knockout, so no #54 hole is cut.
+  # RV-03 (the three fit diameters' -.0008 converted band) retired: fit
+  # audit 2026-11-23 (MHA-DT-31.bore__MHA-DT-11.hub_shaft, MHA-DT-11.journals,
+  # MHA-DT-10.bore__MHA-DT-11.pinion_seat) prints them as REF, each turned
+  # to its mate's reamed bore under note 3, so no band prints.
+  - id: "RV-04"
+    kind: "accept"
+    where: "end view: the 2X .2756 ±.0009 locations of the 2X Ø.0930 REAM THRU drive-pin holes from the axis"
+    finding: "a reamed-hole location band of ±.0009 (.0018 total) is narrower than the ±.002 shop-table row with no transfer route, and ±.0009 is a converted millimetre band (rule 4)"
+    reason: "Delegated ruling 2026-11-07 (Main), no precedent; owner review #2144 (fan-out ruling F4). The band is _sprocket_seat_geometry.DRIVE_PIN_OFFSET_TOL, this seat's own (MHA-PD-09's holes print ±.0015 since owner ruling 2026-12-02, Q44 A, which made the dowels' slip into the wheels a trial fit, not a spacing stack). It stays ±.0009 for the chain: the wheel floats on these pins, and at the ±.002 reamed-hole row the ANSI #25 plates would close on the seat spigot past the 0.010 mm floor (necessity N-02). Accepts this location band only, no other departure."
+  # RV-05 (the four-place .1555 ±.0050 depth of the blind drive-pin holes;
+  # owner ruling 2026-11-08, #2144 item 8.1, Q-DT11-2) retired: owner
+  # ruling 2026-11-29 (#3902) reams the holes through the collar, so no
+  # depth prints; the pins' proud is set by a stop at assembly.
+  - id: "RV-06"
+    kind: "accept"
+    where: "front view: the 2X Ø.375 ±.010 callout, with its one leader on the neck at the Ø.3125 seat step; its second neck lies between the Ø.689 collar and the left Ø.4375 journal"
+    finding: "the 2X callout has a leader to one of its two necks only (rules 10, 26)"
+    reason: "Owner ruling 2026-11-08 (Pedro), #2144 item 8.1 (fan-out rule L3). Both necks are one Ø.375 ±.010 turned diameter identified by the 2X count, ASME practice for identical features. Every diameter on this sheet is authored in the end-profile sketch and reaches the side view only by dragging one dimension, and the collar-side land has no free text position (the collar spigot, journal and station dimensions fence it), so a second leader or a detail would need a new model witness and a re-layout. Accepts the single leader only, no other band or callout departure."

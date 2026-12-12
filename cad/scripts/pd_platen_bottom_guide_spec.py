@@ -32,11 +32,9 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _external_thread_limits import shank_float_max_mm
 from _hole_spec import NUMBER_DRILL_MM, THREAD_MAJOR_MM, HoleSpec
 from _inch_wall_limits import WALL_FLOOR_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -50,9 +48,7 @@ from pd_platen_spec import DRAWING_PRECISION_BY_NAME as PLATEN_PRECISION
 from pd_platen_spec import GUIDE_HOLE_DIA, GUIDE_HOLE_X, GUIDE_HOLE_Y, PLATE_WIDTH
 from pd_platen_spec import UNIT as PLATEN_UNIT
 
-UNIT = drawing_unit(
-    "parts/pd-platen-bottom-guide", _config.parts("pd-platen-bottom-guide")
-)
+UNIT = "in"
 MM_PER_IN = 25.4
 PLACES = 3
 BAND = printed_band_mm(PLACES, unit=UNIT)  # +/-.005
@@ -283,13 +279,9 @@ SCREW_CBORE_FRONT_WALL_TEXT = (
 )
 if SCREW_CBORE_FRONT_WALL_MIN <= 0.0:
     raise AssertionError("a rack-screw counterbore breaks the rail's front face")
-if SCREW_CBORE_FRONT_WALL_MIN < WALL_FLOOR_MM:
-    _declared = _config.parts("pd-platen-bottom-guide").get("machinist_exceptions") or ()
-    if not any(
-        isinstance(entry, dict) and entry.get("id") == "RV-01" and entry.get("kind") == "minor"
-        for entry in _declared
-    ):
-        raise AssertionError("pd-platen-bottom-guide: no minor RV-01 declares the counterbore wall")
+# RV-01 (counterbore wall under .060) lives in
+# cad/config/exceptions/pd-platen-bottom-guide.yaml and is checked by
+# test_pd_platen_bottom_guide_drawing.py so no spec module reads exceptions.
 # The stepped holes keep clear of every through tap along the rail: the
 # stations' half-pitch slip, the transfers and each feature's radius, the
 # counterbore's at its printed largest.

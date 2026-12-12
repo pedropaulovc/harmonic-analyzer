@@ -41,12 +41,10 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _fit_deviations import deviations
 from _gtol_cylinder import CylinderFace
 from _hole_spec import THREAD_MAJOR_MM
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from _title_block_units import render_number
@@ -73,9 +71,7 @@ from dt_crank_hub_geometry import (
     MM_PER_IN,
 )
 
-UNIT = drawing_unit(
-    "parts/dt-crank-handle-pivot-screw", _config.parts("dt-crank-handle-pivot-screw")
-)
+UNIT = "in"
 
 
 def inch_text(value_mm: float, places: int) -> str:

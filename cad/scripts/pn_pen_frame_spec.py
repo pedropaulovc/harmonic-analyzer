@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _hole_spec import HoleSpec, TAP_DRILL_MM, THREAD_MAJOR_MM
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
 from _milled_corner_limit import (
@@ -39,11 +38,10 @@ from _milled_corner_limit import (
     corner_prefix,
     corner_r_limits,
 )
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm, printed_deviations
 
 # The registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/pn-pen-frame", _config.parts("pn-pen-frame"))
+UNIT = "in"
 
 # The window passes the v-block's .70-deep neck with .02 a side (the frame
 # spec stays free of the block's spec; test_pn_pen_frame_drawing pins the copy).

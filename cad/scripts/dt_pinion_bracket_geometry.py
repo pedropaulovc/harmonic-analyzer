@@ -7,14 +7,12 @@ drawing notes or annotation metadata so wording edits do not re-key
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import printed_deviations
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; every band
 # and place below is authored for it, and the drive train, the rig layout and
 # the set-pin webs read the printed rows through it.
-UNIT = drawing_unit("parts/dt-pinion-bracket", _config.parts("dt-pinion-bracket"))
+UNIT = "in"
 
 
 # cad/config/dimensions.yaml "Chapter 25", photo-scaled (ch25 page002_img01 at

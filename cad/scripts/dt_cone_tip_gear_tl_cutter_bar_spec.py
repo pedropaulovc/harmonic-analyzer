@@ -18,7 +18,6 @@ import _config
 import sh_vn_arbor_set_screw_spec as set_screw
 from _fit_deviations import deviations
 from _hole_spec import TAP_DRILL_MM, THREAD_MAJOR_MM, HoleSpec
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     drilled_undersize_mm,
@@ -34,7 +33,7 @@ from dt_cone_tip_gear_tl_form_cutter_spec import (
 
 STEM = "dt-cone-tip-gear-tl-cutter-bar"
 _ROW = _config.parts("dt-cone-tip-gear-tl-cutter-bar")
-UNIT = drawing_unit("parts/dt-cone-tip-gear-tl-cutter-bar", _ROW)
+UNIT = "in"
 NUMBER = str(_ROW["number"])
 QUANTITY = 1
 INCH = 25.4

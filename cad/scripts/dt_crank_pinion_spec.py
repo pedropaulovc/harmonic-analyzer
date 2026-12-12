@@ -29,7 +29,6 @@ import dt_crank_hub_geometry
 from _fit_deviations import deviations
 from _hole_spec import FRACTIONAL_DRILL_MM, HoleSpec
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm, printed_deviations
 from dt_crank_drive_gear_spec import floor_inch_mm
 from _surface_finish import SurfaceFinishControl
@@ -44,7 +43,7 @@ from stock_form_cutter import (
 MM_PER_IN = 25.4
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the bands,
 # places and callout text below are authored for it.
-UNIT = drawing_unit("parts/dt-crank-pinion", _config.parts("dt-crank-pinion"))
+UNIT = "in"
 
 
 def prints_exactly(value_mm: float, places: int, unit: str = UNIT) -> bool:

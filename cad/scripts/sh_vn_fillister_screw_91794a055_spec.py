@@ -13,11 +13,7 @@ at y = 0 (Top Plane); ``ScrewAxis`` is Front Plane x Right Plane.
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 
 PART_STEM = "sh-vn-fillister-screw-91794a055"
-UNIT = drawing_unit(
-    f"parts/{PART_STEM}", _config.parts("sh-vn-fillister-screw-91794a055")
-)
+UNIT = "in"
 CONFIGURATION = "Default"

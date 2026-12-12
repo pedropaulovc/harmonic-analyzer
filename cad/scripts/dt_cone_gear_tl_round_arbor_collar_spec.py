@@ -19,14 +19,13 @@ import math
 
 import _config
 import dt_cone_gear_tl_round_arbor_spec as arbor
-from _package_units import drawing_unit
 
 PART_NAME = "dt-cone-gear-tl-round-arbor-collar"
 _ROW = _config.parts("dt-cone-gear-tl-round-arbor-collar")
 if PART_NAME != "dt-cone-gear-tl-round-arbor-collar":
     raise AssertionError("PART_NAME and the registry row it reads disagree")
 PART_NUMBER = str(_ROW["number"])
-UNIT = drawing_unit("parts/dt-cone-gear-tl-round-arbor-collar", _ROW)
+UNIT = "in"
 INCH = arbor.INCH
 
 OUTER_DIA = arbor.COLLAR_DIA

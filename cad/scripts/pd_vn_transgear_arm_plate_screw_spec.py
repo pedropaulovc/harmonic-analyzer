@@ -20,16 +20,12 @@ from __future__ import annotations
 
 import math
 
-import _config
 import pd_transgear_arm_geometry as ARM
 import pd_transgear_arm_plate_geometry as PLATE
-from _package_units import drawing_unit
 
 IN = 25.4
 # #290: the purchased reference sheet prints decimal inch.
-UNIT = drawing_unit(
-    "parts/pd-vn-transgear-arm-plate-screw", _config.parts("pd-vn-transgear-arm-plate-screw")
-)
+UNIT = "in"
 
 SKU = "91790A199"  # verified 1 in oval; cut to installed fit
 THREAD = "#8-32"
