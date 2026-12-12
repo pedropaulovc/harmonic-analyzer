@@ -1191,7 +1191,7 @@ def _package_seat(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, open_doc):
     monkeypatch.setattr(package_native, "OUT_SLDASM", sldasm)
     monkeypatch.setattr(package_native, "RELEASE_DIR", tmp_path / "release")
     monkeypatch.setattr(
-        package_native._seat_forensics, "release_seat_working_directory", lambda _sw: None
+        package_native._seat_session, "release_seat_working_directory", lambda _sw: None
     )
     seat = SimpleNamespace(
         IActiveDoc2=None, CloseAllDocuments=Mock(), CloseDoc=Mock(), OpenDoc6=open_doc

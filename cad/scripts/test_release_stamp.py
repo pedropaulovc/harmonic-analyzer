@@ -763,7 +763,7 @@ def test_split_pack_per_tree_stamp_assemble_and_cut_release_tag_gate(
     monkeypatch.setattr(package_native._watchdog, "start", lambda: None)
     monkeypatch.setattr(package_native._watchdog, "stop", lambda: None)
     monkeypatch.setattr(
-        package_native._seat_forensics, "release_seat_working_directory", lambda _sw: None
+        package_native._seat_session, "release_seat_working_directory", lambda _sw: None
     )
 
     def fake_pack(_sw, source, _doc_type, archive):
