@@ -1802,7 +1802,7 @@ CONE_CRANK_STEPS = _note_text(
         f"4L. IF THE TEETH BIND, RECUT MHA-DT-10: EVERY TOOTH GAP "
         f"{inch_text(PINION_RECUT_GAP_WIDENING_MM, 3)} WIDER, CUTTER MOVED SIDEWAYS, SAME DEPTH.",
         "4M. AFTER A RECUT, REPEAT FROM 4E.",
-        "4N. MATCH-DRILL THE MHA-DT-10 BOSS AT MID-LENGTH INTO MHA-DT-11.",
+        "4N. MATCH-DRILL THRU MHA-DT-10 BOSS AND MHA-DT-11 PER MHA-DT-10.",
         # Rule 4 (8a1a516): a standard fit name; the part sheets' shared
         # "LIGHT HAMMER FIT" (pinion.PIN_FIT_LINES) is a drive fit.
         f"4P. REAM TO FIT PIN {pinion.PIN_NUMBER}, A DRIVE FIT.",
