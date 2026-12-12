@@ -825,7 +825,14 @@ def export_pdf(sw: Any, document: Any, pdf: Path) -> None:
     _pin_annotation_ink(sw)
     with _telemetry.span(f"package.export_pdf {pdf.name}", document=pdf.name) as sp:
         with _pdf_shaded_raster_dpi(sw, sp):
-            result = document.SaveAs3(str(pdf), 0, 0)
+            result = document.SaveAs3(str(pdf), 0, SW_SAVE_SILENT)
+    if type(result) is not int or result != 0:
+        detail = (
+            f"swFileSaveError_e {result:#x}"
+            if type(result) is int
+            else f"result {result!r}"
+        )
+        raise RuntimeError(f"SaveAs3 failed for {pdf}: {detail}")
     if not pdf.is_file() or pdf.stat().st_size == 0:
         raise RuntimeError(f"SaveAs3 produced no PDF at {pdf} (result {result!r})")
 
@@ -864,23 +871,47 @@ def _require_source_resident(sw: Any, tree: Path, drawing: Path, source: str) ->
     )
 
 
+def _assembly_sort_key(path: Path) -> tuple[int, int, str]:
+    """Bottom-up assembly stamping order: ``ASSEMBLY_ORDER`` children before ``TOP_ASSEMBLY``.
+
+    Any assembly absent from ``ASSEMBLY_ORDER`` sorts alphabetically ahead of
+    ``TOP_ASSEMBLY`` so the top assembly always opens and saves last.
+    """
+    from _buildgraph import ASSEMBLY_ORDER
+
+    stem = path.stem.casefold()
+    if stem == TOP_ASSEMBLY.casefold():
+        return (2, 0, stem)
+    order = {
+        name.replace("_", "-").casefold(): index
+        for index, name in enumerate(ASSEMBLY_ORDER)
+    }
+    if stem in order:
+        return (0, order[stem], stem)
+    return (1, 0, stem)
+
+
 def stamp_models(
     sw: Any, tree: Path, revision: str
 ) -> tuple[dict[str, dict[str, str]], set[str]]:
-    """Stamp ``Revision`` into every packaged part, then every assembly.
+    """Stamp ``Revision`` into every packaged part, then assemblies bottom-up.
 
-    Parts go first so an assembly (whose save may rewrite dirty children) only
-    ever loads already-stamped parts.  The order is also load-bearing for
-    reference resolution: SolidWorks searches the folder it last opened from
-    BEFORE the referencing document's own folder, so opening this tree's parts
-    directly first makes the tree the "last path" by the time any assembly or
-    drawing resolves its children.  Each document opens in an empty session,
-    is proven contained, stamped, read back and saved.
+    Parts go first and assemblies follow ``_buildgraph.ASSEMBLY_ORDER`` with
+    ``TOP_ASSEMBLY`` last so a parent assembly only ever loads already-stamped
+    children.  The order is also load-bearing for reference resolution:
+    SolidWorks searches the folder it last opened from BEFORE the referencing
+    document's own folder, so opening this tree's parts directly first makes
+    the tree the "last path" by the time any assembly or drawing resolves its
+    children.  Each document opens in an empty session, is proven contained,
+    stamped, read back and saved; final SHA-256 digests are computed after all
+    saves close so a parent rewriting a dirty child never leaves a stale hash.
     """
     files = sorted(path for path in tree.iterdir() if path.is_file())
     tree_names = {path.name.casefold() for path in files}
     models = [path for path in files if path.suffix.casefold() == ".sldprt"]
-    models += [path for path in files if path.suffix.casefold() == ".sldasm"]
+    assemblies = [path for path in files if path.suffix.casefold() == ".sldasm"]
+    assemblies.sort(key=_assembly_sort_key)
+    models += assemblies
     external: set[str] = set()
     readbacks: dict[str, dict[str, str]] = {}
     with _telemetry.span(
@@ -898,10 +929,11 @@ def stamp_models(
             readbacks[path.name] = {
                 "property": REVISION_PROPERTY,
                 "value": readback,
-                "sha256": _sha256(path),
             }
             log(f"stamped {tree.name}/{path.name} Revision={revision}")
         _discard_open_documents(sw)
+    for name, entry in readbacks.items():
+        entry["sha256"] = _sha256(tree / name)
     return readbacks, external
 
 
@@ -977,6 +1009,19 @@ def stamp_tree(
         exported, drawing_readbacks, drawing_external = stamp_drawings(
             sw, tree, revision, pdf_dir
         )
+        # Re-hash the settled tree after all model and drawing saves close:
+        # a drawing ForceRebuild3 + Save3 (or parent assembly save) can rewrite
+        # a referenced child, so per-save hashes taken mid-pass would go stale.
+        combined = {**model_readbacks, **drawing_readbacks}
+        final_hashes = _tree_sha256(tree)
+        if set(final_hashes) != set(combined):
+            raise RuntimeError(
+                f"stamped tree {tree} file set disagrees with stamped readbacks "
+                f"(extra={sorted(set(final_hashes) - set(combined))}, "
+                f"missing={sorted(set(combined) - set(final_hashes))})"
+            )
+        for name, digest in final_hashes.items():
+            combined[name]["sha256"] = digest
         external = sorted(model_external | drawing_external)
         sp.set_attribute("models", len(model_readbacks))
         sp.set_attribute("drawings", len(drawing_readbacks))
@@ -987,7 +1032,7 @@ def stamp_tree(
         "revision": revision,
         "models": len(model_readbacks),
         "drawings": len(drawing_readbacks),
-        "files": {**model_readbacks, **drawing_readbacks},
+        "files": combined,
         "pdfs": exported,
         "external_residents": external,
     }
@@ -1169,7 +1214,9 @@ def finish_release_prints(
             )
             prints[name] = {
                 "pdf": _repo_relative(pdf),
+                "pdf_sha256": _sha256(pdf),
                 "png": _repo_relative(png),
+                "png_sha256": _sha256(png),
                 "print_comparison": comparison,
             }
     return prints
@@ -1505,7 +1552,17 @@ def assemble_native_package(pack_dir: Path, out: Path) -> dict[str, Any]:
         "trees": trees,
         "external_residents": sorted(external),
     }
-    prints = receipts[DRAWING_SUBDIR]["prints"]
+    prints = receipts[DRAWING_SUBDIR].get("prints")
+    if not isinstance(prints, dict):
+        raise RuntimeError(
+            f"{stamp_manifest_name(DRAWING_SUBDIR)} is missing release prints"
+        )
+    _verify_stamped_prints(
+        out,
+        prints,
+        set(pack_manifest["drawings"]),
+        stamp_manifest_name(DRAWING_SUBDIR),
+    )
     with _telemetry.span("package.sidecar"):
         return write_sidecar(
             out,
@@ -1554,23 +1611,100 @@ def package_native(out: Path) -> dict[str, Any]:
         )
 
 
-def _validate_wipable_out(out: Path, dedicated: Path) -> None:
+def _verify_stamped_prints(
+    out: Path,
+    prints: dict[str, dict[str, Any]],
+    expected_drawings: set[str],
+    receipt_name: str,
+) -> None:
+    """Verify every release PDF/PNG named in ``stamp-slddrw.json`` exists and matches its SHA-256."""
+    if set(prints) != expected_drawings:
+        raise RuntimeError(
+            f"{receipt_name} print set disagrees with {PACK_MANIFEST_NAME} "
+            f"(missing={sorted(expected_drawings - set(prints))}, "
+            f"extra={sorted(set(prints) - expected_drawings)})"
+        )
+    repo_root = REPO_ROOT.resolve()
+    out_root = out.resolve()
+    expected_by_subdir: dict[str, set[str]] = {PDF_SUBDIR: set(), PNG_SUBDIR: set()}
+    for drawing_name, entry in sorted(prints.items()):
+        for kind, subdir, sha_key in (
+            ("pdf", PDF_SUBDIR, "pdf_sha256"),
+            ("png", PNG_SUBDIR, "png_sha256"),
+        ):
+            rel = entry.get(kind)
+            expected_sha = entry.get(sha_key)
+            if not rel or not expected_sha:
+                raise RuntimeError(
+                    f"{receipt_name}: {drawing_name} missing {kind}/{sha_key}"
+                )
+            path = (repo_root / rel).resolve()
+            subdir_root = (out_root / subdir).resolve()
+            if not _inside(path, subdir_root) or path.parent != subdir_root:
+                raise RuntimeError(
+                    f"{receipt_name}: {drawing_name} {kind} path {rel!r} "
+                    f"is outside {subdir_root}"
+                )
+            if not path.is_file():
+                raise RuntimeError(f"stamped release {kind} missing: {path}")
+            if _sha256(path) != expected_sha:
+                raise RuntimeError(
+                    f"stamped release {kind} {path} digest differs from {receipt_name}"
+                )
+            expected_by_subdir[subdir].add(path.name)
+    for subdir, expected_files in expected_by_subdir.items():
+        subdir_root = (out_root / subdir).resolve()
+        actual_files = (
+            {path.name for path in subdir_root.iterdir() if path.is_file()}
+            if subdir_root.is_dir()
+            else set()
+        )
+        if actual_files != expected_files:
+            raise RuntimeError(
+                f"stamped print directory {subdir_root} file set disagrees with {receipt_name}"
+            )
+
+
+def _paths_overlap(first: Path, second: Path) -> bool:
+    a, b = first.resolve(), second.resolve()
+    return a == b or _inside(a, b) or _inside(b, a)
+
+
+def _validate_wipable_out(
+    out: Path, dedicated: Path, *, flag: str = "--out"
+) -> None:
     """Allow only the dedicated release dir or a new path under RELEASE_DIR."""
     resolved = out.resolve()
     release = RELEASE_DIR.resolve()
     if resolved == dedicated.resolve():
         return
-    try:
-        resolved.relative_to(release)
-    except ValueError:
+    if resolved == release or not _inside(resolved, release):
         raise SystemExit(
-            f"!!  --out must be {dedicated.resolve()} or a new path under {release} -- "
-            f"it is wiped before packaging: {resolved}"
-        ) from None
+            f"!!  {flag} must be {dedicated.resolve()} or a new subdirectory under "
+            f"{release} -- it is wiped before packaging: {resolved}"
+        )
     if resolved.exists():
         raise SystemExit(
-            f"!!  --out already exists and is not the dedicated "
+            f"!!  {flag} already exists and is not the dedicated "
             f"{dedicated.resolve()} -- refusing to wipe it: {resolved}"
+        )
+
+
+def _validate_stamp_out(out: Path, pack_dir: Path) -> None:
+    """Allow ``--stage stamp`` to write only under RELEASE_DIR without aliasing ``--pack-dir``."""
+    resolved = out.resolve()
+    release = RELEASE_DIR.resolve()
+    if _paths_overlap(resolved, pack_dir):
+        raise SystemExit(
+            f"!!  --out must not equal or overlap --pack-dir "
+            f"({pack_dir.resolve()}): {resolved}"
+        )
+    if resolved == NATIVE_DIR.resolve():
+        return
+    if resolved == release or not _inside(resolved, release):
+        raise SystemExit(
+            f"!!  --out must be {NATIVE_DIR.resolve()} or a subdirectory under "
+            f"{release}: {resolved}"
         )
 
 
@@ -1611,18 +1745,11 @@ def main(argv: list[str] | None = None) -> int:
     pack_dir = opts.pack_dir.resolve()
     out = opts.out.resolve()
     if opts.stage == "pack":
-        _validate_wipable_out(pack_dir, PACK_DIR)
+        _validate_wipable_out(pack_dir, PACK_DIR, flag="--pack-dir")
     elif opts.stage == "all":
-        _validate_wipable_out(out, NATIVE_DIR)
+        _validate_wipable_out(out, NATIVE_DIR, flag="--out")
     elif opts.stage == "stamp":
-        release = RELEASE_DIR.resolve()
-        if out != NATIVE_DIR.resolve():
-            try:
-                out.relative_to(release)
-            except ValueError:
-                raise SystemExit(
-                    f"!!  --out must be {NATIVE_DIR.resolve()} or under {release}: {out}"
-                ) from None
+        _validate_stamp_out(out, pack_dir)
 
     # Advertise "package-native" as this process's telemetry resource (Aspire
     # "resource" column); fallback-only, so dodo's inherited OTEL_SERVICE_NAME wins

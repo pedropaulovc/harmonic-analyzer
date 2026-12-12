@@ -27,6 +27,7 @@ import json
 import sys
 import zipfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pypdf import PdfReader, PdfWriter
@@ -83,6 +84,9 @@ class _Document:
         self.session.disk[self.path] = dict(self.props)
         with self.path.open("ab") as handle:
             handle.write(b"+saved")
+        for child in self.session.rewrite_children_on_save.get(self.path, ()):
+            with child.open("ab") as handle:
+                handle.write(b"+child-rewritten")
         if self.path in self.session.fail_save:
             return [0x4, 0, False]  # touched the file, then failed
         self.session.saves.append(self.path)
@@ -92,11 +96,15 @@ class _Document:
         self.rebuilt = self.path not in self.session.refuse_rebuild
         return self.rebuilt
 
-    def SaveAs3(self, name: str, _version: int, _options: int) -> int:
+    def SaveAs3(self, name: str, _version: int, options: int) -> int:
         assert self.rebuilt, "a print must be exported after the REV cell refresh"
+        assert options == package_native.SW_SAVE_SILENT, (
+            f"export_pdf must pass SW_SAVE_SILENT (1), got {options!r}"
+        )
         self.session.export_dpi_seen.append(
             self.session.prefs[package_native._PREF_PDF_SHADED_DRAFT_DPI]
         )
+        self.session.export_options_seen.append(options)
         if self.session.fail_export:
             raise RuntimeError("simulated SaveAs3 failure")
         if self.session.pdf_writer is not None:
@@ -104,7 +112,7 @@ class _Document:
         else:
             Path(name).write_bytes(b"%PDF fake print")
         self.session.exports.append((self.path, Path(name)))
-        return 0
+        return self.session.export_return_code
 
 
 class _Session:
@@ -120,7 +128,9 @@ class _Session:
         self.refuse_save: set[Path] = set()
         self.fail_save: set[Path] = set()
         self.refuse_rebuild: set[Path] = set()
+        self.rewrite_children_on_save: dict[Path, list[Path]] = {}
         self.fail_export = False
+        self.export_return_code: Any = 0
         self.pdf_writer = None
         # (swFileLoadError_e, swFileLoadWarning_e) an open reports, by path.
         self.load_codes: dict[Path, tuple[int, int]] = {}
@@ -130,6 +140,7 @@ class _Session:
             package_native._PREF_PDF_SHADED_DRAFT_DPI: package_native._PDF_SHADED_DRAFT_DPI_BASELINE,
         }
         self.export_dpi_seen: list[int] = []
+        self.export_options_seen: list[int] = []
 
     @property
     def IActiveDoc2(self):
@@ -827,14 +838,191 @@ def test_split_pack_per_tree_stamp_assemble_and_cut_release_tag_gate(
     with pytest.raises(SystemExit, match="stamped CAD Revision 'v57', not v58"):
         cut_release.load_native_package("v58")
 
-    # 5. Tampering a stamped file is refused by assemble
+    # 5. Tampering or deleting a release print (or adding a stray file) is refused by assemble
+    release_pdf = native_dir / "pdf" / "pd-platen-guide.pdf"
+    release_png = native_dir / "png" / "pd-platen-guide_drawing.png"
+    assert drw_receipt["prints"]["pd_platen_guide"]["pdf_sha256"] == package_native._sha256(
+        release_pdf
+    )
+    assert drw_receipt["prints"]["pd_platen_guide"]["png_sha256"] == package_native._sha256(
+        release_png
+    )
+    orig_pdf_bytes = release_pdf.read_bytes()
+    release_pdf.write_bytes(orig_pdf_bytes + b"tampered")
+    with pytest.raises(RuntimeError, match=r"stamped release pdf .* digest differs"):
+        package_native.assemble_native_package(pack_dir, native_dir)
+    release_pdf.write_bytes(orig_pdf_bytes)
+
+    orig_png_bytes = release_png.read_bytes()
+    release_png.unlink()
+    with pytest.raises(RuntimeError, match=r"stamped release png missing"):
+        package_native.assemble_native_package(pack_dir, native_dir)
+    release_png.write_bytes(orig_png_bytes)
+
+    stray_pdf = native_dir / "pdf" / "stray.pdf"
+    stray_pdf.write_bytes(b"stray")
+    with pytest.raises(RuntimeError, match=r"stamped print directory .* file set disagrees"):
+        package_native.assemble_native_package(pack_dir, native_dir)
+    stray_pdf.unlink()
+
+    # 6. Tampering a stamped CAD file is refused by assemble
     native_part.write_bytes(b"tampered")
     with pytest.raises(RuntimeError, match="digest differs"):
         package_native.assemble_native_package(pack_dir, native_dir)
 
-    # 6. A stamp receipt from a different revision is refused by assemble
+    # 7. A stamp receipt from a different revision is refused by assemble
     monkeypatch.setattr(package_native._config, "release_revision", lambda: "v58")
     with pytest.raises(RuntimeError, match="stamped CAD Revision 'v57', expected 'v58'"):
         package_native.assemble_native_package(pack_dir, native_dir)
     # Restore digest check sanity: manifest JSON still well-formed.
     assert json.loads((native_dir / "stamp-solidworks.json").read_text())["cad_revision"] == "v57"
+
+
+def test_stamp_tree_orders_assemblies_bottom_up_and_rehashes_after_child_rewrites(
+    tmp_path: Path, monkeypatch
+):
+    """Codjiflo P1 #4898431332: assemblies stamp in _buildgraph.ASSEMBLY_ORDER
+    with unknown assemblies before TOP_ASSEMBLY (so ha-harmonic-analyzer.SLDASM
+    is always last), and SHA-256 digests are computed after all model and
+    drawing saves finish even when a later save rewrites a referenced child."""
+    tree = tmp_path / "solidworks"
+    part, top, magnifier, summing, drive, unknown_asm, drw = _tree(
+        tree,
+        [
+            "pd-platen-guide.SLDPRT",
+            "ha-harmonic-analyzer.SLDASM",
+            "mg-magnifier.SLDASM",
+            "sm-summing.SLDASM",
+            "dt-drive-train.SLDASM",
+            "zz-custom-sub.SLDASM",
+            "pd-platen-guide.SLDDRW",
+        ],
+    )
+    monkeypatch.setattr(package_native, "DRAWING_OUTPUTS", {})
+    monkeypatch.setattr(package_native, "DRAWING_SOURCES", {})
+
+    session = _Session(
+        {
+            top: [drive, summing, magnifier, unknown_asm],
+            drw: [part],
+        }
+    )
+    # Simulate SolidWorks rewriting dirty children on parent/drawing saves.
+    session.rewrite_children_on_save[top] = [magnifier]
+    session.rewrite_children_on_save[drw] = [part]
+
+    result = package_native.stamp_tree(session, tree, "v57", pdf_dir=None)
+
+    assert [path.name for path in session.saves] == [
+        "pd-platen-guide.SLDPRT",
+        "dt-drive-train.SLDASM",
+        "sm-summing.SLDASM",
+        "mg-magnifier.SLDASM",
+        "zz-custom-sub.SLDASM",
+        "ha-harmonic-analyzer.SLDASM",
+        "pd-platen-guide.SLDDRW",
+    ]
+    actual = package_native._tree_sha256(tree)
+    assert {name: meta["sha256"] for name, meta in result["files"].items()} == actual
+
+
+def test_export_pdf_passes_silent_option_and_rejects_nonzero_save_error(tmp_path: Path):
+    """Codjiflo P1 #4898431333: export_pdf passes SW_SAVE_SILENT and fails on
+    nonzero swFileSaveError_e even if a partial/corrupt PDF lands on disk."""
+    drw = (tmp_path / "pd-platen-guide.SLDDRW").resolve()
+    drw.write_bytes(b"drw")
+    pdf = tmp_path / "out" / "pd-platen-guide.pdf"
+
+    session = _Session({})
+    doc = _Document(session, drw)
+    doc.rebuilt = True
+    package_native.export_pdf(session, doc, pdf)
+    assert session.export_options_seen == [package_native.SW_SAVE_SILENT]
+
+    session.export_return_code = 0x10  # swFileLockError
+    with pytest.raises(RuntimeError, match="swFileSaveError_e 0x10"):
+        package_native.export_pdf(session, doc, pdf)
+
+    session.export_return_code = True  # non-int bool must also fail closed
+    with pytest.raises(RuntimeError, match="result True"):
+        package_native.export_pdf(session, doc, pdf)
+
+
+def test_cli_validates_stamp_out_overlap_and_pack_dir_flag_name(
+    tmp_path: Path, monkeypatch
+):
+    """Codjiflo P2 #4898431334: --stage stamp rejects --out overlapping
+    --pack-dir or equal to RELEASE_DIR; --stage pack reports --pack-dir."""
+    release = tmp_path / "release"
+    pack = release / "pack"
+    native = release / "native"
+    release.mkdir()
+    monkeypatch.setattr(package_native, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(package_native, "RELEASE_DIR", release)
+    monkeypatch.setattr(package_native, "PACK_DIR", pack)
+    monkeypatch.setattr(package_native, "NATIVE_DIR", native)
+
+    outside = tmp_path / "outside"
+    with pytest.raises(SystemExit, match="--pack-dir must be"):
+        package_native.main(["--stage", "pack", "--pack-dir", str(outside)])
+
+    with pytest.raises(SystemExit, match="--pack-dir must be"):
+        package_native.main(["--stage", "pack", "--pack-dir", str(release)])
+
+    # Equal to --pack-dir
+    with pytest.raises(SystemExit, match="must not equal or overlap --pack-dir"):
+        package_native.main(
+            [
+                "--stage",
+                "stamp",
+                "--tree",
+                "solidworks",
+                "--pack-dir",
+                str(pack),
+                "--out",
+                str(pack),
+            ]
+        )
+
+    # Inside --pack-dir
+    with pytest.raises(SystemExit, match="must not equal or overlap --pack-dir"):
+        package_native.main(
+            [
+                "--stage",
+                "stamp",
+                "--tree",
+                "solidworks",
+                "--pack-dir",
+                str(pack),
+                "--out",
+                str(pack / "nested"),
+            ]
+        )
+
+    # Equal to RELEASE_DIR (both overlapping default pack_dir and with external pack_dir)
+    with pytest.raises(SystemExit, match="must not equal or overlap --pack-dir"):
+        package_native.main(
+            [
+                "--stage",
+                "stamp",
+                "--tree",
+                "solidworks",
+                "--pack-dir",
+                str(pack),
+                "--out",
+                str(release),
+            ]
+        )
+    with pytest.raises(SystemExit, match="subdirectory under"):
+        package_native.main(
+            [
+                "--stage",
+                "stamp",
+                "--tree",
+                "solidworks",
+                "--pack-dir",
+                str(outside),
+                "--out",
+                str(release),
+            ]
+        )
