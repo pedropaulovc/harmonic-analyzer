@@ -1,5 +1,5 @@
-"""Stock bill of materials: every part the shop makes, with the stock, tools
-and gauges its process plan names.
+"""Stock bill of materials: every part the shop makes, with the stock, tools,
+gauges and cutting fluids its process plan names.
 
 A part is made in the shop unless its stem names a vendor identity (``-vn-``,
 cad/docs/subsystem-identities.md): a vendor part is bought finished, cut to
@@ -16,13 +16,15 @@ part's tools until its traveler is written; the directory names the part,
 ``<stem>`` with ``_`` for ``-``, or a family of parts made on one plan, which
 names each under ``[[parts]]``, ``_process_plans.family_parts``) names its
 stock in ``stock_refs`` (keys of the
-cad/config/shop-equipment/ ``[stock.<key>]`` rows) and its tools in
+cad/config/shop-equipment/ ``[stock.<key>]`` rows), its tools in
 ``[[tools]]``, whose ``ref`` is a ``tools`` key of the shop directory
-cad/process/shop/ (``_process_plans.load_shop``), and its gauges in the
+cad/process/shop/ (``_process_plans.load_shop``), its gauges in the
 setups' and operations' ``gauge_checks``, whose ``gauge`` is a shop
-``gauges`` key. A stock row's ``status`` says whether
-it is on hand, bought but not received, or still to order. A tool's or gauge's
-ownership reads the same key in the inventory (``_shop_equipment.load``),
+``gauges`` key, and its non-dry cutting fluids (``_fluid_keys``), whose keys
+are shop ``fluids`` keys. A stock row's ``status`` says whether
+it is on hand, bought but not received, or still to order. A tool's, gauge's
+or consumable's ownership reads the same key in the inventory
+(``_shop_equipment.load``),
 in whichever of its ``tools``, ``fixtures``, ``consumables``, ``gauges`` and
 ``holders`` sections holds it: its ``status`` (``on_hand``, ``not_received``,
 ``to_order`` or ``to_make``), or ``unrecorded`` when there is no record, the
@@ -35,13 +37,14 @@ reworked in the shop) and its plan names no stock, ``no_stock_record`` for any
 other part with a plan but no stock, ``no_traveler`` for a part without a plan.
 
 The output is normalized: one row per part and requirement, ``type`` ``stock``
-(``ref`` the stock key), ``tool`` or ``gauge`` (``ref`` the shop key),
+(``ref`` the stock key), ``tool``, ``gauge`` or ``consumable`` (``ref`` the
+shop key),
 with that requirement's own ``status``. A part without stock reads one stock
 row with its placeholder status, a part without a plan one ``no_traveler``
 tool row, and stock no plan names closes the table with its part columns
 empty. The md summary line counts the parts ``ready``, ``missing`` and
-``no_traveler`` (``readiness``): a part is ready only with no stock, tool or
-gauge missing.
+``no_traveler`` (``readiness``): a part is ready only with no stock, tool,
+gauge or consumable missing.
 
 Usage:
     uv run --frozen python cad/scripts/stock_bom.py [--format md|csv|xlsx] [--out PATH]
@@ -51,8 +54,8 @@ Usage:
 Exits 2 when a stock row or an inventory record carries an unknown status, an
 inventory key sits in two ownership sections, or a plan names an unknown part,
 a vendor (``-vn-``) part by a placeholder plan, an unknown stock key, or a tool
-``ref`` or gauge missing from the shop: the plans must not point at a retired
-or bought identity.
+``ref``, gauge or cutting fluid missing from the shop: the plans must not
+point at a retired or bought identity.
 """
 
 from __future__ import annotations
@@ -89,7 +92,7 @@ REQUIREMENT_COLUMNS = (
     "status",
 )
 # Excel column widths, in characters, for the REQUIREMENT_COLUMNS cells.
-XLSX_WIDTHS = (18, 34, 9, 8, 40, 7, 26, 70, 16)
+XLSX_WIDTHS = (18, 34, 9, 8, 40, 12, 26, 70, 16)
 
 
 class StockStatus(enum.Enum):
@@ -135,6 +138,7 @@ class PlanRefs:
     stock_keys: tuple[str, ...]
     tools: tuple[ToolLine, ...]
     gauges: tuple[ToolLine, ...] = ()
+    consumables: tuple[ToolLine, ...] = ()
     # False for a placeholder plan (``revision = "placeholder"``).
     enrolled: bool = True
 
@@ -154,6 +158,8 @@ class BomLine:
     tools: tuple[ToolLine, ...] | None
     # The gauges its plan's operations check with; empty without a plan.
     gauges: tuple[ToolLine, ...] = ()
+    # The non-dry cutting fluids its plan uses; empty without a plan.
+    consumables: tuple[ToolLine, ...] = ()
 
 
 class InventoryError(ValueError):
@@ -374,11 +380,12 @@ def load_plans(
     shop_dir: Path = _process_plans.SHOP_DIR,
     equipment_dir: Path = _shop_equipment.DIRECTORY,
 ) -> dict[str, PlanRefs]:
-    """Registry stem -> the stock keys, tools and gauges its process plan names.
+    """Registry stem -> the stock keys, tools, gauges and cutting fluids its
+    process plan names.
 
     ``stems`` defaults to every plan under cad/process (``plan_stems``). A
-    tool's or gauge's ownership is the inventory record under its shop key in
-    any of ``OWNERSHIP_SECTIONS``; a tool without a ``ref`` has none. An
+    tool's, gauge's or fluid's ownership is the inventory record under its shop
+    key in any of ``OWNERSHIP_SECTIONS``; a tool without a ``ref`` has none. An
     indexable turning tool (a shop record naming ``holder`` and ``insert``)
     is owned as the less ready of its holder's and its insert's records.
     """
@@ -432,10 +439,25 @@ def load_plans(
                 if not family or tool["id"] in used
             ]
             gauges = [line(name, "gauges", ref, ref) for ref in _gauge_refs(plan)]
+            try:
+                fluid_refs = _fluid_keys(plan, shop, plan_file.parent)
+            except ValueError as exc:
+                errors.append(f"{name}: {exc}")
+                fluid_refs = []
+            consumables = [
+                line(
+                    name,
+                    "fluids",
+                    ref,
+                    shop.get("fluids", {}).get(ref, {}).get("name", ref),
+                )
+                for ref in fluid_refs
+            ]
             by_part[part.replace("_", "-")] = PlanRefs(
                 stock_keys=tuple(plan.get("stock_refs", ())),
                 tools=tuple(t for t in tools if t is not None),
                 gauges=tuple(g for g in gauges if g is not None),
+                consumables=tuple(c for c in consumables if c is not None),
                 enrolled=whole.get("revision") != _process_plans.PLACEHOLDER_REVISION,
             )
     if errors:
@@ -506,6 +528,7 @@ def build_bom(
                 placeholder=_placeholder(plan, rows, skus),
                 tools=plan.tools if plan else None,
                 gauges=plan.gauges if plan else (),
+                consumables=plan.consumables if plan else (),
             )
         )
     return lines
@@ -515,11 +538,13 @@ class RequirementType(enum.Enum):
     STOCK = "stock"
     TOOL = "tool"
     GAUGE = "gauge"
+    CONSUMABLE = "consumable"
 
 
 @dataclass(frozen=True)
 class Requirement:
-    """One stock row, tool or gauge a part needs; part fields empty for spare stock."""
+    """One stock row, tool, gauge or consumable a part needs; part fields empty
+    for spare stock."""
 
     number: str
     part: str
@@ -546,13 +571,15 @@ class Requirement:
 
 
 def requirements(lines: list[BomLine], stock: dict[str, StockRow]) -> list[Requirement]:
-    """One row per part and stock row, tool or gauge, then the stock no plan names.
+    """One row per part and stock row, tool, gauge or consumable, then the
+    stock no plan names.
 
     A part with no stock row still gets one stock line (``vendor_sku`` naming
     its supplier SKUs, or an empty ``no_stock_record`` / ``no_traveler``), and
     a part with no process plan one empty ``no_traveler`` tool line, so every
     made part appears under the stock and tool types. Gauge lines come only
-    from a plan's ``gauge_checks``.
+    from a plan's ``gauge_checks``, and consumable lines from its non-dry
+    cutting fluids (``_fluid_keys``).
     """
     out = []
     for line in lines:
@@ -576,6 +603,7 @@ def requirements(lines: list[BomLine], stock: dict[str, StockRow]) -> list[Requi
             for kind, tools in (
                 (RequirementType.TOOL, line.tools),
                 (RequirementType.GAUGE, line.gauges),
+                (RequirementType.CONSUMABLE, line.consumables),
             )
             for tool in tools
         ]
@@ -633,8 +661,8 @@ class ReadinessState(enum.Enum):
     NO_TRAVELER = "no_traveler"
 
 
-# Statuses that keep a part from being made now. An ``unrecorded`` tool or
-# gauge counts: the shop's ownership of it is not on record.
+# Statuses that keep a part from being made now. An ``unrecorded`` tool,
+# gauge or consumable counts: the shop's ownership of it is not on record.
 MISSING_STOCK = (
     StockStatus.NOT_RECEIVED.value,
     StockStatus.TO_ORDER.value,
@@ -644,12 +672,14 @@ MISSING_TOOLS = tuple(
     status.value for status in ToolStatus if status is not ToolStatus.ON_HAND
 )
 MISSING_GAUGES = MISSING_TOOLS
+MISSING_CONSUMABLES = MISSING_TOOLS
 READINESS_COLUMNS = (
     "number",
     "part",
     "missing_stock",
     "missing_tools",
     "missing_gauges",
+    "missing_consumables",
     "state",
 )
 
@@ -661,11 +691,13 @@ class PartReadiness:
     missing_stock: int
     missing_tools: int
     missing_gauges: int
+    missing_consumables: int
     state: ReadinessState
 
 
 def readiness(rows: list[Requirement]) -> list[PartReadiness]:
-    """Per part, in BOM order: missing stock, tools and gauges, and its state.
+    """Per part, in BOM order: missing stock, tools, gauges and consumables,
+    and its state.
 
     A part without a process plan reads ``no_traveler`` whatever its counts:
     its tools are not known. Otherwise it is ``ready`` only with nothing missing.
@@ -682,6 +714,7 @@ def readiness(rows: list[Requirement]) -> list[PartReadiness]:
                 (RequirementType.STOCK, MISSING_STOCK),
                 (RequirementType.TOOL, MISSING_TOOLS),
                 (RequirementType.GAUGE, MISSING_GAUGES),
+                (RequirementType.CONSUMABLE, MISSING_CONSUMABLES),
             )
         ]
         state = ReadinessState.READY
@@ -739,6 +772,11 @@ def write_xlsx(lines: list[BomLine], stock: dict[str, StockRow], path: Path) -> 
                 (RequirementType.STOCK, MISSING_STOCK, entry.missing_stock),
                 (RequirementType.TOOL, MISSING_TOOLS, entry.missing_tools),
                 (RequirementType.GAUGE, MISSING_GAUGES, entry.missing_gauges),
+                (
+                    RequirementType.CONSUMABLE,
+                    MISSING_CONSUMABLES,
+                    entry.missing_consumables,
+                ),
             ),
             start=2,
         ):
@@ -752,31 +790,31 @@ def write_xlsx(lines: list[BomLine], stock: dict[str, StockRow], path: Path) -> 
             )
         summary.write_formula(
             index,
-            5,
+            6,
             f'=IF(COUNTIFS({match},{status},"{NO_TRAVELER}")>0,"{NO_TRAVELER}",'
-            f"IF(C{excel_row}+D{excel_row}+E{excel_row}>0,"
+            f"IF(C{excel_row}+D{excel_row}+E{excel_row}+F{excel_row}>0,"
             f'"{ReadinessState.MISSING.value}","{ReadinessState.READY.value}"))',
             None,
             entry.state.value,
         )
-    for column, width in enumerate((18, 34, 14, 14, 14, 12)):
+    for column, width in enumerate((18, 34, 14, 14, 14, 20, 12)):
         summary.set_column(column, column, width)
     summary.freeze_panes(1, 0)
     summary.autofilter(0, 0, len(parts), len(READINESS_COLUMNS) - 1)
 
     # Parts per state beside the table.
-    summary.write_row(0, 7, ("state", "parts"), header)
+    summary.write_row(0, 8, ("state", "parts"), header)
     states = [entry.state for entry in parts]
     for index, state in enumerate(ReadinessState, start=1):
-        summary.write(index, 7, state.value)
+        summary.write(index, 8, state.value)
         summary.write_formula(
             index,
-            8,
-            f"=COUNTIF($F$2:$F${len(parts) + 1},H{index + 1})",
+            9,
+            f"=COUNTIF($G$2:$G${len(parts) + 1},I{index + 1})",
             None,
             states.count(state),
         )
-    summary.set_column(7, 7, 14)
+    summary.set_column(8, 8, 14)
     workbook.close()
 
 
