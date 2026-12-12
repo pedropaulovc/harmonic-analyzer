@@ -207,8 +207,21 @@ _STUB = textwrap.dedent('''\
     if mode == "fail":
         sys.exit(3)
     if mode == "hang":
-        child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
-        (run_dir / "grandchild.json").write_text(json.dumps(child.pid), encoding="utf-8")
+        # Wait until the grandchild's real Python process is running before
+        # publishing build.json: on Windows sys.executable inside a venv is a
+        # launcher shim that spawns the base interpreter asynchronously (~9 ms),
+        # which otherwise races with _slow_to_exit's job_members snapshot (#4380, #4438).
+        child = subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                "import os, time; print(os.getpid(), flush=True); time.sleep(600)",
+            ],
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        leaf_pid = int(child.stdout.readline())
+        (run_dir / "grandchild.json").write_text(json.dumps(leaf_pid), encoding="utf-8")
     (run_dir / "build.json").write_text(json.dumps({"build_id": "fake-build"}), encoding="utf-8")
     if mode == "hang":
         time.sleep(600)
@@ -432,8 +445,15 @@ def _slow_to_exit(run_dir, seconds):
 
 @windows_only
 def test_a_run_returns_at_registration_and_keeps_its_outputs(launch, monkeypatch, tmp_path):
-    # A caller's PYTHONPATH (an agent harness's import hook) never reaches the build.
-    monkeypatch.setenv("PYTHONPATH", str(tmp_path / "caller-hook"))
+    # A caller's PYTHONPATH (an agent harness's import hook) never reaches the
+    # trampoline, supervisor, or build (#4143).
+    hook_dir = tmp_path / "caller-hook"
+    hook_dir.mkdir()
+    (hook_dir / "sitecustomize.py").write_text(
+        "raise RuntimeError('caller PYTHONPATH hook must not execute')\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("PYTHONPATH", str(hook_dir))
     root, start = launch
     code, run_dir = start("ok")
     assert code == 0
@@ -444,7 +464,21 @@ def test_a_run_returns_at_registration_and_keeps_its_outputs(launch, monkeypatch
     assert (run_dir / "out" / "marker.txt").read_text(encoding="utf-8") == "built"
     assert (run_dir / "out" / "pythonpath.txt").read_text(encoding="utf-8") == "<unset>"
     record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    assert record["elevation"] == farm_build.current_token_elevation().value
     assert not Path(record["snapshot"]).exists()
+
+
+def test_pool_farm_strips_pythonpath(monkeypatch, tmp_path):
+    captured = {}
+
+    def fake_run(argv, *, cwd, env, stdout, text):
+        captured["env"] = env
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path / "caller-hook"))
+    monkeypatch.setattr(farm_build.subprocess, "run", fake_run)
+    farm_build._pool_farm(tmp_path, "agents", "--json")
+    assert "PYTHONPATH" not in captured["env"]
 
 
 @windows_only
@@ -616,7 +650,7 @@ def test_a_dead_supervisor_takes_its_tree_and_is_never_called_cancelled(
 # --- a recorded PID now names a process this user cannot open ---------------------
 
 
-def _recorded_run(root, name, *, final_state=None):
+def _recorded_run(root, name, *, final_state=None, elevation=None):
     """A run record whose supervisor PID 8396 now names someone else's process."""
     run_dir = root / name
     (run_dir / "leaves").mkdir(parents=True)
@@ -634,6 +668,8 @@ def _recorded_run(root, name, *, final_state=None):
         "snapshot": str(run_dir / "snapshot"),
         "job": f"farm-run-{name}",
     }
+    if elevation is not None:
+        record["elevation"] = elevation
     farm_build.write_json(run_dir / "run.json", record)
     farm_build.write_json(run_dir / "supervisor.json", {"pid": 8396, "created": 1})
     if final_state:
@@ -709,3 +745,179 @@ def test_an_opened_pid_is_the_recorded_process_only_at_its_creation_time():
     created = farm_build.process_identity(os.getpid())
     assert farm_build.process_alive({"pid": os.getpid(), "created": created})
     assert not farm_build.process_alive({"pid": os.getpid(), "created": created + 1})
+
+
+@windows_only
+def test_current_token_elevation_returns_token_elevation_enum():
+    assert farm_build.current_token_elevation() in (
+        farm_build.TokenElevation.STANDARD,
+        farm_build.TokenElevation.ELEVATED,
+    )
+
+
+@windows_only
+def test_await_exit_treats_unopenable_reused_pid_as_exited(unopenable):
+    member = {"pid": 8396, "created": 1}
+    assert farm_build.await_exit(member, 0) is True
+    with pytest.raises(PermissionError):
+        farm_build.await_exit(
+            member, 0, on_access_denied=farm_build.AccessDeniedOutcome.RAISE
+        )
+
+
+@windows_only
+def test_cancel_retry_handles_unopenable_reused_terminated_pid(
+    tmp_path, unopenable, monkeypatch
+):
+    root = tmp_path / "runs"
+    run_dir = _recorded_run(
+        root,
+        "20261201T024039799Z-" + "d" * 32,
+        elevation=farm_build.TokenElevation.STANDARD.value,
+    )
+    farm_build.write_json(run_dir / "terminated.json", [{"pid": 8396, "created": 1}])
+    monkeypatch.setattr(
+        farm_build,
+        "current_token_elevation",
+        lambda: farm_build.TokenElevation.STANDARD,
+    )
+    assert (
+        farm_build.main(
+            ["cancel", run_dir.name, "--why", "retry", "--runs-dir", str(root)]
+        )
+        == 0
+    )
+    status = json.loads((run_dir / "status.json").read_text(encoding="utf-8"))
+    assert status["state"] == "cancelled"
+    assert status["cancel"]["supervisor"] == "running"
+
+
+@windows_only
+def test_mixed_uac_elevation_refuses_cancel_status_and_watch_loudly(
+    tmp_path, unopenable, monkeypatch, capsys
+):
+    root = tmp_path / "runs"
+    run_dir = _recorded_run(
+        root,
+        "20261201T024039799Z-" + "e" * 32,
+        elevation=farm_build.TokenElevation.ELEVATED.value,
+    )
+    farm_build.write_json(run_dir / "build.json", {"build_id": "elevated-build"})
+    monkeypatch.setattr(
+        farm_build,
+        "current_token_elevation",
+        lambda: farm_build.TokenElevation.STANDARD,
+    )
+    monkeypatch.setattr(
+        farm_build,
+        "reconcile_remote",
+        lambda *_a: pytest.fail("must not reconcile while elevated supervisor is unprobeable"),
+    )
+
+    assert (
+        farm_build.main(
+            ["cancel", run_dir.name, "--why", "test", "--runs-dir", str(root)]
+        )
+        == 2
+    )
+    assert "started elevated" in capsys.readouterr().err
+    assert not (run_dir / "status.json").exists()
+
+    assert farm_build.main(["status", run_dir.name, "--runs-dir", str(root)]) == 2
+    assert "started elevated" in capsys.readouterr().err
+
+    assert farm_build.main(["watch", run_dir.name, "--runs-dir", str(root)]) == 2
+    assert "started elevated" in capsys.readouterr().err
+
+
+@windows_only
+def test_mixed_uac_elevation_refuses_cancel_retry_on_unopenable_terminated_member(
+    tmp_path, unopenable, monkeypatch, capsys
+):
+    root = tmp_path / "runs"
+    run_dir = _recorded_run(
+        root,
+        "20261201T024039799Z-" + "f" * 32,
+        elevation=farm_build.TokenElevation.ELEVATED.value,
+    )
+    farm_build.write_json(run_dir / "terminated.json", [{"pid": 9001, "created": 1}])
+    monkeypatch.setattr(
+        farm_build,
+        "current_token_elevation",
+        lambda: farm_build.TokenElevation.STANDARD,
+    )
+    monkeypatch.setattr(
+        farm_build, "_run_state", lambda _dir: (None, False, "launcher-died")
+    )
+
+    assert (
+        farm_build.main(
+            ["cancel", run_dir.name, "--why", "retry", "--runs-dir", str(root)]
+        )
+        == 2
+    )
+    assert "started elevated" in capsys.readouterr().err
+    assert not (run_dir / "status.json").exists()
+
+
+@windows_only
+def test_list_warns_without_crashing_on_mixed_uac_elevation(
+    tmp_path, unopenable, monkeypatch, capsys
+):
+    root = tmp_path / "runs"
+    finished_elevated = _recorded_run(
+        root,
+        "20261201T024039799Z-" + "1" * 32,
+        final_state="succeeded",
+        elevation=farm_build.TokenElevation.ELEVATED.value,
+    )
+    live_elevated = _recorded_run(
+        root,
+        "20261201T024039799Z-" + "2" * 32,
+        elevation=farm_build.TokenElevation.ELEVATED.value,
+    )
+    orphaned_standard = _recorded_run(
+        root,
+        "20261201T024039799Z-" + "3" * 32,
+        elevation=farm_build.TokenElevation.STANDARD.value,
+    )
+    monkeypatch.setattr(
+        farm_build,
+        "current_token_elevation",
+        lambda: farm_build.TokenElevation.STANDARD,
+    )
+
+    assert farm_build.main(["list", "--runs-dir", str(root)]) == 0
+    captured = capsys.readouterr()
+    assert "started elevated" in captured.err
+    rows = {
+        row["run_id"]: row["state"]
+        for row in map(json.loads, captured.out.splitlines())
+    }
+    assert rows == {
+        finished_elevated.name: "succeeded",
+        live_elevated.name: "elevation-required",
+        orphaned_standard.name: "launcher-died",
+    }
+
+
+@windows_only
+def test_elevated_caller_treats_unopenable_pid_on_elevated_run_as_dead(
+    tmp_path, unopenable, monkeypatch, capsys
+):
+    root = tmp_path / "runs"
+    run_dir = _recorded_run(
+        root,
+        "20261201T024039799Z-" + "4" * 32,
+        elevation=farm_build.TokenElevation.ELEVATED.value,
+    )
+    monkeypatch.setattr(
+        farm_build,
+        "current_token_elevation",
+        lambda: farm_build.TokenElevation.ELEVATED,
+    )
+
+    assert farm_build.main(["status", run_dir.name, "--runs-dir", str(root)]) == 0
+    status = json.loads(capsys.readouterr().out)
+    assert status["state"] == "launcher-died"
+    assert status["supervisor"] == {"pid": 8396, "created": 1, "alive": False}
