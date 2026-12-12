@@ -188,10 +188,12 @@ BALL_STOP_MM = 0.7
 BLOCK_INSET_MM = 0.2 * IN
 BLOCK_Y_MM = (-1.8 * IN, 0.2 * IN)
 # A step clamp's toe on each end block over its block: its inner edge
-# 3.50 in from X0 at E, 3.70 in at the far end; centred 1.30 in to the far
-# side of the axis from P, inside the block's span, the toe and the strap
-# .75 in wide, the strap running out past the end.
-CLAMP_TOE_IN_MM = (3.5 * IN, 3.7 * IN)
+# 3.70 in from X0 at E, 3.90 in at the far end (set back so the 1/2 in Weldon
+# holder's Ø1.374 nose clears the strap at Z = -18.67 mm while still biting
+# > 7 mm over each 1-2-3 block); centred 1.30 in to the far side of the axis
+# from P, inside the block's span, the toe and the strap .75 in wide, the
+# strap running out past the end.
+CLAMP_TOE_IN_MM = (3.7 * IN, 3.9 * IN)
 CLAMP_Y_MM = (-1.3 * IN - 0.375 * IN, -1.3 * IN + 0.375 * IN)
 CLAMP_REACH_MM = 60.0
 # The plan's highest clamp top over the faced top.
@@ -2321,6 +2323,98 @@ def context(
     for index in (38, 39):
         name = program(index, ["em-3-8"], [speeds["slots"][0]], 0.0)
         checks(name, 0, slot_r, boxes_a, 0.0)
+
+    import _cam_fixtures
+
+    # Table setups (side A & side B): 1-2-3 blocks (block_height_mm = 3 in) on
+    # the table with LMS 1268 straps (19.05 mm over A/B) over the end blocks
+    # and studs/nuts outside the blank ends (at most CLAMP_TOP_MM = 1.5 in over
+    # A/B). Insert setups (33-38) use PM-6 vise jaws; facing (01-02) uses PM-6
+    # vise jaws + 1 in parallels, with 02 reseating face A down on the parallels.
+    def _table_fixture_solids(sign: float, boxes_src: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        under = -2 * top
+        blk_h = p["block_height_mm"]
+        y_c = -1.3 * IN * sign
+        sols = [_cam_fixtures.table(under - blk_h)]
+        for b in boxes_src:
+            if "block" in b["name"]:
+                sols.append(_cam_fixtures.box(b["name"], tuple(b["x"]), tuple(b["y"]), (under - blk_h, under)))
+            elif b["name"] == "E step clamp":
+                sols.append(_cam_fixtures.box("E step clamp strap", tuple(b["x"]), tuple(b["y"]), (0.0, _cam_fixtures.STRAP_THICK_MM)))
+                sols.append(
+                    _cam_fixtures.cylinder(
+                        "E step clamp stud and nut",
+                        (CLAMP_TOE_IN_MM[0] + 2.25 * IN, y_c),
+                        _cam_fixtures.STUD_NUT_RADIUS_MM,
+                        (None, CLAMP_TOP_MM),
+                    )
+                )
+            elif b["name"] == "far step clamp":
+                sols.append(_cam_fixtures.box("far step clamp strap", tuple(b["x"]), tuple(b["y"]), (0.0, _cam_fixtures.STRAP_THICK_MM)))
+                sols.append(
+                    _cam_fixtures.cylinder(
+                        "far step clamp stud and nut",
+                        (-CLAMP_TOE_IN_MM[1] - 2.25 * IN, y_c),
+                        _cam_fixtures.STUD_NUT_RADIUS_MM,
+                        (None, CLAMP_TOP_MM),
+                    )
+                )
+        return sols
+
+    sol_a = _table_fixture_solids(1.0, boxes_a)
+    sol_b = _table_fixture_solids(-1.0, boxes_b)
+    fixture_overrides: dict[str, dict[str, Any]] = {}
+    for prog_name, _ops in PROGRAMS:
+        if any(k in prog_name for k in ("side-a", "floor-e", "floor-f")):
+            ovr: dict[str, Any] = {"solids": sol_a}
+            if "round" in prog_name:
+                # 1/4 in ball end mill (2.5 in OAL) set 1.75 in out on table setups.
+                ovr["projections"] = {0: p["quarter_mill_insert_projection_mm"]}
+            elif "slots" in prog_name or "floor-" in prog_name:
+                # 3/8 in end mill (4.0 in OAL, 1.75 in LOC) set 60 mm out to clear straps and studs at full depth.
+                ovr["projections"] = {0: 60.0}
+            fixture_overrides[prog_name] = ovr
+        elif "side-b" in prog_name:
+            ovr = {"solids": sol_b}
+            if "round" in prog_name:
+                ovr["projections"] = {0: p["quarter_mill_insert_projection_mm"]}
+            elif "ends" in prog_name:
+                ovr["projections"] = {0: 60.0}
+            fixture_overrides[prog_name] = ovr
+    par_t = _cam_fixtures.PARALLEL_THICKNESS_MM
+    par_x = (
+        max(0.0, jaw_x[0]),
+        min(length[0], jaw_x[1]),
+    )
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides=fixture_overrides,
+        supports={
+            "sm-summing-lever-01-face-a": [
+                _cam_fixtures.parallel_support(
+                    "02-face-b fixed-jaw parallel",
+                    par_x,
+                    (-par_t, 0.0),
+                    p["gate_thickness_max_mm"],
+                    p["face_a_thickness_mm"],
+                    along=0,
+                ),
+                _cam_fixtures.parallel_support(
+                    "02-face-b moving-jaw parallel",
+                    par_x,
+                    (-p["gate_width_min_mm"], -p["gate_width_min_mm"] + par_t),
+                    p["gate_thickness_max_mm"],
+                    p["face_a_thickness_mm"],
+                    along=0,
+                ),
+            ],
+        },
+    )
 
     return {
         "stem": STEM,

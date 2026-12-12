@@ -235,6 +235,34 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             },
         ],
     ]
+    import _cam_fixtures
+
+    _jaw_x = -p["stick_out_in"] * IN
+    _tail_x = 0.75 * IN
+    _r2 = p["cutter_dia_mm"] / 2
+    _od = p["od_nominal_in"] * IN
+    expect += [
+        [
+            "pd-transgear-feed-pinion-01-flat",
+            "fixtures",
+            {
+                "tools": [_cam_fixtures.tool_stack(em_dia / 2, 30.0, holder=_cam_fixtures.HolderKind.R8)],
+                "solids": _cam_fixtures.dividing_head_solids(
+                    p["head_centre_height_mm"], _jaw_x, 0.0, tailstock_x=_tail_x
+                ),
+            },
+        ],
+        [
+            "pd-transgear-feed-pinion-02-teeth",
+            "fixtures",
+            {
+                "tools": [_cam_fixtures.tool_stack(_r2, p["arbor_nose_to_cutter_mm"], holder=_cam_fixtures.HolderKind.ARBOR)],
+                "solids": _cam_fixtures.dividing_head_solids(
+                    p["head_centre_height_mm"], _jaw_x, _r2 + _od / 2, tailstock_x=_tail_x
+                ),
+            },
+        ],
+    ]
     return {
         "stem": STEM,
         "step": step_path,

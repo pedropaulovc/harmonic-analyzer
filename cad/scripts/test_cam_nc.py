@@ -1924,3 +1924,147 @@ def test_handoff_findings_catches_m6_rpm_and_m0_drift_against_posted_nc(tmp_path
         ("foo-01-face.nc", "plan cites M6 T7, posted file has M6 tools [1]"),
         ("foo-02-tap.nc", "plan says 'set 900', posted file has S words []"),
     ]
+
+
+def test_fixtures_side_clearance_keeps_vertical_floor_and_catches_overlap(tmp_path):
+    """Per-solid ``side_clearance`` relaxes only horizontal air beside a solid
+    while keeping the full vertical ``clearance`` floor above it and zero-overlap
+    everywhere."""
+    solid = {**_CLAMP, "side_clearance": 0.4}
+    slim = {**_TOOL, "holder_radius": 3.175}
+    # Overlap still fails (_CLAMP spans Z 10..30).
+    assert [
+        f.check
+        for f in _gcode.check_fixtures(
+            _program(tmp_path, "G0 Z50\nG0 X25 Y0\nG1 Z15 F100\nG1 Z50\n"), [slim], [solid], clearance=1.0
+        )
+    ] == ["fixture"]
+    # 0.5 mm vertically above _CLAMP (Z30.5) still fails the 1.0 mm vertical floor.
+    assert [
+        f.check
+        for f in _gcode.check_fixtures(
+            _program(tmp_path, "G0 Z50\nG0 X25 Y0\nG1 Z30.5 F100\nG1 Z50\n"), [slim], [solid], clearance=1.0
+        )
+    ] == ["fixture_clearance"]
+    # Vertical plunge 0.5 mm horizontally beside _CLAMP (20 - 3.175 - 0.5 = 16.325) passes >= 0.4 mm.
+    assert (
+        _gcode.check_fixtures(
+            _program(tmp_path, "G0 Z50\nG0 X16.325 Y0\nG1 Z15 F100\nG1 Z50\n"),
+            [slim],
+            [solid],
+            clearance=1.0,
+        )
+        == []
+    )
+    # 0.3 mm horizontally beside _CLAMP (16.525) fails the 0.4 mm side floor.
+    assert [
+        f.check
+        for f in _gcode.check_fixtures(
+            _program(tmp_path, "G0 Z50\nG0 X16.525 Y0\nG1 Z15 F100\nG1 Z50\n"),
+            [slim],
+            [solid],
+            clearance=1.0,
+        )
+    ] == ["fixture_clearance"]
+    # Passing close above the top corner (across=0.05 -> X16.775, along=0.2 -> Z30.2) still fails.
+    assert [
+        f.check
+        for f in _gcode.check_fixtures(
+            _program(tmp_path, "G0 Z50\nG0 X16.775 Y0\nG1 Z30.2 F100\nG1 Z50\n"),
+            [slim],
+            [solid],
+            clearance=1.0,
+        )
+    ] == ["fixture_clearance"]
+
+
+def test_tool_section_reindexes_stops_for_per_section_fixtures(tmp_path):
+    """Slicing a multi-tool program via ``tool_section(k)`` re-indexes stop
+    ``moves_before`` so ``check_fixtures`` sees a single tool section."""
+    program = _program(
+        tmp_path,
+        "M6 T1\nG0 Z50\nG0 X0 Y0\nG1 Z-1 F100\nG0 Z50\n"
+        "M6 T2\nG0 Z50\nG0 X0 Y0\nG1 Z-2 F100\nG0 Z50\n",
+    )
+    sec1 = program.tool_section(1)
+    assert len(sec1.tool_sections()) == 1
+    assert _gcode.check_fixtures(sec1, [_TOOL], [_CLAMP], clearance=1.0) == []
+
+
+def test_cam_fixtures_constants_match_shop_equipment():
+    """Shared spindle/holder constants in ``_cam_fixtures`` stay pinned to
+    ``cad/config/shop-equipment/``."""
+    import _cam_fixtures
+    import _shop_equipment
+
+    inv = _shop_equipment.load()
+    pm = inv["machines"]["pm-30mv"]
+    weldon = inv["holders"]["end-mill-holder-r8-1-2"]
+    er16 = inv["holders"]["er16-collet-chuck-r8"]
+    assert math.isclose(_cam_fixtures.QUILL_COLLAR_RADIUS_MM, pm["quill_collar_od_in"] * 25.4 / 2, abs_tol=1e-6)
+    assert math.isclose(
+        _cam_fixtures.QUILL_COLLAR_OVER_NOSE_MM, pm["quill_collar_underside_over_nose_in"] * 25.4, abs_tol=1e-6
+    )
+    assert math.isclose(_cam_fixtures.WELDON_GAUGE_MM, weldon["gauge_len_in"] * 25.4, abs_tol=1e-6)
+    assert math.isclose(_cam_fixtures.WELDON_NOSE_RADIUS_MM, weldon["nose_od_in"] * 25.4 / 2, abs_tol=1e-6)
+    assert math.isclose(_cam_fixtures.ER16_GAUGE_MM, er16["projection_in"] * 25.4, abs_tol=1e-6)
+
+
+def test_cam_fixtures_builders():
+    """Core solid and tool-stack builders in ``_cam_fixtures`` produce valid
+    shapes for ``_gcode.check_fixtures`` and ``_gcode.check_supports``."""
+    import _cam_fixtures
+    import _process_plans
+
+    shop = _process_plans.load_shop()
+    vise_rec = shop["workholding"]["vise-pm-6"]
+    solids = _cam_fixtures.vise_solids(vise_rec, across=50.0, parallel_height=25.4)
+    assert [s["name"] for s in solids] == [
+        "the fixed jaw",
+        "the moving jaw",
+        "the vise bed",
+        "the fixed-jaw parallel",
+        "the moving-jaw parallel",
+    ]
+    clamp = _cam_fixtures.step_clamp(0, 25.4, 100.0, 1.0, 0.0, 0.0, 38.1)
+    assert len(clamp) == 2 and "centre" in clamp[1]
+    dh = _cam_fixtures.dividing_head_solids(100.0, -40.0, 30.0, tailstock_x=50.0)
+    assert len(dh) == 4
+    w_tool = _cam_fixtures.tool_stack(6.35, 36.32, holder=_cam_fixtures.HolderKind.WELDON)
+    assert "collar" in w_tool and w_tool["holder_radius"] == round(_cam_fixtures.WELDON_NOSE_RADIUS_MM, 3)
+    sup = _cam_fixtures.parallel_support("p", (0.0, 50.0), (-3.175, 0.0), 10.0, 9.5)
+    assert sup["min_contact_mm"] == round(_cam_fixtures.MIN_CONTACT_MM, 3)
+
+
+@pytest.mark.parametrize("stem", _cam_programs.CAM_STEMS)
+def test_every_cam_recipe_declares_fixtures(stem):
+    """Every CAM-enrolled recipe (#4211) emits ``fixtures`` expectations
+    covering every non-tap_stop cutting program in ``PROGRAMS``, with non-empty
+    tool stacks and at least one workholding solid (or ``vise`` dict). Runs on
+    drawing requirement manifests (no SolidWorks, no FreeCAD)."""
+    import tomllib
+    import _process_plans
+    import export_features
+
+    recipe = _cam_programs.load_recipe(stem)
+    plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
+    shop = _process_plans.load_shop()
+    family = _process_plans.family_parts(stem)
+    if family:
+        features = {pid: export_features.requirement_manifest(part) for pid, part in family.items()}
+        views = {pid: _process_plans.part_view(plan, pid) for pid in family}
+        steps = {pid: f"{part}.step" for pid, part in family.items()}
+        ctx = recipe.context(features, views, shop, steps)
+    else:
+        features = export_features.requirement_manifest(stem)
+        ctx = recipe.context(features, plan, shop, f"{stem}.step")
+    checks = recipe.expectations(ctx)
+    tap_progs = {prog.partition("@")[0] for prog, check, _kw in checks if check == "tap_stop"}
+    cut_progs = {name for name, _ops in recipe.PROGRAMS} - tap_progs
+    fix_checks = [(prog, kw) for prog, check, kw in checks if check == "fixtures"]
+    fix_progs = {prog.partition("@")[0] for prog, _kw in fix_checks}
+    missing = sorted(cut_progs - fix_progs)
+    assert not missing, f"{stem}: cutting programs missing fixtures checks: {missing}"
+    for prog, kw in fix_checks:
+        assert kw.get("tools"), f"{stem}/{prog}: fixtures check declares no tools"
+        assert kw.get("solids") or kw.get("vise"), f"{stem}/{prog}: fixtures check declares no solids or vise"

@@ -260,6 +260,25 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                 },
             ],
         ]
+    import _cam_fixtures
+
+    _r_cut = p["cutter_dia_mm"] / 2
+    _od = features["features"]["tips"]["dia"][1]
+    _t_cut = _cam_fixtures.tool_stack(_r_cut, p["stub_arbor_out_mm"], holder=_cam_fixtures.HolderKind.ARBOR)
+    _w = p["width_aim_in"] * IN
+    for _prog, _jaw_x in (
+        ("dt-cone-gear-01-bar-end", -p["bs0_out_in"] * IN),
+        ("dt-cone-gear-02-round-arbor", -(p["round_standoff_in"] * IN + _w)),
+        ("dt-cone-gear-03-keyed", -(p["standoff_min_in"] * IN + _w)),
+    ):
+        expect.append([
+            _prog,
+            "fixtures",
+            {
+                "tools": [_t_cut],
+                "solids": _cam_fixtures.dividing_head_solids(p["head_centre_height_mm"], _jaw_x, _r_cut + _od / 2),
+            },
+        ])
     return {
         "stem": STEM,
         "step": step_path,

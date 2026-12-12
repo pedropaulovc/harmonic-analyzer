@@ -1337,6 +1337,149 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         if p[f"{setup}_toe1_mm"] + 11.43 + r > p["span_split_mm"] or p[f"{setup}_toe2_mm"] - 11.43 - r < p["span_split_mm"]:
             raise ValueError(f"{setup}: a span's toes reach past span_split_mm into the span cut under them")
 
+    import _cam_fixtures
+
+    # Workholding solids for all 16 cutting programs:
+    # - 01-plate: 5x 1-2-3 blocks (2 in up) under the plate interior + table.
+    # - 02-wall, 03-long-rib, 04-cross-rib: 1-2-3 blocks (2 in up) inset behind the cut edge + table.
+    # - 05-end-bar: 3x 1-2-3 blocks flat (1 in up) inset behind the inner face + table.
+    # - 06-under-rough, 14-under-finish: 5x 1-2-3 blocks (3 in up) under the deck + table.
+    # - 07-marks..12-holes-b, 16..19-socket: welded frame on 1-2-3 blocks on table (-table_z_mm / -table_z_finished_mm).
+    # - 15-cross: two 4 in angle plates + 1x2 uprights outside +-cross_out + C-clamps + table.
+    bh2 = p["block_height_mm"]
+    bh1 = p["bar_block_height_mm"]
+    bh3 = p["deck_block_mm"]
+    plate_solids = [
+        _cam_fixtures.table(-(plate_t + bh2)),
+        *(
+            _cam_fixtures.box(
+                f"back block {k}",
+                (cx - 1.5 * IN, cx + 1.5 * IN),
+                (-(p["plate_block_near_mm"] + IN), -p["plate_block_near_mm"]),
+                (-(plate_t + bh2), -plate_t),
+            )
+            for k, cx in enumerate((0.0, -p["plate_block_x_mm"], p["plate_block_x_mm"]), 1)
+        ),
+        *(
+            _cam_fixtures.box(
+                f"front block {k}",
+                (cx - 0.5 * IN, cx + 0.5 * IN),
+                (-(p["plate_block_front_mm"] + 3 * IN), -p["plate_block_front_mm"]),
+                (-(plate_t + bh2), -plate_t),
+            )
+            for k, cx in enumerate((-p["plate_far_block_x_mm"], p["plate_far_block_x_mm"]), 1)
+        ),
+    ]
+    def _strip_blocks(centers: tuple[float, ...], thick: float, width: float) -> list[dict[str, Any]]:
+        y_front = -(width - p["strip_block_back_mm"])
+        return [
+            _cam_fixtures.table(-(thick + bh2)),
+            *(
+                _cam_fixtures.box(
+                    f"1-2-3 block {k}",
+                    (cx - 1.5 * IN, cx + 1.5 * IN),
+                    (y_front, y_front + IN),
+                    (-(thick + bh2), -thick),
+                )
+                for k, cx in enumerate(centers, 1)
+            ),
+        ]
+
+    wall_solids = _strip_blocks((0.0, -p["strip_block_x_mm"], p["strip_block_x_mm"]), plate_t, by_key["wall"]["stock"][1][1] - by_key["wall"]["stock"][1][0])
+    long_rib_solids = _strip_blocks(
+        (-p["long_rib_block_x_mm"], -p["long_rib_inner_block_x_mm"], p["long_rib_inner_block_x_mm"], p["long_rib_block_x_mm"]),
+        by_key["long_rib"]["stock"][2][1] - by_key["long_rib"]["stock"][2][0],
+        by_key["long_rib"]["stock"][1][1] - by_key["long_rib"]["stock"][1][0],
+    )
+    cross_rib_solids = _strip_blocks(
+        (-p["cross_rib_block_x_mm"], p["cross_rib_block_x_mm"]),
+        by_key["cross_rib"]["stock"][2][1] - by_key["cross_rib"]["stock"][2][0],
+        by_key["cross_rib"]["stock"][1][1] - by_key["cross_rib"]["stock"][1][0],
+    )
+    end_bar_solids = [
+        _cam_fixtures.table(-(bar_t + bh1)),
+        *(
+            _cam_fixtures.box(
+                f"1-2-3 block {k}",
+                (cx - 1.5 * IN, cx + 1.5 * IN),
+                (-2 * IN, 0.0),
+                (-(bar_t + bh1), -bar_t),
+            )
+            for k, cx in enumerate((0.0, -p["bar_block_x_mm"], p["bar_block_x_mm"]), 1)
+        ),
+    ]
+    # Deck-down (06, 14): 5x 1-2-3 blocks (3 in up) under the deck at -deck_top.
+    deck_under_z = -deck_top
+    under_solids = [
+        _cam_fixtures.table(deck_under_z - bh3),
+        *(
+            _cam_fixtures.box(
+                f"far deck block {k}",
+                (cx - IN, cx + IN),
+                (p["plate_half_width_mm"] - 0.1 * IN - IN, p["plate_half_width_mm"] - 0.1 * IN),
+                (deck_under_z - bh3, deck_under_z),
+            )
+            for k, cx in enumerate((0.0, -5 * IN, 5 * IN), 1)
+        ),
+        *(
+            _cam_fixtures.box(
+                f"mid deck block {k}",
+                (cx - IN, cx + IN),
+                (-0.6 * IN, 0.4 * IN),
+                (deck_under_z - bh3, deck_under_z),
+            )
+            for k, cx in enumerate((-5 * IN, 5 * IN), 1)
+        ),
+    ]
+    top_rough_solids = [_cam_fixtures.table(-p["table_z_mm"])]
+    top_finish_solids = [_cam_fixtures.table(-p["table_z_mm"])]
+    socket_solids = [_cam_fixtures.table(-p["table_z_finished_mm"])]
+    cross_solids = [
+        _cam_fixtures.table(-p["cross_work_mm"]),
+        _cam_fixtures.box("west angle plate", (-cross_out - 4 * IN, -cross_out), (-IN, 3 * IN), (-p["cross_work_mm"], 0.0)),
+        _cam_fixtures.box("east angle plate", (cross_out, cross_out + 4 * IN), (-IN, 3 * IN), (-p["cross_work_mm"], 0.0)),
+        _cam_fixtures.box("west upright", (-cross_out, -cross_out + IN), (0.0, 2 * IN), (-p["cross_work_mm"], 0.0)),
+        _cam_fixtures.box("east upright", (cross_out - IN, cross_out), (0.0, 2 * IN), (-p["cross_work_mm"], 0.0)),
+        _cam_fixtures.box("west C-clamp", (-cross_out - 2 * IN, -cross_clamp + 0.5 * IN), (-2 * IN, 2 * IN), (-p["cross_work_mm"], -1.25 * IN)),
+        _cam_fixtures.box("east C-clamp", (cross_clamp - 0.5 * IN, cross_out + 2 * IN), (-2 * IN, 2 * IN), (-p["cross_work_mm"], -1.25 * IN)),
+    ]
+    hb_overrides: dict[str, dict[str, Any]] = {
+        "fr-harmonic-base-01-plate": {"solids": plate_solids},
+        "fr-harmonic-base-02-plate-ends": {"solids": plate_solids},
+        "fr-harmonic-base-03-wall": {"solids": wall_solids},
+        "fr-harmonic-base-04-long-rib": {"solids": long_rib_solids},
+        "fr-harmonic-base-05-cross-rib": {"solids": cross_rib_solids},
+        "fr-harmonic-base-06-end-bar": {"solids": end_bar_solids},
+        "fr-harmonic-base-07-under-rough-far": {"solids": under_solids},
+        "fr-harmonic-base-08-under-rough-near": {"solids": under_solids},
+        "fr-harmonic-base-09-marks": {"solids": top_rough_solids},
+        "fr-harmonic-base-10-top-rough-far": {"solids": top_rough_solids},
+        "fr-harmonic-base-11-top-rough-near": {"solids": top_rough_solids},
+        "fr-harmonic-base-12-top-finish-far": {"solids": top_finish_solids},
+        "fr-harmonic-base-13-top-finish-near": {"solids": top_finish_solids},
+        "fr-harmonic-base-14-holes-a": {"solids": top_finish_solids},
+        "fr-harmonic-base-16-holes-b": {"solids": top_finish_solids},
+        "fr-harmonic-base-18-under-finish-far": {"solids": under_solids},
+        "fr-harmonic-base-19-under-finish-near": {"solids": under_solids},
+        "fr-harmonic-base-20-cross": {
+            "solids": cross_solids,
+            "holders": {0: _cam_fixtures.HolderKind.ER16, 1: _cam_fixtures.HolderKind.ER16, 2: _cam_fixtures.HolderKind.ER16},
+            "projections": {0: p["spotface_projection_mm"], 1: p["cross_tip_mm"] + 5.0, 2: p["cross_tip_mm"] + 5.0},
+        },
+        "fr-harmonic-base-21-socket-a2": {"solids": socket_solids},
+        "fr-harmonic-base-22-socket-a4": {"solids": socket_solids},
+        "fr-harmonic-base-23-socket-a1": {"solids": socket_solids},
+        "fr-harmonic-base-24-socket-a3": {"solids": socket_solids},
+    }
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        overrides=hb_overrides,
+    )
+
     return {
         "stem": STEM,
         "step": step_path,

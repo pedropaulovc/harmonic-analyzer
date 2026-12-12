@@ -1958,6 +1958,56 @@ def context(
         ],
     ]
 
+    import _cam_fixtures
+
+    def plate_fixture_solids(dx: float, dy: float, z_plate: float, extra_circles=()):
+        z_under = z_plate - plate_t
+        sols = [_cam_fixtures.table(z_under - BLOCK_MM[2])]
+        for b in blocks:
+            sols.append(
+                _cam_fixtures.box(
+                    b["name"],
+                    (b["x"][0] + dx, b["x"][1] + dx),
+                    (b["y"][0] + dy, b["y"][1] + dy),
+                    (z_under - BLOCK_MM[2], z_under),
+                )
+            )
+        for wx in walls:
+            cx = wx + BLOCK_MM[1] / 2 + dx
+            sols += _cam_fixtures.step_clamp(1, IN, dy, -1.0, cx, z_plate, CLAMP_MM[2])
+            sols += _cam_fixtures.step_clamp(1, IN, plate_wid + dy, 1.0, cx, z_plate, CLAMP_MM[2])
+        for ci in extra_circles:
+            sols.append(_cam_fixtures.cylinder(ci["name"], ci["centre"], ci["radius"], (None, ci["z_top"])))
+        return sols
+
+    heads_relief = [{**h, "z_top": h["z_top"] - part_top + relief_top} for h in heads]
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # Jack keep_out circles add +1.5 mm placement tolerance (11.025 vs real 9.525 mm radius).
+            "dt-cone-swing-platform-01-holes": {
+                "side_clearances": {"pivot-end jack, longest blank": 0.95},
+            },
+            "dt-cone-swing-platform-04-plate-holes": {
+                "solids": plate_fixture_solids(0.0, 0.0, 0.0),
+            },
+            "dt-cone-swing-platform-05-seat-drills": {
+                "solids": plate_fixture_solids(-pl_x, -pl_y, 0.0),
+            },
+            "dt-cone-swing-platform-08-outline": {
+                "solids": plate_fixture_solids(-pl_x, -pl_y, 0.0, heads),
+            },
+            "dt-cone-swing-platform-09-relief": {
+                "solids": plate_fixture_solids(-pl_x, -pl_y, relief_top - part_top, heads_relief),
+            },
+        },
+    )
+
     return {
         "stem": STEM,
         "step": step_path,

@@ -1978,6 +1978,16 @@ def context(
     for k in range(2):
         expect.append([f"{holes}@{k}", "vertical_below_top", {"z_top": 0.0}])
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=tn,
+        jobs=jobs,
+    )
     return {
         "stem": STEM,
         "step": step_path,

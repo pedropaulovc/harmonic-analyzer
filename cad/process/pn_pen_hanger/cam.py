@@ -885,6 +885,20 @@ def context(
         [name, "cleared", {"points": corners6, "radius": r8, "z": _r(-depth)}],
     ]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # Setup 3 stands the U-guide on packing blocks; the plan specifies slot_projection_min_mm.
+            "pn-pen-hanger-02-slots": {"projections": {0: p["slot_projection_min_mm"]}},
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

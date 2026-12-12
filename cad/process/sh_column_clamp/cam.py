@@ -1891,13 +1891,38 @@ def context(
     posted = {entry[0].partition("@")[0] for entry in expect}
     if posted != {name for name, _ops in PROGRAMS}:
         raise ValueError(f"expectations name {sorted(posted)}, not PROGRAMS")
+    numbers = _tool_numbers(plan, tuple(dict.fromkeys(FRONT_TOOLS + BACK_TOOLS)))
+
+    import _cam_fixtures
+
+    # _stop_rod's keep_out box already adds stop_clear_min_mm above the rod's
+    # physical top; shift it back to stop_rod_top_max_mm so check_fixtures
+    # applies the shop's 1.0 mm floor against the real rod instead of double-counting.
+    stop_shift = -float(plan["parameters"]["stop_clear_min_mm"])
+    merged_plan = {
+        "parameters": plan["parameters"],
+        "tools": plan["tools"],
+        "setups": [*plans["front"]["setups"], *plans["back"]["setups"]],
+    }
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=merged_plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            name: {"z_shifts": {"work stop rod": stop_shift}}
+            for name, _ops in PROGRAMS
+        },
+    )
     return {
         "stem": STEM,
         "steps": steps,
         "comment": COMMENT,
         "frames": frames,
         "names": {tool["id"]: tool["name"] for tool in plan["tools"]},
-        "numbers": _tool_numbers(plan, tuple(dict.fromkeys(FRONT_TOOLS + BACK_TOOLS))),
+        "numbers": numbers,
         "jobs": jobs,
         "manual": manual,
         "expect": expect,

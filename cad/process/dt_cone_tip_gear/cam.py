@@ -190,6 +190,20 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             },
         ],
     ]
+    import _cam_fixtures
+
+    _r_cut = p["cutter_dia_mm"] / 2
+    _od = features["features"]["tips"]["dia"][1] if "tips" in features["features"] else 10.0
+    expect.append([
+        PROGRAMS[0][0],
+        "fixtures",
+        {
+            "tools": [_cam_fixtures.tool_stack(_r_cut, 2 * IN, holder=_cam_fixtures.HolderKind.ARBOR)],
+            "solids": _cam_fixtures.dividing_head_solids(
+                p["head_centre_height_mm"], -p["head_out_in"] * IN, _r_cut + _od / 2, tailstock_x=IN
+            ),
+        },
+    ])
     return {
         "stem": STEM,
         "step": step_path,

@@ -650,6 +650,22 @@ def context(
         ["dt-pinion-cam-03-set-screw-tap", "air_feed", {"z_top": 0.0}],
     ]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # Ø.251 reamer in Ø.575 cam disc clears the 1/8 in parallels horizontally by 0.937 mm.
+            "dt-pinion-cam-01-bore": {
+                "side_clearances": {"moving-jaw parallels": 0.9, "fixed-jaw parallels": 0.9},
+            },
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

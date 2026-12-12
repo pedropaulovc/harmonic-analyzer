@@ -1562,6 +1562,20 @@ def context(
         [n3, "air_feed", {"z_top": base_top}],
         [n3, "keep_out", {"radius": d30 / 2, "boxes": boxes3}],
     ]
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # 1/16 in cutter at 0.100 in sheet margin clears the fixed jaw horizontally by 0.966 mm.
+            "pd-latch-hook-01-sheet": {"jaw_side_clearance": 0.9},
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

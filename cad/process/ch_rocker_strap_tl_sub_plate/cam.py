@@ -1081,6 +1081,70 @@ def context(
     for k, checks in enumerate(sections):
         expect += [[f"{sp2}@{k}", check, kwargs] for check, kwargs in checks]
 
+    import _cam_fixtures
+
+    # 01-edges: plate on three 1-2-3 blocks (2 in up) held by two LMS 1268 step
+    # clamps with 3 in studs (strap 19.05 mm over bar_top, stud/nut ~1.25 in over bar_top).
+    # 02-top: sub-plate in the PM-6 vise (its fence and end stop are part stock, not fixtures).
+    block_h = 2 * IN
+    strap_lane = (plate_mid_y - STRAP_HALF_WIDTH_MM, plate_mid_y + STRAP_HALF_WIDTH_MM)
+    sp01_solids = [
+        _cam_fixtures.table(z_under - block_h),
+        *(
+            _cam_fixtures.box(
+                f"block {label}",
+                (x - BLOCK_ALONG_MM / 2, x + BLOCK_ALONG_MM / 2),
+                across,
+                (z_under - block_h, z_under),
+            )
+            for label, x in (("left", strap_l), ("middle", x_mid), ("right", strap_r))
+        ),
+        _cam_fixtures.box(
+            "strap left",
+            (x_left - STRAP_RUN_MM, strap_l + STRAP_NOSE_MM),
+            strap_lane,
+            (bar_top, bar_top + _cam_fixtures.STRAP_THICK_MM),
+        ),
+        _cam_fixtures.cylinder(
+            "left clamp stud and nut",
+            (x_left - IN, plate_mid_y),
+            _cam_fixtures.STUD_NUT_RADIUS_MM,
+            (None, bar_top + 1.25 * IN),
+        ),
+        _cam_fixtures.box(
+            "strap right",
+            (strap_r - STRAP_NOSE_MM, x_right + run_out + STRAP_RUN_MM),
+            strap_lane,
+            (bar_top, bar_top + _cam_fixtures.STRAP_THICK_MM),
+        ),
+        _cam_fixtures.cylinder(
+            "right clamp stud and nut",
+            (x_right + IN, plate_mid_y),
+            _cam_fixtures.STUD_NUT_RADIUS_MM,
+            (None, bar_top + 1.25 * IN),
+        ),
+    ]
+    vise_rec = shop["workholding"]["vise-pm-6"]
+    ko02 = [b for pr, c, kw in expect if pr == f"{sp2}@0" and c == "keep_out" for b in kw["boxes"]]
+    sp02_solids = _cam_fixtures.vise_solids_from_jaws(
+        next(b for b in ko02 if b["name"] == "fixed jaw"),
+        next(b for b in ko02 if b["name"] == "moving jaw"),
+        vise_rec,
+        p["parallel_height_mm"],
+    )
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            sp1: {"solids": sp01_solids},
+            sp2: {"solids": sp02_solids},
+        },
+    )
+
     return {
         "stem": STEM,
         "step": step_path,

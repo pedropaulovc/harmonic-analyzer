@@ -1113,6 +1113,16 @@ def context(
         for k, (_speeds, checks) in enumerate(program_sections):
             expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+    )
     return {
         "stem": STEM,
         "step": step_path,

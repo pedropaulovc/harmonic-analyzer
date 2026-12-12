@@ -812,6 +812,55 @@ def context(
         }
         for key, sign in plates.items()
     }
+    import _cam_fixtures
+
+    # Two files per plate: ``-holes`` drills the lag-screw holes before the
+    # screws are installed; the form file cuts with both lag screws in place.
+    # Model real LMS 1268 straps (19.05 mm over Z0) rather than keep_out's
+    # 1000 mm wall.
+    spoil_t = p.get("spoil_thickness_mm", 0.75 * IN)
+    fixture_overrides = {}
+    plate_progs = (
+        ("a", plates["a"], "sm-gooseneck-01-form-a-holes", "sm-gooseneck-02-form-a"),
+        ("b", plates["b"], "sm-gooseneck-03-form-b-holes", "sm-gooseneck-04-form-b"),
+    )
+    for _key, sign, holes_prog, form_prog in plate_progs:
+        def _mirror_x(b: dict[str, Any], s: float = sign) -> tuple[float, float]:
+            a0, a1 = s * b["x"][0], s * b["x"][1]
+            return (min(a0, a1), max(a0, a1))
+
+        base_solids = [
+            _cam_fixtures.table(spoil_top - spoil_t),
+            *(
+                _cam_fixtures.box(
+                    f"{b['name']} strap",
+                    _mirror_x(b),
+                    tuple(b["y"]),
+                    (0.0, _cam_fixtures.STRAP_THICK_MM),
+                )
+                for b in lanes
+            ),
+        ]
+        screw_solids = [
+            _cam_fixtures.cylinder(
+                f"lag screw {n}",
+                (sign * x, y),
+                SCREW_WASHER_R_MM,
+                (0.0, SCREW_HEAD_TOP_MM),
+            )
+            for n, (x, y) in enumerate(g["holes"], 1)
+        ]
+        fixture_overrides[holes_prog] = {"solids": base_solids}
+        fixture_overrides[form_prog] = {"solids": base_solids + screw_solids}
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides=fixture_overrides,
+    )
     return {
         "stem": STEM,
         "step": step_path,

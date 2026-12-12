@@ -415,6 +415,20 @@ def context(
         [name, "cleared", {"points": corners, "radius": cutter, "z": _r(-depth)}],
         [name, "keep_out", {"radius": cutter, "boxes": boxes}],
     ]
+    import _cam_fixtures
+
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            # 1/8 in mill cutting flats on narrow rod clears the vise jaws horizontally by 0.232 mm.
+            "dt-pinion-lift-rod-01-flats": {"jaw_side_clearance": 0.2},
+        },
+    )
     return {
         "stem": STEM,
         "step": step_path,

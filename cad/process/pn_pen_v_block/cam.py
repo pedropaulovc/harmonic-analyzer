@@ -1600,6 +1600,47 @@ def context(
         ["pn-pen-v-block-08-set-screw-tap", "air_feed", {"z_top": depth}],
     ]
 
+    import _cam_fixtures
+
+    # Setup 6 (06-top-bore) reseats face B (machined in 05-bottom) on the two
+    # 1-1/8 in parallels; check_supports proves the relief slot and V groove
+    # leave full bearing on both strips at bottom_level.
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=PROGRAMS,
+        plan=plan,
+        shop=shop,
+        numbers=numbers,
+        jobs=jobs,
+        overrides={
+            "pn-pen-v-block-06-top-bore": {
+                # Section 3 runs the 90° pointed chamfer cone; its radius at the jaw
+                # top is lying_grip - (height - leg), not the full 1/2 in shank radius.
+                "radii": {3: max(0.0, lying_grip - (height - leg))},
+            },
+        },
+        supports={
+            "pn-pen-v-block-05-bottom": [
+                _cam_fixtures.parallel_support(
+                    "06-top-bore fixed-jaw parallel (front edge)",
+                    (0.0, length),
+                    (-depth, -depth + t),
+                    thick,
+                    bottom_level,
+                    along=0,
+                ),
+                _cam_fixtures.parallel_support(
+                    "06-top-bore moving-jaw parallel (back edge)",
+                    (0.0, length),
+                    (-t, 0.0),
+                    thick,
+                    bottom_level,
+                    along=0,
+                ),
+            ],
+        },
+    )
+
     return {
         "stem": STEM,
         "step": step_path,
