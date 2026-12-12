@@ -134,10 +134,14 @@ clamp_torque_in_lb = 6
 # .37 long, the clamp's width.
 clamp_knife_gap_max_in = 0.004
 clamp_shim_under_in = 0.002
-# Leaf that must not go under a clamped blank before each face file (Setup 2
-# faces op): the finish pass takes .005, so a blank standing off the plate
-# by more than .002 is faced thin where it stands up.
-flat_leaf_in = 0.002
+# Before each face file, the clamped blank's top swept with the lever
+# indicator (Setup 2 faces op): along X near the fence edge and near the
+# front edge, spindle stopped, base on the head. A feeler cannot reach under
+# the fence edge (the fence is in the way) nor under the left end (the end
+# stop), and a raised fence edge leaves no gap at the clamped front edge
+# (owner, 2026-12-11). The finish pass takes .005, so a top that varies by
+# more than .002 is faced thin where it stands up.
+blank_top_sweep_max_in = 0.002
 # Sub-plate MHA-CH-13-TL-01 (drawing ch_rocker_strap_tl_sub_plate), 13 × 3 ×
 # .490 in 6061: top flat and parallel to its drawing, with an integral fence
 # along its back and an end stop at the blank's left end standing .074 ±.005
@@ -610,19 +614,19 @@ steps = [
 # One file a pass (owner ruling 2026-12-11, Pedro): a flip inside a file
 # stopped at an M0, where FluidNC refuses jogs, with the Tri Fly parked over
 # the blank; each file ends lifted, the controller Idle, the Tri Fly jogged
-# clear for the flip. The leaf check: face 1's rough pass released enough
-# of the cold-finished bar's skin stress to bow a blank .040 (owner,
-# 2026-12-11, face 1 convex); a bowed blank faced at a fixed Z leaves the
-# thickness band, so each pass starts only with the blank down on the plate.
+# clear for the flip. The sweep: face 1's rough pass released enough of the
+# cold-finished bar's skin stress to bow a blank .040 (owner, 2026-12-11,
+# face 1 convex), and a wrongly flipped blank rode up .033 at one corner
+# and was faced thin there; a blank faced at a fixed Z leaves the thickness
+# band wherever it stands up, so each pass starts only with its top level.
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "face-mill"
 drilling = "none"
 sizing = "other"
 instruction = "Run the four face files in turn (no `M6`: Tri Fly from Op 50; set 2300). Before each, spindle off at its switch, stopped; between files jog the Tri Fly clear, unclamp, flip end for end, wipe the plate, FENCE on fence, {{process.clamp_torque_in_lb:g}} in-lb; brush {{fluid.face_mill}} on, never mid-cut. -01 face 1 (Z {{cad.rough_face_1_z_in:.4dot}}) → -02 face 2 up, mark on stop (Z {{cad.rough_face_2_z_in:.4dot}}) → -03 face 1 up, mark right (Z {{cad.finish_face_1_z_in:.4dot}}) → -04 face 2 up, mark on stop (Z {{cad.thickness_in:.4dot}})."
-inspection = "Before each file, clamped: a {{process.flat_leaf_in:.3dot}} leaf does not go under the blank at either end, a clamp or mid-length. It goes: stop, do not face; log the bow and which face is convex."
-# The leaf is the parameters' flat_leaf_in, .002 in.
-gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
+inspection = "Before each file, clamped, spindle stopped: lever indicator (base on the head) jogged along X over the blank's top near the fence edge, then near the front edge: within {{process.blank_top_sweep_max_in:.3dot}}. Over: stop, do not face; log where it stands up."
+gauge_checks = [{ gauge = "dti", band_width_mm = 0.0508 }]
 settings = "basebar-trifly-1018-cf"
 milling_cuts = [
   { name = "face rough", kind = "face", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_rough_doc_mm}}", radial_woc_mm = "{{process.face_woc_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },
