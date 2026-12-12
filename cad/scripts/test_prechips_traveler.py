@@ -732,28 +732,70 @@ def test_a_stem_or_standing_but_not_both(argv):
     assert raised.value.code == 2
 
 
-def test_enrolment_is_every_plan_that_is_not_a_placeholder(tmp_path):
+def test_enrolment_requires_positive_cad_revision_marker(tmp_path):
     import _cam_programs
 
-    for stem, revision in (
-        ("b_part", "{{cad.revision}}"),
-        ("a_part", "A"),
-        ("c_part", "placeholder"),
+    for stem, content in (
+        ("b_part", 'revision = "{{cad.revision}}"\n'),
+        ("a_part", 'revision = "A"\n'),
+        ("c_part", 'revision = "placeholder"\n'),
+        ("d_part", 'revision = "placehlder"\n'),
+        ("e_part", 'title = "No revision"\n'),
     ):
         (tmp_path / stem).mkdir()
-        (tmp_path / stem / "plan.toml").write_text(
-            f'revision = "{revision}"\n', encoding="utf-8"
-        )
-    (tmp_path / "b_part" / "cam.py").write_text("", encoding="utf-8")
-    assert plans.enrolled_stems(tmp_path) == ("a_part", "b_part")
+        (tmp_path / stem / "plan.toml").write_text(content, encoding="utf-8")
+    (tmp_path / "b_part" / "cam.py").write_text('PROGRAMS = (("b-part-01-face", ("face",)),)\n', encoding="utf-8")
+    enrolled, errors = plans.scan_plans(tmp_path)
+    assert enrolled == ("b_part",)
+    assert errors == {}
+    assert plans.enrolled_stems(tmp_path) == ("b_part",)
     assert _cam_programs.cam_stems(tmp_path) == ("b_part",)
+    assert _cam_programs.cam_errors(tmp_path) == {}
 
 
-def test_an_unreadable_plan_fails_enrolment_naming_it(tmp_path):
-    (tmp_path / "part").mkdir()
-    (tmp_path / "part" / "plan.toml").write_text("revision = \n", encoding="utf-8")
-    with pytest.raises(ValueError, match="unreadable process plan .*part"):
-        plans.enrolled_stems(tmp_path)
+def test_an_unreadable_plan_or_cam_recipe_is_reported_per_stem_without_raising(tmp_path):
+    import _cam_programs
+
+    (tmp_path / "good_part").mkdir()
+    (tmp_path / "good_part" / "plan.toml").write_text(
+        'revision = "{{cad.revision}}"\n', encoding="utf-8"
+    )
+    (tmp_path / "bad_part").mkdir()
+    (tmp_path / "bad_part" / "plan.toml").write_text("revision = \n", encoding="utf-8")
+    (tmp_path / "bad_part" / "cam.py").write_text('PROGRAMS = (("bad-01-x", ("x",)),)\n', encoding="utf-8")
+    (tmp_path / "orphan_cam").mkdir()
+    (tmp_path / "orphan_cam" / "plan.toml").write_text('revision = "placehlder"\n', encoding="utf-8")
+    (tmp_path / "orphan_cam" / "cam.py").write_text('PROGRAMS = (("orphan-01-x", ("x",)),)\n', encoding="utf-8")
+    (tmp_path / "bad_cam").mkdir()
+    (tmp_path / "bad_cam" / "plan.toml").write_text('revision = "{{cad.revision}}"\n', encoding="utf-8")
+    (tmp_path / "bad_cam" / "cam.py").write_text("def broken(:\n", encoding="utf-8")
+    (tmp_path / "bad_cam_type").mkdir()
+    (tmp_path / "bad_cam_type" / "plan.toml").write_text('revision = "{{cad.revision}}"\n', encoding="utf-8")
+    (tmp_path / "bad_cam_type" / "cam.py").write_text("PROGRAMS = None\n", encoding="utf-8")
+    (tmp_path / "bad_parts_type").mkdir()
+    (tmp_path / "bad_parts_type" / "plan.toml").write_text(
+        'revision = "{{cad.revision}}"\nparts = 123\n', encoding="utf-8"
+    )
+
+    enrolled, errors = plans.scan_plans(tmp_path)
+    assert enrolled == ("bad_cam", "bad_cam_type", "good_part")
+    assert set(errors) == {"bad_part", "bad_parts_type"}
+    assert "unreadable process plan" in errors["bad_part"]
+    assert "invalid process plan" in errors["bad_parts_type"]
+
+    cam_errs = _cam_programs.cam_errors(tmp_path)
+    assert set(cam_errs) == {"bad_part", "orphan_cam", "bad_cam", "bad_cam_type"}
+    assert "unreadable process plan" in cam_errs["bad_part"]
+    assert "no enrolled plan" in cam_errs["orphan_cam"]
+    assert "unreadable CAM recipe" in cam_errs["bad_cam"]
+    assert "unreadable CAM recipe" in cam_errs["bad_cam_type"]
+
+
+def test_repo_has_no_plan_or_cam_enrolment_errors():
+    import _cam_programs
+
+    assert plans.PLAN_ERRORS == {}
+    assert _cam_programs.CAM_ERRORS == {}
 
 
 def test_shop_files_are_the_directory_tomls_prechips_reads(tmp_path):

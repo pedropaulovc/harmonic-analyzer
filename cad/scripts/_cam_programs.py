@@ -21,6 +21,7 @@ own; their placeholder travelers name the family's programs.
 from __future__ import annotations
 
 import ast
+from collections.abc import Iterable
 import importlib.util
 from pathlib import Path
 from types import ModuleType
@@ -39,12 +40,64 @@ def cam_stems(root: Path = PROCESS_ROOT) -> tuple[str, ...]:
     return tuple(sorted(path.parent.name for path in root.glob("*/cam.py")))
 
 
+def recipe_path(stem: str, root: Path | None = None) -> Path:
+    return (PROCESS_ROOT if root is None else Path(root)) / stem / "cam.py"
+
+
+def program_names(stem: str, root: Path | None = None) -> tuple[str, ...]:
+    """The recipe's program names, read statically from its literal ``PROGRAMS``
+    so a broken recipe fails its own ``cam:<stem>`` task, never task loading."""
+    path = recipe_path(stem, root)
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        target = node.target if isinstance(node, ast.AnnAssign) else (node.targets[0] if isinstance(node, ast.Assign) else None)
+        if isinstance(target, ast.Name) and target.id == "PROGRAMS":
+            raw = ast.literal_eval(node.value)
+            names: list[str] = []
+            for entry in raw:
+                name, _ops = entry
+                if not isinstance(name, str):
+                    raise TypeError(f"PROGRAMS entry name must be str, got {type(name).__name__}")
+                names.append(name)
+            return tuple(names)
+    raise ValueError(f"{path} has no literal PROGRAMS")
+
+
+def cam_errors(
+    root: Path = PROCESS_ROOT,
+    enrolled: Iterable[str] | None = None,
+) -> dict[str, str]:
+    """Per-stem diagnostics for CAM recipes whose plan is unreadable/unenrolled
+    or whose literal ``PROGRAMS`` cannot be read, without failing import (#3243)."""
+    if enrolled is None:
+        if root == PROCESS_ROOT:
+            valid_plans, plan_errs = _process_plans.TRAVELER_STEMS, _process_plans.PLAN_ERRORS
+        else:
+            valid_plans, plan_errs = _process_plans.scan_plans(root)
+        enrolled_set = set(valid_plans)
+    else:
+        enrolled_set = set(enrolled)
+        plan_errs = {}
+    errors: dict[str, str] = {}
+    for stem in cam_stems(root):
+        if stem in plan_errs:
+            errors[stem] = plan_errs[stem]
+            continue
+        if stem not in enrolled_set:
+            errors[stem] = (
+                f"CAM recipe {stem!r} sits beside no enrolled plan "
+                f"(expected revision = {_process_plans.ENROLLED_REVISION!r})"
+            )
+            continue
+        try:
+            program_names(stem, root)
+        except (OSError, UnicodeError, SyntaxError, ValueError, TypeError) as exc:
+            errors[stem] = f"unreadable CAM recipe {recipe_path(stem, root)}: {exc}"
+    return errors
+
+
 CAM_STEMS: tuple[str, ...] = cam_stems()
-# A recipe posts its traveler's milled setups: a part with NC has a traveler.
-if _untraveled := sorted(set(CAM_STEMS) - set(_process_plans.TRAVELER_STEMS)):
-    raise ValueError(
-        f"CAM recipes beside no enrolled (non-placeholder) plan: {_untraveled}"
-    )
+CAM_ERRORS: dict[str, str] = cam_errors()
 SCRIPTS_DIR = Path(__file__).resolve().parent
 # Executed by freecadcmd, never imported on the host: an input of every cam task.
 RUNTIME_PATH = SCRIPTS_DIR / "_freecad_cam_runtime.py"
@@ -66,10 +119,6 @@ AS_MACHINED_RUNTIME_PATH = SCRIPTS_DIR / "_freecad_as_machined.py"
 SPEC_ENV = "HARMONIC_CAM_SPEC"
 CYCLE_TIMES_NAME = "cycle_times.json"
 MANIFEST_NAME = "manifest.json"
-
-
-def recipe_path(stem: str) -> Path:
-    return PROCESS_ROOT / stem / "cam.py"
 
 
 def cam_parts(stem: str) -> tuple[str, ...]:
@@ -126,17 +175,6 @@ def load_recipe(stem: str) -> ModuleType:
 
 def nc_dir(stem: str, out: Path = CAD_OUT) -> Path:
     return Path(out) / "nc" / stem
-
-
-def program_names(stem: str) -> tuple[str, ...]:
-    """The recipe's program names, read statically from its literal ``PROGRAMS``
-    so a broken recipe fails its own ``cam:<stem>`` task, never task loading."""
-    tree = ast.parse(recipe_path(stem).read_text(encoding="utf-8"))
-    for node in tree.body:
-        target = node.target if isinstance(node, ast.AnnAssign) else (node.targets[0] if isinstance(node, ast.Assign) else None)
-        if isinstance(target, ast.Name) and target.id == "PROGRAMS":
-            return tuple(name for name, _ops in ast.literal_eval(node.value))
-    raise ValueError(f"{recipe_path(stem)} has no literal PROGRAMS")
 
 
 def cam_outputs(stem: str, out: Path = CAD_OUT) -> tuple[Path, ...]:

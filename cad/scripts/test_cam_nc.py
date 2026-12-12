@@ -1855,3 +1855,72 @@ def test_travel_holds_each_file_and_each_clamping_to_the_mill(tmp_path):
     assert cam_nc.travel_findings(tmp_path, [], travel) == []
     (tap,) = cam_nc.travel_findings(tmp_path, [{"name": "T", "programs": ["a", "tap"]}], travel)
     assert "Y -100.000..90.000 spans 190.000" in tap.detail
+
+
+def test_handoff_findings_catches_m6_rpm_and_m0_drift_against_posted_nc(tmp_path):
+    plan = tmp_path / "plan.toml"
+    plan.write_text(
+        '[[setups]]\n'
+        '[[setups.operations]]\n'
+        'instruction = "Run foo-01-face (`M6 T1`; set 2800). At its `M0`: flip."\n'
+        '[[setups.operations]]\n'
+        'instruction = "Same file, `M6 T2`; set 1200."\n',
+        encoding="utf-8",
+    )
+    nc = tmp_path / "foo-01-face.nc"
+    # Clean match: T1 @ 2800, M0 pause, T2 @ 1200.
+    nc.write_text(
+        "G20\n%wait\nM6 T1\nM3 S2800\nG0 X1 Y1 Z0.2\nM5\n%wait\nM0\n%wait\nM6 T2\nM3 S1200\nM5\nM2\n",
+        encoding="utf-8",
+    )
+    assert cam_nc.handoff_findings(plan, tmp_path) == []
+
+    # Drift: T3 instead of T2, S900 instead of S1200, and no M0 pause.
+    nc.write_text(
+        "G20\n%wait\nM6 T1\nM3 S2800\nG0 X1 Y1 Z0.2\nM5\n%wait\nM6 T3\nM3 S900\nM5\nM2\n",
+        encoding="utf-8",
+    )
+    details = [f.detail for f in cam_nc.handoff_findings(plan, tmp_path)]
+    assert details == [
+        "plan mentions an M0 stop, but the posted file has 0 M0 pauses",
+        "plan cites M6 T2, posted file has M6 tools [1, 3]",
+        "plan says 'set 1200', posted file has S words [900, 2800]",
+    ]
+
+    # Reverse drift: posted M0 pause with no stop described in plan.
+    plan.write_text(
+        '[[setups]]\n[[setups.operations]]\ninstruction = "Run foo-01-face (`M6 T1`; set 2800)."\n',
+        encoding="utf-8",
+    )
+    nc.write_text(
+        "G20\n%wait\nM6 T1\nM3 S2800\nG0 X1 Y1 Z0.2\nM5\n%wait\nM0\nM2\n",
+        encoding="utf-8",
+    )
+    assert [f.detail for f in cam_nc.handoff_findings(plan, tmp_path)] == [
+        "posted file has 1 M0 pause(s), but the plan ops running it describe no stop"
+    ]
+
+    # Lowercase 'run', rework 'Only if' prose (still checks M6!), adjacent optional M6,
+    # console M6 reload on a no-M6 program, intervening non-program op before 'Same file',
+    # and drifted 'set <RPM>' on a spindle-off tap/probe file (#4450 Codjiflo r1/r2).
+    plan.write_text(
+        '[[setups]]\n'
+        '[[setups.operations]]\n'
+        'instruction = "Only if shallow: run foo-01-face (`M6 T9` and `M6 T8` (if reloaded); set 1200)."\n'
+        '[[setups.operations]]\n'
+        'instruction = "Inspect part on plate."\n'
+        '[[setups.operations]]\n'
+        'instruction = "Same file, `M6 T7`."\n'
+        '[[setups.operations]]\n'
+        'instruction = "Lock; run foo-02-tap (set 900); before re-running, console `M6 T2`."\n',
+        encoding="utf-8",
+    )
+    nc.write_text("G20\nM6 T1\nM3 S2800\nM5\nM2\n", encoding="utf-8")
+    (tmp_path / "foo-02-tap.nc").write_text("G20\nG53 G0 Z0\nM30\n", encoding="utf-8")
+    r1_details = [(f.program, f.detail) for f in cam_nc.handoff_findings(plan, tmp_path)]
+    assert r1_details == [
+        ("foo-01-face.nc", "plan cites M6 T9, posted file has M6 tools [1]"),
+        ("foo-01-face.nc", "plan says 'set 1200', posted file has S words [2800]"),
+        ("foo-01-face.nc", "plan cites M6 T7, posted file has M6 tools [1]"),
+        ("foo-02-tap.nc", "plan says 'set 900', posted file has S words []"),
+    ]

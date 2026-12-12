@@ -142,3 +142,27 @@ jobs:
           name: offline-gates-logs-${{ matrix.gates }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: cad/out/logs/
           if-no-files-found: warn
+
+  # Seat-free prechips traveler verification (#4242): renders every enrolled
+  # plan (pro, hobby, family placeholders) and the shop standing page with the
+  # latest PyPI prechips release from pure requirement manifests — no SolidWorks,
+  # FreeCAD, STEP bundle or Azure cache required — so a renamed or demoted
+  # manifest field fails PR CI before merge.
+  travelers:
+    name: prechips travelers
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-python: true
+          cache-dependency-glob: uv.lock
+      - name: uv sync
+        run: uv sync --frozen
+      - name: Render travelers (seat-free)
+        run: uv run --frozen python cad/scripts/traveler_ci.py

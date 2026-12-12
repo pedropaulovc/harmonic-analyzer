@@ -5121,8 +5121,42 @@ def test_prechips_rejects_unexported_enrollment(monkeypatch):
     import _process_plans
     dodo = _load_dodo()
     monkeypatch.setattr(_process_plans, "TRAVELER_STEMS", ("synthetic_not_exported",))
-    with pytest.raises(AssertionError, match="synthetic_not_exported"):
-        list(dodo.task_prechips())
+    monkeypatch.setattr(_process_plans, "PLAN_ERRORS", {})
+    tasks = {t["name"]: t for t in dodo.task_prechips()}
+    assert "synthetic_not_exported" in tasks
+    _clear, (action, args) = tasks["synthetic_not_exported"]["actions"]
+    assert action is dodo._fail_process_task
+    with pytest.raises(RuntimeError, match="synthetic_not_exported"):
+        action(*args)
+
+
+def test_bad_plan_or_cam_recipe_fails_only_its_own_task_and_keeps_graph_loading(
+    synthetic_prechips_task, monkeypatch,
+):
+    import _cam_programs
+
+    dodo, plans, _exporter, good_stem, _source, _diagram, _shop = synthetic_prechips_task
+    bad_plan_error = "unreadable process plan cad/process/broken_plan/plan.toml: invalid TOML"
+    bad_cam_error = "unreadable CAM recipe cad/process/broken_cam/cam.py: invalid syntax"
+    monkeypatch.setattr(plans, "PLAN_ERRORS", {"broken_plan": bad_plan_error})
+    monkeypatch.setattr(_cam_programs, "CAM_STEMS", ("broken_cam",))
+    monkeypatch.setattr(_cam_programs, "CAM_ERRORS", {"broken_cam": bad_cam_error})
+
+    # Unrelated tasks still load cleanly via canonical_tasks and task generators.
+    unrelated = dodo.canonical_tasks(["part:pn_pen_rod", f"prechips:{good_stem}"])
+    assert {t.name for t in unrelated} == {"part:pn_pen_rod", f"prechips:{good_stem}"}
+
+    prechips_tasks = {t["name"]: t for t in dodo.task_prechips()}
+    assert {good_stem, "broken_plan", "standing"} == prechips_tasks.keys()
+    _clear, (fail_action, fail_args) = prechips_tasks["broken_plan"]["actions"]
+    with pytest.raises(RuntimeError, match="broken_plan.*invalid TOML"):
+        fail_action(*fail_args)
+
+    cam_tasks = {t["name"]: t for t in dodo.task_cam()}
+    assert list(cam_tasks) == ["broken_cam"]
+    _clear_cam, (cam_action, cam_args) = cam_tasks["broken_cam"]["actions"]
+    with pytest.raises(RuntimeError, match="broken_cam.*invalid syntax"):
+        cam_action(*cam_args)
 
 
 def test_comment_edit_moves_no_leaf_key(isolated_feature_keys, monkeypatch):

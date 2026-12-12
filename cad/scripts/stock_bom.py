@@ -458,7 +458,7 @@ def load_plans(
                 tools=tuple(t for t in tools if t is not None),
                 gauges=tuple(g for g in gauges if g is not None),
                 consumables=tuple(c for c in consumables if c is not None),
-                enrolled=whole.get("revision") != _process_plans.PLACEHOLDER_REVISION,
+                enrolled=whole.get("revision") == _process_plans.ENROLLED_REVISION,
             )
     if errors:
         raise InventoryError("; ".join(errors))
