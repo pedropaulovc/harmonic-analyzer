@@ -22,23 +22,32 @@ to the keeper's model axes for the STEP import (:func:`_model_frame`).
 
 Route (the agent's for speed; plan text in ``plan.toml``): one 3/4 in square
 1018 blank about 1.35 long per run, the bar's length along the keeper's
-height. Lying on the 1-1/2 in parallels: ch-fulcrum-keeper-01-far skims the far side
-F, ch-fulcrum-keeper-02-width (F down) faces the near side N to the width. Upright on the 1 in
-parallels: ch-fulcrum-keeper-03-seat faces the seat, spots and drills the #41 foot hole from it
-into the waste above the .227 stepped foot. Lying, the inner face I up: ch-fulcrum-keeper-04-crown-bore
+height. Lying on the 1-1/2 in parallels: ch-fulcrum-keeper-01-far skims the
+far side F; with machined F against the fixed jaw and the 1/8 in vise rod on a
+third 1-1/2 in parallel against the moving jaw, ch-fulcrum-keeper-02-inner
+skims the inner face I square to F; with F down on the two inner parallels,
+machined I against the fixed jaw and the vise rod on the raw opposite face,
+ch-fulcrum-keeper-03-width faces the near side N to the width parallel to F
+and square to I. Upright on the 1 in parallels gripped on machined F and N
+with machined I plumbed against a 1-2-3 block: ch-fulcrum-keeper-04-seat faces
+the seat, spots and drills the #41 foot hole from it into the waste above the
+.227 stepped foot. Lying, machined I up: ch-fulcrum-keeper-05-crown-bore
 profiles the crown through the lug and spots, drills D and opens F the bore
 through it, both into the waste the step removes; the jaws grip only that
-waste. Lying, I down: ch-fulcrum-keeper-05-step faces the foot tip to the length and mills the open
-step to the .32 lug and .227 foot top (#3744 Panel F), opening the bore and
-the foot hole with the 1/2 in end mill. Upright on the seat: ch-fulcrum-keeper-06-crown spots and
-drills 1/16 through the crown into the bore; ch-fulcrum-keeper-07-crown-tap is the hand-tap stop.
+waste. Lying, machined I down: ch-fulcrum-keeper-06-step faces the foot tip to
+the length and mills the open step to the .32 lug and .227 foot top (#3744
+Panel F), opening the bore and the foot hole with the 1/2 in end mill. Upright
+on the seat: ch-fulcrum-keeper-07-crown spots and drills 1/16 through the
+crown into the bore; ch-fulcrum-keeper-08-crown-tap is the hand-tap stop.
 
 Work frames (G54), each set in its setup:
-- ch-fulcrum-keeper-01-far to ch-fulcrum-keeper-02-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the parallels.
-- ch-fulcrum-keeper-03-seat: X0 I, Y0 the fixed jaw (F), Z0 the faced seat.
-- ch-fulcrum-keeper-04-crown-bore: X0 the seat (the right end, the part to -X), Y0 F, Z0 the parallels.
-- ch-fulcrum-keeper-05-step: X0 the seat (the left end), Y0 F, Z0 the parallels (I).
-- ch-fulcrum-keeper-06-crown to ch-fulcrum-keeper-07-crown-tap: X0 I (the right side, the part to -X), Y0 F, Z0 the
+- ch-fulcrum-keeper-01-far: X0 the blank's left end, Y0 the fixed jaw, Z0 the parallels.
+- ch-fulcrum-keeper-02-inner: X0 the blank's left end, Y0 the fixed jaw (F), Z0 the parallels.
+- ch-fulcrum-keeper-03-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the parallels (F).
+- ch-fulcrum-keeper-04-seat: X0 I, Y0 the fixed jaw (F), Z0 the faced seat.
+- ch-fulcrum-keeper-05-crown-bore: X0 the seat (the right end, the part to -X), Y0 F, Z0 the parallels.
+- ch-fulcrum-keeper-06-step: X0 the seat (the left end), Y0 F, Z0 the parallels (I).
+- ch-fulcrum-keeper-07-crown to ch-fulcrum-keeper-08-crown-tap: X0 I (the right side, the part to -X), Y0 F, Z0 the
   parallels (the seat).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -61,15 +70,16 @@ STEM = "ch_fulcrum_keeper"
 COMMENT = "MHA-CH-07 fulcrum keeper"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ch-fulcrum-keeper-01-far", ("far_side",)),
-    ("ch-fulcrum-keeper-02-width", ("near_side",)),
-    ("ch-fulcrum-keeper-03-seat", (("seat",), ("foot_spot",), ("foot_drill",))),
+    ("ch-fulcrum-keeper-02-inner", ("inner_face",)),
+    ("ch-fulcrum-keeper-03-width", ("near_side",)),
+    ("ch-fulcrum-keeper-04-seat", (("seat",), ("foot_spot",), ("foot_drill",))),
     (
-        "ch-fulcrum-keeper-04-crown-bore",
+        "ch-fulcrum-keeper-05-crown-bore",
         (("crown",), ("bore_spot",), ("bore_drill",), ("bore_open",)),
     ),
-    ("ch-fulcrum-keeper-05-step", ("step",)),
-    ("ch-fulcrum-keeper-06-crown", (("crown_spot",), ("crown_drill",))),
-    ("ch-fulcrum-keeper-07-crown-tap", ("crown_tap",)),
+    ("ch-fulcrum-keeper-06-step", ("step",)),
+    ("ch-fulcrum-keeper-07-crown", (("crown_spot",), ("crown_drill",))),
+    ("ch-fulcrum-keeper-08-crown-tap", ("crown_tap",)),
 )
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 CAM_TOOLS = (
@@ -313,6 +323,30 @@ def _face(
     return lines + [f"G0 Z{clear:.3f}"]
 
 
+def _jaws_with_rod(
+    z_top: float,
+    x: tuple[float, float],
+    across: float,
+    jaw_w: float,
+    rod_dia: float,
+) -> list[dict[str, Any]]:
+    """Vise jaws and the 1/8 in vise rod lying on a third 1-1/2 in parallel
+    against the moving jaw: fixed jaw at Y = 0, vise rod at Y = [-across -
+    rod_dia, -across] up to Z = rod_dia, moving jaw pushed out by rod_dia."""
+    mid = (x[0] + x[1]) / 2
+    span = (mid - jaw_w / 2, mid + jaw_w / 2)
+    return [
+        _box(
+            "moving jaw",
+            span,
+            (-across - rod_dia - JAW_DEPTH_MM, -across - rod_dia),
+            z_top,
+        ),
+        _box("vise rod", span, (-across - rod_dia, -across), rod_dia),
+        _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
+    ]
+
+
 def _geometry(features: dict[str, Any]) -> dict[str, Any]:
     f = features["features"]
 
@@ -419,7 +453,11 @@ def context(
     blank_min, blank_max = p["blank_length_min_in"] * IN, p["blank_length_max_in"] * IN
     _agree(plan, "blank_length_min_mm", blank_min)
     _agree(plan, "blank_length_max_mm", blank_max)
-    seat_skim, west_skim = p["seat_skim_mm"], p["west_skim_mm"]
+    seat_skim, west_skim, inner_skim = (
+        p["seat_skim_mm"],
+        p["west_skim_mm"],
+        p["inner_skim_mm"],
+    )
     top_max = blank_max - seat_skim
     _agree(plan, "upright_top_max_mm", top_max)
     if blank_min - seat_skim <= height:
@@ -427,7 +465,10 @@ def context(
             f"the shortest blank less the seat skim, {blank_min - seat_skim:.3f}, is not over the height {height:.3f}"
         )
     west_level = section - west_skim
-    if west_level <= width or section <= length:
+    inner_level = section - inner_skim
+    _agree(plan, "west_level_mm", west_level)
+    _agree(plan, "inner_level_mm", inner_level)
+    if west_level <= width or inner_level <= length:
         raise ValueError(
             "the section leaves nothing to face to the width or the length"
         )
@@ -455,7 +496,8 @@ def context(
     step_max = p["step_stepover_max_mm"]
     face_cuts = {
         "west side": "lying_stepover_mm",
-        "width": "lying_stepover_mm",
+        "inner face": "inner_stepover_mm",
+        "width": "width_stepover_mm",
         "seat": "seat_stepover_mm",
     }
     chart_cuts = ("foot end", "step", "arch rough", "arch finish", "step wall")
@@ -481,32 +523,30 @@ def context(
         if not math.isclose(_cut(plan, name, "radial_woc_mm"), p[key], abs_tol=1e-6):
             raise ValueError(f"'{name}' radial_woc_mm is not process.{key}")
     level_max = p["face_step_max_mm"]
+    if west_skim > level_max + 1e-9 or inner_skim > level_max + 1e-9:
+        raise ValueError("the F or I skim is over one level")
+    width_levels = _levels(west_level, width, level_max)
+    if not _close((west_level - width) / len(width_levels), level_max):
+        raise ValueError("N's levels are not face_step_max_mm each")
+    foot_levels = _levels(inner_level, length, level_max)
+    _agree(plan, "foot_level_mm", (inner_level - length) / len(foot_levels))
+    step_levels = _levels(length, ear, level_max)
+    _agree(plan, "step_level_mm", (length - ear) / len(step_levels))
     for name, doc in (
         ("west side", west_skim),
+        ("inner face", inner_skim),
         ("seat", seat_skim),
         ("width", level_max),
-        ("foot end", level_max),
+        ("foot end", p["foot_level_mm"]),
         ("step", p["step_level_mm"]),
     ):
         if not math.isclose(_cut(plan, name, "axial_doc_mm"), doc, abs_tol=1e-6):
             raise ValueError(f"'{name}' axial_doc_mm is not its skim or level")
-    if west_skim > level_max + 1e-9:
-        raise ValueError("the F skim is over one level")
-    width_levels = _levels(west_level, width, level_max)
-    foot_levels = _levels(section, length, level_max)
-    for what, top, bottom, levels in (
-        ("N's", west_level, width, width_levels),
-        ("the foot tip's", section, length, foot_levels),
-    ):
-        if not _close((top - bottom) / len(levels), level_max):
-            raise ValueError(f"{what} levels are not face_step_max_mm each")
-    step_levels = _levels(length, ear, level_max)
-    _agree(plan, "step_level_mm", (length - ear) / len(step_levels))
 
     stock_a = p["arch_finish_stock_mm"]
     arch_depth = ear + p["arch_past_mm"]
     _agree(plan, "arch_depth_mm", arch_depth)
-    rough_levels = _levels(section, section - arch_depth, p["arch_rough_level_mm"])
+    rough_levels = _levels(inner_level, inner_level - arch_depth, p["arch_rough_level_mm"])
     _agree(plan, "arch_rough_level_mm", arch_depth / len(rough_levels))
     corner = math.hypot(width / 2, top_max - g["arch_centre"][1])
     rough_woc = corner - radius - stock_a
@@ -555,13 +595,13 @@ def context(
     hold_full = -(foot_top + p["hold_drill_past_mm"])
     hold_tip = hold_full - _point(d41)
     _agree(plan, "hold_tip_height_mm", blank_min - seat_skim + hold_tip)
-    out_z = section - ear
+    out_z = inner_level - ear
     bore_full = out_z - p["bore_drill_past_mm"]
     bore_tip = bore_full - _point(dd)
     open_tip = bore_full - _point(df)
     _agree(plan, "bore_tip_height_mm", bore_tip)
     _agree(plan, "bore_open_tip_height_mm", open_tip)
-    arch_bottom = section - arch_depth
+    arch_bottom = inner_level - arch_depth
     bore_r = bore_dia[0] / 2
     wall = bore_y + math.sqrt(bore_r**2 - (d16 / 2) ** 2)
     apex_full = wall - p["apex_drill_past_mm"]
@@ -591,6 +631,11 @@ def context(
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
+    rod_dia = p["vise_rod_dia_mm"]
+    if not 0 < rod_dia < lying_grip:
+        raise ValueError(
+            f"vise rod Ø{rod_dia:.3f} does not sit inside the {lying_grip:.3f} lying grip"
+        )
     if arch_bottom <= lying_grip or ear <= lying_grip:
         raise ValueError("the arch or the step's floor reaches the jaw tops")
     # The Haas 03-0060 sits in the Weldon holder at its fixed stick-out
@@ -599,10 +644,11 @@ def context(
     projection = p["half_mill_projection_mm"]
     for what, top, deepest in (
         ("ch-fulcrum-keeper-01-far", section, west_level),
-        ("ch-fulcrum-keeper-02-width", west_level, width),
-        ("ch-fulcrum-keeper-03-seat", seat_skim, 0.0),
-        ("ch-fulcrum-keeper-04-crown-bore", section, arch_bottom),
-        ("ch-fulcrum-keeper-05-step", section, ear),
+        ("ch-fulcrum-keeper-02-inner", section, inner_level),
+        ("ch-fulcrum-keeper-03-width", west_level, width),
+        ("ch-fulcrum-keeper-04-seat", seat_skim, 0.0),
+        ("ch-fulcrum-keeper-05-crown-bore", inner_level, arch_bottom),
+        ("ch-fulcrum-keeper-06-step", inner_level, ear),
     ):
         if deepest + projection < top + CLEAR_MM:
             raise ValueError(
@@ -613,7 +659,7 @@ def context(
     jaw_w = p["vise_jaw_width_mm"]
     for key, along in (
         ("vise_lying_inset_mm", blank_max),
-        ("vise_upright_inset_mm", section),
+        ("vise_upright_inset_mm", inner_level),
         ("vise_seat_inset_mm", length),
     ):
         _agree(plan, key, -(jaw_w - along) / 2)
@@ -638,9 +684,11 @@ def context(
         raise ValueError(f"plan tools lack {missing}")
 
     raw_east = west - west_skim + section
-    raw_foot = inboard + section
+    raw_inner = inboard - inner_skim
+    raw_foot = raw_inner + section
     frames = {
-        "west": _frame([raw_east, -seat_skim, inboard], [0, 0, -1], [-1, 0, 0]),
+        "west": _frame([raw_east, -seat_skim, raw_inner], [0, 0, -1], [-1, 0, 0]),
+        "inner": _frame([west, top_max, raw_foot], [-1, 0, 0], [0, 0, -1]),
         "width": _frame([west, top_max, inboard], [0, 0, -1], [1, 0, 0]),
         "seat": _frame([west, 0.0, inboard], [-1, 0, 0], [0, -1, 0]),
         "arch": _frame([west, 0.0, raw_foot], [-1, 0, 0], [0, 0, -1]),
@@ -649,10 +697,11 @@ def context(
     }
     stocks = {
         "west": ((0.0, blank_max), (-section, 0.0), (0.0, section)),
-        "width": ((0.0, blank_max), (-section, 0.0), (0.0, west_level)),
-        "seat": ((0.0, section), (-width, 0.0), (-top_max, seat_skim)),
-        "arch": ((-top_max, 0.0), (-width, 0.0), (0.0, section)),
-        "step": ((0.0, top_max), (-width, 0.0), (0.0, section)),
+        "inner": ((0.0, blank_max), (-west_level, 0.0), (0.0, section)),
+        "width": ((0.0, blank_max), (-inner_level, 0.0), (0.0, west_level)),
+        "seat": ((0.0, inner_level), (-width, 0.0), (-top_max, seat_skim)),
+        "arch": ((-top_max, 0.0), (-width, 0.0), (0.0, inner_level)),
+        "step": ((0.0, top_max), (-width, 0.0), (0.0, inner_level)),
         "apex": ((-length, 0.0), (-width, 0.0), (0.0, height)),
     }
 
@@ -665,8 +714,9 @@ def context(
     arch_c = xy("arch", g["arch_centre"])
     tap_xy = xy("apex", g["tap"]["at"])
     for key, point, want in (
+        ("inner", [west, top_max, inboard], [0.0, 0.0, inner_level]),
         ("seat", [west, 0.0, inboard], [0.0, 0.0, 0.0]),
-        ("arch", [west, 0.0, inboard], [0.0, 0.0, section]),
+        ("arch", [west, 0.0, inboard], [0.0, 0.0, inner_level]),
         ("step", [-west, foot_top, inboard + length], [foot_top, -width, length]),
         ("apex", [west, height, inboard], [0.0, 0.0, height]),
     ):
@@ -704,8 +754,12 @@ def context(
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
     lying_ys = _stations((-section, 0.0), r, face_cap)
+    inner_ys = _stations((-west_level, 0.0), r, face_cap)
+    width_face_ys = _stations((-inner_level, 0.0), r, face_cap)
     seat_ys = _stations((-width, 0.0), r, face_cap)
     _agree(plan, "lying_stepover_mm", _stepover((-section, 0.0), face_cap)[1])
+    _agree(plan, "inner_stepover_mm", _stepover((-west_level, 0.0), face_cap)[1])
+    _agree(plan, "width_stepover_mm", _stepover((-inner_level, 0.0), face_cap)[1])
     _agree(plan, "seat_stepover_mm", _stepover((-width, 0.0), face_cap)[1])
     width_ys = _stations((-width, 0.0), r, step_max)
     blank_x = run((0.0, blank_max))
@@ -728,7 +782,7 @@ def context(
     wall_y = (_r(r + APPROACH_MM), _r(-width - r - APPROACH_MM))
     step_lines = _step_lines(
         foot_levels,
-        section,
+        inner_level,
         ear,
         step_levels,
         width_ys,
@@ -776,16 +830,16 @@ def context(
         o = pass_["offset"]
         for z in pass_["levels"]:
             arch_lines += [
-                f"G0 Z{_r(section + CLEAR_MM):.3f}",
+                f"G0 Z{_r(inner_level + CLEAR_MM):.3f}",
                 f"G0 X{_r(cx + lead):.3f} Y{_r(cy - radius - o):.3f}",
-                f"G0 Z{_r(section + SAFE_MM):.3f}",
+                f"G0 Z{_r(inner_level + SAFE_MM):.3f}",
                 f"G1 Z{z:.3f} F{{feed}}",
                 f"G1 X{_r(cx):.3f} F{{feed}}",
                 f"G2 X{_r(cx - radius - o):.3f} Y{_r(cy):.3f} I0.000 J{_r(radius + o):.3f} F{{feed}}",
                 f"G2 X{_r(cx):.3f} Y{_r(cy + radius + o):.3f} I{_r(radius + o):.3f} J0.000 F{{feed}}",
                 f"G1 X{_r(cx + lead):.3f} F{{feed}}",
             ]
-    arch_lines.append(f"G0 Z{_r(section + CLEAR_MM):.3f}")
+    arch_lines.append(f"G0 Z{_r(inner_level + CLEAR_MM):.3f}")
 
     seat_top = seat_skim
     jobs = [
@@ -800,6 +854,19 @@ def context(
         },
         {
             **em_face,
+            "frame": "inner",
+            "label": "inner face",
+            "stock": stocks["inner"],
+            "ops": [
+                [
+                    "inner_face",
+                    "skim I",
+                    _face([inner_level], section, blank_x, inner_ys),
+                ]
+            ],
+        },
+        {
+            **em_face,
             "frame": "width",
             "label": "east side",
             "stock": stocks["width"],
@@ -807,7 +874,7 @@ def context(
                 [
                     "near_side",
                     "face N to the width",
-                    _face(width_levels, west_level, blank_x, lying_ys),
+                    _face(width_levels, west_level, blank_x, width_face_ys),
                 ]
             ],
         },
@@ -820,7 +887,7 @@ def context(
                 [
                     "seat",
                     "face the seat",
-                    _face([0.0], seat_top, run((0.0, section)), seat_ys),
+                    _face([0.0], seat_top, run((0.0, inner_level)), seat_ys),
                 ]
             ],
         },
@@ -868,9 +935,9 @@ def context(
                     "spot the bore",
                     _spot(
                         bore_xy,
-                        section,
-                        section - spots["bore spot"],
-                        section + CLEAR_MM,
+                        inner_level,
+                        inner_level - spots["bore spot"],
+                        inner_level + CLEAR_MM,
                     ),
                 ]
             ],
@@ -884,7 +951,9 @@ def context(
                 [
                     "bore_drill",
                     "drill the bore D",
-                    _pecked(bore_xy, section, bore_tip, math.inf, section + CLEAR_MM),
+                    _pecked(
+                        bore_xy, inner_level, bore_tip, math.inf, inner_level + CLEAR_MM
+                    ),
                 ]
             ],
         },
@@ -897,7 +966,9 @@ def context(
                 [
                     "bore_open",
                     "open the bore F",
-                    _pecked(bore_xy, section, open_tip, math.inf, section + CLEAR_MM),
+                    _pecked(
+                        bore_xy, inner_level, open_tip, math.inf, inner_level + CLEAR_MM
+                    ),
                 ]
             ],
         },
@@ -978,11 +1049,12 @@ def context(
     lying = (0.0, blank_max)
     keep = {
         "west": jaws(lying_grip, lying, (-section, 0.0)),
-        "width": jaws(lying_grip, lying, (-section, 0.0)),
+        "inner": _jaws_with_rod(lying_grip, lying, west_level, jaw_w, rod_dia),
+        "width": _jaws_with_rod(lying_grip, lying, inner_level, jaw_w, rod_dia),
         "seat": jaws(
-            upright_grip - (blank_min - seat_skim), (0.0, section), (-width, 0.0)
+            upright_grip - (blank_min - seat_skim), (0.0, inner_level), (-width, 0.0)
         )
-        + parallels(-(blank_min - seat_skim), (0.0, section), (-width, 0.0)),
+        + parallels(-(blank_min - seat_skim), (0.0, inner_level), (-width, 0.0)),
         "arch": jaws(lying_grip, (-blank_max, 0.0), (-width, 0.0))
         + parallels(0.0, (-blank_max, 0.0), (-width, 0.0)),
         "step": jaws(lying_grip, lying, (-width, 0.0))
@@ -1024,12 +1096,32 @@ def context(
             ["keep_out", {"radius": radius, "boxes": keep[frame]}],
         ]
 
-    for name, levels, top in (
-        ("ch-fulcrum-keeper-01-far", [west_level], section),
-        ("ch-fulcrum-keeper-02-width", width_levels, west_level),
+    for name, frame, levels, top, y_span, engagement in (
+        (
+            "ch-fulcrum-keeper-01-far",
+            "west",
+            [west_level],
+            section,
+            (-section, 0.0),
+            p["lying_stepover_mm"],
+        ),
+        (
+            "ch-fulcrum-keeper-02-inner",
+            "inner",
+            [inner_level],
+            section,
+            (-west_level, 0.0),
+            p["inner_stepover_mm"],
+        ),
+        (
+            "ch-fulcrum-keeper-03-width",
+            "width",
+            width_levels,
+            west_level,
+            (-inner_level, 0.0),
+            p["width_stepover_mm"],
+        ),
     ):
-        frame = "west" if name == "ch-fulcrum-keeper-01-far" else "width"
-        engagement = p["lying_stepover_mm"]
         expect += [
             [
                 name,
@@ -1042,12 +1134,12 @@ def context(
             *[
                 [name, check, kwargs]
                 for check, kwargs in face_checks(
-                    levels, top, (-section, 0.0), blank_max, frame, engagement
+                    levels, top, y_span, blank_max, frame, engagement
                 )
             ],
         ]
 
-    name = "ch-fulcrum-keeper-03-seat"
+    name = "ch-fulcrum-keeper-04-seat"
     expect += [
         [
             name,
@@ -1070,7 +1162,7 @@ def context(
                     [0.0],
                     seat_top,
                     (-width, 0.0),
-                    section,
+                    inner_level,
                     "seat",
                     p["seat_stepover_mm"],
                 ),
@@ -1083,19 +1175,19 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "ch-fulcrum-keeper-04-crown-bore"
+    name = "ch-fulcrum-keeper-05-crown-bore"
     expect += [
         [
             name,
             "tool_changes",
             {
-                "z_top": section,
+                "z_top": inner_level,
                 "tools": [tn["em-half"], tn["spot"], tn["drill-d"], tn["drill-f"]],
                 "loads_first": True,
             },
         ],
         [name, "spindle", {"rpm": [[em_rpm], [spot_rpm], [drill_rpm], [open_rpm]]}],
-        [name, "pauses", {"z_top": section, "count": 0}],
+        [name, "pauses", {"z_top": inner_level, "count": 0}],
         [name, "depth", {"z_min": _r(open_tip)}],
     ]
     for k, checks in enumerate(
@@ -1107,29 +1199,29 @@ def context(
                     {
                         "elements": elements,
                         "passes": passes,
-                        "z_top": section,
+                        "z_top": inner_level,
                         "cut": "climb",
                         "part": "right",
                     },
                 ],
-                ["rapids_clear", {"z_top": section}],
-                ["air_feed", {"z_top": section}],
+                ["rapids_clear", {"z_top": inner_level}],
+                ["air_feed", {"z_top": inner_level}],
                 ["keep_out", {"radius": r, "boxes": keep["arch"]}],
             ],
             hole_checks(
                 "bore",
                 "arch",
-                section,
-                section - spots["bore spot"],
+                inner_level,
+                inner_level - spots["bore spot"],
                 CENTRE_DRILL["body_mm"] / 2,
             ),
-            hole_checks("bore", "arch", section, bore_tip, dd / 2),
-            hole_checks("bore", "arch", section, open_tip, df / 2),
+            hole_checks("bore", "arch", inner_level, bore_tip, dd / 2),
+            hole_checks("bore", "arch", inner_level, open_tip, df / 2),
         )
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "ch-fulcrum-keeper-05-step"
+    name = "ch-fulcrum-keeper-06-step"
     floor_points = [
         [_r(x), _r(y)]
         for x in (foot_top + 0.1, (foot_top + top_max) / 2, top_max)
@@ -1139,16 +1231,16 @@ def context(
         [
             name,
             "tool_changes",
-            {"z_top": section, "tools": [tn["em-half"]], "loads_first": True},
+            {"z_top": inner_level, "tools": [tn["em-half"]], "loads_first": True},
         ],
         [name, "spindle", {"rpm": [[em_rpm]]}],
-        [name, "pauses", {"z_top": section, "count": 0}],
+        [name, "pauses", {"z_top": inner_level, "count": 0}],
         [name, "depth", {"z_min": _r(ear)}],
         *[
             [name, check, kwargs]
             for check, kwargs in face_checks(
                 [*foot_levels, *step_levels],
-                section,
+                inner_level,
                 (-width, 0.0),
                 top_max - foot_top - r,
                 "step",
@@ -1184,7 +1276,7 @@ def context(
         ],
     ]
 
-    name = "ch-fulcrum-keeper-06-crown"
+    name = "ch-fulcrum-keeper-07-crown"
     expect += [
         [
             name,
@@ -1213,7 +1305,7 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "ch-fulcrum-keeper-07-crown-tap"
+    name = "ch-fulcrum-keeper-08-crown-tap"
     expect += [
         [
             name,

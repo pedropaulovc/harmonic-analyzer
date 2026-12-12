@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 8: the finished keeper; what each check reads from. 1 in = 177.8 px. -->
+  <!-- Setup 9: the finished keeper; what each check reads from. 1 in = 177.8 px. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 8: inspect each keeper</text>
+  <text class="title" x="20" y="20">Setup 9: inspect each keeper</text>
   <path class="part-kept" d="M101.1 360 V183.6 A48.9 48.9 0 0 1 198.9 183.6 V360 Z"/>
   <circle class="holes" cx="150" cy="183.6" r="22.67"/>
   <rect class="part-threads" x="144.7" y="134.7" width="10.6" height="26.2"/>

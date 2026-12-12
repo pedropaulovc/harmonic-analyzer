@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 5. Hand picture at 4.5 px/mm. The part lying I up on the 1-1/2 in parallels (riser_height_mm 38.1), gripped on W (fixed jaw) and E, the seat at X0 on the right, the jaw tops 6.845 mm over the parallels (lying_grip_mm): the jaws grip only waste. Part 19.05 I to O (blank_section_mm), .640 W to E, drawn 1.475 long less the seat skim. Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (parallel_thickness_mm). ch-pivot-bracket-04-arch-bore's first cut: the arch's first rough level, Z 14.486 (arch_rough_level_mm 4.564 down from I), climb (G2) round the centre X -26.924, Y -8.128 at R14.986 (the arch R.320 + arch_finish_stock_mm 0.508 + the cutter's radius); drawn at its left point, X -41.910, fed +Y. The second level (Z 9.922) and the finish pass are not drawn. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). -->
+  <!-- Setup 6. Hand picture at 4.5 px/mm. The part lying I up on the 1-1/2 in parallels (riser_height_mm 38.1), gripped on W (fixed jaw) and E, the seat at X0 on the right, the jaw tops 6.845 mm over the parallels (lying_grip_mm): the jaws grip only waste. Part 18.542 I to O (inboard_level_mm), .640 W to E, drawn 1.475 long less the seat skim. Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (parallel_thickness_mm). ch-pivot-bracket-05-arch-bore's first cut: the arch's first rough level, Z 13.978 (arch_rough_level_mm 4.564 down from I), climb (G2) round the centre X -26.924, Y -8.128 at R14.986 (the arch R.320 + arch_finish_stock_mm 0.508 + the cutter's radius); drawn at its left point, X -41.910, fed +Y. The second level (Z 9.414) and the finish pass are not drawn. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="24">Setup 5, ch-pivot-bracket-04-arch-bore T1 on the arch: from above and from the front (4.5 px/mm)</text>
+  <text class="title" x="20" y="24">Setup 6, ch-pivot-bracket-05-arch-bore T1 on the arch: from above and from the front (4.5 px/mm)</text>
   <rect class="clamp" x="203.67" y="34" width="226.33" height="45"/>
   <rect class="clamp" x="203.67" y="152.15" width="226.33" height="45"/>
   <text class="label-on-clamp" x="316.84" y="49" text-anchor="middle">fixed jaw</text>
@@ -20,14 +20,14 @@
   <text class="label" x="500" y="150">their own pictures</text>
   <rect class="fixture-support" x="203.67" y="353" width="226.33" height="3"/>
   <path class="hidden" d="M203.67 322.2H430"/>
-  <line class="hidden" x1="203.67" y1="303.85" x2="430" y2="303.85"/>
-  <rect class="part-kept" x="233.67" y="267.27" width="166.33" height="85.73"/>
-  <rect class="part-removed" x="233.67" y="267.27" width="45.17" height="20.54"/>
-  <path class="cutter" d="M239.98 280.95L239.98 224.81L235.9 227.81L231.82 224.81L227.73 227.81L223.65 224.81L219.57 227.81L215.49 224.81L211.41 227.81L207.32 224.81L203.24 227.81L199.16 224.81L195.08 227.81L190.99 224.81L186.91 227.81L182.83 224.81L182.83 280.95A28.57 6.86 0 0 0 239.98 280.95Z"/>
+  <line class="hidden" x1="203.67" y1="306.14" x2="430" y2="306.14"/>
+  <rect class="part-kept" x="233.67" y="269.56" width="166.33" height="83.44"/>
+  <rect class="part-removed" x="233.67" y="269.56" width="45.17" height="20.54"/>
+  <path class="cutter" d="M239.98 283.24L239.98 224.81L235.9 227.81L231.82 224.81L227.73 227.81L223.65 224.81L219.57 227.81L215.49 224.81L211.41 227.81L207.32 224.81L203.24 227.81L199.16 224.81L195.08 227.81L190.99 224.81L186.91 227.81L182.83 224.81L182.83 283.24A28.57 6.86 0 0 0 239.98 283.24Z"/>
   <circle class="datum" cx="400" cy="353" r="3.5"/>
   <text class="label" x="20" y="216">From the front (the moving jaw toward you):</text>
   <text class="datum-label" x="410" y="369">Z0 the parallels' top</text>
-  <text class="label" x="434" y="307.85">outboard face's plane (Setup 6)</text>
+  <text class="label" x="434" y="307.85">outboard face's plane (Setup 7)</text>
   <text class="label" x="434" y="336.2">jaw tops: the jaws grip waste only</text>
   <text class="label" x="434" y="271.27">I up; the arch cut {{process.arch_past_mm:in.3dot}} past</text>
   <text class="label" x="434" y="287.27">the outboard plane</text>

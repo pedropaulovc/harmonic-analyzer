@@ -15,10 +15,10 @@
   <line class="dims" x1="60" y1="246.2" x2="60" y2="266.2"/>
   <line class="dims" x1="210" y1="246.2" x2="210" y2="266.2"/>
   <text class="label" x="60" y="286.2">each {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long, a kerf ({{process.kerf_in:.3dot}}) between</text>
-  <text class="label" x="40" y="120">the bar's end, squared or sawn; I marked on one cold-finished long face of each blank</text>
+  <text class="label" x="40" y="120">the bar's end, squared or sawn; blank number marked on one cold-finished long face</text>
   <line class="leader" x1="420" y1="318" x2="300" y2="246"/>
   <circle class="leader-dot" cx="300" cy="246" r="2"/>
   <text class="label" x="424" y="316">the saw's vise (schematic): the bar</text>
   <text class="label" x="424" y="332">flat in it, gripped beside the cut</text>
-  <text class="label" x="40" y="360">Burr off both ends and the four long edges; blank number on I.</text>
+  <text class="label" x="40" y="360">Burr off both ends and the four long edges; blank number on a cold-finished long face.</text>
 </svg>

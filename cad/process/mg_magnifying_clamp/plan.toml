@@ -281,13 +281,17 @@ uses = ["square", "probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels, 1/8 in thick, one against each jaw. The blank upright on them, BOTTOM end up (either end of a fresh blank), gripped on flat A (to the fixed jaw) and its opposite, a corner pointing LEFT and one RIGHT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. Its sawn top stands at most {{cad.blank_length_max_mm:in.2f}} above the parallels ({{process.upright_top_max_mm:in.2f}} once faced), the lower {{process.upright_grip_mm:in.2dot}} of it in the jaws."
+holding = "Two 1 in parallels, 1/8 in thick, one against each jaw. The blank upright on them, BOTTOM end up (either end of a fresh blank), gripped on flat A (to the fixed jaw) and its opposite, a corner pointing LEFT and one RIGHT, centred on the jaws. Rest the blank lightly on the parallels, snug the vise, and plumb its LEFT corner with the combination square before tightening (do not hammer the sawn end flat onto the parallels). Its sawn top stands at most {{cad.blank_length_max_mm:in.2f}} above the parallels ({{process.upright_top_max_mm:in.2f}} once faced), the lower {{process.upright_grip_mm:in.2dot}} of it in the jaws."
 zero = { offset = "`G54`", x = "the hex axis", y = "the hex axis; +Y toward the fixed jaw", z = "the faced bottom end" }
 datum = "Programs mg-magnifying-clamp-01-bottom and mg-magnifying-clamp-02-rod-tap."
 diagram = { file = "diagrams/bottom.svg", alt = "Looking along the jaws, to scale: the blank upright on two parallels in the vise, bottom end up as sawn; the 1/2 in end mill on the first of its two passes faces it, the skim hatched." }
 envelope = { x_span_mm = ["{{cad.ac_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.af_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.rod_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.af_mm}}", along_jaws_mm = "{{cad.ac_mm}}", part_height_mm = "{{cad.blank_length_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_centred_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.blank_length_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { diameter = "{{cad.af_mm}}" }, vise_left = "other" }
+
+[[setups.operations]]
+instruction = "Vise snug (not tight), blank resting on the parallels. Stand the combination square's head on the jaw tops LEFT of the blank, blade against its LEFT corner; tap the top until no light shows along the corner, tighten, re-check, and remove the square."
+diagram = { file = "diagrams/square-check.svg", alt = "From the operator's side: the hex blank standing upright on the 1 in parallels in the vise, sawn bottom end up; the combination square standing on the jaw tops to the left with its blade flush against the blank's left vertical corner to plumb it before tightening." }
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the two corners; Y0 the hex axis, half the across-flats reading from the fixed jaw."

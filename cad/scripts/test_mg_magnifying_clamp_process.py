@@ -170,3 +170,15 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, old, new)
     _post(seeded, tmp_path)
     assert {finding.check for finding in _findings(seeded, tmp_path)} >= {check}
+
+
+def test_bottom_setup_plumbs_sawn_blank_without_pinning_parallels() -> None:
+    bottom_setup = PLAN["setups"][1]
+    assert "both parallels pinned" not in bottom_setup["holding"].lower()
+    assert "square" in bottom_setup["uses"]
+    plumb_op = bottom_setup["operations"][0]
+    assert "combination square" in plumb_op["instruction"].lower()
+    assert "left corner" in plumb_op["instruction"].lower()
+    assert plumb_op["diagram"]["file"] == "diagrams/square-check.svg"
+    svg = _process_plans.plan_path(STEM).parent / "diagrams" / "square-check.svg"
+    assert svg.is_file()

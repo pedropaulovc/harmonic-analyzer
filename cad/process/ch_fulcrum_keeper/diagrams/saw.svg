@@ -17,6 +17,6 @@
   <line class="dims" x1="60" y1="246.2" x2="60" y2="266.2"/>
   <line class="dims" x1="197.2" y1="246.2" x2="197.2" y2="266.2"/>
   <text class="label" x="60" y="286.2">each about {{process.blank_length_nominal_in:.2f}} long (at least {{process.blank_length_min_in:.2f}}, at most {{process.blank_length_max_in:.2f}}), a kerf ({{process.kerf_in:.3dot}}) between</text>
-  <text class="label" x="40" y="120">the bar's end, squared or sawn; I marked on one cold-finished long face of each blank</text>
-  <text class="label" x="40" y="360">Burr off both ends and the four long edges; blank number on I.</text>
+  <text class="label" x="40" y="120">the bar's end, squared or sawn; blank number marked on one cold-finished long face</text>
+  <text class="label" x="40" y="360">Burr off both ends and the four long edges; blank number on a cold-finished long face.</text>
 </svg>

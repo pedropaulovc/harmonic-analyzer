@@ -19,22 +19,31 @@ file's retract.
 Route (the agent's for speed, owner rulings 2026-11-21; plan text in
 ``plan.toml``): one 3/4 in square 1018 blank 1.45-1.50 long per run, the
 bar's length along the bracket's height. Lying on the 1-1/2 in parallels
-(fixtures.parallels-lms-1232): ch-pivot-bracket-01-west skims the west side W, ch-pivot-bracket-02-width (W down) faces the east side to the
-width. Upright on the 1 in parallels: ch-pivot-bracket-03-seat faces the seat, spots and drills
-the #15 hold-down hole from it into the waste above the foot. Lying, the
-inboard face I up: ch-pivot-bracket-04-arch-bore profiles the arch through the ear and spots, drills
-(D) and opens (F) the bore through it, both into the waste the step removes; the jaws
-grip only that waste. Lying, I down: ch-pivot-bracket-05-step faces the foot end to the length
-and mills the step to the ear, opening the bore and the hold-down hole.
-Upright on the seat: ch-pivot-bracket-06-apex spots and drills #43 through the apex into the
-bore; ch-pivot-bracket-07-apex-tap is the hand-tap stop.
+(fixtures.parallels-lms-1232): ch-pivot-bracket-01-west skims the west side W;
+with machined W against the fixed jaw and the 1/8 in vise rod on a third
+1-1/2 in parallel against the moving jaw, ch-pivot-bracket-02-inboard skims
+the inboard face I square to W; with W down on the two inner parallels,
+machined I against the fixed jaw and the vise rod on the raw opposite face,
+ch-pivot-bracket-03-width faces the east side E to the width parallel to W
+and square to I. Upright on the 1 in parallels gripped on machined W and E
+with machined I plumbed against a 1-2-3 block: ch-pivot-bracket-04-seat faces
+the seat, spots and drills the #15 hold-down hole from it into the waste above
+the foot. Lying, machined I up: ch-pivot-bracket-05-arch-bore profiles the
+arch through the ear and spots, drills (D) and opens (F) the bore through it,
+both into the waste the step removes; the jaws grip only that waste. Lying,
+machined I down: ch-pivot-bracket-06-step faces the foot end to the length and
+mills the step to the ear, opening the bore and the hold-down hole. Upright on
+the seat: ch-pivot-bracket-07-apex spots and drills #43 through the apex into
+the bore; ch-pivot-bracket-08-apex-tap is the hand-tap stop.
 
 Work frames (G54), each set in its setup:
-- ch-pivot-bracket-01-west to ch-pivot-bracket-02-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the parallels.
-- ch-pivot-bracket-03-seat: X0 I, Y0 the fixed jaw (W), Z0 the faced seat.
-- ch-pivot-bracket-04-arch-bore: X0 the seat (the right end, the part to -X), Y0 W, Z0 the parallels.
-- ch-pivot-bracket-05-step: X0 the seat (the left end), Y0 W, Z0 the parallels (I).
-- ch-pivot-bracket-06-apex to ch-pivot-bracket-07-apex-tap: X0 I (the right side, the part to -X), Y0 W, Z0 the
+- ch-pivot-bracket-01-west: X0 the blank's left end, Y0 the fixed jaw, Z0 the parallels.
+- ch-pivot-bracket-02-inboard: X0 the blank's left end, Y0 the fixed jaw (W), Z0 the parallels.
+- ch-pivot-bracket-03-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the parallels (W).
+- ch-pivot-bracket-04-seat: X0 I, Y0 the fixed jaw (W), Z0 the faced seat.
+- ch-pivot-bracket-05-arch-bore: X0 the seat (the right end, the part to -X), Y0 W, Z0 the parallels.
+- ch-pivot-bracket-06-step: X0 the seat (the left end), Y0 W, Z0 the parallels (I).
+- ch-pivot-bracket-07-apex to ch-pivot-bracket-08-apex-tap: X0 I (the right side, the part to -X), Y0 W, Z0 the
   parallels (the seat).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -63,15 +72,16 @@ COMMENT = "MHA-CH-08 pivot bracket"
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ch-pivot-bracket-01-west", ("west_side",)),
-    ("ch-pivot-bracket-02-width", ("east_side",)),
-    ("ch-pivot-bracket-03-seat", (("seat",), ("hold_spot",), ("hold_drill",))),
+    ("ch-pivot-bracket-02-inboard", ("inboard_face",)),
+    ("ch-pivot-bracket-03-width", ("east_side",)),
+    ("ch-pivot-bracket-04-seat", (("seat",), ("hold_spot",), ("hold_drill",))),
     (
-        "ch-pivot-bracket-04-arch-bore",
+        "ch-pivot-bracket-05-arch-bore",
         (("arch",), ("bore_spot",), ("bore_drill",), ("bore_open",)),
     ),
-    ("ch-pivot-bracket-05-step", ("step",)),
-    ("ch-pivot-bracket-06-apex", (("apex_spot",), ("apex_drill",))),
-    ("ch-pivot-bracket-07-apex-tap", ("apex_tap",)),
+    ("ch-pivot-bracket-06-step", ("step",)),
+    ("ch-pivot-bracket-07-apex", (("apex_spot",), ("apex_drill",))),
+    ("ch-pivot-bracket-08-apex-tap", ("apex_tap",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and the tap file before its retract
@@ -349,6 +359,30 @@ def _face(
     return lines + [f"G0 Z{clear:.3f}"]
 
 
+def _jaws_with_rod(
+    z_top: float,
+    x: tuple[float, float],
+    across: float,
+    jaw_w: float,
+    rod_dia: float,
+) -> list[dict[str, Any]]:
+    """Vise jaws and the 1/8 in vise rod lying on a third 1-1/2 in parallel
+    against the moving jaw: fixed jaw at Y = 0, vise rod at Y = [-across -
+    rod_dia, -across] up to Z = rod_dia, moving jaw pushed out by rod_dia."""
+    mid = (x[0] + x[1]) / 2
+    span = (mid - jaw_w / 2, mid + jaw_w / 2)
+    return [
+        _box(
+            "moving jaw",
+            span,
+            (-across - rod_dia - JAW_DEPTH_MM, -across - rod_dia),
+            z_top,
+        ),
+        _box("vise rod", span, (-across - rod_dia, -across), rod_dia),
+        _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
+    ]
+
+
 def _geometry(features: dict[str, Any]) -> dict[str, Any]:
     """The bracket's sizes and holes from the export, each checked against
     the frame the recipe assumes: the sides W and E along X centred on the
@@ -454,7 +488,11 @@ def context(
     blank_min, blank_max = p["blank_length_min_in"] * IN, p["blank_length_max_in"] * IN
     _agree(plan, "blank_length_min_mm", blank_min)
     _agree(plan, "blank_length_max_mm", blank_max)
-    seat_skim, west_skim = p["seat_skim_mm"], p["west_skim_mm"]
+    seat_skim, west_skim, inboard_skim = (
+        p["seat_skim_mm"],
+        p["west_skim_mm"],
+        p["inboard_skim_mm"],
+    )
     top_max = blank_max - seat_skim
     _agree(plan, "upright_top_max_mm", top_max)
     if blank_min - seat_skim <= height:
@@ -462,7 +500,10 @@ def context(
             f"the shortest blank less the seat skim, {blank_min - seat_skim:.3f}, is not over the height {height:.3f}"
         )
     west_level = section - west_skim
-    if west_level <= width or section <= length:
+    inboard_level = section - inboard_skim
+    _agree(plan, "west_level_mm", west_level)
+    _agree(plan, "inboard_level_mm", inboard_level)
+    if west_level <= width or inboard_level <= length:
         raise ValueError(
             "the section leaves nothing to face to the width or the length"
         )
@@ -486,17 +527,18 @@ def context(
             f"#43 Ø{d43} is not the 4-40 tap's drill in the band {tap_band}"
         )
 
-    # The faces W, E and the seat run the measured face setting; the arch
-    # and ch-pivot-bracket-05-step (the foot end, the step and its full-depth wall pass, one
-    # operation) stay on the chart's: the arch's finish and the wall pass
-    # cut deeper than any measured pass. Each face cut declares its true
+    # The faces W, I, E and the seat run the face setting; the arch and
+    # ch-pivot-bracket-06-step (the foot end, the step and its full-depth wall
+    # pass, one operation) stay on the chart's: the arch's finish and the wall
+    # pass cut deeper than any measured pass. Each face cut declares its true
     # stepover, the most any of its passes engages (posted: face_passes),
     # and its true depth.
     face_cap = p["face_stepover_max_mm"]
     step_max = p["step_stepover_max_mm"]
     face_cuts = {
         "west side": "lying_stepover_mm",
-        "width": "lying_stepover_mm",
+        "inboard face": "inboard_stepover_mm",
+        "width": "width_stepover_mm",
         "seat": "seat_stepover_mm",
     }
     chart_cuts = ("foot end", "step", "arch rough", "arch finish", "step wall")
@@ -524,26 +566,35 @@ def context(
     level_max = p["face_step_max_mm"]
     width_levels = _levels(west_level, width, level_max)
     _agree(plan, "width_level_mm", (west_level - width) / len(width_levels))
+    foot_level = inboard_level - length
+    _agree(plan, "foot_level_mm", foot_level)
+    if (
+        west_skim > level_max + 1e-9
+        or inboard_skim > level_max + 1e-9
+        or foot_level > level_max + 1e-9
+    ):
+        raise ValueError("the W/I skim or the foot end's facing is over one level")
+    step_levels = _levels(length, ear, level_max)
+    _agree(plan, "step_level_mm", (length - ear) / len(step_levels))
     for name, doc in (
         ("west side", west_skim),
+        ("inboard face", inboard_skim),
         ("seat", seat_skim),
         ("width", p["width_level_mm"]),
-        ("foot end", level_max),
+        ("foot end", p["foot_level_mm"]),
         ("step", p["step_level_mm"]),
     ):
         if not math.isclose(_cut(plan, name, "axial_doc_mm"), doc, abs_tol=1e-6):
             raise ValueError(f"'{name}' axial_doc_mm is not its skim or level")
-    if west_skim > level_max + 1e-9 or section - length > level_max + 1e-9:
-        raise ValueError("the W skim or the foot end's facing is over one level")
-    step_levels = _levels(length, ear, level_max)
-    _agree(plan, "step_level_mm", (length - ear) / len(step_levels))
 
     # Arch: rough levels finish_stock off the radius, then the full-depth
     # finish on it; through the ear and arch_past_mm into the waste.
     stock_a = p["arch_finish_stock_mm"]
     arch_depth = ear + p["arch_past_mm"]
     _agree(plan, "arch_depth_mm", arch_depth)
-    rough_levels = _levels(section, section - arch_depth, p["arch_rough_level_mm"])
+    rough_levels = _levels(
+        inboard_level, inboard_level - arch_depth, p["arch_rough_level_mm"]
+    )
     _agree(plan, "arch_rough_level_mm", arch_depth / len(rough_levels))
     corner = math.hypot(width / 2, top_max - g["arch_centre"][1])
     rough_woc = corner - radius - stock_a
@@ -597,13 +648,13 @@ def context(
     _agree(plan, "hold_tip_height_mm", blank_min - seat_skim + hold_tip)
     # Bore: from I down through the ear; the D's and the F's full diameters
     # bore_drill_past_mm past the outboard face's plane.
-    out_z = section - ear
+    out_z = inboard_level - ear
     bore_full = out_z - p["bore_drill_past_mm"]
     bore_tip = bore_full - _point(dd)
     open_tip = bore_full - _point(df)
     _agree(plan, "bore_tip_height_mm", bore_tip)
     _agree(plan, "bore_open_tip_height_mm", open_tip)
-    arch_bottom = section - arch_depth
+    arch_bottom = inboard_level - arch_depth
     # Apex: the #43 full diameter apex_drill_past_mm past the bore's wall
     # where the drill's edge meets it; the tap's lead past the wall at the
     # thread's major diameter and short of the far wall.
@@ -637,6 +688,11 @@ def context(
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
+    rod_dia = p["vise_rod_dia_mm"]
+    if not 0 < rod_dia < lying_grip:
+        raise ValueError(
+            f"vise rod Ø{rod_dia:.3f} does not sit inside the {lying_grip:.3f} lying grip"
+        )
     if arch_bottom <= lying_grip or ear <= lying_grip:
         raise ValueError("the arch or the step's floor reaches the jaw tops")
     # The Haas 03-0060 sits in the Weldon holder at its fixed stick-out
@@ -645,10 +701,11 @@ def context(
     projection = p["half_mill_projection_mm"]
     for what, top, deepest in (
         ("ch-pivot-bracket-01-west", section, west_level),
-        ("ch-pivot-bracket-02-width", west_level, width),
-        ("ch-pivot-bracket-03-seat", seat_skim, 0.0),
-        ("ch-pivot-bracket-04-arch-bore", section, arch_bottom),
-        ("ch-pivot-bracket-05-step", section, ear),
+        ("ch-pivot-bracket-02-inboard", section, inboard_level),
+        ("ch-pivot-bracket-03-width", west_level, width),
+        ("ch-pivot-bracket-04-seat", seat_skim, 0.0),
+        ("ch-pivot-bracket-05-arch-bore", inboard_level, arch_bottom),
+        ("ch-pivot-bracket-06-step", inboard_level, ear),
     ):
         if deepest + projection < top + CLEAR_MM:
             raise ValueError(
@@ -659,7 +716,7 @@ def context(
     jaw_w = p["vise_jaw_width_mm"]
     for key, along in (
         ("vise_lying_inset_mm", blank_max),
-        ("vise_upright_inset_mm", section),
+        ("vise_upright_inset_mm", inboard_level),
         ("vise_seat_inset_mm", length),
     ):
         _agree(plan, key, -(jaw_w - along) / 2)
@@ -687,12 +744,14 @@ def context(
         raise ValueError(f"plan tools lack {missing}")
 
     # Frames (model point p -> axes · (p - origin)). Raw faces: W's skim
-    # beyond W, E the rest of the section; I is the bar's face, its opposite
-    # a section away; the seat's skim below Y0.
+    # beyond W, E the rest of the section; I's skim beyond I, foot raw face the
+    # rest of the section; the seat's skim below Y0.
     raw_east = west - west_skim + section
-    raw_foot = inboard + section
+    raw_inboard = inboard - inboard_skim
+    raw_foot = raw_inboard + section
     frames = {
-        "west": _frame([raw_east, -seat_skim, inboard], [0, 0, -1], [-1, 0, 0]),
+        "west": _frame([raw_east, -seat_skim, raw_inboard], [0, 0, -1], [-1, 0, 0]),
+        "inboard": _frame([west, top_max, raw_foot], [-1, 0, 0], [0, 0, -1]),
         "width": _frame([west, top_max, inboard], [0, 0, -1], [1, 0, 0]),
         "seat": _frame([west, 0.0, inboard], [-1, 0, 0], [0, -1, 0]),
         "arch": _frame([west, 0.0, raw_foot], [-1, 0, 0], [0, 0, -1]),
@@ -701,10 +760,11 @@ def context(
     }
     stocks = {
         "west": ((0.0, blank_max), (-section, 0.0), (0.0, section)),
-        "width": ((0.0, blank_max), (-section, 0.0), (0.0, west_level)),
-        "seat": ((0.0, section), (-width, 0.0), (-top_max, seat_skim)),
-        "arch": ((-top_max, 0.0), (-width, 0.0), (0.0, section)),
-        "step": ((0.0, top_max), (-width, 0.0), (0.0, section)),
+        "inboard": ((0.0, blank_max), (-west_level, 0.0), (0.0, section)),
+        "width": ((0.0, blank_max), (-inboard_level, 0.0), (0.0, west_level)),
+        "seat": ((0.0, inboard_level), (-width, 0.0), (-top_max, seat_skim)),
+        "arch": ((-top_max, 0.0), (-width, 0.0), (0.0, inboard_level)),
+        "step": ((0.0, top_max), (-width, 0.0), (0.0, inboard_level)),
         "apex": ((-length, 0.0), (-width, 0.0), (0.0, height)),
     }
 
@@ -718,8 +778,9 @@ def context(
     tap_xy = xy("apex", g["tap"]["at"])
     # Each frame puts the part where its stock says.
     for key, point, want in (
+        ("inboard", [west, top_max, inboard], [0.0, 0.0, inboard_level]),
         ("seat", [west, 0.0, inboard], [0.0, 0.0, 0.0]),
-        ("arch", [west, 0.0, inboard], [0.0, 0.0, section]),
+        ("arch", [west, 0.0, inboard], [0.0, 0.0, inboard_level]),
         ("step", [-west, foot_top, inboard + length], [foot_top, -width, length]),
         ("apex", [west, height, inboard], [0.0, 0.0, height]),
     ):
@@ -751,11 +812,15 @@ def context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    # The faces at the measured cap; ch-pivot-bracket-05-step's foot end and step at their own
-    # (unchanged, chart) stepover.
+    # The faces at the cap; ch-pivot-bracket-06-step's foot end and step at
+    # their own (unchanged, chart) stepover.
     lying_ys = _stations((-section, 0.0), r, face_cap)
+    inboard_ys = _stations((-west_level, 0.0), r, face_cap)
+    width_face_ys = _stations((-inboard_level, 0.0), r, face_cap)
     seat_ys = _stations((-width, 0.0), r, face_cap)
     _agree(plan, "lying_stepover_mm", _stepover((-section, 0.0), face_cap)[1])
+    _agree(plan, "inboard_stepover_mm", _stepover((-west_level, 0.0), face_cap)[1])
+    _agree(plan, "width_stepover_mm", _stepover((-inboard_level, 0.0), face_cap)[1])
     _agree(plan, "seat_stepover_mm", _stepover((-width, 0.0), face_cap)[1])
     width_ys = _stations((-width, 0.0), r, step_max)
     blank_x = run((0.0, blank_max))
@@ -784,7 +849,16 @@ def context(
             raise ValueError(f"'{name}' depth or width is not the recipe's")
     wall_y = (_r(r + APPROACH_MM), _r(-width - r - APPROACH_MM))
     step_lines = _step_lines(
-        length, section, ear, step_levels, width_ys, step_ys, r, far_x, wall_x, wall_y
+        length,
+        inboard_level,
+        ear,
+        step_levels,
+        width_ys,
+        step_ys,
+        r,
+        far_x,
+        wall_x,
+        wall_y,
     )
 
     # Arch outline (machine XY of the arch frame, climb: round the outside
@@ -827,16 +901,16 @@ def context(
         o = pass_["offset"]
         for z in pass_["levels"]:
             arch_lines += [
-                f"G0 Z{_r(section + CLEAR_MM):.3f}",
+                f"G0 Z{_r(inboard_level + CLEAR_MM):.3f}",
                 f"G0 X{_r(cx + lead):.3f} Y{_r(cy - radius - o):.3f}",
-                f"G0 Z{_r(section + SAFE_MM):.3f}",
+                f"G0 Z{_r(inboard_level + SAFE_MM):.3f}",
                 f"G1 Z{z:.3f} F{{feed}}",
                 f"G1 X{_r(cx):.3f} F{{feed}}",
                 f"G2 X{_r(cx - radius - o):.3f} Y{_r(cy):.3f} I0.000 J{_r(radius + o):.3f} F{{feed}}",
                 f"G2 X{_r(cx):.3f} Y{_r(cy + radius + o):.3f} I{_r(radius + o):.3f} J0.000 F{{feed}}",
                 f"G1 X{_r(cx + lead):.3f} F{{feed}}",
             ]
-    arch_lines.append(f"G0 Z{_r(section + CLEAR_MM):.3f}")
+    arch_lines.append(f"G0 Z{_r(inboard_level + CLEAR_MM):.3f}")
 
     seat_top = seat_skim
     jobs = [
@@ -851,6 +925,19 @@ def context(
         },
         {
             **em_face,
+            "frame": "inboard",
+            "label": "inboard face",
+            "stock": stocks["inboard"],
+            "ops": [
+                [
+                    "inboard_face",
+                    "skim I",
+                    _face([inboard_level], section, blank_x, inboard_ys),
+                ]
+            ],
+        },
+        {
+            **em_face,
             "frame": "width",
             "label": "east side",
             "stock": stocks["width"],
@@ -858,7 +945,7 @@ def context(
                 [
                     "east_side",
                     "face E to the width",
-                    _face(width_levels, west_level, blank_x, lying_ys),
+                    _face(width_levels, west_level, blank_x, width_face_ys),
                 ]
             ],
         },
@@ -871,7 +958,7 @@ def context(
                 [
                     "seat",
                     "face the seat",
-                    _face([0.0], seat_top, run((0.0, section)), seat_ys),
+                    _face([0.0], seat_top, run((0.0, inboard_level)), seat_ys),
                 ]
             ],
         },
@@ -919,9 +1006,9 @@ def context(
                     "spot the bore",
                     _spot(
                         bore_xy,
-                        section,
-                        section - spots["bore spot"],
-                        section + CLEAR_MM,
+                        inboard_level,
+                        inboard_level - spots["bore spot"],
+                        inboard_level + CLEAR_MM,
                     ),
                 ]
             ],
@@ -935,7 +1022,13 @@ def context(
                 [
                     "bore_drill",
                     "drill the bore D",
-                    _pecked(bore_xy, section, bore_tip, math.inf, section + CLEAR_MM),
+                    _pecked(
+                        bore_xy,
+                        inboard_level,
+                        bore_tip,
+                        math.inf,
+                        inboard_level + CLEAR_MM,
+                    ),
                 ]
             ],
         },
@@ -948,7 +1041,13 @@ def context(
                 [
                     "bore_open",
                     "open the bore with the F drill",
-                    _pecked(bore_xy, section, open_tip, math.inf, section + CLEAR_MM),
+                    _pecked(
+                        bore_xy,
+                        inboard_level,
+                        open_tip,
+                        math.inf,
+                        inboard_level + CLEAR_MM,
+                    ),
                 ]
             ],
         },
@@ -1032,11 +1131,12 @@ def context(
     lying = (0.0, blank_max)
     keep = {
         "west": jaws(lying_grip, lying, (-section, 0.0)),
-        "width": jaws(lying_grip, lying, (-section, 0.0)),
+        "inboard": _jaws_with_rod(lying_grip, lying, west_level, jaw_w, rod_dia),
+        "width": _jaws_with_rod(lying_grip, lying, inboard_level, jaw_w, rod_dia),
         "seat": jaws(
-            upright_grip - (blank_min - seat_skim), (0.0, section), (-width, 0.0)
+            upright_grip - (blank_min - seat_skim), (0.0, inboard_level), (-width, 0.0)
         )
-        + parallels(-(blank_min - seat_skim), (0.0, section), (-width, 0.0)),
+        + parallels(-(blank_min - seat_skim), (0.0, inboard_level), (-width, 0.0)),
         "arch": jaws(lying_grip, (-blank_max, 0.0), (-width, 0.0))
         + parallels(0.0, (-blank_max, 0.0), (-width, 0.0)),
         "step": jaws(lying_grip, lying, (-width, 0.0))
@@ -1078,12 +1178,32 @@ def context(
             ["keep_out", {"radius": radius, "boxes": keep[frame]}],
         ]
 
-    for name, levels, top in (
-        ("ch-pivot-bracket-01-west", [west_level], section),
-        ("ch-pivot-bracket-02-width", width_levels, west_level),
+    for name, frame, levels, top, y_span, engagement in (
+        (
+            "ch-pivot-bracket-01-west",
+            "west",
+            [west_level],
+            section,
+            (-section, 0.0),
+            p["lying_stepover_mm"],
+        ),
+        (
+            "ch-pivot-bracket-02-inboard",
+            "inboard",
+            [inboard_level],
+            section,
+            (-west_level, 0.0),
+            p["inboard_stepover_mm"],
+        ),
+        (
+            "ch-pivot-bracket-03-width",
+            "width",
+            width_levels,
+            west_level,
+            (-inboard_level, 0.0),
+            p["width_stepover_mm"],
+        ),
     ):
-        frame = "west" if name == "ch-pivot-bracket-01-west" else "width"
-        engagement = p["lying_stepover_mm"]
         expect += [
             [
                 name,
@@ -1096,12 +1216,12 @@ def context(
             *[
                 [name, check, kwargs]
                 for check, kwargs in face_checks(
-                    levels, top, (-section, 0.0), blank_max, frame, engagement
+                    levels, top, y_span, blank_max, frame, engagement
                 )
             ],
         ]
 
-    name = "ch-pivot-bracket-03-seat"
+    name = "ch-pivot-bracket-04-seat"
     expect += [
         [
             name,
@@ -1124,7 +1244,7 @@ def context(
                     [0.0],
                     seat_top,
                     (-width, 0.0),
-                    section,
+                    inboard_level,
                     "seat",
                     p["seat_stepover_mm"],
                 ),
@@ -1137,19 +1257,19 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "ch-pivot-bracket-04-arch-bore"
+    name = "ch-pivot-bracket-05-arch-bore"
     expect += [
         [
             name,
             "tool_changes",
             {
-                "z_top": section,
+                "z_top": inboard_level,
                 "tools": [tn["em-half"], tn["spot"], tn["drill-d"], tn["drill-f"]],
                 "loads_first": True,
             },
         ],
         [name, "spindle", {"rpm": [[em_rpm], [spot_rpm], [drill_rpm], [open_rpm]]}],
-        [name, "pauses", {"z_top": section, "count": 0}],
+        [name, "pauses", {"z_top": inboard_level, "count": 0}],
         [name, "depth", {"z_min": _r(min(bore_tip, open_tip))}],
     ]
     for k, checks in enumerate(
@@ -1161,31 +1281,31 @@ def context(
                     {
                         "elements": elements,
                         "passes": passes,
-                        "z_top": section,
+                        "z_top": inboard_level,
                         # Clockwise round the arch, the part on the right:
                         # climb, as the module docstring says (ball screws).
                         "cut": "climb",
                         "part": "right",
                     },
                 ],
-                ["rapids_clear", {"z_top": section}],
-                ["air_feed", {"z_top": section}],
+                ["rapids_clear", {"z_top": inboard_level}],
+                ["air_feed", {"z_top": inboard_level}],
                 ["keep_out", {"radius": r, "boxes": keep["arch"]}],
             ],
             hole_checks(
                 "bore",
                 "arch",
-                section,
-                section - spots["bore spot"],
+                inboard_level,
+                inboard_level - spots["bore spot"],
                 CENTRE_DRILL["body_mm"] / 2,
             ),
-            hole_checks("bore", "arch", section, bore_tip, dd / 2),
-            hole_checks("bore", "arch", section, open_tip, df / 2),
+            hole_checks("bore", "arch", inboard_level, bore_tip, dd / 2),
+            hole_checks("bore", "arch", inboard_level, open_tip, df / 2),
         )
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "ch-pivot-bracket-05-step"
+    name = "ch-pivot-bracket-06-step"
     floor_points = [
         [_r(x), _r(y)]
         for x in (foot_top + 0.1, (foot_top + top_max) / 2, top_max)
@@ -1195,16 +1315,16 @@ def context(
         [
             name,
             "tool_changes",
-            {"z_top": section, "tools": [tn["em-half"]], "loads_first": True},
+            {"z_top": inboard_level, "tools": [tn["em-half"]], "loads_first": True},
         ],
         [name, "spindle", {"rpm": [[em_rpm]]}],
-        [name, "pauses", {"z_top": section, "count": 0}],
+        [name, "pauses", {"z_top": inboard_level, "count": 0}],
         [name, "depth", {"z_min": _r(ear)}],
         *[
             [name, check, kwargs]
             for check, kwargs in face_checks(
                 [length, *step_levels],
-                section,
+                inboard_level,
                 (-width, 0.0),
                 top_max - foot_top - r,
                 "step",
@@ -1242,7 +1362,7 @@ def context(
         ],
     ]
 
-    name = "ch-pivot-bracket-06-apex"
+    name = "ch-pivot-bracket-07-apex"
     expect += [
         [
             name,
@@ -1271,7 +1391,7 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "ch-pivot-bracket-07-apex-tap"
+    name = "ch-pivot-bracket-08-apex-tap"
     expect += [
         [
             name,
@@ -1316,13 +1436,13 @@ def _step_lines(
     wall_x: float,
     wall_y: tuple[float, float],
 ) -> list[str]:
-    """ch-pivot-bracket-05-step: the foot end faced at ``length`` across the whole part (X passes
+    """ch-pivot-bracket-06-step: the foot end faced at ``length`` across the whole part (X passes
     from beside the seat at the facing stations ``ys``), then the step's
     ``levels``, each in X passes at ``step_ys`` from beside the far end to the
     wall station and back, then one full-depth wall pass from beside W along
     -Y (climb: the wall on the cutter's right) to beside E. Every plunge and
     level change is beside the part; the moves between them are G0 above the
-    raw stock top ``section``."""
+    stock top ``section``."""
     foot = _face([length], section, (-radius - APPROACH_MM, far_x), ys)
     step = _face(levels, section, (far_x, wall_x), step_ys)
     clear = _r(section + CLEAR_MM)

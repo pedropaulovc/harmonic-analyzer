@@ -102,9 +102,9 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         for program, check, kwargs in ctx["expect"]
         if check == "holes"
     }
-    assert centres["ch-fulcrum-keeper-03-seat@2"] == [[11.938, -6.985]]
-    assert centres["ch-fulcrum-keeper-04-crown-bore@3"] == [[-25.2, -6.985]]
-    assert centres["ch-fulcrum-keeper-06-crown@1"] == [[-4.064, -6.985]]
+    assert centres["ch-fulcrum-keeper-04-seat@2"] == [[11.938, -6.985]]
+    assert centres["ch-fulcrum-keeper-05-crown-bore@3"] == [[-25.2, -6.985]]
+    assert centres["ch-fulcrum-keeper-07-crown@1"] == [[-4.064, -6.985]]
     stop = ctx["manual"]["crown_tap"]
     assert stop["tool"] == 7 and stop["at"] == [-4.064, -6.985]
     assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"
@@ -187,6 +187,9 @@ def test_build_matches_freecad_cam_runtime_signatures(ctx) -> None:
     [
         ("upright_top_max_mm", 35.0, "upright_top_max_mm"),
         ("blank_length_min_in", 1.27, "blank_length_min_mm"),
+        ("west_level_mm", 18.0, "west_level_mm"),
+        ("inner_level_mm", 19.0, "inner_level_mm"),
+        ("foot_level_mm", 1.2, "foot_level_mm"),
         ("hold_tip_height_mm", 24.0, "hold_tip_height_mm"),
         ("bore_drill_past_mm", 1.0, "bore_tip_height_mm"),
         ("apex_drill_past_mm", 0.0, "apex_tip_height_mm"),
@@ -195,7 +198,10 @@ def test_build_matches_freecad_cam_runtime_signatures(ctx) -> None:
         ("step_level_mm", 1.27, "step_level_mm"),
         ("wall_finish_woc_mm", 0.2, "wall_finish_woc_mm"),
         ("lying_stepover_mm", 3.4, "lying_stepover_mm"),
+        ("inner_stepover_mm", 3.4, "inner_stepover_mm"),
+        ("width_stepover_mm", 3.4, "width_stepover_mm"),
         ("seat_stepover_mm", 3.4, "seat_stepover_mm"),
+        ("vise_rod_dia_mm", 8.0, "vise rod"),
         ("half_mill_projection_mm", 10.0, "holder's face"),
         ("hold_spot_dia_mm", 2.6, "not under its drill"),
         ("apex_spot_dia_mm", 1.6, "under its drill"),
@@ -314,3 +320,38 @@ def test_the_wall_pass_meets_only_its_declared_scallops_climb(
     _post(seeded, tmp_path)
     found = [f for f in _findings(seeded, tmp_path) if f.check == "engagement"]
     assert any(detail in f.detail for f in found), found
+
+
+def test_squaring_sequence_uses_vise_rod_and_plumbs_seat_setup(ctx) -> None:
+    setups = PLAN["setups"]
+    # Setup 3 (inner face I) and Setup 4 (width N) use the 1/8 in vise rod
+    # against the moving jaw with a machined face flat on the fixed jaw.
+    for index in (2, 3):
+        vh = setups[index]["vise_hold"]
+        assert vh["fixed_jaw_face"] == "machined"
+        assert vh["moving_jaw_face"] == "as_bought"
+        assert vh["moving_jaw_contact"] == "rod"
+    keepout_names = {
+        program: {box["name"] for box in kwargs["boxes"]}
+        for program, check, kwargs in ctx["expect"]
+        if check == "keep_out"
+    }
+    for program in ("ch-fulcrum-keeper-02-inner", "ch-fulcrum-keeper-03-width"):
+        assert "vise rod" in keepout_names[program]
+
+    # Setup 5 (seat) rests on a sawn end: never pins both parallels, plumbs
+    # machined I against the 1-2-3 block with the .0015 feeler leaf first.
+    seat_setup = setups[4]
+    assert "both parallels pinned" not in seat_setup["holding"].lower()
+    assert {"blocks-123", "feelers"} <= set(seat_setup["uses"])
+    plumb_op = seat_setup["operations"][0]
+    assert "1-2-3 block" in plumb_op["instruction"].lower()
+    assert ".0015" in plumb_op["instruction"]
+    assert plumb_op["diagram"]["file"] == "diagrams/square-check.svg"
+
+    # Both vise-rod SVGs draw the 1/8 in vise rod with class="part-rest".
+    diagrams = _process_plans.plan_path(STEM).parent / "diagrams"
+    for svg_name in ("inner.svg", "width.svg"):
+        text = (diagrams / svg_name).read_text(encoding="utf-8")
+        assert 'class="part-rest"' in text
+        assert 'class="stop-rod"' not in text

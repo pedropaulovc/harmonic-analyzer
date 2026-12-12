@@ -107,9 +107,9 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         for program, check, kwargs in ctx["expect"]
         if check == "holes"
     }
-    assert centres["ch-pivot-bracket-03-seat@2"] == [[12.7, -8.128]]
-    assert centres["ch-pivot-bracket-04-arch-bore@3"] == [[-25.2, -8.128]]
-    assert centres["ch-pivot-bracket-06-apex@1"] == [[-4.064, -8.128]]
+    assert centres["ch-pivot-bracket-04-seat@2"] == [[12.7, -8.128]]
+    assert centres["ch-pivot-bracket-05-arch-bore@3"] == [[-25.2, -8.128]]
+    assert centres["ch-pivot-bracket-07-apex@1"] == [[-4.064, -8.128]]
     stop = ctx["manual"]["apex_tap"]
     assert stop["tool"] == 7 and stop["at"] == [-4.064, -8.128]
     assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"
@@ -127,6 +127,9 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     [
         ("upright_top_max_mm", 37.0, "upright_top_max_mm"),
         ("blank_length_min_in", 1.38, "blank_length_min_mm"),
+        ("west_level_mm", 18.0, "west_level_mm"),
+        ("inboard_level_mm", 19.0, "inboard_level_mm"),
+        ("foot_level_mm", 1.0, "foot_level_mm"),
         ("hold_tip_height_mm", 28.5, "hold_tip_height_mm"),
         ("bore_drill_past_mm", 1.0, "bore_tip_height_mm"),
         ("bore_open_tip_height_mm", 7.5, "bore_open_tip_height_mm"),
@@ -137,8 +140,11 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("wall_finish_woc_mm", 0.2, "wall_finish_woc_mm"),
         # The faces' declared stepovers and E's levels are the true ones.
         ("lying_stepover_mm", 3.4, "lying_stepover_mm"),
+        ("inboard_stepover_mm", 3.4, "inboard_stepover_mm"),
+        ("width_stepover_mm", 3.4, "width_stepover_mm"),
         ("seat_stepover_mm", 3.4, "seat_stepover_mm"),
         ("width_level_mm", 1.27, "width_level_mm"),
+        ("vise_rod_dia_mm", 8.0, "vise rod"),
         # The Weldon holder's fixed stick-out leaves its face clear of the stock.
         ("half_mill_projection_mm", 10.0, "holder's face"),
         ("hold_spot_dia_mm", 4.6, "not under its drill"),
@@ -206,7 +212,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         # The F drill stopped short of the bore's far side.
         (
             "bore_open",
-            lambda line: line.startswith("G1 Z6.961"),
+            lambda line: line.startswith("G1 Z6.453"),
             lambda line: "G1 Z9.000 F{feed}",
             "holes",
         ),
@@ -270,3 +276,38 @@ def test_the_wall_pass_meets_only_its_declared_scallops_climb(
     _post(seeded, tmp_path)
     found = [f for f in _findings(seeded, tmp_path) if f.check == "engagement"]
     assert any(detail in f.detail for f in found), found
+
+
+def test_squaring_sequence_uses_vise_rod_and_plumbs_seat_setup(ctx) -> None:
+    setups = PLAN["setups"]
+    # Setup 3 (inboard face I) and Setup 4 (width E) use the 1/8 in vise rod
+    # against the moving jaw with a machined face flat on the fixed jaw.
+    for index in (2, 3):
+        vh = setups[index]["vise_hold"]
+        assert vh["fixed_jaw_face"] == "machined"
+        assert vh["moving_jaw_face"] == "as_bought"
+        assert vh["moving_jaw_contact"] == "rod"
+    keepout_names = {
+        program: {box["name"] for box in kwargs["boxes"]}
+        for program, check, kwargs in ctx["expect"]
+        if check == "keep_out"
+    }
+    for program in ("ch-pivot-bracket-02-inboard", "ch-pivot-bracket-03-width"):
+        assert "vise rod" in keepout_names[program]
+
+    # Setup 5 (seat) rests on a sawn end: never pins both parallels, plumbs
+    # machined I against the 1-2-3 block with the .0015 feeler leaf first.
+    seat_setup = setups[4]
+    assert "both parallels pinned" not in seat_setup["holding"].lower()
+    assert {"blocks-123", "feelers"} <= set(seat_setup["uses"])
+    plumb_op = seat_setup["operations"][0]
+    assert "1-2-3 block" in plumb_op["instruction"].lower()
+    assert ".0015" in plumb_op["instruction"]
+    assert plumb_op["diagram"]["file"] == "diagrams/square-check.svg"
+
+    # Both vise-rod SVGs draw the 1/8 in vise rod with class="part-rest".
+    diagrams = _process_plans.plan_path(STEM).parent / "diagrams"
+    for svg_name in ("inboard.svg", "width.svg"):
+        text = (diagrams / svg_name).read_text(encoding="utf-8")
+        assert 'class="part-rest"' in text
+        assert 'class="stop-rod"' not in text

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 4. Hand picture at 5 px/mm (1 in = 127 px), the same frame as seat.svg: from the right end, looking -X (I at the far end, X0). The blank upright on the 1 in parallels against each jaw (parallel_height_mm, parallel_thickness_mm), gripped on F (fixed jaw) and N, the jaw tops 19.545 over the parallels (upright_grip_mm); the seat already faced (the setup's first cut, seat.svg). The #41 drill to scale (cutter_dia_mm 2.4384; plan tool drill-41), 118 deg point, at the foot hole X foot_hole_station_from_i_mm, Y -width_middle_mm (ch-fulcrum-keeper-03-seat's plunge, hole_depth_mm foot_top_height_mm): its full diameter hold_drill_past_mm past the foot top, into the waste Setup 6's step removes. Shank drawn short with a break line. Jaws' depth and the vise body are not on record: drawn schematic. -->
+  <!-- Setup 5. Hand picture at 5 px/mm (1 in = 127 px), the same frame as seat.svg: from the right end, looking -X (I at the far end, X0). The blank upright on the 1 in parallels against each jaw (parallel_height_mm, parallel_thickness_mm), gripped on machined F (fixed jaw) and machined N, the jaw tops 19.545 over the parallels (upright_grip_mm); the seat already faced (the setup's first cut, seat.svg). The #41 drill to scale (cutter_dia_mm 2.4384; plan tool drill-41), 118 deg point, at the foot hole X foot_hole_station_from_i_mm, Y -width_middle_mm (ch-fulcrum-keeper-04-seat's plunge, hole_depth_mm foot_top_height_mm): its full diameter hold_drill_past_mm past the foot top, into the waste Setup 7's step removes. Shank drawn short with a break line. Jaws' depth and the vise body are not on record: drawn schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 4, ch-fulcrum-keeper-03-seat T3, the #41 drill: the foot hole down from the seat</text>
+  <text class="title" x="20" y="20">Setup 5, ch-fulcrum-keeper-04-seat T3, the #41 drill: the foot hole down from the seat</text>
   <rect class="fixture-vise" x="40" y="392" width="249.85" height="18"/>
   <rect class="clamp" x="70" y="167.27" width="60" height="224.73"/>
   <rect class="clamp" x="199.85" y="167.27" width="60" height="224.73"/>
@@ -24,11 +24,11 @@
   <text class="label" x="301.28" y="147.52">the drill runs {{process.hold_drill_past_mm:in.3dot}} past it, into waste</text>
   <text class="label" x="60" y="183.27" text-anchor="end">jaw tops</text>
   <text class="label" x="470" y="216">The seat from above:</text>
-  <rect class="part-kept" x="470" y="230" width="95.25" height="69.85"/>
+  <rect class="part-kept" x="470" y="230" width="92.71" height="69.85"/>
   <line class="datum" x1="470" y1="224" x2="470" y2="305.85"/>
   <text class="datum-label" x="464" y="318" text-anchor="end">X0: I</text>
-  <line class="datum" x1="464" y1="230" x2="571.25" y2="230"/>
-  <text class="datum-label" x="575.25" y="234">Y0: F</text>
+  <line class="datum" x1="464" y1="230" x2="568.71" y2="230"/>
+  <text class="datum-label" x="572.71" y="234">Y0: F</text>
   <circle class="cutter" cx="529.66" cy="264.93" r="6.1"/>
   <text class="label" x="470" y="321.85">the #41 at X {{process.foot_hole_station_from_i_mm:in.4dot}}, Y −{{process.width_middle_mm:in.4dot}}</text>
   <text class="label" x="410" y="371.28">Looking along the jaws from the right end (−X):</text>
