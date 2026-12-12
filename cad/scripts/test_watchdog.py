@@ -415,19 +415,33 @@ def test_env_kill_switch(monkeypatch: pytest.MonkeyPatch) -> None:
     assert _watchdog.start() is None
 
 
+def _stub_harmless_watchdog_probes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Replace live Win32 probes so start()/stop() tests never touch host windows."""
+    monkeypatch.setattr(_watchdog, "_crash_pids", lambda: set())
+    monkeypatch.setattr(_watchdog, "_poisoned_crash_pids", lambda: set())
+    monkeypatch.setattr(_watchdog, "_sw_window_hung", lambda: False)
+    monkeypatch.setattr(_watchdog, "_seat_modal_dialog", lambda: None)
+
+
+def _stop_and_join_watchdog(dog: Watchdog | None) -> None:
+    thread = dog._thread if dog is not None else None
+    _watchdog.stop()
+    if thread is not None:
+        thread.join(timeout=5.0)
+        assert not thread.is_alive()
+
+
 def test_start_stop_idempotent(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("HARMONIC_COM_WATCHDOG", raising=False)
     monkeypatch.setenv("HARMONIC_COM_OP_TIMEOUT", "900")
-    # The check:* gates are pure-python and must pass off-Windows too, where the
-    # real platform gate would return None (codex #344), so force it open; the
-    # Win32 probes inside are themselves guarded no-ops off-Windows.
     monkeypatch.setattr(_watchdog, "_WINDOWS", True)
+    _stub_harmless_watchdog_probes(monkeypatch)
     first = _watchdog.start()
     try:
         assert first is not None
         assert _watchdog.start() is first
     finally:
-        _watchdog.stop()
+        _stop_and_join_watchdog(first)
     assert _watchdog._active is None
 
 
@@ -435,12 +449,15 @@ def test_start_logs_the_armed_configuration(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.delenv("HARMONIC_COM_WATCHDOG", raising=False)
     monkeypatch.setenv("HARMONIC_COM_OP_TIMEOUT", "900")
     monkeypatch.setattr(_watchdog, "_WINDOWS", True)
+    _stub_harmless_watchdog_probes(monkeypatch)
     infos: list[str] = []
     monkeypatch.setattr(_watchdog, "_info", lambda msg, **f: infos.append(msg))
+    dog: Watchdog | None = None
     try:
-        assert _watchdog.start() is not None
+        dog = _watchdog.start()
+        assert dog is not None
     finally:
-        _watchdog.stop()
+        _stop_and_join_watchdog(dog)
     assert any(
         "watchdog armed" in m and "900s" in m and "modal-dialog" in m for m in infos
     )

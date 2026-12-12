@@ -6,8 +6,10 @@ import importlib.util
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
+import PIL
 import pytest
 from PIL import Image, ImageDraw
 
@@ -52,8 +54,16 @@ def test_path_fallback_accepts_unversioned_blender(monkeypatch) -> None:
     monkeypatch.delenv("HARMONIC_BLENDER", raising=False)
     monkeypatch.setattr(renderer.glob, "glob", lambda _pattern: [])
     monkeypatch.setattr(renderer.shutil, "which", lambda _name: executable)
+    probed: list[str] = []
+
+    def fake_version(exe: str) -> None:
+        probed.append(exe)
+        return None
+
+    monkeypatch.setattr(renderer, "_blender_version", fake_version)
 
     assert renderer.resolve_blender() == executable
+    assert probed == [executable]
 
 
 def test_align_change_stales_the_pair(monkeypatch, tmp_path: Path) -> None:
@@ -215,9 +225,10 @@ def test_stale_gate_holds_in_the_renderer_isolated_env(tmp_path: Path) -> None:
     which remote-cache RESTORE order makes meaningless) rejected current STLs and
     failed two v36 release attempts, while passing every in-venv test.
 
-    So drive `_stale` through `uv run --no-project --with pillow`, reproducing that
-    isolation, on an output written BEFORE its source, matching what a restore
-    leaves behind.
+    So drive `_stale` through an offline, version-pinned
+    `uv run --offline --no-project --python <exe> --with pillow==<ver>` child,
+    reproducing that isolation without reaching the network, on an output
+    written BEFORE its source, matching what a restore leaves behind.
     """
     stl = tmp_path / "cone-gear--t102.STL"
     stl.write_bytes(b"solid restored\n")
@@ -232,13 +243,25 @@ def test_stale_gate_holds_in_the_renderer_isolated_env(tmp_path: Path) -> None:
         f"spec = importlib.util.spec_from_file_location('ro', r'{MODULE_PATH}')\n"
         "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n"
         "assert 'dodo' not in sys.modules and 'export_models' not in sys.modules\n"
+        "assert importlib.util.find_spec('dodo') is None\n"
+        "assert importlib.util.find_spec('export_models') is None\n"
         f"m._stale(__import__('pathlib').Path(r'{stl}'), "
         f"__import__('pathlib').Path(r'{src}'), 'restored.STL')\n"
         "print('CURRENT')\n",
         encoding="utf-8",
     )
     done = subprocess.run(
-        ["uv", "run", "--no-project", "--with", "pillow", str(driver)],
+        [
+            "uv",
+            "run",
+            "--offline",
+            "--no-project",
+            "--python",
+            sys.executable,
+            "--with",
+            f"pillow=={PIL.__version__}",
+            str(driver),
+        ],
         capture_output=True, text=True, cwd=REPO_ROOT, timeout=180,
     )
     assert done.returncode == 0, done.stdout + done.stderr

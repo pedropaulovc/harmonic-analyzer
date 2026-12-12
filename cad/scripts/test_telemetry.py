@@ -1426,7 +1426,33 @@ w.close()
 """
 
 
-def test_concurrent_appends_never_splice_a_record(tmp_path):
+@pytest.fixture
+def spawn_children():
+    """Spawn subprocesses and reap every still-running owned child on teardown."""
+    procs: list[subprocess.Popen] = []
+
+    def spawn(cmd: list[str], **kwargs) -> subprocess.Popen:
+        proc = subprocess.Popen(cmd, **kwargs)
+        procs.append(proc)
+        return proc
+
+    try:
+        yield spawn
+    finally:
+        for proc in procs:
+            if proc.poll() is None:
+                proc.terminate()
+        for proc in procs:
+            if proc.poll() is not None:
+                continue
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+
+
+def test_concurrent_appends_never_splice_a_record(tmp_path, spawn_children):
     """8 processes x 250 oversized records land as 2000 intact, unique JSON lines."""
     workers, per_worker, pad = 8, 250, 20_000  # pad >> the 8 KB default buffer
     target = tmp_path / "traces.jsonl"
@@ -1435,7 +1461,7 @@ def test_concurrent_appends_never_splice_a_record(tmp_path):
     scripts_dir = str(Path(__file__).resolve().parent)
 
     procs = [
-        subprocess.Popen(
+        spawn_children(
             [
                 sys.executable,
                 str(script),
@@ -1526,7 +1552,7 @@ f.close()
         "means anything on Windows."
     ),
 )
-def test_buffered_appends_do_corrupt_under_the_same_stress(tmp_path):
+def test_buffered_appends_do_corrupt_under_the_same_stress(tmp_path, spawn_children):
     """Opt-in repro for WHY the atomic writer exists. NOT a gating test.
 
     This asserts that a race *reproduces*, which is inherently nondeterministic:
@@ -1561,7 +1587,7 @@ def test_buffered_appends_do_corrupt_under_the_same_stress(tmp_path):
     script.write_text(_BUFFERED_WORKER, encoding="utf-8")
 
     procs = [
-        subprocess.Popen(
+        spawn_children(
             [
                 sys.executable,
                 str(script),
