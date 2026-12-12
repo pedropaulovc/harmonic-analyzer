@@ -552,9 +552,21 @@ DETAIL_LABEL_HALF_WIDTH = 0.017
 DETAIL_LETTER_OFFSET = (DETAIL_RADIUS_MM / 1000.0 + 0.006, 0.0)
 # swCropViewErrors_e.swCropViewErrors_NoError
 CROP_NO_ERROR = 1
-# Use Crop2 jagged break (intensity 3 of 1..5) at the neck cut so the crop
-# boundary does not read as a domed end or cross the Ø10.5 and (3.0) lines.
-DETAIL_BREAK_INTENSITY = 3
+# Deterministic short-break cut across the neck in Detail A (#2715, #3400).
+# SolidWorks' jagged Crop2 outline randomises its polyline on every build,
+# breaking PDF determinism and machinist-review caching.  Instead we crop
+# outline-free (CropViewJaggedOutline=False, CropViewNoOutline=True) at the
+# neck's cut station and sketch a fixed deterministic zigzag break polyline
+# between the cut top and bottom neck edges, so nothing crosses the Ø.41,
+# (.12) or HeadLen lines and the neck cut never reads as a domed end.
+DETAIL_NECK_HALF_H_M = DETAIL_RATIO * NECK_DIA / 2000.0
+DETAIL_BREAK_AMPLITUDE_M = 0.0008  # 1.6 mm peak-to-peak zigzag inside the crop
+DETAIL_BREAK_SEGMENTS = 6
+DETAIL_BREAK_X = (
+    DETAIL_CENTER[0]
+    - (DETAIL_CROP_RADIUS**2 - DETAIL_NECK_HALF_H_M**2) ** 0.5
+    - DETAIL_BREAK_AMPLITUDE_M
+)
 # The head centre must land within 0.1 mm of DETAIL_CENTER after the move
 # (draw_post_mount_screw's tip-view tolerance).
 DETAIL_POSITION_TOL_M = 1e-4
@@ -1074,6 +1086,104 @@ def _axis_on_sheet(
     return _unit(dx, dy), math.hypot(dx, dy)
 
 
+def _detail_break_points(
+    center: tuple[float, float],
+) -> tuple[tuple[float, float], ...]:
+    """Deterministic sheet-space vertices for Detail A's neck break polyline.
+
+    Starts and ends on the cut bottom and top neck edges at ``break_x``, with
+    every interior vertex at ``break_x`` or ``break_x + 2 * amplitude`` so the
+    entire break line sits inside the outline-free crop rectangle.
+    """
+    break_x = (
+        center[0]
+        - (DETAIL_CROP_RADIUS**2 - DETAIL_NECK_HALF_H_M**2) ** 0.5
+        - DETAIL_BREAK_AMPLITUDE_M
+    )
+    y0 = center[1] - DETAIL_NECK_HALF_H_M
+    y1 = center[1] + DETAIL_NECK_HALF_H_M
+    span = y1 - y0
+    width = 2.0 * DETAIL_BREAK_AMPLITUDE_M
+    return tuple(
+        (
+            break_x + (width if i % 2 == 1 else 0.0),
+            y0 + span * i / DETAIL_BREAK_SEGMENTS,
+        )
+        for i in range(DETAIL_BREAK_SEGMENTS + 1)
+    )
+
+
+def _sheet_to_view_sketch(
+    adapter: Any, view: Any, sheet_points: list[tuple[float, float]]
+) -> list[tuple[float, float, float]]:
+    """Map 2D sheet points (m) into ``view``'s own sketch coordinates."""
+    sketch = _early_bound(_early_bound(view, "IView").GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    mapped: list[tuple[float, float, float]] = []
+    for x, y in sheet_points:
+        point = _early_bound(
+            utility.CreatePoint(double_array([float(x), float(y), 0.0])), "IMathPoint"
+        )
+        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
+        coords = tuple(float(value) for value in projected.ArrayData)
+        mapped.append((coords[0], coords[1], coords[2]))
+    return mapped
+
+
+def _sketch_crop_rectangle(
+    adapter: Any,
+    view: Any,
+    corner1: tuple[float, float],
+    corner2: tuple[float, float],
+    *,
+    label: str,
+) -> tuple[Any, ...]:
+    """Sketch and select a closed crop rectangle in the ACTIVE ``view``."""
+    corners = _sheet_to_view_sketch(adapter, view, [corner1, corner2])
+    manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
+    previous_add_to_db = bool(manager.AddToDB)
+    manager.AddToDB = True
+    try:
+        segments = tuple(manager.CreateCornerRectangle(*corners[0], *corners[1]) or ())
+    finally:
+        manager.AddToDB = previous_add_to_db
+    if len(segments) != 4:
+        raise RuntimeError(f"{label}: crop rectangle has {len(segments)} segments, not 4")
+    for segment in segments:
+        if not _early_bound(segment, "ISketchSegment").Select4(True, None):
+            raise RuntimeError(f"{label}: failed to select crop rectangle segment")
+    return segments
+
+
+def _sketch_break_polyline(
+    adapter: Any,
+    view: Any,
+    center: tuple[float, float],
+    *,
+    label: str,
+) -> tuple[Any, ...]:
+    """Sketch Detail A's deterministic neck break polyline in the ACTIVE view."""
+    points = _sheet_to_view_sketch(adapter, view, list(_detail_break_points(center)))
+    manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
+    previous_add_to_db = bool(manager.AddToDB)
+    manager.AddToDB = True
+    created: list[Any] = []
+    try:
+        for start, end in zip(points, points[1:], strict=False):
+            segment = manager.CreateLine(*start, *end)
+            if segment is None:
+                raise RuntimeError(f"{label}: CreateLine returned None")
+            bound = _early_bound(segment, "ISketchSegment")
+            bound.Color = 0  # COLORREF black, not under-defined sketch blue.
+            if int(bound.Color) != 0:
+                raise RuntimeError(f"{label}: break line colour did not persist")
+            created.append(bound)
+    finally:
+        manager.AddToDB = previous_add_to_db
+    return tuple(created)
+
+
 def _cropped_head_view(adapter: Any, principal: Any) -> Any:
     """Detail A: a standalone 2:1 *Top model view cropped to the head.
 
@@ -1081,11 +1191,12 @@ def _cropped_head_view(adapter: Any, principal: Any) -> Any:
     draw_crank_arm's merged top-view crop): place *Top at 2:1 and turn it like
     the profile (IView.Angle -90 deg); prove the model axis runs the profile's
     way at twice its scale; move it so the head centre lands on DETAIL_CENTER
-    (ModelToViewTransform, SetViewPosition); ActivateView; a circle of the
-    fence's 2:1 radius in the view's own sketch; IView.Crop2 straight after
-    it while the circle is still selected (swCropViewErrors_NoError), with
-    the jagged outline that draws the neck's cut end as a freehand break;
-    IsCropped and outline-style read-backs that raise.
+    (ModelToViewTransform, SetViewPosition); ActivateView; sketch a
+    deterministic crop rectangle in the view's own sketch and call
+    ``IView.Crop2(False, True, 0)`` (outline-free, non-jagged so SolidWorks
+    never randomises the break line across builds, #2715/#3400); verify
+    IsCropped and boundary properties; then sketch the fixed deterministic
+    break polyline across the cut neck edges.
     """
     draw = adapter.currentModel
     view = _early_bound(
@@ -1127,8 +1238,16 @@ def _cropped_head_view(adapter: Any, principal: Any) -> Any:
         )
     uncropped = tuple(float(value) for value in view.GetOutline())
     name = _activate_view(adapter, view, label="detail-A view")
-    _sketch_circle(adapter, view, center, DETAIL_CROP_RADIUS, label="detail-A crop")
-    status = int(view.Crop2(True, False, DETAIL_BREAK_INTENSITY))
+    break_pts = _detail_break_points(center)
+    break_x = break_pts[0][0]
+    _sketch_crop_rectangle(
+        adapter,
+        view,
+        (break_x, center[1] - DETAIL_CROP_RADIUS),
+        (center[0] + DETAIL_CROP_RADIUS, center[1] + DETAIL_CROP_RADIUS),
+        label="detail-A crop",
+    )
+    status = int(view.Crop2(False, True, 0))
     draw.ClearSelection2(True)
     draw.EditRebuild3()
     view.UpdateViewDisplayGeometry()
@@ -1159,13 +1278,16 @@ def _cropped_head_view(adapter: Any, principal: Any) -> Any:
     boundary = (
         bool(view.CropViewJaggedOutline),
         bool(view.CropViewNoOutline),
-        int(view.CropViewJaggedShapeIntensity),
     )
-    if boundary != (True, False, DETAIL_BREAK_INTENSITY):
+    if boundary != (False, True):
         raise RuntimeError(
-            f"detail A's crop boundary is not the freehand break: jagged, "
-            f"no-outline, intensity {boundary!r}"
+            f"detail A's crop boundary is not deterministic outline-free: "
+            f"jagged, no-outline {boundary!r}"
         )
+    _activate_view(adapter, view, label="detail-A break")
+    _sketch_break_polyline(adapter, view, center, label="detail-A break")
+    draw.ClearSelection2(True)
+    draw.EditRebuild3()
     return view
 
 

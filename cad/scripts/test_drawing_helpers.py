@@ -1758,6 +1758,71 @@ def test_pinned_anchor_instance_must_be_shown():
         _chosen(_instances("dt-cone-gear-1", "dt-cone-gear-4", hidden={"dt-cone-gear-4"}), anchor=pinned)
 
 
+def test_view_component_leaves_raises_on_cyclic_tree_with_view_and_repeat_context():
+    """#2828: a cyclic/endless drawing component tree fails quickly at the
+    node cap, naming the view, sheet, label, visited/pending counts, and first
+    repeated component name."""
+    node_a = _FakeDrawingComponent("sub-1/part-a-1@Section View A-A")
+    node_b = _FakeDrawingComponent("sub-1/part-b-1@Section View A-A", children=[node_a])
+    node_a._children = [node_b]
+    root = _FakeDrawingComponent("pd-paper-drive-1", children=[node_a])
+    sheet = SimpleNamespace(GetName=lambda: "Sheet4")
+    view = SimpleNamespace(
+        RootDrawingComponent2=lambda _resolve: root,
+        GetName2=lambda: "Section View A-A",
+        Sheet=sheet,
+    )
+    with pytest.raises(RuntimeError) as exc_info:
+        _drawing_balloons._view_component_leaves(
+            _FakeAdapter(None),
+            view,
+            label="paper-drive pivot section",
+            max_nodes=25,
+        )
+    message = str(exc_info.value)
+    assert "paper-drive pivot section" in message
+    assert "Section View A-A" in message
+    assert "Sheet4" in message
+    assert "visited=26" in message
+    assert "pending=" in message
+    assert "sub-1/part-a-1@Section View A-A" in message
+
+
+def test_view_component_leaves_emits_periodic_heartbeat_events_on_long_finite_tree(
+    monkeypatch,
+):
+    """#2828: a long finite component walk emits periodic heartbeat span events
+    so telemetry shows progress and the seat does not read as idle."""
+    events: list[tuple[str, dict]] = []
+    monkeypatch.setattr(
+        _drawing_balloons._telemetry,
+        "event",
+        lambda name, **attrs: events.append((name, attrs)),
+    )
+    children = _instances(*(f"dt-cone-gear-{i}" for i in range(1, 551)))
+    root = _FakeDrawingComponent("dt-drive-train-8", children=children)
+    view = SimpleNamespace(
+        RootDrawingComponent2=lambda _resolve: root,
+        GetName2=lambda: "Drawing View1",
+        Sheet=SimpleNamespace(GetName=lambda: "Sheet1"),
+    )
+    leaves = _drawing_balloons._view_component_leaves(
+        _FakeAdapter(None),
+        view,
+        label="drive-train iso",
+    )
+    assert len(leaves) == 550
+    heartbeats = [
+        attrs
+        for name, attrs in events
+        if name == "drawing.component_leaves.heartbeat"
+    ]
+    assert [attrs["visited"] for attrs in heartbeats] == [200, 400]
+    assert all(attrs["label"] == "drive-train iso" for attrs in heartbeats)
+    assert heartbeats[0]["pending"] == 350
+    assert heartbeats[1]["pending"] == 150
+
+
 class _AnchorEdge:
     """A drawing-view edge: ``IEntity.GetComponent`` names its owner by path.
 

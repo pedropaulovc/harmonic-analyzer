@@ -47,11 +47,6 @@ from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from pd_rack_pinion_spec import inch_ceil_mm, inch_floor_mm, inch_text
 from pd_transgear_disc_hub_geometry import SPIGOT_LENGTH, SPIGOT_LENGTH_BAND
 from pd_cluster_stack_band import FIT_LENGTH_BAND_IN
-from paper_drive_stock_envelope import (
-    cutter_end_section_area_bounds_mm2,
-    cutter_end_volume_bounds_mm3,
-)
-from paper_drive_stock_inspection import toothspace_gauge_contact_mm
 from stock_form_cutter import (
     CutterTemplate,
     StockFormProfile,
@@ -185,7 +180,6 @@ TOOTH_SPACE_INSPECTION_END_MM = 0.0
 
 for _profile in _PROFILE_CORNERS:
     _profile.require_tip_land(0.25 * MODULE_MM)
-    toothspace_gauge_contact_mm(_profile, TOOTHSPACE_GAUGE_DIA_MM)
     _tip_air = (
         math.hypot(*_profile.flank_point(CUTTER_TEMPLATE.flank_parameter_max))
         - _profile.blank_radius_mm
@@ -413,9 +407,6 @@ if not math.isclose(
 # Outside-view cutter-station witnesses run along the facing gap floor (model
 # 195°, seen from -X); section B-B cuts through teeth and has no edge there.
 GAP_FLOOR_WITNESS_Y = -(ROOT_DIA_MIN / 2.0) * math.sin(math.pi / TEETH)
-# Numerical integration interval widths (distinct from part tolerances).
-ENDCUT_VOLUME_ERROR_MM3 = 0.02
-STEP_SEAT_AREA_ERROR_MM2 = 0.002
 
 
 def cutter_runout(cutter_dia: float, rise: float) -> float:
@@ -426,75 +417,6 @@ def cutter_runout(cutter_dia: float, rise: float) -> float:
     if not 0.0 <= rise <= radius:
         raise ValueError(f"rise {rise} is off a Ø{cutter_dia} cutter")
     return (radius**2 - (radius - rise) ** 2) ** 0.5
-
-def endcut_volume_bounds_mm3(
-    *,
-    profile: StockFormProfile = STOCK_PROFILE,
-    face_width_mm: float = FACE_WIDTH,
-    full_depth_mm: float = FULL_DEPTH,
-    boss_radius_mm: float = BOSS_DIA / 2.0,
-    overall_length_mm: float = OVERALL_LENGTH,
-    absolute_error_mm3: float = ENDCUT_VOLUME_ERROR_MM3,
-) -> tuple[float, float]:
-    """Single indexed gap's extra endcut behind its straight axial pass."""
-    if profile.teeth != TEETH or profile.template != CUTTER_TEMPLATE:
-        raise ValueError("feed end-envelope requires its declared stock master")
-    if not 0.0 < full_depth_mm < face_width_mm < overall_length_mm:
-        raise ValueError("invalid straight-pass/face/boss stations")
-    intervals = (
-        (profile.blank_radius_mm, 0.0, face_width_mm - full_depth_mm),
-        (boss_radius_mm, face_width_mm - full_depth_mm, overall_length_mm - full_depth_mm),
-    )
-    bounds = [
-        cutter_end_volume_bounds_mm3(
-            profile, CUTTER_DIA_MAX, outer_radius_mm=radius, inner_radius_mm=0.0,
-            start_offset_mm=start, end_offset_mm=end,
-            absolute_error_mm3=absolute_error_mm3 / 2.0,
-        )
-        for radius, start, end in intervals
-    ]
-    return (
-        max(0.0, math.nextafter(math.fsum(row[0] for row in bounds), -math.inf)),
-        math.nextafter(math.fsum(row[1] for row in bounds), math.inf),
-    )
-
-
-def step_seat_area_bounds_mm2(
-    inner_radius_mm: float,
-    outer_radius_mm: float,
-    *,
-    profile: StockFormProfile = STOCK_PROFILE,
-    station_mm: float = FACE_WIDTH,
-    full_depth_mm: float = FULL_DEPTH,
-    absolute_error_mm2: float = STEP_SEAT_AREA_ERROR_MM2,
-) -> tuple[float, float]:
-    """Retained annular step material after all finite end-envelope gaps."""
-    if profile.teeth != TEETH or profile.template != CUTTER_TEMPLATE:
-        raise ValueError("feed step envelope requires its declared stock master")
-    outer = min(outer_radius_mm, profile.blank_radius_mm)
-    if not (
-        math.isfinite(inner_radius_mm)
-        and math.isfinite(outer_radius_mm)
-        and 0.0 <= inner_radius_mm <= outer
-        and math.isfinite(station_mm)
-        and math.isfinite(full_depth_mm)
-        and station_mm >= full_depth_mm >= 0.0
-    ):
-        raise ValueError("invalid step annulus or end-envelope station")
-    if inner_radius_mm == outer:
-        return 0.0, 0.0
-    lower_cut, upper_cut = cutter_end_section_area_bounds_mm2(
-        profile, CUTTER_DIA_MAX, outer_radius_mm=outer, inner_radius_mm=inner_radius_mm,
-        offset_mm=station_mm - full_depth_mm,
-        absolute_error_mm2=absolute_error_mm2 / profile.teeth,
-    )
-    annulus = math.pi * (outer * outer - inner_radius_mm * inner_radius_mm)
-    padding = 256 * math.ulp(annulus)
-    return (
-        max(0.0, math.nextafter(annulus - profile.teeth * upper_cut - padding, -math.inf)),
-        min(annulus, math.nextafter(annulus - profile.teeth * lower_cut + padding, math.inf)),
-    )
-
 
 
 # The assembly's RACK_FRONT_FROM_SLEEVE_REAR_WORST asserts FULL_DEPTH_MIN

@@ -655,9 +655,11 @@ def test_model_bands_and_source_linked_properties() -> None:
 
 
 def test_supported_certified_pin_inspects_all_actual_finite_corners() -> None:
+    import pd_transgear_knob_shaft_stock_checks as stock_checks
+
     pin_diameter = spec.TOOTH_SPACE_GAUGE_PIN_DIA_MM
     assert pin_diameter == 1.016  # .040
-    contacts = spec.tooth_space_gauge_contacts(pin_diameter)
+    contacts = stock_checks.tooth_space_gauge_contacts(pin_diameter)
     profiles = spec.manufactured_profiles()
     assert len(contacts) == len(profiles) == 4
     for profile, contact in zip(profiles, contacts, strict=True):
@@ -665,8 +667,8 @@ def test_supported_certified_pin_inspects_all_actual_finite_corners() -> None:
         assert contact.root_air_mm > 0.0 and contact.tip_air_mm > 0.0
         assert contact.center_radius_error_bound_mm > 0.0
         assert math.dist(contact.flank_point_mm, (contact.center_radius_mm, 0.0)) == pytest.approx(pin_diameter / 2)
-    assert min(c.root_air_mm for c in contacts) == spec.TOOTH_SPACE_GAUGE_ROOT_AIR_MIN_MM
-    assert min(c.tip_air_mm for c in contacts) == spec.TOOTH_SPACE_GAUGE_TIP_AIR_MIN_MM
+    assert min(c.root_air_mm for c in contacts) == stock_checks.TOOTH_SPACE_GAUGE_ROOT_AIR_MIN_MM
+    assert min(c.tip_air_mm for c in contacts) == stock_checks.TOOTH_SPACE_GAUGE_TIP_AIR_MIN_MM
 
 
 def test_indicator_grade_has_one_live_source_and_span_does_not_certify_eccentricity() -> None:

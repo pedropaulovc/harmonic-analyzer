@@ -51,7 +51,6 @@ from _gear_quality import (
     shaft_turned_runout_mm,
     toothspace_runout_tir_mm,
 )
-from paper_drive_stock_inspection import GaugeContact, toothspace_gauge_contact_mm
 from _gtol_controls import GeometricControl, PartDatum
 from _gtol_cylinder import CylinderFace
 from _hole_spec import DRILL_POINT_H, THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
@@ -335,36 +334,16 @@ TOOTH_SPACE_RUNOUT_TIR_MM = toothspace_runout_tir_mm()
 # inch step (the shared grade is .002, delegated ruling 2026-11-07 (Main) F3).
 TOOTH_SPACE_RUNOUT_TIR_TEXT = inch_text(inch_floor_mm(TOOTH_SPACE_RUNOUT_TIR_MM, 3), 3)
 TOOTH_SPACE_GAUGE_PIN_DIA_MM = 1.016  # .040; use the actual certified diameter
-
-
-def tooth_space_gauge_contacts(actual_pin_dia_mm: float) -> tuple[GaugeContact, ...]:
-    """Qualify the actual certified pin against every accepted finite corner."""
-    return tuple(
-        toothspace_gauge_contact_mm(profile, actual_pin_dia_mm)
-        for profile in _PROFILE_CORNERS
-    )
-
-
-_GAUGE_CORNERS = tooth_space_gauge_contacts(TOOTH_SPACE_GAUGE_PIN_DIA_MM)
-TOOTH_SPACE_GAUGE_ROOT_AIR_MIN_MM = min(c.root_air_mm for c in _GAUGE_CORNERS)
-TOOTH_SPACE_GAUGE_TIP_AIR_MIN_MM = min(c.tip_air_mm for c in _GAUGE_CORNERS)
 # Spacing is held by the dividing head and is not inspected; one pin in
 # every space on a radial indicator catches eccentricity and gross slips.
+# Pin-contact qualification lives in ``pd_transgear_knob_shaft_stock_checks``
+# (#1637) so geometry-only consumers do not inherit stock inspection code.
 TOOTH_SPACE_CALLOUT_PROPERTY = "Tooth Space Inspection"
 TOOTH_SPACE_CALLOUT = "\n".join(
     (
         f"TOOTH SPACE RUNOUT {TOOTH_SPACE_RUNOUT_TIR_TEXT} TIR TO A",
         f"\u00d8{inch_text(TOOTH_SPACE_GAUGE_PIN_DIA_MM, 3)} PIN, ALL {TEETH} SPACES",
     )
-)
-_GAUGE_CONTACT = toothspace_gauge_contact_mm(STOCK_PROFILE, TOOTH_SPACE_GAUGE_PIN_DIA_MM)
-_GAUGE_COS = math.cos(math.pi / TEETH)
-_GAUGE_SIN = math.sin(math.pi / TEETH)
-_GAUGE_X, _GAUGE_Y = _GAUGE_CONTACT.flank_point_mm
-TOOTH_SPACE_CALLOUT_POINT_MM = (
-    _GAUGE_COS * _GAUGE_X - _GAUGE_SIN * _GAUGE_Y,
-    _GAUGE_SIN * _GAUGE_X + _GAUGE_COS * _GAUGE_Y,
-    0.0,
 )
 # The knurl's front: printed as a station from the tip face (KNURL_FRONT_
 # FROM_TIP, .XXX), so from F it is the difference of two .XXX stations, at

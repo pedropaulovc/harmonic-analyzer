@@ -32,6 +32,10 @@ from _drawing_common import rebuild_drawing
 from _drawing_projection import model_points_in_view
 from _drawing_ray_pick import RayPick, ViewRayCaster, _to_model
 from _drawing_scan import _span_scan_attrs
+from _drawing_section_identity import (
+    _resolve_section_visibility_view,
+    _section_visibility_identity,
+)
 from _drawing_selection import _activate_and_select_view, _select_view_entity
 import _telemetry
 
@@ -497,15 +501,45 @@ def _drawing_component_stems(
     )
 
 
+# Generous node cap (>10x largest healthy census; PD-00 section has 149 leaves)
+# so a stale section wrapper producing an endless component tree (#2824/#2828)
+# fails in seconds with diagnostic context instead of burning the 900 s COM
+# watchdog budget.
+_COMPONENT_TREE_MAX_NODES = 2500
+# Periodic progress heartbeat interval during long component walks so a slow
+# finite walk updates telemetry and watchdog activity.
+_COMPONENT_TREE_HEARTBEAT_EVERY = 200
+
+
+def _view_identity(adapter: Any, view: Any) -> tuple[str, str]:
+    """Best-effort ``(view_name, sheet_name)`` for diagnostics on ``view``."""
+    vname = adapter._attempt(lambda: view.GetName2(), default=None)
+    sname = adapter._attempt(
+        lambda: _early_bound(view.Sheet, "ISheet").GetName(),
+        default=None,
+    )
+    return (
+        str(vname) if isinstance(vname, str) and vname else "<unknown>",
+        str(sname) if isinstance(sname, str) and sname else "<unknown>",
+    )
+
+
 @_telemetry.traced("drawing.component_leaves", label_param="label")
 def _view_component_leaves(
-    adapter: Any, view: Any, *, label: str
+    adapter: Any,
+    view: Any,
+    *,
+    label: str,
+    max_nodes: int = _COMPONENT_TREE_MAX_NODES,
+    heartbeat_every: int = _COMPONENT_TREE_HEARTBEAT_EVERY,
 ) -> tuple[_ComponentLeaf, ...]:
     """Return leaf drawing components of ``view`` in deterministic depth-first order.
 
     Siblings are sorted by natural name (:mod:`_component_order`) and tagged
     shown/hidden. Run once per balloon set (~3 s per walk) because inserting
-    balloons does not change component visibility.
+    balloons does not change component visibility. Bounded at ``max_nodes``
+    nodes with periodic heartbeat span events every ``heartbeat_every`` nodes
+    (#2828).
     """
     root = adapter._attempt(lambda: view.RootDrawingComponent2(False), default=None)
     if root is None:
@@ -518,8 +552,41 @@ def _view_component_leaves(
             drawing_components_by_name(_drawing_component_children(root))
         )
     ]
+    visited = 0
+    seen_names: set[str] = set()
+    first_repeated: str | None = None
     while pending:
         name, drawing_component, shown = pending.pop()
+        visited += 1
+        if first_repeated is None:
+            if name in seen_names:
+                first_repeated = name
+            else:
+                seen_names.add(name)
+        if visited > max_nodes:
+            vname, sname = _view_identity(adapter, view)
+            repeated = (
+                f", first repeated={first_repeated!r}"
+                if first_repeated is not None
+                else ""
+            )
+            raise RuntimeError(
+                f"{label}: drawing component walk exceeded {max_nodes} nodes on "
+                f"view {vname!r} (sheet {sname!r}): visited={visited}, "
+                f"pending={len(pending)}, leaves={len(leaves)}{repeated}"
+            )
+        if heartbeat_every > 0 and visited % heartbeat_every == 0:
+            _telemetry.event(
+                "drawing.component_leaves.heartbeat",
+                label=label,
+                visited=visited,
+                pending=len(pending),
+                leaves=len(leaves),
+            )
+            _telemetry.debug(
+                f"{label}: component walk heartbeat visited={visited} "
+                f"pending={len(pending)} leaves={len(leaves)}"
+            )
         shown = shown and bool(
             adapter._attempt(lambda dc=drawing_component: dc.Visible, default=True)
         )
@@ -532,7 +599,7 @@ def _view_component_leaves(
             continue
         leaf = _component_leaf(adapter, drawing_component, name, visible=shown)
         leaves.append(leaf)
-    _span_scan_attrs(leaves=len(leaves))
+    _span_scan_attrs(leaves=len(leaves), visited=visited)
     return tuple(leaves)
 
 
@@ -579,85 +646,6 @@ def _visibility_owner_chain(component: Any, *, label: str) -> tuple[_VisibilityO
         chain.append(owner)
         component = _early_bound(component.GetParent(), "IComponent2")
     return tuple(chain)
-
-
-@dataclass(frozen=True)
-class _SectionVisibilityIdentity:
-    document_path: str
-    document_title: str
-    sheet_name: str
-    view_name: str
-
-
-def _section_views(model: Any, *, label: str):
-    sheets = _early_bound(model, "IDrawingDoc").GetViews()
-    if not isinstance(sheets, (tuple, list)):
-        raise RuntimeError(f"{label}: drawing sheet inventory is unreadable")
-    for sheet in sheets:
-        if not isinstance(sheet, (tuple, list)) or not sheet:
-            raise RuntimeError(f"{label}: drawing view inventory is unreadable")
-        sheet_name = _early_bound(sheet[0], "IView").GetName2()
-        if not isinstance(sheet_name, str) or not sheet_name:
-            raise RuntimeError(f"{label}: drawing sheet has no stable name")
-        for raw in sheet[1:]:
-            candidate = _early_bound(raw, "IView")
-            if int(candidate.Type) == 2:
-                yield sheet_name, candidate
-
-
-def _resolve_section_visibility_view(
-    app: Any, identity: _SectionVisibilityIdentity, *, label: str
-) -> tuple[Any, Any]:
-    """Resolve fresh proxies, including unsaved drawings with an empty path."""
-    documents = app.GetDocuments()
-    if not isinstance(documents, (tuple, list)):
-        raise RuntimeError(f"{label}: open document inventory is unreadable")
-    matches = []
-    for raw in documents:
-        document = _early_bound(raw, "IModelDoc2")
-        if int(document.GetType()) != 3:
-            continue
-        if (document.GetPathName(), document.GetTitle()) == (
-            identity.document_path, identity.document_title
-        ):
-            matches.append(document)
-    if len(matches) != 1:
-        raise RuntimeError(f"{label}: expected one current drawing for {identity!r}; found {len(matches)}")
-    document = matches[0]
-    views = [
-        candidate for sheet_name, candidate in _section_views(document, label=label)
-        if sheet_name == identity.sheet_name and candidate.GetName2() == identity.view_name
-    ]
-    if len(views) != 1:
-        raise RuntimeError(f"{label}: expected one current section for {identity!r}; found {len(views)}")
-    return document, views[0]
-
-
-def _section_visibility_identity(
-    app: Any, model: Any, view: Any, *, label: str
-) -> _SectionVisibilityIdentity:
-    """Prove a unique plain identity before a command can invalidate wrappers."""
-    path, title, name = model.GetPathName(), model.GetTitle(), view.GetName2()
-    if not isinstance(path, str) or any(not isinstance(value, str) or not value for value in (title, name)):
-        raise RuntimeError(f"{label}: drawing or section identity is unreadable")
-    matches = []
-    for sheet_name, candidate in _section_views(model, label=label):
-        if candidate.GetName2() != name:
-            continue
-        comparison = app.IsSame(candidate, view)
-        if type(comparison) is not int or comparison not in (0, 1):
-            raise RuntimeError(f"{label}: section identity comparison is unreadable: {comparison!r}")
-        if comparison == 1:
-            matches.append(_SectionVisibilityIdentity(path, title, sheet_name, name))
-    if len(matches) != 1:
-        raise RuntimeError(f"{label}: expected one native section identity; found {len(matches)}")
-    identity = matches[0]
-    current_model, current_view = _resolve_section_visibility_view(app, identity, label=label)
-    for current, expected in ((current_model, model), (current_view, view)):
-        comparison = app.IsSame(current, expected)
-        if type(comparison) is not int or comparison != 1:
-            raise RuntimeError(f"{label}: section identity resolved to a different native object")
-    return identity
 
 
 def _section_source_document(view: Any, *, label: str) -> Any:

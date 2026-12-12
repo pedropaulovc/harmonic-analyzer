@@ -90,20 +90,22 @@ def test_actual_stock_master_and_real_printed_span_family():
 
 
 def test_actual_pin_is_supported_at_every_manufactured_corner():
+    import pd_transgear_knob_shaft_stock_checks as stock_checks
+
     assert shaft.TOOTH_SPACE_GAUGE_PIN_DIA_MM == 1.016  # .040
-    contacts = shaft.tooth_space_gauge_contacts(shaft.TOOTH_SPACE_GAUGE_PIN_DIA_MM)
+    contacts = stock_checks.tooth_space_gauge_contacts(shaft.TOOTH_SPACE_GAUGE_PIN_DIA_MM)
     assert len(contacts) == 4
     assert min(c.root_air_mm for c in contacts) > 0.0
     assert min(c.tip_air_mm for c in contacts) > 0.0
     for diameter in (0.0, 1000.0):
         with pytest.raises(ValueError):
-            shaft.tooth_space_gauge_contacts(diameter)
+            stock_checks.tooth_space_gauge_contacts(diameter)
     assert shaft.TOOTH_SPACE_RUNOUT_TIR_MM == quality.toothspace_runout_tir_mm()
     # Unframed (Codjiflo r2 P2 on #3914): the shop's turned-shaft grade.
     assert shaft.KNURL_TOTAL_RUNOUT == quality.shaft_turned_runout_mm()
     assert shaft.JOURNAL_DIA_BAND is fits.SHAFT_G6_3_TO_6_MM
     assert "TO A" in shaft.TOOTH_SPACE_CALLOUT
-    assert shaft.TOOTH_SPACE_CALLOUT_POINT_MM[2] == 0.0
+    assert stock_checks.TOOTH_SPACE_CALLOUT_POINT_MM[2] == 0.0
 
 
 def test_true_front_disk_clears_the_knurl_the_stud_and_both_neck_corners():
@@ -346,13 +348,15 @@ def test_public_end_volume_disjoint_slab_composition():
 
 
 @pytest.mark.parametrize(
-    ("builder", "feed_drag"),
+    ("builder", "feed_drag", "uses_inspection"),
     (
-        ("build_pd_transgear_knob_shaft.py", False),
-        ("build_pd_transgear_drive_collar.py", True),
+        ("build_pd_transgear_knob_shaft.py", False, True),
+        ("build_pd_transgear_drive_collar.py", True, False),
     ),
 )
-def test_production_recipe_contains_real_profile_cap_and_grade_sources(builder, feed_drag):
+def test_production_recipe_contains_real_profile_cap_and_grade_sources(
+    builder, feed_drag, uses_inspection
+):
     # Exercise the ACTUAL production graph, not a copied AST fixture.
     import _buildgraph as graph
     from pathlib import Path
@@ -361,18 +365,16 @@ def test_production_recipe_contains_real_profile_cap_and_grade_sources(builder, 
     modules = {Path(path).stem for path in graph.module_deps_of(script)}
     assert {
         "pd_transgear_knob_shaft_spec",
-        "paper_drive_stock_inspection",
         "stock_form_cutter",
         "_fit_deviations",
         "_gear_quality",
         "_config",
     } <= modules
-    # The retired rear endcut model no longer reaches the shaft's cache key.
-    # The collar's knurl torque demand is the feed drag at the sleeve
-    # (pd_feed_drag.FEED_TORQUE_AT_SLEEVE_NMM, owner-approved basis, #3902),
-    # whose model brings the stock envelope into the collar's recipe.
+    assert ("paper_drive_stock_inspection" in modules) is uses_inspection
+    # Neither the knob shaft nor the drive collar drags the feed-pinion cutter
+    # endcut envelope into its recipe (#1637).
     assert ("pd_feed_drag" in modules) is feed_drag
-    assert ("paper_drive_stock_envelope" in modules) is feed_drag
+    assert "paper_drive_stock_envelope" not in modules
     tokens = graph.config_files_of(script)
     assert "tolerances/stock_form_quality.yaml" in tokens
     assert "test_pd48_knob_mechanics" not in modules

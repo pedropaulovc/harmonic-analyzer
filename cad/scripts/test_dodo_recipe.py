@@ -6432,3 +6432,23 @@ def test_check_recipe_dechatter_deps_come_from_measured_cuts_records() -> None:
     assert unrelated_html, "fixture check: dechatter/ holds unreferenced HTML reports"
     assert not (unrelated_html & file_deps)
 
+
+@pytest.mark.parametrize(
+    "stem",
+    (
+        "sh_vn_chain_link",
+        "sh_vn_music_wire",
+        "sh_vn_fillister_screw_91794a055",
+    ),
+)
+def test_vendor_parts_do_not_depend_on_paper_drive_stock_check_modules(
+    stem: str,
+) -> None:
+    """#1637: stock-envelope and stock-inspection checks live outside the
+    paper-drive geometry specs so unrelated vendor parts are never re-keyed by
+    edits to paper_drive_stock_envelope.py or paper_drive_stock_inspection.py."""
+    dodo = _load_dodo()
+    script = dodo.SCRIPTS_DIR / f"build_{stem}.py"
+    dep_names = {Path(path).name for path in dodo._part_file_deps(script, stem)}
+    assert "paper_drive_stock_envelope.py" not in dep_names
+    assert "paper_drive_stock_inspection.py" not in dep_names

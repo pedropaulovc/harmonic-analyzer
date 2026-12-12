@@ -1147,18 +1147,20 @@ def test_rack_datum_setup_uses_actual_translated_stock_form() -> None:
 
 
 def test_actual_partial_endcut_has_resolved_volume_and_step_material() -> None:
-    lower, upper = spec.endcut_volume_bounds_mm3()
+    import pd_transgear_feed_pinion_stock_checks as stock_checks
+
+    lower, upper = stock_checks.endcut_volume_bounds_mm3()
     assert 0.0 < lower <= upper
-    assert upper - lower <= spec.ENDCUT_VOLUME_ERROR_MM3 + 8 * math.ulp(upper)
+    assert upper - lower <= stock_checks.ENDCUT_VOLUME_ERROR_MM3 + 8 * math.ulp(upper)
     assert upper < spec.STOCK_PROFILE.gap_area_mm2 * (spec.FACE_WIDTH - spec.FULL_DEPTH)
     inner = spec.BOSS_DIA / 2.0
     outer = spec.OUTSIDE_DIA / 2.0
     annulus = math.pi * (outer * outer - inner * inner)
-    area_lo, area_hi = spec.step_seat_area_bounds_mm2(inner, outer)
+    area_lo, area_hi = stock_checks.step_seat_area_bounds_mm2(inner, outer)
     assert 0.0 < area_lo <= area_hi < annulus
-    assert area_hi - area_lo <= spec.STEP_SEAT_AREA_ERROR_MM2 + 8 * math.ulp(area_hi)
+    assert area_hi - area_lo <= stock_checks.STEP_SEAT_AREA_ERROR_MM2 + 8 * math.ulp(area_hi)
     with pytest.raises(ValueError, match="station"):
-        spec.step_seat_area_bounds_mm2(inner, outer, station_mm=spec.FULL_DEPTH - 1.0)
+        stock_checks.step_seat_area_bounds_mm2(inner, outer, station_mm=spec.FULL_DEPTH - 1.0)
 
 
 def test_certified_single_pin_contacts_real_finite_flanks() -> None:
