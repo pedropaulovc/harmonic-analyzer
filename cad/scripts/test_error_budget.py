@@ -802,11 +802,12 @@ def test_axis_dx_is_a_common_machine_draw_matching_exact_kinematics(nom):
 
 def test_axis_dx_budget_matches_the_drum_support_and_bracket_stack(budget):
     """#849 (owner ruling 2026-12-12 + PM-30MV envelope): axis_dx books the
-    Channel-0 worst-end direct pedestal-to-bracket stack (Check 4G pedestal X
-    shift + 8U/9E independent front-to-back Row 3 offset + pedestal V-drill
-    mandrel bore radial play + back MHA-DT-02 BoreLateral + DT-00 Row 6 +
-    CH-00 Row 6 + MHA-CH-08 BoreLateral + F-drill bore radial play over
-    MHA-CH-05), rounded up to the thousandth."""
+    bank-mean common-mode direct pedestal-to-bracket stack across channels
+    0..19 (Check 4G pedestal X shift + 8U/9E linear front-to-back bank-mean
+    Row 3 offset |(0 + (e_front - e_back))/2| <= BANK_X_LOCATE_BAND +
+    pedestal V-drill mandrel bore radial play + back MHA-DT-02 BoreLateral +
+    DT-00 Row 6 + CH-00 Row 6 + MHA-CH-08 BoreLateral + F-drill bore radial
+    play over MHA-CH-05), rounded up to the thousandth."""
     from _printed_tolerance import printed_band_mm
     import ch_channel_assembly_sheet as ch_sheet
     import ch_pivot_bracket_spec as brk
@@ -829,7 +830,7 @@ def test_axis_dx_budget_matches_the_drum_support_and_bracket_stack(budget):
     bore_radial_play = (brk.BORE_DIA + brk.DRILL_GROWTH - pivot_shaft.SHAFT_DIA) / 2.0
     worst = (
         dt_acc.PEDESTAL_X_TRIPWIRE_MM
-        + 2.0 * dt_drawing.BANK_X_LOCATE_BAND
+        + dt_drawing.BANK_X_LOCATE_BAND
         + ped_mandrel_play
         + ped_bore_lateral
         + dt_drawing.BACK_BRACKET_X_LOCATE_BAND

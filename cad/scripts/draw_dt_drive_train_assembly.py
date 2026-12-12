@@ -1049,14 +1049,15 @@ NORTH_EAR_Y_LIMITS = _inward_limits(
 )
 # #849 (owner ruling 2026-12-12 + Codjiflo r1 #4900305037/#4900305042/#4900305046):
 # Step 10 turns MHA-FR-01 90 deg on PM-30MV (hole-table X along mill X, Y0 to
-# column) so all touched faces lie <= 69.5 mm behind the spindle (+98.3 mm
-# above the 10 mm column floor, +110.5 mm Y travel spare) and the 113.23 mm
+# column) so all touched faces lie <= 69.69 mm behind the spindle (+98.1 mm
+# above the 10 mm column floor, +110.3 mm Y travel spare) and the 113.23 mm
 # face-to-face span runs along the 531 mm mill X travel. Zeroing DRO X on back
 # MHA-DT-02's left (+X) foot side (its local -X BoreLateral datum) and setting
 # back MHA-CH-08's right (-X) side face (its local -X BoreLateral datum) avoids
-# loose-shaft wobble and drops MHA-FR-01 X0, BANK_X_LOCATE_BAND and MHA-FR-05
-# out of axis_dx. Printed as a full .010 in .XXX title-block window (4.453-4.463,
-# not tight -> no necessity entry), charging its exact max offset (0.1326 mm).
+# loose-shaft wobble and drops MHA-FR-01 X0 and MHA-FR-05 out of axis_dx
+# (leaving only the 8U/9E bank-mean 1 * BANK_X_LOCATE_BAND yaw shift). Printed
+# as a full .010 in .XXX title-block window (4.453-4.463, not tight -> no
+# necessity entry), charging its exact max offset (0.1326 mm).
 BACK_BRACKET_X_GAP_MM = (
     (ROCKER_PIVOT_XY[0] - CAM_SHAFT_XY[0])
     - PEDESTAL_FOOT_WIDTH / 2.0
