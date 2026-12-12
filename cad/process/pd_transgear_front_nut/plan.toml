@@ -440,7 +440,7 @@ instruction_detailed = "3D probe in (console `M6 T99`). Raise Z clear; jog the b
 
 [[setups.operations]]
 instruction = "`G54` Z0: the front face, the 3D probe at X0 Y.1200, between the tapped hole and the outside, off the holes' line."
-instruction_detailed = "Raise Z clear; MDI `G0 X0 Y.1200`, the ball over the front face: touch it, `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#1 centre drill), at least {{process.spanner_tool_out_min_in:.2dot}} out of the chuck."
+instruction_detailed = "Raise Z clear; MDI `G0 X0 Y.1200`, the ball over the front face: Z zero + setter reference. Probe out; console `M6 T1` (#1 centre drill), at least {{process.spanner_tool_out_min_in:.2dot}} out of the chuck."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -496,7 +496,7 @@ gauge_checks = [{ gauge = "mill-z-dro", band_width_mm = "{{process.orient_band_m
 
 [[setups.operations]]
 instruction = "`G54` X0: the front face; Y0: the outside's axis; Z0: its top line at the hole. All with the 3D probe."
-instruction_detailed = "The 3D probe still in from Op 120. Ball about .10 below the nut's top and near its axis in Y, left of the front face: touch toward +X, `G10 L20 P1 X-.0571`. Raise; jog to X.1800 off the outside on its −Y side, lower to about .23 below the top: Y0 midway between the outside's two sides as Reading a size says, from −Y first; between them raise, cross over and lower. Raise; MDI `G0 X{{process.tap_x_mm:in.4dot}} Y0`, ball over the top line: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#1 centre drill)."
+instruction_detailed = "The 3D probe still in from Op 120. Ball about .10 below the nut's top and near its axis in Y, left of the front face: Zero tab X, corner BL, on the front face. Raise; jog to X.1800 off the outside on its −Y side, lower to about .23 below the top: Y0 midway between the outside's two sides as Reading a size says, from −Y first; between them raise, cross over and lower. Raise; MDI `G0 X{{process.tap_x_mm:in.4dot}} Y0`, ball over the top line: Z zero + setter reference. Probe out; console `M6 T1` (#1 centre drill)."
 
 [[setups.operations]]
 speed_kind = "spindle"

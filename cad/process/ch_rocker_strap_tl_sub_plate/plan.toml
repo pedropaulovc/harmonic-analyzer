@@ -137,26 +137,24 @@ blank_width_max_in = 3.535
 # nearer than 1.54. Setup 3's touches (the top parallel and the fixed
 # jaw with no plate in, the plate's end, the pockets) have nothing over the
 # plate's top within reach.
-# Work-zero entries (mm, model frame): the 3D probe's ball centre its
-# effective radius (1.4515, cnc.toml cnc.touch-probe) off the edge it
-# touches; its Z touch reads the face itself. Z: ch-rocker-strap-tl-sub-plate-01-edges
-# touches the table beside the bar, sp01_table_z_mm below Z0 (the 1-2-3
-# block and Z0 above the underside over it); ch-rocker-strap-tl-sub-plate-02-top
-# touches the top parallel, no plate in, sp02_parallel_z_mm below Z0. The
-# traveler prints each entry's terms (#3993), which the derivation test sums:
-# X, the left end 12.7 (the stop width) less the radius; sp01 Y, the
-# finished front edge 63.5 (the plate's width less the fence width) plus
-# edge_stock_mm and the radius (sp01_y_finished_set_mm once the front edge is
-# milled, #3648); sp02 Y, the fixed jaw at the back edge 12.7
-# less the radius; sp01 Z, block_height_mm plus the plate top's 10.5664 over
-# the underside; sp02 Z, that 10.5664.
-probe_radius_mm = 1.4515
-sp01_x_set_mm = -14.1515
-sp01_y_set_mm = -65.9675
-sp01_y_finished_set_mm = -64.9515
+# Work-zero offsets (mm, model frame, each a face's distance from its zero):
+# the probe widget zeroes on the face (X/Y on its Zero tab, Z by Z zero +
+# setter reference), then the step types the face's place. Z:
+# ch-rocker-strap-tl-sub-plate-01-edges touches the table beside the bar,
+# sp01_table_z_mm below Z0 (the 1-2-3 block and Z0 above the underside over
+# it); ch-rocker-strap-tl-sub-plate-02-top touches the top parallel, no plate
+# in, sp02_parallel_z_mm below Z0. X, the left end sp_left_end_mm (the stop
+# width) left of X0; sp01 Y, the as-received front edge sp01_front_edge_mm in
+# front of Y0: the finished front edge 63.5 (the plate's width less the fence
+# width) plus edge_stock_mm (sp01_front_finished_mm once the front edge is
+# milled, #3648); sp02 Y, the fixed jaw at the back edge sp02_back_edge_mm
+# behind Y0; sp01 Z, block_height_mm plus the plate top's 10.5664 over the
+# underside; sp02 Z, that 10.5664.
+sp_left_end_mm = 12.7
+sp01_front_edge_mm = 64.516
+sp01_front_finished_mm = 63.5
 sp01_table_z_mm = 35.9664
-sp02_x_set_mm = -14.1515
-sp02_y_set_mm = 11.2485
+sp02_back_edge_mm = 12.7
 sp02_parallel_z_mm = 10.5664
 # Tapping under the spring tap guide (tools.tap-guide-fisher), on Setup 3's
 # 1.5 in parallels: the guide and the tap in its wrench together reach at
@@ -369,7 +367,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off. The bar broad face down on three 1-2-3 blocks (the two Taytools blocks plus one makerspace block) lying flat (1 in up, 3 in along X), centred under the plate's 3 in (their front ends .54 behind the bar's front edge), 1/2 in clear of both edges it mills: one 1 in in from each end, one under the middle. The plate's middle, 1.54 in behind the bar's front edge, over the table's middle T-slot (the front or back slot puts an edge's passes past the Y travel). Two step clamps along X from studs in that slot beyond the bar's ends, one over the middle of each end block (2-1/2 in in from the end); no step clamp over an edge the cutter runs along." # LMS 1268 kit
 zero = { offset = "`G54`", x = "{{cad.stop_width_mm:in.3dot}} in in from the bar's left end", y = "2.540 in behind the bar's as-received front edge (the plate's fence face, cut in Setup 3); +Y toward the back of the table", z = "{{cad.plate_top_height_mm:in.3dot}} above the underside" }
-datum = "Program ch-rocker-strap-tl-sub-plate-01-edges, in the plate's frame. The bar moved: clamp it again, repeat the first operation, `G10 L20 P1 Y{{process.sp01_y_finished_set_mm:in.4dot}}` (front edge −2.5000 − probe radius {{process.probe_radius_mm:in.4dot}}) on a finished edge, and run the file again."
+datum = "Program ch-rocker-strap-tl-sub-plate-01-edges, in the plate's frame. The bar moved: clamp it again, repeat the first operation, but on a finished edge the Y entry is `G10 L20 P1 Y<the DRO Y − {{process.sp01_front_finished_mm:in.4dot}}>` (front edge at −2.5000), and run the file again."
 diagram = { file = "diagrams/edges.svg", alt = "Plan of the bar on the table: three 1-2-3 blocks under the plate's 3 in, the third under its middle, and two step clamps along X over the end blocks; the 1/2 in end mill, to scale, on the front edge's first pass, fed +X; then the back edge's .46 in, fed −X." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = [88.9, "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -1.016], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
@@ -381,8 +379,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.length_mm}}"], supports_mm = ["{{process.strap_inset_mm}}", "{{process.strap_right_x_mm}}"], section_mm = { y = "{{cad.width_mm}}", z = "{{cad.thickness_mm}}" } }
 
 [[setups.operations]]
-instruction = "Once per table setup, the bar clamped. 3D probe, ball on the table's top (not over a T-slot) about 2 in left of the bar's left end, in line with its front edge: `G10 L20 P1 Z-{{process.sp01_table_z_mm:in.4dot}}` (1-2-3 block −{{process.block_height_mm:in.4dot}} − plate top over the underside .4160). On the bar's left end, .15 behind its front edge, the ball .10 below the bar's top: `G10 L20 P1 X{{process.sp01_x_set_mm:in.4dot}}` (left end −.5000 − probe radius .0571); on its front edge, the ball .10 below its top: `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}` (front edge −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}} − probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "Once per table setup, the bar clamped. 3D probe, ball on the table's top (not over a T-slot) about 2 in left of the bar's left end, in line with its front edge: `G10 L20 P1 Z-{{process.sp01_table_z_mm:in.4dot}}` (1-2-3 block −{{process.block_height_mm:in.4dot}} − plate top over the underside .4160). On the bar's left end toward +X, .15 behind its front edge, the ball .10 below the bar's top: `G10 L20 P1 X{{process.sp01_x_set_mm:in.4dot}}` (left end −.5000 − probe radius .0571); on its front edge toward +Y, the ball .10 below its top: `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}` (front edge −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}} − probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction = "Once per table setup, the bar clamped. 3D probe, ball on the table's top (not over a T-slot) about 2 in left of the bar's left end, in line with its front edge: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.sp01_table_z_mm:in.4dot}}>` (the table at 1-2-3 block −{{process.block_height_mm:in.4dot}} − plate top over the underside .4160) and Setter reference with current tool. Zero tab X, corner BL: on the bar's left end, .15 behind its front edge, the ball .10 below the bar's top; then `G10 L20 P1 X<the DRO X − {{process.sp_left_end_mm:in.4dot}}>` (left end at −.5000). Zero tab Y, corner BL: on its front edge, the ball .10 below its top; then `G10 L20 P1 Y<the DRO Y − {{process.sp01_front_edge_mm:in.4dot}}>` (front edge at −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}}). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "Once per table setup, the bar clamped. 3D probe, ball on the table (no T-slot) 2 in left of the bar, in line with its front edge: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z − {{process.sp01_table_z_mm:in.4dot}}>` (the table at 1-2-3 block −{{process.block_height_mm:in.4dot}} − plate top over the underside .4160), Setter reference with current tool. Ball .10 below the bar's top: Zero tab X, corner BL, left end, .15 behind the front edge; `G10 L20 P1 X<the DRO X − {{process.sp_left_end_mm:in.4dot}}>` (left end at −.5000). Zero tab Y, corner BL, front edge; `G10 L20 P1 Y<the DRO Y − {{process.sp01_front_edge_mm:in.4dot}}>` (front edge at −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}}). `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -437,8 +435,8 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: `G10 L20 P1 Z-{{process.sp02_parallel_z_mm:in.4dot}}` (the plate's underside, which sits on it); on the fixed jaw's face: `G10 L20 P1 Y{{process.sp02_y_set_mm:in.4dot}}` (back edge .5000 − probe radius .0571). Clamp the plate; the probe on its LEFT end: `G10 L20 P1 X{{process.sp02_x_set_mm:in.4dot}}` (left end −.5000 − probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
-instruction_detailed = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: `G10 L20 P1 Z-{{process.sp02_parallel_z_mm:in.4dot}}` (the plate's underside, which sits on it); on the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.sp02_y_set_mm:in.4dot}}` (back edge .5000 − probe radius .0571). Clamp the plate; the probe on its LEFT end toward +X: `G10 L20 P1 X{{process.sp02_x_set_mm:in.4dot}}` (left end −.5000 − probe radius .0571). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
+instruction = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.sp02_parallel_z_mm:in.4dot}}>` (the plate's underside, which sits on it) and Setter reference with current tool. Zero tab Y, corner BL: on the fixed jaw's face; then `G10 L20 P1 Y<the DRO Y + {{process.sp02_back_edge_mm:in.4dot}}>` (back edge at .5000). Clamp the plate; Zero tab X, corner BL: on its LEFT end; then `G10 L20 P1 X<the DRO X − {{process.sp_left_end_mm:in.4dot}}>` (left end at −.5000). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
+instruction_detailed = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.sp02_parallel_z_mm:in.4dot}}>` (the plate's underside, which sits on it) and Setter reference with current tool. Zero tab Y, corner BL: on the fixed jaw's face, from the front; then `G10 L20 P1 Y<the DRO Y + {{process.sp02_back_edge_mm:in.4dot}}>` (back edge at .5000). Clamp the plate; Zero tab X, corner BL: on its LEFT end, from the left; then `G10 L20 P1 X<the DRO X − {{process.sp_left_end_mm:in.4dot}}>` (left end at −.5000). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
 
 [[setups.operations]]
 instruction = "The plate clamped and its X set: the jacks, under each end, centred on its width {{process.jack_inset_mm:in.2dot}} in from the end ({{process.jack_height_mm:in.3dot}} above the table): at the LEFT end the machinist's jack (3–4 in) on a 1-2-3 block lying flat, at the right end the Little Giant jack screw (2-1/4–3-3/8 in) on a 1-2-3 block on its 2 in side. DTI on its magnetic base, on the plate's top over each jack, zeroed; raise the jack until the needle just moves (.0005 at most), then lock it. Lower both before the vise opens." # HHIP 3900-0070, HHIP 3900-0266
@@ -628,7 +626,7 @@ fluid = "tap"
 # fence; the jaws are under the plate top.
 [[setups.operations]]
 instruction = "Before unclamping: X0 and Y0 picked up again with the 3D probe on the cut stop face and on the cut fence face at its middle, the ball's bottom .005 over the plate, its centre under their tops: the drawing dimensions the walls and hub from them."
-instruction_detailed = "Before unclamping. Spindle off, stopped: tap guide out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.3000 Y-.7500`, `G0 Z.0050`; stop face toward −X: `G10 L20 P1 X.0571` (stop face .0000 + probe radius .0571). Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.3000` (fence middle), `G0 Z.0050`; fence face toward +Y: `G10 L20 P1 Y-.0571` (fence face .0000 − probe radius .0571)."
+instruction_detailed = "Before unclamping. Spindle off, stopped: tap guide out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.3000 Y-.7500`, `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.3000` (fence middle), `G0 Z.0050`; Zero tab Y, corner BR: on the fence face."
 
 [[setups.operations]]
 instruction = "The pockets' far walls (3D probe), against this setup's Inspection."

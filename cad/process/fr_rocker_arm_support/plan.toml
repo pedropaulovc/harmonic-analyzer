@@ -526,7 +526,7 @@ beam = { axis = "x", hold = "solid", extent_mm = [-101.6, 101.6], seat_mm = [-10
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the sawn ends, Y0 midway between sides A and B, Z0 the FOOT edge (3D probe)."
-instruction_detailed = "3D probe, its ball 1/4 in below the FOOT edge and 1/2 in in from side A, clear of the clamps: X0 midway between the sawn ends, the left first, the middle at the Holding's shift (Reading a size: X0 then stands where Setup 3 picks it); note their size. At X0, Y0 midway between sides B and A, side B first (Reading a size). Ball on the FOOT edge at X0 Y0: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, its ball 1/4 in below the FOOT edge and 1/2 in in from side A, clear of the clamps: X0 midway between the sawn ends, the left first, the middle at the Holding's shift (Reading a size: X0 then stands where Setup 3 picks it); note their size. At X0, Y0 midway between sides B and A, side B first (Reading a size). Ball on the FOOT edge at X0 Y0: Z zero + setter reference."
 inspection = "The size between the sawn ends {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} (the slab's length). If outside: the bar is not the one the files are programmed for; do not cut, exchange it and start again at Setup 1."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [201.676, 204.724] },
@@ -580,7 +580,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-101.6, 101.6], supports_mm 
 
 [[setups.operations]]
 instruction = "Before the clamps: `G54` X0 midway between the sawn ends, Y0 {{process.stud_y_mm:in.2f}} in front of the middle T-slot's centre line, Z0 H below side A (3D probe)."
-instruction_detailed = "3D probe, 1/4 in in from the far bar edge and 1/2 in below side A (the front of the slab is out of the spindle's reach): X0 midway between the sawn ends, the left first (Reading a size); note their size. At X−5.5000 (the probe's body clear of the left end), the ball 1/8 in down in the middle T-slot: Y midway between its front and back walls, the middle at Y{{process.stud_y_mm:in.4dot}} (the middle T-slot's centre; Reading a size). Ball on side A's middle: `G10 L20 P1 Z<H>`."
+instruction_detailed = "3D probe, 1/4 in in from the far bar edge and 1/2 in below side A (the front of the slab is out of the spindle's reach): X0 midway between the sawn ends, the left first (Reading a size); note their size. At X−5.5000 (the probe's body clear of the left end), the ball 1/8 in down in the middle T-slot: Y midway between its front and back walls, the middle at Y{{process.stud_y_mm:in.4dot}} (the middle T-slot's centre; Reading a size). Ball on side A's middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + H>` (side A at H), then Setter reference with current tool."
 inspection = "The size between the sawn ends {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}}, as at Op 20. If outside: a chip or burr is under the ball; clean both ends and probe again."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [201.676, 204.724] },
@@ -720,7 +720,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0127] }]
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the part's middle: X0 Y{{process.stud_y_mm:in.4dot}} on the datum hole's centre; Z0 H below side A (3D probe)."
-instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line, now behind the middle): X0 midway between its walls, then Y midway between them, the middle at Y{{process.stud_y_mm:in.4dot}} (the datum hole's centre; Reading a size). Raise Z clear; ball on side A's boss between the holes: `G10 L20 P1 Z<H>`."
+instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line, now behind the middle): X0 midway between its walls, then Y midway between them, the middle at Y{{process.stud_y_mm:in.4dot}} (the datum hole's centre; Reading a size). Raise Z clear; ball on side A's boss between the holes: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + H>` (side A at H), then Setter reference with current tool."
 
 [[setups.operations]]
 steps = [
@@ -811,8 +811,8 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0127] }]
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Z0 on side B's boss between the nuts: `G10 L20 P1 Z<H>`. Note the place on Z (Reading a size) of side B at six places 1/4 in from the sawn ends: by the far bar edge, the middle, over the front jacks." },
-  { kind = "action", text = "Run each of the seven jacks up by hand to just touch the slant face (see Holding); read the six places again." },
+  { kind = "action", text = "Z0 on side B's boss between the nuts: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + H>`, Setter reference with current tool. Note side B's place on Z (Reading a size) at six places 1/4 in from the sawn ends: far bar edge, middle, over the front jacks." },
+  { kind = "action", text = "Run the seven jacks up by hand to just touch the slant face (see Holding); read the six places again." },
   { kind = "check", text = "Each within .001 of its first place." },
   { kind = "stop", text = "A place has risen: back off the jacks near it, run them up lighter, read again." },
 ]
@@ -907,7 +907,7 @@ instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line,
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Z0 on the boss between the nuts: `G10 L20 P1 Z<H>`. `G54` kept, the place on Z (Reading a size, a face's place) of side B over each jack: Y3.7500 at X−3.7500, X0 and X3.7500; of the slant face at X±3.5000, Y0 and Y−1.7000; note each." },
+  { kind = "action", text = "Z0 on the boss between the nuts: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + H>`, Setter reference with current tool. `G54` kept, the place on Z (Reading a size, a face's place) of side B over each jack: Y3.7500 at X−3.7500, X0, X3.7500; of the slant face at X±3.5000, Y0, Y−1.7000; note each." },
   { kind = "action", text = "Run the seven jacks up by hand to just touch (see Holding); the seven places again, the same way." },
   { kind = "check", text = "Each within .001 of its first place." },
   { kind = "stop", text = "A place has risen: back off the jacks near it, run them up lighter, read the places again." },

@@ -273,10 +273,9 @@ def context(
     # readings, halved, plus the pin gauge's under-.001 shake, halved.
     _agree(plan, "web_read_error_mm", 0.001 * IN / 2 + 0.001 * IN / 2)
 
-    # Setup 2's X0: the 3D probe's ball, its centre on the axis, touches the
-    # crown's apex, so the touch-off is its effective radius plus the crown's
-    # height there.
-    _agree(plan, "rim_probe_x_mm", p["probe_radius_mm"] + APEX_CROWN_MM)
+    # Setup 2's X0: the widget zeroes X on the crown's apex, which stands the
+    # crown's height there left of the rim plane.
+    _agree(plan, "rim_apex_x_mm", APEX_CROWN_MM)
     # Ops 30 and 40 place the ball's centre on the axis by its miked radius.
     _agree(plan, "ball_radius_mm", _shop_tool(plan, shop, "probe")["diameter_mm"] / 2)
 

@@ -515,7 +515,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0, the tailstock still back. 3D probe in (console `M6 T99`). The ball .20–.25 off the outer disc's tail-side face, at the axis by eye, its centre about 1.1 over the axis by eye (between the washer and the rims; under .80 the probe's body meets the blank): touch toward −X, `G10 L20 P1 X<t + .0571>` (disc t + probe radius .0571). Raise; probe out. Bring the tailstock's centre into the arbor's end, snug, lock it."
+instruction = "X0, the tailstock still back. 3D probe in (console `M6 T99`). The ball .20–.25 off the outer disc's tail-side face, at the axis by eye, its centre about 1.1 over the axis by eye (between the washer and the rims; under .80 the probe's body meets the blank): Zero tab X, corner BR, on that face, from the right; then `G10 L20 P1 X<the DRO X + t>` (the face at disc t). Raise; probe out. Bring the tailstock's centre into the arbor's end, snug, lock it."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -547,7 +547,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Z0 on the block's top, mid-block: `G10 L20 P1 Z0` (Zeroing). X and Y back over the work, the ball 1.6 in front of the blank's middle; `G0 Z<C + 1.9000>`, `G0 Z<C + .9000>` (lower, the probe's body hits the blank). Y0 midway between the blank's front and back, the front first (Reading a size); to cross: `G0 Z<C + 1.9000>`, `G0 Y2.9000`, `G0 Z<C + .9000>`. Y0 then stands on the axis."
+instruction = "3D probe in (console `M6 T99`). Z0 on the block's top, mid-block: Z zero + setter reference. X and Y back over the work, the ball 1.6 in front of the blank's middle; `G0 Z<C + 1.9000>`, `G0 Z<C + .9000>` (lower, the probe's body hits the blank). Y0 midway between the blank's front and back, the front first (Reading a size); to cross: `G0 Z<C + 1.9000>`, `G0 Y2.9000`, `G0 Z<C + .9000>`. Y0 then stands on the axis."
 
 [[setups.operations]]
 speed_kind = "other"

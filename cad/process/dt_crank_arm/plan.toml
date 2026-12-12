@@ -354,7 +354,7 @@ instruction = "Load: parallels' left ends {{process.parallel_inset_min_mm:in.2do
 
 [[setups.operations]]
 instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's left end, Z0 on the O face: 3D probe."
-instruction_detailed = "3D probe toward +Y on the fixed jaw's face: `G10 L20 P1 Y−.0571`; toward +X on the blank's left end: `G10 L20 P1 X−.0571`. Raise Z clear of the work; MDI `G0 X.7874 Y−.5000`; ball over the O face: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: on the fixed jaw's face. Zero tab X, corner BL: on the blank's left end. Raise Z clear of the work; MDI `G0 X.7874 Y−.5000`; ball over the O face: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -443,7 +443,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [-104.14, 0], clamp_mm = [
 
 [[setups.operations]]
 instruction = "`G54` Y0 on the fixed jaw's face; X0 on the hub end's tip (3D probe toward −X, at Y −.5000, the tip's crown); Z0 on the O face at X −1.1811 (solid face between the seat and the anchor hole)."
-instruction_detailed = "3D probe toward +Y on the fixed jaw's face: `G10 L20 P1 Y−.0571`. Raise Z clear of the work; MDI `G0 Y−.5000`; probe toward −X on the hub end's tip: `G10 L20 P1 X.0571`. Raise Z clear of the work; MDI `G0 X−1.1811 Y−.5000` (clear of the seat's edge at −.88 and of the anchor hole); ball over the O face: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe. Zero tab Y, corner BR: on the fixed jaw's face. Raise Z clear of the work; MDI `G0 Y−.5000`; Zero tab X, corner BR: on the hub end's tip, from the right. Raise Z clear of the work; MDI `G0 X−1.1811 Y−.5000` (clear of the seat's edge at −.88 and of the anchor hole); ball over the O face: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"

@@ -427,7 +427,7 @@ instruction_detailed = "3D probe in. Raise Z clear of the pilot; jog the ball by
 
 [[setups.operations]]
 instruction = "`G54` Z0: the seat face, the 3D probe."
-instruction_detailed = "Raise Z clear of the pilot; MDI `G0 X0 Y.2800` (over the seat face between the pilot and the outside, off the dowels' line). 3D probe, ball over the seat face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#1 centre drill), at least {{process.spot_out_min_in:.2dot}} out of the chuck so the chuck clears the pilot."
+instruction_detailed = "Raise Z clear of the pilot; MDI `G0 X0 Y.2800` (over the seat face between the pilot and the outside, off the dowels' line). 3D probe, ball over the seat face: Z zero + setter reference. Probe out; console `M6 T1` (#1 centre drill), at least {{process.spot_out_min_in:.2dot}} out of the chuck so the chuck clears the pilot."
 
 [[setups.operations]]
 speed_kind = "spindle"

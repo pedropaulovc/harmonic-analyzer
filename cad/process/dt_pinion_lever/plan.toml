@@ -474,7 +474,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.piece_max_m
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the hub's axis, Z0 face B: 3D probe."
-instruction_detailed = "3D probe: fixed jaw beside piece toward +Y (ball .13 above parallel), `G10 L20 P1 Y{{process.probe_jaw_y_mm:in.4dot}}` (hub's axis from jaw {{process.half_width_mm:in.4dot}} − probe radius .0571); piece's LEFT end toward +X, `G10 L20 P1 X{{process.probe_end_x_mm:in.4dot}}` (left end −{{process.hub_from_end_mm:in.4dot}} − probe radius .0571). Raise Z clear; MDI `G0 X1.5750 Y.8250` (over frame), ball over face B: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .13 above parallel, on the fixed jaw beside the piece; then `G10 L20 P1 Y<the DRO Y + {{process.half_width_mm:in.4dot}}>` (the jaw at +{{process.half_width_mm:in.4dot}}, Y0 on the hub's axis). Zero tab X, corner BL: on the piece's LEFT end; then `G10 L20 P1 X<the DRO X − {{process.hub_from_end_mm:in.4dot}}>` (left end at −{{process.hub_from_end_mm:in.4dot}}, X0 on the hub's axis). Raise Z clear; MDI `G0 X1.5750 Y.8250` (over frame), ball over face B: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -566,7 +566,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still clamped, the file ended: blow the bore clean; calipers' depth rod from face B across the hub's face down to the bore's floor."
-inspection = "Depth {{cad.bore_depth_min_in:.3dot}}–{{cad.bore_depth_max_in:.3dot}}. Under: `G10 L20 P1 Z<the DRO Z + ({{cad.bore_depth_in:.3dot}} − the reading)>` and rerun dt-pinion-lever-04-top-holes from its start, then re-check. Over: scrap."
+inspection = "Depth {{cad.bore_depth_min_in:.3dot}}–{{cad.bore_depth_max_in:.3dot}}. Under: `G10 L20 P1 Z<the DRO Z + ({{cad.bore_depth_in:.3dot}} − the reading)>`, then Setter reference with current tool, and rerun dt-pinion-lever-04-top-holes from its start, then re-check. Over: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bore_depth_band_mm}}" }]
 
 [[setups.operations]]
@@ -593,7 +593,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.piece_max_m
 
 [[setups.operations]]
 instruction = "`G54` Y0 fixed jaw, X0 ref hole (verify Y middle −.800 ± .004), Z0 face B from Op 10 thickness: 3D probe."
-instruction_detailed = "3D probe: fixed jaw toward +Y (ball .13 above parallel), `G10 L20 P1 Y{{process.probe_jaw_y_mm:in.4dot}}` (hub's axis from jaw {{process.half_width_mm:in.4dot}} − probe radius .0571). Ball in ref hole (.05 deep): X middle at X−{{process.ref_hole_y_mm:in.4dot}} (Reading a size, left wall first), then Y middle (front wall first; Y0 kept). Raise Z clear; MDI `G0 X-1.5750 Y.7850` (over frame), ball over face up: `G10 L20 P1 Z<Op 10 thickness>`. Probe out."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .13 above parallel, on the fixed jaw; then `G10 L20 P1 Y<the DRO Y + {{process.half_width_mm:in.4dot}}>` (the jaw at +{{process.half_width_mm:in.4dot}}, Y0 on the hub's axis). Ball in ref hole (.05 deep): X middle at X−{{process.ref_hole_y_mm:in.4dot}} (Reading a size, left wall first), then Y middle (front wall first; Y0 kept). Raise Z clear; MDI `G0 X-1.5750 Y.7850` (over frame), ball over face up: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + the Op 10 thickness>` (face up at the thickness over the parallels), then Setter reference with current tool. Probe out."
 inspection = "Ref hole Y middle −.800 ± .004. Outside: re-seat edge F on fixed jaw and parallels, then re-zero."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [20.2184, 20.4216] }]
 

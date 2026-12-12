@@ -356,7 +356,7 @@ feed = "saw arm lowered by hand"
 instruction = "Each blank: vise on, parallels as in Holding; the blank on them, centred on the jaws; tighten, then tap it down until neither parallel moves."
 
 [[setups.operations]]
-instruction = "3D probe: X0 midway between the blank's left and right ends (Reading a size, left end first); Y0 on front face toward +Y, ball .10 under top (`G10 L20 P1 Y-.0571`); Z0 on top near left end (`G10 L20 P1 Z0`). Console `M6 T5` (1/2 in HSS end mill, {{process.hss_half_projection_mm:in.2f}} out)."
+instruction = "3D probe: X0 midway between the blank's left and right ends (Reading a size, left end first); Y0: Zero tab Y, corner BL, on the front face, ball .10 under top; Z0 on top near left end (Z zero + setter reference). Console `M6 T5` (1/2 in HSS end mill, {{process.hss_half_projection_mm:in.2f}} out)."
 
 [[setups.operations]]
 fluid = "aluminium.mill_hss"
@@ -382,7 +382,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "If the depth is short: reclamp and set X0 Y0 (Ops 20–30). 3D probe on slot floor: `G10 L20 P1 Z0`; console `M6 T5`. Spindle on, set 1292; run Op 40's MDI with `Z-<the shortfall>`. Spindle off at its switch; repeat Op 50."
+instruction = "If the depth is short: reclamp and set X0 Y0 (Ops 20–30). 3D probe on slot floor: Z zero + setter reference; console `M6 T5`. Spindle on, set 1292; run Op 40's MDI with `Z-<the shortfall>`. Spindle off at its switch; repeat Op 50."
 
 # Setup 2: the bond (owner ruling 2026-11-24, fit audit question 2), moved
 # from the hub traveler. The hub stands on its lathe-faced end (Op 20 or Op
@@ -481,7 +481,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe: ball .08 above strap on hub top end: X0 midway between left/right sides (Reading a size, left first), Y0 midway front/back; then ball over strap over left block (~1 in left of X0): `G10 L20 P1 Z0`."
+instruction = "3D probe: ball .08 above strap on hub top end: X0 midway between left/right sides (Reading a size, left first), Y0 midway front/back; then ball over strap over left block (~1 in left of X0): Z zero + setter reference."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -529,7 +529,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "Clamp both clamps snug (right tip flat on tip block, no light under it). Re-probe X0 Y0 on the hub's top end (places the F bore) and Z0 on the strap over the left block (`G10 L20 P1 Z0`)."
+instruction = "Clamp both clamps snug (right tip flat on tip block, no light under it). Re-probe X0 Y0 on the hub's top end (places the F bore) and Z0 on the strap over the left block (Z zero + setter reference)."
 
 [[setups.operations]]
 speed_kind = "spindle"

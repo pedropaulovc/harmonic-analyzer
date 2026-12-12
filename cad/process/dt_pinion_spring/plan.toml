@@ -351,7 +351,7 @@ beam = { axis = "x", hold = "plate", extent_mm = ["{{process.piece_x_mm}}", "{{p
 
 [[setups.operations]]
 instruction = "Load spoil plate on 1 in parallels per Holding; tap down onto parallels. `G54` X0 plate left end, Y0 fixed jaw: 3D probe."
-instruction_detailed = "Load spoil plate on 1 in parallels per Holding; close vise and tap down onto parallels. 3D probe: fixed jaw toward +Y (ball .10 below jaw top), `G10 L20 P1 Y-.0571`; plate's left end toward +X (ball .10 below plate top), `G10 L20 P1 X-.0571`. Probe out."
+instruction_detailed = "Load spoil plate on 1 in parallels per Holding; close vise and tap down onto parallels. 3D probe. Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw. Zero tab X, corner BL: ball .10 below plate top, on the plate's left end. Probe out."
 
 [[setups.operations]]
 instruction = "Caliper the drill cover across its 3/4 in height at both ends."
@@ -376,7 +376,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L20 P1 Z0`. Probe out. Console `M6 T1` (#30 drill, at least {{process.drill_30_projection_min_mm:in.2dot}} out of the drill chuck)."
+instruction = "3D probe, ball over the bare plate top right of the tape: Z zero + setter reference. Probe out. Console `M6 T1` (#30 drill, at least {{process.drill_30_projection_min_mm:in.2dot}} out of the drill chuck)."
 
 [[setups.operations]]
 steps = [

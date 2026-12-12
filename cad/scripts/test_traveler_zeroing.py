@@ -8,13 +8,16 @@ finder and the end mill dragged on a feeler leaf gave way to the probe. The
 shop's standing page (row "Zeroing") sets every zero as the owner's probing
 manual does (owner rulings 2026-12-08/09): on the trigger the controller
 latched, never where the probe stopped, by the probe widget (X, Y on its
-Zero tab, Z by Z zero + setter reference), a step's entry then typed from
-the DRO; without the widget, the manual's own fallbacks (Appendix C's Z
-macro, Appendix A's X/Y by hand), never a stop-based ``G38.2``. A side
-entry carries the probe's effective radius, half the calibrated effective
-tip in the inventory (``cnc.toml`` ``cnc.touch-probe``, the WP-500's at F30
-mm/min, owner ruling 2026-12-08, #4213); a plan whose recipe needs it
-carries it as ``process.probe_radius_mm``.
+Zero tab and the corner the step names, Z by Z zero + setter reference);
+without the widget, the manual's own fallbacks (Appendix C's Z macro,
+Appendix A's X/Y by hand), never a stop-based ``G38.2``. A step prints the
+widget's action, never a touch entry, and puts a face not at 0 at its value
+n by one offset from that zero, ``G10 L20 P1 X<the DRO X + n>`` (the
+convention the owner approved on #4476, 2026-12-12). The widget's X, Y zero
+holds the probe's effective radius, half the calibrated effective tip in the
+inventory (``cnc.toml`` ``cnc.touch-probe``, the WP-500's at F30 mm/min,
+owner ruling 2026-12-08, #4213); a plan whose recipe needs it carries it as
+``process.probe_radius_mm``.
 
 Across every printed string of an enrolled plan, its pictures' text and the
 standing page:
@@ -25,12 +28,26 @@ standing page:
 - no Z zero set by a hand touch (a tool dragged on a feeler leaf or a gauge
   block), unless kept for a named reason in :data:`KEEP_HAND_Z` (the probe
   cannot reach there), and no plate or puck on the work;
+- no touch entry: no ``G10 L20 P1`` on X or Y but an offset from the DRO
+  (``G10 L20 P1 X-.0571``, a bound value and ``Y<the mean depth − .0571>``
+  all set the zero where the ball stands, typed at the stop), unless kept
+  for a named reason in :data:`KEEP_SET_XY` (no probe touches there: a
+  cutter's own tip on a leaf, a DTI-centred spindle, a zero carried by a
+  ``G0``), and none on Z but an offset or a kept hand touch (``G10 L20 P1
+  Z0`` at a probe touch is the widget's Z zero + setter reference);
 - no ``G38`` (a stop-based touch) and no two-touch midpoint read where the
   probe stopped (``half the DRO``, two readings ``equal and opposite``, a
   ``standing Z touch``): the standing page's Reading a size and Z zero +
   setter reference read on the latched trigger (#4253);
-- the probe radius the standing page and the plans print is the inventory's,
-  in inches to four places.
+- every Z0 shift a plan prints, ``G10 L20 P1 Z<the DRO Z …>``, is followed
+  by Setter reference with current tool before its sentence ends and before
+  the file runs again: the next file's ``M6`` Measure tool refuses a ``G54``
+  Z moved since the last reference (probing manual section 4, "Any new Z0
+  needs a new reference"). Not where the tool in is one the setter cannot
+  measure: a :data:`KEEP_HAND_Z` text, or a shift kept for a named reason
+  in :data:`KEEP_NO_SETTER`;
+- the probe radius the standing page prints and the plans' parameters hold
+  is the inventory's, in inches to four places.
 """
 
 from __future__ import annotations
@@ -61,8 +78,16 @@ STOP_READ = re.compile(
     r"|\baverage (?:the two |[XYZ] )?(?:DRO )?(?:[XYZ] )?readings?\b",
     re.IGNORECASE,
 )
-# A probe offset printed as a value: G10 L20 P1 X-.0571.
-RADIUS_WORD = re.compile(r"G10 L20 P1 [XY]([−-]?\.\d{4})\b")
+# A touch entry: a G10 L20 P1 that sets the zero where the ball stands
+# instead of offsetting the widget's zero from the DRO (#4476).
+TOUCH_ENTRY = re.compile(r"G10 L20 P1 ([XYZ])(?!<the DRO \1\b)")
+# A Z0 shift and its setter reference. The reference must come before the
+# shift's sentence ends and before the file runs again (a run on the old
+# reference is what the reference guards); alternatives ("-37 …, -38 …,
+# then Setter reference with current tool") share one.
+Z_SHIFT = re.compile(r"G10 L20 P1 Z<the DRO Z[^<>]*>")
+SETTER_REFERENCE = re.compile(r"\bsetter reference with current tool\b", re.IGNORECASE)
+SHIFT_END = re.compile(r"\b(?:re-?)?run\b|\.(?:\s|$)", re.IGNORECASE)
 
 # Plans that keep a hand Z touch: {stem: {exact printed text: why the 3D
 # probe cannot set that zero}}.
@@ -119,6 +144,65 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     },
 }
 
+# X or Y zeros set to a value where no probe touches: {stem: {exact printed
+# text: why}}. A gear or form cutter, a fly cutter's bit or a saw is the
+# tool and its file loads none: its own tip is set off the work's outside
+# on a leaf, which neither the probe nor the setter can stand in for.
+_CUTTER_TIP = "the cutter is the tool and its file loads none: its own tooth's tip is set off the work's outside on the leaf, which the probe cannot stand in for"
+KEEP_SET_XY: dict[str, dict[str, str]] = {
+    "dt_alignment_pinion": {
+        "until the {{process.leaf_in:.3dot}} leaf just drags: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
+    },
+    "dt_cone_gear": {
+        "until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's tip and the outside: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
+    },
+    "dt_cone_tip_gear": {
+        "until the {{process.leaf_in:.3dot}} feeler blade just drags between the bit's tip and the leaves' outside: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": "the fly cutter bar's bit is the tool and its file loads none: the bit's own tip is set off the work's outside on the leaf, which the probe cannot stand in for",
+    },
+    "dt_crank_drive_gear": {
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
+    },
+    "dt_crank_pinion": {
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<−.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`": _CUTTER_TIP,
+    },
+    "dt_cylinder_gear": {
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the saw's rim and that tip (it stands {{process.saw_tip_drop_in:.4dot}} inside the tips' circle at the space): `G10 L20 P1 Y<{{process.saw_tip_drop_in:.4dot}} − {{process.leaf_in:.4dot}}>`": "the slitting saw is the tool and its file loads none: its own rim is set off a tooth tip on the leaf, which the probe cannot stand in for",
+    },
+    "pd_feed_rack": {
+        "Then `G10 L20 P1 X0`: X0 is on the tooth": "no touch: the spindle stands where `G0` put it from the probed X0, so the line carries that zero over to the tooth exactly",
+        "then `G10 L20 P1 X<the hole's E + t>`: X0 is on the LEFT end again": "no touch: the spindle stands at the tooth's X0 by `G0`, so the line carries the zero back to the probed LEFT end exactly",
+    },
+    "pd_rack_pinion": {
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y<half of {{process.od_nominal_in:.4dot}} − R − .0020>`": _CUTTER_TIP,
+    },
+    "pd_transgear_disc_hub": {
+        "until all four read within .001. Then `G10 L20 P1 X0 Y0`": "no touch: the spindle's axis is indicated onto the pilot's with the DTI, a centre the probe widget's Zero tab has no corner for",
+    },
+    "pd_transgear_feed_pinion": {
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`": _CUTTER_TIP,
+    },
+    "pd_transgear_knob_shaft": {
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`": _CUTTER_TIP,
+        "until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P1 Y<the depth written last>`": "the form cutter is the tool and its file loads none: its own tooth, seated in the last cut, sets the depth, which the probe cannot stand in for",
+        "At Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − (new − {{process.first_pass_in:.4dot}})>`": "no touch: the form cutter stands at the index Y by `G0`, so the line deepens the cut from that known place by the written amount",
+    },
+}
+
+# Z0 shifts printed without a setter reference: {stem: {exact printed text:
+# why the tool in when it is shifted is one the setter cannot measure}}
+# (a slitting saw, a gear or form cutter, a fly cutter, a face mill: the
+# setter would touch its body or arbor, not its edge; #4476).
+_SAW_SHIFT = "the slitting saw is in: the setter cannot measure it (its file loads no tool and takes no Measure tool), so the shift moves the saw's own Z0 and no reference is taken"
+KEEP_NO_SETTER: dict[str, dict[str, str]] = {
+    "ch_amplitude_bar": {
+        "Tight with ledges in band: `G10 L20 P1 Z<the DRO Z − s>`": _SAW_SHIFT,
+    },
+    "ch_connecting_rod": {
+        "Width tight, near tine in band: `G10 L20 P1 Z<the DRO Z − s>`": _SAW_SHIFT,
+    },
+}
+
 
 def probe() -> dict:
     """The probe's calibration (inventory cnc.toml ``cnc.touch-probe``)."""
@@ -149,26 +233,51 @@ def _kept(text: str, kept: dict[str, str]) -> str:
     return text
 
 
-def findings(texts: list[tuple[str, str]], keep_hand_z: dict[str, str], plan: bool = True) -> list[str]:
+def findings(
+    texts: list[tuple[str, str]],
+    keep_hand_z: dict[str, str],
+    plan: bool = True,
+    keep_set_xy: dict[str, str] | None = None,
+    keep_no_setter: dict[str, str] | None = None,
+) -> list[str]:
     found = []
-    radius = probe_radius_in()
     for where, text in texts:
         found += [f"{where}: …{text[max(0, m.start() - 30):m.end() + 30]}… (the 3D probe)" for m in EDGE_FINDER.finditer(text)]
         bare = _kept(text, keep_hand_z)
-        if HAND_TOUCH.search(bare) and Z_SET.search(bare):
+        hand = bool(HAND_TOUCH.search(bare) and Z_SET.search(bare))
+        if hand:
             found.append(f"{where}: a Z zero set at a hand touch (the 3D probe): …{bare[:120]}…")
+        unset = _kept(bare, keep_set_xy or {})
+        found += [
+            f"{where}: …{unset[max(0, m.start() - 40):m.end() + 20]}… is a touch entry: print the widget's action (Zero tab and corner, Z zero + setter reference), then any offset as `G10 L20 P1 {m[1]}<the DRO {m[1]} + n>`"
+            for m in TOUCH_ENTRY.finditer(unset)
+            if not (hand and m[1] == "Z")
+        ]
         if plan:
             found += [f"{where}: …{m[0]}… (only the 3D probe sets a zero on the work)" for m in PLATE_ON_WORK.finditer(text)]
             found += [f"{where}: …{m[0]}… (read on the latched trigger: Reading a size, Z zero + setter reference)" for m in G38.finditer(text)]
             found += [f"{where}: …{m[0]}… (read on the latched trigger: Reading a size)" for m in STOP_READ.finditer(text)]
-        # A probe offset within .003 of the radius that is not it (a
-        # stale calibration), the bare ball's radius, or the .200 edge
-        # finder's .1000 carried over. Sums such as radius + skim pass.
-        for m in RADIUS_WORD.finditer(text):
-            value = m[1].lstrip("−-")
-            near = abs(float(value) - float(radius)) <= 0.003
-            if value != radius and (near or value in {".0625", ".0626", ".1000"}):
-                found.append(f"{where}: {m[0]} is not the probe's radius {radius}")
+            found += [f"{where}: {shift} needs 'then Setter reference with current tool' after it, in its sentence" for shift in unreferenced_shifts(_kept(bare, keep_no_setter or {}))]
+    return found
+
+
+def plan_findings(stem: str) -> list[str]:
+    return findings(
+        plan_texts(stem),
+        KEEP_HAND_Z.get(stem, {}),
+        keep_set_xy=KEEP_SET_XY.get(stem, {}),
+        keep_no_setter=KEEP_NO_SETTER.get(stem, {}),
+    )
+
+
+def unreferenced_shifts(text: str) -> list[str]:
+    """Each Z0 shift not followed by Setter reference with current tool
+    before its sentence ends or the file runs again."""
+    found = []
+    for m in Z_SHIFT.finditer(text):
+        end = SHIFT_END.search(text, m.end())
+        if not SETTER_REFERENCE.search(text, m.end(), end.start() if end else len(text)):
+            found.append(f"…{text[max(0, m.start() - 40):m.end()]}…")
     return found
 
 
@@ -244,20 +353,20 @@ def test_no_rapid_from_a_side_touch_without_a_raise(stem: str) -> None:
 
 @pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
 def test_every_traveler_zeroes_with_the_probe(stem: str) -> None:
-    found = findings(plan_texts(stem), KEEP_HAND_Z.get(stem, {}))
+    found = plan_findings(stem)
     assert found == [], "\n".join(found)
 
 
-def test_every_kept_hand_z_still_prints_and_says_why() -> None:
-    table = KEEP_HAND_Z
+def test_every_kept_text_still_prints_and_says_why() -> None:
     stale = []
-    for stem, kept in table.items():
-        texts = [text for _, text in plan_texts(stem)]
-        for phrase, why in kept.items():
-            if not why.strip():
-                stale.append(f"{stem}: {phrase!r} keeps no reason")
-            if not any(phrase in text for text in texts):
-                stale.append(f"{stem}: {phrase!r} no longer prints")
+    for table in (KEEP_HAND_Z, KEEP_SET_XY, KEEP_NO_SETTER):
+        for stem, kept in table.items():
+            texts = [text for _, text in plan_texts(stem)]
+            for phrase, why in kept.items():
+                if not why.strip():
+                    stale.append(f"{stem}: {phrase!r} keeps no reason")
+                if not any(phrase in text for text in texts):
+                    stale.append(f"{stem}: {phrase!r} no longer prints")
     assert stale == [], "\n".join(stale)
 
 
@@ -273,12 +382,14 @@ def test_the_standing_page_zeroes_on_the_latched_trigger() -> None:
     assert "never from where the probe stopped" in text
     assert "Zero tab" in text and "Z zero + setter reference" in text
     assert f"the probe radius, {radius}" in text
-    assert f"`G10 L20 P1 X<n − {radius}>` touching toward +X, `X<n + {radius}>` toward −X" in text
-    assert "`G10 L20 P1 X<the DRO X + n>`" in text
+    # A step prints the widget's action; a face not at 0 takes one offset
+    # from that zero, and a Z one its setter reference (#4476).
+    assert "BL probes toward +X and +Y, BR toward −X and +Y, TL toward +X and −Y, TR toward −X and −Y" in text
+    assert "A step names the widget's action, never a line that sets the zero itself" in text
+    assert "`G10 L20 P1 X<the DRO X + n>` puts the face just zeroed at n (Y, Z alike); after a Z one, Setter reference with current tool" in text
     # The fallbacks are the manual's: Appendix C's Z macro, and for X and Y
     # (no macro) Appendix A's "3D probe out of service" line.
     assert "Appendix C): Z by the macro named `0 Z zero + setter reference`" in text
-    assert "never sent as printed (it would zero where the probe stopped)" in text
     assert "Appendix A (3D probe out of service) says: no XY probing, zero X and Y by hand" in text
     assert findings(texts, {}, plan=False) == []
 
@@ -327,6 +438,17 @@ def test_plan_probe_radii_are_the_inventory_radius() -> None:
         "3D probe on the face from the left: `G10 L20 P1 X-.0550`.",
         "3D probe on the face from the left: `G10 L20 P1 X-.0626`.",
         "3D probe on the face from the left: `G10 L20 P1 X-.1000`.",
+        # A touch entry (#4476): the widget sets the zero, an offset moves it.
+        "3D probe on the fixed jaw's face from −Y: `G10 L20 P1 Y-.0571`.",
+        "on the part's RIGHT end (N) toward −X, `G10 L20 P1 X.0571` (right end .0000 + probe radius .0571).",
+        "Zero tab Y, corner BL, on the fixed jaw; `G10 L20 P1 Y<the mean of the two pre-face depths − .0571>`.",
+        "3D probe on the LEFT end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`.",
+        "3D probe, ball over the plate's top: `G10 L20 P1 Z0`.",
+        "3D probe, ball over the sawn top's highest corner: `G10 L20 P1 Z.0200` (the skim).",
+        # A Z0 shift with no setter reference before the file runs again.
+        "Cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, re-run, then `G10 L20 P1 Z<the DRO Z − .0100>`, then Setter reference with current tool.",
+        "A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`. Then Setter reference with current tool and run it again.",
+        "Ball over the pad: Z zero + setter reference. SHORT back: `G10 L20 P1 Z<the DRO Z − .0300>` (takes .0300).",
     ],
 )
 def test_hand_zeroing_and_a_stray_touch_are_caught(text: str) -> None:
@@ -336,10 +458,13 @@ def test_hand_zeroing_and_a_stray_touch_are_caught(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "3D probe on the fixed jaw's face from −Y: `G10 L20 P1 Y-.0571`.",
-        "3D probe, ball over the plate's top: `G10 L20 P1 Z0`.",
-        "3D probe, ball over the table: `G10 L20 P1 Z.5000`.",
-        "With the axes stopped, `G10 L20 P1 Z<the DRO Z + .0020>` lowers Z0 .0020; the .002 leaf then slides.",
+        "3D probe. Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw. Zero tab X, corner BL: on the blank's LEFT end. Raise Z clear; ball over parallel: Z zero + setter reference. Probe out.",
+        "Zero tab X, corner BL, on the N ends; Zero tab Y, corner BL, on the fixed jaw; then `G10 L20 P1 Y<the DRO Y + the mean of this back's two recorded pre-face depths>`.",
+        "Zero tab X, corner BL: on the left end. `G10 L20 P1 X<the DRO X − .5000>` (left end at −.5000).",
+        "Cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; re-run, then `G10 L20 P1 Z<the DRO Z − .0100>`, then Setter reference with current tool, for next blank.",
+        "Over size: lower `G54` Z by the excess, then Setter reference with current tool; run it again.",
+        "Ball over each corner: Z zero + setter reference at each. Then `G10 L20 P1 Z<the DRO Z + d>`, d = .0200 − (the highest written − the last written) ÷ 25.4, and Setter reference with current tool. Probe out.",
+        "-37 `G10 L20 P1 Z<the DRO Z + .8355>` (.8335 + skim .0020), -38 `G10 L20 P1 Z<the DRO Z + 1.2715 − s>`, then Setter reference with current tool; that file again.",
         "3D probe: X0 midway between the walls as Reading a size says, toward −X first; `G0 X0`.",
     ],
 )
@@ -353,6 +478,20 @@ def test_a_kept_hand_z_needs_its_exact_text() -> None:
     assert findings([("plan", text)], {"under the saw on the bar's top": "why"}) != []
 
 
+def test_a_kept_cutter_set_needs_its_exact_text() -> None:
+    text = "until the .002 leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of (1.0000 − D) − .0020>`"
+    assert findings([("plan", text)], {}, keep_set_xy={text: "the cutter's own tip"}) == []
+    assert findings([("plan", text)], {}, keep_set_xy={"between the tooth's tip and the tips": "why"}) != []
+
+
+def test_a_shift_with_the_saw_in_needs_its_exact_text() -> None:
+    text = "Tight: `G10 L20 P1 Z<the DRO Z − s>`, s = .105 − largest entering pin + .001; rerun and recheck."
+    shift = "Tight: `G10 L20 P1 Z<the DRO Z − s>`"
+    assert findings([("plan", text)], {}) != []
+    assert findings([("plan", text)], {}, keep_no_setter={shift: "the saw is in"}) == []
+
+
 def test_an_edge_finder_is_never_kept() -> None:
     text = "Edge finder (900 rpm) on the 1/16 in slot's wall: G10 L20 P1 X-.1000."
     assert findings([("plan", text)], {text: "the slot is narrower than the ball"}) != []
+    assert findings([("plan", text)], {}, keep_set_xy={text: "the slot is narrower than the ball"}) != []

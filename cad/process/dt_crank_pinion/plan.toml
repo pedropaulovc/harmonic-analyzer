@@ -478,7 +478,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Interim Y0 at the axis: the ball beside the boss's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (rule; nearer, its body meets the chuck), at the axis's height by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (boss to axis −{{process.neck_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}). X0: the ball past the toothed face, at the axis's height, about .22 toward you (between the bore and the roots): touch toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`. Raise; probe out."
+instruction = "3D probe in (console `M6 T99`). Interim Y0 at the axis: the ball beside the boss's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (rule; nearer, its body meets the chuck), at the axis's height by eye: Zero tab Y, corner BR, on the boss, `G10 L20 P1 Y<the DRO Y − {{process.neck_r_in:.4dot}}>` (neck radius). X0: the ball past the toothed face, as high, about .22 toward you (between bore and roots): Zero tab X, corner BR, on the toothed face. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"

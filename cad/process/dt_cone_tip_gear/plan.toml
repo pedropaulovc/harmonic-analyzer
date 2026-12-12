@@ -522,7 +522,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 6 }
 holding = "The piece's bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (the bar's face .15 out); the tail end's centre hole on the head tailstock's centre, snug, a dab of {{fluid.centre}} on it. The leaves' outside indicated {{process.leaves_tir_in:.4dot}} TIR. The head's spindle locked for every cut."
 zero = { offset = "`G54`", x = "the tail-side face; +X toward the tail", y = "the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside; +Y into the work (Op 140)", z = "the bit's axis on the gear's axis (Op 130)" }
-datum = "Program dt-cone-tip-gear-01-leaves; it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110) and no setter reference (no tool here is measured). X0 touched on the tail-side face's outer edge (Op 110)."
+datum = "Program dt-cone-tip-gear-01-leaves; it loads no tool. X0 (the tail-side face's outer edge) and the interim Z0 by the 3D probe (Op 110, with its setter reference); the fly cutter's own touch-offs follow with no tool length offset (`G49`) and no setter reference (its bit is not measured)."
 diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the bar-side face over the spigot, the Y entry and the +X feed to .06 past the tail-side face arrowed." }
 envelope = { x_span_mm = 30.0, y_span_mm = 30.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.work_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.bar_out_mm}}", shortest_tool_mm = "{{process.bar_out_mm}}" }
 vise_hold = "other"
@@ -545,7 +545,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`, no Measure tool). Ball over the leaves' crest, between their faces, touching down: `G10 L20 P1 Z<D/2>` (Z0 for now the axis). Jog X, Y over the pivot, .10 from the leaves; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Touch the leaves' tail-side corner toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (tail-side face .0000 + probe radius .0571 − on a corner, not a face, {{process.probe_edge_lead_in:.4dot}}): X0 the tail-side face. `G0 Z.5000`; console `G49`."
+instruction = "Lock the head's spindle. 3D probe in (`M6 T99`, no Measure tool). On the leaves' crest between their faces: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + D/2>` (the axis, for now), Setter reference with current tool. Jog over the pivot .10 off the leaves; `G0 Z{{process.probe_over_axis_in:.4dot}}`. Zero tab X, corner BR: the tail-side corner; `G10 L20 P1 X<the DRO X − {{process.probe_edge_lead_in:.4dot}}>` (a corner: the ball stops {{process.x_probe_set_in:.4dot}} off it): X0 the tail-side face. `G0 Z.5000`; console `G49`."
 diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the leaves' tail-side corner, which it meets .0346 under its centre, .0116 short of a face's .0571; its bottom {{process.probe_over_axis_in:.2dot}} over the axis above the pivot; X0 the tail-side face; the 3-jaw 1.20 behind it, out of the picture." }
 
 [[setups.operations]]

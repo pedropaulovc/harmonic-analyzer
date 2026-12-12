@@ -227,15 +227,22 @@ rows = [
   # - Z: section 4 step 2 (3-8 mm over a flat spot, the tap gate; G54 Z at
   #   the trigger, then the setter reference, the head left over the
   #   setter at Z -5).
-  # - A step's entry: the plans print the touch's G10 L20 line, the face at n
-  #   (n − .0571 toward +X, n + .0571 toward −X; Z's has no radius). After
-  #   the widget's zero puts the face at 0, `G10 L20 P1 X<the DRO X + n>`
-  #   moves it to n, the shift "Shifting a zero" defines (a Z shift takes its
-  #   setter reference there). The plans' own steps convert to this in #4253.
+  # - A step's action (owner-approved on #4476, 2026-12-12): the plans print
+  #   the widget's action, "Zero tab X, corner BL" or "Z zero + setter
+  #   reference", never a touch entry (the old G10 L20 P1 X<n − .0571>,
+  #   typed at the stop, zeroed where the probe stopped). The corners are
+  #   the directions cncjs-probe's Zero tab probes (web/lib/zero.js): BL +X
+  #   and +Y, BR −X and +Y, TL +X and −Y, TR −X and −Y. A face not at 0 is
+  #   zeroed, then put at n by `G10 L20 P1 X<the DRO X + n>`, the shift
+  #   "Shifting a zero" defines, n's terms named after it; a Z one moves G54
+  #   Z off the reference just taken, so Setter reference with current tool
+  #   follows it (section 4, "Any new Z0 needs a new reference"; Measure
+  #   tool refuses a G54 Z moved since the last reference).
+  #   cad/scripts/test_traveler_zeroing.py holds the plans to it.
   # - No widget: Appendix C, macros for Z zero + setter reference (0) and the
   #   setter, none for X or Y; for X and Y the page prints Appendix A's "3D
   #   probe out of service" line, "No XY probing: zero X and Y by hand".
-  ["Zeroing", "3D probe, spindle off, ball trued to .0002. Every zero comes from the trigger the controller latched, set by the probe widget, never from where the probe stopped: it coasts past the trigger. X, Y: Zero tab, X, Y or XY and the corner on the side the step touches from; the ball .20–.25 (5–6.35 mm) off each face (in a hole too small for that, centred in it by eye) and below its top; Probe, push the stylus for the connection test, Start probe. The face is then 0: the trigger plus or minus the probe radius, .0571. Z: the ball .12–.31 (3–8 mm) over a flat spot of the face; Tool change tab, Z zero + setter reference, tap the stylus sideways: Z0 on the face and its setter reference in one step; the head parks over the setter like a tool change: X and Y back over the work before any Z move. After either, `G20` (every widget step leaves `G21`) before reading the DRO or typing a line. A step's entry after a touch names the face's value n and is never sent as printed (it would zero where the probe stopped): `G10 L20 P1 X<n − .0571>` touching toward +X, `X<n + .0571>` toward −X (Y alike), `Z<n>`. Zero that face with the widget as above, then `G20`; n = 0 then needs nothing more; any other n: axes stopped, `G10 L20 P1 X<the DRO X + n>` (Y, Z alike; a Z one as Shifting a zero says). No widget (the probing manual, Appendix C): Z by the macro named `0 Z zero + setter reference` in the Macro widget; it has no X or Y macro, and its Appendix A (3D probe out of service) says: no XY probing, zero X and Y by hand."],
+  ["Zeroing", "3D probe, spindle off, ball trued to .0002. Every zero comes from the trigger the controller latched, set by the probe widget, never from where the probe stopped: it coasts past the trigger. X, Y: Zero tab, X, Y or XY and the corner the step names (BL probes toward +X and +Y, BR toward −X and +Y, TL toward +X and −Y, TR toward −X and −Y); the ball .20–.25 (5–6.35 mm) off each face (in a hole too small for that, centred in it by eye) and below its top; Probe, push the stylus for the connection test, Start probe. The face is then 0: the trigger plus or minus the probe radius, .0571. Z: the ball .12–.31 (3–8 mm) over a flat spot of the face; Tool change tab, Z zero + setter reference, tap the stylus sideways: Z0 on the face and its setter reference in one step; the head parks over the setter like a tool change: X and Y back over the work before any Z move. After either, `G20` (every widget step leaves `G21`) before reading the DRO or typing a line. A step names the widget's action, never a line that sets the zero itself. A `G10 L20 P1` line it prints after one is an offset from that zero, its terms named after it: axes stopped, `G10 L20 P1 X<the DRO X + n>` puts the face just zeroed at n (Y, Z alike); after a Z one, Setter reference with current tool. No widget (the probing manual, Appendix C): Z by the macro named `0 Z zero + setter reference` in the Macro widget; it has no X or Y macro, and its Appendix A (3D probe out of service) says: no XY probing, zero X and Y by hand."],
   # A size between two opposite faces, read on the latched trigger as the
   # probing manual's Appendix B step 6 checks its gauge block: X from one
   # side, Status, note G54 X; X from the other, Status again; the G54 X
@@ -323,7 +330,7 @@ rows = [
 [notes.standing-shop-values]
 title = "Shop values the travelers use"
 rows = [
-  ["How a traveler uses them", "By name: an entry that adds one shows its terms, `G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0571): the left end at −.5000, zeroed as Zeroing says."],
+  ["How a traveler uses them", "By name, with its value; a number that adds one shows its terms. After Z zero + setter reference on a 1-1/4 parallel's top, `G10 L20 P1 Z<the DRO Z − .5195>` (parallel 1.2500 − jaw top 1.7695), then Setter reference with current tool, puts Z0 on the jaw top."],
   ["Probe radius", ".0571: half the WP-500's calibrated effective tip, 2.903 mm, at the widget's slow find, 30 mm/min."],
   ["Probe body", "Ø1.654, 2.008 long; its bottom face 1.358 above the ball's centre: the WP-500 vendor's nominal drawing."],
   ["Ball radius", ".0592: half the WP-500's ruby ball, Ø3.007 mm miked; where a step places the ball's centre, never as a probe radius."],

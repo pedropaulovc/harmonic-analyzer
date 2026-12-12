@@ -425,7 +425,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 
 [[setups.operations]]
 instruction = "`G54` Y0 rod axis, X0 crown apex, Z0 O.D. top: 3D probe."
-instruction_detailed = "3D probe, ball at rod axis height left of jaws: O.D. toward +Y, `G10 L20 P1 Y-<Op 10 O.D./2 + .0571>` (− Op 10 O.D./2 − probe radius .0571; for .2500, Y-.1821); crown apex toward +X at Y0, `G10 L20 P1 X-.0571`. Raise Z clear; MDI `G0 X.4000 Y0.0000` (over O.D. past crown), ball over O.D. top: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe, ball at rod axis height left of jaws. Zero tab Y, corner BL: on the O.D.; then `G10 L20 P1 Y<the DRO Y − Op 10 O.D./2>` (the O.D. at −Op 10 O.D./2; for .2500, `G10 L20 P1 Y<the DRO Y − .1250>`). Zero tab X, corner BL: on the crown apex at Y0. Raise Z clear; MDI `G0 X.4000 Y0.0000` (over O.D. past crown), ball over O.D. top: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"

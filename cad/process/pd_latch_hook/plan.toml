@@ -532,7 +532,7 @@ instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge 
 
 [[setups.operations]]
 instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y, `G10 L20 P1 Y-.0571`. X: its ball .10 below the plate top, touch the plate's left end toward +X, `G10 L20 P1 X-.0571`. Probe out."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, Zero tab Y, corner BL, on the fixed jaw's face from the plate's side. X: its ball .10 below the plate top, Zero tab X, corner BL, on the plate's left end. Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -552,7 +552,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "3D probe, ball over the spoil plate's bare top right of the tape: `G10 L20 P1 Z0`. Check stack: probe the blank's top 1/2 in in from each end (Reading a size, a face's place; Z0 kept); stack = that place − that end's Op 70 thickness. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}} out of the collet)." },
+  { kind = "action", text = "3D probe, ball over the spoil plate's bare top right of the tape: Z zero + setter reference. Check stack: probe the blank's top 1/2 in in from each end (Reading a size, a face's place; Z0 kept); stack = that place − that end's Op 70 thickness. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}} out of the collet)." },
   { kind = "check", text = "Each stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the two within .002 of each other." },
   { kind = "stop", text = "If out of band or ends apart by more: jog Z clear, plate stays in the vise, free and peel as Op 110, then repeat Ops 70–90." },
 ]
@@ -647,7 +647,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe, ball over the spoil plate's bare top in front of the blank: `G10 L20 P1 Z0`. Probe out; console `M6 T2` (1/4 in end mill, {{process.em_quarter_projection_min_mm:in.2dot}}–{{process.em_quarter_projection_max_mm:in.2dot}} out of the collet)."
+instruction = "3D probe, ball over the spoil plate's bare top in front of the blank: Z zero + setter reference. Probe out; console `M6 T2` (1/4 in end mill, {{process.em_quarter_projection_min_mm:in.2dot}}–{{process.em_quarter_projection_max_mm:in.2dot}} out of the collet)."
 
 # The channel first, all five levels: a slot along the inner half's face,
 # then a pass along the outer half's face, each run in from past the blank's
@@ -778,7 +778,7 @@ instruction = "Seat spoil plate (Op 50); degrease plate top and base underside; 
 
 [[setups.operations]]
 instruction = "`G54` X0 the ear's outer face, Y0 the base's low edge, Z0 the bare spoil plate: 3D probe; load T3."
-instruction_detailed = "3D probe, ball .25 over plate. X: touch ear outer face toward −X, `G10 L20 P1 X.0571` (ear's outer face 0 + probe radius .0571). Y: raise Z clear; jog +Y past ear; MDI `G0 X-.0160`; lower to .25 over plate; touch ear edge toward −Y, `G10 L20 P1 Y<w + .0571>` (top bar width w + probe radius .0571), w Op 130. Raise Z clear; over bare plate: `G10 L20 P1 Z0`. Probe out; `M6 T3` (#30 drill, ≥{{process.drill_30_projection_min_mm:in.2dot}} out of chuck)."
+instruction_detailed = "3D probe, ball .25 over plate. X: Zero tab X, corner TR, on the ear's outer face, from +X. Y: raise Z clear; jog +Y past ear; MDI `G0 X-.0160`; lower to .25 over plate; Zero tab Y, corner TR, on the ear's edge, from +Y; then `G10 L20 P1 Y<the DRO Y + w>` (the ear's edge at the top bar's width w, Y0 on the base's low edge), w Op 130. Raise Z clear; over bare plate: Z zero + setter reference. Probe out; `M6 T3` (#30 drill, ≥{{process.drill_30_projection_min_mm:in.2dot}} out of chuck)."
 
 [[setups.operations]]
 speed_kind = "spindle"

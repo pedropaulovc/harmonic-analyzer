@@ -376,7 +376,7 @@ instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge 
 
 [[setups.operations]]
 instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y, `G10 L20 P1 Y-.0571`. X: its ball .10 below the plate top, touch the plate's left end toward +X, `G10 L20 P1 X-.0571`. Probe out."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face from the plate's side. X: its ball .10 below the plate top: Zero tab X, corner BL, on the plate's left end. Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -400,7 +400,7 @@ sizing = "other"
 instruction = "Blank A: zigzag 1/16 bead of thick CA on plate's tape (3/4 in spacing, 1/4 in inside edges; none on bare metal); mist accelerator on A's tape; within ~10 s seat A (back edge on jaw strip, left end on steel rule at plate's left end); press with flat block ~30 s. Blank B: same bead, accelerator, and seat against A's front edge; press ~30 s, wait ~1 min."
 
 [[setups.operations]]
-instruction = "3D probe over bare plate right of tape: `G10 L20 P1 Z0`. Probe each blank's top 1/2 in from each end (Z0 kept); stack = reading − that end's Op 60 thickness. Probe out; `M6 T1` (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of collet). Jog Z clear; push each blank hard along and across with heel of hand, try corners with thumbnail."
+instruction = "3D probe, ball over bare plate right of tape: Z zero + setter reference. Probe each blank's top 1/2 in from each end (Z0 kept); stack = reading − that end's Op 60 thickness. Probe out; `M6 T1` (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of collet). Jog Z clear; push each blank hard along and across with heel of hand, try corners with thumbnail."
 inspection = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, each blank's ends within .002; no movement, creak, or lifted corner. Fail: jog Z clear, plate stays in the vise, free both blanks with a blade (as Op 110), peel all tape, repeat Ops 60–90."
 gauge_checks = "other"
 

@@ -293,7 +293,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, 76.2], clamp_mm = ["{{
 
 [[setups.operations]]
 instruction = "`G54` Y0 blank axis, X0 tip end, Z0 blank top (past flat): 3D probe."
-instruction_detailed = "3D probe at X~.18, axis height: Y0 midway between blank sides (Reading a size, −Y first; raise Z clear between sides). Raise Z clear, X~.2 left of tip end, MDI `G0 Y.0000`, lower to axis height, touch tip end toward +X: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`. Raise Z clear; MDI `G0 X{{process.probe_x_mm:in.4dot}} Y.0000`, touch blank top: `G10 L20 P1 Z0`; probe comes out at `M6 T1`."
+instruction_detailed = "3D probe at X~.18, axis height: Y0 midway between blank sides (Reading a size, −Y first; raise Z clear between sides). Raise Z clear, X~.2 left of tip end, MDI `G0 Y.0000`, lower to axis height; Zero tab X, corner BL: on the tip end. Raise Z clear; MDI `G0 X{{process.probe_x_mm:in.4dot}} Y.0000`; ball over the blank top: Z zero + setter reference; probe comes out at `M6 T1`."
 
 [[setups.operations]]
 speed_kind = "spindle"

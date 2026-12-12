@@ -297,7 +297,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.bar_length_mm}}
 
 [[setups.operations]]
 instruction = "`G54` Y0 bar axis, X0 cutting end, Z0 bar top: 3D probe."
-instruction_detailed = "3D probe in overhang at axis height: Y0 midway between sides (Reading a size, −Y first; raise Z clear between sides). Raise Z clear, jog X ~.3 left of cutting end, MDI `G0 Y.0000`, lower to axis height, touch cutting end toward +X: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`. Raise Z clear; MDI `G0 X{{cad.cross_hole_station_in:.4dot}} Y.0000`, touch bar top: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe in overhang at axis height: Y0 midway between sides (Reading a size, −Y first; raise Z clear between sides). Raise Z clear, jog X ~.3 left of cutting end, MDI `G0 Y.0000`, lower to axis height: Zero tab X, corner BL, on the cutting end. Raise Z clear; MDI `G0 X{{cad.cross_hole_station_in:.4dot}} Y.0000`, ball over the bar top: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"

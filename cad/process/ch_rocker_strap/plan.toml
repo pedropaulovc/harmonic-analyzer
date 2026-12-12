@@ -574,7 +574,7 @@ steps = [
 # The ball over the counterbore's middle afterwards catches a touch a dragged
 # ball stopped short (the ball would start .24 off the face).
 [[setups.operations]]
-instruction = "3D probe on the plate top: `G10 L20 P1 Z0`. Stop and fence stand .069–.079, edges broken ≤ .010: touch each with the ball's bottom .005 over the wiped plate. Ball .30 right of the stop face, .75 in front of the fence: MDI `G0 Z.0050`; toward −X, `G10 L20 P1 X.0571` (stop face .0000 + probe radius .0571). Raise .25; at X {{cad.hub_x_in:.3f}}, .30 in front of the fence: `G0 Z.0050`; toward +Y, `G10 L20 P1 Y-.0571` (fence face .0000 − probe radius .0571). Raise .25; MDI `G0 X{{cad.hub_x_in:.4f}} Y-{{cad.hub_y_in:.4f}}`: ball over the counterbore's middle (off: touch again)."
+instruction = "3D probe on the plate top: Z zero + setter reference. Stop and fence stand .069–.079, edges broken ≤ .010: touch each with the ball's bottom .005 over the wiped plate. Ball .30 right of the stop face, .75 in front of the fence: MDI `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise .25; at X {{cad.hub_x_in:.3f}}, .30 in front of the fence: `G0 Z.0050`; Zero tab Y, corner BR: on the fence face. Raise .25; MDI `G0 X{{cad.hub_x_in:.4f}} Y-{{cad.hub_y_in:.4f}}`: ball over the counterbore's middle (off: touch again)."
 
 # The jacks go in after the plate is indicated and zeroed, and lift nothing
 # (owner ruling 2026-12-07, [parameters] jack_*).

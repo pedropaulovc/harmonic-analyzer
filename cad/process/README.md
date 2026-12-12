@@ -313,13 +313,24 @@ written without it):
    - on a `G10 L20 P1` shift, "with the axes stopped" and which way its sign
      moves the zero ("which lowers Z0 by the excess", "(X0 toward −X)"): the
      step prints only the command with its own value, and the same test
-     refuses both;
+     refuses both; a Z0 shift keeps its "then Setter reference with current
+     tool" right after it (owner-approved on #4476: the step says where the
+     reference is taken; `test_traveler_zeroing.py` refuses a Z0 shift
+     without one, unless a tool the setter cannot measure is in);
    - a unit reminder ("mm = in × 25.4") and a list of when to home again ("a
      power cycle, an E-stop, an alarm or a crash"): the same test refuses
      them;
    - the 3D probe's "spindle off" and "the ball's centre stops its radius
      short" (row Zeroing): the same test refuses them, and
-     `printed_text.py` refuses all of these on the rendered sheet too.
+     `printed_text.py` refuses all of these on the rendered sheet too;
+   - how the probe widget sets a zero (row Zeroing): the step prints only its
+     action, "Zero tab X, corner BL: on the LEFT end" or "Z zero + setter
+     reference", and for a face not at 0 its offset
+     `` `G10 L20 P1 X<the DRO X − .5000>` (left end at −.5000) ``, never a
+     touch entry carrying the probe radius (`` `G10 L20 P1 X-.0571` ``,
+     `` `G10 L20 P1 Z0` `` at a touch): `test_traveler_zeroing.py` refuses
+     one, and `test_traveler_zero_derivations.py` holds the offset's terms
+     (rule T12 in `cad/docs/traveler-guidelines.md`).
 3. Keep, at its own step, every departure from a standing row that is true
    only for this part: "do not home from here to the end of ms-stop-block-04-height", "this file
    has no M6: console M6 T2 before running it again", "pick G54 up again after

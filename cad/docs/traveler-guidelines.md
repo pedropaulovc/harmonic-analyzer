@@ -140,7 +140,7 @@ still asks of every hole whether the sheet's route drills it in solid.
 - Every value the operator types into the controller or reads off it (a
   `G10 L20 P1` zero, an MDI or console move, a DRO reading or target, a
   level's or a picture's Z or X/Y) is in inches, to the posted file's four
-  places where it is a position (`G10 L20 P1 Y-.1000`). No per-part
+  places where it is a position (`G0 Y-.1000`). No per-part
   traveler tells the operator to send `G20` or `G21` (owner 2026-11-29:
   every NC file is posted in `G20` and the traveler is inch throughout;
   `test_traveler_inches.py`): only the shop standing page prints the `G20`
@@ -467,23 +467,56 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   and the render's `printed_text.py` gate refuse a parenthesis straight
   after a letter inside a code span; a comment after a space
   (`` `M0 (MSG, …)` ``) passes.
-- A work-zero entry shows where its number comes from (#3993, owner
-  2026-12-02, both profiles). An X or Y zero set or read with the 3D probe,
-  other than the bare radius the standing page's
-  Zeroing row prints, is followed by its terms: one space, then a
-  parenthesis holding only signed, named terms that add up to the entry,
-  one of them the shop radius by name:
-  `` `G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0571) ``, and
-  "reads Y -.0631 (W 3.9940 − 4.0000 nominal − probe radius .0571)". A
-  non-zero Z entry names what it is: `` `G10 L20 P1 Z.0200` (the skim) ``.
-  Bind each term (`{{process.…}}`, `{{cad.…}}`) where the entry is bound; a
-  remark that is not a term goes after the parenthesis. Every shop value a
-  term cites (probe radius, probe body, ball radius, vise, parallels)
-  is printed on the standing page's "Shop values the travelers use" block
-  (without raw inventory record keys; owner ruling 2026-12-11), so a traveler
-  names it and never restates its source. `test_traveler_zero_derivations.py`
-  holds the format, the sum and the standing rows to their inventory/shop
+- A step zeroes with the 3D probe's widget and prints its action, never a
+  touch entry (owner-approved convention on #4476, 2026-12-12; the
+  standing page's Zeroing row): "Zero tab X, corner BL: on the blank's
+  LEFT end", "Zero tab Y, corner BR: on the fixed jaw", "ball over the
+  parallel: Z zero + setter reference". The corner is the way the widget
+  probes: BL toward +X and +Y, BR toward −X and +Y, TL toward +X and −Y, TR
+  toward −X and −Y; one corner serves both axes of a step where it fits.
+  The widget's zero holds the probe radius: `test_traveler_zeroing.py`
+  refuses an X or Y `G10 L20 P1` set to a value (`` `G10 L20 P1 X-.0571` ``,
+  a bound or `<…>` value not read from the DRO) and a Z one other than a
+  kept hand touch.
+- A face that is not at 0 is zeroed so, then put at its value n by one
+  offset, `` `G10 L20 P1 X<the DRO X + n>` `` (`+ n` makes the face just
+  zeroed read +n, and every other place its reading + n). Its n shows
+  where it comes from (#3993, owner 2026-12-02, both profiles): one space,
+  then a parenthesis holding only signed, named terms that add up to n,
+  which a label naming the place may lead,
+  `` `G10 L20 P1 X<the DRO X − .5000>` (left end at −.5000) ``,
+  `` `G10 L20 P1 Y<the DRO Y − .0060>` (W 3.9940 − 4.0000 nominal) ``,
+  `` `G10 L20 P1 Z<the DRO Z + .4405>` (the jaw top at +.4405: jaw top
+  1.7695 − parallel height 1.3290) ``; one named term will do,
+  `` `G10 L20 P1 Z<the DRO Z + .0200>` (the skim) ``. The probe radius is
+  never one of an X or Y offset's terms (a face value less the radius is
+  the old touch entry carried over); a face put at the radius on purpose
+  names it as the one term (`` (drum face at +probe radius .0571) ``, Y0
+  at the ball's centre). An n the step writes as words
+  (`` `Z<the DRO Z − the written excess>` ``) is its own derivation, and a
+  number it then works out for an example needs none. Where several Z
+  touches pick a high or low point,
+  each is a Z zero + setter reference whose Work Z0 the step writes down,
+  and one offset from the last finishes it, never a re-probe. Bind each
+  term (`{{process.…}}`, `{{cad.…}}`) where the offset is bound; a remark
+  that is not a term goes after the parenthesis. Every shop value a term
+  cites (probe body, ball radius, vise, parallels) is printed on the
+  standing page's "Shop values the travelers use" block (without raw
+  inventory record keys; owner ruling 2026-12-11), so a traveler names it
+  and never restates its source. `test_traveler_zero_derivations.py` holds
+  the format, the sum and the standing rows to their inventory/shop
   records.
+- Every Z0 shift a step prints, an offset after Z zero + setter reference,
+  a recovery's shift (a patch left, over size, over depth) and its shift
+  back, is followed in its sentence by "then Setter reference with current
+  tool", on both profiles (the pro text may say it as "lower `G54` Z by …,
+  then Setter reference with current tool"): the next file's `M6` Measure
+  tool refuses a `G54` Z moved since the last reference, and with a stale
+  one would undo the shift. Not while the tool in is one the setter cannot
+  measure (a slitting saw, a gear or form cutter, a fly cutter, a face
+  mill): those hand Z zeros keep their exact text in `test_traveler_zeroing.py`'s
+  `KEEP_HAND_Z`, and a shift with such a tool in is listed, with its reason,
+  in its `KEEP_NO_SETTER`. An X or Y shift takes no setter reference.
 - A Tool / settings cell names what is used (owner 2026-11-30): never the
   unqualified "hand" ("hand", "by hand", "hand, light"). A hand-turned tap or
   reamer is "by hand, T-handle tap wrench", a die "by hand, die stock", a

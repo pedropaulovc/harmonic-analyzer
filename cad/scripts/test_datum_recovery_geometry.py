@@ -27,8 +27,9 @@ This module enforces four seat-free, FreeCAD-free checks across every enrolled
    bound coordinate parsed directly from ``setup.datum`` (preserving sign and
    axis) matches the target program's scoped ``context()["expect"]`` geometry
    (paired ``(x, y)`` hole centres or exact ``side_passes`` finish pass), and
-   for the sub-plate all ``sp01_*``/``sp02_*`` work-zero parameters match
-   ``ch_rocker_strap_tl_sub_plate_spec`` and the inventory probe radius.
+   for the sub-plate the Setup 2 recovery is one ``Y<the DRO Y ± binding>``
+   offset after the probe widget's Y zero, and all ``sp*`` work-zero offsets
+   match ``ch_rocker_strap_tl_sub_plate_spec``.
 """
 
 from __future__ import annotations
@@ -62,10 +63,15 @@ _LITERAL_AXIS_RE = re.compile(
     r"|\bor\s+([±+−-])\s*(\d*\.\d+)(?![A-Za-z0-9_}])"
 )
 # Multi-axis or single-axis backticked G10 L20 P1 span, e.g.
-# `G10 L20 P1 X.5906 Y3.5560` or `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}`.
+# `G10 L20 P1 X.5906 Y3.5560` or `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`.
 _G10_SPAN_RE = re.compile(r"`G10 L20 P1\s+([^`]+)`")
 _G10_AXIS_TOKEN_RE = re.compile(
     r"([XYZ])\s*([+−-]?(?:\{\{[^}]+\}\}|(?:\d+\.\d+|\.\d+|\d+)))"
+)
+# An offset typed after the probe widget's Y zero, a signed binding:
+# `G10 L20 P1 Y<the DRO Y − {{process.sp01_front_finished_mm:in.4dot}}>`.
+_DRO_OFFSET_Y_RE = re.compile(
+    r"`G10 L20 P1 Y<the DRO Y ([+−-]) (\{\{(?:cad|process)\.\w+(?::[^}]*)?\}\})>`"
 )
 # Multi-term prose or spaced infix arithmetic operator (never matches hyphenated
 # shop tokens like "1-2-3", "#4-40", "#10-32" or leading unary minus).
@@ -502,28 +508,27 @@ def cam_recovery_coord_findings(
     """Parse disturbance-recovery coordinates directly from ``setup.datum`` and
     verify them against the target program's scoped ``context()['expect']`` geometry."""
     params = zero_derivations._parameters(plan)
-    probe_r = _probe_radius_mm()
     findings: list[str] = []
 
     if stem == "ch_rocker_strap_tl_sub_plate":
+        # The recovery's Y offset typed after the probe widget's Y zero on the
+        # finished front edge: `G10 L20 P1 Y<the DRO Y − {{process.…}}>` puts
+        # that edge at the signed binding.
         datum = plan["setups"][1].get("datum", "")
-        g10_y = [
-            m.group(2)
-            for m in zero_derivations.SPAN_ENTRY.finditer(datum)
-            if m.group(1) == "Y"
-        ]
-        if len(g10_y) != 1:
+        g10_y = _DRO_OFFSET_Y_RE.findall(datum)
+        if len(g10_y) != 1 or zero_derivations.SPAN_ENTRY.search(datum) is not None:
             findings.append(
-                f"{stem}: Setup 2 datum expected one G10 L20 P1 Y recovery entry, found {g10_y!r}"
+                f"{stem}: Setup 2 datum expected one G10 L20 P1 Y<the DRO Y ± binding> "
+                f"recovery entry, found {g10_y!r}"
             )
             return findings
-        y_set_mm = _resolve_datum_expr_mm("", g10_y[0], params, features)
-        if y_set_mm is None:
+        sign, expr = g10_y[0]
+        y_front_mm = _resolve_datum_expr_mm(sign, expr, params, features)
+        if y_front_mm is None:
             findings.append(
-                f"{stem}: Setup 2 datum Y recovery binding {g10_y[0]!r} could not be resolved"
+                f"{stem}: Setup 2 datum Y recovery binding {expr!r} could not be resolved"
             )
             return findings
-        y_front_mm = y_set_mm + probe_r
         cutter_r = params["half_cutter_dia_mm"] / 2.0
         expected_pass_mm = y_front_mm - cutter_r
         finals = _program_side_pass_finals_mm(
@@ -531,7 +536,7 @@ def cam_recovery_coord_findings(
         )
         if not any(abs(v - expected_pass_mm) <= MM_TOL for v in finals):
             findings.append(
-                f"{stem}: Setup 2 datum finished-edge recovery ({g10_y[0]}) implies "
+                f"{stem}: Setup 2 datum finished-edge recovery ({sign}{expr}) implies "
                 f"front-edge finish pass at Y{expected_pass_mm:.3f} mm, not in "
                 f"ch-rocker-strap-tl-sub-plate-01-edges Y side_passes finals {finals}"
             )
@@ -574,62 +579,69 @@ def test_every_literal_xyz_coordinate_in_datum_matches_geometry(stem: str) -> No
 
 
 def test_sub_plate_work_zeros_match_plate_geometry() -> None:
-    """Every Setup 2 and Setup 3 work-zero parameter on MHA-CH-13-TL-01 (including
-    the #3648 finished-edge datum recovery entry) matches the plate spec and
-    inventory probe radius."""
+    """Every Setup 2 and Setup 3 work-zero offset on MHA-CH-13-TL-01 (including
+    the #3648 finished-edge datum recovery entry) matches the plate spec: each
+    is the touched face's distance from its zero, typed after the probe
+    widget's zero on that face."""
     plan = _load_plan("ch_rocker_strap_tl_sub_plate")
     p = plan["parameters"]
-    probe_r = _probe_radius_mm()
-    assert p["probe_radius_mm"] == pytest.approx(probe_r, abs=1e-6)
-    assert p["sp01_x_set_mm"] == pytest.approx(
-        sub_plate_spec.LEFT_END_X - probe_r, abs=1e-4
+    assert p["sp_left_end_mm"] == pytest.approx(-sub_plate_spec.LEFT_END_X, abs=1e-4)
+    assert p["sp01_front_edge_mm"] == pytest.approx(
+        -sub_plate_spec.FRONT_EDGE_Y + p["edge_stock_mm"], abs=1e-4
     )
-    assert p["sp01_y_set_mm"] == pytest.approx(
-        sub_plate_spec.FRONT_EDGE_Y - p["edge_stock_mm"] - probe_r, abs=1e-4
-    )
-    assert p["sp01_y_finished_set_mm"] == pytest.approx(
-        sub_plate_spec.FRONT_EDGE_Y - probe_r, abs=1e-4
+    assert p["sp01_front_finished_mm"] == pytest.approx(
+        -sub_plate_spec.FRONT_EDGE_Y, abs=1e-4
     )
     assert p["sp01_table_z_mm"] == pytest.approx(
         p["block_height_mm"] - sub_plate_spec.UNDERSIDE_Z, abs=1e-4
     )
-    assert p["sp02_x_set_mm"] == pytest.approx(
-        sub_plate_spec.LEFT_END_X - probe_r, abs=1e-4
-    )
-    assert p["sp02_y_set_mm"] == pytest.approx(
-        sub_plate_spec.BACK_EDGE_Y - probe_r, abs=1e-4
-    )
+    assert p["sp02_back_edge_mm"] == pytest.approx(sub_plate_spec.BACK_EDGE_Y, abs=1e-4)
     assert p["sp02_parallel_z_mm"] == pytest.approx(
         -sub_plate_spec.UNDERSIDE_Z, abs=1e-4
     )
 
 
+# An E hole's middle as fr_top_frame's pick-ups print it (Reading a size):
+# "the middle at X-.5906 (…), then at Y3.5560" or "middle X.5906 Y3.5560".
+_E_HOLE_MIDDLE_RE = re.compile(r"\b(?:middle(?: at)?|then at)\s+((?:[XY][+−-]?\d*\.\d+\s*)+)")
+_E_HOLE_AXIS_RE = re.compile(r"([XY])([+−-]?\d*\.\d+)")
+
+
+def _fr_top_frame_e_hole_middles(
+    setup: dict[str, Any], fields: tuple[str, ...] = ("instruction", "instruction_detailed")
+) -> dict[str, list[float]]:
+    """Map axis -> every E-hole middle coordinate ``setup``'s operations print."""
+    by_axis: dict[str, list[float]] = {}
+    for op in setup.get("operations", ()):
+        for field in fields:
+            text = op.get(field)
+            if not isinstance(text, str):
+                continue
+            for span in _E_HOLE_MIDDLE_RE.finditer(text):
+                for axis, raw in _E_HOLE_AXIS_RE.findall(span.group(1)):
+                    by_axis.setdefault(axis, []).append(float(raw.replace("−", "-")))
+    return by_axis
+
+
 def test_fr_top_frame_e_hole_touch_offs_match_datum_signs() -> None:
-    """S18 and S19 touch-off ops' E-hole G10 L20 entries (both single-axis and
-    multi-axis pro-profile spans) match S18/S19 datum signs."""
+    """S18 and S19 pick-ups' front E-hole middles (Reading a size, X then Y)
+    match S18/S19 datum signs, in the pro instruction and the detailed one."""
     plan = _load_plan("fr_top_frame")
     e_x, _rear_y, front_y = _fr_top_frame_expected_e_holes()
     for setup_idx, expected_front_x in ((18, -e_x), (19, +e_x)):
-        op_entries = _setup_op_g10_entries(plan["setups"][setup_idx - 1], {})
-        xs = [v for v, _ in op_entries.get("X", ())]
-        ys = [v for v, _ in op_entries.get("Y", ())]
+        middles = _fr_top_frame_e_hole_middles(plan["setups"][setup_idx - 1])
+        xs, ys = middles.get("X", []), middles.get("Y", [])
         assert any(abs(v - expected_front_x) <= COORD_TOL_IN for v in xs), (
             f"fr_top_frame S{setup_idx}: expected front E-hole X{expected_front_x:+.4f}, got {xs}"
         )
         assert any(abs(v - front_y) <= COORD_TOL_IN for v in ys), (
             f"fr_top_frame S{setup_idx}: expected front E-hole Y{front_y:+.4f}, got {ys}"
         )
-    # Setup 19 pro-profile span in op instruction (`G10 L20 P1 X.5906 Y3.5560`)
-    # must itself be parsed (not only instruction_detailed).
-    s19_inst_only = {
-        "operations": [
-            {"instruction": op.get("instruction", "")}
-            for op in plan["setups"][18].get("operations", ())
-        ]
-    }
-    s19_inst = _setup_op_g10_entries(s19_inst_only, {})
-    assert any(abs(v - (+e_x)) <= COORD_TOL_IN for v, _ in s19_inst.get("X", ()))
-    assert any(abs(v - front_y) <= COORD_TOL_IN for v, _ in s19_inst.get("Y", ()))
+    # Setup 19's pro instruction ("Front E hole's middle X.5906 Y3.5560")
+    # must itself carry the middle (not only instruction_detailed).
+    s19_inst = _fr_top_frame_e_hole_middles(plan["setups"][18], ("instruction",))
+    assert any(abs(v - (+e_x)) <= COORD_TOL_IN for v in s19_inst.get("X", ()))
+    assert any(abs(v - front_y) <= COORD_TOL_IN for v in s19_inst.get("Y", ()))
 
 
 @pytest.mark.parametrize(
@@ -773,7 +785,7 @@ def test_drifted_datum_recovery_values_are_caught() -> None:
     #    dt_crank_hub; swapped X/Y on dt_cylinder_gear_tl_cam_fixture) is caught.
     sub_plan = copy.deepcopy(_load_plan("ch_rocker_strap_tl_sub_plate"))
     sub_plan["setups"][1]["datum"] = sub_plan["setups"][1]["datum"].replace(
-        "sp01_y_finished_set_mm", "sp01_y_set_mm"
+        "sp01_front_finished_mm", "sp01_front_edge_mm"
     )
     sub_ctx = {
         "expect": [
@@ -787,7 +799,16 @@ def test_drifted_datum_recovery_values_are_caught() -> None:
     found_sub = cam_recovery_coord_findings(
         "ch_rocker_strap_tl_sub_plate", sub_plan, sub_ctx, {}
     )
-    assert len(found_sub) == 1 and "sp01_y_set_mm" in found_sub[0]
+    assert len(found_sub) == 1 and "sp01_front_edge_mm" in found_sub[0]
+    # Flipping the recovery offset's sign (front edge behind Y0) is caught too.
+    flipped_sub = copy.deepcopy(_load_plan("ch_rocker_strap_tl_sub_plate"))
+    flipped_sub["setups"][1]["datum"] = flipped_sub["setups"][1]["datum"].replace(
+        "Y<the DRO Y − {{process.sp01_front_finished_mm", "Y<the DRO Y + {{process.sp01_front_finished_mm"
+    )
+    found_flip = cam_recovery_coord_findings(
+        "ch_rocker_strap_tl_sub_plate", flipped_sub, sub_ctx, {}
+    )
+    assert len(found_flip) == 1 and "implies front-edge finish pass" in found_flip[0]
 
     hub_plan = copy.deepcopy(_load_plan("dt_crank_hub"))
     hub_plan["setups"][2]["datum"] = hub_plan["setups"][2]["datum"].replace(

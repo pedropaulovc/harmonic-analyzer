@@ -354,11 +354,11 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Before clamping: calipers edge B to edge A at the blank's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says and raise each jack until it just touches the bar's lower edge; lock it. X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
-instruction_detailed = "Before clamping: calipers B to A at the blank's middle; write it down. 3D probe, the vise empty, its ball .10 below the jaw top: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0571`. Clamp it as Holding says; raise each jack until it just touches the bar's lower edge and lock it. Its ball .10 below the jaw tops' level (the bar stands above them; never lower), on the blank's LEFT end toward +X: `G10 L20 P1 X-.1171` (left end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571)."
+instruction_detailed = "Before clamping: calipers B to A at the blank's middle; write it down. 3D probe, the vise empty, its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face. Clamp it as Holding says; raise each jack until it just touches the bar's lower edge and lock it. Its ball .10 below the jaw tops' level (the bar stands above them; never lower): Zero tab X, corner BL, on the blank's LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top (edge B), from that reading and the 3D probe touched on edge A at the blank's middle."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X4.6000 Y-.1875`, the ball over edge A at the blank's middle: `G10 L20 P1 Z<the B-to-A width read above>`. Probe out: the file's own `M6 T1` loads the end mill."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X4.6000 Y-.1875`, the ball over edge A at the blank's middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the B-to-A width read above>` (edge A at + that width: edge B is Z0) and Setter reference with current tool. Probe out: the file's own `M6 T1` loads the end mill."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -375,7 +375,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "If B-to-T width is over: caliper B to T at middle, reclamp T up (Holding; Y0 stands), re-probe `G54` X0 on LEFT end and `G54` Z0 on T from the new reading (as Op 40), and rerun mg-wheel-bar-02-top (faces excess only)."
-instruction_detailed = "If width is over: caliper B to T at middle, reclamp T up (Holding; Y0 stands). 3D probe: LEFT end toward +X, ball .10 below jaw tops, `G10 L20 P1 X-.1171` (left end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571); raise Z clear, touch T at middle as Op 40 (Z0 from new reading). Rerun mg-wheel-bar-02-top."
+instruction_detailed = "If width is over: caliper B to T at middle, reclamp T up (Holding; Y0 stands). 3D probe, ball .10 below jaw tops: Zero tab X, corner BL, on the LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim); raise Z clear, touch T at middle as Op 40 (Z0 from new reading). Rerun mg-wheel-bar-02-top."
 inspection = "Width B to T within .005 of {{process.top_width_mm:in.3dot}}. Still over: wipe parallels and repeat. Under: carry on if over {{cad.bottom_face_height_max_in:.3dot}}; else scrap and saw another."
 gauge_checks = [{ gauge = "calipers", band_mm = [20.193, 20.447] }]
 
@@ -396,7 +396,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Caliper F to back face at middle and write it down (`G54` Y0 stands from Setup 2). Clamp (Holding), tapped down; 3D probe `G54` X0 {{process.left_end_skim_mm:in.3dot}} right of sawn LEFT end and `G54` Z0 on back face from that reading."
-instruction_detailed = "Caliper F to back face at middle; write it down (`G54` Y0 stands from Setup 2). Clamp (Holding), tapped down. 3D probe: sawn LEFT end toward +X, `G10 L20 P1 X-.1171` (sawn left end −{{process.left_end_skim_mm:in.4dot}} end skim − probe radius .0571); raise Z clear, MDI `G0 X{{process.z_touch_left_x_mm:in.4dot}} Y-.4200`, over back face: `G10 L20 P1 Z<the F-to-back thickness read above>`."
+instruction_detailed = "Caliper F to back face at middle; write it down (`G54` Y0 stands from Setup 2). Clamp (Holding), tapped down. 3D probe: Zero tab X, corner BL, on the sawn LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the sawn left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim); raise Z clear, MDI `G0 X{{process.z_touch_left_x_mm:in.4dot}} Y-.4200`, over back face: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the F-to-back thickness read above>` (the back face at + that thickness: F is Z0) and Setter reference with current tool."
 
 # Not measured: the end's side cut runs at the Haas chart setting (#4075
 # replaces it). Owner, Pedro, 2026-11-22: "log new dechatter issues to try
@@ -499,7 +499,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Clamp (Holding; Y0 stands). 3D probe: `G54` X0 milled LEFT end, `G54` Z0 back face from Op 70's F-to-back thickness; probe out, console `M6 T1`."
-instruction_detailed = "Clamp (Holding; Y0 stands). 3D probe: milled LEFT end toward +X (ball below back face, end {{process.pickup_reach_min_mm:in.2f}}+ past jaws), `G10 L20 P1 X-.0571`; raise Z clear, MDI `G0 X{{process.z_touch_right_x_mm:in.4dot}} Y-.4200`, over back face: `G10 L20 P1 Z<the F-to-back thickness read in Op 70>`. Probe out; console `M6 T1` (1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2f}} in out)."
+instruction_detailed = "Clamp (Holding; Y0 stands). 3D probe, ball below back face, end {{process.pickup_reach_min_mm:in.2f}}+ past jaws: Zero tab X, corner BL, on the milled LEFT end; raise Z clear, MDI `G0 X{{process.z_touch_right_x_mm:in.4dot}} Y-.4200`, over back face: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the F-to-back thickness read in Op 70>` (the back face at + that thickness: F is Z0) and Setter reference with current tool. Probe out; console `M6 T1` (1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2f}} in out)."
 
 [[setups.operations]]
 instruction = "Pickup check before cutting: MDI `G0 X{{cad.axle_bore_station_mm:in.4dot}} Y-{{cad.axle_bore_height_mm:in.4dot}}`, then `G0 Z<the F-to-back thickness read in Op 70 + .1969>`, then `G0 Z<that thickness + .0394>`: the end mill's tip stands centred over the drilled axle bore (look across it from the front and from the side). Off by a visible amount: stop and set X0 again."
@@ -579,7 +579,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_targ
 
 [[setups.operations]]
 instruction = "Caliper T to edge B at middle (`G54` Y0 stands from Setup 2). Clamp (Holding), raise and lock jacks against T; 3D probe `G54` X0 milled LEFT end and `G54` Z0 edge B from that reading."
-instruction_detailed = "Caliper T to B at middle (`G54` Y0 stands). Clamp (Holding); raise each jack to touch T and lock. 3D probe: LEFT end toward +X, ball .10 below jaw tops, `G10 L20 P1 X-.0571`; raise Z clear, MDI `G0 X4.6000 Y-.1875`, over edge B: `G10 L20 P1 Z<the T-to-B width read above>`."
+instruction_detailed = "Caliper T to B at middle (`G54` Y0 stands). Clamp (Holding); raise each jack to touch T and lock. 3D probe, ball .10 below jaw tops: Zero tab X, corner BL, on the LEFT end; raise Z clear, MDI `G0 X4.6000 Y-.1875`, over edge B: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the T-to-B width read above>` (edge B at + that width: T is Z0) and Setter reference with current tool."
 
 [[setups.operations]]
 speed_kind = "spindle"

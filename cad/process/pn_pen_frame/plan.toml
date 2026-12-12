@@ -354,7 +354,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, 44.45], clamp_mm = [0,
 
 [[setups.operations]]
 instruction = "`G54` X0 the LEFT sawn end, Y0 the fixed jaw's face, Z0 the parallels' top: 3D probe."
-instruction_detailed = "3D probe: ball .10 below jaw top on fixed jaw beside blank toward +Y, `G10 L20 P1 Y-.0571`; ball .10 below blank top on LEFT sawn end toward +X, `G10 L20 P1 X-.0571`. Raise Z clear; MDI `G0 X-.5000 Y-.0900` (left of blank, over fixed-jaw parallel); ball over parallel: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw beside the blank. Zero tab X, corner BL: ball .10 below blank top, on the LEFT sawn end. Raise Z clear; MDI `G0 X-.5000 Y-.0900` (left of blank, over fixed-jaw parallel); ball over parallel: Z zero + setter reference."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -362,7 +362,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-01-back-face (`M6 T1`, 1/2 in end mill at least {{process.half_mill_projection_min_mm:in.2f}} in out of the collet; set 2800): skim BK down to Z {{process.face_level_mm:in.4dot}} above the parallels ({{process.face_skim_mm:in.3dot}} off a nominal bar, {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}} off Op 20's window). Extruded patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run again. Unclamp; re-mark BK."
+instruction = "Run pn-pen-frame-01-back-face (`M6 T1`, 1/2 in end mill at least {{process.half_mill_projection_min_mm:in.2f}} in out of the collet; set 2800): skim BK down to Z {{process.face_level_mm:in.4dot}} above the parallels ({{process.face_skim_mm:in.3dot}} off a nominal bar, {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}} off Op 20's window). Extruded patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; run again. Unclamp; re-mark BK."
 settings = "pn-em-half-c360"
 milling_cuts = [
   { name = "back face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, 44.45] },
@@ -392,7 +392,7 @@ gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups.operations]]
 instruction = "`G54` X0 bar's axis, Y0 fixed jaw (BK), Z0 faced top end (sawn top's high point less {{process.end_skim_mm:in.3dot}} skim): 3D probe."
-instruction_detailed = "3D probe. X: ball .10 below sawn top, X0 midway between LEFT and RIGHT edges (Reading a size, left first). Y: raise Z, MDI `G0 X-2.1250` (−(half width .6250 + 1.5000)), ball .10 below jaw top on fixed jaw toward +Y, `G10 L20 P1 Y-.0571`. Z: ball over highest point of sawn top, `G10 L20 P1 Z{{process.end_skim_mm:in.4dot}}` (the skim)."
+instruction_detailed = "3D probe. X: ball .10 below sawn top, X0 midway between LEFT and RIGHT edges (Reading a size, left first). Y: raise Z, MDI `G0 X-2.1250` (−(half width .6250 + 1.5000)), ball .10 below jaw top: Zero tab Y, corner BL, on the fixed jaw. Z: ball over highest point of sawn top: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.end_skim_mm:in.4dot}}>` (the skim) and Setter reference with current tool."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -400,7 +400,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-02-top-end (`M6 T1`; set 2800): face the top end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, two passes. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again. Unclamp; mark this end T with marking fluid."
+instruction = "Run pn-pen-frame-02-top-end (`M6 T1`; set 2800): face the top end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, two passes. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; run it again. Unclamp; mark this end T with marking fluid."
 settings = "pn-em-half-c360"
 milling_cuts = [
   { name = "top end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.end_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -423,7 +423,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.face_level_mm}}", 
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_width_mm}}", y = "{{process.face_level_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 1 in parallel (`G10 L20 P1 Z0`); raise Z clear. Clamp blank as Holding; repeat Setup 3's `G54` X0 (bar's axis) and Y0 (fixed jaw at `X-2.1250`)."
+instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 1 in parallel (Z zero + setter reference); raise Z clear. Clamp blank as Holding; repeat Setup 3's `G54` X0 (bar's axis) and Y0 (fixed jaw at `X-2.1250`)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -440,7 +440,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.top_face_height_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}})>`; then reclamp as before and repeat the X and Y touch-offs only (`G54` Z stands: the parallels have not moved); run pn-pen-frame-03-height again and measure again. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
+instruction = "Over {{cad.top_face_height_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}})>`, then Setter reference with current tool; then reclamp as before and repeat the X and Y touch-offs only (`G54` Z stands: the parallels have not moved); run pn-pen-frame-03-height again and measure again. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -459,8 +459,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.face_level_mm}}", 
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height_mm}}"], clamp_mm = [0, "{{cad.top_face_height_mm}}"], section_mm = { y = "{{process.face_level_mm}}", z = "{{process.blank_width_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 1 in parallel (`G10 L20 P1 Z0`); raise Z clear. Clamp blank as Holding; 3D probe X0 left end (B) and Y0 fixed jaw (BK)."
-instruction_detailed = "Before clamping, jaws open: 3D probe on fixed-jaw 1 in parallel, `G10 L20 P1 Z0`; raise Z clear. Clamp blank as Holding. 3D probe: ball .10 below jaw top on fixed jaw beside blank toward +Y, `G10 L20 P1 Y-.0571`; ball .10 below edge up on left end (B) toward +X, `G10 L20 P1 X-.0571`."
+instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 1 in parallel (Z zero + setter reference); raise Z clear. Clamp blank as Holding; 3D probe X0 left end (B) and Y0 fixed jaw (BK)."
+instruction_detailed = "Before clamping, jaws open: 3D probe, ball over the fixed-jaw 1 in parallel: Z zero + setter reference; raise Z clear. Clamp blank as Holding. 3D probe. Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw beside the blank. Zero tab X, corner BL: ball .10 below edge up, on the left end (B)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -468,7 +468,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-04-left-face (`M6 T1`; set 2800): skim the edge up down to Z {{process.edge_level_mm:in.4dot}} above the parallels, two passes along the jaws: {{process.edge_skim_mm:in.3dot}} off a nominal bar, {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}} off a bar inside Op 20's window. An extruded patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again. Unclamp; mark this face L."
+instruction = "Run pn-pen-frame-04-left-face (`M6 T1`; set 2800): skim the edge up down to Z {{process.edge_level_mm:in.4dot}} above the parallels, two passes along the jaws: {{process.edge_skim_mm:in.3dot}} off a nominal bar, {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}} off a bar inside Op 20's window. An extruded patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; run it again. Unclamp; mark this face L."
 settings = "pn-em-half-c360"
 milling_cuts = [
   { name = "left face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.edge_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.top_face_height_mm}}"] },
@@ -491,7 +491,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.face_level_mm}}", 
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height_mm}}"], clamp_mm = [0, "{{cad.top_face_height_mm}}"], section_mm = { y = "{{process.face_level_mm}}", z = "{{cad.right_face_width_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 1 in parallel (`G10 L20 P1 Z0`); raise Z clear. Clamp blank as Holding; 3D probe Y0 on the fixed jaw beside the blank (`G10 L20 P1 Y-.0571`) and X0 on T (`G10 L20 P1 X-.0571`)."
+instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 1 in parallel (Z zero + setter reference); raise Z clear. Clamp blank as Holding; 3D probe Y0 on the fixed jaw beside the blank (Zero tab Y, corner BL) and X0 on T (Zero tab X, corner BL)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -508,7 +508,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.right_face_width_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.right_face_width_mm:in.3dot}})>`; then reclamp as before and repeat the X and Y touch-offs only (`G54` Z stands: the parallels have not moved); run pn-pen-frame-05-width again and measure again. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
+instruction = "Over {{cad.right_face_width_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.right_face_width_mm:in.3dot}})>`, then Setter reference with current tool; then reclamp as before and repeat the X and Y touch-offs only (`G54` Z stands: the parallels have not moved); run pn-pen-frame-05-width again and measure again. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -527,7 +527,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.right_face_widt
 
 [[setups.operations]]
 instruction = "`G54` X0 the left face L, Y0 the fixed jaw's face (T): 3D probe; then Z0 on the fixed-jaw parallel, as Setup 2."
-instruction_detailed = "3D probe: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; on L toward +X, `G10 L20 P1 X-.0571`. Raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`; ball over the fixed-jaw parallel: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: its ball .10 below the jaw top, on the fixed jaw's face beside the blank. Zero tab X, corner BL: on L. Raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`; ball over the fixed-jaw parallel: Z zero + setter reference."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -535,9 +535,9 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-06-window (`M6 T1`; set 2800): face the front face down to Z {{cad.back_face_depth_mm:in.4dot}} in one level. At the `M6 T2` stop, spindle off at its switch, stopped, still clamped: check the depth."
+instruction = "Run pn-pen-frame-06-window (`M6 T1`; set 2800): face the front face down to Z {{cad.back_face_depth_mm:in.4dot}} in one level. At the `M6 T2` stop, spindle off at its switch, stopped, still clamped: check the depth (depth rod to fixed-jaw parallel, both edges)."
 settings = "pn-em-half-c360"
-inspection = "Depth {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} at `M6 T2` stop (depth rod to fixed-jaw parallel at both edges).\nStop: Over: abort, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.back_face_depth_mm:in.4dot}})>`, re-run pn-pen-frame-06-window from start. Under: scrap."
+inspection = "Depth {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} at `M6 T2` stop.\nStop: Over: abort, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.back_face_depth_mm:in.4dot}})>`, Setter reference with current tool; re-run pn-pen-frame-06-window from its start. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.back_face_depth_band_mm}}" }]
 milling_cuts = [
   { name = "depth", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.right_face_width_mm}}"] },
@@ -589,7 +589,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height
 
 [[setups.operations]]
 instruction = "`G54` X0 the left face L, Y0 the fixed jaw's face (BK) 1.50 right of L, Z0 the bottom end B: 3D probe."
-instruction_detailed = "3D probe: ball .10 below B on L toward −X, `G10 L20 P1 X.0571`. Raise Z clear; MDI `G0 X1.5000` (L .0000 + 1.5000, clear of frame); ball .10 below jaw top on fixed jaw toward +Y, `G10 L20 P1 Y-.0571`. Raise Z clear; MDI `G0 X-.1969 Y-.1550`; ball over B: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe. Zero tab X, corner BR: ball .10 below B, on L from the right. Raise Z clear; MDI `G0 X1.5000` (L .0000 + 1.5000, clear of frame); ball .10 below jaw top: Zero tab Y, corner BR, on the fixed jaw. Raise Z clear; MDI `G0 X-.1969 Y-.1550`; ball over B: Z zero + setter reference."
 
 [[setups.operations]]
 speed_kind = "spindle"
