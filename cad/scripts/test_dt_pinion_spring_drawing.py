@@ -224,12 +224,67 @@ def test_screw_stands_outboard_east_of_the_back_strap() -> None:
 
 
 def test_blade_leans_in_to_its_flank_contact() -> None:
-    # img04: the crest bears on the east flank about 5 below the arbor; img01
+    # img04: the crest bears on the east flank about 5 mm below the arbor; img01
     # reads the blade about 11-13 deg to the flank, leaning in from the foot.
-    assert geometry.CONTACT_T == 23.0
+    # Re-derived from the 52.319 mm FREE form (#3778), CONTACT_T settles at
+    # ~22.543 mm while holding PARKED_AIR = 0.15 mm off the parked flank.
+    assert geometry.CONTACT_T == pytest.approx(22.543297, abs=1e-5)
     assert 9.0 <= geometry.BLADE_TO_FLANK_DEG <= 13.0
     assert geometry.BLADE_LEAN_DEG > 0.0  # west of vertical, toward the strap
     assert geometry.KINK_START[0] < geometry.BEND_EXIT[0]
+
+
+def test_installed_and_free_developed_lengths_match() -> None:
+    # #3778 (owner ruling 2026-12-12, Q3 Option A): the installed solid is
+    # re-derived from the unchanged 52.319 mm FREE form so both mid-surface
+    # developed lengths match, while preserving the printed FREE dimensions
+    # (.522 / 1.444 / 155 deg / R.130 / .08) and R.010 MAX / PadLen .15.
+    mid = geometry.THICK / 2.0
+    installed_blade_heading = math.degrees(
+        math.atan2(
+            geometry.KINK_START[1] - geometry.BEND_EXIT[1],
+            geometry.KINK_START[0] - geometry.BEND_EXIT[0],
+        )
+    )
+    free_blade_heading = math.degrees(
+        math.atan2(
+            geometry.FREE_KINK_START[1] - geometry.FREE_BEND_EXIT[1],
+            geometry.FREE_KINK_START[0] - geometry.FREE_BEND_EXIT[0],
+        )
+    )
+    installed_developed_length_mm = (
+        geometry.FOOT_LEN
+        + (geometry.R_BEND + mid) * math.radians(180.0 - installed_blade_heading)
+        + math.dist(geometry.BEND_EXIT, geometry.KINK_START)
+        + (geometry.R_KINK + mid) * math.radians(geometry.KINK_DEG)
+        + geometry.FLAT_LEN
+    )
+    free_developed_length_mm = (
+        geometry.FOOT_LEN
+        + (geometry.R_BEND + mid) * math.radians(180.0 - free_blade_heading)
+        + math.dist(geometry.FREE_BEND_EXIT, geometry.FREE_KINK_START)
+        + (geometry.R_KINK + mid) * math.radians(geometry.KINK_DEG)
+        + geometry.FLAT_LEN
+    )
+    assert abs(geometry.INSTALLED_DEVELOPED_LENGTH - geometry.FREE_DEVELOPED_LENGTH) < 1e-6
+    assert abs(installed_developed_length_mm - free_developed_length_mm) < 1e-6
+    assert abs(installed_developed_length_mm - free_developed_length_mm) < 1e-3
+    assert installed_developed_length_mm == pytest.approx(
+        geometry.INSTALLED_DEVELOPED_LENGTH, abs=1e-9
+    )
+    assert free_developed_length_mm == pytest.approx(
+        geometry.FREE_DEVELOPED_LENGTH, abs=1e-9
+    )
+    assert free_developed_length_mm == pytest.approx(52.318913, abs=1e-5)
+    # Preserved FREE printed dimensions and RV-01 pad relief geometry.
+    assert round(geometry.FREE_KINK_H / 25.4, 3) == 0.522
+    assert round(geometry.FREE_KINK_V / 25.4, 3) == 1.444
+    assert geometry.KINK_INCLUDED_DEG == 155.0
+    assert round(geometry.R_BEND / 25.4, 3) == 0.130
+    assert round(geometry.R_KINK / 25.4, 3) == 0.130
+    assert round(geometry.FLAT_LEN / 25.4, 2) == 0.08
+    assert round(geometry.PAD_RELIEF_R / 25.4, 3) == 0.010
+    assert round(geometry.PAD_WING_FROM_HOLE / 25.4, 2) == 0.15
 
 
 def test_free_form_presets_the_crest_into_the_flank() -> None:

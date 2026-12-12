@@ -4,7 +4,7 @@ r"""Build the pinion return spring (book ch. 25; 1 used).
 (p. 68-69 img01/img03/img04; video v4_pinion_013/018/019). Screwed to the base
 east of the back swing strap (per dt-pinion-spring-rederive-20260924; img01's
 far-left screw is the drum/east side), its blade leans west to bear on the
-strap's east flank 23.0 mm above the pivot (5.0 mm below the arbor).
+strap's east flank ~22.5 mm above the pivot (~5.5 mm below the arbor).
 
 Layout: Front-plane sketch placed in the assembly at base top 50.8 with Ry(180)
 so part-local +x points machine east (mid-plane z-extrude makes the z flip
@@ -14,8 +14,10 @@ bend, and FOOT_LEN foot heading east) so the one-sided thin wall builds right
 of travel (west of blade, under foot). A screw pad (PAD_WIDTH x PAD_LEN) with a
 PAD_RELIEF_R MAX corner fillet extends from the foot end.
 
-Models the installed parked shape (O2); the hidden ``FreeForm`` sketch carries
-the formed free shape (``PRESET_DEG`` more bend, ``dt_pinion_spring_geometry``).
+Models the installed parked shape (O2), re-derived from the 52.319 mm free form
+(#3778) so both forms share the same mid-surface developed length; the hidden
+``FreeForm`` sketch carries the formed free shape (``PRESET_DEG`` less foot
+bend, ``dt_pinion_spring_geometry``).
 Dimensions: ``cad/config/dimensions.yaml`` "Chapter 25".
 
 Run (SolidWorks already open)::
@@ -573,9 +575,9 @@ def build(adapter) -> dict[str, str]:
     volume -= v_hole
     volume_check(adapter, "foot hole", volume, 0.05 * v_hole)
 
-    # O2 (Main, 2026-09-24): hidden construction sketch of the unmounted free
-    # shape (blade rotated PRESET_DEG further toward the strap), shown as a
-    # phantom on the drawing via _drawing_hidden_sketches.
+    # O2 (Main, 2026-09-24) and #3778: hidden construction sketch of the
+    # unmounted 52.319 mm free shape (PRESET_DEG further toward the strap),
+    # shown as a phantom on the drawing via _drawing_hidden_sketches.
     check("create_sketch free form", adapter.create_sketch("Front"))
     free = _formed_path(adapter, FREE_PATH, prefix="Free", construction=True)
     ensure_fully_defined(adapter, "free-form sketch")

@@ -138,17 +138,28 @@ def test_the_blank_is_the_rolled_strip_and_its_free_mid_surface() -> None:
     assert _inch(strip["thickness"], 5) == [0.01425, 0.01575]
     # The FREE profile walked piece by piece on the mid-surface: the foot, the
     # formed bend, the straight blade between the FREE tangents, the kink and
-    # the flat.
+    # the flat.  The installed solid is re-derived from it (#3778) and shares
+    # the exact same mid-surface developed length.
     free_blade = _heading(geom.FREE_BEND_EXIT, geom.FREE_KINK_START)
+    installed_blade = _heading(geom.BEND_EXIT, geom.KINK_START)
     mid = geom.THICK / 2.0
-    walked = (
+    walked_free = (
         geom.FOOT_LEN
         + (geom.R_BEND + mid) * math.radians(180.0 - free_blade)
         + math.dist(geom.FREE_BEND_EXIT, geom.FREE_KINK_START)
         + (geom.R_KINK + mid) * math.radians(geom.KINK_DEG)
         + geom.FLAT_LEN
     )
-    assert strip["developed_length"] == pytest.approx(walked)
+    walked_installed = (
+        geom.FOOT_LEN
+        + (geom.R_BEND + mid) * math.radians(180.0 - installed_blade)
+        + math.dist(geom.BEND_EXIT, geom.KINK_START)
+        + (geom.R_KINK + mid) * math.radians(geom.KINK_DEG)
+        + geom.FLAT_LEN
+    )
+    assert abs(walked_installed - walked_free) < 1e-6
+    assert strip["developed_length"] == pytest.approx(walked_free)
+    assert strip["developed_length"] == pytest.approx(walked_installed)
     assert strip["note"].startswith("CUT BLANK ALONG ROLL LENGTH")
 
 

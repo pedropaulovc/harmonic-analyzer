@@ -71,6 +71,7 @@ from dt_pinion_spring_geometry import (
     FOOT_END,
     FOOT_FROM_HOLE,
     FOOT_TAN,
+    FREE_DEVELOPED_LENGTH,
     FREE_FLAT_TIP,
     FREE_KINK_EXIT,
     FREE_KINK_H,
@@ -92,7 +93,6 @@ from dt_pinion_spring_geometry import (
     PAD_WING_FROM_HOLE,
     PAD_WING_LEN,
     PAD_Z,
-    PATH_LEN,
     PRESET_DEG,
     R_BEND,
     R_KINK,
@@ -353,10 +353,10 @@ TOP_HOLE_AXIS_ENDS = (
 
 # Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
 # part frame (foot along +x, thickness along +y from base top, width across z,
-# pad widening toward +z). The solid is the installed shape; the free form
-# rotates everything past the bend by PRESET_DEG (free bend = 90 -
-# BLADE_LEAN_DEG - PRESET_DEG; kink angle unchanged). Developed length is the
-# free form's mid-surface path (each arc adds angle * THICK / 2).
+# pad widening toward +z). The solid is the installed shape, re-derived from
+# the 52.319 mm free form (#3778) so both forms share the same mid-surface
+# developed length (free bend = 90 - BLADE_LEAN_DEG - PRESET_DEG; kink angle
+# unchanged).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_spring"
 _GEOM = "dt_pinion_spring_geometry"
@@ -412,11 +412,9 @@ requirement(
         ),
         "thickness_nominal": (THICK, ((_SECTION, "THICK"),)),
         "developed_length": (
-            PATH_LEN
-            - math.radians(PRESET_DEG) * R_BEND
-            + math.radians(_FREE_BEND_DEG + KINK_DEG) * THICK / 2.0,
+            FREE_DEVELOPED_LENGTH,
             (
-                *_g("PATH_LEN", "PRESET_DEG", "R_BEND", "BLADE_LEAN_DEG", "KINK_DEG"),
+                *_g("FREE_DEVELOPED_LENGTH", "INSTALLED_DEVELOPED_LENGTH"),
                 (_SECTION, "THICK"),
             ),
         ),

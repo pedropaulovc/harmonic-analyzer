@@ -1578,10 +1578,15 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
             deflection[1], drive._SPR_T_HI, arm
         )
         west_room.append(deflection[1] * (sf / 1.5 - 1.0) / cos_lean)
-    # Centred: each side within 0.01 mm of the other, about 0.67 mm.
-    assert min(east_room) == pytest.approx(min(west_room), abs=0.01)
+    # Re-deriving the installed solid from the unchanged 52.319 mm FREE form
+    # (#3778, owner ruling 2026-12-12, Q3 Option A; physical as-formed blade
+    # root cantilever arm) lowers CONTACT_T from 23.0 to 22.543 mm, shifting
+    # the #1037 window from ~0.67/0.67 to ~0.607 east / ~0.719 west while
+    # keeping the limiting side above the 0.594 mm gage-leaf stop stack.
+    assert min(east_room) == pytest.approx(0.6073, abs=0.005)
+    assert min(west_room) == pytest.approx(0.7192, abs=0.005)
     window = min(min(east_room), min(west_room))
-    assert window == pytest.approx(0.67, abs=0.01)
+    assert window >= 0.60
     # The best named-datum stop #1037 found: a gage leaf on edge against the
     # back block's east end, the pad screwed through its clearance hole.  The
     # leaf is a stop, so only its tolerance enters (owner P2, 2026-11-24).
