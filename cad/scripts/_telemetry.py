@@ -674,6 +674,63 @@ class _LiveStderr:
             sys.stderr.flush()
 
 
+class _LogCaptureHandler(logging.Handler):
+    """Mirror telemetry records filtered out of stderr into a capture stream.
+
+    ``cut_release._start_release_log`` tees ``sys.stderr`` into the per-version
+    ``*-release.log``. Under the default ``HARMONIC_VERBOSITY=warning``, DEBUG
+    and INFO progress records never reach ``sys.stderr`` (#721). This handler
+    writes records below the console handler's threshold (or all records when
+    no console handler is installed) directly to the capture stream and flushes
+    immediately, without duplicating lines already teed through stderr.
+    """
+
+    def __init__(self, stream: IO[str], *, below_level: int | None) -> None:
+        super().__init__(logging.DEBUG)
+        self._stream = stream
+        self._below_level = below_level
+        self.setFormatter(_FriendlyFormatter())
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if self._below_level is not None and record.levelno >= self._below_level:
+            return
+        try:
+            self._stream.write(self.format(record) + "\n")
+            self._stream.flush()
+        except Exception:  # noqa: BLE001 - capture is best-effort
+            self.handleError(record)
+
+
+_log_capture_stream: IO[str] | None = None
+
+
+def _sync_log_capture_handler(pylog: logging.Logger) -> None:
+    """Keep the optional release-log capture handler aligned with ``pylog``."""
+    pylog.handlers[:] = [
+        h for h in pylog.handlers if not isinstance(h, _LogCaptureHandler)
+    ]
+    if _log_capture_stream is None:
+        return
+    console_handler = next(
+        (h for h in pylog.handlers if isinstance(h, logging.StreamHandler)),
+        None,
+    )
+    below_level = console_handler.level if console_handler is not None else None
+    pylog.addHandler(_LogCaptureHandler(_log_capture_stream, below_level=below_level))
+
+
+def set_log_capture(stream: IO[str] | None) -> IO[str] | None:
+    """Capture telemetry records below the console verbosity threshold into
+    ``stream`` (or detach capture when ``None``). Returns the previous stream."""
+    global _log_capture_stream
+    with _CONFIGURE_LOCK:
+        previous = _log_capture_stream
+        _log_capture_stream = stream
+        if _configured:
+            _sync_log_capture_handler(logging.getLogger(_LOGGER_NAME))
+        return previous
+
+
 # OTLP export uses Batch processors (console and JSONL stay Simple).
 # The first OTLP span and log exports each cost ~2 s (HTTP/TLS setup; ~1 ms
 # after), which on a Simple processor blocks the COM seat across ~110 tasks.
@@ -1024,6 +1081,7 @@ def _configure(*, console: bool) -> None:
         stream.setLevel(console_level)
         pylog.addHandler(stream)
         _log_utc_anchor(pylog, stream)
+    _sync_log_capture_handler(pylog)
     _use_utc_in_loguru()
     for warning in pending_otlp_warnings:
         pylog.warning("%s", warning)

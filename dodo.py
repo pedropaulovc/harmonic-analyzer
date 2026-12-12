@@ -4330,29 +4330,19 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
         # A deleted/renamed source drops out of file_dep without comparison.
         # Keep inventories for both the adapter and source-scanning recipe
         # guards so additions/removals cannot leave an old green stamp.
-        "uptodate": [
-            config_changed(
-                {
-                    "recipe_tests": [_rel_tag(str(path)) for path in recipe_tests],
-                    "recipe_scanned_sources": [
-                        _rel_tag(path) for path in sorted(scanned_by_binding_gate)
-                    ],
-                    "recipe_captured_fixtures": [
-                        _rel_tag(path) for path in captured_fixtures
-                    ],
-                    "recipe_shop_evidence": [
-                        _rel_tag(path) for path in shop_evidence_files
-                    ],
-                    # A sharded run (conftest.py, CI) passed only its shard:
-                    # switching to or from one re-runs the gate.
-                    **(
-                        {"test_shard": os.environ["HARMONIC_TEST_SHARD"]}
-                        if os.environ.get("HARMONIC_TEST_SHARD")
-                        else {}
-                    ),
-                }
-            )
-        ],
+        # Merged with test_shard into one config_changed() by _check_task().
+        "config": {
+            "recipe_tests": [_rel_tag(str(path)) for path in recipe_tests],
+            "recipe_scanned_sources": [
+                _rel_tag(path) for path in sorted(scanned_by_binding_gate)
+            ],
+            "recipe_captured_fixtures": [
+                _rel_tag(path) for path in captured_fixtures
+            ],
+            "recipe_shop_evidence": [
+                _rel_tag(path) for path in shop_evidence_files
+            ],
+        },
     }
 
 
@@ -4713,11 +4703,21 @@ def _check_task(name: str) -> dict[str, Any]:
         *_executed_closure(spec["cmd"]),
         str(Path(_local_check.__file__).resolve()),
     }
+    config = dict(spec.get("config", {}))
+    if spec["cmd"][1:3] == ["-m", "pytest"]:
+        # conftest.py applies HARMONIC_TEST_SHARD to every pytest session, so
+        # every pytest-backed gate records it: switching between sharded and
+        # unsharded runs always re-runs the gate instead of stamping an
+        # unsharded pass (#4274).
+        config["test_shard"] = os.environ.get("HARMONIC_TEST_SHARD", "")
+    uptodate = list(spec.get("uptodate", []))
+    if config:
+        uptodate.append(config_changed(config))
     return {
         "name": name,
         "file_dep": sorted({*deps, _source_text_dep(f"check:{name}", deps)}),
         "task_dep": spec.get("task_dep", []),
-        "uptodate": spec.get("uptodate", []),
+        "uptodate": uptodate,
         "targets": _canonical_targets(f"check:{name}"),
         "actions": [
             (_run_stamped, [
@@ -5740,7 +5740,7 @@ def _cache_status(statusargs):
             "[cache_status] cache disabled (mode=off) -- keys computed, backend NOT probed"
         )
 
-    hits = misses = unknown = 0
+    hits = misses = unknown = provisional = 0
     for label, deps in _cache_rows():
         if filters and not any(f in label.lower() for f in filters):
             continue
@@ -5750,6 +5750,12 @@ def _cache_status(statusargs):
             else ContentChecker._digest
         )
         key, inputs = _cache.key_inputs(deps, digest)
+        missing_tokens = [
+            rel for rel, content in inputs
+            if rel.endswith(".execution") and content == "<missing>"
+        ]
+        if missing_tokens:
+            provisional += 1
         present = _cache.probe(key)  # True / False / None (disabled|unreachable)
         if present is True:
             mark, hits = "HIT ", hits + 1
@@ -5761,8 +5767,13 @@ def _cache_status(statusargs):
             continue
         last = _cache.last_stored_key(label)
         drift = f"  DRIFT(last published {last[:12]})" if last and last != key else ""
+        prov = (
+            f"  PROVISIONAL(missing {', '.join(missing_tokens)})"
+            if missing_tokens
+            else ""
+        )
         emit = _telemetry.warn if present is False else _telemetry.info
-        emit(f"{mark} {key[:12]}  {label}{drift}")
+        emit(f"{mark} {key[:12]}  {label}{prov}{drift}")
         if drift:
             previous = dict(_cache.last_stored_inputs(label))
             current = dict(inputs)
@@ -5776,7 +5787,9 @@ def _cache_status(statusargs):
         if show_all or present is False:
             for rel, digest in inputs:
                 _telemetry.debug(f"         {digest}  {rel}")
-    _telemetry.success(f"[cache_status] {hits} hit / {misses} miss / {unknown} unknown")
+    _telemetry.success(
+        f"[cache_status] {hits} hit / {misses} miss / {unknown} unknown / {provisional} provisional"
+    )
 
 
 def task_cache_status():

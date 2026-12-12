@@ -137,3 +137,113 @@ def test_a_deadline_firing_on_its_timer_interrupts_the_stuck_block(
     assert exited.value.code == 91
     assert len(solidworks_launch_refusals) == 1
     solidworks_launch_refusals.clear()
+
+
+def test_a_started_watchdog_refusal_records_and_stops_without_interrupting_main(
+    solidworks_launch_refusals,
+):
+    """#3182: a firing Watchdog thread records the refusal once and stops itself
+    instead of interrupting main or re-firing on every poll."""
+    watchdog = sys.modules["_watchdog"]
+    assert watchdog._hard_exit is not os._exit
+    dog = watchdog.Watchdog(
+        poll_interval=0.01,
+        crash_pids=lambda: {4242},
+        baseline_crash_pids=set(),
+        hung_probe=lambda: False,
+        dialog_probe=lambda: None,
+        activity=lambda: 0.0,
+        clock=lambda: 0.0,
+    )
+    dog.start()
+    try:
+        assert dog._stop.wait(2.0), "refusal did not stop the firing Watchdog"
+        assert dog._thread is not None
+        dog._thread.join(2.0)
+        assert not dog._thread.is_alive()
+        # Let several poll intervals pass on the main thread: no KeyboardInterrupt
+        # and no repeated refusal.
+        time.sleep(0.06)
+    finally:
+        dog.stop()
+    assert len(solidworks_launch_refusals) == 1
+    assert "COM watchdog hard exit 86 refused" in solidworks_launch_refusals[0]
+    solidworks_launch_refusals.clear()
+
+
+def test_a_deadline_on_a_worker_thread_does_not_interrupt_main(
+    solidworks_launch_refusals, monkeypatch
+):
+    """#3182: a deadline whose guarded block runs on a worker thread records the
+    refusal without sending KeyboardInterrupt to the main thread."""
+    import threading
+
+    watchdog = sys.modules["_watchdog"]
+    assert watchdog._hard_exit is not os._exit
+    monkeypatch.delenv("HARMONIC_COM_WATCHDOG", raising=False)
+    monkeypatch.setattr(watchdog, "_abort", lambda *_a, **_k: None)
+
+    worker_exit: list[object] = []
+
+    def run_on_worker() -> None:
+        try:
+            with watchdog.deadline(0.02, reason="worker-stuck", message="stuck", code=92):
+                time.sleep(0.08)
+        except SystemExit as exc:
+            worker_exit.append(exc.code)
+
+    worker = threading.Thread(target=run_on_worker, daemon=True)
+    worker.start()
+    # Stay busy in Python on the main thread while the worker's deadline fires:
+    # a stray interrupt_main() would raise KeyboardInterrupt here.
+    give_up = time.monotonic() + 5.0
+    while worker.is_alive() and time.monotonic() < give_up:
+        time.sleep(0.01)
+    assert not worker.is_alive()
+    assert worker_exit == [92]
+    assert len(solidworks_launch_refusals) == 1
+    assert "COM watchdog hard exit 92 refused" in solidworks_launch_refusals[0]
+    solidworks_launch_refusals.clear()
+
+
+def test_a_deadline_fired_as_main_leaves_does_not_interrupt_main(
+    solidworks_launch_refusals, monkeypatch
+):
+    """#3182: if a main-thread deadline fires right as the main thread leaves
+    the guarded block into finally, the refusal must not interrupt main."""
+    import threading
+
+    watchdog = sys.modules["_watchdog"]
+    assert watchdog._hard_exit is not os._exit
+    monkeypatch.delenv("HARMONIC_COM_WATCHDOG", raising=False)
+
+    abort_started = threading.Event()
+    release_abort = threading.Event()
+
+    def slow_abort(*_a, **_k) -> None:
+        abort_started.set()
+        release_abort.wait(5.0)
+
+    monkeypatch.setattr(watchdog, "_abort", slow_abort)
+
+    def release_after_leave() -> None:
+        assert abort_started.wait(2.0)
+        time.sleep(0.05)
+        release_abort.set()
+
+    helper = threading.Thread(target=release_after_leave, daemon=True)
+    helper.start()
+    try:
+        with pytest.raises(SystemExit) as exited:
+            with watchdog.deadline(0.02, reason="race", message="leaving", code=93):
+                assert abort_started.wait(2.0)
+                # Leave the block while _abort is still running; _hard_exit will
+                # fire after main has already entered deadline's finally block.
+    finally:
+        release_abort.set()
+        helper.join(2.0)
+
+    assert exited.value.code == 93
+    assert len(solidworks_launch_refusals) == 1
+    assert "COM watchdog hard exit 93 refused" in solidworks_launch_refusals[0]
+    solidworks_launch_refusals.clear()

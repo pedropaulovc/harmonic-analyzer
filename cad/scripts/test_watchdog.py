@@ -967,3 +967,135 @@ def test_blocking_modal_title_matches_design_and_version_stamped_dialogs(
     # #453: version-stamped "SOLIDWORKS <year>" modals must not be missed.
     assert _watchdog._is_blocking_modal_title(title) is expected
 
+
+def test_deadline_exits_when_both_body_and_telemetry_shutdown_block(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#1774: a blocked guarded call plus a stalled _telemetry.shutdown() must
+    still reach _hard_exit without waiting for either to return."""
+    import threading
+
+    monkeypatch.delenv("HARMONIC_COM_WATCHDOG", raising=False)
+    monkeypatch.setattr(_watchdog, "_ABORT_FLUSH_TIMEOUT_S", 0.05)
+    monkeypatch.setattr(_watchdog, "_FIRED_EXIT_GRACE_S", 2.0)
+    monkeypatch.setattr(_watchdog, "_error", lambda msg, **f: None)
+
+    shutdown_started = threading.Event()
+    shutdown_release = threading.Event()
+    body_release = threading.Event()
+    hard_exited = threading.Event()
+    exits: list[int] = []
+    worker_outcomes: list[object] = []
+
+    def stalled_shutdown() -> None:
+        shutdown_started.set()
+        shutdown_release.wait(10.0)
+
+    def record_exit(code: int) -> None:
+        exits.append(code)
+        hard_exited.set()
+
+    monkeypatch.setattr(_telemetry, "shutdown", stalled_shutdown)
+    monkeypatch.setattr(_watchdog, "_hard_exit", record_exit)
+
+    def run_body() -> None:
+        try:
+            with _watchdog.deadline(0.02, reason="hung", message="blocked", code=90):
+                body_release.wait(10.0)
+        except SystemExit as exc:
+            worker_outcomes.append(exc.code)
+
+    worker = threading.Thread(target=run_body, daemon=True)
+    worker.start()
+    try:
+        assert shutdown_started.wait(2.0), "deadline never entered _telemetry.shutdown()"
+        assert hard_exited.wait(2.0), (
+            "hard exit stalled behind blocked body and blocked _telemetry.shutdown()"
+        )
+        assert exits == [90]
+    finally:
+        body_release.set()
+        shutdown_release.set()
+        worker.join(2.0)
+    assert not worker.is_alive()
+    assert worker_outcomes == [90]
+    assert exits == [90]
+
+
+def test_deadline_failsafe_exits_when_both_body_and_abort_block(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#1774: even if _abort() itself blocks before reaching telemetry shutdown,
+    the secondary failsafe timer exits independently of the blocked body."""
+    import threading
+
+    monkeypatch.delenv("HARMONIC_COM_WATCHDOG", raising=False)
+    monkeypatch.setattr(_watchdog, "_FIRED_EXIT_GRACE_S", 0.05)
+
+    abort_started = threading.Event()
+    abort_release = threading.Event()
+    body_release = threading.Event()
+    hard_exited = threading.Event()
+    exits: list[int] = []
+    worker_outcomes: list[object] = []
+
+    def stalled_abort(*_args, **_kwargs) -> None:
+        abort_started.set()
+        abort_release.wait(10.0)
+
+    def record_exit(code: int) -> None:
+        exits.append(code)
+        hard_exited.set()
+
+    monkeypatch.setattr(_watchdog, "_abort", stalled_abort)
+    monkeypatch.setattr(_watchdog, "_hard_exit", record_exit)
+
+    def run_body() -> None:
+        try:
+            with _watchdog.deadline(0.02, reason="hung", message="blocked", code=90):
+                body_release.wait(10.0)
+        except SystemExit as exc:
+            worker_outcomes.append(exc.code)
+
+    worker = threading.Thread(target=run_body, daemon=True)
+    worker.start()
+    try:
+        assert abort_started.wait(2.0)
+        assert hard_exited.wait(2.0), (
+            "failsafe hard exit did not fire while body and _abort() were blocked"
+        )
+        assert exits == [90]
+    finally:
+        body_release.set()
+        abort_release.set()
+        worker.join(2.0)
+    assert not worker.is_alive()
+    assert worker_outcomes == [90]
+    assert exits == [90]
+
+
+def test_deadline_subprocess_exits_with_real_os_exit_when_body_and_shutdown_block() -> None:
+    """#1774: end-to-end subprocess repro using real os._exit(90) with both the
+    guarded call and _telemetry.shutdown() blocked indefinitely."""
+    import subprocess
+
+    scripts_dir = str(Path(__file__).resolve().parent)
+    probe = (
+        "import sys, threading\n"
+        "sys.path.insert(0, sys.argv[1])\n"
+        "import _telemetry, _watchdog\n"
+        "_watchdog._ABORT_FLUSH_TIMEOUT_S = 0.05\n"
+        "_watchdog._FIRED_EXIT_GRACE_S = 0.15\n"
+        "_watchdog._error = lambda *a, **k: None\n"
+        "_telemetry.shutdown = lambda: threading.Event().wait(30)\n"
+        "with _watchdog.deadline(0.03, reason='hung', message='blocked', code=90):\n"
+        "    threading.Event().wait(30)\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", probe, scripts_dir],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert done.returncode == 90, done.stdout + done.stderr
+

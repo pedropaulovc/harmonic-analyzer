@@ -1281,3 +1281,52 @@ def test_published_logs_snapshot_includes_tag_and_push(
     monkeypatch.setattr(cut_release, "_git", git)
     monkeypatch.setattr(cut_release, "_gh", gh)
     cut_release.publish("v22", zip_path, facts, False, release_log)
+
+
+@pytest.mark.parametrize("verbosity", ["warning", "debug"])
+@pytest.mark.parametrize("configure_first", [True, False])
+def test_start_release_log_captures_progress_without_duplication(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    verbosity: str,
+    configure_first: bool,
+) -> None:
+    """#721: _start_release_log must capture DEBUG/INFO release progress even
+    under the default warning console verbosity, without duplicating lines when
+    HARMONIC_VERBOSITY=debug, regardless of whether telemetry configures before
+    or after _start_release_log, and flush before _logs_asset zips the file."""
+    monkeypatch.setattr(cut_release, "RELEASE_DIR", tmp_path)
+    monkeypatch.setattr(cut_release, "LOGS_DIR", tmp_path / "task-logs")
+    (tmp_path / "task-logs").mkdir()
+    (tmp_path / "task-logs" / "part.log").write_text("part built\n", encoding="utf-8")
+    monkeypatch.setenv("HARMONIC_VERBOSITY", verbosity)
+    if configure_first:
+        cut_release._telemetry.configure(force=True)
+
+    log_path, restore = cut_release._start_release_log("v32")
+    try:
+        if not configure_first:
+            cut_release._telemetry.configure(force=True)
+        cut_release._telemetry.info("cutting release v32")
+        cut_release.log("tagging v32 at HEAD")
+        cut_release._telemetry.warn("non-fatal release warning")
+        archive_path = cut_release._logs_asset("v32", log_path)
+    finally:
+        restore()
+
+    assert archive_path is not None
+    with zipfile.ZipFile(archive_path) as archive:
+        archived = archive.read(log_path.name).decode("utf-8")
+    assert archived.count("cutting release v32") == 1
+    assert archived.count("tagging v32 at HEAD") == 1
+    assert archived.count("non-fatal release warning") == 1
+
+    console_err = capsys.readouterr().err
+    assert "non-fatal release warning" in console_err
+    if verbosity == "warning":
+        assert "cutting release v32" not in console_err
+        assert "tagging v32 at HEAD" not in console_err
+    else:
+        assert console_err.count("cutting release v32") == 1
+        assert console_err.count("tagging v32 at HEAD") == 1
