@@ -12,20 +12,23 @@ This module enforces four seat-free, FreeCAD-free checks across every enrolled
 1. Any ``G10 L20 P1`` recovery entry in ``setup.datum`` must be template-bound
    (never a raw numeric literal), pass zero-derivation validation, and match
    that setup's own touch-off ``G10 L20 P1`` on the same axis (either identical
-   or offset by an explicit stock/skim parameter in the op's derivation).
+   or offset with the exact signed removal of a non-probe stock/skim parameter
+   in the op's derivation).
 2. Any single-term ``G10 L20 P1 Z<value> (...{{process.*}}...)`` entry across
-   all setups and operations must equal the cited process parameter (closing
-   the single-term Z blind spot in ``test_traveler_zero_derivations``).
+   all printed plan fields (including ``inspection``) must equal the cited
+   process parameter with matching sign (closing the single-term Z blind spot
+   in ``test_traveler_zero_derivations``).
 3. Every literal ``X``/``Y``/``Z`` coordinate printed in any ``setup.datum``
    (outside ``{{...}}`` bindings) must match its authoritative geometric source
    (part spec, requirement manifest, plan parameters, or setup touch-off ops);
    any new unverified literal fails immediately.
 4. For ``ch_rocker_strap_tl_sub_plate`` and every CAM plan whose ``setup.datum``
    prints a disturbance-recovery work-zero or re-clocking coordinate, the
-   printed coordinate matches the recipe's offline ``context()`` program
-   geometry (and for the sub-plate, all seven ``sp01_*``/``sp02_*`` work-zero
-   parameters match ``ch_rocker_strap_tl_sub_plate_spec`` and the inventory
-   probe radius).
+   bound coordinate parsed directly from ``setup.datum`` (preserving sign and
+   axis) matches the target program's scoped ``context()["expect"]`` geometry
+   (paired ``(x, y)`` hole centres or exact ``side_passes`` finish pass), and
+   for the sub-plate all ``sp01_*``/``sp02_*`` work-zero parameters match
+   ``ch_rocker_strap_tl_sub_plate_spec`` and the inventory probe radius.
 """
 
 from __future__ import annotations
@@ -49,16 +52,34 @@ import test_traveler_zero_derivations as zero_derivations
 IN = 25.4
 COORD_TOL_IN = 0.0005
 DERIV_TOL_IN = 0.00015
+MM_TOL = 0.025
 
 # Literal axis coordinate in setup.datum outside {{...}} template tokens:
-# e.g. "X 1.5000", "X −.5906", "Y +3.5491", "Z−.0900", "Y-2.5571".
+# e.g. "X 1.5000", "X −.5906", "Y +3.5491", "Z−.0900", "Y-2.5571", plus
+# "or +3.5560" continuations sharing the preceding axis.
 _LITERAL_AXIS_RE = re.compile(
     r"(?<![A-Za-z0-9_{])([XYZ])\s*([±+−-]?)\s*(\d*\.\d+)(?![A-Za-z0-9_}])"
+    r"|\bor\s+([±+−-])\s*(\d*\.\d+)(?![A-Za-z0-9_}])"
 )
-_WORD_RE = re.compile(r"([XYZ])(-?\d+(?:\.\d+)?)")
-_ADDITIVE_PHRASE_RE = re.compile(
-    r"\b(?:plus|minus|less)\b|[+−-]\s*(?:\d|\.\d|\{\{)", re.IGNORECASE
+# Multi-axis or single-axis backticked G10 L20 P1 span, e.g.
+# `G10 L20 P1 X.5906 Y3.5560` or `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}`.
+_G10_SPAN_RE = re.compile(r"`G10 L20 P1\s+([^`]+)`")
+_G10_AXIS_TOKEN_RE = re.compile(
+    r"([XYZ])\s*([+−-]?(?:\{\{[^}]+\}\}|(?:\d+\.\d+|\.\d+|\d+)))"
 )
+# Multi-term prose or spaced infix arithmetic operator (never matches hyphenated
+# shop tokens like "1-2-3", "#4-40", "#10-32" or leading unary minus).
+_MULTI_TERM_PROSE_RE = re.compile(
+    r"\b(?:plus|minus|less)\b|(?<=\S)\s+[+−-]\s+(?=\S)", re.IGNORECASE
+)
+# Coordinate expressions in setup.datum (bound or literal):
+# e.g. "X{{cad.pin_hole_station_mm:in.4dot}} Y0", "X0 Y{{cad.stub_hole_offset_mm:in.4dot}}",
+# "X ±{{cad.dowel_a_offset_in:.4f}}".
+_COORD_EXPR = r"([+−-]?)\s*(\{\{[^}]+\}\}|(?:\d+\.\d+|\.\d+|\d+))"
+_XY_PAIR_RE = re.compile(rf"(?<!`G54`\s)\bX\s*{_COORD_EXPR}\s+Y\s*{_COORD_EXPR}")
+_X_PM_RE = re.compile(rf"\bX\s*±\s*{_COORD_EXPR}")
+_CAD_TOKEN_RE = re.compile(r"^\{\{cad\.([a-z0-9_]+)(?::([^}]+))?\}\}$")
+_PROC_TOKEN_RE = re.compile(r"^\{\{process\.([a-z0-9_]+)(?::([^}]+))?\}\}$")
 
 
 def _probe_radius_mm() -> float:
@@ -75,31 +96,43 @@ def _load_plan(stem: str) -> dict[str, Any]:
 def _parse_literal_axes(text: str) -> list[tuple[str, str, float]]:
     """Return ``(axis, sign, unsigned_value)`` for every literal axis coordinate in ``text``."""
     stripped = re.sub(r"\{\{[^}]*\}\}", "<BIND>", text)
-    return [
-        (m.group(1), m.group(2), float(m.group(3)))
-        for m in _LITERAL_AXIS_RE.finditer(stripped)
-    ]
+    coords: list[tuple[str, str, float]] = []
+    last_axis: str | None = None
+    for m in _LITERAL_AXIS_RE.finditer(stripped):
+        if m.group(1) is not None:
+            last_axis = m.group(1)
+            coords.append((last_axis, m.group(2), float(m.group(3))))
+        elif last_axis is not None:
+            coords.append((last_axis, m.group(4), float(m.group(5))))
+    return coords
 
 
 def _setup_op_g10_entries(
     setup: dict[str, Any], params: dict[str, float]
 ) -> dict[str, list[tuple[float, str]]]:
-    """Map axis -> list of ``(value_in, derivation_text)`` for every G10 L20 P1 in ``setup``'s ops."""
+    """Map axis -> list of ``(value_in, derivation_text)`` for every G10 L20 P1
+    (single- or multi-axis) in ``setup``'s operations."""
     by_axis: dict[str, list[tuple[float, str]]] = {}
     for op in setup.get("operations", ()):
         for field in ("instruction", "instruction_detailed"):
             text = op.get(field)
             if not isinstance(text, str):
                 continue
-            for m in zero_derivations.SPAN_ENTRY.finditer(text):
-                axis, raw_val = m.group(1), m.group(2)
-                num = zero_derivations._number(raw_val, params)
-                if num is None:
-                    continue
-                d = zero_derivations.DERIVATION.match(text, m.end())
+            for span in _G10_SPAN_RE.finditer(text):
+                d = zero_derivations.DERIVATION.match(text, span.end())
                 deriv = d.group(1) if d else ""
-                by_axis.setdefault(axis, []).append((num, deriv))
+                for tok in _G10_AXIS_TOKEN_RE.finditer(span.group(1)):
+                    axis, raw_val = tok.group(1), tok.group(2)
+                    num = zero_derivations._number(raw_val, params)
+                    if num is None:
+                        continue
+                    by_axis.setdefault(axis, []).append((num, deriv))
     return by_axis
+
+
+def _is_probe_radius_term(term: str) -> bool:
+    lower = term.lower()
+    return "probe" in lower or "probe_radius" in lower
 
 
 def datum_g10_findings(stem: str, plan: dict[str, Any]) -> list[str]:
@@ -140,14 +173,21 @@ def datum_g10_findings(stem: str, plan: dict[str, Any]) -> list[str]:
                 if abs(datum_val - op_val) <= DERIV_TOL_IN:
                     matched = True
                     break
-                # Allow a finished-face recovery entry that differs from the raw-stock
-                # touch-off by a single process parameter named in the op's derivation
-                # (e.g. edge_stock_mm removed before the recovery touch).
-                for bm in zero_derivations.BINDING.finditer(op_deriv):
-                    offset = zero_derivations._number(bm.group(0), params)
-                    if offset is not None and (
-                        abs(abs(datum_val - op_val) - abs(offset)) <= DERIV_TOL_IN
-                    ):
+                # Allow a finished-face recovery entry that removes one signed
+                # non-probe stock/skim parameter term from the op's derivation:
+                # op_val = base + signed_term + ... => removing that term yields
+                # datum_val = op_val - signed_term, i.e. (datum_val - op_val) + signed_term == 0.
+                for sign, term in zero_derivations._terms(op_deriv):
+                    if _is_probe_radius_term(term):
+                        continue
+                    binds = list(zero_derivations.BINDING.finditer(term))
+                    if len(binds) != 1:
+                        continue
+                    term_val = zero_derivations._number(binds[0].group(0), params)
+                    if term_val is None:
+                        continue
+                    signed_term = -term_val if sign in ("-", "−") else term_val
+                    if abs((datum_val - op_val) + signed_term) <= DERIV_TOL_IN:
                         matched = True
                         break
                 if matched:
@@ -161,44 +201,56 @@ def datum_g10_findings(stem: str, plan: dict[str, Any]) -> list[str]:
     return findings
 
 
+def _iter_plan_texts(plan: dict[str, Any]) -> list[tuple[str, str]]:
+    """Yield ``(where, text)`` for every printed text field in ``plan`` (setups,
+    operations, steps, inspection, holding, notes)."""
+    out: list[tuple[str, str]] = []
+    for si, setup in enumerate(plan.get("setups", ()), 1):
+        for field in ("datum", "holding", "notes", "summary"):
+            val = setup.get(field)
+            if isinstance(val, str):
+                out.append((f"Setup {si} {field}", val))
+        for oi, op in enumerate(setup.get("operations", ()), 1):
+            for field in ("instruction", "instruction_detailed", "inspection", "notes"):
+                val = op.get(field)
+                if isinstance(val, str):
+                    out.append((f"Setup {si} op {oi} {field}", val))
+            for st_i, step in enumerate(op.get("steps", ()), 1):
+                if isinstance(step, dict) and isinstance(step.get("text"), str):
+                    out.append((f"Setup {si} op {oi} step {st_i}", step["text"]))
+    return out
+
+
 def single_term_z_findings(stem: str, plan: dict[str, Any]) -> list[str]:
-    """Every single-term ``G10 L20 P1 Z<val> (...{{process.k}}...)`` entry must
-    match the bound process parameter (closes the single-term Z blind spot)."""
+    """Every single-term ``G10 L20 P1 Z<val> (...{{process.k}}...)`` entry across
+    all printed plan fields must match the bound process parameter with sign."""
     params = zero_derivations._parameters(plan)
     findings: list[str] = []
-    for si, setup in enumerate(plan.get("setups", ()), 1):
-        sources: list[tuple[str, str]] = []
-        if isinstance(setup.get("datum"), str):
-            sources.append(("datum", setup["datum"]))
-        for oi, op in enumerate(setup.get("operations", ()), 1):
-            for field in ("instruction", "instruction_detailed"):
-                if isinstance(op.get(field), str):
-                    sources.append((f"op {oi} {field}", op[field]))
-        for where, text in sources:
-            for m in zero_derivations.SPAN_ENTRY.finditer(text):
-                axis, raw_val = m.group(1), m.group(2)
-                if axis != "Z":
-                    continue
-                d = zero_derivations.DERIVATION.match(text, m.end())
-                if d is None:
-                    continue
-                inside = d.group(1)
-                if len(zero_derivations._terms(inside)) != 1:
-                    continue
-                if _ADDITIVE_PHRASE_RE.search(inside):
-                    continue
-                binds = list(zero_derivations.BINDING.finditer(inside))
-                if len(binds) != 1:
-                    continue
-                entry_val = zero_derivations._number(raw_val, params)
-                bound_val = zero_derivations._number(binds[0].group(0), params)
-                if entry_val is None or bound_val is None:
-                    continue
-                if abs(abs(entry_val) - abs(bound_val)) > DERIV_TOL_IN:
-                    findings.append(
-                        f"{stem} Setup {si} ({where}): {m.group(0)} ({inside}) prints "
-                        f"Z{entry_val:+.4f}, but {binds[0].group(0)} is {bound_val:+.4f}"
-                    )
+    for where, text in _iter_plan_texts(plan):
+        for m in zero_derivations.SPAN_ENTRY.finditer(text):
+            axis, raw_val = m.group(1), m.group(2)
+            if axis != "Z":
+                continue
+            d = zero_derivations.DERIVATION.match(text, m.end())
+            if d is None:
+                continue
+            inside = d.group(1)
+            if len(zero_derivations._terms(inside)) != 1:
+                continue
+            if _MULTI_TERM_PROSE_RE.search(inside):
+                continue
+            binds = list(zero_derivations.BINDING.finditer(inside))
+            if len(binds) != 1:
+                continue
+            entry_val = zero_derivations._number(raw_val, params)
+            bound_val = zero_derivations._number(binds[0].group(0), params)
+            if entry_val is None or bound_val is None:
+                continue
+            if abs(entry_val - bound_val) > DERIV_TOL_IN:
+                findings.append(
+                    f"{stem} ({where}): {m.group(0)} ({inside}) prints "
+                    f"Z{entry_val:+.4f}, but {binds[0].group(0)} is {bound_val:+.4f}"
+                )
     return findings
 
 
@@ -232,7 +284,6 @@ def _expected_literal_datum_coords(
         tip_in = (clock_pin_spec.PIN_LENGTH - clock_pin_spec.SHANK_LENGTH) / IN
         return [("Z", "−", tip_in)]
     if stem == "fr_harmonic_base" and setup_index in (10, 12):
-        # Probe touch height on Z must match the setup's own touch-off op.
         setup = plan["setups"][setup_index - 1]
         op_texts = "\n".join(
             op.get(f) or ""
@@ -246,7 +297,7 @@ def _expected_literal_datum_coords(
     if stem == "fr_top_frame" and setup_index in (17, 18, 19, 20):
         e_x, rear_y, front_y = _fr_top_frame_expected_e_holes()
         if setup_index == 17:
-            return [("X", "±", e_x), ("Y", "+", rear_y)]
+            return [("X", "±", e_x), ("Y", "+", rear_y), ("Y", "+", front_y)]
         # Top-up (S18, S20): rear is turned (+X), front is unturned (−X).
         # Underside-up (S19): rear is unturned (−X), front is turned (+X).
         rear_sign, front_sign = ("+", "−") if setup_index in (18, 20) else ("−", "+")
@@ -311,52 +362,135 @@ def literal_datum_coord_findings(stem: str, plan: dict[str, Any]) -> list[str]:
     return findings
 
 
-def _context_coords_mm(ctx: dict[str, Any]) -> dict[str, list[float]]:
-    """Collect all X/Y/Z coordinates (mm) from a CAM recipe's ``context()``."""
-    coords: dict[str, set[float]] = {"X": set(), "Y": set(), "Z": set()}
-
-    def walk(obj: Any) -> None:
-        if isinstance(obj, str):
-            for ax, val in _WORD_RE.findall(obj):
-                coords[ax].add(float(val))
-        elif isinstance(obj, dict):
-            for key, val in obj.items():
-                if key == "at" and isinstance(val, (list, tuple)) and len(val) >= 2:
-                    if isinstance(val[0], (int, float)):
-                        coords["X"].add(float(val[0]))
-                    if isinstance(val[1], (int, float)):
-                        coords["Y"].add(float(val[1]))
-                    if len(val) >= 3 and isinstance(val[2], (int, float)):
-                        coords["Z"].add(float(val[2]))
-                elif key in ("holes", "centres", "centers") and isinstance(
-                    val, (list, tuple)
-                ):
-                    for item in val:
-                        if (
-                            isinstance(item, (list, tuple))
-                            and len(item) >= 2
-                            and all(isinstance(n, (int, float)) for n in item[:2])
-                        ):
-                            coords["X"].add(float(item[0]))
-                            coords["Y"].add(float(item[1]))
-                        else:
-                            walk(item)
-                else:
-                    walk(val)
-        elif isinstance(obj, (list, tuple)):
-            for item in obj:
-                walk(item)
-
-    walk(ctx.get("jobs"))
-    walk(ctx.get("expect"))
-    return {ax: sorted(vals) for ax, vals in coords.items()}
+def _resolve_cad_binding_mm(key: str, features: dict[str, Any]) -> float | None:
+    """Resolve a ``{{cad.<key>}}`` scalar length/coordinate to millimetres from
+    ``features["features"]``."""
+    is_in = key.endswith("_in")
+    base = key[:-3] if key.endswith(("_mm", "_in")) else key
+    feat_map = features.get("features", {})
+    for feat_name, feat in feat_map.items():
+        if not isinstance(feat, dict) or not base.startswith(f"{feat_name}_"):
+            continue
+        suffix = base[len(feat_name) + 1 :]
+        raw: float | None = None
+        if suffix == "x" and isinstance(feat.get("at"), (list, tuple)) and len(feat["at"]) >= 1:
+            raw = float(feat["at"][0])
+        elif suffix == "y" and isinstance(feat.get("at"), (list, tuple)) and len(feat["at"]) >= 2:
+            raw = float(feat["at"][1])
+        elif f"{suffix}_nominal" in feat and isinstance(feat[f"{suffix}_nominal"], (int, float)):
+            raw = float(feat[f"{suffix}_nominal"])
+        elif suffix in feat and isinstance(feat[suffix], (int, float)):
+            raw = float(feat[suffix])
+        if raw is not None:
+            # Feature manifests store values in mm; *_in template bindings divide by 25.4
+            # for display, so raw is already in mm regardless of key suffix.
+            _ = is_in
+            return raw
+    return None
 
 
-def _has_coord_in(
-    coords_mm: list[float], target_in: float, tol_in: float = 0.001
+def _resolve_datum_expr_mm(
+    sign: str, expr: str, params: dict[str, float], features: dict[str, Any]
+) -> float | None:
+    """Resolve a datum coordinate expression (literal inches, ``{{cad.*}}``, or
+    ``{{process.*}}``) to millimetres, preserving its leading sign."""
+    val_mm: float | None = None
+    cad_m = _CAD_TOKEN_RE.match(expr)
+    proc_m = _PROC_TOKEN_RE.match(expr)
+    if cad_m is not None:
+        val_mm = _resolve_cad_binding_mm(cad_m.group(1), features)
+    elif proc_m is not None:
+        key = proc_m.group(1)
+        if key in params:
+            val_mm = params[key] if key.endswith("_mm") else params[key] * IN
+    else:
+        val_mm = float(expr) * IN
+    if val_mm is None:
+        return None
+    return -val_mm if sign in ("-", "−") else val_mm
+
+
+def _program_hole_centres_mm(ctx: dict[str, Any], program: str) -> list[tuple[float, float]]:
+    """Return paired ``(x_mm, y_mm)`` hole centres declared in ``ctx['expect']``
+    for ``program`` (matching ``program`` or ``program@<section>``)."""
+    centres: list[tuple[float, float]] = []
+    for entry in ctx.get("expect", ()):
+        if not isinstance(entry, (list, tuple)) or len(entry) < 3:
+            continue
+        prog_name, check_kind, kw = entry[0], entry[1], entry[2]
+        if check_kind != "holes" or not isinstance(kw, dict):
+            continue
+        if prog_name != program and not str(prog_name).startswith(f"{program}@"):
+            continue
+        for item in kw.get("centres", ()):
+            if (
+                isinstance(item, (list, tuple))
+                and len(item) >= 2
+                and all(isinstance(n, (int, float)) for n in item[:2])
+            ):
+                centres.append((float(item[0]), float(item[1])))
+    return centres
+
+
+def _program_side_pass_finals_mm(
+    ctx: dict[str, Any], program: str, axis: str
+) -> list[float]:
+    """Return exact finish-pass ``final`` positions (mm) declared in ``ctx['expect']``
+    ``side_passes`` for ``program`` and ``axis``."""
+    finals: list[float] = []
+    for entry in ctx.get("expect", ()):
+        if not isinstance(entry, (list, tuple)) or len(entry) < 3:
+            continue
+        prog_name, check_kind, kw = entry[0], entry[1], entry[2]
+        if check_kind != "side_passes" or not isinstance(kw, dict):
+            continue
+        if prog_name != program and not str(prog_name).startswith(f"{program}@"):
+            continue
+        if kw.get("axis") == axis and isinstance(kw.get("final"), (int, float)):
+            finals.append(float(kw["final"]))
+    return finals
+
+
+def _has_paired_xy(
+    centres: list[tuple[float, float]], x_mm: float, y_mm: float
 ) -> bool:
-    target_mm = target_in * IN
-    return any(abs(v - target_mm) <= tol_in * IN for v in coords_mm)
+    return any(
+        abs(cx - x_mm) <= MM_TOL and abs(cy - y_mm) <= MM_TOL
+        for cx, cy in centres
+    )
+
+
+def _datum_xy_pairs_mm(
+    datum: str, params: dict[str, float], features: dict[str, Any]
+) -> list[tuple[float, float]]:
+    """Parse every ``X<expr> Y<expr>`` and ``X ±<expr>`` coordinate printed in ``datum``."""
+    pairs: list[tuple[float, float]] = []
+    for m in _XY_PAIR_RE.finditer(datum):
+        x_mm = _resolve_datum_expr_mm(m.group(1), m.group(2), params, features)
+        y_mm = _resolve_datum_expr_mm(m.group(3), m.group(4), params, features)
+        if x_mm is not None and y_mm is not None:
+            pairs.append((x_mm, y_mm))
+    for m in _X_PM_RE.finditer(datum):
+        x_mm = _resolve_datum_expr_mm(m.group(1), m.group(2), params, features)
+        if x_mm is not None:
+            pairs.append((x_mm, 0.0))
+            pairs.append((-x_mm, 0.0))
+    return pairs
+
+
+# Target (setup_index_1based, program_name, min_expected_pairs) for CAM plans
+# whose setup.datum prints XY hole/jog recovery coordinates.
+_CAM_HOLE_RECOVERY_SPECS: dict[str, tuple[tuple[int, str, int], ...]] = {
+    "dt_crank_hub": ((3, "dt-crank-hub-01-pin-hole", 1),),
+    "dt_cylinder_gear_tl_cam_fixture": (
+        (4, "dt-cylinder-gear-tl-cam-fixture-01-holes", 2),
+    ),
+    "pd_transgear_disc_hub": (
+        (3, "pd-transgear-disc-hub-01-flange-holes", 1),
+        (4, "pd-transgear-disc-hub-02-set-screw", 1),
+    ),
+    "pd_transgear_drive_collar": ((2, "pd-transgear-drive-collar-01-holes", 3),),
+}
 
 
 def cam_recovery_coord_findings(
@@ -365,71 +499,60 @@ def cam_recovery_coord_findings(
     ctx: dict[str, Any],
     features: dict[str, Any],
 ) -> list[str]:
-    """Verify disturbance-recovery coordinates in ``setup.datum`` against the
-    recipe's offline ``context()`` program geometry."""
-    coords = _context_coords_mm(ctx)
+    """Parse disturbance-recovery coordinates directly from ``setup.datum`` and
+    verify them against the target program's scoped ``context()['expect']`` geometry."""
     params = zero_derivations._parameters(plan)
     probe_r = _probe_radius_mm()
-    f = features.get("features", {})
     findings: list[str] = []
 
     if stem == "ch_rocker_strap_tl_sub_plate":
-        # Setup 2 datum recovery touches the finished front edge: the cutter centre
-        # on the front edge finish pass runs half_cutter_dia_mm/2 outside y_front.
-        y_front_mm = params["sp01_y_finished_set_mm"] + probe_r
+        datum = plan["setups"][1].get("datum", "")
+        g10_y = [
+            m.group(2)
+            for m in zero_derivations.SPAN_ENTRY.finditer(datum)
+            if m.group(1) == "Y"
+        ]
+        if len(g10_y) != 1:
+            findings.append(
+                f"{stem}: Setup 2 datum expected one G10 L20 P1 Y recovery entry, found {g10_y!r}"
+            )
+            return findings
+        y_set_mm = _resolve_datum_expr_mm("", g10_y[0], params, features)
+        if y_set_mm is None:
+            findings.append(
+                f"{stem}: Setup 2 datum Y recovery binding {g10_y[0]!r} could not be resolved"
+            )
+            return findings
+        y_front_mm = y_set_mm + probe_r
         cutter_r = params["half_cutter_dia_mm"] / 2.0
-        expected_pass_in = (y_front_mm - cutter_r) / IN
-        if not _has_coord_in(coords["Y"], expected_pass_in):
+        expected_pass_mm = y_front_mm - cutter_r
+        finals = _program_side_pass_finals_mm(
+            ctx, "ch-rocker-strap-tl-sub-plate-01-edges", "Y"
+        )
+        if not any(abs(v - expected_pass_mm) <= MM_TOL for v in finals):
             findings.append(
-                f"{stem}: Setup 2 datum finished-edge recovery implies front-edge pass at "
-                f"Y{expected_pass_in:+.4f}, not found in recipe context"
+                f"{stem}: Setup 2 datum finished-edge recovery ({g10_y[0]}) implies "
+                f"front-edge finish pass at Y{expected_pass_mm:.3f} mm, not in "
+                f"ch-rocker-strap-tl-sub-plate-01-edges Y side_passes finals {finals}"
             )
         return findings
 
-    if stem == "dt_crank_hub":
-        x_in = float(f["pin_hole"]["station_nominal"]) / IN
-        if not (_has_coord_in(coords["X"], x_in) and _has_coord_in(coords["Y"], 0.0)):
+    for setup_idx, program, min_pairs in _CAM_HOLE_RECOVERY_SPECS.get(stem, ()):
+        datum = plan["setups"][setup_idx - 1].get("datum", "")
+        pairs = _datum_xy_pairs_mm(datum, params, features)
+        if len(pairs) < min_pairs:
             findings.append(
-                f"{stem}: Setup 3 datum recovery jog X{x_in:.4f} Y0 not in recipe context"
+                f"{stem}: Setup {setup_idx} datum parsed {len(pairs)} XY coordinate(s), "
+                f"expected at least {min_pairs}"
             )
-        return findings
-
-    if stem == "dt_cylinder_gear_tl_cam_fixture":
-        stub_y = float(f["stub_hole"]["offset_nominal"]) / IN
-        pin_x = float(f["clock_pin_hole"]["station_x_nominal"]) / IN
-        pin_y = float(f["clock_pin_hole"]["station_y_nominal"]) / IN
-        if not (_has_coord_in(coords["X"], 0.0) and _has_coord_in(coords["Y"], stub_y)):
-            findings.append(
-                f"{stem}: Setup 4 stub hole X0 Y{stub_y:.4f} not in recipe context"
-            )
-        if not (
-            _has_coord_in(coords["X"], pin_x) and _has_coord_in(coords["Y"], pin_y)
-        ):
-            findings.append(
-                f"{stem}: Setup 4 clock-pin hole X{pin_x:.4f} Y{pin_y:.4f} not in recipe context"
-            )
-        return findings
-
-    if stem == "pd_transgear_disc_hub":
-        x_in = float(f["flange_hole_1"]["at"][0]) / IN
-        if not (_has_coord_in(coords["X"], x_in) and _has_coord_in(coords["Y"], 0.0)):
-            findings.append(
-                f"{stem}: Setup 3 datum recovery jog X{x_in:.4f} Y0 not in recipe context"
-            )
-        return findings
-
-    if stem == "pd_transgear_drive_collar":
-        x_in = float(f["dowel_a"]["offset_nominal"]) / IN
-        for sign in (1.0, -1.0):
-            if not (
-                _has_coord_in(coords["X"], sign * x_in)
-                and _has_coord_in(coords["Y"], 0.0)
-            ):
+            continue
+        centres = _program_hole_centres_mm(ctx, program)
+        for x_mm, y_mm in pairs:
+            if not _has_paired_xy(centres, x_mm, y_mm):
                 findings.append(
-                    f"{stem}: Setup 2 datum recovery dowel X{sign * x_in:+.4f} Y0 not in recipe context"
+                    f"{stem}: Setup {setup_idx} datum coordinate "
+                    f"(X{x_mm:.3f}, Y{y_mm:.3f}) mm not in {program} hole centres {centres}"
                 )
-        return findings
-
     return findings
 
 
@@ -482,7 +605,8 @@ def test_sub_plate_work_zeros_match_plate_geometry() -> None:
 
 
 def test_fr_top_frame_e_hole_touch_offs_match_datum_signs() -> None:
-    """S18 and S19 touch-off ops' E-hole G10 L20 entries match S18/S19 datum signs."""
+    """S18 and S19 touch-off ops' E-hole G10 L20 entries (both single-axis and
+    multi-axis pro-profile spans) match S18/S19 datum signs."""
     plan = _load_plan("fr_top_frame")
     e_x, _rear_y, front_y = _fr_top_frame_expected_e_holes()
     for setup_idx, expected_front_x in ((18, -e_x), (19, +e_x)):
@@ -495,6 +619,17 @@ def test_fr_top_frame_e_hole_touch_offs_match_datum_signs() -> None:
         assert any(abs(v - front_y) <= COORD_TOL_IN for v in ys), (
             f"fr_top_frame S{setup_idx}: expected front E-hole Y{front_y:+.4f}, got {ys}"
         )
+    # Setup 19 pro-profile span in op instruction (`G10 L20 P1 X.5906 Y3.5560`)
+    # must itself be parsed (not only instruction_detailed).
+    s19_inst_only = {
+        "operations": [
+            {"instruction": op.get("instruction", "")}
+            for op in plan["setups"][18].get("operations", ())
+        ]
+    }
+    s19_inst = _setup_op_g10_entries(s19_inst_only, {})
+    assert any(abs(v - (+e_x)) <= COORD_TOL_IN for v, _ in s19_inst.get("X", ()))
+    assert any(abs(v - front_y) <= COORD_TOL_IN for v, _ in s19_inst.get("Y", ()))
 
 
 @pytest.mark.parametrize(
@@ -517,12 +652,13 @@ def test_cam_datum_recovery_coordinates_match_recipe_geometry(stem: str) -> None
 
 
 def test_drifted_datum_recovery_values_are_caught() -> None:
-    """Synthetic negative tests: a drifted datum recovery check value, literal
-    datum G10 entry, flipped datum sign, drifted single-term Z skim, or drifted
-    CAM recovery coordinate must fail."""
+    """Synthetic negative tests: literal datum G10, wrong-sign stock offset,
+    dropped probe radius, sign-flipped single-term Z skim (including in
+    inspection), unverified literal coordinate, flipped datum sign, and
+    mutated setup.datum CAM recovery bindings/signs/axes must all fail."""
     probe_r = _probe_radius_mm()
 
-    # 1. Hardcoded literal G10 L20 in setup.datum is refused.
+    # 1. Raw literal G10 L20 in setup.datum is refused.
     literal_plan = {
         "parameters": {"y_raw_mm": -65.9675, "edge_stock_mm": 1.016},
         "setups": [
@@ -542,54 +678,78 @@ def test_drifted_datum_recovery_values_are_caught() -> None:
     found_literal = datum_g10_findings("synthetic_part", literal_plan)
     assert any("uses a literal instead of" in err for err in found_literal)
 
-    # 2. Bound but drifted datum recovery value (off by .050 in from touch-off + stock) is caught.
-    drifted_plan = {
+    # 2. Wrong-sign stock offset (.080 in off) is refused.
+    wrong_sign_offset_plan = {
         "parameters": {
             "y_raw_mm": -65.9675,
-            "y_fin_mm": -64.9515 - 0.050 * IN,
+            "y_wrong_mm": -65.9675 - 1.016,
             "edge_stock_mm": 1.016,
             "probe_radius_mm": probe_r,
         },
         "setups": [
             {
                 "datum": (
-                    "Moved: `G10 L20 P1 Y{{process.y_fin_mm:in.4dot}}` "
-                    "(front edge −2.5500 − probe radius {{process.probe_radius_mm:in.4dot}})."
+                    "Moved: `G10 L20 P1 Y{{process.y_wrong_mm:in.4dot}}` "
+                    "(front edge −2.5800 − probe radius {{process.probe_radius_mm:in.4dot}})."
                 ),
                 "operations": [
                     {
                         "instruction": (
                             "`G10 L20 P1 Y{{process.y_raw_mm:in.4dot}}` "
-                            "(front edge −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}} − probe radius .0571)."
+                            "(front edge −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}})."
                         )
                     }
                 ],
             }
         ],
     }
-    found_drifted = datum_g10_findings("synthetic_part", drifted_plan)
-    assert any(
-        "does not match this setup's touch-off Y entries" in err
-        for err in found_drifted
-    )
+    found_wrong_sign = datum_g10_findings("synthetic_part", wrong_sign_offset_plan)
+    assert any("does not match this setup's touch-off Y entries" in err for err in found_wrong_sign)
 
-    # 3. Single-term Z literal that drifted from its cited {{process.*}} parameter is caught.
-    drifted_z_plan = {
+    # 3. Dropping probe_radius_mm is NOT accepted as a removable stock offset.
+    dropped_probe_plan = {
+        "parameters": {
+            "y_raw_mm": -64.9515,
+            "y_no_probe_mm": -63.5000,
+            "probe_radius_mm": probe_r,
+        },
+        "setups": [
+            {
+                "datum": (
+                    "Moved: `G10 L20 P1 Y{{process.y_no_probe_mm:in.4dot}}` "
+                    "(front edge −2.5000 + offset .0000)."
+                ),
+                "operations": [
+                    {
+                        "instruction": (
+                            "`G10 L20 P1 Y{{process.y_raw_mm:in.4dot}}` "
+                            "(front edge −2.5000 − probe radius {{process.probe_radius_mm:in.4dot}})."
+                        )
+                    }
+                ],
+            }
+        ],
+    }
+    found_no_probe = datum_g10_findings("synthetic_part", dropped_probe_plan)
+    assert any("does not match this setup's touch-off Y entries" in err for err in found_no_probe)
+
+    # 4. Single-term Z sign flip (even inside inspection with hyphenated "#4-40") is caught.
+    flipped_z_plan = {
         "parameters": {"seat_skim_mm": 0.508},
         "setups": [
             {
                 "operations": [
                     {
-                        "instruction_detailed": "`G10 L20 P1 Z.0250` (the {{process.seat_skim_mm:in.3dot}} skim)."
+                        "inspection": "`G10 L20 P1 Z-.0200` (the #4-40 {{process.seat_skim_mm:in.3dot}} skim)."
                     }
                 ]
             }
         ],
     }
-    found_z = single_term_z_findings("synthetic_part", drifted_z_plan)
-    assert len(found_z) == 1 and "prints Z+0.0250" in found_z[0]
+    found_z = single_term_z_findings("synthetic_part", flipped_z_plan)
+    assert len(found_z) == 1 and "prints Z-0.0200" in found_z[0]
 
-    # 4. Unverified literal coordinate added to setup.datum is caught.
+    # 5. Unverified literal coordinate added to setup.datum is caught.
     unverified_plan = {
         "parameters": {},
         "setups": [{"datum": "Program foo-01. Hole at X 1.2345."}],
@@ -597,22 +757,68 @@ def test_drifted_datum_recovery_values_are_caught() -> None:
     found_unverified = literal_datum_coord_findings("synthetic_part", unverified_plan)
     assert any("unverified literal coordinate" in err for err in found_unverified)
 
-    # 5. Flipped sign on a verified literal coordinate (fr_top_frame S18 rear) is caught.
+    # 6. Flipped sign on fr_top_frame S18 rear AND drifted S17 front Y are caught.
     top_frame = copy.deepcopy(_load_plan("fr_top_frame"))
     top_frame["setups"][17]["datum"] = top_frame["setups"][17]["datum"].replace(
         "rear: X +.5906", "rear: X −.5906"
     )
-    found_sign = literal_datum_coord_findings("fr_top_frame", top_frame)
-    assert any("Setup 18 datum" in err for err in found_sign)
-
-    # 6. Drifted recovery coordinate vs recipe context geometry is caught.
-    sub_plan = copy.deepcopy(_load_plan("ch_rocker_strap_tl_sub_plate"))
-    sub_plan["parameters"]["sp01_y_finished_set_mm"] -= 0.050 * IN
-    fake_ctx = {
-        "jobs": [{"ops": [["front_edge", "front", ["G1 Y-69.850"]]]}],
-        "expect": [],
-    }
-    found_cam = cam_recovery_coord_findings(
-        "ch_rocker_strap_tl_sub_plate", sub_plan, fake_ctx, {}
+    top_frame["setups"][16]["datum"] = top_frame["setups"][16]["datum"].replace(
+        "+3.5560", "+3.5999"
     )
-    assert len(found_cam) == 1 and "not found in recipe context" in found_cam[0]
+    found_tf = literal_datum_coord_findings("fr_top_frame", top_frame)
+    assert any("Setup 18 datum" in err for err in found_tf)
+    assert any("Setup 17 datum" in err for err in found_tf)
+
+    # 7. Mutating setup.datum directly (wrong binding on sub-plate; flipped sign on
+    #    dt_crank_hub; swapped X/Y on dt_cylinder_gear_tl_cam_fixture) is caught.
+    sub_plan = copy.deepcopy(_load_plan("ch_rocker_strap_tl_sub_plate"))
+    sub_plan["setups"][1]["datum"] = sub_plan["setups"][1]["datum"].replace(
+        "sp01_y_finished_set_mm", "sp01_y_set_mm"
+    )
+    sub_ctx = {
+        "expect": [
+            [
+                "ch-rocker-strap-tl-sub-plate-01-edges",
+                "side_passes",
+                {"axis": "Y", "final": -69.85, "raw": -70.866},
+            ]
+        ]
+    }
+    found_sub = cam_recovery_coord_findings(
+        "ch_rocker_strap_tl_sub_plate", sub_plan, sub_ctx, {}
+    )
+    assert len(found_sub) == 1 and "sp01_y_set_mm" in found_sub[0]
+
+    hub_plan = copy.deepcopy(_load_plan("dt_crank_hub"))
+    hub_plan["setups"][2]["datum"] = hub_plan["setups"][2]["datum"].replace(
+        "X{{cad.pin_hole_station_mm:in.4dot}}",
+        "X-{{cad.pin_hole_station_mm:in.4dot}}",
+    )
+    hub_fe = export_features.requirement_manifest("dt_crank_hub")
+    hub_ctx = {
+        "expect": [
+            ["dt-crank-hub-01-pin-hole@0", "holes", {"centres": [[13.462, 0.0]]}]
+        ]
+    }
+    found_hub = cam_recovery_coord_findings("dt_crank_hub", hub_plan, hub_ctx, hub_fe)
+    assert len(found_hub) == 1 and "-13.462" in found_hub[0]
+
+    cam_fix_plan = copy.deepcopy(_load_plan("dt_cylinder_gear_tl_cam_fixture"))
+    cam_fix_plan["setups"][3]["datum"] = cam_fix_plan["setups"][3]["datum"].replace(
+        "X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}",
+        "X{{cad.clock_pin_hole_station_y_mm:in.4dot}} Y{{cad.clock_pin_hole_station_x_mm:in.4dot}}",
+    )
+    cam_fix_fe = export_features.requirement_manifest("dt_cylinder_gear_tl_cam_fixture")
+    cam_fix_ctx = {
+        "expect": [
+            [
+                "dt-cylinder-gear-tl-cam-fixture-01-holes@0",
+                "holes",
+                {"centres": [[0.0, -8.641], [-1.798, 23.505]]},
+            ]
+        ]
+    }
+    found_swapped = cam_recovery_coord_findings(
+        "dt_cylinder_gear_tl_cam_fixture", cam_fix_plan, cam_fix_ctx, cam_fix_fe
+    )
+    assert len(found_swapped) == 1 and "X23.505" in found_swapped[0]
