@@ -46,8 +46,7 @@ def context() -> dict:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section an M6 block (M5, the operator's %msg, M6, M3) and its lines, the
-    feeds in in/min; a manual section (the screw stop) as its own G-code, the
-    same tool's next section from its own M3."""
+    feeds in in/min."""
     sections = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
     for name, groups in RECIPE.PROGRAMS:
@@ -61,11 +60,6 @@ def _post(ctx: dict, out: Path) -> None:
         ]
         previous = None
         for keys in groups:
-            if keys[0] in ctx["manual"]:
-                manual = ctx["manual"][keys[0]]
-                text += manual["gcode"]
-                previous = manual["tool"]
-                continue
             job = sections[keys[0]]
             number = ctx["numbers"][job["tool"]]
             if number != previous:
@@ -93,7 +87,7 @@ def _findings(ctx: dict, out: Path) -> list:
 
 def test_context_numbers_the_tools_and_mirrors_plate_b(context) -> None:
     assert context["numbers"] == {"em-half": 1, "ball": 2}
-    assert RECIPE.LOAD_FIRST_TOOL == ("sm-gooseneck-01-form-a", "sm-gooseneck-02-form-b")
+    assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ in RECIPE.PROGRAMS)
     a, b = context["frames"]["a"], context["frames"]["b"]
     assert a["x"] == pytest.approx([-v for v in reversed(b["x"])])
     assert a["y"] == b["y"]
@@ -157,7 +151,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
     _post(context, tmp_path)
     assert _findings(context, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(context), tmp_path)
-    assert set(times) == {"sm-gooseneck-01-form-a", "sm-gooseneck-02-form-b"}
+    assert set(times) == {name for name, _ in RECIPE.PROGRAMS}
 
 
 def test_each_plate_stays_inside_the_mills_reach_on_the_table(context, tmp_path) -> None:
@@ -306,12 +300,11 @@ def test_a_seeded_fault_in_the_program_is_caught(
     assert any(check in f"{finding.check} {finding.detail}" for finding in found), found
 
 
-def test_the_screw_stop_without_its_spindle_stop_is_caught(context, tmp_path) -> None:
-    """The operator's hands go under T1 at the screw stop: an M0 with the
-    spindle still running is refused."""
-    seeded = copy.deepcopy(context)
-    stop = seeded["manual"]["screws_a"]
-    stop["gcode"] = [line for line in stop["gcode"] if line != "M5"]
-    _post(seeded, tmp_path)
-    found = _findings(seeded, tmp_path)
-    assert any(f.check == "pauses" for f in found), found
+def test_the_holes_file_ends_lifted_for_the_screws(context, tmp_path) -> None:
+    """The lag screws go in between files (a rerun of the holes from their
+    file's start would peck into the heads): the holes file ends with T1
+    lifted clear for the wrench, the controller Idle there for a jog."""
+    _post(context, tmp_path)
+    for holes, _ in RECIPE.PROGRAMS[0::2]:
+        drilled = _gcode.read_program(tmp_path / f"{holes}.nc")
+        assert drilled.moves[-1].end[2] == pytest.approx(RECIPE.SCREW_LIFT_MM, abs=0.01)

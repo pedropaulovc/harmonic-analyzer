@@ -32,7 +32,7 @@
   <circle class="leader-dot" cx="515.9" cy="144.7" r="2.5"/>
   <text class="label-halo" x="555.9" y="188.7">cove</text>
   <text class="label-halo" x="556.5" y="323.1">waste</text>
-  <text class="label" x="20.0" y="530.0">sm-gooseneck-01-form-a, T2: the first pass, centred on the groove's centre line, plunges past the back edge, runs round</text>
+  <text class="label" x="20.0" y="530.0">sm-gooseneck-02-form-a, T2: the first pass, centred on the groove's centre line, plunges past the back edge, runs round</text>
   <text class="label" x="20.0" y="548.0">the cove and down the channel to the tube stop (arrow). Then steps round that line, each the other way:</text>
   <text class="label" x="20.0" y="566.0">the form-side steps channel and cove, the outer-side steps the channel only. To scale.</text>
 </svg>

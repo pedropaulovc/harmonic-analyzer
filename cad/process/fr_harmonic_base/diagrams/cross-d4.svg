@@ -2,7 +2,7 @@
   <!-- Hand picture, to scale at 22 px/in. From the front: the frame 18.00 long on its flange face on the table over two strips of tape, 11.31 high, the seats at X +/-7.76; beside each flange's end, its face 1/16 outside it, a 4 in angle plate on its plain leg (drawn .60 thick, not measured), its webbed end toward you, the foot pointing out along X under one step clamp, its stud in the middle T-slot past the foot's end; hidden behind the frame, the 1 x 2 upright on edge bolted to the plate's drilled leg, its outer side at the plate's face (X +/-8.06 to 9.06); a 4 in C-clamp at X +/-8.40, 1.25 below the face, its frame round outside the flange's end over the plate. From the right, a section at the upright: the upright on edge against the frame's underside, its two tapped holes 1.25 and 3.25 up; the C-clamp from the land to its fixed arm behind the upright; hidden, the plate (Y -1.00 to 3.00, nearer than the section). the ER16 chuck 1.49 out of the nose, the #4 stub drill 1.00 out at the bottom of its hole, .61 below the pad's face. -->
   <rect class="paper" x="0" y="0" width="1000" height="560"/>
   <rect class="fixture-table" x="10.0" y="480.0" width="702.0" height="8.8"/>
-  <text class="title" x="16" y="18">Setup 14, file 15, T7: the #4 stub drill in the ER16 chuck at the bottom of its hole (to scale, 22 px/in)</text>
+  <text class="title" x="16" y="18">Setup 14, file 20, T7: the #4 stub drill in the ER16 chuck at the bottom of its hole (to scale, 22 px/in)</text>
   <rect class="part-kept" x="161.0" y="231.2" width="396.0" height="248.8"/>
   <rect class="bond" x="172.0" y="478.2" width="143.0" height="1.8"/>
   <rect class="bond" x="403.0" y="478.2" width="143.0" height="1.8"/>

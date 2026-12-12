@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 40 px/in. The wall 13.25 x 1.75 x .75 flat on its outer face on three 1-2-3 blocks (2 in up) at X 0 and +/-4.75, a step clamp over each, their front faces .60 behind the near edge; hatched, removed: the near edge to 1.55 from the TOP edge (Y0) and the ends to X +/-6.58. -->
   <rect class="paper" x="0" y="0" width="900" height="420"/>
-  <text class="title" x="16" y="18">Setup 3, file 02: a wall flat on three blocks (plan, to scale, 40 px/in)</text>
+  <text class="title" x="16" y="18">Setup 3, file 03: a wall flat on three blocks (plan, to scale, 40 px/in)</text>
   <rect class="fixture-table" x="2.0" y="190.0" width="896.0" height="194.0"/>
   <line class="centre-line" x1="2.0" y1="285.0" x2="898.0" y2="285.0"/>
   <rect class="part-rest" x="184.8" y="250.0" width="530.4" height="70.0"/>

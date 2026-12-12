@@ -336,7 +336,7 @@ def test_cncjs_msg_is_the_stop_comment_and_other_directives_are_refused(tmp_path
 @pytest.mark.parametrize(
     "message",
     [
-        "%msg PAUSE: SPINDLE STOPPED. MOVE THE TWO CLAMPS: CYCLE START",
+        "%msg PAUSE: SPINDLE STOPPED. BOTH WITNESS LINES UNBROKEN: CYCLE START",
         "%msg PAUSE: SPINDLE OFF. LENGTH CHECK: CYCLE START",
         "%msg TOOL CHANGE: T5 slitting saw, SPINDLE STOPPED",
         "%msg PAUSE: the spindle is off, try the tube",
@@ -354,8 +354,8 @@ def test_a_message_crediting_the_controller_with_a_spindle_stop_is_refused(tmp_p
 @pytest.mark.parametrize(
     "message",
     [
-        "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. MOVE THE TWO CLAMPS: SPINDLE ON, CYCLE START",
-        "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. CLAMPS MOVED: CYCLE START, SPINDLE STILL OFF (T1 NEXT)",
+        "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. BOTH WITNESS LINES ON THE SAW UNBROKEN: SPINDLE ON, CYCLE START",
+        "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. TRY THE TUBE IN A2: CYCLE START, SPINDLE STILL OFF (T1 NEXT)",
         "%msg TOOL CHANGE: T6 Fisher spring tap guide, SPINDLE STAYS OFF. NEXT: 4-40 TAP IN CLAMP HOLE 1",
         "%msg PAUSE: SET SPINDLE TO 1250 RPM, THEN CYCLE START",
     ],
@@ -363,6 +363,45 @@ def test_a_message_crediting_the_controller_with_a_spindle_stop_is_refused(tmp_p
 def test_switch_wording_passes_the_spindle_claim_check(tmp_path, message):
     (tmp_path / "p.nc").write_text(f"G20\nG0 X0 Y0 Z1\nM5\n%wait\n{message}\nM0\nM2\n", encoding="utf-8")
     assert cam_nc.verify([("p", "inches", {})], tmp_path, known={}) == []
+
+
+def _stopped(tmp_path: Path, message: str) -> list[_gcode.Finding]:
+    (tmp_path / "p.nc").write_text(f"G20\nG0 X0 Y0 Z1\nM5\n%wait\n%msg {message}\nM0\nM2\n", encoding="utf-8")
+    return cam_nc.verify([("p", "inches", {})], tmp_path, known={})
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        # ch_rocker_strap's flip on main: the blank turned over mid-file.
+        "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. UNCLAMP, TURN BLANK OVER END FOR END, RE-CLAMP 6 IN-LB, CYCLE START",
+        # fr_harmonic_base's clamp move and sm_gooseneck's lag screws on main.
+        "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. MOVE THE TWO CLAMPS TO THE MIDDLE T-SLOT, TOES ON THE CUT SPAN: CYCLE START",
+        "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. A 1/4 X 1 IN LAG SCREW AND ITS WASHER THROUGH EACH STUD HOLE, CYCLE START",
+    ],
+)
+def test_an_m0_asking_for_a_setup_change_is_refused(tmp_path, message):
+    # A setup change is a file boundary (owner decision 2026-11-11): FluidNC
+    # refuses jogs in the M0's Hold, and a rerun from the file's start (the
+    # Feed Hold rule) would cut into the moved clamps, the screws, the
+    # turned part.
+    assert [f.check for f in _stopped(tmp_path, message)] == ["hands_on_stop"]
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. LENGTH CHECK, THE CUTTER .005 OVER THE BARE SPOT BETWEEN CLAMP POCKETS"
+        " 1 AND 2: THE .004 FEELER SLIDES UNDER IT, THE .006 DOES NOT. BOTH PASS: SPINDLE ON, CYCLE START",
+        "PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. TRY THE MHA-FR-03 TUBE IN A2. SLIDES IN BY HAND, NO ROCK:"
+        " RESET, NEXT FILE. TIGHT: SPINDLE ON, CYCLE START (THE NEXT CIRCLE)",
+    ],
+)
+def test_a_look_only_m0_passes_the_hands_on_check(tmp_path, message):
+    # The setup is as it was after the stop, so the file still reruns from
+    # its start: a feeler under the stopped cutter (between the clamp
+    # pockets, which do not move), a tube tried and taken out again.
+    assert _stopped(tmp_path, message) == []
 
 
 def test_tool_changes_split_the_program_into_tool_sections(tmp_path):

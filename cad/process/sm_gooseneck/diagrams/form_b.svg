@@ -33,6 +33,6 @@
   <line class="leader" x1="124.0" y1="196.0" x2="282.7" y2="244.4"/>
   <text class="label-halo" x="120.0" y="190.0" text-anchor="end">1/2 in end mill</text>
   <text class="label-halo" x="120.0" y="205.0" text-anchor="end">(first stud hole)</text>
-  <text class="label" x="20.0" y="530.0">sm-gooseneck-02-form-b: T1 pecks the two stud holes (the arc and the groove: their own pictures).</text>
+  <text class="label" x="20.0" y="530.0">sm-gooseneck-03-form-b-holes: T1 pecks the two stud holes (the arc and the groove: their own pictures).</text>
   <text class="label" x="20.0" y="548.0">The spoil board under the plate, a step clamp's strap over each clamp point. To scale.</text>
 </svg>

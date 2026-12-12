@@ -26,6 +26,6 @@
   <line class="leader" x1="420.0" y1="480.0" x2="381.0" y2="445.7"/>
   <text class="label" x="424.0" y="486.0">1/2 in end mill, in from the front on X0</text>
   <text class="label" x="20.0" y="470.7">the arc: up the front at X0, round the arc</text>
-  <text class="label" x="20.0" y="530.0">sm-gooseneck-01-form-a, same file: T1 cuts the arc through in four levels (arrow), hatched, the last .04 into the spoil board;</text>
+  <text class="label" x="20.0" y="530.0">sm-gooseneck-02-form-a: T1 cuts the arc through in four levels (arrow), hatched, the last .04 into the spoil board;</text>
   <text class="label" x="20.0" y="548.0">the form and the waste stay on the board under their own clamps. Lag screws through the stud holes.</text>
 </svg>

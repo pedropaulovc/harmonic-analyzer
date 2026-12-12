@@ -802,6 +802,48 @@ def check_spindle_claims(program: Program) -> list[Finding]:
     return findings
 
 
+# An M0 whose operator message asks for a setup change: the part or its
+# clamps moved, turned or fastened down. Owner decision 2026-11-11 (Pedro):
+# a hands-on stop is a file boundary, never an M0. FluidNC refuses jogs in
+# the Hold an M0 leaves, so the head cannot be moved out of the operator's
+# way, and the shop's rerun rule (cad/process/shop/standing.toml, Feed Hold
+# and Chatter: run the file again from its start, cuts made cut air) fails
+# across the change: a rerun sends the cutter through the moved clamps, the
+# screws driven, the part turned over. Look-only stops pass (witness lines, a
+# feeler under the stopped cutter, a tube tried and taken out again, a speed
+# set by hand): the setup is as it was. Each pattern is one instruction,
+# matched within a clause (no '.', ':' or ';' between its words).
+HANDS_ON_STOP_WORDS = (
+    r"\bUN-?CLAMP",  # UNCLAMP, UNCLAMPS
+    r"\bRE-?CLAMP",  # RE-CLAMP
+    r"(?:^|[.:;,]\s*)CLAMP\b",  # CLAMP opening an instruction (not "CLAMP POCKETS")
+    r"\bMOVE[SD]?\b[^.:;]*\bCLAMPS?\b",  # MOVE THE TWO CLAMPS ...
+    r"\bCLAMPS?\b[^.:;]*\bMOVED?\b",  # CLAMPS MOVED
+    r"\bTURN\b[^.:;]*\bOVER\b",  # TURN THE BLANK OVER
+    r"\bFLIP",  # FLIP, FLIPPED
+    r"\bSCREWS?\b",  # a screw driven into the part or the board
+    r"\bBOLTS?\b",
+    r"\bINSERT\b[^.:;]*\bINTO\b",  # INSERT ... INTO, a part left in place
+)
+_HANDS_ON_STOP = re.compile("|".join(HANDS_ON_STOP_WORDS), re.IGNORECASE)
+
+
+def check_hands_on_stops(program: Program) -> list[Finding]:
+    """No ``M0``'s operator message (its ``%msg``) asks for a setup change
+    (:data:`HANDS_ON_STOP_WORDS`): split the file there, the first part
+    ending lifted and the instruction given on the traveler between files."""
+    return [
+        Finding(
+            program.name, "hands_on_stop",
+            f"line {stop.line}: M0 asks for a setup change ({found[0].strip(' .:;,')!r}): end the file lifted there"
+            " and give the change on the traveler between files (FluidNC refuses jogs in an M0's Hold, and a rerun"
+            " from the file's start would cut into the changed setup)",
+        )
+        for stop in program.pauses
+        if stop.comment and (found := _HANDS_ON_STOP.search(stop.comment))
+    ]
+
+
 def check_tool_changes(
     program: Program, z_top: float, tools: Sequence[int], loads_first: bool = False
 ) -> list[Finding]:

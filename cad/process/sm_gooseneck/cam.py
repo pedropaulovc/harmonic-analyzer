@@ -23,17 +23,22 @@ lanes, and the least wall the plan's stud holes keep.
 
 Route (plan text in ``plan.toml``): each plate, a 9 in length of the owned 1/2
 x 6 in bar, lies on a 3/4 in MDF spoil board on the table under three step
-clamps (LMS 1268). One file per plate:
-T1, the 1/2 in end mill, plunges the two stud holes and cuts the form's arc
+clamps (LMS 1268). Two files per plate: the first, on T1 the 1/2 in end mill,
+plunges the two stud holes and ends lifted; the operator drives a lag screw
+through each into the spoil board, so the form is screwed down before the
+arc frees it. That is a file boundary, never an M0 (owner decision
+2026-11-11, Pedro): FluidNC refuses jogs in the Hold an M0 leaves, and a
+rerun of the holes from the file's start (the shop's Feed Hold rule) would
+peck into the screws' heads. The second file, T1 again, cuts the form's arc
 out through the plate in four levels (the waste, the plate outside the arc,
-comes free under its own clamp); T2, the 1/4 in ball end mill, cuts the
+comes free under its own clamp); then T2, the 1/4 in ball end mill, cuts the
 groove: first a pass with the ball centred on the groove's centre line at the
 plate top (the offset steps alone leave a core there whenever the ball is
 narrower than the groove's radius), then Z steps round the centre line: a full
 half-round channel along the lead that holds the tube's tail, and a quarter
 cove on the arc's top edge. Plate B is plate A mirrored, so that turned over
-onto A its cove meets A's: sm-gooseneck-02-form-b is sm-gooseneck-01-form-a with X negated (its zero at the
-plate's right end).
+onto A its cove meets A's: plate B's files are plate A's with X negated (its
+zero at the plate's right end).
 
 Work frame (G54, plate A): X0 Y0 the arc's centre, +X from the lead toward the
 arc, +Y toward the plate's back edge (Y0 is found on it); Z0 the plate top.
@@ -50,15 +55,18 @@ from typing import Any
 
 STEM = "sm_gooseneck"
 COMMENT = "MHA-SM-01 gooseneck bend form"
-# One file per plate: T1's section (stud holes, then the arc through), then
-# T2's (the groove), joined at the M6.
+# Two files per plate: the stud holes (T1), then, the lag screws driven
+# between files, T1's section (the arc through) and T2's (the groove), joined
+# at the M6. A literal: graph loading reads the names by AST.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("sm-gooseneck-01-form-a", (("holes_a",), ("screws_a",), ("outline_a",), ("groove_a",))),
-    ("sm-gooseneck-02-form-b", (("holes_b",), ("screws_b",), ("outline_b",), ("groove_b",))),
+    ("sm-gooseneck-01-form-a-holes", (("holes_a",),)),
+    ("sm-gooseneck-02-form-a", (("outline_a",), ("groove_a",))),
+    ("sm-gooseneck-03-form-b-holes", (("holes_b",),)),
+    ("sm-gooseneck-04-form-b", (("outline_b",), ("groove_b",))),
 )
 # Each file loads its own first tool: a plate is set up with whatever the
-# mill last held.
-LOAD_FIRST_TOOL = ("sm-gooseneck-01-form-a", "sm-gooseneck-02-form-b")
+# mill last held, and the form file follows the screws.
+LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-half", "ball")
@@ -93,12 +101,12 @@ STRAP_HALF_WIDTH_MM = 12.7
 STRAP_NOSE_MM = 12.7
 STRAP_RUN_MM = 4 * IN
 STRAP_TOP_MM = 1000.0
-# The screw stop (a manual section after the stud holes): the end mill lifted
-# this far above the plate, room for the wrench; then a 1/4 x 1 in hex lag
-# screw and its 1/4 x 1 in fender washer (Ø1.00 in, .065 in thick; head .17 in
-# high) through each stud hole into the spoil board, so the form is screwed
-# down before the arc frees it. Keep-out round each: the washer's radius,
-# up to the head's top.
+# The holes file ends with the end mill lifted this far above the plate, room
+# for the wrench; then, between files, a 1/4 x 1 in hex lag screw and its
+# 1/4 x 1 in fender washer (Ø1.00 in, .065 in thick; head .17 in high)
+# through each stud hole into the spoil board, so the form is screwed down
+# before the arc frees it. Keep-out round each: the washer's radius, up to
+# the head's top.
 SCREW_LIFT_MM = 50.8
 SCREW_WASHER_R_MM = 0.5 * IN
 SCREW_HEAD_TOP_MM = (0.065 + 0.17) * IN
@@ -463,6 +471,8 @@ def _plate_a(g: dict[str, Any], p: dict[str, Any]) -> dict[str, Any]:
                 ("G1", ends[1], None, None),
                 ("G0", None, None, clear),
             ]
+    # The holes file ends lifted, out of the operator's way for the screws.
+    holes.append(("G0", None, None, SCREW_LIFT_MM))
     return {
         "holes": holes,
         "outline": {"a": outline_a, "b": outline_b},
@@ -623,8 +633,9 @@ def context(
         )
         for n, (x, y) in enumerate(g["holes"], 1)
     ]
-    # T1's section pecks the stud holes before the screws go in, so its
-    # keep-out cannot hold them; the arc's kerf clears them instead.
+    # The form file runs with the screws in (driven between files): its T1
+    # section's keep-out holds them as T2's does, and the arc's kerf must
+    # clear the washers.
     reach = max(math.hypot(x, y) for x, y in g["holes"]) + SCREW_WASHER_R_MM
     if reach >= a["outline_radius"] - re1:
         raise ValueError(
@@ -633,23 +644,10 @@ def context(
         )
     plates = {"a": 1.0, "b": -1.0}
     jobs, expect = [], []
-    manual = {
-        f"screws_{key}": {
-            "tool": numbers["em-half"],
-            "label": names["em-half"],
-            "setting": "SPINDLE STAYS OFF",
-            "gcode": [
-                f"G0 Z{SCREW_LIFT_MM:.3f}",
-                "M5",
-                "%msg PAUSE: SPINDLE OFF AT ITS SWITCH, STOPPED. A 1/4 X 1 IN LAG SCREW AND ITS WASHER THROUGH EACH STUD HOLE"
-                " INTO THE SPOIL BOARD, SNUG, WRENCH OFF, SPINDLE ON, THEN CYCLE START",
-                "M0",
-            ],
-        }
-        for key in plates
-    }
     t1, t2 = numbers["em-half"], numbers["ball"]
-    for (name, _sections), (key, sign) in zip(PROGRAMS, plates.items()):
+    files = dict(zip(plates, zip(PROGRAMS[0::2], PROGRAMS[1::2])))
+    for key, sign in plates.items():
+        (holes_name, _), (name, _) = files[key]
 
         def mirror(box: dict[str, Any], sign: float = sign) -> dict[str, Any]:
             x0, x1 = (sign * v for v in box["x"])
@@ -719,16 +717,31 @@ def context(
         ]
         expect += [
             [
+                holes_name,
+                "tool_changes",
+                {"z_top": 0.0, "tools": [t1], "loads_first": True},
+            ],
+            [holes_name, "spindle", {"rpm": rpm1}],
+            [holes_name, "pauses", {"z_top": 0.0, "count": 0}],
+            [holes_name, "rapids_clear", {"z_top": 0.0, "open_holes": holes}],
+            [holes_name, "air_feed", {"z_top": 0.0}],
+            [holes_name, "depth", {"z_min": _r(g["tip"])}],
+            [holes_name, "holes", {"centres": holes, "z_bottom": _r(g["tip"])}],
+            [
+                holes_name,
+                "keep_out",
+                {"radius": re1, "boxes": [mirror(b) for b in blocks + lanes]},
+            ],
+            [
                 name,
                 "tool_changes",
                 {"z_top": 0.0, "tools": [t1, t2], "loads_first": True},
             ],
             [name, "spindle", {"rpm": [[rpm1], [rpm2]]}],
-            [name, "pauses", {"z_top": 0.0, "count": 1, "spindle_off": True}],
-            [name, "rapids_clear", {"z_top": 0.0, "open_holes": holes}],
+            [name, "pauses", {"z_top": 0.0, "count": 0}],
+            [name, "rapids_clear", {"z_top": 0.0}],
             [name, "air_feed", {"z_top": 0.0}],
             [f"{name}@0", "depth", {"z_min": _r(g["tip"])}],
-            [f"{name}@0", "holes", {"centres": holes, "z_bottom": _r(g["tip"])}],
             [
                 f"{name}@0",
                 "cleared",
@@ -749,7 +762,7 @@ def context(
             [
                 f"{name}@0",
                 "keep_out",
-                {"radius": re1, "boxes": [mirror(b) for b in blocks + lanes]},
+                {"radius": re1, "boxes": [mirror(b) for b in blocks + lanes + screws]},
             ],
             [f"{name}@1", "depth", {"z_min": _r(-rc)}],
             [f"{name}@1", "cleared", {"points": centre, "radius": 0.01, "z": _r(-rb)}],
@@ -762,7 +775,7 @@ def context(
         ]
     # The clampings on the table (cam_nc holds each to the mill's travel and
     # to the spindle's reach on the table, cnc.toml cnc.pm-30mv; #4225): each
-    # plate's file and the probe's touches (the back edge's from the probe
+    # plate's files and the probe's touches (the back edge's from the probe
     # radius and PROBE_START_MM behind it, the end's 1/2 in behind the front edge),
     # G54 Y0 where the plan puts the plate's back edge on the table, and the
     # back edge the rear-most of what stands there (the board flush with it,
@@ -771,20 +784,21 @@ def context(
     stations = [_r(g["y_back"] + probe + PROBE_START_MM), _r(g["y_front"] + 12.7)]
     lines_of = {op[0]: op[2] for job in jobs for op in job["ops"]}
     clampings = []
-    for (name, sections), key in zip(PROGRAMS, plates):
+    for key, pair in files.items():
         ys = list(stations)
-        for keys in sections:
-            for k in keys:
-                if k in lines_of:
-                    ys += [float(y) for line in lines_of[k] for y in re.findall(r"\bY(-?[\d.]+)", line)]
+        for _name, sections in pair:
+            for keys in sections:
+                for k in keys:
+                    if k in lines_of:
+                        ys += [float(y) for line in lines_of[k] for y in re.findall(r"\bY(-?[\d.]+)", line)]
         # The jog check before cutting: both plates reach the same Y (the
         # plan prints sizes, writing each sign).
         _agree(plan, "form_jog_lo_mm", -min(ys))
         _agree(plan, "form_jog_hi_mm", max(ys))
         clampings.append(
             {
-                "name": f"{name.split('-')[2]} plate {key.upper()}",
-                "programs": [name],
+                "name": f"form plate {key.upper()}",
+                "programs": [name for name, _sections in pair],
                 "reach": {"y": stations},
                 "table_y0_mm": p["form_y0_table_mm"],
                 "rear_mm": _r(g["y_back"]),
@@ -806,7 +820,6 @@ def context(
         "names": names,
         "numbers": numbers,
         "jobs": jobs,
-        "manual": manual,
         "expect": expect,
         "clampings": clampings,
     }
@@ -846,7 +859,6 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
         )
         for key, label, lines in section["ops"]:
             ops[key] = rt.custom(target, tc, label, lines)
-    ops.update(ctx["manual"])
     rt.generate(doc)
     return {"ops": ops}
 
@@ -854,7 +866,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 # The as-machined report (``cad/scripts/_as_machined.py``) cannot compare
 # these programs with the part: they cut the bend form, a shop fixture.
 AS_MACHINED_NOT_COVERED = (
-    "sm-gooseneck-01-form-a/sm-gooseneck-02-form-b cut the bend form (fixtures.sm-gooseneck-bend-form, two 6061 plates),"
+    "sm-gooseneck-01-form-a-holes to sm-gooseneck-04-form-b cut the bend form (fixtures.sm-gooseneck-bend-form, two 6061 plates),"
     " not MHA-SM-01: the gooseneck is 1/2 in 4130 tube bent by hand on that form and"
     " sawn to length; no CAD model of the form exists to compare with"
 )

@@ -154,7 +154,7 @@ def test_every_clamping_stays_inside_the_mills_reach(ctx, tmp_path) -> None:
     _post(ctx, tmp_path)
     travel = SHOP["machines"]["pm-30mv"]["travel_mm"]
     assert cam_nc.travel_findings(tmp_path, ctx["clampings"], travel) == []
-    (cross,) = [c for c in ctx["clampings"] if c["programs"] == ["fr-harmonic-base-15-cross"]]
+    (cross,) = [c for c in ctx["clampings"] if c["programs"] == ["fr-harmonic-base-20-cross"]]
     behind = cam_nc.travel_findings(tmp_path, [{**cross, "rear_mm": 6.9 * 25.4}], travel)
     assert [f.check for f in behind] == ["column"]
     # Its touches at the flange's ends count against the X travel: touches
@@ -223,7 +223,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
     [
         # A C hole drilled short of the pocket ceiling.
         (
-            "fr-harmonic-base-10-holes-a",
+            "fr-harmonic-base-14-holes-a",
             "drill_a",
             lambda line: line.startswith("G1 Z35.0520"),
             lambda line: "G1 Z40.0000 F{feed}",
@@ -231,7 +231,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # A socket's tube stop with the spindle still running.
         (
-            "fr-harmonic-base-16-socket-a2",
+            "fr-harmonic-base-21-socket-a2",
             "A2_stop1",
             lambda line: line == "M5",
             lambda line: "(spindle left on)",
@@ -239,7 +239,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # A socket's tube stop left parked over the socket instead of 14.00 inboard.
         (
-            "fr-harmonic-base-16-socket-a2",
+            "fr-harmonic-base-21-socket-a2",
             "A2_stop1",
             lambda line: line.startswith("G0 X"),
             lambda line: "G0 X0.0000 Y0.0000",
@@ -247,7 +247,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # A cross-screw tap drill run past its depth.
         (
-            "fr-harmonic-base-15-cross",
+            "fr-harmonic-base-20-cross",
             "tap_drill",
             lambda line: line.startswith("G1 Z-54.7880"),
             lambda line: "G1 Z-60.0000 F{feed}",
@@ -255,7 +255,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # The #21 entering at its full feed, not half.
         (
-            "fr-harmonic-base-15-cross",
+            "fr-harmonic-base-20-cross",
             "tap_drill",
             lambda line: line.endswith("F{plunge}"),
             lambda line: line.replace("F{plunge}", "F{feed}"),
@@ -263,7 +263,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # The B1 tap stop left short of its hole.
         (
-            "fr-harmonic-base-13-b1-tap",
+            "fr-harmonic-base-17-b1-tap",
             "tap_b1",
             lambda line: line.startswith("G0 X"),
             lambda line: "G0 X137.0000 Y15.0422",
@@ -271,7 +271,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         ),
         # A finish row lifted and fed across above the deck.
         (
-            "fr-harmonic-base-09-top-finish",
+            "fr-harmonic-base-12-top-finish-far",
             "top_finish",
             lambda line: line.startswith("G1 Z50.8000"),
             lambda line: "G1 Z60.0000 F{feed}",
