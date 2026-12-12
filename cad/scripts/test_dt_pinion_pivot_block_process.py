@@ -135,6 +135,10 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("east_skim_mm", 1.27, "upright_top_max_mm"),
         ("hold_east_y_mm", -7.0, "hold_east_y_mm"),
         ("vise_rod_dia_mm", 20.0, "vise_rod_dia_mm"),
+        ("upright_vise_rod_dia_mm", 3.175, "upright_vise_rod_dia_mm"),
+        ("upright_rod_riser_height_mm", 41.275, "upright_rod_riser_height_mm"),
+        ("inner_mid_spacer_mm", 36.0, "inner_mid_spacer_mm"),
+        ("inner_mid_spacer_mm", 30.0, "reaches a parallel"),
         ("edge_grip_mm", 20.0, "edge_grip_mm"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
     ],
@@ -148,11 +152,13 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
 
 def test_squaring_order_vise_rod_and_spaced_parallel_clearance(context) -> None:
     """Rule T22: Setup 2 plumbs raw E before skimming B; Setup 3 puts machined
-    B on the fixed jaw with a 1/8 in vise rod on raw sawn top and plumbs K to
-    cut E; Setup 4 puts machined E on the fixed jaw with the vise rod on raw W
-    and spaces the inner 1 in parallel 1/2 in off E (via a flat 1/2 in
-    parallel) so both #9 hold-down holes exit clear; Setup 5 grips parallel
-    top/B flat and Setup 6 grips parallel W/E flat."""
+    B on the fixed jaw with a 3/16 in vise rod resting on a 1-1/8 in parallel
+    against raw sawn top and plumbs K to cut E; Setup 4 puts machined E on the
+    fixed jaw with the 1/8 in vise rod on raw W, captures the inner 1 in
+    parallel between a flat 1/2 in parallel and a flat 1-3/8 in parallel (<=
+    .030 play) so both #9 hold-down holes exit clear across its full bounded
+    travel, and probes Z0 on the jaw-backed moving-jaw 1 in parallel; Setup 5
+    grips parallel top/B flat and Setup 6 grips parallel W/E flat."""
     names = [name for name, _ops in RECIPE.PROGRAMS]
     assert names == [
         "dt-pinion-pivot-block-01-bottom",
@@ -167,16 +173,21 @@ def test_squaring_order_vise_rod_and_spaced_parallel_clearance(context) -> None:
     assert "plumb" in s2["holding"].lower()
     assert s3["vise_hold"]["fixed_jaw_face"] == "machined"
     assert s3["vise_hold"]["moving_jaw_contact"] == "rod"
+    assert "1-1/8 in parallel" in s3["holding"].lower()
+    assert "3/16 in" in s3["holding"].lower()
     assert {"square", "feelers"} <= set(s3["uses"])
     assert s4["vise_hold"]["fixed_jaw_face"] == "machined"
     assert s4["vise_hold"]["moving_jaw_contact"] == "rod"
+    assert "1-3/8 in parallel" in s4["holding"].lower()
+    assert "jaw-backed moving-jaw 1 in parallel" in s4["operations"][0]["instruction"].lower()
     assert s5["vise_hold"]["moving_jaw_contact"] == "flat"
     assert s6["vise_hold"]["moving_jaw_contact"] == "flat"
 
     rod_dia = PLAN["parameters"]["vise_rod_dia_mm"]
-    for prog, across in (
-        ("dt-pinion-pivot-block-02-east-end", PLAN["parameters"]["edge_top_max_mm"]),
-        ("dt-pinion-pivot-block-03-top-holds@0", PLAN["parameters"]["upright_top_max_mm"]),
+    upright_rod_dia = PLAN["parameters"]["upright_vise_rod_dia_mm"]
+    for prog, across, rod_d in (
+        ("dt-pinion-pivot-block-02-east-end", PLAN["parameters"]["edge_top_max_mm"], upright_rod_dia),
+        ("dt-pinion-pivot-block-03-top-holds@0", PLAN["parameters"]["upright_top_max_mm"], rod_dia),
     ):
         boxes = next(
             kwargs["boxes"]
@@ -185,9 +196,9 @@ def test_squaring_order_vise_rod_and_spaced_parallel_clearance(context) -> None:
         )
         by_name = {b["name"]: b for b in boxes}
         assert "vise rod" in by_name, prog
-        assert by_name["vise rod"]["y"][0] == pytest.approx(-across - rod_dia)
+        assert by_name["vise rod"]["y"][0] == pytest.approx(-across - rod_d)
         assert by_name["moving jaw"]["y"][0] == pytest.approx(
-            -across - rod_dia - RECIPE.JAW_DEPTH_MM
+            -across - rod_d - RECIPE.JAW_DEPTH_MM
         )
 
     drill_boxes = next(
@@ -198,8 +209,15 @@ def test_squaring_order_vise_rod_and_spaced_parallel_clearance(context) -> None:
     by_name = {b["name"]: b for b in drill_boxes}
     assert "inner 1 in parallel" in by_name
     assert "flat 1/2 in spacer" in by_name
-    assert by_name["inner 1 in parallel"]["y"] == pytest.approx([-15.875, -12.7])
+    assert "flat 1-3/8 in spacer" in by_name
+    expected_inner_y_min = (
+        -PLAN["parameters"]["upright_top_max_mm"]
+        + PLAN["parameters"]["parallel_thickness_mm"]
+        + PLAN["parameters"]["inner_mid_spacer_mm"]
+    )
+    assert by_name["inner 1 in parallel"]["y"] == pytest.approx([expected_inner_y_min, -12.7])
     assert by_name["flat 1/2 in spacer"]["z_top"] == pytest.approx(3.175 - 25.4)
+    assert by_name["flat 1-3/8 in spacer"]["z_top"] == pytest.approx(3.175 - 25.4)
 
 
 def _seed(ctx: dict, key: str, pick, change) -> dict:

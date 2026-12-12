@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on two 1/2 in parallels (50.8 px), SEAT down, N against the fixed jaw (x=420), raw S (bar_thickness_max_mm 12.7508 = 51.00 px, x=369.00) against the 1/8 in vise rod (Ø3.175 = 12.70 px, r=6.35) held horizontally at mid-grip (~5/8 in above parallels, cy=290.71) on the moving jaw (x=306.30..356.30); moving-side parallel slid 1/8 in off moving jaw under the strip (x=369.00..381.70); jaw tops upright_grip_mm 32.245 above parallels (y=226.22). Bar width 57.277 (229.11 px) skimmed top_skim_mm 2.286 (9.14 px): Z0 54.991 above parallels (y=135.24). The 1/2 in end mill (50.8 px) on dt-cone-tip-block-01-top's first level Z1.524 (Z.0600, y=129.14), pass Y-10.267 (Y-.4042, cx=378.93), running -X into the page. -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on two 1/2 in parallels (50.8 px), SEAT down, N against the fixed jaw (x=420), raw S (bar_thickness_max_mm 12.7508 = 51.00 px, x=369.00) against the 3/16 in vise rod (Ø4.7625 = 19.05 px, r=9.53, cx=359.48, cy=282.18) resting on a 1-1/8 in parallel (114.30 px tall, x=349.95..362.65, y=291.70..406) against the moving jaw (x=299.95..349.95); moving-side 1/2 in parallel immediately inside the 1-1/8 in parallel (x=362.65..375.35, 6.35 px under S); jaw tops upright_grip_mm 32.245 above parallels (y=226.22). Bar width 57.277 (229.11 px) skimmed top_skim_mm 2.286 (9.14 px): Z0 54.991 above parallels (y=135.24). The 1/2 in end mill (50.8 px) on dt-cone-tip-block-01-top's first level Z1.524 (Z.0600, y=129.14), pass Y-10.267 (Y-.4042, cx=378.93), running -X into the page. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 2 (dt-cone-tip-block-01-top, T1): skim TOP, N fixed + 1/8 in vise rod on raw S (4 px/mm)</text>
-  <rect class="fixture-vise" x="286.3" y="406" width="203.7" height="14"/>
-  <rect class="clamp" x="306.3" y="226.22" width="50" height="179.78"/>
+  <text class="title" x="20" y="22">Setup 2 (dt-cone-tip-block-01-top, T1): skim TOP, N fixed + 3/16 in vise rod on 1-1/8 in || (4 px/mm)</text>
+  <rect class="fixture-vise" x="279.95" y="406" width="210.05" height="14"/>
+  <rect class="clamp" x="299.95" y="226.22" width="50" height="179.78"/>
   <rect class="clamp" x="420" y="226.22" width="50" height="179.78"/>
-  <rect class="fixture-support" x="369" y="355.2" width="12.7" height="50.8"/>
+  <rect class="fixture-support" x="349.95" y="291.7" width="12.7" height="114.3"/>
+  <rect class="fixture-support" x="362.65" y="355.2" width="12.7" height="50.8"/>
   <rect class="fixture-support" x="407.3" y="355.2" width="12.7" height="50.8"/>
-  <text class="label-on-clamp" x="331.3" y="396" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="324.95" y="396" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="445" y="396" text-anchor="middle">fixed</text>
   <rect class="part-kept" x="369" y="135.24" width="51" height="219.96"/>
   <rect class="part-removed" x="369" y="126.1" width="51" height="9.14"/>
-  <circle class="part-rest" cx="362.65" cy="290.71" r="6.35"/>
+  <circle class="part-rest" cx="359.48" cy="282.18" r="9.53"/>
   <path class="cutter" d="M404.33 123.04L404.33 40L397.07 37L389.82 40L382.56 37L375.3 40L368.04 37L360.79 40L353.53 40L353.53 123.04A25.4 6.1 0 0 0 404.33 123.04Z"/>
   <circle class="leader" cx="328.9" cy="89.65" r="7"/>
   <line class="leader" x1="323.9" y1="84.65" x2="333.9" y2="94.65"/>
@@ -25,12 +26,12 @@
   <text class="label" x="500" y="250">N as bought (fixed jaw)</text>
   <line class="leader" x1="496" y1="246" x2="418" y2="235.2"/>
   <circle class="leader-dot" cx="418" cy="235.2" r="2"/>
-  <text class="label" x="20" y="240">raw S against 1/8 in vise rod</text>
-  <text class="label" x="20" y="256">held at mid-grip (~5/8 in up)</text>
-  <line class="leader" x1="210" y1="252" x2="362.65" y2="290.71"/>
-  <circle class="leader-dot" cx="362.65" cy="290.71" r="2"/>
-  <text class="label" x="500" y="360">SEAT edge down on two 1/2 in parallels</text>
-  <text class="label" x="500" y="376">(moving-side parallel 1/8 in off moving jaw)</text>
+  <text class="label" x="20" y="240">raw S against 3/16 in vise rod</text>
+  <text class="label" x="20" y="256">resting on 1-1/8 in || (1/16 proud)</text>
+  <line class="leader" x1="230" y1="252" x2="359.48" y2="282.18"/>
+  <circle class="leader-dot" cx="359.48" cy="282.18" r="2"/>
+  <text class="label" x="500" y="360">SEAT down on two 1/2 in parallels</text>
+  <text class="label" x="500" y="376">(moving-side 1/2 in || inside 1-1/8 in ||)</text>
   <line class="leader" x1="496" y1="356" x2="416" y2="379.2"/>
   <circle class="leader-dot" cx="416" cy="379.2" r="2"/>
 </svg>

@@ -22,11 +22,13 @@ its waste on the ends, the sawn length its height (Y), the bar's thickness
 its depth (Z). dt-pinion-pivot-block-01-bottom (on edge, back face against the
 fixed jaw, raw east edge E plumbed square to jaw tops) skims a sawn face to
 the bottom face B. dt-pinion-pivot-block-02-east-end (upright, machined B on
-the fixed jaw, 1/8 in vise rod on raw sawn top, K plumbed) skims the east bar
-edge to the east end E. dt-pinion-pivot-block-03-top-holds (on edge, B down,
-machined E on the fixed jaw, 1/8 in vise rod on raw W, inner 1 in parallel
-spaced 1/2 in off E by a flat 1/2 in parallel) faces the top to the height
-parallel to B, then spots and drills both #9 hold-down holes through from E.
+the fixed jaw, 3/16 in vise rod on a 1-1/8 in parallel against raw sawn top, K
+plumbed) skims the east bar edge to the east end E.
+dt-pinion-pivot-block-03-top-holds (on edge, B down, machined E on the fixed
+jaw, 1/8 in vise rod on raw W, inner 1 in parallel captured between a flat
+1/2 in parallel against E and a flat 1-3/8 in parallel against the moving-side
+work parallel) faces the top to the height parallel to B, then spots and drills
+both #9 hold-down holes through from E.
 dt-pinion-pivot-block-04-width (upright, E down, parallel top and B flat)
 faces the west end to the width. dt-pinion-pivot-block-05-front-bores (lying,
 gripped flat on parallel W and E) faces the front face to the depth, then
@@ -551,6 +553,16 @@ def context(
     rod_dia = p["vise_rod_dia_mm"]
     if not 0 < rod_dia < edge_grip:
         raise ValueError("process.vise_rod_dia_mm must sit below the edge jaw tops")
+    upright_rod_dia = p["upright_vise_rod_dia_mm"]
+    upright_rod_riser = p["upright_rod_riser_height_mm"]
+    if not t < upright_rod_dia < 2 * t:
+        raise ValueError(
+            "process.upright_vise_rod_dia_mm must stand proud of the 1/8 in riser parallel while resting stably on its top ledge"
+        )
+    if not p["short_parallel_height_mm"] < upright_rod_riser + upright_rod_dia < p["vise_jaw_height_mm"]:
+        raise ValueError(
+            "process.upright_rod_riser_height_mm + upright_vise_rod_dia_mm must stay inside the upright grip below the jaw tops"
+        )
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -615,21 +627,29 @@ def context(
             )
         bores.append([_r(x), _r(y)])
     pivots, lifts = bores[:1], bores[1:]
-    # The holes clear the parallels: in dt-pinion-pivot-block-03-top-holds a 1/2 in
-    # parallel laid flat on the bed against the fixed jaw spaces the inner standing
-    # 1 in parallel at Y ∈ [-inner_spacer - t, -inner_spacer] between the two #9
-    # holes, while the moving-side work parallel stands under the west waste; in
+    # The holes clear the parallels: in dt-pinion-pivot-block-03-top-holds a
+    # flat 1/2 in parallel against the fixed jaw and a flat 1-3/8 in parallel
+    # (inner_mid_spacer_mm) against the moving-side work parallel capture the
+    # inner standing 1 in parallel between the two #9 holes with bounded travel
+    # Y ∈ [-upright_top + t + inner_mid_spacer, -inner_spacer]; in
     # dt-pinion-pivot-block-05-front-bores the parallels sit against the ends.
     inner_spacer = p["short_parallel_height_mm"]
+    inner_mid_spacer = p["inner_mid_spacer_mm"]
     upright_top_min = w_min - east_skim
+    min_mid_gap = upright_top_min - t - inner_spacer - t
+    if inner_mid_spacer >= min_mid_gap:
+        raise ValueError(
+            f"process.inner_mid_spacer_mm {inner_mid_spacer:.3f} does not fit in the {min_mid_gap:.3f} bed gap"
+        )
+    inner_y_min = -upright_top + t + inner_mid_spacer
     for x, y in holds:
-        clears_inner = y - d9 / 2 > -inner_spacer or y + d9 / 2 < -inner_spacer - t
+        clears_inner = y - d9 / 2 > -inner_spacer or y + d9 / 2 < inner_y_min
         clears_moving = y - d9 / 2 > -upright_top_min + t
         clears_fixed = y + d9 / 2 < 0.0
         if not (clears_inner and clears_moving and clears_fixed):
             raise ValueError(f"the hold-down at Y {y} reaches a parallel ({t} thick)")
     if hold_tip <= t - p["parallel_height_mm"]:
-        raise ValueError("the #9 drill tip reaches the flat 1/2 in spacer on the bed")
+        raise ValueError("the #9 drill tip reaches the flat spacers on the bed")
     for x, y in bores:
         big = max(dr, df)
         if not (-width + t < y - big / 2 and y + big / 2 < -t):
@@ -829,6 +849,7 @@ def context(
         x: tuple[float, float],
         moving: tuple[float, float],
         rod_z_top: float | None = None,
+        rod_width: float | None = None,
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
         span = (mid - jaw_w / 2, mid + jaw_w / 2)
@@ -837,15 +858,16 @@ def context(
                 _box("moving jaw", span, (moving[0] - JAW_DEPTH_MM, moving[1]), z_top),
                 _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
             ]
+        rod_d = rod_dia if rod_width is None else rod_width
         rod_span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         return [
             _box(
                 "moving jaw",
                 span,
-                (moving[0] - rod_dia - JAW_DEPTH_MM, moving[1] - rod_dia),
+                (moving[0] - rod_d - JAW_DEPTH_MM, moving[1] - rod_d),
                 z_top,
             ),
-            _box("vise rod", rod_span, (moving[0] - rod_dia, moving[1]), rod_z_top),
+            _box("vise rod", rod_span, (moving[0] - rod_d, moving[1]), rod_z_top),
             _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
         ]
 
@@ -860,6 +882,9 @@ def context(
         ]
 
     east_jaw_z = upright_grip - (w_min - east_skim)
+    east_rod_z = (
+        upright_rod_riser + upright_rod_dia - p["short_parallel_height_mm"]
+    ) - (w_min - east_skim)
     edge_top_min = l_min - bottom_skim
     keep = {
         "bottom_face": jaws(
@@ -869,7 +894,8 @@ def context(
             east_jaw_z,
             (0.0, t_max),
             (-edge_top, -edge_top_min),
-            rod_z_top=east_jaw_z,
+            rod_z_top=east_rod_z,
+            rod_width=upright_rod_dia,
         ),
         "top_face": jaws(
             edge_grip,
@@ -882,14 +908,21 @@ def context(
     }
     top_mid = t_max / 2
     top_span = (top_mid - PARALLEL_LENGTH_MM / 2, top_mid + PARALLEL_LENGTH_MM / 2)
+    flat_spacer_z_top = t - p["parallel_height_mm"]
     hold_keep = keep["top_face"] + [
         _box("moving-jaw parallel", top_span, (-upright_top, -upright_top_min + t), 0.0),
-        _box("inner 1 in parallel", top_span, (-inner_spacer - t, -inner_spacer), 0.0),
+        _box("inner 1 in parallel", top_span, (inner_y_min, -inner_spacer), 0.0),
+        _box(
+            "flat 1-3/8 in spacer",
+            top_span,
+            (-upright_top + t, inner_y_min),
+            flat_spacer_z_top,
+        ),
         _box(
             "flat 1/2 in spacer",
             top_span,
             (-inner_spacer, 0.0),
-            t - p["parallel_height_mm"],
+            flat_spacer_z_top,
         ),
     ]
     bore_keep = keep["front_face"] + parallels((0.0, height), (-width, -width))

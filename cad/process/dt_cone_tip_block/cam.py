@@ -21,10 +21,10 @@ jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): a strip about .80 wide sawn off the end
 of the 1/2 x 2-1/4 in 1018 flat, the bar's 2-1/4 width the block's height.
-dt-cone-tip-block-01-top (upright, N on the fixed jaw, 1/8 in vise rod on raw
-S) skims the top square to N on both strips; dt-cone-tip-block-02-depth (lying
-N down, machined top on the fixed jaw, vise rod on raw seat) faces S to the
-depth parallel to N on both strips; dt-cone-tip-block-03-east (on edge, gripped
+dt-cone-tip-block-01-top (upright, N on the fixed jaw, 3/16 in vise rod on a
+1-1/8 in parallel against raw S) skims the top square to N on both strips;
+dt-cone-tip-block-02-depth (lying N down, machined top on the fixed jaw, 1/8 in
+vise rod on raw seat) faces S to the depth parallel to N on both strips; dt-cone-tip-block-03-east (on edge, gripped
 flat on parallel N and S, machined top plumbed square to jaw tops) skims E;
 dt-cone-tip-block-04-seat (upright, turned over) faces the seat to the height,
 spots and drills the #43 foot hole from it, dt-cone-tip-block-05-foot-tap brings the tap guide over
@@ -811,6 +811,16 @@ def context(
     rod_dia = p["vise_rod_dia_mm"]
     if not 0 < rod_dia < lying_grip:
         raise ValueError("process.vise_rod_dia_mm must sit below the lying jaw tops")
+    upright_rod_dia = p["upright_vise_rod_dia_mm"]
+    upright_rod_riser = p["upright_rod_riser_height_mm"]
+    if not t_par < upright_rod_dia < 2 * t_par:
+        raise ValueError(
+            "process.upright_vise_rod_dia_mm must stand proud of the 1/8 in riser parallel while resting stably on its top ledge"
+        )
+    if not p["parallel_height_mm"] < upright_rod_riser + upright_rod_dia < jaw_h:
+        raise ValueError(
+            "process.upright_rod_riser_height_mm + upright_vise_rod_dia_mm must stay inside the upright grip below the jaw tops"
+        )
     # The tap stack's ceiling: spindle-to-table maximum less the tool-change
     # clearance, the vise bed, the tallest tapping setup (dt-cone-tip-block-04-seat/dt-cone-tip-block-05-foot-tap: the 1/2
     # in parallels and the block before its seat is faced, the setup's work
@@ -1472,6 +1482,7 @@ def context(
         z_top: float,
         across_min: float | None = None,
         rod_z_top: float | None = None,
+        rod_width: float | None = None,
     ) -> list[dict]:
         centre = (along[0] + along[1]) / 2
         x = (centre - jaw_w / 2, centre + jaw_w / 2)
@@ -1481,14 +1492,15 @@ def context(
                 _box("fixed jaw", x, (0.0, JAW_DEPTH_MM), z_top),
                 _box("moving jaw", x, (-across - JAW_DEPTH_MM, -near), z_top),
             ]
+        rod_d = rod_dia if rod_width is None else rod_width
         rod_x = (centre - PARALLEL_LENGTH_MM / 2, centre + PARALLEL_LENGTH_MM / 2)
         return [
             _box("fixed jaw", x, (0.0, JAW_DEPTH_MM), z_top),
-            _box("vise rod", rod_x, (-across - rod_dia, -near), rod_z_top),
+            _box("vise rod", rod_x, (-across - rod_d, -near), rod_z_top),
             _box(
                 "moving jaw",
                 x,
-                (-across - rod_dia - JAW_DEPTH_MM, -near - rod_dia),
+                (-across - rod_d - JAW_DEPTH_MM, -near - rod_d),
                 z_top,
             ),
         ]
@@ -1502,13 +1514,17 @@ def context(
         ]
 
     top_jaw_z = upright_grip - (bar_w_min - top_skim)
+    top_rod_z = (
+        upright_rod_riser + upright_rod_dia - p["parallel_height_mm"]
+    ) - (bar_w_min - top_skim)
     keep = {
         "top_face": jaws(
             bar_t_max,
             (0.0, strip_max),
             top_jaw_z,
             bar_t_min,
-            rod_z_top=top_jaw_z,
+            rod_z_top=top_rod_z,
+            rod_width=upright_rod_dia,
         ),
         "depth_face": jaws(
             s_raw_max,
