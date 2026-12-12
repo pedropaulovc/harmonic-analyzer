@@ -1,3 +1,70 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Upright, the faced end down: the other end faced to the width. Shell: prechips.clamp_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="clamp-half" data-step="half" data-up="end" data-work="face" data-end="length" data-stop="rod"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
+  <!-- Setup 6 (sh-column-clamp-05-length). All six blanks upright directly on the vise bed (no parallels), faced ends down, stacked front-to-back across Y on machined parallel B and Top faces (6 x .630 = 3.780 nominal, 3.840 max, inside 5.75 opening), all six machined M faces flushed left. Across jaws at 2.6 px/mm; plan at 2.0 px/mm. Cutter at Z 1.890 clears jaw tops (1.7695) by .1205 (3.06 mm). No work stop. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="18" y="22">Setup 6 (sh-column-clamp-05-length): all six blanks on vise bed, face to 1.890 width</text>
+  <text class="title" x="28" y="48">Across the jaws (2.6 px/mm)</text>
+  <text class="title" x="495" y="48">From above (2 px/mm)</text>
+  <rect class="fixture-vise" x="42.4" y="395.0" width="345.6" height="16.0"/>
+  <rect class="clamp" x="56.4" y="278.1" width="34.0" height="116.9"/>
+  <rect class="clamp" x="340.0" y="278.1" width="34.0" height="116.9"/>
+  <text class="label-on-clamp" x="73.4" y="383.0" text-anchor="middle">mov</text>
+  <text class="label-on-clamp" x="357.0" y="383.0" text-anchor="middle">fix</text>
+  <rect class="part-kept" x="298.4" y="270.2" width="41.6" height="124.8"/>
+  <rect class="part-removed" x="298.4" y="260.9" width="41.6" height="9.2"/>
+  <text class="label" x="319.2" y="349.0" text-anchor="middle">1</text>
+  <rect class="part-kept" x="256.8" y="270.2" width="41.6" height="124.8"/>
+  <rect class="part-removed" x="256.8" y="260.9" width="41.6" height="9.2"/>
+  <text class="label" x="277.6" y="349.0" text-anchor="middle">2</text>
+  <rect class="part-kept" x="215.2" y="270.2" width="41.6" height="124.8"/>
+  <rect class="part-removed" x="215.2" y="260.9" width="41.6" height="9.2"/>
+  <text class="label" x="236.0" y="349.0" text-anchor="middle">3</text>
+  <rect class="part-kept" x="173.6" y="270.2" width="41.6" height="124.8"/>
+  <rect class="part-removed" x="173.6" y="260.9" width="41.6" height="9.2"/>
+  <text class="label" x="194.4" y="349.0" text-anchor="middle">4</text>
+  <rect class="part-kept" x="132.0" y="270.2" width="41.6" height="124.8"/>
+  <rect class="part-removed" x="132.0" y="260.9" width="41.6" height="9.2"/>
+  <text class="label" x="152.8" y="349.0" text-anchor="middle">5</text>
+  <rect class="part-kept" x="90.4" y="270.2" width="41.6" height="124.8"/>
+  <rect class="part-removed" x="90.4" y="260.9" width="41.6" height="9.2"/>
+  <text class="label" x="111.2" y="349.0" text-anchor="middle">6</text>
+  <line class="active-face" x1="90.4" y1="270.2" x2="340.0" y2="270.2"/>
+  <path class="cutter" d="M294.1 266.2L294.1 130.0L290.0 133.0L285.8 130.0L281.7 133.0L277.6 130.0L273.5 133.0L269.3 130.0L265.2 133.0L261.1 130.0L261.1 266.2A16.5 4.0 0 0 0 294.1 266.2Z"/>
+  <line class="datum" x1="340.0" y1="234.9" x2="340.0" y2="264.9"/>
+  <text class="datum-label" x="345.0" y="246.9">Y0 (B)</text>
+  <line class="datum" x1="378.0" y1="395.0" x2="396.0" y2="395.0"/>
+  <text class="datum-label" x="400.0" y="399.0">Z0 (bed)</text>
+  <text class="label-halo" x="28" y="82">6 blanks stacked on B &amp; Top (3.78 nom across jaws)</text>
+  <text class="label-halo" x="28" y="100">finished 1.890 stands .120 above jaw tops (1.7695)</text>
+  <text class="label" x="28" y="156">1/2 in end mill,</text>
+  <text class="label" x="28" y="172">levels to Z 1.8900</text>
+  <line class="leader" x1="138" y1="168" x2="259.1" y2="180.0"/>
+  <circle class="leader-dot" cx="259.1" cy="180.0" r="2.2"/>
+  <text class="label" x="28" y="430">No parallels; faced first ends directly on wiped vise bed. No work stop.</text>
+  <rect class="clamp" x="508.0" y="102.0" width="141.1" height="24.0"/>
+  <rect class="clamp" x="508.0" y="318.0" width="141.1" height="24.0"/>
+  <rect class="part-kept" x="560.0" y="126.0" width="37.1" height="32.0"/>
+  <text class="label" x="615.1" y="146.0">1</text>
+  <rect class="part-kept" x="560.0" y="158.0" width="37.1" height="32.0"/>
+  <text class="label" x="615.1" y="178.0">2</text>
+  <rect class="part-kept" x="560.0" y="190.0" width="37.1" height="32.0"/>
+  <text class="label" x="615.1" y="210.0">3</text>
+  <rect class="part-kept" x="560.0" y="222.0" width="37.1" height="32.0"/>
+  <text class="label" x="615.1" y="242.0">4</text>
+  <rect class="part-kept" x="560.0" y="254.0" width="37.1" height="32.0"/>
+  <text class="label" x="615.1" y="274.0">5</text>
+  <rect class="part-kept" x="560.0" y="286.0" width="37.1" height="32.0"/>
+  <text class="label" x="615.1" y="306.0">6</text>
+  <circle class="cutter" cx="578.5" cy="174.0" r="12.7"/>
+  <line class="arrow" x1="584.5" y1="174.0" x2="604.5" y2="174.0"/>
+  <line class="datum" x1="548.0" y1="126.0" x2="572.0" y2="126.0"/>
+  <line class="datum" x1="560.0" y1="114.0" x2="560.0" y2="138.0"/>
+  <text class="datum-label" x="560.0" y="94.0" text-anchor="middle">X0 (M) Y0</text>
+  <text class="label-on-clamp" x="578.5" y="119.0" text-anchor="middle">fixed jaw</text>
+  <text class="label-on-clamp" x="578.5" y="334.0" text-anchor="middle">moving jaw</text>
+  <text class="label" x="488" y="218" text-anchor="end">all 6 M faces</text>
+  <text class="label" x="488" y="234" text-anchor="end">flushed LEFT</text>
+  <line class="leader" x1="494" y1="224" x2="558.0" y2="222.0"/>
+  <circle class="leader-dot" cx="558.0" cy="222.0" r="2.2"/>
+  <text class="label" x="488" y="370">Probe Z0 on fixed jaw top</text>
+  <text class="label" x="488" y="386">1.50 left of stack (Z1.7695).</text>
+</svg>
