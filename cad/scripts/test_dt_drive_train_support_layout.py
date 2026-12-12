@@ -1593,18 +1593,24 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
         blind_cut_dia_mm(drive.SPR_HOLE_SPEC) + drilled_oversize_mm(unit=drive.SPR_UNIT),
         drive.FSCREW_THREAD,
     )
-    # Actual MHA-DT-00 step rig-located A (sheet 16 row spring-foot): sets the
-    # foot hole centre directly right of the MHA-DT-19 axis with calipers to
-    # .79 in (20.066 mm, +0.066 mm east of SCREW_EAST_OF_PIVOT = 20.0 mm).
-    # Even at half a printed .XX digit (+/-.005 in = 0.127 mm, 10x caliper
-    # resolution) plus full #4 screw float (0.3353 mm), the worst-case plain
-    # sum closes on both sides with shop-readable margin (east 0.528 <= 0.607,
-    # +0.079 mm / +.0031 in; west 0.396 <= 0.719, +0.323 mm / +.0127 in).
-    printed_station = round(SCREW_EAST_OF_PIVOT / 25.4, 2) * 25.4
-    station_east_bias = printed_station - SCREW_EAST_OF_PIVOT
-    caliper_half_step = 0.005 * 25.4
-    assert station_east_bias + caliper_half_step + screw_float <= east
-    assert -station_east_bias + caliper_half_step + screw_float <= west
+    # Actual MHA-DT-00 step rig-located A (sheet 16 row spring-foot): prints
+    # .79 in from the MHA-DT-19 axis at the inch title block's .XX (+/-.01 in =
+    # +/-0.254 mm) row via printed_deviations (-0.188 / +0.320 mm from 20.0 mm,
+    # deterministic +0.066 mm east rounding bias plus +/-0.254 mm band).
+    # Evaluated on the after_setting RSS basis (tolerance-policy.md, owner
+    # rulings 2026-11-11 and 2026-11-24; check register
+    # cad/config/checks/test-dt-drive-train-support-layout.yaml):
+    # - RSS: bias +/-0.066 + hypot(0.254, 0.33533) = 0.4867 mm east (<= 0.6073,
+    #   +0.121 mm / +.0047 in margin) and 0.3547 mm west (<= 0.7192, +0.365 mm /
+    #   +.0144 in margin).
+    # - Plain arithmetic sum (reported beside RSS): east 0.6553 mm (+0.320 +
+    #   0.33533), west 0.5233 mm (+0.188 + 0.33533).
+    station_lo, station_hi = printed_deviations(SCREW_EAST_OF_PIVOT, 2, unit="in")
+    station_east_bias = (station_hi + station_lo) / 2.0
+    station_band = (station_hi - station_lo) / 2.0
+    caliper_rss = math.hypot(station_band, screw_float)
+    assert station_east_bias + caliper_rss <= east
+    assert -station_east_bias + caliper_rss <= west
 
     # Legacy #1037 gage-leaf-against-MHA-DT-18-east-end stop stack
     # (after_setting basis, tolerance-policy.md owner rulings 2026-11-11 and
