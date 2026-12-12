@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 540" width="780" height="540" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 40 px/in (1.575 px/mm). Top left: the .032 x 6 x 6 in sheet (stock c260-sheet-032-6x6) laid out: MHA-PD-14 already took its 2.00 x 4.50 in blank off the top edge, leaving the ~4 x 6 in remainder; blanks A and B, each 2.00 x 3.60 in (blank_width_in x blank_length_in), sit against the bottom factory edge, leaving a ~0.37 in trim strip above them and ~1.94 x 3.60 in spare at the right. Below, from above, the ~4 x 6 in piece on edge between the two wood blocks in the bench vise at saw cut 1: the blocks about 3/4 in thick and 9 in long (drawn schematic), the sheet .032 thick (blank_thickness_in) between them, the line 3.60 in from the factory edge and 1/2 in out past the vise jaws. The hacksaw blade's kerf and the bench vise's jaws are not on record: schematic; the blade is drawn on the waste side of the line, cut short to break lines. -->
+  <!-- Hand picture, to scale at 40 px/in (1.575 px/mm). Top left: the .032 x 6 x 6 in sheet (stock c260-sheet-032-6x6) laid out: MHA-PD-14 already took its 2.00 x 4.50 in blank off the top edge, leaving the ~4 x 6 in remainder; blanks A and B, each 2.00 x 3.60 in (blank_width_in x blank_length_in), sit against the bottom factory edge, leaving a ~0.37 in trim strip above them and ~1.94 x 3.60 in spare at the right. Below, from above, the ~4 x 6 in piece on edge between the two wood blocks in the bench vise at saw cut 1: the blocks about 3/4 in thick, 6 in tall (covering the full 6 in cut) and 9 in long (drawn schematic), the sheet .032 thick (blank_thickness_in) between them, the 3.60 in kept side clamped inside the vise jaws with the line 1/2 in out past the jaws and the ~0.37 in trim strip outboard. The hacksaw blade's kerf and the bench vise's jaws are not on record: schematic; the blade is drawn on the waste side of the line, cut short to break lines. -->
   <rect class="paper" x="0" y="0" width="780" height="540"/>
   <text class="title" x="20" y="24">Setup 1: blanks A and B laid out on the 6 x 6 in sheet; saw cut 1 (to scale, 40 px/in)</text>
   <rect class="part-rest" x="40" y="54" width="180" height="80"/>
@@ -20,18 +20,18 @@
   <text class="label" x="304" y="176">Cuts 2–3: saw blanks A and B, each {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in.</text>
   <text class="label" x="304" y="206">Right end (~1.9 x 3.6 in) is spare offcut.</text>
   <text class="title" x="20" y="344">From above: the ~4 x 6 in piece on edge between the wood blocks in the bench vise, at saw cut 1</text>
-  <rect class="fixture-support" x="40" y="388" width="360" height="30"/>
-  <rect class="fixture-support" x="40" y="420" width="360" height="30"/>
+  <rect class="fixture-support" x="40" y="388" width="240" height="30"/>
+  <rect class="fixture-support" x="40" y="420" width="240" height="30"/>
   <rect class="part-kept" x="40" y="418" width="144" height="2"/>
-  <rect class="part-rest" x="184" y="418" width="16" height="2"/>
-  <rect class="clamp" x="204" y="366" width="160" height="22"/>
-  <rect class="clamp" x="204" y="450" width="160" height="22"/>
-  <text class="label-on-clamp" x="284" y="382" text-anchor="middle">bench vise jaw (schematic)</text>
+  <rect class="part-rest" x="184" y="418" width="15" height="2"/>
+  <rect class="clamp" x="40" y="366" width="124" height="22"/>
+  <rect class="clamp" x="40" y="450" width="124" height="22"/>
+  <text class="label-on-clamp" x="102" y="382" text-anchor="middle">vise jaw (kept)</text>
   <path class="cutter" d="M184 358L184.75 355L185.5 358L186.25 355L187 358L187 480L186.25 483L185.5 480L184.75 483L184 480Z"/>
   <line class="datum" x1="40" y1="358" x2="40" y2="480"/>
   <text class="datum-label" x="44" y="496">factory 6 in edge</text>
-  <text class="label" x="194" y="496">hacksaw blade on the line, waste side (kerf schematic)</text>
-  <text class="label" x="412" y="412">wood blocks, about 3/4 x 3 x 9 in</text>
-  <text class="label" x="412" y="430">sheet (.032) sandwiched between them</text>
-  <text class="label" x="20" y="524">The line squared across the top block {{process.blank_length_in:.2dot}} in from the factory edge, 1/2 in out past the jaws.</text>
+  <text class="label" x="194" y="496">hacksaw blade on the line, ~0.37 trim outboard (kerf schematic)</text>
+  <text class="label" x="292" y="412">wood blocks (~3/4 x 6 x 9 in, full 6 in height)</text>
+  <text class="label" x="292" y="430">sheet (.032) sandwiched between them</text>
+  <text class="label" x="20" y="524">Kept {{process.blank_length_in:.2dot}} in clamped in vise; cut line 1/2 in out past the jaws, trim strip outboard.</text>
 </svg>

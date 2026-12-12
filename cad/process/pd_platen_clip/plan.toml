@@ -334,7 +334,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Sandwich the ~4 × 6 in piece between two scrap wood blocks (~3/4 × 3 × 9 in), factory 6 in edge flush; mark {{process.blank_length_in:.2dot}} in from that edge, clamp (line 1/2 in past vise jaws), and saw off the trim strip (waste side, light full-length strokes). From that {{process.blank_length_in:.2dot}} × 6 in piece, saw blank A ({{process.blank_width_in:.2dot}} in wide) off one end, then blank B ({{process.blank_width_in:.2dot}} in) beside it."
+instruction = "Sandwich the ~4 × 6 in piece between two scrap wood blocks (~3/4 × 6 × 9 in, covering the full 6 in cut), factory 6 in edge flush; mark {{process.blank_length_in:.2dot}} in from that edge, clamp the {{process.blank_length_in:.2dot}} in kept side in the bench vise (line 1/2 in past the jaws, ~0.37 in trim strip outboard), and saw off the trim strip (waste side, light full-length strokes). From that {{process.blank_length_in:.2dot}} × 6 in piece, saw blank A ({{process.blank_width_in:.2dot}} in wide) off one end, then blank B ({{process.blank_width_in:.2dot}} in) beside it."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -342,9 +342,9 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Lay each blank on the spoil plate and file the saw burr off every sawn end, the file flat on the plate. Mark the blanks A and B." },
-  { kind = "check", text = "Each lies flat: no end rocks or stands up when pressed." },
-  { kind = "stop", text = "An end still stands: press it flat on the plate and check again; if kinked, stop and order replacement .032 H02 brass (no full blank remains on the sheet)." },
+  { kind = "action", text = "Lay each blank on the spoil plate and file the saw burr off every sawn edge, the file flat on the plate. Mark the blanks A and B." },
+  { kind = "check", text = "Each lies flat: no edge rocks or stands up when pressed." },
+  { kind = "stop", text = "An edge still stands: press it flat on the plate and check again; if kinked, stop and order replacement .032 H02 brass (no full blank remains on the sheet)." },
 ]
 
 [[setups]]

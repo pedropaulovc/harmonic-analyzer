@@ -203,7 +203,7 @@ tap_stack_max_mm = 289.052
 tap_wrench_reach_max_mm = 209.55
 # 1/4 in end mill (28.575 mm flutes): flute length + 10 % minimum (31.43 mm,
 # 1.24 in; owner ruling 2026-11-25 on #3386).
-quarter_mill_projection_min_mm = 31.43
+quarter_mill_projection_min_mm = 31.44
 # The 1/2 in end mill, Haas 03-0060, in the Shars 202-5303 Weldon R8 holder
 # (owner, Pedro, 2026-12-09, #4073): its set screw on the shank flat fixes
 # the stick-out at 1.43 in (36.32 mm) from the holder's face to the tip
