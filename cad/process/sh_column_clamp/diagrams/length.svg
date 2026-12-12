@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 6 (sh-column-clamp-05-length). Two blanks upright on four 5/8 in parallels (both owned pairs, 6 in long bridging both ground bed slideways, one matched pair under each blank), faced ends down, stacked front-to-back across Y on machined B and Top (2 x .630 = 1.260 nominal, 1.280 max), both M faces flushed left. Across jaws and plan at 3.2 px/mm. Work stop rod against blank 1 LEFT face (M). -->
+  <!-- Setup 6 (sh-column-clamp-05-length). Two blanks upright on four 5/8 in parallels (both owned pairs, 6 in long bridging both ground bed slideways, one matched pair under each blank), faced ends down, stacked front-to-back across Y on machined B and Top (2 x .630 = 1.260 nominal, 1.280 max), both M faces flush on the left. Across jaws and plan at 3.2 px/mm. Work stop rod (3/8 in) centred on the seam, its end against both LEFT faces (M); the 1-2-3 block (1 x 2 in face down, 2 in across the jaws) on the jaw tops above it flushes the first pair and checks every pair. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="18" y="22">Setup 6 (sh-column-clamp-05-length): two blanks on four 5/8 in parallels, face to width</text>
   <text class="title" x="28" y="48">Across the jaws (3.2 px/mm)</text>
@@ -41,7 +41,8 @@
   <text class="label" x="605.3" y="177.6">1</text>
   <rect class="part-kept" x="528.0" y="199.2" width="59.3" height="51.2"/>
   <text class="label" x="605.3" y="228.8">2</text>
-  <rect class="stop-rod" x="462.0" y="158.4" width="66.0" height="30.5"/>
+  <rect class="fixture-support" x="446.7" y="117.9" width="81.3" height="162.6"/>
+  <rect class="stop-rod" x="462.0" y="184.0" width="66.0" height="30.5"/>
   <circle class="cutter" cx="557.7" cy="181.3" r="20.3"/>
   <line class="arrow" x1="563.7" y1="181.3" x2="585.7" y2="181.3"/>
   <line class="datum" x1="516.0" y1="148.0" x2="540.0" y2="148.0"/>
@@ -49,9 +50,10 @@
   <text class="datum-label" x="528.0" y="114.0" text-anchor="middle">X0 (M) Y0</text>
   <text class="label-on-clamp" x="557.7" y="140.0" text-anchor="middle">fixed jaw (B)</text>
   <text class="label-on-clamp" x="557.7" y="267.4" text-anchor="middle">moving jaw (Top)</text>
-  <text class="label" x="455" y="314">work stop rod against blank 1 (M);</text>
-  <text class="label" x="455" y="330">flush blank 2 to blank 1 with 1-2-3</text>
-  <line class="leader" x1="488" y1="300" x2="492.0" y2="190.8"/>
-  <circle class="leader-dot" cx="492.0" cy="190.8" r="2.2"/>
+  <text class="label" x="455" y="314">work stop rod on the seam, against both M;</text>
+  <text class="label" x="455" y="330">1-2-3 block on the jaw tops (lifted off to run)</text>
+  <line class="leader" x1="488" y1="300" x2="492.0" y2="199.2"/>
+  <circle class="leader-dot" cx="492.0" cy="199.2" r="2.2"/>
   <text class="label" x="455" y="356">Jaws cut short. Three runs of two.</text>
+  <text class="label" x="455" y="372">.010 leaf at each M before the run.</text>
 </svg>
