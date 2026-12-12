@@ -144,7 +144,7 @@ note = "Owner 2026-12-02: on hand, jaw width 6 in (corrected from 4.5 in recorde
 name = "Drill-press vise"
 kind = "vise"
 status = "on_hand"
-note = "Make, jaw width and opening not recorded."
+note = "Owner's or makerspace's not recorded. Make, jaw width and opening not recorded."
 cite = ["Owner's shop photos 2025-06-28 (june-batch_aa contact sheet), catalogued 2026-10-02: a small drill-press vise"]
 
 # The PM-1127VF-LB lathe's rests. Owner (Pedro) 2026-11-17: "already have

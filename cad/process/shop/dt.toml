@@ -809,7 +809,7 @@ fluid = "mill_hss"
 # drilling row (60 ft/min); the reamer at half of it, fed slowly, withdrawn
 # turning.
 [tools.countersink-90-5-8]  # inventory tools.countersink-90-5-8
-description = "5/8 in 90° HSS single-flute countersink, 1/4 in shank"
+description = "5/8 in 90° HSS single-flute countersink"
 short = "countersink"
 diameter_mm = 15.875
 [settings.lathe-drill-23-64-1018]

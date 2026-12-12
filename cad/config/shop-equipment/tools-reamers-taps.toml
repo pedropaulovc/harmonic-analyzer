@@ -449,3 +449,38 @@ cite = [
   "Owner (Pedro) 2026-11-28, Shars Order #200093600 (placed Nov 28, 2026, 6:36:12 PM; FedEx Express Saver flat rate $17.85; Black Friday 20% -$10.99 applied to the pin set and tap guide; grand total $247.29): 1x 404-7303 0.124-0.501\" Over & Under HSS Chucking Reamer Set, $77.88",
   "Owner (Pedro) 2026-12-03 photo research/shop-evidence/2026-12-03/shars-404-7303-reamer-set.jpg: Shars 404-7303 case open with Shars Tool Company Inspection Report (Order# 404-7303, 14 pcs/set, 0.124~0.501\", 2025-07-11, QC 08, OK) and all 14 reamers in labelled slots (.124, .126, .1865, .1885, .249, .251, .3115, .3135, .374, .376, .4365, .4385, .499, .501)",
 ]
+
+# The Shars 404-7303 members no plan names yet, recorded so the whole on-hand
+# set is in the inventory (owner 2026-12-12: "the shars reamer set is on
+# hand"); tools.reamer-4385 carries the set's purchase and cite.
+[tools.reamer-1865]
+name = ".1865 in (3/16 under) HSS chucking reamer, member of the Shars 404-7303 set"
+kind = "reamer"
+make = "Shars"
+sku = "404-7303"
+status = "on_hand"
+note = "On hand since 2026-12-03 as a member of the Shars 404-7303 set (tools.reamer-4385). Confirmed present in the 2026-12-03 case photo (.1865 slot). No plan names it."
+
+[tools.reamer-3115]
+name = ".3115 in (5/16 under) HSS chucking reamer, member of the Shars 404-7303 set"
+kind = "reamer"
+make = "Shars"
+sku = "404-7303"
+status = "on_hand"
+note = "On hand since 2026-12-03 as a member of the Shars 404-7303 set (tools.reamer-4385). Confirmed present in the 2026-12-03 case photo (.3115 slot). No plan names it."
+
+[tools.reamer-3135]
+name = ".3135 in (5/16 over) HSS chucking reamer, member of the Shars 404-7303 set"
+kind = "reamer"
+make = "Shars"
+sku = "404-7303"
+status = "on_hand"
+note = "On hand since 2026-12-03 as a member of the Shars 404-7303 set (tools.reamer-4385). Confirmed present in the 2026-12-03 case photo (.3135 slot). No plan names it."
+
+[tools.reamer-4365]
+name = ".4365 in (7/16 under) HSS chucking reamer, member of the Shars 404-7303 set"
+kind = "reamer"
+make = "Shars"
+sku = "404-7303"
+status = "on_hand"
+note = "On hand since 2026-12-03 as a member of the Shars 404-7303 set (tools.reamer-4385). Confirmed present in the 2026-12-03 case photo (.4365 slot). No plan names it."

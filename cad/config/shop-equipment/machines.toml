@@ -284,14 +284,14 @@ cite = ["Owner (Pedro) 2026-11-28: the makerspace has an air compressor and hose
 name = "JET horizontal metal-cutting bandsaw"
 kind = "bandsaw"
 status = "on_hand"
-note = "Model, capacity, blade size and speeds not recorded (JET branding seen in the photo, model plate not legible)."
+note = "Owner's or makerspace's not recorded. Model, capacity, blade size and speeds not recorded (JET branding seen in the photo, model plate not legible)."
 cite = ["Owner (Pedro) 2026-12-12: \"jet band saw\" is missing from the inventory", "Owner's shop photos 2025-06-28 (june-batch_aa contact sheet), catalogued 2026-10-02: JET horizontal bandsaw"]
 
 [machines.bandsaw-portable]
 name = "Portable metal-cutting bandsaw (blue)"
 kind = "bandsaw"
 status = "on_hand"
-note = "Make, model and capacity not recorded (not legible in the photos)."
+note = "Owner's or makerspace's not recorded. Make, model and capacity not recorded (not legible in the photos)."
 cite = ["Owner's shop photos 2025-06-28 and 20250724_210709924_iOS.heic, catalogued 2026-10-02: a blue portable bandsaw on a bench"]
 
 [machines.drill-press-grizzly-floor]
@@ -306,5 +306,5 @@ cite = ["Owner (Pedro) 2026-12-12: add the drill press, photo 20250628_222341339
 name = "MicroLux compact variable-speed bench drill press"
 kind = "drill_press"
 status = "on_hand"
-note = "Model and chuck capacity not recorded (label not legible)."
+note = "Owner's or makerspace's not recorded. Model and chuck capacity not recorded (label not legible)."
 cite = ["Owner's shop photo 20250724_210709924_iOS.heic, catalogued 2026-10-02: MicroLux mini drill press"]
