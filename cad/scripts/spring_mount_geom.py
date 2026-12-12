@@ -13,37 +13,35 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Literal
 
 import _config
-import channel_kinematics
-import ch_channel_lever_spec
-import ch_vn_channel_spring_stock_geom as channel_stock
+from _channel_spring_seats import (
+    CHANNEL_ANCHOR_XY as CHANNEL_ANCHOR_XY,
+    CHANNEL_INITIAL_TENSION_N as CHANNEL_INITIAL_TENSION_N,
+    CHANNEL_NOMINAL_POSE as CHANNEL_NOMINAL_POSE,
+    CHANNEL_RATE_N_PER_MM as CHANNEL_RATE_N_PER_MM,
+    KNIFE as KNIFE,
+    KNIFE_CONTACT_Y as KNIFE_CONTACT_Y,
+    PLATE_BOTTOM_Y as PLATE_BOTTOM_Y,
+    PLATE_TOP_Y as PLATE_TOP_Y,
+    SpringPose as SpringPose,
+    _pose,
+    channel_force_n as channel_force_n,
+    channel_pose as channel_pose,
+)
 import sm_vn_counter_spring_stock_geom as counter_stock
 import sm_gooseneck_geom
 import sm_vn_gooseneck_shoulder_screw_spec as shoulder_screw
-import sm_summing_lever_spec
+import sm_summing_lever_interface as sm_summing_lever_spec
 import sm_vn_boss_hook_spec
-from _hole_spec import blind_cut_dia_mm
-from stock_anchor_geom import ANCHOR_9489T111, ANCHOR_9490T1
-from top_frame_plane import KNIFE_Y
+from stock_anchor_geom import ANCHOR_9490T1
 
-KNIFE = (-15.0, KNIFE_Y)
-KNIFE_CONTACT_Y = KNIFE[1] + sm_summing_lever_spec.HEX_H / 2.0
 # The gooseneck's column station stays the -197.0 its native counter-seat
 # calibration (springs.yaml) was measured at: frame_column_stations' #290
 # snap to 197.0024 would move the counter spring's upper eye off the lever
 # anchor's plumb line and need both counter seats recalibrated natively.
 COLUMN_X = -197.0
 MIN_CLEARANCE_MM = 0.25
-# The coefficient slab is centred on the knife/trunnion axis (#2129).
-# The spring-anchor seats follow its authored faces.
-PLATE_TOP_Y = KNIFE[1] + sm_summing_lever_spec.COEFFICIENT_TOP_Y
-PLATE_BOTTOM_Y = KNIFE[1] + sm_summing_lever_spec.COEFFICIENT_BOTTOM_Y
-CHANNEL_ANCHOR_XY = (
-    KNIFE[0] + sm_summing_lever_spec.HOLE_X,
-    PLATE_TOP_Y - ANCHOR_9489T111.thread_start_y_mm,
-)
 # The trimmed anchor fills the boss and stands its eye EYE_STANDOFF_MM above
 # the boss top face (sm_vn_boss_hook_spec), at the calibrated counter seat.
 COUNTER_SHANK_LENGTH_MM = sm_vn_boss_hook_spec.SHANK_LENGTH_MM
@@ -57,44 +55,10 @@ COUNTER_ANCHOR_XY = (
 GOOSENECK_END_X = COLUMN_X - sm_gooseneck_geom.ARM_END_X
 COUNTER_UPPER_EYE_X = COLUMN_X - sm_gooseneck_geom.SPRING_EYE_X
 
-_channel = _config.parts("ch-vn-channel-spring-installed")
 _counter = _config.parts("sm-vn-counter-spring")
-CHANNEL_RATE_N_PER_MM = float(_channel["spring_rate_n_per_mm"])
-CHANNEL_INITIAL_TENSION_N = float(_channel["initial_tension_n"])
 COUNTER_RATE_N_PER_MM = float(_counter["spring_rate_n_per_mm"])
 COUNTER_INITIAL_TENSION_N = float(_counter["initial_tension_n"])
 COUNTER_MAXIMUM_LOAD_N = float(_counter["maximum_load_n"])
-
-_CHANNEL_INNER_R = channel_stock.COIL_ID_MM / 2.0
-_CHANNEL_LOWER_OFFSET = ANCHOR_9489T111.eye_id_mm / 2.0 + _CHANNEL_INNER_R
-_CHANNEL_UPPER_DROP = (
-    math.sqrt(_CHANNEL_INNER_R**2 - (ch_channel_lever_spec.LEVER_THICKNESS / 2.0) ** 2)
-    + blind_cut_dia_mm(ch_channel_lever_spec.SPRING_EYE_HOLE_SPEC) / 2.0
-)
-
-
-@dataclass(frozen=True, slots=True)
-class SpringPose:
-    length_mm: float
-    lower_eye_xy: tuple[float, float]
-    upper_eye_xy: tuple[float, float]
-    axis_xy: tuple[float, float]
-    centre_xy: tuple[float, float]
-    clocking: Literal["standard", "half_turn"] = "standard"
-
-    @property
-    def moment_arm_mm(self) -> float:
-        """Signed perpendicular arm about the actual knife contact line."""
-        x, y = self.lower_eye_xy
-        ux, uy = self.axis_xy
-        return (x - KNIFE[0]) * uy - (y - KNIFE_CONTACT_Y) * ux
-
-    @property
-    def rotation_rows(self) -> list[list[float]]:
-        """Map the vendor coil frame, including the selected end clocking."""
-        ux, uy = self.axis_xy
-        sign = -1.0 if self.clocking == "half_turn" else 1.0
-        return [[ux, uy, 0.0], [0.0, 0.0, sign], [sign * uy, -sign * ux, 0.0]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,52 +85,6 @@ class BankBalance:
     counter_vertical_force_n: float | None
     knife_vertical_load_n: float | None
     conservative_knife_load_n: float | None
-
-
-def _pose(
-    length: float,
-    lower: tuple[float, float],
-    upper: tuple[float, float],
-    axis: tuple[float, float],
-    *,
-    clocking: Literal["standard", "half_turn"] = "standard",
-) -> SpringPose:
-    return SpringPose(
-        length,
-        lower,
-        upper,
-        axis,
-        ((lower[0] + upper[0]) / 2.0, (lower[1] + upper[1]) / 2.0),
-        clocking,
-    )
-
-
-def channel_pose(amplitude: float = 0.0) -> SpringPose:
-    """Catalog-nominal seed; assembly builders resolve the native end surfaces."""
-    hx, hy = channel_kinematics.spring_hole_xy(amplitude)
-    ax, ay = CHANNEL_ANCHOR_XY
-    dx, dy = hx - ax, hy - ay
-    span = math.hypot(dx, dy)
-    ux, uy = dx / span, dy / span
-    lower = (ax + ux * _CHANNEL_LOWER_OFFSET, ay + uy * _CHANNEL_LOWER_OFFSET)
-    upper = (hx - ux * _CHANNEL_UPPER_DROP, hy - uy * _CHANNEL_UPPER_DROP)
-    length = channel_stock.check_length_mm(
-        span - _CHANNEL_LOWER_OFFSET - _CHANNEL_UPPER_DROP + channel_stock.COIL_ID_MM
-    )
-    return _pose(length, lower, upper, (ux, uy))
-
-
-def channel_force_n(
-    length_mm: float,
-    *,
-    rate_n_per_mm: float = CHANNEL_RATE_N_PER_MM,
-    initial_tension_n: float = CHANNEL_INITIAL_TENSION_N,
-) -> float:
-    """Catalog extension branch; at free length its endpoint is initial tension."""
-    length = channel_stock.check_length_mm(length_mm)
-    return initial_tension_n + rate_n_per_mm * (
-        length - channel_stock.FREE_LENGTH_MM
-    )
 
 
 def counter_force_n(
@@ -475,7 +393,6 @@ def _reference_counter_pose() -> SpringPose:
     return balance.counter_pose
 
 
-CHANNEL_NOMINAL_POSE = channel_pose()
 COUNTER_REFERENCE_POSE = _reference_counter_pose()
 GOOSENECK_ORIGIN_Y = (
     COUNTER_REFERENCE_POSE.upper_eye_xy[1]

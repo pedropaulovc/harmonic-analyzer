@@ -65,7 +65,7 @@ import paper_drive_geom
 import _rocker_interface as rocker_interface
 import _mg_wheel_rim_geometry
 import mg_wheel_bar_geom
-import sm_summing_lever_spec
+import sm_summing_lever_interface as sm_summing_lever_spec
 import spring_mount_geom
 import spring_force_model
 from channel_frame_geom import (

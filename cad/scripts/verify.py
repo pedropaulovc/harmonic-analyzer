@@ -153,6 +153,11 @@ _MOTION_SWEEP_DEG = [0.0, 30.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0, 3
 # Generous vs the 5.25e-05 mm the de-risk probe achieved: this is a fidelity
 # gate on the equation chain + doc-unit handling, not a numeric-precision race.
 _MOTION_TOL_MM = 1e-2
+# Non-zero transient preset when the shipped amplitude preset is all-zero
+# (neutral), plus the minimum expected travel span so the sweep can never pass
+# vacuously (#890).
+_MOTION_FALLBACK_PRESET = "square"
+_MOTION_MIN_SPAN_MM = 1.0
 # Independent instances of each moving stem per channel: the purchased pivot
 # pin's RodPin and BarPin members share one stem (MHA-SH-VN-58).
 _MOVING_CHANNEL_STEMS = {
@@ -1018,6 +1023,21 @@ def _tip_y_mm(adapter: Any, marker: str) -> float:
     return component_transform(adapter, marker)[10] * 1000.0
 
 
+def _motion_sweep_coefficients() -> tuple[str, list[float]]:
+    """Return ``(preset_label, coefficients)`` for the transient pen-driver sweep.
+
+    When the configured preset has non-zero harmonics, sweep it directly. Under
+    the shipped ``neutral`` preset every configured ``a_j`` is 0, which makes
+    both sides of the tip comparison identically zero (#890); in that case
+    install ``truth_model.coefficients("square")`` transiently and discard
+    unsaved, keeping the saved neutral model untouched.
+    """
+    configured = truth_model.coefficients("config")
+    if any(configured):
+        return (str(_config.machine("amplitude", "preset")), configured)
+    return (_MOTION_FALLBACK_PRESET, truth_model.coefficients(_MOTION_FALLBACK_PRESET))
+
+
 def _verify_motion_one(adapter: Any, report: Report) -> None:
     """Kinematic pen-driver fidelity (plan F5): sweep CrankDeg, prove the tip traces truth_model.
 
@@ -1073,15 +1093,21 @@ def _verify_motion_one(adapter: Any, report: Report) -> None:
             _telemetry.error(f"{name}: cannot read D1@{travel_mate}")
             return
         base_doc = float(_read_member(param, "Value"))  # IPS doc -> inches
+        preset_label, sweep_coeffs = _motion_sweep_coefficients()
         info = pen_driver.install(
-            adapter, travel_mate, base_doc, base_doc / base_mm
+            adapter,
+            travel_mate,
+            base_doc,
+            base_doc / base_mm,
+            coeffs=sweep_coeffs,
         )
         log(
-            f"pen driver (transient): {info['links']}-link chain, scale "
-            f"{info['scale_mm_per_unit']:.4g} mm/unit, rest {info['rest_deg']:g} deg"
+            f"pen driver (transient, preset={preset_label}): {info['links']}-link chain, "
+            f"scale {info['scale_mm_per_unit']:.4g} mm/unit, rest {info['rest_deg']:g} deg"
         )
         log(
-            f"--- motion: {name} pen-driver sweep (rest {pen_driver.rest_crank_deg():g} deg, "
+            f"--- motion: {name} pen-driver sweep (preset={preset_label}, "
+            f"rest {pen_driver.rest_crank_deg():g} deg, "
             f"stroke +-{pen_driver.stroke_half_mm():g} mm) ---"
         )
         marker = _pen_marker_name(adapter)
@@ -1097,7 +1123,9 @@ def _verify_motion_one(adapter: Any, report: Report) -> None:
             pen_driver.set_crank_deg(adapter, theta)
             _rebuild(adapter)
             got = _tip_y_mm(adapter, marker) - tip0
-            want = pen_driver.expected_tip_disp_mm(math.radians(theta))
+            want = pen_driver.expected_tip_disp_mm(
+                math.radians(theta), coeffs=sweep_coeffs
+            )
             sweep.append((theta, got, want))
             err = abs(got - want)
             emit = _telemetry.success if err <= _MOTION_TOL_MM else _telemetry.error
@@ -1106,13 +1134,15 @@ def _verify_motion_one(adapter: Any, report: Report) -> None:
                 f"want={want:+8.4f}  |err|={err:.2e}"
             )
         worst = max((abs(g - w) for _, g, w in sweep), default=0.0)
+        span = max((abs(w) for _, _, w in sweep), default=0.0)
 
-        # Interference at the two poses furthest from the rest datum (the stroke
-        # extremes the pen carriage is most likely to bind at).
-        far = sorted(
-            _MOTION_SWEEP_DEG,
-            key=lambda t: abs(pen_driver.expected_tip_disp_mm(math.radians(t))),
-        )[-2:]
+        # Interference at both stroke extremes (most negative and most positive
+        # displacement from rest, where the pen carriage is most likely to bind).
+        # Picking min/max avoids selecting both 0 deg and 360 deg (same +peak)
+        # while missing 180 deg (-peak).
+        low_theta = min(sweep, key=lambda item: item[2])[0]
+        high_theta = max(sweep, key=lambda item: item[2])[0]
+        far = [low_theta] if low_theta == high_theta else [low_theta, high_theta]
         interference: list[tuple[float, str]] = []
         for theta in far:
             pen_driver.set_crank_deg(adapter, theta)
@@ -1128,6 +1158,14 @@ def _verify_motion_one(adapter: Any, report: Report) -> None:
         pen_driver.set_crank_deg(adapter, pen_driver.rest_crank_deg())
         _rebuild(adapter)
 
+        report.gate(
+            f"motion:{name}:non-zero-sweep",
+            lambda: _expect(
+                span >= _MOTION_MIN_SPAN_MM,
+                f"pen sweep is vacuous (max |want|={span:.3e} mm < "
+                f"{_MOTION_MIN_SPAN_MM} mm)",
+            ),
+        )
         report.gate(
             f"motion:{name}:tip-traces-truth",
             lambda: _expect(

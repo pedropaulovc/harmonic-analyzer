@@ -4,7 +4,7 @@ import _config
 from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm, printed_deviations
 from stock_anchor_geom import ANCHOR_9490T1, trim
-from sm_summing_lever_spec import ANCHOR_H
+from sm_summing_lever_interface import ANCHOR_H
 from _supplier_screw_reference_names import FEATURE_BY_PLANE
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit.

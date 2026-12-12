@@ -115,7 +115,7 @@ ASM_NAME = "sm-summing"
 from spring_mount_geom import COLUMN_X, KNIFE, KNIFE_CONTACT_Y  # noqa: E402
 
 # --- knife bearing supports (build_sm_knife_mount) -----------------------------
-from sm_summing_lever_spec import (  # noqa: E402
+from sm_summing_lever_interface import (  # noqa: E402
     KNIFE_SEAT_Z_MINUS,
     KNIFE_SEAT_Z_PLUS,
     KNIFE_SHOULDER_DROP_MIN,
@@ -521,7 +521,7 @@ import sm_vn_counter_spring_stock_geom as counter_stock  # noqa: E402
 import sm_gooseneck_geom  # noqa: E402
 from _counter_spring_hang import assert_counter_spring_top_hang  # noqa: E402
 import spring_mount_geom as spring_mounts  # noqa: E402
-import sm_summing_lever_spec  # noqa: E402
+import sm_summing_lever_interface as sm_summing_lever_spec  # noqa: E402
 from stock_anchor_geom import ANCHOR_9490T1  # noqa: E402
 
 BOSS_HOOK_POS = (*spring_mounts.COUNTER_ANCHOR_XY, SUMMING_Z)

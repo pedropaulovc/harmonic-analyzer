@@ -67,7 +67,7 @@ from _sketch import (
 )
 from _sketch_chains import define_rectilinear_chain
 from _sketch_circle import define_circle
-from sm_summing_lever_spec import HEX_H, HEX_W
+from sm_summing_lever_interface import HEX_H, HEX_W
 from _fit_deviations import deviations
 from _holes import (
     blind_hole_volume_mm3,

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-import sm_summing_lever_spec
+import sm_summing_lever_interface as sm_summing_lever_spec
 from _hole_spec import TAP_DRILL_MM, THREAD_MAJOR_MM, blind_cut_dia_mm
 from _interference_common import numbered_pairs, smooth_annulus_limit_mm3
 from stock_anchor_geom import ANCHOR_9490T1

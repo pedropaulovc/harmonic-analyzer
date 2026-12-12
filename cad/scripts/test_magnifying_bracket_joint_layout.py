@@ -406,9 +406,9 @@ def test_material_screen_uses_printed_pilot_and_one_deepest_point_wander(monkeyp
 
 def test_material_budget_cancels_correlated_actual_top_translation(monkeypatch) -> None:
     before = joint.receiver_pilot_material_wall_budget()
-    top, points = lever.COEFFICIENT_TOP_Y, joint.LEVER_HOLE_POINTS
+    top, points = joint.lever.COEFFICIENT_TOP_Y, joint.LEVER_HOLE_POINTS
     for offset in (-joint.LINEAR_BAND, joint.LINEAR_BAND):
-        monkeypatch.setattr(lever, "COEFFICIENT_TOP_Y", top + offset)
+        monkeypatch.setattr(joint.lever, "COEFFICIENT_TOP_Y", top + offset)
         monkeypatch.setattr(joint, "LEVER_HOLE_POINTS", tuple(
             (x, y + offset, z) for x, y, z in points
         ))
@@ -429,14 +429,14 @@ def test_material_budget_rederives_live_pilot_inputs(monkeypatch, name: str, val
 
 
 def test_thinner_plate_loses_material_even_with_unchanged_rib_and_screw(monkeypatch) -> None:
-    monkeypatch.setattr(lever, "COEFFICIENT_T", 6.40)
+    monkeypatch.setattr(joint.lever, "COEFFICIENT_T", 6.40)
     assert joint.receiver_pilot_material_wall_budget() < joint.RECEIVER_PILOT_WALL_MIN
     with pytest.raises(AssertionError, match="receiver pilot material wall"):
         _joint_with_values()
 
 
 def test_opposite_end_is_real_material_not_an_infinite_plate_assumption(monkeypatch) -> None:
-    monkeypatch.setattr(lever, "PLATE_L", 9.0)
+    monkeypatch.setattr(joint.lever, "PLATE_L", 9.0)
     assert joint.receiver_pilot_material_wall_budget() < joint.RECEIVER_PILOT_WALL_MIN
     with pytest.raises(AssertionError, match="receiver pilot material wall"):
         _joint_with_values()
@@ -452,7 +452,7 @@ def test_free_edge_is_real_material_not_an_infinite_plate_assumption(monkeypatch
 
 def test_shorter_rib_does_not_remove_plate_or_change_screw_capacity(monkeypatch) -> None:
     before = joint.receiver_pilot_material_wall_budget()
-    monkeypatch.setattr(lever, "RIB_T", 3.0)
+    monkeypatch.setattr(joint.lever, "RIB_T", 3.0)
     after = _joint_with_values()
     assert after["RECEIVER_PILOT_MATERIAL_WALL_MIN"] == pytest.approx(before)
     assert after["ENGAGEMENT_MIN"] == joint.ENGAGEMENT_MIN

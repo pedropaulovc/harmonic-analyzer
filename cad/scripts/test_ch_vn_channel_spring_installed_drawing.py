@@ -137,3 +137,26 @@ def test_square_preset_is_one_part_with_a_configuration_per_installed_length() -
         assert spec.FREE_LENGTH_MM <= seat <= spec.MAX_LENGTH_MM
         assert channel_force_n(seat) <= spec.MAXIMUM_LOAD_N
     assert stations.count("Default") == square.count(0)
+
+
+def test_channel_spring_spec_closure_excludes_counter_and_gooseneck_modules() -> None:
+    """#3235: editing counter-spring or gooseneck modules must never re-key
+    the channel spring part, its drawing or its machinist review."""
+    from pathlib import Path
+
+    from _buildgraph import SCRIPTS_DIR, config_files_of, module_deps_of
+
+    spec_path = SCRIPTS_DIR / "ch_vn_channel_spring_installed_spec.py"
+    deps = {Path(dep).stem for dep in module_deps_of(spec_path)}
+    for excluded in (
+        "settled_spring_seats",
+        "spring_mount_geom",
+        "sm_gooseneck_geom",
+        "sm_vn_gooseneck_shoulder_screw_spec",
+        "sm_gooseneck_spring_joint",
+        "sm_vn_counter_spring_stock_geom",
+        "sm_vn_boss_hook_spec",
+    ):
+        assert excluded not in deps, excluded
+    assert "parts/sm-vn-counter-spring.yaml" not in config_files_of(spec_path)
+    assert "_channel_spring_seats" in deps

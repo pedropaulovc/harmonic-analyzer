@@ -192,6 +192,7 @@ def assert_dimension_measures(
     label: str,
     entities: tuple[Any, Any] | None = None,
     entity_types: tuple[str, str] = ("EDGE", "EDGE"),
+    picked_faces: tuple[Any | None, Any | None] | None = None,
     tolerance_mm: float = 1e-5,
 ) -> float:
     """Fail unless a native ``Add*Dimension2`` result spans ``entities`` and
@@ -211,6 +212,8 @@ def assert_dimension_measures(
     ``entities=None`` is value-only: for a dimension the recipe cannot name
     by entity. The call site says why.
     """
+    if picked_faces is not None and entities is None:
+        raise ValueError(f"{label}: picked_faces requires entities")
     display = _sw_type_info.early_bound_or_flag(
         dimension, "IDisplayDimension", "GetDimension2", "GetAnnotation"
     )
@@ -225,14 +228,27 @@ def assert_dimension_measures(
         attached = list(annotation.GetAttachedEntities3() or ())
         types = tuple(int(t) for t in (annotation.GetAttachedEntityTypes() or ()))
         dangling = bool(annotation.IsDangling())
+        faces = picked_faces if picked_faces is not None else (None, None)
         unmatched = []
-        for index, (expected, kind) in enumerate(zip(entities, entity_types)):
+        for index, (expected, kind, picked_face) in enumerate(
+            zip(entities, entity_types, faces, strict=True)
+        ):
             match = next(
                 (
                     item
                     for item in attached
                     if item is not None
-                    and _is_same_attachment(adapter, item, expected, kind.upper())
+                    and (
+                        _is_same_attachment(
+                            adapter,
+                            item,
+                            expected,
+                            kind.upper(),
+                            picked_face=picked_face,
+                        )
+                        if picked_face is not None
+                        else _is_same_attachment(adapter, item, expected, kind.upper())
+                    )
                 ),
                 None,
             )

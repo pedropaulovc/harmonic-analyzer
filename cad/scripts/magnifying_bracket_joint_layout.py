@@ -22,7 +22,7 @@ from _printed_tolerance import (
 from mg_magnifying_bracket_spec import DRAWING_PRECISION, FOOT_GRIP_TOL, MOUNTING_HOLE_PRECISION
 from mg_magnifying_bracket_spec import UNIT as BRACKET_UNIT
 from mg_lever_thread_joint import NOSE_R
-import sm_summing_lever_spec as lever
+import sm_summing_lever_interface as lever
 from top_frame_plane import KNIFE_Y
 
 SCREW_SKU = "91794A078"

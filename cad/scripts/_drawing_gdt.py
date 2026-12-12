@@ -22,6 +22,7 @@ from _drawing_attachment import (
     _assert_attached_to,
     _assert_leader_lands,
     _expected_pick,
+    _silhouette_face,
 )
 from _drawing_common import rebuild_drawing
 from _drawing_selection import _select_annotation_entity
@@ -119,13 +120,22 @@ def add_datum_feature(
         entity_type=entity_type,
         label=label,
     )
+    expected_in = expected_entity if expected_entity is not None else edge_entity or entity
+    picked_face = (
+        _silhouette_face(
+            expected_in if expected_in is not None else selected, label=label
+        )
+        if entity_type.upper() == "SILHOUETTE"
+        else None
+    )
     expected = _expected_pick(
         adapter,
         selected,
-        expected_entity if expected_entity is not None else edge_entity or entity,
+        expected_in,
         entity_type=entity_type,
         what=f"datum {datum}",
         label=label,
+        picked_face=picked_face,
     )
     if leader_attach_xy is not None:
         manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
@@ -208,6 +218,7 @@ def add_datum_feature(
         what="datum feature",
         label=label,
         expected_leaders=0,
+        picked_face=picked_face,
     )
     if leader_attach_xy is not None:
         assert_datum_landing(
@@ -331,6 +342,11 @@ def add_feature_control_frame(
         entity=entity,
         entity_type=entity_type,
         label=label,
+    )
+    picked_face = (
+        _silhouette_face(edge, label=label)
+        if entity_type.upper() == "SILHOUETTE"
+        else None
     )
     if leader_attach_xy is not None:
         selection_manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
@@ -544,6 +560,7 @@ def add_feature_control_frame(
         entity_type=entity_type,
         what="feature-control frame",
         label=label,
+        picked_face=picked_face,
     )
     if translated:
         # The XML reading back the modifier does not show what prints: the
