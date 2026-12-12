@@ -210,7 +210,20 @@ def _describe(row: dict) -> str:
     return ", ".join(part for part in parts if part)
 
 
-def load_stock(directory: Path = _shop_equipment.DIRECTORY) -> dict[str, StockRow]:
+def load_stock(
+    directory: Path = _shop_equipment.DIRECTORY,
+    shop_dir: Path | None = None,
+) -> dict[str, StockRow]:
+    resolved_shop_dir = (
+        shop_dir
+        if shop_dir is not None
+        else (_process_plans.SHOP_DIR if directory == _shop_equipment.DIRECTORY else None)
+    )
+    shop_stock = (
+        _process_plans.load_shop(resolved_shop_dir).get("stock", {})
+        if resolved_shop_dir is not None
+        else {}
+    )
     rows = {}
     for key, row in _shop_equipment.load(directory)["stock"].items():
         try:
@@ -219,7 +232,9 @@ def load_stock(directory: Path = _shop_equipment.DIRECTORY) -> dict[str, StockRo
             raise InventoryError(
                 f"stock.{key}: bad status {row.get('status')!r}"
             ) from exc
-        rows[key] = StockRow(key=key, description=_describe(row), status=status)
+        shop_desc = shop_stock.get(key, {}).get("description")
+        description = shop_desc if isinstance(shop_desc, str) and shop_desc else _describe(row)
+        rows[key] = StockRow(key=key, description=description, status=status)
     return rows
 
 

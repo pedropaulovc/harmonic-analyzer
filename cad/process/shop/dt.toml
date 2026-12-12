@@ -258,8 +258,8 @@ description = "PM-1127VF-LB steady rest"
 # MHA-MG-05 stands on the blocks too.
 
 # --- Lathe settings for the drill-rod pins (MHA-DT-25, MHA-DT-29) ----------------
-# lathe-ar-o1 (O1 drill rod, annealed as supplied; the 1/8 in rod may be O1 or
-# W1, stock-to-order drill-rod-1-8, the slower O1 row serves both) is in
+# lathe-ar-o1 (O1 drill rod, annealed as supplied; the 1/8 in rod is on hand,
+# stock-bought.toml drill-rod-1-8, McMaster 8893K148, PO 1103PCAMPOS) is in
 # lathe.toml: MHA-MG-07 needs it too.
 
 # MHA-DT-04's socket in 1018 (cad/process/dt_cone_gear_shaft/plan.toml):

@@ -12,10 +12,11 @@
 # The cut length is trimmed and peened flush at assembly (MHA-DT-00 LEVER PIN
 # SET), where its hole is match-drilled.
 #
-# Stock: 1/16 in drill rod is to order (cad/config/shop-equipment/
-# stock-to-order.toml drill-rod-1-16). The junior hacksaw is on hand
-# (tools-hand.toml tools.junior-hacksaw); the bench vise's aluminium soft
-# jaws are to buy (tools-hand.toml tools.soft-jaws-aluminium-6).
+# Stock: 1/16 in drill rod is on hand (cad/config/shop-equipment/
+# stock-bought.toml drill-rod-1-16, McMaster 8893K115, PO 1103PCAMPOS). The
+# junior hacksaw is on hand (tools-hand.toml tools.junior-hacksaw); the bench
+# vise's aluminium soft jaws are ordered, not yet received (tools-hand.toml
+# tools.soft-jaws-aluminium-6).
 title = "Pinion Lever Pin"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"

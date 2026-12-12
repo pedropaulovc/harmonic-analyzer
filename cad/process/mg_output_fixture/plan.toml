@@ -20,10 +20,11 @@
 #   (the P1 blade's touch rule, #3312).
 # - Setup 4, bench: file the parting pip, break edges, chase the thread with
 #   the bottoming tap through the cross bore's burr, inspect.
-# To order before Setup 1 runs: the R.024 full-radius groover
-# (tools.form-tool-r024, the one groover MHA-MG-05's rim groove names) and
-# the #4-40 bottoming tap (tools.tap-4-40-bottoming, Travers 12-111-086 per
-# its record).
+# To make before Setup 1 runs: the R.024 full-radius groover
+# (tools.form-tool-r024, to_make, hand-ground from an owned HSS blank; the one
+# groover MHA-MG-05's rim groove names). The #4-40 bottoming tap
+# (tools.tap-4-40-bottoming, Travers 12-111-086) is on hand (received
+# 2026-12-10).
 #
 # The groove's tool (tool audit 2026-11-23, row form-tool-r047, level 1:
 # "Do not buy a second grooving form tool: cut MG-06's FULL R groove with the

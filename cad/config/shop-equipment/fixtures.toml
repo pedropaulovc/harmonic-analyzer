@@ -871,17 +871,19 @@ note = "Not made: shop-made from the clip's own strip in the clip's traveler (ca
 # MHA-DT-20 cone swing platform (cad/process/dt_cone_swing_platform), Setup
 # 4: the blank screwed to the 1/2 in spoil plate while its outline is cut.
 # Owner ruling 2026-11-24 (form), fixture screws: "Yes." to the proposal that
-# owned screws stand in where they serve and the three missing singles are
-# bought at a hardware store, not as McMaster packs. For this fixture: the
-# owned 1/4-20 x 7/8 socket head screws (hardware 91251A541, PO 1103PCAMPOS
-# line 4) serve the 3/4 pair with 1/8 in of washers under each head; the
-# #4-40 x 1/2 and the #10-24 x 1/2 are two of the three singles to buy.
+# owned screws stand in where they serve and the missing singles are bought at
+# a hardware store, not as McMaster packs. For this fixture: the owned 1/4-20
+# x 7/8 socket head screws (hardware.ch-rocker-arm-tl-vn-oblique-clamp-screw,
+# McMaster 91251A541, PO 1103PCAMPOS line 4) serve the 3/4 post-screw pair
+# with 1/8 in of washers under each head; only the #4-40 x 1/2 and #10-24 x
+# 1/2 singles are to_order.
 [fixtures.dt-platform-hold-down-screws]
-name = "Alloy steel socket head cap screws: two 1/4-20 x 3/4, one #4-40 x 1/2, one #10-24 x 1/2"
+name = "Alloy steel socket head cap screws: one #4-40 x 1/2, one #10-24 x 1/2 (hardware-store singles; post screws use owned 1/4-20 x 7/8 with 1/8 in washers)"
 kind = "fastener"
 status = "to_order"
-pieces = 4
-note = "Not owned: to buy. The 1/4-20 pair up through the spoil plate into the platform's post taps; the #4-40 down through its hold-down hole and the #10-24 down through the west waste into seats tapped in the plate."
+pieces = 2
+purchase = "Two singles from a local hardware store (owner ruling 2026-11-24: no McMaster packs): one #4-40 x 1/2 SHCS and one #10-24 x 1/2 SHCS. The 1/4-20 post-screw pair uses owned 1/4-20 x 7/8 SHCS (McMaster 91251A541, PO 1103PCAMPOS line 4) with 1/8 in of washers under each head."
+note = "To buy (two hardware-store singles): the #4-40 x 1/2 down through the platform's hold-down hole and the #10-24 x 1/2 down through the west waste into seats tapped in the spoil plate. The two 1/4-20 post screws up through the spoil plate into the platform's post taps are supplied from owned 1/4-20 x 7/8 SHCS with 1/8 in of washers."
 
 # The MHA-DT-11 drive-pin jig (owner ruling 2026-11-22: the holes on the
 # lathe, option C2; sketch sketches/turnmill-a-crankshaft-lathe-jig.png). The
@@ -898,20 +900,25 @@ purchase = "Make from the 1 in 1018 CF bar on hand (stock.1018-round-1), 4.75 in
 note = "Workholding for the MHA-DT-11 drive-pin holes (dt_crankshaft plan). The crankshaft goes in far end first: its two Ø.4375 journals (.4367-.4375) and the Ø.375 inboard neck in the .4385 bore (owner ruling 2026-11-23, tool audit Q11), the Ø.3125 pinion seat in the 3/8 hole; a 10-32 set screw on a brass pad bears down on the Ø.41 relief and seats both journals on the bore's bottom; a 1/8 in spacer laid across under the journal between the spigot's rear face and the jig face sets the gap the drill and the reamer break into (the holes being reamed through the collar, owner ruling 2026-11-29, #3902) and stays in while they cut, the axial stop against their push; a jack under the head, .30 behind its face, supports the head (2.75 out of the holder) from before the bore is reamed until the holes are done."
 
 # Owner ruling 2026-11-24 (form), fixture screws: "Yes." No McMaster pack is
-# bought: both screws are singles from a hardware store, the #10-32 x 5/8 (the
-# third single) and the #4-40 x 5/8 socket head (the fourth).
-# Correction 2026-11-24 (the coordinator's, not an owner ruling; the owner can
-# overrule): the owned #4-40 x 5/8 stainless fillister slotted screw
-# (hardware.dt-vn-cone-tip-pinch-screw, McMaster 91794A112, a pack of one, PO
-# 1103PCAMPOS line 23) is the machine's own MHA-DT-VN-56 pinch screw and is
-# NOT used in the fixture; the form had offered it as the stand-in.
+# bought: singles from a hardware store.
+# Owner ruling 2026-12-11 (Pedro), #3514: add a dedicated #4-40 x 5/8 socket
+# head cap screw to to_order alongside the #10-32 x 5/8 SHCS so the
+# transgear-arm sub-plate fixture never risks the lone MHA-DT-VN-56 pinch
+# screw (hardware.dt-vn-cone-tip-pinch-screw, McMaster 91794A112, pack of 1,
+# PO 1103PCAMPOS line 23).
 [fixtures.pd-arm-sub-plate-screws]
-name = "Socket head cap screws, #10-32 x 5/8 and #4-40 x 5/8, alloy steel black oxide, one each"
+name = "Socket head cap screws, #10-32 x 5/8 and dedicated #4-40 x 5/8, alloy steel black oxide, one each"
 kind = "fixture"
 status = "to_order"
-purchase = "McMaster-Carr 91251A344 (#10-32 x 5/8, head Ø5/16 x .19 high) and the 4-40 x 5/8 row of the same black-oxide alloy steel socket head screws (part number not read); one pack each, price not read."
-note = "Not owned: to buy. MHA-PD-18 transgear arm, Setup 3 (pd_transgear_arm/plan.toml): hold the arm on its 1/2 in 6061 sub-plate through the pivot bore (head on the spot face's floor) and the pin bore while pd-transgear-arm-05-outline cuts it free."
-cite = ["McMaster-Carr socket head screws, 10-32 thread, 91251A344 (read 2026-11-22): https://www.mcmaster.com/products/socket-head-cap-screws/thread-size~10-32/", "McMaster-Carr socket head screws, black-oxide alloy steel, UNRC (read 2026-11-22): https://www.mcmaster.com/products/socket-head-screws/thread-type~unrc/"]
+pieces = 2
+purchase = "Two singles from a local hardware store (owner ruling 2026-11-24 and 2026-12-11, #3514; no McMaster packs): one #10-32 x 5/8 SHCS (head Ø5/16 x .19 high, reference McMaster 91251A344) and one dedicated #4-40 x 5/8 SHCS (do not borrow the lone MHA-DT-VN-56 pinch screw, McMaster 91794A112)."
+note = "Not owned: to buy (two hardware-store singles; owner ruling 2026-12-11, #3514, dedicated #4-40 x 5/8 SHCS so the lone MHA-DT-VN-56 pinch screw is never risked). MHA-PD-18 transgear arm, Setup 3 (pd_transgear_arm/plan.toml): hold the arm on its 1/2 in 6061 sub-plate through the pivot bore (head on the spot face's floor) and the pin bore while pd-transgear-arm-05-outline cuts it free."
+cite = [
+  "Owner ruling 2026-11-24 (Pedro, fixture screws): buy missing fixture screws as hardware-store singles, not McMaster packs.",
+  "Owner ruling 2026-12-11 (Pedro), #3514: add dedicated #4-40 x 5/8 SHCS to to_order so the transgear-arm sub-plate fixture never risks the lone MHA-DT-VN-56 pinch screw (McMaster 91794A112).",
+  "McMaster-Carr socket head screws, 10-32 thread, 91251A344 (read 2026-11-22): https://www.mcmaster.com/products/socket-head-cap-screws/thread-size~10-32/",
+  "McMaster-Carr socket head screws, black-oxide alloy steel, UNRC (read 2026-11-22): https://www.mcmaster.com/products/socket-head-screws/thread-type~unrc/",
+]
 
 # --- MHA-DT-24 pinion return leaf spring (cad/process/dt_pinion_spring/plan.toml)
 [fixtures.dt-pinion-spring-drill-cover]

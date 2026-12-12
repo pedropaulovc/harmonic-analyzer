@@ -182,8 +182,9 @@ clamp_x_mm = 63.5
 clamp_toe_mm = 12.7
 clamp_top_max_mm = 38.1
 traverse_z_mm = 45.0
-# A third 1-2-3 block (the shop has five, fixtures.blocks-123), also 2 in
-# up, under the strap's right tip, its inner end at X 5.375: the #47 at
+# A third 1-2-3 block (the owner's two Taytools blocks plus one makerspace
+# block; five total in fixtures.blocks-123, owner ruling 2026-12-11, #3591),
+# also 2 in up, under the strap's right tip, its inner end at X 5.375: the #47 at
 # X 5.239 then lies between it and the right block, .135 in from its end
 # (the drill's .039 radius inside that). The drill pushes the strap down onto
 # both: pinned at the right block's outer end and the tip block's inner end
@@ -461,7 +462,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. Two 1-2-3 blocks on the table, each on its 1 × 3 face (2 in up), 3 in along X, their inner ends .500 apart; a third, the tip block, the same way, its inner end {{process.tip_block_x_mm:in.3f}} right of the gap's middle, moved back from the gap blocks' line until the strap's right tip lies across its middle. The arm across them, strap face 1 up, the hub's lower end in the gap. A step clamp on the strap over each gap block, toes {{process.clamp_x_mm:in.2f}} either side of the hub." # LMS 1268 step clamps
+holding = "Vise off. Three 1-2-3 blocks on the table (the two Taytools blocks plus one makerspace block), each on its 1 × 3 face (2 in up), 3 in along X: two gap blocks with their inner ends .500 apart, and the third, the tip block, with its inner end {{process.tip_block_x_mm:in.3f}} right of the gap's middle, moved back from the gap blocks' line until the strap's right tip lies across its middle. The arm across them, strap face 1 up, the hub's lower end in the gap. A step clamp on the strap over each gap block, toes {{process.clamp_x_mm:in.2f}} either side of the hub." # LMS 1268 step clamps
 zero = { offset = "`G54` per arm", x = "the hub's axis", y = "the hub's axis", z = "the strap's top face" }
 datum = "Program ch-rocker-arm-01-first-end. X0 Y0 by 3D probe on both sides of the hub's top end, each way; Z0 by 3D probe, on the strap over a block."
 diagram = { file = "diagrams/first-end.svg", alt = "Section from the front: the strap on two 1-2-3 blocks 2 in up, .500 apart, the hub's lower end in the gap; the 1/2 in end mill, to scale, on its first pass, its tip {{cad.hub_end_height_in:.3dot}} above the strap, facing the hub's top end. Plan: the step clamps over the blocks, the tip block, the end mill over the hub on the Y +{{process.face_pass_y_mm:in.3dot}} pass, fed along −X." }

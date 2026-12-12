@@ -33,7 +33,8 @@
 # and 3 were not rigid enough; approved: tabs and/or a mid-span block under
 # the strip, jacks under the overhangs). Setup 2: the bar stays one solid
 # piece from the first pass to the last (no slot, nothing breaks through),
-# on three 1-2-3 blocks, the third under its middle halving the 8 in span
+# on three 1-2-3 blocks (owner's two Taytools blocks plus one makerspace
+# block; owner ruling 2026-12-11, #3591), the third under its middle halving the 8 in span
 # between the end blocks, under two step clamps over the end blocks. A step
 # clamp over the middle is not buildable: from a stud in a T-slot in front
 # of or behind the bar it would cross a long edge the cutter runs along.
@@ -49,8 +50,8 @@
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner, Pedro,
 # answered in person 2026-11-21, cnc rulings record: "use
 # https://littlemachineshop.com/products/tap-guide-fisher?variant=45472915226805
-# on r8 0.5 collet"; cad/config/shop-equipment/ tools.tap-guide-fisher, to
-# buy, owner ruling 2026-11-22): its spring-loaded point seats in the T-handle
+# on r8 0.5 collet"; cad/config/shop-equipment/ tools.tap-guide-fisher, on
+# hand since 2026-12-03, confirmed 2026-12-11, #3337): its spring-loaded point seats in the T-handle
 # wrench's centre hole and follows the tap down 1/2 in, spindle off; the
 # operator jogs Z only to push the point home again. Each hole's tap travel
 # (the hole through plus the plug tap's chamfer) is under 1/2 in, so the
@@ -363,7 +364,7 @@ uses = ["probe", "step-clamps", "blocks-123"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. The bar broad face down on three 1-2-3 blocks lying flat (1 in up, 3 in along X), centred under the plate's 3 in (their front ends .54 behind the bar's front edge), 1/2 in clear of both edges it mills: one 1 in in from each end, one under the middle. The plate's middle, 1.54 in behind the bar's front edge, over the table's middle T-slot (the front or back slot puts an edge's passes past the Y travel). Two step clamps along X from studs in that slot beyond the bar's ends, one over the middle of each end block (2-1/2 in in from the end); no step clamp over an edge the cutter runs along." # LMS 1268 kit
+holding = "Vise off. The bar broad face down on three 1-2-3 blocks (the two Taytools blocks plus one makerspace block) lying flat (1 in up, 3 in along X), centred under the plate's 3 in (their front ends .54 behind the bar's front edge), 1/2 in clear of both edges it mills: one 1 in in from each end, one under the middle. The plate's middle, 1.54 in behind the bar's front edge, over the table's middle T-slot (the front or back slot puts an edge's passes past the Y travel). Two step clamps along X from studs in that slot beyond the bar's ends, one over the middle of each end block (2-1/2 in in from the end); no step clamp over an edge the cutter runs along." # LMS 1268 kit
 zero = { offset = "`G54`", x = "{{cad.stop_width_mm:in.3dot}} in in from the bar's left end", y = "2.540 in behind the bar's as-received front edge (the plate's fence face, cut in Setup 3); +Y toward the back of the table", z = "{{cad.plate_top_height_mm:in.3dot}} above the underside" }
 datum = "Program ch-rocker-strap-tl-sub-plate-01-edges, in the plate's frame. The bar moved: clamp it again, repeat the first operation, `G10 L20 P1 Y-2.5571` (front edge −2.5000 − probe radius .0571) on a finished edge, and run the file again."
 diagram = { file = "diagrams/edges.svg", alt = "Plan of the bar on the table: three 1-2-3 blocks under the plate's 3 in, the third under its middle, and two step clamps along X over the end blocks; the 1/2 in end mill, to scale, on the front edge's first pass, fed +X; then the back edge's .46 in, fed −X." }

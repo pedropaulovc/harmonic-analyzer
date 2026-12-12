@@ -571,3 +571,44 @@ def test_plan_availability_reads_each_used_item_as_prechips_derives_it(tmp_path)
         "wd": "on_hand",
         "bar": "to_order",
     }
+
+
+def test_load_stock_prefers_shop_description_with_inventory_fallback(tmp_path) -> None:
+    # #3121: stock_bom.load_stock reads [stock.<key>].description from the shop
+    # directory when present, and falls back to _describe(row) for inventory-only
+    # stock rows not referenced by any process plan.
+    inv_dir = tmp_path / "inv"
+    shop_dir = tmp_path / "shop"
+    inv_dir.mkdir()
+    shop_dir.mkdir()
+    (inv_dir / "stock.toml").write_text(
+        '[stock.shop-bar]\n'
+        'material = "AISI 1018"\n'
+        'form = "flat_bar"\n'
+        'section_mm = [25.4, 6.35]\n'
+        'length_mm = 304.8\n'
+        'status = "on_hand"\n'
+        '\n'
+        '[stock.spare-rod]\n'
+        'material = "C360 brass"\n'
+        'form = "round_bar"\n'
+        'dia_in = [0.25]\n'
+        'length_in = [12.0]\n'
+        'status = "to_order"\n',
+        encoding="utf-8",
+    )
+    (shop_dir / "common.toml").write_text(
+        '[stock.shop-bar]\n'
+        'description = "1/4 x 1 in 1018 flat bar (shop description)"\n',
+        encoding="utf-8",
+    )
+    rows = stock_bom.load_stock(inv_dir, shop_dir=shop_dir)
+    assert rows["shop-bar"].description == "1/4 x 1 in 1018 flat bar (shop description)"
+    assert rows["spare-rod"].description == "C360 brass, round bar, Ø1/4, 12 in"
+    # Live repo check: every shop [stock.<key>].description wins over _describe.
+    live_rows = stock_bom.load_stock()
+    live_shop_stock = stock_bom._process_plans.load_shop().get("stock", {})
+    assert live_shop_stock
+    for key, rec in live_shop_stock.items():
+        if key in live_rows and rec.get("description"):
+            assert live_rows[key].description == rec["description"]
