@@ -984,6 +984,11 @@ def _run_subprocess(
 # Autostart runs once per worker on the first COM task (SW-free tasks never
 # start SolidWorks). Failed COM subprocesses retry with backoff and recovery.
 _SW_ENSURED = False
+# Concrete non-connected lifecycle state left by _sw_ensure_once / _sw_preflight
+# (e.g. "starting" after exhausting the connect budget). Consumed by _exec_com
+# so it fails fast into force-recover + retry instead of launching a COM
+# subprocess against a connector-less SolidWorks (#769).
+_SW_LAST_UNREADY_STATE: str | None = None
 # Backoff between COM-failure retries: 1, 2, 4 minutes (=> up to 3 retries, 4 attempts).
 _COM_RETRY_BACKOFF_S: tuple[int, ...] = (60, 120, 240)
 # Watchdog exit codes that unambiguously mean SolidWorks itself broke (see _watchdog):
@@ -1136,6 +1141,12 @@ def _sw_preflight() -> None:
             state = _sw_lifecycle.wait_until_ready()
             _prune_baseline_crash_pids()
         span.set_attribute("final_state", state)
+        global _SW_ENSURED, _SW_LAST_UNREADY_STATE
+        if _sw_lifecycle.is_known_unready(state):
+            _SW_ENSURED = False
+            _SW_LAST_UNREADY_STATE = state
+        elif state == _sw_lifecycle.CONNECTED_STATE:
+            _SW_LAST_UNREADY_STATE = None
 
 
 def _sw_ensure_once() -> None:
@@ -1150,8 +1161,9 @@ def _sw_ensure_once() -> None:
     so a worker whose tasks all hit the cache never starts SolidWorks. On 3DEXPERIENCE /
     Makers installs, refuses to proceed to COM connect when ``ensure_ready`` fails to
     bring SolidWorks to ``connected`` (#433)."""
-    global _SW_ENSURED
+    global _SW_ENSURED, _SW_LAST_UNREADY_STATE
     if not _sw_autostart_enabled():
+        _SW_LAST_UNREADY_STATE = None
         return
     if _SW_ENSURED and not _sw_lifecycle.is_ready(_baseline_crash_pids()):
         _telemetry.warn(
@@ -1165,13 +1177,20 @@ def _sw_ensure_once() -> None:
             state = _sw_lifecycle.wait_until_ready()
         if state == _sw_lifecycle.CONNECTED_STATE:
             _SW_ENSURED = True
+            _SW_LAST_UNREADY_STATE = None
             _prune_baseline_crash_pids()
         elif _sw_lifecycle.is_makers_install():
+            _SW_LAST_UNREADY_STATE = None
             raise RuntimeError(
                 f"[sw] SolidWorks is not ready after ensure_ready (state={state}); "
                 "refusing COM connect on 3DEXPERIENCE/Makers to avoid an unsupported "
                 "COM cold-start or wedged attach"
             )
+        elif _sw_lifecycle.is_known_unready(state):
+            _SW_LAST_UNREADY_STATE = state
+            return
+        else:
+            _SW_LAST_UNREADY_STATE = None
     _sw_preflight()
 
 
@@ -1282,32 +1301,56 @@ def _exec_com(
             _fail_task(label, rc, started=started)
         return
 
+    global _SW_LAST_UNREADY_STATE
+    unready_state = _SW_LAST_UNREADY_STATE
+    _SW_LAST_UNREADY_STATE = None
     backoff = _com_retry_backoff()
     last = len(backoff)
     for attempt in range(last + 1):
         attempt_baseline = _baseline_crash_pids()
         prior_poison = _read_active_seat_crash()
-        # Capture per attempt so a failing retry records its own seat state
-        # instead of reusing the previous attempt's capture.
-        rc, started = run(append=(attempt > 0))
-        if rc == 0:
-            return
-        crash_active = _sw_lifecycle.has_active_crash(attempt_baseline)
-        sw_broke = (
-            rc in _WATCHDOG_EXIT_CODES
-            or crash_active
-            or not _sw_lifecycle.is_connected()
-        )
-        if not sw_broke or attempt == last:
-            if rc == 86 or crash_active:
-                _record_crash_if_seat_held(
-                    label,
-                    rc,
-                    attempt_baseline,
-                    started=started,
-                    prior_poison=prior_poison,
+        if _sw_lifecycle.is_known_unready(unready_state):
+            # #769: SolidWorks is known not to be connected (e.g. connector never
+            # loaded within the connect budget -> state=starting). Do not launch
+            # a COM subprocess and fail with a misleading downstream COM error;
+            # fail fast in the crash/wedge retry class so we force-recover and
+            # retry, and surface the lifecycle state if retries are exhausted.
+            rc = _EXIT_SEAT_NOT_READY
+            _telemetry.warn(
+                f"[sw] {label}: SolidWorks not connected after ensure_ready/recovery "
+                f"(state={unready_state}); failing fast (exit {rc}) instead of running COM",
+                state=unready_state,
+                exit_code=rc,
+                attempt=attempt,
+            )
+            if attempt == last:
+                raise RuntimeError(
+                    f"{label} failed: SolidWorks not connected after connect/recovery "
+                    f"budget (state={unready_state}, exit {rc}); refused COM launch "
+                    "on an unready seat"
                 )
-            _fail_task(label, rc, started=started)
+        else:
+            # Capture per attempt so a failing retry records its own seat state
+            # instead of reusing the previous attempt's capture.
+            rc, started = run(append=(attempt > 0))
+            if rc == 0:
+                return
+            crash_active = _sw_lifecycle.has_active_crash(attempt_baseline)
+            sw_broke = (
+                rc in _WATCHDOG_EXIT_CODES
+                or crash_active
+                or not _sw_lifecycle.is_connected()
+            )
+            if not sw_broke or attempt == last:
+                if rc == 86 or crash_active:
+                    _record_crash_if_seat_held(
+                        label,
+                        rc,
+                        attempt_baseline,
+                        started=started,
+                        prior_poison=prior_poison,
+                    )
+                _fail_task(label, rc, started=started)
         delay = backoff[attempt]
         _telemetry.warn(
             f"[sw] {label} failed (exit {rc}) with SolidWorks unhealthy; backoff "
@@ -1343,8 +1386,9 @@ def _exec_com(
             _telemetry.event(
                 "sw.cold_start_wait", label=label, state=state, attempt=attempt + 1
             )
-            _sw_lifecycle.wait_until_ready()
+            state = _sw_lifecycle.wait_until_ready()
             _prune_baseline_crash_pids()
+        unready_state = state if _sw_lifecycle.is_known_unready(state) else None
 
 
 def _run(

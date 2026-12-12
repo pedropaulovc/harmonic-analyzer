@@ -2910,10 +2910,95 @@ def test_sw_ensure_once_gates_makers_cold_start_when_ensure_fails(monkeypatch):
         dodo._sw_ensure_once()
     assert not dodo._SW_ENSURED
 
-    # Non-Makers desktop install degrades best-effort without setting _SW_ENSURED.
+    # Non-Makers desktop install leaves _SW_ENSURED false and records the unready
+    # state so _exec_com fails fast into recovery rather than running COM (#769).
     monkeypatch.setattr(dodo._sw_lifecycle, "is_makers_install", lambda: False)
     dodo._sw_ensure_once()
     assert not dodo._SW_ENSURED
+    assert dodo._SW_LAST_UNREADY_STATE == "dotnet_splash_wedge"
+
+
+def test_exec_com_fails_fast_and_recovers_when_ensure_ready_ends_starting(monkeypatch):
+    """#769: when ensure_ready exhausts its connect budget in state=starting,
+    _exec_com must not launch COM against the connector-less SolidWorks; it must
+    force-recover first and only run COM once SolidWorks is connected."""
+    dodo = _load_dodo()
+    calls: list[str] = []
+
+    monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "1")
+    monkeypatch.setattr(dodo, "_SW_ENSURED", False)
+    monkeypatch.setattr(dodo, "_SW_LAST_UNREADY_STATE", None)
+    monkeypatch.setattr(dodo, "_sw_preflight", lambda: calls.append("preflight"))
+    monkeypatch.setattr(dodo, "_com_retry_backoff", lambda: (0,))
+    monkeypatch.setattr(dodo._sw_lifecycle, "is_makers_install", lambda: False)
+    monkeypatch.setattr(
+        dodo._sw_lifecycle,
+        "ensure_ready",
+        lambda: (calls.append("ensure_ready"), "starting")[1],
+    )
+    monkeypatch.setattr(
+        dodo._sw_lifecycle,
+        "wait_until_ready",
+        lambda: (calls.append("wait"), "starting")[1],
+    )
+    monkeypatch.setattr(
+        dodo._sw_lifecycle,
+        "force_recover",
+        lambda: (calls.append("recover"), "connected")[1],
+    )
+    monkeypatch.setattr(
+        dodo,
+        "_run_subprocess",
+        lambda *_a, **_kw: (calls.append("run"), 0)[1],
+    )
+
+    dodo._sw_ensure_once()
+    dodo._exec_com(["x"], "drawing:ch_rocker_arm")
+
+    assert calls == ["ensure_ready", "wait", "recover", "run"], calls
+    assert dodo._SW_LAST_UNREADY_STATE is None
+
+
+def test_exec_com_surfaces_lifecycle_state_when_unready_retries_exhaust(monkeypatch):
+    """#769: if recovery still leaves SolidWorks in a known non-connected state
+    (starting / not_running), _exec_com never runs COM and fails with the
+    lifecycle state in the error message."""
+    dodo = _load_dodo()
+    calls: list[str] = []
+
+    monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "1")
+    monkeypatch.setattr(dodo, "_SW_ENSURED", False)
+    monkeypatch.setattr(dodo, "_SW_LAST_UNREADY_STATE", None)
+    monkeypatch.setattr(dodo, "_sw_preflight", lambda: calls.append("preflight"))
+    monkeypatch.setattr(dodo, "_com_retry_backoff", lambda: (0, 0))
+    monkeypatch.setattr(dodo._sw_lifecycle, "is_makers_install", lambda: False)
+    monkeypatch.setattr(
+        dodo._sw_lifecycle,
+        "ensure_ready",
+        lambda: (calls.append("ensure_ready"), "not_running")[1],
+    )
+    monkeypatch.setattr(
+        dodo._sw_lifecycle,
+        "force_recover",
+        lambda: (calls.append("recover"), "starting")[1],
+    )
+    monkeypatch.setattr(
+        dodo._sw_lifecycle,
+        "wait_until_ready",
+        lambda: (calls.append("wait"), "starting")[1],
+    )
+    monkeypatch.setattr(
+        dodo,
+        "_run_subprocess",
+        lambda *_a, **_kw: (calls.append("run"), 0)[1],
+    )
+
+    dodo._sw_ensure_once()
+    with pytest.raises(RuntimeError, match=r"state=starting.*exit 89"):
+        dodo._exec_com(["x"], "drawing:ch_rocker_arm")
+
+    assert "run" not in calls
+    assert calls == ["ensure_ready", "recover", "wait", "recover", "wait"], calls
 
 
 def test_task_span_carries_its_pipeline_stage_resource():
