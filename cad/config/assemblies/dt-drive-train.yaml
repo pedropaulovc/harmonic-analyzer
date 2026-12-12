@@ -217,3 +217,8 @@ machinist_exceptions:
     where: "sheet 9 steps 6P-6Q: MHA-DT-VN-70 screws the MHA-DT-VN-65 end link flat to MHA-DT-06 through its eye, seated and not turning by hand; no lock"
     finding: "MHA-DT-VN-70 keeper-chain anchor screw on the turning crank arm carries no mechanical lock (rule 23)"
     reason: "Owner ruling 2026-11-20 (Pedro), #1175 (triage of 2026-11-19, option A, in his words: \"A\"; threaded-joint-retention.md ruling U-MHA-DT-VN-70-no-lock): accept unlocked. Its load is a few grams of chain, it is in plain sight on the crank and is re-tightened when seen, and losing it frees only the keeper chain, not the crank. The rejected options were a filed-flush screw with a staked tap mouth and a jammed #2-56 hex nut. This accepts only this screw's missing lock"
+  - id: "DT-16"
+    kind: "accept"
+    where: "sheet 2 BOM item 55 (MHA-DT-VN-73 SHIMS 1/4X3/8 NOT SHOWN, QTY A/R; used at sheet 11 step 23N): unballooned on sheets 3-6"
+    finding: "BOM row 55 has no balloon on any view (rule 22: every parts-list row is ballooned somewhere)"
+    reason: "Owner ruling 2026-12-08 (Pedro; Q: pivot relief and shims; choice '(c) relief only when needed' with M3, recorded in _assembly_as_required.py and dt-cone-swing-platform.yaml): MHA-DT-VN-73 is its own modelled part listed AS REQ'D (A/R, NOT SHOWN) on MHA-DT-00's BOM while the assembly model places zero instances (at nominal the stack is zero and MHA-DT-20 swings free on the bare MHA-DT-VN-52 head; step 23N stacks shims under the head only if shake is present). Accepts BOM row 55's omitted balloon only, no other BOM or balloon departure."
