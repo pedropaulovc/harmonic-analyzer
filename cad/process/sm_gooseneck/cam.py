@@ -816,13 +816,19 @@ def context(
 
     # Two files per plate: ``-holes`` drills the lag-screw holes before the
     # screws are installed; the form file cuts with both lag screws in place.
-    # Model real LMS 1268 straps (19.05 mm over Z0) rather than keep_out's
-    # 1000 mm wall.
+    # Model the LMS 1268 straps (19.05 mm over Z0) over the plate plus the
+    # full-height stud/nut/step-block zones beyond each plate end (where
+    # plan.toml places the studs without fixing an exact X coordinate).
     spoil_t = p.get("spoil_thickness_mm", 0.75 * IN)
     fixture_overrides = {}
     plate_progs = (
         ("a", plates["a"], "sm-gooseneck-01-form-a-holes", "sm-gooseneck-02-form-a"),
         ("b", plates["b"], "sm-gooseneck-03-form-b-holes", "sm-gooseneck-04-form-b"),
+    )
+    clamp_specs = (
+        ("left clamp", c_left, -1.0, g["x_left"]),
+        ("middle clamp", c_mid, -1.0, g["x_left"]),
+        ("waste clamp", c_waste, 1.0, g["x_right"]),
     )
     for _key, sign, holes_prog, form_prog in plate_progs:
         def _mirror_x(b: dict[str, Any], s: float = sign) -> tuple[float, float]:
@@ -839,6 +845,22 @@ def context(
                     (0.0, _cam_fixtures.STRAP_THICK_MM),
                 )
                 for b in lanes
+            ),
+            *(
+                _cam_fixtures.clamp_box(
+                    0,
+                    at[1],
+                    (
+                        min(sign * edge_x, sign * (at[0] + side * (STRAP_RUN_MM + 300.0))),
+                        max(sign * edge_x, sign * (at[0] + side * (STRAP_RUN_MM + 300.0))),
+                    ),
+                    0.0,
+                    # LMS 1268 stud + flange nut rises at most 2 in (50.8 mm) over
+                    # the 1/2 in plate + 3/4 in spoil board (3 in stud).
+                    2.0 * IN,
+                    name=f"{cname} stud and nut",
+                )
+                for cname, at, side, edge_x in clamp_specs
             ),
         ]
         screw_solids = [

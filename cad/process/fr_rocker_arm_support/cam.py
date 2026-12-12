@@ -2347,6 +2347,9 @@ def context(
             "projections": {
                 1: p["chamfer_projection_mm"] + p["r8_collet_gauge_mm"],
             },
+            # reach already includes r8_collet_gauge_mm (spindle nose height), so
+            # pass gauge=0.0 to avoid double-counting r8_collet_gauge_mm on the quill collar.
+            "gauges": {1: 0.0},
         },
     }
     for prog_name, _ops in PROGRAMS:

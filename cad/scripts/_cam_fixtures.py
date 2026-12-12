@@ -23,6 +23,7 @@ IN = 25.4
 # PM-30MV spindle quill and clamp collar (cad/config/shop-equipment/machines.toml
 # machines.pm-30mv; test_cam_nc pins these constants to the shop records).
 QUILL_RADIUS_MM = 38.1  # ~3 in quill OD, wider than R8 collet, ER16 nut, JT33 chuck
+SPINDLE_NOSE_RADIUS_MM = 1.7360 * IN / 2  # machines.pm-30mv spindle_nose_od_in / 2
 QUILL_COLLAR_RADIUS_MM = 4.2415 * IN / 2  # quill_collar_od_in / 2
 QUILL_COLLAR_OVER_NOSE_MM = 1.0005 * IN  # quill_collar_underside_over_nose_in
 
@@ -56,6 +57,12 @@ BS0_JAW_RADIUS_MM = 30.0
 BS0_CHUCK_LENGTH_MM = 6.0 * IN
 BS0_TAILSTOCK_HALF_MM = 1.0 * IN
 BS0_TAILSTOCK_LENGTH_MM = 4.0 * IN
+
+# Shop tool refs for the Haas Weldon-flat 1/2 in carbide end mills (common.toml):
+# 03-0060 (3 in OAL, 1.43 in projection) and 03-0074 (4 in OAL, 2.27 in projection).
+_WELDON_SHORT_REFS = frozenset({"endmill-ferrous-1-2-var-4fl"})
+_WELDON_LONG_REFS = frozenset({"endmill-ferrous-1-2-var-5fl-long"})
+_WELDON_REFS = _WELDON_SHORT_REFS | _WELDON_LONG_REFS
 
 _Z_WORD = re.compile(r"Z(-?\d+(?:\.\d+)?)")
 _BINDING = re.compile(r"\{\{process\.(\w+)\}\}")
@@ -128,6 +135,7 @@ def box(
     z: tuple[float | None, float | None],
     *,
     side_clearance: float | None = None,
+    top_clearance: float | None = None,
 ) -> dict[str, Any]:
     """Axis-aligned workholding box solid for ``_gcode.check_fixtures``."""
     out: dict[str, Any] = {
@@ -138,6 +146,8 @@ def box(
     }
     if side_clearance is not None:
         out["side_clearance"] = _r(side_clearance)
+    if top_clearance is not None:
+        out["top_clearance"] = _r(top_clearance)
     return out
 
 
@@ -148,6 +158,7 @@ def cylinder(
     z: tuple[float | None, float | None],
     *,
     side_clearance: float | None = None,
+    top_clearance: float | None = None,
 ) -> dict[str, Any]:
     """Upright cylindrical workholding solid for ``_gcode.check_fixtures``."""
     out: dict[str, Any] = {
@@ -158,6 +169,8 @@ def cylinder(
     }
     if side_clearance is not None:
         out["side_clearance"] = _r(side_clearance)
+    if top_clearance is not None:
+        out["top_clearance"] = _r(top_clearance)
     return out
 
 
@@ -167,6 +180,7 @@ def poly(
     z: tuple[float | None, float | None],
     *,
     side_clearance: float | None = None,
+    top_clearance: float | None = None,
 ) -> dict[str, Any]:
     """Convex-polygon workholding solid for ``_gcode.check_fixtures``."""
     out: dict[str, Any] = {
@@ -176,6 +190,8 @@ def poly(
     }
     if side_clearance is not None:
         out["side_clearance"] = _r(side_clearance)
+    if top_clearance is not None:
+        out["top_clearance"] = _r(top_clearance)
     return out
 
 
@@ -245,9 +261,11 @@ def step_clamp(
     at: float,
     seat: float,
     top_over_seat: float,
+    *,
+    toe_on: float = TOE_ON_MM,
 ) -> list[dict[str, Any]]:
     """Step clamp strap plus upright stud-and-nut cylinder."""
-    inner, stud = edge - out * TOE_ON_MM, edge + out * toe
+    inner, stud = edge - out * toe_on, edge + out * toe
     heel = stud + out * STEP_HEEL_MM
     span = (inner, heel)
     width = (at - STRAP_WIDTH_MM / 2, at + STRAP_WIDTH_MM / 2)
@@ -274,6 +292,7 @@ def vise_solids(
     parallel_length: float = PARALLEL_LENGTH_MM,
     parallel_thickness: float = PARALLEL_THICKNESS_MM,
     parallel_x: tuple[float, float] | None = None,
+    jaw_width: float | None = None,
     jaw_depth: float = JAW_DEPTH_MM,
     parallels: ParallelLayout = ParallelLayout.PAIR,
     along: str = "x",
@@ -282,7 +301,7 @@ def vise_solids(
     parallel_side_clearance: float | None = None,
 ) -> list[dict[str, Any]]:
     """Build PM-6 vise jaws, bed, and parallels in an arbitrary setup frame."""
-    jaw_w = float(vise_rec["jaw_width_mm"])
+    jaw_w = float(vise_rec["jaw_width_mm"]) if jaw_width is None else float(jaw_width)
     jaw_h = float(vise_rec["jaw_height_mm"])
     half, pl = jaw_w / 2, parallel_length / 2
     bed = z_base - parallel_height
@@ -348,9 +367,12 @@ def vise_solids_from_jaws(
     jaw_h = float(vise_rec["jaw_height_mm"])
     z_base = jaw_top - jaw_h + parallel_height
 
+    jaw_w_nom = float(vise_rec["jaw_width_mm"])
     if abs(fx0 - mx0) < 1.0 and abs(fx1 - mx1) < 1.0:
         along = "x"
-        x_centre = (fx0 + fx1) / 2
+        along_lo, along_hi = min(fx0, mx0), max(fx1, mx1)
+        x_centre = (along_lo + along_hi) / 2
+        jaw_width = max(along_hi - along_lo, jaw_w_nom)
         if fy0 >= my1 - 1e-6:
             y_fixed, across, fixed_side = fy0, fy0 - my1, 1
         else:
@@ -358,7 +380,9 @@ def vise_solids_from_jaws(
         jaw_depth = max(fy1 - fy0, my1 - my0, JAW_DEPTH_MM)
     else:
         along = "y"
-        x_centre = (fy0 + fy1) / 2
+        along_lo, along_hi = min(fy0, my0), max(fy1, my1)
+        x_centre = (along_lo + along_hi) / 2
+        jaw_width = max(along_hi - along_lo, jaw_w_nom)
         if fx0 >= mx1 - 1e-6:
             y_fixed, across, fixed_side = fx0, fx0 - mx1, 1
         else:
@@ -375,6 +399,7 @@ def vise_solids_from_jaws(
         parallel_length=parallel_length,
         parallel_thickness=parallel_thickness,
         parallel_x=parallel_x,
+        jaw_width=jaw_width,
         jaw_depth=jaw_depth,
         parallels=parallels,
         along=along,
@@ -460,16 +485,143 @@ def lowest_z(lines: Iterable[str]) -> float | None:
     return min(zs) if zs else None
 
 
+def _setup_op_texts(setup: dict[str, Any]) -> list[str]:
+    """Collect all prose strings from a setup's operations (instruction, detailed, inspection, steps)."""
+    out: list[str] = []
+    for op in setup.get("operations", ()):
+        for field in ("instruction", "instruction_detailed", "inspection"):
+            val = op.get(field)
+            if isinstance(val, str) and val:
+                out.append(val)
+        steps = op.get("steps")
+        if isinstance(steps, list):
+            for step in steps:
+                if isinstance(step, dict):
+                    txt = step.get("text")
+                    if isinstance(txt, str) and txt:
+                        out.append(txt)
+                elif isinstance(step, str) and step:
+                    out.append(step)
+    return out
+
+
+def _program_short_tokens(name: str, stem_prefix: str) -> tuple[str, ...]:
+    """Candidate full and stem-stripped suffix tokens for a program name."""
+    if stem_prefix and name.startswith(stem_prefix):
+        suffix = name[len(stem_prefix):]
+        if suffix:
+            return (name, suffix)
+    return (name,)
+
+
 def setup_by_program(plan: dict[str, Any], program_names: Sequence[str]) -> dict[str, dict[str, Any]]:
-    """Map each program name to the first plan setup whose instruction names it."""
+    """Map each program name to the plan setup that runs it.
+
+    Pass 1 prefers explicit ``programs`` lists and ``Run <name>`` instructions
+    (across ``instruction``, ``instruction_detailed``, ``inspection``, and
+    ``steps``) over passing prose mentions in earlier setups.
+    Pass 2 resolves range references (e.g. ``03-walls-0605 to 08-walls-0630`` or
+    ``...-01-flat to -08-walls-0630``) in ``datum`` and operation texts.
+    Pass 3 falls back to exact word-boundary mentions in ``datum`` and op texts.
+    Pass 4 maps any remaining program when the plan has a single CNC setup.
+    """
+    setups = list(plan.get("setups", ()))
+    names = list(program_names)
     found: dict[str, dict[str, Any]] = {}
-    for setup in plan.get("setups", ()):
-        for op in setup.get("operations", ()):
-            text = op.get("instruction", "")
-            for name in program_names:
-                if f"Run {name}" in text or re.search(rf"\b{re.escape(name)}\b", text):
-                    found.setdefault(name, setup)
+    op_texts = [_setup_op_texts(su) for su in setups]
+
+    # Pass 1: explicit setup.programs list or "Run <name>" in operation text.
+    run_pats = {
+        name: re.compile(rf"\brun\s+`?{re.escape(name)}`?\b", re.IGNORECASE)
+        for name in names
+    }
+    for su, texts in zip(setups, op_texts):
+        su_progs = set(su.get("programs", ())) if isinstance(su.get("programs"), (list, tuple)) else set()
+        for name in names:
+            if name in found:
+                continue
+            if name in su_progs or any(run_pats[name].search(t) for t in texts):
+                found[name] = su
+
+    # Pass 2: range references in datum or operation texts (e.g. "01-flat to -08-walls-0630").
+    if len(found) < len(names) and len(names) >= 2:
+        # Derive common "<stem>-" prefix across programs (up to the dash before the 2-digit index).
+        stem_prefix = ""
+        m0 = re.match(r"^(.+-)\d{2}(?:-|$)", names[0])
+        if m0 and all(n.startswith(m0.group(1)) for n in names):
+            stem_prefix = m0.group(1)
+        for su, texts in zip(setups, op_texts):
+            datum = su.get("datum")
+            blobs = ([datum] if isinstance(datum, str) and datum else []) + texts
+            if not blobs:
+                continue
+            for i in range(len(names)):
+                toks_a = _program_short_tokens(names[i], stem_prefix)
+                for j in range(i + 1, len(names)):
+                    if all(names[k] in found for k in range(i, j + 1)):
+                        continue
+                    toks_b = _program_short_tokens(names[j], stem_prefix)
+                    matched = False
+                    for ta in toks_a:
+                        for tb in toks_b:
+                            pat = re.compile(
+                                rf"(?<![A-Za-z0-9_])-?{re.escape(ta)}\s+(?:to|–|—|\.\.)\s+-?{re.escape(tb)}\b",
+                                re.IGNORECASE,
+                            )
+                            if any(pat.search(b) for b in blobs):
+                                matched = True
+                                break
+                        if matched:
+                            break
+                    if matched:
+                        for k in range(i, j + 1):
+                            found.setdefault(names[k], su)
+
+    # Pass 3: exact word-boundary mention in datum or operation texts.
+    if len(found) < len(names):
+        mention_pats = {name: re.compile(rf"\b{re.escape(name)}\b") for name in names if name not in found}
+        for su, texts in zip(setups, op_texts):
+            datum = su.get("datum")
+            blobs = ([datum] if isinstance(datum, str) and datum else []) + texts
+            for name, pat in list(mention_pats.items()):
+                if any(pat.search(b) for b in blobs):
+                    found[name] = su
+                    mention_pats.pop(name)
+
+    # Pass 4: single CNC setup fallback (e.g. family/wheel plans whose program list sits in [[notes]]).
+    if len(found) < len(names):
+        cnc_setups = [
+            su
+            for su in setups
+            if su.get("machine_ref") == "pm-30mv" or isinstance(su.get("vise_hold"), (dict, list))
+        ]
+        if len(cnc_setups) == 1:
+            for name in names:
+                found.setdefault(name, cnc_setups[0])
+
     return found
+
+
+def _vise_parallel_height(plan: dict[str, Any], vh: Any) -> float | None:
+    """Resolve ``parallel_height_mm`` from a dict or list-of-dicts ``vise_hold``."""
+    if isinstance(vh, dict):
+        if "parallel_height_mm" not in vh:
+            return None
+        return resolve_param(plan, vh["parallel_height_mm"], "vise_hold.parallel_height_mm")
+    if isinstance(vh, list) and vh:
+        entries = [e for e in vh if isinstance(e, dict) and "parallel_height_mm" in e]
+        if not entries:
+            return None
+        heights = [
+            resolve_param(plan, e["parallel_height_mm"], "vise_hold[].parallel_height_mm")
+            for e in entries
+        ]
+        if max(heights) - min(heights) > 1e-6:
+            raise ValueError(
+                f"vise_hold list has varying parallel_height_mm {heights}; pass an explicit parallel_height override"
+            )
+        return heights[0]
+    return None
 
 
 def _plan_projection(
@@ -485,8 +637,9 @@ def _plan_projection(
     """Resolve a tool's stick-out below its holder from plan parameters or shop flute length."""
     low = f"{tool_id} {ref}".lower()
     depth = max(top - z_min + SAFE_MM, SAFE_MM)
+    flute = rec.get("flute_length_mm")
     if holder is HolderKind.WELDON:
-        if "03-0074" in ref:
+        if ref in _WELDON_LONG_REFS or "03-0074" in ref or "long" in low:
             for key in ("half_mill_long_projection_mm", "neck_mill_projection_mm"):
                 if key in params:
                     return float(params[key])
@@ -504,14 +657,19 @@ def _plan_projection(
         for key in ("chamfer_projection_mm", "chamfer_projection_min_mm"):
             if key in params:
                 return float(params[key])
+        # Chamfer-mill flute_length_mm in shop records is only the 45-deg bevel
+        # height (dia/2), never the collet stick-out; floor at 3/4 in (19.05 mm).
+        return max(float(flute) if flute is not None else 19.05, 19.05, depth)
     if "ball" in low:
         for key in ("ball_projection_mm", "ball_insert_projection_mm"):
             if key in params:
                 return float(params[key])
+        return max(float(flute) if flute is not None else 19.05, depth)
     if "ream" in low:
         for key in ("ream_projection_mm", "reamer_projection_mm", "reamer_4385_projection_mm"):
             if key in params:
                 return float(params[key])
+        return max(float(flute) if flute is not None else 25.4, depth)
     if "drill" in low:
         num = tool_id.replace("drill-", "").replace("-", "_")
         for key in (
@@ -525,7 +683,6 @@ def _plan_projection(
         ):
             if key in params:
                 return float(params[key])
-        flute = rec.get("flute_length_mm")
         return max(float(flute) if flute is not None else 25.4, depth)
     candidates: list[str] = []
     if math.isclose(dia, 1.0, abs_tol=0.15):
@@ -553,7 +710,6 @@ def _plan_projection(
     for key in candidates:
         if key in params:
             return float(params[key])
-    flute = rec.get("flute_length_mm")
     return max(float(flute) if flute is not None else 19.05, depth)
 
 
@@ -568,21 +724,25 @@ def infer_tool_stack(
     shape: str = "endmill",
     projection: float | None = None,
     holder: HolderKind | None = None,
+    gauge: float | None = None,
+    holder_radius: float | None = None,
 ) -> dict[str, Any]:
     """Build a tool stack from plan/shop tool records and section Z extents."""
     params = plan.get("parameters", {})
     ref = next((t.get("ref", "") for t in plan.get("tools", ()) if t.get("id") == tool_id), "")
     rec = shop.get("tools", {}).get(ref, {})
     lower_id = f"{tool_id} {ref}".lower()
+    desc = str(rec.get("description", "")).lower()
 
     if holder is None:
         if any(k in lower_id for k in ("slitting", "saw", "gear-cutter", "involute")):
             holder = HolderKind.ARBOR
-        elif "03-0060" in ref or "03-0074" in ref or (
+        elif ref in _WELDON_REFS or "03-0060" in ref or "03-0074" in ref or (
             "weldon_holder_gauge_mm" in params
             and math.isclose(dia, 12.7, abs_tol=0.1)
             and shape == "endmill"
             and "hss" not in lower_id
+            and "hss" not in desc
             and "drill" not in lower_id
         ):
             holder = HolderKind.WELDON
@@ -594,13 +754,13 @@ def infer_tool_stack(
     if projection is None:
         projection = _plan_projection(params, tool_id, ref, rec, dia, top, z_min, holder)
 
-    gauge = None
-    if holder is HolderKind.WELDON and "weldon_holder_gauge_mm" in params:
-        gauge = float(params["weldon_holder_gauge_mm"])
-    elif holder is HolderKind.R8 and "r8_collet_gauge_mm" in params:
-        gauge = float(params["r8_collet_gauge_mm"])
-    elif holder is HolderKind.CHUCK and "drill_chuck_gauge_mm" in params:
-        gauge = float(params["drill_chuck_gauge_mm"])
+    if gauge is None:
+        if holder is HolderKind.WELDON and "weldon_holder_gauge_mm" in params:
+            gauge = float(params["weldon_holder_gauge_mm"])
+        elif holder is HolderKind.R8 and "r8_collet_gauge_mm" in params:
+            gauge = float(params["r8_collet_gauge_mm"])
+        elif holder is HolderKind.CHUCK and "drill_chuck_gauge_mm" in params:
+            gauge = float(params["drill_chuck_gauge_mm"])
 
     weldon_nose_r = (
         float(params["weldon_holder_nose_od_mm"]) / 2
@@ -613,6 +773,7 @@ def infer_tool_stack(
         holder=holder,
         shape=shape,
         gauge=gauge,
+        holder_radius=holder_radius,
         weldon_nose_radius=weldon_nose_r,
     )
 
@@ -711,8 +872,11 @@ def append_fixtures(
     for job in job_iter:
         if not isinstance(job, Mapping):
             continue
-        for op in job.get("ops", ()):
-            op_to_job[op[0]] = job
+        if "ops" in job:
+            for op in job["ops"]:
+                op_to_job[op[0]] = job
+        elif "key" in job:
+            op_to_job[job["key"]] = job
 
     ovr_map = overrides or {}
     sup_map = supports or {}
@@ -811,6 +975,9 @@ def append_fixtures(
                 elif job is not None and job.get("ops"):
                     lz = lowest_z(line for _ok, _ol, lines in job["ops"] for line in lines)
                     z_min = lz if lz is not None else (prog_z_min if prog_z_min is not None else top)
+                elif job is not None and job.get("lines"):
+                    lz = lowest_z(job["lines"])
+                    z_min = lz if lz is not None else (prog_z_min if prog_z_min is not None else top)
                 else:
                     z_min = prog_z_min if prog_z_min is not None else top
                 tools.append(
@@ -824,6 +991,8 @@ def append_fixtures(
                         shape=shape,
                         projection=ovr.get("projections", {}).get(k),
                         holder=ovr.get("holders", {}).get(k),
+                        gauge=ovr.get("gauges", {}).get(k),
+                        holder_radius=ovr.get("holder_radii", {}).get(k),
                     )
                 )
 
@@ -841,12 +1010,9 @@ def append_fixtures(
             vh = su.get("vise_hold") if isinstance(su, dict) else None
             side_clearances = ovr.get("side_clearances")
             z_shifts = ovr.get("z_shifts")
-            if fixed and moving and (isinstance(vh, dict) or "parallel_height" in ovr):
-                par_h = (
-                    float(ovr["parallel_height"])
-                    if "parallel_height" in ovr
-                    else resolve_param(plan, vh["parallel_height_mm"], "vise_hold.parallel_height_mm")
-                )
+            vh_par_h = None if "parallel_height" in ovr else _vise_parallel_height(plan, vh)
+            if fixed and moving and ("parallel_height" in ovr or vh_par_h is not None):
+                par_h = float(ovr["parallel_height"]) if "parallel_height" in ovr else float(vh_par_h)
                 par_layout = ovr.get(
                     "parallels",
                     ParallelLayout.NONE if has_explicit_parallels else ParallelLayout.PAIR,

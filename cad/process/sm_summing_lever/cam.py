@@ -2334,6 +2334,7 @@ def context(
     def _table_fixture_solids(sign: float, boxes_src: list[dict[str, Any]]) -> list[dict[str, Any]]:
         under = -2 * top
         blk_h = p["block_height_mm"]
+        stud_past = p["clamp_stud_past_toe_min_mm"]
         y_c = -1.3 * IN * sign
         sols = [_cam_fixtures.table(under - blk_h)]
         for b in boxes_src:
@@ -2344,7 +2345,7 @@ def context(
                 sols.append(
                     _cam_fixtures.cylinder(
                         "E step clamp stud and nut",
-                        (CLAMP_TOE_IN_MM[0] + 2.25 * IN, y_c),
+                        (CLAMP_TOE_IN_MM[0] + stud_past, y_c),
                         _cam_fixtures.STUD_NUT_RADIUS_MM,
                         (None, CLAMP_TOP_MM),
                     )
@@ -2354,7 +2355,7 @@ def context(
                 sols.append(
                     _cam_fixtures.cylinder(
                         "far step clamp stud and nut",
-                        (-CLAMP_TOE_IN_MM[1] - 2.25 * IN, y_c),
+                        (-CLAMP_TOE_IN_MM[1] - stud_past, y_c),
                         _cam_fixtures.STUD_NUT_RADIUS_MM,
                         (None, CLAMP_TOP_MM),
                     )
@@ -2368,18 +2369,22 @@ def context(
         if any(k in prog_name for k in ("side-a", "floor-e", "floor-f")):
             ovr: dict[str, Any] = {"solids": sol_a}
             if "round" in prog_name:
-                # 1/4 in ball end mill (2.5 in OAL) set 1.75 in out on table setups.
-                ovr["projections"] = {0: p["quarter_mill_insert_projection_mm"]}
+                # 1/4 in ball end mill set ball_insert_projection_mm (1.25 in) out per plan;
+                # narrow R8 collet clears the straps horizontally (> 6.6 mm), so measure the
+                # wider spindle nose from the nose face (gauge=0.0 avoids double-counting on collar).
+                ovr["projections"] = {0: p["ball_insert_projection_mm"] + p["r8_collet_gauge_mm"]}
+                ovr["gauges"] = {0: 0.0}
             elif "slots" in prog_name or "floor-" in prog_name:
-                # 3/8 in end mill (4.0 in OAL, 1.75 in LOC) set 60 mm out to clear straps and studs at full depth.
-                ovr["projections"] = {0: 60.0}
+                # 3/8 in end mill set em_3_8_projection_mm (2.25 in) out per plan.
+                ovr["projections"] = {0: p["em_3_8_projection_mm"]}
             fixture_overrides[prog_name] = ovr
         elif "side-b" in prog_name:
             ovr = {"solids": sol_b}
             if "round" in prog_name:
-                ovr["projections"] = {0: p["quarter_mill_insert_projection_mm"]}
+                ovr["projections"] = {0: p["ball_insert_projection_mm"] + p["r8_collet_gauge_mm"]}
+                ovr["gauges"] = {0: 0.0}
             elif "ends" in prog_name:
-                ovr["projections"] = {0: 60.0}
+                ovr["projections"] = {0: p["em_3_8_projection_mm"]}
             fixture_overrides[prog_name] = ovr
     par_t = _cam_fixtures.PARALLEL_THICKNESS_MM
     par_x = (

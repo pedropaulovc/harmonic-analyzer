@@ -335,7 +335,9 @@ rough_overlap_mm = 3.175
 # middle to the column), its clamps' toes on the end bars in front of it
 # (studs in the front T-slot); between the files the clamps move to the
 # middle T-slot, toes on the cut far span; then the near span's file.
-span_split_mm = 40.64
+# Midpoint of finish_toe1_mm and finish_toe2_mm (1.46 in) keeps the 1.736 in
+# R8 spindle nose > 1.7 mm clear of both straps during the deep flange chamfer.
+span_split_mm = 37.084
 # Where each setup's G54 Y0 stands, back from the table's front edge (the
 # plate's ripped edge; the frame's middle): cam_nc holds every clamping's
 # reach inside the spindle's 13.92-187.92 mm there (#4238). The table's T-slots stand

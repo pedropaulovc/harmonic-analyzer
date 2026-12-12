@@ -2559,13 +2559,19 @@ def check_fixtures(
                     continue
                 gap = np.hypot(np.maximum(across, 0.0), np.maximum(along, 0.0))
                 side = float(solid.get("side_clearance", clearance))
-                if side <= 0.0:
-                    short = ~overlap & (across <= 0.0) & (along < clearance - _TOL_MM)
-                elif side == clearance:
+                top_cl = float(solid.get("top_clearance", clearance))
+                if side == clearance and top_cl == clearance:
                     short = ~overlap & (gap < clearance - _TOL_MM)
+                elif side <= 0.0 and top_cl <= 0.0:
+                    short = np.zeros_like(overlap)
+                elif side <= 0.0:
+                    short = ~overlap & (across <= 0.0) & (along < top_cl - _TOL_MM)
+                elif top_cl <= 0.0:
+                    short = ~overlap & (along <= 0.0) & (across < side - _TOL_MM)
                 else:
-                    scaled = np.hypot(np.maximum(across, 0.0) * (clearance / side), np.maximum(along, 0.0))
-                    short = ~overlap & (scaled < clearance - _TOL_MM)
+                    ax = np.maximum(across, 0.0) / side
+                    az = np.maximum(along, 0.0) / top_cl
+                    short = ~overlap & (np.hypot(ax, az) < 1.0 - _TOL_MM / max(side, top_cl))
                 if short.any():
                     k = int(np.argmin(np.where(short, gap, math.inf)))
                     key = (solid["name"], part)

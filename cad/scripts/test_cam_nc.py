@@ -2001,6 +2001,7 @@ def test_cam_fixtures_constants_match_shop_equipment():
     pm = inv["machines"]["pm-30mv"]
     weldon = inv["holders"]["end-mill-holder-r8-1-2"]
     er16 = inv["holders"]["er16-collet-chuck-r8"]
+    assert math.isclose(_cam_fixtures.SPINDLE_NOSE_RADIUS_MM, pm["spindle_nose_od_in"] * 25.4 / 2, abs_tol=1e-6)
     assert math.isclose(_cam_fixtures.QUILL_COLLAR_RADIUS_MM, pm["quill_collar_od_in"] * 25.4 / 2, abs_tol=1e-6)
     assert math.isclose(
         _cam_fixtures.QUILL_COLLAR_OVER_NOSE_MM, pm["quill_collar_underside_over_nose_in"] * 25.4, abs_tol=1e-6
@@ -2034,6 +2035,207 @@ def test_cam_fixtures_builders():
     assert "collar" in w_tool and w_tool["holder_radius"] == round(_cam_fixtures.WELDON_NOSE_RADIUS_MM, 3)
     sup = _cam_fixtures.parallel_support("p", (0.0, 50.0), (-3.175, 0.0), 10.0, 9.5)
     assert sup["min_contact_mm"] == round(_cam_fixtures.MIN_CONTACT_MM, 3)
+
+
+def test_setup_by_program_prefers_run_reads_steps_ranges_and_single_cnc():
+    """setup_by_program prefers explicit 'Run <name>' (and setup.programs/steps)
+    over passing prose mentions in earlier setups, resolves range expressions,
+    and falls back to a single CNC setup when program names sit in [[notes]]."""
+    import _cam_fixtures
+
+    # 1. Passing mention in Setup 1 ("Saw") vs "Run" in Setup 2 ("Mill", steps/instruction).
+    plan = {
+        "setups": [
+            {
+                "title": "Saw",
+                "vise_hold": "other",
+                "operations": [{"instruction": "Saw blank long enough for foo-01-width and foo-02-depth."}],
+            },
+            {
+                "title": "Width",
+                "vise_hold": {"vise": "vise-pm-6", "parallel_height_mm": 25.4},
+                "operations": [{"instruction": "Run foo-01-width (T1)."}],
+            },
+            {
+                "title": "Depth",
+                "vise_hold": {"vise": "vise-pm-6", "parallel_height_mm": 25.4},
+                "operations": [{"steps": [{"kind": "action", "text": "Run `foo-02-depth` (T1)."}]}],
+            },
+            {
+                "title": "Walls",
+                "vise_hold": {"vise": "vise-pm-6", "parallel_height_mm": 12.7},
+                "datum": "Programs foo-03-walls-a to -05-walls-c.",
+                "operations": [],
+            },
+        ]
+    }
+    names = ["foo-01-width", "foo-02-depth", "foo-03-walls-a", "foo-04-walls-b", "foo-05-walls-c"]
+    mapped = _cam_fixtures.setup_by_program(plan, names)
+    assert mapped["foo-01-width"]["title"] == "Width"
+    assert mapped["foo-02-depth"]["title"] == "Depth"
+    assert mapped["foo-03-walls-a"]["title"] == "Walls"
+    assert mapped["foo-04-walls-b"]["title"] == "Walls"
+    assert mapped["foo-05-walls-c"]["title"] == "Walls"
+
+    # 2. Single CNC setup fallback (e.g. family plans listing programs in [[notes]]).
+    single_cnc_plan = {
+        "setups": [
+            {"title": "CNC", "machine_ref": "pm-30mv", "vise_hold": {"vise": "vise-pm-6", "parallel_height_mm": 38.1}, "operations": []},
+            {"title": "Bench", "vise_hold": "other", "operations": []},
+        ]
+    }
+    mapped2 = _cam_fixtures.setup_by_program(single_cnc_plan, ["bar-01-a", "bar-02-b"])
+    assert mapped2["bar-01-a"]["title"] == "CNC"
+    assert mapped2["bar-02-b"]["title"] == "CNC"
+
+
+def test_append_fixtures_handles_list_valued_vise_hold_and_preserves_jaw_x_tol():
+    """List-valued vise_hold resolves uniform parallel_height_mm (and refuses
+    mixed heights without an override), and vise_solids_from_jaws preserves
+    keep-out jaw X placement tolerance."""
+    import _cam_fixtures
+    import _process_plans
+
+    shop = _process_plans.load_shop()
+    vise_rec = shop["workholding"]["vise-pm-6"]
+    # Keep-out jaws wider than nominal jaw_width_mm (e.g. ±PLACE_TOL_MM inflation).
+    wide_lo, wide_hi = -10.0, 170.0  # 180 mm > 158.6738 mm nominal
+    fixed = {"name": "fixed jaw", "x": [wide_lo, wide_hi], "y": [0.0, 25.0], "z_top": 10.0}
+    moving = {"name": "moving jaw", "x": [wide_lo, wide_hi], "y": [-50.0, -25.0], "z_top": 10.0}
+    solids = _cam_fixtures.vise_solids_from_jaws(fixed, moving, vise_rec, 12.7)
+    fj = next(s for s in solids if s["name"] == "the fixed jaw")
+    assert fj["x"] == (wide_lo, wide_hi)
+
+    # List-valued vise_hold with uniform parallel_height_mm emits vise bed + parallels.
+    plan = {
+        "parameters": {"par_h": 12.7},
+        "tools": [{"id": "em", "ref": "endmill-carbide-3fl-1-4"}],
+        "setups": [
+            {
+                "title": "Dual hold",
+                "vise_hold": [
+                    {"vise": "vise-pm-6", "parallel_height_mm": "{{process.par_h}}"},
+                    {"vise": "vise-pm-6", "parallel_height_mm": "{{process.par_h}}"},
+                ],
+                "operations": [{"instruction": "Run p-01-cut."}],
+            }
+        ],
+    }
+    expect: list[list] = [
+        ["p-01-cut", "keep_out", {"boxes": [fixed, moving]}],
+    ]
+    _cam_fixtures.append_fixtures(
+        expect,
+        programs=[("p-01-cut", ("op1",))],
+        plan=plan,
+        shop=shop,
+        numbers={"em": 1},
+    )
+    fix = next(kw for prog, chk, kw in expect if prog == "p-01-cut" and chk == "fixtures")
+    names = {s["name"] for s in fix["solids"]}
+    assert {"the fixed jaw", "the moving jaw", "the vise bed", "the fixed-jaw parallel", "the moving-jaw parallel"} <= names
+
+    # Varying parallel_height_mm in list-valued vise_hold refuses silently dropping the vise.
+    plan["setups"][0]["vise_hold"][1]["parallel_height_mm"] = 25.4
+    with pytest.raises(ValueError, match="varying parallel_height_mm"):
+        _cam_fixtures.append_fixtures(
+            [["p-01-cut", "keep_out", {"boxes": [fixed, moving]}]],
+            programs=[("p-01-cut", ("op1",))],
+            plan=plan,
+            shop=shop,
+            numbers={"em": 1},
+        )
+
+
+def test_infer_tool_stack_matches_haas_weldon_refs_and_isolates_non_endmills():
+    """Haas 03-0074 (endmill-ferrous-1-2-var-5fl-long) and 03-0060 (4fl) select
+    HolderKind.WELDON and their distinct projections without needing weldon_holder_gauge_mm;
+    chamfer, ball, and reamer tools never fall through to end-mill projection keys."""
+    import _cam_fixtures
+    import _process_plans
+
+    shop = _process_plans.load_shop()
+    plan = {
+        "parameters": {
+            "half_mill_projection_mm": 36.32,
+            "half_mill_long_projection_mm": 57.66,
+            "quarter_mill_projection_mm": 44.45,
+            "em_projection_mm": 50.0,
+        },
+        "tools": [
+            {"id": "em-half", "ref": "endmill-ferrous-1-2-var-4fl"},
+            {"id": "em-half-long", "ref": "endmill-ferrous-1-2-var-5fl-long"},
+            {"id": "reamer-251", "ref": "reamer-0251"},
+            {"id": "ball-quarter", "ref": "ball-endmill-carbide-2fl-1-4"},
+            {"id": "chamfer", "ref": "chamfer-mill-90-1-2"},
+        ],
+    }
+    short_w = _cam_fixtures.infer_tool_stack(plan, shop, "em-half", 12.7, top=0.0, z_min=-10.0)
+    long_w = _cam_fixtures.infer_tool_stack(plan, shop, "em-half-long", 12.7, top=0.0, z_min=-10.0)
+    assert short_w["holder_radius"] == round(_cam_fixtures.WELDON_NOSE_RADIUS_MM, 3)
+    assert short_w["reach"] == pytest.approx(36.32)
+    assert long_w["holder_radius"] == round(_cam_fixtures.WELDON_NOSE_RADIUS_MM, 3)
+    assert long_w["reach"] == pytest.approx(57.66)
+
+    # Reamer / ball / chamfer without their own projection parameter must NOT inherit
+    # quarter_mill_projection_mm (44.45) or half_mill_projection_mm (36.32) or em_projection_mm (50.0).
+    ream = _cam_fixtures.infer_tool_stack(plan, shop, "reamer-251", 6.3754, top=0.0, z_min=-5.0)
+    ball = _cam_fixtures.infer_tool_stack(plan, shop, "ball-quarter", 6.35, top=0.0, z_min=-5.0)
+    cham = _cam_fixtures.infer_tool_stack(plan, shop, "chamfer", 12.7, top=0.0, z_min=-2.0)
+    assert ream["reach"] != pytest.approx(44.45) and ream["reach"] != pytest.approx(50.0)
+    assert ball["reach"] != pytest.approx(44.45) and ball["reach"] != pytest.approx(50.0)
+    assert cham["reach"] != pytest.approx(36.32) and cham["reach"] != pytest.approx(50.0)
+
+    # gauge=0.0 avoids double-counting r8_collet_gauge_mm on the quill collar.
+    nose_stack = _cam_fixtures.infer_tool_stack(
+        {"parameters": {"r8_collet_gauge_mm": 6.3}, "tools": []},
+        shop,
+        "chamfer",
+        6.35,
+        top=0.0,
+        z_min=-2.0,
+        projection=31.75 + 6.3,
+        holder=_cam_fixtures.HolderKind.R8,
+        gauge=0.0,
+    )
+    assert nose_stack["collar"][1] == pytest.approx(
+        round(31.75 + 6.3 + _cam_fixtures.QUILL_COLLAR_OVER_NOSE_MM, 3)
+    )
+
+
+def test_fixtures_top_clearance_keeps_side_floor_and_catches_overlap(tmp_path):
+    """Per-solid ``top_clearance`` relaxes only vertical clearance above a solid
+    while keeping full horizontal ``clearance`` beside it and catching overlap."""
+    solid = {**_CLAMP, "top_clearance": 0.4}
+    slim = {**_TOOL, "holder_radius": 3.175}
+    # Overlap still fails (_CLAMP spans Z 10..30).
+    assert [
+        f.check
+        for f in _gcode.check_fixtures(
+            _program(tmp_path, "G0 Z50\nG0 X25 Y0\nG1 Z15 F100\nG1 Z50\n"), [slim], [solid], clearance=1.0
+        )
+    ] == ["fixture"]
+    # 0.5 mm vertically above _CLAMP (Z30.5) passes >= 0.4 mm top_clearance.
+    assert (
+        _gcode.check_fixtures(
+            _program(tmp_path, "G0 Z50\nG0 X25 Y0\nG1 Z30.5 F100\nG1 Z50\n"), [slim], [solid], clearance=1.0
+        )
+        == []
+    )
+    # 0.3 mm vertically above _CLAMP (Z30.3) fails the 0.4 mm top_clearance floor.
+    assert [
+        f.check
+        for f in _gcode.check_fixtures(
+            _program(tmp_path, "G0 Z50\nG0 X25 Y0\nG1 Z30.3 F100\nG1 Z50\n"), [slim], [solid], clearance=1.0
+        )
+    ] == ["fixture_clearance"]
+    # 0.5 mm horizontally beside _CLAMP still fails the 1.0 mm horizontal floor.
+    assert [
+        f.check
+        for f in _gcode.check_fixtures(
+            _program(tmp_path, "G0 Z50\nG0 X16.325 Y0\nG1 Z15 F100\nG1 Z50\n"), [slim], [solid], clearance=1.0
+        )
+    ] == ["fixture_clearance"]
 
 
 @pytest.mark.parametrize("stem", _cam_programs.CAM_STEMS)

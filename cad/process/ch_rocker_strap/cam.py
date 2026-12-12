@@ -952,8 +952,62 @@ def context(
         "the sub-plate fence", (plate_x0, plate_x0 + plate_l), (0.0, fence_w), (0.0, p["fence_height_mm"])
     )
     end_stop = _cam_fixtures.box(
-        "the sub-plate end stop", (plate_x0, 0.0), (fence_w - plate_w, 0.0), (0.0, p["fence_height_mm"])
+        "the sub-plate end stop", (plate_x0, 0.0), (fence_w - plate_w, 0.0), (0.0, p["end_stop_height_mm"])
     )
+    # Facing passes intentionally sweep over the sub-plate's low fence, end stop,
+    # and 4 Pitbull 26000 edge clamps at the designed strap thickness clearance
+    # (0.483 mm over fence/stop and 0.584 mm over clamps on 04-face-2-finish,
+    # guarded by lines 335-339); top_clearance preserves overlap detection while
+    # holding the vertical floor to each fixture's designed clearance.
+    face_fence_cl = max(0.1, round(thick - p["fence_height_mm"] - 0.05, 3))
+    face_stop_cl = max(0.1, round(thick - p["end_stop_height_mm"] - 0.05, 3))
+    face_clamp_cl = max(0.1, round(thick - p["clamp_height_mm"] - 0.05, 3))
+    face_fence_solid = _cam_fixtures.box(
+        "the sub-plate fence",
+        (plate_x0, plate_x0 + plate_l),
+        (0.0, fence_w),
+        (0.0, p["fence_height_mm"]),
+        top_clearance=face_fence_cl,
+    )
+    face_end_stop = _cam_fixtures.box(
+        "the sub-plate end stop",
+        (plate_x0, 0.0),
+        (fence_w - plate_w, 0.0),
+        (0.0, p["end_stop_height_mm"]),
+        top_clearance=face_stop_cl,
+    )
+    edge_clamps = [
+        _cam_fixtures.box(
+            f"edge clamp {k}",
+            (p[f"clamp_{k}_x_mm"] - half_pocket, p[f"clamp_{k}_x_mm"] + half_pocket),
+            (p["clamp_pocket_back_wall_y_mm"], -bw),
+            (0.0, p["clamp_height_mm"]),
+            top_clearance=face_clamp_cl,
+        )
+        for k in range(1, 5)
+    ]
+    # Outline (06-outline): edge clamps are removed; include the notched fence
+    # segments, notch floors/walls, end stop, and hub bushing. The through pass
+    # runs at Z = through (0.115 mm) over the notch floor (Z = 0.0), guarded by
+    # the feeler-gauge length check; the top arc passes inside the fence notches
+    # (0.029 mm from the fence face, 0.826 mm from the notch back wall), so
+    # side_clearance reflects each notch feature's designed clearance while
+    # preserving zero-overlap detection for cutter, holder, and collar.
+    outline_fixture_solids = [
+        _cam_fixtures.box(
+            b["name"],
+            tuple(b["x"]),
+            tuple(b["y"]),
+            (None, b["z_top"]),
+            side_clearance=(
+                0.0 if b["name"] == "fence"
+                else 0.8 if b["name"] == "notch wall"
+                else None
+            ),
+            top_clearance=round(through - 0.015, 3) if b["name"] == "notch floor" else None,
+        )
+        for b in fixtures
+    ]
     bushing_solid = _cam_fixtures.cylinder(
         bushing["name"],
         bushing["centre"],
@@ -984,11 +1038,11 @@ def context(
         "numbers": numbers,
         "fixtures": {
             "face_tools": [face_tool],
-            "face_solids": vise_sol,
+            "face_solids": vise_sol + [face_fence_solid, face_end_stop] + edge_clamps,
             "hub_tools": hub_tools,
-            "hub_solids": vise_sol + [fence_solid, end_stop],
+            "hub_solids": vise_sol + [fence_solid, end_stop] + edge_clamps,
             "outline_tools": [ol_tool],
-            "outline_solids": vise_sol + [bushing_solid],
+            "outline_solids": vise_sol + [end_stop, bushing_solid] + outline_fixture_solids,
             "supports": {
                 "ch-rocker-strap-01-face-1-rough": [
                     _cam_fixtures.parallel_support("sub-plate seat after face 1 rough", (0.0, bl), (-bw, 0.0), b_max, z1, along=0),

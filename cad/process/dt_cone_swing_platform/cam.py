@@ -1974,8 +1974,12 @@ def context(
             )
         for wx in walls:
             cx = wx + BLOCK_MM[1] / 2 + dx
-            sols += _cam_fixtures.step_clamp(1, IN, dy, -1.0, cx, z_plate, CLAMP_MM[2])
-            sols += _cam_fixtures.step_clamp(1, IN, plate_wid + dy, 1.0, cx, z_plate, CLAMP_MM[2])
+            sols += _cam_fixtures.step_clamp(
+                1, IN, dy, -1.0, cx, z_plate, CLAMP_MM[2], toe_on=CLAMP_NOSE_MM
+            )
+            sols += _cam_fixtures.step_clamp(
+                1, IN, plate_wid + dy, 1.0, cx, z_plate, CLAMP_MM[2], toe_on=CLAMP_NOSE_MM
+            )
         for ci in extra_circles:
             sols.append(_cam_fixtures.cylinder(ci["name"], ci["centre"], ci["radius"], (None, ci["z_top"])))
         return sols
@@ -1995,6 +1999,22 @@ def context(
             },
             "dt-cone-swing-platform-04-plate-holes": {
                 "solids": plate_fixture_solids(0.0, 0.0, 0.0),
+                # Section 0 (#1 centre drill in 1/2 in JT33 drill chuck, ~2 in OD / 25.4 mm radius);
+                # Section 1 (Letter L jobber drill, 74.61 mm flute length in shop — cannot chuck shorter than flutes).
+                "tools": [
+                    _cam_fixtures.tool_stack(
+                        CENTRE_DRILL["body_mm"] / 2,
+                        20.0,
+                        holder=_cam_fixtures.HolderKind.CHUCK,
+                        holder_radius=IN,
+                    ),
+                    _cam_fixtures.tool_stack(
+                        _shop_tool(plan, shop, "drill-l")["diameter_mm"] / 2,
+                        float(_shop_tool(plan, shop, "drill-l")["flute_length_mm"]),
+                        holder=_cam_fixtures.HolderKind.CHUCK,
+                        holder_radius=IN,
+                    ),
+                ],
             },
             "dt-cone-swing-platform-05-seat-drills": {
                 "solids": plate_fixture_solids(-pl_x, -pl_y, 0.0),

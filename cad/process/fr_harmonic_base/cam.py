@@ -1339,17 +1339,14 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
 
     import _cam_fixtures
 
-    # Workholding solids for all 16 cutting programs:
-    # - 01-plate: 5x 1-2-3 blocks (2 in up) under the plate interior + table.
-    # - 02-wall, 03-long-rib, 04-cross-rib: 1-2-3 blocks (2 in up) inset behind the cut edge + table.
-    # - 05-end-bar: 3x 1-2-3 blocks flat (1 in up) inset behind the inner face + table.
-    # - 06-under-rough, 14-under-finish: 5x 1-2-3 blocks (3 in up) under the deck + table.
-    # - 07-marks..12-holes-b, 16..19-socket: welded frame on 1-2-3 blocks on table (-table_z_mm / -table_z_finished_mm).
-    # - 15-cross: two 4 in angle plates + 1x2 uprights outside +-cross_out + C-clamps + table.
+    # Workholding solids for all 22 cutting programs (table + blocks + step clamps):
+    # LMS 1268 clamps stand under CLAMP_RISE_MM (1.5 in) above their seat; model
+    # stud/nut tops at CLAMP_TOP_MM = 1.25 in so CLAMP_RISE_MM rapids clear honestly.
+    clamp_top = 1.25 * IN
     bh2 = p["block_height_mm"]
     bh1 = p["bar_block_height_mm"]
     bh3 = p["deck_block_mm"]
-    plate_solids = [
+    plate_base_solids = [
         _cam_fixtures.table(-(plate_t + bh2)),
         *(
             _cam_fixtures.box(
@@ -1370,9 +1367,21 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             for k, cx in enumerate((-p["plate_far_block_x_mm"], p["plate_far_block_x_mm"]), 1)
         ),
     ]
-    def _strip_blocks(centers: tuple[float, ...], thick: float, width: float) -> list[dict[str, Any]]:
+    # Setup 2: two step clamps from studs beyond the plate ends; 01-plate over
+    # the back blocks (middle T-slot), 02-plate-ends over the front blocks (front T-slot).
+    plate_half_x = by_key["plate"]["stock"][0][1]
+    plate_01_solids = plate_base_solids + [
+        *_cam_fixtures.step_clamp(0, IN, -plate_half_x, -1.0, -(p["plate_block_near_mm"] + 0.5 * IN), 0.0, clamp_top),
+        *_cam_fixtures.step_clamp(0, IN, plate_half_x, 1.0, -(p["plate_block_near_mm"] + 0.5 * IN), 0.0, clamp_top),
+    ]
+    plate_02_solids = plate_base_solids + [
+        *_cam_fixtures.step_clamp(0, IN, -plate_half_x, -1.0, -(p["plate_block_front_mm"] + 1.5 * IN), 0.0, clamp_top),
+        *_cam_fixtures.step_clamp(0, IN, plate_half_x, 1.0, -(p["plate_block_front_mm"] + 1.5 * IN), 0.0, clamp_top),
+    ]
+
+    def _strip_solids(centers: tuple[float, ...], thick: float, width: float, toe_on: float = _cam_fixtures.TOE_ON_MM) -> list[dict[str, Any]]:
         y_front = -(width - p["strip_block_back_mm"])
-        return [
+        sols = [
             _cam_fixtures.table(-(thick + bh2)),
             *(
                 _cam_fixtures.box(
@@ -1384,18 +1393,23 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                 for k, cx in enumerate(centers, 1)
             ),
         ]
+        # Setups 3-4: one step clamp from the back T-slot (+Y) over each block.
+        for cx in centers:
+            sols += _cam_fixtures.step_clamp(1, IN, 0.0, 1.0, cx, 0.0, clamp_top, toe_on=toe_on)
+        return sols
 
-    wall_solids = _strip_blocks((0.0, -p["strip_block_x_mm"], p["strip_block_x_mm"]), plate_t, by_key["wall"]["stock"][1][1] - by_key["wall"]["stock"][1][0])
-    long_rib_solids = _strip_blocks(
+    wall_solids = _strip_solids((0.0, -p["strip_block_x_mm"], p["strip_block_x_mm"]), plate_t, by_key["wall"]["stock"][1][1] - by_key["wall"]["stock"][1][0])
+    long_rib_solids = _strip_solids(
         (-p["long_rib_block_x_mm"], -p["long_rib_inner_block_x_mm"], p["long_rib_inner_block_x_mm"], p["long_rib_block_x_mm"]),
         by_key["long_rib"]["stock"][2][1] - by_key["long_rib"]["stock"][2][0],
         by_key["long_rib"]["stock"][1][1] - by_key["long_rib"]["stock"][1][0],
     )
-    cross_rib_solids = _strip_blocks(
+    cross_rib_solids = _strip_solids(
         (-p["cross_rib_block_x_mm"], p["cross_rib_block_x_mm"]),
         by_key["cross_rib"]["stock"][2][1] - by_key["cross_rib"]["stock"][2][0],
         by_key["cross_rib"]["stock"][1][1] - by_key["cross_rib"]["stock"][1][0],
     )
+    end_bar_centers = (0.0, -p["bar_block_x_mm"], p["bar_block_x_mm"])
     end_bar_solids = [
         _cam_fixtures.table(-(bar_t + bh1)),
         *(
@@ -1405,12 +1419,43 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                 (-2 * IN, 0.0),
                 (-(bar_t + bh1), -bar_t),
             )
-            for k, cx in enumerate((0.0, -p["bar_block_x_mm"], p["bar_block_x_mm"]), 1)
+            for k, cx in enumerate(end_bar_centers, 1)
+        ),
+        *(
+            s
+            for cx in end_bar_centers
+            # Back T-slot sits 1.25 in behind the 2.50 in bar centred over the middle T-slot.
+            for s in _cam_fixtures.step_clamp(1, 1.25 * IN, 0.0, 1.0, cx, 0.0, clamp_top, toe_on=p["bar_toe_mm"])
         ),
     ]
-    # Deck-down (06, 14): 5x 1-2-3 blocks (3 in up) under the deck at -deck_top.
+    # Frame band clamps: two step clamps from studs beyond the welded frame ends
+    # (±frame_half_x), toes at X = ±toe_x_mm and Y = toe_y.
+    frame_half_x = p["welded_x_mm"] / 2
+    frame_toe_on = frame_half_x - p["toe_x_mm"]
+
+    def _frame_band_clamps(
+        toe_y: float,
+        seat: float,
+        dx: float = 0.0,
+        dy: float = 0.0,
+        *,
+        stud_out: float = IN,
+        strap_top_clearance: float | None = None,
+    ) -> list[dict[str, Any]]:
+        sols = [
+            *_cam_fixtures.step_clamp(0, stud_out, -frame_half_x + dx, -1.0, toe_y + dy, seat, clamp_top, toe_on=frame_toe_on),
+            *_cam_fixtures.step_clamp(0, stud_out, frame_half_x + dx, 1.0, toe_y + dy, seat, clamp_top, toe_on=frame_toe_on),
+        ]
+        if strap_top_clearance is not None:
+            for s in sols:
+                if "strap" in s["name"]:
+                    s["top_clearance"] = round(strap_top_clearance, 3)
+        return sols
+
+    # Deck-down (07, 08, 18, 19): 5x 1-2-3 blocks (3 in up) under the deck at -deck_top
+    # plus the two end-bar step clamps (front T-slot for far, middle T-slot for near).
     deck_under_z = -deck_top
-    under_solids = [
+    under_base_solids = [
         _cam_fixtures.table(deck_under_z - bh3),
         *(
             _cam_fixtures.box(
@@ -1431,9 +1476,67 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             for k, cx in enumerate((-5 * IN, 5 * IN), 1)
         ),
     ]
-    top_rough_solids = [_cam_fixtures.table(-p["table_z_mm"])]
-    top_finish_solids = [_cam_fixtures.table(-p["table_z_mm"])]
-    socket_solids = [_cam_fixtures.table(-p["table_z_finished_mm"])]
+    under_rough_far_solids = under_base_solids + _frame_band_clamps(p["under_toe1_mm"], by_key["under_rough"]["stock"][2][1])
+    under_rough_near_solids = under_base_solids + _frame_band_clamps(p["under_toe2_mm"], by_key["under_rough"]["stock"][2][1])
+    under_finish_far_solids = under_base_solids + _frame_band_clamps(p["under_toe1_mm"], by_key["under_finish"]["stock"][2][1])
+    under_finish_near_solids = under_base_solids + _frame_band_clamps(p["under_toe2_mm"], by_key["under_finish"]["stock"][2][1])
+
+    # Deck-up (09..16, 21..24): 5x 1-2-3 blocks flat (1 in up) under the frame + table.
+    # Outer block faces sit clamp_block_out_mm inside the end bars' finished ends (±flange[0]).
+    def _deck_up_base(table_z: float, dx: float = 0.0, dy: float = 0.0) -> list[dict[str, Any]]:
+        blk_out = flange[0] - p["clamp_block_out_mm"]
+        return [
+            _cam_fixtures.table(-table_z),
+            _cam_fixtures.box("west front block", (-blk_out + dx, -blk_out + 2 * IN + dx), (-p["bar_block_front_mm"] + dy, -p["bar_block_front_mm"] + 3 * IN + dy), (-table_z, 0.0)),
+            _cam_fixtures.box("west rear block", (-blk_out + dx, -blk_out + 2 * IN + dx), (5.4 * IN - 3 * IN + dy, 5.4 * IN + dy), (-table_z, 0.0), side_clearance=p["block_clear_mm"]),
+            _cam_fixtures.box("east front block", (blk_out - 2 * IN + dx, blk_out + dx), (-p["bar_block_front_mm"] + dy, -p["bar_block_front_mm"] + 3 * IN + dy), (-table_z, 0.0)),
+            _cam_fixtures.box("east rear block", (blk_out - 2 * IN + dx, blk_out + dx), (5.4 * IN - 3 * IN + dy, 5.4 * IN + dy), (-table_z, 0.0), side_clearance=p["block_clear_mm"]),
+            _cam_fixtures.box("far wall middle block", (-1.5 * IN + dx, 1.5 * IN + dx), (flange[1] - 0.1 * IN - 2 * IN + dy, flange[1] - 0.1 * IN + dy), (-table_z, 0.0)),
+        ]
+
+    # Top rough/finish band clamps use 6 in LMS 1268 straps (stud cross_strap_out_mm = 2.25 in
+    # past the frame end) so the spindle nose clears the studs horizontally at the flange outline.
+    # 10-top-rough-far seats on the as-welded end bars (bar_top = 49.28 mm, spindle nose clears
+    # the 19.05 mm strap by 0.20 mm at Z = -1.27 mm); 11-top-rough-near and 12-top-finish-far
+    # seat on the roughed land (land + ff = 48.26 mm, 1.22 mm clear); 13-top-finish-near seats
+    # on the finished land (47.75 mm, 1.73 mm clear).
+    top_rough_base = _deck_up_base(p["table_z_mm"])
+    top_stud_out = p["cross_strap_out_mm"]
+    top_rough_far_solids = top_rough_base + _frame_band_clamps(
+        p["rough_toe1_mm"], bar_top, stud_out=top_stud_out, strap_top_clearance=0.15
+    )
+    top_rough_near_solids = top_rough_base + _frame_band_clamps(
+        p["rough_toe2_mm"], land + ff, stud_out=top_stud_out
+    )
+    top_finish_far_solids = top_rough_base + _frame_band_clamps(
+        p["finish_toe1_mm"], land + ff, stud_out=top_stud_out
+    )
+    top_finish_near_solids = top_rough_base + _frame_band_clamps(
+        p["finish_toe2_mm"], land, stud_out=top_stud_out
+    )
+    # Narrow 19 mm R8 collet clears the band-clamp straps horizontally (> 9.9 mm),
+    # so measure the spindle nose from its bottom face (gauge=0.0 avoids double-counting collar).
+    # On 12/13 section 1 (chamfer at Z = 10.68 mm), the R8 steel spindle nose
+    # (1.736 in OD, SPINDLE_NOSE_RADIUS_MM) passes beside the clamp straps at Y = span_split_mm,
+    # while the 4.24 in quill collar sits 25.41 mm higher, > 8 mm above the stud/nut tops.
+    top_em_nose = {
+        "projections": {0: p["em_projection_mm"] + p["r8_collet_gauge_mm"]},
+        "gauges": {0: 0.0},
+    }
+    top_finish_nose = {
+        "projections": {
+            0: p["em_projection_mm"] + p["r8_collet_gauge_mm"],
+            1: p["chamfer_projection_mm"] + p["r8_collet_gauge_mm"],
+        },
+        "gauges": {0: 0.0, 1: 0.0},
+        "holder_radii": {1: _cam_fixtures.SPINDLE_NOSE_RADIUS_MM},
+    }
+    socket_toe_y = p["tslot_front_mm"] - p["socket_y0_table_mm"]
+    socket_solids_by_tag = {
+        tag: _deck_up_base(p["table_z_finished_mm"], -socket_xy[tag][0], -socket_xy[tag][1])
+        + _frame_band_clamps(socket_toe_y, land, -socket_xy[tag][0], -socket_xy[tag][1], stud_out=top_stud_out)
+        for tag in SOCKET_TAGS
+    }
     cross_solids = [
         _cam_fixtures.table(-p["cross_work_mm"]),
         _cam_fixtures.box("west angle plate", (-cross_out - 4 * IN, -cross_out), (-IN, 3 * IN), (-p["cross_work_mm"], 0.0)),
@@ -1444,32 +1547,32 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         _cam_fixtures.box("east C-clamp", (cross_clamp - 0.5 * IN, cross_out + 2 * IN), (-2 * IN, 2 * IN), (-p["cross_work_mm"], -1.25 * IN)),
     ]
     hb_overrides: dict[str, dict[str, Any]] = {
-        "fr-harmonic-base-01-plate": {"solids": plate_solids},
-        "fr-harmonic-base-02-plate-ends": {"solids": plate_solids},
+        "fr-harmonic-base-01-plate": {"solids": plate_01_solids},
+        "fr-harmonic-base-02-plate-ends": {"solids": plate_02_solids},
         "fr-harmonic-base-03-wall": {"solids": wall_solids},
         "fr-harmonic-base-04-long-rib": {"solids": long_rib_solids},
         "fr-harmonic-base-05-cross-rib": {"solids": cross_rib_solids},
         "fr-harmonic-base-06-end-bar": {"solids": end_bar_solids},
-        "fr-harmonic-base-07-under-rough-far": {"solids": under_solids},
-        "fr-harmonic-base-08-under-rough-near": {"solids": under_solids},
-        "fr-harmonic-base-09-marks": {"solids": top_rough_solids},
-        "fr-harmonic-base-10-top-rough-far": {"solids": top_rough_solids},
-        "fr-harmonic-base-11-top-rough-near": {"solids": top_rough_solids},
-        "fr-harmonic-base-12-top-finish-far": {"solids": top_finish_solids},
-        "fr-harmonic-base-13-top-finish-near": {"solids": top_finish_solids},
-        "fr-harmonic-base-14-holes-a": {"solids": top_finish_solids},
-        "fr-harmonic-base-16-holes-b": {"solids": top_finish_solids},
-        "fr-harmonic-base-18-under-finish-far": {"solids": under_solids},
-        "fr-harmonic-base-19-under-finish-near": {"solids": under_solids},
+        "fr-harmonic-base-07-under-rough-far": {"solids": under_rough_far_solids},
+        "fr-harmonic-base-08-under-rough-near": {"solids": under_rough_near_solids},
+        "fr-harmonic-base-09-marks": {"solids": top_rough_far_solids},
+        "fr-harmonic-base-10-top-rough-far": {"solids": top_rough_far_solids, **top_em_nose},
+        "fr-harmonic-base-11-top-rough-near": {"solids": top_rough_near_solids, **top_em_nose},
+        "fr-harmonic-base-12-top-finish-far": {"solids": top_finish_far_solids, **top_finish_nose},
+        "fr-harmonic-base-13-top-finish-near": {"solids": top_finish_near_solids, **top_finish_nose},
+        "fr-harmonic-base-14-holes-a": {"solids": top_finish_near_solids},
+        "fr-harmonic-base-16-holes-b": {"solids": top_finish_near_solids},
+        "fr-harmonic-base-18-under-finish-far": {"solids": under_finish_far_solids},
+        "fr-harmonic-base-19-under-finish-near": {"solids": under_finish_near_solids},
         "fr-harmonic-base-20-cross": {
             "solids": cross_solids,
-            "holders": {0: _cam_fixtures.HolderKind.ER16, 1: _cam_fixtures.HolderKind.ER16, 2: _cam_fixtures.HolderKind.ER16},
-            "projections": {0: p["spotface_projection_mm"], 1: p["cross_tip_mm"] + 5.0, 2: p["cross_tip_mm"] + 5.0},
+            "holders": {0: _cam_fixtures.HolderKind.R8, 1: _cam_fixtures.HolderKind.ER16, 2: _cam_fixtures.HolderKind.ER16},
+            "projections": {0: p["spotface_projection_mm"], 1: p["stub_out_mm"], 2: p["drill_21_out_mm"]},
         },
-        "fr-harmonic-base-21-socket-a2": {"solids": socket_solids},
-        "fr-harmonic-base-22-socket-a4": {"solids": socket_solids},
-        "fr-harmonic-base-23-socket-a1": {"solids": socket_solids},
-        "fr-harmonic-base-24-socket-a3": {"solids": socket_solids},
+        "fr-harmonic-base-21-socket-a2": {"solids": socket_solids_by_tag["A2"]},
+        "fr-harmonic-base-22-socket-a4": {"solids": socket_solids_by_tag["A4"]},
+        "fr-harmonic-base-23-socket-a1": {"solids": socket_solids_by_tag["A1"]},
+        "fr-harmonic-base-24-socket-a3": {"solids": socket_solids_by_tag["A3"]},
     }
     _cam_fixtures.append_fixtures(
         expect,
@@ -1477,6 +1580,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         plan=plan,
         shop=shop,
         numbers=numbers,
+        jobs=jobs,
         overrides=hb_overrides,
     )
 
