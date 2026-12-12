@@ -162,14 +162,19 @@ dia_in = [0.3740, 0.3742]
 
 # The .3760 over reamer cad/scripts/_fit_ream_slide.py records as owned
 # (REAM_SLIDE: "cut by the owned over reamer (.2510, .3135, .3760)"); its
-# sizing data is cad/process/shop/ tools.reamer-0376. The archived
-# inventory named the LMS 3066 over/under set only as a #1413 trial identity,
-# so no make or SKU is asserted here.
+# sizing data is cad/process/shop/ tools.reamer-0376. Owner 2026-12-12: the
+# single .3760 reamer once recorded here is missing; the .376 member of the
+# Shars 404-7303 set (case photo research/shop-evidence/2026-12-03, .376 slot
+# populated) is the shop's .3760 reamer, and the adjustable set
+# (tools.reamers-adjustable-lms-5948) is on hand.
 [tools.reamer-0376]
-name = ".3760 in over reamer (3/8 in, REAM_SLIDE)"
+name = ".3760 in (3/8 over) HSS chucking reamer, member of the Shars 404-7303 set"
 kind = "reamer"
+make = "Shars"
+sku = "404-7303"
 status = "on_hand"
-note = "MHA-CH-06-TL-21 carrier A1, B1, A2, B2 .3760-.3770 REAM THRU (oblique carrier retired 2026-11-17; owner ruling 2026-11-13: checked .376 GO / .377 NO-GO with pin gauges; gauges.pin-gauges is on hand, 3 Class ZZ sets from Shars/Haas orders, owner ruling 2026-12-11, #3079)"
+note = "On hand since 2026-12-03 as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite); the separately recorded single .3760 reamer is missing (owner 2026-12-12). Confirmed present in the 2026-12-03 case photo (.376 slot): mike before first cut. REAM_SLIDE .3760-.3770 bores (dt_cone_gear, dt_crank_drive_gear, dt_cylinder_gear plans)."
+cite = ["Owner (Pedro) 2026-12-12: \"remove single reamer it is missing; adjustable reamers are in place\"", "Owner (Pedro) 2026-12-03 photo research/shop-evidence/2026-12-03/shars-404-7303-reamer-set.jpg: Shars 404-7303 case with the .376 slot populated"]
 
 # Plug taps the carrier plan names besides the 8-32 (tools.taps-unc-hand).
 [tools.jig-tap-4-40-plug]
