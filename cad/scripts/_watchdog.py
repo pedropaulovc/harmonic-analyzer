@@ -259,9 +259,16 @@ def deadline(
             # The timer's exit normally ends the process inside this wait. If
             # its abort record stalls, exit from here instead. Only a stubbed
             # exit (the offline gate) gets past both, and even then the caller
-            # must not carry on as if the gate had passed.
-            if not exited.wait(_FIRED_EXIT_GRACE_S):
-                _exit_once()
+            # must not carry on as if the gate had passed. Catch any late
+            # KeyboardInterrupt emitted by conftest._refuse_watchdog_exit in
+            # the window between _exit_once() releasing lock and setting
+            # in_block = False so it never escapes finally (#3182).
+            try:
+                if not exited.wait(_FIRED_EXIT_GRACE_S):
+                    _exit_once()
+            except KeyboardInterrupt:
+                if not exited.wait(_FIRED_EXIT_GRACE_S):
+                    _exit_once()
             raise SystemExit(code)
 
 

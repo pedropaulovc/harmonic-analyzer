@@ -4253,6 +4253,8 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             str((REPO_ROOT / "farm_build.py").resolve()),
             # test_cam_ci_watcher imports the watcher from tools/.
             str((REPO_ROOT / "tools" / "cam_ci_watcher.py").resolve()),
+            # test_cam_ci dynamically imports .github/scripts/cam_ci.py.
+            str((REPO_ROOT / ".github" / "scripts" / "cam_ci.py").resolve()),
             # Release pairing tests compose the current and sealed identity maps.
             str(
                 (REPO_ROOT / "cad" / "config" / "identity-migration-map.json").resolve()

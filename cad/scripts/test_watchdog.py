@@ -1077,6 +1077,7 @@ def test_deadline_failsafe_exits_when_both_body_and_abort_block(
 def test_deadline_subprocess_exits_with_real_os_exit_when_body_and_shutdown_block() -> None:
     """#1774: end-to-end subprocess repro using real os._exit(90) with both the
     guarded call and _telemetry.shutdown() blocked indefinitely."""
+    import os
     import subprocess
 
     scripts_dir = str(Path(__file__).resolve().parent)
@@ -1091,10 +1092,12 @@ def test_deadline_subprocess_exits_with_real_os_exit_when_body_and_shutdown_bloc
         "with _watchdog.deadline(0.03, reason='hung', message='blocked', code=90):\n"
         "    threading.Event().wait(30)\n"
     )
+    env = {k: v for k, v in os.environ.items() if k != "HARMONIC_COM_WATCHDOG"}
     done = subprocess.run(
         [sys.executable, "-c", probe, scripts_dir],
         capture_output=True,
         text=True,
+        env=env,
         timeout=10,
     )
     assert done.returncode == 90, done.stdout + done.stderr

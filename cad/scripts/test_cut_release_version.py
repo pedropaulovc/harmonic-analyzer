@@ -1300,20 +1300,26 @@ def test_start_release_log_captures_progress_without_duplication(
     monkeypatch.setattr(cut_release, "LOGS_DIR", tmp_path / "task-logs")
     (tmp_path / "task-logs").mkdir()
     (tmp_path / "task-logs" / "part.log").write_text("part built\n", encoding="utf-8")
-    monkeypatch.setenv("HARMONIC_VERBOSITY", verbosity)
-    if configure_first:
-        cut_release._telemetry.configure(force=True)
-
-    log_path, restore = cut_release._start_release_log("v32")
     try:
-        if not configure_first:
-            cut_release._telemetry.configure(force=True)
-        cut_release._telemetry.info("cutting release v32")
-        cut_release.log("tagging v32 at HEAD")
-        cut_release._telemetry.warn("non-fatal release warning")
-        archive_path = cut_release._logs_asset("v32", log_path)
+        with monkeypatch.context() as mp:
+            mp.setenv("HARMONIC_VERBOSITY", verbosity)
+            if configure_first:
+                cut_release._telemetry.configure(force=True)
+            else:
+                mp.setattr(cut_release._telemetry, "_configured", False)
+
+            log_path, restore = cut_release._start_release_log("v32")
+            try:
+                if not configure_first:
+                    cut_release._telemetry.configure(force=True)
+                cut_release._telemetry.info("cutting release v32")
+                cut_release.log("tagging v32 at HEAD")
+                cut_release._telemetry.warn("non-fatal release warning")
+                archive_path = cut_release._logs_asset("v32", log_path)
+            finally:
+                restore()
     finally:
-        restore()
+        cut_release._telemetry.configure(force=True)
 
     assert archive_path is not None
     with zipfile.ZipFile(archive_path) as archive:
