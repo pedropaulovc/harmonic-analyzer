@@ -115,9 +115,12 @@ def test_a_move_off_the_cutters_plane_is_caught(context, tmp_path) -> None:
         ("rough_plunge_in", 0.045),
         ("y_clear_in", 0.01),
         ("cutter_rpm", 200),
-        # A centre in a seat as wide as the bore's mouth, or the cut run past
-        # end A, brings the cutter's edge onto the tailstock centre's cone.
-        ("centre_seat_dia_in", 0.324),
+        # A centre in a seat at the old .25 top (0.84 mm normal < 1 mm) or as
+        # wide as the bore's mouth, an aim above max, or the cut run past end A,
+        # brings the cutter's edge too close to the tailstock centre's cone.
+        ("centre_seat_dia_max_in", 0.25),
+        ("centre_seat_dia_max_in", 0.324),
+        ("centre_seat_dia_in", 0.24),
         ("x_end_in", 0.05),
         # The span correction's gain is the stock-form cutter's, not 2 sin 20°.
         ("span_gain", 1.46),
@@ -176,7 +179,7 @@ def test_the_probe_numbers_are_the_probes() -> None:
 
 
 def test_the_reams_are_the_arbors() -> None:
-    # MHA-DT-22's traveler sends the drum back for Ops 290 and 300: the sizes
+    # MHA-DT-22's traveler sends the drum back for Ops 310-330: the sizes
     # and depths here are the arbor plan's.
     assert P["tight_ream_in"] == ARBOR["drum_tight_ream_in"]
     assert P["ream_max_in"] == ARBOR["drilled_bore_max_in"]
@@ -243,3 +246,24 @@ def test_the_two_holes_meet_whatever_the_push() -> None:
     for slips in ((0.0,), (0.03, 0.0), (0.07, 0.01, 0.001), (0.15, 0.03, 0.005, 0.0)):
         assert _drilled_depth(s5, slips) + _drilled_depth(s6, slips) > longest, slips
     assert 2 * (P["drill_depth_in"] - 0.07) < longest
+
+
+def test_advisory_fixes_for_mouths_level_dry_check_and_ream_floor() -> None:
+    """Issue #4121: Ops 230/280 lightly deburr instead of cutting unused 60°
+    seats; Op 100 checks vertical-plane swivel level; Op 140 runs a dry
+    spindle-stopped tailstock clearance check at X0 Y0 Z0; Ops 320/330 accept
+    from the .3125 drawing floor rather than the .3130 reamer setting aim."""
+    ops = [op for setup in PLAN["setups"] for op in setup.get("operations", ())]
+    assert ops[9]["gauge_checks"] == [{"gauge": "mill-z-dro", "offset_band_mm": [-0.0254, 0.0254]}]
+    assert "vertical plane" in ops[9]["inspection"]
+    assert "X0.0000" in ops[13]["instruction"] and "spindle stopped" in ops[13]["instruction"].lower()
+    assert "tailstock" in ops[13]["inspection"]
+    for idx in (22, 27):  # Ops 230 and 280
+        assert ops[idx]["tool"] == "deburr"
+        assert ".010 MAX" in ops[idx]["instruction"]
+    assert "crawl" in ops[26]["instruction"]  # Op 270 breakthrough easing
+    assert "{{cad.bore_dia_min_in:.4dot}}" in ops[31]["inspection"]  # Op 320
+    assert "{{cad.bore_dia_min_in:.4dot}}" in ops[32]["inspection"]  # Op 330
+    diagrams = _process_plans.plan_path(STEM).parent / "diagrams"
+    for svg_name in ("face-a.svg", "rough.svg", "turn.svg", "face-b.svg"):
+        assert "(schematic)" in (diagrams / svg_name).read_text(encoding="utf-8"), svg_name

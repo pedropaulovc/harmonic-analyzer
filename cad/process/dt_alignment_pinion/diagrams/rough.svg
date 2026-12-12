@@ -18,8 +18,8 @@
   <text class="label" x="250" y="96">Ø{{process.rough_dia_in:.3dot}} over 6.08 from end A: removed</text>
   <line class="leader" x1="330" y1="102" x2="330" y2="134.75"/>
   <circle class="leader-dot" cx="330" cy="134.75" r="2"/>
-  <text class="label" x="150" y="290">AR tool at end A's rim, fed toward</text>
-  <text class="label" x="150" y="306">the chuck to Z-{{process.drum_to_z_in:.2dot}}</text>
+  <text class="label" x="150" y="290">AR tool (schematic) at end A's rim,</text>
+  <text class="label" x="150" y="306">fed toward the chuck to Z-{{process.drum_to_z_in:.2dot}}</text>
   <line class="leader" x1="468" y1="283" x2="606" y2="198.57"/>
   <circle class="leader-dot" cx="606" cy="198.57" r="2"/>
   <text class="label" x="560" y="250">MT3 dead centre in end A's seat</text>

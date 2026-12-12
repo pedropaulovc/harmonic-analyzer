@@ -188,7 +188,7 @@ rows = [
   ["Make first", "The cam fixture kit MHA-DT-12-TL-01 (sheet MHA-DT-12-TL-00, steps 1–12 at the bench) before Setup 7. From the keyed arbor kit MHA-DT-03-TL-05: the C175 collar MHA-DT-03-TL-04 and the nut MHA-DT-03-TL-VN-50. Between Setups 2 and 4: the gang arbor MHA-DT-12-TL-04 (its traveler), its seat turned to the bores reamed in Setup 2."],
   ["Faces", "Cam face: faced first (Setup 2), the cam's end. Web face: the boss's shoulder, the rim's face on the cam side. Back face: faced last (Setup 3), flat across the gear; on the arbor it faces the shoulder."],
   ["Two loads", "Gears 0–9, then gears 10–19: Setups 4–6 run once for each load, the zeros and the depth check taken again. Setup 7 after both loads."],
-  ["Gear numbers", "Gears 0–19 live in numbered envelopes from Setup 3, miked thickness on the tally card (no mark on a gear). Setup 3 aims gear k at .3000 minus earlier gears' summed deviations (clamped to {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}; replacements use the other 19) so the twenty stack to 6.000."],
+  ["Gear numbers", "Gears 0–19 live in numbered envelopes from Setup 3, miked thickness on the tally card (no mark on a gear). Setup 3 aims gear k at .3000 minus earlier gears' summed deviations (clamped to {{process.thickness_aim_min_in:.4dot}}–{{process.thickness_aim_max_in:.4dot}}, inside the {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} band so a three-point mean stays off the scrap floor; replacements use the other 19) so the twenty stack to 6.000."],
 ]
 
 [cad]
@@ -240,6 +240,10 @@ drill_depth_mm = 11.43
 s2_out_in = 0.14
 s2_out_mm = 3.556
 thickness_aim_in = 0.3
+# Clamp the running-sum aim .0005 inside the .2990-.3010 band so a three-point
+# mean does not sit on the .2990 scrap floor (#4116).
+thickness_aim_min_in = 0.2995
+thickness_aim_max_in = 0.3005
 thickness_rough_over_in = 0.003
 # Setup 4: the arbor (dt_cylinder_gear_tl_gang_arbor_spec): its Ø.61 grip
 # in the jaws at least .65; the shoulder 1.48-1.50 from the jaw fronts

@@ -13,8 +13,8 @@
   <line class="arrow" x1="458" y1="230" x2="458" y2="180"/>
   <line class="datum" x1="428" y1="70" x2="428" y2="136"/>
   <text class="datum-label" x="434" y="78">Z0 end A, once faced</text>
-  <text class="label" x="560" y="260">AR tool, fed across to</text>
-  <text class="label" x="560" y="276">the centre, .02 off</text>
+  <text class="label" x="560" y="260">AR tool (schematic), fed</text>
+  <text class="label" x="560" y="276">across to centre, .02 off</text>
   <line class="leader" x1="557" y1="253" x2="434" y2="216"/>
   <circle class="leader-dot" cx="434" cy="216" r="2"/>
   <line class="dims" x1="380" y1="270" x2="428" y2="270"/>

@@ -435,3 +435,18 @@ def test_lathe_setups_screen_turning_facing_and_parting_ops() -> None:
         (cut,) = by_op[number]["turning_cuts"]
         assert cut["blade_stickout_mm"] > cast_bar_radius_mm + 1.0
         assert cut["blade_stickout_mm"] <= 12.0 * cut["blade_width_mm"] + 1e-9
+
+
+def test_plug_remedies_set_dro_z0_and_skip_second_facing() -> None:
+    """Issue #4120: Plug 2 undersize remedy (Op 390, referenced from Op 410)
+    and short-plug remake (Op 430) both set DRO Z0 on the newly faced end
+    before roughing Z0 to Z-.5500 and re-enter Op 410 at its finish pass."""
+    ops = [op for setup in PLAN["setups"] for op in setup.get("operations", ())]
+    op390, op410, op430 = ops[38], ops[40], ops[42]
+    assert "DRO Z0 on it" in op390["instruction"]
+    assert "rough Z0 to Z-.5500" in op390["instruction"]
+    assert "Op 410 from its finish" in op390["instruction"]
+    assert "Op 390's plug 2 remedies" in op410["inspection"]
+    assert "DRO Z0 on it" in op430["instruction"]
+    assert "rough Z0 to Z-.5500" in op430["instruction"]
+    assert "Op 410 from its finish" in op430["instruction"]
