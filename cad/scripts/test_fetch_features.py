@@ -186,7 +186,7 @@ def test_a_release_without_inventories_is_always_stale(
 ) -> None:
     _release(monkeypatch, tmp_path, DECLARED, inventories=False, changed=changed)
     out = tmp_path / "out"
-    assert fetch_features.main([DECLARED, "--out", str(out)]) == 2
+    assert fetch_features.main([DECLARED, "--out", str(out)]) == fetch_features.EXIT_STALE
     err = capsys.readouterr().err
     for name in changed:
         assert f"manifest input changed since v99: {name}" in err
@@ -199,7 +199,7 @@ def test_a_geometry_change_is_reported_stale_and_not_written(
 ) -> None:
     _release(monkeypatch, tmp_path, changed=(f"cad/scripts/build_{UNDECLARED}.py",))
     out = tmp_path / "out"
-    assert fetch_features.main([UNDECLARED, "--out", str(out)]) == 2
+    assert fetch_features.main([UNDECLARED, "--out", str(out)]) == fetch_features.EXIT_STALE
     err = capsys.readouterr().err
     assert f"STALE {UNDECLARED}" in err
     assert f"geometry input changed since v99: cad/scripts/build_{UNDECLARED}.py" in err
@@ -228,25 +228,25 @@ def test_check_reports_a_copied_bundle_against_this_checkout(
         "geometry_inputs",
         lambda selected: {f"cad/scripts/build_{selected}.py": "d2"},
     )
-    assert fetch_features.main(["--check", UNDECLARED, "--out", str(out)]) == 2
+    assert fetch_features.main(["--check", UNDECLARED, "--out", str(out)]) == fetch_features.EXIT_STALE
     assert (
         f"geometry input changed since the bundle was built: cad/scripts/build_{UNDECLARED}.py"
         in capsys.readouterr().err
     )
     # A stale one is neither rebound nor restamped.
-    assert fetch_features.main(["--rebind", UNDECLARED, "--out", str(out)]) == 2
+    assert fetch_features.main(["--rebind", UNDECLARED, "--out", str(out)]) == fetch_features.EXIT_STALE
     assert manifest.read_bytes() == stamped
     # A bundle bound without the stamp (by hand, or before #3668) is refused.
     published = tmp_path / "published"
-    assert fetch_features.main(["--check", UNDECLARED, "--out", str(published)]) == 2
+    assert fetch_features.main(["--check", UNDECLARED, "--out", str(published)]) == fetch_features.EXIT_STALE
     assert "records no geometry_inputs" in capsys.readouterr().err
-    assert fetch_features.main(["--check", DECLARED, "--out", str(out)]) == 2
+    assert fetch_features.main(["--check", DECLARED, "--out", str(out)]) == fetch_features.EXIT_STALE
     err = capsys.readouterr().err
     assert f"MISSING {DECLARED}: no bundle under" in err
     # The last line is the verdict for every part named, current ones aside.
     assert (
         fetch_features.main(["--check", DECLARED, UNDECLARED, "--out", str(published)])
-        == 2
+        == fetch_features.EXIT_STALE
     )
     last = capsys.readouterr().err.splitlines()[-1]
     assert (
@@ -291,7 +291,7 @@ def test_check_verdict_is_the_last_line_and_exit_code_despite_a_dead_collector(
             check=False,
             timeout=120,
         )
-    assert done.returncode == 2, done.stderr
+    assert done.returncode == fetch_features.EXIT_STALE, done.stderr
     assert "Traceback" not in done.stderr
     assert f"MISSING: {DECLARED}" in done.stderr.splitlines()[-1]
 
@@ -307,7 +307,7 @@ def test_trust_step_stamps_a_bundle_restored_from_a_farm_run(
     step.parent.mkdir(parents=True)
     step.write_bytes(published[1].read_bytes())
     inventory_path(step).write_bytes(inventory_path(published[1]).read_bytes())
-    assert fetch_features.main(["--check", UNDECLARED, "--out", str(out)]) == 2
+    assert fetch_features.main(["--check", UNDECLARED, "--out", str(out)]) == fetch_features.EXIT_STALE
     capsys.readouterr()
     assert fetch_features.main(["--trust-step", UNDECLARED, "--out", str(out)]) == 0
     assert f"{UNDECLARED}: TRUSTING the STEP" in capsys.readouterr().err
@@ -329,7 +329,7 @@ def test_trust_step_stamps_a_bundle_restored_from_a_farm_run(
         "geometry_inputs",
         lambda selected: {f"cad/scripts/build_{selected}.py": "d2"},
     )
-    assert fetch_features.main(["--trust-step", UNDECLARED, "--out", str(out)]) == 2
+    assert fetch_features.main(["--trust-step", UNDECLARED, "--out", str(out)]) == fetch_features.EXIT_STALE
     err = capsys.readouterr().err
     assert "binds this STEP to other geometry inputs" in err
     assert "TRUSTING" not in err
@@ -394,7 +394,7 @@ def test_trust_step_refuses_while_a_member_step_is_still_bound_to_other_geometry
     )
     rewrite_step(step, step.read_bytes() + b"\n/* rebuilt */")
     capsys.readouterr()
-    assert fetch_features.main(["--trust-step", MEMBERED, "--out", str(out)]) == 2
+    assert fetch_features.main(["--trust-step", MEMBERED, "--out", str(out)]) == fetch_features.EXIT_STALE
     err = capsys.readouterr().err
     assert "binds this STEP to other geometry inputs" in err
     assert "TRUSTING" not in err
@@ -402,7 +402,7 @@ def test_trust_step_refuses_while_a_member_step_is_still_bound_to_other_geometry
     # One member restored too: the other still binds, still refused.
     (kept, first), (_, second) = members.items()
     rewrite_step(first, first.read_bytes() + b"\n/* rebuilt */")
-    assert fetch_features.main(["--trust-step", MEMBERED, "--out", str(out)]) == 2
+    assert fetch_features.main(["--trust-step", MEMBERED, "--out", str(out)]) == fetch_features.EXIT_STALE
     assert manifest.read_bytes() == stamped
     # Were the untouched member no longer one of the part's (a configuration
     # dropped by the geometry change), its leftover file proves nothing.
@@ -454,6 +454,7 @@ def test_unknown_parts_are_refused() -> None:
     with pytest.raises(SystemExit) as refused:
         fetch_features.main(["fr_vn_lag_screw"])
     assert refused.value.code == 2
+    assert fetch_features.EXIT_STALE != refused.value.code
 
 
 def test_geometry_inputs_read_the_real_graph() -> None:

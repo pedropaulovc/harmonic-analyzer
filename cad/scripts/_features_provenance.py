@@ -16,9 +16,9 @@ rebuild the STEP is.
 ``package:manifest:<stem>`` and in ``fetch_features``' rebind), from the tree
 doing the binding: there the STEP is the one doit keyed on those same inputs.
 :func:`features_current` recomputes the digests from this checkout and names
-every input that differs. ``cam_nc.py``, ``prechips_traveler.py`` and
-``fetch_features.py --check`` refuse (exit 2) a bundle that has no table or
-does not match. There is no override: a stale bundle is rebuilt
+every input that differs. ``cam_nc.py`` and ``prechips_traveler.py`` refuse
+(exit 2) and ``fetch_features.py --check`` refuses (exit 3) a bundle that has
+no table or does not match. There is no override: a stale bundle is rebuilt
 (``package:features:<stem>`` on the farm when geometry changed, else
 ``package:manifest:<stem>``) or fetched current (``fetch_features.py``).
 

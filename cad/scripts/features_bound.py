@@ -51,7 +51,9 @@ def _validated_step(path: Path) -> list[tuple[Path, bytes]]:
     inventory = _read(inventory_path(path))
     digests = f"scoped sha256 {hashlib.sha256(content).hexdigest()}"
     try:
-        labels, _geometries = read_inventory(path)
+        labels, _geometries = read_inventory(
+            path, step_bytes=content, inventory_bytes=inventory
+        )
         step_label_refs(content.decode("latin-1"), labels)
     except FeatureFaceError as exc:
         _fail(str(path), f"{exc} ({digests})")

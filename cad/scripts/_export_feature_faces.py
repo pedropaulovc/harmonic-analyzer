@@ -260,14 +260,27 @@ def write_inventory(step: Path, records: Sequence[Mapping[str, Any]]) -> Path:
     return path
 
 
-def read_inventory(step: Path) -> tuple[list[str], list[FaceGeometry]]:
+def read_inventory(
+    step: Path,
+    *,
+    step_bytes: bytes | None = None,
+    inventory_bytes: bytes | None = None,
+) -> tuple[list[str], list[FaceGeometry]]:
     """The labels and selector geometry of ``step``'s inventory, which must bind
-    that STEP's exact bytes."""
+    that STEP's exact bytes.
+
+    When ``step_bytes`` / ``inventory_bytes`` are provided, validate those
+    already-read snapshots instead of re-reading from disk (#3261)."""
     step = Path(step)
     path = inventory_path(step)
     try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-        content = step.read_bytes()
+        raw_inventory = (
+            path.read_text(encoding="utf-8")
+            if inventory_bytes is None
+            else inventory_bytes.decode("utf-8")
+        )
+        document = json.loads(raw_inventory)
+        content = step.read_bytes() if step_bytes is None else step_bytes
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise FeatureFaceError(f"{path}: unreadable face inventory ({exc})") from exc
     digest = hashlib.sha256(content).hexdigest()

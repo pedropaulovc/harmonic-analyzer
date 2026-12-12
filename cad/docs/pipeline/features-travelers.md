@@ -380,7 +380,7 @@ any other part with "the release carries no ... bundle"); the script
 range-reads just those ZIP members and refuses a bundle that does not bind its
 STEP. When the part's `geometry` inputs (`part:<stem>` and the labelled-STEP
 export code) differ between the release's tag and the working tree it reports
-the bundle STALE (exit 2, nothing written; there is no override): only a farm
+the bundle STALE (exit 3, nothing written; there is no override): only a farm
 build of `package:features:<stem>` makes it current. Otherwise it rebinds
 `features.toml` from this checkout's declarations over the fetched STEPs and
 inventories, exactly as `package:manifest:<stem>` would, so a new or changed

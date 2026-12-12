@@ -626,6 +626,10 @@ def write_manifest(stem: str, step: Path, *, revision: str) -> Path:
 
     stem = _stem(stem)
     step = Path(step)
+    path = step.with_name(bundle_paths(stem)[0].name)
+    # Remove any previous features.toml before rebinding so a failed rebind
+    # never leaves a stale manifest behind (#3261).
+    path.unlink(missing_ok=True)
     content = step.read_bytes()
     manifest = requirement_manifest(stem)
     step_cite = f"harmonic-analyzer/cad/out/features/{stem}/{step.name}"
@@ -651,7 +655,6 @@ def write_manifest(stem: str, step: Path, *, revision: str) -> Path:
     manifest["step_sha256"] = hashlib.sha256(content).hexdigest()
     manifest["cite"]["step_sha256"] = [step_cite]
     manifest["drawing"]["revision"] = revision
-    path = step.with_name(bundle_paths(stem)[0].name)
     partial = path.with_suffix(".toml.partial")
     partial.write_text(_toml(manifest), encoding="utf-8", newline="\n")
     partial.replace(path)

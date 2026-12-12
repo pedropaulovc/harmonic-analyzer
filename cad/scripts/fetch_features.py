@@ -30,8 +30,9 @@ is diffed between the release's tagged commit and the working tree:
   inventories, exactly what ``package:manifest:<stem>`` runs), so new or
   changed ``requirement(...)`` declarations need no farm.
 
-A STALE bundle is reported with its findings and the command exits 2 without
-writing it; there is no override. Declarations that do not bind (a selector
+A STALE bundle is reported with its findings and the command exits 3
+(``EXIT_STALE``, distinct from argparse's usage exit 2) without writing it;
+there is no override. Declarations that do not bind (a selector
 matching no face) exit 1. A rebound ``features.toml`` records this checkout's
 geometry inputs (``_features_provenance``), which ``cam_nc.py`` and
 ``prechips_traveler.py`` check before they read the bundle.
@@ -39,7 +40,7 @@ geometry inputs (``_features_provenance``), which ``cam_nc.py`` and
 ``uv run --frozen python cad/scripts/fetch_features.py --check <stem> [...]``
 (or ``--check --all``) fetches nothing: it reports whether the bundles already
 under ``--out`` (copied in, or left by an older checkout) were built from this
-checkout's geometry, and exits 2 if any was not. ``--rebind`` in its place
+checkout's geometry, and exits 3 (``EXIT_STALE``) if any was not. ``--rebind`` in its place
 also rebinds each current bundle's ``features.toml`` from this checkout's
 declarations, keeping its geometry inputs: the seat-free step after a
 ``requirement(...)`` edit (``export_features.py <stem>`` alone writes no
@@ -54,7 +55,7 @@ built from, so it warns for each part it stamps: use it only for a STEP built
 from this checkout's geometry inputs (a farm run of this commit, or of one
 whose ``--check`` findings would be empty). The one thing it can see, it
 refuses: a ``features.toml`` already binding that very STEP to other geometry
-inputs (exit 2, left as it is). Each part is written alone once its scratch
+inputs (exit 3 / ``EXIT_STALE``, left as it is). Each part is written alone once its scratch
 copy validates; a part with no STEP or inventory, or that does not bind or
 validate, exits 1 and is not written. A release asset needs no such step:
 fetching it stamps it, or reports it STALE.
@@ -95,6 +96,8 @@ PROJECT_SLUG = "harmonic-analyzer"
 # hardcodes the same repository).
 UPSTREAM = "pedropaulovc/harmonic-analyzer"
 _API = f"https://api.github.com/repos/{UPSTREAM}/releases/{{which}}"
+# Distinct from argparse's usage-error exit code 2 (#3261).
+EXIT_STALE = 3
 
 
 class FetchError(RuntimeError):
@@ -329,7 +332,7 @@ def main(argv: list[str] | None = None) -> int:
                 _telemetry.error(
                     f"fetch-features: nothing written; STALE: {', '.join(stale)}"
                 )
-                return 2
+                return EXIT_STALE
             for stem in stems:
                 source = staging / "features" / stem
                 target = Path(args.out) / "features" / stem
@@ -352,7 +355,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def check(stems: list[str], out: Path, *, rebind_current: bool = False) -> int:
-    """``--check``: each bundle under ``out`` against this checkout, 2 if any
+    """``--check``: each bundle under ``out`` against this checkout, ``EXIT_STALE`` (3) if any
     is missing, does not bind its STEP or was built from other geometry.
     ``--rebind`` also rebinds each current one's ``features.toml`` from this
     checkout's declarations (after a ``requirement(...)`` edit), keeping its
@@ -408,7 +411,7 @@ def check(stems: list[str], out: Path, *, rebind_current: bool = False) -> int:
         f"fetch-features: {len(stale) + len(missing)} of {len(stems)} bundles "
         f"not current for this checkout; {verdict}"
     )
-    return 2
+    return EXIT_STALE
 
 
 def _rebind_staged(stem: str, out: Path) -> None:
@@ -474,7 +477,7 @@ def _bound_to_other_geometry(stem: str, out: Path) -> list[str]:
 def trust_step(stems: list[str], out: Path) -> int:
     """``--trust-step``: bind and stamp each hand-restored bundle under ``out``
     as this checkout's, warning that its STEP is trusted, not checked. Each
-    part is written alone, once its scratch copy validates. 2 if any bundle
+    part is written alone, once its scratch copy validates. ``EXIT_STALE`` (3) if any bundle
     already binds its STEP to other geometry inputs (left as it is), else 1
     if any has no STEP or inventory or does not bind or validate."""
     stale = failed = 0
@@ -501,7 +504,7 @@ def trust_step(stems: list[str], out: Path) -> int:
             "built from them; a STEP from other geometry gives wrong travelers and NC",
             stem=stem,
         )
-    return 2 if stale else 1 if failed else 0
+    return EXIT_STALE if stale else 1 if failed else 0
 
 
 if __name__ == "__main__":

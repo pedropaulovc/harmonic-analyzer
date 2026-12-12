@@ -375,7 +375,7 @@ each labelled STEP, its `.faces.json` inventory. The script range-reads only
 those members of the release ZIP and refuses a bundle that does not bind its
 STEP. It rebinds `features.toml` to this checkout's requirement declarations
 over the fetched STEP, so a new or changed `requirement(...)` needs no farm,
-and reports the bundle STALE (exit 2, nothing written; there is no override)
+and reports the bundle STALE (exit 3, nothing written; there is no override)
 when the part's geometry inputs (`part:<stem>` or the labelled-STEP exporter)
 differ between the release's tag and the working tree. A release that predates
 face inventories can be neither rebound nor validated, so it is always STALE
@@ -400,7 +400,7 @@ How a bundle gets its stamp depends on where it came from:
   checkout's geometry inputs. It cannot see what the STEP was built from and
   says so per part (`TRUSTING the STEP`). Use it only on a STEP built from this
   checkout's geometry inputs: a farm run of this commit, or of one whose
-  `--check` findings would be empty. It refuses (exit 2, unchanged) a bundle
+  `--check` findings would be empty. It refuses (exit 3, unchanged) a bundle
   whose `features.toml` already binds that very STEP to other geometry inputs.
   Exit 1 means a part has no STEP or inventory, or does not bind or validate;
   that part is not written.
