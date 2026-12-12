@@ -236,10 +236,11 @@ def read_pdf_ink(path: Path) -> list[PageInk]:
 
 
 def page_ink(page: PageInk) -> dict[str, Any]:
-    """A page as layout-dump data: every text object with its glyph box, and
-    every black stroked line (the frame and title block print grey, and
-    arrowheads and section arrows are filled)."""
-    return {
+    """A page as layout-dump data: every text object with its glyph box,
+    every black stroked line (arrowheads and section arrows are filled), and
+    solid mid-grey ``(128, 128, 128)`` strokes so sketch-only diagram views
+    can recover their geometry inside the drawable region."""
+    data: dict[str, Any] = {
         "spans": [[span.text, *_round((span.xmin, span.ymin, span.xmax, span.ymax))] for span in page.spans],
         "strokes": [
             [*_round((stroke.x0, stroke.y0, stroke.x1, stroke.y1, stroke.width)), int(stroke.dashed)]
@@ -247,6 +248,14 @@ def page_ink(page: PageInk) -> dict[str, Any]:
             if stroke.stroked and not stroke.filled and stroke.rgb == (0, 0, 0)
         ],
     }
+    sketch = [
+        [*_round((stroke.x0, stroke.y0, stroke.x1, stroke.y1, stroke.width)), 0]
+        for stroke in page.strokes
+        if stroke.stroked and not stroke.filled and not stroke.dashed and stroke.rgb == (128, 128, 128)
+    ]
+    if sketch:
+        data["sketch_strokes"] = sketch
+    return data
 
 
 def _round(values: Any) -> list[float]:

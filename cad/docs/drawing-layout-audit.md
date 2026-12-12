@@ -93,10 +93,17 @@ not composed; SolidWorks writes none). A refused COM read is counted per
 sheet and per accessor (an overload that answers after another refused is
 not a refusal) and is a gating `com-read-errors` finding.
 
-Model edges are the page's 0.25 mm solid black strokes (curves tessellated,
-not their Bezier control polygons), each assigned to the smallest view
-outline holding it. Annotation lines, arrows and leaders come
-from COM display data. `GetArrowHeadAtIndex2`'s direction points from the tip
+Model edges are the page's 0.35 mm Thick solid black strokes on the current
+templates (with retained 0.25 mm calibration dumps also accepted, and curves
+tessellated rather than their Bezier control polygons), each assigned to the
+smallest visible view outline holding it; section cutting lines share the
+0.35 mm weight and are separated by collinear attribution. Visible views that
+print no Thick/legacy or dashed model edges fall back to unclaimed Normal-weight
+(0.18 mm) solid black strokes or unclaimed mid-grey `(128, 128, 128)` model
+sketch strokes inside the drawable region (for 0.18 mm templates and zero-body
+supplier diagram views, #1124). Hidden views (`IView::GetVisible()` false, such
+as title-block property-source views) are skipped. Annotation lines, arrows and
+leaders come from COM display data. `GetArrowHeadAtIndex2`'s direction points from the tip
 back toward the arrowhead's base (125 of 125 unambiguous arrowheads on the
 calibration PDFs). `GetArcAtIndex2`'s `rotationDir` is CCW when non-zero
 (the docs' true) and CW at 0; no open arc appeared in the calibration dumps,
@@ -170,6 +177,8 @@ only for a dump with no PDF text, i.e. the offline fixtures.
 | `leader-crosses-view` / `leader-crosses-leader` | gating | a leader runs through a foreign view's outline (inset 2 mm for `GetOutline` padding; pictorial views exempt), or two annotations' leaders cross transversally (not at a shared terminus) |
 | `view-overlap` | gating | two views' printed footprints (printed edges, else the outline) interpenetrate by more than 1.5 mm on both axes; pictorial views exempt |
 | `outside-border` / `keep-out` | gating | past the zone frame, or inside the title block |
+| `title-block-text-overlap` | gating | two distinct printed PDF text spans inside the title block overlap each other (#852) |
+| `title-block-cell-overflow` | gating | printed PDF text inside the title block straddles a template cell divider rule (e.g. wrapped MATERIAL crossing into the ASME row or DWG. NO. overrunning REV, #852) |
 | `merged-blocks` | gating | two callouts (hole callouts or leadered notes) stacked in one column, x spans overlapping, less than a row pitch (1.59 h, 5.556 mm at 3.5 mm text) apart; supports' `find_merged_blocks` |
 | `tall-block` | gating | a callout (hole callout or leadered note) over four rows (Main's hb-render-4 ruling); supports' `find_tall_callouts`. A free general note is a text block by design |
 | `text-unmatched` | gating | a COM text item with no printed PDF text object: the audit cannot place it |
@@ -205,8 +214,12 @@ All of these are provisional until the calibration run below confirms them.
 
 The exported PDF is the truth: SolidWorks writes each text item as its own
 PDF text object with exact glyph boxes, and each line as a stroked path.
-Model edges are 0.25 mm black, annotation ink 0.18 mm black (hidden and
-centre lines dashed), section lines 0.35 mm, and the template grey.
+On the current templates visible model edges are 0.35 mm Thick black,
+annotation ink and hidden/centre lines are 0.13 mm Thin black (hidden and
+centre lines dashed), section cutting lines are 0.35 mm, and the template
+frame is grey. (The original calibration run d09c2b9eb predated the line-weight
+template update and used 0.25 mm edges / 0.18 mm annotations; the audit retains
+that band for replayed calibration fixtures.)
 
 The calibration run (d09c2b9eb, 6 drawings on integ 06b840e49) decided the
 design:
@@ -240,9 +253,13 @@ datum-origin case replay from the calibration run's dumps.
    lineage. The set now holds `com-read-errors`, `duplicate-thread-callout`,
    `leader-crosses-leader`, `leader-crosses-section-line`,
    `leader-ink-ambiguous`, `leader-through-text`, `line-on-dimension-line`,
-   `line-through-own-text`, `merged-blocks` and `shoulder-crosses-line`.
+   `line-through-own-text`, `merged-blocks`, `shoulder-crosses-line`,
+   `title-block-text-overlap`, and `view-edges-missing`.
    The leader kinds reached zero when #1105 re-placed the callouts;
-   `leader-ink-ambiguous` read zero on every span for 30 days (#2889).
+   `leader-ink-ambiguous` read zero on every span for 30 days (#2889);
+   `view-edges-missing` reached zero after skipping hidden views and recovering
+   unclaimed normal/sketch edges (#1124); and `title-block-text-overlap` read
+   zero across the fleet (#852).
    The kinds that still fire are held out. `leader-crosses-line` is one:
    amplitude-bar's notch-floor Ra stands under ruling B, and arbor-pedestal's
    tap callout crosses Width, both accepted. `leader-through-own-text` is
@@ -257,8 +274,7 @@ datum-origin case replay from the calibration run's dumps.
    their leader start only right after
    SetPosition, since after the rebuild COM reports the start the fit render
    left, so the printed leader is their check.
-   `view-edges-missing` is
-   zero here, but not with the lighter line weights (c45096c90).
+   `view-edges-missing` is now enforced fleet-wide (#1124).
 2. **Retired audits** (#2889): the explicit `check_drawing_layout` calls, the
    sheet-local `audit_sheet` gates and `draw_fr_harmonic_base`'s callout
    checks are gone. Each sheet that ran one enforces, via
@@ -277,7 +293,7 @@ Not checked:
   cheap test, but it is wrong wherever a view draws interior step or tangent
   edges, which most HLR views do. Outer-loop extraction from the printed
   edges has not been tried, so this class is untested;
-* crosshatch: it prints 0.18 mm like annotation ink and no COM record
+* crosshatch: it prints 0.13 mm Thin like annotation ink and no COM record
   claims it, so text over hatching is not seen;
 * lines lying on each other other than a leader or section arrow along a
   dimension line (for example an extension line on a section cutting line).

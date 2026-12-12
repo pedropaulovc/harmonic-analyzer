@@ -24,9 +24,12 @@ from _layout_audit import (
     audit_dump,
     balloon_circle,
     find_merged_blocks,
+    find_title_block_cell_overflow,
+    find_title_block_text_overlaps,
     glyph_count,
     ink_edges,
     match_ink,
+    report_sheet,
     row_boxes,
     severity,
     sheet_model,
@@ -4903,35 +4906,37 @@ def test_frame_assembly_fails_its_leaf_on_a_leader_printed_through_its_own_ballo
 
 
 @pytest.mark.parametrize(
-    ("kind", "fails"),
+    ("kind", "fleet_enforced"),
     [
-        ("leader-crosses-line", True),
-        ("arrow-near-text", True),
-        ("text-clearance", True),
-        ("leader-crosses-view", True),
-        ("view-edges-missing", False),
+        ("leader-crosses-line", False),
+        ("arrow-near-text", False),
+        ("text-clearance", False),
+        ("leader-crosses-view", False),
+        ("title-block-cell-overflow", False),
+        ("view-edges-missing", True),
+        ("title-block-text-overlap", True),
     ],
 )
-def test_knife_mount_fails_its_leaf_on_every_overlap_kind(monkeypatch, tmp_path, kind, fails):
-    """sm-knife-mount enforces every gating kind under REPORT but
-    view-edges-missing, the fleet's line-weight false positive; another
-    drawing only reports the overlap kinds the fleet has not brought to zero."""
+def test_knife_mount_fails_its_leaf_on_every_overlap_kind(
+    monkeypatch, tmp_path, kind, fleet_enforced
+):
+    """sm-knife-mount enforces every gating kind under REPORT (including
+    view-edges-missing after #1124 removed the obsolete exemption); fleet-
+    enforced kinds also fail arbitrary stems."""
     import _layout_audit
     from _layout_geometry import Finding
 
-    assert _layout_audit.STEM_ENFORCED_KINDS["sm-knife-mount"] == (
-        _layout_audit.GATING_KINDS - {"view-edges-missing"}
-    )
+    assert _layout_audit.STEM_ENFORCED_KINDS["sm-knife-mount"] == _layout_audit.GATING_KINDS
+    assert (kind in _layout_audit.ENFORCED_KINDS) is fleet_enforced
     finding = Finding(kind=kind, sheet="Sheet1", a="gtol DetailItem357", b="dim BlockHeight", detail="x")
     monkeypatch.setattr(_layout_audit, "audit_dump", lambda _dump: [finding])
     live = _patch_collect(monkeypatch, [_dump()])
-    if kind != "view-edges-missing":
-        assert kind not in _layout_audit.ENFORCED_KINDS
-    _run(live, LayoutAuditMode.REPORT, tmp_path / "other.json")
+    if fleet_enforced:
+        with pytest.raises(RuntimeError, match=rf"(?s)other .*\[{kind}\]"):
+            _run(live, LayoutAuditMode.REPORT, tmp_path / "other.json", stem="other")
+    else:
+        _run(live, LayoutAuditMode.REPORT, tmp_path / "other.json", stem="other")
     report = tmp_path / "sm-knife-mount.json"
-    if not fails:
-        _run(live, LayoutAuditMode.REPORT, report, stem="sm-knife-mount")
-        return
     with pytest.raises(RuntimeError, match=rf"(?s)knife-mount .*\[{kind}\]"):
         _run(live, LayoutAuditMode.REPORT, report, stem="sm-knife-mount")
 
@@ -5412,3 +5417,178 @@ def test_a_refused_center_mark_count_is_sent_as_a_primitive(monkeypatch):
         "read_failed": ["before"],
     }
     assert all(isinstance(value, (str, bool, int, float, list)) for value in attrs.values())
+
+
+# --------------------------------------------------------------------------
+# #1124: model-edge recovery (0.18 mm templates, hidden views, sketch views)
+# --------------------------------------------------------------------------
+
+
+def test_hidden_view_is_skipped_by_edgeless_and_overlap_finders():
+    """A hidden title-block property-source view (e.g. dt-cone-tip-gear
+    DT6-FORM1 Drawing View4) prints no edges and must not fire
+    view-edges-missing or text-on-view (#1124)."""
+    hidden_view = _view("Drawing View4", (0.317, 0.147, 0.333, 0.163), visible=False)
+    visible_view = _view("Drawing View1", (0.050, 0.100, 0.100, 0.150))
+    # Visible view has a 0.35 mm model edge; hidden view has none and a sheet note sits over it.
+    note = _note("OverHidden", "NOTE", (0.320, 0.153, 0.330, 0.1565))
+    dump = _dump(
+        views=[visible_view, hidden_view],
+        sheet_annotations=[note],
+        spans=[["NOTE", 0.320, 0.153, 0.330, 0.1565]],
+        strokes=[[0.060, 0.110, 0.090, 0.110, 0.00035, 0]],
+    )
+    findings = audit_dump(dump)
+    assert [f for f in findings if f.kind in ("view-edges-missing", "text-on-view")] == []
+
+
+def test_unclaimed_018mm_edges_recover_view_geometry_without_annotation_ink():
+    """#1124: a view printing 0.18 mm visible edges and 0.13 mm (or 0.18 mm)
+    annotations recovers unclaimed 0.18 mm strokes as model edges, ignores
+    COM-claimed 0.18 mm annotation lines, and checks text-on-view /
+    view-edges-missing cleanly."""
+    # A dimension with a 0.18 mm extension line at x = 0.065 plus an unclaimed
+    # 0.18 mm model edge at x = 0.080 inside Drawing View1.
+    dim = _dim("Width", "10.0", 0.070, 0.160, lines=[(0.065, 0.110, 0.065, 0.150)])
+    view1 = _view("Drawing View1", (0.050, 0.100, 0.100, 0.150), annotations=[dim])
+    foreign_note = _note("Foreign", "CLASH", (0.075, 0.125, 0.088, 0.1285))
+    dump = _dump(
+        views=[view1],
+        sheet_annotations=[foreign_note],
+        spans=[
+            ["10.0", 0.070, 0.160, 0.079, 0.1635],
+            ["CLASH", 0.075, 0.125, 0.088, 0.1285],
+        ],
+        strokes=[
+            [0.065, 0.110, 0.065, 0.150, 0.00018, 0],  # claimed by dim
+            [0.080, 0.110, 0.080, 0.145, 0.00018, 0],  # unclaimed model edge
+        ],
+    )
+    model = sheet_model(dump)
+    assert model.edgeless == ()
+    [geom] = [a for a in model.geometry.annotations if a.kind == "geometry"]
+    assert len(geom.segments) == 1
+    assert geom.segments[0].x0 == pytest.approx(0.080)
+    findings = audit_dump(dump)
+    assert any(f.kind == "text-on-line" and "CLASH" in f.a for f in findings)
+
+
+def test_sketch_only_diagram_view_recovers_grey_model_sketch_strokes():
+    """Zero-body supplier diagram views (e.g. dt-vn-cylinder-bank-spring)
+    print mid-grey (128, 128, 128) sketch curves; strokes strictly inside the
+    drawable region recover view geometry while border/title-block strokes
+    stay ignored (#1124)."""
+    from _pdf_ink import PageInk, Stroke, page_ink
+
+    page = PageInk(
+        SHEET_W,
+        SHEET_H,
+        (),
+        (),
+        (
+            # Grey model sketch square inside Drawing View1 (inside drawable region)
+            Stroke(0.115, 0.115, 0.145, 0.115, 0.00013, (128, 128, 128), False, False, True),
+            Stroke(0.145, 0.115, 0.145, 0.145, 0.00013, (128, 128, 128), False, False, True),
+            # Grey title-block rule (inside title_block keep-out -> must be ignored)
+            Stroke(0.2159, 0.02606, 0.30835, 0.02606, 0.00013, (128, 128, 128), False, False, True),
+        ),
+    )
+    ink = page_ink(page)
+    assert len(ink["sketch_strokes"]) == 3
+    view1 = _view("Drawing View1", (0.110, 0.110, 0.150, 0.150))
+    dump = {
+        **_dump(views=[view1]),
+        "ink": ink,
+    }
+    model = sheet_model(dump)
+    assert model.edgeless == ()
+    [geom] = [a for a in model.geometry.annotations if a.kind == "geometry"]
+    assert len(geom.segments) == 2
+    # report_sheet compacts sketch_strokes into sketch_stroke_count
+    compacted = report_sheet(dump)
+    assert "sketch_strokes" not in compacted["ink"]
+    assert compacted["ink"]["sketch_stroke_count"] == 3
+
+
+# --------------------------------------------------------------------------
+# #852: dimension/hole-callout overlaps and title-block cell overflow
+# --------------------------------------------------------------------------
+
+
+def test_issue_852_positive_controls_dim_callout_and_title_block_overflow():
+    """Positive controls for #852:
+    1) Dimension text overlapping a hole callout ('11.00' on 'FROM UNDERSIDE'),
+       plus a dimension's own extension line running through its text.
+    2) Wrapped MATERIAL text straddling the landscape MATERIAL/ASME divider
+       (y=26.06 mm) and overprinting 'DRAWN PER ASME Y14.100', plus DWG. NO.
+       overrunning the REV divider (x=372.31 mm)."""
+    callout = _hole_callout(
+        "CBore",
+        [(0.058, 0.180, 0.045, 0.165)],
+        [("Ø7.94 C'BORE", 0.060, 0.181), ("FROM UNDERSIDE", 0.060, 0.175)],
+    )
+    tip_slot_z = _dim("TipSlotZ", "11.00", 0.072, 0.1755, lines=[(0.076, 0.168, 0.076, 0.182)])
+    tip_slot_z["display"]["arrows"] = [[0.072, 0.170, 0.0, 1.0, 0.0, 0.0, 0.0035, 0.0008, 0.0, 0.0, 0.0, 1.0]]
+    view1 = _view("Detail View B", (0.040, 0.150, 0.120, 0.210), annotations=[callout, tip_slot_z])
+    dump = {
+        **_dump(
+            views=[view1],
+            spans=[
+                ["Ø7.94C'BORE", 0.060, 0.181, 0.088, 0.1845],
+                ["FROMUNDERSIDE", 0.060, 0.175, 0.095, 0.1785],
+                ["11.00", 0.072, 0.1755, 0.082, 0.1790],
+                # Title-block wrapped MATERIAL straddling y=26.06mm AND hitting DRAWN PER ASME
+                ["1018,1020,12L14or1144cold-finished", 0.2183, 0.0270, 0.2740, 0.0297],
+                ["rod,3/8in", 0.2300, 0.0240, 0.2500, 0.0265],
+                ["DRAWNPERASMEY14.100", 0.2333, 0.0229, 0.2582, 0.0245],
+                # DWG. NO. overrunning REV divider at x=372.31mm
+                ["MHA-CH-13-TL-VN-50", 0.3108, 0.0239, 0.3725, 0.0288],
+            ],
+            strokes=[[0.045, 0.160, 0.055, 0.160, 0.00035, 0]],
+        ),
+        "layout": "landscape",
+    }
+    findings = audit_dump(dump)
+    kinds = {f.kind for f in findings}
+    assert "text-clearance" in kinds
+    assert "extension-through-own-text" in kinds
+    assert "title-block-text-overlap" in kinds
+    assert "title-block-cell-overflow" in kinds
+    overflow_rules = {f.b for f in findings if f.kind == "title-block-cell-overflow"}
+    assert "MATERIAL/ASME divider" in overflow_rules
+    assert "DWG.NO./REV divider" in overflow_rules
+
+
+def test_clean_title_block_has_zero_overlap_or_overflow_findings():
+    """Well-contained landscape and portrait title blocks produce zero
+    title-block findings."""
+    landscape = {
+        **_dump(
+            spans=[
+                ["AISI4140/4142HTsteel", 0.2179, 0.0269, 0.2508, 0.0296],
+                ["DRAWNPERASMEY14.100", 0.2333, 0.0229, 0.2582, 0.0245],
+                ["MHA-SM-02", 0.3108, 0.0239, 0.3447, 0.0288],
+                ["v57", 0.3737, 0.0235, 0.3837, 0.0282],
+            ],
+        ),
+        "layout": "landscape",
+    }
+    assert find_title_block_text_overlaps(landscape) == []
+    assert find_title_block_cell_overflow(landscape) == []
+
+    portrait = {
+        **_dump(
+            spans=[
+                ["Brass", 0.0611, 0.0270, 0.0680, 0.0294],
+                ["DRAWNPERASMEY14.100", 0.0809, 0.0229, 0.1058, 0.0245],
+                ["MHA-DT-12", 0.1602, 0.0239, 0.1941, 0.0288],
+                ["v57", 0.2175, 0.0229, 0.2276, 0.0277],
+            ],
+        ),
+        "width": 0.2794,
+        "height": 0.4318,
+        "title_block": [0.0636, 0.0, 0.2794, 0.066],
+        "layout": "portrait",
+    }
+    assert find_title_block_text_overlaps(portrait) == []
+    assert find_title_block_cell_overflow(portrait) == []
