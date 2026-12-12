@@ -654,7 +654,6 @@ def context(
     # U, the raw back face back_skim behind K; the raw A edge and N end stand
     # where the largest blank puts them.
     raw_s = g["s_end"] + end_skim
-    raw_n = raw_s - l_max
     raw_a = g["under"] - under_skim + w_max
     frames = {
         # Lying, a broad face up (it becomes K), the A edge at the fixed jaw,

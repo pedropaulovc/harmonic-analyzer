@@ -232,14 +232,14 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) 
     assert titles.index("Top face to the height") < titles.index("Locating end skim")
     assert titles.index("Locating end skim") < titles.index("Rebate")
 
-    for title, prog in (
-        ("Locating edge skim", "ms-stop-block-02-edge"),
-        ("Mating face to the depth", "ms-stop-block-03-mating"),
-        ("Rebate", "ms-stop-block-06-rebate"),
+    for title, prog, moving_face in (
+        ("Locating edge skim", "ms-stop-block-02-edge", "sawn"),
+        ("Mating face to the depth", "ms-stop-block-03-mating", "as_bought"),
+        ("Rebate", "ms-stop-block-06-rebate", "as_bought"),
     ):
         hold = by_title[title]["vise_hold"]
         assert hold["fixed_jaw_face"] == "machined", title
-        assert hold["moving_jaw_face"] == "as_bought", title
+        assert hold["moving_jaw_face"] == moving_face, title
         assert hold["moving_jaw_contact"] == "rod", title
         boxes = next(
             kwargs["boxes"]

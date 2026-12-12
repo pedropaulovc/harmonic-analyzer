@@ -435,7 +435,7 @@ def context(
     rebate_width = f["rebate_back"]["rebate_width"]
     _agree(plan, "thickness_min_mm", rebate_width[1] + back_wall[0])
     _agree(plan, "thickness_max_mm", rebate_width[0] + back_wall[1])
-    # ms-stop-block-02-mating faces to the window's middle: at +.010/0 on the rebate (owner
+    # ms-stop-block-03-mating faces to the window's middle: at +.010/0 on the rebate (owner
     # ruling 2026-11-21) the window's floor is the model's (.48) REF depth,
     # so facing to the model would aim at the reject edge.
     _agree(
@@ -617,7 +617,7 @@ def context(
             f"G1 Y{near:.3f} F{{feed}}",
         ]
     rebate_lines = [f"G0 Z{CLEAR_MM:.3f}", *rough, *walls, f"G0 Z{CLEAR_MM:.3f}"]
-    # Setup 6 gauges the 3-flute 1/8 in cutter by a test plunge in the waste
+    # Setup 7 gauges the 3-flute 1/8 in cutter by a test plunge in the waste
     # end, read with one minus pin: at its most not over the largest good
     # cut, it must not enter. Only an oversize cut is gauged: it would leave
     # the rebate over its band, past rework, while an undersize one leaves
@@ -665,10 +665,10 @@ def context(
             f"the test hole at X{test_x:g} is not {TEST_WALL_MM} mm inside the waste end"
         )
 
-    # ms-stop-block-06-locating-end/ms-stop-block-07-far-end, the ends, and ms-stop-block-06-locating-end's roof chamfer: machine X = height - y (the
+    # ms-stop-block-07-locating-end/ms-stop-block-08-far-end, the ends, and ms-stop-block-07-locating-end's roof chamfer: machine X = height - y (the
     # top face at X0), the faces along X, Y across [-depth, 0]; the chamfer
     # mill's axis offset outside the top face, its point below the end so
-    # the cone cuts the printed leg on both faces. ms-stop-block-08-far-chamfer chamfers the far
+    # the cone cuts the printed leg on both faces. ms-stop-block-09-far-chamfer chamfers the far
     # corner lying, top face up: its axis offset outside the far end (X0),
     # its point the same depth below the top face.
     chamfer_rpm, chamfer_feed = _setting(plan, shop, "locating chamfer")
@@ -684,7 +684,7 @@ def context(
     _agree(plan, "chamfer_tip_depth_mm", tip_depth)
     chamfer_ys = (tip_depth + APPROACH_MM, -depth - tip_depth - APPROACH_MM)
 
-    # ms-stop-block-09-thumb, the thumb hole from the locating edge into the rebate: machine
+    # ms-stop-block-10-thumb, the thumb hole from the locating edge into the rebate: machine
     # X = -x, Y = -z, Z = height - y.
     thumb = f["thumb_tap"]
     if thumb["axis"] != [0.0, 1.0, 0.0] or thumb["at"][1] != 0.0:
@@ -698,7 +698,7 @@ def context(
     if height - thumb_tip >= ceiling - 1.0:
         raise ValueError("the thumb drill's point comes within 1 mm of the roof")
     # The tap stop is set per part from the locating edge: the part's own
-    # height H (Op 160) less its own roof R (Op 220) less the clearance, so the
+    # height H (Op 90) less its own roof R (Ops 150-160) less the clearance, so the
     # point stops that clearance under the roof whatever H and R read inside
     # their bands; it passes the floor by the rebate height less the clearance.
     # thumb_tap_reach_mm is that stop at the nominal H and R.
@@ -738,7 +738,7 @@ def context(
             "'thumb drill' peck is not process.peck_43_mm with full retract"
         )
 
-    # ms-stop-block-11-plate-tap-1/ms-stop-block-12-plate-tap-2, the plate holes after MHA-MS-03's pair pilot: machine X =
+    # ms-stop-block-12-plate-tap-1/ms-stop-block-13-plate-tap-2, the plate holes after MHA-MS-03's pair pilot: machine X =
     # -y (X0 the locating edge), Y = -x (Y0 the locating end).
     plate_xy = []
     for name in ("plate_tap_1", "plate_tap_2"):

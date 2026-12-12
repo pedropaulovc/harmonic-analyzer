@@ -619,7 +619,6 @@ def context(
     # Y0, the front face's skim beyond Z0, each other face the rest of the
     # section beyond them.
     raw_front = front_skim
-    raw_rear = front_skim - section
     frames = {
         # Underside up, the raw front face against the fixed jaw.
         "underside": _frame([0.0, 0.0, raw_front], [0, 0, 1], [0, -1, 0]),
