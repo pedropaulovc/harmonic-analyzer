@@ -914,7 +914,6 @@ def context(
         "model": {"origin": origin, "axes": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]},
         "thick": thick,
         "blank": list(blank),
-        "blank_max": b_max,
         "hub": [hub_x, hub_y],
         "hub_dia": hub["nominal_dia"],
         "names": names,
@@ -1033,7 +1032,6 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
             },
         )
 
-    b_max = ctx["blank_max"]
     *_faces, rs2, rs3 = (name for name, _ops in PROGRAMS)
     out: list[tuple[str, str, dict[str, Any]]] = []
     # One face pass a file on the Tri Fly already in and zeroed (no M6), no
