@@ -609,12 +609,20 @@ def test_numeral_profile_scale_makes_the_v_readable_without_crowding() -> None:
     block = max(map(len, callouts.CALLOUTS["TickDepth"].splitlines())) * 0.00275
     assert tick_x + block < 0.419 - 0.005
     assert tick_y - 2.5 * 0.0034 > profile.ymax + 0.008
-    # The cutting line misses every graduation by a visible margin and still
-    # crosses the zero's straight side strokes, short of its end facets.
-    minor = spec.SCALE_START_X + spec.MINOR_SPACING
-    assert drawing.NUMERAL_SECTION_X - (minor + spec.TICK_WIDTH / 2.0) > 0.3
+    # The cutting line sits midway between minor ticks 1 and 2 (> 0.5 mm clear
+    # of both in model space, > 2.0 mm on the 4:1 partial parent; #2732) and
+    # still crosses the zero's straight side strokes, short of its end facets.
+    minor1_far = spec.SCALE_START_X + spec.MINOR_SPACING + spec.TICK_WIDTH / 2.0
+    minor2_near = spec.SCALE_START_X + 2.0 * spec.MINOR_SPACING - spec.TICK_WIDTH / 2.0
+    assert drawing.NUMERAL_SECTION_X - minor1_far > 0.5
+    assert minor2_near - drawing.NUMERAL_SECTION_X > 0.5
     zero_start = spec.SCALE_START_X + spec.TICK_WIDTH / 2.0 + spec.NUMERAL_GAP_MM
     assert drawing.NUMERAL_SECTION_X < zero_start + 0.84 * spec.NUMERAL_HEIGHT_MM
+    parent_scale = (
+        drawing.NUMERAL_PROFILE_PARENT_SCALE[0] / drawing.NUMERAL_PROFILE_PARENT_SCALE[1]
+    )
+    assert (drawing.NUMERAL_SECTION_X - minor1_far) * parent_scale >= 2.0
+    assert "4:1" in callouts.SECTION_PARENT_VIEW_NOTE
 
 
 def test_the_stick_is_a_feature_export_part_with_one_owner_per_face() -> None:

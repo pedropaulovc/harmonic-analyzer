@@ -984,14 +984,19 @@ _RIM_BORE_DIA_X = _HUB_DIA_X - _HUB_DIA_TEXT_HALF - _TEXT_OFF_LINE
 _GROOVE_DIA_X = _RIM_BORE_DIA_X - _TEXT_OFF_LINE - _GROOVE_BLOCK_HALF
 _RIM_OD_DIA_X = _GROOVE_DIA_X - _GROOVE_BLOCK_HALF - _TEXT_OFF_LINE
 # Keep dimension lines off the hatched 0/180 deg spokes (owner review
-# 2026-11-07). Above the rim, three rows stack left of the rim back face,
-# smallest span nearest: spoke face offset (.08), spoke thickness (.16), and
-# rim width (.31), with spoke witnesses anchored at the rim bore.
+# 2026-11-07). Above the rim, four rows stack left of the rim back face,
+# smallest span nearest: spoke face offset (.08), spoke thickness (.16),
+# groove-centre offset from rim back face (.16, #3538), and rim width (.31),
+# with spoke witnesses anchored at the rim bore.
 _SPOKE_FACE_ROW = SECTION_CENTER[1] + _RIM_R + 0.006
 _SPOKE_ROW = _SPOKE_FACE_ROW + 0.0055
-_RIM_WIDTH_ROW = _SPOKE_ROW + 0.0055
+_GROOVE_FACE_ROW = _SPOKE_ROW + 0.0055
+_RIM_WIDTH_ROW = _GROOVE_FACE_ROW + 0.0055
 SPOKE_FACE_TEXT_XY = _beside(
     _section_x(RIM_AXIAL / 2.0), -1, 3, _SPOKE_FACE_ROW + _ONE_LINE_UP
+)
+GROOVE_FACE_TEXT_XY = _beside(
+    _section_x(RIM_AXIAL / 2.0), -1, 3, _GROOVE_FACE_ROW + _ONE_LINE_UP
 )
 # The spigot Ø's dimension line, 7.2 mm past the spigot end.
 _SPIGOT_DIM_X = _section_x(HUB_FRONT_Z) + 0.0072
@@ -1101,6 +1106,7 @@ SECTION_DIAMETER_KEEP = {
     "RimInnerDiaDim": (_RIM_BORE_DIA_X, SECTION_CENTER[1] - 0.030),
     "RimOuterDiaDim": (_RIM_OD_DIA_X, SECTION_CENTER[1]),
     "SpokeFaceOffset": SPOKE_FACE_TEXT_XY,
+    "GrooveFaceOffset": GROOVE_FACE_TEXT_XY,
 }
 
 

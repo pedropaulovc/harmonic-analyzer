@@ -63,8 +63,9 @@ ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"
 PARENT_VIEW_NOTE = "FRONT VIEW SCALE 1:2"
 BOTTOM_PARENT_VIEW_NOTE = "BOTTOM VIEW SCALE 1:2"
 # Unturned so SolidWorks prints each G clear of its arrow (machinist review,
-# run 20261031T082305583Z-d97607f2); the label says it is turned.
-SECTION_PARENT_VIEW_NOTE = "FRONT VIEW ROTATED 180°"
+# run 20261031T082305583Z-d97607f2), enlarged 4:1 and cropped around the zero
+# numeral so cutting plane G-G visibly clears both flanking minor ticks (#2732).
+SECTION_PARENT_VIEW_NOTE = "FRONT VIEW (PARTIAL)\nROTATED 180°, SCALE 4:1"
 
 # dimension name -> the rows printed below its value (rule 7: a location
 # carries its value and band; a callout at most two lines of words).

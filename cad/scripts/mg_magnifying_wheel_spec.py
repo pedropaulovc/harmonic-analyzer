@@ -103,7 +103,12 @@ TIE2_FROM_SPOKE_DEG = (
 if not 0.0 < TIE2_FROM_SPOKE_DEG < 90.0:
     raise AssertionError("TIE 2 must sit in the acute sector past its spoke")
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    DIAMETER_REFERENCE: {"RimOuterDiaDim", "RimInnerDiaDim", "SpokeFaceOffset"},
+    DIAMETER_REFERENCE: {
+        "RimOuterDiaDim",
+        "RimInnerDiaDim",
+        "SpokeFaceOffset",
+        "GrooveFaceOffset",
+    },
     SPOKE_REFERENCE: {"SpokePitch", "Tie2Clock"},
     "SpokeProfile": {"SpokeRootWidth", "SpokeTipWidth"},
     "Spoke": {"SpokeAxial"},
@@ -153,6 +158,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "RimOuterDiaDim": 2,
         "RimInnerDiaDim": 2,
         "SpokeFaceOffset": 2,
+        "GrooveFaceOffset": 2,
     },
     SPOKE_REFERENCE: {"SpokePitch": 0, "Tie2Clock": 0},
     "SpokeProfile": {"SpokeRootWidth": 2, "SpokeTipWidth": 2},
@@ -196,6 +202,10 @@ DRAWING_REFERENCE_PRECISION: dict[str, int] = {
 # thickness is: the spokes stand centred in the rim, (RIM_AXIAL -
 # SPOKE_AXIAL) / 2 in from each face.
 SPOKE_FACE_OFFSET = (RIM_AXIAL - SPOKE_AXIAL) / 2.0
+# The pen-wire groove's centre plane (z = 0) is located from the rim's back
+# face on A-A (DIAMETER_REFERENCE's GrooveFaceOffset, a model dimension so the
+# part owns its .XX row; #3538): centred in the .31 rim.
+GROOVE_FACE_OFFSET = RIM_AXIAL / 2.0
 # The rim's two Ø on DIAMETER_REFERENCE (printed with the Ø token).
 REFERENCE_DIAMETERS = ("RimInnerDiaDim", "RimOuterDiaDim")
 # The spigot root's radius prints as the single limit R.004 MAX: no native
@@ -281,6 +291,7 @@ _RIM_FILLET = _printed(RIM_FILLET_R, "RimFilletR")
 _RIM_AXIAL_MIN = printed_limits(
     RIM_AXIAL, DRAWING_REFERENCE_PRECISION["rim axial width"]
 )[0]
+_GROOVE_FACE_OFFSET = _printed(GROOVE_FACE_OFFSET, "GrooveFaceOffset")
 # The groove's two sizes print .XXX on the title block's row (#2314).
 _GROOVE_BOTTOM = printed_limits(GROOVE_BOTTOM_DIA, _PLACES["GrooveBottomDia"])
 _GROOVE_R = printed_limits(GROOVE_R, _PLACES["GrooveR"])
@@ -354,10 +365,17 @@ TIE2_SPOKE_WALL = (
     - _TIE_R_MAX
     - _TIE2_WANDER
 )
-# TIE 2 to the rim's side faces: it breaks into the bore at mid-width, where
-# the faces end at the rim-bore edges' largest break (.010: 3.810 - 0.254
-# - 0.559 - 0.029 = 2.968).
-TIE2_FACE_WALL = _RIM_AXIAL_MIN / 2.0 - _EDGE_BREAK_MAX - _TIE_R_MAX - _TIE2_WANDER
+# TIE 2 to the rim's side faces: it drills from the groove bottom (located at
+# GrooveFaceOffset .16 +/-.01 from the rim back face across the .31 +/-.01 rim),
+# so the nearer face at the worst case is the front face (.30 - .17 = .130 in =
+# 3.302 mm), less the rim-bore edge's largest break (.010), drill radius and
+# wander (3.302 - 0.254 - 0.559 - 0.029 = 2.460 >= 2.032).
+TIE2_FACE_WALL = (
+    min(_GROOVE_FACE_OFFSET[0], _RIM_AXIAL_MIN - _GROOVE_FACE_OFFSET[1])
+    - _EDGE_BREAK_MAX
+    - _TIE_R_MAX
+    - _TIE2_WANDER
+)
 # Spigot to bore at the smallest finished spigot and the largest finished
 # bore, and the groove floor to the rim ID.
 SPIGOT_WALL = (SPIGOT_DIA_MIN - WHEEL_BORE_MAX) / 2.0

@@ -141,11 +141,12 @@ def test_walls_and_groove_hold_at_the_printed_bands() -> None:
     assert geom.TIE1_DRUM_OPENING >= geom.LEVER_WIRE_DIA
     # 8 o'clock seen from the front, midway between two spokes.
     assert geom.TIE1_CLOCK_DEG == pytest.approx(-150.0, abs=0.1)
-    # TIE 2 breaks into the bore at mid-width: its ligament ends at the
-    # rim-bore edges' break, the title block's .010 at most, on a rim .31
-    # wide at .XX.  The casting's R.03 MAX rounds are gone with the casting.
+    # TIE 2 drills from the groove bottom (located at GrooveFaceOffset .16 +/-.01
+    # from the rim back face across the .31 +/-.01 rim): the nearer face at the
+    # worst case is the front face (.30 - .17 = .130 in), less the .010 edge
+    # break, #60 radius and drill wander.
     assert spec.WALLS["tie2_to_rim_faces"] == pytest.approx(
-        (0.31 - 0.01) * inch / 2.0
+        ((0.31 - 0.01) - (0.16 + 0.01)) * inch
         - 0.010 * inch
         - (0.040 + 0.004) * inch / 2.0
         - (rim.GROOVE_BOTTOM_DIA + 0.005 * inch - (3.46 - 0.01) * inch)
@@ -153,7 +154,7 @@ def test_walls_and_groove_hold_at_the_printed_bands() -> None:
         * math.tan(math.radians(0.3)),
         abs=1e-3,
     )
-    assert spec.WALLS["tie2_to_rim_faces"] == pytest.approx(2.9692, abs=1e-3)
+    assert spec.WALLS["tie2_to_rim_faces"] == pytest.approx(2.4612, abs=1e-3)
     assert not hasattr(geom, "CAST_ROUND_R")
     assert "rim bore round" not in spec.DRAWING_REFERENCE_PRECISION
     assert not hasattr(drawing, "ROUND_CALLOUT")
@@ -465,13 +466,18 @@ def test_no_gdt_frames_and_one_sheet_dimension() -> None:
     assert spec.SPOKE_FACE_OFFSET == pytest.approx(
         (rim.RIM_AXIAL - geom.SPOKE_AXIAL) / 2.0
     )
+    assert spec.GROOVE_FACE_OFFSET == pytest.approx(rim.RIM_AXIAL / 2.0)
     reference = spec.DIAMETER_REFERENCE
     assert "SpokeFaceOffset" in spec.DRAWING_DIMENSIONS[reference]
+    assert "GrooveFaceOffset" in spec.DRAWING_DIMENSIONS[reference]
     assert set(spec.DRAWING_REFERENCE_PRECISION) == {"rim axial width"}
     assert spec.DRAWING_PRECISION[reference]["SpokeFaceOffset"] == 2
+    assert spec.DRAWING_PRECISION[reference]["GrooveFaceOffset"] == 2
     assert "spoke face" not in spec.DRAWING_REFERENCE_PRECISION
     assert "SpokeFaceOffset" in drawing.SECTION_DIAMETER_KEEP
+    assert "GrooveFaceOffset" in drawing.SECTION_DIAMETER_KEEP
     assert "SpokeFaceOffset" not in spec.REFERENCE_DIAMETERS
+    assert "GrooveFaceOffset" not in spec.REFERENCE_DIAMETERS
     assert not hasattr(mg_magnifying_wheel_spec, "GEOMETRIC_TOLERANCES_MM")
 
 

@@ -66,12 +66,12 @@ END_FLOAT = (
     HUB0_SOUTH_FACE_Z - SOUTH_EAR_INNER_Z,
     NORTH_EAR_INNER_Z - HUB19_NORTH_FACE_Z,
 )
-# North ear inner face is DRO-located off the drum bank at the title block's .010
-# window (MHA-DT-00 row 5: 2.631-2.641; .0052 band off .001 grid, Codjiflo 3550-r5).
+# North ear inner face is DRO-located off the drum bank at +/-.008 in (B12,
+# #3565: prints 2.628-2.643 on MHA-DT-00 sheet 15 row 5).
 # South bracket sets EAR_INNER_SPAN at +/-.005 in (.XXX, delegated ruling 2026-11-25
 # under drawing-simplicity-policy.md rule 4 / 2026-11-24; replaces +/-.004 #2144 D20).
-# Separate from FRONT_STRAP_LOCATE_BAND (0.10, N-01); END_CLEARANCE_MIN (0.528, 0.249).
-NORTH_EAR_LOCATE_BAND = 0.132  # DRO edge-find on the ear's inner face, +/-.0052
+# Separate from FRONT_STRAP_LOCATE_BAND (0.10, N-01); END_CLEARANCE_MIN (0.457, 0.178).
+NORTH_EAR_LOCATE_BAND = 0.2032  # DRO edge-find on the ear's inner face, +/-.008 in
 EAR_INNER_SPAN = NORTH_EAR_INNER_Z - SOUTH_EAR_INNER_Z
 EAR_SPAN_BAND = 0.127  # +/-.005, the title block's .XXX
 # Each ear's inner face off its nominal station, (south, north).

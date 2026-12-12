@@ -3315,6 +3315,19 @@ def build(adapter) -> dict[str, str]:
         ground=False,
         label="pinion-lift-rod (in the blocks' raised west bores)",
     )
+    # Insert cam (MHA-DT-23), spring (MHA-DT-24), follower pin (MHA-DT-25) in
+    # part-number order so BOM items 23/24/25 match MHA-DT-23/24/25 (#3237).
+    pinion_cams: dict[str, str] = {}
+    for tag, z0 in (("front", CAM_Z0[0]), ("back", CAM_Z0[1])):
+        pinion_cams[tag] = place_component(
+            adapter,
+            "dt-pinion-cam",
+            [LIFT_X, LIFT_Y, z0],
+            [0.0, 0.0, 0.0],
+            PINION_CAM_ROWS,
+            ground=False,
+            label=f"pinion-cam {tag} (parked ecc down)",
+        )
     place_component(
         adapter,
         "dt-pinion-spring",
@@ -3333,17 +3346,6 @@ def build(adapter) -> dict[str, str]:
             FPIN_ROWS,
             ground=False,
             label=f"pinion-cam-pin {tag} (edge-seat follower)",
-        )
-    pinion_cams: dict[str, str] = {}
-    for tag, z0 in (("front", CAM_Z0[0]), ("back", CAM_Z0[1])):
-        pinion_cams[tag] = place_component(
-            adapter,
-            "dt-pinion-cam",
-            [LIFT_X, LIFT_Y, z0],
-            [0.0, 0.0, 0.0],
-            PINION_CAM_ROWS,
-            ground=False,
-            label=f"pinion-cam {tag} (parked ecc down)",
         )
     # MHA-DT-VN-72 in each cam's tap, point on the MHA-DT-17 flat: the taps
     # point straight down in the parked pose (PINION_CAM_ROWS, the cam's -Y),

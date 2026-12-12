@@ -110,6 +110,7 @@ from mg_magnifying_wheel_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_NOTES,
     DRAWING_PRECISION,
+    GROOVE_FACE_OFFSET,
     HUB_FILLET_PRINTED,
     REFERENCE_DIAMETERS,
     REFERENCE_SKETCHES,
@@ -502,13 +503,20 @@ def _diameter_reference(adapter) -> list[tuple[str, str]]:
         f"{feature} SpokeFaceOffset witness",
         adapter.add_line(*face_start, *face_end),
     )
+    groove_r = GROOVE_BOTTOM_DIA / 2.0
+    groove_start = to_sketch((groove_r, 0.0, 0.0))
+    groove_end = to_sketch((groove_r, 0.0, -REFERENCE_WITNESS_LEN))
+    groove = check(
+        f"{feature} GrooveFaceOffset witness",
+        adapter.add_line(*groove_start, *groove_end),
+    )
     set_sketch_direct_db(adapter, False)
-    for line in (*lines, face):
+    for line in (*lines, face, groove):
         segment = _early_bound(adapter._sketch_entities[line], "ISketchSegment")
         segment.ConstructionGeometry = True
         if not bool(segment.ConstructionGeometry):
             raise RuntimeError(f"{feature} {line}: construction flag rejected")
-    for line in (axis, *lines, face):
+    for line in (axis, *lines, face, groove):
         check(
             f"{feature} {line} axial",
             adapter.add_sketch_constraint(line, None, _AXIAL),
@@ -578,6 +586,33 @@ def _diameter_reference(adapter) -> list[tuple[str, str]]:
         "SpokeFaceOffset",
     )
     dims.record("SpokeFaceOffset")
+    # The pen-wire groove's centre witness: on the groove bottom radius at z=0,
+    # located from the OD witness's start (the rim's back face; #3538).
+    dimension_between(
+        adapter,
+        f"{groove}.start",
+        "origin",
+        _RADIAL_DISTANCE,
+        groove_r,
+        f"{feature} GrooveFaceOffset witness radius",
+    )
+    dims.record(None)
+    check(
+        f"{feature} GrooveFaceOffset witness length",
+        adapter.add_sketch_dimension(
+            groove, None, "linear", REFERENCE_WITNESS_LEN
+        ),
+    )
+    dims.record(None)
+    dimension_between(
+        adapter,
+        f"{lines[0]}.start",
+        f"{groove}.start",
+        _AXIAL_DISTANCE,
+        GROOVE_FACE_OFFSET,
+        "GrooveFaceOffset",
+    )
+    dims.record("GrooveFaceOffset")
     ensure_fully_defined(adapter, feature)
     check(f"exit_sketch {feature}", adapter.exit_sketch())
     name_last_feature(adapter, feature)

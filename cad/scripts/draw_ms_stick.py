@@ -116,28 +116,44 @@ NUMERAL_10_MODEL_CENTER = (
 NUMERAL_10_RADIUS_MM = 2.6
 NUMERAL_10_CENTER = (0.060, 0.074)
 NUMERAL_10_KEEP = {"Numeral10XGap": (0.050, 0.100)}
-# A 1:1 parent spreads the across-the-bar cutting line (and its two arrows)
-# over a readable 11 mm instead of a 1:2 nick.
-NUMERAL_PROFILE_PARENT_CENTER = (0.200, 0.250)
-# Upper-left of its label: right of the bar's end, clear of the G letters.
-SECTION_PARENT_NOTE_XY = (0.310, 0.257)
+# Enlarged 4:1 partial parent centred on the zero numeral and cropped to the
+# zero-region corridor (#2732): at 1:1 the 0.51 mm clearance between G-G and
+# minor ticks 1 and 2 was narrower than the cutting-plane line width; at 4:1
+# G-G shows a 2.0 mm white corridor on both sides through the 0 numeral.
+NUMERAL_PROFILE_PARENT_SCALE = (4.0, 1.0)
+NUMERAL_PROFILE_PARENT_CENTER = (0.283, 0.233)
+NUMERAL_PROFILE_PARENT_MODEL_CENTER = (
+    part.SCALE_START_X + 2.0,
+    part.BODY_WIDTH / 2.0,
+    0.0,
+)
+# Crop rectangle half-extents in model mm: x = 55.0..62.0 (tick 0, minor 1,
+# G-G through numeral 0, minor 2, minor 3), y = -0.6..8.6 (full bar width).
+NUMERAL_PROFILE_PARENT_CROP_HALF_MM = (3.5, part.BODY_WIDTH / 2.0 + 0.6)
+# Upper-left of its label: right of the 4:1 partial view, clear of the G letters.
+SECTION_PARENT_NOTE_XY = (0.304, 0.242)
 # 3 mm right of the mm sheet's 0.280: the inch floor row (STOCK UNDER .080
 # MIN) is one character wider between detail F and the section.
 NUMERAL_PROFILE_CENTER = (0.283, 0.125)
 # The .016 V must read as a profile; 10:1 keeps the full bar section on sheet.
 NUMERAL_PROFILE_SCALE = (10.0, 1.0)
-# Cut through the zero's straight side strokes, midway between the first minor
-# tick's far wall and the end-facet transition (0.84 of stroke-centre height)
-# so the cut stays cleanly clear of the tick.
+# Cut through the zero's straight side strokes, midway between minor tick 1's
+# far wall and minor tick 2's near wall (0.507 mm clear on both sides, short of
+# the zero's end-facet transition at 0.84 of stroke-centre height; #2732).
 _MINOR_TICK_FAR_WALL = part.SCALE_START_X + part.MINOR_SPACING + part.TICK_WIDTH / 2.0
+_MINOR2_TICK_NEAR_WALL = (
+    part.SCALE_START_X + 2.0 * part.MINOR_SPACING - part.TICK_WIDTH / 2.0
+)
 _ZERO_SIDE_END = (part.SCALE_START_X + part.TICK_WIDTH / 2.0 + part.NUMERAL_GAP_MM
                   + part.NUMERAL_STROKE_WIDTH_MM / 2.0
                   + 0.84 * (part.NUMERAL_HEIGHT_MM - part.NUMERAL_STROKE_WIDTH_MM))
-NUMERAL_SECTION_X = (_MINOR_TICK_FAR_WALL + _ZERO_SIDE_END) / 2.0
-# Each G letter prints 1.4 mm below to 5.0 mm above its arrow; these overshoots
-# keep both G letters clear of the arrows and bar edges on the unturned parent.
-NUMERAL_SECTION_OVERSHOOT_MM = 4.0
-NUMERAL_SECTION_FOOT_OVERSHOOT_MM = 6.5
+NUMERAL_SECTION_X = (_MINOR_TICK_FAR_WALL + _MINOR2_TICK_NEAR_WALL) / 2.0
+if NUMERAL_SECTION_X >= _ZERO_SIDE_END:
+    raise AssertionError("G-G cutting plane must cross the zero's straight side strokes")
+# At 4:1 scale, 1.6 mm top / 2.0 mm foot gives 6.4 / 8.0 mm sheet overshoot,
+# keeping both G letters clear of the bar edges, top border, and TickDepth.
+NUMERAL_SECTION_OVERSHOOT_MM = 1.6
+NUMERAL_SECTION_FOOT_OVERSHOOT_MM = 2.0
 # The 10 tick's land (reference) from the end face nearest the 10: arrows
 # outside the 3.4 mm span, the text right of them, between the bar's end and
 # the isometric.
@@ -554,6 +570,86 @@ def _engraving_detail(
     return detail
 
 
+@_telemetry.traced("drawing.ms_profile_parent")
+def _place_profile_parent(adapter: Any) -> Any:
+    """Place the 4:1 unturned front view centred on the zero-numeral corridor
+    (NUMERAL_PROFILE_PARENT_MODEL_CENTER -> NUMERAL_PROFILE_PARENT_CENTER)."""
+    view = _early_bound(
+        place_view(
+            adapter,
+            str(SOURCE),
+            "*Back",
+            *NUMERAL_PROFILE_PARENT_CENTER,
+            scale=NUMERAL_PROFILE_PARENT_SCALE,
+        ),
+        "IView",
+    )
+    set_hidden_lines_removed(adapter, view)
+    model_centre_m = tuple(value / 1000.0 for value in NUMERAL_PROFILE_PARENT_MODEL_CENTER)
+    actual = model_point_in_view(
+        adapter, view, model_centre_m, label="numeral G-G parent centre"
+    )
+    if math.dist(actual, NUMERAL_PROFILE_PARENT_CENTER) > 1e-6:
+        position = tuple(float(value) for value in view.Position)
+        target = [
+            position[axis] + NUMERAL_PROFILE_PARENT_CENTER[axis] - actual[axis]
+            for axis in range(2)
+        ]
+        if not view.SetViewPosition(double_array(target), False):
+            raise RuntimeError("numeral G-G parent could not be centred on the zero region")
+        rebuild_drawing(adapter, label="centre numeral G-G parent")
+        actual = model_point_in_view(
+            adapter, view, model_centre_m, label="numeral G-G parent placed centre"
+        )
+        if math.dist(actual, NUMERAL_PROFILE_PARENT_CENTER) > 1e-5:
+            raise RuntimeError(f"numeral G-G parent centre drifted: {actual}")
+    return view
+
+
+@_telemetry.traced("drawing.ms_crop_profile_parent")
+def _crop_profile_parent(adapter: Any, parent: Any) -> None:
+    """Crop the 4:1 G-G parent to the zero-numeral window around
+    NUMERAL_PROFILE_PARENT_CENTER (draw_fr_rocker_arm_support pattern)."""
+    draw = adapter.currentModel
+    ddoc = _early_bound(draw, "IDrawingDoc")
+    native = _early_bound(parent, "IView")
+    if not ddoc.ActivateView(view_name(adapter, native)):
+        raise RuntimeError("cannot activate numeral G-G parent for cropping")
+    draw.ClearSelection2(True)
+    scale = NUMERAL_PROFILE_PARENT_SCALE[0] / NUMERAL_PROFILE_PARENT_SCALE[1]
+    half_x = NUMERAL_PROFILE_PARENT_CROP_HALF_MM[0] * scale / 1000.0
+    half_y = NUMERAL_PROFILE_PARENT_CROP_HALF_MM[1] * scale / 1000.0
+    cx, cy = NUMERAL_PROFILE_PARENT_CENTER
+    sketch = _early_bound(native.GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    corners = []
+    for x, y in ((cx - half_x, cy - half_y), (cx + half_x, cy + half_y)):
+        point = _early_bound(utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint")
+        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
+        corners.append(tuple(float(value) for value in projected.ArrayData))
+    manager = _early_bound(draw.SketchManager, "ISketchManager")
+    previous = bool(manager.AddToDB)
+    manager.AddToDB = True
+    try:
+        segments = tuple(manager.CreateCornerRectangle(*corners[0], *corners[1]) or ())
+    finally:
+        manager.AddToDB = previous
+    if len(segments) != 4:
+        raise RuntimeError(f"numeral G-G parent crop fence has {len(segments)} segments, not 4")
+    for segment in segments:
+        if not _early_bound(segment, "ISketchSegment").Select4(True, None):
+            raise RuntimeError("failed to select numeral G-G parent crop fence")
+    status = int(native.Crop2(False, False, 1))
+    if status != 1:
+        raise RuntimeError(f"failed to crop numeral G-G parent: Crop2 status {status}")
+    draw.ClearSelection2(True)
+    rebuild_drawing(adapter, label="crop numeral G-G parent")
+    native.UpdateViewDisplayGeometry()
+    if not bool(native.IsCropped()):
+        raise RuntimeError("numeral G-G parent did not retain its crop")
+
+
 def _numeral_profile(adapter: Any, parent: Any) -> Any:
     """Whole-bar full section across both straight side strokes of the zero numeral."""
     endpoints = tuple(
@@ -795,12 +891,13 @@ def build(adapter: Any) -> dict[str, str]:
             adapter, numeral_10, keep=NUMERAL_10_KEEP, view_label="numeral 10 detail",
             dimensions_by_feature=part.DRAWING_DIMENSIONS)
     # Keep unturned: SolidWorks places section letters in the parent's frame,
-    # so rotating 180 deg prints each G back across its own arrowhead.
-    profile_parent = place_view(
-        adapter, str(SOURCE), "*Back", *NUMERAL_PROFILE_PARENT_CENTER, scale=SHEET_SCALE)
-    set_hidden_lines_removed(adapter, profile_parent)
+    # so rotating 180 deg prints each G back across its own arrowhead. Enlarged
+    # 4:1 and cropped around the zero numeral so G-G visibly clears both minor
+    # ticks (#2732).
+    profile_parent = _place_profile_parent(adapter)
     add_property_linked_note(adapter, "Section Parent View Note", *SECTION_PARENT_NOTE_XY)
     profile = _numeral_profile(adapter, profile_parent)
+    _crop_profile_parent(adapter, profile_parent)
     section_annotations = curate_view_dimensions(
         adapter, profile, keep=SECTION_KEEP, view_label="numeral V section",
         dimensions_by_feature=part.DRAWING_DIMENSIONS,

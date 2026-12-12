@@ -739,6 +739,7 @@ def test_every_view_is_configured_before_the_bom(monkeypatch) -> None:
         "_assert_frame_bom_balloon_clearance": None,
         "_add_note_block": None,
         "_mark_deck_details": None,
+        "_add_support_explode_trail": None,
         "_label_deck_detail": None,
     }.items():
         monkeypatch.setattr(drawing, name, record(name, result))
@@ -749,3 +750,27 @@ def test_every_view_is_configured_before_the_bom(monkeypatch) -> None:
     assert events.count("_place_deck_detail") == len(drawing.DECK_DETAILS)
     assert events.count("_label_deck_detail") == len(drawing.DECK_DETAILS)
     assert events.index("_label_deck_detail") > bom
+    assert events.index("_add_support_explode_trail") > events.index("_reattach_frame_balloons")
+
+
+def test_support_explode_trail_links_item_3_back_to_its_deck_seat() -> None:
+    """#1481: item 3 (MHA-FR-05) explodes up and -X past the opposite end of the
+    deck, so sheet 2 draws a phantom explode trail along its two explode steps."""
+    import fr_frame_explode_spec as explode
+    from fr_harmonic_base_spec import STACK_HEIGHT
+    from fr_rocker_arm_support_spec import SUPPORT_WORLD_X, SUPPORT_WORLD_Z
+
+    seat, lifted, aside = drawing.support_explode_trail_mm()
+    assert seat == pytest.approx((SUPPORT_WORLD_X, STACK_HEIGHT, SUPPORT_WORLD_Z))
+    assert lifted == pytest.approx(
+        (SUPPORT_WORLD_X, STACK_HEIGHT + explode.SUPPORT_LIFT, SUPPORT_WORLD_Z)
+    )
+    assert aside == pytest.approx(
+        (
+            SUPPORT_WORLD_X + explode.SUPPORT_ASIDE_X,
+            STACK_HEIGHT + explode.SUPPORT_LIFT,
+            SUPPORT_WORLD_Z,
+        )
+    )
+    assert drawing.TRAIL_LINE_STYLE == 2
+    assert drawing.TRAIL_COLOR == 0
