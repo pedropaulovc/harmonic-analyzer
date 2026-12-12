@@ -1834,6 +1834,16 @@ def context(
     """Both halves' programs. ``features``, ``plans`` and ``steps`` are by
     half (``front``, ``back``); each plan is that half's reading of the
     family plan."""
+    # #3255: each half's pair-setup other_half_depth_* must match its mate's
+    # manifest depth band (the back's pre-face band includes grip_offset_nominal).
+    front_depth = features["front"]["features"]["bar_face"]["depth"]
+    _agree(plans["back"], "other_half_depth_min_mm", front_depth[0])
+    _agree(plans["back"], "other_half_depth_max_mm", front_depth[1])
+    back_grip = features["back"]["features"]["mating_face"]["grip_offset_nominal"]
+    back_depth = features["back"]["features"]["back_face"]["depth"]
+    _agree(plans["front"], "other_half_depth_min_mm", back_depth[0] + back_grip)
+    _agree(plans["front"], "other_half_depth_max_mm", back_depth[1] + back_grip)
+
     halves = {
         "front": _front_context(
             features["front"], plans["front"], shop, steps["front"]

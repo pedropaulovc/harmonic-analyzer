@@ -285,6 +285,19 @@ def context(
         p["blank_thickness_in"] * IN,
     )
     bl, bw, bt = blank
+    bl_min, bl_max = p["blank_length_min_in"] * IN, p["blank_length_max_in"] * IN
+    for key, expected in (
+        ("blank_length_min_mm", bl_min),
+        ("blank_length_max_mm", bl_max),
+    ):
+        if not math.isclose(p[key], expected, abs_tol=1e-2):
+            raise ValueError(
+                f"process.{key} {p[key]:g}, the recipe computes {expected:.3f}"
+            )
+    if not bl_min <= bl <= bl_max:
+        raise ValueError(
+            f"blank_length_in {p['blank_length_in']} is outside [{p['blank_length_min_in']}, {p['blank_length_max_in']}]"
+        )
     b_min, b_max = p["blank_thickness_min_in"] * IN, p["blank_thickness_max_in"] * IN
 
     # Faces at fixed Z (Z is thickness): face 1 roughs off half the nominal
@@ -449,11 +462,16 @@ def context(
     margins = {
         "far edge": min(y for _x, y in samples) + bw - reach,
         "left end": min(x for x, _y in samples) - reach,
-        "right end": bl - max(x for x, _y in samples) - reach,
+        "right end": bl_min - max(x for x, _y in samples) - reach,
     }
     broken = {k: round(v, 3) for k, v in margins.items() if v <= 0}
     if broken:
         raise ValueError(f"the outline slot breaks out of the blank at {broken} mm")
+    if margins["right end"] < p["sliver_width_min_mm"]:
+        raise ValueError(
+            f"at blank_length_min_in {p['blank_length_min_in']}, the right-end waste strip is "
+            f"{margins['right end']:.3f} mm (< sliver_width_min_mm {p['sliver_width_min_mm']})"
+        )
 
     # Tape seams run along X, each layer's at its distance from the fence face
     # (plan tape_seam_*_mm). The two layers' seams sit apart, and at no X do
@@ -844,6 +862,14 @@ def context(
     # Each face: one pass, fed -X from beside the blank's right end to past
     # its left, the cutter a radius and the approach clear of both ends.
     face_x = (bl + face_r + APPROACH_MM, -(face_r + APPROACH_MM))
+    if bl_max > plate_end:
+        raise ValueError(
+            f"blank_length_max_in {p['blank_length_max_in']} ({bl_max:.2f} mm) overhangs the sub-plate end {plate_end:.2f} mm"
+        )
+    if bl_max >= face_x[0] - face_r:
+        raise ValueError(
+            f"blank_length_max_in {p['blank_length_max_in']} ({bl_max:.2f} mm) reaches the Tri Fly plunge at X {face_x[0] - face_r:.2f} mm"
+        )
 
     def _face_gcode(height: float, stock_top: float) -> list[str]:
         return [

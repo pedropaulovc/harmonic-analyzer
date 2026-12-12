@@ -318,6 +318,10 @@ ref = "jack-screw-set-hhip-3900-0266"
 id = "files"
 name = "Files"
 ref = "jig-files"
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
 
 [[tools]]
 id = "air-chamfer"
@@ -406,7 +410,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Top: faces, plate top, walls, counterbore, notches, pockets, holes"
-uses = ["probe", "blocks-123", "jack", "jack-screw", "files"]
+uses = ["probe", "blocks-123", "jack", "jack-screw", "files", "stone"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -627,6 +631,16 @@ instruction_detailed = "The 3D probe still in. Each pocket in turn: Z up clear; 
 [[setups.operations]]
 instruction = "Before unclamping: the counterbore's centre (DTI), against this setup's Inspection."
 instruction_detailed = "Probe out, DTI in. Sweep it round the counterbore, turning the spindle by hand, and jog until it reads even: DRO X and Y are its centre. Band: this setup's Inspection."
+
+# Datum-corner pad check (#3937): T2's (1/8 in) left-notch passes end at
+# nominal Z0; if T2's setter length sits high of T1's floor, the X 0-.25,
+# Y -.25-0 corner T1 left standing stays proud under the strap blank's datum
+# corner.
+[[setups.operations]]
+instruction = "Before unclamping (DTI still in): zero DTI on T1's plate top near X .4000, Y −.4000, then sweep T2's datum corner (X 0–.2500, Y −.2500–0) up to the stop and fence roots."
+instruction_detailed = "Before unclamping, DTI still in the spindle. Zero the DTI on T1's milled plate top beside the corner (near X .4000, Y −.4000), then jog across T2's datum corner (X 0–.2500, Y −.2500–0) up to the stop and fence roots."
+inspection = "Datum corner flush with or below plate top (never proud). Proud: stone or scrape flush with the surrounding plate top (320 stone), or load T2 (1/8 in end mill; set 2800) and skim X 0–.2500, Y −.2500–0 down .0005–.001 in MDI, then re-sweep."
+gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"

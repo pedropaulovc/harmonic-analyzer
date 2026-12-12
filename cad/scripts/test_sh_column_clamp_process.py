@@ -391,9 +391,30 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
     assert {f.program for f in hits} == {"sh-column-clamp-back-13-face-off.nc"}
 
 
+def test_each_halfs_other_half_depth_matches_the_mates_manifest() -> None:
+    """#3255: each half's other_half_depth_* matches its mate's manifest band."""
+    parts = {part["id"]: part["parameters"] for part in PLAN["parts"]}
+    front_bar_depth = FEATURES["front"]["features"]["bar_face"]["depth"]
+    assert [
+        parts["back"]["other_half_depth_min_mm"],
+        parts["back"]["other_half_depth_max_mm"],
+    ] == pytest.approx(front_bar_depth, abs=1e-4)
+
+    back_depth = FEATURES["back"]["features"]["back_face"]["depth"]
+    grip_offset = FEATURES["back"]["features"]["mating_face"]["grip_offset_nominal"]
+    assert [
+        parts["front"]["other_half_depth_min_mm"],
+        parts["front"]["other_half_depth_max_mm"],
+    ] == pytest.approx([d + grip_offset for d in back_depth], abs=1e-4)
+
+
 @pytest.mark.parametrize(
     ("half", "key", "value", "detail"),
     [
+        ("front", "other_half_depth_min_mm", 15.0, "other_half_depth_min_mm"),
+        ("front", "other_half_depth_max_mm", 16.0, "other_half_depth_max_mm"),
+        ("back", "other_half_depth_min_mm", 17.0, "other_half_depth_min_mm"),
+        ("back", "other_half_depth_max_mm", 17.8, "other_half_depth_max_mm"),
         ("front", "upright_top_max_mm", 50.0, "upright_top_max_mm"),
         ("front", "blank_length_min_in", 1.88, "under the width"),
         ("front", "drill_tip_height_mm", -2.0, "drill_tip_height_mm"),
