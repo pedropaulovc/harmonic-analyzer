@@ -51,6 +51,11 @@ FIFO_RPC_RETRY_INTERVAL_S = 1
 STATUS_POLL_INTERVAL_S = 1
 # Consecutive read-outage budget only; this never acknowledges producer ownership.
 FIFO_LEAF_STATUS_RETRY_S = 120
+# Consecutive history-RPC outage budget while awaiting an attached leaf's result
+# (#1418). A healthy long-poll surviving longer than _HISTORY_HEALTHY_RESET_S
+# starts a fresh consecutive-outage window for any later transient blip.
+LEAF_RESULT_RETRY_S = FIFO_LEAF_STATUS_RETRY_S
+_HISTORY_HEALTHY_RESET_S = 150.0
 LEAF_TIMEOUT_DEFAULT_S = 15 * 60
 LEAF_TIMEOUT_MIN_S = 60
 LEAF_TIMEOUT_MAX_S = 3 * 3600
@@ -393,6 +398,66 @@ async def _reserved_leaf_status(handle, key: LeafKey) -> LeafStatus:
             await asyncio.sleep(
                 min(STATUS_POLL_INTERVAL_S, max(0, deadline - time.monotonic()))
             )
+
+
+async def _await_leaf_result(
+    handle, wf_id: str, identity: dict[str, str]
+) -> LeafResult:
+    """Await an attached leaf's result, retrying transient history-RPC faults.
+
+    Preserves the existing workflow/run binding and FIFO admission wait across
+    transient ``GetWorkflowExecutionHistory`` transport errors (#1418) without
+    resubmitting a duplicate leaf or extending its native budget. Explicit
+    cancellation, real terminal workflow failure, and non-transient RPC errors
+    propagate immediately.
+    """
+    from temporalio.client import WorkflowFailureError
+    from temporalio.exceptions import CancelledError
+
+    outage_deadline: float | None = None
+    attempt = 0
+    while True:
+        started = time.monotonic()
+        try:
+            return await handle.result(follow_runs=False)
+        except WorkflowFailureError as exc:
+            if not isinstance(exc.cause, CancelledError):
+                raise
+            return LeafResult(
+                state="failed",
+                exit_code=None,
+                worker_id="",
+                attempt=0,
+                cache_present=False,
+                log_blob=None,
+                failure_category="cancelled",
+                failure_message="cancelled via farm.py cancel",
+            )
+        except Exception as exc:
+            if not _is_transient_fifo_error(exc):
+                raise
+            now = time.monotonic()
+            healthy_reset = max(LEAF_RESULT_RETRY_S, _HISTORY_HEALTHY_RESET_S)
+            if outage_deadline is None or (now - started) >= healthy_reset:
+                outage_deadline = now + LEAF_RESULT_RETRY_S
+                attempt = 0
+            remaining = outage_deadline - now
+            if remaining <= 0:
+                raise TimeoutError(
+                    f"leaf result history RPC unavailable for "
+                    f"{LEAF_RESULT_RETRY_S}s: {wf_id}; accepted work remains "
+                    f"under the coordinator"
+                ) from exc
+            attempt += 1
+            delay = min(FIFO_RPC_RETRY_INTERVAL_S, remaining)
+            _telemetry.warn(
+                f"Transient history RPC error waiting for {wf_id} "
+                f"(retry {attempt}, {remaining:.0f}s left): {exc}",
+                **identity,
+                retry_attempt=attempt,
+                error=str(exc),
+            )
+            await asyncio.sleep(delay)
 
 
 def producer_build(display_name: str):
@@ -796,8 +861,6 @@ async def _dispatch(request: LeafRequest, wf_id: str) -> LeafResult:
     _display_name()
     if request.build_id != _required_build_id():
         raise BuildOwnershipError("leaf build ID does not match parent ownership")
-    from temporalio.client import WorkflowFailureError
-    from temporalio.exceptions import CancelledError
 
     client = await asyncio.wait_for(
         _connect_client(request.submitter), timeout=FIFO_RPC_TIMEOUT_S
@@ -862,21 +925,7 @@ async def _dispatch(request: LeafRequest, wf_id: str) -> LeafResult:
     _telemetry.event("farm.attached", **identity)
     record.update(state="bound", run_id=binding.run_id)
     _record_leaf(record, best_effort=True)
-    try:
-        result = await handle.result(follow_runs=False)
-    except WorkflowFailureError as exc:
-        if not isinstance(exc.cause, CancelledError):
-            raise
-        result = LeafResult(
-            state="failed",
-            exit_code=None,
-            worker_id="",
-            attempt=0,
-            cache_present=False,
-            log_blob=None,
-            failure_category="cancelled",
-            failure_message="cancelled via farm.py cancel",
-        )
+    result = await _await_leaf_result(handle, wf_id, identity)
     record.update(
         state=result.state,
         worker_id=result.worker_id,

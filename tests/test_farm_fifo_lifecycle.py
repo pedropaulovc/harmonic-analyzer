@@ -1252,9 +1252,12 @@ class _LeafControl:
         self.handles = []
         self.cancellations = []
         self.start_error = None
+        self.submit_response = self.reserved
         self.responses = []
         self.fallback = self.bound
         self.query_hook = None
+        self.result_outcomes = []
+        self.result_hook = None
         self.result_reads = 0
 
     async def connect(self, identity):
@@ -1282,7 +1285,7 @@ class _LeafControl:
             "build_id": self.request.build_id, "farm_run": FARM_RUN,
             "refresh_reason": None, "state": "requested",
         }]
-        return self.reserved
+        return self.submit_response
 
     async def query(self, name, arg, **options):
         assert name == "leaf_status"
@@ -1300,13 +1303,22 @@ class _LeafControl:
     async def result(self, *, follow_runs):
         assert follow_runs is False
         self.result_reads += 1
-        return self.result_value
+        if self.result_hook is not None:
+            await self.result_hook()
+        outcome = (
+            self.result_outcomes.pop(0)
+            if self.result_outcomes
+            else self.result_value
+        )
+        if isinstance(outcome, BaseException):
+            raise outcome
+        return outcome
 
     async def cancel(self):
         self.cancellations.append(True)
         raise AssertionError("consumer cancelled accepted remote work")
 
-    def assert_dispatch_safety(self, *, attached=False):
+    def assert_dispatch_safety(self, *, attached=False, expected_result_reads=None):
         assert len(self.updates) == 1, "reconciliation resubmitted accepted work"
         assert len(self.starts) == 1, "consumer restarted a workflow"
         expected = [(_farm.WORKFLOW_BUILD_FIFO_ID, {})]
@@ -1316,8 +1328,12 @@ class _LeafControl:
             }))
         assert self.handles == expected
         assert self.cancellations == []
-        assert self.result_reads == int(attached)
-        assert all(arg is self.queries[0][1] for _name, arg, _options in self.queries)
+        expected_reads = (
+            int(attached) if expected_result_reads is None else expected_result_reads
+        )
+        assert self.result_reads == expected_reads
+        if self.queries:
+            assert all(arg is self.queries[0][1] for _name, arg, _options in self.queries)
 
 
 class _LeafClient(_Client):
@@ -1569,3 +1585,158 @@ def test_reserved_leaf_query_cancellation_propagates_without_read_retry(leaf_con
 
     assert len(fake.queries) == 2
     fake.assert_dispatch_safety()
+
+
+def test_ungranted_bound_leaf_survives_transient_history_transport_error(
+    leaf_control, monkeypatch
+):
+    """#1418: a bound ungranted leaf waiting in FIFO survives GetWorkflowExecutionHistory
+    RPCError(UNKNOWN, 'transport error') without resubmission or admission loss."""
+    from temporalio.service import RPCError, RPCStatusCode
+
+    fake = leaf_control
+    clock = _SleepClock()
+    monkeypatch.setattr(_farm, "time", _Proxy(time, monotonic=clock.monotonic))
+    monkeypatch.setattr(_farm, "asyncio", _Proxy(asyncio, sleep=clock.sleep))
+    # Coordinator returns an already-bound ungranted leaf (state="bound"),
+    # matching the #1418 incident where the leaf was queued on solidworks-control.
+    fake.submit_response = fake.bound
+    fake.result_outcomes = [
+        RPCError("transport error", RPCStatusCode.UNKNOWN, b""),
+        fake.result_value,
+    ]
+
+    result = asyncio.run(_farm._dispatch(fake.request, fake.workflow_id))
+
+    assert result is fake.result_value
+    assert fake.queries == []
+    fake.assert_dispatch_safety(attached=True, expected_result_reads=2)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["timeout", "connection", "CANCELLED", "UNKNOWN", "DEADLINE_EXCEEDED",
+     "RESOURCE_EXHAUSTED", "ABORTED", "INTERNAL", "UNAVAILABLE"],
+)
+def test_post_attachment_transient_history_rpc_retries_without_resubmission(
+    leaf_control, monkeypatch, fault
+):
+    """#1418: post-attachment transient history RPC failures retry on the exact
+    same workflow/run binding without resubmitting or extending leaf_timeout_s."""
+    from temporalio.service import RPCError, RPCStatusCode
+
+    fake = leaf_control
+    clock = _SleepClock()
+    monkeypatch.setattr(_farm, "time", _Proxy(time, monotonic=clock.monotonic))
+    monkeypatch.setattr(_farm, "asyncio", _Proxy(asyncio, sleep=clock.sleep))
+    fake.responses = [replace(fake.bound, state="admitted")]
+    if fault == "timeout":
+        outage = TimeoutError("history long-poll timed out")
+    elif fault == "connection":
+        outage = ConnectionError("http2 stream reset")
+    else:
+        outage = RPCError("transient history error", getattr(RPCStatusCode, fault), b"")
+    fake.result_outcomes = [outage, outage, fake.result_value]
+
+    result = asyncio.run(_farm._dispatch(fake.request, fake.workflow_id))
+
+    assert result is fake.result_value
+    assert len(fake.queries) == 1
+    fake.assert_dispatch_safety(attached=True, expected_result_reads=3)
+
+
+def test_history_rpc_distinguishes_cancellation_and_real_workflow_failure(
+    leaf_control, monkeypatch
+):
+    """#1418: remote cancellation, local cancellation, real terminal workflow
+    failure, and definitive RPC refusals are never retried as transient faults."""
+    from temporalio.client import WorkflowFailureError
+    from temporalio.exceptions import ApplicationError, CancelledError
+    from temporalio.service import RPCError, RPCStatusCode
+
+    fake = leaf_control
+    fake.submit_response = fake.bound
+
+    # 1. Remote workflow cancellation -> failed LeafResult(failure_category="cancelled")
+    fake.result_outcomes = [WorkflowFailureError(cause=CancelledError("farm.py cancel"))]
+    cancelled_result = asyncio.run(_farm._dispatch(fake.request, fake.workflow_id))
+    assert cancelled_result.state == "failed"
+    assert cancelled_result.failure_category == "cancelled"
+    assert fake.result_reads == 1
+
+    # 2. Real terminal workflow failure -> propagates WorkflowFailureError immediately
+    fake.result_reads = 0
+    real_failure = WorkflowFailureError(cause=ApplicationError("native exit 1"))
+    fake.result_outcomes = [real_failure]
+    with pytest.raises(WorkflowFailureError) as exc_info:
+        asyncio.run(_farm._dispatch(fake.request, fake.workflow_id))
+    assert exc_info.value is real_failure
+    assert fake.result_reads == 1
+
+    # 3. Local user cancellation -> propagates asyncio.CancelledError immediately
+    fake.result_reads = 0
+    fake.result_outcomes = [asyncio.CancelledError("user Ctrl-C")]
+    with pytest.raises(asyncio.CancelledError, match="user Ctrl-C"):
+        asyncio.run(_farm._dispatch(fake.request, fake.workflow_id))
+    assert fake.result_reads == 1
+
+    # 4. Definitive RPC refusal (e.g. NOT_FOUND / UNAUTHENTICATED) -> not retried
+    for status in (
+        RPCStatusCode.NOT_FOUND,
+        RPCStatusCode.PERMISSION_DENIED,
+        RPCStatusCode.UNAUTHENTICATED,
+        RPCStatusCode.INVALID_ARGUMENT,
+    ):
+        fake.result_reads = 0
+        refusal = RPCError("definitive history refusal", status, b"")
+        fake.result_outcomes = [refusal]
+        with pytest.raises(RPCError) as rpc_info:
+            asyncio.run(_farm._dispatch(fake.request, fake.workflow_id))
+        assert rpc_info.value is refusal
+        assert fake.result_reads == 1
+
+
+def test_history_rpc_persistent_outage_fails_at_budget_and_resets_after_healthy_wait(
+    leaf_control, monkeypatch
+):
+    """#1418: consecutive history-RPC errors stop at LEAF_RESULT_RETRY_S, while
+    two blips separated by a long healthy wait each get a fresh outage budget."""
+    from temporalio.service import RPCError, RPCStatusCode
+
+    fake = leaf_control
+    clock = _SleepClock()
+    monkeypatch.setattr(_farm, "time", _Proxy(time, monotonic=clock.monotonic))
+    monkeypatch.setattr(_farm, "asyncio", _Proxy(asyncio, sleep=clock.sleep))
+    monkeypatch.setattr(_farm, "LEAF_RESULT_RETRY_S", 1.0)
+    monkeypatch.setattr(_farm, "FIFO_RPC_RETRY_INTERVAL_S", 0.25)
+    fake.submit_response = fake.bound
+
+    # Persistent outage spends the 1.0s budget and raises TimeoutError chained from RPCError.
+    persistent = RPCError("transport error", RPCStatusCode.UNKNOWN, b"")
+    fake.result_outcomes = [persistent] * 10
+    with pytest.raises(TimeoutError, match="leaf result history RPC unavailable") as exc:
+        asyncio.run(_farm._dispatch(fake.request, fake.workflow_id))
+    assert exc.value.__cause__ is persistent
+    assert fake.result_reads == 5  # calls at t=0.0, 0.25, 0.5, 0.75, 1.0
+    fake.assert_dispatch_safety(attached=True, expected_result_reads=5)
+
+    # Separate healthy wait >= _HISTORY_HEALTHY_RESET_S refreshes the outage window.
+    fake.updates.clear()
+    fake.starts.clear()
+    fake.handles.clear()
+    fake.result_reads = 0
+    clock.now = 0.0
+
+    async def advance_on_second_poll():
+        if fake.result_reads == 2:
+            clock.now += _farm._HISTORY_HEALTHY_RESET_S + 10.0
+
+    fake.result_hook = advance_on_second_poll
+    fake.result_outcomes = [
+        RPCError("blip 1", RPCStatusCode.UNKNOWN, b""),
+        RPCError("blip 2 after healthy wait", RPCStatusCode.UNAVAILABLE, b""),
+        fake.result_value,
+    ]
+    result = asyncio.run(_farm._dispatch(fake.request, fake.workflow_id))
+    assert result is fake.result_value
+    fake.assert_dispatch_safety(attached=True, expected_result_reads=3)
