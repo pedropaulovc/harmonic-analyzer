@@ -4849,7 +4849,7 @@ def _prechips_task(stem: str) -> dict[str, Any]:
     # The parts whose manifests the plan binds: its own, or a family's.
     try:
         parts = _process_plans.part_stems(stem)
-    except (OSError, UnicodeError, ValueError, KeyError) as exc:
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError) as exc:
         return _failing_process_task(stem, label, str(exc), targets)
     unexported = sorted(set(parts) - set(SUPPORTED_PARTS))
     if unexported:

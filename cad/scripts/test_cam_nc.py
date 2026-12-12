@@ -1901,13 +1901,18 @@ def test_handoff_findings_catches_m6_rpm_and_m0_drift_against_posted_nc(tmp_path
     ]
 
     # Lowercase 'run', rework 'Only if' prose (still checks M6!), adjacent optional M6,
-    # and drifted 'set <RPM>' on a spindle-off tap/probe file (#4450 Codjiflo r1).
+    # console M6 reload on a no-M6 program, intervening non-program op before 'Same file',
+    # and drifted 'set <RPM>' on a spindle-off tap/probe file (#4450 Codjiflo r1/r2).
     plan.write_text(
         '[[setups]]\n'
         '[[setups.operations]]\n'
         'instruction = "Only if shallow: run foo-01-face (`M6 T9` and `M6 T8` (if reloaded); set 1200)."\n'
         '[[setups.operations]]\n'
-        'instruction = "Lock; run foo-02-tap (set 900)."\n',
+        'instruction = "Inspect part on plate."\n'
+        '[[setups.operations]]\n'
+        'instruction = "Same file, `M6 T7`."\n'
+        '[[setups.operations]]\n'
+        'instruction = "Lock; run foo-02-tap (set 900); before re-running, console `M6 T2`."\n',
         encoding="utf-8",
     )
     nc.write_text("G20\nM6 T1\nM3 S2800\nM5\nM2\n", encoding="utf-8")
@@ -1916,5 +1921,6 @@ def test_handoff_findings_catches_m6_rpm_and_m0_drift_against_posted_nc(tmp_path
     assert r1_details == [
         ("foo-01-face.nc", "plan cites M6 T9, posted file has M6 tools [1]"),
         ("foo-01-face.nc", "plan says 'set 1200', posted file has S words [2800]"),
+        ("foo-01-face.nc", "plan cites M6 T7, posted file has M6 tools [1]"),
         ("foo-02-tap.nc", "plan says 'set 900', posted file has S words []"),
     ]

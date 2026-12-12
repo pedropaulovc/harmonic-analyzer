@@ -358,6 +358,7 @@ _NOT_PART_COORDINATES = re.compile(r"^\s*%|\bG(?:28|30|53)\b(?!\.)")
 _SAME_MOVE_IN = 0.00105
 _RUN_PROGRAM = re.compile(r"\b[Rr]un\s+([a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d\d-[a-z0-9]+(?:-[a-z0-9]+)*)\b")
 _M6_TOOL = re.compile(r"\bM6\s+T(\d+)\b")
+_CONSOLE_M6_PREFIX = re.compile(r"\b(?:console|MDI)\s+`?$", re.IGNORECASE)
 _OPTIONAL_M6_QUALIFIER = re.compile(r"`?\s*\(\s*(?:if\s+reloaded|only\s+if\b)", re.IGNORECASE)
 _M0_WORD = re.compile(r"\bM0\b")
 _STOP_WORD = re.compile(r"\b(?:M0|stop|stops|pause|pauses)\b", re.IGNORECASE)
@@ -402,7 +403,6 @@ def handoff_findings(plan_path: Path, directory: Path) -> list[_gcode.Finding]:
                 active = None
                 continue
             elif not re.search(r"\bSame\s+file\b", primary, re.IGNORECASE):
-                active = None
                 continue
             if active is None:
                 continue
@@ -410,8 +410,11 @@ def handoff_findings(plan_path: Path, directory: Path) -> list[_gcode.Finding]:
             nc = posted[active]
 
             # M6 T<n> tool numbers in the op's instruction must appear in the posted .nc
+            # (skipping manual console/MDI reloads and per-occurrence optional reloads).
             posted_tools = {s.tool for s in nc.tool_changes if s.tool is not None}
             for match in _M6_TOOL.finditer(primary):
+                if _CONSOLE_M6_PREFIX.search(primary[: match.start()]):
+                    continue
                 if _OPTIONAL_M6_QUALIFIER.match(primary, match.end()):
                     continue
                 tool_n = int(match.group(1))

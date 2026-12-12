@@ -206,15 +206,11 @@ def m6_tool_findings(
     and agrees with ``op['tool']`` when a single cutting tool is loaded."""
     findings: list[str] = []
     for si, setup in enumerate(plan.get("setups", ()), 1):
-        in_program = False
         for oi, op in enumerate(setup.get("operations", ()), 1):
             primary = _op_primary_text(op)
             all_text = _op_all_text(op)
             runs = [m.group(1) for m in _RUN_PROG_RE.finditer(all_text) if m.group(1) in prog_set]
-            if runs or re.search(r"\b[Rr]un\s+the\s+wheel's\b|\bSame\s+file\b", primary):
-                in_program = True
-            else:
-                in_program = False
+            if not (runs or re.search(r"\bRun\s+the\s+wheel's\b|\bSame\s+file\b", primary, re.IGNORECASE)):
                 continue
             if re.search(r"\b(?:console|MDI)\s+`?M6\b", primary, re.IGNORECASE):
                 # Hand/MDI fixture op outside a posted CAM program.
