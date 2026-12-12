@@ -911,7 +911,7 @@ def check_tap_stop(program: Program, tool: int, at: tuple[float, float], machine
     if xy is None or not (_close(xy[0], at[0]) and _close(xy[1], at[1])):
         fail(f"ends over {xy}, expected over {tuple(at)}")
     if not commands or 30 not in commands[-1][2]:
-        fail("the last command is not M30 (the controller must end Idle)")
+        fail("the last command is not M30, the program end (the controller is Idle at the file's end; M30 does not make it so)")
     if 53 in (motions[0][1] if motions else set()) and motions[0][2].get("Z", -math.inf) < machine_top:
         fail(f"the G53 retract names Z{motions[0][2]['Z']:.3f}, below the machine top {machine_top:.3f}")
     return findings

@@ -18,7 +18,7 @@ items; the plan view shows the blank in phantom where it lies.
 
 Kit frame = the plate's frame = the strap programs' G54: X0 the end-stop
 face, Y0 the fence face, Z0 the plate top, +Z up. The kit shows the outline
-setup (ch-rocker-strap-03-outline, Setup 3): the washer on the blank's nominal top
+setup (ch-rocker-strap-06-outline, Setup 3): the washer on the blank's nominal top
 and the hub screw seated on it, every clamp in its pocket, its heel on the
 pocket's back wall. Every part is fixed (0 DOF).
 

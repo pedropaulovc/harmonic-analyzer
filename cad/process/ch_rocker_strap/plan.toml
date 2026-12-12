@@ -21,9 +21,11 @@
 # cut: the stack's thickness variation would go into the thickness band. The
 # #47 rod-pin hole is not on this part.
 #
-# NC (cam:ch_rocker_strap, cad/process/ch_rocker_strap/cam.py): ch-rocker-strap-01-faces,
-# ch-rocker-strap-02-hub, ch-rocker-strap-03-outline. G54 is fixed to
-# the plate in all three: X0 the end stop's face, Y0 the fence face, Z0 the
+# NC (cam:ch_rocker_strap, cad/process/ch_rocker_strap/cam.py): the four face
+# files ch-rocker-strap-01-face-1-rough to ch-rocker-strap-04-face-2-finish
+# (one pass each; the blank is turned over between files, never at an M0),
+# ch-rocker-strap-05-hub, ch-rocker-strap-06-outline. G54 is fixed to
+# the plate in all of them: X0 the end stop's face, Y0 the fence face, Z0 the
 # plate top. Program names, the [parameters] and the milling_cuts names are a
 # contract with that recipe.
 #
@@ -88,12 +90,12 @@ top_arc_chamfer_min_in = 0.010
 top_arc_chamfer_max_in = 0.030
 foot_notch_root_r_max_in = 0.005
 # Blank-thickness band the fixed facing heights are posted for (the catalogue
-# states no tolerance): ch-rocker-strap-01-faces roughs face 1 at a fixed Z, so the adapter
+# states no tolerance): ch-rocker-strap-01-face-1-rough roughs face 1 at a fixed Z, so the adapter
 # refuses a band whose thinnest blank that pass would miss. The operator mics
 # each bar once in Setup 1; out of band, stop.
 blank_thickness_min_in = 0.122
 blank_thickness_max_in = 0.126
-# Left on each face by the rough passes of ch-rocker-strap-01-faces for the finish passes (.005 in).
+# Left on each face by the rough passes (ch-rocker-strap-01/02) for the finish passes (.005 in).
 face_finish_stock_mm = 0.127
 # The face cuts' depths, restated from the facing arithmetic (the adapter's
 # cad.face_*_doc_mm; cam.py recomputes and checks both): the deepest rough
@@ -140,6 +142,14 @@ clamp_torque_in_lb = 6
 # .37 long, the clamp's width.
 clamp_knife_gap_max_in = 0.004
 clamp_shim_under_in = 0.002
+# Before each face file, the clamped blank's top swept with the lever
+# indicator (Setup 2 faces op): along X near the fence edge and near the
+# front edge, spindle stopped, base on the head. A feeler cannot reach under
+# the fence edge (the fence is in the way) nor under the left end (the end
+# stop), and a raised fence edge leaves no gap at the clamped front edge
+# (owner, 2026-12-11). The finish pass takes .005, so a top that varies by
+# more than .002 is faced thin where it stands up.
+blank_top_sweep_max_in = 0.002
 # Sub-plate MHA-CH-13-TL-01 (drawing ch_rocker_strap_tl_sub_plate), 13 × 3 ×
 # .490 in 6061: top flat and parallel to its drawing, with an integral fence
 # along its back and an end stop at the blank's left end standing .074 ±.005
@@ -182,10 +192,10 @@ fence_sweep_max_in = 0.001
 # PLATE_TOP_READING_IN; why .001: the fixture's necessity register, N-02).
 plate_top_sweep_max_in = 0.001
 # Under the hub the plate has a Ø1/2 in counterbore .185 in deep with a
-# #10-32 tapped hole through its floor. In ch-rocker-strap-02-hub it is the relief the drill
+# #10-32 tapped hole through its floor. In ch-rocker-strap-05-hub it is the relief the drill
 # and reamer run into: their tips stop relief_floor_clearance_mm above its
 # floor (25/64 drill: 118° point 2.98 mm long, so its full diameter is 1.0 mm
-# through the strap; the reamer's lead likewise). In ch-rocker-strap-03-outline it
+# through the strap; the reamer's lead likewise). In ch-rocker-strap-06-outline it
 # stays empty (the hub plug TL-02 retired, owner ruling 2026-11-30). The hub hole may be drilled x_stop_tolerance_mm off the counterbore's
 # centre (setting X0 and Y0, and the fixture's own error): the author's
 # allowance, no source; Ø12.7 leaves 1.26 mm round the hub hole.
@@ -258,7 +268,7 @@ outline_finish_stock_mm = 0.2
 outline_skin_mm = 0.25
 outline_breakthrough_mm = 0.165
 # Tool-length check (owner ruling 2026-12-07, Pedro: "Tool-length check"):
-# the through cut stops 0.115 mm above the plate top, so ch-rocker-strap-03-outline
+# the through cut stops 0.115 mm above the plate top, so ch-rocker-strap-06-outline
 # first stops the 1/8 in end mill, spindle off, the gap over bare plate: the go
 # leaf slides under, the no-go does not, so the tool-setter length is right
 # within .001 either way. The plate is taped out to its front edge (Setup 3
@@ -508,8 +518,8 @@ feed = "saw arm lowered by hand"
 inspection = "Each blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long (48 in steel rule, 1/64 in graduations). Shorter: scrap it (under ~11.98 breaks the right-end sliver limit). Longer: trim on the saw."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
-# Setup 2: all clamped work on the sub-plate (ch-rocker-strap-01-faces, then
-# ch-rocker-strap-02-hub). Tool numbers: T1 the Tri Fly (loaded by hand in
+# Setup 2: all clamped work on the sub-plate (the four face files, then
+# ch-rocker-strap-05-hub). Tool numbers: T1 the Tri Fly (loaded by hand in
 # Op 50, never by a file's `M6`), T2 1/8 in end mill, T3 centre drill, T4
 # 25/64 drill, T5 reamer.
 [[setups]]
@@ -521,7 +531,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty."
 zero = { offset = "`G54`", x = "the end stop's face", y = "the fence face (blank at −Y)", z = "the sub-plate top" }
-datum = "Programs ch-rocker-strap-01-faces and ch-rocker-strap-02-hub. One `G54` X and Y while the plate stays put, set in Op 30; Z0 the plate top, set on the Tri Fly's insert for the faces (Op 50) and by the probe for the hub file (Op 100); hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}. After the plate moves: back the jacks off, indicate it, set all three zeros as Op 30 does and the jacks again, bare plate."
+datum = "Programs ch-rocker-strap-01-face-1-rough to -04-face-2-finish and ch-rocker-strap-05-hub. One `G54` X and Y while the plate stays put, set in Op 30; Z0 the plate top, set on the Tri Fly's insert for the faces (Op 50) and by the probe for the hub file (Op 100); hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}. After the plate moves: back the jacks off, indicate it, set all three zeros as Op 30 does and the jacks again, bare plate."
 diagram = { file = "diagrams/hub.svg", alt = "Plan of the sub-plate: blank against the fence and the end stop under the edge clamps at X {{cad.clamp_stations_in}}; the 2 in Tri Fly faces each side in one pass, in turns, then the hub hole at X {{cad.hub_x_in:.3f}} Y −{{cad.hub_y_in:.3f}}." }
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{process.ream_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}"] }
 # The vise grips the sub-plate, not the blank: every size here is the plate's.
@@ -616,12 +626,22 @@ steps = [
 # face_mill (owner ruling 2026-12-11; cad/process/shop/fluids.toml), as a
 # film brushed on with the spindle stopped before each pass, never splashed
 # on mid-cut (Machinery's Handbook: an unsteady flow cracks carbide).
+# One file a pass (owner ruling 2026-12-11, Pedro): a flip inside a file
+# stopped at an M0, where FluidNC refuses jogs, with the Tri Fly parked over
+# the blank; each file ends lifted, the controller Idle, the Tri Fly jogged
+# clear for the flip. The sweep: face 1's rough pass released enough of the
+# cold-finished bar's skin stress to bow a blank .040 (owner, 2026-12-11,
+# face 1 convex), and a wrongly flipped blank rode up .033 at one corner
+# and was faced thin there; a blank faced at a fixed Z leaves the thickness
+# band wherever it stands up, so each pass starts only with its top level.
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "face-mill"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-01-faces (no `M6`: Tri Fly from Op 50; set 2300), one pass a face, toward the end stop. Before each, spindle off at its switch, stopped: brush {{fluid.face_mill}} on the blank, never mid-cut. Each `M0`: flip end for end, FENCE on fence, {{process.clamp_torque_in_lb:g}} in-lb, as its message says. Face 1 (Z {{cad.rough_face_1_z_in:.4dot}}) → face 2 up, mark on stop (Z {{cad.rough_face_2_z_in:.4dot}}) → face 1 up, mark right (Z {{cad.finish_face_1_z_in:.4dot}}) → face 2 up, mark on stop (Z {{cad.thickness_in:.4dot}})."
+instruction = "Run the four face files in turn (no `M6`: Tri Fly from Op 50; set 2300). Before each, spindle off at its switch, stopped; between files jog the Tri Fly clear, unclamp, flip end for end, wipe the plate, FENCE on fence, {{process.clamp_torque_in_lb:g}} in-lb; brush {{fluid.face_mill}} on, never mid-cut. -01 face 1 (Z {{cad.rough_face_1_z_in:.4dot}}) → -02 face 2 up, mark on stop (Z {{cad.rough_face_2_z_in:.4dot}}) → -03 face 1 up, mark right (Z {{cad.finish_face_1_z_in:.4dot}}) → -04 face 2 up, mark on stop (Z {{cad.thickness_in:.4dot}})."
+inspection = "Before each file, clamped, spindle stopped: lever indicator (base on the head) jogged along X over the blank's top near the fence edge, then near the front edge: within {{process.blank_top_sweep_max_in:.3dot}}. Over: stop, do not face; log where it stands up."
+gauge_checks = [{ gauge = "dti", band_width_mm = 0.0508 }]
 settings = "basebar-trifly-1018-cf"
 milling_cuts = [
   { name = "face rough", kind = "face", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_rough_doc_mm}}", radial_woc_mm = "{{process.face_woc_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },
@@ -632,7 +652,7 @@ milling_cuts = [
 # thick blank is skimmed again on the same zero, before its hub is drilled.
 [[setups.operations]]
 instruction = "Spindle off at its switch, stopped. Unclamp, lift the blank out and wipe it dry."
-inspection = "Mic thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, ends & mid-length (note blank 1 mid-length for Op 210). In band: reseat face 2 up (FENCE on fence, end mark on stop), {{process.clamp_torque_in_lb:g}} in-lb, middle two first. Thick: reseat so, film on, re-run ch-rocker-strap-01-faces skipping `M0` flips (pass 4 skims Z {{cad.thickness_in:.4dot}}), mic again. Thin: scrap."
+inspection = "Mic thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, ends & mid-length (note blank 1 mid-length for Op 210). In band: reseat face 2 up (FENCE on fence, end mark on stop), {{process.clamp_torque_in_lb:g}} in-lb, middle two first. Thick: reseat so, film on, re-run ch-rocker-strap-04-face-2-finish (skims Z {{cad.thickness_in:.4dot}}), mic again. Thin: scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.thickness_band_mm}}" }]
 
 # Z0 and its setter reference back from the probe before the hub file's
@@ -653,7 +673,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-02-hub (`M6 T3`, #2 centre drill; set 1800): spot the hub hole Ø{{process.spot_dia_mm:in.3dot}} at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}."
+instruction = "Run ch-rocker-strap-05-hub (`M6 T3`, #2 centre drill; set 1800): spot the hub hole Ø{{process.spot_dia_mm:in.3dot}} at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}."
 rpm = 1800
 feed = "{{process.hub_spot_feed_per_min_mm:in.1f}} in/min"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.blank_length_mm}}"], supports_mm = "{{cad.hub_relief_x_mm}}", section_mm = { y = "{{cad.blank_width_mm}}", z = "{{cad.thickness_mm}}" } }
@@ -700,7 +720,7 @@ milling_cuts = [
   { name = "hub ream", kind = "drill", phase = "finish", cutter_dia_mm = "{{process.hub_reamer_dia_mm}}", flutes = 2, rpm = 400, feed_mm_min = "{{process.hub_ream_feed_per_min_mm}}", stations_mm = "{{process.hub_x_mm}}" },
 ]
 
-# ch-rocker-strap-03-outline: the outline, one tool, one stop inside the file (the tool-length check). The blank is bonded
+# ch-rocker-strap-06-outline: the outline, one tool, one stop inside the file (the tool-length check). The blank is bonded
 # to the plate and screwed down at the hub; the setup's beam is the whole
 # blank on its tape stack, which the plunge and the fence sliver cut into.
 [[setups]]
@@ -716,7 +736,7 @@ holding = "Blank bonded to the plate under its whole face: blue painter's tape o
 # set on lies behind the blank, and the bonded blank covers the hub
 # counterbore (Codjiflo #3876 r1): no zero is probed through the blank.
 zero = { offset = "`G54`, unchanged", x = "the end stop's face", y = "the fence face", z = "the sub-plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape)" }
-datum = "Program ch-rocker-strap-03-outline. The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-02-hub drilled it, and set the blank square. The jacks stay under the plate ends as Setup 2 set them. The plate moved under the bonded blank: peel the blank off, back the jacks off, indicate the plate, set all three zeros and jacks again on the bare plate as Setup 2 does, then re-tape and re-bond from Op 160."
+datum = "Program ch-rocker-strap-06-outline. The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-05-hub drilled it, and set the blank square. The jacks stay under the plate ends as Setup 2 set them. The plate moved under the bonded blank: peel the blank off, back the jacks off, indicate the plate, set all three zeros and jacks again on the bare plate as Setup 2 does, then re-tape and re-bond from Op 160."
 diagram = { file = "diagrams/outline.svg", alt = "Plan of the sub-plate: blank bonded to the plate (blue tape, CA glue, blue tape) against the fence, no edge clamps; screw and washer at the hub hole; the fence notched under both tips of the strap; the 1/8 in end mill's slot runs round the whole outline, top arc toward the fence." }
 # Top: the strap on the thickest stack; deepest: the through cut stops in
 # the stack, above the plate top.
@@ -796,7 +816,7 @@ steps = [
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Place a #10 SAE washer TL-VN-52 on the blank, centred on the hub hole: its rim even all round the hole; snug #10-32 screw TL-VN-51 through it into the plate, rim still even." },
-  { kind = "action", text = "For all of ch-rocker-strap-03-outline: cut dry or light air blast (no coolant or oil — soaks tape). CA softens with heat: if the slot smokes or chips turn blue, stop per shop instructions, jog clear, let cool to a finger before re-running." },
+  { kind = "action", text = "For all of ch-rocker-strap-06-outline: cut dry or light air blast (no coolant or oil — soaks tape). CA softens with heat: if the slot smokes or chips turn blue, stop per shop instructions, jog clear, let cool to a finger before re-running." },
 ]
 
 # Every level starts with a straight plunge (feed: [parameters]); the plunge
@@ -807,7 +827,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Run ch-rocker-strap-03-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800). At `M0`, spindle off at its switch, stopped: cutter {{process.length_check_gap_mm:in.3dot}} over bare spot." },
+  { kind = "action", text = "Run ch-rocker-strap-06-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800). At `M0`, spindle off at its switch, stopped: cutter {{process.length_check_gap_mm:in.3dot}} over bare spot." },
   { kind = "check", text = "{{process.length_check_go_mm:in.3dot}} feeler enters; {{process.length_check_no_go_mm:in.3dot}} does not." },
   { kind = "stop", text = "Fails: abort, clean tool setter, re-run." },
   { kind = "action", text = "Pass: spindle on, Cycle Start (plunge + Ops 240–250)." },
@@ -833,7 +853,7 @@ milling_cuts = [
 ]
 
 # Outline rough, finish and through share the separated-pieces bond check and
-# run continuously inside ch-rocker-strap-03-outline with no stop.
+# run continuously inside ch-rocker-strap-06-outline with no stop.
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-eighth"
