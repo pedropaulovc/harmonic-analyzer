@@ -574,3 +574,69 @@ def test_traveler_ci_runner_handles_system_exit_none_and_string() -> None:
     stem, tag, code, detail = run_one(["s", "pro", ["err-str"]])
     assert (stem, tag, code) == ("s", "pro", 1)
     assert "bad binding detail" in detail
+
+
+def test_traveler_ci_stage_workspace_prewarms_gencache_before_pool(
+    tmp_path: Path, monkeypatch
+) -> None:
+    proc_src = tmp_path / "src_process"
+    (proc_src / "shop").mkdir(parents=True)
+    for stem in ("part_a", "part_b"):
+        (proc_src / stem).mkdir()
+        (proc_src / stem / "plan.toml").write_text('revision = "{{cad.revision}}"\n', encoding="utf-8")
+    equip_src = tmp_path / "src_equip"
+    equip_src.mkdir()
+
+    events: list[Any] = []
+
+    def fake_prewarm() -> None:
+        events.append("prewarm")
+
+    class FakePool:
+        def __init__(self, max_workers: int) -> None:
+            events.append(("pool", max_workers))
+
+        def __enter__(self) -> FakePool:
+            return self
+
+        def __exit__(self, *exc_info: object) -> None:
+            return None
+
+        def map(self, fn, items):
+            events.append("map")
+            return [fn(item) for item in items]
+
+    def fake_manifest(part: str) -> dict[str, Any]:
+        return {
+            "part": part.replace("_", "-"),
+            "units": "mm",
+            "step": f"{part}.STEP",
+            "step_sha256": export_features.UNKNOWN,
+            "drawing": {"number": "MHA-XX-01", "revision": export_features.UNKNOWN},
+            "features": {},
+        }
+
+    monkeypatch.setattr(traveler_ci, "_prewarm_win32com_gencache", fake_prewarm)
+    monkeypatch.setattr(traveler_ci, "ProcessPoolExecutor", FakePool)
+    monkeypatch.setattr(export_features, "requirement_manifest", fake_manifest)
+
+    staging = tmp_path / "staging"
+    traveler_ci.stage_workspace(
+        staging,
+        ("part_a", "part_b"),
+        "v99",
+        process_root=proc_src,
+        equipment_dir=equip_src,
+        workers=2,
+    )
+    assert events == ["prewarm", ("pool", 2), "map"]
+    for part in ("part_a", "part_b"):
+        assert (staging / "out" / "features" / part / "features.toml").is_file()
+
+
+def test_traveler_ci_prewarm_win32com_gencache_handles_missing_pywin32(monkeypatch) -> None:
+    import sys
+
+    monkeypatch.setitem(sys.modules, "win32com", None)
+    monkeypatch.setitem(sys.modules, "win32com.client", None)
+    traveler_ci._prewarm_win32com_gencache()
