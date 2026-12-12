@@ -144,6 +144,7 @@ ROCKER_SEQUENCE: tuple[str, ...] = (
     "south-bracket-stood",
     "bare-shaft-through-ears",
     "south-bracket-span-set",
+    "south-bracket-x-set",
     "south-bracket-clamped",
     "shaft-drawn-back",
     "arms-swung-up",

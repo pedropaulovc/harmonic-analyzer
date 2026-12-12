@@ -76,6 +76,7 @@ from fr_rocker_arm_support_spec import (
     SUPPORT_WORLD_X,
     SUPPORT_WORLD_Z,
 )
+from fr_rocker_arm_support_web_spec import WEB, WEB_PLACES
 
 # The support's own sheet: its title-block bands and edge break.
 LINEAR_1PL = printed_band_mm(1, unit=SUPPORT_UNIT)  # title-block .X band
@@ -114,8 +115,8 @@ SEAT_DRILL_BOTTOM_MAX = SEAT_DRILL_DEPTH + SEAT_DEPTH_BAND + SEAT_DRILL_POINT
 # The central web: each window cut STARTS WEB off the mid-plane, leaving a
 # 2 * WEB web (build_fr_rocker_arm_support). The print carries its thickness at
 # .XX, so each face may stand half that band closer to the seat's axis.
-WEB = 6.35  # 12.70 (1/2 in) web (owner Q13c)
-WEB_PLACES = 2
+# WEB and WEB_PLACES live in fr_rocker_arm_support_web_spec so
+# fr_frame_assembly_sheet can read them without pulling channel/gear specs.
 # Each top-flat edge off its nearer web face (owner Q13d), 2.1165.
 TOP_FLAT_EDGE_FROM_WEB = NARROW - WEB
 TOP_FLAT_PLACES = 2

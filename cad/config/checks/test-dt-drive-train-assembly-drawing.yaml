@@ -1,0 +1,10 @@
+# MHA-DT-00 drive-train assembly drawing: PM-30MV travel and column-clearance
+# envelope check for step 10's 90-degree base orientation (#849;
+# check_register.py; tolerance-policy.md, "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "y_behind_spindle < column_reach_mm - column_floor_mm"
+    kind: gap
+    reason: "MHA-FR-01 rear face hits PM-30MV column bellows at step 10"
+    source: "cad/config/shop-equipment/cnc.toml [cnc.pm-30mv] column_reach_mm (177.8) less column_floor_mm (10.0) and cad/process/shop/common.toml [machines.pm-30mv] travel_mm; worst-case step 10A-10F touches 69.69 mm behind spindle (+98.1 mm above 10 mm floor)"
+    basis: worst_case

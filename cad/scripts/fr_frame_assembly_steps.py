@@ -39,6 +39,7 @@ FRAME_RESEATED_KEY = "frame-reseated"
 UPPER_HOLES_CHECKED_KEY = "upper-holes-checked"
 CROSS_SCREWS_DRIVEN_KEY = "cross-screws-driven"
 # MHA-DT-00 sets the north pivot bracket on the screwed-down support.
+SUPPORT_X_SET_KEY = "support-x-set"
 SUPPORT_SCREWED_KEY = "support-screwed"
 NAMEPLATE_SET_KEY = "nameplate-set"
 NAMEPLATE_SPOTTED_KEY = "nameplate-spotted"
@@ -109,9 +110,14 @@ SEQUENCE: tuple[str, ...] = (
     "caps-retained-checked",
     "caps-replaced",
     "column-ends-checked",
-    # The support on the deck.
+    # The support on the deck, bench-located in X so MHA-CH-08's transferred
+    # #8-32 seats keep their rule-17 web wall (#849).
     "support-seated",
+    "support-screws-snugged",
+    SUPPORT_X_SET_KEY,
     SUPPORT_SCREWED_KEY,
+    "support-x-checked",
+    "support-x-reset",
     "support-flat-checked",
     "support-heads-checked",
     # The loose set screw and the final checks.

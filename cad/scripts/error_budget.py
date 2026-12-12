@@ -96,7 +96,7 @@ class Nominal:
     pin_x: float  # rod-pin hole along the arm from the pivot bore
     pin_y: float  # rod-pin hole above the pivot-bore centreline
     axis_dx: (
-        float  # cam (drum) shaft axis from the rocker pivot, x (FIXED by the frame)
+        float  # cam (drum) shaft axis from the rocker pivot, x (frame + bank/support/bracket stack, #849)
     )
     axis_dy: float  # ... y: a part tolerance moves the part, never this axis
     cam_home_deg: (
@@ -300,10 +300,12 @@ def rocker_angle(theta: np.ndarray, nom: Nominal) -> np.ndarray:
 
     Machine hand, as channel_kinematics.arc_geometry: the rod pin sits on
     the rocker's -X (crank) side at (-pin_x, +pin_y) from the pivot, the
-    amplitude bars ride the +X side. The cam shaft axis is FIXED by the frame
-    at (axis_dx, axis_dy) from the pivot (channel_frame_geom.CAM_SHAFT_XY --
+    amplitude bars ride the +X side. The cam shaft axis sits at
+    (axis_dx, axis_dy) from the pivot (channel_frame_geom.CAM_SHAFT_XY --
     the drum x and the v2 drive height): a cam or rod-pin deviation moves the
-    part and the rocker settles where the rod lets it, never the axis. The
+    part and the rocker settles where the rod lets it, never the axis; a
+    frame/bank/support/bracket x offset perturbs ``axis_dx`` as one
+    machine-wide draw common to all 20 channels (#849). The
     lobe's excursion is the cam's own about that axis (x = -ecc sin about the
     lobe angle, build_cylinder_gear's lobe-up cosine home), starting
     ``cam_home_deg`` off vertical at crank home
@@ -633,10 +635,22 @@ def feature_axes(nom: Nominal) -> dict[str, tuple[tuple[str, float], ...]]:
             ("hook_skew", -1.0 / nom.bar_pin_arm),
         ),
         "lever_spring_hook_arm": (("hook_arm", 1.0), ("hook_skew", 1.0 / nom.hook_arm)),
+        "axis_dx": (("axis_dx", 1.0),),
     }
 
 
-DERIVATIVE_FIELDS = ("ecc", "pin_x", "pin_y", "bar_pin_arm", "hook_arm", "hook_skew")
+DERIVATIVE_FIELDS = (
+    "ecc",
+    "pin_x",
+    "pin_y",
+    "bar_pin_arm",
+    "hook_arm",
+    "hook_skew",
+    "axis_dx",
+)
+# Kinematic features whose one machine-wide draw shifts all 20 channels alike
+# (the drum shaft and rocker pivot shaft each span the whole bank, #849).
+COMMON_WAVEFORM_FEATURES = frozenset({"axis_dx"})
 
 
 @dataclass(frozen=True)
@@ -1236,7 +1250,11 @@ def _channel_model(
     for key, v in dev.items():
         if key in axes:
             # the linearised deviated cycle: its gain AND its shape, per axis
-            # (a one-axis feature may arrive as draws x 20)
+            # (a one-axis feature may arrive as draws x 20). Features in
+            # COMMON_WAVEFORM_FEATURES draw one offset per machine common to all
+            # 20 channels, as stop_face_square does for stations.
+            if key in COMMON_WAVEFORM_FEATURES:
+                v = np.broadcast_to(v[:, :1, ...], v.shape)
             comps = v[..., None] if v.ndim == 2 else v
             for (field, per_mm), comp in zip(axes[key], np.moveaxis(comps, -1, 0)):
                 shape[field] = shape.get(field, 0.0) + per_mm * comp

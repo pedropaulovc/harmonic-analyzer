@@ -78,6 +78,11 @@ from _drawing_dimensions import (
     set_dimension_callouts,
     set_reference_dimension,
 )
+from _drawing_edge_dimensions import (
+    add_edge_dimension,
+    assert_dimension_measures,
+    find_edge_near,
+)
 from _drawing_hidden_sketches import _show_base_view_sketches
 from _drawing_leader_notes import add_leader_note
 from _drawing_projection import model_point_in_view
@@ -126,6 +131,7 @@ from ch_fulcrum_shaft_spec import (
 from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 from ch_pivot_bracket_sides import FOOT_Z1 as BRACKET_FOOT_Z1
 from ch_pivot_bracket_spec import (
+    EAR_T as BRACKET_EAR_T,
     FOOT_H as BRACKET_FOOT_H,
     FOOT_W as BRACKET_FOOT_W,
 )
@@ -510,10 +516,9 @@ ROCKER_BANK = BankView(
     (_PIVOT_X, _PIVOT_Y, STACK_MID_Z),
     # 201 mm wide at 1:1 at the .300 pitch (point B outline 0.0106-0.2120
     # about x 0.111; 188 at 7.0565): centred between the left border and the
-    # steps column, and low enough that the view and its label sit in the
-    # middle of the sheet's left half (round 1 review: no empty field beside a
-    # short column).
-    (0.117, 0.165),
+    # steps column, and lifted to make room for VIEW H (the 1:2 bracket plan)
+    # below it (#849 machinist review).
+    (0.117, 0.193),
     frozenset(
         {
             "ch-pivot-shaft",
@@ -524,6 +529,53 @@ ROCKER_BANK = BankView(
         }
     ),
     parts="ROCKER BANK",
+    label_xy=(0.095, 0.153),
+)
+# #849 machinist review (rule 22 & rule 26): plan view of the two ITEM 3
+# brackets and ITEM 1 pivot shaft at 1:2 below VIEW D, showing the two faces
+# that step south-bracket-x-set (SETTING TABLE ROW 6) spans between: the bottom
+# (left of VIEW D) ITEM 3 left side face and the top (right of VIEW D) ITEM 3
+# right side face (.640 ref, .635-.645 in Row 6).
+ROCKER_PLAN = BankView(
+    "VIEW H",
+    (1, 2),
+    (_PIVOT_X, _PIVOT_Y, STACK_MID_Z),
+    (0.117, 0.070),
+    frozenset(
+        {
+            "ch-pivot-shaft",
+            explode.BRACKET,
+            explode.BRACKET_SET_SCREW,
+            explode.BRACKET_HOLD_DOWN,
+        }
+    ),
+    parts="ROCKER BRACKETS",
+    orientation="*Top",
+    label_xy=(0.022, 0.092),
+)
+_ROCKER_PLAN_FOOT_MID = (BRACKET_EAR_T / 2.0 + BRACKET_FOOT_Z1) / 2.0
+ROCKER_PLAN_LEFT_FACE_XY = ROCKER_PLAN.plan_xy(
+    _PIVOT_X - BRACKET_FOOT_W / 2.0, PIVOT_BRACKET_Z[1] + _ROCKER_PLAN_FOOT_MID
+)
+ROCKER_PLAN_RIGHT_FACE_XY = ROCKER_PLAN.plan_xy(
+    _PIVOT_X + BRACKET_FOOT_W / 2.0, PIVOT_BRACKET_Z[0] - _ROCKER_PLAN_FOOT_MID
+)
+ROCKER_PLAN_SIDE_SPAN_TEXT_XY = (ROCKER_PLAN.centre[0], 0.130)
+ROCKER_PLAN_SIDE_SPAN_CALLOUT = (
+    f"{item(explode.BRACKET)} SIDE SPAN\n"
+    f"(ROW {notes._SETTING_ROW['south-bracket-x-set']})"
+)
+ROCKER_PLAN_POINTERS = (
+    (
+        f"BOTTOM {item(explode.BRACKET)}\nLEFT SIDE FACE\n(LEFT OF {ROCKER_BANK.title})",
+        (0.022, 0.044),
+        ROCKER_PLAN_LEFT_FACE_XY,
+    ),
+    (
+        f"TOP {item(explode.BRACKET)}\nRIGHT SIDE FACE\n(RIGHT OF {ROCKER_BANK.title})",
+        (0.136, 0.106),
+        ROCKER_PLAN_RIGHT_FACE_XY,
+    ),
 )
 # The right end at 4:1: the ear's inner face and the end hub, the air between
 # them centred in the circle on the pivot axis (the end hub clears its ear,
@@ -816,7 +868,7 @@ NORTH_KEEPER_DETAIL = BankView(
 )
 EXPLODED_DETAILS = (NORTH_BRACKET_DETAIL, NORTH_KEEPER_DETAIL)
 # The partial views with a viewing arrow on sheet 1, and every lettered view.
-ARROWED_VIEWS = (ROCKER_BANK, LEVER_BANK, KEEPER_PLAN, HOOKUP)
+ARROWED_VIEWS = (ROCKER_BANK, LEVER_BANK, KEEPER_PLAN, HOOKUP, ROCKER_PLAN)
 LETTERED_VIEWS = (*EXPLODED_DETAILS, SOUTH_END, *ARROWED_VIEWS)
 KEEPER_DETAIL_BALLOON_STEMS = NORTH_KEEPER_DETAIL.stems
 # Inside the 56 mm column: a 10 mm ring margin keeps a right-hand balloon
@@ -856,7 +908,7 @@ EAR_SPAN_KEEP = {
 # line, its dimension line carried to it.
 _TIP_MID = (asm.PIVOT_CHAIN_Z[2] + asm.PIVOT_CHAIN_Z[3]) / 2.0
 TIP_KEEP = {
-    asm.TIP_PROUD_DIMENSION: ROCKER_BANK.sheet_xy(_TIP_MID - 19.0, _PIVOT_Y + 62.0)
+    asm.TIP_PROUD_DIMENSION: ROCKER_BANK.sheet_xy(_TIP_MID - 19.0, _PIVOT_Y + 56.0)
 }
 ROCKER_KEEP = {**EAR_SPAN_KEEP, **TIP_KEEP}
 # Detail A names the two bodies the end-hub check is read between (b9ae
@@ -1079,6 +1131,7 @@ def _fitup_text() -> dict[str, str]:
     bar_pin, channel_spring = item(explode.BAR_PIN), item(SPRING_STEM)
     anchor = item(explode.HOOK)
     rocker_view, lever_view = ROCKER_BANK.title, LEVER_BANK.title
+    rocker_plan_view = ROCKER_PLAN.title
     plan_view, hookup_view = KEEPER_PLAN.title, HOOKUP.title
     detail = f"{SOUTH_END.title}, SHEET {SHEET_NAMES.index(DETAIL_SHEET) + 1}"
 
@@ -1153,7 +1206,8 @@ def _fitup_text() -> dict[str, str]:
         # shaft runs bare through both ears: with the arms on it each inner
         # face is only .05 from its end hub, out of an edge finder's reach.
         "south-bracket-stood": (
-            f"WITH THE BASE ON THE MILL AS AT {steps.NORTH_BRACKET_SET_REF}, "
+            f"WITH THE BASE ON THE MILL AFTER {steps.NORTH_BRACKET_SET_REF} "
+            f"({support} END TO COLUMN, TRAMMED TO MILL X), "
             f"STAND THE RIGHT {bracket} ON {support}."
         ),
         "bare-shaft-through-ears": (
@@ -1163,6 +1217,11 @@ def _fitup_text() -> dict[str, str]:
         "south-bracket-span-set": (
             f"WITH AN EDGE FINDER, BY DRO, SET THE RIGHT {bracket} EAR INNER FACE "
             f"OFF THE LEFT EAR INNER FACE, TO THE {rocker_view} EAR SPAN."
+        ),
+        "south-bracket-x-set": (
+            f"BY EDGE FINDER AND DRO, SET THE TOP {bracket} RIGHT SIDE FACE "
+            f"OFF THE BOTTOM {bracket} LEFT SIDE FACE TO THE {rocker_plan_view} "
+            f"SIDE SPAN ({notes.setting_row('south-bracket-x-set')})."
         ),
         "south-bracket-clamped": f"CLAMP THE RIGHT {bracket} TO {support}.",
         "shaft-drawn-back": (
@@ -1211,14 +1270,16 @@ def _fitup_text() -> dict[str, str]:
         "hub-clamp-eased": f"NO PASS: EASE THE CLAMP ON THE RIGHT {bracket}.",
         "hub-hold-down-loosened": f"NO PASS: LOOSEN THE LEFT {hold_down}.",
         "hub-bracket-reset": (
-            f"NO PASS: RESET THE LEFT {bracket} PER {steps.NORTH_BRACKET_SET_REF}B."
+            f"NO PASS: RESET LEFT {bracket} EAR Y PER {steps.NORTH_BRACKET_SET_REF}E "
+            f"(HOLD {rocker_plan_view} BOTTOM {bracket} LEFT SIDE FACE ON THE DRO)."
         ),
         "hub-hold-down-tightened": (
             f"NO PASS: TIGHTEN THE LEFT {hold_down} PER "
-            f"{steps.NORTH_BRACKET_SET_REF}E."
+            f"{steps.NORTH_BRACKET_SET_REF}J."
         ),
         "hub-bracket-rechecked": (
-            f"NO PASS: RECHECK PER {steps.NORTH_BRACKET_SET_REF}F."
+            f"NO PASS: RECHECK PER {steps.NORTH_BRACKET_SET_REF}K AND "
+            f"{rocker_plan_view} BOTTOM {bracket} LEFT SIDE FACE."
         ),
         "hub-span-to-upper-limit": (
             f"NO PASS: AT STEP {n('south-bracket-span-set')}, SET THE EAR SPAN TO "
@@ -1797,13 +1858,15 @@ def _add_view_arrows(adapter: Any, front: Any, right: Any) -> None:
         xyz = (xyz_mm[0] / 1000.0, xyz_mm[1] / 1000.0, xyz_mm[2] / 1000.0)
         return model_point_in_view(adapter, view, xyz, label=f"{bank.title} arrow")
 
-    pivot_y = sheet(front, ROCKER_BANK.centre_xyz, ROCKER_BANK)[1]
+    pivot_x, pivot_y = sheet(front, ROCKER_BANK.centre_xyz, ROCKER_BANK)
     fulcrum_y = sheet(front, LEVER_BANK.centre_xyz, LEVER_BANK)[1]
     lug_x = sheet(
         front, (asm.KEEPER_LUG_X, _FULCRUM_Y, FULCRUM_KEEPER_CENTRE_Z), KEEPER_PLAN
     )[0]
     hookup_y = sheet(right, HOOKUP.centre_xyz, HOOKUP)[1]
     height, gap, run = VIEW_ARROW_LETTER_HEIGHT, VIEW_ARROW_TIP_GAP, VIEW_ARROW_RUN
+    rocker_plan_x = pivot_x + 0.014
+    rocker_plan_tip_y = pivot_y + 0.008
     # (bank, parent view, arrow tip, letter's note point: upper left).
     arrows = (
         (
@@ -1829,6 +1892,12 @@ def _add_view_arrows(adapter: Any, front: Any, right: Any) -> None:
             right,
             (right_left - gap, hookup_y),
             (right_left - gap - run - height, hookup_y + height / 2.0),
+        ),
+        (
+            ROCKER_PLAN,
+            front,
+            (rocker_plan_x, rocker_plan_tip_y),
+            (rocker_plan_x - height / 3.0, rocker_plan_tip_y + run + height),
         ),
     )
     for bank, view, tip, text_xy in arrows:
@@ -2348,11 +2417,80 @@ def _place_steps(adapter: Any, sheet: str) -> None:
             )
 
 
+def _place_rocker_plan(adapter: Any) -> None:
+    """Place VIEW H (1:2 plan of the two ITEM 3 brackets and ITEM 1 shaft) with
+    its native (.640) horizontal side-span reference dimension and face leaders."""
+    view = _placed_bank_view(adapter, ROCKER_PLAN)
+    _assert_view_on_sheet(view, label=ROCKER_PLAN.title)
+    _activate_view(adapter, view, label=ROCKER_PLAN.title)
+    x0, y0 = ROCKER_PLAN.label_xy or (
+        ROCKER_PLAN.centre[0] - 0.016,
+        _view_outline(view, label=ROCKER_PLAN.title)[1] - 0.004,
+    )
+    if add_note(adapter, ROCKER_PLAN.label_text, x0, y0) is None:
+        raise RuntimeError(f"failed to label {ROCKER_PLAN.title}")
+    for text, text_xy, tip in ROCKER_PLAN_POINTERS:
+        add_leader_note(
+            adapter,
+            text,
+            text_xy=text_xy,
+            attach_xy=tip,
+            label=f"{ROCKER_PLAN.title} {text.splitlines()[0]}",
+            view=view,
+        )
+    left_edge = find_edge_near(
+        adapter,
+        view,
+        ROCKER_PLAN_LEFT_FACE_XY,
+        axis="x",
+        label=f"{ROCKER_PLAN.title} bottom bracket left face",
+    )
+    right_edge = find_edge_near(
+        adapter,
+        view,
+        ROCKER_PLAN_RIGHT_FACE_XY,
+        axis="x",
+        label=f"{ROCKER_PLAN.title} top bracket right face",
+    )
+    display = add_edge_dimension(
+        adapter,
+        view,
+        p0=left_edge,
+        p1=right_edge,
+        text_xy=ROCKER_PLAN_SIDE_SPAN_TEXT_XY,
+        orientation="horizontal",
+        label=f"{ROCKER_PLAN.title} item 3 side span",
+    )
+    assert_dimension_measures(
+        adapter,
+        display,
+        expected_mm=BRACKET_FOOT_W,
+        label=f"{ROCKER_PLAN.title} item 3 side span",
+    )
+    display = _early_bound(display, "IDisplayDimension")
+    if int(display.SetPrecision3(3, -1, -1, -1)) < 0:
+        raise RuntimeError(f"{ROCKER_PLAN.title} side span failed to set 3-place precision")
+    if int(display.GetPrimaryPrecision2()) != 3:
+        raise RuntimeError(
+            f"{ROCKER_PLAN.title} side span did not retain 3-place precision"
+        )
+    set_reference_dimension(
+        adapter, display.GetAnnotation(), label=f"{ROCKER_PLAN.title} item 3 side span"
+    )
+    display.SetText(CALLOUT_TEXT_PART, ROCKER_PLAN_SIDE_SPAN_CALLOUT)
+    callout = str(display.GetText(CALLOUT_TEXT_PART) or "").replace("\r\n", "\n")
+    if callout != ROCKER_PLAN_SIDE_SPAN_CALLOUT:
+        raise RuntimeError(
+            f"{ROCKER_PLAN.title} side span callout reads {callout!r}"
+        )
+
+
 def _place_fitup_sheets(adapter: Any) -> Callable[[], None]:
     """Sheets 3 to 5: the isolated banks with their settings, detail A, the
     steps."""
     _activate_sheet(adapter, SHEET_NAMES[2])
     annotations = _dimensioned_bank(adapter, ROCKER_BANK, ROCKER_KEEP, detail=SOUTH_END)
+    _place_rocker_plan(adapter)
     _place_steps(adapter, SHEET_NAMES[2])
 
     _activate_sheet(adapter, DETAIL_SHEET)
