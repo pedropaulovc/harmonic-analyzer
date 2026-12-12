@@ -23,21 +23,39 @@ TODO
 
 TODO
 
-## D-flat gear seats and axial stack
+## Keyed land-1 gear seats, bonded tip cluster and axial stack
 
-The MHA-DT-04 gear-land AF sizes are 8.763/5.842/2.921/0.420 mm, each
-+0/−0.010 mm; their mating D-bores are +0.010/+0.020 mm over the nominal
-AF. Check 0.01-0.03 mm flat clearance and 0.025-0.105 mm diametral
-round slip clearance (`cad/scripts/cone_shaft_land_bands.py`,
-`cad/scripts/gear_seat_fit.py`). Check the twenty touching
-.2934 ±.002 in (7.4528 ±0.051 mm) cone gears as a stack at 149.056 ±0.20 mm, then push the
-MHA-DT-VN-54 stack collar onto a 0.45 mm feeler on T006 and lock its set screw
-on the D-flat, for 0.35-0.55 mm stack end play (`COLLAR_FEELER`,
-`STACK_FLOAT`). Then hold the shaft's own end play at the cup screw to
-0.05-0.25 mm (`SHAFT_END_PLAY`). The collar never touches the tip block:
-at the printed limits at least 0.11 mm of air remains between them
-(`TIP_COLLAR_WORST_AIR` in `cad/scripts/build_dt_drive_train_assembly.py`;
-`cad/scripts/dt_cone_gear_stack.py`, `cad/scripts/cone_stack_end_play.py`).
+Under owner decision C1 keyed (2026-11-09, PR #1992), MHA-DT-04 has two gear
+lands printed as reference made-to-fit sizes — land 1 `(Ø.3750)` in (9.525 mm)
+carrying 64T and T120–T030 on a 1/16 in square key (MHA-DT-VN-71), and round
+land 2 `(Ø.2500)` in (6.350 mm) carrying bonded T024 — each turned last to fit
+the finished gear bores. The drawings call out unbanded over-reamer sizes
+`Ø.3760 REAM` (64T, T120–T030) and `Ø.2510 REAM` (T024); the underlying design
+analysis budgets `.0010–.0038 in` (0.025–0.097 mm) diametral slip clearance
+(`cad/scripts/cone_shaft_land_bands.py`, `cad/scripts/gear_seat_fit.py`). Both
+the milled land-1 keyseat (`S = .335 +.000/−.004 in`, width `(.0625)` REF, floor
+corners `R.004 MAX`) and the 1/16 A broached hub keyways (`T = .4025 ±.003 in`,
+width `(.0625)` REF) are accepted by trial fit of `MHA-DT-VN-71`, keeping at
+least `.0015 in` (0.038 mm) radial top clearance over the filed key
+(`cad/scripts/cone_land_key.py`). T012, T018, the MHA-DT-04 tip socket, and
+MHA-DT-38 print unbanded `Ø.0615 REAM` for LOCTITE 638 bonded slip fits (design
+analysis `.0003–.0018 in` / 0.008–0.046 mm diametral) on MHA-DT-37's `Ø.0615
+−.0003/−.0013 in` spigot and pivot, and the pivot runs in MHA-DT-39's 1/16 in
+drilled end hole with `.0013–.0063 in` (0.033–0.160 mm) diametral running
+clearance (`cad/scripts/cone_tip_cluster.py`).
+
+Check the twenty dry-stacked `.2934 ±.002 in` (7.4528 ±0.051 mm) cone gears
+against MHA-DT-00 sheet 16's printed window **5.861–5.876 in** (inward-rounded
+from `148.856–149.256 mm`, `STACK_L20_ACCEPT`; `cad/scripts/dt_cone_gear_stack.py`).
+Bond T024 on land 2 with one feeler leaf in `.015–.020 in` (0.381–0.508 mm;
+`STACK_FEELER_RANGE`, model `STACK_FEELER` `.019 in` / 0.4826 mm) off T030 so
+the keyed stack floats `.0145–.0205 in` (0.368–0.521 mm) (`STACK_FLOAT`) between
+MHA-DT-04's integral thrust collar and T024. Set MHA-DT-04's own end play with
+MHA-DT-39 against MHA-DT-38 to `0.05–0.25 mm` (`.002–.009 in` printed,
+`SHAFT_END_PLAY`; `cad/scripts/cone_stack_end_play.py`), and verify at
+MHA-DT-00 step 23C that a `.010 in` feeler leaf passes between MHA-DT-38 and
+cylinder gear 19 (`cad/scripts/dt_cone_tip_air.py`). **TODO(cut it first):**
+shop verification of these fits has not yet been logged in `logbook/entries/`.
 
 ## The geometric callouts and how to inspect each one
 

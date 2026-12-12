@@ -48,11 +48,6 @@ GROUPS = [
     ("sh-vn-music-wire", "MHA-SH-VN-56", "LeverWire", {
         "mg-vn-lever-wire": "LeverWire", "pn-vn-pen-wire": "PenWire",
     }),
-    ("sh-vn-clamping-kit-hardware", "MHA-SH-VN-57", "HoldDownStud", {
-        "ch-rocker-arm-tl-vn-oblique-hold-down-stud": "HoldDownStud",
-        "ch-rocker-arm-tl-vn-oblique-t-nut": "TNut",
-        "ch-rocker-arm-tl-vn-oblique-flange-nut": "FlangeNut",
-    }),
     # #3902: the knob collar's and the crank seat's sprocket drive pins
     # (McMaster-Carr 98381A433) became one shared identity.
     ("sh-vn-sprocket-drive-pin", "MHA-SH-VN-60", "Default", {
@@ -60,8 +55,16 @@ GROUPS = [
         "pd-vn-transgear-knob-drive-pin": "Default",
     }),
 ]
-# The oblique jig's parent-scoped Amazon kits (#2187): one native part per kit,
-# its members as configurations, each prior stem paired with its member only.
+# Retired configured families kept in retired_configured_families for historical
+# release comparisons (#2885, #2966): the oblique jig's clamping kit and its two
+# parent-scoped Amazon kits (#2187).
+RETIRED_GROUPS = [
+    ("sh-vn-clamping-kit-hardware", "MHA-SH-VN-57", "HoldDownStud", {
+        "ch-rocker-arm-tl-vn-oblique-hold-down-stud": "HoldDownStud",
+        "ch-rocker-arm-tl-vn-oblique-t-nut": "TNut",
+        "ch-rocker-arm-tl-vn-oblique-flange-nut": "FlangeNut",
+    }),
+]
 KITS = [
     ("ch-rocker-arm-tl-vn-oblique-rail-kit", "MHA-CH-06-TL-VN-83", "Rail", {
         "ch-rocker-arm-tl-vn-oblique-rail": "Rail",
@@ -72,7 +75,8 @@ KITS = [
         "ch-rocker-arm-tl-vn-oblique-feed-nut": "FeedNut",
     }),
 ]
-FAMILIES = GROUPS + KITS
+ALL_GROUPS = GROUPS + RETIRED_GROUPS
+FAMILIES = ALL_GROUPS + KITS
 # Families allocated with no prior native identity (#2339): no prior
 # stem pairs; the identities they replaced stay retired reservations.
 INTRODUCED = [
@@ -81,6 +85,7 @@ INTRODUCED = [
 INTRODUCED_RETIRED = {
     "sh-vn-pivot-pin": ("ch-rod-pivot-pin", "MHA-CH-10"),
 }
+ACTIVE_NAMED_FAMILIES = [family for family in GROUPS if family[2] != "Default"]
 NAMED_FAMILIES = [family for family in FAMILIES if family[2] != "Default"]
 
 
@@ -148,15 +153,62 @@ def test_configured_family_members_and_prior_current_aliases(stem, number, neutr
 
 
 def test_shared_vendor_groups_name_the_registry_supplier_sku():
-    # #2709: a SKU change in the part registry must reach the current map.
-    # The oblique jig's clamping kit is the one group with no part row.
+    # #2709, #2966: every active shared vendor group has a part registry row
+    # whose supplier SKUs include the map's supplier_sku.
     payload = json.loads(IDENTITY_MAP.read_text(encoding="utf-8"))
     parts = _config.parts()
     for group in payload["shared_vendor_groups"]:
-        if group["stem"] == "sh-vn-clamping-kit-hardware":
-            continue
         skus = [str(sku) for sku in parts[group["stem"]]["supplier_skus"]]
         assert group["supplier_sku"] in skus, group["stem"]
+
+
+def test_retired_oblique_jig_and_indexing_rows_stay_out_of_active_collections():
+    # #2966: the retired oblique jig, its kits, sh-vn-clamping-kit-hardware, and
+    # dt-cone-gear-tl-indexing live only in retired_identities /
+    # retired_configured_families, and every active row/source file exists.
+    payload = json.loads(IDENTITY_MAP.read_text(encoding="utf-8"))
+    cad_root = Path(__file__).resolve().parents[1]
+    repo_root = cad_root.parent
+    active_registry = {
+        p.stem for p in (cad_root / "config" / "parts").glob("*.yaml")
+    } | {
+        p.stem for p in (cad_root / "config" / "assemblies").glob("*.yaml")
+    }
+    for row in payload["parts_and_assemblies"]:
+        for identity in row["new_identities"]:
+            assert identity["stem"] in active_registry, identity["stem"]
+            assert "oblique" not in identity["stem"]
+            assert identity["stem"] not in {
+                "sh-vn-clamping-kit-hardware",
+                "dt-cone-gear-tl-indexing",
+            }
+    assert payload["configured_kits"] == []
+    assert all(
+        group["stem"] != "sh-vn-clamping-kit-hardware"
+        for group in payload["shared_vendor_groups"]
+    )
+    retired_by_old = {row["old_stem"]: row for row in payload["retired_identities"]}
+    for stem in (
+        "ch-rocker-arm-tl-oblique-jig",
+        "ch-rocker-arm-tl-oblique-carriage",
+        "ch-rocker-arm-tl-oblique-hold-down-stud",
+        "dt-cone-gear-tl-indexing",
+    ):
+        assert retired_by_old[stem]["status"] == "retired"
+    assert retired_by_old["dt-cone-gear-tl-indexing"]["new_identities"] == [
+        {"stem": "dt-cone-gear-tl-indexing", "number": "MHA-DT-03-TL-00"}
+    ]
+    retired_families = {
+        family["stem"]: family for family in payload["retired_configured_families"]
+    }
+    assert set(retired_families) == {
+        "sh-vn-clamping-kit-hardware",
+        "ch-rocker-arm-tl-vn-oblique-rail-kit",
+        "ch-rocker-arm-tl-vn-oblique-leadscrew-kit",
+    }
+    assert all(family["status"] == "retired" for family in retired_families.values())
+    for source in payload["current_source_files"]:
+        assert (repo_root / source["current_path"]).is_file(), source["current_path"]
 
 
 def _kit_map(tmp_path, mutate):
@@ -169,7 +221,7 @@ def _kit_map(tmp_path, mutate):
 
 def test_every_kit_configuration_keeps_one_current_member(tmp_path):
     def repeat_rail(payload):
-        rows = {row["old_stem"]: row for row in payload["parts_and_assemblies"]}
+        rows = {row["old_stem"]: row for row in payload["retired_identities"]}
         carriage = rows["ch-rocker-arm-tl-oblique-carriage"]["new_identities"][0]
         carriage["configuration"] = "Rail"
 
@@ -179,7 +231,10 @@ def test_every_kit_configuration_keeps_one_current_member(tmp_path):
 
 def test_a_configured_kit_member_needs_its_declared_family(tmp_path):
     def drop_kits(payload):
-        payload["configured_kits"] = []
+        payload["retired_configured_families"] = [
+            family for family in payload["retired_configured_families"]
+            if family["stem"] == "sh-vn-clamping-kit-hardware"
+        ]
 
     with pytest.raises(ValueError, match="configured identity outside a configured family"):
         load_identity_map(_kit_map(tmp_path, drop_kits), HISTORICAL_IDENTITY_MAP)
@@ -425,7 +480,7 @@ def test_historical_member_context_is_not_lost(source, expected):
     assert paired_keys([source], [expected], mapping) == {expected: (source,)}
 
 
-@pytest.mark.parametrize("stem,number,neutral,prior_members", GROUPS)
+@pytest.mark.parametrize("stem,number,neutral,prior_members", ALL_GROUPS)
 def test_all_same_generation_historical_clones_are_retained(stem, number, neutral, prior_members):
     mapping = load_identity_map()
     sources = set(prior_members)
@@ -536,7 +591,7 @@ def write_mesh(root, key, distance=0, ascii_stl=False):
         mesh.export(path)
 
 
-@pytest.mark.parametrize("stem,number,neutral,prior_members", GROUPS)
+@pytest.mark.parametrize("stem,number,neutral,prior_members", ALL_GROUPS)
 def test_render_consumer_compares_every_old_candidate_with_independent_member_verdicts(
     tmp_path, render_diff, stem, number, neutral, prior_members,
 ):
@@ -825,12 +880,9 @@ def test_pose_source_resolver_rejects_ambiguous_extracted_cache_without_fetch(tm
         pose_to_meshprobe.release_member(f"gltf/{GROUPS[1][0]}.glb", "v50")
 
 
-# Retired families (the oblique jig's kits) keep their map rows for history but
-# have no registry row to produce paths from.
 @pytest.mark.parametrize("stem,configuration,neutral", [
     (stem, configuration, neutral)
-    for stem, _, neutral, members in NAMED_FAMILIES
-    if (Path(__file__).resolve().parents[1] / "config" / "parts" / f"{stem}.yaml").is_file()
+    for stem, _, neutral, members in ACTIVE_NAMED_FAMILIES
     for configuration in members.values()
 ])
 def test_named_members_use_the_same_format_paths_as_producer_and_registry(

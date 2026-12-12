@@ -1,0 +1,9 @@
+# MHA-DT-23 cam printed-band stack under owner rulings S3 and C8 (#3332 item 3;
+# tolerance-policy.md, "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "CAM_ENGAGE_REACH_FLOOR_MM"
+    kind: mesh
+    reason: "cam cannot push alignment pinion into seated mesh"
+    source: "owner rulings 2026-11-24 S3 (cam OD/eccentricity ±.005) and C8 (3/32 rod at rest); matches dt_pinion_cam_spec 0.25 mm reach floor (worst reach 1.4510 mm across printed cam OD, eccentricity, bore slip, pin OD, and rod bands)"
+    basis: after_setting

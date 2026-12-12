@@ -1,53 +1,99 @@
 ---
-title: "Fitting D-bores and the cone gear stack"
+title: "Keying and bonding the cone gear stack"
 status: stub
 ---
 
-# Fitting D-bores and the cone gear stack {#sec-soldering}
+# Keying and bonding the cone gear stack {#sec-soldering}
 
-MHA-DT-04 has one co-clocked D-flat on each gear land. The 64T and all twenty cone gears
-slide onto matching D-bores; the gears touch from the thrust-collar-supported 64T
-to T006. This is a 2026-09-28 user ruling for alignment without adhesive, not
-the photographed original: the p.21 macro shows solder blobs on the small gears.
+The cone gear shaft (MHA-DT-04) drives the 64T and the sixteen largest cone gears
+(T120–T030) through a 1/16 in square key (MHA-DT-VN-71) in its Ø.3750 in land-1
+keyseat, and carries the four smallest gears (T024–T006) on LOCTITE 638 bonded
+slip fits (owner decision C1 keyed, 2026-11-09, PR #1992; superseding the
+earlier D-flat/D-bore and MHA-DT-VN-54 collar design, and replacing the solder
+blobs visible in the original p.21 macro).
 
 ::: {.callout-note appearance="simple"}
-**TODO(cut it first):** the D-bore finishing and gauging operation has not been logged;
-this is a fit specification, not a proved machining sequence.
+**TODO(cut it first):** the keyway broaching, keyseat milling and LOCTITE 638
+tip-bonding operations have not been logged in `logbook/entries/`; this chapter
+records the CAD fit specification and assembly sequence, not a shop-verified
+procedure.
 :::
 
-## Check the flats and bores
+## Check the keyed land and bonded tip fits
 
-The shaft AF values are 8.763, 5.842, 2.921 and 0.420 mm, each +0/−0.010 mm.
-Each matching D-bore AF is +0.010/+0.020 mm over its shaft nominal (0.01-0.03 mm
-flat clearance); the round portions have 0.025-0.105 mm diametral slip clearance.
-These values come from `cad/scripts/cone_shaft_land_bands.py` and
-`cad/scripts/gear_seat_fit.py`. **TODO(cut it first):** the D-bore production method
-has not yet been recorded in `logbook/entries/`; no cutter, feed or setup is prescribed here.
+Land 1 prints `(Ø.3750)` REF (9.525 mm) and is turned last to fit the finished
+gear bores of MHA-DT-07 (64T) and T120–T030 (MHA-DT-03), each reamed with an
+unbanded `Ø.3760 REAM` callout (design-analysis slip clearance `.0010–.0038 in`
+/ 0.025–0.097 mm diametral; `cad/scripts/cone_shaft_land_bands.py`,
+`cad/scripts/gear_seat_fit.py`). Mill the land-1 keyseat `(.0625)` REF wide to
+`S = .335 +.000/−.004 in` with floor corners `R.004 MAX`; broach each keyed gear
+bore with a 1/16 A broach in a 3/8 A bushing to `(.0625)` REF wide and
+`T = .4025 ±.003 in` (both widths governed by trial fit of `MHA-DT-VN-71`), and
+file `.010 ±.005 in × 45°` chamfers on the two bottom long edges of the 4.86 in
+key (`MHA-DT-VN-71`, `+.000/−.002 in`) so it seats flat on the keyseat floor
+(`cad/scripts/cone_land_key.py`).
+
+Round land 2 prints `(Ø.2500)` REF (6.350 mm), turned to fit T024 (`Ø.2510 REAM`
+unbanded), and ends `.030 in` (`TIP_END_RECESS_MM = 0.762 mm`) inside T024's
+bore with an unbanded `Ø.0615 REAM` socket `.20 in` deep
+(`cad/scripts/cone_tip_cluster.py`). T006 (MHA-DT-37) carries an integral
+`Ø.0615 −.0003/−.0013 in` spigot (.76 in long) running south through T012 and
+T018 (each unbanded `Ø.0615 REAM`; design-analysis bond clearance `.0003–.0018 in`
+/ 0.008–0.046 mm diametral) into the shaft socket, and an integral `Ø.0615`
+pivot (.25 in long) running north through the bonded brass bushing MHA-DT-38
+(`Ø.228 × .160 in`, unbanded `Ø.0615 REAM`) into the 1/16 in drilled end hole of
+the 1/4-28 end screw MHA-DT-39 (McMaster-Carr 91794A559, `.0013–.0063 in` /
+0.033–0.160 mm diametral running clearance; `cad/scripts/cone_tip_cluster.py`).
+**TODO(cut it first):** broaching, reaming and LOCTITE 638 fixture-time practice
+have not been logged in `logbook/entries/`.
 
 ## Fit the solid stack
 
-The 64T is .2617 ±.0010 in (6.6472 mm) thick. The twenty cone gears are each
-.2934 ±.002 in (7.4528 ±0.051 mm) thick; check the twenty-gear stack at **149.056 ±0.20 mm**
-(`cad/scripts/dt_cone_gear_stack.py`). A custom stepped collar (MHA-DT-VN-54;
-sizes in `dt_vn_cone_tip_collar_spec.py`; **TODO(cut it first):** how it is made
-has not been logged) holds the stack on the shaft: push it onto a 0.45 mm
-feeler on T006 and lock its stock #2-56 × 5/16 in flat-point set screw
-(McMaster 94355A213) on the D-flat. Fit the screw unaltered in the collar's
-radial through tap (`cad/scripts/dt_vn_cone_tip_collar_spec.py`). The stack floats
-0.35-0.55 mm (`cad/scripts/cone_stack_end_play.py`). The collar never touches
-the tip block; the cup screw alone sets the shaft's end play. The 16T pinion
-face is 11.6 mm (`cad/scripts/dt_crank_pinion_spec.py`).
+The 64T is `.2617 ±.0010 in` (6.6472 ±0.0254 mm) thick (`cad/scripts/dt_crank_drive_gear_spec.py`),
+and the twenty cone gears (T120–T006) are each `.2934 ±.002 in` (7.4528 ±0.051 mm)
+thick. Follow MHA-DT-00 steps 1–1K (`cad/scripts/draw_dt_drive_train_assembly.py`):
+seat MHA-DT-VN-71 filed edges down against the collar end of the keyseat, slide
+the 64T and T120–T030 onto the key, assemble T024, T012, T018 and MHA-DT-37 dry
+with no feeler until T018 bears on T024, and measure the twenty-gear stack
+against MHA-DT-00 sheet 16's printed window **5.861–5.876 in** (inward-rounded
+from `148.856–149.256 mm`, `STACK_L20_ACCEPT`; `cad/scripts/dt_cone_gear_stack.py`).
+Re-face the thickest gear if long, or remake the thinnest if short, then strip
+the four tip gears off.
 
-When fitting the post, follow MHA-DT-00 step 3: hold MHA-DT-05 pushed toward
-the tip block MHA-DT-21 along the shaft throughout. Turn the post on its screws
-until the tip centres in the cup, tighten both MHA-DT-VN-61 screws and recheck.
-This takes up the post's along-shaft screw clearance away from the cylinder bank.
-Do not assume the backed-off cup captures the tip: the collar air stack bounds
-the released shaft swing by the post journal (`cad/scripts/dt_tip_collar_air.py`).
+Bond MHA-DT-38 onto the MHA-DT-37 pivot against its teeth and cure spigot down
+while bonding T024 (steps 1L–1N). Degrease T024 and land 2, wax T030's back
+face, the key end, the feeler leaf and the MHA-DT-03-TL-02 phasing comb blades,
+and bond T024 with LOCTITE 638 on one feeler leaf in **.015–.020 in (0.381–0.508 mm)**
+(`STACK_FEELER_RANGE`; model `.019 in` / `0.4826 mm`, `STACK_FEELER`) off T030
+(steps 1P–1R). Tap T024 true on an indicator while wet, clip the phasing comb
+over T030 and T024 until the bond grabs, remove the comb and feeler, and cure
+24 h (steps 1S–1Z). T024 is the floating stack's north stop: the 64T and
+T120–T030 float **.0145–.0205 in (0.368–0.521 mm)** (`cad/scripts/cone_stack_end_play.py`,
+`STACK_FLOAT`) between the integral thrust collar and T024. Next bond T012 and
+T018 on the MHA-DT-37 spigot and the spigot into MHA-DT-04's socket with T018
+held home on T024, tap the pivot true while wet, and clip the phasing comb over
+all five gears until the bonds grab (steps 2–2J). **TODO(cut it first):** wet
+tap-true and two-round bonding times have not yet been logged in `logbook/entries/`.
+
+When fitting the post and tip block, follow MHA-DT-00 steps 2K–3T: journal
+MHA-DT-04 in MHA-DT-05 with its collar against the boss, thread MHA-DT-39 into
+MHA-DT-21 over the MHA-DT-37 pivot, snug the pinch screw MHA-DT-VN-56 across
+the slit, hold MHA-DT-05 pushed toward MHA-DT-21 along the shaft while turning
+the post on its screws until the pivot runs free, then tighten both
+MHA-DT-VN-61 screws and MHA-DT-VN-60 (steps 2P–2X). Dowel MHA-DT-21 to the
+platform with MHA-DT-VN-69 (steps 3–3E), then set MHA-DT-04's own shaft end
+play with MHA-DT-39 against MHA-DT-38: thread in until shuttling just stops,
+back off 1/8 turn, tighten MHA-DT-VN-56, and check **0.05–0.25 mm (.002–.009 in
+printed)** on a dial indicator (`SHAFT_END_PLAY`, steps 3L–3T). Step 23C checks
+that a .010 in feeler leaf passes between MHA-DT-38 and cylinder gear 19
+(`cad/scripts/dt_cone_tip_air.py`). The 16T crank pinion face is .46 in
+(11.684 mm) (`cad/scripts/dt_crank_pinion_spec.py`).
 
 ::: {.callout-tip}
 ## Now make
-Gauge a shaft-land D-flat and its mating gear bore before assembling the stack.
+Check the land-1 keyseat `S` and one broached gear keyway `T` before dry-stacking
+and bonding the tip cluster. **TODO(cut it first):** sequence not yet logged in
+`logbook/entries/`.
 :::
 
 ---
@@ -55,5 +101,7 @@ Gauge a shaft-land D-flat and its mating gear bore before assembling the stack.
 **Sources for this chapter**
 
 - `cad/config/dimensions.yaml` (Chapter 12 cone shaft and gear stack)
-- `cad/docs/machining-dfm.md` (machining hazards and unselected D-bore route)
+- `cad/scripts/cone_land_key.py`, `cad/scripts/cone_tip_cluster.py`, `cad/scripts/cone_stack_end_play.py`
+- `cad/scripts/dt_cone_gear_stack.py`, `cad/scripts/dt_cone_tip_air.py`, `cad/scripts/draw_dt_drive_train_assembly.py`
+- `cad/docs/machining-dfm.md` (machining hazards and C1 keyed route)
 
