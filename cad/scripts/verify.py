@@ -90,9 +90,11 @@ from _assembly import (
     assert_model_healthy,
     assert_saved_rebuild_clean,
     check_no_interference,
+    component_named_ref,
     component_names,
     component_origin,
     component_transform,
+    distance_driver,
     lock_mate,
     named_ref,
     reconcile_saved_rebuild_state,
@@ -1211,16 +1213,20 @@ _CHAIN_MIN_WHEEL_SPAN_DEG = 5.0  # coupling-alive floor over the 0..1 deg sweep
 _CHAIN_REST_TOL = 0.02  # mm / deg drift allowed after restoring the rest pose
 _MIN_POSE_STATION_TOL_MM = 0.01  # clamp & hook placement tolerance at r_min
 _MIN_POSE_WIRE_LEN_TOL_MM = 0.01  # in-memory WireLength / HookPoint readback tol
+_MIN_POSE_HUB_Z_TOL_MM = 0.05  # hub-end Z stay-in-drum-lane tolerance (DRUM_END_Z)
+_MIN_POSE_STROKE_TOL_MM = 0.05  # full-stroke wire travel reach tolerance
 _MIN_POSE_WHEEL_SPAN_TOL_DEG = 3.0  # bidirectional yoke span vs analytic expectation
 
 
 def _magnifier_minimum_pose_geometry() -> dict[str, Any]:
     """Analytical minimum operating pose for ``mg-magnifier`` (#748).
 
-    Derives every target coordinate, wire length, tangency azimuth and full-stroke
-    lever rock angle directly from the geometry owners (``operating_clamp_radius_band``,
-    ``sh_vn_music_wire_lever_geom``, ``mg_output_fixture_geom``,
-    ``mg_magnifying_wheel_geom`` and ``output.pen_trace_half_mm``).
+    Derives every target coordinate, wire length, tangency azimuth and exact
+    nonlinear bidirectional lever rock angles (reaching ``±pen_trace_half_mm``
+    at the pen) directly from the geometry owners
+    (``operating_clamp_radius_band``, ``sh_vn_music_wire_lever_geom``,
+    ``mg_output_fixture_geom``, ``mg_magnifying_wheel_geom`` and
+    ``output.pen_trace_half_mm``).
     """
     import build_mg_magnifier_assembly as _mag
     import mg_magnifying_lever_geom as _lever
@@ -1238,23 +1244,63 @@ def _magnifier_minimum_pose_geometry() -> dict[str, Any]:
     theta_min = _wire.tangent_theta(hook_min[0], hook_min[1])
     d_theta_deg = math.degrees(theta_min - theta_built)
 
+    kx = float(_mag.KNIFE[0])
+    ky = float(_mag.KNIFE_CONTACT_Y)
     u_min = (
         (hook_min[0] - end_min[0]) / wire_len_min,
         (hook_min[1] - end_min[1]) / wire_len_min,
     )
-    k_to_h = (
-        hook_min[0] - float(_mag.KNIFE[0]),
-        hook_min[1] - float(_mag.KNIFE_CONTACT_Y),
-    )
+    k_to_h = (hook_min[0] - kx, hook_min[1] - ky)
     wire_arm_min = abs(k_to_h[0] * u_min[1] - k_to_h[1] * u_min[0])
 
     pen_half_mm = float(_config.machine("output", "pen_trace_half_mm"))
     wire_half_mm = pen_half_mm / _wheel.WIRE_RATIO
-    rock_full_deg = math.degrees(wire_half_mm / wire_arm_min)
-    # Linearized yoke: R * sin(wheel_delta) ~= wire_half_mm in each direction.
-    expected_wheel_half_deg = math.degrees(
+
+    def _hook_at_rock(alpha_rad: float) -> tuple[float, float, float]:
+        c, s = math.cos(alpha_rad), math.sin(alpha_rad)
+        return (
+            kx + k_to_h[0] * c - k_to_h[1] * s,
+            ky + k_to_h[0] * s + k_to_h[1] * c,
+            hook_min[2],
+        )
+
+    def _wire_travel_at_rock(alpha_rad: float) -> float:
+        hook_a = _hook_at_rock(alpha_rad)
+        end_a = _wire.tangent_end(hook_a[0], hook_a[1])
+        return math.dist(hook_a, end_a) - wire_len_min
+
+    def _solve_rock_deg(target_travel_mm: float) -> float:
+        lo, hi = math.radians(-15.0), math.radians(15.0)
+        f_lo = _wire_travel_at_rock(lo) - target_travel_mm
+        f_hi = _wire_travel_at_rock(hi) - target_travel_mm
+        if f_lo * f_hi > 0.0:
+            raise RuntimeError(
+                f"rock angle bracket failed for wire travel {target_travel_mm:+.4f} mm"
+            )
+        for _ in range(80):
+            mid = 0.5 * (lo + hi)
+            if (_wire_travel_at_rock(mid) - target_travel_mm) * f_lo <= 0.0:
+                hi = mid
+            else:
+                lo = mid
+        return math.degrees(0.5 * (lo + hi))
+
+    rock_neg_deg = _solve_rock_deg(-wire_half_mm)
+    rock_pos_deg = _solve_rock_deg(+wire_half_mm)
+
+    # Exact in-plane WIRE-1 yoke wheel rotation:
+    # sin(theta(alpha) - theta_min - phi) = dL / YOKE_PITCH_R
+    # => phi = (theta(alpha) - theta_min) - arcsin(dL / YOKE_PITCH_R).
+    hook_neg = _hook_at_rock(math.radians(rock_neg_deg))
+    hook_pos = _hook_at_rock(math.radians(rock_pos_deg))
+    d_theta_neg_deg = math.degrees(_wire.tangent_theta(hook_neg[0], hook_neg[1]) - theta_min)
+    d_theta_pos_deg = math.degrees(_wire.tangent_theta(hook_pos[0], hook_pos[1]) - theta_min)
+    yoke_half_deg = math.degrees(
         math.asin(min(1.0, wire_half_mm / _wire.YOKE_PITCH_R))
     )
+    expected_wheel_neg_deg = d_theta_neg_deg + yoke_half_deg
+    expected_wheel_pos_deg = d_theta_pos_deg - yoke_half_deg
+    expected_wheel_span_deg = abs(expected_wheel_neg_deg - expected_wheel_pos_deg)
     return {
         "r_min_mm": r_min,
         "r_built_mm": r_built,
@@ -1267,8 +1313,11 @@ def _magnifier_minimum_pose_geometry() -> dict[str, Any]:
         "wire_arm_min_mm": wire_arm_min,
         "pen_half_mm": pen_half_mm,
         "wire_half_mm": wire_half_mm,
-        "rock_full_deg": rock_full_deg,
-        "expected_wheel_span_deg": 2.0 * expected_wheel_half_deg,
+        "rock_neg_deg": rock_neg_deg,
+        "rock_pos_deg": rock_pos_deg,
+        "expected_wheel_neg_deg": expected_wheel_neg_deg,
+        "expected_wheel_pos_deg": expected_wheel_pos_deg,
+        "expected_wheel_span_deg": expected_wheel_span_deg,
     }
 
 
@@ -1546,6 +1595,7 @@ def _verify_magnifier_minimum_pose(adapter: Any, report: Report) -> None:
     dirty document (assembly and wire part) unsaved on exit.
     """
     import build_mg_magnifier_assembly as _mag
+    import mg_magnifying_wheel_geom as _wheel
     from mg_output_fixture_geom import HOOK_LOCAL
     import sh_vn_music_wire_lever_geom as _wire
     from solidworks_mcp.adapters.base import (
@@ -1571,384 +1621,486 @@ def _verify_magnifier_minimum_pose(adapter: Any, report: Report) -> None:
     end_min = geom["end_min_mm"]
     wire_len_min = geom["wire_len_mm"]
     d_theta_deg = geom["d_theta_deg"]
-    rock_full_deg = geom["rock_full_deg"]
+    wire_half_mm = geom["wire_half_mm"]
+    rock_neg_deg = geom["rock_neg_deg"]
+    rock_pos_deg = geom["rock_pos_deg"]
     expected_wheel_span = geom["expected_wheel_span_deg"]
     axis_xy = (_mag.WHEEL_X, _mag.WHEEL_BAR_Y)
     r_expect = _wire.DRUM_DIA / 2.0 + _wire.WIRE_DIA / 2.0 + _wire.CLEARANCE
 
     log(
         f"--- min-pose: {name} at r_min={r_min:.3f} mm (clamp x={clamp_x_min:.3f}, "
-        f"wire_len={wire_len_min:.3f}, stroke=+-{rock_full_deg:.3f} deg for "
-        f"+-{geom['pen_half_mm']:g} mm pen) ---"
+        f"wire_len={wire_len_min:.3f}, stroke={rock_neg_deg:+.3f}..{rock_pos_deg:+.3f} deg "
+        f"for +-{geom['pen_half_mm']:g} mm pen) ---"
     )
 
-    adapter._attempt(lambda: adapter.swApp.CloseAllDocuments(True), default=None)
-    check(f"open {name}", adapter.open_model(str(sldasm)))
-    try:
-        configs = check("list configurations", adapter.list_configurations())
-        if REST in (configs or []) and active_configuration_name(adapter) != REST:
-            check(f"activate {REST}", adapter.set_active_configuration(REST))
-        asm_model = adapter.currentModel
-        wire_name = bind_component_selectors(asm_model, ("@LeverWire:1",))["@LeverWire:1"]
+    with _telemetry.span("verify.min_pose", name=name, r_min_mm=round(r_min, 3)):
+        adapter._attempt(lambda: adapter.swApp.CloseAllDocuments(True), default=None)
+        try:
+            with _telemetry.span("verify.open", name=name):
+                check(f"open {name}", adapter.open_model(str(sldasm)))
+                configs = check("list configurations", adapter.list_configurations())
+                if REST in (configs or []) and active_configuration_name(adapter) != REST:
+                    check(f"activate {REST}", adapter.set_active_configuration(REST))
 
-        all_comps = component_names(adapter)
-        lever_name = next(c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-magnifying-lever")
-        clamp_name = next(c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-magnifying-clamp")
-        vrod_name = next(c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-magnifying-vertical-rod")
-        fixture_name = next(c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-output-fixture")
-        wheel_name = next(c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-magnifying-wheel")
-        drum_name = next(c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-wheel-drum")
-        bracket_name = next(c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-magnifying-bracket")
-        thumb_screws = sorted(c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "sh-vn-thumb-screw")
-        clamp_group = [clamp_name, vrod_name, fixture_name, *thumb_screws]
+            with _telemetry.span("verify.min_pose.repose", name=name):
+                asm_model = adapter.currentModel
+                wire_name = bind_component_selectors(asm_model, ("@LeverWire:1",))["@LeverWire:1"]
 
-        # Identify the clamp-to-lever lock mate and the 3 wire mates by their
-        # referenced components rather than SolidWorks' auto-numbered names.
-        clamp_lever_locks: list[str] = []
-        wire_mates: list[str] = []
-        for feat in _mate_group_subfeatures(adapter):
-            feat_name = str(_read_member(feat, "Name") or "")
-            owners = _mate_owners(adapter, feat)
-            if owners == {clamp_name, lever_name}:
-                clamp_lever_locks.append(feat_name)
-            if wire_name in owners:
-                wire_mates.append(feat_name)
-
-        if len(clamp_lever_locks) != 1 or len(wire_mates) != 3:
-            report.failed.append(
-                (
-                    f"min-pose:{name}:mate-discovery",
-                    f"expected 1 clamp/lever lock and 3 wire mates, found "
-                    f"locks={clamp_lever_locks}, wire_mates={wire_mates}",
+                all_comps = component_names(adapter)
+                lever_name = next(
+                    c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-magnifying-lever"
                 )
-            )
-            return
-
-        origins_before = {c: component_origin(adapter, c) for c in clamp_group}
-
-        # Detach clamp from lever and suppress wire mates while re-posing.
-        check(
-            f"delete {clamp_lever_locks[0]}",
-            adapter.delete_mate(MateRefParameters(name=clamp_lever_locks[0])),
-        )
-        for mate_name in wire_mates:
-            check(
-                f"suppress {mate_name}",
-                adapter.suppress_mate(SuppressMateParameters(name=mate_name, suppress=True)),
-            )
-
-        # Slide the clamp (carrying its lock-mated thumb screw, vertical rod,
-        # output fixture and fixture screw) to r_min and re-lock to the lever.
-        check(
-            f"move {clamp_name} by dx={delta_x:.3f}",
-            adapter.move_component(
-                MoveComponentParameters(
-                    name=clamp_name, position=[delta_x, 0.0, 0.0], relative=True
+                clamp_name = next(
+                    c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-magnifying-clamp"
                 )
-            ),
-        )
-        _rebuild(adapter)
-        lock_mate(
-            adapter,
-            named_ref(f"Front Plane@{clamp_name}", "PLANE"),
-            named_ref(f"Front Plane@{lever_name}", "PLANE"),
-            label="min-pose clamp locked to lever",
-        )
-
-        # Update the in-memory wire length on sh-vn-music-wire.SLDPRT (never saved).
-        asm_iface = _early_bound(asm_model, "IAssemblyDoc")
-        wire_comp = _early_bound(asm_iface.GetComponentByName(wire_name), "IComponent2")
-        wire_doc = wire_comp.GetModelDoc2()
-        if wire_doc is None:
-            raise RuntimeError(f"wire part document not loaded for {wire_name!r}")
-        wire_path = str(_read_member(wire_doc, "GetPathName") or "")
-        if not wire_path:
-            raise RuntimeError(f"wire part path unavailable for {wire_name!r}")
-        check(f"open {wire_name} part", adapter.open_model(wire_path))
-        check(
-            f"set WireLength={wire_len_min:.6f}mm",
-            adapter.set_global_variable(
-                SetGlobalVariableParameters(
-                    name="WireLength",
-                    expression=f"{wire_len_min:.6f}mm",
-                    configuration=_wire.CONFIGURATION,
+                vrod_name = next(
+                    c
+                    for c in all_comps
+                    if _INSTANCE_SUFFIX.sub("", c) == "mg-magnifying-vertical-rod"
                 )
-            ),
-        )
-        adapter._attempt(lambda: adapter.currentModel.ForceRebuild3(False), default=None)
-        wire_hook_local = _read_part_ref_point_mm(adapter.currentModel, "HookPoint")
-        if abs(wire_hook_local[1] - wire_len_min) > _MIN_POSE_WIRE_LEN_TOL_MM:
-            raise RuntimeError(
-                f"wire HookPoint Y={wire_hook_local[1]:.4f} mm != target "
-                f"{wire_len_min:.4f} mm after in-memory WireLength edit"
-            )
-        asm_model = _activate_document(adapter, asm_model, name)
-
-        # Rotate the wheel (+ lock-mated drum) and wire to the minimum-pose
-        # tangency azimuth, move the wire origin to end_min, and restore its mates.
-        check(
-            f"rotate {wheel_name} by {d_theta_deg:+.4f} deg",
-            adapter.rotate_component(
-                RotateComponentParameters(
-                    name=wheel_name,
-                    angle=d_theta_deg,
-                    axis_vector=[0.0, 0.0, 1.0],
-                    axis_point=[_mag.WHEEL_X, _mag.WHEEL_BAR_Y, 0.0],
-                    mode="exact",
+                fixture_name = next(
+                    c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-output-fixture"
                 )
-            ),
-        )
-        check(
-            f"rotate {wire_name} by {d_theta_deg:+.4f} deg",
-            adapter.rotate_component(
-                RotateComponentParameters(
-                    name=wire_name,
-                    angle=d_theta_deg,
-                    axis_vector=[0.0, 0.0, 1.0],
-                    axis_point=list(_wire.WIRE_END),
-                    mode="exact",
+                wheel_name = next(
+                    c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-magnifying-wheel"
                 )
-            ),
-        )
-        check(
-            f"move {wire_name} to end_min",
-            adapter.move_component(
-                MoveComponentParameters(
-                    name=wire_name, position=list(end_min), relative=False
+                drum_name = next(
+                    c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "mg-wheel-drum"
                 )
-            ),
-        )
-        for mate_name in wire_mates:
-            check(
-                f"unsuppress {mate_name}",
-                adapter.suppress_mate(SuppressMateParameters(name=mate_name, suppress=False)),
-            )
-        _rebuild(adapter)
-
-        # Verify every clamp-group component shifted rigidly to r_min and that
-        # the output fixture's HookAnchorPoint sits on hook_min.
-        station_errors: list[str] = []
-        for comp in clamp_group:
-            before = origins_before[comp]
-            after = component_origin(adapter, comp)
-            expected = [before[0] + delta_x, before[1], before[2]]
-            err = math.dist(after, expected)
-            if err > _MIN_POSE_STATION_TOL_MM:
-                station_errors.append(
-                    f"{comp} at {after} != expected {expected} (err {err:.4f} mm)"
+                bracket_name = next(
+                    c
+                    for c in all_comps
+                    if _INSTANCE_SUFFIX.sub("", c) == "mg-magnifying-bracket"
                 )
-        clamp_x_actual = component_origin(adapter, clamp_name)[0]
-        if abs(clamp_x_actual - clamp_x_min) > _MIN_POSE_STATION_TOL_MM:
-            station_errors.append(
-                f"{clamp_name} X={clamp_x_actual:.4f} != {clamp_x_min:.4f} mm"
+                thumb_screws = sorted(
+                    c for c in all_comps if _INSTANCE_SUFFIX.sub("", c) == "sh-vn-thumb-screw"
+                )
+                clamp_group = [clamp_name, vrod_name, fixture_name, *thumb_screws]
+
+                # Identify the clamp-to-lever lock mate and the 3 wire mates by their
+                # referenced components rather than SolidWorks' auto-numbered names.
+                clamp_lever_locks: list[str] = []
+                wire_mates: list[str] = []
+                for feat in _mate_group_subfeatures(adapter):
+                    feat_name = str(_read_member(feat, "Name") or "")
+                    owners = _mate_owners(adapter, feat)
+                    if owners == {clamp_name, lever_name}:
+                        clamp_lever_locks.append(feat_name)
+                    if wire_name in owners:
+                        wire_mates.append(feat_name)
+
+                if len(clamp_lever_locks) != 1 or len(wire_mates) != 3:
+                    report.failed.append(
+                        (
+                            f"min-pose:{name}:mate-discovery",
+                            f"expected 1 clamp/lever lock and 3 wire mates, found "
+                            f"locks={clamp_lever_locks}, wire_mates={wire_mates}",
+                        )
+                    )
+                    return
+
+                origins_before = {c: component_origin(adapter, c) for c in clamp_group}
+
+                # Detach clamp from lever and suppress wire mates while re-posing.
+                check(
+                    f"delete {clamp_lever_locks[0]}",
+                    adapter.delete_mate(MateRefParameters(name=clamp_lever_locks[0])),
+                )
+                for mate_name in wire_mates:
+                    check(
+                        f"suppress {mate_name}",
+                        adapter.suppress_mate(
+                            SuppressMateParameters(name=mate_name, suppress=True)
+                        ),
+                    )
+
+                # Slide the clamp (carrying its lock-mated thumb screw, vertical rod,
+                # output fixture and fixture screw) to r_min and re-lock to the lever.
+                check(
+                    f"move {clamp_name} by dx={delta_x:.3f}",
+                    adapter.move_component(
+                        MoveComponentParameters(
+                            name=clamp_name, position=[delta_x, 0.0, 0.0], relative=True
+                        )
+                    ),
+                )
+                _rebuild(adapter)
+                lock_mate(
+                    adapter,
+                    named_ref(f"Front Plane@{clamp_name}", "PLANE"),
+                    named_ref(f"Front Plane@{lever_name}", "PLANE"),
+                    label="min-pose clamp locked to lever",
+                )
+
+                # Update the in-memory wire length on sh-vn-music-wire.SLDPRT (never saved).
+                asm_iface = _early_bound(asm_model, "IAssemblyDoc")
+                wire_comp = _early_bound(asm_iface.GetComponentByName(wire_name), "IComponent2")
+                wire_doc = wire_comp.GetModelDoc2()
+                if wire_doc is None:
+                    raise RuntimeError(f"wire part document not loaded for {wire_name!r}")
+                wire_path = str(_read_member(wire_doc, "GetPathName") or "")
+                if not wire_path:
+                    raise RuntimeError(f"wire part path unavailable for {wire_name!r}")
+                check(f"open {wire_name} part", adapter.open_model(wire_path))
+                check(
+                    f"set WireLength={wire_len_min:.6f}mm",
+                    adapter.set_global_variable(
+                        SetGlobalVariableParameters(
+                            name="WireLength",
+                            expression=f"{wire_len_min:.6f}mm",
+                            configuration=_wire.CONFIGURATION,
+                        )
+                    ),
+                )
+                adapter._attempt(lambda: adapter.currentModel.ForceRebuild3(False), default=None)
+                wire_hook_local = _read_part_ref_point_mm(adapter.currentModel, "HookPoint")
+                if abs(wire_hook_local[1] - wire_len_min) > _MIN_POSE_WIRE_LEN_TOL_MM:
+                    raise RuntimeError(
+                        f"wire HookPoint Y={wire_hook_local[1]:.4f} mm != target "
+                        f"{wire_len_min:.4f} mm after in-memory WireLength edit"
+                    )
+                asm_model = _activate_document(adapter, asm_model, name)
+
+                # Rotate the wheel (+ lock-mated drum) and wire to the minimum-pose
+                # tangency azimuth, move the wire origin to end_min, restore its mates,
+                # and transiently pin wire_swing (hub-end Z to DRUM_END_Z) so the solver
+                # cannot tilt the wire out of the brass drum lane during the stroke.
+                check(
+                    f"rotate {wheel_name} by {d_theta_deg:+.4f} deg",
+                    adapter.rotate_component(
+                        RotateComponentParameters(
+                            name=wheel_name,
+                            angle=d_theta_deg,
+                            axis_vector=[0.0, 0.0, 1.0],
+                            axis_point=[_mag.WHEEL_X, _mag.WHEEL_BAR_Y, 0.0],
+                            mode="exact",
+                        )
+                    ),
+                )
+                check(
+                    f"rotate {wire_name} by {d_theta_deg:+.4f} deg",
+                    adapter.rotate_component(
+                        RotateComponentParameters(
+                            name=wire_name,
+                            angle=d_theta_deg,
+                            axis_vector=[0.0, 0.0, 1.0],
+                            axis_point=list(_wire.WIRE_END),
+                            mode="exact",
+                        )
+                    ),
+                )
+                check(
+                    f"move {wire_name} to end_min",
+                    adapter.move_component(
+                        MoveComponentParameters(
+                            name=wire_name, position=list(end_min), relative=False
+                        )
+                    ),
+                )
+                for mate_name in wire_mates:
+                    check(
+                        f"unsuppress {mate_name}",
+                        adapter.suppress_mate(
+                            SuppressMateParameters(name=mate_name, suppress=False)
+                        ),
+                    )
+                _rebuild(adapter)
+                distance_driver(
+                    adapter,
+                    component_named_ref(wire_name, "HubPoint", "POINT"),
+                    named_ref("Front Plane", "PLANE"),
+                    end_min[2],  # signed (z < 0) so distance_driver seeds the -Z side
+                    label="min-pose lever-wire hub depth",
+                    verify=(wire_name, list(end_min)),
+                )
+                _rebuild(adapter)
+
+                # Verify every clamp-group component shifted rigidly to r_min and that
+                # the output fixture's HookAnchorPoint sits on hook_min.
+                station_errors: list[str] = []
+                for comp in clamp_group:
+                    before = origins_before[comp]
+                    after = component_origin(adapter, comp)
+                    expected = [before[0] + delta_x, before[1], before[2]]
+                    err = math.dist(after, expected)
+                    if err > _MIN_POSE_STATION_TOL_MM:
+                        station_errors.append(
+                            f"{comp} at {after} != expected {expected} (err {err:.4f} mm)"
+                        )
+                clamp_x_actual = component_origin(adapter, clamp_name)[0]
+                if abs(clamp_x_actual - clamp_x_min) > _MIN_POSE_STATION_TOL_MM:
+                    station_errors.append(
+                        f"{clamp_name} X={clamp_x_actual:.4f} != {clamp_x_min:.4f} mm"
+                    )
+                hook_actual = world_point(adapter, fixture_name, list(HOOK_LOCAL))
+                hook_err = math.dist(hook_actual, hook_min)
+                if hook_err > _MIN_POSE_STATION_TOL_MM:
+                    station_errors.append(
+                        f"fixture hook {hook_actual} != {hook_min} (err {hook_err:.4f} mm)"
+                    )
+
+            report.gate(
+                f"min-pose:{name}:clamp-station",
+                lambda: _expect(
+                    not station_errors,
+                    "minimum-pose placement mismatch: " + "; ".join(station_errors),
+                ),
             )
-        hook_actual = world_point(adapter, fixture_name, list(HOOK_LOCAL))
-        hook_err = math.dist(hook_actual, hook_min)
-        if hook_err > _MIN_POSE_STATION_TOL_MM:
-            station_errors.append(
-                f"fixture hook {hook_actual} != {hook_min} (err {hook_err:.4f} mm)"
+
+            def _xform(comp: str) -> tuple[list[list[float]], list[float]]:
+                a = component_transform(adapter, comp)
+                rows = [list(a[0:3]), list(a[3:6]), list(a[6:9])]
+                pos = [v * 1000.0 for v in a[9:12]]
+                return rows, pos
+
+            def _wheel_deg() -> float:
+                rows, _ = _xform(wheel_name)
+                return math.degrees(math.atan2(rows[0][1], rows[0][0]))
+
+            def _wire_state() -> tuple[float, float, list[float], list[float]]:
+                rows, pos = _xform(wire_name)
+                u = rows[1]
+                n = [u[1], -u[0], 0.0]
+                n_len = math.hypot(n[0], n[1])
+                w = [pos[0] - axis_xy[0], pos[1] - axis_xy[1]]
+                d_axis = abs(w[0] * n[0] + w[1] * n[1]) / n_len
+                hook = [p + wire_len_min * ui for p, ui in zip(pos, u)]
+                frows, fpos = _xform(fixture_name)
+                anchor = [
+                    fpos[k]
+                    + HOOK_LOCAL[0] * frows[0][k]
+                    + HOOK_LOCAL[1] * frows[1][k]
+                    + HOOK_LOCAL[2] * frows[2][k]
+                    for k in range(3)
+                ]
+                return d_axis, math.dist(hook, anchor), pos, anchor
+
+            def _log_clearances(pose_label: str) -> dict[str, float]:
+                pairs = [
+                    ("clamp-bracket", clamp_name, bracket_name),
+                    ("wire-fixture", wire_name, fixture_name),
+                    ("wire-drum", wire_name, drum_name),
+                    ("wire-wheel", wire_name, wheel_name),
+                    ("vrod-bracket", vrod_name, bracket_name),
+                    ("fixture-wheel", fixture_name, wheel_name),
+                ]
+                if len(thumb_screws) >= 2:
+                    pairs.append(("wire-fixture-screw", wire_name, thumb_screws[-1]))
+                measured: dict[str, float] = {}
+                for label, comp_a, comp_b in pairs:
+                    dist = _closest_distance_mm(adapter, comp_a, comp_b)
+                    if dist is not None:
+                        measured[label] = dist
+                if measured:
+                    summary = ", ".join(f"{k}={v:.3f}mm" for k, v in measured.items())
+                    _telemetry.info(f"min-pose clearances [{pose_label}]: {summary}")
+                return measured
+
+            health_faults: list[str] = []
+            interferences: list[tuple[str, str]] = []
+
+            def _check_pose(pose_label: str) -> None:
+                faults = [
+                    f"{feat} [{code}]"
+                    for feat, code, warning in whats_wrong(adapter, asm_model)
+                    if not warning
+                ]
+                if faults:
+                    health_faults.append(f"{pose_label}: {', '.join(faults)}")
+                _log_clearances(pose_label)
+                try:
+                    check_no_interference(adapter, allowed_pairs=_allowed_pairs(name))
+                except Exception as exc:  # noqa: BLE001 (collect, gate below)
+                    interferences.append((pose_label, str(exc)))
+
+            with _telemetry.span("verify.min_pose.sweep", name=name):
+                # Author a 90 deg angle driver (Top Plane@lever vs Right Plane) so the
+                # lever sweeps in both directions without crossing a 0 deg branch flip.
+                rock_mate = angle_driver(
+                    adapter,
+                    named_ref(f"Top Plane@{lever_name}", "PLANE"),
+                    named_ref("Right Plane", "PLANE"),
+                    90.0,
+                    label="min-pose lever rock driver",
+                    verify=None,
+                )
+                rock_mate_name = (
+                    rock_mate["name"] if isinstance(rock_mate, dict) else str(rock_mate)
+                )
+                param = adapter._attempt(
+                    lambda: asm_model.Parameter(f"D1@{rock_mate_name}"), default=None
+                )
+                if param is None:
+                    report.failed.append(
+                        (f"min-pose:{name}:driver", f"cannot read D1@{rock_mate_name}")
+                    )
+                    return
+                rest_rad = float(_read_member(param, "SystemValue"))
+
+                def _set_lever(rad: float) -> None:
+                    param.SystemValue = rad
+                    _rebuild(adapter)
+
+                _rebuild(adapter)
+                wheel0 = _wheel_deg()
+                axis0, hook0, wire_pos0, _ = _wire_state()
+                worst_axis = abs(axis0 - r_expect)
+                worst_hook = hook0
+                worst_hub_z = abs(wire_pos0[2] - end_min[2])
+                _telemetry.info(
+                    f"min-pose rest: wire-axis d={axis0:7.4f} (want {r_expect:g})  "
+                    f"hook res={hook0:.4f}  hub-z={wire_pos0[2]:.4f} "
+                    f"(want {end_min[2]:.4f}, err={worst_hub_z:.4f})"
+                )
+
+                _check_pose("rest(0.00deg)")
+
+                wheel_deltas: list[float] = [0.0]
+                extreme_wire_travels: list[float] = []
+                ccw_sign = 1.0
+
+                def _step_and_record(
+                    delta_deg: float, *, is_extreme: bool, detect_sign: bool = False
+                ) -> float:
+                    nonlocal worst_axis, worst_hook, worst_hub_z, ccw_sign
+                    _set_lever(rest_rad + math.radians(delta_deg))
+                    d_axis, d_hook, wire_pos, anchor = _wire_state()
+                    if detect_sign:
+                        ccw_sign = 1.0 if anchor[1] >= hook_min[1] else -1.0
+                    rock_ccw = ccw_sign * delta_deg
+                    w_delta = _signed_angle_delta_deg(_wheel_deg(), wheel0)
+                    hub_z_err = abs(wire_pos[2] - end_min[2])
+                    wire_travel = (
+                        math.dist(anchor, _wire.tangent_end(anchor[0], anchor[1]))
+                        - wire_len_min
+                    )
+                    pen_travel = wire_travel * _wheel.WIRE_RATIO
+                    wheel_deltas.append(w_delta)
+                    worst_axis = max(worst_axis, abs(d_axis - r_expect))
+                    worst_hook = max(worst_hook, d_hook)
+                    worst_hub_z = max(worst_hub_z, hub_z_err)
+                    emit = (
+                        _telemetry.success
+                        if abs(d_axis - r_expect) <= _CHAIN_AXIS_TOL_MM
+                        and d_hook <= _CHAIN_HOOK_TOL_MM
+                        and hub_z_err <= _MIN_POSE_HUB_Z_TOL_MM
+                        else _telemetry.error
+                    )
+                    emit(
+                        f"min-pose lever {rock_ccw:+6.3f} deg (d1 {delta_deg:+6.3f})  "
+                        f"pen {pen_travel:+7.3f} mm  wheel {w_delta:+8.3f} deg  "
+                        f"wire-axis d={d_axis:7.4f} (want {r_expect:g})  "
+                        f"hook res={d_hook:.4f}  hub-z err={hub_z_err:.4f}"
+                    )
+                    if is_extreme:
+                        extreme_wire_travels.append(wire_travel)
+                        _check_pose(f"rock({rock_ccw:+.2f}deg)")
+                    return ccw_sign
+
+                # Step outward and back through intermediate half-steps so every
+                # solver rebuild takes a small uniform step (no full-stroke return
+                # jump). The first half-step also detects the 90 deg angle mate's
+                # sign so the asymmetric nonlinear rock angles always drive their
+                # intended negative and positive +-25 mm stroke extremes.
+                probe_delta = rock_pos_deg / 2.0
+                detected_sign = _step_and_record(
+                    probe_delta, is_extreme=False, detect_sign=True
+                )
+                if detected_sign > 0.0:
+                    remaining_steps = (
+                        (rock_pos_deg, True),
+                        (rock_pos_deg / 2.0, False),
+                        (0.0, False),
+                        (rock_neg_deg / 2.0, False),
+                        (rock_neg_deg, True),
+                        (rock_neg_deg / 2.0, False),
+                        (0.0, False),
+                    )
+                else:
+                    remaining_steps = (
+                        (-rock_neg_deg, True),
+                        (-rock_neg_deg / 2.0, False),
+                        (0.0, False),
+                        (-rock_pos_deg / 2.0, False),
+                        (-rock_pos_deg, True),
+                        (-rock_pos_deg / 2.0, False),
+                        (0.0, False),
+                    )
+                for delta_deg, is_extreme in remaining_steps:
+                    _step_and_record(delta_deg, is_extreme=is_extreme)
+
+                wheel_min_delta = min(wheel_deltas)
+                wheel_max_delta = max(wheel_deltas)
+                wheel_span = wheel_max_delta - wheel_min_delta
+
+                wheel_back = abs(_signed_angle_delta_deg(_wheel_deg(), wheel0))
+                _, _, wire_back_pos, _ = _wire_state()
+                wire_back = math.dist(wire_back_pos, wire_pos0)
+
+            report.gate(
+                f"min-pose:{name}:model-healthy",
+                lambda: _expect(
+                    not health_faults,
+                    "mate/rebuild faults at minimum pose: " + "; ".join(health_faults),
+                ),
             )
-
-        report.gate(
-            f"min-pose:{name}:clamp-station",
-            lambda: _expect(
-                not station_errors,
-                "minimum-pose placement mismatch: " + "; ".join(station_errors),
-            ),
-        )
-
-        def _xform(comp: str) -> tuple[list[list[float]], list[float]]:
-            a = component_transform(adapter, comp)
-            rows = [list(a[0:3]), list(a[3:6]), list(a[6:9])]
-            pos = [v * 1000.0 for v in a[9:12]]
-            return rows, pos
-
-        def _wheel_deg() -> float:
-            rows, _ = _xform(wheel_name)
-            return math.degrees(math.atan2(rows[0][1], rows[0][0]))
-
-        def _wire_state() -> tuple[float, float, list[float]]:
-            rows, pos = _xform(wire_name)
-            u = rows[1]
-            n = [u[1], -u[0], 0.0]
-            n_len = math.hypot(n[0], n[1])
-            w = [pos[0] - axis_xy[0], pos[1] - axis_xy[1]]
-            d_axis = abs(w[0] * n[0] + w[1] * n[1]) / n_len
-            hook = [p + wire_len_min * ui for p, ui in zip(pos, u)]
-            frows, fpos = _xform(fixture_name)
-            anchor = [
-                fpos[k]
-                + HOOK_LOCAL[0] * frows[0][k]
-                + HOOK_LOCAL[1] * frows[1][k]
-                + HOOK_LOCAL[2] * frows[2][k]
-                for k in range(3)
-            ]
-            return d_axis, math.dist(hook, anchor), pos
-
-        def _log_clearances(pose_label: str) -> dict[str, float]:
-            pairs = [
-                ("clamp-bracket", clamp_name, bracket_name),
-                ("wire-fixture", wire_name, fixture_name),
-                ("wire-drum", wire_name, drum_name),
-                ("wire-wheel", wire_name, wheel_name),
-                ("vrod-bracket", vrod_name, bracket_name),
-                ("fixture-wheel", fixture_name, wheel_name),
-            ]
-            if len(thumb_screws) >= 2:
-                pairs.append(("wire-fixture-screw", wire_name, thumb_screws[-1]))
-            measured: dict[str, float] = {}
-            for label, comp_a, comp_b in pairs:
-                dist = _closest_distance_mm(adapter, comp_a, comp_b)
-                if dist is not None:
-                    measured[label] = dist
-            if measured:
-                summary = ", ".join(f"{k}={v:.3f}mm" for k, v in measured.items())
-                _telemetry.info(f"min-pose clearances [{pose_label}]: {summary}")
-            return measured
-
-        # Author a 90 deg angle driver (Top Plane@lever vs Right Plane) so the
-        # lever sweeps symmetrically in both directions without a 0 deg flip.
-        rock_mate = angle_driver(
-            adapter,
-            named_ref(f"Top Plane@{lever_name}", "PLANE"),
-            named_ref("Right Plane", "PLANE"),
-            90.0,
-            label="min-pose lever rock driver",
-            verify=None,
-        )
-        rock_mate_name = (
-            rock_mate["name"] if isinstance(rock_mate, dict) else str(rock_mate)
-        )
-        param = adapter._attempt(
-            lambda: asm_model.Parameter(f"D1@{rock_mate_name}"), default=None
-        )
-        if param is None:
-            report.failed.append(
-                (f"min-pose:{name}:driver", f"cannot read D1@{rock_mate_name}")
+            report.gate(
+                f"min-pose:{name}:interference-free",
+                lambda: _expect(
+                    not interferences,
+                    f"interference at minimum pose (r_min={r_min:.3f} mm): {interferences}",
+                ),
             )
-            return
-        rest_rad = float(_read_member(param, "SystemValue"))
-
-        def _set_lever(rad: float) -> None:
-            param.SystemValue = rad
-            _rebuild(adapter)
-
-        _rebuild(adapter)
-        wheel0 = _wheel_deg()
-        axis0, hook0, wire_pos0 = _wire_state()
-        worst_axis = abs(axis0 - r_expect)
-        worst_hook = hook0
-
-        health_faults: list[str] = []
-        interferences: list[tuple[str, str]] = []
-
-        def _check_pose(pose_label: str) -> None:
-            faults = [
-                f"{feat} [{code}]"
-                for feat, code, warning in whats_wrong(adapter, asm_model)
-                if not warning
-            ]
-            if faults:
-                health_faults.append(f"{pose_label}: {', '.join(faults)}")
-            _log_clearances(pose_label)
-            try:
-                check_no_interference(adapter, allowed_pairs=_allowed_pairs(name))
-            except Exception as exc:  # noqa: BLE001 (collect, gate below)
-                interferences.append((pose_label, str(exc)))
-
-        _check_pose("rest(0.00deg)")
-
-        # Step outward from 0 in each direction so every solver step stays small.
-        half_deg = rock_full_deg / 2.0
-        sweep_order = (
-            -half_deg,
-            -rock_full_deg,
-            0.0,
-            +half_deg,
-            +rock_full_deg,
-        )
-        extreme_deltas = {-rock_full_deg, +rock_full_deg}
-        wheel_deltas: list[float] = [0.0]
-        for delta in sweep_order:
-            _set_lever(rest_rad + math.radians(delta))
-            d_axis, d_hook, _ = _wire_state()
-            w_delta = _signed_angle_delta_deg(_wheel_deg(), wheel0)
-            wheel_deltas.append(w_delta)
-            worst_axis = max(worst_axis, abs(d_axis - r_expect))
-            worst_hook = max(worst_hook, d_hook)
-            emit = (
-                _telemetry.success
-                if abs(d_axis - r_expect) <= _CHAIN_AXIS_TOL_MM
-                and d_hook <= _CHAIN_HOOK_TOL_MM
-                else _telemetry.error
+            report.gate(
+                f"min-pose:{name}:wire-rides-hub",
+                lambda: _expect(
+                    worst_axis <= _CHAIN_AXIS_TOL_MM
+                    and worst_hub_z <= _MIN_POSE_HUB_Z_TOL_MM,
+                    f"wire strays off hub tangency/drum lane over minimum-pose stroke: "
+                    f"radial err {worst_axis:.4f} mm (tol {_CHAIN_AXIS_TOL_MM}), "
+                    f"hub-end Z err {worst_hub_z:.4f} mm from {end_min[2]:.4f} mm "
+                    f"(tol {_MIN_POSE_HUB_Z_TOL_MM})",
+                ),
             )
-            emit(
-                f"min-pose lever {delta:+6.3f} deg  wheel {w_delta:+8.3f} deg  "
-                f"wire-axis d={d_axis:7.4f} (want {r_expect:g})  hook res={d_hook:.4f}"
+            report.gate(
+                f"min-pose:{name}:hook-ball-holds",
+                lambda: _expect(
+                    worst_hook <= _CHAIN_HOOK_TOL_MM,
+                    f"hook ball residual {worst_hook:.3f} mm at minimum pose (> {_CHAIN_HOOK_TOL_MM})",
+                ),
             )
-            if delta in extreme_deltas:
-                _check_pose(f"rock({delta:+.2f}deg)")
-
-        wheel_min_delta = min(wheel_deltas)
-        wheel_max_delta = max(wheel_deltas)
-        wheel_span = wheel_max_delta - wheel_min_delta
-
-        _set_lever(rest_rad)
-        wheel_back = abs(_signed_angle_delta_deg(_wheel_deg(), wheel0))
-        _, _, wire_back_pos = _wire_state()
-        wire_back = math.dist(wire_back_pos, wire_pos0)
-
-        report.gate(
-            f"min-pose:{name}:model-healthy",
-            lambda: _expect(
-                not health_faults,
-                "mate/rebuild faults at minimum pose: " + "; ".join(health_faults),
-            ),
-        )
-        report.gate(
-            f"min-pose:{name}:interference-free",
-            lambda: _expect(
-                not interferences,
-                f"interference at minimum pose (r_min={r_min:.3f} mm): {interferences}",
-            ),
-        )
-        report.gate(
-            f"min-pose:{name}:wire-rides-hub",
-            lambda: _expect(
-                worst_axis <= _CHAIN_AXIS_TOL_MM,
-                f"wire centreline strays {worst_axis:.3f} mm off the {r_expect:g} mm "
-                f"hub tangency radius over the minimum-pose stroke (> {_CHAIN_AXIS_TOL_MM})",
-            ),
-        )
-        report.gate(
-            f"min-pose:{name}:hook-ball-holds",
-            lambda: _expect(
-                worst_hook <= _CHAIN_HOOK_TOL_MM,
-                f"hook ball residual {worst_hook:.3f} mm at minimum pose (> {_CHAIN_HOOK_TOL_MM})",
-            ),
-        )
-        report.gate(
-            f"min-pose:{name}:coupling-alive",
-            lambda: _expect(
-                wheel_min_delta < -expected_wheel_span / 4.0
-                and wheel_max_delta > expected_wheel_span / 4.0
-                and abs(wheel_span - expected_wheel_span) <= _MIN_POSE_WHEEL_SPAN_TOL_DEG,
-                f"wheel span {wheel_span:.2f} deg ({wheel_min_delta:+.2f}..{wheel_max_delta:+.2f}) "
-                f"over +- {rock_full_deg:.2f} deg rock at r_min={r_min:.3f} mm != "
-                f"expected {expected_wheel_span:.2f} +/-{_MIN_POSE_WHEEL_SPAN_TOL_DEG:.1f} deg",
-            ),
-        )
-        report.gate(
-            f"min-pose:{name}:restores-to-rest",
-            lambda: _expect(
-                wheel_back <= _CHAIN_REST_TOL and wire_back <= _CHAIN_REST_TOL,
-                f"minimum-pose rest drift after sweep: wheel {wheel_back:.4f} deg, "
-                f"wire {wire_back:.4f} mm (> {_CHAIN_REST_TOL})",
-            ),
-        )
-    finally:
-        discard_open_documents(adapter)
-        adapter.currentModel = None
+            stroke_reached = (
+                len(extreme_wire_travels) == 2
+                and min(extreme_wire_travels) <= -wire_half_mm + _MIN_POSE_STROKE_TOL_MM
+                and max(extreme_wire_travels) >= wire_half_mm - _MIN_POSE_STROKE_TOL_MM
+            )
+            report.gate(
+                f"min-pose:{name}:coupling-alive",
+                lambda: _expect(
+                    stroke_reached
+                    and wheel_min_delta < -expected_wheel_span / 4.0
+                    and wheel_max_delta > expected_wheel_span / 4.0
+                    and abs(wheel_span - expected_wheel_span) <= _MIN_POSE_WHEEL_SPAN_TOL_DEG,
+                    f"wheel span {wheel_span:.2f} deg ({wheel_min_delta:+.2f}..{wheel_max_delta:+.2f}), "
+                    f"wire travels {[round(t, 3) for t in extreme_wire_travels]} mm "
+                    f"(want +-{wire_half_mm:.3f} mm) over {rock_neg_deg:+.2f}..{rock_pos_deg:+.2f} deg "
+                    f"rock at r_min={r_min:.3f} mm != expected {expected_wheel_span:.2f} "
+                    f"+/-{_MIN_POSE_WHEEL_SPAN_TOL_DEG:.1f} deg",
+                ),
+            )
+            report.gate(
+                f"min-pose:{name}:restores-to-rest",
+                lambda: _expect(
+                    wheel_back <= _CHAIN_REST_TOL and wire_back <= _CHAIN_REST_TOL,
+                    f"minimum-pose rest drift after sweep: wheel {wheel_back:.4f} deg, "
+                    f"wire {wire_back:.4f} mm (> {_CHAIN_REST_TOL})",
+                ),
+            )
+        finally:
+            with _telemetry.span("verify.min_pose.discard", name=name):
+                discard_open_documents(adapter)
+                adapter.currentModel = None
 
 
 def verify_truth(report: Report) -> None:

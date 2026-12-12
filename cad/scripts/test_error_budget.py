@@ -475,6 +475,9 @@ def test_readout_procedure_publishes_operating_bounds_and_capacity(report, nom):
     assert "complete bore stays beyond the free hemisphere" in procedure
     assert "As-made fit-up may admit more travel" in procedure
     assert "natively CAD-gated in\n`verify:kinematics`" in procedure
+    assert "min-pose:mg-magnifier:*" in procedure
+    assert "chain:mg-magnifier:*" in procedure
+    assert "verify:soundness" in procedure
     assert "waive_minimum_pose" not in procedure
     assert f"${report['closed_form']['readout']['pen_half_stroke_mm']:.0f}/r_0$" in procedure
 

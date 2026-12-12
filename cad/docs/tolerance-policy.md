@@ -494,10 +494,13 @@ the current report derives every reference input's reduced station scale and
 the resulting readout, scatter and knife terms. The pen half-stroke is 25 mm
 (`output.pen_trace_half_mm`, owner ruling 2026-11-20 on #748: "B sufficient
 pen travel is critical for device"; it was 15), proved over the full stroke
-by `verify:kinematics` and the hanger's guide-engagement stacks. Both the
-as-built pose and the conservative minimum operating station are natively
-CAD-gated in `verify:kinematics` (clearance and full bidirectional stroke
-articulation, #748). A clamp reaching nearer the knife than that conservative
+by `verify:kinematics` and the hanger's guide-engagement stacks. The
+conservative minimum operating station is natively CAD-gated in
+`verify:kinematics` for solid interference clearance and full bidirectional
+±25 mm stroke articulation (`min-pose:mg-magnifier:*`, #748), while the
+as-built pose carries static rest interference checks in `verify:soundness`
+plus the one-way 0..1° WIRE-1 live-chain sweep (`chain:mg-magnifier:*`). A clamp
+reaching nearer the knife than that conservative
 component minimum would be a design proposal requiring native validation, not
 a tolerance adjustment.
 
@@ -600,10 +603,13 @@ operator forms from step 1; the table is the only data the procedure needs beyon
    clearance from actual thread/runout and bracket, and cylindrical plain-body
    support beyond the free hemisphere. Confirm the full directional envelope
    lies inside finished stock, not an assumed centred half-depth. More travel
-   found by as-made inspection is not published capacity credit. Both the
-   conservative minimum station and the as-built pose are natively CAD-gated in
-   `verify:kinematics` over the full bidirectional stroke (#748); on-hardware
-   fit-up and stroke checks remain part of commissioning.
+   found by as-made inspection is not published capacity credit. The
+   conservative minimum station is natively CAD-gated in `verify:kinematics`
+   for solid interference clearance and full bidirectional ±25 mm stroke
+   articulation (`min-pose:mg-magnifier:*`, #748), alongside static rest
+   clearance (`verify:soundness`) and the one-way 0..1° WIRE-1 live-chain sweep
+   (`chain:mg-magnifier:*`) at the as-built pose; on-hardware fit-up and stroke
+   checks remain part of commissioning.
 3. **Lift signed inputs**: every bar stays on the lifting side of the pivot (the CAD realises
    no negative station), so add a constant $c$ to a signed function before setting the bars and
    subtract its lift vector ($20c$ at k = 0, $-c$ at odd k) from the readings, exactly as for
@@ -850,8 +856,9 @@ check register; one that cannot give the three answers is removed, not kept beca
   **Both the built pose and the conservative minimum pose are CAD-gated**
   (#748): `verify:kinematics` runs native SolidWorks interference detection and
   bidirectional full-stroke (`±pen_trace_half_mm`) WIRE-1 articulation at
-  `operating_clamp_radius_band()[0]` (`min-pose:mg-magnifier:*`) in addition to
-  the as-built live-chain sweep (`chain:mg-magnifier:*`). `check:budget` refuses
+  `operating_clamp_radius_band()[0]` (`min-pose:mg-magnifier:*`), while the
+  as-built pose carries static rest interference checks in `verify:soundness`
+  plus the one-way `0..1°` live-chain sweep (`chain:mg-magnifier:*`). `check:budget` refuses
   any scored input outside `[lever_r_min, lever_r_built]` with no waiver. On
   hardware, the fitter still verifies as-made sliding bore clearance, thread/
   runout and bracket clearance, and full-bore support beyond the free

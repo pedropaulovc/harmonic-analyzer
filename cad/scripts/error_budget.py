@@ -1768,7 +1768,7 @@ def closed_form_terms(
         ],
         "minimum_pose_cad_gated": True,  # verify:kinematics gates r_min over full +-stroke (#748)
         "minimum_pose_wire_estimate": _minimum_pose_wire_estimate(nom),
-        "note": "capacity = full-scale bars whose k=0 peak fills the half-stroke at the conservative component operating minimum (operating_clamp_radius_band); nominal model travel and extra as-made fit-up travel receive no capacity credit; lever radii are clamp/bottom-rod-axis stations, gain runs on the wire moment arm (hook_offset_x, wire lean); minimum and built stations are natively CAD-gated in verify:kinematics (#748)",
+        "note": "capacity = full-scale bars whose k=0 peak fills the half-stroke at the conservative component operating minimum (operating_clamp_radius_band); nominal model travel and extra as-made fit-up travel receive no capacity credit; lever radii are clamp/bottom-rod-axis stations, gain runs on the wire moment arm (hook_offset_x, wire lean); minimum station is natively CAD-gated in verify:kinematics (min-pose:mg-magnifier:*, interference + bidirectional full stroke) alongside static rest clearance (verify:soundness) and the 0..1 deg live-chain sweep (chain:mg-magnifier:*) at the built station (#748)",
     }
     return {
         "knife": knife,
@@ -2433,11 +2433,14 @@ setting the bars -- step 3 removes it like any $f$.
 travel helper. The full one-sided clamp envelope from the actual bottom-rod/tap
 axis must remain inside finished stock and on cylindrical plain rod: clear of
 the earliest accepted thread root/runout, bracket near face and free hemisphere.
-Do not assume a centred half-depth envelope. Both the conservative minimum pose
-({mag["lever_radius_min_mm"]:.3f} mm) and the as-built pose
-({mag["lever_radius_built_mm"]:.0f} mm) are natively CAD-gated in
-`verify:kinematics` for solid clearance and full bidirectional stroke
-articulation. Before setting the clamp on hardware, the fitter still verifies
+Do not assume a centred half-depth envelope. The conservative minimum pose
+({mag["lever_radius_min_mm"]:.3f} mm) is natively CAD-gated in
+`verify:kinematics` for solid interference clearance and full bidirectional
+(`+/-{cf["readout"]["pen_half_stroke_mm"]:.0f}` mm) stroke articulation
+(`min-pose:mg-magnifier:*`), while the as-built pose
+({mag["lever_radius_built_mm"]:.0f} mm) carries static rest interference checks
+in `verify:soundness` plus the one-way `0..1 deg` WIRE-1 live-chain sweep
+(`chain:mg-magnifier:*`). Before setting the clamp on hardware, the fitter still verifies
 the as-made sliding bore clearance, actual runout/thread boundary, bracket
 clearance and that the complete bore stays beyond the free hemisphere. Inspect
 both faces with the clamp loose, then secure it without binding or entering
