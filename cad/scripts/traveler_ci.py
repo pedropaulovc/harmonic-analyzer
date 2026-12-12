@@ -79,6 +79,21 @@ if __name__ == "__main__":
 """
 
 
+def _prewarm_win32com_gencache() -> None:
+    """Initialize pywin32's ``gen_py/dicts.dat`` before spawning workers.
+
+    Worker processes import ``draw_<stem>`` -> ``sw_type_info`` ->
+    ``win32com.client``, whose ``gencache.__init__`` creates ``dicts.dat`` via
+    ``_LoadDicts()``/``Rebuild()``. Concurrent first-time imports on a fresh
+    Windows runner race on ``dicts.dat`` and raise ``EOFError`` in
+    ``pickle.load()``.
+    """
+    try:
+        import win32com.client  # noqa: F401
+    except ImportError:
+        pass
+
+
 def _write_requirement_manifest(args: tuple[str, str, str]) -> str:
     """Worker: write one part's seat-free ``features.toml`` from its drawing requirements."""
     part, out_features_dir, revision = args
@@ -123,6 +138,7 @@ def stage_workspace(
     })
     work = [(part, str(out_features), revision) for part in parts]
     if workers > 1 and len(work) > 1:
+        _prewarm_win32com_gencache()
         with ProcessPoolExecutor(max_workers=workers) as pool:
             list(pool.map(_write_requirement_manifest, work))
     else:
