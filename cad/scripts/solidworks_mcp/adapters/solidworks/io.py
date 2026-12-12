@@ -859,14 +859,34 @@ class SolidWorksIOMixin:
             adapter._attempt(
                 lambda: adapter.currentModel.ForceRebuild3(False), default=None
             )
-
-            # Primary: Extension.CreateMassProperty() object API (most detailed)
-            mass_props = adapter._attempt(
-                lambda: adapter.currentModel.Extension.CreateMassProperty(),
-                default=None,
+            # Clear pre-selection so CreateMassProperty2 measures the whole
+            # model rather than an accidentally selected body or component.
+            adapter._attempt(
+                lambda: adapter.currentModel.ClearSelection2(True), default=None
             )
 
-            if mass_props:
+            # Primary: Extension.CreateMassProperty2() object API (IMassProperty2)
+            ext = adapter._attempt(
+                lambda: _sw_type_info.early_bound(
+                    adapter.currentModel.Extension, "IModelDocExtension"
+                ),
+                default=None,
+            )
+            mass_props = (
+                adapter._attempt(
+                    lambda: _sw_type_info.early_bound(
+                        ext.CreateMassProperty2(), "IMassProperty2"
+                    ),
+                    default=None,
+                )
+                if ext is not None
+                else None
+            )
+
+            if mass_props is not None:
+                mass_props.UseSystemUnits = True
+                if not mass_props.Recalculate():
+                    raise RuntimeError("IMassProperty2.Recalculate() returned False")
                 volume = mass_props.Volume * 1e9
                 surface_area = mass_props.SurfaceArea * 1e6
                 mass = mass_props.Mass

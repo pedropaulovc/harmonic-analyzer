@@ -131,6 +131,8 @@ class Span:
 def _mass_adapter(needs_rebuild, **native_overrides):
     calls = []
     native = NS(
+        UseSystemUnits=False,
+        Recalculate=lambda: calls.append("recalculate") or True,
         Volume=1.25e-6,
         SurfaceArea=3.5e-3,
         Mass=0.0123,
@@ -140,10 +142,11 @@ def _mass_adapter(needs_rebuild, **native_overrides):
     for name, value in native_overrides.items():
         setattr(native, name, value)
     model = NS(
+        ClearSelection2=lambda _all: calls.append("clear_selection"),
         Extension=NS(
             NeedsRebuild2=needs_rebuild,
-            CreateMassProperty=lambda: calls.append("native") or native,
-        )
+            CreateMassProperty2=lambda: calls.append("native") or native,
+        ),
     )
 
     def get_mass_properties():
@@ -162,7 +165,7 @@ def _mass_adapter(needs_rebuild, **native_overrides):
 def test_solved_model_reads_mass_properties_in_adapter_units():
     adapter, calls = _mass_adapter(needs_rebuild=0)
     data = _assembly._solved_mass_properties(adapter, Span()).data
-    assert calls == ["native"]
+    assert calls == ["clear_selection", "native", "recalculate"]
     assert data.volume == pytest.approx(1250.0)  # m^3 -> mm^3
     assert data.surface_area == pytest.approx(3500.0)  # m^2 -> mm^2
     assert data.mass == 0.0123
@@ -185,6 +188,8 @@ def _raises():
 @pytest.mark.parametrize(
     "override",
     [
+        {"Recalculate": lambda: False},
+        {"Recalculate": lambda: _raises()},
         {"CenterOfMass": None},  # read raised (_attempt default) or returned nothing
         {"CenterOfMass": (0.001, 0.002)},  # truncated
         {"CenterOfMass": (0.001, float("nan"), 0.0)},
@@ -201,4 +206,83 @@ def test_incomplete_fast_read_refuses_rather_than_fingerprinting_zeros(override)
     adapter, calls = _mass_adapter(needs_rebuild=0, **override)
     with pytest.raises(RuntimeError, match="incomplete mass-property read"):
         _assembly._solved_mass_properties(adapter, Span())
-    assert calls == ["native"]
+    assert calls[:2] == ["clear_selection", "native"]
+
+
+def test_io_get_mass_properties_uses_create_mass_property2():
+    from solidworks_mcp.adapters.solidworks.io import SolidWorksIOMixin
+
+    calls = []
+    mp = NS(
+        UseSystemUnits=False,
+        Recalculate=lambda: calls.append("recalculate") or True,
+        Volume=2.0e-6,
+        SurfaceArea=4.0e-3,
+        Mass=0.0156,  # 7800 kg/m^3 steel
+        CenterOfMass=(0.01, 0.02, -0.03),
+        GetMomentOfInertia=lambda about: (
+            calls.append(("moi", about)) or tuple(float(i) for i in range(1, 10))
+        ),
+    )
+
+    class _FakeAdapter(SolidWorksIOMixin):
+        def __init__(self):
+            self.currentModel = NS(
+                ForceRebuild3=lambda top_only: calls.append(("rebuild", top_only)) or True,
+                ClearSelection2=lambda all_sel: calls.append(("clear", all_sel)),
+                Extension=NS(CreateMassProperty2=lambda: calls.append("mp2") or mp),
+            )
+
+        def _attempt(self, fn, default=None):
+            return _attempt(fn, default=default)
+
+        def _handle_com_operation(self, _name, fn):
+            try:
+                return AdapterResult(status=AdapterResultStatus.SUCCESS, data=fn())
+            except Exception as exc:
+                return AdapterResult(status=AdapterResultStatus.ERROR, error=str(exc))
+
+    res = _FakeAdapter().get_mass_properties()
+    assert res.is_success
+    assert mp.UseSystemUnits is True
+    assert calls == [
+        ("rebuild", False),
+        ("clear", True),
+        "mp2",
+        "recalculate",
+        ("moi", 0),
+    ]
+    assert res.data.volume == pytest.approx(2000.0)
+    assert res.data.surface_area == pytest.approx(4000.0)
+    assert res.data.mass == pytest.approx(0.0156)
+    assert res.data.center_of_mass == pytest.approx([10.0, 20.0, -30.0])
+    assert res.data.moments_of_inertia == {
+        "Ixx": 1.0, "Iyy": 5.0, "Izz": 9.0, "Ixy": 2.0, "Ixz": 3.0, "Iyz": 6.0,
+    }
+
+
+def test_io_get_mass_properties_errors_when_recalculate_returns_false():
+    from solidworks_mcp.adapters.solidworks.io import SolidWorksIOMixin
+
+    mp = NS(UseSystemUnits=False, Recalculate=lambda: False)
+
+    class _FakeAdapter(SolidWorksIOMixin):
+        def __init__(self):
+            self.currentModel = NS(
+                ForceRebuild3=lambda _top_only: True,
+                ClearSelection2=lambda _all_sel: None,
+                Extension=NS(CreateMassProperty2=lambda: mp),
+            )
+
+        def _attempt(self, fn, default=None):
+            return _attempt(fn, default=default)
+
+        def _handle_com_operation(self, _name, fn):
+            try:
+                return AdapterResult(status=AdapterResultStatus.SUCCESS, data=fn())
+            except Exception as exc:
+                return AdapterResult(status=AdapterResultStatus.ERROR, error=str(exc))
+
+    res = _FakeAdapter().get_mass_properties()
+    assert not res.is_success
+    assert "Recalculate" in (res.error or "")

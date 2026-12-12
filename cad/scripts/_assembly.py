@@ -2972,9 +2972,9 @@ def _solved_mass_properties(adapter: Any, span: Any) -> Any:
 
     ``adapter.get_mass_properties()`` calls ``ForceRebuild3(False)`` (median
     169 s on top assembly, 79 s on drive-train, 30 days to 2026-09-27). When
-    ``NeedsRebuild2 == 0``, reads ``CreateMassProperty`` directly using the
-    adapter's unit conversions; falls back to ``adapter.get_mass_properties()``
-    if dirty or unavailable.
+    ``NeedsRebuild2 == 0``, reads ``CreateMassProperty2`` (``IMassProperty2``)
+    directly using the adapter's unit conversions; falls back to
+    ``adapter.get_mass_properties()`` if dirty or unavailable.
 
     Raises on any incomplete or non-finite read instead of zero-filling, so two
     placeholder digests can never falsely match and skip refresh gates.
@@ -2988,11 +2988,19 @@ def _solved_mass_properties(adapter: Any, span: Any) -> Any:
     model = adapter.currentModel
     status = saved_rebuild_status(adapter, model)
     span.set_attribute("needs_rebuild", status)
-    mass_props = (
-        adapter._attempt(lambda: model.Extension.CreateMassProperty(), default=None)
-        if status == 0
-        else None
-    )
+    mass_props = None
+    if status == 0:
+        # Clear pre-selection so CreateMassProperty2 measures the whole model.
+        adapter._attempt(lambda: model.ClearSelection2(True), default=None)
+        ext = adapter._attempt(
+            lambda: _early_bound(model.Extension, "IModelDocExtension"),
+            default=None,
+        )
+        if ext is not None:
+            mass_props = adapter._attempt(
+                lambda: _early_bound(ext.CreateMassProperty2(), "IMassProperty2"),
+                default=None,
+            )
     if mass_props is None:
         span.set_attribute("rebuild_skipped", False)
         return adapter.get_mass_properties()
@@ -3004,8 +3012,15 @@ def _solved_mass_properties(adapter: Any, span: Any) -> Any:
 
 
 def _fast_mass_properties(adapter: Any, mass_props: Any) -> dict[str, Any]:
-    """``MassProperties`` fields from an ``IMassProperty`` in the adapter's units.
+    """``MassProperties`` fields from an ``IMassProperty2`` in the adapter's units.
     Raises when any read fails or is not the expected finite number(s)."""
+    mass_props.UseSystemUnits = True
+    recalc = adapter._attempt(lambda: mass_props.Recalculate(), default=None)
+    if not recalc:
+        raise RuntimeError(
+            f"IMassProperty2.Recalculate() returned {recalc!r}; refusing to "
+            "fingerprint an incomplete mass-property read"
+        )
 
     def _numbers(label: str, value: Any, count: int) -> list[float]:
         if isinstance(value, (list, tuple)) and len(value) >= count:
@@ -3018,7 +3033,7 @@ def _fast_mass_properties(adapter: Any, mass_props: Any) -> dict[str, Any]:
             ):
                 return [float(v) for v in items]
         raise RuntimeError(
-            f"IMassProperty.{label} returned {value!r}; refusing to fingerprint "
+            f"IMassProperty2.{label} returned {value!r}; refusing to fingerprint "
             "an incomplete mass-property read"
         )
 
