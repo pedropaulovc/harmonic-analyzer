@@ -75,10 +75,12 @@ def test_every_marked_dimension_has_model_places() -> None:
         for name, digits in names.items()
     }
     # The spigot and the bore are matched fits: a reference nominal, the
-    # acceptance on the callout.  The web's plane prints .61 on the title
-    # block's .XX row.
-    assert spec.REFERENCE_DIMENSIONS == {"SpigotDia", "BoreDiaDim"}
-    print_shift = 0.01 * 25.4 + abs(-0.61 * 25.4 - geom.HUB_FRONT_Z)
+    # acceptance on the callout. HubFrontZ prints as reference (.61) so
+    # GrooveFaceOffset (.16) and HubLength (.772) do not form a closed chain.
+    assert spec.REFERENCE_DIMENSIONS == {"SpigotDia", "BoreDiaDim", "HubFrontZ"}
+    hub_shift = max(abs(limit - geom.HUB_LEN) for limit in geom.HUB_LEN_LIMITS)
+    groove_shift = 0.01 * 25.4 + abs(0.16 * 25.4 - spec.GROOVE_FACE_OFFSET)
+    print_shift = hub_shift + groove_shift + abs(geom.HUB_BACK_Z - rim.RIM_AXIAL / 2.0)
     route_gaps = sh_vn_music_wire_lever_geom.run_gaps(
         sh_vn_music_wire_lever_geom.WIRE_START, sh_vn_music_wire_lever_geom.WIRE_END
     )

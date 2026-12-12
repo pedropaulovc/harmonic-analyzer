@@ -42,6 +42,8 @@ from mg_magnifying_wheel_geom import (  # noqa: F401 (re-export)
     HUB_DIA,
     HUB_FILLET_R,
     HUB_FRONT_Z,
+    HUB_LEN,
+    HUB_LEN_LIMITS,
     HUB_LEN_PLACES,
     HUB_STEP_Z,
     RIM_FILLET_R,
@@ -185,8 +187,10 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
 # Matched fits (drawing-guidelines.md rule 4 (tighten only for function, and name the mate)): the spigot is turned to the stated
 # interference in the finished drum's bore and the bore reamed to the stated
 # clearance on the finished axle, so each Ø is a reference nominal and its
-# callout names the mate and the acceptance.
-REFERENCE_DIMENSIONS = frozenset({"SpigotDia", "BoreDiaDim"})
+# callout names the mate and the acceptance. HubFrontZ prints as reference
+# (.61) so GrooveFaceOffset (.16 from rim back face, #3538) and HubLength
+# (.772 overall) do not form a closed axial chain across the rim.
+REFERENCE_DIMENSIONS = frozenset({"SpigotDia", "BoreDiaDim", "HubFrontZ"})
 # Every size takes the title block: the spokes, fillets, rim bore and the
 # web's plane are milled or turned from bar (owner ruling 2026-12-01), so
 # the casting band they carried is dropped (owner ruling 2026-12-02, Q14 a).
@@ -394,14 +398,17 @@ for _name, _wall in WALLS.items():
     if _wall < MIN_WALL - 1e-9:
         raise AssertionError(f"wheel wall {_name} {_wall:.3f} < {MIN_WALL}")
 
-# The web and rim locate off the spigot face at the title block's .XX (HubFrontZ).  Moved the
-# whole row (and the 15.51 printed as .61) toward the pen side, the rim's
-# and the spokes' pen faces still clear the lever wire's run; the boss, the
-# spigot and the drum lane are hub stations the row does not move.  The pen
-# wire leaves the groove plumb, so the groove's shift only leans it.
-_WEB_SHIFT_MAX = max(
-    abs(limit - HUB_FRONT_Z) for limit in _printed(HUB_FRONT_Z, "HubFrontZ")
-)  # 0.270
+# The groove/web/rim mid-plane (z = 0) locates from the rim back face at .XX
+# (GrooveFaceOffset, .16), while HubLength (.772 at .XXX) sets the spigot face
+# from the hub back face (0.09 proud of the rim back face); HubFrontZ prints as
+# reference (.61).  Moved the whole stack toward the pen side, the rim's and
+# spokes' pen faces still clear the lever wire's run; the boss, spigot and drum
+# lane are hub stations that do not move with the groove.
+_WEB_SHIFT_MAX = (
+    max(abs(limit - HUB_LEN) for limit in HUB_LEN_LIMITS)
+    + max(abs(limit - GROOVE_FACE_OFFSET) for limit in _GROOVE_FACE_OFFSET)
+    + abs(HUB_BACK_Z - RIM_AXIAL / 2.0)
+)
 LEVER_WIRE_WEB_GAP = (
     min(_lever.RUN_GAPS["rim"], _lever.RUN_GAPS["spokes"]) - _WEB_SHIFT_MAX
 )  # follows the current fixture hook and drum route

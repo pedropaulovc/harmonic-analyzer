@@ -589,8 +589,11 @@ def test_numeral_profile_scale_makes_the_v_readable_without_crowding() -> None:
     x, y = drawing.NUMERAL_PROFILE_CENTER
     profile = Box(x - half_width, y - half_height, x + half_width, y + half_height)
     assert (profile.xmin, profile.ymin, profile.xmax, profile.ymax) == pytest.approx(
-        (0.267125, 0.084995, 0.298875, 0.165005),
+        (0.267125, 0.091995, 0.298875, 0.172005),
     )
+    # SECTION G-G caption sits clear above the title block (top 0.0655 m) and
+    # below the section's foot.
+    assert 0.0655 + 0.015 < drawing.NUMERAL_PROFILE_CAPTION_XY[1] < profile.ymin - 0.005
     numeral_right = drawing.NUMERAL_CENTER[0] + drawing.NUMERAL_RADIUS_MM * drawing.DETAIL_SCALE[0] / 1000.0
     depth_left = drawing.DEPTH_CENTER[0] - drawing.DEPTH_RADIUS_MM * drawing.DEPTH_SCALE[0] / 1000.0
     # The V depth callout (placed by its centre) sits between detail F's circle
@@ -623,6 +626,8 @@ def test_numeral_profile_scale_makes_the_v_readable_without_crowding() -> None:
     )
     assert (drawing.NUMERAL_SECTION_X - minor1_far) * parent_scale >= 2.0
     assert "4:1" in callouts.SECTION_PARENT_VIEW_NOTE
+    assert f"DETAIL {drawing.NUMERAL_PROFILE_PARENT_LABEL}" in callouts.SECTION_PARENT_VIEW_NOTE
+    assert "1:2" in callouts.SECTION_INDEX_VIEW_NOTE
 
 
 def test_the_stick_is_a_feature_export_part_with_one_owner_per_face() -> None:

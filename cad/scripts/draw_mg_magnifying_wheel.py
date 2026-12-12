@@ -418,19 +418,20 @@ requirement(
             ((_RG, "GROOVE_R"), (_G, "UNIT"), "DRAWING_PRECISION"),
         ),
         "radius_nominal": (_spec.GROOVE_R, ((_RG, "GROOVE_R"),)),
-        # The groove's plane from the spigot's face (HubFrontZ, .61).
+        # The groove's plane from the rim's back face (GrooveFaceOffset, .16;
+        # HubFrontZ prints as reference (.61) to avoid a closed axial loop).
         "station": (
-            limits(-HUB_FRONT_Z, _REQ_PLACES["HubFrontZ"], unit=_UNIT),
-            ((_G, "HUB_FRONT_Z"), (_G, "UNIT"), "DRAWING_PRECISION"),
+            limits(_spec.GROOVE_FACE_OFFSET, _REQ_PLACES["GrooveFaceOffset"], unit=_UNIT),
+            ("GROOVE_FACE_OFFSET", (_G, "UNIT"), "DRAWING_PRECISION"),
         ),
-        "station_nominal": (-HUB_FRONT_Z, ((_G, "HUB_FRONT_Z"),)),
-        "station_from": ("spigot_face", ("DRAWING_DIMENSIONS",)),
+        "station_nominal": (_spec.GROOVE_FACE_OFFSET, ("GROOVE_FACE_OFFSET",)),
+        "station_from": ("rim_back_face", ("DRAWING_DIMENSIONS",)),
         "mate": (_spec.WIRE_NUMBER, ("WIRE_NUMBER", "DRAWING_NOTES")),
     },
     precision={
         "bottom_dia": _REQ_PLACES["GrooveBottomDia"],
         "radius": _REQ_PLACES["GrooveR"],
-        "station": _REQ_PLACES["HubFrontZ"],
+        "station": _REQ_PLACES["GrooveFaceOffset"],
     },
 )
 requirement(
@@ -648,10 +649,11 @@ _TIE1_SLAB_MM = tuple(
     for x in (TIE1_SECTION_LINE_MM[0][0], _BOSS_EDGE_X)
     for z in (HUB_STEP_Z, HUB_BACK_Z)
 )
-# Text points (model mm): Ø 5 mm above the drum face (clears the depth arrow
-# beside it); depth 3 mm past the boss O.D., midway down the counter-drill.
+# Text points (model mm): Ø 6.8 mm above the drum face (clears both the depth
+# arrow beside it and its own extension lines); depth 3 mm past the boss O.D.,
+# midway down the counter-drill.
 TIE1_SECTION_TEXT_MM = {
-    "Tie1CdrillDia": (TIE1_X, TIE1_Y, HUB_STEP_Z - 5.0),
+    "Tie1CdrillDia": (TIE1_X, TIE1_Y, HUB_STEP_Z - 6.8),
     "Tie1CdrillDepth": (
         _BOSS_EDGE_X + 3.0,
         TIE1_Y,
