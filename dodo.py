@@ -212,6 +212,45 @@ _COM_SEAT_POLL_S = 30.0
 # Set while the seat is held (inherited via _telemetry.inject_env); a COM build
 # launched under doit without it trips the _session.run_build guard.
 _COM_SEAT_HELD_ENV = "HARMONIC_COM_SEAT"
+SEAT_POISONED_MARKER = "[seat poisoned]"
+
+
+def _com_poison_path() -> Path:
+    """Path of the cross-process SolidWorks crash-poison record beside the lock."""
+    return _COM_LOCK_PATH.with_suffix(".crash.json")
+
+
+def _baseline_crash_pids() -> set[int]:
+    """Parse pre-startup ``sldexitapp.exe`` PIDs snapshotted on seat entry."""
+    raw = os.environ.get(_sw_lifecycle.BASELINE_CRASH_PIDS_ENV, "")
+    pids: set[int] = set()
+    for token in raw.split(","):
+        token = token.strip()
+        if not token:
+            continue
+        with contextlib.suppress(ValueError):
+            pids.add(int(token))
+    return pids
+
+
+def _set_baseline_crash_pids(pids: Iterable[int]) -> None:
+    os.environ[_sw_lifecycle.BASELINE_CRASH_PIDS_ENV] = ",".join(
+        str(p) for p in sorted({int(p) for p in pids})
+    )
+
+
+def _prune_baseline_crash_pids() -> None:
+    """Drop dead/killed PIDs from ``BASELINE_CRASH_PIDS_ENV`` without adding new ones.
+
+    Intersecting with live ``crash_report_pids()`` removes any ``sldexitapp.exe``
+    PID that recovery killed (preventing stale warnings or PID-reuse masking)
+    while guaranteeing a fresh crash spawned during recovery is never baselined
+    as stale (#433).
+    """
+    if _sw_lifecycle.BASELINE_CRASH_PIDS_ENV not in os.environ:
+        return
+    pruned = _baseline_crash_pids() & _sw_lifecycle.crash_report_pids()
+    _set_baseline_crash_pids(pruned)
 
 
 def _read_seat_holder() -> str | None:
@@ -309,47 +348,94 @@ def _com_seat(label: str):
     _COM_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     holder = f"{label} pid={os.getpid()}"
     entered = time.monotonic()
-    with _telemetry.span(
-        f"com.seat.wait {label}", label=label, service=_telemetry.BUILD_INFRA_SERVICE
-    ) as wait_span:
-        polls = 0
-        while True:
-            try:
-                _COM_LOCK.acquire(timeout=_COM_SEAT_POLL_S)
-                break
-            except Timeout:
-                polls += 1
-                other = _read_seat_holder()
-                _telemetry.debug(
-                    f"[com.seat] {label} waiting for the SolidWorks seat"
-                    + (f" (held by {other})" if other else "")
-                )
-        acquired = time.monotonic()
-        waited = acquired - entered
-        wait_span.set_attribute("polls", polls)
-    _write_seat_holder(holder)
+    acquired = entered
+    waited = 0.0
+    lock_held = False
+    holder_written = False
+    env_modified = False
     prev = os.environ.get(_COM_SEAT_HELD_ENV)
-    os.environ[_COM_SEAT_HELD_ENV] = holder
+    prev_crash_state = os.environ.get(_sw_lifecycle.CRASH_STATE_ENV)
+    prev_baseline = os.environ.get(_sw_lifecycle.BASELINE_CRASH_PIDS_ENV)
     try:
+        with _telemetry.span(
+            f"com.seat.wait {label}", label=label, service=_telemetry.BUILD_INFRA_SERVICE
+        ) as wait_span:
+            polls = 0
+            while True:
+                try:
+                    _COM_LOCK.acquire(timeout=_COM_SEAT_POLL_S)
+                    lock_held = True
+                    break
+                except Timeout:
+                    polls += 1
+                    other = _read_seat_holder()
+                    _telemetry.debug(
+                        f"[com.seat] {label} waiting for the SolidWorks seat"
+                        + (f" (held by {other})" if other else "")
+                    )
+            acquired = time.monotonic()
+            waited = acquired - entered
+            wait_span.set_attribute("polls", polls)
+        poison_path = _com_poison_path()
+        crash_status, crash_record = _sw_lifecycle.evaluate_seat_crash(poison_path)
+        if (
+            crash_status is _sw_lifecycle.SeatCrashStatus.POISONED
+            and crash_record is not None
+        ):
+            crash_pids = crash_record.get("crash_pids", [])
+            prior_label = crash_record.get("label") or "previous holder"
+            _telemetry.error(
+                f"{SEAT_POISONED_MARKER} {label}: SolidWorks crashed under {prior_label} "
+                f"(sldexitapp pids {crash_pids}); refusing to connect while this crashed "
+                "generation is still active",
+                label=label,
+                crash_pids=str(crash_pids),
+                service=_telemetry.BUILD_INFRA_SERVICE,
+            )
+            raise RuntimeError(
+                f"{SEAT_POISONED_MARKER} {label}: SolidWorks crashed under {prior_label} "
+                f"(sldexitapp pids {crash_pids}, exit {crash_record.get('exit_code', 86)}) "
+                "and this seat generation is still poisoned. Clear the crash dialog and "
+                "relaunch SolidWorks via the 3DEXPERIENCE shortcut before rerunning."
+            )
+        _write_seat_holder(holder)
+        holder_written = True
+        env_modified = True
+        os.environ[_COM_SEAT_HELD_ENV] = holder
+        os.environ[_sw_lifecycle.CRASH_STATE_ENV] = str(poison_path)
+        if prev_baseline is None:
+            _set_baseline_crash_pids(_sw_lifecycle.crash_report_pids())
         yield waited
     finally:
-        if prev is None:
-            os.environ.pop(_COM_SEAT_HELD_ENV, None)
-        else:
-            os.environ[_COM_SEAT_HELD_ENV] = prev
-        _clear_seat_holder(holder)
-        _COM_LOCK.release()
-        released = time.monotonic()
-        # The task span has already closed (the seat outlives it), so record
-        # the seat's total elapsed time as a structured log entry in logs.jsonl.
-        _telemetry.info(
-            f"[com.seat] {label} released after {released - entered:.1f}s total "
-            f"(waited {waited:.1f}s, held {released - acquired:.1f}s)",
-            wait_s=round(waited, 2),
-            held_s=round(released - acquired, 2),
-            elapsed_s=round(released - entered, 2),
-            service=_telemetry.BUILD_INFRA_SERVICE,
-        )
+        if env_modified:
+            if prev is None:
+                os.environ.pop(_COM_SEAT_HELD_ENV, None)
+            else:
+                os.environ[_COM_SEAT_HELD_ENV] = prev
+            if prev_crash_state is None:
+                os.environ.pop(_sw_lifecycle.CRASH_STATE_ENV, None)
+            else:
+                os.environ[_sw_lifecycle.CRASH_STATE_ENV] = prev_crash_state
+            if prev_baseline is None:
+                os.environ.pop(_sw_lifecycle.BASELINE_CRASH_PIDS_ENV, None)
+            else:
+                os.environ[_sw_lifecycle.BASELINE_CRASH_PIDS_ENV] = prev_baseline
+        if holder_written:
+            _clear_seat_holder(holder)
+        if lock_held:
+            _COM_LOCK.release()
+            released = time.monotonic()
+            if holder_written:
+                # The task span has already closed (the seat outlives it), so record
+                # the seat's total elapsed time as a structured log entry in logs.jsonl.
+                _telemetry.info(
+                    f"[com.seat] {label} released after {released - entered:.1f}s total "
+                    f"(waited {waited:.1f}s, held {released - acquired:.1f}s)",
+                    wait_s=round(waited, 2),
+                    held_s=round(released - acquired, 2),
+                    elapsed_s=round(released - entered, 2),
+                    service=_telemetry.BUILD_INFRA_SERVICE,
+                )
 
 
 def _tag_seat_wait(span, waited: float | None) -> None:
@@ -832,6 +918,7 @@ def _run_subprocess(
     *,
     task: str | None = None,
     env_pins: dict[str, str] | None = None,
+    append: bool = False,
 ) -> int:
     """Run the subprocess (span-less) and return its exit code (the raise-on-failure
     part is :func:`_exec`; the COM-retry wrapper :func:`_exec_com` needs the raw code
@@ -841,7 +928,9 @@ def _run_subprocess(
     for (default: ``label``, which already is one for most callers). The
     fastener-row guard is keyed on ``task``, so a FULL/REFRESH/hook subprocess
     with a display label still gets its assembly's rows. ``env_pins`` are set
-    over everything else (:data:`_COM_ENV_PINS` for COM subprocesses)."""
+    over everything else (:data:`_COM_ENV_PINS` for COM subprocesses).
+    ``append=True`` appends retry attempts to the existing log instead of
+    overwriting the failed attempt's crash/timeout output (#433)."""
     _telemetry.info(f">> {label}: {' '.join(cmd)}")
     env = _telemetry.inject_env()
     env["OTEL_SERVICE_NAME"] = _stage_name(label)
@@ -857,8 +946,14 @@ def _run_subprocess(
     if log_stem is None:
         return subprocess.run(cmd, cwd=str(REPO_ROOT), env=env).returncode
     LOGS.mkdir(parents=True, exist_ok=True)
-    with (LOGS / f"{log_stem}.log").open("w", encoding="utf-8") as fh:
-        fh.write(f">>  {label}: {' '.join(cmd)}\n")
+    mode = "a" if append else "w"
+    header = (
+        f">>  {label} (retry): {' '.join(cmd)}\n"
+        if append
+        else f">>  {label}: {' '.join(cmd)}\n"
+    )
+    with (LOGS / f"{log_stem}.log").open(mode, encoding="utf-8") as fh:
+        fh.write(header)
         fh.flush()
         proc = subprocess.Popen(
             cmd,
@@ -1036,29 +1131,95 @@ def _sw_preflight() -> None:
             "sw.memory_restart", commit_gb=round(commit, 1), budget_gb=budget
         )
         state = _sw_lifecycle.force_recover()
+        _prune_baseline_crash_pids()
         if state != _sw_lifecycle.CONNECTED_STATE:
             state = _sw_lifecycle.wait_until_ready()
+            _prune_baseline_crash_pids()
         span.set_attribute("final_state", state)
 
 
 def _sw_ensure_once() -> None:
-    """Bring SolidWorks up once per doit worker, before this worker's first COM BUILD,
-    then run the per-task memory preflight (:func:`_sw_preflight`) every time.
+    """Bring SolidWorks up before this worker's COM build, then run the per-task
+    memory preflight (:func:`_sw_preflight`) every time.
 
     Called at each COM call site as a TOP-LEVEL ``build-infra`` span (a sibling of the
     ``task`` span, like the seat wait), NOT from inside ``_exec_com``/the task span --
     so the ``sw.ensure_ready`` cost never inflates the ``task <label>`` "work" timing.
-    Guarded by ``_SW_ENSURED`` (once per worker) and ``HARMONIC_SW_AUTOSTART`` (opt-out).
-    Placed AFTER the under-seat cache re-probe, so a worker whose tasks all hit the
-    cache never starts SolidWorks. Best-effort (``ensure_ready`` swallows its own
-    failures and proceeds to ``connect``)."""
+    Guarded by ``_SW_ENSURED`` (re-checked cheaply for mid-idle crashes or stops, #433)
+    and ``HARMONIC_SW_AUTOSTART`` (opt-out). Placed AFTER the under-seat cache re-probe,
+    so a worker whose tasks all hit the cache never starts SolidWorks. On 3DEXPERIENCE /
+    Makers installs, refuses to proceed to COM connect when ``ensure_ready`` fails to
+    bring SolidWorks to ``connected`` (#433)."""
     global _SW_ENSURED
     if not _sw_autostart_enabled():
         return
+    if _SW_ENSURED and not _sw_lifecycle.is_ready(_baseline_crash_pids()):
+        _telemetry.warn(
+            "[sw] SolidWorks became unhealthy while worker was idle; re-running ensure_ready",
+            service=_telemetry.BUILD_INFRA_SERVICE,
+        )
+        _SW_ENSURED = False
     if not _SW_ENSURED:
-        _sw_lifecycle.ensure_ready()
-        _SW_ENSURED = True
+        state = _sw_lifecycle.ensure_ready()
+        if state == "starting":
+            state = _sw_lifecycle.wait_until_ready()
+        if state == _sw_lifecycle.CONNECTED_STATE:
+            _SW_ENSURED = True
+            _prune_baseline_crash_pids()
+        elif _sw_lifecycle.is_makers_install():
+            raise RuntimeError(
+                f"[sw] SolidWorks is not ready after ensure_ready (state={state}); "
+                "refusing COM connect on 3DEXPERIENCE/Makers to avoid an unsupported "
+                "COM cold-start or wedged attach"
+            )
     _sw_preflight()
+
+
+def _read_active_seat_crash() -> dict[str, object] | None:
+    """Read the current seat crash poison record if ``HARMONIC_COM_CRASH_STATE`` is set."""
+    target = os.environ.get(_sw_lifecycle.CRASH_STATE_ENV)
+    if not target:
+        return None
+    return _sw_lifecycle.read_seat_crash(target)
+
+
+def _record_crash_if_seat_held(
+    label: str,
+    rc: int,
+    baseline_crash_pids: set[int] | frozenset[int],
+    *,
+    started: float,
+    prior_poison: dict[str, object] | None = None,
+) -> None:
+    """Poison the active COM seat generation before ``_com_seat`` releases (#381).
+
+    Preserves a fresh poison record already written by the child watchdog during
+    this attempt (which carries the exact ``seat_pid``/``seat_started_epoch_s``
+    and filtered crash PIDs). When ``dodo`` writes the poison record itself,
+    records only active/fresh crash PIDs relative to ``baseline_crash_pids`` so
+    unrelated stale crash dialogs are never swept into the poison.
+    """
+    target = os.environ.get(_sw_lifecycle.CRASH_STATE_ENV)
+    if not target:
+        return
+    existing = _sw_lifecycle.read_seat_crash(target)
+    if existing is not None and existing != prior_poison:
+        poisoned_at = existing.get("poisoned_at_epoch_s")
+        if (
+            isinstance(poisoned_at, (int, float))
+            and not isinstance(poisoned_at, bool)
+            and math.isfinite(float(poisoned_at))
+            and float(poisoned_at) >= started - 1.0
+        ):
+            return
+    active_pids = _sw_lifecycle.active_crash_pids(baseline_crash_pids)
+    _sw_lifecycle.record_seat_crash(
+        target,
+        reason="crash",
+        exit_code=rc,
+        crash_pids=active_pids,
+        label=label,
+    )
 
 
 def _exec_com(
@@ -1071,31 +1232,39 @@ def _exec_com(
     """Run a COM subprocess with reactive SolidWorks recovery.
 
     If the subprocess exits with a watchdog crash/op-timeout/modal-dialog/
-    seat-not-ready code (86/87/88/89) or leaves
-    SolidWorks not-connected, retry up to ``len(_COM_RETRY_BACKOFF_S)`` times, waiting
-    1/2/4 min then force-recovering SW (kill→relaunch) between attempts. An ordinary
-    failure (gate assertion, build error) with SolidWorks still healthy is NOT retried
-    -- it raises immediately.
+    seat-not-ready code (86/87/88/89), leaves an active ``sldexitapp.exe`` crash
+    handler (zombie crash beating the watchdog poll, #433), or leaves SolidWorks
+    not-connected, retry up to ``len(_COM_RETRY_BACKOFF_S)`` times, waiting
+    1/2/4 min (inside a named ``sw.retry_backoff`` span) then force-recovering
+    SW (kill→relaunch) between attempts. Retries append to the task log instead
+    of overwriting the failed attempt's output. An ordinary failure (gate
+    assertion, build error) with SolidWorks still healthy is NOT retried -- it
+    raises immediately.
 
     Autostart (bringing SolidWorks up before the first build) is separate:
     :func:`_sw_ensure_once`, called by each COM call site as a top-level sibling span
     BEFORE the task span -- not here, so it can't nest under the task span.
 
     Fail-loud contract of :func:`_exec` is preserved: a terminal failure still raises
-    ``RuntimeError``. Under ``HARMONIC_SW_AUTOSTART=0`` (every farm leaf: the
-    keeper owns the seat) nothing here may kill or relaunch SolidWorks, so there
-    is no recovery loop -- except that exit 89 (the seat had not finished
-    starting within the gate's bound) re-runs ONCE, untouched: a seat still
-    loading add-ins is the one unhealthy state that heals by waiting, and the
-    re-run's own gate waits again."""
+    ``RuntimeError``. Before failing out of ``_com_seat`` after a crash, poisons the
+    crashed SolidWorks generation so waiting workers stop before ``sw.connect`` (#381).
+    Under ``HARMONIC_SW_AUTOSTART=0`` (every farm leaf: the keeper owns the seat)
+    nothing here may kill or relaunch SolidWorks, so there is no recovery loop --
+    except that exit 89 (the seat had not finished starting within the gate's bound)
+    re-runs ONCE, untouched: a seat still loading add-ins is the one unhealthy state
+    that heals by waiting, and the re-run's own gate waits again."""
 
-    def run() -> tuple[int, float]:
+    def run(*, append: bool = False) -> tuple[int, float]:
         started = time.time()
-        rc = _run_subprocess(cmd, label, log_stem, task=task, env_pins=_COM_ENV_PINS)
+        rc = _run_subprocess(
+            cmd, label, log_stem, task=task, env_pins=_COM_ENV_PINS, append=append
+        )
         return rc, started
 
     if not _sw_autostart_enabled():
-        rc, started = run()
+        pre_crash = _baseline_crash_pids()
+        prior_poison = _read_active_seat_crash()
+        rc, started = run(append=False)
         if rc == _EXIT_SEAT_NOT_READY:
             _telemetry.warn(
                 f"[sw] {label}: seat still starting (exit {rc}); re-running once "
@@ -1103,21 +1272,41 @@ def _exec_com(
                 exit_code=rc,
                 attempt=1,
             )
-            rc, started = run()
+            prior_poison = _read_active_seat_crash()
+            rc, started = run(append=True)
         if rc:
+            if rc == 86 or _sw_lifecycle.has_active_crash(pre_crash):
+                _record_crash_if_seat_held(
+                    label, rc, pre_crash, started=started, prior_poison=prior_poison
+                )
             _fail_task(label, rc, started=started)
         return
 
     backoff = _com_retry_backoff()
     last = len(backoff)
     for attempt in range(last + 1):
+        attempt_baseline = _baseline_crash_pids()
+        prior_poison = _read_active_seat_crash()
         # Capture per attempt so a failing retry records its own seat state
         # instead of reusing the previous attempt's capture.
-        rc, started = run()
+        rc, started = run(append=(attempt > 0))
         if rc == 0:
             return
-        sw_broke = rc in _WATCHDOG_EXIT_CODES or not _sw_lifecycle.is_connected()
+        crash_active = _sw_lifecycle.has_active_crash(attempt_baseline)
+        sw_broke = (
+            rc in _WATCHDOG_EXIT_CODES
+            or crash_active
+            or not _sw_lifecycle.is_connected()
+        )
         if not sw_broke or attempt == last:
+            if rc == 86 or crash_active:
+                _record_crash_if_seat_held(
+                    label,
+                    rc,
+                    attempt_baseline,
+                    started=started,
+                    prior_poison=prior_poison,
+                )
             _fail_task(label, rc, started=started)
         delay = backoff[attempt]
         _telemetry.warn(
@@ -1127,8 +1316,17 @@ def _exec_com(
             attempt=attempt + 1,
             backoff_s=delay,
         )
-        time.sleep(delay)
+        with _telemetry.span(
+            "sw.retry_backoff",
+            service=_telemetry.BUILD_INFRA_SERVICE,
+            label=label,
+            attempt=attempt + 1,
+            backoff_s=delay,
+            exit_code=rc,
+        ):
+            time.sleep(delay)
         state = _sw_lifecycle.force_recover()
+        _prune_baseline_crash_pids()
         # If recovery ends in any state other than connected (e.g. starting),
         # wait one bounded grace window (wait_until_ready) before retrying so
         # the retry does not burn its 60 s COM-attach window on a cold start.
@@ -1146,6 +1344,7 @@ def _exec_com(
                 "sw.cold_start_wait", label=label, state=state, attempt=attempt + 1
             )
             _sw_lifecycle.wait_until_ready()
+            _prune_baseline_crash_pids()
 
 
 def _run(
@@ -4347,6 +4546,7 @@ def _check_watchdog_spec(pytest_cmd: list[str]) -> dict[str, Any]:
         "file_dep": [
             *module_deps_of(SCRIPTS_DIR / "test_watchdog.py"),
             str((SCRIPTS_DIR / "_watchdog.py").resolve()),
+            str((SCRIPTS_DIR / "_sw_lifecycle.py").resolve()),
             str((SCRIPTS_DIR / "_telemetry.py").resolve()),
             # run_build's teardown (seat parking) lives in the recipe-inert
             # module, which no module_deps_of closure reaches.

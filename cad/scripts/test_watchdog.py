@@ -835,3 +835,135 @@ def test_connect_is_split_into_dispatch_identity_and_discard(
         "sw.startup_wait",
         "seat.discard",
     ]
+
+
+@pytest.mark.parametrize("raw", ["0", "-5", "nan", "inf", "-inf", "banana"])
+def test_poll_interval_rejects_invalid_and_non_positive_values(
+    monkeypatch: pytest.MonkeyPatch, raw: str
+) -> None:
+    # #433: 0 or negative poll intervals busy-loop and pin a CPU core.
+    warns: list[str] = []
+    monkeypatch.setattr(_watchdog, "_warn", lambda msg, **f: warns.append(msg))
+    monkeypatch.setenv("HARMONIC_COM_POLL_INTERVAL", raw)
+    assert _watchdog._parse_poll_interval(900.0) == _watchdog._POLL_INTERVAL
+    assert warns
+
+
+def test_poll_interval_is_capped_to_op_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    # #433: poll > op_timeout lets a wedge linger past the fatal timeout.
+    warns: list[str] = []
+    monkeypatch.setattr(_watchdog, "_warn", lambda msg, **f: warns.append(msg))
+    monkeypatch.setenv("HARMONIC_COM_POLL_INTERVAL", "120")
+    assert _watchdog._parse_poll_interval(30.0) == 30.0
+    assert any("exceeds op timeout" in w for w in warns)
+    # When op_timeout == 0 (idle timeout disabled), keep the positive poll.
+    assert _watchdog._parse_poll_interval(0.0) == 120.0
+
+
+def test_watchdog_constructor_rejects_non_positive_poll_interval() -> None:
+    for bad in (0.0, -1.0, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="poll_interval"):
+            Watchdog(poll_interval=bad, crash_pids=lambda: set())
+
+
+def test_startup_crash_baseline_prevents_ignoring_crash_during_ensure_ready(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # #433: a crash while ensure_ready waits puts up sldexitapp.exe BEFORE the
+    # child watchdog starts. With dodo's pre-startup baseline ("", empty),
+    # watchdog.start() sees it as fresh and aborts immediately before connect().
+    exits: list[int] = []
+    monkeypatch.setenv("HARMONIC_WATCHDOG_BASELINE_CRASH_PIDS", "")
+    monkeypatch.delenv("HARMONIC_COM_WATCHDOG", raising=False)
+    monkeypatch.setattr(_watchdog, "_WINDOWS", True)
+    monkeypatch.setattr(_watchdog, "_crash_pids", lambda: {29684})
+    monkeypatch.setattr(_watchdog, "_abort", lambda *_a, **_kw: None)
+    monkeypatch.setattr(_watchdog, "_hard_exit", lambda code: (_ for _ in ()).throw(_Exit(code)))
+
+    with pytest.raises(_Exit) as exc:
+        _watchdog.start()
+    exits.append(exc.value.code)
+    assert exits == [EXIT_CRASH]
+    assert _watchdog._active is None
+
+
+def test_crash_abort_persists_seat_poison_file_for_handoff(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # #381: before hard-exiting with 86, the watchdog poisons the seat file
+    # so a waiting worker acquiring the lock stops before sw.connect.
+    poison = tmp_path / "com-seat.crash.json"
+    monkeypatch.setenv(_watchdog.CRASH_STATE_ENV, str(poison))
+    monkeypatch.setenv("HARMONIC_COM_SEAT", "drawing:dt_pinion_arbor pid=31700")
+    monkeypatch.setattr(
+        _watchdog, "_seat_fields", {"seat_pid": 12345, "seat_started_epoch_s": 500.0}
+    )
+    _quiet_abort(monkeypatch)
+    dog, exits = _make(baseline=set(), crash={29684})
+
+    with pytest.raises(_Exit):
+        dog.tick()
+
+    assert exits == [EXIT_CRASH]
+    data = json.loads(poison.read_text(encoding="utf-8"))
+    assert data["schema"] == "harmonic-seat-crash/1"
+    assert data["exit_code"] == EXIT_CRASH
+    assert data["crash_pids"] == [29684]
+    assert 12345 in data["sw_pids"]
+
+
+def test_watchdog_never_baselines_poisoned_crash_pids(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # #381: even if a COM subprocess runs directly while a poison record is
+    # active, Watchdog refuses to baseline the poisoned sldexitapp PID as stale.
+    import _sw_lifecycle
+
+    poison = tmp_path / "com-seat.crash.json"
+    _sw_lifecycle.record_seat_crash(
+        poison,
+        reason="crash",
+        exit_code=EXIT_CRASH,
+        crash_pids=[29684],
+        sw_pids=[12345],
+        now=1000.0,
+    )
+    monkeypatch.setenv(_watchdog.CRASH_STATE_ENV, str(poison))
+    monkeypatch.setattr(
+        _sw_lifecycle,
+        "evaluate_seat_crash",
+        lambda _p: (_sw_lifecycle.SeatCrashStatus.POISONED, {"crash_pids": [29684]}),
+    )
+
+    exits: list[int] = []
+    dog = Watchdog(
+        crash_pids=lambda: {29684},
+        hung_probe=lambda: False,
+        dialog_probe=lambda: None,
+        activity=lambda: 0.0,
+        exit_fn=lambda code: (exits.append(code), (_ for _ in ()).throw(_Exit(code))),
+        clock=lambda: 0.0,
+    )
+    assert 29684 not in dog._baseline_crash_pids
+    with pytest.raises(_Exit):
+        dog.tick()
+    assert exits == [EXIT_CRASH]
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("SOLIDWORKS Design", True),
+        ("SOLIDWORKS 2026", True),
+        ("SOLIDWORKS 2027", True),
+        ("solidworks 2026", True),
+        ("SOLIDWORKS Design Error Report", False),
+        ("Notepad", False),
+    ],
+)
+def test_blocking_modal_title_matches_design_and_version_stamped_dialogs(
+    title: str, expected: bool
+) -> None:
+    # #453: version-stamped "SOLIDWORKS <year>" modals must not be missed.
+    assert _watchdog._is_blocking_modal_title(title) is expected
+

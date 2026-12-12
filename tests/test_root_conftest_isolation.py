@@ -44,6 +44,8 @@ def test_conftest_import_scrubs_an_inherited_build_environment(tmp_path):
         "HARMONIC_SW_AUTOSTART": "1",
         "HARMONIC_LOCAL_SEAT": "1",
         "HARMONIC_SEAT_VERDICT": str(tmp_path / "execute.1.seat-verdict.json"),
+        "HARMONIC_COM_CRASH_STATE": str(tmp_path / "com-seat.crash.json"),
+        "HARMONIC_WATCHDOG_BASELINE_CRASH_PIDS": "1234,5678",
         "HARMONIC_TELEMETRY_DIR": str(tmp_path / "live-telemetry"),
         **{name: "inherited-secret" for name in _CREDENTIALS},
         **{name: "http://127.0.0.1:9" for name in _OTLP_ENDPOINTS},
@@ -78,6 +80,8 @@ def test_conftest_import_scrubs_an_inherited_build_environment(tmp_path):
     assert env["HARMONIC_SW_AUTOSTART"] == "0"
     assert "HARMONIC_LOCAL_SEAT" not in env
     assert "HARMONIC_SEAT_VERDICT" not in env
+    assert "HARMONIC_COM_CRASH_STATE" not in env
+    assert "HARMONIC_WATCHDOG_BASELINE_CRASH_PIDS" not in env
     assert not [name for name in _CREDENTIALS if name in env]
     assert {name: env[name] for name in _OTLP_ENDPOINTS} == dict.fromkeys(
         _OTLP_ENDPOINTS, ""

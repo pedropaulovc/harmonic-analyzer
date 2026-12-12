@@ -55,6 +55,11 @@ os.environ.pop("HARMONIC_LOCAL_SEAT", None)
 # A farm leaf's seat-verdict target: a test watchdog that aborts must never
 # write the pool's file and make it condemn the leaf's live seat.
 os.environ.pop("HARMONIC_SEAT_VERDICT", None)
+# Cross-process COM seat crash-poison path and pre-startup crash baseline set by
+# dodo._com_seat: a test watchdog must never write to a live seat's poison file
+# or inherit a host seat's crash-PID baseline.
+os.environ.pop("HARMONIC_COM_CRASH_STATE", None)
+os.environ.pop("HARMONIC_WATCHDOG_BASELINE_CRASH_PIDS", None)
 # No credentials for the cache or any other Azure resource.
 for _name in (
     "HARMONIC_CACHE_SAS",
