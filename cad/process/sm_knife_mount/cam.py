@@ -19,8 +19,10 @@ Route (plan text in ``plan.toml``): two blanks and a trial coupon of 5/8 x
 1-1/4 in 4140 HT flat, sawn 1.05-1.15 long; the bar's thickness is the
 block's depth (Z), its width the height (Y), the sawn length the width (X).
 sm-knife-mount-01-back (lying, gripped on the bar edges, A at the fixed jaw) skims a broad face
-to the back face K; sm-knife-mount-02-front (turned over) faces the front face F to the depth.
-sm-knife-mount-03-bottom (on edge, A down, F at the fixed jaw) skims the underside U. sm-knife-mount-04-s-end
+to the back face K; sm-knife-mount-02-bottom (on edge, A down, machined K at the fixed jaw with
+the 1/8 in vise rod on raw F) skims the underside U square to K; sm-knife-mount-03-front (lying,
+K down, machined U at the fixed jaw with the vise rod on raw A) faces the front face F to the
+depth parallel to K and square to U. sm-knife-mount-04-s-end
 (upright, S up) skims the S end; sm-knife-mount-05-width (S down) faces the N end to the width.
 sm-knife-mount-06-top-holes (on edge, U down, S at the left) faces the top seat A to the height,
 spots, drills datum B #30 (owner ruling 2026-11-24, fit audit OQ19), and drills the #25 tap
@@ -32,8 +34,8 @@ down, gripped on the ends, S at the fixed jaw, A at the left) spots, pilots
 Work frames (G54), each set in its setup:
 - sm-knife-mount-01-back: X0 the S end (the left), Y0 the fixed jaw (the A bar edge), Z0 the
   faced back face K.
-- sm-knife-mount-02-front: X0 the N end, Y0 the fixed jaw (A edge), Z0 the parallels' top (K).
-- sm-knife-mount-03-bottom: X0 the N end, Y0 the fixed jaw (F), Z0 the faced underside U.
+- sm-knife-mount-02-bottom: X0 the S end (the left), Y0 the fixed jaw (K), Z0 the faced underside U.
+- sm-knife-mount-03-front: X0 the S end (the left), Y0 the fixed jaw (U), Z0 the parallels' top (K).
 - sm-knife-mount-04-s-end: X0 the underside U, Y0 the fixed jaw (F), Z0 the faced S end.
 - sm-knife-mount-05-width: X0 the underside U (the right), Y0 the fixed jaw (F), Z0 the
   parallels' top (S).
@@ -61,8 +63,8 @@ COMMENT = "MHA-SM-02 knife mount"
 # section), joined at M6 tool changes; flat keys are one Job.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("sm-knife-mount-01-back", ("back_face",)),
-    ("sm-knife-mount-02-front", ("front_face",)),
-    ("sm-knife-mount-03-bottom", ("underside",)),
+    ("sm-knife-mount-02-bottom", ("underside",)),
+    ("sm-knife-mount-03-front", ("front_face",)),
     ("sm-knife-mount-04-s-end", ("s_end",)),
     ("sm-knife-mount-05-width", ("n_end",)),
     (
@@ -136,7 +138,7 @@ WEB_MIN_MM = 1.5
 # the tap's Ø.005 position): ±.010, wider than the zone plus the pins'
 # clearance in their holes, so a good part never reads outside it.
 TAP_SPACING_GROSS_MM = 0.254
-FACE_CUTS = ("back face", "depth", "underside", "s end", "width", "height")
+FACE_CUTS = ("back face", "underside", "depth", "s end", "width", "height")
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -594,6 +596,11 @@ def context(
     lying_grip = jaw - p["riser_height_mm"]
     _agree(plan, "edge_grip_mm", edge_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
+    rod_dia = p["vise_rod_dia_mm"]
+    if not 0 < rod_dia < lying_grip:
+        raise ValueError(
+            f"vise rod Ø{rod_dia:.3f} does not sit inside the {lying_grip:.3f} lying grip"
+        )
     jaw_w = p["vise_jaw_width_mm"]
     for key, along in (
         ("vise_long_inset_mm", l_max),
@@ -603,7 +610,7 @@ def context(
     ):
         _agree(plan, key, -(jaw_w - along) / 2)
     for name, (grip, faced) in {
-        "sm-knife-mount-02-front": (lying_grip, depth),
+        "sm-knife-mount-03-front": (lying_grip, depth),
         "sm-knife-mount-05-width": (edge_grip, width),
         "sm-knife-mount-06-top-holes": (edge_grip, height),
     }.items():
@@ -647,16 +654,17 @@ def context(
     # U, the raw back face back_skim behind K; the raw A edge and N end stand
     # where the largest blank puts them.
     raw_s = g["s_end"] + end_skim
-    raw_n = raw_s - l_max
     raw_a = g["under"] - under_skim + w_max
     frames = {
         # Lying, a broad face up (it becomes K), the A edge at the fixed jaw,
         # S at the left.
         "back": _frame([raw_s, raw_a, g["back"]], [0, 1, 0], [0, 0, -1]),
-        # Lying, K down, the A edge at the fixed jaw, N at the left.
-        "front": _frame([raw_n, raw_a, g["back"]], [0, 1, 0], [0, 0, 1]),
-        # On edge, A down, F at the fixed jaw, N at the left.
-        "underside": _frame([raw_n, g["under"], g["front"]], [0, 0, 1], [0, -1, 0]),
+        # On edge, A down, machined K at the fixed jaw (vise rod on raw F),
+        # S at the left.
+        "underside": _frame([raw_s, g["under"], g["back"]], [0, 0, -1], [0, -1, 0]),
+        # Lying, K down, machined U at the fixed jaw (vise rod on raw A),
+        # S at the left.
+        "front": _frame([raw_s, g["under"], g["back"]], [0, -1, 0], [0, 0, 1]),
         # Upright, S up, F at the fixed jaw, U at the left.
         "s_end": _frame([g["s_end"], g["under"], g["front"]], [0, 0, 1], [1, 0, 0]),
         # Upright, S down, F at the fixed jaw, U at the right (X0).
@@ -667,13 +675,14 @@ def context(
         "bore": _frame([g["s_end"], g["top"], g["back"]], [1, 0, 0], [0, 0, 1]),
     }
     # Each frame's references where the setup sheet puts them: the corner of
-    # S, U and F, or of S, A and K, at the named zeros.
+    # S, U and F, of S, U and K, or of S, A and K, at the named zeros.
     suf = [g["s_end"], g["under"], g["front"]]
+    suk = [g["s_end"], g["under"], g["back"]]
     sak = [g["s_end"], g["top"], g["back"]]
     for key, corner, axes in (
         ("back", sak, (2,)),
-        ("front", sak, (2,)),
-        ("underside", suf, (1, 2)),
+        ("underside", suk, (1, 2)),
+        ("front", suk, (1, 2)),
         ("s_end", suf, (0, 1, 2)),
         ("n_end", suf, (0, 1, 2)),
         ("top", suf, (0, 1, 2)),
@@ -687,8 +696,8 @@ def context(
                 )
     stocks = {
         "back": ((0.0, l_max), (-w_max, 0.0), (-(t_max - back_skim), back_skim)),
-        "front": ((0.0, l_max), (-w_max, 0.0), (0.0, front_top)),
-        "underside": ((0.0, l_max), (-depth, 0.0), (-(w_max - under_skim), under_skim)),
+        "underside": ((0.0, l_max), (-front_top, 0.0), (-(w_max - under_skim), under_skim)),
+        "front": ((0.0, l_max), (-top_top, 0.0), (0.0, front_top)),
         "s_end": ((0.0, top_top), (-depth, 0.0), (-(l_max - end_skim), end_skim)),
         "n_end": ((-top_top, 0.0), (-depth, 0.0), (0.0, end_top)),
         "top": ((0.0, width), (-depth, 0.0), (0.0, top_top)),
@@ -833,20 +842,20 @@ def context(
             (-w_max, 0.0),
             l_max,
         ),
-        "front_face": (
-            depth_levels,
-            front_top,
-            run((0.0, l_max)),
-            _stations((-w_max, 0.0), r, step_max),
-            (-w_max, 0.0),
-            l_max,
-        ),
         "underside": (
             [0.0],
             under_skim,
             run((0.0, l_max)),
-            _stations((-depth, 0.0), r, step_max),
-            (-depth, 0.0),
+            _stations((-front_top, 0.0), r, step_max),
+            (-front_top, 0.0),
+            l_max,
+        ),
+        "front_face": (
+            depth_levels,
+            front_top,
+            run((0.0, l_max)),
+            _stations((-top_top, 0.0), r, step_max),
+            (-top_top, 0.0),
             l_max,
         ),
         "s_end": (
@@ -1002,6 +1011,25 @@ def context(
             _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
         ]
 
+    def jaws_with_rod(
+        z_top: float,
+        rod_z_top: float,
+        x: tuple[float, float],
+        moving: tuple[float, float],
+    ) -> list[dict[str, Any]]:
+        mid = (x[0] + x[1]) / 2
+        span = (mid - jaw_w / 2, mid + jaw_w / 2)
+        return [
+            _box(
+                "moving jaw",
+                span,
+                (moving[0] - rod_dia - JAW_DEPTH_MM, moving[1] - rod_dia),
+                z_top,
+            ),
+            _box("vise rod", span, (moving[0] - rod_dia, moving[1]), rod_z_top),
+            _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
+        ]
+
     def parallels(
         x: tuple[float, float], moving: tuple[float, float]
     ) -> list[dict[str, Any]]:
@@ -1017,9 +1045,17 @@ def context(
         "back_face": jaws(
             lying_grip - (t_min - back_skim), (0.0, l_max), (-w_max, -w_min)
         ),
-        "front_face": jaws(lying_grip, (0.0, l_max), (-w_max, -w_min)),
-        "underside": jaws(
-            edge_grip - (w_min - under_skim), (0.0, l_max), (-depth, -depth)
+        "underside": jaws_with_rod(
+            edge_grip - (w_min - under_skim),
+            rod_dia - (w_min - under_skim),
+            (0.0, l_max),
+            (-front_top, -(t_min - back_skim)),
+        ),
+        "front_face": jaws_with_rod(
+            lying_grip,
+            rod_dia,
+            (0.0, l_max),
+            (-top_top, -(w_min - under_skim)),
         ),
         "s_end": jaws(edge_grip - (l_min - end_skim), (0.0, top_top), (-depth, -depth)),
         "n_end": jaws(edge_grip, (-top_top, 0.0), (-depth, -depth)),
@@ -1072,8 +1108,8 @@ def context(
 
     single = {
         "sm-knife-mount-01-back": "back_face",
-        "sm-knife-mount-02-front": "front_face",
-        "sm-knife-mount-03-bottom": "underside",
+        "sm-knife-mount-02-bottom": "underside",
+        "sm-knife-mount-03-front": "front_face",
         "sm-knife-mount-04-s-end": "s_end",
         "sm-knife-mount-05-width": "n_end",
     }
@@ -1245,7 +1281,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     (the saw is not marked at one size). X0 is the S end, which sm-knife-mount-04-s-end skims
     from its high point, so it stays put. The bar's width (Y) and thickness
     (Z) at their bands' middles: the thickness from the K face (sm-knife-mount-01-back's Z0 is
-    the top less the skim), the width from the U edge (sm-knife-mount-03-bottom's Z0 is the edge
+    the top less the skim), the width from the U edge (sm-knife-mount-02-bottom's Z0 is the edge
     less the skim), which the frames put where the widest bar has it. sm-knife-mount-07-stud-tap is
     a tap guide by hand and cuts nothing. The .4990 reamer cuts with a 45°
     lead of :data:`REAMER_LEAD_MM`, not a drill's point."""

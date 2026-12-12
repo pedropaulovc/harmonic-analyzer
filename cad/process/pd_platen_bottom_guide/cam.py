@@ -18,9 +18,14 @@ overhang and the vise jaws' depth (keep-out shapes only).
 Route (plan text in ``plan.toml``): one 3/4 in square 1018 blank about
 10.8 long, lying along the jaws on the 1-1/2 in parallels,
 centred, both ends out past the jaws. Gripped on two cold-finished faces:
-pd-platen-bottom-guide-01-underside skims the underside, pd-platen-bottom-guide-02-height (underside down) faces the top to the
-height. Gripped on the underside and the top: pd-platen-bottom-guide-03-front takes the front face
-down, pd-platen-bottom-guide-04-depth (front down) faces the rear to the depth. Both parallels then go to
+pd-platen-bottom-guide-01-underside skims the underside U. Machined U against
+the fixed jaw with the 1/8 in vise rod on a third parallel against the raw top:
+pd-platen-bottom-guide-02-front takes the front face F down square to U.
+Machined U down on the two inner parallels, machined F against the fixed jaw
+and the vise rod on the raw rear face: pd-platen-bottom-guide-03-height faces
+the top to the height parallel to U and square to F. Gripped flat on parallel
+machined U and top, F down: pd-platen-bottom-guide-04-depth faces the rear to
+the depth. Both parallels then go to
 the fixed jaw's side, clear of the hole exits: pd-platen-bottom-guide-05-ends-drill mills both ends to the
 length with the cutter's side, spots and drills the four #43 lock-tap
 holes through from one zero; pd-platen-bottom-guide-06-tap-1 to pd-platen-bottom-guide-09-tap-4 bring the tap guide over each for
@@ -28,13 +33,12 @@ tapping by hand. The five platen taps and four rack-screw holes are made at
 MHA-PD-00 (``made_at = "assembly"``), not here.
 
 Work frames (G54), each set in its setup; X0 is always the finished left
-end (the sawn end plus the left-end skim), +X along the rail:
-- pd-platen-bottom-guide-01-underside: Y0 the fixed jaw (a cold-finished face), Z0 the skimmed underside.
-- pd-platen-bottom-guide-02-height: Y0 the fixed jaw, Z0 the parallels' top (the underside), set from the
-  miked height.
-- pd-platen-bottom-guide-03-front: Y0 the fixed jaw (the top face), Z0 the faced front face.
-- pd-platen-bottom-guide-04-depth/pd-platen-bottom-guide-05-ends-drill: Y0 the fixed jaw (the underside), Z0 the parallels' top (the
-  front face), set from the miked thickness.
+end (the sawn end plus the left-end skim):
+- pd-platen-bottom-guide-01-underside: +X along the rail, Y0 the fixed jaw (a cold-finished face), Z0 the skimmed underside.
+- pd-platen-bottom-guide-02-front: marked LEFT end at the right (rail to -X), Y0 the fixed jaw (U), Z0 the faced front face.
+- pd-platen-bottom-guide-03-height: marked LEFT end at the right (rail to -X), Y0 the fixed jaw (F), Z0 the parallels' top (U), set from the
+  calipered height.
+- pd-platen-bottom-guide-04-depth/pd-platen-bottom-guide-05-ends-drill: +X along the rail, Y0 the fixed jaw (U), Z0 the parallels' top (F), set from the miked thickness.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock. The
@@ -63,8 +67,8 @@ COMMENT = "MHA-PD-27 platen bottom guide"
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("pd-platen-bottom-guide-01-underside", ("underside",)),
-    ("pd-platen-bottom-guide-02-height", ("top_face",)),
-    ("pd-platen-bottom-guide-03-front", ("front_face",)),
+    ("pd-platen-bottom-guide-02-front", ("front_face",)),
+    ("pd-platen-bottom-guide-03-height", ("top_face",)),
     ("pd-platen-bottom-guide-04-depth", ("rear_face",)),
     ("pd-platen-bottom-guide-05-ends-drill", (("ends",), ("lock_spot",), ("lock_drill",))),
     ("pd-platen-bottom-guide-06-tap-1", ("tap_1",)),
@@ -570,6 +574,11 @@ def context(
     # Vise: lying on the 1-1/2 in parallels, centred on the jaws.
     grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "lying_grip_mm", grip)
+    rod_dia = p["vise_rod_dia_mm"]
+    if not 0 < rod_dia < grip:
+        raise ValueError(
+            f"vise rod Ø{rod_dia:.3f} does not sit inside the {grip:.3f} lying grip"
+        )
     jaw_w = p["vise_jaw_width_mm"]
     _agree(plan, "vise_overhang_mm", (blank_max - jaw_w) / 2)
     t = p["parallel_thickness_mm"]
@@ -610,22 +619,24 @@ def context(
     # Y0, the front face's skim beyond Z0, each other face the rest of the
     # section beyond them.
     raw_front = front_skim
-    raw_rear = front_skim - section
     frames = {
         # Underside up, the raw front face against the fixed jaw.
         "underside": _frame([0.0, 0.0, raw_front], [0, 0, 1], [0, -1, 0]),
-        # Turned over: underside down, the raw rear face against the fixed jaw.
-        "height": _frame([0.0, 0.0, raw_rear], [0, 0, -1], [0, 1, 0]),
-        # Front face up, the top face against the fixed jaw.
-        "front": _frame([0.0, height, 0.0], [0, 1, 0], [0, 0, 1]),
-        # Turned over: front face down, the underside against the fixed jaw.
+        # Front face up, machined U against the fixed jaw (vise rod on raw top);
+        # marked LEFT end at the right (rail to -X).
+        "front": _frame([0.0, 0.0, 0.0], [0, -1, 0], [0, 0, 1]),
+        # Top up, U down on parallels, machined F against the fixed jaw (vise rod
+        # on raw rear); marked LEFT end at the right (rail to -X).
+        "height": _frame([0.0, 0.0, 0.0], [0, 0, 1], [0, 1, 0]),
+        # Front face down, machined U against the fixed jaw, top on moving jaw.
         "depth": _frame([0.0, 0.0, 0.0], [0, -1, 0], [0, 0, -1]),
     }
     run_x = (-left_skim, blank_max - left_skim)
+    run_x_flipped = (-(blank_max - left_skim), left_skim)
     stocks = {
         "underside": (run_x, (-section, 0.0), (under_skim - section, under_skim)),
-        "height": (run_x, (-section, 0.0), (0.0, height_top)),
-        "front": (run_x, (-height, 0.0), (front_skim - section, front_skim)),
+        "front": (run_x_flipped, (-height_top, 0.0), (front_skim - section, front_skim)),
+        "height": (run_x_flipped, (-depth_top, 0.0), (0.0, height_top)),
         "depth": (run_x, (-height, 0.0), (0.0, depth_top)),
         # The finished rail, its rear face at the model's (the band's top).
         "ends": (run_x, (-height, 0.0), (0.0, max(depth, g["depth_nominal"]))),
@@ -687,7 +698,13 @@ def context(
     # longest blank's right raw end; across the gripped span from the fixed
     # jaw (Y0) down.
     face_x = (run_x[0] - r - APPROACH_MM, run_x[1] + r + APPROACH_MM)
+    face_x_flipped = (
+        run_x_flipped[0] - r - APPROACH_MM,
+        run_x_flipped[1] + r + APPROACH_MM,
+    )
     square_ys = _stations((-section, 0.0), r, step_max)
+    front_ys = _stations((-height_top, 0.0), r, step_max)
+    height_ys = _stations((-depth_top, 0.0), r, step_max)
     rail_ys = _stations((-height, 0.0), r, step_max)
     # The faces' declared cut is the deepest level and the widest pass any
     # of them takes: every level of a face is one equal step, every pass one
@@ -695,7 +712,12 @@ def context(
     # edge; the last ends FACE_OVERHANG_MM past the other edge).
     widest = max(
         (y[1] - y[0] + FACE_OVERHANG_MM) / len(ys)
-        for y, ys in (((-section, 0.0), square_ys), ((-height, 0.0), rail_ys))
+        for y, ys in (
+            ((-section, 0.0), square_ys),
+            ((-height_top, 0.0), front_ys),
+            ((-depth_top, 0.0), height_ys),
+            ((-height, 0.0), rail_ys),
+        )
     )
     if not math.isclose(widest, step_max, abs_tol=PLAN_TOL_MM):
         raise ValueError(
@@ -717,16 +739,38 @@ def context(
         "underside": (
             under_levels,
             under_skim,
+            face_x,
             square_ys,
             (-section, 0.0),
             "underside",
         ),
-        "top_face": (height_levels, height_top, square_ys, (-section, 0.0), "height"),
-        "front_face": (front_levels, front_skim, rail_ys, (-height, 0.0), "front"),
-        "rear_face": (depth_levels, depth_top, rail_ys, (-height, 0.0), "depth"),
+        "front_face": (
+            front_levels,
+            front_skim,
+            face_x_flipped,
+            front_ys,
+            (-height_top, 0.0),
+            "front",
+        ),
+        "top_face": (
+            height_levels,
+            height_top,
+            face_x_flipped,
+            height_ys,
+            (-depth_top, 0.0),
+            "height",
+        ),
+        "rear_face": (
+            depth_levels,
+            depth_top,
+            face_x,
+            rail_ys,
+            (-height, 0.0),
+            "depth",
+        ),
     }
     jobs = []
-    for key, (levels, top, ys, _y, frame) in faces.items():
+    for key, (levels, top, fx, ys, _y, frame) in faces.items():
         jobs.append(
             {
                 **em_tool,
@@ -737,7 +781,7 @@ def context(
                     [
                         key,
                         f"face the {key.replace('_', ' ')}",
-                        _face(levels, top, face_x, ys),
+                        _face(levels, top, fx, ys),
                     ]
                 ],
             }
@@ -832,20 +876,44 @@ def context(
     # Keep-outs: the jaws beside the gripped span, from the parallels' top to
     # the jaw tops, centred on the finished rail; in pd-platen-bottom-guide-05-ends-drill both parallels under
     # the underside's edge against the fixed jaw. Where Z0 is a skimmed face
-    # (pd-platen-bottom-guide-01-underside, pd-platen-bottom-guide-03-front) the parallels' top is the thinnest bar's seat below it.
+    # (pd-platen-bottom-guide-01-underside, pd-platen-bottom-guide-02-front) the parallels' top is the thinnest bar's seat below it.
     mid = length / 2
     span = (mid - jaw_w / 2, mid + jaw_w / 2)
+    span_flipped = (-mid - jaw_w / 2, -mid + jaw_w / 2)
 
-    def jaws(z_top: float, across: float) -> list[dict[str, Any]]:
+    def jaws(
+        z_top: float, across: float, jaw_span: tuple[float, float] = span
+    ) -> list[dict[str, Any]]:
         return [
-            _box("moving jaw", span, (-across - JAW_DEPTH_MM, -across), z_top),
-            _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
+            _box("moving jaw", jaw_span, (-across - JAW_DEPTH_MM, -across), z_top),
+            _box("fixed jaw", jaw_span, (0.0, JAW_DEPTH_MM), z_top),
+        ]
+
+    def jaws_with_rod(
+        z_top: float,
+        rod_z_top: float,
+        across: float,
+        jaw_span: tuple[float, float] = span_flipped,
+    ) -> list[dict[str, Any]]:
+        return [
+            _box(
+                "moving jaw",
+                jaw_span,
+                (-across - rod_dia - JAW_DEPTH_MM, -across - rod_dia),
+                z_top,
+            ),
+            _box("vise rod", jaw_span, (-across - rod_dia, -across), rod_z_top),
+            _box("fixed jaw", jaw_span, (0.0, JAW_DEPTH_MM), z_top),
         ]
 
     keep = {
         "underside": jaws(grip - (section_min - under_skim), section),
-        "top_face": jaws(grip, section),
-        "front_face": jaws(grip - (section_min - front_skim), height),
+        "front_face": jaws_with_rod(
+            grip - (section_min - front_skim),
+            rod_dia - (section_min - front_skim),
+            height_top,
+        ),
+        "top_face": jaws_with_rod(grip, rod_dia, depth_top),
         "rear_face": jaws(grip, height),
     }
     parallels = [
@@ -862,7 +930,7 @@ def context(
     expect: list[list[Any]] = []
 
     def face_checks(key: str) -> list[list[Any]]:
-        levels, top, _ys, y, _frame_key = faces[key]
+        levels, top, _fx, _ys, y, _frame_key = faces[key]
         return [
             ["depth", {"z_min": _r(levels[-1])}],
             ["rapids_clear", {"z_top": top}],
@@ -895,8 +963,8 @@ def context(
 
     single = {
         "pd-platen-bottom-guide-01-underside": "underside",
-        "pd-platen-bottom-guide-02-height": "top_face",
-        "pd-platen-bottom-guide-03-front": "front_face",
+        "pd-platen-bottom-guide-02-front": "front_face",
+        "pd-platen-bottom-guide-03-height": "top_face",
         "pd-platen-bottom-guide-04-depth": "rear_face",
     }
     for name, key in single.items():

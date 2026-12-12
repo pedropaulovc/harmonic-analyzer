@@ -152,6 +152,38 @@ def test_every_cut_runs_at_a_cited_4140_ht_setting() -> None:
             assert "rpm" not in op and "feed" not in op
 
 
+def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) -> None:
+    # True 6-sided squaring: Setup 2 skims K (flat raw grip), Setup 3 puts
+    # machined K on fixed jaw + vise rod on raw F to cut U square to K,
+    # Setup 4 puts K down and machined U on fixed jaw + vise rod on raw A
+    # to cut F parallel to K and square to U; Setups 5-8 then grip machined
+    # parallel faces flat.
+    by_title = {setup["title"]: setup for setup in PLAN["setups"]}
+    titles = [setup["title"] for setup in PLAN["setups"]]
+    assert titles.index("Underside U") < titles.index("Front face F to the depth")
+    for title in ("Underside U", "Front face F to the depth"):
+        hold = by_title[title]["vise_hold"]
+        assert hold["fixed_jaw_face"] == "machined", title
+        assert hold["moving_jaw_face"] == "as_bought", title
+        assert hold["moving_jaw_contact"] == "rod", title
+    for program in ("sm-knife-mount-02-bottom", "sm-knife-mount-03-front"):
+        boxes = [
+            box["name"]
+            for p, check, kwargs in context["expect"]
+            if p == program and check == "keep_out"
+            for box in kwargs["boxes"]
+        ]
+        assert "vise rod" in boxes, program
+    # Setup 5 (S end) preserves square check on U without claiming both parallels pinned.
+    s_end = by_title["S end"]
+    assert "both parallels pinned" not in s_end["holding"].lower()
+    assert s_end["operations"][0]["tool"] == "square"
+    diag_dir = _process_plans.plan_path(STEM).parent / "diagrams"
+    for svg_name in ("bottom.svg", "front.svg"):
+        svg_text = (diag_dir / svg_name).read_text(encoding="utf-8")
+        assert 'class="part-rest"' in svg_text, svg_name
+
+
 @pytest.mark.parametrize(
     ("key", "value", "detail"),
     [
@@ -178,6 +210,7 @@ def test_every_cut_runs_at_a_cited_4140_ht_setting() -> None:
         ("bore_parallelism_mm", 0.1, "bore_parallelism_mm"),
         ("edge_grip_mm", 20.0, "edge_grip_mm"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
+        ("vise_rod_dia_mm", 8.0, "vise rod"),
         ("tap_stack_max_mm", 272.0, "tap_stack_max_mm"),
         ("vise_bore_inset_mm", -60.0, "vise_bore_inset_mm"),
     ],

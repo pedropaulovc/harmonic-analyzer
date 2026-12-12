@@ -138,6 +138,34 @@ def test_the_height_is_faced_last_on_the_stacks_its_holes_would_not_clear(ctx) -
     assert stack["y"] == [-rough, -rough + PLAN["parameters"]["parallel_thickness_mm"]]
 
 
+def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(ctx) -> None:
+    # True 6-sided squaring: Setup 2 skims U (flat raw grip), Setup 3 puts
+    # machined U on fixed jaw + vise rod on raw top to cut F square to U,
+    # Setup 4 puts U down and machined F on fixed jaw + vise rod on raw rear
+    # to cut rough top parallel to U and square to F; Setups 5-7 then grip
+    # machined parallel faces flat.
+    by_title = {setup["title"]: setup for setup in PLAN["setups"]}
+    titles = [setup["title"] for setup in PLAN["setups"]]
+    assert titles.index("Front face") < titles.index("Top face to the rough height")
+    for title in ("Front face", "Top face to the rough height"):
+        hold = by_title[title]["vise_hold"]
+        assert hold["fixed_jaw_face"] == "machined", title
+        assert hold["moving_jaw_face"] == "as_bought", title
+        assert hold["moving_jaw_contact"] == "rod", title
+    for program in ("pd-platen-guide-02-front", "pd-platen-guide-03-top"):
+        boxes = [
+            box["name"]
+            for p, check, kwargs in ctx["expect"]
+            if p == program and check == "keep_out"
+            for box in kwargs["boxes"]
+        ]
+        assert "vise rod" in boxes, program
+    diag_dir = _process_plans.plan_path(STEM).parent / "diagrams"
+    for svg_name in ("front.svg", "top.svg"):
+        svg_text = (diag_dir / svg_name).read_text(encoding="utf-8")
+        assert 'class="part-rest"' in svg_text, svg_name
+
+
 @pytest.mark.parametrize(
     ("key", "value", "detail"),
     [
@@ -150,6 +178,7 @@ def test_the_height_is_faced_last_on_the_stacks_its_holes_would_not_clear(ctx) -
         ("drill_tip_height_mm", -1.0, "drill_tip_height_mm"),
         ("spot_dia_mm", 2.4, "under the #43"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
+        ("vise_rod_dia_mm", 8.0, "vise rod"),
         ("vise_overhang_mm", 55.48, "vise_overhang_mm"),
         ("tap_stack_max_mm", 279.4, "tap_stack_max_mm"),
         ("tap_wrench_reach_max_mm", 199.517, "tap_wrench_reach_max_mm"),

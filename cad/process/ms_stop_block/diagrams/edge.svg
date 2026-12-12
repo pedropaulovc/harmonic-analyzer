@@ -1,39 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The 1/2 in end mill Ø12.7 (milling_cuts "locating edge") = 50.8 px, on ms-stop-block-03-edge's second pass, Y −5.850 (over the slice), its end on the skimmed face; at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. -->
+  <!-- To scale at 4 px/mm (max slice less back skim = 15.24 mm = 61.0 px across jaws; 3/4 bar thickness = 19.05 mm = 76.2 px tall). The 1/2 in end mill Ø12.7 (milling_cuts "locating edge") = 50.8 px, on ms-stop-block-02-edge's second pass, its end on the skimmed face; at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="16" y="22">Setup 4 (ms-stop-block-03-edge): skim the locating edge</text>
-  <rect class="fixture-vise" x="121.6" y="330.0" width="156.8" height="22.0"/>
-  <rect class="clamp" x="145.6" y="150.2" width="30.0" height="179.8"/>
-  <rect class="clamp" x="224.4" y="150.2" width="30.0" height="179.8"/>
-  <text class="label" x="160.6" y="368.0" text-anchor="middle">moving jaw</text>
-  <text class="label" x="239.4" y="368.0" text-anchor="middle">fixed jaw</text>
-  <rect class="fixture-support" x="175.6" y="177.6" width="12.7" height="152.4"/>
-  <rect class="fixture-support" x="211.7" y="177.6" width="12.7" height="152.4"/>
-  <rect class="part-kept" x="175.6" y="103.4" width="48.8" height="74.2"/>
-  <rect class="part-removed" x="175.6" y="101.4" width="48.8" height="2.0"/>
-  <line class="active-face" x1="175.6" y1="103.4" x2="224.4" y2="103.4"/>
-  <path class="cutter" d="M175.6 44 L175.6 97.3 A25.4 6.1 0 0 0 226.4 97.3 L226.4 44 L220.1 40 L207.3 48 L194.7 40 L181.9 48 L175.6 44 Z"/>
+  <text class="title" x="16" y="22">Setup 3 (ms-stop-block-02-edge): skim the locating edge square to the back face</text>
+  <!-- Rule T22: the 1/8 in vise rod (3.175 mm, 12.7 px) on a third 1-1/2 in parallel against the moving jaw bears on the raw sawn face, seating machined BACK flat against the fixed jaw. -->
+  <rect class="fixture-vise" x="102.8" y="330.0" width="181.7" height="22.0"/>
+  <rect class="clamp" x="126.8" y="150.2" width="30.0" height="179.8"/>
+  <rect class="clamp" x="230.5" y="150.2" width="30.0" height="179.8"/>
+  <text class="label" x="141.8" y="368.0" text-anchor="middle">moving jaw</text>
+  <text class="label" x="245.5" y="368.0" text-anchor="middle">fixed jaw</text>
+  <rect class="fixture-support" x="169.5" y="177.6" width="12.7" height="152.4"/>
+  <rect class="fixture-support" x="217.8" y="177.6" width="12.7" height="152.4"/>
+  <rect class="fixture-support" x="156.8" y="177.6" width="12.7" height="152.4"/>
+  <circle class="part-rest" cx="163.15" cy="171.25" r="6.35"/>
+  <rect class="part-kept" x="169.5" y="103.4" width="61.0" height="74.2"/>
+  <rect class="part-removed" x="169.5" y="101.4" width="61.0" height="2.0"/>
+  <line class="active-face" x1="169.5" y1="103.4" x2="230.5" y2="103.4"/>
+  <path class="cutter" d="M174.6 44 L174.6 97.3 A25.4 6.1 0 0 0 225.4 97.3 L225.4 44 L219.1 40 L206.3 48 L193.7 40 L180.9 48 L174.6 44 Z"/>
   <line class="arrow" x1="232" y1="70" x2="272" y2="70"/>
-  <text class="label" x="440.0" y="70.0">1/2 in end mill; passes along the jaws, stepping over →</text>
-  <line class="leader" x1="436.0" y1="66.0" x2="185.6" y2="71.4"/>
-  <circle class="leader-dot" cx="185.6" cy="71.4" r="2.5"/>
-  <text class="label" x="440.0" y="110.0">LOCATING EDGE, skimmed</text>
-  <line class="leader" x1="436.0" y1="106.0" x2="209.8" y2="103.4"/>
-  <circle class="leader-dot" cx="209.8" cy="103.4" r="2.5"/>
-  <text class="label" x="440.0" y="150.0">MATING face (moving jaw)</text>
-  <line class="leader" x1="436.0" y1="146.0" x2="177.6" y2="140.5"/>
-  <circle class="leader-dot" cx="177.6" cy="140.5" r="2.5"/>
-  <text class="label" x="440.0" y="190.0">BACK face (fixed jaw)</text>
-  <line class="leader" x1="436.0" y1="186.0" x2="222.4" y2="147.9"/>
-  <circle class="leader-dot" cx="222.4" cy="147.9" r="2.5"/>
-  <text class="label" x="440.0" y="230.0">as-bought face down on the parallels</text>
-  <line class="leader" x1="436.0" y1="226.0" x2="200.0" y2="177.6"/>
+  <text class="label" x="420.0" y="70.0">1/2 in end mill; passes along the jaws, stepping over →</text>
+  <line class="leader" x1="416.0" y1="66.0" x2="184.6" y2="71.4"/>
+  <circle class="leader-dot" cx="184.6" cy="71.4" r="2.5"/>
+  <text class="label" x="420.0" y="110.0">LOCATING EDGE, skimmed</text>
+  <line class="leader" x1="416.0" y1="106.0" x2="210.0" y2="103.4"/>
+  <circle class="leader-dot" cx="210.0" cy="103.4" r="2.5"/>
+  <text class="label" x="420.0" y="148.0">raw sawn face against vise rod</text>
+  <line class="leader" x1="416.0" y1="144.0" x2="171.5" y2="136.0"/>
+  <circle class="leader-dot" cx="171.5" cy="136.0" r="2.5"/>
+  <text class="label" x="420.0" y="186.0">machined BACK face (fixed jaw)</text>
+  <line class="leader" x1="416.0" y1="182.0" x2="228.5" y2="158.0"/>
+  <circle class="leader-dot" cx="228.5" cy="158.0" r="2.5"/>
+  <text class="label" x="420.0" y="224.0">as-bought face down on two inner parallels</text>
+  <line class="leader" x1="416.0" y1="220.0" x2="200.0" y2="177.6"/>
   <circle class="leader-dot" cx="200.0" cy="177.6" r="2.5"/>
-  <text class="label" x="440.0" y="270.0">the 1-1/2 in parallels</text>
-  <line class="leader" x1="436.0" y1="266.0" x2="218.4" y2="253.8"/>
-  <circle class="leader-dot" cx="218.4" cy="253.8" r="2.5"/>
-  <text class="label" x="440.0" y="310.0">vise jaws</text>
-  <line class="leader" x1="436.0" y1="306.0" x2="239.4" y2="160.2"/>
-  <circle class="leader-dot" cx="239.4" cy="160.2" r="2.5"/>
-  <text class="label" x="16.0" y="406.0">Section across the jaws. Gripped on the mating and back faces; end L to the left.</text>
+  <text class="label" x="420.0" y="262.0">three 1.5 in risers; the 1/8 in vise rod on</text>
+  <text class="label" x="420.0" y="278.0">the outer one, the moving jaw on it</text>
+  <line class="leader" x1="416.0" y1="258.0" x2="224.1" y2="253.8"/>
+  <circle class="leader-dot" cx="224.1" cy="253.8" r="2.5"/>
+  <line class="leader" x1="416.0" y1="258.0" x2="163.15" y2="253.8"/>
+  <circle class="leader-dot" cx="163.15" cy="253.8" r="2.5"/>
+  <line class="leader" x1="416.0" y1="258.0" x2="167.15" y2="171.25"/>
+  <circle class="leader-dot" cx="167.15" cy="171.25" r="2.5"/>
+  <text class="label" x="420.0" y="314.0">vise jaws</text>
+  <line class="leader" x1="416.0" y1="310.0" x2="245.5" y2="160.2"/>
+  <circle class="leader-dot" cx="245.5" cy="160.2" r="2.5"/>
+  <text class="label" x="16.0" y="406.0">Section across the jaws. Machined BACK on fixed jaw, vise rod on raw sawn face; end L to the left.</text>
 </svg>

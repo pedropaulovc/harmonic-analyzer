@@ -100,11 +100,11 @@ def test_context_accepts_the_plan_and_numbers_the_tools(context) -> None:
     }
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
     assert not any(name.endswith("-relief") for name, _ops in RECIPE.PROGRAMS)
-    # The thumb hole is tapped where ms-stop-block-09-thumb drilled it.
+    # The thumb hole is tapped where ms-stop-block-10-thumb drilled it.
     drilled = next(
         kwargs["centres"]
         for program, check, kwargs in context["expect"]
-        if program == "ms-stop-block-09-thumb@1" and check == "holes"
+        if program == "ms-stop-block-10-thumb@1" and check == "holes"
     )
     assert drilled == [context["manual"]["tap_thumb"]["at"]]
     for stop in context["manual"].values():
@@ -130,6 +130,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
     ("key", "value", "detail"),
     [
         ("end_trim_mm", 6.0, "end_trim_mm"),
+        ("bar_after_skim_mm", 32.0, "bar_after_skim_mm"),
+        ("vise_rod_dia_mm", 6.35, "vise_rod_dia_mm"),
         ("thickness_min_mm", 13.0, "thickness_min_mm"),
         ("rebate_centre_x_mm", 4.5, "rebate_centre_x_mm"),
         ("rebate_back_height_mm", 2.0, "rebate_back_height_mm"),
@@ -218,3 +220,43 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(context, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) -> None:
+    """Every rod-clamped setup puts a machined face against the fixed jaw."""
+    by_title = {s["title"]: s for s in PLAN["setups"]}
+    titles = [s["title"] for s in PLAN["setups"]]
+    assert titles.index("Back face skim") < titles.index("Locating edge skim")
+    assert titles.index("Locating edge skim") < titles.index("Mating face to the depth")
+    assert titles.index("Mating face to the depth") < titles.index("Top face to the height")
+    assert titles.index("Top face to the height") < titles.index("Locating end skim")
+    assert titles.index("Locating end skim") < titles.index("Rebate")
+
+    for title, prog, moving_face in (
+        ("Locating edge skim", "ms-stop-block-02-edge", "sawn"),
+        ("Mating face to the depth", "ms-stop-block-03-mating", "as_bought"),
+        ("Rebate", "ms-stop-block-06-rebate", "as_bought"),
+    ):
+        hold = by_title[title]["vise_hold"]
+        assert hold["fixed_jaw_face"] == "machined", title
+        assert hold["moving_jaw_face"] == moving_face, title
+        assert hold["moving_jaw_contact"] == "rod", title
+        boxes = next(
+            kwargs["boxes"]
+            for p, check, kwargs in context["expect"]
+            if p == prog and check == "keep_out"
+        )
+        assert any(box["name"] == "vise rod" for box in boxes), prog
+
+    # Locating end skim squares TOP to the fixed jaw's top before Rebate grips end L.
+    end_skim = by_title["Locating end skim"]
+    assert end_skim["vise_hold"]["fixed_jaw_face"] == "machined"
+    assert end_skim["vise_hold"]["moving_jaw_face"] == "machined"
+    assert end_skim["vise_hold"]["moving_jaw_contact"] == "flat"
+    assert any(op.get("tool") == "square" for op in end_skim["operations"])
+
+    # Every rod setup diagram draws the vise rod with class="part-rest".
+    diagrams = _process_plans.plan_path(STEM).parent / "diagrams"
+    for svg_name in ("edge.svg", "mating.svg", "rebate.svg"):
+        text = (diagrams / svg_name).read_text(encoding="utf-8")
+        assert 'class="part-rest"' in text, svg_name

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The 1/2 in end mill Ø12.7 (milling_cuts "far end") = 50.8 px, on ms-stop-block-07-far-end's second pass, Y −5.850 (over the block), its end on the last level, Z 21.336 (the length); at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. Its first pass, Y −12.196, runs over the moving jaw 1.79 mm above its top at this level. The far roof corner is chamfered lying, in Setup 9 (chamfer-far.svg). -->
+  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The 1/2 in end mill Ø12.7 (milling_cuts "far end") = 50.8 px, on ms-stop-block-08-far-end's second pass, Y −5.850 (over the block), its end on the last level, Z 21.3360 (the length); at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. Its first pass, Y −12.196, runs over the moving jaw 1.79 mm above its top at this level. The far roof corner is chamfered lying, in Setup 10 (chamfer-far.svg). -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="16" y="22">Setup 8 (ms-stop-block-07-far-end): face the far end to the length</text>
+  <text class="title" x="16" y="22">Setup 9 (ms-stop-block-08-far-end): face the far end to the length</text>
   <rect class="fixture-vise" x="101.6" y="330.0" width="156.8" height="22.0"/>
   <rect class="clamp" x="125.6" y="150.2" width="30.0" height="179.8"/>
   <rect class="clamp" x="204.4" y="150.2" width="30.0" height="179.8"/>
@@ -38,7 +38,7 @@
   <rect class="part-removed" x="595.1" y="100.0" width="38.0" height="92.8"/>
   <line class="active-face" x1="570.0" y1="100.0" x2="570.0" y2="234.1"/>
   <text class="label" x="564.0" y="254.1">TOP face (X0); its roof corner</text>
-  <text class="label" x="564.0" y="270.1">is chamfered in Setup 9</text>
+  <text class="label" x="564.0" y="270.1">is chamfered in Setup 10</text>
   <text class="label" x="639.7" y="114.0">MATING</text>
   <text class="label" x="639.7" y="228.1">BACK</text>
   <text class="label" x="16.0" y="406.0">Section across the jaws; the top face to the left (X0). Check the length at the file's end, still clamped.</text>

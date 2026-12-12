@@ -37,8 +37,8 @@
   <text class="label" x="440" y="209.85">its last level, Z{{process.depth_target_mm:in.4dot}}</text>
   <line class="leader" x1="438" y1="189.85" x2="301.75" y2="237.47"/>
   <circle class="leader-dot" cx="301.75" cy="237.47" r="2"/>
-  <text class="label" x="440" y="239.85">F down, turned over about its length:</text>
-  <text class="label" x="440" y="255.85">U now at the fixed jaw, LEFT end left.</text>
+  <text class="label" x="440" y="239.85">F down, gripped flat on parallel U and top:</text>
+  <text class="label" x="440" y="255.85">U at the fixed jaw, marked LEFT end back left.</text>
   <text class="label" x="440" y="271.85">Mic F to R: {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}}.</text>
   <!-- From the front, 1 px/mm: the vise (jaw and body schematic), the rail on its parallels, at the LEFT end the 3900-0070 machinist's jack (3/4 in body, schematic) on a 1-2-3 block lying flat (1 in high), at the right end the 3900-0266 jack screw (1/2 in body, schematic) on a 1-2-3 block on its 1 x 3 face (2 in high), .55 in (14 px) in. -->
   <rect class="fixture-table" x="440" y="638" width="315.59" height="8"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- Left: to scale at 11 px/mm (the .56 height = 156.5 px); right: 6 px/mm (the bar's 1-1/4 = 190.5 px). The 1/8 in end mill Ø3.175 (slot_cutter_dia_mm) = 34.9 px left, 19.1 px right, at X 4.051 (rebate_centre_x_mm), its end on the slot's last level, Z −8.509; at least .60 in out of the collet (small_mill_projection_min_mm): drawn short, broken off. Its square cutting corner leaves the R.003 MAX roof-to-back corner directly (owner ruling 2026-11-26, #3739 Option A). -->
+  <!-- Left: to scale at 11 px/mm (the .56 height = 156.5 px); right: 6 px/mm (bar_after_skim_mm = 31.242 mm = 187.5 px). The 1/8 in end mill Ø3.175 (slot_cutter_dia_mm) = 34.9 px left, 19.1 px right, at X 4.051 (rebate_centre_x_mm), its end on the slot's last level, Z −8.5090; at least .60 in out of the collet (small_mill_projection_min_mm): drawn short, broken off. Its square cutting corner leaves the R.003 MAX roof-to-back corner directly (owner ruling 2026-11-26, #3739 Option A). -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="16" y="22">Setup 6 (ms-stop-block-05-rebate): mill the rebate</text>
+  <text class="title" x="16" y="22">Setup 7 (ms-stop-block-06-rebate): mill the rebate</text>
   <rect class="fixture-support" x="44.0" y="254.1" width="168.5" height="20.0"/>
   <rect class="part-kept" x="50.0" y="120.0" width="156.5" height="134.1"/>
   <rect class="part-removed" x="75.1" y="120.0" width="38.0" height="92.8"/>
@@ -32,22 +32,22 @@
   <circle class="leader-dot" cx="175.2" cy="254.1" r="2.5"/>
   <rect class="clamp" x="450.0" y="70.0" width="125.3" height="18.0"/>
   <text class="label-on-clamp" x="512.7" y="83.0" text-anchor="middle">fixed jaw</text>
-  <rect class="part-kept" x="470.0" y="88.0" width="85.3" height="190.5"/>
-  <rect class="part-waste" x="470.0" y="88.0" width="85.3" height="31.2"/>
-  <rect class="part-waste" x="470.0" y="247.3" width="85.3" height="31.2"/>
-  <rect class="part-removed" x="483.7" y="97.1" width="20.7" height="172.2"/>
-  <line class="arrow" x1="494.1" y1="260.5" x2="494.1" y2="106.0"/>
-  <circle class="cutter" cx="494.3" cy="183.0" r="9.5"/>
-  <rect class="part-rest" x="450.0" y="278.5" width="125.3" height="19.05"/>
-  <line class="leader" x1="583.0" y1="288.0" x2="560.0" y2="288.0"/>
-  <rect class="clamp" x="450.0" y="297.55" width="125.3" height="18.0"/>
-  <text class="label-on-clamp" x="512.7" y="310.55" text-anchor="middle">moving jaw</text>
-  <text class="label" x="585.3" y="292.0">1/8 in vise rod on a third</text>
-  <text class="label" x="585.3" y="308.0">riser, the moving jaw on it</text>
-  <text class="label" x="585.3" y="102.0">end L (waste)</text>
-  <text class="label" x="585.3" y="272.5">bar's other end (waste)</text>
-  <text class="label" x="585.3" y="183.2">rebate stops short</text>
-  <text class="label" x="585.3" y="199.2">of both waste ends</text>
-  <text class="label" x="450.0" y="337.5">Plan, looking down; the jaws and the rod cut short</text>
-  <text class="label" x="16.0" y="406.0">Check the rebate when ms-stop-block-05-rebate ends, still clamped.</text>
+  <rect class="part-kept" x="470.0" y="88.0" width="85.3" height="187.5"/>
+  <rect class="part-waste" x="470.0" y="88.0" width="85.3" height="29.7"/>
+  <rect class="part-waste" x="470.0" y="245.8" width="85.3" height="29.7"/>
+  <rect class="part-removed" x="483.7" y="97.1" width="20.7" height="169.2"/>
+  <line class="arrow" x1="494.1" y1="257.5" x2="494.1" y2="106.0"/>
+  <circle class="cutter" cx="494.3" cy="181.7" r="9.5"/>
+  <rect class="part-rest" x="450.0" y="275.5" width="125.3" height="19.05"/>
+  <line class="leader" x1="583.0" y1="285.0" x2="560.0" y2="285.0"/>
+  <rect class="clamp" x="450.0" y="294.55" width="125.3" height="18.0"/>
+  <text class="label-on-clamp" x="512.7" y="307.55" text-anchor="middle">moving jaw</text>
+  <text class="label" x="585.3" y="289.0">1/8 in vise rod on a third</text>
+  <text class="label" x="585.3" y="305.0">riser, the moving jaw on it</text>
+  <text class="label" x="585.3" y="102.0">skimmed end L (waste)</text>
+  <text class="label" x="585.3" y="269.5">raw far end (waste)</text>
+  <text class="label" x="585.3" y="181.7">rebate stops short</text>
+  <text class="label" x="585.3" y="197.7">of both waste ends</text>
+  <text class="label" x="450.0" y="334.5">Plan, looking down; the jaws and the rod cut short</text>
+  <text class="label" x="16.0" y="406.0">Check the rebate when ms-stop-block-06-rebate ends, still clamped.</text>
 </svg>

@@ -648,6 +648,6 @@ inspection = "Every tick and numeral black to its edges, the face bright with no
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Slide fit in the MHA-MS-02 stop block's rebate is checked on that block's traveler (Setups 11 and 15). If the block is already made, try it now: slide the stick through its rebate end to end by hand. Then wrap the stick in clean paper and tag it MHA-MS-01. It goes to the measuring-stick assembly."
-inspection = "If tried: it slides the full length without binding.\nStop: It binds here: first the block's rebate, washed and gauged as MHA-MS-02's Setup 15 does. Rebate in its drawing, or the stick back tagged STICK TIGHT, REBATE GAUGED: break its burr as Op 250, check it flat as Op 260, try again; still tight: scrap it and make another from Setup 1."
+instruction = "Slide fit in the MHA-MS-02 stop block's rebate is checked on that block's traveler (Setups 12 and 16). If the block is already made, try it now: slide the stick through its rebate end to end by hand. Then wrap the stick in clean paper and tag it MHA-MS-01. It goes to the measuring-stick assembly."
+inspection = "If tried: it slides the full length without binding.\nStop: It binds here: first the block's rebate, washed and gauged as MHA-MS-02's Setup 16 does. Rebate in its drawing, or the stick back tagged STICK TIGHT, REBATE GAUGED: break its burr as Op 250, check it flat as Op 260, try again; still tight: scrap it and make another from Setup 1."
 gauge_checks = "other"
