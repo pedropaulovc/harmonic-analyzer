@@ -499,11 +499,11 @@ cite = ["OnlineMetals part 12728, 1 x 2 in 1018 cold finish rectangle bar, read 
 [stock.1018-flat-1-1-4x2]
 form = "flat_bar"
 material = "1018 cold-finish carbon steel"
-note = "To order: OnlineMetals part 9902, 1-1/4 x 2 in 1018 cold finish rectangle bar, one 48 in length, $147.88 (read live 2026-12-11; lengths cut to +/-1/8 in). Allocation, 1/8 saw kerf each: dechatter test blocks, A 6.25 in (#4076, then turned over for #4074), B 6.25 in (#4077), C and D 8.5 in (#4075), E 6.25 in (#3052, 1/4 in cutter); about 11.6 in spare for extra mounts. No part is made from it. Not owned."
+note = "To order: OnlineMetals part 9902, 1-1/4 x 2 in 1018 cold finish rectangle bar, one 37 in custom cut (cut +1/8/-0 in; custom cuts are non-returnable). Landed to 98109, 2026-12-12: item $117.22 + UPS Ground $21.73 + WA tax $14.66 = $153.61, the cheapest length that holds the five blocks. Allocation: dechatter test blocks A 6.25 in (#4076, then turned over for #4074), B 6.25 in (#4077), C and D 8.5 in (#4075), E 6.25 in (#3052, 1/4 in cutter); with four 1/8 in kerfs 36.25 in, about 0.75 in spare. Fresh-stock mounts beyond the simulated floor need another bar: two 24 in standard lengths ($198.35 landed) leave about 11 in spare. No part is made from it. Not owned."
 section_mm = [50.8, 31.75]
-length_mm = 1219.2
+length_mm = 939.8
 status = "to_order"
-cite = ["https://www.onlinemetals.com/en/buy/carbon-steel/1-25-x-2-carbon-steel-rectangle-bar-1018-cold-finish/pid/9902 read live 2026-12-11: 1-1/4 x 2 in 1018 cold finish rectangle bar, 12 in $40.87, 24 in $77.22, 36 in $114.05, 48 in $147.88, 72 in $179.60", "Owner (Pedro) 2026-12-12, relayed by Main: approved buying the bar for the dechatter test blocks"]
+cite = ["https://www.onlinemetals.com/en/buy/carbon-steel/1-25-x-2-carbon-steel-rectangle-bar-1018-cold-finish/pid/9902 read live 2026-12-11: 1-1/4 x 2 in 1018 cold finish rectangle bar, 12 in $40.87, 24 in $77.22, 36 in $114.05, 48 in $147.88, 72 in $179.60", "Landed prices to 98109, 2026-12-12 (relayed by Main; UPS Ground from OnlineMetals LA, WA tax 10.55%): 36 in $149.41 (too short), custom cut 37 in $153.61, 2 x 24 in $198.35, 48 in $224.47 (length surcharge, $55.17 ground)", "Owner (Pedro) 2026-12-12, relayed by Main: approved buying the bar for the dechatter test blocks, at the cost-optimal length"]
 
 # The pen hanger's spoil plate (owner ruling 2026-12-07 on the overlooked-
 # support escalation, option B: a spoil plate at least 7 in long; the stock
