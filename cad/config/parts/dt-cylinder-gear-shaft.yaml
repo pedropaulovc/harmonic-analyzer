@@ -1,18 +1,16 @@
 dt-cylinder-gear-shaft:
   number: MHA-DT-13
-  material: SAE 1018 CF or 1045 ground bar
-  # Explicit alternatives (drawing-guidelines.md rule 2): the note "3/8 IN
-  # GROUND STOCK OK." invites ground bar, which the single-grade field forbade
-  # (r1 machinist review). 1045 ground (turned-ground-polished) bar is unhardened
-  # shafting: the domes are turned and the set-screw spots drilled after
-  # assembly. Kept to one line of the title block's MATERIAL cell (~30
-  # characters; a longer entry wrapped onto the DRAWN PER line, r2 review).
-  material_specification: SAE 1018 CF or 1045 ground bar
+  material: AISI 12L14 ground steel bar
+  # Owner ruling 2026-11-24 & 2026-12-11 A2 (#3561): 12L14 precision-ground
+  # round on all five ground shafts including MHA-DT-13. Kept to one line of
+  # the title block's MATERIAL cell (~30 characters; a longer entry wrapped
+  # onto the DRAWN PER line, r2 review).
+  material_specification: AISI 12L14 ground steel bar
   finish: oiled
   quantity: 1
   tolerance_class: machined_block
   fit_class: shaft_in_bushing
-  process: "machined (steel)"
+  process: "cut from Ø3/8 in precision-ground bar (12L14 steel), O.D. as supplied; domes and set-screw spots made at assembly"
   drawing_unit: in
   machinist_exceptions:
     - id: "RV-01"

@@ -85,7 +85,7 @@ quantity = 2
 # recommended): drilled F, .257 at the title block's DRILLED HOLES row, with
 # the other bores on the two 1/4 in shafts; it reverses tool audit Q7's
 # .2560 reamer and its Class ZZ pins (tools.zz-pins-2560-2570). Acceptance:
-# a 1/4 in ground-bar offcut (stock 1018-ground-round-1-4, the MHA-CH-04
+# a 1/4 in ground-bar offcut (stock 12l14-ground-round-1-4, the MHA-CH-04
 # shaft's bar) slides through the bore by hand.
 # The bar (stock.1018-square-3-4) and the blank the programs are posted for:
 # sawn about 1.35. At least 1.32: the seat skim (.020) and the 1.267 height

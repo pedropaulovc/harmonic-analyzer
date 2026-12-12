@@ -96,6 +96,7 @@ name = "Anchorlube"
 [cutting_fluids.steel]
 materials = [
   "lathe-1018-cold-finished",
+  "lathe-12l14",
   "rocker-1018-cold-finished",
   "mill-12l14",
   "4140-ht-28-32-hrc",

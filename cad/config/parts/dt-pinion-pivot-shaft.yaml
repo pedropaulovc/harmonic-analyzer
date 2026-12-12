@@ -1,13 +1,14 @@
 dt-pinion-pivot-shaft:
   title: Pinion Pivot Shaft
   number: MHA-DT-19
-  material: AISI 1018 cold-finished steel shafting
-  material_specification: AISI 1018 cold-finished steel shafting
+  # Owner ruling 2026-11-24 & 2026-12-11 A2 (#3561): 12L14 precision-ground round.
+  material: AISI 12L14 ground steel rod
+  material_specification: AISI 12L14 ground steel rod
   finish: oiled
   quantity: 1
   tolerance_class: machined_block
   fit_class: shaft_in_bushing
-  process: "machined (steel)"
+  process: "cut from Ø1/4 in precision-ground rod (12L14 steel), O.D. as supplied; both ends faced to length and crowned on the lathe"
   drawing_unit: in
   machinist_exceptions:
     - id: "RV-01"

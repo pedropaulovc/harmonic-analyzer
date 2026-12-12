@@ -134,8 +134,8 @@ flute_length_mm = 2.0
 maker_chip_load_mm_per_tooth = { steel_1018 = 0.0127 }
 maker_chip_load_source = "Kodiak Cutting Tools, Micro End Mills - Carbide, uncoated (KodiakCuttingToolsMicroEndMillSpeedsandFeeds.pdf, read 2026-11-30): Low alloy steels 10XX, .030-.045 in diameter, .0005 in/tooth"
 # Not bought (tool audit 2026-11-23, setting-mandrel-375): an offcut of the
-# 3/8 precision-ground bar ordered for MHA-DT-13 (stock-to-order.toml
-# stock.1018-or-1045-ground-round-3-8, +.0000/-.0008), ordered one mandrel
+# 3/8 precision-ground 12L14 bar ordered for MHA-DT-13 (stock-to-order.toml
+# stock.12l14-ground-round-3-8, +.0000/-.0008), ordered one mandrel
 # length longer. Same band as the MHA-DT-13 shaft that pushes it out (MHA-DT-00
 # steps 8A-9T: "3/8 GROUND SETTING MANDREL"), so the push is between two
 # pieces of one bar.
@@ -349,8 +349,8 @@ description = "1018 cold-finish carbon steel, flat bar, 1/4 x 2-1/2 in"
 description = "1018 cold-finish carbon steel, flat bar, 1 x 1-1/4 in"
 [stock.1018-flat-5-16x1-12in]
 description = "1018 cold-finish carbon steel, flat bar, 5/16 x 1 in, 12 in length"
-[stock.1018-or-1045-ground-round-3-8]
-description = "SAE 1018 or 1045 steel, precision ground, round bar, 3/8 in"
+[stock.12l14-ground-round-3-8]
+description = "12L14 free-machining carbon steel, precision ground, round bar, 3/8 in"
 [stock.1018-round-1]
 description = "1018 cold-finish carbon steel, round bar, 1 in"
 [stock.1018-round-3-and-7-8]
