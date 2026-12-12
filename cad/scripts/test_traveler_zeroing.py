@@ -175,7 +175,7 @@ def findings(texts: list[tuple[str, str]], keep_hand_z: dict[str, str], plan: bo
 # A side touch leaves the ball beside the work, below its top: a rapid
 # across must come after a raise (Codjiflo #3879 r8). The touch may close
 # the op before (the next op's first rapid is then the move away).
-SIDE_TOUCH = re.compile(r"G10 L20 P1 [XY]|\btoward [+−-][XY]\b|\bfrom [+−-][XY]\b|\b[XY]0 (?:on|\()|\bX0 Y0\b|\b[XY]0 and [XY]0\b")
+SIDE_TOUCH = re.compile(r"G10 L20 P1 [XY]|\bZero tab (?:XY|[XY])\b|\btoward [+−-][XY]\b|\bfrom [+−-][XY]\b|\b[XY]0 (?:on|\()|\bX0 Y0\b|\b[XY]0 and [XY]0\b")
 RAPID_XY = re.compile(r"MDI (?:`G0[^`]*[XY]|the table's `G0`)")
 RAISE = re.compile(r"\braise\b|\bZ up\b|\bup clear\b|\bprobe out\b|\bclear of the (?:work|shank)\b|\bmachine top\b|\bback the probe off\b|\brun [a-z]+(?:-[a-z0-9]+)+", re.IGNORECASE)
 # A Reading a size step (a midway zero, a face's place, a middle) ends with
