@@ -49,8 +49,10 @@ import farm_build  # noqa: E402
 WORKFLOW_FILE = "offline-cam.yml"
 JOB = "cam"
 PREFLIGHT_STEP = "CAM cache preflight"
-# "farm selection (N): a, b; ..." (cam_ci.py preflight).
-SELECTION = re.compile(r"farm selection \((\d+)\): ([^;]*)")
+# "farm selection (N): a, b; ..." (cam_ci.py preflight). Require the trailing
+# `;` so an annotation cut inside the N-th label does not match with a
+# truncated label (#4274).
+SELECTION = re.compile(r"farm selection \((\d+)\): ([^;]*);")
 TAG = "cam-watch"
 # Terminal entry states: nothing more to do for that head.
 DONE = frozenset({"ok", "other-failure", "skipped", "farm-failed", "rerun", "superseded"})
@@ -218,43 +220,81 @@ class Watcher:
         self.advance()
         self.discover(heads)
 
+    def _settle_cancel(
+        self, key: str, entry: dict, *, why: str, terminal: str, terminal_why: str | None = None
+    ) -> None:
+        """Cancel a watcher-owned farm run and transition to ``terminal`` once
+        settled; hold in ``cancelling`` while remote leaves or snapshots remain."""
+        if not self.options.dry_run:
+            done = _farm("cancel", entry["farm_run"], "--why", why, check=False)
+            # 0: settled; 2: no such run record, nothing left to settle.
+            if done.returncode not in (0, 2):
+                _log(f"{key}: cancel of {entry['farm_run']} did not settle "
+                     f"(exit {done.returncode}), retrying: {done.stderr.strip()}")
+                if entry["state"] != "cancelling" or entry.get("cancel_target") != terminal:
+                    fields: dict[str, object] = {"state": "cancelling", "cancel_target": terminal}
+                    if terminal_why is not None:
+                        fields["why"] = terminal_why
+                    self.set(key, **fields)
+                return
+        fields = {"state": terminal}
+        if terminal_why is not None:
+            fields["why"] = terminal_why
+        self.set(key, **fields)
+
     def cancel_superseded(self, heads: dict[int, str]) -> None:
         """Our runs whose PR moved on, closed or turned draft: cancel them. A
         cancel that did not settle (exit 1) leaves the entry ``cancelling``:
-        still counted against --max-active, ignored by :meth:`advance`, and
-        retried every poll until it settles."""
+        still counted against --max-active, ignored by :meth:`advance` unless
+        its target is ``farm-failed``, and retried every poll until it settles."""
         for key, entry in list(self.state.items()):
             number, _, sha = key.partition("@")
             if entry["state"] in DONE:
                 continue
-            if entry["state"] != "cancelling" and heads.get(int(number)) == sha:
-                continue
-            ours = entry.get("owner") == TAG and entry["state"] in ("launched", "cancelling")
-            if ours and not self.options.dry_run:
-                done = _farm(
-                    "cancel", entry["farm_run"], "--why",
-                    f"superseded: PR #{number} head is {heads.get(int(number), 'closed')}",
-                    check=False,
-                )
-                # 0: settled; 2: no such run record, nothing left to settle.
-                if done.returncode not in (0, 2):
-                    _log(f"{key}: cancel of {entry['farm_run']} did not settle "
-                         f"(exit {done.returncode}), retrying: {done.stderr.strip()}")
-                    if entry["state"] != "cancelling":
-                        self.set(key, state="cancelling")
+            head_matches = heads.get(int(number)) == sha
+            if head_matches:
+                # Still current head: only retry cancels that were started as
+                # superseded; farm-failed cancels are retried in advance().
+                if entry["state"] != "cancelling":
                     continue
+                if entry.get("cancel_target", "superseded") != "superseded":
+                    continue
+            ours = entry.get("owner") == TAG and entry["state"] in ("launched", "cancelling")
+            if ours:
+                self._settle_cancel(
+                    key,
+                    entry,
+                    why=f"superseded: PR #{number} head is {heads.get(int(number), 'closed')}",
+                    terminal="superseded",
+                )
+                continue
             self.set(key, state="superseded")
 
     def advance(self) -> None:
         """Farm runs in flight, then the CI re-run once one succeeded."""
         repo = self.options.repo
         for key, entry in list(self.state.items()):
+            if (
+                entry["state"] == "cancelling"
+                and entry.get("cancel_target") == "farm-failed"
+            ):
+                why = entry.get("why", "farm run failed")
+                self._settle_cancel(
+                    key, entry, why=why, terminal="farm-failed", terminal_why=why
+                )
+                continue
             if entry["state"] == "launched":
                 farm = farm_state(entry["farm_run"])
                 if farm == "succeeded":
                     self.set(key, state="built")
                 elif farm != "running":
-                    self.set(key, state="farm-failed", why=f"farm run {farm}")
+                    why = f"farm run {farm}"
+                    if entry.get("owner") == TAG:
+                        self._settle_cancel(
+                            key, entry, why=why, terminal="farm-failed", terminal_why=why
+                        )
+                        continue
+                    self.set(key, state="farm-failed", why=why)
             if self.state[key]["state"] != "built":
                 continue
             ci = _gh("api", f"repos/{repo}/actions/runs/{entry['ci_run']}")

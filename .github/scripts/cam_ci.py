@@ -279,8 +279,12 @@ def probe(control, stems: list[str]) -> dict:
     after it). ``rebuild`` is the farm selection that publishes all of them:
     the missing leaves no other missing leaf feeds (a bundle builds its part
     on the way)."""
+    if not stems:
+        return {"leaves": [], "missing": [], "rebuild": []}
     closure = _closure(control, stems)
     leaves = {task.name: task for task in closure if _keyed(task)}
+    if not leaves:
+        return {"leaves": [], "missing": [], "rebuild": []}
     producer = {target: task for task in closure for target in task.targets}
     upstream: dict[str, set[str]] = {}
     for name, task in leaves.items():
@@ -337,7 +341,13 @@ def preflight(options: argparse.Namespace) -> int:
         # Before the probe restores anything: a bundle's key read after its
         # part is restored folds the part's token, which the base's cannot.
         stems, why = _scope(control, Path(options.base))
-    result = probe(control, stems)
+    # Empty scope: skip probe() so no Azure backend client is initialized for
+    # zero leaves (#4274).
+    result = (
+        probe(control, stems)
+        if stems
+        else {"leaves": [], "missing": [], "rebuild": []}
+    )
     elapsed = time.monotonic() - started
     if options.json:
         Path(options.json).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

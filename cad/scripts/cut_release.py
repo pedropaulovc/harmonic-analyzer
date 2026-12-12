@@ -1501,8 +1501,12 @@ def _start_release_log(version: str) -> tuple[Path, Any]:
     saved_out, saved_err = sys.stdout, sys.stderr
     sys.stdout = _Tee(saved_out, fh)
     sys.stderr = _Tee(saved_err, fh)
+    # Mirror DEBUG/INFO progress records filtered out by the default warning
+    # console verbosity into fh so the shipped release log is never empty (#721).
+    previous_capture = _telemetry.set_log_capture(fh)
 
     def restore() -> None:
+        _telemetry.set_log_capture(previous_capture)
         sys.stdout, sys.stderr = saved_out, saved_err
         fh.flush()
         fh.close()

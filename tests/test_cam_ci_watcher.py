@@ -62,6 +62,74 @@ def test_a_selection_cut_by_the_annotation_cap_builds_nothing():
     assert watcher.selection(notes) is None
 
 
+def test_a_selection_cut_inside_the_nth_label_without_semicolon_builds_nothing():
+    # #4274 (#4250 P3): count matches, but the trailing `;` is missing because
+    # GitHub truncated inside the N-th label.
+    notes = [{"title": watcher.PREFLIGHT_STEP,
+              "message": "farm selection (2): package:features:a, package:feat"}]
+    assert watcher.selection(notes) is None
+
+
+def test_a_failed_watcher_run_is_cancelled_before_marking_farm_failed(monkeypatch, tmp_path):
+    # #4274 (#4250 P2): a watcher-owned run that ends in launcher-died (or any
+    # state other than succeeded/running) must be cancelled so remote leaves
+    # settle and the snapshot cleans up; unsettled cancels hold in cancelling.
+    entry = {"state": "launched", "owner": watcher.TAG, "farm_run": "r1", "ci_run": 5}
+    watch = _watcher(monkeypatch, tmp_path, {"7@c1": dict(entry)})
+    calls = []
+    cancel_rc = [1]
+
+    def farm(*args, **kw):
+        calls.append(args[0])
+        if args[0] == "status":
+            return _Done(0, stdout='{"state": "launcher-died"}')
+        if args[0] == "cancel":
+            return _Done(cancel_rc[0], stderr="leaves still running" if cancel_rc[0] else "")
+        raise AssertionError(args)
+
+    monkeypatch.setattr(watcher, "_farm", farm)
+    monkeypatch.setattr(watcher, "open_heads", lambda repo: {7: "c1"})
+    monkeypatch.setattr(watcher.Watcher, "discover", lambda self, heads: None)
+
+    watch.tick()
+    assert watch.state["7@c1"]["state"] == "cancelling"
+    assert watch.state["7@c1"]["cancel_target"] == "farm-failed"
+    assert watch.active() == 1
+    assert calls == ["status", "cancel"]
+
+    # Still unsettled on next tick: retries cancel directly (no status poll,
+    # not misclassified as superseded while PR head is unchanged).
+    watch.tick()
+    assert watch.state["7@c1"]["state"] == "cancelling"
+    assert watch.active() == 1
+    assert calls == ["status", "cancel", "cancel"]
+
+    # Once cancel settles, transitions to farm-failed and frees the slot.
+    cancel_rc[0] = 0
+    watch.tick()
+    assert watch.state["7@c1"]["state"] == "farm-failed"
+    assert watch.state["7@c1"]["why"] == "farm run launcher-died"
+    assert watch.active() == 0
+    assert calls == ["status", "cancel", "cancel", "cancel"]
+
+
+def test_an_adopted_failed_run_is_marked_farm_failed_without_cancelling(monkeypatch, tmp_path):
+    entry = {"state": "launched", "owner": "adopted", "farm_run": "r1", "ci_run": 5}
+    watch = _watcher(monkeypatch, tmp_path, {"7@c1": dict(entry)})
+    calls = []
+
+    def farm(*args, **kw):
+        calls.append(args[0])
+        if args[0] == "status":
+            return _Done(0, stdout='{"state": "launcher-died"}')
+        raise AssertionError(args)
+
+    monkeypatch.setattr(watcher, "_farm", farm)
+    watch.advance()
+    assert watch.state["7@c1"]["state"] == "farm-failed"
+    assert calls == ["status"]
+
+
 def test_a_cancel_that_did_not_settle_is_not_advanced_to_farm_failed(monkeypatch, tmp_path):
     entry = {"state": "launched", "owner": watcher.TAG, "farm_run": "r1", "ci_run": 5}
     watch = _watcher(monkeypatch, tmp_path, {"7@c1": dict(entry)})

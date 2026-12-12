@@ -133,6 +133,9 @@ _hard_exit: Callable[[int], None] = os._exit
 # exit (its abort record flushes first) before exiting from the block's thread
 # instead: a flush that hangs must not park the gate forever.
 _FIRED_EXIT_GRACE_S = 10.0
+# Upper bound on best-effort ``_telemetry.shutdown()`` inside ``_abort()``: a
+# wedged OTLP exporter must not block a fatal watchdog or deadline hard exit (#1774).
+_ABORT_FLUSH_TIMEOUT_S = 5.0
 
 
 class _Deadline(enum.Enum):
@@ -143,6 +146,17 @@ class _Deadline(enum.Enum):
     ARMED = "armed"
     FIRED = "fired"
     DISARMED = "disarmed"
+
+
+class _ExitOrigin(enum.Enum):
+    """Where a hard exit originated, read by conftest's test-session exit guard (#3182)."""
+
+    DEADLINE_MAIN_ACTIVE = "deadline_main_active"
+    DEADLINE_OTHER = "deadline_other"
+    WATCHDOG = "watchdog"
+
+
+_exit_origin = threading.local()
 
 
 def _disabled() -> bool:
@@ -180,7 +194,35 @@ def deadline(
 
     lock = threading.Lock()
     state = _Deadline.ARMED
+    owner_thread = threading.current_thread()
+    in_block = True
+    exit_claimed = False
     exited = threading.Event()
+    stop_failsafe = threading.Event()
+
+    def _exit_once() -> None:
+        nonlocal exit_claimed
+        with lock:
+            if exit_claimed:
+                return
+            exit_claimed = True
+            origin_kind = (
+                _ExitOrigin.DEADLINE_MAIN_ACTIVE
+                if owner_thread is threading.main_thread() and in_block
+                else _ExitOrigin.DEADLINE_OTHER
+            )
+        _exit_origin.kind = origin_kind
+        _exit_origin.watchdog = None
+        try:
+            _hard_exit(code)
+        finally:
+            _exit_origin.kind = None
+            _exit_origin.watchdog = None
+            exited.set()
+
+    def _failsafe() -> None:
+        if not stop_failsafe.wait(_FIRED_EXIT_GRACE_S):
+            _exit_once()
 
     def _expire() -> None:
         nonlocal state
@@ -188,13 +230,18 @@ def deadline(
             if state is not _Deadline.ARMED:
                 return
             state = _Deadline.FIRED
+        # Secondary hard-exit timer independent of both _abort() completion and
+        # return from the guarded call (#1774).
+        threading.Thread(
+            target=_failsafe,
+            name=f"com-deadline-failsafe-{reason}",
+            daemon=True,
+        ).start()
         try:
             _abort(reason, message, code, deadline_s=seconds, **fields)
         finally:
-            try:
-                _hard_exit(code)
-            finally:
-                exited.set()
+            stop_failsafe.set()
+            _exit_once()
 
     timer = threading.Timer(seconds, _expire)
     timer.daemon = True
@@ -203,17 +250,25 @@ def deadline(
     try:
         yield
     finally:
-        timer.cancel()
         with lock:
+            in_block = False
             if state is _Deadline.ARMED:
                 state = _Deadline.DISARMED
+        timer.cancel()
         if state is _Deadline.FIRED:
             # The timer's exit normally ends the process inside this wait. If
             # its abort record stalls, exit from here instead. Only a stubbed
             # exit (the offline gate) gets past both, and even then the caller
-            # must not carry on as if the gate had passed.
-            if not exited.wait(_FIRED_EXIT_GRACE_S):
-                _hard_exit(code)
+            # must not carry on as if the gate had passed. Catch any late
+            # KeyboardInterrupt emitted by conftest._refuse_watchdog_exit in
+            # the window between _exit_once() releasing lock and setting
+            # in_block = False so it never escapes finally (#3182).
+            try:
+                if not exited.wait(_FIRED_EXIT_GRACE_S):
+                    _exit_once()
+            except KeyboardInterrupt:
+                if not exited.wait(_FIRED_EXIT_GRACE_S):
+                    _exit_once()
             raise SystemExit(code)
 
 
@@ -362,6 +417,25 @@ def _poisoned_crash_pids() -> set[int]:
     return set()
 
 
+def _flush_telemetry() -> None:
+    """Run ``_telemetry.shutdown()`` best-effort within ``_ABORT_FLUSH_TIMEOUT_S``.
+
+    A stalled OTLP exporter during shutdown must not keep a fatal watchdog or
+    deadline exit from terminating the process (#1774).
+    """
+    def _run() -> None:
+        with contextlib.suppress(Exception):
+            _telemetry.shutdown()
+
+    flush = threading.Thread(
+        target=_run,
+        name="watchdog-telemetry-flush",
+        daemon=True,
+    )
+    flush.start()
+    flush.join(_ABORT_FLUSH_TIMEOUT_S)
+
+
 def _abort(reason: str, message: str, code: int, **fields: object) -> None:
     """Record a fatal watchdog signal on BOTH telemetry channels, then flush.
 
@@ -388,7 +462,7 @@ def _abort(reason: str, message: str, code: int, **fields: object) -> None:
             sp.set_status(
                 _telemetry.Status(_telemetry.StatusCode.ERROR, f"{reason}: {message}")
             )
-    _telemetry.shutdown()
+    _flush_telemetry()
 
 # --------------------------------------------------------------------------- #
 # SolidWorks-health probes — delegated to the lifecycle library. Each is        #
@@ -574,6 +648,7 @@ class Watchdog:
         self._exit = exit_fn if exit_fn is not None else lambda code: _hard_exit(code)
         self._clock = clock
         self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
         self._last_hung_warn = -float("inf")
         self._hung_since: float | None = None
         # A dialog already up when we start is a leftover from a PREVIOUS crash;
@@ -701,14 +776,21 @@ class Watchdog:
         return None
 
     def _loop(self) -> None:
-        while not self._stop.wait(self.poll_interval):
-            with contextlib.suppress(Exception):
-                self.tick()
+        _exit_origin.kind = _ExitOrigin.WATCHDOG
+        _exit_origin.watchdog = self
+        try:
+            while not self._stop.wait(self.poll_interval):
+                with contextlib.suppress(Exception):
+                    self.tick()
+        finally:
+            _exit_origin.kind = None
+            _exit_origin.watchdog = None
 
     def start(self) -> None:
-        threading.Thread(
+        self._thread = threading.Thread(
             target=self._loop, name="com-watchdog", daemon=True
-        ).start()
+        )
+        self._thread.start()
 
     def stop(self) -> None:
         self._stop.set()

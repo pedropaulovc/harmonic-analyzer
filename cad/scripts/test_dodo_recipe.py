@@ -4591,6 +4591,65 @@ def test_feature_cache_and_status_share_the_parsed_yaml_key(tmp_path, monkeypatc
     assert f"MISS {changed[:12]}  {label}" in messages
 
 
+def test_cache_status_flags_missing_execution_tokens_as_provisional(tmp_path, monkeypatch):
+    """#935: keys computed over unmaterialized .execution token deps are marked
+    PROVISIONAL(missing <path>) and counted in the summary."""
+    dodo = _load_dodo()
+    src = tmp_path / "draw_probe.py"
+    src.write_text("X = 1\n", encoding="utf-8")
+    missing_token = tmp_path / ".probe-part.execution"
+    present_token = tmp_path / ".ready-part.execution"
+    present_token.write_text("done\n", encoding="utf-8")
+
+    rows = [
+        ("drawing:probe_part", [str(src), str(missing_token)]),
+        ("drawing:ready_part", [str(src), str(present_token)]),
+    ]
+    messages: list[str] = []
+    monkeypatch.setattr(dodo, "_cache_rows", lambda: rows)
+    monkeypatch.setattr(dodo._cache, "probe", lambda _key: False)
+    monkeypatch.setattr(dodo._cache, "last_stored_key", lambda _label: None)
+    for level in ("info", "warn", "success", "debug"):
+        monkeypatch.setattr(dodo._telemetry, level, messages.append)
+
+    dodo._cache_status([])
+
+    probe_lines = [m for m in messages if "drawing:probe_part" in m]
+    assert len(probe_lines) == 1
+    assert "PROVISIONAL(missing " in probe_lines[0]
+    assert ".probe-part.execution)" in probe_lines[0]
+
+    ready_lines = [m for m in messages if "drawing:ready_part" in m]
+    assert len(ready_lines) == 1
+    assert "PROVISIONAL" not in ready_lines[0]
+
+    assert "[cache_status] 0 hit / 2 miss / 0 unknown / 1 provisional" in messages
+
+
+def test_every_pytest_check_task_records_test_shard_in_uptodate(monkeypatch):
+    """#4274 (#4261 P3): conftest.py applies HARMONIC_TEST_SHARD to every pytest
+    session, so every pytest-backed check:* gate must record test_shard in its
+    single config_changed() uptodate entry."""
+    from doit.tools import config_changed
+
+    dodo = _load_dodo()
+    monkeypatch.delenv("HARMONIC_TEST_SHARD", raising=False)
+    unsharded = {name: dodo._check_task(name) for name in ("graph", "recipe", "math")}
+    monkeypatch.setenv("HARMONIC_TEST_SHARD", "1/2")
+    sharded = {name: dodo._check_task(name) for name in ("graph", "recipe", "math")}
+
+    for name in ("graph", "recipe"):
+        u_cfg = [u for u in unsharded[name]["uptodate"] if isinstance(u, config_changed)]
+        s_cfg = [u for u in sharded[name]["uptodate"] if isinstance(u, config_changed)]
+        assert len(u_cfg) == 1 and len(s_cfg) == 1
+        assert u_cfg[0].config["test_shard"] == ""
+        assert s_cfg[0].config["test_shard"] == "1/2"
+        assert u_cfg[0]._calc_digest() != s_cfg[0]._calc_digest()
+
+    assert not [u for u in unsharded["math"]["uptodate"] if isinstance(u, config_changed)]
+    assert not [u for u in sharded["math"]["uptodate"] if isinstance(u, config_changed)]
+
+
 @pytest.fixture
 def synthetic_prechips_task(tmp_path, monkeypatch):
     import _process_plans

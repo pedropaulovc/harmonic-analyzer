@@ -374,9 +374,27 @@ def _refuse_watchdog_exit(code):
     _refused.append(message)
     if threading.current_thread() is threading.main_thread():
         raise WatchdogExitBlocked(message)
-    # A watchdog thread fired, so the main thread may be stuck in the very call
-    # the exit exists to abandon: interrupt it rather than hang the session.
-    _thread.interrupt_main()
+    watchdog = sys.modules.get("_watchdog")
+    origin = getattr(watchdog, "_exit_origin", None)
+    origin_kind = getattr(origin, "kind", None)
+    origin_enum = getattr(watchdog, "_ExitOrigin", None)
+    if origin_enum is not None and origin_kind is origin_enum.WATCHDOG:
+        # Stop the firing watchdog so its loop does not re-refuse every poll,
+        # and do not interrupt the main thread (#3182).
+        dog = getattr(origin, "watchdog", None)
+        if dog is not None:
+            dog.stop()
+        raise WatchdogExitBlocked(message)
+    if origin_enum is not None and origin_kind is origin_enum.DEADLINE_MAIN_ACTIVE:
+        # Interrupt main only when the deadline's guarded block is actually
+        # running on the main thread (#3182).
+        _thread.interrupt_main()
+        return
+    if origin_enum is not None and origin_kind is origin_enum.DEADLINE_OTHER:
+        # Worker-thread block or FIRED/leave race: record without interrupting
+        # the pytest main thread (#3182).
+        return
+    raise WatchdogExitBlocked(message)
 
 
 def _install_watchdog_exit_guard():
