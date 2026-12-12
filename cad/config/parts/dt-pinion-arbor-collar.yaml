@@ -6,6 +6,7 @@ dt-pinion-arbor-collar:
   # acceptable cold-finished low-carbon families (the MHA-DT-15 precedent).
   material: "Low-carbon steel: 1018, 1020 or 12L14"
   material_specification: low-carbon cold-finished steel bar, ASTM A108 (1018, 1020 or 12L14)
+  material_title: 1018, 1020 or 12L14 CF steel, A108
   finish: bright machined; protect with ISO VG 32 machine-oil film
   quantity: 1
   tolerance_class: machined_block

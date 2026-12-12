@@ -7,6 +7,7 @@ dt-cone-tip-gear-tl-form-cutter:
   number: MHA-DT-37-TL-01
   material: O1 TOOL STEEL DRILL ROD, 1/8 IN
   material_specification: AISI O1 oil-hardening tool steel drill rod, 1/8 in, ASTM A681
+  material_title: AISI O1 tool steel drill rod, A681
   finish: tip hardened and tempered, file-hard, at most .15 back from the tip; shank soft
   quantity: 1
   tolerance_class: machined_block

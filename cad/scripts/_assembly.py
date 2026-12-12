@@ -45,6 +45,9 @@ from _simplified_names import (
 from _visibility import assert_reference_geometry_hidden, blank_reference_geometry
 
 
+ASSEMBLY_TITLE_MATERIAL = "SEE COMPONENT DRAWINGS"
+
+
 def assembly_title_properties(assembly_name: str) -> dict[str, str]:
     """Return title-block properties for an assembly document.
 
@@ -59,21 +62,22 @@ def assembly_title_properties(assembly_name: str) -> dict[str, str]:
         "Revision": _config.release_revision(),
         "Generator": f"harmonic-analyzer @ {_git_sha()}",
         "COPYRIGHT_YEAR": _git_commit_year(),
+        "Material Title": ASSEMBLY_TITLE_MATERIAL,
         **title_block_properties(unit=contract.drawing_unit),
     }
 
 
 @_telemetry.traced("assembly.ensure_revision")
 def _ensure_assembly_identity(adapter: Any, asm_name: str, model: Any = None) -> bool:
-    """Restamp stale release Revision and frozen per-assembly Number."""
+    """Restamp stale release Revision, frozen Number, and Material Title."""
     target = adapter.currentModel if model is None else model
     expected = _config.release_revision()
     current = str(
         adapter._attempt(lambda: target.GetCustomInfoValue("", "Revision"), default="")
         or ""
     )
-    revision_changed = current != expected
-    if revision_changed:
+    changed = current != expected
+    if changed:
         apply_custom_properties(adapter, {"Revision": expected}, model=target)
         _telemetry.event(
             "assembly.revision_restamped",
@@ -87,11 +91,24 @@ def _ensure_assembly_identity(adapter: Any, asm_name: str, model: Any = None) ->
         adapter._attempt(lambda: target.GetCustomInfoValue("", "Number"), default="")
         or ""
     )
-    if current_number == number:
-        return revision_changed
-    apply_custom_properties(adapter, {"Number": number}, model=target)
-    log(f"assembly Number {current_number!r} -> {number!r}")
-    return True
+    if current_number != number:
+        apply_custom_properties(adapter, {"Number": number}, model=target)
+        log(f"assembly Number {current_number!r} -> {number!r}")
+        changed = True
+
+    current_material = str(
+        adapter._attempt(
+            lambda: target.GetCustomInfoValue("", "Material Title"), default=""
+        )
+        or ""
+    )
+    if current_material != ASSEMBLY_TITLE_MATERIAL:
+        apply_custom_properties(
+            adapter, {"Material Title": ASSEMBLY_TITLE_MATERIAL}, model=target
+        )
+        log(f"assembly Material Title {current_material!r} -> {ASSEMBLY_TITLE_MATERIAL!r}")
+        changed = True
+    return changed
 
 
 @_telemetry.traced("assembly.ensure_title")

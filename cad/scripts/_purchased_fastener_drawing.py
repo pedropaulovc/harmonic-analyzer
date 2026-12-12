@@ -73,6 +73,7 @@ _PROPERTIES = (
     "Revision",
     "Title",
     "Material",
+    "Material Title",
     "Stock Name",
     "Supplier",
     "Supplier SKUs",
@@ -1183,21 +1184,20 @@ def _purchased_title_block(
     adapter: Any,
     draw: Any,
     *,
-    material: str,
     finish: str,
-    material_property: str = "Material",
 ) -> list[tuple[Any, str, str]]:
-    """Retarget this drawing's material/finish cells, never the saved template."""
+    """Retarget this drawing's finish cell, never the saved template.
+
+    The MATERIAL cell is finalize_drawing's, as on every drawing
+    (``_drawing_common.bind_title_material``).
+    """
     apply_custom_properties(adapter, {"Finish": finish}, model=draw)
     ddoc = _early_bound(draw, "IDrawingDoc")
     sheet_view = ddoc.GetFirstView()
     if sheet_view is None:
         raise RuntimeError("purchased drawing template has no sheet view")
     sheet_view = _early_bound(sheet_view, "IView")
-    replacements = {
-        property_link("Material"): (property_link(material_property), material),
-        property_link("Finish"): ('$PRP:"Finish"', finish),
-    }
+    replacements = {property_link("Finish"): ('$PRP:"Finish"', finish)}
     matched = {token: 0 for token in replacements}
     notes = []
     for annotation in sheet_view.GetAnnotations() or ():
@@ -1220,7 +1220,7 @@ def _purchased_title_block(
         if resolved_text == raw:
             continue
         # Preserve the existing note, annotation formatting and all surrounding
-        # label text; only these exact property-link tokens change ownership.
+        # label text; only this exact property-link token changes ownership.
         if linked_text != raw:
             note.PropertyLinkedText = linked_text
         if note.PropertyLinkedText != linked_text:
@@ -1228,8 +1228,7 @@ def _purchased_title_block(
         notes.append((note, linked_text, resolved_text))
     if any(count != 1 for count in matched.values()):
         raise RuntimeError(
-            "purchased template must contain exactly one Material "
-            f"and one Finish property link: {matched!r}"
+            f"purchased template must contain exactly one Finish property link: {matched!r}"
         )
     return notes
 
@@ -1684,7 +1683,6 @@ def build_purchased_spring_drawing(
             properties=properties,
             finish=properties["Finish"],
             item=item,
-            material_property="Material Specification",
             notes=properties["Manufacturing Notes"],
             spring=True,
             supplier_dimensions=supplier_dimensions,
@@ -1732,7 +1730,6 @@ def _build_reference_sheet(
     properties: dict[str, str],
     finish: str,
     item: str,
-    material_property: str = "Material",
     notes: str = "",
     cut_to_suit: bool = False,
     general_text: str | None = None,
@@ -1794,13 +1791,7 @@ def _build_reference_sheet(
         unit=unit,
         **({"checkpoint": source_checkpoint} if source_checkpoint is not None else {}),
     )
-    title_block_notes = _purchased_title_block(
-        adapter,
-        draw,
-        material=properties[material_property],
-        finish=finish,
-        material_property=material_property,
-    )
+    title_block_notes = _purchased_title_block(adapter, draw, finish=finish)
     # The registry title still names the drawing document and PDF; only the
     # sheet's PART cell moved to the slug.
     title = (

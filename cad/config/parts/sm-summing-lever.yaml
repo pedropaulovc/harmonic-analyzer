@@ -13,6 +13,7 @@ sm-summing-lever:
   # test bar C to 1.01-2.00 in sections.
   material: "BODY: GRAY IRON A48 CL 40C; INSERTS: 4140 HT"
   material_specification: "BODY: GRAY IRON, ASTM A48 CLASS 40C; 2X KNIFE INSERT: 4140 HT"
+  material_title: "Gray iron A48-40C; 4140 HT inserts"
   # The Finish cell holds two lines (~44 capitals each); machinist review of
   # farm run 20261118T064843854Z-76ae9b13e9cf: three lines overran the cell.
   # RAL 6005, the frame sheets' green (#2394, PR #3170): owner ruling

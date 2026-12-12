@@ -3,6 +3,7 @@ dt-pinion-cam:
   number: MHA-DT-23
   material: 1018, 1020 or 12L14 cold-finished steel
   material_specification: 1018, 1020 or 12L14 cold-finished steel
+  material_title: 1018, 1020 or 12L14 CF steel
   finish: bright machined; clean tapped hole, then protect with ISO VG 32 oil film
   quantity: 2
   tolerance_class: machined_block

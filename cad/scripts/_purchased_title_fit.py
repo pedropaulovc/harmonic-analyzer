@@ -11,6 +11,7 @@ import re
 from typing import Any, Callable
 
 from _com import _early_bound
+from _drawing_common import TITLE_MATERIAL_PROPERTY
 from _drawing_layout_audit import annotation_display
 from _drawing_notes import property_link
 from _drawing_types import DrawingSpec
@@ -32,7 +33,7 @@ _FORMAT_TOL = 1e-7
 # remains 2 mm even if the complete purchased specification cannot fit.
 _FIELDS = {
     property_link("SW-Title(Title)"): ("Name", 0.003),
-    property_link("Material Specification"): ("Material", 0.002),
+    property_link(TITLE_MATERIAL_PROPERTY): ("Material", 0.002),
     property_link("Number"): ("DWG. NO.", 0.003),
 }
 
@@ -133,7 +134,8 @@ def _fit_title_note(
     line_length = (
         None
         if source_property_expression(link) in (
-            property_link("Material Specification"), property_link("Material")
+            property_link(TITLE_MATERIAL_PROPERTY),
+            property_link("Material Specification"),
         )
         else limit[2] - anchor[0] - 0.0003
     )
@@ -230,14 +232,14 @@ def _fit_title_note(
 
 
 def fit_purchased_title_block(
-    adapter: Any, *, spec: DrawingSpec, material_property: str = "Material Specification"
+    adapter: Any, *, spec: DrawingSpec, material_property: str = TITLE_MATERIAL_PROPERTY
 ) -> Callable[[], None]:
     """Fit exact source fields; the builder declares its actual material link."""
-    if material_property not in ("Material Specification", "Material"):
+    if material_property not in (TITLE_MATERIAL_PROPERTY, "Material Specification"):
         raise ValueError(f"unsupported purchased material property {material_property!r}")
     fields = {
         property_link(material_property)
-        if expression == property_link("Material Specification")
+        if expression == property_link(TITLE_MATERIAL_PROPERTY)
         else expression: contract
         for expression, contract in _FIELDS.items()
     }

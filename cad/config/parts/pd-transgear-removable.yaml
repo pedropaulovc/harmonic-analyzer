@@ -4,6 +4,7 @@ pd-transgear-removable:
   description: "ANSI #25 CHAIN SPROCKET, T12/T18/T24; 1 EACH; McMASTER BLANKS REWORKED"
   material: Plain Carbon Steel
   material_specification: "bought steel ANSI #25 sprocket: McMaster 6793K4 (T12), 6793K11 (T18), 6793K17 (T24); supplier states no steel grade"
+  material_title: "Carbon steel (ANSI #25 sprocket)"
   finish: "as supplied, unplated; supplier states no coating"
   quantity: 1
   tolerance_class: machined_block

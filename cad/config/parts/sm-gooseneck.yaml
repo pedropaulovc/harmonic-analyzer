@@ -5,6 +5,7 @@ sm-gooseneck:
   # is its own part (MHA-SM-05), bonded at MHA-SM-00; the reference machine has
   # no leg sleeve, so MHA-FR-02's hub is bored to the tube; no plating.
   material_specification: "4130-N seamless steel tube, 1/2 in OD x 0.065 in wall (OnlineMetals 7322)"
+  material_title: 4130-N seamless steel tube
   finish: polished bare; oil or wax
   quantity: 1
   tolerance_class: machined_block

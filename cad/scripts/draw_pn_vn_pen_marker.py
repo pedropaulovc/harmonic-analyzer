@@ -220,11 +220,7 @@ def build(adapter: Any) -> dict[str, str]:
         unit=part_drawing_unit(PART_STEM),
     )
     title_block_notes = _purchased_title_block(
-        adapter,
-        draw,
-        material=properties["Material Specification"],
-        finish=properties["Finish"],
-        material_property="Material Specification",
+        adapter, draw, finish=properties["Finish"]
     )
     title = f"{properties['Title']} — Purchased Part Reference Drawing"
     stamp_drawing_summary(

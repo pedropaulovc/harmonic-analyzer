@@ -12,6 +12,7 @@ pd-feed-rack:
   # Commercial rack; no published pitch-accuracy grade, inventory or certification claim.
   material: Brass
   material_specification: "SDP/SI A 1B12-Y324 brass rack stock, 32DP PA20, 48 in, 3/16 in square"
+  material_title: Brass gear rack stock (32DP PA20)
   finish: "rack as purchased"
   quantity: 1
   tolerance_class: machined_block

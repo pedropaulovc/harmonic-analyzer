@@ -5,6 +5,7 @@ Separate module so edits affect only recipes that use this scope.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import math
 from typing import Any
 
@@ -54,6 +55,27 @@ def part_drawing_unit(part_name: str) -> DrawingUnit:
     return drawing_unit(f"parts/{part_name}", row)
 
 
+# Maximum character budget for the title block's MATERIAL cell (owner ruling
+# 2026-11-20, #1080 option (i): short grade + standard form fitting on one row
+# inside the ~90 mm cell without wrapping; longest existing value is 38 chars).
+TITLE_MATERIAL_MAX_CHARS = 38
+
+
+def material_title_for_row(row: Mapping[str, Any]) -> str | None:
+    """Short title-block MATERIAL text for a part registry row.
+
+    Prefers explicit ``material_title`` when present; otherwise falls back to
+    ``material_specification`` (already short enough for the title block).
+    """
+    raw = row.get("material_title")
+    if raw is not None:
+        return str(raw)
+    raw = row.get("material_specification")
+    if raw is not None:
+        return str(raw)
+    return None
+
+
 def part_properties(part_name: str) -> dict[str, str]:
     """SolidWorks custom properties for ``part_name`` from the parts registry.
 
@@ -92,6 +114,9 @@ def part_properties(part_name: str) -> dict[str, str]:
     field_map = {
         "Number": "number",
         "Material": "material",
+        # Full procurement specification stays stamped for notes/exports/BOM;
+        # purchased fasteners also carry it from the registry (#1080).
+        "Material Specification": "material_specification",
         "Tolerance Class": "tolerance_class",
         "Fit Class": "fit_class",
         "Process": "process",
@@ -100,6 +125,11 @@ def part_properties(part_name: str) -> dict[str, str]:
     for prop, key in field_map.items():
         if key in reg and reg[key] is not None:
             props[prop] = str(reg[key])
+    # The title block's MATERIAL cell prints this short form, never the generic
+    # SolidWorks Material (_drawing_common.TITLE_MATERIAL_PROPERTY).
+    material_title = material_title_for_row(reg)
+    if material_title is not None:
+        props["Material Title"] = material_title
     return props
 
 

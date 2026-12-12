@@ -2,6 +2,7 @@ ch-pivot-shaft:
   number: MHA-CH-05
   material: Plain Carbon Steel
   material_specification: AISI 1018 steel, precision-ground rod, Ø1/4 in
+  material_title: AISI 1018 precision-ground steel rod
   finish: machined, oiled
   quantity: 1
   tolerance_class: machined_block

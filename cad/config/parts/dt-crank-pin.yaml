@@ -8,6 +8,7 @@ dt-crank-pin:
   supplier_skus: [98390A254]
   material: Plain Carbon Steel
   material_specification: 12L14 carbon steel, McMaster-Carr 98390A254 (No. 3 x 1-3/4 taper pin, ASME B18.8.2)
+  material_title: 12L14 carbon steel, ASME B18.8.2
   finish: as supplied; oiled
   quantity: 1
   tolerance_class: machined_block

@@ -4410,7 +4410,27 @@ def test_source_checkpoint_real_finalizer_boundaries_preserve_native_failure(
     draw.GetCurrentSheet = lambda: sheet
     draw.Sheet = lambda _name: sheet
     draw.ClearSelection2 = lambda _append: None
-    draw.EditRebuild3 = lambda: True
+    material_note = SimpleNamespace(
+        PropertyLinkedText='$PRPSHEET:"Material"',
+        text="",
+    )
+    material_note.GetText = lambda: material_note.text
+    material_annotation = SimpleNamespace(
+        GetType=lambda: 6,
+        GetSpecificAnnotation=lambda: material_note,
+    )
+    draw.GetFirstView = lambda: SimpleNamespace(GetAnnotations=lambda: [material_annotation])
+    for doc in (case.original, case.loaded, case.views[0].ReferencedDocument):
+        doc.GetCustomInfoValue = (
+            lambda _cfg, name: "Alloy steel" if name == "Material Title" else ""
+        )
+
+    def _rebuild():
+        if material_note.PropertyLinkedText == '$PRPSHEET:"Material Title"':
+            material_note.text = "Alloy steel"
+        return True
+
+    draw.EditRebuild3 = _rebuild
     draw.GetTitle = lambda: "observed.SLDDRW"
     outputs = common.DrawingOutputs(
         slddrw=tmp_path / "observed.SLDDRW",

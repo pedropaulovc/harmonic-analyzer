@@ -6,6 +6,7 @@ dt-cone-tip-end-screw:
   supplier_skus: [91794A559]
   material: 18-8 stainless steel
   material_specification: 18-8 stainless steel, McMaster-Carr 91794A559 (1/4-28 x 3/4 in slotted fillister head screw)
+  material_title: 18-8 stainless steel
   finish: as supplied (passivated)
   quantity: 1
   tolerance_class: machined_block

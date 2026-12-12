@@ -3,6 +3,7 @@ dt-pinion-cam-pin:
   number: MHA-DT-25
   material: AISI O1 drill rod, 5/32 in
   material_specification: AISI O1 drill rod, 5/32 in, precision ground, McMaster-Carr 8893K162
+  material_title: AISI O1 precision-ground drill rod
   finish: as-received drill rod; protect with ISO VG 32 machine-oil film
   quantity: 2
   tolerance_class: machined_block
