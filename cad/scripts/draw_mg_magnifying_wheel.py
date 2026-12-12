@@ -53,7 +53,6 @@ from _drawing_dimensions import (
     assert_imported_precision,
     offset_dimension_text,
     set_dimension_callouts,
-    set_reference_dimension,
     set_reference_dimensions,
 )
 from _drawing_edge_dimensions import add_edge_dimension, assert_dimension_measures
@@ -419,20 +418,20 @@ requirement(
             ((_RG, "GROOVE_R"), (_G, "UNIT"), "DRAWING_PRECISION"),
         ),
         "radius_nominal": (_spec.GROOVE_R, ((_RG, "GROOVE_R"),)),
-        # The groove's plane from the rim's back face (GrooveFaceOffset, .16;
-        # HubFrontZ prints as reference (.61) to avoid a closed axial loop).
+        # The groove's plane from the spigot's face (HubFrontZ, .61); the rim
+        # back face is then tied to the groove by GrooveFaceOffset (.16, #3538).
         "station": (
-            limits(_spec.GROOVE_FACE_OFFSET, _REQ_PLACES["GrooveFaceOffset"], unit=_UNIT),
-            ("GROOVE_FACE_OFFSET", (_G, "UNIT"), "DRAWING_PRECISION"),
+            limits(-HUB_FRONT_Z, _REQ_PLACES["HubFrontZ"], unit=_UNIT),
+            ((_G, "HUB_FRONT_Z"), (_G, "UNIT"), "DRAWING_PRECISION"),
         ),
-        "station_nominal": (_spec.GROOVE_FACE_OFFSET, ("GROOVE_FACE_OFFSET",)),
-        "station_from": ("rim_back_face", ("DRAWING_DIMENSIONS",)),
+        "station_nominal": (-HUB_FRONT_Z, ((_G, "HUB_FRONT_Z"),)),
+        "station_from": ("spigot_face", ("DRAWING_DIMENSIONS",)),
         "mate": (_spec.WIRE_NUMBER, ("WIRE_NUMBER", "DRAWING_NOTES")),
     },
     precision={
         "bottom_dia": _REQ_PLACES["GrooveBottomDia"],
         "radius": _REQ_PLACES["GrooveR"],
-        "station": _REQ_PLACES["GrooveFaceOffset"],
+        "station": _REQ_PLACES["HubFrontZ"],
     },
 )
 requirement(
@@ -2128,14 +2127,8 @@ def build(adapter: Any) -> dict[str, str]:
         DRAWING_PRECISION_BY_NAME,
     )
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
-    # The matched fits' Ø are reference diameters ("(Ø.499)", "(Ø.1885)");
-    # HubFrontZ is a linear reference ("(.61)", no Ø symbol).
-    _linear_refs = {"HubFrontZ"}
-    set_reference_dimensions(adapter, annotations, REFERENCE_DIMENSIONS - _linear_refs)
-    for annotation in annotations:
-        name = dimension_name(adapter, annotation)
-        if name in _linear_refs:
-            set_reference_dimension(adapter, annotation, label=name, diameter=False)
+    # The matched fits' Ø are reference nominals: "(Ø.499)", "(Ø.1885)".
+    set_reference_dimensions(adapter, annotations, REFERENCE_DIMENSIONS)
     set_dimension_callouts(adapter, annotations, CALLOUTS_ABOVE, location="above")
     offset_dimension_text(
         adapter,

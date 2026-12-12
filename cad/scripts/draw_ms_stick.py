@@ -594,13 +594,25 @@ def _sketch_view_circle(
         points.append(tuple(float(value) for value in projected.ArrayData))
     manager = _early_bound(draw.SketchManager, "ISketchManager")
     previous = bool(manager.AddToDB)
-    manager.AddToDB = False
+    manager.AddToDB = True
     try:
         circle = manager.CreateCircle(*points[0], *points[1])
     finally:
         manager.AddToDB = previous
     if circle is None:
         raise RuntimeError(f"failed to sketch {label} circle")
+    actual_centre, actual_radius = native_circle_geometry(circle, label=f"{label} circle")
+    asked_radius = math.dist(points[0], points[1])
+    if math.dist(actual_centre, points[0]) > 1e-7 or abs(actual_radius - asked_radius) > 1e-7:
+        raise RuntimeError(
+            f"{label}: authored circle drifted (centre {actual_centre} vs {points[0]}, "
+            f"radius {actual_radius} vs {asked_radius})"
+        )
+    selection = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    data = _early_bound(selection.CreateSelectData(), "ISelectData")
+    data.View = native
+    if _early_bound(circle, "ISketchSegment").Select4(False, data) is not True:
+        raise RuntimeError(f"{label}: cannot select authored circle")
     return circle
 
 

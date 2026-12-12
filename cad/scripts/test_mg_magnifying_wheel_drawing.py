@@ -75,16 +75,34 @@ def test_every_marked_dimension_has_model_places() -> None:
         for name, digits in names.items()
     }
     # The spigot and the bore are matched fits: a reference nominal, the
-    # acceptance on the callout. HubFrontZ prints as reference (.61) so
-    # GrooveFaceOffset (.16) and HubLength (.772) do not form a closed chain.
-    assert spec.REFERENCE_DIMENSIONS == {"SpigotDia", "BoreDiaDim", "HubFrontZ"}
-    hub_shift = max(abs(limit - geom.HUB_LEN) for limit in geom.HUB_LEN_LIMITS)
-    groove_shift = 0.01 * 25.4 + abs(0.16 * 25.4 - spec.GROOVE_FACE_OFFSET)
-    print_shift = hub_shift + groove_shift + abs(geom.HUB_BACK_Z - rim.RIM_AXIAL / 2.0)
+    # acceptance on the callout. HubFrontZ stays controlling (.61) as the sole
+    # axial link between hub/spigot and groove/rim/spokes.
+    assert spec.REFERENCE_DIMENSIONS == {"SpigotDia", "BoreDiaDim"}
+    hub_front_min = (0.61 - 0.01) * 25.4
+    groove_off_min = (0.16 - 0.01) * 25.4
+    rim_axial_max = (0.31 + 0.01) * 25.4
+    spoke_off_max = (0.08 + 0.01) * 25.4
+    spoke_axial_max = (0.16 + 0.01) * 25.4
+    rim_pen_shift = (
+        (-geom.HUB_FRONT_Z + spec.GROOVE_FACE_OFFSET - rim.RIM_AXIAL)
+        - (hub_front_min + groove_off_min - rim_axial_max)
+    )
+    spoke_pen_shift = (
+        (
+            -geom.HUB_FRONT_Z
+            + spec.GROOVE_FACE_OFFSET
+            - spec.SPOKE_FACE_OFFSET
+            - geom.SPOKE_AXIAL
+        )
+        - (hub_front_min + groove_off_min - spoke_off_max - spoke_axial_max)
+    )
     route_gaps = sh_vn_music_wire_lever_geom.run_gaps(
         sh_vn_music_wire_lever_geom.WIRE_START, sh_vn_music_wire_lever_geom.WIRE_END
     )
-    expected_gap = min(route_gaps["rim"], route_gaps["spokes"]) - print_shift
+    expected_gap = min(
+        route_gaps["rim"] - rim_pen_shift,
+        route_gaps["spokes"] - spoke_pen_shift,
+    )
     assert spec.LEVER_WIRE_WEB_GAP == pytest.approx(expected_gap, abs=1e-9)
     assert spec.LEVER_WIRE_WEB_GAP >= sh_vn_music_wire_lever_geom.CLEARANCE
 
