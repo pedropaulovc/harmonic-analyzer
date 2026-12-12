@@ -74,7 +74,7 @@
 # 3.630-3.660 (3.38 + .250 to 3.40 + .260), and that reading less half the
 # hub's miked Ø (square to the rod, away from the stubs) reads 3.38-3.40.
 #
-# The pin hole (Ø.064 MATCH-DRILL THRU AT ASSEMBLY ON MHA-DT-17) is drilled
+# The pin hole (#52, Ø.0635 MATCH-DRILL THRU AT ASSEMBLY ON MHA-DT-17) is drilled
 # at MHA-DT-00, not here.
 #
 # Zeroing: every zero is the 3D probe (standing page "Zeroing"); the

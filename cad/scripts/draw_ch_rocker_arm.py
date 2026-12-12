@@ -246,6 +246,10 @@ ROD_DATUM_C_XY = (
 )
 # Short leftward hole leader exits E without tracing the tapered material edge.
 ROD_CALLOUT_XY = (0.279, 0.115)
+# #2345: #47 (.0785) leaves .0002 min nominal clearance on MHA-SH-VN-58
+# (.0781-.0783); the pin itself is the acceptance check (rule 4). Kept in the
+# drawing module so ch_rocker_arm_notes (imported by part builds) stays unchanged.
+ROD_PIN_DROP_THRU = "PIN MUST DROP THRU"
 # Iso caption top-left, under the iso's right half, clear of HubLength and
 # strap thickness.
 ISO_CAPTION_XY = (0.325, 0.189)
@@ -4060,7 +4064,11 @@ def build(adapter: Any) -> dict[str, str]:
         edge=rod_hole_edge,
         callout_xy=ROD_CALLOUT_XY,
         label="rod-pin hole",
-        process=rocker_notes.ROD_PIN_MATE_CALLOUT + "\n" + drill_process(ROD_HOLE_SPEC) + "\n",
+        process=(
+            f"{rocker_notes.ROD_PIN_MATE_CALLOUT}\n"
+            f"{ROD_PIN_DROP_THRU}\n"
+            f"{drill_process(ROD_HOLE_SPEC)}\n"
+        ),
     )
     _require_rod_through_callout(rod_callout)
     set_hole_callout_precision(rod_callout, ROD_CALLOUT_PRECISION, label="rod-pin hole")

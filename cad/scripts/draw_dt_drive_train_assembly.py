@@ -1912,8 +1912,12 @@ BANK_STEPS = _note_text(
         "8K. IF 8H OR 8J RAN, RETURN TO STEP 8 WITH THAT GEAR.",
         "8L. SLIDE THE STACK OFF, GEAR 0 FIRST, EACH GEAR WITH ITS PAIR.",
         # Rubric sample round 9 (rule 22): the base set-up is two actions.
-        "8M. PUT BASE MHA-FR-01, NO CONE SET, ON THE MILL OUT OF THE FRAME.",
-        "8N. TRAM THE BASE PAD ON THE TABLE WITH ITS OVERHANG SUPPORTED.",
+        # #2377: DRO Y reaches ~8.74 in (past PM-30MV's 7.09 in / 180 mm Y
+        # reach), so sheet Y lies along mill table X (23 in travel) and sheet X
+        # (6.62 in reach) lies along table Y with the X datum face toward the
+        # column and the cantilevered base overhang supported.
+        "8M. PUT MHA-FR-01, NO CONE SET, ON THE MILL (SHEET Y ALONG TABLE X).",
+        "8N. TRAM THE BASE PAD, X DATUM TOWARD COLUMN, OVERHANG SUPPORTED.",
         "8P. STAND THE FRONT MHA-DT-02 ALONE ON THE MANDREL, ON THE BASE.",
         "8Q. EDGE-FIND BOTH MHA-FR-01 HOLE-TABLE DATUM FACES (SEE ITS PRINT).",
         f"{DRO_ZERO_STEP}. ZERO DRO X AND Y ON THE 8Q DATUM FACES.",
@@ -2066,12 +2070,17 @@ RIG_REWORDINGS: dict[str, tuple[tuple[str, str], ...]] = {
         # Rubric sample round 13 (rule 26): "the drum bond" was a private label.
         ("BEFORE THE DRUM BOND: ", f"BEFORE STEP {steps.step_number('drum-bonded')}: "),
         # Machinist review r20 of PR #2735 (rule 26): "pin station" was a coined
-        # label the sheet defined in a header line; the hole has a plain name.
-        ("TO THE PIN STATION; DRIVE ", "TO THE MHA-DT-22 COLLAR PIN HOLE.\nDRIVE "),
+        # label the sheet defined in a header line; #2378 match-drills the arbor
+        # through the collar's pre-drilled hole at the 1.50 station.
+        (
+            "TO THE PIN STATION; MATCH-DRILL 1/16 THRU MHA-DT-22 USING MHA-DT-33 AS GUIDE; DRIVE ",
+            "TO THE COLLAR PIN POSITION PER MHA-DT-22.\n"
+            "MATCH-DRILL 1/16 THRU MHA-DT-22 VIA MHA-DT-33; DRIVE ",
+        ),
         # Machinist review r8 of PR #2640 (rule 26): "crown end" was a private
         # label; the back end is plain.
         ("FROM ITS BACK CROWN END", "FROM ITS BACK END"),
-        ("THRU BOTH, BOTH ENDS SUB-FLUSH AND", "THRU BOTH: BOTH ENDS SUB-FLUSH,"),
+        ("THRU BOTH, BOTH ENDS SUB-FLUSH AND THEIR DEPTHS BELOW THE OD ", "THRU BOTH: ENDS SUB-FLUSH, "),
         # R5 machinist review (rule 22): the depth spread is its sheet 16 row.
         (
             f"WITHIN {COLLAR_PIN_DEPTH_SPREAD} OF EACH OTHER; THEN SLIDE ",

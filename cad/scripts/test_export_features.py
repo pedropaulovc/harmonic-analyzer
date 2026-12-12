@@ -598,7 +598,18 @@ def test_cone_native_tolerances_angularity_and_exact_datums() -> None:
     assert "angle_tol_deg" not in crank["requirements"]
     assert "position_dia" not in crank
     assert "height" not in crank["requirements"]
-    assert "unknown" in features["journal_bore"]["requirements"]
+    assert "unknown" not in features["journal_bore"]["requirements"]
+    assert "rim_break" in features["journal_bore"]["requirements"]
+    assert features["journal_bore"]["rim_break"] == pytest.approx(
+        [cone.JOURNAL_RIM_BREAK_MIN, cone.JOURNAL_RIM_BREAK_MAX], rel=0.0, abs=1e-12
+    )
+    assert features["body"]["corner_radius_max_design"] == pytest.approx(
+        0.040 * 25.4, rel=0.0, abs=1e-12
+    )
+    assert features["foot_seat"]["height"] == features["body"]["height"]
+    assert features["cone_boss_south_face"]["length"] == (
+        features["cone_boss_north_face"]["length"]
+    )
     # The inch sheet's DRILLED HOLES row: +.004/0 about the exact drill size.
     assert features["mount_west"]["dia"] == pytest.approx(
         [cone.ATTACHMENT_THRU_DIA, cone.ATTACHMENT_THRU_DIA + 0.004 * 25.4],

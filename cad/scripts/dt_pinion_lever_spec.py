@@ -25,6 +25,7 @@ from dt_pinion_lever_geometry import (
     OVERALL_FROM_B as OVERALL_FROM_B,
     OVERALL_FROM_B_PLACES as OVERALL_FROM_B_PLACES,
     PIN_HOLE_DIA as PIN_HOLE_DIA,
+    PIN_HOLE_DRILL as PIN_HOLE_DRILL,
     PIN_HOLE_FROM_MOUTH as PIN_HOLE_FROM_MOUTH,
     PIN_HOLE_Z as PIN_HOLE_Z,
     ROD_DIA as ROD_DIA,
@@ -108,7 +109,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BarrelProfile": {"HubOd": 2, "HubBore": 3},
     "RodProfile": {"RodTipY": 2, "RodDia": ROD_DIA_PLACES},
     "CapProfile": {"CapR": 2},
-    "PinHoleProfile": {"PinHoleDia": 3},
+    "PinHoleProfile": {"PinHoleDia": 4},
     "GripStationReference": {"GripFromB": GRIP_FROM_B_PLACES},
     "PinHoleStationReference": {"PinHoleFromB": 2},
     "BoreDepthReference": {"BoreDepthFromB": BORE_DEPTH_PLACES},
@@ -136,7 +137,7 @@ SURFACE_FINISHES = ()
 # takes the title block's ceiling.
 # The grip-parked pose and the drive and peen belong to
 # dt_pinion_lever_pin_spec.ASSEMBLY_STEP (LEVER PIN SET).
-PIN_HOLE_CALLOUT = f"MATCH-DRILL THRU AT ASSEMBLY ON {LIFT_ROD_NUMBER}"
+PIN_HOLE_CALLOUT = f"{PIN_HOLE_DRILL} MATCH-DRILL THRU AT ASSEMBLY ON {LIFT_ROD_NUMBER}"
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:1"
 # The hub bore's floor corner (owner audit 2026-11-29, inside-corner seats):
 # MHA-DT-17's front end bottoms on that floor and the rod lies anywhere in

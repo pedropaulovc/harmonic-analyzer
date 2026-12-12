@@ -1455,13 +1455,13 @@ def test_collar_pin_dimensions_stand_above_the_shaft_clear_of_the_front_ra() -> 
 
 def test_collar_pin_hole_callout_makes_the_pin_its_own_gauge() -> None:
     """R5 machinist review (blocker, rule 4) read '.0625 +.0025/.0000' as a
-    clearance fit on a 1/16 pin.  Fit audit F15 (the pin is the gauge):
-    the pin must drive, never enter by hand, so the callout says so and the
-    pin is the gauge (no gauge pin, no printed interference)."""
+    clearance fit on a 1/16 pin.  Fit audit F15 (the pin is the gauge) + #2378:
+    the arbor hole is match-drilled through MHA-DT-33 at assembly and the pin
+    must drive (no gauge pin, no printed interference)."""
     assert drawing.DIMENSION_CALLOUTS["PinHoleDia"].splitlines() == [
-        "1/16 DRILL THRU;",
-        "MHA-DT-VN-63 MUST DRIVE,",
-        "NOT ENTER BY HAND",
+        "1/16 MATCH-DRILL THRU",
+        "AT ASSEMBLY IN MHA-DT-33",
+        "MHA-DT-VN-63 MUST DRIVE",
     ]
     assert not hasattr(drawing, "PIN_HOLE_INTERFERENCE")
 

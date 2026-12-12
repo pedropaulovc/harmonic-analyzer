@@ -419,4 +419,6 @@ def test_lever_feature_bands_are_the_printed_ones() -> None:
     assert spring["dia"] == pytest.approx([_in(0.159), _in(0.163)], abs=1e-3)
     assert spring["location"] == pytest.approx([_in(6.887), _in(6.897)])
     assert (pin["drill"], spring["drill"]) == ("#47", "#21")
+    assert pin["mate"] == drawing.HOLE_MATES["bar-pin hole"]
+    assert "DROP THRU" in pin["mate"]
     assert spring["mate"] == drawing.HOLE_MATES["spring-eye hole"]

@@ -617,8 +617,8 @@ sizing = "other"
 instruction = "Break the edges the cuts left, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both mouths of the F bore and of the #47 with the deburring set's countersink, by hand, a light turn; the hub's two faced rims with the smooth file. No burr may stand on a hub end. The strap's top-arc chamfers came finished: leave them."
 
 [[setups.operations]]
-instruction = "Each arm: hub length across its two ends, micrometer, the anvils on the hub's rim beside the bore. The 1/4 in ground bar offcut through the bore by hand."
-inspection = "Hub length {{cad.hub_length_min_in:.3dot}}–{{cad.hub_length_max_in:.3dot}}; the offcut slides through the bore. Length over: rub second end (not end G) flat on the stone's 320 face and re-mic. Tight: hand-turn F drill through bore (never larger). Under or still out: scrap."
+instruction = "Each arm: hub length across its two ends, micrometer, the anvils on the hub's rim beside the bore. The 1/4 in ground bar offcut through the bore by hand, and a bought MHA-SH-VN-58 dowel pin dropped through the #47 hole."
+inspection = "Hub length {{cad.hub_length_min_in:.3dot}}–{{cad.hub_length_max_in:.3dot}}; the offcut slides through the bore; MHA-SH-VN-58 drops through the #47 hole under its own weight. Length over: rub second end (not end G) flat on the stone's 320 face and re-mic. Bore tight: hand-turn F drill through bore (never larger). #47 tight: scrape mouth burrs, then hand-turn #47 drill through and recheck (never larger). Under or still out: scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_length_band_mm}}" }]
 
 [[setups.operations]]
@@ -658,5 +658,5 @@ instruction = "Swab every surface including F bore and #47 hole with Oxpho-Blue 
 
 [[setups.operations]]
 instruction = "Seal with {{fluid.finish}}, leave a few minutes, wipe off excess."
-inspection = "Even blue-black all over, nothing wiping off; 1/4 in ground bar offcut still slides through bore by hand. Tight: blow bore clean; still tight, hand-turn F drill through, re-swab bare metal, seal and retry; still tight: scrap."
+inspection = "Even blue-black all over, nothing wiping off; 1/4 in ground bar offcut still slides through bore by hand and MHA-SH-VN-58 still drops through the #47 hole. Tight: blow hole clean; still tight, hand-turn the matching drill (F or #47, never larger) through, re-swab bare metal, seal and retry; still tight: scrap."
 gauge_checks = "other"

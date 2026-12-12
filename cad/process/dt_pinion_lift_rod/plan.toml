@@ -16,7 +16,7 @@
 # ball turner set to R.1875 (3/16) on a trial offcut. Then on the mill: the
 # rod lying along the vise jaws on one centred parallel, both flats in one
 # clamping (dt-pinion-lift-rod-01-flats, X0 on the crown's apex: the flats are stationed from
-# the crown's root), so they face the same way. The Ø.064 cross hole is
+# the crown's root), so they face the same way. The #52 (Ø.0635) cross hole is
 # match-drilled at assembly through the MHA-DT-16 hub (MHA-DT-00).
 #
 # NC (cam:dt_pinion_lift_rod, cad/process/dt_pinion_lift_rod/cam.py):

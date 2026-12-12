@@ -36,10 +36,12 @@ def test_required_drawing_paths_and_registry_row() -> None:
 
 
 def test_pin_fills_the_match_drilled_hole_and_spans_the_hub() -> None:
-    # #290 fit F15 / owner ruling A8 (#3514): the 1/16 drill rod (+/-.0005,
-    # McMaster 8893K115) slips into the .064 hole with .0010 min clearance.
+    # #290 fit F15 / owner ruling A8 (#3514) + #2379: the 1/16 drill rod
+    # (+/-.0005, McMaster 8893K115) slips into the #52 (.0635) hole with .0005
+    # min clearance.
     assert spec.PIN_DIA == 25.4 / 16.0
-    assert lever.PIN_HOLE_DIA == pytest.approx(0.064 * 25.4)
+    assert lever.PIN_HOLE_DRILL == "#52"
+    assert lever.PIN_HOLE_DIA == pytest.approx(0.0635 * 25.4)
     assert spec.PIN_DIA_BAND == pytest.approx((0.0005 * 25.4, -0.0005 * 25.4))
     assert spec.PIN_DIA + spec.PIN_DIA_BAND[0] < lever.PIN_HOLE_DIA
     # Codex P1 (#844): the SHORTEST printed pin still stands a peen allowance
@@ -114,5 +116,5 @@ def test_the_pin_sheet_has_no_notes_and_the_mates_carry_the_match_drill() -> Non
         dt_pinion_lever_spec.PIN_HOLE_CALLOUT,
         dt_pinion_lift_rod_spec.PIN_HOLE_CALLOUT,
     ):
-        assert callout.startswith("MATCH-DRILL THRU AT ASSEMBLY")
+        assert callout.startswith("#52 MATCH-DRILL THRU AT ASSEMBLY")
         assert "MHA-DT-30" not in callout

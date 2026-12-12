@@ -1135,7 +1135,7 @@ def test_lever_pin_step_states_existing_drill_size_and_slip_fit() -> None:
     # square to the rod while the pin hole is match-drilled.
     assert step.startswith(
         f"{pin.LEVER_PIN_SET_NAME}, GRIP PARKED, {pin.LEVER_NUMBER} HELD SQUARE TO "
-        f"{pin.LIFT_ROD_NUMBER} WITH A SQUARE: MATCH-DRILL #51 THRU"
+        f"{pin.LIFT_ROD_NUMBER} WITH A SQUARE: MATCH-DRILL #52 THRU"
     )
     assert f"{pin.LEVER_NUMBER}'S HUB AT ITS PRINTED STATION AND {pin.LIFT_ROD_NUMBER} TOGETHER" in step
     assert f"INSERT {pin.PIN_NUMBER}, A SLIDING FIT." in step
@@ -2758,3 +2758,17 @@ def test_the_builder_refuses_a_mislabelled_collar_pin(monkeypatch) -> None:
     assembly._require_collar_pin_in_collar_hole(None, "collar-pin", "collar")
     with pytest.raises(AssertionError):
         assembly._require_collar_pin_in_collar_hole(None, "strap-pin", "collar")
+
+
+def test_base_hole_mill_setup_states_table_orientation() -> None:
+    """#2377: DRO Y reaches ~8.74 in (> PM-30MV's 7.09 in Y travel), so 8M-8N
+    put sheet Y along table X with the X datum toward the column."""
+    assert "SHEET Y ALONG TABLE X" in drawing.BANK_STEPS
+    assert "X DATUM TOWARD COLUMN" in drawing.BANK_STEPS
+
+
+def test_arbor_collar_step_match_drills_the_arbor_through_the_collar() -> None:
+    """#2378: MHA-DT-22's collar pin hole is match-drilled at assembly using
+    MHA-DT-33 as guide instead of pre-drilling both parts to +/-.005."""
+    body = _rig_step_body("arbor-collar-pinned")
+    assert "MATCH-DRILL 1/16 THRU MHA-DT-22 VIA MHA-DT-33" in body

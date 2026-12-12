@@ -404,6 +404,13 @@ def test_tube_cross_holes_are_spotted_through_the_clearance_hole_not_drilled() -
     reassembled = steps.step_number("frame-reassembled")
     upper_checked = steps.step_number(steps.UPPER_HOLES_CHECKED_KEY)
     assert steps.step_number("upper-holes-drilled") < reassembled < upper_checked
+    # #2603: MHA-FR-00 names the MHA-HA-00 lift/defer hand-off so its step
+    # order does not contradict the master build order.
+    import ha_harmonic_analyzer_assembly_steps as ha_steps
+
+    assert ha_steps.step_ref("frame-built") in _step("frame-reassembled")
+    assert ha_steps.step_ref("drive-train-built") in _step("frame-reassembled")
+    assert ha_steps.step_ref("frame-built") in _step("support-seated")
     assert notes.TRANSFER_PUNCH_TEXT == "13/64"
     assert notes.TRANSFER_PUNCH_TEXT in _step(steps.LOWER_HOLES_MARKED_KEY)
     assert "DRILL" not in _step(steps.LOWER_HOLES_MARKED_KEY)

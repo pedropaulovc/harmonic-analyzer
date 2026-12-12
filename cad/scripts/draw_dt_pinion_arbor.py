@@ -59,7 +59,6 @@ from _gtol_planar import PlanarFace
 from _gtol_sphere import SphereFace
 from _printed_limits import limits
 from dt_pinion_arbor_pin_spec import (
-    PIN_HOLE_CALLOUT as _PIN_HOLE_CALLOUT,
     PIN_HOLE_DIA as _PIN_HOLE_DIA,
     PIN_HOLE_DIA_BAND as _PIN_HOLE_DIA_BAND,
     PIN_NUMBER as _PIN_NUMBER,
@@ -174,6 +173,14 @@ SHEET_NOTES = (
 )
 # Under the property-linked inside-corner note (top-left at y 0.060).
 NOTES_XY = (0.020, 0.052)
+
+# #2378: MHA-DT-22's 1/16 spring-pin hole is match-drilled at assembly through
+# MHA-DT-33's pre-drilled guide hole (MHA-DT-00 step 11A) instead of pre-drilling
+# both parts to +/-.005. Kept in the drawing module so dt_pinion_arbor_pin_spec
+# (imported by build_dt_pinion_arbor) stays unchanged.
+_PIN_HOLE_CALLOUT = (
+    f"1/16 MATCH-DRILL THRU\nAT ASSEMBLY IN {COLLAR_NUMBER}\n{_PIN_NUMBER} MUST DRIVE"
+)
 
 # Feature-export declarations in model frame (+Z turning axis, head toward -Z,
 # stations from head rear face z = HEAD_REAR_Z, cross holes along model Y).
@@ -491,9 +498,10 @@ requirement(
             ((_PINSPEC, "PIN_HOLE_DIA"), (_PINSPEC, "PIN_HOLE_DIA_BAND"), *_PRINT),
         ),
         "nominal_dia": (_PIN_HOLE_DIA, ((_PINSPEC, "PIN_HOLE_DIA"),)),
-        "thru": (True, ((_PINSPEC, "PIN_HOLE_CALLOUT"),)),
-        "process": ("drill", ((_PINSPEC, "PIN_HOLE_CALLOUT"),)),
-        "callout": (_PIN_HOLE_CALLOUT, ((_PINSPEC, "PIN_HOLE_CALLOUT"),)),
+        "thru": (True, ((_SELF, "_PIN_HOLE_CALLOUT"),)),
+        "process": ("drill", ((_SELF, "_PIN_HOLE_CALLOUT"),)),
+        "made_at": ("assembly", ((_SELF, "_PIN_HOLE_CALLOUT"),)),
+        "callout": (_PIN_HOLE_CALLOUT, ((_SELF, "_PIN_HOLE_CALLOUT"),)),
         "mates": (_PIN_NUMBER, ((_PINSPEC, "PIN_NUMBER"),)),
         "station": (
             _xx(PIN_STATION_FROM_HEAD_REAR, "PinStationFromHeadRear"),
