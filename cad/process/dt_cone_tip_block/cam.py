@@ -21,9 +21,12 @@ jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): a strip about .80 wide sawn off the end
 of the 1/2 x 2-1/4 in 1018 flat, the bar's 2-1/4 width the block's height.
-dt-cone-tip-block-01-depth (lying, gripped on the bar's edges) faces S to the depth off the
-cold-finished N; dt-cone-tip-block-02-east (on edge, gripped on N and S) skims E; dt-cone-tip-block-03-top (upright)
-skims the top; dt-cone-tip-block-04-seat (upright, turned over) faces the seat to the height,
+dt-cone-tip-block-01-top (upright, N on the fixed jaw, 3/16 in vise rod on a
+1-1/8 in parallel against raw S) skims the top square to N on both strips;
+dt-cone-tip-block-02-depth (lying N down, machined top on the fixed jaw, 1/8 in
+vise rod on raw seat) faces S to the depth parallel to N on both strips; dt-cone-tip-block-03-east (on edge, gripped
+flat on parallel N and S, machined top plumbed square to jaw tops) skims E;
+dt-cone-tip-block-04-seat (upright, turned over) faces the seat to the height,
 spots and drills the #43 foot hole from it, dt-cone-tip-block-05-foot-tap brings the tap guide over
 it. dt-cone-tip-block-06-west (on edge, E down) faces W to the width, spots and drills the #43
 pinch hole through both halves (the block's two sides of the slit), opens
@@ -38,11 +41,12 @@ stepped arbor: a light first pass, a stop to read the friction drive's
 marker lines, then the rest.
 
 Work frames (G54), each set in its setup:
-- dt-cone-tip-block-01-depth: X0 the strip's E-marked sawn face (left), Y0 the fixed jaw (the
-  bar edge toward the seat), Z0 the parallels' top (N).
-- dt-cone-tip-block-02-east: X0 the unmarked bar edge, the top to be (left; the seat edge to
-  the right), Y0 the fixed jaw (N), Z0 E skimmed.
-- dt-cone-tip-block-03-top: X0 W (left), Y0 the fixed jaw (N), Z0 the top skimmed.
+- dt-cone-tip-block-01-top: X0 the unmarked sawn face (W to be, left), Y0 the
+  fixed jaw (N), Z0 the top skimmed.
+- dt-cone-tip-block-02-depth: X0 the unmarked sawn face (W to be, left), Y0 the
+  fixed jaw (machined top), Z0 the parallels' top (N).
+- dt-cone-tip-block-03-east: X0 machined top (left; the raw seat edge to the
+  right), Y0 the fixed jaw (N), Z0 E skimmed.
 - dt-cone-tip-block-04-seat/dt-cone-tip-block-05-foot-tap: X0 E (left), Y0 the fixed jaw (N), Z0 the parallels' top (the
   top).
 - dt-cone-tip-block-06-west: X0 the seat (left), Y0 the fixed jaw (N), Z0 the parallels' top (E).
@@ -84,9 +88,9 @@ COMMENT = "MHA-DT-21 cone tip block"
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes. A literal: dodo.py reads it with ast.literal_eval.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("dt-cone-tip-block-01-depth", ("depth_face",)),
-    ("dt-cone-tip-block-02-east", ("east_face",)),
-    ("dt-cone-tip-block-03-top", ("top_face",)),
+    ("dt-cone-tip-block-01-top", ("top_face",)),
+    ("dt-cone-tip-block-02-depth", ("depth_face",)),
+    ("dt-cone-tip-block-03-east", ("east_face",)),
     ("dt-cone-tip-block-04-seat", (("seat_face",), ("foot_spot",), ("foot_drill",))),
     ("dt-cone-tip-block-05-foot-tap", ("tap_foot",)),
     (
@@ -590,6 +594,7 @@ def context(
     _agree(plan, "seat_raw_min_mm", bar_w_min - top_skim)
     _agree(plan, "seat_raw_max_mm", bar_w_max - top_skim)
     w_raw_max = strip_max - east_skim
+    s_raw_min = bar_w_min - top_skim
     s_raw_max = bar_w_max - top_skim
     cut_min = p["face_cut_min_mm"]
     for what, least in (
@@ -803,6 +808,19 @@ def context(
     _agree(plan, "east_grip_mm", east_grip)
     _agree(plan, "upright_grip_mm", upright_grip)
     t_par = p["parallel_thickness_mm"]
+    rod_dia = p["vise_rod_dia_mm"]
+    if not 0 < rod_dia < lying_grip:
+        raise ValueError("process.vise_rod_dia_mm must sit below the lying jaw tops")
+    upright_rod_dia = p["upright_vise_rod_dia_mm"]
+    upright_rod_riser = p["upright_rod_riser_height_mm"]
+    if not t_par < upright_rod_dia < 2 * t_par:
+        raise ValueError(
+            "process.upright_vise_rod_dia_mm must stand proud of the 1/8 in riser parallel while resting stably on its top ledge"
+        )
+    if not p["parallel_height_mm"] < upright_rod_riser + upright_rod_dia < jaw_h:
+        raise ValueError(
+            "process.upright_rod_riser_height_mm + upright_vise_rod_dia_mm must stay inside the upright grip below the jaw tops"
+        )
     # The tap stack's ceiling: spindle-to-table maximum less the tool-change
     # clearance, the vise bed, the tallest tapping setup (dt-cone-tip-block-04-seat/dt-cone-tip-block-05-foot-tap: the 1/2
     # in parallels and the block before its seat is faced, the setup's work
@@ -843,7 +861,7 @@ def context(
     # Centred insets of the part along the jaws: (jaw width - its length
     # along them)/2 inside the left jaw side, as the vise holds state them.
     _agree(plan, "vise_strip_inset_mm", -(jaw_w - strip_max) / 2)
-    _agree(plan, "vise_bar_inset_mm", -(jaw_w - bar_w_max) / 2)
+    _agree(plan, "vise_bar_inset_mm", -(jaw_w - s_raw_max) / 2)
     _agree(plan, "vise_upright_inset_mm", -(jaw_w - w_raw_max) / 2)
     _agree(plan, "vise_length_inset_mm", -(jaw_w - length) / 2)
 
@@ -1076,7 +1094,7 @@ def context(
         raise ValueError("process.slit_overhang_mm: the saw reaches the jaws")
     _agree(plan, "vise_slit_inset_mm", -(jaw_w - (length - overhang)))
     # The vise spacer may be at most spacer_under_max_mm thinner than the
-    # block (never thicker: Setup 2 takes the thicker strip as the block).
+    # block (never thicker: Setup 3 takes the thicker strip as the block).
     # The allowance is no finer than the feeler set's thinnest leaf, so the
     # leaves that make up a larger difference can always land inside it.
     if not p["spacer_under_max_mm"] >= shop["gauges"]["feeler-gauges"]["range_mm"][0]:
@@ -1111,21 +1129,23 @@ def context(
 
     # Frames (model point p -> axes · (p - origin)). Raw faces in the model:
     # E's skim beyond east_x, W the rest of the strip; the top's skim above
-    # top_y, the seat the rest of the bar's width below the seat; N kept. N,
-    # as bought, seats against the fixed jaw whenever S is the other gripped
-    # face (a machined face at the fixed jaw would need a rod at the moving
-    # one), so those setups put TOP or W on the left.
+    # top_y, the seat the rest of the bar's width below the seat; N kept.
+    # Setup 2 cuts TOP perpendicular to as-bought N (vise rod on raw S); Setup
+    # 3 puts machined TOP on the fixed jaw (vise rod on raw SEAT) to cut S
+    # parallel to N; Setup 4 onward grip genuinely parallel N and S flat.
     e_raw = east_x - east_skim
-    s_raw = top_y + top_skim - bar_w_max
     frames = {
-        "depth": ([e_raw, s_raw, north_z], [[1, 0, 0], [0, -1, 0], [0, 0, -1]]),
-        "east": (
-            [east_x, top_y + top_skim, north_z],
-            [[0, -1, 0], [0, 0, 1], [-1, 0, 0]],
-        ),
         "top": (
-            [east_x + w_raw_max, top_y, north_z],
+            [e_raw + strip_max, top_y, north_z],
             [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],
+        ),
+        "depth": (
+            [e_raw + strip_max, top_y, north_z],
+            [[-1, 0, 0], [0, 1, 0], [0, 0, -1]],
+        ),
+        "east": (
+            [east_x, top_y, north_z],
+            [[0, -1, 0], [0, 0, 1], [-1, 0, 0]],
         ),
         "seat": ([east_x, top_y, north_z], [[1, 0, 0], [0, 0, 1], [0, -1, 0]]),
         "west": ([east_x, seat_y, north_z], [[0, 1, 0], [0, 0, 1], [1, 0, 0]]),
@@ -1155,9 +1175,9 @@ def context(
         raise ValueError("a hole's place differs between its setups")
 
     stocks = {
-        "depth": ((0.0, strip_max), (-bar_w_max, 0.0), (0.0, bar_t_max)),
-        "east": ((0.0, bar_w_max), (-depth, 0.0), (-w_raw_max, east_skim)),
-        "top": ((0.0, w_raw_max), (-depth, 0.0), (-s_raw_max, top_skim)),
+        "top": ((0.0, strip_max), (-bar_t_max, 0.0), (-s_raw_max, top_skim)),
+        "depth": ((0.0, strip_max), (-s_raw_max, 0.0), (0.0, bar_t_max)),
+        "east": ((0.0, s_raw_max), (-depth, 0.0), (-w_raw_max, east_skim)),
         "seat": ((0.0, w_raw_max), (-depth, 0.0), (0.0, s_raw_max)),
         "west": ((0.0, length), (-depth, 0.0), (0.0, w_raw_max)),
         "pinch": ((-length, 0.0), (-depth, 0.0), (0.0, width)),
@@ -1220,39 +1240,40 @@ def context(
             "ops": [[key, label, lines]],
         }
 
-    ys_bar = _stations(-bar_w_max, 0.0, r, woc)
+    ys_top = _stations(-bar_t_max, 0.0, r, woc)
+    ys_seat_raw = _stations(-s_raw_max, 0.0, r, woc)
     ys_depth = _stations(-depth, 0.0, r, woc)
     x_strip = (-r - APPROACH_MM, strip_max + r + APPROACH_MM)
-    x_bar = (-r - APPROACH_MM, bar_w_max + r + APPROACH_MM)
+    x_east = (-r - APPROACH_MM, s_raw_max + r + APPROACH_MM)
     x_up = (-r - APPROACH_MM, w_raw_max + r + APPROACH_MM)
     x_len = (-r - APPROACH_MM, length + r + APPROACH_MM)
     faces = {
+        "top_face": (
+            top_levels,
+            top_skim,
+            x_strip,
+            ys_top,
+            (-bar_t_max, 0.0),
+            "top",
+            strip_min,
+        ),
         "depth_face": (
             depth_levels,
             bar_t_max,
             x_strip,
-            ys_bar,
-            (-bar_w_max, 0.0),
+            ys_seat_raw,
+            (-s_raw_max, 0.0),
             "depth",
             strip_min,
         ),
         "east_face": (
             east_levels,
             east_skim,
-            x_bar,
+            x_east,
             ys_depth,
             (-depth, 0.0),
             "east",
-            bar_w_min,
-        ),
-        "top_face": (
-            top_levels,
-            top_skim,
-            x_up,
-            ys_depth,
-            (-depth, 0.0),
-            "top",
-            w_raw_max - 2.0,
+            s_raw_min,
         ),
         "seat_face": (
             seat_levels,
@@ -1460,13 +1481,28 @@ def context(
         along: tuple[float, float],
         z_top: float,
         across_min: float | None = None,
+        rod_z_top: float | None = None,
+        rod_width: float | None = None,
     ) -> list[dict]:
         centre = (along[0] + along[1]) / 2
         x = (centre - jaw_w / 2, centre + jaw_w / 2)
         near = across if across_min is None else across_min
+        if rod_z_top is None:
+            return [
+                _box("fixed jaw", x, (0.0, JAW_DEPTH_MM), z_top),
+                _box("moving jaw", x, (-across - JAW_DEPTH_MM, -near), z_top),
+            ]
+        rod_d = rod_dia if rod_width is None else rod_width
+        rod_x = (centre - PARALLEL_LENGTH_MM / 2, centre + PARALLEL_LENGTH_MM / 2)
         return [
             _box("fixed jaw", x, (0.0, JAW_DEPTH_MM), z_top),
-            _box("moving jaw", x, (-across - JAW_DEPTH_MM, -near), z_top),
+            _box("vise rod", rod_x, (-across - rod_d, -near), rod_z_top),
+            _box(
+                "moving jaw",
+                x,
+                (-across - rod_d - JAW_DEPTH_MM, -near - rod_d),
+                z_top,
+            ),
         ]
 
     def parallels(across: float, along: tuple[float, float]) -> list[dict]:
@@ -1477,12 +1513,27 @@ def context(
             _box("moving-jaw parallel", x, (-across, -across + t_par), 0.0),
         ]
 
+    top_jaw_z = upright_grip - (bar_w_min - top_skim)
+    top_rod_z = (
+        upright_rod_riser + upright_rod_dia - p["parallel_height_mm"]
+    ) - (bar_w_min - top_skim)
     keep = {
-        "depth_face": jaws(bar_w_max, (0.0, strip_max), lying_grip, bar_w_min),
-        "east_face": jaws(depth, (0.0, bar_w_max), east_grip - (strip_min - east_skim)),
         "top_face": jaws(
-            depth, (0.0, w_raw_max), upright_grip - (bar_w_min - top_skim)
+            bar_t_max,
+            (0.0, strip_max),
+            top_jaw_z,
+            bar_t_min,
+            rod_z_top=top_rod_z,
+            rod_width=upright_rod_dia,
         ),
+        "depth_face": jaws(
+            s_raw_max,
+            (0.0, strip_max),
+            lying_grip,
+            s_raw_min,
+            rod_z_top=rod_dia,
+        ),
+        "east_face": jaws(depth, (0.0, s_raw_max), east_grip - (strip_min - east_skim)),
         "seat_face": jaws(depth, (0.0, w_raw_max), upright_grip),
         "west_face": jaws(depth, (0.0, length), lying_grip),
     }
@@ -1542,7 +1593,7 @@ def context(
     ]
     slit_strip = _box(
         "the spacer strip",
-        (side - PARALLEL_LENGTH_MM, side - PARALLEL_LENGTH_MM + bar_w_max),
+        (side - PARALLEL_LENGTH_MM, side - PARALLEL_LENGTH_MM + s_raw_max),
         (-depth, 0.0),
         strip_top,
     )
@@ -1650,9 +1701,9 @@ def context(
         ]
 
     for name, key in (
-        ("dt-cone-tip-block-01-depth", "depth_face"),
-        ("dt-cone-tip-block-02-east", "east_face"),
-        ("dt-cone-tip-block-03-top", "top_face"),
+        ("dt-cone-tip-block-01-top", "top_face"),
+        ("dt-cone-tip-block-02-depth", "depth_face"),
+        ("dt-cone-tip-block-03-east", "east_face"),
     ):
         top = faces[key][1]
         expect += [

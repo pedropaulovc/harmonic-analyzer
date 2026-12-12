@@ -104,11 +104,11 @@ def test_context_numbers_the_tools_and_places_the_holes_from_the_model(context) 
         [round(f[h]["at"][1] - bottom, 3), round(west - f[h]["at"][0], 3)]
         for h in ("pivot_bore", "lift_bore")
     ]
-    # dt-pinion-pivot-block-02-top-holds: X from the back face, Y back from the east bar edge, east_skim_mm
-    # beyond the east end.
-    east_edge = f["east_end"]["plane"]["value"] + PLAN["parameters"]["east_skim_mm"]
-    assert _centres(context, "dt-pinion-pivot-block-02-top-holds") == [
-        [round(f[h]["at"][2], 3), round(f[h]["at"][0] - east_edge, 3)]
+    # dt-pinion-pivot-block-03-top-holds: X from the back face, Y back from
+    # finished east end E at the fixed jaw.
+    east = f["east_end"]["plane"]["value"]
+    assert _centres(context, "dt-pinion-pivot-block-03-top-holds") == [
+        [round(f[h]["at"][2], 3), round(f[h]["at"][0] - east, 3)]
         for h in ("west_hold_down", "east_hold_down")
     ]
 
@@ -134,6 +134,11 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("spot_dia_mm", 4.9, "between the pilot"),
         ("east_skim_mm", 1.27, "upright_top_max_mm"),
         ("hold_east_y_mm", -7.0, "hold_east_y_mm"),
+        ("vise_rod_dia_mm", 20.0, "vise_rod_dia_mm"),
+        ("upright_vise_rod_dia_mm", 3.175, "upright_vise_rod_dia_mm"),
+        ("upright_rod_riser_height_mm", 41.275, "upright_rod_riser_height_mm"),
+        ("inner_mid_spacer_mm", 36.0, "inner_mid_spacer_mm"),
+        ("inner_mid_spacer_mm", 30.0, "reaches a parallel"),
         ("edge_grip_mm", 20.0, "edge_grip_mm"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
     ],
@@ -143,6 +148,76 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
     plan["parameters"][key] = value
     with pytest.raises(ValueError, match=detail):
         _context(plan)
+
+
+def test_squaring_order_vise_rod_and_spaced_parallel_clearance(context) -> None:
+    """Rule T22: Setup 2 plumbs raw E before skimming B; Setup 3 puts machined
+    B on the fixed jaw with a 3/16 in vise rod resting on a 1-1/8 in parallel
+    against raw sawn top and plumbs K to cut E; Setup 4 puts machined E on the
+    fixed jaw with the 1/8 in vise rod on raw W, captures the inner 1 in
+    parallel between a flat 1/2 in parallel and a flat 1-3/8 in parallel (<=
+    .030 play) so both #9 hold-down holes exit clear across its full bounded
+    travel, and probes Z0 on the jaw-backed moving-jaw 1 in parallel; Setup 5
+    grips parallel top/B flat and Setup 6 grips parallel W/E flat."""
+    names = [name for name, _ops in RECIPE.PROGRAMS]
+    assert names == [
+        "dt-pinion-pivot-block-01-bottom",
+        "dt-pinion-pivot-block-02-east-end",
+        "dt-pinion-pivot-block-03-top-holds",
+        "dt-pinion-pivot-block-04-width",
+        "dt-pinion-pivot-block-05-front-bores",
+    ]
+    s2, s3, s4, s5, s6 = PLAN["setups"][1:6]
+    assert {"square", "feelers"} <= set(s2["uses"])
+    assert "tap the blank down onto both parallels" not in s2["holding"].lower()
+    assert "plumb" in s2["holding"].lower()
+    assert s3["vise_hold"]["fixed_jaw_face"] == "machined"
+    assert s3["vise_hold"]["moving_jaw_contact"] == "rod"
+    assert "1-1/8 in parallel" in s3["holding"].lower()
+    assert "3/16 in" in s3["holding"].lower()
+    assert {"square", "feelers"} <= set(s3["uses"])
+    assert s4["vise_hold"]["fixed_jaw_face"] == "machined"
+    assert s4["vise_hold"]["moving_jaw_contact"] == "rod"
+    assert "1-3/8 in parallel" in s4["holding"].lower()
+    assert "jaw-backed moving-jaw 1 in parallel" in s4["operations"][0]["instruction"].lower()
+    assert s5["vise_hold"]["moving_jaw_contact"] == "flat"
+    assert s6["vise_hold"]["moving_jaw_contact"] == "flat"
+
+    rod_dia = PLAN["parameters"]["vise_rod_dia_mm"]
+    upright_rod_dia = PLAN["parameters"]["upright_vise_rod_dia_mm"]
+    for prog, across, rod_d in (
+        ("dt-pinion-pivot-block-02-east-end", PLAN["parameters"]["edge_top_max_mm"], upright_rod_dia),
+        ("dt-pinion-pivot-block-03-top-holds@0", PLAN["parameters"]["upright_top_max_mm"], rod_dia),
+    ):
+        boxes = next(
+            kwargs["boxes"]
+            for p_name, check, kwargs in context["expect"]
+            if p_name == prog and check == "keep_out"
+        )
+        by_name = {b["name"]: b for b in boxes}
+        assert "vise rod" in by_name, prog
+        assert by_name["vise rod"]["y"][0] == pytest.approx(-across - rod_d)
+        assert by_name["moving jaw"]["y"][0] == pytest.approx(
+            -across - rod_d - RECIPE.JAW_DEPTH_MM
+        )
+
+    drill_boxes = next(
+        kwargs["boxes"]
+        for p_name, check, kwargs in context["expect"]
+        if p_name == "dt-pinion-pivot-block-03-top-holds@2" and check == "keep_out"
+    )
+    by_name = {b["name"]: b for b in drill_boxes}
+    assert "inner 1 in parallel" in by_name
+    assert "flat 1/2 in spacer" in by_name
+    assert "flat 1-3/8 in spacer" in by_name
+    expected_inner_y_min = (
+        -PLAN["parameters"]["upright_top_max_mm"]
+        + PLAN["parameters"]["parallel_thickness_mm"]
+        + PLAN["parameters"]["inner_mid_spacer_mm"]
+    )
+    assert by_name["inner 1 in parallel"]["y"] == pytest.approx([expected_inner_y_min, -12.7])
+    assert by_name["flat 1/2 in spacer"]["z_top"] == pytest.approx(3.175 - 25.4)
+    assert by_name["flat 1-3/8 in spacer"]["z_top"] == pytest.approx(3.175 - 25.4)
 
 
 def _seed(ctx: dict, key: str, pick, change) -> dict:

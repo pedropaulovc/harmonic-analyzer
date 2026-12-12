@@ -728,7 +728,7 @@ the runtime: `_cam_programs.cam_inputs`) fails the cut.
 A recipe has five parts (and the as-machined declaration, below):
 
 - `PROGRAMS`: the file names, each `<part slug>-<NN>-<what it cuts>` (owner
-  ruling 2026-11-28; `dt-pinion-pivot-block-02-top-holds`): the slug of the
+  ruling 2026-11-28; `dt-pinion-pivot-block-03-top-holds`): the slug of the
   part the file cuts, or a family plan's own slug for a file several of its
   parts share; NN runs up in program order, each once in the directory
   (`test_cam_program_names.py`). Each lists its operations, flat (one FreeCAD

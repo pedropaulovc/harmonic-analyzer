@@ -1,33 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 5 px/mm. The strip lying N down on the 1-1/2 in parallels (38.1), its 2-1/4 length across the jaws (285.8 px), SEAT on the fixed jaw; the jaws' tops lying_grip_mm 6.845 above the parallels. Z0 the parallels' top. The 1/2 in end mill, Haas 03-0060 (63.5 px; drawn 142 px long, 28.45, short of its 36.32 out of the Weldon holder, which is not drawn) on dt-cone-tip-block-01-depth's first level, Z12.226, on the pass wholly over the strip at Y-28.961 (L39), running X29.972 to X-8.890: -X, into the page (away from you). The first level cuts air on a bar under 12.226. -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 5 px/mm. The strip lying N down on two 1-1/2 in parallels (190.5 px), seat_raw_max_mm 54.991 (274.96 px) across the jaws, machined TOP against the fixed jaw (x=520), raw SEAT (x=245.04) against the 1/8 in vise rod (Ø3.175 = 15.88 px, r=7.94, cx=237.11, cy=207.56) sitting on a 3rd 1-1/2 in parallel (x=229.17..245.04) against the moving jaw (x=179.17..229.17). Jaw tops lying_grip_mm 6.845 above parallels (y=181.27). Z0 the parallels' top (y=215.5). The 1/2 in end mill (63.5 px) on dt-cone-tip-block-02-depth's first level Z12.226 (Z.4813, y=154.37), pass Y-24.347 (Y-.9585, cx=398.27), running -X into the page. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 2 (dt-cone-tip-block-01-depth, T1): face the face up to the depth, N down on the 1-1/2 in parallels (5 px/mm)</text>
-  <rect class="fixture-vise" x="164.25" y="406" width="425.75" height="14"/>
-  <rect class="clamp" x="184.25" y="181.27" width="50" height="224.73"/>
+  <text class="title" x="20" y="22">Setup 3 (dt-cone-tip-block-02-depth, T1): face S to depth, TOP fixed + 1/8 in vise rod (5 px/mm)</text>
+  <rect class="fixture-vise" x="159.17" y="406" width="430.83" height="14"/>
+  <rect class="clamp" x="179.17" y="181.27" width="50" height="224.73"/>
   <rect class="clamp" x="520" y="181.27" width="50" height="224.73"/>
-  <rect class="fixture-support" x="234.25" y="215.5" width="15.88" height="190.5"/>
+  <rect class="fixture-support" x="229.17" y="215.5" width="15.88" height="190.5"/>
+  <rect class="fixture-support" x="245.04" y="215.5" width="15.88" height="190.5"/>
   <rect class="fixture-support" x="504.12" y="215.5" width="15.88" height="190.5"/>
-  <text class="label-on-clamp" x="209.25" y="396" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="204.17" y="396" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="545" y="396" text-anchor="middle">fixed</text>
-  <rect class="part-kept" x="234.25" y="159.62" width="285.75" height="55.88"/>
-  <rect class="part-removed" x="234.25" y="151.75" width="285.75" height="7.87"/>
-  <path class="cutter" d="M406.94 146.75L406.94 50L399.89 47L392.83 50L385.78 47L378.72 50L371.67 47L364.61 50L357.56 47L350.5 50L343.44 50L343.44 146.75A31.75 7.62 0 0 0 406.94 146.75Z"/>
-  <circle class="leader" cx="323.19" cy="124.37" r="7"/>
-  <line class="leader" x1="318.19" y1="119.37" x2="328.19" y2="129.37"/>
-  <line class="leader" x1="318.19" y1="129.37" x2="328.19" y2="119.37"/>
+  <rect class="part-kept" x="245.04" y="159.62" width="274.96" height="55.88"/>
+  <rect class="part-removed" x="245.04" y="151.75" width="274.96" height="7.87"/>
+  <circle class="part-rest" cx="237.11" cy="207.56" r="7.94"/>
+  <path class="cutter" d="M430.02 146.75L430.02 50L422.97 47L415.91 50L408.86 47L401.8 50L394.75 47L387.69 50L380.64 47L373.58 50L366.52 50L366.52 146.75A31.75 7.62 0 0 0 430.02 146.75Z"/>
+  <circle class="leader" cx="346.27" cy="124.37" r="7"/>
+  <line class="leader" x1="341.27" y1="119.37" x2="351.27" y2="129.37"/>
+  <line class="leader" x1="341.27" y1="129.37" x2="351.27" y2="119.37"/>
   <line class="datum" x1="572" y1="215.5" x2="592" y2="215.5"/>
   <text class="datum-label" x="596" y="219.5">Z0 the parallels' top (N)</text>
-  <text class="label" x="20" y="60">1/2 in end mill, first level Z.4813, the pass at</text>
-  <text class="label" x="20" y="76">Y-1.1402 running −X (into the page);</text>
-  <text class="label" x="20" y="92">levels to Z{{process.depth_target_mm:in.4dot}}: this face becomes S</text>
-  <line class="leader" x1="250" y1="92" x2="345.19" y2="124.37"/>
-  <circle class="leader-dot" cx="345.19" cy="124.37" r="2"/>
-  <text class="label" x="20" y="380">1-1/2 in parallels</text>
+  <text class="label" x="20" y="60">1/2 in end mill, first level Z.4813, pass at</text>
+  <text class="label" x="20" y="76">Y-.9585 running −X (into the page);</text>
+  <text class="label" x="20" y="92">levels to Z{{process.depth_target_mm:in.4dot}}: face up becomes S</text>
+  <line class="leader" x1="264" y1="92" x2="368.27" y2="124.37"/>
+  <circle class="leader-dot" cx="368.27" cy="124.37" r="2"/>
+  <text class="label" x="20" y="150">1/8 in vise rod on 3rd</text>
+  <text class="label" x="20" y="166">parallel (raw SEAT)</text>
+  <line class="leader" x1="150" y1="162" x2="237.11" y2="207.56"/>
+  <circle class="leader-dot" cx="237.11" cy="207.56" r="2"/>
+  <text class="label" x="20" y="380">three 1-1/2 in parallels</text>
   <text class="label" x="20" y="396">of the 6 in set</text>
-  <line class="leader" x1="130" y1="376" x2="242.25" y2="310.5"/>
-  <circle class="leader-dot" cx="242.25" cy="310.5" r="2"/>
-  <text class="label" x="600" y="130">SEAT edge</text>
-  <text class="label" x="600" y="146">(fixed jaw)</text>
-  <line class="leader" x1="596" y1="136" x2="518" y2="175.5"/>
+  <line class="leader" x1="156" y1="376" x2="237.11" y2="310.5"/>
+  <circle class="leader-dot" cx="237.11" cy="310.5" r="2"/>
+  <text class="label" x="588" y="130">machined TOP</text>
+  <text class="label" x="588" y="146">(fixed jaw)</text>
+  <line class="leader" x1="584" y1="136" x2="518" y2="175.5"/>
   <circle class="leader-dot" cx="518" cy="175.5" r="2"/>
 </svg>

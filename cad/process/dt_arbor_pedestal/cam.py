@@ -17,12 +17,15 @@ twist drills' 118° point, the machine's Z top for the tap file's retract,
 the approach, safe and clearance heights, the face overhang and the vise
 jaws' depth (keep-out shapes only).
 
-Route (plan text in ``plan.toml``): one 1 x 1-1/4 in 1018 blank about 2.25
+Route (plan text in ``plan.toml``): one 1 x 1-1/4 in 1018 blank 2.23-2.28
 long per run, its length along the model's Y (the pedestal's height).
-Lying on the 1 in bar face W, jaws on the two 1-1/4 faces: dt-arbor-pedestal-01-width faces the
-east side to the width. Lying on the far face's bar face, jaws on W and E:
-dt-arbor-pedestal-02-depth faces the near end to the depth plus the stock left on the far face.
-Upright, a sawn end up: dt-arbor-pedestal-03-seat faces the foot seat, spots and drills the #15
+Lying on the far face's bar face F, as-bought W on the fixed jaw, 1/8 in vise
+rod on raw E: dt-arbor-pedestal-01-depth faces the near end N perpendicular to
+W to the depth plus the stock left on the far face. Lying on W, machined N on
+the fixed jaw, vise rod on raw F: dt-arbor-pedestal-02-width faces the east
+side E to the width parallel to W. Upright on two 1/2 in parallels, parallel
+W/E flat, machined N plumbed square to the fixed-jaw top, a sawn end up:
+dt-arbor-pedestal-03-seat faces the foot seat, spots and drills the #15
 hold-down hole into the waste above the foot. Lying again, the near end up,
 the far face's stock on the parallels: dt-arbor-pedestal-04-step-bore mills the step down to the strap
 (which opens the hold-down hole), then spots and drills (V) the arbor
@@ -39,10 +42,10 @@ dt-arbor-pedestal-08-outline faces the far face to the depth and profiles
 the flanks and the crown through the strap, round the pad.
 
 Work frames (G54), each set in its setup:
-- dt-arbor-pedestal-01-width: X0 the blank's left end, Y0 the fixed jaw (the far face's bar
-  face), Z0 the parallels' top (W).
-- dt-arbor-pedestal-02-depth: X0 the blank's RIGHT end, Y0 the fixed jaw (W), Z0 the parallels'
+- dt-arbor-pedestal-01-depth: X0 the blank's RIGHT end, Y0 the fixed jaw (W), Z0 the parallels'
   top (the far face's bar face).
+- dt-arbor-pedestal-02-width: X0 the blank's RIGHT end, Y0 the fixed jaw (machined N), Z0 the
+  parallels' top (W).
 - dt-arbor-pedestal-03-seat: X0 the near end (the LEFT side), Y0 the fixed jaw (W), Z0 the faced
   seat.
 - dt-arbor-pedestal-04-step-bore: X0 the seat (the RIGHT end), Y0 the fixed jaw (W), Z0 the parallels'
@@ -83,8 +86,8 @@ COMMENT = "MHA-DT-02 arbor pedestal"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes; flat keys are one Job.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("dt-arbor-pedestal-01-width", ("width",)),
-    ("dt-arbor-pedestal-02-depth", ("depth",)),
+    ("dt-arbor-pedestal-01-depth", ("depth",)),
+    ("dt-arbor-pedestal-02-width", ("width",)),
     ("dt-arbor-pedestal-03-seat", (("seat",), ("hold_spot",), ("hold_drill",))),
     (
         "dt-arbor-pedestal-04-step-bore",
@@ -569,7 +572,7 @@ def context(
     step_max = p["face_stepover_max_mm"]
     far_step_max = p["far_face_stepover_max_mm"]
     level_max = p["face_step_max_mm"]
-    # Four settings: the faces (dt-arbor-pedestal-01-width to dt-arbor-pedestal-03-seat, dt-arbor-pedestal-05-top-apex), the step (dt-arbor-pedestal-04-step-bore),
+    # Four settings: the faces (dt-arbor-pedestal-01-depth to dt-arbor-pedestal-03-seat, dt-arbor-pedestal-05-top-apex), the step (dt-arbor-pedestal-04-step-bore),
     # the pad (dt-arbor-pedestal-07-pad) and the far face with the outline
     # (dt-arbor-pedestal-08-outline, one Job, one speed).
     face_rpm, face_feed = _setting(plan, shop, "width")
@@ -609,8 +612,8 @@ def context(
     width_levels = _levels(blank_x, width, level_max)
     depth_levels = _levels(blank_z, height, level_max)
     top_levels = _levels(upright_top, top, level_max)
-    # The bar checked before sawing (Setup 1): dt-arbor-pedestal-01-width and dt-arbor-pedestal-02-depth face from the
-    # nominal 1 in and 1-1/4 in, so a bar over them deepens each program's
+    # The bar checked before sawing (Setup 1): dt-arbor-pedestal-01-depth and dt-arbor-pedestal-02-width face from the
+    # nominal 1-1/4 in and 1 in, so a bar over them deepens each program's
     # first level by the excess; it may grow only to the measured level
     # depth, and the same amount under is accepted (a thinner bar still
     # cleans up: its first level cuts less).
@@ -779,6 +782,9 @@ def context(
             f"the outline's bottom {outline_bottom:.3f} is not above the jaw tops {foot_grip:.3f}"
         )
     t = p["parallel_thickness_mm"]
+    rod_dia = p["vise_rod_dia_mm"]
+    if not 0 < rod_dia < lying_grip:
+        raise ValueError("process.vise_rod_dia_mm must sit below the lying jaw tops")
     # Each part centred on the jaws: its ends (jaw width − its length along
     # the jaws)/2 in from the jaw sides.
     jaw_w = p["vise_jaw_width_mm"]
@@ -808,7 +814,7 @@ def context(
     # the drill's point CLEAR_MM above the uncut near end.
     raise_mm = math.ceil((height + CLEAR_MM - bore_tip) / 2.54 - 1e-9) * 2.54
     _agree(plan, "step_prove_raise_mm", raise_mm)
-    # The near end (dt-arbor-pedestal-02-depth) and the step's floor (dt-arbor-pedestal-04-step-bore) each take half the
+    # The near end (dt-arbor-pedestal-01-depth) and the step's floor (dt-arbor-pedestal-04-step-bore) each take half the
     # strap's band: the floor is cut from F, the far face later from N.
     strap_band = features["features"]["strap_outer_face"]["depth"]
     share = (strap_band[1] - strap_band[0]) / 4
@@ -822,10 +828,9 @@ def context(
 
     # Setups 4 and 6 (rigidity, owner 2026-11-29): the jaws grip enough of
     # the upright part that its top stands within REACH_MAX_MM of their
-    # tops: Setup 4 on the vise bed (seat_parallel_height_mm 0: the 6 in
-    # set's lowest, 1/2 in, would stand its seat over), Setup 6 on the 1/2 in
-    # pair, whose jaw tops stay below the bore (the vise does not close
-    # across it).
+    # tops: both stand on the 6 in set's 1/2 in parallels (bridging the PM-6
+    # vise's central leadscrew channel), and Setup 6's jaw tops stay below
+    # the bore (the vise does not close across it).
     seat_grip = jaw - p["seat_parallel_height_mm"]
     _agree(plan, "seat_grip_mm", seat_grip)
     for key, proud, what in (
@@ -904,11 +909,14 @@ def context(
     # far_stock beyond the far face (the near end faced to the depth plus
     # it), the seat skim below the seat.
     far_raw = g["far"] + far_stock
+    bar_x_min, bar_x_max = p["bar_x_min_mm"], p["bar_x_max_mm"]
+    depth_top_max = p["depth_top_max_mm"]
+    near_depth_max = features["features"]["near_end"]["depth"][1]
     frames = {
-        # W down, the far face's bar face at the fixed jaw: X along +Y model.
-        "width": _frame([-half, -seat_skim, far_raw], [0, 0, 1], [1, 0, 0]),
         # The far face's bar face down, W at the fixed jaw, the seat end right.
         "depth": _frame([-half, -seat_skim, far_raw], [-1, 0, 0], [0, 0, -1]),
+        # W down, machined N at the fixed jaw, the seat end right.
+        "width": _frame([-half, -seat_skim, g["near"]], [0, 0, -1], [1, 0, 0]),
         # Upright, the seat up, W at the fixed jaw, the near end left.
         "seat": _frame([-half, 0.0, g["near"]], [-1, 0, 0], [0, -1, 0]),
         # As "depth", X0 the faced seat.
@@ -919,8 +927,8 @@ def context(
         "outline": _frame([0.0, 0.0, g["near"]], [0, -1, 0], [0, 0, 1]),
     }
     stocks = {
-        "width": ((0.0, blank_max), (-blank_z, 0.0), (0.0, blank_x)),
-        "depth": ((-blank_max, 0.0), (-width, 0.0), (0.0, blank_z)),
+        "depth": ((-blank_max, 0.0), (-bar_x_max, 0.0), (0.0, blank_z)),
+        "width": ((-blank_max, 0.0), (-depth_top_max, 0.0), (0.0, blank_x)),
         "seat": ((0.0, height), (-width, 0.0), (-upright_top, seat_skim)),
         "step": ((-upright_top, 0.0), (-width, 0.0), (0.0, height)),
         "top": ((-height, 0.0), (-width, 0.0), (0.0, upright_top)),
@@ -991,27 +999,28 @@ def context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    width_ys = _stations((-blank_z, 0.0), r, step_max)
+    depth_ys = _stations((-bar_x_max, 0.0), r, step_max)
+    width_ys = _stations((-depth_top_max, 0.0), r, step_max)
     side_ys = _stations((-width, 0.0), r, step_max)
     far_ys = _stations((-top, 0.0), r, far_step_max)
     strap_x = (-height, -(depth - strap))
     faces = {
-        "width": (
-            "width",
-            width_levels,
-            blank_x,
-            run((0.0, blank_max)),
-            width_ys,
-            (-blank_z, 0.0),
-            blank_max,
-        ),
         "depth": (
             "depth",
             depth_levels,
             blank_z,
             run((-blank_max, 0.0)),
-            side_ys,
-            (-width, 0.0),
+            depth_ys,
+            (-bar_x_max, 0.0),
+            blank_max,
+        ),
+        "width": (
+            "width",
+            width_levels,
+            blank_x,
+            run((-blank_max, 0.0)),
+            width_ys,
+            (-depth_top_max, 0.0),
             blank_max,
         ),
         "seat": (
@@ -1304,11 +1313,19 @@ def context(
         x: tuple[float, float],
         y: tuple[float, float],
         body: float = JAW_DEPTH_MM,
+        rod_near_y: float | None = None,
     ) -> list[dict[str, Any]]:
         mid = (x[0] + x[1]) / 2
         span = (mid - jaw_w / 2, mid + jaw_w / 2)
+        if rod_near_y is None:
+            return [
+                _box("moving jaw", span, (y[0] - body, y[0]), z_top),
+                _box("fixed jaw", span, (y[1], y[1] + JAW_DEPTH_MM), z_top),
+            ]
+        rod_span = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
         return [
-            _box("moving jaw", span, (y[0] - body, y[0]), z_top),
+            _box("moving jaw", span, (y[0] - rod_dia - body, rod_near_y - rod_dia), z_top),
+            _box("vise rod", rod_span, (y[0] - rod_dia, rod_near_y), rod_dia),
             _box("fixed jaw", span, (y[1], y[1] + JAW_DEPTH_MM), z_top),
         ]
 
@@ -1324,8 +1341,18 @@ def context(
 
     seat_jaw_top = seat_grip - (blank_min - seat_skim)
     keep = {
-        "width": jaws(lying_grip, (0.0, blank_max), (-blank_z, 0.0)),
-        "depth": jaws(lying_grip, (-blank_max, 0.0), (-width, 0.0)),
+        "depth": jaws(
+            lying_grip,
+            (-blank_max, 0.0),
+            (-bar_x_max, 0.0),
+            rod_near_y=-bar_x_min,
+        ),
+        "width": jaws(
+            lying_grip,
+            (-blank_max, 0.0),
+            (-depth_top_max, 0.0),
+            rod_near_y=-near_depth_max,
+        ),
         "seat": jaws(seat_jaw_top, (0.0, height), (-width, 0.0)),
         "step": jaws(step_grip, (-upright_top, 0.0), (-width, 0.0))
         # The foot: nothing below the near end's top on the seat's side of
@@ -1400,8 +1427,8 @@ def context(
         ]
 
     for name, key, tool, rpm in (
-        ("dt-arbor-pedestal-01-width", "width", "em-half", face_rpm),
-        ("dt-arbor-pedestal-02-depth", "depth", "em-half", face_rpm),
+        ("dt-arbor-pedestal-01-depth", "depth", "em-half", face_rpm),
+        ("dt-arbor-pedestal-02-width", "width", "em-half", face_rpm),
         ("dt-arbor-pedestal-07-pad", "pad", "em-slot", pad_rpm),
     ):
         face_top = faces[key][2]

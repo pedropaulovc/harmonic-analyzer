@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- 3 px/mm. From the front: +X right, +Y into the page; X0 N on the right, the part to -X. The 1/2 in end mill, Haas 03-0060 (38.1 px, drawn 85.4 px long and short of the Weldon holder, which is not drawn: it stands 36.32 out of the holder; 12 % end arc) on dt-arbor-pedestal-05-top-apex's first level Z 56.642 (1.27 under upright_top_max_mm 57.912), pass Y -11.932 (wholly over the strap), running +X, right (NC line 29), its axis on the strap's left (F) face. -->
+  <!-- 3 px/mm. From the front: +X right, +Y into the page; X0 N on the right, the part to -X. The 1/2 in end mill, Haas 03-0060 (38.1 px, drawn 85.4 px long and short of the Weldon holder, which is not drawn: it stands 36.32 out of the holder; 12 % end arc) on dt-arbor-pedestal-05-top-apex's first level Z 56.388 (1.016 under upright_top_max_mm 57.404), pass Y -11.932 (wholly over the strap), running +X, right (NC line 27), its axis on the strap's left (F) face. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 6 (dt-arbor-pedestal-05-top-apex), 3 px/mm: face the top end; the #43 hole is the next picture's</text>
   <rect class="fixture-support" x="193.61" y="330" width="124.39" height="6"/>
@@ -15,13 +15,13 @@
   <text class="datum-label" x="380" y="334">Z0 the parallels' top (the seat)</text>
   <text class="label" x="20" y="390">Looking at the moving jaw (from the front): +X right, +Y into the page; W at the fixed jaw behind.</text>
   <path class="part-kept" d="M300 330L211.61 330L211.61 163.88L246.66 163.88L246.66 314.76L300 314.76Z"/>
-  <rect class="part-removed" x="211.61" y="156.26" width="35.05" height="7.62"/>
+  <rect class="part-removed" x="211.61" y="157.79" width="35.05" height="6.09"/>
   <line class="active-face" x1="211.61" y1="163.88" x2="246.66" y2="163.88"/>
   <rect class="holes" x="211.61" y="182.32" width="35.05" height="28.65"/>
   <line class="centre-line" x1="231.42" y1="165" x2="231.42" y2="198"/>
-  <path class="cutter" d="M230.66 155.5L230.66 74.72L192.56 74.72L192.56 155.5A19.05 4.57 0 0 0 230.66 155.5Z"/>
+  <path class="cutter" d="M230.66 156.27L230.66 75.49L192.56 75.49L192.56 156.27A19.05 4.57 0 0 0 230.66 156.27Z"/>
   <line class="arrow" x1="240" y1="120" x2="300" y2="120"/>
-  <text class="label" x="306" y="124">+X, level 1 (Z 2.2300), pass Y -.4698</text>
+  <text class="label" x="306" y="124">+X, level 1 (Z 2.2200), pass Y -.4698</text>
   <line class="leader" x1="380" y1="151.88" x2="244.5" y2="163.88"/>
   <circle class="leader-dot" cx="244.5" cy="163.88" r="2"/>
   <text class="label" x="384" y="155.88">top Z {{cad.envelope_y_mm:in.4dot}} (levels of {{process.face_step_max_mm:in.3dot}} max)</text>
