@@ -17,10 +17,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+import _channel_spring_seats
 import _config
 import ch_vn_channel_spring_stock_geom as stock
-import settled_spring_seats
-from spring_mount_geom import (
+from _channel_spring_seats import (
     CHANNEL_INITIAL_TENSION_N,
     CHANNEL_NOMINAL_POSE,
     CHANNEL_RATE_N_PER_MM,
@@ -68,7 +68,7 @@ def installed_lengths(amplitudes: Sequence[float]) -> tuple[InstalledLength, ...
         raise ValueError("the channel spring needs at least one amplitude station")
     lengths: list[float] = []
     for amplitude in amplitudes:
-        length = settled_spring_seats.channel_seat(amplitude).pose.length_mm
+        length = _channel_spring_seats.channel_seat(amplitude).pose.length_mm
         stock.check_length_mm(length)
         if channel_force_n(length) > MAXIMUM_LOAD_N:
             raise RuntimeError(
@@ -89,7 +89,7 @@ def channel_configurations(amplitudes: Sequence[float]) -> tuple[str, ...]:
         for installed in installed_lengths(amplitudes)
     }
     return tuple(
-        by_length[settled_spring_seats.channel_seat(amplitude).pose.length_mm]
+        by_length[_channel_spring_seats.channel_seat(amplitude).pose.length_mm]
         for amplitude in amplitudes
     )
 

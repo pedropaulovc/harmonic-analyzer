@@ -11,8 +11,10 @@ import pytest
 import solidworks_mcp.adapters
 
 import _drawing_attachment
+import _drawing_edge_dimensions
 import _drawing_finish
 import _drawing_gdt
+import _drawing_leader_notes
 import _drawing_selection
 from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
@@ -205,8 +207,10 @@ class _Adapter:
 @pytest.fixture(autouse=True)
 def _plain_early_binding(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(_drawing_attachment, "_early_bound", lambda value, _kind: value)
+    monkeypatch.setattr(_drawing_edge_dimensions, "_early_bound", lambda value, _kind: value)
     monkeypatch.setattr(_drawing_finish, "_early_bound", lambda value, _kind: value)
     monkeypatch.setattr(_drawing_gdt, "_early_bound", lambda value, _kind: value)
+    monkeypatch.setattr(_drawing_leader_notes, "_early_bound", lambda value, _kind: value)
     monkeypatch.setattr(_drawing_selection, "_early_bound", lambda value, _kind: value)
 
 
@@ -298,8 +302,14 @@ def test_face_guard_rejects_a_face_that_is_not_the_selected_one() -> None:
 
 
 def _finish_guard(annotation: _Annotation, picked_face: Any) -> None:
-    _drawing_finish._assert_attached_to_silhouette_of(
-        _Adapter(), annotation, picked_face, label="bore"
+    _drawing_attachment._assert_attached_to(
+        _Adapter(),
+        annotation,
+        None,
+        entity_type="SILHOUETTE",
+        what="surface-finish symbol",
+        label="bore",
+        picked_face=picked_face,
     )
 
 
@@ -309,13 +319,285 @@ def test_finish_guard_survives_a_picked_silhouette_handle_that_re_points() -> No
     symbol stayed on the cylinder's silhouette."""
     cylinder, dome = object(), object()
     picked = _Silhouette(cylinder)
-    picked_face = picked.GetFace()
+    picked_face = _drawing_attachment._silhouette_face(picked, label="bore")
     picked.face = dome  # the handle re-points once the symbol is inserted
     annotation = _Annotation((_Silhouette(cylinder),), (46,))
-    _finish_guard(annotation, picked_face)
-    # Asking the handle afterwards refuses that same correct attachment.
-    with pytest.raises(RuntimeError, match="same_entity=False"):
-        _guard(annotation, picked, "SILHOUETTE")
+    _drawing_attachment._assert_attached_to(
+        _Adapter(),
+        annotation,
+        picked,
+        entity_type="SILHOUETTE",
+        what="surface-finish symbol",
+        label="bore",
+        picked_face=picked_face,
+    )
+
+
+def test_add_surface_finish_survives_silhouette_handle_re_pointing_after_insertion(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#3481: add_surface_finish captures the picked silhouette's owning face
+    before InsertSurfaceFinishSymbol3, so a transient handle that re-points
+    during insertion still verifies against the cylinder face."""
+    cylinder, dome = object(), object()
+    picked = _Silhouette(cylinder)
+    annotation = _Annotation((_Silhouette(cylinder),), (46,))
+    annotation.SetLeader3 = lambda *_args: 0
+    annotation.SetPosition2 = lambda *_args: True
+
+    class _Symbol:
+        def __init__(self) -> None:
+            self.texts: dict[int, str] = {}
+
+        def SetText(self, idx: int, value: str) -> bool:  # noqa: N802
+            self.texts[idx] = value
+            return True
+
+        def GetText(self, idx: int) -> str:  # noqa: N802
+            return self.texts.get(idx, "")
+
+        def GetSymbol(self) -> int:  # noqa: N802
+            return 1
+
+        def GetAnnotation(self) -> _Annotation:  # noqa: N802
+            return annotation
+
+    class _Extension:
+        def InsertSurfaceFinishSymbol3(self, *_args: Any) -> _Symbol:  # noqa: N802
+            picked.face = dome  # re-point the picked handle during insertion
+            return _Symbol()
+
+    class _Draw:
+        Extension = _Extension()
+
+        def ClearSelection2(self, _all: bool) -> None:  # noqa: N802
+            pass
+
+    adapter = type("_Adapter", (), {"swApp": _App(), "currentModel": _Draw()})()
+    monkeypatch.setattr(
+        solidworks_mcp.adapters.sw_type_info, "early_bound_or_flag", lambda obj, *_: obj
+    )
+    monkeypatch.setattr(
+        _drawing_finish, "_select_annotation_entity", lambda *_args, **_kwargs: picked
+    )
+    monkeypatch.setattr(_drawing_finish, "rebuild_drawing", lambda *_args, **_kwargs: None)
+
+    symbol = _drawing_finish.add_surface_finish(
+        adapter,
+        object(),
+        edge_xy=(0.1, 0.2),
+        symbol_xy=(0.15, 0.25),
+        roughness_ra="1.6",
+        label="arbor diameter",
+        entity_type="SILHOUETTE",
+    )
+    assert symbol.GetText(8) == "Ra 1.6"
+
+
+def test_add_surface_finish_rejects_faceless_silhouette_pick(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    inserted = False
+
+    class _Extension:
+        def InsertSurfaceFinishSymbol3(self, *_args: Any) -> Any:  # noqa: N802
+            nonlocal inserted
+            inserted = True
+            return None
+
+    class _Draw:
+        Extension = _Extension()
+
+    adapter = type("_Adapter", (), {"swApp": _App(), "currentModel": _Draw()})()
+    monkeypatch.setattr(
+        _drawing_finish,
+        "_select_annotation_entity",
+        lambda *_args, **_kwargs: _Silhouette(None),
+    )
+
+    with pytest.raises(RuntimeError, match=r"picked silhouette has no owning face \(bore\)"):
+        _drawing_finish.add_surface_finish(
+            adapter,
+            object(),
+            edge_xy=(0.1, 0.2),
+            symbol_xy=(0.15, 0.25),
+            roughness_ra="1.6",
+            label="bore",
+            entity_type="SILHOUETTE",
+        )
+    assert not inserted
+
+
+def test_gdt_notes_and_dimensions_survive_silhouette_handle_re_pointing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#3481: datum tags, feature-control frames, attached notes and measured
+    dimensions all capture the picked silhouette's face before insertion."""
+    cylinder, dome = object(), object()
+    monkeypatch.setattr(
+        solidworks_mcp.adapters.sw_type_info, "early_bound_or_flag", lambda obj, *_: obj
+    )
+
+    # 1. Datum tag
+    picked_datum = _Silhouette(cylinder)
+    datum_ann = _Annotation((_Silhouette(cylinder),), (46,), leaders=0)
+    datum_ann.SetPosition2 = lambda *_args: True
+    datum_ann.GetPosition = lambda: (0.15, 0.25, 0.0)
+
+    class _Tag:
+        ForcedShoulder = False
+        label = ""
+
+        def SetLabel(self, text: str) -> bool:  # noqa: N802
+            self.label = text
+            return True
+
+        def GetLabel(self) -> str:  # noqa: N802
+            return self.label
+
+        def GetAnnotation(self) -> _Annotation:  # noqa: N802
+            return datum_ann
+
+    class _DatumDraw:
+        def InsertDatumTag2(self) -> _Tag:  # noqa: N802
+            picked_datum.face = dome
+            return _Tag()
+
+        def ClearSelection2(self, _all: bool) -> None:  # noqa: N802
+            pass
+
+    monkeypatch.setattr(
+        _drawing_gdt, "_select_annotation_entity", lambda *_args, **_kwargs: picked_datum
+    )
+    monkeypatch.setattr(_drawing_gdt, "rebuild_drawing", lambda *_args, **_kwargs: None)
+    _drawing_gdt.add_datum_feature(
+        type("_Adapter", (), {"swApp": _App(), "currentModel": _DatumDraw()})(),
+        object(),
+        edge_xy=(0.1, 0.2),
+        symbol_xy=(0.15, 0.25),
+        datum="A",
+        label="arbor datum",
+        entity_type="SILHOUETTE",
+    )
+
+    # 2. Feature-control frame
+    picked_fcf = _Silhouette(cylinder)
+    fcf_ann = _Annotation((_Silhouette(cylinder),), (46,), leaders=1)
+    fcf_ann.SetLeader3 = lambda *_args: 0
+    fcf_ann.SetPosition2 = lambda *_args: True
+
+    class _XmlFrame:
+        xml = ""
+
+        def SetSymbolXml(self, xml: str) -> bool:  # noqa: N802
+            self.xml = xml
+            return True
+
+        def GetSymbolXml(self) -> str:  # noqa: N802
+            return self.xml
+
+    frame = _XmlFrame()
+
+    class _Gtol:
+        def GetFrameCount(self) -> int:  # noqa: N802
+            return 1
+
+        def GetFrame(self, _idx: int) -> _XmlFrame:  # noqa: N802
+            return frame
+
+        def GetFormat(self) -> int:  # noqa: N802
+            return 2
+
+        def GetAnnotation(self) -> _Annotation:  # noqa: N802
+            return fcf_ann
+
+    class _FcfDraw:
+        def InsertGtol(self) -> _Gtol:  # noqa: N802
+            picked_fcf.face = dome
+            return _Gtol()
+
+        def ClearSelection2(self, _all: bool) -> None:  # noqa: N802
+            pass
+
+    monkeypatch.setattr(
+        _drawing_gdt, "_select_annotation_entity", lambda *_args, **_kwargs: picked_fcf
+    )
+    _drawing_gdt.add_feature_control_frame(
+        type("_Adapter", (), {"swApp": _App(), "currentModel": _FcfDraw()})(),
+        object(),
+        edge_xy=(0.1, 0.2),
+        frame_xy=(0.15, 0.25),
+        characteristic="perpendicularity",
+        tolerance="0.01",
+        datums=("A",),
+        label="arbor runout",
+        entity_type="SILHOUETTE",
+    )
+
+    # 3. Attached note
+    picked_note = _Silhouette(cylinder)
+    note_ann = _Annotation((_Silhouette(cylinder),), (46,), leaders=1)
+    note_ann.SetLeader3 = lambda *_args: 0
+    note_ann.SetPosition2 = lambda *_args: True
+
+    class _Note:
+        def GetAnnotation(self) -> _Annotation:  # noqa: N802
+            return note_ann
+
+    class _NoteDraw:
+        def InsertNote(self, _text: str) -> _Note:  # noqa: N802
+            picked_note.face = dome
+            return _Note()
+
+        def ClearSelection2(self, _all: bool) -> None:  # noqa: N802
+            pass
+
+    monkeypatch.setattr(
+        _drawing_leader_notes, "_select_view_entity", lambda *_args, **_kwargs: picked_note
+    )
+    monkeypatch.setattr(
+        _drawing_leader_notes, "rebuild_drawing", lambda *_args, **_kwargs: None
+    )
+    _drawing_leader_notes.add_attached_note(
+        type("_Adapter", (), {"swApp": _App(), "currentModel": _NoteDraw()})(),
+        object(),
+        text="GROUND",
+        entity_xy=(0.1, 0.2),
+        note_xy=(0.15, 0.25),
+        label="arbor note",
+        entity_type="SILHOUETTE",
+        attached_to=picked_note,
+    )
+
+    # 4. Measured dimension with picked_faces captured before insertion
+    face_a, face_b = object(), object()
+    end_a, end_b = _Silhouette(face_a), _Silhouette(face_b)
+    picked_faces = (
+        _drawing_attachment._silhouette_face(end_a, label="overall"),
+        _drawing_attachment._silhouette_face(end_b, label="overall"),
+    )
+    end_a.face = dome
+    end_b.face = dome
+    dim_ann = _Annotation((_Silhouette(face_a), _Silhouette(face_b)), (46, 46))
+    dim_model = type("_Dim", (), {"SystemValue": 0.025})()
+    dim_display = type(
+        "_DisplayDim",
+        (),
+        {
+            "GetAnnotation": lambda self: dim_ann,
+            "GetDimension2": lambda self, _idx: dim_model,
+        },
+    )()
+    measured = _drawing_edge_dimensions.assert_dimension_measures(
+        _Adapter(),
+        dim_display,
+        expected_mm=25.0,
+        label="overall",
+        entities=(end_a, end_b),
+        entity_types=("SILHOUETTE", "SILHOUETTE"),
+        picked_faces=picked_faces,
+    )
+    assert measured == pytest.approx(25.0)
 
 
 @pytest.mark.parametrize(
@@ -371,7 +653,7 @@ def test_feature_control_frame_refuses_a_dimension_attachment() -> None:
     with pytest.raises(ValueError, match="cannot attach to a DIMENSION"):
         _drawing_gdt.add_feature_control_frame(
             _Adapter(), None, edge_xy=(0.0, 0.0), frame_xy=(0.0, 0.0),
-            characteristic="runout", tolerance="0.01", label="runout",
+            characteristic="perpendicularity", tolerance="0.01", label="runout",
             entity_type="DIMENSION",
         )
 

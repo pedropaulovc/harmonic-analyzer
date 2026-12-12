@@ -37,6 +37,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 import _config
 from _check import check
 from _com import _early_bound, _read_member
+from _drawing_attachment import _silhouette_face
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -1017,6 +1018,7 @@ def build(adapter: Any) -> dict[str, str]:
         label="overall length",
     )
     ends = tuple(silhouettes[key] for key in OVERALL_FACES)
+    end_faces = tuple(_silhouette_face(end, label="overall length") for end in ends)
     overall = add_edge_dimension(
         adapter,
         left,
@@ -1035,6 +1037,7 @@ def build(adapter: Any) -> dict[str, str]:
         label="overall length",
         entities=ends,
         entity_types=("SILHOUETTE", "SILHOUETTE"),
+        picked_faces=end_faces,
     )
     overall = _early_bound(overall, "IDisplayDimension")
     set_reference_dimension(adapter, overall.GetAnnotation(), label="overall length")

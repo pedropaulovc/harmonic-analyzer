@@ -25,7 +25,7 @@ import math
 import settled_spring_seats
 import sm_gooseneck_geom
 import sm_gooseneck_spring_joint as spring_joint
-import sm_summing_lever_spec as lever
+import sm_summing_lever_interface as lever
 import sm_vn_knife_mount_dowel_spec as knife_dowel
 from _assembly_contract import assembly_contract
 from _printed_tolerance import printed_band_mm

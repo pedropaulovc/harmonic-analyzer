@@ -87,25 +87,45 @@ def dimension_segments(annotation: Any) -> list[Segment]:
     return segments
 
 
+# Per section line in GetSectionLineInfo2: layer, nSegments, then 7 values a
+# segment, 2 arrows of 9, two text points and the text height.
+_SECTION_LINE_HEAD = 2
+_SECTION_SEGMENT = 7
+_SECTION_ARROW = 9
+_SECTION_TEXT = 7
+
+# How far the reported shaft's end stands in from its chain end along the
+# chain (sheet metres): 2.00 mm on every seat read so far (drawing:
+# dt_crank_pinion 20260925T210727Z, drawing:mg_magnifying_wheel A-A and B-B
+# in runs 20261121T071639071Z and 20261122T184921959Z).
+_SECTION_ARROW_INSET = 0.002
+_SECTION_ARROW_TOLERANCE = 1e-4
+
+
 def parse_section_line_info(
     values: Sequence[float],
     chain_to_sheet: Callable[[Point3], Point] | None = None,
 ) -> list[Segment]:
-    """Parse section-line strokes from ``IView.GetSectionLineInfo2``.
+    """Parse printed section-line strokes from ``IView.GetSectionLineInfo2``.
 
-    Returns chain-line segments, arrow shafts, and arrowhead outlines (not text
-    label points). Chain points come back in model coordinates while arrows are
-    already in sheet coordinates; pass ``chain_to_sheet`` to map the chain onto
-    the sheet. Each arrowhead is tipped at the shaft end away from the chain,
-    raising if neither or both ends sit on the mapped chain.
+    Reads the seat's per-line layout ``[count, (layer, nSegments, nSegments x
+    (lineType, start[3], end[3]), arrow1[9], arrow2[9], text1[3], text2[3],
+    textHeight) x count]`` (#3346: the API help states a single leading layer,
+    which misreads the second line when a view carries more than one section).
+
+    Returns chain-line segments, printed arrow shafts, and arrowhead outlines
+    (not text label points). Chain points come back in model coordinates and
+    are mapped onto the sheet by ``chain_to_sheet``; arrows come back in sheet
+    coordinates one shaft length behind and 2 mm in from their printed tail on
+    the chain end (see :func:`_printed_arrow`).
     """
     values = [float(v) for v in values]
     if not values:
         return []
-    count, index, segments = int(values[0]), 2, []
+    count, index, segments = int(values[0]), 1, []
     for _ in range(count):
-        n = int(values[index])
-        index += 1
+        n = int(values[index + 1])
+        index += _SECTION_LINE_HEAD
         chain: list[Segment] = []
         for _ in range(n):
             start = (values[index + 1], values[index + 2], values[index + 3])
@@ -115,74 +135,78 @@ def parse_section_line_info(
             else:
                 stroke = (chain_to_sheet(start), chain_to_sheet(end))
             chain.append(stroke)
-            index += 7
+            index += _SECTION_SEGMENT
         segments.extend(chain)
         for arrow in (1, 2):
-            raw = values[index : index + 9]
-            start, end = (raw[0], raw[1]), (raw[3], raw[4])
-            width, height = raw[6], raw[7]
-            segments.append((start, end))
-            segments.extend(
-                arrowhead_outline(_tail_first(start, end, chain, arrow, raw), width, height)
-            )
-            index += 9
-        index += 7
+            raw = values[index : index + _SECTION_ARROW]
+            shaft = _printed_arrow((raw[0], raw[1]), (raw[3], raw[4]), chain, arrow)
+            segments.append(shaft)
+            segments.extend(arrowhead_outline(shaft, raw[6], raw[7]))
+            index += _SECTION_ARROW
+        index += _SECTION_TEXT
     if index != len(values):
         raise RuntimeError(f"section-line info has {len(values)} values, parsed {index}")
     return segments
 
 
-# Allowed overrun (sheet metres) for an arrow tail past a chain segment's end.
-# On dt_crank_pinion the chain extended 2.00 mm past the arrow tail; allow the
-# same 2 mm tolerance in the opposite direction.
-SECTION_CHAIN_OVERRUN = 0.002
-
-
-def _chain_inset(stroke: Segment, point: Point) -> float | None:
-    """How far inside the stroke's span ``point`` sits along its line.
-
-    Negative past an end; None when ``point`` is off the stroke's infinite
-    line by more than ``COLLINEAR_TOLERANCE``.
-    """
-    (x0, y0), (x1, y1) = stroke
-    length = math.dist((x0, y0), (x1, y1))
-    if length == 0.0:
-        return None
-    ux, uy = (x1 - x0) / length, (y1 - y0) / length
-    dx, dy = point[0] - x0, point[1] - y0
-    if abs(dx * uy - dy * ux) > COLLINEAR_TOLERANCE:
-        return None
-    along = dx * ux + dy * uy
-    return min(along, length - along)
-
-
-def _tail_first(
-    start: Point, end: Point, chain: Sequence[Segment], arrow: int, raw: Sequence[float]
+def _printed_arrow(
+    start: Point, end: Point, chain: Sequence[Segment], arrow: int
 ) -> Segment:
-    """The arrow shaft ordered tail (on the chain) to tip."""
-    insets = [
-        max(
-            (inset for stroke in chain if (inset := _chain_inset(stroke, point)) is not None),
-            default=None,
+    """The section arrow as printed, tail to tip: tail ON the chain's nearer
+    end, pointing along the reported ``start -> end``.
+
+    The reported shaft is not the printed one (#3346). MHA-MG-05's A-A
+    (mg-magnifying-wheel.pdf of run 20261121T201300466Z; run
+    20261122T184921959Z logged the same view's array) prints its left arrow
+    from the chain's end (0.042, 0.150) up to (0.042, 0.162), and the array
+    reports it from (0.044, 0.138) to (0.044, 0.150): the same direction, one
+    shaft length back and 2 mm in along the chain. The direction is the view's
+    sight line, the reported end sits 2 mm in along the chain, and the printed
+    tail is the chain's own end.
+
+    Raises unless ``end`` sits ``_SECTION_ARROW_INSET`` in from a chain end
+    along that end's stroke and the shaft stands square to it.
+    """
+    if not chain:
+        raise RuntimeError(f"section arrow {arrow}: no chain to stand on")
+    vector = (end[0] - start[0], end[1] - start[1])
+    length = math.hypot(*vector)
+    candidates = []
+    for chain_end, other_end in (
+        (chain[0][0], chain[0][1]),
+        (chain[-1][1], chain[-1][0]),
+    ):
+        along = math.dist(chain_end, other_end)
+        if along == 0.0 or length == 0.0:
+            continue
+        ix, iy = (other_end[0] - chain_end[0]) / along, (other_end[1] - chain_end[1]) / along
+        dx, dy = end[0] - chain_end[0], end[1] - chain_end[1]
+        inward = dx * ix + dy * iy
+        candidates.append(
+            (
+                abs(inward - _SECTION_ARROW_INSET),
+                abs(dx * iy - dy * ix),
+                abs(vector[0] * ix + vector[1] * iy) / length,
+                chain_end,
+            )
         )
-        for point in (start, end)
-    ]
-    on_chain = [inset is not None and inset >= -SECTION_CHAIN_OVERRUN for inset in insets]
-    if on_chain == [True, False]:
-        orientation, shaft, inset = "start on chain, tip at end", (start, end), insets[0]
-    elif on_chain == [False, True]:
-        orientation, shaft, inset = "end on chain, tip at start", (end, start), insets[1]
-    else:
+    if not candidates:
+        raise RuntimeError(f"section arrow {arrow}: zero-length shaft or chain")
+    inset_error, off_line, slant, tail = min(candidates, key=lambda item: item[0])
+    if (
+        inset_error > _SECTION_ARROW_TOLERANCE
+        or off_line > _SECTION_ARROW_TOLERANCE
+        or slant > 1e-3
+    ):
         raise RuntimeError(
-            f"section arrow {arrow}: cannot tell its tip -- start on chain "
-            f"{on_chain[0]}, end on chain {on_chain[1]} (insets {insets}); raw "
-            f"{list(raw)}, chain on the sheet {list(chain)}"
+            f"section arrow {arrow}: reported {start} -> {end} is not "
+            f"{_SECTION_ARROW_INSET * 1000:.1f} mm in from a chain end and square to "
+            f"the chain {list(chain)} (inset error {inset_error:.6f}, off line "
+            f"{off_line:.6f}, slant {slant:.6f})"
         )
-    _telemetry.info(
-        f"section arrow {arrow}: {orientation}; tail inset {inset * 1000:.2f} mm from "
-        f"the chain end (negative past it; allowance {SECTION_CHAIN_OVERRUN * 1000:.1f} mm)"
-    )
-    return shaft
+    tip = (tail[0] + vector[0], tail[1] + vector[1])
+    _telemetry.info(f"section arrow {arrow}: printed {tail} -> {tip}")
+    return (tail, tip)
 
 
 def arrowhead_outline(shaft: Segment, width: float, height: float) -> list[Segment]:
@@ -261,7 +285,9 @@ def section_line_segments(adapter: Any, view: Any) -> list[Segment]:
         _telemetry.debug(f"section chain point {point} -> sheet ({x:.6f}, {y:.6f})")
         return (x, y)
 
-    return parse_section_line_info(tuple(view.GetSectionLineInfo2() or ()), to_sheet)
+    raw = tuple(view.GetSectionLineInfo2() or ())
+    _telemetry.info(f"section view {name!r} GetSectionLineInfo2 {list(raw)}")
+    return parse_section_line_info(raw, to_sheet)
 
 
 def dimension_text_points(annotation: Any) -> list[Point]:

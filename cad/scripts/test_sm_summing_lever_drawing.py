@@ -989,3 +989,77 @@ def test_title_block_and_mass_material_name_one_gray_iron() -> None:
     assert "Gray" in lever_build.MATERIAL
     assert "MASK THREADS AND KNIFE INSERTS" in row["finish"]
     assert "NOT HARDENED" not in row["finish"]
+
+
+def test_narrow_interface_is_decoupled_from_lever_registry_row() -> None:
+    # #4042: non-lever consumers import sm_summing_lever_interface so edits to
+    # parts/sm-summing-lever.yaml never re-key unrelated parts or assemblies.
+    import sm_summing_lever_interface as iface
+    from _buildgraph import SCRIPTS_DIR, config_files_of, module_deps_of
+
+    iface_path = SCRIPTS_DIR / "sm_summing_lever_interface.py"
+    source = iface_path.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    direct_imports = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    } | {
+        node.module
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module
+    }
+    assert "_config" not in direct_imports
+    assert "parts/sm-summing-lever.yaml" not in config_files_of(iface_path)
+
+    # Pin the literal drawing unit and printed deviations to the lever row/spec.
+    assert iface.UNIT == sm_summing_lever_spec.UNIT == _config.parts("sm-summing-lever")["drawing_unit"]
+    for name in (
+        "HOLE_SPEC",
+        "HOLE_X",
+        "HOLE_COUNT",
+        "COUNTER_HOLE_SPEC",
+        "COEFFICIENT_T",
+        "COEFFICIENT_TOP_Y",
+        "COEFFICIENT_BOTTOM_Y",
+        "COEFFICIENT_T_DEVIATIONS",
+        "ANCHOR_H",
+        "ANCHOR_R",
+        "HEX_H",
+        "HEX_W",
+        "KNIFE_SEAT_Z_MINUS",
+        "KNIFE_SEAT_Z_PLUS",
+        "KNIFE_SHOULDER_DROP_MIN",
+        "KNIFE_SHOULDER_X_MAX",
+        "PLATE_L",
+        "PLATE_L_DEVIATIONS",
+        "PLATE_W",
+        "PLATE_Z_MINUS",
+        "PLATE_Z_PLUS",
+        "RIB_T",
+        "RIB_T_DEVIATIONS",
+        "TIP_X",
+    ):
+        assert getattr(iface, name) == getattr(sm_summing_lever_spec, name), name
+
+    # Every non-lever consumer in #4042 stays off sm_summing_lever_spec and
+    # parts/sm-summing-lever.yaml.
+    for consumer in (
+        "_ha_harmonic_analyzer_interference.py",
+        "_sm_summing_interference.py",
+        "build_ch_channel_assembly.py",
+        "build_sm_knife_mount.py",
+        "sm_knife_mount_spec.py",
+        "build_sm_summing_assembly.py",
+        "ch_vn_spring_hook_spec.py",
+        "error_budget.py",
+        "magnifying_bracket_joint_layout.py",
+        "sm_summing_assembly_spec.py",
+        "sm_vn_boss_hook_spec.py",
+        "spring_mount_geom.py",
+    ):
+        path = SCRIPTS_DIR / consumer
+        deps = {Path(dep).stem for dep in module_deps_of(path)}
+        assert "sm_summing_lever_spec" not in deps, consumer
+        assert "parts/sm-summing-lever.yaml" not in config_files_of(path), consumer

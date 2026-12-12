@@ -29,7 +29,7 @@ and as-supplied sizes are the vendor's, unchanged.
 import math
 
 import _config
-import sm_summing_lever_spec
+import sm_summing_lever_interface as sm_summing_lever_spec
 from _hole_spec import blind_cut_dia_mm
 from _package_units import drawing_unit
 from _printed_tolerance import angular_band_deg, printed_band_mm

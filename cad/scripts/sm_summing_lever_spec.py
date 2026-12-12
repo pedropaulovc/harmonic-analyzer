@@ -21,41 +21,43 @@ from __future__ import annotations
 import math
 
 import _config
-from _hole_spec import THREAD_MAJOR_MM, HoleSpec
+import sm_summing_lever_interface as _iface
+from _hole_spec import THREAD_MAJOR_MM
 from _inch_wall_limits import WALL_TARGET_MM
 from _package_units import drawing_unit
 from _printed_tolerance import (
-    angular_band_deg,
     inside_corner_radius_mm,
     printed_band_mm,
     printed_deviations,
 )
-from stock_anchor_geom import ANCHOR_9489T111, ANCHOR_9490T1
-
+from stock_anchor_geom import ANCHOR_9489T111
 
 from _gtol_planar import PlanarFace
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
-MM_PER_IN = 25.4
+MM_PER_IN = _iface.MM_PER_IN
 UNIT = drawing_unit("parts/sm-summing-lever", _config.parts("sm-summing-lever"))
 
 # Nominal geometry (mm); plate/web centring per owner issue #2129.
-PLATE_W = 1.75 * MM_PER_IN  # 44.45 coefficients-plate width (X)
+# Shared interface constants live in sm_summing_lever_interface (#4042);
+# PLATE_Z_PLUS / PLATE_Z_MINUS / PLATE_L stay top-level assignments so the
+# spec's import-time end-wall guard tests can mutate them cleanly.
+PLATE_W = _iface.PLATE_W  # 44.45 coefficients-plate width (X)
 # Owner ruling 4 (#1038, 2026-11-11): .300 pitch lengthens the tap row
 # 134.07 -> 144.78 mm, extending the front (-Z) end .25 in while keeping rear
 # (+Z, datum B), origin (installed SUMMING_Z), counter boss, and mid rib fixed.
 # Every Z station references PLATE_Z_PLUS or PLATE_Z_MINUS, never a half length.
-PLATE_Z_PLUS = 3.0 * MM_PER_IN  # +76.20 rear body end, datum B
-PLATE_Z_MINUS = -3.25 * MM_PER_IN  # -82.55 front body end
+PLATE_Z_PLUS = _iface.PLATE_Z_PLUS  # +76.20 rear body end, datum B
+PLATE_Z_MINUS = _iface.PLATE_Z_MINUS  # -82.55 front body end
 PLATE_L = PLATE_Z_PLUS - PLATE_Z_MINUS  # 158.75 plate / pivot length (Z), 6.25
-COEFFICIENT_T = 7.0  # uniform plate centred on the pivot/trunnion axis
+COEFFICIENT_T = _iface.COEFFICIENT_T  # uniform plate centred on the pivot/trunnion axis
 COUNTER_WEB_T = COEFFICIENT_T  # negative-X web shares the plate's two faces
-COEFFICIENT_TOP_Y = COEFFICIENT_T / 2.0  # +3.50 spring-anchor seats
-COEFFICIENT_BOTTOM_Y = -COEFFICIENT_T / 2.0  # -3.50 plate underside
+COEFFICIENT_TOP_Y = _iface.COEFFICIENT_TOP_Y  # +3.50 spring-anchor seats
+COEFFICIENT_BOTTOM_Y = _iface.COEFFICIENT_BOTTOM_Y  # -3.50 plate underside
 CYL_R = 0.5 * MM_PER_IN  # 12.70 pivot-cylinder radius
-SUM_H = 3.0 * MM_PER_IN  # 76.20 summation reach (-X)
-ANCHOR_R = 0.375 * MM_PER_IN  # 9.525 summation-anchor outer radius
-ANCHOR_H = 0.75 * MM_PER_IN  # 19.05 summation-anchor boss height (Y)
+SUM_H = _iface.SUM_H  # 76.20 summation reach (-X)
+ANCHOR_R = _iface.ANCHOR_R  # 9.525 summation-anchor outer radius
+ANCHOR_H = _iface.ANCHOR_H  # 19.05 summation-anchor boss height (Y)
 
 # Hex knife-edge trunnion (vertex-up). Narrowed from 8.653 (118.6 deg) to 8.080
 # (115.1 deg) so worst-case rock stays >= 5.0 deg inside the sm-knife-mount
@@ -63,14 +65,14 @@ ANCHOR_H = 0.75 * MM_PER_IN  # 19.05 summation-anchor boss height (Y)
 # build_sm_summing_assembly.KNIFE_FREE_ROCK_WORST_DEG). Width prints REF;
 # vertex height prints .XXX at HEX_BAND. Keeps mm nominals (#290), printed at
 # KNIFE_ENVELOPE_PLACES (.318 / .404 / .159).
-HEX_W = 8.080
-HEX_H = 10.268
-KNIFE_ENVELOPE_PLACES = 3
+HEX_W = _iface.HEX_W
+HEX_H = _iface.HEX_H
+KNIFE_ENVELOPE_PLACES = _iface.KNIFE_ENVELOPE_PLACES
 # Title-block .XXX on HEX_H.
 HEX_BAND = printed_band_mm(KNIFE_ENVELOPE_PLACES, unit=UNIT)
-HEX_DEPTH = 21.717  # .855
+HEX_DEPTH = _iface.HEX_DEPTH  # .855
 # Included angle of the knife-edge ridge (the top vertex of the hexagon).
-RIDGE_ANGLE_DEG = 2.0 * math.degrees(math.atan2(HEX_W / 2.0, HEX_H / 4.0))
+RIDGE_ANGLE_DEG = _iface.RIDGE_ANGLE_DEG
 # Each ridge is truncated by a small round (drawing-guidelines rule 16; owner
 # ruling 2026-10-16: the user's ask timed out and the recommended option was
 # auto-selected), modelled at its printed limit, R.004 MAX; HEX_H stays the
@@ -98,26 +100,14 @@ KNIFE_RIDGE_TANGENT_XY = (
 # off vertical). Each stub is the hex end of a 4140 HT insert bonded into a
 # slot in the iron body (owner ruling 2026-12-02, Q29 P;
 # sm_summing_lever_cut_spec), as hard as the MHA-SM-02 seat.
-KNIFE_FLANK_TO_SIDE_DEG = round(180.0 - RIDGE_ANGLE_DEG / 2.0, 1)  # 122.4 printed
-KNIFE_FLANK_TO_SIDE_TOL_DEG = angular_band_deg(unit=UNIT)  # the title block's ±1°
-RIDGE_FROM_SIDE = HEX_W / 2.0  # 4.040 from each side face, printed .159
-RIDGE_FROM_SIDE_TOL = 0.0508  # +/-.002
+KNIFE_FLANK_TO_SIDE_DEG = _iface.KNIFE_FLANK_TO_SIDE_DEG  # 122.4 printed
+KNIFE_FLANK_TO_SIDE_TOL_DEG = _iface.KNIFE_FLANK_TO_SIDE_TOL_DEG  # the title block's ±1°
+RIDGE_FROM_SIDE = _iface.RIDGE_FROM_SIDE  # 4.040 from each side face, printed .159
+RIDGE_FROM_SIDE_TOL = _iface.RIDGE_FROM_SIDE_TOL  # +/-.002
 # The worst shoulder at the printed limit: .159 + .002 = .161 (4.0894).
-KNIFE_SHOULDER_X_MAX = (
-    RIDGE_FROM_SIDE
-    + printed_deviations(
-        RIDGE_FROM_SIDE,
-        KNIFE_ENVELOPE_PLACES,
-        (-RIDGE_FROM_SIDE_TOL, RIDGE_FROM_SIDE_TOL),
-        unit=UNIT,
-    )[1]
-)
-KNIFE_FLANK_HALF_MAX_DEG = 180.0 - (
-    KNIFE_FLANK_TO_SIDE_DEG - KNIFE_FLANK_TO_SIDE_TOL_DEG
-)
-KNIFE_SHOULDER_DROP_MIN = KNIFE_SHOULDER_X_MAX / math.tan(
-    math.radians(KNIFE_FLANK_HALF_MAX_DEG)
-)
+KNIFE_SHOULDER_X_MAX = _iface.KNIFE_SHOULDER_X_MAX
+KNIFE_FLANK_HALF_MAX_DEG = _iface.KNIFE_FLANK_HALF_MAX_DEG
+KNIFE_SHOULDER_DROP_MIN = _iface.KNIFE_SHOULDER_DROP_MIN
 # In the model both stubs are one prism (build_sm_summing_lever._hex_knife,
 # verified by _assert_knife_sides_coplanar), so their side faces share planes.
 # Each ridge sits RIDGE_FROM_SIDE +/-RIDGE_FROM_SIDE_TOL from its side, and the
@@ -165,9 +155,9 @@ SURFACE_FINISHES = (
 # 20 channel-spring lower anchors (McMaster 9489T111, ch-vn-spring-hook) thread
 # directly into the coefficient plate without their supplied nut (#2326): one
 # native through-tap seed + linear pattern, sized from ANCHOR_9489T111.
-HOLE_SPEC = HoleSpec("tapped", ANCHOR_9489T111.thread_size)
-HOLE_X = 39.85
-HOLE_COUNT = 20
+HOLE_SPEC = _iface.HOLE_SPEC
+HOLE_X = _iface.HOLE_X
+HOLE_COUNT = _iface.HOLE_COUNT
 CHANNEL_Z0 = -72.1715  # _cone_axis_constants.FORMER_CHANNEL_Z0 (#1038 re-pitch)
 CHANNEL_PITCH = 7.62  # machine channels.station_pitch_mm, .300
 # Spring stations sit on the channel arm / cam plane
@@ -180,7 +170,7 @@ HOLE_Z_OFFSET = -3.81
 # Full coefficient plate supplies the spring tap's 1.5D engagement at .XX, with
 # its top as the spring-eye seat (no separate pad or step). All three +X ribs
 # share one tangent wrap/flank/root profile.
-RIB_T = 5.08  # every edge/middle rib extrusion, .20 on the ordinary .XX band
+RIB_T = _iface.RIB_T  # every edge/middle rib extrusion, .20 on the ordinary .XX band
 RIB_WRAP_R = 0.6 * MM_PER_IN  # R15.24 around the unchanged R12.70 pivot
 # 1.41 on the .XX grid; at its printed MAX (36.068) clear of the worst
 # protruding anchor-shank footprint at X37.970 (no jam nut, #2326).
@@ -194,11 +184,11 @@ RIB_BLEND_R_TOL_TYPE = 6  # swTolType_e.swTolMAX
 # Counter-spring lower anchor (McMaster 9490T1, sm-vn-boss-hook) threads
 # directly through the summation-anchor boss without a nut, cut after the
 # structural ribs so none can refill it.
-COUNTER_HOLE_SPEC = HoleSpec("tapped", ANCHOR_9490T1.thread_size)
+COUNTER_HOLE_SPEC = _iface.COUNTER_HOLE_SPEC
 
 # Derived dimensions.
 CYL_DIA = 2.0 * CYL_R  # 25.4
-TIP_X = -SUM_H  # -76.20 summation tip / anchor X
+TIP_X = _iface.TIP_X  # -76.20 summation tip / anchor X
 # Preserve the nominal tangent apex exactly; rounding is drawing-only.
 COUNTER_FLANK_ANGLE_DEG = math.degrees(math.asin(RIB_WRAP_R / abs(TIP_X)))
 HOLE_Z_FIRST = CHANNEL_Z0 + HOLE_Z_OFFSET

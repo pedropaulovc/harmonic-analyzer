@@ -454,7 +454,7 @@ import ch_channel_lever_spec  # noqa: E402
 import ch_vn_channel_spring_stock_geom as spring_stock  # noqa: E402
 import spring_mount_geom as spring_mounts  # noqa: E402
 import ch_vn_spring_hook_spec  # noqa: E402
-import sm_summing_lever_spec  # noqa: E402
+import sm_summing_lever_interface as sm_summing_lever_spec  # noqa: E402
 from stock_anchor_geom import ANCHOR_9489T111  # noqa: E402
 
 # Bushing OD faces (Ø10/Ø12 vs Ø6.35 shaft) are the unambiguous concentric

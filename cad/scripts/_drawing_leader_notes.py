@@ -19,6 +19,7 @@ from _drawing_attachment import (
     _assert_attached_to,
     _assert_leader_lands,
     _is_same_attachment,
+    _silhouette_face,
 )
 from _drawing_common import rebuild_drawing
 from _drawing_notes import property_link
@@ -123,12 +124,18 @@ def add_attached_note(
     )
     draw = adapter.currentModel
     expected = attached_to if attached_to is not None else entity
+    attachment = expected if landing is not None else attached_to
+    picked_face = (
+        _silhouette_face(attachment, label=label)
+        if entity_type.upper() == "SILHOUETTE" and attachment is not None
+        else None
+    )
     if landing is not None:
         manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
         count = int(manager.GetSelectedObjectCount2(-1))
         selected = manager.GetSelectedObject6(1, -1) if count == 1 else None
         if count != 1 or not _is_same_attachment(
-            adapter, selected, expected, entity_type.upper()
+            adapter, selected, expected, entity_type.upper(), picked_face=picked_face
         ):
             raise RuntimeError(
                 f"attached-note selection changed before landing ({label}): count={count}"
@@ -151,7 +158,7 @@ def add_attached_note(
         count = int(manager.GetSelectedObjectCount2(-1))
         selected = manager.GetSelectedObject6(1, -1) if count == 1 else None
         if count != 1 or not _is_same_attachment(
-            adapter, selected, expected, entity_type.upper()
+            adapter, selected, expected, entity_type.upper(), picked_face=picked_face
         ):
             raise RuntimeError(
                 f"attached-note selection changed after landing ({label}): count={count}"
@@ -193,7 +200,6 @@ def add_attached_note(
         or int(annotation.GetLeaderCount()) != 1
     ):
         raise RuntimeError(f"attached note lacks one arrow ({label})")
-    attachment = expected if landing is not None else attached_to
     if attachment is not None:
         _assert_attached_to(
             adapter,
@@ -202,6 +208,7 @@ def add_attached_note(
             entity_type=entity_type,
             what="attached note",
             label=label,
+            picked_face=picked_face,
         )
     if landing is not None:
         points = tuple(

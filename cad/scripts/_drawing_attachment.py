@@ -79,7 +79,31 @@ _ATTACHMENT_SELECT_TYPES = {
 }
 
 
-def _is_same_attachment(adapter: Any, attached: Any, entity: Any, kind: str) -> bool:
+def _silhouette_face(entity: Any, *, label: str) -> Any:
+    """Read a picked ``ISilhouetteEdge``'s owning face once at pick time.
+
+    The ``ISilhouetteEdge`` handle itself is transient: on MHA-DT-13 at a
+    176.4538 mm arbor (#3478, runs 20261123T194841143Z and 20261123T221138793Z)
+    it read the Ø.375 cylinder before ``InsertSurfaceFinishSymbol3`` and the
+    north dome straight after it, before any rebuild, while the annotation
+    stayed attached to the cylinder's silhouette.  Read ``GetFace()`` at pick
+    time and pass that ``IFace2`` as ``picked_face`` to
+    :func:`_is_same_attachment` / :func:`_assert_attached_to`.
+    """
+    face = _early_bound(entity, "ISilhouetteEdge").GetFace()
+    if face is None:
+        raise RuntimeError(f"picked silhouette has no owning face ({label})")
+    return face
+
+
+def _is_same_attachment(
+    adapter: Any,
+    attached: Any,
+    entity: Any,
+    kind: str,
+    *,
+    picked_face: Any | None = None,
+) -> bool:
     """Whether ``attached`` is the ``kind`` entity an annotation was inserted on.
 
     ``ISldWorks::IsSame`` reads 1 for the model edge or face itself, and 0 for
@@ -90,10 +114,18 @@ def _is_same_attachment(adapter: Any, attached: Any, entity: Any, kind: str) -> 
     and frames, and the drawing's ``IsSamePersistentID`` agreed.  A cylinder's
     two flank silhouettes share that face; the leader-landing check tells them
     apart.
+
+    For ``SILHOUETTE``, pass ``picked_face`` captured at pick time via
+    :func:`_silhouette_face`: asking the picked ``ISilhouetteEdge`` handle for
+    its face after annotation insertion can read a different face (#3481).
     """
     if kind != "SILHOUETTE":
         return int(adapter.swApp.IsSame(attached, entity)) == 1
-    selected_face = _early_bound(entity, "ISilhouetteEdge").GetFace()
+    selected_face = (
+        picked_face
+        if picked_face is not None
+        else _early_bound(entity, "ISilhouetteEdge").GetFace()
+    )
     attached_face = _early_bound(attached, "ISilhouetteEdge").GetFace()
     if selected_face is None or attached_face is None:
         return False
@@ -109,6 +141,7 @@ def _assert_attached_to(
     what: str,
     label: str,
     expected_leaders: int = 1,
+    picked_face: Any | None = None,
 ) -> None:
     """Fail unless ``annotation`` is still attached, by ``expected_leaders``
     live leaders, to exactly ``entity``, an ``entity_type`` (EDGE, FACE or
@@ -117,7 +150,8 @@ def _assert_attached_to(
     The count, type and entity readbacks must agree on one entity of that
     type -- ``IGtol.IsAttached`` and ``ISFSymbol.IsAttached`` keep reading
     True on a detached symbol -- and that entity must be ``entity`` by
-    :func:`_is_same_attachment`.  A leader move re-solves the attachment:
+    :func:`_is_same_attachment` (using ``picked_face`` captured at pick time
+    for silhouettes, #3481).  A leader move re-solves the attachment:
     ``SetLeaderAttachmentPointAtIndex`` detached a feature-control frame
     (entities=0) on the #1105 platen_guide leaf.  A datum tag's triangle is
     not a leader (``GetLeaderCount`` reads 0 on every datum tag), so it
@@ -137,7 +171,9 @@ def _assert_attached_to(
         and types == (_ATTACHMENT_SELECT_TYPES[kind],)
         and attached[0] is not None
     )
-    same = one and _is_same_attachment(adapter, attached[0], entity, kind)
+    same = one and _is_same_attachment(
+        adapter, attached[0], entity, kind, picked_face=picked_face
+    )
     if not same or dangling or leaders != expected_leaders:
         raise RuntimeError(
             f"{what} lost its {kind.lower()} attachment ({label}): "
@@ -154,6 +190,7 @@ def _expected_pick(
     entity_type: str,
     what: str,
     label: str,
+    picked_face: Any | None = None,
 ) -> Any:
     """The entity an annotation must end up on: ``expected`` when the recipe
     named one, else what the pick returned.
@@ -168,7 +205,7 @@ def _expected_pick(
     if expected is None:
         return selected
     if expected is not selected and not _is_same_attachment(
-        adapter, selected, expected, entity_type.upper()
+        adapter, selected, expected, entity_type.upper(), picked_face=picked_face
     ):
         raise RuntimeError(
             f"{what} pick resolved to a {entity_type.lower()} other than the "

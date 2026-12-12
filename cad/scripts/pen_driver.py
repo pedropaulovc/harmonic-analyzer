@@ -43,22 +43,22 @@ def _phases_deg() -> list[float]:
     return [ch["phase_deg"] for ch in _config.channels()]
 
 
-def peak_pen_y() -> float:
+def peak_pen_y(coeffs: list[float] | None = None) -> float:
     """Max |pen_y| over one fundamental period (the curve's half-amplitude)."""
-    terms = truth_model.pen_terms()
+    terms = truth_model.pen_terms(coeffs)
     peak = max(
         abs(truth_model.pen_y_of(terms, 2 * math.pi * k / _SAMPLES)) for k in range(_SAMPLES)
     )
     return peak or 1.0
 
 
-def scale_mm_per_unit() -> float:
+def scale_mm_per_unit(coeffs: list[float] | None = None) -> float:
     """Physical mm of pen travel per unit of ``truth_model.pen_y``."""
-    return stroke_half_mm() / peak_pen_y()
+    return stroke_half_mm() / peak_pen_y(coeffs)
 
 
-def pen_y_rest() -> float:
-    return truth_model.pen_y(math.radians(rest_crank_deg()))
+def pen_y_rest(coeffs: list[float] | None = None) -> float:
+    return truth_model.pen_y(math.radians(rest_crank_deg()), coeffs)
 
 
 def _decimal(x: float) -> str:
@@ -72,17 +72,21 @@ def _decimal(x: float) -> str:
     return f"{x:.15f}"
 
 
-def expected_tip_disp_mm(theta_rad: float) -> float:
+def expected_tip_disp_mm(
+    theta_rad: float, coeffs: list[float] | None = None
+) -> float:
     """Pen-tip Y displacement (from the rest pose) the driver should realise."""
-    return scale_mm_per_unit() * (truth_model.pen_y(theta_rad) - pen_y_rest())
+    return scale_mm_per_unit(coeffs) * (
+        truth_model.pen_y(theta_rad, coeffs) - pen_y_rest(coeffs)
+    )
 
 
-def chain_links() -> list[tuple[str, str]]:
+def chain_links(coeffs: list[float] | None = None) -> list[tuple[str, str]]:
     """``(global_name, expression)`` for the S1..S20 partial-sum of the raw
     curve ``Σ a_j·cos(j·CrankDeg + φ_j)`` (all 20 harmonics, so an arbitrary
     coefficient vector still sums)."""
     js = truth_model.harmonics()
-    amps = truth_model.coefficients("config")
+    amps = truth_model.coefficients("config") if coeffs is None else coeffs
     phases = _phases_deg()
     links: list[tuple[str, str]] = []
     for i, (a, j, phi) in enumerate(zip(amps, js, phases), start=1):
@@ -100,7 +104,14 @@ def set_crank_deg(adapter, theta_deg: float) -> None:
         raise RuntimeError(f"set {CRANK_GLOBAL}={theta_deg}: {res.error}")
 
 
-def install(adapter, travel_mate_name: str, base_doc: float, factor: float) -> dict:
+def install(
+    adapter,
+    travel_mate_name: str,
+    base_doc: float,
+    factor: float,
+    *,
+    coeffs: list[float] | None = None,
+) -> dict:
     """Install the globals + equation that drive the named travel mate.
 
     Args:
@@ -108,6 +119,9 @@ def install(adapter, travel_mate_name: str, base_doc: float, factor: float) -> d
         travel_mate_name: the pen-rod travel distance mate (``_mate`` return name).
         base_doc: that mate's D1 value in DOCUMENT units (read after creation).
         factor: document units per mm (``base_doc / base_mm``).
+        coeffs: optional amplitude vector overriding the configured preset
+            (e.g. ``truth_model.coefficients("square")`` for a non-zero
+            transient verification sweep under the neutral preset, #890).
     """
     from solidworks_mcp.adapters.base import (
         CreateEquationParameters, SetGlobalVariableParameters,
@@ -120,19 +134,21 @@ def install(adapter, travel_mate_name: str, base_doc: float, factor: float) -> d
             raise RuntimeError(f"global {name} rejected: {res.error}")
         return float(res.data.get("value"))
 
+    scale = scale_mm_per_unit(coeffs)
+    rest_y = pen_y_rest(coeffs)
     setg("Magnify", f"{truth_model.magnify():.12g}")
     setg(CRANK_GLOBAL, f"{rest_crank_deg():g}")
-    links = chain_links()
+    links = chain_links(coeffs)
     for name, expr in links:
         setg(name, expr)
     setg("PenY", f'"Magnify" * "S{len(links)}"')
-    setg("PenScale", f"{scale_mm_per_unit() * factor:.12g}")
+    setg("PenScale", f"{scale * factor:.12g}")
     # Rest offset as a GLOBAL (not an inline literal): an arbitrary coefficient
     # vector can put pen_y(rest) anywhere, and inlining it risks a double operator
     # (``- -1.9e-13``) and exponent notation the SW parser rejects -- both avoided
     # by referencing a plain fixed-decimal global. At rest the mate == base, so the
     # saved render pose is held for ANY coefficient vector.
-    setg("PenRest", _decimal(pen_y_rest()))
+    setg("PenRest", _decimal(rest_y))
 
     eqn = (f'"D1@{travel_mate_name}" = {base_doc:.9f} '
            f'+ "PenScale" * ("PenY" - "PenRest")')
@@ -142,7 +158,7 @@ def install(adapter, travel_mate_name: str, base_doc: float, factor: float) -> d
     return {
         "equation": eqn,
         "links": len(links),
-        "scale_mm_per_unit": scale_mm_per_unit(),
+        "scale_mm_per_unit": scale,
         "rest_deg": rest_crank_deg(),
         "stroke_half_mm": stroke_half_mm(),
     }

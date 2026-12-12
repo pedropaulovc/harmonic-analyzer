@@ -52,7 +52,7 @@ from _printed_tolerance import (
     printed_band_mm,
 )
 from _surface_finish import MACHINED_UM, SEAT_UM, SurfaceFinishControl
-from sm_summing_lever_spec import HEX_H, HEX_W
+from sm_summing_lever_interface import HEX_H, HEX_W
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the bands,
 # places and roughness below are authored for it.
