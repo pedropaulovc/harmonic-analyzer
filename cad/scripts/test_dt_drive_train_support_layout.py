@@ -1557,6 +1557,7 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
     from _external_thread_limits import shank_float_max_mm
     from _hole_spec import blind_cut_dia_mm
     from _printed_tolerance import drilled_oversize_mm, printed_deviations
+    from dt_pinion_spring_section import SCREW_EAST_OF_PIVOT
 
     cos_lean = math.cos(math.radians(drive.STRAP_LEAN_DEG))
     east_room = []
@@ -1581,25 +1582,43 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
     # Re-deriving the installed solid from the unchanged 52.319 mm FREE form
     # (#3778, owner ruling 2026-12-12, Q3 Option A; physical as-formed blade
     # root cantilever arm) lowers CONTACT_T from 23.0 to 22.543 mm, shifting
-    # the #1037 window from ~0.67/0.67 to ~0.607 east / ~0.719 west while
-    # keeping the limiting side above the 0.594 mm gage-leaf stop stack.
-    assert min(east_room) == pytest.approx(0.6073, abs=0.005)
-    assert min(west_room) == pytest.approx(0.7192, abs=0.005)
-    window = min(min(east_room), min(west_room))
-    assert window >= 0.60
-    # The best named-datum stop #1037 found: a gage leaf on edge against the
-    # back block's east end, the pad screwed through its clearance hole.  The
-    # leaf is a stop, so only its tolerance enters (owner P2, 2026-11-24).
+    # the #1037 window from ~0.67/0.67 to ~0.607 east / ~0.719 west.
+    east = min(east_room)
+    west = min(west_room)
+    assert east == pytest.approx(0.6073, abs=0.005)
+    assert west == pytest.approx(0.7192, abs=0.005)
+    window = min(east, west)
+
+    screw_float = shank_float_max_mm(
+        blind_cut_dia_mm(drive.SPR_HOLE_SPEC) + drilled_oversize_mm(unit=drive.SPR_UNIT),
+        drive.FSCREW_THREAD,
+    )
+    # Actual MHA-DT-00 step rig-located A (sheet 16 row spring-foot): sets the
+    # foot hole centre directly right of the MHA-DT-19 axis with calipers to
+    # .79 in (20.066 mm, +0.066 mm east of SCREW_EAST_OF_PIVOT = 20.0 mm).
+    # Even at half a printed .XX digit (+/-.005 in = 0.127 mm, 10x caliper
+    # resolution) plus full #4 screw float (0.3353 mm), the worst-case plain
+    # sum closes on both sides with shop-readable margin (east 0.528 <= 0.607,
+    # +0.079 mm / +.0031 in; west 0.396 <= 0.719, +0.323 mm / +.0127 in).
+    printed_station = round(SCREW_EAST_OF_PIVOT / 25.4, 2) * 25.4
+    station_east_bias = printed_station - SCREW_EAST_OF_PIVOT
+    caliper_half_step = 0.005 * 25.4
+    assert station_east_bias + caliper_half_step + screw_float <= east
+    assert -station_east_bias + caliper_half_step + screw_float <= west
+
+    # Legacy #1037 gage-leaf-against-MHA-DT-18-east-end stop stack
+    # (after_setting basis, tolerance-policy.md owner rulings 2026-11-11 and
+    # 2026-11-24: combine independent residuals by RSS, with the plain sum
+    # beside it). RSS = 0.4209 mm (+0.186 mm / +.0073 in margin); plain sum =
+    # 0.60203 mm (0.0127 + 0.254 + 0.33533) also stays under 0.6073 mm.
     placement = {
         "gage leaf tolerance": _LEAF_TOL,
         "MHA-DT-18 east end from its pivot bore, .XX": printed_deviations(
             BLOCK_EAST, 2, unit="in"
         )[1],
-        "#4 screw float in the pad's clearance hole": shank_float_max_mm(
-            blind_cut_dia_mm(drive.SPR_HOLE_SPEC) + drilled_oversize_mm(unit=drive.SPR_UNIT),
-            drive.FSCREW_THREAD,
-        ),
+        "#4 screw float in the pad's clearance hole": screw_float,
     }
+    assert math.hypot(*placement.values()) <= window
     assert sum(placement.values()) <= window
 
 

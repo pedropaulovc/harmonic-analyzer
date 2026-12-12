@@ -268,7 +268,6 @@ def test_installed_and_free_developed_lengths_match() -> None:
     )
     assert abs(geometry.INSTALLED_DEVELOPED_LENGTH - geometry.FREE_DEVELOPED_LENGTH) < 1e-6
     assert abs(installed_developed_length_mm - free_developed_length_mm) < 1e-6
-    assert abs(installed_developed_length_mm - free_developed_length_mm) < 1e-3
     assert installed_developed_length_mm == pytest.approx(
         geometry.INSTALLED_DEVELOPED_LENGTH, abs=1e-9
     )
