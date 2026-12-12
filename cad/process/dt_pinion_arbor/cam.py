@@ -6,15 +6,14 @@ match-drilled through MHA-DT-33 at assembly (MHA-DT-00 step 11, #2378).
 part's exported ``features.toml`` and the plan/shop TOML, then runs
 :func:`build` inside headless FreeCAD (``freecadcmd``) with that context and
 checks the posted G-code against :func:`expectations`. The head's and the
-shaft's diameters, both holes' stations from the head's rear face and their
-diameter bands come from the feature export; the bar, the parallel, the
-overhang, the spots, the pecks and each tool's run past the work from
-``plan.toml`` ``[parameters]`` and ``milling_cuts``; the C drill's, the
-reamer's and the 1/16's diameters from ``shop/``. Every path is written here
-(``rt.custom``). Typed here, because no record carries them: the #2 centre
-drill's catalogue geometry (it sets the spot depths), the twist drills' 118°
-point, the safe and clearance heights and the vise jaws' depth (keep-out
-shapes only).
+shaft's diameters, the cross hole's station from the head's rear face and its
+diameter band come from the feature export; the bar, the parallel, the
+overhang, the spot and each tool's run past the work from ``plan.toml``
+``[parameters]`` and ``milling_cuts``; the C drill's and the reamer's
+diameters from ``shop/``. Every path is written here (``rt.custom``). Typed
+here, because no record carries them: the #2 centre drill's catalogue geometry
+(it sets the spot depth), the twist drill's 118° point, the safe and clearance
+heights and the vise jaws' depth (keep-out shapes only).
 
 Route (``plan.toml``): both ends are faced, the blank otherwise still 5/8
 bar its whole length (its full section keeps the overhang stiff under the
@@ -45,25 +44,21 @@ LOAD_FIRST_TOOL = ("dt-pinion-arbor-01-cross-hole",)
 # list among these (the saw, the lathe tools, the gauges and the files are not).
 CAM_TOOLS = ("spot", "drill-c", "reamer")
 IN = 25.4
-# ANSI #2 combined drill and countersink, 60° included, its pilot ground with
-# a 118° point (as the dt_pinion_cam recipe): the shop record names the tool,
-# not its geometry.
+# ANSI #2 combined drill and countersink, 60° included (as the dt_pinion_cam
+# recipe): the shop record names the tool, not its geometry.
 CENTRE_DRILL = {
     "body_mm": 3 / 16 * IN,
     "pilot_mm": 5 / 64 * IN,
     "pilot_length_mm": 5 / 64 * IN,
     "point_deg": 60.0,
-    "pilot_point_deg": 118.0,
 }
 # Jobber drills' point (the shop records give the diameter only).
 DRILL_POINT_DEG = 118.0
 # Drill R planes start this far above the bar's top: real G0 brings the tool
 # down to it, beside the jaws.
 SAFE_MM = 1.0
-# Moves to and from the holes run this far above the jaw tops.
+# Moves to and from the hole run this far above the jaw tops.
 CLEAR_MM = 5.0
-# Rapid re-entry into a pecked hole stops this far above the last peck.
-PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped bar.
 JAW_DEPTH_MM = IN
 # A plan number the recipe recomputes must agree to this (its rounding).
@@ -147,14 +142,6 @@ def _countersink_depth(dia: float) -> float:
     return CENTRE_DRILL["pilot_length_mm"] + (dia - pilot) / 2 / math.tan(half)
 
 
-def _pilot_depth(dia: float) -> float:
-    """Depth at which the centre drill's pilot point alone reaches ``dia``;
-    refused unless it is under the pilot."""
-    if not 0 < dia < CENTRE_DRILL["pilot_mm"]:
-        raise ValueError(f"spot Ø{dia:.3f} is not under the pilot")
-    return dia / 2 / math.tan(math.radians(CENTRE_DRILL["pilot_point_deg"] / 2))
-
-
 def _point(dia: float) -> float:
     """A twist drill's point length."""
     return dia / 2 / math.tan(math.radians(DRILL_POINT_DEG / 2))
@@ -178,27 +165,6 @@ def _plunge(
     ]
 
 
-def _pecked(xy: list[float], tip: float, peck: float, clear: float) -> list[str]:
-    """Drill from the bar's top to ``tip`` in pecks of ``peck``, each with a
-    full retract to the R plane and a rapid back to just above the last peck.
-    Moves to and from the hole run at ``clear``."""
-    clear, r_plane = _r(clear), _r(SAFE_MM)
-    depths = []
-    depth = 0.0
-    while depth - peck > tip + 1e-6:
-        depth -= peck
-        depths.append(_r(depth))
-    depths.append(_r(tip))
-    lines = [f"G0 Z{clear:.3f}", f"G0 X{xy[0]:.3f} Y{xy[1]:.3f}", f"G0 Z{r_plane:.3f}"]
-    previous = None
-    for z in depths:
-        if previous is not None:
-            lines += [f"G0 Z{r_plane:.3f}", f"G0 Z{_r(previous + PECK_REENTRY_MM):.3f}"]
-        lines.append(f"G1 Z{z:.3f} F{{feed}}")
-        previous = z
-    return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
-
-
 def _frame(
     origin: list[float], y_axis: list[float], z_axis: list[float]
 ) -> dict[str, Any]:
@@ -219,9 +185,9 @@ def _to(frame: dict[str, Any], p: list[float]) -> list[float]:
 
 
 def _geometry(features: dict[str, Any]) -> dict[str, Any]:
-    """The arbor and its two holes from the export, in the model frame: the
+    """The arbor and its cross hole from the export, in the model frame: the
     turning axis along model Z, the head's rear face at a model Z plane facing
-    +Z, both holes entering on model -Y and running up model +Y."""
+    +Z, the cross hole entering on model -Y and running up model +Y."""
     f = features["features"]
     rear = f["head_rear"]["plane"]
     if rear["axis"] != "z" or f["head_rear"]["outward"] != [0.0, 0.0, 1.0]:

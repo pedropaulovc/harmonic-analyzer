@@ -232,9 +232,9 @@ def test_only_the_two_journal_lands_carry_the_finish_and_no_band() -> None:
     assert "STRAP" in _config.parts("dt-pinion-bracket")["title"].upper()
     assert "DRUM" in _config.parts("dt-alignment-pinion")["title"].upper()
     assert "BACK" not in note_1
-    # Rule 7: five short rows at most (notes 1-4), left of the title block (x 0.216).
+    # Rule 7: four short rows at most (notes 1-3), left of the title block (x 0.216).
     rows = drawing.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
-    assert len(rows) <= 5
+    assert len(rows) <= 4
     assert drawing.NOTES_XY[0] + max(map(len, rows)) * 0.0026 < 0.216 - 0.010
     assert "MHA-DT-14" not in spec.DRAWING_NOTES
     assert not hasattr(spec, "PART_DATUMS")
@@ -893,7 +893,7 @@ def test_spans_outside_the_journals_share_one_2x_diameter_and_mate() -> None:
     assert land_crown_x - stub_xy[0] >= 0.0015
     assert "right" not in _crossed_either_side(stub_xy, _DIA_BLOCK_RUN_MM + _COUNT_PREFIX_MM)
     rows = drawing.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
-    assert len(rows) <= 5
+    assert len(rows) <= 4
     assert max(map(len, rows)) <= 70
 
 
@@ -1461,9 +1461,7 @@ def test_collar_pin_hole_callout_makes_the_pin_its_own_gauge() -> None:
     assert drawing.DIMENSION_CALLOUTS["PinHoleDia"].splitlines() == [
         "1/16 MATCH-DRILL THRU",
         "AT ASSEMBLY IN MHA-DT-33",
-        "SEE NOTE 4",
     ]
-    assert "4. PIN HOLE: MHA-DT-VN-63 DRIVE FIT, DOES NOT PUSH OUT BY HAND." in drawing.SHEET_NOTES
     assert not hasattr(drawing, "PIN_HOLE_INTERFERENCE")
 
 
@@ -1562,7 +1560,10 @@ def test_collar_pin_underline_stands_clear_above_the_crown_sag_text() -> None:
         _pin_leader_elbow((x, 0.222), rows=2)[1] - sag_top
         < UNDERLINE_OVER_TEXT_CLEARANCE
     )
-    assert _pin_leader_elbow((x, 0.2272))[1] - sag_top < UNDERLINE_OVER_TEXT_CLEARANCE
+    assert (
+        _pin_leader_elbow((x, 0.2272), rows=3)[1] - sag_top
+        < UNDERLINE_OVER_TEXT_CLEARANCE
+    )
 
 
 def test_collar_pin_leader_drops_clear_of_the_station_text() -> None:

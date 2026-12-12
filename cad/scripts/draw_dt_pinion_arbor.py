@@ -161,7 +161,7 @@ CROSS_HOLE_CALLOUT = (
     f"BOND {RETAINING_COMPOUND}, CLEARANCE "
     f"{_inch(CROSSROD_CLEARANCE[0])}-{_inch(CROSSROD_CLEARANCE[1])}"
 )
-# Five-row notes block ending ~14 mm left of the title block (x=0.216);
+# Four-row notes block ending ~14 mm left of the title block (x=0.216);
 # leadered SPAN_TAGS identify the second span of each 2X callout on the view.
 SHEET_NOTES = (
     f"1. JOURNALS (2X): TURN LAST TO THE MEASURED {STRAP_NUMBER} STRAP BORES,\n"
@@ -169,19 +169,18 @@ SHEET_NOTES = (
     f"{DRUM_NUMBER} DRUM SLIDES OVER BOTH.\n"
     f"2. SPANS (2X): TURN TO {COLLAR_NUMBER} COLLAR BORE: SLIDES ON BY HAND.\n"
     f"3. LANDS: TURN TO {DRUM_NUMBER} DRUM, {RETAINING_COMPOUND} (CLEARANCE "
-    f"{_inch(BOND_CLEARANCE[0])}-{_inch(BOND_CLEARANCE[1])}).\n"
-    f"4. PIN HOLE: {_PIN_NUMBER} DRIVE FIT, DOES NOT PUSH OUT BY HAND."
+    f"{_inch(BOND_CLEARANCE[0])}-{_inch(BOND_CLEARANCE[1])})."
 )
 # Under the property-linked inside-corner note (top-left at y 0.060).
 NOTES_XY = (0.020, 0.052)
 
 # #2378: MHA-DT-22's 1/16 spring-pin hole is match-drilled at assembly through
 # MHA-DT-33's pre-drilled guide hole (MHA-DT-00 step 11A) instead of pre-drilling
-# both parts to +/-.005. Kept to two word lines under the process line (rule 7),
-# flagging note 4 for the drive-fit acceptance; kept in the drawing module so
+# both parts to +/-.005. Kept to two word lines (rule 7); the pin drive-fit
+# acceptance lives on MHA-DT-00 step 11. Kept in the drawing module so
 # dt_pinion_arbor_pin_spec (imported by build_dt_pinion_arbor) stays unchanged.
 _PIN_HOLE_CALLOUT = (
-    f"1/16 MATCH-DRILL THRU\nAT ASSEMBLY IN {COLLAR_NUMBER}\nSEE NOTE 4"
+    f"1/16 MATCH-DRILL THRU\nAT ASSEMBLY IN {COLLAR_NUMBER}"
 )
 
 # Feature-export declarations in model frame (+Z turning axis, head toward -Z,
@@ -789,10 +788,10 @@ PRINCIPAL_KEEP = {
     # clear of the (1.2) sag reference above it and the overall witnesses.
     "BackCapR": (BACK_RIM_X - 0.0353, 0.140),
     # Collar pin station and hole callout sit above the shaft (clear of lower
-    # station spans); 3-row pin callout sits at y=0.2277 between detail A's
+    # station spans); 2-row pin callout sits at y=0.2255 between detail A's
     # (.12) below and the cross-hole callout shoulder above.
     "PinStationFromHeadRear": (0.288, 0.207),
-    "PinHoleDia": (PIN_HOLE_CALLOUT_X, 0.2277),
+    "PinHoleDia": (PIN_HOLE_CALLOUT_X, 0.2255),
 }
 # Detail A neck diameter: line at x=0.140 keeps both witnesses inside the crop
 # circle on the neck; text rides above-left of the circle.

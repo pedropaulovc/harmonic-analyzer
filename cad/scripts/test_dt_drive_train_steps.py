@@ -319,15 +319,15 @@ def test_crank_fit_looks_at_t120_before_the_full_turn_and_retention_drilling() -
     order = (
         "SLIDE MHA-DT-10 ON WITHOUT ITS PIN",
         f"SET MHA-DT-10 {sheet.inch_text(pinion.SEAT_FEELER_MM, sheet.FEELER_PLACES)} OFF",
-        "4G. TURN MHA-DT-07 SLOWLY ONE FULL TURN: DAYLIGHT MUST SHOW ALL ROUND BETWEEN MHA-DT-10",
-        "4H. IF IT DOES NOT, MEASURE MHA-DT-10 AND T120 AGAINST THEIR PRINTS",
-        "4J. TURN MHA-DT-07 ONE FULL REVOLUTION BY HAND: IT MUST NEVER BIND",
-        "4K. IF THE TEETH BIND, RECUT MHA-DT-10",
-        "4L. AFTER A RECUT, REPEAT FROM 4D",
-        "4M. MATCH-DRILL THE MHA-DT-10",
-        "4W. TURN MHA-DT-07 ONE FULL REVOLUTION AGAIN: NO BINDING",
-        "4X. CHECK MHA-DT-11'S END IS NOT BELOW MHA-DT-10",
-        "4Y. DO NOT FACE THAT END",
+        "4H. TURN MHA-DT-07 SLOWLY ONE FULL TURN: DAYLIGHT MUST SHOW ALL ROUND BETWEEN MHA-DT-10",
+        "4J. IF IT DOES NOT, MEASURE MHA-DT-10 AND T120 AGAINST THEIR PRINTS",
+        "4K. TURN MHA-DT-07 ONE FULL REVOLUTION BY HAND: IT MUST NEVER BIND",
+        "4L. IF THE TEETH BIND, RECUT MHA-DT-10",
+        "4M. AFTER A RECUT, REPEAT FROM 4E",
+        "4N. MATCH-DRILL THE MHA-DT-10",
+        "4X. TURN MHA-DT-07 ONE FULL REVOLUTION AGAIN: NO BINDING",
+        "4Y. CHECK MHA-DT-11'S END IS NOT BELOW MHA-DT-10",
+        "4Z. DO NOT FACE THAT END",
     )
     positions = [fitup.index(phrase) for phrase in order]
     assert positions == sorted(positions)
@@ -335,7 +335,7 @@ def test_crank_fit_looks_at_t120_before_the_full_turn_and_retention_drilling() -
     assert "BACKLASH" not in fitup
     assert "WORST-CASE" not in fitup
     assert "FEELER PASSES" not in fitup and "PUSH MHA-DT-10" not in fitup
-    assert "4Z." not in fitup
+    assert "4AA." not in fitup
 
 
 def test_full_turn_checks_use_the_spec_ratio_and_clear_the_unrelieved_platform() -> None:

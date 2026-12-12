@@ -775,7 +775,7 @@ gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.937
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Write the aims. The cap K: {{process.journal_aim_in:.4dot}}, or C − {{process.journal_drum_clearance_in:.4dot}} for a journal the collar caps. Front journal AF: the smallest of SF − {{process.journal_clearance_aim_in:.3dot}}, DF − {{process.journal_drum_clearance_in:.4dot}} and K. Back journal AB: the smallest of SB − {{process.journal_clearance_aim_in:.3dot}}, D − {{process.journal_drum_clearance_in:.4dot}} and K (the drum's whole bore passes over it). A: the larger of the two; the whole shaft is finished to A."
-inspection = "Each aim at least its strap's reading less .0026 (the journal then runs .001–.003). AB under that (SB over D by more than {{process.strap_over_drum_max_in:.4dot}}): stop; MHA-DT-01's traveler opens the drum to SB − {{process.mate_ream_under_strap_in:.4dot}}; write the aims again. AF under that: AF = the smaller of SF − {{process.journal_clearance_aim_in:.3dot}} and K; MHA-DT-01's traveler opens the drum's front end to AF + {{process.drum_front_ream_over_in:.3dot}} before Setup 6."
+inspection = "Each aim at least its strap's reading less .0026 (the journal then runs .001–.003). AB under that (SB over D by more than {{process.strap_over_drum_max_in:.4dot}}): stop; MHA-DT-01's traveler opens the drum to SB − {{process.mate_ream_under_strap_in:.4dot}}; write the aims again. AF under that: AF = the smaller of SF − {{process.journal_clearance_aim_in:.3dot}} and K; MHA-DT-01's traveler opens the drum's front end to AF + {{process.drum_front_ream_over_in:.3dot}} before Setup 7."
 gauge_checks = "other"
 
 [[setups.operations]]
