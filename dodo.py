@@ -4825,6 +4825,7 @@ def _prechips_task(stem: str) -> dict[str, Any]:
                 for path in plan.parent.rglob("*")
                 if path.is_file()
                 and "__pycache__" not in path.relative_to(plan.parent).parts
+                and path.suffix.lower() != ".pyc"
             ),
             *(str(path.resolve()) for path in _process_plans.shop_files()),
             # The inventory the shop's [sheet] inventory names: every status

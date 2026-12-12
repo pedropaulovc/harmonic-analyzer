@@ -44,11 +44,29 @@ def guidelines_body() -> str:
     return split_guidelines(GUIDELINES_FILE.read_text(encoding="utf-8"))[1].rstrip()
 
 
+TRAVELER_NAME_SUFFIX = "_traveler"
+
+
+def process_stem(name: str) -> str:
+    """Process directory stem for a traveler ``--name``.
+
+    Accepts a namespaced ``<stem>-traveler`` / ``<stem>_traveler`` so the
+    traveler's default report directory (``REPORT_DIR/<name>/``) never collides
+    with the part drawing leaf's canonical directory (``REPORT_DIR/<stem>/``),
+    as well as the bare ``<stem>`` when callers supply an isolated
+    ``--report-dir``.
+    """
+    stem = name.replace("-", "_")
+    if stem.endswith(TRAVELER_NAME_SUFFIX) and len(stem) > len(TRAVELER_NAME_SUFFIX):
+        return stem.removesuffix(TRAVELER_NAME_SUFFIX)
+    return stem
+
+
 def load_exceptions(name: str) -> tuple[MachinistException, ...]:
     """A traveler's owner-declared exceptions, beside its process plan at
     ``cad/process/<underscore_stem>/machinist_exceptions.yaml``, so a traveler
     exception never re-keys the part drawing's review."""
-    stem = name.replace("-", "_")
+    stem = process_stem(name)
     return load_exceptions_file(PROCESS_ROOT / stem / "machinist_exceptions.yaml", stem)
 
 

@@ -661,6 +661,139 @@ def offline_release_pdfs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(evaluation, "release_pdfs", release_pdfs)
 
 
+def _aggregate_report(
+    directory: Path,
+    case: dict,
+    *,
+    model: str = "offline-reviewer",
+    source_sha256: list[str] | None = None,
+    confirmed: list[dict] | None = None,
+    rejected: list[dict] | None = None,
+    runs: int = 3,
+    events_per_session: list[dict] | None = None,
+) -> dict:
+    """Write the real ``machinist_review.py`` aggregate + per-run/judge layout."""
+    directory.mkdir(parents=True, exist_ok=True)
+    package = case["package"]
+    hashes = source_sha256 or [hashlib.sha256(b"offline frozen PDF").hexdigest()]
+    confirmed = list(confirmed or [])
+    rejected = list(rejected or [])
+    summaries = []
+    for index in range(1, runs + 1):
+        run_id = f"r{index}"
+        run_dir = directory / package / "runs" / run_id
+        run_dir.mkdir(parents=True, exist_ok=True)
+        events_file = None
+        if events_per_session is not None:
+            events_path = run_dir / f"{package}.events.jsonl"
+            events_path.write_text(
+                "\n".join(json.dumps(row) for row in events_per_session) + "\n",
+                encoding="utf-8",
+            )
+            events_file = str(events_path)
+        run_report = {
+            "name": package,
+            "kind": case["kind"],
+            "sources": [f"{package}.pdf"],
+            "source_sha256": hashes,
+            "verdict": _verdict("FIX" if confirmed or rejected else "SHIP"),
+            "passed": not (confirmed or rejected),
+            "blind": True,
+            "tool_events": 0,
+            "reviewer": "claude",
+            "model": model,
+            "effort": "medium",
+            "prompt_sha256": "a" * 64,
+            "sheet_count": 1,
+            "duration_s": 0.4,
+            "reviewed_at": "2026-12-01T00:00:00+00:00",
+            "error": None,
+            "events_file": events_file,
+        }
+        run_path = run_dir / f"{package}.json"
+        run_path.write_text(json.dumps(run_report), encoding="utf-8")
+        summaries.append(
+            {
+                "run_id": run_id,
+                "verdict": run_report["verdict"]["verdict"],
+                "passed": run_report["passed"],
+                "error": None,
+                "report": str(run_path),
+            }
+        )
+    skipped = not (confirmed or rejected)
+    judge_info: dict = {
+        "reviewer": "claude",
+        "model": model,
+        "effort": "medium",
+        "prompt_sha256": None,
+        "error": None,
+        "skipped": skipped,
+        "report": None,
+    }
+    if not skipped:
+        judge_dir = directory / package / "judge"
+        judge_dir.mkdir(parents=True, exist_ok=True)
+        judge_events = None
+        if events_per_session is not None:
+            judge_events_path = judge_dir / f"{package}.events.jsonl"
+            judge_events_path.write_text(
+                "\n".join(json.dumps(row) for row in events_per_session) + "\n",
+                encoding="utf-8",
+            )
+            judge_events = str(judge_events_path)
+        judge_path = judge_dir / f"{package}.json"
+        judge_path.write_text(
+            json.dumps(
+                {
+                    "name": package,
+                    "kind": case["kind"],
+                    "verdict": {"clusters": []},
+                    "passed": True,
+                    "blind": True,
+                    "tool_events": 0,
+                    "reviewer": "claude",
+                    "model": model,
+                    "effort": "medium",
+                    "prompt_sha256": "b" * 64,
+                    "sheet_count": 1,
+                    "duration_s": 0.2,
+                    "reviewed_at": "2026-12-01T00:00:00+00:00",
+                    "error": None,
+                    "events_file": judge_events,
+                }
+            ),
+            encoding="utf-8",
+        )
+        judge_info["prompt_sha256"] = "b" * 64
+        judge_info["report"] = str(judge_path)
+    gating_count = sum(bool(item.get("gating")) for item in confirmed)
+    aggregate = {
+        "name": package,
+        "kind": case["kind"],
+        "sources": [f"{package}.pdf"],
+        "source_sha256": hashes,
+        "verdict": "FIX" if gating_count else "SHIP",
+        "gating_count": gating_count,
+        "gating_min_runs": {key: 2 for key in evaluation.mr.GATING_KEYS},
+        "confirmed": confirmed,
+        "rejected": rejected,
+        "runs": summaries,
+        "judge": judge_info,
+        "reviewer": "claude",
+        "model": model,
+        "effort": "medium",
+        "error": None,
+        "sheet_count": 1,
+        "reviewed_at": "2026-12-01T00:00:00+00:00",
+        "duration_s": 1.25,
+    }
+    (directory / f"{package}.aggregate.json").write_text(
+        json.dumps(aggregate), encoding="utf-8"
+    )
+    return aggregate
+
+
 def _report(directory: Path, case: dict, model: str = "offline-reviewer") -> dict:
     directory.mkdir(parents=True, exist_ok=True)
     report = {
@@ -1062,7 +1195,7 @@ def test_run_without_baseline_never_loads_or_reviews_old_skill(
         assert prompt.parent.name == "with_skill"
         assert prompt.read_text(encoding="utf-8") == "offline working prompt"
         reviewed.append(command)
-        _report(Path(command[command.index("--report-dir") + 1]), case)
+        _aggregate_report(Path(command[command.index("--report-dir") + 1]), case)
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     def grade(iteration, **kwargs):
@@ -1142,7 +1275,11 @@ def test_release_pdf_override_reads_the_renamed_release_pdf(
     def review(command, **kwargs):
         pdf_dir = Path(command[command.index("--pdf-dir") + 1])
         staged.append((pdf_dir / registry_pdf).read_bytes())
-        _report(Path(command[command.index("--report-dir") + 1]), case)
+        _aggregate_report(
+            Path(command[command.index("--report-dir") + 1]),
+            case,
+            source_sha256=[renamed_hash],
+        )
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(evaluation, "compose_prompt", lambda kind, ref=None: "prompt")
@@ -1300,3 +1437,251 @@ def test_aggregate_writes_failed_expectations_export(
     assert failures[0]["expectation_text"] == "Apply rule 18."
     assert failures[0]["rule"] == 18
     assert failures[0]["reviewer_error"] == "false_negative"
+
+
+def test_run_and_import_read_real_aggregate_layout_and_filter_non_gating(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    _, cases = evaluation.load_evals(selectors=("1",))
+    case = {
+        **cases[0],
+        "expectations": [
+            _expectation({"verdict": "FIX"}),
+            _expectation({"max_count": {"blockers": 1, "clarity": 0, "minor": 1}}),
+        ],
+    }
+    confirmed = [
+        {
+            "category": "blockers",
+            "where": "Sheet 6",
+            "issue": "Unlocked pivot screw.",
+            "fix": "Add positive lock.",
+            "run_ids": ["r1", "r2"],
+            "member_ids": ["r1.blockers.1", "r2.blockers.1"],
+            "judge_reason": "Confirmed across two runs.",
+            "run_count": 2,
+            "gating": True,
+        },
+        {
+            "category": "clarity",
+            "where": "Sheet 4",
+            "issue": "Lone non-gating clarity claim.",
+            "fix": "No gate.",
+            "run_ids": ["r3"],
+            "member_ids": ["r3.clarity.1"],
+            "judge_reason": "Single run only.",
+            "run_count": 1,
+            "gating": False,
+        },
+        {
+            "category": "minor",
+            "where": "Sheet 6",
+            "issue": "Disclosed engagement shortfall.",
+            "fix": "Keep as minor.",
+            "run_ids": ["r1"],
+            "member_ids": ["r1.minor.1"],
+            "judge_reason": "Minor note.",
+            "run_count": 1,
+            "gating": False,
+        },
+    ]
+    rejected = [
+        {
+            "category": "blockers",
+            "where": "Sheet 1",
+            "issue": "Rejected misread.",
+            "fix": "None.",
+            "run_ids": ["r1"],
+            "member_ids": ["r1.blockers.2"],
+            "judge_reason": "Misread.",
+            "decision": "rejected",
+        }
+    ]
+    events = [
+        {
+            "attempt": 1,
+            "event": {
+                "type": "result",
+                "usage": {
+                    "input_tokens": 100,
+                    "output_tokens": 25,
+                    "cache_creation_input_tokens": 0,
+                    "cache_read_input_tokens": 50,
+                },
+            },
+        }
+    ]
+
+    def review(command, **kwargs):
+        _aggregate_report(
+            Path(command[command.index("--report-dir") + 1]),
+            case,
+            confirmed=confirmed,
+            rejected=rejected,
+            events_per_session=events,
+        )
+        return SimpleNamespace(returncode=1, stdout="", stderr="")
+
+    monkeypatch.setattr(evaluation, "compose_prompt", lambda kind, ref=None: "prompt")
+    monkeypatch.setattr(evaluation.subprocess, "run", review)
+    monkeypatch.setattr(
+        evaluation, "semantic_grade", lambda *a, **k: pytest.fail("deterministic only")
+    )
+    args = evaluation._parse_args(
+        [
+            "run",
+            "--workspace",
+            str(tmp_path / "run-workspace"),
+            "--baseline-ref",
+            "none",
+            "--runs",
+            "1",
+            "--jobs",
+            "1",
+        ]
+    )
+    iteration = evaluation.run_iteration(args, [case])
+    run = iteration / case["name"] / "with_skill" / "run-1"
+    saved = json.loads((run / "outputs" / "review.json").read_text(encoding="utf-8"))
+    assert saved["verdict"]["verdict"] == "FIX"
+    assert len(saved["verdict"]["blockers"]) == 1
+    assert saved["verdict"]["clarity"] == []
+    assert len(saved["verdict"]["minor"]) == 1
+    assert saved["gating_count"] == 1
+    assert saved["valid_runs"] == 3
+    timing = json.loads((run / "timing.json").read_text(encoding="utf-8"))
+    # 3 blind runs + 1 judge session, 175 tokens each.
+    assert timing["total_tokens"] == 700
+    assert timing["tokens_measured"] is True
+    grade = json.loads((run / "grading.json").read_text(encoding="utf-8"))
+    assert grade["summary"]["pass_rate"] == 1.0
+
+    # import_iteration also reads an aggregate report directory directly.
+    imported = evaluation.import_iteration(
+        tmp_path / "import-workspace",
+        [case],
+        [f"with_skill={run / 'reviewer'}"],
+    )
+    imported_run = imported / case["name"] / "with_skill" / "run-1"
+    imported_review = json.loads(
+        (imported_run / "outputs" / "review.json").read_text(encoding="utf-8")
+    )
+    assert imported_review["verdict"] == saved["verdict"]
+
+
+def test_run_iteration_consumes_actual_machinist_review_main_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Exercise real ``machinist_review.main`` (hermetic ``_review_session``) so
+    bench reading can never drift from the real report directory layout."""
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    mr = evaluation.mr
+    _, cases = evaluation.load_evals(selectors=("1",))
+    case = {
+        **cases[0],
+        "expectations": [
+            _expectation({"verdict": "SHIP"}),
+            _expectation({"max_count": {"blockers": 0}}),
+        ],
+    }
+
+    def fake_session(package, **kwargs):
+        review = replace(
+            mr._failed_review(
+                package,
+                kwargs["reviewer"],
+                kwargs["model"],
+                kwargs["effort"],
+                [mr._sha256(source) for source in package.sources],
+                "unused",
+            ),
+            verdict=_verdict("SHIP"),
+            error=None,
+            passed=True,
+            blind=True,
+            tool_events=0,
+            sheet_count=1,
+            prompt_sha256="c" * 64,
+            extra={"inspection_proven": True},
+        )
+        mr.write_review(review, kwargs["report_dir"])
+        return review
+
+    monkeypatch.setattr(mr, "_review_session", fake_session)
+    monkeypatch.setattr(evaluation, "compose_prompt", lambda kind, ref=None: "prompt")
+    monkeypatch.setattr(
+        evaluation, "semantic_grade", lambda *a, **k: pytest.fail("deterministic only")
+    )
+
+    def run_in_process(command, **kwargs):
+        code = mr.main(command[2:])
+        return SimpleNamespace(returncode=code, stdout="", stderr="")
+
+    monkeypatch.setattr(evaluation.subprocess, "run", run_in_process)
+    args = evaluation._parse_args(
+        [
+            "run",
+            "--workspace",
+            str(tmp_path / "e2e-workspace"),
+            "--baseline-ref",
+            "none",
+            "--runs",
+            "1",
+            "--jobs",
+            "1",
+        ]
+    )
+    iteration = evaluation.run_iteration(args, [case])
+    run = iteration / case["name"] / "with_skill" / "run-1"
+    review = json.loads((run / "outputs" / "review.json").read_text(encoding="utf-8"))
+    assert review["verdict"]["verdict"] == "SHIP"
+    assert review["prompt_sha256"] == "c" * 64
+    assert review["valid_runs"] == 3
+    grade = json.loads((run / "grading.json").read_text(encoding="utf-8"))
+    assert grade["summary"]["pass_rate"] == 1.0
+
+
+def test_read_aggregate_rejects_errored_or_unblind_evidence(tmp_path: Path) -> None:
+    _, cases = evaluation.load_evals(selectors=("1",))
+    case = cases[0]
+    package = case["package"]
+
+    # Non-blind per-run report is rejected.
+    bad_run = tmp_path / "bad-run"
+    _aggregate_report(bad_run, case)
+    run_file = bad_run / package / "runs" / "r1" / f"{package}.json"
+    run_data = json.loads(run_file.read_text(encoding="utf-8"))
+    run_data["tool_events"] = 1
+    run_file.write_text(json.dumps(run_data), encoding="utf-8")
+    with pytest.raises(ValueError, match="blind-review evidence"):
+        evaluation._read_review(bad_run / f"{package}.aggregate.json", case)
+
+    # Non-blind judge report is rejected.
+    bad_judge = tmp_path / "bad-judge"
+    _aggregate_report(
+        bad_judge,
+        case,
+        confirmed=[
+            {
+                "category": "minor",
+                "where": "Sheet 1",
+                "issue": "Note.",
+                "fix": "Keep.",
+                "run_ids": ["r1"],
+                "member_ids": ["r1.minor.1"],
+                "judge_reason": "Minor.",
+                "run_count": 1,
+                "gating": False,
+            }
+        ],
+    )
+    judge_file = bad_judge / package / "judge" / f"{package}.json"
+    judge_data = json.loads(judge_file.read_text(encoding="utf-8"))
+    judge_data["blind"] = False
+    judge_file.write_text(json.dumps(judge_data), encoding="utf-8")
+    with pytest.raises(ValueError, match="judge report"):
+        evaluation._read_review(bad_judge / f"{package}.aggregate.json", case)

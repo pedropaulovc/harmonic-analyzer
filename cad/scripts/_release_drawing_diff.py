@@ -6,6 +6,7 @@ archive and identity errors are fatal: they are not an empty first release.
 
 from __future__ import annotations
 
+import functools
 import importlib.util
 import json
 import re
@@ -60,6 +61,7 @@ def previous_published_release(
     return candidates[max(candidates)] if candidates else None
 
 
+@functools.lru_cache(maxsize=1)
 def release_zip_reader() -> Any:
     """The comparison tool's ZIP/ZIP64 range reader (``central_dir``, ``extract``)."""
     spec = importlib.util.spec_from_file_location("_drawing_release_zip", _TOOLS / "release_diff.py")
