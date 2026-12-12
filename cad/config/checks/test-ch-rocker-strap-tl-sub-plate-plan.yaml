@@ -1,0 +1,9 @@
+# MHA-CH-13-TL-01 hub-hole location stack (#3332 item 2; tolerance-policy.md,
+# "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "HUB_CBORE_WALL_CLEARANCE_MIN"
+    kind: gap
+    reason: "hub drill or reamer cuts the sub-plate counterbore wall"
+    source: "the module computes it (#3332): smallest TL-01 counterbore (.500 -.010 Hole Wizard) less largest accepted MHA-CH-13 hub hole (.4010 no-go) radially, less TL-01 HUB_LOCATION_TOL (±.002 each axis, 0.0718 mm radial) and plan x_stop_tolerance_mm (0.5 mm) = 0.5585 mm > 0"
+    basis: worst_case

@@ -1598,3 +1598,103 @@ def test_pinion_clears_t120_and_covers_the_64t_row_up_to_the_seat_gap_ceiling(
         drive.crank_row_engagement(drive.CONE_FLOAT_NORTH)
         < drive.CRANK_ROW_ENGAGEMENT_FLOOR
     )
+
+
+# Minimum cam engage reach past the standard 32T:120T centre under owner
+# rulings S3 (cam OD and eccentricity at title-block .XXX ±.005) and C8 (rig
+# located on a 3/32 rod with follower pins resting on the eccentric-down cams),
+# matching dt_pinion_cam_spec's 0.25 mm reach floor and _alignment_pinion's
+# nominal engage-reach check (#3332 item 3). Check register:
+# cad/config/checks/test-dt-drive-train-assembly-stack.yaml.
+CAM_ENGAGE_REACH_FLOOR_MM = 0.25
+
+
+def test_dt23_cam_printed_bands_close_under_c8_rig_setting() -> None:
+    """#3332 item 3: book MHA-DT-23's printed O.D. (±.005) and bore eccentricity
+    (±.005), bore-on-rod slip clearance, follower-pin O.D. (±.0005), and the C8
+    3/32 rod (±.0005) against both the nominal model park pose and the real
+    bench C8 rig setting (pinion_rig_tip_gap).
+
+    At the CAD nominal model pose, the relaxed S3 ±.005 bands span negative
+    air (-0.0096 mm from OD/eccentricity alone, -0.0448 mm with slip/pin),
+    proving why the bench sets the rig on the return-spring rest pose (C8)
+    instead of holding the CAD model's 0.10-0.25 mm park gap. Under C8, every
+    printed corner still rests cleanly clear of the drums and reaches well past
+    the seated standard mesh centre."""
+    import dt_pinion_cam_pin_spec as fpin
+    import dt_pinion_cam_spec as cam
+    import pinion_rig_park_geometry as park
+    import pinion_rig_tip_gap as tip
+    from _printed_tolerance import printed_deviations
+
+    od_devs = printed_deviations(cam.CAM_OD, cam.COLLAR_OD_PLACES, unit=cam.UNIT)
+    ecc_devs = printed_deviations(cam.ECC, cam.ECC_PLACES, unit=cam.UNIT)
+    pin_devs = (fpin.PIN_DIA_BAND[1], fpin.PIN_DIA_BAND[0])
+    slip_radial = cam.SLIP_CLEARANCE_MAX / 2.0
+
+    # At the CAD model's nominal pose, printed OD and eccentricity bands alone
+    # cross zero (confirming #3332's observation under S3's ±.005 title-block
+    # bands, absorbed on the bench by C8's 3/32-rod setting at rest).
+    model_pose_gaps_cam_only = [
+        park.pin_line_dist(park.LIFT_Y - (cam.ECC + ecc_d))
+        - (fpin.PIN_DIA + cam.CAM_OD + od_d) / 2.0
+        for od_d in od_devs
+        for ecc_d in ecc_devs
+    ]
+    assert min(model_pose_gaps_cam_only) == pytest.approx(-0.0096, abs=1e-4)
+    assert max(model_pose_gaps_cam_only) == pytest.approx(0.3689, abs=1e-4)
+
+    def _pin_air(psi: float, ecc: float, cam_od: float, pin_dia: float) -> float:
+        c, s = math.cos(psi), math.sin(psi)
+        axis = park.SPR_N
+        n = (axis[0] * c - axis[1] * s, axis[0] * s + axis[1] * c)
+        dx, dy = park.FPIN_C[0] - park.PIVOT_X, park.FPIN_C[1] - park.PIVOT_Y
+        fp = (park.PIVOT_X + dx * c - dy * s, park.PIVOT_Y + dx * s + dy * c)
+        return (
+            park.pin_line_dist(park.LIFT_Y + ecc, c=fp, n=n)
+            - (pin_dia + cam_od) / 2.0
+        )
+
+    def _rest_swing(cam_ecc: float, cam_od: float, pin_dia: float) -> float:
+        lo, hi = -0.3, 0.3
+        assert _pin_air(lo, -cam_ecc, cam_od, pin_dia) < 0.0 < _pin_air(
+            hi, -cam_ecc, cam_od, pin_dia
+        )
+        for _ in range(80):
+            mid = (lo + hi) / 2.0
+            if _pin_air(mid, -cam_ecc, cam_od, pin_dia) > 0.0:
+                hi = mid
+            else:
+                lo = mid
+        return (lo + hi) / 2.0
+
+    rest_gaps: list[float] = []
+    reaches: list[float] = []
+    for od_d in od_devs:
+        for ecc_d in ecc_devs:
+            for pin_d in pin_devs:
+                for slip_d in (-slip_radial, slip_radial):
+                    od = cam.CAM_OD + od_d
+                    ecc = cam.ECC + ecc_d + slip_d
+                    pd = fpin.PIN_DIA + pin_d
+                    psi_rest = _rest_swing(ecc, od, pd)
+                    rest_gap = tip._tip_gap(psi_rest)
+                    rest_gaps.append(rest_gap)
+                    for rod_d in (-tip.TIP_GAP_ROD_TOLERANCE, tip.TIP_GAP_ROD_TOLERANCE):
+                        nearer = rest_gap - (tip.TIP_GAP_ROD + rod_d)
+                        lo, hi = -0.2, 0.5
+                        assert tip._centre(lo, nearer) > tip.STANDARD_CENTRE > tip._centre(
+                            hi, nearer
+                        )
+                        for _ in range(80):
+                            mid = (lo + hi) / 2.0
+                            if tip._centre(mid, nearer) > tip.STANDARD_CENTRE:
+                                lo = mid
+                            else:
+                                hi = mid
+                        reaches.append(-_pin_air((lo + hi) / 2.0, ecc, od, pd))
+
+    assert min(rest_gaps) == pytest.approx(2.1748, abs=1e-4)
+    assert max(rest_gaps) == pytest.approx(2.8542, abs=1e-4)
+    assert min(reaches) == pytest.approx(1.4510, abs=1e-4)
+    assert min(reaches) >= CAM_ENGAGE_REACH_FLOOR_MM

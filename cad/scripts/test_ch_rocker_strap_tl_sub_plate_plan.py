@@ -87,3 +87,43 @@ def test_shop_record_names_this_plate_and_its_clamps_pocket() -> None:
         clamp["screw_from_work_edge_mm"] + 0.254
     )
     assert clamp["min_clamp_height_mm"] == PLAN["clamp_height_mm"]
+
+
+# Worst-case radial air between the strap's reamed hub hole (and its Setup-2
+# reamer) and the sub-plate's relief counterbore wall (#3332): smallest
+# counterbore (HUB_CBORE_DIA + HUB_CBORE_BAND[1]) less largest accepted strap
+# hub hole (STRAP_HOLE_DIA_MAX), both radial, less TL-01's printed hub-hole
+# position band (HUB_LOCATION_TOL * sqrt(2)) and the plan's x_stop_tolerance_mm.
+# Check register: cad/config/checks/test-ch-rocker-strap-tl-sub-plate-plan.yaml.
+HUB_CBORE_WALL_CLEARANCE_MIN = (
+    (spec.HUB_CBORE_DIA + spec.HUB_CBORE_BAND[1]) / 2.0
+    - (10.1854 / 2.0)  # ch_rocker_strap_tl_vn_hub_washer_spec.STRAP_HOLE_DIA_MAX
+    - spec.HUB_LOCATION_TOL * (2.0**0.5)
+    - PLAN["x_stop_tolerance_mm"]
+)
+
+
+def test_retired_tl02_and_tl01_hub_location_clear_counterbore_and_washer() -> None:
+    """#3332 item 2: MHA-CH-13-TL-02 was retired (owner ruling 2026-11-30) and
+    MHA-CH-13 prints ±.010 in edge bands from its hub hole (no .004 position
+    zone). TL-01's ±.002 hub-hole location now chains into (a) the outline
+    washer clearance (ch_rocker_strap_tl_vn_hub_washer_spec.WORST_CLEARANCE)
+    and (b) the Setup-2 relief counterbore radial clearance below."""
+    import ch_rocker_strap_spec as strap
+    import ch_rocker_strap_tl_vn_hub_washer_spec as washer
+
+    assert not list((CAD_ROOT / "scripts").glob("*ch_rocker_strap_tl_hub_plug*"))
+    assert not (CAD_ROOT / "config" / "parts" / "ch-rocker-strap-tl-hub-plug.yaml").exists()
+    assert strap.TOP_EDGE_BAND == pytest.approx((0.254, -0.254))
+    assert strap.BOTTOM_EDGE_BAND == pytest.approx((0.254, -0.254))
+    assert washer.HUB_LOCATION_TOL == spec.HUB_LOCATION_TOL
+    assert washer.WORST_CLEARANCE >= washer.ACCEPTED_WORST_CLEARANCE
+    radial_air = (
+        (spec.HUB_CBORE_DIA + spec.HUB_CBORE_BAND[1]) / 2.0
+        - washer.STRAP_HOLE_DIA_MAX / 2.0
+        - spec.HUB_LOCATION_TOL * (2.0**0.5)
+        - PLAN["x_stop_tolerance_mm"]
+    )
+    assert radial_air == pytest.approx(HUB_CBORE_WALL_CLEARANCE_MIN, abs=1e-9)
+    assert HUB_CBORE_WALL_CLEARANCE_MIN == pytest.approx(0.5585, abs=1e-4)
+    assert HUB_CBORE_WALL_CLEARANCE_MIN > 0.0

@@ -37,7 +37,7 @@ TODO
 
 ::: {.callout-tip}
 ## Now make
-`dt-crank-pin` and the `ch-pivot-shaft` blank (plain turned steel, no bore, no step).
+The `dt-pinion-arbor-collar` (MHA-DT-33) blank (turn Ø.59 in OD and face to .66 in length from low-carbon steel bar, before drilling; `cad/scripts/dt_pinion_arbor_collar_geometry.py`) and the `ch-pivot-shaft` (MHA-CH-05) blank (face both ends of Ø1/4 in precision-ground steel rod to length and dome them on the lathe; `cad/scripts/ch_pivot_shaft_spec.py`). **TODO(cut it first):** neither turning sequence has been logged in `logbook/entries/` yet.
 :::
 
 ---

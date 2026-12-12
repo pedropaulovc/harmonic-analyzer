@@ -170,39 +170,65 @@ def test_every_rocker_follows_its_rod_inside_the_hub_gaps_and_the_ears(j: int) -
 CHEEK_CLOSURE_LIMIT = bar.TOP_NOTCH_WIDTH + bar.TOP_NOTCH_WIDTH_BAND[1] - (
     lever.LEVER_THICKNESS + lever.LEVER_THICKNESS_BAND[0]
 )  # 0.1016
+# Foot notch least float on the thickest rocker strap: .104 (+0.006/0) less
+# .099 (.098 ±.001) = .005 (0.1270 mm). Same lean-closure check at the foot end
+# (#3332: 20 long MHA-CH-02 hubs at .3000-.3010 plus rocker follow).
+FOOT_CHEEK_CLOSURE_LIMIT = bar.BOTTOM_NOTCH_WIDTH + bar.BOTTOM_NOTCH_WIDTH_BAND[1] - (
+    arm.ARM_THICKNESS + arm.ARM_THICKNESS_BAND[0]
+)  # 0.1270
 
 
-def _cheek_closure(j: int) -> float:
-    """The lean's closure over the top notch at station j, every band at its
-    worst and no credit for either notch's float: the arm's follow; the
-    lever's offset from its station, floating between the keeper lugs
-    (ch_keeper_fitup), and its plate's offset on its hub; the bar's top and
-    foot notch centres off each other (each ledge's band and half each
-    width band, the ledges measured from one face)."""
+def _bar_end_offset_max(j: int) -> float:
+    """Worst-case Z offset between rocker arm j and channel lever j, booking
+    the full 20-hub lever stack at HUB_LENGTH_BAND (.3000-.3010, ch_keeper_fitup),
+    the arm's follow, the lever plate offset, and both bar notch ledges."""
     south, north = _follow_band(j)
     lever_low, lever_high = fitup.LEVER_STATION_OFFSET_MM
     notches = (
         2.0 * bar.NOTCH_OFFSET_TOLERANCE_MM
         + max(bar.TOP_NOTCH_WIDTH_BAND[0], bar.BOTTOM_NOTCH_WIDTH_BAND[0]) / 2.0
     )
-    offset = (
+    return (
         max(north - lever_low, lever_high - south)
         + lever.PLATE_OFFSET_TOLERANCE
         + notches
     )
-    return offset / bar.TOP_PIN_Y * bar.TOP_NOTCH_HEIGHT
+
+
+def _cheek_closure(j: int) -> float:
+    """The lean's closure over the top notch at station j, every band at its
+    worst and no credit for either notch's float."""
+    return _bar_end_offset_max(j) / bar.TOP_PIN_Y * bar.TOP_NOTCH_HEIGHT
+
+
+def _foot_cheek_closure(j: int) -> float:
+    """The lean's closure over the foot notch at station j, every band at its
+    worst and no credit for either notch's float."""
+    return _bar_end_offset_max(j) / bar.TOP_PIN_Y * bar.BOTTOM_NOTCH_HEIGHT
 
 
 def test_the_bar_lean_books_the_lever_bank_and_closes_no_cheek() -> None:
     """Fit audit 2026-11-23 (second pass) found the lean booked from the
     rocker's follow alone, against RUNNING_FLOOR / 4; with the levers' float
-    between the keeper lugs it is booked here against the notch itself."""
+    between the keeper lugs (20 hubs at HUB_LENGTH_BAND .3000-.3010) it is
+    booked here against both the top and foot notches (#3332)."""
+    assert fitup.LEVER_HUB_LENGTH_MM == (
+        lever.HUB_LENGTH + lever.HUB_LENGTH_BAND[1],
+        lever.HUB_LENGTH + lever.HUB_LENGTH_BAND[0],
+    )
+    # Long hubs strictly widen adjacent lever pitch, so pitch_min = HUB_LENGTH
+    # is the conservative limit for sh_vn_pivot_pin_bar_spec.joint_budget.
+    assert lever.HUB_LENGTH + lever.HUB_LENGTH_BAND[0] > lever.HUB_LENGTH
     assert CHEEK_CLOSURE_LIMIT == pytest.approx(0.1016)
     closures = [_cheek_closure(j) for j in range(bank.COUNT)]
     worst = max(range(bank.COUNT), key=closures.__getitem__)
     assert worst == 12
     assert closures[worst] == pytest.approx(0.0330, abs=1e-4)
     assert closures[worst] < CHEEK_CLOSURE_LIMIT
+    assert FOOT_CHEEK_CLOSURE_LIMIT == pytest.approx(0.1270)
+    foot_closures = [_foot_cheek_closure(j) for j in range(bank.COUNT)]
+    assert foot_closures[worst] == pytest.approx(0.0056, abs=1e-4)
+    assert all(closure < FOOT_CHEEK_CLOSURE_LIMIT for closure in foot_closures)
 
 
 def test_the_end_hubs_never_reach_their_ears() -> None:

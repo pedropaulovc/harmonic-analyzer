@@ -7,3 +7,9 @@ checks:
     reason: "bar notch cheek rubs lever plate as lever rocks"
     source: "the module computes it: least top notch .124 (MHA-CH-01 TopNotchWidth +.007/0) less the thickest lever plate .120 (MHA-CH-02 .118 +.002/-.004) = .004 (0.1016 mm); worst closure 0.0330 mm at station 12 (arm follow 1.0131, lever offset .0252 in from ch_keeper_fitup, plate offset ±.002, notch ledges ±.002 and half the +.007 width), margin 0.0686 mm"
     basis: worst_case
+  - id: C-02
+    check: "FOOT_CHEEK_CLOSURE_LIMIT"
+    kind: gap
+    reason: "bar foot notch cheek rubs rocker strap under lean"
+    source: "the module computes it (#3332): least foot notch .104 (MHA-CH-01 BottomNotchWidth +.006/0) less the thickest rocker strap .099 (MHA-CH-06 .098 ±.001) = .005 (0.1270 mm); worst closure 0.0056 mm at station 12 across all 20 long hubs (.3000-.3010), margin 0.1214 mm"
+    basis: worst_case

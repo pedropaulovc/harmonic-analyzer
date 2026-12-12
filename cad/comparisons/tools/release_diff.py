@@ -83,10 +83,19 @@ def load_identity_map(path=IDENTITY_MAP, historical_path=HISTORICAL_IDENTITY_MAP
     if payload.get("schema_version") != 1:
         raise ValueError("release diff current identity map requires schema_version 1")
     # One native part, its members as named configurations: the shared vendor
-    # groups and the parent-scoped configured kits (the oblique jig's rail and
-    # leadscrew kits, #2187) carry the same member and default metadata.
+    # groups, active configured kits, and retired configured families (the
+    # oblique jig's clamping, rail, and leadscrew kits) carry the same member
+    # and default metadata so historical releases remain comparable.
     families, numbers = {}, {}
-    for family in payload.get("shared_vendor_groups", []) + payload.get("configured_kits", []):
+    retired_families = payload.get("retired_configured_families", [])
+    for family in retired_families:
+        if family.get("status") != "retired":
+            raise ValueError(f"retired configured family must carry status 'retired': {family!r}")
+    for family in (
+        payload.get("shared_vendor_groups", [])
+        + payload.get("configured_kits", [])
+        + retired_families
+    ):
         stem, number = family["stem"], family["number"]
         _check_stems(stem)
         configurations = family["configurations"]
