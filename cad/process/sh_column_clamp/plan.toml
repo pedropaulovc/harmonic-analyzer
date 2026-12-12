@@ -715,7 +715,7 @@ instruction_detailed = "3D probe. Zero tab X, corner BL: ball .10 below the sawn
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced first end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
-instruction_detailed = "3D probe, ball over the sawn top near each corner and the middle: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = (the highest written − the last written) ÷ 25.4 + .0200 (the high point's height over the last spot + the {{process.end_skim_mm:in.3dot}} skim), and Setter reference with current tool. Probe out."
+instruction_detailed = "3D probe, ball over the sawn top near each corner and the middle: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = .0200 − (the highest written − the last written) ÷ 25.4 (the {{process.end_skim_mm:in.3dot}} skim less the high point's height over the last spot), and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
