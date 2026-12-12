@@ -412,6 +412,7 @@ HOLE_TABLE_PLACES = 3
 _SELF = "draw_fr_rocker_arm_support"
 _BUILD = "build_fr_rocker_arm_support"
 _SECTION = "fr_rocker_arm_support_section_spec"
+_WEB = "fr_rocker_arm_support_web_spec"
 _SEATS = "rocker_bracket_seat_layout"
 _FRONT_KEEP = ((_SELF, "FRONT_KEEP"),)
 _RIGHT_KEEP = ((_SELF, "RIGHT_KEEP"),)
@@ -606,7 +607,7 @@ requirement(
     faces=(PlanarFace((0.0, 0.0, -1.0), WEB),),
     requirements=("station",),
     fields={
-        "plane": (_plane("z", -WEB), ((_SEATS, "WEB"),)),
+        "plane": (_plane("z", -WEB), ((_WEB, "WEB"),)),
         "station": (
             limits(WEB_FACE_STATION, SECTION_LOCATION_PLACES, unit=UNIT),
             (
@@ -628,12 +629,12 @@ requirement(
     faces=(PlanarFace((0.0, 0.0, 1.0), WEB),),
     requirements=("thickness",),
     fields={
-        "plane": (_plane("z", WEB), ((_SEATS, "WEB"),)),
+        "plane": (_plane("z", WEB), ((_WEB, "WEB"),)),
         "thickness": (
             limits(2.0 * WEB, _P["WebThickness"], unit=UNIT),
-            ((_SEATS, "WEB"), "UNIT", (_SELF, "WEB_TEXT_XY")),
+            ((_WEB, "WEB"), "UNIT", (_SELF, "WEB_TEXT_XY")),
         ),
-        "thickness_nominal": (2.0 * WEB, ((_SEATS, "WEB"),)),
+        "thickness_nominal": (2.0 * WEB, ((_WEB, "WEB"),)),
         "thickness_from": ("web_minus_z", ((_SELF, "WEB_TEXT_XY"),)),
     },
     precision={"thickness": _P["WebThickness"]},
@@ -663,7 +664,7 @@ requirement(
         "floor_corner_radius_max",
     ),
     fields={
-        "at": ([-BIG, -BIG, WEB], ((_SECTION, "BIG"), (_SEATS, "WEB"))),
+        "at": ([-BIG, -BIG, WEB], ((_SECTION, "BIG"), (_WEB, "WEB"))),
         "size": (
             limits(2.0 * BIG, _P["WinWidth"], unit=UNIT),
             ((_SECTION, "BIG"), "UNIT", *_FRONT_KEEP),

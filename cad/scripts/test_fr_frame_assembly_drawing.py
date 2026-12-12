@@ -352,16 +352,18 @@ def test_the_support_windows_face_the_short_ends_of_item_1() -> None:
 
 
 def test_support_x_locate_holds_rule_19_travel_and_step_order() -> None:
-    """#849 (owner ruling 2026-12-12): MHA-FR-05's +X central web face is
-    bench-located to +/-.015 in from MHA-FR-01's nameplate end face before the
-    four hold-down screws are tightened, keeping positive rule-19 bolt-hole
-    travel spare into the window and keeping >= 2.00 mm rule-17 web wall for
-    MHA-CH-08's transferred #8-32 seats (Variant B direct shaft locate)."""
+    """#849 (owner ruling 2026-12-12 + PM-30MV envelope): MHA-FR-05's +X
+    central web face is bench-located to +/-.015 in from MHA-FR-01's nameplate
+    end face before the four hold-down screws are tightened, keeping positive
+    rule-19 bolt-hole travel spare into the window and keeping >= 2.00 mm
+    rule-17 web wall for MHA-CH-08's transferred #8-32 seats under direct
+    pedestal-to-bracket X location."""
     from _printed_tolerance import printed_band_mm
     import ch_channel_assembly_sheet as ch_sheet
     import ch_pivot_bracket_spec as brk
     import draw_dt_drive_train_assembly as dt_drawing
     import dt_arbor_pedestal_spec as ped_spec
+    import dt_cylinder_gear_shaft_spec as arbor_spec
     import fr_harmonic_base_spec as base_spec
     import fr_rocker_arm_support_spec as sup_spec
     import rocker_bracket_seat_layout as seat
@@ -386,10 +388,10 @@ def test_support_x_locate_holds_rule_19_travel_and_step_order() -> None:
     )
     travel_to_window = part_stack - notes.SUPPORT_X_LOCATE_BAND_MM
     assert float_min > travel_to_window
-    # Rule 17 (C-02): transferred #8-32 seats keep >= .080 in (2.032 mm) wall
-    # to both web faces on both brackets (north set off back MHA-DT-02 left
-    # foot face at MHA-DT-00 step 10F, south outer datum face set off north
-    # drum-side datum face at MHA-CH-00 south-bracket-x-set).
+    # Rule 17 (C-02): transferred #8-32 seats keep >= 2.00 mm wall to both web
+    # faces on both brackets (north set off back MHA-DT-02 left foot face at
+    # MHA-DT-00 step 10F, south column-side datum face set off north
+    # operator-side datum face at MHA-CH-00 south-bracket-x-set).
     far_web_err = (
         notes.SUPPORT_X_LOCATE_BAND_MM
         + printed_band_mm(2, unit=base_spec.UNIT)
@@ -398,8 +400,12 @@ def test_support_x_locate_holds_rule_19_travel_and_step_order() -> None:
     ped_bore_lateral = printed_band_mm(
         ped_spec.DRAWING_PRECISION_BY_NAME["BoreLateral"], unit=ped_spec.UNIT
     )
+    ped_mandrel_play = (
+        (ped_spec.BORE_DIA + ped_spec.BORE_DIA_BAND[0]) - arbor_spec.SHAFT_DIA
+    ) / 2.0
     north_seat_err = (
         dt_drawing.BANK_X_LOCATE_BAND
+        + ped_mandrel_play
         + ped_bore_lateral
         + dt_drawing.BACK_BRACKET_X_LOCATE_BAND
         + brk.HOLE_X_BAND

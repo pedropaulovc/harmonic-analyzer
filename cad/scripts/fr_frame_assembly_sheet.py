@@ -76,15 +76,16 @@ if CROSS_SCREW_FULL_THREAD_MIN_IN * 25.4 >= CROSS_SCREW_SHANK_LEN:
 # length to cut to.
 COLUMN_ROUGH_CUT_LENGTH_TEXT = f"{COLUMN_SUPPLY_LENGTH_MIN_IN:.2f} MIN"
 
-# #849 (owner ruling 2026-12-12, Variant B + bench MHA-FR-05 locate): axis_dx is
-# held directly drum-shaft-to-pivot-shaft in MHA-DT-00 / MHA-CH-00, so
-# MHA-FR-05's X position no longer enters the error budget. It is bench-located
-# here to +/-.015 in from the MHA-FR-04 nameplate end face of MHA-FR-01 (+X
-# flange face) to MHA-FR-05's +X central web face (5.880 in, inside owned 6 in
-# calipers' depth rod from a combination square standing on the bench) purely so
-# MHA-CH-08's transferred #8-32 seats keep >= 2.00 mm web wall (rule 17; 2.48 mm
-# worst case) while keeping +0.159 mm worst-case bolt-hole travel spare to land
-# inside the +/-.015 window (rule 19). Printed rounded inward onto .001.
+# #849 (owner ruling 2026-12-12 + PM-30MV envelope): axis_dx is held directly
+# pedestal-to-bracket in MHA-DT-00 step 10F and MHA-CH-00 south-bracket-x-set,
+# so MHA-FR-05's X position no longer enters the error budget. It is
+# bench-located here to +/-.015 in from the MHA-FR-04 nameplate end face of
+# MHA-FR-01 (+X flange face) to MHA-FR-05's +X central web face (5.880 in,
+# inside owned 6 in calipers' depth rod from a combination square standing on
+# the bench) purely so MHA-CH-08's transferred #8-32 seats keep >= 2.00 mm web
+# wall (rule 17; 2.393 mm north / 2.266 mm south worst case) while keeping
+# +0.159 mm worst-case bolt-hole travel spare to land inside the +/-.015 window
+# (rule 19). Printed rounded inward onto .001.
 SUPPORT_X_NOMINAL_MM = BASE_BOTTOM_LENGTH / 2.0 - (SUPPORT_WORLD_X + SUPPORT_WEB)
 SUPPORT_X_LOCATE_BAND_MM = 0.015 * 25.4  # +/-.015 in (0.381 mm)
 _SUPPORT_X_LOW_IN = (

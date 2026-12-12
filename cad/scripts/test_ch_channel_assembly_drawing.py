@@ -118,16 +118,15 @@ def test_every_cross_sheet_step_pointer_lands_on_the_step_it_names() -> None:
     # What each pointer's target must name, keyed by (citing sheet, pointer).
     expected = {
         # MHA-DT-00 names directions by its sheet 1 FRONT view: north is BACK.
-        (channel_number, north_ref): f"THE BACK {bracket}",
+        (channel_number, north_ref): f"BACK {bracket}",
         # The rod rings go onto their cams in the cylinder stack, so the
         # bench-pinned rod + arm pairs must exist by then.
         (channel_number, stack_ref): "AS EACH GEAR GOES ON",
-        # The left-hub remedy resets the left bracket by the drive train's own
-        # step-10 setup/Y/X sub-steps, then its screw and recheck sub-steps (#849).
-        (channel_number, f"{north_ref}A"): "TURN MHA-FR-01 90 DEG",
-        (channel_number, f"{north_ref}F"): f"SET {bracket} RIGHT SIDE TO X",
+        # The left-hub remedy resets the left bracket's ear Y on its existing
+        # tap (holding its mill-Y X set), then tightens and rechecks Y (#849).
+        (channel_number, f"{north_ref}E"): "SET THE EAR INNER FACE",
         (channel_number, f"{north_ref}J"): f"SCREW THE {bracket} DOWN",
-        (channel_number, f"{north_ref}K"): "RECHECK Y (ROW 5) AND X (ROW 6)",
+        (channel_number, f"{north_ref}K"): "RECHECK Y (ROW 5)",
         # ... and that drive-train step names the pinning step it relies on.
         (fitup_number, steps.RODS_PINNED_REF): "ROD FORK",
         # The support is screwed down before the north bracket is set on it.
@@ -265,14 +264,15 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     for key in block[1:]:
         assert _step_body(key).startswith("NO PASS: "), key
     assert block[-1] == "hub-return"
-    # The left bracket is reset by MHA-DT-00's own setup/set (Y and X), screw
-    # and recheck sub-steps, never its drill-and-tap: the same bracket on its tap.
+    # The left bracket is reset by MHA-DT-00's own Y set (10E, holding its
+    # mill-Y X set on the existing tap), screw (10J) and Y recheck (10K)
+    # sub-steps, never its drill-and-tap: the same bracket on its tap.
     for key, ref in (
-        ("hub-bracket-reset", f"{steps.NORTH_BRACKET_SET_REF}A THROUGH {steps.NORTH_BRACKET_SET_REF}F"),
+        ("hub-bracket-reset", f"{steps.NORTH_BRACKET_SET_REF}E"),
         ("hub-hold-down-tightened", f"{steps.NORTH_BRACKET_SET_REF}J"),
         ("hub-bracket-rechecked", f"{steps.NORTH_BRACKET_SET_REF}K"),
     ):
-        assert _step_body(key).endswith(f"{ref}."), key
+        assert ref in _step_body(key), key
     # Codjiflo r5 on #4166: the block never touches the bank, whose front
     # MHA-DT-02 inner face MHA-DT-26 and gear 0 cover by now.
     pedestal = _config.parts("dt-arbor-pedestal")["number"]
@@ -321,8 +321,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         "THE EAR SPAN TO 6.099, ITS MAXIMUM."
     )
     assert _step_body("hub-return") == (
-        f"NO PASS: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')} "
-        f"(BASE AS STEP {steps.step_number('south-bracket-stood')})."
+        f"NO PASS: RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
     )
     assert ";" not in drawing.FITUP_STEPS
 
@@ -447,7 +446,7 @@ def _walk_rocker_bank(
             assert state["right"] == "loose" and state["shaft"] == "both ears"
             assert state["left hold-down"] == "tight"
             state["span"] = state["span target"]
-        elif body.startswith(f"WITH AN EDGE FINDER, BY DRO, SET THE RIGHT {bracket} OUTER FACE"):
+        elif body.startswith(f"ON MILL Y, BY EDGE FINDER, SET RIGHT {bracket}"):
             assert state["right"] == "loose" and state["shaft"] == "both ears"
             assert state["left hold-down"] == "tight" and state["span"] is not None
             state["x"] = "set"
@@ -479,7 +478,7 @@ def _walk_rocker_bank(
         elif body == f"LOOSEN THE LEFT {hold_down}.":
             assert state["left hold-down"] == "tight"
             state["left hold-down"] = "loose"
-        elif body.startswith(f"RESET THE LEFT {bracket}"):
+        elif body.startswith(f"RESET LEFT {bracket}"):
             # The ear's inner face is edge-found: no shaft through the hubs.
             assert state["left hold-down"] == "loose" and state["shaft"] != "hubs"
         elif body.startswith(f"TIGHTEN THE LEFT {hold_down}"):
@@ -489,9 +488,7 @@ def _walk_rocker_bank(
             assert state["left hold-down"] == "tight"
         elif body.startswith("AT STEP ") and "SET THE EAR SPAN TO" in body:
             state["span target"] = "MAXIMUM"
-        elif match := re.fullmatch(
-            r"RETURN TO STEP (\d+)(?: \(BASE AS STEP \d+\))?\.", body
-        ):
+        elif match := re.fullmatch(r"RETURN TO STEP (\d+)\.", body):
             target = int(match.group(1))
             index = next(i for i, (n, _) in enumerate(entries) if n >= target)
             state["leaf"] = None
@@ -624,24 +621,19 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     hold_down = drawing.item(drawing.explode.BRACKET_HOLD_DOWN)
     assert f"LOOSEN THE LEFT {hold_down}." in _step_body("hub-hold-down-loosened")
     number = dt_drive_train_steps.step_number(steps.NORTH_BRACKET_SET_KEY)
-    for key, ref, action in (
-        (
-            "hub-bracket-reset",
-            f"{steps.NORTH_BRACKET_SET_REF}A THROUGH {steps.NORTH_BRACKET_SET_REF}F",
-            f"RESET THE LEFT {bracket}",
-        ),
-        (
-            "hub-hold-down-tightened",
-            f"{steps.NORTH_BRACKET_SET_REF}J",
-            f"TIGHTEN THE LEFT {hold_down}",
-        ),
-        (
-            "hub-bracket-rechecked",
-            f"{steps.NORTH_BRACKET_SET_REF}K",
-            "RECHECK",
-        ),
-    ):
-        assert _step_body(key).endswith(f"{action} PER {ref}."), key
+    reset_body = _step_body("hub-bracket-reset")
+    assert f"RESET LEFT {bracket} EAR Y PER {steps.NORTH_BRACKET_SET_REF}E" in reset_body
+    assert "MILL X ZERO ON BASE Y DATUM" in reset_body
+    assert f"HOLD STEP {steps.step_number('south-bracket-x-set')} MILL Y" in reset_body
+    assert _step_body("hub-hold-down-tightened").endswith(
+        f"TIGHTEN THE LEFT {hold_down} PER {steps.NORTH_BRACKET_SET_REF}J."
+    )
+    recheck_body = _step_body("hub-bracket-rechecked")
+    assert f"RECHECK PER {steps.NORTH_BRACKET_SET_REF}K" in recheck_body
+    assert f"STEP {steps.step_number('south-bracket-x-set')} MILL Y ZERO" in recheck_body
+    assert _step_body("hub-return").endswith(
+        f"RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
+    )
     dt_steps = _sequence_steps(
         "\n".join((drive_train.CONE_CRANK_STEPS, drive_train.BANK_STEPS))
     )
@@ -649,27 +641,49 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     assert "SET THE EAR INNER FACE" in dt_steps[f"{number}E"]
     assert "SET MHA-CH-08 RIGHT SIDE TO X" in dt_steps[f"{number}F"]
     assert "SCREW THE MHA-CH-08 DOWN" in dt_steps[f"{number}J"]
-    assert "RECHECK Y (ROW 5) AND X (ROW 6)" in dt_steps[f"{number}K"]
+    assert dt_steps[f"{number}K"] == "RECHECK Y (ROW 5)."
+    assert dt_steps[f"{number}L"] == "RECHECK X (ROW 6)."
     x_set = _step_body("south-bracket-x-set")
-    assert "OUTER FACE" in x_set and "DRUM-SIDE FACE" in x_set
+    rod = drawing.item(drawing.explode.ROD)
+    bar = drawing.item(drawing.explode.BAR)
+    assert f"{bar}-SIDE FACE TOWARD COLUMN" in x_set
+    assert f"{rod}-SIDE FACE" in x_set
     assert drawing.notes.setting_row("south-bracket-x-set") in x_set
     assert _setting_table_row("south-bracket-x-set")[2:] == (
-        f"{bracket} X FACE SPAN",
+        f"{bracket} SIDE SPAN",
         "-",
         ".635-.645",
-        "EDGE FINDER",
+        "DRO MILL Y",
     )
-    # PM-30MV envelope check for CH-00 (MHA-FR-05 end to column, trammed to mill X):
+    # PM-30MV worst-case envelope check for CH-00 (MHA-FR-05 end to column, trammed to mill X):
+    from _printed_tolerance import printed_band_mm
+    import _shop_equipment
     import ch_pivot_bracket_spec as brk_spec
+    import dt_arbor_pedestal_spec as ped_spec
+    import dt_cylinder_gear_shaft_spec as arbor_spec
     import fr_harmonic_base_spec as base_spec
     from channel_frame_geom import ROCKER_PIVOT_XY
 
-    left_drum_face_behind = (
+    pm30_cnc = _shop_equipment.load()["cnc"]["pm-30mv"]
+    column_reach_mm = pm30_cnc["column_reach_mm"]
+    column_floor_mm = pm30_cnc["column_floor_mm"]
+    ped_mandrel_play = (
+        (ped_spec.BORE_DIA + ped_spec.BORE_DIA_BAND[0]) - arbor_spec.SHAFT_DIA
+    ) / 2.0
+    ped_bore_lateral = printed_band_mm(
+        ped_spec.DRAWING_PRECISION_BY_NAME["BoreLateral"], unit=ped_spec.UNIT
+    )
+    left_rod_face_behind = (
         (base_spec.BOTTOM_LENGTH / 2.0 - ROCKER_PIVOT_XY[0])
         + brk_spec.FOOT_W / 2.0
         + 0.100 * 25.4
+        + printed_band_mm(2, unit=base_spec.UNIT)
+        + drive_train.BANK_X_LOCATE_BAND
+        + ped_mandrel_play
+        + ped_bore_lateral
+        + drive_train.BACK_BRACKET_X_LOCATE_BAND
     )
-    assert left_drum_face_behind < 177.8 - 10.0  # column_reach_mm - column_floor_mm
+    assert left_rod_face_behind < column_reach_mm - column_floor_mm
     drawn = f"DRAW {shaft} BACK AS AT STEP {steps.step_number('shaft-drawn-back')}."
     assert _step_body("hub-shaft-drawn-back").endswith(drawn)
     assert _step_body("hub-clamp-eased").endswith(

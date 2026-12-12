@@ -802,16 +802,18 @@ def test_axis_dx_is_a_common_machine_draw_matching_exact_kinematics(nom):
 
 def test_axis_dx_budget_matches_the_drum_support_and_bracket_stack(budget):
     """#849 (owner ruling 2026-12-12 + PM-30MV envelope): axis_dx books the
-    direct pedestal-to-bracket worst-case stack (Check 4G pedestal X shift +
-    back MHA-DT-02 BoreLateral + DT-00 Row 6 + CH-00 Row 6 + MHA-CH-08
-    BoreLateral + F-drill bore radial play over MHA-CH-05), rounded up to the
-    thousandth."""
+    Channel-0 worst-end direct pedestal-to-bracket stack (Check 4G pedestal X
+    shift + 8U/9E independent front-to-back Row 3 offset + pedestal V-drill
+    mandrel bore radial play + back MHA-DT-02 BoreLateral + DT-00 Row 6 +
+    CH-00 Row 6 + MHA-CH-08 BoreLateral + F-drill bore radial play over
+    MHA-CH-05), rounded up to the thousandth."""
     from _printed_tolerance import printed_band_mm
     import ch_channel_assembly_sheet as ch_sheet
     import ch_pivot_bracket_spec as brk
     import ch_pivot_shaft_spec as pivot_shaft
     import draw_dt_drive_train_assembly as dt_drawing
     import dt_arbor_pedestal_spec as ped_spec
+    import dt_cylinder_gear_shaft_spec as arbor_spec
     import dt_drive_train_acceptance_assembly_sheet as dt_acc
 
     feat = budget["critical_features"]["axis_dx"]
@@ -820,10 +822,15 @@ def test_axis_dx_budget_matches_the_drum_support_and_bracket_stack(budget):
     ped_bore_lateral = printed_band_mm(
         ped_spec.DRAWING_PRECISION_BY_NAME["BoreLateral"], unit=ped_spec.UNIT
     )
+    ped_mandrel_play = (
+        (ped_spec.BORE_DIA + ped_spec.BORE_DIA_BAND[0]) - arbor_spec.SHAFT_DIA
+    ) / 2.0
     brk_bore_lateral = printed_band_mm(2, unit=brk.UNIT)
     bore_radial_play = (brk.BORE_DIA + brk.DRILL_GROWTH - pivot_shaft.SHAFT_DIA) / 2.0
     worst = (
         dt_acc.PEDESTAL_X_TRIPWIRE_MM
+        + 2.0 * dt_drawing.BANK_X_LOCATE_BAND
+        + ped_mandrel_play
         + ped_bore_lateral
         + dt_drawing.BACK_BRACKET_X_LOCATE_BAND
         + ch_sheet.SOUTH_BRACKET_X_BAND_MM

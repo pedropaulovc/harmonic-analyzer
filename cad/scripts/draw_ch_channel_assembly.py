@@ -1166,8 +1166,9 @@ def _fitup_text() -> dict[str, str]:
             f"OFF THE LEFT EAR INNER FACE, TO THE {rocker_view} EAR SPAN."
         ),
         "south-bracket-x-set": (
-            f"WITH AN EDGE FINDER, BY DRO, SET THE RIGHT {bracket} OUTER FACE "
-            f"OFF THE LEFT {bracket} DRUM-SIDE FACE ({notes.setting_row('south-bracket-x-set')})."
+            f"ON MILL Y, BY EDGE FINDER, SET RIGHT {bracket} {bar}-SIDE FACE "
+            f"TOWARD COLUMN OFF LEFT {bracket} {rod}-SIDE FACE "
+            f"({notes.setting_row('south-bracket-x-set')})."
         ),
         "south-bracket-clamped": f"CLAMP THE RIGHT {bracket} TO {support}.",
         "shaft-drawn-back": (
@@ -1216,24 +1217,22 @@ def _fitup_text() -> dict[str, str]:
         "hub-clamp-eased": f"NO PASS: EASE THE CLAMP ON THE RIGHT {bracket}.",
         "hub-hold-down-loosened": f"NO PASS: LOOSEN THE LEFT {hold_down}.",
         "hub-bracket-reset": (
-            f"NO PASS: RESET THE LEFT {bracket} PER {steps.NORTH_BRACKET_SET_REF}A "
-            f"THROUGH {steps.NORTH_BRACKET_SET_REF}F."
+            f"NO PASS: RESET LEFT {bracket} EAR Y PER {steps.NORTH_BRACKET_SET_REF}E "
+            f"(MILL X ZERO ON BASE Y DATUM, HOLD STEP {n('south-bracket-x-set')} MILL Y)."
         ),
         "hub-hold-down-tightened": (
             f"NO PASS: TIGHTEN THE LEFT {hold_down} PER "
             f"{steps.NORTH_BRACKET_SET_REF}J."
         ),
         "hub-bracket-rechecked": (
-            f"NO PASS: RECHECK PER {steps.NORTH_BRACKET_SET_REF}K."
+            f"NO PASS: RECHECK PER {steps.NORTH_BRACKET_SET_REF}K AND "
+            f"STEP {n('south-bracket-x-set')} MILL Y ZERO."
         ),
         "hub-span-to-upper-limit": (
             f"NO PASS: AT STEP {n('south-bracket-span-set')}, SET THE EAR SPAN TO "
             f"{notes.EAR_SPAN_UPPER_TEXT}, ITS MAXIMUM."
         ),
-        "hub-return": (
-            f"NO PASS: RETURN TO STEP {n('bare-shaft-through-ears')} "
-            f"(BASE AS STEP {n('south-bracket-stood')})."
-        ),
+        "hub-return": f"NO PASS: RETURN TO STEP {n('bare-shaft-through-ears')}.",
         "south-foot-transferred": (
             f"STILL CLAMPED, TRANSFER-DRILL THE RIGHT {bracket} FOOT HOLE INTO "
             f"THE {support} RAIL."

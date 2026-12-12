@@ -13,5 +13,5 @@ checks:
     check: "min_web_wall_south >= seat.RULE12_WEB_TARGET"
     kind: wall
     reason: "transferred #8-32 bracket tap breaks MHA-FR-05 web wall floor"
-    source: "drawing-guidelines.md rule 17 (WALL_TARGET_MM = .080 in / 2.032 mm; #849, owner ruling 2026-12-12): bench +/-.015 in MHA-FR-05 locate plus MHA-DT-00 step 10F and MHA-CH-00 south-bracket-x-set worst-case lateral stack leaves 2.469 mm north and 2.342 mm south (+0.310 mm / .012 in spare)"
+    source: "drawing-guidelines.md rule 17 (RULE12_WEB_TARGET = 2.00 mm / WALL_TARGET_MM = .080 in = 2.032 mm; #849, owner ruling 2026-12-12): bench +/-.015 in MHA-FR-05 locate plus pedestal Row 3 + V-drill mandrel play + BoreLateral + MHA-DT-00 step 10F + MHA-CH-00 south-bracket-x-set worst-case lateral stack leaves 2.393 mm north and 2.266 mm south (+0.266 mm / .010 in above 2.00 mm)"
     basis: worst_case

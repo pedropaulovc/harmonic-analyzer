@@ -2776,11 +2776,13 @@ def test_arbor_collar_step_match_drills_the_arbor_through_the_collar() -> None:
 
 
 def test_north_bracket_x_is_located_directly_off_back_pedestal_in_pm30mv_envelope() -> None:
-    """#849 (owner ruling 2026-12-12 + Codjiflo r1): step 10 turns MHA-FR-01
-    90 deg (hole-table X along mill X, Y0 to column) so all touched faces fit
-    PM-30MV's 180 mm Y travel and 177.8 mm column reach (10 mm floor), and sets
-    back MHA-CH-08's right (-X) face off back MHA-DT-02's left (+X) foot side
-    at a full .010 in .XXX window (4.453-4.463, not tight)."""
+    """#849 (owner ruling 2026-12-12 + Codjiflo r1/r2): step 10 turns MHA-FR-01
+    90 deg (hole-table X along mill X, Y datum to column) so all touched faces
+    fit PM-30MV's usable Y travel and column reach (with floor), and sets back
+    MHA-CH-08's right (-X) face off back MHA-DT-02's left (+X) foot side at a
+    full .010 in .XXX window (4.453-4.463, not tight)."""
+    import _process_plans
+    import _shop_equipment
     from channel_frame_geom import CAM_SHAFT_XY, ROCKER_PIVOT_XY
     import ch_pivot_bracket_spec as brk
     import dt_arbor_pedestal_spec as ped
@@ -2796,11 +2798,20 @@ def test_north_bracket_x_is_located_directly_off_back_pedestal_in_pm30mv_envelop
     assert drawing.BACK_BRACKET_X_LIMITS == "4.453-4.463"
     lo_in, hi_in = (float(s) for s in drawing.BACK_BRACKET_X_LIMITS.split("-"))
     assert hi_in - lo_in == pytest.approx(0.010)  # full .XXX title-block width
-    # PM-30MV envelope check: Y0 to north ear inner face + .200 edge-finder radius
-    y_behind_spindle = (base_spec.BOTTOM_REAR_Z - rockers.NORTH_EAR_INNER_Z) + 0.100 * 25.4
-    assert y_behind_spindle < 177.8 - 10.0  # column_reach_mm - column_floor_mm
-    assert y_behind_spindle < 180.0  # usable mill-Y travel
-    assert gap < 531.0  # mill-X travel
+    # PM-30MV worst-case envelope check: Y datum to north ear inner face +
+    # locate band + .200 edge-finder radius, read from the shop TOML records.
+    pm30_cnc = _shop_equipment.load()["cnc"]["pm-30mv"]
+    pm30_travel = _process_plans.load_shop()["machines"]["pm-30mv"]["travel_mm"]
+    column_reach_mm = pm30_cnc["column_reach_mm"]
+    column_floor_mm = pm30_cnc["column_floor_mm"]
+    y_behind_spindle = (
+        (base_spec.BOTTOM_REAR_Z - rockers.NORTH_EAR_INNER_Z)
+        + rockers.NORTH_EAR_LOCATE_BAND
+        + 0.100 * 25.4
+    )
+    assert y_behind_spindle < column_reach_mm - column_floor_mm
+    assert y_behind_spindle < pm30_travel["y"]
+    assert gap < pm30_travel["x"]
     n = drawing.steps.step_number(drawing.NORTH_BRACKET_SET_KEY)
     row5 = drawing.SETTING_TABLE_ROWS[4]
     row6 = drawing.SETTING_TABLE_ROWS[5]
@@ -2816,4 +2827,5 @@ def test_north_bracket_x_is_located_directly_off_back_pedestal_in_pm30mv_envelop
     assert f"{n}A. TURN MHA-FR-01 90 DEG: HOLE-TABLE X ON MILL X, Y DATUM TO COLUMN." in drawing.BANK_STEPS
     assert f"{n}C. ZERO DRO Y ON Y DATUM, DRO X ON BACK MHA-DT-02 LEFT FOOT SIDE." in drawing.BANK_STEPS
     assert f"{n}F. SET MHA-CH-08 RIGHT SIDE TO X (ROW 6, {n}C ZERO, EDGE FINDER)." in drawing.BANK_STEPS
-    assert f"{n}K. RECHECK Y (ROW 5) AND X (ROW 6)." in drawing.BANK_STEPS
+    assert f"{n}K. RECHECK Y (ROW 5)." in drawing.BANK_STEPS
+    assert f"{n}L. RECHECK X (ROW 6)." in drawing.BANK_STEPS

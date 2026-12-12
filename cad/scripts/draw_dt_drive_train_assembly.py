@@ -1358,7 +1358,7 @@ def lever_pin_peen_note_xy(tip: tuple[float, float]) -> tuple[float, float]:
 
 
 # Step 10 screws the back MHA-CH-08 down with the channel's own hold-down and
-# halves MHA-CH-05 in its bore for direct drum-to-rocker X location (#849).
+# sets its right (-X) face off back MHA-DT-02's left (+X) foot side (#849).
 NORTH_BRACKET_SCREW = str(_config.parts("ch-vn-bracket-hold-down-screw")["number"])
 # Steps 8C-8E hang each MHA-CH-00 connecting rod and rocker arm pair on its cam by
 # their own numbers (rubric sample review of v47: "ROD + ARM PAIR" named no part).
@@ -2033,9 +2033,8 @@ BANK_STEPS = _note_text(
         # and follow their rods); MHA-CH-00 sets the front bracket from it to
         # the ears' span.  Channel assembly MHA-CH-00 cites this step by key
         # (channel_steps.NORTH_BRACKET_SET_REF).  The bracket is a one-screw
-        # static clamp: 10L is its rule-23 bench check (rubric sample round 9).
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}. TAKE THE BACK MHA-CH-08 AND ONE {NORTH_BRACKET_SCREW} FROM MHA-CH-00",
-        "   (MHA-FR-05 IS ON THE BASE, "
+        # static clamp: 10M is its rule-23 bench check (rubric sample round 9).
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}. TAKE BACK MHA-CH-08, {NORTH_BRACKET_SCREW} (MHA-CH-00, "
         f"{fr_frame_assembly_steps.step_ref(fr_frame_assembly_steps.SUPPORT_SCREWED_KEY)}).",
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}A. TURN MHA-FR-01 90 DEG: HOLE-TABLE X ON MILL X, Y DATUM TO COLUMN.",
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}B. TRAM MHA-FR-01 Y DATUM FACE PARALLEL TO MILL X.",
@@ -2046,8 +2045,9 @@ BANK_STEPS = _note_text(
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}G. CLAMP IT.",
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}H. DRILL AND TAP THE RAIL THROUGH THE FOOT PER MHA-FR-05 VIEW B.",
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}J. SCREW THE MHA-CH-08 DOWN WITH THE {NORTH_BRACKET_SCREW}.",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}K. RECHECK Y (ROW 5) AND X (ROW 6).",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}L. CHECK THAT THE MHA-CH-08 DOES NOT TURN ON MHA-FR-05 BY HAND.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}K. RECHECK Y (ROW 5).",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}L. RECHECK X (ROW 6).",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}M. CHECK THAT THE MHA-CH-08 DOES NOT TURN ON MHA-FR-05 BY HAND.",
     )
 )
 
