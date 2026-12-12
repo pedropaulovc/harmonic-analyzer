@@ -2084,7 +2084,16 @@ RIG_REWORDINGS: dict[str, tuple[tuple[str, str], ...]] = {
         ("FROM ITS BACK CROWN END", "FROM ITS BACK END"),
         (
             f"THRU BOTH, BOTH ENDS SUB-FLUSH AND THEIR DEPTHS BELOW THE OD WITHIN {COLLAR_PIN_DEPTH_SPREAD} OF EACH OTHER; THEN SLIDE ",
-            f"THRU BOTH, SUB-FLUSH ({acceptance_ref('collar-pin-ends')}).\nSLIDE ",
+            f"THRU BOTH, SUB-FLUSH ({acceptance_ref('collar-pin-ends')}).\n"
+            "CHECK THAT MHA-DT-VN-63 DOES NOT PUSH OUT BY HAND.\nSLIDE ",
+        ),
+    ),
+    # Keep step 14 to one printed line on sheet 10 so step 11C's collar-pin
+    # hand drive-fit check fits without overflowing the left note field.
+    "cam-pins-bonded": (
+        (
+            ", ONE INTO EACH MHA-DT-14 FOLLOWER SEAT WITH LOCTITE 638.",
+            " INTO EACH MHA-DT-14 FOLLOWER SEAT, LOCTITE 638.",
         ),
     ),
     # The drum is bonded to the setting MHA-DT-22 prints only as a REF:
@@ -2185,6 +2194,7 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             ("arbor-collar-pinned", _flat(_ARBOR_COLLAR_STEP)),
             ("drum-bonded", _flat(_DRUM_BOND_STEP)),
             ("handle-bonded", _flat(_HANDLE_BOND_STEP)),
+            ("cam-pins-bonded", _flat(_CAM_PIN_BOND_STEP)),
             # A multi-line spec step: its lines are already one-thing lines.
             ("straps-pinned-to-torque-shaft", _SHAFT_DRILL_STEP),
             ("cam-collars-set", _COLLAR_SET_STEP),
@@ -2194,7 +2204,7 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
         ("arbor-collar-pinned", reworded["arbor-collar-pinned"]),
         ("drum-bonded", reworded["drum-bonded"]),
         ("handle-bonded", reworded["handle-bonded"]),
-        ("cam-pins-bonded", "\n".join((_flat(_CAM_PIN_BOND_STEP), *_RIG_BOND_CURE_LINES))),
+        ("cam-pins-bonded", "\n".join((reworded["cam-pins-bonded"], *_RIG_BOND_CURE_LINES))),
         (
             "cluster-hung",
             "JOURNAL THE MHA-DT-22 BACK END IN THE BACK MHA-DT-14 TOP BORE.\n"
