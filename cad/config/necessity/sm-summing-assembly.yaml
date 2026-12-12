@@ -13,9 +13,10 @@
 # budget and the hanger-bolt stack charge"), so a bar looser than that lets
 # the front mount yaw past what those stacks hold.
 #
-# N-02: the end-gap pin (step 6J, check 6, setting table row 6). Each knife
-# insert's stub root on MHA-SM-03 is R.13 MAX at the lever's end face, and
-# nothing else sets the lever along its knife line.
+# N-02: the end-gap pin (steps 6J-6K, check 6, setting table row 6, with remedy
+# steps 6L-6R and Sheet 1 Note 3). Each knife insert's stub root on MHA-SM-03
+# is R.13 MAX at the lever's end face, and nothing else sets the lever along
+# its knife line.
 #
 # The owner's words behind each are quoted in its source, which the review
 # reads.
@@ -43,7 +44,7 @@ necessity:
       largest bore, the clearance the knife rock budget and the hanger-bolt stack
       charge" (sm_knife_mount_spec KNIFE_GAUGE_BAR_DIA_MIN_IN, KNIFE_GAUGE_BAR_LENGTH_IN).
   - id: N-02
-    feature: "step 6J, check 6 and setting table row 6: A .130 PIN ENTERS BETWEEN EACH END FACE OF MHA-SM-03 AND ITS MOUNT, BOTH ENDS AT ONCE"
+    feature: "steps 6J-6K, check 6 and setting table row 6: A .130 PIN ENTERS BETWEEN EACH END FACE OF MHA-SM-03 AND ITS MOUNT, BOTH ENDS AT ONCE"
     kind: gap
     reason: "the R.13 MAX stub root rides up the bore mouth"
     source: >-
@@ -54,13 +55,28 @@ necessity:
       stub roots, .130 pin check on SM-00"; its study: "Nothing on the print or the assembly
       sheet sets the lever's position along the knife line ... So F needs one line on
       MHA-SM-00: a .130 pin gauge (owned) enters the gap at both ends."
+      Owner ruling 2026-12-12 (Pedro), Q5 option A (#4124): keep the .XX and .XXX part bands
+      untouched and add a simple assembly remedy on MHA-SM-00 (steps 6L-6R and Sheet 1 Note 3)
+      when the .130 pin is tight at check 6.
       The gap is as in Q29 a: each insert's shank ends flush with the lever's end face
       (sm_summing_lever_cut_spec KNIFE_SHANK_L, KNIFE_SLOT_ENDS), so its stub root, R.13 MAX
       (sm_summing_lever_notes KNIFE_STUB_ROOT_R_MAX), stands where Q29 a's integral root
-      stood. Centred, each end face is .1525 from its mount: half of the 7.105 stud
-      spacing (fr_top_frame_spec STUD_Z_REAR - STUD_Z_FRONT) less the 6.25 body
-      (sm_summing_lever_spec PLATE_L) and one .55 mount (sm_knife_mount_spec
-      SUPPORT_Z_THICK); .1426 with the body and both mounts at their +.010 limits. That
-      is .0225 (.0126) past the root's largest radius, while the lever can slide .305 end
-      to end. A gap the .130 pin (gauges.pin-gauges-minus, owned) enters is wider than any
-      root the print allows, so the blend stays off the mount at both ends.
+      stood. Centred at nominal, each end face is .1525 from its mount: half of the 7.1051
+      stud spacing (fr_top_frame_spec STUD_Z_REAR - STUD_Z_FRONT; printed 7.966 - .861 = 7.105)
+      less the 6.25 body (sm_summing_lever_spec PLATE_L) and one .55 mount (sm_knife_mount_spec
+      SUPPORT_Z_THICK), leaving .3051 (.3050 printed) total end gap. Charging all six printed
+      linear Z bands -- MHA-FR-02's two .XXX hanger stations from the rear sockets (-.010) and
+      two .XXX SAME Z dowel stations (-.010, min dowel span 7.085), MHA-SM-03's .XX body length
+      (max 6.260), and MHA-SM-02's .275 +/-.010 datum-B-to-face band (HOLE_ROW_FACE_TOL) with
+      its .55 +/-.01 depth (BLOCK_SIZE_TOL), which puts the front mount's dimensioned face up to
+      .285 and the rear mount's opposite face up to .56 - .265 = .295 from datum B (.580 total
+      oriented, or .590 charging both opposite faces) -- closes the total gap to .2450 oriented
+      (.0150 short of 2 x .130 = .2600), .2350 charging both opposite faces (.0250 short), or
+      .2256 (.0344 short) with worst-case dowel slip (.0074) and perpendicularity (.0020).
+      When check 6 fails, steps 6L-6R remove only the rear MHA-SM-02 (leaving the front mount's
+      step-5 yaw setting undisturbed), face its unpainted inner face up to .04 MAX TOTAL
+      (END_GAP_REMEDY_SKIM_MAX_MM, Sheet 1 Note 3, covering every worst-case shortfall while
+      keeping PIN_HOLE_Z_WEB >= .148 in and STUD_TAP_Z_WALL >= .112 in over rule 17's .080
+      target), deburr, and redo from 6B. A gap the .130 pin (gauges.pin-gauges-minus, owned)
+      enters is wider than any root the print allows, so the blend stays off the mount at both
+      ends.

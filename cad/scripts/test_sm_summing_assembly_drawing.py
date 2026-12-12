@@ -292,25 +292,185 @@ def test_setting_table_carries_the_settings_no_visible_dimension_does() -> None:
 
 
 def test_end_gap_pin_keeps_each_insert_root_blend_off_its_mount() -> None:
-    """Owner ruling 2026-12-04 (Q63 a): the stub roots print R.13 MAX at the
-    lever's end faces, where the insert shanks end, as in Q29 a; the pin of
-    that radius enters both end gaps at once even with the lever body and
-    both mounts at their long limits, and a gap it enters clears the blend."""
+    """Owner rulings 2026-12-04 (Q63 a) and 2026-12-12 (#4124, Q5 option A):
+    the stub roots print R.13 MAX at the lever's end faces, where the insert
+    shanks end, as in Q29 a. Under all six printed linear Z bands (MHA-FR-02
+    hanger and dowel .XXX stations, MHA-SM-03 .XX body length, MHA-SM-02 .XX
+    block depth and .275 +/-.010 HOLE_ROW_FACE_TOL), conforming parts can close
+    the total end gap under 2 x .130; steps 6L-6R (and Sheet 1 Note 3) recover
+    the full worst-case shortfall by facing the unpainted rear MHA-SM-02 inner
+    face up to .04 max total while keeping all mount Z walls, dowel tilt, and
+    stub overhang well within limits."""
     import fr_top_frame_spec as top_frame
     import sm_knife_mount_spec as mount
     import sm_summing_lever_cut_spec as cut
     import sm_summing_lever_notes as lever_notes
+    import sm_vn_knife_mount_dowel_spec as dowel
+    from _printed_tolerance import printed_deviations
+    from _test_assembly_steps import step_structure_violations
 
     assert notes.END_GAP_PIN_MM == pytest.approx(lever_notes.KNIFE_STUB_ROOT_R_MAX)
+    assert notes.END_GAP_REMEDY_SKIM_MAX_MM == pytest.approx(0.04 * 25.4)
     # The shank ends flush with the body's end face, so the root is there.
     for end_z, _slot_end, shank_end in cut.KNIFE_SLOT_ENDS:
         assert abs(shank_end - end_z) == pytest.approx(cut.KNIFE_SHANK_L)
+
+    # Nominal end gap (model nominals): .3051 in total (.1525 per end).
     spacing = top_frame.STUD_Z_REAR - top_frame.STUD_Z_FRONT
     nominal = spacing - sm_summing_lever_spec.PLATE_L - mount.SUPPORT_Z_THICK
     assert nominal / 2.0 / 25.4 == pytest.approx(0.1525, abs=5e-4)
-    body_tol = float(_config.title_block("linear_2pl", unit="in")["value_in"]) * 25.4
-    worst = nominal - body_tol - mount.BLOCK_SIZE_TOL
-    assert worst >= 2.0 * notes.END_GAP_PIN_MM
+
+    # Full 6-band printed worst-case Z stack (#4124):
+    # 1-2. MHA-FR-02 front (7.966 ±.005) and rear (.861 ±.005) hanger Z stations
+    #      from the rear sockets' axis.
+    front_hanger_min = top_frame.printed_limit(
+        top_frame.REAR_COLUMN_Z - top_frame.STUD_Z_FRONT,
+        top_frame.DRAWING_REFERENCE_PRECISION["front hanger z from lower sockets"],
+        -1.0,
+    )
+    rear_hanger_max = top_frame.printed_limit(
+        top_frame.REAR_COLUMN_Z - top_frame.STUD_Z_REAR,
+        top_frame.DRAWING_REFERENCE_PRECISION["rear hanger z from lower sockets"],
+        1.0,
+    )
+    # 3-4. MHA-FR-02 front and rear dowel reams' implied-zero SAME Z (.XXX ±.005).
+    dowel_span_min = (front_hanger_min - rear_hanger_max) - 2.0 * top_frame.HANGER_PIN_X_TOL
+    assert dowel_span_min / 25.4 == pytest.approx(7.085, abs=1e-6)
+
+    # 5. MHA-SM-03 body length (6.25 ±.01).
+    plate_l_max = sm_summing_lever_spec.PLATE_L + sm_summing_lever_spec.PLATE_L_DEVIATIONS[1]
+    assert plate_l_max / 25.4 == pytest.approx(6.260, abs=1e-6)
+
+    # 6. MHA-SM-02 datum B to inward face: dimensioned (+Z) face is .275 ±.010
+    #    (max .285); opposite (-Z) face is (.55 ±.01) - (.275 ±.010) (max .295).
+    #    Both mounts sit top-seat +Y, datum B +X (IDENTITY), so front mount's +Z
+    #    face faces inward and rear mount's -Z face faces inward.
+    mount_dim_face_max = mount.HOLE_ROW_FACE_DISTANCE + mount.HOLE_ROW_FACE_TOL
+    mount_opp_face_max = (mount.SUPPORT_Z_THICK + mount.BLOCK_SIZE_TOL) - (
+        mount.HOLE_ROW_FACE_DISTANCE - mount.HOLE_ROW_FACE_TOL
+    )
+    assert mount_dim_face_max / 25.4 == pytest.approx(0.285, abs=1e-6)
+    assert mount_opp_face_max / 25.4 == pytest.approx(0.295, abs=1e-6)
+
+    pin_pair = 2.0 * notes.END_GAP_PIN_MM
+    worst_oriented = dowel_span_min - plate_l_max - (mount_dim_face_max + mount_opp_face_max)
+    worst_both_opp = dowel_span_min - plate_l_max - 2.0 * mount_opp_face_max
+    # Also charge full radial dowel slip and perpendicularity across both mounts.
+    worst_with_slip = (
+        worst_both_opp
+        - dowel.SLIP_CLEARANCE_MAX
+        - mount.DOWEL_HOLE_PERPENDICULARITY_TOL
+        - top_frame.HANGER_PRESS_HOLE_PERPENDICULARITY_TOL
+    )
+    assert worst_oriented / 25.4 == pytest.approx(0.2450, abs=1e-4)
+    assert worst_both_opp / 25.4 == pytest.approx(0.2350, abs=1e-4)
+    assert worst_with_slip / 25.4 == pytest.approx(0.2256, abs=5e-4)
+    # Conforming parts can close below 2 x .130, so the assembly remedy is required.
+    assert worst_oriented < pin_pair
+
+    # Facing the rear MHA-SM-02 inner face up to END_GAP_REMEDY_SKIM_MAX_MM (.04)
+    # recovers every worst-case shortfall (oriented, both-opposite, and slip+perp)
+    # with spare past the shop's .001 in reading unit (tolerance-policy.md).
+    skim = notes.END_GAP_REMEDY_SKIM_MAX_MM
+    assert worst_with_slip + skim > pin_pair
+    skim_spare_in = (worst_with_slip + skim - pin_pair) / 25.4
+    assert skim_spare_in == pytest.approx(0.0056, abs=5e-4)
+    assert skim_spare_in >= builder.KNIFE_BAR_READING_UNIT_IN
+
+    # Even subtracting the full .04 cap off MHA-SM-02's thinnest face (_ROW_Z_MIN),
+    # both Z walls remain well above rule 17's .080 target and dowel tilt holds.
+    assert mount.PIN_HOLE_Z_WEB - skim >= mount.STUD_TAP_WEB_MIN
+    assert mount.STUD_TAP_Z_WALL - skim >= mount.STUD_TAP_WEB_MIN
+    min_depth_after_skim = mount.SUPPORT_Z_THICK - mount.BLOCK_SIZE_TOL - skim
+    tilt_after_skim = (
+        builder.KNIFE_DOWEL_TILT_REAM_DEG
+        + builder.KNIFE_DOWEL_TILT_HOLE_DEG
+        + math.degrees(math.atan(builder.KNIFE_SEAT_CONFORMITY / min_depth_after_skim))
+    )
+    assert tilt_after_skim < builder.KNIFE_DOWEL_TILT_ALLOWED_DEG
+
+    # Stub outer overhang clears both mounts' outer faces even at the widest end gap.
+    front_hanger_max = top_frame.printed_limit(
+        top_frame.REAR_COLUMN_Z - top_frame.STUD_Z_FRONT,
+        top_frame.DRAWING_REFERENCE_PRECISION["front hanger z from lower sockets"],
+        1.0,
+    )
+    rear_hanger_min = top_frame.printed_limit(
+        top_frame.REAR_COLUMN_Z - top_frame.STUD_Z_REAR,
+        top_frame.DRAWING_REFERENCE_PRECISION["rear hanger z from lower sockets"],
+        -1.0,
+    )
+    dowel_span_max = (front_hanger_max - rear_hanger_min) + 2.0 * top_frame.HANGER_PIN_X_TOL
+    plate_l_min = sm_summing_lever_spec.PLATE_L + sm_summing_lever_spec.PLATE_L_DEVIATIONS[0]
+    mount_inward_min = (mount.SUPPORT_Z_THICK - mount.BLOCK_SIZE_TOL) - (
+        mount.HOLE_ROW_FACE_DISTANCE + mount.HOLE_ROW_FACE_TOL
+    )
+    max_total_gap = dowel_span_max - plate_l_min - 2.0 * mount_inward_min
+    max_one_end_gap = max_total_gap - notes.END_GAP_PIN_MM
+    stub_len_min = sm_summing_lever_spec.HEX_DEPTH + printed_deviations(
+        sm_summing_lever_spec.HEX_DEPTH,
+        sm_summing_lever_spec.DRAWING_PRECISION["KnifeStubReference"]["KnifeStubLength"],
+        unit=sm_summing_lever_spec.UNIT,
+    )[0]
+    assert stub_len_min > max_one_end_gap + (mount.SUPPORT_Z_THICK + mount.BLOCK_SIZE_TOL)
+
+    # Slide step 6J, check step 6K, and remedy steps 6L-6R sit in order, leave
+    # the front mount untouched, print the .04 MAX TOTAL cap on Sheet 1 Note 3
+    # (rule 22), deburr, redo from 6B, and lint clean on the real step text.
+    steps = {step.split(". ", 1)[0]: step for step in notes.ASSEMBLY_STEPS}
+    pin = notes._length(notes.END_GAP_PIN_MM, 3)
+    skim_text = notes._length(skim, 2)
+    assert steps["6K"] == (
+        f"6K. CHECK THAT A {pin} PIN GAUGE ENTERS BETWEEN EACH END FACE OF "
+        "MHA-SM-03 AND ITS MOUNT, BOTH ENDS AT ONCE (CHECK 6)."
+    )
+    assert steps["6L"] == (
+        f"6L. IF THE {pin} PIN DOES NOT ENTER BOTH ENDS AT ONCE, "
+        "REMOVE THE REAR MOUNT'S BOLT."
+    )
+    assert "REAR MOUNT AND MHA-SM-03 OFF THE REAR DOWEL AND FRONT MOUNT" in steps["6M"]
+    assert "SLIDE THE REAR MOUNT OFF THE REAR TRUNNION" in steps["6N"]
+    assert (
+        f"FACE THE INNER FACE OF THE REAR MHA-SM-02 (THE FACE TOWARD MHA-SM-03) "
+        f"TO PASS CHECK 6, {skim_text} MAX TOTAL (NOTE 3, SHEET 1)."
+    ) in steps["6P"]
+    assert "DEBURR THE FACED END AND BORE MOUTH" in steps["6Q"]
+    assert steps["6R"] == "6R. IF REMOVED AT 6L, REDO FROM 6B."
+    note3 = next(line for line in notes.ASSEMBLED_NOTES if line.startswith("3. "))
+    assert f"{skim_text} MAX TOTAL" in note3
+    assert "STEP 6P" in note3 and f"SETTING TABLE ROW {notes.END_GAP_ROW}" in note3
+    # Sheet 1 notes block with Note 3 stays clear of the bottom border and title block.
+    from _general_table import NOTE_LINE_PITCH, TABLE_CHAR_WIDTH
+
+    note_lines = drawing.ASSEMBLED_NOTES.splitlines()
+    assert drawing.NOTES_XY[0] + drawing.NOTES_WIDTH * TABLE_CHAR_WIDTH < drawing.TITLE_BLOCK[0]
+    assert (
+        drawing.NOTES_XY[1] - len(note_lines) * NOTE_LINE_PITCH
+        > drawing.SHEET_INNER_BORDER[1] + 0.010
+    )
+
+    # Lint the real 6B, real 6J-6R, and real Check 6 text (zero fake steps).
+    remedy_keys = ("6B", "6J", "6K", "6L", "6M", "6N", "6P", "6Q", "6R")
+    remedy_wrapped = drawing._wrapped(
+        tuple(steps[k] for k in remedy_keys),
+        width=drawing.NOTES_WIDTH,
+    )
+    check6 = next(c for c in notes.ASSEMBLY_CHECKS if c.startswith("6. "))
+    violations = step_structure_violations(
+        {
+            "STEP": (remedy_wrapped,),
+            "CHECK": (check6,),
+        },
+        reference_kinds={"STEP": "STEP", "CHECK": "CHECK"},
+        direction_key="FRONT REAR",
+        allow={
+            ("STEP", "6B", "one-action"): (
+                "pre-existing parenthetical datum cue in 6B pinned by "
+                "test_steps_name_the_front_and_rear_mounts_by_what_the_fitter_sees"
+            ),
+        },
+    )
+    assert violations == []
 
 
 def test_setting_table_fits_the_top_border() -> None:
