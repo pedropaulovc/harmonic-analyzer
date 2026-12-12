@@ -25,17 +25,28 @@ _REPO_ROOT = Path(__file__).resolve().parent
 
 def _pid_is_alive(pid: int) -> bool:
     """Return True if ``pid`` is currently running (used to prune dead test temp dirs)."""
-    if pid <= 0:
+    if pid <= 0 or pid > 0xFFFFFFFF:
         return False
     if sys.platform == "win32":
+        from ctypes import wintypes
+
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        kernel32.GetExitCodeProcess.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(wintypes.DWORD),
+        ]
+        kernel32.GetExitCodeProcess.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel32.CloseHandle.restype = wintypes.BOOL
         process_query_limited_information = 0x1000
         still_active = 259
         handle = kernel32.OpenProcess(process_query_limited_information, False, pid)
         if not handle:
             return ctypes.get_last_error() == 5
         try:
-            code = ctypes.c_ulong()
+            code = wintypes.DWORD()
             if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
                 return True
             return code.value == still_active
@@ -104,14 +115,19 @@ def _resolve_test_temp_bucket(repo_root: Path) -> Path:
         if (val := os.environ.get(key))
     ]
     sibling_base = repo_resolved.parent / ".harmonic-test-tmp"
-    if (
+    sibling_outside_repo = (
         repo_resolved.parent != repo_resolved
         and not sibling_base.is_relative_to(repo_resolved)
-        and not any(
-            sibling_base == temp or sibling_base.is_relative_to(temp)
-            for temp in ambient_temps
-        )
+    )
+    if sibling_outside_repo and not any(
+        sibling_base == temp or sibling_base.is_relative_to(temp)
+        for temp in ambient_temps
     ):
+        candidates.append(sibling_base / bucket_name)
+    elif sibling_outside_repo:
+        # Even when the checkout itself lives inside an ambient temp root
+        # (e.g. /tmp/work/repo), keep the sibling bucket outside REPO_ROOT so
+        # checkout-external isolation checks still hold.
         candidates.append(sibling_base / bucket_name)
 
     candidates.append(repo_resolved / ".test-tmp")
@@ -140,7 +156,8 @@ def _prune_stale_session_dirs(bucket: Path) -> None:
 
 def _remove_readonly(func, path, _exc) -> None:
     try:
-        os.chmod(path, stat.S_IWRITE)
+        mode = stat.S_IRWXU if os.path.isdir(path) else (stat.S_IWRITE | stat.S_IREAD)
+        os.chmod(path, mode)
         func(path)
     except OSError:
         pass
@@ -159,18 +176,22 @@ def _setup_session_temp() -> tuple[Path | None, Path]:
     """Redirect session temp files out of ``%TEMP%`` before any scratch is created."""
     worker_id = os.environ.get("PYTEST_XDIST_WORKER")
     controller_tmp = os.environ.get("_HARMONIC_SESSION_TMP_DIR")
-    if worker_id and controller_tmp and os.environ.get("TEMP") == controller_tmp:
-        worker_tmp = (
+    if controller_tmp and Path(controller_tmp).is_dir():
+        # Reuse the outer pytest session root for both xdist workers and nested
+        # pytest subprocesses (e.g. copied conftest.py tests) so nested runs do
+        # not leak orphan per-tmp_path buckets under C:\src\.test-tmp\.
+        prefix = f"w-{worker_id}" if worker_id else "n"
+        child_tmp = (
             Path(controller_tmp)
-            / f"w-{worker_id}-{os.getpid()}-{secrets.token_hex(3)}"
+            / f"{prefix}-{os.getpid()}-{secrets.token_hex(3)}"
         )
-        worker_tmp.mkdir(parents=True, exist_ok=True)
+        child_tmp.mkdir(parents=True, exist_ok=True)
         for var in ("TMP", "TEMP", "TMPDIR"):
-            os.environ[var] = str(worker_tmp)
-        tempfile.tempdir = str(worker_tmp)
-        # Clean only this worker's subdir; the controller owns the session root.
-        atexit.register(_cleanup_tree, worker_tmp)
-        return None, worker_tmp
+            os.environ[var] = str(child_tmp)
+        tempfile.tempdir = str(child_tmp)
+        # Clean only this child's subdir; the outer controller owns the session root.
+        atexit.register(_cleanup_tree, child_tmp)
+        return None, child_tmp
 
     bucket = _resolve_test_temp_bucket(_REPO_ROOT)
     _prune_stale_session_dirs(bucket)

@@ -12,6 +12,7 @@ log<->trace correlation, and cross-process trace-context propagation.
 from __future__ import annotations
 
 import builtins
+import contextlib
 import importlib.util
 import json
 import logging
@@ -1441,15 +1442,18 @@ def spawn_children():
     finally:
         for proc in procs:
             if proc.poll() is None:
-                proc.terminate()
+                with contextlib.suppress(OSError):
+                    proc.terminate()
         for proc in procs:
             if proc.poll() is not None:
                 continue
             try:
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait(timeout=5)
+                with contextlib.suppress(OSError):
+                    proc.kill()
+                with contextlib.suppress(OSError):
+                    proc.wait(timeout=5)
 
 
 def test_concurrent_appends_never_splice_a_record(tmp_path, spawn_children):

@@ -1720,7 +1720,9 @@ def test_history_rpc_persistent_outage_fails_at_budget_and_resets_after_healthy_
     assert fake.result_reads == 5  # calls at t=0.0, 0.25, 0.5, 0.75, 1.0
     fake.assert_dispatch_safety(attached=True, expected_result_reads=5)
 
-    # Separate healthy wait >= _HISTORY_HEALTHY_RESET_S refreshes the outage window.
+    # Healthy wait exceeding LEAF_RESULT_RETRY_S (the former [120s, 150s) dead zone)
+    # refreshes the outage window cleanly, while repeated slow-failing blackholed RPCs
+    # are capped by _MAX_HISTORY_OUTAGE_RESETS instead of looping indefinitely.
     fake.updates.clear()
     fake.starts.clear()
     fake.handles.clear()
@@ -1729,7 +1731,7 @@ def test_history_rpc_persistent_outage_fails_at_budget_and_resets_after_healthy_
 
     async def advance_on_second_poll():
         if fake.result_reads == 2:
-            clock.now += _farm._HISTORY_HEALTHY_RESET_S + 10.0
+            clock.now += 1.25  # > LEAF_RESULT_RETRY_S (1.0), < old _HISTORY_HEALTHY_RESET_S
 
     fake.result_hook = advance_on_second_poll
     fake.result_outcomes = [
@@ -1740,3 +1742,20 @@ def test_history_rpc_persistent_outage_fails_at_budget_and_resets_after_healthy_
     result = asyncio.run(_farm._dispatch(fake.request, fake.workflow_id))
     assert result is fake.result_value
     fake.assert_dispatch_safety(attached=True, expected_result_reads=3)
+
+    # Repeated slow-failing blackhole (> healthy_reset on every call) stops once resets cap.
+    fake.updates.clear()
+    fake.starts.clear()
+    fake.handles.clear()
+    fake.result_reads = 0
+    clock.now = 0.0
+    monkeypatch.setattr(_farm, "_MAX_HISTORY_OUTAGE_RESETS", 2)
+
+    async def slow_blackhole():
+        clock.now += 2.0
+
+    fake.result_hook = slow_blackhole
+    fake.result_outcomes = [RPCError("blackhole", RPCStatusCode.UNKNOWN, b"")] * 20
+    with pytest.raises(TimeoutError, match="leaf result history RPC unavailable"):
+        asyncio.run(_farm._dispatch(fake.request, fake.workflow_id))
+    assert fake.result_reads == 4  # initial + 2 resets + final expired call

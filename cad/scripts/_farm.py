@@ -55,7 +55,8 @@ FIFO_LEAF_STATUS_RETRY_S = 120
 # (#1418). A healthy long-poll surviving longer than _HISTORY_HEALTHY_RESET_S
 # starts a fresh consecutive-outage window for any later transient blip.
 LEAF_RESULT_RETRY_S = FIFO_LEAF_STATUS_RETRY_S
-_HISTORY_HEALTHY_RESET_S = 150.0
+_HISTORY_HEALTHY_RESET_S = 60.0
+_MAX_HISTORY_OUTAGE_RESETS = 5
 LEAF_TIMEOUT_DEFAULT_S = 15 * 60
 LEAF_TIMEOUT_MIN_S = 60
 LEAF_TIMEOUT_MAX_S = 3 * 3600
@@ -415,6 +416,7 @@ async def _await_leaf_result(
     from temporalio.exceptions import CancelledError
 
     outage_deadline: float | None = None
+    outage_resets = 0
     attempt = 0
     while True:
         started = time.monotonic()
@@ -437,9 +439,17 @@ async def _await_leaf_result(
             if not _is_transient_fifo_error(exc):
                 raise
             now = time.monotonic()
-            healthy_reset = max(LEAF_RESULT_RETRY_S, _HISTORY_HEALTHY_RESET_S)
-            if outage_deadline is None or (now - started) >= healthy_reset:
+            # Keep healthy_reset strictly <= LEAF_RESULT_RETRY_S so there is no
+            # dead zone where a healthy wait exceeds the prior deadline without
+            # refreshing it, and cap total resets so a slow-failing blackhole
+            # cannot loop forever.
+            healthy_reset = min(LEAF_RESULT_RETRY_S / 2.0, _HISTORY_HEALTHY_RESET_S)
+            if outage_deadline is None:
                 outage_deadline = now + LEAF_RESULT_RETRY_S
+                attempt = 0
+            elif (now - started) >= healthy_reset and outage_resets < _MAX_HISTORY_OUTAGE_RESETS:
+                outage_deadline = now + LEAF_RESULT_RETRY_S
+                outage_resets += 1
                 attempt = 0
             remaining = outage_deadline - now
             if remaining <= 0:

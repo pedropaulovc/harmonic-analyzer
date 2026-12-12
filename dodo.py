@@ -1306,6 +1306,7 @@ def _exec_com(
     _SW_LAST_UNREADY_STATE = None
     backoff = _com_retry_backoff()
     last = len(backoff)
+    ran_subprocess = False
     for attempt in range(last + 1):
         attempt_baseline = _baseline_crash_pids()
         prior_poison = _read_active_seat_crash()
@@ -1324,6 +1325,16 @@ def _exec_com(
                 attempt=attempt,
             )
             if attempt == last:
+                if unready_state == "crashed" or _sw_lifecycle.has_active_crash(
+                    attempt_baseline
+                ):
+                    _record_crash_if_seat_held(
+                        label,
+                        rc,
+                        attempt_baseline,
+                        started=time.time(),
+                        prior_poison=prior_poison,
+                    )
                 raise RuntimeError(
                     f"{label} failed: SolidWorks not connected after connect/recovery "
                     f"budget (state={unready_state}, exit {rc}); refused COM launch "
@@ -1332,7 +1343,8 @@ def _exec_com(
         else:
             # Capture per attempt so a failing retry records its own seat state
             # instead of reusing the previous attempt's capture.
-            rc, started = run(append=(attempt > 0))
+            rc, started = run(append=ran_subprocess)
+            ran_subprocess = True
             if rc == 0:
                 return
             crash_active = _sw_lifecycle.has_active_crash(attempt_baseline)
