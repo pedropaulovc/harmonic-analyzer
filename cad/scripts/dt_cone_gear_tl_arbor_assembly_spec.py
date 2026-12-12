@@ -383,8 +383,8 @@ _FITTING += (
     f"INDEX CIRCLE UNTIL ITEM {_A}'S FLAT FACES THE CUTTER.",
     "LOCK THE DIVIDING HEAD'S SPINDLE.",
     "",  # the gate's text cites the blank's step, numbered below
-    # Rule 22: the .0020 reading names its instrument (kit review, cgfix-kit-a5; #4354).
-    f"ZERO THE 0.001 MM LEVER INDICATOR ON THE FLAT {_FLAT_ABOVE} ABOVE ITS MIDDLE.",
+    # Rule 22: matches step 11's instrument name (no metric unit on an inch sheet; #4354).
+    f"ZERO THE LEVER TEST INDICATOR ON THE FLAT {_FLAT_ABOVE} ABOVE ITS MIDDLE.",
 )
 ZERO_STEP = len(_FITTING)
 _SETTING: tuple[str, ...] = (

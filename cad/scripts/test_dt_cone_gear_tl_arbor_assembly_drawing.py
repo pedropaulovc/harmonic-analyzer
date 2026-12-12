@@ -157,7 +157,7 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         f"UNTIL ITEM {a}'S FLAT FACES THE CUTTER.",
         "LOCK THE DIVIDING HEAD'S SPINDLE",
         f"FOR AN {spec.SHOWN_BLANK.number} BLANK, GO TO STEP {spec.MOUNT_STEP}",
-        "ZERO THE 0.001 MM LEVER INDICATOR ON THE FLAT .125 ABOVE ITS MIDDLE",
+        "ZERO THE LEVER TEST INDICATOR ON THE FLAT .125 ABOVE ITS MIDDLE",
         "MOVE THE INDICATOR .250 DOWN THE FLAT BY THE MILL'S Z ONLY",
         f"CHECK: THE INDICATOR READS ZERO WITHIN "
         f"{arbor.inch_text(spec.FLAT_SWEEP_READING, 4)}",
@@ -193,7 +193,7 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
     assert " THE SPINDLE" not in " ".join(spec.ASSEMBLY_STEPS.split())
     assert len(steps) == spec.INDEX_STEP
     # The step numbers the steps cite are the zeroing and the two checks.
-    assert "ZERO THE 0.001 MM LEVER INDICATOR" in flat[spec.ZERO_STEP - 1]
+    assert "ZERO THE LEVER TEST INDICATOR" in flat[spec.ZERO_STEP - 1]
     assert flat[spec.CHECK_STEP - 1].startswith(f"{spec.CHECK_STEP}. CHECK:")
     assert flat[spec.CHECK_STEP] == (
         f"{spec.CHECK_STEP + 1}. IF STEP {spec.CHECK_STEP} PASSES, GO TO STEP "
@@ -318,7 +318,7 @@ def _walk_steps(
         elif step == "LOCK THE DIVIDING HEAD'S SPINDLE.":
             assert not state["locked"]
             state["locked"] = True
-        elif step.startswith("ZERO THE 0.001 MM LEVER INDICATOR"):
+        elif step.startswith("ZERO THE LEVER TEST INDICATOR"):
             assert f"ON THE FLAT {arbor.inch_text(above, 3)} ABOVE ITS MIDDLE" in step
             assert state["locked"]
             state["stylus"] = "on the flat, zeroed"

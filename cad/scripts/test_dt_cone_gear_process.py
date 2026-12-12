@@ -333,5 +333,8 @@ def test_setup_11_witness_flat_sweep_matches_kit_and_indicator_floor() -> None:
         assert ".0020 (0.051 mm)" in op["inspection"]
         assert ".0003" not in op["inspection"]
     assert op660["gauge_checks"] == [{"gauge": "dti", "band_mm": [0, 0.0508]}]
-    assert op670["gauge_checks"] == [{"gauge": "dti", "band_mm": [0, 0.0508]}]
+    assert op670["gauge_checks"] == [
+        {"gauge": "dti", "band_mm": [0, "{{process.arbor_tir_mm}}"]},
+        {"gauge": "dti", "band_mm": [0, 0.0508]},
+    ]
     assert op680["gauge_checks"] == [{"gauge": "dti", "max_mm": 0.0508}]
