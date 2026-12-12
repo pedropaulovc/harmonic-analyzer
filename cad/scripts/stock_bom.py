@@ -204,13 +204,62 @@ def _length(row: dict) -> str:
     return f"{pieces} x {text}" if text else f"{pieces} pcs"
 
 
+_MATERIAL_STD_PREFIXES = frozenset({"AISI", "SAE", "ASTM", "UNS", "AMS"})
+_SHOP_TRAILING_LENGTH_RE = re.compile(
+    r",\s*(?:cut\s+to\s+\d+(?:\.\d+)?\s+in|\d+(?:-\d+/\d+|/\d+)?\s+in\s+length)$",
+    re.IGNORECASE,
+)
+
+
+def _leading_alloy_token(material: str) -> str:
+    """First non-standard-prefix alloy identifier (e.g. '12L14', '1018', 'O1')."""
+    for raw in material.split():
+        token = raw.strip(",()").rstrip("-")
+        if token and token.upper() not in _MATERIAL_STD_PREFIXES:
+            return token
+    return ""
+
+
+def _describe_stock(row: dict, shop_desc: str | None) -> str:
+    """Prefer the shop's ``[stock.<key>].description``, preserving bought
+    lengths/piece counts and inventory-authoritative alloy overrides."""
+    if not isinstance(shop_desc, str) or not shop_desc:
+        return _describe(row)
+    alloy = _leading_alloy_token(row.get("material", ""))
+    if alloy and alloy.lower() not in shop_desc.lower():
+        return _describe(row)
+    desc = shop_desc
+    length = _length(row)
+    if length:
+        desc, stripped = _SHOP_TRAILING_LENGTH_RE.subn("", desc)
+        has_length_clause = any(
+            clause.strip().lower() == length.lower() for clause in desc.split(",")
+        )
+        if stripped or not has_length_clause:
+            desc = f"{desc}, {length}"
+    return desc
+
+
 def _describe(row: dict) -> str:
     form = row["form"].replace("_", " ")
     parts = [row["material"], form, _size(row), _length(row)]
     return ", ".join(part for part in parts if part)
 
 
-def load_stock(directory: Path = _shop_equipment.DIRECTORY) -> dict[str, StockRow]:
+def load_stock(
+    directory: Path = _shop_equipment.DIRECTORY,
+    shop_dir: Path | None = None,
+) -> dict[str, StockRow]:
+    resolved_shop_dir = (
+        shop_dir
+        if shop_dir is not None
+        else (_process_plans.SHOP_DIR if directory == _shop_equipment.DIRECTORY else None)
+    )
+    shop_stock = (
+        _process_plans.load_shop(resolved_shop_dir).get("stock", {})
+        if resolved_shop_dir is not None
+        else {}
+    )
     rows = {}
     for key, row in _shop_equipment.load(directory)["stock"].items():
         try:
@@ -219,7 +268,9 @@ def load_stock(directory: Path = _shop_equipment.DIRECTORY) -> dict[str, StockRo
             raise InventoryError(
                 f"stock.{key}: bad status {row.get('status')!r}"
             ) from exc
-        rows[key] = StockRow(key=key, description=_describe(row), status=status)
+        shop_desc = shop_stock.get(key, {}).get("description")
+        description = _describe_stock(row, shop_desc)
+        rows[key] = StockRow(key=key, description=description, status=status)
     return rows
 
 

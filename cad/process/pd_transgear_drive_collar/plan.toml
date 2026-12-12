@@ -56,12 +56,11 @@
 #   centres (the adapter requires them): they are the spec's ANALYSIS bands
 #   and no step here accepts by them.
 #
-# Not on hand: the .2510 reamer (cad/config/shop-equipment/
-# tools-reamers-taps.toml reamer-2510, ordered with the over/under set, not
-# yet received); to order, the .0930 chucking reamer (reamer-0930), the
-# sharp-nose tool (tools-special-cutters.toml lathe-tool-sharp-nose), the
-# AR's brass inserts and the .001-step pin gauge set (gauges.toml
-# pin-gauges, read for the bore's size).
+# On hand (received 2026-12-03): the .2510 reamer (cad/config/shop-equipment/
+# tools-reamers-taps.toml reamer-2510) and the three .001-step Class ZZ minus
+# pin-gauge sets (gauges.toml pin-gauges, owner ruling 2026-12-11, #3079).
+# To order: the .0930 chucking reamer (reamer-0930), the sharp-nose tool
+# (tools-special-cutters.toml lathe-tool-sharp-nose), and the AR's brass inserts.
 #
 # NC (cad/process/pd_transgear_drive_collar/cam.py): pd-transgear-drive-collar-01-holes. Program
 # names, the [parameters] and the milling_cuts names are a contract with that

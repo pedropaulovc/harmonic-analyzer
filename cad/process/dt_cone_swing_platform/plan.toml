@@ -94,14 +94,15 @@
 # swing test. t at or under L (the NO-RELIEF branch): no relief cut, no
 # swing test here; the shims go under the head at assembly (MHA-DT-00).
 #
-# FLAGGED: to buy before Setup 4: the .2510 reamer (tools.reamer-2510,
-# to_order; owner ruling 2026-11-24, fit audit question 10: the bore prints
-# no band and the MHA-DT-VN-52 shoulder is its gauge, so the pivot's Class
-# ZZ pins and the .2500 reamer are no longer needed), the hold-down screws (fixtures.dt-
-# platform-hold-down-screws, to_order: one #4-40 x 1/2 SHCS and one #10-24 x
-# 1/2 SHCS; the post screws are the owned 1/4-20 x 7/8) and the MHA-DT-VN-52 shoulder screw that
+# FLAGGED: to buy before Setup 4: the hold-down screws (fixtures.dt-
+# platform-hold-down-screws, to_order: two hardware-store singles, one #4-40 x
+# 1/2 SHCS and one #10-24 x 1/2 SHCS; the post screws are the owned 1/4-20 x
+# 7/8 with 1/8 in of washers) and the MHA-DT-VN-52 shoulder screw that
 # will be assembled with this platform (McMaster 91829A560, the assembly's
-# bought part). For the NO-RELIEF branch's assembly: the MHA-DT-VN-73 shim
+# bought part). The .2510 reamer (tools.reamer-2510, on hand since 2026-12-03;
+# owner ruling 2026-11-24, fit audit question 10: the bore prints no band and
+# the MHA-DT-VN-52 shoulder is its gauge, so the pivot's Class ZZ pins and the
+# .2500 reamer are no longer needed) is on hand. For the NO-RELIEF branch's assembly: the MHA-DT-VN-73 shim
 # washers, 1/4 ID x 3/8 OD, .001 steps (Precision Brand 25100, a MHA-DT-00
 # part listed as required). Before Setup 1: the
 # 48 in steel rule (tools.steel-rule-48, to_order).
@@ -722,8 +723,9 @@ uses = ["deburr", "probe"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-# Clamping kit: LittleMachineShop 1268.
-holding = "Vise off the table. The 1/2 x 6 x 18 in 6061 spoil plate on the five 1-2-3 blocks standing on edge (2 in up: room under it for the post screws and their hex key), its long edges along X: two end to end across the plate, their left faces {{process.plate_wall_left_x_mm:in.2f}} in from its left end; one along X under its right part, its left end {{process.pivot_block_x_mm:in.2f}} in from the left end and its front face {{process.pivot_block_y_mm:in.3f}} in from the front edge; two end to end across it, their left faces {{process.plate_wall_right_x_mm:in.2f}} in from the left end. One step clamp (3/8-16 stud in a T-slot, step block set level) over each of the four cross blocks, its nose on the plate at most 1-1/4 in in from the front or back edge. Blocks and clamps stay for Setup 4."
+# Clamping kit: LittleMachineShop 1268. Uses all five 1-2-3 blocks (owner's two
+# Taytools blocks plus makerspace's three; owner ruling 2026-12-11, #3591).
+holding = "Vise off the table. The 1/2 x 6 x 18 in 6061 spoil plate on all five 1-2-3 blocks standing on edge (2 in up: room under it for the post screws and their hex key; the two Taytools blocks plus three makerspace blocks), its long edges along X: two end to end across the plate, their left faces {{process.plate_wall_left_x_mm:in.2f}} in from its left end; one along X under its right part, its left end {{process.pivot_block_x_mm:in.2f}} in from the left end and its front face {{process.pivot_block_y_mm:in.3f}} in from the front edge; two end to end across it, their left faces {{process.plate_wall_right_x_mm:in.2f}} in from the left end. One step clamp (3/8-16 stud in a T-slot, step block set level) over each of the four cross blocks, its nose on the plate at most 1-1/4 in in from the front or back edge. Blocks and clamps stay for Setup 4."
 zero = { offset = "`G54`", x = "the plate's left end", y = "the plate's front edge", z = "the plate's top (3D probe)" }
 datum = "Program dt-cone-swing-platform-04-plate-holes (T3, T8). Every move between cuts runs above the step clamps."
 diagram = { file = "diagrams/plate.svg", alt = "Plan and front, 1 px/mm: the spoil plate on the five 1-2-3 blocks on edge (dashed under it), four step clamps over the cross blocks; the L drill in the first post screw hole just right of the left blocks, its point .107 below the plate in the 2 in space over the table." }

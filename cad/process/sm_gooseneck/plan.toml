@@ -13,7 +13,10 @@
 # groove cut on the CNC with the owned 1/4 in ball end mill): each plate lies
 # on a 3/4 in MDF spoil board under three step clamps (LMS 1268), because the
 # 6 in bar is wider than the PM vise opens; the board carries the form under
-# every cut and after the arc frees it (owner ruling 2026-11-30, rigidity). Two files a plate (cam:sm_gooseneck,
+# every cut and after the arc frees it (owner ruling 2026-11-30, rigidity;
+# this also retired the three-block setup counted in #3591 — Setups 5 and 7
+# now use at most two 1-2-3 blocks at once, covered by the owner's two
+# Taytools blocks). Two files a plate (cam:sm_gooseneck,
 # cad/process/sm_gooseneck/cam.py): sm-gooseneck-01-form-a-holes plunges the
 # two stud holes with the 1/2 in end mill (T1) and ends lifted; the lag
 # screws go in between files (owner decision 2026-11-11: a hands-on stop is

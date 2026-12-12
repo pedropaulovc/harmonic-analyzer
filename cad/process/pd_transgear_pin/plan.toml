@@ -134,12 +134,14 @@
 # tip to R.0625-.0781 and scrapped good domes down to the drawn R.060. They
 # replace the R.180 and R.070 form tools (form-tool-r180, form-tool-r070).
 #
-# Flagged (to order): the sharp-nose turning tool
-# (cad/config/shop-equipment/tools-special-cutters.toml), the .060/.080
-# radius gauges (radius-gages-starrett-167-060-080), the pin-gauge set (pin-gauges) and the
-# .1260 reamer (the arm's and the bushing's own). The junior hacksaw that
-# slits the bush, the #4-40 die and the 13/16 die stock are on hand. No
-# thread gauge is on record: the thread is accepted on the MHA-PD-29 nut.
+# Flagged: to order: the sharp-nose turning tool
+# (cad/config/shop-equipment/tools-special-cutters.toml) and the .060/.080
+# radius gauges (radius-gages-starrett-167-060-080); to make: the .020
+# grooving tool (grooving-tool-020, hand-ground from tools.lathe-tool-sharp-nose).
+# The pin-gauge set (gauges.pin-gauges, 3 Class ZZ sets, owner ruling
+# 2026-12-11, #3079), the .1260 reamer (on hand since 2026-12-03), the junior
+# hacksaw that slits the bush, the #4-40 die and the 13/16 die stock are on
+# hand. No thread gauge is on record: the thread is accepted on the MHA-PD-29 nut.
 # The arm MHA-PD-18, the sleeve MHA-PD-10, the bushing MHA-PD-24 and the
 # front nut MHA-PD-29 must be made (and the bores reamed) before this pin:
 # the shank is fitted to them and the thread tried in the nut.

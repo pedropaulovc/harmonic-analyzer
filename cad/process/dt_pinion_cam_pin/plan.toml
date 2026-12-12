@@ -46,10 +46,10 @@
 # The 5/32 O1 drill rod is on hand (cad/config/shop-equipment/
 # stock-bought.toml o1-drill-rod-5-32, McMaster 8893K162, 36 in, PO
 # 1103PCAMPOS). Flagged: the ball turner (shop/lathe.toml
-# tools.ball-radius-turner-lms-2569), the radius gauges
-# (gauges.radius-gauges) and the bench vise's aluminium soft jaws
-# (tools-hand.toml soft-jaws-aluminium-6) are to order; the junior hacksaw
-# that slits the bush is on hand. The O1 lathe settings in shop/dt.toml are LittleMachineShop's
+# tools.ball-radius-turner-lms-2569) is to order; the bench vise's aluminium
+# soft jaws (tools-hand.toml soft-jaws-aluminium-6) are ordered, not yet
+# received; the radius gauges (gauges.radius-gauges) and the junior hacksaw
+# that slits the bush are on hand. The O1 lathe settings in shop/dt.toml are LittleMachineShop's
 # low-end O1 row.
 title = "Pinion Cam Pin"
 part = "{{cad.drawing_number}}"

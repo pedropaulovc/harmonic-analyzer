@@ -18,8 +18,9 @@
 
 # status: on_hand, not_received (bought, not in the shop) or to_order. Owner
 # (Pedro) 2026-11-17, "assume all stock bought is on hand except for platen
-# c360 brass bar": every bought row is on_hand except the platen's C360 brass
-# bar (Metal Supermarkets invoice EC234347, below).
+# c360 brass bar"; on 2026-11-23 Metal Supermarkets refunded invoice EC234347
+# for the platen's C360 brass bar (stock.c360-flat-1-4x6, moved to to_order in
+# stock-bought.toml).
 # Each row is keyed by material, form and size (with length where two rows
 # share a size). Parts point at stock from their process plans, never the
 # other way round: a plan's stock reference names the row's key.

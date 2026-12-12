@@ -437,9 +437,9 @@ they need from their process plans. They hold:
 - the PM 6-in vise's make, SKU and source;
 - a `[stock.<key>]` row for every bought bar, tube, wire and ball, each quoting
   its order line and allocation: Online Metals orders 1021704672 and
-  1021751700, Metal Supermarkets invoice EC234347, McMaster-Carr PO
-  0803PCAMPOS and McMaster 8663K55 acetal (owner 2026-11-17: all on hand but
-  the platen's C360 plate), and the stock still to order. Every row carries
+  1021751700, Metal Supermarkets invoice EC234347 (refunded 2026-11-23; the
+  platen's C360 plate is `to_order`), McMaster-Carr PO 0803PCAMPOS and McMaster
+  8663K55 acetal, and the stock still to order. Every row carries
   `status` (`on_hand`, `not_received` or `to_order`); a process plan names the
   rows it is cut from in `stock_refs`.
   `uv run --frozen python cad/scripts/stock_bom.py [--format md|csv|xlsx]` joins

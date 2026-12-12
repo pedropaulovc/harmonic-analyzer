@@ -346,6 +346,8 @@ def test_december_2026_arrivals_and_weldon_holder_order() -> None:
     assert "200094004" in holder["purchase"]
 
     # Arrived 2026-12-03: Haas #1000560732, Shars #200093600, and Shrum Tri Fly.
+    # Owner ruling 2026-12-11 (#3079): gauges.pin-gauges is on_hand (3 Class ZZ sets).
+    assert inventory["gauges"]["pin-gauges"]["status"] == "on_hand"
     assert inventory["gauges"]["pin-gauges-minus"]["status"] == "on_hand"
     assert inventory["gauges"]["radius-gauges"]["status"] == "on_hand"
     assert inventory["fixtures"]["edge-clamps-low-profile"]["status"] == "on_hand"

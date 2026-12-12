@@ -47,9 +47,10 @@
 # (form-tool-r070).
 #
 # Stock: the 3/16 O1 drill rod is on hand (stock.o1-drill-rod-3-16, McMaster
-# 8893K178, PO 1103PCAMPOS). Flagged: the .020 grooving tool (grooving-tool-020) and
-# the .060/.080 radius gauges (radius-gages-starrett-167-060-080) are to order (cad/config/
-# shop-equipment/); the lathe's MT3 dead centre is on record
+# 8893K178, PO 1103PCAMPOS). Flagged: the .020 grooving tool (grooving-tool-020)
+# is to make (hand-ground from tools.lathe-tool-sharp-nose, to_order) and the
+# .060/.080 radius gauges (radius-gages-starrett-167-060-080) are to order
+# (cad/config/shop-equipment/); the lathe's MT3 dead centre is on record
 # (dead-centre-mt3). The #4-40 die, the 13/16 die stock and the size 1 centre
 # drill are on hand. No thread gauge is on record: the thread is accepted on
 # the MHA-MG-00 #4-40 nut.

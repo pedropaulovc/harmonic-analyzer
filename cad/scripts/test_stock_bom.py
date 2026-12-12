@@ -571,3 +571,60 @@ def test_plan_availability_reads_each_used_item_as_prechips_derives_it(tmp_path)
         "wd": "on_hand",
         "bar": "to_order",
     }
+
+
+def test_load_stock_prefers_shop_description_with_inventory_fallback(tmp_path) -> None:
+    # #3121: stock_bom.load_stock reads [stock.<key>].description from the shop
+    # directory when present, preserves bought lengths/piece counts and
+    # inventory-authoritative alloy overrides, and falls back to _describe(row)
+    # for inventory-only stock rows not referenced by any process plan.
+    inv_dir = tmp_path / "inv"
+    shop_dir = tmp_path / "shop"
+    inv_dir.mkdir()
+    shop_dir.mkdir()
+    (inv_dir / "stock.toml").write_text(
+        '[stock.shop-bar]\n'
+        'material = "AISI 1018"\n'
+        'form = "flat_bar"\n'
+        'section_mm = [25.4, 6.35]\n'
+        'length_mm = 304.8\n'
+        'pieces = 2\n'
+        'status = "on_hand"\n'
+        '\n'
+        '[stock.alloy-override]\n'
+        'material = "12L14 free-machining carbon steel, precision ground"\n'
+        'form = "round_bar"\n'
+        'dia_in = [0.25]\n'
+        'status = "to_order"\n'
+        '\n'
+        '[stock.spare-rod]\n'
+        'material = "C360 brass"\n'
+        'form = "round_bar"\n'
+        'dia_in = [0.25]\n'
+        'length_in = [12.0]\n'
+        'status = "to_order"\n',
+        encoding="utf-8",
+    )
+    (shop_dir / "common.toml").write_text(
+        '[stock.shop-bar]\n'
+        'description = "1/4 x 1 in 1018 flat bar (shop description), 12 in length"\n'
+        '\n'
+        '[stock.alloy-override]\n'
+        'description = "AISI 1018 steel, precision ground, round bar, 1/4 in"\n',
+        encoding="utf-8",
+    )
+    rows = stock_bom.load_stock(inv_dir, shop_dir=shop_dir)
+    assert rows["shop-bar"].description == "1/4 x 1 in 1018 flat bar (shop description), 2 x 12 in"
+    assert rows["alloy-override"].description == "12L14 free-machining carbon steel, precision ground, round bar, Ø1/4"
+    assert rows["spare-rod"].description == "C360 brass, round bar, Ø1/4, 12 in"
+    # Live repo check: owner-ruled 12L14 ground-round rows keep 12L14 and
+    # shop-backed rows keep their bought lengths/piece counts.
+    live_rows = stock_bom.load_stock()
+    assert live_rows["1018-ground-round-1-4"].description.startswith("12L14 ")
+    assert live_rows["1018-or-1045-ground-round-3-8"].description.startswith("12L14 ")
+    assert live_rows["1020-dom-tube-1x0120"].description.endswith(", 5 x 41 in")
+    assert live_rows["1018-flat-1-4x2-72in"].description.endswith(", 2 x 72 in")
+    assert live_rows["1018-flat-3x8"].description.endswith(", 8 in")
+    assert live_rows["c360-flat-3-8x1-1-4"].description.endswith(", 4 in")
+    assert live_rows["6061-flat-1-2x3-1-2"].description.endswith(", 12.950 in")
+    assert "cut to 12.95 in" not in live_rows["6061-flat-1-2x3-1-2"].description
