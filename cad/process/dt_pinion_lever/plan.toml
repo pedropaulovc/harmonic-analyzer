@@ -310,15 +310,6 @@ ref_tip_height_mm = -2.9845
 spot_feed_per_min_mm = 45.72
 drill_f_feed_per_min_mm = 68.58
 floor_feed_per_min_mm = 38.1
-# probe_radius_mm: half the 3D probe's calibrated effective tip, 2.903 mm
-# (cnc.toml cnc.touch-probe; the standing page's .0571).
-probe_radius_mm = 1.4515
-# The probe's zero touches (cam.py recomputes them): Y on the fixed jaw's
-# face, the hub's axis half_width_mm from it, less the ball's .0571; X on
-# the piece's left end (Setup 2), the hub's axis hub_from_end_mm in from it,
-# plus .0571.
-probe_jaw_y_mm = 27.1235
-probe_end_x_mm = -21.7715
 # The tab stubs' check (Setup 4): the calipers from the tip face to the
 # hub's back, over both stubs: the rod's 3.38-3.40 plus the hub's radius
 # .250-.260.

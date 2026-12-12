@@ -129,15 +129,12 @@ pivot_on_plate_x_mm = 18.0
 # pd-transgear-arm-05-outline's G54 X/Y is picked up on the arm itself, not the plate, so the screws'
 # clearance in the bores (up to ~.006 radial) does not move the outline off
 # the bores: pd-transgear-arm-01-holes put the pivot pivot_from_end_mm from the blank's left end
-# and on its centre line, .500 in from each ground edge. With the 3D probe
-# (probe_radius_mm, its effective radius: cnc.toml cnc.touch-probe, half
-# its 2.903 mm calibrated tip): from -X on the left end, X =
-# pivot_on_plate_x_mm less pivot_from_end_mm less its radius; from +Y on
-# the ground edge nearer the fixed jaw (the centre line at Y -1.500, the
-# edge .500 above it), Y = that edge plus its radius (cam.py checks both).
-probe_radius_mm = 1.4515
-arm_x_set_mm = 2.6485
-arm_y_set_mm = -23.9485
+# and on its centre line, .500 in from each ground edge. The probe widget
+# zeros X on the left end and Y on the ground edge nearer the fixed jaw;
+# the step then types the left end's place, pivot_on_plate_x_mm less
+# pivot_from_end_mm, and the edge's, arm_edge_y_mm in front of Y0 (the
+# centre line at Y -1.500, the edge .500 above it; cam.py checks it).
+arm_edge_y_mm = 25.4
 plate_jaw_top_mm = 6.845
 plate_drill_past_mm = 1.0
 # The arm on the plate along X: from the pivot round's back to the square end,
@@ -155,10 +152,9 @@ outline_through_mm = 0.254
 # the outline's 1/4 in end mill (owner ruling 2026-11-29, failure actions;
 # Codjiflo r1 on #3876: re-running the outline with X0 shifted cuts the
 # tapered flanks too and plunges into solid past .010). G54 X is set on the
-# square end itself: end_x_set_mm is its station on the plate
-# (arm_end_on_plate_mm) plus the probe's .0571 radius (probe_radius_mm); end_cut_x_mm the
-# cutter's centre touching it (plus the 1/4 in cutter's radius).
-end_x_set_mm = 148.3515
+# square end itself, at its station on the plate (arm_end_on_plate_mm);
+# end_cut_x_mm the cutter's centre touching it (plus the 1/4 in cutter's
+# radius).
 end_cut_x_mm = 150.075
 outline_rough_offset_mm = 3.429
 outline_level_max_mm = 1.0
@@ -593,7 +589,7 @@ gauge_checks = [{ gauge = "dti", max_mm = 0.0254 }]
 
 [[setups.operations]]
 instruction = "Pick up `G54` X and Y on the arm, not the plate (the screws' clearance in the bores lets the arm sit up to .006 off the tapped holes; pd-transgear-arm-01-holes put the bores on the blank's end and edges)."
-instruction_detailed = "3D probe, its ball at the arm's mid-thickness. Zero tab X, corner TL: on the blank's left end, at Y −1.5000; then `G10 L20 P1 X<the DRO X + ({{process.pivot_on_plate_x_mm:in.4dot}} − {{process.pivot_from_end_mm:in.4dot}})>` (the left end at pivot station {{process.pivot_on_plate_x_mm:in.4dot}} − pivot from the left end {{process.pivot_from_end_mm:in.4dot}}). Zero tab Y, corner TL: on the blank's ground edge nearer the fixed jaw, 1/2 in in from the left end; then `G10 L20 P1 Y<the DRO Y − 1.0000>` (the edge at centre line −1.5000 + half the blank's width .5000). Probe out. Z0 stays the plate's top."
+instruction_detailed = "3D probe, its ball at the arm's mid-thickness. Zero tab X, corner TL: on the blank's left end, at Y −1.5000; then `G10 L20 P1 X<the DRO X + ({{process.pivot_on_plate_x_mm:in.4dot}} − {{process.pivot_from_end_mm:in.4dot}})>` (the left end at pivot station {{process.pivot_on_plate_x_mm:in.4dot}} − pivot from the left end {{process.pivot_from_end_mm:in.4dot}}). Zero tab Y, corner TL: on the blank's ground edge nearer the fixed jaw, 1/2 in in from the left end; then `G10 L20 P1 Y<the DRO Y − {{process.arm_edge_y_mm:in.4dot}}>` (the edge at centre line −1.5000 + half the blank's width .5000). Probe out. Z0 stays the plate's top."
 
 [[setups.operations]]
 speed_kind = "spindle"

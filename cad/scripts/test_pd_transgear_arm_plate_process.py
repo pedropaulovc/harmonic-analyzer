@@ -132,8 +132,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     ("key", "value", "detail"),
     [
         ("thickness_target_mm", 5.08, "thickness_target_mm"),
-        ("x_set_mm", 15.0, "x_set_mm"),
-        ("y_set_mm", 19.05, "y_set_mm"),
+        ("end_round_mm", 13.0, "end_round_mm"),
+        ("c_edge_y_mm", 20.0, "c_edge_y_mm"),
         ("drill_2764_tip_mm", -3.0, "drill_2764_tip_mm"),
         ("sink_tip_mm", 0.2, "sink_tip_mm"),
         ("outline_level_mm", 0.6, "outline_level_mm"),

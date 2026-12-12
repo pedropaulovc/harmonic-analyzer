@@ -154,17 +154,15 @@ clamp_zone_mm = 63.5
 # left end, its front edge flush with the bar's front edge, each within
 # placement_tol_mm (1/16 in). G54 X0/Y0 are then the platen's left and
 # bottom edges, centred in the nominal blank: X0 3.690 in from the bar's
-# left end, Y0 5.655 in behind its front edge. x_set_mm and y_set_mm are the
-# probe ball's centre at its touches on those two faces (its effective radius more,
-# probe_radius_mm: cnc.toml cnc.touch-probe, half its 2.903 mm calibrated
-# tip). cam.py checks all four.
+# left end, Y0 5.655 in behind its front edge (the traveler's offsets from
+# the widget's zeros on those two faces; cam.py checks both). The 3D probe's
+# effective radius (cnc.toml cnc.touch-probe, half its 2.903 mm calibrated
+# tip) starts the touches in cam.py's reach check.
 probe_radius_mm = 1.4515
 blank_left_mm = 88.9
 placement_tol_mm = 1.5875
 x0_from_bar_left_mm = 93.726
 y0_from_bar_front_mm = 143.637
-x_set_mm = -95.1775
-y_set_mm = -145.0885
 # Where the bar goes on the table (Setups 2-6: it stays clamped, so every
 # file runs in one placement): the spindle reaches only Y 10.92-190.92 mm back
 # from the table's front edge (owner measurement 2026-12-09, #4238; cnc.toml

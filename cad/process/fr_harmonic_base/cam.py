@@ -1239,10 +1239,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # stand under the pad's lands); both touch the ends at Y2.5000, behind
     # the front T-slot clamps' straps, and the table 3 in behind the middle.
     _agree(plan, "plate_half_width_mm", p["plate_width_mm"] / 2)
-    _agree(plan, "plate_edge_probe_y_mm", p["plate_width_mm"] / 2 + p["probe_radius_mm"])
     pad_rough = (pad[0] + ff, abs(pad[1]) + ff)
     _agree(plan, "pad_rough_half_mm", pad_rough[1])
-    _agree(plan, "pad_rough_probe_y_mm", pad_rough[1] + p["probe_radius_mm"])
+    # Deck down, Setup 13 sets Y on the finished flange's far face.
+    _agree(plan, "flange_half_mm", flange[1])
     for key, side in (("pad_rough_probe_min_mm", -1.0), ("pad_rough_probe_max_mm", 1.0)):
         _agree(plan, key, 2 * pad_rough[0] + side * 0.254)
     deck_up_touches = [2.5 * IN, 3 * IN]
@@ -1283,7 +1283,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # Its touches: the flange's ends toward ∓X (from PROBE_START_MM outside),
     # the ball 1/4 in out from the uprights; the land toward +Y; Z at Y-1.
     cross_touch_x = flange[0] + touch
-    cross_reach = {"x": [-cross_touch_x, cross_touch_x], "y": [-IN / 4, -(p["cross_probe_y_mm"] + PROBE_START_MM), -IN]}
+    cross_reach = {"x": [-cross_touch_x, cross_touch_x], "y": [-IN / 4, -(p["land_height_mm"] + touch), -IN]}
 
     clampings = [
         {"name": "01, 02 plate (each run)", "jog": "plate", "programs": ["fr-harmonic-base-01-plate", "fr-harmonic-base-02-plate-ends"],

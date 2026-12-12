@@ -174,14 +174,13 @@ part = "fr-harmonic-base"
 [parameters]
 quantity = 1
 # The 3D probe's radius: half its effective tip diameter (shop
-# cnc.touch-probe effective_tip_dia_mm; test_traveler_zeroing pins it). A
-# face touched from outside sets the axis at the face less it.
+# cnc.touch-probe effective_tip_dia_mm; test_traveler_zeroing pins it). The
+# reach checks start each touch that far plus PROBE_START_MM off its face
+# (cam.py).
 probe_radius_mm = 1.4515
-wall_probe_y_mm = 145.8505
-pad_rough_probe_y_mm = 139.2465
-flange_probe_y_mm = 145.0885
+# Setup 14's left land, nominal: its corner height, the Y offset after the
+# widget's zero on it (the reach check's touch stands off it as above).
 land_height_mm = 47.752
-cross_probe_y_mm = 49.2035
 # stock_fit (prechips drilled_block): the as-welded box along the model
 # axes, which the finished part's envelope (18.00 x 2.00 x 11.31) lies in:
 # X the end bars' outer ends (the 13.16 plate and two 2.48 end bars),
@@ -441,7 +440,6 @@ plate_level_mm = 2.83
 plate_finish_depth_mm = 19.812
 plate_half_length_mm = 167.132
 plate_half_width_mm = 138.049
-plate_edge_probe_y_mm = 139.5005
 plate_probe_min_mm = 336.550
 plate_probe_max_mm = 339.725
 plate_probe_y_mm = 158.75
@@ -1244,7 +1242,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-230.124, 230.124], supports
 [[setups.operations]]
 instruction = "`G54` X0 midway between the end bars' outer ends, Y0 the frame's middle, Z0 the finished underside (3D probe)."
 instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in in front of the far face: X0 midway between the ends as Reading a size says, the left end first (log L); raise. At X0, ball behind the far wall: Zero tab Y, corner TL, on its outer face, then `G10 L20 P1 Y<the DRO Y + {{process.welded_wall_face_mm:in.4dot}}>` (the wall's face). Into the pocket 3 in left of the middle and 2 in behind it, ball on the ceiling: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{cad.pocket_depth_mm:in.4dot}}>` (the pocket's depth) and Setter reference with current tool. Jog to `G54` Y-{{process.under_jog_lo_mm:in.4dot}} and Y{{process.under_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall and set `G54` again."
-inspection = "L {{process.welded_probe_x_min_mm:in.3dot}}–{{process.welded_probe_x_max_mm:in.3dot}}. The far wall's and end bars' bottoms (outer ends), Reading a size on Z: each {{process.under_high_min_mm:in.3dot}}–{{process.under_high_max_mm:in.3dot}} above Z0. Out: clean under the ball, re-seat, reset the jacks, read again. Still low: run the files (Op 250 checks clean-up). Still high by e: `G10 L20 P1 Z<the DRO Z − e>` (Z0 raised e), then Setter reference with current tool; run the files (Op 250 sets Z0 back)."
+inspection = "L {{process.welded_probe_x_min_mm:in.3dot}}–{{process.welded_probe_x_max_mm:in.3dot}}. The far wall's and end bars' bottoms (outer ends), Reading a size on Z: each {{process.under_high_min_mm:in.3dot}}–{{process.under_high_max_mm:in.3dot}} above Z0. Out: clean under the ball, re-seat, reset the jacks, read again. Still low: run the files (Op 250 checks clean-up). Still high by e: `G10 L20 P1 Z<the DRO Z − e>` (Z0 raised e), then Setter reference with current tool; run the files (Op 250's re-probe sets Z0 back)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.welded_probe_x_min_mm}}", "{{process.welded_probe_x_max_mm}}"] }]
 
 [[setups.operations]]
@@ -1260,7 +1258,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Spindle off at its switch, stopped. If Op 230 raised Z0 by e: `G10 L20 P1 Z<the DRO Z + e>` (Z0 back), then Setter reference with current tool. Unclamp; turn the frame end for end about the vertical, deck still down (the pocket's painted R now at the back, its W on your left), its other long face now toward the column; clamp (the clamps back in the front T-slot), `G54`, the jog check and the checks as in Op 230; run files 07 and 08 again, the clamps moved between them. Then look along the whole underside ring."
+instruction = "Spindle off at its switch, stopped. Unclamp; turn the frame end for end about the vertical, deck still down (the pocket's painted R now at the back, its W on your left), its other long face now toward the column; clamp (the clamps back in the front T-slot), `G54`, the jog check and the checks as in Op 230; run files 07 and 08 again, the clamps moved between them. Then look along the whole underside ring."
 inspection = "Every face cut, no as-welded skin left, the two runs' cuts meeting across the middle. If a patch of skin is left (the welded underside low there): mark it with the marker and go on; Setup 13's finish pass takes {{process.finish_stock_mm:in.3dot}} more and its check looks at the patch again."
 gauge_checks = "other"
 diagram = { file = "diagrams/under-rough-2.svg", alt = "To scale, plan: the frame turned end for end, the faced band now in front over the table's front edge; the clamps' toes on the end bars just behind the middle; the new far band to face." }

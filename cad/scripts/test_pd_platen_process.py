@@ -237,7 +237,7 @@ def test_every_setup_stays_inside_the_mills_reach_on_the_table(ctx, tmp_path) ->
         ("blank_length_min_mm", 276.0, "left margin|right margin"),
         ("placement_tol_mm", 4.0, "margin"),
         ("x0_from_bar_left_mm", 88.9, "x0_from_bar_left_mm"),
-        ("y_set_mm", -143.637, "y_set_mm"),
+        ("y0_from_bar_front_mm", 145.0, "y0_from_bar_front_mm"),
         ("z_touch_y_mm", -122.174, "z_touch_y_mm"),
         ("bar_y0_table_mm", 155.0, "bar_y0_table_mm"),
         ("platen_jog_lo_mm", 154.114, "platen_jog_lo_mm"),

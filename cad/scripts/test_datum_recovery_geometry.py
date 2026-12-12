@@ -9,11 +9,11 @@ part specs, or CAM recipe geometry.
 This module enforces four seat-free, FreeCAD-free checks across every enrolled
 ``cad/process/<stem>/plan.toml``:
 
-1. Any ``G10 L20 P1`` recovery entry in ``setup.datum`` must be template-bound
-   (never a raw numeric literal), pass zero-derivation validation, and match
-   that setup's own touch-off ``G10 L20 P1`` on the same axis (either identical
-   or offset with the exact signed removal of a non-probe stock/skim parameter
-   in the op's derivation).
+1. Any ``G10 L20 P1 A<the DRO A ± n>`` recovery offset in ``setup.datum``
+   must bind n (never a raw numeric literal), name in its derivation the place
+   n puts the face at, and match one of that setup's own offsets on the same
+   axis (either identical or less the exact signed removal of a stock/skim
+   parameter in the op's derivation: the finished face's place).
 2. Any single-term ``G10 L20 P1 Z<value> (...{{process.*}}...)`` entry across
    all printed plan fields (including ``inspection``) must equal the cited
    process parameter with matching sign (closing the single-term Z blind spot
@@ -43,7 +43,6 @@ import pytest
 
 import _cam_programs
 import _process_plans
-import _shop_equipment
 import ch_rocker_strap_tl_sub_plate_spec as sub_plate_spec
 import dt_cone_tip_block_spec
 import dt_cylinder_gear_tl_cam_clock_pin_spec as clock_pin_spec
@@ -61,12 +60,6 @@ MM_TOL = 0.025
 _LITERAL_AXIS_RE = re.compile(
     r"(?<![A-Za-z0-9_{])([XYZ])\s*([±+−-]?)\s*(\d*\.\d+)(?![A-Za-z0-9_}])"
     r"|\bor\s+([±+−-])\s*(\d*\.\d+)(?![A-Za-z0-9_}])"
-)
-# Multi-axis or single-axis backticked G10 L20 P1 span, e.g.
-# `G10 L20 P1 X.5906 Y3.5560` or `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`.
-_G10_SPAN_RE = re.compile(r"`G10 L20 P1\s+([^`]+)`")
-_G10_AXIS_TOKEN_RE = re.compile(
-    r"([XYZ])\s*([+−-]?(?:\{\{[^}]+\}\}|(?:\d+\.\d+|\.\d+|\d+)))"
 )
 # An offset typed after the probe widget's Y zero, a signed binding:
 # `G10 L20 P1 Y<the DRO Y − {{process.sp01_front_finished_mm:in.4dot}}>`.
@@ -88,13 +81,6 @@ _CAD_TOKEN_RE = re.compile(r"^\{\{cad\.([a-z0-9_]+)(?::([^}]+))?\}\}$")
 _PROC_TOKEN_RE = re.compile(r"^\{\{process\.([a-z0-9_]+)(?::([^}]+))?\}\}$")
 
 
-def _probe_radius_mm() -> float:
-    return (
-        float(_shop_equipment.load()["cnc"]["touch-probe"]["effective_tip_dia_mm"])
-        / 2.0
-    )
-
-
 def _load_plan(stem: str) -> dict[str, Any]:
     return tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
 
@@ -113,96 +99,118 @@ def _parse_literal_axes(text: str) -> list[tuple[str, str, float]]:
     return coords
 
 
-def _setup_op_g10_entries(
+def _offset_value(sign: str, value: str, params: dict[str, float]) -> float | None:
+    """An offset's n in inches, signed as typed (``− {{…}}`` is minus the value)."""
+    n = zero_derivations._number(value, params)
+    if n is None:
+        return None
+    return -n if sign in ("-", "−") else n
+
+
+def _setup_op_offsets(
     setup: dict[str, Any], params: dict[str, float]
 ) -> dict[str, list[tuple[float, str]]]:
-    """Map axis -> list of ``(value_in, derivation_text)`` for every G10 L20 P1
-    (single- or multi-axis) in ``setup``'s operations."""
+    """Map axis -> list of ``(n_in, derivation_text)`` for every one-number
+    ``G10 L20 P1 A<the DRO A ± n>`` offset in ``setup``'s operations."""
     by_axis: dict[str, list[tuple[float, str]]] = {}
     for op in setup.get("operations", ()):
         for field in ("instruction", "instruction_detailed"):
             text = op.get(field)
             if not isinstance(text, str):
                 continue
-            for span in _G10_SPAN_RE.finditer(text):
-                d = zero_derivations.DERIVATION.match(text, span.end())
-                deriv = d.group(1) if d else ""
-                for tok in _G10_AXIS_TOKEN_RE.finditer(span.group(1)):
-                    axis, raw_val = tok.group(1), tok.group(2)
-                    num = zero_derivations._number(raw_val, params)
-                    if num is None:
-                        continue
-                    by_axis.setdefault(axis, []).append((num, deriv))
+            for m in zero_derivations.DRO_OFFSET.finditer(text):
+                number = zero_derivations.NUMBER_OFFSET.fullmatch(m[2].strip())
+                if number is None:
+                    continue
+                n = _offset_value(number[1], number[2], params)
+                if n is None:
+                    continue
+                d = zero_derivations.DERIVATION.match(text, m.end())
+                by_axis.setdefault(m[1], []).append((n, d[1] if d else ""))
     return by_axis
 
 
-def _is_probe_radius_term(term: str) -> bool:
-    lower = term.lower()
-    return "probe" in lower or "probe_radius" in lower
+def _derivation_total(derivation: str, params: dict[str, float]) -> float | None:
+    """The signed sum of a derivation's terms (after a label naming the place),
+    in inches; None unless every term carries one number that resolves."""
+    total = 0.0
+    for sign, term in zero_derivations._terms(derivation.rsplit(": ", 1)[-1]):
+        value = zero_derivations._term_value(term)
+        read = None if value is None else zero_derivations._number(value, params)
+        if read is None:
+            return None
+        total += -read if sign in ("-", "−") else read
+    return total
+
+
+def _recovers(datum_val: float, op_val: float, op_deriv: str, params: dict[str, float]) -> bool:
+    """The datum's n is the op's, or the op's less one bound stock/skim term of
+    its derivation (the finished face's place)."""
+    if abs(datum_val - op_val) <= DERIV_TOL_IN:
+        return True
+    for sign, term in zero_derivations._terms(op_deriv.rsplit(": ", 1)[-1]):
+        binds = list(zero_derivations.BINDING.finditer(term))
+        if len(binds) != 1:
+            continue
+        term_val = zero_derivations._number(binds[0].group(0), params)
+        if term_val is None:
+            continue
+        signed_term = -term_val if sign in ("-", "−") else term_val
+        if abs(datum_val - op_val + signed_term) <= DERIV_TOL_IN:
+            return True
+    return False
 
 
 def datum_g10_findings(stem: str, plan: dict[str, Any]) -> list[str]:
-    """Check every ``G10 L20 P1`` entry in ``setup.datum`` against template binding
-    and the setup's own touch-off operations."""
+    """Check every ``G10 L20 P1 A<the DRO A ± n>`` recovery offset in
+    ``setup.datum`` against its binding, its derivation and the setup's own
+    offsets."""
     params = zero_derivations._parameters(plan)
     findings: list[str] = []
     for si, setup in enumerate(plan.get("setups", ()), 1):
         datum = setup.get("datum")
         if not isinstance(datum, str) or "G10 L20" not in datum:
             continue
+        where = f"{stem} Setup {si} datum"
         findings.extend(
-            f"{stem} Setup {si} datum: {err}"
-            for err in zero_derivations.derivation_findings(datum, params)
+            f"{where}: {err}" for err in zero_derivations.derivation_findings(datum, params)
         )
-        op_entries = _setup_op_g10_entries(setup, params)
-        for m in zero_derivations.SPAN_ENTRY.finditer(datum):
-            axis, raw_val = m.group(1), m.group(2)
-            # Recovery G10 L20 entries in setup.datum must bind a parameter rather
-            # than hardcode a numeric literal (#3648).
-            if zero_derivations.BINDING.fullmatch(raw_val) is None:
+        op_offsets = _setup_op_offsets(setup, params)
+        for m in zero_derivations.DRO_OFFSET.finditer(datum):
+            axis, shown = m[1], m[0]
+            number = zero_derivations.NUMBER_OFFSET.fullmatch(m[2].strip())
+            if number is None:
+                # n in words (``+ d``): the operator works it out on the spot.
+                continue
+            # A recovery offset binds a parameter rather than hardcoding a
+            # numeric literal (#3648).
+            if zero_derivations.BINDING.fullmatch(number[2].lstrip("+")) is None:
                 findings.append(
-                    f"{stem} Setup {si} datum: {m.group(0)} uses a literal instead of a "
+                    f"{where}: {shown} uses a literal instead of a "
                     "{{process.*}} or {{cad.*}} binding"
                 )
-            datum_val = zero_derivations._number(raw_val, params)
+                continue
+            datum_val = _offset_value(number[1], number[2], params)
             if datum_val is None:
                 continue
-            candidates = op_entries.get(axis, [])
+            d = zero_derivations.DERIVATION.match(datum, m.end())
+            total = None if d is None else _derivation_total(d[1], params)
+            if total is not None and abs(total - datum_val) > DERIV_TOL_IN:
+                findings.append(
+                    f"{where}: {shown} ({d[1]}): the derivation gives {total:+.4f} in, "
+                    f"not the offset's {datum_val:+.4f}"
+                )
+            candidates = op_offsets.get(axis, [])
             if not candidates:
                 findings.append(
-                    f"{stem} Setup {si} datum: {m.group(0)} has no matching {axis} "
-                    "G10 L20 P1 touch-off in this setup's operations"
+                    f"{where}: {shown} has no {axis} offset in this setup's operations to recover"
                 )
                 continue
-            matched = False
-            for op_val, op_deriv in candidates:
-                if abs(datum_val - op_val) <= DERIV_TOL_IN:
-                    matched = True
-                    break
-                # Allow a finished-face recovery entry that removes one signed
-                # non-probe stock/skim parameter term from the op's derivation:
-                # op_val = base + signed_term + ... => removing that term yields
-                # datum_val = op_val - signed_term, i.e. (datum_val - op_val) + signed_term == 0.
-                for sign, term in zero_derivations._terms(op_deriv):
-                    if _is_probe_radius_term(term):
-                        continue
-                    binds = list(zero_derivations.BINDING.finditer(term))
-                    if len(binds) != 1:
-                        continue
-                    term_val = zero_derivations._number(binds[0].group(0), params)
-                    if term_val is None:
-                        continue
-                    signed_term = -term_val if sign in ("-", "−") else term_val
-                    if abs((datum_val - op_val) + signed_term) <= DERIV_TOL_IN:
-                        matched = True
-                        break
-                if matched:
-                    break
-            if not matched:
+            if not any(_recovers(datum_val, v, deriv, params) for v, deriv in candidates):
                 op_vals = [round(v, 4) for v, _ in candidates]
                 findings.append(
-                    f"{stem} Setup {si} datum: {m.group(0)} ({datum_val:+.4f} in) does not "
-                    f"match this setup's touch-off {axis} entries {op_vals}"
+                    f"{where}: {shown} ({datum_val:+.4f} in) does not match this "
+                    f"setup's {axis} offsets {op_vals}"
                 )
     return findings
 
@@ -562,7 +570,7 @@ def cam_recovery_coord_findings(
 
 
 @pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
-def test_datum_g10_entries_bind_parameters_and_match_setup_touch_offs(
+def test_datum_recovery_offsets_bind_parameters_and_match_setup_offsets(
     stem: str,
 ) -> None:
     assert datum_g10_findings(stem, _load_plan(stem)) == []
@@ -664,86 +672,61 @@ def test_cam_datum_recovery_coordinates_match_recipe_geometry(stem: str) -> None
 
 
 def test_drifted_datum_recovery_values_are_caught() -> None:
-    """Synthetic negative tests: literal datum G10, wrong-sign stock offset,
-    dropped probe radius, sign-flipped single-term Z skim (including in
-    inspection), unverified literal coordinate, flipped datum sign, and
+    """Synthetic negative tests: literal datum offset, drifted binding,
+    flipped sign, stale derivation, sign-flipped single-term Z skim (including
+    in inspection), unverified literal coordinate, flipped datum sign, and
     mutated setup.datum CAM recovery bindings/signs/axes must all fail."""
-    probe_r = _probe_radius_mm()
 
-    # 1. Raw literal G10 L20 in setup.datum is refused.
-    literal_plan = {
-        "parameters": {"y_raw_mm": -65.9675, "edge_stock_mm": 1.016},
-        "setups": [
-            {
-                "datum": "Moved: `G10 L20 P1 Y-2.5571` (front edge −2.5000 − probe radius .0571).",
-                "operations": [
-                    {
-                        "instruction": (
-                            "`G10 L20 P1 Y{{process.y_raw_mm:in.4dot}}` "
-                            "(front edge −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}} − probe radius .0571)."
-                        )
-                    }
-                ],
-            }
-        ],
-    }
-    found_literal = datum_g10_findings("synthetic_part", literal_plan)
+    # 1-3. A datum recovery offset (#3648): n bound, its derivation's place n,
+    # and n the setup's own offset, or that offset less a bound stock term.
+    def offset_plan(entry: str) -> dict[str, Any]:
+        return {
+            "parameters": {
+                "y_edge_mm": 64.516,
+                "y_finished_mm": 63.5,
+                "y_wrong_mm": 62.5,
+                "edge_stock_mm": 1.016,
+            },
+            "setups": [
+                {
+                    "datum": f"Moved: repeat the first operation; on a finished edge {entry}.",
+                    "operations": [
+                        {
+                            "instruction": (
+                                "Zero tab Y, corner BL, on the front edge; then "
+                                "`G10 L20 P1 Y<the DRO Y − {{process.y_edge_mm:in.4dot}}>` "
+                                "(front edge at −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}})."
+                            )
+                        }
+                    ],
+                }
+            ],
+        }
+
+    finished = "`G10 L20 P1 Y<the DRO Y − {{process.y_finished_mm:in.4dot}}>` (front edge at −2.5000)"
+    assert datum_g10_findings("synthetic_part", offset_plan(finished)) == []
+    # 1. A literal n, even one its derivation repeats, is refused.
+    found_literal = datum_g10_findings(
+        "synthetic_part", offset_plan("`G10 L20 P1 Y<the DRO Y − .5000>` (front edge at −.5000)")
+    )
     assert any("uses a literal instead of" in err for err in found_literal)
-
-    # 2. Wrong-sign stock offset (.080 in off) is refused.
-    wrong_sign_offset_plan = {
-        "parameters": {
-            "y_raw_mm": -65.9675,
-            "y_wrong_mm": -65.9675 - 1.016,
-            "edge_stock_mm": 1.016,
-            "probe_radius_mm": probe_r,
-        },
-        "setups": [
-            {
-                "datum": (
-                    "Moved: `G10 L20 P1 Y{{process.y_wrong_mm:in.4dot}}` "
-                    "(front edge −2.5800 − probe radius {{process.probe_radius_mm:in.4dot}})."
-                ),
-                "operations": [
-                    {
-                        "instruction": (
-                            "`G10 L20 P1 Y{{process.y_raw_mm:in.4dot}}` "
-                            "(front edge −2.5000 − edge stock {{process.edge_stock_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}})."
-                        )
-                    }
-                ],
-            }
-        ],
-    }
-    found_wrong_sign = datum_g10_findings("synthetic_part", wrong_sign_offset_plan)
-    assert any("does not match this setup's touch-off Y entries" in err for err in found_wrong_sign)
-
-    # 3. Dropping probe_radius_mm is NOT accepted as a removable stock offset.
-    dropped_probe_plan = {
-        "parameters": {
-            "y_raw_mm": -64.9515,
-            "y_no_probe_mm": -63.5000,
-            "probe_radius_mm": probe_r,
-        },
-        "setups": [
-            {
-                "datum": (
-                    "Moved: `G10 L20 P1 Y{{process.y_no_probe_mm:in.4dot}}` "
-                    "(front edge −2.5000 + offset .0000)."
-                ),
-                "operations": [
-                    {
-                        "instruction": (
-                            "`G10 L20 P1 Y{{process.y_raw_mm:in.4dot}}` "
-                            "(front edge −2.5000 − probe radius {{process.probe_radius_mm:in.4dot}})."
-                        )
-                    }
-                ],
-            }
-        ],
-    }
-    found_no_probe = datum_g10_findings("synthetic_part", dropped_probe_plan)
-    assert any("does not match this setup's touch-off Y entries" in err for err in found_no_probe)
+    # 2. A drifted binding or a flipped sign matches none of the setup's offsets.
+    for drifted in (
+        finished.replace("y_finished_mm", "y_wrong_mm").replace("−2.5000", "−2.4606"),
+        finished.replace("Y − {{", "Y + {{").replace("−2.5000", "+2.5000"),
+    ):
+        found = datum_g10_findings("synthetic_part", offset_plan(drifted))
+        assert any("does not match this setup's Y offsets" in err for err in found), drifted
+    # 3. A derivation that names a place other than n is caught.
+    found_stale = datum_g10_findings("synthetic_part", offset_plan(finished.replace("−2.5000", "−2.4000")))
+    assert any("the derivation gives" in err for err in found_stale)
+    # The per-plan scan reaches the sub-plate's real recovery offset.
+    literal_sub = copy.deepcopy(_load_plan("ch_rocker_strap_tl_sub_plate"))
+    literal_sub["setups"][1]["datum"] = literal_sub["setups"][1]["datum"].replace(
+        "{{process.sp01_front_finished_mm:in.4dot}}", "2.5000"
+    )
+    found_sub_literal = datum_g10_findings("ch_rocker_strap_tl_sub_plate", literal_sub)
+    assert any("Setup 2 datum" in err and "uses a literal" in err for err in found_sub_literal)
 
     # 4. Single-term Z sign flip (even inside inspection with hyphenated "#4-40") is caught.
     flipped_z_plan = {

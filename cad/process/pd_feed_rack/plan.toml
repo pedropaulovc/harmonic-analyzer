@@ -283,10 +283,8 @@ tap_4_station_min_mm = 164.465
 tap_4_station_max_mm = 164.719
 # Setup 3's Y0: the 3D probe's Zero tab Y on the front face from the
 # operator's side, then Y0 moved onto the tap line by its nominal inset
-# tap_inset_mm (cam.py), the term printed. y_touch_mm, the effective radius
-# plus the inset, is the touch's sum cam.py still checks.
+# tap_inset_mm (cam.py checks it), the term printed.
 tap_inset_mm = 2.3813
-y_touch_mm = 3.8327
 # Holes: the #1 centre drill spots to Ø.060, the thread's basic major (a
 # .007 mouth chamfer, under the .010 edge break), to spot_depth_mm (cam.py);
 # then the 3/64 to the drill depth's nominal .129 at full diameter, pecked

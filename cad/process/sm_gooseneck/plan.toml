@@ -138,15 +138,12 @@ form_back_y_mm = 50.9878
 tube_stop_x_mm = -62.72
 arc_from_end_mm = 113.52
 form_section_y_mm = 127.1878
-# The probe ball's centre at its touches (its effective radius probe_radius_mm,
-# half the cnc.touch-probe calibrated tip, off the face) on plate A's left end
-# and back edge, and on plate B's right end (the recipe recomputes all three);
-# the traveler prints the widget's Zero tab and the face's offset instead.
+# The 3D probe's effective radius (half the cnc.touch-probe calibrated tip):
+# the recipe's reach check starts the back edge's touch off it. The traveler
+# zeros X, Y with the widget's Zero tab on plate A's left end and back edge
+# and on plate B's right end, offset to arc_from_end_mm and form_back_y_mm;
 # Z0 is the plate top, touched with the same probe.
 probe_radius_mm = 1.4515
-x_set_mm = -114.9715
-x_set_b_mm = 114.9715
-y_set_mm = 52.4393
 # The 1/2 in end mill: the arc through in equal levels no deeper than
 # slot_step_mm, its tip cutter_tip_below_mm under the thickest plate.
 half_cutter_dia_mm = 12.7

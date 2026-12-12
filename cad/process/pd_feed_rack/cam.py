@@ -544,10 +544,9 @@ def context(
     for k, band in enumerate(g["stations"], 1):
         _agree(plan, f"tap_{k}_station_min_mm", band[0])
         _agree(plan, f"tap_{k}_station_max_mm", band[1])
-    # Setup 3's Y0 touch: the 3D probe on the front face, its radius plus
-    # the printed inset.
+    # Setup 3's Y0: the probe widget's zero on the front face, then the
+    # printed inset onto the tap line.
     _agree(plan, "tap_inset_mm", g["inset"])
-    _agree(plan, "y_touch_mm", g["inset"] + probe_r)
 
     # The ends: the 1/4 in end mill's side, one level from SAFE over the
     # crests to end_past_mm under the thickest strip's flat top, in equal

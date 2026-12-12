@@ -153,7 +153,6 @@ web_read_error_mm = 0.0254
 # ball (centre X .100, edge X .163) stays clear of the jaws' left face
 # (at .24-.25).
 y_pickup_x_mm = 2.54
-probe_radius_mm = 1.4515
 # The ball radius: half the WP-500's miked ruby ball (shop tools.touch-probe-3d
 # diameter_mm 3.007), for placing the ball's centre on the axis; never a G10
 # probe radius (cam.py checks it).

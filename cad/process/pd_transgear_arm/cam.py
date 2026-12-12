@@ -577,11 +577,9 @@ def context(
     origin = (px, -plate_w / 2)
     if not (px - g["radius"] > 0 and px + g["tip"] < plate_l):
         raise ValueError("the arm does not lie wholly on the plate")
-    # The 3D probe's effective radius is the plan's (test_traveler_zeroing
-    # pins it to cnc.touch-probe).
-    probe_r = p["probe_radius_mm"]
-    _agree(plan, "arm_x_set_mm", px - p["pivot_from_end_mm"] - probe_r)
-    _agree(plan, "arm_y_set_mm", -plate_w / 2 + p["blank_width_mm"] / 2 + probe_r)
+    # The ground edge's place the traveler types after the probe widget's
+    # Y zero on it: half the blank's width in front of the centre line.
+    _agree(plan, "arm_edge_y_mm", plate_w / 2 - p["blank_width_mm"] / 2)
     plate_jaw_top = p["vise_jaw_height_mm"] - p["parallel_height_mm"] - plate_t
     _agree(plan, "plate_jaw_top_mm", plate_jaw_top)
     frames["plate"] = _frame([-px, plate_w / 2, 0.0], [0, 1, 0], [0, 0, 1])

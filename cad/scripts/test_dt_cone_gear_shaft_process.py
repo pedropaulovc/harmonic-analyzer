@@ -203,7 +203,7 @@ def test_the_recipes_program_passes_every_check_it_declares(context, tmp_path) -
         ("front_overhang_mm", 46.0, "front_overhang_mm"),
         ("jaw_top_over_land_mm", 6.0, "jaw_top_over_land_mm"),
         ("em_projection_mm", 10.0, "em_projection_mm"),
-        ("probe_y_mm", 4.7625, "probe_y_mm"),
+        ("land_1_half_mm", 4.8, "land_1_half_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:

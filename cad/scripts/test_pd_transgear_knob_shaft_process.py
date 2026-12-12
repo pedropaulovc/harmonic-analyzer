@@ -281,10 +281,12 @@ def test_the_probe_numbers_are_the_probes() -> None:
     probe = _shop_equipment.load()["cnc"]["touch-probe"]
     radius = P["probe_radius_mm"] / IN
     assert radius == pytest.approx(probe["effective_tip_dia_mm"] / 2 / IN, abs=1e-4)
-    # X0 on F's edge: the ball's centre off the axis by probe_y_off_in.
+    # X0 on F's edge: the ball's centre off the axis by probe_y_off_in meets
+    # the edge short of the radius the widget's zero holds; the step's offset
+    # takes the shortfall back.
     edge = P["od_nominal_in"] / 2
     off = abs(P["probe_y_off_in"])
-    assert P["x_probe_set_in"] == pytest.approx(math.sqrt(radius**2 - (off - edge) ** 2), abs=1e-4)
+    assert P["x_probe_short_in"] == pytest.approx(radius - math.sqrt(radius**2 - (off - edge) ** 2), abs=1e-4)
     # The ball's inside edge clears the stud on its way in.
     assert off - radius > P["stud_max_in"] / 2
     # The indicator's axis check runs on the .375, clear of the jaws and the
@@ -307,12 +309,14 @@ def test_the_probe_body_clears_the_chuck_and_the_centre() -> None:
     its 60° cone is still under the reach there."""
     body_r, reach = BODY_R_IN, REACH_IN
     tail = P["f_z_in"]
+    # The ball's centre at the X0 touch on F's edge.
+    x_touch = P["probe_radius_mm"] / IN - P["x_probe_short_in"]
     assert reach / math.tan(math.radians(30)) > body_r  # the cone alone never reaches it
     for out in (P["s4_out_in"], P["s9_out_in"]):
-        for x in (-P["probe_tip_behind_in"], P["x_probe_set_in"], P["probe_x_start_in"]):
+        for x in (-P["probe_tip_behind_in"], x_touch, P["probe_x_start_in"]):
             assert x - (-out) > body_r
     # X0: the probe's axis off the axis by probe_y_off_in, toward the point.
-    for x in (P["x_probe_set_in"], P["probe_x_start_in"]):
+    for x in (x_touch, P["probe_x_start_in"]):
         assert math.hypot(tail - x, P["probe_y_off_in"]) > body_r
 
 
