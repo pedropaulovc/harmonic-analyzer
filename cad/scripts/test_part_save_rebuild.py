@@ -543,3 +543,110 @@ def test_the_simplified_part_save_proves_its_saved_caches_on_reopen() -> None:
     import _simplified_part
 
     _assert_reopened_then_tripwire(inspect.getsource(_simplified_part.save_simplified_part))
+
+
+def test_save_part_and_images_hides_model_annotations_only_after_save_and_restores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#1047: save_part_and_images saves the .SLDPRT with model annotations
+    untouched (so drawings still import PMI), hides swDisplayAnnotations only
+    around PNG export, and restores the prior state in finally."""
+    from types import SimpleNamespace
+    import _visibility
+
+    events: list[tuple[str, bool]] = []
+    toggles = {(31, 0): True}
+
+    class _FakeExtension:
+        def __init__(self, *, fail_restore: bool = False) -> None:
+            self._fail_restore = fail_restore
+
+        def GetUserPreferenceToggle(self, pref: int, opt: int) -> bool:
+            return toggles[(pref, opt)]
+
+        def SetUserPreferenceToggle(self, pref: int, opt: int, value: bool) -> None:
+            if self._fail_restore and bool(value):
+                raise RuntimeError("simulated restore COM disconnect")
+            toggles[(pref, opt)] = bool(value)
+            events.append((f"toggle:{pref}:{opt}", bool(value)))
+
+    class _FakeAdapter:
+        def __init__(
+            self, *, fail_image: bool = False, fail_restore: bool = False
+        ) -> None:
+            self.currentModel = SimpleNamespace(
+                Extension=_FakeExtension(fail_restore=fail_restore)
+            )
+            self._fail_image = fail_image
+
+        def _attempt(self, fn, default=None):
+            return fn()
+
+        def _zoom_to_fit(self, _model) -> None:
+            pass
+
+        def save_file(self, _path: str):
+            events.append(("save", toggles[(31, 0)]))
+            return SimpleNamespace(status=SimpleNamespace(value="success"), is_success=True, data={})
+
+        def export_image(self, params: dict):
+            events.append((f"export:{params['view_orientation']}", toggles[(31, 0)]))
+            if self._fail_image:
+                raise RuntimeError("simulated image export failure")
+            return SimpleNamespace(status=SimpleNamespace(value="success"), is_success=True, data={})
+
+    monkeypatch.setattr(_part_save, "OUT_SLDPRT", tmp_path / "sldprt")
+    monkeypatch.setattr(_part_save, "OUT_STL", tmp_path / "stl")
+    monkeypatch.setattr(_part_save, "OUT_PNG", tmp_path / "png")
+    monkeypatch.setattr(_part_save, "_early_bound", lambda obj, *_: obj)
+    monkeypatch.setattr(_part_save, "set_isometric_view", lambda _a: None)
+    monkeypatch.setattr(_part_save, "apply_block_tolerances", lambda _a, **_: None)
+    monkeypatch.setattr(_part_save, "part_drawing_unit", lambda _name: "in")
+    monkeypatch.setattr(_part_save, "part_properties", lambda name: {"Title": name})
+    monkeypatch.setattr(_part_save, "apply_custom_properties", lambda _a, _p: None)
+    monkeypatch.setattr(_part_save, "apply_summary_info", lambda _a, **_: None)
+    monkeypatch.setattr(_part_save, "rebuild_stale_configurations", lambda _a, _n: None)
+    monkeypatch.setattr(_part_save, "export_part_stl", lambda _a, _p: events.append(("stl", toggles[(31, 0)])))
+    monkeypatch.setattr(_part_save, "check", lambda _label, res: res)
+    monkeypatch.setattr(_visibility, "assert_reference_geometry_hidden", lambda *_: None)
+
+    # Happy path: both saves and STL export see annotations shown; PNG sees hidden; restored after.
+    _part_save.save_part_and_images(_FakeAdapter(), "dt-cone-pivot-post", views=("isometric",))
+    assert events == [
+        ("save", True),
+        ("save", True),
+        ("stl", True),
+        ("toggle:31:0", False),
+        ("export:isometric", False),
+        ("toggle:31:0", True),
+    ]
+    assert toggles[(31, 0)] is True
+
+    # Empty views: toggle is untouched.
+    events.clear()
+    _part_save.save_part_and_images(_FakeAdapter(), "dt-cone-pivot-post", views=())
+    assert events == [("save", True), ("save", True), ("stl", True)]
+    assert toggles[(31, 0)] is True
+
+    # Failure during export_image: toggle is still restored in finally.
+    events.clear()
+    with pytest.raises(RuntimeError, match="simulated image export failure"):
+        _part_save.save_part_and_images(
+            _FakeAdapter(fail_image=True), "dt-cone-pivot-post", views=("isometric",)
+        )
+    assert toggles[(31, 0)] is True
+    assert events[-1] == ("toggle:31:0", True)
+
+    # Failure during both export_image and restore: primary exception is preserved
+    # with cleanup failure attached as a note (Codjiflo r1 P2).
+    events.clear()
+    with pytest.raises(RuntimeError, match="simulated image export failure") as exc_info:
+        _part_save.save_part_and_images(
+            _FakeAdapter(fail_image=True, fail_restore=True),
+            "dt-cone-pivot-post",
+            views=("isometric",),
+        )
+    assert any(
+        "simulated restore COM disconnect" in note
+        for note in getattr(exc_info.value, "__notes__", ())
+    )
