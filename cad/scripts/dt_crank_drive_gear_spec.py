@@ -24,7 +24,6 @@ import cone_line
 from gear_face_band import GEAR_FACE_WIDTH_BAND
 import cone_shaft_land_bands
 import gear_seat_fit
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm, printed_deviations
 from _surface_finish import SurfaceFinishControl
 from stock_form_cutter import (
@@ -40,7 +39,7 @@ from straight_gash import StraightGash, midface_gap_azimuth_rad
 MM_PER_IN = 25.4
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the bands,
 # places and gear-data text below are authored for it.
-UNIT = drawing_unit("parts/dt-crank-drive-gear", _config.parts("dt-crank-drive-gear"))
+UNIT = "in"
 
 
 def inch_text(value_mm: float, places: int) -> str:

@@ -168,13 +168,15 @@ def test_the_package_declares_the_tap_web_the_sheet_prints() -> None:
     """RV-03 (owner ruling 2026-11-29, #3902: "video-faithful disc hub,
     accept thin walls") names the generated wall line the taps' note prints
     last (rule 20)."""
-    exceptions = _config.parts("pd-rack-pinion")["machinist_exceptions"]
-    (entry,) = [entry for entry in exceptions if entry["id"] == "RV-03"]
-    assert entry["kind"] == "minor"
-    assert spec.TAP_WALL_TEXT in entry["where"]
-    assert "#3902" in entry["reason"]
-    assert "video-faithful disc hub, accept thin walls" in entry["reason"]
-    assert entry["reason"].rstrip().endswith("(owner-accepted)")
+    from machinist_exceptions import load_exceptions
+
+    exceptions = load_exceptions(_config.CONFIG_DIR, "pd-rack-pinion", "part")
+    (entry,) = [entry for entry in exceptions if entry.id == "RV-03"]
+    assert entry.kind == "minor"
+    assert spec.TAP_WALL_TEXT in entry.where
+    assert "#3902" in entry.reason
+    assert "video-faithful disc hub, accept thin walls" in entry.reason
+    assert entry.reason.rstrip().endswith("(owner-accepted)")
     assert f"{spec.TAP_WALL_TEXT}." in callouts.DRAWING_NOTES
 
 
@@ -182,11 +184,13 @@ def test_the_runout_accept_names_the_sample_the_sheet_prints() -> None:
     """#2665 (owner rulings 2026-11-20 and 2026-11-21): RV-02's where names
     the 12-space sample line the callout prints (review of 696de31975), in
     prose case."""
-    exceptions = _config.parts("pd-rack-pinion")["machinist_exceptions"]
-    (entry,) = [entry for entry in exceptions if entry["id"] == "RV-02"]
-    assert entry["kind"] == "accept"
-    assert spec.TOOTH_SPACE_CALLOUT.splitlines()[1] in entry["where"].upper()
-    assert "Owner ruling 2026-11-21 (Pedro), #2665" in entry["reason"]
+    from machinist_exceptions import load_exceptions
+
+    exceptions = load_exceptions(_config.CONFIG_DIR, "pd-rack-pinion", "part")
+    (entry,) = [entry for entry in exceptions if entry.id == "RV-02"]
+    assert entry.kind == "accept"
+    assert spec.TOOTH_SPACE_CALLOUT.splitlines()[1] in entry.where.upper()
+    assert "Owner ruling 2026-11-21 (Pedro), #2665" in entry.reason
 
 
 def test_the_bore_clears_the_hub_spigot_for_centring_at_every_limit() -> None:

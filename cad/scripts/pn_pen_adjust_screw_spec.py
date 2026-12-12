@@ -45,10 +45,8 @@ it: the fitter sets the head by the stud's measured length
 
 from __future__ import annotations
 
-import _config
 from _hole_spec import HoleSpec, NUMBER_DRILL_MM, THREAD_MAJOR_MM
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     inside_corner_radius_mm,
@@ -60,7 +58,7 @@ from _mg_wheel_rim_geometry import PEN_WIRE_DIA
 import pn_vn_pen_adjust_nut_spec as jam_nut
 
 # The registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/pn-pen-adjust-screw", _config.parts("pn-pen-adjust-screw"))
+UNIT = "in"
 
 THREAD = STUD_THREAD  # one source: the rod's top tap names the thread
 THREAD_MAJOR = THREAD_MAJOR_MM[THREAD]

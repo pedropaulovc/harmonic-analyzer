@@ -9,10 +9,8 @@ from __future__ import annotations
 
 import math
 
-import _config
 import dt_vn_cone_pivot_screw_spec as pivot_stock
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -125,9 +123,8 @@ if POST_MOUNT_HALF_PITCH + POST_MOUNT_TAP_DIA / 2.0 > _POST_R:
 # this hole, so straight edges bound the outline web.
 _XX_MM = printed_band_mm(2, unit=UNIT)
 # MHA-FR-01 locates the stop and pivot taps on its own sheet.
-_BASE_XX_MM = printed_band_mm(
-    2, unit=drawing_unit("parts/fr-harmonic-base", _config.parts("fr-harmonic-base"))
-)
+_BASE_UNIT = "in"
+_BASE_XX_MM = printed_band_mm(2, unit=_BASE_UNIT)
 _DRILL_OVERSIZE_MM = drilled_oversize_mm(unit=UNIT)
 _HOLDDOWN_SHIFT = math.hypot(HOLDDOWN_LATERAL_TOL_MM, HOLDDOWN_STATION_TOL_MM)
 _HOLDDOWN_THRU_R = (HOLDDOWN_CLEARANCE_DIA + _DRILL_OVERSIZE_MM) / 2.0

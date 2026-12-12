@@ -36,13 +36,11 @@ Row convention (``_transforms.rows_from_euler`` / ``assert_component_placed``):
 
 from __future__ import annotations
 
-import _config
 import sh_vn_brass_fillister_screw_spec as _screw
-from _package_units import drawing_unit
 from _printed_tolerance import printed_deviations
 
 # The sheet prints decimal inch (issue #290, ``drawing_unit: in``).
-UNIT = drawing_unit("parts/fr-nameplate", _config.parts("fr-nameplate"))
+UNIT = "in"
 
 # Photo-traced DXF measurements prior to the 2026-10-09 rebake (mm).
 # Keep full measured outer-loop height (the brief rounded to 39.892); stored as

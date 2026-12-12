@@ -323,10 +323,11 @@ def inputs(dodo, tmp_path, monkeypatch):
     config = root / "cad" / "config"
     (config / "parts").mkdir(parents=True)
     (config / "assemblies").mkdir()
+    (config / "exceptions").mkdir()
     for name in ("current-identity-map.json", "identity-migration-map.json"):
         (config / name).write_text("{}", encoding="utf-8")
-    exception = config / "parts" / "probe.yaml"
-    exception.write_text("probe: {}\n", encoding="utf-8")
+    exception = config / "exceptions" / "probe.yaml"
+    exception.write_text("machinist_exceptions: []\n", encoding="utf-8")
     pdf = root / "cad" / "out" / "pdf" / "probe.pdf"
     pdf.parent.mkdir(parents=True)
     pdf.write_bytes(b"PDF fixture")
@@ -572,13 +573,37 @@ def test_review_keys_exclude_the_shared_recipe_skip_set(inputs, monkeypatch):
         assert _review_key(dodo) == initial
 
 
-def test_assembly_exception_uses_bare_dashed_config_stem(inputs):
+def test_assembly_exception_register_keeps_the_assembly_suffix(inputs):
+    """Assembly exception registers keep ``-assembly`` (#3663), matching
+    necessity/; the assembly build contract is never a review file_dep."""
     dodo = inputs.module
     inputs.spec.source_kind = "assembly"
     dodo.DRAWINGS_BY_NAME["probe_assembly"] = inputs.spec
-    path = dodo.CONFIG_DIR / "assemblies" / "probe.yaml"
-    path.write_text("machinist_exceptions: []\n")
-    assert str(path.resolve()) in dodo._machinist_review_file_deps("probe_assembly")
+    register = dodo.CONFIG_DIR / "exceptions" / "probe-assembly.yaml"
+    register.write_text("machinist_exceptions: []\n", encoding="utf-8")
+    contract = dodo.CONFIG_DIR / "assemblies" / "probe.yaml"
+    contract.write_text("number: MHA-XX-00\n", encoding="utf-8")
+    deps = set(dodo._machinist_review_file_deps("probe_assembly"))
+    assert str(register.resolve()) in deps
+    assert str(contract.resolve()) not in deps
+
+
+def test_exception_register_keys_its_own_review_only(inputs):
+    dodo = inputs.module
+    inputs.exception.unlink()
+    before = _review_key(dodo)
+    # Build-contract part YAML is not a review dep; unrelated exception registers
+    # are not either.
+    part_row = dodo.CONFIG_DIR / "parts" / "probe.yaml"
+    part_row.write_text("probe: {number: MHA-XX-01}\n", encoding="utf-8")
+    other = dodo.CONFIG_DIR / "exceptions" / "other-part.yaml"
+    other.write_text("machinist_exceptions: []\n", encoding="utf-8")
+    assert _review_key(dodo) == before
+    assert str(part_row.resolve()) not in dodo._machinist_review_file_deps("probe")
+    own = dodo.CONFIG_DIR / "exceptions" / "probe.yaml"
+    own.write_text("machinist_exceptions: []\n", encoding="utf-8")
+    assert str(own.resolve()) in dodo._machinist_review_file_deps("probe")
+    assert _review_key(dodo) != before
 
 
 def test_necessity_register_keys_its_own_review_only(inputs):
@@ -1611,7 +1636,18 @@ def test_carry_scope_excludes_the_pdf_and_moves_with_other_review_inputs(inputs)
     context = dodo._machinist_review_context("probe", profile)
     inputs.pdf.write_bytes(b"another PDF")
     assert dodo._machinist_review_context("probe", profile) == context
-    inputs.exception.write_text("probe: {waived: true}\n", encoding="utf-8")
+    # Prompt edit moves carry scope.
+    prompt = inputs.prompts / "machinist_review_part.md"
+    before_prompt = prompt.read_text(encoding="utf-8")
+    prompt.write_text(before_prompt + "\n# extra rule\n", encoding="utf-8")
+    assert dodo._machinist_review_context("probe", profile) != context
+    prompt.write_text(before_prompt, encoding="utf-8")
+    assert dodo._machinist_review_context("probe", profile) == context
+    # Profile edit moves carry scope.
+    other_profile = profile._replace(effort="high")
+    assert dodo._machinist_review_context("probe", other_profile) != context
+    # Exception register edit moves carry scope.
+    inputs.exception.write_text("machinist_exceptions: [{id: RV-01}]\n", encoding="utf-8")
     assert dodo._machinist_review_context("probe", profile) != context
 
 

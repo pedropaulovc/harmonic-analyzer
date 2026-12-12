@@ -6,6 +6,7 @@ pn-vn-pen-set-screw:
   supplier_skus: [99607A213]
   material: 18-8 stainless steel
   material_specification: 18-8 stainless steel, McMaster-Carr 99607A213
+  material_title: 18-8 stainless steel
   finish: plain
   quantity: 1
   tolerance_class: machined_block

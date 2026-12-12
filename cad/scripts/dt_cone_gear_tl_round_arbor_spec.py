@@ -57,7 +57,6 @@ import _config
 import dt_cone_gear_spec as cone
 from _inch_wall_limits import WALL_FLOOR_MM
 from _mcmaster_90480a009 import ACROSS_FLATS as _NUT_ACROSS_FLATS
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 from _turned_corner_volume import ring_fillet_volume_mm3
 
@@ -66,7 +65,7 @@ _ROW = _config.parts("dt-cone-gear-tl-round-arbor")
 if PART_NAME != "dt-cone-gear-tl-round-arbor":
     raise AssertionError("PART_NAME and the registry row it reads disagree")
 PART_NUMBER = str(_ROW["number"])
-UNIT = drawing_unit("parts/dt-cone-gear-tl-round-arbor", _ROW)
+UNIT = "in"
 INCH = cone.MM_PER_IN
 if UNIT != "in":
     raise AssertionError("the round arbor prints in inch")

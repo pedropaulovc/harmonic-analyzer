@@ -23,10 +23,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-import _config
 import dt_cone_pivot_post_spec as post
 from _external_thread_limits import shank_float_max_mm
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -54,7 +52,7 @@ from _msc_40923906 import (
 
 SKU = "40923906"
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/dt-vn-post-mount-screw", _config.parts("dt-vn-post-mount-screw"))
+UNIT = "in"
 MM_PER_IN = 25.4
 
 
@@ -191,7 +189,7 @@ FRONT_VIEW_DIMENSIONS = {CUT_LENGTH_SKETCH: {CUT_LENGTH_DIMENSION}}
 # U27: check whether one fixed cut length can serve all in-band posts and
 # plates. Uses post sheet general grades (body height and 2-place counterbore
 # depth) and MHA-DT-20 1/4 flat-bar mill tolerance (U41).
-_POST_UNIT = drawing_unit("parts/dt-cone-pivot-post", _config.parts("dt-cone-pivot-post"))
+_POST_UNIT = post.UNIT
 _POST_HEIGHT_DEVIATIONS = printed_deviations(
     post.BLOCK_HEIGHT, post.DRAWING_PRECISION_BY_NAME["MainBodyHt"], unit=_POST_UNIT
 )

@@ -13,12 +13,10 @@ from __future__ import annotations
 
 import math
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 from _title_block_units import render_number
 
-UNIT = drawing_unit("parts/dt-crank-pin", _config.parts("dt-crank-pin"))
+UNIT = "in"
 
 MM_PER_IN = 25.4
 # McMaster-Carr 98390A254 (read live 2026-11-20): No. 3 taper pin, 0.219 in

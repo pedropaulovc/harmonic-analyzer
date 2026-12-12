@@ -19,10 +19,8 @@ from __future__ import annotations
 
 import math
 
-import _config
 import mg_output_fixture_geom as _geom
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from sh_vn_thumb_screw_spec import PITCH as SCREW_PITCH
 from sh_vn_thumb_screw_spec import SHANK_DIA as SCREW_DIA
 from sh_vn_thumb_screw_spec import SHANK_LEN as SCREW_SHANK_LEN
@@ -52,7 +50,7 @@ from mg_output_fixture_geom import (
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the places
 # and bands below are authored for it.
-UNIT = drawing_unit("parts/mg-output-fixture", _config.parts("mg-output-fixture"))
+UNIT = "in"
 
 # The thumb-screw receiver: the joint-retention audit and the sheet's hole
 # callout both read it here.

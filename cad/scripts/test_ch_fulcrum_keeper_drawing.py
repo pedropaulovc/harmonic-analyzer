@@ -115,8 +115,10 @@ def test_open_foot_step_eliminates_counterbore_and_rv04() -> None:
         assert not hasattr(spec, retired)
     assert spec.FOOT_TIP_WALL_MM / 25.4 == pytest.approx(0.1210, abs=5e-5)
     assert spec.FOOT_TIP_WALL_MM >= WALL_TARGET_MM
-    rows = _config.parts("ch-fulcrum-keeper")["machinist_exceptions"]
-    assert {row["id"] for row in rows} == {"RV-01", "RV-02", "RV-03"}
+    from machinist_exceptions import load_exceptions
+
+    rows = load_exceptions(_config.CONFIG_DIR, "ch-fulcrum-keeper", "part")
+    assert {row.id for row in rows} == {"RV-01", "RV-02", "RV-03"}
 
 
 def test_side_station_names_the_frame_tap_and_the_web_needs_xx() -> None:

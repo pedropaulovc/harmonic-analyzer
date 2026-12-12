@@ -18,9 +18,7 @@ from __future__ import annotations
 
 from math import sqrt
 
-import _config
 from _fit_shaft_h import SHAFT_H
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from _surface_finish import SurfaceFinishControl
 from ch_fulcrum_keeper_spec import (
@@ -45,7 +43,7 @@ from ch_vn_fulcrum_set_screw_spec import POINT_LENGTH as SET_SCREW_POINT_LENGTH
 MM_PER_IN = 25.4
 # #290: the sheet prints decimal inch (the row's ``drawing_unit``); lengths
 # stay millimetres, each the exact decimal of its printed inch value.
-UNIT = drawing_unit("parts/ch-fulcrum-shaft", _config.parts("ch-fulcrum-shaft"))
+UNIT = "in"
 
 SHAFT_DIA = 0.25 * MM_PER_IN
 # The bought 1/4 ground rod's catalogue band (stock 1018-ground-round-1-4:

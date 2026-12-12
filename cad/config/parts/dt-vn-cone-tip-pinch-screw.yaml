@@ -8,6 +8,7 @@ dt-vn-cone-tip-pinch-screw:
   # #4-40 pinch; rationale, not a sheet note.
   material: 18-8 stainless steel
   material_specification: 18-8 stainless steel, McMaster-Carr 91794A112 (#4-40 x 5/8 in)
+  material_title: 18-8 stainless steel
   finish: plain
   quantity: 1
   tolerance_class: machined_block

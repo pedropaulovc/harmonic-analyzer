@@ -71,8 +71,7 @@ from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_prec
 from _drawing_leader_notes import add_leader_note
 from _drawing_view_arrow import square_view_arrow
 from _drawing_leaders import dimension_segments, set_near_side_diameter
-from _drawing_notes import add_property_linked_note, property_link
-from _purchased_title_fit import _fit_title_note, source_property_expression
+from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sheets import create_blank_drawing_sheets
@@ -907,55 +906,6 @@ def _boss_face_location_check(adapter: Any, front: Any) -> Callable[[], None]:
 
     check_faces()
     return check_faces
-
-
-# The Material cell's linked note wraps at about 155 pt, and the two-material
-# value is about 202 pt at the template's height: its second row printed over
-# DRAWN PER ASME Y14.100 (machinist review r16). The supplier screws' title-cell
-# fitter lowers that one note's height until the whole value sits on one row of
-# its ruled cell, on each sheet; the registry value is unchanged. The wrap
-# stays put in sheet space while the text shrinks: farm run
-# 20261205T001122258Z-765b643e (drawing.purchased_title_fit.candidate) read the
-# value's first row 57.05 mm wide at 2.0 mm, "HT" alone on the second, the
-# wrap between 56.4 and 58.2 mm, so the whole 59.9 mm value needs 1.88 mm or
-# less. The floor is 1.8 mm, still above the title block's own tolerance text.
-MATERIAL_NOTE_FLOOR_M = 0.0018
-
-
-def _fit_material_notes(adapter: Any) -> Callable[[], None]:
-    """Fit each sheet's linked Material note on one row; return the recheck."""
-    draw = _early_bound(adapter.currentModel, "IModelDoc2")
-    drawing = _early_bound(draw, "IDrawingDoc")
-    material = property_link("Material")
-    checks = []
-    for sheet_name in SHEET_NAMES:
-        if drawing.ActivateSheet(sheet_name) is not True:
-            raise RuntimeError(f"material fit: cannot activate {sheet_name!r}")
-        rebuild_drawing(adapter, label=f"{sheet_name} title-block material fit")
-        sheet = _early_bound(drawing.GetCurrentSheet(), "ISheet")
-        sheet_view = _early_bound(drawing.GetFirstView(), "IView")
-        found = []
-        note = sheet_view.GetFirstNote2()
-        while note is not None:
-            note = _early_bound(note, "INote")
-            if source_property_expression(str(note.PropertyLinkedText)) == material:
-                found.append(note)
-            note = note.GetNext()
-        if len(found) != 1:
-            raise RuntimeError(f"material fit: {sheet_name!r} has {len(found)} Material notes")
-        check = _fit_title_note(
-            adapter, draw, sheet, found[0],
-            label=f"{PART_STEM} {sheet_name} Material", minimum=MATERIAL_NOTE_FLOOR_M,
-        )
-        checks.append((sheet_name, check))
-
-    def settled() -> None:
-        for sheet_name, check in checks:
-            if drawing.ActivateSheet(sheet_name) is not True:
-                raise RuntimeError(f"material fit: cannot activate {sheet_name!r}")
-            check()
-
-    return settled
 
 
 def _knife_detail(adapter: Any, back: Any) -> Any:
@@ -2906,9 +2856,6 @@ def build(adapter: Any) -> dict[str, str]:
     _receiver_axis_centerline(adapter, back)
     # Keep the removed-view identity below the actual end profile.
     add_property_linked_note(adapter, "Back View Note", *BACK_VIEW_NOTE_XY)
-    check_material = _fit_material_notes(adapter)
-    if not drawing.ActivateSheet(SHEET_NAMES[1]):
-        raise RuntimeError("failed to reactivate bracket receiver sheet")
     add_property_linked_note(adapter, "Manufacturing Notes", *NOTES_XY)
     # The existing sheet-2 pictorial now shows the continuous backing from
     # below, through the part's persisted and natively read-back octant view.
@@ -2949,7 +2896,7 @@ def build(adapter: Any) -> dict[str, str]:
         # Recheck after the final rebuild, before either drawing or PDF is saved.
         settled_checks=(
             check_thread_annotations, check_plate_thickness, check_dimension_ownership,
-            check_boss_faces, check_material,
+            check_boss_faces,
         ),
     )
 

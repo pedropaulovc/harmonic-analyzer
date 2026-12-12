@@ -192,10 +192,12 @@ def test_title_block_material_and_finish_come_from_the_registry_row() -> None:
     assert "polished bare" in finish and "oil or wax" in finish
     # Owner ruling 2026-11-17 (Pedro): the reach's .XX is the plumb station
     # of the counter spring, accepted against the over-specification finding.
-    (exception,) = row["machinist_exceptions"]
-    assert exception["kind"] == "accept"
-    assert "3.72" in exception["where"]
-    assert '"3.72 at .XX stays; it plumbs the vertical spring"' in exception["reason"]
+    from machinist_exceptions import load_exceptions
+
+    (exception,) = load_exceptions(_config.CONFIG_DIR, "sm-gooseneck", "part")
+    assert exception.kind == "accept"
+    assert "3.72" in exception.where
+    assert '"3.72 at .XX stays; it plumbs the vertical spring"' in exception.reason
 
 
 def test_shop_stock_row_covers_the_bent_tube_and_its_tail() -> None:

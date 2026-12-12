@@ -31,13 +31,10 @@ from __future__ import annotations
 
 import math
 
-import _config
 import sm_gooseneck_geom as geom
 import sm_gooseneck_spring_joint as joint
 import sm_gooseneck_arm_seat as seat
-from _package_units import drawing_unit
 from _printed_tolerance import printed_deviations
-from sm_vn_gooseneck_shoulder_screw_spec import MAJOR_DIA as SCREW_MAJOR_DIA
 
 # Frozen Numbers (cad/docs/subsystem-identities.md); the drawing test checks
 # each against its registry row.
@@ -50,18 +47,13 @@ if seat.SEAT_NUMBER != NUMBER:
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the joint
 # charges the geometry module's SHEET_UNIT, so the two must agree.
-UNIT = drawing_unit(
-    "parts/sm-gooseneck-end-plug", _config.parts("sm-gooseneck-end-plug")
-)
+UNIT = "in"
 if UNIT != geom.SHEET_UNIT:
     raise AssertionError("MHA-SM-05's registry unit is not its geometry's SHEET_UNIT")
 
-# The shoulder screw's engagement under rule 18's 1.5D stands only on owner
-# minor RV-01 (sm_gooseneck_spring_joint.owner_minor).
-if joint.ENGAGEMENT_MIN < joint.ENGAGEMENT_MIN_D * SCREW_MAJOR_DIA:
-    joint.owner_minor(
-        _config.parts("sm-gooseneck-end-plug"), "RV-01", "sm_gooseneck_end_plug"
-    )
+# The shoulder screw's engagement under rule 18's 1.5D is declared as owner
+# minor RV-01 in cad/config/exceptions/sm-gooseneck-end-plug.yaml and checked
+# by test_sm_gooseneck_spring_joint.py so no spec module reads exceptions.
 
 # Flush, no step: the head is the tube's own Ø (owner rulings 2026-10-27,
 # #1951), and the spigot stands clear inside the tube's bore.

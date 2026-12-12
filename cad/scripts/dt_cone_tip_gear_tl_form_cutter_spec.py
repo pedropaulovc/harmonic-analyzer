@@ -38,11 +38,10 @@ from functools import lru_cache
 import _config
 import dt_cone_gear_spec as family
 import dt_cone_tip_gear_spec as tip
-from _package_units import drawing_unit
 
 STEM = "dt-cone-tip-gear-tl-form-cutter"
 _ROW = _config.parts("dt-cone-tip-gear-tl-form-cutter")
-UNIT = drawing_unit("parts/dt-cone-tip-gear-tl-form-cutter", _ROW)
+UNIT = "in"
 NUMBER = str(_ROW["number"])
 QUANTITY = 1
 INCH = 25.4

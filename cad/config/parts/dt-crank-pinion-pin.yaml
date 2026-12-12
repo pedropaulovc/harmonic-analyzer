@@ -3,6 +3,7 @@ dt-crank-pinion-pin:
   number: MHA-DT-29
   material: AISI 1018 CF or drill rod, 1/8 in
   material_specification: AISI 1018 cold-finished steel rod or stock 1/8 in drill rod
+  material_title: AISI 1018 CF steel or 1/8 drill rod
   finish: bright, oiled
   quantity: 1
   tolerance_class: machined_block

@@ -23,10 +23,8 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _hole_spec import HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from sh_vn_thumb_screw_spec import COLLAR_DIA, SHANK_LEN, TIP_CHAMFER, TIP_FLAT_R
 from _printed_tolerance import (
     angular_band_deg,
@@ -46,7 +44,7 @@ from mg_rod_clamp_joint import (
 
 MM_PER_IN = 25.4
 # #290: the sheet prints decimal inch; every band below is its inch row.
-UNIT = drawing_unit("parts/mg-magnifying-clamp", _config.parts("mg-magnifying-clamp"))
+UNIT = "in"
 
 # --- stock: as-bought 1/2 in hex, all three opposed-flat pairs --------------
 HEX_AF = 0.5 * MM_PER_IN  # 1/2 across flats, a stock REF on the sheet

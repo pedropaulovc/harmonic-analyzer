@@ -51,7 +51,6 @@ import cone_tip_cluster
 import dt_cone_gear_spec as cone
 import dt_crank_drive_gear_spec as crank
 from _inch_wall_limits import WALL_FLOOR_MM
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 from _turned_corner_volume import (
     arc_fillet_volume_mm3,
@@ -64,7 +63,7 @@ _ROW = _config.parts("dt-cone-gear-tl-keyed-arbor")
 if PART_NAME != "dt-cone-gear-tl-keyed-arbor":
     raise AssertionError("PART_NAME and the registry row it reads disagree")
 PART_NUMBER = str(_ROW["number"])
-UNIT = drawing_unit("parts/dt-cone-gear-tl-keyed-arbor", _ROW)
+UNIT = "in"
 INCH = cone.MM_PER_IN
 if UNIT != "in":
     raise AssertionError("the keyed arbor prints in inch")

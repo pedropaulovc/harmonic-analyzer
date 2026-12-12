@@ -22,13 +22,11 @@ face at y = 0, the rounded lead end at y = LENGTH.
 
 from __future__ import annotations
 
-import _config
 from _mcmaster_98381a433 import (
     DIA_BAND_IN,  # noqa: F401 -- re-exported: catalogue diameter tolerance (in)
     DOWEL_SIZE,
     MM_PER_IN,  # noqa: F401 -- re-exported with the inch band
 )
-from _package_units import drawing_unit
 from _sprocket_seat_geometry import DRIVE_PIN_DIA, DRIVE_PIN_PROUD, PLATE, PLATE_BAND
 from _supplier_pin_data import SupplierPinReference
 
@@ -85,6 +83,7 @@ TIP_INSET_WORST = checked_tip_inset(max(PROUD_RANGE), THINNEST_PLATE)  # 0.185
 # The .0937 source nominal uses equivalent .0938/.0940 native limits
 # because exact 3/32 geometry must not be rounded to a print literal.
 # The catalogue-derived DIA_BAND_IN and all fit controls remain unchanged.
+SHEET_UNIT = "in"
 SUPPLIER_REFERENCE = SupplierPinReference(
     sku=SKU,
     units="in",
@@ -92,7 +91,5 @@ SUPPLIER_REFERENCE = SupplierPinReference(
     length_mm=LENGTH,
     diameter_precision=4,
     length_precision=3,
-    sheet_unit=drawing_unit(
-        "parts/sh-vn-sprocket-drive-pin", _config.parts("sh-vn-sprocket-drive-pin")
-    ),
+    sheet_unit=SHEET_UNIT,
 )

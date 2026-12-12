@@ -9,6 +9,7 @@ dt-cone-gear-tl-arbor-key:
   number: MHA-DT-03-TL-06
   material: CARBON STEEL KEY STOCK
   material_specification: "1/16 in square undersized carbon-steel machine key stock, height and width -.002/+.000 (e.g. the MHA-DT-VN-71 bar's offcut, McMaster-Carr 98830A511)"
+  material_title: Carbon steel key stock, 1/16 in sq
   finish: as supplied
   quantity: 1
   tolerance_class: machined_block

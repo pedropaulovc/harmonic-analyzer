@@ -108,8 +108,9 @@ def test_model_owns_places_and_bands() -> None:
     assert spec.SHOULDER_LENGTH_TOL == pytest.approx(printed_band_mm(3, unit=spec.UNIT))
     for gone in ("SHOULDER_DIA_BAND", "HANDLE_STACK_NOMINAL", "SHOULDER_LENGTH_CALLOUT"):
         assert not hasattr(spec, gone), gone
-    row = _config.parts("dt-crank-handle-pivot-screw")
-    assert "machinist_exceptions" not in row
+    from machinist_exceptions import load_exceptions
+
+    assert load_exceptions(_config.CONFIG_DIR, "dt-crank-handle-pivot-screw", "part") == ()
 
 
 def test_policy_sheet_carries_no_gdt_or_render_time_precision() -> None:

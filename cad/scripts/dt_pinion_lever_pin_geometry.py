@@ -8,13 +8,11 @@ both parts; the pin slips into them and its peened heads retain it (#1064).
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from dt_pinion_lever_geometry import HUB_OD
 from dt_pinion_lever_geometry import UNIT as LEVER_UNIT
 
-UNIT = drawing_unit("parts/dt-pinion-lever-pin", _config.parts("dt-pinion-lever-pin"))
+UNIT = "in"
 # 1/16 in drill rod as supplied (vendor size), in the hub's match-drilled hole
 # (dt_pinion_lever_geometry.PIN_HOLE_DIA).
 PIN_DIA = 25.4 / 16.0

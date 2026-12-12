@@ -46,11 +46,9 @@ from __future__ import annotations
 import math
 import textwrap
 
-import _config
 import pd_rack_pinion_spec as DISC
 from _fit_ream_h7 import REAM_H7
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -118,9 +116,7 @@ from pd_transgear_thumbnut_spec import REAR_THREAD_LOSS as NUT_REAR_THREAD_LOSS
 from pd_transgear_thumbnut_spec import TAP_MINOR_2B_MIN as NUT_MINOR_MIN
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit(
-    "parts/pd-transgear-drive-collar", _config.parts("pd-transgear-drive-collar")
-)
+UNIT = "in"
 
 # The policy's wall floor for a named shortfall (the target's floor).
 WALL_FLOOR = WALL_FLOOR_MM

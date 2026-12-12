@@ -12,10 +12,8 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _hole_spec import HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -25,7 +23,7 @@ from _printed_tolerance import (
 
 # #290: the sheet prints decimal inch; every nominal below is the exact
 # millimetre decimal of its printed inch value.
-UNIT = drawing_unit("parts/pd-guide-lock", _config.parts("pd-guide-lock"))
+UNIT = "in"
 
 # Nominal geometry (book ch. 22, pp. 54-55; see build_pd_guide_lock.py for the
 # bottom-station height derivation). Drives the part's named equation globals

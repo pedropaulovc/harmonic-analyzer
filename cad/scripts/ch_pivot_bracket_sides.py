@@ -28,10 +28,8 @@ from __future__ import annotations
 
 import math
 
-import _config
 import ch_pivot_bracket_spec as _bracket
 from _hole_spec import THREAD_MAJOR_MM
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from fr_rocker_arm_support_spec import SUPPORT_HALF_MACHINE_Z, SUPPORT_WORLD_Z
 from rocker_bank_layout import PIVOT_BRACKET_Z, STACK_MID_Z
@@ -48,9 +46,7 @@ OUTBOARD_SIGN = {
 # The support (MHA-FR-05) prints on its own sheet: its length's .XX band and
 # its rule-17 wall target are its unit's (rocker_bracket_seat_layout reads
 # both from here).
-SUPPORT_UNIT = drawing_unit(
-    "parts/fr-rocker-arm-support", _config.parts("fr-rocker-arm-support")
-)
+SUPPORT_UNIT = "in"
 SUPPORT_LENGTH_BAND = printed_band_mm(2, unit=SUPPORT_UNIT)
 SUPPORT_WALL_TARGET = 2.0
 SUPPORT_LENGTH = 2.0 * SUPPORT_HALF_MACHINE_Z

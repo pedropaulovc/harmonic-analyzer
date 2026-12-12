@@ -22,10 +22,9 @@ from __future__ import annotations
 import _config
 import _mcmaster_98830a511 as _catalogue
 import cone_land_key
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 
-UNIT = drawing_unit("parts/dt-vn-cone-shaft-key", _config.parts("dt-vn-cone-shaft-key"))
+UNIT = "in"
 SKU = _catalogue.PART_NO
 
 # The section is the stock's as supplied: cone_land_key's key is the

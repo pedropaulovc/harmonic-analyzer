@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _column_clamp_interface import BAR_DEPTH
 from _fit_deviations import deviations
 import mg_wheel_axle_spacer_spec as _spacer
@@ -30,13 +29,12 @@ import mg_vn_wheel_axle_back_washer_spec as _back
 import mg_vn_wheel_axle_front_washer_spec as _front
 import mg_vn_wheel_axle_nut_spec as _nut
 from mg_wheel_endshake import ENDSHAKE_MIN
-from _package_units import drawing_unit
 from _printed_tolerance import printed_deviations
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
 MM_PER_IN = 25.4
 # #290: the axle's sheet prints decimal inch.
-UNIT = drawing_unit("parts/mg-wheel-axle", _config.parts("mg-wheel-axle"))
+UNIT = "in"
 
 # 3/16 drill rod as supplied: its Ø prints as the stock's REF fraction; the
 # supplier's +/-.0002 governs it and sizes the fits (mg_wheel_group).

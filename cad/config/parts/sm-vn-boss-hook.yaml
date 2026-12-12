@@ -6,6 +6,7 @@ sm-vn-boss-hook:
   supplier_skus: [9490T1]
   material: Plain Carbon Steel
   material_specification: Zinc-plated steel, McMaster-Carr 9490T1
+  material_title: Zinc-plated steel
   finish: SUPPLIED ZINC PLATING; OIL BARE CUT END
   installation_notes: |-
     INSTALLATION - COUNTER LOWER ANCHOR

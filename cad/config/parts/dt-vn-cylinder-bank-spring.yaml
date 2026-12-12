@@ -6,6 +6,7 @@ dt-vn-cylinder-bank-spring:
   supplier_skus: [9714K392]
   material: Plain Carbon Steel
   material_specification: "Steel wave disc spring, 0.385 ID x 0.5 OD; McMaster-Carr 9714K392"
+  material_title: Spring steel (wave disc spring)
   finish: plain; no coating
   quantity: 1
   tolerance_class: machined_block

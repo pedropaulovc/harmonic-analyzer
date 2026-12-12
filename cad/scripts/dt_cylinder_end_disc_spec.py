@@ -11,14 +11,12 @@ a north disc.
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 from dt_cylinder_end_disc_clearance import clearance_budget
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the bands
 # and places below are authored for it.
-UNIT = drawing_unit("parts/dt-cylinder-end-disc", _config.parts("dt-cylinder-end-disc"))
+UNIT = "in"
 
 WASHER_OD = 55.118  # 2.17
 # .XX, not .X: the drive and ring-capture budgets read the OD's band.

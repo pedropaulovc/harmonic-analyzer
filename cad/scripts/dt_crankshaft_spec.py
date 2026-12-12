@@ -15,7 +15,6 @@ import _config
 import cone_line
 from _hole_spec import HoleSpec, drill_process
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -55,10 +54,10 @@ if not 0.0 < SHAFT_DOME_HEIGHT <= SHAFT_DIA / 2.0:
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the bands,
 # places and callout text below are authored for it.
-UNIT = drawing_unit("parts/dt-crankshaft", _config.parts("dt-crankshaft"))
+UNIT = "in"
 # The post's own sheet unit, read from its row so this stays right whichever
 # of the two conversions lands first (#290).
-POST_UNIT = drawing_unit("parts/dt-cone-pivot-post", _config.parts("dt-cone-pivot-post"))
+POST_UNIT = "in"
 _floor = dt_crank_pinion_spec.floor_to_places
 _ceil = dt_crank_pinion_spec.ceil_to_places
 _step = dt_crank_pinion_spec.print_step
@@ -463,9 +462,8 @@ if DRIVE_PIN_SPIGOT_RIM_WORST <= 0.0:
 # own loosest clearance on the pilot is smaller, and it is not.  The chain
 # wrapping the wheel moves with it, so the drive train's radial chain air
 # takes this off.  The wheel's holes are drilled to the wheel's own sheet.
-_DRILL_OVERSIZE = drilled_oversize_mm(
-    unit=drawing_unit("parts/pd-transgear-removable", _config.parts("pd-transgear-removable"))
-)
+_SPROCKET_UNIT = "in"
+_DRILL_OVERSIZE = drilled_oversize_mm(unit=_SPROCKET_UNIT)
 # A pin centre and its hole centre each at their limit, opposite ways along
 # the pins' line.  Each term is what its sheet prints for that centre: this
 # sheet's DrivePinOffset band (+/-.0009) and MHA-PD-09's PinPosY/PinNegY

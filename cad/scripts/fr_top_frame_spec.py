@@ -64,11 +64,9 @@ from __future__ import annotations
 
 from math import radians, sqrt, tan
 
-import _config
 import sm_vn_knife_hanger_stud_spec as HANGER_SCREW
 import sm_vn_knife_hanger_washer_spec as HANGER_WASHER
 import sm_vn_knife_mount_dowel_spec as KNIFE_DOWEL
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -107,7 +105,7 @@ from fr_frame_cross_screw import far_wall_start_max_mm
 from frame_column_stations import COLUMN_X
 from sm_gooseneck_geom import TUBE_DIA_MAX, TUBE_DIA_MIN
 
-UNIT = drawing_unit("parts/fr-top-frame", _config.parts("fr-top-frame"))
+UNIT = "in"
 IN = 25.4
 
 # --- Machined-surface geometry ------------------------------------------------

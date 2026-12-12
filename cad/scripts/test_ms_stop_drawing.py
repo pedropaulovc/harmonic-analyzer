@@ -135,8 +135,10 @@ def test_every_worst_case_wall_meets_the_inch_rule_17_target() -> None:
     )
     assert min(walls) == pytest.approx(WALL_TARGET_MM)  # the roof, exactly .080
     assert all(wall >= WALL_TARGET_MM - 1e-9 for wall in walls)
+    from machinist_exceptions import load_exceptions
+
     for stem in ("ms-stop-block", "ms-stop-plate"):
-        assert "machinist_exceptions" not in _config.parts(stem)
+        assert load_exceptions(_config.CONFIG_DIR, stem, "part") == ()
     assert "RoofThickness" not in block_drawing.DIMENSION_CALLOUTS
     for name in ("ROOF_WALL_CALLOUT", "PLATE_TAP_WEB_LINES", "PLATE_CLEARANCE_WEB_LINE"):
         assert not hasattr(spec, name)

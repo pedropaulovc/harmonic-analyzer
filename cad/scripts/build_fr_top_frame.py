@@ -96,13 +96,11 @@ from __future__ import annotations
 import math
 import sys
 
-import _config
 from _appearance import CASTING_GREEN, apply_color, apply_material
 from _check import check
 from _com import _early_bound
 from _document_units import apply_package_model_units
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _dimensions import drive_dimension, name_dimensions, set_global
 from _offset_extrude import (
     assert_undrafted,
@@ -293,6 +291,7 @@ from ch_fulcrum_keeper_spec import (
     KEEPER_TAP_SPEC,
     KEEPER_WIDTH,
     KEEPER_Z_OFF,
+    UNIT as _KEEPER_UNIT,
 )
 from ch_keeper_fitup import FACE_DEVIATIONS_MM as KEEPER_FACE_DEVIATIONS_MM
 
@@ -1326,7 +1325,6 @@ KEEPER_FOOT_BOSS_MARGINS = (
 # transfer through the feet. Foot-tip stack: printed inner-face station + DRO
 # band + keeper overall length + step station (rear also charges socket pitch);
 # keeper numbers use MHA-CH-07's unit.
-_KEEPER_UNIT = drawing_unit("parts/ch-fulcrum-keeper", _config.parts("ch-fulcrum-keeper"))
 
 
 def _keeper_printed(value: float, places: int, sign: float = 0.0) -> float:

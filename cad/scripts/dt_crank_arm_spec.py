@@ -18,12 +18,10 @@ from __future__ import annotations
 
 import math
 
-import _config
 import _mcmaster_3603t354 as jack_chain
 import dt_crank_hub_geometry
 from _hole_spec import THREAD_MAJOR_MM, HoleSpec
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import edge_break_chamfer_mm, printed_deviations
 from _surface_finish import SurfaceFinishControl
 from dt_crank_handle_pivot_screw_spec import THREAD_SIZE as PIVOT_SCREW_THREAD_SIZE
@@ -41,7 +39,7 @@ from dt_crank_hub_geometry import (
 
 # Issue #290: decimal-inch sheet (``drawing_unit: in``). Lengths stay in mm,
 # with each arm-owned nominal matching its exact printed inch decimal.
-UNIT = drawing_unit("parts/dt-crank-arm", _config.parts("dt-crank-arm"))
+UNIT = "in"
 if UNIT != dt_crank_hub_geometry.UNIT:
     raise AssertionError("the matched arm and hub print in different units")
 EDGE_BREAK_MAX_MM = edge_break_chamfer_mm(unit=UNIT)

@@ -20,18 +20,14 @@ PURE DATA, no SolidWorks/COM imports.
 
 from __future__ import annotations
 
-import _config
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     drilled_undersize_mm,
     printed_band_mm,
 )
 
-UNIT = drawing_unit(
-    "parts/dt-crank-handle-ferrule", _config.parts("dt-crank-handle-ferrule")
-)
+UNIT = "in"
 
 # The owned 1/2 in C36000 round (shop-equipment stock c360-round-1-2), its
 # OD left as supplied: the ring's look only, no running or seating face.

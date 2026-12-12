@@ -20,10 +20,8 @@ from __future__ import annotations
 
 import math
 
-import _config
 import _transgear_arm_plate_locating_interface as INTERFACE
 from _mcmaster_98381a216 import DIA_BAND_IN, DOWEL_SIZE, MM_PER_IN
-from _package_units import drawing_unit
 from _sprocket_seat_geometry import DRIVE_PIN_LENGTH_GRADE
 from _supplier_pin_data import SupplierPinReference
 
@@ -77,6 +75,7 @@ def nominal_material_properties() -> dict[str, object]:
 # McMaster family table, read 2026-11-23 (cad/references/mcmaster/README.md).
 # Exact 1/8 x 5/16 geometry, printed as untoleranced supplier REF (#2147);
 # the catalogue's +.0001/+.0003 band stays in DIA_LIMITS for the fits.
+SHEET_UNIT = "in"
 SUPPLIER_REFERENCE = SupplierPinReference(
     sku=SKU,
     units="in",
@@ -84,8 +83,5 @@ SUPPLIER_REFERENCE = SupplierPinReference(
     length_mm=LENGTH,
     diameter_precision=4,
     length_precision=4,
-    sheet_unit=drawing_unit(
-        "parts/pd-vn-transgear-arm-plate-locating-pin",
-        _config.parts("pd-vn-transgear-arm-plate-locating-pin"),
-    ),
+    sheet_unit=SHEET_UNIT,
 )

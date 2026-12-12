@@ -6,6 +6,7 @@ sh-vn-arbor-set-screw:
   supplier_skus: [91375A106]
   material: Alloy Steel
   material_specification: "Alloy steel, black oxide, Rockwell C45; McMaster-Carr 91375A106"
+  material_title: Alloy steel, black oxide, HRC 45
   finish: black oxide
   quantity: 5
   default_configuration: Default

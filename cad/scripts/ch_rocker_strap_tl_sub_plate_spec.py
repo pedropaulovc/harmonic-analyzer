@@ -26,7 +26,6 @@ import math
 
 import _config
 from _hole_spec import TAP_DRILL_MM, THREAD_MAJOR_MM, HoleSpec
-from _package_units import drawing_unit
 from _printed_tolerance import (
     edge_break_chamfer_mm,
     edge_break_radius_mm,
@@ -39,7 +38,7 @@ _ROW = _config.parts("ch-rocker-strap-tl-sub-plate")
 if PART_NAME != "ch-rocker-strap-tl-sub-plate":
     raise AssertionError("PART_NAME and the registry row it reads disagree")
 PART_NUMBER = str(_ROW["number"])
-UNIT = drawing_unit("parts/ch-rocker-strap-tl-sub-plate", _ROW)
+UNIT = "in"
 INCH = 25.4
 # The title block's general bands this sheet prints under (inch: .X, .XX, .XXX).
 X1 = printed_band_mm(1, unit=UNIT)

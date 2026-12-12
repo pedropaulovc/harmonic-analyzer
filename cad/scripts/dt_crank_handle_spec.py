@@ -47,9 +47,7 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -58,7 +56,7 @@ from _printed_tolerance import (
 from _title_block_units import render_number
 from dt_crank_handle_ferrule_spec import LENGTH as RING_LENGTH
 
-UNIT = drawing_unit("parts/dt-crank-handle", _config.parts("dt-crank-handle"))
+UNIT = "in"
 MM_PER_IN = 25.4
 
 

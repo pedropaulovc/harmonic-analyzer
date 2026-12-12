@@ -32,12 +32,10 @@ configuration carries the catalogue 5/64 x 5/16 outline the drawing prints.
 
 from __future__ import annotations
 
-import _config
 from _mcmaster_90145a299 import DIA_BAND_IN, DOWEL_SIZE, LENGTH_GRADE_IN, MM_PER_IN, SKU
-from _package_units import drawing_unit
 
 PART_STEM = "sh-vn-pivot-pin"
-UNIT = drawing_unit(f"parts/{PART_STEM}", _config.parts("sh-vn-pivot-pin"))
+UNIT = "in"
 
 ROD_PIN_CONFIGURATION = "RodPin"
 BAR_PIN_CONFIGURATION = "BarPin"

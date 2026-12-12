@@ -18,11 +18,9 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _external_thread_limits import shank_float_max_mm
 from _fit_deviations import deviations
 from _hole_spec import CLEARANCE_MM, THREAD_MAJOR_MM, HoleSpec
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -34,7 +32,7 @@ from sh_vn_brass_fillister_screw_spec import HEAD_DIA as FILLISTER_HEAD_DIA
 from sh_vn_brass_fillister_screw_spec import HEAD_H as FILLISTER_HEAD_H
 from sh_vn_brass_fillister_screw_spec import THREAD as FILLISTER_THREAD
 
-UNIT = drawing_unit("parts/pd-platen", _config.parts("pd-platen"))
+UNIT = "in"
 
 PLATE_WIDTH = 269.64  # ch30-p002 Pose Studio: 300 * 0.8988 (user fit); prints 10.62
 PLATE_HEIGHT = PLATE_WIDTH / 2.0  # user-confirmed front-face H:W = 1:2; prints 5.31

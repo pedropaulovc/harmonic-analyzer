@@ -6,6 +6,7 @@ pd-vn-transgear-arm-plate-locating-pin:
   supplier_skus: [98381A216]
   material: Alloy Steel
   material_specification: "Alloy steel dowel pin, 1/8 x 5/16, Round x Chamfer ends; McMaster-Carr 98381A216"
+  material_title: Alloy steel dowel pin
   finish: plain; no coating
   # https://www.mcmaster.com/products/dowel-pins/system-of-measurement~inch/diameter~1-8/length~5-16/
   # Family table read live 2026-11-23 (product page needs login): 1/8 dia,

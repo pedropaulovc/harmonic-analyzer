@@ -31,17 +31,13 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _hole_spec import THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import angular_band_deg, printed_deviations
 
 # #290: the sheet prints decimal inch; every turned size below is the exact
 # millimetre value of its printed .XX inch size.
-UNIT = drawing_unit(
-    "parts/pd-transgear-thumbnut", _config.parts("pd-transgear-thumbnut")
-)
+UNIT = "in"
 MM_PER_IN = 25.4
 
 # --- Turned outline (owner ruling 2026-11-29, #3902) ---------------------------

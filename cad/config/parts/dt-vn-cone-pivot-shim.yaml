@@ -6,6 +6,7 @@ dt-vn-cone-pivot-shim:
   supplier_skus: ["25100"]
   material: Plain Carbon Steel
   material_specification: "Low-carbon full-hard cold-rolled steel; 1/4 ID x 3/8 OD arbor shims, 19 thicknesses .001-.125 in; Precision Brand 25100"
+  material_title: Low-carbon full-hard CR steel
   finish: as supplied
   quantity: 1
   tolerance_class: machined_block

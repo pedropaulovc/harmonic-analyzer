@@ -20,11 +20,9 @@ from __future__ import annotations
 
 import math
 
-import _config
 import sm_summing_lever_interface as _iface
 from _hole_spec import THREAD_MAJOR_MM
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     inside_corner_radius_mm,
     printed_band_mm,
@@ -36,7 +34,7 @@ from _gtol_planar import PlanarFace
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
 MM_PER_IN = _iface.MM_PER_IN
-UNIT = drawing_unit("parts/sm-summing-lever", _config.parts("sm-summing-lever"))
+UNIT = "in"
 
 # Nominal geometry (mm); plate/web centring per owner issue #2129.
 # Shared interface constants live in sm_summing_lever_interface (#4042);

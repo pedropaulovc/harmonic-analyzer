@@ -5,7 +5,11 @@ from typing import Any, Callable
 
 import pytest
 
-from _assembly import _discard_copy_source, _save_new_assembly_as_copy
+from _assembly import (
+    ASSEMBLY_TITLE_MATERIAL,
+    _discard_copy_source,
+    _save_new_assembly_as_copy,
+)
 from _assembly_contract import assembly_contract
 
 
@@ -149,13 +153,14 @@ def test_new_assembly_save_is_silent_copy_without_references(tmp_path: Path) -> 
     # The PART cell prints the slug, not "<name> assembly".
     assert adapter.currentModel.summary[0] == "fr-frame"
     assert adapter.currentModel.props["Number"] == assembly_contract("fr-frame").number
+    assert adapter.currentModel.props["Material Title"] == ASSEMBLY_TITLE_MATERIAL
     assert adapter.currentModel.events == [
         ("mark", name, True) for name in adapter.currentModel.configurations
     ] + [("save_copy", 0, 11)]
     assert adapter.currentModel.ConfigurationManager.ActiveConfiguration.Name == "Default"
 
 
-@pytest.mark.parametrize("stale_field", ["Title", "Number", "Revision"])
+@pytest.mark.parametrize("stale_field", ["Title", "Number", "Revision", "Material Title"])
 def test_in_place_save_restamps_stale_metadata_and_forces_the_save(
     tmp_path: Path, monkeypatch, stale_field, saved_native_bytes
 ) -> None:
@@ -171,6 +176,7 @@ def test_in_place_save_restamps_stale_metadata_and_forces_the_save(
     model = adapter.currentModel
     model.props["Revision"] = "DEV"
     model.props["Number"] = assembly_contract("fr-frame").number
+    model.props["Material Title"] = ASSEMBLY_TITLE_MATERIAL
     model.summary[0] = "fr-frame"
     if stale_field == "Title":
         model.summary[0] = "old title"
@@ -197,6 +203,7 @@ def test_in_place_save_restamps_stale_metadata_and_forces_the_save(
     assert model.summary[0] == "fr-frame"
     assert model.props["Number"] == assembly_contract("fr-frame").number
     assert model.props["Revision"] == "DEV"
+    assert model.props["Material Title"] == ASSEMBLY_TITLE_MATERIAL
 
 
 def test_in_place_save_leaves_current_identity_and_title_untouched(
@@ -212,6 +219,7 @@ def test_in_place_save_leaves_current_identity_and_title_untouched(
     model = adapter.currentModel
     model.props["Revision"] = "DEV"
     model.props["Number"] = assembly_contract("fr-frame").number
+    model.props["Material Title"] = ASSEMBLY_TITLE_MATERIAL
     model.summary[0] = "fr-frame"
     model.Save3 = lambda *_args: pytest.fail("clean complete assembly was saved")
 

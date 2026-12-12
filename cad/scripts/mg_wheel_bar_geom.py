@@ -10,13 +10,11 @@ it imports geometry from, so the drawing contract must NOT live here.
 
 from __future__ import annotations
 
-import _config
 from _column_clamp_interface import BAR_FRONT_DEPTH
 from _cone_axis_constants import FRAME_FRONT_COLUMN_Z
 from frame_column_stations import COLUMN_X
 from _hole_spec import HoleSpec, THREAD_MAJOR_MM, blind_cut_dia_mm
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm, printed_deviations
 
 IN = 25.4
@@ -24,7 +22,7 @@ IN = 25.4
 # #290: the bar's sheet prints decimal inch. The stations and the section's
 # top other subsystems read keep their millimetre nominals and print rounded
 # (mg_wheel_bar_spec judges every wall at those printed limits).
-UNIT = drawing_unit("parts/mg-wheel-bar", _config.parts("mg-wheel-bar"))
+UNIT = "in"
 
 # --- bar section + length (DIMENSIONS.md ch21; M6.8 ch30 8-view pass) ----------
 # The top face stands BAR_TOP_ABOVE_ROW over the bore row: the pen-hanger

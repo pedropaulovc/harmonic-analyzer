@@ -117,6 +117,7 @@ from dt_cone_gear_spec import (
     floor_limits_mm,
     gap_floor_deviations_mm,
     keyed,
+    material_title,
     outside_dia_mm,
     tooth_thickness_mm,
 )
@@ -1535,6 +1536,12 @@ def build(adapter: Any) -> dict[str, str]:
         expected_sheet_names=SHEET_NAMES,
         sheet_layouts={name: SPEC.layout for name in SHEET_NAMES},
         sheet_scales=SHEET_SCALES,
+        # Each sheet's MATERIAL is its configuration's alloy (C67500 for the
+        # tip gears T012-T024, C36000 for T030-T120; build_dt_cone_gear stamps
+        # Material Title per configuration).
+        expected_materials={
+            f"T{teeth:03d}": material_title(teeth) for teeth in CONFIGURATION_TEETH
+        },
         settled_checks=(lambda: _assert_settled_callouts(adapter, sheet_callouts),),
         checkpoint=_check_exported_pdf,
     )

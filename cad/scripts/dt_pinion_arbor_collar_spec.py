@@ -16,8 +16,6 @@ from __future__ import annotations
 import math
 from itertools import product
 
-import _config
-from _package_units import drawing_unit
 from _inch_wall_limits import WALL_TARGET_MM
 from _printed_tolerance import (
     drilled_oversize_mm,
@@ -59,9 +57,7 @@ PIN_LEN_TOL = _pin.PIN_LEN_BAND
 ARBOR_NUMBER = "MHA-DT-22"
 STRAP_NUMBER = "MHA-DT-14"
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit(
-    "parts/dt-pinion-arbor-collar", _config.parts("dt-pinion-arbor-collar")
-)
+UNIT = "in"
 # Drilled 5/16 slide fit over the 5/16 arbor (-.0004/-.0038 in, lands
 # -.0004/-.0012 in).
 # The title block's DRILLED HOLES row (+.004/0) governs it and is NOT printed

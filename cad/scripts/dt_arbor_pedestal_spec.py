@@ -7,9 +7,7 @@ SLDDRW recipes from one source (see build_dt_arbor_pedestal.py for the geometry)
 from __future__ import annotations
 from math import sqrt
 
-import _config
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _hole_spec import HoleSpec, THREAD_MAJOR_MM, blind_cut_dia_mm
 from _printed_tolerance import printed_band_mm
 from _gtol_planar import PlanarFace
@@ -21,7 +19,7 @@ from _cone_axis_constants import CONE_AXIS_HEIGHT_MM, PLATFORM_THICKNESS_MM
 MM_PER_IN = 25.4
 # #290: the registry row's drawing_unit (in) is this sheet's unit.  Every
 # printed nominal below is the exact millimetre value of its inch print.
-UNIT = drawing_unit("parts/dt-arbor-pedestal", _config.parts("dt-arbor-pedestal"))
+UNIT = "in"
 
 # Black japanned gray-iron bearing post that clamps one end of the
 # stationary cylinder arbor: a low rectangular foot flange, a tapered strap

@@ -44,15 +44,13 @@ from __future__ import annotations
 
 import math
 
-import _config
 import _sprocket_seat_geometry as seat
 import _sprocket_wheel_hole_band as wheel_holes
-from _package_units import drawing_unit
 
 # #290: the sheet prints decimal inch.  Its interface (plate, bore, pin holes
 # and their circle) stays ``_sprocket_seat_geometry``'s, shared with the DT
 # crank seat; the wheel prints it with the places and bands below.
-UNIT = drawing_unit("parts/pd-transgear-removable", _config.parts("pd-transgear-removable"))
+UNIT = "in"
 
 MM_PER_IN = 25.4
 

@@ -1,14 +1,13 @@
 """Manufacturing controls for the modified McMaster 9490T1 anchor."""
 
 import _config
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm, printed_deviations
 from stock_anchor_geom import ANCHOR_9490T1, trim
 from sm_summing_lever_interface import ANCHOR_H
 from _supplier_screw_reference_names import FEATURE_BY_PLANE
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/sm-vn-boss-hook", _config.parts("sm-vn-boss-hook"))
+UNIT = "in"
 
 # The anchor threads straight into the lever's boss with no jam nut (#2326).
 # Its eye stands EYE_STANDOFF_MM of bare thread above the boss top face: the

@@ -18,9 +18,7 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _inch_wall_limits import WALL_FLOOR_MM
-from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm
 from ch_rocker_arm_spec import (
     HUB_DIA,
@@ -36,7 +34,7 @@ STRAP_NUMBER = "MHA-CH-13"
 ROCKER_NUMBER = "MHA-CH-06"
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/ch-rocker-hub", _config.parts("ch-rocker-hub"))
+UNIT = "in"
 
 # The land: the finished hub O.D., bonded in the strap's reamed hole.
 LAND_DIA = HUB_DIA

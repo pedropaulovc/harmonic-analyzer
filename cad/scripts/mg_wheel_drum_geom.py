@@ -14,10 +14,8 @@ Part frame: drum axis local Z, mid-plane symmetric about the Front plane.
 
 from __future__ import annotations
 
-import _config
 from _mcmaster_9666k142 import DIA as _WIRE_DIA
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -25,7 +23,7 @@ from _printed_tolerance import (
 )
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/mg-wheel-drum", _config.parts("mg-wheel-drum"))
+UNIT = "in"
 
 # The lever wire the drum carries: the fitted 9666K142 wire itself
 # (sh_vn_music_wire_lever_geom), no wider lane.

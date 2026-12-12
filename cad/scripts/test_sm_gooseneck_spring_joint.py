@@ -15,7 +15,6 @@ inch (#290): every term is charged at the limits it prints.
 from __future__ import annotations
 
 import math
-import runpy
 from pathlib import Path
 
 import pytest
@@ -186,43 +185,17 @@ def _declared(package: str):
     }
 
 
-def test_engagement_minor_is_declared_and_required(monkeypatch) -> None:
+def test_engagement_minor_is_declared_and_required() -> None:
     # Owner rulings 2026-11-08 (Pedro), #2315: the tap moved to the end plug,
     # so its shortfall is the plug's RV-01, and the bent tube carries
     # no engagement exception. The tube's own RV-01 (2026-11-17, #3010) accepts
     # the 3.72 reach at .XX and is not a `minor`.
+    # Checked here rather than at spec import time so no build closure reads
+    # cad/config/exceptions/ (#3663).
+    assert joint.ENGAGEMENT_MIN < joint.ENGAGEMENT_MIN_D * screw.MAJOR_DIA
     declared = _declared("sm_gooseneck_end_plug")
     assert declared == {"RV-01": "minor"}
     assert "minor" not in _declared("sm_gooseneck").values()
-    joint.owner_minor(
-        _config.parts("sm-gooseneck-end-plug"), "RV-01", "sm_gooseneck_end_plug"
-    )
-    real = _config.parts
-
-    def without(accept: bool):
-        def parts(stem=None):
-            row = real(stem)
-            if stem != "sm-gooseneck-end-plug":
-                return row
-            entries = [dict(entry) for entry in row["machinist_exceptions"]]
-            if accept:
-                for entry in entries:
-                    entry["kind"] = "accept"
-            else:
-                entries = [entry for entry in entries if entry["id"] != "RV-01"]
-            return {**row, "machinist_exceptions": entries}
-
-        return parts
-
-    missing = "sm_gooseneck_end_plug: no owner minor RV-01"
-    for accept in (False, True):
-        with pytest.raises(AssertionError, match=missing):
-            joint.owner_minor(
-                without(accept)("sm-gooseneck-end-plug"), "RV-01", "sm_gooseneck_end_plug"
-            )
-    monkeypatch.setattr(_config, "parts", without(False))
-    with pytest.raises(AssertionError, match=missing):
-        runpy.run_path(plug_spec.__file__)
 
 
 def test_bond_holds_the_screw_removal_torque() -> None:
@@ -256,21 +229,13 @@ def test_bond_holds_the_screw_removal_torque() -> None:
 
 
 def test_registry_reads_stay_scoped() -> None:
-    # The joint and the vendor spec read no registry row, so the channel
-    # seats importing the joint through settled_spring_seats never re-key on
-    # a part's row; the end plug spec reads its own row only, and the tube's
-    # spec reads no tap or screw row.
-    for module in (joint, screw):
+    # The joint, vendor spec, and end-plug spec read no registry row at import
+    # time (#2701), so importers of geometry constants never re-key on a part's
+    # row; the tube's spec reads no tap, screw, or end-plug row.
+    for module in (joint, screw, plug_spec):
         tokens = config_files_of(Path(module.__file__))
         assert "**" not in tokens
         assert not {token for token in tokens if token.startswith("parts/")}
-    tokens = config_files_of(Path(plug_spec.__file__))
-    assert "**" not in tokens
-    # Its own row (and the registry's shared defaults, merged into every row).
-    assert {token for token in tokens if token.startswith("parts/")} == {
-        "parts/_defaults.yaml",
-        "parts/sm-gooseneck-end-plug.yaml",
-    }
     tokens = config_files_of(Path(gooseneck_spec.__file__))
     assert "parts/sm-vn-gooseneck-shoulder-screw.yaml" not in tokens
     assert "parts/sm-gooseneck-end-plug.yaml" not in tokens

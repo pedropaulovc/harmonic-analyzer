@@ -28,15 +28,13 @@ and as-supplied sizes are the vendor's, unchanged.
 
 import math
 
-import _config
 import sm_summing_lever_interface as sm_summing_lever_spec
 from _hole_spec import blind_cut_dia_mm
-from _package_units import drawing_unit
 from _printed_tolerance import angular_band_deg, printed_band_mm
 from stock_anchor_geom import ANCHOR_9489T111, trim
 from _supplier_screw_reference_names import FEATURE_BY_PLANE
 
-UNIT = drawing_unit("parts/ch-vn-spring-hook", _config.parts("ch-vn-spring-hook"))
+UNIT = "in"
 
 _PITCH = ANCHOR_9489T111.thread_pitch_mm
 

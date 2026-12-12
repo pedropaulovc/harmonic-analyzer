@@ -30,15 +30,13 @@ from __future__ import annotations
 
 import math
 
-import _config
 import pd_transgear_arm_geometry as ARM
 from _gtol_cylinder import CylinderFace
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
-UNIT = drawing_unit("parts/pd-transgear-pin", _config.parts("pd-transgear-pin"))
+UNIT = "in"
 
 
 def inch_text(value_mm: float, places: int) -> str:

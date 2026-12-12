@@ -6,6 +6,7 @@ pd-vn-transgear-arm-plate-screw:
   supplier_skus: [91790A199]
   material: 18-8 stainless steel
   material_specification: "18-8 stainless steel, slotted standard oval head, nominal 82°, #8-32 UNC Class 2A right-hand fully threaded, 1 in stock; McMaster-Carr 91790A199"
+  material_title: 18-8 stainless steel
   finish: "as supplied"
   quantity: 2
   tolerance_class: machined_block

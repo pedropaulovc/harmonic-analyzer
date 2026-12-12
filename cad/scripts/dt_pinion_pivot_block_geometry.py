@@ -8,17 +8,13 @@ assembly or the harmonic base (the pinion_cam_geometry precedent).
 
 from __future__ import annotations
 
-import _config
 from _hole_spec import HoleSpec, blind_cut_dia_mm
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 from _cone_axis_constants import AXIS_RAISE_MM
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the drive
 # train, the rig layout and the base read its printed rows through it.
-UNIT = drawing_unit(
-    "parts/dt-pinion-pivot-block", _config.parts("dt-pinion-pivot-block")
-)
+UNIT = "in"
 
 # --- Nominal geometry (cad/DIMENSIONS.md "Chapter 25").
 # These drive the part's named equation globals AND the drawing's coordinate

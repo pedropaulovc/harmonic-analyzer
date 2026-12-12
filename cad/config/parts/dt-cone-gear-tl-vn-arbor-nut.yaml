@@ -8,6 +8,7 @@ dt-cone-gear-tl-vn-arbor-nut:
   supplier_skus: ["95462A505"]
   material: Plain Carbon Steel
   material_specification: "Medium-strength zinc-plated steel hex nut, SAE grade 5, ASME B18.2.2, 1/4-28 class 2B, 7/16 AF x 7/32; McMaster-Carr 95462A505"
+  material_title: Zinc-plated steel, SAE Gr 5, B18.2.2
   finish: zinc plated
   # https://www.mcmaster.com/95462A505/ read live 2026-11-12: $8.00 per pack of 100.
   quantity: 1

@@ -31,14 +31,10 @@ from __future__ import annotations
 
 import math
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm
 
 # The hub sheet prints the bolt circle; the disc reads the same unit.
-UNIT = drawing_unit(
-    "parts/pd-transgear-disc-hub", _config.parts("pd-transgear-disc-hub")
-)
+UNIT = "in"
 
 
 SCREW_THREAD = "#0-80"

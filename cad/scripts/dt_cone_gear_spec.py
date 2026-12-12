@@ -27,7 +27,6 @@ import _config
 import cone_land_key
 import cone_tip_cluster
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from cone_pitch import SEAT_PITCH
 from cone_shaft_land_bands import GEAR_SEAT_BAND, SECTION_CONE_GEAR_TEETH
 from gear_seat_fit import seat_bore_band
@@ -44,7 +43,7 @@ MM_PER_IN = 25.4
 
 # #290: the family sheet's unit (its registry row's drawing_unit); every
 # printed limit below is authored for, and judged on, its decimal-inch grid.
-UNIT = drawing_unit("parts/dt-cone-gear", _config.parts("dt-cone-gear"))
+UNIT = "in"
 
 
 def inch_grid_mm(value_mm: float, places: int, rounding: Any = round) -> float:
@@ -72,6 +71,8 @@ def inch_text(value_mm: float, places: int) -> str:
 _MFG = _config.parts("dt-cone-gear")
 BODY_MATERIAL_SPEC = str(_MFG["material_specification"])
 TIP_MATERIAL_SPEC = str(_MFG["material_tip_specification"])
+BODY_MATERIAL_TITLE = str(_MFG.get("material_title") or BODY_MATERIAL_SPEC)
+TIP_MATERIAL_TITLE = str(_MFG.get("material_tip_title") or TIP_MATERIAL_SPEC)
 
 TEETH = int(_config.machine("gear_train", "fundamental_cone_teeth"))
 # Every cone on the line, T006 included: its tooth form and its mesh.
@@ -450,9 +451,15 @@ def bore_dia_band(teeth: int) -> tuple[float, float]:
 
 
 def material_specification(teeth: int) -> str:
-    """Return the configuration-owned alloy printed in that sheet's title block."""
+    """Return the configuration-owned alloy specification."""
     _require_member(teeth)
     return TIP_MATERIAL_SPEC if teeth <= 24 else BODY_MATERIAL_SPEC
+
+
+def material_title(teeth: int) -> str:
+    """Return the configuration-owned short alloy printed in that sheet's title block."""
+    _require_member(teeth)
+    return TIP_MATERIAL_TITLE if teeth <= 24 else BODY_MATERIAL_TITLE
 
 
 # The bore webs under rule 17's .080 target (rule 17 on an inch sheet,

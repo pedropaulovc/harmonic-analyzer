@@ -33,7 +33,6 @@ from __future__ import annotations
 
 import math
 
-import _config
 import pd_rack_pinion_spec
 import pd_transgear_pin_spec
 from _fit_deviations import deviations
@@ -41,7 +40,6 @@ from _gear_fit_limits import gear_tip_band_mm
 from _gear_quality import toothspace_runout_tir_mm
 from _gtol_cylinder import CylinderFace
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from pd_rack_pinion_spec import inch_ceil_mm, inch_floor_mm, inch_text
@@ -54,9 +52,7 @@ from stock_form_cutter import (
 
 MM_PER_IN = 25.4
 
-UNIT = drawing_unit(
-    "parts/pd-transgear-feed-pinion", _config.parts("pd-transgear-feed-pinion")
-)
+UNIT = "in"
 
 # Hard-coded part numbers keep registry part rows out of importers' rebuild
 # inputs (dt_crank_pinion_spec precedent); verified offline by

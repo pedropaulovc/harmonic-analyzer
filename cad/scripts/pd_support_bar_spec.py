@@ -29,14 +29,12 @@ and print rounded at .XXX; every band below is judged at the printed limits.
 
 from __future__ import annotations
 
-import _config
 from _hole_spec import TAP_DRILL_MM, THREAD_MAJOR_MM, HoleSpec
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm, printed_deviations
 from _column_clamp_interface import BAR_DEPTH
 
-UNIT = drawing_unit("parts/pd-support-bar", _config.parts("pd-support-bar"))
+UNIT = "in"
 # The height prints .XX and the thickness .XXX (owner ruling 2026-11-20,
 # #2421 option B; pd-support-bar.yaml RV-02).
 BAR_HEIGHT_PLACES = 2

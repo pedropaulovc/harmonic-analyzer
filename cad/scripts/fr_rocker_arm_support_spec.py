@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-import _config
 from _hole_spec import FRACTIONAL_DRILL_MM, HoleSpec
 from _cone_axis_constants import ROCKER_SUPPORT_Z
-from _package_units import drawing_unit
 
 # The sheet prints decimal inch (issue #290, ``drawing_unit: in``).
-UNIT = drawing_unit(
-    "parts/fr-rocker-arm-support", _config.parts("fr-rocker-arm-support")
-)
+UNIT = "in"
 
 
 # The casting's section lives in fr_rocker_arm_support_section_spec. The foot

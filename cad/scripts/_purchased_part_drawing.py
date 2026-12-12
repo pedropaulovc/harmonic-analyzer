@@ -78,7 +78,6 @@ def build_purchased_part_drawing(
             properties=properties,
             finish=properties["Finish"],
             item=item,
-            material_property="Material Specification",
             notes=properties["Manufacturing Notes"],
             cut_to_suit=cut_to_suit,
             supplier_dimensions=supplier_dimensions,

@@ -101,6 +101,7 @@ from dt_cone_gear_spec import (
     keyed,
     keyway_top_offset_mm,
     material_specification,
+    material_title,
     stock_form_profile,
     tooth_features,
 )
@@ -1094,6 +1095,7 @@ def build(adapter) -> dict[str, str]:
                 "Gear Data": gear_data(teeth),
                 "Manufacturing Notes": drawing_notes(teeth),
                 "Material Specification": material_specification(teeth),
+                "Material Title": material_title(teeth),
             },
         )
     _display_model_annotations(adapter, True)

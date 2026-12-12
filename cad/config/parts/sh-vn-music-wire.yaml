@@ -6,6 +6,7 @@ sh-vn-music-wire:
   supplier_skus: [9666K142]
   material: ASTM A228 music wire
   material_specification: "ASTM A228 music wire, 0.008 in; McMaster-Carr 9666K142"
+  material_title: ASTM A228 music wire, 0.008 in
   finish: phosphate coated, as supplied
   # https://www.mcmaster.com/9666K142/ read live 2026-11-13: 0.008 in
   # -0.001/+0.001, ASTM A228, phosphate coated, 261,000 psi, 1,450 ft in a

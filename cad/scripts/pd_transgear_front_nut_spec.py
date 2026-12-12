@@ -49,7 +49,6 @@ import transgear_cluster_fit as FIT
 from _gtol_planar import PlanarFace
 from _hole_spec import THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_FLOOR_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -58,9 +57,7 @@ from _printed_tolerance import (
 )
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
-UNIT = drawing_unit(
-    "parts/pd-transgear-front-nut", _config.parts("pd-transgear-front-nut")
-)
+UNIT = "in"
 NUMBER = _config.parts("pd-transgear-front-nut")["number"]
 SET_SCREW_NUMBER = _config.parts("pd-vn-transgear-hub-set-screw")["number"]
 MM_PER_IN = 25.4

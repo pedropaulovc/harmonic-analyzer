@@ -25,11 +25,9 @@ from __future__ import annotations
 
 import math
 
-import _config
 import _mcmaster_90325a174 as SCREW
 from _gtol_planar import PlanarFace
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -40,9 +38,7 @@ from _printed_tolerance import (
 )
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
-UNIT = drawing_unit(
-    "parts/pd-transgear-pivot-spacer", _config.parts("pd-transgear-pivot-spacer")
-)
+UNIT = "in"
 
 # Ø.44 at .XX (owner ruling 2026-10-27 on #1380, option D: no stack reads the
 # O.D.'s band), so the outside profile takes a loose title-block row

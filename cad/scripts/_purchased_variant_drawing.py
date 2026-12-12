@@ -24,6 +24,7 @@ import _config
 import _telemetry
 from _drawing_common import (
     DrawingOutputs,
+    bind_title_material,
     finalize_drawing,
     new_project_drawing,
     read_required_properties,
@@ -34,6 +35,7 @@ from _drawing_types import DRAWING_TEMPLATES, DrawingSpec
 from _drawing_sheet_region import sheet_drawable_region
 from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_view_display import set_hidden_lines_removed
+from _part_properties import material_title_for_row
 from _purchased_fastener_drawing import (
     _CAPTION_BELOW,
     _CAPTION_TO_CELL,
@@ -380,9 +382,15 @@ def _draw_purchased_variants(
     total = sum(int(quantities[name]) for name in configurations)
     names = (*_PROPERTIES, "Material Specification", "Finish")
     properties = read_required_properties(model, names, required=names)
+    material_title = material_title_for_row(row)
+    if not material_title or not material_title.strip():
+        raise RuntimeError(
+            f"{spec.artifact_stem}: registered purchased material_title is empty"
+        )
     expected = {
         "Number": str(row["number"]),
         "Title": spec.artifact_stem,
+        "Material Title": material_title,
         "Stock Name": str(row["stock_name"]),
         "Supplier": str(row["supplier"]),
         "Supplier SKUs": ", ".join(row["supplier_skus"]),
@@ -407,13 +415,7 @@ def _draw_purchased_variants(
         )
         if not _early_bound(draw, "IDrawingDoc").ActivateSheet(reference_sheet_name):
             raise RuntimeError("failed to restore purchased-reference sheet")
-    title_notes = _purchased_title_block(
-        adapter,
-        draw,
-        material=properties["Material Specification"],
-        finish=properties["Finish"],
-        material_property="Material Specification",
-    )
+    title_notes = _purchased_title_block(adapter, draw, finish=properties["Finish"])
     title = (
         f"{row['title']} — Configured Purchased Part Reference"
         f"{f' and {additional_sheets_title}' if append_sheets is not None else ''}"
@@ -569,6 +571,14 @@ def _draw_purchased_variants(
     sheet.CustomPropertyView = first_view_name
     title_check = None
     if title_fit:
+        # Bind Material Title before fitting so the fitter measures the exact
+        # property finalize_drawing owns; finalize_drawing accepts it idempotently.
+        sheet_name = reference_sheet_name or str(
+            adapter._get_attr_or_call(sheet, "GetName")
+        )
+        bind_title_material(
+            draw, sheet_name=sheet_name, material=properties["Material Title"]
+        )
         # The title links resolve, and their extents are measurable, after rebuild.
         rebuild_drawing(adapter, label=f"{spec.artifact_stem} title-block fit")
         title_check = fit_purchased_title_block(adapter, spec=spec)

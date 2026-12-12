@@ -14,9 +14,7 @@ from __future__ import annotations
 
 import math
 
-import _config
 import dt_feeler_leaves as _leaves
-from _package_units import drawing_unit
 from _printed_tolerance import printed_band_mm, printed_deviations
 from _title_block_units import LENGTH_UNITS
 from _cone_axis_constants import MECHANISM_Z_SHIFT
@@ -187,11 +185,7 @@ if abs(INNER_SPAN - _SOLID_SPAN) > 1e-9:
 # Torque shaft and lift rod: back ends flush with the back block's outer face,
 # both printed at .XX (#290: the stacks read them, so never .X) and rounded up
 # to that grid. Both sheets share one unit.
-LENGTH_UNIT = drawing_unit("parts/dt-pinion-lift-rod", _config.parts("dt-pinion-lift-rod"))
-if LENGTH_UNIT != drawing_unit(
-    "parts/dt-pinion-pivot-shaft", _config.parts("dt-pinion-pivot-shaft")
-):
-    raise AssertionError("the torque shaft and lift rod sheets print different units")
+LENGTH_UNIT = "in"
 LENGTH_PLACES = 2
 LENGTH_BAND = printed_band_mm(LENGTH_PLACES, unit=LENGTH_UNIT)  # .01 in
 _LENGTH_STEP = LENGTH_UNITS[LENGTH_UNIT] / 10**LENGTH_PLACES

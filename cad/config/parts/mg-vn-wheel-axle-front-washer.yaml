@@ -6,6 +6,7 @@ mg-vn-wheel-axle-front-washer:
   supplier_skus: [92916A250]
   material: Brass
   material_specification: "Brass washer, #4, 0.120 ID x 0.281 OD; McMaster-Carr 92916A250"
+  material_title: Brass
   finish: plain; no coating
   quantity: 1
   tolerance_class: machined_block

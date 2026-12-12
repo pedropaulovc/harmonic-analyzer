@@ -13,14 +13,9 @@ dt-cone-gear-tl-round-arbor:
   number: MHA-DT-03-TL-07
   material: LOW-CARBON STEEL, E.G. 12L14 CF
   material_specification: low-carbon cold-finished steel round, 5/8 in, ASTM A108 (12L14 or 1018)
+  material_title: 12L14 or 1018 CF steel, ASTM A108
   finish: as machined
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
   process: "turn from 5/8 in round in one chucking: the grip, the neck to the shoulder, the seat, pilot and thread relief, the shoulder's relief groove and the seat's end root with the sharp-nose tool; single-point or die the #8-32 thread; part off and face the grip end; no centre holes; break edges, not the groove's or the seat end's roots"
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "accept"
-      where: "sheet 1, note 1, SEAT: CLEARANCE .0000-.0013"
-      finding: "a four-place matched clearance where the clean inch form .000-.002 would serve (rules 3 and 4)"
-      reason: "delegated ruling 2026-11-25 (Main), no precedent; owner review #2144 (D34): main's .0000-.0013 kept, because a stack may not tighten a fit without the owner; the upper limit is the converted 0.033 mm the gears' runout budget was built on; the clean inch form (.000-.002, with its runout/contact-ratio consequences) is owner question #3587."

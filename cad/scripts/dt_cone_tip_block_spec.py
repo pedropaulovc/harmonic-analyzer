@@ -18,7 +18,6 @@ from _fit_deviations import deviations
 from _gtol_planar import PlanarFace
 from _hole_spec import THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _surface_finish import SEAT_UM, SurfaceFinishControl
 from _title_block_units import LENGTH_UNITS, render_number
 from _cone_axis_constants import CONE_AXIS_HEIGHT_MM, PLATFORM_THICKNESS_MM
@@ -26,7 +25,7 @@ from cone_stack_end_play import SHAFT_END_PLAY
 from cone_stations import PIVOT_STATION, T006_NORTH_FACE
 
 # The sheet unit the registry row declares; every band below is read for it.
-UNIT = drawing_unit("parts/dt-cone-tip-block", _config.parts("dt-cone-tip-block"))
+UNIT = "in"
 
 
 # Small black-steel clamp block on the swing platform carrying the axial

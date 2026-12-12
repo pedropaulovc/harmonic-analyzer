@@ -30,7 +30,6 @@ import pd_transgear_pin_spec as PIN
 from _gtol_planar import PlanarFace
 from _hole_spec import HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     drilled_undersize_mm,
@@ -38,9 +37,7 @@ from _printed_tolerance import (
 )
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
-UNIT = drawing_unit(
-    "parts/pd-transgear-thrust-washer", _config.parts("pd-transgear-thrust-washer")
-)
+UNIT = "in"
 NUMBER = _config.parts("pd-transgear-thrust-washer")["number"]
 SLEEVE_NUMBER = _config.parts("pd-transgear-feed-pinion")["number"]
 NUT_NUMBER = _config.parts("pd-transgear-front-nut")["number"]

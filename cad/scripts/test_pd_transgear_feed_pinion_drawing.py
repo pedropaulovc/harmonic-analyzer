@@ -512,10 +512,12 @@ def test_walls_meet_the_target_worst_case() -> None:
     # the full form."): the boss wall at the nose between the two .010 breaks.
     boss_wall = dict((name, worst) for name, _nominal, worst in spec.WALLS)["boss"]
     assert boss_wall - 2 * 0.010 * 25.4 == pytest.approx(0.0730 * 25.4)
+    from machinist_exceptions import load_exceptions
+
     reason = next(
-        entry["reason"]
-        for entry in _config.parts("pd-transgear-feed-pinion")["machinist_exceptions"]
-        if entry["id"] == "RV-04"
+        entry.reason
+        for entry in load_exceptions(_config.CONFIG_DIR, "pd-transgear-feed-pinion", "part")
+        if entry.id == "RV-04"
     )
     assert "the worst wall is .0730" in reason
     assert "1. D-FLAT WALL TO BORE .072 MIN." in spec.DRAWING_NOTES.splitlines()
@@ -579,22 +581,24 @@ def test_the_nose_ligament_is_a_filed_exception_no_station_can_clear() -> None:
     assert _rv08_id == "RV-08"
     assert nose < spec.WALL_FLOOR
     assert hub_root + nose < hub_accepted + spec.WALL_FLOOR
+    from machinist_exceptions import load_exceptions
+
     entry = next(
         entry
-        for entry in _config.parts("pd-transgear-feed-pinion")["machinist_exceptions"]
-        if entry["id"] == "RV-08"
+        for entry in load_exceptions(_config.CONFIG_DIR, "pd-transgear-feed-pinion", "part")
+        if entry.id == "RV-08"
     )
-    assert entry["kind"] == "minor"
-    assert drawing.OIL_HOLE_NOTE.split("\n")[1] in entry["where"]
-    assert f"{nose / 25.4:.4f}".lstrip("0") in entry["finding"]
+    assert entry.kind == "minor"
+    assert drawing.OIL_HOLE_NOTE.split("\n")[1] in entry.where
+    assert f"{nose / 25.4:.4f}".lstrip("0") in entry.finding
     for cite in ("Delegated ruling 2026-11-30 (Main", "RV-10", "#2144"):
-        assert cite in entry["reason"]
+        assert cite in entry.reason
     hub_entry = next(
         entry
-        for entry in _config.parts("pd-transgear-disc-hub")["machinist_exceptions"]
-        if entry["id"] == "RV-10"
+        for entry in load_exceptions(_config.CONFIG_DIR, "pd-transgear-disc-hub", "part")
+        if entry.id == "RV-10"
     )
-    assert hub_entry["kind"] == "minor"
+    assert hub_entry.kind == "minor"
     assert hub.OWNER_ACCEPTED_SHORTFALLS["#57 oil hole to the MHA-PD-10 nose"][0] == "RV-10"
 
 

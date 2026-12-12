@@ -14,14 +14,13 @@ import dt_cylinder_gear_spec as drum
 
 from _fit_deviations import deviations
 from _gear_fit_limits import gear_tip_band_mm
-from _package_units import drawing_unit
 from _printed_tolerance import printed_deviations
 from stock_form_cutter import TOOTH_FORM_NOTE, CutterTemplate, StockFormProfile
 
 
 MM_PER_IN = 25.4
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/dt-alignment-pinion", _config.parts("dt-alignment-pinion"))
+UNIT = "in"
 
 TEETH = int(_config.machine("alignment_pinion", "teeth"))
 DIAMETRAL_PITCH = float(_config.machine("gear_train", "diametral_pitch"))

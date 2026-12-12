@@ -7,8 +7,6 @@ cross-hole, and arbor are one integral MHA-DT-22 part.
 
 from __future__ import annotations
 
-import _config
-from _package_units import drawing_unit
 from dt_pinion_handle_geometry import (
     ROD_DIA as ROD_DIA,
     ROD_DOWN as ROD_DOWN,
@@ -17,7 +15,7 @@ from dt_pinion_handle_geometry import (
 )
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
-UNIT = drawing_unit("parts/dt-pinion-handle", _config.parts("dt-pinion-handle"))
+UNIT = "in"
 
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "RodProfile": {"RodDia"},

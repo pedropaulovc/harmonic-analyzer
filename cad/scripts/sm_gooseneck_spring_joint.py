@@ -125,27 +125,6 @@ if BOND_TORQUE_CAPACITY < BOND_TORQUE_MARGIN_MIN * SCREW_REMOVAL_TORQUE:
     raise AssertionError("the end plug's LOCTITE 638 bond does not hold the screw's removal torque")
 
 
-def owner_minor(row: dict, exception_id: str, part: str) -> None:
-    """Refuse a shortfall the owner has not declared as a ``minor``.
-
-    ``row`` is the part's registry row, read by the part's own spec through a
-    literal ``_config.parts(<dashed-name>)``: this module reads no registry
-    row, so the channel-seat consumers of settled_spring_seats do not re-key
-    on the part's row (codjiflo P3 on #1997).  The review itself validates
-    every declaration's form (machinist_exceptions.load_exceptions).
-    """
-    declared = row.get("machinist_exceptions") or ()
-    if not any(
-        isinstance(entry, dict)
-        and entry.get("id") == exception_id
-        and entry.get("kind") == "minor"
-        for entry in declared
-    ):
-        raise AssertionError(
-            f"{part}: no owner minor {exception_id} declares this shortfall"
-        )
-
-
 # --- The free eye on the shoulder ---------------------------------------------
 # Owner ruling 2026-11-08 (Pedro), #2144 item 11.4, supersedes #1951's clamped
 # eye: the loop is no longer clamped (the clamp preload, coil-bound gap and

@@ -31,14 +31,3 @@ pd-transgear-arm-plate:
     SET THE SPECIFIED CRITICAL S-K POSE BEFORE MATCH-REAMING.
     TWO MHA-PD-VN-64 DOWELS LOCATE; SCREWS CLAMP ONLY.
     DO NOT LOCATE BY COUNTERSINK CENTERING OR SCREW-HOLE FLOAT.
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "accept"
-      where: "the two locator holes' and the two screw holes' position frames (A|B|C)"
-      finding: "position controls over-specified (rule 5)"
-      reason: "required by the whole-stack stock-form gate including the rigid two-hole registration yaw; stock dowels in reamed holes locate, the screws clamp (owner-accepted). Owner ruling 2026-11-20 (#1571): \"Follow recommendations unless noted otherwise\": the recommended option 1, the location names every printed frame."
-    - id: "RV-02"
-      kind: "accept"
-      where: "the Ø.4385 REAM THRU press hole for bush MHA-PD-28 (datum B)"
-      finding: "reamed press hole where a bonded slip fit in a drilled hole would hold (rules 4, 23)"
-      reason: "Owner ruling 2026-11-20 (Pedro), #2425, recorded there as: \"Flat .197 plate with the pressed flanged bush; hub-as-shoulder, Ø.4375 FN2 press with the bore reamed after pressing, and the .008 ±.002 end float set at fit-up are accepted.\" The one difference from that ruling is the hole's size, Ø.4385 for Ø.4375: the 7/16 over reamer of the over/under set (owner 2026-11-24 on the Shars set: \"Yes, order Shars on or after 26 November.\"), a standard size under rule 4 (a 64th size, or .001 over or under it). By rule 4, form 2 the hole prints that size with no band and MHA-PD-28, made in this shop, is turned to it: the same press with the bore reamed after pressing, at #2425's FN2 interference, .0005-.0016 over the hole as measured (pd_transgear_knob_bush_geometry.PRESS_INTERFERENCE). A LOCTITE-bonded slip fit in its place would reverse #2425 and is put to the owner as an open question, not decided here."

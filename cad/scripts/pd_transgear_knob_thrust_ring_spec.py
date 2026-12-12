@@ -22,7 +22,6 @@ from __future__ import annotations
 import _config
 from _gtol_planar import PlanarFace
 from _inch_wall_limits import WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -34,9 +33,7 @@ from pd_cluster_stack_band import FIT_LENGTH_BAND_IN, STACK_NAME
 
 # #290: the sheet prints decimal inch; nominals are the exact millimetres of
 # their printed inch values.
-UNIT = drawing_unit(
-    "parts/pd-transgear-knob-thrust-ring", _config.parts("pd-transgear-knob-thrust-ring")
-)
+UNIT = "in"
 
 OD = BUSH.HUB_DIA  # .52
 # .257, a letter F drill (#290 fit F9): the .249 journal forced it up from

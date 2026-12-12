@@ -6,6 +6,7 @@ dt-vn-pinion-cam-set-screw:
   supplier_skus: [94355A085]
   material: AISI 304
   material_specification: "18-8 stainless steel, Rockwell B80; #2-56 UNC-3A x 3/16 hex socket flat point, ASME B18.3; McMaster-Carr 94355A085"
+  material_title: 18-8 stainless steel, ASME B18.3
   finish: as supplied
   quantity: 2
   tolerance_class: machined_block

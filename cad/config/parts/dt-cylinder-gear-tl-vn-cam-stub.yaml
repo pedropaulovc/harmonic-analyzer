@@ -9,6 +9,7 @@ dt-cylinder-gear-tl-vn-cam-stub:
   supplier_skus: ["97175A344"]
   material: Alloy Steel
   material_specification: "High-strength 4140 alloy steel pull-out dowel, 3/8 x 3/4, tapped 10-32, Rockwell C47 min, ASME B18.8.2; McMaster-Carr 97175A344"
+  material_title: 4140 alloy steel, ASME B18.8.2
   finish: plain; no coating
   quantity: 1
   tolerance_class: machined_block

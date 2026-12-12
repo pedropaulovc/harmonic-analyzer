@@ -18,6 +18,7 @@ fr-harmonic-base:
   # weldment sheet carry the welding.
   material: LOW-CARBON STEEL, E.G. 1018 CF
   material_specification: AISI 1018 cold-finished steel bar and plate, welded with ER70S-6 filler
+  material_title: AISI 1018 CF steel, ER70S-6 welded
   # One RAL on the three frame sheets, RAL 6005: owner ruling 2026-11-20
   # (Pedro), #2394: "RAL 6005 on the base, top frame and rocker support;
   # deck and column clamps plain black enamel."
@@ -26,24 +27,3 @@ fr-harmonic-base:
   tolerance_class: machined_block
   drawing_unit: in
   process: "welded 1018 fabrication: seven pieces cut from cold-finished bar and plate and milled before welding (the end bars with their socket bosses, lugs and pocket, the ribs half-lapped), welded per the sheet 6 symbols, roughed on every machined face leaving .02 and unclamped to let it move, then finished: the underside faced to the 1.49 pocket depth off the deck plate, the green land and deck to height, the pad and flange outlines, the four sockets and every seat"
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "accept"
-      where: "the 4X nameplate tap callout TRANSFER FROM MHA-FR-04 AT ASSEMBLY; on the four #4-40 MHA-FR-04 seats, which print no station"
-      finding: "fit-up at assembly (rule 19)"
-      reason: "the #4 close holes in MHA-FR-04 float only .008 diametral over the #4-40 major, against about .042 demanded by the plate's .XX hole stations and a .XXX tap station here (2 x sqrt 2 x (.010 + .005)); the four taps are spotted and tapped through the actual plate's holes at assembly, so that stack never forms (owner-accepted)"
-    - id: "RV-02"
-      kind: "accept"
-      where: "MHA-FR-01 fr-harmonic-base, sheet 2 HOLES-SOCKETS, generated native hole-table SIZE cells only"
-      finding: "the native hole-table SIZE rows repeat default thread class 2B from the title block (rule 2)"
-      reason: "Owner explicitly accepted this presentation-only departure on 2026-10-20 to preserve the generated hole-table SIZE text without editing it; under SOLIDWORKS 2027 SP0 the SIZE column is a written copy of that text with only its decimal places restored (delegated ruling 2026-12-06, #4163, owner review on #2144), so the 2B token prints as generated. All physical Hole Wizard threads remain class 2B. The five separate native tap callouts must still omit the duplicate class token. This accepts no other repeated specification, callout, package, geometry, tolerance, engagement or clearance departure."
-    - id: "RV-03"
-      kind: "accept"
-      where: "MHA-FR-01 fr-harmonic-base, sheet 2 HOLES-SOCKETS, generated native hole-table SIZE cells of A1-A4 only: the socket depth .880"
-      finding: "the socket depth prints three places with no stated function (rule 3)"
-      reason: "the native hole table has a single SIZE precision for all its rows, and the B1 and C1 tap drills (.089, .201) need three places to print their model sizes, so it forces .880 into the A1-A4 cells. The depth's function needs only .XX: the tube bottoms in the socket, but nothing reads that seat, since the top frame is set by gauge from the base underside, the tube is match-cut to the actual stack, and both cross holes are transfer-drilled. Main accepted this on 2026-11-01; it accepts no other three-place size, location or callout depth (owner-accepted)"
-    - id: "RV-04"
-      kind: "accept"
-      where: "MHA-FR-01 fr-harmonic-base, sheet 2 HOLES-SOCKETS, generated native hole-table NOTE cells of C1, C3 and C5 only: the mate over Y LOC <MOD-PM>.01"
-      finding: "a location band printed in a note cell rather than on the dimension, with no model-owned band (rules 3 and 7)"
-      reason: "Owner ruling (Pedro) 2026-12-09: \"C1, C3 and C5 hold ±.01 in Y from the rear face; the second clamping's pick-up can't hold tighter, and the lock stud and hold-downs still clear.\" The native hole table prints one location precision for all its rows (the .XXX of C2, C4, B1 and the X LOC), so the ±.01 is written in each of the three rows' own NOTE cell under the mate that holds it (test-fr-harmonic-base-drawing C-03, C-04). It accepts no other note-cell band, and no tighter one"

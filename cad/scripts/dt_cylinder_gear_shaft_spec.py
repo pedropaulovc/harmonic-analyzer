@@ -2,10 +2,8 @@ r"""Pure-data dimensional contract shared by the cylinder-gear arbor and drawing
 
 from __future__ import annotations
 
-import _config
 from _fit_shaft_h import SHAFT_H
 from _gtol_cylinder import CylinderFace
-from _package_units import drawing_unit
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
 
@@ -13,9 +11,7 @@ MM_PER_IN = 25.4
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the band,
 # places and roughness below are authored for it.
-UNIT = drawing_unit(
-    "parts/dt-cylinder-gear-shaft", _config.parts("dt-cylinder-gear-shaft")
-)
+UNIT = "in"
 
 SHAFT_DIA = 0.375 * MM_PER_IN  # ch13: = cam bore (legacy parameters.kcl)
 SHAFT_RADIUS = SHAFT_DIA / 2.0

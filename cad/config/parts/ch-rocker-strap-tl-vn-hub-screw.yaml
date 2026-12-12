@@ -11,6 +11,7 @@ ch-rocker-strap-tl-vn-hub-screw:
   supplier_skus: ["91255A267"]
   material: Alloy Steel
   material_specification: "Black-oxide alloy steel button head hex drive screw, ASME B18.3, ASTM F835, #10-32 UNF-3A x 5/8, head .361 dia x .101, 1/8 hex; McMaster-Carr 91255A267"
+  material_title: Alloy steel, ASME B18.3 / ASTM F835
   finish: black oxide
   # https://www.mcmaster.com/91255A267/ read live 2026-11-23: $13.21 per pack of 50.
   quantity: 1

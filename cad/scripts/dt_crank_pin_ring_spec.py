@@ -27,13 +27,11 @@ from __future__ import annotations
 
 import math
 
-import _config
-from _package_units import drawing_unit
 from _printed_tolerance import printed_deviations
 from dt_crank_pin_spec import BIG_END_DIA, BIG_END_DIA_BAND, PIN_LENGTH, RING_HOLE_DIA
 from dt_crank_pin_spec import RING_HOLE_X, RING_HOLE_X_BAND, SMALL_END_DIA
 
-UNIT = drawing_unit("parts/dt-crank-pin-ring", _config.parts("dt-crank-pin-ring"))
+UNIT = "in"
 
 WIRE_DIA = 1.016  # .040 brass wire (photo-scaled, low); thin enough for the #45 hole
 # Ø.43 inside diameter on the printed grid (Ø.47 on the wire centreline): its

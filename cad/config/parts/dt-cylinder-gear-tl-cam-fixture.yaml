@@ -7,6 +7,7 @@ dt-cylinder-gear-tl-cam-fixture:
   number: MHA-DT-12-TL-01
   material: LOW-CARBON STEEL, E.G. 1018 CF
   material_specification: low-carbon cold-finished steel round, 4 in, ASTM A108 (1018)
+  material_title: AISI 1018 CF steel round, ASTM A108
   finish: as machined
   quantity: 1
   tolerance_class: machined_block

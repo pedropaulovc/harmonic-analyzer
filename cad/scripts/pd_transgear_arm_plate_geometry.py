@@ -32,12 +32,10 @@ from __future__ import annotations
 
 import math
 
-import _config
 import pd_transgear_arm_geometry as ARM
 import pd_transgear_knob_bush_geometry as BUSH
 import _transgear_arm_plate_locating_interface as LOCATING_PIN
 from _gear_quality import reducer_k_setting_diameter_mm
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -45,7 +43,7 @@ from _printed_tolerance import (
     printed_deviations,
 )
 
-UNIT = drawing_unit("parts/pd-transgear-arm-plate", _config.parts("pd-transgear-arm-plate"))
+UNIT = "in"
 
 
 def printed_reach_mm(model: float, places: int) -> float:

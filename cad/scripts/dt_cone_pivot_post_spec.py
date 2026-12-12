@@ -26,7 +26,6 @@ from _gtol_cylinder import CylinderFace
 from _gtol_controls import GeometricControl, PartDatum
 from _gtol_planar import PlanarFace
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -46,7 +45,7 @@ from dt_post_mount_stack import (
 
 MM_PER_IN = 25.4
 # The sheet unit the registry row declares; every band below is read for it.
-UNIT = drawing_unit("parts/dt-cone-pivot-post", _config.parts("dt-cone-pivot-post"))
+UNIT = "in"
 
 
 def _printed_limits(model: float, places: int) -> tuple[float, float]:

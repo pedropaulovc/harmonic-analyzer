@@ -43,7 +43,6 @@ import textwrap
 import _config
 import dt_cone_gear_tl_keyed_arbor_spec as kit
 import dt_cylinder_gear_spec as gear
-from _package_units import drawing_unit
 from _printed_tolerance import inside_corner_radius_mm, printed_band_mm
 from _turned_corner_volume import ring_fillet_volume_mm3
 
@@ -52,7 +51,7 @@ _ROW = _config.parts("dt-cylinder-gear-tl-gang-arbor")
 if PART_NAME != "dt-cylinder-gear-tl-gang-arbor":
     raise AssertionError("PART_NAME and the registry row it reads disagree")
 PART_NUMBER = str(_ROW["number"])
-UNIT = drawing_unit("parts/dt-cylinder-gear-tl-gang-arbor", _ROW)
+UNIT = "in"
 INCH = gear.MM_PER_IN
 if UNIT != "in":
     raise AssertionError("the gang arbor prints in inch")

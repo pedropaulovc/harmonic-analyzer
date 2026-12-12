@@ -24,7 +24,6 @@ from __future__ import annotations
 import math
 
 import _config
-from _package_units import drawing_unit
 from _fit_deviations import deviations
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
 from _printed_tolerance import printed_band_mm, printed_deviations
@@ -47,7 +46,7 @@ from dt_pinion_cam_geometry import (
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit; the bands,
 # places and roughness below are authored for it.
-UNIT = drawing_unit("parts/dt-pinion-cam", _config.parts("dt-pinion-cam"))
+UNIT = "in"
 
 # U27 (Main, 2026-09-23): slip fit on MHA-DT-17 lift rod (0.02-0.10 mm
 # clearance against rod h band). Reamed .2510 with owned reamer (#290); per fit

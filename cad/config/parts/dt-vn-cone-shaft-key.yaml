@@ -6,6 +6,7 @@ dt-vn-cone-shaft-key:
   supplier_skus: [98830A511]
   material: Plain Carbon Steel
   material_specification: "1008-1045 carbon steel machine key stock, 1/16 x 1/16 x 12 in, undersized (height and width -.002/+.000), Rockwell B50 min; McMaster-Carr 98830A511"
+  material_title: 1008-1045 carbon steel key stock
   finish: plain; as supplied
   quantity: 1
   tolerance_class: machined_block

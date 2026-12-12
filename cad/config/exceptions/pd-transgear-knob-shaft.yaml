@@ -1,0 +1,11 @@
+machinist_exceptions:
+  - id: "RV-01"
+    kind: "accept"
+    where: "the tooth-space radial runout callout to the actual running bore"
+    finding: "runout callout over-specified (rule 5)"
+    reason: "tooth-space radial runout to the actual running bore is the owner gear-tooth critical class (owner-accepted)"
+  - id: "RV-04"
+    kind: "accept"
+    where: "front view, gear tip Ø.3533 +.0000/-.0015, linked SEE GEAR DATA (MATES WITH: REDUCER DISC MHA-PD-06; CUT TO MESH WITH MHA-PD-06: RUNS WITH NO TIGHT SPOT)"
+    finding: "band narrower than the turned-diameter row (rule 4)"
+    reason: "Owner ruling 2026-11-24, audit part 2 question C3, in his words: \"Yes, O.D. +0/-.0015.\" and \"Print +0/-.0015 as ruled; the gate is read at three places (1.100 passes).\" A smaller tip shortens the reducer's path of contact: 1.284 at the nominal centre against 1.2, and 1.0997 (read 1.100) at the runout extreme at the set band's top against his 1.1 (paper_drive_mesh_check). The mesh route is the gear data's trial with the mate at the callout (owner ruling 2026-11-24, audit part 2 question C2: the feeler backlash row is deleted). It retires the delegated ruling of 2026-11-07 (Main) that kept the -.0008 fleet class"

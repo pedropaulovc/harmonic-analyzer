@@ -5,10 +5,10 @@ one set of numbered rules for part and assembly packages, followed by authors
 and sent verbatim to the blind machinist reviewer. This file holds what the
 reviewer must not see: how the repository implements those rules, where
 per-part adjustments live, and the review gate. Per-part and per-assembly
-adjustments are declared as `machinist_exceptions` under the package's own key
-in `cad/config/parts/<dashed-name>.yaml` or
-`cad/config/assemblies/<dashed-stem>.yaml`, and only the reviewed package's
-own declarations reach its reviewer. Cite rules by the guideline's number and
+adjustments are declared as `machinist_exceptions` in the package's exception
+register `cad/config/exceptions/<dashed-drawing-stem>.yaml` (an assembly
+drawing keeps its `-assembly` suffix, matching `cad/config/necessity/`), and
+only the reviewed package's own declarations reach its reviewer. Cite rules by the guideline's number and
 title, for example "rule 5 (avoid excessive GD&T)".
 
 It supersedes the "full GD&T vocabulary, applied functionally" verdict of
@@ -286,8 +286,9 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   feature's form (rule 4) before adding the inventory record.
 - **A REAM or tight band that fails rule 4's necessity test stays only by a
   ruling**, the owner's or a delegated one, declared as a
-  `machinist_exceptions` entry (kind `accept`) under the package's own key
-  in the form "Named exceptions" gives. The sheet prints no argument for it.
+  `machinist_exceptions` entry (kind `accept`) in
+  `cad/config/exceptions/<dashed-drawing-stem>.yaml` in the form "Named
+  exceptions" gives. The sheet prints no argument for it.
 - **Thread engagement (rule 18)** is owned by the CAD: the build's seat-fit
   and stack asserts enforce it. Through-tapped receivers use actual retained
   material and external full-form overlap, not blind drilling depths or raw
@@ -326,17 +327,21 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
 A feature-control frame and its datums appear only where rule 5's functional
 classes demand one and the project owner has accepted the specific control.
 Which features may carry frames is a per-part adjustment: it is declared as a
-`machinist_exceptions` entry (kind `accept`) under the package's own key in
-its config YAML, carrying the functional reason, and only the reviewed
-package's own declarations reach its reviewer. Everything else carries no
+`machinist_exceptions` entry (kind `accept`) in the package's exception
+register (`cad/config/exceptions/<dashed-drawing-stem>.yaml`), carrying the
+functional reason, and only the reviewed package's own declarations reach its
+reviewer. Everything else carries no
 frames and no datums. A new entry needs a user ruling or a delegated ruling
 (see "Named exceptions").
 
 ## Named exceptions
 
 A shortfall against rules 17-19 is acceptable only
-by a ruling declared as a `machinist_exceptions` entry (kind `minor`) under
-the package's own key in its config YAML. The wall floor, the 1.5D
+by a ruling declared as a `machinist_exceptions` entry (kind `minor`) in the
+package's exception register
+(`cad/config/exceptions/<dashed-drawing-stem>.yaml`, keeping `-assembly` for
+assembly drawings; read by the review and tests alone, never by any build
+closure). The wall floor, the 1.5D
 engagement and rule 19's stack are never loosened to admit a shortfall. A
 check an author wrote into a spec module or a test is not such a threshold:
 when its basis is wrong it is re-derived, and the PR says why
@@ -367,7 +372,7 @@ approved declaration carries a comment naming it.
 The owner's **2026-10-20** ruling for **MHA-FR-01 `fr-harmonic-base` RV-02**
 accepts one nonnumeric departure from rule 2: redundant default **2B** in that
 package's generated native hole-table **SIZE cells only**. The package-local
-declaration in [`fr-harmonic-base.yaml`](../config/parts/fr-harmonic-base.yaml)
+declaration in [`fr-harmonic-base.yaml`](../config/exceptions/fr-harmonic-base.yaml)
 is the reviewer-consumed register. Physical model threads remain class 2B,
 and the five separate native tap callouts still omit the duplicate class.
 The generated cell text is not edited: under SOLIDWORKS 2027 SP0 the SIZE

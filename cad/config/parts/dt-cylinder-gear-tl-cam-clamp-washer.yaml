@@ -13,6 +13,7 @@ dt-cylinder-gear-tl-cam-clamp-washer:
   # the washer flat under the screw head (necessity register N-01).
   material: 4140 HT STEEL, 28-32 HRC
   material_specification: "AISI 4140 HT, pre-hardened 28-32 HRC, as supplied, no heat treatment"
+  material_title: AISI 4140 HT steel, 28-32 HRC
   finish: as machined
   quantity: 1
   tolerance_class: machined_block

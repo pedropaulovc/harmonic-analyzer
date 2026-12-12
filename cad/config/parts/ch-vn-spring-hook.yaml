@@ -6,6 +6,7 @@ ch-vn-spring-hook:
   supplier_skus: [9489T111]
   material: Plain Carbon Steel
   material_specification: Black-oxide steel, McMaster-Carr 9489T111
+  material_title: Black-oxide steel
   finish: SUPPLIED BLACK OXIDE; OIL BARE CUT END
   installation_notes: |-
     INSTALLATION - CHANNEL LOWER ANCHOR

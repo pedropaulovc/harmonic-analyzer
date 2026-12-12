@@ -24,14 +24,3 @@ pd-transgear-knob-shaft:
   # https://www.travers.com/product/form-roll-knurl-30-901-240
   # https://www.travers.com/product/dorian-swfkt-50-d-bump-type-knurling-holder-55-370-947
   process: "turned from bar, the tip carried on a tailstock centre in sacrificial length parted off after the crests are turned: the front neck .030 wide at F with its R.004 MAX corners (sharp-nose tool) and the band behind the thread end turned to a .247 knurl blank; integral 15T 48DP PA20 teeth then cut before the band is knurled (the cutter runs out over the .247 blank, never over the crests), straight at full depth through the face with stock #7 form cutter (14T master), cut to mesh with the made MHA-PD-06 disc (depth of cut .0467 MAX, deepened by trial until the pair runs with no tight spot), with all-space angular-index acceptance from the part specification; the band straight-knurled 40 TPI with a 1/2 x 3/16 bump wheel set with its rear edge .005 in front of F, in the neck, its front edge ending .0075 short of the thread end's shortest station; the relief turned Ø.170 from the knurl's front to the thread end, removing the wheel's run-out; 1/4-20 UNC-2A thread single-pointed to the relief, finished with spring passes; the knurl's crests turned LAST to the finished MHA-PD-22 collar's .2510 reamed bore as measured with plus and minus pin gauges, plus .0010 to .0025, for the press at assembly; rear end chamfered .015 X 45 deg, drilled #50 and tapped #2-56 blind on the axis with a bottoming tap in the rear chucking, for the MHA-PD-VN-71 cup screw"
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "accept"
-      where: "the tooth-space radial runout callout to the actual running bore"
-      finding: "runout callout over-specified (rule 5)"
-      reason: "tooth-space radial runout to the actual running bore is the owner gear-tooth critical class (owner-accepted)"
-    - id: "RV-04"
-      kind: "accept"
-      where: "front view, gear tip Ø.3533 +.0000/-.0015, linked SEE GEAR DATA (MATES WITH: REDUCER DISC MHA-PD-06; CUT TO MESH WITH MHA-PD-06: RUNS WITH NO TIGHT SPOT)"
-      finding: "band narrower than the turned-diameter row (rule 4)"
-      reason: "Owner ruling 2026-11-24, audit part 2 question C3, in his words: \"Yes, O.D. +0/-.0015.\" and \"Print +0/-.0015 as ruled; the gate is read at three places (1.100 passes).\" A smaller tip shortens the reducer's path of contact: 1.284 at the nominal centre against 1.2, and 1.0997 (read 1.100) at the runout extreme at the set band's top against his 1.1 (paper_drive_mesh_check). The mesh route is the gear data's trial with the mate at the callout (owner ruling 2026-11-24, audit part 2 question C2: the feeler backlash row is deleted). It retires the delegated ruling of 2026-11-07 (Main) that kept the -.0008 fleet class"

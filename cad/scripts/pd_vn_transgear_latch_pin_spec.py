@@ -32,14 +32,12 @@ at PRESS_DEPTH inside the arm's end face.
 
 from __future__ import annotations
 
-import _config
 from _mcmaster_98381a474 import (
     DIA_BAND_IN,
     ENDS,
     DOWEL_SIZE,
     MM_PER_IN,
 )
-from _package_units import drawing_unit
 from _supplier_pin_data import SupplierPinReference
 
 SKU = "98381A474"
@@ -101,6 +99,7 @@ if PRESS_ENGAGEMENT_D < PRESS_ENGAGEMENT_MIN_D:
 
 # Source sizes/band confirmed from the actual McMaster engineering drawing
 # on 2026-10-19. The solid and its existing installation controls stay exact.
+SHEET_UNIT = "in"
 SUPPLIER_REFERENCE = SupplierPinReference(
     sku=SKU,
     units="in",
@@ -108,7 +107,5 @@ SUPPLIER_REFERENCE = SupplierPinReference(
     length_mm=LENGTH,
     diameter_precision=4,
     length_precision=3,
-    sheet_unit=drawing_unit(
-        "parts/pd-vn-transgear-latch-pin", _config.parts("pd-vn-transgear-latch-pin")
-    ),
+    sheet_unit=SHEET_UNIT,
 )

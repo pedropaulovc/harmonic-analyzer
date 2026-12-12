@@ -48,6 +48,7 @@ from _drawing_sheet_region import sheet_drawable_region
 from _drawing_tolerances import _tolerance_places
 from _drawing_view_display import set_hidden_lines_removed
 from _layout_audit import display_box
+from _part_properties import material_title_for_row
 from _purchased_fastener_drawing import (
     _PROPERTIES,
     _SCALES,
@@ -883,17 +884,22 @@ def build_supplier_spring_drawing(
             "Manufacturing Notes",
         )
         properties = read_required_properties(model, names, required=names)
-        material_property = "Material Specification"
         finish = properties["Finish"]
         notes = properties["Manufacturing Notes"]
         document_title = properties["Title"]
     else:
         properties = read_required_properties(model, _PROPERTIES, required=_PROPERTIES)
         registry = _config.parts(source.stem)
+        material_title = material_title_for_row(registry)
+        if not material_title or not material_title.strip():
+            raise RuntimeError(
+                f"{source.stem}: registered purchased material_title is empty"
+            )
         expected = {
             "Number": str(registry["number"]),
             "Title": source.stem,
             "Material": str(registry["material"]),
+            "Material Title": material_title,
             "Stock Name": str(registry["stock_name"]),
             "Supplier": str(registry["supplier"]),
             "Supplier SKUs": ", ".join(str(sku) for sku in registry["supplier_skus"]),
@@ -903,7 +909,6 @@ def build_supplier_spring_drawing(
                 raise RuntimeError(
                     f"{source.stem}: stale source {name}: {properties[name]!r} != {value!r}"
                 )
-        material_property = "Material"
         finish = registry["finish"]
         if not isinstance(finish, str) or not finish.strip():
             raise RuntimeError(f"{source.stem}: registered purchased finish is empty")
@@ -971,13 +976,7 @@ def build_supplier_spring_drawing(
         else cells
     )
     draw, sheet = new_project_drawing(adapter, layout=spec.layout, unit=unit)
-    title_notes = _purchased_title_block(
-        adapter,
-        draw,
-        material=properties[material_property],
-        finish=finish,
-        material_property=material_property,
-    )
+    title_notes = _purchased_title_block(adapter, draw, finish=finish)
     title = f"{document_title} — Supplier and Installed Reference Drawing"
     stamp_drawing_summary(
         adapter,

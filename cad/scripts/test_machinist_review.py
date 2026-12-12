@@ -2468,89 +2468,117 @@ def test_every_enrolled_plan_is_converted_to_the_standing_page() -> None:
 
 
 def _write_exceptions_config(root: Path, name: str, section: Any) -> Path:
-    dashed = name.replace("_", "-")
-    directory = root / "parts"
-    directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f"{dashed}.yaml"
+    """Drawing package ``name``'s register, ``exceptions/<dashed>.yaml``."""
     import yaml
 
-    path.write_text(
-        yaml.safe_dump({dashed: {"number": "MHA-XX-01", "machinist_exceptions": section}}),
-        encoding="utf-8",
-    )
+    path = root / "exceptions" / f"{name.replace('_', '-')}.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump({"machinist_exceptions": section}), encoding="utf-8")
     return path
 
 
+_EXCEPTION = {
+    "id": "RV-001",
+    "where": "sheet 1, front view, 25.20 overall length",
+    "finding": "tight clearance band with no named mate (rule 4)",
+    "reason": "CLEARS callout names the mate; owner accepts it",
+    "kind": "accept",
+}
+
+
 def test_declared_exceptions_load_and_validate(tmp_path: Path) -> None:
+    import yaml
+
     import machinist_exceptions
 
-    section = [
-        {
-            "id": "RV-001",
-            "where": "sheet 1, front view, 25.20 overall length",
-            "finding": "tight clearance band with no named mate (rule 4)",
-            "reason": "CLEARS callout names the mate; owner accepts it",
-            "kind": "accept",
-        }
-    ]
-    _write_exceptions_config(tmp_path, "dt_crank_hub", section)
+    path = _write_exceptions_config(tmp_path, "dt_crank_hub", [_EXCEPTION])
     entries = machinist_exceptions.load_exceptions(tmp_path, "dt_crank_hub", "part")
     assert [entry.id for entry in entries] == ["RV-001"]
     assert entries[0].kind == "accept"
-    # A package that declares nothing (or has no config file) gets nothing.
+    # A package that declares nothing (or has no register) gets nothing.
     assert machinist_exceptions.load_exceptions(tmp_path, "ms_stick", "part") == ()
     assert machinist_exceptions.load_exceptions(tmp_path, "pn_pen_assembly", "assembly") == ()
+    # Unknown drawing kind is refused.
+    with pytest.raises(ValueError, match="unknown drawing kind"):
+        machinist_exceptions.load_exceptions(tmp_path, "dt_crank_hub", "traveler")
     # Malformed declarations fail loud: a typo must never silently widen
     # or narrow what the reviewer ignores.
     for bad in (
-        [dict(section[0], kind="ignore")],
-        [dict(section[0], reason="")],
-        [dict(section[0], extra="x")],
-        [section[0], section[0]],
+        [dict(_EXCEPTION, kind="ignore")],
+        [dict(_EXCEPTION, reason="")],
+        [dict(_EXCEPTION, extra="x")],
+        [_EXCEPTION, _EXCEPTION],
+        [],
     ):
         _write_exceptions_config(tmp_path, "dt_crank_hub", bad)
         with pytest.raises(ValueError):
             machinist_exceptions.load_exceptions(tmp_path, "dt_crank_hub", "part")
+    # The register holds its one key: build data belongs in the contract.
+    path.write_text(
+        yaml.safe_dump({"number": "MHA-DT-31", "machinist_exceptions": [_EXCEPTION]}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="exactly the key"):
+        machinist_exceptions.load_exceptions(tmp_path, "dt_crank_hub", "part")
 
 
-def test_assembly_declarations_load_from_the_assemblys_contract(tmp_path: Path) -> None:
+def test_assembly_register_keeps_the_assembly_suffix(tmp_path: Path) -> None:
     """The review names an assembly package by its drawing, ``<stem>_assembly``
-    (BUILDING.md keeps the suffix); its declarations live at top level in the
-    assembly's contract, ``assemblies/<stem>.yaml``, beside the build keys."""
+    (BUILDING.md keeps the suffix); its register keeps it too, as the
+    necessity register does, so a part named like the assembly finds none and
+    legacy declarations in parts/ or assemblies/ are not read (#3663)."""
     import yaml
 
     import machinist_exceptions
 
-    entry = {
-        "id": "RV-01",
-        "where": "fit-up step 4, the set-screw engagement",
-        "finding": "short thread engagement (rule 18)",
-        "reason": "the arch is all the thread there is (owner-ruled shortfall)",
-        "kind": "minor",
-    }
-    directory = tmp_path / "assemblies"
-    directory.mkdir()
-    (directory / "xx-bank.yaml").write_text(
-        yaml.safe_dump(
-            {
-                "number": "MHA-XX-00",
-                "flip_invert": [],
-                "allowed_free_stems": [],
-                "required_free_stems": [],
-                "free_dof": 0,
-                "machinist_exceptions": [entry],
-            }
-        ),
+    load = machinist_exceptions.load_exceptions
+    _write_exceptions_config(tmp_path, "xx_bank_assembly", [dict(_EXCEPTION, kind="minor")])
+    (loaded,) = load(tmp_path, "xx_bank_assembly", "assembly")
+    assert (loaded.id, loaded.kind) == ("RV-001", "minor")
+    assert load(tmp_path, "xx_bank", "part") == ()
+    # Legacy locations are never read.
+    (tmp_path / "parts").mkdir()
+    (tmp_path / "parts" / "xx-legacy.yaml").write_text(
+        yaml.safe_dump({"xx-legacy": {"number": "MHA-XX-01", "machinist_exceptions": [_EXCEPTION]}}),
         encoding="utf-8",
     )
-    load = machinist_exceptions.load_exceptions
-    (loaded,) = load(tmp_path, "xx_bank_assembly", "assembly")
-    assert (loaded.id, loaded.kind, loaded.where) == ("RV-01", "minor", entry["where"])
-    # Parts are unchanged: their own key in parts/<name>.yaml, the name never
-    # stripped, so an "-assembly" part name finds no file.
-    _write_exceptions_config(tmp_path, "xx_bank", [dict(entry, id="RV-09")])
-    assert [e.id for e in load(tmp_path, "xx_bank", "part")] == ["RV-09"]
-    assert load(tmp_path, "xx_bank_assembly", "part") == ()
+    (tmp_path / "assemblies").mkdir()
+    (tmp_path / "assemblies" / "xx-legacy.yaml").write_text(
+        yaml.safe_dump({"number": "MHA-XX-00", "free_dof": 0, "machinist_exceptions": [_EXCEPTION]}),
+        encoding="utf-8",
+    )
+    assert load(tmp_path, "xx_legacy", "part") == ()
+    assert load(tmp_path, "xx_legacy_assembly", "assembly") == ()
+
+
+def test_no_build_contract_declares_machinist_exceptions() -> None:
+    """Clean cutover (#3663, #2495, #1991): no parts/*.yaml or assemblies/*.yaml
+    may carry machinist_exceptions; all exceptions live in cad/config/exceptions/."""
+    import yaml
+
+    config = mr.CAD_ROOT / "config"
+    offenders = []
+    for family in ("parts", "assemblies"):
+        for holder in sorted((config / family).glob("*.yaml")):
+            doc = yaml.safe_load(holder.read_text(encoding="utf-8")) or {}
+            row = doc.get(holder.stem) if family == "parts" else doc
+            if isinstance(row, dict) and "machinist_exceptions" in row:
+                offenders.append(f"{family}/{holder.name}")
+    assert offenders == []
+
+
+def test_every_exception_register_names_a_drawing_and_loads() -> None:
+    import machinist_exceptions
+    from _drawing_registry import DRAWINGS_BY_NAME
+
+    config = mr.CAD_ROOT / "config"
+    registers = sorted((config / "exceptions").glob("*.yaml"))
+    assert registers, "cad/config/exceptions/ must contain the migrated registers"
+    for path in registers:
+        name = path.stem.replace("-", "_")
+        assert name in DRAWINGS_BY_NAME, f"{path}: no drawing {name}"
+        kind = DRAWINGS_BY_NAME[name].source_kind
+        assert machinist_exceptions.load_exceptions(config, name, kind), path
 
 
 def test_traveler_declarations_load_from_process_directory(
@@ -2576,7 +2604,7 @@ def test_traveler_declarations_load_from_process_directory(
         encoding="utf-8",
     )
     monkeypatch.setattr(machinist_review_traveler, "PROCESS_ROOT", tmp_path / "process")
-    # Part exceptions in config/parts/ do not bleed into traveler reviews and vice versa.
+    # Part exceptions in config/exceptions/ do not bleed into traveler reviews and vice versa.
     _write_exceptions_config(config_root, "probe_part", [dict(entry, id="RV-99")])
     for traveler_name in (
         "probe_part",

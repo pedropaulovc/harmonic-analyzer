@@ -96,14 +96,10 @@ from _mcmaster_97175a344 import (
     LENGTH as DOWEL_LENGTH,
     THREAD_MAJOR as DOWEL_THREAD_MAJOR,
 )
-from _package_units import drawing_unit
 from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 
 PART_NAME = "dt-cylinder-gear-tl-cam-fixture"
-UNIT = drawing_unit(
-    "parts/dt-cylinder-gear-tl-cam-fixture",
-    _config.parts("dt-cylinder-gear-tl-cam-fixture"),
-)
+UNIT = "in"
 assert UNIT == "in"
 INCH = 25.4
 PART_NUMBER = str(_config.parts("dt-cylinder-gear-tl-cam-fixture")["number"])

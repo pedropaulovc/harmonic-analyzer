@@ -13,6 +13,7 @@ ch-rocker-strap-tl-vn-edge-clamp:
   supplier_skus: ["26000"]
   material: Tool Steel
   material_specification: "Mitee-Bite Pitbull edge clamp 26000, tool steel, knife edge, with its #4-40 x 3/8 socket head cap screw, as supplied; Mitee-Bite 26000"
+  material_title: Tool steel (Mitee-Bite 26000)
   finish: as supplied
   quantity: 4
   tolerance_class: machined_block

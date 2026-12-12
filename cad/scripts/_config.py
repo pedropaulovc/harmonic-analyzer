@@ -57,6 +57,12 @@ def _doc(name: str) -> dict[str, Any]:
                             f"{p} must define exactly the part {p.stem!r}, "
                             f"found {sorted(part)}"
                         )
+                    row = part[p.stem]
+                    if isinstance(row, dict) and "machinist_exceptions" in row:
+                        raise ValueError(
+                            f"{p}: machinist_exceptions belong in "
+                            f"cad/config/exceptions/{p.stem}.yaml, not the part registry"
+                        )
                     entries.update(part)
             return {**defaults, "parts": entries}
         if name == "tolerances":

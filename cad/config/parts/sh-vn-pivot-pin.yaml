@@ -6,6 +6,7 @@ sh-vn-pivot-pin:
   supplier_skus: [90145A299]
   material: 18-8 Stainless Steel
   material_specification: "18-8 stainless dowel pin, 5/64 x 5/16; McMaster-Carr 90145A299"
+  material_title: 18-8 stainless steel dowel pin
   finish: passivated, as supplied
   # https://www.mcmaster.com/90145A299/ read live 2026-11-11: 5/64 dia
   # 0/+.0002, 5/16 long (no length band printed), chamfered both ends,

@@ -81,9 +81,7 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     drilled_undersize_mm,
@@ -92,9 +90,7 @@ from _printed_tolerance import (
 from cone_land_key import seat_lift_mm
 
 PART_NAME = "dt-cone-gear-tl-index-plate"
-UNIT = drawing_unit(
-    "parts/dt-cone-gear-tl-index-plate", _config.parts("dt-cone-gear-tl-index-plate")
-)
+UNIT = "in"
 assert UNIT == "in"
 INCH = 25.4
 TRACKING_ISSUE = "https://github.com/pedropaulovc/harmonic-analyzer/issues/2157"

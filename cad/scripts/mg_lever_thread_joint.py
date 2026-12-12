@@ -10,9 +10,7 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _hole_spec import HoleSpec, blind_cut_dia_mm
-from _package_units import drawing_unit
 from _printed_tolerance import (
     angular_band_deg,
     edge_break_chamfer_mm,
@@ -23,7 +21,7 @@ from mg_magnifying_bracket_spec import DRAWING_PRECISION, HEAD_MATERIAL_TOL
 from mg_magnifying_bracket_spec import UNIT as BRACKET_UNIT
 
 # #290: both sheets print decimal inch. The lever spec re-exports this as UNIT.
-LEVER_UNIT = drawing_unit("parts/mg-magnifying-lever", _config.parts("mg-magnifying-lever"))
+LEVER_UNIT = "in"
 
 
 def _wider(deviations: tuple[float, float]) -> float:

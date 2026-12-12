@@ -39,10 +39,8 @@ from __future__ import annotations
 
 import math
 
-import _config
 from _fit_ream_h7 import REAM_H7
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -51,9 +49,7 @@ from _printed_tolerance import (
 )
 from pd_cluster_stack_band import FIT_LENGTH_BAND_IN
 
-UNIT = drawing_unit(
-    "parts/pd-transgear-knob-bush", _config.parts("pd-transgear-knob-bush")
-)
+UNIT = "in"
 
 # --- Hub: the Ø.52 boss and the Ø.64 shoulder in front of face A --------------
 # Ø.52, the MHA-PD-15 thrust ring's O.D. matches it (owner: "thrust ring

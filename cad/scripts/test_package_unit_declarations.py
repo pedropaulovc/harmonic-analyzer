@@ -13,6 +13,7 @@ unit. Pure YAML; no SolidWorks.
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 
 import yaml
@@ -25,8 +26,53 @@ from test_part_coverage import PART_DRAWING_EXEMPTIONS
 # oblique trammel jig's HGR15/KP08/Tr8 packages were deleted (2026-11-17).
 METRIC_PACKAGES: dict[str, str] = {}
 
+# Only these infrastructure modules may call ``_package_units.drawing_unit``
+# directly. Build/draw entry points read their own package via
+# ``part_drawing_unit`` / ``assembly_contract``; shared specs and geometry
+# modules state their unit literally so importers do not key on foreign part
+# rows (#2701).
+_DRAWING_UNIT_CALLERS = frozenset(
+    {
+        "_assembly_contract.py",
+        "_package_units.py",
+        "_part_properties.py",
+    }
+)
+
+# Multi-part or cross-part literal ``*UNIT`` declarations whose filename does
+# not map 1:1 to a single ``parts/<stem>`` row: (filename, attr) -> owning
+# packages checked against ``cad/config/{parts,assemblies}/*.yaml``.
+SPEC_UNIT_PACKAGES: dict[tuple[str, str], tuple[str, ...]] = {
+    ("ch_keeper_fitup.py", "UNIT"): ("assemblies/ch-channel",),
+    ("ch_pivot_bracket_sides.py", "SUPPORT_UNIT"): ("parts/fr-rocker-arm-support",),
+    ("cone_shaft_land_bands.py", "UNIT"): ("parts/dt-cone-gear-shaft",),
+    ("dt_cone_swing_platform_checks.py", "_BASE_UNIT"): ("parts/fr-harmonic-base",),
+    ("dt_crankshaft_spec.py", "POST_UNIT"): ("parts/dt-cone-pivot-post",),
+    ("dt_crankshaft_spec.py", "_SPROCKET_UNIT"): ("parts/pd-transgear-removable",),
+    ("dt_pinion_lift_rod_spec.py", "CAM_UNIT"): ("parts/dt-pinion-cam",),
+    ("mg_lever_thread_joint.py", "LEVER_UNIT"): ("parts/mg-magnifying-lever",),
+    ("ms_stop_spec.py", "UNIT"): ("parts/ms-stop-block", "parts/ms-stop-plate"),
+    ("pinion_rig_layout.py", "DRUM_LEN_UNIT"): ("parts/dt-alignment-pinion",),
+    ("pinion_rig_layout.py", "LENGTH_UNIT"): (
+        "parts/dt-pinion-lift-rod",
+        "parts/dt-pinion-pivot-shaft",
+    ),
+    ("sh_column_clamp_fit.py", "UNIT"): (
+        "parts/sh-column-clamp-front",
+        "parts/sh-column-clamp-back",
+    ),
+    ("sm_gooseneck_geom.py", "SHEET_UNIT"): (
+        "parts/sm-gooseneck",
+        "parts/sm-gooseneck-end-plug",
+    ),
+    ("sm_summing_lever_interface.py", "UNIT"): ("parts/sm-summing-lever",),
+    ("sm_vn_knife_mount_dowel_spec.py", "_MOUNT_UNIT"): ("parts/sm-knife-mount",),
+    ("sm_vn_knife_mount_dowel_spec.py", "_FRAME_UNIT"): ("parts/fr-top-frame",),
+}
+
 _UNITS = ("in", "mm")
 _MISSING = object()
+_SPEC_SUFFIXES = ("_spec", "_geom", "_geometry", "_section")
 
 
 def _source(package: str) -> str:
@@ -126,4 +172,128 @@ def test_only_allowlisted_metric_supplier_packages_declare_millimetres():
                 f"{package} ({_source(package)}): on METRIC_PACKAGES but declares "
                 f"{unit!r}; declare 'mm' or drop it from the allowlist"
             )
+    assert not problems, "\n".join(problems)
+
+
+def _non_test_scripts() -> list[Path]:
+    return [
+        path
+        for path in sorted(bg.SCRIPTS_DIR.glob("*.py"))
+        if not path.name.startswith("test_")
+    ]
+
+
+def _default_spec_package(path: Path, attr: str, rows: dict[str, object]) -> str | None:
+    if attr not in ("UNIT", "SHEET_UNIT"):
+        return None
+    stem = path.stem
+    for suffix in _SPEC_SUFFIXES:
+        if stem.endswith(suffix):
+            stem = stem[: -len(suffix)]
+            break
+    if stem.startswith("build_"):
+        stem = stem[len("build_") :]
+    package = f"parts/{stem.replace('_', '-')}"
+    return package if package in rows else None
+
+
+def _literal_unit_assignments(tree: ast.Module) -> list[tuple[str, str]]:
+    found: list[tuple[str, str]] = []
+    for stmt in tree.body:
+        targets: list[tuple[str, ast.expr]] = []
+        if isinstance(stmt, ast.Assign):
+            for target in stmt.targets:
+                if isinstance(target, ast.Name):
+                    targets.append((target.id, stmt.value))
+        elif (
+            isinstance(stmt, ast.AnnAssign)
+            and isinstance(stmt.target, ast.Name)
+            and stmt.value is not None
+        ):
+            targets.append((stmt.target.id, stmt.value))
+        for name, value in targets:
+            if not (name == "UNIT" or name.endswith("_UNIT")):
+                continue
+            if isinstance(value, ast.Constant) and value.value in _UNITS:
+                found.append((name, value.value))
+    return found
+
+
+def test_no_non_infra_script_calls_drawing_unit_directly():
+    """#2701: shared specs state their sheet unit literally instead of reading
+    ``_config.parts(...)`` through ``drawing_unit(...)`` at import time."""
+    offenders: list[str] = []
+    for path in _non_test_scripts():
+        if path.name in _DRAWING_UNIT_CALLERS:
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "drawing_unit" not in text:
+            continue
+        tree = ast.parse(text, filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            name = (
+                func.id
+                if isinstance(func, ast.Name)
+                else (func.attr if isinstance(func, ast.Attribute) else "")
+            )
+            if name == "drawing_unit":
+                offenders.append(f"{path.name}:{node.lineno}")
+    assert not offenders, (
+        "calling drawing_unit() outside _package_units/_part_properties/"
+        "_assembly_contract couples importers to foreign registry rows (#2701): "
+        + ", ".join(offenders)
+    )
+
+
+def test_literal_spec_units_match_their_package_rows():
+    """Every literal ``*UNIT`` constant in a spec/helper agrees with its owning
+    package row's ``drawing_unit`` in ``cad/config/{parts,assemblies}/*.yaml``."""
+    declared = _declarations()
+    rows = _package_rows()
+    seen_explicit: set[tuple[str, str]] = set()
+    checked = 0
+    problems: list[str] = []
+
+    for path in _non_test_scripts():
+        text = path.read_text(encoding="utf-8")
+        if "UNIT" not in text:
+            continue
+        tree = ast.parse(text, filename=str(path))
+        for attr, unit in _literal_unit_assignments(tree):
+            key = (path.name, attr)
+            if key in SPEC_UNIT_PACKAGES:
+                seen_explicit.add(key)
+                packages = SPEC_UNIT_PACKAGES[key]
+            else:
+                package = _default_spec_package(path, attr, rows)
+                if package is None:
+                    problems.append(
+                        f"{path.name}.{attr} = {unit!r}: unmapped literal unit; "
+                        "register its owning package(s) in SPEC_UNIT_PACKAGES"
+                    )
+                    continue
+                packages = (package,)
+            for package in packages:
+                checked += 1
+                if package not in declared:
+                    problems.append(
+                        f"{path.name}.{attr}: mapped package {package!r} has no YAML row"
+                    )
+                    continue
+                row_unit = declared[package]
+                if row_unit != unit:
+                    problems.append(
+                        f"{path.name}.{attr} = {unit!r} disagrees with "
+                        f"{_source(package)} drawing_unit = {row_unit!r}"
+                    )
+
+    stale = sorted(set(SPEC_UNIT_PACKAGES) - seen_explicit)
+    if stale:
+        problems.append(
+            f"SPEC_UNIT_PACKAGES names absent literal unit declarations: {stale}"
+        )
+    assert checked >= 140, f"expected >=140 spec unit checks, ran {checked}"
     assert not problems, "\n".join(problems)
