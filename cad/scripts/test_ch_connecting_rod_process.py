@@ -395,23 +395,23 @@ def test_x0_is_reprobed_on_the_blank_at_every_clamping_and_reseat() -> None:
     # Setup 2: Op 90 probes X0 every load; Op 130 loops back to Op 90.
     op90 = face_f["operations"][5]
     assert "Every load:" in op90["instruction"]
-    assert "`G10 L20 P1 X-.0571`" in op90["instruction_detailed"]
+    assert "Zero tab X, corner BL" in op90["instruction_detailed"]
     assert "from Op 90" in face_f["operations"][-1]["instruction"]
     # Setup 3: Op 150 probes Z0 and X0 after clamping; Op 180 re-probes X0
     # after the release-and-reseat.
     op150 = face_d["operations"][1]
-    assert "`G10 L20 P1 Z0`" in op150["instruction_detailed"]
-    assert "`G10 L20 P1 X-.0571`" in op150["instruction_detailed"]
+    assert "Z zero + setter reference" in op150["instruction_detailed"]
+    assert "Zero tab X, corner BL" in op150["instruction_detailed"]
     op180 = face_d["operations"][4]
     assert "Release and reseat" in op180["instruction"]
-    assert "`G10 L20 P1 X-.0571`" in op180["instruction"]
+    assert "Zero tab X, corner BL" in op180["instruction"]
     # Setup 4: Op 220 probes Y0, Z0 and X0 on load 1; owner ruling 2026-12-11
     # (#3316) dropped Setup 4's unclamped first-load mic/reseat between
     # 05-finish-2 and 06-bore so the load stays clamped through Setup 6, and
     # Setup 7 checks every rod's ring thickness and the first rod's shank
     # thickness. Setup 6 Op 450 probes Z0 and X0 for each later load.
     op220 = finish_f["operations"][0]
-    assert "`G10 L20 P1 X-.0571`" in op220["instruction_detailed"]
+    assert "Zero tab X, corner BL" in op220["instruction_detailed"]
     for op in finish_f["operations"]:
         assert "unclamp" not in op.get("instruction", "").lower()
     inspect_bench = PLAN["setups"][6]
@@ -426,7 +426,7 @@ def test_x0_is_reprobed_on_the_blank_at_every_clamping_and_reseat() -> None:
     op120 = face_f["operations"][8]
     assert op120["inspection"].index("G10 L20 P1 Z") < op120["inspection"].index("Z-free `M6 T99`")
     op450 = outline["operations"][-1]
-    assert "`G10 L20 P1 X-.0571`" in op450["instruction"]
+    assert "Zero tab X, corner BL" in op450["instruction"]
 
 
 _NUMBER_LABEL = re.compile(

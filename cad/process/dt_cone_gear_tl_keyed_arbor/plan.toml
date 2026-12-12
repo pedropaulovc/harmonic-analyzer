@@ -230,7 +230,7 @@ keyseat_feed_mm_min = 42.672
 probe_radius_mm = 1.4515
 # Rough Y0 (and Z0 over it): the fixed jaw's face stands the grip's nominal
 # radius from the axis, so Y0 is off by up to half the grip's band.
-probe_y_mm = 6.2955
+fixed_jaw_y_mm = 7.747
 # Y0 to the keyseat's centring by the shop's Reading a size (X0 midway on
 # the latched trigger; owner ruling 2026-11-30, option B; the kit's clock
 # stack, dt_cone_gear_tl_arbor_clock_stack: KEYSEAT_CENTRING .0005, half its
@@ -549,7 +549,7 @@ instruction = "Stand the parallel; lay the arbor on it, grip end left, the grip 
 
 [[setups.operations]]
 instruction = "3D probe in. `G54` rough Y0, and Z0."
-instruction_detailed = "3D probe in. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.probe_y_mm:in.4dot}}` (fixed jaw .3050 − probe radius .0571). The jaw stands the grip's nominal half Ø from the axis; Op 180 centres it. Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, touch its top: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe in. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: Zero tab Y, corner BL, on the fixed jaw's face; then `G10 L20 P1 Y<the DRO Y + {{process.fixed_jaw_y_mm:in.4dot}}>` (the fixed jaw at +{{process.fixed_jaw_y_mm:in.4dot}}). The jaw stands the grip's nominal half Ø from the axis; Op 180 centres it. Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, ball over its top: Z zero + setter reference."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"
@@ -557,7 +557,7 @@ sizing = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 the thread end: 3D probe."
-instruction_detailed = "Raise; jog the ball to about .2 past the thread end, MDI `G0 Y{{process.probe_x_offset_y_mm:in.4dot}}`, then down to `G0 Z{{process.probe_x_touch_z_mm:in.4dot}}` (the ball's equator at the axis's height, the ball off the centre hole). Touch the thread end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. Raise."
+instruction_detailed = "Raise; jog the ball to about .2 past the thread end, MDI `G0 Y{{process.probe_x_offset_y_mm:in.4dot}}`, then down to `G0 Z{{process.probe_x_touch_z_mm:in.4dot}}` (the ball's equator at the axis's height, the ball off the centre hole). Zero tab X, corner BR: on the thread end, from the right. Raise."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"

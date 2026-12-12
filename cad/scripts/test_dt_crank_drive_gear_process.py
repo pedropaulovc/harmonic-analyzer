@@ -137,7 +137,6 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     # face stands its drift, rise tan 12°, toward −X.
     assert P["x0_drift_in"] == pytest.approx(P["x0_touch_rise_in"] * t, abs=1e-4)
     assert P["x_probe_lean_in"] == pytest.approx(probe / c - probe, abs=1e-4)
-    assert P["x_probe_set_in"] == pytest.approx(probe / c - P["x0_drift_in"], abs=1e-4)
     # That high, the ball stays inside the rim touching the face and clears
     # Op 170's Ø1.75 collar on its way down past it (.33 long, on the face).
     ball = P["probe_ball_r_in"]
@@ -150,7 +149,6 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     # The probe's Y0 on the grip's axis; the axis's rise along the check.
     assert P["grip_dia_in"] == pytest.approx(kit.arbor.GRIP_DIA / IN, abs=5e-3)
     assert P["grip_r_in"] == pytest.approx(P["grip_dia_in"] / 2, abs=1e-4)
-    assert P["probe_y_set_in"] == pytest.approx(-(P["grip_r_in"] + probe), abs=1e-4)
     assert P["check_dz_in"] == pytest.approx(P["check_dx_in"] * t, abs=2e-4)
     # Accepted within the drawing's tooth-line band (tips.inclination_deg).
     lo, hi = TIPS["inclination_deg"]

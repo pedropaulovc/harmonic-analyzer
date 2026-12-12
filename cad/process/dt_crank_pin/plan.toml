@@ -22,7 +22,7 @@
 #   axis by .01 reads under .0002 long). The crown (radius .209-.229 over the
 #   .1095 big-end radius, dt_crank_pin_spec) stands .0279-.0310 high at the
 #   apex; the touch-off adds its middle, .0295 (0.7493 mm), so X0 is the rim
-#   plane within .0016 (rim_probe_x_mm: probe_radius_mm + 0.7493). A ball
+#   plane within .0016 (rim_apex_x_mm, 0.7493). A ball
 #   touching the crown off its apex would meet it obliquely, up to .008 early.
 #   The Z touch on the top leaves the free ball's centre its 1.50 mm
 #   (.0592, the mic'd Ø3.007 ball) radius over the top, less the stylus's
@@ -153,12 +153,13 @@ web_read_error_mm = 0.0254
 # ball (centre X .100, edge X .163) stays clear of the jaws' left face
 # (at .24-.25).
 y_pickup_x_mm = 2.54
-probe_radius_mm = 1.4515
 # The ball radius: half the WP-500's miked ruby ball (shop tools.touch-probe-3d
 # diameter_mm 3.007), for placing the ball's centre on the axis; never a G10
 # probe radius (cam.py checks it).
 ball_radius_mm = 1.5035
-rim_probe_x_mm = 2.2008
+# Setup 2's X0: the crown's apex stands this far left of the rim plane, the
+# middle of its .0279-.0310 height (cam.py checks it).
+rim_apex_x_mm = 0.7493
 
 [[tools]]
 id = "spot"
@@ -241,11 +242,11 @@ instruction = "Load the pin: set the big end out past the jaws' left face, .24�
 
 [[setups.operations]]
 instruction = "`G54` X0 the big end's rim: 3D probe."
-instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end; note the DRO Y. The pin top's place on Z (Reading a size, a face's place): Zt. `G0 Y<the noted Y>`, X left of the big end; `G0 Z<Zt − (B/2 + {{process.ball_radius_mm:in.4dot}})>` (B, Op 10; ball radius): the ball's centre on the axis. Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (crown's apex −.0295 − probe radius .0571)."
+instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end; note the DRO Y. The pin top's place on Z (Reading a size, a face's place): Zt. `G0 Y<the noted Y>`, X left of the big end; `G0 Z<Zt − (B/2 + {{process.ball_radius_mm:in.4dot}})>` (B, Op 10; ball radius): the ball's centre on the axis. Zero tab X, corner BL: on the crown's apex; then `G10 L20 P1 X<the DRO X − {{process.rim_apex_x_mm:in.4dot}}>` (crown's apex at −{{process.rim_apex_x_mm:in.4dot}})."
 
 [[setups.operations]]
 instruction = "`G54` Y0 pin axis (midway, Reading a size) and Z0 pin top at the hole: 3D probe."
-instruction_detailed = "Raise probe above pin; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}`, jog Y clear on moving-jaw side, lower to `Z<Zt − (B/2 + {{process.ball_radius_mm:in.4dot}})>`: Y0 midway between sides (Reading a size, +Y first; raise to cross over). Raise Z clear; MDI `G0 X{{cad.ring_hole_x_mm:in.4dot}} Y0.0000`, touch pin top: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "Raise probe above pin; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}`, jog Y clear on moving-jaw side, lower to `Z<Zt − (B/2 + {{process.ball_radius_mm:in.4dot}})>`: Y0 midway between sides (Reading a size, +Y first; raise to cross over). Raise Z clear; MDI `G0 X{{cad.ring_hole_x_mm:in.4dot}} Y0.0000`, ball over pin top: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"

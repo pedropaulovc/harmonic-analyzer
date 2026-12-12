@@ -21,7 +21,6 @@ import pytest
 import _cam_programs
 import _gcode
 import _process_plans
-import _shop_equipment
 import cam_nc
 import dt_crank_pinion_spec as spec
 import export_features
@@ -155,10 +154,5 @@ def test_the_span_check_holds_the_drawings_ref() -> None:
     assert P["span_check_min_in"] < lo < hi < P["span_check_max_in"]
 
 
-def test_the_probe_numbers_are_the_probes() -> None:
-    probe = _shop_equipment.load()["cnc"]["touch-probe"]
-    radius = P["probe_radius_mm"] / IN
-    assert radius == pytest.approx(probe["effective_tip_dia_mm"] / 2 / IN, abs=1e-4)
-    assert P["x_probe_set_in"] == pytest.approx(radius, abs=1e-4)
+def test_the_y0_offset_is_the_necks_radius() -> None:
     assert P["neck_r_in"] == pytest.approx(P["boss_dia_aim_in"] / 2, abs=1e-4)
-    assert P["probe_y_set_in"] == pytest.approx(-(P["neck_r_in"] + radius), abs=1e-4)

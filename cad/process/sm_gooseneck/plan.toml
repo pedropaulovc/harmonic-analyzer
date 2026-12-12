@@ -138,14 +138,12 @@ form_back_y_mm = 50.9878
 tube_stop_x_mm = -62.72
 arc_from_end_mm = 113.52
 form_section_y_mm = 127.1878
-# Work-zero entries: the 3D probe (its effective radius probe_radius_mm, half
-# the cnc.touch-probe calibrated tip) on plate A's left end and back edge; on
-# plate B's right end (the recipe recomputes all three). Z0 is the plate top,
-# touched with the same probe.
+# The 3D probe's effective radius (half the cnc.touch-probe calibrated tip):
+# the recipe's reach check starts the back edge's touch off it. The traveler
+# zeros X, Y with the widget's Zero tab on plate A's left end and back edge
+# and on plate B's right end, offset to arc_from_end_mm and form_back_y_mm;
+# Z0 is the plate top, touched with the same probe.
 probe_radius_mm = 1.4515
-x_set_mm = -114.9715
-x_set_b_mm = 114.9715
-y_set_mm = 52.4393
 # The 1/2 in end mill: the arc through in equal levels no deeper than
 # slot_step_mm, its tip cutter_tip_below_mm under the thickest plate.
 half_cutter_dia_mm = 12.7
@@ -414,8 +412,8 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe still in, ball over the plate top 1/2 in from the left end and the back edge: `G10 L20 P1 Z0`; on the left end, the ball .20 under the top: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.arc_from_end_mm:in.4dot}} − probe radius .0571); on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Probe out: the file's own `M6 T1` loads the end mill."
-instruction_detailed = "3D probe still in, ball over the plate top 1/2 in from the left end and 1/2 in from the back edge, clear of every strap: `G10 L20 P1 Z0`. On the left end toward +X, the ball .20 under the plate top, 1/2 in behind the front edge, clear of the left clamp: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.arc_from_end_mm:in.4dot}} − probe radius .0571); on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Probe out: the file's own `M6 T1` loads the end mill."
+instruction = "3D probe still in, ball over the plate top 1/2 in from the left end and the back edge: Z zero + setter reference; on the left end, the ball .20 under the top: Zero tab X, corner TL, then `G10 L20 P1 X<the DRO X − {{process.arc_from_end_mm:in.4dot}}>` (left end at −{{process.arc_from_end_mm:in.4dot}}); on the back edge: Zero tab Y, corner TL, then `G10 L20 P1 Y<the DRO Y + {{process.form_back_y_mm:in.4dot}}>` (back edge at {{process.form_back_y_mm:in.4dot}}). Probe out: the file's own `M6 T1` loads the end mill."
+instruction_detailed = "3D probe still in, ball over the plate top 1/2 in from the left end and 1/2 in from the back edge, clear of every strap: Z zero + setter reference. The ball .20 under the plate top, 1/2 in behind the front edge, clear of the left clamp: Zero tab X, corner TL, on the left end; then `G10 L20 P1 X<the DRO X − {{process.arc_from_end_mm:in.4dot}}>` (the left end at −{{process.arc_from_end_mm:in.4dot}}). Zero tab Y, corner TL, on the back edge; then `G10 L20 P1 Y<the DRO Y + {{process.form_back_y_mm:in.4dot}}>` (the back edge at {{process.form_back_y_mm:in.4dot}}). Probe out: the file's own `M6 T1` loads the end mill."
 
 [[setups.operations]]
 steps = [
@@ -476,7 +474,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "Only if the trial piece will not go in: check the channel's depth at its middle (calipers' depth rod from plate top). Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z<the DRO Z + d>`, re-run sm-gooseneck-02-form-a, lag screws left in (T1 {{process.half_mill_projection_mm:in.2f}} out, set 1250; T2 {{process.ball_projection_mm:in.2f}} out, set 2800), retry. {{process.groove_radius_mm:in.3dot}} or more: check ball end mill for a chip (swap and re-run if chipped), blow chips and stone any step ridge; still tight: re-cut this plate (Setup 2, then this setup)."
+instruction = "Only if the trial piece will not go in: check the channel's depth at its middle (calipers' depth rod from plate top). Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; re-run sm-gooseneck-02-form-a, lag screws left in (T1 {{process.half_mill_projection_mm:in.2f}} out, set 1250; T2 {{process.ball_projection_mm:in.2f}} out, set 2800), retry. {{process.groove_radius_mm:in.3dot}} or more: check ball end mill for a chip (swap and re-run if chipped), blow chips and stone any step ridge; still tight: re-cut this plate (Setup 2, then this setup)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -511,8 +509,8 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe still in, ball over the plate top 1/2 in from the right end and the back edge: `G10 L20 P1 Z0`; on the right end, the ball .20 under the top: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}` (right end {{process.arc_from_end_mm:in.4dot}} + probe radius .0571); on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Probe out: the file's own `M6 T1` loads the end mill."
-instruction_detailed = "3D probe still in, ball over the plate top 1/2 in from the right end and 1/2 in from the back edge, clear of every strap: `G10 L20 P1 Z0`. On the right end toward −X, the ball .20 under the plate top, 1/2 in behind the front edge, clear of the right clamp: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}` (right end {{process.arc_from_end_mm:in.4dot}} + probe radius .0571); on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (back edge {{process.form_back_y_mm:in.4dot}} + probe radius .0571). Probe out: the file's own `M6 T1` loads the end mill."
+instruction = "3D probe still in, ball over the plate top 1/2 in from the right end and the back edge: Z zero + setter reference; on the right end, the ball .20 under the top: Zero tab X, corner TR, then `G10 L20 P1 X<the DRO X + {{process.arc_from_end_mm:in.4dot}}>` (right end at {{process.arc_from_end_mm:in.4dot}}); on the back edge: Zero tab Y, corner TR, then `G10 L20 P1 Y<the DRO Y + {{process.form_back_y_mm:in.4dot}}>` (back edge at {{process.form_back_y_mm:in.4dot}}). Probe out: the file's own `M6 T1` loads the end mill."
+instruction_detailed = "3D probe still in, ball over the plate top 1/2 in from the right end and 1/2 in from the back edge, clear of every strap: Z zero + setter reference. The ball .20 under the plate top, 1/2 in behind the front edge, clear of the right clamp: Zero tab X, corner TR, on the right end; then `G10 L20 P1 X<the DRO X + {{process.arc_from_end_mm:in.4dot}}>` (the right end at {{process.arc_from_end_mm:in.4dot}}). Zero tab Y, corner TR, on the back edge; then `G10 L20 P1 Y<the DRO Y + {{process.form_back_y_mm:in.4dot}}>` (the back edge at {{process.form_back_y_mm:in.4dot}}). Probe out: the file's own `M6 T1` loads the end mill."
 
 [[setups.operations]]
 steps = [
@@ -573,7 +571,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "Only if the trial piece will not go in: the channel's depth as plate A's. Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z<the DRO Z + d>`. Run sm-gooseneck-04-form-b again from its start, the lag screws left in: at its `M6 T1` the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet, set 1250 (it cuts only the board, d deeper); at its `M6 T2` the ball end mill, {{process.ball_projection_mm:in.2f}} out, set 2800. Lay the trial piece in again. {{process.groove_radius_mm:in.3dot}} or more: the ball end mill and the ridges as plate A's; still not: re-cut this plate (Setup 2, then this setup)."
+instruction = "Only if the trial piece will not go in: the channel's depth as plate A's. Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool. Run sm-gooseneck-04-form-b again from its start, the lag screws left in: at its `M6 T1` the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet, set 1250 (it cuts only the board, d deeper); at its `M6 T2` the ball end mill, {{process.ball_projection_mm:in.2f}} out, set 2800. Lay the trial piece in again. {{process.groove_radius_mm:in.3dot}} or more: the ball end mill and the ridges as plate A's; still not: re-cut this plate (Setup 2, then this setup)."
 
 [[setups.operations]]
 speed_kind = "other"

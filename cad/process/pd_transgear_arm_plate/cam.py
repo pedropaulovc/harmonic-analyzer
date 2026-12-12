@@ -392,10 +392,9 @@ def context(
     if p["blank_length_min_mm"] < length_plate + wb:
         raise ValueError("the shortest blank is short of the plate")
     left_end_max = right_end - p["blank_length_max_mm"]
-    # The 3D probe's touches: its effective radius is the plan's
-    # (test_traveler_zeroing pins it to cnc.touch-probe).
-    _agree(plan, "x_set_mm", right_end + p["probe_radius_mm"])
-    _agree(plan, "y_set_mm", half + p["probe_radius_mm"])
+    # The faces the probe widget's zeros sit on: the round end and the C edge.
+    _agree(plan, "end_round_mm", radius)
+    _agree(plan, "c_edge_y_mm", half)
     _agree(plan, "z_touch_x_mm", right_end - p["blank_length_in"] * IN / 2)
     _agree(plan, "z_touch_y_mm", -half + IN / 2)
 

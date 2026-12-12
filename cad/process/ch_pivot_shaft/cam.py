@@ -192,9 +192,9 @@ def context(
     length = abs(apex("far_end") - apex("datum_end"))
     if not math.isclose(p["stock_dia_in"] * IN, dia, abs_tol=1e-6):
         raise ValueError(f"process.stock_dia_in is not the O.D. Ø{dia:.4f}")
-    # Both flats' Y0 pick-up: the 3D probe on the bought O.D. Its effective
-    # radius is the plan's (test_traveler_zeroing pins it to cnc.touch-probe).
-    _agree(plan, "y0_probe_mm", radius + p["probe_radius_mm"])
+    # Both flats' Y0 pick-up: the probe widget on the bought O.D., Y0 then
+    # moved onto the axis by its radius.
+    _agree(plan, "od_to_axis_mm", radius)
 
     em = _shop_tool(plan, shop, "em-eighth")["diameter_mm"]
     # The vise picture draws the end mill from the plan's restatement.

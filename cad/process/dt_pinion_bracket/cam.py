@@ -678,13 +678,10 @@ def context(
         raise ValueError("the probe's ball reaches the parallel beside the blank")
 
     # dt-pinion-bracket-04-edge: Z0 the seat flank, the far flank on the parallels at -W; X0 the
-    # pivot bore's axis, the 3D probe touching the pivot end's apex (its
-    # effective radius the plan's; test_traveler_zeroing pins it). The
-    # operator adds the radius measured on each strap; the plan's worked
-    # example is the drawing's printed radius, its band's middle.
-    _agree(
-        plan, "pivot_apex_x_mm", -(sum(g["radius_band"]) / 2 + p["probe_radius_mm"])
-    )
+    # pivot bore's axis, the probe widget zeroing X on the pivot end's apex and
+    # the operator offsetting by the radius measured on each strap; the plan's
+    # worked example is the drawing's printed radius, its band's middle.
+    _agree(plan, "pivot_apex_x_mm", -sum(g["radius_band"]) / 2)
     seat = g["seat"]
     d26 = tool_dia("drill-26")
     # The spot's mouth under the #26, so the drill takes it out.

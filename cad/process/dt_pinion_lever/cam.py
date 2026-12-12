@@ -1472,9 +1472,6 @@ def context(
     # the parallels.
     _agree(plan, "ball_low_z_mm", mouth_z - rb)
 
-    probe_r = p["probe_radius_mm"]
-    _agree(plan, "probe_jaw_y_mm", p["half_width_mm"] - probe_r)
-    _agree(plan, "probe_end_x_mm", -(p["hub_from_end_mm"] + probe_r))
     spot_rpm, spot_feed = _setting(plan, shop, "spots")
     f_rpm, f_feed = _setting(plan, shop, "bore drill")
     hss_rpm, hss_feed = _setting(plan, shop, "bore floor")

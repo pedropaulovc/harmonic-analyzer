@@ -406,7 +406,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 left end, Y0 fixed jaw, Z0 fixed-jaw parallel left of the blank: 3D probe."
-instruction_detailed = "3D probe: fixed jaw beside blank toward +Y (`G10 L20 P1 Y-.0571`), blank's LEFT end toward +X (`G10 L20 P1 X-.0571`), raise Z clear, MDI `G0 X-.5000 Y-.0900` over fixed-jaw parallel: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: on the fixed jaw beside the blank. Zero tab X, corner BL: on the blank's LEFT end. Raise Z clear, MDI `G0 X-.5000 Y-.0900` over fixed-jaw parallel; ball over the parallel: Z zero + setter reference."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -414,7 +414,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ch-pivot-bracket-01-west (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): skim top {{process.west_skim_mm:in.3dot}}, passes ≤ {{process.lying_stepover_mm:in.3dot}}. Once clean, unclamp and scribe W on this face."
-inspection = "Still clamped: whole top face cut, no cold-finished patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, rerun ch-pivot-bracket-01-west and recheck."
+inspection = "Still clamped: whole top face cut, no cold-finished patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun ch-pivot-bracket-01-west and recheck."
 gauge_checks = "other"
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
@@ -438,7 +438,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.west_level_mm}}", 
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{process.west_level_mm}}", z = "{{process.blank_section_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Repeat Setup 2's touch-off: 3D probe Y0 on the fixed jaw, X0 on the left end and Z0 on the fixed-jaw parallel (`G10 L20 P1 Z0`)."
+instruction = "Repeat Setup 2's touch-off: 3D probe Y0 on the fixed jaw, X0 on the left end and Z0 on the fixed-jaw parallel (Z zero + setter reference)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -446,7 +446,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ch-pivot-bracket-02-inboard (`M6 T1`; set 2800): skim inboard face I {{process.inboard_skim_mm:in.3dot}}, passes ≤ {{process.inboard_stepover_mm:in.3dot}} (keep free of dings). Once clean, unclamp and mark I and the blank's number lightly with marker (do not scribe)."
-inspection = "Still clamped: whole top face cut, no cold-finished patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, rerun ch-pivot-bracket-02-inboard and recheck."
+inspection = "Still clamped: whole top face cut, no cold-finished patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun ch-pivot-bracket-02-inboard and recheck."
 gauge_checks = "other"
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
@@ -470,7 +470,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.inboard_level_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{process.inboard_level_mm}}", z = "{{process.west_level_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Repeat Setup 2's touch-off (the blank was re-gripped): 3D probe Y0 on the fixed jaw, X0 on the left end and Z0 on the fixed-jaw parallel (`G10 L20 P1 Z0`)."
+instruction = "Repeat Setup 2's touch-off (the blank was re-gripped): 3D probe Y0 on the fixed jaw, X0 on the left end and Z0 on the fixed-jaw parallel (Z zero + setter reference)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -479,7 +479,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run ch-pivot-bracket-03-width (`M6 T1`; set 2800): face the top down to Z {{cad.east_side_width_mm:in.4dot}} in equal levels of {{process.width_level_mm:in.3dot}}, in passes no wider than {{process.width_stepover_mm:in.3dot}}. Unclamp; calipers across the width. Mark this face E."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "Width {{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} (W to E, calipers at both ends). Over: reclamp, `G10 L20 P1 Z<the DRO Z + (reading − {{cad.east_side_width_mm:in.3dot}})>`, rerun ch-pivot-bracket-03-width and recheck. Under: scrap."
+inspection = "Width {{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} (W to E, calipers at both ends). Over: reclamp, `G10 L20 P1 Z<the DRO Z + (reading − {{cad.east_side_width_mm:in.3dot}})>`, then Setter reference with current tool; rerun ch-pivot-bracket-03-width and recheck. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.east_side_width_band_mm}}" }]
 milling_cuts = [
   { name = "width", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.width_level_mm}}", radial_woc_mm = "{{process.width_stepover_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
@@ -509,7 +509,7 @@ gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0381 }]
 
 [[setups.operations]]
 instruction = "`G54` X0 inboard face I, Y0 fixed jaw (W), Z0 faced seat (sawn top's high point less {{process.seat_skim_mm:in.3dot}} skim): 3D probe."
-instruction_detailed = "3D probe: fixed jaw beside blank toward +Y (`G10 L20 P1 Y-.0571`), I (LEFT side, ball .10 below sawn top) toward +X (`G10 L20 P1 X-.0571`), ball over sawn top's highest point: `G10 L20 P1 Z{{process.seat_skim_mm:in.4dot}}` (the skim)."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: on the fixed jaw beside the blank. Zero tab X, corner BL: on I (LEFT side, ball .10 below sawn top). Raise Z clear; ball over the sawn top's highest point: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.seat_skim_mm:in.4dot}}>` (the skim) and Setter reference with current tool."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -517,7 +517,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ch-pivot-bracket-04-seat (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): face seat at Z0 ({{process.seat_skim_mm:in.3dot}} off high point, passes ≤ {{process.seat_stepover_mm:in.3dot}}); stops at `M6 T2`."
-inspection = "At `M6 T2`: whole end faced, Ra {{cad.seat_finish_callout}} µin or finer, no sawn patch left. Patch left: abort, `G10 L20 P1 Z<the DRO Z + .0100>`, rerun ch-pivot-bracket-04-seat from start and recheck."
+inspection = "At `M6 T2`: whole end faced, Ra {{cad.seat_finish_callout}} µin or finer, no sawn patch left. Patch left: abort, `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun ch-pivot-bracket-04-seat from start and recheck."
 gauge_checks = "other"
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
@@ -570,7 +570,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 seat (RIGHT end), Y0 fixed jaw (W), Z0 fixed-jaw parallel right of part: 3D probe."
-instruction_detailed = "3D probe: fixed jaw beside part toward +Y (`G10 L20 P1 Y-.0571`), seat (RIGHT end) toward −X (`G10 L20 P1 X.0571`, seat .0000 + probe radius .0571), raise Z clear, MDI `G0 X.5000 Y-.0900` over fixed-jaw parallel: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe. Zero tab Y, corner BR: on the fixed jaw beside the part. Zero tab X, corner BR: on the seat (RIGHT end), from the right. Raise Z clear, MDI `G0 X.5000 Y-.0900` over fixed-jaw parallel; ball over the parallel: Z zero + setter reference."
 
 # ch-pivot-bracket-05-arch-bore's arch runs on the Haas 03-0060 chart setting (chart
 # setting, NOT measured; #4075 replaces it): finish 9.128 deep x 0.508, rough
@@ -654,7 +654,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 seat (LEFT end), Y0 fixed jaw (W), Z0 fixed-jaw parallel left of part: 3D probe."
-instruction_detailed = "3D probe: fixed jaw beside part toward +Y (`G10 L20 P1 Y-.0571`), seat (LEFT end) toward +X (`G10 L20 P1 X-.0571`), raise Z clear, MDI `G0 X-.5000 Y-.0900` over fixed-jaw parallel: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: on the fixed jaw beside the part. Zero tab X, corner BL: on the seat (LEFT end). Raise Z clear, MDI `G0 X-.5000 Y-.0900` over fixed-jaw parallel; ball over the parallel: Z zero + setter reference."
 
 # ch-pivot-bracket-06-step runs on the Haas 03-0060 chart setting (chart setting, NOT
 # measured; #4074 and #4075 replace it): the wall pass 9.652 deep x 0.355,
@@ -684,7 +684,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Only if Op 190 read over (excess = reading − nominal): X shift e = foot excess if foot over, else 0. Z drop d = ear excess if ear over; else if length over, min(length excess, max(0, ear − {{cad.outboard_face_thickness_min_in:.4dot}} − .001)); else 0 (set d = 0 if length − d < {{cad.foot_end_length_min_in:.3dot}}). If e > 0 or d > 0: T1 in, `G10 L20 P1 Z<the DRO Z + d>`; reclamp, re-probe X0 Y0, `G10 L20 P1 X<the DRO X + e>`, rerun ch-pivot-bracket-06-step, remeasure."
+instruction = "Only if Op 190 read over (excess = reading − nominal): X shift e = foot excess if foot over, else 0. Z drop d = ear excess if ear over; else if length over, min(length excess, max(0, ear − {{cad.outboard_face_thickness_min_in:.4dot}} − .001)); else 0 (set d = 0 if length − d < {{cad.foot_end_length_min_in:.3dot}}). If e > 0 or d > 0: T1 in, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; reclamp, re-probe X0 Y0, `G10 L20 P1 X<the DRO X + e>`, rerun ch-pivot-bracket-06-step, remeasure."
 inspection = "All three in band: Setup 8. Still over (d = 0 or capped): rub outboard face or foot end flat on stone's 320 face until in band (foot end square to I). Under: scrap."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.outboard_face_thickness_band_mm}}" },
@@ -709,11 +709,11 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.arch_overall_he
 
 [[setups.operations]]
 instruction = "Before each part goes in, `G54` Z0: the parallels' top (the seat), touched with the 3D probe on the fixed-jaw parallel, the jaws open."
-instruction_detailed = "Before each part goes in, the jaws open: 3D probe, ball over the fixed-jaw parallel, clear of the jaw: `G10 L20 P1 Z0`. Raise Z."
+instruction_detailed = "Before each part goes in, the jaws open: 3D probe, ball over the fixed-jaw parallel, clear of the jaw: Z zero + setter reference. Raise Z."
 
 [[setups.operations]]
 instruction = "The part clamped as Holding says: `G54` X0 the inboard face I (the RIGHT side), Y0 the fixed jaw's face (W): 3D probe, its ball on the ear above the jaws."
-instruction_detailed = "The part clamped as Holding says. 3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0571`; its ball .10 below the arch's sides (above the jaws), on I toward −X, `G10 L20 P1 X.0571` (I .0000 + probe radius .0571)."
+instruction_detailed = "The part clamped as Holding says. 3D probe. Zero tab Y, corner BR: on the fixed jaw's face beside the part. Zero tab X, corner BR: its ball .10 below the arch's sides (above the jaws), on I, from the right."
 
 [[setups.operations]]
 fluid = "drill"

@@ -260,12 +260,12 @@ keyseat_feed_mm_min = 28.448
 # the jaws (cam.py checks the collet's nose stays over the jaw tops).
 em_projection_mm = 15.24
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
-# The 3D probe: Y from the fixed jaw's face past the tip (the land's nominal
-# radius less the ball's .0571; the step prints the miked one), X on the
+# The 3D probe: Y from the fixed jaw's face past the tip (the widget's zero
+# on the jaw, then the miked half land; land_1_half_mm, the land's nominal
+# radius, is the worked example cam.py checks), X on the
 # collar's face with the ball's bottom .030 over land 1's top (its centre
 # .0925 over it, on the collar's face, which stands .125 over the land).
-probe_radius_mm = 1.4515
-probe_y_mm = 3.3110
+land_1_half_mm = 4.7625
 probe_x_z_mm = 0.762
 
 [[tools]]
@@ -807,7 +807,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.shaft_lengt
 
 [[setups.operations]]
 instruction = "`G54` Y0 and Z0: 3D probe on the fixed jaw's face and on land 1's top."
-instruction_detailed = "3D probe in. Jog its ball between the jaws about .5 past the shaft's tip, .10 below the jaw tops. Touch the fixed jaw's face toward +Y: `G10 L20 P1 Y<L1/2 − .0571>` (half land 1 +L1/2 − probe radius .0571); L1 is land 1's miked diameter from Setup 3: for .3750, Y{{process.probe_y_mm:in.4dot}}. Raise clear of the jaws; jog over land 1 about 2.5 from the collar; MDI `G0 Y0`; touch land 1's top: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe in. Jog its ball between the jaws about .5 past the shaft's tip, .10 below the jaw tops. Zero tab Y, corner BL, on the fixed jaw's face; then `G10 L20 P1 Y<the DRO Y + L1/2>` (the fixed jaw at half land 1, +L1/2); L1 is land 1's miked diameter from Setup 3: for {{cad.land_1_dia_ref_mm:in.4dot}}, `G10 L20 P1 Y<the DRO Y + {{process.land_1_half_mm:in.4dot}}>`. Raise clear of the jaws; jog over land 1 about 2.5 from the collar; MDI `G0 Y0`; ball over land 1's top: Z zero + setter reference."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"
@@ -815,7 +815,7 @@ sizing = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 the collar's tip-side face: 3D probe."
-instruction_detailed = "Raise; jog along the land to about .3 from the collar's face (X is not set yet: jog, no `G0 X`). MDI `G0 Y0`, then `G0 Z{{process.probe_x_z_mm:in.4dot}}`: the ball just over land 1, its middle on the collar's face. Touch the collar's face toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}` (collar face .0000 + probe radius .0571). Raise; probe out."
+instruction_detailed = "Raise; jog along the land to about .3 from the collar's face (X is not set yet: jog, no `G0 X`). MDI `G0 Y0`, then `G0 Z{{process.probe_x_z_mm:in.4dot}}`: the ball just over land 1, its middle on the collar's face. Zero tab X, corner BR, on the collar's face, from the tip's side. Raise; probe out."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"

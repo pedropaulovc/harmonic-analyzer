@@ -534,8 +534,6 @@ def context(
     _agree(plan, "x0_from_bar_left_mm", x0_bar)
     _agree(plan, "y0_from_bar_front_mm", y0_bar)
     probe_r = p["probe_radius_mm"]
-    _agree(plan, "x_set_mm", -(x0_bar + probe_r))
-    _agree(plan, "y_set_mm", -(y0_bar + probe_r))
     # What each edge's margin can be, smallest and largest, over the gate
     # and the placement.
     margins = {

@@ -284,7 +284,7 @@ instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge 
 
 [[setups.operations]]
 instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe in. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y: `G10 L20 P1 Y-.0571`. X: its ball .10 below the plate top, touch the plate's left end toward +X: `G10 L20 P1 X-.0571`. Probe out."
+instruction_detailed = "3D probe in. Y: its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face from the plate's side. X: its ball .10 below the plate top: Zero tab X, corner BL, on the plate's left end. Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -318,7 +318,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L20 P1 Z0`. Console `M6 T1` swaps the probe for the 1/16 in end mill ({{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}} out of the collet)."
+instruction = "3D probe, ball over the bare plate top right of the tape: Z zero + setter reference. Console `M6 T1` swaps the probe for the 1/16 in end mill ({{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}} out of the collet)."
 
 [[setups.operations]]
 steps = [

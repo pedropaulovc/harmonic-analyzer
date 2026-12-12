@@ -212,10 +212,11 @@ z_touch_y_mm = -15.875
 # (blank_top_mm − grip_mm under it) and on the blank's end; cam.py checks it.
 probe_depth_mm = 3.81
 # The 3D probe's effective radius (cnc.toml cnc.touch-probe; test_traveler_zeroing
-# pins it). dt-pinion-bracket-04-edge's X0 from the pivot end's apex: the end's radius
-# plus that radius, left of the pivot bore's axis; cam.py checks it.
+# pins it): the probe ball's clearance over the parallel. dt-pinion-bracket-04-edge's
+# X0 from the pivot end's apex: the apex the end's radius left of the pivot
+# bore's axis (the plan's worked example); cam.py checks it.
 probe_radius_mm = 1.4515
-pivot_apex_x_mm = -9.0715
+pivot_apex_x_mm = -7.62
 # Heights above the vise's bed for the capacity check.
 blank_top_mm = 9.525
 strap_width_mm = 15.0
@@ -345,7 +346,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face, Z0 face A on the parallels (from face B less the L reading): 3D probe. Then the end mill in."
-instruction_detailed = "3D probe, its ball {{process.probe_depth_mm:in.3dot}} below the blank's top (below the jaw tops): the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0571`; the blank's LEFT end toward +X, `G10 L20 P1 X-.0571`. Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (over the blank near its left end), ball over face B: `G10 L20 P1 Z<the reading beside the L>`. Probe out. Console `M6 T1` (1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out))."
+instruction_detailed = "3D probe, its ball {{process.probe_depth_mm:in.3dot}} below the blank's top (below the jaw tops). Zero tab Y, corner BL: on the fixed jaw's face beside the blank. Zero tab X, corner BL: on the blank's LEFT end. Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (over the blank near its left end), ball over face B: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the reading beside the L>` (face B at the L reading over face A) and Setter reference with current tool. Probe out. Console `M6 T1` (1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out))."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -354,7 +355,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-pinion-bracket-02-flat (`M6 T1`, 1/2 in end mill; set 2800): face B down to Z {{cad.broad_face_b_thickness_mm:in.4dot}} in one level ({{process.face_b_skim_mm:in.3dot}} off the 3/8 in bar), in passes across the blank no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped: check the thickness."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "Thickness {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}} at the `M6 T2` stop: calipers' depth rod from face B to the fixed-jaw parallel past each end. Over {{cad.broad_face_b_thickness_max_in:.3dot}}: stop the file, `G10 L20 P1 Z<the DRO Z + (the larger end reading − {{cad.broad_face_b_thickness_mm:in.3dot}})>` and rerun dt-pinion-bracket-02-flat from its start. Under {{cad.broad_face_b_thickness_min_in:.3dot}}: scrap."
+inspection = "Thickness {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}}: calipers' depth rod, face B to the fixed-jaw parallel past each end. Over {{cad.broad_face_b_thickness_max_in:.3dot}}: stop the file; `G10 L20 P1 Z<the DRO Z + (the larger reading − {{cad.broad_face_b_thickness_mm:in.3dot}})>`, Setter reference with current tool; rerun dt-pinion-bracket-02-flat from its start. Under {{cad.broad_face_b_thickness_min_in:.3dot}}: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.broad_face_b_thickness_band_mm}}" }]
 milling_cuts = [
   { name = "face b", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_b_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
@@ -500,7 +501,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face, X0 the pivot bore's axis (radius R written on face B in Setup 3 right of the pivot apex), Z0 the seat flank: 3D probe."
-instruction_detailed = "3D probe: the fixed jaw's face beside the strap toward +Y, ball {{process.probe_depth_mm:in.3dot}} below the jaw tops, `G10 L20 P1 Y-.0571`; the pivot end's apex toward +X, ball centred on half height and thickness, `G10 L20 P1 X-<R + .0571>` (apex −R − probe radius .0571; at R{{cad.pivot_end_radius_in:.3dot}}, X{{process.pivot_apex_x_mm:in.4dot}}). Raise Z clear of the work; MDI `G0 X.7874 Y-{{cad.follower_seat_station_mm:in.4dot}}` (over the flank clear of the seat), ball over the flank: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: ball {{process.probe_depth_mm:in.3dot}} below the jaw tops, on the fixed jaw's face beside the strap. Zero tab X, corner BL: ball centred on half height and thickness, on the pivot end's apex; then `G10 L20 P1 X<the DRO X − R>` (the apex at −R; at R{{cad.pivot_end_radius_in:.3dot}}, the apex at X{{process.pivot_apex_x_mm:in.4dot}}). Raise Z clear of the work; MDI `G0 X.7874 Y-{{cad.follower_seat_station_mm:in.4dot}}` (over the flank clear of the seat), ball over the flank: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 fluid = "drill"
@@ -548,7 +549,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "If the .157 pin is refused: clear the chips and gauge again. Still refused, or depth short: `G10 L20 P1 Z<the DRO Z + {{cad.follower_seat_depth_mm:in.3dot}} − the depth the rod read>` (skip for pin alone) and rerun dt-pinion-bracket-04-edge from its start, then gauge again. If .160 enters, too deep, or .157 still refused after the second run: scrap that strap; check the seat drill and Z0 before the second strap."
+instruction = "If the .157 pin is refused: clear the chips and gauge again. Still refused, or depth short: `G10 L20 P1 Z<the DRO Z + {{cad.follower_seat_depth_mm:in.3dot}} − the depth the rod read>`, then Setter reference with current tool (skip for pin alone), and rerun dt-pinion-bracket-04-edge from its start, then gauge again. If .160 enters, too deep, or .157 still refused after the second run: scrap that strap; check the seat drill and Z0 before the second strap."
 
 [[setups.operations]]
 instruction = "Unclamp; repeat this setup for the other strap: the same Y0; X0 again from its own apex and the radius written on its face B; Z0 touched again on its own seat flank (a Z0 lowered for the first strap's seat does not carry over)."

@@ -174,14 +174,13 @@ part = "fr-harmonic-base"
 [parameters]
 quantity = 1
 # The 3D probe's radius: half its effective tip diameter (shop
-# cnc.touch-probe effective_tip_dia_mm; test_traveler_zeroing pins it). A
-# face touched from outside sets the axis at the face less it.
+# cnc.touch-probe effective_tip_dia_mm; test_traveler_zeroing pins it). The
+# reach checks start each touch that far plus PROBE_START_MM off its face
+# (cam.py).
 probe_radius_mm = 1.4515
-wall_probe_y_mm = 145.8505
-pad_rough_probe_y_mm = 139.2465
-flange_probe_y_mm = 145.0885
+# Setup 14's left land, nominal: its corner height, the Y offset after the
+# widget's zero on it (the reach check's touch stands off it as above).
 land_height_mm = 47.752
-cross_probe_y_mm = 49.2035
 # stock_fit (prechips drilled_block): the as-welded box along the model
 # axes, which the finished part's envelope (18.00 x 2.00 x 11.31) lies in:
 # X the end bars' outer ends (the 13.16 plate and two 2.48 end bars),
@@ -445,7 +444,6 @@ plate_level_mm = 2.83
 plate_finish_depth_mm = 19.812
 plate_half_length_mm = 167.132
 plate_half_width_mm = 138.049
-plate_edge_probe_y_mm = 139.5005
 plate_probe_min_mm = 336.550
 plate_probe_max_mm = 339.725
 plate_probe_y_mm = 158.75
@@ -979,7 +977,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-179.4, 179.4], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the plate's ends, Y0 the back edge, Z0 the top (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the top and 1 in in front of the back edge: X0 midway between the ends as Reading a size says, the left end first (log L, their size); raise. At X0, ball 1/4 in below the top, touch the back edge toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (back edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top at X0, 1 in in front of the back edge: `G10 L20 P1 Z0`. Jog to `G54` Y{{process.plate_jog_hi_mm:in.4dot}} and Y-{{process.plate_jog_lo_mm:in.4dot}} (this clamping's reach): short of either, slide the plate along Y by the shortfall and set `G54` again."
+instruction_detailed = "3D probe, ball 1/4 in below the top and 1 in in front of the back edge: X0 midway between the ends as Reading a size says, the left end first (log L, their size); raise. At X0, ball 1/4 in below the top: Zero tab Y, corner TL, on the back edge. Ball on the top at X0, 1 in in front of the back edge: Z zero + setter reference. Jog to `G54` Y{{process.plate_jog_hi_mm:in.4dot}} and Y-{{process.plate_jog_lo_mm:in.4dot}} (this clamping's reach): short of either, slide the plate along Y by the shortfall and set `G54` again."
 inspection = "L {{process.plate_probe_min_mm:in.3dot}}–{{process.plate_probe_max_mm:in.3dot}} (the plate's length). If outside: a chip is under the ball, or this is not the 13-1/4 in plate; clean and probe again."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.plate_probe_min_mm}}", "{{process.plate_probe_max_mm}}"] }]
 
@@ -1022,7 +1020,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-168.3, 168.3], supports_mm 
 
 [[setups.operations]]
 instruction = "Each wall: clamp it; `G54` X0 midway between the sawn ends, Y0 the TOP edge, Z0 its top face (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the top face and 1/2 in in from the TOP edge: X0 midway between the ends as Reading a size says, the left end first; raise. At X2.4000 (between blocks, clear of the clamps) touch the TOP edge toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (TOP edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top face at X2.4000 (clear of the clamps): `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the top face and 1/2 in in from the TOP edge: X0 midway between the ends as Reading a size says, the left end first; raise. At X2.4000 (between blocks, clear of the clamps): Zero tab Y, corner TL, on the TOP edge. Ball on the top face at X2.4000 (clear of the clamps): Z zero + setter reference."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1059,7 +1057,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-211.1, 211.1], supports_mm 
 
 [[setups.operations]]
 instruction = "Each rib: clamp it; `G54` X0 midway between the sawn ends, Y0 the far edge, Z0 its top face (3D probe)."
-instruction_detailed = "3D probe, ball 1/8 in below the top face and 1/2 in in from the far edge: X0 midway between the ends as Reading a size says, the left end first; raise. At X0 touch the far edge toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (far edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top face at X0: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/8 in below the top face and 1/2 in in from the far edge: X0 midway between the ends as Reading a size says, the left end first; raise. At X0: Zero tab Y, corner TL, on the far edge. Ball on the top face at X0: Z zero + setter reference."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1097,7 +1095,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-147.07, 147.07], supports_m
 
 [[setups.operations]]
 instruction = "For each bar: clamp it; `G54` X0 midway between the sawn ends, Y0 the far face, Z0 its top (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the top and 1/4 in in from the far face: X0 midway between the ends as Reading a size says, the left end first; raise. At X2.0000 (between blocks, clear of the clamps) touch the far face toward −Y: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (far face .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on the top over the far half at X2.0000 (clear of the clamps): `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe, ball 1/4 in below the top and 1/4 in in from the far face: X0 midway between the ends as Reading a size says, the left end first; raise. At X2.0000 (between blocks, clear of the clamps): Zero tab Y, corner TL, on the far face. Ball on the top over the far half at X2.0000 (clear of the clamps): Z zero + setter reference."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1247,8 +1245,8 @@ beam = { axis = "x", hold = "between", extent_mm = [-230.124, 230.124], supports
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the end bars' outer ends, Y0 the frame's middle, Z0 the finished underside (3D probe)."
-instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in in front of the far face: X0 midway between the ends as Reading a size says, the left end first (log L); raise. At X0, ball behind the far wall, touch its outer face toward −Y: `G10 L20 P1 Y{{process.wall_probe_y_mm:in.4dot}}` (wall face {{process.welded_wall_face_mm:in.4dot}} + probe radius {{process.probe_radius_mm:in.4dot}}). Down into the pocket 3 in left of the middle and 2 in behind it, ball on the ceiling: `G10 L20 P1 Z-{{cad.pocket_depth_mm:in.4dot}}` (the pocket depth below Z0). Jog to `G54` Y-{{process.under_jog_lo_mm:in.4dot}} and Y{{process.under_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall and set `G54` again."
-inspection = "L {{process.welded_probe_x_min_mm:in.3dot}}–{{process.welded_probe_x_max_mm:in.3dot}}. The places on Z (Reading a size) of the far wall's bottom and each end bar's bottom near its outer end: each {{process.under_high_min_mm:in.3dot}}–{{process.under_high_max_mm:in.3dot}} above Z0. Out: clean under the ball, re-seat the frame, reset the jacks, read again. Still low: run the files; Op 250 checks clean-up. Still high by e: run the files with Z0 raised e (`G10 L20 P1 Z<the DRO Z − e>`); then spindle off, stopped, clamps back in the front T-slot, again at Z0."
+instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in in front of the far face: X0 midway between the ends as Reading a size says, the left end first (log L); raise. At X0, ball behind the far wall: Zero tab Y, corner TL, on its outer face, then `G10 L20 P1 Y<the DRO Y + {{process.welded_wall_face_mm:in.4dot}}>` (the wall's face). Into the pocket 3 in left of the middle and 2 in behind it, ball on the ceiling: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{cad.pocket_depth_mm:in.4dot}}>` (the pocket's depth) and Setter reference with current tool. Jog to `G54` Y-{{process.under_jog_lo_mm:in.4dot}} and Y{{process.under_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall and set `G54` again."
+inspection = "L {{process.welded_probe_x_min_mm:in.3dot}}–{{process.welded_probe_x_max_mm:in.3dot}}. The far wall's and end bars' bottoms (outer ends), Reading a size on Z: each {{process.under_high_min_mm:in.3dot}}–{{process.under_high_max_mm:in.3dot}} above Z0. Out: clean under the ball, re-seat, reset the jacks, read again. Still low: run the files (Op 250 checks clean-up). Still high by e: `G10 L20 P1 Z<the DRO Z − e>` (Z0 raised e), then Setter reference with current tool; run the files (Op 250's re-probe sets Z0 back)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.welded_probe_x_min_mm}}", "{{process.welded_probe_x_max_mm}}"] }]
 
 [[setups.operations]]
@@ -1264,7 +1262,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Unclamp; turn the frame end for end about the vertical, deck still down (the pocket's painted R now at the back, its W on your left), its other long face now toward the column; clamp (the clamps back in the front T-slot), `G54`, the jog check and the checks as in Op 230; run files 07 and 08 again, the clamps moved between them. Then look along the whole underside ring."
+instruction = "Spindle off at its switch, stopped. Unclamp; turn the frame end for end about the vertical, deck still down (the pocket's painted R now at the back, its W on your left), its other long face now toward the column; clamp (the clamps back in the front T-slot), `G54`, the jog check and the checks as in Op 230; run files 07 and 08 again, the clamps moved between them. Then look along the whole underside ring."
 inspection = "Every face cut, no as-welded skin left, the two runs' cuts meeting across the middle. If a patch of skin is left (the welded underside low there): mark it with the marker and go on; Setup 13's finish pass takes {{process.finish_stock_mm:in.3dot}} more and its check looks at the patch again."
 gauge_checks = "other"
 diagram = { file = "diagrams/under-rough-2.svg", alt = "To scale, plan: the frame turned end for end, the faced band now in front over the table's front edge; the clamps' toes on the end bars just behind the middle; the new far band to face." }
@@ -1290,7 +1288,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-230.124, 230.124], supports
 
 [[setups.operations]]
 instruction = "Clamping A: `G54` X0 midway between the end bars' outer ends, Y0 the frame's middle, Z0 {{process.finish_stock_mm:in.3dot}} above the blocks' tops (3D probe, off the table)."
-instruction_detailed = "3D probe. Ball on the table 1-1/2 in left of the frame and 3 in behind its middle: `G10 L20 P1 Z-{{process.table_z_mm:in.4dot}}` (the table, a block's 1.0000 and the .0200 the rough underside keeps below Z0). At `G54` Z1.2000, the ball about 2-1/2 in behind the frame's middle (behind the clamps): X0 midway between the end bars' outer ends as Reading a size says, the left first; raise. At X0 Z2.0000, the deck plate's milled far edge toward −Y: `G10 L20 P1 Y{{process.plate_edge_probe_y_mm:in.4dot}}` (plate edge {{process.plate_half_width_mm:in.4dot}} + probe radius {{process.probe_radius_mm:in.4dot}}). Jog to `G54` Y-{{process.rough_a_jog_lo_mm:in.4dot}} and Y{{process.rough_a_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall and set `G54` again."
+instruction_detailed = "3D probe. Ball on the table 1-1/2 in left of the frame and 3 in behind its middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.table_z_mm:in.4dot}}>` (−1.0000 block − .0200 stock) and Setter reference with current tool. At `G54` Z1.2000, the ball about 2-1/2 in behind the frame's middle (behind the clamps): X0 midway between the end bars' outer ends as Reading a size says, the left first; raise. At X0 Z2.0000: Zero tab Y, corner TL, on the deck plate's milled far edge, then `G10 L20 P1 Y<the DRO Y + {{process.plate_half_width_mm:in.4dot}}>` (the plate's edge). Jog to `G54` Y-{{process.rough_a_jog_lo_mm:in.4dot}} and Y{{process.rough_a_jog_hi_mm:in.4dot}}: short of either, slide the frame along Y by the shortfall and set `G54` again."
 inspection = "The plate's top at X0 Y0 (ball on it) {{process.plate_top_min_mm:in.3dot}}–{{process.plate_top_max_mm:in.3dot}} above Z0. Out of band: a block or chip under the frame; clean and set it again."
 gauge_checks = [{ gauge = "mill-z-dro", band_mm = ["{{process.plate_top_min_mm}}", "{{process.plate_top_max_mm}}"] }]
 
@@ -1375,7 +1373,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "Clamping A: `G54` X0 midway between the pad's ends, Y0 the frame's middle, Z0 {{process.finish_stock_mm:in.3dot}} above the blocks' tops (3D probe, off the table); probe the roughed deck top's height at X0, 2-1/2 in behind the middle (ball on it)."
-instruction_detailed = "3D probe. Ball on table 1-1/2 in left of frame, 3 in behind middle: `G10 L20 P1 Z-{{process.table_z_mm:in.4dot}}` (the table, a block's 1.0000 and the .0200 rough underside below Z0). At `G54` Z1.3000, 2-1/2 in behind middle (behind clamps): X0 midway between pad ends (Reading a size, left first; log L); raise. At X0, pad's far face toward −Y: `G10 L20 P1 Y{{process.pad_rough_probe_y_mm:in.4dot}}` (pad face {{process.pad_rough_half_mm:in.4dot}} + probe radius {{process.probe_radius_mm:in.4dot}}). Ball on roughed deck at X0, 2-1/2 in behind middle (place on Z). Jog to `G54` Y-{{process.finish_a_jog_lo_mm:in.4dot}} and Y{{process.finish_a_jog_hi_mm:in.4dot}}: short, slide along Y by shortfall and set `G54` again."
+instruction_detailed = "3D probe. Ball on table 1-1/2 in left of frame, 3 in behind middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.table_z_mm:in.4dot}}>` (the table, a block's 1.0000 and the .0200 rough underside below Z0) and Setter reference with current tool. At `G54` Z1.3000, 2-1/2 in behind middle (behind clamps): X0 midway between pad ends (Reading a size, left first; log L); raise. At X0: Zero tab Y, corner TL, on the pad's far face; then `G10 L20 P1 Y<the DRO Y + {{process.pad_rough_half_mm:in.4dot}}>` (pad face at {{process.pad_rough_half_mm:in.4dot}}). Ball on roughed deck at X0, 2-1/2 in behind middle (place on Z). Jog to `G54` Y-{{process.finish_a_jog_lo_mm:in.4dot}} and Y{{process.finish_a_jog_hi_mm:in.4dot}}: short, slide along Y by shortfall and set `G54` again."
 inspection = "L {{process.pad_rough_probe_min_mm:in.3dot}}–{{process.pad_rough_probe_max_mm:in.3dot}} (rough pad length); roughed deck top {{process.deck_rough_min_mm:in.3dot}}–{{process.deck_rough_max_mm:in.3dot}} above Z0 (.015–.025 stock left after rest). Out: clean blocks and underside, re-seat and probe again; still out: stop and note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = ["{{process.pad_rough_probe_min_mm}}", "{{process.pad_rough_probe_max_mm}}"] },
@@ -1607,7 +1605,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the flange's ends, Y0 the frame's middle, Z0 the finished underside (3D probe); log L, the ends' size."
-instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in in front of the far face: X0 midway between the flange's ends as Reading a size says, the left first; raise. At X0, ball behind the far flange face, touch it toward −Y: `G10 L20 P1 Y{{process.flange_probe_y_mm:in.4dot}}` (flange face {{process.flange_half_mm:in.4dot}} + probe radius {{process.probe_radius_mm:in.4dot}}). Down into the pocket 3 in left of the middle and 2 in behind it, ball on the ceiling: `G10 L20 P1 Z-{{cad.pocket_depth_mm:in.4dot}}` (the pocket depth below the underside). Jog to `G54` Y-{{process.under_jog_lo_mm:in.4dot}} and Y{{process.under_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall and set `G54` again."
+instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in in front of the far face: X0 midway between the flange's ends as Reading a size says, the left first; raise. At X0, ball behind the far flange face: Zero tab Y, corner TL, on it, then `G10 L20 P1 Y<the DRO Y + {{process.flange_half_mm:in.4dot}}>` (the flange's face). Into the pocket 3 in left of the middle and 2 in behind it, ball on the ceiling: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{cad.pocket_depth_mm:in.4dot}}>` (the pocket's depth) and Setter reference with current tool. Jog to `G54` Y-{{process.under_jog_lo_mm:in.4dot}} and Y{{process.under_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall and set `G54` again."
 inspection = "L {{process.flange_probe_min_mm:in.3dot}}–{{process.flange_probe_max_mm:in.3dot}}, the flange's length (drawing {{cad.flange_east_length_min_in:.2dot}}–{{cad.flange_east_length_max_in:.2dot}}). The far wall's underside (ball on it) {{process.under_rough_min_mm:in.3dot}}–{{process.under_rough_max_mm:in.3dot}} above Z0. Out: clean any chip or spatter under the ball, re-seat the frame, reset the jacks, set `G54` again; still out: stop and note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = ["{{process.flange_probe_min_mm}}", "{{process.flange_probe_max_mm}}"] },
@@ -1683,7 +1681,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the flange's ends, Y0 the underside, Z0 the pad's front face (3D probe); check the right land's Y; log L, the ends' size."
-instruction_detailed = "3D probe, ball 1/4 in below pad face, 1/4 in out from uprights: X0 midway between flange ends (Reading a size, left first). At X-7.7560, 1/4 in below pad face, touch left land toward +Y: `G10 L20 P1 Y-<corner height + .0571>` (Op 570; nominal Y-{{process.cross_probe_y_mm:in.4dot}}, W front when front up, E rear when rear up). Lift Z clear above pad face (clears deck); at X7.7560, same height, read right land Y (`G54` kept). Ball on pad, X-7.7560 Y-1.0000: `G10 L20 P1 Z0`; at Y-.2500, read flange Z (reveal: log). Jog to `G54` Y-{{process.cross_jog_lo_mm:in.4dot}} and Y-{{process.cross_jog_hi_mm:in.4dot}}; short: stop."
+instruction_detailed = "3D probe, ball 1/4 in below pad face, 1/4 in out from uprights: X0 midway between flange ends (Reading a size, left first). At X-7.7560, 1/4 in below pad face: Zero tab Y, corner BL, on the left land; then `G10 L20 P1 Y<the DRO Y − the corner height>` (Op 570; the land at −the corner height, nominal {{process.land_height_mm:in.4dot}}, W front when front up, E rear when rear up). Lift Z clear above pad face (clears deck); at X7.7560, same height, read right land Y (`G54` kept). Ball on pad, X-7.7560 Y-1.0000: Z zero + setter reference; at Y-.2500, read flange Z (reveal: log). Jog to `G54` Y-{{process.cross_jog_lo_mm:in.4dot}} and Y-{{process.cross_jog_hi_mm:in.4dot}}; short: stop."
 inspection = "L {{process.flange_probe_min_mm:in.3dot}}–{{process.flange_probe_max_mm:in.3dot}}; right land's Y within .005 of −<its corner's height> (confirms both uprights inline and seated). Out: clean faces, re-align the plates with the DTI and probe again; still out: stop and note it."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = ["{{process.flange_probe_min_mm}}", "{{process.flange_probe_max_mm}}"] },
@@ -1741,7 +1739,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "With T8 still in the spindle, gauge each spot face first: .340 minus pin enters, .360 does not; calipers' depth rod from the pad's face to the floor (if shallow, rework before removing T8; log d for Op 690). Then swap to the 3D probe, the .206 minus pin in each clearance hole, ball .50 below the pin's top, `G54` kept: the pin's middle in X, then Y (Reading a size, a pin's middle) are the seat's X and Y; log them."
-inspection = "Spot face Ø{{cad.cross_seat_west_front_spotface_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_spotface_dia_max_in:.3dot}}, depth d {{cad.cross_seat_west_front_spotface_depth_min_in:.3dot}}–{{cad.cross_seat_west_front_spotface_depth_max_in:.3dot}} (shallow by e: with T8 still in, `G10 L20 P1 Z<the DRO Z + e>`, rerun fr-harmonic-base-20-cross (T6–T8) so the #21 hole deepens with the spot face, recheck d and log it; deep: stop, log it). From W end (Op 580's L): W seat L/2 − |X| {{cad.cross_seat_west_front_station_min_in:.2dot}}–{{cad.cross_seat_west_front_station_max_in:.2dot}}, E seat L/2 + |X| {{cad.cross_seat_east_front_station_min_in:.2dot}}–{{cad.cross_seat_east_front_station_max_in:.2dot}}; Y −{{cad.cross_seat_west_front_height_in:.2dot}} ±.010 ({{cad.cross_seat_west_front_height_min_in:.2dot}}–{{cad.cross_seat_west_front_height_max_in:.2dot}})."
+inspection = "Spot face Ø{{cad.cross_seat_west_front_spotface_dia_min_in:.3dot}}–{{cad.cross_seat_west_front_spotface_dia_max_in:.3dot}}, depth d {{cad.cross_seat_west_front_spotface_depth_min_in:.3dot}}–{{cad.cross_seat_west_front_spotface_depth_max_in:.3dot}} (shallow by e: with T8 still in, `G10 L20 P1 Z<the DRO Z + e>`, then Setter reference with current tool; rerun fr-harmonic-base-20-cross (T6–T8) so the #21 hole deepens with the spot face, recheck d and log it; deep: stop, log it). From W end (Op 580's L): W seat L/2 − |X| {{cad.cross_seat_west_front_station_min_in:.2dot}}–{{cad.cross_seat_west_front_station_max_in:.2dot}}, E seat L/2 + |X| {{cad.cross_seat_east_front_station_min_in:.2dot}}–{{cad.cross_seat_east_front_station_max_in:.2dot}}; Y −{{cad.cross_seat_west_front_height_in:.2dot}} ±.010 ({{cad.cross_seat_west_front_height_min_in:.2dot}}–{{cad.cross_seat_west_front_height_max_in:.2dot}})."
 gauge_checks = [
   { gauge = "pin-gauges-minus", band_mm = "{{cad.cross_seat_west_front_spotface_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.cross_seat_west_front_spotface_depth_band_mm}}" },
@@ -1774,7 +1772,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm 
 
 [[setups.operations]]
 instruction = "Clamping A: `G54` X and Y from R1 and R2, Z0 the blocks' tops (3D probe, off the table)."
-instruction_detailed = "Ball in R1, X then Y by Reading a size, the middle at a value: R1's X logged in Setup 12's clamping A (nominal X-{{process.r_x_mm:in.4dot}}) and its Y logged there (nominal Y{{process.r_y_mm:in.4dot}}). Ball in R2, `G54` kept: its middle in X and Y (Reading a size, a hole's middle). Raise Z clear of the deck; ball on the table 1-1/2 in left of the frame and 3 in behind its middle: `G10 L20 P1 Z-{{process.table_z_finished_mm:in.4dot}}` (the table, a block's 1.0000 below Z0). Jog to `G54` Y{{process.socket_a_jog_lo_mm:in.4dot}} and Y{{process.socket_a_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall, pick R1 and R2 again and set `G54` again."
+instruction_detailed = "Ball in R1, X then Y by Reading a size, the middle at a value: R1's X logged in Setup 12's clamping A (nominal X-{{process.r_x_mm:in.4dot}}) and its Y logged there (nominal Y{{process.r_y_mm:in.4dot}}). Ball in R2, `G54` kept: its middle in X and Y (Reading a size, a hole's middle). Raise Z clear of the deck; ball on the table 1-1/2 in left of the frame and 3 in behind its middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.table_z_finished_mm:in.4dot}}>` (a block's 1.0000) and Setter reference with current tool. Jog to `G54` Y{{process.socket_a_jog_lo_mm:in.4dot}} and Y{{process.socket_a_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall, pick R1 and R2 again and set `G54` again."
 inspection = "R2 less R1, in X and in Y, within .001 of the same difference written in the logbook in Setup 12's clamping A. Out: clean R1 and R2 and the ball, probe them again; still out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.r_pick_x_low_mm}}", "{{process.r_pick_x_high_mm}}"] }]
 

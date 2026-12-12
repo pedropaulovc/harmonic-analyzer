@@ -174,6 +174,7 @@ def test_the_outline_clears_the_screw_heads_and_reaches_every_blank_corner(ctx) 
         ("drill_32_tip_mm", -1.5, "drill_32_tip_mm"),
         ("chamfer_tip_mm", 7.6, "chamfer_tip_mm"),
         ("plate_jaw_top_mm", 7.0, "plate_jaw_top_mm"),
+        ("arm_edge_y_mm", 24.0, "arm_edge_y_mm"),
         ("plate_drill_21_tip_mm", -14.0, "plate_drill_21_tip_mm"),
         ("plate_drill_43_tip_mm", -14.0, "plate_drill_43_tip_mm"),
         ("outline_rough_offset_mm", 3.5, "outline_rough_offset_mm"),

@@ -169,15 +169,15 @@ bond_accepted_tensile_mpa = 0.6
 bond_area_mm2 = 1628.71
 # Work frame (Setups 2 and 4): K at X0 Y0, the plate's length along -X (the
 # end round at +X, the top edge at -X), the datum-C edge at +Y against the
-# fixed jaw; Z0 face A. x_set_mm and y_set_mm are the 3D probe's entries
-# (its effective radius, probe_radius_mm: cnc.toml cnc.touch-probe, half its
-# 2.903 mm calibrated tip) on the blank's round end and its datum-C edge;
+# fixed jaw; Z0 face A. The 3D probe's widget zeros X on the blank's round
+# end and Y on its datum-C edge; the step then types the faces' places:
+# end_round_mm (the end round's radius; the round's waste adds to it) and
+# c_edge_y_mm (half the plate's width);
 # z_touch_x_mm, z_touch_y_mm the miked spot (the blank's middle, 1/2 in in
 # from its front edge) where the 3D probe sets Z0 on the raw top. cam.py
 # checks them.
-probe_radius_mm = 1.4515
-x_set_mm = 16.4375
-y_set_mm = 20.5015
+end_round_mm = 12.446
+c_edge_y_mm = 19.05
 z_touch_x_mm = -16.129
 z_touch_y_mm = -6.35
 # Facing the rear face: the 3/8 in end mill, two levels, the first at
@@ -482,16 +482,16 @@ steps = [
 
 [[setups.operations]]
 instruction = "`G54` X0 and Y0 at K with the 3D probe: toward −X on the R end, toward −Y on the C edge."
-instruction_detailed = "3D probe in, its ball's centre about .12 above the block's top (between the blank's top and face A, clear of the block). On the R end toward −X, at mid-width: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (end round .4900 + waste {{process.round_waste_mm:in.4dot}} + probe radius .0571). On the C edge toward −Y, 1/2 in in from the R end: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (C edge .7500 + probe radius .0571)."
+instruction_detailed = "3D probe in, its ball's centre about .12 above the block's top (between the blank's top and face A, clear of the block). Zero tab X, corner TR: on the R end from the right, at mid-width; then `G10 L20 P1 X<the DRO X + ({{process.end_round_mm:in.4dot}} + {{process.round_waste_mm:in.4dot}})>` (the R end at end round {{process.end_round_mm:in.4dot}} + waste {{process.round_waste_mm:in.4dot}}). Zero tab Y, corner TR: on the C edge, 1/2 in in from the R end; then `G10 L20 P1 Y<the DRO Y + {{process.c_edge_y_mm:in.4dot}}>` (C edge at {{process.c_edge_y_mm:in.4dot}})."
 
 [[setups.operations]]
 instruction = "The blank lies along X: back the probe off .10 in +Y; MDI `G0 X-1.2992` (1/2 in in from the far end of the shortest blank): the C edge's place on Y there, toward −Y (Reading a size, a face's place; Y0 kept)."
-inspection = "That place within .002 of .7500, where the first touch set it (the blank lies along X). More: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op."
+inspection = "That place within .002 of {{process.c_edge_y_mm:in.4dot}}, where the first touch set it (the blank lies along X). More: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0508 }]
 
 [[setups.operations]]
 instruction = "`G54` Z0: face A, from the thickness written on the blank and the 3D probe touched on its top over the miked spot."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the blank's middle, 1/2 in in from its front edge). 3D probe, ball over the blank: `G10 L20 P1 Z<the middle thickness>` (the blank's middle reading, written over this spot in Setup 1). Probe out; console `M6 T1` (3/8 in end mill, at least {{process.em_projection_min_mm:in.2f}} in out of its collet)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the blank's middle, 1/2 in in from its front edge). 3D probe, ball over the blank: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the middle thickness>` (the top at the blank's middle reading, written over this spot in Setup 1: face A at Z0) and Setter reference with current tool. Probe out; console `M6 T1` (3/8 in end mill, at least {{process.em_projection_min_mm:in.2f}} in out of its collet)."
 
 [[setups.operations]]
 speed_kind = "spindle"

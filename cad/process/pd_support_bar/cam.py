@@ -643,7 +643,6 @@ def context(
     _agree(plan, "blank_length_max_mm", blank_max)
     skim = p["end_a_skim_mm"]
     _agree(plan, "sawn_end_a_mm", -skim)
-    _agree(plan, "sawn_pickup_x_mm", p["probe_radius_mm"] + skim)
     bar_min, bar_max = blank_min - skim, blank_max - skim
     _agree(plan, "bar_length_min_mm", bar_min)
     _agree(plan, "bar_length_max_mm", bar_max)

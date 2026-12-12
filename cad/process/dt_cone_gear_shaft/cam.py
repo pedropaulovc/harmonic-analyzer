@@ -258,7 +258,7 @@ def context(
         raise ValueError("the cutter is as wide as the land between the jaws")
     if p["em_projection_mm"] < jaw_top - floor + COLLET_OVER_JAWS_MM:
         raise ValueError("em_projection_mm: the collet would not clear the jaw tops")
-    _agree(plan, "probe_y_mm", land_r - p["probe_radius_mm"])
+    _agree(plan, "land_1_half_mm", land_r)
     clear = jaw_top + CLEAR_MM
 
     rpm, feed = _speed(plan, "keyseat")

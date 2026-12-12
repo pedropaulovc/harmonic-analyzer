@@ -9,20 +9,33 @@ LEFT end", and nothing on the sheet says where .5571 comes from. Two rules:
   bare number. :func:`test_the_standing_page_prints_the_shop_values` holds
   each row to its inventory/shop record (without printing raw record keys on
   the sheet).
-- Every work-zero entry that is not a bare value shows its terms right after
-  it, on both profiles (owner 2026-12-02: the datum prints on both, and a pro
-  reader needs the terms to check the reading too). An X or Y entry set
-  with the 3D probe other than the bare radius is a sum of
-  named terms, one of them a named shop radius:
-  ``G10 L20 P1 X-.5571`` (left end −.5000 − probe radius .0571); a reading
-  the operator checks ("reads Y -2.5571") likewise. A Z entry other than zero
-  names what it is: ``G10 L20 P1 Z.0200`` (the skim). Where every term
-  resolves (a literal or the plan's ``{{process.*}}`` parameters), the terms
-  must add up to the entry; a ``{{cad.*}}`` term is held by the plan's
-  ``cam.py`` instead, so the sum is not checked here.
+- Every work-zero number that is not a bare value shows its terms right
+  after it, on both profiles (owner 2026-12-02: the datum prints on both,
+  and a pro reader needs the terms to check the reading too). A step zeroes
+  with the probe widget (Zero tab, Z zero + setter reference) and puts a
+  face not at 0 at its value n by one offset from that zero (the convention
+  the owner approved on #4476, 2026-12-12): ``G10 L20 P1 X<the DRO X −
+  .5000>`` (left end at −.5000). The offset's n is a sum of signed, named
+  terms, which a label naming the place may lead ("the jaw top at +.4405:
+  jaw top 1.7695 − parallel height 1.3290"); one named term will do, and two
+  or more must add up to n where every term resolves (a literal or the
+  plan's ``{{process.*}}`` parameters; a ``{{cad.*}}`` term is held by the
+  plan's ``cam.py`` instead). The widget's X or Y zero holds the probe
+  radius, so the probe radius is never one of an X or Y offset's terms (a
+  face value less the radius is the old touch entry carried over); a face
+  put at the radius on purpose names it as the one term ("drum face at
+  +probe radius .0571": Y0 at the ball's centre). A reading the operator
+  checks ("reads Y -2.5571") is a sum of named terms, one of them the shop
+  radius by name, and a Z entry other than zero (a kept hand touch) names
+  what it is:
+  ``G10 L20 P1 Z.0020`` (the leaf). An X or Y entry set to a value is a
+  touch entry, which ``test_traveler_zeroing.py`` refuses.
 
-A line the builder works out (``Z<the DRO Z + d>``) is its own derivation and
-is not an entry here.
+An n the step writes as words (``Z<the DRO Z + d>``, ``Y<the DRO Y + F/2>``)
+is its own derivation, and a number it then works out on the same axis as
+an example ("for .500, ``Y<the DRO Y + .2500>``") needs none. A shift with
+no widget zero before it in its step (a patch left, a deeper cut) moves a
+zero the step already set and is not an entry here.
 """
 
 from __future__ import annotations
@@ -44,6 +57,12 @@ _BINDING = r"[−+-]?\{\{(?:cad|process)\.\w+(?::[^}]*)?\}\}"
 VALUE = rf"(?:{_BINDING}|{_LITERAL})"
 # An entry the operator types: a whole code span.
 SPAN_ENTRY = re.compile(rf"`G10 L20 P1 ([XYZ])({VALUE})`")
+# An offset from the DRO; one whose n is a single number, and the widget
+# zero it offsets (a Z one after Z zero + setter reference, an X or Y one
+# after the Zero tab).
+DRO_OFFSET = re.compile(r"`G10 L20 P1 ([XYZ])<the DRO \1 ([^`<>]*)>`")
+NUMBER_OFFSET = re.compile(rf"([+−-]) ({VALUE})")
+WIDGET_ZERO = {"X": re.compile(r"\bZero tab\b"), "Y": re.compile(r"\bZero tab\b"), "Z": re.compile(r"\bZ zero \+ setter reference\b")}
 # A reading off the DRO: every axis value in a clause that opens with
 # "reads", up to the clause's end ("reads Y-2.5971 before ..., Y-2.5571 after").
 READS = re.compile(r"\breads?\b")
@@ -71,8 +90,8 @@ def _number(text: str, params: dict[str, float]) -> float | None:
 
 
 def _bare(axis: str, text: str, params: dict[str, float]) -> bool:
-    """Zero, or on X or Y a bare radius (the standing Zeroing row's own
-    entry, literal or a parameter that holds it); a Z touch takes no radius."""
+    """Zero, or on X or Y a bare radius (a reading of the ball's centre on
+    the face, literal or a parameter that holds it); Z takes no radius."""
     radii = set() if axis == "Z" else {probe_radius_in()}
     if text.lstrip("−+-") in radii:
         return True
@@ -80,14 +99,36 @@ def _bare(axis: str, text: str, params: dict[str, float]) -> bool:
     return value is not None and round(abs(value), 4) in {0.0, *map(float, radii)}
 
 
-def entries(text: str) -> list[tuple[str, str, int, str]]:
-    """(axis, value, end, as printed) for each work-zero entry, in order."""
-    found = {m.start(): (m[1], m[2], m.end(), m[0]) for m in SPAN_ENTRY.finditer(text)}
+def _offsets(text: str) -> Iterator[tuple[int, tuple[str, str, str, int, str]]]:
+    """Each DRO offset whose n is one number, after its axis's widget zero
+    in the same text and not the worked example of a line in words."""
+    worded = set()
+    for m in DRO_OFFSET.finditer(text):
+        axis, n = m[1], m[2].strip()
+        number = NUMBER_OFFSET.fullmatch(n)
+        if number is None:
+            worded.add(axis)
+            continue
+        if axis in worded or not WIDGET_ZERO[axis].search(text, 0, m.start()):
+            continue
+        sign, value = number[1], number[2].lstrip("+")
+        if sign != "+":
+            value = value[1:] if value[0] in "−-" else f"−{value}"
+        yield m.start(), ("offset", axis, value, m.end(), m[0])
+
+
+def entries(text: str) -> list[tuple[str, str, str, int, str]]:
+    """(kind, axis, value, end, as printed) for each work-zero entry, in
+    order: a Z ``entry`` set to a value, a ``reading`` and an ``offset``.
+    An X or Y entry set to a value is a touch entry
+    (``test_traveler_zeroing.py``)."""
+    found = {m.start(): ("entry", m[1], m[2], m.end(), m[0]) for m in SPAN_ENTRY.finditer(text) if m[1] == "Z"}
+    found.update(_offsets(text))
     for r in READS.finditer(text):
         end = CLAUSE_END.search(text, r.end())
         clause_end = end.start() if end else len(text)
         for m in READING.finditer(text, r.end(), clause_end):
-            found.setdefault(m.start(), (m[1], m[2], m.end(), f"reads {m[0]}"))
+            found.setdefault(m.start(), ("reading", m[1], m[2], m.end(), f"reads {m[0]}"))
     return [found[key] for key in sorted(found)]
 
 
@@ -107,25 +148,33 @@ def _term_value(term: str) -> str | None:
 
 def derivation_findings(text: str, params: dict[str, float]) -> list[str]:
     found = []
-    for axis, value, end, shown in entries(text):
-        if _bare(axis, value, params):
+    for kind, axis, value, end, shown in entries(text):
+        if kind != "offset" and _bare(axis, value, params):
             continue
         d = DERIVATION.match(text, end)
         if d is None:
-            example = "(the skim)" if axis == "Z" else "(left end −.5000 − probe radius .0571)"
+            example = {"offset": "(left end at −.5000)", "reading": "(left end −.5000 − probe radius .0571)"}.get(kind, "(the leaf)")
             found.append(f"{shown}: no derivation after it (#3993: {shown} {example})")
             continue
         inside = d[1]
-        terms = _terms(inside)
-        # A zero set with the ball centred in a bore (the DRO halved) holds
-        # no radius: one term naming the centre.
-        centred = axis != "Z" and len(terms) == 1 and re.search(r"\bcent(?:re|er)\b", inside)
-        if (axis == "Z" or centred) and len(terms) == 1:
+        # An offset's terms may follow a label naming the place n puts the
+        # face at: (the jaw top at +.4405: jaw top 1.7695 − parallel 1.3290).
+        terms = _terms(inside.rsplit(": ", 1)[-1] if kind == "offset" else inside)
+        # A face value less the probe radius is the old touch entry carried
+        # over: the widget's zero already holds the radius. One term may name
+        # it, a face put at the radius on purpose (Y0 at the ball's centre).
+        if kind == "offset" and axis != "Z" and len(terms) > 1 and any(name in term for _, term in terms for name in SHOP_RADII):
+            found.append(f"{shown} ({inside}): the widget's zero holds the probe radius; a face value and the radius is the old touch entry")
+            continue
+        # One term names the value: an offset's place, a Z entry's leaf, a
+        # reading with the ball centred in a bore (the DRO halved).
+        centred = kind == "reading" and re.search(r"\bcent(?:re|er)\b", inside)
+        if len(terms) == 1 and (kind == "offset" or axis == "Z" or centred):
             if not re.search(r"[A-Za-z]{2}", BINDING.sub("", inside)):
                 found.append(f"{shown} ({inside}): the derivation does not name what the value is")
             continue
         if len(terms) < 2:
-            found.append(f"{shown} ({inside}): an X or Y entry is a sum of named terms, one a shop radius")
+            found.append(f"{shown} ({inside}): an X or Y reading is a sum of named terms, one a shop radius")
             continue
         values = []
         for sign, term in terms:
@@ -137,8 +186,8 @@ def derivation_findings(text: str, params: dict[str, float]) -> list[str]:
             values.append((sign, term, number))
         if values is None:
             continue
-        radii = [(term, number) for _, term, number in values if any(name in term for name in SHOP_RADII)]
-        if axis != "Z":
+        if kind == "reading" and axis != "Z":
+            radii = [(term, number) for _, term, number in values if any(name in term for name in SHOP_RADII)]
             if len(radii) != 1:
                 found.append(f"{shown} ({inside}): names no shop radius (probe radius {probe_radius_in()})")
                 continue
@@ -187,21 +236,30 @@ def test_every_work_zero_entry_shows_its_derivation(stem: str) -> None:
     "text",
     [
         "the 3D probe reads X -.5571 on the LEFT end",
-        "the LEFT end toward +X, `G10 L20 P1 X-.1171`.",
-        "`G10 L20 P1 X-.1171` (its .0571 radius plus the .060 skim)",
-        "`G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0550)",
-        "`G10 L20 P1 X-.5571` (left end −.5000 − probe radius .0649)",
-        "`G10 L20 P1 X-.5571` (−.5000 − probe radius .0571)",
+        "the probe reads X -.5571 (its .0571 radius plus the .500 end)",
+        "the probe reads X -.5571 (left end −.5000 − probe radius .0550)",
+        "the probe reads X -.5571 (left end −.5000 − probe radius .0649)",
+        "the probe reads X -.5571 (−.5000 − probe radius .0571)",
+        "the probe reads X -.1749 (left end −.1000 − edge finder radius .0749)",
+        "the probe reads X -.5571 (left end −.5000 − corner radius .0571)",
         "`G10 L20 P1 Z.0200`.",
         "`G10 L20 P1 Z.0200` (.0200)",
-        "`G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`.",
-        "`G10 L20 P1 X-.1749` (left end −.1000 − edge finder radius .0749)",
         "`G10 L20 P1 Z.1000`.",
-        "`G10 L20 P1 X.1000` (its .100 radius)",
         "`G10 L20 P1 Z-.0571`.",
         "the probe reads Y-2.5971 (front edge −2.5000 − edge stock .0400 − probe radius .0571) before, Y-2.5571 after.",
         "it reads Y-2.5571 (front edge −2.5000 − probe radius .0571) and Z .1970 once faced.",
-        "`G10 L20 P1 X-.5571` (left end −.5000 − corner radius .0571)",
+        # An offset after the widget's zero (#4476): its n shows its terms,
+        # which never name the probe radius the widget's zero holds.
+        "Zero tab X, corner BL: on the left end. `G10 L20 P1 X<the DRO X − .5000>`.",
+        "Zero tab X, corner BL: on the left end. `G10 L20 P1 X<the DRO X − .5000>` (−.5000)",
+        "Zero tab X, corner BL: on the left end. `G10 L20 P1 X<the DRO X − .5571>` (left end −.5000 − probe radius .0571)",
+        "Zero tab Y, corner TL: on the pin. `G10 L20 P1 Y<the DRO Y + .2761>` (pin radius .2190 + probe radius .0571)",
+        "Zero tab Y, corner BL: on the fixed jaw. `G10 L20 P1 Y<the DRO Y − .0060>` (W 3.9940 − 4.0100 nominal)",
+        "Zero tab Y, corner BL: on the fixed jaw. `G10 L20 P1 Y<the DRO Y + {{process.y_off_mm:in.4dot}}>`.",
+        "Ball over the pad: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + .0200>`, then Setter reference with current tool.",
+        "Ball over the pad: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + .0200>` (.0200), then Setter reference with current tool.",
+        "Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + .8335>` (jaw top 1.7695 − parallels .500 − shank .4260)",
+        "Z zero + setter reference on the jaw top: `G10 L20 P1 Z<the DRO Z + .4405>` (the jaw top at +.4405: jaw top 1.7695 − parallel height 1.2500)",
     ],
 )
 def test_a_bare_or_wrong_derivation_is_caught(text: str) -> None:
@@ -212,16 +270,23 @@ def test_a_bare_or_wrong_derivation_is_caught(text: str) -> None:
     "text",
     [
         "the 3D probe reads X -.5571 (left end −.5000 − probe radius .0571) on the LEFT end",
-        "`G10 L20 P1 X-.1171` (left end −.0600 skim − probe radius .0571)",
-        "`G10 L20 P1 Y-.0571`; `G10 L20 P1 Z0`",
+        "`G10 L20 P1 Z0`",
         "`G10 L20 P1 Z.0200` (the skim)",
         "`G10 L20 P1 Z{{process.end_skim_mm:in.4dot}}` (the {{process.end_skim_mm:in.3dot}} skim)",
         "`G10 L20 P1 Z<the DRO Z + .0100>`",
-        "`G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end {{cad.end_in:.4dot}} − probe radius .0571)",
-        "W = 3.9940 enters `G10 L20 P1 Y-.0631` (W 3.9940 − 4.0000 nominal − probe radius .0571)",
-        "`G10 L20 P1 Y.2761` (pin radius .2190 + probe radius .0571)",
         "the probe reads Y-2.5971 (front edge −2.5000 − edge stock .0400 − probe radius .0571) before, Y-2.5571 (front edge −2.5000 − probe radius .0571) after.",
         "it reads X .0571 at Y0 and Z .1970 (the thickness target).",
+        "Zero tab X, corner BL: on the left end. `G10 L20 P1 X<the DRO X − .5000>` (left end at −.5000)",
+        "Zero tab Y, corner BL: on the fixed jaw. W = 3.9940 enters `G10 L20 P1 Y<the DRO Y − .0060>` (W 3.9940 − 4.0000 nominal)",
+        "Zero tab Y, corner TL: on the pin's far side. `G10 L20 P1 Y<the DRO Y + .2190>` (pin radius .2190)",
+        "Zero tab X, corner BL: on the left end. `G10 L20 P1 X<the DRO X + {{process.x_off_mm:in.4dot}}>` (left end {{cad.end_in:.4dot}} − skim {{process.skim_mm:in.4dot}})",
+        "Zero tab Y, corner BL, on the fixed jaw; then `G10 L20 P1 Y<the DRO Y + F/2>` (F the reading: the jaw's face at half of it); for .500, `G10 L20 P1 Y<the DRO Y + .2500>`.",
+        "Ball over the pad: Z zero + setter reference. SHORT back: then `G10 L20 P1 Z<the DRO Z − .0300>` (takes .0200), and Setter reference with current tool.",
+        "Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + .8335>` (jaw top 1.7695 − parallels .500 − shank .4360), then Setter reference with current tool.",
+        # No widget zero before it in the step: a shift, not an entry.
+        "Sawn patch left: `G10 L20 P1 X<the DRO X − .0100>` and rerun.",
+        "Z zero + setter reference on the jaw top: `G10 L20 P1 Z<the DRO Z + .4405>` (the jaw top at +.4405: jaw top 1.7695 − parallel height 1.3290), then Setter reference with current tool.",
+        "Zero tab Y, corner BL: on the drum. `G10 L20 P1 Y<the DRO Y + .0571>` (drum face at +probe radius .0571); Y0 at the ball's centre.",
     ],
 )
 def test_a_shown_derivation_passes(text: str) -> None:
@@ -229,8 +294,8 @@ def test_a_shown_derivation_passes(text: str) -> None:
 
 
 def test_bound_terms_must_add_up() -> None:
-    params = {"x_set_mm": -0.1171 * IN, "skim_mm": 0.06 * IN}
-    good = "`G10 L20 P1 X{{process.x_set_mm:in.4dot}}` (left end −{{process.skim_mm:in.4dot}} skim − probe radius .0571)"
+    params = {"x_off_mm": 0.1171 * IN, "skim_mm": 0.06 * IN}
+    good = "Zero tab X, corner BL: on the left end. `G10 L20 P1 X<the DRO X − {{process.x_off_mm:in.4dot}}>` (left end −{{process.skim_mm:in.4dot}} skim − stock .0571)"
     assert derivation_findings(good, params) == []
     assert derivation_findings(good, {**params, "skim_mm": 0.07 * IN}) != []
 
@@ -296,6 +361,15 @@ def test_the_standing_page_names_the_radius_its_zeroing_row_uses() -> None:
     texts = dict(standing_texts())
     zeroing = next(text for text in texts.values() if "the trigger the controller latched" in text)
     assert f"plus or minus the probe radius, {probe_radius_in()}" in zeroing
-    assert f"`G10 L20 P1 X<n − {probe_radius_in()}>` touching toward +X" in zeroing
+    assert "`G10 L20 P1 X<the DRO X + n>` puts the face just zeroed at n" in zeroing
     assert derivation_findings(zeroing, {}) == []
     assert all(derivation_findings(text, {}) == [] for _, text in printed(texts, "standing"))
+
+
+def test_the_standing_example_offset_shows_its_terms() -> None:
+    # The shop values block's own example is an offset the rules check:
+    # its terms are shop values by name and add up to n.
+    text = shop_value_rows()["How a traveler uses them"]
+    assert [kind for kind, *_ in entries(text)] == ["offset"]
+    assert derivation_findings(text, {}) == []
+    assert "then Setter reference with current tool" in text

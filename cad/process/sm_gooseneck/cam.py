@@ -528,12 +528,9 @@ def context(
     if plunge2 > feed2:
         raise ValueError("ball_plunge_feed_per_min_mm is over the groove's feed")
 
-    # Work zero entries: the 3D probe stops its effective radius off the
-    # edge (the plan's; test_traveler_zeroing pins it to cnc.touch-probe).
+    # The 3D probe's effective radius (the plan's; test_traveler_zeroing pins
+    # it to cnc.touch-probe): the touches' starts below stand off it.
     probe = p["probe_radius_mm"]
-    _agree(plan, "x_set_mm", g["x_left"] - probe)
-    _agree(plan, "x_set_b_mm", -(g["x_left"] - probe))
-    _agree(plan, "y_set_mm", g["y_back"] + probe)
 
     numbers = {
         t["id"]: n

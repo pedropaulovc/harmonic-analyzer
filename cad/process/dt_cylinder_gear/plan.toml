@@ -271,7 +271,6 @@ rim_end_in = 2.818
 rim_end_mm = 71.5772
 # Setup 5. The probe (cnc.toml cnc.touch-probe): .0571 effective radius.
 probe_radius_mm = 1.4515
-probe_x_set_in = -0.0571
 probe_x_near_in = 0.059
 probe_x_far_in = 2.759
 probe_y_back_face_in = 0.4
@@ -851,7 +850,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). X0: jog the ball, by eye, into the gap between the jaw fronts and blank 1, about .10 short of its back face, {{process.probe_y_back_face_in:.2dot}} out toward you and {{process.probe_over_axis_in:.2dot}} above the axis (on the face, the body over the rims). Touch toward +X: `G10 L20 P1 X{{process.probe_x_set_in:.4dot}}` (Zeroing). Out: `G91 G0 X-.1000`, `G0 Y-{{process.probe_out_in:.4dot}}`, `G90`: the ball outside the rims."
+instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). X0: jog the ball, by eye, into the gap between the jaw fronts and blank 1, about .10 short of its back face, {{process.probe_y_back_face_in:.2dot}} out toward you and {{process.probe_over_axis_in:.2dot}} above the axis (on the face, the body over the rims). Zero tab X, corner BL: on blank 1's back face (Zeroing). Out: `G91 G0 X-.1000`, `G0 Y-{{process.probe_out_in:.4dot}}`, `G90`: the ball outside the rims."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -874,7 +873,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); touch it downward: `G10 L20 P1 Z<half blank 5's tips (card)>` (Zeroing): Z0 the axis. `G0 X{{process.x_touch_in:.4dot}} Y0`; `G0 Z3.0000`."
+instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); ball over it: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + half blank 5's tips (card)>` (the crest at half the tips over the axis) and Setter reference with current tool: Z0 the axis. `G0 X{{process.x_touch_in:.4dot}} Y0`; `G0 Z3.0000`."
 
 [[setups.operations]]
 speed_kind = "other"

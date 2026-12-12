@@ -358,7 +358,7 @@ instruction_detailed = "3D probe in. Ball about .15 below the hub's top. X: besi
 
 [[setups.operations]]
 instruction = "`G54` Z0: the plate's upper face, the 3D probe on a tooth."
-instruction_detailed = "Raise Z clear of the hub. MDI, over a tooth's flat land: T12 `G0 X{{process.t12_land_x_in:.4dot}} Y{{process.t12_land_y_in:.4dot}}`; T18 `G0 X{{process.t18_land_x_in:.4dot}} Y0`; T24 `G0 X{{process.t24_land_x_in:.4dot}} Y{{process.t24_land_y_in:.4dot}}`. The ball stands over the tooth, not over a gap or the tooth's sloped edge: if not, seat the wheel again (Op 20). Probe the land: `G10 L20 P1 Z0`."
+instruction_detailed = "Raise Z clear of the hub. MDI, over a tooth's flat land: T12 `G0 X{{process.t12_land_x_in:.4dot}} Y{{process.t12_land_y_in:.4dot}}`; T18 `G0 X{{process.t18_land_x_in:.4dot}} Y0`; T24 `G0 X{{process.t24_land_x_in:.4dot}} Y{{process.t24_land_y_in:.4dot}}`. The ball stands over the tooth, not over a gap or the tooth's sloped edge: if not, seat the wheel again (Op 20). Probe the land: Z zero + setter reference."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -367,7 +367,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run the wheel's hub file (`M6 T1`, 1/4 in end mill, at least {{process.endmill_out_min_in:.2dot}} out of the collet; set 2800): the hub milled off in levels of {{process.hub_level_mm:in.3dot}} at most, each entered by one helical turn down round the outermost circle (inside the teeth), then circles from just inside the gap pins in to the supplied bore, the last level at Z0. The file ends with the cutter raised; spindle off at its switch, stopped."
 settings = "endmill-carbide-3fl-1-4-1018-cf"
-inspection = "Flush (HUB REMOVED FLUSH): combination square's blade across plate along X; no step a fingernail catches, blade does not rock. Step proud: `G10 L20 P1 Z<the DRO Z + .0010>`, rerun hub file (keep lower Z0 for holes)."
+inspection = "Flush (HUB REMOVED FLUSH): combination square's blade across plate along X; no step a fingernail catches, blade does not rock. Step proud: `G10 L20 P1 Z<the DRO Z + .0010>`, then Setter reference with current tool; rerun hub file (keep lower Z0 for holes)."
 gauge_checks = "other"
 uses = ["straightedge"]
 milling_cuts = [

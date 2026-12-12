@@ -511,7 +511,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the drum's operator side, .50 from its chuck-side end, level with the axis by eye: touch toward +Y, `G10 L20 P1 Y0` (drum face +{{process.probe_radius_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}); Y0 at the ball's centre. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the drum. Toward +Y again, its place (Reading a size, a face's place; Y0 kept). Raise the probe clear."
+instruction = "3D probe in (console `M6 T99`). Its ball beside the drum's operator side, .50 from its chuck-side end, level with the axis by eye. Zero tab Y, corner BL: on the drum's side; then `G10 L20 P1 Y<the DRO Y + {{process.probe_radius_mm:in.4dot}}>` (drum face at +probe radius {{process.probe_radius_mm:in.4dot}}): Y0 at the ball's centre. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the drum. Toward +Y again, its place (Reading a size, a face's place; Y0 kept). Raise the probe clear."
 inspection = "That place within {{process.axis_agree_in:.4dot}} of {{process.probe_radius_mm:in.4dot}} (the face stands a probe radius past Y0): the head's axis runs along X. Not: slacken the head's bolts, tap its tail round, toward −Y when the place reads under {{process.probe_radius_mm:in.4dot}} and toward +Y when over, tighten; this op again."
 gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
@@ -520,7 +520,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0 and vertical level. Ball past end A, level with axis by eye, about .25 toward operator: touch end A toward −X (`G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`). Raise clear; `G0 Y<{{process.probe_radius_mm:in.4dot}} + half of D>` (over crest); at `X-.5000` and `X-5.5000`, read the crest's Z place (Reading a size, a face's place each). Raise; probe out."
+instruction = "X0 and vertical level. Ball past end A, level with axis by eye, about .25 toward operator. Zero tab X, corner BR: on end A, from the right (at the trigger the ball's centre stands a probe radius, {{process.x_probe_set_in:.4dot}}, past it). Raise clear; `G0 Y<{{process.probe_radius_mm:in.4dot}} + half of D>` (over crest); at `X-.5000` and `X-5.5000`, read the crest's Z place (Reading a size, a face's place each). Raise; probe out."
 inspection = "The two Z places agree within {{process.axis_agree_in:.4dot}}: the head's swivel is level in the vertical plane. Not: loosen the BS-0's swivel lock, tilt its spindle level, lock it, and repeat Ops 90 and 100."
 gauge_checks = [{ gauge = "mill-z-dro", offset_band_mm = [-0.0254, 0.0254] }]
 

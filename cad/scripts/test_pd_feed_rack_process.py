@@ -175,7 +175,6 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         # other side.
         ("rod_cross_mm", 7.874, "rod_cross_mm"),
         ("tap_inset_mm", 2.6, "tap_inset_mm"),
-        ("y_touch_mm", 5.0, "y_touch_mm"),
         ("spot_dia_mm", 2.0, "spot"),
         ("peck_mm", 1.5, "peck_mm"),
         ("drill_tip_height_mm", -3.3, "drill_tip_height_mm"),

@@ -221,13 +221,11 @@ bond_area_mm2 = 1615.642
 # setting's feed and speed, unchanged.
 face_cutter_dia_mm = 12.7
 outline_trim_mm = 0.762
-# The stick's frame as the traveler prints it (cam.py checks both): the
-# ruled edge at Y-(outline_trim_mm + the drawing's width), and the X the
-# 3D probe sets on the blank's raw right end, its effective radius (cnc.toml
-# cnc.touch-probe; test_traveler_zeroing pins it) + outline_trim_mm.
+# The stick's frame (cam.py checks it): the ruled edge at
+# Y-(outline_trim_mm + the drawing's width), as the traveler prints it. X0
+# stands outline_trim_mm inside the blank's raw right end (the traveler
+# prints the widget's zero on that end + outline_trim_mm).
 ruled_edge_y_mm = 8.763
-probe_radius_mm = 1.4515
-datum_find_x_mm = 2.2135
 outline_radial_max_mm = 0.889
 outline_breakthrough_mm = 0.082
 outline_depth_mm = 3.384
@@ -416,10 +414,10 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 the bar's right end, Y0 its rear face: 3D probe, its ball .10 below the bar's top."
-instruction_detailed = "3D probe, its ball .10 below the bar's top (the bar stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaws). On the bar's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}` (right end .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). On its rear face toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (rear face .0000 + probe radius {{process.probe_radius_mm:in.4dot}}); both times the ball's centre is past the face."
+instruction_detailed = "3D probe, its ball .10 below the bar's top (the bar stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaws). Zero tab X, corner TR, on the bar's right end. Zero tab Y, corner TR, on its rear face, over the fixed jaw."
 
 [[setups.operations]]
-instruction = "3D probe, ball over the bar's top: `G10 L20 P1 Z0`."
+instruction = "3D probe, ball over the bar's top: Z zero + setter reference."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"
@@ -431,7 +429,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ms-stick-01-fixture-face (`M6 T1`, the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2800): two passes along the bar's whole top, {{process.fixture_face_mm:in.3dot}} deep, out past both ends. At file end, T1 raised; spindle off at its switch, stopped: leave the bar clamped and brush the chips off the faced top."
-inspection = "Whole top freshly cut end to end: no as-bought skin left.\nStop: Skin left: touch the 3D probe on the top again (`G10 L20 P1 Z0`) and run ms-stick-01-fixture-face again."
+inspection = "Whole top freshly cut end to end: no as-bought skin left.\nStop: Skin left: the 3D probe on the top again (Z zero + setter reference) and run ms-stick-01-fixture-face again."
 gauge_checks = "other"
 settings = "ms-stick-em-half-brass"
 fluid = "aluminium.mill"
@@ -483,10 +481,10 @@ steps = [
 
 [[setups.operations]]
 instruction = "`G54` Y0 the blank's rear edge, X0 {{process.outline_trim_mm:in.3dot}} inside its right end: 3D probe, its ball's centre .04 below the blank's top, on the brass only."
-instruction_detailed = "3D probe, its ball's centre .04 below the blank's top, on the brass only. On the blank's rear edge toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (rear edge .0000 + probe radius {{process.probe_radius_mm:in.4dot}}). On its right end toward −X: `G10 L20 P1 X{{process.datum_find_x_mm:in.4dot}}` (right end {{process.outline_trim_mm:in.4dot}} trim + probe radius {{process.probe_radius_mm:in.4dot}})."
+instruction_detailed = "3D probe, its ball's centre .04 below the blank's top, on the brass only. Zero tab Y, corner TR, on the blank's rear edge, over the fixed jaw. Zero tab X, corner TR, on its right end; then `G10 L20 P1 X<the DRO X + {{process.outline_trim_mm:in.4dot}}>` (the right end at +{{process.outline_trim_mm:in.4dot}}, X0 the trim inside it)."
 
 [[setups.operations]]
-instruction = "3D probe, ball over the RULED FACE at mid-length: `G10 L20 P1 Z0`. Probe out. Z0 is now the face itself; the tape stack lies under it."
+instruction = "3D probe, ball over the RULED FACE at mid-length: Z zero + setter reference. Probe out. Z0 is now the face itself; the tape stack lies under it."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"
@@ -534,10 +532,10 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.zero_end_length_mm}}
 instruction = "Look at the engraving bit's tip under magnification (a phone camera's macro is enough): the 0.1 mm flat must be whole and unchipped, since every groove is cut as much wider as the tip is. Chipped, broken or blunt: take another of the three."
 
 [[setups.operations]]
-instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top, on the stick's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}` (DATUM END .0000 + probe radius {{process.probe_radius_mm:in.4dot}})."
+instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top. Zero tab X, corner TR, on the stick's right end (the DATUM END)."
 
 [[setups.operations]]
-instruction = "3D probe, ball over the RULED FACE at mid-length: `G10 L20 P1 Z0`. Probe out."
+instruction = "3D probe, ball over the RULED FACE at mid-length: Z zero + setter reference. Probe out."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"

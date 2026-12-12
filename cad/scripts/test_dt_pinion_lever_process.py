@@ -685,8 +685,6 @@ def test_the_tip_face_beside_the_tab_is_cut_but_for_the_small_corner(
         ("crown_floor_z_mm", 5.08, "crown_floor_z_mm"),
         ("rod_step_deg", 9.0, "rod_step_deg"),
         ("dome_step_deg", 4.0, "dome_step_deg"),
-        ("probe_jaw_y_mm", 26.035, "probe_jaw_y_mm"),
-        ("probe_end_x_mm", -22.86, "probe_end_x_mm"),
         ("drill_tip_mm", 7.5, "drill_tip_mm"),
         ("ref_tip_mm", 15.0, "ref_tip_mm"),
         ("root_reach_mm", 5.08, "root_reach_mm"),

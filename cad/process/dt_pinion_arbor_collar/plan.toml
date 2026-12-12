@@ -325,7 +325,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` Y0 the turned O.D.'s axis, X0 face F, Z0 the top of the turned O.D.: 3D probe."
-instruction_detailed = "3D probe in, its ball level with the blank's axis on the turned O.D. in the overhang: Y0 midway between the O.D.'s two sides as Reading a size says, from the −Y side first (raising Z clear of the blank between sides). Raise Z clear of the blank, jog X about .3 in left of face F, MDI `G0 Y.2264` (on face F's ring between the Ø.313 bore and Ø.59 O.D.), jog Z down to axis height, and touch face F toward +X: `G10 L20 P1 X-.0571`. Jog X left .3 in and Z up clear; MDI `G0 X.1181 Y0` over the overhang, ball over the O.D. top: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe in, its ball level with the blank's axis on the turned O.D. in the overhang: Y0 midway between the O.D.'s two sides as Reading a size says, from the −Y side first (raising Z clear of the blank between sides). Raise Z clear of the blank, jog X about .3 in left of face F, MDI `G0 Y.2264` (on face F's ring between the Ø.313 bore and Ø.59 O.D.), jog Z down to axis height: Zero tab X, corner BL, on face F. Jog X left .3 in and Z up clear; MDI `G0 X.1181 Y0` over the overhang, ball over the O.D. top: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 fluid = "drill"

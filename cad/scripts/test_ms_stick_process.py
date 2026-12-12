@@ -223,8 +223,6 @@ def test_the_fixture_bar_holds_under_the_screening_load(ctx) -> None:
         ("fixture_proud_mm", 5.8547, "fixture_proud_mm"),
         ("fixture_grip_mm", 25.4, "fixture_grip_mm"),
         ("ruled_edge_y_mm", 8.7, "ruled_edge_y_mm"),
-        ("datum_find_x_mm", 3.4, "datum_find_x_mm"),
-        ("probe_radius_mm", 3.0, "datum_find_x_mm"),
         ("blank_scribe_in", 8.05, "blank_scribe_in"),
         ("fixture_clamp_end_mm", 240.0, "fixture_clamp_end_mm"),
         ("tick_rough_depth_mm", 0.7, "tick_rough_depth_mm"),

@@ -190,7 +190,6 @@ def test_each_plate_stays_inside_the_mills_reach_on_the_table(context, tmp_path)
         ("ovality_fraction_max", 0.03, "ovality_max_mm"),
         ("arm_line_mm", 94.0, "arm_line_mm"),
         ("foot_line_mm", 500.0, "foot_line_mm"),
-        ("x_set_b_mm", 115.0, "x_set_b_mm"),
         ("b_hole_station_mm", 157.97, "b_hole_station_mm"),
         ("tool_y_span_mm", 183.99, "tool_y_span_mm"),
         ("form_y0_table_mm", 116.0, "form_y0_table_mm"),

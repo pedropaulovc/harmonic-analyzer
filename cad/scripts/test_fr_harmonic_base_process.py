@@ -226,6 +226,7 @@ def test_a_cross_seat_holding_that_does_not_fit_is_refused(key, value, match) ->
         ("socket_helix_dia_mm", 20.0),
         ("socket_last_dia_mm", 25.7),
         ("plate_finish_depth_mm", 19.05),
+        ("flange_half_mm", 145.0),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value) -> None:

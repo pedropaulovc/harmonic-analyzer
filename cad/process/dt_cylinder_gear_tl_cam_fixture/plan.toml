@@ -454,7 +454,7 @@ inspection = "Clock-pin hole depth {{cad.clock_pin_hole_depth_min_in:.3dot}}–{
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clock_pin_hole_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If the depth is under {{cad.clock_pin_hole_depth_min_in:.3dot}} in Op 160: lower Z0 by d = .200 − the depth (the standing page's shift), then run dt-cylinder-gear-tl-cam-fixture-02-pin-deepen from its start: Op 140's #53 (`M6 T4`, set 2800) and Op 150's reamer (`M6 T5`, set 2585) in the clock-pin hole only, each d deeper; then Op 160 again. Over {{cad.clock_pin_hole_depth_max_in:.3dot}}: the body is scrap; make another from Setup 1."
+instruction = "If the depth is under {{cad.clock_pin_hole_depth_min_in:.3dot}} in Op 160: lower Z0 by d = .200 − the depth (the standing page's shift), then Setter reference with current tool; then run dt-cylinder-gear-tl-cam-fixture-02-pin-deepen from its start: Op 140's #53 (`M6 T4`, set 2800) and Op 150's reamer (`M6 T5`, set 2585) in the clock-pin hole only, each d deeper; then Op 160 again. Over {{cad.clock_pin_hole_depth_max_in:.3dot}}: the body is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"

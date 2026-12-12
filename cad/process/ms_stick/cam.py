@@ -615,10 +615,8 @@ def context(
         raise ValueError(
             "the stick's frame does not put the plain edge at Y−trim and the zero end at X−length"
         )
-    # The frame values the traveler prints: the ruled edge's Y, and the X the
-    # 3D probe sets on the raw right end, trim outside X0.
+    # The frame value the traveler prints: the ruled edge's Y.
     _agree(plan, "ruled_edge_y_mm", -ruled_y)
-    _agree(plan, "datum_find_x_mm", p["probe_radius_mm"] + trim)
     raw_x = (-length - surplus, trim)
     raw_y = (-p["blank_width_max_mm"], 0.0)
     # The fixture bar across: its rear face is the fence the blank's rear

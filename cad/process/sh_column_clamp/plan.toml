@@ -579,7 +579,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.blank_length_ma
 
 [[setups.operations]]
 instruction = "`G54` X0 left end, Y0 fixed jaw, Z0 parallels' top: 3D probe."
-instruction_detailed = "3D probe: ball .10 below jaw top on fixed jaw beside blank toward +Y, `G10 L20 P1 Y-.0571`; on blank's LEFT end toward +X, `G10 L20 P1 X-.0571`. Raise Z clear; MDI `G0 X-.5000 Y-.0900` (left of blank, over fixed-jaw parallel); ball over parallel: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw beside the blank. Zero tab X, corner BL: on the blank's LEFT end. Raise Z clear; MDI `G0 X-.5000 Y-.0900` (left of blank, over fixed-jaw parallel); ball over parallel: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -595,7 +595,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-01-bottom (`M6 T1`: 1/2 in end mill in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; set 2800): skim top face {{process.bottom_skim_mm:in.3dot}}. Cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, re-run, then `G10 L20 P1 Z<the DRO Z − .0100>` for next blank. Unclamp; mark face B and blank's number."
+instruction = "Run sh-column-clamp-01-bottom (`M6 T1`: 1/2 in end mill in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; set 2800): skim top face {{process.bottom_skim_mm:in.3dot}}. Cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; re-run, then `G10 L20 P1 Z<the DRO Z − .0100>`, then Setter reference with current tool, for next blank. Unclamp; mark face B and blank's number."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "bottom face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.bottom_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.blank_length_max_mm}}"] },
@@ -635,7 +635,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-02-mating (`M6 T1`; 2800): skim mating face M {{process.mating_skim_mm:in.3dot}} (keep free of dings). Cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, re-run, then `G10 L20 P1 Z<the DRO Z − .0100>` for next blank. Unclamp; mark M lightly with marker (do not scribe)."
+instruction = "Run sh-column-clamp-02-mating (`M6 T1`; 2800): skim mating face M {{process.mating_skim_mm:in.3dot}} (keep free of dings). Cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; re-run, then `G10 L20 P1 Z<the DRO Z − .0100>`, then Setter reference with current tool, for next blank. Unclamp; mark M lightly with marker (do not scribe)."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "mating face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.mating_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.blank_length_max_mm}}"] },
@@ -684,7 +684,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.height_max_in:.3dot}}: reclamp as before; write the excess, the reading − {{cad.height_mm:in.3dot}}; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.height_mm:in.3dot}})>`; run sh-column-clamp-03-height again and measure again. Then `G10 L20 P1 Z<the DRO Z − the written excess>`: Z0 goes back for the next blank. Under {{cad.height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
+instruction = "Over {{cad.height_max_in:.3dot}}: reclamp as before; write the excess, the reading − {{cad.height_mm:in.3dot}}; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.height_mm:in.3dot}})>`, then Setter reference with current tool; run sh-column-clamp-03-height again and measure again. Then `G10 L20 P1 Z<the DRO Z − the written excess>`, then Setter reference with current tool: Z0 goes back for the next blank. Under {{cad.height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -711,11 +711,11 @@ gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups.operations]]
 instruction = "`G54` X0 LEFT face (M), Y0 fixed jaw (Top): 3D probe on M, then on the fixed jaw 1.50 left of the blank."
-instruction_detailed = "3D probe, ball .10 below the sawn top on the blank's LEFT face (M) toward +X: `G10 L20 P1 X-.0571`. Raise Z clear; MDI `G0 X-1.5000` (1.50 left of the blank, the probe's body clear of it). Drop ball .10 below the jaw top, touch the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0571`."
+instruction_detailed = "3D probe. Zero tab X, corner BL: ball .10 below the sawn top, on the blank's LEFT face (M). Raise Z clear; MDI `G0 X-1.5000` (1.50 left of the blank, the probe's body clear of it). Ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced first end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
-instruction_detailed = "3D probe, ball over the sawn top near each corner and the middle; at the highest: `G10 L20 P1 Z.0200` (the {{process.end_skim_mm:in.3dot}} skim). Probe out."
+instruction_detailed = "3D probe, ball over the sawn top near each corner and the middle: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = .0200 − (the highest written − the last written) ÷ 25.4 (the {{process.end_skim_mm:in.3dot}} skim less the high point's height over the last spot), and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -731,7 +731,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-04-first-end (`M6 T1`; 2800): face the first end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again."
+instruction = "Run sh-column-clamp-04-first-end (`M6 T1`; 2800): face the first end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; run it again."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "first end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.end_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -760,7 +760,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top
 # set before the first pair goes in.
 [[setups.operations]]
 instruction = "Before the first pair goes in: `G54` Z0 on the fixed-jaw 5/8 in parallel's top, 3D probe. The vise holds no blanks yet: beside standing blanks ({{process.upright_top_max_mm:in.2dot}} above the parallels) the probe's body would hit their tops."
-instruction_detailed = "Before the first pair goes in, the vise holding only the parallels, jaws open wide: 3D probe, ball over the outer half of the fixed jaw's 5/8 in parallel (clear of the jaw's face): `G10 L20 P1 Z0`. Raise Z to the top of travel before loading the first pair."
+instruction_detailed = "Before the first pair goes in, the vise holding only the parallels, jaws open wide: 3D probe, ball over the outer half of the fixed jaw's 5/8 in parallel (clear of the jaw's face): Z zero + setter reference. Raise Z to the top of travel before loading the first pair."
 
 [[setups.operations]]
 instruction = "Clamp the first pair as Holding says, flushed left against the 1-2-3 block. Repeat Setup 5's `G54` X0 (blank 1's LEFT face M) and Y0 (fixed jaw 1.50 left of the blanks). Z0 stands."
@@ -788,8 +788,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.width_max_in:.3dot}}: lower `G54` Z by the larger reading less {{cad.width_mm:in.3dot}}, run sh-column-clamp-05-length again and re-check, then put `G54` Z back for the next pair. Under {{cad.width_min_in:.3dot}}: scrap that blank; make another from Setup 1."
-instruction_detailed = "Over {{cad.width_max_in:.3dot}}: write the excess, the larger reading − {{cad.width_mm:in.3dot}}; `G10 L20 P1 Z<the DRO Z + (the larger reading − {{cad.width_mm:in.3dot}})>`. Run sh-column-clamp-05-length again and check again. Then `G10 L20 P1 Z<the DRO Z − the written excess>`: Z0 goes back for the next pair. Under {{cad.width_min_in:.3dot}}: scrap that blank."
+instruction = "Over {{cad.width_max_in:.3dot}}: lower `G54` Z by the larger reading less {{cad.width_mm:in.3dot}}, then Setter reference with current tool; run sh-column-clamp-05-length again and re-check, then put `G54` Z back for the next pair, then Setter reference with current tool. Under {{cad.width_min_in:.3dot}}: scrap that blank; make another from Setup 1."
+instruction_detailed = "Over {{cad.width_max_in:.3dot}}: write the excess, the larger reading − {{cad.width_mm:in.3dot}}; `G10 L20 P1 Z<the DRO Z + (the larger reading − {{cad.width_mm:in.3dot}})>`, then Setter reference with current tool. Run sh-column-clamp-05-length again and check again. Then `G10 L20 P1 Z<the DRO Z − the written excess>`, then Setter reference with current tool: Z0 goes back for the next pair. Under {{cad.width_min_in:.3dot}}: scrap that blank."
 
 [[setups]]
 machine_kind = "other"
@@ -810,7 +810,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], c
 
 [[setups.operations]]
 instruction = "`G54` X0 RIGHT end (N), Y0 fixed jaw (B), Z0 parallels' top: 3D probe."
-instruction_detailed = "3D probe: ball .10 below jaw top on fixed jaw beside part toward +Y, `G10 L20 P1 Y-.0571`; on part's RIGHT end (N) toward −X, `G10 L20 P1 X.0571` (right end .0000 + probe radius .0571). Raise Z clear; MDI `G0 X-2.1811 Y-.0900` (left of far end, over fixed-jaw parallel); ball over parallel: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe. Zero tab Y, corner BR: ball .10 below jaw top, on the fixed jaw beside the part. Zero tab X, corner BR: on the part's RIGHT end (N), from the right. Raise Z clear; MDI `G0 X-2.1811 Y-.0900` (left of far end, over fixed-jaw parallel); ball over parallel: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -835,7 +835,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over {{cad.depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.depth_mm:in.4dot}}; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.depth_mm:in.4dot}})>`; run sh-column-clamp-front-06-bar-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z<the DRO Z − the written excess>`, back for the next blank. Under {{cad.depth_min_in:.3dot}}: the half is scrap."
+instruction = "Depth over {{cad.depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.depth_mm:in.4dot}}; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.depth_mm:in.4dot}})>`, then Setter reference with current tool; run sh-column-clamp-front-06-bar-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z<the DRO Z − the written excess>`, then Setter reference with current tool, back for the next blank. Under {{cad.depth_min_in:.3dot}}: the half is scrap."
 
 [[setups.operations]]
 fluid = "drill"
@@ -894,7 +894,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], c
 
 [[setups.operations]]
 instruction = "`G54` X0 LEFT end (N), Y0 fixed jaw (B), Z0 parallels' top: 3D probe."
-instruction_detailed = "3D probe: ball .10 below jaw top on fixed jaw beside part toward +Y, `G10 L20 P1 Y-.0571`; on part's LEFT end (N) toward +X, `G10 L20 P1 X-.0571`. Raise Z clear; MDI `G0 X2.1811 Y-.0900` (right of far end, over fixed-jaw parallel); ball over parallel: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw beside the part. Zero tab X, corner BL: on the part's LEFT end (N). Raise Z clear; MDI `G0 X2.1811 Y-.0900` (right of far end, over fixed-jaw parallel); ball over parallel: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -919,7 +919,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over {{cad.pre_face_depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.pre_face_depth_mm:in.4dot}}; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.pre_face_depth_mm:in.4dot}})>`; run sh-column-clamp-back-07-back-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z<the DRO Z − the written excess>`, back for the next blank. Under {{cad.pre_face_depth_min_in:.3dot}} but not under {{process.pre_face_short_min_mm:in.3dot}}: let it run on; Setup 9's micrometer decides. Under {{process.pre_face_short_min_mm:in.3dot}}: the half is scrap."
+instruction = "Depth over {{cad.pre_face_depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.pre_face_depth_mm:in.4dot}}; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.pre_face_depth_mm:in.4dot}})>`, then Setter reference with current tool; run sh-column-clamp-back-07-back-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z<the DRO Z − the written excess>`, then Setter reference with current tool, back for the next blank. Under {{cad.pre_face_depth_min_in:.3dot}} but not under {{process.pre_face_short_min_mm:in.3dot}}: let it run on; Setup 9's micrometer decides. Under {{process.pre_face_short_min_mm:in.3dot}}: the half is scrap."
 
 [[setups.operations]]
 fluid = "drill"
@@ -1039,11 +1039,11 @@ instruction = "Mic the column this clamp goes on (MHA-FR-03, 1020 DOM tube, 1.00
 
 [[setups.operations]]
 instruction = "Clamp bolted pair as Holding (SNUG, NOT HARD; back wall is {{cad.bore_wall_worst_in:.3dot}} at worst), tapped onto parallels. `G54` X0 N ends, Y0 split line (fixed jaw less mean pre-face depth): 3D probe."
-instruction_detailed = "Clamp bolted pair snug, tapped onto parallels. 3D probe, ball .10 below pair top: N ends toward +X, `G10 L20 P1 X-.0571`; fixed jaw right of pair toward +Y, `G10 L20 P1 Y<the mean of this back's two recorded pre-face depths − .0571>` (the mean pre-face depth − probe radius .0571)."
+instruction_detailed = "Clamp bolted pair snug, tapped onto parallels. 3D probe, ball .10 below pair top: Zero tab X, corner BL, on the N ends; Zero tab Y, corner BL, on the fixed jaw right of the pair; then `G10 L20 P1 Y<the DRO Y + the mean of this back's two recorded pre-face depths>` (Y0 on the split line, the mean pre-face depth off the jaw)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the probe on the back's parallel left of the pair."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.8000 Y<the mean pre-face depth − .0900>`: .80 left of the N ends, .09 off the fixed jaw over the back's {{process.parallel_thickness_mm:in.3dot}} thick parallel, which runs on left from under the back, against the fixed jaw; the 1-2-3 block, which stands .94 above the ball, is 1.245 to the right (its left face .50 left of the bore at X {{cad.bore_location_in:.3f}}), clear of the probe's body. 3D probe, ball over the parallel: `G10 L20 P1 Z0`. Probe out. The file's `M6 T1` takes the 1/2 in end mill in the Weldon holder ({{process.bore_mill_projection_min_mm:in.2dot}} in out; the holder's face clears the block and the fixed jaw at the bore's bottom)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.8000 Y<the mean pre-face depth − .0900>`: .80 left of the N ends, .09 off the fixed jaw over the back's {{process.parallel_thickness_mm:in.3dot}} thick parallel, which runs on left from under the back, against the fixed jaw; the 1-2-3 block, which stands .94 above the ball, is 1.245 to the right (its left face .50 left of the bore at X {{cad.bore_location_in:.3f}}), clear of the probe's body. 3D probe, ball over the parallel: Z zero + setter reference. Probe out. The file's `M6 T1` takes the 1/2 in end mill in the Weldon holder ({{process.bore_mill_projection_min_mm:in.2dot}} in out; the holder's face clears the block and the fixed jaw at the bore's bottom)."
 
 # sh-column-clamp-10-pair-bore runs at the Haas chart's slotting setting
 # (chart setting, NOT measured): the rough helix cuts the cutter's full
@@ -1112,7 +1112,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], c
 
 [[setups.operations]]
 instruction = "`G54` X0 LEFT end (far end), Y0 fixed jaw (B), Z0 mating face on far-end corner pad clear of the far ear hole (SHORT back: Z0 {{process.short_face_raise_mm:in.3dot}} higher): 3D probe."
-instruction_detailed = "3D probe: ball .10 below jaw top on fixed jaw toward +Y, `G10 L20 P1 Y-.0571`; on LEFT end (far end) toward +X, `G10 L20 P1 X-.0571`. Raise Z; MDI `G0 X.1000 Y-.1200` (far-end corner pad, clear of the #8-32 tap exit and half bore), `G10 L20 P1 Z0`. SHORT back: `G10 L20 P1 Z<the DRO Z − {{process.short_face_raise_mm:in.3dot}}>` (takes {{process.short_face_off_mm:in.3dot}}). Probe out."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw. Zero tab X, corner BL: on the LEFT end (far end). Raise Z; MDI `G0 X.1000 Y-.1200` (far-end corner pad, clear of the #8-32 tap exit and half bore); ball over the pad: Z zero + setter reference. SHORT back: then `G10 L20 P1 Z<the DRO Z − {{process.short_face_raise_mm:in.3dot}}>` (takes {{process.short_face_off_mm:in.3dot}}) and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1143,7 +1143,7 @@ milling_cuts = [
 # (codjiflo round 1 on #3876): the .020 target would take a .596 back's
 # depth under .580. The cut is checked against the depth floor first.
 [[setups.operations]]
-instruction = "Too little off (depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp (Z0 stands), lower Z0 by `G10 L20 P1 Z<the DRO Z + d>` (normal: max of depth − {{cad.depth_mm:in.3dot}} and {{cad.grip_offset_mm:in.3dot}} − offset; SHORT: max of {{process.short_face_off_mm:in.3dot}} − offset if depth − d >= {{cad.depth_min_in:.3dot}}), re-run sh-column-clamp-back-12-face-off and re-check."
+instruction = "Too little off (depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp (Z0 stands), lower Z0 by `G10 L20 P1 Z<the DRO Z + d>` (normal: max of depth − {{cad.depth_mm:in.3dot}} and {{cad.grip_offset_mm:in.3dot}} − offset; SHORT: max of {{process.short_face_off_mm:in.3dot}} − offset if depth − d >= {{cad.depth_min_in:.3dot}}), then Setter reference with current tool; re-run sh-column-clamp-back-12-face-off and re-check."
 
 [[setups.operations]]
 instruction = "Too much off (depth under {{cad.depth_min_in:.3dot}} or offset over {{cad.grip_offset_max_in:.3dot}}), or a recut would break the other limit: scrap the pair (bore was cut in the pair) and make another pair from Setup 1."
