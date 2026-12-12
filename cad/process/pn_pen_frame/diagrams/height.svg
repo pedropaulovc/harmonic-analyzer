@@ -1,32 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 4 px/mm from the blank's 3/8 in (9.525 mm) thickness. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Drawn at pn-pen-frame-02-height's last level, Z40.132 (the height 1.580), on its second pass, Y1.088 (the first, at Y6.100, hangs over the fixed jaw); hatched: the levels from the longest blank's 43.942 (upright_top_max_mm). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
-  <rect class="paper" x="0" y="0" width="760" height="520"/>
-  <text class="title" x="20" y="24">pn-pen-frame-02-height, across the jaws, to scale (4 px/mm): T down, the bottom end B faced to the height</text>
-  <rect class="fixture-vise" x="190.95" y="495" width="218.1" height="14"/>
-  <rect class="clamp" x="190.95" y="315.22" width="90" height="179.78"/>
-  <rect class="clamp" x="319.05" y="315.22" width="90" height="179.78"/>
-  <rect class="fixture-support" x="280.95" y="393.4" width="12.7" height="101.6"/>
-  <rect class="fixture-support" x="306.35" y="393.4" width="12.7" height="101.6"/>
-  <rect class="part-kept" x="280.95" y="232.87" width="38.1" height="160.53"/>
-  <text class="label-on-clamp" x="235.95" y="335.22" text-anchor="middle">moving jaw</text>
-  <text class="label-on-clamp" x="364.05" y="335.22" text-anchor="middle">fixed jaw</text>
-  <rect class="part-removed" x="280.95" y="217.63" width="38.1" height="15.24"/>
-  <path class="cutter" d="M329.75 226.78L329.75 131.27L325.52 134.27L321.29 131.27L317.05 134.27L312.82 131.27L308.59 134.27L304.35 131.27L300.12 134.27L295.89 131.27L291.65 134.27L287.42 131.27L283.19 134.27L278.95 131.27L278.95 226.78A25.4 6.1 0 0 0 329.75 226.78Z"/>
-  <line class="centre-line" x1="300" y1="40" x2="300" y2="515"/>
-  <line class="datum" x1="240.95" y1="393.4" x2="276.95" y2="393.4"/>
-  <text class="datum-label" x="184" y="398.4" text-anchor="end">Z0 the parallels' top (T)</text>
-  <line class="leader" x1="186" y1="393.4" x2="240.95" y2="393.4"/>
-  <line class="datum" x1="240.95" y1="232.87" x2="276.95" y2="232.87"/>
-  <text class="datum-label" x="236.95" y="237.87" text-anchor="end">Z {{cad.top_face_height_mm:in.3dot}}</text>
-  <text class="label" x="420" y="142.87">1/2 in end mill at the last level,</text>
-  <text class="label" x="420" y="158.87">second pass, along X (into the page)</text>
-  <line class="leader" x1="440" y1="170.87" x2="329.75" y2="182.87"/>
-  <circle class="leader-dot" cx="329.75" cy="182.87" r="2"/>
-  <text class="label" x="470" y="230">T down on the 1 in parallels.</text>
-  <text class="label" x="470" y="246">Levels of {{process.face_step_max_mm:in.3dot}} max down to</text>
-  <text class="label" x="470" y="262">the height {{cad.top_face_height_min_in:.3dot}}-{{cad.top_face_height_max_in:.3dot}}.</text>
-  <text class="label" x="470" y="278">The faced end is B: the tap goes in it.</text>
-  <text class="label" x="470" y="380">1 in parallel against each jaw</text>
-  <line class="leader" x1="468" y1="376" x2="312.7" y2="455"/>
-  <circle class="leader-dot" cx="312.7" cy="455" r="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 4 px/mm from the blank's skimmed .355 in (9.017 mm, face_level_mm) thickness. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Drawn at pn-pen-frame-03-height's last level, Z1.5800 (40.132 mm), on its second pass, Y-.1247 (-3.168 mm from fixed jaw Y0; the first, at Y.0626, hangs over the fixed jaw); hatched: the levels from the longest blank's 43.942 (upright_top_max_mm). Machined BK flat against the fixed jaw, T down on two inner 1 in parallels, 1/8 in vise rod (part-rest) on a 1-3/8 in parallel against the moving jaw pressing raw Front mid-grip. The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <rect class="paper" x="0" y="0" width="780" height="520"/>
+  <text class="title" x="20" y="24">pn-pen-frame-03-height, across the jaws, to scale (4 px/mm): T down, BK on fixed jaw + rod, B faced</text>
+  <rect class="fixture-vise" x="179.27" y="495" width="228.76" height="14"/>
+  <rect class="clamp" x="179.27" y="315.22" width="90" height="179.78"/>
+  <rect class="clamp" x="318.03" y="315.22" width="90" height="179.78"/>
+  <rect class="fixture-support" x="269.27" y="355.3" width="12.7" height="139.7"/>
+  <circle class="part-rest" cx="275.62" cy="348.95" r="6.35"/>
+  <rect class="fixture-support" x="281.97" y="393.4" width="12.7" height="101.6"/>
+  <rect class="fixture-support" x="305.33" y="393.4" width="12.7" height="101.6"/>
+  <rect class="part-kept" x="281.97" y="232.87" width="36.07" height="160.53"/>
+  <text class="label-on-clamp" x="224.27" y="335.22" text-anchor="middle">moving jaw</text>
+  <text class="label-on-clamp" x="363.03" y="335.22" text-anchor="middle">fixed jaw</text>
+  <rect class="part-removed" x="281.97" y="217.63" width="36.07" height="15.24"/>
+  <path class="cutter" d="M330.76 226.78L330.76 131.27L326.53 134.27L322.3 131.27L318.06 134.27L313.83 131.27L309.6 134.27L305.36 131.27L301.13 134.27L296.9 131.27L292.66 134.27L288.43 131.27L284.2 134.27L279.96 131.27L279.96 226.78A25.4 6.1 0 0 0 330.76 226.78Z"/>
+  <line class="datum" x1="318.03" y1="40" x2="318.03" y2="315.22"/>
+  <text class="datum-label" x="324" y="52">Y0 fixed jaw (BK)</text>
+  <line class="datum" x1="230" y1="393.4" x2="278" y2="393.4"/>
+  <text class="datum-label" x="168" y="398.4" text-anchor="end">Z0 parallels' top (T)</text>
+  <line class="leader" x1="170" y1="393.4" x2="230" y2="393.4"/>
+  <line class="datum" x1="230" y1="232.87" x2="278" y2="232.87"/>
+  <text class="datum-label" x="226" y="237.87" text-anchor="end">Z {{cad.top_face_height_mm:in.4dot}}</text>
+  <text class="label" x="430" y="142">1/2 in end mill at the last level,</text>
+  <text class="label" x="430" y="158">second pass Y-.1247, into the page</text>
+  <line class="leader" x1="428" y1="168" x2="330.76" y2="182.87"/>
+  <circle class="leader-dot" cx="330.76" cy="182.87" r="2"/>
+  <text class="label" x="450" y="226">T down on two inner 1 in parallels,</text>
+  <text class="label" x="450" y="242">BK flat against the fixed jaw.</text>
+  <text class="label" x="450" y="258">Levels of {{process.face_step_max_mm:in.3dot}} max down to</text>
+  <text class="label" x="450" y="274">height {{cad.top_face_height_min_in:.3dot}}-{{cad.top_face_height_max_in:.3dot}}: faced end is B.</text>
+  <text class="label" x="160" y="352" text-anchor="end">1/8 in vise rod on</text>
+  <text class="label" x="160" y="368" text-anchor="end">1-3/8 in parallel</text>
+  <line class="leader" x1="164" y1="349" x2="270" y2="349"/>
+  <circle class="leader-dot" cx="270" cy="349" r="2"/>
+  <text class="label" x="450" y="425">two inner 1 in parallels</text>
+  <line class="leader" x1="448" y1="421" x2="311.68" y2="455"/>
+  <circle class="leader-dot" cx="311.68" cy="455" r="2"/>
 </svg>

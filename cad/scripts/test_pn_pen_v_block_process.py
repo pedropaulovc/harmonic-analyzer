@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import math
+import re
 import tomllib
 from pathlib import Path
 
@@ -164,7 +165,7 @@ def test_the_tip_sweeps_the_flat_edge_to_edge_within_the_ridge_limit(ctx) -> Non
 
 def test_the_neck_breaks_run_each_neck_face_to_the_stop(ctx) -> None:
     """Owner seat ruling 2026-11-23: the neck's two top edges .080 X 45°
-    with the chamfer mill. Its point runs along each neck face (pn-pen-v-block-06-top-bore Y
+    with the chamfer mill. Its point runs along each neck face (pn-pen-v-block-07-top-bore Y
     -.080 and -.780 from the front face) in three equal levels to the .080
     leg, from a ramp beside P to the export's stop (.33), and is fed up
     there; the whole cone starts clear of P."""
@@ -319,9 +320,9 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
         # The back step's pass stopped short of the fixed-jaw side.
         ("back", "G1 Y8.890 F{feed}", "G1 Y-5.000 F{feed}", "cleared"),
         # A relief pass run into the step face.
-        ("bottom", "G1 X15.240 F{feed}", "G1 X8.000 F{feed}", "keep_out"),
+        ("relief", "G1 X15.240 F{feed}", "G1 X8.000 F{feed}", "keep_out"),
         # The V's last level cut below the flat.
-        ("v_groove", "G1 Z13.558 F{feed}", "G1 Z12.558 F{feed}", "depth"),
+        ("v_groove", "G1 Z-4.984 F{feed}", "G1 Z-5.984 F{feed}", "depth"),
         # The flat's middle tip pass moved .1 mm: a ridge over .001 in.
         ("v_groove", "G1 Y-10.922 F{feed}", "G1 Y-10.822 F{feed}", "cleared"),
         # A corner pass into the slot's near wall.
@@ -359,11 +360,97 @@ def test_a_seeded_fault_in_a_program_is_caught(
     assert {finding.check for finding in _findings(seeded, tmp_path)} >= {check}
 
 
-def test_setup_7_bore_chamfer_is_a_plunge_cut() -> None:
+def test_setup_8_bore_chamfer_is_a_plunge_cut() -> None:
+    top_setup = next(
+        s for s in PLAN["setups"] if s["title"] == "Top face to the height; pivot bore"
+    )
     cuts = {
         cut["name"]: (op.get("tool"), cut)
-        for op in PLAN["setups"][6]["operations"]
+        for op in top_setup["operations"]
         for cut in op.get("milling_cuts", ())
     }
     assert cuts["bore chamfer"][0] == "chamfer"
     assert cuts["bore chamfer"][1]["kind"] == "plunge"
+
+
+def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(ctx) -> None:
+    # True 6-sided squaring (Rule T22): Setup 2 skims B first (raw flat grip),
+    # Setups 3-6 hold machined B flat on the fixed jaw with the 1/8 in vise rod
+    # against raw TOP to cut P, Far end, BACK (+ back step), and FRONT (+ front
+    # step) square to B, and Setups 7-9 then clamp genuinely parallel machined
+    # faces flat.
+    by_title = {setup["title"]: setup for setup in PLAN["setups"]}
+    skim = by_title["Bottom face B skim"]["vise_hold"]
+    assert skim["fixed_jaw_face"] == "as_bought"
+    assert skim["moving_jaw_face"] == "as_bought"
+    assert skim["moving_jaw_contact"] == "flat"
+    for title in (
+        "Paper end P",
+        "Far end to the length",
+        "Back face and back neck step",
+        "Front face to the depth and front neck step",
+    ):
+        hold = by_title[title]["vise_hold"]
+        assert hold["fixed_jaw_face"] == "machined", title
+        assert hold["moving_jaw_face"] == "as_bought", title
+        assert hold["moving_jaw_contact"] == "rod", title
+    for title in (
+        "Relief slot, V groove and slot corners",
+        "Top face to the height; pivot bore",
+        "Set-screw hole: drill and tap",
+    ):
+        hold = by_title[title]["vise_hold"]
+        assert hold["fixed_jaw_face"] == "machined", title
+        assert hold["moving_jaw_face"] == "machined", title
+        assert hold["moving_jaw_contact"] == "flat", title
+    # All four rod setups carry a vise rod keep-out box in cam.py.
+    for program in (
+        "pn-pen-v-block-02-paper-end",
+        "pn-pen-v-block-03-length",
+        "pn-pen-v-block-04-back",
+        "pn-pen-v-block-05-front",
+    ):
+        boxes = [
+            box["name"]
+            for p, check, kwargs in ctx["expect"]
+            if p == program and check == "keep_out"
+            for box in kwargs["boxes"]
+        ]
+        assert "vise rod" in boxes, program
+    # Setup 3 stands lightly on a sawn end: never claims "both parallels pinned"
+    # and plumbs raw BACK to the 1-2-3 block with a .002 feeler leaf.
+    paper_end = by_title["Paper end P"]
+    assert "both parallels pinned" not in paper_end["holding"].lower()
+    assert "1-2-3 block" in paper_end["operations"][0]["instruction"]
+    assert ".002" in paper_end["operations"][0]["instruction"]
+    # Setup 5 puts P on the RIGHT (-X) so machined B stays on the fixed jaw;
+    # Setup 6 turns end-for-end putting P on the LEFT (+X) with B still on it.
+    assert ctx["frames"]["back"]["axes"][0] == [-1, 0, 0]
+    assert ctx["frames"]["front"]["axes"][0] == [1, 0, 0]
+    # Setup 7 probes Z0 directly on already-machined B (no redundant skim, T19)
+    # at an interior point clear of all four edges by more than probe radius.
+    bottom_setup = by_title["Relief slot, V groove and slot corners"]
+    bottom_cuts = [
+        cut["name"]
+        for op in bottom_setup["operations"]
+        for cut in op.get("milling_cuts", ())
+    ]
+    assert "bottom face" not in bottom_cuts
+    m = re.search(
+        r"G0 X([.\d]+) Y(-?[.\d]+)",
+        bottom_setup["operations"][0]["instruction_detailed"],
+    )
+    assert m, "Setup 7 Z0 probe G0 coordinate missing"
+    px_in, py_in = float(m.group(1)), float(m.group(2))
+    probe_r_in = 0.0571
+    assert 0.35 + probe_r_in < px_in < 1.03 - probe_r_in
+    assert -0.86 + probe_r_in < py_in < -probe_r_in
+    # Every rod setup diagram draws the vise rod with class="part-rest" and
+    # no spurious stop-rod.
+    diag_dir = _process_plans.plan_path(STEM).parent / "diagrams"
+    assert (diag_dir / "bottom-skim.svg").exists()
+    assert (diag_dir / "square-check.svg").exists()
+    for svg_name in ("paper-end.svg", "length.svg", "back.svg", "front.svg"):
+        svg_text = (diag_dir / svg_name).read_text(encoding="utf-8")
+        assert 'class="part-rest"' in svg_text, svg_name
+        assert 'class="stop-rod"' not in svg_text, svg_name

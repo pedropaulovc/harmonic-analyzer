@@ -16,30 +16,49 @@ the approach, safe and clearance heights, the face overhang, the vise jaws'
 depth and the parallels' length (keep-out shapes only), and the hand tap's
 chamfer (a plug tap's three to five threads).
 
-Route (plan text in ``plan.toml``): one blank of the 3/4 x 1-1/4 in C360
-bar, about 1.1 long. Upright on 1 in parallels: pn-pen-v-block-01-paper-end faces the paper end P,
-pn-pen-v-block-02-length (turned over) faces the far end to the length. Lying on the 1-1/8 in
-parallels: pn-pen-v-block-03-back skims the back face and cuts the back neck
-step, pn-pen-v-block-04-front (back down) faces the front to the depth and cuts the front neck
-step, pn-pen-v-block-05-bottom (bottom up) skims the bottom face B, mills the relief slot, the V
-groove and their corners, pn-pen-v-block-06-top-bore (B down) faces the top to the height, then
-drills the pivot bore #30 (owner ruling 2026-11-24, fit audit question 20)
-and chamfers it down into the slot and breaks the
-neck's two top edges with the same chamfer mill, pn-pen-v-block-07-set-screw (front
-up) drills the set-screw tap hole into the bore and pn-pen-v-block-08-set-screw-tap is its hand-tap
-stop.
+Route (plan text in ``plan.toml``): true 6-sided squaring (rule T22) from one
+blank of the 3/4 x 1-1/4 in C360 bar, about 1.1 long. Lying flat on two
+1-1/8 in parallels gripped across the raw 1-1/4 edges:
+pn-pen-v-block-01-bottom-skim skims the bottom face B first. Upright on two
+inner 1 in parallels, machined B flat against the fixed jaw and the 1/8 in vise
+rod on a 1-3/8 in parallel against the moving jaw (raw TOP):
+pn-pen-v-block-02-paper-end faces the paper end P square to B (sawn foot
+resting lightly, BACK plumbed to a 1-2-3 block); pn-pen-v-block-03-length
+(turned over, P down) faces the far end to the length parallel to P and square
+to B. Lying on two inner 1-1/8 in parallels, machined B flat against the fixed
+jaw and the 1/8 in vise rod on the 1-3/8 in parallel against raw TOP:
+pn-pen-v-block-04-back (P to the right, block to -X) skims the back face square
+to B and cuts the back neck step; pn-pen-v-block-05-front (turned end for end,
+machined BACK down, P to the left, B still on the fixed jaw) faces the front to
+the depth parallel to BACK and square to B and cuts the front neck step. Lying
+on two 1-1/8 in parallels gripping genuinely parallel machined faces flat:
+pn-pen-v-block-06-bottom (B up, gripped on BACK and FRONT, Z0 on machined B)
+mills the relief slot, the V groove and their corners;
+pn-pen-v-block-07-top-bore (B down, gripped on FRONT and BACK) faces the top to
+the height, then drills the pivot bore #30 (owner ruling 2026-11-24, fit audit
+question 20), chamfers it down into the slot and breaks the neck's two top
+edges with the same chamfer mill; pn-pen-v-block-08-set-screw (front up,
+gripped on B and TOP) drills the set-screw tap hole into the bore and
+pn-pen-v-block-09-set-screw-tap is its hand-tap stop.
 
-Work frames (G54), each set in its setup; X0 is always the paper end P, the
-part to +X:
-- pn-pen-v-block-01-paper-end: X0 Y0 the blank's axis, Z0 the faced paper end.
-- pn-pen-v-block-02-length: X0 Y0 the blank's axis, Z0 the parallels' top (P).
-- pn-pen-v-block-03-back: Y0 the fixed jaw (the bar's top face against it), Z0 the parallels'
-  top (the bar's raw front edge).
-- pn-pen-v-block-04-front: Y0 the fixed jaw (the bar's bottom face), Z0 the parallels' top (the
-  back face).
-- pn-pen-v-block-05-bottom: Y0 the fixed jaw (the back face), Z0 the parallels' top (the top face).
-- pn-pen-v-block-06-top-bore: Y0 the fixed jaw (the front face), Z0 the parallels' top (B).
-- pn-pen-v-block-07-set-screw/pn-pen-v-block-08-set-screw-tap: Y0 the fixed jaw (B), Z0 the parallels' top (the back face).
+Work frames (G54), each set in its setup:
+- pn-pen-v-block-01-bottom-skim: X0 the left sawn end (+X along the blank), Y0
+  the fixed jaw (raw BACK), Z0 the parallels' top (raw TOP).
+- pn-pen-v-block-02-paper-end: X0 the blank's axis (BACK to -X), Y0 the fixed
+  jaw (machined B), Z0 the faced paper end P.
+- pn-pen-v-block-03-length: X0 the blank's axis, Y0 the fixed jaw (machined B),
+  Z0 the inner 1 in parallels' top (P).
+- pn-pen-v-block-04-back: X0 the paper end P on the RIGHT (block to -X), Y0
+  the fixed jaw (machined B), Z0 the inner 1-1/8 in parallels' top (raw FRONT).
+- pn-pen-v-block-05-front: X0 the paper end P on the LEFT (block to +X), Y0
+  the fixed jaw (machined B), Z0 the inner 1-1/8 in parallels' top (machined
+  BACK).
+- pn-pen-v-block-06-bottom: X0 P (+X), Y0 the fixed jaw (BACK), Z0 machined
+  bottom face B.
+- pn-pen-v-block-07-top-bore: X0 P (+X), Y0 the fixed jaw (FRONT), Z0 the
+  parallels' top (machined B).
+- pn-pen-v-block-08-set-screw/pn-pen-v-block-09-set-screw-tap: X0 P (+X), Y0
+  the fixed jaw (B), Z0 the parallels' top (machined BACK).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock or in cleared air at the cutting feed, real G0
@@ -65,13 +84,14 @@ COMMENT = "MHA-PN-05 pen V block"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("pn-pen-v-block-01-paper-end", ("paper_end",)),
-    ("pn-pen-v-block-02-length", ("far_end",)),
-    ("pn-pen-v-block-03-back", ("back",)),
-    ("pn-pen-v-block-04-front", ("front",)),
-    ("pn-pen-v-block-05-bottom", (("bottom",), ("v_groove",), ("corners",))),
+    ("pn-pen-v-block-01-bottom-skim", ("bottom_skim",)),
+    ("pn-pen-v-block-02-paper-end", ("paper_end",)),
+    ("pn-pen-v-block-03-length", ("far_end",)),
+    ("pn-pen-v-block-04-back", ("back",)),
+    ("pn-pen-v-block-05-front", ("front",)),
+    ("pn-pen-v-block-06-bottom", (("relief",), ("v_groove",), ("corners",))),
     (
-        "pn-pen-v-block-06-top-bore",
+        "pn-pen-v-block-07-top-bore",
         (
             ("top",),
             ("bore_spot",),
@@ -79,8 +99,8 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
             ("bore_chamfer", "neck_breaks"),
         ),
     ),
-    ("pn-pen-v-block-07-set-screw", (("tap_spot",), ("tap_drill",))),
-    ("pn-pen-v-block-08-set-screw-tap", ("tap",)),
+    ("pn-pen-v-block-08-set-screw", (("tap_spot",), ("tap_drill",))),
+    ("pn-pen-v-block-09-set-screw-tap", ("tap",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and the tap file before its retract
@@ -639,25 +659,33 @@ def context(
         raise ValueError("the bar's width leaves nothing to face to the depth")
     # Raw faces in the model frame: the paper end's skim before X0, the bar's
     # bottom face its skim below Y0, the back face its skim beyond the body's.
+    raw_paper = -end_skim
     raw_bottom = -bottom_skim
     raw_top = raw_bottom + thick
     raw_back = z1 + back_skim
     raw_front = raw_back - wide
-    front_top = wide - back_skim  # pn-pen-v-block-04-front: the raw front above the back face
-    bottom_level = thick - bottom_skim  # pn-pen-v-block-05-bottom: the bottom face above the parallels
-    # pn-pen-v-block-03-back and pn-pen-v-block-05-bottom skim the back face and B at a fixed height above the
-    # parallels: the bar, miked before Setup 2, must give each skim at least
-    # bar_skim_min_mm and at most bar_skim_max_mm, itself within one face level.
+    back_level = wide - back_skim  # pn-pen-v-block-04-back: BACK above the inner parallels
+    front_top = back_level  # pn-pen-v-block-05-front: the raw front above machined BACK
+    bottom_level = thick - bottom_skim  # pn-pen-v-block-01-bottom-skim: B above the parallels
+    _agree(plan, "bottom_level_mm", bottom_level)
+    _agree(plan, "back_level_mm", back_level)
+    # pn-pen-v-block-01-bottom-skim and pn-pen-v-block-04-back skim B and BACK
+    # at a fixed height above the parallels: the bar, checked before Setup 2,
+    # must give each skim at least bar_skim_min_mm and at most bar_skim_max_mm,
+    # itself within one face level and within Setup 2's facing overhang across
+    # the 1-1/4 width.
     skim_min, skim_max = p["bar_skim_min_mm"], p["bar_skim_max_mm"]
     if not 0 < skim_min < skim_max <= p["face_step_max_mm"]:
         raise ValueError("the bar's skim window is not inside one face level")
-    for key, level in (("bar_width", front_top), ("bar_thick", bottom_level)):
+    for key, level in (("bar_width", back_level), ("bar_thick", bottom_level)):
         _agree(plan, f"{key}_min_mm", level + skim_min)
         _agree(plan, f"{key}_max_mm", level + skim_max)
     if not p["bar_width_min_mm"] <= wide <= p["bar_width_max_mm"] or not (
         p["bar_thick_min_mm"] <= thick <= p["bar_thick_max_mm"]
     ):
         raise ValueError("the nominal bar is outside its own size window")
+    if p["bar_width_max_mm"] - wide > FACE_OVERHANG_MM + 1e-6:
+        raise ValueError("the widest bar exceeds Setup 2's facing overhang")
 
     # Cutters.
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
@@ -700,19 +728,19 @@ def context(
             )
 
     # Settings: every cut of a tool runs at its first cut's setting.
-    face_rpm, face_feed = _setting(plan, shop, "paper end")
+    face_rpm, face_feed = _setting(plan, shop, "bottom face")
     for name in (
+        "paper end",
         "far end",
         "back face",
         "back step",
         "front face",
         "front step",
-        "bottom face",
         "relief",
         "top face",
     ):
         if _setting(plan, shop, name) != (face_rpm, face_feed):
-            raise ValueError(f"'{name}' runs at another setting than 'paper end'")
+            raise ValueError(f"'{name}' runs at another setting than 'bottom face'")
     v_rpm, v_feed = _setting(plan, shop, "V groove")
     if _setting(plan, shop, "bore chamfer") != (v_rpm, v_feed):
         raise ValueError("'bore chamfer' runs at another setting than 'V groove'")
@@ -762,30 +790,34 @@ def context(
             raise ValueError(f"'{name}' axial_doc_mm is over process.face_step_max_mm")
 
     length_levels = _levels(upright_top, length, level_max)
-    back_level = wide - back_skim
     back_step_levels = _levels(back_level, g["neck1"] - raw_front, level_max)
     depth_levels = _levels(front_top, depth, level_max)
     front_step_levels = _levels(depth, z1 - g["neck0"], level_max)
-    # The back step's depth below the back face, as printed (pn-pen-v-block-03-back).
+    # The back step's depth below the back face, as printed (pn-pen-v-block-04-back).
     _agree(plan, "back_step_depth_mm", z1 - g["neck1"])
     height_levels = _levels(raw_top, height, level_max)
     # A neck step is cut by the end mill's side on the step face: its centre
-    # one radius short of the step, its far side past the paper end.
-    step_x = steps - r
-    if step_x - r > 0:
+    # one radius short of the step, its far side past the paper end. In
+    # pn-pen-v-block-04-back P is on the right (X0, block to -X), so the step
+    # sits at X = -steps and the cutter runs on its +X side; in
+    # pn-pen-v-block-05-front P is on the left (block to +X).
+    back_step_x = -steps + r
+    front_step_x = steps - r
+    if front_step_x - r > 0:
         raise ValueError("the neck step cutter does not reach the paper end")
 
-    # Relief slot: the 1/2 in end mill from the far end in to one radius off
-    # the step, its passes one radius inside each wall; the 1/8 in end mill
-    # then takes the two inside corners at the step down to its own radius.
+    # Relief slot (pn-pen-v-block-06-bottom, Z0 = machined B): the 1/2 in end
+    # mill from the far end in to one radius off the step, its passes one
+    # radius inside each wall; the 1/8 in end mill then takes the two inside
+    # corners at the step down to its own radius.
     rz0, rz1 = g["relief"]
-    relief_floor = bottom_level - g["relief_height"]
-    relief_levels = _levels(bottom_level, relief_floor, p["relief_step_max_mm"])
+    relief_floor = -g["relief_height"]
+    relief_levels = _levels(0.0, relief_floor, p["relief_step_max_mm"])
     if not math.isclose(
         _cut(plan, "relief", "axial_doc_mm"), p["relief_step_max_mm"], abs_tol=1e-6
     ):
         raise ValueError("'relief' axial_doc_mm is not process.relief_step_max_mm")
-    slot_lo, slot_hi = rz0 - z1 + r, rz1 - z1 - r  # pn-pen-v-block-05-bottom frame Y: z - z1
+    slot_lo, slot_hi = rz0 - z1 + r, rz1 - z1 - r  # pn-pen-v-block-06-bottom frame Y: z - z1
     if slot_hi < slot_lo:
         raise ValueError("the relief slot is narrower than the 1/2 in end mill")
     n_slot = 1 + math.ceil((slot_hi - slot_lo) / step_max - 1e-9)
@@ -795,7 +827,7 @@ def context(
         else [slot_lo]
     )
     slot_x = (steps + r, length + r + APPROACH_MM)
-    corner_levels = _levels(bottom_level, relief_floor, p["corner_step_max_mm"])
+    corner_levels = _levels(0.0, relief_floor, p["corner_step_max_mm"])
     _agree(plan, "corner_step_max_mm", SLOT_AXIAL_MAX * e8)
     if not math.isclose(
         _cut(plan, "relief corners", "axial_doc_mm"),
@@ -909,11 +941,11 @@ def context(
     break_stop = g["break_to"]
     _agree(plan, "break_full_to_mm", break_stop)
     break_start = -(cone + APPROACH_MM)
-    # pn-pen-v-block-06-top-bore frame Y: -(z - z0); each break's point on its neck face.
+    # pn-pen-v-block-07-top-bore frame Y: -(z - z0); each break's point on its neck face.
     break_ys = [z0 - g["neck0"], z0 - g["neck1"]]
     bx, bz = g["bore_at"]
     tx, ty = g["tap_at"]
-    axis = z1 - bz  # pn-pen-v-block-07-set-screw frame: the bore axis above the parallels (back face)
+    axis = z1 - bz  # pn-pen-v-block-08-set-screw frame: the bore axis above the parallels (back face)
     tap_tip = axis - _point(d43)
     _agree(plan, "tap_tip_height_mm", tap_tip)
     bore_r_min = g["bore_dia"][0] / 2
@@ -968,12 +1000,18 @@ def context(
         - p["r8_collet_gauge_mm"]
     )
     _agree(plan, "tap_stack_max_mm", math.floor(tap_stack / IN * 100) / 100 * IN)
-    # The front neck step's floor stands above the jaws (pn-pen-v-block-04-front).
+    # The front neck step's floor stands above the jaws (pn-pen-v-block-05-front).
     if z1 - g["neck0"] - lying_grip < 1.0:
         raise ValueError("the front neck step's floor is under 1 mm above the jaw tops")
     if bottom_level - lying_grip < FACE_OVERHANG_MM + 1.0:
         raise ValueError("the bottom face stands too low above the jaw tops to skim")
     t = p["parallel_thickness_mm"]
+    rod_dia = p["vise_rod_dia_mm"]
+    rod_par_h = p["rod_parallel_height_mm"]
+    rod_top_upright = rod_par_h - p["parallel_height_mm"] + rod_dia
+    rod_top_lying = rod_par_h - p["riser_height_mm"] + rod_dia
+    if not 0 < rod_dia or rod_top_upright >= upright_grip or rod_top_lying >= lying_grip:
+        raise ValueError("the 1/8 in vise rod stands above the jaw tops")
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -984,32 +1022,34 @@ def context(
     if missing:
         raise ValueError(f"plan tools lack {missing}")
 
-    cy = (raw_bottom + raw_top) / 2
     cz = (raw_front + raw_back) / 2
     frames = {
-        "paper_end": _frame([0.0, cy, cz], [0, 1, 0], [-1, 0, 0]),
-        "far_end": _frame([0.0, cy, cz], [0, 1, 0], [1, 0, 0]),
-        "back": _frame([0.0, raw_top, raw_front], [0, 1, 0], [0, 0, 1]),
-        "front": _frame([0.0, raw_bottom, z1], [0, -1, 0], [0, 0, -1]),
-        "bottom": _frame([0.0, raw_top, z1], [0, 0, 1], [0, -1, 0]),
+        "bottom_skim": _frame([raw_paper, raw_top, raw_back], [0, 0, 1], [0, -1, 0]),
+        "paper_end": _frame([0.0, 0.0, cz], [0, -1, 0], [-1, 0, 0]),
+        "far_end": _frame([0.0, 0.0, cz], [0, -1, 0], [1, 0, 0]),
+        "back": _frame([0.0, 0.0, raw_front], [0, -1, 0], [0, 0, 1]),
+        "front": _frame([0.0, 0.0, z1], [0, -1, 0], [0, 0, -1]),
+        "bottom": _frame([0.0, 0.0, z1], [0, 0, 1], [0, -1, 0]),
         "top": _frame([0.0, 0.0, z0], [0, 0, -1], [0, 1, 0]),
         "set_screw": _frame([0.0, 0.0, z1], [0, -1, 0], [0, 0, -1]),
     }
-    for key, frame in frames.items():
-        if key in ("paper_end", "far_end"):
-            continue
-        # The paper end is X0 and the block runs to +X in every lying frame.
+    for key in ("front", "bottom", "top", "set_screw"):
+        frame = frames[key]
+        # The paper end is X0 and the block runs to +X in Setups 6-9.
         if frame["axes"][0] != [1, 0, 0] or frame["origin"][0] != 0.0:
             raise ValueError(f"{key}: the paper end is not X0 with the block to +X")
+    if frames["back"]["axes"][0] != [-1, 0, 0] or frames["back"]["origin"][0] != 0.0:
+        raise ValueError("back: the paper end is not X0 with the block to -X")
     bore_xy = tuple(_r(v) for v in _to(frames["top"], [bx, height, bz])[:2])
     tap_xy = tuple(_r(v) for v in _to(frames["set_screw"], [tx, ty, z0])[:2])
-    hw, hd = wide / 2, thick / 2
+    hw = wide / 2
     stocks = {
-        "paper_end": ((-hw, hw), (-hd, hd), (-upright_top, end_skim)),
-        "far_end": ((-hw, hw), (-hd, hd), (0.0, upright_top)),
-        "back": ((0.0, length), (-thick, 0.0), (0.0, wide)),
-        "front": ((0.0, length), (-thick, 0.0), (0.0, front_top)),
-        "bottom": ((0.0, length), (-depth, 0.0), (0.0, thick)),
+        "bottom_skim": ((0.0, blank_max), (-wide, 0.0), (0.0, thick)),
+        "paper_end": ((-hw, hw), (-bottom_level, 0.0), (-upright_top, end_skim)),
+        "far_end": ((-hw, hw), (-bottom_level, 0.0), (0.0, upright_top)),
+        "back": ((-length, 0.0), (-bottom_level, 0.0), (0.0, wide)),
+        "front": ((0.0, length), (-bottom_level, 0.0), (0.0, front_top)),
+        "bottom": ((0.0, length), (-depth, 0.0), (-bottom_level, 0.0)),
         "top": ((0.0, length), (-depth, 0.0), (0.0, raw_top)),
         "set_screw": ((0.0, length), (-height, 0.0), (0.0, depth)),
     }
@@ -1050,20 +1090,21 @@ def context(
     def run(x: tuple[float, float], radius: float = r) -> tuple[float, float]:
         return (x[0] - radius - APPROACH_MM, x[1] + radius + APPROACH_MM)
 
-    upright_ys = _stations((-hd, hd), r, step_max)
+    bottom_skim_ys = _stations((-wide, 0.0), r, step_max)
+    upright_ys = _stations((-bottom_level, 0.0), r, step_max)
     lying_ys = {
-        "back": _stations((-thick, 0.0), r, step_max),
+        "back": _stations((-bottom_level, 0.0), r, step_max),
         "bottom": _stations((-depth, 0.0), r, step_max),
     }
-    step_y = run((-thick, 0.0))
+    step_y = run((-bottom_level, 0.0))
     back_top, front_face_top = wide, front_top
     v_lines: list[str] = []
-    clear_b = _r(thick + CLEAR_MM)
+    clear_b = _r(CLEAR_MM)
     first_t, first_offsets = v_passes[0]
     v_lines += [
         f"G0 Z{clear_b:.3f}",
         f"G0 X{_r(v_x[0]):.3f} Y{_r(yc + first_offsets[0]):.3f}",
-        f"G0 Z{_r(bottom_level + SAFE_MM):.3f}",
+        f"G0 Z{_r(SAFE_MM):.3f}",
     ]
     # Every level's plunge is beside P, in the air: a level that ends at the
     # V's far end (an odd count of passes) runs back along its last pass
@@ -1079,7 +1120,7 @@ def context(
     for t_level, offsets, xs in [*sweeps, (g["v_depth"], flat_offsets, flat_x)]:
         order = list(reversed(offsets)) if reverse else list(offsets)
         if t_level != last_t:
-            v_lines.append(f"G1 Z{_r(bottom_level - t_level):.3f} F{{feed}}")
+            v_lines.append(f"G1 Z{_r(-t_level):.3f} F{{feed}}")
         last_t = t_level
         for k, e in enumerate(order):
             if k or t_level != first_t:
@@ -1092,11 +1133,17 @@ def context(
         reverse = not reverse
     v_lines.append(f"G0 Z{clear_b:.3f}")
     corner_lines = [
-        line for path in corners for line in _corner(corner_levels, bottom_level, path)
+        line for path in corners for line in _corner(corner_levels, 0.0, path)
     ]
-    flat_z = bottom_level - g["v_depth"]
+    flat_z = -g["v_depth"]
 
     sections = {
+        "bottom_skim": (
+            em_tool,
+            "bottom_skim",
+            "skim the bottom face B",
+            _face([bottom_level], thick, run((0.0, blank_max)), bottom_skim_ys),
+        ),
         "paper_end": (
             em_tool,
             "paper_end",
@@ -1113,22 +1160,21 @@ def context(
             em_tool,
             "back",
             "skim the back face, cut the back neck step",
-            _face([back_level], back_top, run((0.0, length)), lying_ys["back"])
-            + _step(back_step_levels, back_top, step_x, step_y),
+            _face([back_level], back_top, run((-length, 0.0)), lying_ys["back"])
+            + _step(back_step_levels, back_top, back_step_x, step_y),
         ),
         "front": (
             em_tool,
             "front",
             "face the front to the depth, cut the front neck step",
             _face(depth_levels, front_face_top, run((0.0, length)), lying_ys["back"])
-            + _step(front_step_levels, front_face_top, step_x, step_y),
+            + _step(front_step_levels, front_face_top, front_step_x, step_y),
         ),
-        "bottom": (
+        "relief": (
             em_tool,
             "bottom",
-            "skim the bottom face, mill the relief slot",
-            _face([bottom_level], thick, run((0.0, length)), lying_ys["bottom"])
-            + _slot(relief_levels, thick, slot_x, slot_ys),
+            "mill the relief slot",
+            _slot(relief_levels, 0.0, slot_x, slot_ys),
         ),
         "v_groove": (chamfer_tool, "bottom", "cut the V groove", v_lines),
         "corners": (
@@ -1209,9 +1255,9 @@ def context(
         }
     }
 
-    # Keep-outs. Upright: the jaws grip the bar's wide faces from the
-    # parallels' top to the jaw top. Lying: the jaws beside the gripped span
-    # from the parallels' top to the jaw top; the parallels under its edges.
+    # Keep-outs. Setups 3-6 grip machined B flat on the fixed jaw with the
+    # 1/8 in vise rod on its 1-3/8 in parallel pushing the moving jaw out by
+    # rod_dia. Setups 2 and 7-9 grip flat between the jaws.
     jaw_w = p["vise_jaw_width_mm"]
 
     def jaws(
@@ -1222,6 +1268,22 @@ def context(
         return [
             _box("moving jaw", span, (y[0] - JAW_DEPTH_MM, y[0]), z_top),
             _box("fixed jaw", span, (y[1], y[1] + JAW_DEPTH_MM), z_top),
+        ]
+
+    def jaws_with_rod(
+        z_jaw: float, z_rod: float, x: tuple[float, float], across: float
+    ) -> list[dict[str, Any]]:
+        mid = (x[0] + x[1]) / 2
+        span = (mid - jaw_w / 2, mid + jaw_w / 2)
+        return [
+            _box(
+                "moving jaw",
+                span,
+                (-across - rod_dia - JAW_DEPTH_MM, -across - rod_dia),
+                z_jaw,
+            ),
+            _box("vise rod", span, (-across - rod_dia, -across), z_rod),
+            _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_jaw),
         ]
 
     def parallels(
@@ -1237,31 +1299,46 @@ def context(
     lying = (0.0, length)
     far = (steps, length + 50.0)
     keep = {
-        "paper_end": jaws(upright_grip - (blank_min - end_skim), (-hw, hw), (-hd, hd)),
-        "far_end": jaws(upright_grip, (-hw, hw), (-hd, hd)),
+        "bottom_skim": jaws(lying_grip, (0.0, blank_max), (-wide, 0.0)),
+        "paper_end": jaws_with_rod(
+            upright_grip - (blank_min - end_skim),
+            rod_top_upright - (blank_min - end_skim),
+            (-hw, hw),
+            bottom_level,
+        ),
+        "far_end": jaws_with_rod(
+            upright_grip, rod_top_upright, (-hw, hw), bottom_level
+        ),
         # The body past the steps keeps its full depth: the step cutter's
-        # side stays one radius off it.
-        "back": jaws(lying_grip, lying, (-thick, 0.0))
-        + [_box("body past the step", far, (-thick, 0.0), back_level)],
-        "front": jaws(lying_grip, lying, (-thick, 0.0))
-        + [_box("body past the step", far, (-thick, 0.0), depth)],
-        # The slot's walls, the step face and the neck's lands either side of
-        # the V's flat keep their brass below the bottom face.
-        "bottom": jaws(lying_grip, lying, (-depth, 0.0))
+        # side stays one radius off it. In 04-back P is on the right (-X body).
+        "back": jaws_with_rod(lying_grip, rod_top_lying, (-length, 0.0), bottom_level)
         + [
-            _box("slot's near wall", far, (-depth, rz0 - z1), bottom_level),
-            _box("slot's far wall", far, (rz1 - z1, 0.0), bottom_level),
+            _box(
+                "body past the step",
+                (-length - 50.0, -steps),
+                (-bottom_level, 0.0),
+                back_level,
+            )
+        ],
+        "front": jaws_with_rod(lying_grip, rod_top_lying, lying, bottom_level)
+        + [_box("body past the step", far, (-bottom_level, 0.0), depth)],
+        # The slot's walls, the step face and the neck's lands either side of
+        # the V's flat keep their brass below machined B (Z0).
+        "bottom": jaws(lying_grip - bottom_level, lying, (-depth, 0.0))
+        + [
+            _box("slot's near wall", far, (-depth, rz0 - z1), 0.0),
+            _box("slot's far wall", far, (rz1 - z1, 0.0), 0.0),
             _box(
                 "neck, front of the flat",
                 (-50.0, steps),
                 (-depth, yc - g["flat_half"]),
-                bottom_level,
+                0.0,
             ),
             _box(
                 "neck, back of the flat",
                 (-50.0, steps),
                 (yc + g["flat_half"], 0.0),
-                bottom_level,
+                0.0,
             ),
         ],
         "top": jaws(lying_grip, lying, (-depth, 0.0)) + parallels(lying, (-depth, 0.0)),
@@ -1271,7 +1348,7 @@ def context(
     # The 1/2 in end mill in the slot also keeps one radius off the step
     # between the neck lands (the V's flat column is the chamfer mill's).
     slot_keep = keep["bottom"][:4] + [
-        _box("step face", (-50.0, steps), (rz0 - z1, rz1 - z1), bottom_level),
+        _box("step face", (-50.0, steps), (rz0 - z1, rz1 - z1), 0.0),
     ]
 
     tn = numbers
@@ -1319,21 +1396,40 @@ def context(
             ["keep_out", {"radius": radius, "boxes": boxes}],
         ]
 
-    def step_cleared(floor: float) -> list[list[Any]]:
+    def step_cleared(floor: float, xs: tuple[float, float, float]) -> list[list[Any]]:
         # Points across the neck step, its corner at the step face and the
         # paper end included, cleared to the floor.
         points = [
             [x, y]
-            for x in (0.05, steps / 2, steps - 0.05)
-            for y in (-thick + 0.05, -thick / 2, -0.05)
+            for x in xs
+            for y in (-bottom_level + 0.05, -bottom_level / 2, -0.05)
         ]
         return [["cleared", {"points": points, "radius": r, "z": _r(floor)}]]
 
     singles = {
-        "pn-pen-v-block-01-paper-end": ("paper_end", end_skim, [0.0]),
-        "pn-pen-v-block-02-length": ("far_end", upright_top, length_levels),
+        "pn-pen-v-block-01-bottom-skim": (
+            "bottom_skim",
+            thick,
+            [bottom_level],
+            (-wide, 0.0),
+            blank_max,
+        ),
+        "pn-pen-v-block-02-paper-end": (
+            "paper_end",
+            end_skim,
+            [0.0],
+            (-bottom_level, 0.0),
+            wide,
+        ),
+        "pn-pen-v-block-03-length": (
+            "far_end",
+            upright_top,
+            length_levels,
+            (-bottom_level, 0.0),
+            wide,
+        ),
     }
-    for name, (key, top, levels) in singles.items():
+    for name, (key, top, levels, face_y, span) in singles.items():
         expect += [
             [
                 name,
@@ -1345,12 +1441,26 @@ def context(
             [name, "depth", {"z_min": _r(levels[-1])}],
             *[
                 [name, c, k]
-                for c, k in face_checks(levels, top, (-hd, hd), wide, keep[key])
+                for c, k in face_checks(levels, top, face_y, span, keep[key])
             ],
         ]
-    for name, key, top, level, step_levels in (
-        ("pn-pen-v-block-03-back", "back", back_top, [back_level], back_step_levels),
-        ("pn-pen-v-block-04-front", "front", front_face_top, depth_levels, front_step_levels),
+    for name, key, top, level, step_levels, step_xs in (
+        (
+            "pn-pen-v-block-04-back",
+            "back",
+            back_top,
+            [back_level],
+            back_step_levels,
+            (-steps + 0.05, -steps / 2, -0.05),
+        ),
+        (
+            "pn-pen-v-block-05-front",
+            "front",
+            front_face_top,
+            depth_levels,
+            front_step_levels,
+            (0.05, steps / 2, steps - 0.05),
+        ),
     ):
         expect += [
             [
@@ -1363,12 +1473,14 @@ def context(
             [name, "depth", {"z_min": _r(step_levels[-1])}],
             *[
                 [name, c, k]
-                for c, k in face_checks(level, top, (-thick, 0.0), length, keep[key])
+                for c, k in face_checks(
+                    level, top, (-bottom_level, 0.0), length, keep[key]
+                )
             ],
-            *[[name, c, k] for c, k in step_cleared(step_levels[-1])],
+            *[[name, c, k] for c, k in step_cleared(step_levels[-1], step_xs)],
         ]
 
-    name = "pn-pen-v-block-05-bottom"
+    name = "pn-pen-v-block-06-bottom"
     slot_points = [
         [x, y]
         for x in (steps + 0.05, (steps + length) / 2, length - 0.05)
@@ -1393,20 +1505,17 @@ def context(
             name,
             "tool_changes",
             {
-                "z_top": thick,
+                "z_top": 0.0,
                 "tools": [tn["em-half"], tn["chamfer"], tn["em-eighth"]],
                 "loads_first": True,
             },
         ],
         [name, "spindle", {"rpm": [[face_rpm], [v_rpm], [e8_rpm]]}],
-        [name, "pauses", {"z_top": thick, "count": 0}],
+        [name, "pauses", {"z_top": 0.0, "count": 0}],
         [name, "depth", {"z_min": _r(relief_floor)}],
-        *[
-            [f"{name}@0", check, kwargs]
-            for check, kwargs in face_checks(
-                [bottom_level], thick, (-depth, 0.0), length, slot_keep
-            )
-        ],
+        [f"{name}@0", "rapids_clear", {"z_top": 0.0}],
+        [f"{name}@0", "air_feed", {"z_top": 0.0}],
+        [f"{name}@0", "keep_out", {"radius": r, "boxes": slot_keep}],
         [f"{name}@0", "depth", {"z_min": _r(relief_floor)}],
         [
             f"{name}@0",
@@ -1414,8 +1523,8 @@ def context(
             {"points": slot_points, "radius": r, "z": _r(relief_floor)},
         ],
         [f"{name}@1", "depth", {"z_min": _r(flat_z)}],
-        [f"{name}@1", "rapids_clear", {"z_top": bottom_level}],
-        [f"{name}@1", "air_feed", {"z_top": bottom_level}],
+        [f"{name}@1", "rapids_clear", {"z_top": 0.0}],
+        [f"{name}@1", "air_feed", {"z_top": 0.0}],
         # The tip stays between the V's mouth edges and off the slot's walls.
         [
             f"{name}@1",
@@ -1428,13 +1537,13 @@ def context(
                         "neck land, front of the mouth",
                         (-50.0, steps),
                         (-depth, yc - g["mouth_half"]),
-                        bottom_level,
+                        0.0,
                     ),
                     _box(
                         "neck land, back of the mouth",
                         (-50.0, steps),
                         (yc + g["mouth_half"], 0.0),
-                        bottom_level,
+                        0.0,
                     ),
                 ],
             },
@@ -1445,8 +1554,8 @@ def context(
             {"points": flat_points, "radius": V_FLAT_RIDGE_MAX_MM, "z": _r(flat_z)},
         ],
         [f"{name}@2", "depth", {"z_min": _r(relief_floor)}],
-        [f"{name}@2", "rapids_clear", {"z_top": bottom_level}],
-        [f"{name}@2", "air_feed", {"z_top": bottom_level}],
+        [f"{name}@2", "rapids_clear", {"z_top": 0.0}],
+        [f"{name}@2", "air_feed", {"z_top": 0.0}],
         [f"{name}@2", "keep_out", {"radius": r8, "boxes": keep["bottom"]}],
         [
             f"{name}@2",
@@ -1455,7 +1564,7 @@ def context(
         ],
     ]
 
-    name = "pn-pen-v-block-06-top-bore"
+    name = "pn-pen-v-block-07-top-bore"
     expect += [
         [
             name,
@@ -1558,7 +1667,7 @@ def context(
         ],
     ]
 
-    name = "pn-pen-v-block-07-set-screw"
+    name = "pn-pen-v-block-08-set-screw"
     expect += [
         [
             name,
@@ -1589,7 +1698,7 @@ def context(
     ]
     expect += [
         [
-            "pn-pen-v-block-08-set-screw-tap",
+            "pn-pen-v-block-09-set-screw-tap",
             "tap_stop",
             {
                 "tool": tn["tap-guide"],
@@ -1597,14 +1706,14 @@ def context(
                 "machine_top": MACHINE_Z_TOP_MM,
             },
         ],
-        ["pn-pen-v-block-08-set-screw-tap", "air_feed", {"z_top": depth}],
+        ["pn-pen-v-block-09-set-screw-tap", "air_feed", {"z_top": depth}],
     ]
 
     import _cam_fixtures
 
-    # Setup 6 (06-top-bore) reseats face B (machined in 05-bottom) on the two
-    # 1-1/8 in parallels; check_supports proves the relief slot and V groove
-    # leave full bearing on both strips at bottom_level.
+    # Setup 8 (07-top-bore) reseats face B (machined in 01-bottom-skim, grooved
+    # in 06-bottom) on the two 1-1/8 in parallels; check_supports proves the
+    # relief slot and V groove leave full bearing on both strips at Z0 (B).
     _cam_fixtures.append_fixtures(
         expect,
         programs=PROGRAMS,
@@ -1613,28 +1722,28 @@ def context(
         numbers=numbers,
         jobs=jobs,
         overrides={
-            "pn-pen-v-block-06-top-bore": {
+            "pn-pen-v-block-07-top-bore": {
                 # Section 3 runs the 90° pointed chamfer cone; its radius at the jaw
                 # top is lying_grip - (height - leg), not the full 1/2 in shank radius.
                 "radii": {3: max(0.0, lying_grip - (height - leg))},
             },
         },
         supports={
-            "pn-pen-v-block-05-bottom": [
+            "pn-pen-v-block-06-bottom": [
                 _cam_fixtures.parallel_support(
-                    "06-top-bore fixed-jaw parallel (front edge)",
+                    "07-top-bore fixed-jaw parallel (front edge)",
                     (0.0, length),
                     (-depth, -depth + t),
-                    thick,
-                    bottom_level,
+                    0.0,
+                    0.0,
                     along=0,
                 ),
                 _cam_fixtures.parallel_support(
-                    "06-top-bore moving-jaw parallel (back edge)",
+                    "07-top-bore moving-jaw parallel (back edge)",
                     (0.0, length),
                     (-t, 0.0),
-                    thick,
-                    bottom_level,
+                    0.0,
+                    0.0,
                     along=0,
                 ),
             ],
@@ -1654,7 +1763,7 @@ def context(
         # For the process test: the cuts' geometry, not checked by _gcode.
         "v": {
             "centre_y": yc,
-            "bottom": bottom_level,
+            "bottom": 0.0,
             "mouth_half": g["mouth_half"],
             "passes": v_passes,
             "flat": flat_offsets,
@@ -1710,35 +1819,44 @@ AS_MACHINED_MODE = "report"
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     """What the as-machined report needs: the blank sawn off the 3/4 x 1-1/4
-    in bar, as pn-pen-v-block-01-paper-end holds it upright (its stock box: the bar's section, the
-    raw paper end the end skim above Z0), the sawn length below the raw end
-    at the plan's blank_x_in-blank_x_max_in band and its middle (the plan
-    marks no nominal). The paper end touches Z0 in pn-pen-v-block-01-paper-end, so it stays put
-    and a longer blank reaches further down, which pn-pen-v-block-02-length faces off. Every
-    program runs in its jobs' one frame; pn-pen-v-block-08-set-screw-tap is the hand tap (no frame).
-    One cutter the jobs do not describe: the chamfer mill, a 90° cone that
-    runs to a point (context() refuses one that does not)."""
+    in bar, as pn-pen-v-block-01-bottom-skim holds it lying flat (its stock
+    box: the left sawn end at X0, the bar's 1-1/4 width across Y, its 3/4
+    thickness in Z), the sawn length along +X at the plan's
+    blank_x_in-blank_x_max_in band and its middle (the plan marks no nominal).
+    The left sawn end stays at X0, so pn-pen-v-block-02-paper-end always skims
+    end_skim off it and a longer blank reaches further to +X, which
+    pn-pen-v-block-03-length faces off. Every program runs in its jobs' one
+    frame; pn-pen-v-block-09-set-screw-tap is the hand tap (no frame). One
+    cutter the jobs do not describe: the chamfer mill, a 90° cone that runs to
+    a point (context() refuses one that does not)."""
     p = inputs.plan["parameters"]
     lengths = {
         "nominal": (p["blank_x_in"] + p["blank_x_max_in"]) / 2 * IN,
         "min": p["blank_x_in"] * IN,
         "max": p["blank_x_max_in"] * IN,
     }
-    stock = next(job["stock"] for job in ctx["jobs"] if job["ops"][0][0] == "paper_end")
-    top = stock[2][1]
+    stock = next(
+        job["stock"] for job in ctx["jobs"] if job["ops"][0][0] == "bottom_skim"
+    )
     dia = {job["tool"]: job["dia"] for job in ctx["jobs"]}
     cone = dia["chamfer"] / 2
     return {
         "parts": {
             "": {
                 "blank": {
-                    "frame": "paper_end",
-                    "box": [list(stock[0]), list(stock[1]), [top - lengths["nominal"], top]],
-                    "length": {"axis": "z", "keep": "max", "mm": lengths},
+                    "frame": "bottom_skim",
+                    "box": [
+                        [0.0, lengths["nominal"]],
+                        list(stock[1]),
+                        list(stock[2]),
+                    ],
+                    "length": {"axis": "x", "keep": "min", "mm": lengths},
                 }
             }
         },
         "skip": {},
         "tools": {ctx["numbers"]["chamfer"]: [[0.0, 0.0], [cone, cone]]},
-        "notes": ["pn-pen-v-block-08-set-screw-tap is the 4-40 tap by hand under the tap guide: the report cuts no thread"],
+        "notes": [
+            "pn-pen-v-block-09-set-screw-tap is the 4-40 tap by hand under the tap guide: the report cuts no thread"
+        ],
     }

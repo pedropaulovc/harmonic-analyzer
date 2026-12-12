@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
+  <!-- Setup 3, Op 1: the squaring check. Hand picture at 3 px/mm, from the operator's side: the moving jaw in front (158.67 mm wide, 44.95 mm above the bed, workholding.vise-pm-6), the blank (1-1/4 in = 31.75 mm along jaws, .355 in across jaws, tallest 1.75 in = 44.45 mm) standing lightly on the two inner 1 in parallels (hidden behind the jaw) with .77 in of it in the jaws and raw LEFT narrow edge on the left; the 1-2-3 block standing on both jaw tops on a 1 x 2 in face, 3 in tall, slid against the LEFT edge; the .002 feeler leaf tried between them at the jaw tops and at the blank's top. -->
+  <rect class="paper" x="0" y="0" width="760" height="460"/>
+  <text class="title" x="20" y="22">Setup 3: raw LEFT edge plumbed to the 1-2-3 block before tightening (operator's side, 3 px/mm)</text>
+  <rect class="fixture-vise" x="120.0" y="430.0" width="536.0" height="16.0"/>
+  <rect class="part-kept" x="340.4" y="220.5" width="95.2" height="133.3"/>
+  <rect class="clamp" x="150.0" y="295.2" width="476.0" height="134.8"/>
+  <rect class="fixture-support" x="264.2" y="66.6" width="76.2" height="228.6"/>
+  <text class="label-on-clamp" x="388.0" y="370.0" text-anchor="middle">moving jaw (rod in front; machined BK against fixed jaw behind)</text>
+  <line class="leader" x1="200.0" y1="150.0" x2="270.0" y2="170.0"/>
+  <circle class="leader-dot" cx="270.0" cy="170.0" r="2"/>
+  <text class="label-halo" x="196.0" y="146.0" text-anchor="end">1-2-3 block on the jaw tops</text>
+  <line class="leader" x1="470.0" y1="120.0" x2="341.8" y2="226.0"/>
+  <circle class="leader-dot" cx="341.8" cy="226.0" r="2"/>
+  <text class="label-halo" x="474.0" y="116.0">.002 leaf: must not enter at the blank's top</text>
+  <line class="leader" x1="470.0" y1="260.0" x2="341.8" y2="290.0"/>
+  <circle class="leader-dot" cx="341.8" cy="290.0" r="2"/>
+  <text class="label-halo" x="474.0" y="256.0">nor at the jaw tops (against LEFT edge)</text>
+  <text class="label-halo" x="474.0" y="206.0">blank, sawn end up (1-1/4 wide)</text>
+  <line class="leader" x1="470.0" y1="202.0" x2="432.0" y2="242.0"/>
+  <circle class="leader-dot" cx="432.0" cy="242.0" r="2"/>
+</svg>

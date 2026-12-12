@@ -18,29 +18,42 @@ plan), the machine's Z top for the tap file's retract, the approach, safe
 and clearance heights, the face overhang and the vise jaws' depth (keep-out
 shapes only).
 
-Route (plan text in ``plan.toml``): one 3/8 x 1-1/4 in C36000 blank about
-1.70 long. Upright on a 1 in parallel pair, gripped on the bar's wide faces:
-pn-pen-frame-01-top-end faces the top end, pn-pen-frame-02-height (turned over) the bottom end to the height. On
-edge on the same pair: pn-pen-frame-03-left-face skims the left face, pn-pen-frame-04-width (turned over) faces
-the right face to the width. Lying on the 1-1/2 in parallels
-under the end rails, gripped on the ends: pn-pen-frame-05-back-face skims the back face, pn-pen-frame-06-window
-(turned over) faces the front face to the depth, roughs the window with a
-1/8 in slot round its edge and finishes its walls and corners with the same
-end mill (owner ruling 2026-11-23, tool audit Q9: the corners print R.065,
-.060-.070; no 5/64 cutter). Upright, the bottom end up: pn-pen-frame-07-tap-drill
-spots and drills the #43 through the bottom rail into the window, pn-pen-frame-08-tap
-brings the tap guide over it for tapping by hand.
+Route (plan text in ``plan.toml``, true 6-sided squaring per rule T22): one
+3/8 x 1-1/4 in C36000 blank about 1.70 long. Lying flat on two 1-1/2 in
+parallels, gripped across raw 1-1/4 edges: pn-pen-frame-01-back-face skims
+the back face BK first. In Setups 3-6, machined BK sits against the fixed
+jaw with the 1/8 in vise rod on a 1-3/8 in parallel against the moving jaw
+bearing on raw Front, over two inner 1 in parallels: upright on the sawn
+foot plumbed against a 1-2-3 block, pn-pen-frame-02-top-end faces the top
+end T square to BK; turned over (T down), pn-pen-frame-03-height faces the
+bottom end B to the height parallel to T and square to BK; on edge (B left),
+pn-pen-frame-04-left-face skims the left face L square to BK; turned over (L
+down), pn-pen-frame-05-width faces the right face to the width parallel to L
+and square to BK. Lying flat on two 1-1/2 in parallels under the end rails,
+BK down, gripped flat on genuinely parallel machined T (fixed jaw) and B
+(moving jaw): pn-pen-frame-06-window faces the front face to the depth,
+roughs the window with a 1/8 in slot round its edge and finishes its walls
+and corners with the same end mill (owner ruling 2026-11-23, tool audit Q9:
+the corners print R.065, .060-.070; no 5/64 cutter). Upright on two 1 in
+parallels, T down, B up, gripped flat on genuinely parallel machined BK
+(fixed jaw) and Front: pn-pen-frame-07-tap-drill spots and drills the #43
+through the bottom rail into the window, pn-pen-frame-08-tap brings the tap
+guide over it for tapping by hand.
 
 Work frames (G54), each set in its setup:
-- pn-pen-frame-01-top-end/pn-pen-frame-02-height: X0 Y0 the bar's axis, Z0 the faced top end (pn-pen-frame-01-top-end) or the
-  parallels' top (pn-pen-frame-02-height); +Y toward the fixed jaw (the back face).
-- pn-pen-frame-03-left-face: X0 the bottom end, Y0 the fixed jaw (back face), Z0 the parallels.
-- pn-pen-frame-04-width: X0 the top end, Y0 the fixed jaw (back face), Z0 the parallels.
-- pn-pen-frame-05-back-face: X0 the left face, Y0 the fixed jaw (bottom end), Z0 the parallels.
-- pn-pen-frame-06-window: X0 the left face, Y0 the fixed jaw (top end), Z0 the parallels (the
-  back face).
-- pn-pen-frame-07-tap-drill/pn-pen-frame-08-tap: X0 the left face (the part to -X), Y0 the fixed jaw (back
-  face), Z0 the bottom end.
+- pn-pen-frame-01-back-face: X0 the left sawn end, Y0 the fixed jaw (raw
+  1-1/4 edge), Z0 the 1-1/2 in parallels' top.
+- pn-pen-frame-02-top-end/pn-pen-frame-03-height: X0 the bar's axis, Y0 the
+  fixed jaw (machined BK), Z0 the faced top end (02-top-end) or the inner
+  1 in parallels' top T (03-height).
+- pn-pen-frame-04-left-face: X0 the bottom end B, Y0 the fixed jaw (machined
+  BK), Z0 the inner 1 in parallels' top.
+- pn-pen-frame-05-width: X0 the top end T, Y0 the fixed jaw (machined BK),
+  Z0 the inner 1 in parallels' top (L).
+- pn-pen-frame-06-window: X0 the left face L, Y0 the fixed jaw (top end T),
+  Z0 the 1-1/2 in parallels' top (BK).
+- pn-pen-frame-07-tap-drill/pn-pen-frame-08-tap: X0 the left face L (the
+  part to -X), Y0 the fixed jaw (BK), Z0 the bottom end B.
 
 Faces are the drawing's: its front view looks at the model's +Z face, so
 the model's front_face feature (Z0) is the drawing's back face, the face
@@ -72,11 +85,11 @@ COMMENT = "MHA-PN-01 pen frame"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("pn-pen-frame-01-top-end", ("top_end",)),
-    ("pn-pen-frame-02-height", ("bottom_end",)),
-    ("pn-pen-frame-03-left-face", ("left_face",)),
-    ("pn-pen-frame-04-width", ("right_face",)),
-    ("pn-pen-frame-05-back-face", ("back_face",)),
+    ("pn-pen-frame-01-back-face", ("back_face",)),
+    ("pn-pen-frame-02-top-end", ("top_end",)),
+    ("pn-pen-frame-03-height", ("bottom_end",)),
+    ("pn-pen-frame-04-left-face", ("left_face",)),
+    ("pn-pen-frame-05-width", ("right_face",)),
     (
         "pn-pen-frame-06-window",
         (("front_face",), ("window_rough", "window_finish")),
@@ -568,13 +581,21 @@ def context(
     _agree(plan, "face_level_mm", face_level)
     if edge_level <= W or face_level <= D:
         raise ValueError("the bar leaves nothing to face to the width or the depth")
-    # pn-pen-frame-03-left-face and pn-pen-frame-05-back-face skim at a fixed height above the parallels: the bar's
-    # width and thickness, miked before Setup 2, must give each skim at
-    # least bar_skim_min_mm and at most one face level.
-    skim_min, skim_max = p["bar_skim_min_mm"], p["face_step_max_mm"]
+    # pn-pen-frame-01-back-face and pn-pen-frame-04-left-face skim at a fixed
+    # height above the parallels: the bar's width and thickness, read before
+    # Setup 2, must give each skim at least bar_skim_min_mm and at most
+    # bar_skim_max_mm (within one face level and within Setup 2's facing
+    # overhang across the 1-1/4 width).
+    skim_min, skim_max = p["bar_skim_min_mm"], p["bar_skim_max_mm"]
+    if not 0 < skim_min < skim_max <= p["face_step_max_mm"]:
+        raise ValueError("the bar's skim window is not inside one face level")
     for key, level in (("bar_width", edge_level), ("bar_thick", face_level)):
         _agree(plan, f"{key}_min_mm", level + skim_min)
         _agree(plan, f"{key}_max_mm", level + skim_max)
+    if p["bar_width_max_mm"] - bw > FACE_OVERHANG_MM + 1e-6:
+        raise ValueError(
+            "bar_width_max_mm exceeds Setup 2's facing overhang across the 1-1/4 width"
+        )
     if not p["bar_width_min_mm"] <= bw <= p["bar_width_max_mm"] or not (
         p["bar_thick_min_mm"] <= bt <= p["bar_thick_max_mm"]
     ):
@@ -722,7 +743,9 @@ def context(
             "process.tap_reach_mm is not between its min and max, or the max reaches the window's far wall"
         )
 
-    # Vise: upright and on edge on the 1 in pair, lying on the 1-1/2 in pair.
+    # Vise: lying on the 1-1/2 in pair (Setups 2 and 7); upright and on edge
+    # on two inner 1 in parallels with the 1/8 in vise rod on a 1-3/8 in
+    # parallel at the moving jaw (Setups 3-6); upright on the 1 in pair (Setup 8).
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
@@ -731,11 +754,25 @@ def context(
         raise ValueError(
             "lying, the jaws reach the front face: the faces would cut the jaws"
         )
+    rod_dia = p["vise_rod_dia_mm"]
+    rod_step = p["rod_parallel_height_mm"] - p["parallel_height_mm"]
+    rod_top = rod_step + rod_dia
+    if not (0 < rod_dia and 0 < rod_step and rod_top < upright_grip):
+        raise ValueError(
+            f"vise rod Ø{rod_dia:.3f} on {p['rod_parallel_height_mm']:.3f} parallel does not sit inside the {upright_grip:.3f} upright grip"
+        )
+    jaw_w = p["vise_jaw_width_mm"]
+    _agree(plan, "vise_lying_raw_inset_mm", -(jaw_w - blank_max) / 2)
+    _agree(plan, "vise_upright_inset_mm", -(jaw_w - bw) / 2)
+    _agree(plan, "vise_edge_inset_mm", -(jaw_w - H) / 2)
+    _agree(plan, "vise_lying_inset_mm", -(jaw_w - W) / 2)
     t = p["parallel_thickness_mm"]
     # The window and its run past lie between the parallels under the ends: no
     # window cutter leaves the window.
     if not (t < y0 and y1 < H - t):
         raise ValueError(f"the window reaches a parallel ({t} thick)")
+    if 2 * t >= face_level:
+        raise ValueError("two inner 1 in parallels do not fit under the skimmed blank thickness")
     # The tap guide and the tap together: the spindle-to-table maximum less
     # the tool-change clearance, the vise, the parallels, the frame upright
     # and the collet, rounded down to .01 in.
@@ -767,30 +804,35 @@ def context(
     raw_right = raw_left + bw
     raw_front = -face_skim
     raw_back = raw_front + bt
-    cx, cz = (raw_left + raw_right) / 2, (raw_front + raw_back) / 2
+    raw_top = H + end_skim
+    cx = (raw_left + raw_right) / 2
     frames = {
-        # Upright, the back face (model Z0) to the fixed jaw (+Y).
-        "top": _frame([cx, H, cz], [0, 0, -1], [0, 1, 0]),
-        "bottom": _frame([cx, H, cz], [0, 0, -1], [0, -1, 0]),
-        # On edge, the back face to the fixed jaw: X0 the bottom end, then
-        # turned over, the top end.
-        "left": _frame([raw_right, 0.0, raw_front], [0, 0, -1], [-1, 0, 0]),
-        "right": _frame([0.0, H, raw_front], [0, 0, -1], [1, 0, 0]),
-        # Lying: the bottom end to the fixed jaw, then turned end for end,
-        # the top end; X0 the left face.
-        "lying": _frame([0.0, 0.0, raw_back], [0, -1, 0], [0, 0, -1]),
+        # Setup 2: lying flat on 1-1/2 in parallels, BK up, raw 1-1/4 edges
+        # across jaws, raw top at X0 (LEFT sawn end).
+        "back": _frame([raw_left, raw_top, raw_back], [-1, 0, 0], [0, 0, -1]),
+        # Setups 3-4: upright on two inner 1 in parallels, machined BK (model
+        # Z0) flat on the fixed jaw (+Y), vise rod on raw Front.
+        "top": _frame([cx, H, 0.0], [0, 0, -1], [0, 1, 0]),
+        "bottom": _frame([cx, H, 0.0], [0, 0, -1], [0, -1, 0]),
+        # Setups 5-6: on edge on two inner 1 in parallels, machined BK flat on
+        # the fixed jaw (+Y), vise rod on raw Front: X0 bottom end B, then
+        # turned over, top end T.
+        "left": _frame([raw_right, 0.0, 0.0], [0, 0, -1], [-1, 0, 0]),
+        "right": _frame([0.0, H, 0.0], [0, 0, -1], [1, 0, 0]),
+        # Setup 7: lying on 1-1/2 in parallels under ends, BK down, machined
+        # parallel T (fixed jaw) and B (moving jaw) gripped flat; X0 L.
         "flipped": _frame([0.0, H, 0.0], [0, 1, 0], [0, 0, 1]),
-        # Upright, the bottom end up, the back face to the fixed jaw (the
-        # hole's drawing station is from it): X0 the left face, on the right.
+        # Setup 8: upright on 1 in parallels, bottom end B up, machined
+        # parallel BK (fixed jaw) and Front gripped flat; X0 L on right.
         "tap": _frame([0.0, 0.0, 0.0], [0, 0, -1], [0, -1, 0]),
     }
-    hw, ht = bw / 2, bt / 2
+    hw = bw / 2
     stocks = {
-        "top": ((-hw, hw), (-ht, ht), (-upright_top, end_skim)),
-        "bottom": ((-hw, hw), (-ht, ht), (0.0, upright_top)),
-        "left": ((0.0, H), (-bt, 0.0), (0.0, bw)),
-        "right": ((0.0, H), (-bt, 0.0), (0.0, edge_level)),
-        "lying": ((0.0, W), (-H, 0.0), (0.0, bt)),
+        "back": ((0.0, blank_max), (-bw, 0.0), (0.0, bt)),
+        "top": ((-hw, hw), (-face_level, 0.0), (-upright_top, end_skim)),
+        "bottom": ((-hw, hw), (-face_level, 0.0), (0.0, upright_top)),
+        "left": ((0.0, H), (-face_level, 0.0), (0.0, bw)),
+        "right": ((0.0, H), (-face_level, 0.0), (0.0, edge_level)),
         "flipped": ((0.0, W), (-H, 0.0), (0.0, face_level)),
         "tap": ((-W, 0.0), (-D, 0.0), (-H, 0.0)),
     }
@@ -851,14 +893,25 @@ def context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    upright_x, upright_y = (-hw, hw), (-ht, ht)
-    edge_x, edge_y = (0.0, H), (-bt, 0.0)
+    raw_lying_x, raw_lying_y = (0.0, blank_max), (-bw, 0.0)
+    upright_x, upright_y = (-hw, hw), (-face_level, 0.0)
+    edge_x, edge_y = (0.0, H), (-face_level, 0.0)
     lying_x, lying_y = (0.0, W), (-H, 0.0)
+    raw_lying_ys = _stations(raw_lying_y, r, step_max)
     upright_ys = _stations(upright_y, r, step_max)
     edge_ys = _stations(edge_y, r, step_max)
     lying_ys = _stations(lying_y, r, step_max)
     # key: (frame, levels, stock top, X run, pass stations, face Y, X span)
     faces = {
+        "back_face": (
+            "back",
+            [face_level],
+            bt,
+            run(raw_lying_x),
+            raw_lying_ys,
+            raw_lying_y,
+            blank_max,
+        ),
         "top_end": ("top", [0.0], end_skim, run(upright_x), upright_ys, upright_y, bw),
         "bottom_end": (
             "bottom",
@@ -879,7 +932,6 @@ def context(
             edge_y,
             H,
         ),
-        "back_face": ("lying", [face_level], bt, run(lying_x), lying_ys, lying_y, W),
         "front_face": (
             "flipped",
             depth_levels,
@@ -985,10 +1037,9 @@ def context(
     }
 
     # Keep-outs. The jaws beside the gripped span, from their top (grip
-    # above the parallels, less where Z0 is) up, across the jaw
-    # width; lying, the parallels under the ends.
-    jaw_w = p["vise_jaw_width_mm"]
-
+    # above the parallels, less where Z0 is) up, across the jaw width; in
+    # Setups 3-6, the 1/8 in vise rod on its 1-3/8 in parallel pushes the
+    # moving jaw out by rod_dia; lying in Setup 7, the parallels under the ends.
     def jaws(
         z_top: float, x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
@@ -999,6 +1050,22 @@ def context(
             _box("fixed jaw", span, (y[1], y[1] + JAW_DEPTH_MM), z_top),
         ]
 
+    def jaws_with_rod(
+        z_jaw: float, z_rod: float, x: tuple[float, float], across: float
+    ) -> list[dict[str, Any]]:
+        mid = (x[0] + x[1]) / 2
+        span = (mid - jaw_w / 2, mid + jaw_w / 2)
+        return [
+            _box(
+                "moving jaw",
+                span,
+                (-across - rod_dia - JAW_DEPTH_MM, -across - rod_dia),
+                z_jaw,
+            ),
+            _box("vise rod", span, (-across - rod_dia, -across), z_rod),
+            _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_jaw),
+        ]
+
     mid = W / 2
     par_x = (mid - PARALLEL_LENGTH_MM / 2, mid + PARALLEL_LENGTH_MM / 2)
     lying_parallels = [
@@ -1006,11 +1073,16 @@ def context(
         _box("fixed-jaw parallel", par_x, (-t, 0.0), 0.0),
     ]
     keep = {
-        "top_end": jaws(upright_grip - (blank_min - end_skim), upright_x, upright_y),
-        "bottom_end": jaws(upright_grip, upright_x, upright_y),
-        "left_face": jaws(upright_grip, edge_x, edge_y),
-        "right_face": jaws(upright_grip, edge_x, edge_y),
-        "back_face": jaws(lying_grip, lying_x, lying_y),
+        "back_face": jaws(lying_grip, raw_lying_x, raw_lying_y),
+        "top_end": jaws_with_rod(
+            upright_grip - (blank_min - end_skim),
+            rod_top - (blank_min - end_skim),
+            upright_x,
+            face_level,
+        ),
+        "bottom_end": jaws_with_rod(upright_grip, rod_top, upright_x, face_level),
+        "left_face": jaws_with_rod(upright_grip, rod_top, edge_x, face_level),
+        "right_face": jaws_with_rod(upright_grip, rod_top, edge_x, face_level),
         "front_face": jaws(lying_grip, lying_x, lying_y),
     }
     window_keep = keep["front_face"] + lying_parallels
@@ -1079,11 +1151,11 @@ def context(
         ]
 
     single = {
-        "pn-pen-frame-01-top-end": "top_end",
-        "pn-pen-frame-02-height": "bottom_end",
-        "pn-pen-frame-03-left-face": "left_face",
-        "pn-pen-frame-04-width": "right_face",
-        "pn-pen-frame-05-back-face": "back_face",
+        "pn-pen-frame-01-back-face": "back_face",
+        "pn-pen-frame-02-top-end": "top_end",
+        "pn-pen-frame-03-height": "bottom_end",
+        "pn-pen-frame-04-left-face": "left_face",
+        "pn-pen-frame-05-width": "right_face",
     }
     for name, key in single.items():
         top = faces[key][2]
@@ -1211,27 +1283,28 @@ AS_MACHINED_MODE = "report"
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     """What the as-machined report needs: the blank sawn off the 3/8 x 1-1/4
-    in bar, as pn-pen-frame-01-top-end holds it upright (its stock box: the bar's section, the
-    raw top end the end skim above Z0), the sawn length below the raw top at
-    the plan's 1.65-1.75 in band and its middle (the plan's "sawn 1.70
-    ±.05"). The top end touches Z0 in pn-pen-frame-01-top-end, so the raw top stays put and a
-    longer blank reaches further down, which pn-pen-frame-02-height faces off. Every program
-    runs in its jobs' one frame; pn-pen-frame-08-tap is the hand tap (no frame)."""
+    in bar, as pn-pen-frame-01-back-face holds it lying flat on 1-1/2 in
+    parallels (its stock box: raw top end at X0, raw 1-1/4 width across Y,
+    3/8 thickness along Z), the sawn length along +X at the plan's 1.65-1.75
+    in band and its middle (the plan's "sawn 1.70 ±.05"). X0 stays fixed at
+    the raw top end (skimmed by pn-pen-frame-02-top-end), so a longer blank
+    reaches further in +X, which pn-pen-frame-03-height faces off. Every
+    program runs in its jobs' one frame; pn-pen-frame-08-tap is the hand tap
+    (no frame)."""
     p = inputs.plan["parameters"]
     lengths = {
         "nominal": (p["blank_length_min_in"] + p["blank_length_max_in"]) / 2 * IN,
         "min": p["blank_length_min_in"] * IN,
         "max": p["blank_length_max_in"] * IN,
     }
-    stock = next(job["stock"] for job in ctx["jobs"] if job["ops"][0][0] == "top_end")
-    top = stock[2][1]
+    stock = next(job["stock"] for job in ctx["jobs"] if job["ops"][0][0] == "back_face")
     return {
         "parts": {
             "": {
                 "blank": {
-                    "frame": "top",
-                    "box": [list(stock[0]), list(stock[1]), [top - lengths["nominal"], top]],
-                    "length": {"axis": "z", "keep": "max", "mm": lengths},
+                    "frame": "back",
+                    "box": [[0.0, lengths["nominal"]], list(stock[1]), list(stock[2])],
+                    "length": {"axis": "x", "keep": "min", "mm": lengths},
                 }
             }
         },
