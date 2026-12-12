@@ -2,7 +2,7 @@ pd-support-bar:
   number: MHA-PD-07
   material: Plain Carbon Steel
   material_specification: ASTM A108 1018 cold-finished flat bar, 3/8 x 1 in; thickness as supplied
-  material_title: AISI 1018 CF steel bar, ASTM A108
+  material_title: AISI 1018 CF flat 3/8x1 in, A108
   finish: machined
   quantity: 1
   tolerance_class: machined_block

@@ -10,7 +10,7 @@ dt-cylinder-gear-tl-cam-clock-pin:
   # One material, so the title block's MATERIAL cell holds one line.
   material: O1 TOOL STEEL DRILL ROD, 1/16 IN
   material_specification: "AISI O1 oil-hardening tool steel drill rod, 1/16 in (.0625 +/-.0005), annealed, used as is, no heat treat (owned stock)"
-  material_title: AISI O1 drill rod, annealed
+  material_title: AISI O1 drill rod 1/16 in, annealed
   finish: as machined
   quantity: 1
   tolerance_class: machined_block

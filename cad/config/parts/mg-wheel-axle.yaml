@@ -2,7 +2,7 @@ mg-wheel-axle:
   number: MHA-MG-07
   material: AISI O1 or W1 drill rod, 3/16 in
   material_specification: "AISI O1 or W1 drill rod, 3/16 in, ground, as supplied (annealed)"
-  material_title: AISI O1 or W1 ground drill rod
+  material_title: AISI O1/W1 ground drill rod, 3/16 in
   finish: bright, oiled
   quantity: 1
   tolerance_class: machined_block
