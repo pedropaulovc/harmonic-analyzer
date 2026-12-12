@@ -34,7 +34,7 @@
   <rect class="clamp" x="466.0" y="213.2" width="204.2" height="26.0"/>
   <rect class="part-rest" x="466.0" y="203.6" width="204.2" height="9.5"/>
   <rect class="part-kept" x="490.0" y="148.0" width="156.2" height="55.6"/>
-  <rect class="part-rest" x="436.0" y="161.5" width="54.0" height="28.6"/>
+  <rect class="stop-rod" x="436.0" y="161.5" width="54.0" height="28.6"/>
   <circle class="cutter" cx="565.0" cy="173.0" r="19.0"/>
   <line class="arrow" x1="573.0" y1="173.0" x2="603.0" y2="173.0"/>
   <line class="datum" x1="478.0" y1="148.0" x2="502.0" y2="148.0"/>

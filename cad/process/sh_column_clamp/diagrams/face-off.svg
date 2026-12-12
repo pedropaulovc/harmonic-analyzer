@@ -14,7 +14,7 @@
   <rect class="part-kept" x="201.0" y="182.7" width="64.0" height="59.9"/>
   <rect class="part-removed" x="201.0" y="180.6" width="64.0" height="2.0"/>
   <line class="active-face" x1="201.0" y1="182.7" x2="265.0" y2="182.7"/>
-  <rect class="holes" x="201.0" y="182.7" width="64.0" height="51.2" fill-opacity="0.25"/>
+  <rect class="holes" x="201.0" y="180.6" width="64.0" height="51.2" fill-opacity="0.25"/>
   <path class="cutter" d="M261.6 176.6L261.6 92.0L255.2 95.0L248.9 92.0L242.5 95.0L236.2 92.0L229.8 95.0L223.5 92.0L217.1 95.0L210.8 92.0L210.8 176.6A25.4 6.1 0 0 0 261.6 176.6Z"/>
   <line class="datum" x1="265.0" y1="154.6" x2="265.0" y2="184.6"/>
   <text class="datum-label" x="270.0" y="166.6">Y0 (B)</text>
@@ -32,7 +32,7 @@
   <rect class="clamp" x="466.0" y="196.0" width="192.0" height="26.0"/>
   <rect class="part-kept" x="490.0" y="148.0" width="144.0" height="48.0"/>
   <rect class="holes" x="523.6" y="148.0" width="76.8" height="48.0"/>
-  <rect class="part-rest" x="436.0" y="157.7" width="54.0" height="28.6"/>
+  <rect class="stop-rod" x="436.0" y="157.7" width="54.0" height="28.6"/>
   <circle class="cutter" cx="559.1" cy="169.6" r="19.0"/>
   <line class="arrow" x1="567.1" y1="169.6" x2="597.1" y2="169.6"/>
   <line class="datum" x1="478.0" y1="148.0" x2="502.0" y2="148.0"/>

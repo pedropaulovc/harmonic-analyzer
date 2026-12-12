@@ -33,12 +33,11 @@ sh-column-clamp-back-07-back-drill to sh-column-clamp-back-12-face-off the
 back's and the pair's.
 
 Work stop (owner ruling 2026-11-24: "Yes, use the work stop for X0"): in
-every single-blank setup the owned work stop's rod lies between the jaws
-against the blank's X0 end (left end in Setups 2–5, 8 and 10; right end in
-Setup 7), so later blanks take no X0 touch-off. The rod is a keep-out of
-every such program, with the plan's clearance above its highest top
-(``_stop_rod``). Setup 6 (all six blanks at once) and Setup 9 (bolted pair)
-have none.
+every non-pair-bore setup the owned work stop's rod lies between the jaws
+against the blank's X0 end (left end in Setups 2–6, 8 and 10; right end in
+Setup 7), so later blanks/pairs take no X0 touch-off. The rod is a keep-out
+of every such program, with the plan's clearance above its highest top
+(``_stop_rod``). Setup 9 (bolted pair) has none.
 
 Tool numbers: each plan tool's ``number``, the same in every file (T1 the
 1/2 in end mill, T2 the centre drill, T3 the #9, T4 the #29, T5 the tap
@@ -54,10 +53,10 @@ down on the two inner parallels, M against the fixed jaw and the vise rod
 on the raw outside face, sh-column-clamp-03-height faces the top to the
 height parallel to B and square to M. Upright on 5/8 in parallels gripped
 on machined Top and B with machined M on the left (plumbed against a 1-2-3
-block): sh-column-clamp-04-first-end skims the first end. Directly on the
-vise bed, all six blanks stacked front-to-back across Y on machined B and
-Top with M flushed left: sh-column-clamp-05-length faces all six to the
-1.890 width in one clamping. Mating face down on 1-1/2 in parallels:
+block): sh-column-clamp-04-first-end skims the first end. On four 5/8 in
+parallels (both owned pairs, bridging both ground bed slideways), two blanks
+stacked front-to-back across Y on machined B and Top with M flushed left:
+sh-column-clamp-05-length faces two blanks per clamping to the 1.890 width. Mating face down on 1-1/2 in parallels:
 sh-column-clamp-front-06-bar-drill faces the front's outside face to depth,
 then spots and drills both #9 ear holes from one zero;
 sh-column-clamp-back-07-back-drill faces the back's outside face to the
@@ -77,7 +76,7 @@ Work frames (G54), each set in its setup:
 - sh-column-clamp-04-first-end: X0 the left face (machined M), Y0 the fixed
   jaw (machined Top), Z0 the faced first end.
 - sh-column-clamp-05-length: X0 the flushed left faces (M), Y0 the fixed
-  jaw (blank 1's B), Z0 the vise bed (the faced first ends).
+  jaw (blank 1's B), Z0 the 5/8 in parallels' top (the faced first ends).
 - sh-column-clamp-front-06-bar-drill: X0 the RIGHT end (N), Y0 the fixed
   jaw (the bottom face B against it), Z0 the parallels' top (the mating
   face). sh-column-clamp-back-07-back-drill to sh-column-clamp-back-09-tap-2:
@@ -574,19 +573,19 @@ def _front_context(
         raise ValueError(
             "the section leaves nothing to face to the height or the depth"
         )
-    # Setup 6: all six blanks stacked front-to-back across Y on the vise bed.
-    stack_min = p["blank_count"] * g["height_band"][0]
-    stack_max = p["blank_count"] * g["height_band"][1]
-    _agree(plan, "width_stack_min_mm", stack_min)
-    _agree(plan, "width_stack_max_mm", stack_max)
+    # Setup 6: two blanks stacked front-to-back across Y on four 5/8 in parallels.
+    pair_min = 2 * g["height_band"][0]
+    pair_max = 2 * g["height_band"][1]
+    _agree(plan, "width_pair_min_mm", pair_min)
+    _agree(plan, "width_pair_max_mm", pair_max)
     vise_opening = shop["workholding"]["vise-pm-6"]["opening_mm"]
-    if stack_max > vise_opening:
+    if pair_max > vise_opening:
         raise ValueError(
-            f"six blanks across Y ({stack_max:.3f}) exceed the vise opening ({vise_opening:.3f})"
+            f"two blanks across Y ({pair_max:.3f}) exceed the vise opening ({vise_opening:.3f})"
         )
-    if g["width_min"] - p["vise_jaw_height_mm"] < JAW_CLEAR_MIN_MM:
+    if g["width_min"] - (p["vise_jaw_height_mm"] - p["parallel_height_mm"]) < JAW_CLEAR_MIN_MM:
         raise ValueError(
-            "Setup 6 on the vise bed clears the jaw tops by less than the 1.0 mm floor"
+            "Setup 6 on the 5/8 in parallels clears the jaw tops by less than the 1.0 mm floor"
         )
 
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
@@ -707,7 +706,7 @@ def _front_context(
         "mating": (raw_x, (-bottom_level, 0.0), (0.0, section)),
         "top": (raw_x, (-mating_level, 0.0), (0.0, bottom_level)),
         "first_end": (upright_x, (-height, 0.0), (-upright_top, end_skim)),
-        "length": (upright_x, (-stack_max, 0.0), (0.0, upright_top)),
+        "length": (upright_x, (-pair_max, 0.0), (0.0, upright_top)),
         "outside": ((-width, 0.0), (-height, 0.0), (0.0, mating_level)),
     }
     for key in ("bottom", "mating", "top"):
@@ -768,7 +767,7 @@ def _front_context(
     mating_ys = _stations((-bottom_level, 0.0), r, step_max)
     top_ys = _stations((-mating_level, 0.0), r, step_max)
     split_ys = _stations((-height, 0.0), r, step_max)
-    stack_ys = _stations((-stack_max, 0.0), r, step_max)
+    pair_ys = _stations((-pair_max, 0.0), r, step_max)
     faces = {
         "bottom_face": (
             [bottom_level],
@@ -806,8 +805,8 @@ def _front_context(
             length_levels,
             upright_top,
             run(upright_x),
-            stack_ys,
-            (-stack_max, 0.0),
+            pair_ys,
+            (-pair_max, 0.0),
             mating_level,
         ),
         "outside_face": (
@@ -912,28 +911,30 @@ def _front_context(
         "mating_face": _jaws_with_rod(lying_grip, raw_x, bottom_level, jaw_w, rod_dia),
         "top_face": _jaws_with_rod(lying_grip, raw_x, mating_level, jaw_w, rod_dia),
         "first_end": jaws(upright_grip + upright_base, upright_x, (-height, 0.0)),
-        # Setup 6: moving jaw covers the full min-to-max six-blank stack band.
+        # Setup 6: two blanks on four 5/8 in parallels; moving jaw covers full
+        # min-to-max two-blank stack band.
         "length": [
             _box(
                 "moving jaw",
                 length_jaw_span,
-                (-stack_max - JAW_DEPTH_MM, -stack_min),
-                p["vise_jaw_height_mm"],
+                (-pair_max - JAW_DEPTH_MM, -pair_min),
+                upright_grip,
             ),
             _box(
                 "fixed jaw",
                 length_jaw_span,
                 (0.0, JAW_DEPTH_MM),
-                p["vise_jaw_height_mm"],
+                upright_grip,
             ),
         ],
         "outside_face": jaws(lying_grip, (-width, 0.0), (-height, 0.0)),
     }
-    # Work stop rod: left end in Setups 2-5, right end (N) in Setup 7; none in Setup 6.
+    # Work stop rod: left end in Setups 2-6, right end (N) in Setup 7.
     keep["bottom_face"].append(_stop_rod(p, 0.0, -1, (-section, 0.0)))
     keep["mating_face"].append(_stop_rod(p, 0.0, -1, (-bottom_level, 0.0)))
     keep["top_face"].append(_stop_rod(p, 0.0, -1, (-mating_level, 0.0)))
     keep["first_end"].append(_stop_rod(p, 0.0, -1, (-height, 0.0), upright_base))
+    keep["length"].append(_stop_rod(p, 0.0, -1, (-pair_max, 0.0)))
     keep["outside_face"].append(_stop_rod(p, 0.0, 1, (-height, 0.0)))
     drill_keep = keep["outside_face"] + parallels((-width, 0.0), (-height, 0.0))
 
@@ -1135,19 +1136,19 @@ def _back_context(
         raise ValueError(
             "the section leaves nothing to face to the height or the depth"
         )
-    # Setup 6: all six blanks stacked front-to-back across Y on the vise bed.
-    stack_min = p["blank_count"] * g["height_band"][0]
-    stack_max = p["blank_count"] * g["height_band"][1]
-    _agree(plan, "width_stack_min_mm", stack_min)
-    _agree(plan, "width_stack_max_mm", stack_max)
+    # Setup 6: two blanks stacked front-to-back across Y on four 5/8 in parallels.
+    pair_min = 2 * g["height_band"][0]
+    pair_max = 2 * g["height_band"][1]
+    _agree(plan, "width_pair_min_mm", pair_min)
+    _agree(plan, "width_pair_max_mm", pair_max)
     vise_opening = shop["workholding"]["vise-pm-6"]["opening_mm"]
-    if stack_max > vise_opening:
+    if pair_max > vise_opening:
         raise ValueError(
-            f"six blanks across Y ({stack_max:.3f}) exceed the vise opening ({vise_opening:.3f})"
+            f"two blanks across Y ({pair_max:.3f}) exceed the vise opening ({vise_opening:.3f})"
         )
-    if g["width_min"] - p["vise_jaw_height_mm"] < JAW_CLEAR_MIN_MM:
+    if g["width_min"] - (p["vise_jaw_height_mm"] - p["parallel_height_mm"]) < JAW_CLEAR_MIN_MM:
         raise ValueError(
-            "Setup 6 on the vise bed clears the jaw tops by less than the 1.0 mm floor"
+            "Setup 6 on the 5/8 in parallels clears the jaw tops by less than the 1.0 mm floor"
         )
 
     em_record = _shop_tool(plan, shop, "em-half")
@@ -1353,7 +1354,7 @@ def _back_context(
         "mating": (raw_x, (-bottom_level, 0.0), (0.0, section)),
         "top": (raw_x, (-mating_level, 0.0), (0.0, bottom_level)),
         "first_end": (upright_x, (-height, 0.0), (-upright_top, end_skim)),
-        "length": (upright_x, (-stack_max, 0.0), (0.0, upright_top)),
+        "length": (upright_x, (-pair_max, 0.0), (0.0, upright_top)),
         "outside": (xr["outside"], (-height, 0.0), (0.0, mating_level)),
         "pair": (xr["pair"], (-front_depth, pre_depth), (0.0, height_max)),
         "face_off": (xr["face_off"], (-height, 0.0), (-pre_depth, 0.0)),
@@ -1501,7 +1502,7 @@ def _back_context(
     mating_ys = _stations((-bottom_level, 0.0), r, step_max)
     top_ys = _stations((-mating_level, 0.0), r, step_max)
     split_ys = _stations((-height, 0.0), r, step_max)
-    stack_ys = _stations((-stack_max, 0.0), r, step_max)
+    pair_ys = _stations((-pair_max, 0.0), r, step_max)
     grip = g["grip"]
     faces = {
         "bottom_face": (
@@ -1544,8 +1545,8 @@ def _back_context(
             length_levels,
             upright_top,
             run(upright_x),
-            stack_ys,
-            (-stack_max, 0.0),
+            pair_ys,
+            (-pair_max, 0.0),
             mating_level,
             "length",
         ),
@@ -1741,26 +1742,27 @@ def _back_context(
             _box(
                 "moving jaw",
                 length_jaw_span,
-                (-stack_max - JAW_DEPTH_MM, -stack_min),
-                p["vise_jaw_height_mm"],
+                (-pair_max - JAW_DEPTH_MM, -pair_min),
+                upright_grip,
             ),
             _box(
                 "fixed jaw",
                 length_jaw_span,
                 (0.0, JAW_DEPTH_MM),
-                p["vise_jaw_height_mm"],
+                upright_grip,
             ),
         ],
         "outside_face": jaws(lying_grip, xr["outside"], (-height, 0.0)),
         "face_off": jaws(lying_grip - pre_depth, xr["face_off"], (-height, 0.0)),
     }
-    # Work stop rod: left end in Setups 2-5, 8 and 10 (in face-off the
+    # Work stop rod: left end in Setups 2-6, 8 and 10 (in face-off the
     # parallels' top is pre-face depth below Z0; the shallowest back brings
-    # the rod nearest the cut); none in Setup 6 or Setup 9.
+    # the rod nearest the cut); none in Setup 9.
     keep["bottom_face"].append(_stop_rod(p, 0.0, -1, (-section, 0.0)))
     keep["mating_face"].append(_stop_rod(p, 0.0, -1, (-bottom_level, 0.0)))
     keep["top_face"].append(_stop_rod(p, 0.0, -1, (-mating_level, 0.0)))
     keep["first_end"].append(_stop_rod(p, 0.0, -1, (-height, 0.0), upright_base))
+    keep["length"].append(_stop_rod(p, 0.0, -1, (-pair_max, 0.0)))
     keep["outside_face"].append(_stop_rod(p, 0.0, -1, (-height, 0.0)))
     keep["face_off"].append(_stop_rod(p, 0.0, -1, (-height, 0.0), -pre_min))
     drill_keep = keep["outside_face"] + parallels(xr["outside"], (-height, 0.0))

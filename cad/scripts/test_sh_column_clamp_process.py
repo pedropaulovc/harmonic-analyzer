@@ -216,13 +216,42 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) 
     first_end = by_title["First end"]
     assert "both parallels pinned" not in first_end["holding"]
     assert "1-2-3 block" in first_end["operations"][0]["instruction"]
-    # Setup 6 gangs all six blanks directly on the vise bed.
-    length = by_title["Other end to the width: all six blanks"]
-    assert length["vise_hold"]["parallel_height_mm"] == 0
-    assert "G10 L20 P1 Z1.7695" in length["operations"][0]["instruction_detailed"]
-    # Setup 9 uses no work stop and does not list it in `uses`.
-    pair = by_title["Seat check, then the pair bore: each back bolted to its front"]
-    assert "work-stop" not in pair.get("uses", ())
+    # Setup 6 gangs two blanks per clamping on four 5/8 in parallels bridging
+    # both ground bed slideways (Z0 probed on fixed-jaw parallel before loading).
+    length = by_title["Other end to the width: two blanks per clamping"]
+    assert length["vise_hold"]["parallel_height_mm"] == "{{process.parallel_height_mm}}"
+    assert "Before the first pair goes in" in length["operations"][0]["instruction"]
+    # Setup 7 & Setup 8 scribe N on a per-blank op (not only Op 1's first-blank probe).
+    fronts = by_title["Fronts: outside face to the depth; drill both ear holes"]
+    assert "scribe N" not in fronts["operations"][0]["instruction"].lower()
+    assert any(
+        "scribe N" in op["instruction"] for op in fronts["operations"][1:]
+    )
+    backs = by_title["Backs: outside face to the pre-face depth; drill and tap both ears"]
+    assert "scribe N" not in backs["operations"][0]["instruction"].lower()
+    assert any(
+        "scribe N" in op["instruction"] for op in backs["operations"][1:]
+    )
+    # Setup 10 Z0 probe stays clear of the worst-case far #8-32 tapped exit,
+    # fixed jaw, far end, and half-bore.
+    face_off = by_title["Backs: face the grip offset off the mating face"]
+    m = re.search(r"G0 X([.\d]+) Y(-?[.\d]+)", face_off["operations"][0]["instruction_detailed"])
+    assert m, "Setup 10 Z0 probe G0 coordinate missing"
+    px_in, py_in = float(m.group(1)), float(m.group(2))
+    probe_r_in = 0.0571
+    tap_major_r_in = 0.164 / 2
+    # Clear of far end (X=0) and fixed jaw (Y=0)
+    assert px_in - probe_r_in > 0.02
+    assert -py_in - probe_r_in > 0.04
+    # Clear of worst-case far tapped hole (width_min 1.880 - ear_far_max 1.638 - wander .0031 = .2389;
+    # ear_y_min .311 - wander .0031 = .3079)
+    hole_dist = ((px_in - 0.2389) ** 2 + (py_in - (-0.3079)) ** 2) ** 0.5
+    assert hole_dist > probe_r_in + tap_major_r_in + 0.02
+    # Every hand-authored diagram with a work stop uses class="stop-rod".
+    diag_dir = _process_plans.plan_path(STEM).parent / "diagrams"
+    for svg_name in ("bottom.svg", "mating.svg", "height.svg", "first-end.svg", "length.svg", "face-off.svg"):
+        svg_text = (diag_dir / svg_name).read_text(encoding="utf-8")
+        assert 'class="stop-rod"' in svg_text, svg_name
 
 
 def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
@@ -257,9 +286,12 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
     mill = [setup for setup in PLAN["setups"] if setup.get("programs")]
     assert len(mill) == 9
     no_stop = {
-        "Other end to the width: all six blanks",
         "Seat check, then the pair bore: each back bolted to its front",
     }
+    first_pair = "Before the first pair goes in"
+    setup_6 = next(s for s in mill if s["title"] == "Other end to the width: two blanks per clamping")
+    for key in ("instruction", "instruction_detailed"):
+        assert first_pair in setup_6["operations"][0][key], key
     for setup in mill:
         operations = setup["operations"]
         stops = [
@@ -310,16 +342,15 @@ def test_a_depth_remedy_puts_z0_back_only_after_the_file_has_drilled() -> None:
         assert again < text.index(
             "After the file ends: `G10 L20 P1 Z<the DRO Z − the written excess>`"
         )
-    # Setup 6 cuts all six blanks in one clamping: an oversize re-cut lowers Z0
-    # and re-runs sh-column-clamp-05-length over the stack.
+    # Both of Setup 6's texts put Z0 back after an oversize re-cut for the next pair.
     (width,) = [
         operation
         for setup in PLAN["setups"]
         for operation in setup["operations"]
         if "run sh-column-clamp-05-length again" in operation["instruction"]
     ]
-    assert "largest reading" in width["instruction"]
-    assert "largest reading" in width["instruction_detailed"]
+    assert "put `G54` Z back for the next pair" in width["instruction"]
+    assert "Z0 goes back for the next pair" in width["instruction_detailed"]
 
 
 def test_a_peck_that_is_not_a_positive_step_is_refused() -> None:
@@ -421,7 +452,6 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
                 box for box in kwargs["boxes"] if box["name"] == "work stop rod"
             )
     no_stop = {
-        "sh-column-clamp-05-length",
         "sh-column-clamp-10-pair-bore",
         "sh-column-clamp-11-bore-open",
     }
@@ -477,8 +507,8 @@ def test_each_halfs_other_half_depth_matches_the_mates_manifest() -> None:
         ("front", "upright_top_max_mm", 50.0, "upright_top_max_mm"),
         ("front", "bottom_level_mm", 18.0, "bottom_level_mm"),
         ("front", "mating_level_mm", 18.0, "mating_level_mm"),
-        ("front", "width_stack_min_mm", 90.0, "width_stack_min_mm"),
-        ("front", "width_stack_max_mm", 100.0, "width_stack_max_mm"),
+        ("front", "width_pair_min_mm", 30.0, "width_pair_min_mm"),
+        ("front", "width_pair_max_mm", 35.0, "width_pair_max_mm"),
         ("front", "vise_rod_dia_mm", 8.0, "vise rod"),
         ("front", "blank_length_min_in", 1.88, "under the width"),
         ("front", "drill_tip_height_mm", -2.0, "drill_tip_height_mm"),

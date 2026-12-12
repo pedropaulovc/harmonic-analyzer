@@ -32,7 +32,7 @@
   <rect class="clamp" x="463.0" y="132.0" width="178.2" height="26.0"/>
   <rect class="clamp" x="463.0" y="222.0" width="178.2" height="26.0"/>
   <rect class="part-kept" x="515.0" y="158.0" width="74.2" height="64.0"/>
-  <rect class="part-rest" x="447.0" y="171.0" width="68.0" height="38.1"/>
+  <rect class="stop-rod" x="447.0" y="171.0" width="68.0" height="38.1"/>
   <circle class="cutter" cx="552.1" cy="186.8" r="25.4"/>
   <line class="arrow" x1="560.1" y1="186.8" x2="590.1" y2="186.8"/>
   <line class="datum" x1="503.0" y1="158.0" x2="527.0" y2="158.0"/>
