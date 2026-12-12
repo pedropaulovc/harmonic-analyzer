@@ -41,7 +41,12 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
    sections, classify each nested or seated pair as runs, adjusts or fixed;
    for each fixed pair find its load class, its fit or feature on the part
    sheet and any lock part or retaining feature the views and BOM show, and
-   check the method against rule 23's table. The step that makes a joint, its
+   check the method against rule 23's table. For any step that cures a bonded
+   pin or seat (e.g., Loctite or retaining compound in a blind or clearance
+   hole) whose cured alignment or spacing governs a downstream mating fit (such
+   as a slip-fit pin pair), check that the step states how the pin or seat is
+   held square and aligned during cure (rule 4, rule 23) rather than letting it
+   cure free in hole clearance. The step that makes a joint, its
    grade, cure and bench acceptance are in the package's steps: on the sheets
    or, where the package input carries one, in its ASSEMBLY.MD FIT-UP STEPS
    section (rule 22); a measurable acceptance (a gap, press depth, stop or a

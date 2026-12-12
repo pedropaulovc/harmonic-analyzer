@@ -112,11 +112,77 @@ SHOULDER_Y_TOL_M = 0.0003
 INK_MATCH_WINDOW_M = 0.003
 # The selected templates print visible edges at 0.35 mm and annotations at
 # 0.13 mm. Retained calibration dumps print 0.25 mm edges / 0.18 mm annotations.
-# Keep separate edge bands: widening one band would accept intermediate inks,
-# and lowering its floor would turn legacy annotation strokes into model edges.
+# Keep separate primary edge bands: widening one band would accept intermediate
+# inks, and lowering its floor would turn legacy annotation strokes into model
+# edges. Views with no primary/hidden edges fall back to unclaimed 0.18 mm
+# normal-weight strokes (NORMAL_EDGE_WIDTH_BAND_M) or unclaimed grey model
+# sketch strokes inside the drawable region (#1124).
 MODEL_EDGE_WIDTH_BANDS_M = ((0.00022, 0.00030), (0.00033, 0.00037))
+NORMAL_EDGE_WIDTH_BAND_M = (0.00016, 0.000215)
 ANNOTATION_STROKE_MAX_M = 0.00022
 HIDDEN_EDGE_MAX_WIDTH_M = 0.00030
+# Border/keep-out inset (0.1 mm) for grey model-sketch stroke recovery so PDF
+# coordinate rounding on inner borders or portrait title-block rules cannot leak.
+SKETCH_BORDER_INSET_M = 0.0001
+# Tolerance (0.1 mm) for title-block text straddling a template cell divider (#852).
+TITLE_BLOCK_RULE_TOL_M = 0.0001
+# Measured inner box and cell divider rules for the embedded ASME B templates
+# (sheet metres, lower-left origin). Each horizontal rule is (label, y, x0, x1);
+# each vertical rule is (label, x, y0, y1).
+_TITLE_BLOCK_LAYOUTS: Mapping[str, Mapping[str, Any]] = MappingProxyType(
+    {
+        "landscape": MappingProxyType(
+            {
+                "box": Box(0.21590, 0.01270, 0.41910, 0.06513),
+                "h_rules": (
+                    ("title-block bottom border", 0.01270, 0.21590, 0.41910),
+                    ("ASME/DO-NOT-SCALE divider", 0.01926, 0.21590, 0.27586),
+                    ("DWG.NO./copyright divider", 0.01997, 0.30835, 0.41910),
+                    ("MATERIAL/ASME divider", 0.02606, 0.21590, 0.30835),
+                    ("SCALE/UNIT divider", 0.02779, 0.39214, 0.41910),
+                    ("FINISH/MATERIAL divider", 0.03359, 0.21590, 0.30835),
+                    ("PART/DWG.NO. divider", 0.03591, 0.30835, 0.41910),
+                    ("notes/FINISH divider", 0.04449, 0.21590, 0.30835),
+                    ("title/PART divider", 0.04752, 0.30835, 0.41910),
+                    ("title-block top border", 0.06513, 0.21590, 0.41910),
+                ),
+                "v_rules": (
+                    ("title-block left border", 0.21590, 0.01270, 0.06513),
+                    ("ASME/projection divider", 0.27586, 0.01270, 0.02606),
+                    ("title-block center divider", 0.30835, 0.01270, 0.06513),
+                    ("DWG.NO./REV divider", 0.37231, 0.01997, 0.03591),
+                    ("REV/SCALE divider", 0.39214, 0.01270, 0.03591),
+                    ("title-block right border", 0.41910, 0.01270, 0.06513),
+                ),
+            }
+        ),
+        "portrait": MappingProxyType(
+            {
+                "box": Box(0.05835, 0.01270, 0.26670, 0.06540),
+                "h_rules": (
+                    ("title-block bottom border", 0.01270, 0.05835, 0.26670),
+                    ("ASME/DO-NOT-SCALE divider", 0.01926, 0.05835, 0.12389),
+                    ("DWG.NO./copyright divider", 0.02075, 0.15772, 0.26670),
+                    ("MATERIAL/ASME divider", 0.02606, 0.05835, 0.15772),
+                    ("SCALE/UNIT divider", 0.02803, 0.23651, 0.26670),
+                    ("FINISH/MATERIAL divider", 0.03359, 0.05835, 0.15772),
+                    ("PART/DWG.NO. divider", 0.03555, 0.15772, 0.26670),
+                    ("notes/FINISH divider", 0.04449, 0.05835, 0.15772),
+                    ("title/PART divider", 0.04769, 0.15772, 0.26670),
+                    ("title-block top border", 0.06540, 0.05835, 0.26670),
+                ),
+                "v_rules": (
+                    ("title-block left border", 0.05835, 0.01270, 0.06540),
+                    ("ASME/projection divider", 0.12389, 0.01270, 0.02606),
+                    ("title-block center divider", 0.15772, 0.01270, 0.06540),
+                    ("DWG.NO./REV divider", 0.21639, 0.02075, 0.03555),
+                    ("REV/SCALE divider", 0.23651, 0.01270, 0.03555),
+                    ("title-block right border", 0.26670, 0.01270, 0.06540),
+                ),
+            }
+        ),
+    }
+)
 # Geometric tolerances do not grow when the template's printed edges get heavier.
 LEADER_CROSSING_MERGE_M = 0.00030
 # Endpoint proximity alone is insufficient for solid strokes: flattened curves
@@ -362,14 +428,20 @@ def hidden_layer_count(dump: Mapping[str, Any]) -> int:
     return sum(not _prints(item, layers) for item in layered_items(dump))
 
 
+def _view_visible(view: Mapping[str, Any]) -> bool:
+    """Whether a dumped drawing view prints (``IView::GetVisible``)."""
+    return bool(view.get("visible", True))
+
+
 def audited_annotations(dump: Mapping[str, Any]) -> list[Mapping[str, Any]]:
-    """Every annotation the audit draws and matches to ink: each view's
+    """Every annotation the audit draws and matches to ink: each visible view's
     visible annotations, then the sheet's own visible ones (a sheet
     annotation owned by a view is already in that view's list). A hidden or
     template duplicate must not claim a visible annotation's printed text."""
     return [
         annotation
         for view in dump.get("views", ())
+        if _view_visible(view)
         for annotation in view.get("annotations", ())
         if not is_hidden(annotation)
     ] + [
@@ -819,6 +891,57 @@ def ink_dashed_strokes(dump: Mapping[str, Any]) -> list[Segment]:
     ]
 
 
+def ink_normal_edges(dump: Mapping[str, Any]) -> list[Segment]:
+    """Solid black Normal-weight (0.18 mm) candidate model edges for views
+    without Thick/legacy edges (#1124); ``_unclaimed_model_edges`` strips
+    annotation ink before view attribution."""
+    low, high = NORMAL_EDGE_WIDTH_BAND_M
+    return [
+        Segment(*_floats(raw)[:4], "geometry")
+        for raw in (dump.get("ink") or {}).get("strokes", ())
+        if not raw[5] and low <= float(raw[4]) <= high
+    ]
+
+
+def ink_sketch_strokes(
+    dump: Mapping[str, Any],
+    *,
+    region: DrawableRegion,
+    keep_outs: Sequence[tuple[str, Box]] = (),
+    inset: float = SKETCH_BORDER_INSET_M,
+) -> list[Segment]:
+    """Solid mid-grey ``(128, 128, 128)`` model-sketch strokes strictly inside
+    ``region`` (inset by ``inset``) and outside ``keep_outs`` unioned with the
+    sheet layout's measured title-block box (e.g. zero-body supplier diagram
+    views whose sketches print grey while the border/title block sit outside
+    the drawable region)."""
+    excluded = [box for _name, box in keep_outs]
+    layout_spec = _TITLE_BLOCK_LAYOUTS.get(str(dump.get("layout") or ""))
+    if layout_spec is not None:
+        excluded.append(layout_spec["box"])
+    out: list[Segment] = []
+    for raw in (dump.get("ink") or {}).get("sketch_strokes", ()):
+        if raw[5]:
+            continue
+        segment = Segment(*_floats(raw)[:4], "geometry")
+        if segment.length <= 0.0:
+            continue
+        mx, my = (segment.x0 + segment.x1) / 2.0, (segment.y0 + segment.y1) / 2.0
+        if not (
+            region.xmin + inset < mx < region.xmax - inset
+            and region.ymin + inset < my < region.ymax - inset
+        ):
+            continue
+        if any(
+            box.xmin - inset <= mx <= box.xmax + inset
+            and box.ymin - inset <= my <= box.ymax + inset
+            for box in excluded
+        ):
+            continue
+        out.append(segment)
+    return out
+
+
 def _unclaimed_model_edges(
     strokes: Sequence[Segment],
     annotations: Sequence[AnnotationGeometry],
@@ -1158,6 +1281,8 @@ def assign_sheet_text(
         for index, item in enumerate(text_items(annotation.get("display") or {}))
     }
     for v, view in enumerate(dump.get("views", ())):
+        if not _view_visible(view):
+            continue
         for s, section in enumerate(view.get("sections", ())):
             for t, item in enumerate(_section_label_items(section)):
                 options[("section", v, s, t)] = ink_options(item, spans, by_key)
@@ -2114,6 +2239,7 @@ def sheet_model(dump: Mapping[str, Any]) -> SheetModel:
     every_annotation = [
         annotation
         for view in views
+        if _view_visible(view)
         for annotation in view.get("annotations", ())
     ] + [annotation for annotation in dump.get("sheet_annotations", ()) if sheet_owned(annotation)]
     advance = calibrate_sheet_advance(every_annotation)
@@ -2157,7 +2283,7 @@ def sheet_model(dump: Mapping[str, Any]) -> SheetModel:
     outlines = [
         (str(view.get("name", "")), Box(*_floats(view.get("outline"))[:4]))
         for view in views
-        if len(_floats(view.get("outline"))) >= 4
+        if _view_visible(view) and len(_floats(view.get("outline"))) >= 4
     ]
     annotation_strokes = ink_annotation_strokes(dump)
 
@@ -2166,13 +2292,17 @@ def sheet_model(dump: Mapping[str, Any]) -> SheetModel:
     for v, view in enumerate(views):
         name = str(view.get("name", ""))
         outline = _floats(view.get("outline"))
+        visible = _view_visible(view)
         view_geometry.append(
             ViewGeometry(
                 name=name,
                 outline=Box(*outline[:4]) if len(outline) >= 4 else None,
                 pictorial=bool(view.get("pictorial")),
+                visible=visible,
             )
         )
+        if not visible:
+            continue
         for annotation in view.get("annotations", ()):
             item = annotation_geometry(
                 annotation, owner=name, advance=advance, ink=ink_of(annotation), strokes=annotation_strokes
@@ -2244,6 +2374,41 @@ def sheet_model(dump: Mapping[str, Any]) -> SheetModel:
             )
             continue
         annotations[index] = replace(annotations[index], segments=(*annotations[index].segments, *dashes))
+    # Fallback for visible views without Thick/legacy or dashed model edges:
+    # 1) unclaimed Normal-weight (0.18 mm) solid black strokes (#1124 templates),
+    # 2) unclaimed solid grey model-sketch strokes (zero-body diagram views).
+    # Always pass all visible outlines to ``view_edges`` so an overlapping
+    # missing view cannot steal strokes owned by a smaller visible view.
+    missing_names = {
+        name
+        for name, _box in outlines
+        if not edges.get(name) and not hidden.get(name)
+    }
+    if missing_names:
+        normal_candidates = _unclaimed_model_edges(
+            ink_normal_edges(dump), annotations, require_parallel=True
+        )
+        for name, recovered in view_edges(normal_candidates, outlines).items():
+            if name not in missing_names:
+                continue
+            edges[name] = recovered
+            annotations.append(
+                AnnotationGeometry(label=f"view {name} geometry", kind="geometry", owner=name, segments=tuple(recovered))
+            )
+        still_missing_names = {name for name in missing_names if not edges.get(name)}
+        if still_missing_names:
+            sketch_candidates = _unclaimed_model_edges(
+                ink_sketch_strokes(dump, region=region, keep_outs=keep_outs),
+                annotations,
+                require_parallel=True,
+            )
+            for name, recovered in view_edges(sketch_candidates, outlines).items():
+                if name not in still_missing_names:
+                    continue
+                edges[name] = recovered
+                annotations.append(
+                    AnnotationGeometry(label=f"view {name} geometry", kind="geometry", owner=name, segments=tuple(recovered))
+                )
     geometry = SheetGeometry(
         name=str(dump.get("sheet", "")),
         width=width,
@@ -2264,6 +2429,7 @@ def sheet_model(dump: Mapping[str, Any]) -> SheetModel:
         (view.name, view.pictorial)
         for view in view_geometry
         if printed_page
+        and view.visible
         and view.outline is not None
         and not edges.get(view.name)
         and not hidden.get(view.name)
@@ -2484,6 +2650,7 @@ def find_tall_blocks(dump: Mapping[str, Any], *, limit: int = TEXT_ROW_LIMIT) ->
     owned = [
         (str(view.get("name", "")), annotation)
         for view in dump.get("views", ())
+        if _view_visible(view)
         for annotation in view.get("annotations", ())
     ] + [
         ("sheet", annotation)
@@ -3063,7 +3230,11 @@ def find_duplicate_thread_callouts(dump: Mapping[str, Any], sheet: SheetGeometry
     cross-checking sheet annotations against view annotations (Codex P2 on
     b294b7f5f).
     """
-    owners = [(str(view.get("name", "")), view.get("annotations") or ()) for view in dump.get("views", ())]
+    owners = [
+        (str(view.get("name", "")), view.get("annotations") or ())
+        for view in dump.get("views", ())
+        if _view_visible(view)
+    ]
     owners.append(
         (
             "sheet",
@@ -3454,7 +3625,7 @@ def _view_footprints(sheet: SheetGeometry, *, inset: float) -> list[tuple[str, B
     }
     views = []
     for view in sheet.views:
-        if view.outline is None or view.pictorial:
+        if view.outline is None or not view.visible or view.pictorial:
             continue
         edges = printed.get(view.name)
         if edges:
@@ -3597,7 +3768,11 @@ def find_duplicate_annotations(
     the sheet), anchored at the same position: the second prints over the
     first. Every cone-gear sheet carried its centre mark twice (#913), and
     the overdraw thickens the ink a reader sees."""
-    owners = [(str(view.get("name", "")), view.get("annotations") or ()) for view in dump.get("views", ())]
+    owners = [
+        (str(view.get("name", "")), view.get("annotations") or ())
+        for view in dump.get("views", ())
+        if _view_visible(view)
+    ]
     # Template annotations are the title block's, not the drawing's.
     owners.append(
         (
@@ -3679,6 +3854,113 @@ def find_ambiguous_leader_ink(sheet: SheetGeometry) -> list[Finding]:
     ]
 
 
+def _title_block_spans(dump: Mapping[str, Any]) -> list[tuple[str, Box]]:
+    """Non-empty printed PDF text spans inside the title block's inner box."""
+    layout = str(dump.get("layout") or "")
+    spec = _TITLE_BLOCK_LAYOUTS.get(layout)
+    if spec is not None:
+        inner = spec["box"]
+    else:
+        title = _floats(dump.get("title_block"))
+        if len(title) < 4:
+            return []
+        zone = dump.get("zone") or {}
+        bottom = float(zone.get("bottom", 0.0) or 0.0)
+        right = float(dump.get("width", title[2])) - float(zone.get("right", 0.0) or 0.0)
+        inner = Box(title[0], max(title[1], bottom), min(title[2], right), title[3])
+    found: list[tuple[str, Box]] = []
+    for raw in (dump.get("ink") or {}).get("spans", ()):
+        text = str(raw[0]).strip()
+        if not text:
+            continue
+        box = Box(*_floats(raw[1:])[:4])
+        cx, cy = box.center()
+        if inner.xmin - 0.001 <= cx <= inner.xmax and inner.ymin <= cy <= inner.ymax + 0.001:
+            found.append((text, box))
+    return found
+
+
+def find_title_block_text_overlaps(dump: Mapping[str, Any]) -> list[Finding]:
+    """Two distinct printed PDF text spans inside the title block overlapping
+    each other (e.g., a wrapped MATERIAL note printing over DRAWN PER ASME, #852)."""
+    sheet_name = str(dump.get("sheet", ""))
+    spans = _title_block_spans(dump)
+    findings: list[Finding] = []
+    for (text_a, box_a), (text_b, box_b) in combinations(spans, 2):
+        depth = box_a.overlaps(box_b, tol=0.0)
+        if depth is None:
+            continue
+        center = Box(
+            max(box_a.xmin, box_b.xmin),
+            max(box_a.ymin, box_b.ymin),
+            min(box_a.xmax, box_b.xmax),
+            min(box_a.ymax, box_b.ymax),
+        ).center()
+        findings.append(
+            Finding(
+                kind="title-block-text-overlap",
+                sheet=sheet_name,
+                a=f"title-block {text_a!r}",
+                b=f"title-block {text_b!r}",
+                detail=(
+                    f"title-block text {text_a!r} {box_a.format_mm()} overlaps "
+                    f"{text_b!r} {box_b.format_mm()} by "
+                    f"{depth[0] * MM:.2f}x{depth[1] * MM:.2f}mm"
+                ),
+                at_mm=(center[0] * MM, center[1] * MM),
+                extra={"depth_x_mm": depth[0] * MM, "depth_y_mm": depth[1] * MM},
+            )
+        )
+    return findings
+
+
+def find_title_block_cell_overflow(
+    dump: Mapping[str, Any], *, tol: float = TITLE_BLOCK_RULE_TOL_M
+) -> list[Finding]:
+    """Printed PDF text inside the title block straddling a template cell
+    divider rule (e.g., a wrapped MATERIAL line crossing into the ASME row or
+    a long DWG. NO. overrunning the REV divider, #852)."""
+    spec = _TITLE_BLOCK_LAYOUTS.get(str(dump.get("layout") or ""))
+    if spec is None:
+        return []
+    sheet_name = str(dump.get("sheet", ""))
+    findings: list[Finding] = []
+    for text, box in _title_block_spans(dump):
+        for rule_name, ry, rx0, rx1 in spec["h_rules"]:
+            if box.ymin < ry - tol and box.ymax > ry + tol and box.xmax > rx0 + tol and box.xmin < rx1 - tol:
+                findings.append(
+                    Finding(
+                        kind="title-block-cell-overflow",
+                        sheet=sheet_name,
+                        a=f"title-block {text!r}",
+                        b=rule_name,
+                        detail=(
+                            f"title-block text {text!r} {box.format_mm()} crosses "
+                            f"{rule_name} at y={ry * MM:.2f}mm"
+                        ),
+                        at_mm=(box.center()[0] * MM, ry * MM),
+                        extra={"rule_mm": ry * MM},
+                    )
+                )
+        for rule_name, rx, ry0, ry1 in spec["v_rules"]:
+            if box.xmin < rx - tol and box.xmax > rx + tol and box.ymax > ry0 + tol and box.ymin < ry1 - tol:
+                findings.append(
+                    Finding(
+                        kind="title-block-cell-overflow",
+                        sheet=sheet_name,
+                        a=f"title-block {text!r}",
+                        b=rule_name,
+                        detail=(
+                            f"title-block text {text!r} {box.format_mm()} crosses "
+                            f"{rule_name} at x={rx * MM:.2f}mm"
+                        ),
+                        at_mm=(rx * MM, box.center()[1] * MM),
+                        extra={"rule_mm": rx * MM},
+                    )
+                )
+    return findings
+
+
 # Which finding kinds gate once LAYOUT_AUDIT_MODE is GATE.
 GATING_KINDS = frozenset(
     {
@@ -3711,13 +3993,16 @@ GATING_KINDS = frozenset(
         "tall-block",
         "text-on-view",
         "view-overlap",
+        "title-block-text-overlap",
+        "title-block-cell-overflow",
     }
 )
 
 
 # Gating kinds enforced fleet-wide even in REPORT mode (promoted once fleet
-# count reaches zero; #901, #1105). Held out pending clean fleet baselines:
-# outside-border, keep-out, view-edges-missing, and leader-through-own-text.
+# count reaches zero; #901, #1105, #1124, #852). Held out pending clean fleet
+# baselines: outside-border, keep-out, leader-through-own-text, and
+# title-block-cell-overflow.
 ENFORCED_KINDS: frozenset[str] = frozenset(
     {
         "com-read-errors",
@@ -3730,11 +4015,13 @@ ENFORCED_KINDS: frozenset[str] = frozenset(
         "line-through-own-text",
         "merged-blocks",
         "shoulder-crosses-line",
+        "title-block-text-overlap",
+        "view-edges-missing",
     }
 )
 # Per-drawing kinds enforced under REPORT before fleet promotion:
 # - fr-frame-assembly: short-leader balloon starts (draw_frame_assembly).
-# - sm-knife-mount: all gating kinds except view-edges-missing (0.18 mm lines).
+# - sm-knife-mount: all gating kinds (#1124 removed view-edges-missing exemption).
 # - remaining stems: carry forward zero-finding checks from #2889's retired
 #   element/local audits (text-clearance omitted on ch-rocker-arm and
 #   dt-drive-train-assembly where one finding currently exists).
@@ -3744,7 +4031,7 @@ _RETIRED_ELEMENT_AUDIT = frozenset(
 STEM_ENFORCED_KINDS: Mapping[str, frozenset[str]] = MappingProxyType(
     {
         "fr-frame-assembly": frozenset({"leader-through-own-text"}),
-        "sm-knife-mount": GATING_KINDS - {"view-edges-missing"},
+        "sm-knife-mount": GATING_KINDS,
         **dict.fromkeys(
             ("ch-rocker-arm", "dt-drive-train-assembly"),
             _RETIRED_ELEMENT_AUDIT | {"text-on-line"},
@@ -3846,6 +4133,8 @@ def audit_dump(dump: Mapping[str, Any]) -> list[Finding]:
         *(f for f in find_extensions_near_text(sheet) if frozenset((f.a, f.b)) not in through),
         *find_leader_crossings(sheet),
         *find_border_breaches(sheet),
+        *find_title_block_text_overlaps(dump),
+        *find_title_block_cell_overflow(dump),
         *find_unmatched_text(model),
         *find_unclaimed_text(model),
         *find_edgeless_views(model),
@@ -3902,6 +4191,9 @@ def report_sheet(dump: Mapping[str, Any]) -> dict[str, Any]:
     ink = dict(dump.get("ink") or {})
     if "strokes" in ink:
         ink["stroke_count"] = len(ink.pop("strokes"))
+        sheet["ink"] = ink
+    if "sketch_strokes" in ink:
+        ink["sketch_stroke_count"] = len(ink.pop("sketch_strokes"))
         sheet["ink"] = ink
     return sheet
 

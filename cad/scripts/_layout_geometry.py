@@ -657,6 +657,7 @@ class ViewGeometry:
     # mostly empty diagonal space, so a leader clipping that box is not a
     # crossing and nothing overlaps it.
     pictorial: bool = False
+    visible: bool = True
 
 
 @dataclass(frozen=True)
@@ -881,7 +882,7 @@ def find_leader_crossings(
     views = [
         (view.name, (view.outline.xmin, view.outline.ymin, view.outline.xmax, view.outline.ymax))
         for view in sheet.views
-        if view.outline is not None and not view.pictorial
+        if view.outline is not None and view.visible and not view.pictorial
     ]
     findings: list[Finding] = []
     for segment in segments:
