@@ -53,6 +53,7 @@ from _drawing_dimensions import (
     assert_imported_precision,
     offset_dimension_text,
     set_dimension_callouts,
+    set_reference_dimension,
     set_reference_dimensions,
 )
 from _drawing_edge_dimensions import add_edge_dimension, assert_dimension_measures
@@ -2127,8 +2128,14 @@ def build(adapter: Any) -> dict[str, str]:
         DRAWING_PRECISION_BY_NAME,
     )
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
-    # The matched fits' Ø are reference nominals: "(Ø.499)", "(Ø.1885)".
-    set_reference_dimensions(adapter, annotations, REFERENCE_DIMENSIONS)
+    # The matched fits' Ø are reference diameters ("(Ø.499)", "(Ø.1885)");
+    # HubFrontZ is a linear reference ("(.61)", no Ø symbol).
+    _linear_refs = {"HubFrontZ"}
+    set_reference_dimensions(adapter, annotations, REFERENCE_DIMENSIONS - _linear_refs)
+    for annotation in annotations:
+        name = dimension_name(adapter, annotation)
+        if name in _linear_refs:
+            set_reference_dimension(adapter, annotation, label=name, diameter=False)
     set_dimension_callouts(adapter, annotations, CALLOUTS_ABOVE, location="above")
     offset_dimension_text(
         adapter,
