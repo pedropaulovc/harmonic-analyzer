@@ -56,11 +56,14 @@ KINK_DEG = 25.0  # flick turns back east above the crest
 FLAT_LEN = 2.032  # .08 (#290: the flick past the contact sets no preload)
 FOOT_Y = THICK  # the foot's top face (the path); its underside is the base top
 
-# Contact (img04): the crest bears on the straight east flank 23.0 up the strap
-# from the pivot, 5.0 below the arbor.  The model's parked pose keeps 0.15 of
-# air there (no exact tangency: the cam's PR5 lesson); physically the crest is
-# on the flank, pressed by the preset below.
-CONTACT_T = 23.0
+# Contact (img04): the crest bears on the straight east flank about 5 mm below
+# the arbor.  The historical 23.0 target anchored the FREE form (with 7.52 deg
+# preset, #1037); re-deriving the installed solid at equal mid-surface developed
+# length from that 52.319 mm FREE form (#3778, owner ruling 2026-12-12, Q3
+# Option A) settles CONTACT_T below (~22.543) while keeping PARKED_AIR = 0.15
+# of air there (no exact tangency: the cam's PR5 lesson).  Physically the crest
+# is on the flank, pressed by PRESET below.
+_FREE_REF_CONTACT_T = 23.0
 PARKED_AIR = 0.15
 
 # Screw-down pad: #4 clearance with end and side webs >= .080 target at printed
@@ -176,12 +179,14 @@ PAD_HOLE_WEB_MIN = round(
 YIELD_MPA = 1205.0
 # Raised-pivot design: the longer blade needs more free-form preset.  Owner
 # ruling 2026-11-20 (#1037): "B", the option "Re-form the blade ≈0.64° less
-# preset (8.2° → ≈7.56°): window centred at ±0.67 mm".  The pad's east-west
-# window is centred on the foot hole's station, so the gage-leaf stop fits it.
-# 7.52 is the preset that centres it (the drive train's own gates read 0.671
-# east before the soft corner's 1.5x preload floor and 0.670 west before the
-# stiff corner's 1.5 stress floor; 8.2 left 1.063 east and 0.280 west).
-PRESET_DEG = 7.52
+# preset (8.2° → ≈7.56°): window centred at ±0.67 mm".  7.52 deg from the
+# _FREE_REF_CONTACT_T reference contact fixed the FREE form (52.319 mm
+# mid-surface developed length; .522 / 1.444 FREE, 81.60 deg foot bend).
+# Re-deriving the installed solid from that FREE form at equal mid-surface
+# developed length (#3778, owner ruling 2026-12-12, Q3 Option A) leaves the
+# FREE form unchanged and computes PRESET_DEG = FREE_BLADE_LEAN_DEG -
+# BLADE_LEAN_DEG below (~7.399 deg).
+_FREE_REF_PRESET_DEG = 7.52
 
 _LAM = math.radians(STRAP_LEAN_DEG)
 STRAP_U = (math.sin(_LAM), math.cos(_LAM))  # up the strap axis
@@ -198,38 +203,131 @@ def _cw(v: tuple[float, float], deg: float) -> tuple[float, float]:
     return (v[0] * c + v[1] * s, -v[0] * s + v[1] * c)
 
 
+def _developed_length_mm(bend_sweep_rad: float, blade_straight_len: float) -> float:
+    """Mid-surface developed strip length (mm) from pad end to free tip."""
+    half_thick = THICK / 2.0
+    return (
+        FOOT_LEN
+        + (R_BEND + half_thick) * bend_sweep_rad
+        + blade_straight_len
+        + (R_KINK + half_thick) * math.radians(KINK_DEG)
+        + FLAT_LEN
+    )
+
+
 _PIVOT = (PIVOT_LX, PIVOT_LY)
 HOLE_X = PIVOT_LX + SCREW_EAST_OF_PIVOT
 FOOT_END = (HOLE_X + HOLE_FROM_END, FOOT_Y)  # the free end, east
 FOOT_TAN = (FOOT_END[0] - FOOT_LEN, FOOT_Y)  # the bend tangent, west
 BEND_CX = FOOT_TAN[0]
 BEND_CY = FOOT_Y + R_BEND
+_BEND_C = (BEND_CX, BEND_CY)
 
-# The parked contact point on the crest's west (outer) face, and the crest
-# centre east of it.
-CREST = _add(_add(_PIVOT, STRAP_N, STRAP_HALF_WIDTH + PARKED_AIR), STRAP_U, CONTACT_T)
-KINK_C = _add(CREST, STRAP_N, R_KINK + THICK)
+# Free (as-formed) profile, preserved from the #1037 owner ruling (52.319 mm
+# mid-surface developed length; .522 / 1.444 FREE, 81.60 deg foot bend, 155 deg
+# kink, R.130 radii, .08 flat).  Built from the historical 23.0 mm / 7.52 deg
+# seed so it moves with PIVOT_LY and STRAP_LEAN_DEG without frozen coordinates.
+_REF_CREST = _add(
+    _add(_PIVOT, STRAP_N, STRAP_HALF_WIDTH + PARKED_AIR), STRAP_U, _FREE_REF_CONTACT_T
+)
+_REF_KINK_C = _add(_REF_CREST, STRAP_N, R_KINK + THICK)
+_REF_DX, _REF_DY = BEND_CX - _REF_KINK_C[0], BEND_CY - _REF_KINK_C[1]
+_REF_BLADE_A = math.atan2(_REF_DY, _REF_DX) + math.acos(
+    (R_BEND - R_KINK) / math.hypot(_REF_DX, _REF_DY)
+)
+_REF_W = (-math.cos(_REF_BLADE_A), -math.sin(_REF_BLADE_A))
+_REF_BEND_EXIT = _add(_BEND_C, _REF_W, R_BEND)
+_REF_KINK_START = _add(_REF_KINK_C, _REF_W, R_KINK)
 
-# Blade lean: tangent to both inside radii (centers east of path). With W the
-# blade's west normal, (bend center - crest center) . W = R_KINK - R_BEND;
-# B = (-sin a, cos a) leans a deg west of vertical.
-_DX, _DY = BEND_CX - KINK_C[0], BEND_CY - KINK_C[1]
-_BLADE_A = math.atan2(_DY, _DX) + math.acos((R_BEND - R_KINK) / math.hypot(_DX, _DY))
+FREE_BLADE_STRAIGHT_LEN = math.hypot(
+    _REF_KINK_START[0] - _REF_BEND_EXIT[0], _REF_KINK_START[1] - _REF_BEND_EXIT[1]
+)
+FREE_BLADE_LEAN_DEG = math.degrees(_REF_BLADE_A) + _FREE_REF_PRESET_DEG
+_FREE_BLADE_A = math.radians(FREE_BLADE_LEAN_DEG)
+_FREE_BEND_SWEEP = math.radians(90.0 - FREE_BLADE_LEAN_DEG)
+_FREE_B = (-math.sin(_FREE_BLADE_A), math.cos(_FREE_BLADE_A))
+_FREE_W = (-math.cos(_FREE_BLADE_A), -math.sin(_FREE_BLADE_A))
+FREE_BEND_EXIT = _add(_BEND_C, _FREE_W, R_BEND)
+FREE_KINK_START = _add(FREE_BEND_EXIT, _FREE_B, FREE_BLADE_STRAIGHT_LEN)
+FREE_KINK_C = _add(FREE_KINK_START, _FREE_W, -R_KINK)
+_FREE_W_FLICK = _cw(_FREE_W, KINK_DEG)
+_FREE_B_FLICK = _cw(_FREE_B, KINK_DEG)
+FREE_KINK_EXIT = _add(FREE_KINK_C, _FREE_W_FLICK, R_KINK)
+FREE_FLAT_TIP = _add(FREE_KINK_EXIT, _FREE_B_FLICK, FLAT_LEN)
+FREE_DEVELOPED_LENGTH = _developed_length_mm(
+    _FREE_BEND_SWEEP, FREE_BLADE_STRAIGHT_LEN
+)
+
+
+def _installed_kink_center(blade_lean_rad: float) -> tuple[float, float]:
+    """Installed crest center at ``blade_lean_rad`` with the strip conserving
+    ``FREE_DEVELOPED_LENGTH`` along its mid-surface."""
+    blade_len = FREE_BLADE_STRAIGHT_LEN - (R_BEND + THICK / 2.0) * (
+        _FREE_BLADE_A - blade_lean_rad
+    )
+    up = (-math.sin(blade_lean_rad), math.cos(blade_lean_rad))
+    west = (-math.cos(blade_lean_rad), -math.sin(blade_lean_rad))
+    bend_exit = _add(_BEND_C, west, R_BEND)
+    kink_start = _add(bend_exit, up, blade_len)
+    return _add(kink_start, west, -R_KINK)
+
+
+def _installed_parked_air(blade_lean_rad: float) -> float:
+    """Signed east air (mm) from the parked strap flank to the installed crest
+    outer face at ``blade_lean_rad``."""
+    kink_c = _installed_kink_center(blade_lean_rad)
+    rel = (kink_c[0] - _PIVOT[0], kink_c[1] - _PIVOT[1])
+    return (
+        rel[0] * STRAP_N[0]
+        + rel[1] * STRAP_N[1]
+        - (R_KINK + THICK)
+        - STRAP_HALF_WIDTH
+    )
+
+
+def _solve_installed_blade_lean_rad() -> float:
+    """Solve installed blade lean west of vertical (rad) so the installed solid
+    conserves ``FREE_DEVELOPED_LENGTH`` and hovers ``PARKED_AIR`` off the
+    parked strap east flank (#3778, owner ruling 2026-12-12, Q3 Option A)."""
+    lo, hi = math.radians(-10.0), _FREE_BLADE_A
+    if not (_installed_parked_air(lo) > PARKED_AIR > _installed_parked_air(hi)):
+        raise AssertionError("installed parked-air root is not bracketed")
+    for _ in range(80):
+        mid = (lo + hi) / 2.0
+        if _installed_parked_air(mid) > PARKED_AIR:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+
+# Installed solid, re-derived from the FREE form at equal mid-surface developed
+# length (#3778): wrapping the foot bend from _FREE_BEND_SWEEP to _BEND_SWEEP
+# consumes (R_BEND + THICK / 2) * (_BEND_SWEEP - _FREE_BEND_SWEEP) of straight
+# blade while keeping PARKED_AIR at the parked strap east flank.
+_BLADE_A = _solve_installed_blade_lean_rad()
 BLADE_LEAN_DEG = math.degrees(_BLADE_A)  # west of vertical
 BLADE_TO_FLANK_DEG = BLADE_LEAN_DEG + STRAP_LEAN_DEG
+PRESET_DEG = FREE_BLADE_LEAN_DEG - BLADE_LEAN_DEG
+_BEND_SWEEP = math.radians(90.0 - BLADE_LEAN_DEG)
+BLADE_STRAIGHT_LEN = FREE_BLADE_STRAIGHT_LEN - (R_BEND + THICK / 2.0) * (
+    _BEND_SWEEP - _FREE_BEND_SWEEP
+)
 _B = (-math.sin(_BLADE_A), math.cos(_BLADE_A))  # up the blade
 _W = (-math.cos(_BLADE_A), -math.sin(_BLADE_A))  # the blade's west normal
-BEND_EXIT = _add((BEND_CX, BEND_CY), _W, R_BEND)
-KINK_START = _add(KINK_C, _W, R_KINK)
+BEND_EXIT = _add(_BEND_C, _W, R_BEND)
+KINK_START = _add(BEND_EXIT, _B, BLADE_STRAIGHT_LEN)
+KINK_C = _add(KINK_START, _W, -R_KINK)
 _W_FLICK = _cw(_W, KINK_DEG)
 _B_FLICK = _cw(_B, KINK_DEG)
 KINK_EXIT = _add(KINK_C, _W_FLICK, R_KINK)
 FLAT_TIP = _add(KINK_EXIT, _B_FLICK, FLAT_LEN)
 
-BLADE_STRAIGHT_LEN = math.hypot(
-    KINK_START[0] - BEND_EXIT[0], KINK_START[1] - BEND_EXIT[1]
-)
-_BEND_SWEEP = math.radians(90.0 - BLADE_LEAN_DEG)
+# The parked contact point on the crest's west (outer) face, and its station
+# up the strap from the pivot.
+CREST = _add(KINK_C, STRAP_N, -(R_KINK + THICK))
+CONTACT_T = (CREST[0] - _PIVOT[0]) * STRAP_U[0] + (CREST[1] - _PIVOT[1]) * STRAP_U[1]
+
 PATH_LEN = (
     FOOT_LEN
     + R_BEND * _BEND_SWEEP
@@ -237,6 +335,7 @@ PATH_LEN = (
     + R_KINK * math.radians(KINK_DEG)
     + FLAT_LEN
 )
+INSTALLED_DEVELOPED_LENGTH = _developed_length_mm(_BEND_SWEEP, BLADE_STRAIGHT_LEN)
 # Both arcs carry the wall on their convex side: each adds theta * T^2 / 2.
 _ARC_SIDE = (math.radians(KINK_DEG) + _BEND_SWEEP) * (THICK / 2.0) * THICK
 VOLUME = (PATH_LEN * THICK + _ARC_SIDE) * WIDTH
@@ -244,38 +343,21 @@ PAD_VOLUME = (PAD_WIDTH - WIDTH) * PAD_WING_LEN * THICK  # the wing beside the s
 # The relief round's spandrel in the wing's inside corner.
 PAD_RELIEF_VOLUME = (1.0 - math.pi / 4.0) * PAD_RELIEF_R**2 * THICK
 
-# Free (as-formed) profile: everything past the bend exit turned PRESET_DEG
-# counter-clockwise (toward the strap) about the bend centre.
-_BEND_C = (BEND_CX, BEND_CY)
-
-
-def _free(p: tuple[float, float]) -> tuple[float, float]:
-    v = _cw((p[0] - BEND_CX, p[1] - BEND_CY), -PRESET_DEG)
-    return _add(_BEND_C, v)
-
-
-FREE_BEND_EXIT = _free(BEND_EXIT)
-FREE_KINK_START = _free(KINK_START)
-FREE_KINK_C = _free(KINK_C)
-FREE_KINK_EXIT = _free(KINK_EXIT)
-FREE_FLAT_TIP = _free(FLAT_TIP)
 # Kink prints as its included angle between blade and flat (machinist review,
 # PR #1675): 180 - KINK_DEG, which SolidWorks measures between the two
 # segments (spring r3/r7/r8 read 155 deg; SupplementaryAngle left it at 155).
 # The two lines meet on the convex side, R_KINK / cos(KINK_DEG / 2) along the
 # crest mid-normal. The sketch places dimension text down KINK_ANGLE_BISECTOR
 # (acute wedge below the crossing); the print places the arc in the convex
-# included wedge west of the crest about KINK_INCLUDED_BISECTOR. Both rotate
-# by PRESET_DEG about the bend center for the free form.
+# included wedge west of the crest about KINK_INCLUDED_BISECTOR.
 KINK_INCLUDED_DEG = 180.0 - KINK_DEG
-KINK_VERTEX = _add(
-    KINK_C, _cw(_W, KINK_DEG / 2.0), R_KINK / math.cos(math.radians(KINK_DEG / 2.0))
-)
+_KINK_VERTEX_REACH = R_KINK / math.cos(math.radians(KINK_DEG / 2.0))
+KINK_VERTEX = _add(KINK_C, _cw(_W, KINK_DEG / 2.0), _KINK_VERTEX_REACH)
 KINK_ANGLE_BISECTOR = _cw((-_B[0], -_B[1]), KINK_DEG / 2.0)
 KINK_INCLUDED_BISECTOR = _cw(_W, KINK_DEG / 2.0)
-FREE_KINK_VERTEX = _free(KINK_VERTEX)
-FREE_KINK_ANGLE_BISECTOR = _cw(KINK_ANGLE_BISECTOR, -PRESET_DEG)
-FREE_KINK_INCLUDED_BISECTOR = _cw(KINK_INCLUDED_BISECTOR, -PRESET_DEG)
+FREE_KINK_VERTEX = _add(FREE_KINK_C, _cw(_FREE_W, KINK_DEG / 2.0), _KINK_VERTEX_REACH)
+FREE_KINK_ANGLE_BISECTOR = _cw((-_FREE_B[0], -_FREE_B[1]), KINK_DEG / 2.0)
+FREE_KINK_INCLUDED_BISECTOR = _cw(_FREE_W, KINK_DEG / 2.0)
 KINK_ANGLE_PLACES = 0
 # How far the free crest's outer face stands into the parked flank, along the
 # flank normal: the free crest circle's centre shift less the parked air. The
@@ -288,8 +370,19 @@ PRESET = (
     - PARKED_AIR
 )
 
-# Cantilever from the blade root (the bend exit) to the contact.
-BLADE_ARM = (CREST[0] - BEND_EXIT[0]) * _B[0] + (CREST[1] - BEND_EXIT[1]) * _B[1]
+# Cantilever from the physical as-formed blade root (the free bend's exit,
+# FREE_BLADE_STRAIGHT_LEN below KINK_START) to the contact. The installed
+# solid wraps an extra PRESET_DEG around rigid R_BEND so its 5-segment chain
+# conserves the 52.319 mm mid-surface length (#3778), shifting the CAD tangent
+# BEND_EXIT 0.451 mm up the strip; physically the cut strip bends elastically
+# from its formed bend root (exact inextensible elastica gives parked contact
+# 22.42 mm and engaged peak stress 451 MPa, SF = 2.67, vs this conservative
+# linear cantilever).
+BLADE_ARM = (
+    FREE_BLADE_STRAIGHT_LEN
+    + (CREST[0] - KINK_START[0]) * _B[0]
+    + (CREST[1] - KINK_START[1]) * _B[1]
+)
 RATE_N_PER_MM = MODULUS_MPA * WIDTH * THICK**3 / (4.0 * BLADE_ARM**3)
 
 
@@ -382,3 +475,15 @@ if (KINK_START[0] - BEND_EXIT[0]) * _B[0] + (KINK_START[1] - BEND_EXIT[1]) * _B[
     raise AssertionError("the blade runs backwards between bend and crest")
 if min(R_BEND, R_KINK) < MIN_INSIDE_BEND_R - 1e-9:
     raise AssertionError("an inside radius is tighter than the 17-7 PH minimum")
+if abs(INSTALLED_DEVELOPED_LENGTH - FREE_DEVELOPED_LENGTH) > 1e-9:
+    raise AssertionError(
+        "installed solid and FREE form mid-surface developed lengths diverge"
+    )
+if (
+    abs(
+        ((CREST[0] - _PIVOT[0]) * STRAP_N[0] + (CREST[1] - _PIVOT[1]) * STRAP_N[1])
+        - (STRAP_HALF_WIDTH + PARKED_AIR)
+    )
+    > 1e-9
+):
+    raise AssertionError("installed crest missed PARKED_AIR off the parked flank")

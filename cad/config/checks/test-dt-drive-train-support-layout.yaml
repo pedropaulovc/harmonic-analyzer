@@ -1,0 +1,9 @@
+# MHA-DT-24 pinion return spring foot east-west placement check (tolerance-policy.md,
+# "Checks in spec modules and tests"; cad/scripts/check_register.py).
+checks:
+  - id: C-01
+    check: "test_spring_pad_east_west_placement_fits_the_preload_and_stress_window"
+    kind: joint
+    reason: "spring loses parked preload or yields engaged"
+    source: "owner rulings 2026-11-20 (#1037), 2026-11-11/2026-11-24 (after-setting RSS), and 2026-12-12 (#3778 Q3 Option A); MHA-DT-00 sheet 16 spring-foot .79 (.XX ±.01 in) plus #4 screw float (RSS east 0.487 <= 0.607 mm, west 0.355 <= 0.719 mm; plain sum east 0.655 mm, west 0.523 mm; legacy #1037 leaf-stop RSS 0.421 / plain 0.602 <= 0.607 mm)"
+    basis: after_setting
