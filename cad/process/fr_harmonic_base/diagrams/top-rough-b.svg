@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Plan at 20 px/in: as clamping A, the frame turned end for end about the vertical (R at the back, W on the right), its middle again 1.10 behind the table's front edge; the band roughed in A (light fill, kept after this setup) now in front over the table's front edge; the two marks now .50 behind the middle, 4.00 each side, the 3D probe's ball in each; the clamps from the front T-slot, toes .52 behind the middle (dashed: the middle T-slot after file 10); heavy outline (cut here), the new far band files 10 and 11 cut. -->
+  <!-- Hand picture, to scale. Plan at 20 px/in: as clamping A, the frame turned end for end about the vertical (R at the back, W on the right), its middle again 1.10 behind the table's front edge; the band roughed in A (light fill, kept after this setup) now in front over the table's front edge; the two marks now .50 behind the middle, 4.00 each side, the 3D probe's ball in each; the 6 in clamps (studs 2.25 past the ends) from the front T-slot, toes .52 behind the middle (dashed: the middle T-slot after file 10); heavy outline (cut here), the new far band files 10 and 11 cut. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 10, files 10 and 11 again: clamping B, the frame turned end for end (plan, to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
@@ -28,14 +28,14 @@
   <circle class="fixture-support" cx="291.4" cy="338.0" r="9.0"/>
   <circle class="fixture-support" cx="242.6" cy="303.0" r="9.0"/>
   <circle class="fixture-support" cx="357.4" cy="303.0" r="9.0"/>
-  <rect class="clamp" x="468.0" y="319.5" width="70.0" height="16.0"/>
-  <circle class="holes" cx="506.0" cy="327.5" r="3.8"/>
-  <rect class="hidden" x="468.0" y="269.5" width="70.0" height="16.0" fill="none"/>
-  <circle class="hidden" cx="506.0" cy="277.5" r="3.8" fill="none"/>
-  <rect class="clamp" x="62.0" y="319.5" width="70.0" height="16.0"/>
-  <circle class="holes" cx="94.0" cy="327.5" r="3.8"/>
-  <rect class="hidden" x="62.0" y="269.5" width="70.0" height="16.0" fill="none"/>
-  <circle class="hidden" cx="94.0" cy="277.5" r="3.8" fill="none"/>
+  <rect class="clamp" x="468.0" y="319.5" width="120.0" height="16.0"/>
+  <circle class="holes" cx="526.2" cy="327.5" r="3.8"/>
+  <rect class="hidden" x="468.0" y="269.5" width="120.0" height="16.0" fill="none"/>
+  <circle class="hidden" cx="526.2" cy="277.5" r="3.8" fill="none"/>
+  <rect class="clamp" x="12.0" y="319.5" width="120.0" height="16.0"/>
+  <circle class="holes" cx="73.8" cy="327.5" r="3.8"/>
+  <rect class="hidden" x="12.0" y="269.5" width="120.0" height="16.0" fill="none"/>
+  <circle class="hidden" cx="73.8" cy="277.5" r="3.8" fill="none"/>
   <rect class="active-face" x="115.8" y="221.3" width="368.4" height="119.2"/>
   <circle class="holes" cx="220.0" cy="328.0" r="1.8"/>
   <circle class="cutter" cx="220.0" cy="328.0" r="1.1"/>
@@ -52,13 +52,13 @@
   <text class="label" x="14.0" y="376.0">1.10</text>
   <text class="label" x="112.8" y="438.0" text-anchor="end">E end</text>
   <text class="label" x="487.2" y="438.0">W end</text>
-  <text class="label" x="604.0" y="290.0">step clamps from the front T-slot,</text>
-  <line class="leader" x1="601.0" y1="286.0" x2="506.0" y2="335.5"/>
-  <circle class="leader-dot" cx="506.0" cy="335.5" r="2.0"/>
+  <text class="label" x="604.0" y="290.0">6 in step clamps (stud 2.25 past end),</text>
+  <line class="leader" x1="601.0" y1="286.0" x2="526.2" y2="335.5"/>
+  <circle class="leader-dot" cx="526.2" cy="335.5" r="2.0"/>
   <text class="label" x="604.0" y="306.0">toes .52 behind the middle</text>
   <text class="label" x="604.0" y="328.0">dashed: after file 10, the middle T-slot</text>
-  <line class="leader" x1="601.0" y1="324.0" x2="520.0" y2="285.5"/>
-  <circle class="leader-dot" cx="520.0" cy="285.5" r="2.0"/>
+  <line class="leader" x1="601.0" y1="324.0" x2="535.0" y2="285.5"/>
+  <circle class="leader-dot" cx="535.0" cy="285.5" r="2.0"/>
   <text class="label" x="604.0" y="350.0">cut here (heavy outline): the new far band</text>
   <line class="leader" x1="601.0" y1="346.0" x2="484.2" y2="278.0"/>
   <circle class="leader-dot" cx="484.2" cy="278.0" r="2.0"/>

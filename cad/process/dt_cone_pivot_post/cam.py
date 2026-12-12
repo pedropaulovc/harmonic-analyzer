@@ -808,8 +808,12 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         numbers=numbers,
         jobs=jobs,
         overrides={
-            # Mounting holes on narrow post clear the 1/8 in moving-jaw parallel horizontally by 0.444 mm.
-            "dt-cone-pivot-post-08-mount-holes": {"side_clearances": {"moving-jaw parallel": 0.4}},
+            # Mounting holes on narrow post clear the 1/8 in moving-jaw parallel horizontally by 0.444 mm;
+            # section 1 (taper-length M drill) stands m_through_projection_mm out of the drill chuck per plan.
+            "dt-cone-pivot-post-08-mount-holes": {
+                "side_clearances": {"moving-jaw parallel": 0.4},
+                "projections": {1: p["m_through_projection_mm"]},
+            },
         },
     )
     return {

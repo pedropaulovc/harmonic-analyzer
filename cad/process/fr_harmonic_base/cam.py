@@ -1440,17 +1440,11 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         dy: float = 0.0,
         *,
         stud_out: float = IN,
-        strap_top_clearance: float | None = None,
     ) -> list[dict[str, Any]]:
-        sols = [
+        return [
             *_cam_fixtures.step_clamp(0, stud_out, -frame_half_x + dx, -1.0, toe_y + dy, seat, clamp_top, toe_on=frame_toe_on),
             *_cam_fixtures.step_clamp(0, stud_out, frame_half_x + dx, 1.0, toe_y + dy, seat, clamp_top, toe_on=frame_toe_on),
         ]
-        if strap_top_clearance is not None:
-            for s in sols:
-                if "strap" in s["name"]:
-                    s["top_clearance"] = round(strap_top_clearance, 3)
-        return sols
 
     # Deck-down (07, 08, 18, 19): 5x 1-2-3 blocks (3 in up) under the deck at -deck_top
     # plus the two end-bar step clamps (front T-slot for far, middle T-slot for near).
@@ -1494,16 +1488,20 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             _cam_fixtures.box("far wall middle block", (-1.5 * IN + dx, 1.5 * IN + dx), (flange[1] - 0.1 * IN - 2 * IN + dy, flange[1] - 0.1 * IN + dy), (-table_z, 0.0)),
         ]
 
-    # Top rough/finish band clamps use 6 in LMS 1268 straps (stud cross_strap_out_mm = 2.25 in
+    # Top rough/finish/socket band clamps use 6 in LMS 1268 straps (stud top_stud_out_mm = 2.25 in
     # past the frame end) so the spindle nose clears the studs horizontally at the flange outline.
-    # 10-top-rough-far seats on the as-welded end bars (bar_top = 49.28 mm, spindle nose clears
-    # the 19.05 mm strap by 0.20 mm at Z = -1.27 mm); 11-top-rough-near and 12-top-finish-far
-    # seat on the roughed land (land + ff = 48.26 mm, 1.22 mm clear); 13-top-finish-near seats
-    # on the finished land (47.75 mm, 1.73 mm clear).
+    # 10-top-rough-far seats on the as-welded end bars at worst-case bar_thick_max_mm
+    # (bar_top_max = 49.403 mm; with em_projection_mm = 69.85 mm, spindle nose clears the
+    # 19.05 mm strap by 6.43 mm at Z = -1.27 mm); 11-top-rough-near and 12-top-finish-far
+    # seat on the roughed land (land + ff = 48.26 mm); 13-top-finish-near seats on the finished
+    # land (47.75 mm).
     top_rough_base = _deck_up_base(p["table_z_mm"])
-    top_stud_out = p["cross_strap_out_mm"]
+    top_stud_out = p["top_stud_out_mm"]
+    if frame_half_x + top_stud_out + _cam_fixtures.STEP_HEEL_MM > p["table_x_mm"] / 2:
+        raise ValueError("process.top_stud_out_mm: 6 in top clamps reach past the table's ends")
+    bar_top_max = bar_top + (p["bar_thick_max_mm"] - bar_t)
     top_rough_far_solids = top_rough_base + _frame_band_clamps(
-        p["rough_toe1_mm"], bar_top, stud_out=top_stud_out, strap_top_clearance=0.15
+        p["rough_toe1_mm"], bar_top_max, stud_out=top_stud_out
     )
     top_rough_near_solids = top_rough_base + _frame_band_clamps(
         p["rough_toe2_mm"], land + ff, stud_out=top_stud_out

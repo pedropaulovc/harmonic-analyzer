@@ -675,9 +675,6 @@ def _plan_projection(
         for key in (
             f"drill_{num}_projection_min_mm",
             f"drill_{num}_projection_mm",
-            "cross_projection_min_mm",
-            "foot_drill_projection_mm",
-            "m_through_projection_mm",
             "drill_projection_mm",
             "drill_projection_min_mm",
         ):
@@ -700,7 +697,6 @@ def _plan_projection(
             "em_quarter_projection_mm", "em_quarter_projection_min_mm",
             "quarter_mill_projection_mm", "quarter_mill_projection_min_mm",
             "quarter_projection_mm", "quarter_projection_min_mm",
-            "quarter_mill_insert_projection_mm",
         ]
     elif math.isclose(dia, 9.525, abs_tol=0.1):
         candidates += ["em_projection_mm", "em_projection_min_mm", "mill_projection_min_mm"]
@@ -813,25 +809,27 @@ def _keep_out_solids(
             low = name.lower()
             if not is_fixture_shape(name):
                 continue
-            key = ("c", name, tuple(ci["centre"]), ci["radius"], ci["z_top"], ci.get("z_bottom"))
+            z_top = float(ci["z_top"]) + zs_map.get(low, 0.0)
+            key = ("c", name, tuple(ci["centre"]), ci["radius"], z_top, ci.get("z_bottom"))
             if key in seen:
                 continue
             seen.add(key)
             solids.append(
-                cylinder(name, ci["centre"], ci["radius"], (ci.get("z_bottom"), ci["z_top"]), side_clearance=sc_map.get(low))
+                cylinder(name, ci["centre"], ci["radius"], (ci.get("z_bottom"), z_top), side_clearance=sc_map.get(low))
             )
         for pl in kw.get("polys", ()):
             name = pl["name"]
             low = name.lower()
             if not is_fixture_shape(name):
                 continue
+            z_top = float(pl["z_top"]) + zs_map.get(low, 0.0)
             pts = tuple(tuple(p) for p in pl["points"])
-            key = ("p", name, pts, pl["z_top"], pl.get("z_bottom"))
+            key = ("p", name, pts, z_top, pl.get("z_bottom"))
             if key in seen:
                 continue
             seen.add(key)
             solids.append(
-                poly(name, pl["points"], (pl.get("z_bottom"), pl["z_top"]), side_clearance=sc_map.get(low))
+                poly(name, pl["points"], (pl.get("z_bottom"), z_top), side_clearance=sc_map.get(low))
             )
     return solids
 

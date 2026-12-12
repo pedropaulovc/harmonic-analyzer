@@ -2368,7 +2368,10 @@ def context(
     for prog_name, _ops in PROGRAMS:
         if any(k in prog_name for k in ("side-a", "floor-e", "floor-f")):
             ovr: dict[str, Any] = {"solids": sol_a}
-            if "round" in prog_name:
+            if "finish" in prog_name:
+                # 1/4 in end mill set quarter_mill_table_projection_mm (1.50 in) out per plan.
+                ovr["projections"] = {0: p["quarter_mill_table_projection_mm"]}
+            elif "round" in prog_name:
                 # 1/4 in ball end mill set ball_insert_projection_mm (1.25 in) out per plan;
                 # narrow R8 collet clears the straps horizontally (> 6.6 mm), so measure the
                 # wider spindle nose from the nose face (gauge=0.0 avoids double-counting on collar).
@@ -2380,12 +2383,17 @@ def context(
             fixture_overrides[prog_name] = ovr
         elif "side-b" in prog_name:
             ovr = {"solids": sol_b}
-            if "round" in prog_name:
+            if "finish" in prog_name:
+                ovr["projections"] = {0: p["quarter_mill_table_projection_mm"]}
+            elif "round" in prog_name:
                 ovr["projections"] = {0: p["ball_insert_projection_mm"] + p["r8_collet_gauge_mm"]}
                 ovr["gauges"] = {0: 0.0}
             elif "ends" in prog_name:
                 ovr["projections"] = {0: p["em_3_8_projection_mm"]}
             fixture_overrides[prog_name] = ovr
+        elif "shank-flat" in prog_name or prog_name.endswith("stub-top"):
+            # Setups 7-8 (vise): 1/4 in end mill set quarter_mill_insert_projection_mm (1.75 in) out.
+            fixture_overrides[prog_name] = {"projections": {0: p["quarter_mill_insert_projection_mm"]}}
     par_t = _cam_fixtures.PARALLEL_THICKNESS_MM
     par_x = (
         max(0.0, jaw_x[0]),

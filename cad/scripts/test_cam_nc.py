@@ -2238,6 +2238,71 @@ def test_fixtures_top_clearance_keeps_side_floor_and_catches_overlap(tmp_path):
     ] == ["fixture_clearance"]
 
 
+def test_keep_out_solids_applies_z_shifts_to_boxes_circles_and_polys():
+    """_keep_out_solids applies z_shifts uniformly across boxes, circles, and polys."""
+    import _cam_fixtures
+
+    checks = [
+        (
+            "prog",
+            "keep_out",
+            {
+                "boxes": [{"name": "left clamp", "x": (0.0, 10.0), "y": (0.0, 10.0), "z_top": 5.0}],
+                "circles": [{"name": "step clamp stud", "centre": (20.0, 0.0), "radius": 5.0, "z_top": 12.0}],
+                "polys": [
+                    {
+                        "name": "clamp strap",
+                        "points": [(0.0, 0.0), (10.0, 0.0), (10.0, 5.0)],
+                        "z_top": 8.0,
+                        "z_bottom": 0.0,
+                    },
+                    {
+                        "name": "unshifted clamp",
+                        "points": [(30.0, 0.0), (40.0, 0.0), (40.0, 5.0)],
+                        "z_top": 4.0,
+                    },
+                ],
+            },
+        ),
+    ]
+    solids = _cam_fixtures._keep_out_solids(
+        checks,
+        z_shifts={"LEFT CLAMP": 2.5, "Step Clamp Stud": -1.5, "clamp strap": 3.0},
+    )
+    by_name = {s["name"]: s for s in solids}
+    assert by_name["left clamp"]["z"] == (None, 7.5)
+    assert by_name["step clamp stud"]["z"] == (None, 10.5)
+    assert by_name["clamp strap"]["z"] == (0.0, 11.0)
+    assert by_name["unshifted clamp"]["z"] == (None, 4.0)
+
+
+def test_plan_projection_does_not_leak_setup_specific_keys():
+    """Recipe-/setup-specific projection keys must not leak to unrelated tools via _plan_projection."""
+    import _cam_fixtures
+    import _process_plans
+
+    shop = _process_plans.load_shop()
+    plan = {
+        "parameters": {
+            "cross_projection_min_mm": 28.0,
+            "foot_drill_projection_mm": 76.2,
+            "m_through_projection_mm": 107.95,
+            "quarter_mill_insert_projection_mm": 44.45,
+        },
+        "tools": [
+            {"id": "em-quarter", "ref": "endmill-carbide-3fl-1-4"},
+            {"id": "drill-13-32", "ref": "drill-13-32"},
+            {"id": "drill-27-64", "ref": "drill-27-64"},
+        ],
+    }
+    em = _cam_fixtures.infer_tool_stack(plan, shop, "em-quarter", 6.35, top=0.0, z_min=-10.0)
+    d13 = _cam_fixtures.infer_tool_stack(plan, shop, "drill-13-32", 10.31875, top=0.0, z_min=-50.0, shape="drill")
+    d27 = _cam_fixtures.infer_tool_stack(plan, shop, "drill-27-64", 10.7156, top=0.0, z_min=-50.0, shape="drill")
+    assert em["reach"] != pytest.approx(44.45)
+    assert d13["reach"] > 80.0 and d13["reach"] != pytest.approx(76.2)
+    assert d27["reach"] != pytest.approx(107.95)
+
+
 @pytest.mark.parametrize("stem", _cam_programs.CAM_STEMS)
 def test_every_cam_recipe_declares_fixtures(stem):
     """Every CAM-enrolled recipe (#4211) emits ``fixtures`` expectations
