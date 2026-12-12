@@ -128,8 +128,9 @@ ASSEMBLY_STEPS = (
     f"9. FIT {_PLATE} OVER THE WINDOW, PAIR MARKS TOGETHER.",
     f"9A. DRIVE BOTH {_SCREWS} UNTIL THEIR HEADS SEAT.",
     f"10. WITH {_ref(spec.BLOCK)} AT ANY POSITION ALONG {_ref(spec.STICK)}, "
-    f"TURN THE {_THUMB} IN BY HAND UNTIL ITS TIP CLAMPS THE TOP FACE OF "
-    f"{_ref(spec.STICK)}.",
+    f"HOLD {_ref(spec.BLOCK)} BACK WALL AGAINST THE {_ref(spec.STICK)} EDGE "
+    f"WHILE TURNING THE {_THUMB} IN BY HAND UNTIL ITS TIP CLAMPS THE TOP FACE "
+    f"OF {_ref(spec.STICK)}.",
     # #2434: the stop's end face nearer the 10 both reads the stick and bears
     # on the rocker arm's tip land 8.94 mm below the reading edge, so it is
     # fitted square at assembly, not toleranced on MHA-MS-02 (delegated ruling
@@ -182,7 +183,8 @@ USE_STEPS = (
     "STANDS ON THE BAR'S STICK READING, READ OFF THE 'STICK READING (DIV)' "
     "COLUMN OF THE STATION TABLE IN SECTION 1 OF READOUT.MD, WHICH SHIPS WITH "
     f"THIS RELEASE (FOR A BAR AT ZERO, GRADUATION {ZERO_TICK_TEXT}).",
-    f"11C. TIGHTEN {_ref(spec.THUMB_SCREW)} BY HAND.",
+    f"11C. HOLD {_ref(spec.BLOCK)} BACK WALL AGAINST THE {_ref(spec.STICK)} "
+    f"EDGE WHILE TIGHTENING {_ref(spec.THUMB_SCREW)} BY HAND.",
     "12. TURN THE MHA-HA-00 CRANK UNTIL THE OUTER TIPS OF ALL 20 "
     f"{_ROCKER_ARM} ROCKER ARMS (THE ENDS AWAY FROM THE CONNECTING RODS) "
     "LINE UP.",
@@ -207,10 +209,13 @@ ASSEMBLY_CHECKS = (
     f"CHECK: BOTH {_ref(spec.PLATE_SCREW)} HEADS SEAT ON {_PLATE}.",
     f"CHECK: {_ref(spec.PLATE)} LIES FLAT ON {_ref(spec.BLOCK)}.",
 )
-# Sheet 1: the pose drawn (and its near-face reference) is one example.
+# Sheet 1: the pose drawn (and its near-face reference) is one example, and
+# #2440 registers the stop block's back wall against the stick edge when clamped.
 EXAMPLE_POSE_NOTE = (
     f"STOP SHOWN CLAMPED AT AN EXAMPLE POSITION. {_ref(spec.BLOCK)} CLAMPS "
-    f"AT ANY POSITION ALONG {_ref(spec.STICK)} ({INSTRUCTIONS} STEP 10)."
+    f"AT ANY POSITION ALONG {_ref(spec.STICK)} ({INSTRUCTIONS} STEP 10). "
+    f"HOLD {_ref(spec.BLOCK)} BACK WALL AGAINST THE {_ref(spec.STICK)} EDGE "
+    "WHILE CLAMPING."
 )
 # Sheet 4: VIEW B, the stop turned over and laid on a rocker arm (steps
 # 11-13A), the arm and the bar in phantom. The drawn stop is the sheet-1

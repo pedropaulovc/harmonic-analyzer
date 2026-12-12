@@ -27,6 +27,9 @@ def test_pin_is_the_98381a487_dowel_cut_shorter_than_the_seam() -> None:
 def test_six_oclock_seam_leaves_the_u27_web_without_a_matched_check() -> None:
     assert geometry.SEAM_WEB_WORST_MM >= geometry.WALL_TARGET_MM
     assert len(pin_spec.DRAWING_NOTES.splitlines()) <= 4
+    assert "KEEP ONE FACTORY END." in pin_spec.DRAWING_NOTES
+    assert "GRIND TO LENGTH" not in pin_spec.DRAWING_NOTES
+    assert _config.parts("dt-vn-crank-hub-pin")["finish"] == "ground end, oiled"
 
 
 def test_drawing_registry_and_native_dimensions_are_complete() -> None:

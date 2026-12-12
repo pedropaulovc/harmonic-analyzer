@@ -56,9 +56,11 @@ from _session import run_build
 from _surface_finish import MACHINED_UM, surface_finish_by_key
 import _telemetry
 from dt_pinion_pivot_block_notes import (
-    LIFT_BORE_NOTE,
+    DRAWING_NOTES,
+    LIFT_BORE_NOTE as LIFT_BORE_NOTE,
     LIFT_BORE_NOTE_NUMBER,
     LIFT_BORE_NOTE_TEXT,
+    PAIR_NOTE_NUMBER,
 )
 from dt_pinion_pivot_block_spec import (
     BLOCK_DEPTH,
@@ -174,13 +176,18 @@ TOP_KEEP = {}
 LIFT_BORE_NOTE_XY = (0.020, 0.058)
 DIMENSION_CALLOUTS = {
     "PivotBoreDia": "\n".join(
-        ("REAM THRU", f"{PIVOT_SHAFT_MATE[0]} ENTERS,", "TURNS BY HAND")
+        (
+            "REAM THRU",
+            f"{PIVOT_SHAFT_MATE[0]} ENTERS,",
+            "TURNS BY HAND",
+            f"SEE NOTE {PAIR_NOTE_NUMBER}",
+        )
     ),
     "LiftBoreDia": "\n".join(
         (
             "F DRILL THRU",
             f"{LIFT_ROD_MATE[0]} TURNS FREELY",
-            f"SEE NOTE {LIFT_BORE_NOTE_NUMBER}",
+            f"SEE NOTES {LIFT_BORE_NOTE_NUMBER}, {PAIR_NOTE_NUMBER}",
         )
     ),
 }
@@ -696,10 +703,11 @@ def build(adapter: Any) -> dict[str, str]:
         char_height=0.0025,
     )
 
-    # The sheet's one numbered note is the lift-bore stations' reason, flagged
-    # from that bore's callout; the isometric's scale override is labelled.
-    if add_note(adapter, LIFT_BORE_NOTE, *LIFT_BORE_NOTE_XY) is None:
-        raise RuntimeError("failed to add the lift-bore station note")
+    # The sheet's two numbered notes (lift-bore stations reason and
+    # matched-pair bore spacing, #2376), flagged from the lift-bore callout;
+    # the isometric's scale override is labelled.
+    if add_note(adapter, DRAWING_NOTES, *LIFT_BORE_NOTE_XY) is None:
+        raise RuntimeError("failed to add the pivot-block manufacturing notes")
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
 
     return finalize_drawing(

@@ -92,8 +92,13 @@ def test_every_band_traces_to_a_named_fit_class() -> None:
     assert math.isclose(dt_pinion_bracket_spec.ARBOR_BORE, 0.3125 * 25.4)
     assert dt_pinion_bracket_spec.ARBOR_BORE_BAND == (0.1016, 0.0)
     callouts = drawing.DIMENSION_CALLOUTS
-    assert callouts["PivotBoreDia"] == "REAM THRU\nMHA-DT-19 ENTERS,\nTURNS BY HAND"
-    assert callouts["ArborBoreDia"] == "5/16 DRILL THRU\nMHA-DT-22 IS TURNED\nTO THIS BORE"
+    assert callouts["PivotBoreDia"] == (
+        f"REAM THRU\nMHA-DT-19 ENTERS, TURNS BY HAND\nSEE NOTE {dt_pinion_bracket_spec.PAIR_NOTE}"
+    )
+    assert callouts["ArborBoreDia"] == (
+        f"5/16 DRILL THRU\nMHA-DT-22 TURNED TO FIT\nSEE NOTE {dt_pinion_bracket_spec.PAIR_NOTE}"
+    )
+    assert callouts["ArborBoreCz"] == f"SEE NOTE {dt_pinion_bracket_spec.PAIR_NOTE}"
     # Owner ruling 2026-11-23, tool audit Q8: "Re-band to +.003/0, finish with
     # the 1/8 end mill, check with .157/.160 pins".
     assert dt_pinion_bracket_spec.PIN_SEAT_DIA_BAND == (0.0762, 0.0)
@@ -108,7 +113,9 @@ def test_print_contract_carries_no_gdt_datums_and_one_flagged_note() -> None:
     assert dt_pinion_bracket_spec.GEOMETRIC_TOLERANCES_MM == {}
     assert dt_pinion_bracket_spec.DRAWING_NOTES == (
         "1. FOLLOWER SEAT: BONDED FIT ON MHA-DT-25, LOCTITE 638\n"
-        "   (CLEARANCE .0002-.0042)."
+        "   (CLEARANCE .0002-.0042).\n"
+        "2. MATCHED PAIR, 2X MHA-DT-14: MAKE BOTH BORES TOGETHER\n"
+        "   PER THEIR CALLOUTS; KEEP AS A PAIR."
     )
     callout = dt_pinion_bracket_spec.PIN_SEAT_CALLOUT.splitlines()
     assert callout == [

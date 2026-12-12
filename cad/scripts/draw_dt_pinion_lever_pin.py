@@ -107,7 +107,7 @@ _CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
 # features-travelers.md): what this sheet prints, in the part frame
 # (build_dt_pinion_lever_pin: axis along model X, centred on the origin, the
 # ends at x = -/+PIN_LEN/2; the -X end is the datum the cut length runs from).
-# The diameter is the 1/16 drill rod as supplied at its printed +/-.0003; the
+# The diameter is the 1/16 drill rod as supplied at its +/-.0005; the
 # cut length takes the title block's .XX row. The declarations print nothing.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_lever_pin"

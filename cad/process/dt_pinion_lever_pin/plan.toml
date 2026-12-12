@@ -35,7 +35,7 @@ part = "dt-pinion-lever-pin"
 [parameters]
 quantity = 1
 stock_dia_in = 0.0625
-# The rod is the drawing's Ø.0625 ±.0003 as supplied: never turned.
+# The rod is the drawing's Ø.0625 ±.0005 as supplied: never turned.
 as_supplied_outer = 1
 # Sawn off the filed end: the .63 pin and the allowance left on the sawn end
 # for filing it to length, which also takes up the saw's squareness.

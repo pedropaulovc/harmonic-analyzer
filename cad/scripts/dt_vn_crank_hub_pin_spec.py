@@ -49,4 +49,11 @@ PIN_DIA_CALLOUT = "\n".join(
         "OF MHA-DT-06 AND MHA-DT-31",
     )
 )
-DRAWING_NOTES = f"CUT FROM McMASTER-CARR {SKU} DOWEL PIN; DIAMETER AS SUPPLIED."
+# #2380: 98381A487 is a through-hardened alloy steel dowel pin (not hacksaw/HSS
+# cuttable); title block FINISH specifies "ground end, oiled" (rule 7 forbids
+# repeating method/finish in the note), and the note keeps the stock line and
+# the geometric requirement to preserve one factory chamfered end.
+DRAWING_NOTES = (
+    f"MADE FROM McMASTER-CARR {SKU} DOWEL PIN; DIAMETER AS SUPPLIED.\n"
+    "KEEP ONE FACTORY END."
+)

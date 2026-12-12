@@ -255,15 +255,20 @@ SURFACE_FINISHES = (
     ),
 )
 
-# One flagged note (rule 7): the follower seat's bonded fit, its mate, the
-# compound's grade and its clearance as REF (#3693).  Its degrease, cure and
-# acceptance are MHA-DT-00 step 14's and its sheet 1 note's, where the stud
-# is bonded.  Everything else this strap needs is a dimension, a hole
-# callout, a roughness symbol or a title-block field.
+# Two flagged notes (rule 7): (1) the follower seat's bonded fit, its mate,
+# the compound's grade and its clearance as REF (#3693); (2) the matched-pair
+# fit route for both straps carrying common shafts MHA-DT-19 and MHA-DT-22
+# (#2376, Form 2 fit route: clamped pair or one setup — matches CNC cutting
+# both straps from one blank in dt_pinion_bracket/plan.toml).
+# Everything else this strap needs is a dimension, a hole callout, a roughness
+# symbol or a title-block field.
+PAIR_NOTE = 2
 DRAWING_NOTES = "\n".join(
     (
         f"{SEAT_NOTE}. FOLLOWER SEAT: BONDED FIT ON MHA-DT-25, {_cam_pin.RETAINING_COMPOUND}",
         f"   (CLEARANCE {_BOND_CLEARANCE_TEXT}).",
+        f"{PAIR_NOTE}. MATCHED PAIR, 2X MHA-DT-14: MAKE BOTH BORES TOGETHER",
+        "   PER THEIR CALLOUTS; KEEP AS A PAIR.",
     )
 )
 

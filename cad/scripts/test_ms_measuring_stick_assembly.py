@@ -399,6 +399,9 @@ def test_fitter_package_covers_rule_9() -> None:
         assert "GRADUATION" not in text and "±" not in text
     assert "EXAMPLE POSITION" in sheet.EXAMPLE_POSE_NOTE
     assert "(ASSEMBLY INSTRUCTIONS STEP 10)" in sheet.EXAMPLE_POSE_NOTE
+    assert "HOLD ITEM 1 BACK WALL AGAINST THE ITEM 3 EDGE WHILE CLAMPING." in sheet.EXAMPLE_POSE_NOTE
+    assert "HOLD ITEM 1 BACK WALL AGAINST THE ITEM 3 EDGE" in sheet.ASSEMBLY_STEPS[10]
+    assert "HOLD ITEM 1 BACK WALL AGAINST THE ITEM 3 EDGE" in sheet.USE_STEPS[3]
     assert "CLAMP" in sheet.ASSEMBLY_STEPS[10] and sheet.ASSEMBLY_STEPS[10].startswith("10. ")
     # Rule 22: one action a step, so the plate's fit and its screws are two.
     assert [step.split(".")[0] for step in sheet.ASSEMBLY_STEPS[8:10]] == ["9", "9A"]

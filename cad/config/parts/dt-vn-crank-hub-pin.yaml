@@ -5,9 +5,9 @@ dt-vn-crank-hub-pin:
   supplier_skus: [98381A487]
   material: Alloy Steel
   material_specification: "Alloy steel dowel pin, 5/32 x 1/2, Round x Chamfer ends; McMaster-Carr 98381A487"
-  finish: cut end faced, oiled
+  finish: ground end, oiled
   quantity: 1
   tolerance_class: machined_block
   fit_class: fastener_clearance
-  process: "dowel pin cut to length; match-reamed axial seam fit"
+  process: "dowel pin ground to length; bonded axial seam fit"
   drawing_unit: in

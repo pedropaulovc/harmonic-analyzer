@@ -1,0 +1,15 @@
+# MHA-PN-05 pen V block: why each band tighter than the title block stays
+# (drawing-guidelines.md rule 4; owner ruling 2026-11-24: the reason lives
+# here, not on the sheet). Read by the machinist review only.
+# Owner ruling A3 (2026-12-11, #3252): both the pivot-bore top chamfer
+# (.012-.016 X 45°) and the set-screw tap wall (.064-.104 TAP WALL) print
+# their explicit native limits instead of single MIN limits. The tap wall's
+# .040-wide range matches the printed .49 ±.01 and .35 ±.01 stations (not a
+# tight band); the chamfer's .004-wide band clears MHA-PN-04's R.008 MAX
+# shoulder fillet at .012 without eating the rod's square seat flats at .016.
+necessity:
+  - id: N-01
+    feature: "section A-A, pivot-bore top chamfer .012-.016 X 45°"
+    kind: gap
+    reason: "clears rod fillet without eating its square seat"
+    source: "owner ruling A3 (2026-12-11, #3252); owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pn_pen_v_block_spec.PIVOT_CHAMFER_LIMITS (.012 clears pn_pen_rod_spec.SHOULDER_FILLET_R .008 MAX by .004, .016 stays inside rod square seat flats)"
