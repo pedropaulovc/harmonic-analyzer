@@ -1,3 +1,57 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Upright, the faced end down: the other end faced to the width. Shell: prechips.clamp_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="clamp-half" data-step="half" data-up="end" data-work="face" data-end="length" data-stop="rod"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
+  <!-- Setup 6 (sh-column-clamp-05-length). Two blanks upright on four 5/8 in parallels (both owned pairs, 6 in long bridging both ground bed slideways, one matched pair under each blank), faced ends down, stacked front-to-back across Y on machined B and Top (2 x .630 = 1.260 nominal, 1.280 max), both M faces flushed left. Across jaws and plan at 3.2 px/mm. Work stop rod against blank 1 LEFT face (M). -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="18" y="22">Setup 6 (sh-column-clamp-05-length): two blanks on four 5/8 in parallels, face to width</text>
+  <text class="title" x="28" y="48">Across the jaws (3.2 px/mm)</text>
+  <text class="title" x="480" y="48">From above (3.2 px/mm)</text>
+  <rect class="fixture-vise" x="123.6" y="398.0" width="206.4" height="16.0"/>
+  <rect class="clamp" x="137.6" y="254.2" width="38.0" height="143.8"/>
+  <rect class="clamp" x="278.0" y="254.2" width="38.0" height="143.8"/>
+  <text class="label-on-clamp" x="156.6" y="386.0" text-anchor="middle">mov</text>
+  <text class="label-on-clamp" x="297.0" y="386.0" text-anchor="middle">fix</text>
+  <rect class="fixture-support" x="267.8" y="347.2" width="10.2" height="50.8"/>
+  <rect class="fixture-support" x="226.8" y="347.2" width="10.2" height="50.8"/>
+  <rect class="fixture-support" x="216.6" y="347.2" width="10.2" height="50.8"/>
+  <rect class="fixture-support" x="175.6" y="347.2" width="10.2" height="50.8"/>
+  <rect class="part-kept" x="226.8" y="193.6" width="51.2" height="153.6"/>
+  <rect class="part-removed" x="226.8" y="182.2" width="51.2" height="11.4"/>
+  <text class="label" x="252.4" y="293.2" text-anchor="middle">1</text>
+  <rect class="part-kept" x="175.6" y="193.6" width="51.2" height="153.6"/>
+  <rect class="part-removed" x="175.6" y="182.2" width="51.2" height="11.4"/>
+  <text class="label" x="201.2" y="293.2" text-anchor="middle">2</text>
+  <line class="active-face" x1="175.6" y1="193.6" x2="278.0" y2="193.6"/>
+  <path class="cutter" d="M254.8 188.7L254.8 92.0L249.7 95.0L244.6 92.0L239.6 95.0L234.5 92.0L229.4 95.0L224.3 92.0L219.2 95.0L214.2 92.0L214.2 188.7A20.3 4.9 0 0 0 254.8 188.7Z"/>
+  <line class="datum" x1="278.0" y1="158.2" x2="278.0" y2="186.2"/>
+  <text class="datum-label" x="283.0" y="170.2">Y0 (B)</text>
+  <line class="datum" x1="320.0" y1="347.2" x2="338.0" y2="347.2"/>
+  <text class="datum-label" x="342.0" y="351.2">Z0 (parallels)</text>
+  <text class="label" x="24" y="138">1/2 in end mill,</text>
+  <text class="label" x="24" y="154">levels to Z 1.8900</text>
+  <line class="leader" x1="138" y1="150" x2="212.2" y2="156.0"/>
+  <circle class="leader-dot" cx="212.2" cy="156.0" r="2.2"/>
+  <text class="label" x="24" y="346">four 5/8 in parallels</text>
+  <text class="label" x="24" y="362">(one pair per blank,</text>
+  <text class="label" x="24" y="378">bridging bed ways)</text>
+  <line class="leader" x1="146" y1="364" x2="180.7" y2="367.2"/>
+  <circle class="leader-dot" cx="180.7" cy="367.2" r="2.2"/>
+  <text class="label" x="24" y="430">Work stop rod not shown in side view.</text>
+  <rect class="clamp" x="476.0" y="122.0" width="163.3" height="26.0"/>
+  <rect class="clamp" x="476.0" y="250.4" width="163.3" height="26.0"/>
+  <rect class="part-kept" x="528.0" y="148.0" width="59.3" height="51.2"/>
+  <text class="label" x="605.3" y="177.6">1</text>
+  <rect class="part-kept" x="528.0" y="199.2" width="59.3" height="51.2"/>
+  <text class="label" x="605.3" y="228.8">2</text>
+  <rect class="stop-rod" x="462.0" y="158.4" width="66.0" height="30.5"/>
+  <circle class="cutter" cx="557.7" cy="181.3" r="20.3"/>
+  <line class="arrow" x1="563.7" y1="181.3" x2="585.7" y2="181.3"/>
+  <line class="datum" x1="516.0" y1="148.0" x2="540.0" y2="148.0"/>
+  <line class="datum" x1="528.0" y1="136.0" x2="528.0" y2="160.0"/>
+  <text class="datum-label" x="528.0" y="114.0" text-anchor="middle">X0 (M) Y0</text>
+  <text class="label-on-clamp" x="557.7" y="140.0" text-anchor="middle">fixed jaw (B)</text>
+  <text class="label-on-clamp" x="557.7" y="267.4" text-anchor="middle">moving jaw (Top)</text>
+  <text class="label" x="455" y="314">work stop rod against blank 1 (M);</text>
+  <text class="label" x="455" y="330">flush blank 2 to blank 1 with 1-2-3</text>
+  <line class="leader" x1="488" y1="300" x2="492.0" y2="190.8"/>
+  <circle class="leader-dot" cx="492.0" cy="190.8" r="2.2"/>
+  <text class="label" x="455" y="356">Jaws cut short. Three runs of two.</text>
+</svg>

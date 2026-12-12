@@ -1,3 +1,48 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Lying: the bottom face B skimmed. Shell: prechips.clamp_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="clamp-half" data-step="half" data-up="bottom" data-work="face" data-stop="rod"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
+  <!-- Setup 2 (sh-column-clamp-01-bottom). Across jaws 4 px/mm (3/4 square on 1-1/2 in parallels), plan 3 px/mm (2.05 max sawn length, work stop on LEFT, named once here). -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="18" y="22">Setup 2 (sh-column-clamp-01-bottom): skim bottom face B (.020 off 3/4 bar)</text>
+  <text class="title" x="30" y="48">Across the jaws (4 px/mm)</text>
+  <text class="title" x="470" y="48">From above (3 px/mm)</text>
+  <rect class="fixture-vise" x="130.8" y="395.0" width="192.2" height="16.0"/>
+  <rect class="clamp" x="146.8" y="215.2" width="42.0" height="179.8"/>
+  <rect class="clamp" x="265.0" y="215.2" width="42.0" height="179.8"/>
+  <text class="label-on-clamp" x="167.8" y="383.0" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="286.0" y="383.0" text-anchor="middle">fixed</text>
+  <rect class="fixture-support" x="188.8" y="242.6" width="12.7" height="152.4"/>
+  <rect class="fixture-support" x="252.3" y="242.6" width="12.7" height="152.4"/>
+  <rect class="part-kept" x="188.8" y="168.4" width="76.2" height="74.2"/>
+  <rect class="part-removed" x="188.8" y="166.4" width="76.2" height="2.0"/>
+  <line class="active-face" x1="188.8" y1="168.4" x2="265.0" y2="168.4"/>
+  <path class="cutter" d="M256.1 162.3L256.1 92.0L249.8 95.0L243.4 92.0L237.1 95.0L230.7 92.0L224.4 95.0L218.0 92.0L211.7 95.0L205.3 92.0L205.3 162.3A25.4 6.1 0 0 0 256.1 162.3Z"/>
+  <line class="datum" x1="265.0" y1="140.4" x2="265.0" y2="170.4"/>
+  <text class="datum-label" x="270.0" y="152.4">Y0 (raw)</text>
+  <line class="datum" x1="311.0" y1="242.6" x2="329.0" y2="242.6"/>
+  <text class="datum-label" x="333.0" y="246.6">Z0 (parallels)</text>
+  <text class="label-halo" x="28" y="76">skim .020 -> bottom face B</text>
+  <text class="label" x="317.0" y="296.6">raw face</text>
+  <line class="leader" x1="313.0" y1="292.6" x2="226.9" y2="242.6"/>
+  <circle class="leader-dot" cx="226.9" cy="242.6" r="2.2"/>
+  <text class="label" x="28" y="150">two 1-1/2 in parallels</text>
+  <line class="leader" x1="158" y1="154" x2="195.2" y2="270.6"/>
+  <circle class="leader-dot" cx="195.2" cy="270.6" r="2.2"/>
+  <text class="label" x="28" y="428">Work stop rod not shown in side view.</text>
+  <rect class="clamp" x="466.0" y="122.0" width="204.2" height="26.0"/>
+  <rect class="clamp" x="466.0" y="205.2" width="204.2" height="26.0"/>
+  <rect class="part-kept" x="490.0" y="148.0" width="156.2" height="57.2"/>
+  <rect class="stop-rod" x="436.0" y="162.3" width="54.0" height="28.6"/>
+  <circle class="cutter" cx="565.0" cy="173.7" r="19.0"/>
+  <line class="arrow" x1="573.0" y1="173.7" x2="603.0" y2="173.7"/>
+  <line class="datum" x1="478.0" y1="148.0" x2="502.0" y2="148.0"/>
+  <line class="datum" x1="490.0" y1="136.0" x2="490.0" y2="160.0"/>
+  <text class="datum-label" x="490.0" y="114.0" text-anchor="middle">X0 (LEFT) Y0</text>
+  <text class="label-on-clamp" x="568.1" y="140.0" text-anchor="middle">fixed jaw (raw)</text>
+  <text class="label-on-clamp" x="568.1" y="222.2" text-anchor="middle">moving jaw</text>
+  <text class="label-halo" x="652.2" y="180.6">sawn</text>
+  <text class="label" x="435" y="286">work stop 3/8 in rod (set after</text>
+  <text class="label" x="435" y="302">first blank touch-offs; drawn</text>
+  <text class="label" x="435" y="318">back before any touch-off)</text>
+  <line class="leader" x1="468" y1="272" x2="460.0" y2="192.9"/>
+  <circle class="leader-dot" cx="460.0" cy="192.9" r="2.2"/>
+  <text class="label" x="450" y="346">Jaws cut short.</text>
+</svg>

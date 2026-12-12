@@ -23,53 +23,70 @@ geometry, the twist drills' 118° point, the machine's Z top for the tap
 files' retract, the approach, safe and clearance heights, the face overhang
 and the vise jaws' depth (keep-out shapes only).
 
-Shared programs: through the height cut a blank is neither half yet, so
-both halves derive sh-column-clamp-01-first-end to sh-column-clamp-04-height, and :func:`context` refuses to post unless the
-two derivations agree move for move and check for check. They are then
-posted once (from the front's model; the paths are written, not read off
-it). sh-column-clamp-front-05-mating to sh-column-clamp-front-06-bar-drill are the front's, sh-column-clamp-back-07-mating to sh-column-clamp-back-13-face-off the back's and the pair's.
+Shared programs: through the width cut a blank is neither half yet, so
+both halves derive sh-column-clamp-01-bottom to sh-column-clamp-05-length,
+and :func:`context` refuses to post unless the two derivations agree move
+for move and check for check. They are then posted once (from the front's
+model; the paths are written, not read off it).
+sh-column-clamp-front-06-bar-drill is the front's,
+sh-column-clamp-back-07-back-drill to sh-column-clamp-back-12-face-off the
+back's and the pair's.
 
 Work stop (owner ruling 2026-11-24: "Yes, use the work stop for X0"): in
-every single-blank setup the owned work stop's rod lies between the jaws
-against the blank's N end (upright: its left face), so later blanks take no
-X0 touch-off. The rod is a keep-out of every such program, with the plan's
-clearance above its highest top (``_stop_rod``). The bolted pair has none.
+every non-pair-bore setup the owned work stop's rod lies between the jaws
+against the blank's X0 end (left end in Setups 2–6, 8 and 10; right end in
+Setup 7), so later blanks/pairs take no X0 touch-off. The rod is a keep-out
+of every such program, with the plan's clearance above its highest top
+(``_stop_rod``). Setup 9 (bolted pair) has none.
 
 Tool numbers: each plan tool's ``number``, the same in every file (T1 the
 1/2 in end mill, T2 the centre drill, T3 the #9, T4 the #29, T5 the tap
 guide); every file's ``tool_changes`` expectation holds its M6 calls to
 them.
 
-Route (owner ruling 2026-11-20; plan text in ``plan.toml``): one 3/4 in
-square 1018 blank about 2.0 long per run. Upright on a 1 in parallel pair:
-sh-column-clamp-01-first-end faces the first end, sh-column-clamp-02-length (turned over) the other end to the width.
-Lying on the 1-1/2 in parallels: sh-column-clamp-03-bottom faces the bottom face,
-sh-column-clamp-04-height (bottom down) the top to the height. Jaws on the top and bottom faces:
-sh-column-clamp-front-05-mating or sh-column-clamp-back-07-mating skims the mating face. Mating face down: sh-column-clamp-front-06-bar-drill faces the
-front's bar face to the depth, then spots and drills both #9 ear holes from
-one zero; sh-column-clamp-back-08-back-drill faces the back's back face to the pre-face depth (.610),
-spots and drills both #29 tap drills; sh-column-clamp-back-09-tap-1 and sh-column-clamp-back-10-tap-2 bring the tap guide
-over each for the 8-32 hand tap. Each back is then bolted to its front with
-their own #8-32 screws and gripped on the two outside faces: sh-column-clamp-11-pair-bore
-interpolates the full bore on the split line (helix down, then a finish and
-a spring pass at full depth), sh-column-clamp-12-bore-open opens it .002 on the diameter if the
-gauge reads it small. Unbolted, the back alone: sh-column-clamp-back-13-face-off faces the grip offset
-(.020) off its mating face.
+Route (owner ruling 2026-11-20; plan text in ``plan.toml``): six 3/4 in
+square 1018 blanks about 2.0 long. Lying on 1-1/2 in parallels:
+sh-column-clamp-01-bottom skims the bottom face B; with B against the fixed
+jaw and the 1/8 in vise rod on a third 1-1/2 in parallel against the moving
+jaw, sh-column-clamp-02-mating skims the mating face M square to B; with B
+down on the two inner parallels, M against the fixed jaw and the vise rod
+on the raw outside face, sh-column-clamp-03-height faces the top to the
+height parallel to B and square to M. Upright on 5/8 in parallels gripped
+on machined Top and B with machined M on the left (plumbed against a 1-2-3
+block): sh-column-clamp-04-first-end skims the first end. On four 5/8 in
+parallels (both owned pairs, bridging both ground bed slideways), two blanks
+stacked front-to-back across Y on machined B and Top with M flushed left:
+sh-column-clamp-05-length faces two blanks per clamping to the 1.890 width. Mating face down on 1-1/2 in parallels:
+sh-column-clamp-front-06-bar-drill faces the front's outside face to depth,
+then spots and drills both #9 ear holes from one zero;
+sh-column-clamp-back-07-back-drill faces the back's outside face to the
+pre-face depth (.610), spots and drills both #29 tap drills;
+sh-column-clamp-back-08-tap-1 and sh-column-clamp-back-09-tap-2 bring the
+tap guide over each for the 8-32 hand tap. Each back is then bolted to its
+front with their own #8-32 screws and gripped on the two outside faces:
+sh-column-clamp-10-pair-bore interpolates the full bore on the split line
+(helix down, then a finish and a spring pass at full depth),
+sh-column-clamp-11-bore-open opens it .002 on the diameter if the gauge
+reads it small. Unbolted, the back alone: sh-column-clamp-back-12-face-off
+faces the grip offset (.020) off its mating face.
 
 Work frames (G54), each set in its setup:
-- sh-column-clamp-01-first-end: X0 Y0 the bar's axis, Z0 the faced first end.
-- sh-column-clamp-02-length: X0 Y0 the bar's axis, Z0 the parallels' top (the first end).
-- sh-column-clamp-03-bottom to sh-column-clamp-04-height: X0 the left end, Y0 the fixed jaw, Z0 the parallels' top.
-- sh-column-clamp-front-05-mating: X0 the left end (the near side N), Y0 the fixed jaw (B), Z0 the
-  parallels' top. sh-column-clamp-back-07-mating: the same from the RIGHT end (N).
-- sh-column-clamp-front-06-bar-drill: X0 the RIGHT end (N), Y0 the fixed jaw (the bottom face B against
-  it), Z0 the parallels' top (the mating face). sh-column-clamp-back-08-back-drill to sh-column-clamp-back-10-tap-2: the same from the
-  LEFT end (N). The holes' stations from N and height from B are the
-  drawings'.
-- sh-column-clamp-11-pair-bore to sh-column-clamp-12-bore-open: X0 the two N ends (flush), Y0 the split line (+Y toward the
-  fixed jaw and the back), Z0 the parallels' top (both B faces).
-- sh-column-clamp-back-13-face-off: X0 the right end (N), Y0 the fixed jaw (B), Z0 the mating face as
-  it stands after the bore.
+- sh-column-clamp-01-bottom to sh-column-clamp-03-height: X0 the left sawn
+  end, Y0 the fixed jaw, Z0 the parallels' top.
+- sh-column-clamp-04-first-end: X0 the left face (machined M), Y0 the fixed
+  jaw (machined Top), Z0 the faced first end.
+- sh-column-clamp-05-length: X0 the flushed left faces (M), Y0 the fixed
+  jaw (blank 1's B), Z0 the 5/8 in parallels' top (the faced first ends).
+- sh-column-clamp-front-06-bar-drill: X0 the RIGHT end (N), Y0 the fixed
+  jaw (the bottom face B against it), Z0 the parallels' top (the mating
+  face). sh-column-clamp-back-07-back-drill to sh-column-clamp-back-09-tap-2:
+  the same from the LEFT end (N). The holes' stations from N and height
+  from B are the drawings'.
+- sh-column-clamp-10-pair-bore to sh-column-clamp-11-bore-open: X0 the two
+  N ends (flush), Y0 the split line (+Y toward the fixed jaw and the back),
+  Z0 the parallels' top (both B faces).
+- sh-column-clamp-back-12-face-off: X0 the LEFT end (far end), Y0 the fixed
+  jaw (B), Z0 the mating face as it stands after the bore.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock; the
@@ -97,25 +114,24 @@ COMMENT = "MHA-SH-01 and MHA-SH-02 column clamp front and back"
 # section), joined at M6 tool changes. A key without a half is cut on every
 # blank; ``front.`` and ``back.`` keys are that half's.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("sh-column-clamp-01-first-end", ("first_end",)),
-    ("sh-column-clamp-02-length", ("length",)),
-    ("sh-column-clamp-03-bottom", ("bottom_face",)),
-    ("sh-column-clamp-04-height", ("top_face",)),
-    ("sh-column-clamp-front-05-mating", ("front.mating_face",)),
+    ("sh-column-clamp-01-bottom", ("bottom_face",)),
+    ("sh-column-clamp-02-mating", ("mating_face",)),
+    ("sh-column-clamp-03-height", ("top_face",)),
+    ("sh-column-clamp-04-first-end", ("first_end",)),
+    ("sh-column-clamp-05-length", ("length",)),
     (
         "sh-column-clamp-front-06-bar-drill",
         (("front.outside_face",), ("front.ear_spot",), ("front.ear_drill",)),
     ),
-    ("sh-column-clamp-back-07-mating", ("back.mating_face",)),
     (
-        "sh-column-clamp-back-08-back-drill",
+        "sh-column-clamp-back-07-back-drill",
         (("back.outside_face",), ("back.ear_spot",), ("back.ear_drill",)),
     ),
-    ("sh-column-clamp-back-09-tap-1", ("back.tap_1",)),
-    ("sh-column-clamp-back-10-tap-2", ("back.tap_2",)),
-    ("sh-column-clamp-11-pair-bore", ("back.pair_bore",)),
-    ("sh-column-clamp-12-bore-open", ("back.bore_open",)),
-    ("sh-column-clamp-back-13-face-off", ("back.face_off",)),
+    ("sh-column-clamp-back-08-tap-1", ("back.tap_1",)),
+    ("sh-column-clamp-back-09-tap-2", ("back.tap_2",)),
+    ("sh-column-clamp-10-pair-bore", ("back.pair_bore",)),
+    ("sh-column-clamp-11-bore-open", ("back.bore_open",)),
+    ("sh-column-clamp-back-12-face-off", ("back.face_off",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and a hand-tap file is its tool
@@ -123,10 +139,11 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The programs every blank runs, and the operation each posts.
 SHARED = {
-    "sh-column-clamp-01-first-end": "first_end",
-    "sh-column-clamp-02-length": "length",
-    "sh-column-clamp-03-bottom": "bottom_face",
-    "sh-column-clamp-04-height": "top_face",
+    "sh-column-clamp-01-bottom": "bottom_face",
+    "sh-column-clamp-02-mating": "mating_face",
+    "sh-column-clamp-03-height": "top_face",
+    "sh-column-clamp-04-first-end": "first_end",
+    "sh-column-clamp-05-length": "length",
 }
 # The plan's tools the mill runs for each half, called by the plan's own
 # ``number`` for each (the saw, the files and the hand tap are not).
@@ -152,6 +169,9 @@ DRILL_POINT_DEG = 118.0
 # cad/config/gauge-choice.toml; common.toml's gauges.calipers records only
 # the .0005 resolution).
 CALIPER_REPEATABILITY_MM = 0.0254
+# Minimum clearance between the end mill's cut and the vise jaw tops (D32,
+# cad/config/shop-equipment/cnc.toml).
+JAW_CLEAR_MIN_MM = 1.0
 # A tap file's first motion: G53 G0 to machine Z0, the homed top (as the
 # magnifying clamp's recipe: FluidNC sets an axis's machine position to its
 # homing mpos_mm, default 0, and Z homes up); the owner (Pedro) confirmed
@@ -419,6 +439,30 @@ def _circle(cx: float, radius: float, z0: float, z1: float) -> list[str]:
     ]
 
 
+def _jaws_with_rod(
+    z_top: float,
+    x: tuple[float, float],
+    across: float,
+    jaw_w: float,
+    rod_dia: float,
+) -> list[dict[str, Any]]:
+    """Vise jaws and the 1/8 in vise rod lying on a third 1-1/2 in parallel
+    against the moving jaw: fixed jaw at Y = 0, vise rod at Y = [-across -
+    rod_dia, -across] up to Z = rod_dia, moving jaw pushed out by rod_dia."""
+    mid = (x[0] + x[1]) / 2
+    span = (mid - jaw_w / 2, mid + jaw_w / 2)
+    return [
+        _box(
+            "moving jaw",
+            span,
+            (-across - rod_dia - JAW_DEPTH_MM, -across - rod_dia),
+            z_top,
+        ),
+        _box("vise rod", span, (-across - rod_dia, -across), rod_dia),
+        _box("fixed jaw", span, (0.0, JAW_DEPTH_MM), z_top),
+    ]
+
+
 def _front_geometry(features: dict[str, Any]) -> dict[str, Any]:
     """The half's sizes and ear holes from the export, each checked against
     the frame the recipe assumes: the mating face X0 with the bar face at +X,
@@ -489,10 +533,13 @@ def _front_geometry(features: dict[str, Any]) -> dict[str, Any]:
         )
     return {
         "width": width,
+        "width_min": f["far_side"]["width"][0],
         "height": height,
+        "height_band": f["top_face"]["height"],
         "depth": depth,
         "near": near,
         "bottom": bottom,
+        "top": top,
         "holes": holes,
     }
 
@@ -520,9 +567,25 @@ def _front_context(
         )
     bottom_level = section - bottom_skim
     mating_level = section - mating_skim
+    _agree(plan, "bottom_level_mm", bottom_level)
+    _agree(plan, "mating_level_mm", mating_level)
     if bottom_level <= height or mating_level <= depth:
         raise ValueError(
             "the section leaves nothing to face to the height or the depth"
+        )
+    # Setup 6: two blanks stacked front-to-back across Y on four 5/8 in parallels.
+    pair_min = 2 * g["height_band"][0]
+    pair_max = 2 * g["height_band"][1]
+    _agree(plan, "width_pair_min_mm", pair_min)
+    _agree(plan, "width_pair_max_mm", pair_max)
+    vise_opening = shop["workholding"]["vise-pm-6"]["opening_mm"]
+    if pair_max > vise_opening:
+        raise ValueError(
+            f"two blanks across Y ({pair_max:.3f}) exceed the vise opening ({vise_opening:.3f})"
+        )
+    if g["width_min"] - (p["vise_jaw_height_mm"] - p["parallel_height_mm"]) < JAW_CLEAR_MIN_MM:
+        raise ValueError(
+            "Setup 6 on the 5/8 in parallels clears the jaw tops by less than the 1.0 mm floor"
         )
 
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
@@ -533,37 +596,37 @@ def _front_context(
             raise ValueError(f"#9 Ø{d9} is outside {hole['name']}'s band {hole['dia']}")
     step_max = p["face_stepover_max_mm"]
     face_cuts = (
+        "bottom face",
+        "mating face",
+        "height",
         "first end",
         "length",
-        "bottom face",
-        "height",
-        "mating face",
         "outside face",
     )
-    face_rpm, face_feed = _setting(plan, shop, "first end")
+    face_rpm, face_feed = _setting(plan, shop, "bottom face")
     for name in face_cuts:
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), em, abs_tol=1e-6):
             raise ValueError(
                 f"'{name}' cutter Ø{_cut(plan, name, 'cutter_dia_mm')}, the end mill is Ø{em}"
             )
         if _setting(plan, shop, name) != (face_rpm, face_feed):
-            raise ValueError(f"'{name}' runs at another setting than 'first end'")
+            raise ValueError(f"'{name}' runs at another setting than 'bottom face'")
         if not math.isclose(_cut(plan, name, "radial_woc_mm"), step_max, abs_tol=1e-6):
             raise ValueError(
                 f"'{name}' radial_woc_mm is not process.face_stepover_max_mm"
             )
     for name, doc in (
-        ("first end", end_skim),
         ("bottom face", bottom_skim),
         ("mating face", mating_skim),
+        ("first end", end_skim),
     ):
         if not math.isclose(_cut(plan, name, "axial_doc_mm"), doc, abs_tol=1e-6):
             raise ValueError(f"'{name}' axial_doc_mm is not its skim")
     level_max = p["face_step_max_mm"]
-    length_levels = _levels(upright_top, width, level_max)
     height_levels = _levels(bottom_level, height, level_max)
+    length_levels = _levels(upright_top, width, level_max)
     depth_levels = _levels(mating_level, depth, level_max)
-    for name in ("length", "height", "outside face"):
+    for name in ("height", "length", "outside face"):
         if not math.isclose(_cut(plan, name, "axial_doc_mm"), level_max, abs_tol=1e-6):
             raise ValueError(f"'{name}' axial_doc_mm is not process.face_step_max_mm")
 
@@ -590,11 +653,21 @@ def _front_context(
     tip = -(p["drill_past_mm"] + _point(d9))
     _agree(plan, "drill_tip_height_mm", tip)
 
-    # Vise: upright on the single 5/8 in pair, lying on the 1-1/2 in risers.
+    # Vise: upright on the single 5/8 in pair (Setup 5), directly on the bed
+    # (Setup 6), lying on the 1-1/2 in risers (Setups 2-4, 7-8, 10).
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
+    rod_dia = p["vise_rod_dia_mm"]
+    if not 0 < rod_dia < lying_grip:
+        raise ValueError(
+            f"vise rod Ø{rod_dia:.3f} does not sit inside the {lying_grip:.3f} lying grip"
+        )
+    jaw_w = p["vise_jaw_width_mm"]
+    _agree(plan, "vise_lying_raw_inset_mm", -(jaw_w - blank_max) / 2)
+    _agree(plan, "vise_lying_inset_mm", -(jaw_w - width) / 2)
+    _agree(plan, "vise_upright_inset_mm", -(jaw_w - mating_level) / 2)
     # The setup pictures draw a face pass from the plan's restatement.
     _agree(plan, "face_overhang_mm", FACE_OVERHANG_MM)
     t = p["parallel_thickness_mm"]
@@ -603,54 +676,62 @@ def _front_context(
 
     # Frames (model point p -> axes · (p - origin)). Raw faces: the mating
     # face's skim beyond X0, the bar face the rest of the section beyond it;
-    # the bottom face's skim below it, the top face the rest above.
+    # the bottom face's skim below it, the top face the rest above; raw_near
+    # is the fixed sawn end (end_skim past near) that sits at X0 in Setups
+    # 2-4, at Z = +end_skim in Setup 5 and (after skimming) at Z0 on the vise
+    # bed in Setup 6.
     raw_mating = -mating_skim
     raw_outside = raw_mating + section
     raw_bottom = g["bottom"] - bottom_skim
     raw_top = raw_bottom + section
-    centre_x = (raw_mating + raw_outside) / 2
-    centre_y = (raw_bottom + raw_top) / 2
-    far = g["near"] - width
+    raw_near = g["near"] + end_skim
     frames = {
-        "first_end": _frame([centre_x, centre_y, far], [0, -1, 0], [0, 0, -1]),
-        "length": _frame([centre_x, centre_y, far], [0, 1, 0], [0, 0, 1]),
-        # Bottom up, the raw bar face against the fixed jaw: the near side
-        # lands at the left end (X0).
-        "bottom": _frame([raw_outside, raw_top, g["near"]], [1, 0, 0], [0, -1, 0]),
-        "top": _frame([raw_mating, g["bottom"], g["near"]], [-1, 0, 0], [0, 1, 0]),
-        "mating": _frame([raw_outside, g["bottom"], g["near"]], [0, -1, 0], [-1, 0, 0]),
+        # Bottom up, raw outside against fixed jaw: raw_near at X0.
+        "bottom": _frame([raw_outside, raw_top, raw_near], [1, 0, 0], [0, -1, 0]),
+        # Mating up, machined B against fixed jaw (vise rod on raw top): raw_near at X0.
+        "mating": _frame([raw_outside, g["bottom"], raw_near], [0, -1, 0], [-1, 0, 0]),
+        # Top up, B down on parallels, machined M against fixed jaw (vise rod on raw outside).
+        "top": _frame([0.0, g["bottom"], raw_near], [-1, 0, 0], [0, 1, 0]),
+        # First end (near) up, machined Top against fixed jaw, machined M at X0 (LEFT).
+        "first_end": _frame([0.0, g["top"], g["near"]], [0, 1, 0], [0, 0, 1]),
+        # Other end (far) up, near down on vise bed, machined B against fixed jaw, M at X0.
+        "length": _frame([0.0, g["bottom"], g["near"]], [0, -1, 0], [0, 0, -1]),
         # Bar face up, B against the fixed jaw: the near side N is the RIGHT end.
         "outside": _frame([0.0, g["bottom"], g["near"]], [0, -1, 0], [1, 0, 0]),
     }
-    hs = section / 2
-    lying_x = (0.0, width)
+    raw_x = (0.0, blank_max)
+    upright_x = (0.0, mating_level)
     stocks = {
-        "first_end": ((-hs, hs), (-hs, hs), (-upright_top, end_skim)),
-        "length": ((-hs, hs), (-hs, hs), (0.0, upright_top)),
-        "bottom": (lying_x, (-section, 0.0), (0.0, section)),
-        "top": (lying_x, (-section, 0.0), (0.0, bottom_level)),
-        "mating": (lying_x, (-height, 0.0), (0.0, section)),
+        "bottom": (raw_x, (-section, 0.0), (0.0, section)),
+        "mating": (raw_x, (-bottom_level, 0.0), (0.0, section)),
+        "top": (raw_x, (-mating_level, 0.0), (0.0, bottom_level)),
+        "first_end": (upright_x, (-height, 0.0), (-upright_top, end_skim)),
+        "length": (upright_x, (-pair_max, 0.0), (0.0, upright_top)),
         "outside": ((-width, 0.0), (-height, 0.0), (0.0, mating_level)),
     }
-    for key, frame in frames.items():
-        # Every frame's part corner lands where its stock says.
-        if key in ("bottom", "top", "mating"):
-            x0 = _to(frame, [0.0, 0.0, g["near"]])[0]
-            if not math.isclose(x0, 0.0, abs_tol=1e-6):
-                raise ValueError(f"{key}: the near side is not at X0")
+    for key in ("bottom", "mating", "top"):
+        x0 = _to(frames[key], [0.0, 0.0, raw_near])[0]
+        if not math.isclose(x0, 0.0, abs_tol=1e-6):
+            raise ValueError(f"{key}: the left sawn end is not at X0")
+    for key in ("first_end", "length"):
+        x0 = _to(frames[key], [0.0, 0.0, g["near"]])[0]
+        if not math.isclose(x0, 0.0, abs_tol=1e-6):
+            raise ValueError(f"{key}: the mating face M is not at X0")
     holes = []
     for hole in g["holes"]:
         x, y, _z = _to(frames["outside"], hole["at"])
         holes.append([_r(x), _r(y)])
     if not all(-width < x < 0 and -height < y < 0 for x, y in holes):
-        raise ValueError(f"ear holes {holes} are not on the part in the sh-column-clamp-front-06-bar-drill frame")
+        raise ValueError(
+            f"ear holes {holes} are not on the part in the sh-column-clamp-front-06-bar-drill frame"
+        )
     # The holes clear the parallels: each falls between them.
     for x, y in holes:
         if not (-height + t < y - d9 / 2 and y + d9 / 2 < -t):
             raise ValueError(f"the ear hole at Y {y} reaches a parallel ({t} thick)")
 
     # The end mill's flutes from the face setting it runs at.
-    face_setting = shop["settings"][_op_with_cut(plan, "first end")[0]["settings"]]
+    face_setting = shop["settings"][_op_with_cut(plan, "bottom face")[0]["settings"]]
     em_tool = {
         "tool": "em-half",
         "dia": em,
@@ -679,48 +760,54 @@ def _front_context(
         "plunge": drill_feed,
     }
 
-    # Passes: upright the square section in X and Y; lying the width along X
-    # (from X0 at the left end, or to X0 at the right in sh-column-clamp-front-06-bar-drill) and the
-    # gripped span across Y from the fixed jaw (Y0) down.
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    upright_ys = _stations((-hs, hs), r, step_max)
     square_ys = _stations((-section, 0.0), r, step_max)
+    mating_ys = _stations((-bottom_level, 0.0), r, step_max)
+    top_ys = _stations((-mating_level, 0.0), r, step_max)
     split_ys = _stations((-height, 0.0), r, step_max)
+    pair_ys = _stations((-pair_max, 0.0), r, step_max)
     faces = {
-        "first_end": ([0.0], end_skim, run((-hs, hs)), upright_ys, (-hs, hs), section),
-        "length": (
-            length_levels,
-            upright_top,
-            run((-hs, hs)),
-            upright_ys,
-            (-hs, hs),
-            section,
-        ),
         "bottom_face": (
             [bottom_level],
             section,
-            run(lying_x),
+            run(raw_x),
             square_ys,
             (-section, 0.0),
-            width,
-        ),
-        "top_face": (
-            height_levels,
-            bottom_level,
-            run(lying_x),
-            square_ys,
-            (-section, 0.0),
-            width,
+            blank_max,
         ),
         "mating_face": (
             [mating_level],
             section,
-            run(lying_x),
+            run(raw_x),
+            mating_ys,
+            (-bottom_level, 0.0),
+            blank_max,
+        ),
+        "top_face": (
+            height_levels,
+            bottom_level,
+            run(raw_x),
+            top_ys,
+            (-mating_level, 0.0),
+            blank_max,
+        ),
+        "first_end": (
+            [0.0],
+            end_skim,
+            run(upright_x),
             split_ys,
             (-height, 0.0),
-            width,
+            mating_level,
+        ),
+        "length": (
+            length_levels,
+            upright_top,
+            run(upright_x),
+            pair_ys,
+            (-pair_max, 0.0),
+            mating_level,
         ),
         "outside_face": (
             depth_levels,
@@ -732,11 +819,11 @@ def _front_context(
         ),
     }
     frame_of = {
+        "bottom_face": "bottom",
+        "mating_face": "mating",
+        "top_face": "top",
         "first_end": "first_end",
         "length": "length",
-        "bottom_face": "bottom",
-        "top_face": "top",
-        "mating_face": "mating",
         "outside_face": "outside",
     }
     jobs = []
@@ -796,12 +883,6 @@ def _front_context(
         }
     )
 
-    # Keep-outs. Upright: the jaws grip two faces of the square from the
-    # parallels' top to the jaw top, across the jaw width. Lying: the jaws
-    # beside the gripped span from the riser's top to the jaw top; the
-    # parallels under its edges.
-    jaw_w = p["vise_jaw_width_mm"]
-
     def jaws(
         z_top: float, x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
@@ -822,22 +903,38 @@ def _front_context(
             _box("fixed-jaw parallels", span, (y[1] - t, y[1]), 0.0),
         ]
 
+    upright_base = -(blank_min - end_skim)
+    length_mid = mating_level / 2
+    length_jaw_span = (length_mid - jaw_w / 2, length_mid + jaw_w / 2)
     keep = {
-        "first_end": jaws(upright_grip - (blank_min - end_skim), (-hs, hs), (-hs, hs)),
-        "length": jaws(upright_grip, (-hs, hs), (-hs, hs)),
-        "bottom_face": jaws(lying_grip, lying_x, (-section, 0.0)),
-        "top_face": jaws(lying_grip, lying_x, (-section, 0.0)),
-        "mating_face": jaws(lying_grip, lying_x, (-height, 0.0)),
+        "bottom_face": jaws(lying_grip, raw_x, (-section, 0.0)),
+        "mating_face": _jaws_with_rod(lying_grip, raw_x, bottom_level, jaw_w, rod_dia),
+        "top_face": _jaws_with_rod(lying_grip, raw_x, mating_level, jaw_w, rod_dia),
+        "first_end": jaws(upright_grip + upright_base, upright_x, (-height, 0.0)),
+        # Setup 6: two blanks on four 5/8 in parallels; moving jaw covers full
+        # min-to-max two-blank stack band.
+        "length": [
+            _box(
+                "moving jaw",
+                length_jaw_span,
+                (-pair_max - JAW_DEPTH_MM, -pair_min),
+                upright_grip,
+            ),
+            _box(
+                "fixed jaw",
+                length_jaw_span,
+                (0.0, JAW_DEPTH_MM),
+                upright_grip,
+            ),
+        ],
         "outside_face": jaws(lying_grip, (-width, 0.0), (-height, 0.0)),
     }
-    # The work stop's rod: on the blank's left face upright, on its N end
-    # lying (the left end until the outside face, whose N end is the right).
-    upright_base = -(blank_min - end_skim)
-    keep["first_end"].append(_stop_rod(p, -hs, -1, (-hs, hs), upright_base))
-    keep["length"].append(_stop_rod(p, -hs, -1, (-hs, hs)))
+    # Work stop rod: left end in Setups 2-6, right end (N) in Setup 7.
     keep["bottom_face"].append(_stop_rod(p, 0.0, -1, (-section, 0.0)))
-    keep["top_face"].append(_stop_rod(p, 0.0, -1, (-section, 0.0)))
-    keep["mating_face"].append(_stop_rod(p, 0.0, -1, (-height, 0.0)))
+    keep["mating_face"].append(_stop_rod(p, 0.0, -1, (-bottom_level, 0.0)))
+    keep["top_face"].append(_stop_rod(p, 0.0, -1, (-mating_level, 0.0)))
+    keep["first_end"].append(_stop_rod(p, 0.0, -1, (-height, 0.0), upright_base))
+    keep["length"].append(_stop_rod(p, 0.0, -1, (-pair_max, 0.0)))
     keep["outside_face"].append(_stop_rod(p, 0.0, 1, (-height, 0.0)))
     drill_keep = keep["outside_face"] + parallels((-width, 0.0), (-height, 0.0))
 
@@ -877,11 +974,11 @@ def _front_context(
         ]
 
     single = {
-        "sh-column-clamp-01-first-end": "first_end",
-        "sh-column-clamp-02-length": "length",
-        "sh-column-clamp-03-bottom": "bottom_face",
-        "sh-column-clamp-04-height": "top_face",
-        "sh-column-clamp-front-05-mating": "mating_face",
+        "sh-column-clamp-01-bottom": "bottom_face",
+        "sh-column-clamp-02-mating": "mating_face",
+        "sh-column-clamp-03-height": "top_face",
+        "sh-column-clamp-04-first-end": "first_end",
+        "sh-column-clamp-05-length": "length",
     }
     for name, key in single.items():
         top = faces[key][1]
@@ -994,12 +1091,15 @@ def _back_geometry(features: dict[str, Any]) -> dict[str, Any]:
         )
     return {
         "width": width,
+        "width_min": f["far_side"]["width"][0],
         "height": height,
+        "height_band": f["top_face"]["height"],
         "height_max": f["top_face"]["height"][1],
         "pre_depth": pre_depth,
         "grip": grip,
         "near": near,
         "bottom": bottom,
+        "top": top,
         "bore_dia": bore["dia_ref"],
         "bore_band": bore_band,
         "holes": holes,
@@ -1030,9 +1130,25 @@ def _back_context(
         )
     bottom_level = section - bottom_skim
     mating_level = section - mating_skim
+    _agree(plan, "bottom_level_mm", bottom_level)
+    _agree(plan, "mating_level_mm", mating_level)
     if bottom_level <= height or mating_level <= pre_depth:
         raise ValueError(
             "the section leaves nothing to face to the height or the depth"
+        )
+    # Setup 6: two blanks stacked front-to-back across Y on four 5/8 in parallels.
+    pair_min = 2 * g["height_band"][0]
+    pair_max = 2 * g["height_band"][1]
+    _agree(plan, "width_pair_min_mm", pair_min)
+    _agree(plan, "width_pair_max_mm", pair_max)
+    vise_opening = shop["workholding"]["vise-pm-6"]["opening_mm"]
+    if pair_max > vise_opening:
+        raise ValueError(
+            f"two blanks across Y ({pair_max:.3f}) exceed the vise opening ({vise_opening:.3f})"
+        )
+    if g["width_min"] - (p["vise_jaw_height_mm"] - p["parallel_height_mm"]) < JAW_CLEAR_MIN_MM:
+        raise ValueError(
+            "Setup 6 on the 5/8 in parallels clears the jaw tops by less than the 1.0 mm floor"
         )
 
     em_record = _shop_tool(plan, shop, "em-half")
@@ -1051,30 +1167,30 @@ def _back_context(
             )
     step_max = p["face_stepover_max_mm"]
     face_cuts = (
+        "bottom face",
+        "mating face",
+        "height",
         "first end",
         "length",
-        "bottom face",
-        "height",
-        "mating face",
         "outside face",
         "face off",
     )
-    face_rpm, face_feed = _setting(plan, shop, "first end")
+    face_rpm, face_feed = _setting(plan, shop, "bottom face")
     for name in face_cuts:
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), em, abs_tol=1e-6):
             raise ValueError(
                 f"'{name}' cutter Ø{_cut(plan, name, 'cutter_dia_mm')}, the end mill is Ø{em}"
             )
         if _setting(plan, shop, name) != (face_rpm, face_feed):
-            raise ValueError(f"'{name}' runs at another setting than 'first end'")
+            raise ValueError(f"'{name}' runs at another setting than 'bottom face'")
         if not math.isclose(_cut(plan, name, "radial_woc_mm"), step_max, abs_tol=1e-6):
             raise ValueError(
                 f"'{name}' radial_woc_mm is not process.face_stepover_max_mm"
             )
     for name, doc in (
-        ("first end", end_skim),
         ("bottom face", bottom_skim),
         ("mating face", mating_skim),
+        ("first end", end_skim),
     ):
         if not math.isclose(_cut(plan, name, "axial_doc_mm"), doc, abs_tol=1e-6):
             raise ValueError(f"'{name}' axial_doc_mm is not its skim")
@@ -1089,10 +1205,10 @@ def _back_context(
     ):
         raise ValueError("'face off' axial_doc_mm is not process.grip_offset_mm")
     level_max = p["face_step_max_mm"]
-    length_levels = _levels(upright_top, width, level_max)
     height_levels = _levels(bottom_level, height, level_max)
+    length_levels = _levels(upright_top, width, level_max)
     depth_levels = _levels(mating_level, pre_depth, level_max)
-    for name in ("length", "height", "outside face"):
+    for name in ("height", "length", "outside face"):
         if not math.isclose(_cut(plan, name, "axial_doc_mm"), level_max, abs_tol=1e-6):
             raise ValueError(f"'{name}' axial_doc_mm is not process.face_step_max_mm")
 
@@ -1119,36 +1235,46 @@ def _back_context(
     tip = -(p["drill_past_mm"] + _point(d29))
     _agree(plan, "drill_tip_height_mm", tip)
 
-    # Vise: upright on the single 5/8 in pair, lying on the 1-1/2 in risers.
+    # Vise: upright on the single 5/8 in pair (Setup 5), directly on the bed
+    # (Setup 6), lying on the 1-1/2 in risers (Setups 2-4, 7-8, 10).
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
+    rod_dia = p["vise_rod_dia_mm"]
+    if not 0 < rod_dia < lying_grip:
+        raise ValueError(
+            f"vise rod Ø{rod_dia:.3f} does not sit inside the {lying_grip:.3f} lying grip"
+        )
+    jaw_w = p["vise_jaw_width_mm"]
+    _agree(plan, "vise_lying_raw_inset_mm", -(jaw_w - blank_max) / 2)
+    _agree(plan, "vise_lying_inset_mm", -(jaw_w - width) / 2)
+    _agree(plan, "vise_upright_inset_mm", -(jaw_w - mating_level) / 2)
     # The setup pictures draw a face pass from the plan's restatement.
     _agree(plan, "face_overhang_mm", FACE_OVERHANG_MM)
     t = p["parallel_thickness_mm"]
     # The tap stack's ceiling (the tap guide's reach out of its collet plus
     # the tap's in its wrench): spindle-to-table maximum less the tool-change
     # clearance, the vise bed, the parallels, the setup's tallest stock (the
-    # section, as the capacity check takes it) and the collet's gauge,
-    # rounded down to .01 in.
+    # mating-face thickness, as the capacity check takes it) and the collet's
+    # gauge, rounded down to .01 in.
     machine = shop["machines"]["pm-30mv"]
-    stack = (
+    tap_stack = (
         machine["spindle_to_table_mm"][1]
         - shop["limits"]["tool_change_clearance_mm"]
         - p["vise_bed_height_mm"]
         - p["riser_height_mm"]
-        - section
+        - mating_level
         - p["r8_collet_gauge_mm"]
     )
-    stack_max = math.floor(stack / 0.254 + 1e-9) * 0.254
-    _agree(plan, "tap_stack_max_mm", stack_max)
+    tap_stack_max = math.floor(tap_stack / 0.254 + 1e-9) * 0.254
+    _agree(plan, "tap_stack_max_mm", tap_stack_max)
     # The tap's own reach in its wrench: the stack less the guide's length,
     # rounded down to .01 in.
     _agree(
         plan,
         "tap_wrench_reach_max_mm",
-        math.floor((stack_max - TAP_GUIDE_OAL_MM) / 0.254 + 1e-9) * 0.254,
+        math.floor((tap_stack_max - TAP_GUIDE_OAL_MM) / 0.254 + 1e-9) * 0.254,
     )
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
@@ -1157,30 +1283,35 @@ def _back_context(
     # Frames (model point p -> axes · (p - origin)). The split line (the
     # mating face before its facing) is model X0 and the back face −X. Raw
     # faces: the mating face's skim beyond X0, the back face the rest of the
-    # section beyond it; the bottom face's skim below it, the top the rest.
+    # section beyond it; the bottom face's skim below it, the top the rest;
+    # raw_far is the fixed sawn end (end_skim past far) that sits at X0 in
+    # Setups 2-4, at Z = +end_skim in Setup 5 and (after skimming) at Z0 on
+    # the vise bed in Setup 6.
     raw_mating = mating_skim
     raw_outside = raw_mating - section
     raw_bottom = g["bottom"] - bottom_skim
     raw_top = raw_bottom + section
-    centre_x = (raw_mating + raw_outside) / 2
-    centre_y = (raw_bottom + raw_top) / 2
     near = g["near"]
     far = near - width
+    raw_far = far - end_skim
     frames = {
-        "first_end": _frame([centre_x, centre_y, far], [0, -1, 0], [0, 0, -1]),
-        "length": _frame([centre_x, centre_y, far], [0, 1, 0], [0, 0, 1]),
-        # Bottom up, the raw mating face against the fixed jaw.
-        "bottom": _frame([raw_mating, raw_top, near], [1, 0, 0], [0, -1, 0]),
-        "top": _frame([raw_outside, g["bottom"], near], [-1, 0, 0], [0, 1, 0]),
-        # Mating face up, B against the fixed jaw: the near side is the
-        # RIGHT end, the part to -X.
-        "mating": _frame([raw_outside, g["bottom"], near], [0, -1, 0], [1, 0, 0]),
+        # Bottom up, raw outside against fixed jaw: raw_far at X0.
+        "bottom": _frame([raw_outside, raw_top, raw_far], [-1, 0, 0], [0, -1, 0]),
+        # Mating up, machined B against fixed jaw (vise rod on raw top): raw_far at X0.
+        "mating": _frame([raw_outside, g["bottom"], raw_far], [0, -1, 0], [1, 0, 0]),
+        # Top up, B down on parallels, machined M against fixed jaw (vise rod on raw outside).
+        "top": _frame([0.0, g["bottom"], raw_far], [1, 0, 0], [0, 1, 0]),
+        # First end (far) up, machined Top against fixed jaw, machined M at X0 (LEFT).
+        "first_end": _frame([0.0, g["top"], far], [0, 1, 0], [0, 0, -1]),
+        # Other end (near) up, far down on vise bed, machined B against fixed jaw, M at X0.
+        "length": _frame([0.0, g["bottom"], far], [0, -1, 0], [0, 0, 1]),
         # Outside face up, B against the fixed jaw: the near side N is the LEFT end.
         "outside": _frame([0.0, g["bottom"], near], [0, -1, 0], [-1, 0, 0]),
         # The bolted pair: the back toward the fixed jaw, the N ends at X0.
         "pair": _frame([0.0, g["bottom"], near], [-1, 0, 0], [0, 1, 0]),
-        # The back alone, mating face up: Z0 that face as it stands.
-        "face_off": _frame([0.0, g["bottom"], near], [0, -1, 0], [1, 0, 0]),
+        # The back alone, mating face up, B against fixed jaw: far end at X0 (LEFT,
+        # against the work stop left there from Setup 8), N at +width, Z0 mating face.
+        "face_off": _frame([0.0, g["bottom"], far], [0, -1, 0], [1, 0, 0]),
     }
 
     def x_range(key: str) -> tuple[float, float]:
@@ -1189,13 +1320,22 @@ def _back_context(
             raise ValueError(f"{key}: no end of the part is at X0")
         return (ends[0], ends[1])
 
-    hs = section / 2
-    xr = {
-        key: x_range(key)
-        for key in ("bottom", "top", "mating", "outside", "pair", "face_off")
-    }
+    for key in ("bottom", "mating", "top"):
+        x0 = _to(frames[key], [0.0, 0.0, raw_far])[0]
+        if not math.isclose(x0, 0.0, abs_tol=1e-6):
+            raise ValueError(f"{key}: the left sawn end is not at X0")
+    for key in ("first_end", "length"):
+        x0 = _to(frames[key], [0.0, 0.0, far])[0]
+        if not math.isclose(x0, 0.0, abs_tol=1e-6):
+            raise ValueError(f"{key}: the mating face M is not at X0")
+
+    xr = {key: x_range(key) for key in ("outside", "pair", "face_off")}
     if xr["outside"] != (0.0, width) or xr["pair"] != (0.0, width):
-        raise ValueError("sh-column-clamp-back-08-back-drill and the pair: N is not the left end")
+        raise ValueError(
+            "sh-column-clamp-back-07-back-drill and the pair: N is not the left end"
+        )
+    if xr["face_off"] != (0.0, width):
+        raise ValueError("sh-column-clamp-back-12-face-off: far end is not the left end")
     # The front's depth (its band, as the pair is assembled from any front)
     # and this back's pre-face depth band (the depth band plus the grip
     # offset nominal, as the plan sizes it): the stock takes the nominals,
@@ -1207,12 +1347,14 @@ def _back_context(
         d + g["grip"] for d in features["features"]["back_face"]["depth"]
     )
     height_max = g["height_max"]
+    raw_x = (0.0, blank_max)
+    upright_x = (0.0, mating_level)
     stocks = {
-        "first_end": ((-hs, hs), (-hs, hs), (-upright_top, end_skim)),
-        "length": ((-hs, hs), (-hs, hs), (0.0, upright_top)),
-        "bottom": (xr["bottom"], (-section, 0.0), (0.0, section)),
-        "top": (xr["top"], (-section, 0.0), (0.0, bottom_level)),
-        "mating": (xr["mating"], (-height, 0.0), (0.0, section)),
+        "bottom": (raw_x, (-section, 0.0), (0.0, section)),
+        "mating": (raw_x, (-bottom_level, 0.0), (0.0, section)),
+        "top": (raw_x, (-mating_level, 0.0), (0.0, bottom_level)),
+        "first_end": (upright_x, (-height, 0.0), (-upright_top, end_skim)),
+        "length": (upright_x, (-pair_max, 0.0), (0.0, upright_top)),
         "outside": (xr["outside"], (-height, 0.0), (0.0, mating_level)),
         "pair": (xr["pair"], (-front_depth, pre_depth), (0.0, height_max)),
         "face_off": (xr["face_off"], (-height, 0.0), (-pre_depth, 0.0)),
@@ -1222,7 +1364,9 @@ def _back_context(
         x, y, _z = _to(frames["outside"], hole["at"])
         holes.append([_r(x), _r(y)])
     if not all(0 < x < width and -height < y < 0 for x, y in holes):
-        raise ValueError(f"ear holes {holes} are not on the part in the sh-column-clamp-back-08-back-drill frame")
+        raise ValueError(
+            f"ear holes {holes} are not on the part in the sh-column-clamp-back-07-back-drill frame"
+        )
     for _x, y in holes:
         if not (-height + t < y - d29 / 2 and y + d29 / 2 < -t):
             raise ValueError(f"the ear hole at Y {y} reaches a parallel ({t} thick)")
@@ -1324,7 +1468,9 @@ def _back_context(
         "tool": "em-half",
         "dia": em,
         "shape": "endmill",
-        "flutes": shop["settings"][_op_with_cut(plan, "first end")[0]["settings"]]["flutes"],
+        "flutes": shop["settings"][_op_with_cut(plan, "bottom face")[0]["settings"]][
+            "flutes"
+        ],
         "rpm": face_rpm,
         "feed": face_feed,
         "plunge": face_feed,
@@ -1352,55 +1498,57 @@ def _back_context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    upright_ys = _stations((-hs, hs), r, step_max)
     square_ys = _stations((-section, 0.0), r, step_max)
+    mating_ys = _stations((-bottom_level, 0.0), r, step_max)
+    top_ys = _stations((-mating_level, 0.0), r, step_max)
     split_ys = _stations((-height, 0.0), r, step_max)
+    pair_ys = _stations((-pair_max, 0.0), r, step_max)
     grip = g["grip"]
     faces = {
+        "bottom_face": (
+            [bottom_level],
+            section,
+            run(raw_x),
+            square_ys,
+            (-section, 0.0),
+            blank_max,
+            "bottom",
+        ),
+        "mating_face": (
+            [mating_level],
+            section,
+            run(raw_x),
+            mating_ys,
+            (-bottom_level, 0.0),
+            blank_max,
+            "mating",
+        ),
+        "top_face": (
+            height_levels,
+            bottom_level,
+            run(raw_x),
+            top_ys,
+            (-mating_level, 0.0),
+            blank_max,
+            "top",
+        ),
         "first_end": (
             [0.0],
             end_skim,
-            run((-hs, hs)),
-            upright_ys,
-            (-hs, hs),
-            section,
+            run(upright_x),
+            split_ys,
+            (-height, 0.0),
+            mating_level,
             "first_end",
         ),
         "length": (
             length_levels,
             upright_top,
-            run((-hs, hs)),
-            upright_ys,
-            (-hs, hs),
-            section,
+            run(upright_x),
+            pair_ys,
+            (-pair_max, 0.0),
+            mating_level,
             "length",
-        ),
-        "bottom_face": (
-            [bottom_level],
-            section,
-            run(xr["bottom"]),
-            square_ys,
-            (-section, 0.0),
-            width,
-            "bottom",
-        ),
-        "top_face": (
-            height_levels,
-            bottom_level,
-            run(xr["top"]),
-            square_ys,
-            (-section, 0.0),
-            width,
-            "top",
-        ),
-        "mating_face": (
-            [mating_level],
-            section,
-            run(xr["mating"]),
-            split_ys,
-            (-height, 0.0),
-            width,
-            "mating",
         ),
         "outside_face": (
             depth_levels,
@@ -1562,8 +1710,6 @@ def _back_context(
         }
 
     # Keep-outs.
-    jaw_w = p["vise_jaw_width_mm"]
-
     def jaws(
         z_top: float, x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
@@ -1584,32 +1730,41 @@ def _back_context(
             _box("fixed-jaw parallels", span, (y[1] - t, y[1]), 0.0),
         ]
 
+    upright_base = -(blank_min - end_skim)
+    length_mid = mating_level / 2
+    length_jaw_span = (length_mid - jaw_w / 2, length_mid + jaw_w / 2)
     keep = {
-        "first_end": jaws(upright_grip - (blank_min - end_skim), (-hs, hs), (-hs, hs)),
-        "length": jaws(upright_grip, (-hs, hs), (-hs, hs)),
-        "bottom_face": jaws(lying_grip, xr["bottom"], (-section, 0.0)),
-        "top_face": jaws(lying_grip, xr["top"], (-section, 0.0)),
-        "mating_face": jaws(lying_grip, xr["mating"], (-height, 0.0)),
+        "bottom_face": jaws(lying_grip, raw_x, (-section, 0.0)),
+        "mating_face": _jaws_with_rod(lying_grip, raw_x, bottom_level, jaw_w, rod_dia),
+        "top_face": _jaws_with_rod(lying_grip, raw_x, mating_level, jaw_w, rod_dia),
+        "first_end": jaws(upright_grip + upright_base, upright_x, (-height, 0.0)),
+        "length": [
+            _box(
+                "moving jaw",
+                length_jaw_span,
+                (-pair_max - JAW_DEPTH_MM, -pair_min),
+                upright_grip,
+            ),
+            _box(
+                "fixed jaw",
+                length_jaw_span,
+                (0.0, JAW_DEPTH_MM),
+                upright_grip,
+            ),
+        ],
         "outside_face": jaws(lying_grip, xr["outside"], (-height, 0.0)),
         "face_off": jaws(lying_grip - pre_depth, xr["face_off"], (-height, 0.0)),
     }
-    # The work stop's rod: on the blank's left face upright, on its N end
-    # lying (the left end for the bottom, the top and the outside face, the
-    # right end for the mating face and its face-off). In the face-off the
-    # parallels' top is the pre-face depth below Z0: the shallowest back brings
-    # the rod nearest the cut.
-    if xr["bottom"] != (0.0, width) or xr["top"] != (0.0, width):
-        raise ValueError("sh-column-clamp-03-bottom and sh-column-clamp-04-height: N is not the left end")
-    if xr["mating"] != (-width, 0.0) or xr["face_off"] != (-width, 0.0):
-        raise ValueError("sh-column-clamp-back-07-mating and sh-column-clamp-back-13-face-off: N is not the right end")
-    upright_base = -(blank_min - end_skim)
-    keep["first_end"].append(_stop_rod(p, -hs, -1, (-hs, hs), upright_base))
-    keep["length"].append(_stop_rod(p, -hs, -1, (-hs, hs)))
+    # Work stop rod: left end in Setups 2-6, 8 and 10 (in face-off the
+    # parallels' top is pre-face depth below Z0; the shallowest back brings
+    # the rod nearest the cut); none in Setup 9.
     keep["bottom_face"].append(_stop_rod(p, 0.0, -1, (-section, 0.0)))
-    keep["top_face"].append(_stop_rod(p, 0.0, -1, (-section, 0.0)))
-    keep["mating_face"].append(_stop_rod(p, 0.0, 1, (-height, 0.0)))
+    keep["mating_face"].append(_stop_rod(p, 0.0, -1, (-bottom_level, 0.0)))
+    keep["top_face"].append(_stop_rod(p, 0.0, -1, (-mating_level, 0.0)))
+    keep["first_end"].append(_stop_rod(p, 0.0, -1, (-height, 0.0), upright_base))
+    keep["length"].append(_stop_rod(p, 0.0, -1, (-pair_max, 0.0)))
     keep["outside_face"].append(_stop_rod(p, 0.0, -1, (-height, 0.0)))
-    keep["face_off"].append(_stop_rod(p, 0.0, 1, (-height, 0.0), -pre_min))
+    keep["face_off"].append(_stop_rod(p, 0.0, -1, (-height, 0.0), -pre_min))
     drill_keep = keep["outside_face"] + parallels(xr["outside"], (-height, 0.0))
     # The bolted pair's N ends stand pair_jaw_inset_mm in from the jaws' left
     # end, the pair right of the jaws' centre: the back's parallel, stopped
@@ -1693,12 +1848,12 @@ def _back_context(
         ]
 
     single = {
-        "sh-column-clamp-01-first-end": "first_end",
-        "sh-column-clamp-02-length": "length",
-        "sh-column-clamp-03-bottom": "bottom_face",
-        "sh-column-clamp-04-height": "top_face",
-        "sh-column-clamp-back-07-mating": "mating_face",
-        "sh-column-clamp-back-13-face-off": "face_off",
+        "sh-column-clamp-01-bottom": "bottom_face",
+        "sh-column-clamp-02-mating": "mating_face",
+        "sh-column-clamp-03-height": "top_face",
+        "sh-column-clamp-04-first-end": "first_end",
+        "sh-column-clamp-05-length": "length",
+        "sh-column-clamp-back-12-face-off": "face_off",
     }
     for name, key in single.items():
         top = faces[key][1]
@@ -1712,7 +1867,7 @@ def _back_context(
             [name, "pauses", {"z_top": top, "count": 0}],
             *[[name, check, kwargs] for check, kwargs in face_checks(key)],
         ]
-    name = "sh-column-clamp-back-08-back-drill"
+    name = "sh-column-clamp-back-07-back-drill"
     expect += [
         [
             name,
@@ -1735,7 +1890,10 @@ def _back_context(
         )
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
-    for name, key in (("sh-column-clamp-back-09-tap-1", "tap_1"), ("sh-column-clamp-back-10-tap-2", "tap_2")):
+    for name, key in (
+        ("sh-column-clamp-back-08-tap-1", "tap_1"),
+        ("sh-column-clamp-back-09-tap-2", "tap_2"),
+    ):
         expect += [
             [
                 name,
@@ -1749,7 +1907,10 @@ def _back_context(
             [name, "air_feed", {"z_top": pre_depth}],
         ]
     window = [[bore_x - big - 1.0, bore_x + big + 1.0], [-big - 1.0, big + 1.0]]
-    for name, radius in (("sh-column-clamp-11-pair-bore", r_finish), ("sh-column-clamp-12-bore-open", r_open)):
+    for name, radius in (
+        ("sh-column-clamp-10-pair-bore", r_finish),
+        ("sh-column-clamp-11-bore-open", r_open),
+    ):
         expect += [
             [
                 name,
@@ -1955,26 +2116,40 @@ AS_MACHINED_MODE = "report"
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
-    """What the as-machined report needs: each half's sawn blank (sh-column-clamp-01-first-end's
-    stock box, the raw top at +skim, the sawn length below it at the plan's
+    """What the as-machined report needs: each half's sawn blank (sh-column-clamp-01-bottom's
+    stock box, the fixed sawn end at X0, the sawn length along +X at the plan's
     band and its middle) and its route. A half runs the shared CC programs
-    in its own frames, then its own; the bolted pair (sh-column-clamp-11-pair-bore) is posted in the
+    in its own frames, then its own; the bolted pair (sh-column-clamp-10-pair-bore) is posted in the
     back's ``pair`` frame, where the front sits at its own model coordinates
     (mating face on model X0, N ends and B faces flush, the bore on both
-    axes), which both exports must show. sh-column-clamp-12-bore-open runs only when the gauge reads
+    axes), which both exports must show. sh-column-clamp-11-bore-open runs only when the gauge reads
     the bore small, so the route leaves it out."""
     halves = {
         "front": _front_context(
-            inputs.features["front"], inputs.plan["front"], inputs.shop, inputs.steps["front"]
+            inputs.features["front"],
+            inputs.plan["front"],
+            inputs.shop,
+            inputs.steps["front"],
         ),
         "back": _back_context(
-            inputs.features["back"], inputs.plan["back"], inputs.shop, inputs.steps["back"]
+            inputs.features["back"],
+            inputs.plan["back"],
+            inputs.shop,
+            inputs.steps["back"],
         ),
     }
     front, back = (inputs.features[h]["features"] for h in ("front", "back"))
     same = (
-        math.isclose(front["near_side"]["plane"]["value"], back["near_side"]["plane"]["value"], abs_tol=1e-6)
-        and math.isclose(front["bottom_face"]["plane"]["value"], back["bottom_face"]["plane"]["value"], abs_tol=1e-6)
+        math.isclose(
+            front["near_side"]["plane"]["value"],
+            back["near_side"]["plane"]["value"],
+            abs_tol=1e-6,
+        )
+        and math.isclose(
+            front["bottom_face"]["plane"]["value"],
+            back["bottom_face"]["plane"]["value"],
+            abs_tol=1e-6,
+        )
         and front["mating_face"]["plane"]["value"] == 0.0
         and front["bore"]["at"] == back["bore"]["at"]
     )
@@ -1991,27 +2166,41 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
         frame_of = {op[0]: job["frame"] for job in own["jobs"] for op in job["ops"]}
         route = []
         for name, keys in PROGRAMS:
-            if name == "sh-column-clamp-12-bore-open":
+            if name == "sh-column-clamp-11-bore-open":
                 continue
-            flat = [key for item in keys for key in ((item,) if isinstance(item, str) else item)]
+            flat = [
+                key
+                for item in keys
+                for key in ((item,) if isinstance(item, str) else item)
+            ]
             if name in SHARED:
                 route.append([name, f"{half}.{frame_of[SHARED[name]]}"])
-            elif name == "sh-column-clamp-11-pair-bore":
+            elif name == "sh-column-clamp-10-pair-bore":
                 route.append([name, "back.pair"])
             elif all(key.startswith(f"{half}.") for key in flat):
-                found = {frame_of[key.partition(".")[2]] for key in flat if key.partition(".")[2] in frame_of}
+                found = {
+                    frame_of[key.partition(".")[2]]
+                    for key in flat
+                    if key.partition(".")[2] in frame_of
+                }
                 route.append([name, f"{half}.{found.pop()}" if found else None])
-        stock = next(job["stock"] for job in own["jobs"] if job["ops"][0][0] == "first_end")
+        stock = next(
+            job["stock"] for job in own["jobs"] if job["ops"][0][0] == "bottom_face"
+        )
         parts[half] = {
             "blank": {
-                "frame": f"{half}.first_end",
-                "box": [stock[0], stock[1], [stock[2][1] - lengths["nominal"], stock[2][1]]],
-                "length": {"axis": "z", "keep": "max", "mm": lengths},
+                "frame": f"{half}.bottom",
+                "box": [[0.0, lengths["nominal"]], stock[1], stock[2]],
+                "length": {"axis": "x", "keep": "min", "mm": lengths},
             },
             "route": route,
         }
     return {
         "parts": parts,
-        "frames": {f"{h}.{key}": f for h, own in halves.items() for key, f in own["frames"].items()},
-        "skip": {"sh-column-clamp-12-bore-open": "runs only when the gauge reads the bore small"},
+        "frames": {
+            f"{h}.{key}": f for h, own in halves.items() for key, f in own["frames"].items()
+        },
+        "skip": {
+            "sh-column-clamp-11-bore-open": "runs only when the gauge reads the bore small"
+        },
     }

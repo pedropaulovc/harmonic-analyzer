@@ -1,3 +1,48 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- The back's grip offset faced off its mating face. Shell: prechips.clamp_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="clamp-half" data-step="half" data-up="mating" data-work="face-off" data-stop="rod"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
+  <!-- Setup 10 (sh-column-clamp-back-12-face-off). Back alone on 1-1/2 in parallels, outside face down, B on fixed jaw, half bore open upward; work stop stays on LEFT against far end (N at right). -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="18" y="22">Setup 10 (sh-column-clamp-back-12-face-off): face .020 grip offset off back mating face</text>
+  <text class="title" x="30" y="48">Across the jaws (4 px/mm)</text>
+  <text class="title" x="470" y="48">From above (3 px/mm)</text>
+  <rect class="fixture-vise" x="143.0" y="395.0" width="180.0" height="16.0"/>
+  <rect class="clamp" x="159.0" y="215.2" width="42.0" height="179.8"/>
+  <rect class="clamp" x="265.0" y="215.2" width="42.0" height="179.8"/>
+  <text class="label-on-clamp" x="180.0" y="383.0" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="286.0" y="383.0" text-anchor="middle">fixed</text>
+  <rect class="fixture-support" x="201.0" y="242.6" width="12.7" height="152.4"/>
+  <rect class="fixture-support" x="252.3" y="242.6" width="12.7" height="152.4"/>
+  <rect class="part-kept" x="201.0" y="182.7" width="64.0" height="59.9"/>
+  <rect class="part-removed" x="201.0" y="180.6" width="64.0" height="2.0"/>
+  <line class="active-face" x1="201.0" y1="182.7" x2="265.0" y2="182.7"/>
+  <rect class="holes" x="201.0" y="180.6" width="64.0" height="51.2" fill-opacity="0.25"/>
+  <path class="cutter" d="M261.6 176.6L261.6 92.0L255.2 95.0L248.9 92.0L242.5 95.0L236.2 92.0L229.8 95.0L223.5 92.0L217.1 95.0L210.8 92.0L210.8 176.6A25.4 6.1 0 0 0 261.6 176.6Z"/>
+  <line class="datum" x1="265.0" y1="154.6" x2="265.0" y2="184.6"/>
+  <text class="datum-label" x="270.0" y="166.6">Y0 (B)</text>
+  <line class="datum" x1="311.0" y1="180.6" x2="329.0" y2="180.6"/>
+  <text class="datum-label" x="333.0" y="184.6">Z0 (mating)</text>
+  <text class="label-halo" x="28" y="76">face .020 off mating face across half bore</text>
+  <text class="label" x="317.0" y="296.6">outside down</text>
+  <line class="leader" x1="313.0" y1="292.6" x2="233.0" y2="242.6"/>
+  <circle class="leader-dot" cx="233.0" cy="242.6" r="2.2"/>
+  <text class="label" x="28" y="150">two 1-1/2 in parallels</text>
+  <line class="leader" x1="158" y1="154" x2="207.3" y2="270.6"/>
+  <circle class="leader-dot" cx="207.3" cy="270.6" r="2.2"/>
+  <text class="label" x="28" y="428">Work stop rod not shown in side view.</text>
+  <rect class="clamp" x="466.0" y="122.0" width="192.0" height="26.0"/>
+  <rect class="clamp" x="466.0" y="196.0" width="192.0" height="26.0"/>
+  <rect class="part-kept" x="490.0" y="148.0" width="144.0" height="48.0"/>
+  <rect class="holes" x="523.6" y="148.0" width="76.8" height="48.0"/>
+  <rect class="stop-rod" x="436.0" y="157.7" width="54.0" height="28.6"/>
+  <circle class="cutter" cx="559.1" cy="169.6" r="19.0"/>
+  <line class="arrow" x1="567.1" y1="169.6" x2="597.1" y2="169.6"/>
+  <line class="datum" x1="478.0" y1="148.0" x2="502.0" y2="148.0"/>
+  <line class="datum" x1="490.0" y1="136.0" x2="490.0" y2="160.0"/>
+  <text class="datum-label" x="490.0" y="114.0" text-anchor="middle">X0 (far) Y0</text>
+  <text class="label-on-clamp" x="562.0" y="140.0" text-anchor="middle">fixed jaw (B)</text>
+  <text class="label-on-clamp" x="562.0" y="213.0" text-anchor="middle">moving jaw</text>
+  <text class="label-halo" x="640.0" y="176.0">N</text>
+  <text class="label" x="450" y="294">work stop rod on LEFT</text>
+  <line class="leader" x1="468" y1="280" x2="460.0" y2="188.3"/>
+  <circle class="leader-dot" cx="460.0" cy="188.3" r="2.2"/>
+  <text class="label" x="450" y="346">Jaws cut short.</text>
+</svg>

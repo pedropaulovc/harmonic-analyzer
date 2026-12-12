@@ -8,10 +8,10 @@ or a recipe of its own. The recipe writes every path itself; its ``context``
 runs here on both drawings' requirement manifests (the features the
 ``clamp_half`` adapter binds) with no FreeCAD and no SolidWorks, and refuses
 any plan number that disagrees with a model, the shop or the holding, and
-any difference between the two halves' shared CC programs. The posted programs are stood in for by the recipe's
-own section lines under the grbl post's tool-change block, so every check
-the recipe declares runs on them, and seeded faults show each check catches
-what it guards.
+any difference between the two halves' shared CC programs. The posted programs
+are stood in for by the recipe's own section lines under the grbl post's
+tool-change block, so every check the recipe declares runs on them, and seeded
+faults show each check catches what it guards.
 """
 
 from __future__ import annotations
@@ -98,7 +98,10 @@ def _post(ctx: dict, out: Path) -> None:
             ]
         if not any(key in ctx["manual"] for key in keys):
             text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.prepare_for_sender(text))) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text(
+            "\n".join(map(_gcode.to_inches, _gcode.prepare_for_sender(text))) + "\n",
+            encoding="utf-8",
+        )
 
 
 def _findings(ctx: dict, out: Path) -> list:
@@ -147,7 +150,7 @@ def test_one_tool_number_means_one_tool_in_every_file(context) -> None:
         if check == "tool_changes"
     }
     assert called["sh-column-clamp-front-06-bar-drill"] == [1, 2, 3]
-    assert called["sh-column-clamp-back-08-back-drill"] == [1, 2, 4]
+    assert called["sh-column-clamp-back-07-back-drill"] == [1, 2, 4]
     for stop in context["manual"].values():
         assert stop["tool"] == 5
         assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"
@@ -173,7 +176,7 @@ def test_both_halves_holes_come_from_one_zero_at_the_near_side(context) -> None:
 
 
 def test_the_shared_programs_are_posted_once_and_cut_every_blank_alike(context) -> None:
-    assert PROGRAMS[:4] == tuple(RECIPE.SHARED)
+    assert PROGRAMS[:5] == tuple(RECIPE.SHARED)
     keys = [op[0] for job in context["jobs"] for op in job["ops"]]
     assert len(keys) == len(set(keys))
     assert [key for key in keys if "." not in key] == list(RECIPE.SHARED.values())
@@ -182,8 +185,73 @@ def test_the_shared_programs_are_posted_once_and_cut_every_blank_alike(context) 
     plan = copy.deepcopy(PLAN)
     back = next(part for part in plan["parts"] if part["id"] == "back")
     back["parameters"]["bottom_skim_mm"] = PLAN["parameters"]["bottom_skim_mm"] + 0.1
+    back["parameters"]["bottom_level_mm"] = PLAN["parameters"]["bottom_level_mm"] - 0.1
     with pytest.raises(ValueError, match="derive different programs"):
         _context(plan)
+
+
+def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) -> None:
+    # True 6-sided squaring: Setup 2 skims B (flat on raw bar), Setup 3 puts
+    # machined B on fixed jaw + vise rod on raw opposite face to cut M square
+    # to B, Setup 4 puts B down and machined M on fixed jaw + vise rod on raw
+    # outside face to cut Top parallel to B and square to M; Setups 5-10 then
+    # grip machined parallel faces flat.
+    by_title = {setup["title"]: setup for setup in PLAN["setups"]}
+    for title in ("Mating face skim", "Top face to the height"):
+        hold = by_title[title]["vise_hold"]
+        assert hold["fixed_jaw_face"] == "machined", title
+        assert hold["moving_jaw_face"] == "as_bought", title
+        assert hold["moving_jaw_contact"] == "rod", title
+    # Both rod setups carry a vise rod keep-out box in cam.py.
+    for program in ("sh-column-clamp-02-mating", "sh-column-clamp-03-height"):
+        boxes = [
+            box["name"]
+            for p, check, kwargs in context["expect"]
+            if p == program and check == "keep_out"
+            for box in kwargs["boxes"]
+        ]
+        assert "vise rod" in boxes, program
+    # Setup 5 (sawn end down) does not claim "both parallels pinned" and squares
+    # machined M against the 1-2-3 block before tightening.
+    first_end = by_title["First end"]
+    assert "both parallels pinned" not in first_end["holding"]
+    assert "1-2-3 block" in first_end["operations"][0]["instruction"]
+    # Setup 6 gangs two blanks per clamping on four 5/8 in parallels bridging
+    # both ground bed slideways (Z0 probed on fixed-jaw parallel before loading).
+    length = by_title["Other end to the width: two blanks per clamping"]
+    assert length["vise_hold"]["parallel_height_mm"] == "{{process.parallel_height_mm}}"
+    assert "Before the first pair goes in" in length["operations"][0]["instruction"]
+    # Setup 7 & Setup 8 scribe N on a per-blank op (not only Op 1's first-blank probe).
+    fronts = by_title["Fronts: outside face to the depth; drill both ear holes"]
+    assert "scribe N" not in fronts["operations"][0]["instruction"].lower()
+    assert any(
+        "scribe N" in op["instruction"] for op in fronts["operations"][1:]
+    )
+    backs = by_title["Backs: outside face to the pre-face depth; drill and tap both ears"]
+    assert "scribe N" not in backs["operations"][0]["instruction"].lower()
+    assert any(
+        "scribe N" in op["instruction"] for op in backs["operations"][1:]
+    )
+    # Setup 10 Z0 probe stays clear of the worst-case far #8-32 tapped exit,
+    # fixed jaw, far end, and half-bore.
+    face_off = by_title["Backs: face the grip offset off the mating face"]
+    m = re.search(r"G0 X([.\d]+) Y(-?[.\d]+)", face_off["operations"][0]["instruction_detailed"])
+    assert m, "Setup 10 Z0 probe G0 coordinate missing"
+    px_in, py_in = float(m.group(1)), float(m.group(2))
+    probe_r_in = 0.0571
+    tap_major_r_in = 0.164 / 2
+    # Clear of far end (X=0) and fixed jaw (Y=0)
+    assert px_in - probe_r_in > 0.02
+    assert -py_in - probe_r_in > 0.04
+    # Clear of worst-case far tapped hole (width_min 1.880 - ear_far_max 1.638 - wander .0031 = .2389;
+    # ear_y_min .311 - wander .0031 = .3079)
+    hole_dist = ((px_in - 0.2389) ** 2 + (py_in - (-0.3079)) ** 2) ** 0.5
+    assert hole_dist > probe_r_in + tap_major_r_in + 0.02
+    # Every hand-authored diagram with a work stop uses class="stop-rod".
+    diag_dir = _process_plans.plan_path(STEM).parent / "diagrams"
+    for svg_name in ("bottom.svg", "mating.svg", "height.svg", "first-end.svg", "length.svg", "face-off.svg"):
+        svg_text = (diag_dir / svg_name).read_text(encoding="utf-8")
+        assert 'class="stop-rod"' in svg_text, svg_name
 
 
 def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
@@ -217,10 +285,13 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
     assert not [text for text in printed(PLAN) if "drawn back" in text]
     mill = [setup for setup in PLAN["setups"] if setup.get("programs")]
     assert len(mill) == 9
-    first_blank = "Before the first blank goes in"
-    setup_3 = next(s for s in mill if s["title"] == "Other end to the width")
+    no_stop = {
+        "Seat check, then the pair bore: each back bolted to its front",
+    }
+    first_pair = "Before the first pair goes in"
+    setup_6 = next(s for s in mill if s["title"] == "Other end to the width: two blanks per clamping")
     for key in ("instruction", "instruction_detailed"):
-        assert first_blank in setup_3["operations"][0][key], key
+        assert first_pair in setup_6["operations"][0][key], key
     for setup in mill:
         operations = setup["operations"]
         stops = [
@@ -228,9 +299,9 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
             for index, operation in enumerate(operations)
             if operation.get("tool") == "work-stop"
         ]
-        if setup["title"].startswith("Seat check, then the pair bore"):
-            assert not stops
-            assert "No work stop here." in setup["datum"]
+        if setup["title"] in no_stop:
+            assert not stops, setup["title"]
+            assert "No work stop here." in setup["datum"], setup["title"]
             continue
         (stop,) = stops
         # Every zero of the setup is taken before the stop goes in.
@@ -268,16 +339,18 @@ def test_a_depth_remedy_puts_z0_back_only_after_the_file_has_drilled() -> None:
     assert len(remedies) == 2
     for text in remedies:
         again = text.index("let it drill the holes")
-        assert again < text.index("After the file ends: `G10 L20 P1 Z<the DRO Z − the written excess>`")
-    # Both of Setup 3's texts put Z0 back after an oversize re-cut.
+        assert again < text.index(
+            "After the file ends: `G10 L20 P1 Z<the DRO Z − the written excess>`"
+        )
+    # Both of Setup 6's texts put Z0 back after an oversize re-cut for the next pair.
     (width,) = [
         operation
         for setup in PLAN["setups"]
         for operation in setup["operations"]
-        if "run sh-column-clamp-02-length again" in operation["instruction"]
+        if "run sh-column-clamp-05-length again" in operation["instruction"]
     ]
-    assert "put `G54` Z back for the next blank" in width["instruction"]
-    assert "Z0 goes back for the next blank" in width["instruction_detailed"]
+    assert "put `G54` Z back for the next pair" in width["instruction"]
+    assert "Z0 goes back for the next pair" in width["instruction_detailed"]
 
 
 def test_a_peck_that_is_not_a_positive_step_is_refused() -> None:
@@ -318,12 +391,18 @@ def test_the_sheet_names_exactly_the_recipes_programs() -> None:
     listed = [name for setup in PLAN["setups"] for name in setup.get("programs", ())]
     assert sorted(listed) == sorted(PROGRAMS)
     setups = PLAN_TEXT[PLAN_TEXT.index("[[setups]]") :]
-    assert set(re.findall(r"\bsh-column-clamp(?:-front|-back)?-\d\d-[a-z0-9-]*[a-z0-9]", setups)) == set(PROGRAMS)
+    assert set(
+        re.findall(
+            r"\bsh-column-clamp(?:-front|-back)?-\d\d-[a-z0-9-]*[a-z0-9]", setups
+        )
+    ) == set(PROGRAMS)
     # A setup of one half runs only that half's files; a shared one (every
     # blank, or the bolted pair it serves) only the family's.
     for setup in PLAN["setups"]:
         owners = {
-            re.fullmatch(r"sh-column-clamp(?:-(front|back))?-\d\d-[a-z0-9-]+", name).group(1)
+            re.fullmatch(
+                r"sh-column-clamp(?:-(front|back))?-\d\d-[a-z0-9-]+", name
+            ).group(1)
             for name in setup.get("programs", ())
         }
         if "serves" in setup:
@@ -332,7 +411,7 @@ def test_the_sheet_names_exactly_the_recipes_programs() -> None:
             assert owners == {"front"}, setup["title"]
         elif setup.get("part") == "back":
             assert owners == {"back"}, setup["title"]
-        elif "mating" not in setup["title"].lower():
+        else:
             assert owners <= {None}, setup["title"]
 
 
@@ -363,7 +442,7 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
 ) -> None:
     # Owner ruling 2026-11-24: "Yes, use the work stop for X0". Every
     # single-blank program keeps out of the rod, its top raised by the plan's
-    # clearance; the bolted pair has no stop.
+    # clearance; Setup 6 (all six blanks) and Setup 9 (bolted pair) have no stop.
     numbers = PLAN["parameters"]
     top = numbers["stop_rod_top_max_mm"] + numbers["stop_clear_min_mm"]
     rods: dict[str, list[dict]] = {}
@@ -372,15 +451,25 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
             rods.setdefault(program.partition("@")[0], []).extend(
                 box for box in kwargs["boxes"] if box["name"] == "work stop rod"
             )
-    pair = {"sh-column-clamp-11-pair-bore", "sh-column-clamp-12-bore-open"}
-    assert all(not rods[name] for name in pair)
-    assert all(rods[name] for name in set(rods) - pair)
-    assert set(rods) == set(PROGRAMS) - {"sh-column-clamp-back-09-tap-1", "sh-column-clamp-back-10-tap-2"}
+    no_stop = {
+        "sh-column-clamp-10-pair-bore",
+        "sh-column-clamp-11-bore-open",
+    }
+    assert all(not rods[name] for name in no_stop)
+    assert all(rods[name] for name in set(rods) - no_stop)
+    assert set(rods) == set(PROGRAMS) - {
+        "sh-column-clamp-back-08-tap-1",
+        "sh-column-clamp-back-09-tap-2",
+    }
     # Lying, the stacks' top is Z0: the rod's box stands the clearance over it.
-    assert [box["z_top"] for box in rods["sh-column-clamp-04-height"]] == [pytest.approx(top)]
-    # The rod is on the N end: right of the front in sh-column-clamp-front-06-bar-drill, left of the back in sh-column-clamp-back-08-back-drill.
+    assert [box["z_top"] for box in rods["sh-column-clamp-03-height"]] == [
+        pytest.approx(top)
+    ]
+    # Work stop is on the right for Setup 7 (fronts), and stays on the left for
+    # Setups 2-5, 8 (backs), and 10 (back face-off against the far end).
     assert rods["sh-column-clamp-front-06-bar-drill"][0]["x"][0] == 0.0
-    assert rods["sh-column-clamp-back-08-back-drill"][0]["x"][1] == 0.0
+    assert rods["sh-column-clamp-back-07-back-drill"][0]["x"][1] == 0.0
+    assert rods["sh-column-clamp-back-12-face-off"][0]["x"][1] == 0.0
     # A rod set .033 higher than the plan allows is under the face-off's cut.
     plan = copy.deepcopy(PLAN)
     plan["parameters"]["stop_rod_top_max_mm"] = 12.0
@@ -388,7 +477,7 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
     _post(high, tmp_path)
     hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
     assert hits and all("work stop rod" in str(f) for f in hits)
-    assert {f.program for f in hits} == {"sh-column-clamp-back-13-face-off.nc"}
+    assert {f.program for f in hits} == {"sh-column-clamp-back-12-face-off.nc"}
 
 
 def test_each_halfs_other_half_depth_matches_the_mates_manifest() -> None:
@@ -416,6 +505,11 @@ def test_each_halfs_other_half_depth_matches_the_mates_manifest() -> None:
         ("back", "other_half_depth_min_mm", 17.0, "other_half_depth_min_mm"),
         ("back", "other_half_depth_max_mm", 17.8, "other_half_depth_max_mm"),
         ("front", "upright_top_max_mm", 50.0, "upright_top_max_mm"),
+        ("front", "bottom_level_mm", 18.0, "bottom_level_mm"),
+        ("front", "mating_level_mm", 18.0, "mating_level_mm"),
+        ("front", "width_pair_min_mm", 30.0, "width_pair_min_mm"),
+        ("front", "width_pair_max_mm", 35.0, "width_pair_max_mm"),
+        ("front", "vise_rod_dia_mm", 8.0, "vise rod"),
         ("front", "blank_length_min_in", 1.88, "under the width"),
         ("front", "drill_tip_height_mm", -2.0, "drill_tip_height_mm"),
         ("front", "spot_dia_mm", 4.8, "between the pilot"),

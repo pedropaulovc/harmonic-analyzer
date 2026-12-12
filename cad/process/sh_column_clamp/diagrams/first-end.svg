@@ -1,3 +1,47 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Upright, a sawn end up: the first end faced. Shell: prechips.clamp_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="clamp-half" data-step="half" data-up="end" data-work="face" data-end="first" data-stop="rod-labelled"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
+  <!-- Setup 5 (sh-column-clamp-04-first-end). Across jaws at 3.5 px/mm (height .630, blank 2.05 on 5/8 in parallels); plan at 4 px/mm (Mating .730 along jaws, machined M at X0 LEFT, Top at Y0 fixed jaw). -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="18" y="22">Setup 5 (sh-column-clamp-04-first-end): upright on 5/8 in parallels, face first end</text>
+  <text class="title" x="30" y="48">Across the jaws (3.5 px/mm)</text>
+  <text class="title" x="470" y="48">From above (4 px/mm)</text>
+  <rect class="fixture-vise" x="135.0" y="400.0" width="164.0" height="16.0"/>
+  <rect class="clamp" x="149.0" y="242.7" width="40.0" height="157.3"/>
+  <rect class="clamp" x="245.0" y="242.7" width="40.0" height="157.3"/>
+  <text class="label-on-clamp" x="169.0" y="388.0" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="265.0" y="388.0" text-anchor="middle">fixed</text>
+  <rect class="fixture-support" x="189.0" y="344.4" width="11.1" height="55.6"/>
+  <rect class="fixture-support" x="233.9" y="344.4" width="11.1" height="55.6"/>
+  <rect class="part-kept" x="189.0" y="164.0" width="56.0" height="180.5"/>
+  <rect class="part-removed" x="189.0" y="162.2" width="56.0" height="1.8"/>
+  <line class="active-face" x1="189.0" y1="164.0" x2="245.0" y2="164.0"/>
+  <path class="cutter" d="M239.2 158.7L239.2 76.0L233.7 79.0L228.1 76.0L222.6 79.0L217.0 76.0L211.4 79.0L205.9 76.0L200.3 79.0L194.8 76.0L194.8 158.7A22.2 5.3 0 0 0 239.2 158.7Z"/>
+  <line class="datum" x1="245.0" y1="138.2" x2="245.0" y2="166.2"/>
+  <text class="datum-label" x="250.0" y="150.2">Y0 (Top)</text>
+  <line class="datum" x1="249.0" y1="164.0" x2="275.0" y2="164.0"/>
+  <text class="datum-label" x="279.0" y="168.0">Z0 (faced end)</text>
+  <text class="label" x="28" y="130">sawn end up;</text>
+  <text class="label" x="28" y="146">skim .020 at Z0</text>
+  <line class="leader" x1="126" y1="142" x2="187.0" y2="164.0"/>
+  <circle class="leader-dot" cx="187.0" cy="164.0" r="2.2"/>
+  <text class="label" x="28" y="346">5/8 in parallels</text>
+  <text class="label" x="28" y="362">(sawn foot rests</text>
+  <text class="label" x="28" y="378">lightly; plumbed)</text>
+  <line class="leader" x1="138" y1="364" x2="194.5" y2="364.4"/>
+  <circle class="leader-dot" cx="194.5" cy="364.4" r="2.2"/>
+  <text class="label" x="28" y="430">Work stop rod not shown in side view.</text>
+  <rect class="clamp" x="463.0" y="132.0" width="178.2" height="26.0"/>
+  <rect class="clamp" x="463.0" y="222.0" width="178.2" height="26.0"/>
+  <rect class="part-kept" x="515.0" y="158.0" width="74.2" height="64.0"/>
+  <rect class="stop-rod" x="447.0" y="171.0" width="68.0" height="38.1"/>
+  <circle class="cutter" cx="552.1" cy="186.8" r="25.4"/>
+  <line class="arrow" x1="560.1" y1="186.8" x2="590.1" y2="186.8"/>
+  <line class="datum" x1="503.0" y1="158.0" x2="527.0" y2="158.0"/>
+  <line class="datum" x1="515.0" y1="146.0" x2="515.0" y2="170.0"/>
+  <text class="datum-label" x="515.0" y="124.0" text-anchor="middle">X0 (M) Y0 (Top)</text>
+  <text class="label-on-clamp" x="552.1" y="150.0" text-anchor="middle">fixed jaw (Top)</text>
+  <text class="label-on-clamp" x="552.1" y="239.0" text-anchor="middle">moving jaw (B)</text>
+  <text class="label" x="445" y="316">work stop rod against M</text>
+  <line class="leader" x1="485" y1="302" x2="477.0" y2="211.1"/>
+  <circle class="leader-dot" cx="477.0" cy="211.1" r="2.2"/>
+  <text class="label" x="445" y="346">Jaws cut short.</text>
+</svg>
