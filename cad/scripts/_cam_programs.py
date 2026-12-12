@@ -22,10 +22,12 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterable
+import functools
 import importlib.util
 from pathlib import Path
 from types import ModuleType
 
+import _buildgraph as _bg
 import _process_plans
 import _shop_equipment
 from export_features import OUT as CAD_OUT, bundle_paths
@@ -44,11 +46,10 @@ def recipe_path(stem: str, root: Path | None = None) -> Path:
     return (PROCESS_ROOT if root is None else Path(root)) / stem / "cam.py"
 
 
-def program_names(stem: str, root: Path | None = None) -> tuple[str, ...]:
-    """The recipe's program names, read statically from its literal ``PROGRAMS``
-    so a broken recipe fails its own ``cam:<stem>`` task, never task loading."""
-    path = recipe_path(stem, root)
-    tree = ast.parse(path.read_text(encoding="utf-8"))
+@functools.lru_cache(maxsize=256)
+@_bg._persisted_facts("cam_program_names")
+def _program_names_from_source(text: str) -> tuple[str, ...]:
+    tree = ast.parse(text)
     for node in tree.body:
         target = node.target if isinstance(node, ast.AnnAssign) else (node.targets[0] if isinstance(node, ast.Assign) else None)
         if isinstance(target, ast.Name) and target.id == "PROGRAMS":
@@ -60,7 +61,19 @@ def program_names(stem: str, root: Path | None = None) -> tuple[str, ...]:
                     raise TypeError(f"PROGRAMS entry name must be str, got {type(name).__name__}")
                 names.append(name)
             return tuple(names)
-    raise ValueError(f"{path} has no literal PROGRAMS")
+    raise ValueError("missing literal PROGRAMS")
+
+
+def program_names(stem: str, root: Path | None = None) -> tuple[str, ...]:
+    """The recipe's program names, read statically from its literal ``PROGRAMS``
+    so a broken recipe fails its own ``cam:<stem>`` task, never task loading."""
+    path = recipe_path(stem, root)
+    try:
+        return _program_names_from_source(_bg.read_source(path))
+    except ValueError as exc:
+        if str(exc) == "missing literal PROGRAMS":
+            raise ValueError(f"{path} has no literal PROGRAMS") from None
+        raise
 
 
 def cam_errors(

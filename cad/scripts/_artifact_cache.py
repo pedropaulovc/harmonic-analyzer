@@ -198,6 +198,9 @@ def _container() -> str:
 # --------------------------------------------------------------------------- #
 # Key derivation
 # --------------------------------------------------------------------------- #
+_ORIG_PATH_RESOLVE = Path.resolve
+
+
 def _rel(path: Path) -> str:
     """Repo-relative posix path (the machine-independent identity of an input)."""
     try:
@@ -206,6 +209,102 @@ def _rel(path: Path) -> str:
         # Outside the repo (shouldn't happen for tracked inputs): fall back to the
         # basename so the key stays stable-ish instead of embedding an abs path.
         return path.name
+
+
+_ORIG_REL = _rel
+
+
+def _is_reparse_entry(entry: os.DirEntry[str]) -> bool:
+    try:
+        if entry.is_symlink():
+            return True
+    except OSError:
+        return True
+    if os.name == "nt":
+        try:
+            attrs = entry.stat(follow_symlinks=False).st_file_attributes
+        except OSError:
+            return True
+        return bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    return False
+
+
+class _PerCallRelResolver:
+    """Per-``key_inputs`` path normalizer: fast on shared parent dirs, never
+    persisted across calls so mid-process symlink/alias updates stay live."""
+
+    def __init__(self, root: Path) -> None:
+        self._root = root
+        self._resolved: dict[str, Path] = {}
+        self._dir_entries: dict[str, dict[str, tuple[str, bool]] | None | bool] = {}
+
+    def _scan_dir(self, directory: str) -> dict[str, tuple[str, bool]] | None | bool:
+        if directory in self._dir_entries:
+            return self._dir_entries[directory]
+        try:
+            entries: dict[str, tuple[str, bool]] | None | bool = {}
+            with os.scandir(directory) as it:
+                for entry in it:
+                    key = entry.name.lower() if os.name == "nt" else entry.name
+                    if key in entries:
+                        entries[key] = (entry.name, True)
+                    else:
+                        entries[key] = (entry.name, _is_reparse_entry(entry))
+        except (FileNotFoundError, NotADirectoryError):
+            entries = None
+        except OSError:
+            return False
+        self._dir_entries[directory] = entries
+        return entries
+
+    def _resolve_abs(self, path_str: str) -> Path:
+        cached = self._resolved.get(path_str)
+        if cached is not None:
+            return cached
+        parent_str, name = os.path.split(path_str)
+        if (
+            parent_str == path_str
+            or not name
+            or name in (".", "..")
+            or "~" in name
+            or name.endswith((".", " "))
+        ):
+            resolved = Path(path_str).resolve()
+            self._resolved[path_str] = resolved
+            return resolved
+        resolved_parent = self._resolve_abs(parent_str)
+        entries = self._scan_dir(str(resolved_parent))
+        if entries is False:
+            resolved = Path(path_str).resolve()
+        elif entries is None:
+            resolved = resolved_parent / name
+        else:
+            key = name.lower() if os.name == "nt" else name
+            hit = entries.get(key)
+            if hit is None:
+                resolved = resolved_parent / name
+            else:
+                disk_name, is_reparse = hit
+                if is_reparse:
+                    resolved = (resolved_parent / disk_name).resolve()
+                else:
+                    resolved = resolved_parent / disk_name
+        self._resolved[path_str] = resolved
+        return resolved
+
+    def rel(self, raw_path: str) -> str:
+        path = Path(raw_path)
+        if (
+            "\x00" in raw_path
+            or not path.is_absolute()
+            or ".." in path.parts
+        ):
+            return _rel(path)
+        resolved = self._resolve_abs(str(path))
+        try:
+            return resolved.relative_to(self._root).as_posix()
+        except ValueError:
+            return path.name
 
 
 def key_inputs(
@@ -220,7 +319,11 @@ def key_inputs(
     h = hashlib.sha256()
     h.update(f"epoch={_CACHE_EPOCH}\0salt={_salt() if salt is None else salt}\0".encode())
     pairs: list[tuple[str, str]] = []
-    tagged = [(_rel(Path(path)), path) for path in file_deps]
+    if Path.resolve is _ORIG_PATH_RESOLVE and _rel is _ORIG_REL:
+        resolver = _PerCallRelResolver(REPO_ROOT)
+        tagged = [(resolver.rel(path), path) for path in file_deps]
+    else:
+        tagged = [(_rel(Path(path)), path) for path in file_deps]
     tagged.sort(key=lambda item: item[0])
     for rel, path in tagged:
         try:

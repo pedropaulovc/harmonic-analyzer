@@ -112,6 +112,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "cad" / "scripts"))
 # ``_resolved`` is the graph's per-process ``Path.resolve()`` memo (dropped by
 # ``clear_import_caches``); dodo's per-task path plumbing shares it.
 from _buildgraph import (  # noqa: E402
+    _ORIG_PATH_RESOLVE,
+    _persisted_facts,
+    _register_cache_clear_hook,
     _resolved,
     ASSEMBLY_ORDER,
     CAD_OUT,
@@ -125,7 +128,9 @@ from _buildgraph import (  # noqa: E402
     assembly_contract_files,
     assembly_contract_reads,
     config_files_of,
+    config_files_of_sources,
     data_deps_of,
+    data_deps_of_sources,
     dict_table_entries,
     dict_table_recipe,
     drawing_registry_reads_selected,
@@ -133,6 +138,7 @@ from _buildgraph import (  # noqa: E402
     fastener_rows_selected,
     interference_contract_file,
     is_racy_mtime,
+    is_racy_mtime_ns,
     machine_family_files,
     tolerance_family_files,
     module_deps_of,
@@ -171,6 +177,7 @@ from _machinist_review_mode import (  # noqa: E402
     MachinistReviewMode,
     mode_for_drawing,
 )
+_ORIG_MODE_FOR_DRAWING = mode_for_drawing
 from _refresh_tier import (  # noqa: E402  (refresh tier choice)
     RefreshTier,
     classify_refresh,
@@ -578,6 +585,7 @@ class ContentChecker(MD5Checker):
 
 
 CHECKERS["content"] = ContentChecker
+_ORIG_CONTENT_DIGEST = ContentChecker._digest
 
 
 # --- Per-task DB checkpointing ----------------------------------------------
@@ -1495,15 +1503,12 @@ def _expand_assembly_contracts_token(
     return assembly_contract_files()
 
 
-def _config_deps(script, stem: str | None = None, kind: str | None = None) -> list[str]:
-    """The cad/config FILES this build script actually reads (fine-grained;
-    conservative whole-config fallback on any unclassifiable ``_config`` use).
-
-    Expands the tokens from ``config_files_of`` to concrete paths, narrowing the
-    ``"parts/*"`` registry token to the task's own rows (see _expand_parts_token).
-    """
-    script = script if isinstance(script, Path) else Path(script)
-    tokens = config_files_of(script)
+def _expand_config_tokens(
+    tokens: frozenset[str],
+    stem: str | None = None,
+    kind: str | None = None,
+    script: Path | None = None,
+) -> list[str]:
     if "**" in tokens:
         return all_config_files()
     out: set[str] = set()
@@ -1513,12 +1518,23 @@ def _config_deps(script, stem: str | None = None, kind: str | None = None) -> li
         elif tok == "tolerances/*":
             out.update(tolerance_family_files())
         elif tok == "parts/*":
-            out.update(_expand_parts_token(stem, kind, script))
+            out.update(_expand_parts_token(stem, kind, script or SCRIPTS_DIR))
         elif tok == ASSEMBLY_CONTRACTS_TOKEN:
-            out.update(_expand_assembly_contracts_token(stem, kind, script))
+            out.update(_expand_assembly_contracts_token(stem, kind, script or SCRIPTS_DIR))
         else:
             out.add(str(_resolved(CONFIG_DIR / tok)))
     return sorted(out)
+
+
+def _config_deps(script, stem: str | None = None, kind: str | None = None) -> list[str]:
+    """The cad/config FILES this build script actually reads (fine-grained;
+    conservative whole-config fallback on any unclassifiable ``_config`` use).
+
+    Expands the tokens from ``config_files_of`` to concrete paths, narrowing the
+    ``"parts/*"`` registry token to the task's own rows (see _expand_parts_token).
+    """
+    script = script if isinstance(script, Path) else Path(script)
+    return _expand_config_tokens(config_files_of(script), stem, kind, script)
 
 
 # --- Stamp files: the verify:/check: gates produce no CAD artefact, so a stamp
@@ -1808,6 +1824,10 @@ def _write_stamp(label: str, stamp: str) -> None:
     Path(stamp).write_text(f"{label}\n", encoding="utf-8")
 
 
+_REL_TAG_CACHE: dict[tuple[Path, str], str] = {}
+_register_cache_clear_hook(_REL_TAG_CACHE.clear)
+
+
 def _rel_tag(f: str) -> str:
     """Repo-relative, ``/``-normalised path tag for a recipe member, so
     ``_digest_files`` is LOCATION-INDEPENDENT: identical sources checked out under
@@ -1815,14 +1835,27 @@ def _rel_tag(f: str) -> str:
     This matters because the recipe digest now feeds the cross-machine REMOTE CACHE
     KEY via ``_stable_artefact_digest`` -> an absolute tag would shift every
     assembly's key per checkout path and silently defeat cross-machine hits.
-    Falls back to the basename for a path outside the repo (none today; defensive)."""
+    Falls back to the basename for a path outside the repo (none today; defensive).
+
+    Only absolute paths are memoized (matching ``_buildgraph._resolved``):
+    relative paths depend on CWD and must re-resolve across ``os.chdir()``."""
+    use_cache = Path.resolve is _ORIG_PATH_RESOLVE
+    key = (REPO_ROOT, f)
+    if use_cache:
+        cached = _REL_TAG_CACHE.get(key)
+        if cached is not None:
+            return cached
+    p = Path(f)
     try:
-        return _resolved(Path(f)).relative_to(REPO_ROOT).as_posix()
+        tag = _resolved(p).relative_to(REPO_ROOT).as_posix()
     except ValueError:
-        return os.path.basename(f)
+        tag = os.path.basename(f)
+    if use_cache and p.is_absolute():
+        _REL_TAG_CACHE[key] = tag
+    return tag
 
 
-def _digest_files(files: list[str]) -> str:
+def _digest_files(files: list[str], *, _memo: dict[str, str] | None = None) -> str:
     """md5 over the *content* of each file (sorted, repo-relative-name-tagged) --
     the recipe fingerprint shared by _RecipeTracker (the run/skip uptodate),
     build_or_refresh (the FULL/REFRESH decision), and the remote cache key, so they
@@ -1836,17 +1869,35 @@ def _digest_files(files: list[str]) -> str:
     h = hashlib.md5()
     for tag, f in sorted((_rel_tag(f), f) for f in files):
         h.update(tag.encode())
+        if _memo is not None and f in _memo:
+            h.update(_memo[f].encode())
+            continue
         try:
-            h.update(ContentChecker._digest(f).encode())
+            digest = ContentChecker._digest(f)
         except OSError:
-            h.update(b"<missing>")
+            digest = "<missing>"
+        if _memo is not None:
+            _memo[f] = digest
+        h.update(digest.encode())
     return h.hexdigest()
+
+
+_WRITTEN_SIDECARS: dict[Path, tuple[str, str, tuple[int, int]]] = {}
+_register_cache_clear_hook(_WRITTEN_SIDECARS.clear)
 
 
 def _write_digest_sidecar(path: Path, digest: str) -> str:
     """Write ``digest`` to ``path`` write-only-if-changed (so its mtime -- and doit's
     stat fast-path -- stays stable across no-op runs; a bump flips the content, hence
     the mtime, hence every dependent COM task). Returns the resolved path string."""
+    cached = _WRITTEN_SIDECARS.get(path)
+    if cached is not None and cached[0] == digest:
+        try:
+            st = os.stat(cached[1])
+        except OSError:
+            st = None
+        if st is not None and (st.st_mtime_ns, st.st_size) == cached[2]:
+            return cached[1]
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         current = path.read_text(encoding="utf-8").strip()
@@ -1854,7 +1905,19 @@ def _write_digest_sidecar(path: Path, digest: str) -> str:
         current = None
     if current != digest:
         path.write_text(digest + "\n", encoding="utf-8")
-    return str(path.resolve())
+    resolved = str(_resolved(path))
+    try:
+        st = os.stat(resolved)
+    except OSError:
+        _WRITTEN_SIDECARS.pop(path, None)
+        return resolved
+    # Refuse to memoize racily-clean files (matching read_source): a same-size
+    # overwrite within one filesystem tick would keep (mtime_ns, size).
+    if is_racy_mtime_ns(st.st_mtime_ns):
+        _WRITTEN_SIDECARS.pop(path, None)
+    else:
+        _WRITTEN_SIDECARS[path] = (digest, resolved, (st.st_mtime_ns, st.st_size))
+    return resolved
 
 
 # --- Remote artefact cache (opt-in, default off; see _artifact_cache.py) ----
@@ -1875,10 +1938,47 @@ def _stl(stem: str) -> Path:
 
 
 def _part_configuration_outputs(stem: str) -> list[Path]:
-    """Exact member STEP/PNG/certificate outputs owned only by this part task."""
-    from _part_configuration_exports import part_configuration_outputs
+    """Exact member STEP/PNG/certificate outputs owned only by this part task.
 
-    return part_configuration_outputs(stem, CAD_OUT)
+    Reads only ``cad/config/parts/<dashed>.yaml`` (and ``_defaults.yaml``) for
+    the common single-configuration case so single-part tasks avoid loading all
+    ~185 part YAML files through ``_config._doc('parts')`` (``_config.py`` and
+    ``_part_configuration_exports.py`` sit in recipe closures, so keeping the
+    single-file fast path here avoids re-keying parts). Any multi-configuration
+    part or schema/YAML mismatch delegates directly to
+    ``part_configuration_outputs`` so validation stays single-sourced.
+    """
+    dashed = stem.replace("_", "-")
+    row_path = CONFIG_DIR / "parts" / f"{dashed}.yaml"
+    defaults_path = CONFIG_DIR / "parts" / "_defaults.yaml"
+    if not row_path.is_file():
+        return []
+    defaults_text = read_source(defaults_path) if defaults_path.is_file() else ""
+    text = read_source(row_path)
+    if (
+        "configuration_quantities" in text
+        or "configuration_quantities" in defaults_text
+    ):
+        from _part_configuration_exports import part_configuration_outputs
+
+        return part_configuration_outputs(stem, CAD_OUT)
+    import yaml
+
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    try:
+        doc = yaml.load(text, Loader=loader) or {}
+    except yaml.YAMLError:
+        doc = None
+    if (
+        not isinstance(doc, dict)
+        or set(doc) != {dashed}
+        or not isinstance(doc[dashed], dict)
+        or doc[dashed].get("configuration_quantities") is not None
+    ):
+        from _part_configuration_exports import part_configuration_outputs
+
+        return part_configuration_outputs(stem, CAD_OUT)
+    return []
 
 
 def _validate_part_configuration_outputs(stem: str, key: str) -> None:
@@ -1939,7 +2039,7 @@ def _assembly_cache_outputs(stem: str) -> list[Path]:
 def _drawing_registry_dep(stem: str, registry: Path) -> str:
     """Selected row plus shared implementation; one-time drawing key migration."""
     recipe = drawing_registry_recipe(
-        registry.read_text(encoding="utf-8"), DRAWINGS_BY_NAME[stem]
+        read_source(registry), DRAWINGS_BY_NAME[stem]
     )
     return _write_digest_sidecar(
         CAD_OUT / ".drawing-registry" / f"{stem}.digest",
@@ -1987,7 +2087,7 @@ def _narrow_fastener_catalog(
     stale artefact. Anything unclassified keeps the whole file."""
     if str(_FASTENER_CATALOG) not in deps:
         return deps
-    text = _FASTENER_CATALOG.read_text(encoding="utf-8")
+    text = read_source(_FASTENER_CATALOG)
     try:
         rows = frozenset(dict_table_entries(text, "FASTENERS"))
     except ValueError:
@@ -2193,7 +2293,7 @@ def _export_file_deps() -> list[str]:
     return sorted({
         *_export_requirement_deps(),
         *(str(path) for path in _feature_bundle_outputs()),
-        *(str(path.resolve()) for stem in part_stems()
+        *(str(_resolved(path)) for stem in part_stems()
           for path in _part_configuration_outputs(stem)),
         *_cad_identity_deps(),
     })
@@ -2202,14 +2302,10 @@ def _export_file_deps() -> list[str]:
 def _feature_exporter_deps(stem: str) -> list[str]:
     """The generic feature exporter and the config it reads for ``stem`` only:
     another part's registry row never re-keys this part's leaf."""
-    sources = {
-        EXPORT_PY.resolve(),
-        *(Path(path).resolve() for path in module_deps_of(EXPORT_PY)),
-    }
     return sorted({
-        *(str(path) for path in sources),
-        *(dep for path in sources if path.suffix == ".py"
-          for dep in _config_deps(path, stem, "part")),
+        str(_resolved(EXPORT_PY)),
+        *module_deps_of(EXPORT_PY),
+        *_config_deps(EXPORT_PY, stem, "part"),
     })
 
 
@@ -2222,12 +2318,19 @@ def _feature_requirement_deps(stem: str) -> list[str]:
     """
     from export_features import source_paths
 
-    sources = {path.resolve() for path in source_paths(stem)}
+    sources = {_resolved(path) for path in source_paths(stem)}
+    py_sources = {path for path in sources if path.suffix == ".py"}
+    all_cfg_sources = set(py_sources)
+    for path in py_sources:
+        for dep in module_deps_of(path):
+            all_cfg_sources.add(Path(dep))
+    cfg_deps = _expand_config_tokens(
+        config_files_of_sources(all_cfg_sources), stem, "part", EXPORT_PY
+    )
     return sorted({
         *_feature_exporter_deps(stem),
         *(str(path) for path in sources),
-        *(dep for path in sources if path.suffix == ".py"
-          for dep in _config_deps(path, stem, "part")),
+        *cfg_deps,
     })
 
 
@@ -2267,7 +2370,7 @@ def _feature_export_outputs(stem: str) -> list[Path]:
     from export_features import exported_steps
 
     return [
-        path.resolve()
+        _resolved(path)
         for step in exported_steps(stem, CAD_OUT)
         for path in (step, inventory_path(step))
     ]
@@ -2276,7 +2379,7 @@ def _feature_export_outputs(stem: str) -> list[Path]:
 def _feature_manifest_output(stem: str) -> Path:
     from export_features import bundle_paths
 
-    return bundle_paths(stem, CAD_OUT)[0].resolve()
+    return _resolved(bundle_paths(stem, CAD_OUT)[0])
 
 
 def _feature_bundle_outputs() -> list[Path]:
@@ -2557,12 +2660,12 @@ def _part_file_deps(script: Path, stem: str) -> list[str]:
     # points NewPart at it for DimXpert block-tolerance prefs). Include it so
     # template edits rebuild parts and shift their remote-cache keys.
     deps = [
-        str(script.resolve()),
+        str(_resolved(script)),
         str(RELEASE_VERSION_FILE),
         *_helper_deps(script),
         *_config_deps(script, stem, "part"),
         *data_deps_of(script),
-        str(PART_TEMPLATE.resolve()),
+        str(_resolved(PART_TEMPLATE)),
     ]
     return _narrow_fastener_catalog(f"part:{stem}", deps, stem.replace("_", "-"))
 
@@ -2588,7 +2691,23 @@ def _assembly_file_deps(stem: str) -> list[str]:
 
 
 def _cache_key(file_deps: list[str], label: str | None = None) -> str:
-    return _cache.cache_key(file_deps, ContentChecker._digest, label)
+    if ContentChecker._digest is not _ORIG_CONTENT_DIGEST:
+        return _cache.cache_key(file_deps, ContentChecker._digest, label)
+    memo: dict[str, str] = {}
+
+    def digest_one(file_path: str) -> str:
+        cached = memo.get(file_path)
+        if cached is not None:
+            return cached
+        if file_path.lower().endswith((".sldprt", ".sldasm")):
+            recipe = _stable_artefact_digest(file_path, _file_memo=memo)
+            value = recipe if recipe is not None else _canonical_file_md5(file_path)
+        else:
+            value = ContentChecker._digest(file_path)
+        memo[file_path] = value
+        return value
+
+    return _cache.cache_key(file_deps, digest_one, label)
 
 
 def _farm_build(label: str, key: str, outputs: list[Path]) -> None:
@@ -2725,17 +2844,17 @@ def _recipe_files(stem: str) -> list[str]:
     The fine-grained config set means an edit to a YAML this assembly never reads
     no longer forces a spurious ~500 s FULL re-insert."""
     asm_script = script_for(stem)
-    hooks = [str((SCRIPTS_DIR / h).resolve()) for h in POST_ASSEMBLY.get(stem, ())]
+    hooks = [str(_resolved(SCRIPTS_DIR / h)) for h in POST_ASSEMBLY.get(stem, ())]
     # Assemblies that generate parts in-script (none today, #1610; detected via
     # stamps_part_properties) call NewPart, so fold in PART_TEMPLATE directly to
     # trigger a full rebuild and new cache key on template edits (codex #289).
     # Non-generating assemblies get template changes transitively through their
     # parts' recipe digests (refresh only), avoiding a ~500 s full rebuild.
     template = (
-        [str(PART_TEMPLATE.resolve())] if stamps_part_properties(asm_script) else []
+        [str(_resolved(PART_TEMPLATE))] if stamps_part_properties(asm_script) else []
     )
     deps = [
-        str(asm_script.resolve()),
+        str(_resolved(asm_script)),
         str(RELEASE_VERSION_FILE),
         *hooks,
         *_helper_deps(asm_script),
@@ -2821,7 +2940,9 @@ def _artefact_index() -> dict[str, tuple[str, str]]:
     return _ARTEFACT_INDEX
 
 
-def _stable_artefact_digest(path: str) -> str | None:
+def _stable_artefact_digest(
+    path: str, *, _file_memo: dict[str, str] | None = None
+) -> str | None:
     """Recipe-derived digest of a ``.SLDPRT``/``.SLDASM`` artefact, immune to
     SolidWorks' save-metadata byte churn; ``None`` when ``path`` is not a declared
     part/assembly target (caller falls back to the stock byte md5).
@@ -2847,15 +2968,20 @@ def _stable_artefact_digest(path: str) -> str | None:
     info = _artefact_index().get(key)
     if info is None:
         return None
+    memo = _file_memo if _file_memo is not None else {}
     kind, stem = info
     if kind == "part":
-        digest = _digest_files(_part_file_deps(SCRIPTS_DIR / f"build_{stem}.py", stem))
+        digest = _digest_files(
+            _part_file_deps(SCRIPTS_DIR / f"build_{stem}.py", stem), _memo=memo
+        )
     else:
         h = hashlib.md5()
-        h.update(_digest_files(_recipe_files(stem)).encode())
+        h.update(_digest_files(_recipe_files(stem), _memo=memo).encode())
         for ref in references_of(stem):
             ref_path = _sldasm(ref) if ref in ASSEMBLY_ORDER else _sldprt(ref)
-            h.update((_stable_artefact_digest(ref_path) or "").encode())
+            h.update(
+                (_stable_artefact_digest(ref_path, _file_memo=memo) or "").encode()
+            )
         digest = h.hexdigest()
     _ARTEFACT_DIGEST_MEMO[key] = digest
     return digest
@@ -3368,10 +3494,10 @@ _MACHINIST_REVIEW_MODULES = (
 _ASSEMBLY_DOCUMENT = SCRIPTS_DIR / "ha_assembly_package.py"
 
 
-def _steps_in_document() -> tuple[str, ...]:
-    """``ha_assembly_package.STEPS_IN_DOCUMENT``, read statically: graph load
-    imports no step or geometry module."""
-    for node in ast.parse(read_source(_ASSEMBLY_DOCUMENT)).body:
+@functools.lru_cache(maxsize=8)
+@_persisted_facts("steps_in_document")
+def _steps_in_document_from_source(text: str) -> tuple[str, ...]:
+    for node in ast.parse(text).body:
         if (
             isinstance(node, ast.AnnAssign)
             and isinstance(node.target, ast.Name)
@@ -3379,6 +3505,12 @@ def _steps_in_document() -> tuple[str, ...]:
         ):
             return tuple(ast.literal_eval(node.value))
     raise AssertionError("ha_assembly_package declares no STEPS_IN_DOCUMENT")
+
+
+def _steps_in_document() -> tuple[str, ...]:
+    """``ha_assembly_package.STEPS_IN_DOCUMENT``, read statically: graph load
+    imports no step or geometry module."""
+    return _steps_in_document_from_source(read_source(_ASSEMBLY_DOCUMENT))
 
 
 def _machinist_review_fitup_text(stem: str) -> Path | None:
@@ -3391,7 +3523,7 @@ def _machinist_review_fitup_text(stem: str) -> Path | None:
         or dashed not in _steps_in_document()
     ):
         return None
-    return Path(_canonical_targets(f"check:machinist_review_fitup:{stem}")[0]).resolve()
+    return _resolved(Path(_canonical_targets(f"check:machinist_review_fitup:{stem}")[0]))
 
 
 def _render_machinist_review_fitup(stem: str, target: Path) -> None:
@@ -3430,9 +3562,7 @@ def _drawing_guidelines_version_dep() -> str:
     rekey only when major version changes". A body edit without a bump is seen
     only by reviews that run for another reason; cached verdicts stand."""
     version, _body = split_drawing_guidelines(
-        (SCRIPTS_DIR.parent / "docs" / "drawing-guidelines.md").read_text(
-            encoding="utf-8"
-        )
+        read_source(SCRIPTS_DIR.parent / "docs" / "drawing-guidelines.md")
     )
     return _write_digest_sidecar(
         CAD_OUT / ".machinist-review" / "drawing-guidelines-major-version.digest",
@@ -3472,7 +3602,7 @@ def _machinist_review_file_deps(stem: str) -> list[str]:
     prompts = _machinist_review_prompts(spec.source_kind)
     fitup = _machinist_review_fitup_text(stem)
     return sorted({
-        str(path.resolve())
+        str(_resolved(path))
         for path in (
             spec.outputs["pdf"],
             # Not pyproject.toml or uv.lock: the model, effort and prompts are
@@ -3506,7 +3636,7 @@ def _machinist_review_key_deps(stem: str) -> list[str]:
 
 
 def _machinist_review_dir(stem: str) -> Path:
-    return (REPORTS / "machinist-review" / stem).resolve()
+    return _resolved(REPORTS / "machinist-review" / stem)
 
 
 def _machinist_review_stamp(stem: str) -> Path:
@@ -3831,6 +3961,28 @@ def _machinist_review_leaf(
     return key, aggregate
 
 
+@_persisted_facts(
+    "drawing_review_mode",
+    encode=lambda mode: mode.value,
+    decode=MachinistReviewMode,
+    version_files=(Path(_ORIG_MODE_FOR_DRAWING.__code__.co_filename),),
+)
+def _persisted_review_mode_from_source(text: str) -> MachinistReviewMode:
+    from _machinist_review_mode import _mode_for_source
+
+    return _mode_for_source("<drawing>", text)
+
+
+def _cached_mode_for_drawing(script: Path) -> MachinistReviewMode:
+    if mode_for_drawing is not _ORIG_MODE_FOR_DRAWING:
+        return mode_for_drawing(script)
+    try:
+        return _persisted_review_mode_from_source(read_source(script))
+    except (ValueError, SyntaxError):
+        # Re-run through mode_for_drawing so the canonical path appears in the error.
+        return mode_for_drawing(script)
+
+
 @functools.cache
 def _reviewed_drawings() -> tuple[tuple[str, MachinistReviewMode], ...]:
     """Drawings opted in to machinist review, in build order.
@@ -3839,7 +3991,7 @@ def _reviewed_drawings() -> tuple[tuple[str, MachinistReviewMode], ...]:
     reviewing it would spend model tokens on findings nobody acts on.
     """
     declared = (
-        (stem, mode_for_drawing(DRAWINGS_BY_NAME[stem].script))
+        (stem, _cached_mode_for_drawing(DRAWINGS_BY_NAME[stem].script))
         for stem in _drawing_order()
     )
     return tuple(
@@ -4129,15 +4281,20 @@ def _review_sweep_task(stem: str, profile: ReviewProfile) -> dict[str, Any]:
 
 def _executed_closure(cmd: list[str]) -> set[str]:
     """Source and config inputs of every Python entry point a command executes."""
-    return {
-        path
-        for entry in (Path(arg) for arg in cmd if arg.endswith(".py"))
-        for path in (
-            str(entry.resolve()),
-            *module_deps_of(entry),
-            *_config_deps(entry),
-        )
-    }
+    entries = [_resolved(Path(arg)) for arg in cmd if arg.endswith(".py")]
+    if not entries:
+        return set()
+    if len(entries) == 1:
+        entry = entries[0]
+        return {str(entry), *module_deps_of(entry), *_config_deps(entry)}
+    all_sources: set[Path] = set(entries)
+    out: set[str] = {str(entry) for entry in entries}
+    for entry in entries:
+        for dep in module_deps_of(entry):
+            out.add(dep)
+            all_sources.add(Path(dep))
+    out.update(_expand_config_tokens(config_files_of_sources(all_sources)))
+    return out
 
 
 # Offline tests are selected by collection, not enrollment: every ``test_*.py``
@@ -4227,64 +4384,70 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     }
     # Drawing regressions read captured native sheet dumps at runtime.
     captured_fixtures = sorted(
-        str(path.resolve()) for path in (SCRIPTS_DIR / "fixtures").glob("*.json")
+        str(_resolved(path)) for path in (SCRIPTS_DIR / "fixtures").glob("*.json")
     )
     # test_shop_equipment checks cited shop-evidence photos on disk at runtime.
     shop_evidence_files = sorted(
-        str(path.resolve())
+        str(_resolved(path))
         for path in (REPO_ROOT / "research" / "shop-evidence").rglob("*.jpg")
     )
+    resolved_recipe_tests = [_resolved(path) for path in recipe_tests]
+    recipe_test_closures: set[Path] = set(resolved_recipe_tests)
+    recipe_module_deps: set[str] = set()
+    for path in resolved_recipe_tests:
+        for dep in module_deps_of(path):
+            recipe_module_deps.add(dep)
+            recipe_test_closures.add(Path(dep))
     recipe_test_deps = sorted(
         {
             # Pytest discovers shared fixtures outside the import closure.
-            str((REPO_ROOT / "conftest.py").resolve()),
-            *(str(path.resolve()) for path in recipe_tests),
-            *(dep for path in recipe_tests for dep in module_deps_of(path)),
+            str(_resolved(REPO_ROOT / "conftest.py")),
+            *(str(path) for path in resolved_recipe_tests),
+            *recipe_module_deps,
             # Reference DXFs a test reads through its imports (test_base_serial).
             # Tests also quote fake DXF names, so keep only committed files.
             *(
                 dep
-                for path in recipe_tests
-                for dep in data_deps_of(path)
+                for dep in data_deps_of_sources(recipe_test_closures)
                 if Path(dep).is_file()
             ),
             # The vm2 datum tests pin their committed probe receipts.
             *(
-                str(path.resolve())
+                str(_resolved(path))
                 for path in (
                     REPO_ROOT / "cad" / "docs" / "pipeline" / "evidence" / "vm2-datum-placement" / "probes"
                 ).glob("*/receipt.json")
             ),
-            *(str(path.resolve()) for path in machinist_review_contract_deps),
+            *(str(_resolved(path)) for path in machinist_review_contract_deps),
             # module_deps_of resolves only cad/scripts modules: name the
             # out-of-tree benchmark harness its test imports, and its imports.
-            str(review_bench.resolve()),
+            str(_resolved(review_bench)),
             *module_deps_of(review_bench),
             *scanned_by_binding_gate,
             # Supplier native regressions read captured shelf facts.
-            str((SCRIPTS_DIR / "testdata" / "supplier_top_r44.json").resolve()),
+            str(_resolved(SCRIPTS_DIR / "testdata" / "supplier_top_r44.json")),
             # Carry-forward tests compare real build PDFs read at runtime.
             *(
-                str(path.resolve())
+                str(_resolved(path))
                 for path in (SCRIPTS_DIR / "testdata" / "review-carry").glob("*.pdf")
             ),
             # Shop-equipment contracts read the tracked shop records at runtime.
-            *(str(path.resolve()) for path in _process_plans.shop_files()),
-            *(str(path.resolve()) for path in _shop_equipment.files()),
+            *(str(_resolved(path)) for path in _process_plans.shop_files()),
+            *(str(_resolved(path)) for path in _shop_equipment.files()),
             # test_pm30mv_machine holds the machine definition to them.
-            str(_cam_programs.MACHINE_PATH.resolve()),
+            str(_resolved(_cam_programs.MACHINE_PATH)),
             # test_measured_cuts reads the report and results files
             # measured-cuts.toml names, plus dechatter/*-results.json for the
             # spindle-stops check (#3440: exclude unrelated dechatter/*.html).
             *sorted(
                 {
-                    str((REPO_ROOT / record[field]).resolve())
+                    str(_resolved(REPO_ROOT / record[field]))
                     for record in _measured_cuts.records().values()
                     for field in ("report", "results")
                     if field in record
                 }
                 | {
-                    str(path.resolve())
+                    str(_resolved(path))
                     for path in (_process_plans.PROCESS_ROOT / "dechatter").glob(
                         "*-results.json"
                     )
@@ -4294,16 +4457,16 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             # cad/scripts); process tests read every plan at runtime, and a
             # plan's presence enrols it (_process_plans.enrolled_stems).
             # test_process_op_references also reads every plan's picture SVGs.
-            *(str(_cam_programs.recipe_path(stem).resolve()) for stem in _cam_programs.CAM_STEMS),
+            *(str(_resolved(_cam_programs.recipe_path(stem))) for stem in _cam_programs.CAM_STEMS),
             *(
-                str(path.resolve())
+                str(_resolved(path))
                 for pattern in ("*/plan.toml", "*/diagrams/*.svg")
                 for path in sorted(_process_plans.PROCESS_ROOT.glob(pattern))
             ),
             # module_deps_of only walks cad/scripts; comparison tests import
             # sibling tools (and load render_diff via importlib) outside it.
             *(
-                str((REPO_ROOT / "cad" / "comparisons" / "tools" / name).resolve())
+                str(_resolved(REPO_ROOT / "cad" / "comparisons" / "tools" / name))
                 for name in (
                     "composite.py",
                     "pose_manifest.py",
@@ -4315,37 +4478,31 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
                 )
             ),
             # test_pytest_scope reads pytest's own configuration.
-            str((REPO_ROOT / "pyproject.toml").resolve()),
+            str(_resolved(REPO_ROOT / "pyproject.toml")),
             # Root farm tests import farm_build.py, outside module_deps_of.
-            str((REPO_ROOT / "farm_build.py").resolve()),
+            str(_resolved(REPO_ROOT / "farm_build.py")),
             # test_cam_ci_watcher imports the watcher from tools/.
-            str((REPO_ROOT / "tools" / "cam_ci_watcher.py").resolve()),
+            str(_resolved(REPO_ROOT / "tools" / "cam_ci_watcher.py")),
             # test_cam_ci dynamically imports .github/scripts/cam_ci.py.
-            str((REPO_ROOT / ".github" / "scripts" / "cam_ci.py").resolve()),
+            str(_resolved(REPO_ROOT / ".github" / "scripts" / "cam_ci.py")),
             # Release pairing tests compose the current and sealed identity maps.
-            str(
-                (REPO_ROOT / "cad" / "config" / "identity-migration-map.json").resolve()
-            ),
-            str(
-                (REPO_ROOT / "cad" / "config" / "current-identity-map.json").resolve()
-            ),
+            str(_resolved(REPO_ROOT / "cad" / "config" / "identity-migration-map.json")),
+            str(_resolved(REPO_ROOT / "cad" / "config" / "current-identity-map.json")),
             # test_picture_clip and the prechips_traveler tests read the
             # picture-clip ratchet baseline.
-            str(
-                (REPO_ROOT / "cad" / "config" / "picture-clip-baseline.toml").resolve()
-            ),
+            str(_resolved(REPO_ROOT / "cad" / "config" / "picture-clip-baseline.toml")),
             # test_drill_entry checks every drill-entry declaration against
             # its plan.
-            str((REPO_ROOT / "cad" / "config" / "drill-entry.toml").resolve()),
+            str(_resolved(REPO_ROOT / "cad" / "config" / "drill-entry.toml")),
             # test_gauge_choice validates every gauge-choice declaration.
-            str((REPO_ROOT / "cad" / "config" / "gauge-choice.toml").resolve()),
+            str(_resolved(REPO_ROOT / "cad" / "config" / "gauge-choice.toml")),
             # The prechips_traveler and crank-handle process tests read the
             # wood-turning and gray-iron-turning configs.
-            str(_process_plans.WOOD_TURNING_CONFIG.resolve()),
-            str(_process_plans.GRAY_IRON_TURNING_CONFIG.resolve()),
+            str(_resolved(_process_plans.WOOD_TURNING_CONFIG)),
+            str(_resolved(_process_plans.GRAY_IRON_TURNING_CONFIG)),
             # test_check_register reads every check and necessity register.
             *(
-                str(path.resolve())
+                str(_resolved(path))
                 for family in ("checks", "necessity")
                 for path in sorted((REPO_ROOT / "cad" / "config" / family).glob("*.yaml"))
             ),
@@ -4353,26 +4510,24 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             *captured_fixtures,
         }
     )
+    resolved_repo_root = _resolved(REPO_ROOT)
     return {
         # Metadata-ownership contracts read part rows via _config.parts(), which
         # module_deps_of cannot trace into YAML. Include _CONFIG_YAMLS so finish
         # or material edits invalidate this stamp (codex review #361).
         "file_dep": [
-            str((REPO_ROOT / "dodo.py").resolve()),
-            str((REPO_ROOT / "build.py").resolve()),
+            str(_resolved(REPO_ROOT / "dodo.py")),
+            str(_resolved(REPO_ROOT / "build.py")),
             # Pytest hooks/child startup sit outside the cad/scripts import
             # map, so the executed closure cannot discover these inputs.
-            str((REPO_ROOT / "conftest.py").resolve()),
-            str((REPO_ROOT / "tests" / "_child_guard" / "sitecustomize.py").resolve()),
-            str(
-                (REPO_ROOT / "tests" / "_child_guard" / "harmonic_solidworks_guard.py")
-                .resolve()
-            ),
-            str((REPO_ROOT / "tests" / "_child_guard" / "harmonic_cloud_guard.py").resolve()),
+            str(_resolved(REPO_ROOT / "conftest.py")),
+            str(_resolved(REPO_ROOT / "tests" / "_child_guard" / "sitecustomize.py")),
+            str(_resolved(REPO_ROOT / "tests" / "_child_guard" / "harmonic_solidworks_guard.py")),
+            str(_resolved(REPO_ROOT / "tests" / "_child_guard" / "harmonic_cloud_guard.py")),
             *recipe_test_deps,
             *_CONFIG_YAMLS,
             *sorted(
-                str(template.path.resolve())
+                str(_resolved(template.path))
                 for template in DRAWING_TEMPLATES.values()
             ),
         ],
@@ -4392,8 +4547,8 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             "--dist",
             "worksteal",
             *(
-                str(path.resolve().relative_to(REPO_ROOT.resolve()))
-                for path in recipe_tests
+                str(path.relative_to(resolved_repo_root))
+                for path in resolved_recipe_tests
             ),
         ],
         # A deleted/renamed source drops out of file_dep without comparison.
@@ -4417,7 +4572,7 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
 
 def _check_undefined_names_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     tracked_python = [
-        str((REPO_ROOT / path).resolve())
+        str(_resolved(REPO_ROOT / path))
         for path in subprocess.check_output(
             [
                 "git",
@@ -4926,32 +5081,30 @@ def _prechips_task(stem: str) -> dict[str, Any]:
             # part's cam.py (cam_nc, test_cam_nc) writes one there at any
             # moment, and a compiled file is no traveler input.
             *(
-                str(path.resolve())
+                str(_resolved(path))
                 for path in plan.parent.rglob("*")
                 if path.is_file()
                 and "__pycache__" not in path.relative_to(plan.parent).parts
                 and path.suffix.lower() != ".pyc"
             ),
-            *(str(path.resolve()) for path in _process_plans.shop_files()),
+            *(str(_resolved(path)) for path in _process_plans.shop_files()),
             # The inventory the shop's [sheet] inventory names: every status
             # the sheet's marks and availability rows print.
-            *(str(path.resolve()) for path in _shop_equipment.files()),
-            *(str(manifest.resolve()) for manifest in manifests),
+            *(str(_resolved(path)) for path in _shop_equipment.files()),
+            *(str(_resolved(manifest)) for manifest in manifests),
             # The render refuses a picture finding this ratchet does not list
             # (picture_clip.check).
-            str(
-                (REPO_ROOT / "cad" / "config" / "picture-clip-baseline.toml").resolve()
-            ),
+            str(_resolved(REPO_ROOT / "cad" / "config" / "picture-clip-baseline.toml")),
             # The render refuses an undeclared drill-entry hazard, or a
             # declaration its plan does not bear out (drill_entry.check).
-            str((REPO_ROOT / "cad" / "config" / "drill-entry.toml").resolve()),
+            str(_resolved(REPO_ROOT / "cad" / "config" / "drill-entry.toml")),
             # The render refuses an undeclared micrometer check on a caliper-wide
             # band, or a declaration its plan does not bear out (gauge_choice.check).
-            str((REPO_ROOT / "cad" / "config" / "gauge-choice.toml").resolve()),
+            str(_resolved(REPO_ROOT / "cad" / "config" / "gauge-choice.toml")),
             # A wood or gray iron plan renders with its turning config's deeper
             # drilling limit (_process_plans.turning_config).
-            str(_process_plans.WOOD_TURNING_CONFIG.resolve()),
-            str(_process_plans.GRAY_IRON_TURNING_CONFIG.resolve()),
+            str(_resolved(_process_plans.WOOD_TURNING_CONFIG)),
+            str(_resolved(_process_plans.GRAY_IRON_TURNING_CONFIG)),
             *_executed_closure(cmd),
         }),
         "task_dep": [f"package:manifest:{part}" for part in parts],
@@ -4983,7 +5136,7 @@ def _prechips_standing_task() -> dict[str, Any]:
     return {
         "name": prechips_traveler.STANDING_STEM,
         "file_dep": sorted({
-            *(str(path.resolve()) for path in _process_plans.shop_files()),
+            *(str(_resolved(path)) for path in _process_plans.shop_files()),
             *_executed_closure(cmd),
         }),
         "targets": targets,
@@ -5025,7 +5178,7 @@ def _cam_task(stem: str) -> dict[str, Any]:
         sys.executable, str(SCRIPTS_DIR / "cam_nc.py"),
         stem, "--out", str(CAD_OUT),
     ]
-    runtime = str(_cam_programs.RUNTIME_PATH.resolve())
+    runtime = str(_resolved(_cam_programs.RUNTIME_PATH))
     # The inputs manifest.json records, which a release re-checks, and the
     # as-machined report's FreeCAD script (run after the post, not an input
     # of the NC).
@@ -5035,8 +5188,8 @@ def _cam_task(stem: str) -> dict[str, Any]:
     except (OSError, UnicodeError, SyntaxError, ValueError, KeyError, TypeError) as exc:
         return _failing_process_task(stem, label, str(exc), targets)
     deps = {
-        *(str(p.resolve()) for p in inputs.values()),
-        str(_cam_programs.AS_MACHINED_RUNTIME_PATH.resolve()),
+        *(str(_resolved(p)) for p in inputs.values()),
+        str(_resolved(_cam_programs.AS_MACHINED_RUNTIME_PATH)),
         *_executed_closure(cmd),
     }
     return {
@@ -5462,7 +5615,7 @@ def _canonical_targets(name: str) -> list[str]:
     if family == "part":
         return [
             _sldprt(subname), _part_execution_token(subname),
-            *(str(path.resolve()) for path in _part_configuration_outputs(subname)),
+            *(str(_resolved(path)) for path in _part_configuration_outputs(subname)),
         ]
     if family == "assembly":
         return [_sldasm(subname), _assembly_execution_token(subname)]
@@ -5533,11 +5686,11 @@ def _canonical_targets(name: str) -> list[str]:
             return []
     if name == "export":
         return [
-            str((CAD_OUT / "boxes" / "ha-harmonic-analyzer.json").resolve()),
-            str((REPORTS / "release-neutral.json").resolve()),
+            str(_resolved(CAD_OUT / "boxes" / "ha-harmonic-analyzer.json")),
+            str(_resolved(REPORTS / "release-neutral.json")),
         ]
     if name == "gallery":
-        return [str((REPORTS / "comparison-gallery.json").resolve())]
+        return [str(_resolved(REPORTS / "comparison-gallery.json"))]
     raise ValueError(f"unknown canonical target definition: {name}")
 
 
@@ -5708,16 +5861,16 @@ def canonical_target_owners(paths: Iterable[str] | None = None) -> dict[str, str
     output metadata is always consulted, including relocated outputs/collisions.
     Returned keys use OS path identity, not serialized path spelling.
     """
-    from cad.scripts._selected_execution import _path_identity, _workspace_path
+    from cad.scripts._selected_execution import _WorkspacePathResolver, _path_identity
 
-    workspace = REPO_ROOT.resolve(strict=False)
+    resolver = _WorkspacePathResolver(REPO_ROOT)
     requested = None if paths is None else {
-        _path_identity(_workspace_path(workspace, str(path))) for path in paths
+        _path_identity(resolver.workspace_path(str(path))) for path in paths
     }
     owners: dict[str, str] = {}
 
     def normalized(target: str | Path) -> str:
-        return _path_identity(_workspace_path(workspace, str(target)))
+        return _path_identity(resolver.workspace_path(str(target)))
 
     def queried_namespace(directory: Path) -> bool:
         if requested is None:

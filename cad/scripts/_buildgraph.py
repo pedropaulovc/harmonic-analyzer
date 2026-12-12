@@ -20,13 +20,16 @@ import contextlib
 import functools
 import hashlib
 import io
+import itertools
 import json
 import os
 import pickle
 import re
+import stat
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from dataclasses import asdict, fields
 from enum import Enum
 from pathlib import Path
@@ -870,6 +873,128 @@ RECIPE_SKIP_MODULES = frozenset({
 })
 
 
+def _is_reparse_entry(entry: os.DirEntry[str]) -> bool:
+    """True when ``entry`` is a symlink or (on Windows) any reparse point/junction."""
+    try:
+        if entry.is_symlink():
+            return True
+    except OSError:
+        return True
+    if os.name == "nt":
+        try:
+            attrs = entry.stat(follow_symlinks=False).st_file_attributes
+        except OSError:
+            return True
+        return bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    return False
+
+
+def _entry_is_dir(entry: os.DirEntry[str]) -> bool:
+    try:
+        return entry.is_dir(follow_symlinks=True)
+    except OSError:
+        return False
+
+
+def _entry_is_file(entry: os.DirEntry[str]) -> bool:
+    try:
+        return entry.is_file(follow_symlinks=True)
+    except OSError:
+        return False
+
+
+def _dir_identity(path: Path) -> tuple[int, int] | None:
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return (st.st_dev, st.st_ino) if st.st_ino else None
+
+
+def _scandir_files(
+    root: Path,
+    suffix: str,
+    *,
+    recursive: bool = True,
+    skip_dirs: frozenset[str] = frozenset(),
+    require_init: bool = False,
+) -> list[tuple[Path, Path]]:
+    """Enumerate files ending with ``suffix`` under ``root`` via ``os.scandir``.
+
+    Returns sorted ``(lexical_path, resolved_path)`` pairs. Matches
+    ``Path.rglob``'s default ``recurse_symlinks=False`` by never descending into
+    symlinked or junction directories, and tracks visited directories as a
+    defense-in-depth cycle guard. For non-reparse entries under an
+    already-resolved directory, ``resolved_dir / entry.name`` carries the exact
+    on-disk casing with zero extra ``_getfinalpathname`` syscalls; symlinked or
+    reparse file entries fall back to :func:`_resolved`. When ``Path.resolve``
+    is monkeypatched, always delegates to ``path.resolve``.
+    """
+    use_fast = Path.resolve is _ORIG_PATH_RESOLVE
+    resolved_root = _resolved(root)
+    if use_fast and root.is_absolute():
+        _RESOLVED_PATHS[str(root)] = resolved_root
+    results: list[tuple[Path, Path]] = []
+    visited_paths: set[Path] = {resolved_root}
+    visited_inodes: set[tuple[int, int]] = set()
+    root_id = _dir_identity(resolved_root)
+    if root_id is not None:
+        visited_inodes.add(root_id)
+
+    def walk(lexical_dir: Path, resolved_dir: Path, is_root: bool) -> None:
+        try:
+            with os.scandir(lexical_dir) as it:
+                entries = list(it)
+        except OSError:
+            return
+        if not is_root and require_init:
+            if not any(
+                e.name == "__init__.py" and _entry_is_file(e)
+                for e in entries
+            ):
+                return
+        for entry in entries:
+            name = entry.name
+            lexical_child = lexical_dir / name
+            reparse = _is_reparse_entry(entry)
+            if _entry_is_dir(entry):
+                if reparse or not recursive or name in skip_dirs:
+                    continue
+                if use_fast:
+                    resolved_child = resolved_dir / name
+                    if lexical_child.is_absolute():
+                        _RESOLVED_PATHS[str(lexical_child)] = resolved_child
+                else:
+                    resolved_child = _resolved(lexical_child)
+                if resolved_child in visited_paths:
+                    continue
+                try:
+                    st = entry.stat(follow_symlinks=False)
+                    child_id = (st.st_dev, st.st_ino) if st.st_ino else None
+                except OSError:
+                    child_id = None
+                if child_id is not None:
+                    if child_id in visited_inodes:
+                        continue
+                    visited_inodes.add(child_id)
+                visited_paths.add(resolved_child)
+                walk(lexical_child, resolved_child, False)
+                continue
+            if not name.endswith(suffix):
+                continue
+            if use_fast and not reparse:
+                resolved_child = resolved_dir / name
+                if lexical_child.is_absolute():
+                    _RESOLVED_PATHS[str(lexical_child)] = resolved_child
+            else:
+                resolved_child = _resolved(lexical_child)
+            results.append((lexical_child, resolved_child))
+
+    walk(root, resolved_root, True)
+    results.sort(key=lambda pair: pair[0])
+    return results
+
+
 @functools.lru_cache(maxsize=1)
 def _local_modules() -> dict[str, Path]:
     """Every local importable module a build script may pull in transitively,
@@ -912,24 +1037,16 @@ def _local_modules() -> dict[str, Path]:
     artefact.
     """
     out: dict[str, Path] = {}
-    for path in sorted(SCRIPTS_DIR.rglob("*.py")):
+    for path, _resolved_path in _scandir_files(
+        SCRIPTS_DIR,
+        ".py",
+        recursive=True,
+        skip_dirs=frozenset({"tests", "__pycache__"}),
+        require_init=True,
+    ):
+        if path.name in RECIPE_SKIP_MODULES or path.name.startswith("test_"):
+            continue
         relative = path.relative_to(SCRIPTS_DIR)
-        directories = relative.parts[:-1]
-        if (
-            path.name in RECIPE_SKIP_MODULES
-            or path.name.startswith("test_")
-            or any(part in {"tests", "__pycache__"} for part in directories)
-        ):
-            continue
-
-        # Only traverse real Python packages; skip arbitrary folders so
-        # external or tooling trees do not become geometry dependencies.
-        if any(
-            not (SCRIPTS_DIR.joinpath(*directories[:depth]) / "__init__.py").is_file()
-            for depth in range(1, len(directories) + 1)
-        ):
-            continue
-
         module_parts = (
             relative.parent.parts
             if path.name == "__init__.py"
@@ -947,7 +1064,7 @@ def _local_modules() -> dict[str, Path]:
 @functools.lru_cache(maxsize=None)
 def _module_by_path() -> dict[Path, str]:
     """Reverse of :func:`_local_modules`, keyed by resolved path."""
-    return {path.resolve(): name for name, path in _local_modules().items()}
+    return {_resolved(path): name for name, path in _local_modules().items()}
 
 
 # --- Machine-wide syntax-fact cache ---------------------------------------------
@@ -957,12 +1074,21 @@ def _module_by_path() -> dict[Path, str]:
 # outside the checkout (farm workspaces run clean -ffdx) and best-effort;
 # HARMONIC_BUILDGRAPH_CACHE overrides the directory or disables it ("off").
 _FACTS_ENV = "HARMONIC_BUILDGRAPH_CACHE"
-# Beyond this many entries a save keeps only what this process used, so a
-# long-lived store sheds old source versions (~0.6 MB per 2k entries).
-_FACTS_MAX_ENTRIES = 20_000
+# Beyond this many entries a save trims the oldest entries while keeping every
+# entry used by this process, so a long-lived store sheds old source versions
+# without a single-leaf worker wiping the shared host store (~6-7k entries per
+# commit across all fact namespaces; 30k gives ~4-5 commits of headroom).
+_FACTS_MAX_ENTRIES = 30_000
 # Bump when the encoded shape of a stored fact changes without _buildgraph.py
 # itself changing.
 _FACTS_SCHEMA = 1
+_THIS_FILE = Path(__file__).resolve()
+
+
+@functools.lru_cache(maxsize=None)
+def _file_version_tag(path: Path) -> str:
+    """Short content hash of an external analyzer source file."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
 class _BuiltinsOnly(pickle.Unpickler):
@@ -1047,9 +1173,16 @@ class _FactStore:
         self._dirty = False
         # Merge with whatever a concurrent process saved since we loaded: every
         # entry is content-addressed, so any union of them is still correct.
+        # Move entries touched by this process to the tail so capacity trimming
+        # sheds the oldest unused entries instead of wiping the shared store.
         merged = {**self._read(self._path), **(self._entries or {})}
+        for key in self._used:
+            merged.pop(key, None)
+        merged.update(self._used)
         if len(merged) > _FACTS_MAX_ENTRIES:
-            merged = dict(self._used)
+            keep = max(len(self._used), _FACTS_MAX_ENTRIES)
+            drop = len(merged) - keep
+            merged = dict(itertools.islice(merged.items(), drop, None))
         try:
             self._path.parent.mkdir(parents=True, exist_ok=True)
             fd, temporary = tempfile.mkstemp(
@@ -1066,16 +1199,52 @@ class _FactStore:
 _FACTS = _FactStore()
 
 
-def _persisted_facts(name: str, encode=lambda value: value, decode=lambda raw: raw):
+def _persisted_facts(
+    name: str,
+    encode=lambda value: value,
+    decode=lambda raw: raw,
+    *,
+    version_files: tuple[Path, ...] = (),
+    version_salt: str = "",
+):
     """Keep a pure ``text -> facts`` function's results in :data:`_FACTS`.
 
     ``encode`` must reduce the result to builtin containers of strings (the
     store refuses to unpickle anything else) and ``decode`` must rebuild it.
     Exceptions (a ``SyntaxError``) are never stored: the next process re-raises
     them by parsing again.
+
+    Because the pickle filename only hashes ``_buildgraph.py``, any decorated
+    function defined outside ``_buildgraph.py`` automatically folds the SHA-256
+    of its own source file (plus any extra ``version_files`` / ``version_salt``)
+    into the fact key so analyzer edits invalidate stale persisted entries.
     """
 
     def wrap(function):
+        code_file = function.__code__.co_filename
+        source_path = (
+            Path(code_file).resolve()
+            if code_file and not (code_file.startswith("<") and code_file.endswith(">"))
+            else None
+        )
+        watched_files = tuple(
+            sorted(
+                {
+                    *(
+                        (source_path,)
+                        if source_path is not None and source_path != _THIS_FILE
+                        else ()
+                    ),
+                    *(Path(p).resolve() for p in version_files),
+                }
+            )
+        )
+        code_tag = (
+            hashlib.sha256(function.__code__.co_code).hexdigest()[:16]
+            if source_path is None and not watched_files
+            else ""
+        )
+
         @functools.wraps(function)
         def facts(text: str, *extra):
             digest = hashlib.sha256()
@@ -1085,7 +1254,18 @@ def _persisted_facts(name: str, encode=lambda value: value, decode=lambda raw: r
                 repr(sorted(e)) if isinstance(e, (set, frozenset)) else repr(e)
                 for e in extra
             )
-            for part in (name, text, *parts):
+            version_parts: list[str] = []
+            for path in watched_files:
+                try:
+                    version_parts.append(f"file:{_file_version_tag(path)}")
+                except OSError:
+                    fallback = hashlib.sha256(function.__code__.co_code).hexdigest()[:16]
+                    version_parts.append(f"code:{fallback}")
+            if code_tag:
+                version_parts.append(f"code:{code_tag}")
+            if version_salt:
+                version_parts.append(f"salt:{version_salt}")
+            for part in (name, *version_parts, text, *parts):
                 digest.update(part.encode("utf-8", "surrogatepass"))
                 digest.update(b"\0")
             key = digest.digest()
@@ -1283,6 +1463,62 @@ def module_deps_of(script: Path) -> list[str]:
     return list(_module_closure(_resolved(script)))
 
 
+_ORIG_PATH_RESOLVE = Path.resolve
+_RESOLVED_PATHS: dict[str, Path] = {}
+
+
+def _resolve_absolute(path: Path) -> Path:
+    """Resolve an absolute ``path`` using parent-memoized ``lstat`` fast path.
+
+    For nonexistent targets (e.g. clean ``cad/out`` outputs), checking
+    ``os.lstat(resolved_parent / name)`` replaces 4-9 kernel ``_getfinalpathname``
+    and ``readlink`` calls with one ``lstat`` while still seeing any newly
+    created file, symlink or junction. Falls back to ``path.resolve()`` whenever
+    ``Path.resolve`` is monkeypatched, ``..``/8.3/trailing-dot components appear,
+    or the path exists on Windows (so NTFS canonical casing is preserved).
+    """
+    if Path.resolve is not _ORIG_PATH_RESOLVE:
+        return path.resolve()
+    key = str(path)
+    cached = _RESOLVED_PATHS.get(key)
+    if cached is not None:
+        return cached
+    parent_str, name = os.path.split(key)
+    if (
+        parent_str == key
+        or not name
+        or ".." in path.parts
+        or "~" in name
+        or name.endswith((".", " "))
+    ):
+        resolved = path.resolve()
+        _RESOLVED_PATHS[key] = resolved
+        return resolved
+    resolved_parent = _resolve_absolute(Path(parent_str))
+    candidate = resolved_parent / name
+    try:
+        st = os.lstat(candidate)
+    except (FileNotFoundError, NotADirectoryError):
+        # Neither exists nor is a symlink/junction: resolved path is exact.
+        _RESOLVED_PATHS[key] = candidate
+        return candidate
+    except OSError:
+        resolved = path.resolve()
+        _RESOLVED_PATHS[key] = resolved
+        return resolved
+    is_reparse = stat.S_ISLNK(st.st_mode) or (
+        os.name == "nt"
+        and bool(st.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    )
+    if is_reparse or os.name == "nt":
+        # Preserve exact NTFS on-disk casing for existing files and follow links.
+        resolved = path.resolve()
+    else:
+        resolved = candidate
+    _RESOLVED_PATHS[key] = resolved
+    return resolved
+
+
 def _resolved(path: Path) -> Path:
     """``path.resolve()``, once per ABSOLUTE path per process.
 
@@ -1295,12 +1531,7 @@ def _resolved(path: Path) -> Path:
     """
     if not path.is_absolute():
         return path.resolve()
-    return _resolved_absolute(path)
-
-
-@functools.lru_cache(maxsize=None)
-def _resolved_absolute(path: Path) -> Path:
-    return path.resolve()
+    return _resolve_absolute(path)
 
 
 @functools.lru_cache(maxsize=None)
@@ -1342,6 +1573,11 @@ def is_racy_mtime(mtime_s: float) -> bool:
     return time.time_ns() - int(mtime_s * 1e9) < _RACY_NS
 
 
+def is_racy_mtime_ns(mtime_ns: int) -> bool:
+    """True when a nanosecond mtime is too recent to identify file content."""
+    return time.time_ns() - mtime_ns < _RACY_NS
+
+
 def read_source(path: Path) -> str:
     """``path``'s UTF-8 text, re-read only when its (mtime_ns, size) moved.
 
@@ -1372,6 +1608,15 @@ def read_source(path: Path) -> str:
     return text
 
 
+_CACHE_CLEAR_HOOKS: list[Callable[[], None]] = []
+
+
+def _register_cache_clear_hook(hook: Callable[[], None]) -> None:
+    """Register a process-cache clearer invoked by :func:`clear_import_caches`."""
+    if hook not in _CACHE_CLEAR_HOOKS:
+        _CACHE_CLEAR_HOOKS.append(hook)
+
+
 def clear_import_caches() -> None:
     """Forget every per-process fact about the local module tree: the module map,
     each module's direct imports, the import closures, the resolved paths and the
@@ -1385,8 +1630,12 @@ def clear_import_caches() -> None:
     _module_by_path.cache_clear()
     _direct_local_imports.cache_clear()
     _module_closure.cache_clear()
-    _resolved_absolute.cache_clear()
+    _stamps_in_closure.cache_clear()
+    _file_version_tag.cache_clear()
+    _RESOLVED_PATHS.clear()
     _SOURCE_TEXT.clear()
+    for hook in _CACHE_CLEAR_HOOKS:
+        hook()
 
 
 # --- Syntax digests of recipe sources ---------------------------------------
@@ -1470,6 +1719,7 @@ def _drawing_registry_value(node: ast.AST) -> object:
 
 
 @functools.lru_cache(maxsize=32)
+@_persisted_facts("drawing_registry_source")
 def _drawing_registry_source(
     text: str, field_names: tuple[str, ...]
 ) -> tuple[str, tuple[tuple[object, str], ...]]:
@@ -1767,6 +2017,7 @@ def assembly_contract_reads(script: Path) -> frozenset[str] | None:
 
 
 @functools.lru_cache(maxsize=32)
+@_persisted_facts("dict_table_source")
 def _dict_table_source(
     text: str, table: str
 ) -> tuple[str, tuple[tuple[str, str], ...]]:
@@ -1971,6 +2222,20 @@ def fastener_rows_selected(
     return frozenset(selected)
 
 
+def data_deps_of_sources(sources: list[Path] | set[Path] | tuple[Path, ...]) -> list[str]:
+    """Resolved vendored DXF/DWG paths referenced by ``sources`` (scanned once each)."""
+    found: set[str] = set()
+    for src in sources:
+        try:
+            text = read_source(src)
+        except OSError:
+            continue
+        for literal in _data_literals(text):
+            candidate = REFERENCES_DIR / Path(literal).name
+            found.add(str(_resolved(candidate)))
+    return sorted(found)
+
+
 def data_deps_of(script: Path) -> list[str]:
     """Resolved paths of every vendored DXF/DWG artefact ``script`` (or a helper
     it imports) references by filename -- the run-time-imported input edges doit
@@ -1991,16 +2256,7 @@ def data_deps_of(script: Path) -> list[str]:
     named by a literal in the script's own import closure are ever listed.
     """
     sources = [_resolved(script), *(Path(p) for p in module_deps_of(script))]
-    found: set[str] = set()
-    for src in sources:
-        try:
-            text = read_source(src)
-        except OSError:
-            continue
-        for literal in _data_literals(text):
-            candidate = REFERENCES_DIR / Path(literal).name
-            found.add(str(_resolved(candidate)))
-    return sorted(found)
+    return data_deps_of_sources(sources)
 
 
 @functools.lru_cache(maxsize=1024)
@@ -2235,6 +2491,29 @@ def _config_tokens_in_source(path: Path) -> frozenset[str]:
     return frozenset(tokens)
 
 
+def config_files_of_sources(
+    sources: list[Path] | set[Path] | tuple[Path, ...],
+) -> frozenset[str]:
+    """Config file TOKENS read across an explicit deduplicated set of resolved sources.
+
+    Identical to unioning :func:`config_files_of` across every source's closure
+    when ``sources`` is already closed under :func:`module_deps_of`, while
+    scanning each shared helper only once.
+    """
+    tokens: set[str] = set()
+    saw_contract = False
+    for src in sources:
+        if src == ASSEMBLY_CONTRACT_PY:
+            saw_contract = True
+        try:
+            tokens |= _config_tokens_in_source(src)
+        except (_UnknownConfigUse, SyntaxError, OSError):
+            return frozenset({"**"})  # conservative: the whole config
+    if saw_contract:
+        tokens.add(ASSEMBLY_CONTRACTS_TOKEN)
+    return frozenset(tokens)
+
+
 @functools.lru_cache(maxsize=None)
 def config_files_of(script: Path) -> frozenset[str]:
     """Config file TOKENS a build script reads, across its transitive import
@@ -2253,36 +2532,39 @@ def config_files_of(script: Path) -> frozenset[str]:
     would make one declaration edit invalidate every feature leaf.
     """
     sources = [_resolved(script), *(Path(p) for p in module_deps_of(script))]
-    tokens: set[str] = set()
-    for src in sources:
-        try:
-            tokens |= _config_tokens_in_source(src)
-        except (_UnknownConfigUse, SyntaxError, OSError):
-            return frozenset({"**"})  # conservative: the whole config
-    # Per-assembly contracts are read by stem at run time, so importing
-    # _assembly_contract implies reading the assembly's contract.
-    if ASSEMBLY_CONTRACT_PY in sources:
-        tokens.add(ASSEMBLY_CONTRACTS_TOKEN)
-    return frozenset(tokens)
+    return config_files_of_sources(sources)
 
 
 # --- Token -> concrete file expansion helpers (pure; dodo.py adds per-task
 # narrowing of the "parts/*" token).
 def all_config_files() -> list[str]:
     """Every config file (recursive) -- the ``"**"`` whole-config expansion."""
-    return sorted(str(_resolved(p)) for p in CONFIG_DIR.rglob("*.yaml"))
+    return sorted(
+        str(resolved)
+        for _lexical, resolved in _scandir_files(CONFIG_DIR, ".yaml", recursive=True)
+    )
 
 
 def machine_family_files() -> list[str]:
     """Every machine/*.yaml (incl _base) -- the ``"machine/*"`` expansion."""
     d = CONFIG_DIR / "machine"
-    return sorted(str(_resolved(p)) for p in d.glob("*.yaml")) if d.is_dir() else []
+    return (
+        sorted(
+            str(resolved)
+            for _lexical, resolved in _scandir_files(d, ".yaml", recursive=False)
+        )
+        if d.is_dir()
+        else []
+    )
 
 
 def tolerance_family_files() -> list[str]:
     """Every tolerance group plus units/general base; whole-family expansion."""
     return sorted(
-        str(_resolved(p)) for p in (CONFIG_DIR / "tolerances").glob("*.yaml")
+        str(resolved)
+        for _lexical, resolved in _scandir_files(
+            CONFIG_DIR / "tolerances", ".yaml", recursive=False
+        )
     )
 
 
@@ -2290,7 +2572,14 @@ def parts_registry_files() -> list[str]:
     """Every parts/*.yaml (incl _defaults) -- the conservative ``"parts/*"``
     expansion (dodo.py narrows this per task)."""
     d = CONFIG_DIR / "parts"
-    return sorted(str(_resolved(p)) for p in d.glob("*.yaml")) if d.is_dir() else []
+    return (
+        sorted(
+            str(resolved)
+            for _lexical, resolved in _scandir_files(d, ".yaml", recursive=False)
+        )
+        if d.is_dir()
+        else []
+    )
 
 
 def assembly_contract_file(stem: str) -> str:
@@ -2298,7 +2587,7 @@ def assembly_contract_file(stem: str) -> str:
     ``"assemblies/*"`` expansion for that assembly's own tasks. Listed whether
     or not it exists, so a missing contract fails the task loud."""
     dashed = stem.replace("_", "-")
-    return str((ASSEMBLY_CONTRACT_DIR / f"{dashed}.yaml").resolve())
+    return str(_resolved(ASSEMBLY_CONTRACT_DIR / f"{dashed}.yaml"))
 
 
 def interference_module(stem: str) -> str:
@@ -2312,14 +2601,21 @@ def interference_module(stem: str) -> str:
 def interference_contract_file(stem: str) -> str:
     """Resolved path of :func:`interference_module`'s source. Listed whether
     or not it exists, so a missing table fails the task loud."""
-    return str((SCRIPTS_DIR / f"{interference_module(stem)}.py").resolve())
+    return str(_resolved(SCRIPTS_DIR / f"{interference_module(stem)}.py"))
 
 
 def assembly_contract_files() -> list[str]:
     """Every assembly contract -- the conservative ``"assemblies/*"``
     expansion for a consumer that is not one assembly's task."""
     d = ASSEMBLY_CONTRACT_DIR
-    return sorted(str(p.resolve()) for p in d.glob("*.yaml")) if d.is_dir() else []
+    return (
+        sorted(
+            str(resolved)
+            for _lexical, resolved in _scandir_files(d, ".yaml", recursive=False)
+        )
+        if d.is_dir()
+        else []
+    )
 
 
 def part_row_files(dashed_name: str) -> list[str]:
@@ -2338,32 +2634,18 @@ def part_row_files(dashed_name: str) -> list[str]:
 _PART_STAMP_PRIMITIVES = frozenset({"part_properties", "save_part_and_images"})
 
 
-@functools.lru_cache(maxsize=1)
-def _stamping_modules() -> frozenset[str]:
-    """Module stems that contain a function which TRANSITIVELY calls a part
-    stamping primitive -- a whole-program, function-level call graph over every
-    local module.
-
-    This is precise where a module-level "is it imported" test is not: an assembly
-    that imports a part builder only for CONSTANTS (``build_summing_assembly`` <-
-    ``build_boss_hook`` values), or that calls only a builder's MATH helpers
-    (``build_paper_drive_assembly`` -> ``_gear`` -> ``build_cone_gear.gap_area_in_disc``),
-    never reaches a stamping primitive and is correctly NOT a stamper -- so a
-    registry-row edit rebuilds the relevant PART and merely REFRESHES the assembly,
-    no FULL (codex review). An assembly that genuinely generated+stamped an
-    in-script part (``save_part_and_images`` reached from its build) would be a
-    stamper. Stamping is always a by-name call, so
-    name-based edges capture every real path (no under-detection). A module that
-    fails to read or parse contributes no function but stays an import target."""
+def _stamping_modules_for(scope: dict[str, Path]) -> frozenset[str]:
+    """Run the function-level stamping fixpoint over ``scope`` (a closed subset
+    of :func:`_local_modules`)."""
     local = _local_modules()
     func_calls: dict[
         tuple[str, str], tuple[frozenset[str], frozenset[tuple[str, str]]]
     ] = {}
     imp_name: dict[str, dict[str, tuple[str, str]]] = {}  # stem -> name -> (mod, orig)
     imp_alias: dict[str, dict[str, str]] = {}  # stem -> alias -> mod
-    for stem, path in local.items():
+    for stem, path in scope.items():
         try:
-            syntax = _module_syntax(path.read_text(encoding="utf-8"))
+            syntax = _module_syntax(read_source(path))
         except (OSError, SyntaxError):
             continue
         n2q: dict[str, tuple[str, str]] = {}
@@ -2407,6 +2689,31 @@ def _stamping_modules() -> frozenset[str]:
     return frozenset(stem for stem, _ in stamping)
 
 
+@functools.lru_cache(maxsize=1)
+def _stamping_modules() -> frozenset[str]:
+    """Module stems that contain a function which TRANSITIVELY calls a part
+    stamping primitive -- a whole-program, function-level call graph over every
+    local module."""
+    return _stamping_modules_for(_local_modules())
+
+
+@functools.lru_cache(maxsize=None)
+def _stamps_in_closure(stem: str) -> bool:
+    """True when ``stem`` reaches a stamping primitive within its own local
+    import closure (avoiding reading all ~1250 local modules for one assembly)."""
+    local = _local_modules()
+    path = local.get(stem)
+    if path is None:
+        return False
+    by_path = _module_by_path()
+    scope: dict[str, Path] = {stem: path}
+    for dep in _module_closure(_resolved(path)):
+        mod = by_path.get(Path(dep))
+        if mod is not None and mod in local:
+            scope[mod] = local[mod]
+    return stem in _stamping_modules_for(scope)
+
+
 def stamps_part_properties(script: Path) -> bool:
     """True when this script generates and stamps a part-registry-owned part.
 
@@ -2414,7 +2721,7 @@ def stamps_part_properties(script: Path) -> bool:
     of their part (#1610). The predicate controls referenced part-row and
     part-template recipe dependencies.
     """
-    return script.stem in _stamping_modules()
+    return _stamps_in_closure(script.stem)
 
 
 def dependents_of(stem: str) -> list[str]:

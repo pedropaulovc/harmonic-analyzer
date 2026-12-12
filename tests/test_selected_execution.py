@@ -9,6 +9,7 @@ import json
 import ntpath
 import os
 import posixpath
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -885,3 +886,99 @@ def test_matching_provider_root_keeps_workspace_escape_refusal(case, capsys):
     assert _run(case) == 3
     assert not case.events
     assert "escapes selected workspace" in capsys.readouterr().err
+
+
+def _make_dir_link(link: Path, target: Path) -> None:
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except OSError:
+        if os.name != "nt":
+            raise
+        subprocess.run(
+            ["cmd", "/c", "mklink", "/J", str(link), str(target)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+
+def _remove_dir_link(link: Path) -> None:
+    if link.is_symlink():
+        link.unlink()
+    elif link.exists():
+        link.rmdir()
+
+
+@pytest.mark.parametrize("case_sensitive", [False, True])
+def test_workspace_path_resolver_matches_workspace_path_across_cases_and_links(
+    tmp_path, monkeypatch, case_sensitive
+):
+    normcase = posixpath.normcase if case_sensitive else ntpath.normcase
+    monkeypatch.setattr(os.path, "normcase", normcase)
+    workspace = tmp_path / "ws"
+    (workspace / "cad" / "scripts").mkdir(parents=True)
+    existing = workspace / "cad" / "scripts" / "Example.py"
+    existing.write_text("x = 1\n", encoding="utf-8")
+
+    # Real in-workspace and escaping directory links/junctions.
+    outside_dir = tmp_path / "outside_dir"
+    outside_dir.mkdir()
+    (outside_dir / "secret.txt").write_text("nope\n", encoding="utf-8")
+    in_link = workspace / "cad" / "alias_scripts"
+    out_link = workspace / "cad" / "escape_link"
+    _make_dir_link(in_link, workspace / "cad" / "scripts")
+    _make_dir_link(out_link, outside_dir)
+
+    try:
+        resolver = selected._WorkspacePathResolver(workspace)
+        samples = [
+            str(workspace),
+            str(existing),
+            "cad/scripts/Example.py",
+            # Differing case against existing file: must match Path.resolve() host
+            # OS semantics regardless of monkeypatched os.path.normcase.
+            "cad/scripts/example.py",
+            str(workspace / "cad" / "scripts" / "example.py"),
+            str(in_link / "Example.py"),
+            "cad/alias_scripts/example.py",
+            str(workspace / "cad" / "out" / "sldprt" / "Part.SLDPRT"),
+            str(workspace / "cad" / "out" / "sldprt" / "part.SLDPRT"),
+            str(workspace / "cad" / "scripts" / ".." / "out" / "target.txt"),
+        ]
+        for sample in samples:
+            assert resolver.workspace_path(sample) == selected._workspace_path(workspace, sample), sample
+
+        # Distinct casings of nonexistent files never collide in the resolver cache.
+        upper = resolver.workspace_path(str(workspace / "cad" / "out" / "Part.x"))
+        lower = resolver.workspace_path(str(workspace / "cad" / "out" / "part.x"))
+        assert upper == "cad/out/Part.x"
+        assert lower == "cad/out/part.x"
+
+        # Escaping paths (direct and via symlink/junction) raise identically.
+        for escaping in (
+            str(tmp_path / "outside.txt"),
+            str(out_link / "secret.txt"),
+            "cad/escape_link/secret.txt",
+        ):
+            with pytest.raises(selected.SelectedExecutionError, match="escapes selected workspace"):
+                resolver.workspace_path(escaping)
+
+        # Embedded NUL bytes on nonexistent subtrees raise SelectedExecutionError.
+        for bad in (
+            "cad/out/nonexistent/bad\x00name.txt",
+            str(workspace / "cad" / "out" / "nonexistent" / "bad\x00name.txt"),
+        ):
+            with pytest.raises(selected.SelectedExecutionError, match="cannot normalize task path"):
+                resolver.workspace_path(bad)
+
+        # Drive-less root-relative paths on Windows match _workspace_path.
+        if os.name == "nt":
+            rel_to_drive = "\\" + str(existing.relative_to(existing.anchor))
+            assert resolver.workspace_path(rel_to_drive) == selected._workspace_path(
+                workspace, rel_to_drive
+            )
+            with pytest.raises(selected.SelectedExecutionError, match="escapes selected workspace"):
+                resolver.workspace_path("\\nonexistent_root_escape\\foo.txt")
+    finally:
+        _remove_dir_link(in_link)
+        _remove_dir_link(out_link)

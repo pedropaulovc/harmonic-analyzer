@@ -6452,3 +6452,137 @@ def test_vendor_parts_do_not_depend_on_paper_drive_stock_check_modules(
     dep_names = {Path(path).name for path in dodo._part_file_deps(script, stem)}
     assert "paper_drive_stock_envelope.py" not in dep_names
     assert "paper_drive_stock_inspection.py" not in dep_names
+
+
+def test_fast_part_configuration_outputs_matches_part_configuration_exports_for_every_part():
+    from _part_configuration_exports import part_configuration_outputs
+
+    dodo = _load_dodo()
+    stems = dodo.part_stems()
+    assert len(stems) > 100
+    for stem in stems:
+        assert dodo._part_configuration_outputs(stem) == part_configuration_outputs(
+            stem, dodo.CAD_OUT
+        ), stem
+
+
+def test_closure_equality_single_leaf_vs_full_generators_and_cache_keys():
+    """#785 ironclad rule: single-leaf canonical construction produces the exact
+    same file_dep, targets, task_dep, and cache key as the full task generators."""
+    dodo = _load_dodo()
+
+    full_parts = {f"part:{t['name']}": t for t in dodo.task_part()}
+    full_asms = {f"assembly:{t['name']}": t for t in dodo.task_assembly()}
+    full_draws = {f"drawing:{t['name']}": t for t in dodo.task_drawing()}
+    full_soundness = {
+        f"verify_soundness:{t['name']}": t for t in dodo.task_verify_soundness()
+    }
+    full_checks = {f"check:{t['name']}": t for t in dodo.task_check()}
+
+    samples = [
+        ("part:dt_cone_gear", full_parts["part:dt_cone_gear"], True),
+        ("part:sh_vn_chain_link", full_parts["part:sh_vn_chain_link"], True),
+        ("assembly:pd_paper_drive", full_asms["assembly:pd_paper_drive"], True),
+        ("drawing:dt_cone_gear", full_draws["drawing:dt_cone_gear"], True),
+        ("verify_soundness:pd_paper_drive", full_soundness["verify_soundness:pd_paper_drive"], True),
+        ("check:math", full_checks["check:math"], False),
+        ("check:graph", full_checks["check:graph"], False),
+    ]
+    for label, full_def, cacheable in samples:
+        (selected_task,) = dodo.canonical_tasks([label])
+        full_file_dep = set(full_def.get("file_dep", []))
+        assert selected_task.file_dep == full_file_dep, label
+        assert list(selected_task.targets) == list(full_def.get("targets", [])), label
+        assert sorted(selected_task.task_dep) == sorted(full_def.get("task_dep", [])), label
+        if cacheable:
+            # Compare memoized dodo._cache_key against un-memoized _cache.cache_key.
+            assert dodo._cache_key(sorted(selected_task.file_dep), label) == (
+                dodo._cache.cache_key(
+                    sorted(full_file_dep), dodo.ContentChecker._digest, label
+                )
+            ), label
+
+
+def test_part_configuration_outputs_fails_loud_on_mistyped_top_level_key(
+    tmp_path, monkeypatch
+):
+    import _config
+    from _part_configuration_exports import part_configuration_outputs
+
+    dodo = _load_dodo()
+    parts_dir = tmp_path / "parts"
+    parts_dir.mkdir()
+    (parts_dir / "_defaults.yaml").write_text("defaults: {}\n", encoding="utf-8")
+    (parts_dir / "bad-part.yaml").write_text(
+        "wrong-key:\n  number: MHA-XX-01\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(dodo, "CONFIG_DIR", tmp_path)
+    monkeypatch.setattr(_config, "CONFIG_DIR", tmp_path)
+    _config._doc.cache_clear()
+    _config._parts_registry.cache_clear()
+    try:
+        with pytest.raises(ValueError, match="must define exactly the part 'bad-part'"):
+            part_configuration_outputs("bad_part", tmp_path)
+        with pytest.raises(ValueError, match="must define exactly the part 'bad-part'"):
+            dodo._part_configuration_outputs("bad_part")
+    finally:
+        _config._doc.cache_clear()
+        _config._parts_registry.cache_clear()
+
+
+def test_write_digest_sidecar_restores_external_overwrite_and_clears_cache(tmp_path):
+    import _buildgraph as bg
+
+    dodo = _load_dodo()
+    sidecar = tmp_path / "test.digest"
+    old_mtime = time.time() - 60.0
+
+    bg.clear_import_caches()
+    try:
+        resolved = dodo._write_digest_sidecar(sidecar, "abc123")
+        assert Path(resolved).read_text(encoding="utf-8") == "abc123\n"
+        # Backdate past _RACY_NS so _WRITTEN_SIDECARS memoizes the settled stamp.
+        os.utime(sidecar, (old_mtime, old_mtime))
+        dodo._write_digest_sidecar(sidecar, "abc123")
+        assert sidecar in dodo._WRITTEN_SIDECARS
+
+        # External overwrite (even same length) must be detected and restored.
+        sidecar.write_text("zzz999\n", encoding="utf-8")
+        dodo._write_digest_sidecar(sidecar, "abc123")
+        assert sidecar.read_text(encoding="utf-8") == "abc123\n"
+
+        bg.clear_import_caches()
+        assert not dodo._WRITTEN_SIDECARS
+    finally:
+        bg.clear_import_caches()
+
+
+def test_rel_tag_tracks_chdir_for_relative_paths_and_clears_cache(monkeypatch):
+    import _buildgraph as bg
+
+    dodo = _load_dodo()
+    bg.clear_import_caches()
+    try:
+        monkeypatch.chdir(dodo.SCRIPTS_DIR)
+        assert dodo._rel_tag("build_dt_cone_gear.py") == "cad/scripts/build_dt_cone_gear.py"
+
+        monkeypatch.chdir(dodo.REPO_ROOT / "cad")
+        assert dodo._rel_tag("build_dt_cone_gear.py") == "cad/build_dt_cone_gear.py"
+
+        abs_script = str(dodo.SCRIPTS_DIR / "build_dt_cone_gear.py")
+        assert dodo._rel_tag(abs_script) == "cad/scripts/build_dt_cone_gear.py"
+        assert (dodo.REPO_ROOT, abs_script) in dodo._REL_TAG_CACHE
+
+        bg.clear_import_caches()
+        assert not dodo._REL_TAG_CACHE
+    finally:
+        bg.clear_import_caches()
+
+
+def test_cached_mode_for_drawing_preserves_script_path_on_syntax_error(tmp_path):
+    dodo = _load_dodo()
+    broken = tmp_path / "draw_broken_syntax.py"
+    broken.write_text("def (:\n", encoding="utf-8")
+    with pytest.raises(SyntaxError) as exc_info:
+        dodo._cached_mode_for_drawing(broken)
+    assert exc_info.value.filename == str(broken)

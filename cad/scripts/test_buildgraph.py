@@ -3020,3 +3020,259 @@ def test_syntax_digest_covers_only_parsable_recipe_code(recipe_tree, tmp_path):
         assert bg.syntax_digest(path) is None, path
     assert bg.source_text_digest(recipe_tree / "test_widget.py") is None
     assert bg.source_text_digest(tmp_path / "tool.py") is None
+
+
+def test_stamps_part_properties_closure_matches_whole_program():
+    whole = bg._stamping_modules()
+    for asm in ASSEMBLY_ORDER:
+        script = script_for(asm)
+        assert stamps_part_properties(script) == (script.stem in whole), asm
+    sample_parts = [
+        SCRIPTS_DIR / "build_dt_cone_gear.py",
+        SCRIPTS_DIR / "build_sh_vn_brass_fillister_screw.py",
+        SCRIPTS_DIR / "build_sh_vn_chain_link.py",
+    ]
+    for script in sample_parts:
+        assert stamps_part_properties(script) == (script.stem in whole), script.name
+
+
+def test_fast_scandir_and_resolve_match_stdlib_path_resolve(tmp_path):
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    missing = tmp_path / "nonexistent" / "deep" / "target.SLDPRT"
+
+    bg.clear_import_caches()
+    try:
+        pairs = bg._scandir_files(tmp_path, ".py", recursive=True, require_init=True)
+        assert pairs == [
+            (pkg / "__init__.py", (pkg / "__init__.py").resolve()),
+            (pkg / "mod.py", (pkg / "mod.py").resolve()),
+        ]
+        assert bg._resolved(pkg / "mod.py") == (pkg / "mod.py").resolve()
+        assert bg._resolved(missing) == missing.resolve()
+    finally:
+        bg.clear_import_caches()
+
+
+def test_drawing_registry_and_dict_table_sources_persist_in_facts_store(
+    tmp_path, monkeypatch
+):
+    from _drawing_registry import DRAWINGS_BY_NAME
+
+    reg_source = (SCRIPTS_DIR / "_drawing_registry.py").read_text(encoding="utf-8")
+    cat_source = (SCRIPTS_DIR / "_fastener_catalog.py").read_text(encoding="utf-8")
+    spec = DRAWINGS_BY_NAME["pd_platen_guide"]
+
+    _fresh_store(monkeypatch, tmp_path)
+    bg._drawing_registry_source.cache_clear()
+    bg._dict_table_source.cache_clear()
+    expected_reg = bg.drawing_registry_recipe(reg_source, spec)
+    expected_cat = bg.dict_table_recipe(cat_source, "FASTENERS", frozenset())
+    bg._FACTS.save()
+
+    _fresh_store(monkeypatch, tmp_path)
+    bg._drawing_registry_source.cache_clear()
+    bg._dict_table_source.cache_clear()
+    with patch.object(bg.ast, "parse", side_effect=AssertionError("re-parsed")):
+        assert bg.drawing_registry_recipe(reg_source, spec) == expected_reg
+        assert bg.dict_table_recipe(cat_source, "FASTENERS", frozenset()) == expected_cat
+
+
+def test_yaml_digest_persists_in_facts_store_and_preserves_errors(tmp_path, monkeypatch):
+    import yaml as pyyaml
+    import _yaml_digest
+
+    _fresh_store(monkeypatch, tmp_path)
+    _yaml_digest._yaml_analyzer_tag.cache_clear()
+    _yaml_digest.yaml_digest.cache_clear()
+    raw = b"first: 1\nsecond: 2  # comment\n"
+    expected = _yaml_digest.yaml_digest(raw)
+    assert expected is not None
+    bg._FACTS.save()
+
+    _fresh_store(monkeypatch, tmp_path)
+    _yaml_digest.yaml_digest.cache_clear()
+    with patch.object(pyyaml, "load", side_effect=AssertionError("re-parsed")):
+        assert _yaml_digest.yaml_digest(raw) == expected
+
+    # Changing PyYAML version invalidates persisted YAML digests.
+    _fresh_store(monkeypatch, tmp_path)
+    monkeypatch.setattr(pyyaml, "__version__", "999.0.test")
+    _yaml_digest._yaml_analyzer_tag.cache_clear()
+    _yaml_digest.yaml_digest.cache_clear()
+    calls = []
+    real_load = pyyaml.load
+
+    def spy_load(*args, **kwargs):
+        calls.append(args[0])
+        return real_load(*args, **kwargs)
+
+    with patch.object(pyyaml, "load", side_effect=spy_load):
+        assert _yaml_digest.yaml_digest(raw) == expected
+    assert calls == [raw]
+    _yaml_digest._yaml_analyzer_tag.cache_clear()
+    _yaml_digest.yaml_digest.cache_clear()
+
+    # Malformed YAML returns None and is never stored; ValueError still propagates.
+    assert _yaml_digest.yaml_digest(b"bad: [\n") is None
+    with pytest.raises(ValueError):
+        _yaml_digest.yaml_digest(b"date: 2026-13-01\n")
+
+
+def test_external_persisted_facts_invalidate_when_analyzer_source_changes(
+    tmp_path, monkeypatch
+):
+    import _cam_programs
+    import _process_plans
+
+    plan_text = 'revision = "{{cad.revision}}"\n'
+    cam_text = 'PROGRAMS = [("op1", ["face"])]\n'
+
+    _fresh_store(monkeypatch, tmp_path)
+    _process_plans._plan_summary.cache_clear()
+    _cam_programs._program_names_from_source.cache_clear()
+    assert _process_plans._plan_summary(plan_text, "demo") == (
+        _process_plans.ENROLLED_REVISION,
+        (),
+    )
+    assert _cam_programs._program_names_from_source(cam_text) == ("op1",)
+    bg._FACTS.save()
+
+    # Same analyzer source tag -> served from persisted store without re-parsing.
+    _fresh_store(monkeypatch, tmp_path)
+    _process_plans._plan_summary.cache_clear()
+    _cam_programs._program_names_from_source.cache_clear()
+    with (
+        patch.object(_process_plans.tomllib, "loads", side_effect=AssertionError("re-parsed")),
+        patch.object(_cam_programs.ast, "parse", side_effect=AssertionError("re-parsed")),
+    ):
+        assert _process_plans._plan_summary(plan_text, "demo") == (
+            _process_plans.ENROLLED_REVISION,
+            (),
+        )
+        assert _cam_programs._program_names_from_source(cam_text) == ("op1",)
+
+    # Changing the external analyzer's file version tag forces a fresh parse.
+    _fresh_store(monkeypatch, tmp_path)
+    _process_plans._plan_summary.cache_clear()
+    _cam_programs._program_names_from_source.cache_clear()
+    monkeypatch.setattr(bg, "_file_version_tag", lambda _p: "changed-analyzer")
+    plan_calls = []
+    cam_calls = []
+    real_toml = _process_plans.tomllib.loads
+    real_ast = _cam_programs.ast.parse
+
+    def spy_toml(text):
+        plan_calls.append(text)
+        return real_toml(text)
+
+    def spy_ast(text):
+        cam_calls.append(text)
+        return real_ast(text)
+
+    with (
+        patch.object(_process_plans.tomllib, "loads", side_effect=spy_toml),
+        patch.object(_cam_programs.ast, "parse", side_effect=spy_ast),
+    ):
+        assert _process_plans._plan_summary(plan_text, "demo") == (
+            _process_plans.ENROLLED_REVISION,
+            (),
+        )
+        assert _cam_programs._program_names_from_source(cam_text) == ("op1",)
+    assert plan_calls == [plan_text]
+    assert cam_calls == [cam_text]
+
+
+def test_scandir_files_skips_dir_symlinks_and_survives_cycles(tmp_path):
+    import os
+    import subprocess
+
+    root = tmp_path / "tree"
+    pkg = root / "pkg"
+    pkg.mkdir(parents=True)
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "mod.py").write_text("x = 1\n", encoding="utf-8")
+
+    external = tmp_path / "external_pkg"
+    external.mkdir()
+    (external / "__init__.py").write_text("", encoding="utf-8")
+    (external / "leak.py").write_text("y = 2\n", encoding="utf-8")
+
+    def link_dir(link: Path, target: Path) -> None:
+        try:
+            link.symlink_to(target, target_is_directory=True)
+        except OSError:
+            if os.name != "nt":
+                raise
+            subprocess.run(
+                ["cmd", "/c", "mklink", "/J", str(link), str(target)],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+    cycle_link = pkg / "loop"
+    ext_link = root / "ext_link"
+    link_dir(cycle_link, root)
+    link_dir(ext_link, external)
+
+    bg.clear_import_caches()
+    try:
+        pairs = bg._scandir_files(root, ".py", recursive=True, require_init=True)
+        assert pairs == [
+            (pkg / "__init__.py", (pkg / "__init__.py").resolve()),
+            (pkg / "mod.py", (pkg / "mod.py").resolve()),
+        ]
+    finally:
+        for link in (cycle_link, ext_link):
+            if link.is_symlink():
+                link.unlink()
+            elif link.exists():
+                link.rmdir()
+        bg.clear_import_caches()
+
+
+def test_fact_store_trims_oldest_entries_without_wiping_shared_store(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(bg, "_FACTS_MAX_ENTRIES", 5)
+    store1 = _fresh_store(monkeypatch, tmp_path)
+    for i in range(5):
+        store1.put(f"k{i}".encode(), f"v{i}")
+    store1.save()
+
+    # A single-leaf worker touches only k0 and adds k5 (6 > 5).
+    store2 = _fresh_store(monkeypatch, tmp_path)
+    assert store2.get(b"k0") == (True, "v0")
+    store2.put(b"k5", "v5")
+    store2.save()
+
+    store3 = _fresh_store(monkeypatch, tmp_path)
+    # Retained 5 entries: worker's {k0, k5} plus the 3 newest untouched {k2, k3, k4}.
+    assert store3.get(b"k0") == (True, "v0")
+    assert store3.get(b"k5") == (True, "v5")
+    assert store3.get(b"k4") == (True, "v4")
+    assert store3.get(b"k3") == (True, "v3")
+    assert store3.get(b"k2") == (True, "v2")
+    assert store3.get(b"k1") == (False, None)
+
+
+def test_config_files_of_sources_and_data_deps_of_sources_match_per_script_union():
+    scripts = [
+        SCRIPTS_DIR / "build_dt_cone_gear.py",
+        SCRIPTS_DIR / "build_fr_nameplate.py",
+        SCRIPTS_DIR / "build_pd_platen.py",
+    ]
+    resolved_all: set[Path] = set()
+    per_script_cfg: set[str] = set()
+    per_script_data: set[str] = set()
+    for script in scripts:
+        resolved_all.add(bg._resolved(script))
+        for dep in module_deps_of(script):
+            resolved_all.add(Path(dep))
+        per_script_cfg |= config_files_of(script)
+        per_script_data |= set(data_deps_of(script))
+    assert bg.config_files_of_sources(resolved_all) == frozenset(per_script_cfg)
+    assert set(bg.data_deps_of_sources(resolved_all)) == per_script_data
