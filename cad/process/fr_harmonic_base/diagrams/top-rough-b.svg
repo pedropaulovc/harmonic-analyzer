@@ -4,9 +4,9 @@
   <text class="title" x="16" y="18">Setup 10, files 10 and 11 again: clamping B, the frame turned end for end (plan, to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
   <line class="centre-line" x1="10.0" y1="327.5" x2="590.0" y2="327.5"/>
-  <text class="label" x="14.0" y="322.5">front</text>
+  <text class="label" x="14.0" y="314.0">front</text>
   <line class="centre-line" x1="10.0" y1="277.5" x2="590.0" y2="277.5"/>
-  <text class="label" x="14.0" y="272.5">middle</text>
+  <text class="label" x="14.0" y="264.0">middle</text>
   <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
   <text class="label" x="14.0" y="222.5">back</text>
   <polygon class="part-rest" points="431.6,335.5 481.2,335.5 481.2,224.0 431.6,224.0"/>

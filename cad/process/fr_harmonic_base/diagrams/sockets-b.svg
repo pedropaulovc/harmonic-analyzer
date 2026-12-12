@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale. Plan at 20 px/in: as clamping A, the frame turned end for end about the vertical (R at the back, W on the right), its middle again 1.42 behind the table's front edge: the bored sockets A2 and A4 now in front over the table's front edge; the 3D probe's ball in R1 (now on the right) and R2, .705 in front of the middle; step clamps (6 in straps, studs 2.25 past the ends) from the front T-slot over folded tape, toes .21 behind the middle; dashed, the sockets A1 and A3 (G55, G57) toward the column, to bore at their transferred centres. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
   <text class="title" x="16" y="18">Setup 15, files 23 and 24: clamping B, picked on R1 and R2 again; A1 and A3 (plan, to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
   <line class="centre-line" x1="10.0" y1="327.5" x2="590.0" y2="327.5"/>
-  <text class="label" x="14.0" y="322.5">front</text>
+  <text class="label" x="14.0" y="314.0">front</text>
   <line class="centre-line" x1="10.0" y1="277.5" x2="590.0" y2="277.5"/>
-  <text class="label" x="14.0" y="272.5">middle</text>
+  <text class="label" x="14.0" y="264.0">middle</text>
   <line class="centre-line" x1="10.0" y1="227.5" x2="590.0" y2="227.5"/>
   <text class="label" x="14.0" y="222.5">back</text>
   <polygon class="part-kept" points="480.0,236.2 479.7,232.8 478.7,229.5 477.0,226.4 474.8,223.8 472.2,221.6 469.1,220.0 465.8,219.0 462.4,218.6 137.6,218.6 134.2,219.0 130.9,220.0 127.8,221.6 125.2,223.8 123.0,226.4 121.3,229.5 120.3,232.8 120.0,236.2 120.0,427.2 120.3,430.6 121.3,433.9 123.0,437.0 125.2,439.7 127.8,441.8 130.9,443.5 134.2,444.5 137.6,444.8 462.4,444.8 465.8,444.5 469.1,443.5 472.2,441.8 474.8,439.7 477.0,437.0 478.7,433.9 479.7,430.6 480.0,427.2"/>
