@@ -32,6 +32,10 @@ from _drawing_common import rebuild_drawing
 from _drawing_projection import model_points_in_view
 from _drawing_ray_pick import RayPick, ViewRayCaster, _to_model
 from _drawing_scan import _span_scan_attrs
+from _drawing_section_identity import (
+    _resolve_section_visibility_view,
+    _section_visibility_identity,
+)
 from _drawing_selection import _activate_and_select_view, _select_view_entity
 import _telemetry
 
@@ -642,14 +646,6 @@ def _visibility_owner_chain(component: Any, *, label: str) -> tuple[_VisibilityO
         chain.append(owner)
         component = _early_bound(component.GetParent(), "IComponent2")
     return tuple(chain)
-
-
-from _drawing_section_identity import (  # noqa: F401 (re-export)
-    _SectionVisibilityIdentity,
-    _resolve_section_visibility_view,
-    _section_views,
-    _section_visibility_identity,
-)
 
 
 def _section_source_document(view: Any, *, label: str) -> Any:

@@ -704,7 +704,12 @@ def test_section_releases_all_transient_component_proxies_before_reresolution(mo
             assert alive == [], [type(value).__name__ for value in alive]
         return original_resolve(app, identity, label=label)
 
+    import _drawing_section_identity
+
     monkeypatch.setattr(visibility, "_resolve_section_visibility_view", resolve)
+    monkeypatch.setattr(
+        _drawing_section_identity, "_resolve_section_visibility_view", resolve
+    )
     if entrypoint == "instances":
         returned = visibility.set_drawing_view_instance_visibility(
             adapter, view, frozenset({"item-1"}), mode="show", label="lifetime"
