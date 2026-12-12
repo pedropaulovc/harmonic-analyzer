@@ -995,6 +995,7 @@ def test_rod_drill_identifier_and_native_callout_process_share_the_hole_spec() -
     import _config
 
     assert _config.parts("sh-vn-pivot-pin")["number"] in ch_rocker_arm_notes.ROD_PIN_MATE_CALLOUT
+    assert "DROP THRU" in drawing.ROD_PIN_DROP_THRU
     assert drawing.ROD_HOLE_SPEC is ch_rocker_arm_spec.ROD_HOLE_SPEC
 
 

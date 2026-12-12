@@ -514,8 +514,9 @@ def test_part_config_is_a_bonded_built_up_part() -> None:
     finish = str(config["finish"])
     assert "RAL 6005" in finish
     assert "SSPC-SP 3" in finish
-    assert "MASK MACHINED FACES" in finish
-    assert "OIL BARE FACES ISO VG 32" in finish
+    assert "ODs" in finish
+    assert "MASK BORES/FACES/JOINTS" in finish
+    assert "OIL VG 32" in finish
     # Owner ruling 2026-12-02 (Q32 C): built up, not machined from one piece.
     process = str(config["process"])
     assert process.startswith("built up: turned body (item 1)")
@@ -1183,8 +1184,8 @@ def test_pieces_sheet_states_the_bond_and_the_items() -> None:
     assert "Ø.862" not in pieces_text and "Ø.685" not in pieces_text and ".42" not in pieces_text
     assert notes.ITEM_TABLE_ROWS[0][2] == "BODY: SHEET 1 OUTSIDE, HOLES ON SECTIONS D-D, E-E"
     # Rule 3: each three-place hole names the item it is made for.
-    assert notes.CROSS_BORE_CALLOUT.splitlines() == ["Ø.862 THRU", "FOR ITEM 2"]
-    assert notes.SOCKET_CALLOUT.splitlines() == ["2X Ø.685 FOR ITEMS 3", "CORNERS .020 X 45° MAX"]
+    assert notes.CROSS_BORE_CALLOUT.splitlines() == ["Ø.862 BORE THRU", "FOR ITEM 2"]
+    assert notes.SOCKET_CALLOUT.splitlines() == ["2X Ø.685 BORE FOR ITEMS 3", "CORNERS .020 X 45° MAX"]
     assert notes.SOCKET_FLOOR_PREFIX == "2X "
     # Each plug lands on its floor: the corner chamfer's leg is shorter than
     # the plug chamfer's least leg (owner ruling 2026-12-09, #4073).

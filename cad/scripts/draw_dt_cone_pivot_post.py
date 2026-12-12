@@ -48,6 +48,7 @@ import dt_cone_pivot_post_spec as cone
 from _feature_requirements import part_metadata, requirement
 from _printed_limits import drilled_limits as _drilled_band
 from _printed_limits import limits as _band
+from _printed_tolerance import inside_corner_radius_mm as _inside_corner_r
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _check import check
@@ -213,12 +214,14 @@ JOURNAL_BORE_FINISH_DEG = -42.0
 
 FOOT_SEAT = requirement(
     "foot_seat", kind="face", faces=(cone.SURFACE_FINISHES[0].face,),
-    requirements=("finish_ra",), fields={
+    requirements=("finish_ra", "height"), fields={
         "normal": ([0.0, -1.0, 0.0], ("SURFACE_FINISHES",)),
         "finish_ra": (_surface_finish.SEAT_UM, ("SURFACE_FINISHES",)),
+        "height": (_band(cone.BLOCK_HEIGHT, cone.DRAWING_PRECISION_BY_NAME["MainBodyHt"], unit=cone.UNIT), ("BLOCK_HEIGHT", "UNIT")),
+        "height_nominal": (cone.BLOCK_HEIGHT, ("BLOCK_HEIGHT",)),
         "datum": ("B", ("PART_DATUMS",)),
         "plane": ({"frame": "model", "axis": "y", "value": 0.0}, ("__frame__",)),
-    }, precision={"finish_ra": 1},
+    }, precision={"finish_ra": 1, "height": cone.DRAWING_PRECISION_BY_NAME["MainBodyHt"]},
 )
 part_metadata(datums={
     "B": ({"feature": "foot_seat", "surface": "foot seat plane"}, ("PART_DATUMS",)),
@@ -364,6 +367,9 @@ BODY = requirement(
         "nominal_dia": (BODY_DIA, ("BODY_DIA",)),
         "height": (_band(cone.BLOCK_HEIGHT, _P["MainBodyHt"], unit=cone.UNIT), ("BLOCK_HEIGHT", "UNIT")),
         "height_nominal": (cone.BLOCK_HEIGHT, ("BLOCK_HEIGHT",)),
+        # Body/head step concave corner takes the title-block inside-corner ceiling
+        # (R.040 MAX = 1.016 mm on the inch sheet; dt_cone_pivot_post_spec.py#DRAWING_NOTES).
+        "corner_radius_max_design": (_inside_corner_r(unit=cone.UNIT), (("_printed_tolerance", "inside_corner_radius_mm"), "UNIT")),
         "frame": ("body_axis", (*_HEAD_SOURCES, ("draw_dt_cone_pivot_post", "_cone_source_frames"), ("draw_dt_cone_pivot_post", "build"))),
         "at": ([0.0, 0.0, 0.0], ("__frame__",)),
         "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
@@ -616,7 +622,7 @@ CONE_BOSS = requirement(
 )
 JOURNAL_BORE = requirement(
     "journal_bore", kind="hole", faces=(cone.SURFACE_FINISHES[2].face,),
-    requirements=("dia", "thru", "finish_ra", "height", "unknown"), fields={
+    requirements=("dia", "thru", "finish_ra", "height", "rim_break"), fields={
         "at": ([0.0, cone.BORE_HEIGHT, 0.0], ("BORE_HEIGHT",)),
         "process": ("ream", (("draw_dt_cone_pivot_post", "DIMENSION_CALLOUTS"),)),
         "axis": ([-_NORMAL[0], 0.0, -_NORMAL[2]], ("INCLINE_DEG",)),
@@ -625,11 +631,10 @@ JOURNAL_BORE = requirement(
         "finish_ra": (_surface_finish.MACHINED_UM, ("SURFACE_FINISHES",)),
         "height": (_band(cone.BORE_HEIGHT, _P["JournalAxisY"], (cone.JOURNAL_AXIS_HEIGHT_TOLERANCE_MM, -cone.JOURNAL_AXIS_HEIGHT_TOLERANCE_MM), unit=cone.UNIT), ("BORE_HEIGHT", "JOURNAL_AXIS_HEIGHT_TOLERANCE_MM")),
         "height_from": ("foot_seat", ("BORE_HEIGHT",)), "datum": ("A", ("PART_DATUMS",)),
-        # The rims' break prints as a leader note on Section A-A's far rim;
-        # no rim-break field exists here, so the sourced note and unknown
-        # inspection stay.
+        # Both rims take the .003-.010 break (leader note on Section A-A's far rim).
+        "rim_break": ([cone.JOURNAL_RIM_BREAK_MIN, cone.JOURNAL_RIM_BREAK_MAX], ("JOURNAL_RIM_BREAK_MIN", "JOURNAL_RIM_BREAK_MAX", "JOURNAL_RIM_BREAK_NOTE")),
         "note": (" ".join(JOURNAL_RIM_BREAK_NOTE.split()), ("JOURNAL_RIM_BREAK_NOTE", "JOURNAL_RIM_BREAK_MIN", "JOURNAL_RIM_BREAK_MAX")),
-    }, precision={"dia": _P["JournalBoreDia"], "finish_ra": 1, "height": _P["JournalAxisY"]},
+    }, precision={"dia": _P["JournalBoreDia"], "finish_ra": 1, "height": _P["JournalAxisY"], "rim_break": 3},
 )
 part_metadata(datums={
     "A": ({"feature": "journal_bore", "surface": "cone journal bore cylinder"}, ("PART_DATUMS",)),
@@ -850,10 +855,12 @@ CONE_BOSS_NORTH_FACE = requirement(
 CONE_BOSS_SOUTH_FACE = requirement(
     "cone_boss_south_face", kind="face",
     faces=(PlanarFace(tuple(-v for v in _NORMAL), cone.CONE_BOSS_LENGTH / 2),),
-    requirements=(), fields={
+    requirements=("length",), fields={
+        "length": (_band(cone.CONE_BOSS_LENGTH, _P["ConeBossLen"], unit=cone.UNIT), ("CONE_BOSS_LENGTH", "UNIT")),
+        "length_nominal": (cone.CONE_BOSS_LENGTH, ("CONE_BOSS_LENGTH",)),
         "normal": (tuple(-v for v in _NORMAL), ("SURFACE_FINISHES",)),
         "plane": ({"frame": "cone_axis", "axis": "z", "value": round(cone.CONE_BOSS_LENGTH / 2, 12)}, ("CONE_BOSS_LENGTH", ("draw_dt_cone_pivot_post", "_cone_source_frames"))),
-    },
+    }, precision={"length": _P["ConeBossLen"]},
 )
 
 
@@ -1953,7 +1960,7 @@ PLUG_SECTION_LABELS = (
 # the north pad; the floor's station runs from the post axis to the south
 # floor, its text out past the body's rim west of the cone axis.
 CROSS_BORE_CALLOUT_POINT_MM = (-pieces.SLEEVE_SEAM_X, cone.CRANK_BORE_HEIGHT, 0.55 * cone.MM_PER_IN)
-CROSS_BORE_CALLOUT_XY = (0.090, 0.121)
+CROSS_BORE_CALLOUT_XY = (0.080, 0.115)
 SOCKET_CALLOUT_POINT_MM = _cone_plane_point(-0.55, pieces.PLUG_SEAM_ACROSS / cone.MM_PER_IN)
 SOCKET_CALLOUT_XY = (0.345, 0.257)
 SOCKET_FLOOR_TEXT_XY = (0.256, 0.181)

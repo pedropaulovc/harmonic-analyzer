@@ -1,7 +1,7 @@
 dt-cone-pivot-post:
   number: MHA-DT-05
   material_family: ferrous_noncritical
-  finish: RAL 6005 ALKYD; SSPC-SP 3; 2-3 MIL DFT; MASK MACHINED FACES; OIL BARE FACES ISO VG 32
+  finish: "RAL 6005 ALKYD ODs; SSPC-SP 3; 2-3 MIL DFT; MASK BORES/FACES/JOINTS; OIL VG 32"
   quantity: 1
   tolerance_class: machined_block
   # Construction (owner ruling 2026-12-02, Pedro, Q32 C): built up from a

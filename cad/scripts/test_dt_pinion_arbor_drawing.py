@@ -232,7 +232,7 @@ def test_only_the_two_journal_lands_carry_the_finish_and_no_band() -> None:
     assert "STRAP" in _config.parts("dt-pinion-bracket")["title"].upper()
     assert "DRUM" in _config.parts("dt-alignment-pinion")["title"].upper()
     assert "BACK" not in note_1
-    # Rule 7: four short rows at most, left of the title block (x 0.216).
+    # Rule 7: four short rows at most (notes 1-3), left of the title block (x 0.216).
     rows = drawing.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
     assert len(rows) <= 4
     assert drawing.NOTES_XY[0] + max(map(len, rows)) * 0.0026 < 0.216 - 0.010
@@ -550,7 +550,7 @@ def test_back_bond_land_carries_its_own_diameter_under_the_shaft() -> None:
         "(<MOD-DIAM>",
         ")",
     )
-    note_3 = drawing.SHEET_NOTES.split("\n3. ")[1]
+    note_3 = drawing.SHEET_NOTES.split("\n3. ")[1].split("\n")[0]
     assert note_3 == "LANDS: TURN TO MHA-DT-01 DRUM, LOCTITE 638 (CLEARANCE .0020-.0080)."
     assert max(drawing.BOND_CLEARANCE) <= spec.RETAINING_COMPOUND_MAX_GAP_MM
     assert min(drawing.BOND_CLEARANCE) > 0.0
@@ -1455,13 +1455,12 @@ def test_collar_pin_dimensions_stand_above_the_shaft_clear_of_the_front_ra() -> 
 
 def test_collar_pin_hole_callout_makes_the_pin_its_own_gauge() -> None:
     """R5 machinist review (blocker, rule 4) read '.0625 +.0025/.0000' as a
-    clearance fit on a 1/16 pin.  Fit audit F15 (the pin is the gauge):
-    the pin must drive, never enter by hand, so the callout says so and the
-    pin is the gauge (no gauge pin, no printed interference)."""
+    clearance fit on a 1/16 pin.  Fit audit F15 (the pin is the gauge) + #2378:
+    the arbor hole is match-drilled through MHA-DT-33 at assembly and the pin
+    must drive (no gauge pin, no printed interference)."""
     assert drawing.DIMENSION_CALLOUTS["PinHoleDia"].splitlines() == [
-        "1/16 DRILL THRU;",
-        "MHA-DT-VN-63 MUST DRIVE,",
-        "NOT ENTER BY HAND",
+        "1/16 MATCH-DRILL THRU",
+        "AT ASSEMBLY IN MHA-DT-33",
     ]
     assert not hasattr(drawing, "PIN_HOLE_INTERFERENCE")
 
@@ -1561,7 +1560,10 @@ def test_collar_pin_underline_stands_clear_above_the_crown_sag_text() -> None:
         _pin_leader_elbow((x, 0.222), rows=2)[1] - sag_top
         < UNDERLINE_OVER_TEXT_CLEARANCE
     )
-    assert _pin_leader_elbow((x, 0.2272))[1] - sag_top < UNDERLINE_OVER_TEXT_CLEARANCE
+    assert (
+        _pin_leader_elbow((x, 0.2272), rows=3)[1] - sag_top
+        < UNDERLINE_OVER_TEXT_CLEARANCE
+    )
 
 
 def test_collar_pin_leader_drops_clear_of_the_station_text() -> None:

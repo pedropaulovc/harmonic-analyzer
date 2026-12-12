@@ -146,6 +146,7 @@ MATCH_LOCATED: tuple[tuple[ModuleType, str], ...] = (
     (dt_steps, ch_steps.CYLINDER_STACK_KEY),
     (dt_steps, "cylinder-bank-located"),
     (dt_steps, ch_steps.NORTH_BRACKET_SET_KEY),
+    (dt_steps, "arbor-collar-pinned"),
     (dt_steps, "straps-pinned-to-torque-shaft"),
     (dt_steps, "rig-seats-transferred"),
     (dt_steps, "lever-pin-set"),

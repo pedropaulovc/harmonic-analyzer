@@ -598,19 +598,19 @@ def test_crank_mesh_is_accepted_by_hand_with_a_pinion_recut_remedy() -> None:
     number = drawing.steps.step_number("crank-mesh-checked")
     step = drawing.CONE_CRANK_STEPS.split(f"\n{number}. ", 1)[1]
     step = " ".join(step.split(f"\n{number + 1}. ")[0].split())
-    (look,) = re.findall(rf"{number}G\. [^.]*\.", step)
+    (look,) = re.findall(rf"{number}H\. [^.]*\.", step)
     assert "DAYLIGHT" in look and "T120" in look
-    (turn,) = re.findall(rf"{number}J\. [^.]*\.", step)
+    (turn,) = re.findall(rf"{number}K\. [^.]*\.", step)
     assert "ONE FULL REVOLUTION BY HAND" in turn and "MUST NEVER BIND" in turn
     assert "RUBS T120" not in step
-    (recut,) = re.findall(rf"{number}K\. .*?SAME DEPTH\.", step)
+    (recut,) = re.findall(rf"{number}L\. .*?SAME DEPTH\.", step)
     assert recut == (
-        f"{number}K. IF THE TEETH BIND, RECUT MHA-DT-10: EVERY TOOTH GAP .004 WIDER, "
+        f"{number}L. IF THE TEETH BIND, RECUT MHA-DT-10: EVERY TOOTH GAP .004 WIDER, "
         "CUTTER MOVED SIDEWAYS, SAME DEPTH."
     )
-    redo = f"{number}L. AFTER A RECUT, REPEAT FROM {number}D."
+    redo = f"{number}M. AFTER A RECUT, REPEAT FROM {number}E."
     assert redo in step
-    assert f"{number}D. SLIDE MHA-DT-10 ON WITHOUT ITS PIN" in step
+    assert f"{number}E. SLIDE MHA-DT-10 ON WITHOUT ITS PIN" in step
     order = [
         step.index(look),
         step.index(turn),
@@ -1135,7 +1135,7 @@ def test_lever_pin_step_states_existing_drill_size_and_slip_fit() -> None:
     # square to the rod while the pin hole is match-drilled.
     assert step.startswith(
         f"{pin.LEVER_PIN_SET_NAME}, GRIP PARKED, {pin.LEVER_NUMBER} HELD SQUARE TO "
-        f"{pin.LIFT_ROD_NUMBER} WITH A SQUARE: MATCH-DRILL #51 THRU"
+        f"{pin.LIFT_ROD_NUMBER} WITH A SQUARE: MATCH-DRILL #52 THRU"
     )
     assert f"{pin.LEVER_NUMBER}'S HUB AT ITS PRINTED STATION AND {pin.LIFT_ROD_NUMBER} TOGETHER" in step
     assert f"INSERT {pin.PIN_NUMBER}, A SLIDING FIT." in step
@@ -1223,9 +1223,9 @@ def test_every_set_feeler_the_steps_and_checks_print_has_a_leaf_row() -> None:
     def printed(setting: float) -> str:
         return drawing.inch_text(setting, drawing.FEELER_PLACES)
 
-    # Fit audit part 2, B9: the T120 check is a look, so no leaf row cites 4G.
-    assert not any("4G" in cited for cited in rows.values())
-    assert "4F" in rows[printed(drawing.pinion.SEAT_FEELER_MM)]
+    # Fit audit part 2, B9: the T120 check is a look, so no leaf row cites 4H.
+    assert not any("4H" in cited for cited in rows.values())
+    assert "4G" in rows[printed(drawing.pinion.SEAT_FEELER_MM)]
     # The cone swing is set by feel (#2365): no row cites check 4.
     assert not any("CHECK 4" in cited for cited in rows.values())
     checks = " ".join(drawing.CHECKS.split())
@@ -1807,8 +1807,8 @@ def test_cone_station_rows_run_front_to_back() -> None:
     keyed = " ".join(drawing.CONE_CRANK_STEPS.split())
     assert (
         f"{end_play}W. IF A KEYED GEAR HESITATES IN CHECK 5C, TAKE IT OFF AFTER 2H-2J."
-        f" {end_play}X. CHECK A GEAR TAKEN OFF: BORE AND TEETH TO ITS MHA-DT-03 SHEET,"
-        f" NO SHAKE ON MHA-DT-04. {end_play}Y. IF IT FAILS, REMAKE IT TO THAT SHEET."
+        f" {end_play}X. CHECK IT TO MHA-DT-03 (BORE, TEETH) WITH NO SHAKE ON MHA-DT-04."
+        f" {end_play}Y. IF IT FAILS, REMAKE IT TO THAT SHEET."
         f" {end_play}Z. AFTER {end_play}W, REDO FROM 1B."
     ) in keyed
     assert steps[order[8] : order[9]].strip().endswith("FOR A REDO FROM 1L.")
@@ -2758,3 +2758,17 @@ def test_the_builder_refuses_a_mislabelled_collar_pin(monkeypatch) -> None:
     assembly._require_collar_pin_in_collar_hole(None, "collar-pin", "collar")
     with pytest.raises(AssertionError):
         assembly._require_collar_pin_in_collar_hole(None, "strap-pin", "collar")
+
+
+def test_base_hole_mill_setup_states_table_orientation() -> None:
+    """#2377: DRO Y reaches ~8.74 in (> PM-30MV's 7.09 in Y travel), so 8M-8N
+    put MHA-FR-01's hole-table Y axis along mill X with X datum to column."""
+    assert "HOLE-TABLE Y ALONG MILL X" in drawing.BANK_STEPS
+    assert "HOLE-TABLE X DATUM TO COLUMN" in drawing.BANK_STEPS
+
+
+def test_arbor_collar_step_match_drills_the_arbor_through_the_collar() -> None:
+    """#2378: MHA-DT-22's collar pin hole is match-drilled at assembly using
+    MHA-DT-33 as guide instead of pre-drilling both parts to +/-.005."""
+    body = _rig_step_body("arbor-collar-pinned")
+    assert "MATCH-DRILL 1/16 THRU MHA-DT-22 USING MHA-DT-33 AS GUIDE" in body

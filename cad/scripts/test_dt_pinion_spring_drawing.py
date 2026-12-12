@@ -493,8 +493,8 @@ def test_part_stamps_make_critical_drawing_properties() -> None:
 
 def test_registry_names_the_stock_the_section_models() -> None:
     # #859 ruling 4: 17-7 PH Condition C, 0.015 in, McMaster-Carr 2325K19
-    # (+/-0.00075 in on the vendor page), sheared 1/4 in wide.  The width is a
-    # sheared, .XX-printed dimension, so its band is the title block's.
+    # (+/-0.00075 in on the vendor page), cut from the 6 in roll.  The width is
+    # a .XX-printed dimension, so its band is the title block's.
     spec = _config.parts("dt-pinion-spring")["material_specification"]
     assert "McMaster-Carr 2325K19" in spec and "ASTM A693" in spec
     assert "Condition C" in spec and "+/-0.00075 in" in spec

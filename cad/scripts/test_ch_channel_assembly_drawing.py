@@ -158,6 +158,8 @@ def test_every_cross_sheet_step_pointer_lands_on_the_step_it_names() -> None:
     assert found == set(expected)
     assert foreign == {
         (channel_number, steps.HA_ANCHORS_SET_REF),
+        (frame_number, ha_steps.step_ref("frame-built")),
+        (frame_number, ha_steps.step_ref("drive-train-built")),
         (frame_number, ha_steps.step_ref("summing-levelled")),
     }
     north_label = str(dt_drive_train_steps.step_number(steps.NORTH_BRACKET_SET_KEY))

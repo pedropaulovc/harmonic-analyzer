@@ -13,6 +13,7 @@ from _printed_tolerance import printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from dt_pinion_cam_geometry import CAM_LEN as _CAM_LEN
 from dt_pinion_cam_geometry import SET_SCREW_Z as _CAM_SET_SCREW_Z
+from dt_pinion_lever_geometry import PIN_HOLE_DRILL as _PIN_HOLE_DRILL
 from pinion_rig_layout import LIFT_ROD_LEN
 
 UNIT = drawing_unit("parts/dt-pinion-lift-rod", _config.parts("dt-pinion-lift-rod"))
@@ -297,7 +298,7 @@ DRAWING_REFERENCE_DIMENSIONS = frozenset({"RodOverall"})
 #   stations (R8 review #2; SCREW_POINT_ON_FLAT_MARGIN_MM checked at .XX).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "RodProfile": {"RodDia": 4, "RodBody": 2, "CapR": 2, "RodOverall": 2},
-    "PinHoleProfile": {"PinHoleDia": 3, "PinHoleZ": 2},
+    "PinHoleProfile": {"PinHoleDia": 4, "PinHoleZ": 2},
     "FlatProfile": {
         "FrontFlatLen": FLAT_LENGTH_PLACES,
         "BackFlatLen": FLAT_LENGTH_PLACES,
@@ -333,7 +334,7 @@ ROD_DIA_CALLOUT = "\n".join(
 # dt_pinion_lever_pin_spec.ASSEMBLY_STEP); no general notes (machinist review r1).
 PIN_HOLE_CALLOUT = "\n".join(
     (
-        "MATCH-DRILL THRU AT ASSEMBLY",
+        f"{_PIN_HOLE_DRILL} MATCH-DRILL THRU AT ASSEMBLY",
         f"IN {LEVER_NUMBER} HUB",
     )
 )

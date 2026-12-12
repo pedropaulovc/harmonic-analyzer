@@ -15,7 +15,7 @@ Route (plan text in ``plan.toml``): the front end is faced and the far end
 crowned first; the rod then lies along the vise jaws on one 1 in parallel
 on edge, centred between the jaws, centred along them, gripped on its
 O.D.: dt-pinion-lift-rod-01-flats mills both flats in one clamping, so they face the same way. The
-Ø.064 cross hole is match-drilled at assembly (MHA-DT-00), not here.
+#52 (Ø.0635) cross hole is match-drilled at assembly (MHA-DT-00), not here.
 
 Work frame (G54): X0 the apex of the far end's crown (the flats are stationed
 from the crown's root), +X along the rod toward the front face; Y0 the rod's

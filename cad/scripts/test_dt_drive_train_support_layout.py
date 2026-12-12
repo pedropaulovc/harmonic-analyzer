@@ -1947,13 +1947,13 @@ def test_assembly_poses_print_once_on_their_rig_steps() -> None:
                 if phrase in value and value is not step
             ]
             assert strays == [], (phrase, strays)
-    for drawing in (
-        "draw_dt_pinion_pivot_shaft",
-        "draw_dt_pinion_lever",
-        "draw_dt_pinion_lift_rod",
+    for drawing, expected_prefix in (
+        ("draw_dt_pinion_pivot_shaft", "MATCH-DRILL THRU AT ASSEMBLY"),
+        ("draw_dt_pinion_lever", "#52 MATCH-DRILL THRU AT ASSEMBLY"),
+        ("draw_dt_pinion_lift_rod", "#52 MATCH-DRILL THRU AT ASSEMBLY"),
     ):
         callout = importlib.import_module(drawing).DIMENSION_CALLOUTS["PinHoleDia"]
-        assert callout.startswith("MATCH-DRILL THRU AT ASSEMBLY"), drawing
+        assert callout.startswith(expected_prefix), (drawing, callout)
     # Owner ruling 2026-11-21 (Pedro): "Pinion bracket cross hole: match-drill
     # at assembly; fix the traveler and the sheet."  The straps arrive
     # undrilled: SHAFT DRILL SET drills each strap and the shaft together with

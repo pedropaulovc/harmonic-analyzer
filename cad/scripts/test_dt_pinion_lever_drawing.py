@@ -104,7 +104,7 @@ def test_grip_rod_is_a_straight_six() -> None:
 
 def test_pin_hole_sits_at_mid_engagement() -> None:
     geometry = dt_pinion_lever_geometry
-    assert geometry.PIN_HOLE_DIA == pytest.approx(0.064 * 25.4)  # fit F15
+    assert geometry.PIN_HOLE_DIA == pytest.approx(0.0635 * 25.4)  # #52 drill (#2379)
     assert geometry.PIN_HOLE_FROM_MOUTH == geometry.BORE_DEPTH / 2.0
     assert geometry.PIN_HOLE_FROM_MOUTH == pytest.approx(0.16 * 25.4)
     assert geometry.PIN_HOLE_Z == geometry.HUB_LEN / 2.0 - geometry.PIN_HOLE_FROM_MOUTH
@@ -399,7 +399,7 @@ def test_lever_feature_bands_are_the_printed_ones() -> None:
     assert bore["mate"] == dt_pinion_lever_spec.LIFT_ROD_NUMBER
     assert bore["callout"] == drawing.HUB_BORE_CALLOUT
     pin = features["pin_hole"]
-    assert pin["dia"] == pytest.approx([_in(0.064), _in(0.068)], abs=1e-3)
+    assert pin["dia"] == pytest.approx([_in(0.0635), _in(0.0675)], abs=1e-3)
     assert pin["station"] == pytest.approx([_in(0.15), _in(0.17)])
     assert pin["station_from"] == "mouth_face_b"
     assert pin["made_at"] == "assembly" and pin["thru"] is True

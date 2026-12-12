@@ -74,11 +74,11 @@ ITEM_TABLE_ROWS = (
 # socket floors' station is a dimension from the post axis (rule 26), 2X:
 # both floors stand the same distance either side.
 CROSS_BORE_CALLOUT = "\n".join(
-    (f"Ø{inch_text(pieces.CROSS_BORE_DIA, pieces.CROSS_BORE_PLACES)} THRU", "FOR ITEM 2")
+    (f"Ø{inch_text(pieces.CROSS_BORE_DIA, pieces.CROSS_BORE_PLACES)} BORE THRU", "FOR ITEM 2")
 )
 SOCKET_CALLOUT = "\n".join(
     (
-        f"{pieces.SOCKET_COUNT}X Ø{inch_text(pieces.SOCKET_DIA, pieces.SOCKET_PLACES)} FOR ITEMS 3",
+        f"{pieces.SOCKET_COUNT}X Ø{inch_text(pieces.SOCKET_DIA, pieces.SOCKET_PLACES)} BORE FOR ITEMS 3",
         f"CORNERS {inch_text(pieces.SOCKET_FLOOR_CORNER_CHAMFER_MAX, 3)} X 45° MAX",
     )
 )

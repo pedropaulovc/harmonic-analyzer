@@ -59,7 +59,6 @@ from _gtol_planar import PlanarFace
 from _gtol_sphere import SphereFace
 from _printed_limits import limits
 from dt_pinion_arbor_pin_spec import (
-    PIN_HOLE_CALLOUT as _PIN_HOLE_CALLOUT,
     PIN_HOLE_DIA as _PIN_HOLE_DIA,
     PIN_HOLE_DIA_BAND as _PIN_HOLE_DIA_BAND,
     PIN_NUMBER as _PIN_NUMBER,
@@ -174,6 +173,15 @@ SHEET_NOTES = (
 )
 # Under the property-linked inside-corner note (top-left at y 0.060).
 NOTES_XY = (0.020, 0.052)
+
+# #2378: MHA-DT-22's 1/16 spring-pin hole is match-drilled at assembly through
+# MHA-DT-33's pre-drilled guide hole (MHA-DT-00 step 11A) instead of pre-drilling
+# both parts to +/-.005. Kept to two word lines (rule 7); the pin drive-fit
+# acceptance lives on MHA-DT-00 step 11. Kept in the drawing module so
+# dt_pinion_arbor_pin_spec (imported by build_dt_pinion_arbor) stays unchanged.
+_PIN_HOLE_CALLOUT = (
+    f"1/16 MATCH-DRILL THRU\nAT ASSEMBLY IN {COLLAR_NUMBER}"
+)
 
 # Feature-export declarations in model frame (+Z turning axis, head toward -Z,
 # stations from head rear face z = HEAD_REAR_Z, cross holes along model Y).
@@ -491,9 +499,10 @@ requirement(
             ((_PINSPEC, "PIN_HOLE_DIA"), (_PINSPEC, "PIN_HOLE_DIA_BAND"), *_PRINT),
         ),
         "nominal_dia": (_PIN_HOLE_DIA, ((_PINSPEC, "PIN_HOLE_DIA"),)),
-        "thru": (True, ((_PINSPEC, "PIN_HOLE_CALLOUT"),)),
-        "process": ("drill", ((_PINSPEC, "PIN_HOLE_CALLOUT"),)),
-        "callout": (_PIN_HOLE_CALLOUT, ((_PINSPEC, "PIN_HOLE_CALLOUT"),)),
+        "thru": (True, ((_SELF, "_PIN_HOLE_CALLOUT"),)),
+        "process": ("drill", ((_SELF, "_PIN_HOLE_CALLOUT"),)),
+        "made_at": ("assembly", ((_SELF, "_PIN_HOLE_CALLOUT"),)),
+        "callout": (_PIN_HOLE_CALLOUT, ((_SELF, "_PIN_HOLE_CALLOUT"),)),
         "mates": (_PIN_NUMBER, ((_PINSPEC, "PIN_NUMBER"),)),
         "station": (
             _xx(PIN_STATION_FROM_HEAD_REAR, "PinStationFromHeadRear"),
@@ -779,10 +788,10 @@ PRINCIPAL_KEEP = {
     # clear of the (1.2) sag reference above it and the overall witnesses.
     "BackCapR": (BACK_RIM_X - 0.0353, 0.140),
     # Collar pin station and hole callout sit above the shaft (clear of lower
-    # station spans); pin callout sits at y=0.2277 between detail A's (3.0)
-    # below and the cross-hole callout shoulder above.
+    # station spans); 2-row pin callout sits at y=0.2255 between detail A's
+    # (.12) below and the cross-hole callout shoulder above.
     "PinStationFromHeadRear": (0.288, 0.207),
-    "PinHoleDia": (PIN_HOLE_CALLOUT_X, 0.2277),
+    "PinHoleDia": (PIN_HOLE_CALLOUT_X, 0.2255),
 }
 # Detail A neck diameter: line at x=0.140 keeps both witnesses inside the crop
 # circle on the neck; text rides above-left of the circle.

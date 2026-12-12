@@ -236,8 +236,10 @@ FRONT_CALLOUTS = {
     "RootCornerR": ROOT_CORNER_REASON,
 }
 # Each drilled hole names its mating part on its own hole callout.
+# #2345: #47 (.0785) leaves only .0002 min clearance on the MHA-SH-VN-58 pin
+# (.0781-.0783); the pin itself is the acceptance check (rule 4).
 HOLE_MATES = {
-    "bar-pin hole": f"RUNS ON PIN\n{PIN_NUMBER}",
+    "bar-pin hole": f"RUNS ON {PIN_NUMBER}\nPIN MUST DROP THRU",
     # The two arms' ratio is the channel's lever ratio (error_budget gain).
     "spring-eye hole": f"HOOKS {SPRING_NUMBER};\nSETS LEVER RATIO",
 }
@@ -289,7 +291,9 @@ TOP_KEEP = {
     "PlateOffset": (0.095, TOP_CENTER[1] + 0.014),
 }
 OVERALL_TEXT_XY = (FRONT_CENTER[0], 0.082)
-BAR_PIN_CALLOUT_XY = (0.170, 0.188)
+# Shifted left from 0.170 so the 20-char #47 mate shelf clears BarHeight (.37)
+# on the right while still leaving 30+ mm of air to FulcrumDia on the left.
+BAR_PIN_CALLOUT_XY = (0.160, 0.188)
 SPRING_CALLOUT_XY = (0.240, 0.188)
 # Lower left, below the overall length and clear of the title block.
 PLATE_OFFSET_NOTE_XY = (0.020, 0.055)

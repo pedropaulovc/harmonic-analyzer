@@ -49,18 +49,17 @@ def test_the_programs_drill_each_station_in_its_overhang_into_air():
     )
     offset = _apex_to_rear(features)
     f = features["features"]
+    assert f["pin_hole"]["made_at"] == "assembly"
     cross = round(offset - f["cross_hole"]["station_nominal"], 3)
-    pin = round(offset + f["pin_hole"]["station_nominal"], 3)
     centres = {
         program.split("@")[0]: k["centres"]
         for program, check, k in ctx["expect"]
         if check == "holes"
     }
-    assert centres == {"dt-pinion-arbor-01-cross-hole": [[cross, 0.0]], "dt-pinion-arbor-02-pin-hole": [[pin, 0.0]]}
+    assert centres == {"dt-pinion-arbor-01-cross-hole": [[cross, 0.0]]}
     bottoms = [k["z_bottom"] for _p, check, k in ctx["expect"] if check == "holes"]
     assert min(bottoms) < -p["bar_dia_mm"]
     assert offset - f["cross_hole"]["station"][0] < p["cross_jaw_left_mm"]
-    assert offset + f["pin_hole"]["station"][1] < p["jaw_left_x_mm"]
 
 
 def test_the_lathe_stations_match_the_model():
@@ -180,19 +179,12 @@ def test_a_mate_opened_to_a_strap_stays_inside_its_own_drilled_band():
 
 def test_the_bench_gauges_read_inside_the_drawings_bands():
     plan = _plan()
-    p = plan["parameters"]
     f = _features()["features"]
-    # Fit audit F15: the MHA-DT-VN-63 pin is the pin hole's gauge (it must
-    # drive, not enter by hand); no gauge pin is bought for it.
+    # Fit audit F14 + #2378: no gauge pins are bought; the collar pin hole is
+    # match-drilled through MHA-DT-33 at assembly (MHA-DT-00 step 11).
     refs = {t["ref"] for t in plan["tools"]}
-    assert not refs & {"gauge-pin-0625", "pin-gauges"}
-    # The station reads over the 1/16 drill's shank.
-    low, _high = (v / IN for v in f["pin_hole"]["dia"])
-    assert p["pin_shank_in"] == pytest.approx(low, abs=1e-4)
-    station = [v / IN for v in f["pin_hole"]["station"]]
-    half = p["pin_shank_in"] / 2
-    assert p["pin_far_side_min_in"] == pytest.approx(station[0] + half, abs=1e-4)
-    assert p["pin_far_side_max_in"] == pytest.approx(station[1] + half, abs=1e-4)
+    assert not refs & {"gauge-pin-0625", "pin-gauges", "drill-1-16"}
+    assert f["pin_hole"]["made_at"] == "assembly"
 
 
 def _crown_steps(plan: dict) -> list[tuple[float, float]]:
@@ -254,8 +246,8 @@ def test_setup_7_steady_rest_and_follow_rest_geometry():
     p = plan["parameters"]
     f = _features()["features"]
 
-    # Setup 7 stickout and centre_z bound worst-case blank length + .25 rear-face stickout.
-    setup7 = plan["setups"][6]
+    # Setup 6 stickout and centre_z bound worst-case blank length + .25 rear-face stickout.
+    setup7 = plan["setups"][5]
     assert set(setup7["uses"]) >= {"steady-rest", "follow-rest", "live-centre", "dead-centre"}
     tool_refs = {t["id"]: t["ref"] for t in plan["tools"]}
     assert tool_refs["steady-rest"] == "steady-rest-pm-1127"
@@ -301,58 +293,58 @@ def test_setup_7_steady_rest_and_follow_rest_geometry():
             elif op.get("speed_kind") == "spindle":
                 unscreened_spindle_ops[op_num] = op.get("tool", "")
 
-    for stage7a_op in (330, 380, 390):
+    for stage7a_op in (270, 320, 330):
         sup = screened_ops[stage7a_op]["turning_support"]
         assert sup["kind"] == "tailstock"
         assert sup["centre_z_mm"] == pytest.approx(steady_mm, abs=1e-3)
 
-    # Stage 7a shoulder alignment: Op 330 clears above-neck Ø.420 to Z+.410; sub-Ø.420 cuts
-    # (Ops 330, 380) stop .010 short at Z+.420, matching Op 390's .010 facing step.
+    # Stage 6a shoulder alignment: Op 270 clears above-neck Ø.420 to Z+.410; sub-Ø.420 cuts
+    # (Ops 270, 320) stop .010 short at Z+.420, matching Op 330's .010 facing step.
     neck_mm = f["neck"]["length_nominal"]
-    assert screened_ops[330]["turning_cuts"][0]["end_z_mm"] == pytest.approx(neck_mm, abs=1e-3)
+    assert screened_ops[270]["turning_cuts"][0]["end_z_mm"] == pytest.approx(neck_mm, abs=1e-3)
     for sub_neck_cut in (
-        screened_ops[330]["turning_cuts"][1],
-        screened_ops[380]["turning_cuts"][0],
-        screened_ops[380]["turning_cuts"][1],
+        screened_ops[270]["turning_cuts"][1],
+        screened_ops[320]["turning_cuts"][0],
+        screened_ops[320]["turning_cuts"][1],
     ):
         assert sub_neck_cut["end_z_mm"] == pytest.approx(neck_mm + 0.01 * IN, abs=1e-3)
-    assert screened_ops[390]["turning_cuts"][0]["max_axial_doc_mm"] == pytest.approx(
+    assert screened_ops[330]["turning_cuts"][0]["max_axial_doc_mm"] == pytest.approx(
         0.01 * IN, abs=1e-3
     )
 
-    # Ops 410-420 inherit trailing support and include the finished Stage 7a stub in minimum_diameter_mm.
+    # Ops 350-360 inherit trailing support and include the finished Stage 6a stub in minimum_diameter_mm.
     shaft_min_mm = f["shaft"]["dia"][0]
-    for op_id in (410, 420):
+    for op_id in (350, 360):
         assert "turning_support" not in screened_ops[op_id]
         for cut in screened_ops[op_id]["turning_cuts"]:
             assert cut["minimum_diameter_mm"] <= shaft_min_mm + 1e-4
 
-    # Mid-shaft & back-crown leading-follower ops (450, 470, 480, 490, 500, 510, 530):
+    # Mid-shaft & back-crown leading-follower ops (390, 410, 420, 430, 440, 450, 470):
     # L <= .50 in, never crossing Z+1.00.
     lead_mm = p["rest_lead_max_in"] * IN
-    for op_id in (450, 470, 480, 490, 500, 510, 530):
+    for op_id in (390, 410, 420, 430, 440, 450, 470):
         sup = screened_ops[op_id]["turning_support"]
         assert sup["kind"] == "follower" and sup["side"] == "leading"
         assert sup["offset_mm"] + sup["pad_width_mm"] / 2 == pytest.approx(lead_mm, abs=1e-3)
         assert sup["disengage_z_mm"] - lead_mm >= joint_mm - 1e-3
 
-    # Op 510 relief rework disengages its leading follower strictly clear of the Z+4.20 step-up.
-    sup510 = screened_ops[510]["turning_support"]
+    # Op 450 relief rework disengages its leading follower strictly clear of the Z+4.20 step-up.
+    sup510 = screened_ops[450]["turning_support"]
     assert sup510["disengage_z_mm"] - lead_mm > f["bond_relief"]["station_nominal"] + 1.0
 
-    # Op 530 back crown steps run shallowest-first (descending Z) and screen worst-case first-step depth.
+    # Op 470 back crown steps run shallowest-first (descending Z) and screen worst-case first-step depth.
     steps = _crown_steps(plan)
     assert [z for z, _ in steps] == sorted((z for z, _ in steps), reverse=True)
     first_step_max_mm = max_back_apex_mm - steps[0][0] * IN
-    assert screened_ops[530]["turning_cuts"][0]["max_axial_doc_mm"] >= first_step_max_mm - 1e-3
+    assert screened_ops[470]["turning_cuts"][0]["max_axial_doc_mm"] >= first_step_max_mm - 1e-3
 
     # Zero turning or facing spindle ops remain at cut_kind = "other": only centre-drilling
-    # (Op 50) and lathe-file ops (Ops 280, 310, 540, 560).
+    # (Op 50) and lathe-file ops (Ops 220, 250, 480, 500).
     assert unscreened_spindle_ops == {
         50: "centre-1",
-        280: "lathe-file",
-        310: "lathe-file",
-        540: "lathe-file",
-        560: "lathe-file",
+        220: "lathe-file",
+        250: "lathe-file",
+        480: "lathe-file",
+        500: "lathe-file",
     }
 

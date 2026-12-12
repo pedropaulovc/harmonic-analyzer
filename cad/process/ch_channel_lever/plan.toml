@@ -613,7 +613,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "First load only, still clamped: push the 1/4 in ground bar offcut (the MHA-CH-04 bar) into each of the four bores by hand, down to the plate. The program drills every bore the same way, D then F; every lever is tried through its bore after blackening (Op 460)."
+instruction = "First load only, still clamped: push the 1/4 in ground bar offcut (the MHA-CH-04 bar) into each of the four bores by hand, down to the plate. The program drills every bore the same way, D then F; every lever is tried through its bore after blackening (Op 470)."
 inspection = "The offcut enters each of the four bores down to the plate, no tight spot. Tight in one: mic the F drill (.2570) and change it if it is under, then turn the F drill through that bore by hand and try again. Still tight: that blank is scrap."
 gauge_checks = "other"
 
@@ -815,6 +815,11 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+instruction = "Each lever: drop a bought MHA-SH-VN-58 dowel pin through the #47 hole."
+inspection = "Pin drops through under its own weight. Tight: scrape mouth burrs, hand-turn #47 drill through and recheck (never larger); still tight: that lever is scrap."
+gauge_checks = "other"
+
+[[setups.operations]]
 instruction = "The lowest-numbered lever of each load only (the flip's registration and the proved outline): measure its hub, bar and tip."
 inspection = "Hub Ø{{cad.hub_dia_min_in:.2dot}}–{{cad.hub_dia_max_in:.2dot}}, bar {{cad.outline_bar_height_min_in:.2dot}}–{{cad.outline_bar_height_max_in:.2dot}} high at 5.50 from the bore's centre and the tip's wall round the spring hole at least .060 (the calipers). Outside: measure the load's other three. Hub or bar over: smooth-file it evenly into its band and measure again. Under, or the tip's wall under .060: that lever is scrap."
 gauge_checks = [
@@ -841,5 +846,5 @@ instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and coat every surfa
 
 [[setups.operations]]
 instruction = "Seal: wipe on {{fluid.finish}}, leave a few minutes, wipe off the excess."
-inspection = "Even blue-black all over, no bare spot or rub-off; 1/4 in ground bar offcut slides through the bore. Tight: scrape mouth burrs and retry; still tight: hand-turn F drill through, re-blue bore and retry (never open past F); still tight: scrap."
+inspection = "Even blue-black all over, no bare spot or rub-off; 1/4 in ground bar offcut slides through the bore and MHA-SH-VN-58 drops through the #47 hole. Tight: scrape mouth burrs and retry; still tight: hand-turn the matching drill (F or #47, never larger) through, re-blue hole, seal and retry; still tight: scrap."
 gauge_checks = "other"

@@ -311,8 +311,16 @@ STEP_TEXT = {
     "upper-holes-drilled": (
         f"DRILL THE NEW SPOTS AS {_step(steps.LOWER_HOLES_DRILLED_KEY)}."
     ),
+    "full-analyzer-castings-deferred": (
+        f"FOR A FULL ANALYZER ({ha_steps.step_ref('frame-built')}): LEAVE THE COLUMNS "
+        f"AND {_TOP} OFF {_BASE} AFTER {_step('frame-lifted-for-drill')} WHILE STEPS "
+        f"{steps.step_number('support-seated')}-{steps.step_number('post-bore-checked')} "
+        f"AND THE MILL WORK OF {ha_steps.step_ref('drive-train-built')} RUN ON THE LOOSE "
+        "CASTINGS."
+    ),
     "frame-reassembled": (
-        f"RESEAT THE COLUMNS AND {_TOP} AS {_step(steps.FRAME_RESEATED_KEY)}."
+        f"RESEAT THE COLUMNS AND {_TOP} ON {_BASE} ON THEIR MATCH MARKS AS "
+        f"{_step(steps.FRAME_RESEATED_KEY)}."
     ),
     steps.UPPER_HOLES_CHECKED_KEY: (
         f"REPEAT THE {_step(steps.LOWER_HOLES_CHECKED_KEY)} CHECK AT EACH {_TOP} "
@@ -363,7 +371,9 @@ STEP_TEXT = {
     "column-ends-checked": f"CHECK NO {_COLUMN} END IS DISTORTED BY ITS CAP.",
     "support-seated": (
         f"SEAT {_SUPPORT} ON THE TOP FACE OF {_BASE}, ITS WINDOWS FACING THE SHORT "
-        f"ENDS OF {_BASE}."
+        f"ENDS OF {_BASE} (FOR A FULL ANALYZER, STEPS "
+        f"{steps.step_number('support-seated')}-{steps.step_number('post-bore-checked')} "
+        f"RUN ON THE LOOSE CASTINGS AT {ha_steps.step_ref('frame-built')})."
     ),
     steps.SUPPORT_SCREWED_KEY: (
         f"DRIVE THE FOUR {_SUPPORT_SCREW} SCREWS DOWN THROUGH {_SUPPORT} INTO "

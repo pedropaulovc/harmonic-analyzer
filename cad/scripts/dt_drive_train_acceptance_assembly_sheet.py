@@ -177,7 +177,7 @@ ACCEPTANCES = (
     ),
     (
         "collar-pin-ends",
-        _step_ref("arbor-collar-pinned", "A"),
+        _step_ref("arbor-collar-pinned", "B"),
         "MHA-DT-VN-63 END DEPTHS BELOW THE MHA-DT-33 OD",
         f"WITHIN {COLLAR_PIN_DEPTH_SPREAD} OF EACH OTHER",
         "CALIPER DEPTH ROD",

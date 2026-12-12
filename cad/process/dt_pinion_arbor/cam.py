@@ -1,29 +1,27 @@
 """FreeCAD CAM recipe for MHA-DT-22, the integral pinion arbor: its .2510
-reamed cross hole through the head and its 1/16 pin hole through the shaft.
+reamed cross hole through the head. The 1/16 collar spring-pin hole is
+match-drilled through MHA-DT-33 at assembly (MHA-DT-00 step 11, #2378).
 
 ``cam_nc.py`` loads this module on the host, calls :func:`context` with the
 part's exported ``features.toml`` and the plan/shop TOML, then runs
 :func:`build` inside headless FreeCAD (``freecadcmd``) with that context and
 checks the posted G-code against :func:`expectations`. The head's and the
-shaft's diameters, both holes' stations from the head's rear face and their
-diameter bands come from the feature export; the bar, the parallel, the
-overhang, the spots, the pecks and each tool's run past the work from
-``plan.toml`` ``[parameters]`` and ``milling_cuts``; the C drill's, the
-reamer's and the 1/16's diameters from ``shop/``. Every path is written here
-(``rt.custom``). Typed here, because no record carries them: the #2 centre
-drill's catalogue geometry (it sets the spot depths), the twist drills' 118°
-point, the safe and clearance heights and the vise jaws' depth (keep-out
-shapes only).
+shaft's diameters, the cross hole's station from the head's rear face and its
+diameter band come from the feature export; the bar, the parallel, the
+overhang, the spot and each tool's run past the work from ``plan.toml``
+``[parameters]`` and ``milling_cuts``; the C drill's and the reamer's
+diameters from ``shop/``. Every path is written here (``rt.custom``). Typed
+here, because no record carries them: the #2 centre drill's catalogue geometry
+(it sets the spot depth), the twist drill's 118° point, the safe and clearance
+heights and the vise jaws' depth (keep-out shapes only).
 
 Route (``plan.toml``): both ends are faced, the blank otherwise still 5/8
 bar its whole length (its full section keeps the overhang stiff under the
 drill thrust). On the mill the blank lies along the vise jaws on one 1 in
 parallel standing on edge, the faced head end out past the jaws' left face,
-both holes in the overhang, drilled into air. dt-pinion-arbor-01-cross-hole spots the cross hole on
-the bar's top, drills it C and reams it .2510 through the bar; dt-pinion-arbor-02-pin-hole spots
-the pin hole with the centre drill's pilot point and pecks the 1/16 through
-the bar. The holes stay through when the head is turned to Ø.59 and the
-shaft to Ø.3125 afterwards.
+the cross hole in the overhang, drilled into air. dt-pinion-arbor-01-cross-hole spots the cross hole on
+the bar's top, drills it C and reams it .2510 through the bar. The hole stays
+through when the head is turned to Ø.59 afterwards.
 
 Work frame (G54): X0 the faced head end (the crown's apex), +X toward the
 back end; Y0 the bar's axis; Z0 the top of the 5/8 bar.
@@ -39,33 +37,28 @@ STEM = "dt_pinion_arbor"
 COMMENT = "MHA-DT-22 integral pinion arbor"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("dt-pinion-arbor-01-cross-hole", (("cross_spot",), ("cross_drill",), ("cross_ream",))),
-    ("dt-pinion-arbor-02-pin-hole", (("pin_spot",), ("pin_drill",))),
 )
 # Each program loads its own first tool (M6, the tool setter).
-LOAD_FIRST_TOOL = ("dt-pinion-arbor-01-cross-hole", "dt-pinion-arbor-02-pin-hole")
+LOAD_FIRST_TOOL = ("dt-pinion-arbor-01-cross-hole",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the lathe tools, the gauges and the files are not).
-CAM_TOOLS = ("spot", "drill-c", "reamer", "drill-1-16")
+CAM_TOOLS = ("spot", "drill-c", "reamer")
 IN = 25.4
-# ANSI #2 combined drill and countersink, 60° included, its pilot ground with
-# a 118° point (as the dt_pinion_cam recipe): the shop record names the tool,
-# not its geometry.
+# ANSI #2 combined drill and countersink, 60° included (as the dt_pinion_cam
+# recipe): the shop record names the tool, not its geometry.
 CENTRE_DRILL = {
     "body_mm": 3 / 16 * IN,
     "pilot_mm": 5 / 64 * IN,
     "pilot_length_mm": 5 / 64 * IN,
     "point_deg": 60.0,
-    "pilot_point_deg": 118.0,
 }
 # Jobber drills' point (the shop records give the diameter only).
 DRILL_POINT_DEG = 118.0
 # Drill R planes start this far above the bar's top: real G0 brings the tool
 # down to it, beside the jaws.
 SAFE_MM = 1.0
-# Moves to and from the holes run this far above the jaw tops.
+# Moves to and from the hole run this far above the jaw tops.
 CLEAR_MM = 5.0
-# Rapid re-entry into a pecked hole stops this far above the last peck.
-PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped bar.
 JAW_DEPTH_MM = IN
 # A plan number the recipe recomputes must agree to this (its rounding).
@@ -149,14 +142,6 @@ def _countersink_depth(dia: float) -> float:
     return CENTRE_DRILL["pilot_length_mm"] + (dia - pilot) / 2 / math.tan(half)
 
 
-def _pilot_depth(dia: float) -> float:
-    """Depth at which the centre drill's pilot point alone reaches ``dia``;
-    refused unless it is under the pilot."""
-    if not 0 < dia < CENTRE_DRILL["pilot_mm"]:
-        raise ValueError(f"spot Ø{dia:.3f} is not under the pilot")
-    return dia / 2 / math.tan(math.radians(CENTRE_DRILL["pilot_point_deg"] / 2))
-
-
 def _point(dia: float) -> float:
     """A twist drill's point length."""
     return dia / 2 / math.tan(math.radians(DRILL_POINT_DEG / 2))
@@ -180,27 +165,6 @@ def _plunge(
     ]
 
 
-def _pecked(xy: list[float], tip: float, peck: float, clear: float) -> list[str]:
-    """Drill from the bar's top to ``tip`` in pecks of ``peck``, each with a
-    full retract to the R plane and a rapid back to just above the last peck.
-    Moves to and from the hole run at ``clear``."""
-    clear, r_plane = _r(clear), _r(SAFE_MM)
-    depths = []
-    depth = 0.0
-    while depth - peck > tip + 1e-6:
-        depth -= peck
-        depths.append(_r(depth))
-    depths.append(_r(tip))
-    lines = [f"G0 Z{clear:.3f}", f"G0 X{xy[0]:.3f} Y{xy[1]:.3f}", f"G0 Z{r_plane:.3f}"]
-    previous = None
-    for z in depths:
-        if previous is not None:
-            lines += [f"G0 Z{r_plane:.3f}", f"G0 Z{_r(previous + PECK_REENTRY_MM):.3f}"]
-        lines.append(f"G1 Z{z:.3f} F{{feed}}")
-        previous = z
-    return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
-
-
 def _frame(
     origin: list[float], y_axis: list[float], z_axis: list[float]
 ) -> dict[str, Any]:
@@ -221,9 +185,9 @@ def _to(frame: dict[str, Any], p: list[float]) -> list[float]:
 
 
 def _geometry(features: dict[str, Any]) -> dict[str, Any]:
-    """The arbor and its two holes from the export, in the model frame: the
+    """The arbor and its cross hole from the export, in the model frame: the
     turning axis along model Z, the head's rear face at a model Z plane facing
-    +Z, both holes entering on model -Y and running up model +Y."""
+    +Z, the cross hole entering on model -Y and running up model +Y."""
     f = features["features"]
     rear = f["head_rear"]["plane"]
     if rear["axis"] != "z" or f["head_rear"]["outward"] != [0.0, 0.0, 1.0]:
@@ -234,11 +198,10 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"{name}: expected to start at the head's rear face")
     if f["head"]["axis"] != [0.0, 0.0, -1.0] or f["neck"]["axis"] != [0.0, 0.0, 1.0]:
         raise ValueError("head, neck: expected along model -Z and +Z")
+    if f["pin_hole"].get("made_at") != "assembly":
+        raise ValueError("pin_hole: expected made_at = 'assembly' (#2378)")
     holes = {}
-    for name, radius in (
-        ("cross_hole", f["head"]["nominal_dia"] / 2),
-        ("pin_hole", f["shaft"]["nominal_dia"] / 2),
-    ):
+    for name, radius in (("cross_hole", f["head"]["nominal_dia"] / 2),):
         hole = f[name]
         if hole["station_from"] != "head_rear" or "thru" not in hole["requirements"]:
             raise ValueError(
@@ -259,10 +222,8 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
             "station_max": hole["station"][1],
             "dia": hole["dia"],
         }
-    if not f["cross_hole"]["at"][2] < rear_z < f["pin_hole"]["at"][2]:
-        raise ValueError(
-            "expected the cross hole in the head and the pin hole in the shaft"
-        )
+    if not f["cross_hole"]["at"][2] < rear_z:
+        raise ValueError("expected the cross hole in the head")
     return {
         "rear_z": rear_z,
         "head": f["head"]["nominal_dia"],
@@ -285,28 +246,22 @@ def context(
     # X0 is the faced head end (the crown's apex): the head is not yet turned,
     # the blank is 5/8 bar its whole length.
     apex_z = g["crown_apex"]
-    _agree(plan, "left_overhang_mm", p["jaw_left_x_mm"])
-    overhang = p["jaw_left_x_mm"]
 
     tools = {
         key: _shop_tool(plan, shop, key)["diameter_mm"]
-        for key in ("drill-c", "reamer", "drill-1-16")
+        for key in ("drill-c", "reamer")
     }
-    cross, pin = g["holes"]["cross_hole"], g["holes"]["pin_hole"]
+    cross = g["holes"]["cross_hole"]
     if not cross["dia"][0] <= tools["reamer"] <= cross["dia"][1]:
         raise ValueError(f"reamer Ø{tools['reamer']} is outside the cross hole's band")
     if not tools["drill-c"] < tools["reamer"]:
         raise ValueError("the C drill does not leave stock for the reamer")
-    if not pin["dia"][0] <= tools["drill-1-16"] <= pin["dia"][1]:
-        raise ValueError(f"1/16 Ø{tools['drill-1-16']} is outside the pin hole's band")
     for cut, key in (
         ("cross drill", "drill-c"),
         ("cross ream", "reamer"),
-        ("pin drill", "drill-1-16"),
     ):
         if not math.isclose(_cut(plan, cut, "cutter_dia_mm"), tools[key], abs_tol=1e-3):
             raise ValueError(f"'{cut}' cutter_dia_mm is not the {key}'s")
-    _agree(plan, "drill_1_16_dia_mm", tools["drill-1-16"])
 
     # The blank on one parallel on edge: the jaws grip the bar, its axis the
     # bar's radius above the parallel; Z0 the bar's top. The parallel narrower
@@ -323,24 +278,17 @@ def context(
         )
     parallel_top = -bar
 
-    # Spots: the cross hole's on the head's top with the countersink; the pin
-    # hole's on the bar's top with the pilot's point only (its countersink
-    # would open the finished Ø.3125's hole past the 1/16).
+    # Spot: the cross hole on the head's top with the countersink.
     cross_spot = p["cross_spot_dia_mm"]
-    pin_spot = p["pin_spot_dia_mm"]
-    for cut, dia in (("cross spot", cross_spot), ("pin spot", pin_spot)):
-        if not math.isclose(_cut(plan, cut, "cutter_dia_mm"), dia, abs_tol=1e-6):
-            raise ValueError(f"'{cut}' cutter_dia_mm is not its plan spot diameter")
+    if not math.isclose(_cut(plan, "cross spot", "cutter_dia_mm"), cross_spot, abs_tol=1e-6):
+        raise ValueError("'cross spot' cutter_dia_mm is not its plan spot diameter")
     if not cross_spot < tools["drill-c"]:
         raise ValueError(
             "the cross spot is not under the C drill: its point would not centre"
         )
-    if not tools["drill-1-16"] <= pin_spot:
-        raise ValueError("the pin spot is under the 1/16")
     cross_spot_z = -_countersink_depth(cross_spot)
-    pin_spot_z = -_pilot_depth(pin_spot)
 
-    # Tips: each drill's full diameter past the bar's underside; the reamer
+    # Tips: the drill's full diameter past the bar's underside; the reamer
     # past it by its lead.
     drill_tip = -(bar + p["drill_past_mm"] + _point(tools["drill-c"]))
     ream_tip = -(bar + p["ream_past_mm"])
@@ -354,25 +302,15 @@ def context(
     cam_nc.ream_end_face_clear(
         "reamer", ream_tip, -(bar + p["drill_past_mm"]), -bar, -math.inf
     )
-    pin_tip = -(bar + p["pin_drill_past_mm"] + _point(tools["drill-1-16"]))
     _agree(plan, "cross_drill_tip_mm", drill_tip)
     _agree(plan, "cross_ream_tip_mm", ream_tip)
-    _agree(plan, "pin_drill_tip_mm", pin_tip)
     if _op_with_cut(plan, "cross drill")[0]["peck"] != "none":
         raise ValueError(
             "'cross drill' is authored with pecks; the recipe drills one feed"
         )
-    peck = p["pin_peck_mm"]
-    op = _op_with_cut(plan, "pin drill")[0]
-    if op["peck"] != {"step_mm": "{{process.pin_peck_mm}}", "retract": "full"}:
-        raise ValueError(
-            "'pin drill' peck is not process.pin_peck_mm with full retract"
-        )
-    if peck > tools["drill-1-16"]:
-        raise ValueError("process.pin_peck_mm is over one 1/16 diameter")
 
-    # Each hole in its own clamping's overhang: each tool's widest part at the
-    # station's far limit clears the jaws' and the parallel's left face; each
+    # The cross hole in its clamping's overhang: each tool's widest part at the
+    # station's far limit clears the jaws' and the parallel's left face; the
     # chuck stays above the jaw tops beside the hole.
     cross_overhang = p["cross_jaw_left_mm"]
     offset = g["rear_z"] - g["crown_apex"]
@@ -383,17 +321,10 @@ def context(
         )
     if p["cross_projection_min_mm"] < jaw_top - drill_tip + CLEAR_MM:
         raise ValueError("cross_projection_min_mm: the chuck would reach the jaw tops")
-    pin_far = offset + pin["station_max"]
-    if pin_far + CENTRE_DRILL["body_mm"] / 2 >= overhang:
-        raise ValueError(
-            "the pin hole is not in the overhang: the tools reach the jaws"
-        )
-    if p["drill_projection_min_mm"] < jaw_top - pin_tip + CLEAR_MM:
-        raise ValueError("drill_projection_min_mm: the chuck would reach the jaw tops")
 
     speeds = {
         name: _speed(plan, name)
-        for name in ("cross spot", "cross drill", "cross ream", "pin spot", "pin drill")
+        for name in ("cross spot", "cross drill", "cross ream")
     }
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -409,14 +340,10 @@ def context(
     # (model -X); origin the bar's top over the crown's apex.
     frame = _frame([0.0, -radius, apex_z], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0])
     xy = {}
-    for name, key in (("cross_hole", "cross_x_mm"), ("pin_hole", "pin_x_mm")):
+    for name, key in (("cross_hole", "cross_x_mm"),):
         hole = g["holes"][name]
         x, y, _z = _to(frame, hole["at"])
-        signed = (
-            g["rear_z"]
-            - apex_z
-            + (hole["station"] if name == "pin_hole" else -hole["station"])
-        )
+        signed = g["rear_z"] - apex_z - hole["station"]
         if not (
             math.isclose(x, signed, abs_tol=1e-6) and math.isclose(y, 0.0, abs_tol=1e-9)
         ):
@@ -473,25 +400,6 @@ def context(
                 shape="endmill",
             ),
         ],
-        "dt-pinion-arbor-02-pin-hole": [
-            job(
-                "spot",
-                CENTRE_DRILL["body_mm"],
-                "pin spot",
-                "pin_spot",
-                "spot the pin hole with the pilot's point",
-                _plunge(xy["pin_hole"], pin_spot_z, clear),
-                tip_angle=CENTRE_DRILL["point_deg"],
-            ),
-            job(
-                "drill-1-16",
-                tools["drill-1-16"],
-                "pin drill",
-                "pin_drill",
-                "peck the 1/16 pin hole through",
-                _pecked(xy["pin_hole"], pin_tip, peck, clear),
-            ),
-        ],
     }
 
     # Keep-outs, per clamping: the jaws from their left face on (to their
@@ -541,16 +449,6 @@ def context(
                 ),
             ),
         ),
-        (
-            "dt-pinion-arbor-02-pin-hole",
-            ("spot", "drill-1-16"),
-            (
-                hole_checks(
-                    xy["pin_hole"], pin_spot_z, CENTRE_DRILL["body_mm"], overhang
-                ),
-                hole_checks(xy["pin_hole"], pin_tip, tools["drill-1-16"], overhang),
-            ),
-        ),
     ):
         cuts = [job_["label"] for job_ in jobs[name]]
         expect += [
@@ -569,9 +467,7 @@ def context(
                 name,
                 "depth",
                 {
-                    "z_min": _r(
-                        min(ream_tip, drill_tip) if name.startswith("dt-pinion-arbor-01-cross-hole") else pin_tip
-                    )
+                    "z_min": _r(min(ream_tip, drill_tip))
                 },
             ],
         ]

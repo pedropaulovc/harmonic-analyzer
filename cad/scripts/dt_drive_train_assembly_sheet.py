@@ -13,7 +13,6 @@ rounds to its places.
 
 import math
 
-from _hole_spec import NUMBER_DRILL_MM
 from _printed_tolerance import drilled_oversize_mm
 
 import dt_crank_pinion_spec as pinion
@@ -80,10 +79,10 @@ T120_DAYLIGHT_REMEDY = "IF IT DOES NOT, MEASURE MHA-DT-10 AND T120 AGAINST THEIR
 
 # The lever and lift-rod prints defer this hole to assembly. The pin contract
 # specifies a stock 1/16 in slip fit retained by peening, not a reamed press fit.
-# The drill must cut inside both prints' Ø.064 +.004/0 DRILLED HOLES limits:
-# #51 (.0670) does; #52 (.0635) is under the minimum (Codjiflo on #2106).
-LEVER_PIN_HOLE_DRILL = "#51"
-_LEVER_PIN_DRILL_MM = NUMBER_DRILL_MM[LEVER_PIN_HOLE_DRILL]
+# #2379: MHA-DT-16, MHA-DT-17 and MHA-DT-00 share one drill size (#52, .0635)
+# so the nominal and the drill agree (.0007-.0053 clearance on 1/16 drill rod).
+LEVER_PIN_HOLE_DRILL = _lever.PIN_HOLE_DRILL
+_LEVER_PIN_DRILL_MM = 0.0635 * MM_PER_IN  # #52 wire-gauge drill (0.0635 in)
 if not (
     _lever.PIN_HOLE_DIA
     <= _LEVER_PIN_DRILL_MM
