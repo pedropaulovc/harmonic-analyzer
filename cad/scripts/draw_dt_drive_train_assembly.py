@@ -2035,7 +2035,7 @@ BANK_STEPS = _note_text(
         # the ears' span.  Channel assembly MHA-CH-00 cites this step by key
         # (channel_steps.NORTH_BRACKET_SET_REF).  The bracket is a one-screw
         # static clamp: 10M is its rule-23 bench check (rubric sample round 9).
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}. TAKE BACK MHA-CH-08, {NORTH_BRACKET_SCREW} (MHA-CH-00, "
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}. FIT BACK MHA-CH-08, 1 {NORTH_BRACKET_SCREW} (MHA-CH-00, "
         f"{fr_frame_assembly_steps.step_ref(fr_frame_assembly_steps.SUPPORT_SCREWED_KEY)}).",
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}A. TURN MHA-FR-01 90 DEG: HOLE-TABLE X ON MILL X, Y DATUM TO COLUMN.",
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}B. TRAM MHA-FR-01 Y DATUM FACE PARALLEL TO MILL X.",

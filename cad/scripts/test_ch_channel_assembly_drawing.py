@@ -357,6 +357,8 @@ def test_no_compass_or_private_words_print() -> None:
             *(view.label_text for view in drawing.LETTERED_VIEWS),
             *(text for text, _, _ in drawing.DETAIL_POINTERS),
             *(text for text, _, _ in drawing.PLAN_POINTERS),
+            *(text for text, _, _ in drawing.ROCKER_PLAN_POINTERS),
+            drawing.ROCKER_PLAN_SIDE_SPAN_CALLOUT,
             *drawing.DIMENSION_CALLOUTS.values(),
         )
     )
@@ -369,7 +371,7 @@ def test_each_lettered_view_has_a_viewing_arrow_letter() -> None:
     each has its viewing arrow on sheet 1; only a view off its sheet's scale
     prints a scale."""
     letters = [view.title.removeprefix("VIEW ") for view in drawing.ARROWED_VIEWS]
-    assert letters == ["D", "E", "F", "G"]
+    assert letters == ["D", "E", "F", "G", "H"]
     for view in drawing.LETTERED_VIEWS:
         sheet_scale = view.sheet_scale
         assert ("SCALE" in view.label_text) == (view.scale != sheet_scale)
@@ -446,7 +448,7 @@ def _walk_rocker_bank(
             assert state["right"] == "loose" and state["shaft"] == "both ears"
             assert state["left hold-down"] == "tight"
             state["span"] = state["span target"]
-        elif body.startswith(f"ON MILL Y, BY EDGE FINDER, SET RIGHT {bracket}"):
+        elif body.startswith(f"BY EDGE FINDER AND DRO, SET THE TOP {bracket} RIGHT SIDE FACE"):
             assert state["right"] == "loose" and state["shaft"] == "both ears"
             assert state["left hold-down"] == "tight" and state["span"] is not None
             state["x"] = "set"
@@ -623,14 +625,13 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     number = dt_drive_train_steps.step_number(steps.NORTH_BRACKET_SET_KEY)
     reset_body = _step_body("hub-bracket-reset")
     assert f"RESET LEFT {bracket} EAR Y PER {steps.NORTH_BRACKET_SET_REF}E" in reset_body
-    assert "MILL X ZERO ON BASE Y DATUM" in reset_body
-    assert f"HOLD STEP {steps.step_number('south-bracket-x-set')} MILL Y" in reset_body
+    assert f"HOLD {drawing.ROCKER_PLAN.title} BOTTOM {bracket} LEFT SIDE FACE" in reset_body
     assert _step_body("hub-hold-down-tightened").endswith(
         f"TIGHTEN THE LEFT {hold_down} PER {steps.NORTH_BRACKET_SET_REF}J."
     )
     recheck_body = _step_body("hub-bracket-rechecked")
     assert f"RECHECK PER {steps.NORTH_BRACKET_SET_REF}K" in recheck_body
-    assert f"STEP {steps.step_number('south-bracket-x-set')} MILL Y ZERO" in recheck_body
+    assert f"{drawing.ROCKER_PLAN.title} BOTTOM {bracket} LEFT SIDE FACE" in recheck_body
     assert _step_body("hub-return").endswith(
         f"RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
     )
@@ -644,16 +645,15 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     assert dt_steps[f"{number}K"] == "RECHECK Y (ROW 5)."
     assert dt_steps[f"{number}L"] == "RECHECK X (ROW 6)."
     x_set = _step_body("south-bracket-x-set")
-    rod = drawing.item(drawing.explode.ROD)
-    bar = drawing.item(drawing.explode.BAR)
-    assert f"{bar}-SIDE FACE TOWARD COLUMN" in x_set
-    assert f"{rod}-SIDE FACE" in x_set
+    assert f"TOP {bracket} RIGHT SIDE FACE" in x_set
+    assert f"BOTTOM {bracket} LEFT SIDE FACE" in x_set
+    assert f"{drawing.ROCKER_PLAN.title} SIDE SPAN" in x_set
     assert drawing.notes.setting_row("south-bracket-x-set") in x_set
     assert _setting_table_row("south-bracket-x-set")[2:] == (
-        f"{bracket} SIDE SPAN",
+        f"{bracket} SIDE ({drawing.ROCKER_PLAN.title})",
         "-",
         ".635-.645",
-        "DRO MILL Y",
+        "EDGE FINDER",
     )
     # PM-30MV worst-case envelope check for CH-00 (MHA-FR-05 end to column, trammed to mill X):
     from _printed_tolerance import printed_band_mm

@@ -19,3 +19,8 @@ machinist_exceptions:
     where: "sheet 5, VIEW F, lug centre .114 ±.004 off the MHA-FR-02 rail web centre (set by DRO at step 42)"
     finding: "the lug-centre DRO band ±.004 is tighter than the .XXX title-block row (±.005) while ±.005 also passes wall checks (rule 4, rule 22)"
     reason: "Owner ruling X-A (50072e913, 2026-10-18) holds ±.004 (ch_fulcrum_keeper_spec.KEEPER_FITUP_X_BAND_MM; necessity N-01) to cap lug-to-lug skew across the 6.04 in fulcrum span at <= 0.008% per-channel gain ramp rather than widening to ±.005. Covers this setting only"
+  - id: "CH-00-bracket-single-screw"
+    kind: "minor"
+    where: "sheet 2 DETAIL B, sheet 3 VIEW D and VIEW H, sheets 3-4 steps 10-14 and 29-33: each ITEM 3 (MHA-CH-08 rocker pivot bracket) held to MHA-FR-05 by one ITEM 5 (MHA-CH-VN-57 #8-32) screw through its foot outboard of its ear, with no second screw, dowel, tongue or step"
+    finding: "one-screw part whose turning would change a setting, with an offset pivot load and no dowel, tongue, step or second screw (rule 23)"
+    reason: "Owner ruling 2026-11-08 (Pedro), #2144 item 6.1 (same ruling as DT-06 on MHA-DT-00; the dowel option is #2277). The left ITEM 3 is set at MHA-DT-00 step 10 and bench-checked at step 10; the right ITEM 3 is DRO-set at steps 13-14, clamped, transfer-drilled and tapped (steps 29-30), screwed down (step 31) and checked by hand not to turn (step 33). Once ITEM 1 (MHA-CH-05) is pinned in both ears by ITEM 4 (steps 34-36), the two brackets turn only together; covers the two ITEM 3 joints only"

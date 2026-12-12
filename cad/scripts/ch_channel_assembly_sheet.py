@@ -201,9 +201,9 @@ SETTINGS = (
     (
         "south-bracket-x-set",
         BRACKET,
-        "SIDE SPAN",
+        "SIDE (VIEW H)",
         SOUTH_BRACKET_X_LIMITS_TEXT,
-        "DRO MILL Y",
+        "EDGE FINDER",
     ),
 )
 _SETTING_ROW = {key: row for row, (key, *_rest) in enumerate(SETTINGS, start=1)}
