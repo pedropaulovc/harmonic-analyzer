@@ -54,6 +54,7 @@ _DEFAULT_CONTAINER = "buildcache"
 _DEFAULT_SALT = "sw2027-sp0"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+_DEFAULT_REPO_ROOT = REPO_ROOT
 
 # Restrict extraction to cad/out/ to block path traversal and source overwrites.
 _CACHE_OUTPUT_ROOT = REPO_ROOT / "cad" / "out"
@@ -208,6 +209,28 @@ def _rel(path: Path) -> str:
         return path.name
 
 
+def _rel_for_key(path: Path) -> str:
+    """Repo-relative posix path for cache-key inputs.
+
+    Reuses ``_buildgraph._resolved`` when hashing the live checkout so
+    ``key_inputs`` avoids repeating ``Path.resolve()`` on paths already
+    resolved during task construction; falls back to ``_rel`` if
+    ``REPO_ROOT`` is monkeypatched (e.g. isolated ``tmp_path`` tests).
+    """
+    if REPO_ROOT != _DEFAULT_REPO_ROOT:
+        return _rel(path)
+    try:
+        from _buildgraph import _resolved
+
+        resolved = _resolved(path)
+    except Exception:  # noqa: BLE001 - standalone cache callers without _buildgraph
+        return _rel(path)
+    try:
+        return resolved.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
 def key_inputs(
     file_deps: list[str], digest_one, *, salt: str | None = None
 ) -> tuple[str, list[tuple[str, str]]]:
@@ -220,7 +243,7 @@ def key_inputs(
     h = hashlib.sha256()
     h.update(f"epoch={_CACHE_EPOCH}\0salt={_salt() if salt is None else salt}\0".encode())
     pairs: list[tuple[str, str]] = []
-    tagged = [(_rel(Path(path)), path) for path in file_deps]
+    tagged = [(_rel_for_key(Path(path)), path) for path in file_deps]
     tagged.sort(key=lambda item: item[0])
     for rel, path in tagged:
         try:

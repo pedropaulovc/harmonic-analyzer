@@ -34,6 +34,7 @@ import functools
 import tomllib
 from pathlib import Path
 
+import _buildgraph as _bg
 import _shop_equipment
 from _paths import CAD_ROOT
 
@@ -48,13 +49,7 @@ PLACEHOLDER_REVISION = "placeholder"
 ENROLLED_REVISION = "{{cad.revision}}"
 
 
-@functools.cache
-def _bound_parts(text: str, stem: str) -> tuple[tuple[str, str], ...]:
-    """``family_parts`` of a plan's ``text``, parsed once per text: task
-    loading asks for every enrolled plan's parts many times. Keyed on the
-    text, not the file's mtime: a rewrite inside one clock tick keeps the
-    mtime."""
-    plan = tomllib.loads(text)
+def _bound_parts_from_doc(plan: dict, stem: str) -> tuple[tuple[str, str], ...]:
     parts: dict[str, str] = {}
     for part in plan.get("parts", ()):
         manifest = Path(part["file"])
@@ -72,6 +67,37 @@ def _bound_parts(text: str, stem: str) -> tuple[tuple[str, str], ...]:
     if len(set(parts.values())) != len(parts):
         raise ValueError(f"{stem}: two [[parts]] bind one manifest")
     return tuple(parts.items())
+
+
+@functools.cache
+@_bg._persisted_facts("process_plan_summary")
+def _plan_summary(text: str, stem: str) -> tuple[str | None, tuple[tuple[str, str], ...]]:
+    """Parse one plan's enrolment revision and validated ``[[parts]]`` bindings.
+
+    Persisted by exact content + stem in ``_buildgraph._FACTS`` so repeated
+    graph loads do not re-parse ~116 TOML files. Parse or binding errors raise
+    and are never stored.
+    """
+    parsed = tomllib.loads(text)
+    revision = parsed.get("revision")
+    if revision != ENROLLED_REVISION:
+        return (revision if isinstance(revision, str) else None), ()
+    return ENROLLED_REVISION, _bound_parts_from_doc(parsed, stem)
+
+
+@functools.cache
+def _bound_parts(text: str, stem: str) -> tuple[tuple[str, str], ...]:
+    """``family_parts`` of a plan's ``text``, parsed once per text: task
+    loading asks for every enrolled plan's parts many times. Keyed on the
+    text, not the file's mtime: a rewrite inside one clock tick keeps the
+    mtime."""
+    try:
+        revision, parts = _plan_summary(text, stem)
+        if revision == ENROLLED_REVISION:
+            return parts
+    except (tomllib.TOMLDecodeError, ValueError, KeyError, TypeError):
+        pass
+    return _bound_parts_from_doc(tomllib.loads(text), stem)
 
 
 def scan_plans(root: Path = PROCESS_ROOT) -> tuple[tuple[str, ...], dict[str, str]]:
@@ -93,18 +119,17 @@ def scan_plans(root: Path = PROCESS_ROOT) -> tuple[tuple[str, ...], dict[str, st
     for plan in sorted(root.glob("*/plan.toml")):
         stem = plan.parent.name
         try:
-            text = plan.read_text(encoding="utf-8")
-            parsed = tomllib.loads(text)
+            text = _bg.read_source(plan)
+            revision, bound = _plan_summary(text, stem)
         except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
             errors[stem] = f"unreadable process plan {plan}: {exc}"
             continue
-        if parsed.get("revision") != ENROLLED_REVISION:
-            continue
-        try:
-            parts = tuple(dict(_bound_parts(text, stem)).values()) or (stem,)
         except (ValueError, KeyError, TypeError) as exc:
             errors[stem] = f"invalid process plan {plan}: {exc}"
             continue
+        if revision != ENROLLED_REVISION:
+            continue
+        parts = tuple(dict(bound).values()) or (stem,)
         candidates.append((stem, parts))
         for part in parts:
             served_by.setdefault(part, []).append(stem)
@@ -177,7 +202,7 @@ def family_parts(stem: str, root: Path | None = None) -> dict[str, str]:
     path = root / stem / "plan.toml"
     if not path.is_file():
         return {}
-    return dict(_bound_parts(path.read_text(encoding="utf-8"), stem))
+    return dict(_bound_parts(_bg.read_source(path), stem))
 
 
 def part_stems(stem: str, root: Path | None = None) -> tuple[str, ...]:

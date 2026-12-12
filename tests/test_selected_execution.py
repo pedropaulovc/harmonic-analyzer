@@ -885,3 +885,37 @@ def test_matching_provider_root_keeps_workspace_escape_refusal(case, capsys):
     assert _run(case) == 3
     assert not case.events
     assert "escapes selected workspace" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("case_sensitive", [False, True])
+def test_workspace_path_resolver_matches_workspace_path_across_cases_and_links(
+    tmp_path, monkeypatch, case_sensitive
+):
+    normcase = posixpath.normcase if case_sensitive else ntpath.normcase
+    monkeypatch.setattr(os.path, "normcase", normcase)
+    workspace = tmp_path / "ws"
+    (workspace / "cad" / "scripts").mkdir(parents=True)
+    existing = workspace / "cad" / "scripts" / "Example.py"
+    existing.write_text("x = 1\n", encoding="utf-8")
+
+    resolver = selected._WorkspacePathResolver(workspace)
+    samples = [
+        str(existing),
+        "cad/scripts/Example.py",
+        str(workspace / "cad" / "out" / "sldprt" / "Part.SLDPRT"),
+        str(workspace / "cad" / "out" / "sldprt" / "part.SLDPRT"),
+        str(workspace / "cad" / "scripts" / ".." / "out" / "target.txt"),
+    ]
+    for sample in samples:
+        assert resolver.workspace_path(sample) == selected._workspace_path(workspace, sample)
+
+    # Distinct casings of nonexistent files never collide in the resolver cache.
+    upper = resolver.workspace_path(str(workspace / "cad" / "out" / "Part.x"))
+    lower = resolver.workspace_path(str(workspace / "cad" / "out" / "part.x"))
+    assert upper == "cad/out/Part.x"
+    assert lower == "cad/out/part.x"
+
+    # Escaping paths still raise SelectedExecutionError identically.
+    outside = str(tmp_path / "outside.txt")
+    with pytest.raises(selected.SelectedExecutionError, match="escapes selected workspace"):
+        resolver.workspace_path(outside)

@@ -12,6 +12,7 @@ import importlib
 import json
 import os
 import re
+import stat
 import subprocess
 import time
 from collections.abc import Callable, Iterable
@@ -74,6 +75,22 @@ def _source_commit(workspace: Path) -> str:
     return result.stdout.strip()
 
 
+_ORIG_PATH_RESOLVE = Path.resolve
+_ORIG_PATH_IS_JUNCTION = Path.is_junction
+
+
+def _is_reparse_entry(entry: os.DirEntry[str]) -> bool:
+    if entry.is_symlink():
+        return True
+    if os.name == "nt":
+        try:
+            attrs = entry.stat(follow_symlinks=False).st_file_attributes
+        except OSError:
+            return True
+        return bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    return False
+
+
 def _workspace_path(workspace: Path, value: str) -> str:
     """The pool's path-only contract: resolved repo-relative POSIX spelling."""
     try:
@@ -92,6 +109,132 @@ def _workspace_path(workspace: Path, value: str) -> str:
     return PurePosixPath(*candidate.parts[len(root_parts):]).as_posix()
 
 
+_ORIG_WORKSPACE_PATH = _workspace_path
+
+
+class _WorkspacePathResolver:
+    """Per-operation workspace path normalizer caching directory scans.
+
+    Semantically identical to :func:`_workspace_path`, but avoids tens of
+    thousands of repeated ``_getfinalpathname``/``readlink`` calls on
+    nonexistent ``cad/out`` subtrees. Keys caches by exact ``str`` (never
+    ``WindowsPath``, whose case-insensitive equality would merge distinct names
+    under simulated case-sensitive ``os.path.normcase``). Scoped to one
+    ownership/validation pass so it never outlives filesystem mutations;
+    delegates straight to :func:`_workspace_path` if ``Path.resolve``,
+    ``Path.is_junction`` or ``_workspace_path`` has been monkeypatched.
+    """
+
+    def __init__(self, workspace: Path) -> None:
+        self.workspace = workspace.resolve(strict=False)
+        self._workspace_str = str(self.workspace)
+        self._root_prefix = (
+            self._workspace_str
+            if self._workspace_str.endswith(os.sep)
+            else self._workspace_str + os.sep
+        )
+        self._root_prefix_nc = os.path.normcase(self._root_prefix)
+        self._root_parts = [os.path.normcase(part) for part in self.workspace.parts]
+        self._resolved: dict[str, str] = {self._workspace_str: self._workspace_str}
+        self._dir_entries: dict[str, dict[str, tuple[str, bool]] | None | bool] = {}
+        self._str_cache: dict[str, str] = {}
+
+    def _can_fast_resolve(self) -> bool:
+        return (
+            Path.resolve is _ORIG_PATH_RESOLVE
+            and Path.is_junction is _ORIG_PATH_IS_JUNCTION
+            and _workspace_path is _ORIG_WORKSPACE_PATH
+        )
+
+    def _scan_dir(self, directory: str) -> dict[str, tuple[str, bool]] | None | bool:
+        if directory in self._dir_entries:
+            return self._dir_entries[directory]
+        try:
+            with os.scandir(directory) as it:
+                entries: dict[str, tuple[str, bool]] | None | bool = {
+                    os.path.normcase(entry.name): (entry.name, _is_reparse_entry(entry))
+                    for entry in it
+                }
+        except (FileNotFoundError, NotADirectoryError):
+            entries = None
+        except OSError:
+            return False
+        self._dir_entries[directory] = entries
+        return entries
+
+    def _resolve_fast(self, path_str: str) -> str:
+        cached = self._resolved.get(path_str)
+        if cached is not None:
+            return cached
+        parent_str, name = os.path.split(path_str)
+        if (
+            parent_str == path_str
+            or not name
+            or name in (".", "..")
+            or "~" in name
+            or name.endswith((".", " "))
+        ):
+            resolved = str(Path(path_str).resolve(strict=False))
+            self._resolved[path_str] = resolved
+            return resolved
+        resolved_parent = self._resolve_fast(parent_str)
+        entries = self._scan_dir(resolved_parent)
+        if entries is False:
+            resolved = str(Path(path_str).resolve(strict=False))
+        elif entries is None:
+            resolved = os.path.join(resolved_parent, name)
+        else:
+            hit = entries.get(os.path.normcase(name))
+            if hit is None:
+                resolved = os.path.join(resolved_parent, name)
+            else:
+                disk_name, is_reparse = hit
+                if is_reparse:
+                    resolved = str(
+                        Path(os.path.join(resolved_parent, disk_name)).resolve(strict=False)
+                    )
+                else:
+                    resolved = os.path.join(resolved_parent, disk_name)
+        self._resolved[path_str] = resolved
+        return resolved
+
+    def workspace_path(self, value: str) -> str:
+        cached = self._str_cache.get(value)
+        if cached is not None:
+            return cached
+        if not self._can_fast_resolve():
+            return _workspace_path(self.workspace, value)
+        try:
+            normalized = value.replace("/", os.sep) if os.sep != "/" else value
+            if os.path.isabs(normalized):
+                candidate_str = normalized
+            else:
+                candidate_str = os.path.join(self._workspace_str, normalized)
+            if ".." in candidate_str.split(os.sep) or "." in candidate_str.split(os.sep):
+                resolved_str = str(Path(candidate_str).resolve(strict=False))
+            else:
+                resolved_str = self._resolve_fast(candidate_str)
+        except (OSError, ValueError) as error:
+            raise SelectedExecutionError(
+                f"cannot normalize task path {value!r}: {error}"
+            ) from error
+        if resolved_str.startswith(self._root_prefix):
+            result = resolved_str[len(self._root_prefix):].replace("\\", "/")
+            self._str_cache[value] = result
+            return result
+        if os.path.normcase(resolved_str).startswith(self._root_prefix_nc):
+            result = resolved_str[len(self._root_prefix):].replace("\\", "/")
+            self._str_cache[value] = result
+            return result
+        candidate = Path(resolved_str)
+        candidate_parts = [os.path.normcase(part) for part in candidate.parts]
+        if candidate_parts[:len(self._root_parts)] != self._root_parts:
+            raise SelectedExecutionError(f"task path escapes selected workspace: {value!r}")
+        result = PurePosixPath(*candidate.parts[len(self._root_parts):]).as_posix()
+        self._str_cache[value] = result
+        return result
+
+
 def _path_identity(value: str) -> str:
     """OS path-comparison key only; serialized resolved spelling is unchanged.
 
@@ -101,13 +244,15 @@ def _path_identity(value: str) -> str:
     return os.path.normcase(value).replace("\\", "/")
 
 
-def task_record(workspace: Path, task: Task) -> dict[str, Any]:
+def task_record(
+    workspace: Path, task: Task, *, _resolver: _WorkspacePathResolver | None = None,
+) -> dict[str, Any]:
     """Comparable projection of a TaskControl-processed canonical Task.
 
     Deliberately do not normalize action arguments a second time in the producer.
     The trusted graph hash still binds them; only the live canonical actions run.
     """
-    workspace = workspace.resolve(strict=False)
+    resolver = _resolver or _WorkspacePathResolver(workspace)
     unsupported = [
         label for label, value in (
             ("delayed loader", task.loader), ("calc_dep", task.calc_dep),
@@ -130,8 +275,8 @@ def task_record(workspace: Path, task: Task) -> dict[str, Any]:
     return {
         "name": task.name,
         "dependencies": sorted(set(task.task_dep)),
-        "file_dependencies": sorted(_workspace_path(workspace, path) for path in task.file_dep),
-        "targets": sorted(_workspace_path(workspace, path) for path in task.targets),
+        "file_dependencies": sorted(resolver.workspace_path(path) for path in task.file_dep),
+        "targets": sorted(resolver.workspace_path(path) for path in task.targets),
         "actions": actions,
     }
 
@@ -343,16 +488,17 @@ class SelectedTaskLoader(TaskLoader2):
             ) from error
         if not isinstance(owners, dict):
             raise SelectedExecutionError("canonical target ownership index must be a mapping")
+        resolver = _WorkspacePathResolver(self.workspace)
         selected_targets: dict[str, str] = {}
         for task in tasks:
             for target in task.targets:
-                path = _path_identity(_workspace_path(self.workspace, target))
+                path = _path_identity(resolver.workspace_path(target))
                 if path in selected_targets or owners.get(path) != task.name:
                     raise SelectedExecutionError(f"canonical target ownership differs for {path!r}")
                 selected_targets[path] = task.name
         for task in tasks:
             for dependency in task.file_dep:
-                path = _path_identity(_workspace_path(self.workspace, dependency))
+                path = _path_identity(resolver.workspace_path(dependency))
                 owner = owners.get(path)
                 if owner is not None and (
                     owner not in self.names or selected_targets.get(path) != owner
@@ -402,10 +548,11 @@ class SelectedTaskLoader(TaskLoader2):
             with self._phase("control_validation"):
                 control = TaskControl(self.isolate_tasks(tasks))
                 control.process([self.task_name])
+                resolver = _WorkspacePathResolver(self.workspace)
                 for task in control.tasks.values():
                     expected = dict(self.records[task.name])
                     expected["actions"] = [action["callable"] for action in expected["actions"]]
-                    actual = task_record(self.workspace, task)
+                    actual = task_record(self.workspace, task, _resolver=resolver)
                     # Compare only path fields by OS identity across cold/warm
                     # filesystem states; never rewrite the trusted graph records.
                     for field in ("file_dependencies", "targets"):

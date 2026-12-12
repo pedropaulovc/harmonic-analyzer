@@ -3020,3 +3020,102 @@ def test_syntax_digest_covers_only_parsable_recipe_code(recipe_tree, tmp_path):
         assert bg.syntax_digest(path) is None, path
     assert bg.source_text_digest(recipe_tree / "test_widget.py") is None
     assert bg.source_text_digest(tmp_path / "tool.py") is None
+
+
+def test_stamps_part_properties_closure_matches_whole_program():
+    whole = bg._stamping_modules()
+    for asm in ASSEMBLY_ORDER:
+        script = script_for(asm)
+        assert stamps_part_properties(script) == (script.stem in whole), asm
+    sample_parts = [
+        SCRIPTS_DIR / "build_dt_cone_gear.py",
+        SCRIPTS_DIR / "build_sh_vn_brass_fillister_screw.py",
+        SCRIPTS_DIR / "build_sh_vn_chain_link.py",
+    ]
+    for script in sample_parts:
+        assert stamps_part_properties(script) == (script.stem in whole), script.name
+
+
+def test_fast_scandir_and_resolve_match_stdlib_path_resolve(tmp_path):
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    missing = tmp_path / "nonexistent" / "deep" / "target.SLDPRT"
+
+    bg.clear_import_caches()
+    try:
+        pairs = bg._scandir_files(tmp_path, ".py", recursive=True, require_init=True)
+        assert pairs == [
+            (pkg / "__init__.py", (pkg / "__init__.py").resolve()),
+            (pkg / "mod.py", (pkg / "mod.py").resolve()),
+        ]
+        assert bg._resolved(pkg / "mod.py") == (pkg / "mod.py").resolve()
+        assert bg._resolved(missing) == missing.resolve()
+    finally:
+        bg.clear_import_caches()
+
+
+def test_drawing_registry_and_dict_table_sources_persist_in_facts_store(
+    tmp_path, monkeypatch
+):
+    from _drawing_registry import DRAWINGS_BY_NAME
+
+    reg_source = (SCRIPTS_DIR / "_drawing_registry.py").read_text(encoding="utf-8")
+    cat_source = (SCRIPTS_DIR / "_fastener_catalog.py").read_text(encoding="utf-8")
+    spec = DRAWINGS_BY_NAME["pd_platen_guide"]
+
+    _fresh_store(monkeypatch, tmp_path)
+    bg._drawing_registry_source.cache_clear()
+    bg._dict_table_source.cache_clear()
+    expected_reg = bg.drawing_registry_recipe(reg_source, spec)
+    expected_cat = bg.dict_table_recipe(cat_source, "FASTENERS", frozenset())
+    bg._FACTS.save()
+
+    _fresh_store(monkeypatch, tmp_path)
+    bg._drawing_registry_source.cache_clear()
+    bg._dict_table_source.cache_clear()
+    with patch.object(bg.ast, "parse", side_effect=AssertionError("re-parsed")):
+        assert bg.drawing_registry_recipe(reg_source, spec) == expected_reg
+        assert bg.dict_table_recipe(cat_source, "FASTENERS", frozenset()) == expected_cat
+
+
+def test_yaml_digest_persists_in_facts_store_and_preserves_errors(tmp_path, monkeypatch):
+    import yaml as pyyaml
+    import _yaml_digest
+
+    _fresh_store(monkeypatch, tmp_path)
+    _yaml_digest.yaml_digest.cache_clear()
+    raw = b"first: 1\nsecond: 2  # comment\n"
+    expected = _yaml_digest.yaml_digest(raw)
+    assert expected is not None
+    bg._FACTS.save()
+
+    _fresh_store(monkeypatch, tmp_path)
+    _yaml_digest.yaml_digest.cache_clear()
+    with patch.object(pyyaml, "load", side_effect=AssertionError("re-parsed")):
+        assert _yaml_digest.yaml_digest(raw) == expected
+
+    # Malformed YAML returns None and is never stored; ValueError still propagates.
+    assert _yaml_digest.yaml_digest(b"bad: [\n") is None
+    with pytest.raises(ValueError):
+        _yaml_digest.yaml_digest(b"date: 2026-13-01\n")
+
+
+def test_config_files_of_sources_and_data_deps_of_sources_match_per_script_union():
+    scripts = [
+        SCRIPTS_DIR / "build_dt_cone_gear.py",
+        SCRIPTS_DIR / "build_fr_nameplate.py",
+        SCRIPTS_DIR / "build_pd_platen.py",
+    ]
+    resolved_all: set[Path] = set()
+    per_script_cfg: set[str] = set()
+    per_script_data: set[str] = set()
+    for script in scripts:
+        resolved_all.add(bg._resolved(script))
+        for dep in module_deps_of(script):
+            resolved_all.add(Path(dep))
+        per_script_cfg |= config_files_of(script)
+        per_script_data |= set(data_deps_of(script))
+    assert bg.config_files_of_sources(resolved_all) == frozenset(per_script_cfg)
+    assert set(bg.data_deps_of_sources(resolved_all)) == per_script_data

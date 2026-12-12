@@ -15,7 +15,6 @@ certificate and the bearer token (``Authorization: Bearer <jwt>``).
 from __future__ import annotations
 
 import _thread
-import asyncio
 import getpass
 import hashlib
 import json
@@ -27,11 +26,25 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 from doit.reporter import ConsoleReporter
 
 import _telemetry
+
+# Lazy-loaded so local/worker doit imports skip asyncio's ~180 ms Windows
+# proactor setup. Kept as a module attribute so tests can monkeypatch it.
+asyncio: Any = None
+
+
+def _asyncio() -> Any:
+    global asyncio
+    if asyncio is None:
+        import asyncio as stdlib_asyncio
+
+        asyncio = stdlib_asyncio
+    return asyncio
 
 FARM_PROTOCOL_VERSION = 7
 
@@ -300,7 +313,7 @@ async def _connect_client(identity: str):
 async def _fifo_handle(client):
     from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
 
-    await asyncio.wait_for(
+    await _asyncio().wait_for(
         client.start_workflow(
             WORKFLOW_BUILD_FIFO,
             id=WORKFLOW_BUILD_FIFO_ID,
@@ -312,7 +325,7 @@ async def _fifo_handle(client):
     )
     # Deliberately no coordinator run pin: continue-as-new preserves ownership.
     handle = client.get_workflow_handle(WORKFLOW_BUILD_FIFO_ID)
-    description = await asyncio.wait_for(
+    description = await _asyncio().wait_for(
         handle.describe(rpc_timeout=timedelta(seconds=FIFO_RPC_TIMEOUT_S)),
         timeout=FIFO_RPC_TIMEOUT_S,
     )
@@ -329,7 +342,7 @@ async def _fifo_handle(client):
 async def _rpc_update(handle, name: str, arg, result_type, operation: str):
     # Stable, bounded IDs make an uncertain RPC safe to reconcile or repeat.
     update_id = "fifo:" + hashlib.sha256(operation.encode("utf-8")).hexdigest()
-    return await asyncio.wait_for(
+    return await _asyncio().wait_for(
         handle.execute_update(
             name,
             arg,
@@ -342,7 +355,7 @@ async def _rpc_update(handle, name: str, arg, result_type, operation: str):
 
 
 async def _rpc_query(handle, name: str, arg, result_type):
-    return await asyncio.wait_for(
+    return await _asyncio().wait_for(
         handle.query(
             name,
             arg,
@@ -389,14 +402,14 @@ async def _reserved_leaf_status(handle, key: LeafKey) -> LeafStatus:
                 f"{key.workflow_id}; accepted work remains under the coordinator"
             ) from last_error
         try:
-            return await asyncio.wait_for(
+            return await _asyncio().wait_for(
                 _rpc_query(handle, "leaf_status", key, LeafStatus), timeout=remaining
             )
         except Exception as exc:
             if not _is_transient_fifo_error(exc):
                 raise
             last_error = exc
-            await asyncio.sleep(
+            await _asyncio().sleep(
                 min(STATUS_POLL_INTERVAL_S, max(0, deadline - time.monotonic()))
             )
 
@@ -467,7 +480,7 @@ async def _await_leaf_result(
                 retry_attempt=attempt,
                 error=str(exc),
             )
-            await asyncio.sleep(delay)
+            await _asyncio().sleep(delay)
 
 
 def producer_build(display_name: str):
@@ -566,7 +579,7 @@ class _ProducerBuild:
 
     def _run(self) -> None:
         try:
-            asyncio.run(self._serve())
+            _asyncio().run(self._serve())
         except BaseException as exc:
             self._fail(exc)
 
@@ -610,7 +623,7 @@ class _ProducerBuild:
         while not self._stop.is_set():
             remaining = self._lease_remaining()
             try:
-                return await asyncio.wait_for(call(*args), timeout=remaining)
+                return await _asyncio().wait_for(call(*args), timeout=remaining)
             except Exception as exc:
                 if not _is_transient_fifo_error(exc):
                     raise
@@ -622,7 +635,7 @@ class _ProducerBuild:
     async def _serve(self) -> None:
         handle = None
         try:
-            client = await asyncio.wait_for(
+            client = await _asyncio().wait_for(
                 _connect_client(submitter()), timeout=FIFO_RPC_TIMEOUT_S
             )
             handle = await _fifo_handle(client)
@@ -763,7 +776,7 @@ def run_leaf(task: str, cache_key: str | None) -> LeafResult:
         wf_id = workflow_id(request.build_id, task, cache_key, request.commit, budget)
         sp.set_attribute("workflow_id", wf_id)
         sp.set_attribute("leaf_timeout_s", budget)
-        result = asyncio.run(_dispatch(request, wf_id))
+        result = _asyncio().run(_dispatch(request, wf_id))
         sp.set_attribute("worker", result.worker_id)
         sp.set_attribute("attempt", result.attempt)
         sp.set_attribute("state", result.state)
@@ -872,7 +885,7 @@ async def _dispatch(request: LeafRequest, wf_id: str) -> LeafResult:
     if request.build_id != _required_build_id():
         raise BuildOwnershipError("leaf build ID does not match parent ownership")
 
-    client = await asyncio.wait_for(
+    client = await _asyncio().wait_for(
         _connect_client(request.submitter), timeout=FIFO_RPC_TIMEOUT_S
     )
     coordinator = await _fifo_handle(client)
@@ -926,7 +939,7 @@ async def _dispatch(request: LeafRequest, wf_id: str) -> LeafResult:
             break
         if status.state != "reserved":
             raise BuildOwnershipError("accepted leaf closed without a proven run binding")
-        await asyncio.sleep(STATUS_POLL_INTERVAL_S)
+        await _asyncio().sleep(STATUS_POLL_INTERVAL_S)
         status = await _reserved_leaf_status(coordinator, key)
     handle = client.get_workflow_handle(
         wf_id, run_id=binding.run_id, result_type=LeafResult

@@ -6452,3 +6452,49 @@ def test_vendor_parts_do_not_depend_on_paper_drive_stock_check_modules(
     dep_names = {Path(path).name for path in dodo._part_file_deps(script, stem)}
     assert "paper_drive_stock_envelope.py" not in dep_names
     assert "paper_drive_stock_inspection.py" not in dep_names
+
+
+def test_fast_part_configuration_outputs_matches_part_configuration_exports_for_every_part():
+    from _part_configuration_exports import part_configuration_outputs
+
+    dodo = _load_dodo()
+    stems = dodo.part_stems()
+    assert len(stems) > 100
+    for stem in stems:
+        assert dodo._part_configuration_outputs(stem) == part_configuration_outputs(
+            stem, dodo.CAD_OUT
+        ), stem
+
+
+def test_closure_equality_single_leaf_vs_full_generators_and_cache_keys():
+    """#785 ironclad rule: single-leaf canonical construction produces the exact
+    same file_dep, targets, task_dep, and cache key as the full task generators."""
+    dodo = _load_dodo()
+
+    full_parts = {f"part:{t['name']}": t for t in dodo.task_part()}
+    full_asms = {f"assembly:{t['name']}": t for t in dodo.task_assembly()}
+    full_draws = {f"drawing:{t['name']}": t for t in dodo.task_drawing()}
+    full_soundness = {
+        f"verify_soundness:{t['name']}": t for t in dodo.task_verify_soundness()
+    }
+    full_checks = {f"check:{t['name']}": t for t in dodo.task_check()}
+
+    samples = [
+        ("part:dt_cone_gear", full_parts["part:dt_cone_gear"], True),
+        ("part:sh_vn_chain_link", full_parts["part:sh_vn_chain_link"], True),
+        ("assembly:pd_paper_drive", full_asms["assembly:pd_paper_drive"], True),
+        ("drawing:dt_cone_gear", full_draws["drawing:dt_cone_gear"], True),
+        ("verify_soundness:pd_paper_drive", full_soundness["verify_soundness:pd_paper_drive"], True),
+        ("check:math", full_checks["check:math"], False),
+        ("check:graph", full_checks["check:graph"], False),
+    ]
+    for label, full_def, cacheable in samples:
+        (selected_task,) = dodo.canonical_tasks([label])
+        full_file_dep = set(full_def.get("file_dep", []))
+        assert selected_task.file_dep == full_file_dep, label
+        assert list(selected_task.targets) == list(full_def.get("targets", [])), label
+        assert sorted(selected_task.task_dep) == sorted(full_def.get("task_dep", [])), label
+        if cacheable:
+            assert dodo._cache_key(sorted(selected_task.file_dep), label) == dodo._cache_key(
+                sorted(full_file_dep), label
+            ), label
