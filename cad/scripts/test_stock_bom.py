@@ -624,3 +624,7 @@ def test_load_stock_prefers_shop_description_with_inventory_fallback(tmp_path) -
     assert live_rows["1018-or-1045-ground-round-3-8"].description.startswith("12L14 ")
     assert live_rows["1020-dom-tube-1x0120"].description.endswith(", 5 x 41 in")
     assert live_rows["1018-flat-1-4x2-72in"].description.endswith(", 2 x 72 in")
+    assert live_rows["1018-flat-3x8"].description.endswith(", 8 in")
+    assert live_rows["c360-flat-3-8x1-1-4"].description.endswith(", 4 in")
+    assert live_rows["6061-flat-1-2x3-1-2"].description.endswith(", 12.950 in")
+    assert "cut to 12.95 in" not in live_rows["6061-flat-1-2x3-1-2"].description

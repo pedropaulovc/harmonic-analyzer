@@ -206,7 +206,8 @@ def _length(row: dict) -> str:
 
 _MATERIAL_STD_PREFIXES = frozenset({"AISI", "SAE", "ASTM", "UNS", "AMS"})
 _SHOP_TRAILING_LENGTH_RE = re.compile(
-    r",\s*\d+(?:-\d+/\d+|/\d+)?\s+in\s+length$", re.IGNORECASE
+    r",\s*(?:cut\s+to\s+\d+(?:\.\d+)?\s+in|\d+(?:-\d+/\d+|/\d+)?\s+in\s+length)$",
+    re.IGNORECASE,
 )
 
 
@@ -230,8 +231,11 @@ def _describe_stock(row: dict, shop_desc: str | None) -> str:
     desc = shop_desc
     length = _length(row)
     if length:
-        desc = _SHOP_TRAILING_LENGTH_RE.sub("", desc)
-        if length.lower() not in desc.lower():
+        desc, stripped = _SHOP_TRAILING_LENGTH_RE.subn("", desc)
+        has_length_clause = any(
+            clause.strip().lower() == length.lower() for clause in desc.split(",")
+        )
+        if stripped or not has_length_clause:
             desc = f"{desc}, {length}"
     return desc
 
