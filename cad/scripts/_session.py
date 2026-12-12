@@ -12,14 +12,15 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-# Recipe-inert (in no cache key; see its docstring and check:inert). Imported as a
-# module and used by attribute: it reads these helpers the same way, so neither
-# side needs the other fully initialised at import time.
+# Recipe-inert (in no cache key; see their docstrings and check:inert).
+# Imported as modules and used by attribute: neither side needs the other
+# fully initialised at import time.
 import _seat_forensics
+import _seat_session
 import _telemetry
 import _watchdog  # COM crash/hang watchdog (started per session in run_build)
-from _com import _early_bound, _read_member, _scalar
-from _paths import CAD_ROOT, PART_TEMPLATE
+from _com import _early_bound, _scalar
+from _paths import PART_TEMPLATE
 
 _T0 = time.perf_counter()
 
@@ -70,49 +71,6 @@ def _visible_document_paths(adapter: Any) -> list[str]:
             paths.append(str(doc.GetPathName() or ""))
         doc = doc.GetNext()
     return paths
-
-
-def _resident_output_documents(adapter: Any) -> list[str]:
-    """Paths of resident documents (visible or hidden) under ``cad/out``.
-
-    Hidden residents still hold Windows share locks on their files; Toolbox
-    library parts live outside ``cad/out`` and are excluded.
-    """
-    out_root = (CAD_ROOT / "out").resolve()
-    paths: list[str] = []
-    doc = adapter.swApp.GetFirstDocument()
-    while doc is not None:
-        doc = _early_bound(doc, "IModelDoc2")
-        path = str(doc.GetPathName() or "")
-        if path and Path(path).resolve().is_relative_to(out_root):
-            paths.append(path)
-        doc = doc.GetNext()
-    return paths
-
-
-def discard_open_documents(adapter: Any) -> None:
-    """Close all open documents without triggering a Save Modified Documents prompt.
-
-    ``CloseAllDocuments(True)`` still pops the save modal for dirty referenced
-    children in 3DX R2026x, hanging headless runs. Mirrors
-    ``package_native._discard_open_documents``: closes active docs by title via
-    ``CloseDoc`` first (refusing empty titles, which no-op on assemblies), then
-    calls ``CloseAllDocuments(True)`` as a backstop.
-    """
-    for _ in range(500):
-        doc = adapter._attempt(
-            lambda: _read_member(adapter.swApp, "IActiveDoc2"), default=None
-        )
-        if doc is None:
-            break
-        title = str(_read_member(doc, "GetTitle") or "")
-        if not title:
-            raise RuntimeError(
-                "active document has an empty title -- refusing CloseDoc(''), which "
-                "silently no-ops on assemblies and would leave the document resident"
-            )
-        adapter._attempt(lambda t=title: adapter.swApp.CloseDoc(t), default=None)
-    adapter._attempt(lambda: adapter.swApp.CloseAllDocuments(True), default=None)
 
 
 # Telemetry helper parameter names; rename colliding captured keys instead of dropping them.
@@ -193,8 +151,8 @@ def run_build(build: Callable[[Any], dict[str, str]]) -> int:
                 # Close stale cad/out docs (hidden included) so saves do not hit
                 # share locks; Toolbox library parts outside cad/out are ignored.
                 with _telemetry.span("seat.discard"):
-                    discard_open_documents(adapter)
-                    holding = _resident_output_documents(adapter)
+                    _seat_session.discard_open_documents(adapter)
+                    holding = _seat_session._resident_output_documents(adapter)
                     if holding:
                         raise RuntimeError(
                             f"{len(holding)} cad/out document(s) still open after "
@@ -212,7 +170,7 @@ def run_build(build: Callable[[Any], dict[str, str]]) -> int:
             # Close cad/out docs, park cwd, and disconnect; always stop watchdog last.
             try:
                 with _telemetry.span("sw.disconnect"):
-                    _seat_forensics.teardown_seat(adapter)
+                    _seat_session.teardown_seat(adapter)
             finally:
                 # Stop watchdog so pure-Python post-processing cannot trip idle timeout.
                 _watchdog.stop()

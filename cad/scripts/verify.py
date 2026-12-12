@@ -74,11 +74,12 @@ import _config
 import gen_dimensions
 import pen_driver
 import truth_model
+import _seat_session
 import _telemetry
 from _check import check, log
 from _paths import OUT_SLDASM
 from _rebuild import active_configuration_name
-from _session import discard_open_documents, run_build
+from _session import run_build
 from _assembly import (
     _export_assembly_images,
     _invalidate_massprops_proof,
@@ -888,7 +889,7 @@ def _verify_static_one(
             _telemetry.warn(
                 f"{name}: repaired mate state NOT saved because a soundness gate failed"
             )
-            discard_open_documents(adapter)
+            _seat_session.discard_open_documents(adapter)
             adapter.currentModel = None
             return
         # Validate every repaired child while all dirty documents remain open so
@@ -902,7 +903,7 @@ def _verify_static_one(
                 ),
             )
             if len(report.failed) != assembly_failures_before:
-                discard_open_documents(adapter)
+                _seat_session.discard_open_documents(adapter)
                 adapter.currentModel = None
                 return
             active = activated["model"]
@@ -919,7 +920,7 @@ def _verify_static_one(
                         f"{repaired_name}: repaired child NOT saved because "
                         "its standalone soundness battery failed"
                     )
-                    discard_open_documents(adapter)
+                    _seat_session.discard_open_documents(adapter)
                     adapter.currentModel = None
                     return
 
@@ -935,7 +936,7 @@ def _verify_static_one(
                 ),
             )
             if len(report.failed) != assembly_failures_before:
-                discard_open_documents(adapter)
+                _seat_session.discard_open_documents(adapter)
                 adapter.currentModel = None
                 return
             active = activated["model"]
@@ -947,7 +948,7 @@ def _verify_static_one(
                     ),
                 )
                 if len(report.failed) != assembly_failures_before:
-                    discard_open_documents(adapter)
+                    _seat_session.discard_open_documents(adapter)
                     adapter.currentModel = None
                     return
             report.gate(
@@ -957,7 +958,7 @@ def _verify_static_one(
                 ),
             )
             if len(report.failed) != assembly_failures_before:
-                discard_open_documents(adapter)
+                _seat_session.discard_open_documents(adapter)
                 adapter.currentModel = None
                 return
 
@@ -982,7 +983,7 @@ def _verify_static_one(
                 )
 
         if len(report.failed) != assembly_failures_before:
-            discard_open_documents(adapter)
+            _seat_session.discard_open_documents(adapter)
             adapter.currentModel = None
             return
 
@@ -1009,7 +1010,7 @@ def _verify_static_one(
             )
 
         if len(report.failed) != assembly_failures_before:
-            discard_open_documents(adapter)
+            _seat_session.discard_open_documents(adapter)
             adapter.currentModel = None
             return
 
@@ -1199,7 +1200,7 @@ def _verify_motion_one(adapter: Any, report: Report) -> None:
         # The sweep dirties the doc (CrankDeg edits, transient DRIVE_pen_travel
         # mate, F5 equations), and CloseAllDocuments(True) can still pop a save
         # modal for dirty children. Discard by title on every exit (codex #201).
-        discard_open_documents(adapter)
+        _seat_session.discard_open_documents(adapter)
 
 
 # Magnifier live-chain sweep (WIRE 1). Small angles: the real machine's lever
@@ -1413,7 +1414,7 @@ def _verify_paper_feed_one(adapter: Any, report: Report) -> None:
     try:
         report.gate(f"{name}:crank-feed", lambda: _drive_and_measure(adapter))
     finally:
-        discard_open_documents(adapter)
+        _seat_session.discard_open_documents(adapter)
 
 
 def _verify_live_chain_one(adapter: Any, report: Report) -> None:

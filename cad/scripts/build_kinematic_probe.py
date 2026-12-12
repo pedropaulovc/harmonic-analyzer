@@ -53,9 +53,9 @@ from _assembly import (
     named_ref,
 )
 
+import _seat_session
 import _telemetry
 import pd_transgear_removable_spec as removable
-from _session import discard_open_documents as _discard_open_documents
 
 # Coupled ratios read the mounted selection and gear parts' authorities;
 # rack-pinion travel is pi*FEED_PD per feed-pinion revolution.
@@ -349,7 +349,7 @@ def build(adapter: Any) -> dict[str, str]:
     finally:
         # Discard without prompting so a failed assertion never leaves the
         # assembly dirty or hangs COM on a save modal (codex #189).
-        _discard_open_documents(adapter)
+        _seat_session.discard_open_documents(adapter)
 
 
 def _attempt_chain_advance(adapter: Any, d_crank_deg: float) -> bool:

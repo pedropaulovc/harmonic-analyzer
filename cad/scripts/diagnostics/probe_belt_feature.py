@@ -77,8 +77,8 @@ def build(adapter) -> dict[str, str]:
         # on an exception -- a headless run must not hang on the save modal or leave
         # the modified session resident (codex #189). _discard closes the active
         # title first, then CloseAllDocuments as a backstop with nothing left dirty.
-        from _session import discard_open_documents as _discard_open_documents  # noqa: E402
-        _discard_open_documents(adapter)
+        import _seat_session  # noqa: E402
+        _seat_session.discard_open_documents(adapter)
 
 
 def _explore(adapter) -> dict[str, str]:

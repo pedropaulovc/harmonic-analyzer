@@ -601,8 +601,10 @@ def test_exit_89_flushes_its_telemetry_and_names_itself(monkeypatch):
     )
     monkeypatch.setattr(_watchdog, "start", Mock())
     monkeypatch.setattr(_watchdog, "stop", Mock())
-    monkeypatch.setattr(_session, "discard_open_documents", Mock())
-    monkeypatch.setattr(_session, "_resident_output_documents", lambda _adapter: [])
+    monkeypatch.setattr(_session._seat_session, "discard_open_documents", Mock())
+    monkeypatch.setattr(
+        _session._seat_session, "_resident_output_documents", lambda _adapter: []
+    )
     monkeypatch.setattr(sys, "argv", ["draw_dt_crank_hub.py"])
     monkeypatch.delenv("TRACEPARENT", raising=False)
     shutdown = Mock()

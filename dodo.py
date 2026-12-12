@@ -4762,9 +4762,10 @@ def _check_watchdog_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             str((SCRIPTS_DIR / "_watchdog.py").resolve()),
             str((SCRIPTS_DIR / "_sw_lifecycle.py").resolve()),
             str((SCRIPTS_DIR / "_telemetry.py").resolve()),
-            # run_build's teardown (seat parking) lives in the recipe-inert
-            # module, which no module_deps_of closure reaches.
+            # run_build's teardown (seat parking/discard) lives in the
+            # recipe-inert modules, which no module_deps_of closure reaches.
             str((SCRIPTS_DIR / "_seat_forensics.py").resolve()),
+            str((SCRIPTS_DIR / "_seat_session.py").resolve()),
             str((SCRIPTS_DIR / "test_watchdog.py").resolve()),
         ],
         "cmd": [*pytest_cmd, *_gate_tests("watchdog")],

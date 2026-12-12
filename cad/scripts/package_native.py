@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import _seat_forensics
+import _seat_session
 from _check import log
 from _paths import CAD_ROOT, OUT_SLDASM
 from _drawing_registry import DRAWINGS
@@ -147,7 +148,7 @@ def _release_seat(sw: Any) -> None:
         # Kept in finally so a failing close still moves SolidWorks' cwd out of
         # the source root while letting the close exception propagate.
         try:
-            left = _seat_forensics.release_seat_working_directory(sw)
+            left = _seat_session.release_seat_working_directory(sw)
         except Exception as error:  # noqa: BLE001
             _telemetry.warn(f"seat working directory re-point failed: {error}")
         else:

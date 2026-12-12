@@ -585,7 +585,9 @@ def test_auto_repair_saves_every_document_before_persisted_contact_gate(
 
     monkeypatch.setattr(verify, "_export_assembly_images", render)
     monkeypatch.setattr(
-        verify, "discard_open_documents", lambda _adapter: _adapter.close_all_documents(True)
+        verify._seat_session,
+        "discard_open_documents",
+        lambda _adapter: _adapter.close_all_documents(True),
     )
 
     report = verify.Report()
