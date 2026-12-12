@@ -1303,9 +1303,13 @@ def test_centre_section_re_resolves_the_section_handle_after_rebuild(
         "settle:after_move",
         "resolve:after_settle",
     ]
-    # And build() binds the returned handle before curating dimensions.
+    # And build() proves section identity right after create_section_view,
+    # re-resolves across _orient_section, and binds the returned handle before
+    # curating dimensions.
     source = inspect.getsource(drawing.build)
-    assert "section = _centre_section(adapter, section)" in source
-    assert source.index("section = _centre_section(adapter, section)") < source.index(
+    assert "section_identity = _section_visibility_identity(" in source
+    assert "section = _orient_section(adapter, section, identity=section_identity)" in source
+    assert "section = _centre_section(adapter, section, identity=section_identity)" in source
+    assert source.index("section = _centre_section(adapter, section, identity=section_identity)") < source.index(
         "view_label=\"section A-A\""
     )

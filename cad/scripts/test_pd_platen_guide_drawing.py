@@ -153,7 +153,7 @@ def _assert_five_page_contact_preview(
                 )
         try:
             assert preview.size == (510, 330)
-            assert preview.info["dpi"] == pytest.approx((30, 30), abs=0.1)
+            assert preview.info.get("dpi") == pytest.approx((30, 30), abs=0.1)
             for center, color in zip(centers, colors, strict=True):
                 assert preview.getpixel(center) == pytest.approx(color, abs=2)
             assert preview.getpixel((425, 247)) == (255, 255, 255)
@@ -161,14 +161,22 @@ def _assert_five_page_contact_preview(
         except AssertionError as exc:
             failure = exc
     if failure is not None:
-        evidence_dir = _retain_contact_preview_failure_evidence(
-            pdf,
-            png,
-            pixel_samples=samples,
-            failure=failure,
-            root=failure_root,
-        )
-        failure.add_note(f"retained contact-preview failure evidence under {evidence_dir}")
+        try:
+            evidence_dir = _retain_contact_preview_failure_evidence(
+                pdf,
+                png,
+                pixel_samples=samples,
+                failure=failure,
+                root=failure_root,
+            )
+        except Exception as retention_exc:
+            failure.add_note(
+                f"failed to retain contact-preview failure evidence: {retention_exc!r}"
+            )
+        else:
+            failure.add_note(
+                f"retained contact-preview failure evidence under {evidence_dir}"
+            )
         raise failure
 
 

@@ -71,7 +71,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 from _check import check
 from _com import _early_bound
-from _drawing_balloons import (
+from _drawing_section_identity import (
     _SectionVisibilityIdentity,
     _resolve_section_visibility_view,
     _section_visibility_identity,
@@ -554,12 +554,18 @@ def build(adapter: Any) -> dict[str, str]:
             scale=VIEW_SCALE,
             label="pivot bore and set-screw tap section",
         )
+        section_identity = _section_visibility_identity(
+            _early_bound(adapter.swApp, "ISldWorks"),
+            _early_bound(adapter.currentModel, "IModelDoc2"),
+            _early_bound(section, "IView"),
+            label="v-block section A-A",
+        )
         # Look along +X like the paper-end view beside it, so the front face
         # is on the left in both; a section shows no hidden lines (rule 9),
         # set before centring so the display change cannot shift the ink.
-        _orient_section(adapter, section)
+        section = _orient_section(adapter, section, identity=section_identity)
         set_hidden_lines_removed(adapter, section)
-        section = _centre_section(adapter, section)
+        section = _centre_section(adapter, section, identity=section_identity)
         annotations += curate_view_dimensions(
             adapter,
             section,
@@ -1200,7 +1206,12 @@ def _section_axes(
     )
 
 
-def _orient_section(adapter: Any, section: Any) -> None:
+def _orient_section(
+    adapter: Any,
+    section: Any,
+    *,
+    identity: _SectionVisibilityIdentity | None = None,
+) -> Any:
     """Look along +X, toward the free end, as the paper-end view does: +z to
     the sheet's right, +y up, so the body's front face is on the left in both.
 
@@ -1210,20 +1221,32 @@ def _orient_section(adapter: Any, section: Any) -> None:
     with +y up puts +z on the right, a right-handed pair on the sheet; a
     left-handed pair is the cut looking the other way, so the cut direction
     is reversed, then the view turned until +z reads right
-    (draw_pn_pen_hanger ``_orient_section``).
+    (draw_pn_pen_hanger ``_orient_section``).  Re-resolves the section handle
+    after each rebuild when ``identity`` is provided (or proven up front).
     """
+    label = "v-block section A-A"
     native = _early_bound(section, "IView")
+    if identity is None:
+        identity = _section_visibility_identity(
+            _early_bound(adapter.swApp, "ISldWorks"),
+            _early_bound(adapter.currentModel, "IModelDoc2"),
+            native,
+            label=label,
+        )
     right, up = _section_axes(adapter, native)
     if right[0] * up[1] - right[1] * up[0] < 0.0:
         cut = _early_bound(native.GetSection(), "IDrSection")
         reversed_cut = not bool(cut.GetReversedCutDirection())
         cut.SetReversedCutDirection(reversed_cut)
         rebuild_drawing(adapter, label="v-block section reversed")
+        native = _current_section(adapter, identity, label=label)
+        cut = _early_bound(native.GetSection(), "IDrSection")
         if bool(cut.GetReversedCutDirection()) != reversed_cut:
             raise RuntimeError("v-block section A-A cut direction did not persist")
         right, up = _section_axes(adapter, native)
     native.Angle = float(native.Angle) - math.atan2(right[1], right[0])
     rebuild_drawing(adapter, label="v-block section turned")
+    native = _current_section(adapter, identity, label=label)
     right, up = _section_axes(adapter, native)
     tolerance = 1e-7
     if (
@@ -1236,6 +1259,7 @@ def _orient_section(adapter: Any, section: Any) -> None:
             f"v-block section A-A does not look along +X: {right=}, {up=}"
         )
     _telemetry.info(f"v-block section A-A angle={float(native.Angle):.6f} rad")
+    return native
 
 
 def _current_section(
@@ -1255,7 +1279,12 @@ def _current_section(
     return view
 
 
-def _centre_section(adapter: Any, section: Any) -> Any:
+def _centre_section(
+    adapter: Any,
+    section: Any,
+    *,
+    identity: _SectionVisibilityIdentity | None = None,
+) -> Any:
     """Land the cut's centre (the bore axis at mid-height) on SECTION_CENTER
     and return a freshly resolved section view handle.
 
@@ -1270,12 +1299,13 @@ def _centre_section(adapter: Any, section: Any) -> Any:
     """
     label = "v-block section A-A"
     native = _early_bound(section, "IView")
-    identity = _section_visibility_identity(
-        _early_bound(adapter.swApp, "ISldWorks"),
-        _early_bound(adapter.currentModel, "IModelDoc2"),
-        native,
-        label=label,
-    )
+    if identity is None:
+        identity = _section_visibility_identity(
+            _early_bound(adapter.swApp, "ISldWorks"),
+            _early_bound(adapter.currentModel, "IModelDoc2"),
+            native,
+            label=label,
+        )
     anchor = (PIVOT_BORE_X / 1000.0, _CY / 1000.0, _CZ / 1000.0)
     for attempt in range(4):
         native.UpdateViewDisplayGeometry()
