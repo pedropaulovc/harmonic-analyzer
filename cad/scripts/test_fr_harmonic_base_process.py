@@ -109,6 +109,14 @@ def test_setup_1_end_bar_saw_band_leaves_cleanup_and_crossbar_stock() -> None:
         "gauge": "steel-rule-48",
         "band_mm": ["{{process.end_bar_saw_min_mm}}", "{{process.end_bar_saw_mm}}"],
     }
+    import fr_harmonic_base_notes as notes
+
+    assert notes.WELDMENT_ITEMS[1] == (
+        "2",
+        "2",
+        "END BAR WITH BOSSES AND LUGS",
+        "2 X 2-1/2 X 11.52",
+    )
 
 
 def test_setup_7_rib_checks_fit_inside_six_inch_calipers() -> None:

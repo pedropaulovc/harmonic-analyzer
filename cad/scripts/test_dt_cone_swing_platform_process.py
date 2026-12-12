@@ -424,13 +424,20 @@ def test_setup_3_blocks_stand_under_the_l_holes_and_the_pivot_end(ctx) -> None:
 
 def test_setup_5_checks_underside_flatness_without_milling_or_stoning() -> None:
     """#2371: Setup 5 inspects the Ra 63 as-supplied underside U on the granite
-    surface plate with a .005 feeler leaf after taper profiling, and forbids
-    milling, facing, or stoning U."""
+    surface plate with a .005 feeler leaf after taper profiling, separates twist
+    from bow, forbids milling/facing/stoning U, and splits bow straightening
+    into a conditional 1-ton arbor-press remedy op."""
     setup5 = PLAN["setups"][4]
     assert "surface-plate" in setup5["uses"]
     assert "feelers" in setup5["uses"]
-    op = setup5["operations"][-1]
-    assert "surface plate" in op["instruction"].lower()
-    assert ".005 feeler" in op["instruction"]
-    assert "never mill, face, or stone U" in op["inspection"]
-    assert op["gauge_checks"] == [{"gauge": "feeler-gauges", "nogo_mm": 0.127}]
+    assert "arbor-press" in setup5["uses"]
+    check_op, remedy_op = setup5["operations"][-2:]
+    assert "surface plate" in check_op["instruction"].lower()
+    assert ".005 feeler" in check_op["instruction"]
+    assert "never mill, face, or stone U" in check_op["inspection"]
+    assert "Twisted" in check_op["inspection"]
+    assert check_op["gauge_checks"] == [{"gauge": "feeler-gauges", "nogo_mm": 0.127}]
+    assert remedy_op["tool"] == "arbor-press"
+    assert "arbor press" in remedy_op["instruction"].lower()
+    assert "pivot bore" in remedy_op["instruction"]
+    assert remedy_op["gauge_checks"] == [{"gauge": "feeler-gauges", "nogo_mm": 0.127}]

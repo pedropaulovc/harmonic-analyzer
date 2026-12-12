@@ -77,7 +77,7 @@ WELDMENT_TABLE_TITLE = "ITEMS"
 WELDMENT_TABLE_HEADER = ("ITEM", "QTY", "DESCRIPTION", "STOCK")
 WELDMENT_ITEMS: tuple[tuple[str, str, str, str], ...] = (
     ("1", "1", "DECK PLATE", "3/4 X 12 X 13.25"),
-    ("2", "2", "END BAR WITH BOSSES AND LUGS", "2 X 2-1/2 X 11.40"),
+    ("2", "2", "END BAR WITH BOSSES AND LUGS", "2 X 2-1/2 X 11.52"),
     ("3", "2", "LONG WALL", "3/4 X 1-3/4 X 13.25"),
     ("4", "1", "LONG RIB, HALF-LAPPED", "3/8 X 1-1/2 X 16.65"),
     ("5", "1", "CROSS RIB, HALF-LAPPED", "3/8 X 1-1/2 X 9.95"),

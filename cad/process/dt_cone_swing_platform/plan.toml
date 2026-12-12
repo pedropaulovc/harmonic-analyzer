@@ -552,6 +552,11 @@ id = "feelers"
 name = "Feeler gauge set"
 ref = "feeler-gauges"
 
+[[tools]]
+id = "arbor-press"
+name = "Arbor press, 1 ton"
+ref = "arbor-press"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank, gate the bar"
@@ -994,8 +999,8 @@ instruction = "Take the hold-down and post screws out and lift the platform off 
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
-uses = ["deburr", "air-chamfer-steel", "files", "surface-plate", "feelers"]
-machine = "Bench"
+uses = ["deburr", "air-chamfer-steel", "files", "surface-plate", "feelers", "arbor-press"]
+machine = "Bench / arbor press"
 indexing = "none"
 diagram = { file = "diagrams/bench.svg", alt = "The finished platform top up: the pivot bore and the top relief at the pivot end, the counterbored hold-down beside them, the two post taps near the marked end, the lock notch in the far edge, the chamfered corner." }
 envelope = "other"
@@ -1025,8 +1030,17 @@ feed = "by hand, T-handle tap wrench"
 # rolling stress and bow the bar; check the as-supplied Ra 63 underside U on
 # the granite surface plate before blackening, without milling or stoning U.
 [[setups.operations]]
-instruction = "Flatness and bow check after profiling (cutting the tapered edge on 1018 CF flat can release rolling stress): wipe the underside (U, Ra {{cad.underside_finish_ra_uin:d}} µin sliding face) and the granite surface plate clean, lay the platform U down on the plate, press lightly on each end in turn for rock (twist), and try a .005 feeler leaf under U along its length and across the pivot and post-mount ends."
-inspection = "No rock; the .005 feeler leaf does not enter under U. Bowed or twisted: never mill, face, or stone U (thickness is as supplied and U is the sliding face); straighten gently by pressing the crown back across soft wooden or brass blocks protecting U, a little at a time, and re-check on the surface plate and with the MHA-DT-VN-52 shoulder in the pivot bore. Still over .005 or bore binds: scrap and remake from Setup 1 from a straighter length of bar."
+instruction = "Flatness and bow check after profiling: wipe the underside (U, Ra {{cad.underside_finish_ra_uin:d}} µin sliding face) and the granite surface plate clean, lay the platform U down on the plate, press lightly on each end in turn for rock (twist), and try a .005 feeler leaf under U along its length and across both ends."
+inspection = "No rock; the .005 feeler leaf does not enter under U. Simple bow: straighten in the next op (never mill, face, or stone U: thickness is as supplied). Twisted (rocks diagonally): scrap and remake from Setup 1."
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.127 }]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "arbor-press"
+drilling = "none"
+sizing = "other"
+instruction = "If bowed only (no twist): straighten on the 1-ton arbor press on two wood or brass support blocks about 6 in apart with the crown up, protecting U with a soft pad and keeping both blocks and the ram well clear of the reamed pivot bore and tapped holes. Press in small steps, rechecking U on the surface plate after each."
+inspection = "Rechecked on the plate: no rock, the .005 leaf does not enter, and the MHA-DT-VN-52 shoulder enters the pivot bore by hand. Still bowed after three tries, marred on U, or bore binds: scrap and remake from Setup 1."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.127 }]
 
 [[setups]]
