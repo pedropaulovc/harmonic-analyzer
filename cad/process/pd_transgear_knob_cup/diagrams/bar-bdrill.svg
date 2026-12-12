@@ -16,7 +16,7 @@
   <line class="datum" x1="500" y1="40" x2="500" y2="76"/>
   <text class="datum-label" x="506" y="50">Z0 the front face</text>
   <text class="label" x="470" y="330">B drill, lips zeroed on the #33 hole's edge, fed</text>
-  <text class="label" x="470" y="346">{{process.pilot_drill_depth_in:.2dot}}: it leaves the end mill about .006 a side</text>
+  <text class="label" x="470" y="346">{{process.pilot_drill_depth_mm:in.2dot}}: it leaves the end mill about .006 a side</text>
   <line class="leader" x1="520" y1="318" x2="560" y2="230"/>
   <circle class="leader-dot" cx="560" cy="230" r="2"/>
 </svg>

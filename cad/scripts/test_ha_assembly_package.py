@@ -212,3 +212,19 @@ def test_sheets_name_the_assembly_instructions_not_the_file():
     for source, texts in package.package_texts().items():
         for text in texts:
             assert "ASSEMBLY.MD" not in text.text.upper(), (source, text.text)
+
+
+def test_mha_pd_00_step_11_reamer_2490_is_listed_in_assembly_tools():
+    """#3430 item 6: the .2490 reamer used at MHA-PD-00 step 11 is listed as an
+    assembly tool backed by shop-equipment:tools.reamer-2490 so it stays on the
+    release tool list even though the bush traveler leaves reaming to assembly."""
+    uses = {use.tool.name: use for use in package.tool_uses()}
+    assert ".2490 chucking reamer" in uses
+    use = uses[".2490 chucking reamer"]
+    assert use.drawings == ("MHA-PD-00",)
+    assert use.tool.records == (
+        "shop:tools.reamer-2490",
+        "shop-equipment:tools.reamer-2490",
+    )
+    assert package.status(use.tool) == "OWNED"
+

@@ -355,6 +355,12 @@ TOOLS: tuple[Tool, ...] = (
         r"TAPER-REAM(?: 1:48)?",
         ("shop-equipment:tools.taper-pin-reamer",),
     ),
+    Tool(
+        ".2490 chucking reamer",
+        r"REAM THE BUSH'S BORE(?:\s*\u00d8\.2490 THRU)?",
+        ("shop:tools.reamer-2490", "shop-equipment:tools.reamer-2490"),
+        packages=("pd-paper-drive",),
+    ),
     # The owned #10-32 bottoming taps (Zoro order WB7365521946, owner
     # 2026-11-17) claim their size before the general row below.
     Tool(

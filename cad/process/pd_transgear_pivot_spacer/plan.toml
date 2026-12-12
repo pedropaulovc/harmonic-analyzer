@@ -34,7 +34,7 @@ title = "Transgear Pivot Spacer"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass round bar, H02 half hard, 1/2 in"
-stock = "Lot: {{process.quantity:d}} spacer. Ø{{process.stock_dia_in:.3dot}} bar, shared with MHA-PD-24, MHA-PD-29 and MHA-MG-11."
+stock = "Lot: {{process.quantity:d}} spacer. Ø{{process.stock_dia_in:.3dot}} bar, shared with MHA-PD-24, MHA-PD-29 and MHA-DT-34."
 shop = "../shop"
 stock_refs = ["c360-round-1-2"]
 material_key = "lathe-c360"
@@ -69,9 +69,9 @@ stock_dia_in = 0.5
 bond_clearance_min_in = 0.0035
 bond_clearance_max_in = 0.0085
 # A working piece sawn off the 12 in bar on hand (stock-bought.toml
-# c360-round-1-2 length_in, shared with MHA-PD-24, MHA-PD-29 and MHA-MG-11):
-# short enough to stand behind the jaws (the fleet's 10 in limit), and with
-# the two 3 in bushing pieces and the 1 in pusher it leaves 1 in of the bar.
+# c360-round-1-2 length_in, shared with MHA-PD-24, MHA-PD-29, MHA-DT-34 and
+# the brass split bushes; MHA-MG-11 is cut from 7/16 c360-round-7-16):
+# short enough to stand behind the jaws (the fleet's 10 in limit).
 bar_length_in = 4.0
 chuck_grip_in = 0.75
 # Facing allowance: squares a sawn bar end.
@@ -87,10 +87,21 @@ part_kerf_in = 0.075
 blade_width_in = 0.0625
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts, and the bar Setup 3's
-# stub mandrel is turned on: .40 left out of the jaws after the part-off;
-# Setup 3 faces .07 off it (the drill's point ran about .06 into it), leaving
-# .33 for the .10 body, the shoulder and the .15 pilot, all solid.
+# stub mandrel is turned on: .40 past cad.run_in (.4125 past the nominal
+# parted face). Setup 2 drills #11 (Ø.1910, 118° point .0574) full diameter
+# to cad.run_in (part_off_in + part_kerf_in), so its point reaches
+# (part_kerf_in - blade_width_in) + .0574 = .0699 past the nominal parted
+# face. Op 90 faces mandrel_face_in (.08) off until no hole or dimple
+# remains, leaving at least mandrel_stub_min_in (.30) out of the jaws for
+# the .10 body, the shoulder and the .15 pilot, all solid
+# (test_turned_bush_process checks the drill point and stub clearance).
 jaw_clearance_in = 0.4
+mandrel_face_in = 0.08
+mandrel_stub_min_in = 0.3
+# Setup 3's conservative faced stickout (nominal parted face .4125 less
+# mandrel_face_in .08 = .3325 in = 8.45 mm), for lathe_hold and turning_support.
+mandrel_stickout_mm = 8.45
+mandrel_chuck_z_mm = -8.45
 # Left a side over the band's low end for the finish passes: roughed to the
 # band's top, finished to its middle.
 finish_allowance_in = 0.01
@@ -271,9 +282,9 @@ machine_ref = "pm-1127vf-lb"
 holding = "The bar left in the 3-jaw from Setup 2, the jaws not opened: a stub mandrel turned on its end runs true to the spindle. The spacer pushed onto the mandrel's pilot by a flat pusher in the tailstock drill chuck, spindle stopped, until its front face (faced in Setup 2) seats on the mandrel's shoulder; its rim overhangs the shoulder all round."
 zero = { offset = "Carriage DRO", z = "first, the bar end faced in Op 90 (Op 100's pilot and body lengths); then, from the end of Op 100, the spacer's rear face as finished in Op 130, {{cad.length_in:.3dot}} out from the mandrel's shoulder" }
 datum = "Two Z0s on the carriage DRO, in turn; the second set by touching the AR on the shoulder and setting DRO Z-{{cad.length_in:.3dot}} there (Ops 130–140). The P1 blade (Ops 110, 140) works from its own holder: the AR's holder comes off and goes back on the toolpost dovetail with its height nut untouched. Op 140's micrometer reading, not the DRO, accepts the length."
-diagram = { file = "diagrams/mandrel-turn.svg", alt = "To scale: the bar stub in the 3-jaw, the AR facing its parted end back .07, fed toward the centre; hatched, what comes off." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = 8.38, minimum_diameter_mm = 4.318, support = "none" }
-turning_support = { kind = "chuck_only", chuck_z_mm = -8.38 }
+diagram = { file = "diagrams/mandrel-turn.svg", alt = "To scale: the bar stub in the 3-jaw, the AR facing its parted end back {{process.mandrel_face_in:.2dot}}, fed toward the centre; hatched, what comes off." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.mandrel_stickout_mm}}", minimum_diameter_mm = 4.318, support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = "{{process.mandrel_chuck_z_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -289,7 +300,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the bar's parted end square, .07 off in all: the drill's point ran about .06 into it past the parting line, so the pilot's tip is then solid brass with no hole in it. Set DRO Z0 on it for Op 100."
+instruction = "Face the bar's parted end square (about {{process.mandrel_face_in:.2dot}} off) until no drill hole or point dimple remains, so the pilot's tip is solid brass. Check at least {{process.mandrel_stub_min_in:.2dot}} of solid bar stands out of the jaws (rule). Set DRO Z0 on it for Op 100."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"

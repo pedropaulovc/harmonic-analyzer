@@ -208,3 +208,64 @@ def test_the_pivot_spacer_plan_mikes_the_length_round_the_rim_and_tries_the_mate
     assert "shoulder enters the hole by hand" in text
     assert "at each of the four places, micrometer" in text
     assert "face_parallelism" not in text
+
+
+def test_the_pivot_spacer_mandrel_facing_clears_the_drill_point_and_holds_the_stub() -> (
+    None
+):
+    """#3430 items 3 and 7: Setup 3's mandrel facing clears the #11 drill's
+    118 deg point past the nominal parted face, jaw_clearance_in leaves at
+    least mandrel_stub_min_in of solid bar for body + pilot, and the stock
+    line names only parts actually cut from c360-round-1-2 (not MHA-MG-11)."""
+    import math
+    import re
+
+    import _config
+
+    plan = _plan("pd_transgear_pivot_spacer")
+    params = plan["parameters"]
+    drill_dia_in = SHOP["tools"]["drill-11"]["diameter_mm"] / 25.4
+    point_in = 0.5 * drill_dia_in / math.tan(math.radians(59.0))
+    # Setup 2 drills full diameter to cad.run_in = part_off_in + part_kerf_in;
+    # at nominal blade_width_in, the parted bar end sits (part_kerf_in -
+    # blade_width_in) ahead of cad.run_in, so the drill point runs this far
+    # into the parted stub.
+    point_past_parted_in = (params["part_kerf_in"] - params["blade_width_in"]) + point_in
+    assert params["mandrel_face_in"] > point_past_parted_in
+    assert params["jaw_clearance_in"] - params["mandrel_face_in"] >= params["mandrel_stub_min_in"]
+    assert params["mandrel_stub_min_in"] > (
+        params["pilot_length_in"] + params["mandrel_body_length_in"]
+    )
+    nominal_stub_mm = (
+        params["jaw_clearance_in"]
+        + (params["part_kerf_in"] - params["blade_width_in"])
+        - params["mandrel_face_in"]
+    ) * 25.4
+    assert params["mandrel_stickout_mm"] == pytest.approx(nominal_stub_mm, abs=0.01)
+    assert params["mandrel_chuck_z_mm"] == pytest.approx(-params["mandrel_stickout_mm"])
+    setup3 = next(s for s in plan["setups"] if s["title"].startswith("Stub mandrel"))
+    assert setup3["lathe_hold"]["stickout_mm"] == "{{process.mandrel_stickout_mm}}"
+    assert setup3["turning_support"]["chuck_z_mm"] == "{{process.mandrel_chuck_z_mm}}"
+    face_op = next(
+        op for op in setup3["operations"] if "parted end square" in op["instruction"]
+    )
+    assert "{{process.mandrel_face_in:.2dot}}" in face_op["instruction"]
+    assert "{{process.mandrel_stub_min_in:.2dot}}" in face_op["instruction"]
+    assert "no drill hole or point dimple remains" in face_op["instruction"]
+
+    # Item 7: MHA-MG-11 uses 7/16 bar, not c360-round-1-2; every MHA-* part
+    # named on the stock line must actually list c360-round-1-2 in stock_refs.
+    raw = _process_plans.plan_path("pd_transgear_pivot_spacer").read_text(encoding="utf-8")
+    assert "MHA-MG-11" not in plan["stock"]
+    by_number = {
+        row["number"]: stem.replace("-", "_")
+        for stem, row in _config._doc("parts")["parts"].items()
+        if "number" in row
+    }
+    shared = re.findall(r"MHA-[A-Z]{2}-\d{2}", plan["stock"])
+    assert shared
+    for number in shared:
+        other = _plan(by_number[number])
+        assert "c360-round-1-2" in other["stock_refs"], number
+    assert "c360-round-7-16" in raw
+

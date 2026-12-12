@@ -27,8 +27,8 @@
 # journal, and this cup after it, are made once that ream is done; the cup
 # waits for step 24.
 #
-# Not on hand (cad/config/shop-equipment/gauges.toml pin-gauges, to order;
-# owner 2026-11-21: "ill buy pin gauges"): the .113 and .117 pins for the web
+# On hand (cad/config/shop-equipment/gauges.toml pin-gauges, received
+# 2026-12-03, owner ruling 2026-12-11, #3079): the .113 and .117 pins for the web
 # hole and the .250-.254 pins for the pilot. The pilot is accepted on its
 # mate (traveler-guidelines T0; traveler review 2026-11-24, three runs: two
 # fixed pins pass and reject pilots the sheet's clearance does not): the
@@ -93,12 +93,12 @@ part_off_in = 0.38
 # Setup 1 turns the outside this far back from Z0, past the parting line.
 outside_run_in = 0.48
 # The #33 drill's quill depth from its lips at the spot: through the web
-# and past the pocket floor (.252 from Z0), short of the parting line.
-web_drill_depth_in = 0.3
+# and past the pocket floor (.252 from Z0), short of the parting line (.30 in).
+web_drill_depth_mm = 7.62
 # The B drill's quill depth from its lips at the spot: its point (118°, .07
 # long) then ends inside the #33 hole, above the pilot floor, so the end mill
-# cuts the floor flat across its whole face.
-pilot_drill_depth_in = 0.08
+# cuts the floor flat across its whole face (.08 in).
+pilot_drill_depth_mm = 2.032
 # The 1/4 end mill's size, the pilot's REF size on the sheet.
 pilot_cutter_dia_mm = 6.35
 # The smallest pin tried in the pilot, the 1/4 end mill's size, and the
@@ -220,12 +220,12 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-33"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.web_hole_dia_band_mm}}", depth_mm = 7.62 }
-instruction = "The web hole first: feed the #33 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{process.web_drill_depth_in:.2dot}}: through the web (between Z-{{cad.pilot_depth_in:.3dot}} and Z-{{cad.pocket_y_mm:in.3dot}}) and on into what the pocket removes in Setup 2 ({{cad.web_hole_drill}} thru, Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}})."
-diagram = { file = "diagrams/bar-drill.svg", alt = "To scale: the #33 drill from the tailstock, its full diameter at the quill reading {{process.web_drill_depth_in:.2dot}}, through the web." }
+sizing = { kind = "band", band_mm = "{{cad.web_hole_dia_band_mm}}", depth_mm = "{{process.web_drill_depth_mm}}" }
+instruction = "The web hole first: feed the #33 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{process.web_drill_depth_mm:in.2dot}}: through the web (between Z-{{cad.pilot_depth_in:.3dot}} and Z-{{cad.pocket_y_mm:in.3dot}}) and on into what the pocket removes in Setup 2 ({{cad.web_hole_drill}} thru, Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}})."
+diagram = { file = "diagrams/bar-drill.svg", alt = "To scale: the #33 drill from the tailstock, its full diameter at the quill reading {{process.web_drill_depth_mm:in.2dot}}, through the web." }
 settings = "lathe-drill-33-c360"
 cut_diameter_mm = "{{cad.web_hole_dia_mm}}"
-hole_depth_mm = 7.62
+hole_depth_mm = "{{process.web_drill_depth_mm}}"
 peck = "none"
 
 [[setups.operations]]
@@ -234,11 +234,11 @@ speed_kind = "spindle"
 tool = "drill-b"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Feed the B drill in until its lips touch the #33 hole's edge and zero the quill scale there. Drill until it reads {{process.pilot_drill_depth_in:.2dot}}: its full diameter is then about .04 deep and its point ends in the #33 hole above the pilot floor. It leaves the end mill about .006 a side and the floor to cut flat."
+instruction = "Feed the B drill in until its lips touch the #33 hole's edge and zero the quill scale there. Drill until it reads {{process.pilot_drill_depth_mm:in.2dot}}: its full diameter is then about .04 deep and its point ends in the #33 hole above the pilot floor. It leaves the end mill about .006 a side and the floor to cut flat."
 diagram = { file = "diagrams/bar-bdrill.svg", alt = "To scale: the B drill from the tailstock, its full diameter about .04 past Z0, its point in the #33 hole." }
 settings = "lathe-drill-b-c360"
 cut_diameter_mm = 6.0452
-hole_depth_mm = 2.032
+hole_depth_mm = "{{process.pilot_drill_depth_mm}}"
 peck = "none"
 
 [[setups.operations]]
