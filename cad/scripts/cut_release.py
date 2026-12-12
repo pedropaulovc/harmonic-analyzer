@@ -93,7 +93,7 @@ RELEASE_VERSION_FILE = (CAD_ROOT / "config" / "release.yaml").resolve()
 # publisher runs off-seat). Sidecar paths are repo-relative POSIX (`PurePosixPath`).
 NATIVE_PACKAGE_DIR = RELEASE_DIR / "native"
 NATIVE_PACKAGE_FILE = NATIVE_PACKAGE_DIR / "native-package.json"
-NATIVE_PACKAGE_SCHEMA = 1
+NATIVE_PACKAGE_SCHEMA = 2
 _NATIVE_PACKAGE_FIX = "uv run python -m doit package:release"
 
 # Stage-relative bundle directories for the prepared tree's two halves. The
@@ -164,12 +164,19 @@ def configured_revision() -> str:
 
 
 def require_configured_revision(version: str) -> None:
-    """Ensure the release tag matches the revision stamped into native CAD."""
+    """Ensure the release tag matches the revision package:release stamps.
+
+    Ordinary builds carry the constant ``DEV``; ``package:release`` stamps the
+    ``release.yaml`` value into the packaged copies and re-exports their
+    prints, so a mismatch is fixed by updating ``release.yaml`` and re-running
+    packaging -- no CAD rebuild.
+    """
     expected = configured_revision()
     if expected != version:
         raise SystemExit(
             f"!!  release {version} does not match configured CAD Revision {expected}; "
-            "update cad/config/release.yaml and rebuild the CAD before cutting it"
+            "update cad/config/release.yaml and rerun `doit package:release` "
+            "before cutting it"
         )
 
 
@@ -453,13 +460,15 @@ def preflight(version: str, allow_dirty: bool) -> None:
 # --------------------------------------------------------------------------- #
 # Prepared native tree (produced on the COM seat by package_native.py)
 # --------------------------------------------------------------------------- #
-def load_native_package() -> dict[str, Any]:
+def load_native_package(version: str) -> dict[str, Any]:
     """Read ``native-package.json``, the COM-derived facts this publisher cannot
     obtain itself, because it runs on a machine with no SolidWorks seat.
 
     Written by ``cad/scripts/package_native.py`` beside the prepared tree it
     describes; every path inside is repo-relative POSIX, so a sidecar produced on
-    a farm worker reads correctly here.
+    a farm worker reads correctly here.  The tree must have been stamped with
+    exactly ``version`` (``cad_revision``), since packaging is the only place
+    the release number enters a native document or a release print.
     """
     if not NATIVE_PACKAGE_FILE.is_file():
         raise SystemExit(
@@ -475,8 +484,16 @@ def load_native_package() -> dict[str, Any]:
             f"{NATIVE_PACKAGE_SCHEMA} -- regenerate it with "
             f"`{_NATIVE_PACKAGE_FIX}`"
         )
+    stamped = package.get("cad_revision")
+    if stamped != version:
+        raise SystemExit(
+            f"!!  {NATIVE_PACKAGE_FILE} was stamped CAD Revision {stamped!r}, "
+            f"not {version} -- set cad/config/release.yaml to {version} and "
+            f"regenerate it with `{_NATIVE_PACKAGE_FIX}`"
+        )
     log(
-        f"native package: {package['documents']} referenced documents, "
+        f"native package: stamped {stamped}; "
+        f"{package['documents']} referenced documents, "
         f"SolidWorks revision {package['solidworks_revision']} "
         f"(packaged {package['packaged_utc']})"
     )
@@ -651,13 +668,30 @@ def write_provenance(
 # --------------------------------------------------------------------------- #
 # Bundle assembly (single zip)
 # --------------------------------------------------------------------------- #
-def stage_drawings(stage: Path) -> dict[str, str]:
-    """Copy required manufacturing drawings into their release directories."""
+def stage_drawings(stage: Path, package: dict[str, Any]) -> dict[str, str]:
+    """Copy the stamped release prints (PDF + PNG) into their release directories.
+
+    The prints come from the prepared native tree, NOT from the drawing tasks'
+    ``cad/out/pdf|png``: a build's print says ``DEV``, and only
+    ``package_native`` re-exports each drawing from its copy stamped ``vNN``.
+    """
     staged: dict[str, str] = {}
     for drawing_name, outputs in DRAWING_OUTPUTS.items():
-        for kind, source in outputs.items():
+        entry = package["drawings"].get(drawing_name)
+        if entry is None:
+            raise RuntimeError(
+                f"{NATIVE_PACKAGE_FILE.name} has no release prints for "
+                f"{drawing_name}; regenerate it with `{_NATIVE_PACKAGE_FIX}`"
+            )
+        for kind in outputs:
             if kind == "slddrw":
                 continue
+            if kind not in entry:
+                raise RuntimeError(
+                    f"{NATIVE_PACKAGE_FILE.name} has no {kind!r} print for "
+                    f"{drawing_name}; regenerate it with `{_NATIVE_PACKAGE_FIX}`"
+                )
+            source = REPO_ROOT / entry[kind]
             if not source.is_file() or source.stat().st_size == 0:
                 raise RuntimeError(f"required drawing output is missing: {source}")
             destination_dir = stage / kind
@@ -1094,7 +1128,7 @@ def bundle(
     """
     # 0. Read the COM-derived sidecar first so missing/stale prerequisites fail
     #    before rebuilding the stage directory.
-    package = load_native_package()
+    package = load_native_package(version)
     revision = package["solidworks_revision"]
 
     stage = RELEASE_DIR / f"{PROJECT_SLUG}-{version}"
@@ -1119,9 +1153,9 @@ def bundle(
     # not bytes; their scoped STEP + manifest are staged outside that inventory.
     facts["features"] = [
         path.relative_to(stage).as_posix()
-        for path in stage_bound_features(CAD_ROOT / "out", stage)
+        for path in stage_bound_features(CAD_ROOT / "out", stage, revision=version)
     ]
-    facts["drawings"] = stage_drawings(stage)
+    facts["drawings"] = stage_drawings(stage, package)
     facts["drawings"].update(native_drawings)
     # Artwork the sheets name by bundle path (e.g. the nameplate's contours),
     # beside the PDFs that name it.

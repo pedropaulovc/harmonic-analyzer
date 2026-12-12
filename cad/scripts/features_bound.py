@@ -21,7 +21,6 @@ import tomllib
 from pathlib import Path
 from typing import NoReturn
 
-import _config
 import _telemetry
 import export_features
 from _export_feature_faces import FeatureFaceError, inventory_path, read_inventory, step_feature_refs_valid, step_label_refs
@@ -159,9 +158,8 @@ def validate_bundle(stem: str, out: Path) -> tuple[tuple[Path, bytes], ...]:
     return _validated_bundles(Path(out), (stem,))
 
 
-def _validated_files(out: Path) -> tuple[tuple[Path, bytes], ...]:
+def _validated_files(out: Path, *, revision: str) -> tuple[tuple[Path, bytes], ...]:
     pending = _validated_bundles(out)
-    revision = _config.release_revision()
     for path, content in pending:
         if path.name != "features.toml":
             continue
@@ -185,14 +183,14 @@ def _validated_files(out: Path) -> tuple[tuple[Path, bytes], ...]:
     return pending
 
 
-def check_bound_features(out: Path | None = None) -> tuple[Path, ...]:
+def check_bound_features(out: Path | None = None, *, revision: str) -> tuple[Path, ...]:
     """Validate every supported bundle without writing or repairing artifacts."""
     output = OUT if out is None else Path(out)
     with _telemetry.span("features_bound.validate", parts=len(export_features.SUPPORTED_PARTS)):
-        return tuple(path for path, _content in _validated_files(output))
+        return tuple(path for path, _content in _validated_files(output, revision=revision))
 
 
-def stage_bound_features(out: Path, released: Path) -> list[Path]:
+def stage_bound_features(out: Path, released: Path, *, revision: str) -> list[Path]:
     """Validate all bundles, then stage the exact validated scoped bytes.
 
     Each bundle stages its scoped STEPs, their face inventories and
@@ -201,7 +199,7 @@ def stage_bound_features(out: Path, released: Path) -> list[Path]:
     """
     output, stage = Path(out), Path(released)
     with _telemetry.span("release.features_stage", parts=len(export_features.SUPPORTED_PARTS)):
-        pending = _validated_files(output)
+        pending = _validated_files(output, revision=revision)
         staged = []
         for source, content in pending:
             target = stage / source.relative_to(output)
@@ -214,12 +212,17 @@ def stage_bound_features(out: Path, released: Path) -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=OUT, help="export output root (default: cad/out)")
+    parser.add_argument(
+        "--revision",
+        required=True,
+        help="expected release revision in every features.toml",
+    )
     args = parser.parse_args(argv)
     _telemetry.set_service("features-bound")
     _telemetry.configure()
     with _telemetry.run_pipeline_span("features_bound") as root:
         try:
-            files = check_bound_features(args.out)
+            files = check_bound_features(args.out, revision=args.revision)
         except (FeaturesBoundError, OSError, ValueError) as exc:
             root.record_exception(exc)
             root.set_status(_telemetry.Status(_telemetry.StatusCode.ERROR, str(exc)))

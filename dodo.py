@@ -758,7 +758,10 @@ def _stage_name(label: str) -> str:
         return "check-machinist-review"
     if label.startswith("check "):
         return "check-" + label.split(None, 2)[1]
-    if label.startswith("cut release") or label in ("release", "package:release"):
+    if label.startswith(("cut release", "package:pack", "package:stamp:")) or label in (
+        "release",
+        "package:release",
+    ):
         return "release"
     if label == "gallery":
         return "gallery"
@@ -2020,7 +2023,6 @@ def _drawing_file_deps(stem: str) -> list[str]:
     deps = sorted(
         {
             str(script),
-            str(RELEASE_VERSION_FILE),
             *source_deps,
             *runtime,
             # The cad/config rows the draw closure reads (Codex #936 T_oyK): a
@@ -2281,13 +2283,33 @@ def _export_cache_outputs() -> list[Path]:
     ]
 
 
-def _package_file_deps() -> list[str]:
-    """Release-packaging inputs: the Pack-and-Go script, the revision the title
-    blocks carry, every model's exact identity, and every native drawing (each is
-    Pack-and-Go'd with its references)."""
+_PACKAGE_STAMP_TREES = ("solidworks", "slddrw")
+
+
+def _package_pack_dir() -> Path:
+    return (CAD_OUT / "release" / "pack").resolve()
+
+
+def _package_pack_manifest() -> Path:
+    return _package_pack_dir() / "pack-manifest.json"
+
+
+def _package_native_dir() -> Path:
+    return (CAD_OUT / "release" / "native").resolve()
+
+
+def _package_stamp_manifest(tree: str) -> Path:
+    return _package_native_dir() / f"stamp-{tree}.json"
+
+
+def _package_pack_file_deps() -> list[str]:
+    """Pack-and-Go inputs (``package:pack``): ``package_native.py`` and its
+    helper closure, every built model's exact identity, and every native
+    drawing.  Deliberately excludes ``release.yaml``: builds carry ``DEV``,
+    so Pack-and-Go stays warm across a ``next_revision`` bump."""
     return [
         str(PACKAGE_NATIVE_PY),
-        str(RELEASE_VERSION_FILE),
+        *_helper_deps(PACKAGE_NATIVE_PY),
         *_cad_identity_deps(),
         *(
             str(DRAWINGS_BY_NAME[stem].outputs["slddrw"].resolve())
@@ -2296,9 +2318,63 @@ def _package_file_deps() -> list[str]:
     ]
 
 
+def _package_pack_cache_outputs() -> list[Path]:
+    """The unstamped Pack-and-Go directory consumed by the stamp leaves."""
+    return [_package_pack_dir()]
+
+
+def _package_stamp_file_deps(tree: str) -> list[str]:
+    """Per-tree release-stamping inputs (``package:stamp:<tree>``).
+
+    ``release.yaml`` enters the COM cache graph ONLY here: parts, assemblies,
+    drawings, ``package:features:*``, ``export``, and ``package:pack`` never
+    depend on it, so a ``next_revision`` bump re-keys only these two leaves
+    (``test_release_bump_rekeys_only_stamp_leaves``).  The ``slddrw`` leaf
+    also reads every build PDF for its title, page count, and the
+    ``_drawing_diff.compare_drawings`` drift gate.
+    """
+    deps = [
+        str(PACKAGE_NATIVE_PY),
+        *_helper_deps(PACKAGE_NATIVE_PY),
+        str(RELEASE_VERSION_FILE),
+        str(_package_pack_manifest()),
+    ]
+    if tree == "slddrw":
+        deps.extend(
+            str(DRAWINGS_BY_NAME[stem].outputs["pdf"].resolve())
+            for stem in _drawing_order()
+        )
+    return deps
+
+
+def _package_stamp_cache_outputs(tree: str) -> list[Path]:
+    """Disjoint outputs owned by ``package:stamp:<tree>``."""
+    native = _package_native_dir()
+    if tree == "solidworks":
+        return [native / "solidworks", _package_stamp_manifest(tree)]
+    if tree == "slddrw":
+        return [
+            native / "slddrw",
+            native / "pdf",
+            native / "png",
+            _package_stamp_manifest(tree),
+        ]
+    raise ValueError(f"unknown package stamp tree: {tree!r}")
+
+
+def _package_release_file_deps() -> list[str]:
+    """Inputs for seat-free ``package:release`` sidecar assembly."""
+    return [
+        str(PACKAGE_NATIVE_PY),
+        str(RELEASE_VERSION_FILE),
+        str(_package_pack_manifest()),
+        *(str(_package_stamp_manifest(tree)) for tree in _PACKAGE_STAMP_TREES),
+    ]
+
+
 def _package_cache_outputs() -> list[Path]:
     """The prepared native tree cut_release.py copies into the release stage."""
-    return [(CAD_OUT / "release" / "native").resolve()]
+    return [_package_native_dir()]
 
 
 def _tag_cache_key(span: Any, key: str) -> None:
@@ -2502,7 +2578,6 @@ def _part_file_deps(script: Path, stem: str) -> list[str]:
     # template edits rebuild parts and shift their remote-cache keys.
     deps = [
         str(script.resolve()),
-        str(RELEASE_VERSION_FILE),
         *_helper_deps(script),
         *_config_deps(script, stem, "part"),
         *data_deps_of(script),
@@ -2680,7 +2755,6 @@ def _recipe_files(stem: str) -> list[str]:
     )
     deps = [
         str(asm_script.resolve()),
-        str(RELEASE_VERSION_FILE),
         *hooks,
         *_helper_deps(asm_script),
         *_config_deps(asm_script, stem, "assembly"),
@@ -4554,6 +4628,7 @@ def _check_watchdog_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             # run_build's teardown (seat parking) lives in the recipe-inert
             # module, which no module_deps_of closure reaches.
             str((SCRIPTS_DIR / "_seat_forensics.py").resolve()),
+            str(PACKAGE_NATIVE_PY),
             str((SCRIPTS_DIR / "test_watchdog.py").resolve()),
         ],
         "cmd": [*pytest_cmd, *_gate_tests("watchdog")],
@@ -4659,17 +4734,26 @@ def _check_budget_spec(pytest_cmd: list[str]) -> dict[str, Any]:
 
 
 def _check_features_bound_spec(pytest_cmd: list[str]) -> dict[str, Any]:
+    import _config
+
     return {
         "file_dep": [
             str((SCRIPTS_DIR / "features_bound.py").resolve()),
+            str(RELEASE_VERSION_FILE),
             *(str(path) for path in _feature_bundle_outputs()),
             *(str(path) for path in _feature_manifest_outputs()),
             *(str((CAD_OUT / "step" / path.name).resolve())
               for path in _feature_bundle_outputs() if path.suffix == ".STEP"),
         ],
         "task_dep": ["package:manifest", "export"],
-        "cmd": [sys.executable, str(SCRIPTS_DIR / "features_bound.py"),
-                "--out", str(CAD_OUT)],
+        "cmd": [
+            sys.executable,
+            str(SCRIPTS_DIR / "features_bound.py"),
+            "--out",
+            str(CAD_OUT),
+            "--revision",
+            _config.release_revision(),
+        ],
     }
 
 
@@ -5109,11 +5193,20 @@ def _write_feature_manifest(stem: str) -> None:
     """``package:manifest:<stem>``'s action (``_run`` cannot be the action
     itself: doit refuses a callable declaring ``task`` with a default), then
     the geometry inputs the bundle's STEP was keyed on (#3668)."""
+    import _config
     import _features_provenance
 
     label = f"package:manifest:{stem}"
     _run(
-        [sys.executable, str(SCRIPTS_DIR / "export_features.py"), stem, "--out", str(CAD_OUT)],
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "export_features.py"),
+            stem,
+            "--out",
+            str(CAD_OUT),
+            "--revision",
+            _config.release_revision(),
+        ],
         label,
         f"manifest-{stem.replace('_', '-')}",
         task=label,
@@ -5146,28 +5239,85 @@ def _package_manifests_task() -> dict[str, Any]:
     }
 
 
-def _package_release_task() -> dict[str, Any]:
-    deps = _package_file_deps()
-    native = _package_cache_outputs()[0]
+def _package_pack_task() -> dict[str, Any]:
+    deps = _package_pack_file_deps()
+    outputs = _package_pack_cache_outputs()
     return {
-        "name": "release",
+        "name": "pack",
         "file_dep": deps,
-        "targets": _canonical_targets("package:release"),
-        # Always run: a native member deleted from the prepared tree (with the CAD
-        # inputs unchanged) must be repaired, which a target-only check would skip.
+        "targets": _canonical_targets("package:pack"),
         "uptodate": [False],
         "actions": [
             (
                 _cached_com_action,
                 [
-                    "package:release",
-                    [sys.executable, str(PACKAGE_NATIVE_PY)],
+                    "package:pack",
+                    [sys.executable, str(PACKAGE_NATIVE_PY), "--stage", "pack"],
                     deps,
-                    [native],
-                    "package-release",
+                    outputs,
+                    "package-pack",
                 ],
             )
         ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+def _package_stamp_task(tree: str) -> dict[str, Any]:
+    label = f"package:stamp:{tree}"
+    deps = _package_stamp_file_deps(tree)
+    outputs = _package_stamp_cache_outputs(tree)
+    return {
+        "name": f"stamp:{tree}",
+        "file_dep": deps,
+        "targets": _canonical_targets(label),
+        "uptodate": [False],
+        "actions": [
+            (
+                _cached_com_action,
+                [
+                    label,
+                    [
+                        sys.executable,
+                        str(PACKAGE_NATIVE_PY),
+                        "--stage",
+                        "stamp",
+                        "--tree",
+                        tree,
+                    ],
+                    deps,
+                    outputs,
+                    f"package-stamp-{tree}",
+                ],
+            )
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+def _assemble_native_package() -> None:
+    _run(
+        [sys.executable, str(PACKAGE_NATIVE_PY), "--stage", "assemble"],
+        "package:release",
+        "package-release",
+        task="package:release",
+    )
+
+
+def _package_release_task() -> dict[str, Any]:
+    return {
+        "name": "release",
+        "task_dep": [
+            "package:pack",
+            *(f"package:stamp:{tree}" for tree in _PACKAGE_STAMP_TREES),
+        ],
+        "file_dep": _package_release_file_deps(),
+        "targets": _canonical_targets("package:release"),
+        # Always verify both stamped trees and rewrite the sidecar (seat-free, <0.1s).
+        "uptodate": [False],
+        "actions": [(_assemble_native_package,)],
         "clean": True,
         "verbosity": 2,
     }
@@ -5182,14 +5332,14 @@ def task_package():
     ``package:manifest:<stem>`` binds the drawing's declarations to them
     without SolidWorks; ``package:manifest`` aggregates every manifest.
 
-    ``package:release`` is the COM half of a release: SolidWorks Pack-and-Go of
-    the top assembly and of every native drawing, merged and de-duplicated into
-    ``cad/out/release/native/`` with a ``native-package.json`` sidecar carrying the
-    document revision and the per-drawing source lists.
-
-    This exists so ``release`` itself needs no seat: a cache-keyed COM leaf runs the
-    Pack-and-Go (locally, or as ONE farm leaf), and cut_release.py then only copies
-    the prepared tree. OPT-IN -- only `release` depends on it.
+    Release native packaging splits into three COM leaves and one seat-free
+    assembler: ``package:pack`` (Pack-and-Go, independent of ``release.yaml``),
+    parallel per-tree stamping leaves ``package:stamp:solidworks`` and
+    ``package:stamp:slddrw`` (the ONLY COM leaves keyed on ``release.yaml``,
+    stamping ``vNN`` and re-exporting/verifying prints), and seat-free
+    ``package:release`` (validating both trees and writing
+    ``cad/out/release/native/native-package.json``).  OPT-IN -- only ``release``
+    depends on it.
     """
     from export_features import SUPPORTED_PARTS
 
@@ -5198,6 +5348,9 @@ def task_package():
         yield _package_manifest_task(stem)
     yield _package_features_task()
     yield _package_manifests_task()
+    yield _package_pack_task()
+    for tree in _PACKAGE_STAMP_TREES:
+        yield _package_stamp_task(tree)
     yield _package_release_task()
 
 
@@ -5352,6 +5505,8 @@ def _canonical_subtask_names(family: str) -> list[str]:
             *(name for stem in SUPPORTED_PARTS for name in (f"features:{stem}", f"manifest:{stem}")),
             "features",
             "manifest",
+            "pack",
+            *(f"stamp:{tree}" for tree in _PACKAGE_STAMP_TREES),
             "release",
         ]
     if family == "review_sweep":
@@ -5419,6 +5574,12 @@ def _canonical_targets(name: str) -> list[str]:
             return [str(path) for path in _feature_export_outputs(subname.removeprefix("features:"))]
         if subname.startswith("manifest:"):
             return [str(_feature_manifest_output(subname.removeprefix("manifest:")))]
+        if subname == "pack":
+            return [str(_package_pack_manifest())]
+        if subname.startswith("stamp:"):
+            tree = subname.removeprefix("stamp:")
+            if tree in _PACKAGE_STAMP_TREES:
+                return [str(_package_stamp_manifest(tree))]
         if subname == "release":
             return [str(_package_cache_outputs()[0] / "native-package.json")]
         if subname in ("features", "manifest"):
@@ -5474,6 +5635,12 @@ def _canonical_subtask_definition(family: str, subname: str) -> dict[str, Any]:
             return _package_features_task()
         if subname == "manifest":
             return _package_manifests_task()
+        if subname == "pack":
+            return _package_pack_task()
+        if subname.startswith("stamp:"):
+            tree = subname.removeprefix("stamp:")
+            if tree in _PACKAGE_STAMP_TREES:
+                return _package_stamp_task(tree)
         if subname == "release":
             return _package_release_task()
     if family == "review_sweep" and subname in dict(_reviewed_drawings()):
@@ -5639,7 +5806,13 @@ def canonical_target_owners(paths: Iterable[str] | None = None) -> dict[str, str
         include(f"verify:{name}")
     for name in _check_task_names():
         include(f"check:{name}")
-    for name in ("export", "gallery", "package:release"):
+    for name in (
+        "export",
+        "gallery",
+        "package:pack",
+        *(f"package:stamp:{tree}" for tree in _PACKAGE_STAMP_TREES),
+        "package:release",
+    ):
         include(name)
 
     # Potential review paths are entirely determined by loaded drawing metadata.
@@ -5734,7 +5907,9 @@ def _cache_rows() -> list[tuple[str, list[str]]]:
 
     for stem in SUPPORTED_PARTS:
         rows.append((f"package:features:{stem}", _feature_export_file_deps(stem)))
-    rows.append(("package:release", _package_file_deps()))
+    rows.append(("package:pack", _package_pack_file_deps()))
+    for tree in _PACKAGE_STAMP_TREES:
+        rows.append((f"package:stamp:{tree}", _package_stamp_file_deps(tree)))
     return rows
 
 

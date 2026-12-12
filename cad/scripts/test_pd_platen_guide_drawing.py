@@ -521,6 +521,33 @@ def _prepared_native_tree(
     return out
 
 
+def _write_stamped_sidecar(
+    out: Path, drawings: dict, revision: str = "v57"
+) -> dict:
+    """``write_sidecar`` as package_native calls it after stamping, with
+    synthetic release prints (the COM stamping has its own fake-seat tests)."""
+    prints = {}
+    for name in drawings:
+        pdf = out / package_native.PDF_SUBDIR / f"{name.replace('_', '-')}.pdf"
+        png = out / package_native.PNG_SUBDIR / f"{name.replace('_', '-')}_drawing.png"
+        for path, payload in ((pdf, b"stamped pdf"), (png, b"stamped png")):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(payload)
+        prints[name] = {
+            "pdf": package_native._repo_relative(pdf),
+            "png": package_native._repo_relative(png),
+        }
+    return package_native.write_sidecar(
+        out,
+        "R2026x-test",
+        (),
+        drawings,
+        cad_revision=revision,
+        stamped={"revision": revision, "trees": {}, "external_residents": []},
+        prints=prints,
+    )
+
+
 def test_release_stages_all_drawing_formats(tmp_path: Path, monkeypatch) -> None:
     sources: dict[str, Path] = {}
     for kind, name in (
@@ -536,13 +563,6 @@ def test_release_stages_all_drawing_formats(tmp_path: Path, monkeypatch) -> None
 
     stage = tmp_path / "stage"
     stage.mkdir()
-    staged = cut_release.stage_drawings(stage)
-    assert staged == {
-        "pd_platen_guide:pdf": "pdf/pd-platen-guide.pdf",
-        "pd_platen_guide:png": "png/pd-platen-guide_drawing.png",
-    }
-    for relpath in staged.values():
-        assert (stage / relpath).is_file()
 
     referenced_model = tmp_path / "source" / "sldprt" / "pd-platen-guide.SLDPRT"
     referenced_model.parent.mkdir(parents=True)
@@ -560,13 +580,14 @@ def test_release_stages_all_drawing_formats(tmp_path: Path, monkeypatch) -> None
         monkeypatch, tmp_path, {"pd_platen_guide": sources}, fake_pack
     )
     drawings = package_native.package_drawings(object(), out, {})
-    package_native.write_sidecar(out, "R2026x-test", (), drawings)
+    _write_stamped_sidecar(out, drawings, revision="v57")
 
     # The publisher holds no seat: it copies the prepared tree and rebuilds the
     # very drawing facts the COM half used to return inline. The prepared tree
     # keeps its cached ``slddrw/`` name; only the bundle renames it (#727).
     assert (out / "slddrw" / "pd-platen-guide.SLDDRW").is_file()
-    native = cut_release.stage_native(stage, cut_release.load_native_package())
+    package = cut_release.load_native_package("v57")
+    native = cut_release.stage_native(stage, package)
     assert native == {
         "pd_platen_guide:solidworks_slddrw": "solidworks/pd-platen-guide.SLDDRW",
         "pd_platen_guide:slddrw": "drawings-with-models/pd-platen-guide.SLDDRW",
@@ -580,20 +601,52 @@ def test_release_stages_all_drawing_formats(tmp_path: Path, monkeypatch) -> None
     assert (portable / "pd-platen-guide.SLDPRT").read_bytes() == b"referenced model"
     assert not (stage / "slddrw").exists()
 
+    # The prints ship from the STAMPED package, never the build's DEV prints.
+    staged = cut_release.stage_drawings(stage, package)
+    assert staged == {
+        "pd_platen_guide:pdf": "pdf/pd-platen-guide.pdf",
+        "pd_platen_guide:png": "png/pd-platen-guide_drawing.png",
+    }
+    assert (stage / "pdf" / "pd-platen-guide.pdf").read_bytes() == b"stamped pdf"
+    assert (stage / "png" / "pd-platen-guide_drawing.png").read_bytes() == b"stamped png"
+
+
+def test_release_refuses_a_package_stamped_for_another_tag(
+    tmp_path: Path, monkeypatch
+) -> None:
+    drawing = tmp_path / "source" / "slddrw" / "pd-platen-guide.SLDDRW"
+    drawing.parent.mkdir(parents=True)
+    drawing.write_bytes(b"slddrw")
+
+    def fake_pack(_sw, source, _doc_type, archive):
+        with zipfile.ZipFile(archive, "w") as package:
+            package.writestr(source.name, source.read_bytes())
+        return (source,)
+
+    out = _prepared_native_tree(
+        monkeypatch, tmp_path, {"pd_platen_guide": {"slddrw": drawing}}, fake_pack
+    )
+    drawings = package_native.package_drawings(object(), out, {})
+    _write_stamped_sidecar(out, drawings, revision="v56")
+
+    with pytest.raises(SystemExit, match="stamped CAD Revision 'v56', not v57"):
+        cut_release.load_native_package("v57")
+    assert cut_release.load_native_package("v56")["cad_revision"] == "v56"
+
 
 def test_release_rejects_a_stale_native_package_schema(
     tmp_path: Path, monkeypatch
 ) -> None:
     sidecar = tmp_path / "native-package.json"
-    sidecar.write_text('{"schema": 0}', encoding="utf-8")
+    sidecar.write_text('{"schema": 1}', encoding="utf-8")
     monkeypatch.setattr(cut_release, "NATIVE_PACKAGE_FILE", sidecar)
 
     with pytest.raises(SystemExit, match="doit package:release"):
-        cut_release.load_native_package()
+        cut_release.load_native_package("v57")
 
     sidecar.unlink()
     with pytest.raises(SystemExit, match="doit package:release"):
-        cut_release.load_native_package()
+        cut_release.load_native_package("v57")
 
 
 def test_release_rejects_pack_collision_from_distinct_original_sources(

@@ -709,6 +709,7 @@ def feature_release(
 
     monkeypatch.setattr(cut_release, "_git", git_metadata)
     monkeypatch.setattr(cut_release, "_gh", published_releases)
+    monkeypatch.setattr(export_features._config, "release_revision", lambda: "v38")
     out = bound_output(tmp_path)
     for name in ("STEP", "STL", "PNG", "SLDPRT", "SLDASM", "GLTF", "BOXES", "FEATURES"):
         monkeypatch.setattr(export_models, f"OUT_{name}", out / name.lower())
@@ -770,6 +771,8 @@ def feature_release(
     drawings.mkdir()
     (native / "fixture.SLDPRT").write_bytes(b"prepared native fixture")
     package = {
+        "schema": cut_release.NATIVE_PACKAGE_SCHEMA,
+        "cad_revision": "v38",
         "out_dir": prepared.relative_to(tmp_path).as_posix(),
         "native_dir": native.relative_to(tmp_path).as_posix(),
         "drawing_dir": drawings.relative_to(tmp_path).as_posix(),
@@ -797,7 +800,7 @@ def feature_release(
     monkeypatch.setattr(cut_release, "NATIVE_PACKAGE_FILE", prepared / "native-package.json")
     monkeypatch.setattr(cut_release, "DRAWING_OUTPUTS", {})
     monkeypatch.setattr(cut_release, "drawing_note_texts", set)
-    monkeypatch.setattr(cut_release, "load_native_package", lambda: package)
+    monkeypatch.setattr(cut_release, "load_native_package", lambda _version: package)
     monkeypatch.setattr(cut_release, "stage_comparisons", lambda _stage: {})
     monkeypatch.setattr(cut_release, "stage_readout_procedure", lambda *_args: [])
     # The fixture ships no traveler PDF or NC program, so it enrols none.

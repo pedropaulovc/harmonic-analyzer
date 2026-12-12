@@ -90,10 +90,13 @@ block is ONE native note in one font run, its linked lines in this order:
    $PRPSHEET:"TOL_CHAMFER_MAX" MAX`.
 
 Right side: project title; PART name; DWG.
-NO. (`Number`, the MHA-<subsystem>-## registry id (assembly 00; fabricated parts 01 onward; vendor parts unique to one assembly MHA-<parent>-VN-50 onward; shared vendor SKUs MHA-SH-VN-50 onward, one Number for every member configuration)); REV (the release tag); scale; UNIT;
+NO. (`Number`, the MHA-<subsystem>-## registry id (assembly 00; fabricated parts 01 onward; vendor parts unique to one assembly MHA-<parent>-VN-50 onward; shared vendor SKUs MHA-SH-VN-50 onward, one Number for every member configuration)); REV (`$PRPSHEET:"Revision"`); BUILD (`$PRP:"BUILD_ID"`, a drawing property); scale; UNIT;
 copyright + CC BY-SA mark. The source part supplies the linked `$PRPSHEET`
 fields. `_part_properties.part_properties` stamps `Number`, `Revision`, `Title`, and
-the `TOL_*` set. `_drawing_marks.apply_drawing_properties` stamps `Drawn By`
+the `TOL_*` set. Every ordinary build writes `Revision = DEV` (and drawing
+`BUILD_ID = DEV` / `DEV-dirty`); only release packaging (`package:stamp:*` via
+`package_native.py`) stamps the release tag `vNN` into the packaged copies and
+re-exports their release prints. `_drawing_marks.apply_drawing_properties` stamps `Drawn By`
 and `Revision Description`. Consolidating these stamping paths is tracked in
 issue #249.
 
