@@ -82,8 +82,18 @@ BRACKET_STATION_TOL_MM = (
 # face (owner rulings 2026-12-02 (Pedro), Q29 P, and 2026-12-04, Q63 a), and
 # nothing but this check sets the lever along its knife line: a pin of the
 # root's largest radius entering between each end face and its mount keeps
-# the blend off the bore mouth (necessity N-02).
+# the blend off the bore mouth (necessity N-02). Under all six printed linear
+# Z bands (MHA-FR-02 hanger/dowel .XXX stations, MHA-SM-03 .XX body length,
+# MHA-SM-02 .XX block depth and HOLE_ROW_FACE_TOL), conforming parts can close
+# the total end gap below 2 x .130 (.2450 in as oriented, .2350 charging both
+# mounts' undimensioned faces, .2256 with full dowel slip and perpendicularity).
+# Owner ruling 2026-12-12 (Pedro, #4124, Q5 option A): keep the part bands
+# untouched and add the assembly remedy at steps 6K-6Q: face the unpainted
+# rear MHA-SM-02's inner face up to END_GAP_REMEDY_SKIM_MAX_MM (.04 in) total
+# so the front mount's step-5 yaw stays undisturbed and all tap/dowel Z walls
+# remain well above rule 17's .080 target.
 END_GAP_PIN_MM = 3.302  # .130, the owned minus pin-gauge set
+END_GAP_REMEDY_SKIM_MAX_MM = 1.016  # .04 max total skim off rear mount inner face
 
 
 def _length(length_mm: float, places: int) -> str:
@@ -385,6 +395,20 @@ ASSEMBLY_STEPS = (
     "6J. SLIDE MHA-SM-03 ALONG ITS KNIFE EDGE UNTIL A "
     f"{_length(END_GAP_PIN_MM, 3)} PIN GAUGE ENTERS BETWEEN EACH END FACE OF "
     f"THE LEVER AND ITS MOUNT ({setting_row(END_GAP_ROW)}; CHECK 6).",
+    # Owner ruling 2026-12-12 (Pedro, #4124, Q5 option A): if the six-band Z
+    # stack closes the total end gap below 2 x .130, take off only the rear
+    # mount (leaving the front mount's step-5 gauge-bar yaw undisturbed), face
+    # its unpainted inner face up to .04 max total, deburr, and redo from 6B.
+    f"6K. IF THE {_length(END_GAP_PIN_MM, 3)} PIN DOES NOT ENTER BOTH ENDS AT "
+    "ONCE, REMOVE THE REAR MOUNT'S BOLT.",
+    "6L. IF REMOVED AT 6K, TAKE THE REAR MOUNT AND MHA-SM-03 OFF THE REAR "
+    "DOWEL AND FRONT MOUNT.",
+    "6M. IF REMOVED AT 6K, SLIDE THE REAR MOUNT OFF THE REAR TRUNNION.",
+    "6N. IF REMOVED AT 6K, FACE THE INNER FACE OF THE REAR MHA-SM-02 (THE "
+    "FACE TOWARD MHA-SM-03) TO PASS CHECK 6, "
+    f"{_length(END_GAP_REMEDY_SKIM_MAX_MM, 2)} MAX TOTAL.",
+    "6P. IF REMOVED AT 6K, DEBURR THE FACED END AND BORE MOUTH.",
+    "6Q. IF REMOVED AT 6K, REDO FROM 6B.",
     "7. CHECK THE FREE ROCK AGAIN (CHECK 2) BEFORE THE COUNTER SPRING GOES ON.",
     # One line: bond note B names the compound.
     "8. BOND MHA-SM-05 INTO MHA-SM-01 PER BOND NOTE B (MAY BE DONE BEFORE STEP 1).",
