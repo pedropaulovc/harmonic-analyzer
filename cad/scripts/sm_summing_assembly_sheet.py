@@ -88,10 +88,10 @@ BRACKET_STATION_TOL_MM = (
 # the total end gap below 2 x .130 (.2450 in as oriented, .2350 charging both
 # mounts' undimensioned faces, .2256 with full dowel slip and perpendicularity).
 # Owner ruling 2026-12-12 (Pedro, #4124, Q5 option A): keep the part bands
-# untouched and add the assembly remedy at steps 6K-6Q: face the unpainted
+# untouched and add the assembly remedy at steps 6L-6R: face the unpainted
 # rear MHA-SM-02's inner face up to END_GAP_REMEDY_SKIM_MAX_MM (.04 in) total
-# so the front mount's step-5 yaw stays undisturbed and all tap/dowel Z walls
-# remain well above rule 17's .080 target.
+# (printed on Sheet 1, Note 3) so the front mount's step-5 yaw stays
+# undisturbed and all tap/dowel Z walls remain well above rule 17's .080 target.
 END_GAP_PIN_MM = 3.302  # .130, the owned minus pin-gauge set
 END_GAP_REMEDY_SKIM_MAX_MM = 1.016  # .04 max total skim off rear mount inner face
 
@@ -240,7 +240,7 @@ SETTING_TABLE_ROWS = (
     ),
     (
         END_GAP_ROW,
-        "6J (CHECK 6)",
+        "6J, 6K (CHECK 6)",
         "EACH MHA-SM-03 END FACE TO MHA-SM-02",
         "-",
         f"A {_length(END_GAP_PIN_MM, 3)} PIN ENTERS",
@@ -265,6 +265,9 @@ ASSEMBLED_NOTES = (
     "THE GOOSENECK POST STANDS IN THE FRAME'S GOOSENECK HUB.",
     "2. LEVER SHOWN LEVEL, RESTING ON THE KNIFE EDGE (TOP RIDGE OF EACH HEX "
     "TRUNNION) UNDER THE TOP OF EACH MOUNT BORE.",
+    f"3. CHECK 6 REMEDY (SETTING TABLE ROW {END_GAP_ROW}, STEP 6P): FACE THE "
+    "INNER FACE OF THE REAR MHA-SM-02, "
+    f"{_length(END_GAP_REMEDY_SKIM_MAX_MM, 2)} MAX TOTAL.",
 )
 # The bonds' consumable notes print with the checks in ASSEMBLY.md (rule 22).
 # A bonded dowel slid in by hand has no floor to stop it (the ream ends in a
@@ -394,21 +397,24 @@ ASSEMBLY_STEPS = (
     "THE CROSSBAR UNDERSIDE (CHECK 1).",
     "6J. SLIDE MHA-SM-03 ALONG ITS KNIFE EDGE UNTIL A "
     f"{_length(END_GAP_PIN_MM, 3)} PIN GAUGE ENTERS BETWEEN EACH END FACE OF "
-    f"THE LEVER AND ITS MOUNT ({setting_row(END_GAP_ROW)}; CHECK 6).",
+    f"THE LEVER AND ITS MOUNT ({setting_row(END_GAP_ROW)}).",
+    f"6K. CHECK THAT A {_length(END_GAP_PIN_MM, 3)} PIN GAUGE ENTERS BETWEEN "
+    "EACH END FACE OF MHA-SM-03 AND ITS MOUNT, BOTH ENDS AT ONCE (CHECK 6).",
     # Owner ruling 2026-12-12 (Pedro, #4124, Q5 option A): if the six-band Z
     # stack closes the total end gap below 2 x .130, take off only the rear
     # mount (leaving the front mount's step-5 gauge-bar yaw undisturbed), face
-    # its unpainted inner face up to .04 max total, deburr, and redo from 6B.
-    f"6K. IF THE {_length(END_GAP_PIN_MM, 3)} PIN DOES NOT ENTER BOTH ENDS AT "
+    # its unpainted inner face up to .04 max total (Note 3, Sheet 1), deburr,
+    # and redo from 6B.
+    f"6L. IF THE {_length(END_GAP_PIN_MM, 3)} PIN DOES NOT ENTER BOTH ENDS AT "
     "ONCE, REMOVE THE REAR MOUNT'S BOLT.",
-    "6L. IF REMOVED AT 6K, TAKE THE REAR MOUNT AND MHA-SM-03 OFF THE REAR "
+    "6M. IF REMOVED AT 6L, TAKE THE REAR MOUNT AND MHA-SM-03 OFF THE REAR "
     "DOWEL AND FRONT MOUNT.",
-    "6M. IF REMOVED AT 6K, SLIDE THE REAR MOUNT OFF THE REAR TRUNNION.",
-    "6N. IF REMOVED AT 6K, FACE THE INNER FACE OF THE REAR MHA-SM-02 (THE "
+    "6N. IF REMOVED AT 6L, SLIDE THE REAR MOUNT OFF THE REAR TRUNNION.",
+    "6P. IF REMOVED AT 6L, FACE THE INNER FACE OF THE REAR MHA-SM-02 (THE "
     "FACE TOWARD MHA-SM-03) TO PASS CHECK 6, "
-    f"{_length(END_GAP_REMEDY_SKIM_MAX_MM, 2)} MAX TOTAL.",
-    "6P. IF REMOVED AT 6K, DEBURR THE FACED END AND BORE MOUTH.",
-    "6Q. IF REMOVED AT 6K, REDO FROM 6B.",
+    f"{_length(END_GAP_REMEDY_SKIM_MAX_MM, 2)} MAX TOTAL (NOTE 3, SHEET 1).",
+    "6Q. IF REMOVED AT 6L, DEBURR THE FACED END AND BORE MOUTH.",
+    "6R. IF REMOVED AT 6L, REDO FROM 6B.",
     "7. CHECK THE FREE ROCK AGAIN (CHECK 2) BEFORE THE COUNTER SPRING GOES ON.",
     # One line: bond note B names the compound.
     "8. BOND MHA-SM-05 INTO MHA-SM-01 PER BOND NOTE B (MAY BE DONE BEFORE STEP 1).",
@@ -453,7 +459,7 @@ ASSEMBLY_CHECKS = (
     f"({setting_row(LEVEL_ROW)}) AND THE GOOSENECK POST DOES NOT TURN OR "
     "SLIDE IN ITS HUB.",
     "5. AFTER STEP 5 THE GAUGE BAR SLIDES OUT OF BOTH MOUNTS' BORES BY HAND.",
-    f"6. AFTER STEP 6J A {_length(END_GAP_PIN_MM, 3)} PIN GAUGE ENTERS "
+    f"6. AFTER STEP 6K A {_length(END_GAP_PIN_MM, 3)} PIN GAUGE ENTERS "
     "BETWEEN EACH END FACE OF MHA-SM-03 AND ITS MOUNT, BOTH ENDS AT ONCE "
     f"({setting_row(END_GAP_ROW)}).",
     BOND_NOTE_A,

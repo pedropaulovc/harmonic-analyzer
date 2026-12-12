@@ -297,10 +297,10 @@ def test_end_gap_pin_keeps_each_insert_root_blend_off_its_mount() -> None:
     shanks end, as in Q29 a. Under all six printed linear Z bands (MHA-FR-02
     hanger and dowel .XXX stations, MHA-SM-03 .XX body length, MHA-SM-02 .XX
     block depth and .275 +/-.010 HOLE_ROW_FACE_TOL), conforming parts can close
-    the total end gap under 2 x .130; steps 6K-6Q recover the full worst-case
-    shortfall by facing the unpainted rear MHA-SM-02 inner face up to .04 max
-    total while keeping all mount Z walls, dowel tilt, and stub overhang well
-    within limits."""
+    the total end gap under 2 x .130; steps 6L-6R (and Sheet 1 Note 3) recover
+    the full worst-case shortfall by facing the unpainted rear MHA-SM-02 inner
+    face up to .04 max total while keeping all mount Z walls, dowel tilt, and
+    stub overhang well within limits."""
     import fr_top_frame_spec as top_frame
     import sm_knife_mount_spec as mount
     import sm_summing_lever_cut_spec as cut
@@ -369,10 +369,13 @@ def test_end_gap_pin_keeps_each_insert_root_blend_off_its_mount() -> None:
     assert worst_oriented < pin_pair
 
     # Facing the rear MHA-SM-02 inner face up to END_GAP_REMEDY_SKIM_MAX_MM (.04)
-    # recovers every worst-case shortfall (oriented, both-opposite, and slip+perp).
+    # recovers every worst-case shortfall (oriented, both-opposite, and slip+perp)
+    # with spare past the shop's .001 in reading unit (tolerance-policy.md).
     skim = notes.END_GAP_REMEDY_SKIM_MAX_MM
     assert worst_with_slip + skim > pin_pair
-    assert (worst_with_slip + skim - pin_pair) / 25.4 >= 0.005
+    skim_spare_in = (worst_with_slip + skim - pin_pair) / 25.4
+    assert skim_spare_in == pytest.approx(0.0056, abs=5e-4)
+    assert skim_spare_in >= builder.KNIFE_BAR_READING_UNIT_IN
 
     # Even subtracting the full .04 cap off MHA-SM-02's thinnest face (_ROW_Z_MIN),
     # both Z walls remain well above rule 17's .080 target and dowel tilt holds.
@@ -411,37 +414,61 @@ def test_end_gap_pin_keeps_each_insert_root_blend_off_its_mount() -> None:
     )[0]
     assert stub_len_min > max_one_end_gap + (mount.SUPPORT_Z_THICK + mount.BLOCK_SIZE_TOL)
 
-    # Remedy steps 6K-6Q sit right after 6J, leave the front mount untouched,
-    # cap the skim at .04 MAX TOTAL, deburr, redo from 6B, and lint clean.
+    # Slide step 6J, check step 6K, and remedy steps 6L-6R sit in order, leave
+    # the front mount untouched, print the .04 MAX TOTAL cap on Sheet 1 Note 3
+    # (rule 22), deburr, redo from 6B, and lint clean on the real step text.
     steps = {step.split(". ", 1)[0]: step for step in notes.ASSEMBLY_STEPS}
     pin = notes._length(notes.END_GAP_PIN_MM, 3)
     skim_text = notes._length(skim, 2)
     assert steps["6K"] == (
-        f"6K. IF THE {pin} PIN DOES NOT ENTER BOTH ENDS AT ONCE, "
+        f"6K. CHECK THAT A {pin} PIN GAUGE ENTERS BETWEEN EACH END FACE OF "
+        "MHA-SM-03 AND ITS MOUNT, BOTH ENDS AT ONCE (CHECK 6)."
+    )
+    assert steps["6L"] == (
+        f"6L. IF THE {pin} PIN DOES NOT ENTER BOTH ENDS AT ONCE, "
         "REMOVE THE REAR MOUNT'S BOLT."
     )
-    assert "REAR MOUNT AND MHA-SM-03 OFF THE REAR DOWEL AND FRONT MOUNT" in steps["6L"]
-    assert "SLIDE THE REAR MOUNT OFF THE REAR TRUNNION" in steps["6M"]
+    assert "REAR MOUNT AND MHA-SM-03 OFF THE REAR DOWEL AND FRONT MOUNT" in steps["6M"]
+    assert "SLIDE THE REAR MOUNT OFF THE REAR TRUNNION" in steps["6N"]
     assert (
         f"FACE THE INNER FACE OF THE REAR MHA-SM-02 (THE FACE TOWARD MHA-SM-03) "
-        f"TO PASS CHECK 6, {skim_text} MAX TOTAL."
-    ) in steps["6N"]
-    assert "DEBURR THE FACED END AND BORE MOUTH" in steps["6P"]
-    assert steps["6Q"] == "6Q. IF REMOVED AT 6K, REDO FROM 6B."
+        f"TO PASS CHECK 6, {skim_text} MAX TOTAL (NOTE 3, SHEET 1)."
+    ) in steps["6P"]
+    assert "DEBURR THE FACED END AND BORE MOUTH" in steps["6Q"]
+    assert steps["6R"] == "6R. IF REMOVED AT 6L, REDO FROM 6B."
+    note3 = next(line for line in notes.ASSEMBLED_NOTES if line.startswith("3. "))
+    assert f"{skim_text} MAX TOTAL" in note3
+    assert "STEP 6P" in note3 and f"SETTING TABLE ROW {notes.END_GAP_ROW}" in note3
+    # Sheet 1 notes block with Note 3 stays clear of the bottom border and title block.
+    from _general_table import NOTE_LINE_PITCH, TABLE_CHAR_WIDTH
 
-    # Verify the new remedy block wraps within MAX_STEP_LINES and obeys rule 22.
-    remedy_keys = ("6K", "6L", "6M", "6N", "6P", "6Q")
+    note_lines = drawing.ASSEMBLED_NOTES.splitlines()
+    assert drawing.NOTES_XY[0] + drawing.NOTES_WIDTH * TABLE_CHAR_WIDTH < drawing.TITLE_BLOCK[0]
+    assert (
+        drawing.NOTES_XY[1] - len(note_lines) * NOTE_LINE_PITCH
+        > drawing.SHEET_INNER_BORDER[1] + 0.010
+    )
+
+    # Lint the real 6B, real 6J-6R, and real Check 6 text (zero fake steps).
+    remedy_keys = ("6B", "6J", "6K", "6L", "6M", "6N", "6P", "6Q", "6R")
     remedy_wrapped = drawing._wrapped(
-        ("6J. CHECK THAT CHECK 6 PASSES.", *(steps[k] for k in remedy_keys)),
+        tuple(steps[k] for k in remedy_keys),
         width=drawing.NOTES_WIDTH,
     )
+    check6 = next(c for c in notes.ASSEMBLY_CHECKS if c.startswith("6. "))
     violations = step_structure_violations(
         {
-            "STEP": ("6B. SLIDE THE REAR MOUNT ONTO THE REAR TRUNNION.\n" + remedy_wrapped,),
-            "CHECK": ("6. CHECK BOTH END GAPS.",),
+            "STEP": (remedy_wrapped,),
+            "CHECK": (check6,),
         },
         reference_kinds={"STEP": "STEP", "CHECK": "CHECK"},
         direction_key="FRONT REAR",
+        allow={
+            ("STEP", "6B", "one-action"): (
+                "pre-existing parenthetical datum cue in 6B pinned by "
+                "test_steps_name_the_front_and_rear_mounts_by_what_the_fitter_sees"
+            ),
+        },
     )
     assert violations == []
 

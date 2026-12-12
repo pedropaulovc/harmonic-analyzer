@@ -6,11 +6,17 @@ checks:
     check: "END_GAP_PIN_MM"
     kind: gap
     reason: "R.13 MAX stub root rides up knife-mount bore mouth"
-    source: "owner rulings 2026-12-04 (Q63 a) and 2026-12-12 (#4124, Q5 option A): .130 pin gauge enters both end gaps at once (2 x .130 = .2600 in) after steps 6K-6Q recover any full six-band shortfall (oriented .2450, both opposite faces .2350, with dowel slip and perpendicularity .2256)"
+    source: "owner rulings 2026-12-04 (Q63 a) and 2026-12-12 (#4124, Q5 option A): .130 pin gauge enters both end gaps at once (2 x .130 = .2600 in) after steps 6L-6R recover any full six-band shortfall (oriented .2450, both opposite faces .2350, with dowel slip and perpendicularity .2256)"
     basis: after_setting
   - id: C-02
     check: "END_GAP_REMEDY_SKIM_MAX_MM"
     kind: wall
     reason: "rear mount skim breaks into tap or dowel wall"
-    source: "owner ruling 2026-12-12 (#4124, Q5 option A) and sm_knife_mount_spec: .04 max total skim off the rear MHA-SM-02 inner face covers the .0344 worst-case shortfall (six Z bands plus dowel slip and perpendicularity) with .0056 spare while keeping PIN_HOLE_Z_WEB >= .149 in, STUD_TAP_Z_WALL >= .112 in (vs .080 rule-17 target), and dowel tilt 0.346 deg < 0.669 deg allowed"
+    source: "owner ruling 2026-12-12 (#4124, Q5 option A) and sm_knife_mount_spec: .04 max total skim off the rear MHA-SM-02 inner face (Sheet 1 Note 3, step 6P) covers the .0344 worst-case shortfall (six Z bands plus dowel slip and perpendicularity) with .0056 spare (> .001 shop reading unit) while keeping PIN_HOLE_Z_WEB >= .148 in (.14875 exact), STUD_TAP_Z_WALL >= .112 in (.1123 exact) over rule 17's .080 target, and dowel tilt 0.346 deg < 0.669 deg allowed"
+    basis: worst_case
+  - id: C-03
+    check: "stub_len_min"
+    kind: gap
+    reason: "hex stub pulls inside mount bore and loses bearing"
+    source: "sm_summing_lever_spec (HEX_DEPTH .86 +/-.01, min .850 in), fr_top_frame_spec (max dowel span 7.125 in), sm_knife_mount_spec (.55 +/-.01 depth, .275 +/-.010 datum-B-to-face): even at the widest conforming total end gap (.375 in) with one end set at the .130 pin (.245 in at the other end) and a .560 mount, stub_len_min (.850 in) clears the mount outer face (.805 in) by .045 in"
     basis: worst_case
