@@ -271,8 +271,12 @@ flute_length_mm = 44.45  # ASME B94.2 / Alvord-Polk 10748, 1-3/4 in flute
 # its own name and description. Ownership is cad/config/shop-equipment/
 # fixtures.strap-sub-plate. Its tape and glue, tools.tape-scotchblue-2090 and its neighbours, are in
 # common.toml (the MHA-MS-01 stick and the dt and pd sheet parts bond on it too).
+# Its hub screw is bought, not made with the plate: tools.strap-hub-screw below.
 [tools.strap-sub-plate]
 description = "Fixture MHA-CH-13-TL-00: sub-plate TL-01 with its washer, edge clamps and hub screw"
+[tools.strap-hub-screw]  # inventory fixtures.strap-hub-screw (McMaster 91255A267); MHA-CH-13 Setup 3's hub hold-down
+description = "#10-32 × 5/8 in alloy steel button-head socket cap screw MHA-CH-13-TL-VN-51"
+short = "#10-32 hub screw"
 
 # --- MHA-CH-13-TL-01 rocker-strap sub-plate (cad/process/ch_rocker_strap_tl_sub_plate/plan.toml) ---
 # The 1/8 in carbide end mill on 6061 (fence notches, clamp pockets): The

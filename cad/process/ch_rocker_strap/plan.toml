@@ -427,6 +427,10 @@ name = "Fixture MHA-CH-13-TL-00"
 ref = "strap-sub-plate"
 description = "Fixture MHA-CH-13-TL-00, made beforehand to its drawings: sub-plate TL-01, #10 SAE hub washer TL-VN-52, 4 Mitee-Bite Pitbull 26000 4-40 edge clamps TL-VN-50, #10-32 × 5/8 button-head screw TL-VN-51" # McMaster 96659A104, McMaster 91255A267
 [[tools]]
+id = "hub-screw"
+name = "Hub screw TL-VN-51"  # McMaster 91255A267
+ref = "strap-hub-screw"
+[[tools]]
 id = "tape"
 name = "Blue painter's tape"
 ref = "tape-scotchblue-2090"
@@ -727,7 +731,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Bond to the plate; outline"
-uses = ["stone", "pin-gauges", "feelers", "tape", "ca-glue", "gauge-blocks", "fixture", "ca-accelerator"]
+uses = ["stone", "pin-gauges", "feelers", "tape", "ca-glue", "gauge-blocks", "fixture", "hub-screw", "ca-accelerator"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
