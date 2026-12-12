@@ -191,6 +191,7 @@ def test_spec_layout_selects_template_dimensions_and_reaches_all_layout_checks(
             # the drawing document (#877 PART-cell ruling).
             "Title": source.stem,
             "Material": "Steel",
+            "Material Title": "Steel",
             "Stock Name": "Test stock",
             "Supplier": "Test supplier",
             "Supplier SKUs": "SKU-1",
@@ -206,6 +207,7 @@ def test_spec_layout_selects_template_dimensions_and_reaches_all_layout_checks(
         "number": properties["Number"],
         "title": "Test Fastener",
         "material": properties["Material"],
+        "material_title": properties["Material Title"],
         "finish": "As purchased",
     }
     draw = _Drawing()
@@ -648,6 +650,7 @@ def _variant_sheet(monkeypatch, tmp_path, variants, quantities, total):
         {
             "Number": row["number"],
             "Title": source.stem,
+            "Material Title": row["material_specification"],
             "Stock Name": row["stock_name"],
             "Supplier": row["supplier"],
             "Supplier SKUs": "SKU-1",
@@ -3621,6 +3624,7 @@ def _purchased_source_lifecycle(monkeypatch, tmp_path, lane):
         Title=case.source.stem,
         Material="Steel",
         **{
+            "Material Title": "Steel",
             "Stock Name": "Supplier stock",
             "Supplier": "Supplier",
             "Supplier SKUs": "SKU-1",
@@ -3656,6 +3660,7 @@ def _purchased_source_lifecycle(monkeypatch, tmp_path, lane):
         lambda _stem: {
             "number": "42",
             "material": "Steel",
+            "material_specification": "Steel",
             "finish": "As purchased",
             "title": "Supplier",
         },
@@ -4915,3 +4920,300 @@ def test_washer_model_reference_suffix_follows_its_package_sheet(units, sheet, s
     import _supplier_washer_model as model_helpers
 
     assert model_helpers._suffix(units, sheet) == suffix
+
+
+def test_reference_sheet_binds_material_title_before_title_block_setup(
+    monkeypatch, tmp_path: Path
+) -> None:
+    """title_block_setup (e.g. fit_purchased_title_block) sees Material Title
+    already bound and rebuilt before finalize_drawing runs."""
+    source = tmp_path / "test-fastener.SLDPRT"
+    source.touch()
+    outputs = {
+        "slddrw": tmp_path / "test-fastener.SLDDRW",
+        "pdf": tmp_path / "test-fastener.pdf",
+        "png": tmp_path / "test-fastener.png",
+    }
+    spec = SimpleNamespace(
+        artifact_stem="test-fastener",
+        source=source,
+        source_kind="part",
+        layout=DrawingLayout.LANDSCAPE,
+        outputs=outputs,
+    )
+    properties = {name: "unused" for name in purchased._PROPERTIES}
+    properties.update(
+        {
+            "Number": "42",
+            "Title": source.stem,
+            "Material": "Steel",
+            "Material Title": "Alloy steel, ASME B18.3",
+            "Stock Name": "Test stock",
+            "Supplier": "Test supplier",
+            "Supplier SKUs": "SKU-1",
+        }
+    )
+    stock = SimpleNamespace(
+        part_name=source.stem,
+        stock_name=properties["Stock Name"],
+        supplier=properties["Supplier"],
+        skus=("SKU-1",),
+    )
+    registry = {
+        "number": properties["Number"],
+        "title": "Test Fastener",
+        "material": properties["Material"],
+        "material_title": properties["Material Title"],
+        "finish": "As purchased",
+    }
+    events: list[tuple[object, ...]] = []
+
+    class _NamedSheet(_Sheet):
+        def GetName(self) -> str:
+            return "Sheet1"
+
+    class _TrackedDrawing(_Drawing):
+        def EditRebuild3(self) -> bool:
+            events.append(("rebuild",))
+            return True
+
+    draw = _TrackedDrawing()
+    sheet = _NamedSheet()
+    views: list[_View] = []
+    cells = purchased.fastener_view_cells(purchased.view_band_bottom("", label="t"))
+    centers = {name: center for name, center, _cell in cells}
+
+    monkeypatch.setattr(purchased, "fastener", lambda _stem: stock)
+    monkeypatch.setattr(purchased._config, "parts", lambda _name: registry)
+    monkeypatch.setattr(purchased, "_early_bound", lambda value, _kind: value)
+    monkeypatch.setattr(
+        purchased, "read_required_properties", lambda *_args, **_kw: properties
+    )
+    def new_drawing(adapter, *, checkpoint, **_kw):
+        adapter.currentModel = draw
+        checkpoint("after_new_document")
+        return draw, sheet
+
+    monkeypatch.setattr(purchased, "new_project_drawing", new_drawing)
+    monkeypatch.setattr(
+        purchased, "_purchased_title_block", lambda *_args, **_kw: []
+    )
+    monkeypatch.setattr(
+        purchased, "stamp_drawing_summary", lambda *_args, **_kw: None
+    )
+    monkeypatch.setattr(purchased, "double_array", tuple)
+
+    def place_view(_adapter, _path, orientation, _x, _y, *, scale):
+        view = _View(orientation, source, centers[orientation])
+        view.ReferencedDocument = _adapter.swApp.GetOpenDocumentByName(str(source))
+        views.append(view)
+        return view
+
+    monkeypatch.setattr(purchased, "place_view", place_view)
+    monkeypatch.setattr(
+        purchased, "set_hidden_lines_removed", lambda *_args, **_kw: None
+    )
+    monkeypatch.setattr(
+        purchased,
+        "_fit_views",
+        lambda _draw, _views, fit_cells: {name: (1, 1) for name, _, _ in fit_cells},
+    )
+    monkeypatch.setattr(
+        purchased, "view_name", lambda _adapter, view: view.GetOrientationName()
+    )
+    monkeypatch.setattr(purchased, "assert_asme_b_sheet", lambda *_args, **_kw: None)
+    monkeypatch.setattr(
+        purchased,
+        "_literal_note",
+        lambda _adapter, text, x, y: _Note(text, text, x, y),
+    )
+    monkeypatch.setattr(
+        purchased,
+        "add_property_linked_note",
+        lambda _adapter, name, x, y, *, char_height: _Note(
+            purchased.property_link(name), properties[name], x, y
+        ),
+    )
+    monkeypatch.setattr(purchased, "iter_views", lambda _adapter: views)
+    monkeypatch.setattr(
+        purchased,
+        "sheet_drawable_region",
+        lambda *_args, **_kw: SimpleNamespace(
+            xmin=0.0, ymin=0.0, xmax=0.4318, ymax=0.2794
+        ),
+    )
+
+    def fake_bind(actual_draw, *, sheet_name, material):
+        assert actual_draw is draw
+        events.append(("bind_title_material", sheet_name, material))
+
+    monkeypatch.setattr(purchased, "bind_title_material", fake_bind)
+
+    def title_block_setup(_adapter):
+        events.append(("title_block_setup",))
+        return lambda: events.append(("title_block_settled",))
+
+    def finalize(_adapter, actual_outputs, *, settled_checks, **_kw):
+        events.append(("finalize",))
+        for check in settled_checks:
+            check()
+        return {"pdf": str(actual_outputs.pdf)}
+
+    monkeypatch.setattr(purchased, "finalize_drawing", finalize)
+
+    purchased.build_purchased_fastener_drawing(
+        _Adapter(source),
+        spec,
+        item="#4-40 x 1/4 TEST SCREW",
+        title_block_setup=title_block_setup,
+    )
+
+    bind_idx = events.index(
+        ("bind_title_material", "Sheet1", "Alloy steel, ASME B18.3")
+    )
+    setup_idx = events.index(("title_block_setup",))
+    finalize_idx = events.index(("finalize",))
+    assert events[bind_idx + 1] == ("rebuild",)
+    assert bind_idx + 1 < setup_idx < finalize_idx
+    assert ("title_block_settled",) in events
+
+
+@pytest.mark.parametrize("builder", ["fastener", "variant", "spring"])
+def test_purchased_stale_source_guards_reject_stale_material_title(
+    monkeypatch, tmp_path: Path, builder: str
+) -> None:
+    """All three registry-checked purchased/spring drawing builders reject a
+    source .SLDPRT whose Material Title disagrees with the parts registry."""
+    if builder == "fastener":
+        source = tmp_path / "stale-fastener.SLDPRT"
+        source.touch()
+        spec = SimpleNamespace(
+            artifact_stem=source.stem,
+            source=source,
+            source_kind="part",
+            layout=DrawingLayout.LANDSCAPE,
+            outputs={},
+        )
+        properties = dict.fromkeys(purchased._PROPERTIES, "ok")
+        properties.update(
+            {
+                "Number": "42",
+                "Title": source.stem,
+                "Material": "Steel",
+                "Material Title": "Old stale title",
+                "Stock Name": "Stock",
+                "Supplier": "Vendor",
+                "Supplier SKUs": "SKU-1",
+            }
+        )
+        monkeypatch.setattr(
+            purchased,
+            "fastener",
+            lambda _stem: SimpleNamespace(
+                part_name=source.stem,
+                stock_name="Stock",
+                supplier="Vendor",
+                skus=("SKU-1",),
+            ),
+        )
+        monkeypatch.setattr(
+            purchased._config,
+            "parts",
+            lambda _name: {
+                "number": "42",
+                "material": "Steel",
+                "material_title": "Fresh alloy steel",
+                "finish": "As purchased",
+                "title": "Test",
+            },
+        )
+        monkeypatch.setattr(
+            purchased, "read_required_properties", lambda *_args, **_kw: properties
+        )
+        with pytest.raises(RuntimeError, match="stale source Material Title"):
+            purchased.build_purchased_fastener_drawing(
+                _Adapter(source), spec, item="TEST SCREW"
+            )
+        return
+
+    if builder == "variant":
+        variants = (("Rail", "[1] RAIL"), ("Carriage", "[2] CARRIAGE"))
+        state = _variant_sheet(
+            monkeypatch, tmp_path, variants, {"Rail": 2, "Carriage": 2}, 4
+        )
+        orig_read = configured.read_required_properties
+        monkeypatch.setattr(
+            configured,
+            "read_required_properties",
+            lambda *args, **kw: {**orig_read(*args, **kw), "Material Title": "Stale"},
+        )
+        with pytest.raises(RuntimeError, match="stale Material Title"):
+            configured.build_purchased_variant_drawing(
+                state.adapter,
+                state.spec,
+                variants=variants,
+                item="RAIL KIT",
+                purchase_unit="ONE KIT",
+            )
+        return
+
+    import _supplier_spring_drawing as supplier_drawing
+
+    source = tmp_path / "stale-spring.SLDPRT"
+    source.write_bytes(b"offline")
+    spec = SimpleNamespace(
+        artifact_stem=source.stem,
+        source=source,
+        source_kind="part",
+        layout=DrawingLayout.LANDSCAPE,
+        outputs={},
+    )
+    properties = dict.fromkeys(purchased._PROPERTIES, "ok")
+    properties.update(
+        {
+            "Number": "MHA-SM-VN-50",
+            "Title": source.stem,
+            "Material": "Music Wire",
+            "Material Title": "Old wire",
+            "Stock Name": "Spring",
+            "Supplier": "Vendor",
+            "Supplier SKUs": "SKU-1",
+        }
+    )
+    class _SpringModel(_Model):
+        @staticmethod
+        def GetConfigurationNames():
+            return ("Default", supplier_drawing.SUPPLIER_FREE_CONFIGURATION)
+
+    monkeypatch.setattr(
+        supplier_drawing,
+        "_open_supplier_source_read_only",
+        lambda _adapter, _path, *, label: _SpringModel(source),
+    )
+    monkeypatch.setattr(
+        supplier_drawing, "read_required_properties", lambda *_args, **_kw: properties
+    )
+    monkeypatch.setattr(
+        supplier_drawing._config,
+        "parts",
+        lambda _name: {
+            "number": "MHA-SM-VN-50",
+            "material": "Music Wire",
+            "material_title": "ASTM A228 music wire",
+            "stock_name": "Spring",
+            "supplier": "Vendor",
+            "supplier_skus": ["SKU-1"],
+            "finish": "As supplied",
+            "title": "Spring",
+        },
+    )
+    with pytest.raises(RuntimeError, match="stale source Material Title"):
+        supplier_drawing.build_supplier_spring_drawing(
+            SimpleNamespace(currentModel=None),
+            spec,
+            item="SPRING",
+            installed_configuration="Default",
+            supplier_dimensions=lambda *_a, **_k: None,
+            supplier_margins={},
+            supplier_reference_features={},
+        )

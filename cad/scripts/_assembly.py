@@ -3250,9 +3250,9 @@ def save_assembly_in_place(
     with literal 0 for the two [out] slots (proven by ``repro_inplace_save.py``)
     and omits ``SaveReferenced (4)`` so referenced parts are never rewritten.
 
-    Skips saving when ``geometry_changed``, Number/Revision, and Title are all
-    unchanged so no-op refreshes stay byte-identical; otherwise forces a rewrite
-    via ``SetSaveFlag`` + ``Save3`` and asserts mtime advanced.
+    Skips saving when ``geometry_changed``, Number/Revision/Material Title, and
+    Title are all unchanged so no-op refreshes stay byte-identical; otherwise
+    forces a rewrite via ``SetSaveFlag`` + ``Save3`` and asserts mtime advanced.
     """
     asm = _early_bound(adapter.currentModel if model is None else model, "IModelDoc2")
     identity_changed = _ensure_assembly_identity(adapter, asm_name, asm)
@@ -3263,8 +3263,8 @@ def save_assembly_in_place(
         assert_saved_display_data(sldasm)
         # No-op refresh: geometry and metadata match last save; skip rewrite to keep md5.
         log(
-            f"{sldasm.name}: geometry, Number, Revision and Title unchanged -- .SLDASM left "
-            "intact (no md5 bump)"
+            f"{sldasm.name}: geometry, Number, Revision, Material Title and Title "
+            "unchanged -- .SLDASM left intact (no md5 bump)"
         )
         return False
 

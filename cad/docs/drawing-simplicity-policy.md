@@ -372,7 +372,7 @@ approved declaration carries a comment naming it.
 The owner's **2026-10-20** ruling for **MHA-FR-01 `fr-harmonic-base` RV-02**
 accepts one nonnumeric departure from rule 2: redundant default **2B** in that
 package's generated native hole-table **SIZE cells only**. The package-local
-declaration in [`fr-harmonic-base.yaml`](../config/parts/fr-harmonic-base.yaml)
+declaration in [`fr-harmonic-base.yaml`](../config/exceptions/fr-harmonic-base.yaml)
 is the reviewer-consumed register. Physical model threads remain class 2B,
 and the five separate native tap callouts still omit the duplicate class.
 The generated cell text is not edited: under SOLIDWORKS 2027 SP0 the SIZE

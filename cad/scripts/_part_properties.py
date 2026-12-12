@@ -55,10 +55,15 @@ def part_drawing_unit(part_name: str) -> DrawingUnit:
     return drawing_unit(f"parts/{part_name}", row)
 
 
-# Maximum character budget for the title block's MATERIAL cell (owner ruling
+# Character budgets for the title block's MATERIAL cell (owner ruling
 # 2026-11-20, #1080 option (i): short grade + standard form fitting on one row
-# inside the ~90 mm cell without wrapping; longest existing value is 38 chars).
+# without wrapping across the MATERIAL/ASME divider). The template's MATERIAL
+# note wraps at 56.4-58.2 mm (~155 pt), not the full ruled cell width: measured
+# native widths are 55.7 mm for 39 mixed-case chars (test_layout_audit.py) and
+# 53.15 mm for 29 all-caps chars (fixtures/fr_harmonic_base_r7.json; farm run
+# 20261205T001122258Z-765b643e).
 TITLE_MATERIAL_MAX_CHARS = 38
+TITLE_MATERIAL_UPPER_MAX_CHARS = 30
 
 
 def material_title_for_row(row: Mapping[str, Any]) -> str | None:

@@ -38,6 +38,7 @@ from _drawing_common import (
     DrawingOutputs,
     _drawing_checkpoint,
     assert_asme_b_sheet,
+    bind_title_material,
     finalize_drawing,
     new_project_drawing,
     read_required_properties,
@@ -56,6 +57,7 @@ from _drawing_scan import _zoomed_on
 from _drawing_sheet_region import sheet_drawable_region
 from _drawing_view_display import set_hidden_lines_removed
 from _fastener_catalog import fastener
+from _part_properties import material_title_for_row
 from _supplier_text_shelf import (
     assert_supplier_shelves,
     shelve_supplier_text,
@@ -1573,11 +1575,17 @@ def build_purchased_fastener_drawing(
                 raise RuntimeError(
                     f"{stock.part_name}: registered purchased finish is empty"
                 )
+            material_title = material_title_for_row(registry)
+            if not material_title or not material_title.strip():
+                raise RuntimeError(
+                    f"{stock.part_name}: registered purchased material_title is empty"
+                )
             expected = {
                 "Number": str(registry["number"]),
                 # The PART cell prints the slug (_part_properties.part_properties).
                 "Title": stock.part_name,
                 "Material": str(registry["material"]),
+                "Material Title": material_title,
                 "Stock Name": stock.stock_name,
                 "Supplier": stock.supplier,
                 "Supplier SKUs": ", ".join(stock.skus),
@@ -2020,6 +2028,14 @@ def _build_reference_sheet(
                 ),
             )
         if title_block_setup is not None:
+            # Bind Material Title and rebuild before title_block_setup so hooks
+            # such as fit_purchased_title_block inspect the live Material Title
+            # cell; finalize_drawing accepts the already-bound link idempotently.
+            sheet_name = str(adapter._get_attr_or_call(sheet, "GetName"))
+            bind_title_material(
+                draw, sheet_name=sheet_name, material=properties["Material Title"]
+            )
+            _rebuild(draw, phase="title-block setup")
             final_checks = (*final_checks, title_block_setup(adapter))
         actual = list(iter_views(adapter))
         orientations = tuple(view.GetOrientationName() for view in actual)

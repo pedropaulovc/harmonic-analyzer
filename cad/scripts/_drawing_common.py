@@ -962,7 +962,10 @@ def verify_title_materials(
     for binding in bindings:
         if len(bindings) > 1 and not ddoc.ActivateSheet(binding.sheet_name):
             raise RuntimeError(f"failed to activate sheet {binding.sheet_name!r}")
-        expected = binding.linked_text.replace(_TITLE_MATERIAL_LINK, binding.material)
+        expected = (
+            binding.linked_text.replace(_TITLE_MATERIAL_LINK, binding.material)
+            .replace("\r\n", "\n")
+        )
         actual_link = str(binding.note.PropertyLinkedText)
         actual_text = str(binding.note.GetText()).replace("\r\n", "\n")
         if actual_link == binding.linked_text and actual_text == expected:

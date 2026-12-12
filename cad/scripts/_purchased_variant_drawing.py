@@ -35,6 +35,7 @@ from _drawing_types import DRAWING_TEMPLATES, DrawingSpec
 from _drawing_sheet_region import sheet_drawable_region
 from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_view_display import set_hidden_lines_removed
+from _part_properties import material_title_for_row
 from _purchased_fastener_drawing import (
     _CAPTION_BELOW,
     _CAPTION_TO_CELL,
@@ -381,9 +382,15 @@ def _draw_purchased_variants(
     total = sum(int(quantities[name]) for name in configurations)
     names = (*_PROPERTIES, "Material Specification", "Finish")
     properties = read_required_properties(model, names, required=names)
+    material_title = material_title_for_row(row)
+    if not material_title or not material_title.strip():
+        raise RuntimeError(
+            f"{spec.artifact_stem}: registered purchased material_title is empty"
+        )
     expected = {
         "Number": str(row["number"]),
         "Title": spec.artifact_stem,
+        "Material Title": material_title,
         "Stock Name": str(row["stock_name"]),
         "Supplier": str(row["supplier"]),
         "Supplier SKUs": ", ".join(row["supplier_skus"]),

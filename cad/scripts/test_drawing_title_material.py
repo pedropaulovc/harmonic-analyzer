@@ -220,7 +220,9 @@ class FakeDrawing:
                     ),
                     note.PropertyLinkedText,
                 )
-                note.text = resolved.replace("\n", "\r\n")  # INote reads back CRLF
+                note.text = resolved.replace("\r\n", "\n").replace(
+                    "\n", "\r\n"
+                )  # INote reads back CRLF
         return True
 
 
@@ -296,6 +298,21 @@ def test_finalize_prints_material_title_not_generic_material(finalize_tail) -> N
     _finalize(FakeAdapter(drawing), finalize_tail)
     note = drawing.sheets["Sheet1"].notes[0]
     assert note.PropertyLinkedText == f"MATERIAL\n{_TITLE_LINK}"
+    assert note.GetText() == "MATERIAL\r\nAISI 4140/4142 HT, pre-hardened"
+
+
+def test_verify_title_materials_normalizes_crlf_in_property_linked_text(
+    finalize_tail,
+) -> None:
+    """Multi-line SolidWorks PropertyLinkedText uses CRLF; readback matches
+    after symmetric CRLF normalization."""
+    drawing = FakeDrawing()
+    drawing.add_sheet(
+        "Sheet1", text='MATERIAL\r\n$PRPSHEET:"Material"'
+    ).views.append(FakeView("Drawing View1", PART, "Default"))
+    _finalize(FakeAdapter(drawing), finalize_tail)
+    note = drawing.sheets["Sheet1"].notes[0]
+    assert note.PropertyLinkedText == f"MATERIAL\r\n{_TITLE_LINK}"
     assert note.GetText() == "MATERIAL\r\nAISI 4140/4142 HT, pre-hardened"
 
 
@@ -618,22 +635,38 @@ def _expected_title_materials(drawing) -> list[str]:
     return [str(_part_properties.part_properties(stem).get(_TITLE_PROP, ""))]
 
 
-@pytest.mark.parametrize("drawing", DRAWINGS, ids=lambda drawing: drawing.name)
-def test_every_drawing_resolves_a_short_nonblank_material_title(drawing, no_git) -> None:
-    """Every registered drawing resolves a non-blank Material Title within the
-    38-char title-block cell budget (owner ruling 2026-11-20 option (i))."""
-    expected = _expected_title_materials(drawing)
-    assert expected, f"{drawing.name}: no {_TITLE_PROP} source"
-    limit = _part_properties.TITLE_MATERIAL_MAX_CHARS
-    for value in expected:
-        assert value.strip(), f"{drawing.name}: blank {_TITLE_PROP}: {expected!r}"
-        assert len(value) <= limit, (
-            f"{drawing.name}: {_TITLE_PROP} {value!r} is {len(value)} chars > {limit}"
+def _assert_title_material_budget(value: str, *, context: str) -> None:
+    assert value.strip(), f"{context}: blank {_TITLE_PROP}: {value!r}"
+    limit = (
+        _part_properties.TITLE_MATERIAL_UPPER_MAX_CHARS
+        if value == value.upper()
+        else _part_properties.TITLE_MATERIAL_MAX_CHARS
+    )
+    assert len(value) <= limit, (
+        f"{context}: {_TITLE_PROP} {value!r} is {len(value)} chars > {limit}"
+    )
+
+
+def test_uppercase_material_title_budget_guards_30_chars() -> None:
+    assert _part_properties.TITLE_MATERIAL_UPPER_MAX_CHARS == 30
+    _assert_title_material_budget("LOW-CARBON STEEL, E.G. 1018 CF", context="ok-30")
+    with pytest.raises(AssertionError, match="> 30"):
+        _assert_title_material_budget(
+            "LOW-CARBON STEEL OR GRAY IRON X", context="too-wide-upper"
         )
 
 
+@pytest.mark.parametrize("drawing", DRAWINGS, ids=lambda drawing: drawing.name)
+def test_every_drawing_resolves_a_short_nonblank_material_title(drawing, no_git) -> None:
+    """Every registered drawing resolves a non-blank Material Title within the
+    single-row MATERIAL wrap budget (<= 38 mixed-case, <= 30 all-caps)."""
+    expected = _expected_title_materials(drawing)
+    assert expected, f"{drawing.name}: no {_TITLE_PROP} source"
+    for value in expected:
+        _assert_title_material_budget(value, context=drawing.name)
+
+
 def test_every_registered_part_with_material_spec_fits_title_budget(no_git) -> None:
-    limit = _part_properties.TITLE_MATERIAL_MAX_CHARS
     parts = _config.parts()
     assert len(parts) >= 150
     for stem, row in sorted(parts.items()):
@@ -641,11 +674,7 @@ def test_every_registered_part_with_material_spec_fits_title_budget(no_git) -> N
             continue
         props = _part_properties.part_properties(stem)
         assert props["Material Specification"] == str(row["material_specification"])
-        title = props[_TITLE_PROP]
-        assert title.strip(), f"{stem}: blank {_TITLE_PROP}"
-        assert len(title) <= limit, (
-            f"{stem}: {_TITLE_PROP} {title!r} is {len(title)} chars > {limit}"
-        )
+        _assert_title_material_budget(props[_TITLE_PROP], context=stem)
 
 
 def test_key_parts_preserve_full_spec_and_emit_short_material_title(no_git) -> None:

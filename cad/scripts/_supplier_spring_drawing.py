@@ -48,6 +48,7 @@ from _drawing_sheet_region import sheet_drawable_region
 from _drawing_tolerances import _tolerance_places
 from _drawing_view_display import set_hidden_lines_removed
 from _layout_audit import display_box
+from _part_properties import material_title_for_row
 from _purchased_fastener_drawing import (
     _PROPERTIES,
     _SCALES,
@@ -889,10 +890,16 @@ def build_supplier_spring_drawing(
     else:
         properties = read_required_properties(model, _PROPERTIES, required=_PROPERTIES)
         registry = _config.parts(source.stem)
+        material_title = material_title_for_row(registry)
+        if not material_title or not material_title.strip():
+            raise RuntimeError(
+                f"{source.stem}: registered purchased material_title is empty"
+            )
         expected = {
             "Number": str(registry["number"]),
             "Title": source.stem,
             "Material": str(registry["material"]),
+            "Material Title": material_title,
             "Stock Name": str(registry["stock_name"]),
             "Supplier": str(registry["supplier"]),
             "Supplier SKUs": ", ".join(str(sku) for sku in registry["supplier_skus"]),
