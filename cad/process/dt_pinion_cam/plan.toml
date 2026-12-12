@@ -511,7 +511,7 @@ title = "Deburr, inspect, oil"
 uses = ["reamer"]
 machine = "Bench, surface plate"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "To scale: the cam end-on on the surface plate, thick side down, the 1/4 drill's shank in the bore; the height gauge reads H over the shank: eccentricity = H − O.D./2 − R/2." }
+diagram = { file = "diagrams/inspect.svg", alt = "To scale: the cam end-on on the surface plate, thick side down, the 1/4 drill's shank in the bore; the height gauge reads H over the shank: eccentricity = H − (tagged O.D.)/2 − D/2." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -525,7 +525,7 @@ instruction = "Deburr both bore mouths, the hole's mouth on the O.D. and the rea
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
-instruction = "Length and O.D. were accepted on the lathe. Eccentricity: caliper the 1/4 drill shank (R), lay the cam on the surface plate on its O.D. with the shank in the bore, roll slowly and read the highest point H over the shank with the height gauge: eccentricity = H − O.D./2 − R/2 (shank shake reads up to .0012 low). Set-screw hole: caliper over the #50 drill shank in the hole from face F, less half its Ø; verify the hole is on the thick side and a #2-56 screw runs in by hand to the bore."
+instruction = "Length and O.D. were accepted on the lathe. Eccentricity: caliper the 1/4 drill shank (D), lay the cam on the surface plate on its O.D. with the shank in the bore, roll slowly and read the highest point H over the shank with the height gauge: eccentricity = H − (Op 80 tagged O.D.)/2 − D/2 (shank shake reads up to .0012 low). Set-screw hole: caliper over the #50 drill shank in the hole from face F, less half its Ø; verify the hole is on the thick side and a #2-56 screw runs in by hand to the bore."
 inspection = "Eccentricity {{cad.bore_eccentricity_min_in:.3dot}}–{{cad.bore_eccentricity_max_in:.3dot}}; set-screw station {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}} from face F; #2-56 screw runs in freely."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.bore_eccentricity_band_mm}}" },

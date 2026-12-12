@@ -20,7 +20,7 @@
   <line class="leader" x1="187" y1="76" x2="177" y2="137"/>
   <circle class="leader-dot" cx="177" cy="137" r="2"/>
   <text class="label" x="150" y="290">neck Ø{{process.neck_dia_in:.2dot}} from 6.25 to 7.16 from end A;</text>
-  <text class="label" x="150" y="306">the AR tool at its end</text>
+  <text class="label" x="150" y="306">the AR tool (schematic) at its end</text>
   <line class="leader" x1="147" y1="283" x2="114.8" y2="194.3"/>
   <circle class="leader-dot" cx="114.8" cy="194.3" r="2"/>
   <text class="label" x="560" y="250">MT3 dead centre in end A's seat</text>

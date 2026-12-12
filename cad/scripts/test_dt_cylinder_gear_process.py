@@ -430,3 +430,17 @@ def test_cam_fixture_clamp_friction_and_setup_guards() -> None:
     assert "tool in front" in setup7["operations"][0]["instruction"]
     assert "Spindle forward only" in setup7["operations"][0]["instruction"]
     assert "each gear's own web face" in setup7["operations"][1]["instruction"]
+
+
+def test_running_sum_aim_clamp_stays_inside_thickness_band() -> None:
+    """Issue #4116: Setup 3's running-sum aim is clamped inside the .2990-.3010
+    thickness band so a three-point mean does not sit on the .2990 scrap floor."""
+    lo, hi = (v / IN for v in FEATURES["features"]["cam_face"]["thickness"])
+    nom = FEATURES["features"]["cam_face"]["thickness_nominal"] / IN
+    aim_lo = P["thickness_aim_min_in"]
+    aim_hi = P["thickness_aim_max_in"]
+    assert aim_lo == pytest.approx(nom - 0.0005, abs=1e-6)
+    assert aim_hi == pytest.approx(nom + 0.0005, abs=1e-6)
+    assert lo < aim_lo < nom < aim_hi < hi
+    note = dict(PLAN["notes"][0]["rows"])["Gear numbers"]
+    assert "{{process.thickness_aim_min_in:.4dot}}–{{process.thickness_aim_max_in:.4dot}}" in note

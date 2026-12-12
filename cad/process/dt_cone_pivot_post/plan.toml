@@ -995,7 +995,7 @@ cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A plug short: draw the bar out about .55 more, face it, rough another plug length to Ø{{process.plug_rough_in:.2dot}} and make that plug again as above; the sleeve then from a second bar, as in Op 470. A plug over {{cad.cone_boss_plug_length_max_in:.2dot}}: face its unchamfered end back, the plug in the 3-jaw over a shim wrap, chamfered end in, then calipers again; scribe its number again (one or two lines) and write the new length over its P1 or P2."
+instruction = "A plug short: draw the bar out about .55 more, face it, DRO Z0 on it, rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}}, then finish and part it (Op 380/400 or Op 410 from its finish/420); the sleeve then from a second bar, as in Op 470. A plug over {{cad.cone_boss_plug_length_max_in:.2dot}}: face its unchamfered end back, the plug in the 3-jaw over a shim wrap, chamfered end in, then calipers again; scribe its number again (one or two lines) and write the new length over its P1 or P2."
 
 [[setups]]
 machine_kind = "lathe"

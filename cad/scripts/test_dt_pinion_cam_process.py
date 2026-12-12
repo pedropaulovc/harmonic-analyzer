@@ -236,3 +236,17 @@ def test_setups_2_and_3_model_the_parallel_gaps() -> None:
         for op in setup["operations"]:
             for cut in op.get("milling_cuts", ()):
                 assert cut["stations_mm"] == "{{process.cam_outer_radius_mm}}"
+
+
+def test_eccentricity_formula_names_shank_diameter_d_and_op_80_od() -> None:
+    """Issue #4375: Setup 4 uses D for the 1/4 shank caliper reading (avoiding
+    collision with R.010 edge break) and names the Op 80 tagged O.D."""
+    setup4 = PLAN["setups"][3]
+    inspect_op = setup4["operations"][1]["instruction"]
+    svg = (_process_plans.plan_path(STEM).parent / "diagrams" / "inspect.svg").read_text(encoding="utf-8")
+    for text in (inspect_op, setup4["diagram"]["alt"], svg):
+        assert "R/2" not in text
+        assert "D/2" in text
+        assert "tagged O.D." in text
+    assert "Op 80" in inspect_op
+    assert "Op 80" in svg
