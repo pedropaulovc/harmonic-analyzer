@@ -88,15 +88,35 @@ class _Feature(_Dispatch):
         }
     )
 
-    def __init__(self, name: str, kind: str, visible: int = HIDE, subs=()) -> None:
+    def __init__(
+        self,
+        name: str,
+        kind: str,
+        visible: int = HIDE,
+        subs=(),
+        *,
+        select2_works: bool = True,
+    ) -> None:
         self.Name = name
         self.kind = kind
         self.Visible = visible
         self.subs = list(subs)
         self.next: _Feature | None = None
         self.next_sub: _Feature | None = None
+        self._model: _Model | None = None
+        self.select2_works = select2_works
+        self.select2_calls: list[tuple[bool, int]] = []
         for first, second in zip(self.subs, self.subs[1:], strict=False):
             first.next_sub = second
+
+    def Select2(self, append: bool, mark: int) -> bool:
+        self.select2_calls.append((append, mark))
+        if not self.select2_works or self._model is None:
+            return False
+        if not append:
+            self._model.selected = []
+        self._model.selected.append(self)
+        return True
 
     def GetTypeName2(self) -> str:
         return self.kind
@@ -112,10 +132,15 @@ class _Feature(_Dispatch):
 
 
 class _Extension:
-    def __init__(self, model: _Model) -> None:
+    def __init__(self, model: _Model, *, select_by_id_works: bool = True) -> None:
         self.model = model
+        self.select_by_id_works = select_by_id_works
+        self.select_by_id_calls: list[tuple[str, str]] = []
 
     def SelectByID2(self, name, kind, _x, _y, _z, append, *_rest) -> bool:
+        self.select_by_id_calls.append((name, kind))
+        if not self.select_by_id_works:
+            return False
         feature = self.model.by_name.get(name)
         if feature is None or _SELECT_TYPES.get(feature.kind) != kind:
             return False
@@ -123,6 +148,16 @@ class _Extension:
             self.model.selected = []
         self.model.selected.append(feature)
         return True
+
+
+class _SketchManager:
+    def __init__(self, active_sketch: object | None = None) -> None:
+        self.ActiveSketch = active_sketch
+        self.insert_sketch_calls: list[bool] = []
+
+    def InsertSketch(self, update_edit_rebuild: bool) -> None:
+        self.insert_sketch_calls.append(update_edit_rebuild)
+        self.ActiveSketch = None
 
 
 _SELECT_TYPES = {
@@ -163,7 +198,13 @@ class _FeatureManager(_Dispatch):
 class _Model(_Dispatch):
     members = frozenset({"FeatureManager", "FirstFeature"})
 
-    def __init__(self, *features: _Feature, blank_works: bool = True) -> None:
+    def __init__(
+        self,
+        *features: _Feature,
+        blank_works: bool = True,
+        active_sketch: object | None = None,
+        select_by_id_works: bool = True,
+    ) -> None:
         self.features = list(features)
         for first, second in zip(self.features, self.features[1:], strict=False):
             first.next = second
@@ -171,12 +212,14 @@ class _Model(_Dispatch):
         stack = list(self.features)
         while stack:
             feature = stack.pop()
+            feature._model = self
             self.by_name[feature.Name] = feature
             stack.extend(feature.subs)
         self.selected: list[_Feature] = []
         self.blank_works = blank_works
-        self.Extension = _Extension(self)
+        self.Extension = _Extension(self, select_by_id_works=select_by_id_works)
         self.FeatureManager = _FeatureManager(self)
+        self.SketchManager = _SketchManager(active_sketch=active_sketch)
 
     def FirstFeature(self):
         return self.features[0] if self.features else None
@@ -187,6 +230,8 @@ class _Model(_Dispatch):
     def _blank(self, sketches: bool) -> None:
         if not self.blank_works:
             return
+        if sketches and self.SketchManager.ActiveSketch is not None:
+            return  # SolidWorks ignores BlankSketch while a sketch is open
         for feature in self.selected:
             if (feature.kind in _SKETCHES) == sketches:
                 feature.Visible = HIDE
@@ -368,13 +413,59 @@ def test_blank_sketch_feature_hides_and_proves_it() -> None:
     model = _Model(_Feature("Hole", "HoleWzd", SHOWN, subs=[sketch]))
     _visibility.blank_sketch_feature(model, sketch, "hole")
     assert sketch.Visible == HIDE
+    assert sketch.select2_calls == [(False, 0)]
+    assert model.Extension.select_by_id_calls == []
     _visibility.blank_sketch_feature(model, sketch, "hole")  # already hidden: no-op
+    assert sketch.select2_calls == [(False, 0)]
+
+
+def test_blank_sketch_feature_closes_stale_active_sketch_before_blanking() -> None:
+    """#1444: BlankSketch is ignored while a sketch edit session is still open;
+    blank_sketch_feature closes ActiveSketch via InsertSketch(True) first."""
+    sketch = _Feature("Sketch2", "ProfileFeature", SHOWN)
+    model = _Model(
+        _Feature("Hole", "HoleWzd", SHOWN, subs=[sketch]),
+        active_sketch=object(),
+    )
+    _visibility.blank_sketch_feature(model, sketch, "hole")
+    assert model.SketchManager.insert_sketch_calls == [True]
+    assert model.SketchManager.ActiveSketch is None
+    assert sketch.Visible == HIDE
+
+
+def test_blank_sketch_feature_falls_back_to_select_by_id2_when_select2_returns_false() -> (
+    None
+):
+    """#1444: if IFeature.Select2 returns False, fall back to SelectByID2;
+    fail loud only when both return False."""
+    sketch = _Feature("3DSketch1", "3DProfileFeature", SHOWN, select2_works=False)
+    model = _Model(_Feature("Hole", "HoleWzd", SHOWN, subs=[sketch]))
+    _visibility.blank_sketch_feature(model, sketch, "hole")
+    assert sketch.select2_calls == [(False, 0)]
+    assert model.Extension.select_by_id_calls == [("3DSketch1", "SKETCH")]
+    assert sketch.Visible == HIDE
+
+    unselectable = _Feature("3DSketch2", "3DProfileFeature", SHOWN, select2_works=False)
+    model_fail = _Model(
+        _Feature("Hole", "HoleWzd", SHOWN, subs=[unselectable]),
+        select_by_id_works=False,
+    )
+    with pytest.raises(
+        RuntimeError, match="Select2 and SelectByID2 both returned False"
+    ):
+        _visibility.blank_sketch_feature(model_fail, unselectable, "hole")
 
 
 def test_blank_sketch_feature_fails_when_the_blank_does_not_take() -> None:
     sketch = _Feature("3DSketch1", "3DProfileFeature", SHOWN)
     model = _Model(_Feature("Hole", "HoleWzd", SHOWN, subs=[sketch]), blank_works=False)
-    with pytest.raises(RuntimeError, match="still visible"):
+    with pytest.raises(
+        RuntimeError,
+        match=(
+            r"still visible \(state=2, expected=1, selected_via=Select2, "
+            r"closed_stale_sketch=False, active_sketch_after=False\)"
+        ),
+    ):
         _visibility.blank_sketch_feature(model, sketch, "hole")
 
 

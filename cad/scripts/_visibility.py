@@ -199,22 +199,70 @@ def _record_scan(
 
 @_telemetry.traced("appearance.blank_sketch_feature", label_param="label")
 def blank_sketch_feature(model: Any, feature: Any, label: str) -> None:
-    """Hide one 2D or 3D sketch feature and prove it by re-reading Visible."""
+    """Hide one 2D or 3D sketch feature and prove it by re-reading Visible.
+
+    Closes any stale active sketch edit session first (``BlankSketch`` is a
+    no-op while a sketch is open for editing), selects the exact ``IFeature``
+    via ``Select2(False, 0)`` (falling back to ``SelectByID2`` only if
+    ``Select2`` returns ``False``), calls ``BlankSketch()``, and verifies
+    ``Visible == _HIDDEN`` (#1444).
+    """
+    from _com import _early_bound
     from solidworks_mcp.adapters.pywin32_adapter import null_callout
 
+    model = _early_bound(model, "IModelDoc2")
+    feature = _early_bound(feature, "IFeature")
     if int(feature.Visible) != _SHOWN:
         return
     name = str(feature.Name)
+    sketch_manager = getattr(model, "SketchManager", None)
+    active_sketch_closed = False
+    if sketch_manager is not None:
+        sketch_manager = _early_bound(sketch_manager, "ISketchManager")
+        if sketch_manager.ActiveSketch is not None:
+            sketch_manager.InsertSketch(True)
+            active_sketch_closed = True
+            _telemetry.event(
+                "visibility.closed_stale_sketch",
+                label=label,
+                sketch=name,
+            )
+            if int(feature.Visible) == _HIDDEN:
+                return
     model.ClearSelection2(True)
-    if not model.Extension.SelectByID2(
-        name, "SKETCH", 0, 0, 0, False, 0, null_callout(), 0
-    ):
-        raise RuntimeError(f"{label}: cannot select sketch {name!r} to hide it")
+    select2 = getattr(feature, "Select2", None)
+    select_method = "Select2"
+    selected = bool(select2(False, 0)) if callable(select2) else False
+    if not selected:
+        select_method = "SelectByID2"
+        selected = bool(
+            model.Extension.SelectByID2(
+                name, "SKETCH", 0, 0, 0, False, 0, null_callout(), 0
+            )
+        )
+    if not selected:
+        raise RuntimeError(
+            f"{label}: cannot select sketch {name!r} to hide it "
+            "(Select2 and SelectByID2 both returned False)"
+        )
     model.BlankSketch()
     model.ClearSelection2(True)
     state = int(feature.Visible)
     if state != _HIDDEN:
-        raise RuntimeError(f"{label}: sketch {name!r} still visible (state {state})")
+        still_active = (
+            sketch_manager is not None and sketch_manager.ActiveSketch is not None
+        )
+        feature_type = (
+            str(feature.GetTypeName2())
+            if callable(getattr(feature, "GetTypeName2", None))
+            else "unknown"
+        )
+        raise RuntimeError(
+            f"{label}: sketch {name!r} ({feature_type}) still visible "
+            f"(state={state}, expected={_HIDDEN}, selected_via={select_method}, "
+            f"closed_stale_sketch={active_sketch_closed}, "
+            f"active_sketch_after={still_active})"
+        )
 
 
 @_telemetry.traced("appearance.assert_reference_geometry_hidden", label_param="label")
