@@ -229,21 +229,13 @@ def test_bond_holds_the_screw_removal_torque() -> None:
 
 
 def test_registry_reads_stay_scoped() -> None:
-    # The joint and the vendor spec read no registry row, so the channel
-    # seats importing the joint through settled_spring_seats never re-key on
-    # a part's row; the end plug spec reads its own row only, and the tube's
-    # spec reads no tap or screw row.
-    for module in (joint, screw):
+    # The joint, vendor spec, and end-plug spec read no registry row at import
+    # time (#2701), so importers of geometry constants never re-key on a part's
+    # row; the tube's spec reads no tap, screw, or end-plug row.
+    for module in (joint, screw, plug_spec):
         tokens = config_files_of(Path(module.__file__))
         assert "**" not in tokens
         assert not {token for token in tokens if token.startswith("parts/")}
-    tokens = config_files_of(Path(plug_spec.__file__))
-    assert "**" not in tokens
-    # Its own row (and the registry's shared defaults, merged into every row).
-    assert {token for token in tokens if token.startswith("parts/")} == {
-        "parts/_defaults.yaml",
-        "parts/sm-gooseneck-end-plug.yaml",
-    }
     tokens = config_files_of(Path(gooseneck_spec.__file__))
     assert "parts/sm-vn-gooseneck-shoulder-screw.yaml" not in tokens
     assert "parts/sm-gooseneck-end-plug.yaml" not in tokens
