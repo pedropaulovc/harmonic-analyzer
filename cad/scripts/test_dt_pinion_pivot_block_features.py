@@ -54,8 +54,8 @@ def test_the_note_prints_from_the_notes_module_the_export_reads() -> None:
         f"1. .728 AND .085 SET {_config.parts('dt-pinion-cam')['number']} TO "
         f"{_config.parts('dt-pinion-cam-pin')['number']} CLEARANCE.\n"
         f"2. MATCHED PAIR, 2X {_config.parts('dt-pinion-pivot-block')['number']}: "
-        "DRILL Ø.257 AND REAM Ø.251\n"
-        "   TOGETHER; KEEP AS A PAIR."
+        "MAKE BOTH BORES TOGETHER\n"
+        "   PER THEIR CALLOUTS; KEEP AS A PAIR."
     )
     assert drawing.DIMENSION_CALLOUTS["PivotBoreDia"].endswith(
         f"SEE NOTE {notes.PAIR_NOTE_NUMBER}"
@@ -138,7 +138,7 @@ def test_block_feature_bands_are_the_printed_ones() -> None:
     pivot, lift = features["pivot_bore"], features["lift_bore"]
     assert pivot["dia"] == pytest.approx([_in(0.2510), _in(0.2515)])
     assert pivot["process"] == "ream" and pivot["mate"] == "MHA-DT-19"
-    assert pivot["callout"] == "REAM THRU\nMHA-DT-19 ENTERS,\nTURNS BY HAND\nSEE NOTE 2"
+    assert pivot["callout"] == "REAM THRU\nMHA-DT-19 ENTERS, TURNS BY HAND\nSEE NOTE 2"
     assert lift["dia"] == pytest.approx([_in(0.257), _in(0.261)])
     assert lift["process"] == "drill" and lift["drill"] == "F"
     assert lift["callout"].startswith("F DRILL THRU\nMHA-DT-17 TURNS FREELY")

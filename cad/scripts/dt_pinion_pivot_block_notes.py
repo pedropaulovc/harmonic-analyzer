@@ -29,8 +29,8 @@ LIFT_BORE_NOTE = f"{LIFT_BORE_NOTE_NUMBER}. {LIFT_BORE_NOTE_TEXT}"
 # running one program on both blocks in dt_pinion_pivot_block/plan.toml).
 PAIR_NOTE_NUMBER = 2
 PAIR_NOTE_TEXT = (
-    f"MATCHED PAIR, 2X {BLOCK_NUMBER}: DRILL Ø.257 AND REAM Ø.251\n"
-    "   TOGETHER; KEEP AS A PAIR."
+    f"MATCHED PAIR, 2X {BLOCK_NUMBER}: MAKE BOTH BORES TOGETHER\n"
+    "   PER THEIR CALLOUTS; KEEP AS A PAIR."
 )
 PAIR_NOTE = f"{PAIR_NOTE_NUMBER}. {PAIR_NOTE_TEXT}"
 # The sheet's two numbered notes.

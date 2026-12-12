@@ -1798,10 +1798,10 @@ CONE_CRANK_STEPS = _note_text(
         "6A. AT ONCE, SLIDE IT TO THE SHOULDER BY HAND, SQUARE: FACES FLUSH.",
         "6B. LET THE BOND CURE AS THE SHEET 1 NOTE SAYS BEFORE 6C.",
         "6C. DRILL THE MHA-DT-31/MHA-DT-06 SEAM PIN HOLE PER MHA-DT-31.",
-        # FoDtVn1 (#2270): which end goes out moved here from the pin's sheet;
-        # the faced cut end stays flush, the supplier's chamfer leads in
+        # FoDtVn1 (#2270, #2380): which end goes out moved here from the pin's
+        # sheet; the ground end stays flush, the factory chamfered end leads in
         # (dt_vn_crank_hub_pin_spec).
-        "6D. BOND MHA-DT-VN-59 INTO IT FLUSH AS 6, FACED END OUT.",
+        "6D. BOND MHA-DT-VN-59 INTO IT FLUSH AS 6, GROUND END OUT.",
         "6E. LET IT CURE AS 6B BEFORE 6F.",
         # Rule 23: the two bonds' bench acceptance, the sheet 1 note's.
         "6F. CHECK MHA-DT-31 AND MHA-DT-VN-59 DO NOT TURN OR SLIDE BY HAND.",

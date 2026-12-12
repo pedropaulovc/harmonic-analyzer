@@ -133,8 +133,7 @@ def test_each_bore_callout_names_its_mate_and_acceptance() -> None:
     rod = str(_config.parts("dt-pinion-lift-rod")["number"])
     assert callouts["PivotBoreDia"].splitlines() == [
         "REAM THRU",
-        f"{shaft} ENTERS,",
-        "TURNS BY HAND",
+        f"{shaft} ENTERS, TURNS BY HAND",
         f"SEE NOTE {drawing.PAIR_NOTE_NUMBER}",
     ]
     assert callouts["LiftBoreDia"].splitlines()[:2] == [

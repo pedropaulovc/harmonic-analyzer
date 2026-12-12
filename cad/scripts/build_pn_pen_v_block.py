@@ -38,7 +38,7 @@ Features, in tree order:
   construction chords in the section plane owning printed depth stations and
   relief height (``pn_pen_v_block_spec``).
 * ``TapWallReference`` (Front plane, hidden): set-screw tap wall to step face
-  (RV-01), native .064-.104 limits printed on the front view.
+  (RV-01), native .064 MIN single limit printed on the front view.
 
 Run (SolidWorks already open)::
 

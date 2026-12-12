@@ -156,10 +156,10 @@ FRONT_KEEP = {
         _front_x(-BLOCK_WEST) - 0.0205,
         _front_y(0.0) - 0.008,
     ),
-    # Up-right of the bore so the leader climbs at ~65 deg clear of the 0/90
-    # witnesses and the ~30 deg Ra sector, with the 4-line callout above Ra and
-    # right of the top view.
-    "PivotBoreDia": (0.224, 0.205),
+    # Up-right of the bore so the leader climbs clear of the 0/90 witnesses and
+    # the ~37 deg Ra sector, with the 4-row callout above Ra, right of the top
+    # view (x_max ~0.200), and clear of the isometric view.
+    "PivotBoreDia": (0.244, 0.205),
     # Up-left of the lift bore, keeping the ~58 mm widest row inside the left
     # border (x ~0.0124) and left of the .728 extension line (x ~0.1025).
     "LiftBoreDia": (0.055, 0.182),
@@ -178,8 +178,7 @@ DIMENSION_CALLOUTS = {
     "PivotBoreDia": "\n".join(
         (
             "REAM THRU",
-            f"{PIVOT_SHAFT_MATE[0]} ENTERS,",
-            "TURNS BY HAND",
+            f"{PIVOT_SHAFT_MATE[0]} ENTERS, TURNS BY HAND",
             f"SEE NOTE {PAIR_NOTE_NUMBER}",
         )
     ),

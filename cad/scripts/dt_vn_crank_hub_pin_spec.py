@@ -55,5 +55,5 @@ PIN_DIA_CALLOUT = "\n".join(
 # the geometric requirement to preserve one factory chamfered end.
 DRAWING_NOTES = (
     f"MADE FROM McMASTER-CARR {SKU} DOWEL PIN; DIAMETER AS SUPPLIED.\n"
-    "KEEP ONE FACTORY END."
+    "KEEP FACTORY CHAMFERED END."
 )
