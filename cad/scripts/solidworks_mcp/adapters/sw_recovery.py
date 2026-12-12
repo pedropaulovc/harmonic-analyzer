@@ -275,6 +275,42 @@ def is_connector_loaded() -> bool:
     return connected == _CONNECTED_OK and is_conn == 1
 
 
+def is_com_attachable() -> bool:
+    """Return ``True`` when ``GetActiveObject('SldWorks.Application')`` binds.
+
+    Probes the Running Object Table (ROT) directly so recovery does not declare
+    a seat ready when the connector registry flag has flipped to ``CONNECTED``
+    before ``sldworks.exe`` finishes registering its COM server (#443).
+    Initializes and balances a thread-local STA COM apartment when needed, and
+    releases the COM proxy before ``CoUninitialize``. Returns ``False`` off
+    Windows or when ``pywin32`` is unavailable.
+    """
+    if os.name != "nt":
+        return False
+    try:
+        import pythoncom
+        import win32com.client
+    except ImportError:
+        return False
+    initialized = False
+    obj = None
+    try:
+        try:
+            pythoncom.CoInitialize()
+            initialized = True
+        except Exception:  # noqa: BLE001 - e.g. RPC_E_CHANGED_MODE when already MTA
+            initialized = False
+        obj = win32com.client.GetActiveObject("SldWorks.Application")
+        return obj is not None
+    except Exception:  # noqa: BLE001 - not yet registered / unavailable
+        return False
+    finally:
+        obj = None
+        if initialized:
+            with contextlib.suppress(Exception):
+                pythoncom.CoUninitialize()
+
+
 def reset_connector_status() -> None:
     """Clear the persistent connector-load flags so the next connect is detectable.
 
@@ -997,6 +1033,8 @@ def wait_until_connected(
     )
     cancel_attempts: dict[int, int] = {}
     unknown_polls: dict[int, int] = {}
+    connector_loaded_at: float | None = None
+    logged_waiting_com = False
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         fresh_crash = crash_report_pids() - baseline
@@ -1066,10 +1104,31 @@ def wait_until_connected(
 
         unknown_polls.clear()
         if is_connector_loaded():
-            logger.info("Connector loaded (CONNECTED_LOAD_STATUS=2)")
-            return True
+            if connector_loaded_at is None:
+                connector_loaded_at = time.monotonic()
+            if is_com_attachable():
+                attach_lag = max(0.0, time.monotonic() - connector_loaded_at)
+                logger.info(
+                    "Connector loaded (CONNECTED_LOAD_STATUS=2) and COM-attachable "
+                    "(attach lag {:.2f}s)",
+                    attach_lag,
+                )
+                return True
+            if not logged_waiting_com:
+                logger.info(
+                    "Connector loaded (CONNECTED_LOAD_STATUS=2) but "
+                    "SldWorks.Application not yet COM-attachable; continuing to poll"
+                )
+                logged_waiting_com = True
         time.sleep(2.0)
-    logger.error("Connector not loaded within {}s", timeout)
+    if connector_loaded_at is not None:
+        logger.error(
+            "Connector loaded but SldWorks.Application did not become "
+            "COM-attachable within {}s",
+            timeout,
+        )
+    else:
+        logger.error("Connector not loaded within {}s", timeout)
     return False
 
 
@@ -1079,7 +1138,7 @@ def wait_until_connected(
 
 
 def detect_state() -> SolidWorksState:
-    """Resolve the current SolidWorks lifecycle state from processes + registry."""
+    """Resolve the current SolidWorks lifecycle state from processes, registry, and COM."""
     if not _running_images((SW_MAIN_PROCESS,)):
         return SolidWorksState.NOT_RUNNING
     dialogs = find_startup_dialogs()
@@ -1088,7 +1147,11 @@ def detect_state() -> SolidWorksState:
     if dialogs:
         return SolidWorksState.MODAL_BLOCKED
     if is_connector_loaded():
-        return SolidWorksState.CONNECTED
+        return (
+            SolidWorksState.CONNECTED
+            if is_com_attachable()
+            else SolidWorksState.STARTING
+        )
     # Running, not wedged, connector not (yet) loaded.
     s = read_last_run_status()
     if str(s.get("CONNECTED_LOAD_STATUS", "")) in ("", "0", "1"):
@@ -1165,6 +1228,7 @@ def _main(argv: list[str] | None = None) -> int:
         print("state:", detect_state().value)
         print("dotnet_splash_wedge:", is_dotnet_splash_wedged())
         print("connector_loaded:", is_connector_loaded())
+        print("com_attachable:", is_com_attachable())
         print(
             "last_run:",
             {

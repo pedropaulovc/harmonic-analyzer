@@ -50,11 +50,12 @@ from _part_configuration_exports import (  # noqa: E402
     step_export_preferences,
     validate_member_exports,
 )
-from _session import _resident_output_documents, discard_open_documents, run_build  # noqa: E402
+from _session import run_build  # noqa: E402
 from _stock_recipe import StockRecipeDeclaration  # noqa: E402
 from _buildgraph import ASSEMBLY_ORDER, part_stems  # noqa: E402
 from _export_feature_faces import label_all_faces, write_inventory  # noqa: E402
 
+import _seat_session  # noqa: E402
 import _telemetry  # noqa: E402
 
 OUT_GLTF = CAD_ROOT / "out" / "gltf"
@@ -1813,8 +1814,8 @@ def main() -> int:
                 glb = OUT_GLTF / f"{dashed}.glb"
                 _save_as(doc, glb)
                 log(f"saved {glb.name} ({glb.stat().st_size / 1e6:.1f} MB)")
-                discard_open_documents(adapter)
-                if left := _resident_output_documents(adapter):
+                _seat_session.discard_open_documents(adapter)
+                if left := _seat_session._resident_output_documents(adapter):
                     raise RuntimeError(f"{dashed}: {left} stayed open after the GLB swap")
                 done[stem] = "exported"
 

@@ -132,7 +132,7 @@ def _wire_motion_seat(
     def _discard(a: _FakePenAdapter) -> None:
         a.discarded = True
 
-    monkeypatch.setattr(verify, "discard_open_documents", _discard)
+    monkeypatch.setattr(verify._seat_session, "discard_open_documents", _discard)
     return checked_extremes
 
 

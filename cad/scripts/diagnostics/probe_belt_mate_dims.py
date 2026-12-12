@@ -32,7 +32,7 @@ from _check import check  # noqa: E402
 from _paths import OUT_SLDASM  # noqa: E402
 from _session import run_build  # noqa: E402
 from _telemetry import info, warn  # noqa: E402
-from _session import discard_open_documents as _discard_open_documents  # noqa: E402
+import _seat_session  # noqa: E402
 
 
 def _dump(adapter: Any) -> None:
@@ -99,7 +99,7 @@ def build(adapter: Any) -> dict[str, str]:
         adapter._handle_com_operation("belt_mate_dump", lambda: _dump(adapter))
         return {}
     finally:
-        _discard_open_documents(adapter)
+        _seat_session.discard_open_documents(adapter)
 
 
 if __name__ == "__main__":

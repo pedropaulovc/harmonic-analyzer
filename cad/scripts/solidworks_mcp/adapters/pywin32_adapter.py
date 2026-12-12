@@ -5,6 +5,7 @@ SolidWorks automation capabilities on Windows platforms.
 """
 
 import contextlib
+import math
 import os
 import platform
 import time
@@ -124,6 +125,34 @@ def _parse_vb_module_name(macro_path: str) -> str:
     if stem and not stem.startswith(".") and stem.strip("."):
         return stem
     return "SolidWorksMacro"
+
+
+# Default and env-var names for the COM attach polling window (#443).
+_DEFAULT_ATTACH_TIMEOUT_S = 60
+_ATTACH_TIMEOUT_ENV_VARS: tuple[str, ...] = (
+    "HARMONIC_SW_ATTACH_TIMEOUT_S",
+    "SOLIDWORKS_ATTACH_TIMEOUT_S",
+)
+
+
+def _parse_attach_timeout_attempts(raw: Any, *, source: str) -> int | None:
+    """Parse a positive finite attach timeout (seconds) as 1-second poll attempts."""
+    if isinstance(raw, bool):
+        logger.warning("Ignoring boolean attach timeout from {}: {!r}", source, raw)
+        return None
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        logger.warning("Ignoring invalid attach timeout from {}: {!r}", source, raw)
+        return None
+    if not math.isfinite(value) or value <= 0:
+        logger.warning(
+            "Ignoring non-positive/non-finite attach timeout from {}: {!r}",
+            source,
+            raw,
+        )
+        return None
+    return max(1, math.ceil(value))
 
 
 class _ComSessionCoordinator:
@@ -262,6 +291,29 @@ class _ComSessionCoordinator:
             raise SolidWorksMCPError(str(last_error))
         raise SolidWorksMCPError("SolidWorks COM application instance is None")
 
+    def _attach_timeout_attempts(self) -> int:
+        """Resolve the COM attach window (1-second poll attempts) from config or env.
+
+        Precedence: ``adapter.config['attach_timeout_s']`` ->
+        ``HARMONIC_SW_ATTACH_TIMEOUT_S`` -> ``SOLIDWORKS_ATTACH_TIMEOUT_S`` ->
+        :data:`_DEFAULT_ATTACH_TIMEOUT_S` (60s).
+        """
+        config = getattr(self._adapter, "config", None) or {}
+        if "attach_timeout_s" in config and config["attach_timeout_s"] is not None:
+            parsed = _parse_attach_timeout_attempts(
+                config["attach_timeout_s"], source="config['attach_timeout_s']"
+            )
+            if parsed is not None:
+                return parsed
+        for env_name in _ATTACH_TIMEOUT_ENV_VARS:
+            raw = os.environ.get(env_name)
+            if raw is None or not raw.strip():
+                continue
+            parsed = _parse_attach_timeout_attempts(raw.strip(), source=env_name)
+            if parsed is not None:
+                return parsed
+        return _DEFAULT_ATTACH_TIMEOUT_S
+
     def _launch_via_platform_and_attach(self, shortcut: Any) -> Any:
         """Launch the Makers edition via its Platform shortcut, then attach.
 
@@ -277,13 +329,14 @@ class _ComSessionCoordinator:
                 instance becomes attachable within the timeout.
         """
         sw_install.launch_via_platform_shortcut(shortcut)
-        app = self._poll_for_running_application()
+        attempts = self._attach_timeout_attempts()
+        app = self._poll_for_running_application(attempts=attempts)
         if app is not None:
             return app
 
         raise SolidWorksMCPError(
             "Launched SolidWorks via the 3DEXPERIENCE Platform shortcut "
-            f"({shortcut}) but no COM instance became available within 60s. "
+            f"({shortcut}) but no COM instance became available within {attempts}s. "
             "Confirm the 3DEXPERIENCE session is signed in and dismiss any "
             "startup dialogs, then retry."
         )
@@ -301,31 +354,38 @@ class _ComSessionCoordinator:
             SolidWorksMCPError: When the running process never becomes
                 COM-attachable within the timeout.
         """
-        app = self._poll_for_running_application()
+        attempts = self._attach_timeout_attempts()
+        app = self._poll_for_running_application(attempts=attempts)
         if app is not None:
             return app
 
         raise SolidWorksMCPError(
             "A SolidWorks process is running but did not become COM-attachable "
-            "within 60s. Dismiss any startup dialogs (e.g. the journal-file "
+            f"within {attempts}s. Dismiss any startup dialogs (e.g. the journal-file "
             "warning or a 3DEXPERIENCE login prompt); if it persists, restart "
             "SolidWorks via the 3DEXPERIENCE Platform."
         )
 
-    def _poll_for_running_application(self, attempts: int = 60) -> Any | None:
+    def _poll_for_running_application(self, attempts: int | None = None) -> Any | None:
         """Poll ``GetActiveObject`` until a running instance attaches.
 
-        The Platform splash can take ~30 s to hand off a licensed session, so the
-        default window is 60 seconds at a 1-second cadence.
+        Defaults to :meth:`_attach_timeout_attempts` (60 seconds at a 1-second
+        cadence unless configured via ``config['attach_timeout_s']`` or
+        ``HARMONIC_SW_ATTACH_TIMEOUT_S`` / ``SOLIDWORKS_ATTACH_TIMEOUT_S``).
 
         Args:
-            attempts: Number of 1-second poll cycles before giving up.
+            attempts: Optional explicit number of 1-second poll cycles before
+                giving up. When ``None``, resolves via
+                :meth:`_attach_timeout_attempts`.
 
         Returns:
             Any | None: The attached COM object, or ``None`` on timeout. Sets
             ``adapter.swApp`` on success.
         """
-        for _ in range(attempts):
+        total_attempts = (
+            self._attach_timeout_attempts() if attempts is None else int(attempts)
+        )
+        for _ in range(total_attempts):
             time.sleep(1.0)
             app = self._attach_to_running_application()
             if app is not None:

@@ -851,12 +851,14 @@ def references_of(asm_stem: str) -> list[str]:
     return [stem for stem in candidates if stem in found]
 
 
-# Observation-only modules no recipe folds in: an edit to one re-keys nothing.
-# Each is imported by tracked code (``_session`` imports ``_seat_forensics``) but
-# can never change a saved artefact, which ``check:inert`` (test_recipe_inert.py)
-# enforces (pinned call sites, no COM mutator before a save) and derives its
-# scope from this constant. See AGENTS.md, "Recipe-inert modules".
-RECIPE_INERT_MODULES = frozenset({"_seat_forensics.py"})
+# Observation-only and seat-teardown modules no recipe folds in: an edit to one
+# re-keys nothing. Each is imported by tracked code (``_session`` imports
+# ``_seat_forensics`` and ``_seat_session``) but can never change a saved
+# artefact, which ``check:inert`` (test_recipe_inert.py) and ``check:partiso``
+# (test_part_isolation.py) enforce (pinned call sites, no COM mutator before a
+# save, never reachable from a part recipe) and derive their scope from this
+# constant. See AGENTS.md, "Recipe-inert modules".
+RECIPE_INERT_MODULES = frozenset({"_seat_forensics.py", "_seat_session.py"})
 
 # Shared import-closure exclusions for recipes and other cache-keyed leaves.
 # Keep the stricter check:inert proof scope in RECIPE_INERT_MODULES above.
