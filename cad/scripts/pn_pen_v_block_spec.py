@@ -30,8 +30,11 @@ brief (``balance_options.png`` panel C):
 Drawing contract: the pivot bore is a sketched drilled cut (diameter under the
 title block's DRILLED HOLES row); the set-screw tap is a Hole Wizard feature
 printing as a native hole callout with marked station dimensions. The bore
-top-edge chamfer prints as a native single MIN limit clearing the rod
-shoulder-root fillet while preserving the rod seat flats (guarded below).
+top-edge chamfer prints as an explicit native two-limit band (.012-.016,
+owner ruling A3, 2026-12-11, #3252) clearing the rod shoulder-root fillet
+while preserving the rod seat flats (guarded below); the set-screw tap wall
+prints as a native rule-20 single MIN limit (.064 MIN, RV-01) and exports as
+a scalar minimum with no unprinted upper limit.
 No GD&T (drawing-simplicity-policy.md rule 5) and no roughness symbols: the
 pivot is clamped stationary (rule 6). Material and finish (bright brass) sit in
 the title block, so the sheet carries no general note.
@@ -178,12 +181,18 @@ PIVOT_BORE_BAND = (drilled_oversize_mm(unit=UNIT), 0.0)  # (upper, lower): +.004
 # Just past the step (guard below); the CG solve sets the length.
 PIVOT_BORE_X = 12.446  # .49
 # 45 deg chamfer on bore top edge where the rod's square shoulder seats: clears
-# pn_pen_rod_spec.SHOULDER_FILLET_R MAX. Printed as a native single MIN limit.
+# pn_pen_rod_spec.SHOULDER_FILLET_R MAX and stays inside the rod shoulder's
+# seat flats. Printed as explicit native limits .012-.016 (owner ruling A3,
+# 2026-12-11, #3252; necessity N-01 in cad/config/necessity/pn-pen-v-block.yaml).
 PIVOT_BORE_TOP_CHAMFER = 0.3048  # .012
-# (upper, lower): nominal is the MIN limit (lower 0); upper is the unprinted
+# (upper, lower): nominal is the lower limit (lower 0); upper is the functional
 # cap that still leaves the rod's seat flats (guarded below).
-PIVOT_CHAMFER_BAND = (0.1016, 0.0)  # +.004
-PIVOT_CHAMFER_TOL_TYPE = 5  # swTolType_e.swTolMIN: prints ".012 MIN"
+PIVOT_CHAMFER_BAND = (0.1016, 0.0)  # +.004 -> .012-.016
+PIVOT_CHAMFER_LIMITS = (
+    PIVOT_BORE_TOP_CHAMFER,
+    round(PIVOT_BORE_TOP_CHAMFER + PIVOT_CHAMFER_BAND[0], 6),
+)
+PIVOT_CHAMFER_TOL_TYPE = 3  # swTolType_e.swTolLIMIT: prints ".016 / .012"
 PIVOT_CHAMFER_PLACES = 3
 
 # Neck top-edge breaks (owner seat ruling 2026-11-23, withdrawing the stirrup
@@ -507,9 +516,11 @@ TAP_WALL_MIN_MM = round(
 )
 if not math.isclose(TAP_STEP_WALL_PRINTED_MIN, TAP_WALL_MIN_MM, abs_tol=0.001):
     raise AssertionError("the stated tap wall is not the printed worst case")
-TAP_WALL_MIN_TOL_TYPE = 5  # swTolType_e.swTolMIN
+TAP_WALL_MIN_TOL_TYPE = 5  # swTolType_e.swTolMIN: rule 20 / RV-01 stated shortfall
 # The upper deviation reaches the wall's printed maximum (station long, step
-# short).
+# short) so SolidWorks's swTolMIN tolerance metadata spans the printed stack;
+# the sheet prints ".064 MIN" and the feature export emits only the scalar
+# minimum TAP_WALL_MIN_MM (#3252).
 _TAP_STEP_WALL_PRINTED_MAX = (
     (PIVOT_BORE_X + _dev("SetScrewX")[1])
     - (RELIEF_X0 + _dev("ReliefX0")[0])

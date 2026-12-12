@@ -78,16 +78,12 @@ LOCAL_BAND_SOURCES: dict[tuple[str, str], tuple[str, str]] = {
         "((COLLAR_STATION_TOL, -COLLAR_STATION_TOL),)",
         "each",
     ),
-    # _single_limits passes each single-limit band (MIN chamfer, MAX rounds).
-    ("build_pn_pen_v_block", "limit_band"): (
-        "tuple(limit[3] for limit in _SINGLE_LIMITS)",
-        "each",
-    ),
     # set_single_limit converts each caller's single-limit band.
     ("_single_limit_tolerance", "band"): (
         "(__import__('pn_pen_hanger_spec').SLOT_CORNER_R_BAND,"
         " __import__('dt_pinion_cam_spec').THIN_WALL_MIN_BAND,"
         " __import__('pn_pen_rod_spec').TAP_WALL_MIN_BAND,"
+        " __import__('pn_pen_v_block_spec').TAP_WALL_MIN_BAND,"
         " __import__('dt_crank_handle_pivot_screw_spec').TIP_CHAMFER_BAND,"
         " __import__('pd_transgear_arm_spec').PIN_HOLE_DEPTH_BAND,"
         " __import__('fr_top_frame_spec').HANGER_PIN_HOLE_DEPTH_BAND,"
@@ -469,8 +465,9 @@ INDEXED_FIT_BANDS: dict[tuple[str, str], str] = {
         "BOND_CLEARANCE_MIN/MAX and the traveler's rod check"
     ),
     ("dt_pinion_lever_pin_spec", "PIN_DIA_BAND"): (
-        "the 1/16 drill rod's supplied +/-.0003 in (no native band; the size "
-        "prints REF, AS SUPPLIED): indexed for the pin's clearance in the #51 "
+        "the 1/16 drill rod's supplied +/-.0005 in (McMaster 8893K115, owner "
+        "ruling A8 2026-12-11, #3514; no native band; the size prints REF, "
+        "AS SUPPLIED): indexed for the pin's clearance in the #51 "
         "match-drilled hole and the traveler's rod check"
     ),
     ("dt_cone_swing_platform_pivot_spec", "PIVOT_HOLE_BAND"): (

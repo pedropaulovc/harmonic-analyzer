@@ -109,8 +109,7 @@ if set(BOM_DESCRIPTIONS) != set(QUANTITIES):
     raise AssertionError("summing BOM description coverage is incomplete")
 
 LEVEL_CRITERION = f"LEVEL WITHIN ±{LEVEL_TOLERANCE_DEG:g}°"
-# Cut length prints bare at title-block .XXX (Delegated ruling 2026-11-07
-# (Main), no precedent; owner review #2144, MHA-MG-08 clamp precedent).
+# Cut length prints bare at title-block .XX (.35 ±.01, #2407).
 HANGER_FIT_CUT = _length(HANGER_FIT_REACH, HANGER_FIT_REACH_PLACES)
 ROCK_TRAVEL_MIN = f"{_length(BOSS_ROCK_TRAVEL, ROCK_PRECISION)} MIN"
 # The hub set screw bears on the bare .065 wall (owner rulings 2026-11-08

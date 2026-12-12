@@ -67,13 +67,16 @@ QUANTITIES = {
 # crossbar hole -- crossbar underside to the top of the MHA-SM-VN-54 washer
 # seated on the faced top -- plus this reach into its knife mount's tap. The
 # frame's printed grip band and the washer's catalogue thickness spread are
-# measured out of the reach; only this cut band reaches the tap. Three
-# decimal-inch places, so the sheet prints it as ".351" under the title
-# block's .XXX ±.005 (the converted ±.006 band went to the title block:
-# Delegated ruling 2026-11-07 (Main), no precedent; owner review #2144).
-HANGER_FIT_REACH = 8.9154  # .351
-HANGER_FIT_REACH_TOL = 0.127  # .005, the title block's three-place band
-HANGER_FIT_REACH_PLACES = 3
+# measured out of the reach; only this cut band reaches the tap. Two
+# decimal-inch places, so the sheet prints it as ".35" under the title block's
+# .XX ±.01 (.34-.36 in; #2407). This doubles the cut tolerance over the former
+# .351 (.XXX ±.005) while staying centered in the physically feasible window
+# [.327, .370] between rule 18's 1.5D full-thread floor (.285 + 1 pitch .0417 =
+# .3267 in; .30 ±.03 would fall to 1.20D at .270) and the shallowest .370 full
+# tap depth.
+HANGER_FIT_REACH = 8.89  # .35
+HANGER_FIT_REACH_TOL = 0.254  # .01, the title block's two-place band
+HANGER_FIT_REACH_PLACES = 2
 
 # --- Assembly settings, as model dimensions -------------------------------------
 # One blanked Front-plane construction sketch per setting in the assembly

@@ -141,7 +141,6 @@ from pn_pen_v_block_spec import (
     SECTION_REFERENCE_SKETCHES,
     SET_SCREW_TAP_SPEC,
     SET_SCREW_Y,
-    TAP_WALL_MIN_BAND,
     TAP_WALL_MIN_MM,
     TAP_WALL_START_X,
     UNIT,
@@ -663,7 +662,7 @@ _DEFINITION_TO_WRITABLE = {5: 1, 6: 2, 7: 3, 8: 4}
 
 # Feature-export declarations in model frame (+X length from paper end, +Y
 # height from bottom, Z depth with neck front at 0 and body front at BODY_Z0
-# as the depth datum). Single-limit dims use their native bands; pivot bore
+# as the depth datum). Explicit limit dims use their native bands; pivot bore
 # and tap drill use DRILLED HOLES; inside corners follow title-block R.040 MAX.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pn_pen_v_block"
@@ -945,7 +944,7 @@ requirement(
 # The pivot bore, drilled #30 down from the top face through into the relief
 # (owner ruling 2026-11-24, fit audit question 20): Ø.1285 #30 DRILL THRU,
 # MHA-PN-04 PIVOT, .49 from the paper end and .43 from the body's front face,
-# its top edge chamfered .012 MIN X 45° (CLEARS ROD MHA-PN-04 FILLET).
+# its top edge chamfered .012-.016 X 45° (CLEARS ROD MHA-PN-04 FILLET).
 requirement(
     "pivot_bore",
     kind="hole",
@@ -1004,7 +1003,8 @@ requirement(
 # The rod set screw's #4-40 tap from the body's front face into the pivot
 # bore: one native callout (Ø.089 DRILL INTO PIVOT BORE, 4-40 UNC INTO PIVOT
 # BORE), .49 from the paper end and .47 from the bottom (FRONT_KEEP), its
-# wall to the step .064 MIN (TAP WALL).
+# wall to the step .064 MIN (TAP WALL, exported as scalar minimum matching
+# the single-limit print, #3252).
 requirement(
     "set_screw_tap",
     kind="threaded_hole",
@@ -1037,8 +1037,8 @@ requirement(
         "height_nominal": (SET_SCREW_Y, ("SET_SCREW_Y",)),
         "height_from": ("bottom_face", ((_SELF, "FRONT_KEEP"),)),
         "wall_min": (
-            limits(TAP_WALL_MIN_MM, _P["TapWallMin"], TAP_WALL_MIN_BAND, unit=UNIT),
-            ("TAP_WALL_MIN_MM", "TAP_WALL_MIN_BAND", "TAP_WALL_MIN_TOL_TYPE"),
+            TAP_WALL_MIN_MM,
+            ("TAP_WALL_MIN_MM", "TAP_WALL_MIN_TOL_TYPE", (_SELF, "FRONT_KEEP")),
         ),
         "wall_to": ("neck_steps", ("TAP_WALL_START_X",)),
         "wall_note": (DIMENSION_CALLOUTS["TapWallMin"], ("DIMENSION_CALLOUTS",)),

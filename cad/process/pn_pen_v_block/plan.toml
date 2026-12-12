@@ -734,7 +734,7 @@ instruction = "Break outside edges R{{cad.edge_break_in:.3dot}} / chamfer {{cad.
 [[setups.operations]]
 instruction = "Inspect, the block on the surface plate."
 diagram = { file = "diagrams/inspect.svg", alt = "The finished block: the V along the bottom of the neck, the relief slot from the steps to the far end, the drilled pivot bore down from the top into the slot, the set-screw hole from the front face into the bore." }
-inspection = "Height gauge over #30 shank (less .0643): bore from P {{cad.pivot_bore_station_min_in:.3dot}}–{{cad.pivot_bore_station_max_in:.3dot}}, from front {{cad.pivot_bore_depth_station_min_in:.3dot}}–{{cad.pivot_bore_depth_station_max_in:.3dot}}. Over #43 shank (less .0445): tap from P {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}}, from B {{cad.set_screw_tap_height_min_in:.3dot}}–{{cad.set_screw_tap_height_max_in:.3dot}} (keeps tap wall >= {{cad.set_screw_tap_wall_min_min_in:.3dot}}).\nStop: Any outside: scrap (Setup 1)."
+inspection = "Height gauge over #30 shank (less .0643): bore from P {{cad.pivot_bore_station_min_in:.3dot}}–{{cad.pivot_bore_station_max_in:.3dot}}, from front {{cad.pivot_bore_depth_station_min_in:.3dot}}–{{cad.pivot_bore_depth_station_max_in:.3dot}}. Over #43 shank (less .0445): tap from P {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}}, from B {{cad.set_screw_tap_height_min_in:.3dot}}–{{cad.set_screw_tap_height_max_in:.3dot}} (keeps tap wall >= {{cad.set_screw_tap_wall_min_mm:in.3dot}}).\nStop: Any outside: scrap (Setup 1)."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.pivot_bore_station_band_mm}}" },
   { gauge = "height-gauge", band_mm = "{{cad.pivot_bore_depth_station_band_mm}}" },

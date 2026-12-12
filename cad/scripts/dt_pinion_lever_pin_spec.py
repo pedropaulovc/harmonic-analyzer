@@ -18,12 +18,13 @@ from dt_pinion_lever_pin_geometry import UNIT as UNIT
 LEVER_NUMBER = "MHA-DT-16"
 LIFT_ROD_NUMBER = "MHA-DT-17"
 
-# Stock 1/16 in drill rod, +/-.0003 as supplied: the supplier's catalogue
-# band, kept as data only (no printed band).  The pin rides a .064 drilled
-# hole (title-block DRILLED HOLES +.004/0), so it is retained by the peened
+# Stock 1/16 in drill rod, +/-.0005 as supplied (McMaster-Carr 8893K115,
+# owner ruling A8 2026-12-11, #3514): the supplier's catalogue band, kept as
+# data only (no printed band).  The pin rides a .064 drilled hole
+# (title-block DRILLED HOLES +.004/0), so it is retained by the peened
 # heads, not by an interference, and the largest pin still clears the
-# smallest hole by .0012.
-PIN_DIA_BAND = (0.00762, -0.00762)
+# smallest hole by .0010.
+PIN_DIA_BAND = (0.0127, -0.0127)
 
 # drawing-guidelines.md rule 11 (turned parts read like the lathe) (turned parts): both dimensions live on the revolved half-profile, so
 # the diameter prints on the side view beside the length, not on the end view

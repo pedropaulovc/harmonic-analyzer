@@ -145,10 +145,10 @@ HANGER_STUD_Y = HANGER_UNDERHEAD_Y - hanger_screw.LENGTH  # 990.7759 (cut tip)
 HANGER_REACH = KNIFE_MOUNT_TOP_Y - HANGER_STUD_Y  # 8.9173, nominal
 # Worst-case stack (drawing-guidelines.md rules 18-19): MHA-SM-00 step 4 cuts
 # each bolt to measured hole stack + fit-up reach, so grip and washer spreads
-# cancel and only the cut band reaches the tap (.346-.356 in, 8.7884..9.0424).
+# cancel and only the cut band reaches the tap (.34-.36 in, 8.636..9.144).
 HANGER_REACH_MIN = spec.HANGER_FIT_REACH - spec.HANGER_FIT_REACH_TOL
 HANGER_REACH_MAX = spec.HANGER_FIT_REACH + spec.HANGER_FIT_REACH_TOL
-# Cut length bounds from 2 in stock (must remove factory end): 46.0756..47.3202.
+# Cut length bounds from 2 in stock (must remove factory end): 45.9232..47.4218.
 HANGER_CUT_LENGTH_MIN = (
     top_frame.HANGER_GRIP
     - top_frame.HANGER_GRIP_TOL
@@ -161,13 +161,13 @@ HANGER_CUT_LENGTH_MAX = (
     + hanger_washer.THICKNESS_MAX
     + HANGER_REACH_MAX
 )
-# Charge one pitch of incomplete lead at the cut end: 7.7300667 >= 1.5D (7.239).
+# Charge one pitch of incomplete lead at the cut end: 7.5776667 >= 1.5D (7.239).
 HANGER_ENGAGEMENT_MIN = HANGER_REACH_MIN - hanger_screw.INCOMPLETE_TIP_LEN_MAX
 HANGER_ENGAGEMENT_FLOOR = hanger_screw.ENGAGEMENT_MIN_D * hanger_screw.SHANK_DIA
-# Longest reach under shallowest full tap: 9.398 - 9.0424 = 0.3556 clearance.
+# Longest reach under shallowest full tap: 9.398 - 9.144 = 0.254 clearance.
 HANGER_TIP_CLEARANCE = knife_mount.STUD_TAP_THREAD_DEPTH_MIN - HANGER_REACH_MAX
 # Modified-part inspection check: useful full-form tail (.418 MIN = 10.6172,
-# minus one incomplete pitch) must span 9.0424 reach.
+# minus one incomplete pitch) must span 9.144 reach.
 HANGER_THREAD_SPARE = (
     hanger_screw.THREAD_LENGTH_MIN - hanger_screw.INCOMPLETE_TIP_LEN_MAX
 ) - HANGER_REACH_MAX

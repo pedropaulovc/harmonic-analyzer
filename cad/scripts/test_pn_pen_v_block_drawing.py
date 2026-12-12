@@ -204,15 +204,12 @@ def test_pivot_chamfer_clears_the_rod_fillet_as_a_min_limit() -> None:
     mouth_r = (spec.PIVOT_BORE_DIA + spec.PIVOT_BORE_BAND[0]) / 2.0
     largest = spec.PIVOT_BORE_TOP_CHAMFER + spec.PIVOT_CHAMFER_BAND[0]
     assert mouth_r + largest < (rod.ROD_SECTION + rod.SECTION_BAND[1]) / 2.0
-    assert spec.PIVOT_CHAMFER_TOL_TYPE == 5  # swTolMIN
+    assert spec.PIVOT_CHAMFER_TOL_TYPE == 3  # swTolLIMIT
     assert (
         "PivotReference",
         "PivotChamferSize",
-        spec.PIVOT_BORE_TOP_CHAMFER,
-        spec.PIVOT_CHAMFER_BAND,
-        spec.PIVOT_CHAMFER_TOL_TYPE,
-        "MIN",
-    ) in part._SINGLE_LIMITS
+        spec.PIVOT_CHAMFER_LIMITS,
+    ) in part._LIMITS_AT_MINIMUM
     rod_number = _config.parts("pn-pen-rod")["number"]
     assert rod_number in spec.DIMENSION_CALLOUTS_ABOVE["PivotChamferSize"]
     for text in (
@@ -1011,8 +1008,15 @@ def test_set_screw_tap_wall_to_the_step_is_stated_at_its_printed_worst_case() ->
     assert spec.TAP_WALL_MIN_TOL_TYPE == 5  # swTolType_e.swTolMIN
     assert spec.TAP_WALL_MIN_BAND[1] == 0.0
     assert spec.TAP_WALL_MIN_MM + spec.TAP_WALL_MIN_BAND[0] == pytest.approx(
-        (spec.PIVOT_BORE_X + band) - (spec.RELIEF_X0 - band) - major_r
+        (spec.PIVOT_BORE_X + band) - (spec.RELIEF_X0 - band) - major_r, abs=0.001
     )
+    assert (
+        "TapWallReference",
+        "TapWallMin",
+        spec.TAP_WALL_MIN_MM,
+        spec.TAP_WALL_MIN_BAND,
+        spec.TAP_WALL_MIN_TOL_TYPE,
+    ) in part._SINGLE_LIMITS
     # The reference line runs from the thread's major diameter toward the
     # step and stops short of it.
     assert spec.TAP_WALL_START_X == pytest.approx(spec.PIVOT_BORE_X - major_r)
@@ -1219,7 +1223,7 @@ def test_block_feature_bands_are_the_printed_ones() -> None:
     assert tap["thread"] == "#4-40 UNC-2B" and tap["into"] == "pivot_bore"
     assert tap["dia"] == pytest.approx([_in(0.089), _in(0.093)], abs=1e-3)
     assert tap["height"] == pytest.approx([_in(0.46), _in(0.48)])
-    assert tap["wall_min"][0] == pytest.approx(_in(0.064), abs=1e-3)
+    assert tap["wall_min"] == pytest.approx(_in(0.064), abs=1e-3)
 
 
 def test_centre_section_re_resolves_the_section_handle_after_rebuild(

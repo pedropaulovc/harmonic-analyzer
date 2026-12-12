@@ -133,8 +133,8 @@ def test_each_bore_callout_names_its_mate_and_acceptance() -> None:
     rod = str(_config.parts("dt-pinion-lift-rod")["number"])
     assert callouts["PivotBoreDia"].splitlines() == [
         "REAM THRU",
-        f"{shaft} ENTERS,",
-        "TURNS BY HAND",
+        f"{shaft} ENTERS, TURNS BY HAND",
+        f"SEE NOTE {drawing.PAIR_NOTE_NUMBER}",
     ]
     assert callouts["LiftBoreDia"].splitlines()[:2] == [
         "F DRILL THRU",
@@ -152,7 +152,7 @@ def test_lift_bore_stations_reason_is_one_flagged_note() -> None:
     left border.  The callout flags note 1, which gives the stations' one
     reason in standard words, mates by drawing number, six words or fewer."""
     rows = drawing.DIMENSION_CALLOUTS["LiftBoreDia"].splitlines()
-    assert rows[-1] == f"SEE NOTE {drawing.LIFT_BORE_NOTE_NUMBER}"
+    assert rows[-1] == f"SEE NOTES {drawing.LIFT_BORE_NOTE_NUMBER}, {drawing.PAIR_NOTE_NUMBER}"
     note = drawing.LIFT_BORE_NOTE
     assert note.startswith(f"{drawing.LIFT_BORE_NOTE_NUMBER}. .728 AND .085 ")
     reason = note.split(".085 ", 1)[1].rstrip(".")
@@ -162,12 +162,13 @@ def test_lift_bore_stations_reason_is_one_flagged_note() -> None:
     assert "PARK GAP" not in note
     # Widest callout row (~2.6 mm a character), centred on its keep x, stays
     # 5 mm inside the inner border (x 0.0124) and left of the .728 extension
-    # line (x ~0.1025); the note ends left of the title block (x 0.216).
+    # line (x ~0.1025); the notes block ends left of the title block (x 0.216).
     x, _y = drawing.FRONT_KEEP["LiftBoreDia"]
     half = max(len(row) for row in rows) * 0.0026 / 2.0
     assert x - half > 0.0124 + 0.005
     assert x + half < 0.1025 - 0.003
-    assert drawing.LIFT_BORE_NOTE_XY[0] + len(note) * 0.0026 < 0.216 - 0.005
+    max_note_line = max(len(line) for line in drawing.DRAWING_NOTES.splitlines())
+    assert drawing.LIFT_BORE_NOTE_XY[0] + max_note_line * 0.0026 < 0.216 - 0.005
 
 
 def test_sheet_carries_no_general_notes() -> None:

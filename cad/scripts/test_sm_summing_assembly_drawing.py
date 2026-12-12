@@ -245,7 +245,7 @@ def test_setting_table_carries_the_settings_no_visible_dimension_does() -> None:
     band = f"±{notes._length(notes.BRACKET_STATION_TOL_MM, 3)}"
     assert band == "±.005"
     assert band in rows[notes.BRACKET_ROW]["SET TO / ACCEPT"]
-    assert notes.HANGER_FIT_CUT == ".351"
+    assert notes.HANGER_FIT_CUT == ".35"
     cut = rows[notes.CUT_ROW]
     assert cut["SET TO / ACCEPT"] == f"{notes.HANGER_STACK} + {notes.HANGER_FIT_CUT}"
     assert cut["MEASURE FIRST"].startswith(f"{notes.HANGER_STACK} = ")

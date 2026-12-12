@@ -89,6 +89,7 @@ from dt_pinion_bracket_spec import (
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
     OVERALL_LENGTH,
+    PAIR_NOTE,
     PIN_BORE,
     PIN_DROP,
     PIN_SEAT,
@@ -268,13 +269,13 @@ def _rim_only_bore_callouts(adapter: Any, annotations: list[Any]) -> None:
 # owns depth.
 FRONT_KEEP = {
     "ArborBoreDia": (0.260, 0.214),
-    "ArborBoreCz": (0.240, 0.151),
+    "ArborBoreCz": (0.240, 0.157),
     # Lower-left field clears PivotBoreDia and the title block.
     "BottomCapRadius": (0.170, 0.072),
     "TopCapRadius": (0.188, 0.245),
-    # Five rows with its mate and fit: right of the face view's outline, its
-    # foot clear of the title block and its head under the B label.
-    "PivotBoreDia": (0.260, 0.095),
+    # Four rows with its mate, fit and matched-pair flag: right of the face
+    # view's outline, clear of the title block below and Section B-B right.
+    "PivotBoreDia": (0.272, 0.096),
 }
 # The seat's own plane: its mouth circle is solid here, so its size and its
 # station through the bar are dimensioned on real geometry.
@@ -323,8 +324,9 @@ NOTES_XY = (0.020, 0.050)
 #   (ASME B18.8.2 press fit, fit audit F15).
 CROSS_HOLE_CALLOUT = "MATCH-DRILL THRU\nWITH MHA-DT-19 AT ASSEMBLY\nMHA-DT-VN-63 MUST DRIVE"
 DIMENSION_CALLOUTS = {
-    "PivotBoreDia": "REAM THRU\nMHA-DT-19 ENTERS,\nTURNS BY HAND",
-    "ArborBoreDia": "5/16 DRILL THRU\nMHA-DT-22 IS TURNED\nTO THIS BORE",
+    "PivotBoreDia": f"REAM THRU\nMHA-DT-19 ENTERS, TURNS BY HAND\nSEE NOTE {PAIR_NOTE}",
+    "ArborBoreDia": f"5/16 DRILL THRU\nMHA-DT-22 TURNED TO FIT\nSEE NOTE {PAIR_NOTE}",
+    "ArborBoreCz": f"SEE NOTE {PAIR_NOTE}",
     "PinSeatDia": PIN_SEAT_CALLOUT,
     "CrossHoleDia": CROSS_HOLE_CALLOUT,
 }

@@ -49,14 +49,19 @@ def _cylinder(
 
 def test_the_note_prints_from_the_notes_module_the_export_reads() -> None:
     assert drawing.LIFT_BORE_NOTE is notes.LIFT_BORE_NOTE
-    assert notes.DRAWING_NOTES == notes.LIFT_BORE_NOTE
-    # Byte-identical to the string the sheet printed before the move.
+    assert drawing.DRAWING_NOTES is notes.DRAWING_NOTES
     assert notes.DRAWING_NOTES == (
         f"1. .728 AND .085 SET {_config.parts('dt-pinion-cam')['number']} TO "
-        f"{_config.parts('dt-pinion-cam-pin')['number']} CLEARANCE."
+        f"{_config.parts('dt-pinion-cam-pin')['number']} CLEARANCE.\n"
+        f"2. MATCHED PAIR, 2X {_config.parts('dt-pinion-pivot-block')['number']}: "
+        "MAKE BOTH BORES TOGETHER\n"
+        "   PER THEIR CALLOUTS; KEEP AS A PAIR."
+    )
+    assert drawing.DIMENSION_CALLOUTS["PivotBoreDia"].endswith(
+        f"SEE NOTE {notes.PAIR_NOTE_NUMBER}"
     )
     assert drawing.DIMENSION_CALLOUTS["LiftBoreDia"].endswith(
-        f"SEE NOTE {notes.LIFT_BORE_NOTE_NUMBER}"
+        f"SEE NOTES {notes.LIFT_BORE_NOTE_NUMBER}, {notes.PAIR_NOTE_NUMBER}"
     )
 
 
@@ -133,7 +138,7 @@ def test_block_feature_bands_are_the_printed_ones() -> None:
     pivot, lift = features["pivot_bore"], features["lift_bore"]
     assert pivot["dia"] == pytest.approx([_in(0.2510), _in(0.2515)])
     assert pivot["process"] == "ream" and pivot["mate"] == "MHA-DT-19"
-    assert pivot["callout"] == "REAM THRU\nMHA-DT-19 ENTERS,\nTURNS BY HAND"
+    assert pivot["callout"] == "REAM THRU\nMHA-DT-19 ENTERS, TURNS BY HAND\nSEE NOTE 2"
     assert lift["dia"] == pytest.approx([_in(0.257), _in(0.261)])
     assert lift["process"] == "drill" and lift["drill"] == "F"
     assert lift["callout"].startswith("F DRILL THRU\nMHA-DT-17 TURNS FREELY")
@@ -153,7 +158,9 @@ def test_block_feature_bands_are_the_printed_ones() -> None:
     assert lift["rise"] == pytest.approx([_in(0.080), _in(0.090)], abs=1e-3)
     assert (lift["rise_from"], lift["rise_axis"]) == ("pivot_bore", "y")
     assert lift["note"] == notes.LIFT_BORE_NOTE_TEXT
-    assert lift["callout"].endswith(f"SEE NOTE {notes.LIFT_BORE_NOTE_NUMBER}")
+    assert lift["callout"].endswith(
+        f"SEE NOTES {notes.LIFT_BORE_NOTE_NUMBER}, {notes.PAIR_NOTE_NUMBER}"
+    )
 
     for name, station in (("west_hold_down", 0.69), ("east_hold_down", 1.35)):
         hole = features[name]

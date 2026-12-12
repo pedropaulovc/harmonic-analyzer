@@ -29,7 +29,7 @@ Features, in tree order:
 * ``PivotBoreProfile`` (Top plane) -> ``PivotBore``: drilled through cut
   between top face and relief roof (governed by title-block DRILLED HOLES).
 * ``PivotBoreChamfer``: 45 deg top-edge chamfer clearing the rod's
-  shoulder-root fillet; ``PivotReference`` prints its MIN single limit.
+  shoulder-root fillet; ``PivotReference`` prints its explicit .012-.016 limits.
 * ``SetScrewHole``: Hole Wizard #4-40 tap from body front face ``through_next``
   into the pivot bore.
 * ``SectionAPlane``: parallel to Right plane through the pivot-bore axis
@@ -38,7 +38,7 @@ Features, in tree order:
   construction chords in the section plane owning printed depth stations and
   relief height (``pn_pen_v_block_spec``).
 * ``TapWallReference`` (Front plane, hidden): set-screw tap wall to step face
-  (RV-01), native MIN single limit printed on the front view.
+  (RV-01), native .064 MIN single limit printed on the front view.
 
 Run (SolidWorks already open)::
 
@@ -63,8 +63,9 @@ from _drawing_marks import (
 from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_prefix import set_dimension_prefix
 from _feature_tree import _feature_by_name, name_last_feature
-from _fit_deviations import deviations
 from _holes import TAP_DRILL_MM, cross_hole_volume_mm3, wizard_holes
+from _minimum_limits_tolerance import set_limits_at_minimum
+from _single_limit_tolerance import set_single_limit
 from _part_checks import report_mass_properties, volume_check
 from _part_properties import part_drawing_unit
 from _part_save import save_part_and_images
@@ -103,8 +104,7 @@ from pn_pen_v_block_spec import (
     PIVOT_BORE_DIA,
     PIVOT_BORE_TOP_CHAMFER,
     PIVOT_BORE_X,
-    PIVOT_CHAMFER_BAND,
-    PIVOT_CHAMFER_TOL_TYPE,
+    PIVOT_CHAMFER_LIMITS,
     REFERENCE_DIMENSIONS,
     REFERENCE_SKETCHES,
     RELIEF_CORNER_R,
@@ -119,6 +119,7 @@ from pn_pen_v_block_spec import (
     TAP_WALL_MIN_TOL_TYPE,
     TAP_WALL_START_X,
     SET_SCREW_Y,
+    UNIT,
     V_FLANK_ANGLE_DEG,
     V_APEX_FILLET_AREA,
     V_APEX_FILLET_R,
@@ -902,65 +903,50 @@ def _tap_wall_reference(adapter) -> None:
     name_dimensions(adapter, feature, ["TapWallMin", "TapWallX", "TapWallY"])
 
 
-# (feature, dimension, the limit the model carries, its native band,
-# swTolType_e, the word it prints): the pivot bore's chamfer and the tap's
-# wall to the step have floors.
+# (feature, dimension, (min_mm, max_mm)): the pivot bore's top chamfer
+# (.012-.016) is modelled at its lower limit and printed as an explicit
+# two-limit band (owner ruling A3, 2026-12-11, #3252).
+_LIMITS_AT_MINIMUM = (
+    ("PivotReference", "PivotChamferSize", PIVOT_CHAMFER_LIMITS),
+)
+
+# (feature, dimension, limit, band, tol_type): the tap's wall to the step is a
+# rule-20 stated minimum shortfall (RV-01, ".064 MIN"), modelled at the minimum.
 _SINGLE_LIMITS = (
-    (
-        "PivotReference",
-        "PivotChamferSize",
-        PIVOT_BORE_TOP_CHAMFER,
-        PIVOT_CHAMFER_BAND,
-        PIVOT_CHAMFER_TOL_TYPE,
-        "MIN",
-    ),
     (
         "TapWallReference",
         "TapWallMin",
         TAP_WALL_MIN_MM,
         TAP_WALL_MIN_BAND,
         TAP_WALL_MIN_TOL_TYPE,
-        "MIN",
     ),
 )
 
 
+def _explicit_limits(adapter) -> None:
+    """Print each ``_LIMITS_AT_MINIMUM`` dimension as its two limits (``swTolLIMIT``)."""
+    for feature_name, dimension_name, band_limits in _LIMITS_AT_MINIMUM:
+        set_limits_at_minimum(
+            adapter,
+            feature_name,
+            dimension_name,
+            limits=band_limits,
+            places=DRAWING_PRECISION[feature_name][dimension_name],
+            display_unit=UNIT,
+        )
+
+
 def _single_limits(adapter) -> None:
-    """Each ``_SINGLE_LIMITS`` dimension as a single limit carrying its band's
-    deviations (build_pn_pen_rod._shoulder_fillet_max_limit's recipe): the
-    native type prints the nominal, so the nominal is the limit."""
-    for (
-        feature_name,
-        dimension_name,
-        limit,
-        limit_band,
-        tol_type,
-        word,
-    ) in _SINGLE_LIMITS:
-        lower, upper = deviations(limit_band)
-        _, dimension = _named_dimension(adapter, feature_name, dimension_name)
-        label = f"{dimension_name}@{feature_name}"
-        value = float(dimension.SystemValue)
-        if not math.isclose(value, limit / 1000.0, abs_tol=1e-9):
-            raise RuntimeError(
-                f"{label}: nominal {value * 1000.0:.7f} is not the band's "
-                f"{word.lower()} {limit}"
-            )
-        tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
-        tolerance.Type = tol_type
-        if not tolerance.SetValues(lower / 1000.0, upper / 1000.0):
-            raise RuntimeError(f"{label}: SetValues rejected {lower:+g}/{upper:+g} mm")
-        if (
-            int(tolerance.Type) != tol_type
-            or not math.isclose(
-                float(tolerance.GetMinValue()), lower / 1000.0, abs_tol=1e-12
-            )
-            or not math.isclose(
-                float(tolerance.GetMaxValue()), upper / 1000.0, abs_tol=1e-12
-            )
-        ):
-            raise RuntimeError(f"{label}: {word}-limit tolerance readback changed")
-        _telemetry.success(f"{label}: single limit {limit:g} {word}")
+    """Print each ``_SINGLE_LIMITS`` dimension as its single limit (``swTolMIN``)."""
+    for feature_name, dimension_name, limit, band, tol_type in _SINGLE_LIMITS:
+        set_single_limit(
+            adapter,
+            feature_name,
+            dimension_name,
+            limit=limit,
+            band=band,
+            tol_type=tol_type,
+        )
 
 
 def _author_reference_dimensions(adapter) -> None:
@@ -1334,6 +1320,7 @@ def build(adapter) -> dict[str, str]:
     # carries a band of its own: the #30 pivot bore takes the DRILLED HOLES
     # row (owner ruling 2026-11-24, fit audit question 20).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
+    _explicit_limits(adapter)
     _single_limits(adapter)
     _author_reference_dimensions(adapter)
     for (feature_name, dimension_name), prefix in DIMENSION_PREFIXES.items():

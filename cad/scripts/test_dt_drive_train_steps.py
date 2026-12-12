@@ -475,3 +475,9 @@ def test_no_private_part_labels_print() -> None:
     for label in (r"\bDRUM\b", r"(?<!PINION )\bARBOR\b(?! COLLAR)", r"\bTHE CLUSTER\b", r"\bPLATEN\b"):
         assert not re.search(label, printed), (label, re.search(rf".{{40}}{label}.{{40}}", printed))
 
+
+def test_step_6d_orients_ground_end_out_matching_pin_finish() -> None:
+    """#2380: MHA-DT-VN-59 is ground to length keeping its factory chamfered end."""
+    assert _config.parts("dt-vn-crank-hub-pin")["finish"] == "ground end, oiled"
+    assert "6D. BOND MHA-DT-VN-59 INTO IT FLUSH AS 6, GROUND END OUT." in drawing.CONE_CRANK_STEPS
+    assert "FACED END OUT" not in drawing.CONE_CRANK_STEPS

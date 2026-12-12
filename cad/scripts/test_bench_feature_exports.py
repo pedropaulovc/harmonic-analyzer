@@ -195,7 +195,7 @@ def _inch(values: list[float], places: int = 4) -> list[float]:
 def test_the_lever_pin_prints_its_stock_and_cut_length() -> None:
     pin = export_features.requirement_manifest("dt_pinion_lever_pin")["features"]
     assert _inch(pin["far_end"]["length"]) == [0.62, 0.64]
-    assert _inch(pin["outer"]["dia"]) == [0.0622, 0.0628]
+    assert _inch(pin["outer"]["dia"]) == [0.0620, 0.0630]
     assert pin["far_end"]["length_from"] == "datum_end"
 
 
