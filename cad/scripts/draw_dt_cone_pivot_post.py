@@ -1960,7 +1960,7 @@ PLUG_SECTION_LABELS = (
 # the north pad; the floor's station runs from the post axis to the south
 # floor, its text out past the body's rim west of the cone axis.
 CROSS_BORE_CALLOUT_POINT_MM = (-pieces.SLEEVE_SEAM_X, cone.CRANK_BORE_HEIGHT, 0.55 * cone.MM_PER_IN)
-CROSS_BORE_CALLOUT_XY = (0.090, 0.121)
+CROSS_BORE_CALLOUT_XY = (0.080, 0.115)
 SOCKET_CALLOUT_POINT_MM = _cone_plane_point(-0.55, pieces.PLUG_SEAM_ACROSS / cone.MM_PER_IN)
 SOCKET_CALLOUT_XY = (0.345, 0.257)
 SOCKET_FLOOR_TEXT_XY = (0.256, 0.181)
