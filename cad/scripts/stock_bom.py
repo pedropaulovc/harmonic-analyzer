@@ -204,6 +204,38 @@ def _length(row: dict) -> str:
     return f"{pieces} x {text}" if text else f"{pieces} pcs"
 
 
+_MATERIAL_STD_PREFIXES = frozenset({"AISI", "SAE", "ASTM", "UNS", "AMS"})
+_SHOP_TRAILING_LENGTH_RE = re.compile(
+    r",\s*\d+(?:-\d+/\d+|/\d+)?\s+in\s+length$", re.IGNORECASE
+)
+
+
+def _leading_alloy_token(material: str) -> str:
+    """First non-standard-prefix alloy identifier (e.g. '12L14', '1018', 'O1')."""
+    for raw in material.split():
+        token = raw.strip(",()").rstrip("-")
+        if token and token.upper() not in _MATERIAL_STD_PREFIXES:
+            return token
+    return ""
+
+
+def _describe_stock(row: dict, shop_desc: str | None) -> str:
+    """Prefer the shop's ``[stock.<key>].description``, preserving bought
+    lengths/piece counts and inventory-authoritative alloy overrides."""
+    if not isinstance(shop_desc, str) or not shop_desc:
+        return _describe(row)
+    alloy = _leading_alloy_token(row.get("material", ""))
+    if alloy and alloy.lower() not in shop_desc.lower():
+        return _describe(row)
+    desc = shop_desc
+    length = _length(row)
+    if length:
+        desc = _SHOP_TRAILING_LENGTH_RE.sub("", desc)
+        if length.lower() not in desc.lower():
+            desc = f"{desc}, {length}"
+    return desc
+
+
 def _describe(row: dict) -> str:
     form = row["form"].replace("_", " ")
     parts = [row["material"], form, _size(row), _length(row)]
@@ -233,7 +265,7 @@ def load_stock(
                 f"stock.{key}: bad status {row.get('status')!r}"
             ) from exc
         shop_desc = shop_stock.get(key, {}).get("description")
-        description = shop_desc if isinstance(shop_desc, str) and shop_desc else _describe(row)
+        description = _describe_stock(row, shop_desc)
         rows[key] = StockRow(key=key, description=description, status=status)
     return rows
 

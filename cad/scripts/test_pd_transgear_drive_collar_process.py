@@ -104,8 +104,9 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     # The reamed holes are gauged by their own pins and the bore by single
     # pins of the .001 set; the AR's brass inserts (owner ruling 2026-11-29:
     # Haas TCGT-21.51 HAL), the sharp-nose tool for the undercut's R.004 MAX
-    # corner, the .0930 reamer and the pin set are to buy; the .2510 reamer
-    # is on hand (Shars 404-7303 set, received 2026-12-03). The finish's ISO VG 32 machine oil is to buy
+    # corner, and the .0930 reamer are to buy; the .2510 reamer and the three
+    # Class ZZ pin-gauge sets are on hand (received 2026-12-03; owner ruling
+    # 2026-12-11, #3079). The finish's ISO VG 32 machine oil is to buy
     # (cad/process/shop/fluids.toml). The inventory holds each status.
     tools = {t["id"]: t for t in PLAN["tools"]}
     statuses = _statuses()
@@ -113,9 +114,10 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     assert to_order - set(PLAN.get("stock_refs", ())) == {
         "insert-tcgt-21-51-hal",
         "oil-iso-vg32",
-        *(tools[i]["ref"] for i in ("reamer-0930", "pin-gauges", "sharp")),
+        *(tools[i]["ref"] for i in ("reamer-0930", "sharp")),
     }
     assert statuses[tools["reamer-2510"]["ref"]] == "on_hand"
+    assert statuses[tools["pin-gauges"]["ref"]] == "on_hand"
     assert not any(k.startswith("zz-") for k in tools)
     used = {
         check["gauge"]

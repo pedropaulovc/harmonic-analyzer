@@ -1054,8 +1054,8 @@ description = "7/8 stub arbor, 3/4 straight shank"
 description = "48DP 20PA involute gear cutters #1 to #8"
 [tools.depth-micrometer]  # F-depth-micrometer
 description = "Depth micrometer, inch"
-[tools.pin-gauges]  # A1-pin-set-011-060, A1-pin-set-061-250, A1-pin-set-251-500 (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500); ownership: inventory gauges.pin-gauges (minus half: gauges.pin-gauges-minus)
-description = "Pin gauge sets .011-.500 in by .001, class ZZ, minus and plus"
+[tools.pin-gauges]  # A1-pin-set-011-060, A1-pin-set-061-250, A1-pin-set-251-500 (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500); ownership: inventory gauges.pin-gauges (on_hand, owner ruling 2026-12-11, #3079)
+description = "Pin gauge sets .011-.500 in by .001, class ZZ, minus"
 [tools.pin-gauges-minus]  # the minus boxes of A1-pin-set-011-060, -061-250 and -251-500 (Shars 303-4501M0; Haas Tooling 09-0101, 09-0116); ownership: inventory gauges.pin-gauges-minus
 description = "Pin gauge sets .011-.500 in by .001, class ZZ minus"
 short = "minus pin gauges"

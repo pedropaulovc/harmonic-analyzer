@@ -575,8 +575,9 @@ def test_plan_availability_reads_each_used_item_as_prechips_derives_it(tmp_path)
 
 def test_load_stock_prefers_shop_description_with_inventory_fallback(tmp_path) -> None:
     # #3121: stock_bom.load_stock reads [stock.<key>].description from the shop
-    # directory when present, and falls back to _describe(row) for inventory-only
-    # stock rows not referenced by any process plan.
+    # directory when present, preserves bought lengths/piece counts and
+    # inventory-authoritative alloy overrides, and falls back to _describe(row)
+    # for inventory-only stock rows not referenced by any process plan.
     inv_dir = tmp_path / "inv"
     shop_dir = tmp_path / "shop"
     inv_dir.mkdir()
@@ -587,7 +588,14 @@ def test_load_stock_prefers_shop_description_with_inventory_fallback(tmp_path) -
         'form = "flat_bar"\n'
         'section_mm = [25.4, 6.35]\n'
         'length_mm = 304.8\n'
+        'pieces = 2\n'
         'status = "on_hand"\n'
+        '\n'
+        '[stock.alloy-override]\n'
+        'material = "12L14 free-machining carbon steel, precision ground"\n'
+        'form = "round_bar"\n'
+        'dia_in = [0.25]\n'
+        'status = "to_order"\n'
         '\n'
         '[stock.spare-rod]\n'
         'material = "C360 brass"\n'
@@ -599,16 +607,20 @@ def test_load_stock_prefers_shop_description_with_inventory_fallback(tmp_path) -
     )
     (shop_dir / "common.toml").write_text(
         '[stock.shop-bar]\n'
-        'description = "1/4 x 1 in 1018 flat bar (shop description)"\n',
+        'description = "1/4 x 1 in 1018 flat bar (shop description), 12 in length"\n'
+        '\n'
+        '[stock.alloy-override]\n'
+        'description = "AISI 1018 steel, precision ground, round bar, 1/4 in"\n',
         encoding="utf-8",
     )
     rows = stock_bom.load_stock(inv_dir, shop_dir=shop_dir)
-    assert rows["shop-bar"].description == "1/4 x 1 in 1018 flat bar (shop description)"
+    assert rows["shop-bar"].description == "1/4 x 1 in 1018 flat bar (shop description), 2 x 12 in"
+    assert rows["alloy-override"].description == "12L14 free-machining carbon steel, precision ground, round bar, Ø1/4"
     assert rows["spare-rod"].description == "C360 brass, round bar, Ø1/4, 12 in"
-    # Live repo check: every shop [stock.<key>].description wins over _describe.
+    # Live repo check: owner-ruled 12L14 ground-round rows keep 12L14 and
+    # shop-backed rows keep their bought lengths/piece counts.
     live_rows = stock_bom.load_stock()
-    live_shop_stock = stock_bom._process_plans.load_shop().get("stock", {})
-    assert live_shop_stock
-    for key, rec in live_shop_stock.items():
-        if key in live_rows and rec.get("description"):
-            assert live_rows[key].description == rec["description"]
+    assert live_rows["1018-ground-round-1-4"].description.startswith("12L14 ")
+    assert live_rows["1018-or-1045-ground-round-3-8"].description.startswith("12L14 ")
+    assert live_rows["1020-dom-tube-1x0120"].description.endswith(", 5 x 41 in")
+    assert live_rows["1018-flat-1-4x2-72in"].description.endswith(", 2 x 72 in")
