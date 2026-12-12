@@ -1015,6 +1015,7 @@ def build(adapter) -> dict[str, str]:
             "Parent View Note": callouts.PARENT_VIEW_NOTE,
             "Bottom Parent View Note": callouts.BOTTOM_PARENT_VIEW_NOTE,
             "Section Parent View Note": callouts.SECTION_PARENT_VIEW_NOTE,
+            "Section Index View Note": callouts.SECTION_INDEX_VIEW_NOTE,
         },
     )
     name_octant_views(

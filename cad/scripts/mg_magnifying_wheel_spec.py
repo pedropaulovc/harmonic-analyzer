@@ -103,7 +103,12 @@ TIE2_FROM_SPOKE_DEG = (
 if not 0.0 < TIE2_FROM_SPOKE_DEG < 90.0:
     raise AssertionError("TIE 2 must sit in the acute sector past its spoke")
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    DIAMETER_REFERENCE: {"RimOuterDiaDim", "RimInnerDiaDim", "SpokeFaceOffset"},
+    DIAMETER_REFERENCE: {
+        "RimOuterDiaDim",
+        "RimInnerDiaDim",
+        "SpokeFaceOffset",
+        "GrooveFaceOffset",
+    },
     SPOKE_REFERENCE: {"SpokePitch", "Tie2Clock"},
     "SpokeProfile": {"SpokeRootWidth", "SpokeTipWidth"},
     "Spoke": {"SpokeAxial"},
@@ -153,6 +158,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "RimOuterDiaDim": 2,
         "RimInnerDiaDim": 2,
         "SpokeFaceOffset": 2,
+        "GrooveFaceOffset": 2,
     },
     SPOKE_REFERENCE: {"SpokePitch": 0, "Tie2Clock": 0},
     "SpokeProfile": {"SpokeRootWidth": 2, "SpokeTipWidth": 2},
@@ -179,7 +185,10 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
 # Matched fits (drawing-guidelines.md rule 4 (tighten only for function, and name the mate)): the spigot is turned to the stated
 # interference in the finished drum's bore and the bore reamed to the stated
 # clearance on the finished axle, so each Ø is a reference nominal and its
-# callout names the mate and the acceptance.
+# callout names the mate and the acceptance. HubFrontZ stays controlling (.61):
+# the hub back face (+4.09) and rim back face (+4.00) are distinct planes with
+# no dimension between them, so HubFrontZ is the sole axial link tying the
+# groove, rim, and spokes to the hub and spigot.
 REFERENCE_DIMENSIONS = frozenset({"SpigotDia", "BoreDiaDim"})
 # Every size takes the title block: the spokes, fillets, rim bore and the
 # web's plane are milled or turned from bar (owner ruling 2026-12-01), so
@@ -196,6 +205,10 @@ DRAWING_REFERENCE_PRECISION: dict[str, int] = {
 # thickness is: the spokes stand centred in the rim, (RIM_AXIAL -
 # SPOKE_AXIAL) / 2 in from each face.
 SPOKE_FACE_OFFSET = (RIM_AXIAL - SPOKE_AXIAL) / 2.0
+# The pen-wire groove's centre plane (z = 0) is located from the rim's back
+# face on A-A (DIAMETER_REFERENCE's GrooveFaceOffset, a model dimension so the
+# part owns its .XX row; #3538): centred in the .31 rim.
+GROOVE_FACE_OFFSET = RIM_AXIAL / 2.0
 # The rim's two Ø on DIAMETER_REFERENCE (printed with the Ø token).
 REFERENCE_DIAMETERS = ("RimInnerDiaDim", "RimOuterDiaDim")
 # The spigot root's radius prints as the single limit R.004 MAX: no native
@@ -278,9 +291,14 @@ _ROOT = _printed(SPOKE_ROOT_WIDTH, "SpokeRootWidth")
 _TIP = _printed(SPOKE_TIP_WIDTH, "SpokeTipWidth")
 _HUB_FILLET = _printed(HUB_FILLET_R, "HubFilletR")
 _RIM_FILLET = _printed(RIM_FILLET_R, "RimFilletR")
-_RIM_AXIAL_MIN = printed_limits(
+_RIM_AXIAL = printed_limits(
     RIM_AXIAL, DRAWING_REFERENCE_PRECISION["rim axial width"]
-)[0]
+)
+_RIM_AXIAL_MIN = _RIM_AXIAL[0]
+_GROOVE_FACE_OFFSET = _printed(GROOVE_FACE_OFFSET, "GrooveFaceOffset")
+_SPOKE_FACE_OFFSET = _printed(SPOKE_FACE_OFFSET, "SpokeFaceOffset")
+_SPOKE_AXIAL = _printed(SPOKE_AXIAL, "SpokeAxial")
+_HUB_FRONT_Z = _printed(-HUB_FRONT_Z, "HubFrontZ")
 # The groove's two sizes print .XXX on the title block's row (#2314).
 _GROOVE_BOTTOM = printed_limits(GROOVE_BOTTOM_DIA, _PLACES["GrooveBottomDia"])
 _GROOVE_R = printed_limits(GROOVE_R, _PLACES["GrooveR"])
@@ -354,10 +372,17 @@ TIE2_SPOKE_WALL = (
     - _TIE_R_MAX
     - _TIE2_WANDER
 )
-# TIE 2 to the rim's side faces: it breaks into the bore at mid-width, where
-# the faces end at the rim-bore edges' largest break (.010: 3.810 - 0.254
-# - 0.559 - 0.029 = 2.968).
-TIE2_FACE_WALL = _RIM_AXIAL_MIN / 2.0 - _EDGE_BREAK_MAX - _TIE_R_MAX - _TIE2_WANDER
+# TIE 2 to the rim's side faces: it drills from the groove bottom (located at
+# GrooveFaceOffset .16 +/-.01 from the rim back face across the .31 +/-.01 rim),
+# so the nearer face at the worst case is the front face (.30 - .17 = .130 in =
+# 3.302 mm), less the rim-bore edge's largest break (.010), drill radius and
+# wander (3.302 - 0.254 - 0.559 - 0.029 = 2.460 >= 2.032).
+TIE2_FACE_WALL = (
+    min(_GROOVE_FACE_OFFSET[0], _RIM_AXIAL_MIN - _GROOVE_FACE_OFFSET[1])
+    - _EDGE_BREAK_MAX
+    - _TIE_R_MAX
+    - _TIE2_WANDER
+)
 # Spigot to bore at the smallest finished spigot and the largest finished
 # bore, and the groove floor to the rim ID.
 SPIGOT_WALL = (SPIGOT_DIA_MIN - WHEEL_BORE_MAX) / 2.0
@@ -376,16 +401,30 @@ for _name, _wall in WALLS.items():
     if _wall < MIN_WALL - 1e-9:
         raise AssertionError(f"wheel wall {_name} {_wall:.3f} < {MIN_WALL}")
 
-# The web and rim locate off the spigot face at the title block's .XX (HubFrontZ).  Moved the
-# whole row (and the 15.51 printed as .61) toward the pen side, the rim's
-# and the spokes' pen faces still clear the lever wire's run; the boss, the
-# spigot and the drum lane are hub stations the row does not move.  The pen
-# wire leaves the groove plumb, so the groove's shift only leans it.
-_WEB_SHIFT_MAX = max(
-    abs(limit - HUB_FRONT_Z) for limit in _printed(HUB_FRONT_Z, "HubFrontZ")
-)  # 0.270
-LEVER_WIRE_WEB_GAP = (
-    min(_lever.RUN_GAPS["rim"], _lever.RUN_GAPS["spokes"]) - _WEB_SHIFT_MAX
+# Controlling axial chain from the spigot front face (-15.51) to the rim and
+# spoke pen faces: HubFrontZ (.61) locates the groove centre (z = 0) from the
+# spigot face, GrooveFaceOffset (.16) locates the rim back face from z = 0,
+# rim axial width (.31) sets the rim pen face from the rim back face, and
+# SpokeFaceOffset (.08) + SpokeAxial (.16) set the spoke pen face from the rim
+# back face.  Shifted at the worst printed corner toward the pen (-z), both
+# faces still clear the lever wire's run; the boss, spigot and drum lane are
+# hub stations that do not move with this chain.
+_RIM_PEN_SHIFT_MAX = (
+    (-HUB_FRONT_Z + GROOVE_FACE_OFFSET - RIM_AXIAL)
+    - (_HUB_FRONT_Z[0] + _GROOVE_FACE_OFFSET[0] - _RIM_AXIAL[1])
+)
+_SPOKE_PEN_SHIFT_MAX = (
+    (-HUB_FRONT_Z + GROOVE_FACE_OFFSET - SPOKE_FACE_OFFSET - SPOKE_AXIAL)
+    - (
+        _HUB_FRONT_Z[0]
+        + _GROOVE_FACE_OFFSET[0]
+        - _SPOKE_FACE_OFFSET[1]
+        - _SPOKE_AXIAL[1]
+    )
+)
+LEVER_WIRE_WEB_GAP = min(
+    _lever.RUN_GAPS["rim"] - _RIM_PEN_SHIFT_MAX,
+    _lever.RUN_GAPS["spokes"] - _SPOKE_PEN_SHIFT_MAX,
 )  # follows the current fixture hook and drum route
 if LEVER_WIRE_WEB_GAP < _lever.CLEARANCE:
     raise AssertionError(

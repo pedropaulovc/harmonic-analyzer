@@ -900,7 +900,7 @@ sections:
         - 'ball x photo-measured 66…81, ball y 252–255 in both 0°/180° views; y = support apex 228.6 + ball rise 25.2. The fixed support remains at its old world location while the channel bank recenters to z +3.088 and the longer rocker lever reaches drum x −60.394.'
         - med (x, y photo + frame; dia low)
       - - Rocker bank axial location (owner ruling 2026-11-18, #3114)
-        - 'each arm floats on the pivot shaft and follows its own rod: hub .278 ±.002 (7.061) on the .300 pitch, .022 nominal air between neighbours; ears .189 (north) / .205 (south) from their end arms'' mid-planes, 6.094 ±.005 in apart on their inner faces; least air from an end hub to its ear at the worst case 0.28 north / 0.56 south (`rocker_bank_layout.END_CLEARANCE_MIN`)'
+        - 'each arm floats on the pivot shaft and follows its own rod: hub .278 ±.002 (7.061) on the .300 pitch, .022 nominal air between neighbours; ears .189 (north) / .205 (south) from their end arms'' mid-planes, 6.094 ±.005 in apart on their inner faces; least air from an end hub to its ear at the worst case 0.18 north / 0.46 south (`rocker_bank_layout.END_CLEARANCE_MIN`)'
         - 'design: replaces the preloaded face-to-face hub stack of #948 ruling R (PR #1292), its MHA-CH-VN-54 wave spring and its two MHA-CH-VN-56 thrust washers (both Numbers retired). The rod''s ring slides in its cam slot, which locates the rod, and the fork carries the arm, so no run of hubs can hold a rod off its slot (`test_channel_axial_budget.py`)'
         - med (derived)
       - - Support casting ×1 (windowed rocker-arm support)

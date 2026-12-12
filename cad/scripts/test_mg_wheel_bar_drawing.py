@@ -251,9 +251,11 @@ def test_clamp_screw_line_wander_shortfall_stays_the_owner_ruled_value() -> None
     from sh_column_clamp_fit import note_text, stated_max
 
     stated = note_text(stated_max(shortfall))
+    screw = _config.parts("sh-vn-clamp-screw")["number"]
     note = " ".join(drawing.SCREW_LINE_NOTE.split())
     assert note.startswith("1. ")
-    assert f"OFFSET UP TO {stated} OVER #8" in note
+    assert f"OFFSET UP TO {stated} OVER {screw} CLEARANCE." in note
+    assert "#8" not in note
     assert "SEE NOTE 1" in callouts.callout_rows(callouts.CLAMP_HOLE_CALLOUT)[0]
     entries = {
         entry["id"]: entry

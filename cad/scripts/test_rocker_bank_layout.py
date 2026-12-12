@@ -64,9 +64,9 @@ def test_each_dro_locate_band_is_its_own_row() -> None:
     budget's 0.028 mm headroom."""
     import machinist_necessity
 
-    # The nominal is off the .001 grid, so .0052 prints the full .010
-    # (Codjiflo 3550-r5).
-    assert bank.NORTH_EAR_LOCATE_BAND == pytest.approx(0.132)
+    # B12 (#3565): +/-.008 in about the model nominal (2.628-2.643 on sheet 15
+    # row 5).
+    assert bank.NORTH_EAR_LOCATE_BAND == pytest.approx(0.2032)
     assert min(bank.END_CLEARANCE_MIN) - bank.RUNNING_FLOOR >= 0.03
     assert drum_bank.FRONT_STRAP_LOCATE_BAND == pytest.approx(0.10)
     register = machinist_necessity.load_necessity(
@@ -327,8 +327,8 @@ def test_the_set_screws_bite_flats_clear_of_the_hubs() -> None:
     )
     assert bank.FLAT_RUN_MAX == pytest.approx(hub_free)
     # The ear thickness at the title block's +/-.005 (fit audit census), the
-    # span at +/-.005 (D20) and the north ear's .010 DRO window (row 5).
-    assert bank.FLAT_RUN_MAX == pytest.approx((4.5289, 4.1860), abs=5e-4)
+    # span at +/-.005 (D20) and the north ear's +/-.008 DRO window (row 5, B12).
+    assert bank.FLAT_RUN_MAX == pytest.approx((4.4577, 4.1148), abs=5e-4)
     for offset, error, run_max, band in zip(
         bank.FLAT_OFFSET_MAX, station_error, hub_free, tap_band, strict=True
     ):

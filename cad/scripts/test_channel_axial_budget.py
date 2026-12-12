@@ -233,9 +233,9 @@ def test_the_bar_lean_books_the_lever_bank_and_closes_no_cheek() -> None:
 
 def test_the_end_hubs_never_reach_their_ears() -> None:
     south, north = rocker.END_CLEARANCE_MIN
-    # The south ear at the span's ±.005 (D20) on the north ear's .010 DRO
-    # window (MHA-DT-00 row 5, Codjiflo 3550-r5).
-    assert (south, north) == pytest.approx((0.5284, 0.2490), abs=1e-4)
+    # The south ear at the span's ±.005 (D20) on the north ear's ±.008 DRO
+    # window (MHA-DT-00 row 5, B12 #3565).
+    assert (south, north) == pytest.approx((0.4572, 0.1778), abs=1e-4)
     assert min(south, north) >= rocker.RUNNING_FLOOR
     assert rocker.END_FLOAT == pytest.approx((1.6764, 1.27))
     # The same from this test's own stack, the ear at its locate band.
@@ -385,11 +385,11 @@ def test_every_end_air_term_is_kitted_set_checked_or_nominal_and_the_leaf_passes
         if END_AIR_CLASS[name] == FITTER_SET:
             assert REMADE_BY[name] in steps.END_HUB_REMEDY, name
     leaf = sheet.END_HUB_LEAF_MM
-    assert leaf == pytest.approx(0.009 * 25.4)
+    assert leaf == pytest.approx(0.007 * 25.4)
     assert air >= rocker.END_CLEARANCE_MIN[side] >= leaf
-    # North, the tight end: .0109 from the bands, against the .009 leaf.
+    # North, the tight end: .0081 from the bands, against the .007 leaf.
     if side:
-        assert air == pytest.approx(0.2773, abs=1e-4)
+        assert air == pytest.approx(0.2061, abs=1e-4)
 
 
 def test_adjacent_channel_springs_clear_at_the_catalogue_maximum_od() -> None:

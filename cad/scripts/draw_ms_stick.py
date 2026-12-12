@@ -51,6 +51,7 @@ from _drawing_detail_crop import native_circle_geometry
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view
 from _drawing_sections import create_section_view
+from _section_axis import position_section_caption
 from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
@@ -116,28 +117,48 @@ NUMERAL_10_MODEL_CENTER = (
 NUMERAL_10_RADIUS_MM = 2.6
 NUMERAL_10_CENTER = (0.060, 0.074)
 NUMERAL_10_KEEP = {"Numeral10XGap": (0.050, 0.100)}
-# A 1:1 parent spreads the across-the-bar cutting line (and its two arrows)
-# over a readable 11 mm instead of a 1:2 nick.
-NUMERAL_PROFILE_PARENT_CENTER = (0.200, 0.250)
-# Upper-left of its label: right of the bar's end, clear of the G letters.
-SECTION_PARENT_NOTE_XY = (0.310, 0.257)
-# 3 mm right of the mm sheet's 0.280: the inch floor row (STOCK UNDER .080
-# MIN) is one character wider between detail F and the section.
-NUMERAL_PROFILE_CENTER = (0.283, 0.125)
+# Enlarged 4:1 lettered DETAIL J centred on the zero numeral and cropped to a
+# 5.0 mm model-radius circle matching the circular boundary J on a 1:2 unturned
+# front index view (SECTION_INDEX_PARENT_CENTER; #2732). At 4:1 G-G shows a
+# 2.0 mm white corridor on both sides through the 0 numeral.
+SECTION_INDEX_PARENT_CENTER = (0.130, 0.250)
+SECTION_INDEX_NOTE_OFFSET = (-0.042, -0.004)
+NUMERAL_PROFILE_PARENT_LABEL = "J"
+NUMERAL_PROFILE_PARENT_SCALE = (4.0, 1.0)
+NUMERAL_PROFILE_PARENT_CENTER = (0.283, 0.236)
+NUMERAL_PROFILE_PARENT_MODEL_CENTER = (
+    part.SCALE_START_X + 2.0,
+    part.BODY_WIDTH / 2.0,
+    0.0,
+)
+# Circular crop radius (model mm): matches boundary J on the 1:2 index view
+# (5.0 mm radius shows full tick 0, minor 1, G-G through 0, minor 2, minor 3).
+NUMERAL_PROFILE_PARENT_RADIUS_MM = 5.0
+# Upper-left of DETAIL J's label: right of the 20 mm radius circle, clear of G.
+SECTION_PARENT_NOTE_XY = (0.312, 0.243)
+# 3 mm right of the mm sheet's 0.280; y=0.132 keeps SECTION G-G's caption at
+# y=0.084 well clear above the title block (top 0.0655 m).
+NUMERAL_PROFILE_CENTER = (0.283, 0.132)
+NUMERAL_PROFILE_CAPTION_XY = (0.283, 0.084)
 # The .016 V must read as a profile; 10:1 keeps the full bar section on sheet.
 NUMERAL_PROFILE_SCALE = (10.0, 1.0)
-# Cut through the zero's straight side strokes, midway between the first minor
-# tick's far wall and the end-facet transition (0.84 of stroke-centre height)
-# so the cut stays cleanly clear of the tick.
+# Cut through the zero's straight side strokes, midway between minor tick 1's
+# far wall and minor tick 2's near wall (0.507 mm clear on both sides, short of
+# the zero's end-facet transition at 0.84 of stroke-centre height; #2732).
 _MINOR_TICK_FAR_WALL = part.SCALE_START_X + part.MINOR_SPACING + part.TICK_WIDTH / 2.0
+_MINOR2_TICK_NEAR_WALL = (
+    part.SCALE_START_X + 2.0 * part.MINOR_SPACING - part.TICK_WIDTH / 2.0
+)
 _ZERO_SIDE_END = (part.SCALE_START_X + part.TICK_WIDTH / 2.0 + part.NUMERAL_GAP_MM
                   + part.NUMERAL_STROKE_WIDTH_MM / 2.0
                   + 0.84 * (part.NUMERAL_HEIGHT_MM - part.NUMERAL_STROKE_WIDTH_MM))
-NUMERAL_SECTION_X = (_MINOR_TICK_FAR_WALL + _ZERO_SIDE_END) / 2.0
-# Each G letter prints 1.4 mm below to 5.0 mm above its arrow; these overshoots
-# keep both G letters clear of the arrows and bar edges on the unturned parent.
-NUMERAL_SECTION_OVERSHOOT_MM = 4.0
-NUMERAL_SECTION_FOOT_OVERSHOOT_MM = 6.5
+NUMERAL_SECTION_X = (_MINOR_TICK_FAR_WALL + _MINOR2_TICK_NEAR_WALL) / 2.0
+if NUMERAL_SECTION_X >= _ZERO_SIDE_END:
+    raise AssertionError("G-G cutting plane must cross the zero's straight side strokes")
+# At 4:1 scale, 1.4 mm top / 1.8 mm foot gives 5.6 / 7.2 mm sheet overshoot,
+# keeping both G letters clear of the bar edges, top border, and TickDepth.
+NUMERAL_SECTION_OVERSHOOT_MM = 1.4
+NUMERAL_SECTION_FOOT_OVERSHOOT_MM = 1.8
 # The 10 tick's land (reference) from the end face nearest the 10: arrows
 # outside the 3.4 mm span, the text right of them, between the bar's end and
 # the isometric.
@@ -182,9 +203,9 @@ NUMERAL_KEEP = {
 }
 # High enough that the shoulder clears SECTION G-G and far enough left that the
 # right-running V-groove callout block stays inside the right border.
-DEPTH_KEEP = {"TickDepth": (0.330, 0.188)}
+DEPTH_KEEP = {"TickDepth": (0.330, 0.194)}
 # Text centre: the block ends left of G-G, its underside dimension line at the V.
-NUMERAL_DEPTH_KEEP = {"NumeralDepth": (0.229, 0.138)}
+NUMERAL_DEPTH_KEEP = {"NumeralDepth": (0.229, 0.145)}
 # G-G also shows the ruled face's two chamfered long edges (its left side).
 # The dimension lands on the upper chamfer: its text stands left of that
 # corner, between the numeral depth's block and detail F's NUMERAL HEIGHT
@@ -192,10 +213,9 @@ NUMERAL_DEPTH_KEEP = {"NumeralDepth": (0.229, 0.138)}
 # depth's block).  Centred at y 0.168, its last row stood level with the
 # extension lines, whose overshoot and lower arrowhead ran into FULL
 # LENGTH's final H (machinist review of farm run 20261201T053522229Z, 2 of
-# 3, rule 14).  The block now hangs under the lower extension line (about
-# 0.1635), its top 1.5 mm below it and its foot about 2 mm over the numeral
-# depth's block (top about 0.145), the dimension line run down to it.
-SECTION_KEEP = {**NUMERAL_DEPTH_KEEP, "RuledEdgeChamferSize": (0.252, 0.155)}
+# 3, rule 14).  The block hangs under the lower extension line, clear above
+# the numeral depth's block, the dimension line run down to it.
+SECTION_KEEP = {**NUMERAL_DEPTH_KEEP, "RuledEdgeChamferSize": (0.252, 0.162)}
 
 # The sheet's notes (ms_stick_callouts), for the feature export: declared on
 # the drawing, so the part's recipe does not re-key on them.
@@ -554,6 +574,139 @@ def _engraving_detail(
     return detail
 
 
+def _sketch_view_circle(
+    adapter: Any, view: Any, centre: tuple[float, float], radius_m: float, *, label: str
+) -> Any:
+    """Sketch a circle (sheet m) in ``view``'s own sketch, left selected."""
+    draw = adapter.currentModel
+    ddoc = _early_bound(draw, "IDrawingDoc")
+    native = _early_bound(view, "IView")
+    if not ddoc.ActivateView(view_name(adapter, native)):
+        raise RuntimeError(f"cannot activate {label} for circle sketch")
+    draw.ClearSelection2(True)
+    sketch = _early_bound(native.GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    points = []
+    for x, y in (centre, (centre[0] + radius_m, centre[1])):
+        point = _early_bound(utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint")
+        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
+        points.append(tuple(float(value) for value in projected.ArrayData))
+    manager = _early_bound(draw.SketchManager, "ISketchManager")
+    previous = bool(manager.AddToDB)
+    manager.AddToDB = True
+    try:
+        circle = manager.CreateCircle(*points[0], *points[1])
+    finally:
+        manager.AddToDB = previous
+    if circle is None:
+        raise RuntimeError(f"failed to sketch {label} circle")
+    actual_centre, actual_radius = native_circle_geometry(circle, label=f"{label} circle")
+    asked_radius = math.dist(points[0], points[1])
+    if math.dist(actual_centre, points[0]) > 1e-7 or abs(actual_radius - asked_radius) > 1e-7:
+        raise RuntimeError(
+            f"{label}: authored circle drifted (centre {actual_centre} vs {points[0]}, "
+            f"radius {actual_radius} vs {asked_radius})"
+        )
+    selection = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    data = _early_bound(selection.CreateSelectData(), "ISelectData")
+    data.View = native
+    if _early_bound(circle, "ISketchSegment").Select4(False, data) is not True:
+        raise RuntimeError(f"{label}: cannot select authored circle")
+    return circle
+
+
+@_telemetry.traced("drawing.ms_section_index_parent")
+def _place_section_index_parent(adapter: Any) -> Any:
+    """Place the 1:2 unturned front index view on sheet 4 and mark circular
+    detail boundary J around the zero numeral so DETAIL J is anchored to the
+    bar (rule 9, #2732)."""
+    index_view = _early_bound(
+        place_view(adapter, str(SOURCE), "*Back", *SECTION_INDEX_PARENT_CENTER, scale=(1.0, 2.0)),
+        "IView",
+    )
+    set_hidden_lines_removed(adapter, index_view)
+    add_property_linked_note(
+        adapter,
+        "Section Index View Note",
+        SECTION_INDEX_PARENT_CENTER[0] + SECTION_INDEX_NOTE_OFFSET[0],
+        SECTION_INDEX_PARENT_CENTER[1] + SECTION_INDEX_NOTE_OFFSET[1],
+    )
+    model_centre_m = tuple(value / 1000.0 for value in NUMERAL_PROFILE_PARENT_MODEL_CENTER)
+    centre = model_point_in_view(
+        adapter, index_view, model_centre_m, label="detail J index boundary centre"
+    )
+    radius_m = NUMERAL_PROFILE_PARENT_RADIUS_MM * 0.5 / 1000.0
+    _sketch_view_circle(
+        adapter, index_view, (centre[0], centre[1]), radius_m, label="detail J boundary"
+    )
+    adapter.currentModel.ClearSelection2(True)
+    letter_xy = (
+        centre[0] - 0.0015,
+        centre[1] + max(radius_m, part.BODY_WIDTH * 0.5 / 2000.0) + DETAIL_LETTER_GAP + 0.003,
+    )
+    if add_note(adapter, NUMERAL_PROFILE_PARENT_LABEL, *letter_xy) is None:
+        raise RuntimeError("failed to place detail J boundary letter")
+    return index_view
+
+
+@_telemetry.traced("drawing.ms_profile_parent")
+def _place_profile_parent(adapter: Any) -> Any:
+    """Place the 4:1 unturned front view (DETAIL J) centred on the zero-numeral
+    corridor (NUMERAL_PROFILE_PARENT_MODEL_CENTER -> NUMERAL_PROFILE_PARENT_CENTER)."""
+    view = _early_bound(
+        place_view(
+            adapter,
+            str(SOURCE),
+            "*Back",
+            *NUMERAL_PROFILE_PARENT_CENTER,
+            scale=NUMERAL_PROFILE_PARENT_SCALE,
+        ),
+        "IView",
+    )
+    set_hidden_lines_removed(adapter, view)
+    model_centre_m = tuple(value / 1000.0 for value in NUMERAL_PROFILE_PARENT_MODEL_CENTER)
+    actual = model_point_in_view(
+        adapter, view, model_centre_m, label="numeral G-G parent centre"
+    )
+    if math.dist(actual, NUMERAL_PROFILE_PARENT_CENTER) > 1e-6:
+        position = tuple(float(value) for value in view.Position)
+        target = [
+            position[axis] + NUMERAL_PROFILE_PARENT_CENTER[axis] - actual[axis]
+            for axis in range(2)
+        ]
+        if not view.SetViewPosition(double_array(target), False):
+            raise RuntimeError("numeral G-G parent could not be centred on the zero region")
+        rebuild_drawing(adapter, label="centre numeral G-G parent")
+        actual = model_point_in_view(
+            adapter, view, model_centre_m, label="numeral G-G parent placed centre"
+        )
+        if math.dist(actual, NUMERAL_PROFILE_PARENT_CENTER) > 1e-5:
+            raise RuntimeError(f"numeral G-G parent centre drifted: {actual}")
+    return view
+
+
+@_telemetry.traced("drawing.ms_crop_profile_parent")
+def _crop_profile_parent(adapter: Any, parent: Any) -> None:
+    """Crop the 4:1 G-G parent (DETAIL J) to the circular boundary matching J
+    on the 1:2 index view."""
+    draw = adapter.currentModel
+    native = _early_bound(parent, "IView")
+    scale = NUMERAL_PROFILE_PARENT_SCALE[0] / NUMERAL_PROFILE_PARENT_SCALE[1]
+    radius_m = NUMERAL_PROFILE_PARENT_RADIUS_MM * scale / 1000.0
+    _sketch_view_circle(
+        adapter, native, NUMERAL_PROFILE_PARENT_CENTER, radius_m, label="detail J crop"
+    )
+    status = int(native.Crop2(False, False, 1))
+    if status != 1:
+        raise RuntimeError(f"failed to crop detail J: Crop2 status {status}")
+    draw.ClearSelection2(True)
+    rebuild_drawing(adapter, label="crop detail J")
+    native.UpdateViewDisplayGeometry()
+    if not bool(native.IsCropped()):
+        raise RuntimeError("detail J did not retain its crop")
+
+
 def _numeral_profile(adapter: Any, parent: Any) -> Any:
     """Whole-bar full section across both straight side strokes of the zero numeral."""
     endpoints = tuple(
@@ -686,7 +839,8 @@ def build(adapter: Any) -> dict[str, str]:
     source_model = adapter.currentModel
     properties = ("Number", "Revision", "Title", "Material Specification", "Finish",
                   "Quantity", "Manufacturing Notes", "Isometric View Note", "Parent View Note",
-                  "Bottom Parent View Note", "Section Parent View Note")
+                  "Bottom Parent View Note", "Section Parent View Note",
+                  "Section Index View Note")
     read_required_properties(source_model, properties, required=properties)
     drawing, _sheet = new_project_drawing(adapter, property_view=PART_STEM,
                                         scale=SHEET_SCALE, layout=SPEC.layout,
@@ -795,12 +949,16 @@ def build(adapter: Any) -> dict[str, str]:
             adapter, numeral_10, keep=NUMERAL_10_KEEP, view_label="numeral 10 detail",
             dimensions_by_feature=part.DRAWING_DIMENSIONS)
     # Keep unturned: SolidWorks places section letters in the parent's frame,
-    # so rotating 180 deg prints each G back across its own arrowhead.
-    profile_parent = place_view(
-        adapter, str(SOURCE), "*Back", *NUMERAL_PROFILE_PARENT_CENTER, scale=SHEET_SCALE)
-    set_hidden_lines_removed(adapter, profile_parent)
+    # so rotating 180 deg prints each G back across its own arrowhead. Anchor
+    # DETAIL J to its circular boundary J on a 1:2 unturned index view (#2732).
+    _place_section_index_parent(adapter)
+    profile_parent = _place_profile_parent(adapter)
     add_property_linked_note(adapter, "Section Parent View Note", *SECTION_PARENT_NOTE_XY)
     profile = _numeral_profile(adapter, profile_parent)
+    _crop_profile_parent(adapter, profile_parent)
+    position_section_caption(
+        adapter, profile, NUMERAL_PROFILE_CAPTION_XY, label="numeral G-G"
+    )
     section_annotations = curate_view_dimensions(
         adapter, profile, keep=SECTION_KEEP, view_label="numeral V section",
         dimensions_by_feature=part.DRAWING_DIMENSIONS,

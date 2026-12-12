@@ -15,7 +15,7 @@ import hashlib
 import math
 from pathlib import Path
 import sys
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, Literal, Sequence
 
 from solidworks_mcp.adapters.com_variant import dispatch_array, double_array
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
@@ -346,6 +346,11 @@ DECK_DETAILS = (SUPPORT_DETAIL, NAMEPLATE_DETAIL)
 # swCropViewErrors_e.swCropViewErrors_NoError
 _CROP_NO_ERROR = 1
 _VIEW_POSITION_TOL_M = 1e-4
+# Explode trail line on sheet 2 (same convention as draw_ch_channel_assembly):
+# black phantom segments connecting item 3 (MHA-FR-05) back to its deck seat
+# across the base (#1481).
+TRAIL_LINE_STYLE = 2  # swLineStyles_e.swLinePHANTOM
+TRAIL_COLOR = 0  # black (RGB 0)
 
 # Drawing-selection coordinate only. The manufacturing column pitch remains
 # defined by the released source assembly and the part drawings.
@@ -2102,6 +2107,42 @@ def _activate_view(adapter: Any, view: Any, *, label: str) -> None:
     adapter.currentModel.ClearSelection2(True)
 
 
+def _sketch_in_view(
+    adapter: Any,
+    view: Any,
+    sheet_points: tuple[tuple[float, float], tuple[float, float]],
+    kind: Literal["circle", "line"],
+    *,
+    label: str,
+) -> Any:
+    """Sketch a ``kind`` ("circle": centre, rim point; "line": ends) at two
+    sheet points (m) in ``view``'s own sketch, left selected
+    (draw_ch_channel_assembly._sketch_in_view)."""
+    view = _early_bound(view, "IView")
+    _activate_view(adapter, view, label=label)
+    sketch = _early_bound(view.GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    points = []
+    for x, y in sheet_points:
+        point = _early_bound(
+            utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint"
+        )
+        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
+        points.append(tuple(float(value) for value in projected.ArrayData))
+    manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
+    create = {"circle": manager.CreateCircle, "line": manager.CreateLine}[kind]
+    previous = bool(manager.AddToDB)
+    manager.AddToDB = False
+    try:
+        segment = create(*points[0], *points[1])
+    finally:
+        manager.AddToDB = previous
+    if segment is None:
+        raise RuntimeError(f"failed to sketch the {label} {kind}")
+    return segment
+
+
 def _sketch_view_circle(
     adapter: Any,
     view: Any,
@@ -2110,29 +2151,61 @@ def _sketch_view_circle(
     *,
     label: str,
 ) -> None:
-    """Sketch a circle (sheet m) in ``view``'s own sketch, left selected
-    (draw_ch_channel_assembly._sketch_in_view)."""
-    view = _early_bound(view, "IView")
-    _activate_view(adapter, view, label=label)
-    sketch = _early_bound(view.GetSketch(), "ISketch")
-    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
-    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
-    points = []
-    for x, y in (centre, (centre[0] + radius_m, centre[1])):
-        point = _early_bound(
-            utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint"
+    """Sketch a circle (sheet m) in ``view``'s own sketch, left selected."""
+    _sketch_in_view(
+        adapter,
+        view,
+        (centre, (centre[0] + radius_m, centre[1])),
+        "circle",
+        label=label,
+    )
+
+
+def support_explode_trail_mm() -> tuple[tuple[float, float, float], ...]:
+    """Item 3 (MHA-FR-05 rocker-arm support) explode path in model mm: deck
+    seat centre, lifted by SUPPORT_LIFT, then translated SUPPORT_ASIDE_X to
+    the exploded support foot centre (#1481)."""
+    if explode.SUPPORT_LIFT <= 0.0 or explode.SUPPORT_ASIDE_X >= 0.0:
+        raise RuntimeError(
+            "the rocker-arm support no longer explodes up then -X: "
+            f"({explode.SUPPORT_LIFT}, {explode.SUPPORT_ASIDE_X})"
         )
-        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
-        points.append(tuple(float(value) for value in projected.ArrayData))
-    manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
-    previous = bool(manager.AddToDB)
-    manager.AddToDB = False
-    try:
-        circle = manager.CreateCircle(*points[0], *points[1])
-    finally:
-        manager.AddToDB = previous
-    if circle is None:
-        raise RuntimeError(f"failed to sketch the {label} circle")
+    seat = (SUPPORT_WORLD_X, STACK_HEIGHT, SUPPORT_WORLD_Z)
+    lifted = (SUPPORT_WORLD_X, STACK_HEIGHT + explode.SUPPORT_LIFT, SUPPORT_WORLD_Z)
+    exploded = (
+        SUPPORT_WORLD_X + explode.SUPPORT_ASIDE_X,
+        STACK_HEIGHT + explode.SUPPORT_LIFT,
+        SUPPORT_WORLD_Z,
+    )
+    return seat, lifted, exploded
+
+
+@_telemetry.traced("drawing.frame_support_explode_trail")
+def _add_support_explode_trail(adapter: Any, exploded: Any) -> None:
+    """Black phantom explode trail on sheet 2 connecting item 3 (MHA-FR-05)
+    back to its deck seat across the base (draw_ch_channel_assembly pattern,
+    #1481). Drawn after balloons so no balloon can pick a trail line."""
+    path = support_explode_trail_mm()
+    label = "rocker-arm support explode trail"
+    ends = [
+        model_point_in_view(
+            adapter, exploded, tuple(value / 1000.0 for value in point), label=label
+        )
+        for point in path
+    ]
+    for start, end in zip(ends, ends[1:], strict=False):
+        segment = _early_bound(
+            _sketch_in_view(adapter, exploded, (start, end), "line", label=label),
+            "ISketchSegment",
+        )
+        segment.Style = TRAIL_LINE_STYLE
+        segment.Color = TRAIL_COLOR
+        adapter.currentModel.ClearSelection2(True)
+        adapter.currentModel.EditRebuild3()
+        style, color = int(segment.Style), int(segment.Color)
+        if (style, color) != (TRAIL_LINE_STYLE, TRAIL_COLOR):
+            raise RuntimeError(f"{label}: segment reads style {style}, colour {color}")
+        _telemetry.info(f"{label}: {start!r} -> {end!r}")
 
 
 def detail_letter_xy(
@@ -2398,9 +2471,11 @@ def _place_package(adapter: Any, step: Callable[[str], None]) -> Callable[[], No
         adapter, EXPLODED_CAPTION, (0.045, 0.075), label="exploded-view caption"
     )
     step("exploded-view balloons")
-    # The enlarged deck details, lettered in the 1:8 view after its balloons.
+    # The enlarged deck details, lettered in the 1:8 view after its balloons,
+    # followed by the phantom explode trail linking item 3 back to its seat.
     _mark_deck_details(adapter, exploded)
-    step("deck detail boundaries")
+    _add_support_explode_trail(adapter, exploded)
+    step("deck detail boundaries and support trail")
     _activate_sheet(adapter, SHEET_NAMES[1])
     items = dict(balloon_items)
     for detail, view in details:
