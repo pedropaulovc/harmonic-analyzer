@@ -41,7 +41,7 @@ _RUN_PROG_RE = re.compile(r"\b[Rr]un\s+([a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d\d-[a-z0
 _M6_RE = re.compile(r"\bM6\s+T(\d+)\b")
 _M0_RE = re.compile(r"\bM0\b")
 _STOP_MENTION_RE = re.compile(
-    r"\bM0\b|\bAt\s+(?:its|the\s+file['’]s|each\s+file['’]s)\s+stop\b|\bstops\s+for\b|\bpauses?\b",
+    r"\bM0\b|\bAt\s+(?:its|each|the\s+file['’]s|each\s+file['’]s)\s+stop\b|\bstops(?:\s+for\b|:)|\bpauses?\b",
     re.IGNORECASE,
 )
 _SET_RPM_RE = re.compile(r"\bset\s+(\d{2,5})\b(?!\s*(?:in|mm|deg|°|to\b))", re.IGNORECASE)
