@@ -1713,15 +1713,21 @@ def check_outline(
                     if abs(distance - p["offset"]) <= element["tol"]
                 }
                 hops[tab["name"]] |= riding
-                if riding and not any(
-                    k + 1 >= stage and at(point[2], passes[k]["levels"])
-                    for k in riding
-                ):
-                    continue
-                if not riding and level is None:
-                    where = f"{_where(point)} is {distance:.3f}"
-                    stray.append(f"{where} from {element['name']}")
-                    continue
+                if riding:
+                    # If the active pass is riding over a tab and does not own
+                    # this Z level, keep it as a hop so a later same-offset pass
+                    # with a level at tab["top"] cannot steal it and advance stage.
+                    active_hop = (
+                        hop(m)
+                        and stage > 0
+                        and (stage - 1) in riding
+                        and not at(point[2], passes[stage - 1]["levels"])
+                    )
+                    if active_hop or not any(
+                        k + 1 >= stage and at(point[2], passes[k]["levels"])
+                        for k in riding
+                    ):
+                        continue
             waste = distance > farthest + element["tol"]
             if waste and any(
                 math.dist(c["centre"], point[:2]) <= c["radius"] + _TOL_MM

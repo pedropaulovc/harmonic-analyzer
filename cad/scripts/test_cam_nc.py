@@ -1160,6 +1160,37 @@ def test_a_tab_hop_passes_when_another_pass_or_clearing_shares_the_tab_top_level
     two_same = "G0 X5 Y-1 Z5\n" + _loop(-1.5) + _tabbed_loop(-2.0) + "G0 Z5\n"
     assert _gcode.check_outline(_program(tmp_path, two_same), _OUTLINE, same_offset, 0.0, tabs=[_TAB]) == []
 
+    # Two passes sharing one offset where earlier pass 0 (Z-2) hops at Z-1.5,
+    # while later pass 1 has a level at Z-1.5 and Z-2. Pass 0's hop must stay a
+    # hop (not advance stage to pass 1 and trigger false `late` findings on pass 0).
+    same_offset_later = [
+        {"offset": 1.0, "levels": [-2.0]},
+        {"offset": 1.0, "levels": [-1.5, -2.0]},
+    ]
+    two_same_later = (
+        "G0 X10 Y-1 Z5\n"
+        + _tabbed_loop(-2.0)
+        + "G0 Z5\nG0 X5 Y-1\n"
+        + _loop(-1.5)
+        + "G0 Z5\nG0 X10 Y-1\n"
+        + _tabbed_loop(-2.0)
+        + "G0 Z5\n"
+    )
+    assert _gcode.check_outline(_program(tmp_path, two_same_later), _OUTLINE, same_offset_later, 0.0, tabs=[_TAB]) == []
+    # And if pass 1 skips the Z-1.5 level, pass 0's hop must not satisfy pass 1's coverage.
+    no_pass1_at_tab = (
+        "G0 X10 Y-1 Z5\n"
+        + _tabbed_loop(-2.0)
+        + "G0 Z5\nG0 X10 Y-1\n"
+        + _tabbed_loop(-2.0)
+        + "G0 Z5\n"
+    )
+    missing_pass1 = [
+        f.detail
+        for f in _gcode.check_outline(_program(tmp_path, no_pass1_at_tab), _OUTLINE, same_offset_later, 0.0, tabs=[_TAB])
+    ]
+    assert any("Z-1.500" in d for d in missing_pass1), missing_pass1
+
     # A hop off every pass offset inside the tab box at Z-1.5 is still stray.
     stray_hop = rough.replace("G1 X4.0\nG1 Z-1.5\nG1 X6.0\nG1 Z-2.0", "G1 X4.0\nG1 Y-1.5\nG1 Z-1.5\nG1 X6.0\nG1 Y-2\nG1 Z-2.0")
     found = [f.detail for f in _gcode.check_outline(_program(tmp_path, stray_hop + finish), _OUTLINE, passes, 0.0, tabs=[tab])]
