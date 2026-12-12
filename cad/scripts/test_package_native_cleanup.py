@@ -143,11 +143,16 @@ def test_package_cleanup_never_masks_body_failure_or_writes_sidecar(
     top.write_bytes(b"fixture")
     body_error = ValueError("packaging failed")
     close_error = RuntimeError("close failed")
+    release_calls = 0
     monkeypatch.setattr(package_native, "OUT_SLDASM", tmp_path)
     monkeypatch.setattr(package_native, "RELEASE_DIR", tmp_path / "release")
     monkeypatch.setattr(package_native, "DRAWING_OUTPUTS", {"fixture": {}})
+    monkeypatch.setattr(package_native._watchdog, "start", lambda: None)
+    monkeypatch.setattr(package_native._watchdog, "stop", lambda: None)
     monkeypatch.setattr(package_native, "attach_solidworks", lambda: (object(), "fixture"))
     monkeypatch.setattr(package_native, "package_top_assembly", lambda *a: ())
+    monkeypatch.setattr(package_native, "stamp_release", lambda *a: {"pdfs": {}})
+    monkeypatch.setattr(package_native, "finish_release_prints", lambda *a: {})
 
     def drawings(*args):
         if body_fails:
@@ -155,13 +160,18 @@ def test_package_cleanup_never_masks_body_failure_or_writes_sidecar(
         return {}
 
     def release(*args):
-        raise close_error
+        nonlocal release_calls
+        release_calls += 1
+        # The first release runs before prepare_out; fail on the teardown call.
+        if release_calls >= 2:
+            raise close_error
 
     monkeypatch.setattr(package_native, "package_drawings", drawings)
     monkeypatch.setattr(package_native, "_release_seat", release)
-    monkeypatch.setattr(package_native, "write_sidecar", lambda *a: pytest.fail("failed package wrote sidecar"))
+    monkeypatch.setattr(package_native, "write_sidecar", lambda *a, **k: pytest.fail("failed package wrote sidecar"))
 
     with pytest.raises(Exception) as caught:
         package_native.package_native(tmp_path / "native")
 
+    assert release_calls == 2
     assert caught.value is (body_error if body_fails else close_error)

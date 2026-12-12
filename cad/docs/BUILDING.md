@@ -187,9 +187,14 @@ shared-part targets; it does **not** require submitting the aggregate `export`
 closure. Select affected assemblies and drawings separately when qualifying
 their configuration usage.
 
-`cad/config/release.yaml` reserves the Revision stamped into every native CAD
-file and linked drawing title block. Process plans carry no revision literal;
-they read the revision from the part's exported feature manifest.
+`cad/config/release.yaml` reserves the next release's Revision. Ordinary builds
+never read it: every native CAD file carries `Revision = DEV` and every drawing
+carries `BUILD_ID = DEV` (or `DEV-dirty`). Only the per-tree stamping leaves
+(`package:stamp:solidworks`, `package:stamp:slddrw` via `package_native.py`,
+aggregated by `package:release`) stamp `vNN` into the packaged copies,
+re-export the release PDFs/PNGs, and verify each print matches the build PDF
+outside masked BUILD/REV values. Process plans carry no revision literal; they
+read the revision from the part's exported feature manifest.
 Before tagging or publishing, the publisher prepares the `next_revision` update
 and regenerates all README images from the staged, versioned
 `cad/out/release/harmonic-analyzer-vNN` package without writing tracked files.
@@ -228,10 +233,12 @@ files. This exact generated-only PR is exempt
 from the ordinary PR requirements and may merge immediately. Any other
 plan/shop edit, code, prose, documentation, README markup or layout change
 remains an ordinary PR under [the merge requirements](../../AGENTS.md#minimum-merge-gate-every-pr).
-Merging it re-keys 493 of 639 remote-cache rows, because `release.yaml` is an
-input of every part, assembly and drawing recipe (#3734). Right after it merges,
-the release agent launches the warm-up `build` on main, and other farm launches
-wait until it is green; see [`DEVELOPING.md`](../../DEVELOPING.md#farm-releases).
+Merging it re-keys only the two per-tree stamping leaves
+(`package:stamp:solidworks` and `package:stamp:slddrw`, plus seat-free
+`package:manifest` and `prechips:*` tasks on the submitter): ordinary builds
+carry `DEV`, so `main` stays warm after a release bump and open PR farm
+evidence remains valid by key (#3734); see
+[`DEVELOPING.md`](../../DEVELOPING.md#farm-releases).
 During the rolling-main trial, authors provide focused checks and appropriate
 native/review proof; an individual PR or stack does not need a full build to
 merge. The release manager continuously full-builds main, and daily releases

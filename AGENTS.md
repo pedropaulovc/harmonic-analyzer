@@ -768,23 +768,23 @@ traveler first.
   suites"); `build_bare` schedules no standalone gate.
 - `release` is opt-in: `doit release` defaults to the next `vNN`; pass an
   explicit tag/options after `--` (for example, `doit release -- v22 --draft`).
-  Its COM half is the separate `package:release` leaf. The release action and
-  publisher run on the submitter, precompute README images before the tag, and
-  install them with the `next_revision` bump only after publication succeeds.
+  Its COM half is the `package:pack` + parallel `package:stamp:solidworks` /
+  `package:stamp:slddrw` leaves (aggregated seat-free by `package:release`).
+  The release action and publisher run on the submitter, precompute README
+  images before the tag, and install them with the `next_revision` bump only
+  after publication succeeds.
 - The release follow-up PR is exempt from the ordinary PR requirements ONLY if its
   entire diff is the `cad/config/release.yaml` `next_revision` bump and generated
   README image files. It may merge immediately. Plan or shop changes, code,
   prose, docs, README markup/layout or any other change stays in an ordinary PR
   and MUST satisfy the ordinary PR requirements.
-- Merging that follow-up re-keys almost the whole remote cache:
-  `release.yaml` is an input of every part, assembly and drawing recipe, so the
-  bump re-keys 493 of 639 cache rows (#3734) and main stays cold until a full
-  build. The release procedure therefore ends with a warm-up: right after the
-  follow-up merges, the release agent launches `build` on that main commit, and
-  other farm launches wait until it is green. After the v53 bump this took a
-  182-leaf run (130 min) and a 231-leaf run (82 min); see
-  [`DEVELOPING.md`](DEVELOPING.md#farm-releases). Farm proof that an open PR
-  made before the bump no longer matches main's keys.
+- Merging that follow-up re-keys ONLY the two per-tree stamping leaves
+  (`package:stamp:solidworks` and `package:stamp:slddrw`, plus seat-free
+  `package:manifest` and `prechips:*` tasks on the submitter): ordinary builds
+  carry constant `DEV`, so `part:*`, `assembly:*`, `drawing:*`, `verify_*`,
+  `package:features:*`, `export`, and `package:pack` stay warm across release
+  bumps (#3734). No post-release warm-up `build` is needed and open PR farm
+  evidence stays valid by key.
 - For a farm release, run only
   `build export package:release package:manifest check:features_bound` through
   `farm_build.py run` (`build` supplies drawing and check gates; it binds only
@@ -800,8 +800,18 @@ traveler first.
   postpublish changes being discarded with the snapshot and prevents local COM
   redispatch. See
   [`DEVELOPING.md`](DEVELOPING.md#farm-releases).
-- The tracked `cad/config/release.yaml` value is the Revision on every
-  `.SLDPRT`, `.SLDASM`, and linked drawing title block. Process plans carry no
+- Ordinary builds stamp the constant `Revision = "DEV"` (and drawing
+  `BUILD_ID = "DEV"` / `"DEV-dirty"`) on every `.SLDPRT`, `.SLDASM`, and
+  drawing title block — never the release number, so no build leaf keys on
+  `cad/config/release.yaml`. Only `package:stamp:solidworks` and
+  `package:stamp:slddrw` (`package_native.py`) read `release.yaml` in the COM
+  graph: they stamp `vNN` into every packaged copy in `solidworks/` and
+  `slddrw/`, rebuild each drawing so its `$PRPSHEET:"Revision"` REV cell
+  re-reads the stamped model, re-export the release PDFs/PNGs from the portable
+  copies, verify every page prints `vNN` (never `DEV`) and matches the build PDF
+  outside masked BUILD/REV values (`_drawing_diff.compare_drawings`), and record
+  per-file readback in the sidecar. `cut_release.py` ships those stamped prints
+  and refuses a package stamped for any other tag. Process plans carry no
   revision literal: they bind it from the exported manifest. The publisher
   stages the `next_revision` update before publishing and advances it
   afterward; the release agent MUST merge that generated-only follow-up before
@@ -1038,8 +1048,11 @@ a ~25 min cold build; the incremental/cache-hit common case keeps restores paral
 
 Every COM subprocess runs a daemon watchdog thread (`_watchdog.py`;
 `_session.run_build` starts it right before `sw.connect` and stops it after
-`sw.disconnect`) so a dead SolidWorks can never hold the seat forever. Four
-signals, three fatal, one log-only:
+`sw.disconnect`) so a dead SolidWorks can never hold the seat forever.
+`package_native.py` (`package:pack`, `package:stamp:*`) attaches through
+comtypes instead of `run_build`, so it arms and disarms the same watchdog around
+its own seat session; a new COM entry point that bypasses `run_build` must do
+the same. Four signals, three fatal, one log-only:
 
 - **Crash (fatal, exit 86).** A NEW `sldexitapp.exe` process (SolidWorks' own
   crash-report handler; owner of the `#32770` dialog titled "SOLIDWORKS Design" /

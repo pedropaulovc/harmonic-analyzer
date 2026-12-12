@@ -57,7 +57,7 @@ SPATIAL_TOLERANCE_PIXELS = 1
 # its left edge. See cad/templates/README.md and _drawing_registry.py.
 TITLE_BLOCK_WIDTH_PT = 216.0 / 25.4 * 72.0
 TITLE_BLOCK_HEIGHT_PT = 66.0 / 25.4 * 72.0
-_VERSION = re.compile(r"(?<![\w.-])v[0-9]+(?:-dirty)?(?![\w.-])")
+_VERSION = re.compile(r"(?<![\w.-])(?:v[0-9]+|DEV)(?:-dirty)?(?![\w.-])")
 _LABEL = re.compile(r"\b(?:BUILD|REV)\b")
 
 

@@ -1,52 +1,152 @@
-r"""Pack-and-Go the native SolidWorks release tree (``package:release`` task).
+r"""Pack-and-Go and release-stamp the native SolidWorks release tree.
 
-Usage: ``uv run python cad\scripts\package_native.py [--out <dir>]``
+Usage::
+
+    uv run python cad\scripts\package_native.py [--stage all|pack|stamp|assemble]
+        [--tree solidworks|slddrw] [--pack-dir <dir>] [--out <dir>]
 
 Runs the release's only COM work so ``cut_release.py`` can publish off-seat.
-Wipes and rebuilds ``<out>`` with ``solidworks/`` (deduped top-assembly and
-drawing Pack-and-Go), ``slddrw/`` (per-drawing models), and
-``native-package.json`` (SW revision, counts, repo-relative POSIX paths),
-deleting transient zips. Requires an open 3DEXPERIENCE SolidWorks seat;
-``_release_seat`` closes all docs and parks SolidWorks' cwd outside the
-checkout on every exit (avoids ``PermissionError(13)`` / ``WinError 32``).
+Every ordinary build writes the constant ``Revision`` ``DEV`` and drawing
+``BUILD_ID`` ``DEV`` (or ``DEV-dirty``) so a ``cad/config/release.yaml`` bump
+re-keys no part, assembly, drawing, feature-STEP, or neutral export leaf.  Only
+the stamping stage here reads ``release.yaml``:
+
+- ``--stage pack`` (``package:pack``, COM, no ``release.yaml`` dep): Pack-and-Go
+  of the top assembly and every registered drawing into ``<pack-dir>/``
+  (``solidworks/``, ``slddrw/``, ``pack-manifest.json``).
+- ``--stage stamp --tree <tree>`` (``package:stamp:solidworks`` /
+  ``package:stamp:slddrw``, COM, keyed on ``pack-manifest.json`` and
+  ``release.yaml``): copies that tree into ``<out>/<tree>/``, stamps
+  ``Revision = vNN`` on every packaged model (parts then assemblies) and
+  ``BUILD_ID = vNN`` + ``ForceRebuild3`` + ``Save3`` on every drawing, records
+  per-file readback in ``<out>/stamp-<tree>.json``, and for ``slddrw``
+  re-exports every release PDF/PNG and proves each print matches its build PDF
+  outside masked BUILD/REV values (``_drawing_diff.compare_drawings``).
+- ``--stage assemble`` (``package:release``, seat-free): validates both stamp
+  manifests against ``pack-manifest.json`` and ``release.yaml`` and writes
+  ``<out>/native-package.json`` (schema 2).
+- ``--stage all`` (default): runs Pack-and-Go, both tree stamps, print
+  verification, and sidecar assembly in one watchdog-armed COM session.
+
+Every COM session runs under the same watchdog ``_session.run_build`` arms
+(``_watchdog``): this entry attaches through comtypes rather than ``run_build``,
+so it starts and stops the watchdog itself.  Every COM step is a span named for
+its document (``package.open <file>``, ``package.save <file>``, ...), so an
+idle abort's ``last_op`` names the document the seat wedged on.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
+import re
 import shutil
 import sys
 import time
 import traceback
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
+import _config
 import _seat_forensics
 import _seat_session
-from _check import log
-from _paths import CAD_ROOT, OUT_SLDASM
-from _drawing_registry import DRAWINGS
-
 import _telemetry
+import _watchdog
+from _check import log
+from _drawing_registry import DRAWINGS
+from _drawing_types import DRAWING_TEMPLATES, DrawingLayout
+from _paths import CAD_ROOT, OUT_SLDASM
+from _source_identity import BUILD_REVISION
 
 REPO_ROOT = CAD_ROOT.parent
 TOP_ASSEMBLY = "ha-harmonic-analyzer"
 RELEASE_DIR = CAD_ROOT / "out" / "release"
-# Default prepared-tree location; the whole directory is this task's cached output.
+# Default prepared-tree locations; each task owns disjoint outputs under RELEASE_DIR.
+PACK_DIR = RELEASE_DIR / "pack"
 NATIVE_DIR = RELEASE_DIR / "native"
 # Layout of the prepared tree. cut_release.py copies each directory into the
 # bundle under its own bundle name (``slddrw/`` ships as ``drawings-with-models/``).
 NATIVE_SUBDIR = "solidworks"
 DRAWING_SUBDIR = "slddrw"
+STAMP_TREES = (NATIVE_SUBDIR, DRAWING_SUBDIR)
+# Release prints re-exported from the stamped portable drawings.
+PDF_SUBDIR = "pdf"
+PNG_SUBDIR = "png"
+PACK_MANIFEST_NAME = "pack-manifest.json"
+PACK_MANIFEST_SCHEMA = 1
+STAMP_MANIFEST_SCHEMA = 1
 SIDECAR_NAME = "native-package.json"
-SIDECAR_SCHEMA = 1
-DRAWING_OUTPUTS = {drawing.name: drawing.outputs for drawing in DRAWINGS}
+SIDECAR_SCHEMA = 2
 
+DRAWING_OUTPUTS = {drawing.name: drawing.outputs for drawing in DRAWINGS}
+# The model each drawing documents (its $PRPSHEET REV source), by filename.
+DRAWING_SOURCES = {drawing.name: drawing.source.name for drawing in DRAWINGS}
+# Every sheet orientation a drawing may use; release pages are matched to one.
+DRAWING_LAYOUTS = {
+    drawing.name: tuple(dict.fromkeys((drawing.layout, *drawing.additional_layouts)))
+    for drawing in DRAWINGS
+}
+
+# Custom properties the release stamps. ``Revision`` is the model property the
+# title block's REV cell links ($PRPSHEET); ``BUILD_ID`` is the drawing's own
+# property behind its BUILD cell ($PRP).
+REVISION_PROPERTY = "Revision"
+BUILD_ID_PROPERTY = "BUILD_ID"
+
+SW_DOC_PART = 1  # swDocumentTypes_e.swDocPART
 SW_DOC_ASSEMBLY = 2  # swDocumentTypes_e.swDocASSEMBLY
 SW_DOC_DRAWING = 3  # swDocumentTypes_e.swDocDRAWING
 SW_OPEN_SILENT = 1  # swOpenDocOptions_e.swOpenDocOptions_Silent
+SW_SAVE_SILENT = 1  # swSaveAsOptions_e.swSaveAsOptions_Silent
+
+# swFileLoadWarning_e bits that mean a reference did not resolve as saved: a
+# silent open still hands back the parent, which would then be packaged or
+# stamped without it -- or, for a missing configuration, with SolidWorks' active
+# one substituted, so a released view would depict the wrong configuration.
+SW_OPEN_UNRESOLVED_REFERENCES = {
+    0x40: "BasePartNotLoaded",
+    0x400: "ViewMissingReferencedConfig",
+    0x8000: "ComponentMissingReferencedConfig",
+    0x100000: "MissingExternalReferences",
+}
+# Every other swFileLoadWarning_e bit an open may raise, named for the warn line.
+SW_OPEN_WARNINGS = {
+    0x1: "IdMismatch",
+    0x2: "ReadOnly",
+    0x4: "SharingViolation",
+    0x20: "NeedsRegen",
+    0x80: "AlreadyOpen",
+    0x2000: "ModelOutOfDate",
+    0x4000: "DimensionsReferencedIncorrectlyToModels",
+    0x40000: "AutomaticRepair",
+    0x80000: "CriticalDataRepair",
+    **SW_OPEN_UNRESOLVED_REFERENCES,
+}
+
+SW_CUSTOM_TEXT = 30  # swCustomInfoType_e.swCustomInfoText
+SW_PROP_REPLACE = 2  # swCustomPropertyAddOption_e.swCustomPropertyReplaceValue
+_MODEL_DOC_TYPES = {".sldprt": SW_DOC_PART, ".sldasm": SW_DOC_ASSEMBLY}
+
+# Seat-global preferences pinned around PDF re-export so stamped prints render
+# identically to build prints (_drawing_common.py keeps the same constants).
+_PREF_COLOR_NON_IMPORTED_ANNOTATION = 232
+_PREF_COLOR_IMPORTED_DRIVEN_ANNOTATION = 113
+_COLORREF_BLACK = 0
+_PREF_PDF_SHADED_DRAFT_DPI = 534
+PDF_SHADED_DRAFT_DPI = 300
+_PDF_SHADED_DRAFT_DPI_BASELINE = 96
+
+# The typelib module attach_solidworks generated; _as_model uses it to view a
+# document enumerated as IDispatch through IModelDoc2.
+_SW_MODULE: Any = None
+_MAX_RESIDENTS = 10_000
+
+
+def stamp_manifest_name(tree_name: str) -> str:
+    return f"stamp-{tree_name}.json"
 
 
 # --------------------------------------------------------------------------- #
@@ -182,7 +282,9 @@ def attach_solidworks() -> tuple[Any, str]:
     """
     import comtypes.client
 
+    global _SW_MODULE
     mod = comtypes.client.GetModule(sldworks_type_library())
+    _SW_MODULE = mod
     sw = comtypes.client.GetActiveObject(
         "SldWorks.Application", interface=mod.ISldWorks
     )
@@ -191,31 +293,8 @@ def attach_solidworks() -> tuple[Any, str]:
     return sw, revision
 
 
-def _pack_and_go_document(
-    sw: Any, source: Path, doc_type: int, zip_path: Path
-) -> tuple[Path, ...]:
-    """Pack-and-Go ``source`` and all references into a flat zip.
-
-    Pack-and-Go bundles a document with every file it references; SetSaveToName2
-    with a ``.zip`` target writes a single archive, FlattenToSingleFolder drops
-    the original folder tree so the zip opens cleanly anywhere.
-    """
-    # Discard any open docs silently first: a dirty referenced child (left by a
-    # prior motion verify) would make CloseAllDocuments(True) prompt.
-    _discard_open_documents(sw)
-    log("discarded any open documents (clean session)")
-    sw.OpenDoc6(str(source), doc_type, SW_OPEN_SILENT, "", 0, 0)
-    log(f"opened {source.name}")
-
-    active = sw.IActiveDoc2
-    if active is None:
-        raise RuntimeError(f"SolidWorks did not open {source}")
-    active_path = Path(str(active.GetPathName())).resolve()
-    if active_path != source.resolve():
-        raise RuntimeError(
-            f"active document {active_path} != Pack-and-Go source {source.resolve()}"
-        )
-
+def _save_pack_and_go(active: Any, zip_path: Path) -> tuple[Path, ...]:
+    """Pack-and-Go the active document into ``zip_path``; return original sources."""
     ext = active.Extension
     pg = ext.GetPackAndGo()
     if pg is None:
@@ -254,6 +333,31 @@ def _pack_and_go_document(
     return documents
 
 
+def _pack_and_go_document(
+    sw: Any, source: Path, doc_type: int, zip_path: Path
+) -> tuple[Path, ...]:
+    """Pack-and-Go ``source`` and all references into a flat zip.
+
+    Pack-and-Go bundles a document with every file it references; SetSaveToName2
+    with a ``.zip`` target writes a single archive, FlattenToSingleFolder drops
+    the original folder tree so the zip opens cleanly anywhere.
+    """
+    # Discard any open docs silently first: a dirty referenced child (left by a
+    # prior motion verify) would make CloseAllDocuments(True) prompt.
+    with _telemetry.span(f"package.discard {source.name}", document=source.name):
+        _discard_open_documents(sw)
+    log("discarded any open documents (clean session)")
+    active = _open_document(sw, source, doc_type)
+    log(f"opened {source.name}")
+
+    with _telemetry.span(
+        f"package.pack_and_go {source.name}", document=source.name
+    ) as sp:
+        documents = _save_pack_and_go(active, zip_path)
+        sp.set_attribute("documents", len(documents))
+    return documents
+
+
 # --------------------------------------------------------------------------- #
 # Flat-archive merge (original-source identity decides every collision)
 # --------------------------------------------------------------------------- #
@@ -263,6 +367,14 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _tree_sha256(directory: Path) -> dict[str, str]:
+    return {
+        path.name: _sha256(path)
+        for path in sorted(directory.iterdir())
+        if path.is_file()
+    }
 
 
 def _source_index(paths: tuple[Path, ...]) -> dict[str, Path]:
@@ -355,7 +467,7 @@ def _merge_pack_and_go_zip(
 # Prepared native tree
 # --------------------------------------------------------------------------- #
 def _repo_relative(path: Path) -> str:
-    """Return a repo-relative POSIX path for ``native-package.json``.
+    """Return a repo-relative POSIX path for package manifests.
 
     Farm workers and the submitter use different checkout roots, so paths
     outside the repository fail instead of leaking a machine-local path.
@@ -374,16 +486,24 @@ def _file_count(directory: Path) -> int:
     return sum(1 for path in directory.iterdir() if path.is_file())
 
 
+def prepare_pack_out(out: Path) -> None:
+    """Wipe and recreate the Pack-and-Go output directory."""
+    if out.exists():
+        shutil.rmtree(out)
+    for subdir in (NATIVE_SUBDIR, DRAWING_SUBDIR):
+        (out / subdir).mkdir(parents=True)
+
+
 def prepare_out(out: Path) -> None:
-    """Wipe and recreate the prepared-tree directory.
+    """Wipe and recreate the full prepared-tree directory.
 
     Regenerate-don't-repair: a rerun that inherited a member from a previous
     Pack-and-Go would publish a document this run never produced.
     """
     if out.exists():
         shutil.rmtree(out)
-    (out / NATIVE_SUBDIR).mkdir(parents=True)
-    (out / DRAWING_SUBDIR).mkdir(parents=True)
+    for subdir in (NATIVE_SUBDIR, DRAWING_SUBDIR, PDF_SUBDIR, PNG_SUBDIR):
+        (out / subdir).mkdir(parents=True)
 
 
 def package_top_assembly(sw: Any, out: Path) -> tuple[Path, ...]:
@@ -455,25 +575,623 @@ def package_drawings(
     return packaged
 
 
-def write_sidecar(
-    out: Path,
+# --------------------------------------------------------------------------- #
+# Release stamping (the ONLY place the real vNN enters a document)
+# --------------------------------------------------------------------------- #
+def _as_model(document: Any) -> Any:
+    """View an enumerated document through IModelDoc2.
+
+    ``GetFirstDocument`` / ``GetNext`` return IDispatch pointers that comtypes
+    may wrap as the coclass' default interface (IPartDoc/IAssemblyDoc/
+    IDrawingDoc), none of which carries ``GetPathName``; ``IActiveDoc2`` is
+    already IModelDoc2.
+    """
+    query = getattr(document, "QueryInterface", None)
+    if query is None or _SW_MODULE is None:
+        return document
+    return query(_SW_MODULE.IModelDoc2)
+
+
+def resident_documents(sw: Any) -> list[tuple[Path, Any]]:
+    """Every document resident in the session (visible or hidden), with its path.
+
+    Walks ``GetFirstDocument`` / ``GetNext``, never ``GetDocuments``: that
+    returns a SAFEARRAY of IDispatch (``VT_ARRAY | VT_DISPATCH``), which
+    comtypes cannot unpack (``KeyError: 9``).  A single IDispatch return
+    marshals fine.  The walk ends on ``None`` or a NULL comtypes pointer, which
+    is falsy.
+    """
+    residents: list[tuple[Path, Any]] = []
+    raw = sw.GetFirstDocument()
+    for _ in range(_MAX_RESIDENTS):
+        if not raw:
+            return residents
+        document = _as_model(raw)
+        name = str(document.GetPathName() or "")
+        if name:
+            residents.append((Path(name).resolve(), document))
+        raw = document.GetNext()
+    raise RuntimeError(
+        f"more than {_MAX_RESIDENTS} resident documents -- GetNext never ended"
+    )
+
+
+def _inside(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
+def assert_contained(sw: Any, tree: Path, tree_names: set[str]) -> set[str]:
+    """Fail unless every packaged model SolidWorks resolved is ``tree``'s own copy.
+
+    Opening a Pack-and-Go copy can resolve a reference through SolidWorks'
+    external-reference search rules to a document OUTSIDE the tree -- the
+    ``cad/out`` original it was packed from, or a sibling source root on a farm
+    worker.  A stamp written through such a reference lands on the wrong file
+    and the packaged copy ships unstamped, so any resident whose filename is a
+    member of this tree (or that lives under any ``cad/out``) must be the tree
+    copy itself.  Residents that are neither -- library documents such as a Hole
+    Wizard fastener SolidWorks keeps loaded from its own install -- are allowed
+    and returned so the sidecar records them.
+    """
+    tree = tree.resolve()
+    foreign: list[str] = []
+    external: set[str] = set()
+    for path, _document in resident_documents(sw):
+        if _inside(path, tree):
+            continue
+        parts = [part.casefold() for part in path.parts]
+        from_build_tree = any(
+            first == "cad" and second == "out"
+            for first, second in zip(parts, parts[1:])
+        )
+        if path.name.casefold() in tree_names or from_build_tree:
+            foreign.append(str(path))
+            continue
+        external.add(path.name)
+    if foreign:
+        raise RuntimeError(
+            f"packaged documents in {tree} resolved {len(foreign)} reference(s) "
+            f"outside the package -- a stamp would miss the shipped copy: "
+            + ", ".join(sorted(foreign))
+        )
+    return external
+
+
+def open_silently(sw: Any, path: Path, doc_type: int) -> None:
+    """``OpenDoc6`` without dialogs; fail on a load error or an unresolved reference.
+
+    comtypes returns the [in, out] Errors and Warnings ahead of the document, in
+    declaration order (pinned against the typelib in ``test_release_stamp.py``).
+    A silent open reports a component that did not load, or a configuration it
+    had to substitute, only there: the parent still opens, and the resident walk
+    cannot see a document that never loaded.
+    Other warnings are logged, not fatal: the warn line names the document, the
+    warning bits and every reference resident with it, since ``OpenDoc6`` does
+    not say which reference an ``IdMismatch`` came from.
+    """
+    # Named for the document: the watchdog's idle abort reports the last span
+    # boundary, so a wedged open names the file it wedged on.
+    with _telemetry.span(
+        f"package.open {path.name}", document=path.name, doc_type=doc_type
+    ):
+        errors, warnings, _document = sw.OpenDoc6(
+            str(path), doc_type, SW_OPEN_SILENT, "", 0, 0
+        )
+    if errors:
+        raise RuntimeError(f"OpenDoc6 {path.name}: swFileLoadError_e {errors:#x}")
+    unresolved = [
+        name for bit, name in SW_OPEN_UNRESOLVED_REFERENCES.items() if warnings & bit
+    ]
+    if unresolved:
+        raise RuntimeError(
+            f"OpenDoc6 {path.name}: references did not resolve ({', '.join(unresolved)}, "
+            f"swFileLoadWarning_e {warnings:#x})"
+        )
+    if not warnings:
+        return
+    named = [name for bit, name in SW_OPEN_WARNINGS.items() if warnings & bit]
+    references = sorted(
+        resident.name
+        for resident, _doc in resident_documents(sw)
+        if resident != path.resolve()
+    )
+    _telemetry.warn(
+        f"OpenDoc6 {path.name}: swFileLoadWarning_e {warnings:#x} "
+        f"({', '.join(named) or 'unnamed'}); resident references: "
+        f"{', '.join(references) or 'none'}",
+        document=path.name,
+        load_warnings=warnings,
+        load_warning_names=named,
+        references=references,
+    )
+
+
+def _open_document(sw: Any, path: Path, doc_type: int) -> Any:
+    """Open ``path`` silently and return it as the active IModelDoc2."""
+    open_silently(sw, path, doc_type)
+    active = sw.IActiveDoc2
+    if active is None:
+        raise RuntimeError(f"SolidWorks did not open {path}")
+    active_path = Path(str(active.GetPathName())).resolve()
+    if active_path != path.resolve():
+        raise RuntimeError(f"active document {active_path} != opened {path.resolve()}")
+    return active
+
+
+def set_document_property(document: Any, name: str, value: str) -> str:
+    """Write one file-level text property and prove it by reading it back."""
+    manager = document.Extension.CustomPropertyManager("")
+    if manager is None:
+        raise RuntimeError("CustomPropertyManager unavailable")
+    manager.Add3(name, SW_CUSTOM_TEXT, value, SW_PROP_REPLACE)
+    back = str(document.GetCustomInfoValue("", name) or "")
+    if back != value:
+        raise RuntimeError(
+            f"custom property {name} reads {back!r} after writing {value!r}"
+        )
+    return back
+
+
+def _file_state(path: Path) -> tuple[int, int]:
+    stat = path.stat()
+    return stat.st_mtime_ns, stat.st_size
+
+
+def save_document(document: Any, path: Path) -> None:
+    """``Save3`` in place: it must report success AND rewrite the file on disk.
+
+    comtypes returns the [in, out] Errors and Warnings ahead of the result, in
+    declaration order (pinned against the typelib in ``test_release_stamp.py``).
+    A save that touched the file and then failed must not pass as stamped CAD,
+    and a reported success that left the file as it was is no proof either.
+    """
+    before = _file_state(path)
+    with _telemetry.span(f"package.save {path.name}", document=path.name):
+        errors, warnings, saved = document.Save3(SW_SAVE_SILENT)
+    if errors or not saved:
+        raise RuntimeError(
+            f"Save3 failed on {path.name}: swFileSaveError_e {errors:#x}, "
+            f"swFileSaveWarning_e {warnings:#x}, result {saved!r}"
+        )
+    if _file_state(path) == before:
+        raise RuntimeError(f"Save3 did not rewrite {path.name}")
+
+
+def _pin_annotation_ink(sw: Any) -> None:
+    """Pin driven / non-imported annotation ink to black, matching drawing builds."""
+    for pref in (
+        _PREF_COLOR_NON_IMPORTED_ANNOTATION,
+        _PREF_COLOR_IMPORTED_DRIVEN_ANNOTATION,
+    ):
+        if int(sw.GetUserPreferenceIntegerValue(pref)) == _COLORREF_BLACK:
+            continue
+        if not sw.SetUserPreferenceIntegerValue(pref, _COLORREF_BLACK):
+            raise RuntimeError(f"failed to set annotation colour pref {pref}")
+        if int(sw.GetUserPreferenceIntegerValue(pref)) != _COLORREF_BLACK:
+            raise RuntimeError(f"annotation colour pref {pref} did not persist")
+
+
+@contextlib.contextmanager
+def _pdf_shaded_raster_dpi(sw: Any, span: Any) -> Iterator[None]:
+    """Raise seat-global PDF shaded/draft DPI to 300 during export, then restore 96."""
+    pref = _PREF_PDF_SHADED_DRAFT_DPI
+    before = int(sw.GetUserPreferenceIntegerValue(pref))
+    span.set_attribute("pdf.shaded_draft_dpi.before", before)
+    span.set_attribute("pdf.shaded_draft_dpi.baseline", _PDF_SHADED_DRAFT_DPI_BASELINE)
+    exporting = True
+    try:
+        sw.SetUserPreferenceIntegerValue(pref, PDF_SHADED_DRAFT_DPI)
+        applied = int(sw.GetUserPreferenceIntegerValue(pref))
+        span.set_attribute("pdf.shaded_draft_dpi.applied", applied)
+        if applied != PDF_SHADED_DRAFT_DPI:
+            raise RuntimeError(
+                f"PDF shaded/draft DPI did not persist: wanted "
+                f"{PDF_SHADED_DRAFT_DPI}, seat reports {applied}"
+            )
+        yield
+        exporting = False
+    finally:
+        try:
+            sw.SetUserPreferenceIntegerValue(pref, _PDF_SHADED_DRAFT_DPI_BASELINE)
+            restored = int(sw.GetUserPreferenceIntegerValue(pref))
+        except Exception as exc:  # noqa: BLE001
+            if not exporting:
+                raise
+            _telemetry.warn(
+                f"[seat] PDF shaded/draft DPI restore failed during a failed export: {exc!r}",
+                error=repr(exc),
+            )
+        else:
+            span.set_attribute("pdf.shaded_draft_dpi.restored", restored)
+            refused = (
+                f"PDF shaded/draft DPI restore refused: wanted "
+                f"{_PDF_SHADED_DRAFT_DPI_BASELINE}, seat reports {restored}"
+            )
+            if restored != _PDF_SHADED_DRAFT_DPI_BASELINE:
+                if exporting:
+                    _telemetry.warn(f"[seat] {refused}", restored=restored)
+                else:
+                    raise RuntimeError(refused)
+
+
+def export_pdf(sw: Any, document: Any, pdf: Path) -> None:
+    """Export ``document`` to ``pdf`` using the same seat preferences as drawing builds."""
+    pdf.parent.mkdir(parents=True, exist_ok=True)
+    pdf.unlink(missing_ok=True)
+    _pin_annotation_ink(sw)
+    with _telemetry.span(f"package.export_pdf {pdf.name}", document=pdf.name) as sp:
+        with _pdf_shaded_raster_dpi(sw, sp):
+            result = document.SaveAs3(str(pdf), 0, 0)
+    if not pdf.is_file() or pdf.stat().st_size == 0:
+        raise RuntimeError(f"SaveAs3 produced no PDF at {pdf} (result {result!r})")
+
+
+def _stale_revisions(sw: Any, tree: Path, revision: str) -> list[str]:
+    """Tree models resident with a Revision other than ``revision``.
+
+    A drawing opens its models FROM DISK, so this reads back what the model
+    pass saved -- the round trip that proves the stamp reached the file.
+    """
+    stale = []
+    for path, document in resident_documents(sw):
+        if path.suffix.casefold() not in _MODEL_DOC_TYPES or not _inside(path, tree):
+            continue
+        value = str(document.GetCustomInfoValue("", REVISION_PROPERTY) or "")
+        if value != revision:
+            stale.append(f"{path.name}={value!r}")
+    return stale
+
+
+def _require_source_resident(sw: Any, tree: Path, drawing: Path, source: str) -> None:
+    """The drawing's own model must have loaded from this tree.
+
+    A silent open never shows the missing-reference dialog: a drawing whose
+    model failed to resolve opens on its cached views, nothing foreign is
+    resident, nothing stale is found -- and its REV cell would keep the build's
+    ``DEV``.  So the model it documents must be resident, as the tree's copy.
+    """
+    wanted = source.casefold()
+    for path, _document in resident_documents(sw):
+        if path.name.casefold() == wanted and _inside(path, tree.resolve()):
+            return
+    raise RuntimeError(
+        f"{tree.name}/{drawing.name} opened without its model {source} -- "
+        "the reference did not resolve, so its REV cell cannot refresh"
+    )
+
+
+def stamp_models(
+    sw: Any, tree: Path, revision: str
+) -> tuple[dict[str, dict[str, str]], set[str]]:
+    """Stamp ``Revision`` into every packaged part, then every assembly.
+
+    Parts go first so an assembly (whose save may rewrite dirty children) only
+    ever loads already-stamped parts.  The order is also load-bearing for
+    reference resolution: SolidWorks searches the folder it last opened from
+    BEFORE the referencing document's own folder, so opening this tree's parts
+    directly first makes the tree the "last path" by the time any assembly or
+    drawing resolves its children.  Each document opens in an empty session,
+    is proven contained, stamped, read back and saved.
+    """
+    files = sorted(path for path in tree.iterdir() if path.is_file())
+    tree_names = {path.name.casefold() for path in files}
+    models = [path for path in files if path.suffix.casefold() == ".sldprt"]
+    models += [path for path in files if path.suffix.casefold() == ".sldasm"]
+    external: set[str] = set()
+    readbacks: dict[str, dict[str, str]] = {}
+    with _telemetry.span(
+        "package.stamp_models", tree=tree.name, documents=len(models)
+    ):
+        for path in models:
+            with _telemetry.span(f"package.discard {path.name}", document=path.name):
+                _discard_open_documents(sw)
+            document = _open_document(
+                sw, path, _MODEL_DOC_TYPES[path.suffix.casefold()]
+            )
+            external |= assert_contained(sw, tree, tree_names)
+            readback = set_document_property(document, REVISION_PROPERTY, revision)
+            save_document(document, path)
+            readbacks[path.name] = {
+                "property": REVISION_PROPERTY,
+                "value": readback,
+                "sha256": _sha256(path),
+            }
+            log(f"stamped {tree.name}/{path.name} Revision={revision}")
+        _discard_open_documents(sw)
+    return readbacks, external
+
+
+def stamp_drawings(
+    sw: Any,
+    tree: Path,
+    revision: str,
+    pdf_dir: Path | None,
+) -> tuple[dict[str, Path], dict[str, dict[str, str]], set[str]]:
+    """Stamp ``BUILD_ID``, refresh the REV cell and save every packaged drawing.
+
+    With ``pdf_dir`` (the portable tree), each registered drawing is also
+    exported to ``pdf_dir/<stem>.pdf`` after its save.  Returns the exported
+    PDFs by drawing name, per-file readback records, and external library
+    residents seen.
+    """
+    files = sorted(path for path in tree.iterdir() if path.is_file())
+    tree_names = {path.name.casefold() for path in files}
+    drawings = [path for path in files if path.suffix.casefold() == ".slddrw"]
+    registered = {
+        outputs["slddrw"].name.casefold(): (name, outputs)
+        for name, outputs in DRAWING_OUTPUTS.items()
+    }
+    exported: dict[str, Path] = {}
+    readbacks: dict[str, dict[str, str]] = {}
+    external: set[str] = set()
+    for path in drawings:
+        with _telemetry.span(
+            "package.stamp_drawing", tree=tree.name, drawing=path.name
+        ) as sp:
+            with _telemetry.span(f"package.discard {path.name}", document=path.name):
+                _discard_open_documents(sw)
+            document = _open_document(sw, path, SW_DOC_DRAWING)
+            external |= assert_contained(sw, tree, tree_names)
+            entry = registered.get(path.name.casefold())
+            if entry is not None:
+                _require_source_resident(sw, tree, path, DRAWING_SOURCES[entry[0]])
+            stale = _stale_revisions(sw, tree, revision)
+            if stale:
+                raise RuntimeError(
+                    f"{tree.name}/{path.name} references models without Revision "
+                    f"{revision}: {', '.join(stale)}"
+                )
+            readback = set_document_property(document, BUILD_ID_PROPERTY, revision)
+            # The REV cell is a $PRPSHEET link: a rebuild re-reads the stamped
+            # model property before the save and the export capture it.
+            if not document.ForceRebuild3(False):
+                raise RuntimeError(f"ForceRebuild3 failed on {tree.name}/{path.name}")
+            save_document(document, path)
+            readbacks[path.name] = {
+                "property": BUILD_ID_PROPERTY,
+                "value": readback,
+                "sha256": _sha256(path),
+            }
+            if pdf_dir is not None and entry is not None:
+                name, outputs = entry
+                pdf = pdf_dir / outputs["pdf"].name
+                export_pdf(sw, document, pdf)
+                exported[name] = pdf
+                sp.set_attribute("pdf", pdf.name)
+    _discard_open_documents(sw)
+    return exported, readbacks, external
+
+
+def stamp_tree(
+    sw: Any, tree: Path, revision: str, pdf_dir: Path | None
+) -> dict[str, Any]:
+    """Stamp every model and drawing inside one packaged tree."""
+    with _telemetry.span(
+        "package.stamp_tree", tree=tree.name, revision=revision
+    ) as sp:
+        model_readbacks, model_external = stamp_models(sw, tree, revision)
+        exported, drawing_readbacks, drawing_external = stamp_drawings(
+            sw, tree, revision, pdf_dir
+        )
+        external = sorted(model_external | drawing_external)
+        sp.set_attribute("models", len(model_readbacks))
+        sp.set_attribute("drawings", len(drawing_readbacks))
+        sp.set_attribute("pdfs", len(exported))
+        sp.set_attribute("external_residents", len(external))
+    return {
+        "tree": tree.name,
+        "revision": revision,
+        "models": len(model_readbacks),
+        "drawings": len(drawing_readbacks),
+        "files": {**model_readbacks, **drawing_readbacks},
+        "pdfs": exported,
+        "external_residents": external,
+    }
+
+
+def stamp_release(sw: Any, out: Path, revision: str) -> dict[str, Any]:
+    """Stamp both packaged trees with ``revision``; export the release PDFs.
+
+    ``solidworks/`` is the flat native set, ``slddrw/`` the portable drawing
+    set with its own model copies -- both ship, so both are stamped.  PDFs come
+    from the portable copies (the documents a consumer opens standalone).
+    """
+    stamped: dict[str, Any] = {"revision": revision, "trees": {}}
+    pdfs: dict[str, Path] = {}
+    external: set[str] = set()
+    with _telemetry.span("package.stamp_release", revision=revision) as sp:
+        for subdir, pdf_dir in (
+            (NATIVE_SUBDIR, None),
+            (DRAWING_SUBDIR, out / PDF_SUBDIR),
+        ):
+            tree_result = stamp_tree(sw, out / subdir, revision, pdf_dir)
+            external.update(tree_result["external_residents"])
+            pdfs.update(tree_result["pdfs"])
+            stamped["trees"][subdir] = {
+                "models": tree_result["models"],
+                "drawings": tree_result["drawings"],
+                "files": tree_result["files"],
+            }
+        missing = sorted(set(DRAWING_OUTPUTS) - set(pdfs))
+        if missing:
+            raise RuntimeError(
+                f"no stamped portable drawing to export for: {', '.join(missing)}"
+            )
+        stamped["external_residents"] = sorted(external)
+        sp.set_attribute("pdfs", len(pdfs))
+        sp.set_attribute("external_residents", len(external))
+    stamped["pdfs"] = pdfs
+    return stamped
+
+
+# --------------------------------------------------------------------------- #
+# Release prints (offline: no seat needed)
+# --------------------------------------------------------------------------- #
+def build_pdf_facts(build_pdf: Path) -> tuple[str, int]:
+    """Title and page count of the build's own print for this drawing.
+
+    The drawing task sanitized its PDF with the drawing's title and checked its
+    page count against the sheets; the release print must match both.
+    """
+    from pypdf import PdfReader
+
+    if not build_pdf.is_file():
+        raise RuntimeError(f"build PDF missing: {build_pdf} -- rerun its drawing task")
+    reader = PdfReader(build_pdf)
+    title = str((reader.metadata or {}).get("/Title") or "")
+    if not title:
+        raise RuntimeError(f"build PDF has no /Title: {build_pdf}")
+    return title, len(reader.pages)
+
+
+def page_layouts(pdf: Path, allowed: Sequence[DrawingLayout]) -> tuple[DrawingLayout, ...]:
+    """Match each PDF page to the one allowed ASME B orientation it measures.
+
+    Measured with pdfium, the renderer ``render_pdf_png`` validates against.
+    """
+    import pypdfium2 as pdfium
+
+    document = pdfium.PdfDocument(str(pdf))
+    sizes: list[tuple[float, float]] = []
+    try:
+        for index in range(len(document)):
+            page = document[index]
+            sizes.append((float(page.get_width()), float(page.get_height())))
+            page.close()
+    finally:
+        document.close()
+    layouts: list[DrawingLayout] = []
+    for index, size in enumerate(sizes, start=1):
+        matches = [
+            layout
+            for layout in allowed
+            if all(
+                abs(actual - expected) <= 72.0 / DRAWING_TEMPLATES[layout].dpi + 1e-6
+                for actual, expected in zip(
+                    size,
+                    (
+                        DRAWING_TEMPLATES[layout].width_m / 0.0254 * 72.0,
+                        DRAWING_TEMPLATES[layout].height_m / 0.0254 * 72.0,
+                    ),
+                    strict=True,
+                )
+            )
+        ]
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"{pdf.name} page {index} ({size[0]:g} x {size[1]:g} pt) matches "
+                f"{len(matches)} of the allowed layouts {[item.value for item in allowed]}"
+            )
+        layouts.append(matches[0])
+    return tuple(layouts)
+
+
+def assert_pdf_revision(pdf: Path, revision: str, *, pages: int) -> None:
+    """Both title-block cells on every page name ``revision``; none says ``DEV``.
+
+    End-to-end proof that the title block's REV (a link to the model) and
+    BUILD (the drawing's own property) cells refreshed before the export. The
+    BUILD cell extracts as ``BUILD <id>`` and the REV cell as a bare token, so
+    each is checked on its own: a stale REV next to a fresh BUILD fails.
+    """
+    from pypdf import PdfReader
+
+    reader = PdfReader(pdf)
+    if len(reader.pages) != pages:
+        raise RuntimeError(f"{pdf.name} has {len(reader.pages)} pages, expected {pages}")
+    wanted = re.compile(rf"\b{re.escape(revision)}\b")
+    build = re.compile(rf"\b{re.escape(BUILD_REVISION)}\b")
+    build_cell = re.compile(r"\bBUILD\s+(\S+)")
+    for index, page in enumerate(reader.pages, start=1):
+        text = page.extract_text() or ""
+        if build.search(text):
+            raise RuntimeError(f"{pdf.name} page {index} still says {BUILD_REVISION}")
+        cells = build_cell.findall(text)
+        if cells != [revision]:
+            raise RuntimeError(
+                f"{pdf.name} page {index} BUILD cell does not name {revision}: {cells}"
+            )
+        if not wanted.search(build_cell.sub("", text)):
+            raise RuntimeError(
+                f"{pdf.name} page {index} REV cell does not name {revision}"
+            )
+
+
+def verify_release_print_matches_build(
+    build_pdf: Path, release_pdf: Path, *, name: str
+) -> dict[str, Any]:
+    """Prove the re-exported release PDF matches the reviewed build PDF.
+
+    Uses ``_drawing_diff.compare_drawings`` (the same page rule the release
+    drawing diff and machinist-review carry use): only masked title-block
+    BUILD/REV values may differ. Any geometry, text, or layout drift fails
+    packaging before publication.
+    """
+    import _drawing_diff
+
+    result = _drawing_diff.compare_drawings(build_pdf, release_pdf)
+    if not result["unchanged"]:
+        raise RuntimeError(
+            f"{name}: stamped release print drifted from build print "
+            f"({result['reason']})"
+        )
+    return result
+
+
+def finish_release_prints(
+    out: Path, revision: str, pdfs: dict[str, Path]
+) -> dict[str, dict[str, Any]]:
+    """Sanitize, verify (REV/BUILD + compare_drawings) and render every release PDF."""
+    from _drawing_common import render_pdf_png, sanitize_pdf_metadata
+
+    prints: dict[str, dict[str, Any]] = {}
+    with _telemetry.span("package.release_prints", drawings=len(pdfs)):
+        for name, pdf in sorted(pdfs.items()):
+            outputs = DRAWING_OUTPUTS[name]
+            title, pages = build_pdf_facts(outputs["pdf"])
+            sanitize_pdf_metadata(pdf, title=title, expected_pages=pages)
+            assert_pdf_revision(pdf, revision, pages=pages)
+            comparison = verify_release_print_matches_build(
+                outputs["pdf"], pdf, name=name
+            )
+            layouts = page_layouts(pdf, DRAWING_LAYOUTS[name])
+            png = out / PNG_SUBDIR / outputs["png"].name
+            render_pdf_png(
+                pdf,
+                png,
+                layout=DRAWING_LAYOUTS[name][0],
+                expected_pages=pages,
+                page_layouts=layouts,
+            )
+            prints[name] = {
+                "pdf": _repo_relative(pdf),
+                "png": _repo_relative(png),
+                "print_comparison": comparison,
+            }
+    return prints
+
+
+# --------------------------------------------------------------------------- #
+# Sidecar & stage manifests
+# --------------------------------------------------------------------------- #
+def write_pack_manifest(
+    pack_dir: Path,
     revision: str,
     documents: tuple[Path, ...],
     drawings: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
-    """Write ``native-package.json``: every COM-derived fact the publisher needs.
-
-    Paths are repo-relative POSIX (see the module docstring); ``native_files`` /
-    ``drawing_files`` let the publisher prove the tree it restored from the remote
-    cache is the tree this run produced.
-    """
-    native_dir = out / NATIVE_SUBDIR
-    drawing_dir = out / DRAWING_SUBDIR
-    package = {
-        "schema": SIDECAR_SCHEMA,
+    """Write ``pack-manifest.json`` describing the unstamped Pack-and-Go trees."""
+    native_dir = pack_dir / NATIVE_SUBDIR
+    drawing_dir = pack_dir / DRAWING_SUBDIR
+    manifest = {
+        "schema": PACK_MANIFEST_SCHEMA,
         "solidworks_revision": revision,
         "packaged_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "out_dir": _repo_relative(out),
+        "out_dir": _repo_relative(pack_dir),
         "native_dir": _repo_relative(native_dir),
         "drawing_dir": _repo_relative(drawing_dir),
         "top_assembly": _repo_relative(OUT_SLDASM / f"{TOP_ASSEMBLY}.SLDASM"),
@@ -481,60 +1199,403 @@ def write_sidecar(
         "top_assembly_sources": sorted(_repo_relative(path) for path in documents),
         "native_files": _file_count(native_dir),
         "drawing_files": _file_count(drawing_dir),
+        "tree_sha256": {
+            NATIVE_SUBDIR: _tree_sha256(native_dir),
+            DRAWING_SUBDIR: _tree_sha256(drawing_dir),
+        },
         "drawings": drawings,
+    }
+    path = pack_dir / PACK_MANIFEST_NAME
+    path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    log(
+        f"pack manifest: {manifest['native_files']} files in {NATIVE_SUBDIR}/ "
+        f"({manifest['documents']} referenced documents), "
+        f"{manifest['drawing_files']} in {DRAWING_SUBDIR}/ for "
+        f"{len(drawings)} drawings -> {path.name}"
+    )
+    return manifest
+
+
+def write_sidecar(
+    out: Path,
+    revision: str,
+    documents: tuple[Path, ...],
+    drawings: dict[str, dict[str, Any]],
+    *,
+    cad_revision: str,
+    stamped: dict[str, Any],
+    prints: dict[str, dict[str, Any]],
+    document_count: int | None = None,
+    top_assembly_sources: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Write ``native-package.json``: every COM-derived fact the publisher needs.
+
+    Paths are repo-relative POSIX; ``native_files`` / ``drawing_files`` let the
+    publisher prove the tree it restored from the remote cache is the tree this
+    run produced.  ``cad_revision`` is the release number every packaged
+    document was stamped with; the publisher refuses to ship a tree stamped for
+    any other tag.  ``stamped`` records per-tree counts and per-file readback.
+    Each drawing entry gains ``pdf``, ``png``, and ``print_comparison`` from
+    its stamped portable copy.
+    """
+    native_dir = out / NATIVE_SUBDIR
+    drawing_dir = out / DRAWING_SUBDIR
+    missing = sorted(set(drawings) - set(prints))
+    if missing:
+        raise RuntimeError(f"no release print for drawing(s): {', '.join(missing)}")
+    merged_drawings = {
+        name: {**entry, **prints[name]} for name, entry in sorted(drawings.items())
+    }
+    sources_list = (
+        list(top_assembly_sources)
+        if top_assembly_sources is not None
+        else sorted(_repo_relative(path) for path in documents)
+    )
+    package = {
+        "schema": SIDECAR_SCHEMA,
+        "solidworks_revision": revision,
+        "cad_revision": cad_revision,
+        "stamped": {key: value for key, value in stamped.items() if key != "pdfs"},
+        "packaged_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "out_dir": _repo_relative(out),
+        "native_dir": _repo_relative(native_dir),
+        "drawing_dir": _repo_relative(drawing_dir),
+        "top_assembly": _repo_relative(OUT_SLDASM / f"{TOP_ASSEMBLY}.SLDASM"),
+        "documents": len(documents) if document_count is None else document_count,
+        "top_assembly_sources": sources_list,
+        "native_files": _file_count(native_dir),
+        "drawing_files": _file_count(drawing_dir),
+        "drawings": merged_drawings,
     }
     sidecar = out / SIDECAR_NAME
     sidecar.write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
     log(
-        f"native package: {package['native_files']} files in {NATIVE_SUBDIR}/ "
+        f"native package: stamped {cad_revision}; "
+        f"{package['native_files']} files in {NATIVE_SUBDIR}/ "
         f"({package['documents']} referenced documents), "
         f"{package['drawing_files']} in {DRAWING_SUBDIR}/ for "
-        f"{len(drawings)} drawings -> {sidecar.name}"
+        f"{len(merged_drawings)} drawings -> {sidecar.name}"
     )
     return package
 
 
-def package_native(out: Path) -> dict[str, Any]:
-    """Produce the whole prepared tree + sidecar under ``out``."""
+# --------------------------------------------------------------------------- #
+# Watchdog-guarded COM session runners
+# --------------------------------------------------------------------------- #
+@contextlib.contextmanager
+def _watchdog_seat() -> Iterator[tuple[Any, str]]:
+    """Arm the COM watchdog, attach SolidWorks, release before work & on exit."""
+    _watchdog.start()
+    try:
+        with _telemetry.span("package.attach"):
+            sw, revision = attach_solidworks()
+        failed = False
+        try:
+            # Release the seat BEFORE wiping outputs: a run that died mid-run
+            # (watchdog abort, leaf timeout) can leave a packaged copy open and
+            # the seat's working directory parked inside the output tree.
+            with _telemetry.span("package.release_seat", phase="before-wipe"):
+                _release_seat(sw)
+            yield sw, revision
+        except Exception:
+            failed = True
+            raise
+        finally:
+            try:
+                with _telemetry.span("package.release_seat"):
+                    _release_seat(sw)
+            except Exception:
+                _telemetry.error(
+                    "could not close every open document -- SolidWorks may still "
+                    "share-lock a cad/out document, which fails the next task's "
+                    "out-of-seat cache restore with PermissionError(13); close "
+                    "SolidWorks' documents (or run release_seat_documents.py)",
+                    exc_info=True,
+                )
+                if not failed:
+                    raise
+    finally:
+        _watchdog.stop()
+
+
+def _require_pack_prerequisites() -> Path:
     top = OUT_SLDASM / f"{TOP_ASSEMBLY}.SLDASM"
     if not top.exists():
         raise SystemExit(f"!!  {top} not built -- run doit first")
     if not DRAWING_OUTPUTS:
         raise SystemExit("!!  the drawing registry is empty -- nothing to package")
+    return top
 
-    prepare_out(out)
-    RELEASE_DIR.mkdir(parents=True, exist_ok=True)
-    sw, revision = attach_solidworks()
-    failed = False
-    try:
+
+def package_pack(pack_dir: Path) -> dict[str, Any]:
+    """``package:pack``: Pack-and-Go top assembly and drawings without stamping."""
+    top = _require_pack_prerequisites()
+    with _watchdog_seat() as (sw, revision):
+        prepare_pack_out(pack_dir)
+        RELEASE_DIR.mkdir(parents=True, exist_ok=True)
+        with _telemetry.span("package.top_assembly", document=top.name) as sp:
+            documents = package_top_assembly(sw, pack_dir)
+            sp.set_attribute("documents", len(documents))
+        native_sources = _source_index(documents)
+        drawings = package_drawings(sw, pack_dir, native_sources)
+    with _telemetry.span("package.pack_manifest"):
+        return write_pack_manifest(pack_dir, revision, documents, drawings)
+
+
+def _load_pack_manifest(pack_dir: Path) -> tuple[dict[str, Any], str]:
+    path = pack_dir / PACK_MANIFEST_NAME
+    if not path.is_file():
+        raise RuntimeError(
+            f"{path} missing -- run `doit package:pack` before stamping"
+        )
+    raw = path.read_bytes()
+    manifest = json.loads(raw.decode("utf-8"))
+    if manifest.get("schema") != PACK_MANIFEST_SCHEMA:
+        raise RuntimeError(
+            f"{path} has schema={manifest.get('schema')!r}, expected "
+            f"{PACK_MANIFEST_SCHEMA}"
+        )
+    return manifest, hashlib.sha256(raw).hexdigest()
+
+
+def _copy_verified_pack_tree(
+    pack_dir: Path, out: Path, tree_name: str, expected_hashes: dict[str, str]
+) -> Path:
+    """Copy one verified Pack-and-Go subtree into ``out / tree_name``."""
+    source_dir = pack_dir / tree_name
+    if not source_dir.is_dir():
+        raise RuntimeError(f"Pack-and-Go tree missing: {source_dir}")
+    actual_hashes = _tree_sha256(source_dir)
+    if actual_hashes != expected_hashes:
+        raise RuntimeError(
+            f"Pack-and-Go tree {source_dir} does not match {PACK_MANIFEST_NAME}"
+        )
+    target_dir = out / tree_name
+    if target_dir.exists():
+        shutil.rmtree(target_dir)
+    target_dir.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source_dir, target_dir)
+    if tree_name == DRAWING_SUBDIR:
+        for subdir in (PDF_SUBDIR, PNG_SUBDIR):
+            path = out / subdir
+            if path.exists():
+                shutil.rmtree(path)
+            path.mkdir(parents=True)
+    return target_dir
+
+
+def package_stamp_tree(pack_dir: Path, out: Path, tree_name: str) -> dict[str, Any]:
+    """``package:stamp:<tree>``: stamp one tree (and prints for ``slddrw``)."""
+    if tree_name not in STAMP_TREES:
+        raise ValueError(f"unknown package stamp tree {tree_name!r}")
+    pack_manifest, pack_sha = _load_pack_manifest(pack_dir)
+    expected_hashes = pack_manifest["tree_sha256"][tree_name]
+    cad_revision = _config.release_revision()
+    pdf_dir = out / PDF_SUBDIR if tree_name == DRAWING_SUBDIR else None
+
+    with _watchdog_seat() as (sw, sw_revision):
+        tree_dir = _copy_verified_pack_tree(pack_dir, out, tree_name, expected_hashes)
+        tree_result = stamp_tree(sw, tree_dir, cad_revision, pdf_dir)
+
+    prints: dict[str, dict[str, Any]] = {}
+    if tree_name == DRAWING_SUBDIR:
+        missing = sorted(set(DRAWING_OUTPUTS) - set(tree_result["pdfs"]))
+        if missing:
+            raise RuntimeError(
+                f"no stamped portable drawing to export for: {', '.join(missing)}"
+            )
+        prints = finish_release_prints(out, cad_revision, tree_result["pdfs"])
+
+    receipt = {
+        "schema": STAMP_MANIFEST_SCHEMA,
+        "tree": tree_name,
+        "pack_manifest_sha256": pack_sha,
+        "solidworks_revision": sw_revision,
+        "cad_revision": cad_revision,
+        "stamped_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "models": tree_result["models"],
+        "drawings": tree_result["drawings"],
+        "files": tree_result["files"],
+        "external_residents": tree_result["external_residents"],
+        "prints": prints,
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    receipt_path = out / stamp_manifest_name(tree_name)
+    receipt_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    log(
+        f"stamp manifest ({tree_name}): {cad_revision}, "
+        f"{receipt['models']} models, {receipt['drawings']} drawings -> {receipt_path.name}"
+    )
+    return receipt
+
+
+def assemble_native_package(pack_dir: Path, out: Path) -> dict[str, Any]:
+    """``package:release`` (seat-free): verify both tree stamps and write sidecar."""
+    pack_manifest, pack_sha = _load_pack_manifest(pack_dir)
+    cad_revision = _config.release_revision()
+    receipts: dict[str, dict[str, Any]] = {}
+    external: set[str] = set()
+    trees: dict[str, Any] = {}
+
+    for tree_name in STAMP_TREES:
+        receipt_path = out / stamp_manifest_name(tree_name)
+        if not receipt_path.is_file():
+            raise RuntimeError(
+                f"{receipt_path} missing -- run `doit package:stamp:{tree_name}`"
+            )
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if receipt.get("schema") != STAMP_MANIFEST_SCHEMA:
+            raise RuntimeError(
+                f"{receipt_path} has schema={receipt.get('schema')!r}, expected "
+                f"{STAMP_MANIFEST_SCHEMA}"
+            )
+        if receipt.get("tree") != tree_name:
+            raise RuntimeError(
+                f"{receipt_path} records tree={receipt.get('tree')!r}, expected {tree_name!r}"
+            )
+        if receipt.get("pack_manifest_sha256") != pack_sha:
+            raise RuntimeError(
+                f"{receipt_path} was stamped from a different {PACK_MANIFEST_NAME}"
+            )
+        if receipt.get("cad_revision") != cad_revision:
+            raise RuntimeError(
+                f"{receipt_path} was stamped CAD Revision {receipt.get('cad_revision')!r}, "
+                f"expected {cad_revision!r}"
+            )
+        tree_dir = out / tree_name
+        if not tree_dir.is_dir():
+            raise RuntimeError(f"stamped tree directory missing: {tree_dir}")
+        actual_hashes = _tree_sha256(tree_dir)
+        expected_files = receipt["files"]
+        if set(actual_hashes) != set(expected_files):
+            raise RuntimeError(
+                f"stamped tree {tree_dir} file set disagrees with {receipt_path.name}"
+            )
+        for name, entry in expected_files.items():
+            if entry.get("value") != cad_revision:
+                raise RuntimeError(
+                    f"{receipt_path.name}: {name} readback {entry.get('value')!r} != {cad_revision!r}"
+                )
+            if actual_hashes[name] != entry.get("sha256"):
+                raise RuntimeError(
+                    f"stamped file {tree_dir / name} digest differs from {receipt_path.name}"
+                )
+        receipts[tree_name] = receipt
+        external.update(receipt.get("external_residents", ()))
+        trees[tree_name] = {
+            "models": receipt["models"],
+            "drawings": receipt["drawings"],
+            "files": expected_files,
+        }
+
+    # Re-root drawing native/portable paths from pack_dir into out.
+    rerooted_drawings: dict[str, dict[str, Any]] = {}
+    for drawing_name, entry in pack_manifest["drawings"].items():
+        native_name = Path(entry["native_slddrw"]).name
+        portable_name = Path(entry["portable_slddrw"]).name
+        rerooted_drawings[drawing_name] = {
+            "source": entry["source"],
+            "native_slddrw": _repo_relative(out / NATIVE_SUBDIR / native_name),
+            "portable_slddrw": _repo_relative(out / DRAWING_SUBDIR / portable_name),
+            "sources": list(entry["sources"]),
+        }
+
+    stamped = {
+        "revision": cad_revision,
+        "trees": trees,
+        "external_residents": sorted(external),
+    }
+    prints = receipts[DRAWING_SUBDIR]["prints"]
+    with _telemetry.span("package.sidecar"):
+        return write_sidecar(
+            out,
+            pack_manifest["solidworks_revision"],
+            (),
+            rerooted_drawings,
+            cad_revision=cad_revision,
+            stamped=stamped,
+            prints=prints,
+            document_count=pack_manifest["documents"],
+            top_assembly_sources=pack_manifest["top_assembly_sources"],
+        )
+
+
+def _package_with_seat(
+    out: Path, top: Path, cad_revision: str
+) -> tuple[str, tuple[Path, ...], dict[str, dict[str, Any]], dict[str, Any]]:
+    """Attach, Pack-and-Go top assembly and drawings, stamp both trees, release seat."""
+    with _watchdog_seat() as (sw, revision):
+        prepare_out(out)
+        RELEASE_DIR.mkdir(parents=True, exist_ok=True)
         with _telemetry.span("package.top_assembly", document=top.name) as sp:
             documents = package_top_assembly(sw, out)
             sp.set_attribute("documents", len(documents))
         native_sources = _source_index(documents)
         drawings = package_drawings(sw, out, native_sources)
-    except Exception:
-        failed = True
-        raise
-    finally:
-        try:
-            _release_seat(sw)
-        except Exception:
-            _telemetry.error(
-                "could not close every open document -- SolidWorks may still "
-                "share-lock a cad/out document, which fails the next task's "
-                "out-of-seat cache restore with PermissionError(13); close "
-                "SolidWorks' documents (or run release_seat_documents.py)",
-                exc_info=True,
-            )
-            if not failed:
-                raise
-    return write_sidecar(out, revision, documents, drawings)
+        stamped = stamp_release(sw, out, cad_revision)
+    return revision, documents, drawings, stamped
+
+
+def package_native(out: Path) -> dict[str, Any]:
+    """Produce the whole prepared stamped tree + prints + sidecar under ``out``."""
+    top = _require_pack_prerequisites()
+    cad_revision = _config.release_revision()
+    revision, documents, drawings, stamped = _package_with_seat(out, top, cad_revision)
+    prints = finish_release_prints(out, cad_revision, stamped["pdfs"])
+    with _telemetry.span("package.sidecar"):
+        return write_sidecar(
+            out,
+            revision,
+            documents,
+            drawings,
+            cad_revision=cad_revision,
+            stamped=stamped,
+            prints=prints,
+        )
+
+
+def _validate_wipable_out(out: Path, dedicated: Path) -> None:
+    """Allow only the dedicated release dir or a new path under RELEASE_DIR."""
+    resolved = out.resolve()
+    release = RELEASE_DIR.resolve()
+    if resolved == dedicated.resolve():
+        return
+    try:
+        resolved.relative_to(release)
+    except ValueError:
+        raise SystemExit(
+            f"!!  --out must be {dedicated.resolve()} or a new path under {release} -- "
+            f"it is wiped before packaging: {resolved}"
+        ) from None
+    if resolved.exists():
+        raise SystemExit(
+            f"!!  --out already exists and is not the dedicated "
+            f"{dedicated.resolve()} -- refusing to wipe it: {resolved}"
+        )
 
 
 # --------------------------------------------------------------------------- #
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Pack-and-Go the native SolidWorks release tree."
+        description="Pack-and-Go and release-stamp the native SolidWorks release tree."
+    )
+    ap.add_argument(
+        "--stage",
+        choices=("all", "pack", "stamp", "assemble"),
+        default="all",
+        help="pipeline stage to run (default: all)",
+    )
+    ap.add_argument(
+        "--tree",
+        choices=STAMP_TREES,
+        default=None,
+        help="tree to stamp when --stage=stamp",
+    )
+    ap.add_argument(
+        "--pack-dir",
+        type=Path,
+        default=PACK_DIR,
+        help=f"Pack-and-Go directory (default: {PACK_DIR.relative_to(REPO_ROOT)})",
     )
     ap.add_argument(
         "--out",
@@ -542,40 +1603,50 @@ def main() -> int:
         default=NATIVE_DIR,
         help=f"prepared-tree directory (default: {NATIVE_DIR.relative_to(REPO_ROOT)})",
     )
-    opts = ap.parse_args()
+    opts = ap.parse_args(argv)
 
+    if opts.stage == "stamp" and opts.tree is None:
+        ap.error("--tree is required when --stage=stamp")
+
+    pack_dir = opts.pack_dir.resolve()
     out = opts.out.resolve()
-    # prepare_out() runs rmtree on this path, so repo containment alone is not
-    # safe (`--out .` or `--out cad/out` would wipe sources or build outputs).
-    # Allow only NATIVE_DIR or a new path under RELEASE_DIR.
-    native = NATIVE_DIR.resolve()
-    release = RELEASE_DIR.resolve()
-    if out != native:
-        try:
-            out.relative_to(release)
-        except ValueError:
-            raise SystemExit(
-                f"!!  --out must be {native} or a new path under {release} -- "
-                f"it is wiped before packaging: {out}"
-            ) from None
-        if out.exists():
-            raise SystemExit(
-                f"!!  --out already exists and is not the dedicated "
-                f"{native} -- refusing to wipe it: {out}"
-            )
+    if opts.stage == "pack":
+        _validate_wipable_out(pack_dir, PACK_DIR)
+    elif opts.stage == "all":
+        _validate_wipable_out(out, NATIVE_DIR)
+    elif opts.stage == "stamp":
+        release = RELEASE_DIR.resolve()
+        if out != NATIVE_DIR.resolve():
+            try:
+                out.relative_to(release)
+            except ValueError:
+                raise SystemExit(
+                    f"!!  --out must be {NATIVE_DIR.resolve()} or under {release}: {out}"
+                ) from None
 
     # Advertise "package-native" as this process's telemetry resource (Aspire
     # "resource" column); fallback-only, so dodo's inherited OTEL_SERVICE_NAME wins
     # under the task and this self-labels a standalone run.
     _telemetry.set_service("package-native")
-    # run_pipeline_span extracts the TRACEPARENT dodo._run injected (under
-    # `doit package:release`), so this COM work continues the doit task span
-    # instead of tracing detached.
-    with _telemetry.run_pipeline_span("package_native", out=out.name) as root:
-        _telemetry.info(f"packaging the native release tree into {out}")
+    span_attrs = {"stage": opts.stage, "out": out.name}
+    if opts.tree is not None:
+        span_attrs["tree"] = opts.tree
+    with _telemetry.run_pipeline_span("package_native", **span_attrs) as root:
+        _telemetry.info(
+            f"packaging native release ({opts.stage}"
+            + (f":{opts.tree}" if opts.tree else "")
+            + f") -> {pack_dir if opts.stage == 'pack' else out}"
+        )
         started = time.perf_counter()
         try:
-            package = package_native(out)
+            if opts.stage == "pack":
+                result = package_pack(pack_dir)
+            elif opts.stage == "stamp":
+                result = package_stamp_tree(pack_dir, out, opts.tree)
+            elif opts.stage == "assemble":
+                result = assemble_native_package(pack_dir, out)
+            else:
+                result = package_native(out)
         except Exception as exc:
             # Mark the span ERROR before the early return, else the caught failure
             # would exit the span cleanly and trace as success.
@@ -584,8 +1655,10 @@ def main() -> int:
             traceback.print_exc()
             return 1
         _telemetry.success(f"Done in {time.perf_counter() - started:.1f}s.")
-        _telemetry.info(f"revision: {package['solidworks_revision']}")
-        _telemetry.info(f"tree:     {out}")
+        _telemetry.info(f"revision: {result['solidworks_revision']}")
+        if "cad_revision" in result:
+            _telemetry.info(f"stamped:  {result['cad_revision']}")
+        _telemetry.info(f"tree:     {pack_dir if opts.stage == 'pack' else out}")
         return 0
 
 

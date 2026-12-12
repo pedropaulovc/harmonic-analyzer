@@ -14,7 +14,6 @@ from types import SimpleNamespace
 import pytest
 import solidworks_mcp.adapters
 
-import _config
 import _drawing_balloon_display
 import _drawing_balloons
 import _drawing_scan
@@ -2990,7 +2989,7 @@ def test_a_balloon_whose_item_reads_empty_does_not_tie_every_key():
     assert _drawing_balloons._balloon_item_key(adapter, real) == (7, "7")
 
 
-def test_drawing_revision_must_match_current_release():
+def test_drawing_revision_must_match_build_revision():
     class Model:
         def __init__(self, revision):
             self.revision = revision
@@ -2998,13 +2997,14 @@ def test_drawing_revision_must_match_current_release():
         def GetCustomInfoValue(self, _configuration, name):
             return self.revision if name == "Revision" else "present"
 
-    expected = _config.release_revision()
+    expected = _drawing_common.BUILD_REVISION
+    assert expected == "DEV"
     _drawing_common.read_required_properties(
         Model(expected),
         ("Revision",),
         required=("Revision",),
     )
-    with pytest.raises(RuntimeError, match=r"Revision .* current release"):
+    with pytest.raises(RuntimeError, match=r"Revision .* build revision"):
         _drawing_common.read_required_properties(
             Model("v1"),
             ("Revision",),

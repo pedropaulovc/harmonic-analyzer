@@ -434,7 +434,7 @@ def test_auto_repair_saves_every_document_before_persisted_contact_gate(
 
         def GetCustomInfoValue(self, _configuration, property_name):
             return {
-                "Revision": _assembly._config.release_revision(),
+                "Revision": _assembly.BUILD_REVISION,
                 "Number": _assembly.assembly_contract(self.name).number,
             }[property_name]
 

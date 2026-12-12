@@ -306,7 +306,10 @@ def test_conflicting_nonshared_drawing_aliases_do_not_replace_archive(tmp_path: 
     assert destination.read_bytes() == b"previous successful archive"
 
 
-@pytest.mark.parametrize(("before", "after"), [("v9", "v100-dirty"), ("v100-dirty", "v8")])
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [("v9", "v100-dirty"), ("v100-dirty", "v8"), ("DEV", "v57"), ("DEV-dirty", "v57")],
+)
 def test_only_build_revision_values_are_ignored_without_width_residue(
     tmp_path: Path, before: str, after: str
 ) -> None:

@@ -52,24 +52,33 @@ def _git_sha() -> str:
         return "unknown"
 
 
-def _build_id() -> str:
-    """``<next release>[-dirty]``: the release designator, marked when dirty.
+# Everyday build revision: every part, assembly and drawing a build writes
+# carries this constant instead of ``cad/config/release.yaml``'s next_revision.
+# Putting the release number in a build input re-keyed every cached COM leaf on
+# every release bump (#3734).  Only release packaging (``package_native.py``)
+# stamps the real ``vNN`` onto the Pack-and-Go copies and re-exports the
+# release prints.
+BUILD_REVISION = "DEV"
 
-    The title block's REV cell is the formal release designator
-    (``release.yaml``); a sheet also stamps this on itself
-    (``$PRP:{BUILD_ID}``) so a print made from an uncommitted working tree can
-    be told from a clean release print by eye.  Source-derived like
-    :func:`_git_sha` (no wall clock) and deliberately history-free: only the
-    working-tree state is read, never a tag, a commit count or a sha, so a
-    shallow checkout (what every farm leaf clones) stamps exactly what the
-    same commit stamps in a full clone.  Stamped only when a drawing task
+
+def _build_id() -> str:
+    """``DEV[-dirty]``: the build designator, marked when the tree is dirty.
+
+    The title block's REV cell links the source model's ``Revision``
+    (``DEV`` in ordinary builds; ``vNN`` after release packaging); a sheet also
+    stamps this on itself (``$PRP:{BUILD_ID}``) so a print made from an
+    uncommitted working tree can be told from a clean build by eye.
+    Source-derived like :func:`_git_sha` (no wall clock) and deliberately
+    history-free: only the working-tree state is read, never a tag, a commit
+    count, a sha, or ``release.yaml``, so a shallow checkout (what every farm
+    leaf clones) stamps exactly what the same commit stamps in a full clone,
+    and a release bump re-keys no drawing.  Stamped only when a drawing task
     actually runs: git state is in no cache key or file_dep, so a commit
     never rebuilds anything; a restored sheet keeps the id of the build that
-    made it.
+    made it.  Release packaging overwrites ``BUILD_ID`` with ``vNN`` on the
+    packaged drawings.
     """
     import subprocess
-
-    import _config
 
     try:
         dirty = subprocess.run(  # noqa: S603 - resolved Git; fixed internal argv
@@ -83,7 +92,7 @@ def _build_id() -> str:
         raise RuntimeError(
             "cannot determine Git working-tree state for the build id"
         ) from exc
-    return f"{_config.release_revision()}{'-dirty' if dirty else ''}"
+    return f"{BUILD_REVISION}{'-dirty' if dirty else ''}"
 
 
 def _git_commit_year() -> str:
