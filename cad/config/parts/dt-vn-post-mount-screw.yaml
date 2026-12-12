@@ -13,17 +13,3 @@ dt-vn-post-mount-screw:
   fit_class: fastener_clearance
   process: purchased
   drawing_unit: in
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "minor"
-      where: "sheet 1 side view, the (3.74) cut-to-fit note: ENGAGEMENT 0.84D MIN"
-      finding: "thread engagement below 1.5D (rule 18)"
-      reason: "Owner ruling 2026-11-01: MHA-DT-VN-61 post-mount thread engagement 0.87D MIN (0.88D after #2107) accepted as a minor exception; #1019's 0.90D target not met. Owner ruling 2026-11-24, fit audit part 2 S2 (\"all approved (ticked)\"): flush to .015 short by straightedge, 0.84D MIN. The screw runs into MHA-DT-20's 1/4 plate, tapped through as supplied with the title block's .010 edge break at both tap ends, and its cut end sits flush to .015 short of the underside; 0.84D MIN is the full thread left at the thinnest plate (5.334 mm = 0.840D, floored)"
-  # Modified purchased part: head underside edge chamfered on the lathe
-  # (owner ruling 2026-11-29, DT-05 option C), cut to matched-hole fit and deburr.
-  # dt_vn_post_mount_screw_spec owns the raised post's 3.74 in reference cut length.
-  # Cut each screw to its matched post/platform hole, never proud;
-  # a fixed 3.74 in batch cut is not the acceptance rule.
-  # Threaded full length as supplied (MSC's product photograph of 40923906 and
-  # the maker's 1464MSL "Fully Threaded" listings, read 2026-11-30; the MSC
-  # drawing's 1.500 is ASME B18.6.3's minimum full thread): see _msc_40923906.

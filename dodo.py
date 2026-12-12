@@ -3664,12 +3664,9 @@ def _machinist_review_prompts(kind: str) -> list[Path]:
 def _machinist_review_file_deps(stem: str) -> list[str]:
     spec = DRAWINGS_BY_NAME[stem]
     dashed = stem.replace("_", "-")
-    if spec.source_kind == "part":
-        exceptions = CONFIG_DIR / "parts" / f"{dashed}.yaml"
-    else:
-        exceptions = (
-            CONFIG_DIR / "assemblies" / f"{dashed.removesuffix('-assembly')}.yaml"
-        )
+    # The exception and necessity registers are read by the review alone;
+    # no SolidWorks leaf depends on either (#3663, rule 4).
+    exceptions = CONFIG_DIR / "exceptions" / f"{dashed}.yaml"
     necessity = CONFIG_DIR / "necessity" / f"{dashed}.yaml"
     # Selecting this kind's reviewer and severity contract also keys --kind
     # without hashing the registry. Judge instructions and schemas are shared.
@@ -4574,10 +4571,11 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             # wood-turning and gray-iron-turning configs.
             str(_resolved(_process_plans.WOOD_TURNING_CONFIG)),
             str(_resolved(_process_plans.GRAY_IRON_TURNING_CONFIG)),
-            # test_check_register reads every check and necessity register.
+            # test_check_register and drawing/review tests read check,
+            # exception and necessity registers.
             *(
                 str(_resolved(path))
-                for family in ("checks", "necessity")
+                for family in ("checks", "exceptions", "necessity")
                 for path in sorted((REPO_ROOT / "cad" / "config" / family).glob("*.yaml"))
             ),
             *shop_evidence_files,

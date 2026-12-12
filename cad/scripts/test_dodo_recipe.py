@@ -2258,6 +2258,136 @@ def test_shop_file_readers_stay_outside_every_com_leaf():
     assert {root: hits for root, hits in reached.items() if hits} == {}
 
 
+@pytest.fixture(scope="module")
+def _cached_dodo_rows():
+    dodo = _load_dodo()
+    return dodo, dodo._cache_rows()
+
+
+def test_review_registers_stay_outside_every_native_leaf(_cached_dodo_rows):
+    """The exception and necessity registers (#3663, #2495, #1991, rule 4) are
+    read by the machinist review alone. Neither a register file nor a module
+    that reads one may enter any other cached leaf's key (part, assembly,
+    drawing, soundness, kinematics, export, feature or release), or an entry
+    edit would rebuild native leaves again."""
+    dodo, rows = _cached_dodo_rows
+    registers = {
+        os.path.normcase(str((dodo.CONFIG_DIR / family).resolve()))
+        for family in ("exceptions", "necessity")
+    }
+    readers = {
+        os.path.normcase(str((dodo.SCRIPTS_DIR / name).resolve()))
+        for name in ("machinist_exceptions.py", "machinist_necessity.py")
+    }
+    leaked = {}
+    for label, deps in rows:
+        if label.startswith("check:machinist_review:"):
+            continue
+        hits = sorted(
+            dep
+            for dep in deps
+            if os.path.normcase(os.path.dirname(dep)) in registers
+            or os.path.normcase(dep) in readers
+        )
+        if hits:
+            leaked[label] = hits
+    assert leaked == {}
+
+
+def test_editing_exception_register_rekeys_only_its_own_review_leaf(
+    monkeypatch, _cached_dodo_rows
+):
+    """Rewording an exception entry's ``where``/``reason`` in
+    ``cad/config/exceptions/<stem>.yaml`` must move ONLY
+    ``check:machinist_review:<stem>`` across every row of ``dodo._cache_rows()``
+    (#1991, #2495, #3663), while editing the build contract still re-keys its
+    native leaf (positive control)."""
+    import functools
+
+    dodo, rows = _cached_dodo_rows
+    profile = dodo._machinist_review_profile()
+    orig_digest = dodo.ContentChecker._digest
+    # Memoize _rel and _rel_tag (pure path-to-repo-relative maps) and non-artefact
+    # file digests across sweeps so repeated Windows Path.resolve() syscalls do
+    # not dominate test time, while _ARTEFACT_DIGEST_MEMO is still cleared every
+    # sweep so .SLDPRT/.SLDASM recipe propagation is genuinely recomputed.
+    monkeypatch.setattr(
+        dodo._cache, "_rel", functools.lru_cache(maxsize=None)(dodo._cache._rel)
+    )
+    monkeypatch.setattr(
+        dodo, "_rel_tag", functools.lru_cache(maxsize=None)(dodo._rel_tag)
+    )
+    file_digest_cache: dict[str, str] = {}
+
+    def _cached_orig_digest(path: str) -> str:
+        if path.lower().endswith((".sldprt", ".sldasm")):
+            return orig_digest(path)
+        cached = file_digest_cache.get(path)
+        if cached is None:
+            cached = orig_digest(path)
+            file_digest_cache[path] = cached
+        return cached
+
+    def _compute_all_keys(overridden: Path | None = None) -> dict[str, str]:
+        dodo._ARTEFACT_DIGEST_MEMO.clear()
+        if overridden is None:
+            digest_impl = _cached_orig_digest
+        else:
+            overridden_norm = os.path.normcase(str(overridden.resolve()))
+
+            def digest_impl(path: str) -> str:
+                if os.path.normcase(os.path.abspath(path)) == overridden_norm:
+                    return f"edited-{overridden.name}-digest"
+                return _cached_orig_digest(path)
+
+        monkeypatch.setattr(dodo.ContentChecker, "_digest", staticmethod(digest_impl))
+        review_digest = dodo._machinist_review_digest(profile)
+        keys = {}
+        for label, deps in rows:
+            digest_fn = (
+                review_digest
+                if label.startswith("check:machinist_review:")
+                else dodo.ContentChecker._digest
+            )
+            keys[label] = dodo._cache.key_inputs(deps, digest_fn)[0]
+        return keys
+
+    cases = (
+        # Historically worst part (#3707: 88 leaves) and assembly (#3663: DT + HA chain).
+        ("pd_support_bar", "pd-support-bar.yaml", "parts/pd-support-bar.yaml", "part:pd_support_bar"),
+        (
+            "dt_drive_train_assembly",
+            "dt-drive-train-assembly.yaml",
+            "assemblies/dt-drive-train.yaml",
+            "assembly:dt_drive_train",
+        ),
+    )
+    try:
+        before = _compute_all_keys()
+        for review_stem, register_name, contract_rel, contract_leaf in cases:
+            target = (dodo.CONFIG_DIR / "exceptions" / register_name).resolve()
+            contract = (dodo.CONFIG_DIR / contract_rel).resolve()
+            assert target.is_file(), target
+            assert contract.is_file(), contract
+
+            after_exception_edit = _compute_all_keys(target)
+            moved_exc = sorted(
+                label for label in before if before[label] != after_exception_edit[label]
+            )
+            assert moved_exc == [f"check:machinist_review:{review_stem}"]
+
+            # Positive control: editing the build contract still re-keys its
+            # native leaf (and never re-keys the review leaf directly).
+            after_contract_edit = _compute_all_keys(contract)
+            moved_contract = {
+                label for label in before if before[label] != after_contract_edit[label]
+            }
+            assert contract_leaf in moved_contract
+            assert f"check:machinist_review:{review_stem}" not in moved_contract
+    finally:
+        dodo._ARTEFACT_DIGEST_MEMO.clear()
+
+
 def test_verify_gate_logic_off_build_closure_is_a_file_dep():
     """A verify gate whose LOGIC lives in a module on NO assembly's build
     closure (so it rides no .SLDASM digest) MUST list that module as a direct

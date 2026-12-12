@@ -32,7 +32,9 @@ def test_registry_row_is_sheet_tooling_in_inch_its_stock_a_one_line_change() -> 
     assert "OnlineMetals 1589" in row["material_specification"]
     assert row["material"] == "C26000 BRASS, HALF-HARD"
     assert spec.MATERIAL == "Brass"
-    assert "machinist_exceptions" not in row
+    from machinist_exceptions import load_exceptions
+
+    assert load_exceptions(_config.CONFIG_DIR, spec.PART_NAME, "part") == ()
     assert "mill" not in row["process"]
     assert spec.SHEET_THICK == pytest.approx(0.020 * INCH)
     assert spec.SHEET_THICK_TOLERANCE_MM == pytest.approx(0.002 * INCH)

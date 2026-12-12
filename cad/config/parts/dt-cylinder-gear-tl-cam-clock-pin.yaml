@@ -16,9 +16,3 @@ dt-cylinder-gear-tl-cam-clock-pin:
   tolerance_class: machined_block
   drawing_unit: in
   process: "manual lathe: saw a blank from the 1/16 drill rod and hold it in a slit brass bush; face the shank end and polish the shank to slide into the MHA-DT-12-TL-01 ream with no shake; turn it round, face to length and turn the tip to its shoulder; break edges"
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "accept"
-      where: "side view: datum A on the Ø.0615 shank and the tip's circular runout frame .001 to A"
-      finding: "datum and circular runout frame on a shop-tooling pin (rule 5)"
-      reason: "owner ruling 2026-12-01 (Pedro): the tip clocks every MHA-DT-12 cam's phase (rule 5 cam class); half the tip's runout to the shank enters PHASE_FIXED_WORST_DEG (.433°, of a total .692° inside the ±.7° phase band), and a diameter band cannot bound the tip's coaxiality with the shank that the MHA-DT-12-TL-01 ream locates. Checked by DTI in Op 170"

@@ -475,7 +475,6 @@ def test_owner_accepted_shortfalls_hold_their_values_and_print_as_walls() -> Non
     case, holds the value its exception quotes; each wall prints on its own
     feature's callout as a WALL line, floored to three places (rule 20)."""
     s = _places
-    bore_r = (spec.BORE_DIA + spec.BORE_BAND[0]) / 2.0
     brk = 0.010 * IN
     screw_r = (spec.SCREW_HOLE_DIA + DRILL_PLUS) / 2.0
     rim = (
@@ -560,24 +559,26 @@ def test_the_package_declares_each_owner_accepted_shortfall() -> None:
     exception quoting the value its callout prints; the retired drive's
     RV-03 and RV-04 are gone (#3896), and the body wall's RV-05 went with
     the body (owner ruling 2026-11-30, #3902, design F)."""
+    from machinist_exceptions import load_exceptions
+
     exceptions = {
-        row["id"]: row
-        for row in _config.parts(part.PART_NAME)["machinist_exceptions"]
+        row.id: row
+        for row in load_exceptions(_config.CONFIG_DIR, part.PART_NAME, "part")
     }
     for rv, text in (
         ("RV-06", spec.SCREW_HOLE_RIM_WALL_TEXT),
         ("RV-07", spec.SET_SCREW_TAP_WALL_TEXT),
         ("RV-08", spec.OIL_HOLE_WALL_TEXT),
     ):
-        assert exceptions[rv]["kind"] == "minor", rv
-        assert text in exceptions[rv]["where"], rv
-        assert exceptions[rv]["reason"].startswith("owner ruling 2026-11-29 (#3902)"), rv
-    assert ".021" in exceptions["RV-09"]["finding"]
+        assert exceptions[rv].kind == "minor", rv
+        assert text in exceptions[rv].where, rv
+        assert exceptions[rv].reason.startswith("owner ruling 2026-11-29 (#3902)"), rv
+    assert ".021" in exceptions["RV-09"].finding
     rv10 = exceptions["RV-10"]
-    assert rv10["kind"] == "minor"
-    assert "WALL .042 MIN TO NOSE" in rv10["where"]
-    assert rv10["reason"].startswith("delegated ruling 2026-11-30 (Main), #3902")
-    assert "RV-08" in rv10["reason"]
+    assert rv10.kind == "minor"
+    assert "WALL .042 MIN TO NOSE" in rv10.where
+    assert rv10.reason.startswith("delegated ruling 2026-11-30 (Main), #3902")
+    assert "RV-08" in rv10.reason
     assert not {"RV-03", "RV-04", "RV-05"} & set(exceptions)
 
 

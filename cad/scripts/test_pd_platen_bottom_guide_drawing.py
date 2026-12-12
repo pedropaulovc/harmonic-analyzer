@@ -124,9 +124,11 @@ def test_counterbore_front_wall_shortfall_is_a_declared_minor() -> None:
     assert spec.SCREW_CBORE_FRONT_WALL_MIN == pytest.approx(
         tap_from_front - cbore_radius - spec.EDGE_BREAK
     )
+    from machinist_exceptions import load_exceptions
+
     declared = {
-        entry["id"]: entry["kind"]
-        for entry in _config.parts(builder.PART_NAME)["machinist_exceptions"]
+        entry.id: entry.kind
+        for entry in load_exceptions(_config.CONFIG_DIR, builder.PART_NAME, "part")
     }
     if spec.SCREW_CBORE_FRONT_WALL_MIN < WALL_FLOOR_MM:
         assert declared["RV-01"] == "minor"

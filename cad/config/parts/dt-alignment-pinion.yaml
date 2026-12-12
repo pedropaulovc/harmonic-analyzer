@@ -16,9 +16,3 @@ dt-alignment-pinion:
   # SDP/SI S1066Z-048S032 / S1066Z-048A032 are short pitch/count candidates,
   # not equivalents of the selected cutter-native flank or drop-in drums.
   # OutsideDia uses the shared standard +.000/-.004 in tip grade at .XXX.
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "accept"
-      where: "title block FINISH: 'bore drilled; may be reamed to fit MHA-DT-22 within .3125-.3165, front end toward its head'"
-      finding: "the bore's ream-to-fit allowance and its .3125-.3165 limits stated in the finish cell rather than at the 5/16 DRILL THRU callout, or a reamed bore given a band (rules 2, 4, 7)"
-      reason: "Owner ruling 2026-12-02 (Pedro, Q50 b): MHA-DT-01's finish note reads 'BORE DRILLED; MAY BE REAMED TO FIT MHA-DT-22 WITHIN .3125-.3165', and the marked end is named as the front end, so the MHA-DT-22 fit-up has a referent for the drum's front end. The limits are the 5/16 drilled bore's own DRILLED HOLES limits (+.004/.000), so a ream to fit the arbor never takes the bore past what the drill callout already allows; the front end is the end MHA-DT-22's DRUM STATION callout locates. Accepts this finish statement only."

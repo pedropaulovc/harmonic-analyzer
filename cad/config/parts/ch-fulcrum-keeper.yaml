@@ -7,19 +7,3 @@ ch-fulcrum-keeper:
   tolerance_class: machined_block
   process: "machined (steel)"
   drawing_unit: in
-  machinist_exceptions:
-    - id: "RV-01"
-      kind: "accept"
-      where: "right view, bore width station '(.275) ON WIDTH CENTER \u00b1.012, HOLDS MHA-CH-VN-55 THREAD ENGAGEMENT'"
-      finding: "bore lateral place held to \u00b1.012 about the width centre instead of a title-block .XX station off a side face (\u00b1.01 plus half the width's \u00b1.01) to hold crown-tap thread engagement (rule 4)"
-      reason: "the crown is a full round that follows the .55 width, so the bore must sit on the width centre, .275 off either face, which a title-block .XX station cannot print; \u00b1.012 holds the MHA-CH-VN-55 set screw at 1.5D full thread and no more than .016 proud at the worst case; the geometry alternative is the parked lug/crown resize (owner ruling Q10-B)"
-    - id: "RV-02"
-      kind: "accept"
-      where: "foot-hole side station '.275 \u00b1.005, CENTERS MHA-FR-02 TAP IN RAIL WEB'"
-      finding: "foot-hole lateral station held at .XXX instead of title-block .XX (rule 4)"
-      reason: "the MHA-FR-02 rail tap is transferred through this hole; at .XX its rail-web thread ligament (build_fr_top_frame) falls below the frame's floor (owner ruling 2026-10-16)"
-    - id: "RV-03"
-      kind: "accept"
-      where: "top view, foot-hole station '.18' off the foot tip (foot end face), beside the crown tap's '.16' off the inner lug face"
-      finding: "the top view uses two origins: the foot hole is located .18 off the foot tip while the crown tap and the front view's .32 and .65 baseline from the inner lug face (rule 10)"
-      reason: "owner ruling 2026-10-28 (option D): locates the foot hole .18 directly off the foot tip rather than chaining through the .65 overall length; owner ruling 2026-11-26 (#3744 Panel F) replaced the foot counterbore with the .227 open foot step while keeping this .18 station"

@@ -236,4 +236,6 @@ def test_part_stamps_make_critical_drawing_properties() -> None:
     assert len(str(spec["finish"])) <= 104
     assert int(spec["quantity"]) == 1
     # Q40 B: the tenon's and counterbore's accepted exceptions retire.
-    assert "machinist_exceptions" not in spec
+    from machinist_exceptions import load_exceptions
+
+    assert load_exceptions(_config.CONFIG_DIR, "dt-crank-handle", "part") == ()
