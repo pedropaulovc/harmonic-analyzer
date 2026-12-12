@@ -36,8 +36,8 @@
   <text class="label" x="440" y="202.76">its last level, Z{{process.depth_target_mm:in.4dot}}</text>
   <line class="leader" x1="438" y1="182.76" x2="313.75" y2="237.47"/>
   <circle class="leader-dot" cx="313.75" cy="237.47" r="2"/>
-  <text class="label" x="440" y="232.76">F down, turned over about its length:</text>
-  <text class="label" x="440" y="248.76">U now at the fixed jaw, LEFT end left.</text>
+  <text class="label" x="440" y="232.76">F down, gripped flat on parallel U and rough top:</text>
+  <text class="label" x="440" y="248.76">U at the fixed jaw, marked LEFT end back left.</text>
   <text class="label" x="440" y="264.76">Mic F to R: {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}}.</text>
   <text class="label" x="440" y="440">the same parallels, one against each jaw</text>
   <line class="leader" x1="438" y1="436" x2="293.65" y2="430"/>

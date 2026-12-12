@@ -73,7 +73,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.2f}}–{{cad.far_end_length_max_in:.2f}} long (locating end to far end), {{cad.roof_edge_height_min_in:.2f}}–{{cad.roof_edge_height_max_in:.2f}} high (locating edge to roof edge), {{cad.outer_face_thickness_min_in:.3dot}}–{{cad.outer_face_thickness_max_in:.3dot}} thick as the sheet comes."],
-  ["Pair", "A matched pair with MHA-MS-02: Setups 3 and 4 need that block finished by its own traveler through its Setup 11 (all but its two 2-56 taps, which its Setup 13 cuts after Setup 4 here)."],
+  ["Pair", "A matched pair with MHA-MS-02: Setups 3 and 4 need that block finished by its own traveler through its Setup 12 (all but its two 2-56 taps, which its Setup 14 cuts after Setup 4 here)."],
 ]
 
 [cad]
@@ -300,7 +300,7 @@ uses = ["feelers", "probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 1 in parallel against each jaw. The finished MHA-MS-02 block (from its traveler's Setup 11, all but its 2-56 taps) lying on them, its mating face up (the window open upward), its LOCATING END against the FIXED jaw. This plate on it, seating face down, its LOCATING END against the fixed jaw too. Close the jaws lightly across the .84 length, hold a 1-2-3 block against both locating edges and tap the plate until both edges touch it, then tighten. Never grip across the .56 height: it would bend the block's .09 window roof."
+holding = "A 1 in parallel against each jaw. The finished MHA-MS-02 block (from its traveler's Setup 12, all but its 2-56 taps) lying on them, its mating face up (the window open upward), its LOCATING END against the FIXED jaw. This plate on it, seating face down, its LOCATING END against the fixed jaw too. Close the jaws lightly across the .84 length, hold a 1-2-3 block against both locating edges and tap the plate until both edges touch it, then tighten. Never grip across the .56 height: it would bend the block's .09 window roof."
 zero = { offset = "`G54`", x = "the locating edges (RIGHT side), the pair to −X", y = "the fixed jaw's face (the locating ends), +Y toward it", z = "the plate's top" }
 datum = "Program ms-stop-plate-01-pair-pilot. Holes at Y −{{cad.clearance_hole_1_station_in:.3f}} and −{{cad.clearance_hole_2_station_in:.3f}}, X −{{cad.clearance_hole_1_height_in:.3f}}."
 diagram = { file = "diagrams/pair.svg", alt = "The MHA-MS-02 block mating face up on two 1 in parallels with this plate on it, the two gripped across their length, locating ends on the fixed jaw; the #49 drill, to scale, at the end of its feed in the pilot by the locating ends, {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} into the block; the 1-2-3 block that flushed the locating edges is taken away before drilling (not shown)." }
@@ -345,7 +345,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Unclamp, keep the pair together on the bench, and blow the chips out of both pilots. Check pilot depth in the block: drop the #49 drill shank-end first into each pilot; read the calipers' depth rod from the block face to the drill's end and subtract from the drill's overall length."
-inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.073 ↧ .30). Short: the next op. Deep: scrap the block and keep the plate; make another block to its Setup 11 and run Setup 3 again with this plate on it."
+inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.073 ↧ .30). Short: the next op. Deep: scrap the block and keep the plate; make another block to its Setup 12 and run Setup 3 again with this plate on it."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_band_mm}}" }]
 
 [[setups.operations]]
@@ -415,7 +415,7 @@ inspection = "Holes Ø{{cad.clearance_hole_1_dia_min_in:.3dot}}–{{cad.clearanc
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.clearance_hole_1_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Pair mark: with the plate on the block, pilots aligned (a #49 shank through both), scribe one short line across the flush locating ends of the plate and the block, where they meet, so they go back together the same way. Send the block back to its own traveler (MHA-MS-02, Setup 13) for its two 2-56 bottoming taps; keep the plate with it."
+instruction = "Pair mark: with the plate on the block, pilots aligned (a #49 shank through both), scribe one short line across the flush locating ends of the plate and the block, where they meet, so they go back together the same way. Send the block back to its own traveler (MHA-MS-02, Setup 14) for its two 2-56 bottoming taps; keep the plate with it."
 
 [[setups]]
 machine_kind = "other"
@@ -443,7 +443,7 @@ drilling = "none"
 sizing = "other"
 feed = "by hand, small T-handle tap wrench"
 fluid = "drill"
-instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 15. It runs alone: turn the #41 (nothing larger), held short in the tap wrench, through each plate hole, check the .098 minus pin still does not enter (Op 180), brush Brass Black in, rinse, oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1, paired as the next op says."
+instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 16. It runs alone: turn the #41 (nothing larger), held short in the tap wrench, through each plate hole, check the .098 minus pin still does not enter (Op 180), brush Brass Black in, rinse, oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1, paired as the next op says."
 
 [[setups.operations]]
 instruction = "A plate made again for a block already tapped: Setup 3 as written, but the #49 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. `G10 L20 P1 Z<the DRO Z − .3000>`, the centre drill still in, and its setter reference as Shifting a zero says; run the file again from its start: the spot cuts air and the #49's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops 120–130; Setups 4 and 5 as written, the pair mark scribed anew; the block is not tapped again."

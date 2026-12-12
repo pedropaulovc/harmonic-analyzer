@@ -1,41 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 3. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its largest (front_top_max_mm 16.51 over K, blank_width_max_mm 35.052, blank_length_max_mm 29.21). The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (Haas 03-0060, 1.43 in out of the Weldon holder, half_mill_projection_min_mm; the holder is not drawn). sm-knife-mount-02-front's first level, Z 15.875 (face_step_max_mm 0.762 under front_top_max_mm 16.51, less its rounding), on the pass at Y -8.887 (cutter centre), the first wholly over the blank, fed +X; in plan at X 14.6, mid-length. The other passes (5.079 apart) and the levels to Z 15.240, 14.605 and 13.970 (the depth, .550) are not drawn. -->
+  <!-- Setup 4. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its largest (front_top_max_mm 16.51 over K, top_top_max_mm 34.29 across jaws, blank_length_max_mm 29.21). The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (Haas 03-0060, 1.43 in out of the Weldon holder, half_mill_projection_min_mm; the holder is not drawn). sm-knife-mount-03-front's first level, Z 15.875, on the pass at Y -8.560 (cutter centre), the first wholly over the blank, fed +X; in plan at X 14.6, mid-length. Rule T22: machined K down on two inner 1-1/2 in parallels, machined U against the fixed jaw, 1/8 in vise rod on a third 1-1/2 in parallel against raw A at the moving jaw. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 3 (sm-knife-mount-02-front), 4 px/mm: K down on the 1-1/2 in parallels; face the front face F to the depth</text>
-  <text class="title" x="40.0" y="50.0">Across the jaws, looking from S</text>
+  <text class="title" x="20" y="22">Setup 4 (sm-knife-mount-03-front), 4 px/mm: K down, U on fixed jaw + vise rod; face F to depth</text>
+  <text class="title" x="40.0" y="50.0">Across the jaws, looking from N</text>
   <text class="title" x="520.0" y="50.0">Plan</text>
-  <!-- Rule T22: the vise rod, 6 in of 1/8 in O1 drill rod (3.175 mm, 12.7 px), on a third 1-1/2 in parallel (12.7 px; fixtures.parallels-lms-1232, the second set's) against the moving jaw, along U's bottom edge; the moving jaw stands out by the rod, the moving-side 1-1/2 in parallel under the piece against that third one. In the plan the jaws and the rod are cut short, as printed. -->
-  <rect class="fixture-vise" x="77.3" y="400.0" width="292.9" height="16.0"/>
+  <rect class="fixture-vise" x="77.3" y="400.0" width="289.9" height="16.0"/>
   <rect class="clamp" x="97.3" y="220.2" width="50.0" height="179.8"/>
-  <rect class="clamp" x="300.2" y="220.2" width="50.0" height="179.8"/>
+  <rect class="clamp" x="297.2" y="220.2" width="50.0" height="179.8"/>
   <rect class="fixture-support" x="160.0" y="247.6" width="12.7" height="152.4"/>
-  <rect class="fixture-support" x="287.5" y="247.6" width="12.7" height="152.4"/>
+  <rect class="fixture-support" x="284.5" y="247.6" width="12.7" height="152.4"/>
   <rect class="fixture-support" x="147.3" y="247.6" width="12.7" height="152.4"/>
   <circle class="part-rest" cx="153.65" cy="241.25" r="6.35"/>
-  <rect class="part-kept" x="160.0" y="191.7" width="140.2" height="55.9"/>
-  <rect class="part-removed" x="160.0" y="181.6" width="140.2" height="10.2"/>
-  <path class="cutter" d="M290.05 178L290.05 106L286.42 109L282.79 106L279.17 109L275.54 106L271.91 109L268.28 106L264.65 109L261.02 106L257.39 109L253.77 106L250.14 109L246.51 106L242.88 109L239.25 106L239.25 178A25.4 6.1 0 0 0 290.05 178Z"/>
+  <rect class="part-kept" x="160.0" y="191.7" width="137.2" height="55.9"/>
+  <rect class="part-removed" x="160.0" y="181.5" width="137.2" height="10.2"/>
+  <path class="cutter" d="M288.36 178L288.36 106L284.73 109L281.10 106L277.48 109L273.85 106L270.22 109L266.59 106L262.96 109L259.33 106L255.70 109L252.08 106L248.45 109L244.82 106L241.19 109L237.56 106L237.56 178A25.4 6.1 0 0 0 288.36 178Z"/>
   <text class="label-on-clamp" x="122.3" y="390.0" text-anchor="middle">moving</text>
-  <text class="label-on-clamp" x="325.2" y="390.0" text-anchor="middle">fixed</text>
-  <line class="datum" x1="300.2" y1="151.7" x2="300.2" y2="187.7"/>
-  <text class="datum-label" x="304.2" y="161.7">Y0 (A)</text>
-  <line class="datum" x1="354.2" y1="247.6" x2="374.2" y2="247.6"/>
-  <text class="datum-label" x="378.2" y="251.6">Z0 = K</text>
-  <text class="label-halo" x="40.0" y="80.0">face to the depth .55: the front face F</text>
-  <text class="label-halo" x="40.0" y="98.0">1/2 in end mill on its first level, the pass at Y −.3499, fed +X</text>
+  <text class="label-on-clamp" x="322.2" y="390.0" text-anchor="middle">fixed</text>
+  <line class="datum" x1="297.2" y1="151.7" x2="297.2" y2="187.7"/>
+  <text class="datum-label" x="301.2" y="161.7">Y0 (U)</text>
+  <line class="datum" x1="351.2" y1="247.6" x2="371.2" y2="247.6"/>
+  <text class="datum-label" x="375.2" y="251.6">Z0 = K</text>
+  <text class="label-halo" x="40.0" y="80.0">face to the depth .55: the front face F (parallel to K)</text>
+  <text class="label-halo" x="40.0" y="98.0">1/2 in end mill on its first level, pass Y −.3370, fed +X</text>
   <rect class="clamp" x="490.0" y="115.0" width="176.8" height="25.0"/>
-  <rect class="clamp" x="490.0" y="292.9" width="176.8" height="25.0"/>
-  <rect class="part-rest" x="490.0" y="280.2" width="176.8" height="12.7"/>
-  <rect class="part-kept" x="520.0" y="140.0" width="116.8" height="140.2"/>
-  <circle class="cutter" cx="578.4" cy="175.55" r="25.4"/>
-  <line class="arrow" x1="590" y1="175.55" x2="620" y2="175.55"/>
+  <rect class="clamp" x="490.0" y="289.9" width="176.8" height="25.0"/>
+  <rect class="part-rest" x="490.0" y="277.2" width="176.8" height="12.7"/>
+  <rect class="part-kept" x="520.0" y="140.0" width="116.8" height="137.2"/>
+  <circle class="cutter" cx="578.4" cy="174.24" r="25.4"/>
+  <line class="arrow" x1="590" y1="174.24" x2="620" y2="174.24"/>
   <line class="datum" x1="506.0" y1="140.0" x2="534.0" y2="140.0"/>
   <line class="datum" x1="520.0" y1="128.0" x2="520.0" y2="154.0"/>
   <text class="datum-label" x="520.0" y="108.0" text-anchor="middle">X0 Y0</text>
-  <text class="label-halo" x="514.0" y="214.1" text-anchor="end">N</text>
-  <text class="label-halo" x="642.8" y="214.1">S</text>
-  <text class="label-on-clamp" x="578.4" y="132.0" text-anchor="middle">fixed jaw (A)</text>
-  <text class="label-on-clamp" x="578.4" y="309.9" text-anchor="middle">moving jaw</text>
+  <text class="label-halo" x="514.0" y="212.0" text-anchor="end">S</text>
+  <text class="label-halo" x="642.8" y="212.0">N</text>
+  <text class="label-on-clamp" x="578.4" y="132.0" text-anchor="middle">fixed jaw (U)</text>
+  <text class="label-on-clamp" x="578.4" y="306.9" text-anchor="middle">moving jaw</text>
   <text class="label" x="490.0" y="335.0">The jaws and the rod cut short.</text>
   <text class="label" x="40.0" y="140.0">1/8 in vise rod, on</text>
   <text class="label" x="40.0" y="156.0">a 1-1/2 in parallel</text>

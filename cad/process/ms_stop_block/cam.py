@@ -18,37 +18,56 @@ depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): a slice of the 3/4 × 1-1/4 C360 bar,
 the bar's 1-1/4 width along the block's length X, its 3/4 thickness the
-height Y, the sawn slice the depth Z. Lying on the 1-1/2 in parallels: ms-stop-block-01-back
-skims the sawn back face, ms-stop-block-02-mating faces the mating face to the depth; ms-stop-block-03-edge skims
-the locating edge, ms-stop-block-04-height faces the top to the height. Mating face up, gripped
-across the bar's as-bought 1-1/4 ends (the waste beyond both final ends):
-ms-stop-block-05-rebate mills the rebate and its R.003 MAX roof-to-back corner directly
-with the square 1/8 in carbide end mill, stopping short of the bar's ends, so the
-roof is never squeezed by the jaws. Upright, gripped on the mating and back
-faces: ms-stop-block-06-locating-end faces the locating end and chamfers its roof corner, ms-stop-block-07-far-end the
-far end to the length. Lying as for ms-stop-block-04-height again, the locating edge down and
-the top face up: ms-stop-block-08-far-chamfer chamfers the far end's roof corner (upright, the
-finished far end stands too little over the jaws for the chamfer mill's
-point: issue #3607). Lying, locating edge up: ms-stop-block-09-thumb spots and drills the
-thumb hole into the rebate; ms-stop-block-10-thumb-tap brings the tap guide over it. After
-MHA-MS-03's pair pilot: ms-stop-block-11-plate-tap-1 and ms-stop-block-12-plate-tap-2 bring it over each plate hole.
+height Y, the sawn slice the depth Z. Lying on the 1-1/2 in parallels:
+ms-stop-block-01-back skims the sawn back face; ms-stop-block-02-edge puts the
+machined back face on the fixed jaw with the 1/8 in vise rod on the raw sawn
+face to skim the locating edge square to the back face; ms-stop-block-03-mating
+puts the machined back face down and machined locating edge on the fixed jaw
+with the vise rod on the raw top to face the mating face to the depth parallel
+to the back face; ms-stop-block-04-height grips the parallel mating and back
+faces flat to face the top to the height. Upright on 1 in parallels, gripped
+flat on the parallel back and mating faces with the top face squared to the
+fixed jaw's top with the 12 in combination square: ms-stop-block-05-end-skim
+skims end L square to both back and top. Mating face up, gripped across the
+skimmed width with skimmed end L on the fixed jaw and the vise rod on the raw
+far end (the waste beyond both final ends): ms-stop-block-06-rebate mills the
+rebate and its R.003 MAX roof-to-back corner directly with the square 1/8 in
+carbide end mill, stopping short of both ends, so the roof is never squeezed
+by the jaws. Upright, gripped on the mating and back faces:
+ms-stop-block-07-locating-end faces the locating end and chamfers its roof
+corner, ms-stop-block-08-far-end the far end to the length. Lying as for
+ms-stop-block-04-height again, the locating edge down and the top face up:
+ms-stop-block-09-far-chamfer chamfers the far end's roof corner (upright, the
+finished far end stands too little over the jaws for the chamfer mill's point:
+issue #3607). Lying, locating edge up: ms-stop-block-10-thumb spots and drills
+the thumb hole into the rebate; ms-stop-block-11-thumb-tap brings the tap guide
+over it. After MHA-MS-03's pair pilot: ms-stop-block-12-plate-tap-1 and
+ms-stop-block-13-plate-tap-2 bring it over each plate hole.
 
 Work frames (G54), each set in its setup; model frame x along the length
 from the locating end, y up from the locating edge, z into the block from
 the mating face:
-- ms-stop-block-01-back: X0 the bar's left end, Y0 the fixed jaw's face, Z0 the faced back
-  face. ms-stop-block-02-mating: the same X0 Y0, Z0 the parallels' top (the back face).
-- ms-stop-block-03-edge: X0 Y0 as ms-stop-block-01-back, Z0 the faced locating edge. ms-stop-block-04-height: Z0 the parallels' top.
-- ms-stop-block-05-rebate: X0 the top face (left), Y0 the fixed jaw's face (the bar's
-  locating-end side), Z0 the mating face; +Y toward the fixed jaw.
-- ms-stop-block-06-locating-end/ms-stop-block-07-far-end: X0 the top face (left), Y0 the fixed jaw's face, Z0 the
-  parallels' top.
-- ms-stop-block-08-far-chamfer: X0 the far end (right, the part to -X), Y0 the fixed jaw's face
-  (the mating face), Z0 the parallels' top (the locating edge).
-- ms-stop-block-09-thumb/ms-stop-block-10-thumb-tap: X0 the locating end (right, the part to -X), Y0 the fixed jaw's
-  face (the mating face), Z0 the parallels' top (the top face).
-- ms-stop-block-11-plate-tap-1/ms-stop-block-12-plate-tap-2: X0 the locating edge (right, the part to -X), Y0 the fixed
-  jaw's face (the locating end).
+- ms-stop-block-01-back: X0 the bar's left end, Y0 the fixed jaw's face, Z0 the
+  faced back face.
+- ms-stop-block-02-edge: X0 left end (L), Y0 fixed jaw (back face), Z0 the
+  faced locating edge.
+- ms-stop-block-03-mating: X0 left end (L), Y0 fixed jaw (locating edge), Z0
+  the parallels' top (the back face).
+- ms-stop-block-04-height: X0 left end (L), Y0 fixed jaw (mating face), Z0 the
+  parallels' top (the locating edge).
+- ms-stop-block-05-end-skim: X0 the top face (left), Y0 the fixed jaw's face
+  (the back face), Z0 the parallels' top (the bar's far end).
+- ms-stop-block-06-rebate: X0 the top face (left), Y0 the fixed jaw's face
+  (skimmed end L), Z0 the mating face; +Y toward the fixed jaw.
+- ms-stop-block-07-locating-end/ms-stop-block-08-far-end: X0 the top face
+  (left), Y0 the fixed jaw's face, Z0 the parallels' top.
+- ms-stop-block-09-far-chamfer: X0 the far end (right, the part to -X), Y0 the
+  fixed jaw's face (the mating face), Z0 the parallels' top (the locating edge).
+- ms-stop-block-10-thumb/ms-stop-block-11-thumb-tap: X0 the locating end
+  (right, the part to -X), Y0 the fixed jaw's face (the mating face), Z0 the
+  parallels' top (the top face).
+- ms-stop-block-12-plate-tap-1/ms-stop-block-13-plate-tap-2: X0 the locating
+  edge (right, the part to -X), Y0 the fixed jaw's face (the locating end).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock. The
@@ -75,17 +94,18 @@ COMMENT = "MHA-MS-02 stop block"
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ms-stop-block-01-back", ("back_face",)),
-    ("ms-stop-block-02-mating", ("mating_face",)),
-    ("ms-stop-block-03-edge", ("locating_edge",)),
+    ("ms-stop-block-02-edge", ("locating_edge",)),
+    ("ms-stop-block-03-mating", ("mating_face",)),
     ("ms-stop-block-04-height", ("top_face",)),
-    ("ms-stop-block-05-rebate", ("rebate",)),
-    ("ms-stop-block-06-locating-end", (("locating_end",), ("locating_chamfer",))),
-    ("ms-stop-block-07-far-end", ("far_end",)),
-    ("ms-stop-block-08-far-chamfer", ("far_chamfer",)),
-    ("ms-stop-block-09-thumb", (("thumb_spot",), ("thumb_drill",))),
-    ("ms-stop-block-10-thumb-tap", ("tap_thumb",)),
-    ("ms-stop-block-11-plate-tap-1", ("tap_plate_1",)),
-    ("ms-stop-block-12-plate-tap-2", ("tap_plate_2",)),
+    ("ms-stop-block-05-end-skim", ("locating_end_skim",)),
+    ("ms-stop-block-06-rebate", ("rebate",)),
+    ("ms-stop-block-07-locating-end", (("locating_end",), ("locating_chamfer",))),
+    ("ms-stop-block-08-far-end", ("far_end",)),
+    ("ms-stop-block-09-far-chamfer", ("far_chamfer",)),
+    ("ms-stop-block-10-thumb", (("thumb_spot",), ("thumb_drill",))),
+    ("ms-stop-block-11-thumb-tap", ("tap_thumb",)),
+    ("ms-stop-block-12-plate-tap-1", ("tap_plate_1",)),
+    ("ms-stop-block-13-plate-tap-2", ("tap_plate_2",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held.
@@ -433,15 +453,20 @@ def context(
         raise ValueError(f"the model's depth {depth:.3f} is outside the thickness band")
 
     # The bar: its 1-1/4 width along X, its 3/4 thickness along Y, the sawn
-    # slice along Z; the final ends equally inside the bar's ends.
+    # slice along Z; ms-stop-block-05-end-skim takes end_skim off end L, then
+    # the final ends sit equally inside the skimmed bar's ends.
     bar_x, bar_y = p["bar_width_mm"], p["bar_thickness_mm"]
     _close(bar_x, p["blank_x_in"] * IN, "process.bar_width_mm")
     _close(bar_y, p["blank_y_in"] * IN, "process.bar_thickness_mm")
     slice_min, slice_max = p["blank_z_min_mm"], p["blank_z_max_mm"]
     _close(slice_max, p["blank_z_in"] * IN, "process.blank_z_max_mm")
     back_skim, edge_skim = p["back_skim_mm"], p["edge_skim_mm"]
-    trim = (bar_x - length) / 2
+    end_skim = p["end_skim_mm"]
+    bar_after_skim = bar_x - end_skim
+    _agree(plan, "bar_after_skim_mm", bar_after_skim)
+    trim = (bar_after_skim - length) / 2
     _agree(plan, "end_trim_mm", trim)
+    raw_l = trim + end_skim
     if slice_min - back_skim < aim + 0.5:
         raise ValueError(
             f"the shortest slice less the skim, {slice_min - back_skim:.3f}, leaves under .5 mm to face to the depth"
@@ -452,12 +477,14 @@ def context(
     _agree(plan, "mating_top_max_mm", mating_top)
     height_top = bar_y - edge_skim
     _agree(plan, "height_top_mm", height_top)
-    far_top = bar_x - trim
+    far_top = bar_after_skim - trim
     _agree(plan, "far_top_mm", far_top)
 
     # Holding: the 1-1/2 in parallels under each jaw lying;
     # one 1 in parallel upright. Grips: jaw height less them.
     jaw_h, jaw_w = p["vise_jaw_height_mm"], p["vise_jaw_width_mm"]
+    rod_d = p["vise_rod_dia_mm"]
+    _close(rod_d, 0.125 * IN, "process.vise_rod_dia_mm")
     lying_grip = jaw_h - p["riser_height_mm"]
     upright_grip = jaw_h - p["parallel_height_mm"]
     _agree(plan, "lying_grip_mm", lying_grip)
@@ -476,9 +503,10 @@ def context(
     em_r, e8_r = em / 2, e8 / 2
     for name in (
         "back face",
-        "mating face",
         "locating edge",
+        "mating face",
         "top face",
+        "locating end skim",
         "locating end",
         "far end",
     ):
@@ -491,30 +519,42 @@ def context(
     if woc > em / 2 + 1e-9:
         raise ValueError("face_stepover_max_mm is over half the face cutter")
     face_rpm, face_feed = _setting(plan, shop, "back face")
-    for name in ("mating face", "locating edge", "top face", "locating end", "far end"):
+    for name in (
+        "locating edge",
+        "mating face",
+        "top face",
+        "locating end skim",
+        "locating end",
+        "far end",
+    ):
         if _setting(plan, shop, name) != (face_rpm, face_feed):
             raise ValueError(f"'{name}' runs at another setting than 'back face'")
     step = p["face_step_max_mm"]
     mating_levels = _levels(mating_top, aim, step)
     height_levels = _levels(height_top, height, step)
-    locating_levels = _levels(bar_x, far_top, step)
+    locating_levels = _levels(bar_after_skim, far_top, step)
     far_levels = _levels(far_top, length, step)
     for name, levels, top, bottom in (
         ("mating face", mating_levels, mating_top, aim),
         ("top face", height_levels, height_top, height),
-        ("locating end", locating_levels, bar_x, far_top),
+        ("locating end", locating_levels, bar_after_skim, far_top),
         ("far end", far_levels, far_top, length),
     ):
         doc = (top - bottom) / len(levels)
         if doc > _cut(plan, name, "axial_doc_mm") + 1e-9:
             raise ValueError(f"'{name}' levels of {doc:.3f} exceed its axial_doc_mm")
-    for name, skim in (("back face", back_skim), ("locating edge", edge_skim)):
+    for name, skim in (
+        ("back face", back_skim),
+        ("locating edge", edge_skim),
+        ("locating end skim", end_skim),
+    ):
         _close(_cut(plan, name, "axial_doc_mm"), skim, f"'{name}' axial_doc_mm")
     for name in (
         "back face",
-        "mating face",
         "locating edge",
+        "mating face",
         "top face",
+        "locating end skim",
         "locating end",
         "far end",
     ):
@@ -523,13 +563,13 @@ def context(
                 f"'{name}' radial_woc_mm is over process.face_stepover_max_mm"
             )
 
-    # ms-stop-block-05-rebate, the rebate: machine X = height - y (X0 the top face), Y = -(x +
-    # trim) (Y0 the bar's locating-end side), Z = -z (Z0 the mating face).
+    # ms-stop-block-06-rebate, the rebate: machine X = height - y (X0 the top face), Y = -(x +
+    # trim) (Y0 skimmed end L), Z = -z (Z0 the mating face).
     x_ceiling, x_floor = height - ceiling, height - floor
     x_centre = (x_ceiling + x_floor) / 2
     _agree(plan, "rebate_centre_x_mm", x_centre)
     tab = p["rebate_tab_mm"]
-    slot_ys = (-(tab + e8_r), -(bar_x - tab - e8_r))
+    slot_ys = (-(tab + e8_r), -(bar_after_skim - tab - e8_r))
     # The rebate stops ``tab`` short of the bar's ends, both in the waste
     # the end facing removes: at least 1 mm past each final end.
     if tab > trim - 1.0:
@@ -612,7 +652,7 @@ def context(
     # retest as far from the moving jaw's), clear of the rebate and of the
     # slice's faces and final end by TEST_WALL_MM, so a pin cannot push a thin
     # web aside.
-    _agree(plan, "test_far_y_mm", bar_x - p["test_y_mm"])
+    _agree(plan, "test_far_y_mm", bar_after_skim - p["test_y_mm"])
     test_x, test_r = p["slot_test_x_mm"], slot_cut[1] / 2
     y, wall = p["test_y_mm"], TEST_WALL_MM - 1e-9
     if not (
@@ -736,14 +776,15 @@ def context(
         raise ValueError(f"plan tools lack {missing}")
 
     frames = {
-        "back": ([-trim, bar_y - edge_skim, depth], [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
-        "mating": ([-trim, -edge_skim, depth], [[1, 0, 0], [0, -1, 0], [0, 0, -1]]),
-        "edge": ([-trim, 0.0, depth], [[1, 0, 0], [0, 0, 1], [0, -1, 0]]),
-        "height": ([-trim, 0.0, 0.0], [[1, 0, 0], [0, 0, -1], [0, 1, 0]]),
+        "back": ([-raw_l, bar_y - edge_skim, depth], [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
+        "edge": ([-raw_l, 0.0, depth], [[1, 0, 0], [0, 0, 1], [0, -1, 0]]),
+        "mating": ([-raw_l, 0.0, depth], [[1, 0, 0], [0, -1, 0], [0, 0, -1]]),
+        "height": ([-raw_l, 0.0, 0.0], [[1, 0, 0], [0, 0, -1], [0, 1, 0]]),
+        "end_skim": ([far_top, height, depth], [[0, -1, 0], [0, 0, 1], [-1, 0, 0]]),
         "rebate": ([-trim, height, 0.0], [[0, -1, 0], [-1, 0, 0], [0, 0, -1]]),
         "locating": ([far_top, height, depth], [[0, -1, 0], [0, 0, 1], [-1, 0, 0]]),
         "far": ([0.0, height, 0.0], [[0, -1, 0], [0, 0, -1], [1, 0, 0]]),
-        # ms-stop-block-08-far-chamfer: lying as for ms-stop-block-04-height, the far end to the right.
+        # ms-stop-block-09-far-chamfer: lying as for ms-stop-block-04-height, the far end to the right.
         "far_chamfer": ([length, 0.0, 0.0], [[1, 0, 0], [0, 0, -1], [0, 1, 0]]),
         "thumb": ([0.0, height, 0.0], [[-1, 0, 0], [0, 0, -1], [0, -1, 0]]),
     }
@@ -803,21 +844,24 @@ def context(
     lying_x = (-em_r - APPROACH_MM, bar_x + em_r + APPROACH_MM)
     upright_x = (-em_r - APPROACH_MM, height + em_r + APPROACH_MM)
     ys_bar = _stations(-bar_y, 0.0, em_r, woc)
+    ys_mating_max = _stations(-mating_top, 0.0, em_r, woc)
+    ys_height_top = _stations(-height_top, 0.0, em_r, woc)
     ys_depth = _stations(-depth, 0.0, em_r, woc)
     stock = {
         "back": ((0.0, bar_x), (-bar_y, 0.0), (-(slice_max - back_skim), back_skim)),
-        "mating": ((0.0, bar_x), (-bar_y, 0.0), (0.0, mating_top)),
-        "edge": ((0.0, bar_x), (-depth, 0.0), (-height_top, edge_skim)),
+        "edge": ((0.0, bar_x), (-mating_top, 0.0), (-height_top, edge_skim)),
+        "mating": ((0.0, bar_x), (-height_top, 0.0), (0.0, mating_top)),
         "height": ((0.0, bar_x), (-depth, 0.0), (0.0, height_top)),
-        "rebate": ((0.0, height), (-bar_x, 0.0), (-depth, 0.0)),
-        "locating": ((0.0, height), (-depth, 0.0), (0.0, bar_x)),
+        "end_skim": ((0.0, height), (-depth, 0.0), (0.0, bar_x)),
+        "rebate": ((0.0, height), (-bar_after_skim, 0.0), (-depth, 0.0)),
+        "locating": ((0.0, height), (-depth, 0.0), (0.0, bar_after_skim)),
         "far": ((0.0, height), (-depth, 0.0), (0.0, far_top)),
         "far_chamfer": ((-length, 0.0), (-depth, 0.0), (0.0, height)),
         "thumb": ((-length, 0.0), (-depth, 0.0), (0.0, height)),
     }
     locating_tip = far_top - tip_depth
     _agree(plan, "locating_chamfer_tip_mm", locating_tip)
-    # ms-stop-block-08-far-chamfer: the point below the top face, lying (Z0 the locating edge).
+    # ms-stop-block-09-far-chamfer: the point below the top face, lying (Z0 the locating edge).
     far_tip = height - tip_depth
     _agree(plan, "far_chamfer_tip_mm", far_tip)
     jobs = [
@@ -835,25 +879,25 @@ def context(
         },
         {
             **em_tool,
-            "frame": "mating",
-            "label": "mating face",
-            "ops": [
-                [
-                    "mating_face",
-                    "face the mating face to the depth",
-                    _face(mating_levels, mating_top, lying_x, ys_bar),
-                ]
-            ],
-        },
-        {
-            **em_tool,
             "frame": "edge",
             "label": "locating edge",
             "ops": [
                 [
                     "locating_edge",
                     "skim the locating edge",
-                    _face([0.0], edge_skim, lying_x, ys_depth),
+                    _face([0.0], edge_skim, lying_x, ys_mating_max),
+                ]
+            ],
+        },
+        {
+            **em_tool,
+            "frame": "mating",
+            "label": "mating face",
+            "ops": [
+                [
+                    "mating_face",
+                    "face the mating face to the depth",
+                    _face(mating_levels, mating_top, lying_x, ys_height_top),
                 ]
             ],
         },
@@ -866,6 +910,18 @@ def context(
                     "top_face",
                     "face the top to the height",
                     _face(height_levels, height_top, lying_x, ys_depth),
+                ]
+            ],
+        },
+        {
+            **em_tool,
+            "frame": "end_skim",
+            "label": "locating end skim",
+            "ops": [
+                [
+                    "locating_end_skim",
+                    "skim end L square to back and top",
+                    _face([bar_after_skim], bar_x, upright_x, ys_depth),
                 ]
             ],
         },
@@ -883,7 +939,7 @@ def context(
                 [
                     "locating_end",
                     "face the locating end",
-                    _face(locating_levels, bar_x, upright_x, ys_depth),
+                    _face(locating_levels, bar_after_skim, upright_x, ys_depth),
                 ]
             ],
         },
@@ -895,7 +951,7 @@ def context(
                 [
                     "locating_chamfer",
                     "chamfer the locating end's roof corner",
-                    _chamfer(-offset, chamfer_ys, far_top, locating_tip, bar_x),
+                    _chamfer(-offset, chamfer_ys, far_top, locating_tip, bar_after_skim),
                 ]
             ],
         },
@@ -994,24 +1050,42 @@ def context(
             _box("moving jaw", x, (-width - JAW_DEPTH_MM, -width), z_top),
         ]
 
+    def jaws_with_rod(
+        width: float, along: tuple[float, float], z_top: float, rod_z_top: float
+    ) -> list[dict[str, Any]]:
+        centre = (along[0] + along[1]) / 2
+        x = (centre - jaw_w / 2, centre + jaw_w / 2)
+        return [
+            _box("fixed jaw", x, (0.0, JAW_DEPTH_MM), z_top),
+            _box("vise rod", x, (-width - rod_d, -width), rod_z_top),
+            _box("moving jaw", x, (-width - rod_d - JAW_DEPTH_MM, -width - rod_d), z_top),
+        ]
+
     jaws_back = jaws(bar_y, (0.0, bar_x), lying_grip - (slice_min - back_skim))
-    jaws_mating = jaws(bar_y, (0.0, bar_x), lying_grip)
-    jaws_edge = jaws(depth, (0.0, bar_x), lying_grip - height_top)
+    jaws_edge = jaws_with_rod(
+        slice_min - back_skim,
+        (0.0, bar_x),
+        lying_grip - height_top,
+        rod_d - height_top,
+    )
+    jaws_mating = jaws_with_rod(height_top, (0.0, bar_x), lying_grip, rod_d)
     jaws_height = jaws(depth, (0.0, bar_x), lying_grip)
     jaws_upright = jaws(depth, (0.0, height), upright_grip)
     jaws_thumb = jaws(depth, (-length, 0.0), lying_grip)
     jaws_far_chamfer = jaws(depth, (-length, 0.0), lying_grip)
-    # ms-stop-block-05-rebate: gripped across the bar's width, the jaws along machine X; the
-    # thinnest accepted block sets their tops highest below Z0.
+    # ms-stop-block-06-rebate: gripped across the skimmed bar width, the jaws
+    # along machine X; the thinnest accepted block sets their tops highest
+    # below Z0, with the 1/8 in vise rod on a third riser against the far end.
     rebate_jaw_top = lying_grip - p["thickness_min_mm"]
-    rebate_x = (height / 2 - jaw_w / 2, height / 2 + jaw_w / 2)
-    rebate_jaws = [
-        _box("fixed jaw", rebate_x, (0.0, JAW_DEPTH_MM), rebate_jaw_top),
-        _box("moving jaw", rebate_x, (-bar_x - JAW_DEPTH_MM, -bar_x), rebate_jaw_top),
-    ]
-    roof = _box("roof", (-JAW_DEPTH_MM, x_ceiling), (-bar_x, 0.0), 0.0)
+    rebate_jaws = jaws_with_rod(
+        bar_after_skim,
+        (0.0, height),
+        rebate_jaw_top,
+        rod_d - p["thickness_min_mm"],
+    )
+    roof = _box("roof", (-JAW_DEPTH_MM, x_ceiling), (-bar_after_skim, 0.0), 0.0)
     floor_box = _box(
-        "rebate floor", (x_floor, height + JAW_DEPTH_MM), (-bar_x, 0.0), 0.0
+        "rebate floor", (x_floor, height + JAW_DEPTH_MM), (-bar_after_skim, 0.0), 0.0
     )
     tabs = [
         _box(
@@ -1023,14 +1097,14 @@ def context(
         _box(
             "far-side tab",
             (-JAW_DEPTH_MM, height + JAW_DEPTH_MM),
-            (-bar_x, -bar_x + tab),
+            (-bar_after_skim, -bar_after_skim + tab),
             0.0,
         ),
     ]
     rebate_back = _box(
         "rebate back",
         (-JAW_DEPTH_MM, height + JAW_DEPTH_MM),
-        (-bar_x, 0.0),
+        (-bar_after_skim, 0.0),
         -slot_depth,
     )
     # The rebate cleared at its back, across its height, at both final ends
@@ -1088,17 +1162,17 @@ def context(
             0.0,
             [face_checks([0.0], back_skim, bar_x, -bar_y, jaws_back)],
         ),
-        "ms-stop-block-02-mating": (
-            mating_top,
-            [t["em-half"]],
-            aim,
-            [face_checks(mating_levels, mating_top, bar_x, -bar_y, jaws_mating)],
-        ),
-        "ms-stop-block-03-edge": (
+        "ms-stop-block-02-edge": (
             edge_skim,
             [t["em-half"]],
             0.0,
-            [face_checks([0.0], edge_skim, bar_x, -depth, jaws_edge)],
+            [face_checks([0.0], edge_skim, bar_x, -mating_top, jaws_edge)],
+        ),
+        "ms-stop-block-03-mating": (
+            mating_top,
+            [t["em-half"]],
+            aim,
+            [face_checks(mating_levels, mating_top, bar_x, -height_top, jaws_mating)],
         ),
         "ms-stop-block-04-height": (
             height_top,
@@ -1106,7 +1180,13 @@ def context(
             height,
             [face_checks(height_levels, height_top, bar_x, -depth, jaws_height)],
         ),
-        "ms-stop-block-05-rebate": (
+        "ms-stop-block-05-end-skim": (
+            bar_x,
+            [t["em-half"]],
+            bar_after_skim,
+            [face_checks([bar_after_skim], bar_x, height, -depth, jaws_upright)],
+        ),
+        "ms-stop-block-06-rebate": (
             0.0,
             [t["em-eighth"]],
             -slot_depth,
@@ -1134,28 +1214,28 @@ def context(
                 ],
             ],
         ),
-        "ms-stop-block-06-locating-end": (
-            bar_x,
+        "ms-stop-block-07-locating-end": (
+            bar_after_skim,
             [t["em-half"], t["chamfer"]],
             locating_tip,
             [
-                face_checks(locating_levels, bar_x, height, -depth, jaws_upright),
+                face_checks(locating_levels, bar_after_skim, height, -depth, jaws_upright),
                 chamfer_checks(far_top, jaws_upright),
             ],
         ),
-        "ms-stop-block-07-far-end": (
+        "ms-stop-block-08-far-end": (
             far_top,
             [t["em-half"]],
             length,
             [face_checks(far_levels, far_top, height, -depth, jaws_upright)],
         ),
-        "ms-stop-block-08-far-chamfer": (
+        "ms-stop-block-09-far-chamfer": (
             height,
             [t["chamfer"]],
             far_tip,
             [chamfer_checks(height, jaws_far_chamfer)],
         ),
-        "ms-stop-block-09-thumb": (
+        "ms-stop-block-10-thumb": (
             height,
             [t["spot"], t["drill-43"]],
             thumb_tip,
@@ -1188,9 +1268,9 @@ def context(
             for k, checks in enumerate(sections):
                 expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
     for name, key, top in (
-        ("ms-stop-block-10-thumb-tap", "tap_thumb", height),
-        ("ms-stop-block-11-plate-tap-1", "tap_plate_1", 0.0),
-        ("ms-stop-block-12-plate-tap-2", "tap_plate_2", 0.0),
+        ("ms-stop-block-11-thumb-tap", "tap_thumb", height),
+        ("ms-stop-block-12-plate-tap-1", "tap_plate_1", 0.0),
+        ("ms-stop-block-13-plate-tap-2", "tap_plate_2", 0.0),
     ):
         expect += [
             [
@@ -1284,13 +1364,13 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     thickness along Y), the slice's thickness along Z at the plan's band
     (``blank_z_min_mm``..``blank_z_max_mm``), nominal its middle (the .59 the
     saw is marked at). ms-stop-block-01-back's Z0 is the sawn top less the skim, so the top
-    stays put and the slice's length shows at the mating face. ms-stop-block-02-mating faces the
+    stays put and the slice's length shows at the mating face. ms-stop-block-03-mating faces the
     mating face to ``thickness_aim_mm`` from the back face, not to the
-    model's depth, and ms-stop-block-05-rebate (Z0) and ms-stop-block-09-thumb (Y0, the fixed jaw) are set on that
+    model's depth, and ms-stop-block-06-rebate (Z0) and ms-stop-block-10-thumb (Y0, the fixed jaw) are set on that
     faced mating face: their frames here stand on it, the ``rebate`` and
-    ``thumb`` frames moved along model Z. The tap files (ms-stop-block-10-thumb-tap to ms-stop-block-12-plate-tap-2) are a tap
+    ``thumb`` frames moved along model Z. The tap files (ms-stop-block-11-thumb-tap to ms-stop-block-13-plate-tap-2) are a tap
     guide by hand and cut nothing; the plate holes' #49 pilots are drilled
-    from MHA-MS-03's ms-stop-block-01-back, not here."""
+    from MHA-MS-03's ms-stop-plate-01-pair-pilot, not here."""
     p = inputs.plan["parameters"]
     (x0, x1), (y0, y1), (_z0, z1) = next(job["stock"] for job in ctx["jobs"] if job["frame"] == "back")
     lo, hi = p["blank_z_min_mm"], p["blank_z_max_mm"]
@@ -1316,7 +1396,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
 
     length, height, depth = plane("far_end"), plane("top_face"), plane("back_face")
     floor = plane("rebate_floor")
-    shift = p["thickness_aim_mm"] - depth  # ms-stop-block-02-mating's aim past the model's depth
+    shift = p["thickness_aim_mm"] - depth  # ms-stop-block-03-mating's aim past the model's depth
     thickness_aim = {
         "band_mm": [p["thickness_min_mm"], p["thickness_max_mm"]],
         "cad_mm": depth,
@@ -1332,7 +1412,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
             "name": "mating face thickness aim",
             "kind": "left",
             "within": [[0.0, length], [0.0, height], [-shift, 0.0]],
-            "reason": "ms-stop-block-02-mating faces to thickness_aim_mm, the middle of the window's band; the model sits at its .480 REF floor (owner ruling 2026-11-21)",
+            "reason": "ms-stop-block-03-mating faces to thickness_aim_mm, the middle of the window's band; the model sits at its .480 REF floor (owner ruling 2026-11-21)",
             "aim": thickness_aim,
         },
         {
@@ -1343,21 +1423,21 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
                 [0.0, floor],
                 [thumb["at"][2] - thumb_r - shift, thumb["at"][2] + thumb_r + shift],
             ],
-            "reason": "ms-stop-block-09-thumb sets Y0 on the mating face ms-stop-block-02-mating faced to its aim, so the hole stands its printed .170 from that face, the aim's shift off the model's",
+            "reason": "ms-stop-block-10-thumb sets Y0 on the mating face ms-stop-block-03-mating faced to its aim, so the hole stands its printed .170 from that face, the aim's shift off the model's",
             "aim": thickness_aim,
         },
         {
             "name": "plate pilots plugged",
             "kind": "left",
             "within": [[0.0, length], [0.0, floor], [-shift, plug_bottom]],
-            "reason": "the two #2-56 holes are drilled #49 from MHA-MS-03's ms-stop-plate-01-pair-pilot and tapped by hand (Setups 11-12); the plugs touch the mating-face aim strip, so the box is that strip's below the rebate",
+            "reason": "the two #2-56 holes are drilled #49 from MHA-MS-03's ms-stop-plate-01-pair-pilot and tapped by hand (Setup 14); the plugs touch the mating-face aim strip, so the box is that strip's below the rebate",
             "max_mm": plug_r,
         },
         {
             "name": "rebate height aim",
             "kind": "gouge",
             "within": [[0.0, length], [0.0, floor], [0.0, plane("rebate_back")]],
-            "reason": "ms-stop-block-05-rebate aims the rebate height at its band's middle (rebate_height_aim_mm); the model sits at the sliding fit's minimum (SEE NOTE 1). The thumb hole's near wall, shifted with the faced mating face, joins the floor's strip, so the box runs down to the locating edge",
+            "reason": "ms-stop-block-06-rebate aims the rebate height at its band's middle (rebate_height_aim_mm); the model sits at the sliding fit's minimum (SEE NOTE 1). The thumb hole's near wall, shifted with the faced mating face, joins the floor's strip, so the box runs down to the locating edge",
             "aim": {
                 "band_mm": f["rebate_floor"]["rebate_height"],
                 # The model's rebate height (ceiling − floor, 3.4035999 in
