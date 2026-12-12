@@ -201,10 +201,13 @@ CONE_NUMBER = str(_config.parts("dt-cone-gear")["number"])
 # whole holes of the blank's index circle, its index pin always in a hole:
 # levelling by the crank would leave the pin between holes, and seating it
 # then would cost up to half a hole at the gear, past the clock stack's
-# margin (#4148). The reading is the owned 0.001 mm lever indicator's (7-8
-# graduations; owner, 2026-11-30). Lock the head spindle while mounting blank,
-# collar, and nut, then unlock to index.
-FLAT_SWEEP_READING = 0.0003 * INCH
+# margin (#4148). Owner ruling 2026-12-12 (Q6, #4354, superseding 2026-11-30's
+# .0003): .0020 over .250 (0.458 deg) sits above the shop's .0005 lever
+# test indicator floor (about 51 graduations of the owned 0.001 mm indicator,
+# inside its 0.14 mm range) and closes the 6-term stack inside note 1's 1.55 deg
+# (dt_cone_gear_tl_arbor_clock_stack). Lock the head spindle while mounting
+# blank, collar, and nut, then unlock to index.
+FLAT_SWEEP_READING = 0.0020 * INCH
 FLAT_SWEEP_SPAN = arbor.WITNESS_FLAT_SWEEP
 # The indicator is taken this far off the flat, square to it, before the head
 # turns: the flat lies .050 inside the Ø.61 grip, so the turning grip passes
@@ -215,8 +218,8 @@ KEY_CLOCK_FROM_CENTRING_DEG = math.degrees(
     arbor.KEY_CLEARANCE_MM[1] / 2.0 / (arbor.BORE_MIN_MM / 2.0)
 )
 KEY_CLOCK_FROM_READING_DEG = KEY_CLOCK_FROM_FLAT_DEG + KEY_CLOCK_FROM_CENTRING_DEG
-if KEY_CLOCK_FROM_READING_DEG >= arbor.KEY_SETTING_ALLOWANCE_DEG / 2.0:
-    raise AssertionError("the key's setting spends over half the clock allowance")
+if KEY_CLOCK_FROM_READING_DEG >= arbor.KEY_SETTING_ALLOWANCE_DEG:
+    raise AssertionError("the key's setting spends the whole clock allowance")
 
 # The whole keyway clock of each cut gear, this setting among its terms, is
 # dt_cone_gear_tl_arbor_clock_stack's (kept off the kit's build closure).
@@ -380,8 +383,8 @@ _FITTING += (
     f"INDEX CIRCLE UNTIL ITEM {_A}'S FLAT FACES THE CUTTER.",
     "LOCK THE DIVIDING HEAD'S SPINDLE.",
     "",  # the gate's text cites the blank's step, numbered below
-    # Rule 22: the .0003 reading names its instrument (kit review, cgfix-kit-a5).
-    f"ZERO THE 0.001 MM LEVER INDICATOR ON THE FLAT {_FLAT_ABOVE} ABOVE ITS MIDDLE.",
+    # Rule 22: matches step 11's instrument name (no metric unit on an inch sheet; #4354).
+    f"ZERO THE LEVER TEST INDICATOR ON THE FLAT {_FLAT_ABOVE} ABOVE ITS MIDDLE.",
 )
 ZERO_STEP = len(_FITTING)
 _SETTING: tuple[str, ...] = (

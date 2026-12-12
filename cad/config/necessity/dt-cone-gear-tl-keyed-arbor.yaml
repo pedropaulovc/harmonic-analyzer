@@ -62,7 +62,7 @@ necessity:
     feature: "sheet 1, note 2: FLAT: IN THE KEYSEAT'S SETUP (witness flat .560 across, SEE NOTE 2)"
     kind: trace
     reason: "flat's clock off the keyseat becomes the gears' tooth clock"
-    source: "MHA-DT-03-TL-05 necessity N-01 (the flat's .0003 sweep sets the key's clock); a second setup re-clocks the flat by its own indicating, unbounded on the sheet; owner ruling A2, 2026-11-30"
+    source: "MHA-DT-03-TL-05 necessity N-01 (the flat's .0020 sweep sets the key's clock, owner ruling 2026-12-12, Q6, #4354); a second setup re-clocks the flat by its own indicating, unbounded on the sheet; owner ruling A2, 2026-11-30"
   - id: N-08
     feature: "sheet 1, end view: the witness flat's .560 across, SEE NOTE 2"
     kind: gap

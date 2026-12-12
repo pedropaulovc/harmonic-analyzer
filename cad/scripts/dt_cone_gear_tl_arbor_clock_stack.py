@@ -1,9 +1,10 @@
 r"""The whole keyway-to-tooth clock of each keyed cone gear cut on MHA-DT-03-TL-05.
 
 error_budget.yaml ``cone_flat_clock`` holds each keyed cone gear's keyway on
-its phase-0 tooth at the angle the gear sheets' note 1 prints, 1.15 deg (owner
-ruling 2026-11-30, option B). The kit sets that clock, so every term of it is
-summed here at its worst (owner, 2026-11-30):
+its phase-0 tooth at the angle the gear sheets' note 1 prints, 1.55 deg (owner
+ruling 2026-12-12, Q6, #4354, superseding 2026-11-30 option B's 1.15 deg). The
+kit sets that clock, so every term of it is summed here at its worst (owner,
+2026-11-30):
 
 - the blank turning on the key by half its keyway's side clearance
   (``arbor.KEY_CLOCK_PLAY_DEG``);

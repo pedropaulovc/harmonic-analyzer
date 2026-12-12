@@ -8,5 +8,5 @@ checks:
     check: "CONE_CLOCK_STACK_DEG"
     kind: trace
     reason: "a cut gear's keyway clock passes the gear sheets' angle"
-    source: "error_budget.yaml cone_flat_clock 1.15 deg, the gear sheets' note 1 (owner ruling 2026-11-30, option B; error_budget.py closes at it, pair expected worst 1.972 of 2.0): the blank's play on the key, the key's setting, MHA-DT-03-TL-01's index error, the blank's centre floating in the seat's .0013 play and the cutter's .0005 centring (#3941) and the keyseat's .0005 (the shop's two-touch probe centre-find, touches agreeing within .001; owner ruling 2026-11-30, option B), summed per keyed cone gear: 1.093 (T030) to 1.113 (T120) deg"
+    source: "error_budget.yaml cone_flat_clock 1.55 deg, the gear sheets' note 1 (owner ruling 2026-12-12, Q6, #4354, superseding 2026-11-30 option B's 1.15 deg; error_budget.py closes at it, pair expected worst 1.978 of 2.0): the blank's play on the key, the key's setting (flat sweep .0020 over .250 plus key centring), MHA-DT-03-TL-01's index error, the blank's centre floating in the seat's .0013 play and the cutter's .0005 centring (#3941) and the keyseat's .0005 (the shop's two-touch probe centre-find, touches agreeing within .001; owner ruling 2026-11-30, option B), summed per keyed cone gear: 1.482 (T030) to 1.503 (T120) deg"
     basis: worst_case

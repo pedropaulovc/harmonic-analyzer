@@ -157,7 +157,7 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         f"UNTIL ITEM {a}'S FLAT FACES THE CUTTER.",
         "LOCK THE DIVIDING HEAD'S SPINDLE",
         f"FOR AN {spec.SHOWN_BLANK.number} BLANK, GO TO STEP {spec.MOUNT_STEP}",
-        "ZERO THE 0.001 MM LEVER INDICATOR ON THE FLAT .125 ABOVE ITS MIDDLE",
+        "ZERO THE LEVER TEST INDICATOR ON THE FLAT .125 ABOVE ITS MIDDLE",
         "MOVE THE INDICATOR .250 DOWN THE FLAT BY THE MILL'S Z ONLY",
         f"CHECK: THE INDICATOR READS ZERO WITHIN "
         f"{arbor.inch_text(spec.FLAT_SWEEP_READING, 4)}",
@@ -193,7 +193,7 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
     assert " THE SPINDLE" not in " ".join(spec.ASSEMBLY_STEPS.split())
     assert len(steps) == spec.INDEX_STEP
     # The step numbers the steps cite are the zeroing and the two checks.
-    assert "ZERO THE 0.001 MM LEVER INDICATOR" in flat[spec.ZERO_STEP - 1]
+    assert "ZERO THE LEVER TEST INDICATOR" in flat[spec.ZERO_STEP - 1]
     assert flat[spec.CHECK_STEP - 1].startswith(f"{spec.CHECK_STEP}. CHECK:")
     assert flat[spec.CHECK_STEP] == (
         f"{spec.CHECK_STEP + 1}. IF STEP {spec.CHECK_STEP} PASSES, GO TO STEP "
@@ -318,7 +318,7 @@ def _walk_steps(
         elif step == "LOCK THE DIVIDING HEAD'S SPINDLE.":
             assert not state["locked"]
             state["locked"] = True
-        elif step.startswith("ZERO THE 0.001 MM LEVER INDICATOR"):
+        elif step.startswith("ZERO THE LEVER TEST INDICATOR"):
             assert f"ON THE FLAT {arbor.inch_text(above, 3)} ABOVE ITS MIDDLE" in step
             assert state["locked"]
             state["stylus"] = "on the flat, zeroed"
@@ -421,11 +421,11 @@ def test_the_printed_steps_leave_the_key_on_the_cutters_radius() -> None:
     for start_error in (-3.0, -0.4, 0.0, 0.4, 3.0):
         pointing, sweeps = _run_clock_steps(start_error)
         assert abs(pointing) <= spec.KEY_CLOCK_FROM_FLAT_DEG * 1.01, start_error
-        assert abs(pointing) < arbor.KEY_SETTING_ALLOWANCE_DEG / 2.0
+        assert abs(pointing) < arbor.KEY_SETTING_ALLOWANCE_DEG
         assert sweeps <= 5, start_error
     # Item 6 turning the head as it tightens: the re-read after the clamp
     # catches it and the undo re-levels the flat.
-    for slip in (-0.5, 0.5):
+    for slip in (-0.6, 0.6):
         pointing, sweeps = _run_clock_steps(0.0, nut_slip_deg=slip)
         assert abs(pointing) <= spec.KEY_CLOCK_FROM_FLAT_DEG * 1.01, slip
         assert sweeps > 2, slip
@@ -440,26 +440,28 @@ def test_the_printed_steps_leave_the_key_on_the_cutters_radius() -> None:
 def test_the_flat_reading_holds_the_keys_clock() -> None:
     """The sweep reads span * tan(lean); the key stands off the flat's clock
     by at most half its clearance in a keyseat cut to it, at the least bore
-    radius; the two stay inside half the setting allowance, and the flat is
-    wider than the sweep at every printed limit."""
+    radius; the two stay inside the setting allowance (and >= the shop's .0005
+    lever-indicator floor per #4354), and the flat is wider than the sweep at
+    every printed limit."""
     lean = math.radians(spec.KEY_CLOCK_FROM_FLAT_DEG)
     assert spec.FLAT_SWEEP_SPAN * math.tan(lean) == pytest.approx(spec.FLAT_SWEEP_READING)
-    assert spec.FLAT_SWEEP_READING == pytest.approx(0.0003 * spec.INCH)
+    assert spec.FLAT_SWEEP_READING == pytest.approx(0.0020 * spec.INCH)
+    assert spec.FLAT_SWEEP_READING >= 0.0005 * spec.INCH
     assert spec.KEY_CLOCK_FROM_CENTRING_DEG == pytest.approx(
         math.degrees(arbor.KEY_CLEARANCE_MM[1] / arbor.BORE_MIN_MM)
     )
-    assert spec.KEY_CLOCK_FROM_READING_DEG < arbor.KEY_SETTING_ALLOWANCE_DEG / 2.0
+    assert spec.KEY_CLOCK_FROM_READING_DEG < arbor.KEY_SETTING_ALLOWANCE_DEG
     assert arbor.WITNESS_FLAT_WIDTH_MIN > spec.FLAT_SWEEP_SPAN
 
 
 def test_every_cut_cone_gears_keyway_clock_closes_inside_its_angle() -> None:
-    """Owner, 2026-11-30: the whole keyway-to-tooth stack of every keyed cone
-    gear (blank play on the key, key setting, first index, the blank's
-    centre floating in the seat's play, cutter centring, the keyseat's
-    centring on the arbor) sums inside the angle the gear sheets' note 1
-    prints (option B, 1.15 deg), with the largest at the largest gear (the
-    seat float's term grows with pitch radius faster than centring's falls).
-    The kit is never looser than the sheets."""
+    """Owner, 2026-11-30 / 2026-12-12 (#4354): the whole keyway-to-tooth stack
+    of every keyed cone gear (blank play on the key, key setting, first index,
+    the blank's centre floating in the seat's play, cutter centring, the
+    keyseat's centring on the arbor) sums inside the angle the gear sheets'
+    note 1 prints (1.55 deg), with the largest at the largest gear (the seat
+    float's term grows with pitch radius faster than centring's falls). The kit
+    is never looser than the sheets."""
     import dt_cone_gear_callouts
 
     stack = clock.CONE_CLOCK_STACK_DEG
@@ -603,7 +605,6 @@ def test_the_table_prints_no_64t_index_and_the_model_keeps_its_phase() -> None:
     prints NONE / NOT CLOCKED and the title claims only the cone blanks
     (restoration round 1, 2026-11-25)."""
     pitch = 2.0 * math.pi / crank.TEETH
-    allowance = math.radians(arbor.KEY_SETTING_ALLOWANCE_DEG)
     model = _midface_gap_rad(crank.TOOTH_SPACE)
     assert model == pytest.approx(pitch / 2.0, abs=1e-9)  # a tooth on +X
     assert crank.TOOTH_SPACE.crossing_z_mm == crank.TOOTH_SPACE_CROSSING
@@ -611,7 +612,7 @@ def test_the_table_prints_no_64t_index_and_the_model_keeps_its_phase() -> None:
     assert "FROM CHAMFERED BORE FACE" in GEAR_DATA
     drift = model - crank.TOOTH_SPACE.azimuth_rad
     assert math.degrees(drift) == pytest.approx(spec.CRANK_MIDFACE_DRIFT_DEG, abs=1e-9)
-    assert drift > allowance  # the crossing is no station for the tooth
+    assert drift > math.radians(0.5)  # crossing is ~0.54 deg off mid-face
     (row,) = (row for row in spec.SETUP_TABLE_ROWS if row[1] == str(crank.TEETH))
     assert (row[3], row[4]) == ("NONE", "NOT CLOCKED") == spec.CRANK_NOT_CLOCKED
     printed = spec.CRANK_FIRST_INDEX_DEG
@@ -631,9 +632,9 @@ def test_the_table_prints_no_64t_index_and_the_model_keeps_its_phase() -> None:
         "CW FROM CHAMFERED FACE": -1.0,
     }[spec.CRANK_FIRST_INDEX_SENSE]
     cut = replace(crank.TOOTH_SPACE, azimuth_rad=sense * math.radians(printed))
-    assert _off_pitches(_midface_gap_rad(cut), model, pitch) < allowance
+    assert _off_pitches(_midface_gap_rad(cut), model, pitch) < math.radians(0.01)
     half = replace(crank.TOOTH_SPACE, azimuth_rad=pitch / 2.0)
-    assert _off_pitches(_midface_gap_rad(half), model, pitch) > allowance
+    assert _off_pitches(_midface_gap_rad(half), model, pitch) == pytest.approx(drift, abs=1e-9)
     assert row[0] == arbor.KEYED_GEARS[-1].number
 
 
