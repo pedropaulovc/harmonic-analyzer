@@ -59,17 +59,18 @@
 # - Setup 11's clock (#4148): levelling item 1's flat by turning the head
 #   with the plunger out leaves the plunger between holes of the blank's
 #   circle; seating it by the head would cost up to half a hole at the gear
-#   (.30° on the 15 circle), past the clock stack's margin (1.093-1.113° of
-#   note 1's 1.15°), and no owned or shop-made circle is fine enough to
-#   level the flat at a hole for every gear. So the plunger never leaves its
-#   hole: Op 650 turns the head by whole holes until the flat faces the
-#   cutter, takes the worm's backlash up the indexing way and locks the
-#   spindle, then levels the flat by turning item 1 in the slackened jaws
-#   with the spindle still locked (kit steps 21-25's turn), then unlocks for the
-#   runout, S and the flat read again after. The
-#   first index and every tooth are then counted from that hole, the crank
-#   always clockwise facing the plate. The stack keeps its terms: the flat's
-#   .0003 over .250 (kit step 19) and the first index's pin and hole error.
+#   then would cost up to half a hole at the gear (.30° on the 15 circle),
+#   past the clock stack's margin (1.482-1.503° of note 1's 1.55°), and no
+#   owned or shop-made circle is fine enough to level the flat at a hole for
+#   every gear. So the plunger never leaves its hole: Op 650 turns the head by
+#   whole holes until the flat faces the cutter, takes the worm's backlash up
+#   the indexing way and locks the spindle, then levels the flat by turning
+#   item 1 in the slackened jaws with the spindle still locked (kit steps
+#   21-25's turn), then unlocks for the runout, S and the flat read again
+#   after. The first index and every tooth are then counted from that hole, the
+#   crank always clockwise facing the plate. The stack keeps its terms: the
+#   flat's .0020 over .250 (kit step 19, owner ruling 2026-12-12, Q6, #4354)
+#   and the first index's pin and hole error.
 #   Option A of the owner question 2026-12-06 (recommended; the kit sheet
 #   TL-05's steps 14-16 and 20-25 are reworded to match: the lock before the
 #   flat is read (the 64T's gate after it), the stylus off the flat before
@@ -1422,8 +1423,8 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Kit sheet steps 17–19, the indicator on its base on the mill head (the stub arbor stays in its collet: Z0 holds). Z up until the stub arbor's nut stands .50 over the tailstock; the arm down, the lever within about 15° of the flat. Every blank: jog the stylus onto step 17's zero point, .125 above the flat's middle, until it bears. Zero; sweep .250 down by Z."
-inspection = "Zero within .0003 (0.008 mm) (step 19), the flat's share of note 1's ±1.15° after the key's play and the index: on to Op 680. Every reading here is relative, so the base's place matters only for reach; bumped during a reading: zero and sweep again."
-gauge_checks = [{ gauge = "dti", band_mm = [0, 0.00762] }]
+inspection = "Zero within .0020 (0.051 mm) (step 19), the flat's share of note 1's ±1.55° after key play, keyseat/cutter centring, seat float and index: on to Op 680. Every reading here is relative, so the base's place matters only for reach; bumped during a reading: zero and sweep again."
+gauge_checks = [{ gauge = "dti", band_mm = [0, 0.0508] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1432,8 +1433,8 @@ drilling = "none"
 sizing = "other"
 instruction = "If step 19 fails: kit steps 21–25, the spindle locked. Slacken the chuck a little with its key; turn the arbor TL-03 in the jaws to half the step-19 reading; tighten. Stylus .10 off the flat by −Y; unlock; Op 610's runout and S again (40 crank turns clockwise back to the plunger's hole). S outside {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}}: set as Op 610; S changed: `G10 L20 P1 X<the DRO X − (the new S − the old S)>`. Then Op 650's backlash and lock; Op 660."
 diagram = { file = "diagrams/level-keyed.svg", alt = "Looking −X from the tailstock: the keyed arbor in the BS-0's 3-jaw, its witness flat upright facing the cutter, the lever indicator on the mill head against the flat; the arbor turned a little in the slackened jaws, the plunger left in its hole." }
-inspection = "Neck and pilot {{process.arbor_tir_in:.4dot}} ({{process.arbor_tir_mm:.3f}} mm) total or less; the flat zero within .0003 (0.008 mm)."
-gauge_checks = [{ gauge = "dti", band_mm = [0, 0.00762] }]
+inspection = "Neck and pilot {{process.arbor_tir_in:.4dot}} ({{process.arbor_tir_mm:.3f}} mm) total or less; the flat zero within .0020 (0.051 mm)."
+gauge_checks = [{ gauge = "dti", band_mm = [0, 0.0508] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1441,8 +1442,8 @@ tool = "torque-driver"
 drilling = "none"
 sizing = "other"
 instruction = "Kit sheet steps 26–34 for the blank (its tag, the table 'Gears'), the stylus first jogged .10 clear by −Y: the blank on over the key, first face (the dab) to the shoulder; its collar; the nut {{process.nut_torque_in_lb:g}} in-lb dry (torque driver, 7/16 socket); the tail centre in, light contact; steps 30–33's checks, the flat swept as Op 660. Then the arm swung up clear, the base on its mark: the cuts bring the mill head down past the flat."
-inspection = "The blank firm by hand; the flat zero within .0003 (0.008 mm) again (step 32). Blank loose: steps 29 back to 26 undone, faces, seat and key wiped, mounted again. Flat off: step 34 (the blank off, the spindle still locked), then Ops 660–670 again."
-gauge_checks = [{ gauge = "dti", max_mm = 0.008 }]
+inspection = "The blank firm by hand; the flat zero within .0020 (0.051 mm) again (step 32). Blank loose: steps 29 back to 26 undone, faces, seat and key wiped, mounted again. Flat off: step 34 (the blank off, the spindle still locked), then Ops 660–670 again."
+gauge_checks = [{ gauge = "dti", max_mm = 0.0508 }]
 
 [[setups.operations]]
 speed_kind = "other"

@@ -410,10 +410,10 @@ def test_numbered_notes_state_the_bore_fit_from_both_parts_limits() -> None:
                 f"1. SLIDING FIT: {shaft} MHA-DT-04 {dia} IS TURNED TO THIS BORE;"
             )
             # The keyway's clock on a tooth rides its line (owner ruling
-            # 2026-11-30, option B), the error budget's cone_flat_clock.
+            # 2026-12-12, Q6, #4354), the error budget's cone_flat_clock.
             assert lines[1] == (
                 f"   KEYWAY: 1/16 BROACH; KEY {drawing.KEY_MATE} SLIDES IN, NO ROCK; "
-                "A TOOTH ON ITS CENTERLINE \u00b11.15\u00b0."
+                "A TOOTH ON ITS CENTERLINE \u00b11.55\u00b0."
             )
             assert "CLEARANCE" not in text
             assert "MEASURED" not in text

@@ -316,3 +316,22 @@ def test_t024_round_arbor_shoulder_friction_holds_the_cut() -> None:
     assert "{{process.round_nut_torque_in_lb:g}} in-lb, dry" in mount_op
     assert "clean and dry" in setup10["holding"]
     assert "conventional +X toward the collar" in setup10["holding"]
+
+
+def test_setup_11_witness_flat_sweep_matches_kit_and_indicator_floor() -> None:
+    """#4354: Setup 11 Ops 660/670/680 use the kit's .0020 (0.051 mm) over .250
+    witness-flat sweep (above the shop's .0005 lever-test-indicator floor) and
+    cite note 1's ±1.55° keyway clock."""
+    import dt_cone_gear_callouts
+
+    assert kit.FLAT_SWEEP_READING == pytest.approx(0.0020 * IN)
+    assert kit.FLAT_SWEEP_READING >= 0.0005 * IN
+    setup11 = PLAN["setups"][10]
+    op660, op670, op680 = setup11["operations"][6:9]
+    assert f"±{dt_cone_gear_callouts.KEYWAY_CLOCK_DEG:.2f}°" in op660["inspection"]
+    for op in (op660, op670, op680):
+        assert ".0020 (0.051 mm)" in op["inspection"]
+        assert ".0003" not in op["inspection"]
+    assert op660["gauge_checks"] == [{"gauge": "dti", "band_mm": [0, 0.0508]}]
+    assert op670["gauge_checks"] == [{"gauge": "dti", "band_mm": [0, 0.0508]}]
+    assert op680["gauge_checks"] == [{"gauge": "dti", "max_mm": 0.0508}]

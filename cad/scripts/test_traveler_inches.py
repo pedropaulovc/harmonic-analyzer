@@ -115,7 +115,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
         "{{process.cutter_side_tir_mm:.3f}} mm": _DTI,
         "{{process.space_runout_mm:.3f}} mm": _DTI,
         "{{process.arbor_tir_mm:.3f}} mm": _DTI,
-        "(0.008 mm)": _DTI,
+        "(0.051 mm)": _DTI,
         "its reticle in .1 mm divisions": "the bought 10x loupe's own reticle marking",
     },
     "dt_cone_gear_tl_keyed_arbor": {
