@@ -493,6 +493,18 @@ length_mm = 1828.8
 status = "to_order"
 cite = ["OnlineMetals part 12728, 1 x 2 in 1018 cold finish rectangle bar, read live 2026-12-07: 12 in $38.36, 24 in $74.67, 36 in $101.91, 48 in $127.05, 72 in $139.12, 96 in $223.50, 144 in $278.24; length tolerance +/-.125 in", "Owner (Pedro) 2026-12-07, relayed by Main: the post-weld table setups (then numbered 15-18) option C2 (two 1 x 2 x 13.25 in 1018 outrigger bars, 26.5 in added to the order) and the two 3.00 in risers for the crossbar's side clamp"]
 
+# Dechatter test blocks for the 1018 sessions (owner approval 2026-12-12,
+# relayed by Main): nothing owned is both 25 mm or more front to back and
+# tall enough to stand 20 mm above the PM-30MV vise jaws, which #4075 needs.
+[stock.1018-flat-1-1-4x2]
+form = "flat_bar"
+material = "1018 cold-finish carbon steel"
+note = "To order: OnlineMetals part 9902, 1-1/4 x 2 in 1018 cold finish rectangle bar, one 48 in length, $147.88 (read live 2026-12-11; lengths cut to +/-1/8 in). Allocation, 1/8 saw kerf each: dechatter test blocks, A 6.25 in (#4076, then turned over for #4074), B 6.25 in (#4077), C and D 8.5 in (#4075), E 6.25 in (#3052, 1/4 in cutter); about 11.6 in spare for extra mounts. No part is made from it. Not owned."
+section_mm = [50.8, 31.75]
+length_mm = 1219.2
+status = "to_order"
+cite = ["https://www.onlinemetals.com/en/buy/carbon-steel/1-25-x-2-carbon-steel-rectangle-bar-1018-cold-finish/pid/9902 read live 2026-12-11: 1-1/4 x 2 in 1018 cold finish rectangle bar, 12 in $40.87, 24 in $77.22, 36 in $114.05, 48 in $147.88, 72 in $179.60", "Owner (Pedro) 2026-12-12, relayed by Main: approved buying the bar for the dechatter test blocks"]
+
 # The pen hanger's spoil plate (owner ruling 2026-12-07 on the overlooked-
 # support escalation, option B: a spoil plate at least 7 in long; the stock
 # choice, a bought 1/2 x 1-3/8 bar crosscut with no rip, auto-selected as
