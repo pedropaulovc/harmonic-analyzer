@@ -46,7 +46,7 @@ import shutil
 import sys
 import time
 import traceback
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -67,6 +67,7 @@ RELEASE_DIR = CAD_ROOT / "out" / "release"
 # Default prepared-tree locations; each task owns disjoint outputs under RELEASE_DIR.
 PACK_DIR = RELEASE_DIR / "pack"
 NATIVE_DIR = RELEASE_DIR / "native"
+FAILURES_DIR = CAD_ROOT / "out" / "reports" / "failures" / "package-stamp"
 # Layout of the prepared tree. cut_release.py copies each directory into the
 # bundle under its own bundle name (``slddrw/`` ships as ``drawings-with-models/``).
 NATIVE_SUBDIR = "solidworks"
@@ -942,11 +943,15 @@ def stamp_drawings(
     tree: Path,
     revision: str,
     pdf_dir: Path | None,
+    *,
+    on_exported: Callable[[str, Path], None] | None = None,
 ) -> tuple[dict[str, Path], dict[str, dict[str, str]], set[str]]:
     """Stamp ``BUILD_ID``, refresh the REV cell and save every packaged drawing.
 
     With ``pdf_dir`` (the portable tree), each registered drawing is also
-    exported to ``pdf_dir/<stem>.pdf`` after its save.  Returns the exported
+    exported to ``pdf_dir/<stem>.pdf`` after its save; when ``on_exported`` is
+    supplied, it runs immediately after each PDF export so print drift fails
+    fast instead of waiting for all remaining drawings.  Returns the exported
     PDFs by drawing name, per-file readback records, and external library
     residents seen.
     """
@@ -994,12 +999,19 @@ def stamp_drawings(
                 export_pdf(sw, document, pdf)
                 exported[name] = pdf
                 sp.set_attribute("pdf", pdf.name)
+                if on_exported is not None:
+                    on_exported(name, pdf)
     _discard_open_documents(sw)
     return exported, readbacks, external
 
 
 def stamp_tree(
-    sw: Any, tree: Path, revision: str, pdf_dir: Path | None
+    sw: Any,
+    tree: Path,
+    revision: str,
+    pdf_dir: Path | None,
+    *,
+    on_exported: Callable[[str, Path], None] | None = None,
 ) -> dict[str, Any]:
     """Stamp every model and drawing inside one packaged tree."""
     with _telemetry.span(
@@ -1007,7 +1019,7 @@ def stamp_tree(
     ) as sp:
         model_readbacks, model_external = stamp_models(sw, tree, revision)
         exported, drawing_readbacks, drawing_external = stamp_drawings(
-            sw, tree, revision, pdf_dir
+            sw, tree, revision, pdf_dir, on_exported=on_exported
         )
         # Re-hash the settled tree after all model and drawing saves close:
         # a drawing ForceRebuild3 + Save3 (or parent assembly save) can rewrite
@@ -1166,6 +1178,88 @@ def assert_pdf_revision(pdf: Path, revision: str, *, pages: int) -> None:
             )
 
 
+def _capture_drift_forensics(
+    name: str,
+    build_pdf: Path,
+    release_pdf: Path,
+    comparison: dict[str, Any],
+) -> Path | None:
+    """Write failing release PDF, comparison JSON and diff overlays under FAILURES_DIR.
+
+    Uses ``shutil.copyfile`` so every forensic file receives a fresh mtime for
+    ``dodo._failure_artefacts(started)``. Never masks the primary drift error.
+    """
+    import _drawing_diff
+
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    bundle_dir = FAILURES_DIR / name / stamp
+    try:
+        bundle_dir.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "drawing": name,
+            "build_pdf": str(build_pdf),
+            "release_pdf": str(release_pdf),
+            "comparison": comparison,
+        }
+        (bundle_dir / "comparison.json").write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+        )
+        shutil.copyfile(release_pdf, bundle_dir / f"release-{release_pdf.name}")
+        for page_num, png_bytes in _drawing_diff.render_page_diff_overlays(
+            build_pdf, release_pdf
+        ):
+            (bundle_dir / f"diff-page-{page_num}.png").write_bytes(png_bytes)
+    except Exception as exc:  # noqa: BLE001
+        _telemetry.warn(
+            f"[forensics] {name}: failed to write print-drift bundle under {bundle_dir}: {exc}",
+            drawing=name,
+            error=repr(exc),
+        )
+        return None
+    return bundle_dir
+
+
+def _format_drift_summary(
+    comparison: dict[str, Any], forensics_dir: Path | None
+) -> tuple[str, dict[str, Any]]:
+    """Build a human-readable drift summary and flat OTel attributes."""
+    reason = str(comparison.get("reason") or "unknown drift")
+    pages = comparison.get("pages") or []
+    last_page = pages[-1] if pages else {}
+    old_stamp = list(last_page.get("old_stamp") or ())
+    new_stamp = list(last_page.get("new_stamp") or ())
+    text_diff = last_page.get("text_diff")
+    parts = [reason]
+    attrs: dict[str, Any] = {
+        "drift.reason": reason,
+        "drift.old_stamp": json.dumps(old_stamp),
+        "drift.new_stamp": json.dumps(new_stamp),
+    }
+    if pages:
+        parts.append(f"old_stamp={old_stamp!r}")
+        parts.append(f"new_stamp={new_stamp!r}")
+        if "pixels_differing" in last_page:
+            attrs["drift.pixels_differing"] = int(last_page["pixels_differing"])
+            parts.append(f"pixels_differing={last_page['pixels_differing']}")
+    if isinstance(text_diff, dict):
+        runs_removed = list(text_diff.get("runs_removed") or ())
+        runs_added = list(text_diff.get("runs_added") or ())
+        chars_removed = dict(text_diff.get("chars_removed") or {})
+        chars_added = dict(text_diff.get("chars_added") or {})
+        attrs["drift.runs_removed"] = json.dumps(runs_removed)
+        attrs["drift.runs_added"] = json.dumps(runs_added)
+        attrs["drift.chars_removed"] = json.dumps(chars_removed)
+        attrs["drift.chars_added"] = json.dumps(chars_added)
+        parts.append(f"runs_removed={runs_removed!r}")
+        parts.append(f"runs_added={runs_added!r}")
+        parts.append(f"chars_removed={chars_removed!r}")
+        parts.append(f"chars_added={chars_added!r}")
+    if forensics_dir is not None:
+        attrs["drift.forensics_dir"] = str(forensics_dir)
+        parts.append(f"forensics={forensics_dir}")
+    return "; ".join(parts), attrs
+
+
 def verify_release_print_matches_build(
     build_pdf: Path, release_pdf: Path, *, name: str
 ) -> dict[str, Any]:
@@ -1173,52 +1267,67 @@ def verify_release_print_matches_build(
 
     Uses ``_drawing_diff.compare_drawings`` (the same page rule the release
     drawing diff and machinist-review carry use): only masked title-block
-    BUILD/REV values may differ. Any geometry, text, or layout drift fails
-    packaging before publication.
+    BUILD/REV values may differ. Any geometry, text, or layout drift logs full
+    stamp/run/character deltas, captures failure forensics under
+    ``FAILURES_DIR``, and fails packaging before publication.
     """
     import _drawing_diff
 
     result = _drawing_diff.compare_drawings(build_pdf, release_pdf)
     if not result["unchanged"]:
+        forensics_dir = _capture_drift_forensics(name, build_pdf, release_pdf, result)
+        detail, attrs = _format_drift_summary(result, forensics_dir)
+        _telemetry.error(
+            f"{name}: stamped release print drifted from build print ({detail})",
+            drawing=name,
+            **attrs,
+        )
         raise RuntimeError(
-            f"{name}: stamped release print drifted from build print "
-            f"({result['reason']})"
+            f"{name}: stamped release print drifted from build print ({detail})"
         )
     return result
+
+
+def finish_release_print(
+    out: Path, revision: str, name: str, pdf: Path
+) -> dict[str, Any]:
+    """Sanitize, verify (REV/BUILD + compare_drawings) and render one release PDF."""
+    from _drawing_common import render_pdf_png, sanitize_pdf_metadata
+
+    outputs = DRAWING_OUTPUTS[name]
+    with _telemetry.span(f"package.verify_print {name}", drawing=name):
+        title, pages = build_pdf_facts(outputs["pdf"])
+        sanitize_pdf_metadata(pdf, title=title, expected_pages=pages)
+        assert_pdf_revision(pdf, revision, pages=pages)
+        comparison = verify_release_print_matches_build(
+            outputs["pdf"], pdf, name=name
+        )
+        layouts = page_layouts(pdf, DRAWING_LAYOUTS[name])
+        png = out / PNG_SUBDIR / outputs["png"].name
+        render_pdf_png(
+            pdf,
+            png,
+            layout=DRAWING_LAYOUTS[name][0],
+            expected_pages=pages,
+            page_layouts=layouts,
+        )
+    return {
+        "pdf": _repo_relative(pdf),
+        "pdf_sha256": _sha256(pdf),
+        "png": _repo_relative(png),
+        "png_sha256": _sha256(png),
+        "print_comparison": comparison,
+    }
 
 
 def finish_release_prints(
     out: Path, revision: str, pdfs: dict[str, Path]
 ) -> dict[str, dict[str, Any]]:
     """Sanitize, verify (REV/BUILD + compare_drawings) and render every release PDF."""
-    from _drawing_common import render_pdf_png, sanitize_pdf_metadata
-
     prints: dict[str, dict[str, Any]] = {}
     with _telemetry.span("package.release_prints", drawings=len(pdfs)):
         for name, pdf in sorted(pdfs.items()):
-            outputs = DRAWING_OUTPUTS[name]
-            title, pages = build_pdf_facts(outputs["pdf"])
-            sanitize_pdf_metadata(pdf, title=title, expected_pages=pages)
-            assert_pdf_revision(pdf, revision, pages=pages)
-            comparison = verify_release_print_matches_build(
-                outputs["pdf"], pdf, name=name
-            )
-            layouts = page_layouts(pdf, DRAWING_LAYOUTS[name])
-            png = out / PNG_SUBDIR / outputs["png"].name
-            render_pdf_png(
-                pdf,
-                png,
-                layout=DRAWING_LAYOUTS[name][0],
-                expected_pages=pages,
-                page_layouts=layouts,
-            )
-            prints[name] = {
-                "pdf": _repo_relative(pdf),
-                "pdf_sha256": _sha256(pdf),
-                "png": _repo_relative(png),
-                "png_sha256": _sha256(png),
-                "print_comparison": comparison,
-            }
+            prints[name] = finish_release_print(out, revision, name, pdf)
     return prints
 
 
@@ -1440,18 +1549,31 @@ def package_stamp_tree(pack_dir: Path, out: Path, tree_name: str) -> dict[str, A
     cad_revision = _config.release_revision()
     pdf_dir = out / PDF_SUBDIR if tree_name == DRAWING_SUBDIR else None
 
+    prints: dict[str, dict[str, Any]] = {}
+
+    def _verify_exported(name: str, pdf: Path) -> None:
+        prints[name] = finish_release_print(out, cad_revision, name, pdf)
+
+    on_exported = _verify_exported if tree_name == DRAWING_SUBDIR else None
     with _watchdog_seat() as (sw, sw_revision):
         tree_dir = _copy_verified_pack_tree(pack_dir, out, tree_name, expected_hashes)
-        tree_result = stamp_tree(sw, tree_dir, cad_revision, pdf_dir)
+        tree_result = stamp_tree(
+            sw, tree_dir, cad_revision, pdf_dir, on_exported=on_exported
+        )
 
-    prints: dict[str, dict[str, Any]] = {}
     if tree_name == DRAWING_SUBDIR:
         missing = sorted(set(DRAWING_OUTPUTS) - set(tree_result["pdfs"]))
         if missing:
             raise RuntimeError(
                 f"no stamped portable drawing to export for: {', '.join(missing)}"
             )
-        prints = finish_release_prints(out, cad_revision, tree_result["pdfs"])
+        remaining = {
+            name: pdf
+            for name, pdf in tree_result["pdfs"].items()
+            if name not in prints
+        }
+        if remaining:
+            prints.update(finish_release_prints(out, cad_revision, remaining))
 
     receipt = {
         "schema": STAMP_MANIFEST_SCHEMA,

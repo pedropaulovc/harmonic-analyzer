@@ -34,7 +34,7 @@ import json
 import os
 import re
 import tempfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -76,6 +76,9 @@ class _Raster:
     # The BUILD/REV values the masks cover, in page order: what a reader of
     # a comparison needs to see was ignored, never compared.
     stamp: tuple[str, ...] = ()
+    # Non-ignored visible text runs (one string per PDF text object, trimmed),
+    # used only to report human-readable text diffs when ``text`` changes.
+    runs: tuple[str, ...] = ()
 
 
 def _box(glyphs: list[_Glyph]) -> tuple[int, int, int, int]:
@@ -114,7 +117,12 @@ def _device_box(
 
 def _stamp_text(
     page: pdfium.PdfPage, width: int, height: int
-) -> tuple[list[tuple[int, int, int, int]], tuple[str, ...], tuple[str, ...]]:
+) -> tuple[
+    list[tuple[int, int, int, int]],
+    tuple[str, ...],
+    tuple[str, ...],
+    tuple[str, ...],
+]:
     """Find value glyphs by label geometry, not PDF extraction order.
 
     SolidWorks writes text items as distinct text objects. In particular REV's
@@ -212,7 +220,12 @@ def _stamp_text(
             if id(glyph) not in ignored and not glyph.char.isspace()
         )
     )
-    return boxes, text, tuple(stamp)
+    visible_runs = tuple(
+        run
+        for glyphs in runs.values()
+        if (run := "".join(g.char for g in glyphs if id(g) not in ignored).strip())
+    )
+    return boxes, text, tuple(stamp), visible_runs
 
 
 @contextmanager
@@ -243,8 +256,8 @@ def _raster(document: pdfium.PdfDocument, index: int, path: Path) -> _Raster:
         finally:
             bitmap.close()
         height, width = gray.shape
-        boxes, text, stamp = _stamp_text(page, width, height)
-        return _Raster(gray, size, boxes, text, stamp)
+        boxes, text, stamp, visible_runs = _stamp_text(page, width, height)
+        return _Raster(gray, size, boxes, text, stamp, visible_runs)
     except Exception as error:
         raise ValueError(f"Cannot render drawing PDF {path}, page {index + 1}: {error}") from error
     finally:
@@ -359,6 +372,34 @@ def render_pages(path: Path) -> list[_Raster]:
         return [_raster(document, index, path) for index in range(len(document))]
 
 
+def _text_diff(old: _Raster, new: _Raster) -> dict[str, Any]:
+    """Structured character- and text-run deltas between two rendered pages."""
+    old_chars, new_chars = Counter(old.text), Counter(new.text)
+    old_runs, new_runs = Counter(old.runs), Counter(new.runs)
+    return {
+        "old_stamp": list(old.stamp),
+        "new_stamp": list(new.stamp),
+        "chars_removed": dict(sorted((old_chars - new_chars).items())),
+        "chars_added": dict(sorted((new_chars - old_chars).items())),
+        "runs_removed": sorted((old_runs - new_runs).elements()),
+        "runs_added": sorted((new_runs - old_runs).elements()),
+    }
+
+
+def render_page_diff_overlays(old_path: Path, new_path: Path) -> list[tuple[int, bytes]]:
+    """Render red/blue diff overlay PNG bytes for every changed page (1-based)."""
+    old_pages = render_pages(old_path)
+    new_pages = render_pages(new_path)
+    overlays: list[tuple[int, bytes]] = []
+    for index in range(max(len(old_pages), len(new_pages))):
+        old = old_pages[index] if index < len(old_pages) else None
+        new = new_pages[index] if index < len(new_pages) else None
+        png, _text_changed, changed = _overlay(old, new)
+        if changed and png is not None:
+            overlays.append((index + 1, png))
+    return overlays
+
+
 def compare_pages(old_pages: list[_Raster], new_pages: list[_Raster]) -> dict[str, Any]:
     """Whether two rendered PDFs print the same sheet under this module's page rule.
 
@@ -368,7 +409,8 @@ def compare_pages(old_pages: list[_Raster], new_pages: list[_Raster]) -> dict[st
     directions within ``SPATIAL_TOLERANCE_PIXELS`` and ``ANTIALIAS_TOLERANCE``
     grey levels. It stops at the first changed page. Each compared page
     reports the BUILD/REV values masked on either side and how many pixels
-    differ at all once they are masked (zero: identical rasters).
+    differ at all once they are masked (zero: identical rasters); when
+    printed characters differ, ``text_diff`` reports character and run deltas.
     """
     if len(old_pages) != len(new_pages):
         return {
@@ -379,14 +421,15 @@ def compare_pages(old_pages: list[_Raster], new_pages: list[_Raster]) -> dict[st
     pages: list[dict[str, Any]] = []
     for index, (old, new) in enumerate(zip(old_pages, new_pages, strict=True)):
         before, after, _removed, _added, text_changed, changed = _changes(old, new)
-        pages.append(
-            {
-                "page": index + 1,
-                "old_stamp": list(old.stamp),
-                "new_stamp": list(new.stamp),
-                "pixels_differing": int(np.count_nonzero(before != after)),
-            }
-        )
+        page_entry: dict[str, Any] = {
+            "page": index + 1,
+            "old_stamp": list(old.stamp),
+            "new_stamp": list(new.stamp),
+            "pixels_differing": int(np.count_nonzero(before != after)),
+        }
+        if text_changed:
+            page_entry["text_diff"] = _text_diff(old, new)
+        pages.append(page_entry)
         if changed:
             if old.size_points != new.size_points:
                 what = "page size changed"

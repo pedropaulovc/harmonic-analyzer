@@ -644,7 +644,8 @@ def test_finish_release_prints_fails_when_reexport_drifts_outside_build_rev(
     tmp_path: Path, monkeypatch
 ):
     """Re-export drift (e.g., a moved geometry line or edited dimension) must
-    fail the compare_drawings gate even when REV and BUILD are stamped v57."""
+    fail the compare_drawings gate even when REV and BUILD are stamped v57,
+    include exact run/character deltas, and write forensic artefacts."""
     build_pdf = _pdf_streams(
         tmp_path / "cad" / "out" / "pdf" / "pd-platen-guide.pdf",
         [_title_block_stream("DEV", "DEV", extra=_text_cmd("12.50", 300, 500, 12))],
@@ -655,7 +656,9 @@ def test_finish_release_prints_fails_when_reexport_drifts_outside_build_rev(
         out / "pdf" / "pd-platen-guide.pdf",
         [_title_block_stream("v57", "v57", extra=_text_cmd("12.60", 300, 500, 12))],
     )
+    failures_dir = tmp_path / "failures" / "package-stamp"
     monkeypatch.setattr(package_native, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(package_native, "FAILURES_DIR", failures_dir)
     monkeypatch.setattr(
         package_native,
         "DRAWING_OUTPUTS",
@@ -673,10 +676,130 @@ def test_finish_release_prints_fails_when_reexport_drifts_outside_build_rev(
         {"pd_platen_guide": (DrawingLayout.LANDSCAPE,)},
     )
 
-    with pytest.raises(RuntimeError, match="drifted from build print"):
+    with pytest.raises(RuntimeError, match="drifted from build print") as exc_info:
         package_native.finish_release_prints(
             out, "v57", {"pd_platen_guide": drifted_pdf}
         )
+    message = str(exc_info.value)
+    assert "old_stamp=['DEV', 'DEV']" in message
+    assert "new_stamp=['v57', 'v57']" in message
+    assert "runs_removed=['12.50']" in message
+    assert "runs_added=['12.60']" in message
+    assert "chars_removed={'5': 1}" in message
+    assert "chars_added={'6': 1}" in message
+
+    bundles = list((failures_dir / "pd_platen_guide").iterdir())
+    assert len(bundles) == 1
+    bundle = bundles[0]
+    assert (bundle / "comparison.json").is_file()
+    assert (bundle / "release-pd-platen-guide.pdf").is_file()
+    assert (bundle / "diff-page-1.png").is_file()
+    comparison = json.loads((bundle / "comparison.json").read_text("utf-8"))
+    assert comparison["drawing"] == "pd_platen_guide"
+    assert comparison["comparison"]["pages"][0]["text_diff"]["runs_removed"] == ["12.50"]
+    assert comparison["comparison"]["pages"][0]["text_diff"]["runs_added"] == ["12.60"]
+
+
+def test_stamp_slddrw_fails_fast_on_first_drifted_drawing_before_opening_second(
+    tmp_path: Path, monkeypatch
+):
+    """Fail-fast verification runs right after each PDF export so drift on the
+    first drawing aborts immediately instead of stamping all remaining sheets."""
+    cad_out = tmp_path / "cad" / "out"
+    pack_dir = cad_out / "release" / "pack"
+    native_dir = cad_out / "release" / "native"
+    failures_dir = cad_out / "reports" / "failures" / "package-stamp"
+    slddrw_pack = pack_dir / "slddrw"
+    slddrw_pack.mkdir(parents=True)
+
+    part_a = slddrw_pack / "aa-first.SLDPRT"
+    part_b = slddrw_pack / "bb-second.SLDPRT"
+    drw_a = slddrw_pack / "aa-first.SLDDRW"
+    drw_b = slddrw_pack / "bb-second.SLDDRW"
+    for path, content in (
+        (part_a, b"prt-a"),
+        (part_b, b"prt-b"),
+        (drw_a, b"drw-a"),
+        (drw_b, b"drw-b"),
+    ):
+        path.write_bytes(content)
+
+    build_a = _pdf_streams(
+        cad_out / "pdf" / "aa-first.pdf",
+        [_title_block_stream("DEV", "DEV", extra=_text_cmd("OLD", 300, 500, 12))],
+        title="First Drawing",
+    )
+    build_b = _pdf_streams(
+        cad_out / "pdf" / "bb-second.pdf",
+        [_title_block_stream("DEV", "DEV")],
+        title="Second Drawing",
+    )
+    (pack_dir / package_native.PACK_MANIFEST_NAME).write_text(
+        json.dumps(
+            {
+                "schema": package_native.PACK_MANIFEST_SCHEMA,
+                "tree_sha256": {"slddrw": package_native._tree_sha256(slddrw_pack)},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(package_native, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(package_native, "FAILURES_DIR", failures_dir)
+    monkeypatch.setattr(package_native._config, "release_revision", lambda: "v57")
+    monkeypatch.setattr(package_native._watchdog, "start", lambda: None)
+    monkeypatch.setattr(package_native._watchdog, "stop", lambda: None)
+    monkeypatch.setattr(
+        package_native._seat_session, "release_seat_working_directory", lambda _sw: None
+    )
+    monkeypatch.setattr(
+        package_native,
+        "DRAWING_OUTPUTS",
+        {
+            "aa_first": {
+                "slddrw": cad_out / "slddrw" / "aa-first.SLDDRW",
+                "pdf": build_a,
+                "png": cad_out / "png" / "aa-first_drawing.png",
+            },
+            "bb_second": {
+                "slddrw": cad_out / "slddrw" / "bb-second.SLDDRW",
+                "pdf": build_b,
+                "png": cad_out / "png" / "bb-second_drawing.png",
+            },
+        },
+    )
+    monkeypatch.setattr(
+        package_native,
+        "DRAWING_SOURCES",
+        {"aa_first": "aa-first.SLDPRT", "bb_second": "bb-second.SLDPRT"},
+    )
+    monkeypatch.setattr(
+        package_native,
+        "DRAWING_LAYOUTS",
+        {
+            "aa_first": (DrawingLayout.LANDSCAPE,),
+            "bb_second": (DrawingLayout.LANDSCAPE,),
+        },
+    )
+
+    native_part_a = (native_dir / "slddrw" / "aa-first.SLDPRT").resolve()
+    native_part_b = (native_dir / "slddrw" / "bb-second.SLDPRT").resolve()
+    native_drw_a = (native_dir / "slddrw" / "aa-first.SLDDRW").resolve()
+    native_drw_b = (native_dir / "slddrw" / "bb-second.SLDDRW").resolve()
+    session = _Session(
+        {native_drw_a: [native_part_a], native_drw_b: [native_part_b]}
+    )
+    session.pdf_writer = lambda _src, dest: _pdf_streams(
+        dest, [_title_block_stream("v57", "v57", extra=_text_cmd("NEW", 300, 500, 12))]
+    )
+    monkeypatch.setattr(package_native, "attach_solidworks", lambda: (session, "35.0"))
+
+    with pytest.raises(RuntimeError, match="runs_removed=\\['OLD'\\].*runs_added=\\['NEW'\\]"):
+        package_native.package_stamp_tree(pack_dir, native_dir, "slddrw")
+
+    assert native_drw_a in session.opened
+    assert native_drw_b not in session.opened
+    assert session.resident == []
 
 
 def test_build_print_is_never_a_release_print(tmp_path: Path):
