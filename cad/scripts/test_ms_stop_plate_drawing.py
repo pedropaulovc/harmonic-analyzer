@@ -169,6 +169,19 @@ def test_plate_chamfer_prefixes_both_size_and_angle(monkeypatch) -> None:
     assert size_disp.prefix == "2X "
     assert angle_disp.prefix == "2X "
 
+    # Idempotent when rerun against already-prefixed definitions (never "2X 2X ").
+    pre_size = _Display(initial="2X ")
+    pre_angle = _Display(initial="2X ")
+    pre_styled = [
+        SimpleNamespace(name="RoofChamferSize", GetSpecificAnnotation=lambda: pre_size),
+        SimpleNamespace(name="RoofChamferAngle", GetSpecificAnnotation=lambda: pre_angle),
+    ]
+    drawing._style_plate_chamfer(object(), pre_styled)
+    assert pre_size.calls == [(1, "2X ")]
+    assert pre_angle.calls == [(1, "2X ")]
+    assert pre_size.prefix == "2X "
+    assert pre_angle.prefix == "2X "
+
     with pytest.raises(RuntimeError, match="missing native plate chamfer dimensions"):
         drawing._style_plate_chamfer(object(), annotations[:1])
 

@@ -417,7 +417,7 @@ def _style_plate_chamfer(adapter: Any, annotations: list[Any]) -> None:
         )
         # Prefix only: SetText(All) would suppress the model-owned value.
         definition = str(native.GetText(5) or "")
-        revised = prefix + definition
+        revised = definition if definition.startswith(prefix) else prefix + definition
         native.SetText(1, revised)
         if str(native.GetText(5) or "") != revised:
             raise RuntimeError("native plate chamfer prefix did not persist")
