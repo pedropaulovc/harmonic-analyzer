@@ -194,8 +194,13 @@ def test_stick_graduated_face_bears_on_the_window_wall_opposite_the_screw() -> N
     )
     near = _image(spec.STICK_ROWS, spec.STICK_ORIGIN, (0.0, 0.0, 0.0))[2]
     far = _image(spec.STICK_ROWS, spec.STICK_ORIGIN, (0.0, stick.BODY_WIDTH, 0.0))[2]
-    assert -stop.WINDOW_Z_MIN - near == pytest.approx(far + stop.WINDOW_Z_MAX)
-    assert -stop.WINDOW_Z_MIN - near > 0.0
+    # Clamped per Sheet 1 note and steps 10 / 11C: tick edge (far, y=BODY_WIDTH)
+    # bears flush against Item 1's solid back wall; full sliding clearance sits
+    # on the Item 2 cover-plate side (near, y=0).
+    assert far == pytest.approx(-stop.WINDOW_Z_MAX)
+    assert -stop.WINDOW_Z_MIN - near == pytest.approx(spec.STICK_SIDE_CLEARANCE)
+    assert spec.STICK_SIDE_CLEARANCE == pytest.approx(stop.WINDOW_WIDTH - stick.BODY_WIDTH)
+    assert spec.STICK_SIDE_CLEARANCE > 0.0
 
 
 def test_stop_mark_division_sits_on_the_thumbscrew_axis() -> None:
@@ -1669,6 +1674,18 @@ def test_exploded_isometric_shows_every_component() -> None:
         if _hulls_overlap(hulls[a], hulls[b])
     }
     assert overlapping == {frozenset(("block", spec.STICK))}
+
+
+def test_step_8_states_stick_end_and_tick_edge_orientation_and_view() -> None:
+    """Rule 22: Step 8 states Item 3's end-for-end and tick-edge orientation
+    explicitly and cites Sheet 1's bottom view."""
+    heads = [step.split(".", 1)[0] for step in sheet.ASSEMBLY_STEPS]
+    step_8 = sheet.ASSEMBLY_STEPS[heads.index("8")]
+    assert "GRADUATED FACE DOWN" in step_8
+    assert f"0 TOWARD THE LEFT ({stop.LOCATING_END_NOTE}) OF ITEM 1" in step_8
+    assert "10 TO THE RIGHT" in step_8
+    assert "SCALE TICKS ALONG THE SOLID BACK WALL OF ITEM 1" in step_8
+    assert "(SHEET 1 BOTTOM VIEW)" in step_8
 
 
 def test_step_12b_slides_stick_inward_toward_pivot_against_outer_tip_land() -> None:

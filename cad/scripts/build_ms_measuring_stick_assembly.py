@@ -173,7 +173,7 @@ def build(adapter) -> dict[str, str]:
     _telemetry.info(
         f"stop clamped at mark {spec.stop.STOP_MARK:.1f}: bar x {spec.STICK_X_MIN:.2f}.."
         f"{spec.STICK_X_MAX:.2f}, graduated face y {spec.STICK_BOTTOM_Y:.2f}, "
-        f"{spec.STICK_SIDE_CLEARANCE:.2f} clear each side; thumbscrew face y "
+        f"back-wall flush, {spec.STICK_SIDE_CLEARANCE:.2f} clear to plate; thumbscrew face y "
         f"{spec.THUMB_HEAD_FACE_Y:.3f}, {spec.THUMB_EXPOSED_THREAD:.3f} thread exposed; "
         f"plate screws {spec.PLATE_SCREW_TAP_RESERVE:.2f} short of the tapped depth"
     )
