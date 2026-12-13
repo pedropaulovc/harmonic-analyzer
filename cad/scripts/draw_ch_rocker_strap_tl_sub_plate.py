@@ -280,7 +280,7 @@ STOP_ROOT_NOTE_XY = (_LEFT_X - 0.0285, _STOP_ROOT_LANE_Y + 0.0045)
 CLAMP_TAP_CENTRE_MM = (_STATIONS[-1], spec.CLAMP_SCREW_Y)
 CLAMP_TAP_CALLOUT_XY = (0.254, 0.165)
 HUB_TAP_CENTRE_MM = (spec.HUB_X, spec.HUB_Y)
-HUB_TAP_CALLOUT_XY = (0.1323, 0.2333)
+HUB_TAP_CALLOUT_XY = (0.1314, 0.2333)
 # Driven horizontal X-centering dimension on pocket 2 (left wall to clamp tap 2
 # axis, 4X .28), locating every 4X .56 pocket explicitly in X relative to its
 # 4-40 tap (release v57 review); text left of pocket 2's left wall below the
@@ -399,9 +399,9 @@ def hub_hole_definitions(definitions: dict[int, str]) -> dict[int, str]:
         **definitions,
         thru[0]: definitions[thru[0]].replace(
             _THRU_TOKEN,
-            f"{DRILL_PROCESS} {_THRU_TOKEN}\n{spec.HUB_THREAD_ROW} {_THRU_TOKEN}",
+            f"{DRILL_PROCESS} {_THRU_TOKEN}\n"
+            f"{spec.HUB_THREAD_ROW} {_THRU_TOKEN}, {HUB_NOTE_FLAG}",
         ),
-        cbore[0]: f"{definitions[cbore[0]].rstrip()}, {HUB_NOTE_FLAG}",
         8: (
             f"{below}\n{spec.HUB_ENGAGEMENT_STATEMENT}"
             if below

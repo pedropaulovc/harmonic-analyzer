@@ -1310,15 +1310,18 @@ def test_the_hub_hole_callout_prints_drill_thread_counterbore_and_shortfall() ->
     and the engagement shortfall: four rows, the audit's tall-block limit."""
     hub = drawing.hub_hole_definitions(dict(_NATIVE_CBORE_PARTS))
     assert hub == {
-        5: f"{_NATIVE_CBORE_PARTS[5]}, {drawing.HUB_NOTE_FLAG}",
+        5: _NATIVE_CBORE_PARTS[5],
         6: "",
-        7: "<MOD-DIAM><hw-diam> DRILL <hw-thru>\n10-32 UNF <hw-thru>",
+        7: (
+            "<MOD-DIAM><hw-diam> DRILL <hw-thru>\n"
+            f"10-32 UNF <hw-thru>, {drawing.HUB_NOTE_FLAG}"
+        ),
         8: spec.HUB_ENGAGEMENT_STATEMENT,
     }
     assert _hub_callout_rows() == [
         "Ø.159 DRILL THRU ALL",
-        "10-32 UNF THRU ALL",
-        f"⌴Ø.500 ↧.185, {drawing.HUB_NOTE_FLAG}",
+        f"10-32 UNF THRU ALL, {drawing.HUB_NOTE_FLAG}",
+        "⌴Ø.500 ↧.185",
         "ENGAGEMENT .18 MIN (.97D)",
     ]
     assert len(_hub_callout_rows()) <= TEXT_ROW_LIMIT
