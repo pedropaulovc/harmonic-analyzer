@@ -174,17 +174,16 @@ def test_pedestal_feature_bands_are_the_printed_ones() -> None:
     assert features["east_side"]["width"] == pytest.approx([_in(0.93), _in(0.95)])
 
     flanks = features["flanks"]
-    # The (91.47 deg) reference and the owner's parallel-sides option under it.
+    # The (91.47 deg) reference alone: owner ruling 2026-12-13 rescinded
+    # #2372's parallel-sides option to match the modelled taper and CNC
+    # outline.
     assert flanks["angle_ref_deg"] == pytest.approx(91.47, abs=0.005)
     assert flanks["angle_ref_deg"] == drawing.FLANK_ANGLE_DEG
     assert flanks["dimension_type"] == "reference"
-    assert flanks["parallel_sides_ok"] is True
-    assert flanks["callout"] == drawing.FLANK_ANGLE_CALLOUT
+    assert "parallel_sides_ok" not in flanks
+    assert "parallel_half_width_nominal" not in flanks
+    assert "callout" not in flanks
     assert flanks["tangent_to"] == "crown"
-    # Parallel sides tangent to the crown stand .04 inside the foot's sides.
-    assert flanks["root_half_width_nominal"] - flanks[
-        "parallel_half_width_nominal"
-    ] == pytest.approx(_in(0.04))
 
     crown = features["crown"]
     assert crown["radius"] == pytest.approx([_in(0.42), _in(0.44)])

@@ -39,11 +39,16 @@ def test_pedestal_uses_the_common_cone_axis_height() -> None:
 def test_spec_is_the_single_source_of_drawing_dimensions() -> None:
     assert part.DRAWING_DIMENSIONS is dt_arbor_pedestal_spec.DRAWING_DIMENSIONS
     marked = set().union(*dt_arbor_pedestal_spec.DRAWING_DIMENSIONS.values())
-    kept = set(drawing.FRONT_KEEP) | set(drawing.TOP_KEEP)
+    view_keeps = (drawing.FRONT_KEEP, drawing.TOP_KEEP, drawing.RIGHT_KEEP)
+    kept = set().union(*view_keeps)
     # Every marked dimension is placed by exactly one view, and no view keeps a
     # name the part never marks: an unplaced import is deleted silently.
     assert kept == marked
-    assert not set(drawing.FRONT_KEEP) & set(drawing.TOP_KEEP)
+    assert sum(len(keep) for keep in view_keeps) == len(kept)
+    # Rule 9: FootHt sits on the projected right-side view where the foot top
+    # and seat are solid horizontal edges, never on the front view.
+    assert set(drawing.RIGHT_KEEP) == {"FootHt"}
+    assert "FootHt" not in drawing.FRONT_KEEP
     assert marked == {
         "Width",
         "Depth",
@@ -298,10 +303,13 @@ def test_only_the_mating_foot_seat_carries_a_surface_finish_control() -> None:
 
 
 def test_projected_views_stay_aligned_and_ordered() -> None:
-    """Third angle: the plan sits above the elevation on the same centre, and
-    the two view boxes do not overlap at the sheet's 2:1 scale."""
-    assert drawing.SHEET_SCALE == (2.0, 1.0)
+    """Third angle: the plan sits above the elevation on the same centre, the
+    right-side view sits east of the elevation on the same horizontal axis, and
+    the view boxes do not overlap or touch the title block at 3:2 scale."""
+    template = DRAWING_TEMPLATES[DRAWINGS_BY_NAME["dt_arbor_pedestal"].layout]
+    assert drawing.SHEET_SCALE == (3.0, 2.0)
     assert drawing.TOP_CENTER[0] == drawing.FRONT_CENTER[0]
+    assert drawing.RIGHT_CENTER[1] == drawing.FRONT_CENTER[1]
     dome_top = drawing._front_y(
         dt_arbor_pedestal_spec.BORE_HEIGHT + dt_arbor_pedestal_spec.TOP_RADIUS
     )
@@ -314,6 +322,15 @@ def test_projected_views_stay_aligned_and_ordered() -> None:
     assert plan_top > plan_bottom
     assert abs((plan_top + plan_bottom) / 2.0 - drawing.TOP_CENTER[1]) < 1e-12
     assert drawing._front_y(0.0) < drawing._front_y(dt_arbor_pedestal_spec.FOOT_HEIGHT)
+    # Right-side view sits clear of the front view and clear above the title block.
+    front_right = (
+        drawing.FRONT_CENTER[0] + dt_arbor_pedestal_spec.FOOT_WIDTH * drawing._S / 2.0
+    )
+    right_left = (
+        drawing.RIGHT_CENTER[0] - dt_arbor_pedestal_spec.FOOT_DEPTH * drawing._S / 2.0
+    )
+    assert right_left - front_right > 0.080
+    assert drawing._front_y(0.0) > template.title_block_top_m + 0.010
 
 
 def test_every_annotation_anchor_prints_inside_the_sheet() -> None:
@@ -325,8 +342,10 @@ def test_every_annotation_anchor_prints_inside_the_sheet() -> None:
     anchors = {
         **drawing.FRONT_KEEP,
         **drawing.TOP_KEEP,
+        **drawing.RIGHT_KEEP,
         "front view": drawing.FRONT_CENTER,
         "plan view": drawing.TOP_CENTER,
+        "right view": drawing.RIGHT_CENTER,
         "isometric view": drawing.ISO_CENTER,
         "bore lateral lane": drawing.BORE_LATERAL_XY,
         "hole lateral lane": drawing.HOLE_LATERAL_XY,
@@ -494,13 +513,13 @@ def test_lateral_locations_start_on_a_feature_not_the_symmetry_axis() -> None:
 
 def test_plan_holes_share_one_drawn_centreline_through_both_centres() -> None:
     """Rule 26: the .47 lateral runs to the hold-down hole, and the apex tap
-    sits on the same line; one centreline runs past both rims."""
+    sits on the same line; one centreline spans the full foot depth past both
+    edges and both hole rims."""
     spec = dt_arbor_pedestal_spec
     (x0, _, z_far), (x1, _, z_near) = drawing.PLAN_HOLE_CENTRELINE_MM
     assert x0 == x1 == 0.0
-    tap_radius = blind_cut_dia_mm(spec.SET_SCREW_HOLE_SPEC) / 2.0
-    assert z_far < spec.SCREW_Z - spec.SCREW_HOLE_DIA / 2.0
-    assert z_near > spec.SET_SCREW_Z + tap_radius
+    assert z_far < spec.FOOT_NEAR_Z
+    assert z_near > spec.STRAP_INNER_Z
 
 
 def test_crown_callout_and_flank_angle_define_the_tapered_flanks() -> None:
@@ -530,14 +549,13 @@ def test_crown_callout_and_flank_angle_define_the_tapered_flanks() -> None:
     assert drawing.FLANK_ANGLE_XY[1] < drawing._front_y(spec.BORE_HEIGHT)
 
 
-def test_parallel_sides_are_allowed_as_an_option() -> None:
-    """Owner ruling 2026-11-20 on #2372: "Allow parallel sides as an option."
-    The option rides under the reference flank angle, in words only, and the
-    parallel strap tangent to the crown stays inside the foot."""
-    spec = dt_arbor_pedestal_spec
-    assert drawing.FLANK_ANGLE_CALLOUT == "PARALLEL\nSIDES OK"
-    assert not re.search(r"\d", drawing.FLANK_ANGLE_CALLOUT)
-    assert spec.TOP_RADIUS < spec.FOOT_WIDTH / 2.0
+def test_flank_angle_has_no_parallel_sides_option() -> None:
+    """Owner ruling 2026-12-13 (Pedro) rescinded #2372's PARALLEL SIDES OK
+    option: the sheet keeps only the modelled (91.47 deg) tapered flanks
+    tangent to R.43, matching the CNC traveler (dt-arbor-pedestal-08-outline)
+    without contradicting the .94 foot width."""
+    assert not hasattr(drawing, "FLANK_ANGLE_CALLOUT")
+    assert "PARALLEL" not in _drawing_source()
 
 
 def test_apex_set_screw_tap_keeps_1_5d_only_at_r11() -> None:

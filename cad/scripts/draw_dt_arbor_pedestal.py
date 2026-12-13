@@ -98,19 +98,21 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-SHEET_SCALE = (2.0, 1.0)  # 2.18 in tall; 2:1 keeps the strap and bore legible
-_S = SHEET_SCALE[0] / 1000.0  # sheet meters per model mm
+SHEET_SCALE = (3.0, 2.0)  # 2.18 in tall; 3:2 fits front, plan, right side and iso cleanly
+_S = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0  # sheet meters per model mm
 
-# Model y spans 0 (foot seat) to 55.45 (dome top). Third-angle layout: plan
-# aligned above elevation, iso to the right. Elevation sits low so the 1.10-deep
-# plan clears the crown/apex-tap band while leaving two dimension lanes above
-# the plan under the top border.
+# Model y spans 0 (foot seat) to 55.37 (dome top). Third-angle layout: plan
+# aligned above elevation, right-side profile aligned east of elevation, shaded
+# iso upper right. Elevation sits high enough that the projected right-side
+# view and its .20 foot-height lane clear the title block while leaving two
+# dimension lanes above the plan under the top border.
 _PART_MID_Y = (
     BORE_HEIGHT + TOP_RADIUS
 ) / 2.0  # foot 0 .. dome top (bore + dome radius)
-FRONT_CENTER = (0.115, 0.110)
-TOP_CENTER = (FRONT_CENTER[0], 0.214)
-ISO_CENTER = (0.325, 0.155)
+FRONT_CENTER = (0.112, 0.125)
+TOP_CENTER = (FRONT_CENTER[0], 0.218)
+RIGHT_CENTER = (0.268, FRONT_CENTER[1])
+ISO_CENTER = (0.362, 0.182)
 
 
 def _front_y(model_y: float) -> float:
@@ -137,46 +139,51 @@ def _top_y(model_z: float) -> float:
 BORE_LATERAL_XY = (FRONT_CENTER[0] - FOOT_WIDTH / 4.0 * _S, _front_y(0.0) - 0.010)
 HOLE_LATERAL_XY = (TOP_CENTER[0] - FOOT_WIDTH / 4.0 * _S, _top_y(FOOT_NEAR_Z) + 0.008)
 
-# Elevation carries heights off the foot seat and the bore; plan carries the
-# foot rectangle, strap band, and hold-down hole. Left lanes nest outward from
-# the seat datum (journal axis, then overall ref); foot height sits east.
+# Elevation carries heights off the foot seat and the bore; projected right
+# side shows the upright/foot L-profile in solid lines and carries FootHt; plan
+# carries the foot rectangle, strap band, and hold-down hole. Left lanes nest
+# outward from the seat datum (journal axis, then overall ref).
 FRONT_KEEP = {
-    # East of the elevation so the upper witness leaves from the east taper
-    # kink rather than crossing the upright face from a left lane.
-    "FootHt": (
-        FRONT_CENTER[0] + FOOT_WIDTH * _S / 2.0 + 0.016,
-        _front_y(FOOT_HEIGHT / 2.0),
-    ),
-    "BoreHeight": (FRONT_CENTER[0] - 0.046, _front_y(BORE_HEIGHT / 2.0)),
+    "BoreHeight": (FRONT_CENTER[0] - 0.038, _front_y(BORE_HEIGHT / 2.0)),
     # East of the elevation with clearance for the ~81 mm widest callout row
-    # ("ARBOR MHA-DT-13 ENTERS BY HAND,") off the tapered flank.
-    "BoreDia": (FRONT_CENTER[0] + 0.067, _front_y(BORE_HEIGHT) - 0.010),
+    # ("ARBOR MHA-DT-13 ENTERS BY HAND,") off the tapered flank and left of the
+    # projected right-side view.
+    "BoreDia": (FRONT_CENTER[0] + 0.068, _front_y(BORE_HEIGHT) - 0.006),
     "BoreLateral": BORE_LATERAL_XY,
     # Crown: the model's radius (_show_crown_radius), up and right of the dome.
-    "DomeRadius": (0.178, _front_y(BORE_HEIGHT + TOP_RADIUS) + 0.008),
+    "DomeRadius": (0.172, _front_y(BORE_HEIGHT + TOP_RADIUS) + 0.010),
+}
+RIGHT_KEEP = {
+    # East of the projected right-side view: the foot ledge runs outboard to the
+    # right in *Right, so both the foot top and seat are solid horizontal edges
+    # (rule 9: never dimension to a hidden edge on the front view).
+    "FootHt": (
+        RIGHT_CENTER[0] + FOOT_DEPTH * _S / 2.0 + 0.014,
+        _front_y(FOOT_HEIGHT / 2.0),
+    ),
 }
 TOP_KEEP = {
     # Above the plan, outside the hole lateral lane, so the apex tap leader
     # leaving downward does not cross the width dimension line.
     "Width": (TOP_CENTER[0], _top_y(FOOT_NEAR_Z) + 0.017),
     # Outer right lane, outboard of the strap band and set-screw station
-    # nested inside it. On the left (0.067) its far-face witness was the
-    # line the apex tap callout's leader had to cross.
-    "Depth": (TOP_CENTER[0] + 0.065, TOP_CENTER[1]),
+    # nested inside it. On the left its far-face witness was the line the apex
+    # tap callout's leader had to cross.
+    "Depth": (TOP_CENTER[0] + 0.058, TOP_CENTER[1]),
     # Both plan depths work off the foot's far face (flush with the strap) so
     # the Z chain runs from a single edge.
     "HoldDownLocation": (
-        TOP_CENTER[0] - 0.036,
+        TOP_CENTER[0] - 0.032,
         _top_y((STRAP_INNER_Z + SCREW_Z) / 2.0),
     ),
     # Right lanes, nested off the same far face: the apex set-screw tap's
     # station (#743) inside, the strap band outside it.
     "SetScrewLocation": (
-        TOP_CENTER[0] + 0.032,
+        TOP_CENTER[0] + 0.028,
         _top_y((STRAP_INNER_Z + SET_SCREW_Z) / 2.0),
     ),
     "StrapDepth": (
-        TOP_CENTER[0] + 0.050,
+        TOP_CENTER[0] + 0.044,
         _top_y((STRAP_INNER_Z + STRAP_ROOT_Z) / 2.0),
     ),
     "HoleLateral": HOLE_LATERAL_XY,
@@ -209,16 +216,16 @@ FLANK_ANGLE_PICK = (
     + (FOOT_WIDTH / 2.0 - (_FLANK_PICK_Y - FOOT_HEIGHT) * _FLANK_RUN_PER_RISE) * _S,
     _front_y(_FLANK_PICK_Y),
 )
-# East of the elevation, above the foot-height lane and below the bore
-# callout block: the arc sweeps from the seat's extension up to the flank.
+# East of the elevation, below the bore callout block: the arc sweeps from the
+# seat's extension up to the flank.
 FLANK_ANGLE_XY = (
-    FRONT_CENTER[0] + FOOT_WIDTH * _S / 2.0 + 0.020,
-    _front_y(FOOT_HEIGHT) + 0.036,
+    FRONT_CENTER[0] + FOOT_WIDTH * _S / 2.0 + 0.022,
+    _front_y(FOOT_HEIGHT) + 0.018,
 )
-# Owner ruling 2026-11-20 (#2372): allow parallel sides as an option (1.47 deg
-# draft is cosmetic on bar stock). Parallel sides stay tangent to R.43 so no
-# printed dimension changes.
-FLANK_ANGLE_CALLOUT = "PARALLEL\nSIDES OK"
+# Owner ruling 2026-12-13 (Pedro) rescinded #2372's parallel-sides option:
+# the sheet keeps only the modelled (91.47 deg) reference flank angle and
+# R.43 SIDES TANGENT, matching the CNC traveler (dt-arbor-pedestal-08-outline)
+# with no contradiction against the .94 foot width.
 # Apex tap stops at the arbor bore (MHA-SH-VN-54 spot is drilled through this
 # hole at fit-up). Rewrite both native ``<hw-thru>`` extents to TO BORE and
 # drop the thread class (covered by title block). Keep text concise so it stays
@@ -233,34 +240,25 @@ SET_SCREW_PRECISION = {"hw-tapdrldia": HOLE_CALLOUT_PRECISION}
 SET_SCREW_EXTENT = "TO BORE"
 _THREAD_CLASS = re.compile(r"\s*(?:-\s*)?<hw-threadclass>\s*", re.IGNORECASE)
 # The overall height's lane, left of the elevation.
-OVERALL_HEIGHT_XY = (FRONT_CENTER[0] - 0.058, FRONT_CENTER[1])
+OVERALL_HEIGHT_XY = (FRONT_CENTER[0] - 0.052, FRONT_CENTER[1])
 # Tap callout sits between crown apex and plan, left of the hole so its leader
 # clears the right-hand strap/set-screw lanes and its bottom row clears the
-# elevation's padded outline (apex + 5.6 mm).
+# elevation's padded outline.
 _CROWN_APEX_Y = _front_y(BORE_HEIGHT + TOP_RADIUS)
 _PLAN_FAR_Y = _top_y(STRAP_INNER_Z)
-SET_SCREW_CALLOUT_XY = (TOP_CENTER[0] - 0.055, _CROWN_APEX_Y + 0.0114)
+SET_SCREW_CALLOUT_XY = (TOP_CENTER[0] - 0.056, _CROWN_APEX_Y + 0.015)
 # Hold-down callout (text centre, ~50 mm wide) sits left of the plan above the
 # hole-station lane, leader dropping to the upper-west rim clear of Width above.
 _HOLD_DOWN_RIM = SCREW_HOLE_DIA / 2.0 * _S * sqrt(0.5)
 HOLD_DOWN_EDGE_XY = (TOP_CENTER[0] - _HOLD_DOWN_RIM, _top_y(SCREW_Z) + _HOLD_DOWN_RIM)
 HOLD_DOWN_CALLOUT_XY = (TOP_CENTER[0] - 0.055, _top_y(FOOT_NEAR_Z) - 0.004)
-# Shared plan centreline (part-frame mm) linking the hold-down and apex 4-40
-# tap on the foot's mid-width so the .47 lateral locates both holes.
+# Shared plan centreline (part-frame mm) spanning the full foot depth across
+# both the hold-down hole and the apex 4-40 tap on the foot's mid-width so the
+# .47 lateral visibly locates both holes (rule 26).
 _PLAN_CENTRELINE_OVERRUN_MM = 1.5
 PLAN_HOLE_CENTRELINE_MM = (
-    (
-        0.0,
-        BORE_HEIGHT + TOP_RADIUS,
-        SCREW_Z - SCREW_HOLE_DIA / 2.0 - _PLAN_CENTRELINE_OVERRUN_MM,
-    ),
-    (
-        0.0,
-        BORE_HEIGHT + TOP_RADIUS,
-        SET_SCREW_Z
-        + blind_cut_dia_mm(SET_SCREW_HOLE_SPEC) / 2.0
-        + _PLAN_CENTRELINE_OVERRUN_MM,
-    ),
+    (0.0, BORE_HEIGHT + TOP_RADIUS, FOOT_NEAR_Z - _PLAN_CENTRELINE_OVERRUN_MM),
+    (0.0, BORE_HEIGHT + TOP_RADIUS, STRAP_INNER_Z + _PLAN_CENTRELINE_OVERRUN_MM),
 )
 
 # Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
@@ -277,6 +275,7 @@ _SET_SCREW_STATION = STRAP_INNER_Z - SET_SCREW_Z
 _TAP_DRILL_DIA = blind_cut_dia_mm(SET_SCREW_HOLE_SPEC)
 _TOP_KEEP = ((_SELF, "TOP_KEEP"),)
 _FRONT_KEEP = ((_SELF, "FRONT_KEEP"),)
+_RIGHT_KEEP = ((_SELF, "RIGHT_KEEP"),)
 _SEAT_FINISH = surface_finish_by_key(SURFACE_FINISHES, "foot_seat")
 
 
@@ -314,7 +313,7 @@ requirement(
     },
     precision={"finish_ra": 1},
 )
-# The hold-down ledge's top: the foot height .20 off the seat (FRONT_KEEP
+# The hold-down ledge's top: the foot height .20 off the seat (RIGHT_KEEP
 # "FootHt").
 requirement(
     "foot_top",
@@ -325,10 +324,10 @@ requirement(
         "plane": (_plane("y", FOOT_HEIGHT), ("FOOT_HEIGHT",)),
         "height": (
             limits(FOOT_HEIGHT, _P["FootHt"], unit=UNIT),
-            ("FOOT_HEIGHT", "UNIT", *_FRONT_KEEP),
+            ("FOOT_HEIGHT", "UNIT", *_RIGHT_KEEP),
         ),
         "height_nominal": (FOOT_HEIGHT, ("FOOT_HEIGHT",)),
-        "height_from": ("foot_seat", _FRONT_KEEP),
+        "height_from": ("foot_seat", _RIGHT_KEEP),
     },
     precision={"height": _P["FootHt"]},
 )
@@ -404,10 +403,10 @@ requirement(
 )
 # The two tapered flanks: straight from the foot top at the foot's full width
 # up to tangency with the crown (CROWN_CALLOUT), the east one's lean off the
-# seat printed as the (91.47 deg) reference with the owner's PARALLEL SIDES OK
-# beneath it (_add_flank_angle, FLANK_ANGLE_CALLOUT): sides parallel and
-# tangent to the crown are as good, standing TOP_RADIUS off the X = 0 centre.
-# No band prints on either; the .94, .20, 1.75 and R.43 fix them.
+# seat printed as the (91.47 deg) reference (_add_flank_angle). Owner ruling
+# 2026-12-13 rescinded #2372's parallel-sides option so the sheet matches the
+# modelled taper and CNC traveler (dt-arbor-pedestal-08-outline). No band
+# prints on either; the .94, .20, 1.75 and R.43 fix them.
 _FLANK_NORMAL_SCALE = 1.0 / sqrt(1.0 + _FLANK_RUN_PER_RISE**2)
 _FLANK_NORMALS = tuple(
     (_sign * _FLANK_NORMAL_SCALE, _FLANK_RUN_PER_RISE * _FLANK_NORMAL_SCALE, 0.0)
@@ -425,7 +424,7 @@ requirement(
     "flanks",
     kind="tapered_side",
     faces=tuple(PlanarFace(normal, _FLANK_OFFSET) for normal in _FLANK_NORMALS),
-    requirements=("angle_ref_deg", "parallel_sides_ok"),
+    requirements=("angle_ref_deg",),
     fields={
         "normals": ([list(normal) for normal in _FLANK_NORMALS], _FLANK_GEOMETRY),
         "angle_ref_deg": (
@@ -439,12 +438,6 @@ requirement(
         "tangent_half_width_nominal": (TAPER_TANGENT_X, ("TAPER_TANGENT_X",)),
         "tangent_height_nominal": (TAPER_TANGENT_Y, ("TAPER_TANGENT_Y",)),
         "tangent_to": ("crown", ((_SELF, "CROWN_CALLOUT"),)),
-        "parallel_sides_ok": (True, ((_SELF, "FLANK_ANGLE_CALLOUT"),)),
-        "parallel_half_width_nominal": (
-            TOP_RADIUS,
-            ("TOP_RADIUS", (_SELF, "FLANK_ANGLE_CALLOUT"), (_SELF, "CROWN_CALLOUT")),
-        ),
-        "callout": (FLANK_ANGLE_CALLOUT, ((_SELF, "FLANK_ANGLE_CALLOUT"),)),
     },
 )
 # The arched top: R.43 (FRONT_KEEP "DomeRadius", SIDES TANGENT) on the bore's
@@ -1001,9 +994,6 @@ def _add_flank_angle(adapter: Any, view: Any, seat: Any, flank: Any) -> Any:
                 f"expected {FLANK_ANGLE_DEG:.4f} deg"
             )
     set_reference_dimension(adapter, display.GetAnnotation(), label="flank angle")
-    display.SetText(4, FLANK_ANGLE_CALLOUT)  # swDimensionTextCalloutBelow
-    if str(display.GetText(4) or "") != FLANK_ANGLE_CALLOUT:
-        raise RuntimeError("flank angle: parallel-sides option text did not persist")
     return display
 
 
@@ -1107,13 +1097,15 @@ def build(adapter: Any) -> dict[str, str]:
         },
     )
 
-    front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(2, 1))
-    top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=(2, 1))
-    iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(2, 1))
-    # Neither orthographic view needs hidden lines: the elevation shows the
-    # arbor bore in true circle and the hold-down hole is a native callout on
-    # the plan, so dashed outlines would only add crossings over the strap.
-    for view in (front, top, iso):
+    front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=SHEET_SCALE)
+    top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=SHEET_SCALE)
+    right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=SHEET_SCALE)
+    iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=SHEET_SCALE)
+    # None of the orthographic views needs hidden lines: the elevation shows
+    # the arbor bore in true circle, the right-side view shows the upright/foot
+    # L-profile in solid lines, and the hold-down and apex holes carry native
+    # callouts on the plan, so dashed outlines would only add clutter.
+    for view in (front, top, right, iso):
         set_hidden_lines_removed(adapter, view)
 
     # The strap band, hold-down station and lateral locations are owned by
@@ -1134,9 +1126,16 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="top",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    imported_annotations = [*front_annotations, *top_annotations]
+    right_annotations = curate_view_dimensions(
+        adapter,
+        right,
+        keep=RIGHT_KEEP,
+        view_label="right",
+        dimensions_by_feature=DRAWING_DIMENSIONS,
+    )
+    imported_annotations = [*front_annotations, *top_annotations, *right_annotations]
     set_dimension_callouts(adapter, imported_annotations, DIMENSION_CALLOUTS)
-    for view, label in ((front, "front"), (top, "plan")):
+    for view, label in ((front, "front"), (top, "plan"), (right, "right")):
         view.SetDisplayTangentEdges2(0)
         if int(view.GetDisplayTangentEdges2()) != 0:
             raise RuntimeError(f"failed to hide {label}-view tangent edges")
@@ -1217,7 +1216,7 @@ def build(adapter: Any) -> dict[str, str]:
     # Re-assert the display mode now the last annotation has landed: an
     # annotation attached after placement can leave a view's edge set
     # unregenerated, and only a real mode change rebuilds it.
-    for view in (front, top):
+    for view in (front, top, right):
         set_hidden_lines_removed(adapter, view)
     # Verify part-authored decimal places survived import (not overwritten by
     # sheet default).
