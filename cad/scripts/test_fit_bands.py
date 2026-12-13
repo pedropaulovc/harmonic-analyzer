@@ -362,11 +362,11 @@ INDEXED_FIT_BANDS: dict[tuple[str, str], str] = {
     # the clearance; their turning aims stay as analysis bands only.
     ("dt_crankshaft_spec", "JOURNAL_DIA_BAND"): (
         "analysis aim of the REF journals turned to MHA-DT-05's measured bores; "
-        "dt_crankshaft_notes.FIT_CLEARANCES derives note 3's .0010-.0023 from it"
+        "dt_crankshaft_notes verifies note 3's plain-inch .001-.002 stays inside it"
     ),
     ("dt_crankshaft_spec", "PINION_SEAT_DIA_BAND"): (
         "analysis aim of the REF pinion seat turned to MHA-DT-10's measured bore; "
-        "dt_crankshaft_notes.FIT_CLEARANCES derives note 3's .0010-.0023 from it"
+        "dt_crankshaft_notes verifies note 3's plain-inch .001-.002 stays inside it"
     ),
     # D27 below: delegated ruling 2026-11-25 (Main), precedent: the
     # fit-necessity rule of the owner-approved fit policy (owner ruling

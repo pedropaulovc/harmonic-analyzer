@@ -52,7 +52,7 @@
 # never re-cut.
 #
 # Note 3, the matched fits: the crankshaft is made last, and each fit
-# diameter prints as a REF turned to its mate's bore less .0010-.0023 (fit
+# diameter prints as a REF turned to its mate's bore less .001-.002 (fit
 # audit 2026-11-23, MHA-DT-31.bore__MHA-DT-11.hub_shaft, MHA-DT-11.journals,
 # MHA-DT-10.bore__MHA-DT-11.pinion_seat). The mates' bores print no band and
 # no pin gauges them; MHA-DT-10's is cut with the owned adjustable reamer
@@ -64,7 +64,7 @@
 # tool's size, and the stub is turned to the hub bore's smaller reading of
 # two orientations 90° apart. Setup 3 measures all three with the telescoping
 # gauge on the micrometer before any finishing pass (B31, B05, B10), turns
-# each diameter to its written bore less .0010-.0023 on the micrometer while
+# each diameter to its written bore less .001-.002 on the micrometer while
 # the shaft is still between the chuck and the centre, and tries the 16T and
 # the post on their diameters from F. The hub cannot pass the journals, so
 # the stub is accepted on B31 alone. Owner ruling 2026-11-23, tool audit Q11:
@@ -503,10 +503,10 @@ tool = "telescoping-gauges-starrett-s579gz"
 drilling = "none"
 sizing = "other"
 instruction = "Note 3, before any finishing pass: measure the three mates' bores (two readings 90° apart at each end, telescoping gauge on 0–1 in micrometer). Write each bore's smallest reading: B31 (MHA-DT-31 hub), B05 and B05L (MHA-DT-05's smaller and larger crank bores), and B10 (MHA-DT-10 16T). Keep MHA-DT-10 and MHA-DT-05 at the lathe, clean and dry, for trials."
-inspection = "B05L − B05 no more than .0013 (one journal meets note 3's {{cad.outboard_journal_diametral_clearance_min_in:.4dot}}–{{cad.outboard_journal_diametral_clearance_max_in:.4dot}} in both bores only between B05L − {{cad.outboard_journal_diametral_clearance_max_in:.4dot}} and B05 − {{cad.outboard_journal_diametral_clearance_min_in:.4dot}})."
+inspection = "B05L − B05 no more than .0010 (one journal meets note 3's {{cad.outboard_journal_diametral_clearance_min_in:.4dot}}–{{cad.outboard_journal_diametral_clearance_max_in:.4dot}} in both bores only between B05L − {{cad.outboard_journal_diametral_clearance_max_in:.4dot}} and B05 − {{cad.outboard_journal_diametral_clearance_min_in:.4dot}})."
 gauge_checks = [
-  { gauge = "telescoping-gauges-starrett-s579gz", offset_band_mm = [0.0, 0.03302], nominal_mm = "{{cad.outboard_journal_dia_ref}}" },
-  { gauge = "micrometers", offset_band_mm = [0.0, 0.03302], nominal_mm = "{{cad.outboard_journal_dia_ref}}" },
+  { gauge = "telescoping-gauges-starrett-s579gz", offset_band_mm = [0.0, 0.0254], nominal_mm = "{{cad.outboard_journal_dia_ref}}" },
+  { gauge = "micrometers", offset_band_mm = [0.0, 0.0254], nominal_mm = "{{cad.outboard_journal_dia_ref}}" },
 ]
 
 [[setups.operations]]
@@ -514,7 +514,7 @@ cut_kind = "other"
 # A mate whose bores one diameter cannot fit goes back to its own traveler
 # (owner ruling 2026-11-29, failure actions: a tight bore is opened there
 # before the part is scrapped); this traveler only reads the mates' bores.
-instruction = "If MHA-DT-05's two bores are more than .0013 apart: one journal diameter cannot fit both; the post goes back to its own traveler. Meanwhile run Ops 80 and 100 (the spigot, the stub, the pinion seat) and leave the shaft in the chuck on the dead centre; when the post returns, read its bores again (Op 60), run Op 90 and go on at Op 110."
+instruction = "If MHA-DT-05's two bores are more than .0010 apart: one journal diameter cannot fit both; the post goes back to its own traveler. Meanwhile run Ops 80 and 100 (the spigot, the stub, the pinion seat) and leave the shaft in the chuck on the dead centre; when the post returns, read its bores again (Op 60), run Op 90 and go on at Op 110."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -567,12 +567,12 @@ cut_diameter_mm = "{{cad.pinion_seat_dia_ref_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Note 3 trials, spindle stopped: back the dead centre out of F and the tailstock clear. Slide MHA-DT-10 onto the pinion seat from F, then MHA-DT-05's crank bores over F onto the journal diameter; take each off. Bring the centre back into F, a dab of {{fluid.centre}} on its point, the quill snug and locked."
-inspection = "Each slides on by hand, no force: a cross-check of the readings; the acceptance is each diameter miked inside its written bore less .0010–.0023 (note 3)."
+inspection = "Each slides on by hand, no force: a cross-check of the readings; the acceptance is each diameter miked inside its written bore less .0010–.0020 (note 3)."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A mate that will not go on: mike that diameter and read its bore again as above. The diameter over its bore less {{cad.pinion_seat_diametral_clearance_min_in:.4dot}}: another .0002 a side, the centre back in, and try again. The diameter already inside its bore less .0010–.0023 yet refused: the bore's first reading was high; write the new reading as that bore and turn to it the same way, never below the new reading less {{cad.pinion_seat_diametral_clearance_max_in:.4dot}}."
+instruction = "A mate that will not go on: mike that diameter and read its bore again as above. The diameter over its bore less {{cad.pinion_seat_diametral_clearance_min_in:.4dot}}: another .0002 a side, the centre back in, and try again. The diameter already inside its bore less .0010–.0020 yet refused: the bore's first reading was high; write the new reading as that bore and turn to it the same way, never below the new reading less {{cad.pinion_seat_diametral_clearance_max_in:.4dot}}."
 
 [[setups.operations]]
 fluid = "form"
@@ -630,9 +630,9 @@ cut_kind = "other"
 instruction = "Spindle stopped: mike the pinion seat, both journals (each at two places) and the stub, and write each reading here (Setup 5 reads against them)."
 inspection = "Note 3: seat B10 less {{cad.pinion_seat_diametral_clearance_min_in:.4dot}}–{{cad.pinion_seat_diametral_clearance_max_in:.4dot}}; journals B05L less {{cad.outboard_journal_diametral_clearance_max_in:.4dot}} or over and B05 less {{cad.outboard_journal_diametral_clearance_min_in:.4dot}} or under (both bores); stub B31 less {{cad.hub_shaft_diametral_clearance_min_in:.4dot}}–{{cad.hub_shaft_diametral_clearance_max_in:.4dot}} (B10, B05, B05L and B31 as written above)."
 gauge_checks = [
-  { gauge = "micrometers", offset_band_mm = [-0.05842, -0.0254], nominal_mm = "{{cad.pinion_seat_dia_ref_mm}}" },
-  { gauge = "micrometers", offset_band_mm = [-0.05842, -0.0254], nominal_mm = "{{cad.outboard_journal_dia_ref}}" },
-  { gauge = "micrometers", offset_band_mm = [-0.05842, -0.0254], nominal_mm = "{{cad.hub_shaft_dia_ref_mm}}" },
+  { gauge = "micrometers", offset_band_mm = [-0.0508, -0.0254], nominal_mm = "{{cad.pinion_seat_dia_ref_mm}}" },
+  { gauge = "micrometers", offset_band_mm = [-0.0508, -0.0254], nominal_mm = "{{cad.outboard_journal_dia_ref}}" },
+  { gauge = "micrometers", offset_band_mm = [-0.0508, -0.0254], nominal_mm = "{{cad.hub_shaft_dia_ref_mm}}" },
 ]
 
 [[setups.operations]]
@@ -643,7 +643,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.relief_dia_band_mm}}" }, 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A fit diameter over its bore less .0010, or the relief or the spigot over its band: one more light pass over that feature only, the cross slide in by half the excess read per side, and read it again. A journal or the pinion seat is passed from F with the AR tool, so on the dead centre: spindle stopped, tailstock back, the dead centre in F as Holding says for that pass, then the live centre back. A fit diameter under its bore less .0023, or the relief or the spigot under its band: the shaft is scrap; start again from Setup 1."
+instruction = "A fit diameter over its bore less .0010, or the relief or the spigot over its band: one more light pass over that feature only, the cross slide in by half the excess read per side, and read it again. A journal or the pinion seat is passed from F with the AR tool, so on the dead centre: spindle stopped, tailstock back, the dead centre in F as Holding says for that pass, then the live centre back. A fit diameter under its bore less .0020, or the relief or the spigot under its band: the shaft is scrap; start again from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"

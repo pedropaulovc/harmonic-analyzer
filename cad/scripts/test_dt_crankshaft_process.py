@@ -111,8 +111,8 @@ def _live_ops() -> dict[str, tuple[centre_tools.Tool, float, float]]:
     p = _plan()["parameters"]
     s = _stations()
     width = p["blade_width_in"]
-    # A fit diameter is turned to its mate's bore less up to .0023.
-    fit = 0.0023 / 2
+    # A fit diameter is turned to its mate's bore less up to .002 (note 3).
+    fit = _features()["features"]["pinion_seat"]["diametral_clearance"][1] / IN / 2
     return {
         "Op 130: the sharp-nose tool touched on F's rim": (
             centre_tools.SHARP_NOSE,

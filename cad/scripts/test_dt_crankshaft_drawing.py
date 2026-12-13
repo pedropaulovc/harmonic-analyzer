@@ -270,7 +270,12 @@ def test_note_3_names_each_mate_by_part_name_and_number() -> None:
     import draw_dt_drive_train_assembly as train
 
     rows = notes.FIT_NOTE.replace("<MOD-DIAM>", "Ø").splitlines()
-    assert rows[0] == "3. TURN EACH FIT TO ITS MATE'S BORE LESS .0010-.0023:"
+    assert rows[0] == "3. TURN EACH FIT TO ITS MATE'S BORE LESS .001-.002:"
+    # Printed plain-inch clearance stays strictly inside each mate's analysis window.
+    for mate, (lo, hi) in notes.FIT_CLEARANCES.items():
+        assert (lo, hi) == pytest.approx((0.001 * 25.4, 0.002 * 25.4))
+        a_lo, a_hi = notes._ANALYSIS_FIT_CLEARANCES[mate]
+        assert a_lo - 1e-9 <= lo < hi <= a_hi + 1e-9
     for stem, name in notes.FIT_MATE_NAMES.items():
         assert name == train.BOM_DESCRIPTIONS[stem].split(",")[0], stem
     assert rows[1:] == [
@@ -335,7 +340,8 @@ def test_shaft_end_fiducial_is_a_simple_punch_not_a_dimensioned_dimple() -> None
     assert spec.FIDUCIAL_MODEL_DIA == geometry.FIDUCIAL_MODEL_DIA == 0.8
     assert spec.FIDUCIAL_MODEL_DEPTH == geometry.FIDUCIAL_MODEL_DEPTH == 0.2
     assert spec.SHAFT_FIDUCIAL_RADIUS == geometry.SHAFT_FIDUCIAL_RADIUS == 2.5
-    assert "PUNCH" in notes.FIDUCIAL_NOTE
+    assert "PUNCH MARK ON DOME" in notes.FIDUCIAL_NOTE
+    assert len(notes.FIDUCIAL_NOTE.splitlines()) == 2
     assert "BY EYE" not in notes.FIDUCIAL_NOTE
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
     assert all("Fiducial" not in name for name in marked)
@@ -558,7 +564,9 @@ def test_retention_pin_note_clears_the_profile_and_title_block() -> None:
     field_x0, field_y0, field_x1, field_y1 = drawing.PINION_PIN_NOTE_FIELD
     assert field_x0 == pytest.approx(drawing.HOLE_CALLOUT_XY[0] + 0.032)
     assert field_x1 == pytest.approx(drawing.ISO_CENTER[0] - 0.012)
-    assert field_y1 < 0.2667
+    assert field_y1 <= 0.2615  # >= 5 mm clear of ASME B inner border (0.2667)
+    assert drawing.PINION_PIN_LEADER_STYLE == 2  # swBENT horizontal landing shoulder
+    assert drawing.PINION_PIN_LEADER_SIDE == 2  # swLS_RIGHT clear of 'HAND'
     assert field_x0 < x0 and right < field_x1
     assert y0 <= field_y1
     assert bottom > field_y0
@@ -704,7 +712,7 @@ def test_turned_fits_print_ref_and_the_holes_print_the_reamer() -> None:
     )
     assert "SpigotDiaDim" in toleranced
     assert not toleranced & (fits | {"DrivePinHoleDia"})
-    assert notes.FIT_NOTE.startswith("3. TURN EACH FIT TO ITS MATE'S BORE LESS .0010-.0023:")
+    assert notes.FIT_NOTE.startswith("3. TURN EACH FIT TO ITS MATE'S BORE LESS .001-.002:")
     assert notes.DRIVE_PIN_CALLOUT.splitlines()[0] == (
         "MHA-SH-VN-60 PRESS FIT, NOT BY HAND; DRIVES MHA-PD-09"
     )
