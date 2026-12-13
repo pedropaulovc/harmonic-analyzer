@@ -450,6 +450,40 @@ def _section_axes(adapter: Any, view: Any) -> tuple[tuple[float, float], tuple[f
     return axes[0], axes[1]
 
 
+def _centre_section(adapter: Any, section: Any) -> None:
+    """Land the disc's mid-thickness on its axis on SECTION_CENTER; a
+    section's Position is its cut-plane origin, not its outline's centre
+    (draw_pd_rack_pinion ``_centre_section``)."""
+    native = _early_bound(section, "IView")
+    anchor = (0.0, 0.0, FACE_WIDTH / 2000.0)
+    for attempt in range(4):
+        native.UpdateViewDisplayGeometry()
+        projected = model_point_in_view(
+            adapter, native, anchor, label=f"64T section A-A centre, pass {attempt}"
+        )
+        if math.dist(projected, SECTION_CENTER) <= 1e-4:
+            _telemetry.info(
+                f"64T section centred: mid-face at {projected}, target={SECTION_CENTER}"
+            )
+            return
+        position = tuple(float(value) for value in native.Position)
+        moved = [position[axis] + SECTION_CENTER[axis] - projected[axis] for axis in (0, 1)]
+        if not native.SetViewPosition(double_array(moved), False):
+            raise RuntimeError("failed to re-centre 64T section A-A")
+        rebuild_drawing(adapter, label="re-centre 64T section")
+    native.UpdateViewDisplayGeometry()
+    projected = model_point_in_view(
+        adapter, native, anchor, label="64T section A-A centre, final readback"
+    )
+    if math.dist(projected, SECTION_CENTER) > 1e-4:
+        raise RuntimeError(
+            f"64T section A-A centre stands at {projected}, not {SECTION_CENTER}"
+        )
+    _telemetry.info(
+        f"64T section centred: mid-face at {projected}, target={SECTION_CENTER}"
+    )
+
+
 def _orient_section_view(adapter: Any, view: Any) -> None:
     """Align vertical cut A-A in unrotated third-angle projection (arrows left).
 
@@ -471,13 +505,6 @@ def _orient_section_view(adapter: Any, view: Any) -> None:
         rebuild_drawing(adapter, label="reverse 64T section")
         if bool(section.GetReversedCutDirection()) != reversed_cut:
             raise RuntimeError("64T section cutting direction did not persist")
-        # Reversing the cut shifts the unaligned section view laterally; re-pin
-        # it to SECTION_CENTER so it stays centred directly above SECTION A-A.
-        if not native.SetViewPosition(
-            double_array([float(SECTION_CENTER[0]), float(SECTION_CENTER[1])]), False
-        ):
-            raise RuntimeError("failed to re-centre 64T section view after reversing cut")
-        rebuild_drawing(adapter, label="re-centre 64T section")
         axis, keyway = _section_axes(adapter, native)
     # If SolidWorks projected the unaligned child from the unrotated *Back
     # frame instead of the rotated parent sheet frame, align it once to match
@@ -491,6 +518,7 @@ def _orient_section_view(adapter: Any, view: Any) -> None:
         raise RuntimeError(
             f"64T section did not align unrotated (+Z right, +X up): {axis=}, {keyway=}"
         )
+    _centre_section(adapter, native)
     arrows = tuple(float(v) for v in (section.GetArrowInfo() or ()))
     if len(arrows) != 12:
         raise RuntimeError(f"expected 12 section arrow values, got {len(arrows)}")
