@@ -48,8 +48,8 @@
   <line class="datum" x1="516.0" y1="148.0" x2="540.0" y2="148.0"/>
   <line class="datum" x1="528.0" y1="136.0" x2="528.0" y2="160.0"/>
   <text class="datum-label" x="528.0" y="114.0" text-anchor="middle">X0 (M) Y0</text>
-  <text class="label-on-clamp" x="557.7" y="140.0" text-anchor="middle">fixed jaw (B)</text>
-  <text class="label-on-clamp" x="557.7" y="267.4" text-anchor="middle">moving jaw (Top)</text>
+  <text class="label-on-clamp" x="583.7" y="140.0" text-anchor="middle">fixed jaw (B)</text>
+  <text class="label-on-clamp" x="583.7" y="267.4" text-anchor="middle">moving jaw (Top)</text>
   <text class="label" x="455" y="314">work stop rod on the seam, against both M;</text>
   <text class="label" x="455" y="330">1-2-3 block on the jaw tops (lifted off to run)</text>
   <line class="leader" x1="488" y1="300" x2="492.0" y2="199.2"/>
