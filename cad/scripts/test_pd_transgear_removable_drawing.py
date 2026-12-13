@@ -209,14 +209,18 @@ def test_sheet_text_lines_are_short_and_carry_no_governance() -> None:
         assert word not in text
 
 
-# Measured on the farm render 20260930T232554670Z (sheet metres): the pin
-# chain's "7.000 ±0.025" shelves end at x 0.209, the isometric view starts at
-# x 0.296 and SPROCKET DATA ends at y 0.231.  GetOutline pads an uncropped
-# view ~5.5 mm (draw_cone_gear's T084 front); one character of default text
-# is ~2.3 mm wide and ~3.5 mm tall.
-_PIN_CHAIN_TEXT_RIGHT = 0.209
-_ISO_LEFT = 0.296
-_GEAR_DATA_BOTTOM = 0.231
+# Measured on the farm renders (sheet metres): the pin chain's right edge sits
+# 100 mm right of FRONT_CENTER, the isometric view's left edge sits 39 mm left
+# of ISO_CENTER, SPROCKET DATA extends 31 mm below GEAR_DATA_XY, and the 2X
+# pin-hole callout's underline extends 33 mm left of its anchor and 13 mm above.
+# GetOutline pads an uncropped view ~5.5 mm (draw_cone_gear's T084 front); one
+# character of default text is ~2.3 mm wide and ~3.5 mm tall.
+_LEFT_INNER_BORDER_X = 0.0127
+_PIN_CALLOUT_LEFT_REACH = 0.033
+_PIN_CALLOUT_TOP_REACH = 0.013
+_PIN_CHAIN_TEXT_RIGHT = drawing.FRONT_CENTER[0] + 0.100
+_ISO_LEFT = drawing.ISO_CENTER[0] - 0.039
+_GEAR_DATA_BOTTOM = drawing.GEAR_DATA_XY[1] - 0.031
 _OUTLINE_PAD = 0.0055
 _CHAR_W, _CHAR_H = 0.0023, 0.0035
 
@@ -255,6 +259,19 @@ def test_configuration_views_do_not_meet() -> None:
     upper = _configuration_view_box("T12")
     lower = _configuration_view_box("T18")
     assert lower[3] < upper[1]
+
+
+def test_pin_hole_callout_clears_left_border_and_top_view() -> None:
+    """Rule 13 & 15: the 2X drive-pin callout underline sits wholly inside the
+    left inner border with generous visible air, and clears the projected top
+    edge view above it without a duplicate T24 label crowding the stack."""
+    pin_x, pin_y = drawing.FRONT_KEEP["PinPosDia"]
+    underline_left = pin_x - _PIN_CALLOUT_LEFT_REACH
+    assert underline_left >= _LEFT_INNER_BORDER_X + 0.010
+    top_view_bottom = drawing.TOP_CENTER[1] - seat_geometry.PLATE * drawing._S / 2000.0
+    assert pin_y + _PIN_CALLOUT_TOP_REACH <= top_view_bottom - 0.005
+    assert drawing.TOP_CENTER[0] == drawing.FRONT_CENTER[0]
+    assert not hasattr(drawing, "TOP_LABEL_XY")
 
 
 def test_notes_specify_every_blank_and_the_operations_not_on_the_views() -> None:
