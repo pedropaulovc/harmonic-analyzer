@@ -288,6 +288,8 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
     no_stop = {
         "Seat check, then the pair bore: each back bolted to its front",
     }
+    # Owner 2026-12-12: the stop and every zero stand from Setup 2.
+    stop_stands = {"Mating face skim", "Top face to the height"}
     first_pair = "Before the first pair goes in"
     setup_6 = next(s for s in mill if s["title"] == "Other end to the width: two blanks per clamping")
     for key in ("instruction", "instruction_detailed"):
@@ -302,6 +304,10 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
         if setup["title"] in no_stop:
             assert not stops, setup["title"]
             assert "No work stop here." in setup["datum"], setup["title"]
+            continue
+        if setup["title"] in stop_stands:
+            assert not stops, setup["title"]
+            assert "work stop stand from Setup 2" in setup["datum"], setup["title"]
             continue
         (stop,) = stops
         # Every zero of the setup is taken before the stop goes in.
