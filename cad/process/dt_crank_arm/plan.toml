@@ -30,6 +30,13 @@
 # thickness on its two as-supplied edges; a same-bar spacer at the jaws' other
 # end keeps them square (TC 9-524 p. 8-16, the README's "balanced" hold).
 #
+# Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
+# maybe more seem redundant the offsets are still valid no need to redo
+# probe"): the vise and its fixed jaw stay put and homing brings the stored
+# `G54` back (standing page), so Y0, the fixed jaw's face, stands from Setup 2
+# into Setup 3. Taken again in Setup 3: X0 (the hub end's tip, cut in Setup 2)
+# and Z0 (the O face, the arm turned end for end and seated again).
+#
 # Rigidity (owner ruling 2026-11-29, Pedro: rigidity gates, no cut more than
 # about 1 in past the hold): Setup 2 grips the hub end short. The blank's end
 # stands .90-1.00 past the jaws' left ends: the anchor hole lies between the
@@ -435,15 +442,15 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the arm turned end for end about the vertical: O face still up, the T edge now against the MOVING jaw (the bottom edge on the fixed jaw), the handle end to the LEFT. The jaws' left end faces {{process.handle_jaw_end_min_mm:in.2f}}–{{process.handle_jaw_end_max_mm:in.2f}} from the hub end's tip (steel rule along the bar from the tip to the jaws' left end face): the seat and the anchor hole in the jaws, the handle end overhanging. The parallels slid left, their left ends now level with the jaws' left end faces (0–.03 right of them), their right ends about .25 short of the jaws' right ends; the spacer on the parallels again, its right end level with theirs. Tap the arm and the spacer down on both parallels and tighten."
 zero = { offset = "`G54`", x = "the hub end's tip (machined in Setup 2), the arm at −X", y = "the fixed jaw's face (the bottom edge), the arm at −Y", z = "the O face" }
-datum = "Programs dt-crank-arm-03-handle-end (T1, T2, T4, T5) and dt-crank-arm-04-pivot-tap (T6). Every move between cuts runs above the jaw tops."
+datum = "Programs dt-crank-arm-03-handle-end (T1, T2, T4, T5) and dt-crank-arm-04-pivot-tap (T6). Y0 stands from Setup 2 (the fixed jaw). Every move between cuts runs above the jaw tops."
 diagram = { file = "diagrams/handle-end.svg", alt = "dt-crank-arm-03-handle-end T1, to scale: plan, the arm turned end for end, the bottom edge on the fixed jaw, the handle end overhanging the jaws' left ends, the seat and anchor hole in the jaws; the 3/8 end mill on the G3 round about the pivot, the waste end it cuts away hatched; the parallels dashed under it from the jaws' left ends, and the spacer on them at their right ends. Below, a section through the pivot: its last level at Z{{process.through_bottom_mm:in.4dot}}." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 9.525, 9.525, 5.08], y_span_mm = ["{{cad.blank_width_mm}}", 9.525, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.pivot_tip_below_underside_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_43_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.sink_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", along_jaws_mm = "{{process.handle_along_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.handle_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [-104.14, 0], clamp_mm = [-77.47, 0], section_mm = { y = "{{cad.blank_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 on the fixed jaw's face; X0 on the hub end's tip (3D probe toward −X, at Y −.5000, the tip's crown); Z0 on the O face at X −1.1811 (solid face between the seat and the anchor hole)."
-instruction_detailed = "3D probe. Zero tab Y, corner BR: on the fixed jaw's face. Raise Z clear of the work; MDI `G0 Y−.5000`; Zero tab X, corner BR: on the hub end's tip, from the right. Raise Z clear of the work; MDI `G0 X−1.1811 Y−.5000` (clear of the seat's edge at −.88 and of the anchor hole); ball over the O face: Z zero + setter reference. Probe out."
+instruction = "`G54` X0 on the hub end's tip (3D probe toward −X, at Y −.5000, the tip's crown); Z0 on the O face at X −1.1811 (solid face between the seat and the anchor hole). Y0 stands."
+instruction_detailed = "3D probe, raised clear of the work. MDI `G0 Y−.5000`; Zero tab X, corner BR: on the hub end's tip, from the right. Raise Z clear of the work; MDI `G0 X−1.1811 Y−.5000` (clear of the seat's edge at −.88 and of the anchor hole); ball over the O face: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"

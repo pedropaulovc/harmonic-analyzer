@@ -79,6 +79,11 @@
 #
 # Zeroing (shop standing page, row Zeroing): X, Y and Z by the 3D probe.
 # Every program loads its own first tool (M6, the tool setter).
+# Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
+# maybe more seem redundant the offsets are still valid no need to redo
+# probe"): Setup 4 keeps Setup 3's Y0 and Z0 (the RULED FACE): nothing is
+# unclamped and no step shifts them for good. Setup 4 takes X0 again on
+# the milled DATUM END on purpose (Stations, above).
 #
 # NC (cam:ms_stick, cad/process/ms_stick/cam.py): ms-stick-01-fixture-face,
 # ms-stick-02-outline, ms-stick-03-graduations, ms-stick-04-numerals. Program names, the
@@ -476,7 +481,7 @@ instruction = "Stand a 1-2-3 block on the fixed jaw against the bar's rear face 
 steps = [
   { kind = "action", text = "With the heel of the hand push the blank hard along the bar and across it; try to lift each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: free the blank with a razor blade under the bar's tape (Op 220's way, the bar left clamped), peel and clean (Op 230), re-bond and re-check (Ops 90–110), then on from Op 120." },
+  { kind = "stop", text = "Any movement: free the blank with a razor blade under the bar's tape (Op 210's way, the bar left clamped), peel and clean (Op 220), re-bond and re-check (Ops 90–110), then on from Op 120." },
 ]
 
 [[setups.operations]]
@@ -517,12 +522,13 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ruled_edge_width_band_mm}
 [[setups]]
 machine_kind = "other"
 title = "Engrave graduations and numerals"
+uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from Setup 3: the stick bonded on its tape on the fixture bar, nothing unclamped or moved. Cut {{fluid.mill}}, as Setup 3."
-zero = { offset = "`G54`", x = "the milled DATUM END itself, found with the 3D probe (Op 170)", y = "unchanged from Setup 3", z = "the RULED FACE, touched with the 3D probe (Op 180)" }
-datum = "Programs ms-stick-03-graduations, then ms-stick-04-numerals. Every groove depth counts from the RULED FACE itself, so the tape stack under the stick does not enter it. The 0 tick is at X−{{cad.graduations_zero_station_mm:in.4dot}} ({{cad.graduations_zero_station_in:.3f}} from the datum end), the 10 tick at X−{{cad.graduations_ten_station_ref_mm:in.4dot}}; every tick starts off the RULED EDGE and runs toward +Y."
+zero = { offset = "`G54`", x = "the milled DATUM END itself, found with the 3D probe (Op 170)", y = "unchanged from Setup 3", z = "unchanged from Setup 3: the RULED FACE (Op 130)" }
+datum = "Programs ms-stick-03-graduations, then ms-stick-04-numerals. Y0 and Z0 stand from Setup 3 (nothing is unclamped). Every groove depth counts from the RULED FACE itself, so the tape stack under the stick does not enter it. The 0 tick is at X−{{cad.graduations_zero_station_mm:in.4dot}} ({{cad.graduations_zero_station_in:.3f}} from the datum end), the 10 tick at X−{{cad.graduations_ten_station_ref_mm:in.4dot}}; every tick starts off the RULED EDGE and runs toward +Y."
 diagram = { file = "diagrams/engrave.svg", alt = "The stick from above on the fixture bar: X0 on the datum end at the right, the ruled edge toward you, the graduations running away from it, the 10 nearest the datum end and the 0 farthest, each numeral beside its long tick; the engraving bit, to scale, on the 0 tick, the first ms-stick-03-graduations cuts; upper right: the bit from the side, {{process.engraver_projection_mm:in.2f}} in out of its 1/8 collet; lower right: the bit's 30° V with its {{process.engraver_tip_mm:in.3dot}} flat tip in the tick's groove, its width at the face set by its depth." }
 envelope = { x_span_mm = ["{{cad.zero_end_length_mm}}", 5.08], y_span_mm = ["{{cad.ruled_edge_width_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.fixture_faced_height_mm}}", "{{process.tape_stack_max_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.fixture_faced_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.engraver_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.engraver_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.fixture_width_mm}}", along_jaws_mm = "{{process.fixture_length_mm}}", part_height_mm = "{{process.fixture_faced_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.fixture_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -532,14 +538,7 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.zero_end_length_mm}}
 instruction = "Look at the engraving bit's tip under magnification (a phone camera's macro is enough): the 0.1 mm flat must be whole and unchipped, since every groove is cut as much wider as the tip is. Chipped, broken or blunt: take another of the three."
 
 [[setups.operations]]
-instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top. Zero tab X, corner TR, on the stick's right end (the DATUM END)."
-
-[[setups.operations]]
-instruction = "3D probe, ball over the RULED FACE at mid-length: Z zero + setter reference. Probe out."
-tool = "probe"
-speed_kind = "other"
-drilling = "none"
-sizing = "other"
+instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top. Zero tab X, corner TR, on the stick's right end (the DATUM END). Probe out."
 
 # The V bit cuts a groove as wide at the face as its depth makes it: each
 # level is declared as a slot of the finished width, one engrave level deep
@@ -586,7 +585,7 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 inspection = [
-  "Length {{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}}, height gauge, the stick stood on its DATUM END on the surface plate against a 1-2-3 block. Over: file the ZERO END by the excess (never the DATUM END: every station counts from it), square to the RULED EDGE by the combination square's blade, break the filed end's edges again as Op 250 does (never on the RULED FACE), then measure again. Under: scrap it and make another from Setup 1.",
+  "Length {{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}}, height gauge, the stick stood on its DATUM END on the surface plate against a 1-2-3 block. Over: file the ZERO END by the excess (never the DATUM END: every station counts from it), square to the RULED EDGE by the combination square's blade, break the filed end's edges again as Op 240 does (never on the RULED FACE), then measure again. Under: scrap it and make another from Setup 1.",
   "By eye, with the drawing: {{cad.graduations_count_mm:.0f}} ticks; every tenth a long one with its numeral, 0 to 10, the 10 nearest the DATUM END; the one longest tick halfway between the 0 and the 1; every groove clean to its end. A tick or stroke missing or torn: scrap it and make another from Setup 1 (off its tape, the stick cannot go back under the program at its stations).",
 ]
 gauge_checks = [
@@ -647,5 +646,5 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Slide fit in the MHA-MS-02 stop block's rebate is checked on that block's traveler (Setups 12 and 16). If the block is already made, try it now: slide the stick through its rebate end to end by hand. Then wrap the stick in clean paper and tag it MHA-MS-01. It goes to the measuring-stick assembly."
-inspection = "If tried: it slides the full length without binding.\nStop: It binds here: first the block's rebate, washed and gauged as MHA-MS-02's Setup 16 does. Rebate in its drawing, or the stick back tagged STICK TIGHT, REBATE GAUGED: break its burr as Op 250, check it flat as Op 260, try again; still tight: scrap it and make another from Setup 1."
+inspection = "If tried: it slides the full length without binding.\nStop: It binds here: first the block's rebate, washed and gauged as MHA-MS-02's Setup 16 does. Rebate in its drawing, or the stick back tagged STICK TIGHT, REBATE GAUGED: break its burr as Op 240, check it flat as Op 250, try again; still tight: scrap it and make another from Setup 1."
 gauge_checks = "other"

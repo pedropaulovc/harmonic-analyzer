@@ -198,10 +198,17 @@ flat_depth_mm = 1.016
 flat_from_mm = 2.543
 flat_to_mm = 8.639
 vise_jaw_to_x0_mm = 172.644
-# Both flats' Y0 pick-up on the O.D.: the probe widget's zero on it, then Y0
-# moved onto the axis by the bought rod's radius (half stock_dia_in, the
-# stock record's Ø; cam.py recomputes it from the export's as-supplied O.D.
-# and refuses a mismatch).
+# The datum-end flat's Y0 pick-up on the O.D.: the probe widget's zero on it,
+# then Y0 moved onto the axis by the bought rod's radius (half stock_dia_in,
+# the stock record's Ø; cam.py recomputes it from the export's as-supplied
+# O.D. and refuses a mismatch).
+#
+# Setup to setup (owner 2026-12-12, on the column clamp's sheet: "op 60 90
+# maybe more seem redundant the offsets are still valid no need to redo
+# probe"): homing brings the stored `G54` back (standing page), and Setup 7
+# grips the same O.D. against the same fixed jaw, on the same 1 in parallel,
+# with no shift in Setup 6, so Y0 (the axis) and Z0 (the top of the O.D.)
+# stand from Setup 6; Setup 7 takes only X0, on the far-end tip.
 od_to_axis_mm = 3.175
 
 [[tools]]
@@ -524,7 +531,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 6, reversed end for end: the far-end tip {{process.vise_jaw_from_x0_mm:in.2dot}} in out past the left jaw side, the datum-end flat up: the datum-end tip then stands about .05 in past the jaws' right side (6.85 less .55 less the 6.25 jaws), so that flat (.10–.34 from its tip) lies between the jaws at their right end. Close the vise snug, not tight, until Op 240."
 zero = { offset = "`G54`", x = "the far-end tip (the far-end dome's apex), +X along the shaft", y = "the shaft's axis", z = "the top of the O.D." }
-datum = "Program ch-pivot-shaft-01-flat again. The datum-end flat set level first (Ops 230–240), so the far-end flat is cut in line with it."
+datum = "Program ch-pivot-shaft-01-flat again. Y0 and Z0 stand from Setup 6 (the same O.D. on the fixed jaw and the parallel). The datum-end flat set level first (Ops 230–240), so the far-end flat is cut in line with it."
 diagram = { file = "diagrams/flats-south.svg", alt = "The shaft reversed end for end, the far-end tip out at the left, the datum-end flat up between the jaws at the right; the end mill cuts the far-end flat, left of the jaws." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.em_eighth_dia_mm}}"], y_span_mm = ["{{cad.stock_dia_mm}}", "{{process.em_eighth_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.stock_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.flat_south_across_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{cad.stock_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_jaw_from_x0_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -540,8 +547,8 @@ diagram = { file = "diagrams/level-flat.svg", alt = "Op 230, to scale: a section
 instruction = "Z up clear of flat. Tighten vise and tap shaft down onto parallel; Z down to mid-range and repeat Op 230's two readings: still within 0.025 mm (else loosen, roll and repeat Op 230). Then Z up and remove indicator."
 
 [[setups.operations]]
-instruction = "`G54` Y0 shaft axis, X0 far-end tip, Z0 top of O.D.: 3D probe, as Op 200."
-instruction_detailed = "3D probe, ball level with axis. Y: Zero tab Y, corner BL: on the O.D. from the moving-jaw side left of the jaws; then `G10 L20 P1 Y<the DRO Y − {{process.od_to_axis_mm:in.4dot}}>` (the O.D. at −{{process.od_to_axis_mm:in.4dot}}, O.D. to axis): Y0 on the axis. X: Zero tab X, corner BL: on the far-end tip, at Y0. Raise Z clear, MDI `G0 X.1969 Y0.000`, ball over top of O.D.: Z zero + setter reference."
+instruction = "`G54` X0 far-end tip: 3D probe, as Op 200. Y0 and Z0 stand."
+instruction_detailed = "3D probe, ball level with axis, at Y0: Zero tab X, corner BL: on the far-end tip."
 
 [[setups.operations]]
 speed_kind = "spindle"

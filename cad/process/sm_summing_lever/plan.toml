@@ -128,7 +128,13 @@ parallel_height_mm = 25.4
 # Setups 2-3: the bar's left end .25 past the jaws' left ends, its right end
 # 2.13 past their right ends over the machinist's jack (3.886 under the bar),
 # .75 in from that end. Z0 the parallels' top, set from the fixed jaw's top,
-# vise_jaw_height less the parallels: .7695 over them.
+# vise_jaw_height less the parallels: .7695 over them. Setup to setup (owner
+# 2026-12-12, on the sh_column_clamp sheet: "op 60 90 maybe more seem
+# redundant the offsets are still valid no need to redo probe"): the vise,
+# its fixed jaw and the parallels stay put and homing brings the stored
+# `G54` back (standing page), so Y0 and Z0 stand from Setup 2 into Setup 3;
+# only X0 is taken again (the bar turned end for end). Setup 4 takes the
+# vise off, so Setup 7 takes all three again.
 face_left_overhang_mm = 6.35
 face_right_overhang_mm = 54.05
 face_cutter_dia_mm = 12.7
@@ -411,7 +417,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the blank turned end for end and over: A down on the parallels, P still against the fixed jaw, E now the left end, .25 past the jaws; tapped down."
 zero = { offset = "`G54`", x = "as Setup 2, picked up again on the new left end", y = "as Setup 2", z = "the parallels' top, set from the fixed jaw's top as in Op 20" }
-datum = "Program sm-summing-lever-02-face-b."
+datum = "Program sm-summing-lever-02-face-b. Y0 and Z0 stand from Setup 2 (the fixed jaw, the same parallels)."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.faced_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.face_a_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.face_left_overhang_mm}}", 165.0238], section_mm = { y = "{{process.gate_width_min_mm}}", z = "{{process.faced_thickness_mm}}" }, vise_left = "start" }
@@ -424,7 +430,7 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
 milling_cuts = [{ name = "face b", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
-instruction = "`G54` again with the 3D probe as Op 20: X0 by Zero tab X, corner BL, on the new left end (E), Y0 as Op 20 left it, Z on the fixed jaw's top as Op 20: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + .7695>` (jaw top .7695), then Setter reference with current tool. `M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
+instruction = "`G54` X0 again with the 3D probe: Zero tab X, corner BL, on the new left end (E). Y0 and Z0 stand. `M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
 
 [[setups.operations]]
 instruction = "Still clamped: the thickness at the two ends standing out of the jaws, calipers. In the middle: console `M6 T99`, the 3D probe, Measure tool; B's place on Z (Reading a size, a face's place; Z0 kept) is the thickness there. Write t, the average of the three, on the sheet."

@@ -53,6 +53,18 @@
 # jaw and the work, Z0 with the ball on a 1/8 in parallel's top or on the
 # 3/4 in sawn end's high point.
 #
+# Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
+# maybe more seem redundant the offsets are still valid no need to redo
+# probe"): the vise and its fixed jaw stay put and homing brings the stored
+# `G54` back (standing page), so a zero is taken again only where its face
+# moved. Y0, the fixed jaw's face, stands from Setup 2 through Setup 8 (no
+# step shifts Y). Z0 stands from Setup 2 through Setup 4 (the fixed-jaw
+# 1-1/2 in parallel stays), and from Setup 6 into Setup 7 (the same
+# parallels; Op 200's drop goes back after its rerun). X0 is taken in every
+# setup (no work stop: each grip moves the blank along the jaws), Z0 again
+# in Setup 5 (the seat), Setup 6 (Setup 5 set it on the seat) and Setup 8
+# (the 1 in parallels).
+#
 # NC (cam:ch_fulcrum_keeper, cad/process/ch_fulcrum_keeper/cam.py):
 # ch-fulcrum-keeper-01-far, ch-fulcrum-keeper-02-inner,
 # ch-fulcrum-keeper-03-width, ch-fulcrum-keeper-04-seat,
@@ -424,7 +436,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ch-fulcrum-keeper-01-far (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): skim top {{process.west_skim_mm:in.3dot}}, passes ≤ {{process.lying_stepover_mm:in.3dot}}. Once clean, unclamp and scribe F on this face."
-inspection = "Still clamped: whole top face cut, no cold-finished patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun ch-fulcrum-keeper-01-far and recheck."
+inspection = "Still clamped: whole top face cut. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun, recheck, then `G10 L20 P1 Z<the DRO Z − .0100>`, Setter reference with current tool."
 gauge_checks = "other"
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
@@ -440,7 +452,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Setup 2's two 1-1/2 in parallels and a third 1-1/2 in parallel (from the second set) against the MOVING jaw, the moving-side parallel of Setup 2 moved in against it. Turn the blank 90°: machined F against the FIXED jaw, the raw opposite face against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, a raw cold-finished face down on the two inner parallels, centred; the face up becomes the inner face I. Tap it down onto both inner parallels while closing the vise."
 zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face (F), +Y toward the fixed jaw", z = "the parallels' top" }
-datum = "Program ch-fulcrum-keeper-02-inner."
+datum = "Program ch-fulcrum-keeper-02-inner. Y0 and Z0 stand from Setup 2 (the fixed jaw and its parallel do not move)."
 diagram = { file = "diagrams/inner.svg", alt = "Across the jaws: the blank lying on two 1-1/2 in parallels with machined F against the fixed jaw and the 1/8 in vise rod on a third 1-1/2 in parallel against the moving jaw; the 1/2 in end mill skims the top face, which becomes the inner face I." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.west_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_section_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.inner_level_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # Squared (rule T22): I is the datum for lug thickness (.32), overall length (.65) and crown tap (.16), and seats flat in Setup 7; gripping machined F on the fixed jaw against raw N with the vise rod cuts I square to F so Setup 4 cuts N parallel to F (a flat jaw on 1018 −.002 over the .27 grip tilts up to .43°, exceeding the 0.3° BORE_TILT_MM budget).
@@ -448,7 +460,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.west_level_mm}}", 
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{process.west_level_mm}}", z = "{{process.blank_section_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Repeat Setup 2's touch-off: 3D probe Y0 on the fixed jaw, X0 on the left end and Z0 on the fixed-jaw parallel (Z zero + setter reference)."
+instruction = "`G54` X0 the blank's LEFT end: 3D probe. Y0 and Z0 stand."
+instruction_detailed = "3D probe. Zero tab X, corner BL: on the blank's LEFT end. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -456,7 +469,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ch-fulcrum-keeper-02-inner (`M6 T1`; set 2800): skim inner face I {{process.inner_skim_mm:in.3dot}}, passes ≤ {{process.inner_stepover_mm:in.3dot}} (keep free of dings). Once clean, unclamp and mark I and the blank's number lightly with marker (do not scribe)."
-inspection = "Still clamped: whole top face cut, no cold-finished patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun ch-fulcrum-keeper-02-inner and recheck."
+inspection = "Still clamped: whole top face cut. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun, recheck, then `G10 L20 P1 Z<the DRO Z − .0100>`, Setter reference with current tool."
 gauge_checks = "other"
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
@@ -472,7 +485,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Setup 3's same three 1-1/2 in parallels and 1/8 in vise rod. Turn the blank 90°: machined F down on the two inner parallels, machined inner face I against the FIXED jaw, the raw opposite face against the vise rod on the outer parallel, centred; the raw face up becomes the near side N. Tap it down onto both inner parallels while closing the vise."
 zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face (I)", z = "the parallels' top (F)" }
-datum = "Program ch-fulcrum-keeper-03-width."
+datum = "Program ch-fulcrum-keeper-03-width. Y0 and Z0 stand from Setup 2 (the fixed jaw and its parallel do not move)."
 diagram = { file = "diagrams/width.svg", alt = "Across the jaws: the blank lying F down on two 1-1/2 in parallels, machined I against the fixed jaw and the 1/8 in vise rod on a third 1-1/2 in parallel against the moving jaw; the 1/2 in end mill faces the top down to the width in levels." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.inner_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.west_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.far_side_width_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # Squared (rule T22): N must be parallel to F and square to I so Setups 5–8 grip F and N flat without tilting the bore, lug or crown tap; the vise rod against the raw opposite face lets F seat on the parallels and I seat on the fixed jaw.
@@ -480,7 +493,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.inner_level_mm}}",
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{process.inner_level_mm}}", z = "{{process.west_level_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Repeat Setup 2's touch-off (the blank was re-gripped): 3D probe Y0 on the fixed jaw, X0 on the left end and Z0 on the fixed-jaw parallel (Z zero + setter reference)."
+instruction = "`G54` X0 the blank's LEFT end (the blank was re-gripped): 3D probe. Y0 and Z0 stand."
+instruction_detailed = "3D probe. Zero tab X, corner BL: on the blank's LEFT end. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -489,7 +503,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run ch-fulcrum-keeper-03-width (`M6 T1`; set 2800): face the top down to Z {{cad.far_side_width_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; calipers across the width. Mark this face N."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "Width {{cad.far_side_width_min_in:.3dot}}–{{cad.far_side_width_max_in:.3dot}} (F to N, calipers at both ends). Over: T1 still in, `G10 L20 P1 Z<the DRO Z + (reading − {{cad.far_side_width_mm:in.3dot}})>`, then Setter reference with current tool; reclamp, re-probe X0 and Y0, rerun ch-fulcrum-keeper-03-width and recheck. Under: scrap."
+inspection = "Width {{cad.far_side_width_min_in:.3dot}}–{{cad.far_side_width_max_in:.3dot}} (F to N, ends). Over (d = reading − {{cad.far_side_width_mm:in.3dot}}): T1 in, `G10 L20 P1 Z<the DRO Z + d>`, Setter reference with current tool; reclamp, X0, rerun, then `G10 L20 P1 Z<the DRO Z − d>`, Setter reference with current tool. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_side_width_band_mm}}" }]
 milling_cuts = [
   { name = "width", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.width_stepover_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
@@ -504,7 +518,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw (the 1-1/2 in parallels and vise rod away). The blank upright on them, a sawn end up (it becomes the seat), gripped on machined F (against the FIXED jaw) and machined N, machined I to the LEFT, centred on the jaws. Set the blank lightly on the parallels and plumb I against the 1-2-3 block below before tightening. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "the inner face I (the blank's left side), +X toward its opposite", y = "the fixed jaw's face (F), +Y toward it", z = "the faced seat" }
-datum = "Program ch-fulcrum-keeper-04-seat. The foot hole at X {{process.foot_hole_station_from_i_mm:in.4dot}}, Y −{{process.width_middle_mm:in.4dot}} (the width's middle)."
+datum = "Program ch-fulcrum-keeper-04-seat. The foot hole at X {{process.foot_hole_station_from_i_mm:in.4dot}}, Y −{{process.width_middle_mm:in.4dot}} (the width's middle). Y0 stands from Setup 2 (the fixed jaw)."
 diagram = { file = "diagrams/seat.svg", alt = "The blank upright on two 1 in parallels, a sawn end up, machined I to the left (plumbed before cutting); the 1/2 in end mill faces the seat on its last pass, fed toward you." }
 envelope = { x_span_mm = ["{{process.inner_level_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.far_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.hold_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_41_oal_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # Squared (rule T22): the seat is the datum for bore height (.99) and its pitch adds directly to bore-to-seat tilt (KEEPER_SEAT_FLATNESS_BUDGET_MM = 0.04 mm across .65); a blank standing on its sawn end leans along the jaws by the saw's error (~.5°, .14 mm across .65). The 1-2-3 block check below plumbs machined I to .0015 over the .55 above the jaws (.15°, .04 mm across .65); across the jaws machined parallel F and N hold it flat.
@@ -518,8 +532,8 @@ inspection = "Snug and tight: .0015 leaf does not enter between block and I (LEF
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0381 }]
 
 [[setups.operations]]
-instruction = "`G54` X0 inner face I, Y0 fixed jaw (F), Z0 faced seat (sawn top's high point less {{process.seat_skim_mm:in.3dot}} skim): 3D probe."
-instruction_detailed = "3D probe. Zero tab Y, corner BL: on the fixed jaw beside the blank. Zero tab X, corner BL: ball .10 below sawn top, on I (LEFT side). Raise Z clear; ball over sawn top's highest point: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + {{process.seat_skim_mm:in.4dot}}>` (the high point at the skim), then Setter reference with current tool. Probe out."
+instruction = "`G54` X0 inner face I, Z0 faced seat (sawn top's high point less {{process.seat_skim_mm:in.3dot}} skim): 3D probe. Y0 stands."
+instruction_detailed = "3D probe. Zero tab X, corner BL: ball .10 below sawn top, on I (LEFT side). Raise Z clear; ball over sawn top's highest point: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + {{process.seat_skim_mm:in.4dot}}>` (the high point at the skim), then Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -572,15 +586,15 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1-1/2 in parallels against each jaw (1/8 in thick: the bore falls between them). The part lying along the jaws, machined I UP, the raw opposite face down on both parallels; gripped on machined F (against the FIXED jaw) and machined N; the seat to the RIGHT; centred on the jaws. The jaws grip only the lower {{process.lying_grip_mm:in.3dot}}, the waste under the lug that Setup 7 cuts away: the crown and the bore are cut above the jaw tops."
 zero = { offset = "`G54`", x = "the seat (the part's RIGHT end), the part to −X", y = "the fixed jaw's face (F), +Y toward it", z = "the parallels' top" }
-datum = "Program ch-fulcrum-keeper-05-crown-bore. The crown's centre and the bore at X −{{cad.bore_height_mm:in.4dot}}, Y −{{process.width_middle_mm:in.4dot}} (the width's middle)."
+datum = "Program ch-fulcrum-keeper-05-crown-bore. The crown's centre and the bore at X −{{cad.bore_height_mm:in.4dot}}, Y −{{process.width_middle_mm:in.4dot}} (the width's middle). Y0 stands from Setup 2 (the fixed jaw)."
 diagram = { file = "diagrams/arch.svg", alt = "The part lying along the jaws on the parallels, I up, the seat to the right; the 1/2 in end mill profiles the full R.275 crown at the left end through the lug, above the jaw tops." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.far_side_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 2.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.inner_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bore_open_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.far_side_width_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.inner_level_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{cad.far_side_width_mm}}", z = "{{process.inner_level_mm}}" }, vise_left = "end" }
 
 [[setups.operations]]
-instruction = "`G54` X0 seat (RIGHT end), Y0 fixed jaw (F), Z0 fixed-jaw parallel right of part: 3D probe."
-instruction_detailed = "3D probe. Zero tab Y, corner BR: on the fixed jaw beside the part. Zero tab X, corner BR: on the seat (RIGHT end), from the right. Raise Z clear, MDI `G0 X.5000 Y-.0900` over fixed-jaw parallel: Z zero + setter reference."
+instruction = "`G54` X0 seat (RIGHT end), Z0 fixed-jaw parallel right of part: 3D probe. Y0 stands."
+instruction_detailed = "3D probe. Zero tab X, corner BR: on the seat (RIGHT end), from the right. Raise Z clear, MDI `G0 X.5000 Y-.0900` over fixed-jaw parallel: Z zero + setter reference."
 
 # ch-fulcrum-keeper-05-crown-bore's crown runs on the Haas 03-0060 chart setting (chart
 # setting, NOT measured; #4075 replaces it): finish 9.128 deep x 0.508, rough
@@ -658,15 +672,15 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The part turned over: machined I DOWN on both parallels, gripped on machined F (against the FIXED jaw) and machined N, the seat to the LEFT, centred. The jaws grip the lower {{process.lying_grip_mm:in.3dot}} of the lug; the step's floor stands above the jaw tops."
 zero = { offset = "`G54`", x = "the seat (the part's LEFT end), +X toward the crown", y = "the fixed jaw's face (F), +Y toward it", z = "the parallels' top (I)" }
-datum = "Program ch-fulcrum-keeper-06-step. The foot top at X {{cad.foot_top_height_mm:in.4dot}}, the lug's outer face at Z {{cad.lug_outer_face_thickness_mm:in.4dot}}."
+datum = "Program ch-fulcrum-keeper-06-step. The foot top at X {{cad.foot_top_height_mm:in.4dot}}, the lug's outer face at Z {{cad.lug_outer_face_thickness_mm:in.4dot}}. Y0 stands from Setup 2 (the fixed jaw), Z0 from Setup 6 (the same parallels)."
 diagram = { file = "diagrams/step.svg", alt = "The part lying on the parallels, I down, the seat to the left; the 1/2 in end mill faces the foot tip to the length, then cuts the step in passes across the width, stepping from the crown end to the foot, level by level down to the lug's outer face." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.far_side_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.inner_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.lug_outer_face_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.far_side_width_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.inner_level_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{cad.far_side_width_mm}}", z = "{{process.inner_level_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` X0 seat (LEFT end), Y0 fixed jaw (F), Z0 fixed-jaw parallel left of part: 3D probe."
-instruction_detailed = "3D probe. Zero tab Y, corner BL: on the fixed jaw beside the part. Zero tab X, corner BL: on the seat (LEFT end). Raise Z clear, MDI `G0 X-.5000 Y-.0900` over fixed-jaw parallel: Z zero + setter reference."
+instruction = "`G54` X0 seat (LEFT end): 3D probe. Y0 and Z0 stand."
+instruction_detailed = "3D probe. Zero tab X, corner BL: on the seat (LEFT end). Probe out."
 
 # ch-fulcrum-keeper-06-step runs on the Haas 03-0060 chart setting (chart setting, NOT
 # measured; #4074 and #4075 replace it): the wall pass 8.382 deep x 0.263,
@@ -696,7 +710,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Only if Op 190 read over (excess = reading − nominal): X shift e = foot excess if foot over, else 0. Z drop d = lug excess if lug over; else if length over, min(length excess, max(0, lug − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001)); else 0 (set d = 0 if length − d < {{cad.foot_tip_length_min_in:.3dot}}). If e > 0 or d > 0: T1 in, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; reclamp, re-probe X0 Y0, `G10 L20 P1 X<the DRO X + e>`, rerun ch-fulcrum-keeper-06-step, remeasure."
+instruction = "Only if Op 190 read over (excess = reading − nominal): X shift e = foot excess if foot over, else 0. Z drop d = lug excess if lug over; else if length over, min(length excess, max(0, lug − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001)); else 0 (set d = 0 if length − d < {{cad.foot_tip_length_min_in:.3dot}}). If e > 0 or d > 0: T1 in, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; reclamp, re-probe X0, `G10 L20 P1 X<the DRO X + e>`, rerun ch-fulcrum-keeper-06-step, remeasure. d > 0: T1 in, `G10 L20 P1 Z<the DRO Z − d>`, then Setter reference with current tool: Z0 goes back for the next part."
 inspection = "All three in band: Setup 8. Still over (d = 0 or capped): rub O or foot tip flat on stone's 320 face until in band (foot tip square to I). Under: scrap."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.lug_outer_face_thickness_band_mm}}" },
@@ -713,7 +727,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in parallels back against the jaws. The part upright, the SEAT down on both parallels, the crown up, gripped on F (against the FIXED jaw) and N, I to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The jaws grip the lower {{process.upright_grip_mm:in.2dot}}; the crown stands above them, the foot top {{cad.foot_top_height_in:.3dot}} above the parallels, between the jaws."
 zero = { offset = "`G54`", x = "the inner face I (the RIGHT side), the part to −X", y = "the fixed jaw's face (F), +Y toward it", z = "the parallels' top (the seat)" }
-datum = "Programs ch-fulcrum-keeper-07-crown and ch-fulcrum-keeper-08-crown-tap. The crown hole at X −{{cad.crown_tap_station_mm:in.4dot}}, Y −{{process.width_middle_mm:in.4dot}} (the width's middle), the apex at Z {{cad.crown_tap_y_from_min_mm:in.4dot}}."
+datum = "Programs ch-fulcrum-keeper-07-crown and ch-fulcrum-keeper-08-crown-tap. The crown hole at X −{{cad.crown_tap_station_mm:in.4dot}}, Y −{{process.width_middle_mm:in.4dot}} (the width's middle), the apex at Z {{cad.crown_tap_y_from_min_mm:in.4dot}}. Y0 stands from Setup 2 (the fixed jaw)."
 diagram = { file = "diagrams/apex.svg", alt = "The keeper upright on two parallels, seat down, the crown up, I to the right; the centre drill spots the crown and the 1/16 drill drills down into the bore." }
 envelope = { x_span_mm = ["{{cad.foot_tip_length_mm}}", "{{process.centre_drill_oal_mm}}"], y_span_mm = ["{{cad.far_side_width_mm}}", "{{process.centre_drill_oal_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.crown_overall_height_ref}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.apex_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_1_16_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.far_side_width_mm}}", along_jaws_mm = "{{cad.foot_tip_length_mm}}", part_height_mm = "{{cad.crown_overall_height_ref}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_seat_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -724,8 +738,8 @@ instruction = "Before each part goes in, `G54` Z0: the parallels' top (the seat)
 instruction_detailed = "Before each part goes in, the jaws open: 3D probe, ball over the fixed-jaw parallel, clear of the jaw: Z zero + setter reference. Raise Z."
 
 [[setups.operations]]
-instruction = "The part clamped as Holding says: `G54` X0 the inner face I (the RIGHT side), Y0 the fixed jaw's face (F): 3D probe, its ball on the lug above the jaws."
-instruction_detailed = "The part clamped as Holding says. 3D probe. Zero tab Y, corner BR: on the fixed jaw's face beside the part. Zero tab X, corner BR: its ball .10 below the crown's sides (above the jaws), on I, from the right."
+instruction = "The part clamped as Holding says: `G54` X0 the inner face I (the RIGHT side): 3D probe, its ball on the lug above the jaws. Y0 stands."
+instruction_detailed = "The part clamped as Holding says. 3D probe. Zero tab X, corner BR: its ball .10 below the crown's sides (above the jaws), on I, from the right."
 
 [[setups.operations]]
 fluid = "drill"

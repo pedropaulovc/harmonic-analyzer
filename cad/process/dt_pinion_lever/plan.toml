@@ -52,9 +52,12 @@
 # thickness (micrometer .0001) and a probe touch within .001, the ball
 # -.002/0 on its diameter (McMaster 8878A17, common.toml) so each half
 # stands up to .001 proud, and each half's cusps .001: .0061 at worst. Y, the side Ø: Y0 from
-# the fixed jaw's face in both setups, edge F against it, each within .001,
-# so the halves can step .002 at the parting line, and the side reading
-# grows by that and by the same ball and cusps: .006 at worst. X, along the
+# the fixed jaw's face, touched in Setup 2 within .001 and standing in
+# Setup 3 (owner 2026-12-12: "the offsets are still valid no need to redo
+# probe"; the jaw does not move and homing brings the stored `G54` back),
+# edge F against the jaw in both, so the halves can step .002 at the
+# parting line (the touch and F's seat), and the side reading grows by that
+# and by the same ball and cusps: .006 at worst. X, along the
 # rod (the tip face and the hub's wall are cut half in each setup): X0 from
 # the reference hole Setup 2 drilled at the commanded X (the mill's ±.0008
 # positioning repeatability, cnc.toml) and picked up within .001: .0018 at
@@ -576,16 +579,16 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The piece turned end for end, face B down on them: the rod's tip now to the LEFT, edge F still against the FIXED jaw, centred along the jaws. Tap it down onto both parallels (on the frame, never on the lever) while closing the vise."
 zero = { offset = "`G54`", x = "the hub's axis, set {{process.ref_hole_y_mm:in.3dot}} in to the right of the reference hole Setup 2 drilled", y = "the hub's axis, {{process.half_width_mm:in.4dot}} in from the fixed jaw's face", z = "the parallels' top (face B), set from the miked thickness" }
-datum = "Programs dt-pinion-lever-05-crown-rough, dt-pinion-lever-06-crown-dome-rod and dt-pinion-lever-07-crown-root. The rod lies along −X from the hub."
+datum = "Programs dt-pinion-lever-05-crown-rough, dt-pinion-lever-06-crown-dome-rod and dt-pinion-lever-07-crown-root. Y0 stands from Setup 2 (the fixed jaw). The rod lies along −X from the hub."
 diagram = { file = "diagrams/crown.svg", alt = "T1, to scale: dt-pinion-lever-05-crown-rough's first slot. Plan from above: the piece turned end for end, face B down, the rod's tip to the left, edge F at the fixed jaw, the reference hole toward the moving jaw with X0 1.500 right of it; Setup 2's window and the lever dashed below; the 1/4 in end mill on the slot at Y.4050 along the window's fixed-jaw side, its end at Z.4666, travelling −X. Below, a section across the rod at the cutter, X-1.1811: the piece face B down on the same parallels, Setup 2's window open below the rod." }
 envelope = { x_span_mm = ["{{process.piece_max_mm}}", "{{process.cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_width_max_mm}}", "{{process.cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.ball_low_z_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.root_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_width_max_mm}}", along_jaws_mm = "{{process.piece_max_mm}}", part_height_mm = "{{process.bar_thickness_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.piece_max_mm}}"], clamp_mm = [0, "{{process.piece_max_mm}}"], section_mm = { y = "{{process.bar_width_max_mm}}", z = "{{process.bar_thickness_max_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 fixed jaw, X0 ref hole (verify Y middle −.800 ± .004), Z0 face B from Op 10 thickness: 3D probe."
-instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .13 above parallel, on the fixed jaw; then `G10 L20 P1 Y<the DRO Y + {{process.half_width_mm:in.4dot}}>` (the jaw at +{{process.half_width_mm:in.4dot}}, Y0 on the hub's axis). Ball in ref hole (.05 deep): X middle at X−{{process.ref_hole_y_mm:in.4dot}} (Reading a size, left wall first), then Y middle (front wall first; Y0 kept). Raise Z clear; MDI `G0 X-1.5750 Y.7850` (over frame), ball over face up: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + the Op 10 thickness>` (face up at the thickness over the parallels), then Setter reference with current tool. Probe out."
-inspection = "Ref hole Y middle −.800 ± .004. Outside: re-seat edge F on fixed jaw and parallels, then re-zero."
+instruction = "`G54` X0 ref hole (verify Y middle −.800 ± .004), Z0 face B from Op 10 thickness: 3D probe. Y0 stands."
+instruction_detailed = "3D probe. Ball in ref hole (.05 deep): X middle at X−{{process.ref_hole_y_mm:in.4dot}} (Reading a size, left wall first), then Y middle (front wall first; Y0 kept). Raise Z clear; MDI `G0 X-1.5750 Y.7850` (over frame), ball over face up: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + the Op 10 thickness>` (face up at the thickness over the parallels), then Setter reference with current tool. Probe out."
+inspection = "Ref hole Y middle −.800 ± .004. Outside: re-seat edge F on fixed jaw and parallels, then X0 and Z0 again."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [20.2184, 20.4216] }]
 
 [[setups.operations]]

@@ -138,6 +138,12 @@
 # between the 32 DP crests (.098 apart) unless it sat on one, and a crest's
 # place along X is not known there; the end mill's end spans several.
 #
+# Re-grips (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90 maybe
+# more seem redundant the offsets are still valid no need to redo probe"):
+# the front face goes back against the untouched fixed jaw and the teeth on
+# the same parallel, so Y0 (Op 30) and Z0 (Op 40) stand through the right
+# end's hold and holds A and B; only X0 is touched again in each.
+#
 # NC (cam:pd_feed_rack, cad/process/pd_feed_rack/cam.py): pd-feed-rack-01-left,
 # pd-feed-rack-02-right, pd-feed-rack-03-spot, pd-feed-rack-04-drill, pd-feed-rack-05-tap. Program names, the [parameters] and the
 # milling_cuts names are a contract with that recipe. Tool numbers are the
@@ -427,7 +433,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "One 1-1/2 in parallel against the FIXED jaw, centred. The piece teeth up on it along the jaws, the front face against the FIXED jaw, the LEFT end to the left and {{process.end_overhang_mm:in.2dot}} in out past the jaws' left side (the calipers' depth rod). Tap it down onto the parallel while closing the vise; the crests stay under the jaw tops."
 zero = { offset = "`G54`", x = "{{process.left_end_skim_mm:in.3dot}} right of the LEFT end (the rack's own end, marked in Op 20; the finished end)", y = "the front face, +Y toward the fixed jaw", z = "the crests" }
-datum = "Program pd-feed-rack-01-left. pd-feed-rack-02-right, holds A and B: the zeros their steps set."
+datum = "Program pd-feed-rack-01-left. pd-feed-rack-02-right, holds A and B: the X0 their steps set; Y0 and Z0 stand from Ops 30 and 40 (the front face on the fixed jaw, the crests on the same parallel)."
 diagram = { file = "diagrams/ends.svg", alt = "To scale, from the front at the left end, with an inset from above: the piece teeth up on the parallel at the fixed jaw, its LEFT end {{process.end_overhang_mm:in.2dot}} in out past the jaws; the 1/4 in end mill's side on the left end's last pass at X0, its end {{process.end_past_mm:in.3dot}} under the flat top; from above, the pass runs −Y across the strip." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.section_mm}}", "{{process.em_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.section_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.end_floor_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = [
@@ -461,8 +467,8 @@ milling_cuts = [
 instruction = "Unclamp; slide the piece left until its RIGHT end stands {{process.end_overhang_mm:in.2dot}} in out past the jaws' right side (the milled left end about {{process.right_hold_overhang_mm:in.1dot}} in out on the left). Same parallel, front face at the FIXED jaw; tap it down while closing the vise."
 
 [[setups.operations]]
-instruction = "`G54` again: Y0 the front face, X0 the milled LEFT end, with the 3D probe left of the jaws; Z0 the crests there, with the end mill."
-instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work. Zero tab Y, corner TL: on the front face left of the jaws. Zero tab X, corner TL: on the milled LEFT end. Probe out. Console `M6 T1`; its tip just dragging a .002 feeler leaf on the crests left of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020` (the feeler leaf). Setter reference with current tool, T1 still in (Shifting a zero)."
+instruction = "`G54` X0 again: the milled LEFT end, with the 3D probe left of the jaws. Y0 and Z0 stand."
+instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work. Zero tab X, corner TL: on the milled LEFT end. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"

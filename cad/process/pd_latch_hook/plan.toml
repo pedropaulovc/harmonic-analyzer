@@ -37,6 +37,12 @@
 # tab in one squeeze in the former and checks the hook. The sheet's temper
 # is bought to the stock line (H02, ASTM B36); no flex trial re-checks it.
 #
+# Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
+# maybe more seem redundant the offsets are still valid no need to redo
+# probe"): Setup 4's Y0, the fixed jaw's face, stands from Setup 2 (the
+# vise stays on the table; only the plate came out). X0 and Z0 are taken
+# again on the plate, which Setup 3 lifted out and Setup 4 seats anew.
+#
 # The former (fixtures.pd-latch-hook-former): the die faces are posted at
 # the design point, the middle of the H02 yield range on record (324.5 MPa)
 # and the nominal .032, from Ri/Rf = 4x^3 - 3x + 1, x = Ri Y/(E t), the bend
@@ -620,14 +626,14 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws as in Setup 2. The die blank bonded to its top on a broad face, on the tape and a zigzag CA bead: its 6 in along the jaws, its left end flush with the plate's left end, its back (sawn) edge {{process.die_blank_back_y_abs_in:.3dot}} from the fixed jaw on a line marked on the tape. At the least stickout the collet clears the blank's top at the deepest level."
 zero = { offset = "`G54`, as Setup 2", x = "the plate's left end", y = "the fixed jaw's bare face, +Y toward the fixed jaw", z = "the plate top, bare in front of the blank" }
-datum = "Program pd-latch-hook-02-former."
+datum = "Program pd-latch-hook-02-former. Y0 stands from Setup 2 (the fixed jaw)."
 diagram = { file = "diagrams/former.svg", alt = "Plan of the spoil plate in the vise, to scale: the die blank across the plate's length, flush with its left end, its back edge off the fixed jaw; on it the two die halves, the outer toward the fixed jaw and the inner toward the moving jaw, their faces facing across the channel that runs the blank's length, its waste hatched. The 1/4 in end mill at the file's first slot, past the blank's right end, its way arrowed. A section across the jaws: the plate on the parallels, the blank on its tape." }
 envelope = { x_span_mm = ["{{process.die_blank_width_mm}}", "{{process.die_lead_overhang_mm}}", "{{process.die_lead_overhang_mm}}"], y_span_mm = ["{{process.die_y_span_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.tape_stack_max_mm}}", "{{process.die_blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.die_tip_z_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_quarter_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_quarter_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.die_blank_width_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "die blank", kind = "part", area_mm2 = "{{process.die_blank_area_mm2}}", width_mm = "{{process.die_blank_length_mm}}" }] } }
 
 [[setups.operations]]
-instruction = "Spoil plate in the vise as Op 50 seats it; `G54` X0 and Y0 with the 3D probe as Op 60 takes them."
+instruction = "Spoil plate in the vise as Op 50 seats it; `G54` X0 the plate's left end: 3D probe, its ball .10 below the plate top, Zero tab X, corner BL. Y0 stands."
 
 [[setups.operations]]
 steps = [
