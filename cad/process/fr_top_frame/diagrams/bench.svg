@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. Boss 44.45 across, socket 25.502; the side rail behind its far wall. Counterbore 8.89 to its floor 16.764 above the boss's axis, the #4 clearance through the near wall, the #21 through the far wall and on 12.7 into the side rail's pin hole (all before welding); the #10-32 tap (4.826) in the T-handle wrench to 45.974 below the counterbore floor (29.21 below the axis). -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
-  <text class="title" x="20" y="20">Setup 21: tapping a cross hole by hand (section across a boss on the cross hole, to scale, 3 px/mm)</text>
+  <text class="title" x="20" y="20">{{setup.bench-tap-break-edges}}: tapping a cross hole by hand (section across a boss on the cross hole, to scale, 3 px/mm)</text>
   <rect class="part-kept" x="248.6" y="230.0" width="102.9" height="195.0"/>
   <circle class="part-kept" cx="300.0" cy="230.0" r="66.7"/>
   <circle class="holes" cx="300.0" cy="230.0" r="38.2" fill="#fff"/>
@@ -22,7 +22,7 @@
   <text class="label" x="470.0" y="312.0">its thread ends 1.81 below the counterbore floor</text>
   <line class="leader" x1="470.0" y1="370.0" x2="306.0" y2="338.8"/>
   <circle class="leader-dot" cx="306.0" cy="338.8" r="2.0"/>
-  <text class="label" x="470.0" y="382.0">#21 pin hole, .50 into the side rail (Setup 14)</text>
+  <text class="label" x="470.0" y="382.0">#21 pin hole, .50 into the side rail ({{setup.table-side-rails-pin}})</text>
   <line class="leader" x1="40.0" y1="120.0" x2="286.7" y2="173.0"/>
   <circle class="leader-dot" cx="286.7" cy="173.0" r="2.0"/>
   <text class="label" x="40.0" y="116.0">counterbore, its floor .66 above the axis</text>

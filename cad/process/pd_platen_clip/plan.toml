@@ -296,7 +296,7 @@ ref = "deburring-set"
 id = "former"
 name = "Bow former (the four die laminations)"
 ref = "pd-platen-clip-bow-former"
-description = "The four male and four female die halves cut in Setup 2, stacked in the vise on two 1/2 in parallels"
+description = "The four male and four female die halves cut in {{setup.cnc-mill-bond-blanks}}, stacked in the vise on two 1/2 in parallels"
 
 [[tools]]
 id = "feelers"
@@ -314,6 +314,7 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "bench-check-sheet-saw"
 machine_kind = "other"
 title = "Bench: check the sheet, saw two blanks"
 uses = ["plate"]
@@ -325,11 +326,13 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "mike-sheet"
 instruction = "Mike the ~4 × 6 in sheet remainder left after MHA-PD-14, 1 in in from two opposite edges."
 inspection = "Both readings {{process.strip_thickness_min_in:.3dot}}–{{process.strip_thickness_max_in:.3dot}}, else stop: it is not the .032 sheet."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.strip_thickness_min_mm}}", "{{process.strip_thickness_max_mm}}"] }]
 
 [[setups.operations]]
+id = "saw-blanks"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -337,6 +340,7 @@ sizing = "other"
 instruction = "Sandwich the ~4 × 6 in piece between two scrap wood blocks (~3/4 × 6 × 9 in, covering the full 6 in cut), factory 6 in edge flush; mark {{process.blank_length_in:.2dot}} in from that edge, clamp the {{process.blank_length_in:.2dot}} in kept side in the bench vise (line 1/2 in past the jaws, ~0.37 in trim strip outboard), and saw off the trim strip (waste side, light full-length strokes). From that {{process.blank_length_in:.2dot}} × 6 in piece, saw blank A ({{process.blank_width_in:.2dot}} in wide) off one end, then blank B ({{process.blank_width_in:.2dot}} in) beside it."
 
 [[setups.operations]]
+id = "file-blank-burrs"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -348,6 +352,7 @@ steps = [
 ]
 
 [[setups]]
+id = "cnc-mill-bond-blanks"
 machine_kind = "other"
 title = "CNC mill: bond the blanks to the spoil plate; cut the clips and the former"
 uses = ["plate", "accelerator", "probe"]
@@ -362,7 +367,7 @@ holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on 
 # file re-run, every cut only traced again; a blank that let go once the file
 # has cut is the only scrap, and only that blank is replaced.
 zero = { offset = "`G54`", x = "the plate's left end", y = "the fixed jaw's bare face (the plate's back edge), +Y toward the fixed jaw", z = "the plate top, bare right of the tape" }
-datum = "Program pd-platen-clip-01-sheet. The file works {{process.tape_stack_mm:in.3dot}} above Z0 for the tape stack, starting each cut over the thickest stack ({{process.tape_stack_max_mm:in.3dot}}) and ending {{process.sheet_tip_into_plate_mm:in.3dot}} into the plate. Each clip's rail near end at X {{process.part_left_x_mm:in.3dot}}, the first clip's spring edge at Y {{process.clip_spring_edge_y_mm:in.3dot}}. The plate moved in the vise, both blanks fast on it: seat the plate again and set `G54` again as this setup does, then run the file again from its start (what is cut is only traced again). A blank moved before the file cut: free and re-bond (Ops 60–90). A blank moved once the file has cut: its cuts are out of place: scrap that blank and peel it and the plate's tape under it; stop and order replacement .032 H02 brass (no full blank remains on the sheet), then saw and file one blank as Ops 20–30 do, mike, clean, tape and bond it in its place as Ops 60–90 do, and run the file again from its start."
+datum = "Program pd-platen-clip-01-sheet. The file works {{process.tape_stack_mm:in.3dot}} above Z0 for the tape stack, starting each cut over the thickest stack ({{process.tape_stack_max_mm:in.3dot}}) and ending {{process.sheet_tip_into_plate_mm:in.3dot}} into the plate. Each clip's rail near end at X {{process.part_left_x_mm:in.3dot}}, the first clip's spring edge at Y {{process.clip_spring_edge_y_mm:in.3dot}}. The plate moved in the vise, both blanks fast on it: seat the plate again and set `G54` again as this setup does, then run the file again from its start (what is cut is only traced again). A blank moved before the file cut: free and re-bond (Ops {{op.tape-plate:d}}–{{op.probe-z-stack:d}}). A blank moved once the file has cut: its cuts are out of place: scrap that blank and peel it and the plate's tape under it; stop and order replacement .032 H02 brass (no full blank remains on the sheet), then saw and file one blank as Ops {{op.saw-blanks:d}}–{{op.file-blank-burrs:d}} do, mike, clean, tape and bond it in its place as Ops {{op.tape-plate:d}}–{{op.probe-z-stack:d}} do, and run the file again from its start."
 diagram = { file = "diagrams/sheet.svg", alt = "Plan of the spoil plate in the vise, to scale: the plate's blue tape, four strips along X from its left end to 4 in, and blank A against the fixed jaw and blank B in front of it on it, both flush with the plate's left end; dashed, the tape seams along X; on A the two clips, rails toward the moving jaw, and the first lamination; on B the other three; each lamination split along its bow profile into a male half and a female half. The 1/16 in end mill at pd-platen-clip-01-sheet's first plunge, in clip 1's left hole, with a detail of the clockwise circle that opens it. A section across the jaws: the plate on a 1 in parallel at each jaw, its back edge on the fixed jaw, the blanks on their tape stack on top, the jaw tops {{process.jaw_top_over_plate_mm:in.3dot}} above the plate." }
 # Top: the thickest strip on the thickest tape stack; deepest: the cutter's
 # tip, .004 into the spoil plate. Across the jaws, the two blanks; along
@@ -372,20 +377,24 @@ vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.p
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.blank_length_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "blank", kind = "part", area_mm2 = "{{process.blank_area_mm2}}", width_mm = "{{process.blank_width_mm}}" }] } }
 
 [[setups.operations]]
+id = "load-spoil-plate"
 instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge on the fixed jaw, centred along the jaws; close the vise and tap the plate down onto the parallels."
 
 [[setups.operations]]
+id = "probe-xy-zero"
 instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
 instruction_detailed = "3D probe. Y: its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face from the plate's side. X: its ball .10 below the plate top: Zero tab X, corner BL, on the plate's left end. Probe out."
 
 [[setups.operations]]
+id = "tape-plate"
 speed_kind = "other"
 tool = "tape"
 drilling = "none"
 sizing = "other"
-instruction = "Mike each blank 1/2 in from each end; record all four (for Op 90). Degrease plate top and both blank undersides with alcohol. Tape plate: four 4 in strips from left end (first on fixed jaw, butted, never overlapped, fourth trimmed at moving jaw; right side bare). Mark 3.60 right-end and 2.00 dividing lines on tape; lay 1/8 in glue-catch strip along fixed jaw."
+instruction = "Mike each blank 1/2 in from each end; record all four (for {{op.probe-z-stack}}). Degrease plate top and both blank undersides with alcohol. Tape plate: four 4 in strips from left end (first on fixed jaw, butted, never overlapped, fourth trimmed at moving jaw; right side bare). Mark 3.60 right-end and 2.00 dividing lines on tape; lay 1/8 in glue-catch strip along fixed jaw."
 
 [[setups.operations]]
+id = "tape-blanks"
 speed_kind = "other"
 tool = "tape"
 drilling = "none"
@@ -393,6 +402,7 @@ sizing = "other"
 instruction = "Tape each blank's underside with two butted strips trimmed flush, seams offset from plate's (Blank A: first strip flush with front edge; Blank B: first flush with back edge). Burnish all plate and blank tapes down hard with the round back of a screwdriver handle."
 
 [[setups.operations]]
+id = "bond-blanks"
 speed_kind = "other"
 tool = "glue"
 drilling = "none"
@@ -400,8 +410,9 @@ sizing = "other"
 instruction = "Blank A: zigzag 1/16 bead of thick CA on plate's tape (3/4 in spacing, 1/4 in inside edges; none on bare metal); mist accelerator on A's tape; within ~10 s seat A (back edge on jaw strip, left end on steel rule at plate's left end); press with flat block ~30 s. Blank B: same bead, accelerator, and seat against A's front edge; press ~30 s, wait ~1 min."
 
 [[setups.operations]]
-instruction = "3D probe, ball over bare plate right of tape: Z zero + setter reference. Probe each blank's top 1/2 in from each end (Z0 kept); stack = reading − that end's Op 60 thickness. Probe out; `M6 T1` (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of collet). Jog Z clear; push each blank hard along and across with heel of hand, try corners with thumbnail."
-inspection = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, each blank's ends within .002; no movement, creak, or lifted corner. Fail: jog Z clear, plate stays in the vise, free both blanks with a blade (as Op 110), peel all tape, repeat Ops 60–90."
+id = "probe-z-stack"
+instruction = "3D probe, ball over bare plate right of tape: Z zero + setter reference. Probe each blank's top 1/2 in from each end (Z0 kept); stack = reading − that end's {{op.tape-plate}} thickness. Probe out; `M6 T1` (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of collet). Jog Z clear; push each blank hard along and across with heel of hand, try corners with thumbnail."
+inspection = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, each blank's ends within .002; no movement, creak, or lifted corner. Fail: jog Z clear, plate stays in the vise, free both blanks with a blade (as {{op.free-parts}}), peel all tape, repeat Ops {{op.tape-plate:d}}–{{op.probe-z-stack:d}}."
 gauge_checks = "other"
 
 # Two equal levels, each piece's last with the tip into the spoil plate:
@@ -409,6 +420,7 @@ gauge_checks = "other"
 # beyond the plate's left end. The last level cuts through both tapes and
 # the glue, so every piece and both wastes stay on their own island of tape.
 [[setups.operations]]
+id = "mill-clips"
 speed_kind = "spindle"
 tool = "em-sixteenth"
 drilling = "none"
@@ -422,6 +434,7 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "bench-free-parts-deburr"
 machine_kind = "other"
 title = "Bench: free the parts, deburr, check the first clip"
 uses = ["feelers", "plate"]
@@ -448,9 +461,11 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "free-parts"
 instruction = "Peel the tape strip off the fixed jaw; plate out of the vise, on the bench. No solvent soak: slide a thin blade (single-edge razor or .010 feeler) flat under the plate's tape — wastes first, then each part along its long edge a little at a time so the tape bends, never the part (never lever from one end or lift a clip by its finger). Lay each part tape-up on the spoil plate, hold flat close to the peel line and peel its tape back low and slow. Clean any CA spot with acetone and adhesive film with isopropyl alcohol; peel and wipe the plate; mark the clips 1 and 2 on their rails."
 
 [[setups.operations]]
+id = "deburr-parts"
 speed_kind = "other"
 tool = "stone"
 drilling = "none"
@@ -459,6 +474,7 @@ uses = ["file", "deburr"]
 instruction = "Rub each face of every part flat on the 320-grit face of the two-grit sharpening stone to remove cut burrs. Break each clip's edges on both faces, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: outside edges with the smooth file, each slit and full-R end with the deburring scraper (one light stroke), and each hole mouth with the set's countersink turned by hand a turn or two. Leave the die halves' profile edges sharp."
 
 [[setups.operations]]
+id = "check-fingers-flat"
 steps = [
   { kind = "action", text = "Lay each clip on the plate and press along its finger." },
   { kind = "check", text = "No finger rocks or stands up." },
@@ -466,12 +482,14 @@ steps = [
 ]
 
 [[setups.operations]]
+id = "inspect-first-clip"
 steps = [
   { kind = "action", text = "Measure the first clip with calipers and the pins, and look over its outline: the setup's inspection lines." },
-  { kind = "stop", text = "Any size out of its band: scrap both clips (the second clip ran the same path) and stop. Find the cause (cutter, `G54`, the blank's seat), order replacement .032 H02 brass, then repeat Setups 1 to 3 with two new blanks." },
+  { kind = "stop", text = "Any size out of its band: scrap both clips (the second clip ran the same path) and stop. Find the cause (cutter, `G54`, the blank's seat), order replacement .032 H02 brass, then repeat Setups {{setup.bench-check-sheet-saw:d}} to {{setup.bench-free-parts-deburr:d}} with two new blanks." },
 ]
 
 [[setups]]
+id = "vise-spindle-off-press"
 machine_kind = "other"
 title = "Vise, spindle off: press the bows; check each clip"
 uses = ["plate", "tape"]
@@ -492,6 +510,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "press-bows"
 speed_kind = "other"
 tool = "former"
 drilling = "none"
@@ -499,14 +518,16 @@ sizing = "other"
 instruction = "Vise open ~1 in, 1/2 in parallel against each jaw. Stack four male die halves on moving jaw's parallel, four female on fixed jaw's, profiles facing, ends flush. Stand clip on edge between stacks (rail down between parallels, spring edge flush with stack tops, rail ends flush with stack ends); steady rail ends while closing vise firmly by hand to full contact; open and lift out."
 
 [[setups.operations]]
+id = "check-bows"
 steps = [
   { kind = "action", text = "Each bow: calipers over the finger's flat beside it, then calipers with one jaw across the two flats either side of the bow on its hollow side, the other on the crest. Then the length over the spring tips." },
   { kind = "check", text = "The readings are in the setup's inspection lines." },
-  { kind = "stop", text = "A bow out of band: Op 170; bows in band but length over the spring tips out: Op 180; press no other clip until it is in band." },
+  { kind = "stop", text = "A bow out of band: {{op.rework-bow-height}}; bows in band but length over the spring tips out: {{op.rework-tip-length}}; press no other clip until it is in band." },
 ]
 
 [[setups.operations]]
-instruction = "Bow out of band: if high, lay the clip bow-up on the spoil plate, press the crest down slightly with a thumb, and re-measure (Op 160). If low, squeeze harder in the former; still low, lay 1/4 in strips of blue tape (about .005 thick) across the male crest at that bow and on both adjacent female flats, adding a layer to all three at a time until in band (keep the tape on for clip 2), then Op 160 again."
+id = "rework-bow-height"
+instruction = "Bow out of band: if high, lay the clip bow-up on the spoil plate, press the crest down slightly with a thumb, and re-measure ({{op.check-bows}}). If low, squeeze harder in the former; still low, lay 1/4 in strips of blue tape (about .005 thick) across the male crest at that bow and on both adjacent female flats, adding a layer to all three at a time until in band (keep the tape on for clip 2), then {{op.check-bows}} again."
 
 # Tip length with the bows in band (owner 2026-11-29: a concrete remedy). The
 # bow is three tangent arcs (R 1.3616, 12.05°, 24.10°, 12.05°: features.toml
@@ -519,11 +540,13 @@ instruction = "Bow out of band: if high, lay the clip bow-up on the spoil plate,
 # stock to file back to its rail end (the full R is a reference end); a short
 # one has none: the finger's developed length is gone, the clip is scrap.
 [[setups.operations]]
+id = "rework-tip-length"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Bows in band, tip length out. Over: squeeze harder in former; still over, file tip flush with rail end on plate, re-round full R by eye, break edges (R{{cad.edge_break_in:.3dot}} / {{cad.chamfer_max_in:.3dot}} max), re-check (Op 160). Under: flatten kink on plate, lightly press adjacent bow crest down (keep rise in band), re-check; still under at {{cad.bows_rise_min_in:.3dot}}: scrap and remake pair (Setups 1–3)."
+instruction = "Bows in band, tip length out. Over: squeeze harder in former; still over, file tip flush with rail end on plate, re-round full R by eye, break edges (R{{cad.edge_break_in:.3dot}} / {{cad.chamfer_max_in:.3dot}} max), re-check ({{op.check-bows}}). Under: flatten kink on plate, lightly press adjacent bow crest down (keep rise in band), re-check; still under at {{cad.bows_rise_min_in:.3dot}}: scrap and remake pair (Setups {{setup.bench-check-sheet-saw:d}}–{{setup.bench-free-parts-deburr:d}})."
 
 [[setups.operations]]
+id = "press-second-clip"
 instruction = "Before the second clip: stacks' ends flush again and its rail ends flush with them; squeeze it as hard as the squeeze that brought the first clip in band. Press and check it the same. Bag each clip with its number ({{cad.finish}}). Keep the stacked die halves taped together with the clips' traveler: they are the bow former."

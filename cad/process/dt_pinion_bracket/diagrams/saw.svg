@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 60 px/in: the 3/8 x 1-1/4 1018 flat (process.blank_x_in) lying flat, face A down, and one blank drawn 4.60 long, the middle of process.blank_length_min_in–max_in: both straps end to end. The saw's kerf 2.4 mm (process.saw_kerf_mm) to scale on the bar's side of the line. The saw's vise jaws are schematic. The bar runs on to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="280"/>
-  <text class="title" x="20" y="22">Setup 1, Op 10: one blank 4.55–4.65 off the 3/8 x 1-1/4 flat, from above (to scale, 60 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.saw-blank}}, {{op.saw-blank}}: one blank 4.55–4.65 off the 3/8 x 1-1/4 flat, from above (to scale, 60 px/in)</text>
   <rect class="fixture-table" x="20" y="42.5" width="720" height="185"/>
   <rect class="part-kept" x="40" y="112.5" width="276" height="75"/>
   <rect class="part-removed" x="316" y="112.5" width="5.67" height="75"/>

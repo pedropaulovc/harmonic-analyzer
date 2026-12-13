@@ -71,6 +71,7 @@ name = "Aluminium soft jaws for the bench vise, magnetic, 6 in"
 ref = "soft-jaws-aluminium-6"
 
 [[setups]]
+id = "cut-wire-developed-length"
 machine_kind = "other"
 title = "Cut the wire to the developed length, ends square"
 uses = ["soft-jaws"]
@@ -78,12 +79,13 @@ machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
 holding = "The wire upright between the aluminium soft jaws, on their flat faces, the end to be filed level with the jaws' top: the jaws back the wire right at the file."
 datum = "The jaws' top: each end is filed down flush with it."
-diagram = { file = "diagrams/cut.svg", alt = "Op 10, to scale: the brass wire upright in the soft vise jaws, the smooth file stroking flat across the jaws' top to cut the piece flush with them." }
+diagram = { file = "diagrams/cut.svg", alt = "{{op.cut-wire}}, to scale: the brass wire upright in the soft vise jaws, the smooth file stroking flat across the jaws' top to cut the piece flush with them." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "cut-wire"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
@@ -91,6 +93,7 @@ sizing = "other"
 instruction = "Pull a 6 in length off the coil and straighten it by drawing it once through a fold of cloth between finger and thumb. Clamp it in the jaws {{process.blank_length_in:.2dot}} out and file it through flush with the jaws' top (brass files through in a few strokes; never snip it: side cutters pinch the end to a wedge). Repeat for the second piece."
 
 [[setups.operations]]
+id = "square-end-a"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
@@ -98,23 +101,26 @@ sizing = "other"
 instruction = "Each piece: clamp it with one end level with the jaws' top and file that end flat and square across, the file flat on the jaws."
 
 [[setups.operations]]
+id = "file-to-length"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Turn the piece over, clamp it with the other end standing just above the jaws' top and file it down, checking with the calipers, to the developed length {{cad.ring_developed_length_in:.3dot}} (the wire's centreline round the closed ring, less the butt gap)."
-diagram = { file = "diagrams/cut-length.svg", alt = "Op 30, to scale: the piece turned over, its other end just above the jaws' top, filed down flush to the developed length {{cad.ring_developed_length_in:.3dot}}." }
-inspection = "Length {{cad.ring_developed_length_in:.3dot}} ±{{process.length_band_in:.3dot}} (calipers), an in-process aim: Op 80's ID check accepts the ring."
+diagram = { file = "diagrams/cut-length.svg", alt = "{{op.file-to-length}}, to scale: the piece turned over, its other end just above the jaws' top, filed down flush to the developed length {{cad.ring_developed_length_in:.3dot}}." }
+inspection = "Length {{cad.ring_developed_length_in:.3dot}} ±{{process.length_band_in:.3dot}} (calipers), an in-process aim: {{op.inspect-ring}}'s ID check accepts the ring."
 gauge_checks = [{ gauge = "calipers", band_mm = [36.9963, 37.7583] }]
 
 [[setups.operations]]
+id = "fix-length"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "If Op 30's length is over the band: a few more strokes, then Op 30's check again. If it is under: set the piece aside, cut and file a new {{process.blank_length_in:.2dot}} piece from the coil (Ops 10–30), then Op 50."
+instruction = "If {{op.file-to-length}}'s length is over the band: a few more strokes, then {{op.file-to-length}}'s check again. If it is under: set the piece aside, cut and file a new {{process.blank_length_in:.2dot}} piece from the coil (Ops {{op.cut-wire:d}}–{{op.file-to-length:d}}), then {{op.deburr-ends}}."
 
 [[setups.operations]]
+id = "deburr-ends"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
@@ -124,6 +130,7 @@ inspection = "Both ends flat and square to the wire, no burr past the wire's dia
 gauge_checks = "other"
 
 [[setups]]
+id = "wind-mandrel-butt-ends"
 machine_kind = "other"
 title = "Wind on the mandrel, butt the ends, inspect"
 uses = ["soft-jaws"]
@@ -131,12 +138,13 @@ machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
 holding = "The 27/64 drill gripped by its flutes in the aluminium soft jaws, the plain shank standing up out of the jaws."
 datum = "The two filed ends: the ring is closed when they meet square."
-diagram = { file = "diagrams/wind.svg", alt = "Op 60, to scale: the 27/64 drill held by its flutes in the soft jaws, its shank up; the wire wound once round the shank, its two filed ends meeting square." }
+diagram = { file = "diagrams/wind.svg", alt = "{{op.wind-ring}}, to scale: the 27/64 drill held by its flutes in the soft jaws, its shank up; the wire wound once round the shank, its two filed ends meeting square." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "wind-ring"
 speed_kind = "other"
 tool = "mandrel"
 drilling = "none"
@@ -144,14 +152,16 @@ sizing = "other"
 instruction = "Hold one end of a piece flat against the shank with the thumb and wrap the wire tightly round it by hand, one turn, the wire square to the shank (not a helix), until the second end comes back beside the first. The shank is under the ring's ID: the wire's length, not the shank, sets the size, so the ring stands slightly loose when closed."
 
 [[setups.operations]]
+id = "butt-ends"
 speed_kind = "other"
 tool = "pliers"
 drilling = "none"
 sizing = "other"
 instruction = "Slide the ring off the shank. With one pair of chain-nose pliers on the wire each side of the joint, twist the ends sideways (never pull them apart radially, which opens the circle into an oval) until they line up and press them together end to end: a butt joint, ends square, NOT soldered. Round the ring with the fingers if it has gone oval."
-diagram = { file = "diagrams/close.svg", alt = "Op 70, to scale, from above: the ring off the shank, the two chain-nose pliers either side of the joint twisting the ends sideways into a square butt joint." }
+diagram = { file = "diagrams/close.svg", alt = "{{op.butt-ends}}, to scale, from above: the ring off the shank, the two chain-nose pliers either side of the joint twisting the ends sideways into a square butt joint." }
 
 [[setups.operations]]
+id = "inspect-ring"
 speed_kind = "other"
 tool = "feelers"
 drilling = "none"
@@ -161,18 +171,21 @@ inspection = "ID Ø{{cad.ring_inside_dia_min_in:.3dot}}–{{cad.ring_inside_dia_
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ring_inside_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "fix-joint"
 speed_kind = "other"
 tool = "pliers"
 drilling = "none"
 sizing = "other"
-instruction = "If the .010 leaf enters the joint: press the ends closer. If the ends overlap or the ring does not lie flat: twist the ends back into line with the two pliers as in Op 70. Either way, then Op 80 again. If the ID is under the band: set the ring aside, cut and file a new piece (Ops 10–50), then Op 60."
+instruction = "If the .010 leaf enters the joint: press the ends closer. If the ends overlap or the ring does not lie flat: twist the ends back into line with the two pliers as in {{op.butt-ends}}. Either way, then {{op.inspect-ring}} again. If the ID is under the band: set the ring aside, cut and file a new piece (Ops {{op.cut-wire:d}}–{{op.deburr-ends:d}}), then {{op.wind-ring}}."
 
 [[setups.operations]]
+id = "rework-oversize-id"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "If the ID is over the band with the ends butted: open the ring and clamp it in the soft jaws, the end to shorten level with their top as in Op 20. File it shorter by three times the excess (.001 of ID is about .003 of length) and deburr it as in Op 50. Close it as in Op 70, then Op 80 again."
+instruction = "If the ID is over the band with the ends butted: open the ring and clamp it in the soft jaws, the end to shorten level with their top as in {{op.square-end-a}}. File it shorter by three times the excess (.001 of ID is about .003 of length) and deburr it as in {{op.deburr-ends}}. Close it as in {{op.butt-ends}}, then {{op.inspect-ring}} again."
 
 [[setups.operations]]
-instruction = "Wind, close and inspect the spare the same way (Ops 60–100). Bag the ring and the spare together, labelled with the drawing number: bright brass, no oil and no coating. The ring is opened, threaded through the crank pin's hole and closed again at assembly (MHA-DT-00), not here."
+id = "bag-ring-spare"
+instruction = "Wind, close and inspect the spare the same way (Ops {{op.wind-ring:d}}–{{op.rework-oversize-id:d}}). Bag the ring and the spare together, labelled with the drawing number: bright brass, no oil and no coating. The ring is opened, threaded through the crank pin's hole and closed again at assembly (MHA-DT-00), not here."

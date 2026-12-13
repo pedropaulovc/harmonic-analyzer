@@ -157,6 +157,9 @@ bore_print_max_in = 0.317
 bore_print_min_mm = 7.9502
 bore_print_max_mm = 8.0518
 
+[plans]
+arbor = "../dt_pinion_arbor/plan.toml"
+
 [[tools]]
 id = "saw"
 name = "14 in metal-cutting saw"
@@ -217,6 +220,7 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "saw-blank"
 machine_kind = "other"
 title = "Saw the blank"
 machine = "Evolution 14 in metal-cutting saw"
@@ -225,30 +229,33 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/saw.svg", alt = "Op 10, to scale: a {{process.blank_length_in:.2f}} in blank marked off the 5/8 bar and sawn on the waste side, then a 1 in offcut for the mill's balance." }
+diagram = { file = "diagrams/saw.svg", alt = "{{op.saw-blank}}, to scale: a {{process.blank_length_in:.2f}} in blank marked off the 5/8 bar and sawn on the waste side, then a 1 in offcut for the mill's balance." }
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.blank_length_in:.2f}} in from the bar end and saw on the waste side of the line. Saw a 1 in offcut too: the spacer for Setup 3. File the burrs off the sawn ends."
+instruction = "Scribe {{process.blank_length_in:.2f}} in from the bar end and saw on the waste side of the line. Saw a 1 in offcut too: the spacer for {{setup.mill-1-16-pin}}. File the burrs off the sawn ends."
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "face-turn-o-d"
 machine_kind = "lathe"
 title = "Face, turn the O.D., drill 5/16"
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the blank, {{process.stickout_mm:in.2f}} in out of the jaw fronts, measured with the rule; the rest of the blank in the jaws."
-zero = { offset = "Carriage DRO", z = "the end faced in Op 20: the collar's datum end" }
+zero = { offset = "Carriage DRO", z = "the end faced in {{op.face-end-f}}: the collar's datum end" }
 datum = "The pin hole's station and the part-off run from it."
-diagram = { file = "diagrams/lathe.svg", alt = "Op 20, to scale: the blank 1.00 in out of the 3-jaw; the AR tool faces face F square, {{process.face_allowance_in:.2f}} off, to the centre: Z0." }
+diagram = { file = "diagrams/lathe.svg", alt = "{{op.face-end-f}}, to scale: the blank 1.00 in out of the 3-jaw; the AR tool faces face F square, {{process.face_allowance_in:.2f}} off, to the centre: Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -25.4 }
 
 [[setups.operations]]
+id = "face-end-f"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -260,6 +267,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
+id = "turn-od"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "O.D. rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -20.32, kept_start_z_mm = 0.0, kept_end_z_mm = -16.764, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 15.24, max_radial_doc_mm = 0.3175, feed_mm_rev = 0.1016, minimum_diameter_mm = 15.24 },
@@ -273,10 +281,11 @@ instruction = "Turn the O.D. from Z0 to Z-{{process.turn_length_in:.2f}}: rough 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "O.D. Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}} at both stations. Over: another finish pass and re-check. Under: scrap and remake from Setup 1."
+inspection = "O.D. Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}} at both stations. Over: another finish pass and re-check. Under: scrap and remake from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "spot-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "spot"
@@ -287,19 +296,21 @@ settings = "lathe-centre-1018"
 cut_diameter_mm = 2.778
 
 [[setups.operations]]
+id = "drill-bore"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-5-16"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{process.drill_run_mm}}" }
 instruction = "Feed the 5/16 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{process.drill_run_in:.2f}}: the drill's full diameter then runs past the parting line."
-diagram = { file = "diagrams/lathe-drill.svg", alt = "Op 50, to scale: the O.D. turned; the 5/16 drill from the tailstock, run {{process.drill_run_in:.2f}} on the quill from the spot's rim: its full diameter past the parting line." }
+diagram = { file = "diagrams/lathe-drill.svg", alt = "{{op.drill-bore}}, to scale: the O.D. turned; the 5/16 drill from the tailstock, run {{process.drill_run_in:.2f}} on the quill from the spot's rim: its full diameter past the parting line." }
 settings = "lathe-drill-5-16-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = "{{process.drill_run_mm}}"
 peck = "none"
 
 [[setups.operations]]
+id = "break-edges-f"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "file"
@@ -309,14 +320,15 @@ instruction = "Break the faced end's outer edge with a smooth file held flat, an
 rpm = 200
 
 [[setups]]
+id = "mill-1-16-pin"
 machine_kind = "other"
 title = "Mill: the 1/16 pin hole"
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise. One 1 in, 6 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The blank on its top edge along the jaws, the turned end to the LEFT, set {{process.end_overhang_mm:in.2f}} in out past the jaws' left face with the calipers' depth rod, never under .45; the jaws close on the blank's 5/8 end. The 1 in offcut (Op 10) on the parallel's right end, so the moving jaw closes square. Tap both down onto the parallel while closing the vise. Under the pin hole nothing but air."
-zero = { offset = "`G54`", x = "face F (faced in Op 20), +X along the blank", y = "the turned O.D.'s axis, +Y toward the fixed jaw", z = "the top of the turned O.D." }
+holding = "The PM 6 in vise. One 1 in, 6 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The blank on its top edge along the jaws, the turned end to the LEFT, set {{process.end_overhang_mm:in.2f}} in out past the jaws' left face with the calipers' depth rod, never under .45; the jaws close on the blank's 5/8 end. The 1 in offcut ({{op.saw-blank}}) on the parallel's right end, so the moving jaw closes square. Tap both down onto the parallel while closing the vise. Under the pin hole nothing but air."
+zero = { offset = "`G54`", x = "face F (faced in {{op.face-end-f}}), +X along the blank", y = "the turned O.D.'s axis, +Y toward the fixed jaw", z = "the top of the turned O.D." }
 datum = "Program dt-pinion-arbor-collar-01-pin-hole."
 diagram = { file = "diagrams/pin-hole.svg", alt = "dt-pinion-arbor-collar-01-pin-hole T2, to scale, from the front: the blank on the 1 in x 6 in parallel on edge, face F {{process.end_overhang_mm:in.2f}} past the jaws' left face, the 1 in offcut on the parallel's right end; the 1/16 drill {{cad.pin_hole_station_in:.2dot}} from face F through both walls and the bore into the air under it." }
 envelope = { x_span_mm = ["{{process.blank_length_mm}}", 3.175], y_span_mm = ["{{process.bar_dia_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.pin_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_1_16_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
@@ -324,10 +336,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_mm}}"], clamp_mm = ["{{process.end_overhang_mm}}", "{{process.blank_length_mm}}"], section_mm = { diameter = "{{cad.outer_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "probe-g54"
 instruction = "`G54` Y0 the turned O.D.'s axis, X0 face F, Z0 the top of the turned O.D.: 3D probe."
 instruction_detailed = "3D probe in, its ball level with the blank's axis on the turned O.D. in the overhang: Y0 midway between the O.D.'s two sides as Reading a size says, from the −Y side first (raising Z clear of the blank between sides). Raise Z clear of the blank, jog X about .3 in left of face F, MDI `G0 Y.2264` (on face F's ring between the Ø.313 bore and Ø.59 O.D.), jog Z down to axis height: Zero tab X, corner BL, on face F. Jog X left .3 in and Z up clear; MDI `G0 X.1181 Y0` over the overhang, ball over the O.D. top: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
+id = "spot-pin-hole"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -341,6 +355,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-pin-hole"
 speed_kind = "spindle"
 tool = "drill-1-16"
 drilling = "twist_drill"
@@ -356,18 +371,20 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "part-collar-off"
 machine_kind = "lathe"
 title = "Part the collar off"
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the blank's 5/8 end, the turned end out, {{process.part_off_stickout_mm:in.2f}} in out of the jaw fronts (the turned shoulder .15 in out of them)."
-zero = { offset = "DRO", z = "face F (Op 20's datum end)" }
-datum = "Set through the blade in Op 100: the collar is parted .66 from it."
-diagram = { file = "diagrams/part-off.svg", alt = "Op 100, to scale: the blank back in the 3-jaw, the turned end out; the P1 blade parts the collar off {{cad.far_end_length_in:.2dot}} from face F." }
+zero = { offset = "DRO", z = "face F ({{op.face-end-f}}'s datum end)" }
+datum = "Set through the blade in {{op.part-off}}: the collar is parted .66 from it."
+diagram = { file = "diagrams/part-off.svg", alt = "{{op.part-off}}, to scale: the blank back in the 3-jaw, the turned end out; the P1 blade parts the collar off {{cad.far_end_length_in:.2dot}} from face F." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.part_off_stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "part-off"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
@@ -379,6 +396,7 @@ settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups]]
+id = "bench-deburr-check-oil"
 machine_kind = "other"
 title = "Bench: deburr, check, oil"
 uses = ["soft-jaws"]
@@ -391,6 +409,7 @@ beam = "other"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished collar: Ø.59 × .66 long, the 5/16 bore through, the 1/16 pin hole through both walls .33 from face F; the 1/16 drill's shank in the pin hole, the calipers from face F to its far side." }
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -398,6 +417,7 @@ sizing = "other"
 instruction = "File the parting burr off the parted face flat on the smooth file; break that face's outer edge and the bore's mouth there, and both ends of the pin hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
+id = "clear-bore-burr"
 speed_kind = "other"
 tool = "drill-5-16"
 drilling = "none"
@@ -405,12 +425,13 @@ sizing = "other"
 instruction = "Clear the pin hole's breakthrough burr inside the bore: turn the 5/16 drill through the bore and out again."
 feed = "by hand, T-handle tap wrench"
 fluid = "drill"
-diagram = { file = "diagrams/bench-drill.svg", alt = "Op 120, to scale: a section through the collar in the soft jaws; the 5/16 drill right through the bore in a T-handle tap wrench, turned by hand." }
+diagram = { file = "diagrams/bench-drill.svg", alt = "{{op.clear-bore-burr}}, to scale: a section through the collar in the soft jaws; the 5/16 drill right through the bore in a T-handle tap wrench, turned by hand." }
 
 [[setups.operations]]
+id = "inspect-collar"
 uses = ["pin-gauges"]
 instruction = "Inspect length (calipers across face F and the parted face), bore (telescoping gauge at both ends, read on micrometers), and pin hole at each end (a 1/16 drill shank miked at .0625 enters, the .065 minus pin does not, and an MHA-DT-VN-63 pin does not enter by hand). Station: the 1/16 drill shank through the hole, calipers from face F to the shank's far side, {{process.station_far_side_min_in:.4dot}}–{{process.station_far_side_max_in:.4dot}} for a {{process.shank_in:.4dot}} shank (half any shank shortfall less)."
-inspection = "Length {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}} (over-long: face the parted end into band on the lathe in the 3-jaw over a brass shim wrap, break its edges as Op 110 and re-check); bore Ø{{process.bore_print_min_in:.3dot}}–{{process.bore_print_max_in:.3dot}} (under: Op 140); pin hole Ø{{cad.pin_hole_dia_min_in:.4dot}}–{{cad.pin_hole_dia_max_in:.4dot}}, MHA-DT-VN-63 does not enter by hand, {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from face F."
+inspection = "Length {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}} (over-long: face the parted end into band on the lathe in the 3-jaw over a brass shim wrap, break its edges as {{op.deburr}} and re-check); bore Ø{{process.bore_print_min_in:.3dot}}–{{process.bore_print_max_in:.3dot}} (under: {{op.rework-ream-bore}}); pin hole Ø{{cad.pin_hole_dia_min_in:.4dot}}–{{cad.pin_hole_dia_max_in:.4dot}}, MHA-DT-VN-63 does not enter by hand, {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from face F."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" },
   { gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_print_min_mm}}", "{{process.bore_print_max_mm}}"] },
@@ -419,16 +440,18 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "rework-ream-bore"
 speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "If Op 130 reads the bore under .313, or the MHA-DT-22 arbor's traveler (Setup 7) asks for a larger bore: the collar in the soft jaws, turn the adjustable reamer, set to .3135 or to the size that traveler writes (micrometer over its blades, never past .3165), right through the bore and out; read the bore at both ends with the telescoping gauge."
+instruction = "If {{op.inspect-collar}} reads the bore under .313, or the MHA-DT-22 arbor's traveler ({{setup.arbor.shaft-between-chuck-tailstock}}) asks for a larger bore: the collar in the soft jaws, turn the adjustable reamer, set to .3135 or to the size that traveler writes (micrometer over its blades, never past .3165), right through the bore and out; read the bore at both ends with the telescoping gauge."
 inspection = "Bore at both ends: at least .313 (or the size MHA-DT-22's traveler wrote), at most .317."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 fluid = "ream"
 feed = "by hand, T-handle tap wrench"
-diagram = { file = "diagrams/bench-ream.svg", alt = "Op 140, to scale: a section through the collar in the soft jaws; the adjustable reamer right through the bore in a T-handle tap wrench, turned by hand." }
+diagram = { file = "diagrams/bench-ream.svg", alt = "{{op.rework-ream-bore}}, to scale: a section through the collar in the soft jaws; the adjustable reamer right through the bore in a T-handle tap wrench, turned by hand." }
 
 [[setups.operations]]
+id = "oil-and-bag"
 instruction = "Wipe on {{fluid.finish}}, into the bore and the pin hole. Bag the collar with its number."

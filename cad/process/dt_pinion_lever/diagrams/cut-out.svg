@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 130 px/in, looking at the piece's wide face: the 4.75 x 2.25 piece standing on edge F in the bench vise's soft jaws (jaws schematic: 5 in long, their tops below the window), the window (.53 either side of the rod's axis, from .53 behind the hub's axis to 3.70 along the rod) with the lever hanging in it on its tip and back tabs (.12 wide; the side tabs sawn before, their filed-later stubs not drawn); the hacksaw's blade seen end-on (1/2 in tall, .025 thick, drawn 3 px) passed through the window over the tip's tab, .03 from the rod's tip face, teeth down. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 4: the hacksaw's blade through the window, sawing down through the tip's tab (to scale, 130 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.saw-out-deburr-inspect}}: the hacksaw's blade through the window, sawing down through the tip's tab (to scale, 130 px/in)</text>
   <rect class="part-waste" x="70" y="52.75" width="617.5" height="77.35"/>
   <rect class="part-waste" x="70" y="267.90" width="617.5" height="77.35"/>
   <rect class="part-waste" x="70" y="130.10" width="35.1" height="137.8"/>

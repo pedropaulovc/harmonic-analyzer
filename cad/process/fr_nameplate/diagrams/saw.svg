@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" font-family="sans-serif" font-size="14">
   <!-- Hand picture, Setup 1, Op 30: plan of the saw bed at 50 px/in. The 6 x 6 in sheet (300 px square) lies flat between two scrap boards, all three against the fence; the boards cover the strip (2.20 in, 110 px, off the BACK edge) and end just short of the scribed line; the saw vise's jaw closes on the stack's front edge. The blade is drawn edge on, its kerf schematic (the blade's width is not on record), just outside the line on the side of the rest of the sheet. The boards' length and the vise are schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="24">Setup 1, Op 30: plan of the saw bed (sheet to scale, 50 px/in; boards, vise and kerf schematic)</text>
+  <text class="title" x="20" y="24">{{setup.bench-saw-check-sheet}}, {{op.saw-strip}}: plan of the saw bed (sheet to scale, 50 px/in; boards, vise and kerf schematic)</text>
   <rect class="fixture-table" x="20" y="40" width="720" height="400"/>
   <rect class="fixture-plate" x="20" y="48" width="720" height="16"/>
   <text class="label" x="640" y="60">fence</text>

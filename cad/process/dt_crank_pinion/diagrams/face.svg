@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 200 px/in: the 7/8 in piece in the 3-jaw (schematic) 1.30 out of the jaw fronts; the AR tool's insert (schematic size) on the end's rim, feeding toward the axis; Z0 the faced end. Dashed: the shape the later ops turn: tips Ø.742 to Z-.46, boss and neck Ø.56 to Z-1.15. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 2, Op 40: the AR tool faces the end, the piece 1.30 in out of the jaws (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-piece-turned-round}}, {{op.face-toothed-end}}: the AR tool faces the end, the piece 1.30 in out of the jaws (to scale, 200 px/in)</text>
   <line class="centre-line" x1="100" y1="180" x2="740" y2="180"/>
   <rect class="fixture-vise" x="106" y="36" width="34" height="288"/>
   <rect class="clamp" x="140" y="52.5" width="110" height="40"/>

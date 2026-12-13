@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in, from above: the tail stub turned to Ø.110 (Z0 to Z-.30); the pivot's first step, Z-.30 to Z-.425, turned to Ø.0607, the sharp-nose tool at the step's end; the rest still the 5/8 bar to the jaws; the material the passes took off shaded. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Op 60: the pivot's first .125 step to Ø{{process.stem_aim_in:.4dot}} (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{op.turn-pivot}}: the pivot's first .125 step to Ø{{process.stem_aim_in:.4dot}} (to scale, 300 px/in)</text>
   <rect class="part-kept" x="10.00" y="141.25" width="552.50" height="187.50"/>
   <rect class="part-kept" x="600.00" y="218.50" width="90.00" height="33.00"/>
   <rect class="part-kept" x="562.50" y="225.90" width="37.50" height="18.21"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif" font-size="13">
   <!-- Setup 1. Plan of the bar at 4 px/mm, at the moment blank 1 is sawn off: the saw vise (its jaws schematic, the Evolution saw's jaw sizes not on record) grips the bar across its 5/8 edges left of the blade; the blade (tool colour) in blank 1's kerf. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 1, plan of the bar (4 px/mm), sawing blank 1 off: the bar flat in the saw vise, the end already squared</text>
+  <text class="title" x="20" y="22">{{setup.saw-blanks-coupon}}, plan of the bar (4 px/mm), sawing blank 1 off: the bar flat in the saw vise, the end already squared</text>
   <rect class="fixture-table" x="20.0" y="60.0" width="720.0" height="290.0"/>
   <rect class="part-rest" x="40.0" y="140.0" width="230.0" height="140.2"/>
   <rect class="part-removed" x="270.0" y="140.0" width="12.7" height="140.2"/>

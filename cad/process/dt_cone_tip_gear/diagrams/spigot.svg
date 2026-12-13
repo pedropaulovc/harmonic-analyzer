@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in, from above: the tail stub, the pivot and the leaves turned; the spigot turned to Ø.0607 in three .15 steps from the leaves' bar-side face (Z-.8434) to Z-1.2934, the sharp-nose tool at the third step's end; the next steps, to the bar's face at Z-1.6034, still the 5/8 bar to the jaws; the third step's material shaded. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Op 80: the spigot's third .15 step to Ø{{process.stem_aim_in:.4dot}} (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{op.turn-spigot}}: the spigot's third .15 step to Ø{{process.stem_aim_in:.4dot}} (to scale, 300 px/in)</text>
   <rect class="part-kept" x="10.00" y="141.25" width="291.98" height="187.50"/>
   <rect class="part-kept" x="600.00" y="218.50" width="90.00" height="33.00"/>
   <rect class="part-kept" x="525.00" y="225.90" width="75.00" height="18.21"/>

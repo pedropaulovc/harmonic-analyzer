@@ -23,7 +23,7 @@ title = "Gooseneck End Plug"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "AISI 1018 cold-drawn round, 5/8 in"
-stock = "Ø{{process.stock_dia_in:.3dot}} bar; Setup 1 saws one {{process.bar_length_in:g}} in piece off it, which makes the one plug ({{cad.pitch_in:.2dot}} in of it)."
+stock = "Ø{{process.stock_dia_in:.3dot}} bar; {{setup.saw-working-piece}} saws one {{process.bar_length_in:g}} in piece off it, which makes the one plug ({{cad.pitch_in:.2dot}} in of it)."
 shop = "../shop"
 stock_refs = ["1018-round-5-8"]
 material_key = "lathe-1018-cold-finished"
@@ -130,6 +130,7 @@ short = "smooth file"
 ref = "jig-files"
 
 [[setups]]
+id = "saw-working-piece"
 machine_kind = "other"
 title = "Saw the working piece"
 machine = "Evolution 14 in metal-cutting saw"
@@ -141,6 +142,7 @@ beam = "other"
 diagram = { file = "diagrams/saw.svg", alt = "The 5/8 in bar on the saw: one {{process.bar_length_in:g}} in piece off its end, for the one plug." }
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -149,12 +151,13 @@ instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "bar-head-end-out"
 machine_kind = "lathe"
 title = "Bar, head end out: turn the head, drill and tap, part off long"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} piece from Setup 1, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
+holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} piece from {{setup.saw-working-piece}}, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
 zero = { offset = "Carriage DRO", z = "the bar end: the head end" }
 datum = "Z0 faced first in this setup."
 diagram = { file = "diagrams/bar.svg", alt = "The 5/8 in bar in the 3-jaw, head end out: the AR tool facing the end to Z0, the setup's first cut." }
@@ -162,6 +165,7 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}"
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
 [[setups.operations]]
+id = "face-bar-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -173,6 +177,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "turn-head"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Head", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.run_end_z_mm}}", kept_start_z_mm = "{{cad.outer_datum_out_near_z_mm}}", kept_end_z_mm = "{{cad.kept_end_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.outer_turn_min_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}" },
@@ -189,6 +194,7 @@ inspection = "Head Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2d
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "spot-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -200,6 +206,7 @@ settings = "lathe-centre-1018"
 cut_diameter_mm = 2.778
 
 [[setups.operations]]
+id = "drill-tap-hole"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-25"
@@ -215,6 +222,7 @@ inspection = "Drill depth {{cad.tap_drill_depth_min_in:.2dot}}–{{cad.tap_drill
 gauge_checks = [{ gauge = "lathe-tailstock-quill", band_mm = [14.224, 14.478] }]
 
 [[setups.operations]]
+id = "plug-tap"
 cut_kind = "other"
 speed_kind = "other"
 tool = "tap-10-24-plug"
@@ -226,6 +234,7 @@ feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
 [[setups.operations]]
+id = "bottoming-tap"
 fluid = "tap"
 cut_kind = "other"
 speed_kind = "other"
@@ -238,30 +247,33 @@ inspection = "Full thread at least {{cad.tap_thread_depth_min_in:.2dot}} deep: m
 gauge_checks = [{ gauge = "calipers", min_mm = 10.922 }]
 
 [[setups.operations]]
+id = "part-off"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for {{setup.turned-round-head-face}}."
 diagram = { file = "diagrams/bar-part.svg", alt = "The bar in the 3-jaw, the head turned, drilled and tapped: the parting blade at the parting line, fed in." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups]]
+id = "turned-round-head-face"
 machine_kind = "lathe"
 title = "Turned round on the head: face to length, turn the spigot"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap on the head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from the head end; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the plug axially: Op 100 locates the head-end face by the length read instead."
+holding = "3-jaw over a shim wrap on the head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from the head end; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the plug axially: {{op.face-to-length}} locates the head-end face by the length read instead."
 zero = { offset = "DRO", z = "the faced spigot end" }
-datum = "The head-end face (in the jaws), located through the length read: Op 100 presets the DRO so the head-end face is Z-{{cad.length_in:.3dot}}. The length and the shoulder are both cut from that face, as the drawing dimensions them; the setting error, about .003 (the calipers reading and the tool's touch on the face), stays inside their {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} and {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} bands."
+datum = "The head-end face (in the jaws), located through the length read: {{op.face-to-length}} presets the DRO so the head-end face is Z-{{cad.length_in:.3dot}}. The length and the shoulder are both cut from that face, as the drawing dimensions them; the setting error, about .003 (the calipers reading and the tool's touch on the face), stays inside their {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} and {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} bands."
 diagram = { file = "diagrams/regrip.svg", alt = "The plug turned round, its head in the jaws over a shim wrap: the AR tool facing the parted end to length from the head-end face, located through the length read, the setup's first cut." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.outer_regrip_jaw_z_far_mm}}" }
 
 [[setups.operations]]
+id = "measure-tube-bore"
 cut_kind = "other"
 speed_kind = "other"
 drilling = "none"
@@ -270,6 +282,7 @@ tool = "telescoping-gauges-starrett-s579gz"
 instruction = "Measure the MHA-SM-01 tube's bore at its end with a telescoping gauge and the micrometer and write it on this sheet: the spigot is that bore less {{cad.step_clearance_min_in:.3dot}}–{{cad.step_clearance_max_in:.3dot}}. Before chucking the plug, read its length with the calipers, the jaw tips on the parted end's outer rim, clear of any parting pip at its centre, and write it on this sheet as L0 (about {{cad.part_off_in:.2dot}})."
 
 [[setups.operations]]
+id = "face-to-length"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -281,6 +294,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]
+id = "turn-spigot"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Spigot rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_far_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_far_out_far_z_mm}}", start_diameter_mm = "{{cad.outer_turn_min_mm}}", end_diameter_mm = "{{cad.step_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_rough_dia_mm}}" },
@@ -298,6 +312,7 @@ inspection = "Spigot Ø the recorded MHA-SM-01 bore less {{cad.step_clearance_mi
 gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.2286, -0.1016], nominal_mm = 9.398 }]
 
 [[setups.operations]]
+id = "cut-spigot-root"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -306,15 +321,17 @@ sizing = "other"
 settings = "sm-end-plug-sharp-nose-1018"
 diagram = { file = "diagrams/regrip-root.svg", alt = "The plug turned round on its head in the 3-jaw over a shim wrap, the spigot finished: the sharp-nose tool, its chuck-side flank on the shoulder face, plunged up into the root to the spigot's Ø, cutting the AR's fillet out." }
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-instruction = "Sharp-nose tool on centre, {{fluid.form}} on nose: touch the finished spigot .10 from the shoulder, set DRO X to Op 110's miked Ø, back out +.080; touch the chuck-side flank on the shoulder face and lock the carriage. Plunge by cross-slide handwheel (power feed off), slowing over the last .010 a side, stopping at DRO X = the miked Ø to cut the AR fillet out (R{{cad.shoulder_root_r_max_in:.3dot}} MAX); back out, unlock."
-inspection = "Root: square to the eye, no fillet, step or groove at the spigot's end (MHA-SM-01's arm end seats on this face); the spigot by micrometer next to the root as Op 110."
+instruction = "Sharp-nose tool on centre, {{fluid.form}} on nose: touch the finished spigot .10 from the shoulder, set DRO X to {{op.turn-spigot}}'s miked Ø, back out +.080; touch the chuck-side flank on the shoulder face and lock the carriage. Plunge by cross-slide handwheel (power feed off), slowing over the last .010 a side, stopping at DRO X = the miked Ø to cut the AR fillet out (R{{cad.shoulder_root_r_max_in:.3dot}} MAX); back out, unlock."
+inspection = "Root: square to the eye, no fillet, step or groove at the spigot's end (MHA-SM-01's arm end seats on this face); the spigot by micrometer next to the root as {{op.turn-spigot}}."
 gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.2286, -0.1016], nominal_mm = 9.398 }]
 
 [[setups.operations]]
+id = "rework-spigot-root"
 cut_kind = "other"
-instruction = "If Op 120's root check fails: a fillet still showing: stone the nose sharp and repeat Op 120. A step at the root: unlock the carriage, bring the flank onto the shoulder face again, relock, plunge by hand to DRO X = miked Ø, and re-check. A groove into the spigot or shoulder, or spigot under recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; remake from a new sawn piece (Setups 1–2)."
+instruction = "If {{op.cut-spigot-root}}'s root check fails: a fillet still showing: stone the nose sharp and repeat {{op.cut-spigot-root}}. A step at the root: unlock the carriage, bring the flank onto the shoulder face again, relock, plunge by hand to DRO X = miked Ø, and re-check. A groove into the spigot or shoulder, or spigot under recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; remake from a new sawn piece (Setups {{setup.saw-working-piece:d}}–{{setup.bar-head-end-out:d}})."
 
 [[setups]]
+id = "bench-deburr-tag"
 machine_kind = "other"
 title = "Bench: deburr and tag"
 machine = "Bench"
@@ -325,6 +342,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -332,12 +350,15 @@ sizing = "other"
 instruction = "Deburr: break the outside edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and the thread's mouth; leave the spigot's diameter, the shoulder face and its sharp root otherwise untouched (they bond into MHA-SM-01, whose arm end seats on the shoulder)."
 
 [[setups.operations]]
+id = "check-length"
 instruction = "Calipers: the length across both ends, then the head length, from the head-end face to the shoulder face, with the outside jaws across the head."
 inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}; head length (head-end face to shoulder) {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Long overall (Op 150): read a new L0 as in Op 90 (the bore record stands), then Op 100 with it (the shoulder untouched), Op 140 (the spigot end's edge broken again) and Op 150. Short overall or head length out (Op 150): scrap; make another from a new sawn piece (Setups 1 and 2)."
+id = "rework-length"
+instruction = "Long overall ({{op.check-length}}): read a new L0 as in {{op.measure-tube-bore}} (the bore record stands), then {{op.face-to-length}} with it (the shoulder untouched), {{op.deburr}} (the spigot end's edge broken again) and {{op.check-length}}. Short overall or head length out ({{op.check-length}}): scrap; make another from a new sawn piece (Setups {{setup.saw-working-piece:d}} and {{setup.bar-head-end-out:d}})."
 
 [[setups.operations]]
+id = "oil-and-tag"
 instruction = "Wipe clean, then a light film of {{fluid.finish}} over the head and into the tapped hole (leave spigot and shoulder dry and clean for Loctite 638). Tag the plug with the recorded MHA-SM-01 bore for that tube (at MHA-SM-00)."

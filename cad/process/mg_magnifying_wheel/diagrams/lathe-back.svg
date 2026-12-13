@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, a half section on the axis (the axis at the top, the tool side below), to scale at 150 px/in: the .95 slice .55 out of the 3-jaw (s2_out_mm), .05 faced off (face_allowance_in) to Z0, the hub's back face; the AR at the rim's Ø3.94 (cad.rim_dia_mm) turning toward the chuck to Z-.45 (s2_turn_in), .05 short of the jaw fronts. Hatched: the face and the ring taken off. Chuck body (drawn short) and jaw schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 2, Op 40: the AR turns the rim Ø{{cad.rim_dia_in:.2dot}} back from Z0 (half section, to scale)</text>
+  <text class="title" x="20" y="22">{{setup.back-side-face-rim}}, {{op.turn-rim}}: the AR turns the rim Ø{{cad.rim_dia_in:.2dot}} back from Z0 (half section, to scale)</text>
   <path class="fixture-vise" d="M265.00 50.00L265.00 436.00L202.00 436.00L209.00 397.40L202.00 358.80L209.00 320.20L202.00 281.60L209.00 243.00L202.00 204.40L209.00 165.80L202.00 127.20L209.00 88.60L202.00 50.00Z"/>
   <rect class="clamp" x="265.00" y="362.00" width="60.00" height="60.00"/>
   <path class="part-kept" d="M400.00 62.00L400.00 357.27L332.50 357.27L332.50 362.00L265.00 362.00L265.00 62.00Z"/>

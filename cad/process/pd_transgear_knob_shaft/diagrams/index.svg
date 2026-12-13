@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" width="520" height="420" font-family="sans-serif" font-size="13">
   <!-- Schematic: plate A's 15-hole circle; the sector arms take in 11 holes (10 spaces). One index step: 2 full turns of the crank, then the pin from the first arm's hole to the second's; then the arms swung on. -->
   <rect class="paper" x="0" y="0" width="520" height="420"/>
-  <text class="title" x="20" y="22">Setup 4, Op 180: the index plate's 15-hole circle</text>
+  <text class="title" x="20" y="22">{{setup.cnc-mill-dividing-head}}, {{op.cut-teeth}}: the index plate's 15-hole circle</text>
   <circle class="fixture-plate" cx="260" cy="215" r="172"/>
   <circle class="holes" cx="260" cy="75" r="8"/>
   <circle class="holes" cx="316.9" cy="87.1" r="8"/>

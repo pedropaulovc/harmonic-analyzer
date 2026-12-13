@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 230" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="780" height="230"/>
-  <text class="title" x="20" y="20">Setup 1, the bar lying flat in the saw's vise (plan, 1 in = 25 px)</text>
+  <text class="title" x="20" y="20">{{setup.saw-blank}}, the bar lying flat in the saw's vise (plan, 1 in = 25 px)</text>
   <line class="fixture-table" x1="20" y1="160" x2="760" y2="160"/>
   <!-- The rest of the 72 in bar to the right of the blank. -->
   <rect class="part-rest" x="281" y="128.75" width="470" height="31.25"/>

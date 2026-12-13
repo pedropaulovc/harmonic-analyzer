@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 200 px/in: the piece's stub in the 3-jaw (schematic), the pinion out, the toothed face 1.30 from the jaw fronts; the bore dashed; the P1 blade (1/16 wide, to scale, drawn short of its holder) from the cross-slide side in the neck, its tailstock-side face .81 from the toothed face, plunged through to the bore; the cut on the far side of the bore shown removed; a Ø1/4 catch rod from the tailstock chuck .45 into the bore. -->
   <rect class="paper" x="0" y="0" width="760" height="350"/>
-  <text class="title" x="20" y="22">Setup 4, Op 220: the P1 blade parts the pinion off through the neck (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-part-pinion-off}}, {{op.part-off}}: the P1 blade parts the pinion off through the neck (to scale, 200 px/in)</text>
   <line class="centre-line" x1="100" y1="170" x2="740" y2="170"/>
   <rect class="fixture-vise" x="106" y="36" width="34" height="268"/>
   <rect class="clamp" x="140" y="42.5" width="110" height="40"/>

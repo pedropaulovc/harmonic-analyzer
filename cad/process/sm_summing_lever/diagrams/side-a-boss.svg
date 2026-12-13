@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Section across the bar through the boss (looking +X): the boss Ø.750, .750 tall about the pivot axis's plane, the side-B stock still under it; the #24 drill at the bottom of its last peck, its point in side B's stock. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="14" y="20">Setup 4, the boss: the #24 through the boss (to scale across, 8 px/mm; section)</text>
+  <text class="title" x="14" y="20">{{setup.side-a-rough-finish}}, the boss: the #24 through the boss (to scale across, 8 px/mm; section)</text>
   <path class="part-rest" d="M207.8 371.92L552.2 371.92L552.2 326.2L207.8 326.2Z"/>
   <path class="part-kept" d="M303.8 326.2L456.2 326.2L456.2 173.8L303.8 173.8Z"/>
   <path class="holes" d="M364.56 349.8L395.44 349.8L395.44 173.8L364.56 173.8Z"/>

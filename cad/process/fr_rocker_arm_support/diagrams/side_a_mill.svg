@@ -26,7 +26,7 @@
   <text class="datum-label" x="546.4" y="262.8">Z0</text>
   <line class="hidden" x1="322.9" y1="160.0" x2="322.9" y2="300.0"/>
   <text class="label" x="30.0" y="60.0">joint line, 1.50 in front of the middle: the foot half</text>
-  <text class="label" x="30.0" y="76.0">(left of it) is cut turned end for end, in Setup 4</text>
+  <text class="label" x="30.0" y="76.0">(left of it) is cut turned end for end, in {{setup.side-a-turned-end}}</text>
   <line class="leader" x1="200.0" y1="82.0" x2="322.9" y2="166.0"/>
   <circle class="leader-dot" cx="322.9" cy="166.0" r="2.0"/>
   <text class="label" x="440.0" y="60.0">stud and flange nut in its counterbore, 1.43 in</text>

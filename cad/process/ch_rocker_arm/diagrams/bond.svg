@@ -7,7 +7,7 @@
        1.5 px (.0075, twice its .004). The strap .098 (19.6 px) on the
        shoulders, broken off both ends (11.5 in long). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 2: bond the hub into its own strap (LOCTITE 638) on a saddle; 24 h cure</text>
+  <text class="title" x="20" y="22">{{setup.bond-hub-own-strap}}: bond the hub into its own strap (LOCTITE 638) on a saddle; 24 h cure</text>
   <text class="label" x="20" y="40">Section through the hub along the strap (1 in = 200 px)</text>
   <!-- Surface plate. -->
   <rect class="fixture-table" x="20" y="300" width="720" height="40"/>
@@ -42,7 +42,7 @@
   <text class="label" x="600" y="368">saddle shoulder</text>
   <line class="leader" x1="640" y1="356" x2="640" y2="206"/>
   <circle class="leader-dot" cx="640" cy="206" r="2"/>
-  <text class="label" x="20" y="408">The bond saddle (made in Setup 1) on the plate, its slot across the strap under the hub.</text>
+  <text class="label" x="20" y="408">The bond saddle (made in {{setup.bond-saddles-once-six}}) on the plate, its slot across the strap under the hub.</text>
   <text class="label" x="400" y="388">slot floor: depth within {{process.saddle_pick_in:.3dot}} of H</text>
   <line class="leader" x1="500" y1="376" x2="500" y2="226"/>
   <circle class="leader-dot" cx="500" cy="226" r="2"/>

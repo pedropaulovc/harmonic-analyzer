@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Setup 1, Op 30, schematic (the saw's vise and the boards have no size on record): looking at the blade's face, the cut plane in the page. The .040 sheet stands between two scrap boards, the three clamped together in the saw's vise jaws on the saw bed; the blade (its lower rim only, an arc) coming down into them just outside the scribed line, on the waste side, fed down. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 30: the sheet sawn out between two scrap boards in the saw's vise (schematic)</text>
+  <text class="title" x="20" y="22">{{setup.blank-sheet}}, {{op.saw-blank}}: the sheet sawn out between two scrap boards in the saw's vise (schematic)</text>
   <rect class="fixture-table" x="60" y="300" width="640" height="30"/>
   <rect class="clamp" x="200" y="170" width="70" height="130"/>
   <rect class="clamp" x="490" y="170" width="70" height="130"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- A detail to scale, 800 px/in along and across the axis, from above (the cross-slide at the bottom), the front half only: the axis at y 30 (top edge), the seat face (S) at x 300, the pilot Ø.398 (cad.pilot, r 159.2) to its front face Z0 at x 412, the outside Ø.689 (cad.outer) behind the seat face, broken off at left. The sharp-nose tool (lathe-tool-sharp-nose: tip under .016 wide, 12.8 px; its body schematic, not on record) at the plunge: its chuck-side flank at S+.045 (undercut_plunge_in, x 336), fed in to the Ø.378 floor (cad.pilot_undercut, r 151.2); hatched, the undercut it then cuts traversing toward the chuck to S: .045 plus the tip's width, .05-.07. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 80: the sharp-nose tool cuts the pilot's root undercut (detail, to scale, 800 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bar-ream-bore-turn}}, {{op.cut-pilot-undercut}}: the sharp-nose tool cuts the pilot's root undercut (detail, to scale, 800 px/in)</text>
   <path class="part-kept" d="M40 30L412.0 30L412.0 189.2L300 189.2L300 305.6L40 305.6L37 213.7L40 121.9Z"/>
   <rect class="part-removed" x="300" y="181.2" width="48.8" height="8.0"/>
   <line class="centre-line" x1="20" y1="30" x2="740" y2="30"/>

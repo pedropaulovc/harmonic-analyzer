@@ -157,8 +157,8 @@ tab_thickness_max_mm = 1.524
 [[notes]]
 title = "This job"
 rows = [
-  ["Route", "Setup 1 saws the blank and the spoil plate. Setup 2 runs dt-cone-gear-tl-index-plate-01-plate (all holes, counterbores, bore), -02-bore-spring only on a small bore, then -03-outline (the OD on four tabs). Setup 3 saws the tabs, deburrs and checks the finished sizes (ops 180–190)."],
-  ["Faces", "The front face is the blank's top in Setup 2 (Z0), the counterbores' side; the back face seats on the BS-0 head."],
+  ["Route", "{{setup.saw-check-bar-blank}} saws the blank and the spoil plate. {{setup.cnc-mill-holes-counterbores}} runs dt-cone-gear-tl-index-plate-01-plate (all holes, counterbores, bore), -02-bore-spring only on a small bore, then -03-outline (the OD on four tabs). {{setup.bench-saw-tabs-deburr}} saws the tabs, deburrs and checks the finished sizes (ops {{op.measure-od-counterbores:d}}–{{op.check-on-head:d}})."],
+  ["Faces", "The front face is the blank's top in {{setup.cnc-mill-holes-counterbores}} (Z0), the counterbores' side; the back face seats on the BS-0 head."],
 ]
 
 [[tools]]
@@ -218,6 +218,7 @@ short = "deburring set"
 ref = "deburring-set"
 
 [[setups]]
+id = "saw-check-bar-blank"
 machine_kind = "other"
 title = "Saw: check the bar, saw the blank and the spoil plate"
 machine = "Bench and 14 in metal-cutting miter saw"
@@ -228,19 +229,22 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "check-bar"
 instruction = "Calipers across the 1/4 x 5 bar 1 in from its end: at both edges and the middle."
 inspection = "All three {{cad.front_face_thickness_min_in:.3dot}}–{{cad.front_face_thickness_max_in:.3dot}}, else stop: the plate keeps the bar's thickness, so this bar cannot make it."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.front_face_thickness_band_mm}}" }]
 
 [[setups.operations]]
+id = "saw-blanks"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Each bar flat on the saw's bed, a long edge against the fence. Saw a {{process.blank_length_in:.2dot}} in length off the end of the 1/4 x 5 bar: the blank. Saw a 4.85–4.90 in length off the end of the 1/2 x 6 bar: the spoil plate, narrower than the blank yet on both parallels in Setup 2."
+instruction = "Each bar flat on the saw's bed, a long edge against the fence. Saw a {{process.blank_length_in:.2dot}} in length off the end of the 1/4 x 5 bar: the blank. Saw a 4.85–4.90 in length off the end of the 1/2 x 6 bar: the spoil plate, narrower than the blank yet on both parallels in {{setup.cnc-mill-holes-counterbores}}."
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
+id = "file-burrs"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -248,6 +252,7 @@ sizing = "other"
 instruction = "File the burr off every sawn edge of both pieces, so each lies flat on the other."
 
 [[setups]]
+id = "cnc-mill-holes-counterbores"
 machine_kind = "other"
 title = "CNC mill: holes, counterbores, bore and OD on tabs"
 uses = ["probe", "telescoping"]
@@ -268,20 +273,25 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_width_mm}}",
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm}}"], supports_mm = ["{{process.parallel_thickness_mm}}", 123.825], section_mm = { x = "{{process.blank_length_min_mm}}", z = "{{process.spoil_thickness_mm}}" } }
 
 [[setups.operations]]
+id = "load-spoil-plate"
 instruction = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred, as in Holding. No blank yet."
 
 [[setups.operations]]
+id = "probe-y-jaw"
 instruction = "`G54` Y0 the fixed jaw's face: 3D probe toward +Y."
 instruction_detailed = "3D probe in; its ball over the spoil plate, .10 below the jaw top. Zero tab Y, corner BL: on the fixed jaw's face. Probe up clear."
 
 [[setups.operations]]
+id = "load-blank"
 instruction = "The blank on the spoil plate, as in Holding; close the vise and tap the blank down."
 
 [[setups.operations]]
+id = "probe-x-z"
 instruction = "`G54` X0 the blank's left end, Z0 its top: 3D probe."
 instruction_detailed = "Ball .10 below the blank top: Zero tab X, corner BL, on its left end. Ball over the plate's centre: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
+id = "spot-holes"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -294,6 +304,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-index-holes"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-31"
@@ -308,6 +319,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-screw-holes"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-15-64"
@@ -323,6 +335,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mill-counterbores-bore"
 fluid = "mill"
 speed_kind = "spindle"
 tool = "em-quarter"
@@ -340,17 +353,19 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-bore"
 instruction = "When the file has ended, spindle off at its switch, stopped: the bore's Ø with a telescoping gauge read on the micrometer, two places 90° apart."
-inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}} (in-process: the hub is .8245; under .8270 it may not enter, over .8320 it shakes). Under: op 130, then read again; still under: op 130 once more, then op 190's hub trial decides. Over: scrap it; saw another blank (Setup 1)."
+inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}} (in-process: the hub is .8245; under .8270 it may not enter, over .8320 it shakes). Under: {{op.rework-bore}}, then read again; still under: {{op.rework-bore}} once more, then {{op.check-on-head}}'s hub trial decides. Over: scrap it; saw another blank ({{setup.saw-check-bar-blank}})."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_min_mm}}", "{{process.bore_max_mm}}"] }]
 
 [[setups.operations]]
+id = "rework-bore"
 fluid = "mill"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Only on a bore under {{process.bore_min_mm:in.4dot}}: run dt-cone-gear-tl-index-plate-02-bore-spring (`M6 T4`, set 2800): once round the bore again at size, then op 120 again."
+instruction = "Only on a bore under {{process.bore_min_mm:in.4dot}}: run dt-cone-gear-tl-index-plate-02-bore-spring (`M6 T4`, set 2800): once round the bore again at size, then {{op.check-bore}} again."
 settings = "endmill-carbide-3fl-1-4-6061"
 # Under a side or slot cut's cross force and upward helix lift, the spoil plate
 # beneath the blank provides no restraint; the blank bends alone between the jaws.
@@ -360,6 +375,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mill-od"
 fluid = "mill"
 speed_kind = "spindle"
 tool = "em-quarter"
@@ -376,6 +392,7 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "bench-saw-tabs-deburr"
 machine_kind = "other"
 title = "Bench: saw the tabs, deburr, inspect"
 machine = "Bench, bench vise"
@@ -386,6 +403,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-tabs"
 speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
@@ -393,6 +411,7 @@ sizing = "other"
 instruction = "The blank upright in the bench vise, front face toward you, an uncut edge .25 in into the jaws, the tab at the bottom. Saw along the line .02 under the plate's edge there, the blade level, strokes through the thickness: in from each end of the line to the tab. Hold the rest as it parts; turn it 90° to the next uncut edge and saw the next tab the same way; the fourth cut frees the plate."
 
 [[setups.operations]]
+id = "file-tabs"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -400,6 +419,7 @@ sizing = "other"
 instruction = "File each tab's stub (.02) flush with the OD, then break the OD's edges on both faces, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
@@ -407,6 +427,7 @@ sizing = "other"
 instruction = "Every small hole's mouth on both faces and the counterbores' edges: a light turn of the countersink; the bore's two edges: the scraper. Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
+id = "measure-od-counterbores"
 instruction = "Calipers: measure the OD at three places 60° apart, and each counterbore's depth with the depth rod from the front face to its floor."
 inspection = "OD {{cad.outside_dia_min_in:.2dot}}–{{cad.outside_dia_max_in:.2dot}} at all three places; each counterbore {{cad.counterbores_depth_min_in:.3dot}}–{{cad.counterbores_depth_max_in:.3dot}} deep."
 gauge_checks = [
@@ -415,6 +436,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "check-on-head"
 instruction = "On the BS-0 head: the plate on its hub, front face out; its three screws in. Set the index pin to each circle in turn and swing the crank round it: the holes' size and their place on the bore come from the drills and the program's path, cut from one zero in one clamping, and this proves them."
 diagram = { file = "diagrams/inspect.svg", alt = "The finished plate from the front face: the OD read across with calipers, a counterbore's depth with the depth rod from the front face, the index pin's circles and the bore on the BS-0 head's hub." }
 inspection = "The hub enters with no shake; each screw head below the front face; on each circle the pin drops into the holes all round, the far side included."

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in, section through T036's axis: the blank flat on the press's slotted plate, the 3/8 A bushing in its bore (collar on the top face), the 1/16 broach in the bushing's slot pressed down by the ram; T from the bore's far wall to the keyway's floor. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 5: the 1/16 broach through the 3/8 A bushing (T036; to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.arbor-press-broach-16}}: the 1/16 broach through the 3/8 A bushing (T036; to scale, 300 px/in)</text>
   <rect class="fixture-plate" x="60.00" y="303.02" width="640.00" height="75.00"/>
   <rect class="holes" x="393.65" y="303.02" width="66.75" height="75.00"/>
   <rect class="part-kept" x="262.48" y="215.00" width="61.12" height="88.02"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above (X right, +Y up), to scale at 200 px/in, at Op 140: the BS-0's 3-jaw (schematic body and jaws) gripping the piece's 1/2 in stub, the jaw faces 2.25 from the nose (X0); the unturned stub to X-1.42, the tips (Ø.4518) to the step at X-.357, the boss (Ø.313) to the nose, the reamed bore dashed; the BS-0 tailstock's centre (60° cone, its block schematic, cut short at the edge) in the nose bore's mouth. The 1/4 end mill (Ø.25, process.em_dia_in) drawn once, at its first pass, X-.177 (process.flat_x1_in), swept +Y from Y-.38 to Y.38 (process.flat_y_in); the stepover to the second pass at X-.115 (process.flat_x2_in) arrowed at the far end; hatched: the flat, its wall left straight at X-.302 (.590 from the rear face), .055 in front of the step, its chord .1358 across the boss at Z.141; the end mill's end at Z.141, the boss's top .1565. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
-  <text class="title" x="20" y="22">Setup 2, Op 140: pd-transgear-feed-pinion-01-flat, the first pass, the stepover arrowed (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.cnc-mill-dividing-head}}, {{op.mill-d-flat}}: pd-transgear-feed-pinion-01-flat, the first pass, the stepover arrowed (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="-40" y="40" width="60" height="380"/>
   <rect class="clamp" x="20" y="90" width="90" height="90"/>
   <rect class="clamp" x="20" y="280" width="90" height="90"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" width="760" height="620" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 70 px/in. Top, from the front (looking +Y, X right, Z up): the BS-0's 3-jaw (schematic body and jaws) on the stub, .60 in the jaws; the neck Ø.58 and the drum Ø.692 to end A 7.23 out, the head's tailstock centre (schematic) in its seat; the cutter (Ø1.75, .12 thick schematic) edge on at Z0, its centre at the Y entry (X-6.14). Bottom, from above (X right, +Y up): the same; the cutter on the operator's side at X-6.14 at the finish depth, its edge over the neck, .215 short of the jaws; behind the drum (+Y) the V-block on its side, 2 in long from X-4.04, 1.5 deep, on a 1-2-3 block, a 1/8 parallel and feeler leaves (under it, not seen from above), and a step clamp (schematic) strapping it; the Y entry and the +X feed arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="620"/>
-  <text class="title" x="20" y="22">Setup 3, dt-alignment-pinion-01-teeth: the cutter at its Y entry, over the neck (to scale, 70 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.cnc-mill-dividing-head}}, dt-alignment-pinion-01-teeth: the cutter at its Y entry, over the neck (to scale, 70 px/in)</text>
   <text class="label" x="20" y="44">From the front (X right, Z up)</text>
   <rect class="fixture-vise" x="29.9" y="60" width="30" height="160"/>
   <rect class="clamp" x="59.9" y="83.75" width="44" height="30"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. Boss dia 44.450, 49.022 long, its 33/64 pre-bore 13.097; on the 3/4 in thin parallels (19.05 x 3.175), one against each jaw, the boss on their inner edges, its axis 30.498 over the vise bed, its crest 7.78 over the jaws. Counterbore 8.89, its floor 16.764 above the axis. The #21 (4.0386) in the drill chuck (drawn schematic), 2.00 out, its point -24.438, breaking out between the parallels. The hole 24.384 from the boss's left end (its top). -->
   <rect class="paper" x="0" y="0" width="1000" height="520"/>
-  <text class="title" x="20" y="20">Op 440, file 14: the #21 drill across the bore and through the far wall (left: section; right: from above; 4 px/mm)</text>
+  <text class="title" x="20" y="20">{{op.drill-boss-tap-hole}}, file 14: the #21 drill across the bore and through the far wall (left: section; right: from above; 4 px/mm)</text>
   <rect class="fixture-table" x="40.0" y="422.0" width="320.0" height="32.0"/>
   <rect class="clamp" x="288.9" y="242.2" width="64.0" height="179.8"/>
   <rect class="clamp" x="47.1" y="242.2" width="64.0" height="179.8"/>
@@ -20,7 +20,7 @@
   <text class="label" x="372.0" y="58.0">drill chuck, the #21 2.00 out</text>
   <line class="leader" x1="372.0" y1="190.0" x2="210.6" y2="253.4"/>
   <circle class="leader-dot" cx="210.6" cy="253.4" r="2.0"/>
-  <text class="label" x="372.0" y="186.0">#4 clearance (Op 430)</text>
+  <text class="label" x="372.0" y="186.0">#4 clearance ({{op.drill-boss-clearance}})</text>
   <line class="leader" x1="372.0" y1="400.0" x2="208.1" y2="376.9"/>
   <circle class="leader-dot" cx="208.1" cy="376.9" r="2.0"/>
   <text class="label" x="372.0" y="412.0">#21 through the far wall,<tspan x="372.0" y="427.0">breaking out between the</tspan><tspan x="372.0" y="442.0">parallels (file 14)</tspan></text>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
   <!-- Setup 5 (sh-column-clamp-04-first-end). Across jaws at 3.5 px/mm (height .630, blank 2.05 on 5/8 in parallels); plan at 4 px/mm (Mating .730 along jaws, machined M at X0 LEFT, Top at Y0 fixed jaw). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="18" y="22">Setup 5 (sh-column-clamp-04-first-end): upright on 5/8 in parallels, face first end</text>
+  <text class="title" x="18" y="22">{{setup.first-end}} (sh-column-clamp-04-first-end): upright on 5/8 in parallels, face first end</text>
   <text class="title" x="30" y="48">Across the jaws (3.5 px/mm)</text>
   <text class="title" x="470" y="48">From above (4 px/mm)</text>
   <rect class="fixture-vise" x="135.0" y="400.0" width="164.0" height="16.0"/>

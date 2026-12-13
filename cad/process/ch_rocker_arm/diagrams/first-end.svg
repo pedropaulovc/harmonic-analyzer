@@ -11,7 +11,7 @@
        (half_mill_projection_mm 36.32; the holder is not drawn). The second
        pass (Y -5.080, +X) is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="18">Setup 3: face the hub's top end (datum G's) to {{cad.hub_end_height_in:.3dot}} over the strap (plan 1 in = 55 px; section 1 in = 200 px)</text>
+  <text class="title" x="20" y="18">{{setup.first-hub-end-height}}: face the hub's top end (datum G's) to {{cad.hub_end_height_in:.3dot}} over the strap (plan 1 in = 55 px; section 1 in = 200 px)</text>
   <text class="label" x="20" y="38">Plan</text>
   <!-- Gap blocks (2 in up, 3 in along X, inner ends .500 apart) and the tip block. -->
   <rect class="fixture-support" x="201.3" y="102.5" width="164.95" height="55"/>

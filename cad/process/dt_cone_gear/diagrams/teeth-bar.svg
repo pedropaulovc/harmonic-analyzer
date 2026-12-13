@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 150 px/in, from above (X right, +Y up: away from the operator): the BS-0's 3-jaw on the bar (jaws schematic), the bar to the neck's step at X-.95, the Ø.18 neck, T018's blank Ø.4154 from X-.40 to X0 (the width's .2934 kept, the rest faced off later); the #6 cutter's Ø1.75 swing on the operator's side at the finish depth, its centre at X-.3034, .010 behind the finished back face; the Y entry and the +X feed to X.0500 arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="520"/>
-  <text class="title" x="20" y="22">Setup 7, dt-cone-gear-01-bar-end: the cutter at its entry (T018; to scale, 150 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.cnc-mill-dividing-head}}, dt-cone-gear-01-bar-end: the cutter at its entry (T018; to scale, 150 px/in)</text>
   <rect class="part-kept" x="215.00" y="103.12" width="202.50" height="93.75"/>
   <rect class="part-kept" x="417.50" y="136.50" width="82.50" height="27.00"/>
   <rect class="part-kept" x="500.00" y="118.84" width="60.00" height="62.31"/>

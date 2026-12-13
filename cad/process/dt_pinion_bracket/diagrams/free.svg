@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 5 px/mm: the cut blank face B up, X0 its left end; each strap round within its 1/8 slot, held by its 3.0 mm bridge at the arbor end (process.bridge_width_mm). Each saw line 1.5 mm past an arbor end's apex (process.saw_offset_mm: X 54.0 and 107.0), the saw's 2.4 mm kerf (process.saw_kerf_mm) on its far side from the strap, to scale: the stub left on the arbor end is 1.5 mm, filed back to the round (Op 190). The blank is clamped flat in the saw's vise, its jaws (schematic, not on record) on the blank's long edges right of saw line 1, off the straps. The blade over saw line 1, its kerf; line 2 hatched. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
-  <text class="title" x="20" y="22">Setup 3: the saw across each bridge, the kerf on the line's far side from the strap (to scale, 5 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.saw-strap-free-file}}: the saw across each bridge, the kerf on the line's far side from the strap (to scale, 5 px/mm)</text>
   <rect class="part-rest" x="50" y="110" width="584.2" height="158.75"/>
   <path class="holes" d="M135.00 136.00L275.00 136.00A53.38 53.38 0 0 1 275.00 242.75L135.00 242.75A53.38 53.38 0 0 1 135.00 136.00Z"/>
   <path class="part-kept" d="M135.00 151.88L275.00 151.88A37.50 37.50 0 0 1 275.00 226.88L135.00 226.88A37.50 37.50 0 0 1 135.00 151.88Z"/>

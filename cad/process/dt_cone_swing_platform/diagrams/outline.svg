@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" width="760" height="620" font-family="sans-serif" font-size="13">
   <!-- Top: plan from above, 1 px/mm (+X right toward the pivot end, +Y up away from E; drawn in the plate frame, X0 the plate's left end, Y0 its front edge; the pivot at X342.28 Y60.67). The blank, whole, top up (X106.28-350.92, Y44.45-107.95), E to the front; the post screws' ends (1/4-20, Ø6.35, hardware fill) in the post taps at X128.39 Y54.95 and X134.61 Y80.1; the five 1-2-3 blocks on edge under the plate (cam.py's keep-outs), in the support fill where the plate shows and dashed under the blank; the four step clamps on the cross blocks, as Setup 3; the B drill (6.045) at the pivot. Bottom left: section at Y0 (the pivot's plane) from the front, same scale: the table, the blocks 2 in up (the left and right pairs, the pivot block, cut), the plate, the blank, the back post screw's washers and head under the plate (behind the plane), the back clamps (behind); the B drill at the pivot. Bottom right: the pivot, 8 px/mm: the B drill down its own hole into the plate, its point at Z-3.82 (pivot_redrill_tip_mm), the pivot block under the plate (cut short). -->
   <rect class="paper" x="0" y="0" width="760" height="620"/>
-  <text class="title" x="20" y="22">Setup 4 (dt-cone-swing-platform-05-seat-drills, T5): the B drill down the pivot into the plate (1 px/mm; detail 8 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.top-up-plate-seats}} (dt-cone-swing-platform-05-seat-drills, T5): the B drill down the pivot into the plate (1 px/mm; detail 8 px/mm)</text>
   <rect class="fixture-plate" x="40" y="109.85" width="457.2" height="152.4"/>
   <clipPath id="plate-drawn"><rect x="40" y="109.85" width="457.2" height="152.4"/></clipPath>
   <g clip-path="url(#plate-drawn)">
@@ -30,7 +30,7 @@
   <circle class="part-rest" cx="459.1" cy="78.1" r="4.76"/>
   <text class="datum-label" x="393.92" y="206.58">X0 Y0 the pivot</text>
   <text class="label" x="512" y="58">step clamps (4) on the cross</text>
-  <text class="label" x="512" y="74">blocks, as Setup 3</text>
+  <text class="label" x="512" y="74">blocks, as {{setup.spoil-plate-table-post}}</text>
   <line class="leader" x1="508" y1="66" x2="471.8" y2="121.6"/>
   <circle class="leader-dot" cx="471.8" cy="121.6" r="2"/>
   <text class="label" x="512" y="150">the blank top up, E to the front,</text>

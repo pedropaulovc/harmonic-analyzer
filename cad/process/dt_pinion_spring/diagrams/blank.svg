@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 540" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="540"/>
-  <text class="title" x="20.00" y="22.00">Setup 1: the piece marked on the roll's corner, and its first saw cut (to scale, 100 px/in)</text>
+  <text class="title" x="20.00" y="22.00">{{setup.bench-check-strip-saw}}: the piece marked on the roll's corner, and its first saw cut (to scale, 100 px/in)</text>
   <path class="part-rest" d="M70.00 70.00 L430.00 70.00 L426.00 70.00 L434.00 90.83 L426.00 111.67 L434.00 132.50 L426.00 153.33 L434.00 174.17 L426.00 195.00 L70.00 195.00 Z"/>
   <rect class="part-kept" x="70.00" y="70.00" width="250.00" height="60.00"/>
   <text class="label" x="195.00" y="106.00" text-anchor="middle">the piece</text>

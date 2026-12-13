@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Setup 1: two blanks sawn off the 1 x 1-1/4 in flat bar, from above, the bar flat on the saw's bed. The saw's vise holds the long end; its jaws are schematic (their size and place are not on record), as dt_crank_arm's saw picture draws them. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 1: saw {{process.quantity:d}} blanks off the bar</text>
+  <text class="title" x="20" y="20">{{setup.saw-blanks}}: saw {{process.quantity:d}} blanks off the bar</text>
   <rect class="fixture-table" x="20" y="90" width="720" height="225"/>
   <rect class="part-rest" x="40" y="150" width="680" height="95.25"/>
   <rect class="part-kept" x="40" y="150" width="175.26" height="95.25"/>

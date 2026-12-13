@@ -169,7 +169,7 @@ ref = "junior-hacksaw"
 id = "bush"
 name = "Threaded split bush"
 ref = "dt-post-mount-screw-thread-bush"
-description = "The Ø.50 x .45 brass bush tapped 1/4-20 and slit, made in Setup 2, its nick at jaw 1"
+description = "The Ø.50 x .45 brass bush tapped 1/4-20 and slit, made in {{setup.split-bush-once-face}}, its nick at jaw 1"
 
 [[tools]]
 id = "al"
@@ -184,6 +184,7 @@ ref = "jig-files"
 # The bush's piece is sawn in its own setup (traveler review r1 of ruling
 # Q10's PR, rule T17: the cut-off stood only in Setup 1's holding).
 [[setups]]
+id = "saw-bushs-piece"
 machine_kind = "other"
 title = "Saw the bush's piece"
 machine = "Evolution 14 in metal-cutting saw"
@@ -195,6 +196,7 @@ beam = "other"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/2 in brass bar on the saw: one {{process.bush_saw_in:.2dot}} in piece off its end, for the split bush." }
 
 [[setups.operations]]
+id = "saw-bush-piece"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -203,18 +205,20 @@ instruction = "Scribe {{process.bush_saw_in:.2dot}} in from the bar end and saw 
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "split-bush-once-face"
 machine_kind = "lathe"
 title = "Split bush, once for the lot: face, drill, tap 1/4-20, slit"
 uses = ["centre-dead"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The Setup 1 piece in the 3-jaw on {{process.bush_grip_in:.2dot}} in, the rest out of the jaw fronts. One bush holds both screws in Setup 3."
+holding = "The {{setup.saw-bushs-piece}} piece in the 3-jaw on {{process.bush_grip_in:.2dot}} in, the rest out of the jaw fronts. One bush holds both screws in {{setup.s-3-jaw-threaded-split}}."
 datum = "None read: the hole is drilled and tapped from the tailstock, on the spindle's axis, right through the piece."
 diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, faced to {{process.bush_length_in:.2dot}} long, so {{process.bush_out_in:.2dot}} out of the jaw fronts, a nick on its rim at jaw 1; the AR tool facing its end. The hole is drilled and tapped later; the tap has its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.bush_stickout_mm}}", minimum_diameter_mm = "{{process.bush_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-bush"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -229,6 +233,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [11.176, 11.684] }]
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
+id = "spot-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -241,6 +246,7 @@ fluid = "copper_alloys.drill"
 cut_diameter_mm = 3.0
 
 [[setups.operations]]
+id = "drill-7"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-7"
@@ -256,6 +262,7 @@ hole_depth_mm = "{{process.bush_length_mm}}"
 peck = "none"
 
 [[setups.operations]]
+id = "tap-bush"
 cut_kind = "other"
 speed_kind = "other"
 tool = "tap"
@@ -269,6 +276,7 @@ inspection = "Full thread {{process.tap_mark_in:.2dot}} or more, so it runs thro
 gauge_checks = [{ gauge = "calipers", min_mm = 12.7 }]
 
 [[setups.operations]]
+id = "slit-bush"
 cut_kind = "other"
 speed_kind = "other"
 tool = "hacksaw"
@@ -279,6 +287,7 @@ inspection = "A screw runs into the bush by hand, the thread catching nowhere."
 gauge_checks = "other"
 
 [[setups]]
+id = "s-3-jaw-threaded-split"
 machine_kind = "lathe"
 title = "3-jaw on the threaded split bush: chamfer the head's under-head edge"
 uses = ["bush"]
@@ -287,11 +296,12 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Off the lathe, run the screw's tip into the split bush's faced end and turn the bush up the thread by hand until the under-head face stands {{process.head_gap_in:.2dot}} in off the bush's face ({{process.head_gap_min_in:.2dot}}–{{process.head_gap_max_in:.2dot}}, the calipers' inside jaws in the gap). The bush in the 6 in 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, its face {{process.bush_out_in:.2dot}} in out of the jaw fronts; the rest of the screw runs back through the chuck into the spindle bore. Jaws tightened with the chuck key until the head cannot be turned by hand: the jaws close the slit and the bush grips the thread. The jaws never touch the screw."
 zero = { offset = "DRO", x = "the head's Ø", z = "the under-head face" }
-datum = "X0 and Z0 each set at the insert nose's touch in Op 70."
-diagram = { file = "diagrams/lathe.svg", alt = "Op 80, to scale: the bought screw in the threaded split bush, the bush in the 3-jaw on .25 with .20 out, the under-head face .25 off the bush's face; the AL's nose on the near side of the under-head edge, the compound at 45°." }
+datum = "X0 and Z0 each set at the insert nose's touch in {{op.zero-chamfer-tool}}."
+diagram = { file = "diagrams/lathe.svg", alt = "{{op.chamfer-under-head}}, to scale: the bought screw in the threaded split bush, the bush in the 3-jaw on .25 with .20 out, the under-head face .25 off the bush's face; the AL's nose on the near side of the under-head edge, the compound at 45°." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_minor_min_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "zero-chamfer-tool"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "al"
@@ -303,6 +313,7 @@ cut_diameter_mm = "{{cad.head_dia_ref}}"
 instruction = "Compound at 45°, feeding out toward the tailstock; rock the chuck by hand: the insert clears the jaws. Spindle running, compound untouched until both zeros are set: nose on the under-head face, zero DRO Z; carriage back, cross-slide out, carriage beside the head, nose on its Ø, zero DRO X; carriage back to Z0."
 
 [[setups.operations]]
+id = "chamfer-under-head"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "al"
@@ -316,6 +327,7 @@ inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max
 gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.head_chamfer_band_mm}}" }]
 
 [[setups.operations]]
+id = "deburr-chamfer"
 cut_kind = "other"
 speed_kind = "other"
 tool = "file"

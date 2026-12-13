@@ -98,17 +98,19 @@ name = "Minus pin gauges, the .228 and .232 pins"
 ref = "pin-gauges-minus"
 
 [[setups]]
+id = "face-drill-1-part"
 machine_kind = "lathe"
 title = "Face, drill #1 and part off the 3/8 bar"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} × {{process.bar_length_in:g}} in piece, never the whole bar (it would run out past the spindle's rear end): {{cad.stickout_in:.2dot}} in out of the jaw fronts, measured with the rule, the rest of the piece in the jaws and the chuck."
-zero = { offset = "Carriage DRO", z = "the end faced in Op 10" }
+zero = { offset = "Carriage DRO", z = "the end faced in {{op.face-end}}" }
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 3/8 bar {{cad.stickout_in:.2dot}} out of the 3-jaw; the AR tool facing the end .02 off to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -120,6 +122,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "spot-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -130,6 +133,7 @@ settings = "lathe-centre-1018"
 cut_diameter_mm = 2.778
 
 [[setups.operations]]
+id = "drill-hole"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-1"
@@ -143,6 +147,7 @@ hole_depth_mm = "{{cad.run_mm}}"
 peck = "none"
 
 [[setups.operations]]
+id = "part-off"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
@@ -154,6 +159,7 @@ settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups]]
+id = "bench-stone-deburr-inspect"
 machine_kind = "other"
 title = "Bench: stone, deburr and inspect the collar"
 machine = "Bench"
@@ -164,6 +170,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "stone-parted-face"
 speed_kind = "other"
 tool = "stone"
 drilling = "none"
@@ -171,6 +178,7 @@ sizing = "other"
 instruction = "The parted face flat on the 320-grit face of the two-grit sharpening stone, figure-eight strokes with even pressure, until the parting marks are gone right across to the hole."
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -178,6 +186,7 @@ sizing = "other"
 instruction = "Deburr with the smooth file: break the outside edges and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
+id = "check-length-hole"
 instruction = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} across the two faces, calipers; the hole takes the .228 minus pin gauge and not the .232."
-inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}; hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}. Out: scrap and make another from the same piece (Setup 1, then Ops 50–70)."
+inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}; hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}. Out: scrap and make another from the same piece ({{setup.face-drill-1-part}}, then Ops {{op.stone-parted-face:d}}–{{op.check-length-hole:d}})."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]

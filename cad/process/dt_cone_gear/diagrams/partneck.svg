@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 180 px/in, from the front: T018's piece upright in the bench vise's aluminium soft jaws, gripped on its Ø.625 below the neck's step; the Ø.18 neck and the gear (Ø.4154, its teeth cut) above; the junior hacksaw's blade across the neck just under the gear's end, its strokes arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Setup 8: saw T018 off in the neck (to scale, 180 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bench-vise-saw-t012}}: saw T018 off in the neck (to scale, 180 px/in)</text>
   <rect class="part-kept" x="262.61" y="60.00" width="74.77" height="72.00"/>
   <rect class="part-kept" x="283.80" y="132.00" width="32.40" height="99.00"/>
   <rect class="part-kept" x="243.75" y="231.00" width="112.50" height="189.00"/>

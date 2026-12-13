@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Front view, 2.6 px/mm, through the bench vise's jaws: the front jaw (schematic, drawn short) over rag on the body's sides from the foot face to 1.00 up it, the rest of the post out past the jaws' side edge; socket 1 up, plug 1 in it on its floor; LOCTITE 638 film (thick lines) on the plug's and the sleeve's sides. The sleeve down through the cross-bore, S end below, its N end .03 past the head's rim line at the top. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 10: plug 1 and the sleeve bonded, the body's foot end in the bench vise (2.6 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.bench-bond-sleeve-plugs}}: plug 1 and the sleeve bonded, the body's foot end in the bench vise (2.6 px/mm)</text>
   <rect class="part-kept" x="230.94" y="167.17" width="176.99" height="105.66"/>
   <rect class="part-kept" x="407.93" y="164.53" width="69.34" height="110.94"/>
   <rect class="part-kept" x="477.27" y="203.49" width="13.21" height="33.02"/>
@@ -22,7 +22,7 @@
   <rect class="clamp" x="140.72" y="180.38" width="156.26" height="79.24"/>
   <line class="arrow" x1="371.6" y1="111.21" x2="371.6" y2="147.61"/>
   <text class="label" x="380" y="52">plug 1 pushed onto its floor, a minute by hand;</text>
-  <text class="label" x="380" y="68">its end read past the body's crown (Ops 530, 560)</text>
+  <text class="label" x="380" y="68">its end read past the body's crown (Ops {{op.bond-plug-1:d}}, {{op.bond-plug-2:d}})</text>
   <line class="leader" x1="377" y1="72" x2="352.45" y2="163.21"/>
   <circle class="leader-dot" cx="352.45" cy="163.21" r="2"/>
   <text class="label" x="540" y="110">sleeve S end first, from above;</text>

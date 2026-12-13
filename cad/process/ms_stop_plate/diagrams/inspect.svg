@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Setup 5: the finished plate, outer face up (the sheet's back view): both holes from the locating end and edge, the pair mark at the locating corner. Hand-drawn at 300 px/in; styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" width="560" height="330" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <text class="title" x="12" y="20">Setup 5: inspect (outer face up)</text>
+  <text class="title" x="12" y="20">{{setup.deburr-inspect-pair-mark}}: inspect (outer face up)</text>
   <path class="part-kept" d="M144 240 L396 240 L396 84 L384 72 L156 72 L144 84 Z"/>
   <!-- Holes: .150 and .690 from the locating end (right), .160 from the locating edge (bottom); Ø.096 = 29 px. -->
   <circle class="holes" cx="351" cy="192" r="14.4"/>

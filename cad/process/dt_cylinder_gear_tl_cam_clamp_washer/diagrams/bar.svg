@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Setup 1's picture, Op 10. From above, the spindle axis across the page, the chuck at the left, the tailstock at the right, the cross-slide (operator side) at the bottom. The bar to scale, 400 px/in: Ø.500 (process.stock_dia_in) is 200 px; Z0 (the faced end) at x 470, the arriving end .02 (process.face_allowance_in) out at x 478; the jaw fronts .224 behind Z0 (cad.jaw_z_mm), x 380.4. The chuck body, the jaws and the AR tool are schematic (their sizes are not on record); the bar in and behind the jaws is broken off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 1, Op 10: the AR faces the bar end to Z0 (bar to scale, 400 px/in; chuck and tool schematic)</text>
+  <text class="title" x="20" y="22">{{setup.bar-face-turn-outside}}, {{op.face-bearing-face}}: the AR faces the bar end to Z0 (bar to scale, 400 px/in; chuck and tool schematic)</text>
   <rect class="fixture-vise" x="240" y="40" width="40" height="70"/>
   <rect class="fixture-vise" x="240" y="310" width="40" height="70"/>
   <path class="part-rest" d="M200 110H470V310H200L196 295L200 280L196 265L200 250L196 235L200 220L196 205L200 190L196 175L200 160L196 145L200 130L196 115Z"/>

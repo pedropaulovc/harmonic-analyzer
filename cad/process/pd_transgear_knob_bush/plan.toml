@@ -231,18 +231,20 @@ short = "hand countersink"
 ref = "deburring-set"
 
 [[setups]]
+id = "bar-end-pilot-fitted"
 machine_kind = "lathe"
 title = "Bar end: a pilot fitted to MHA-PD-19's hole, miked, then faced off"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; about {{process.pilot_stickout_in:g}} in out of the jaw fronts."
-datum = "None kept: the pilot is cut on the bar's end and Op 30 faces it off."
-diagram = { file = "diagrams/pilot.svg", alt = "To scale: the 3/4 in bar in the 3-jaw, about 1 in out; the AR tool turning the pilot, the first {{process.pilot_length_in:.2dot}} in of the end, to Ø{{process.pilot_rough_dia_in:.4dot}}, left over MHA-PD-19's hole for Op 20 to fit." }
+datum = "None kept: the pilot is cut on the bar's end and {{op.face-off-pilot}} faces it off."
+diagram = { file = "diagrams/pilot.svg", alt = "To scale: the 3/4 in bar in the 3-jaw, about 1 in out; the AR tool turning the pilot, the first {{process.pilot_length_in:.2dot}} in of the end, to Ø{{process.pilot_rough_dia_in:.4dot}}, left over MHA-PD-19's hole for {{op.fit-pilot}} to fit." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.pilot_stickout_mm}}", minimum_diameter_mm = "{{process.pilot_min_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -25.4 }
 
 [[setups.operations]]
+id = "turn-pilot"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Pilot rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -1.524, kept_start_z_mm = 0.0, kept_end_z_mm = -1.524, start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = 11.2776, max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = 11.2776 },
@@ -252,46 +254,50 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the sawn end square with the cross-slide handwheel. Turn the first {{process.pilot_length_in:.2dot}} in of the end to Ø{{process.pilot_rough_dia_in:.4dot}} (rough .020 a side, finish .002 a side) and mike it: the pilot, left over MHA-PD-19's hole for Op 20 to fit."
+instruction = "Face the sawn end square with the cross-slide handwheel. Turn the first {{process.pilot_length_in:.2dot}} in of the end to Ø{{process.pilot_rough_dia_in:.4dot}} (rough .020 a side, finish .002 a side) and mike it: the pilot, left over MHA-PD-19's hole for {{op.fit-pilot}} to fit."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
+id = "fit-pilot"
 cut_kind = "other"
 speed_kind = "other"
 tool = "strip"
 drilling = "none"
 sizing = "other"
 instruction = "Bring the pilot down with a strip of the 220-grit roll on the smooth file, never wrapped round the work: about 600 rpm, a few strokes. Then, spindle stopped, mike the pilot and offer MHA-PD-19's wiped hole to it, chamfered side first. Repeat until the plate first slides on without shake. Write the last two readings: BEFORE = ______, PILOT = ______."
-inspection = "Plate slides onto pilot by hand without shake; PILOT ≤{{process.pilot_step_max_in:.4dot}} under BEFORE, mike. Shakes or step over: face off, repeat Ops 10–20 with fewer strokes. Slides on at Ø{{process.pilot_rough_dia_in:.4dot}}: face off, turn .002 larger."
+inspection = "Plate slides onto pilot by hand without shake; PILOT ≤{{process.pilot_step_max_in:.4dot}} under BEFORE, mike. Shakes or step over: face off, repeat Ops {{op.turn-pilot:d}}–{{op.fit-pilot:d}} with fewer strokes. Slides on at Ø{{process.pilot_rough_dia_in:.4dot}}: face off, turn .002 larger."
 gauge_checks = [{ gauge = "micrometers", offset_band_mm = [-0.00508, 0.0], nominal_mm = "{{cad.step_dia_mm}}" }]
 
 [[setups.operations]]
+id = "face-off-pilot"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the pilot off, leaving the end one flat face. The PILOT reading stays written for Op 90."
+instruction = "Face the pilot off, leaving the end one flat face. The PILOT reading stays written for {{op.turn-press-dia}}."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups]]
+id = "bar-rear-end-out"
 machine_kind = "lathe"
 title = "Bar, rear end out: turn the Ø.64, drill B, step-turn the press diameter and the shoulder, part off long"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The bar pulled out: 3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts. The bar stays in the jaws from Op 40 to Op 120: the B hole, the press diameter and the shoulder share this chucking."
-zero = { offset = "Carriage DRO", z = "the bar end faced in Op 40, the bush's rear face" }
+holding = "The bar pulled out: 3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts. The bar stays in the jaws from {{op.face-rear}} to {{op.part-off}}: the B hole, the press diameter and the shoulder share this chucking."
+zero = { offset = "Carriage DRO", z = "the bar end faced in {{op.face-rear}}, the bush's rear face" }
 datum = "The shoulder (datum A) is at Z{{cad.step_far_out_far_z_mm:in.3dot}}, the hub face {{cad.length_in:.3dot}} in."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 3/4 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out, rear end out; the AR tool facing the rear face to Z0; hatched, the face it takes off. The Ø.64 section, the press diameter, the B hole and the part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none", load_diameter_mm = "{{cad.outer_turn_min_mm}}" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
 [[setups.operations]]
+id = "face-rear"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -304,6 +310,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 load_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "turn-od"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Ø.64 rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.run_end_z_mm}}", kept_start_z_mm = 0.0, kept_end_z_mm = "{{cad.kept_end_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.outer_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.outer_rough_dia_mm}}" },
@@ -313,15 +320,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the Ø.64 from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.3dot}}, then one finish pass to Ø{{cad.outer_dia_mm:in.3dot}}; the calipers on it once. Op 90 turns the press diameter out of its end, back to the shoulder; Setup 3 the Ø.52 boss out of its other end."
+instruction = "Turn the Ø.64 from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.3dot}}, then one finish pass to Ø{{cad.outer_dia_mm:in.3dot}}; the calipers on it once. {{op.turn-press-dia}} turns the press diameter out of its end, back to the shoulder; {{setup.turned-round-face-hub}} the Ø.52 boss out of its other end."
 fluid = "turn"
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers. Over: another finish pass. Under: scrap; part off, pull bar out, restart Setup 2."
+inspection = "Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers. Over: another finish pass. Under: scrap; part off, pull bar out, restart {{setup.bar-rear-end-out}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "centre-drill-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -333,6 +341,7 @@ cut_diameter_mm = 2.778
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
+id = "drill-b"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-b"
@@ -348,6 +357,7 @@ peck = { step_mm = 6.0452, retract = "full" }
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
+id = "check-bore-runout"
 cut_kind = "other"
 speed_kind = "other"
 tool = "dti"
@@ -355,11 +365,12 @@ uses = ["pins"]
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped, tailstock back: push the largest entering minus pin {{process.pin_depth_in:.2dot}} in into the B hole (depth rod). Mark the chuck's rim; lever indicator on the carriage on top of the pin at {{process.pin_near_in:.2dot}} out (DRO Z), turn the chuck by hand to read top−bottom and front−back. Repeat at {{process.pin_far_in:.2dot}} out; pull the pin."
-inspection = "A, B: each {{process.pin_far_in:.2dot}} difference less its {{process.pin_near_in:.2dot}} difference. √(A² + B²) ≤ {{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator. Over: scrap; part off, pull bar out, restart Setup 2."
+inspection = "A, B: each {{process.pin_far_in:.2dot}} difference less its {{process.pin_near_in:.2dot}} difference. √(A² + B²) ≤ {{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator. Over: scrap; part off, pull bar out, restart {{setup.bar-rear-end-out}}."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_tilt_reading_max_mm}}"] }]
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
+id = "turn-press-dia"
 cut_kind = "longitudinal_turning"
 turning_step = { length_mm = "{{process.press_step_mm}}", load_diameter_mm = "{{cad.outer_turn_min_mm}}" }
 turning_cuts = [
@@ -370,46 +381,49 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 to the shoulder at Z{{cad.step_far_out_far_z_mm:in.3dot}}: rough to Ø{{cad.step_rough_dia_mm:in.4dot}}, each pass fed out along the shoulder (datum A); finish at .0005 a side or less, miking, to PILOT plus {{process.press_over_pilot_min_in:.4dot}}–{{cad.step_interference_max_in:.4dot}} (aim .0011). Write down the DRO X; Ops 100–110 cut the R.016 nose out of the root."
+instruction = "Z0 to the shoulder at Z{{cad.step_far_out_far_z_mm:in.3dot}}: rough to Ø{{cad.step_rough_dia_mm:in.4dot}}, each pass fed out along the shoulder (datum A); finish at .0005 a side or less, miking, to PILOT plus {{process.press_over_pilot_min_in:.4dot}}–{{cad.step_interference_max_in:.4dot}} (aim .0011). Write down the DRO X; Ops {{op.touch-off-blade:d}}–{{op.plunge-root:d}} cut the R.016 nose out of the root."
 fluid = "turn"
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-inspection = "Press Ø PILOT + {{process.press_over_pilot_min_in:.4dot}} to +{{cad.step_interference_max_in:.4dot}} along length, mike ({{cad.step_interference_min_in:.4dot}}–{{cad.step_interference_max_in:.4dot}} over hole). Over: another ≤.0005/side finish pass. Under: scrap; restart Setup 2."
+inspection = "Press Ø PILOT + {{process.press_over_pilot_min_in:.4dot}} to +{{cad.step_interference_max_in:.4dot}} along length, mike ({{cad.step_interference_min_in:.4dot}}–{{cad.step_interference_max_in:.4dot}} over hole). Over: another ≤.0005/side finish pass. Under: scrap; restart {{setup.bar-rear-end-out}}."
 gauge_checks = [{ gauge = "micrometers", offset_band_mm = [0.01778, 0.04064], nominal_mm = "{{cad.step_dia_mm}}" }]
 
 [[setups.operations]]
+id = "touch-off-blade"
 cut_kind = "other"
 speed_kind = "other"
 tool = "cutoff"
 uses = ["feelers"]
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, P1 blade in post, ~.10 from shoulder: touch tip on press Ø through {{process.touch_leaf_in:.3dot}} leaf until it drags; set DRO X to Op 90 reading + .004. Back X out .04 (still below Ø.64); touch chuck-side face on shoulder through leaf until it drags; leaf out, move carriage {{process.touch_leaf_in:.3dot}} toward chuck and lock it."
+instruction = "Spindle stopped, P1 blade in post, ~.10 from shoulder: touch tip on press Ø through {{process.touch_leaf_in:.3dot}} leaf until it drags; set DRO X to {{op.turn-press-dia}} reading + .004. Back X out .04 (still below Ø.64); touch chuck-side face on shoulder through leaf until it drags; leaf out, move carriage {{process.touch_leaf_in:.3dot}} toward chuck and lock it."
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
+id = "plunge-root"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle running: plunge until DRO X reads the Op 90 reading, no further. The blade cuts only the AR's fillet out of the root, leaving its own corner (R{{cad.shoulder_root_r_max_in:.3dot}} MAX, which the AR's nose cannot form). Back the blade out in X and unlock the carriage."
+instruction = "Spindle running: plunge until DRO X reads the {{op.turn-press-dia}} reading, no further. The blade cuts only the AR's fillet out of the root, leaving its own corner (R{{cad.shoulder_root_r_max_in:.3dot}} MAX, which the AR's nose cannot form). Back the blade out in X and unlock the carriage."
 fluid = "form"
 diagram = { file = "diagrams/bar-relief.svg", alt = "To scale: the 1/16 P1 blade's chuck-side face on the shoulder, its tip plunged to the press diameter, cutting the AR's fillet out of the root." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-inspection = "Root square, no fillet/step/groove; press Ø by root PILOT + {{process.press_over_pilot_min_in:.4dot}} to +{{cad.step_interference_max_in:.4dot}}, mike. Over: swap AR in, re-touch X on press Ø through leaf, take ≤.0005/side pass, re-relieve (Ops 100–110). Under/groove: scrap."
+inspection = "Root square, no fillet/step/groove; press Ø by root PILOT + {{process.press_over_pilot_min_in:.4dot}} to +{{cad.step_interference_max_in:.4dot}}, mike. Over: swap AR in, re-touch X on press Ø through leaf, take ≤.0005/side pass, re-relieve (Ops {{op.touch-off-blade:d}}–{{op.plunge-root:d}}). Under/groove: scrap."
 gauge_checks = [{ gauge = "micrometers", offset_band_mm = [0.01778, 0.04064], nominal_mm = "{{cad.step_dia_mm}}" }]
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
+id = "part-off"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for {{setup.turned-round-face-hub}}."
 fluid = "form"
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}, its tip at the B hole." }
 settings = "lathe-part-1018"
@@ -417,6 +431,7 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups]]
+id = "turned-round-face-hub"
 machine_kind = "lathe"
 title = "Turned round: face the hub face to the shoulder station, turn the Ø.52 boss"
 uses = ["feelers"]
@@ -424,13 +439,14 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the Ø.64 in the jaws from the shoulder (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, the press diameter clear of the jaws behind it; the parted end (the hub face) out. The Ø.64, the wrap and the jaws wiped dry; the chuck closed firmly at each key socket in turn. Nothing seats the bush axially."
-zero = { offset = "Carriage DRO", z = "the hub face as faced in Op 130, {{cad.shoulder_in:.3dot}} from the shoulder" }
-datum = "Z0 is preset in Op 130 from the shoulder's reading over the .350 gauge block through a {{process.touch_leaf_in:.3dot}} feeler leaf. The boss's step is at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}."
+zero = { offset = "Carriage DRO", z = "the hub face as faced in {{op.face-hub}}, {{cad.shoulder_in:.3dot}} from the shoulder" }
+datum = "Z0 is preset in {{op.face-hub}} from the shoulder's reading over the .350 gauge block through a {{process.touch_leaf_in:.3dot}} feeler leaf. The boss's step is at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}."
 diagram = { file = "diagrams/regrip.svg", alt = "The bush turned round, its Ø.64 in the jaws over a shim wrap with nothing behind it: the parted end faced to the shoulder station and the Ø.52 boss turned back to its step." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.step_boss_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.outer_regrip_jaw_z_datum_mm}}" }
 
 [[setups.operations]]
+id = "face-hub"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -444,6 +460,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]
+id = "turn-boss"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Boss rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_boss_datum_out_far_z_mm}}", kept_start_z_mm = 0.0, kept_end_z_mm = "{{cad.step_boss_datum_out_far_z_mm}}", start_diameter_mm = "{{cad.outer_dia_mm}}", end_diameter_mm = "{{cad.step_boss_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_boss_rough_dia_mm}}" },
@@ -462,12 +479,14 @@ inspection = "Boss Ø{{cad.step_boss_dia_min_in:.3dot}}–{{cad.step_boss_dia_ma
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_boss_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_boss_band_mm}}" }]
 
 [[setups.operations]]
+id = "check-shoulder"
 cut_kind = "other"
 instruction = "Unchuck; mike over the .350 block from the hub face, and across the faces."
-inspection = "Shoulder {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} (mike over .350 block less .350; over: rechuck and repeat Op 130–150); length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, mike. Under or length out: scrap; restart Setup 2."
+inspection = "Shoulder {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} (mike over .350 block less .350; over: rechuck and repeat Op {{op.face-hub:d}}–{{op.check-shoulder:d}}); length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, mike. Under or length out: scrap; restart {{setup.bar-rear-end-out}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups]]
+id = "bench-deburr-finish-bush"
 machine_kind = "other"
 title = "Bench: deburr and finish the bush"
 machine = "Bench"
@@ -478,6 +497,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "file"
 uses = ["deburr"]
@@ -486,4 +506,5 @@ sizing = "other"
 instruction = "Deburr outside edges (hub face, step, Ø.64 at shoulder, rear face) with the smooth file, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, keeping off thrust faces, shoulder face/root and press Ø. Break both bore ends with a light twist of the deburring set's countersink by hand, no burr on a face (assembly reams bore)."
 
 [[setups.operations]]
+id = "oil-bush"
 instruction = "Finish: wipe the bush clean and give it a light coat of {{fluid.finish}}; wipe the press diameter and the bore dry before MHA-PD-00 step 11 presses and reams it."

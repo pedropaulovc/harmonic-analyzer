@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 300 px/in: the finished sleeve held in the hand (not drawn), the nose at the right: the boss (Ø.313) with its flat, the step, the tips (Ø.4528, .535 long, the tooth spaces drawn as lines) to the rear face at the left, the bore dashed; the smooth file (schematic, cut short) laid along a tooth at the rear face, its stroke along the tooth arrowed; marks at the tooth ends at the step and both bore mouths. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 5, Op 230: the smooth file along a tooth at the rear face, the burr only (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bench-burrs-off-steps}}, {{op.deburr}}: the smooth file along a tooth at the rear face, the burr only (to scale, 300 px/in)</text>
   <rect class="part-kept" x="292.4" y="132.23" width="160.5" height="135.54"/>
   <rect class="part-kept" x="452.9" y="153" width="107.1" height="93.99"/>
   <line class="hidden" x1="292.4" y1="158" x2="452.9" y2="158"/>

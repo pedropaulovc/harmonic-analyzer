@@ -115,8 +115,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Three wheels", "T12, T18 and T24 (12, 18 and 24 teeth) each go through Setup 1 alone, then all three through Setup 2. They differ only in the hub file and the holes file each runs, and in the figures tabled in Ops 10, 30 and 50."],
-  ["Programs", "12 teeth: 01-t12-hub, 02-t12-holes. 18 teeth: 03-t18-hub, 04-t18-holes. 24 teeth: 05-t24-hub, 06-t24-holes. Any wheel, only if Op 90 calls it: 07-bore-open. Each name after pd-transgear-removable-."],
+  ["Three wheels", "T12, T18 and T24 (12, 18 and 24 teeth) each go through {{setup.wheel-turn-mill-hub}} alone, then all three through {{setup.bench-deburr-read-pin}}. They differ only in the hub file and the holes file each runs, and in the figures tabled in Ops {{op.check-hub-height:d}}, {{op.probe-z-plate:d}} and {{op.probe-xy-pins:d}}."],
+  ["Programs", "12 teeth: 01-t12-hub, 02-t12-holes. 18 teeth: 03-t18-hub, 04-t18-holes. 24 teeth: 05-t24-hub, 06-t24-holes. Any wheel, only if {{op.drill-pin-holes}} calls it: 07-bore-open. Each name after pd-transgear-removable-."],
 ]
 
 [cad]
@@ -333,6 +333,7 @@ name = "Deburring set (countersink blade)"
 ref = "deburring-set"
 
 [[setups]]
+id = "wheel-turn-mill-hub"
 machine_kind = "other"
 title = "Each wheel in turn: mill the hub off flush, mill and drill the bore, drill the pin holes"
 uses = ["gap-pins", "probe"]
@@ -340,27 +341,31 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. Against each jaw two 1-1/2 in parallels side by side, 1/4 wide together, each {{process.parallel_stack_mm:in.3f}} tall: the four 1-1/2 in parallels of the two 6 in sets, one of each matched pair at each jaw. The wheel lies on them, hub up, a tooth gap facing each jaw; a gap pin stands on each jaw's pair in that gap, between the wheel and the jaw. Press the wheel down and close the vise on the two pins with a firm pull: the wheel turns until each pin sits in its gap. No parallel slides under a finger. The jaw tops stand {{process.pin_grip_mm:in.3dot}} over the parallels, the grip on each pin, and {{process.jaw_over_plate_mm:in.3dot}} over the plate; the pins stand {{process.gap_pin_over_plate_in:.2dot}} over it."
-zero = { offset = "`G54`", x = "first the hub's axis (Op 20, for the hub file), then the point midway between the two gap pins, the teeth's axis (Op 50, for the holes file)", y = "first the hub's axis (Op 20, for the hub file), then the point midway between the two gap pins, the teeth's axis (Op 50, for the holes file); +Y toward the fixed jaw: pin A at the moving jaw, pin B at the fixed jaw", z = "the plate's upper face, on a tooth (Op 30)" }
-datum = "A zero off or the wheel disturbed: seat it again. Hub still on: Ops 20 to 50 again. Hub already milled off: Op 50, then Op 30, then Op 40's Z shift again if it was made."
-diagram = { file = "diagrams/mill.svg", alt = "Op 40, to scale, the 24-tooth wheel drawn. From above: the wheel between the jaws, a gap pin in the tooth gap facing each jaw, the 1/4 in end mill on its first circle round the hub, .03 inside the pins, turning anticlockwise. Seen from +X, cut through the axis: the parallels, the pins standing on them, the plate, the hub cut down in levels to Z0." }
+zero = { offset = "`G54`", x = "first the hub's axis ({{op.probe-xy-hub}}, for the hub file), then the point midway between the two gap pins, the teeth's axis ({{op.probe-xy-pins}}, for the holes file)", y = "first the hub's axis ({{op.probe-xy-hub}}, for the hub file), then the point midway between the two gap pins, the teeth's axis ({{op.probe-xy-pins}}, for the holes file); +Y toward the fixed jaw: pin A at the moving jaw, pin B at the fixed jaw", z = "the plate's upper face, on a tooth ({{op.probe-z-plate}})" }
+datum = "A zero off or the wheel disturbed: seat it again. Hub still on: Ops {{op.probe-xy-hub:d}} to {{op.probe-xy-pins:d}} again. Hub already milled off: {{op.probe-xy-pins}}, then {{op.probe-z-plate}}, then {{op.mill-hub-flush}}'s Z shift again if it was made."
+diagram = { file = "diagrams/mill.svg", alt = "{{op.mill-hub-flush}}, to scale, the 24-tooth wheel drawn. From above: the wheel between the jaws, a gap pin in the tooth gap facing each jaw, the 1/4 in end mill on its first circle round the hub, .03 inside the pins, turning anticlockwise. Seen from +X, cut through the axis: the parallels, the pins standing on them, the plate, the hub cut down in levels to Z0." }
 envelope = { x_span_mm = ["{{cad.envelope_x_mm}}", 6.35], y_span_mm = ["{{process.t24_over_pins_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.plate_gate_max_mm}}", "{{process.t24_hub_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_stack_mm}}", "{{process.plate_gate_min_mm}}", "{{process.bore_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_13_32_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.endmill_out_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.t24_over_pins_mm}}", along_jaws_mm = "{{process.gap_pin_dia_mm}}", part_height_mm = 12.7, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-77.3525, -77.3525], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
 beam = { axis = "y", hold = "between", extent_mm = [-26.0215, 26.0215], supports_mm = [-20.4961, 20.4961], section_mm = { x = 34.9, z = 2.8 } }
 
 [[setups.operations]]
+id = "check-hub-height"
 instruction = "Each wheel as bought, before it goes in the vise: the calipers' depth rod from the hub's top down to the plate beside the hub, then their jaws over a tooth, across the plate's two faces."
 inspection = "Hub over the plate: T12 and T18 {{process.t12_hub_height_mm:in.3dot}}, T24 {{process.t24_hub_height_mm:in.3dot}}, each within ±{{process.hub_height_tol_in:.3dot}}. Plate {{process.plate_gate_min_in:.3dot}}–{{process.plate_gate_max_in:.3dot}}. The hub file starts {{process.hub_top_allow_in:.3dot}} above the first figure; the holes file ends {{process.through_mm:in.3dot}} below the .110 plate. If a reading is outside: run no file on that wheel; it is the wrong sprocket, send it back and order another."
 gauge_checks = [{ gauge = "calipers", band_mm = [9.398, 10.414] }, { gauge = "calipers", band_mm = [2.54, 2.9972] }]
 
 [[setups.operations]]
+id = "probe-xy-hub"
 instruction = "`G54` X0 Y0, first: the hub's axis, the 3D probe on the hub's outside."
 instruction_detailed = "3D probe in. Ball about .15 below the hub's top. X: beside the hub's −X side, level with its middle by eye: X0 midway between the hub's two sides as Reading a size says, from −X first; between them raise, cross over and lower. Y: at X{{process.hub_touch_x_in:.4dot}}, the ball between pin A and the hub: Y0 midway the same way, toward +Y first; between them raise, cross over and lower beside pin B."
 
 [[setups.operations]]
+id = "probe-z-plate"
 instruction = "`G54` Z0: the plate's upper face, the 3D probe on a tooth."
-instruction_detailed = "Raise Z clear of the hub. MDI, over a tooth's flat land: T12 `G0 X{{process.t12_land_x_in:.4dot}} Y{{process.t12_land_y_in:.4dot}}`; T18 `G0 X{{process.t18_land_x_in:.4dot}} Y0`; T24 `G0 X{{process.t24_land_x_in:.4dot}} Y{{process.t24_land_y_in:.4dot}}`. The ball stands over the tooth, not over a gap or the tooth's sloped edge: if not, seat the wheel again (Op 20). Probe the land: Z zero + setter reference."
+instruction_detailed = "Raise Z clear of the hub. MDI, over a tooth's flat land: T12 `G0 X{{process.t12_land_x_in:.4dot}} Y{{process.t12_land_y_in:.4dot}}`; T18 `G0 X{{process.t18_land_x_in:.4dot}} Y0`; T24 `G0 X{{process.t24_land_x_in:.4dot}} Y{{process.t24_land_y_in:.4dot}}`. The ball stands over the tooth, not over a gap or the tooth's sloped edge: if not, seat the wheel again ({{op.probe-xy-hub}}). Probe the land: Z zero + setter reference."
 
 [[setups.operations]]
+id = "mill-hub-flush"
 speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
@@ -376,30 +381,33 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "probe-xy-pins"
 instruction = "`G54` X0 Y0, final: midway between the two gap pins, the 3D probe."
 instruction_detailed = "3D probe in; ball centre at Z{{process.pin_touch_z_in:.4dot}}, under the pins' tops: cross a pin only at Z.5000. X: at pin A (T12 Y-{{process.t12_pin_centre_mm:in.4dot}}, T18 Y-{{process.t18_pin_centre_mm:in.4dot}}, T24 Y-{{process.t24_pin_centre_mm:in.4dot}}): X0 midway between its two sides as Reading a size says, from −X first; raise, cross, lower between them. At pin B (Y+ the same): its middle on X, e (Reading a size, a pin's middle; X0 kept). Then `G10 L20 P1 X<the DRO X − e/2>`: X0 midway between the two pins. Y: at X0, Y0 midway between pin A's and pin B's inner sides as Reading a size says, pin A's first (toward −Y)."
-inspection = "e within ±.0020: the two pins stand square across the jaws. If e is over that, a pin is not seated in its gap: ease the vise, seat the wheel and the pins again, then this op again, Op 30 again, and Op 40's Z shift again if it was made."
+inspection = "e within ±.0020: the two pins stand square across the jaws. If e is over that, a pin is not seated in its gap: ease the vise, seat the wheel and the pins again, then this op again, {{op.probe-z-plate}} again, and {{op.mill-hub-flush}}'s Z shift again if it was made."
 gauge_checks = [{ gauge = "mill-x-dro", offset_band_mm = [-0.0508, 0.0508] }]
 
 [[setups.operations]]
+id = "mill-bore"
 speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
 instruction = "Run the wheel's holes file (`M6 T1`, the 1/4 in end mill; set 2800): the bore milled round about X0 Y0 to Ø{{process.bore_mill_mm:in.4dot}}, 1/64 under the drill: from just over the plate down a helix, {{process.bore_helix_pitch_mm:in.3dot}} a turn, the cutter's centre over the supplied bore, through the plate, then the circle twice at the bottom. The supplied bore runs out to the teeth; the milled one does not, and the 13/32 drill follows it."
-diagram = { file = "diagrams/bore.svg", alt = "Op 60, to scale, the 24-tooth wheel drawn, the hub gone. From above: the 1/4 in end mill on its finish circle inside the bore, turning clockwise about X0 Y0, the supplied bore dashed. Seen from +X, cut through the axis: the cutter through the plate, its end .020 below the plate's lower face, in the air between the parallels." }
+diagram = { file = "diagrams/bore.svg", alt = "{{op.mill-bore}}, to scale, the 24-tooth wheel drawn, the hub gone. From above: the 1/4 in end mill on its finish circle inside the bore, turning clockwise about X0 Y0, the supplied bore dashed. Seen from +X, cut through the axis: the cutter through the plate, its end .020 below the plate's lower face, in the air between the parallels." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 milling_cuts = [
   { name = "bore helix", kind = "side", phase = "rough", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = "{{process.bore_helix_pitch_mm}}", radial_woc_mm = 2.03994, stations_mm = [0] },
 ]
 
 [[setups.operations]]
+id = "drill-bore"
 speed_kind = "spindle"
 tool = "drill-13-32"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = 3.308 }
 instruction = "Same file, `M6 T2` (13/32 drill, at least {{process.bore_drill_out_min_in:.2dot}} out of the chuck; set 646): the bore drilled through to size at X0 Y0, no peck."
-diagram = { file = "diagrams/bore-drill.svg", alt = "Op 70, to scale, the 24-tooth wheel drawn. From above: the 13/32 drill in the milled bore at X0 Y0. Seen from +X, cut through the axis: the drill through the plate, its lips taking 1/128 a side off the milled bore, its point in the air between the parallels." }
+diagram = { file = "diagrams/bore-drill.svg", alt = "{{op.drill-bore}}, to scale, the 24-tooth wheel drawn. From above: the 13/32 drill in the milled bore at X0 Y0. Seen from +X, cut through the axis: the drill through the plate, its lips taking 1/128 a side off the milled bore, its point in the air between the parallels." }
 settings = "pd-removable-drill-13-32-steel"
 hole_depth_mm = 3.308
 peck = "none"
@@ -411,6 +419,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-pin-holes"
 speed_kind = "spindle"
 tool = "spot-1"
 drilling = "none"
@@ -422,12 +431,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-pin-holes"
 speed_kind = "spindle"
 tool = "drill-40"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.pin_hole_a_dia_band_mm}}", depth_mm = 3.308 }
 instruction = "Same file, `M6 T4` (#40, {{process.drill_out_min_in:.2dot}}–{{process.drill_out_max_in:.2dot}} out of the chuck: short, so it starts in its spot without bending; set 2369): both pin holes through, no peck. The file ends with the drill raised; spindle off at its switch, stopped: still clamped, try the bore."
-diagram = { file = "diagrams/drill.svg", alt = "Op 90, to scale, the 24-tooth wheel drawn. From above: the #40 drill in pin hole 1, the two holes in line with two teeth, 7.5° off the line of the gap pins; the drilled bore. Seen from +X, cut through pin hole 1 and the axis: the drill through the plate, its point in the air between the parallels." }
+diagram = { file = "diagrams/drill.svg", alt = "{{op.drill-pin-holes}}, to scale, the 24-tooth wheel drawn. From above: the #40 drill in pin hole 1, the two holes in line with two teeth, 7.5° off the line of the gap pins; the drilled bore. Seen from +X, cut through pin hole 1 and the axis: the drill through the plate, its point in the air between the parallels." }
 settings = "pd-removable-drill-40-steel"
 hole_depth_mm = 3.308
 peck = "none"
@@ -438,16 +448,18 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "bench-deburr-read-pin"
 machine_kind = "other"
 title = "Bench: deburr, read the pin holes' offsets, oil"
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "Op 110, to scale, the 24-tooth wheel drawn from above: gauge pin b in the bore and gauge pin p in pin hole 1, the micrometer's anvils over the two, reading S; the offset from the bore's axis to the hole's is S less half of b + p, plus .0006." }
+diagram = { file = "diagrams/inspect.svg", alt = "{{op.measure-pin-offsets}}, to scale, the 24-tooth wheel drawn from above: gauge pin b in the bore and gauge pin p in pin hole 1, the micrometer's anvils over the two, reading S; the offset from the bore's axis to the hole's is S less half of b + p, plus .0006." }
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
@@ -455,6 +467,7 @@ sizing = "other"
 instruction = "Deburr both faces: the bore's two edges and the pin holes' four mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, a light turn of the countersink blade. The teeth and the plate faces stay as supplied."
 
 [[setups.operations]]
+id = "measure-pin-offsets"
 speed_kind = "other"
 tool = "pin-gauges"
 drilling = "none"
@@ -464,9 +477,11 @@ inspection = "Each offset {{process.offset_accept_min_in:.4dot}}–{{process.off
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pin_hole_a_offset_band_mm}}" }, { gauge = "pin-gauges-minus", band_mm = "{{cad.pin_hole_a_offset_band_mm}}" }, { gauge = "pin-gauges-minus", band_mm = "{{cad.pin_hole_a_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "oil-wheels"
 instruction = "Finish: wipe each wheel clean and give it a light coat of {{fluid.finish}}."
 
 [[setups.operations]]
+id = "trial-fit"
 instruction = "Trial fit on MHA-DT-11 and MHA-PD-22: with both parts at the bench, their pins pressed, offer each wheel to the two pins of MHA-DT-11 and push it on by hand."
 inspection = "Slips on by finger pressure alone, flat on seat face, and off the same way: try each face toward seat, each turned half a turn (4 ways) on MHA-DT-11, then 4 ways on MHA-PD-22. Any way fails: scrap, reorder wheel."
 gauge_checks = "other"

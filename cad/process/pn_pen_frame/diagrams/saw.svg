@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 127 px/in (5 px/mm) from the bar's 1-1/4 in width. The kerf is the plan's kerf_in (.125); the blade drawn in it, cut short to break lines (its 14 in diameter runs off the picture). The saw's vise jaws' size is not on record: schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="24">Setup 1: saw one blank off the bar, from above, to scale (127 px/in)</text>
+  <text class="title" x="20" y="24">{{setup.saw-blank}}: saw one blank off the bar, from above, to scale (127 px/in)</text>
   <rect class="part-rest" x="40" y="120" width="508" height="158.75"/>
   <rect class="part-arriving" x="40" y="120" width="222.2" height="158.75"/>
   <rect class="part-waste" x="262.2" y="120" width="15.9" height="158.75"/>
@@ -18,5 +18,5 @@
   <text class="label" x="560" y="190">rest of the 4 in bar,</text>
   <text class="label" x="560" y="206">clamped in the saw's vise</text>
   <text class="label" x="50" y="100">C36000 flat bar, 3/8 × 1-1/4 (seen from above)</text>
-  <text class="label" x="40" y="370">Mark one wide face BK, the back face: Setup 2 skims BK first; Setups 3–6 and 8 put BK against the fixed jaw.</text>
+  <text class="label" x="40" y="370">Mark one wide face BK, the back face: {{setup.back-face-bk}} skims BK first; Setups {{setup.top-end-t:d}}–{{setup.right-face-width:d}} and {{setup.bottom-end-drill-tap:d}} put BK against the fixed jaw.</text>
 </svg>

@@ -17,7 +17,7 @@
   <path class="cutter" d="M235.49 128.00L235.49 224.00L227.90 228.56L220.31 224.00L220.31 128.00L224.10 125.00L227.90 128.00L231.70 125.00Z"/>
   <line class="centre-line" x1="227.9" y1="120" x2="227.9" y2="240.6"/>
   <line class="arrow" x1="190" y1="132" x2="190" y2="164"/>
-  <text class="title" x="20" y="22">Setup 7, sm-knife-mount-06-top-holes T4, the #25 drill: the #10-24 tap hole down from A, blind</text>
+  <text class="title" x="20" y="22">{{setup.top-seat-a-height}}, sm-knife-mount-06-top-holes T4, the #25 drill: the #10-24 tap hole down from A, blind</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from N</text>
   <text class="title" x="500.0" y="50.0">Plan</text>
   <text class="label-halo" x="40.0" y="80.0">#25 drill, pecks with full retract, its full</text>

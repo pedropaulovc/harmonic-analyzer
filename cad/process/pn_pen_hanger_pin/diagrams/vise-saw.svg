@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the bench vise from the front, to scale at 300 px/in: the Ø1/16 rod (process.stock_dia_in, 18.75 px). The mark .39 (process.saw_length_in, 117 px) below the filed end, 1/16 above the jaw tops. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 1, Op 20: the mark 1/16 above the jaws, the junior hacksaw just below it (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bench-vise-square-rod}}, {{op.saw-pieces}}: the mark 1/16 above the jaws, the junior hacksaw just below it (to scale, 300 px/in)</text>
   <path class="clamp" d="M250.62 300.0 L370.62 300.0 L370.62 352.0 L340.62 346.0 L310.62 358.0 L280.62 346.0 L250.62 352.0 Z"/>
   <path class="clamp" d="M389.38 300.0 L509.38 300.0 L509.38 352.0 L479.38 346.0 L449.38 358.0 L419.38 346.0 L389.38 352.0 Z"/>
   <text class="label-on-clamp" x="260.62" y="322">soft jaw (cut short)</text>

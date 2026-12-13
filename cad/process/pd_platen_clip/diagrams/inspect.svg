@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 305" font-family="sans-serif" font-size="14">
   <rect class="paper" x="0" y="0" width="800" height="305"/>
-  <text class="title" x="20" y="24">Setup 3: the first clip, flat, what the calipers and pins read (to scale)</text>
+  <text class="title" x="20" y="24">{{setup.bench-free-parts-deburr}}: the first clip, flat, what the calipers and pins read (to scale)</text>
   <path class="part-kept" d="M81.7,138.7 L81.7,173.3 A20.3,20.3 0 0 0 102.0,193.6 L729.9,193.6 A20.3,20.3 0 0 0 750.2,173.3 L750.2,138.7 A6.1,6.1 0 0 0 744.1,132.6 L461.7,132.6 A8.1,8.1 0 0 1 453.6,124.5 A8.1,8.1 0 0 1 461.7,116.4 L738.7,116.4 A13.2,13.2 0 0 0 752.0,103.2 A13.2,13.2 0 0 0 738.7,90.0 L93.2,90.0 A13.2,13.2 0 0 0 80.0,103.2 A13.2,13.2 0 0 0 93.2,116.4 L370.3,116.4 A8.1,8.1 0 0 1 378.4,124.5 A8.1,8.1 0 0 1 370.3,132.6 L87.8,132.6 A6.1,6.1 0 0 0 81.7,138.7 Z"/>
   <circle class="holes" cx="139.2" cy="164.1" r="12.0"/>
   <circle class="holes" cx="692.7" cy="164.1" r="12.0"/>

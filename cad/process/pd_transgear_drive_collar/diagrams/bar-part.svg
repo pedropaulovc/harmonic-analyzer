@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 200 px/in along and across the axis, from above, cut through the axis (the cross-slide at the bottom): the Ø.875 bar (bar_dia_in) in the 3-jaw, the jaw fronts 1.13 behind Z0 (x 294); Z0 the pilot's front face at x 520; the pilot Ø.398 (cad.pilot) back .14 to the seat face, the outside Ø.689 (cad.outer) back to Z-.45 (outer_run_in), the stub Ø.875 behind it; the reamed bore Ø.251 (cad.bore) to Z-.42, the drill's hole beyond. The P1 blade to scale across (cutoff-blade-p1, 1/16 = 12.5 px), its tailstock-side face at Z-.95 (slug_in, x 330.0); hatched, the slot it cuts; its length runs on past the break line. The 3-jaw is schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 90: the P1 blade parts the slug off at Z-{{process.slug_in:.3dot}} (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bar-ream-bore-turn}}, {{op.part-off-slug}}: the P1 blade parts the slug off at Z-{{process.slug_in:.3dot}} (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="198" y="58.62" width="56" height="302.75"/>
   <path class="part-rest" d="M30 122.5L317.50 122.5L317.50 297.5L30 297.5L27 291.85L30 286.21L27 280.56L30 274.92L27 269.27L30 263.63L27 257.98L30 252.34L27 246.69L30 241.05L27 235.4L30 229.76L27 224.11L30 218.47L27 212.82L30 207.18L27 201.53L30 195.89L27 190.24L30 184.6L27 178.95L30 173.31L27 167.66L30 162.02L27 156.37L30 150.73L27 145.08L30 139.44L27 133.79L30 128.15Z"/>
   <rect class="part-removed" x="317.50" y="122.5" width="12.5" height="175"/>

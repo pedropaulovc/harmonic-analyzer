@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 300 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.500 bar (stock_dia_in), the jaw fronts 0.394 behind Z0 (cad.jaw_z_mm), the part-off face at Z-0.219 (cad.part_off_in) with the 1/16 blade's kerf behind it: the bar from Z0 back to the kerf's far face is the bushing's stock. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool is schematic (its holder's size is not on record), its point on Z0 part way in, facing toward the axis. Hatched: the face it takes off. The outside, the bore and the part-off come later in the setup, each in its own picture, and are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the bar end to Z0, the thrust face (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bar-face-turn-drill}}, {{op.face-thrust-face}}: the AR tool faces the bar end to Z0, the thrust face (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="225.8" y="84" width="56" height="242"/>
   <path class="part-rest" d="M30 130L355.55 130L355.55 280L30 280L27 272.86L30 265.71L27 258.57L30 251.43L27 244.29L30 237.14L27 230L30 222.86L27 215.71L30 208.57L27 201.43L30 194.29L27 187.14L30 180L27 172.86L30 165.71L27 158.57L30 151.43L27 144.29L30 137.14Z"/>
   <rect class="part-kept" x="355.55" y="130" width="84.45" height="150"/>

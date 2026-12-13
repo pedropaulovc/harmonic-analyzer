@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- 4 px/mm. Across the jaws seen from the RIGHT end: +Y (the fixed jaw) right, +X out of the page; X0, the blank's left side, away from you. The 1-1/2 in parallels of the 6 in set (pad_riser_height_mm 38.1) 1/8 in thick, one against each jaw; the jaw tops pad_grip_mm 6.845 above them. The 1/2 x 3/4 in 6061 blank, drawn 1.80 in long (pad_blank_length 1.75-1.85), lying across the jaws on its 3/4 face, 12.7 mm thick, gripped on its sawn ends; its middle faced PAD_RIM_MM 2.0 short of each jaw, drawn at T 4.559 (strap_gap_mm less .001; T is measured on the job). The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-07-pad's first level Z 7.511, on its first pass Y -8.350 (the slot by the fixed jaw), running +X toward you; drawn short to a break. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 7 (dt-arbor-pedestal-07-pad), 4 px/mm: face the pad blank's middle down to T, the measured gap less .001</text>
+  <text class="title" x="20" y="22">{{setup.strap-pad-measure-gap}} (dt-arbor-pedestal-07-pad), 4 px/mm: face the pad blank's middle down to T, the measured gap less .001</text>
   <rect class="fixture-vise" x="83.57" y="360" width="332.86" height="14"/>
   <rect class="clamp" x="103.57" y="180.22" width="55" height="179.78"/>
   <rect class="clamp" x="341.43" y="180.22" width="55" height="179.78"/>

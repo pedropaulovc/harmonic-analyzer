@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 1500 px/in, end-on: the six leaves (Ø.1692) with spaces 1 and 4 cut (the bit's form), a Ø.047 pin in each, centres .0783 from the axis; the micrometer's faces on the pins, W across them. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Op 150: W over two Ø.047 pins in spaces 1 and 4 (to scale, 1500 px/in)</text>
+  <text class="title" x="20" y="22">{{op.cut-spaces-1-4}}: W over two Ø.047 pins in spaces 1 and 4 (to scale, 1500 px/in)</text>
   <circle class="part-kept" cx="380.00" cy="235.00" r="126.90"/>
   <path class="part-removed" d="M380.00 170.05L371.45 170.62L369.95 170.98L367.70 170.31L366.05 169.42L363.80 167.77L361.85 165.02L360.50 162.42L359.00 158.32L358.40 152.27L358.55 148.21L358.70 147.09L356.90 144.14L349.70 136.19L341.00 129.80L334.25 126.18L322.40 121.59L437.60 121.59L425.75 126.18L419.00 129.80L410.30 136.19L403.10 144.14L401.30 147.09L401.45 148.21L401.60 152.27L401.00 158.32L399.50 162.42L398.15 165.02L396.20 167.77L393.95 169.42L392.30 170.31L390.05 170.98L388.55 170.62L380.00 170.05Z"/>
   <circle class="part-rest" cx="380.00" cy="117.59" r="35.25"/>

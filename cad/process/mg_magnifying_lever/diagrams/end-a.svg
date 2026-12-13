@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 7: end A {{process.end_stickout_in:.2dot}} out, faced to length with the AR tool (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="20">{{setup.end-a-face-length}}: end A {{process.end_stickout_in:.2dot}} out, faced to length with the AR tool (to scale, 300 px/in)</text>
   <!-- To scale, 300 px/in: the Ø.250 rod, end A {{process.end_stickout_in:.2dot}} out of the collet's nose,
        about .085 faced off the sawn end; the SR.125 tip (the ball turner's
        own picture) shown as the rest of this setup's removal. -->

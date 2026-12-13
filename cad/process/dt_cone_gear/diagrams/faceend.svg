@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 200 px/in, from above (the end right, -Z toward the chuck, left): T018's 2.5 in C675 piece, Ø.625, 1.05 out of the 3-jaw (jaws schematic); the AR tool facing the sawn end toward the axis, the skim shaded; Z0 the faced end. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 6, Op 210: face the sawn end, Z0 (T018's piece; to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-t012-t018-end}}, {{op.face-free-face}}: face the sawn end, Z0 (T018's piece; to scale, 200 px/in)</text>
   <rect class="part-kept" x="20.00" y="157.50" width="570.00" height="125.00"/>
   <rect class="clamp" x="330.00" y="112.50" width="50.00" height="45.00"/>
   <rect class="clamp" x="330.00" y="282.50" width="50.00" height="45.00"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
   <!-- Front view, 2.4 px/mm, as Setup 10's picture, indexed so a pad's axis is vertical at X0: the plug's end faced down to Z+.827 (hatched). -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 12 (dt-cone-pivot-post-05-pad-face): 12° on, the first pad faced (2.4 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.dividing-head-hold-2-2}} (dt-cone-pivot-post-05-pad-face): 12° on, the first pad faced (2.4 px/mm)</text>
   <line class="centre-line" x1="130.56" y1="230.0" x2="573.94" y2="230.0"/>
   <rect class="fixture-vise" x="112.08" y="122.0" width="76.8" height="216.0"/>
   <path class="clamp" d="M188.88 220.4L208.08 230.0L188.88 239.6Z"/>

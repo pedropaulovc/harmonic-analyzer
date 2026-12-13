@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" font-family="sans-serif" font-size="13">
   <!-- Hand picture: to scale at 100 px/in. Top: from above (+X right, +Y up), the shaft between the PM 6 in vise's jaws (their full 6.25 in length, schematic depth), land 1 gripped along them, the collar just outside their left side, X0 the collar's tip-side face, Y0 the axis; the 1/16 end mill (Ø.0625) on the keyseat, travelling -X from past land 1's end. Bottom: from the front (looking +Y), the shaft on the 1 in parallel on edge (6 in long, centred along the jaws, its left end 1/8 in inside them, 3/16 clear of the collar), the fixed jaw's top behind (dashed), .39 over land 1's top (Z0). -->
   <rect class="paper" x="0" y="0" width="760" height="500"/>
-  <text class="title" x="20" y="22">Setup 6, dt-cone-gear-shaft-01-keyseat T1: each level from past land 1's end toward the collar (to scale)</text>
+  <text class="title" x="20" y="22">{{setup.cnc-mill-keyseat}}, dt-cone-gear-shaft-01-keyseat T1: each level from past land 1's end toward the collar (to scale)</text>
   <rect class="clamp" x="60" y="97.25" width="624.7" height="34"/>
   <rect class="clamp" x="60" y="168.75" width="624.7" height="34"/>
   <text class="label-on-clamp" x="66" y="117.25">fixed jaw (+Y)</text>

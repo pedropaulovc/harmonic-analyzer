@@ -164,6 +164,7 @@ name = "MT3 dead centre"
 ref = "dead-centre-mt3"
 
 [[setups]]
+id = "saw-blanks"
 machine_kind = "other"
 title = "Saw the blanks"
 machine = "Evolution 14 in metal-cutting saw"
@@ -175,25 +176,28 @@ beam = "other"
 diagram = { file = "diagrams/saw.svg", alt = "The 5/32 drill rod on the saw: a blank sawn a little over the faced length." }
 
 [[setups.operations]]
+id = "saw-blanks"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.blank_length_in:.2dot}} in from the rod end and saw on the waste side of the line; let the blank drop clear onto the saw base. Saw the second blank, a {{process.trial_offcut_in:.2dot}} in trial offcut, and a {{process.bush_length_in:.2dot}} in piece off the Ø{{process.bush_dia_in:.2dot}} brass bar (the split bush's blank for Setup 2) the same way."
+instruction = "Scribe {{process.blank_length_in:.2dot}} in from the rod end and saw on the waste side of the line; let the blank drop clear onto the saw base. Saw the second blank, a {{process.trial_offcut_in:.2dot}} in trial offcut, and a {{process.bush_length_in:.2dot}} in piece off the Ø{{process.bush_dia_in:.2dot}} brass bar (the split bush's blank for {{setup.split-bush-face-drill}}) the same way."
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "split-bush-face-drill"
 machine_kind = "lathe"
 title = "Split bush: face, drill, slit"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The {{process.bush_length_in:.2dot}} in brass piece (Op 10) in the 3-jaw on {{process.bush_grip_in:.2dot}} in, the rest out of the jaw fronts. The Ø.156 rod is under the 3-jaw's least grip (Ø.175): this bush holds the blanks and the offcut in Setups 3 to 5."
+holding = "The {{process.bush_length_in:.2dot}} in brass piece ({{op.saw-blanks}}) in the 3-jaw on {{process.bush_grip_in:.2dot}} in, the rest out of the jaw fronts. The Ø.156 rod is under the 3-jaw's least grip (Ø.175): this bush holds the blanks and the offcut in Setups {{setup.end-a-face:d}} to {{setup.end-b-face-length:d}}."
 datum = "None read: the hole is drilled from the tailstock, on the spindle's axis, right through the piece."
 diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, a nick on its rim at jaw 1; the AR tool facing its end. The hole is drilled later, in its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.bush_stickout_mm}}", minimum_diameter_mm = "{{process.bush_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-bush"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -206,6 +210,7 @@ fluid = "copper_alloys.turn"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
+id = "spot-bush"
 fluid = "copper_alloys.drill"
 cut_kind = "other"
 speed_kind = "spindle"
@@ -218,6 +223,7 @@ feed = "tailstock quill by hand"
 cut_diameter_mm = 3.0
 
 [[setups.operations]]
+id = "drill-bush"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-21"
@@ -233,17 +239,19 @@ hole_depth_mm = "{{process.bush_length_mm}}"
 peck = { step_mm = 3.81, retract = "full" }
 
 [[setups.operations]]
+id = "slit-bush"
 cut_kind = "other"
 speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-diagram = { file = "diagrams/slit.svg", alt = "Op 50, end view, to scale: the bush in the bench vise, its nick down; the junior hacksaw saws the slit down from the top into the hole, opposite the nick." }
+diagram = { file = "diagrams/slit.svg", alt = "{{op.slit-bush}}, end view, to scale: the bush in the bench vise, its nick down; the junior hacksaw saws the slit down from the top into the hole, opposite the nick." }
 instruction = "Take the piece out. In the bench vise, saw one slit along its whole length with the junior hacksaw, through one wall into the hole, directly opposite the nick (midway between the other two jaws when the nick is at jaw 1). Break the slit's edges and the hole's two mouths with the smooth file, push the #21 drill through by hand to clear the burr, and wipe the hole clean."
 inspection = "A trial offcut slides through the bush by hand with no burr dragging on it."
 gauge_checks = "other"
 
 [[setups]]
+id = "end-a-face"
 machine_kind = "lathe"
 title = "End A: face"
 machine = "PM-1127VF-LB lathe"
@@ -251,11 +259,12 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "A blank in the split bush, {{process.end_stickout_in:.2dot}} in out of the bush's front face; the bush in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, the jaws closed until the blank cannot be turned by hand. The jaws never touch the blank."
 zero = { offset = "Carriage DRO", z = "end A" }
-datum = "Z0 faced in Op 60."
+datum = "Z0 faced in {{op.face-end-a}}."
 diagram = { file = "diagrams/end-a.svg", alt = "To scale: a blank in the split bush, the bush in the 3-jaw with its nick at jaw 1, end A .40 out: the AR tool faces it square." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-end-a"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -267,6 +276,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups]]
+id = "trial-offcut-set-ball"
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
 uses = ["dead-centre", "radius"]
@@ -275,11 +285,12 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The trial offcut in the split bush, {{process.end_stickout_in:.2dot}} in out of the bush's front face; the bush in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, the jaws closed until the offcut cannot be turned by hand."
 zero = { offset = "Carriage DRO", z = "the offcut's end" }
-datum = "Z0 faced in Op 70, touched with the ball turner's tip in Op 80."
+datum = "Z0 faced in {{op.face-offcut}}, touched with the ball turner's tip in {{op.set-ball-turner}}."
 diagram = { file = "diagrams/trial.svg", alt = "To scale: the trial offcut in the split bush, the bush in the 3-jaw with its nick at jaw 1, the end .40 out: the AR tool faces it square." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-offcut"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -291,10 +302,12 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "set-ball-turner"
 cut_kind = "other"
 instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, inner frame parallel to axis, bit height to tailstock dead centre, then tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}}: depth rod from 1-2-3 block across inner frame edges = {{process.ball_turner_rule_in:.4dot}} (R + 3/16 pivot offset); tighten set screw. Touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand to verify clearance (touching: reset stickout to {{process.end_stickout_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
+id = "crown-offcut"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ball"
@@ -306,24 +319,27 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 diagram = { file = "diagrams/trial-crown.svg", alt = "To scale: the trial offcut in the split bush, its end faced; the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
 
 [[setups.operations]]
+id = "check-trial-crown"
 cut_kind = "other"
 instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} leaf (concave) square across the crown through the axis, at two places 90° apart, against a light. Once passed, leave the bit's set screw alone until both pins are crowned."
-inspection = "Trial crown R{{cad.dome_far_form_radius_in:.3dot}} (inside R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}): no light under {{cad.dome_far_form_radius_in:fraction}} leaf; no pip, flat or ring. Light at ends (too round): depth rod .005 longer; middle (too flat): .005 shorter; face off (Op 70), reset stickout {{process.end_stickout_in:.2dot}}, re-touch & swing-check (bit untouched), repeat Ops 90–100 (under .30 left in bush: new offcut)."
+inspection = "Trial crown R{{cad.dome_far_form_radius_in:.3dot}} (inside R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}): no light under {{cad.dome_far_form_radius_in:fraction}} leaf; no pip, flat or ring. Light at ends (too round): depth rod .005 longer; middle (too flat): .005 shorter; face off ({{op.face-offcut}}), reset stickout {{process.end_stickout_in:.2dot}}, re-touch & swing-check (bit untouched), repeat Ops {{op.crown-offcut:d}}–{{op.check-trial-crown:d}} (under .30 left in bush: new offcut)."
 gauge_checks = [{ gauge = "radius-gauges", go_mm = "{{cad.dome_far_form_radius_mm}}" }]
 
 [[setups]]
+id = "end-b-face-length"
 machine_kind = "lathe"
 title = "End B: face to length, form the crown"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round in the split bush: end B {{process.end_stickout_in:.2dot}} in out of the bush's front face, end A toward the chuck; the bush in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, the jaws closed until the blank cannot be turned by hand."
-zero = { offset = "DRO", z = "for the crown, where the ball turner's tip touches end B's faced end (Op 120)" }
-datum = "End B's length is read by the calipers across both faces (Op 110)."
+zero = { offset = "DRO", z = "for the crown, where the ball turner's tip touches end B's faced end ({{op.zero-ball-turner}})" }
+datum = "End B's length is read by the calipers across both faces ({{op.face-end-b}})."
 diagram = { file = "diagrams/end-b.svg", alt = "To scale: the blank turned round in the split bush, end B .40 out: the AR tool faces it to length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-end-b"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -337,10 +353,12 @@ inspection = "Faced length {{cad.faced_length_min_in:.3dot}}–{{cad.faced_lengt
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.faced_length_band_mm}}" }]
 
 [[setups.operations]]
+id = "zero-ball-turner"
 cut_kind = "other"
-instruction = "Ball turner in its holder (bit untouched from Op 80), inner frame parallel to the axis: touch the tip on end B's faced end, lock the carriage (stays locked until done) and zero DRO Z. Spindle stopped: back the cross slide out, swing the frame through the sweep and turn the chuck one full turn by hand so the bush and jaws clear the outer arms (if they touch, reset stickout to {{process.end_stickout_in:.2dot}} and re-touch)."
+instruction = "Ball turner in its holder (bit untouched from {{op.set-ball-turner}}), inner frame parallel to the axis: touch the tip on end B's faced end, lock the carriage (stays locked until done) and zero DRO Z. Spindle stopped: back the cross slide out, swing the frame through the sweep and turn the chuck one full turn by hand so the bush and jaws clear the outer arms (if they touch, reset stickout to {{process.end_stickout_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
+id = "form-crown"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ball"
@@ -350,20 +368,23 @@ instruction = "Spindle on. Cross slide in until the bit just touches end B's cor
 settings = "lathe-ball-turner-o1"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 diagram = { file = "diagrams/end-b-crown.svg", alt = "To scale: end B faced to length in the split bush; the ball turner's pivot on the axis one radius behind it, its bit swept from the apex toward you to form the crown." }
-inspection = "No pip, flat or ring at the apex (flat: one more sweep .001 in and re-check; ring or point: scrap). Op 140 reads the crown's height."
+inspection = "No pip, flat or ring at the apex (flat: one more sweep .001 in and re-check; ring or point: scrap). {{op.check-crown-height}} reads the crown's height."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "check-crown-height"
 cut_kind = "other"
-instruction = "Stand the pin on end A on the surface plate against the 1-2-3 block's face. Height gauge: read the apex. The crown meets the O.D. at a sharp edge (about 40° to it, its break comes in Setup 6): bring the scriber's tip level with that edge, sighted under the loupe against a light, and read the root. Crown height = apex − root."
+instruction = "Stand the pin on end A on the surface plate against the 1-2-3 block's face. Height gauge: read the apex. The crown meets the O.D. at a sharp edge (about 40° to it, its break comes in {{setup.bench-break-edge-check}}): bring the scriber's tip level with that edge, sighted under the loupe against a light, and read the root. Crown height = apex − root."
 inspection = "Root length {{cad.dome_far_root_station_min_in:.2dot}}–{{cad.dome_far_root_station_max_in:.2dot}} from end A; crown {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} high (R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}})."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_root_station_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
 
 [[setups.operations]]
+id = "repeat-second-blank"
 cut_kind = "other"
-instruction = "Repeat Ops 110–140 on the second blank."
+instruction = "Repeat Ops {{op.face-end-b:d}}–{{op.check-crown-height:d}} on the second blank."
 
 [[setups]]
+id = "bench-break-edge-check"
 machine_kind = "other"
 title = "Bench: break the edge, check, oil"
 uses = ["soft-jaws"]
@@ -373,9 +394,10 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/bench.svg", alt = "Op 160, from above, to scale: the split bush in the bench vise's soft jaws, the pin in it, end A just clear of the bush's face; the smooth file at end A's edge at 45°, its stroke arrowed." }
+diagram = { file = "diagrams/bench.svg", alt = "{{op.chamfer-edges}}, from above, to scale: the split bush in the bench vise's soft jaws, the pin in it, end A just clear of the bush's face; the smooth file at end A's edge at 45°, its stroke arrowed." }
 
 [[setups.operations]]
+id = "chamfer-edges"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -385,4 +407,5 @@ inspection = "Chamfer {{cad.chamfer_end_a_leg_min_in:.3dot}}–{{cad.chamfer_end
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.chamfer_end_a_leg_band_mm}}" }]
 
 [[setups.operations]]
+id = "oil-and-bag"
 instruction = "Wipe both pins with a light film of {{fluid.finish}} and bag them with their number."

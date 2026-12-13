@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Section through a spring hole, side A up: the plate, side B's stock still solid under it, the hole drilled on into it; the tap in the T-handle wrench with its tape flag at the plate's top, the tap guide in the 1/2 in collet, its spring point in the wrench's centre hole; spindle off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="14" y="20">Setup 10, Op 320: a #6-32 tap by hand under the tap guide, A up (to scale across, 6 px/mm; tap and guide lengths schematic)</text>
+  <text class="title" x="14" y="20">{{setup.side-a-again-slot}}, {{op.tap-spring-holes}}: a #6-32 tap by hand under the tap guide, A up (to scale across, 6 px/mm; tap and guide lengths schematic)</text>
   <path class="part-kept" d="M200.0 292.0L440.0 292.0L440.0 250.0L200.0 250.0Z"/>
   <path class="part-rest" d="M200.0 364.0L440.0 364.0L440.0 292.0L200.0 292.0Z"/>
   <path class="part-threads" d="M369.49 317.06L390.51 317.06L390.51 250.0L369.49 250.0Z"/>
@@ -29,6 +29,6 @@
   <text class="label" x="120" y="254" text-anchor="end">plate</text>
   <circle class="leader-dot" cx="260.0" cy="328.0" r="2.2"/>
   <line class="leader" x1="260.0" y1="328.0" x2="259.2" y2="380"/>
-  <text class="label-halo" x="253.2" y="384" text-anchor="end">side B's stock (cut in Setup 11)</text>
-  <text class="label" x="253.2" y="384" text-anchor="end">side B's stock (cut in Setup 11)</text>
+  <text class="label-halo" x="253.2" y="384" text-anchor="end">side B's stock (cut in {{setup.side-b-rough-finish}})</text>
+  <text class="label" x="253.2" y="384" text-anchor="end">side B's stock (cut in {{setup.side-b-rough-finish}})</text>
 </svg>

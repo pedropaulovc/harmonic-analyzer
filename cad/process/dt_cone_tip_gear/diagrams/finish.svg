@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 400 px/in, side view: the finished gear: spigot Ø.0607 x .76, six leaves Ø.1692 x .2934, pivot Ø.0607 x .25; where the calipers read each length (the face to the stem's end). -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
-  <text class="title" x="20" y="22">Setup 5: the finished gear and its lengths (to scale, 400 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bench-saw-core-tail}}: the finished gear and its lengths (to scale, 400 px/in)</text>
   <rect class="part-kept" x="100.00" y="157.86" width="100.00" height="24.28"/>
   <rect class="part-kept" x="200.00" y="136.16" width="117.36" height="67.68"/>
   <rect class="part-kept" x="317.36" y="157.86" width="304.00" height="24.28"/>

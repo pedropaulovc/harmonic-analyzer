@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 384" width="560" height="384" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale, as mill.svg (its jaws, parallels and seat unlabelled here; mill.svg labels them): the section at X0 seen from +X, 100 px/in; the .3740 reamer (shop reamer-3740) in the stub hole, its end .100 (ream_past_mm) past the back face, in the gap between the parallels; its 45° lead chamfer drawn schematic (.03). -->
   <rect class="paper" x="0" y="0" width="560" height="384"/>
-  <text class="title" x="20" y="22">Setup 4, T3: the .3740 reamer through the stub hole (section at X0, 100 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.drill-ream-stub-hole}}, T3: the .3740 reamer through the stub hole (section at X0, 100 px/in)</text>
   <rect class="clamp" x="77.5" y="173.05" width="60" height="176.95"/>
   <rect class="clamp" x="462.5" y="173.05" width="60" height="176.95"/>
   <rect class="fixture-support" x="137.5" y="250" width="12.5" height="100"/>

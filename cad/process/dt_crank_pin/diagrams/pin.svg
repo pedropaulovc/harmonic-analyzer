@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the pin from the side, to scale at 12 px/mm: the big end Ø5.5626 (cad.taper_dia_ref, .219), 1-3/4 long (cad.taper_length_ref), the 1:48 taper on the diameter to the small end Ø4.637 (cad.taper_small_dia_ref); the big end's ASME crown drawn as a spherical cap about .03 high (the plan's station note: radius .215). -->
   <rect class="paper" x="0" y="0" width="760" height="250"/>
-  <text class="title" x="20" y="22">Setup 1: the bought No. 3 x 1-3/4 taper pin, as supplied (to scale, 12 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.bench-receive-pin}}: the bought No. 3 x 1-3/4 taper pin, as supplied (to scale, 12 px/mm)</text>
   <path class="part-kept" d="M100 86.62L633.4 92.18L633.4 147.82L100 153.38Z"/>
   <path class="part-kept" d="M100.00 86.62A65.48 65.48 0 0 0 100.00 153.38Z"/>
   <line class="centre-line" x1="60" y1="120" x2="680" y2="120"/>

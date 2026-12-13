@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Setup 6: a graduation in section, three stages: filled and wiped, cured, face rubbed bright on 600-grit paper. Schematic, 200 px/mm; styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <text class="title" x="12" y="20">Setup 6: black-fill, then polish (a groove in section, much enlarged)</text>
+  <text class="title" x="12" y="20">{{setup.black-fill-polish}}: black-fill, then polish (a groove in section, much enlarged)</text>
   <!-- 1: filled and wiped: enamel in the V and a thin film on the face. -->
   <rect class="section" x="30" y="80" width="200" height="130"/>
   <path class="coating" d="M79 80 L181 80 L142 208 L118 208 Z"/>

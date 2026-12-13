@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale. Plan at 20 px/in: the table and T-slots as in the first run; the plate turned end for end about the vertical, its milled edge (11.435 in front of the new back edge) in front over the table's front edge, the milled halves of its ends in front; the new back edge 6.95 behind the table's front edge; the same five blocks; the step clamps from the middle T-slot, toes on the back half; the 3D probe's ball touching the left end's milled half 6.25 in front of the back edge; dashed, this run's rip and the back halves of the ends. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 2, second run: the plate turned end for end (plan, to scale, 20 px/in)</text>
+  <text class="title" x="16" y="18">{{setup.plate-rip-edges-mill}}, second run: the plate turned end for end (plan, to scale, 20 px/in)</text>
   <rect class="fixture-table" x="10.0" y="195.0" width="580.0" height="165.0"/>
   <line class="centre-line" x1="10.0" y1="327.5" x2="590.0" y2="327.5"/>
   <text class="label" x="14.0" y="322.5">front</text>

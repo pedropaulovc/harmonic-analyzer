@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 230" width="780" height="230" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 1.4 px/mm (35.56 px/in) from the bar's 1 in width and the blank drawn at its longest, blank_length_max_mm 455.168. The saw's kerf is not on record (the plan gives no kerf_in): drawn schematic, 3 px, the blade in it cut short to break lines. The saw's vise jaws' size is not on record: schematic. The rest of the bar is drawn short, to a break line. -->
   <rect class="paper" x="0" y="0" width="780" height="230"/>
-  <text class="title" x="20" y="24">Setup 1: one blank off the 3/8 x 1 in bar, from above (to scale, 1.4 px/mm)</text>
+  <text class="title" x="20" y="24">{{setup.gate-bar-saw-blank}}: one blank off the 3/8 x 1 in bar, from above (to scale, 1.4 px/mm)</text>
   <path class="part-rest" d="M680.24 100L760 100L763 104.44L760 108.89L763 113.34L760 117.78L763 122.22L760 126.67L763 131.12L760 135.56L680.24 135.56Z"/>
   <rect class="part-kept" x="40" y="100" width="637.24" height="35.56"/>
   <rect class="part-waste" x="677.24" y="100" width="3" height="35.56"/>

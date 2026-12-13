@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 70 px/in: the piece between the 3-jaw (schematic) on its stub and the MT3 dead centre (schematic) in end A's seat; the P1 blade (1/16 wide, to scale, drawn short of its holder) from the cross-slide side at its last plunge, its tailstock-side face at Z-6.20, at the neck's Ø.58; the ramp between the drum's end (6.08) and 6.25 shown removed. -->
   <rect class="paper" x="0" y="0" width="760" height="320"/>
-  <text class="title" x="20" y="22">Setup 2, Op 50: the P1 blade squares the drum's end, its last plunge (to scale, 70 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-piece-turned-round}}, {{op.groove-drum}}: the P1 blade squares the drum's end, its last plunge (to scale, 70 px/in)</text>
   <line class="centre-line" x1="20" y1="160" x2="750" y2="160"/>
   <rect class="fixture-vise" x="25.9" y="70" width="34" height="180"/>
   <rect class="clamp" x="59.9" y="103.75" width="44" height="30"/>

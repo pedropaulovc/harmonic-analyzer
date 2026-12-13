@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 80 px/in: the finished body seen from the front face (left), +Y up, X0 Y0 the register's axis: the register Ø3.25 (cad.register_dia_mm), the stub hole Ø.3740 at Y-.3402 (cad.stub_hole_offset_mm) and the clock-pin hole Ø.0615 at X-.0708 Y.9254 (cad.clock_pin_hole_station_x_mm, _y_mm); right, the edge view, front face at the right, both holes dashed. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 5: the finished body, from the front face and from the edge (to scale, 80 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bench-break-edges}}: the finished body, from the front face and from the edge (to scale, 80 px/in)</text>
   <circle class="part-kept" cx="230" cy="200" r="130"/>
   <circle class="holes" cx="230" cy="227.22" r="14.96"/>
   <circle class="holes" cx="224.34" cy="125.97" r="2.46"/>

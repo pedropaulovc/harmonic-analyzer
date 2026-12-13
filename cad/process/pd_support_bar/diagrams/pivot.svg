@@ -29,7 +29,7 @@
   <text class="label" x="480" y="122">mouth Ø{{process.csk_dia_mm:in.3dot}}, under Ø{{cad.pivot_tap_csk_dia_max_in:.3dot}} MAX</text>
   <line class="leader" x1="478" y1="102" x2="314.7" y2="229.5"/>
   <circle class="leader-dot" cx="314.7" cy="229.5" r="2"/>
-  <text class="label" x="480" y="370">the #29 hole (Setup 3)</text>
+  <text class="label" x="480" y="370">the #29 hole ({{setup.end-a-clamp-holes}})</text>
   <line class="leader" x1="478" y1="366" x2="306.91" y2="327.6"/>
   <circle class="leader-dot" cx="306.91" cy="327.6" r="2"/>
   <text class="label" x="480" y="400">three 1.5 in risers; the 1/8 vise rod on</text>
@@ -54,7 +54,7 @@
   <text class="datum-label" x="49" y="639.83">X0 the milled END A</text>
   <text class="label" x="300" y="657.83">P: the pivot hole, X {{cad.pivot_tap_station_in:.3dot}} (the chamfer mill here);</text>
   <text class="label" x="300" y="673.83">END A {{process.pickup_out_mm:in.2f}} in out past the jaws' left side;</text>
-  <text class="label" x="300" y="689.83">the clamp holes and slots (Setups 3, 4) drawn through</text>
+  <text class="label" x="300" y="689.83">the clamp holes and slots (Setups {{setup.end-a-clamp-holes:d}}, {{setup.two-clamp-slots:d}}) drawn through</text>
   <line class="leader" x1="298" y1="653.83" x2="301.09" y2="585.75"/>
   <circle class="leader-dot" cx="301.09" cy="585.75" r="2"/>
 </svg>

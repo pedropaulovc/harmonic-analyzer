@@ -13,7 +13,7 @@
        drawn as a 12 % arc, drawn short to a break line (about 1.92 in out of
        the collet; the collet is not drawn). -->
   <rect class="paper" x="0" y="0" width="760" height="530"/>
-  <text class="title" x="20" y="20">Setup 1: a saddle's slot by MDI, 1/2 in HSS end mill (plan 1 in = 80 px; section 1 in = 200 px)</text>
+  <text class="title" x="20" y="20">{{setup.bond-saddles-once-six}}: a saddle's slot by MDI, 1/2 in HSS end mill (plan 1 in = 80 px; section 1 in = 200 px)</text>
   <text class="label" x="20" y="40">Plan: the blank centred on the jaws; the slot, 1-1/2 in wide, hatched</text>
   <!-- Vise jaws. -->
   <rect class="fixture-vise" x="130" y="52" width="500" height="38"/>

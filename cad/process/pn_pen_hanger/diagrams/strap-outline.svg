@@ -5,7 +5,7 @@
        .760 top end, over the spoil plate), at its last level, .010 into the spoil
        plate (outline_through_mm); drawn .55 in out (its least stick-out). -->
   <rect class="paper" x="0" y="0" width="760" height="660"/>
-  <text class="title" x="20" y="24">Setup 2, M6 T4: the 1/8 in end mill on the strap's outline, to scale (3.6 px/mm)</text>
+  <text class="title" x="20" y="24">{{setup.strap-2x-29-screw}}, M6 T4: the 1/8 in end mill on the strap's outline, to scale (3.6 px/mm)</text>
   <rect class="clamp" x="74.4" y="47.6" width="571.2" height="32.4"/>
   <rect class="clamp" x="74.4" y="217.2" width="571.2" height="32.4"/>
   <rect class="part-rest" x="40.0" y="80.0" width="640.1" height="137.2"/>
@@ -69,6 +69,6 @@
   <text class="label-on-clamp" x="412.16" y="417.2" text-anchor="middle">fixed</text>
   <text class="label-on-clamp" x="225" y="417.2" text-anchor="middle">moving</text>
   <text class="label" x="20" y="604">X0 the blank's left end; strap top end {{process.strap_start_mm:in.3dot}} in (.760 wide), foot to the right (.480 wide). Tabs: the small</text>
-  <text class="label" x="20" y="620">frame-shaded bridges on both long edges (seven each), sawn off in Setup 4.</text>
+  <text class="label" x="20" y="620">frame-shaded bridges on both long edges (seven each), sawn off in {{setup.break-out-deburr-inspect}}.</text>
   <text class="label" x="20" y="636">Spoil plate under the whole outline: left end {{process.spoil_plate_start_min_mm:in.2dot}}–{{process.spoil_plate_start_max_mm:in.2dot}} inside the blank's, right end past it.</text>
 </svg>

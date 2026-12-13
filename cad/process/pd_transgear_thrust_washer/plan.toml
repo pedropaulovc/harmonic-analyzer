@@ -34,7 +34,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Faces", "Both faces run: the nose face on MHA-PD-10 is faced in Op 20; the nut face, parted, is filed flat and finished on the bench."],
+  ["Faces", "Both faces run: the nose face on MHA-PD-10 is faced in {{op.face-nose}}; the nut face, parted, is filed flat and finished on the bench."],
 ]
 
 [cad]
@@ -122,6 +122,7 @@ short = "hand countersink"
 ref = "deburring-set"
 
 [[setups]]
+id = "saw-blank"
 machine_kind = "other"
 title = "Saw the blank"
 uses = ["saw"]
@@ -133,26 +134,29 @@ beam = "other"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/2 in bar lying in the saw's vise, square to the blade, clamped close to the cut; the 3 in blank beyond the blade." }
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Lay the bar in the saw's vise square to the blade, its end {{process.bar_length_in:g}} in past the blade, and clamp it close to the cut. Saw the blank off; file the burr off the end that goes into the chuck (Op 20 faces the other)."
+instruction = "Lay the bar in the saw's vise square to the blade, its end {{process.bar_length_in:g}} in past the blade, and clamp it close to the cut. Saw the blank off; file the burr off the end that goes into the chuck ({{op.face-nose}} faces the other)."
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "bar-face-turn-drill"
 machine_kind = "lathe"
 title = "Bar: face, turn, drill #30 through, part off long"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The {{process.bar_length_in:g}} in blank in the 3-jaw, {{process.chuck_grip_in:.2dot}} in in the jaws, the rest inside the chuck (nothing past the spindle's rear end); {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-zero = { offset = "Carriage DRO", z = "the bar end faced in Op 20: the washer's nose face, against MHA-PD-10" }
+zero = { offset = "Carriage DRO", z = "the bar end faced in {{op.face-nose}}: the washer's nose face, against MHA-PD-10" }
 diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in steel bar in the 3-jaw: the AR facing the end to Z0, the nose face. The drill and the part-off each have their own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
 [[setups.operations]]
+id = "face-nose"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -166,6 +170,7 @@ inspection = "Nose face: Look: a bright, even face with no tears or chatter ring
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "turn-od"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Outside", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.run_end_z_mm}}", kept_start_z_mm = "{{cad.outer_datum_out_near_z_mm}}", kept_end_z_mm = "{{cad.kept_end_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.outer_turn_min_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}" },
@@ -178,10 +183,11 @@ instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers. Over: another light pass. Under: scrap; part off, pull bar out, restart Setup 2."
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers. Over: another light pass. Under: scrap; part off, pull bar out, restart {{setup.bar-face-turn-drill}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "spot-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -192,6 +198,7 @@ settings = "lathe-centre-1018"
 cut_diameter_mm = 2.0
 
 [[setups.operations]]
+id = "drill-bore"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-30"
@@ -205,6 +212,7 @@ peck = "none"
 diagram = { file = "diagrams/bar-drill.svg", alt = "The #30 drill from the tailstock, its full diameter through the washer and past the parting line." }
 
 [[setups.operations]]
+id = "part-off"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
@@ -216,26 +224,29 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 diagram = { file = "diagrams/bar-part.svg", alt = "The P1 blade, its tailstock-side face .004 past Z-{{cad.part_off_in:.3dot}}, parting the washer off into the #30 hole." }
 
 [[setups]]
+id = "bench-file-nut-face"
 machine_kind = "other"
 title = "Bench: file the nut face flat, deburr and check"
 uses = ["surface-plate", "drill-30"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/file.svg", alt = "Op 70: the smooth file flat on the surface plate, the washer on it nut face down under two fingertips, stroked along the file." }
+diagram = { file = "diagrams/file.svg", alt = "{{op.file-nut-face}}: the smooth file flat on the surface plate, the washer on it nut face down under two fingertips, stroked along the file." }
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "file-nut-face"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the nut face) on it, the washer pressed flat under two fingertips, turning it a quarter between strokes, until the face is flat all round with no parting marks left and the thickness reads {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} on the calipers."
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at three places round rim, calipers. Under: scrap; pull blank out and restart Setup 2 (or saw new blank)."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at three places round rim, calipers. Under: scrap; pull blank out and restart {{setup.bar-face-turn-drill}} (or saw new blank)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
+id = "sand-nut-face"
 speed_kind = "other"
 tool = "roll"
 drilling = "none"
@@ -245,6 +256,7 @@ inspection = "Nut face: even satin face, flat out to rim, no file marks or scrat
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
@@ -254,4 +266,5 @@ inspection = "Shank passes from both faces with no burr catching (catches: break
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "oil-washer"
 instruction = "Finish: wipe the washer clean and give it a light coat of {{fluid.finish}}."

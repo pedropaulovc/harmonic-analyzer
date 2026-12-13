@@ -49,9 +49,9 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Tip end", "TIP END: the blank's sawn end the form is made on (Setups 2-3); P1, the form's tip centre, is .02 in back from it until Setup 3 files that stock away."],
+  ["Tip end", "TIP END: the blank's sawn end the form is made on (Setups {{setup.mill-flat-scribed-form:d}}-{{setup.bench-file-form-line:d}}); P1, the form's tip centre, is .02 in back from it until {{setup.bench-file-form-line}} files that stock away."],
   ["Face", "FACE: the milled flat, the cutting face."],
-  ["The form", "The face form is MHA-DT-37 sheet 2's tooth space (the bit's note 1). Print MHA-DT-37 sheet 2 at 20:1 for Setup 3; the scribed line is its outline on the face, .002 in outside it."],
+  ["The form", "The face form is MHA-DT-37 sheet 2's tooth space (the bit's note 1). Print MHA-DT-37 sheet 2 at 20:1 for {{setup.bench-file-form-line}}; the scribed line is its outline on the face, .002 in outside it."],
 ]
 
 [cad]
@@ -257,6 +257,7 @@ name = "Pin gauges, the .047 minus and the .047 plus"
 ref = "pin-gauges"
 
 [[setups]]
+id = "bench-blank"
 machine_kind = "other"
 title = "Bench: the blank"
 uses = ["soft-jaws", "file"]
@@ -269,6 +270,7 @@ beam = "other"
 diagram = { file = "diagrams/blank.svg", alt = "To scale: the {{process.blank_x_in:g}} in blank sawn off the 1/8 rod, its sawn end (the tip end) filed square by eye." }
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
@@ -276,6 +278,7 @@ sizing = "other"
 instruction = "Saw a {{process.blank_x_in:g}} in blank off the 1/8 O1 rod. File one sawn end square by eye: the tip end. Take the burrs off both ends."
 
 [[setups]]
+id = "mill-flat-scribed-form"
 machine_kind = "other"
 title = "Mill: the flat and the scribed form"
 uses = ["v-blocks", "probe"]
@@ -291,10 +294,12 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, 76.2], clamp_mm = ["{{process.tip_overhang_mm}}", 50.8], section_mm = { diameter = "{{process.rod_dia_mm}}" } }
 
 [[setups.operations]]
+id = "probe-blank"
 instruction = "`G54` Y0 blank axis, X0 tip end, Z0 blank top (past flat): 3D probe."
 instruction_detailed = "3D probe at X~.18, axis height: Y0 midway between blank sides (Reading a size, −Y first; raise Z clear between sides). Raise Z clear, X~.2 left of tip end, MDI `G0 Y.0000`, lower to axis height; Zero tab X, corner BL: on the tip end. Raise Z clear; MDI `G0 X{{process.probe_x_mm:in.4dot}} Y.0000`; ball over the blank top: Z zero + setter reference; probe comes out at `M6 T1`."
 
 [[setups.operations]]
+id = "mill-flat"
 speed_kind = "spindle"
 fluid = "mill"
 tool = "endmill"
@@ -308,6 +313,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "scribe-form"
 speed_kind = "spindle"
 fluid = "mill"
 tool = "engraver"
@@ -322,11 +328,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-flat"
 instruction = "The program has ended; spindle off at its switch, stopped. Unclamp the blank; calipers across the flat to the rod's far side."
-inspection = "Flat to far side {{cad.flat_depth_min_in:.3dot}}–{{cad.flat_depth_max_in:.3dot}}; flat {{cad.flat_length_min_in:.2dot}}–{{cad.flat_length_max_in:.2dot}} back from P1 (program-held).\nStop: Outside {{cad.flat_depth_min_in:.3dot}}–{{cad.flat_depth_max_in:.3dot}}: Z0 was off; saw a new blank (Setup 1) and rerun."
+inspection = "Flat to far side {{cad.flat_depth_min_in:.3dot}}–{{cad.flat_depth_max_in:.3dot}}; flat {{cad.flat_length_min_in:.2dot}}–{{cad.flat_length_max_in:.2dot}} back from P1 (program-held).\nStop: Outside {{cad.flat_depth_min_in:.3dot}}–{{cad.flat_depth_max_in:.3dot}}: Z0 was off; saw a new blank ({{setup.bench-blank}}) and rerun."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_depth_band_mm}}" }]
 
 [[setups]]
+id = "bench-file-form-line"
 machine_kind = "other"
 title = "Bench: file the form to the line"
 uses = ["soft-jaws", "loupe", "digital-angle-gauge", "file"]
@@ -339,6 +347,7 @@ beam = "other"
 diagram = { file = "diagrams/form.svg", alt = "To scale, enlarged: the face with the scribed line just outside the form: the tip (P1, {{process.tip_stock_mm:in.2dot}} back from the end), the flanks running out to the shoulders {{process.shoulder_in:.4dot}} back from P1 and {{process.shoulder_width_in:.4dot}} apart; the waste between the line and the sawn end." }
 
 [[setups.operations]]
+id = "file-form"
 speed_kind = "other"
 tool = "needle-files"
 drilling = "none"
@@ -348,6 +357,7 @@ inspection = "Form: MHA-DT-37 sheet 2's tooth space, to the line; clearances {{c
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "saw-bit-off"
 speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
@@ -355,6 +365,7 @@ sizing = "other"
 instruction = "Mark the blank {{process.cut_off_in:.2dot}} in back from P1 with the calipers. Grip it by the rest of the blank, away from the tip, the mark about .25 in out of the jaws. While the bit is soft: break the step edge at the flat's end and the flat's long edges outside the shoulders with the needle file, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, the form's edges left sharp (note 2); no burr under the loupe. Then saw on the jaws' side of the mark."
 
 [[setups.operations]]
+id = "file-shank-end"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -364,6 +375,7 @@ inspection = "P1 to shank end {{cad.rod_length_min_in:.2dot}}–{{cad.rod_length
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rod_length_band_mm}}" }]
 
 [[setups]]
+id = "lathe-mill-soft-trial"
 machine_kind = "other"
 title = "Lathe and mill: the soft trial cut"
 uses = ["cutter-bar", "pins"]
@@ -373,22 +385,26 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/lathe.svg", alt = "Op 90, to scale, from above: the 1/4 C360 rod in the lathe chuck, its end turned to the MHA-DT-37 OD .1696, the sharp-nose tool at the end of a pass, its feed toward the chuck arrowed." }
+diagram = { file = "diagrams/lathe.svg", alt = "{{op.turn-trial-blank}}, to scale, from above: the 1/4 C360 rod in the lathe chuck, its end turned to the MHA-DT-37 OD .1696, the sharp-nose tool at the end of a pass, its feed toward the chuck arrowed." }
 
 [[setups.operations]]
+id = "turn-trial-blank"
 instruction = "Fit the soft bit in MHA-DT-37-TL-02 per MHA-DT-37-TL-00, and on the lathe turn a 1/4 C360 trial blank to MHA-DT-37 OD .1696 as the MHA-DT-37 traveler turns its gear blank."
 
 [[setups.operations]]
+id = "cut-trial-spaces"
 instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest); ink a flank of one with a marker and cut that space again for rub marks."
-diagram = { file = "diagrams/trial.svg", alt = "Op 100, to scale: the C360 trial blank end-on, OD .1696; the soft bit in MHA-DT-37-TL-02 cutting one space down to the floor Ø{{process.trial_floor_in:.4dot}}, its feed arrowed." }
+diagram = { file = "diagrams/trial.svg", alt = "{{op.cut-trial-spaces}}, to scale: the C360 trial blank end-on, OD .1696; the soft bit in MHA-DT-37-TL-02 cutting one space down to the floor Ø{{process.trial_floor_in:.4dot}}, its feed arrowed." }
 
 [[setups.operations]]
-instruction = "Mike the trial over two Ø.047 pins in its opposite spaces; check the inked flank under the loupe. Within band and no rub marks: go on to Setup 5. Over .2048 at Ø{{process.trial_floor_in:.4dot}}: form is narrow; saw a new blank (Setup 1). Under .2023 or rub marks: file flanks narrower or clearance deeper, refit and rerun from Op 90 on a new trial blank."
+id = "mike-trial"
+instruction = "Mike the trial over two Ø.047 pins in its opposite spaces; check the inked flank under the loupe. Within band and no rub marks: go on to {{setup.bench-harden-temper-tip}}. Over .2048 at Ø{{process.trial_floor_in:.4dot}}: form is narrow; saw a new blank ({{setup.bench-blank}}). Under .2023 or rub marks: file flanks narrower or clearance deeper, refit and rerun from {{op.turn-trial-blank}} on a new trial blank."
 inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on the inked flank."
-diagram = { file = "diagrams/pins.svg", alt = "Op 110, to scale: the trial blank with both spaces cut, a Ø.047 pin in each, the micrometer (schematic) over the pins reading .2023–.2048." }
+diagram = { file = "diagrams/pins.svg", alt = "{{op.mike-trial}}, to scale: the trial blank with both spaces cut, a Ø.047 pin in each, the micrometer (schematic) over the pins reading .2023–.2048." }
 gauge_checks = [{ gauge = "micrometers", band_mm = [5.13842, 5.20192] }]
 
 [[setups]]
+id = "bench-harden-temper-tip"
 machine_kind = "other"
 title = "Bench: harden and temper the tip"
 uses = ["torch", "magnet", "quench-oil", "anti-scale", "firebricks", "pliers", "file", "hone"]
@@ -401,6 +417,7 @@ beam = "other"
 diagram = { file = "diagrams/harden.svg", alt = "To scale, from the side, the near wall not drawn: the firebrick chamber open at the front; the bit in from the front in the pliers by its shank end, the tip just inside the mouth; the torch's flame on the last .15 in from below; the magnet beside the tip." }
 
 [[setups.operations]]
+id = "harden-tip"
 speed_kind = "other"
 tool = "torch"
 drilling = "none"
@@ -408,21 +425,24 @@ sizing = "other"
 instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.flat_hardened_length_max_mm:in.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
 
 [[setups.operations]]
+id = "quench-tip"
 instruction = "Plunge the bit (still in pliers) straight down into quench oil point first, stir until cool, wipe clean. Mark {{cad.flat_hardened_length_max_mm:in.2dot}} back from tip with calipers; lightly test flank wall below face (file skates) and round just behind mark (file bites; set screw bears ~{{process.screw_station_in:.2dot}} back)."
 diagram = { file = "diagrams/quench.svg", alt = "To scale, from the side: the bit still in the chain-nose pliers by its shank end, plunged point first into the quench oil, the pliers' tips in the oil with it." }
-inspection = "As quenched: tip file-hard ≤ {{cad.flat_hardened_length_max_mm:in.2dot}} in; shank soft where set screw bears ({{cad.finish}}).\nStop: Hard past mark: heat whole bit red in chamber, cool inside closed chamber to anneal, reharden shorter zone (Op 120). File bites flank: reharden (Op 120)."
+inspection = "As quenched: tip file-hard ≤ {{cad.flat_hardened_length_max_mm:in.2dot}} in; shank soft where set screw bears ({{cad.finish}}).\nStop: Hard past mark: heat whole bit red in chamber, cool inside closed chamber to anneal, reharden shorter zone ({{op.harden-tip}}). File bites flank: reharden ({{op.harden-tip}})."
 gauge_checks = [{ gauge = "calipers", max_mm = "{{cad.flat_hardened_length_max_mm}}" }]
 
 [[setups.operations]]
+id = "temper-tip"
 speed_kind = "other"
 tool = "torch"
 drilling = "none"
 sizing = "other"
 instruction = "Temper immediately: rub face bright on hone, bake at 400 °F for 2 h in a kitchen oven and air-cool (or without an oven, grip shank end in pliers and heat ~{{process.temper_heat_in:.2dot}} back from tip until light straw reaches tip, then quench)."
-inspection = "Light straw at tip; file still skates on flank wall.\nStop: Past straw (brown/blue) or file bites flank wall: reharden from Op 120."
+inspection = "Light straw at tip; file still skates on flank wall.\nStop: Past straw (brown/blue) or file bites flank wall: reharden from {{op.harden-tip}}."
 gauge_checks = "other"
 
 [[setups]]
+id = "bench-hone-check-oil"
 machine_kind = "other"
 title = "Bench: hone, check, oil"
 uses = ["soft-jaws", "loupe", "digital-angle-gauge"]
@@ -435,6 +455,7 @@ beam = "other"
 diagram = { file = "diagrams/finish.svg", alt = "To scale: the bit in the soft jaws from {{process.hone_grip_in:.2dot}} in back from the tip to its shank end, the face up; the hone (schematic) flat on the face, its edge at the flat's end." }
 
 [[setups.operations]]
+id = "hone-face"
 speed_kind = "other"
 tool = "hone"
 drilling = "none"
@@ -444,4 +465,5 @@ inspection = "Zero rake face; cutting edges sharp, no burr (note 2)."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "oil-and-bag"
 instruction = "Wipe on {{fluid.rust}} against rust. Bag the bit with its number, the tip in a short length of tube."

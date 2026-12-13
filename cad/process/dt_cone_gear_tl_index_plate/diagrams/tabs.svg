@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Front view, 2.5 px/mm: the blank upright in the bench vise, front face toward the viewer, an uncut edge .25 in into the jaws (jaws 4.5 in wide; their height schematic); the slot and four tabs as -03-outline leaves them; the cut line (red) .02 in under the plate's edge at the bottom tab; the hacksaw blade level, seen end-on (its length runs through the blank's thickness), sawing in from the left end toward the tab. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Setup 3: sawing the tab next to the jaws off along its line, the blank upright in the bench vise</text>
+  <text class="title" x="20" y="22">{{setup.bench-saw-tabs-deburr}}: sawing the tab next to the jaws off along its line, the blank upright in the bench vise</text>
   <rect class="part-waste" x="150" y="40" width="317.5" height="317.5"/>
   <path class="holes" d="M167.78,198.75 A140.97,140.97 0 1 0 449.72,198.75 A140.97,140.97 0 1 0 167.78,198.75 Z"/>
   <circle class="part-kept" cx="308.75" cy="198.75" r="125.09"/>

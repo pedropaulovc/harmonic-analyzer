@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in, from above: T036's blank in the 3-jaw on its turned outside over a strip of paper, the parted face .15 out of the jaw fronts; the AR tool facing it toward the bore; Z0 the parted face's rim. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 4: face the parted face to the width (T036; to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-turned-round-face}}: face the parted face to the width (T036; to scale, 300 px/in)</text>
   <rect class="part-kept" x="372.98" y="97.48" width="97.02" height="61.12"/>
   <rect class="part-kept" x="372.98" y="271.40" width="97.02" height="61.12"/>
   <rect class="part-removed" x="461.00" y="97.48" width="9.00" height="61.12"/>

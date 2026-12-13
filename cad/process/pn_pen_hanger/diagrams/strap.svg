@@ -5,7 +5,7 @@
        Plan: the top end at x 68.8, the screws' midline (the pins' line) at
        y 148.5; the screws 5.0 from the top end, the pins 3.175 and 7.493. -->
   <rect class="paper" x="0" y="0" width="760" height="660"/>
-  <text class="title" x="20" y="24">Setup 2 (plan view): pn-pen-hanger-01-strap, 2x #29 screw holes, 2x 1/16 pin pilots and 14-tab outline</text>
+  <text class="title" x="20" y="24">{{setup.strap-2x-29-screw}} (plan view): pn-pen-hanger-01-strap, 2x #29 screw holes, 2x 1/16 pin pilots and 14-tab outline</text>
   <rect class="clamp" x="74.4" y="47.6" width="571.2" height="32.4"/>
   <rect class="clamp" x="74.4" y="217.2" width="571.2" height="32.4"/>
   <rect class="part-rest" x="40.0" y="80.0" width="640.1" height="137.2"/>
@@ -66,6 +66,6 @@
   <text class="label-on-clamp" x="412.16" y="417.2" text-anchor="middle">fixed</text>
   <text class="label-on-clamp" x="225" y="417.2" text-anchor="middle">moving</text>
   <text class="label" x="20" y="604">X0 the blank's left end; strap top end {{process.strap_start_mm:in.3dot}} in (.760 wide), foot to the right (.480 wide).</text>
-  <text class="label" x="20" y="620">2x #29 screw holes + 2x 1/16 pin pilots drilled through into spoil plate; 14 tabs sawn off in Setup 4.</text>
+  <text class="label" x="20" y="620">2x #29 screw holes + 2x 1/16 pin pilots drilled through into spoil plate; 14 tabs sawn off in {{setup.break-out-deburr-inspect}}.</text>
   <text class="label" x="20" y="636">Spoil plate under the whole strap: left end {{process.spoil_plate_start_min_mm:in.2dot}}–{{process.spoil_plate_start_max_mm:in.2dot}} inside the blank's, right end past it.</text>
 </svg>

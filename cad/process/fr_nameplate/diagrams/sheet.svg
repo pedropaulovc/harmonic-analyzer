@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 658" font-family="sans-serif" font-size="14">
   <!-- Hand picture. The plan to scale at 4 px/mm: the spoil plate 152.4 x 127 mm (plate_length_mm, plate_width_mm), the brass strip 152.4 x 55.88 mm (blank_length_mm, blank_width_mm) against the fixed jaw, the plate's blue tape 2 x 1.41 in (71.63 mm) from the fixed jaw, the nameplate 100.33 x 45.466 mm with its left edge 5.08 mm from X0 and its top edge 5.08 mm from Y0 (part_left_x_mm, part_margin_y_mm), its corners the traced loop's (R about 4.03 mm), its holes Ø3.10 mm at 4.064 mm from their two edges. fr-nameplate-01-sheet's first cut drawn: the 1/16 in downcut end mill Ø1.5748 mm (sheet_cutter_dia_mm) at its first plunge, X.3750 Y-1.8300 in (posted NC: 9.525, -46.482 mm), in the left hole nearest the moving jaw. The section at 2 px/mm: jaws 44.9453 mm high (vise_jaw_height_mm), 1 in parallels 1/8 in thick, the plate 12.7 mm, the strip 1.6 mm on its tape stack (one line), the end mill's .186 in flutes and 1/8 in shank, broken off above. -->
   <rect class="paper" x="0" y="0" width="1180" height="658"/>
-  <text class="title" x="20" y="24">Setup 2: spoil plate in the vise, the brass strip taped on, fr-nameplate-01-sheet (plan to scale, 102 px/in; section to scale, 51 px/in)</text>
+  <text class="title" x="20" y="24">{{setup.cnc-mill-bond-strip}}: spoil plate in the vise, the brass strip taped on, fr-nameplate-01-sheet (plan to scale, 102 px/in; section to scale, 51 px/in)</text>
   <rect class="clamp" x="50" y="30" width="630" height="40"/>
   <text class="label-on-clamp" x="70.0" y="55.0">fixed jaw</text>
   <rect class="clamp" x="50" y="578" width="630" height="40"/>

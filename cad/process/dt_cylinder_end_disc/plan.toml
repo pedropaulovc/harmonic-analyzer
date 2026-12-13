@@ -109,7 +109,7 @@ ref = "lathe-ar-tcgt-hal"
 id = "dead-centre"
 name = "MT3 dead centre"
 ref = "dead-centre-mt3"
-description = "MT3 dead centre, in the lathe tailstock: holds the blank's punch mark on the axis while its bond grabs (Setup 2)"
+description = "MT3 dead centre, in the lathe tailstock: holds the blank's punch mark on the axis while its bond grabs ({{setup.s-4-jaw-backing-plate}})"
 
 [[tools]]
 id = "centre"
@@ -138,16 +138,18 @@ name = "Mandrel bolt set: 3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and
 ref = "mandrel-bolt-set-3-8-16"
 
 [[setups]]
+id = "saw-blank"
 machine_kind = "other"
 title = "Saw the blank"
 machine = "Saw / bench"
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "Op 10, to scale, from above: a {{process.blank_side_in:g}} in length marked off the 1/8 x 2-1/2 flat lying against the fence and sawn on the waste side of the line." }
+diagram = { file = "diagrams/saw.svg", alt = "{{op.saw-blank}}, to scale, from above: a {{process.blank_side_in:g}} in length marked off the 1/8 x 2-1/2 flat lying against the fence and sawn on the waste side of the line." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -156,20 +158,23 @@ instruction = "Saw a {{process.blank_side_in:g}} in length off the flat, the fla
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
+id = "saw-corners"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw each corner off: the square flat on the bed, an edge on the fence, the head at 45°, the square clamped in the saw's vise, the blade on the marks. Deburr the sawn edges."
-diagram = { file = "diagrams/saw-corners.svg", alt = "Op 20, to scale, from above: the square flat on the bed, an edge on the fence, the head at 45°; a corner sawn off on the marks, the finished Ø2.17 disc inside the corners left." }
+diagram = { file = "diagrams/saw-corners.svg", alt = "{{op.saw-corners}}, to scale, from above: the square flat on the bed, an edge on the fence, the head at 45°; a corner sawn off on the marks, the finished Ø2.17 disc inside the corners left." }
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
-instruction = "Read the thickness with the calipers at four places: .112 or over everywhere (Op 70 needs at least .002 to face), else stop. Write the thinnest reading down: Op 70 faces from it."
+id = "check-blank-thickness"
+instruction = "Read the thickness with the calipers at four places: .112 or over everywhere ({{op.face-to-thickness}} needs at least .002 to face), else stop. Write the thinnest reading down: {{op.face-to-thickness}} faces from it."
 inspection = "Thickness at least .112 (calipers, four places)."
 gauge_checks = [{ gauge = "calipers", min_mm = 2.8448 }]
 
 [[setups]]
+id = "s-4-jaw-backing-plate"
 machine_kind = "lathe"
 title = "4-jaw, on the backing plate: face to thickness, drill V"
 uses = ["backing-plate", "dead-centre", "ca-accelerator"]
@@ -179,10 +184,11 @@ machine_ref = "pm-1127vf-lb"
 holding = "The backing plate in the 6 in 4-jaw on its four edges, seated flat on the jaw steps, the jaws tight. The blank bonded to the plate's front face: blue tape on each, thick CA between. The plate lies under the whole cut and the drill ends in it."
 zero = { offset = "DRO", z = "the out face" }
 datum = "The blank's back face, bonded to the plate; the out face is faced to the thickness from it."
-diagram = { file = "diagrams/block.svg", alt = "Op 70, to scale: a section through the 4-jaw, the backing plate on the jaw steps and the blank taped and glued to its front face; the AR tool faces the out face from the centre out to Ø2.25." }
+diagram = { file = "diagrams/block.svg", alt = "{{op.face-to-thickness}}, to scale: a section through the 4-jaw, the backing plate on the jaw steps and the blank taped and glued to its front face; the AR tool faces the out face from the centre out to Ø2.25." }
 lathe_hold = "other"
 
 [[setups.operations]]
+id = "tape-plate-blank"
 cut_kind = "other"
 tool = "tape"
 speed_kind = "other"
@@ -191,6 +197,7 @@ sizing = "other"
 instruction = "Wipe the plate's front face and the blank's back face with isopropyl alcohol. Tape both with the 1.41 in tape, strips butted, never overlapped, knife-trimmed flush with the blank's edges; burnish both down hard. No bubble, no lifted edge."
 
 [[setups.operations]]
+id = "bond-blank"
 cut_kind = "other"
 tool = "ca-glue"
 speed_kind = "other"
@@ -199,21 +206,24 @@ sizing = "other"
 instruction = "Thick CA on the plate's tape in a zigzag inside the blank's place, none on bare metal; mist the accelerator on the blank's tape. Within about 10 seconds set the blank on, its punch mark on the dead centre's point, and bring the quill up snug; hold about 30 s, wait 1 minute, then withdraw the tailstock."
 
 [[setups.operations]]
+id = "check-jaw-clearance"
 cut_kind = "other"
 instruction = "Spindle off: set the AR tool's tip on the out face at about Ø2.25 (by rule) and turn the chuck a full turn by hand: no jaw may touch the tool or its holder. If one does: loosen the jaws, bring the plate out off the steps until they clear, tighten them in turn with the plate's front face out equal at all four jaws (the calipers' depth rod, within .005), then this check again."
 
 [[setups.operations]]
+id = "face-to-thickness"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Touch the AR tool's tip on the out face and zero the DRO Z. Face from the centre out to about Ø2.25 (Setup 3 turns off the ring outside it) in light skims, the last .002, down to Z minus (Op 30's reading less {{cad.length_in:.3dot}}): about {{cad.face_stock_in:.3dot}} comes off. The plate hides the back face: Op 100 reads the freed disc."
+instruction = "Touch the AR tool's tip on the out face and zero the DRO Z. Face from the centre out to about Ø2.25 ({{setup.bolt-mandrel-turn-outside}} turns off the ring outside it) in light skims, the last .002, down to Z minus ({{op.check-blank-thickness}}'s reading less {{cad.length_in:.3dot}}): about {{cad.face_stock_in:.3dot}} comes off. The plate hides the back face: {{op.free-blank}} reads the freed disc."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]
+id = "spot-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -224,14 +234,15 @@ settings = "lathe-centre-c360"
 cut_diameter_mm = 2.778
 
 [[setups.operations]]
+id = "drill-v"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-v"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = 6.0 }
 fluid = "drill"
-instruction = "Drill V through from the tailstock until the drill's full diameter is about .05 into the plate: the hole is the mandrel's in Setup 3."
-diagram = { file = "diagrams/block-drill.svg", alt = "Op 90, to scale: the V drill through the blank from the tailstock, its full diameter .05 into the backing plate." }
+instruction = "Drill V through from the tailstock until the drill's full diameter is about .05 into the plate: the hole is the mandrel's in {{setup.bolt-mandrel-turn-outside}}."
+diagram = { file = "diagrams/block-drill.svg", alt = "{{op.drill-v}}, to scale: the V drill through the blank from the tailstock, its full diameter .05 into the backing plate." }
 settings = "lathe-drill-v-c360"
 feed = "tailstock quill by hand, steady"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
@@ -239,16 +250,19 @@ hole_depth_mm = 6.0
 peck = "none"
 
 [[setups.operations]]
+id = "free-blank"
 cut_kind = "other"
 instruction = "Free the blank: slide a single-edge razor blade between the two tapes at an edge and work it round a little at a time until the blank comes away; never lever it up by an edge. Lay it tape up on the bench, hold it flat and peel the tape back on itself; acetone on a rag for any CA spot. Calipers over the disc inside Ø2.17 at four places."
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, by calipers, four places. All four inside: on to Setup 3; Op 110 is skipped."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, by calipers, four places. All four inside: on to {{setup.bolt-mandrel-turn-outside}}; {{op.rework-thickness}} is skipped."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
+id = "rework-thickness"
 cut_kind = "other"
-instruction = "If any reading is under {{cad.length_min_in:.3dot}}: scrap it; make another from Setup 1. If any is over {{cad.length_max_in:.3dot}}: the cut is the thickest less .118; if the thinnest less the cut is under {{cad.length_min_in:.3dot}}, scrap it; make another from Setup 1. If not: peel the old tape and CA off the plate; tape and bond the disc as Ops 40–50, the tape cut clear of both V holes and no CA within .1 of them; centre it on the V drill in the tailstock chuck (Op 90) run through it into the plate's hole; press it flat round the drill with a block by hand about 30 s; wait 1 minute, then back the drill out. Zero the DRO Z on the out face, face to Z minus the cut, then Op 100 again."
+instruction = "If any reading is under {{cad.length_min_in:.3dot}}: scrap it; make another from {{setup.saw-blank}}. If any is over {{cad.length_max_in:.3dot}}: the cut is the thickest less .118; if the thinnest less the cut is under {{cad.length_min_in:.3dot}}, scrap it; make another from {{setup.saw-blank}}. If not: peel the old tape and CA off the plate; tape and bond the disc as Ops {{op.tape-plate-blank:d}}–{{op.bond-blank:d}}, the tape cut clear of both V holes and no CA within .1 of them; centre it on the V drill in the tailstock chuck ({{op.drill-v}}) run through it into the plate's hole; press it flat round the drill with a block by hand about 30 s; wait 1 minute, then back the drill out. Zero the DRO Z on the out face, face to Z minus the cut, then {{op.free-blank}} again."
 
 [[setups]]
+id = "bolt-mandrel-turn-outside"
 machine_kind = "lathe"
 title = "Bolt mandrel: turn the outside"
 uses = ["mandrel-bolt"]
@@ -258,11 +272,12 @@ machine_ref = "pm-1127vf-lb"
 holding = "On the 3/8-16 x 1-1/2 in fully threaded bolt, head outboard: head, fender washer, the blank (its V hole on the bolt), fender washer, nut, the nut tight. The bolt's threaded end in the 3-jaw up to the nut, the jaws on the threads."
 zero = { offset = "DRO", z = "the disc's out face" }
 datum = "The disc's faces between the washers; only the outside is cut."
-diagram = { file = "diagrams/mandrel.svg", alt = "Op 120, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
+diagram = { file = "diagrams/mandrel.svg", alt = "{{op.turn-outside}}, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bolt_dia_mm}}", stock_diameter_mm = "{{process.blank_swing_mm}}", stickout_mm = "{{process.mandrel_stickout_mm}}", minimum_diameter_mm = "{{process.bolt_root_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -21.0 }
 
 [[setups.operations]]
+id = "turn-outside"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Outside rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -3.81, kept_start_z_mm = 0.0, kept_end_z_mm = -2.794, start_diameter_mm = "{{process.blank_swing_mm}}", end_diameter_mm = 55.3212, max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{process.bolt_root_mm}}" },
@@ -280,6 +295,7 @@ inspection = "Outside Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups]]
+id = "bench-deburr-check"
 machine_kind = "other"
 title = "Bench: deburr and check"
 machine = "Bench"
@@ -290,6 +306,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "deburr-check-hole"
 speed_kind = "other"
 tool = "file"
 uses = ["pin-gauges"]

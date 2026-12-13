@@ -287,6 +287,9 @@ half_mill_projection_mm = 38.1
 # about .68 of its 1/8 shank gripped.
 engraver_projection_mm = 15.24
 
+[plans]
+block = "../ms_stop_block/plan.toml"
+
 [[tools]]
 id = "em-half"
 name = "T1 1/2 in carbide end mill"
@@ -357,6 +360,7 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "blank"
 machine_kind = "other"
 title = "Blank"
 uses = ["files"]
@@ -368,6 +372,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "check-bar-stock"
 instruction = "Calipers the brass bar's thickness and its width at three places along the 8.25 in at one end."
 inspection = "Thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}} (as supplied; never machined); width {{process.blank_width_min_mm:in.3dot}}–{{process.blank_width_max_mm:in.3dot}}, so both edges clean up.\nStop: Outside: measure the brass bar's other end instead; outside there too: do not cut this bar, get another."
 gauge_checks = [
@@ -376,6 +381,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -387,9 +393,11 @@ inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{cad.blank_length_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
+id = "mark-ruled-face"
 instruction = "The face with fewer marks is the RULED FACE (up on the mill). Within 1 in of one end write UP and an arrow toward the other end, the DATUM END (nothing is engraved in that first inch). No ink on the BACK: the tape bonds to it."
 
 [[setups.operations]]
+id = "check-blank-flat"
 instruction = "Lay the blank on the surface plate, BACK down, and try a .010 feeler leaf under it all round."
 inspection = "The leaf passes under it nowhere.\nStop: A leaf passes: straighten it by hand over the plate's edge and check again; still bowed: saw another."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.254 }]
@@ -399,12 +407,13 @@ drilling = "none"
 sizing = "other"
 
 [[setups]]
+id = "fixture-bar-face-top"
 machine_kind = "other"
 title = "Fixture bar: face its top"
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 1/2 × 1 × 12 in 6061 bar: the fixture bar, 'the bar' from here on (the brass is 'the blank', then 'the stick'). Whole, on edge in the PM 6 in vise on the 1 in pair from the parallel set, one parallel against each jaw: its 1/2 in thickness between the jaws, its ends {{process.fixture_overhang_mm:in.2dot}} past each jaw side (rule), tapped down as the vise closes. Under each overhang, {{process.jack_inset_in:.2dot}} in from the bar's end, a Little Giant jack screw (2-1/4 to 3-3/8 in) on a 1-2-3 block lying flat on the table, snug under the bar. Its top stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaw tops as bought ({{process.fixture_proud_mm:in.2dot}} once ms-stick-01-fixture-face has faced it); the jaws grip its lower {{process.fixture_grip_mm:in.2dot}}. Bar and jacks stay until Setup 5."
+holding = "The 1/2 × 1 × 12 in 6061 bar: the fixture bar, 'the bar' from here on (the brass is 'the blank', then 'the stick'). Whole, on edge in the PM 6 in vise on the 1 in pair from the parallel set, one parallel against each jaw: its 1/2 in thickness between the jaws, its ends {{process.fixture_overhang_mm:in.2dot}} past each jaw side (rule), tapped down as the vise closes. Under each overhang, {{process.jack_inset_in:.2dot}} in from the bar's end, a Little Giant jack screw (2-1/4 to 3-3/8 in) on a 1-2-3 block lying flat on the table, snug under the bar. Its top stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaw tops as bought ({{process.fixture_proud_mm:in.2dot}} once ms-stick-01-fixture-face has faced it); the jaws grip its lower {{process.fixture_grip_mm:in.2dot}}. Bar and jacks stay until {{setup.free-clean-deburr-inspect}}."
 zero = { offset = "`G54`", x = "the bar's right end, +X to the right", y = "the bar's rear face (the one on the fixed jaw), +Y toward the fixed jaw", z = "the bar's top as bought" }
 datum = "Program ms-stick-01-fixture-face."
 diagram = { file = "diagrams/fixture.svg", alt = "Left: the fixture bar seen from its right end, on edge on two 1 in parallels between the jaws, fixed jaw on the right, its top above the jaw tops, the 1/2 in end mill, to scale, on the second facing pass. Right: the bar from above, standing past both jaw sides, a jack screw on a 1-2-3 block under each overhang, the two facing passes along its whole top, the end mill on the second." }
@@ -413,15 +422,18 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.fixture_width_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.fixture_length_mm}}"], clamp_mm = ["{{process.fixture_overhang_mm}}", "{{process.fixture_clamp_end_mm}}"], section_mm = { y = "{{process.fixture_width_mm}}", z = "{{process.fixture_faced_height_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "clamp-fixture-bar"
 instruction = "Clamp the fixture bar as Holding. Each jack: the DTI on its magnetic base, its tip on the bar's top over the jack, zeroed; raise the jack until the needle just moves (.0005 at most), then lock it."
 inspection = "Pushed along the jaws by hand the bar does not move, and neither parallel slides.\nStop: Loose: lower the jacks, tap the bar down, tighten again and raise the jacks again."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "probe-xy-bar"
 instruction = "`G54` X0 the bar's right end, Y0 its rear face: 3D probe, its ball .10 below the bar's top."
 instruction_detailed = "3D probe, its ball .10 below the bar's top (the bar stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaws). Zero tab X, corner TR, on the bar's right end. Zero tab Y, corner TR, on its rear face, over the fixed jaw."
 
 [[setups.operations]]
+id = "probe-z-bar"
 instruction = "3D probe, ball over the bar's top: Z zero + setter reference."
 tool = "probe"
 speed_kind = "other"
@@ -429,6 +441,7 @@ drilling = "none"
 sizing = "other"
 
 [[setups.operations]]
+id = "face-fixture-bar"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -443,14 +456,15 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "bond-blank-outline"
 machine_kind = "other"
 title = "Bond the blank; outline"
 uses = ["accelerator"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The fixture bar as Setup 2 left it, not unclamped. The blank bonded on its faced top: ScotchBlue 2090 blue painter's tape on the bar and on the blank's whole BACK, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}), the marked RULED FACE up, its arrow pointing right, its rear edge flush with the bar's rear face, its ends about 2 in inside the bar's ends. Nothing else holds it: no clamp, no stop. Cut {{fluid.mill}}, an air blast at most: no flood or mist coolant and no water (the paper tape soaks and lets go)."
-zero = { offset = "`G54`", x = "{{process.outline_trim_mm:in.3dot}} inside the blank's right end (where the DATUM END is cut)", y = "the blank's rear edge as bought", z = "the RULED FACE, touched with the 3D probe on the bonded blank (Op 130)" }
+holding = "The fixture bar as {{setup.fixture-bar-face-top}} left it, not unclamped. The blank bonded on its faced top: ScotchBlue 2090 blue painter's tape on the bar and on the blank's whole BACK, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}), the marked RULED FACE up, its arrow pointing right, its rear edge flush with the bar's rear face, its ends about 2 in inside the bar's ends. Nothing else holds it: no clamp, no stop. Cut {{fluid.mill}}, an air blast at most: no flood or mist coolant and no water (the paper tape soaks and lets go)."
+zero = { offset = "`G54`", x = "{{process.outline_trim_mm:in.3dot}} inside the blank's right end (where the DATUM END is cut)", y = "the blank's rear edge as bought", z = "the RULED FACE, touched with the 3D probe on the bonded blank ({{op.probe-z-blank}})" }
 datum = "Program ms-stick-02-outline. The bar's top lies the blank's thickness plus the tape stack ({{process.tape_stack_mm:in.3dot}}) below the RULED FACE, and the file's depths count from the face, not the bar. The stick lies toward −X and −Y: PLAIN EDGE at Y−{{process.outline_trim_mm:in.4dot}}, RULED EDGE at Y−{{process.ruled_edge_y_mm:in.4dot}} (toward you), ZERO END at X−{{cad.zero_end_length_mm:in.4dot}}."
 diagram = { file = "diagrams/outline.svg", alt = "The blank from above, bonded on the fixture bar's top (blue tape, CA glue, blue tape) between the jaws' positions, rear edge flush with the bar's rear face; X0 at the right end, Y0 the rear edge; the 1/2 in end mill's passes: across the zero end, along the front edge, across the datum end, along the rear edge, anticlockwise, the stick on the left of every pass; every pass entered off the bar, behind its rear face or in front of its front face, the edge passes then fed across to their lines; the end mill drawn at the datum-end pass's entry, in front of the bar; the 1-2-3 bonding fence is taken away before the cut (not shown)." }
 # Top: the blank on the thickest tape stack; deepest: the through cut, into
@@ -464,6 +478,7 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.zero_end_length_mm}}
 # The bar's strip runs 1/4-3/8 in past each end of the blank's place
 # (1 5/8-10 3/8 in from the bar's left end, the blank centred by rule).
 [[setups.operations]]
+id = "tape-bar-and-blank"
 tool = "tape"
 speed_kind = "other"
 drilling = "none"
@@ -471,6 +486,7 @@ sizing = "other"
 instruction = "Degrease the bar's faced top and the blank's BACK with isopropyl alcohol; wipe dry. Apply one strip of ScotchBlue 2090 to each face, no seam: on the bar from 1 5/8 to 10 3/8 in from its left end (rule), trimmed flush with its long faces; over the blank's whole BACK, trimmed flush all round. Burnish both tapes down hard with a screwdriver handle: no bubble, no lifted edge."
 
 [[setups.operations]]
+id = "bond-blank"
 tool = "glue"
 speed_kind = "other"
 drilling = "none"
@@ -478,17 +494,20 @@ sizing = "other"
 instruction = "Stand a 1-2-3 block on the fixed jaw against the bar's rear face (fence); mark the tape at 6 in. Run a 1/16 in bead of GH1200 thick CA along the bar's tape (3/16 from rear face, 2 1/4–9 3/4 in; none on bare metal) and mist Starbond accelerator on the blank's tape. Within ~10 s lower the blank, BACK down, arrow right, against the fence on the mark (no sliding); press flat ~30 s, remove block, wait ~1 min."
 
 [[setups.operations]]
+id = "check-bond"
 steps = [
   { kind = "action", text = "With the heel of the hand push the blank hard along the bar and across it; try to lift each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: free the blank with a razor blade under the bar's tape (Op 210's way, the bar left clamped), peel and clean (Op 220), re-bond and re-check (Ops 90–110), then on from Op 120." },
+  { kind = "stop", text = "Any movement: free the blank with a razor blade under the bar's tape ({{op.free-stick}}'s way, the bar left clamped), peel and clean ({{op.peel-and-clean}}), re-bond and re-check (Ops {{op.tape-bar-and-blank:d}}–{{op.check-bond:d}}), then on from {{op.probe-xy-blank}}." },
 ]
 
 [[setups.operations]]
+id = "probe-xy-blank"
 instruction = "`G54` Y0 the blank's rear edge, X0 {{process.outline_trim_mm:in.3dot}} inside its right end: 3D probe, its ball's centre .04 below the blank's top, on the brass only."
 instruction_detailed = "3D probe, its ball's centre .04 below the blank's top, on the brass only. Zero tab Y, corner TR, on the blank's rear edge, over the fixed jaw. Zero tab X, corner TR, on its right end; then `G10 L20 P1 X<the DRO X + {{process.outline_trim_mm:in.4dot}}>` (the right end at +{{process.outline_trim_mm:in.4dot}}, X0 the trim inside it)."
 
 [[setups.operations]]
+id = "probe-z-blank"
 instruction = "3D probe, ball over the RULED FACE at mid-length: Z zero + setter reference. Probe out. Z0 is now the face itself; the tape stack lies under it."
 tool = "probe"
 speed_kind = "other"
@@ -501,12 +520,13 @@ sizing = "other"
 # bar, behind its rear face or in front of its front face (the last level
 # reaches the tape and, under a thin blank, the bar's top), then fed across.
 [[setups.operations]]
+id = "mill-outline"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ms-stick-02-outline (`M6 T1`; set 2800): {{process.outline_levels:d}} equal rounds, each about {{process.outline_step_mm:in.3dot}} deeper, to {{process.outline_depth_mm:in.3dot}} below the RULED FACE, the stick on the left of every pass: the ZERO END, RULED EDGE, DATUM END and PLAIN EDGE to size, into the tape (under a thin blank, at most {{process.fixture_skim_max_mm:in.3dot}} into the bar's top)."
-inspection = "If the stick runs warm or shifts: after the Feed Hold row's stop, spindle off at its switch, stopped, Z up clear, feel it. Warm to a finger (the CA softens): let it cool first. Shifted, no edge cut inside its line: as Op 110's Stop; else scrap it, another from Setup 1."
+inspection = "If the stick runs warm or shifts: after the Feed Hold row's stop, spindle off at its switch, stopped, Z up clear, feel it. Warm to a finger (the CA softens): let it cool first. Shifted, no edge cut inside its line: as {{op.check-bond}}'s Stop; else scrap it, another from {{setup.blank}}."
 gauge_checks = "other"
 settings = "ms-stick-em-half-brass"
 fluid = "mill"
@@ -515,29 +535,33 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-width"
 instruction = "ms-stick-02-outline has ended, T1 raised; spindle off at its switch, stopped. Brush the chips away; the stick stays on its tape. Calipers across the two milled edges at both ends and the middle."
-inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three.\nStop: All three over, within .003: d = mean − {{cad.ruled_edge_width_in:.3dot}}; `G10 L20 P1 Y<the DRO Y + d>`; run ms-stick-02-outline again; `G10 L20 P1 Y<the DRO Y − the same>`; measure again. Under, or over .003 apart: scrap it; make another from Setup 1."
+inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three.\nStop: All three over, within .003: d = mean − {{cad.ruled_edge_width_in:.3dot}}; `G10 L20 P1 Y<the DRO Y + d>`; run ms-stick-02-outline again; `G10 L20 P1 Y<the DRO Y − the same>`; measure again. Under, or over .003 apart: scrap it; make another from {{setup.blank}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ruled_edge_width_band_mm}}" }]
 
 [[setups]]
+id = "engrave-graduations-numerals"
 machine_kind = "other"
 title = "Engrave graduations and numerals"
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Unchanged from Setup 3: the stick bonded on its tape on the fixture bar, nothing unclamped or moved. Cut {{fluid.mill}}, as Setup 3."
-zero = { offset = "`G54`", x = "the milled DATUM END itself, found with the 3D probe (Op 170)", y = "unchanged from Setup 3", z = "unchanged from Setup 3: the RULED FACE (Op 130)" }
-datum = "Programs ms-stick-03-graduations, then ms-stick-04-numerals. Y0 and Z0 stand from Setup 3 (nothing is unclamped). Every groove depth counts from the RULED FACE itself, so the tape stack under the stick does not enter it. The 0 tick is at X−{{cad.graduations_zero_station_mm:in.4dot}} ({{cad.graduations_zero_station_in:.3f}} from the datum end), the 10 tick at X−{{cad.graduations_ten_station_ref_mm:in.4dot}}; every tick starts off the RULED EDGE and runs toward +Y."
+holding = "Unchanged from {{setup.bond-blank-outline}}: the stick bonded on its tape on the fixture bar, nothing unclamped or moved. Cut {{fluid.mill}}, as {{setup.bond-blank-outline}}."
+zero = { offset = "`G54`", x = "the milled DATUM END itself, found with the 3D probe ({{op.probe-x-datum-end}})", y = "unchanged from {{setup.bond-blank-outline}}", z = "unchanged from {{setup.bond-blank-outline}}: the RULED FACE ({{op.probe-z-blank}})" }
+datum = "Programs ms-stick-03-graduations, then ms-stick-04-numerals. Y0 and Z0 stand from {{setup.bond-blank-outline}} (nothing is unclamped). Every groove depth counts from the RULED FACE itself, so the tape stack under the stick does not enter it. The 0 tick is at X−{{cad.graduations_zero_station_mm:in.4dot}} ({{cad.graduations_zero_station_in:.3f}} from the datum end), the 10 tick at X−{{cad.graduations_ten_station_ref_mm:in.4dot}}; every tick starts off the RULED EDGE and runs toward +Y."
 diagram = { file = "diagrams/engrave.svg", alt = "The stick from above on the fixture bar: X0 on the datum end at the right, the ruled edge toward you, the graduations running away from it, the 10 nearest the datum end and the 0 farthest, each numeral beside its long tick; the engraving bit, to scale, on the 0 tick, the first ms-stick-03-graduations cuts; upper right: the bit from the side, {{process.engraver_projection_mm:in.2f}} in out of its 1/8 collet; lower right: the bit's 30° V with its {{process.engraver_tip_mm:in.3dot}} flat tip in the tick's groove, its width at the face set by its depth." }
 envelope = { x_span_mm = ["{{cad.zero_end_length_mm}}", 5.08], y_span_mm = ["{{cad.ruled_edge_width_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.fixture_faced_height_mm}}", "{{process.tape_stack_max_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.fixture_faced_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.engraver_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.engraver_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.fixture_width_mm}}", along_jaws_mm = "{{process.fixture_length_mm}}", part_height_mm = "{{process.fixture_faced_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.fixture_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.zero_end_length_mm}}"], seat = "faced fixture bar top", seat_mm = ["{{process.fixture_seat_start_mm}}", "{{process.fixture_seat_end_mm}}"], vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_left_x_mm}}", rests_on = "block" }, { kind = "jack_screw", station_mm = "{{process.jack_right_x_mm}}", rests_on = "block" }], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "stick", kind = "part", area_mm2 = "{{process.bond_area_mm2}}", width_mm = "{{cad.ruled_edge_width_mm}}" }] } }
 
 [[setups.operations]]
+id = "inspect-engraver-tip"
 instruction = "Look at the engraving bit's tip under magnification (a phone camera's macro is enough): the 0.1 mm flat must be whole and unchipped, since every groove is cut as much wider as the tip is. Chipped, broken or blunt: take another of the three."
 
 [[setups.operations]]
+id = "probe-x-datum-end"
 instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top. Zero tab X, corner TR, on the stick's right end (the DATUM END). Probe out."
 
 # The V bit cuts a groove as wide at the face as its depth makes it: each
@@ -546,6 +570,7 @@ instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04
 # (.0005 in/tooth) is lighter on both counts and lies under the force table's
 # .001 floor, which is not extended without a source: it carries no entry.
 [[setups.operations]]
+id = "engrave-graduations"
 speed_kind = "spindle"
 tool = "engraver"
 drilling = "none"
@@ -558,6 +583,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "engrave-numerals"
 speed_kind = "spindle"
 tool = "engraver"
 drilling = "none"
@@ -570,11 +596,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-x-zero"
 instruction = "ms-stick-04-numerals has ended, T2 raised; spindle off at its switch, stopped. T2 out, 3D probe in, its ball's centre .04 below the stick's top: the DATUM END's place on X, toward −X (Reading a size, a face's place; X0 kept)."
-inspection = "That place within ±.001 of 0: X0 has not moved since it was set on this face, so every station counts from the datum end.\nStop: Outside: the table lost position during the engraving and the stations are not proven: scrap it and make another from Setup 1."
+inspection = "That place within ±.001 of 0: X0 has not moved since it was set on this face, so every station counts from the datum end.\nStop: Outside: the table lost position during the engraving and the stations are not proven: scrap it and make another from {{setup.blank}}."
 gauge_checks = [{ gauge = "mill-x-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
 [[setups]]
+id = "free-clean-deburr-inspect"
 machine_kind = "other"
 title = "Free, clean, deburr, inspect"
 uses = ["deburr", "feeler", "files", "square"]
@@ -585,17 +613,19 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 inspection = [
-  "Length {{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}}, height gauge, the stick stood on its DATUM END on the surface plate against a 1-2-3 block. Over: file the ZERO END by the excess (never the DATUM END: every station counts from it), square to the RULED EDGE by the combination square's blade, break the filed end's edges again as Op 240 does (never on the RULED FACE), then measure again. Under: scrap it and make another from Setup 1.",
-  "By eye, with the drawing: {{cad.graduations_count_mm:.0f}} ticks; every tenth a long one with its numeral, 0 to 10, the 10 nearest the DATUM END; the one longest tick halfway between the 0 and the 1; every groove clean to its end. A tick or stroke missing or torn: scrap it and make another from Setup 1 (off its tape, the stick cannot go back under the program at its stations).",
+  "Length {{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}}, height gauge, the stick stood on its DATUM END on the surface plate against a 1-2-3 block. Over: file the ZERO END by the excess (never the DATUM END: every station counts from it), square to the RULED EDGE by the combination square's blade, break the filed end's edges again as {{op.deburr-other-edges}} does (never on the RULED FACE), then measure again. Under: scrap it and make another from {{setup.blank}}.",
+  "By eye, with the drawing: {{cad.graduations_count_mm:.0f}} ticks; every tenth a long one with its numeral, 0 to 10, the 10 nearest the DATUM END; the one longest tick halfway between the 0 and the 1; every groove clean to its end. A tick or stroke missing or torn: scrap it and make another from {{setup.blank}} (off its tape, the stick cannot go back under the program at its stations).",
 ]
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.zero_end_length_band_mm}}" },
 ]
 
 [[setups.operations]]
+id = "free-stick"
 instruction = "Lower both jacks and take them out with their blocks. Open the vise and lift the fixture bar out with the stick on it (no waste to clear: ms-stick-02-outline milled the margin to chips). Slide a single-edge razor blade flat under the BAR's tape at the bar's front face and work it along the whole length a little at a time, so the tape, not the stick, bends. Never lever the stick up from an end (it bends)."
 
 [[setups.operations]]
+id = "peel-and-clean"
 instruction = "Lay the stick tape-up on the surface plate, hold it flat close to the peel line, and peel its tape back on itself low and slow along its length (never lift the stick while any tape still holds). Clean CA spots with acetone and tape adhesive film with isopropyl alcohol; peel any tape off the bar and wipe it."
 
 # The ruled-face chamfers clear the MHA-MS-02 rebate's roof corner (drawing
@@ -603,15 +633,17 @@ instruction = "Lay the stick tape-up on the surface plate, hold it flat close to
 # MAX its top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
 # reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), so two leaves check both ends.
 [[setups.operations]]
+id = "chamfer-ruled-edges"
 speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer the RULED FACE's two long edges {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45° full length with the air chamfer tool (its included inserts, depth 0.2 mm, .008, tried on a scrap edge first and read there as below): its base flat on the RULED FACE, its bearing on the edge, one steady pass end to end along each (Setup 6's polish takes off any mark the base leaves)."
+instruction = "Chamfer the RULED FACE's two long edges {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45° full length with the air chamfer tool (its included inserts, depth 0.2 mm, .008, tried on a scrap edge first and read there as below): its base flat on the RULED FACE, its bearing on the edge, one steady pass end to end along each ({{setup.black-fill-polish}}'s polish takes off any mark the base leaves)."
 inspection = "Each chamfer line past a {{cad.ruled_edge_chamfers_leg_min_in:.3dot}} feeler leaf and inside a {{cad.ruled_edge_chamfers_leg_max_in:.3dot}} leaf, each leaf stood edge-on on the RULED FACE at its side.\nStop: Under: a pass .002 deeper. Over: scrap the stick."
 gauge_checks = [{ gauge = "feeler-gauges", band_mm = "{{cad.ruled_edge_chamfers_leg_band_mm}}" }]
 
 [[setups.operations]]
+id = "deburr-other-edges"
 speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
@@ -619,13 +651,15 @@ sizing = "other"
 instruction = "Break the other edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the four round the BACK with the air chamfer tool, its base on the BACK; the ends' corners with the scraper and a smooth file, never on the RULED FACE itself. No burr may stand in a groove: pick it out with a brass or wood point."
 
 [[setups.operations]]
+id = "check-stick-flat"
 steps = [
   { kind = "action", text = "Lay the stick on the surface plate, each face down in turn." },
   { kind = "check", text = "It lies flat without rocking." },
-  { kind = "stop", text = "Rocks: straighten it by hand over the plate's edge, RULED FACE never against steel, and check again; still rocks: scrap it and make another from Setup 1." },
+  { kind = "stop", text = "Rocks: straighten it by hand over the plate's edge, RULED FACE never against steel, and check again; still rocks: scrap it and make another from {{setup.blank}}." },
 ]
 
 [[setups]]
+id = "black-fill-polish"
 machine_kind = "other"
 title = "Black-fill and polish"
 uses = ["enamel", "wetordry", "polish"]
@@ -637,14 +671,17 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "black-fill"
 instruction = "Finish ({{cad.finish}}): wipe the stick with isopropyl alcohol (removes marker) and let dry. Spray a little Rust-Oleum Stops Rust Flat Black 376855 enamel into its cap, rub across the ticks and numerals with a lint-free cloth until every groove is full, wipe once across the grooves with a clean cloth over a flat block (leaves a thin film on the face), and let cure 24 hours."
 
 [[setups.operations]]
+id = "polish-stick"
 instruction = "Lay a sheet of 600-grit paper on the surface plate, wet. Rub the RULED FACE on it lengthwise, flat, light pressure, only until the black film is off the face. Then the metal polish on a soft cloth: all faces and edges bright. Wash and dry."
 inspection = "Every tick and numeral black to its edges, the face bright with no black film.\nStop: A groove not full: clean it with alcohol, fill, cure and polish again."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Slide fit in the MHA-MS-02 stop block's rebate is checked on that block's traveler (Setups 12 and 16). If the block is already made, try it now: slide the stick through its rebate end to end by hand. Then wrap the stick in clean paper and tag it MHA-MS-01. It goes to the measuring-stick assembly."
-inspection = "If tried: it slides the full length without binding.\nStop: It binds here: first the block's rebate, washed and gauged as MHA-MS-02's Setup 16 does. Rebate in its drawing, or the stick back tagged STICK TIGHT, REBATE GAUGED: break its burr as Op 240, check it flat as Op 250, try again; still tight: scrap it and make another from Setup 1."
+id = "check-fit-and-tag"
+instruction = "Slide fit in the MHA-MS-02 stop block's rebate is checked on that block's traveler (Setups {{setup.block.deburr-pair:d}} and {{setup.block.blacken:d}}). If the block is already made, try it now: slide the stick through its rebate end to end by hand. Then wrap the stick in clean paper and tag it MHA-MS-01. It goes to the measuring-stick assembly."
+inspection = "If tried: it slides the full length without binding.\nStop: It binds here: first the block's rebate, washed and gauged as MHA-MS-02's {{setup.block.blacken}} does. Rebate in its drawing, or the stick back tagged STICK TIGHT, REBATE GAUGED: break its burr as {{op.deburr-other-edges}}, check it flat as {{op.check-stick-flat}}, try again; still tight: scrap it and make another from {{setup.blank}}."
 gauge_checks = "other"

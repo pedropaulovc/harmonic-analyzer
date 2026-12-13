@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" width="560" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 60 px/in, from the front: the 2-5/8 bar lying in the saw's vise (the rear jaw behind it), the blade coming down through it 2.40 in from the bar's end, its travel arrowed; the other bars are cut the same way. -->
   <rect class="paper" x="0" y="0" width="560" height="340"/>
-  <text class="title" x="20" y="22">Setup 1: a 2.40 in piece off the 2-5/8 bar (to scale, 60 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.saw-pieces}}: a 2.40 in piece off the 2-5/8 bar (to scale, 60 px/in)</text>
   <rect class="clamp" x="60.00" y="106.25" width="90.00" height="187.50"/>
   <rect class="part-kept" x="326.00" y="121.25" width="144.00" height="157.50"/>
   <rect class="part-rest" x="20.00" y="121.25" width="300.00" height="157.50"/>

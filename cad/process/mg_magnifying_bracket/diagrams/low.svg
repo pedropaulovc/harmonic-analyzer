@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Setup 6: turned over, H down on the parallels, across the jaws as Setup 4, O to the right; mg-magnifying-bracket-04-low faces L and mills the notch's lower half through to mg-magnifying-bracket-03-notch's. Left: from above, 1.8 px/mm; right: a section through the notch at the pass drawn, 4 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 6 (mg-magnifying-bracket-04-low): L to the width, then the notch through</text>
+  <text class="title" x="20" y="20">{{setup.low-side-l-width}} (mg-magnifying-bracket-04-low): L to the width, then the notch through</text>
   <!-- From above, the fixed jaw at the top, 1.8 px/mm: the jaws to scale
        (vise_jaw_width_mm 158.67), the blank 54.26 x 121.92 (the longest),
        the 1-1/2 in parallels 6 in long and 1/8 thick lying along the jaws
@@ -33,7 +33,7 @@
   <rect class="part-rest" x="189.5" y="189.2" width="45.7" height="34.3"/>
   <line class="leader" x1="195" y1="215" x2="118" y2="240"/>
   <circle class="leader-dot" cx="195" cy="215" r="2"/>
-  <text class="label" x="20" y="244">fillers (Setup 5),</text>
+  <text class="label" x="20" y="244">fillers ({{setup.fillers-setup-6}}),</text>
   <text class="label" x="20" y="258">CA on each top</text>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 22.9 px) on
        L's face pass at Y -24.128, mid-way along it, passing -X; the same

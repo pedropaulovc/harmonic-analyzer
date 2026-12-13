@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Setup 5: the finished stick, ruled face up, as the drawing shows it (0 at the left, ticks hanging from the lower edge). 3.3 px/mm along it, the width drawn 4x over; ticks schematic (every fifth drawn). Hand-drawn; styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 250" width="780" height="250" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <text class="title" x="12" y="20">Setup 5: what is gauged (ruled face up; width drawn 4× over; every fifth tick drawn)</text>
+  <text class="title" x="12" y="20">{{setup.free-clean-deburr-inspect}}: what is gauged (ruled face up; width drawn 4× over; every fifth tick drawn)</text>
   <!-- The stick: 201.93 mm = 666 px; 8.0 mm x 4 = 106 px. -->
   <rect class="part-kept" x="50" y="70" width="666" height="106"/>
   <!-- Long ticks every 14.2 mm (46.9 px) from X 56.5 mm (236 px from the left end); the half tick at 63.6 mm. -->
@@ -20,6 +20,6 @@
   <text class="label" x="270" y="208">{{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}}, height gauge</text>
   <!-- Width, by the micrometer. -->
   <path class="dims" d="M44 70 L20 70 M44 176 L20 176 M28 70 L28 176"/>
-  <text class="label" x="34" y="240">width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}}: calipers, Op 150</text>
+  <text class="label" x="34" y="240">width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}}: calipers, {{op.check-width}}</text>
   <path class="leader" d="M28 176 L60 228"/>
 </svg>

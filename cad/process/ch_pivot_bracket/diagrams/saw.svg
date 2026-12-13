@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Setup 1: two blanks sawn off the 3/4 in square bar. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 1: saw {{process.quantity:d}} blanks off the 3/4 in square bar</text>
+  <text class="title" x="20" y="20">{{setup.saw-blanks}}: saw {{process.quantity:d}} blanks off the 3/4 in square bar</text>
   <!-- The saw's vise jaw (schematic, size not on record) behind the bar beside the first cut, the bar's long end side: drawn first so the bar lies over it. -->
   <rect class="clamp" x="232" y="128" width="110" height="120.2"/>
   <rect class="part-rest" x="40" y="150" width="680" height="76.2"/>

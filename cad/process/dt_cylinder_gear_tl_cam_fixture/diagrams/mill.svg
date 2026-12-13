@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale. Left: a section through the register's axis along Y (the plane X0, the stub hole lies in it), seen from the vise's right end (+X), +Y to the right, 100 px/in: the body Ø3.25 x 1.000 (cad.register_dia_mm, cad.front_face_station_mm) back face down on a 1 in parallel (parallel_height_mm, 1/8 thick) along each jaw, gripped across the register; the jaw tops .2305 under the front face (front_over_jaws_mm); the jaws' depth and the vise seat schematic (not on record). The 23/64 drill at Y-.3402 (cad.stub_hole_offset_mm), its full diameter 1.0 mm (drill_past_mm) past the back face, its point at Z-1.1473 (stub_drill_tip_mm), drawn short at the top. Right: from above, 40 px/in, the fixed jaw at the top, the jaws drawn short; the clock-pin hole at X-.0708 Y.9254 dashed. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 4, dt-cylinder-gear-tl-cam-fixture-01-holes T2: the 23/64 through the stub hole (section at X0, 100 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.drill-ream-stub-hole}}, dt-cylinder-gear-tl-cam-fixture-01-holes T2: the 23/64 through the stub hole (section at X0, 100 px/in)</text>
   <rect class="clamp" x="77.5" y="173.05" width="60" height="176.95"/>
   <rect class="clamp" x="462.5" y="173.05" width="60" height="176.95"/>
   <rect class="fixture-support" x="137.5" y="250" width="12.5" height="100"/>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 430" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="780" height="430"/>
-  <text class="title" x="20" y="20">Setup 4, from the RIGHT end: the end mill in front of it (1 in = 100 px)</text>
+  <text class="title" x="20" y="20">{{setup.right-end-length-two}}, from the RIGHT end: the end mill in front of it (1 in = 100 px)</text>
   <line class="fixture-table" x1="60" y1="400" x2="380" y2="400"/>
   <!-- The hold as Setup 3, the bar slid along the jaws; seen from the right
        end the moving jaw is on the LEFT. -->

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in, from the front (looking +Y, X right, Z up): the bar (Ø.625, cut short) and its face, the spigot, the leaves, the pivot and the Ø.110 tail stub; the probe's ball (r .0592) on the leaves' tail-side corner, its centre .0455 past X0 and .1192 over the axis, its bottom .06, over the pivot; X0 the leaves' tail-side face. The 3-jaw's faces stand at X-1.20, left of the picture. -->
   <rect class="paper" x="0" y="0" width="760" height="350"/>
-  <text class="title" x="20" y="22">Op 110: X0 on the leaves' tail-side corner (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{op.probe-leaves}}: X0 on the leaves' tail-side corner (to scale, 300 px/in)</text>
   <rect class="part-kept" x="21.00" y="146.25" width="99.00" height="187.50"/>
   <rect class="part-kept" x="120.00" y="230.90" width="228.00" height="18.21"/>
   <rect class="part-kept" x="348.00" y="214.62" width="88.02" height="50.76"/>

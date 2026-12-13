@@ -117,6 +117,7 @@ name = "Cotton swabs"
 ref = "cotton-swabs"
 
 [[setups]]
+id = "saw-five-pieces-off"
 machine_kind = "other"
 title = "Saw five pieces off the strip"
 machine = "14 in Evolution metal-cutting miter saw"
@@ -129,6 +130,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-pieces"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -137,6 +139,7 @@ feed = "saw arm lowered by hand"
 instruction = "Saw the strip's end square (a skim). Then scribe {{process.blank_length_in:.2dot}} from it, blade on the waste side of the line, and saw a piece off with a slow, steady feed (thin stock: let the blade cut, never force it). Repeat for five pieces. File the saw burr off each piece's edges."
 
 [[setups]]
+id = "file-outline-corners-deburr"
 machine_kind = "other"
 title = "File the outline and corners, deburr, inspect"
 uses = ["stone", "soft-jaws", "radius"]
@@ -144,12 +147,13 @@ machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
 holding = "The aluminium soft jaws, on their flat faces: the piece flat between them with the edge or end being filed standing just above the jaws' top (no more than .06 out, so the thin plate does not chatter)."
 datum = "The guide edge (filed first, straight and square) for the height; the left end (filed first, square to the guide edge) for the width."
-diagram = { file = "diagrams/file.svg", alt = "To scale. Op 20 from the front: the piece flat between the soft jaws, its edge .06 above the jaw tops, the smooth file along that edge with its push stroke arrowed; and in section across the jaws, the 1/16 piece between the two soft jaws under the file." }
+diagram = { file = "diagrams/file.svg", alt = "To scale. {{op.file-edges}} from the front: the piece flat between the soft jaws, its edge .06 above the jaw tops, the smooth file along that edge with its push stroke arrowed; and in section across the jaws, the 1/16 piece between the two soft jaws under the file." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "file-edges"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
@@ -159,6 +163,7 @@ inspection = "Height {{cad.far_edge_height_min_in:.2dot}}–{{cad.far_edge_heigh
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_edge_height_band_mm}}" }]
 
 [[setups.operations]]
+id = "file-ends"
 speed_kind = "other"
 tool = "square"
 drilling = "none"
@@ -168,6 +173,7 @@ inspection = "Width {{cad.right_end_width_min_in:.2dot}}–{{cad.right_end_width
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.right_end_width_band_mm}}" }]
 
 [[setups.operations]]
+id = "file-corners"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
@@ -177,6 +183,7 @@ inspection = "Each corner R{{cad.corners_radius_min_in:.3dot}}–{{cad.corners_r
 gauge_checks = [{ gauge = "radius-gages-starrett-167-060-080", band_mm = "{{cad.corners_radius_band_mm}}" }]
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
@@ -186,6 +193,7 @@ inspection = "No burr on either face or along any edge (a fingernail drawn acros
 gauge_checks = "other"
 
 [[setups]]
+id = "black-oxide-blacken-oxpho"
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue, oil"
 uses = ["steel-wool", "alcohol", "swabs"]
@@ -197,12 +205,15 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "clean-plates"
 instruction = "Finish ({{cad.finish}}; test this setup once on a 1018 offcut first; the assembly-drilled holes stay bare and oiled at assembly): wipe the plates clean with alcohol to remove oil and filings. Hold each by its edges from here on; no sanding needed."
 
 [[setups.operations]]
+id = "blacken-plates"
 instruction = "Soak a cotton swab in Brownells Oxpho-Blue and coat both faces and every edge of each plate (stubborn spots: #0 steel wool, then re-coat). Let it work 60 seconds without drying, wipe nearly dry in one pass with a clean cloth, and once completely dry burnish with #0 steel wool. Repeat thin coats, wiping and burnishing, until each plate is an even blue-black."
 
 [[setups.operations]]
+id = "oil-and-bag"
 instruction = "Oil: wipe on {{fluid.steel.finish}}, leave it a few minutes, wipe off the excess. Bag the four plates and the spare together, labelled with the drawing number."
 inspection = "An even blue-black all over each plate, no bare spot and no coating wiping off."
 gauge_checks = "other"

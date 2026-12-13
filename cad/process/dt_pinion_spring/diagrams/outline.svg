@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="560"/>
-  <text class="title" x="20.00" y="22.00">Setup 3: the outline to saw, from above, pad end left, and its first cut (to scale, 200 px/in)</text>
+  <text class="title" x="20.00" y="22.00">{{setup.bench-free-piece-file}}: the outline to saw, from above, pad end left, and its first cut (to scale, 200 px/in)</text>
   <rect class="part-waste" x="60.00" y="80.00" width="500.00" height="120.00"/>
   <path class="datum" fill="none" d="M77.75 95.75 L156.25 95.75 L156.25 121.75 L502.21 121.75 L502.21 184.25 L77.75 184.25 Z"/>
   <path class="part-kept" d="M84.00 102.00 L150.00 102.00 L150.00 128.00 L495.96 128.00 L495.96 178.00 L84.00 178.00 Z"/>

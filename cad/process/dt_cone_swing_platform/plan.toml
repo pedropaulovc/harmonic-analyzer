@@ -558,6 +558,7 @@ name = "Arbor press, 1 ton"
 ref = "arbor-press"
 
 [[setups]]
+id = "saw-blank-gate-bar"
 machine_kind = "other"
 title = "Saw the blank, gate the bar"
 uses = ["files"]
@@ -569,26 +570,30 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw one blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, aiming at 9.73, off the bar, marked off with the steel rule, the bar flat on the saw bed. File the burrs off both sawn ends and their corners."
 feed = "saw arm lowered by hand"
-inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long (steel rule): Setup 2 faces it to {{process.faced_length_mm:in.3f}}, .07–.13 off its two ends. Shorter: saw another; longer: saw it back."
+inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long (steel rule): {{setup.underside-up-ends-holes}} faces it to {{process.faced_length_mm:in.3f}}, .07–.13 off its two ends. Shorter: saw another; longer: saw it back."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
+id = "check-thickness"
 instruction = "Check the blank's thickness at both ends and the middle with the calipers, 1/4 in in from each long edge."
 inspection = "Every reading {{process.blank_thickness_min_mm:in.3dot}}–{{process.blank_thickness_max_mm:in.3dot}} (as supplied). Outside: no cut makes the thickness; saw the blank from a length of bar that reads inside the band."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] }]
 
 [[setups.operations]]
+id = "mark-underside-edge"
 instruction = "Pick the better wide face as the UNDERSIDE (the sliding face, Ra {{cad.underside_finish_ra_uin:d}} µin as supplied) and the straighter long edge as edge E (sight both edges against the steel rule's edge). Mark U on the underside and E on that edge at one end with marking fluid (the MARKED end)."
-inspection = "The underside as rolled: no scratch the fingernail catches, no pit, no roll mark, no rust. The top face as rolled: no pit, deep scratch or rust, by eye. Either face not good: set the blank aside and saw another from a better length of the bar (Op 10)."
+inspection = "The underside as rolled: no scratch the fingernail catches, no pit, no roll mark, no rust. The top face as rolled: no pit, deep scratch or rust, by eye. Either face not good: set the blank aside and saw another from a better length of the bar ({{op.saw-blank}})."
 gauge_checks = "other"
 
 [[setups]]
+id = "underside-up-ends-holes"
 machine_kind = "other"
 title = "Underside up: ends, holes, counterbore, post taps"
 uses = ["deburr", "probe", "tap-guide"]
@@ -607,24 +612,29 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_mm}}"], clamp_mm = ["{{process.s2_overhang_mm}}", 202.9078], section_mm = { y = "{{cad.blank_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "load-blank"
 instruction = "Load: the marked end overhanging the jaws' left ends by {{process.s2_overhang_min_mm:in.2f}}–{{process.s2_overhang_max_mm:in.2f}} (calipers' depth rod from the jaws' left end face to the blank's end). Tap it down on the parallels with a soft hammer and tighten. The marked end's jack on its block, the pivot end's machinist's jack on the table, each at its place."
 
 [[setups.operations]]
+id = "place-jacks"
 instruction = "A jack the vise's body or base keeps from its place: slide it (the marked end's with its block, which may turn its 3 in outward) until the head's centre stands {{process.jack_window_marked_inset_min_in:.2dot}}–{{process.jack_window_marked_inset_max_in:.2dot}} in from the marked end and {{process.jack_window_marked_from_e_min_in:.2dot}}–{{process.jack_window_marked_from_e_max_in:.2dot}} from E, or {{process.jack_window_pivot_inset_min_in:.2dot}}–{{process.jack_window_pivot_inset_max_in:.2dot}} from the pivot end and {{process.jack_window_pivot_from_e_min_in:.2dot}}–{{process.jack_window_pivot_from_e_max_in:.2dot}} from E (rule from end and E; cutters are proven clear there). If no place in that window clears the vise, stand a jack on the vise's base itself with its head in the window (jacks may swap ends; rule from base top to bar underside picks: {{process.jack_on_base_block_min_in:.2dot}}–{{process.jack_on_base_block_max_in:.2dot}} Little Giant on block, {{process.jack_on_base_min_in:.2dot}}–{{process.jack_on_base_max_in:.2dot}} Little Giant alone, {{process.machinists_jack_min_in:.2dot}}–{{process.machinists_jack_max_in:.2dot}} machinist's jack)."
 
 [[setups.operations]]
+id = "set-jacks"
 instruction = "Jacks, the vise tight: the DTI on its magnetic base, its tip on U over each jack, zeroed; raise the jack until the needle just moves (.0005 at most), then lock it."
 
 [[setups.operations]]
+id = "zero-underside"
 instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's marked end, Z0 the underside (3D probe). Console `M6 T1` (1/4 in end mill, at least {{process.quarter_projection_min_mm:in.3dot}} out of its collet)."
 instruction_detailed = "3D probe. Zero tab Y, corner BL: on the fixed jaw's face. Raise Z clear of the work; MDI `G0 Y−1.2500`; Zero tab X, corner BL: on the blank's marked end. Raise Z clear of the work; MDI `G0 X4.7244 Y−1.2500`; ball over the underside: Z zero + setter reference. Probe out; console `M6 T1`."
 
 [[setups.operations]]
+id = "face-ends"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-swing-platform-01-holes (`M6 T1`, 1/4 in end mill; set 2800): face the marked end {{process.south_face_mm:in.3dot}} in and the pivot end to {{process.faced_length_mm:in.3f}} overall, the end mill's side square across the bar, {{process.end_levels:d}} levels of {{process.end_level_mm:in.3dot}} through, each plunged in air beside an edge. Why: Setup 4's outline takes only the last {{process.south_waste_mm:in.3dot}} and {{process.north_waste_mm:in.3dot}} off the faced ends in its one rough pass; a sawn end stands too far out (and out of square) for it."
+instruction = "Run dt-cone-swing-platform-01-holes (`M6 T1`, 1/4 in end mill; set 2800): face the marked end {{process.south_face_mm:in.3dot}} in and the pivot end to {{process.faced_length_mm:in.3f}} overall, the end mill's side square across the bar, {{process.end_levels:d}} levels of {{process.end_level_mm:in.3dot}} through, each plunged in air beside an edge. Why: {{setup.top-up-plate-seats}}'s outline takes only the last {{process.south_waste_mm:in.3dot}} and {{process.north_waste_mm:in.3dot}} off the faced ends in its one rough pass; a sawn end stands too far out (and out of square) for it."
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 milling_cuts = [
@@ -632,6 +642,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-holes"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -645,6 +656,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-holddown"
 speed_kind = "spindle"
 tool = "drill-31"
 drilling = "twist_drill"
@@ -661,25 +673,27 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "counterbore-holddown"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 instruction = "Same file, `M6 T2` (1/8 in end mill, at least {{process.eighth_projection_min_mm:in.2f}} out of its collet; set 2800): counterbore the hold-down from the underside, a `G2` helix of {{process.cbore_path_radius_mm:in.4dot}} radius about its axis, {{process.cbore_helix_pitch_mm:in.3dot}} a turn to {{cad.holddown_cbore_depth_nominal_in:.3dot}} deep, one level turn there: Ø{{cad.holddown_cbore_dia_nominal_in:.3dot}}, its floor corner the end mill's own square corner (R{{cad.holddown_cbore_corner_r_max_in:.3dot}} max: the screw head seats there)."
-diagram = { file = "diagrams/holes-cbore.svg", alt = "As Op 100's picture: the 1/8 in end mill at the last turn of its G2 helix, the counterbore Ø{{cad.holddown_cbore_dia_nominal_in:.3dot}} and {{cad.holddown_cbore_depth_nominal_in:.3dot}} deep from the underside." }
+diagram = { file = "diagrams/holes-cbore.svg", alt = "As {{op.drill-holddown}}'s picture: the 1/8 in end mill at the last turn of its G2 helix, the counterbore Ø{{cad.holddown_cbore_dia_nominal_in:.3dot}} and {{cad.holddown_cbore_depth_nominal_in:.3dot}} deep from the underside." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "holddown cbore", kind = "slot", phase = "finish", cutter_dia_mm = 3.175, axial_doc_mm = "{{process.cbore_helix_pitch_mm}}", radial_woc_mm = 3.175, stations_mm = "{{process.holddown_x2_mm}}" },
 ]
 
 [[setups.operations]]
+id = "drill-pivot"
 speed_kind = "spindle"
 tool = "drill-b"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T5` (B drill, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 1200): the pivot through in one feed, into air. Setup 4 reams it, the bar flat on the spoil plate."
+instruction = "Same file, `M6 T5` (B drill, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 1200): the pivot through in one feed, into air. {{setup.top-up-plate-seats}} reams it, the bar flat on the spoil plate."
 fluid = "drill"
-diagram = { file = "diagrams/holes-drill-b.svg", alt = "As Op 100's picture: the B drill through the pivot in one feed, into air, the jack 5/8 in nearer you." }
+diagram = { file = "diagrams/holes-drill-b.svg", alt = "As {{op.drill-holddown}}'s picture: the B drill through the pivot in one feed, into air, the jack 5/8 in nearer you." }
 rpm = 1200
 feed = "{{process.drill_b_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{process.blank_thickness_max_mm}}"
@@ -689,6 +703,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-tap-holes"
 speed_kind = "spindle"
 tool = "drill-7"
 drilling = "twist_drill"
@@ -705,6 +720,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-counterbore"
 instruction = "The counterbore: calipers' inside jaws across it twice, 90° apart; the depth rod from the underside to its floor."
 inspection = "Ø{{cad.holddown_cbore_dia_min_in:.3dot}}–{{cad.holddown_cbore_dia_max_in:.3dot}} both readings, {{cad.holddown_cbore_depth_min_in:.3dot}}–{{cad.holddown_cbore_depth_max_in:.3dot}} deep."
 gauge_checks = [
@@ -713,9 +729,11 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Counterbore shallow, its Ø inside the band: `G10 L20 P1 Z<the DRO Z + the shortfall>` (no touch-off), then Setter reference with current tool; run dt-cone-swing-platform-01-holes again from its start (its other cuts meet air or their own holes) and measure again. Its Ø under the band: run it again as it is. Ø over the band or too deep: the metal is gone: scrap the blank and make another from Setup 1."
+id = "recut-counterbore"
+instruction = "Counterbore shallow, its Ø inside the band: `G10 L20 P1 Z<the DRO Z + the shortfall>` (no touch-off), then Setter reference with current tool; run dt-cone-swing-platform-01-holes again from its start (its other cuts meet air or their own holes) and measure again. Its Ø under the band: run it again as it is. Ø over the band or too deep: the metal is gone: scrap the blank and make another from {{setup.saw-blank-gate-bar}}."
 
 [[setups.operations]]
+id = "tap-post-far"
 speed_kind = "other"
 tool = "tap-1-4-20"
 drilling = "none"
@@ -726,12 +744,15 @@ fluid = "tap"
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+id = "tap-post-near"
 instruction = "Jog Z up clear, back the tap out by hand. Run dt-cone-swing-platform-03-post-near-tap (`M6 T11`, spindle off; ends Idle over the post hole nearer E) and tap it the same way; jog up, back the tap out, blow out both holes."
 
 [[setups.operations]]
-instruction = "Lower both jacks, then unclamp. Only what Setup 4 needs (Setup 5 deburrs the rest): with the deburring tool, take any raised burr off the underside (U) at the hole mouths, the counterbore's rim and the faced ends' corners, without stoning U's face, so U seats flat on the spoil plate; and off the top mouths of the hold-down and wedge holes, where their screws' heads seat, and of the pivot hole, where the B drill's shank goes in for the zero in Setup 4."
+id = "deburr-underside"
+instruction = "Lower both jacks, then unclamp. Only what {{setup.top-up-plate-seats}} needs ({{setup.deburr-inspect}} deburrs the rest): with the deburring tool, take any raised burr off the underside (U) at the hole mouths, the counterbore's rim and the faced ends' corners, without stoning U's face, so U seats flat on the spoil plate; and off the top mouths of the hold-down and wedge holes, where their screws' heads seat, and of the pivot hole, where the B drill's shank goes in for the zero in {{setup.top-up-plate-seats}}."
 
 [[setups]]
+id = "spoil-plate-table-post"
 machine_kind = "other"
 title = "Spoil plate on the table: post screw holes"
 uses = ["deburr", "probe"]
@@ -740,7 +761,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 # Clamping kit: LittleMachineShop 1268. Uses all five 1-2-3 blocks (owner's two
 # Taytools blocks plus makerspace's three; owner ruling 2026-12-11, #3591).
-holding = "Vise off the table. The 1/2 x 6 x 18 in 6061 spoil plate on all five 1-2-3 blocks standing on edge (2 in up: room under it for the post screws and their hex key; the two Taytools blocks plus three makerspace blocks), its long edges along X: two end to end across the plate, their left faces {{process.plate_wall_left_x_mm:in.2f}} in from its left end; one along X under its right part, its left end {{process.pivot_block_x_mm:in.2f}} in from the left end and its front face {{process.pivot_block_y_mm:in.3f}} in from the front edge; two end to end across it, their left faces {{process.plate_wall_right_x_mm:in.2f}} in from the left end. One step clamp (3/8-16 stud in a T-slot, step block set level) over each of the four cross blocks, its nose on the plate at most 1-1/4 in in from the front or back edge. Blocks and clamps stay for Setup 4."
+holding = "Vise off the table. The 1/2 x 6 x 18 in 6061 spoil plate on all five 1-2-3 blocks standing on edge (2 in up: room under it for the post screws and their hex key; the two Taytools blocks plus three makerspace blocks), its long edges along X: two end to end across the plate, their left faces {{process.plate_wall_left_x_mm:in.2f}} in from its left end; one along X under its right part, its left end {{process.pivot_block_x_mm:in.2f}} in from the left end and its front face {{process.pivot_block_y_mm:in.3f}} in from the front edge; two end to end across it, their left faces {{process.plate_wall_right_x_mm:in.2f}} in from the left end. One step clamp (3/8-16 stud in a T-slot, step block set level) over each of the four cross blocks, its nose on the plate at most 1-1/4 in in from the front or back edge. Blocks and clamps stay for {{setup.top-up-plate-seats}}."
 zero = { offset = "`G54`", x = "the plate's left end", y = "the plate's front edge", z = "the plate's top (3D probe)" }
 datum = "Program dt-cone-swing-platform-04-plate-holes (T3, T8). Every move between cuts runs above the step clamps."
 diagram = { file = "diagrams/plate.svg", alt = "Plan and front, 1 px/mm: the spoil plate on the five 1-2-3 blocks on edge (dashed under it), four step clamps over the cross blocks; the L drill in the first post screw hole just right of the left blocks, its point .107 below the plate in the 2 in space over the table." }
@@ -751,10 +772,12 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.spoil_plate_length_mm}}"], supports_mm = [114.3, "{{process.pivot_block_x_mm}}"], section_mm = { y = "{{process.spoil_plate_width_mm}}", z = "{{process.spoil_plate_thickness_mm}}" } }
 
 [[setups.operations]]
+id = "zero-plate"
 instruction = "`G54` Y0 on the plate's front edge, X0 on its left end, Z0 the plate top near its middle (3D probe)."
 instruction_detailed = "3D probe. Zero tab Y, corner BL: on the front edge. Zero tab X, corner BL: on the left end. Raise Z clear of the work; MDI `G0 X9.0000 Y3.0000`; ball over the plate top: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
+id = "spot-plate-holes"
 fluid = "aluminium.drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -768,6 +791,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-plate-holes"
 speed_kind = "spindle"
 tool = "drill-l"
 drilling = "twist_drill"
@@ -783,16 +807,18 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "deburr-plate-holes"
 instruction = "Deburr both holes' mouths top and bottom with the deburring tool, and stone the plate's top round them flat: the blank's underside (U) seats there."
 
 [[setups]]
+id = "top-up-plate-seats"
 machine_kind = "other"
 title = "Top up on the plate: seats, taps, outline, relief"
 uses = ["tap-10-24", "probe", "tap-guide"]
 machine = "PM-30MV CNC / spoil plate on the table"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The spoil plate as Setup 3, blocks and clamps untouched. The blank TOP UP (U down) on the plate, E toward you (front), its marked end to the LEFT over the two L holes; two 1/4-20 x 7/8 SHCS, 1/8 in of washers under each head, up through the holes from under the plate into the post taps, snug. Trammed: E along X within .001 over its length (DTI), then both screws tight. Later ops add a #4-40 x 1/2 SHCS (hold-down) and a #10-24 x 1/2 SHCS (the waste wedge on the far edge)."
+holding = "The spoil plate as {{setup.spoil-plate-table-post}}, blocks and clamps untouched. The blank TOP UP (U down) on the plate, E toward you (front), its marked end to the LEFT over the two L holes; two 1/4-20 x 7/8 SHCS, 1/8 in of washers under each head, up through the holes from under the plate into the post taps, snug. Trammed: E along X within .001 over its length (DTI), then both screws tight. Later ops add a #4-40 x 1/2 SHCS (hold-down) and a #10-24 x 1/2 SHCS (the waste wedge on the far edge)."
 zero = { offset = "`G54`", x = "the pivot hole's axis (the B drill's shank standing in it, 3D probe), +X toward the pivot end", y = "the pivot hole's axis (the B drill's shank standing in it, 3D probe), +Y away from E", z = "the plate's top (3D probe), until the FIT branch's re-zero before dt-cone-swing-platform-09-relief moves it to the relief's floor" }
 datum = "Programs dt-cone-swing-platform-05-seat-drills to dt-cone-swing-platform-09-relief (T1, T5, T6, T9, T10, T11). Every move between cuts runs above the screw heads."
 diagram = { file = "diagrams/outline.svg", alt = "Plan from above, 1 px/mm: the whole spoil plate, the blank top up on it, E to the front, the two post screws' ends at its post taps; under the plate the five 1-2-3 blocks on edge (dashed under the blank), over it the four step clamps on the cross blocks. Below left, a section at Y0 from the front, 1 px/mm: the blocks on the table, the back post screw's washers and head under the plate, the B drill at the pivot. Below right, the pivot at 8 px/mm: the B drill down its own hole into the plate, the pivot block under it." }
@@ -801,23 +827,28 @@ vise_hold = "other"
 beam = { axis = "x", hold = "plate", extent_mm = [-235.997, 8.642], seat = "the 1/2 x 6 in 6061 spoil plate", seat_mm = [-342.28, 114.92], clamps_mm = [-213.887, -207.669, -16.635], section_mm = { y = "{{process.platform_narrowest_mm}}", z = "{{process.blank_thickness_min_mm}}" } }
 
 [[setups.operations]]
+id = "mike-thickness"
 instruction = "Before setting the blank on the plate, mike its thickness beside the pivot hole to .0001 and write it down as t (compared with VN-52's shoulder length L below to pick the relief branch)."
 inspection = "t written down on the job card."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "seat-blank"
 instruction = "Seat the blank: brush the plate clean and lay the blank top up over the L holes, E to the front. Under the plate, 1/8 in of washers on each 1/4-20 x 7/8 SHCS: push it up through its L hole and run it into the post tap with the 3/16 hex key, snug. The screws' ends sit about flush with the top face."
 
 [[setups.operations]]
+id = "tram-edge-e"
 instruction = "Tram E: the DTI on the spindle, its tip on E's face 1/2 in in from each end, traverse X; tap the blank round on the screws' float ({{process.screw_float_mm:in.3dot}} a side) until E reads the same at both ends, then tighten both screws and read again."
 inspection = "E reads within .001 end to end (the tram's target). Over: loosen, tap round and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0254] }]
 
 [[setups.operations]]
+id = "probe-pivot-axis"
 instruction = "Stand the B drill shank down in the pivot hole. 3D probe on its shank's two sides along X, then at X0 along Y: `G54` X0 Y0 its axis. Lift the drill out; Z0 the plate's top beside the blank (3D probe)."
 instruction_detailed = "The B drill shank down in the pivot hole. 3D probe: X0 midway between the shank's two sides as Reading a size says, from −X first; between them raise Z clear of the shank, cross over and lower. Raise Z clear; MDI `G0 X0`; jog to the −Y side and lower: Y0 midway the same way, from −Y first. Raise Z clear; lift the drill out. MDI `G0 X.9843 Y0` (plate top past the blank's pivot end); ball over it: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
+id = "drill-pivot-seat"
 fluid = "aluminium.drill"
 speed_kind = "spindle"
 tool = "drill-b"
@@ -836,6 +867,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "ream-pivot"
 speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
@@ -850,6 +882,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-holddown-seat"
 fluid = "aluminium.drill"
 speed_kind = "spindle"
 tool = "drill-43"
@@ -867,6 +900,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-wedge-seat"
 fluid = "aluminium.drill"
 speed_kind = "spindle"
 tool = "drill-25"
@@ -888,11 +922,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "try-shoulder-screw"
 instruction = "Spindle off at its switch, stopped: blow out the chips. Try the MHA-DT-VN-52 shoulder screw that goes with this platform down the pivot bore from the top, by hand."
 inspection = "The shoulder enters the full depth by hand (the swing is tried at assembly)."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "rework-ream-pivot"
 speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
@@ -906,6 +942,7 @@ milling_cuts = [
 instruction = "If the shoulder is refused: blow out the chips and wet the bore with {{fluid.ream}}; console `M6 T6` (.2510 reamer, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 600). MDI: `G53 G0 Z0`, `G0 X0 Y0`, `M3 S600`, `G0 Z.5906`; spindle on at its switch, set 600, hands clear; `G1 Z{{process.ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.5906`, `G53 G0 Z0`, `M5`; spindle off at its switch, stopped. Then the shoulder again (the op before)."
 
 [[setups.operations]]
+id = "rework-ream-adjustable"
 speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
@@ -915,16 +952,18 @@ fluid = "ream"
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+id = "tap-holddown-seat"
 fluid = "aluminium.tap"
 speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-swing-platform-06-holddown-tap (`M6 T11`, tap guide, spindle off; Idle over the hold-down hole). Tap #4-40 into the plate by hand under the tap guide, down through the hold-down hole, as Setup 2: {{process.tap_4_40_turns:d}} turns past the first bite ({{process.tap_4_40_depth_mm:in.2f}} into the plate), a half turn back each turn. Jog Z up, back the tap out, blow out the hole."
+instruction = "Run dt-cone-swing-platform-06-holddown-tap (`M6 T11`, tap guide, spindle off; Idle over the hold-down hole). Tap #4-40 into the plate by hand under the tap guide, down through the hold-down hole, as {{setup.underside-up-ends-holes}}: {{process.tap_4_40_turns:d}} turns past the first bite ({{process.tap_4_40_depth_mm:in.2f}} into the plate), a half turn back each turn. Jog Z up, back the tap out, blow out the hole."
 diagram = { file = "diagrams/outline-tap-4-40.svg", alt = "Section at the hold-down, 4 px/mm: the #4-40 tap down through the hold-down hole into the plate, under the tap guide and the T-handle wrench, all in the cutter colour." }
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+id = "tap-wedge-seat"
 speed_kind = "other"
 tool = "tap-10-24"
 drilling = "none"
@@ -935,9 +974,11 @@ fluid = "aluminium.tap"
 diagram = { file = "diagrams/outline-tap-10-24.svg", alt = "Section at the wedge screw's hole, 4 px/mm: the #10-24 tap down through the blank's #7 hole and through the plate, under the tap guide and the wrench." }
 
 [[setups.operations]]
+id = "fit-seat-screws"
 instruction = "Screw a #4-40 x 1/2 SHCS into the hold-down seat and a #10-24 x 1/2 SHCS into the wedge seat, each snug on the top face: the hold-down holds the pivot end, the wedge screw the waste wedge once the outline is through."
 
 [[setups.operations]]
+id = "mill-outline"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
@@ -952,25 +993,30 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "probe-pivot-end-edge"
 instruction = "Spindle off at its switch, stopped: blow the chips away. Console `M6 T99`: the 3D probe in place of T1. At Y0, the pivot-end edge's place on X, toward −X (Reading a size, a face's place; X0 kept): X0 is the pivot's axis, so that place is the edge's station."
-inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis. Outside: the outline stands off the pivot and no cut moves it back: scrap the blank; make another from Setup 1. The next op checks the notch's width."
+inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis. Outside: the outline stands off the pivot and no cut moves it back: scrap the blank; make another from {{setup.saw-blank-gate-bar}}. The next op checks the notch's width."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.north_edge_station_band_mm}}" }]
 
 [[setups.operations]]
+id = "check-lock-notch"
 instruction = "The lock notch, still on the plate: its round seat (Ø{{cad.lock_notch_width_nominal_in:.2dot}}) with two short straight sides running out to the far edge. Calipers' inside jaws down into it, across the seat at its widest, square to its sides."
-inspection = "{{cad.lock_notch_width_min_in:.2f}}–{{cad.lock_notch_width_max_in:.2f}} across. Narrow: run dt-cone-swing-platform-08-outline again from its start (its `M6 T1` puts the end mill back; it cuts only what the end mill sprang away from), then console `M6 T99` (the 3D probe back in for the next ops) and measure again. Wide: the metal is gone: scrap the blank and make another from Setup 1."
+inspection = "{{cad.lock_notch_width_min_in:.2f}}–{{cad.lock_notch_width_max_in:.2f}} across. Narrow: run dt-cone-swing-platform-08-outline again from its start (its `M6 T1` puts the end mill back; it cuts only what the end mill sprang away from), then console `M6 T99` (the 3D probe back in for the next ops) and measure again. Wide: the metal is gone: scrap the blank and make another from {{setup.saw-blank-gate-bar}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.lock_notch_width_band_mm}}" }]
 
 [[setups.operations]]
+id = "measure-shoulder-l"
 instruction = "Unscrew the wedge screw and lift the waste wedge off (it is free: never lever it against the part). Screw the VN-52 shoulder screw into the wedge seat until its shoulder seats on the plate; find the gauge-block stack that just slides between the plate and the head's underside: L, the shoulder's length. Take the screw out."
 inspection = "L read to .0001 on the job card beside t. t over L: the FIT branch, the next four ops (the relief's floor L above the underside). t at or under L: the NO-RELIEF branch: no relief; skip to the shims op."
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = [6.35, 6.4008] }]
 
 [[setups.operations]]
+id = "zero-relief-floor"
 instruction = "FIT branch only. 3D probe still in: ball over the plate's top (X.9843 Y0), Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − L>`, then Setter reference with current tool. Probe out. Z0 is now the relief's floor."
 instruction_detailed = "FIT branch only. 3D probe still in; raise Z clear of the work. MDI `G0 X.9843 Y0`; ball over the plate's top: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − L>` (the plate's top at −L), then Setter reference with current tool. Probe out."
 
 [[setups.operations]]
+id = "mill-relief"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
@@ -983,20 +1029,25 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "test-swing"
 instruction = "FIT branch only (NO-RELIEF: skip to the shims op). Take out the hold-down and the post screws. Lay the platform on the plate, its bore over the wedge seat (the flat face L was read on); VN-52 down through the bore into that seat, tight. Swing the platform a few degrees each way, clear of the clamps; push and pull its free end along the screw's axis."
 inspection = "Swings free with no tight spot; shake along the screw felt or not. Free, no shake: skip the next op. Tight: the next op. Shake: the floor went below the shoulder: cut no more; the MHA-DT-VN-73 shims set at MHA-DT-00 take up the shake, as on the NO-RELIEF branch (the shims op)."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "recut-relief"
 instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 still in from the relief: `G10 L20 P1 Z<the DRO Z + .0005>` (no touch-off; Z0 .0005 lower), then Setter reference with current tool. Console `M6 T99`: T1 out of its collet, the probe in. T1's 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; lift it out. Run dt-cone-swing-platform-09-relief again: its `M6 T1` puts T1 back (at least {{process.quarter_projection_min_mm:in.3dot}} out); repeat the swing test."
 
 [[setups.operations]]
+id = "record-shim-branch"
 instruction = "NO-RELIEF branch, or a FIT relief that shook: no swing test here. The MHA-DT-VN-73 shim washers go under the VN-52 head at assembly (MHA-DT-00), stacked until it swings free with no shake. Write \"NO-RELIEF branch\" (or \"FIT, shims\"), t and L on the job card that goes with the platform."
 
 [[setups.operations]]
+id = "unload-platform"
 instruction = "Take the hold-down and post screws out and lift the platform off the plate. Keep the VN-52 with the platform for assembly."
 
 [[setups]]
+id = "deburr-inspect"
 machine_kind = "other"
 title = "Deburr and inspect"
 uses = ["deburr", "air-chamfer-steel", "files", "surface-plate", "feelers", "arbor-press"]
@@ -1008,6 +1059,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "chamfer-top-edges"
 speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
@@ -1015,9 +1067,11 @@ sizing = "other"
 instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the milled outside edges round the top face with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), its base on the top face."
 
 [[setups.operations]]
+id = "deburr-edges-holes"
 instruction = "With the deburring tool and smooth file, to the same break: the milled edges round the underside (the as-supplied sliding face), the notch's and the relief's edges, both mouths of the four holes (two post taps, pivot, hold-down) and the counterbore's rim, the file stroked along the underside's edges only. Break E's two long corners with the file, lightly: E stays straight. Never stone the underside's face. FIT branch: check the relief floor is flat and open to the pivot end; scrape off any ridge with the deburring tool."
 
 [[setups.operations]]
+id = "chase-post-taps"
 fluid = "tap"
 speed_kind = "other"
 tool = "tap-1-4-20"
@@ -1030,20 +1084,23 @@ feed = "by hand, T-handle tap wrench"
 # rolling stress and bow the bar; check the as-supplied Ra 63 underside U on
 # the granite surface plate before blackening, without milling or stoning U.
 [[setups.operations]]
+id = "check-flatness"
 instruction = "Flatness and bow check after profiling: wipe the underside (U, Ra {{cad.underside_finish_ra_uin:d}} µin sliding face) and the granite surface plate clean, lay the platform U down on the plate, press lightly on each end in turn for rock (twist), and try a .005 feeler leaf under U along its length and across both ends."
-inspection = "No rock; the .005 feeler leaf does not enter under U. Simple bow: straighten in the next op (never mill, face, or stone U: thickness is as supplied). Twisted (rocks diagonally): scrap and remake from Setup 1."
+inspection = "No rock; the .005 feeler leaf does not enter under U. Simple bow: straighten in the next op (never mill, face, or stone U: thickness is as supplied). Twisted (rocks diagonally): scrap and remake from {{setup.saw-blank-gate-bar}}."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.127 }]
 
 [[setups.operations]]
+id = "fix-bow"
 speed_kind = "other"
 tool = "arbor-press"
 drilling = "none"
 sizing = "other"
 instruction = "If bowed only (no twist): straighten on the 1-ton arbor press on two wood or brass support blocks about 6 in apart with the crown up, protecting U with a soft pad and keeping both blocks and the ram well clear of the reamed pivot bore and tapped holes. Press in small steps, rechecking U on the surface plate after each."
-inspection = "Rechecked on the plate: no rock, the .005 leaf does not enter, and the MHA-DT-VN-52 shoulder enters the pivot bore by hand. Still bowed after three tries, marred on U, or bore binds: scrap and remake from Setup 1."
+inspection = "Rechecked on the plate: no rock, the .005 leaf does not enter, and the MHA-DT-VN-52 shoulder enters the pivot bore by hand. Still bowed after three tries, marred on U, or bore binds: scrap and remake from {{setup.saw-blank-gate-bar}}."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.127 }]
 
 [[setups]]
+id = "black-oxide-blacken-oxpho"
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
@@ -1055,12 +1112,15 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "prep-blacken"
 instruction = "Prep ({{cad.finish}}, all over, no masking; #52 hole made at assembly): test this setup once on a 1018 offcut first. Wipe the platform clean with denatured alcohol to remove oil and marker; handle by edges from here. No sanding (edges are bright, faces as supplied); touch only a rust spot or stain lightly with the 220 roll (never the underside) and re-wipe with alcohol."
 
 [[setups.operations]]
+id = "blacken"
 instruction = "Blacken with Brownells Oxpho-Blue: soak a thumb-sized cotton swab and cover every surface (bore, counterbore, tapped holes, relief; stubborn spot: #0 steel wool, then re-swab). Let work 60 seconds without drying, wipe nearly dry with a clean cloth, let dry completely, burnish with #0 steel wool, and blow strands out of the holes. Repeat thin coats with a dampened cotton pad, drying and burnishing each time until an even blue-black."
 
 [[setups.operations]]
+id = "seal-finish"
 instruction = "Seal: wipe {{fluid.finish}} on all over and into the tapped holes, leave it a few minutes, wipe off the excess."
-inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the MHA-DT-VN-52 shoulder still enters the bore by hand. Tight: open the bore with the adjustable reamer as in Setup 4 (the shoulder + .001), swab the bore with Oxpho-Blue, burnish and seal it with {{fluid.finish}} as above, and try the shoulder again."
+inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the MHA-DT-VN-52 shoulder still enters the bore by hand. Tight: open the bore with the adjustable reamer as in {{setup.top-up-plate-seats}} (the shoulder + .001), swab the bore with Oxpho-Blue, burnish and seal it with {{fluid.finish}} as above, and try the shoulder again."
 gauge_checks = "other"

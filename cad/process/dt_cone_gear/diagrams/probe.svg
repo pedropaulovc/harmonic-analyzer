@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 150 px/in, from above (X right, the operator's side down): the BS-0's 3-jaw, its body taken as Ø5.0 with its face flush with the jaw faces (not on record), cut off at the picture's edges; the bar's .30 out of the jaws to its step at X-.95, the neck, the gear (T018's Ø.4154 drawn) and its Ø.0615 bore; the 3D probe's ball (r .0592) on the free face .09 to the operator's side of the axis, its centre at the axis's height; the probe's body (R .83) dashed round it, .48 clear of the jaw faces 1.25 behind X0; X0 the free face. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Op 310: X0 on the free face (to scale, 150 px/in)</text>
+  <text class="title" x="20" y="22">{{op.probe-x-bar}}: X0 on the free face (to scale, 150 px/in)</text>
   <rect class="fixture-vise" x="282.50" y="34.00" width="90.00" height="360.00"/>
   <rect class="part-kept" x="372.50" y="103.12" width="45.00" height="93.75"/>
   <rect class="part-kept" x="417.50" y="136.50" width="82.50" height="27.00"/>

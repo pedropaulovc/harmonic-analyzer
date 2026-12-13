@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" font-family="sans-serif" font-size="13">
   <!-- Setup 4: what the bench work touches on the finished fixture, side view with a corner up, to scale at 20 px/mm: the free end at x 150, the axis at y 210. The hex .470 long (cad.hex_length_mm) and 12.83 across its corners (2 x 6.4158), the spigot Ø.4206 x .250 (cad.spigot_dia_mm, cad.spigot_length_mm) to its face at x 515.76. The F bore Ø.257 through the corners, its centre 5.842 from the free end (cad.rod_bore_station_mm; x 266.84). The 4-40 tap drill Ø2.261 hidden from the spigot face into the bore. The FULL R groove .138 from the spigot face (cad.groove_station_mm; x 445.84), R.024 (the groover's), its root Ø.3266 (cad.groove_root_dia_mm). -->
   <rect class="paper" x="0" y="0" width="760" height="450"/>
-  <text class="title" x="20" y="20">Setup 4: the finished fixture (side view, a corner up)</text>
+  <text class="title" x="20" y="20">{{setup.bench-deburr-chase-thread}}: the finished fixture (side view, a corner up)</text>
   <rect class="part-kept" x="150" y="81.68" width="238.76" height="256.64"/>
   <rect class="part-kept" x="388.76" y="103.16" width="127" height="213.68"/>
   <path class="paper" d="M433.64 103.16 L433.64 114.84 A12.2 12.2 0 0 0 458.04 114.84 L458.04 103.16 Z"/>

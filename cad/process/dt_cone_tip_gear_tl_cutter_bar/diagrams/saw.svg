@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 150 px/in: the 3/8 1018 bar (process.bar_dia_in), its long end to the left in the saw's vise, to a break line; the 2.62 in blank (process.blank_y_in) free to the right of the blade; the blade's kerf drawn .07 wide on the waste side of the mark (blade size not on record: schematic). The vise jaws are schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="22">Setup 1: saw the blank on the waste side of the mark (to scale, 150 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.saw-blank}}: saw the blank on the waste side of the mark (to scale, 150 px/in)</text>
   <path class="part-rest" d="M40 131.88L300 131.88L300 188.12L40 188.12L43 181.09L40 174.06L43 167.03L40 160L43 152.97L40 145.94L43 138.91L40 131.88Z"/>
   <rect class="part-kept" x="310.5" y="131.88" width="393" height="56.25"/>
   <rect class="clamp" x="90" y="101.88" width="150" height="30"/>

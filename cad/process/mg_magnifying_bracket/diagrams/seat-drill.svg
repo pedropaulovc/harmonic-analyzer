@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Setup 3: the #37 drill down through the foot. Left: looking along X from the right end, 2 px/mm, as the setup picture; right: the top of the blank at 8 px/mm, and the seat from above, 3 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 3 (mg-magnifying-bracket-02-seat): the #37 drill through the foot, at mounting hole 1</text>
+  <text class="title" x="20" y="20">{{setup.seat-two-mounting-holes}} (mg-magnifying-bracket-02-seat): the #37 drill through the foot, at mounting hole 1</text>
   <!-- The table at y 385. The 4 x 4 x 4 in angle plate, its upright leg's
        face on L (Y0) at x 162.4, the leg drawn .50 thick (schematic: its
        wall is not on record), 4 in tall (203.2 px, top at y 181.8), its base

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- 4 px/mm. Across the jaws seen from the RIGHT end (the seat end, X0): +Y (the fixed jaw, machined N) right, +X out of the page. Same three 1-1/4 in parallels (riser_height_mm 31.75): two under W (x=202.14..214.84, x=307.30..320.00), third against moving jaw (x=189.44..202.14) carrying the 1/8 in vise rod (r=6.35, cx=195.79, cy=226.65) against raw F. Blank across jaws depth_top_mm 29.464 (117.86 px, x=202.14..320.00). The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-02-width's first level Z 24.638 (Z .9700), pass Y -11.705 (Y -.4608, cx=273.18), running +X toward you; drawn short to a break. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3 (dt-arbor-pedestal-02-width), 4 px/mm: face E to width, N fixed + 1/8 in vise rod</text>
+  <text class="title" x="20" y="22">{{setup.face-e-width}} (dt-arbor-pedestal-02-width), 4 px/mm: face E to width, N fixed + 1/8 in vise rod</text>
   <rect class="fixture-vise" x="114.44" y="360" width="280.56" height="14"/>
   <rect class="clamp" x="134.44" y="180.22" width="55" height="179.78"/>
   <rect class="clamp" x="320" y="180.22" width="55" height="179.78"/>

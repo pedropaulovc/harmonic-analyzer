@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
   <!-- Hand picture, a section through the axis from above, to scale at 90 px/in: the plate, bond and faced blank as Op 70's picture; the AR tool (schematic) turning the outside to Ø3.1635 (process.od_aim_in) across the blank's thickness to Z−.1400 (process.od_cut_z_in), scoring the sacrificial backing plate lightly (~.010–.018) so the R.0157 insert nose clears the disc's rear face across the whole .113–.123 band. Hatched: the sawn blank outside Ø3.1635 in this section (its flats; at the corners more). -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
-  <text class="title" x="20" y="22">Setup 2, Op 80: the AR tool turns the outside to Ø3.1635 to Z−.1400, clearing the rear face (to scale, 90 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.s-4-jaw-backing-plate}}, {{op.turn-outside}}: the AR tool turns the outside to Ø3.1635 to Z−.1400, clearing the rear face (to scale, 90 px/in)</text>
   <rect class="fixture-vise" x="224" y="50" width="60" height="400"/>
   <path class="clamp" d="M336 70L336 54L284 54L284 86L300 86L300 70Z"/>
   <path class="clamp" d="M336 430L336 446L284 446L284 414L300 414L300 430Z"/>

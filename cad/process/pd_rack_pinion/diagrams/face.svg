@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
   <!-- Hand picture, a section through the axis from above (the cross-slide at the bottom), to scale at 90 px/in: the backing plate, 4 in square by 1/2 in (fixtures.pd-rack-pinion-backing-plate; the section through two opposite jaws), seated on the jaw steps; the tape-CA-tape stack (about .012, drawn 1.2 px) on its front face; the sawn blank 3.375 in across its flats (process.blank_side_in) and 1/8 thick (process.blank_axial_in) bonded on it by its rear face. The 6 in 4-jaw's jaws, steps and body are schematic (the steps are not on record). The AR tool schematic (not on record), its point on the faced plane, feeding out. Hatched: about .007 faced off (T less .118), drawn to scale (under 1 px). -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
-  <text class="title" x="20" y="22">Setup 2, Op 70: the AR tool faces the front face from the centre out past the corners (to scale, 90 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.s-4-jaw-backing-plate}}, {{op.face-front}}: the AR tool faces the front face from the centre out past the corners (to scale, 90 px/in)</text>
   <rect class="fixture-vise" x="224" y="50" width="60" height="400"/>
   <path class="clamp" d="M336 70L336 54L284 54L284 86L300 86L300 70Z"/>
   <path class="clamp" d="M336 430L336 446L284 446L284 414L300 414L300 430Z"/>

@@ -117,18 +117,20 @@ short = "hand countersink"
 ref = "deburring-set"
 
 [[setups]]
+id = "bar-face-turn-drill"
 machine_kind = "lathe"
 title = "Bar: face, turn, drill and ream the bore, part off long"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-zero = { offset = "Carriage DRO", z = "the bar end faced in Op 10: the bushing's thrust face against MHA-PD-10" }
+zero = { offset = "Carriage DRO", z = "the bar end faced in {{op.face-thrust-face}}: the bushing's thrust face against MHA-PD-10" }
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/2 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out; the AR tool facing the end to Z0, the thrust face; hatched, the face it takes off. The outside, the bore and the part-off come later, each in its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
 [[setups.operations]]
+id = "face-thrust-face"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -142,6 +144,7 @@ inspection = "Thrust face: Look: a bright, even face with no tears or chatter ri
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "turn-od"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Outside", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.run_end_z_mm}}", kept_start_z_mm = "{{cad.outer_datum_out_near_z_mm}}", kept_end_z_mm = "{{cad.kept_end_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.outer_turn_min_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}" },
@@ -154,10 +157,11 @@ instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers. Over: another finish pass. Under: scrap; part off, pull bar out, restart Setup 1."
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers. Over: another finish pass. Under: scrap; part off, pull bar out, restart {{setup.bar-face-turn-drill}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "spot-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -168,6 +172,7 @@ settings = "lathe-centre-c360"
 cut_diameter_mm = 2.0
 
 [[setups.operations]]
+id = "drill-bore"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-31"
@@ -181,6 +186,7 @@ hole_depth_mm = "{{cad.run_mm}}"
 peck = "none"
 
 [[setups.operations]]
+id = "ream-bore"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer"
@@ -192,6 +198,7 @@ settings = "lathe-ream-1260-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 
 [[setups.operations]]
+id = "part-off"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
@@ -203,33 +210,37 @@ settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups]]
+id = "bench-file-length-deburr"
 machine_kind = "other"
 title = "Bench: file to length, deburr and check"
 uses = ["surface-plate"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/file.svg", alt = "Op 70: the smooth file flat on the surface plate, the bushing on it arm face down, held square by its outside and stroked along the file." }
+diagram = { file = "diagrams/file.svg", alt = "{{op.file-to-length}}: the smooth file flat on the surface plate, the bushing on it arm face down, held square by its outside and stroked along the file." }
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "file-to-length"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the arm face) on it, the bushing held square by its outside, turning it a quarter between strokes, until the face is flat all round and the length mikes {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} (mike between every few strokes: a stroke takes well under a thou); then break both outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, clear of the faces."
-inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, micrometer. Under: scrap; make another from Setup 1."
+inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, micrometer. Under: scrap; make another from {{setup.bar-face-turn-drill}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
+id = "deburr-bore"
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Break both ends of the bore, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with a twist of the deburring set's countersink by hand, without touching the bore's wall; look down the bore from each end against a light."
-inspection = "Bore wall bright and smooth, no chatter rings or tears, by eye (chatter rings or tears: scrap; make another from Setup 1). Bore size is the .1260 reamer's; running fit accepted on MHA-PD-23 pin."
+inspection = "Bore wall bright and smooth, no chatter rings or tears, by eye (chatter rings or tears: scrap; make another from {{setup.bar-face-turn-drill}}). Bore size is the .1260 reamer's; running fit accepted on MHA-PD-23 pin."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "oil-finish"
 instruction = "Finish: wipe the bushing clean and give it, bore included, a light coat of {{fluid.finish}}."

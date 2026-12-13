@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Setup 4 (ch-pivot-bracket-03-width). Rule T22 hand picture at 4.5 px/mm. The blank (inboard_level_mm 18.542 across jaws, west_level_mm 17.78 tall) lying W down on two inner 1-1/2 in parallels (riser_height_mm 38.1, parallel_thickness_mm 3.175), machined I against the fixed jaw, 1/8 in vise rod (vise_rod_dia_mm 3.175) on a third 1-1/2 in parallel against the moving jaw; jaw tops 6.845 mm over the parallels (lying_grip_mm). Jaws' depth and vise body are not on record: drawn schematic. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line. ch-pivot-bracket-03-width's first level, Z 17.018 (width_level_mm 0.762 down from 17.78), on the middle pass at Y -6.345 wholly over the blank, fed +X (toward you); the passes at Y +0.003 and -12.692 (6.347 apart, width_stepover_mm) and the second level to Z 16.256 (the width, .640) are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="24">Setup 4, ch-pivot-bracket-03-width: W down, I on fixed jaw + vise rod, face E (4.5 px/mm)</text>
+  <text class="title" x="20" y="24">{{setup.east-side-width}}, ch-pivot-bracket-03-width: W down, I on fixed jaw + vise rod, face E (4.5 px/mm)</text>
   <rect class="fixture-vise" x="148" y="367.45" width="207" height="16"/>
   <rect class="clamp" x="300" y="165.2" width="45" height="202.25"/>
   <rect class="clamp" x="157.27" y="165.2" width="45" height="202.25"/>

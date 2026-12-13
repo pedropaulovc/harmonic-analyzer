@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 300 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.500 bar (bar_dia_in) 1.095 out of the jaw fronts (stickout_mm) before facing, so the jaw fronts stand 1.075 behind Z0 once faced. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool is schematic (its holder's size is not on record), its point on Z0 part way in, facing toward the axis. Hatched: the 0.02 face it takes off (face_allowance_in). The outside, the bevel, the hole, the tap and the slug's part-off come later in the setup, each drawn in its own operation's picture or not at all, and are not drawn. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the bar end to Z0, the nut's front face (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bar-face-turn-bevel}}, {{op.face-front}}: the AR tool faces the bar end to Z0, the nut's front face (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="61.5" y="84" width="56" height="242"/>
   <rect class="clamp" x="117.5" y="96" width="40" height="34"/>
   <rect class="clamp" x="117.5" y="280" width="40" height="34"/>
