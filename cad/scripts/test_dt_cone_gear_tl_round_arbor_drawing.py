@@ -333,6 +333,34 @@ def test_every_marked_dimension_is_placed_with_places_and_value() -> None:
         assert len(callout.splitlines()) <= 2
 
 
+def test_detail_a_relocates_groove_roots_clear_of_groove_dia() -> None:
+    """2X R.004 MAX sits above the crop's upper left and Ø.22 outside its
+    right edge so their leaders and dimension lines cannot cross."""
+    cx, cy = drawing.DETAIL.center
+    crop = drawing.DETAIL.crop_radius
+    base = {
+        "ShoulderGrooveDia": (cx + 0.017, cy + crop + 0.006),
+        "ShoulderGrooveWidth": (cx + 0.004, cy - crop - 0.006),
+        "ShoulderGrooveR": (cx + crop + 0.014, cy),
+        "SeatEndR": (cx - 0.026, cy - crop - 0.009),
+    }
+    adjusted = drawing._detail_keep_adjusted(drawing.DETAIL, base)
+    assert set(adjusted) == set(drawing.DETAIL_NAMES)
+    dia_x, dia_y = adjusted["ShoulderGrooveDia"]
+    roots_x, roots_y = adjusted["ShoulderGrooveR"]
+    # Ø.22 stands outside the crop's right edge at mid-height, inside the sheet border.
+    assert dia_x > cx + crop
+    assert dia_x < 0.410
+    assert dia_y == pytest.approx(cy)
+    # 2X R.004 MAX stands above the crop on the left, inside the top border.
+    assert roots_x < cx
+    assert roots_y > cy + crop
+    assert roots_y < 0.262
+    # Width and seat-end root stay unchanged.
+    assert adjusted["ShoulderGrooveWidth"] == base["ShoulderGrooveWidth"]
+    assert adjusted["SeatEndR"] == base["SeatEndR"]
+
+
 def test_the_cli_takes_its_own_stem(monkeypatch) -> None:
     monkeypatch.setattr(sys, "argv", ["draw", spec.PART_NAME])
     assert drawing._parse_args().part == spec.PART_NAME
