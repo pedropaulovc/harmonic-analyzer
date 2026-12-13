@@ -195,6 +195,31 @@ def test_part_authored_callouts_name_each_band_s_mate() -> None:
     assert "author_dimension_callouts(adapter)" in source
 
 
+def test_pin_hole_note_names_the_pilot_and_the_step_that_locates_it() -> None:
+    """Note 2's REF pin-hole locations are owned by MHA-PN-02's pilots at the
+    strap position the pen assembly's match-drill step sets; the note must
+    name both, and the named step must be that match-drill."""
+    import re
+
+    import _config
+    import pn_pen_assembly_sheet as pen_sheet
+    import pn_pen_hanger_spec as hanger_spec
+    from _assembly_contract import assembly_contract
+
+    hanger = _config.parts("pn-pen-hanger")["number"]
+    bar = _config.parts("mg-wheel-bar")["number"]
+    pen = assembly_contract("pn-pen").number
+    note = " ".join(callouts.callout_rows(drawing.PIN_HOLE_NOTE))
+    pilots = f"MATCH-DRILL THROUGH {hanger} {hanger_spec.PIN_PILOT_DRILL} PILOTS"
+    assert pilots in note
+    step = re.search(rf"PER {pen} STEP (\w+);", note)
+    assert step is not None
+    (owning,) = [s for s in pen_sheet.ASSEMBLY_STEPS if s.startswith(f"{step[1]}. ")]
+    assert owning.startswith(f"{step[1]}. MATCH-DRILL ")
+    assert f"{hanger_spec.PIN_PILOT_DRILL} PILOT HOLES" in owning
+    assert f"{bar} NOTE 2" in owning
+
+
 def test_clamp_position_band_is_the_mha_sh_02_tap_stack() -> None:
     import math
 
