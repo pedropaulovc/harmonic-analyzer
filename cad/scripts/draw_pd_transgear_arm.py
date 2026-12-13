@@ -253,7 +253,10 @@ _LOWER_OFFSET_X = _front_x(PLATE_TAP_STATIONS[0]) - 0.005
 FRONT_KEEP = {
     # Lower left of the pivot round, clear of datum B's tag above it.
     "PivotEndR": (0.022, FRONT_CENTER[1] + 0.010),
-    "PivotBoreDia": (0.054, _front_y(PIVOT_END_R) + 0.021),
+    # Kept at x 0.060 (not shifted left with FRONT_CENTER) so the 34-char
+    # "#9 DRILL THRU, SEE NOTE 1, SHEET 2" callout stays clear of the left
+    # border (Codjiflo r1 P1 on #4543).
+    "PivotBoreDia": (0.060, _front_y(PIVOT_END_R) + 0.021),
     # The pin bore's Ø and its callout lines stand below right of the arm,
     # right of the station stack; the upper band holds the tap and locator
     # callouts.  SOLIDWORKS centres the block on this point, midway between
@@ -284,13 +287,18 @@ FRONT_KEEP = {
     # they crowded the sockets and line B).
     "LocatorY1": (_LOCATOR_OFFSET_X, _front_y(PIVOT_END_R) + 0.0045),
     "LocatorY2": (_LOWER_OFFSET_X, _front_y(-PIVOT_END_R) - 0.0045),
-    # Five callout lines under the stacked-band value (six ran the block
-    # from the border to the arm's top edge: machinist review of
-    # 2cb922430). SOLIDWORKS centres the block on this point, so the dropped
-    # line frees about 1.4 mm at each end; 0.5 mm lower splits it, about
-    # 1.9 mm under the border and 0.9 mm over the edge.
-    "LocatorDia1": (0.256, _front_y(PIVOT_END_R) + 0.0144),
+    # Two lines ("Ø.1240" and "2X REAM THRU, SEE NOTE 2, SHEET 2"): aligned
+    # with PivotBoreDia and PLATE_CALLOUT_XY so datum C stands cleanly outside
+    # the arm outline beneath its underline, well inside the upper border.
+    "LocatorDia1": (0.258, _front_y(PIVOT_END_R) + 0.0195),
 }
+# Datum feature symbol C stands outside the arm silhouette, above the Ø.126
+# pin bore and below LocatorDia1's underline (v57 re-review gating clarity,
+# rule 14: previously sat inside the arm outline at y -9 mm).
+DATUM_C_XY = (
+    _front_x(PIN_STATION) + 0.015,
+    _front_y(edge_half_width(PIN_STATION)) + 0.007,
+)
 # Controlling vertical location of the .55 right end face from the datum B-C
 # axis (datum B centre to the end face's top corner; v57 machinist review
 # gating blocker, rules 1 and 10): inner vertical dimension above section A-A's
@@ -490,7 +498,7 @@ NOTES_XY = (0.016, 0.090)
 _PLATE_DRILL_R = blind_cut_dia_mm(PLATE_TAP_SPEC) / 2.0
 _CALLOUT_Y = _front_y(PIVOT_END_R) + 0.0232
 # Between the pivot bore's callout and the locator's, above section label B.
-PLATE_CALLOUT_XY = (0.154, _CALLOUT_Y)
+PLATE_CALLOUT_XY = (0.156, _CALLOUT_Y)
 # Their stations print as references: the plate's holes set them.
 TAP_STATION_REFERENCES = ("PlateTapStation1", "PlateTapStation2")
 # The latch-pin hole's depth rides its callout as REF (round 2: a depth is
@@ -945,19 +953,64 @@ requirement(
 
 
 _PRECISION_FOLLOWS_DOC = -2  # swDimensionPrecisionSettings_e.swPrecisionFollowsDocumentSetting
-_PREF_UNITS_LINEAR_DECIMAL_PLACES = 49  # swUserPreferenceIntegerValue_e.swUnitsLinearDecimalPlaces
+_DETAILING_LINEAR_DIM_PRECISION = 24  # swUserPreferenceIntegerValue_e.swDetailingLinearDimPrecision
+_DETAILING_LINEAR_DIMENSION = 206  # swUserPreferenceOption_e.swDetailingLinearDimension
+# swUserPreferenceIntegerValue_e.swDetailingSectionViewLineStyleDisplay (542)
+# and swDetailingSectionViewLineStyleDisplay_StandardWithConnector (0).
+_SECTION_LINE_STYLE_DISPLAY = 542
+_SECTION_LINE_STYLE_CONNECTED = 0
+# swUserPreferenceToggle_e.swDetailingScaleWithSectionTextHeight (311) and
+# swUserPreferenceDoubleValue_e.swDetailingSectionArrowLength (29): 6 mm arrows
+# keep section B-B's bottom letter B clear of PlateTapStation2's extension line
+# 15 mm to the right of the cutting plane.
+_SECTION_SCALE_WITH_TEXT_HEIGHT = 311
+_SECTION_ARROW_LENGTH_PREF = 29
+_SECTION_ARROW_LENGTH_M = 0.006
+
+
+def _configure_section_cutting_lines(drawing_model: Any) -> None:
+    """Connect every section cutting plane arrow-to-arrow and size its arrows
+    to clear the adjacent (1.6431) witness line (rules 9 and 14)."""
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    if not extension.SetUserPreferenceInteger(
+        _SECTION_LINE_STYLE_DISPLAY, 0, _SECTION_LINE_STYLE_CONNECTED
+    ):
+        raise RuntimeError("failed to set connected section cutting lines")
+    if (
+        int(extension.GetUserPreferenceInteger(_SECTION_LINE_STYLE_DISPLAY, 0))
+        != _SECTION_LINE_STYLE_CONNECTED
+    ):
+        raise RuntimeError("section cutting-line style did not persist")
+    if not extension.SetUserPreferenceToggle(_SECTION_SCALE_WITH_TEXT_HEIGHT, 0, False):
+        raise RuntimeError("failed to disable section arrow text-height scaling")
+    if bool(extension.GetUserPreferenceToggle(_SECTION_SCALE_WITH_TEXT_HEIGHT, 0)):
+        raise RuntimeError("section arrow text-height scaling did not persist")
+    if not extension.SetUserPreferenceDouble(
+        _SECTION_ARROW_LENGTH_PREF, 0, _SECTION_ARROW_LENGTH_M
+    ):
+        raise RuntimeError("failed to set section arrow length")
+    actual_length = float(extension.GetUserPreferenceDouble(_SECTION_ARROW_LENGTH_PREF, 0))
+    if not math.isclose(actual_length, _SECTION_ARROW_LENGTH_M, abs_tol=1e-9):
+        raise RuntimeError(
+            f"section arrow length did not persist: {actual_length!r} != {_SECTION_ARROW_LENGTH_M!r}"
+        )
 
 
 def _assert_sheet_linear_precision(
     adapter: Any, dimension: Any, *, expected_places: int, label: str
 ) -> None:
     """Verify a sheet-added controlling linear dimension prints at the inch
-    document's default places without mutating precision at render time."""
+    document's detailing linear-dimension precision without mutating precision
+    at render time."""
     display = _early_bound(dimension, "IDisplayDimension")
     places = int(display.GetPrimaryPrecision2())
     if places == _PRECISION_FOLLOWS_DOC:
         extension = _early_bound(adapter.currentModel.Extension, "IModelDocExtension")
-        places = int(extension.GetUserPreferenceInteger(_PREF_UNITS_LINEAR_DECIMAL_PLACES, 0))
+        places = int(
+            extension.GetUserPreferenceInteger(
+                _DETAILING_LINEAR_DIM_PRECISION, _DETAILING_LINEAR_DIMENSION
+            )
+        )
     if places != expected_places:
         raise RuntimeError(f"{label} prints {places} decimal places, not {expected_places}")
 
@@ -1520,6 +1573,7 @@ def build(adapter: Any) -> dict[str, str]:
     # Explicit per-view scale: a view placed without one can silently
     # auto-scale, which shifts every coordinate-based pick on it.
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
+    _configure_section_cutting_lines(drawing_model)
     section = create_section_view(
         adapter,
         front,
@@ -1602,10 +1656,10 @@ def build(adapter: Any) -> dict[str, str]:
             ),
         ),
         "datum:C": PmiDrawingPlacement(
-            front, (_front_x(PIN_STATION) + 0.018, FRONT_CENTER[1] - 0.009),
+            front, DATUM_C_XY,
             attachment_xy=_rim_point(
                 adapter, front, station_mm=PIN_STATION, radius_mm=bore_dia["C"] / 2.0,
-                bearing_deg=-27.0, label="datum C pin bore rim",
+                bearing_deg=55.0, label="datum C pin bore rim",
             ),
         ),
         # The stud's two frames stand stacked in section A-A right of its

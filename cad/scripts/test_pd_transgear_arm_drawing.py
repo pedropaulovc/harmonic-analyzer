@@ -588,7 +588,7 @@ def test_each_import_phase_proves_the_precision_of_the_dimensions_it_imports(
     for name in (
         "check", "read_required_properties", "create_blank_drawing_sheets",
         "stamp_drawing_summary", "set_hidden_lines_removed", "set_dimension_callouts",
-        "_reference_dimensions", "_set_stock_text",
+        "_configure_section_cutting_lines", "_reference_dimensions", "_set_stock_text",
         "_end_radius_to_arc", "offset_dimension_text", "project_part_pmi",
         "_one_frame_per_dowel_group", "_end_half_width_dimension",
         "_latch_pin_vertical_location", "_overall_reference", "_set_tap_callout_text",
@@ -846,11 +846,12 @@ def test_sheet_linear_precision_guard_reads_document_default(
     monkeypatch: pytest.MonkeyPatch, primary: int, doc_places: int, ok: bool
 ) -> None:
     """Newly created sheet dimensions report swPrecisionFollowsDocumentSetting
-    (-2); the guard resolves that to the document's linear decimal places and
-    fails loud on any mismatch without mutating precision."""
+    (-2); the guard resolves that via swDetailingLinearDimPrecision (24) /
+    swDetailingLinearDimension (206) and fails loud on mismatch without
+    mutating precision."""
     display = SimpleNamespace(GetPrimaryPrecision2=lambda: primary)
     extension = SimpleNamespace(
-        GetUserPreferenceInteger=lambda pref, opt: doc_places if (pref, opt) == (49, 0) else -1
+        GetUserPreferenceInteger=lambda pref, opt: doc_places if (pref, opt) == (24, 206) else -1
     )
     adapter = SimpleNamespace(currentModel=SimpleNamespace(Extension=extension))
     monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
@@ -862,6 +863,118 @@ def test_sheet_linear_precision_guard_reads_document_default(
         return
     drawing._assert_sheet_linear_precision(
         adapter, display, expected_places=2, label="end face top"
+    )
+
+
+def test_pivot_bore_callout_clears_left_border_and_tap_callout() -> None:
+    """Codjiflo r1 P1 (#4543): PivotBoreDia stays at x = 0.060 so its 34-char
+    callout stays inside the inner left border and clear of the tap callout."""
+    pivot_lines = ["Ø.196", *arm_notes.PIVOT_BORE_CALLOUT.splitlines()]
+    pivot_box = _centred_box(pivot_lines, drawing.FRONT_KEEP["PivotBoreDia"])
+    tap_lines = ["2X Ø .136 THRU ALL", "8-32 UNC THRU ALL", arm_notes.PLATE_TAP_QUALIFIER]
+    tap_box = _centred_box(tap_lines, drawing.PLATE_CALLOUT_XY)
+    sheet_top = DRAWING_TEMPLATES[drawing.SPEC.layout].height_m - _BORDER
+    assert pivot_box[0] > _BORDER
+    assert pivot_box[3] < sheet_top - 0.005
+    assert pivot_box[2] < tap_box[0]
+
+
+def test_datum_c_stands_outside_the_arm_below_locator_callout() -> None:
+    """v57 re-review gating clarity (rule 14): datum feature symbol C stands
+    wholly above the arm's upper tapered edge and clear below LocatorDia1."""
+    cx, cy = drawing.DATUM_C_XY
+    station = _front_station(cx)
+    top_edge_y = drawing._front_y(geometry.edge_half_width(station))
+    locator_lines = [".1240", *arm_notes.LOCATOR_CALLOUT_TEXT.splitlines()]
+    locator_box = _centred_box(locator_lines, drawing.FRONT_KEEP["LocatorDia1"])
+    sheet_top = DRAWING_TEMPLATES[drawing.SPEC.layout].height_m - _BORDER
+    # Box is ~7 mm tall rising from cy; clear of the arm below and LocatorDia1 above.
+    assert cy > top_edge_y + 0.005
+    assert cy + 0.007 < locator_box[1] - 0.005
+    assert locator_box[3] < sheet_top - 0.005
+
+
+def test_section_cutting_lines_are_connected_and_clear_plate_tap_witness(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Rules 9 and 14: cutting planes connect arrow-to-arrow (542 = 0) and use
+    6 mm arrows (311 = False, 29 = 0.006) before create_section_view so B-B's
+    bottom letter B clears PlateTapStation2's extension line 15 mm right."""
+    import inspect
+
+    assert drawing._SECTION_LINE_STYLE_DISPLAY == 542
+    assert drawing._SECTION_LINE_STYLE_CONNECTED == 0
+    assert drawing._SECTION_SCALE_WITH_TEXT_HEIGHT == 311
+    assert drawing._SECTION_ARROW_LENGTH_PREF == 29
+    assert drawing._SECTION_ARROW_LENGTH_M == pytest.approx(0.006)
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+
+    class _FakeExtension:
+        def __init__(
+            self,
+            *,
+            accept_int: bool = True,
+            read_int: int = 0,
+            accept_toggle: bool = True,
+            read_toggle: bool = False,
+            accept_double: bool = True,
+            read_double: float = 0.006,
+        ) -> None:
+            self.accept_int = accept_int
+            self.read_int = read_int
+            self.accept_toggle = accept_toggle
+            self.read_toggle = read_toggle
+            self.accept_double = accept_double
+            self.read_double = read_double
+            self.calls: list[tuple[str, int, int, object]] = []
+
+        def SetUserPreferenceInteger(self, pref: int, opt: int, val: int) -> bool:
+            self.calls.append(("int", pref, opt, val))
+            return self.accept_int
+
+        def GetUserPreferenceInteger(self, pref: int, opt: int) -> int:
+            assert (pref, opt) == (542, 0)
+            return self.read_int
+
+        def SetUserPreferenceToggle(self, pref: int, opt: int, val: bool) -> bool:
+            self.calls.append(("toggle", pref, opt, val))
+            return self.accept_toggle
+
+        def GetUserPreferenceToggle(self, pref: int, opt: int) -> bool:
+            assert (pref, opt) == (311, 0)
+            return self.read_toggle
+
+        def SetUserPreferenceDouble(self, pref: int, opt: int, val: float) -> bool:
+            self.calls.append(("double", pref, opt, val))
+            return self.accept_double
+
+        def GetUserPreferenceDouble(self, pref: int, opt: int) -> float:
+            assert (pref, opt) == (29, 0)
+            return self.read_double
+
+    ok_ext = _FakeExtension()
+    drawing._configure_section_cutting_lines(SimpleNamespace(Extension=ok_ext))
+    assert ok_ext.calls == [
+        ("int", 542, 0, 0),
+        ("toggle", 311, 0, False),
+        ("double", 29, 0, 0.006),
+    ]
+    for kwargs, match in (
+        ({"accept_int": False}, "failed to set connected"),
+        ({"read_int": 1}, "cutting-line style did not persist"),
+        ({"accept_toggle": False}, "failed to disable"),
+        ({"read_toggle": True}, "text-height scaling did not persist"),
+        ({"accept_double": False}, "failed to set section arrow length"),
+        ({"read_double": 0.012}, "arrow length did not persist"),
+    ):
+        with pytest.raises(RuntimeError, match=match):
+            drawing._configure_section_cutting_lines(
+                SimpleNamespace(Extension=_FakeExtension(**kwargs))
+            )
+
+    build_src = inspect.getsource(drawing.build)
+    assert build_src.index("_configure_section_cutting_lines(drawing_model)") < build_src.index(
+        "create_section_view("
     )
 
 
