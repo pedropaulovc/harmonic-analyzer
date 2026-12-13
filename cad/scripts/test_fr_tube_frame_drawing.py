@@ -74,12 +74,45 @@ def test_tube_supply_fits_the_41_in_stock_bought() -> None:
 
 def test_callouts_link_numbered_notes_and_view_a_has_room() -> None:
     import draw_fr_tube_frame as drawing
+    import fr_frame_assembly_steps as frame_steps
 
     assert drawing.BELOW_CALLOUTS["Length"] == f"SEE NOTE {drawing.LENGTH_FIT_NOTE_NUMBER}"
     assert drawing.OD_REFERENCE_SUFFIX.endswith(f"SEE NOTE {drawing.OD_FIT_NOTE_NUMBER}")
-    for number in (drawing.OD_FIT_NOTE_NUMBER, drawing.LENGTH_FIT_NOTE_NUMBER):
+    assert drawing.CROSS_HOLE_MATES == (
+        f"LOCATE PER {frame_steps.DRAWING_NUMBER}; SEE NOTE {drawing.CROSS_HOLE_NOTE_NUMBER}"
+    )
+    for number in (
+        drawing.OD_FIT_NOTE_NUMBER,
+        drawing.LENGTH_FIT_NOTE_NUMBER,
+        drawing.CROSS_HOLE_NOTE_NUMBER,
+    ):
         assert f"\n{number}. " in f"\n{drawing.NOTES}"
     assert "\n" not in drawing.CROSS_HOLE_SUFFIX + drawing.CROSS_HOLE_MATES
+    # Rule 4: the sockets are made last and print the hand-slip acceptance on
+    # MHA-FR-01 and MHA-FR-02; this sheet's Note 1 names the mates only.
+    assert "SLIDES" not in drawing.NOTES
+    assert "ROCK" not in drawing.NOTES
+    assert "MHA-FR-01" in drawing.NOTES and "MHA-FR-02" in drawing.NOTES
+    assert "FITTED TO THIS OD" in drawing.NOTES
+    # Rule 4 form 2: Note 3 names the socket clearance-hole pilot owners and
+    # the MHA-FR-00 transfer/drill steps from fr_frame_assembly_steps.
+    lower_steps = (
+        f"{frame_steps.DRAWING_NUMBER} STEPS "
+        f"{frame_steps.step_number(frame_steps.LOWER_HOLES_MARKED_KEY)}, "
+        f"{frame_steps.step_number(frame_steps.LOWER_HOLES_DRILLED_KEY)}"
+    )
+    upper_steps = (
+        f"STEPS {frame_steps.step_number('upper-holes-marked')}, "
+        f"{frame_steps.step_number('upper-holes-drilled')}"
+    )
+    assert lower_steps in drawing.NOTES
+    assert upper_steps in drawing.NOTES
+    assert "WITH MHA-FR-" not in drawing.CROSS_HOLE_MATES
+    assert math.isclose(
+        drawing.UPPER_CROSS_HOLE_FROM_TOP / 25.4,
+        (fr_tube_frame_spec.COLUMN_LENGTH - fr_tube_frame_spec.UPPER_CROSS_HOLE_Y) / 25.4,
+        abs_tol=1e-9,
+    )
     # The arrow's letter stands under VIEW A's caption and over the tube top.
     text_xy, tip_xy = drawing.VIEW_A_ARROW
     caption_bottom = drawing.VIEW_A_CAPTION_XY[1] - 2 * 0.0045

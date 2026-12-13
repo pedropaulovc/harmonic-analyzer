@@ -49,6 +49,7 @@ from _drawing_dimensions import (
     set_dimension_callouts,
     set_reference_dimension,
 )
+from _drawing_edge_dimensions import add_edge_dimension, assert_dimension_measures
 from _drawing_edges import (
     face_silhouettes_through,
     scan_view_edges,
@@ -65,6 +66,7 @@ from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
 from _session import run_build
 import _telemetry
+import fr_frame_assembly_steps as _frame_steps
 from fr_tube_frame_spec import (
     COLUMN_LENGTH,
     CROSS_HOLE_DIAMETER,
@@ -74,6 +76,7 @@ from fr_tube_frame_spec import (
     LENGTH_SUPPLY_CALLOUT,
     LOWER_CROSS_HOLE_Y,
     OUTER_DIA,
+    UPPER_CROSS_HOLE_Y,
 )
 from fr_tube_frame_spec import (
     DRAWING_PRECISION_BY_NAME as _P,
@@ -179,6 +182,19 @@ LENGTH_CENTER = (0.110, 0.220)
 END_CENTER = (0.060, 0.372)
 ISO_CENTER = (0.220, 0.280)
 _TUBE_TOP_Y = LENGTH_CENTER[1] + COLUMN_LENGTH / 10000.0
+_TUBE_BOTTOM_Y = LENGTH_CENTER[1] - COLUMN_LENGTH / 10000.0
+UPPER_CROSS_HOLE_FROM_TOP = COLUMN_LENGTH - UPPER_CROSS_HOLE_Y
+# Reference axial distances for the two transferred cross holes, nested inside
+# Length's witness pair on the left of the tube (rule 4 form 2, rule 10).
+STATION_REF_X = LENGTH_CENTER[0] - 0.022
+UPPER_STATION_REF_XY = (
+    STATION_REF_X,
+    _TUBE_TOP_Y - UPPER_CROSS_HOLE_FROM_TOP / 5000.0 - 0.010,
+)
+LOWER_STATION_REF_XY = (
+    STATION_REF_X,
+    _TUBE_BOTTOM_Y + LOWER_CROSS_HOLE_Y / 5000.0 + 0.010,
+)
 _END_VIEW_RADIUS = OUTER_DIA / 2.0 * END_VIEW_SCALE / 1000.0
 VIEW_A_CAPTION = "VIEW A\nSCALE 2:1"
 # The caption's upper-left, under the end view's centre marks (they reach
@@ -195,41 +211,51 @@ VIEW_A_ARROW = (
 )
 
 # Numbered notes (rule 7): each callout links its note by SEE NOTE n, so the
-# callouts stay within two lines of words. Note 1 is the OD's matched fit
-# (rule 4: both mates by name and number, and the acceptance); note 2 the
-# cut length's fit-up at assembly (rule 19): the end the MHA-FR-00 cut-to-mark
-# step trims -- the top -- and the cap condition it is marked to, as the
-# acceptance (run 20261107T121814924Z, 3/3: 'TO FIT ... STACK' named no
-# setting; the chamfer is the front view's callout, not a note step). No step
-# number: #2275 renumbers MHA-FR-00 into single-action steps.
+# callouts stay within two lines of words. Note 1 names the two sockets fitted
+# to this tube's OD (rule 4: the sockets are made last and print the acceptance
+# on MHA-FR-01 and MHA-FR-02; this sheet prints no acceptance of its own).
+# Note 2 states the cut length's fit-up at assembly (rule 19): the top end is
+# trimmed to the cap stack. Note 3 names each cross hole's socket pilot owner
+# and MHA-FR-00 transfer/drill steps (rule 4 form 2).
 _BASE_ROW = _config.parts("fr-harmonic-base")
 _TOP_ROW = _config.parts("fr-top-frame")
+_FRAME_DRAWING = _frame_steps.DRAWING_NUMBER
+_LOWER_MARK_STEP = _frame_steps.step_number(_frame_steps.LOWER_HOLES_MARKED_KEY)
+_LOWER_DRILL_STEP = _frame_steps.step_number(_frame_steps.LOWER_HOLES_DRILLED_KEY)
+_UPPER_MARK_STEP = _frame_steps.step_number("upper-holes-marked")
+_UPPER_DRILL_STEP = _frame_steps.step_number("upper-holes-drilled")
 OD_FIT_NOTE_NUMBER = 1
 LENGTH_FIT_NOTE_NUMBER = 2
+CROSS_HOLE_NOTE_NUMBER = 3
 OD_REFERENCE_SUFFIX = f")\nSEE NOTE {OD_FIT_NOTE_NUMBER}"
 LENGTH_FIT_CALLOUT = f"SEE NOTE {LENGTH_FIT_NOTE_NUMBER}"
 NOTES = "\n".join(
     (
         f"{OD_FIT_NOTE_NUMBER}. MATCHED FIT: {_BASE_ROW['number']} "
         f"{str(_BASE_ROW['title']).upper()} AND",
-        f"    {_TOP_ROW['number']} TOP FRAME SOCKETS ARE FITTED TO THIS TUBE;",
-        "    IT SLIDES IN BY HAND, NO PERCEPTIBLE ROCK.",
-        f"{LENGTH_FIT_NOTE_NUMBER}. CUT TOP END AT MHA-FR-00 ASSEMBLY: "
+        f"    {_TOP_ROW['number']} TOP FRAME SOCKETS ARE FITTED TO THIS OD.",
+        f"{LENGTH_FIT_NOTE_NUMBER}. CUT TOP END AT {_FRAME_DRAWING} ASSEMBLY: "
         f"{_config.parts('fr-vn-tube-frame-cap')['number']} FULLY ON ITS",
         f"    INSIDE SEAT, ITS SKIRT CLEAR OF THE {_TOP_ROW['number']} RECESS FLOOR.",
+        f"{CROSS_HOLE_NOTE_NUMBER}. TRANSFER LOWER FROM {_BASE_ROW['number']} "
+        f"SOCKET CLEARANCE HOLE ({_FRAME_DRAWING} STEPS {_LOWER_MARK_STEP}, "
+        f"{_LOWER_DRILL_STEP});",
+        f"    UPPER FROM {_TOP_ROW['number']} SOCKET CLEARANCE HOLE "
+        f"(STEPS {_UPPER_MARK_STEP}, {_UPPER_DRILL_STEP}).",
     )
 )
 # The sheet's notes as the feature manifest reads them (export_features).
 DRAWING_NOTES = NOTES
 # Upper-left of the note block: under the length view and the cross-hole
 # callout, above the title block (top 65.8 mm).
-NOTES_XY = (0.020, 0.100)
+NOTES_XY = (0.020, 0.103)
 
 # Per-view survivors of the marked-dimension import.
 END_KEEP: dict[str, tuple[float, float]] = {}
 # The cut length parks left of the tube; the cross-hole callout stands right
-# of it at the lower station. Neither station prints: each is match-drilled
-# with its mate (CROSS_HOLE_MATES).
+# of it at the lower station. REF distances from each tube end nest inside the
+# cut length on the left (_add_cross_hole_station_references); the assembly
+# sockets own the true hole locations (CROSS_HOLE_MATES / note 3).
 LENGTH_KEEP = {
     "Length": (LENGTH_CENTER[0] - 0.050, LENGTH_CENTER[1]),
     "CrossHoleDia": (
@@ -238,12 +264,11 @@ LENGTH_KEEP = {
     ),
 }
 # The cross holes' one callout (rule 26: count and size, then process, then
-# depth), its stations' match-drill mates on the line under it (rule 7).
+# depth), naming the locating assembly and linked note on the line under it
+# (rule 4 form 2, rule 7).
 CROSS_HOLE_PREFIX = "2X <MOD-DIAM>"
-CROSS_HOLE_SUFFIX = " MATCH-DRILL AT ASSEMBLY THRU BOTH WALLS"
-CROSS_HOLE_MATES = (
-    f"UPPER WITH {_TOP_ROW['number']}, LOWER WITH {_BASE_ROW['number']}"
-)
+CROSS_HOLE_SUFFIX = " THRU BOTH WALLS; TRANSFER AT ASSEMBLY"
+CROSS_HOLE_MATES = f"LOCATE PER {_FRAME_DRAWING}; SEE NOTE {CROSS_HOLE_NOTE_NUMBER}"
 # The end breaks' size is a native chamfer dimension (``AddChamferDim``) whose
 # leader lands on the chamfer itself. The part's ``EndChamfer`` is a linear
 # distance: imported, it drew opposed arrows on the top face's extension well
@@ -274,7 +299,7 @@ _CHAMFER_ANGLE = 1  # IDisplayDimension.ChamferPrecision index: angle
 # end's is the cap's lead-in, the bottom end's clears MHA-FR-01's socket
 # floor corner. One dimension at the top end; the edges it names ride over
 # the value.
-CHAMFER_EDGE_CALLOUT = "BOTH ENDS"
+CHAMFER_EDGE_CALLOUT = "BOTH ENDS OD"
 # The cut length is set at assembly: the supply size rides above the (40.109)
 # reference and SEE NOTE 2 below it (rule 19), so the requirement is flagged
 # on the length itself.
@@ -545,6 +570,111 @@ def _add_top_chamfer_dimension(
     return settled
 
 
+def _cross_hole_rim_edge(edges: Any, station_y_mm: float, *, label: str) -> Any:
+    """Return the visible +Z outer-wall mouth edge of the cross hole at ``station_y_mm``."""
+    hole_radius_m = CROSS_HOLE_DIAMETER / 2000.0
+    outer_radius_m = OUTER_DIA / 2000.0
+    matches: list[Any] = []
+    for item in edges.edges:
+        if item.circle is not None or item.line is not None:
+            continue
+        edge = _early_bound(item.edge, "IEdge")
+        faces = edge.GetTwoAdjacentFaces2() or ()
+        if len(faces) != 2 or any(face is None for face in faces):
+            continue
+        hole_cyl = None
+        has_outer = False
+        for face in faces:
+            surface = _early_bound(_early_bound(face, "IFace2").GetSurface(), "ISurface")
+            if not surface.IsCylinder():
+                continue
+            params = tuple(float(value) for value in surface.CylinderParams)
+            radius_m = params[6]
+            if abs(radius_m - hole_radius_m) < 1e-6:
+                hole_cyl = params
+            elif abs(radius_m - outer_radius_m) < 1e-6:
+                has_outer = True
+        if hole_cyl is None or not has_outer:
+            continue
+        if abs(hole_cyl[1] * 1000.0 - station_y_mm) > 1e-3:
+            continue
+        # IEdge::GetCurve must precede GetCurveParams2 so SolidWorks populates the curve.
+        if edge.GetCurve() is None:
+            continue
+        curve_params = edge.GetCurveParams2()
+        if not curve_params or len(curve_params) < 6 or float(curve_params[2]) <= 0.0:
+            continue
+        matches.append(edge)
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"expected one visible +Z cross-hole rim for {label} at y={station_y_mm:g} mm, "
+            f"found {len(matches)}"
+        )
+    return matches[0]
+
+
+@_telemetry.traced("drawing.cross_hole_station_references")
+def _add_cross_hole_station_references(adapter: Any, length: Any) -> None:
+    """Add REF vertical distances from each tube end to its cross-hole axis."""
+    edges = scan_view_edges(length, label="tube length cross-hole references")
+    rim_radius = OUTER_DIA / 2.0 - END_CHAMFER
+    top_rim = edges.circle_at(
+        (0.0, COLUMN_LENGTH, 0.0),
+        rim_radius,
+        axis=(0.0, 1.0, 0.0),
+        label="tube top end rim",
+    ).edge
+    bottom_rim = edges.circle_at(
+        (0.0, 0.0, 0.0),
+        rim_radius,
+        axis=(0.0, 1.0, 0.0),
+        label="tube bottom end rim",
+    ).edge
+    specs = (
+        (
+            "upper cross-hole reference from top end",
+            top_rim,
+            _cross_hole_rim_edge(edges, UPPER_CROSS_HOLE_Y, label="upper cross hole"),
+            UPPER_CROSS_HOLE_FROM_TOP,
+            UPPER_STATION_REF_XY,
+            (LENGTH_CENTER[0], _TUBE_TOP_Y),
+            (LENGTH_CENTER[0], _TUBE_TOP_Y - UPPER_CROSS_HOLE_FROM_TOP / 5000.0),
+        ),
+        (
+            "lower cross-hole reference from bottom end",
+            bottom_rim,
+            _cross_hole_rim_edge(edges, LOWER_CROSS_HOLE_Y, label="lower cross hole"),
+            LOWER_CROSS_HOLE_Y,
+            LOWER_STATION_REF_XY,
+            (LENGTH_CENTER[0], _TUBE_BOTTOM_Y),
+            (LENGTH_CENTER[0], _TUBE_BOTTOM_Y + LOWER_CROSS_HOLE_Y / 5000.0),
+        ),
+    )
+    for label, end_edge, hole_edge, expected_mm, text_xy, p0, p1 in specs:
+        display = add_edge_dimension(
+            adapter,
+            length,
+            p0=p0,
+            p1=p1,
+            text_xy=text_xy,
+            label=label,
+            orientation="vertical",
+            entities=(end_edge, hole_edge),
+        )
+        assert_dimension_measures(
+            adapter,
+            display,
+            expected_mm=expected_mm,
+            label=label,
+            entities=(end_edge, hole_edge),
+            tolerance_mm=1e-3,
+        )
+        annotation = _early_bound(display, "IDisplayDimension").GetAnnotation()
+        if annotation is None:
+            raise RuntimeError(f"{label} has no native annotation")
+        set_reference_dimension(adapter, annotation, label=label)
+
+
 def _add_view_a_arrow(adapter: Any, length: Any) -> None:
     """The letter arrow on the length view's top end that names VIEW A."""
     text_xy, tip_xy = VIEW_A_ARROW
@@ -765,6 +895,7 @@ def build(adapter: Any) -> dict[str, str]:
     chamfer_settled = _add_top_chamfer_dimension(
         adapter, length, text_xy=CHAMFER_TEXT_XY, callout_above=CHAMFER_EDGE_CALLOUT
     )
+    _add_cross_hole_station_references(adapter, length)
     if not auto_center_marks(adapter, end, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center marks to the annulus end view")
 
