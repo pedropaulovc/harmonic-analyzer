@@ -144,7 +144,9 @@ from mg_wheel_axle_spec import PIN_DIA as AXLE_PIN_DIA
 from mg_wheel_axle_spec import STEP_STATION as AXLE_STEP_STATION
 from mg_wheel_axle_spec import TIP_Y
 from mg_wheel_bar_geom import BAR_LENGTH, BAR_TOP_ABOVE_ROW, BORE_ROW_HEIGHT, WHEEL_BAR_X0
+from _column_clamp_interface import ARC_DEPTH as CLAMP_ARC_DEPTH
 from sh_vn_clamp_screw_spec import HEAD_DIA as CLAMP_SCREW_HEAD_DIA
+from sh_column_clamp_front_geom import ARC_HEIGHT as CLAMP_ARC_HEIGHT
 from sh_column_clamp_front_geom import ARC_WIDTH as CLAMP_ARC_WIDTH
 from sh_column_clamp_front_geom import EAR_HOLE_Z as CLAMP_EAR_DX
 
@@ -448,7 +450,17 @@ WHEEL_BALLOON_POINT_MM = (
     RIM_OUTER_DIA / 2.0 * math.sin(math.radians(120.0)),
     RIM_AXIAL / 2.0,
 )
+# Pin column-clamp-front balloon 2 to the unobstructed bottom-right exterior
+# edge of its +z ear (local z = +ARC_WIDTH/2 maps to machine +X under Ry(+90),
+# facing the (+1, +1, +1) isometric viewer into open white space between item 3
+# and balloon 4 so its leader lands on item 2 without crossing item 3).
+CLAMP_FRONT_BALLOON_POINT_MM = (
+    CLAMP_ARC_DEPTH / 2.0,
+    -CLAMP_ARC_HEIGHT / 2.0,
+    CLAMP_ARC_WIDTH / 2.0,
+)
 BALLOON_ANCHORS = {stem: BalloonAnchor() for stem in BOM_COMPONENTS} | {
+    "sh-column-clamp-front": BalloonAnchor(point_mm=CLAMP_FRONT_BALLOON_POINT_MM),
     "mg-magnifying-lever": BalloonAnchor(
         point_mm=(_LEVER_R, _LEVER_R / math.sqrt(2.0), -_LEVER_R / math.sqrt(2.0))
     ),
@@ -509,6 +521,9 @@ class StackDetail:
     orientation: str = stack.DRAWING_LEFT_VIEW
     # Detail letter sits outside its boundary on the right view toward this corner (x, y signs).
     letter_corner: tuple[int, int] = (1, 1)
+    # Optional (centre_d, radius_mm) closed detail circle on the parent view
+    # when the enlarged view itself uses a compact rectangular crop fence.
+    parent_circle_mm: tuple[float, float] | None = None
     # Cut BREAK_OUT_WINDOW_MM to the axle's mid-plane before dimensioning.
     break_out: bool = False
 
@@ -519,6 +534,19 @@ class StackDetail:
             d_low, rise_low, d_high, rise_high = self.fence_mm
             if not (d_low < self.centre_d < d_high and rise_low < 0.0 < rise_high):
                 raise AssertionError(f"{self.title}'s fence must hold its anchor")
+        if self.parent_circle_mm is not None:
+            p_centre, p_radius = self.parent_circle_mm
+            if p_radius <= 0.0:
+                raise AssertionError(f"{self.title}'s parent circle needs a positive radius")
+            if self.fence_mm is not None:
+                d_low, _rise_low, d_high, _rise_high = self.fence_mm
+                if not (
+                    p_centre - p_radius <= d_low + 1e-9
+                    and d_high <= p_centre + p_radius + 1e-9
+                ):
+                    raise AssertionError(
+                        f"{self.title}'s parent circle must enclose its fence span"
+                    )
 
     @property
     def letter(self) -> str:
@@ -750,12 +778,26 @@ if (
 
 
 # Detail fields right of the isometric above the title block. DETAIL A uses a
-# rectangular boundary (#3658) spanning from past the bar's far face to past the
+# rectangular crop (#3658) spanning from past the bar's far face to past the
 # axle's thread end so the whole axle stack is shown while clipping the hub/spokes
 # vertically; all parts inside the boundary render as in the right-side view.
+# On the 1:4 right-side parent view, a tight 11 mm-tall rectangle hugs the bar
+# and drum edges so closely that it disappears into the silhouette; mark DETAIL A
+# there with a visible closed detail circle spanning from the same left edge past
+# DETAIL B's circle (cleanly enclosing DETAIL B without crossing it).
 # DETAIL B's circle spans from the spigot face to the axle tip.
+_ENDSHAKE_CENTRE_D = (stack.HUB_FRONT_D + TIP_Y) / 2.0
+_ENDSHAKE_RADIUS = 7.0
 _PRESSED_D_MARGIN = 5.0
 _PRESSED_TIP_MARGIN = 2.0
+_PRESSED_PARENT_CLEAR_B = 2.0
+_PRESSED_PARENT_LEFT_D = stack.BAR_FAR_D - _PRESSED_D_MARGIN
+_PRESSED_PARENT_RIGHT_D = max(
+    stack.THREAD_END_D + _PRESSED_TIP_MARGIN,
+    _ENDSHAKE_CENTRE_D + _ENDSHAKE_RADIUS + _PRESSED_PARENT_CLEAR_B,
+)
+_PRESSED_PARENT_CENTRE_D = (_PRESSED_PARENT_LEFT_D + _PRESSED_PARENT_RIGHT_D) / 2.0
+_PRESSED_PARENT_RADIUS_MM = (_PRESSED_PARENT_RIGHT_D - _PRESSED_PARENT_LEFT_D) / 2.0
 PRESSED_FENCE_RISE = 11.0
 PRESSED = StackDetail(
     notes.PRESS_DETAIL_TITLE,
@@ -781,13 +823,14 @@ PRESSED = StackDetail(
     ),
     PRESSED_FENCE_RISE,
     fence_mm=(
-        stack.BAR_FAR_D - _PRESSED_D_MARGIN,
+        _PRESSED_PARENT_LEFT_D,
         -PRESSED_FENCE_RISE,
         stack.THREAD_END_D + _PRESSED_TIP_MARGIN,
         PRESSED_FENCE_RISE,
     ),
     # Label carries title and scale only (matching DETAIL B); bond details live in steps/NOTE 1.
     letter_corner=(-1, 1),
+    parent_circle_mm=(_PRESSED_PARENT_CENTRE_D, _PRESSED_PARENT_RADIUS_MM),
     break_out=True,
 )
 # DETAIL A broken-out section (#3031, #3658): cuts from the bar's +x face down
@@ -831,8 +874,6 @@ if max(
 PLAIN_END_PICK_RISE = 1.0
 STEP_PICK_RISE = 1.6
 SPACER_FACE_PICK_RISE = 4.6
-_ENDSHAKE_CENTRE_D = (stack.HUB_FRONT_D + TIP_Y) / 2.0
-_ENDSHAKE_RADIUS = 7.0
 ENDSHAKE = StackDetail(
     notes.ENDSHAKE_DETAIL_TITLE,
     (4, 1),
@@ -899,14 +940,14 @@ VIEW_ARROWS = (
             - (CLAMP_HEX_AF / 2.0 + VIEW_ARROW_CLEAR_MM),
         ),
     ),
-    # VIEW D: at the axle, past DETAIL B's boundary in front of the nuts.
+    # VIEW D: at the axle, past DETAIL A's and DETAIL B's boundaries in front of the nuts.
     ViewArrow(
         notes.WHEEL_REST_VIEW_LETTER,
         (
             stack.AXLE_X,
             stack.AXLE_Y,
             stack.BAR_FRONT_Z
-            - (_ENDSHAKE_CENTRE_D + _ENDSHAKE_RADIUS + 2.0 * VIEW_ARROW_CLEAR_MM),
+            - (_PRESSED_PARENT_RIGHT_D + 2.0 * VIEW_ARROW_CLEAR_MM),
         ),
         f"(SHEET {notes.WHEEL_REST_VIEW_SHEET})",
     ),
@@ -925,6 +966,17 @@ def boundary_letter_xy(
     (left, bottom, right, top) toward ``corner``."""
     x = box[2] + DETAIL_LETTER_GAP if corner[0] > 0 else box[0] - DETAIL_LETTER_GAP - LETTER_BOX[0]
     y = box[3] + DETAIL_LETTER_GAP + LETTER_BOX[1] if corner[1] > 0 else box[1] - DETAIL_LETTER_GAP
+    return x, y
+
+
+def circle_letter_xy(
+    centre: tuple[float, float], radius: float, corner: tuple[int, int]
+) -> tuple[float, float]:
+    """Top-left of a detail letter standing ``DETAIL_LETTER_GAP`` outside
+    a boundary circle along the 45-degree ray toward ``corner``."""
+    clear = (radius + DETAIL_LETTER_GAP) * math.sqrt(0.5)
+    x = centre[0] + clear if corner[0] > 0 else centre[0] - clear - LETTER_BOX[0]
+    y = centre[1] + clear + LETTER_BOX[1] if corner[1] > 0 else centre[1] - clear
     return x, y
 
 
@@ -1361,12 +1413,25 @@ def _mark_right_side_view(
 ) -> None:
     """DETAIL A's and B's boundaries and VIEW C's and D's viewing arrows on
     the right side view (MG LEFT); every mark is view-owned, so it moves
-    with the view (draw_ch_channel_assembly._mark_detail). DETAIL A's
-    boundary is its fence rectangle, DETAIL B's its circle."""
+    with the view (draw_ch_channel_assembly._mark_detail). Both DETAIL A and
+    DETAIL B draw closed detail circles on the right side view."""
     numerator, denominator = SHEET_SCALE
     for detail in (PRESSED, ENDSHAKE):
         label = f"right side view {detail.title} boundary"
-        if detail.fence_mm is None:
+        if detail.parent_circle_mm is not None:
+            parent_centre_d, parent_radius_mm = detail.parent_circle_mm
+            centre = model_point_in_view(
+                adapter, view, detail.model_m(parent_centre_d), label=label
+            )
+            centre = (float(centre[0]), float(centre[1]))
+            radius = parent_radius_mm * numerator / denominator / 1000.0
+            boundary = (
+                _sketch_in_view(
+                    adapter, view, "circle", (centre, (centre[0] + radius, centre[1])), label=label
+                ),
+            )
+            letter_xy = circle_letter_xy(centre, radius, detail.letter_corner)
+        elif detail.fence_mm is None:
             centre = model_point_in_view(adapter, view, detail.model_centre_m, label=label)
             centre = (float(centre[0]), float(centre[1]))
             radius = detail.radius_mm * numerator / denominator / 1000.0
@@ -1376,6 +1441,7 @@ def _mark_right_side_view(
                 ),
             )
             box = (centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius)
+            letter_xy = boundary_letter_xy(box, detail.letter_corner)
         else:
             d_low, rise_low, d_high, rise_high = detail.fence_mm
             corners = [
@@ -1393,10 +1459,10 @@ def _mark_right_side_view(
             boundary = _sketch_in_view(
                 adapter, view, "rectangle", ((box[0], box[3]), (box[2], box[1])), label=label
             )
+            letter_xy = boundary_letter_xy(box, detail.letter_corner)
         for segment in boundary:
             _ink_segment(adapter, segment, CONTINUOUS_LINE_STYLE, label=label)
         _activate(adapter, view, label=label)
-        letter_xy = boundary_letter_xy(box, detail.letter_corner)
         if add_note(adapter, detail.letter, *letter_xy) is None:
             raise RuntimeError(f"failed to letter the {label}")
         source_step(label)

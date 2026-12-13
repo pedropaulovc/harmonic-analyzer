@@ -1300,6 +1300,70 @@ def test_the_lettered_views_are_marked_on_the_right_side_view() -> None:
             min(max(0.0, box[1]), box[3]) if box[1] > 0 or box[3] < 0 else 0.0,
         )
         assert math.hypot(*nearest) > 0.010
+    # DETAIL A draws a closed parent circle on the right side view enclosing
+    # its fence span and DETAIL B's circle, while stopping short of the rear
+    # column clamp and clearing VIEW D's arrow tip.
+    assert drawing.PRESSED.parent_circle_mm is not None
+    p_centre, p_radius = drawing.PRESSED.parent_circle_mm
+    assert drawing.PRESSED.fence_mm is not None
+    assert p_centre - p_radius <= drawing.PRESSED.fence_mm[0] + 1e-9
+    assert drawing.PRESSED.fence_mm[2] <= p_centre + p_radius + 1e-9
+    # Strictly encloses DETAIL B's circle with positive clearance (no crossing).
+    assert (
+        abs(drawing.ENDSHAKE.centre_d - p_centre) + drawing.ENDSHAKE.radius_mm
+        < p_radius - 1.0
+    )
+    # Stops well ahead of the column-axis plane where sh-column-clamp-back starts.
+    import _column_clamp_interface as clamp_if
+
+    assert p_centre - p_radius > -clamp_if.BAR_FRONT_DEPTH
+    # Clears VIEW D's viewing arrow tip.
+    view_d_tip_d = stack.BAR_FRONT_Z - drawing.VIEW_ARROWS[1].tip_mm[2]
+    assert view_d_tip_d > p_centre + p_radius + 1.0
+    # circle_letter_xy stands DETAIL_LETTER_GAP outside the rim along the 45-deg ray.
+    a_left, a_top = drawing.circle_letter_xy((0.0, 0.0), 0.010, drawing.PRESSED.letter_corner)
+    a_box = (a_left, a_top - drawing.LETTER_BOX[1], a_left + drawing.LETTER_BOX[0], a_top)
+    a_nearest = (
+        min(max(0.0, a_box[0]), a_box[2]) if a_box[0] > 0 or a_box[2] < 0 else 0.0,
+        min(max(0.0, a_box[1]), a_box[3]) if a_box[1] > 0 or a_box[3] < 0 else 0.0,
+    )
+    assert math.hypot(*a_nearest) == pytest.approx(0.010 + drawing.DETAIL_LETTER_GAP)
+
+
+def test_clamp_front_balloon_anchors_on_visible_right_ear_clear_of_clamp_back() -> None:
+    import _column_clamp_interface as clamp_if
+    import sh_column_clamp_front_geom as clamp_front
+
+    anchor = drawing.BALLOON_ANCHORS["sh-column-clamp-front"]
+    assert anchor.point_mm == drawing.CLAMP_FRONT_BALLOON_POINT_MM
+    assert anchor.point_mm == pytest.approx(
+        (
+            clamp_if.ARC_DEPTH / 2.0,
+            -clamp_front.ARC_HEIGHT / 2.0,
+            clamp_front.ARC_WIDTH / 2.0,
+        )
+    )
+    # Under Ry(+90), local (x, y, z) maps to machine (z, y, -x), and the
+    # (+X+Y+Z) isometric projects machine (X, Y, Z) to sx = (X - Z) / sqrt(2).
+    lx, _ly, lz = anchor.point_mm
+    cf_off_z = sum(
+        step.distance_mm
+        for step in explode.EXPLODE_STEPS
+        if step.axis == "z"
+        and any(explode.member_stem(m) == "sh-column-clamp-front" for m in step.members)
+    )
+    cb_off_z = sum(
+        step.distance_mm
+        for step in explode.EXPLODE_STEPS
+        if step.axis == "z"
+        and any(explode.member_stem(m) == "sh-column-clamp-back" for m in step.members)
+    )
+    front_sx = ((assembly.COLUMN_X + lz) - (assembly.COLUMN_Z - lx + cf_off_z)) / math.sqrt(2.0)
+    # Rightmost point of sh-column-clamp-back (local x = 0, z = +ARC_WIDTH/2):
+    back_right_sx = (
+        (assembly.COLUMN_X + clamp_front.ARC_WIDTH / 2.0) - (assembly.COLUMN_Z + cb_off_z)
+    ) / math.sqrt(2.0)
+    assert front_sx > back_right_sx + 20.0
 
 
 def test_every_step_is_numbered_in_sequence() -> None:
