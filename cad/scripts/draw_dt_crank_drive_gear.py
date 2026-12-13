@@ -324,7 +324,7 @@ BORE_FIT_NOTE = "\n".join(
     (
         f"{BORE_FIT_NOTE_NUMBER}. SLIDING FIT: {SHAFT_MATE_NAME} {SHAFT_MATE_NUMBER}",
         f"   \u00d8{inch_text(BORE_DIA, 4)} LAND IS TURNED TO THIS BORE;",
-        f"   {KEY_MATE_NAME} {KEY_MATE_NUMBER} SLIDES IN THE KEYWAY.",
+        f"   {KEY_MATE_NAME} {KEY_MATE_NUMBER} SLIDES IN THE KEYWAY, NO ROCK.",
     )
 )
 # The sheet's numbered notes, in one block (rule 7: at most four short

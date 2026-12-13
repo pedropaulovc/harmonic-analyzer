@@ -548,7 +548,10 @@ def test_bore_and_keyway_dimensions_link_one_matched_fit_note() -> None:
     # reference, key MHA-DT-VN-71's trial in note 1 its requirement, and the
     # register keeps no entry for it.
     assert drawing.REFERENCE_DIMENSIONS == ("KeywayWidth",)
-    assert f"KEY {notes.KEY_MATE_NUMBER} SLIDES IN THE KEYWAY." in drawing.BORE_FIT_NOTE
+    assert (
+        f"KEY {notes.KEY_MATE_NUMBER} SLIDES IN THE KEYWAY, NO ROCK."
+        in drawing.BORE_FIT_NOTE
+    )
     import yaml
 
     register = Path(__file__).resolve().parents[1] / "config" / "necessity"
@@ -557,15 +560,16 @@ def test_bore_and_keyway_dimensions_link_one_matched_fit_note() -> None:
     )["necessity"]
     assert not [e for e in entries if "keyway width" in e["feature"]]
     note = " ".join(line.strip() for line in drawing.BORE_FIT_NOTE.splitlines())
-    # MHA-DT-03's keyed-sheet words (draw_dt_cone_gear on the cone batch):
-    # the mate and its land by diameter, then the key; no clearance and no
-    # acceptance, which MHA-DT-04's note 1 prints.
+    # Bore acceptance prints once on MHA-DT-04 (turned last to this bore);
+    # keyway width prints as REF and carries its plain-words sliding-fit
+    # acceptance ("SLIDES IN THE KEYWAY, NO ROCK") matching draw_dt_cone_gear
+    # and drawing-guidelines.md rule 4.
     assert note == (
         f"{drawing.BORE_FIT_NOTE_NUMBER}. SLIDING FIT: CONE GEAR SHAFT "
         f"{notes.SHAFT_MATE_NUMBER} \u00d8.3750 LAND IS TURNED TO THIS BORE; "
-        f"KEY {notes.KEY_MATE_NUMBER} SLIDES IN THE KEYWAY."
+        f"KEY {notes.KEY_MATE_NUMBER} SLIDES IN THE KEYWAY, NO ROCK."
     )
-    for phrase in ("CLEARANCE", "SLIDES ON", "NO ROCK", "LAND 1", "BORE MADE TO"):
+    for phrase in ("CLEARANCE", "SLIDES ON", "LAND 1", "BORE MADE TO"):
         assert phrase not in note, phrase
     # Every line ends left of the keyway width's text above the block.
     assert max(len(line) for line in drawing.SHEET_NOTES.splitlines()) <= 51
