@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 
+from _appearance import POLISHED_STEEL
 from _session import run_build
 from _fastener_catalog import fastener
 from _stock_fastener import StockComponent, build_stock_fastener
@@ -20,6 +21,7 @@ def build(adapter) -> dict[str, str]:
         part_name=PART_NAME,
         components=(StockComponent(sku="9275K141", author=build_9275K141),),
         material=MATERIAL,
+        color=POLISHED_STEEL,
     )
 
 
