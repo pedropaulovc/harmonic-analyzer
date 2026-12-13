@@ -191,14 +191,21 @@ def test_the_formed_bands_are_the_spec_band_about_the_model() -> None:
         "RollStart": ("roll", "start"),
         "TabR": ("tab", "radius"),
         "TabEndX": ("tab", "end_x"),
-        "FaceX": ("far_face", "x"),
-        "FaceY": ("far_face", "y"),
     }
     for name, (feature, key) in formed.items():
         low, high = features[feature][key]
         model = spec.FORMED_VALUES[name]
         assert features[feature][f"{key}_nominal"] == pytest.approx(model)
         assert max(model - low, high - model) <= spec.FORMED_BAND + 1e-9, name
+    assert features["roll"]["angle_band"] == pytest.approx(
+        [
+            round(geom.ROLL_TURN_DEG, spec.ROLL_ANGLE_PLACES) - spec.BEND_TOL_DEG,
+            round(geom.ROLL_TURN_DEG, spec.ROLL_ANGLE_PLACES) + spec.BEND_TOL_DEG,
+        ]
+    )
+    assert features["tab"]["angle_band"] == pytest.approx(
+        [geom.TAB_TURN_DEG - spec.BEND_TOL_DEG, geom.TAB_TURN_DEG + spec.BEND_TOL_DEG]
+    )
 
 
 def test_the_bends_and_the_blank() -> None:

@@ -58,7 +58,10 @@ from _sketch import (
 )
 from _sketch_chains import define_rectilinear_chain
 from _sketch_circle import define_circle
-from _drawing_dimension_insert import add_diametric_linear_dimension
+from _drawing_dimension_insert import (
+    add_angular_reference_dimension,
+    add_diametric_linear_dimension,
+)
 from _drawing_precision import apply_drawing_precision
 from _drawing_marks import (
     apply_drawing_properties,
@@ -103,6 +106,7 @@ from pd_latch_hook_geometry import (
     PIN_HOLE_L,
     PIN_HOLE_ZL,
     ROLL_C_L,
+    ROLL_TURN_DEG,
     ROOT_R,
     ROUND_C_L,
     ROUND_R,
@@ -435,6 +439,52 @@ def _arm_profile(adapter) -> SketchDims:
         "tab end X",
     )
     dims.record("TabEndX")
+    # Driven angular dimension between a vertical reference centerline at
+    # OUTER_ROLL_END and the straight run (32.6°, title block ±1°): both rays
+    # leave OUTER_ROLL_END downward, so the wedge between them is the exact
+    # acute roll turn angle.
+    set_sketch_direct_db(adapter, True)
+    roll_ref = check(
+        "roll angle vertical reference",
+        adapter.add_centerline(
+            OUTER_ROLL_END[0],
+            OUTER_ROLL_END[1],
+            OUTER_ROLL_END[0],
+            FAR_FACE_POINT[1],
+        ),
+    )
+    set_sketch_direct_db(adapter, False)
+    _relate(
+        adapter,
+        (
+            (
+                "roll reference at roll end",
+                f"{roll_ref}.start",
+                f"{outer_upper}.start",
+                "coincident",
+            ),
+            ("roll reference vertical", roll_ref, None, "vertical"),
+            (
+                "roll reference ends at far face Y",
+                f"{roll_ref}.end",
+                f"{outer_upper}.end",
+                "horizontal_points",
+            ),
+        ),
+    )
+    half_roll = math.radians(ROLL_TURN_DEG / 2.0)
+    add_angular_reference_dimension(
+        adapter,
+        roll_ref,
+        outer_upper,
+        (
+            OUTER_ROLL_END[0] - 15.0 * math.sin(half_roll),
+            OUTER_ROLL_END[1] - 15.0 * math.cos(half_roll),
+        ),
+        "RollAngle",
+        expected_degrees=ROLL_TURN_DEG,
+    )
+    dims.record("RollAngle")
     return dims
 
 

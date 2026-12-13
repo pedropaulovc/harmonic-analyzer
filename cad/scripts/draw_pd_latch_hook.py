@@ -64,7 +64,7 @@ from _drawing_dimensions import (
 from _drawing_edge_dimensions import add_edge_dimension
 from _drawing_edges import scan_view_edges
 from _drawing_hidden_sketches import curate_view_dimensions
-from _drawing_leader_notes import add_attached_note
+from _drawing_leader_notes import add_attached_note, add_leader_note
 from _drawing_notes import add_property_linked_note
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
@@ -133,6 +133,8 @@ from pd_latch_hook_spec import (
     DRAWING_NOTES,
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
+    FLAT_BEND_CALLOUTS,
+    FLAT_OVERALL_LENGTH,
     FLAT_SKETCH,
     FORMED_PLACES,
     FORMED_TOL,
@@ -143,6 +145,7 @@ from pd_latch_hook_spec import (
     PIN_HOLE_CALLOUT,
     PIN_HOLE_NOTE,
     REFERENCE_DIMENSIONS,
+    ROLL_ANGLE_PLACES,
     ROUND_CALLOUT,
     ROUND_REFERENCE,
     SCREW_HOLE_CALLOUT,
@@ -190,9 +193,9 @@ _MID_Z = sum(_LOCAL_Z) / 2.0
 FRONT_CENTER = (0.072, 0.170)
 RIGHT_CENTER = (0.205, FRONT_CENTER[1])
 BOTTOM_CENTER = (FRONT_CENTER[0], 0.0544)
-ISO_CENTER = (0.380, 0.135)
+ISO_CENTER = (0.388, 0.135)
 NOTES_XY = (0.316, 0.262)
-ISO_NOTE_XY = (ISO_CENTER[0] - 0.030, ISO_CENTER[1] - 0.035)
+ISO_NOTE_XY = (0.357, 0.098)
 FLAT_NOTE_XY = (0.245, 0.083)
 NOTE_HEIGHT = 0.003  # the notes' characters (top-left anchored)
 
@@ -240,9 +243,10 @@ _TAB_LEADER_DEG = 165.0
 FRONT_KEEP = {
     "ScrewX2": _front(11.0, 12.5),
     "ScrewX1": _front(11.0, 17.5),
-    "ScrewY": _front(-32.0, SCREW_HOLE_Y / 2.0),
+    "ScrewY": _front(-32.0, 12.5),
     "ScrewDia": _front(-30.8, -21.0),
     "RollStart": _front(14.0, OUTER_ROLL_START[1] / 2.0),
+    "RollAngle": _front(-6.5, -76.0),
     "FaceY": _front(24.0, FAR_FACE_POINT[1] / 2.0),
     "FaceX": _front(FAR_FACE_POINT[0] / 2.0, -96.0),
     "TabEndX": _front(OUTER_TAB_END[0] / 2.0, -103.0),
@@ -258,8 +262,9 @@ FRONT_KEEP = {
 # centreline; its two strip widths (the arm's controlling widths) left of
 # it, between the views; its developed stations stacked to its right, the
 # longer outside (the roll's centreline among them, its text clear below
-# the taper's), the tab's centreline chained under the round's centre, its
-# text below the blank's tip.
+# the taper's), the tab's centreline chained under the round's centre with
+# its text placed above the round centreline so the outermost overall flat
+# blank length runs clear along the bottom tip.
 RIGHT_KEEP = {
     "Width": _right(26.0, 4.0),
     "RootR": _right(-4.0, -8.0),
@@ -268,11 +273,11 @@ RIGHT_KEEP = {
     "FlatLength": _flat(FLAT_GAP + FLAT_LENGTH / 2.0, 19.5),
     "FlatArmW": _flat(10.0, -12.0),
     "FlatLowW": _flat(10.0, -40.0),
-    "DevTaper1": _flat(58.0, -DEV_TAPER[0] / 2.0),
-    "DevTaper2": _flat(66.0, -DEV_TAPER[1] / 2.0),
-    "FlatRollC": _flat(74.0, -DEV_ROLL_C / 2.0),
-    "DevRoundC": _flat(82.0, -50.0),
-    "FlatTabC": _flat(82.0, -(DEV_TIP + 4.0)),
+    "DevTaper1": _flat(56.5, -DEV_TAPER[0] / 2.0),
+    "DevTaper2": _flat(63.5, -DEV_TAPER[1] / 2.0),
+    "FlatRollC": _flat(70.5, -DEV_ROLL_C / 2.0),
+    "DevRoundC": _flat(77.5, -50.0),
+    "FlatTabC": _flat(66.5, -83.5),
 }
 # Bottom view: base length below, ear height right, and inside bend radius
 # between them so its 45 deg radial leader passes through the corner gap
@@ -349,6 +354,29 @@ OVERALL_PICKS = (
     ),
 )
 OVERALL_TEXT_XY = _right(38.0, -55.0)
+# Conspicuous overall flat-blank length reference (rule 10), placed outermost
+# right of DevRoundC from the top bar's top edge to the full-round tip extreme.
+FLAT_OVERALL_PICKS = (
+    _flat(FLAT_GAP + FLAT_LENGTH / 2.0, WIDTH),
+    _flat(FLAT_ROUND_CENTRE[0], -DEV_TIP),
+)
+FLAT_OVERALL_TEXT_XY = _flat(86.0, -32.0)
+# Standard bend callouts on the flat pattern's three interior bend lines:
+# (attach_xy on the bend line, text_xy top-left in open sheet space).
+FLAT_BEND_NOTE_LAYOUT: dict[str, tuple[tuple[float, float], tuple[float, float]]] = {
+    "bend": (
+        _flat(FLAT_GAP + FLAT_BEND_C, WIDTH * 0.55),
+        _flat(FLAT_GAP + 17.5, -5.0),
+    ),
+    "roll": (
+        _flat(FLAT_GAP + LOW_W * 0.65, -DEV_ROLL_C),
+        _flat(FLAT_GAP + 18.0, -(DEV_ROLL_C + 8.5)),
+    ),
+    "tab": (
+        _flat(FLAT_GAP + ROUND_R + 1.2, -DEV_TAB_C),
+        _flat(FLAT_GAP + 18.0, -(DEV_TIP - 20.5)),
+    ),
+}
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md): what this sheet prints, in the part frame
@@ -540,6 +568,13 @@ requirement(
         "radius": _formed(INNER_ROLL_R, "RollR", *_g("INNER_ROLL_R")),
         "radius_nominal": (INNER_ROLL_R, _g("INNER_ROLL_R")),
         "angle": (ROLL_TURN_DEG, _g("ROLL_TURN_DEG")),
+        "angle_band": (
+            [
+                round(ROLL_TURN_DEG, ROLL_ANGLE_PLACES) - BEND_TOL_DEG,
+                round(ROLL_TURN_DEG, ROLL_ANGLE_PLACES) + BEND_TOL_DEG,
+            ],
+            (*_g("ROLL_TURN_DEG"), "ROLL_ANGLE_PLACES", "BEND_TOL_DEG"),
+        ),
         "start": _formed(-OUTER_ROLL_START[1], "RollStart", *_g("OUTER_ROLL_START")),
         "start_nominal": (-OUTER_ROLL_START[1], _g("OUTER_ROLL_START")),
         "start_from": ("low_edge", (_keep("RollStart"),)),
@@ -556,6 +591,10 @@ requirement(
         "radius": _formed(OUTER_TAB_R, "TabR", *_g("OUTER_TAB_R")),
         "radius_nominal": (OUTER_TAB_R, _g("OUTER_TAB_R")),
         "angle": (TAB_TURN_DEG, _g("TAB_TURN_DEG")),
+        "angle_band": (
+            [TAB_TURN_DEG - BEND_TOL_DEG, TAB_TURN_DEG + BEND_TOL_DEG],
+            (*_g("TAB_TURN_DEG"), "BEND_TOL_DEG"),
+        ),
         "end_x": _formed(-OUTER_TAB_END[0], "TabEndX", *_g("OUTER_TAB_END")),
         "end_x_nominal": (-OUTER_TAB_END[0], _g("OUTER_TAB_END")),
         "end_x_from": ("ear_face", (_keep("TabEndX"),)),
@@ -864,15 +903,39 @@ def _view_centreline(
 
 
 # Model sketches in drawing views draw thin and grey; restyle flat-pattern
-# outline to visible-edge black/thick and bend centrelines to black/thin.
+# outline to visible-edge black/thick and all three bend lines to black/thin
+# dashed ("HIDDEN" = 'A,0.25,-0.125' from IDrawingDoc.GetLineStyles, giving
+# short uniform dashes across 12-17 mm spans where the default CENTER font's
+# long dash rendered solid on the tab).
 FLAT_LINE_COLOR = 0  # COLORREF black, the outline's colour
+_BEND_LINE_STYLE = "HIDDEN"  # built-in dashed style name in GetLineStyles()
+_SW_LW_THIN = 0  # swLineWeights_e.swLW_THIN
 _SW_LW_THICK = 2  # swLineWeights_e.swLW_THICK, the visible-edge weight
+_SW_SKETCH_LINE = 0  # swSketchSegments_e.swSketchLINE
+_SW_SKETCH_ARC = 1  # swSketchSegments_e.swSketchARC
 _FLAT_SEGMENTS = {False: 9, True: 3}  # outline / bend centrelines
 
 
+def _require_line_style(drawing: Any, style_name: str) -> str:
+    """Verify ``style_name`` exists in the drawing's line style table."""
+    ok, names, defs = drawing.GetLineStyles()
+    style_names = [str(name) for name in (names or ())] if ok else []
+    style_defs = [str(defn) for defn in (defs or ())] if ok else []
+    _telemetry.info(
+        f"latch-hook: drawing line styles={list(zip(style_names, style_defs))!r}"
+    )
+    if style_name not in style_names:
+        raise RuntimeError(
+            f"drawing lacks line style {style_name!r}; available={style_names!r}"
+        )
+    return style_name
+
+
 @_telemetry.traced("drawing.latch_hook.flat_pattern_lines")
-def _flat_pattern_lines(adapter: Any, right: Any) -> None:
-    """Draw the flat pattern's outline as visible edges, its bend lines black."""
+def _flat_pattern_lines(adapter: Any, right: Any) -> tuple[Any, Any]:
+    """Draw the flat pattern's outline as visible edges, its three bend lines
+    as black thin dashed lines, and return the in-view top line and bottom tip
+    arc for the overall flat-blank length dimension."""
     draw = adapter.currentModel
     drawing = _early_bound(draw, "IDrawingDoc")
     native = _early_bound(right, "IView")
@@ -893,6 +956,9 @@ def _flat_pattern_lines(adapter: Any, right: Any) -> None:
         _early_bound(raw, "ISketchSegment") for raw in sketch.GetSketchSegments() or ()
     ]
     selection = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    dashed_style = _require_line_style(drawing, _BEND_LINE_STYLE)
+    top_in_view = None
+    tip_in_view = None
     for construction, count in _FLAT_SEGMENTS.items():
         picked = [s for s in segments if bool(s.ConstructionGeometry) is construction]
         label = "bend centrelines" if construction else "outline"
@@ -905,18 +971,99 @@ def _flat_pattern_lines(adapter: Any, right: Any) -> None:
             in_view = native.GetCorresponding(segment)
             if in_view is None:
                 raise RuntimeError(f"flat pattern {label}: a segment has no instance")
+            in_view_seg = _early_bound(in_view, "ISketchSegment")
+            if not construction:
+                seg_type = int(segment.GetType())
+                if seg_type == _SW_SKETCH_LINE:
+                    line = _early_bound(segment, "ISketchLine")
+                    p0 = _early_bound(line.GetStartPoint2(), "ISketchPoint")
+                    p1 = _early_bound(line.GetEndPoint2(), "ISketchPoint")
+                    if (
+                        abs(float(p0.Y) * 1000.0 - WIDTH) <= 1e-3
+                        and abs(float(p1.Y) * 1000.0 - WIDTH) <= 1e-3
+                    ):
+                        top_in_view = in_view
+                elif seg_type == _SW_SKETCH_ARC:
+                    arc = _early_bound(segment, "ISketchArc")
+                    centre = _early_bound(arc.GetCenterPoint2(), "ISketchPoint")
+                    if (
+                        math.hypot(
+                            float(centre.X) * 1000.0 - FLAT_ROUND_CENTRE[0],
+                            float(centre.Y) * 1000.0 - FLAT_ROUND_CENTRE[1],
+                        )
+                        <= 1e-2
+                    ):
+                        tip_in_view = in_view
             data = selection.CreateSelectData()
             data.View = right
-            if not _early_bound(in_view, "ISketchSegment").Select4(index > 0, data):
+            if not in_view_seg.Select4(index > 0, data):
                 raise RuntimeError(f"cannot select the flat pattern {label}")
         if int(selection.GetSelectedObjectCount2(-1)) != count:
             raise RuntimeError(f"flat pattern {label}: the selection lost segments")
         drawing.SetLineColor(FLAT_LINE_COLOR)
-        if not construction:
+        if construction:
+            drawing.SetLineWidth(_SW_LW_THIN)
+            drawing.SetLineStyle(dashed_style)
+            _telemetry.info(
+                f"latch-hook: flat pattern {label} styled dashed ({dashed_style!r}, {count})"
+            )
+        else:
             drawing.SetLineWidth(_SW_LW_THICK)
-        _telemetry.info(f"latch-hook: flat pattern {label} drawn black ({count})")
+            _telemetry.info(f"latch-hook: flat pattern {label} styled thick solid ({count})")
+    if top_in_view is None or tip_in_view is None:
+        raise RuntimeError(
+            "flat pattern outline did not resolve top edge and bottom tip arc"
+        )
     draw.ClearSelection2(True)
     draw.EditRebuild3()
+    return top_in_view, tip_in_view
+
+
+@_telemetry.traced("drawing.latch_hook.flat_overall_reference")
+def _flat_overall_reference(
+    adapter: Any, right: Any, top_in_view: Any, tip_in_view: Any
+) -> None:
+    """The (4.08) overall flat-blank length, top edge to bottom tip extreme."""
+    label = "latch-hook flat overall length reference"
+    display = add_edge_dimension(
+        adapter,
+        right,
+        p0=FLAT_OVERALL_PICKS[0],
+        p1=FLAT_OVERALL_PICKS[1],
+        text_xy=FLAT_OVERALL_TEXT_XY,
+        label=label,
+        orientation="vertical",
+        entity_types=("SKETCHSEGMENT", "SKETCHSEGMENT"),
+        entities=(top_in_view, tip_in_view),
+    )
+    set_arc_endpoints_to_max(adapter, display, label=label)
+    display = _early_bound(display, "IDisplayDimension")
+    dimension = _early_bound(display.GetDimension2(0), "IDimension")
+    measured_mm = abs(float(dimension.SystemValue) * 1000.0)
+    if abs(measured_mm - FLAT_OVERALL_LENGTH) > 1e-4:
+        raise RuntimeError(
+            f"{label} measured {measured_mm:g}, expected {FLAT_OVERALL_LENGTH:g}"
+        )
+    set_reference_dimension(adapter, display.GetAnnotation(), label=label)
+    display.SetPrecision3(DRAWING_REFERENCE_PRECISION, -1, -1, -1)
+    if int(display.GetPrimaryPrecision2()) != DRAWING_REFERENCE_PRECISION:
+        raise RuntimeError(f"{label} precision did not persist")
+
+
+@_telemetry.traced("drawing.latch_hook.flat_bend_callouts")
+def _flat_bend_callouts(adapter: Any, right: Any) -> None:
+    """Attach standard UP/DOWN bend callouts to all three flat-pattern bend lines."""
+    for key in ("bend", "roll", "tab"):
+        attach_xy, text_xy = FLAT_BEND_NOTE_LAYOUT[key]
+        add_leader_note(
+            adapter,
+            FLAT_BEND_CALLOUTS[key],
+            text_xy=text_xy,
+            attach_xy=attach_xy,
+            label=f"flat pattern {key} bend callout",
+            view=right,
+            height=NOTE_HEIGHT,
+        )
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -1007,21 +1154,23 @@ def build(adapter: Any) -> dict[str, str]:
     # Showing the FlatBlank sketch may grow the side view's box; put its
     # origin back (its dimensions travel with it).
     _pin_origin(adapter, right, RIGHT_ORIGIN, label="side view with flat pattern")
-    _flat_pattern_lines(adapter, right)
+    top_in_view, tip_in_view = _flat_pattern_lines(adapter, right)
     # Places (and so each dimension's title-block row) and every band are
     # authored on the part; the sheet only proves the import kept them.
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     set_dimension_callouts(adapter, annotations, CALLOUTS_ABOVE, location="above")
     set_dimension_callouts(adapter, annotations, CALLOUTS_BELOW)
     _shorten_radii(adapter, annotations, SHORTENED_RADII)
-    # The straight's length (the developed length already fixes it), the
-    # flat pattern's bend centrelines and the full round's radius (the .45
-    # width sets it) print as references.
+    # The straight's length, the pin-axis crossing coordinates FaceX/FaceY
+    # (Note 2 governs the transferred pin hole), the flat pattern's bend
+    # centrelines and the full round's radius print as references.
     by_name = {dimension_name(adapter, a): a for a in annotations}
     references = REFERENCE_DIMENSIONS | BEND_LINE_DIMENSIONS | {ROUND_REFERENCE}
     for name in sorted(references):
         set_reference_dimension(adapter, by_name[name], label=f"MHA-PD-14 {name}")
     _overall_reference(adapter, right)
+    _flat_overall_reference(adapter, right, top_in_view, tip_in_view)
+    _flat_bend_callouts(adapter, right)
     _pin_hole_note(adapter, right)
     # The far face's station ends on the pin's axis and the flat pattern's
     # round stations on the round's centre: both drawn, so neither location
