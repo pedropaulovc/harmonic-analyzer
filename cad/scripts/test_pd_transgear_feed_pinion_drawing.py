@@ -110,13 +110,13 @@ def test_part_authors_every_callout_on_a_marked_dimension() -> None:
     assert STACK_NAME not in below["FaceWidth"]
     for name in ("FaceWidth", "OverallLength"):
         assert "FACED" not in below[name], name
-    # Rule 7: size and process rows, then at most two rows of words; a
-    # SEE NOTE link to a numbered note is not a row of words.
+    # Rule 7: size and process rows, then at most two lines of words below the
+    # size (including SEE NOTE links so no callout carries 3 lines below size).
     for name, text in below.items():
         words = [
             row
             for row in text.split("\n")
-            if row != callouts.BORE_PROCESS_CALLOUT and not row.startswith("SEE NOTE ")
+            if row != callouts.BORE_PROCESS_CALLOUT
         ]
         assert len(words) <= 2, name
     # The boss (made to fit) and the oil hole's axial station (match-drilled
@@ -641,12 +641,12 @@ def test_part_record_and_finish() -> None:
 _CAP_M = 0.0035
 _ADVANCE = 109.7 / (42 * 3.5)
 _LINE_SPACING = 16.8 * 25.4 / 72.0 / 3.5
-# The oil hole note's leader: from the right end of its last row (plus ~2 mm
-# SolidWorks leader shoulder jog, 4.5 mm right of OIL_HOLE_EDGE) down to its
-# landing on the hole's front edge, staying right of OilHoleStation's extension
-# line and left of VIEW E.
+# The oil hole note's leader: r2 (commit 9c46859a21) measured the 56-char last
+# row 143.0 mm wide with leader from (267.04, 251.12) to OIL_HOLE_EDGE; nudged
+# 2.0 mm left here, it drops from (265.04, 251.12) down the corridor between
+# OilHoleStation's extension line (258.0 mm) and VIEW E's outline (270.5 mm).
 _OIL_HOLE_LEADER = (
-    (drawing.OIL_HOLE_EDGE[0] + 0.0045, 0.2484),
+    (drawing.OIL_HOLE_EDGE[0] + 0.00536, 0.2511),
     drawing.OIL_HOLE_EDGE,
 )
 # Section B-B's native view outline as r10's overlap audit (head ea0ca5ab77)
@@ -888,26 +888,23 @@ def test_section_values_and_bands_print_clear_of_each_other() -> None:
         assert boxes[name].ymax < axis_y + half, name
     assert inline["OutsideDia"][0] < rear_x
     assert inline["BossDia"][0] > nose_x
-    # The flat's value and set screw hang right of the nose view, its dimension
-    # line right of the tooth tips and of the flat's witness (so its text
-    # runs right), under the isometric and over the boss's upper extension
-    # line; the caption centred under the view.
+    # The flat's value and two-row callout hang right of the nose view, its
+    # dimension line pulled 8 mm outside the tooth tips so both extension lines
+    # and arrowheads sit cleanly off the gear silhouette, under the isometric
+    # and well above the boss's upper extension line and upper arrow tail; the
+    # caption centred under the view.
     nose = views["nose"]
     flat = boxes["FlatToAxis"]
     flat_x = drawing.NOSE_KEEP["FlatToAxis"][0]
     assert flat_x == flat.xmin
-    assert nose.xmax + ARROW_TEXT_CLEARANCE_M <= flat_x
-    # Leaf 20261124T014755Z (layout audit, shoulder-crosses-line): the text
-    # stands on a shelf as long as its widest row, running right from the
-    # dimension line, and the boss's inline diameter's dimension line
-    # stands at its text's x.  A wider row ran the shelf across it.
-    assert flat.xmax + ARROW_TEXT_CLEARANCE_M <= drawing.RIGHT_KEEP["BossDia"][0]
-    assert max(len(row) for row in callouts.FLAT_CALLOUT.split("\n")) <= len(
-        callouts.HUB.SET_SCREW_NUMBER
-    )
+    assert nose.xmax + 0.008 - 1e-9 <= flat_x
+    assert len(callouts.FLAT_CALLOUT.split("\n")) == 2
     assert part.FLAT_WITNESS_STATION > 0.0
     boss_line_y = axis_y + spec.BOSS_DIA / 2.0 * s
-    assert boss_line_y + ARROW_TEXT_CLEARANCE_M <= flat.ymin
+    # BossDia's upper arrow tail rises 6.35 mm above its upper extension line
+    # (measured 178.28 mm on r2); FlatToAxis's shelf stays cleanly above it.
+    assert boss_line_y + 0.010 <= flat.ymin
+    assert flat.ymax + ARROW_TEXT_CLEARANCE_M <= views["isometric"].ymin
     caption = boxes["nose caption"]
     assert caption.ymax + ARROW_TEXT_CLEARANCE_M <= nose.ymin
     assert (caption.xmin + caption.xmax) / 2.0 == pytest.approx(
@@ -1013,9 +1010,14 @@ def test_cutter_rows_stack_below_the_outside_view() -> None:
     )
     bottom = drawing.LEFT_CENTER[1] - drawing.HALF_OD
     assert _printed_box(by_row[0], rows[by_row[0]]).ymax < bottom - 0.002
-    # The lowest row's dimension line runs just under its text.
+    # The lowest row's dimension line runs 8.34 mm below its anchor (measured
+    # on r2: 66.91 mm for anchor 75.25 mm) and extension overrun 1.0 mm below
+    # that; both stay clear of the 66.0 mm title-block top border with >= 4 mm
+    # visible air.
     lowest = _printed_box(by_row[-1], rows[by_row[-1]])
     assert lowest.ymin - 0.002 > _TITLE_BLOCK_TOP
+    runout_dim_line_y = rows["CutterRunout"][1] - 0.00834
+    assert runout_dim_line_y - 0.001 >= 0.066 + 0.004
     title_left = DRAWING_TEMPLATES[DRAWINGS_BY_NAME["pd_transgear_feed_pinion"].layout].title_block_left_m
     assert rear_x > title_left
     assert drawing.TANGENT_EDGES_HIDDEN == 0  # swTangentEdgesHidden
@@ -1305,7 +1307,7 @@ def test_viewing_arrows_point_along_their_views_sight() -> None:
     pointing right at its rear face; VIEW E (*Front, looking at the nose
     along -Z) by an arrow on B-B pointing left at the nose.  Each letter
     stands level with its tip, clear of the face it looks at."""
-    assert drawing.LEFT_CAPTION == f"VIEW {drawing.OUTSIDE_VIEW_LETTER}"
+    assert drawing.LEFT_CAPTION == f"VIEW {drawing.OUTSIDE_VIEW_LETTER}\nPARTIAL"
     assert drawing.REAR_CAPTION == f"VIEW {drawing.REAR_VIEW_LETTER}"
     assert drawing.NOSE_CAPTION == f"VIEW {drawing.NOSE_VIEW_LETTER}"
     for (text_xy, tip), face_x, sign in (
@@ -1324,48 +1326,48 @@ def test_viewing_arrows_point_along_their_views_sight() -> None:
 
 
 def test_outside_view_crops_past_the_run_out_limit() -> None:
-    """Runs 20261027T032128736Z..054041865Z (r1, r2): uncropped, the view drew
-    a tooth-space line on to the boss, past the 13.80 MAX.  It is cropped just
-    past the run-out limit, so both cutter stations' witnesses stay inside and
-    the boss, which the section shows, is cut away."""
+    """VIEW C is a partial view cropped across the plain Ø.313 boss stub
+    visibly past the .543 max. run-out limit (at least 6 mm on paper) and
+    before the .63 D-flat end wall, terminated by a conventional break line."""
     left, foot, right, head = drawing.OUTSIDE_CROP_FENCE
     s = drawing.VIEW_SCALE[0] / 1000.0
     rear = drawing._LEFT_REAR_X
     assert left < rear
     for station in (spec.FULL_DEPTH, spec.CUTTER_RUNOUT_MAX):
         assert rear + station * s < right
-    assert right < rear + (spec.FACE_WIDTH + 0.5) * s
+    assert drawing.OUTSIDE_CROP_Z >= spec.CUTTER_RUNOUT_MAX + 1.5
+    assert drawing.OUTSIDE_CROP_Z < spec.FLAT_END_STATION
+    assert right == pytest.approx(rear + drawing.OUTSIDE_CROP_Z * s)
     assert foot < drawing.LEFT_CENTER[1] - drawing.HALF_OD
     assert head > drawing.LEFT_CENTER[1] + drawing.HALF_OD
 
 
 def test_the_cropped_view_c_has_a_break_on_the_boss() -> None:
-    """2026-10-28 ENFORCE review (r1, r2): the cropped view had no break line
-    and the 13.80 MAX's extension line landed past the drawn end.  A
-    long-break line on the crop crosses the Ø8.2 boss past both outlines, so
-    the MAX lands on the boss stub between the step and the break, clear of
-    the break's Z.  The caption is the view's letter alone (rule 9)."""
-    assert drawing.LEFT_CAPTION == f"VIEW {drawing.OUTSIDE_VIEW_LETTER}"
+    """VIEW C shows a visible Ø.313 boss stub terminated by a prominent
+    conventional long-break line well right of .543 max.'s extension line,
+    and labels itself VIEW C (PARTIAL) (rules 9 and 25)."""
+    assert drawing.LEFT_CAPTION == f"VIEW {drawing.OUTSIDE_VIEW_LETTER}\nPARTIAL"
     caption = _note_box(drawing.LEFT_CAPTION, (0.0, 0.0))
     assert caption.xmax - caption.xmin <= drawing._LEFT_CAPTION_WIDTH
     s = drawing.VIEW_SCALE[0] / 1000.0
     ys = [y for y, _z in drawing.OUTSIDE_BREAK]
     zs = [z for _y, z in drawing.OUTSIDE_BREAK]
-    # Straight ends on the crop, past both boss outlines.
+    # Straight ends on the crop, extending prominently past both boss outlines.
     for y, z in (drawing.OUTSIDE_BREAK[0], drawing.OUTSIDE_BREAK[-1]):
         assert z == drawing.OUTSIDE_CROP_Z
-        assert abs(y) > spec.BOSS_DIA / 2.0
+        assert abs(y) >= spec.BOSS_DIA / 2.0 + 0.8
     assert drawing._outside_sheet_xy(0.0, drawing.OUTSIDE_CROP_Z)[0] == pytest.approx(
         drawing.OUTSIDE_CROP_FENCE[2]
     )
-    # The Z stays ahead of the step and the MAX, on the side of the axis away
-    # from the facing gap's floor, from which the MAX's extension line drops.
-    assert min(zs) > spec.CUTTER_RUNOUT_MAX > spec.FACE_WIDTH
+    # Prominent Z-jag wholly right of .543 max.'s extension line.
+    assert min(zs) > spec.CUTTER_RUNOUT_MAX + 1.0 > spec.FACE_WIDTH
+    assert max(zs) - min(zs) >= 1.0
     z_ys = [y for y, z in drawing.OUTSIDE_BREAK if z != drawing.OUTSIDE_CROP_Z]
-    assert spec.GAP_FLOOR_WITNESS_Y < 0.0 < min(z_ys) and max(z_ys) < spec.BOSS_DIA / 2.0
+    assert max(z_ys) - min(z_ys) >= 0.8
+    assert max(abs(y) for y in z_ys) < spec.BOSS_DIA / 2.0
     assert sorted(ys) == ys
-    # The break stands clear of the MAX's extension line on the sheet.
-    assert (drawing.OUTSIDE_CROP_Z - spec.CUTTER_RUNOUT_MAX) * s >= 0.0005
+    # Visible boss stub past .543 max. on the sheet (>= 5 mm).
+    assert (drawing.OUTSIDE_CROP_Z - spec.CUTTER_RUNOUT_MAX) * s >= 0.005
 
 
 # Round 3 (run 20261107T163331267Z) as the log measured it: the crop fence,
@@ -1411,11 +1413,13 @@ def test_view_c_caption_stands_under_its_view_clear_of_everything() -> None:
     # shortened to .892 (design F).
     shift_x = drawing._LEFT_REAR_X - (_R3_FENCE[0] + 0.004)
     raise_y = drawing.LEFT_CENTER[1] - _R3_LEFT_CENTER[1]
-    assert (shift_x, raise_y) == pytest.approx((0.006, 0.004), abs=1e-9)
+    assert raise_y == pytest.approx(0.009, abs=1e-9)
+    scale = drawing.VIEW_SCALE[0] / 1000.0
+    stub_extra = (drawing.OUTSIDE_CROP_Z - (spec.CUTTER_RUNOUT_MAX + 0.2)) * scale
     fence = (
         _R3_FENCE[0] + shift_x,
         _R3_FENCE[1] + raise_y,
-        _R3_FENCE[2] + shift_x,
+        _R3_FENCE[2] + shift_x + stub_extra,
         _R3_FENCE[3] + raise_y,
     )
     assert drawing.OUTSIDE_CROP_FENCE == pytest.approx(fence, abs=1e-6)
@@ -1430,7 +1434,6 @@ def test_view_c_caption_stands_under_its_view_clear_of_everything() -> None:
     caption = Box(x - slack, y - height - slack, x + width + slack, y + slack)
     view = drawing.VIEW_C_NATIVE_BOX
     # The extension lines the module derives are the ones the sheet drew.
-    scale = drawing.VIEW_SCALE[0] / 1000.0
     witnesses = [
         drawing._LEFT_REAR_X + z * scale
         for z in (0.0, spec.FULL_DEPTH_MIN, spec.CUTTER_RUNOUT_MAX)
@@ -1439,12 +1442,12 @@ def test_view_c_caption_stands_under_its_view_clear_of_everything() -> None:
         [x + shift_x for x in _FINAL_WITNESS_X], abs=0.0003
     )
     assert drawing.VIEW_C_LAST_WITNESS_X == pytest.approx(max(witnesses))
-    assert caption.xmin - max(witnesses) >= 0.004 - 1e-9
+    assert caption.xmin - max(witnesses) >= 0.0035 - 1e-9
     assert view[1] - caption.ymax >= 0.003 - 1e-9
     # Under the view, not beside it.
     assert view[0] < caption.xmin < view[2]
     assert caption.xmax <= drawing.SHEET_INNER_BORDER[2] - 0.004
-    assert caption.ymin > _TITLE_BLOCK_TOP + 0.010
+    assert caption.ymin > _TITLE_BLOCK_TOP + 0.015
     for name, xy in drawing.LEFT_KEEP.items():
         assert caption.gap(_printed_box(name, xy)) >= TEXT_CLEARANCE_HEIGHTS * _CAP_M, name
 

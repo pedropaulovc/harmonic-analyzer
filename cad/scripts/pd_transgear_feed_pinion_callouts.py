@@ -89,13 +89,10 @@ BOSS_CALLOUT = f"TURN TO {HUB_NAME} {HUB_NUMBER}: SLIDES ON, NO ROCK"
 # SET_SCREW_FLAT_END_CLEARANCE_WORST), so it needs no tighter band and no
 # necessity entry (rules 4 and 17; Main, 2026-12-06; precedent D8
 # (2026-11-24); see #2144).  The flat's wall to the
-# bore is the numbered note its last row links (rule 7).  Rows no wider than
-# the screw's number: VIEW E prints the text right of its dimension line on
-# a shelf as long as its widest row, and the boss's dimension line stands
-# 40 mm right of it (a wider row ran that shelf across the boss's line, leaf
-# 20261124T014755Z, layout audit shoulder-crosses-line).
+# bore is the numbered note its second row links (rule 7: at most two lines of
+# words below the size; gemini-4-neon-high blind review gated three rows).
 FLAT_CALLOUT = "\n".join(
-    ("SET SCREW", HUB.SET_SCREW_NUMBER, f"SEE NOTE {FLAT_WALL_NOTE_NUMBER}")
+    (f"SET SCREW {HUB.SET_SCREW_NUMBER}", f"SEE NOTE {FLAT_WALL_NOTE_NUMBER}")
 )
 # The step seats the hub's spigot: the tooth length places hub and disc.  Its
 # ±band is a term of the disc cluster's printed stack (transgear_cluster_fit.TL):
