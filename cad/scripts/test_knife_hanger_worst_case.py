@@ -189,9 +189,9 @@ def test_the_screw_reach_holds_engagement_and_stays_in_the_thread() -> None:
     assert asm.HANGER_TIP_CLEARANCE == pytest.approx(0.254)
     # Modified-part incoming inspection proves this cut tail's full form;
     # catalogue "fully threaded" is not assumed to specify thread-to-head.
-    assert screw.THREAD_LENGTH_MIN == pytest.approx(10.6172)  # .418 MIN
-    assert screw.FULL_FORM_TAIL_MIN == pytest.approx(9.5588666667)
-    assert asm.HANGER_THREAD_SPARE == pytest.approx(0.4148666667)
+    assert screw.THREAD_LENGTH_MIN == pytest.approx(10.668)  # .42 MIN
+    assert screw.FULL_FORM_TAIL_MIN == pytest.approx(9.6096666667)
+    assert asm.HANGER_THREAD_SPARE == pytest.approx(0.4656666667)
     assert (
         screw.THREAD_LENGTH_MIN - screw.INCOMPLETE_TIP_LEN_MAX >= asm.HANGER_REACH_MAX
     )

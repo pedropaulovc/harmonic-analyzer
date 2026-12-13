@@ -166,7 +166,7 @@ HANGER_ENGAGEMENT_MIN = HANGER_REACH_MIN - hanger_screw.INCOMPLETE_TIP_LEN_MAX
 HANGER_ENGAGEMENT_FLOOR = hanger_screw.ENGAGEMENT_MIN_D * hanger_screw.SHANK_DIA
 # Longest reach under shallowest full tap: 9.398 - 9.144 = 0.254 clearance.
 HANGER_TIP_CLEARANCE = knife_mount.STUD_TAP_THREAD_DEPTH_MIN - HANGER_REACH_MAX
-# Modified-part inspection check: useful full-form tail (.418 MIN = 10.6172,
+# Modified-part inspection check: useful full-form tail (.42 MIN = 10.668,
 # minus one incomplete pitch) must span 9.144 reach.
 HANGER_THREAD_SPARE = (
     hanger_screw.THREAD_LENGTH_MIN - hanger_screw.INCOMPLETE_TIP_LEN_MAX

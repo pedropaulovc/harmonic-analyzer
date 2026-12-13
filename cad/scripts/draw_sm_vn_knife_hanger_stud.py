@@ -49,6 +49,7 @@ from sm_vn_knife_hanger_stud_spec import (
     HEAD_AF,
     HEAD_TOP_Y,
     LENGTH,
+    MIN_SUFFIX,
     SHANK_DIA,
     THREAD,
     THREAD_LENGTH_MIN,
@@ -113,6 +114,8 @@ PURCHASED_NOTE_XY = (0.130, 0.240)
 # nominal; every other control keeps its native band.
 REFERENCE_CONTROL = "CutLength"
 REFERENCE_NOMINAL = LENGTH / 1000
+THREAD_TAIL_CONTROL = "ThreadLengthMin"
+THREAD_TAIL_NOMINAL = THREAD_LENGTH_MIN / 1000
 EXPECTED_CONTROLS = {
     "ChamferWidth": (
         CHAMFER_WIDTH / 1000,
@@ -124,7 +127,6 @@ EXPECTED_CONTROLS = {
         -math.radians(CHAMFER_ANGLE_TOLERANCE),
         math.radians(CHAMFER_ANGLE_TOLERANCE),
     ),
-    "ThreadLengthMin": (THREAD_LENGTH_MIN / 1000, 0.0, 0.0),
 }
 
 
@@ -156,6 +158,41 @@ def verify_cut_length_reference(adapter: Any, annotations: list[Any]) -> list[An
         raise RuntimeError(f"{REFERENCE_CONTROL}: reference display did not persist")
     if int(display.GetPrimaryPrecision2()) != DIMENSION_PRECISION[REFERENCE_CONTROL]:
         raise RuntimeError(f"{REFERENCE_CONTROL}: native display precision changed")
+    return controls
+
+
+def verify_thread_tail_min(adapter: Any, annotations: list[Any]) -> list[Any]:
+    """Prove the one single-limit ThreadLengthMin; return the banded controls.
+
+    The tail limit stays driving at THREAD_LENGTH_MIN with no native tolerance
+    and prints uppercase MIN_SUFFIX at its native two-place precision.
+    """
+    controls, tails = [], []
+    for annotation in annotations:
+        name = dimension_name(adapter, annotation)
+        (tails if name == THREAD_TAIL_CONTROL else controls).append(annotation)
+    if len(tails) != 1:
+        raise RuntimeError(
+            f"{THREAD_TAIL_CONTROL}: expected one sheet dimension, found {len(tails)}"
+        )
+    display = _early_bound(tails[0].GetSpecificAnnotation(), "IDisplayDimension")
+    dimension = _early_bound(display.GetDimension2(0), "IDimension")
+    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
+    if int(dimension.DrivenState) != 2:
+        raise RuntimeError(f"{THREAD_TAIL_CONTROL}: no longer drives the tail sketch")
+    if not math.isclose(
+        float(dimension.SystemValue), THREAD_TAIL_NOMINAL, abs_tol=1e-9
+    ):
+        raise RuntimeError(f"{THREAD_TAIL_CONTROL}: native dimension nominal changed")
+    affixes = (str(display.GetText(1) or ""), str(display.GetText(2) or ""))
+    if (
+        int(tolerance.Type) != DIMENSION_TOLERANCE_TYPES[THREAD_TAIL_CONTROL]
+        or affixes != ("", MIN_SUFFIX)
+        or not bool(display.ShowDimensionValue)
+    ):
+        raise RuntimeError(f"{THREAD_TAIL_CONTROL}: MIN display did not persist")
+    if int(display.GetPrimaryPrecision2()) != DIMENSION_PRECISION[THREAD_TAIL_CONTROL]:
+        raise RuntimeError(f"{THREAD_TAIL_CONTROL}: native display precision changed")
     return controls
 
 
@@ -225,7 +262,9 @@ def build(adapter: Any) -> dict[str, str]:
 
     def settled_controls() -> None:
         verify_machining_controls(
-            verify_cut_length_reference(adapter, annotations),
+            verify_thread_tail_min(
+                adapter, verify_cut_length_reference(adapter, annotations)
+            ),
             expected=EXPECTED_CONTROLS,
             tolerance_types=DIMENSION_TOLERANCE_TYPES,
             precision=DIMENSION_PRECISION,

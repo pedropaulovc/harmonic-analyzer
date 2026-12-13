@@ -85,9 +85,12 @@ def test_modified_bolt_nominals_and_inspection_are_separate() -> None:
     assert bolt.HEAD_AF == BOLT_DIMS.head_af == pytest.approx(7.9375)
     assert bolt.HEAD_H == BOLT_DIMS.head_h == pytest.approx(3.175)
     assert bolt.THREAD_LENGTH == bolt.LENGTH
-    assert bolt.THREAD_LENGTH_MIN == pytest.approx(10.6172)  # .418 MIN
+    assert bolt.THREAD_LENGTH_MIN == pytest.approx(10.668)  # .42 MIN
+    assert bolt.DIMENSION_PRECISION["ThreadLengthMin"] == 2
+    assert bolt.DIMENSION_TOLERANCE_TYPES["ThreadLengthMin"] == 0
+    assert bolt.MIN_SUFFIX == " MIN"
     assert bolt.INCOMPLETE_TIP_LEN_MAX == bolt.PITCH
-    assert bolt.FULL_FORM_TAIL_MIN == pytest.approx(10.6172 - 25.4 / 24)
+    assert bolt.FULL_FORM_TAIL_MIN == pytest.approx(10.668 - 25.4 / 24)
     assert not hasattr(bolt, "HEAD_DIA")  # No socket-head compatibility alias.
     assert bolt.TIP_Y == 0.0
     assert bolt.HEAD_UNDERFACE_Y == bolt.LENGTH == pytest.approx(46.70)
@@ -477,6 +480,72 @@ def test_machining_controls_read_name_and_values_from_the_same_native_object(
             _verify_native_machining_controls(annotations)
 
 
+@pytest.mark.parametrize(
+    "fault",
+    [
+        None,
+        "missing",
+        "duplicate",
+        "driven_state",
+        "nominal",
+        "type",
+        "prefix",
+        "suffix",
+        "hidden_value",
+        "precision",
+    ],
+)
+def test_thread_tail_readback_proves_two_place_uppercase_min(monkeypatch, fault):
+    monkeypatch.setattr(bolt_drawing, "_early_bound", lambda value, _kind: value)
+    monkeypatch.setattr(
+        bolt_drawing, "dimension_name", lambda _adapter, annotation: annotation.name
+    )
+    texts = {1: "", 2: bolt.MIN_SUFFIX}
+    tolerance = SimpleNamespace(Type=bolt.DIMENSION_TOLERANCE_TYPES["ThreadLengthMin"])
+    dimension = SimpleNamespace(
+        Name="ThreadLengthMin",
+        DrivenState=2,
+        SystemValue=bolt_drawing.THREAD_TAIL_NOMINAL,
+        Tolerance=tolerance,
+    )
+    display = SimpleNamespace(
+        GetDimension2=lambda _configuration: dimension,
+        GetText=lambda index: texts.get(index, ""),
+        ShowDimensionValue=True,
+        GetPrimaryPrecision2=lambda: bolt.DIMENSION_PRECISION["ThreadLengthMin"],
+    )
+    tail = SimpleNamespace(
+        name="ThreadLengthMin",
+        GetSpecificAnnotation=lambda: display,
+    )
+    other = SimpleNamespace(name="ChamferWidth")
+    annotations = [other, tail]
+    if fault == "missing":
+        annotations.remove(tail)
+    elif fault == "duplicate":
+        annotations.append(tail)
+    elif fault == "driven_state":
+        dimension.DrivenState = 1
+    elif fault == "nominal":
+        dimension.SystemValue += 0.001
+    elif fault == "type":
+        tolerance.Type = 5
+    elif fault == "prefix":
+        texts[1] = "("
+    elif fault == "suffix":
+        texts[2] = " min."
+    elif fault == "hidden_value":
+        display.ShowDimensionValue = False
+    elif fault == "precision":
+        display.GetPrimaryPrecision2 = lambda: 3
+
+    if fault is None:
+        assert bolt_drawing.verify_thread_tail_min(None, annotations) == [other]
+    else:
+        with pytest.raises(RuntimeError):
+            bolt_drawing.verify_thread_tail_min(None, annotations)
+
+
 def test_modified_stock_route_is_complete_not_the_old_socket_recipe() -> None:
     row = _config.parts(bolt_part.PART_NAME)
     assert row["title"] == "Knife-Hanger Bolt"
@@ -560,7 +629,8 @@ def test_purchased_note_is_a_consumed_native_part_property(monkeypatch):
     assert angle.Type == 11
     band = math.radians(angular_band_deg())
     assert (angle.GetMinValue(), angle.GetMaxValue()) == pytest.approx((-band, band))
-    assert tolerances[("ThreadTailAcceptance", "ThreadLengthMin")].Type == 5
+    assert tolerances[("ThreadTailAcceptance", "ThreadLengthMin")].Type == 0
+    assert displays[("ThreadTailAcceptance", "ThreadLengthMin")].texts == {2: " MIN"}
 
 
 def test_layout_keeps_text_off_the_part_border_and_title_block() -> None:

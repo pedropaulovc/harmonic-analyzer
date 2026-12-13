@@ -8,7 +8,7 @@ major limits are separate from those unspecified supplier tolerances.
 
 The thread-tail MIN below is MODIFIED-PART acceptance, not a supplier
 tolerance; the cut-end chamfer takes the title block's band. Retain a
-continuous usable tail through at least .418 in (10.6172 mm) from the
+continuous usable tail through at least .42 in (10.668 mm) from the
 finished tip, with at most one pitch of
 incomplete thread at that tip. Gauge the rest of that tail to the stock's
 UNC-2A class; the print states only #10-24 UNC because the title block's
@@ -67,10 +67,13 @@ UNDERHEAD_LEN = LENGTH
 HEAD_AF = DIMS.head_af
 HEAD_H = DIMS.head_h
 THREAD_LENGTH = LENGTH  # Nominal catalogue fully-threaded depiction.
-# Tail measured from the finished tip, printed .418 MIN: 10.6172 less one
+# Tail measured from the finished tip, printed .42 MIN: 10.668 less one
 # incomplete pitch still spans the longest reach (build_sm_summing_assembly
-# HANGER_THREAD_SPARE).
-THREAD_LENGTH_MIN = 10.6172  # .418
+# HANGER_THREAD_SPARE). Two decimal places sit on the .01 in grid (rule 3);
+# uppercase " MIN" prints via the native suffix lane with swTolNONE because
+# SolidWorks's swTolMIN prints a lowercase "min." (rule 26).
+THREAD_LENGTH_MIN = 10.668  # .42
+MIN_SUFFIX = " MIN"
 INCOMPLETE_TIP_LEN_MAX = PITCH
 FULL_FORM_TAIL_MIN = THREAD_LENGTH_MIN - INCOMPLETE_TIP_LEN_MAX
 # The drawing-guidelines.md rule 18 (thread engagement) thread engagement floor.
@@ -109,7 +112,7 @@ DRAWING_DIMENSIONS = {
 DRAWING_PRECISION = {
     "StockTrimProfile": {"CutLength": 2},
     "StockDeburrProfile": {"ChamferWidth": 2, "ChamferAngle": 0},
-    "ThreadTailAcceptance": {"ThreadLengthMin": 3},
+    "ThreadTailAcceptance": {"ThreadLengthMin": 2},
 }
 DIMENSION_PRECISION = {
     name: digits
@@ -120,7 +123,7 @@ DIMENSION_TOLERANCE_TYPES = {
     "CutLength": 0,  # Reference: cut at MHA-SM-00 assembly.
     "ChamferWidth": 11,  # swTolGeneral: native band, title-block print.
     "ChamferAngle": 11,
-    "ThreadLengthMin": 5,
+    "ThreadLengthMin": 0,  # swTolNONE; prints uppercase MIN_SUFFIX (swTolMIN prints "min.").
 }
 PRINTED_THREAD = f"{THREAD} UNC"  # Class 2A comes from the title block.
 DIMENSION_CALLOUTS = {
