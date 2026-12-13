@@ -210,6 +210,7 @@ name = "ER-32 collet, 5 mm"
 ref = "er32-collets-maritool"
 
 [[setups]]
+id = "saw-blank"
 machine_kind = "other"
 title = "Saw the blank"
 machine = "Saw / bench"
@@ -221,6 +222,7 @@ holding = "The rod along the saw bed, clamped in the saw's vise; the blank's end
 diagram = { file = "diagrams/saw.svg", alt = "The 3/16 in drill rod on the saw: one blank sawn a little over the axle's length." }
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -229,21 +231,23 @@ instruction = "Scribe {{process.blank_length_in:.2dot}} in from the rod end and 
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "tip-end-thread-blank"
 machine_kind = "lathe"
 title = "Tip end: thread blank on the centre, dome, thread, relief"
 uses = ["dead-centre", "die-stock", "collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the rod, the nut tightened with the ER-32 spanner: the tip end {{process.face_stickout_in:.2dot}} in out of the collet's nose for Ops 20–30, then pulled out to {{process.tip_pull_in:.2dot}} in (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the collet. The tailstock dead centre in the stub's centre hole for Ops 40–80; the tailstock backed away for Ops 90–100 and brought up again, its centre out, to square the die in Op 110."
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the rod, the nut tightened with the ER-32 spanner: the tip end {{process.face_stickout_in:.2dot}} in out of the collet's nose for Ops {{op.face-tip-end:d}}–{{op.centre-drill-tip:d}}, then pulled out to {{process.tip_pull_in:.2dot}} in (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the collet. The tailstock dead centre in the stub's centre hole for Ops {{op.set-tip-zero:d}}–{{op.part-off-stub:d}}; the tailstock backed away for Ops {{op.file-dome:d}}–{{op.rework-dome:d}} and brought up again, its centre out, to square the die in {{op.die-thread}}."
 zero = { offset = "Carriage DRO", z = "the tip's finished plane, {{process.tip_stub_in:.3dot}} in back from the stub's faced end" }
-datum = "Set in Op 40; the dome's steps (Op 70) are read from it and the stub is parted off to it (Op 80)."
+datum = "Set in {{op.set-tip-zero}}; the dome's steps ({{op.step-dome}}) are read from it and the stub is parted off to it ({{op.part-off-stub}})."
 diagram = { file = "diagrams/tip.svg", alt = "The rod in the ER-32 collet, {{process.face_stickout_in:.2dot}} out of the collet's nose: the AR tool faces the end, fed in to the centre." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.end_jaw_z_mm}}", centre_z_mm = "{{process.tip_stub_mm}}" }
 
 
 [[setups.operations]]
+id = "face-tip-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -255,6 +259,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "centre-drill-tip"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre-drill"
@@ -266,6 +271,7 @@ cut_diameter_mm = 1.191
 diagram = { file = "diagrams/centre.svg", alt = "The size 1 centre drill from the tailstock chuck, fed into the faced end to Ø.08 at the countersink." }
 
 [[setups.operations]]
+id = "set-tip-zero"
 cut_kind = "other"
 speed_kind = "other"
 tool = "dead-centre"
@@ -274,6 +280,7 @@ sizing = "other"
 instruction = "Loosen the collet's nut and pull the rod out to {{process.tip_pull_in:.2dot}} in (a pencil line that far from its end at the collet's nose); tighten. Touch the AR on the faced end and set DRO Z to +{{process.tip_stub_in:.3dot}}: Z0 is the tip's finished plane. Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point, snug in the centre hole; lock the tailstock and quill. Recheck it snug before each pass: the rod lengthens as it warms."
 
 [[setups.operations]]
+id = "rough-thread-blank"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Thread blank rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_far_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_far_out_far_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.step_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_rough_dia_mm}}" },
@@ -289,6 +296,7 @@ cut_diameter_mm = "{{cad.step_dia_mm}}"
 diagram = { file = "diagrams/turn.svg", alt = "The rod {{process.tip_pull_in:.2dot}} out on the dead centre in the stub; the AR tool turning the thread blank toward the shoulder at Z{{cad.step_far_out_far_z_mm:in.3dot}}." }
 
 [[setups.operations]]
+id = "finish-thread-blank"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Thread blank finish", phase = "finish", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_far_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_far_out_far_z_mm}}", start_diameter_mm = "{{cad.step_rough_dia_mm}}", end_diameter_mm = "{{cad.step_turn_min_mm}}", max_radial_doc_mm = "{{process.finish_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}" },
@@ -301,10 +309,11 @@ instruction = "Finish the blank over the same length to Ø{{cad.step_dia_min_in:
 settings = "lathe-ar-o1"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-inspection = "Blank Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}. Over: another light pass and re-mike. Under: scrap and remake from Setup 1."
+inspection = "Blank Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}. Over: another light pass and re-mike. Under: scrap and remake from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "step-dome"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "groove"
@@ -316,6 +325,7 @@ cut_diameter_mm = "{{cad.step_dia_mm}}"
 diagram = { file = "diagrams/dome.svg", alt = "Detail at the tip: the grooving tool's third plunge, its chuck-side edge at Z{{cad.dome_far_step_3_end_z_mm:in.4dot}}, the stub still on the dead centre." }
 
 [[setups.operations]]
+id = "part-off-stub"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "groove"
@@ -327,6 +337,7 @@ cut_diameter_mm = "{{cad.step_dia_mm}}"
 diagram = { file = "diagrams/part-stub.svg", alt = "Detail at the tip: the grooving tool's chuck-side edge at Z0, fed in to the centre, parting the stub off onto the dead centre." }
 
 [[setups.operations]]
+id = "file-dome"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "file"
@@ -339,10 +350,12 @@ inspection = "Dome R{{cad.dome_far_radius_min_in:.3dot}}–{{cad.dome_far_radius
 gauge_checks = [{ gauge = "radius-gages-starrett-167-060-080", band_mm = "{{cad.dome_far_radius_band_mm}}" }]
 
 [[setups.operations]]
+id = "rework-dome"
 cut_kind = "other"
-instruction = "If the {{process.leaf_radius_max_in:.3dot}} gauge shows light at the apex, a flat or a step (over R{{cad.dome_far_radius_max_in:.3dot}}): file again from the rim inward, then read both gauges again as Op 90. If the {{process.leaf_radius_min_in:.3dot}} gauge touches at the apex with light at the rim (under R{{cad.dome_far_radius_min_in:.3dot}}): scrap the blank and make another from Setup 1."
+instruction = "If the {{process.leaf_radius_max_in:.3dot}} gauge shows light at the apex, a flat or a step (over R{{cad.dome_far_radius_max_in:.3dot}}): file again from the rim inward, then read both gauges again as {{op.file-dome}}. If the {{process.leaf_radius_min_in:.3dot}} gauge touches at the apex with light at the rim (under R{{cad.dome_far_radius_min_in:.3dot}}): scrap the blank and make another from {{setup.saw-blank}}."
 
 [[setups.operations]]
+id = "die-thread"
 cut_kind = "other"
 speed_kind = "other"
 tool = "die"
@@ -354,6 +367,7 @@ fluid = "thread"
 diagram = { file = "diagrams/die.svg", alt = "The #4-40 die in its die stock mid-run on the tip end, turned by hand, squared by the tailstock quill's face; spindle stopped." }
 
 [[setups.operations]]
+id = "groove-relief"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "groove"
@@ -367,10 +381,12 @@ inspection = "Relief Ø{{cad.groove_dia_min_in:.3dot}}–{{cad.groove_dia_max_in
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.groove_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "rework-relief"
 cut_kind = "other"
-instruction = "If the relief root is over {{cad.groove_dia_max_in:.3dot}}: plunge again, then read it again. If under {{cad.groove_dia_min_in:.3dot}}: scrap the blank and make another from Setup 1. If the nut binds: back the die's split screw off a little and tighten the die stock's side screws to close the die, run it over once more as Op 110, then try the nut again; still binding: scrap the blank."
+instruction = "If the relief root is over {{cad.groove_dia_max_in:.3dot}}: plunge again, then read it again. If under {{cad.groove_dia_min_in:.3dot}}: scrap the blank and make another from {{setup.saw-blank}}. If the nut binds: back the die's split screw off a little and tighten the die stock's side screws to close the die, run it over once more as {{op.die-thread}}, then try the nut again; still binding: scrap the blank."
 
 [[setups]]
+id = "back-end-face-shank"
 machine_kind = "lathe"
 title = "Back end: face to the shank length"
 uses = ["collet-holder", "collets", "spanner"]
@@ -379,11 +395,12 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page), turned round: the {{process.collet_mm:d}} mm collet on the shank, the threaded end back through the collet, the back end {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the ER-32 spanner."
 zero = { offset = "DRO", z = "the back end" }
-datum = "Touched again with the facing tool each time the axle is chucked; the shank length is read to the shoulder face from Setup 2, the axle out of the chuck."
+datum = "Touched again with the facing tool each time the axle is chucked; the shank length is read to the shoulder face from {{setup.tip-end-thread-blank}}, the axle out of the chuck."
 diagram = { file = "diagrams/back.svg", alt = "The axle turned round in the ER-32 collet, the shank {{process.end_stickout_in:.2dot}} out of the collet's nose: the AR tool faces the back end, fed in to the centre." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-back-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -393,10 +410,11 @@ instruction = "Face the back end square in light skims, to the centre with no pi
 settings = "lathe-ar-o1"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-inspection = "Shank length {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}. Under {{cad.shoulder_min_in:.3dot}}: scrap and remake from Setup 1."
+inspection = "Shank length {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}. Under {{cad.shoulder_min_in:.3dot}}: scrap and remake from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
 
 [[setups]]
+id = "bench-deburr-check-oil"
 machine_kind = "other"
 title = "Bench: deburr, check, oil"
 machine = "Bench"
@@ -407,6 +425,7 @@ beam = "other"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished axle: the 1.85 shank, the #4-40 thread .352 from the shoulder to the dome's apex, the relief and the R.07 dome." }
 
 [[setups.operations]]
+id = "deburr-edges"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -414,6 +433,7 @@ sizing = "other"
 instruction = "Break the back end's edge and the shoulder's outer edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the shank's O.D. and the dome untouched."
 
 [[setups.operations]]
+id = "inspect-axle"
 instruction = "Read shoulder face to dome apex with calipers' depth rod (beam on apex, rod down beside thread onto shoulder face) and inspect shank where collet gripped. Wipe axle with {{fluid.finish}}."
-inspection = "Shoulder to apex {{cad.thread_apex_length_min_in:.3dot}}–{{cad.thread_apex_length_max_in:.3dot}}; shank free of any mark you can feel. Out of band or marked shank: scrap and remake from Setup 1."
+inspection = "Shoulder to apex {{cad.thread_apex_length_min_in:.3dot}}–{{cad.thread_apex_length_max_in:.3dot}}; shank free of any mark you can feel. Out of band or marked shank: scrap and remake from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_apex_length_band_mm}}" }]

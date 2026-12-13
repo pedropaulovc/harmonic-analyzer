@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in). Plan, +Y (back from the table's front edge) up, the front edge at page y 367.5: the table 209.55 deep, T-slots at 41.275, 104.775 and 168.275; the slab 203.2 square, its middle 68.453 behind the front edge; four 1-2-3 blocks lying flat 50.8 x 76.2, X ±(50.8-101.6), Y -63.5 to 12.7 and 25.4 to 101.6 from the slab's middle; two step clamps (lane 25.4 wide, toe 12.7 onto the slab at X ±88.9) on studs in the middle T-slot; stud holes Ø10.32 at X ±31.75 on the middle T-slot, the datum hole at X0 at 32.131 (in front of the front T-slot). Section along X through the stud holes, down the middle T-slot: slab 76.2 thick on the 25.4 back blocks; the clamp studs Ø9.52 at X ±127.8 in T-nuts in the slot, a flange nut on each clamp bar, the bars from X ±89 to ±160, their heels on step blocks X ±(140-160); the 13/32 drill's point 1 mm and its point's length past the underside. -->
   <rect class="paper" x="0" y="0" width="920" height="500"/>
-  <text class="title" x="20.0" y="18.0">Setup 3, file 02: plan (left) and section along X through the stud holes (right), to scale, 38 px/in</text>
+  <text class="title" x="20.0" y="18.0">{{setup.side-a-top-half}}, file 02: plan (left) and section along X through the stud holes (right), to scale, 38 px/in</text>
   <rect class="fixture-table" x="5.0" y="53.2" width="420.0" height="314.3"/>
   <line class="centre-line" x1="5.0" y1="305.6" x2="425.0" y2="305.6"/>
   <line class="centre-line" x1="5.0" y1="210.3" x2="425.0" y2="210.3"/>

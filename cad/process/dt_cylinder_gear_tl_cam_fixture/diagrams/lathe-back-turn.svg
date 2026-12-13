@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 80 px/in: the slice as Op 20 left it, .50 in the jaws, the back face (Z0) .65 out of the jaw fronts; the AR schematic at the register's Ø3.25 (cad.register_dia_mm), turning toward the chuck from Z0 to Z-.5500 (s2_turn_in), .10 short of the jaws. Hatched: the ring it takes off. Chuck body (drawn short) and jaws schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Setup 2, Op 30: the AR turns the register's back length to Z-.5500 (to scale, 80 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.slice-face-back-turn}}, {{op.turn-register-back}}: the AR turns the register's back length to Z-.5500 (to scale, 80 px/in)</text>
   <path class="fixture-vise" d="M130 50L200 50L200 410L193 407L186 410L179 407L172 410L165 407L158 410L151 407L144 410L137 407L130 410L130 50Z"/>
   <rect class="clamp" x="200" y="34" width="40" height="36"/>
   <rect class="clamp" x="200" y="390" width="40" height="36"/>

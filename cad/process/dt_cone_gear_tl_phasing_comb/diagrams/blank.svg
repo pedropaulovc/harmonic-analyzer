@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Scale 1 in = 25 px from the plan: the 12 x 12 sheet (stock) = 300 px, the blank blank_length_in 4.25 x blank_width_in 1.50 = 106.25 x 37.5 px in one corner, its two outer edges the sheet's own. The aviation snips (tools-hand aviation-snips-straight) have no recorded size: drawn schematic, part way along snip cut 1 from the sheet's edge, the flat blade on the blank's side so the curl goes into the sheet. Plan view. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Setup 1, Op 20: snip the blank from a corner of the sheet (1 in = 25 px)</text>
+  <text class="title" x="20" y="22">{{setup.bench-check-sheet-snip}}, {{op.snip-blank}}: snip the blank from a corner of the sheet (1 in = 25 px)</text>
   <rect class="part-rest" x="40" y="140" width="300" height="300"/>
   <text class="label" x="160" y="360">rest of the sheet: spare</text>
   <rect class="part-kept" x="40" y="140" width="106.25" height="37.5"/>

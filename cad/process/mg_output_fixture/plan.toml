@@ -209,6 +209,7 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "spigot-end-face-turn"
 machine_kind = "lathe"
 title = "Spigot end: face, turn, groove, drill and tap"
 uses = ["dead-centre"]
@@ -216,12 +217,13 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The 7/16 hex bar in the 3-jaw, a jaw on every other flat, {{process.stickout_in:.2f}} in out of the jaw fronts; the rest of the bar back in the spindle bore."
-zero = { offset = "Carriage DRO", z = "the spigot face, faced in Op 10" }
+zero = { offset = "Carriage DRO", z = "the spigot face, faced in {{op.face-spigot-end}}" }
 diagram = { file = "diagrams/lathe.svg", alt = "To scale: the hex bar in the 3-jaw, .95 out; the AR tool (schematic) faces the end toward the centre, the spigot face, the face it takes off hatched. The spigot, the groove, the #43 hole and the taps come later, each tool in its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 11.1125, stock_diameter_mm = 12.8316, stickout_mm = 24.13, minimum_diameter_mm = 8.2968, support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -24.13 }
 
 [[setups.operations]]
+id = "face-spigot-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "turn"
@@ -233,6 +235,7 @@ power_feed = "cross"
 cut_diameter_mm = 12.8316
 
 [[setups.operations]]
+id = "turn-spigot"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Spigot rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -6.35, kept_start_z_mm = 0.0, kept_end_z_mm = -6.35, start_diameter_mm = 12.8316, end_diameter_mm = 11.176, max_radial_doc_mm = 0.381, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.176 },
@@ -246,19 +249,20 @@ instruction = "Turn the spigot to Z−{{cad.spigot_length_in:.3dot}}: rough to �
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
-inspection = "Spigot Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (calipers, both ends), length {{cad.spigot_length_min_in:.3dot}}–{{cad.spigot_length_max_in:.3dot}} (depth rod). Over Ø or short shoulder: light pass and re-check; under Ø or past shoulder: face end back and restart Setup 1."
+inspection = "Spigot Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (calipers, both ends), length {{cad.spigot_length_min_in:.3dot}}–{{cad.spigot_length_max_in:.3dot}} (depth rod). Over Ø or short shoulder: light pass and re-check; under Ø or past shoulder: face end back and restart {{setup.spigot-end-face-turn}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.spigot_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.spigot_length_band_mm}}" },
 ]
 
 [[setups.operations]]
+id = "groove-spigot"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "form"
 drilling = "none"
 sizing = "other"
-instruction = "Measure groover nose width (~.048), set on centre height and square. Touch chuck-side flank on spigot face, set DRO Z to half that width (~{{process.form_half_width_in:.3dot}}), move to Z−{{cad.groove_station_in:.3dot}}. Touch arc on spigot O.D., zero cross-slide dial, and feed in slowly by (Op 20 spigot Ø − {{cad.groove_root_dia_in:.3dot}})/2 radially."
+instruction = "Measure groover nose width (~.048), set on centre height and square. Touch chuck-side flank on spigot face, set DRO Z to half that width (~{{process.form_half_width_in:.3dot}}), move to Z−{{cad.groove_station_in:.3dot}}. Touch arc on spigot O.D., zero cross-slide dial, and feed in slowly by ({{op.turn-spigot}} spigot Ø − {{cad.groove_root_dia_in:.3dot}})/2 radially."
 diagram = { file = "diagrams/lathe-groove.svg", alt = "To scale: the R.024 full-radius groover fed in from the front at the groove's station, .14 from the spigot face, its nose on the root Ø.327." }
 settings = "fixture-form-r024-c360"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
@@ -266,6 +270,7 @@ inspection = "Clean round root Ø{{cad.groove_root_dia_min_in:.3dot}}–{{cad.gr
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "spot-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -276,6 +281,7 @@ settings = "lathe-centre-c360"
 cut_diameter_mm = 2.032
 
 [[setups.operations]]
+id = "drill-tap-hole"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-43"
@@ -289,6 +295,7 @@ hole_depth_mm = "{{cad.tap_axis_depth_mm}}"
 peck = { step_mm = 1.524, retract = "full" }
 
 [[setups.operations]]
+id = "tap-plug"
 fluid = "tap"
 cut_kind = "other"
 speed_kind = "other"
@@ -300,6 +307,7 @@ diagram = { file = "diagrams/lathe-tap.svg", alt = "To scale across: the 4-40 pl
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+id = "tap-bottoming"
 fluid = "tap"
 cut_kind = "other"
 speed_kind = "other"
@@ -311,6 +319,7 @@ diagram = { file = "diagrams/lathe-tap-bottoming.svg", alt = "To scale across: t
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+id = "break-spigot-edge"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "files"
@@ -320,6 +329,7 @@ instruction = "Break the spigot face's outer edge with the smooth file held flat
 rpm = 200
 
 [[setups]]
+id = "cross-bore-through-corners"
 machine_kind = "other"
 title = "Cross bore through the corners, on the bar"
 uses = ["pin-gauges", "probe"]
@@ -335,10 +345,12 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_length_min_mm}}"], clamp_mm = ["{{process.jaw_side_from_face_mm}}", "{{process.bar_length_min_mm}}"], section_mm = { diameter = "{{cad.hex_af_mm}}" } }
 
 [[setups.operations]]
+id = "probe-spigot"
 instruction = "3D probe: `G54` Y0 the spigot's axis, X0 the spigot face, Z0 the top corner at the bore's station."
 instruction_detailed = "3D probe, ball level with spigot's middle: Y0 midway between spigot's two sides as Reading a size says (front side first); at Y.1300 (flat ring outside tapped hole): Zero tab X, corner BL, on the spigot face. Raise Z clear; MDI `G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0`, Z0 on top corner by Z zero + setter reference."
 
 [[setups.operations]]
+id = "spot-cross-bore"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -350,6 +362,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-cross-bore"
 speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
@@ -361,10 +374,11 @@ peck = "none"
 milling_cuts = [
   { name = "cross drill", kind = "drill", phase = "rough", cutter_dia_mm = 6.5278, flutes = 2, rpm = 2400, feed_mm_min = "{{process.drill_f_feed_per_min_mm}}", stations_mm = 12.446 },
 ]
-inspection = "Before unclamping: .257 pin enters, .261 does not (Ø{{cad.rod_bore_dia_min_in:.3dot}}–{{cad.rod_bore_dia_max_in:.3dot}}). .257 tight: rerun mg-output-fixture-01-cross-bore clamped and re-gauge; still tight or .261 enters: face bar past bore and restart Setup 1."
+inspection = "Before unclamping: .257 pin enters, .261 does not (Ø{{cad.rod_bore_dia_min_in:.3dot}}–{{cad.rod_bore_dia_max_in:.3dot}}). .257 tight: rerun mg-output-fixture-01-cross-bore clamped and re-gauge; still tight or .261 enters: face bar past bore and restart {{setup.spigot-end-face-turn}}."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.rod_bore_dia_band_mm}}" }]
 
 [[setups]]
+id = "part-off-length"
 machine_kind = "lathe"
 title = "Part off to length"
 uses = ["pin-gauges"]
@@ -373,11 +387,12 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The bar back in the 3-jaw, a jaw on every other flat, the spigot end {{process.stickout_in:.2f}} in out of the jaw fronts."
 zero = { offset = "DRO", z = "the spigot face" }
-datum = "DRO Z set with the blade on it in Op 120."
+datum = "DRO Z set with the blade on it in {{op.part-off}}."
 diagram = { file = "diagrams/part.svg", alt = "To scale: the bar in the 3-jaw, the fixture's spigot end out, the F bore through it; the P1 blade, its tailstock-side face at Z−.7200, parting the fixture off .72 long." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 11.1125, stock_diameter_mm = 12.8316, stickout_mm = 24.13, minimum_diameter_mm = 8.2968, support = "none" }
 
 [[setups.operations]]
+id = "part-off"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
@@ -388,33 +403,37 @@ settings = "lathe-part-c360"
 cut_diameter_mm = 12.8316
 
 [[setups.operations]]
+id = "check-bore-stations"
 cut_kind = "other"
 instruction = "The rod bore's two stations, the .257 pin gauge in the bore: calipers from the free end over the pin's far side, less half its Ø (.1285); then from the spigot face the same way."
-inspection = "Free end to bore axis {{cad.rod_bore_station_min_in:.3dot}}–{{cad.rod_bore_station_max_in:.3dot}}; spigot face to it {{cad.rod_bore_face_station_min_in:.3dot}}–{{cad.rod_bore_face_station_max_in:.3dot}}. Either outside: scrap and restart Setup 1 on bar's parted end."
+inspection = "Free end to bore axis {{cad.rod_bore_station_min_in:.3dot}}–{{cad.rod_bore_station_max_in:.3dot}}; spigot face to it {{cad.rod_bore_face_station_min_in:.3dot}}–{{cad.rod_bore_face_station_max_in:.3dot}}. Either outside: scrap and restart {{setup.spigot-end-face-turn}} on bar's parted end."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.rod_bore_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.rod_bore_face_station_band_mm}}" },
 ]
 
 [[setups]]
+id = "bench-deburr-chase-thread"
 machine_kind = "other"
 title = "Bench: deburr, chase the thread, check"
 machine = "Bench"
 indexing = "none"
 uses = ["deburr"]
-diagram = { file = "diagrams/inspect.svg", alt = "The finished fixture, side view: the free end's parting pip, the bore's two mouths, the shoulder's edge, the groove's lips, the 4-40 thread into the bore and its mouth at the spigot face: what Setup 4 deburrs and chases." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished fixture, side view: the free end's parting pip, the bore's two mouths, the shoulder's edge, the groove's lips, the 4-40 thread into the bore and its mouth at the spigot face: what {{setup.bench-deburr-chase-thread}} deburrs and chases." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "deburr-edges"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "File the parting pip on the free end flat. Break every cut edge {{cad.edge_break_in:.3dot}} max: the free end's, the shoulder's outer edge at the hex, the bore's two mouths at the corners and the groove's lips (a light touch of the smooth file, never into the groove's round); the spigot face's edge was broken in Op 80."
+instruction = "File the parting pip on the free end flat. Break every cut edge {{cad.edge_break_in:.3dot}} max: the free end's, the shoulder's outer edge at the hex, the bore's two mouths at the corners and the groove's lips (a light touch of the smooth file, never into the groove's round); the spigot face's edge was broken in {{op.break-spigot-edge}}."
 
 [[setups.operations]]
+id = "chase-thread"
 fluid = "tap"
 speed_kind = "other"
 tool = "tap-bottoming"
@@ -424,6 +443,7 @@ instruction = "Chase the thread: run the bottoming tap in by hand from the spigo
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+id = "deburr-hole-mouth"
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
@@ -431,6 +451,7 @@ sizing = "other"
 instruction = "Break the 4-40 hole's mouth at the spigot face with the scraper from the deburring set, {{cad.edge_break_in:.3dot}} max (no countersink): the #43 drill took the centre-drill spot away, so the mouth is still sharp from the taps. Blow out the hole and the bore."
 
 [[setups.operations]]
+id = "check-thread"
 instruction = "Run a 4-40 screw in by hand from the spigot face, then wipe the fixture clean and dry and bag it."
-inspection = "{{cad.tap_thread}} full to rod bore: 4-40 screw runs by hand into the bore. Binds before bore: chase again with bottoming tap to .46 mark; still binds: scrap and remake from Setup 1."
+inspection = "{{cad.tap_thread}} full to rod bore: 4-40 screw runs by hand into the bore. Binds before bore: chase again with bottoming tap to .46 mark; still binds: scrap and remake from {{setup.spigot-end-face-turn}}."
 gauge_checks = "other"

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 70 px/in: the piece in the 3-jaw .90 out; its outside turned to Ø2.786 from Z0 back .45; the reamed bore dashed; the P1 blade (1/16 wide, drawn to scale, from the cross-slide side, drawn short of its holder) plunged with its tailstock-side face at Z-.300 to the Ø1.30 neck, the groove's far half shown too. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 1, Op 70: the P1 blade parts down to the Ø1.30 neck (to scale, 70 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-face-turn-outside}}, {{op.part-off}}: the P1 blade parts down to the Ø1.30 neck (to scale, 70 px/in)</text>
   <line class="centre-line" x1="150" y1="190" x2="453" y2="190"/>
   <path class="part-kept" d="M330 85L361.5 85L361.5 92.49L393 92.49L393 287.51L361.5 287.51L361.5 295L330 295Z"/>
   <rect class="part-rest" x="253" y="85" width="77" height="210"/>

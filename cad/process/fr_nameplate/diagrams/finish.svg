@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" font-family="sans-serif" font-size="14">
   <!-- Hand picture. Left, schematic section, not to scale: the surface plate, the sheet of 600 paper on it, the nameplate face down on the paper: only the border and the letters touch; the etched field, blackened, stands clear of the paper. Right, to scale at 100 px/in: the finished face 3.95 x 1.79 in, field black, border bright; the lettering indicated by two lines of text, not traced. -->
   <rect class="paper" x="0" y="0" width="1000" height="400"/>
-  <text class="title" x="20" y="24">Setup 5: the border and letters rubbed bright on the 600 paper (section, schematic), and the finished face (to scale, 100 px/in)</text>
+  <text class="title" x="20" y="24">{{setup.bench-strip-blacken-field}}: the border and letters rubbed bright on the 600 paper (section, schematic), and the finished face (to scale, 100 px/in)</text>
   <rect class="fixture-table" x="40" y="250" width="400" height="60"/>
   <text class="label" x="330" y="290">surface plate</text>
   <path class="dims" fill="none" d="M60 244L420 244L420 250L60 250Z"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 80 px/in: as Op 40 left it, the front face Z0 1.000 from the back face; the AR schematic at the register's Ø3.25 turning toward the chuck from Z0 to Z-.50 (s3_turn_in), over the end of Op 30's .55 length (dashed) and .10 short of the jaws. Hatched: the Ø4 ring it takes off. Chuck body (drawn short) and jaws schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Setup 3, Op 50: the AR turns the register's front length to Z-.5000, same chucking (to scale, 80 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.turned-round-face-front}}, {{op.turn-register-front}}: the AR turns the register's front length to Z-.5000, same chucking (to scale, 80 px/in)</text>
   <path class="fixture-vise" d="M130 50L200 50L200 410L193 407L186 410L179 407L172 410L165 407L158 410L151 407L144 410L137 407L130 410L130 50Z"/>
   <rect class="clamp" x="200" y="64" width="40" height="36"/>
   <rect class="clamp" x="200" y="360" width="40" height="36"/>
@@ -17,7 +17,7 @@
   <line class="hidden" x1="252" y1="346" x2="252" y2="374"/>
   <text class="label" x="420" y="100">hatched: the Ø4 ring turned off to the</text>
   <text class="label" x="420" y="116">register Ø{{cad.register_dia_in:.3dot}}; the cut runs Z0 to Z-{{process.s3_turn_in:.4dot}},</text>
-  <text class="label" x="420" y="132">.05 past the dashed end of Op 30's length</text>
+  <text class="label" x="420" y="132">.05 past the dashed end of {{op.turn-register-back}}'s length</text>
   <line class="dims" x1="248" y1="46" x2="288" y2="46"/>
   <line class="dims" x1="248" y1="40" x2="248" y2="84"/>
   <text class="label-halo" x="244" y="40" text-anchor="end">Z-{{process.s3_turn_in:.4dot}}</text>
@@ -27,7 +27,7 @@
   <text class="label" x="420" y="406">.10 short of the jaw fronts</text>
   <line class="leader" x1="418" y1="386" x2="278" y2="400"/>
   <circle class="leader-dot" cx="278" cy="400" r="2"/>
-  <text class="label" x="20" y="440">dashed: where Op 30's length ended; chuck schematic</text>
+  <text class="label" x="20" y="440">dashed: where {{op.turn-register-back}}'s length ended; chuck schematic</text>
   <line class="leader" x1="120" y1="428" x2="252" y2="370"/>
   <circle class="leader-dot" cx="252" cy="370" r="2"/>
 </svg>

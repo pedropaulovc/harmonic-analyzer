@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Section across the bar through spring hole 1 (looking +X): the plate .28 thick at its top .14 over the pivot axis, the side-B stock still under it; the #35 drill at the bottom of its last peck, its point in side B's stock. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="14" y="20">Setup 4, the holes: the #35 through a spring hole (to scale across, 8 px/mm; section)</text>
+  <text class="title" x="14" y="20">{{setup.side-a-rough-finish}}, the holes: the #35 through a spring hole (to scale across, 8 px/mm; section)</text>
   <path class="part-rest" d="M180.0 421.92L436.0 421.92L436.0 328.0L180.0 328.0Z"/>
   <path class="part-kept" d="M180.0 328.0L415.6 328.0L415.6 272.0L180.0 272.0Z"/>
   <path class="holes" d="M367.98 384.0L389.62 384.0L389.62 272.0L367.98 272.0Z"/>

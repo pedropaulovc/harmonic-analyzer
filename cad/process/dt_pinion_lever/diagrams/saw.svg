@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 2.6 px/mm: the 1/2 x 2-1/4 in 1018 flat (plan bar_thickness_in, blank_width_in) lying on a wide face in the saw, the piece 4.75 in long (blank_length_in, 120.65 mm) off its end; the bar runs on to a break line. The saw's vise jaws and the blade's width (the kerf is not on record) are schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 1: one 4.75 piece off the end of the 1/2 × 2-1/4 flat, from above (to scale)</text>
+  <text class="title" x="20" y="22">{{setup.saw-piece}}: one 4.75 piece off the end of the 1/2 × 2-1/4 flat, from above (to scale)</text>
   <rect class="fixture-table" x="14" y="33.81" width="682.89" height="294.19"/>
   <rect class="part-kept" x="40" y="101.41" width="313.69" height="148.59"/>
   <path class="part-rest" d="M353.69 101.41L660.49 101.41L657.49 108.49L660.49 115.56L657.49 122.64L660.49 129.71L657.49 136.79L660.49 143.86L657.49 150.94L660.49 158.02L657.49 165.09L660.49 172.17L657.49 179.24L660.49 186.32L657.49 193.39L660.49 200.47L657.49 207.55L660.49 214.62L657.49 221.7L660.49 228.77L657.49 235.85L660.49 242.92L660.49 250L353.69 250Z"/>

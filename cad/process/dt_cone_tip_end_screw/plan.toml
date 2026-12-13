@@ -144,6 +144,7 @@ name = "Gauge blocks"
 ref = "gauge-blocks-mitutoyo"
 
 [[setups]]
+id = "saw-bush-piece"
 machine_kind = "other"
 title = "Saw the bush piece"
 machine = "Saw / bench"
@@ -155,6 +156,7 @@ beam = "other"
 diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the 1/2 in brass bar flat on the saw's bed against the fence, in the saw's vise; the blade across it {{process.bush_length_in:.2dot}} in from its end." }
 
 [[setups.operations]]
+id = "saw-bush-piece"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -163,18 +165,20 @@ instruction = "Saw a {{process.bush_length_in:.2dot}} in piece off the Ø{{proce
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "split-bush-4-jaw"
 machine_kind = "lathe"
 title = "Split bush in the 4-jaw: face, drill, slit"
 uses = ["file"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The Setup 1 piece in the 6 in 4-jaw on the jaws' front step, a sawn face {{process.bush_face_out_in:.2dot}} in out of the jaw fronts (the AR tool's room), centred by eye on the chuck's face rings: it need not run true, as Setup 3 dials the screw. The screw's .249 crests are under the 4-jaw's least grip (Ø.2865): this bush holds it in Setup 3."
+holding = "The {{setup.saw-bush-piece}} piece in the 6 in 4-jaw on the jaws' front step, a sawn face {{process.bush_face_out_in:.2dot}} in out of the jaw fronts (the AR tool's room), centred by eye on the chuck's face rings: it need not run true, as {{setup.s-4-jaw-split-bush}} dials the screw. The screw's .249 crests are under the 4-jaw's least grip (Ø.2865): this bush holds it in {{setup.s-4-jaw-split-bush}}."
 datum = "None read: the hole is drilled from the tailstock right through the piece."
 lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.bush_face_out_mm}}", minimum_diameter_mm = "{{process.bush_dia_mm}}", support = "none" }
 diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 4-jaw on the front step, its face .10 out of the jaw fronts; the AR tool facing it. The E hole is drilled later, in its own picture." }
 
 [[setups.operations]]
+id = "face-bush-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -187,6 +191,7 @@ fluid = "copper_alloys.turn"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
+id = "spot-bush-centre"
 fluid = "copper_alloys.drill"
 cut_kind = "other"
 speed_kind = "spindle"
@@ -199,6 +204,7 @@ feed = "tailstock quill by hand"
 cut_diameter_mm = 3.0
 
 [[setups.operations]]
+id = "drill-bush-hole"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-e"
@@ -214,6 +220,7 @@ hole_depth_mm = "{{process.bush_length_mm}}"
 peck = "none"
 
 [[setups.operations]]
+id = "slit-bush"
 cut_kind = "other"
 speed_kind = "other"
 tool = "hacksaw"
@@ -224,27 +231,30 @@ inspection = "The screw's shank slides into the bush by hand, the thread catchin
 gauge_checks = "other"
 
 [[setups]]
+id = "s-4-jaw-split-bush"
 machine_kind = "lathe"
 title = "4-jaw on the split bush: dial in, spot and drill the end hole"
 uses = ["gauge-blocks-mitutoyo"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The screw's threaded shank in the split bush, the threaded end {{process.stickout_in:.2dot}} in out of the bush's front face and the head behind the bush; the bush in the 6 in 4-jaw on the jaws' front step, its face at the jaw fronts and its slit midway between two jaws, the head inside the jaws' opening, clear of them. The jaws never touch the thread. Jaws snug, then dialled in (Op 60) and tightened in turn."
+holding = "The screw's threaded shank in the split bush, the threaded end {{process.stickout_in:.2dot}} in out of the bush's front face and the head behind the bush; the bush in the 6 in 4-jaw on the jaws' front step, its face at the jaw fronts and its slit midway between two jaws, the head inside the jaws' opening, clear of them. The jaws never touch the thread. Jaws snug, then dialled in ({{op.dial-in-screw}}) and tightened in turn."
 zero = { offset = "Tailstock quill scale", z = "the threaded end face as bought" }
 datum = "The hole's depth is measured from the threaded end face."
 # The jaws hold the split bush (grip and stock its Ø.50); the 1/4-28 thread's
 # minimum minor is the least diameter the stick-out is screened on.
 lathe_hold = { chuck = "chuck-4jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_minor_min_mm}}", support = "none" }
-diagram = { file = "diagrams/lathe.svg", alt = "Op 80, to scale: the bought screw in the split bush, the bush in the 4-jaw on the jaws' front step, the head behind it, the threaded end .40 out; the 1/16 drill from the tailstock, its full diameter .118 deep in the end." }
+diagram = { file = "diagrams/lathe.svg", alt = "{{op.drill-end-hole}}, to scale: the bought screw in the split bush, the bush in the 4-jaw on the jaws' front step, the head behind it, the threaded end .40 out; the 1/16 drill from the tailstock, its full diameter .118 deep in the end." }
 
 [[setups.operations]]
+id = "dial-in-screw"
 cut_kind = "other"
 instruction = "Dial in: lay the .100 gauge block flat on the thread crests across the axis, its edge flush with the screw's end (its .35 width bridges about ten pitches, so the thread form cannot move the needle), the DTI's tip on its top; turn the chuck slowly by hand, a fingertip keeping the block from turning, and bring the jaws in a pair at a time until the needle moves .0005 or less in a turn. Check again after the last jaw is tightened."
 inspection = "Thread crests run out .0005 or less, DTI on the .100 gauge block. The hole then sits within .00025 of the thread's axis: the wall has .0014 to spare against its .065 MIN."
 gauge_checks = [{ gauge = "dti", max_mm = 0.0127 }]
 
 [[setups.operations]]
+id = "spot-end-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -256,6 +266,7 @@ cut_diameter_mm = 1.0
 fluid = "drill"
 
 [[setups.operations]]
+id = "drill-end-hole"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-1-16"
@@ -274,12 +285,14 @@ peck_reason = "18-8 makes stringy chips that pack in a .0625 drill's flutes and 
 # bottom (the re-chucked drill's stickout differs), and feeds on by the
 # shortfall to the band's middle.
 [[setups.operations]]
+id = "check-hole-depth"
 cut_kind = "other"
 instruction = "Still chucked, spindle stopped, tailstock locked with quill wound back, hole blown clean: take the 1/16 drill from the chuck and push its shank end to the bottom (square end stops where full diameter ends). Caliper drill length minus stickout (depth rod) = full-diameter depth."
 inspection = "1/16 shank enters to bottom; {{cad.end_hole_depth_min_in:.2dot}}–{{cad.end_hole_depth_max_in:.2dot}} deep at full diameter.\nStop: Under {{cad.end_hole_depth_min_in:.2dot}}: re-chuck 1/16 drill, zero quill where it starts cutting on hole bottom, peck on by ({{cad.end_hole_depth_mm:in.3dot}} − depth), recheck. Over {{cad.end_hole_depth_max_in:.2dot}} or still shallow: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_hole_depth_band_mm}}" }]
 
 [[setups]]
+id = "bench-break-holes-mouth"
 machine_kind = "other"
 title = "Bench: break the hole's mouth, clean"
 machine = "Bench"
@@ -290,6 +303,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "deburr-hole-mouth"
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"

@@ -69,8 +69,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Make first", "The keyed blanks of MHA-DT-03 and MHA-DT-07, bored and broached: Op 90 fits the seat to them. The key MHA-DT-03-TL-06: Setup 4 cuts the keyseat to it. The nut MHA-DT-03-TL-VN-50 tries the thread (Op 120)."],
-  ["Stations", "Setup 2 cuts every station from the thread end; Setup 3 faces the grip end to the overall, so the stations land from it as the drawing prints them."],
+  ["Make first", "The keyed blanks of MHA-DT-03 and MHA-DT-07, bored and broached: {{op.finish-seat}} fits the seat to them. The key MHA-DT-03-TL-06: {{setup.cnc-mill-witness-flat}} cuts the keyseat to it. The nut MHA-DT-03-TL-VN-50 tries the thread ({{op.cut-thread}})."],
+  ["Stations", "{{setup.turn-arbor-chucking-tailstock}} cuts every station from the thread end; {{setup.face-grip-end-overall}} faces the grip end to the overall, so the stations land from it as the drawing prints them."],
 ]
 
 [cad]
@@ -330,6 +330,7 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "saw-piece"
 machine_kind = "other"
 title = "Saw the piece"
 machine = "Evolution 14 in metal-cutting saw"
@@ -341,6 +342,7 @@ beam = "other"
 diagram = { file = "diagrams/saw.svg", alt = "The 5/8 in bar on the saw: a {{process.blank_length_in:.2dot}} in piece sawn off its end." }
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -349,20 +351,22 @@ instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar end and 
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "turn-arbor-chucking-tailstock"
 machine_kind = "lathe"
 title = "Turn the arbor in one chucking, the tailstock centre in the thread end"
 uses = ["dead-centre", "live-centre", "hacksaw", "nut"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the piece: {{process.face_stickout_in:.2dot}} in out of the jaw fronts for Ops 20–30; from Op 40 {{process.stickout_in:.2dot}} in out (rule), the rest in the jaws; the MT3 dead centre in the free end's centre hole for Ops 40–90, the MT3 live centre from the end of Op 90, as those ops say."
+holding = "3-jaw on the piece: {{process.face_stickout_in:.2dot}} in out of the jaw fronts for Ops {{op.face-free-end:d}}–{{op.centre-drill-end:d}}; from {{op.load-tailstock-centre}} {{process.stickout_in:.2dot}} in out (rule), the rest in the jaws; the MT3 dead centre in the free end's centre hole for Ops {{op.load-tailstock-centre:d}}–{{op.finish-seat:d}}, the MT3 live centre from the end of {{op.finish-seat}}, as those ops say."
 zero = { offset = "Carriage DRO", z = "the free end: the thread end" }
-datum = "The free end is faced in Op 20 and touched again in Op 50. Every station is −Z from it, the drawing's from the grip end less the 2.98 overall."
+datum = "The free end is faced in {{op.face-free-end}} and touched again in {{op.turn-grip}}. Every station is −Z from it, the drawing's from the grip end less the 2.98 overall."
 diagram = { file = "diagrams/face.svg", alt = "To scale: the piece in the 3-jaw {{process.face_stickout_in:.2dot}} in out, the AR tool on the free end's rim facing toward the axis; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.relief_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = -82.55, centre_z_mm = 0.0 }
 
 [[setups.operations]]
+id = "face-free-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -374,6 +378,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
+id = "centre-drill-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -385,10 +390,12 @@ settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
 [[setups.operations]]
+id = "load-tailstock-centre"
 cut_kind = "other"
 instruction = "Loosen the chuck, draw the piece out to {{process.stickout_in:.2dot}} in (rule), tighten. Wipe the centre hole; a dab of {{fluid.centre}} on the MT3 dead centre's point. Bring it into the hole, the quill just snug (light pressure, the cone is small) and locked. Feel it again before each pass: the arbor lengthens as it warms."
 
 [[setups.operations]]
+id = "turn-grip"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Grip", phase = "rough", start_z_mm = 0.0, end_z_mm = -76.2, kept_start_z_mm = -32.766, kept_end_z_mm = -75.692, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = "{{process.grip_aim_mm}}", max_radial_doc_mm = 0.3175, feed_mm_rev = 0.1016, minimum_diameter_mm = 15.24 },
@@ -404,6 +411,7 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
+id = "rough-steps"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Neck", phase = "rough", start_z_mm = 0.0, end_z_mm = -32.766, kept_start_z_mm = -24.13, kept_end_z_mm = -32.766, start_diameter_mm = "{{process.grip_aim_mm}}", end_diameter_mm = "{{process.neck_aim_mm}}", max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 12.446 },
@@ -419,10 +427,11 @@ instruction = "Step the rest down in passes of .030 a side, each from Z0 toward 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-inspection = "Neck Ø{{process.neck_aim_in:.3dot}} ±.005 (held to .500 max so the witness flat's cutter passes over it); pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}; thread major Ø{{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (1/4-28 UNF-2A). Over: one more light pass. Under: scrap the piece, saw another (Setup 1)."
+inspection = "Neck Ø{{process.neck_aim_in:.3dot}} ±.005 (held to .500 max so the witness flat's cutter passes over it); pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}; thread major Ø{{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (1/4-28 UNF-2A). Over: one more light pass. Under: scrap the piece, saw another ({{setup.saw-piece}})."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pilot_dia_band_mm}}" }, { gauge = "micrometers", band_mm = ["{{process.thread_major_min_mm}}", "{{process.thread_major_max_mm}}"] }]
 
 [[setups.operations]]
+id = "face-seat-end"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Seat end root", phase = "rough", start_z_mm = -18.034, end_z_mm = -18.288, kept_start_z_mm = -18.034, kept_end_z_mm = -18.288, start_diameter_mm = "{{process.seat_rough_mm}}", end_diameter_mm = 6.985, max_radial_doc_mm = 1.4097, feed_mm_rev = 0.0254, minimum_diameter_mm = 6.858 },
@@ -438,6 +447,7 @@ feed = "carriage and cross-slide handwheels, light"
 cut_diameter_mm = "{{process.seat_rough_mm}}"
 
 [[setups.operations]]
+id = "groove-face-shoulder"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -449,6 +459,7 @@ feed = "cross-slide handwheel, light"
 cut_diameter_mm = "{{process.neck_aim_mm}}"
 
 [[setups.operations]]
+id = "finish-seat"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Seat semi-finish", phase = "rough", start_z_mm = -18.034, end_z_mm = -23.622, kept_start_z_mm = -18.288, kept_end_z_mm = -23.622, start_diameter_mm = "{{process.seat_rough_mm}}", end_diameter_mm = 9.5758, max_radial_doc_mm = 0.0635, feed_mm_rev = 0.1016, minimum_diameter_mm = 9.5377 },
@@ -462,10 +473,11 @@ instruction = "AR tool back in the post. Spindle stopped: touch it on the faced 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.seat_rough_mm}}"
-inspection = "Every blank slides on to the shoulder, and the seat mikes Ø{{cad.seat_dia_min_in:.4dot}} or over (so the largest printed bore, Ø{{process.blank_bore_max_in:.4dot}}, keeps note 1's .0013). Tight on one: another .0002 a side. Under Ø{{cad.seat_dia_min_in:.4dot}}: scrap; saw another piece (Setup 1)."
+inspection = "Every blank slides on to the shoulder, and the seat mikes Ø{{cad.seat_dia_min_in:.4dot}} or over (so the largest printed bore, Ø{{process.blank_bore_max_in:.4dot}}, keeps note 1's .0013). Tight on one: another .0002 a side. Under Ø{{cad.seat_dia_min_in:.4dot}}: scrap; saw another piece ({{setup.saw-piece}})."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.seat_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "plunge-relief"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "part"
@@ -477,10 +489,12 @@ settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.thread_aim_mm}}"
 
 [[setups.operations]]
+id = "set-up-threading"
 cut_kind = "other"
 instruction = "Spindle stopped: change the gears and set the knobs to the next op's 28 TPI settings. Threading bit on centre, square to the axis, the compound at 29°. Touch the point on the faced end's rim, DRO Z0; touch it on the major over a cigarette paper, cross-slide DRO X0 (each pass's mark). Dry run, half-nuts open, carriage by hand from Z+{{process.thread_start_z_in:.3dot}} (clear of the live centre) to Z-{{process.thread_retract_clear_in:.3dot}}."
 
 [[setups.operations]]
+id = "cut-thread"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "thread"
@@ -490,21 +504,23 @@ instruction = "One pass: half-nuts closed, from Z+{{process.thread_start_z_in:.3
 diagram = { file = "diagrams/thread.svg", alt = "To scale: the threading bit's point at Z+.05 beside the live centre, cutting the 1/4-28 thread toward the chuck and backing out in the relief." }
 settings = "lathe-thread-1018-28tpi"
 cut_diameter_mm = "{{process.thread_aim_mm}}"
-inspection = "1/4-28 UNF: the nut runs the full thread to the relief by hand without binding. Tight: live centre back as in Op 90, the next pass. A torn thread or the pitch out of step: scrap; saw another piece (Setup 1). A scored cone: touch it up with the centre drill to {{process.centre_quill_depth_in:.4dot}} at most."
+inspection = "1/4-28 UNF: the nut runs the full thread to the relief by hand without binding. Tight: live centre back as in {{op.finish-seat}}, the next pass. A torn thread or the pitch out of step: scrap; saw another piece ({{setup.saw-piece}}). A scored cone: touch it up with the centre drill to {{process.centre_quill_depth_in:.4dot}} at most."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "part-off"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Live centre back, the quill snug and locked. Spindle stopped: bring the blade's chuck-side face onto the faced end's rim and set DRO Z there to the blade's width, as in Op 100: the DRO then reads its tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.3dot}} (.02 past the grip end) to a Ø{{process.neck_dia_in:.2dot}} neck and stop. Spindle stopped: hacksaw through the neck in the groove, steadying the arbor; tailstock off, lift it away."
+instruction = "Live centre back, the quill snug and locked. Spindle stopped: bring the blade's chuck-side face onto the faced end's rim and set DRO Z there to the blade's width, as in {{op.plunge-relief}}: the DRO then reads its tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.3dot}} (.02 past the grip end) to a Ø{{process.neck_dia_in:.2dot}} neck and stop. Spindle stopped: hacksaw through the neck in the groove, steadying the arbor; tailstock off, lift it away."
 diagram = { file = "diagrams/part.svg", alt = "To scale: the parting blade at Z-3.0000, .02 past the grip end, plunged to a Ø.10 neck; the live centre still in." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.grip_aim_mm}}"
 
 [[setups]]
+id = "face-grip-end-overall"
 machine_kind = "lathe"
 title = "Face the grip end to the overall length"
 machine = "PM-1127VF-LB lathe"
@@ -512,11 +528,12 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø.61 grip over a strip of paper, the parted end {{process.grip_stickout_mm:in.2dot}} in out of the jaw fronts; the neck, seat and thread back into the chuck, touching nothing."
 zero = { offset = "Carriage DRO", z = "the parted face's rim" }
-datum = "The rim is touched with the AR tool in Op 140."
+datum = "The rim is touched with the AR tool in {{op.face-grip-end}}."
 diagram = { file = "diagrams/grip-end.svg", alt = "To scale: the arbor in the 3-jaw on its grip over a paper strip, the parted end .25 out; the AR tool facing the neck's stub off to the overall length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.grip_dia_mm}}", stock_diameter_mm = "{{cad.grip_dia_mm}}", stickout_mm = "{{process.grip_stickout_mm}}", minimum_diameter_mm = "{{cad.grip_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-grip-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -526,10 +543,11 @@ instruction = "Before chucking: calipers over the rims (clear of stub and centre
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.grip_dia_mm}}"
-inspection = "Out of the chuck, calipers: overall {{cad.thread_end_overall_min_in:.2dot}}–{{cad.thread_end_overall_max_in:.2dot}} (over the centre hole's rim); from the grip end, grip step 1.68–1.70 and shoulder 2.02–2.04. Over: re-chuck and skim. Under: scrap; saw another (Setup 1)."
+inspection = "Out of the chuck, calipers: overall {{cad.thread_end_overall_min_in:.2dot}}–{{cad.thread_end_overall_max_in:.2dot}} (over the centre hole's rim); from the grip end, grip step 1.68–1.70 and shoulder 2.02–2.04. Over: re-chuck and skim. Under: scrap; saw another ({{setup.saw-piece}})."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_end_overall_band_mm}}" }]
 
 [[setups]]
+id = "cnc-mill-witness-flat"
 machine_kind = "other"
 title = "CNC mill: the witness flat and the keyseat"
 uses = ["probe"]
@@ -537,7 +555,7 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in parallel (1/8 in thick, 6 in long) on edge, centred between the jaws and along them, its ends about 1/8 in inside the jaws' sides; the arbor on it along the jaws, the grip end to the LEFT and the Ø.61 grip centred along the jaws: the grip end {{process.grip_inset_mm:in.2dot}} in from their left side (rule). The jaws grip the grip only; the neck, seat and thread lie between them clear of them."
-zero = { offset = "`G54`", x = "the thread end (Setup 2's Z0), +X toward it", y = "the arbor's axis, +Y toward the fixed jaw", z = "the seat's top over the axis" }
+zero = { offset = "`G54`", x = "the thread end ({{setup.turn-arbor-chucking-tailstock}}'s Z0), +X toward it", y = "the arbor's axis, +Y toward the fixed jaw", z = "the seat's top over the axis" }
 datum = "Programs dt-cone-gear-tl-keyed-arbor-01-flat to -08-walls-0630; the walls programs load no tool and run on 02's end mill."
 diagram = { file = "diagrams/flat.svg", alt = "dt-cone-gear-tl-keyed-arbor-01-flat T1, to scale: from above, the arbor between the vise jaws, its grip centred in them; from the front, on the 1 in parallel, the 1/4 end mill at the witness flat's plane over the grip, come down over the neck." }
 envelope = { x_span_mm = ["{{cad.envelope_z_mm}}", 0.0], y_span_mm = ["{{cad.envelope_y_mm}}", 0.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.grip_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 11.43], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_quarter_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_one_projection_mm}}"] }
@@ -545,17 +563,20 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.grip_dia_mm}}", along_
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.arbor_length_mm}}"], clamp_mm = [0, "{{cad.grip_length_mm}}"], section_mm = { diameter = "{{cad.seat_dia_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
+id = "clamp-arbor"
 instruction = "Stand the parallel; lay the arbor on it, grip end left, the grip centred along the jaws; close the vise, tapping the grip down onto the parallel."
 
 [[setups.operations]]
+id = "probe-y-rough-z"
 instruction = "3D probe in. `G54` rough Y0, and Z0."
-instruction_detailed = "3D probe in. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: Zero tab Y, corner BL, on the fixed jaw's face; then `G10 L20 P1 Y<the DRO Y + {{process.fixed_jaw_y_mm:in.4dot}}>` (the fixed jaw at +{{process.fixed_jaw_y_mm:in.4dot}}). The jaw stands the grip's nominal half Ø from the axis; Op 180 centres it. Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, ball over its top: Z zero + setter reference."
+instruction_detailed = "3D probe in. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: Zero tab Y, corner BL, on the fixed jaw's face; then `G10 L20 P1 Y<the DRO Y + {{process.fixed_jaw_y_mm:in.4dot}}>` (the fixed jaw at +{{process.fixed_jaw_y_mm:in.4dot}}). The jaw stands the grip's nominal half Ø from the axis; {{op.probe-y-seat}} centres it. Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, ball over its top: Z zero + setter reference."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
 
 [[setups.operations]]
+id = "probe-x-thread-end"
 instruction = "`G54` X0 the thread end: 3D probe."
 instruction_detailed = "Raise; jog the ball to about .2 past the thread end, MDI `G0 Y{{process.probe_x_offset_y_mm:in.4dot}}`, then down to `G0 Z{{process.probe_x_touch_z_mm:in.4dot}}` (the ball's equator at the axis's height, the ball off the centre hole). Zero tab X, corner BR: on the thread end, from the right. Raise."
 tool = "probe"
@@ -564,6 +585,7 @@ drilling = "none"
 sizing = "other"
 
 [[setups.operations]]
+id = "probe-y-seat"
 instruction = "`G54` Y0 the seat's axis: Y0 midway between its sides (Reading a size)."
 instruction_detailed = "MDI `G0 X-.8000 Y-{{process.centre_touch_y_mm:in.4dot}}`, then down to `G0 Z{{process.centre_touch_z_mm:in.4dot}}`: the ball beside the seat, clear of the moving jaw. Y0 midway between the seat's sides as Reading a size says, toward +Y first; between the two: raise to `G0 Z.1000`, MDI `G0 Y{{process.centre_far_y_mm:in.4dot}}`, down to `G0 Z{{process.centre_touch_z_mm:in.4dot}}`, then toward −Y. Raise."
 inspection = "The seat's middle on Y again the same way (Reading a size, a pin's middle; Y0 kept; the far side from Y{{process.centre_far_y_mm:in.4dot}} after the near side's zero): within {{process.probe_centring_in:.4dot}} of 0, the keyseat centred on the seat. Not: centre again."
@@ -574,6 +596,7 @@ sizing = "other"
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0254 }]
 
 [[setups.operations]]
+id = "mill-witness-flat"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
@@ -587,6 +610,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mill-keyseat"
 speed_kind = "spindle"
 tool = "em-one"
 drilling = "none"
@@ -601,12 +625,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mill-keyseat-walls"
 speed_kind = "spindle"
 tool = "em-one"
 drilling = "none"
 sizing = "other"
 instruction = "Mike the key MHA-DT-03-TL-06 across its sides: W. Run the walls program (03-walls-0605 to 08-walls-0630: the last four digits its width) first at or over W. Spindle off at its switch, stopped: blow the chips out; slide the key in by the fingers, chamfered edges down, to the end. Tight: run the next program and try again. Once accepted: raise the spindle clear and unclamp the arbor."
-inspection = "The key slides in to the end with no shake: note 1's .0000–.0005 over the key. Shake: scrap; make another from Setup 1. Still tight after 08-walls-0630: the end mill is worn; change it at a console `M6 T2` (the standing tool change), at least .55 out, and run 08 again."
+inspection = "The key slides in to the end with no shake: note 1's .0000–.0005 over the key. Shake: scrap; make another from {{setup.saw-piece}}. Still tight after 08-walls-0630: the end mill is worn; change it at a console `M6 T2` (the standing tool change), at least .55 out, and run 08 again."
 gauge_checks = "other"
 fluid = "mill"
 rpm = 2800
@@ -616,6 +641,7 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "bench-deburr-seat-key"
 machine_kind = "other"
 title = "Bench: deburr, seat the key, check, oil"
 machine = "Bench"
@@ -627,6 +653,7 @@ beam = "other"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished arbor: the key dry-seated in the keyseat, chamfers down, and the micrometer over the key and the seat's far side; the witness flat on the grip." }
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -634,14 +661,17 @@ sizing = "other"
 instruction = "Burr off the keyseat's and the flat's edges with a few light strokes of the smooth file, no deeper than the burr. Break every other outer edge lightly: the grip's step, the shoulder's, the seat's end, the pilot's at the relief and the thread's start. The groove's and the seat end's roots and the keyseat's floor corners stay sharp (R.004 MAX)."
 
 [[setups.operations]]
+id = "check-flat"
 instruction = "Calipers across the witness flat to the grip's far side, at the flat's middle."
-inspection = "Across {{cad.flat_witness_across_min_in:.3dot}}–{{cad.flat_witness_across_max_in:.3dot}}. Over or under: scrap; make another from Setup 1."
+inspection = "Across {{cad.flat_witness_across_min_in:.3dot}}–{{cad.flat_witness_across_max_in:.3dot}}. Over or under: scrap; make another from {{setup.saw-piece}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_witness_across_band_mm}}" }]
 
 [[setups.operations]]
+id = "check-key-height"
 instruction = "Mike the key's height K. Seat it in the keyseat by the fingers, chamfered edges down, against the end nearest the shoulder: it lies flat on the floor, no rock. Hold it there and mike over it and the seat's far side: R. S = R − K."
-inspection = "S {{cad.keyseat_s_min_in:.3dot}}–{{cad.keyseat_s_max_in:.3dot}}. The key rocks: the floor's corners ride its chamfers; scrap. S out of band: scrap; make another from Setup 1."
+inspection = "S {{cad.keyseat_s_min_in:.3dot}}–{{cad.keyseat_s_max_in:.3dot}}. The key rocks: the floor's corners ride its chamfers; scrap. S out of band: scrap; make another from {{setup.saw-piece}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.keyseat_s_band_mm}}" }]
 
 [[setups.operations]]
+id = "oil-and-bag"
 instruction = "Take the key out. Wipe the arbor with {{fluid.rust}} and bag it with the key."

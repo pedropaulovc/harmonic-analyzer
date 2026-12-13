@@ -229,22 +229,25 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "bench-check-sheet-snip"
 machine_kind = "other"
 title = "Bench: check the sheet, snip the blank"
 uses = ["plate"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/blank.svg", alt = "Op 20, plan, 1 in = 25 px: the 12 x 12 sheet with the {{process.blank_length_in:.2dot}} x {{process.blank_width_in:.2dot}} blank marked in one corner, its two outer edges the sheet's own; the aviation snips (schematic) part way along snip cut 1 from the sheet's edge, the flat blade on the blank's side; snip cut 2 along the blank's long edge next." }
+diagram = { file = "diagrams/blank.svg", alt = "{{op.snip-blank}}, plan, 1 in = 25 px: the 12 x 12 sheet with the {{process.blank_length_in:.2dot}} x {{process.blank_width_in:.2dot}} blank marked in one corner, its two outer edges the sheet's own; the aviation snips (schematic) part way along snip cut 1 from the sheet's edge, the flat blade on the blank's side; snip cut 2 along the blank's long edge next." }
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "mike-sheet"
 instruction = "Mike the sheet as it arrives, 1 in in from two edges."
 inspection = "Both readings {{cad.top_stock_thickness_min_in:.3dot}}–{{cad.top_stock_thickness_max_in:.3dot}}, else stop: it is not the .020 sheet."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.top_stock_thickness_band_mm}}" }]
 
 [[setups.operations]]
+id = "snip-blank"
 speed_kind = "other"
 tool = "snips"
 drilling = "none"
@@ -252,6 +255,7 @@ sizing = "other"
 instruction = "Mark a {{process.blank_length_in:.2dot}} x {{process.blank_width_in:.2dot}} in blank in one corner of the sheet with a scriber and rule, its two outer edges the sheet's own edges. Snip along the two lines, the snips' flat blade on the blank's side so the curl goes into the sheet, not the blank."
 
 [[setups.operations]]
+id = "file-blank-edges"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -263,6 +267,7 @@ steps = [
 ]
 
 [[setups]]
+id = "cnc-mill-bond-blank"
 machine_kind = "other"
 title = "CNC mill: bond the blank to the spoil plate; cut the comb out"
 uses = ["feelers", "plate", "accelerator", "probe"]
@@ -280,13 +285,16 @@ vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.p
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.blank_length_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "blank", kind = "part", area_mm2 = "{{process.blank_area_mm2}}", width_mm = "{{process.blank_width_mm}}" }] } }
 
 [[setups.operations]]
+id = "load-spoil-plate"
 instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge on the fixed jaw, centred along the jaws; close the vise and tap the plate down onto the parallels."
 
 [[setups.operations]]
+id = "probe-xy-plate"
 instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
 instruction_detailed = "3D probe in. Y: its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face from the plate's side. X: its ball .10 below the plate top: Zero tab X, corner BL, on the plate's left end. Probe out."
 
 [[setups.operations]]
+id = "tape-plate"
 speed_kind = "other"
 tool = "tape"
 drilling = "none"
@@ -297,6 +305,7 @@ steps = [
 ]
 
 [[setups.operations]]
+id = "tape-blank"
 speed_kind = "other"
 tool = "tape"
 drilling = "none"
@@ -307,6 +316,7 @@ steps = [
 ]
 
 [[setups.operations]]
+id = "bond-blank"
 speed_kind = "other"
 tool = "glue"
 drilling = "none"
@@ -318,13 +328,15 @@ steps = [
 ]
 
 [[setups.operations]]
+id = "probe-z-plate"
 instruction = "3D probe, ball over the bare plate top right of the tape: Z zero + setter reference. Console `M6 T1` swaps the probe for the 1/16 in end mill ({{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}} out of the collet)."
 
 [[setups.operations]]
+id = "check-z-and-bond"
 steps = [
   { kind = "action", text = "Spindle off at its switch, stopped: verify Z0 over bare plate (.002 feeler just drags at `Z.0020`), jog Z up 1 in. Push blank hard along/across with hand heel; try lifting corners." },
   { kind = "check", text = "Feeler drags at .002; no movement, creak, or lifted corner." },
-  { kind = "stop", text = "Feeler misses/binds: console `M6 T99`, repeat op 90 and re-check. Movement: keep plate (`G54` stands), free blank (ops 140–150), peel plate tape, repeat ops 60–80 and op 100 (cut by op 110: scrap, ops 20–30)." },
+  { kind = "stop", text = "Feeler misses/binds: console `M6 T99`, repeat {{op.probe-z-plate}} and re-check. Movement: keep plate (`G54` stands), free blank (ops {{op.lift-comb:d}}–{{op.peel-comb-tape:d}}), peel plate tape, repeat ops {{op.tape-plate:d}}–{{op.bond-blank:d}} and {{op.check-z-and-bond}} (cut by {{op.mill-outline}}: scrap, ops {{op.snip-blank:d}}–{{op.file-blank-edges:d}})." },
 ]
 
 # Two levels, each one pass at the finished size, entered from the air
@@ -333,13 +345,14 @@ steps = [
 # on their own island of tape. CA softens with heat: stop the feed, switch
 # off the spindle, reset, cool, and repeat the push test before resuming.
 [[setups.operations]]
+id = "mill-outline"
 speed_kind = "spindle"
 tool = "em-sixteenth"
 drilling = "none"
 sizing = "other"
 steps = [
   { kind = "action", text = "Run dt-cone-gear-tl-phasing-comb-01-outline (`M6 T1`, set 2800; ~6 min): round the U in {{process.level_count:g}} levels of {{process.level_depth_mm:in.4dot}}, last {{process.outline_tip_into_plate_mm:in.3dot}} into plate. Air blast (nozzle clear of spindle); no coolant." },
-  { kind = "stop", text = "Smoke or hot smell (CA softens): Feed Hold, spindle off at its switch, stopped, Reset, Z up; cool, repeat op 100, restart file." },
+  { kind = "stop", text = "Smoke or hot smell (CA softens): Feed Hold, spindle off at its switch, stopped, Reset, Z up; cool, repeat {{op.check-z-and-bond}}, restart file." },
 ]
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-16-downcut-c260"
@@ -349,6 +362,7 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "bench-free-comb-deburr"
 machine_kind = "other"
 title = "Bench: free the comb, deburr, inspect"
 uses = ["feelers"]
@@ -378,18 +392,23 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "peel-waste"
 instruction = "Plate out of the vise, on the bench. No solvent soak: the comb comes off by peeling. Waste first: slide a thin blade (single-edge razor or .010 feeler) flat under the plate's tape at the waste's front edge, work it along, and peel the waste off with its tape, its tongue drawn out of the U's slot."
 
 [[setups.operations]]
+id = "measure-grip-span"
 instruction = "The comb still on the tape: read its grip span with the inside jaws (the second inspection line) and write it down. The tape holds the spring arm still here; free, the arm gives under the jaws' pressure."
 
 [[setups.operations]]
+id = "lift-comb"
 instruction = "The comb: slide the blade flat under the plate's tape at the comb's back edge (the stepped arm's) and work it along the whole length a little at a time, then under the spring arm from the closed end toward the open end, so the tape, not the comb, bends. Never lever the comb up from one end; never lift it by an edge or an arm while any tape still holds it."
 
 [[setups.operations]]
+id = "peel-comb-tape"
 instruction = "Lay the comb tape-up on the plate's bare top, hold it flat close to the peel line, and peel its tape back on itself, low and slow, from the closed end toward the open end. Wipe any CA spot with acetone and tape adhesive with isopropyl alcohol; peel and wipe the plate."
 
 [[setups.operations]]
+id = "stone-faces"
 speed_kind = "other"
 tool = "stone"
 drilling = "none"
@@ -397,10 +416,11 @@ sizing = "other"
 steps = [
   { kind = "action", text = "Rub each face of the comb flat on the stone's 320-grit face: the cut's burr off." },
   { kind = "check", text = "Flat on the bare plate top: no arm rocks or stands up pressed at its end; no light under either arm." },
-  { kind = "stop", text = "An arm up: scrap the comb, cut another (Setups 1 to 3): a bent arm moves its blade and the grip span read on the tape." },
+  { kind = "stop", text = "An arm up: scrap the comb, cut another (Setups {{setup.bench-check-sheet-snip:d}} to {{setup.bench-free-comb-deburr:d}}): a bent arm moves its blade and the grip span read on the tape." },
 ]
 
 [[setups.operations]]
+id = "break-outer-edges"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -408,4 +428,5 @@ sizing = "other"
 instruction = "Break the outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file; leave both arms' inner edges (the spring arm's, and the stepped arm's at every level and the seat) sharp, burr off only."
 
 [[setups.operations]]
+id = "inspect-comb"
 instruction = "Measure the U and blade steps with calipers (all five inspection lines above, grip span as read on the tape; each level's depth as stepped arm width there less its width at the MHA-DT-03-T030 seat). Bag the comb with its number."

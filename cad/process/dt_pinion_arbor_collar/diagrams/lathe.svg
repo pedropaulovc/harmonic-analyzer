@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above (the cross-slide at the bottom), a section through the axis, to scale at 200 px/in: the Ø5/8 blank (process.bar_dia_in) 1.00 out of the jaw fronts (process.stickout_mm), Z0 its faced end, face F. The 3-jaw's body and jaws are schematic (their sizes are not on record). The rest of the 2.00 blank is in the jaws, drawn to its end. The AR tool schematic (not on record), its point on the faced end, feeding to the centre. Hatched: the .02 faced off (process.face_allowance_in). The O.D. and the 5/16 bore come later in the setup and are not drawn (the drill's picture shows the O.D.). -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 2, Op 20: the AR tool faces face F square, .02 off, to the centre (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.face-turn-o-d}}, {{op.face-end-f}}: the AR tool faces face F square, .02 off, to the centre (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="302" y="81.5" width="56" height="217"/>
   <rect class="part-kept" x="204" y="127.5" width="396" height="125"/>
   <rect class="part-removed" x="600" y="127.5" width="4" height="125"/>

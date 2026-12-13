@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
   <!-- Plan from above, 3 px/mm (+Z right; Z0 the head's shoulder), as Op 120's picture. The head gripped over a brass shim; the body finished Ø1.60 to the foot face at Z+2.68; the foot spigot Ø.50 x .50 kept to the end at Z+3.18, hatched round it to come off. The MT3 dead centre (schematic: the record gives no sizes) in the end's Ø.10 mouth, its 60° point, a short neck and the Morse taper running off the picture's edge. The AR tool on a spigot pass toward the foot face, stopped .005 short of it. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
-  <text class="title" x="20" y="22">Op 140: on the dead centre, the AR tool turning the foot spigot (3 px/mm)</text>
+  <text class="title" x="20" y="22">{{op.turn-foot-spigot}}: on the dead centre, the AR tool turning the foot spigot (3 px/mm)</text>
   <rect class="fixture-vise" x="110.95" y="66.39" width="45.0" height="207.22"/>
   <rect class="clamp" x="155.95" y="75.39" width="45.0" height="27.0"/>
   <rect class="clamp" x="155.95" y="237.61" width="45.0" height="27.0"/>

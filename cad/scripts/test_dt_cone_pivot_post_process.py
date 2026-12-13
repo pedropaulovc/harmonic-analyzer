@@ -441,7 +441,8 @@ def test_plug_remedies_set_dro_z0_and_skip_second_facing() -> None:
     """Issue #4120: Plug 2 undersize remedy (Op 390, referenced from Op 410)
     and short-plug remake (Op 430) both set DRO Z0 on the newly faced end
     before roughing Z0 to Z-.5500 and re-enter Op 410 at its finish pass."""
-    ops = [op for setup in PLAN["setups"] for op in setup.get("operations", ())]
+    resolved = _process_plans.resolve_plan_refs(PLAN)
+    ops = [op for setup in resolved["setups"] for op in setup.get("operations", ())]
     op390, op410, op430 = ops[38], ops[40], ops[42]
     assert "DRO Z0 on it" in op390["instruction"]
     assert "rough Z0 to Z-.5500" in op390["instruction"]

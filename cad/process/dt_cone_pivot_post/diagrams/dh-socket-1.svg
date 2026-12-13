@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
   <!-- Front view, 2.6 px/mm, as Setup 4's picture. Indexed so the socket's axis is vertical at X0 (the cone axis): the 1/2 end mill helix down to the flat floor .42 above the post's axis (hatched). The cross-bore (hidden) at X+1.701. -->
   <rect class="paper" x="0" y="0" width="760" height="390"/>
-  <text class="title" x="20" y="22">Setup 5 (dt-cone-pivot-post-02-socket): 12° on, the first socket by helix (2.6 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.dividing-head-hold-1-2}} (dt-cone-pivot-post-02-socket): 12° on, the first socket by helix (2.6 px/mm)</text>
   <line class="centre-line" x1="113.94" y1="190.0" x2="594.27" y2="190.0"/>
   <rect class="fixture-vise" x="93.92" y="73.0" width="83.2" height="234.0"/>
   <path class="clamp" d="M177.12 179.6L197.92 190.0L177.12 200.4Z"/>
@@ -28,7 +28,7 @@
   <text class="label" x="400" y="68">the Ø{{cad.cone_boss_socket_dia_in:.3dot}} socket at X0</text>
   <line class="leader" x1="397" y1="72" x2="336.11" y2="85.17"/>
   <circle class="leader-dot" cx="336.11" cy="85.17" r="2"/>
-  <text class="label" x="20" y="52">indexed: 1 turn + 5 holes from Setup 4</text>
+  <text class="label" x="20" y="52">indexed: 1 turn + 5 holes from {{setup.dividing-head-hold-1}}</text>
   <text class="label" x="20" y="68">(15-hole circle)</text>
   <text class="label" x="560" y="110">floor Z+{{cad.cone_boss_socket_floor_in:.2dot}}</text>
   <line class="leader" x1="557" y1="114" x2="352.62" y2="162.26"/>

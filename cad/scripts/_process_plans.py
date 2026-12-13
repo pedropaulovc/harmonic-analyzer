@@ -31,6 +31,7 @@ a release still holds a PDF under every enrolled part's name.
 from __future__ import annotations
 
 import functools
+import re
 import tomllib
 from pathlib import Path
 
@@ -100,6 +101,27 @@ def _bound_parts(text: str, stem: str) -> tuple[tuple[str, str], ...]:
     return _bound_parts_from_doc(tomllib.loads(text), stem)
 
 
+@functools.cache
+@_bg._persisted_facts("process_plan_cited_plans")
+def _cited_plan_rels(text: str, stem: str) -> tuple[str, ...]:
+    """Validated relative paths from a plan's ``[plans]`` table, persisted so
+    repeated graph loads do not re-parse all ~115 TOML files."""
+    if not re.search(r"^\s*(?:\[plans\]|plans\s*[.=])", text, re.MULTILINE):
+        return ()
+    parsed = tomllib.loads(text)
+    cited = parsed.get("plans")
+    if cited is None:
+        return ()
+    if not isinstance(cited, dict):
+        raise ValueError(f"{stem}: [plans] must be a table")
+    rels: list[str] = []
+    for alias, rel in cited.items():
+        if not isinstance(rel, str) or not rel.strip():
+            raise ValueError(f"{stem}: plans.{alias} must be a non-empty relative path string")
+        rels.append(rel)
+    return tuple(sorted(rels))
+
+
 def scan_plans(root: Path = PROCESS_ROOT) -> tuple[tuple[str, ...], dict[str, str]]:
     """Scan every ``<stem>/plan.toml`` under ``root`` without failing module
     import (#3243).
@@ -128,6 +150,15 @@ def scan_plans(root: Path = PROCESS_ROOT) -> tuple[tuple[str, ...], dict[str, st
             errors[stem] = f"invalid process plan {plan}: {exc}"
             continue
         if revision != ENROLLED_REVISION:
+            continue
+        try:
+            cited_rels = _cited_plan_rels(text, stem)
+        except ValueError as exc:
+            errors[stem] = f"invalid process plan {plan}: {exc}"
+            continue
+        missing_cited = [rel for rel in cited_rels if not (plan.parent / rel).is_file()]
+        if missing_cited:
+            errors[stem] = f"invalid process plan {plan}: cited [plans] file(s) not found: {missing_cited}"
             continue
         parts = tuple(dict(bound).values()) or (stem,)
         candidates.append((stem, parts))
@@ -165,6 +196,82 @@ PDF_PROFILE = "hobby"
 
 def plan_path(stem: str) -> Path:
     return PROCESS_ROOT / stem / "plan.toml"
+
+
+REF_ID_PATTERN = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
+_REF_TOKEN = re.compile(r"(?<!\{)\{\{(setup|op)\.([^{}:]*)(?::([^{}]*))?\}\}(?!\})")
+_REF_LABELS = {"setup": "Setup", "op": "Op"}
+_REF_SKIP_KEYS = frozenset({"file", "shop", "plans", "id"})
+
+
+def cited_plan_paths(stem: str, root: Path | None = None) -> tuple[Path, ...]:
+    """Resolved ``plan.toml`` paths named in a plan's ``[plans]`` table."""
+    root = PROCESS_ROOT if root is None else Path(root)
+    plan_file = root / stem / "plan.toml"
+    if not plan_file.is_file():
+        return ()
+    rels = _cited_plan_rels(_bg.read_source(plan_file), stem)
+    return tuple(sorted((plan_file.parent / rel).resolve() for rel in rels))
+
+
+def ref_numbers(plan: dict, path: Path | None = None) -> dict[str, dict[str, int]]:
+    """``{"setup": {id: 1..}, "op": {id: 10..}}`` for ``plan`` (and its
+    ``[plans]`` citations as ``NAME.ID`` when ``path`` is given)."""
+    numbers: dict[str, dict[str, int]] = {"setup": {}, "op": {}}
+    op_num = 0
+    for setup_num, setup in enumerate(plan.get("setups", ()), 1):
+        if isinstance(setup, dict) and isinstance(setup.get("id"), str):
+            numbers["setup"][setup["id"]] = setup_num
+        for op in setup.get("operations", ()) if isinstance(setup, dict) else ():
+            op_num += 10
+            if isinstance(op, dict) and isinstance(op.get("id"), str):
+                numbers["op"][op["id"]] = op_num
+    if path is not None and isinstance(plan.get("plans"), dict):
+        for alias, rel in plan["plans"].items():
+            if not isinstance(rel, str):
+                continue
+            target = (path.parent / rel).resolve()
+            other = tomllib.loads(target.read_text(encoding="utf-8"))
+            other_nums = ref_numbers(other)
+            for kind, mapping in other_nums.items():
+                for ref_id, num in mapping.items():
+                    numbers[kind][f"{alias}.{ref_id}"] = num
+    return numbers
+
+
+def bind_ref_tokens(text: str, numbers: dict[str, dict[str, int]]) -> str:
+    """Resolve ``{{setup.*}}`` and ``{{op.*}}`` tokens in ``text`` from ``numbers``."""
+    if "{{op." not in text and "{{setup." not in text:
+        return text
+
+    def replace(match: re.Match[str]) -> str:
+        kind, ref_id, spec = match.group(1), match.group(2), match.group(3)
+        if spec not in (None, "d"):
+            raise ValueError(f"invalid ref format {spec!r} in {match.group(0)}")
+        value = numbers[kind][ref_id]
+        return str(value) if spec == "d" else f"{_REF_LABELS[kind]} {value}"
+
+    return _REF_TOKEN.sub(replace, text)
+
+
+def resolve_plan_refs(plan: dict, path: Path | None = None) -> dict:
+    """Return a copy of ``plan`` with every printed ``{{setup.*}}`` / ``{{op.*}}``
+    token resolved to its printed number."""
+    numbers = ref_numbers(plan, path)
+
+    def walk(value: object) -> object:
+        if isinstance(value, str):
+            return bind_ref_tokens(value, numbers)
+        if isinstance(value, list):
+            return [walk(item) for item in value]
+        if isinstance(value, dict):
+            return {
+                key: (item if key in _REF_SKIP_KEYS else walk(item))
+                for key, item in value.items()
+            }
+        return value
+
+    return walk(plan)  # type: ignore[return-value]
 
 
 # The partial prechips turning config a plan whose material is wood renders

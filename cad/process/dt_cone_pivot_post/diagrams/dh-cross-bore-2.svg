@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
   <!-- Front view, 2.6 px/mm, as Setup 4's picture, indexed 168° on from Setup 5 (180° from Setup 4): the first half below (hidden), the sockets hidden; the 1/2 end mill helixing down to Z-.05 to meet it (hatched). -->
   <rect class="paper" x="0" y="0" width="760" height="390"/>
-  <text class="title" x="20" y="22">Setup 6 (dt-cone-pivot-post-01-cross-bore): 168° on, the cross-bore's second half (2.6 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.dividing-head-hold-1-3}} (dt-cone-pivot-post-01-cross-bore): 168° on, the cross-bore's second half (2.6 px/mm)</text>
   <line class="centre-line" x1="113.94" y1="190.0" x2="594.27" y2="190.0"/>
   <rect class="fixture-vise" x="93.92" y="73.0" width="83.2" height="234.0"/>
   <path class="clamp" d="M177.12 179.6L197.92 190.0L177.12 200.4Z"/>

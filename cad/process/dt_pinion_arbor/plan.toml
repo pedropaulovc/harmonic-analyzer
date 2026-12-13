@@ -306,6 +306,9 @@ drum_ream_reach_in = 3.05
 # cross_ream_over_rod_in, inside the callout's .0010-.0035 bond gap.
 cross_ream_over_rod_in = 0.002
 
+[plans]
+collar = "../dt_pinion_arbor_collar/plan.toml"
+
 [[tools]]
 id = "saw"
 name = "14 in metal-cutting saw"
@@ -399,6 +402,7 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "saw-blank"
 machine_kind = "other"
 title = "Saw the blank"
 machine = "Evolution 14 in metal-cutting saw"
@@ -407,9 +411,10 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/saw.svg", alt = "Op 10, to scale: the {{process.blank_length_in:.2f}} in blank marked off the 5/8 bar and sawn on the waste side, the long end in the saw's vise." }
+diagram = { file = "diagrams/saw.svg", alt = "{{op.saw-blank}}, to scale: the {{process.blank_length_in:.2f}} in blank marked off the 5/8 bar and sawn on the waste side, the long end in the saw's vise." }
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -418,18 +423,20 @@ instruction = "Mark {{process.blank_length_in:.2f}} in from the bar end with the
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "head-end-face"
 machine_kind = "lathe"
 title = "Head end: face"
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the blank, one end {{process.end_stickout_mm:in.2f}} in out of the jaw fronts (rule), the rest of the blank back through the chuck into the spindle bore. That end is the head end from here on: mark the bar beside it with a felt pen."
-datum = "The faced head end is the crown's apex: every later station is read from it until the head's rear face is turned (Setup 5)."
+datum = "The faced head end is the crown's apex: every later station is read from it until the head's rear face is turned ({{setup.head-end-neck-sr}})."
 diagram = { file = "diagrams/head-face.svg", alt = "To scale: the blank {{process.end_stickout_mm:in.2f}} in out of the 3-jaw, the rest back through the spindle; the AR tool faces the head end square, {{process.face_allowance_in:.2dot}} off: the crown's apex." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -25.4 }
 
 [[setups.operations]]
+id = "face-head-end"
 cut_kind = "facing"
 turning_cuts = [
   { name = "Head face", phase = "finish", cut_z_mm = 0.0, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 0.0, max_axial_doc_mm = 0.508, feed_mm_rev = 0.1016 },
@@ -444,19 +451,21 @@ power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups]]
+id = "back-end-face-length"
 machine_kind = "lathe"
 title = "Back end: face to length, centre-drill"
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw on the blank's 5/8 bar, the back end {{process.end_stickout_mm:in.2f}} in out of the jaw fronts, the head end back through the chuck into the spindle bore."
-zero = { offset = "Carriage DRO", z = "the faced back end: the AR tool's nose touched on it each time the blank is chucked again (Op 40)" }
+zero = { offset = "Carriage DRO", z = "the faced back end: the AR tool's nose touched on it each time the blank is chucked again ({{op.rework-length}})" }
 datum = "The length is read from the faced head end with the height gauge."
 diagram = { file = "diagrams/back-end.svg", alt = "To scale: the blank turned round, the back end {{process.end_stickout_mm:in.2f}} in out; the AR tool faces it: a clean-up skim, then the measured excess by the carriage DRO." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -25.4 }
 
 [[setups.operations]]
+id = "face-back-end"
 cut_kind = "facing"
 turning_cuts = [
   { name = "Back face rough", phase = "rough", cut_z_mm = 0.0, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 0.0, max_axial_doc_mm = 0.762, feed_mm_rev = 0.1016 },
@@ -474,10 +483,12 @@ inspection = "Back end to the faced head end {{process.overall_min_in:.3dot}}–
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.overall_min_mm}}", "{{process.overall_max_mm}}"] }]
 
 [[setups.operations]]
+id = "rework-length"
 cut_kind = "other"
-instruction = "Over {{process.overall_max_in:.4dot}}: chuck it again as in this setup; spindle stopped, the AR tool's nose touched on the faced end, carriage DRO Z0. Face off the reading less {{process.overall_in:.4dot}} by the DRO, in skims .030 deep at most, the last .005; then Op 30's check again. Under {{process.overall_min_in:.3dot}}: the blank is scrap; saw another (Setup 1)."
+instruction = "Over {{process.overall_max_in:.4dot}}: chuck it again as in this setup; spindle stopped, the AR tool's nose touched on the faced end, carriage DRO Z0. Face off the reading less {{process.overall_in:.4dot}} by the DRO, in skims .030 deep at most, the last .005; then {{op.face-back-end}}'s check again. Under {{process.overall_min_in:.3dot}}: the blank is scrap; saw another ({{setup.saw-blank}})."
 
 [[setups.operations]]
+id = "centre-drill-back-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre-1"
@@ -489,6 +500,7 @@ settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
 [[setups]]
+id = "mill-cross-hole"
 machine_kind = "other"
 title = "Mill: the cross hole"
 uses = ["probe"]
@@ -496,7 +508,7 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in, 6 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The blank (still 5/8 bar its whole length) on its top edge along the jaws, the marked head end to the LEFT, {{process.cross_jaw_left_mm:in.2f}} in out past the jaws' left face (calipers' depth rod), never under .70 nor over .80; the blank runs on past the jaws' right end. Tap it down onto the parallel while closing the vise. Under the hole nothing but air."
-zero = { offset = "`G54`", x = "the faced head end (Setup 2), +X toward the back end", y = "the bar's axis", z = "the top of the 5/8 bar" }
+zero = { offset = "`G54`", x = "the faced head end ({{setup.head-end-face}}), +X toward the back end", y = "the bar's axis", z = "the top of the 5/8 bar" }
 datum = "Program dt-pinion-arbor-01-cross-hole."
 diagram = { file = "diagrams/cross-hole.svg", alt = "dt-pinion-arbor-01-cross-hole T2, to scale: a section along the bar from the front, the bar on a 1 in parallel on edge, the head end {{process.cross_jaw_left_mm:in.2f}} in past the jaws' left face; the C drill at X{{cad.cross_hole_z_from_min_mm:in.4dot}}, its point at Z{{process.cross_drill_tip_mm:in.4dot}}, into air left of the jaws and the parallel. Beside it, the bar end-on from the head end, the fixed jaw on the left." }
 envelope = { x_span_mm = ["{{process.part_length_mm}}", 6.35], y_span_mm = ["{{process.bar_dia_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_dia_mm}}", "{{process.cross_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_2510_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.cross_projection_min_mm}}"] }
@@ -504,18 +516,22 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length_mm}}"], clamp_mm = ["{{process.cross_jaw_left_mm}}", "{{process.cross_clamp_end_mm}}"], section_mm = { diameter = "{{process.bar_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "probe-y-axis"
 instruction = "Start only with the .2510 reamer in hand. `G54` Y0 the bar's axis: 3D probe."
 instruction_detailed = "3D probe in, its ball level with the bar's axis, on the bar between the head end and the jaws: Y0 midway between the bar's −Y and +Y sides as Reading a size says, the −Y side first, Z jogged up clear of the blank to cross."
 
 [[setups.operations]]
+id = "probe-x-head-end"
 instruction = "`G54` X0 the faced head end: 3D probe toward +X on the bar's axis."
 instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the ball clears the bar's top; X left until the ball is about .3 in left of the faced head end; MDI `G0 Y0.000`; jog Z down to the bar's axis height; Zero tab X, corner BL: on the faced head end. Jog X left .3 in and Z up clear."
 
 [[setups.operations]]
+id = "probe-z-top"
 instruction = "`G54` Z0: the top of the bar, the 3D probe over the axis."
 instruction_detailed = "MDI `G0 X.3543 Y0.000`: over the bar; ball over the bar's top: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
+id = "spot-cross-hole"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -529,6 +545,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-cross-hole"
 speed_kind = "spindle"
 tool = "drill-c"
 drilling = "twist_drill"
@@ -544,6 +561,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "ream-cross-hole"
 speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
@@ -558,14 +576,17 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-cross-hole"
 instruction = "dt-pinion-arbor-01-cross-hole has ended: its last lines lift T3 to Z.3413 (.34 in over the bar's top) and end with `M5`. Then spindle off at its switch, stopped; jog Z up clear, X and Y untouched. Blow the chips out: an MHA-DT-15 rod (or an offcut of its 1/4 bar) enters the cross hole by hand and passes through the bar."
 inspection = "MHA-DT-15's 1/4 rod enters the cross hole by hand (.2510 REAM THRU, the rod is the gauge)."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "rework-cross-hole-ream"
 instruction = "The rod does not enter: T3 still in, MDI `G0 X{{cad.cross_hole_z_from_min_mm:in.4dot}} Y0 Z.0394`, `M3 S400`; spindle on at its switch, set 400, hands clear; `G1 Z{{process.cross_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z0 F{{process.ream_feed_per_min_mm:in.1f}}`, `G0 Z.3937`, `M5`; spindle off at its switch, stopped; try the rod again. Still tight: try another offcut of the 1/4 bar."
 
 [[setups.operations]]
+id = "fix-cross-hole-hand-ream"
 speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
@@ -575,6 +596,7 @@ fluid = "ream"
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]
+id = "head-end-neck-sr"
 machine_kind = "lathe"
 title = "Head end: the head, the neck, the SR.43 crown"
 uses = ["feelers"]
@@ -582,13 +604,14 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the blank, the head end {{process.head_stickout_mm:in.2f}} in out of the jaw fronts (rule), the rest of the blank back through the chuck into the spindle bore."
-zero = { offset = "Carriage DRO", z = "the head end faced in Setup 2 (the crown's apex)" }
+zero = { offset = "Carriage DRO", z = "the head end faced in {{setup.head-end-face}} (the crown's apex)" }
 datum = "Touched with the AR tool's point in the first op. The head's rear face is at Z-{{process.head_rear_z_in:.4dot}}."
 diagram = { file = "diagrams/head.svg", alt = "To scale: the head end {{process.head_stickout_mm:in.2f}} in out of the 3-jaw; the AR tool turns the head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}} from Z0 to Z-{{process.neck_end_z_in:.3dot}}. The neck comes later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.head_stickout_mm}}", minimum_diameter_mm = "{{cad.neck_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -27.94 }
 
 [[setups.operations]]
+id = "turn-head"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Head rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -25.5829, kept_start_z_mm = 0.0, kept_end_z_mm = -25.5829, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 15.24, max_radial_doc_mm = 0.3175, feed_mm_rev = 0.1016, minimum_diameter_mm = 15.24 },
@@ -604,6 +627,7 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.head_dia_mm}}"
 
 [[setups.operations]]
+id = "rough-neck"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Neck rough", phase = "rough", start_z_mm = -19.4869, end_z_mm = -25.4559, kept_start_z_mm = -19.4869, kept_end_z_mm = -25.4559, start_diameter_mm = 15.24, end_diameter_mm = 10.668, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 10.668 },
@@ -618,6 +642,7 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.neck_dia_mm}}"
 
 [[setups.operations]]
+id = "turn-neck-step"
 fluid = "form"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
@@ -633,6 +658,7 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+id = "finish-neck"
 fluid = "form"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
@@ -647,12 +673,14 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+id = "check-head-neck"
 cut_kind = "other"
 instruction = "Spindle stopped: the head and the neck with the calipers' outside jaws; across the head with them too, one jaw on the faced end's centre, the other on the ring of the head's rear face outside the neck."
-inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}; neck Ø{{cad.neck_dia_min_in:.3dot}}–{{cad.neck_dia_max_in:.3dot}}; faced end to the head's rear face aimed at {{process.head_rear_z_in:.4dot}} (in process), accepted from {{process.head_rear_min_in:.4dot}} to the lesser of {{process.head_rear_max_in:.4dot}} and the length written in Setup 3 less 9.3912 (the back crown's last step): the cross hole then stands .23 ±.01 from the rear face; Setup 7 accepts it."
+inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}; neck Ø{{cad.neck_dia_min_in:.3dot}}–{{cad.neck_dia_max_in:.3dot}}; faced end to the head's rear face aimed at {{process.head_rear_z_in:.4dot}} (in process), accepted from {{process.head_rear_min_in:.4dot}} to the lesser of {{process.head_rear_max_in:.4dot}} and the length written in {{setup.back-end-face-length}} less 9.3912 (the back crown's last step): the cross hole then stands .23 ±.01 from the rear face; {{setup.bench-deburr-check-oil}} accepts it."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.head_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.neck_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "rework-head-neck"
 # Neck (min Ø.400 = 10.16 mm) is already cut behind the head; bounds light rework skim (<= .005/side).
 cut_kind = "longitudinal_turning"
 turning_cuts = [
@@ -663,12 +691,13 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Head over its top: AR tool back; spindle stopped, its point on the faced head end, DRO Z0 again; another finish pass over the head (.005 per side max). Neck over its top: the sharp-nose tool, zeroed as above, another light pass. Read the check above again. Under its bottom, or the rear face outside its acceptance: the arbor is scrap (the holes are in); saw another blank (Setup 1)."
+instruction = "Head over its top: AR tool back; spindle stopped, its point on the faced head end, DRO Z0 again; another finish pass over the head (.005 per side max). Neck over its top: the sharp-nose tool, zeroed as above, another light pass. Read the check above again. Under its bottom, or the rear face outside its acceptance: the arbor is scrap (the holes are in); saw another blank ({{setup.saw-blank}})."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.head_dia_mm}}"
 
 [[setups.operations]]
+id = "step-head-crown"
 # Bounds all 11 crown steps (max axial step .0193 in, worst overhang Z-.0007 = 27.92 mm, neck min Ø.400 = 10.16 mm, L/D 2.75 <= 3.0).
 cut_kind = "facing"
 turning_cuts = [
@@ -684,6 +713,7 @@ feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.head_dia_mm}}"
 
 [[setups.operations]]
+id = "file-head-crown"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "lathe-file"
@@ -693,18 +723,21 @@ instruction = "Spindle at the low range: file the steps off the crown with the s
 rpm = 200
 
 [[setups.operations]]
+id = "check-head-crown"
 cut_kind = "other"
 instruction = "Spindle stopped. Sharp-nose tool (R.004): touch its nose on the apex and set DRO Z0 there; mike the head's O.D., touch the nose on it and set the cross-slide DRO to that reading (to its half if the DRO reads radius), so X and Z read the same point of the tool. Touch the nose on the crown at Ø.300 and at Ø.500, reading Z. The bands allow for the R.004 nose."
-inspection = "Crown at Ø.300 Z-.0276 to -.0290 and Ø.500 Z-.0798 to -.0845 (SR{{cad.head_crown_radius_min_in:.2dot}}–{{cad.head_crown_radius_max_in:.2dot}}), apex blended. Too full or step left: file again and recheck. Too deep: scrap; Setup 1."
+inspection = "Crown at Ø.300 Z-.0276 to -.0290 and Ø.500 Z-.0798 to -.0845 (SR{{cad.head_crown_radius_min_in:.2dot}}–{{cad.head_crown_radius_max_in:.2dot}}), apex blended. Too full or step left: file again and recheck. Too deep: scrap; {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.head_crown_radius_band_mm}}" }]
 
 [[setups.operations]]
+id = "check-head-length"
 cut_kind = "other"
 instruction = "Head length, spindle stopped, the edges still sharp: the DTI on the tool post, its tip on the head's O.D. near the rear face. Traverse the carriage toward the chuck until the tip drops off the rear face's edge, then back until it just regains the O.D.: set DRO Z0 there. Traverse toward the apex: the DRO reading where the tip drops again, off the crown's rim, is the head's length. Write it."
-inspection = "Head length {{cad.head_length_min_in:.2dot}}–{{cad.head_length_max_in:.2dot}}, sharp edge to sharp edge. Over: file crown rim inward and recheck crown and length. Under: scrap; Setup 1."
+inspection = "Head length {{cad.head_length_min_in:.2dot}}–{{cad.head_length_max_in:.2dot}}, sharp edge to sharp edge. Over: file crown rim inward and recheck crown and length. Under: scrap; {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.head_length_band_mm}}" }]
 
 [[setups.operations]]
+id = "break-head-edges"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "lathe-file"
@@ -714,14 +747,15 @@ instruction = "Spindle at the low range: break the head's rim at the crown and i
 rpm = 200
 
 [[setups]]
+id = "shaft-between-chuck-tailstock"
 machine_kind = "lathe"
 title = "The shaft, between the chuck and the tailstock centre"
 uses = ["steady-rest", "follow-rest", "live-centre", "dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw, steady and follow rests"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the Ø.59 head, its rear face .25 out of the jaw fronts and the shim (rule), the neck and the bar out of the jaws; the back end's centre hole on the MT3 live centre, the quill snug and locked (swapped to the MT3 dead centre from Op 340). Stage 6a (head-end stub, shoulder to Z+{{process.rest_joint_in:.2f}}): steady rest on the bed at Z+{{process.steady_rest_z_in:.1f}} over the uncut 5/8 bar (closer if the carriage clears), follow rest off. Stage 6b (Op 340 on): steady rest lifted off; follow rest bolted to the saddle's headstock side — trailing behind the AR tool (far face T {{process.rest_trail_max_in:.2dot}} max behind AR left edge) for the full-length shaft passes to Z+{{process.rest_joint_in:.2f}}, then leading ahead of the tool (chuck-side face L {{process.rest_lead_max_in:.2dot}} max ahead) for local journal/land skims and the Ø.28 relief once the shaft is at uniform A. For every Z0 touch-off, clamp the tool to its trailing or leading position against the bolted-on rest first, lift the rest off (two bolts) leaving the tool clamped, touch off on the head's rear face, and bolt the rest back without moving the tool."
-zero = { offset = "Carriage DRO", z = "the head's rear face (faced with the sharp-nose tool in Setup 5)" }
+holding = "3-jaw over a brass shim wrap on the Ø.59 head, its rear face .25 out of the jaw fronts and the shim (rule), the neck and the bar out of the jaws; the back end's centre hole on the MT3 live centre, the quill snug and locked (swapped to the MT3 dead centre from {{op.set-follow-rest}}). Stage 6a (head-end stub, shoulder to Z+{{process.rest_joint_in:.2f}}): steady rest on the bed at Z+{{process.steady_rest_z_in:.1f}} over the uncut 5/8 bar (closer if the carriage clears), follow rest off. Stage 6b ({{op.set-follow-rest}} on): steady rest lifted off; follow rest bolted to the saddle's headstock side — trailing behind the AR tool (far face T {{process.rest_trail_max_in:.2dot}} max behind AR left edge) for the full-length shaft passes to Z+{{process.rest_joint_in:.2f}}, then leading ahead of the tool (chuck-side face L {{process.rest_lead_max_in:.2dot}} max ahead) for local journal/land skims and the Ø.28 relief once the shaft is at uniform A. For every Z0 touch-off, clamp the tool to its trailing or leading position against the bolted-on rest first, lift the rest off (two bolts) leaving the tool clamped, touch off on the head's rear face, and bolt the rest back without moving the tool."
+zero = { offset = "Carriage DRO", z = "the head's rear face (faced with the sharp-nose tool in {{setup.head-end-neck-sr}})" }
 datum = "Touched with each tool's left edge, the follow rest off; every station is +Z from it."
 diagram = { file = "diagrams/shaft.svg", alt = "To scale: the blank between the 3-jaw on the head (over a brass shim) and the MT3 live centre in the back end, Z0 the head's rear face; steady rest on the uncut 5/8 bar at Z+{{process.steady_rest_z_in:.1f}}; the AR tool roughs the head-end stub from Z+{{process.rest_joint_in:.2f}} toward the shoulder, the follow rest OFF." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = 245.36, minimum_diameter_mm = "{{cad.bond_relief_dia_mm}}", support = "tailstock" }
@@ -732,10 +766,12 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}",
 turning_support = { kind = "follower", side = "trailing", chuck_z_mm = -6.35, centre_z_mm = 239.01, engage_z_mm = 228.15, offset_mm = 6.985, pad_width_mm = 6.35 }
 
 [[setups.operations]]
+id = "set-steady-rest"
 cut_kind = "other"
 instruction = "Follow rest off. Spindle stopped: clamp the steady rest on the bed at Z+{{process.steady_rest_z_in:.1f}} over the uncut 5/8 bar (closer if it clears), a drop of {{fluid.finish}} on each jaw, just touching; check carriage clearance to Z+{{process.rest_joint_in:.2f}}. Touch the AR tool's left edge on the head's rear face, DRO Z0."
 
 [[setups.operations]]
+id = "rough-stub"
 # Passes down to Ø.420 (above the Ø.410 neck) run to Z+.410 so no Ø.625 flange remains; sub-Ø.420 passes stop .010 short at Z+.420 for Op 500.
 cut_kind = "longitudinal_turning"
 turning_support = { kind = "tailstock", chuck_z_mm = -6.35, centre_z_mm = 101.6 }
@@ -753,18 +789,21 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
+id = "measure-straps"
 cut_kind = "other"
 instruction = "Measure each MHA-DT-14 strap's arbor bore (the journals' mates) with the telescoping gauge and the 0–1 in micrometer (reads .0001), at each end, and write each strap's smaller reading. The strap with the smaller one is the back strap, SB, the other the front strap, SF (the drum's whole bore passes over the back journal): mark them B and F with the felt pen."
 inspection = "SF and SB each at most {{process.strap_bore_max_fit_in:.4dot}}. Over it (a journal at the {{process.journal_aim_in:.4dot}} cap, .0004 under it, would run more than .003 loose): measure again; still over, the collar sets that journal's cap (next op)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 
 [[setups.operations]]
+id = "measure-collar"
 cut_kind = "other"
 instruction = "Only for a strap over {{process.strap_bore_max_fit_in:.4dot}} (otherwise skip): measure the MHA-DT-33 collar's bore the same way at each end and write C, the smaller."
-inspection = "C at least that strap's reading − {{process.mate_ream_under_strap_in:.4dot}}: that journal's cap is C − {{process.journal_drum_clearance_in:.4dot}} in place of {{process.journal_aim_in:.4dot}} (the collar still slides over it). Under: stop; the collar is opened to that reading − {{process.mate_ream_under_strap_in:.4dot}} on its own traveler (MHA-DT-33, Op 200); measure C again."
+inspection = "C at least that strap's reading − {{process.mate_ream_under_strap_in:.4dot}}: that journal's cap is C − {{process.journal_drum_clearance_in:.4dot}} in place of {{process.journal_aim_in:.4dot}} (the collar still slides over it). Under: stop; the collar is opened to that reading − {{process.mate_ream_under_strap_in:.4dot}} on its own traveler (MHA-DT-33, {{op.collar.rework-ream-bore}}); measure C again."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 
 [[setups.operations]]
+id = "measure-drum"
 cut_kind = "other"
 instruction = "Measure the MHA-DT-01 drum's bore the same way at each end (the journals pass into it, the bond lands bond in it): the end with the larger reading goes on first, toward the head; mark it with the felt pen and write its reading DF, and D, the smaller of the two ends."
 inspection = "D at least {{process.drum_bore_min_fit_in:.4dot}}: under it, the drum's bore is tight (under its drawing's .3125): stop; it is opened to {{process.drum_tight_ream_in:.4dot}} on the drum's own traveler (MHA-DT-01, dt-alignment-pinion); measure DF and D again."
@@ -773,12 +812,14 @@ gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.937
 # The drum slides over both journals (owner ruling 2026-11-25): each journal's
 # aim stays under the drum bore it enters as well as under its strap.
 [[setups.operations]]
+id = "write-aims"
 cut_kind = "other"
 instruction = "Write the aims. The cap K: {{process.journal_aim_in:.4dot}}, or C − {{process.journal_drum_clearance_in:.4dot}} for a journal the collar caps. Front journal AF: the smallest of SF − {{process.journal_clearance_aim_in:.3dot}}, DF − {{process.journal_drum_clearance_in:.4dot}} and K. Back journal AB: the smallest of SB − {{process.journal_clearance_aim_in:.3dot}}, D − {{process.journal_drum_clearance_in:.4dot}} and K (the drum's whole bore passes over it). A: the larger of the two; the whole shaft is finished to A."
-inspection = "Each aim at least its strap's reading less .0026 (the journal then runs .001–.003). AB under that (SB over D by more than {{process.strap_over_drum_max_in:.4dot}}): stop; MHA-DT-01's traveler opens the drum to SB − {{process.mate_ream_under_strap_in:.4dot}}; write the aims again. AF under that: AF = the smaller of SF − {{process.journal_clearance_aim_in:.3dot}} and K; MHA-DT-01's traveler opens the drum's front end to AF + {{process.drum_front_ream_over_in:.3dot}} before Setup 7."
+inspection = "Each aim at least its strap's reading less .0026 (the journal then runs .001–.003). AB under that (SB over D by more than {{process.strap_over_drum_max_in:.4dot}}): stop; MHA-DT-01's traveler opens the drum to SB − {{process.mate_ream_under_strap_in:.4dot}}; write the aims again. AF under that: AF = the smaller of SF − {{process.journal_clearance_aim_in:.3dot}} and K; MHA-DT-01's traveler opens the drum's front end to AF + {{process.drum_front_ream_over_in:.3dot}} before {{setup.bench-deburr-check-oil}}."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "finish-stub"
 cut_kind = "longitudinal_turning"
 turning_support = { kind = "tailstock", chuck_z_mm = -6.35, centre_z_mm = 101.6 }
 turning_cuts = [
@@ -795,6 +836,7 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
 [[setups.operations]]
+id = "face-shoulder-step"
 fluid = "form"
 cut_kind = "facing"
 turning_support = { kind = "tailstock", chuck_z_mm = -6.35, centre_z_mm = 101.6 }
@@ -811,10 +853,12 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+id = "set-follow-rest"
 cut_kind = "other"
 instruction = "Spindle stopped: lift the steady rest off; swap the live centre for the dead centre, {{fluid.centre}} on its point, snug, quill locked (recheck before each pass). Bolt the follow rest on the saddle's headstock side, clamp the AR tool ahead (chuck-side) of its fingers (trailing mode, far face T {{process.rest_trail_max_in:.2dot}} max behind the AR left edge), then lift the rest off leaving the tool clamped."
 
 [[setups.operations]]
+id = "rough-shaft"
 # minimum_diameter_mm = 7.84098 accounts for the already-finished Stage 7a stub (Z+.41..1.00).
 cut_kind = "longitudinal_turning"
 turning_cuts = [
@@ -831,6 +875,7 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
+id = "finish-shaft"
 # minimum_diameter_mm = 7.84098 accounts for the already-finished Stage 7a stub (Z+.41..1.00).
 cut_kind = "longitudinal_turning"
 turning_cuts = [
@@ -847,16 +892,19 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
 [[setups.operations]]
+id = "mike-shaft"
 cut_kind = "other"
-instruction = "Spindle stopped: mike the shaft at Z+2.2 and Z+8.6 (the journals) and at Z+1.0, Z+3.5, Z+7.5 and Z+9.2. Journals smooth to the nail, no chatter (Ra 63). Z+1.0 over A: repeat Op 360's trailing skim (.002 per side max) to Z+{{process.rest_joint_in:.2f}}, then this op again. Otherwise on to Op 380."
-inspection = "Journals: each .001–.003 under its strap's SF or SB (note 1: turned to the measured strap bores); AF and AB are the in-process aims, a journal over its aim skimmed to it in Op 390. The bond lands (Z+3.5, Z+7.5): .002–.008 under D; less than .002 under: Op 410 skims them; more than .008 under: the arbor is scrap. Elsewhere (the spans, REF): at A, an in-process aim; MHA-DT-33 accepts them in Setup 7."
+instruction = "Spindle stopped: mike the shaft at Z+2.2 and Z+8.6 (the journals) and at Z+1.0, Z+3.5, Z+7.5 and Z+9.2. Journals smooth to the nail, no chatter (Ra 63). Z+1.0 over A: repeat {{op.finish-shaft}}'s trailing skim (.002 per side max) to Z+{{process.rest_joint_in:.2f}}, then this op again. Otherwise on to {{op.set-leading-mode}}."
+inspection = "Journals: each .001–.003 under its strap's SF or SB (note 1: turned to the measured strap bores); AF and AB are the in-process aims, a journal over its aim skimmed to it in {{op.rework-shaft-skim}}. The bond lands (Z+3.5, Z+7.5): .002–.008 under D; less than .002 under: {{op.rework-drum-lands}} skims them; more than .008 under: the arbor is scrap. Elsewhere (the spans, REF): at A, an in-process aim; MHA-DT-33 accepts them in {{setup.bench-deburr-check-oil}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shaft_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "set-leading-mode"
 cut_kind = "other"
 instruction = "Switch to leading mode for the rest of this setup: with the rest bolted on, clamp the AR tool behind its fingers (L {{process.rest_lead_max_in:.2dot}} max); lift the rest off leaving the tool clamped, touch the AR left edge on the head's rear face (DRO Z0), and bolt the rest back without moving the tool."
 
 [[setups.operations]]
+id = "rework-shaft-skim"
 # Leading follower on uniform finished shaft A; cuts end >= Z+1.50 (38.1 mm) so leading pads [Z-.50, Z-.25] stay >= Z+1.00.
 cut_kind = "longitudinal_turning"
 turning_support = { kind = "follower", side = "leading", chuck_z_mm = -6.35, centre_z_mm = 239.01, disengage_z_mm = 38.1, offset_mm = 9.525, pad_width_mm = 6.35 }
@@ -867,16 +915,18 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "If Op 370 read a journal over its aim or a span over A: skim that stretch only to its aim (.002 per side max, leading jaws on finished A): front journal Z+{{cad.front_journal_station_in:.2dot}}–{{cad.front_journal_end_station_in:.2dot}} to AF, back Z+{{cad.back_journal_station_in:.2dot}}–{{cad.back_journal_end_station_in:.2dot}} to AB, or a span/land from Z+1.50 up to A ({{process.journal_aim_in:.4dot}} cap). Then mike it again as Op 370 (the rest stays in leading mode; Op 380 is not repeated): still over, this op again; in, on to Op 400."
+instruction = "If {{op.mike-shaft}} read a journal over its aim or a span over A: skim that stretch only to its aim (.002 per side max, leading jaws on finished A): front journal Z+{{cad.front_journal_station_in:.2dot}}–{{cad.front_journal_end_station_in:.2dot}} to AF, back Z+{{cad.back_journal_station_in:.2dot}}–{{cad.back_journal_end_station_in:.2dot}} to AB, or a span/land from Z+1.50 up to A ({{process.journal_aim_in:.4dot}} cap). Then mike it again as {{op.mike-shaft}} (the rest stays in leading mode; {{op.set-leading-mode}} is not repeated): still over, this op again; in, on to {{op.fix-strap-fit}}."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
 [[setups.operations]]
+id = "fix-strap-fit"
 cut_kind = "other"
-instruction = "If a journal is more than .003 under its strap's reading: try the straps the other way round (each journal then .001–.003 under the other's reading, or over it by stock to skim), or make a strap pair again (its traveler) and fit one that reads .001–.003 over it. A strap's bore is .3125 at least: a journal under .3095 leaves the arbor scrap; start again from Setup 1."
+instruction = "If a journal is more than .003 under its strap's reading: try the straps the other way round (each journal then .001–.003 under the other's reading, or over it by stock to skim), or make a strap pair again (its traveler) and fit one that reads .001–.003 over it. A strap's bore is .3125 at least: a journal under .3095 leaves the arbor scrap; start again from {{setup.saw-blank}}."
 
 [[setups.operations]]
+id = "rework-drum-lands"
 # Continuous pass across both bond lands and the uncut future relief (Z+8.25 -> Z+2.61); leading jaws stay on uniform A (Z+2.11..2.36).
 cut_kind = "longitudinal_turning"
 turning_support = { kind = "follower", side = "leading", chuck_z_mm = -6.35, centre_z_mm = 239.01, disengage_z_mm = 66.294, offset_mm = 9.525, pad_width_mm = 6.35 }
@@ -887,7 +937,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Only if A is over D − .002 (the drum would not slide on): with Op 380's leading AR setup (L {{process.rest_lead_max_in:.2dot}} max, jaws on A), skim straight from Z+{{cad.back_journal_station_in:.2dot}} to Z+{{cad.front_journal_end_station_in:.2dot}} to D − {{process.land_clearance_aim_in:.3dot}}, both journals untouched (the middle stretch is removed by the relief next). Mike both lands."
+instruction = "Only if A is over D − .002 (the drum would not slide on): with {{op.set-leading-mode}}'s leading AR setup (L {{process.rest_lead_max_in:.2dot}} max, jaws on A), skim straight from Z+{{cad.back_journal_station_in:.2dot}} to Z+{{cad.front_journal_end_station_in:.2dot}} to D − {{process.land_clearance_aim_in:.3dot}}, both journals untouched (the middle stretch is removed by the relief next). Mike both lands."
 inspection = "Each land .002–.008 under D (note 3: turned to MHA-DT-01); D − {{process.land_clearance_aim_in:.3dot}} is the aim."
 gauge_checks = [{ gauge = "micrometers", band_mm = [7.8359, 7.9273] }]
 settings = "lathe-ar-1018"
@@ -895,6 +945,7 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
 [[setups.operations]]
+id = "turn-relief"
 cut_kind = "longitudinal_turning"
 turning_support = { kind = "follower", side = "leading", chuck_z_mm = -6.35, centre_z_mm = 239.01, disengage_z_mm = 106.807, offset_mm = 9.525, pad_width_mm = 6.35 }
 turning_cuts = [
@@ -904,12 +955,13 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "AR tool still in Op 380's leading mode (L {{process.rest_lead_max_in:.2dot}} max); set leading jaws on finished shaft A with {{fluid.finish}}. Turn the relief from Z+{{process.relief_rough_start_z_in:.2dot}} to Z+{{cad.bond_relief_station_in:.2dot}} (.005 short) in one pass (.016/side) to Ø{{cad.bond_relief_dia_min_in:.3dot}}–{{cad.bond_relief_dia_max_in:.3dot}} (aim {{process.relief_aim_in:.3dot}}); jaws ride continuously on A."
+instruction = "AR tool still in {{op.set-leading-mode}}'s leading mode (L {{process.rest_lead_max_in:.2dot}} max); set leading jaws on finished shaft A with {{fluid.finish}}. Turn the relief from Z+{{process.relief_rough_start_z_in:.2dot}} to Z+{{cad.bond_relief_station_in:.2dot}} (.005 short) in one pass (.016/side) to Ø{{cad.bond_relief_dia_min_in:.3dot}}–{{cad.bond_relief_dia_max_in:.3dot}} (aim {{process.relief_aim_in:.3dot}}); jaws ride continuously on A."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.bond_relief_dia_mm}}"
 
 [[setups.operations]]
+id = "turn-relief-step"
 fluid = "form"
 cut_kind = "longitudinal_turning"
 turning_support = { kind = "follower", side = "leading", chuck_z_mm = -6.35, centre_z_mm = 239.01, disengage_z_mm = 171.45, offset_mm = 9.525, pad_width_mm = 6.35 }
@@ -925,6 +977,7 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+id = "square-relief-ends"
 fluid = "form"
 # prechips 0.11.88 screens shoulder facing with leading follower: Z+6.80 end (jaws on Ø.280 relief) and Z+4.20 end (jaws on A).
 cut_kind = "facing"
@@ -944,6 +997,7 @@ inspection = "Relief Ø{{cad.bond_relief_dia_min_in:.3dot}}–{{cad.bond_relief_
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bond_relief_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "rework-relief"
 # Jaws ride on the relief to Z+4.75 (120.65 mm, .05 clear of Z+4.20 step-up with L <= .50), then back off for two .002/side hand-fed passes over the last .55 in.
 cut_kind = "longitudinal_turning"
 turning_support = { kind = "follower", side = "leading", chuck_z_mm = -6.35, centre_z_mm = 239.01, disengage_z_mm = 120.65, offset_mm = 9.525, pad_width_mm = 6.35 }
@@ -955,16 +1009,18 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Relief over {{cad.bond_relief_dia_max_in:.3dot}}: clamp AR behind bolted-on rest (leading L {{process.rest_lead_max_in:.2dot}} max); lift rest off, zero left edge on head's rear face, bolt rest back untouched (jaws on relief). Hand-feed .004/side to Z+4.75, back jaws off, take last .55 to Z+4.205 in two .002 passes (about .001 in/rev); redo sharp-nose ops and recheck. Under {{cad.bond_relief_dia_min_in:.3dot}}: scrap; Setup 1."
+instruction = "Relief over {{cad.bond_relief_dia_max_in:.3dot}}: clamp AR behind bolted-on rest (leading L {{process.rest_lead_max_in:.2dot}} max); lift rest off, zero left edge on head's rear face, bolt rest back untouched (jaws on relief). Hand-feed .004/side to Z+4.75, back jaws off, take last .55 to Z+4.205 in two .002 passes (about .001 in/rev); redo sharp-nose ops and recheck. Under {{cad.bond_relief_dia_min_in:.3dot}}: scrap; {{setup.saw-blank}}."
 settings = "lathe-ar-1018"
 feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{cad.bond_relief_dia_mm}}"
 
 [[setups.operations]]
+id = "zero-ar-leading"
 cut_kind = "other"
 instruction = "AR tool back, spindle stopped: with the rest bolted on, clamp the tool behind its fingers (leading mode, L {{process.rest_lead_max_in:.2dot}} max); lift the rest off leaving the tool clamped, touch its left edge on the head's rear face (DRO Z0), then bolt the rest back without moving the tool and set its jaws on the finished A with {{fluid.finish}}."
 
 [[setups.operations]]
+id = "step-back-crown"
 # Shallowest-first (Z+9.3912 down to Z+9.3602) with Op 680's leading follower on finished A: Step 1 bounds worst-case Z_back_max - 9.3912 = .0185 in (0.470 mm) at Ø.120; Steps 2-5 bound max step .0105 in (0.2794 mm) down to Ø.160.
 cut_kind = "facing"
 turning_support = { kind = "follower", side = "leading", chuck_z_mm = -6.35, centre_z_mm = 239.01, disengage_z_mm = 237.749, offset_mm = 9.525, pad_width_mm = 6.35 }
@@ -982,6 +1038,7 @@ feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
 [[setups.operations]]
+id = "file-back-crown"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "lathe-file"
@@ -991,12 +1048,14 @@ instruction = "Spindle at the low range: file the back crown's steps smooth from
 rpm = 200
 
 [[setups.operations]]
+id = "check-back-crown"
 cut_kind = "other"
-instruction = "Spindle stopped, the follow rest lifted off. Sharp-nose tool (R.004): touch its left side on the head's rear face and set DRO Z0 there; touch the nose on the miked shaft and set the cross-slide DRO to that diameter, as in Setup 5. Touch the nose on the crown at Ø.300, at Ø.280 and at Ø.120, reading Z. The bands allow for the R.004 nose; Ø.300 sits just inside the rim, still sharp."
-inspection = "Rise Ø.280 to Ø.120 +.0306 to +.0333 (SR{{cad.back_crown_radius_min_in:.2dot}}–{{cad.back_crown_radius_max_in:.2dot}}); at Ø.300 Z+9.342 to +9.362. Rise over: file from rim inward and recheck. Rise under or rim out: scrap; Setup 1."
+instruction = "Spindle stopped, the follow rest lifted off. Sharp-nose tool (R.004): touch its left side on the head's rear face and set DRO Z0 there; touch the nose on the miked shaft and set the cross-slide DRO to that diameter, as in {{setup.head-end-neck-sr}}. Touch the nose on the crown at Ø.300, at Ø.280 and at Ø.120, reading Z. The bands allow for the R.004 nose; Ø.300 sits just inside the rim, still sharp."
+inspection = "Rise Ø.280 to Ø.120 +.0306 to +.0333 (SR{{cad.back_crown_radius_min_in:.2dot}}–{{cad.back_crown_radius_max_in:.2dot}}); at Ø.300 Z+9.342 to +9.362. Rise over: file from rim inward and recheck. Rise under or rim out: scrap; {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.back_crown_radius_band_mm}}" }, { gauge = "lathe-z-dro", band_mm = "{{cad.back_crown_rim_station_band_mm}}" }]
 
 [[setups.operations]]
+id = "break-back-crown-rim"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "lathe-file"
@@ -1006,6 +1065,7 @@ instruction = "Spindle at the low range: break the back crown's rim at Z+{{cad.b
 rpm = 200
 
 [[setups]]
+id = "bench-deburr-check-oil"
 machine_kind = "other"
 title = "Bench: deburr, check, oil"
 uses = ["soft-jaws", "reamer"]
@@ -1018,6 +1078,7 @@ beam = "other"
 diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished arbor, head left: the Ø.59 head with its SR.43 crown and the .2510 cross hole {{cad.cross_hole_station_in:.2dot}} from its rear face, the Ø.41 neck, the shaft (collar pin hole match-drilled at assembly), the journals {{cad.front_journal_station_in:.2f}}–{{cad.front_journal_end_station_in:.2f}} and {{cad.back_journal_station_in:.2f}}–{{cad.back_journal_end_station_in:.2f}}, the Ø.28 relief {{cad.bond_relief_station_in:.2f}}–{{cad.bond_relief_end_station_in:.2f}}, the SR.28 back crown's rim at {{cad.back_crown_rim_station_in:.2f}}, all from the head's rear face." }
 
 [[setups.operations]]
+id = "deburr-cross-hole"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -1026,24 +1087,29 @@ instruction = "Deburr both ends of the cross hole with the smooth file's corner,
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+id = "check-cross-hole-station"
 instruction = "Cross-hole station from head's rear face (calipers): slide an MHA-DT-15 1/4 rod through the cross hole, caliper depth from head's rear face to rod near side + half rod Ø."
 inspection = "MHA-DT-15 rod enters by hand; cross hole {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}} from head's rear face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }]
 
 [[setups.operations]]
+id = "check-collar-fit"
 instruction = "Spans: slide the MHA-DT-33 collar (made before this arbor) on from the back crown, by hand, over the back stub and on to the collar span; slide it off again."
-inspection = "MHA-DT-33 slides on by hand over both spans (note 2: turned to the collar's bore). A tight spot: chuck the arbor again as in Setup 6 and skim that span only to A ({{process.journal_aim_in:.4dot}} where A is over it)."
+inspection = "MHA-DT-33 slides on by hand over both spans (note 2: turned to the collar's bore). A tight spot: chuck the arbor again as in {{setup.shaft-between-chuck-tailstock}} and skim that span only to A ({{process.journal_aim_in:.4dot}} where A is over it)."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "check-drum-fit"
 instruction = "Drum: slide the MHA-DT-01 drum on from the back crown by hand, its marked front end leading, over the back journal and on until its front end stands 2.40 or less from the head's rear face (the calipers' depth rod from the head's rear face to the drum's front end); slide it off again."
-inspection = "MHA-DT-01 slides on by hand over both journals (note 1). Stops on a bond land: chuck as Setup 6; skim that land to D − {{process.land_clearance_aim_in:.3dot}}. On the front journal: stop; the drum's front end is opened on its own traveler (MHA-DT-01). On the back journal: mike it; over AB, chuck as Setup 6, skim it to AB; within AB, stop; the drum's whole bore is opened on its own traveler to at least AB + {{process.journal_drum_clearance_in:.4dot}}, never past {{process.drilled_bore_max_in:.4dot}}; then try again."
+inspection = "MHA-DT-01 slides on by hand over both journals (note 1). Stops on a bond land: chuck as {{setup.shaft-between-chuck-tailstock}}; skim that land to D − {{process.land_clearance_aim_in:.3dot}}. On the front journal: stop; the drum's front end is opened on its own traveler (MHA-DT-01). On the back journal: mike it; over AB, chuck as {{setup.shaft-between-chuck-tailstock}}, skim it to AB; within AB, stop; the drum's whole bore is opened on its own traveler to at least AB + {{process.journal_drum_clearance_in:.4dot}}, never past {{process.drilled_bore_max_in:.4dot}}; then try again."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "check-neck-length"
 instruction = "Neck length: the calipers' depth rod, the beam's end on the neck's step to the shaft, the rod along the neck onto the head's rear face (both faces point to the back end)."
-inspection = "Neck {{cad.neck_length_min_in:.2dot}}–{{cad.neck_length_max_in:.2dot}}. Out of any station or length limit above: scrap; remake from Setup 1."
+inspection = "Neck {{cad.neck_length_min_in:.2dot}}–{{cad.neck_length_max_in:.2dot}}. Out of any station or length limit above: scrap; remake from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.neck_length_band_mm}}" }]
 
 [[setups.operations]]
+id = "oil-and-bag"
 instruction = "Wipe on {{fluid.finish}}. Bag the arbor with its number, the journals wrapped."

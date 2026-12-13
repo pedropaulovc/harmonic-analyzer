@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
   <!-- Hand picture, a section through the axis from above (the cross-slide at the bottom), to scale at 5 px/mm (127 px/in): the backing plate, 3 in square by 1/2 in, on the jaw steps; the tape-CA-tape stack (drawn 1.4 px); the blank faced to .11 (cad.length_in). The 6 in 4-jaw's jaws, steps and body are schematic. The V drill (shop drill-v, Ø9.576 mm, 47.9 px) with its 118° point, its full diameter drawn .05 into the plate; it runs on to a break line (its length is not on record). The No. 3 centre drill's spot (Op 80) is under the drill and not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
-  <text class="title" x="20" y="22">Setup 2, Op 90: the V drill through from the tailstock, into the plate (to scale, 5 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.s-4-jaw-backing-plate}}, {{op.drill-v}}: the V drill through from the tailstock, into the plate (to scale, 5 px/mm)</text>
   <rect class="fixture-vise" x="223.8" y="34" width="60" height="412"/>
   <path class="clamp" d="M350 49.5L350 34L283.8 34L283.8 66L300 66L300 49.5Z"/>
   <path class="clamp" d="M350 430.5L350 446L283.8 446L283.8 414L300 414L300 430.5Z"/>

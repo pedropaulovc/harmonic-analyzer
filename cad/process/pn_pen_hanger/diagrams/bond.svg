@@ -4,7 +4,7 @@
        parallels (6 in long, X -1.5..4.5 in from the foot, centred in the jaws; one at each jaw, one inner) clamping the .480
        brass U-guide .125 clear above the flared strap front. -->
   <rect class="paper" x="0" y="0" width="760" height="490"/>
-  <text class="title" x="20" y="22">Setup 5 (plan view): bond brass U-guide onto strap front between twin packing blocks; 24 h cure</text>
+  <text class="title" x="20" y="22">{{setup.bond-u-guide-web}} (plan view): bond brass U-guide onto strap front between twin packing blocks; 24 h cure</text>
   <!-- Fixed and moving vise jaws (across-jaw span 113.8 mm = 273.1 px; Y_fixed=68, Y_moving=341.1) -->
   <rect class="clamp" x="56.0" y="42.0" width="380.8" height="26.0"/>
   <rect class="clamp" x="56.0" y="341.1" width="380.8" height="26.0"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- 3 px/mm. From the front: +X right, +Y into the page; X0 N on the right, the part to -X. The 1/2 in end mill, Haas 03-0060 (38.1 px, drawn 85.4 px long and short of the Weldon holder, which is not drawn: it stands 36.32 out of the holder; 12 % end arc) on dt-arbor-pedestal-05-top-apex's first level Z 56.388 (1.016 under upright_top_max_mm 57.404), pass Y -11.932 (wholly over the strap), running +X, right (NC line 27), its axis on the strap's left (F) face. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 6 (dt-arbor-pedestal-05-top-apex), 3 px/mm: face the top end; the #43 hole is the next picture's</text>
+  <text class="title" x="20" y="22">{{setup.top-end-apex-hole}} (dt-arbor-pedestal-05-top-apex), 3 px/mm: face the top end; the #43 hole is the next picture's</text>
   <rect class="fixture-support" x="193.61" y="330" width="124.39" height="6"/>
   <rect class="hidden" x="150" y="233.26" width="220" height="128.58"/>
   <line class="leader" x1="378" y1="248" x2="368" y2="233.26"/>
@@ -27,5 +27,5 @@
   <text class="label" x="384" y="155.88">top Z {{cad.envelope_y_mm:in.4dot}} (levels of {{process.face_step_max_mm:in.3dot}} max)</text>
   <line class="leader" x1="380" y1="222.65" x2="244.5" y2="196.65"/>
   <circle class="leader-dot" cx="244.5" cy="196.65" r="2"/>
-  <text class="label" x="384" y="226.65">the bore (drilled in Setup 5)</text>
+  <text class="label" x="384" y="226.65">the bore (drilled in {{setup.step-strap-arbor-bore}})</text>
 </svg>

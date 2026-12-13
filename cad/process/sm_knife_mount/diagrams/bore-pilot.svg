@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
   <!-- Setup 8 op picture, 4 px/mm, the setup picture's frame (bore.svg). The #25 drill to scale (cutter_dia_mm 3.7973, plan tool drill-25), 118 deg point (1.141), at the end of the pilot: its full diameter 1.0 mm (drill_past_mm) past K, tip Z -2.141 (pilot_tip_height_mm). Drawn short to a break line; the chuck is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 8, sm-knife-mount-08-bore T4, the #25 drill: the pilot through the spot</text>
+  <text class="title" x="20" y="22">{{setup.knife-bore-drill-31}}, sm-knife-mount-08-bore T4, the #25 drill: the pilot through the spot</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from U</text>
   <text class="title" x="480.0" y="50.0">Plan, F up</text>
   <rect class="fixture-vise" x="130.0" y="400.0" width="241.6" height="16.0"/>

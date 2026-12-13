@@ -90,7 +90,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} wide (W to E), {{cad.foot_end_length_min_in:.3dot}}–{{cad.foot_end_length_max_in:.3dot}} long (I to the foot end), {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} high (seat to the arch apex); the ear {{cad.outboard_face_thickness_min_in:.3dot}}–{{cad.outboard_face_thickness_max_in:.3dot}} thick (I to the outboard face)."],
-  ["Bore check", "The bore is tried with an offcut of the 1/4 in ground 12L14 bar the pivot shaft MHA-CH-05 is made from, its mate: about 2 in, sawn off the end of that bar with its burrs filed off (Ops 170, 300, 350)."],
+  ["Bore check", "The bore is tried with an offcut of the 1/4 in ground 12L14 bar the pivot shaft MHA-CH-05 is made from, its mate: about 2 in, sawn off the end of that bar with its burrs filed off (Ops {{op.drill-bore:d}}, {{op.inspect-bore:d}}, {{op.seal-check-fit:d}})."],
   ["Zeros", "Each blank gets its own zeros (no vise stop): in every mill setup, repeat the probe and Z touch-off ops for each blank clamped, before its run."],
 ]
 
@@ -380,6 +380,7 @@ name = "Cotton swabs"
 ref = "cotton-swabs"
 
 [[setups]]
+id = "saw-blanks"
 machine_kind = "other"
 title = "Saw the blanks"
 uses = ["files"]
@@ -391,6 +392,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-blanks"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -401,6 +403,7 @@ inspection = "Each blank {{process.blank_length_min_in:.2f}}–{{process.blank_l
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups]]
+id = "west-side-w"
 machine_kind = "other"
 title = "West side W"
 uses = ["probe"]
@@ -416,10 +419,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{process.blank_section_mm}}", z = "{{process.blank_section_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "probe-west"
 instruction = "`G54` X0 left end, Y0 fixed jaw, Z0 fixed-jaw parallel left of the blank: 3D probe."
 instruction_detailed = "3D probe. Zero tab Y, corner BL: on the fixed jaw beside the blank. Zero tab X, corner BL: on the blank's LEFT end. Raise Z clear, MDI `G0 X-.5000 Y-.0900` over fixed-jaw parallel; ball over the parallel: Z zero + setter reference."
 
 [[setups.operations]]
+id = "skim-west"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -433,15 +438,16 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "inboard-face-i"
 machine_kind = "other"
 title = "Inboard face I"
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Setup 2's two 1-1/2 in parallels and a third 1-1/2 in parallel (from the second set) against the MOVING jaw, the moving-side parallel of Setup 2 moved in against it. Turn the blank 90°: machined W against the FIXED jaw, the raw opposite face against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, a raw cold-finished face down on the two inner parallels, centred; the face up becomes the inboard face I. Tap it down onto both inner parallels while closing the vise."
+holding = "{{setup.west-side-w}}'s two 1-1/2 in parallels and a third 1-1/2 in parallel (from the second set) against the MOVING jaw, the moving-side parallel of {{setup.west-side-w}} moved in against it. Turn the blank 90°: machined W against the FIXED jaw, the raw opposite face against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, a raw cold-finished face down on the two inner parallels, centred; the face up becomes the inboard face I. Tap it down onto both inner parallels while closing the vise."
 zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face (W); +Y toward the fixed jaw", z = "the parallels' top" }
-datum = "Program ch-pivot-bracket-02-inboard. Y0 and Z0 stand from Setup 2 (the fixed jaw and its parallel do not move)."
+datum = "Program ch-pivot-bracket-02-inboard. Y0 and Z0 stand from {{setup.west-side-w}} (the fixed jaw and its parallel do not move)."
 diagram = { file = "diagrams/inboard.svg", alt = "From the right end: the blank lying on two 1-1/2 in parallels with machined W against the fixed jaw and the 1/8 in vise rod on a third 1-1/2 in parallel against the moving jaw; the 1/2 in end mill skims the top face, which becomes the inboard face I." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.west_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_section_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.inboard_level_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # Squared (rule T22): I is the datum for ear thickness (.320 ±.005), length (.70) and apex tap (.16), and seats flat in Setup 7; gripping machined W on the fixed jaw against raw E with the vise rod cuts I square to W so Setup 4 cuts E parallel to W (a flat jaw on 1018 −.002 over the .27 grip tilts up to .43°, tapering the .320 ear by .0048 in, 95% of its band).
@@ -449,9 +455,11 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.west_level_mm}}", 
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{process.west_level_mm}}", z = "{{process.blank_section_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Repeat Setup 2's X0 touch: 3D probe X0 on the left end. Y0 and Z0 stand."
+id = "probe-inboard"
+instruction = "Repeat {{setup.west-side-w}}'s X0 touch: 3D probe X0 on the left end. Y0 and Z0 stand."
 
 [[setups.operations]]
+id = "skim-inboard"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -465,15 +473,16 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "east-side-width"
 machine_kind = "other"
 title = "East side to the width"
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Setup 3's same three 1-1/2 in parallels and 1/8 in vise rod. Turn the blank 90°: machined W down on the two inner parallels, machined inboard face I against the FIXED jaw, the raw opposite face against the vise rod on the outer parallel, centred; the raw face up becomes the east side E. Tap it down onto both inner parallels while closing the vise."
+holding = "{{setup.inboard-face-i}}'s same three 1-1/2 in parallels and 1/8 in vise rod. Turn the blank 90°: machined W down on the two inner parallels, machined inboard face I against the FIXED jaw, the raw opposite face against the vise rod on the outer parallel, centred; the raw face up becomes the east side E. Tap it down onto both inner parallels while closing the vise."
 zero = { offset = "`G54`", x = "the blank's LEFT end", y = "the fixed jaw's face (I)", z = "the parallels' top (W)" }
-datum = "Program ch-pivot-bracket-03-width. Y0 and Z0 stand from Setup 2 (the fixed jaw and its parallel do not move)."
+datum = "Program ch-pivot-bracket-03-width. Y0 and Z0 stand from {{setup.west-side-w}} (the fixed jaw and its parallel do not move)."
 diagram = { file = "diagrams/width.svg", alt = "From the right end: the blank W down on two 1-1/2 in parallels, machined I against the fixed jaw and the 1/8 in vise rod on a third 1-1/2 in parallel against the moving jaw; the 1/2 in end mill, to scale, on its first level, facing the top down in levels to the width." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.inboard_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.west_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.east_side_width_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # Squared (rule T22): E must be parallel to W and square to I so Setups 5–8 grip W and E flat without tapering the .320 ±.005 ear or tilting the shaft bore and apex tap; the vise rod against the raw opposite face lets W seat on the parallels and I seat on the fixed jaw.
@@ -481,9 +490,11 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.inboard_level_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{process.inboard_level_mm}}", z = "{{process.west_level_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Repeat Setup 2's X0 touch (the blank was re-gripped): 3D probe X0 on the left end. Y0 and Z0 stand."
+id = "probe-east"
+instruction = "Repeat {{setup.west-side-w}}'s X0 touch (the blank was re-gripped): 3D probe X0 on the left end. Y0 and Z0 stand."
 
 [[setups.operations]]
+id = "face-width"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -497,6 +508,7 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "seat-hold-down-hole"
 machine_kind = "other"
 title = "Seat; hold-down hole from the seat"
 uses = ["blocks-123", "feelers", "probe"]
@@ -505,7 +517,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw (the 1-1/2 in parallels and vise rod away). The blank upright on them, a sawn end up (it becomes the seat), gripped on machined W (against the FIXED jaw) and machined E, machined I to the LEFT, centred on the jaws. Set the blank lightly on the parallels and plumb I against the 1-2-3 block below before tightening. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "the inboard face I (the blank's left side), +X toward its opposite", y = "the fixed jaw's face (W), +Y toward it", z = "the faced seat" }
-datum = "Program ch-pivot-bracket-04-seat. Y0 stands from Setup 2 (the fixed jaw). The hold-down hole at X {{cad.hold_down_station_mm:in.4dot}}, Y −{{cad.hold_down_lateral_mm:in.4dot}}."
+datum = "Program ch-pivot-bracket-04-seat. Y0 stands from {{setup.west-side-w}} (the fixed jaw). The hold-down hole at X {{cad.hold_down_station_mm:in.4dot}}, Y −{{cad.hold_down_lateral_mm:in.4dot}}."
 diagram = { file = "diagrams/seat.svg", alt = "From the right end: the blank upright on two 1 in parallels, a sawn end up, W at the fixed jaw (machined I plumbed before cutting); the 1/2 in end mill, to scale, on ch-pivot-bracket-04-seat's first pass, its edge over W and the fixed jaw, fed +X toward you. From above (4 px/mm): the same pass, Y +.0301, .280 past W; the #15 hole has its own picture." }
 envelope = { x_span_mm = ["{{process.inboard_level_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.hold_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_oal_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # Squared (rule T22): the seat is the datum for bore height (.99) and overall height (1.38); a blank standing on its sawn end leans along the jaws by the saw's error (~.5°, 0.071 mm bore-to-seat pitch across the .320 ear). The 1-2-3 block check below plumbs machined I to .0015 over the .68 above the jaws (.13°); across the jaws machined parallel W and E hold it flat.
@@ -513,16 +525,19 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}",
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.inboard_level_mm}}", y = "{{cad.east_side_width_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
+id = "check-seat-square"
 instruction = "Each blank, before probing: close vise snug, not tight. Stand the 1-2-3 block on both jaw tops on a 1 x 2 in face (3 in tall, 2 in across jaws), slid against the blank's LEFT face (I) above the jaws; try the .0015 leaf. Close vise fully, try the leaf again, then lift the block off."
 diagram = { file = "diagrams/square-check.svg", alt = "From the operator's side: the blank upright in the vise with machined I on the left, the 1-2-3 block standing on the jaw tops against I, the .0015 feeler leaf tried between them at the jaw tops and at the blank's top." }
 inspection = "Snug and tight: .0015 leaf does not enter between block and I (LEFT face) at jaw tops or blank top.\nStop: Enters: loosen to snug, tap blank's top to close gap, tighten and re-check."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0381 }]
 
 [[setups.operations]]
+id = "probe-seat"
 instruction = "`G54` X0 inboard face I, Z0 faced seat (sawn top's high point less {{process.seat_skim_mm:in.3dot}} skim): 3D probe. Y0 stands."
 instruction_detailed = "3D probe. Zero tab X, corner BL: on I (LEFT side, ball .10 below sawn top). Raise Z clear; ball over the sawn top's highest point: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.seat_skim_mm:in.4dot}}>` (the skim) and Setter reference with current tool."
 
 [[setups.operations]]
+id = "face-seat"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -536,6 +551,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-hold-down"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -549,11 +565,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-hold-down"
 speed_kind = "spindle"
 tool = "drill-15"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.hold_down_dia_band_mm}}", depth_mm = "{{cad.foot_top_height_mm}}" }
-instruction = "Same file, `M6 T3`: #15 drill down from the seat, one plunge, its full diameter {{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.2dot}} below the seat) into the waste the step removes in Setup 7, which opens the hole; set 1300."
+instruction = "Same file, `M6 T3`: #15 drill down from the seat, one plunge, its full diameter {{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.2dot}} below the seat) into the waste the step removes in {{setup.foot-end-l-step}}, which opens the hole; set 1300."
 diagram = { file = "diagrams/seat-drill.svg", alt = "Section at the hold-down hole: the #15 drill, to scale, down from the seat, its full diameter past the foot top into the waste the step removes." }
 rpm = 1300
 feed = "{{process.hold_drill_feed_per_min_mm:in.1f}} in/min"
@@ -565,21 +582,23 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "arch-bore"
 machine_kind = "other"
 title = "Arch and bore"
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 1-1/2 in parallels against each jaw (1/8 in thick: the bore falls between them). The part lying along the jaws, machined I UP, the raw opposite face down on both parallels; gripped on machined W (against the FIXED jaw) and machined E; the seat to the RIGHT; centred on the jaws. The jaws grip only the lower {{process.lying_grip_mm:in.3dot}}, the waste under the ear that Setup 7 cuts away: the arch and the bore are cut above the jaw tops."
+holding = "The 1-1/2 in parallels against each jaw (1/8 in thick: the bore falls between them). The part lying along the jaws, machined I UP, the raw opposite face down on both parallels; gripped on machined W (against the FIXED jaw) and machined E; the seat to the RIGHT; centred on the jaws. The jaws grip only the lower {{process.lying_grip_mm:in.3dot}}, the waste under the ear that {{setup.foot-end-l-step}} cuts away: the arch and the bore are cut above the jaw tops."
 zero = { offset = "`G54`", x = "the seat (the part's RIGHT end), the part to −X", y = "the fixed jaw's face (W), +Y toward it", z = "the parallels' top" }
-datum = "Program ch-pivot-bracket-05-arch-bore. Y0 stands from Setup 2 (the fixed jaw). The arch's centre at X −{{cad.arch_y_mm:in.4dot}}, the bore at X −{{cad.bore_height_mm:in.4dot}}, both at Y −{{cad.bore_lateral_mm:in.4dot}}."
+datum = "Program ch-pivot-bracket-05-arch-bore. Y0 stands from {{setup.west-side-w}} (the fixed jaw). The arch's centre at X −{{cad.arch_y_mm:in.4dot}}, the bore at X −{{cad.bore_height_mm:in.4dot}}, both at Y −{{cad.bore_lateral_mm:in.4dot}}."
 diagram = { file = "diagrams/arch.svg", alt = "From above: the part lying I up, the seat to the right; the 1/2 in end mill, to scale, at the left point of its first arch level, climbing round the R.32 arch. From the front: the end mill on that level, above the jaw tops, which grip only waste." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 2.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.inboard_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bore_open_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.inboard_level_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{cad.east_side_width_mm}}", z = "{{process.inboard_level_mm}}" }, vise_left = "end" }
 
 [[setups.operations]]
+id = "probe-arch"
 instruction = "`G54` X0 seat (RIGHT end), Z0 fixed-jaw parallel right of part: 3D probe. Y0 stands."
 instruction_detailed = "3D probe. Zero tab X, corner BR: on the seat (RIGHT end), from the right. Raise Z clear, MDI `G0 X.5000 Y-.0900` over fixed-jaw parallel; ball over the parallel: Z zero + setter reference."
 
@@ -590,6 +609,7 @@ instruction_detailed = "3D probe. Zero tab X, corner BR: on the seat (RIGHT end)
 # issues to try deep axial cuts but with shallow radial depth" (#3427). No
 # re-cut: its speed prints without ✓ (standing page: Chatter).
 [[setups.operations]]
+id = "profile-arch"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -602,6 +622,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-bore"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -615,6 +636,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-bore-pilot"
 speed_kind = "spindle"
 tool = "drill-d"
 drilling = "twist_drill"
@@ -631,6 +653,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-bore"
 speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
@@ -649,6 +672,7 @@ inspection = "Still clamped, the first part before the second is drilled: the 1/
 gauge_checks = "other"
 
 [[setups]]
+id = "foot-end-l-step"
 machine_kind = "other"
 title = "Foot end and the L step"
 uses = ["stone", "probe"]
@@ -657,13 +681,14 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The part turned over: machined I DOWN on both parallels, gripped on machined W (against the FIXED jaw) and machined E, the seat to the LEFT, centred. The jaws grip the lower {{process.lying_grip_mm:in.3dot}} of the ear; the step's floor stands above the jaw tops."
 zero = { offset = "`G54`", x = "the seat (the part's LEFT end), +X toward the arch", y = "the fixed jaw's face (W), +Y toward it", z = "the parallels' top (I)" }
-datum = "Program ch-pivot-bracket-06-step. Y0 stands from Setup 2 (the fixed jaw); Z0 stands from Setup 6 (the same parallels). The foot top at X {{cad.foot_top_height_mm:in.4dot}}, the outboard face at Z {{cad.outboard_face_thickness_mm:in.4dot}}."
+datum = "Program ch-pivot-bracket-06-step. Y0 stands from {{setup.west-side-w}} (the fixed jaw); Z0 stands from {{setup.arch-bore}} (the same parallels). The foot top at X {{cad.foot_top_height_mm:in.4dot}}, the outboard face at Z {{cad.outboard_face_thickness_mm:in.4dot}}."
 diagram = { file = "diagrams/step.svg", alt = "From the front: the part lying I down on the parallels, the seat to the left; the 1/2 in end mill, to scale, on the foot end's level, fed along the part; the step it then cuts level by level down to the ear's outboard face, hatched." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.inboard_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.outboard_face_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.inboard_level_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{cad.east_side_width_mm}}", z = "{{process.inboard_level_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "probe-foot"
 instruction = "`G54` X0 seat (LEFT end): 3D probe. Y0 and Z0 stand."
 instruction_detailed = "3D probe. Zero tab X, corner BL: on the seat (LEFT end). Probe out."
 
@@ -676,6 +701,7 @@ instruction_detailed = "3D probe. Zero tab X, corner BL: on the seat (LEFT end).
 # radial depth but shallow axial" (#3428). No re-cut: its speed prints without ✓
 # (standing page: Chatter).
 [[setups.operations]]
+id = "mill-step"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -687,7 +713,7 @@ milling_cuts = [
   { name = "step", kind = "end", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.step_level_mm}}", radial_woc_mm = "{{process.step_stepover_max_mm}}", traverse_mm = ["{{cad.foot_top_height_mm}}", "{{process.blank_length_max_mm}}"] },
   { name = "step wall", kind = "side", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 9.652, radial_woc_mm = "{{process.wall_finish_woc_mm}}", traverse_mm = [0, "{{cad.east_side_width_mm}}"] },
 ]
-inspection = "Ear {{cad.outboard_face_thickness_min_in:.4dot}}–{{cad.outboard_face_thickness_max_in:.4dot}} (miked arch and foot), length {{cad.foot_end_length_min_in:.3dot}}–{{cad.foot_end_length_max_in:.3dot}}, foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} (calipers). Any under: scrap. Any over: Op 200."
+inspection = "Ear {{cad.outboard_face_thickness_min_in:.4dot}}–{{cad.outboard_face_thickness_max_in:.4dot}} (miked arch and foot), length {{cad.foot_end_length_min_in:.3dot}}–{{cad.foot_end_length_max_in:.3dot}}, foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} (calipers). Any under: scrap. Any over: {{op.rework-step}}."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.outboard_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_end_length_band_mm}}" },
@@ -695,8 +721,9 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Only if Op 190 read over (excess = reading − nominal): X shift e = foot excess if foot over, else 0. Z drop d = ear excess if ear over; else if length over, min(length excess, max(0, ear − {{cad.outboard_face_thickness_min_in:.4dot}} − .001)); else 0 (set d = 0 if length − d < {{cad.foot_end_length_min_in:.3dot}}). If e > 0 or d > 0: T1 in, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; reclamp, re-probe X0, `G10 L20 P1 X<the DRO X + e>`, rerun ch-pivot-bracket-06-step, remeasure; then `G10 L20 P1 Z<the DRO Z − d>`, then Setter reference with current tool: Z0 goes back for the next part."
-inspection = "All three in band: Setup 8. Still over (d = 0 or capped): rub outboard face or foot end flat on stone's 320 face until in band (foot end square to I). Under: scrap."
+id = "rework-step"
+instruction = "Only if {{op.mill-step}} read over (excess = reading − nominal): X shift e = foot excess if foot over, else 0. Z drop d = ear excess if ear over; else if length over, min(length excess, max(0, ear − {{cad.outboard_face_thickness_min_in:.4dot}} − .001)); else 0 (set d = 0 if length − d < {{cad.foot_end_length_min_in:.3dot}}). If e > 0 or d > 0: T1 in, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; reclamp, re-probe X0, `G10 L20 P1 X<the DRO X + e>`, rerun ch-pivot-bracket-06-step, remeasure; then `G10 L20 P1 Z<the DRO Z − d>`, then Setter reference with current tool: Z0 goes back for the next part."
+inspection = "All three in band: {{setup.apex-hole-drill-tap}}. Still over (d = 0 or capped): rub outboard face or foot end flat on stone's 320 face until in band (foot end square to I). Under: scrap."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.outboard_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_end_length_band_mm}}" },
@@ -704,6 +731,7 @@ gauge_checks = [
 ]
 
 [[setups]]
+id = "apex-hole-drill-tap"
 machine_kind = "other"
 title = "Apex hole: drill and tap 4-40 into the bore"
 uses = ["probe"]
@@ -712,21 +740,24 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in parallels back against the jaws. The part upright, the SEAT down on both parallels, the arch up, gripped on W (against the FIXED jaw) and E, I to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The jaws grip the lower {{process.upright_grip_mm:in.2dot}}; the arch stands above them."
 zero = { offset = "`G54`", x = "the inboard face I (the RIGHT side), the part to −X", y = "the fixed jaw's face (W), +Y toward it", z = "the parallels' top (the seat)" }
-datum = "Programs ch-pivot-bracket-07-apex and ch-pivot-bracket-08-apex-tap. Y0 stands from Setup 2 (the fixed jaw). The apex hole at X −{{cad.apex_tap_station_mm:in.4dot}}, Y −{{cad.bore_lateral_mm:in.4dot}}, the apex at Z {{cad.arch_overall_height_mm:in.4dot}}."
+datum = "Programs ch-pivot-bracket-07-apex and ch-pivot-bracket-08-apex-tap. Y0 stands from {{setup.west-side-w}} (the fixed jaw). The apex hole at X −{{cad.apex_tap_station_mm:in.4dot}}, Y −{{cad.bore_lateral_mm:in.4dot}}, the apex at Z {{cad.arch_overall_height_mm:in.4dot}}."
 diagram = { file = "diagrams/apex.svg", alt = "From the front: the bracket upright on two parallels, seat down, the arch up, I to the right; the #43 drill, to scale, down from the apex into the bore." }
 envelope = { x_span_mm = ["{{cad.foot_end_length_mm}}", "{{process.centre_drill_oal_mm}}"], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.centre_drill_oal_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.arch_overall_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.apex_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{cad.foot_end_length_mm}}", part_height_mm = "{{cad.arch_overall_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_seat_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.arch_overall_height_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{cad.outboard_face_thickness_mm}}", y = "{{cad.east_side_width_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
+id = "probe-z-apex"
 instruction = "Before each part goes in, `G54` Z0: the parallels' top (the seat), touched with the 3D probe on the fixed-jaw parallel, the jaws open."
 instruction_detailed = "Before each part goes in, the jaws open: 3D probe, ball over the fixed-jaw parallel, clear of the jaw: Z zero + setter reference. Raise Z."
 
 [[setups.operations]]
+id = "probe-xy-apex"
 instruction = "The part clamped as Holding says: `G54` X0 the inboard face I (the RIGHT side): 3D probe, its ball on the ear above the jaws. Y0 stands."
 instruction_detailed = "The part clamped as Holding says. 3D probe. Zero tab X, corner BR: its ball .10 below the arch's sides (above the jaws), on I, from the right."
 
 [[setups.operations]]
+id = "spot-apex"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -740,6 +771,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-apex"
 speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
@@ -755,6 +787,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "load-tap-guide"
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
@@ -763,10 +796,12 @@ instruction = "Run ch-pivot-bracket-08-apex-tap: `M6 T7`, the tap guide in the 1
 diagram = { file = "diagrams/apex-tap.svg", alt = "From the front: the bracket upright in the vise, arch up; the 4-40 tap, to scale across, in the T-handle wrench in the apex hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the apex, into the bore." }
 
 [[setups.operations]]
+id = "note-tap-depth"
 instruction = "Tap depth reference: the DRO's work Z, in inches, with the tap's point standing on the apex crown beside the hole and the tap guide's point pushed fully home in the wrench."
 instruction_detailed = "MDI `G0 X-.0591` (over the crown between the hole and I). Stand the 4-40 plug tap, in its wrench, on its point on the crown; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI `G0 X-.1600` (over the hole)."
 
 [[setups.operations]]
+id = "tap-apex"
 speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
@@ -777,6 +812,7 @@ feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
 [[setups]]
+id = "deburr-inspect"
 machine_kind = "other"
 title = "Deburr and inspect"
 uses = ["deburr", "files", "air-chamfer-steel"]
@@ -788,6 +824,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "deburr-bore"
 speed_kind = "other"
 tool = "drill-f"
 drilling = "none"
@@ -797,6 +834,7 @@ feed = "by hand, T-handle tap wrench"
 fluid = "drill"
 
 [[setups.operations]]
+id = "break-edges"
 speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
@@ -806,6 +844,7 @@ inspection = "No burr stands proud."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "inspect-bore"
 instruction = "Inspect each bracket. Bore: the 1/4 in ground bar offcut, then the F drill's shank in it, its Ø read with the calipers."
 inspection = "The offcut slides through by hand (tight: turn the F drill through it again as above, blow it out and try again). Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the bracket on its seat on the surface plate, the height gauge over the shank less half its Ø. Bore from W {{cad.bore_lateral_min_in:.3dot}}–{{cad.bore_lateral_max_in:.3dot}}: calipers from W over the shank, less half its Ø. Still tight, or a reading out: the bracket is scrap."
 gauge_checks = [
@@ -814,6 +853,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "inspect-hold-down"
 instruction = "Hold-down hole: the #15 drill's shank in it, its Ø read with the calipers."
 inspection = "The shank slips through. From I {{cad.hold_down_station_min_in:.3dot}}–{{cad.hold_down_station_max_in:.3dot}} and from W {{cad.hold_down_lateral_min_in:.3dot}}–{{cad.hold_down_lateral_max_in:.3dot}}: calipers over the shank less half its Ø. Tight: turn the #15 drill through by hand and try again. Still tight, or either out: the bracket is scrap."
 gauge_checks = [
@@ -822,14 +862,16 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "check-height-apex"
 instruction = "Height and apex hole: bracket on seat on surface plate; run a 4-40 screw into apex hole by hand until its end shows in bore. If blackening waits, wipe lightly with {{fluid.rust}} and bag."
-inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} (height gauge); arch blends cleanly. Screw runs in (tight: hand-tap 4-40 to Setup 8 depth, blow out, retry); centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I (calipers over screw less half Ø). Still tight or out: scrap."
+inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} (height gauge); arch blends cleanly. Screw runs in (tight: hand-tap 4-40 to {{setup.apex-hole-drill-tap}} depth, blow out, retry); centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I (calipers over screw less half Ø). Still tight or out: scrap."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.arch_overall_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.apex_tap_station_band_mm}}" },
 ]
 
 [[setups]]
+id = "blacken-oxpho-blue"
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
@@ -841,12 +883,15 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "prep-blacken"
 instruction = "Finish {{cad.finish}} with Brownells Oxpho-Blue (run a trial on a 1018 offcut first). Wipe bracket clean with alcohol (hold by edges from here), brighten outside faces lightly with 220 sanding roll (not in bore or holes), and wipe with alcohol again."
 
 [[setups.operations]]
+id = "blacken"
 instruction = "Swab every surface including bore and hold-down/apex holes with Oxpho-Blue (stubborn spots: #0 steel wool, re-swab), let work 60 s without drying, wipe nearly dry, let dry completely, burnish with #0 steel wool and blow holes out. Repeat thin coats and burnishing to an even blue-black."
 
 [[setups.operations]]
+id = "seal-check-fit"
 instruction = "Seal with {{fluid.finish}}, leave a few minutes, wipe off excess; try 1/4 in ground bar offcut through bore and 4-40 screw in apex hole by hand."
 inspection = "Even blue-black all over, nothing wiping off; offcut slides through, screw runs in. Tight: blow out strands; still tight, hand-turn F drill or 4-40 tap (never larger), re-blacken bare metal, seal and retry; still tight: scrap."
 gauge_checks = "other"

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 110 px/in. Top: from above (+X right, +Y up), the arbor between the PM 6 in vise's jaws (their full 6.25 in length, schematic depth), its Ø.61 grip centred along them (2.28 in from their left side), X0 the thread end, Y0 the axis; the 1/4 end mill on the first of its three passes over the flat (X-1.690 to -1.290), the pass direction and the .16 stepover arrowed. Bottom: from the front (looking +Y), the arbor on the 1 in parallel on edge (6 in long, centred under the grip and along the jaws, its ends 1/8 in inside them), the 1/4 end mill at Z+.067 over the grip, its end a shallow arc 8 % deep (about 12 % with its outline), drawn short to a break line (1.00 out of the collet), Z0 the seat's top; the fixed jaw's top behind, .2765 over Z0. -->
   <rect class="paper" x="0" y="0" width="760" height="560"/>
-  <text class="title" x="20" y="22">Setup 4, dt-cone-gear-tl-keyed-arbor-01-flat T1: the 1/4 end mill at the witness flat's plane (to scale, 110 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.cnc-mill-witness-flat}}, dt-cone-gear-tl-keyed-arbor-01-flat T1: the 1/4 end mill at the witness flat's plane (to scale, 110 px/in)</text>
   <rect class="clamp" x="21.51" y="78.45" width="687.28" height="33"/>
   <rect class="clamp" x="21.51" y="178.55" width="687.28" height="33"/>
   <text class="label-on-clamp" x="27.51" y="93.45">fixed jaw (+Y)</text>

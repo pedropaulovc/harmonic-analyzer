@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in). Plans of the table, +Y (back from the front edge) up, the front edge at page y 367.5: the table 209.55 deep with T-slots at 41.275, 104.775 and 168.275; the slab 203.2 square; left the first clamping (middle 68.453 behind front edge, studs at Y 104.775, datum hole 32.131, joint 30.35, spindle front-most 25.27, bracket 203.07, far face 170.05); right turned (middle 77.597 behind front edge, studs 41.275, datum hole 113.919, joint 115.70, spindle front-most 14.61, bracket 192.41, far face 179.20); the reach band 13.92-187.92. -->
   <rect class="paper" x="0" y="0" width="900" height="520"/>
-  <text class="title" x="20.0" y="18.0">Setups 3 to 6: the slab on the table, the first clamping of each side (left) and turned end for end (right), to scale, 38 px/in</text>
+  <text class="title" x="20.0" y="18.0">Setups {{setup.side-a-top-half:d}} to {{setup.side-b-turned-end:d}}: the slab on the table, the first clamping of each side (left) and turned end for end (right), to scale, 38 px/in</text>
   <rect class="fixture-table" x="5.0" y="53.2" width="420.0" height="314.3"/>
   <line class="centre-line" x1="5.0" y1="305.6" x2="425.0" y2="305.6"/>
   <line class="centre-line" x1="5.0" y1="210.3" x2="425.0" y2="210.3"/>

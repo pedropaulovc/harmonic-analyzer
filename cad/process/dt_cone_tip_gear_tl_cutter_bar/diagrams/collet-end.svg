@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in: the 3/8 blank (process.bar_dia_in) .75 out of the 3-jaw's jaw fronts (process.end_stickout_mm), the rest of it in the jaws to a break line. The chuck body and jaws are schematic (their sizes are not on record). The AR holder and its TCMT insert are schematic; the insert's point on the end face, feeding in toward the axis. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 2: face the collet end square (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.collet-end-face}}: face the collet end square (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="180" y="40" width="70" height="260"/>
   <rect class="clamp" x="250" y="92.5" width="50" height="40"/>
   <rect class="clamp" x="250" y="207.5" width="50" height="40"/>

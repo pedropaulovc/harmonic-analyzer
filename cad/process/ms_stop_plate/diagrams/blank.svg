@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Setup 1, Op 20, at 120 px/in. Left, from the side: the 1-2-3 block on its 1 x 3 face (2 in tall, 240 px; 1 in thick, 120 px) on the surface plate, the .040 brass sheet (4.8 px) stood on one straight edge against the block's face, its upper part broken off; the height gauge's scriber at the blank's .62 height (process.blank_y_in, 74.4 px) on the sheet; the gauge's base and column schematic (not on record). Right, the same moment seen face-on: the sheet against the block (hidden behind it, dashed), the blank's .90 x .62 corner (process.blank_x_in, blank_y_in) off the two straight edges, the line being scribed along the sheet, the scriber drawn along -X. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 20: the blank's line scribed with the height gauge, the sheet on edge against a 1-2-3 block</text>
+  <text class="title" x="20" y="22">{{setup.blank-sheet}}, {{op.scribe-blank}}: the blank's line scribed with the height gauge, the sheet on edge against a 1-2-3 block</text>
   <rect class="fixture-table" x="20" y="330" width="330" height="22"/>
   <rect class="fixture-support" x="60" y="90" width="120" height="240"/>
   <path class="part-rest" d="M180 330L184.8 330L184.8 150L183 146L184.8 142L180 142Z"/>

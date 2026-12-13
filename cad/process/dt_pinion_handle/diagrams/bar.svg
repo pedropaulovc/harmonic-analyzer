@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø.250 piece (cad.stock_dia_mm), 2.60 sawn (process.saw_length_in), the collet's nose 0.26 behind Z0 (cad.outer_regrip_jaw_z_datum_mm), the sawn end .28 out (cad.outer_stickout_datum_mm). The AR holder and insert are schematic (no size on record), its point on the face it cuts. The ER-32 collet holder's body, nut and 7 mm collet are schematic and drawn short (the nut is Ø50 mm), the collet's nose where the jaw fronts stood. The whole piece is drawn, 2.58 after the facing (516 px), its far end in the holder's bore behind the collet. Hatched: the .02 faced off (process.face_allowance_in). -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 2, Op 20: the AR tool faces the sawn end square, .02 off (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-face-first-end}}, {{op.face-end-a}}: the AR tool faces the sawn end square, .02 off (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="492" y="107" width="56" height="146"/>
   <rect class="part-kept" x="124" y="155" width="516" height="50"/>
   <rect class="part-removed" x="640" y="155" width="4" height="50"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
   <!-- Hand picture, a section through the axis from above, to scale at 200 px/in: the turned piece in the 3-jaw as Op 60's picture, the #31 hole dashed; the .1260 reamer (shop reamer-1260) from the tailstock with its short lead, fed 1.05 deep from the nose (process.ream_depth_in), past the part-off's place (dashed). The reamer runs on to a break line; its length is not on record. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 1, Op 70: the .1260 reamer from the tailstock, 1.05 deep (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-face-nose-turn}}, {{op.ream-bore}}: the .1260 reamer from the tailstock, 1.05 deep (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="10" y="60" width="100" height="300"/>
   <rect class="clamp" x="110" y="70" width="80" height="90"/>
   <rect class="clamp" x="110" y="260" width="80" height="90"/>

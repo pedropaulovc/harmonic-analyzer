@@ -105,7 +105,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["The part", "One lever milled whole from the flat: hub axis through the bar's thickness, face B the bar's own top (kept as bought), the rod along the piece. Setup 2 cuts face B's side and the bore, Setup 3 the crown's side; the lever then hangs on four tabs, sawn off at the bench."],
+  ["The part", "One lever milled whole from the flat: hub axis through the bar's thickness, face B the bar's own top (kept as bought), the rod along the piece. {{setup.face-b-up-upper}} cuts face B's side and the bore, {{setup.face-b-down-lower}} the crown's side; the lever then hangs on four tabs, sawn off at the bench."],
 ]
 
 [cad]
@@ -426,6 +426,7 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "saw-piece"
 machine_kind = "other"
 title = "Saw the piece"
 uses = ["files"]
@@ -437,11 +438,13 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the bar's thickness at both edges near the end (write down their mean for Setup 3's Z0) and caliper its width."
+id = "mike-bar"
+instruction = "Mike the bar's thickness at both edges near the end (write down their mean for {{setup.face-b-down-lower}}'s Z0) and caliper its width."
 inspection = "Thickness {{process.bar_thickness_min_mm:in.3dot}}–{{process.bar_thickness_max_mm:in.3dot}}, width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}. Outside either: take the piece from a stretch of bar inside both."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.bar_thickness_min_mm}}", "{{process.bar_thickness_max_mm}}"] }, { gauge = "calipers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] }]
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -452,6 +455,7 @@ inspection = "Length {{process.piece_min_mm:in.2dot}}–{{process.piece_max_mm:i
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.piece_min_mm}}", "{{process.piece_max_mm}}"] }]
 
 [[setups]]
+id = "face-b-up-upper"
 machine_kind = "other"
 title = "Face B up: the upper half and the bore"
 uses = ["probe"]
@@ -467,10 +471,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_width_max_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.piece_max_mm}}"], clamp_mm = [0, "{{process.piece_max_mm}}"], section_mm = { y = "{{process.bar_width_max_mm}}", z = "{{process.bar_thickness_max_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "probe-face-b"
 instruction = "`G54` X0 Y0 the hub's axis, Z0 face B: 3D probe."
 instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .13 above parallel, on the fixed jaw beside the piece; then `G10 L20 P1 Y<the DRO Y + {{process.half_width_mm:in.4dot}}>` (the jaw at +{{process.half_width_mm:in.4dot}}, Y0 on the hub's axis). Zero tab X, corner BL: on the piece's LEFT end; then `G10 L20 P1 X<the DRO X − {{process.hub_from_end_mm:in.4dot}}>` (left end at −{{process.hub_from_end_mm:in.4dot}}, X0 on the hub's axis). Raise Z clear; MDI `G0 X1.5750 Y.8250` (over frame), ball over face B: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
+id = "rough-top-window"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
@@ -486,6 +492,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "finish-top-rod"
 speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
@@ -499,10 +506,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "After dt-pinion-lever-02-top-rod: the rod's top below face B, for the station check in Setup 4, 3D probe."
+id = "probe-rod-top"
+instruction = "After dt-pinion-lever-02-top-rod: the rod's top below face B, for the station check in {{setup.saw-out-deburr-inspect}}, 3D probe."
 instruction_detailed = "Console `M6 T99`. MDI `G0 X1.5750 Y0` (over the rod's axis, halfway along it): the rod's top's place on Z there (Reading a size, a face's place; Z0 kept): the rod's top below face B, about −.080. Write it down. Raise Z clear; probe out."
 
 [[setups.operations]]
+id = "mill-top-root"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -516,6 +525,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-holes"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -529,6 +539,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-bore-ref-hole"
 speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
@@ -545,6 +556,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mill-bore"
 speed_kind = "spindle"
 tool = "em-hss"
 drilling = "none"
@@ -559,18 +571,21 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-bore-depth"
 instruction = "Still clamped, the file ended: blow the bore clean; calipers' depth rod from face B across the hub's face down to the bore's floor."
 inspection = "Depth {{cad.bore_depth_min_in:.3dot}}–{{cad.bore_depth_max_in:.3dot}}. Under: `G10 L20 P1 Z<the DRO Z + ({{cad.bore_depth_in:.3dot}} − the reading)>`, then Setter reference with current tool, and rerun dt-pinion-lever-04-top-holes from its start, then re-check. Over: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bore_depth_band_mm}}" }]
 
 [[setups.operations]]
+id = "deburr-ref-hole"
 speed_kind = "other"
 tool = "deburring-set"
 drilling = "none"
 sizing = "other"
-instruction = "Unclamp; scrape the reference hole's exit flush (Setup 3 probes the hole from the exit's face). Blow the chips out of the window."
+instruction = "Unclamp; scrape the reference hole's exit flush ({{setup.face-b-down-lower}} probes the hole from the exit's face). Blow the chips out of the window."
 
 [[setups]]
+id = "face-b-down-lower"
 machine_kind = "other"
 title = "Face B down: the lower half and the crown"
 uses = ["probe"]
@@ -578,25 +593,27 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The piece turned end for end, face B down on them: the rod's tip now to the LEFT, edge F still against the FIXED jaw, centred along the jaws. Tap it down onto both parallels (on the frame, never on the lever) while closing the vise."
-zero = { offset = "`G54`", x = "the hub's axis, set {{process.ref_hole_y_mm:in.3dot}} in to the right of the reference hole Setup 2 drilled", y = "the hub's axis, {{process.half_width_mm:in.4dot}} in from the fixed jaw's face", z = "the parallels' top (face B), set from the miked thickness" }
-datum = "Programs dt-pinion-lever-05-crown-rough, dt-pinion-lever-06-crown-dome-rod and dt-pinion-lever-07-crown-root. Y0 stands from Setup 2 (the fixed jaw). The rod lies along −X from the hub."
-diagram = { file = "diagrams/crown.svg", alt = "T1, to scale: dt-pinion-lever-05-crown-rough's first slot. Plan from above: the piece turned end for end, face B down, the rod's tip to the left, edge F at the fixed jaw, the reference hole toward the moving jaw with X0 1.500 right of it; Setup 2's window and the lever dashed below; the 1/4 in end mill on the slot at Y.4050 along the window's fixed-jaw side, its end at Z.4666, travelling −X. Below, a section across the rod at the cutter, X-1.1811: the piece face B down on the same parallels, Setup 2's window open below the rod." }
+zero = { offset = "`G54`", x = "the hub's axis, set {{process.ref_hole_y_mm:in.3dot}} in to the right of the reference hole {{setup.face-b-up-upper}} drilled", y = "the hub's axis, {{process.half_width_mm:in.4dot}} in from the fixed jaw's face", z = "the parallels' top (face B), set from the miked thickness" }
+datum = "Programs dt-pinion-lever-05-crown-rough, dt-pinion-lever-06-crown-dome-rod and dt-pinion-lever-07-crown-root. Y0 stands from {{setup.face-b-up-upper}} (the fixed jaw). The rod lies along −X from the hub."
+diagram = { file = "diagrams/crown.svg", alt = "T1, to scale: dt-pinion-lever-05-crown-rough's first slot. Plan from above: the piece turned end for end, face B down, the rod's tip to the left, edge F at the fixed jaw, the reference hole toward the moving jaw with X0 1.500 right of it; {{setup.face-b-up-upper}}'s window and the lever dashed below; the 1/4 in end mill on the slot at Y.4050 along the window's fixed-jaw side, its end at Z.4666, travelling −X. Below, a section across the rod at the cutter, X-1.1811: the piece face B down on the same parallels, {{setup.face-b-up-upper}}'s window open below the rod." }
 envelope = { x_span_mm = ["{{process.piece_max_mm}}", "{{process.cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_width_max_mm}}", "{{process.cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.ball_low_z_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.root_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_width_max_mm}}", along_jaws_mm = "{{process.piece_max_mm}}", part_height_mm = "{{process.bar_thickness_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.piece_max_mm}}"], clamp_mm = [0, "{{process.piece_max_mm}}"], section_mm = { y = "{{process.bar_width_max_mm}}", z = "{{process.bar_thickness_max_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` X0 ref hole (verify Y middle −.800 ± .004), Z0 face B from Op 10 thickness: 3D probe. Y0 stands."
-instruction_detailed = "3D probe. Ball in ref hole (.05 deep): X middle at X−{{process.ref_hole_y_mm:in.4dot}} (Reading a size, left wall first), then Y middle (front wall first; Y0 kept). Raise Z clear; MDI `G0 X-1.5750 Y.7850` (over frame), ball over face up: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + the Op 10 thickness>` (face up at the thickness over the parallels), then Setter reference with current tool. Probe out."
+id = "probe-ref-hole"
+instruction = "`G54` X0 ref hole (verify Y middle −.800 ± .004), Z0 face B from {{op.mike-bar}} thickness: 3D probe. Y0 stands."
+instruction_detailed = "3D probe. Ball in ref hole (.05 deep): X middle at X−{{process.ref_hole_y_mm:in.4dot}} (Reading a size, left wall first), then Y middle (front wall first; Y0 kept). Raise Z clear; MDI `G0 X-1.5750 Y.7850` (over frame), ball over face up: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + the {{op.mike-bar}} thickness>` (face up at the thickness over the parallels), then Setter reference with current tool. Probe out."
 inspection = "Ref hole Y middle −.800 ± .004. Outside: re-seat edge F on fixed jaw and parallels, then X0 and Z0 again."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [20.2184, 20.4216] }]
 
 [[setups.operations]]
+id = "rough-crown-window"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-lever-05-crown-rough (`M6 T1`; set 2800): the window from this face in passes along the rod, levels at most {{process.rough_step_max_mm:in.3dot}}, to {{process.crown_raster_z_mm:in.3dot}} above the parallels (into Setup 2's window), then contours round the lever to {{process.crown_floor_z_mm:in.3dot}}, {{process.stock_mm:in.3dot}} left on it, each level above the tabs first slotting along each side tab's strip from the window's wall; then the hub's wall up to the crown and the rod's tip face. The lever then hangs on its four tabs."
+instruction = "Run dt-pinion-lever-05-crown-rough (`M6 T1`; set 2800): the window from this face in passes along the rod, levels at most {{process.rough_step_max_mm:in.3dot}}, to {{process.crown_raster_z_mm:in.3dot}} above the parallels (into {{setup.face-b-up-upper}}'s window), then contours round the lever to {{process.crown_floor_z_mm:in.3dot}}, {{process.stock_mm:in.3dot}} left on it, each level above the tabs first slotting along each side tab's strip from the window's wall; then the hub's wall up to the crown and the rod's tip face. The lever then hangs on its four tabs."
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 inspection = "The window open through, the lever standing on its four tabs, the hub's wall cut clean round below the crown, by eye."
 gauge_checks = "other"
@@ -607,6 +624,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "finish-crown-rod"
 speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
@@ -622,11 +640,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mill-crown-root"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-lever-07-crown-root (`M6 T3`, 1/8 in carbide end mill, .75 out of the 1/8 in collet; set 2800): the root's lower half, the crest and the tip face beside the tip tab, as in Setup 2. Unclamp and blow the chips out; hold the frame, not the lever (it hangs on its tabs)."
+instruction = "Run dt-pinion-lever-07-crown-root (`M6 T3`, 1/8 in carbide end mill, .75 out of the 1/8 in collet; set 2800): the root's lower half, the crest and the tip face beside the tip tab, as in {{setup.face-b-up-upper}}. Unclamp and blow the chips out; hold the frame, not the lever (it hangs on its tabs)."
 diagram = { file = "diagrams/crown-root.svg", alt = "T3, to scale: dt-pinion-lever-07-crown-root, plan from above at the rod's root, the rod to the left, the window open through; the 1/8 in end mill on the deepest of 28 levels, Z.1900, in the corner between the rod's moving-jaw side and the hub's wall below the crown (X-.2598 Y-.1825), coming +X along the rod, then round the wall." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
@@ -635,6 +654,7 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "saw-out-deburr-inspect"
 machine_kind = "other"
 title = "Saw out, deburr, inspect, oil"
 uses = ["soft-jaws"]
@@ -646,6 +666,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-side-tabs"
 speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
@@ -654,6 +675,7 @@ instruction = "First the side tabs: the piece on edge F in the soft jaws, grippe
 feed = "hacksaw strokes, light at the break-through"
 
 [[setups.operations]]
+id = "saw-end-tabs"
 speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
@@ -663,6 +685,7 @@ diagram = { file = "diagrams/cut-out.svg", alt = "To scale: the piece standing o
 feed = "hacksaw strokes, light at the break-through"
 
 [[setups.operations]]
+id = "file-tab-stubs"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
@@ -672,9 +695,10 @@ inspection = "No burr or tab stub stands proud."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Inspect hub & rod Ø (micrometers), overall face B to apex (calipers), tip-to-back over end stubs (calipers), and rod station below face B (Op 60 reading + half rod top-bottom Ø at side stubs)."
+id = "inspect-lever"
+instruction = "Inspect hub & rod Ø (micrometers), overall face B to apex (calipers), tip-to-back over end stubs (calipers), and rod station below face B ({{op.probe-rod-top}} reading + half rod top-bottom Ø at side stubs)."
 diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished lever from face B's side and from the rod's side: the hub with the bore, the SR crown, the Ø.24 rod; the tab stubs filed, on the hub's back opposite the rod, on the rod's tip face and on the rod's two sides at 1.57 from the hub's axis; where each size is measured: the hub's Ø square to the rod, the rod's Ø at three places and across the side stubs, tip to back over the end stubs, face B to the apex, the rod's station below face B." }
-instruction_detailed = "Hub Ø: mike square to rod near face B & crown, away from back stub (note larger). Rod Ø: mike top-bottom & sides at 3 places (near hub, through side stubs at {{process.mid_tab_station_mm:in.2dot}}, near tip). Calipers: face B to apex; tip face to hub back over both end stubs (less half hub Ø = rod length). Rod station = Op 60 reading (positive) + half rod top-bottom Ø at side stubs."
+instruction_detailed = "Hub Ø: mike square to rod near face B & crown, away from back stub (note larger). Rod Ø: mike top-bottom & sides at 3 places (near hub, through side stubs at {{process.mid_tab_station_mm:in.2dot}}, near tip). Calipers: face B to apex; tip face to hub back over both end stubs (less half hub Ø = rod length). Rod station = {{op.probe-rod-top}} reading (positive) + half rod top-bottom Ø at side stubs."
 inspection = "Hub Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}}, rod Ø{{cad.grip_rod_dia_min_in:.3dot}}–{{cad.grip_rod_dia_max_in:.3dot}} (over: smooth file). Overall {{cad.crown_overall_min_in:.3dot}}–{{cad.crown_overall_max_in:.3dot}}. Station {{cad.grip_rod_station_min_in:.3dot}}–{{cad.grip_rod_station_max_in:.3dot}}. Tip-to-back {{process.tip_to_back_min_mm:in.3dot}}–{{process.tip_to_back_max_mm:in.3dot}}; rod length {{cad.grip_rod_length_min_in:.3dot}}–{{cad.grip_rod_length_max_in:.3dot}} (over: file proud stub)."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.hub_dia_band_mm}}" },
@@ -685,11 +709,13 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "check-bore-fit"
 instruction = "The bore: wipe with {{fluid.fit}} and try the MHA-DT-17 rod by hand to the floor (if not made yet, MHA-DT-00 checks the fit at assembly)."
 inspection = "The rod slides in to the floor and turns by hand. Binds: re-scrape bore mouth and blow clean; still binds, verify rod Ø is in band, else scrap lever."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "oil-lever"
 instruction = "Wipe the lever clean and dry, then wipe a thin film of {{fluid.finish}} over every face and into the bore; wipe off the excess. No plating, no paint."
 inspection = "Bright metal under an even oil film, no rust spot."
 gauge_checks = "other"

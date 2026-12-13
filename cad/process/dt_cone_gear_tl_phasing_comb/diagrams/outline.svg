@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" width="760" height="600" font-family="sans-serif" font-size="13">
   <!-- Plan, fixed jaw at the top, 3 px/mm: X0 the plate's left end, Y0 the fixed jaw's face, +Y up. Plate 6 x 5 x 1/2 (plate_length_mm 152.4, plate_width_mm 127), blank 107.95 x 38.1 at blank_left_x_mm / blank_back_y_mm 12.7. The vise's jaw width 158.67 is on record; the jaws' thickness is not (drawn 24 px, schematic). The 1 in parallels lie under the plate's front and back edges against the jaws, hidden: 1/8 in thick and 6 in long (fixtures.parallels-lms-1232), drawn under the plate's length. The cutter: 1/16 end mill, outline_cutter_dia_mm 1.5748 = 4.72 px here, at the end of its entry move (X66.675 Y-43.967, Z0.369, level 1 of 2). -->
   <rect class="paper" x="0" y="0" width="760" height="600"/>
-  <text class="title" x="20" y="22">Setup 2: dt-cone-gear-tl-phasing-comb-01-outline's first level reaches the comb (plan 3 px/mm; detail 20 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.cnc-mill-bond-blank}}: dt-cone-gear-tl-phasing-comb-01-outline's first level reaches the comb (plan 3 px/mm; detail 20 px/mm)</text>
   <rect class="fixture-vise" x="30.59" y="68" width="476.02" height="24"/>
   <text class="label-on-clamp" x="40.59" y="85">fixed jaw</text>
   <rect class="fixture-vise" x="30.59" y="473" width="476.02" height="24"/>

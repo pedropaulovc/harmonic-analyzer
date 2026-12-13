@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 350" font-family="sans-serif" font-size="14">
   <rect class="paper" x="0" y="0" width="900" height="350"/>
-  <text class="title" x="20" y="24">Setup 4: the bow former in the vise (end view) and the rise check (side view), both schematic, not to scale</text>
+  <text class="title" x="20" y="24">{{setup.vise-spindle-off-press}}: the bow former in the vise (end view) and the rise check (side view), both schematic, not to scale</text>
   <rect class="fixture-table" x="40" y="280" width="440" height="20"/>
   <rect class="clamp" x="60" y="80" width="60" height="200"/>
   <rect class="clamp" x="400" y="80" width="60" height="200"/>

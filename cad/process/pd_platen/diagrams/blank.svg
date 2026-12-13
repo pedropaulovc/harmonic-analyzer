@@ -16,5 +16,5 @@
   <line class="leader" x1="200" y1="370" x2="200" y2="326"/>
   <text class="label-halo" x="206" y="322">this long edge marked FRONT, its arrow pointing to face B</text>
   <line class="leader" x1="129.5" y1="87.3" x2="170" y2="52"/>
-  <text class="label" x="174" y="56">thin line: the platen's outline, {{cad.right_edge_width_in:.2f}} × {{cad.top_edge_height_in:.2f}}, centred in the blank; cut in Setup 6</text>
+  <text class="label" x="174" y="56">thin line: the platen's outline, {{cad.right_edge_width_in:.2f}} × {{cad.top_edge_height_in:.2f}}, centred in the blank; cut in {{setup.bond-p-up-thickness}}</text>
 </svg>

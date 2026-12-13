@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 2.4 px/mm from the rack's 4.7625 mm (3/16 in) face width. The piece from the rack's own end (LEFT) to the scribed line at 10.75 in; the kerf the plan's kerf_in (.04, an estimate: #3817), the 12 in hacksaw's blade drawn in it on the waste side, cut short to break lines (its frame is not drawn: its size is not on record). The bench vise's soft jaws grip the rest of the rack just past the line; their size is not on record: schematic. The rest of the 48 in rack drawn short, to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="250"/>
-  <text class="title" x="20" y="24">Setup 1: one 10.75 piece off the rack's end, from above (to scale, 2.4 px/mm)</text>
+  <text class="title" x="20" y="24">{{setup.saw-piece}}: one 10.75 piece off the rack's end, from above (to scale, 2.4 px/mm)</text>
   <path class="part-rest" d="M687.76 110L740 110L740 110L743 115.72L740 121.43L687.76 121.43Z"/>
   <rect class="part-kept" x="30" y="110" width="655.32" height="11.43"/>
   <rect class="part-waste" x="685.32" y="110" width="2.44" height="11.43"/>

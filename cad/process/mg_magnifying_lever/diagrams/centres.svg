@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 3: between the collet and the live centre, the threading bit at Z+{{process.thread_start_z_in:.2dot}} over the pilot (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="20">{{setup.end-b-thread-between}}: between the collet and the live centre, the threading bit at Z+{{process.thread_start_z_in:.2dot}} over the pilot (to scale, 300 px/in)</text>
   <!-- To scale, 300 px/in: the Ø.250 rod, end B's plane Z0, the stub to Z+.50
        with its Ø.18 pilot from Z+.30, the thread to Z-.72. The LMS 6685 bit
        is 5/16 square (tools.threading-bits-lms-6685): 93.75 px, its 60 deg

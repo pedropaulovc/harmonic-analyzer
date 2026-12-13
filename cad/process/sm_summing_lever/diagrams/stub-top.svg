@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- End view of the stub as held for -37, the stub past the jaws' end: the shank behind it on the 1/2 in parallels (S down) on the vise bed between the jaws, W on the fixed jaw to the right, the jaws 1.77 tall; the 1/4 in ball end mill 1.25 out of its collet, vertical, its ball on an upper flank near the ridge, the collet over the jaws' top; its pass along the stub. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="14" y="20">Setup 8, Op 220: the upper flanks (to scale, 5 px/mm; end view of the stub, insert F)</text>
+  <text class="title" x="14" y="20">{{setup.knife-stubs}}, {{op.mill-upper-flanks}}: the upper flanks (to scale, 5 px/mm; end view of the stub, insert F)</text>
   <path class="fixture-vise" d="M152.41 398.5L607.78 398.5L607.78 363.5L152.41 363.5Z"/>
   <path class="clamp" d="M407.78 363.5L532.78 363.5L532.78 138.77L407.78 138.77Z"/>
   <path class="clamp" d="M227.41 363.5L352.41 363.5L352.41 138.77L227.41 138.77Z"/>

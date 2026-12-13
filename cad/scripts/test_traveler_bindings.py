@@ -35,7 +35,7 @@ import _process_plans
 import export_features
 import traveler_ci
 
-_VALID_NS = frozenset({"cad", "process", "fluid", "shop"})
+_VALID_NS = frozenset({"cad", "process", "fluid", "shop", "setup", "op"})
 _TOKEN_RE = re.compile(r"\{\{([a-z]+)\.([a-zA-Z0-9_.-]+)(?::([^}]*))?\}\}")
 _BAND_SUFFIX_RE = re.compile(r"^(.+)_(min_in|max_in|band_mm)$")
 
@@ -82,6 +82,8 @@ def process_and_shop_findings(
         for part in plan.get("parts", ())
     }
     all_params = base_params | {k for params in part_params.values() for k in params}
+    plan_file = plan_dir / "plan.toml"
+    ref_nums = _process_plans.ref_numbers(plan, plan_file if plan_file.is_file() else None)
     findings: list[str] = []
 
     for where, text, scope_part in _plan_and_svg_strings(plan_dir, plan):
@@ -117,6 +119,11 @@ def process_and_shop_findings(
             elif ns == "shop":
                 if not _resolve_shop_key(shop, key):
                     findings.append(f"{where}: unknown shop binding {token}")
+            elif ns in ("setup", "op"):
+                if spec not in (None, "d"):
+                    findings.append(f"{where}: invalid format {spec!r} on {token} (only 'd' is allowed)")
+                if key not in ref_nums[ns]:
+                    findings.append(f"{where}: unknown {ns} id binding {token}")
     return findings
 
 

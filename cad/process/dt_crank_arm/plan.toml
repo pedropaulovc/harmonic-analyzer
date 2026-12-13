@@ -312,18 +312,20 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "saw-blank-spacer"
 machine_kind = "other"
 title = "Saw the blank and the spacer"
 uses = ["files"]
 machine = "Saw / bench"
 holding = "The 5/16 x 1 bar flat on its 1 in face on the saw bed, its long end clamped in the saw's vise, the piece being cut off outboard of the blade."
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "Op 10, to scale: the 5/16 x 1 flat marked off into the blank (aim 4.25) and the spacer about 1.25, each sawn on its waste side." }
+diagram = { file = "diagrams/saw.svg", alt = "{{op.saw-blank-spacer}}, to scale: the 5/16 x 1 flat marked off into the blank (aim 4.25) and the spacer about 1.25, each sawn on its waste side." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-blank-spacer"
 speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
@@ -334,6 +336,7 @@ inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
+id = "mic-blank"
 instruction = "Mic the blank's thickness at both ends and the middle, and its width at the middle. Pick the better wide face as the OUTBOARD face and the straighter edge as the TOP edge; mark O on the outboard face and T on the top edge with marking fluid at the blank's left end (the hub end): O up, T away from you."
 inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width .996–1.004: the bar as supplied, this traveler's incoming-stock gate. Outside either: make no arm from it, saw the blank from another length of bar and mike it here again. Note the readings in the logbook."
 gauge_checks = [
@@ -342,6 +345,7 @@ gauge_checks = [
 ]
 
 [[setups]]
+id = "hub-end-seat-round"
 machine_kind = "other"
 title = "Hub end: seat, round, anchor hole and mark spot"
 uses = ["probe"]
@@ -350,20 +354,23 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in pair of one 6 in parallel set on the bed of the 6 in PM vise, one against each jaw, their left ends a little right of the jaws' left end faces, so the seat and the anchor hole break through into air; they reach {{process.parallel_length_mm:in.2f}} along the jaws, past the jaws' right ends. The blank on them, O face up, the T edge against the fixed jaw, its hub end (marked) overhanging the jaws' left ends. The spacer on the parallels at the jaws' RIGHT ends, same way up, so the jaws close square on it and on the blank. The jaws stand {{process.jaw_top_mm:in.3dot}} above the O face."
 zero = { offset = "`G54`", x = "the blank's left end, +X toward the jaws", y = "the fixed jaw's face (the T edge), the blank at −Y", z = "the O face" }
-datum = "Programs dt-crank-arm-01-hub-end (T1, T2, T3) and dt-crank-arm-02-anchor-tap (T6). Every move between cuts runs above the jaw tops. Do not home from Op 50 to the end of this setup: the round cuts away the X0 end and the seat the Z0 touch spot."
+datum = "Programs dt-crank-arm-01-hub-end (T1, T2, T3) and dt-crank-arm-02-anchor-tap (T6). Every move between cuts runs above the jaw tops. Do not home from {{op.mill-seat-round}} to the end of this setup: the round cuts away the X0 end and the seat the Z0 touch spot."
 diagram = { file = "diagrams/hub-end.svg", alt = "dt-crank-arm-01-hub-end T1, to scale: plan from above, the T edge on the fixed jaw at the top, the hub end overhanging the jaws' left ends {{process.overhang_min_mm:in.2dot}}–{{process.overhang_max_mm:in.2dot}}, the anchor between the jaws; the 3/8 end mill on the seat's G2 helix; the parallels dashed under it from {{process.parallel_inset_min_mm:in.2dot}}–{{process.parallel_inset_max_mm:in.2dot}} right of the jaws' left ends, {{process.parallel_length_mm:in.2f}} long, past the jaws' right ends, and the spacer on them at the jaws' right ends. Below, a section through the seat from the front: its end at Z{{process.through_bottom_mm:in.4dot}}, through into air left of the parallels. Dashed: the seat and the R.50 round." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 9.525, 9.525, 5.08], y_span_mm = ["{{cad.blank_width_mm}}", 9.525, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", -1.0342], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_43_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", along_jaws_mm = "{{process.blank_length_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_mm}}"], clamp_mm = ["{{process.overhang_mm}}", "{{process.blank_length_mm}}"], section_mm = { y = "{{cad.blank_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "load-hub-end"
 instruction = "Load: parallels' left ends {{process.parallel_inset_min_mm:in.2dot}}–{{process.parallel_inset_max_mm:in.2dot}} right of jaws' left end faces (steel rule). Blank's hub end {{process.overhang_min_mm:in.2dot}}–{{process.overhang_max_mm:in.2dot}} past jaws' left ends (anchor between jaws, seat axis .25–.35 past, round tip .75–.85). Spacer on parallels, right end flush with jaws' right faces. Tap blank and spacer down on both parallels with a soft hammer while tightening; verify spacer is gripped tight."
 
 [[setups.operations]]
+id = "probe-hub-zero"
 instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's left end, Z0 on the O face: 3D probe."
 instruction_detailed = "3D probe. Zero tab Y, corner BL: on the fixed jaw's face. Zero tab X, corner BL: on the blank's left end. Raise Z clear of the work; MDI `G0 X.7874 Y−.5000`; ball over the O face: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
+id = "mill-seat-round"
 speed_kind = "spindle"
 tool = "em"
 drilling = "none"
@@ -377,6 +384,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-anchor-mark"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -391,6 +399,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-anchor"
 speed_kind = "spindle"
 tool = "drill-50"
 drilling = "twist_drill"
@@ -407,16 +416,18 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-seat"
 instruction = "Blow out the chips. Seat: telescoping gauge and micrometer across it at two places 90° apart, mid-thickness. Write both readings on a tag wired to the arm (the pivot-station check uses them); MHA-DT-31's seat is later turned to this arm by trial, so the arm goes with it to the lathe."
 # A tight seat is cut again in the same hold (owner ruling 2026-11-29,
 # failure actions): the file's helix again is a spring pass; over is scrap.
-inspection = "Seat Ø{{cad.hub_seat_dia_min_in:.3dot}}–{{cad.hub_seat_dia_max_in:.3dot}}, both readings. Under: still clamped, run dt-crank-arm-01-hub-end again to its `M6 T2` and Reset there (a spring pass round the seat; the round cuts air); gauge again. Over, or still under: scrap the blank and make another from Setup 1."
+inspection = "Seat Ø{{cad.hub_seat_dia_min_in:.3dot}}–{{cad.hub_seat_dia_max_in:.3dot}}, both readings. Under: still clamped, run dt-crank-arm-01-hub-end again to its `M6 T2` and Reset there (a spring pass round the seat; the round cuts air); gauge again. Over, or still under: scrap the blank and make another from {{setup.saw-blank-spacer}}."
 gauge_checks = [
   { gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.hub_seat_dia_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.hub_seat_dia_band_mm}}" },
 ]
 
 [[setups.operations]]
+id = "load-anchor-guide"
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
@@ -424,35 +435,39 @@ sizing = "other"
 instruction = "Run dt-crank-arm-02-anchor-tap: `M6 T6`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the anchor hole."
 
 [[setups.operations]]
+id = "tap-anchor"
 speed_kind = "other"
 tool = "tap-2-56"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap #2-56 through by hand under tap guide (spindle off), backing off a half turn each turn until full threads clear underside (stop at any rise in effort — #2 breaks easily). Jog Z up clear, back tap out, blow clean, and unclamp; keep the spacer for Setup 3."
+instruction = "Tap #2-56 through by hand under tap guide (spindle off), backing off a half turn each turn until full threads clear underside (stop at any rise in effort — #2 breaks easily). Jog Z up clear, back tap out, blow clean, and unclamp; keep the spacer for {{setup.handle-end-round-pivot}}."
 diagram = { file = "diagrams/tap.svg", alt = "To scale across, a section through the anchor hole: the #2-56 tap in the T-handle wrench through the hole into air, the tap guide in the 1/2 collet, its spring point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]
+id = "handle-end-round-pivot"
 machine_kind = "other"
 title = "Handle end: round, pivot hole, countersink and tap"
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 2, the arm turned end for end about the vertical: O face still up, the T edge now against the MOVING jaw (the bottom edge on the fixed jaw), the handle end to the LEFT. The jaws' left end faces {{process.handle_jaw_end_min_mm:in.2f}}–{{process.handle_jaw_end_max_mm:in.2f}} from the hub end's tip (steel rule along the bar from the tip to the jaws' left end face): the seat and the anchor hole in the jaws, the handle end overhanging. The parallels slid left, their left ends now level with the jaws' left end faces (0–.03 right of them), their right ends about .25 short of the jaws' right ends; the spacer on the parallels again, its right end level with theirs. Tap the arm and the spacer down on both parallels and tighten."
-zero = { offset = "`G54`", x = "the hub end's tip (machined in Setup 2), the arm at −X", y = "the fixed jaw's face (the bottom edge), the arm at −Y", z = "the O face" }
-datum = "Programs dt-crank-arm-03-handle-end (T1, T2, T4, T5) and dt-crank-arm-04-pivot-tap (T6). Y0 stands from Setup 2 (the fixed jaw). Every move between cuts runs above the jaw tops."
+holding = "As {{setup.hub-end-seat-round}}, the arm turned end for end about the vertical: O face still up, the T edge now against the MOVING jaw (the bottom edge on the fixed jaw), the handle end to the LEFT. The jaws' left end faces {{process.handle_jaw_end_min_mm:in.2f}}–{{process.handle_jaw_end_max_mm:in.2f}} from the hub end's tip (steel rule along the bar from the tip to the jaws' left end face): the seat and the anchor hole in the jaws, the handle end overhanging. The parallels slid left, their left ends now level with the jaws' left end faces (0–.03 right of them), their right ends about .25 short of the jaws' right ends; the spacer on the parallels again, its right end level with theirs. Tap the arm and the spacer down on both parallels and tighten."
+zero = { offset = "`G54`", x = "the hub end's tip (machined in {{setup.hub-end-seat-round}}), the arm at −X", y = "the fixed jaw's face (the bottom edge), the arm at −Y", z = "the O face" }
+datum = "Programs dt-crank-arm-03-handle-end (T1, T2, T4, T5) and dt-crank-arm-04-pivot-tap (T6). Y0 stands from {{setup.hub-end-seat-round}} (the fixed jaw). Every move between cuts runs above the jaw tops."
 diagram = { file = "diagrams/handle-end.svg", alt = "dt-crank-arm-03-handle-end T1, to scale: plan, the arm turned end for end, the bottom edge on the fixed jaw, the handle end overhanging the jaws' left ends, the seat and anchor hole in the jaws; the 3/8 end mill on the G3 round about the pivot, the waste end it cuts away hatched; the parallels dashed under it from the jaws' left ends, and the spacer on them at their right ends. Below, a section through the pivot: its last level at Z{{process.through_bottom_mm:in.4dot}}." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 9.525, 9.525, 5.08], y_span_mm = ["{{cad.blank_width_mm}}", 9.525, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.pivot_tip_below_underside_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_43_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.sink_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", along_jaws_mm = "{{process.handle_along_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.handle_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [-104.14, 0], clamp_mm = [-77.47, 0], section_mm = { y = "{{cad.blank_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "probe-handle-zero"
 instruction = "`G54` X0 on the hub end's tip (3D probe toward −X, at Y −.5000, the tip's crown); Z0 on the O face at X −1.1811 (solid face between the seat and the anchor hole). Y0 stands."
 instruction_detailed = "3D probe, raised clear of the work. MDI `G0 Y−.5000`; Zero tab X, corner BR: on the hub end's tip, from the right. Raise Z clear of the work; MDI `G0 X−1.1811 Y−.5000` (clear of the seat's edge at −.88 and of the anchor hole); ball over the O face: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
+id = "mill-handle-round"
 speed_kind = "spindle"
 tool = "em"
 drilling = "none"
@@ -464,6 +479,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-pivot"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -477,6 +493,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-pivot"
 speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
@@ -493,6 +510,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "countersink-pivot"
 fluid = "mill"
 speed_kind = "spindle"
 tool = "sink"
@@ -507,6 +525,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "load-pivot-guide"
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
@@ -514,6 +533,7 @@ sizing = "other"
 instruction = "Run dt-crank-arm-04-pivot-tap: `M6 T6`, the tap guide in the 1/2 in collet, spindle off; the file ends Idle at the machine top over the pivot hole."
 
 [[setups.operations]]
+id = "tap-pivot"
 speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
@@ -524,6 +544,7 @@ diagram = { file = "diagrams/handle-tap.svg", alt = "To scale across, a section 
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]
+id = "punch-mark-deburr-inspect"
 machine_kind = "other"
 title = "Punch the mark, deburr, inspect, oil"
 uses = ["files", "air-chamfer-steel"]
@@ -535,6 +556,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "punch-mark"
 speed_kind = "other"
 tool = "punch"
 drilling = "none"
@@ -542,6 +564,7 @@ sizing = "other"
 instruction = "The arm flat on the surface plate, O face up: set the Starrett 18A's point in the mark's spot and press until it fires once: the match mark (Ø.03) to MHA-DT-11."
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
@@ -549,34 +572,39 @@ sizing = "other"
 instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both rounds with air chamfer tool (steel inserts, depth 0.2 mm, tried on scrap first); transitions, seat O-face mouth, anchor mouths, and pivot underside mouth (not countersink) with deburring tool and smooth file. Chase both taps through by hand."
 
 [[setups.operations]]
+id = "chamfer-seat-inboard"
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Seat's inboard mouth (the face down until now, the one that bears on MHA-DT-31's shoulder): turn the arm over and scrape a 45° chamfer round the mouth with the deburring tool's blade, even all round, leg {{cad.hub_seat_mouth_chamfer_nominal_in:.3dot}}. It clears the hub's R{{cad.hub_seat_mouth_chamfer_clears_in:.3dot}} MAX shoulder root so the arm lands flat. Read the mouth's diameter with the calipers' inside jaws at the face: the leg is half of (mouth − the seat's tagged reading)."
-inspection = "Leg {{cad.hub_seat_mouth_chamfer_min_in:.3dot}}–{{cad.hub_seat_mouth_chamfer_max_in:.3dot}}, even all round. Short: scrape on. Over: scrap the arm and make another from Setup 1."
+inspection = "Leg {{cad.hub_seat_mouth_chamfer_min_in:.3dot}}–{{cad.hub_seat_mouth_chamfer_max_in:.3dot}}, even all round. Short: scrape on. Over: scrap the arm and make another from {{setup.saw-blank-spacer}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hub_seat_mouth_chamfer_band_mm}}" }]
 
 [[setups.operations]]
+id = "check-anchor-position"
 instruction = "Anchor hole position: #50 shank in anchor hole; calipers from T edge to shank's far side minus shank/2 (edge offset), and from hub end's tip to shank's far side minus .500 and shank/2 (station from seat axis)."
-inspection = "Edge offset {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from T edge; station {{cad.anchor_tap_station_min_in:.2dot}}–{{cad.anchor_tap_station_max_in:.2dot}} from seat axis. Out: scrap and restart from Setup 1."
+inspection = "Edge offset {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from T edge; station {{cad.anchor_tap_station_min_in:.2dot}}–{{cad.anchor_tap_station_max_in:.2dot}} from seat axis. Out: scrap and restart from {{setup.saw-blank-spacer}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.anchor_tap_edge_offset_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.anchor_tap_station_band_mm}}" },
 ]
 
 [[setups.operations]]
+id = "check-countersink"
 instruction = "Countersink: the arm on the surface plate, O face up. Zero the height gauge on the O face beside the pivot hole. Stand the .118 minus pin end-down in the countersink and read its top; less the pin's miked length, that is where the pin's end sits (90° cone: (rim − pin)/2 below the face)."
-inspection = "The pin's end at most (.122 − pin)/2 below the O face: .0020 with a .1180 pin, .0021 with a .1178 pin (rim at most Ø{{cad.pivot_tap_countersink_dia_max_in:.3dot}}). Lower: scrap the arm and make another from Setup 1."
+inspection = "The pin's end at most (.122 − pin)/2 below the O face: .0020 with a .1180 pin, .0021 with a .1178 pin (rim at most Ø{{cad.pivot_tap_countersink_dia_max_in:.3dot}}). Lower: scrap the arm and make another from {{setup.saw-blank-spacer}}."
 gauge_checks = [
   { gauge = "pin-gauges-minus", band_mm = ["{{cad.pivot_tap_dia_mm}}", "{{cad.pivot_tap_countersink_dia_max_mm}}"] },
   { gauge = "height-gauge", band_mm = ["{{cad.pivot_tap_dia_mm}}", "{{cad.pivot_tap_countersink_dia_max_mm}}"] },
 ]
 
 [[setups.operations]]
+id = "check-pivot-station"
 instruction = "Pivot station: a #43 shank in the pivot hole; outside jaws from the seat's near wall to the shank's far side, plus half the seat's tagged diameter, less half the shank."
-inspection = "Pivot {{cad.pivot_tap_station_min_in:.2dot}}–{{cad.pivot_tap_station_max_in:.2dot}} from the seat's axis. Out: scrap the arm (a hole cannot move) and make another from Setup 1."
+inspection = "Pivot {{cad.pivot_tap_station_min_in:.2dot}}–{{cad.pivot_tap_station_max_in:.2dot}} from the seat's axis. Out: scrap the arm (a hole cannot move) and make another from {{setup.saw-blank-spacer}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pivot_tap_station_band_mm}}" }]
 
 [[setups.operations]]
+id = "wash-oil-bag"
 instruction = "Wash off the oil and chips and dry the arm. Wipe on {{fluid.finish}} all over and into the tapped holes ({{cad.finish}}). Bag the arm with its seat tag."

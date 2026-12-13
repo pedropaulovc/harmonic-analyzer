@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 220 px/in, from the front: the bench vise's front soft jaw (cut short), the tail stub upright behind it in the vertical V (hidden outline), the pivot's end .05 above the jaws' tops; the gear standing up: pivot, leaves, spigot with the core's stub filed later; the junior hacksaw's blade (.025 thick) flat on the jaws' tops, through the stub. -->
   <rect class="paper" x="0" y="0" width="760" height="520"/>
-  <text class="title" x="20" y="22">Op 200: the junior hacksaw on the jaws' tops, through the tail stub (to scale, 220 px/in)</text>
+  <text class="title" x="20" y="22">{{op.saw-tail-stub}}: the junior hacksaw on the jaws' tops, through the tail stub (to scale, 220 px/in)</text>
   <rect class="clamp" x="20.00" y="400.00" width="600.00" height="66.00"/>
   <rect class="hidden" x="317.90" y="400.00" width="24.20" height="55.00"/>
   <rect class="part-kept" x="317.90" y="389.00" width="24.20" height="11.00"/>

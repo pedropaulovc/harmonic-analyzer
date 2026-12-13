@@ -45,7 +45,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Faces", "Bearing face: the bar end faced in Op 10; it goes down on the gear's cam face. Head face: the end parted in Op 50 and lapped in Op 60; the clamp screw's head bears on it."],
+  ["Faces", "Bearing face: the bar end faced in {{op.face-bearing-face}}; it goes down on the gear's cam face. Head face: the end parted in {{op.part-off}} and lapped in {{op.lap-head-face}}; the clamp screw's head bears on it."],
 ]
 
 [cad]
@@ -122,18 +122,20 @@ short = "hand countersink"
 ref = "deburring-set"
 
 [[setups]]
+id = "bar-face-turn-outside"
 machine_kind = "lathe"
 title = "Bar: face, turn the outside, drill #9 through, part off"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-zero = { offset = "Carriage DRO", z = "the bar end faced in Op 10: the washer's bearing face" }
+zero = { offset = "Carriage DRO", z = "the bar end faced in {{op.face-bearing-face}}: the washer's bearing face" }
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/2 in 4140 bar in the 3-jaw, {{cad.stickout_in:.2dot}} in out; the AR faces its end {{process.face_allowance_in:.2dot}} off to Z0, fed from the outside in to the centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
 [[setups.operations]]
+id = "face-bearing-face"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -145,6 +147,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "turn-od"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Outside rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.run_end_z_mm}}", kept_start_z_mm = "{{cad.outer_datum_out_near_z_mm}}", kept_end_z_mm = "{{cad.kept_end_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.outer_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.outer_rough_dia_mm}}" },
@@ -158,10 +161,11 @@ instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run
 settings = "lathe-ar-4140-ht"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, calipers. Over: another finish pass. Under: part off as scrap, pull bar out to {{cad.stickout_in:.2dot}} in and restart at Op 10."
+inspection = "Outside Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, calipers. Over: another finish pass. Under: part off as scrap, pull bar out to {{cad.stickout_in:.2dot}} in and restart at {{op.face-bearing-face}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "spot-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -172,6 +176,7 @@ settings = "lathe-centre-4140-ht"
 cut_diameter_mm = 2.778
 
 [[setups.operations]]
+id = "drill-9-through"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-9"
@@ -185,6 +190,7 @@ peck = "none"
 diagram = { file = "diagrams/drill.svg", alt = "To scale: the #9 drill from the tailstock at the end of its cut, its full diameter past the parting line, the outside already turned." }
 
 [[setups.operations]]
+id = "part-off"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
@@ -196,6 +202,7 @@ diagram = { file = "diagrams/part.svg", alt = "To scale: the 1/16 P1 blade plung
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups]]
+id = "bench-lap-head-face"
 machine_kind = "other"
 title = "Bench: lap the head face flat, break the edges, check"
 machine = "Bench"
@@ -207,15 +214,17 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "lap-head-face"
 speed_kind = "other"
 tool = "roll"
 drilling = "none"
 sizing = "other"
 instruction = "Rub the head face on the strip in figure-8 strokes, the pressure light and even, turning the washer a quarter turn every ten strokes, until no parting mark is left anywhere on it. Read it with the calipers at four places round the rim."
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at every place, calipers. Over: more strokes, then read again. Under: scrap; restart from Setup 1, bar pulled out to {{cad.stickout_in:.2dot}} in."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at every place, calipers. Over: more strokes, then read again. Under: scrap; restart from {{setup.bar-face-turn-outside}}, bar pulled out to {{cad.stickout_in:.2dot}} in."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
+id = "break-edges"
 speed_kind = "other"
 tool = "file"
 uses = ["deburr"]
@@ -224,9 +233,11 @@ sizing = "other"
 instruction = "Break the four edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both outside rims with the smooth file, stroked along the rim; both hole mouths with a light twist of the deburring set's countersink."
 
 [[setups.operations]]
+id = "check-flat"
 instruction = "Wipe the washer and the bare surface plate clean. Lay it on the plate each face down in turn and press on the rim at four places round it."
 inspection = "It does not rock on either face; no burr stands proud of either face."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Rocks in Op 80 with a face down: rub that face on the strip as in Op 60, a few strokes at a time, until it lies still; break its two edges again as in Op 70, read it again (Op 60's band) and check again as in Op 80."
+id = "rework-flatness"
+instruction = "Rocks in {{op.check-flat}} with a face down: rub that face on the strip as in {{op.lap-head-face}}, a few strokes at a time, until it lies still; break its two edges again as in {{op.break-edges}}, read it again ({{op.lap-head-face}}'s band) and check again as in {{op.check-flat}}."

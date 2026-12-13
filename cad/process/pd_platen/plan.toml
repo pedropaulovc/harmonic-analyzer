@@ -449,17 +449,19 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "check-blank"
 machine_kind = "other"
 title = "Check the blank"
 uses = ["square"]
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/blank.svg", alt = "The 1/4 × 6 × 11 in brass blank, {{process.blank_length_in:g}} by {{process.blank_width_in:g}} in: one long edge marked FRONT with an arrow to face B; the platen's outline, cut in Setup 6, as a thin line centred in it." }
+diagram = { file = "diagrams/blank.svg", alt = "The 1/4 × 6 × 11 in brass blank, {{process.blank_length_in:g}} by {{process.blank_width_in:g}} in: one long edge marked FRONT with an arrow to face B; the platen's outline, cut in {{setup.bond-p-up-thickness}}, as a thin line centred in it." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "check-blank"
 instruction = "Calipers the blank's thickness at the middle of each long edge and of each end; measure length and width with the combination square's 12 in blade."
 inspection = "Thickness {{process.blank_thickness_min_mm:in.3dot}}–{{process.blank_thickness_max_mm:in.3dot}}, length {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}}, width {{process.blank_width_min_mm:in.2f}}–{{process.blank_width_max_mm:in.2f}}. Outside: do not use this blank; the programs are written for this plate."
 gauge_checks = [
@@ -469,22 +471,24 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "deburr-mark-blank"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "File the burr off all eight edges so the blank lies flat. With marking fluid mark one long edge FRONT, on the edge itself, with an arrow pointing to the face called B (the back face); the other face is P (the paper face). No cut takes that mark off before Setup 6."
+instruction = "File the burr off all eight edges so the blank lies flat. With marking fluid mark one long edge FRONT, on the edge itself, with an arrow pointing to the face called B (the back face); the other face is P (the paper face). No cut takes that mark off before {{setup.bond-p-up-thickness}}."
 inspection = "The blank lies on the surface plate, each face down in turn, without rocking on a burr. Rocks on a bow, not a burr: go on; the finished plate's form is checked at the final inspection."
 gauge_checks = "other"
 
 [[setups]]
+id = "fixture-bar-table"
 machine_kind = "other"
 title = "Fixture bar on the table"
 uses = ["square", "probe"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off the table. The 1/2 × 6 × 18 in 6061 bar on the two 1-2-3 blocks lying flat (1 in up), one crosswise under each end, 1/2 in in from the end; two 1 in parallels of the 6 in sets standing on edge across the bar under it, 5 in from each end, their back ends flush with its back edge (they run its full width); the two screw jacks under its middle, one near each long edge, run up finger-tight. No span under the bar is over 4 in. The bar's front edge {{process.bar_front_table_mm:in.2f}} in behind the table's front edge, measured with the combination square's blade at each end: the spindle reaches no further back and the column's bellows bracket stands just above the table behind it, so nothing may stand behind the bar's back edge. Two step clamps (3/8-16 studs in 1/2 in T-slots) on each end from studs beyond the ends, bearing over the block; no clamp, stud or nut more than 2 in in from an end, and studs in the front and middle T-slots only (none in the back T-slot, which now sits under the bar's back edge, so no clamp or heel protrudes behind the bar). Long edges along X by eye, within 1/16 in over the bar. The bar stays clamped until op 380."
+holding = "Vise off the table. The 1/2 × 6 × 18 in 6061 bar on the two 1-2-3 blocks lying flat (1 in up), one crosswise under each end, 1/2 in in from the end; two 1 in parallels of the 6 in sets standing on edge across the bar under it, 5 in from each end, their back ends flush with its back edge (they run its full width); the two screw jacks under its middle, one near each long edge, run up finger-tight. No span under the bar is over 4 in. The bar's front edge {{process.bar_front_table_mm:in.2f}} in behind the table's front edge, measured with the combination square's blade at each end: the spindle reaches no further back and the column's bellows bracket stands just above the table behind it, so nothing may stand behind the bar's back edge. Two step clamps (3/8-16 studs in 1/2 in T-slots) on each end from studs beyond the ends, bearing over the block; no clamp, stud or nut more than 2 in in from an end, and studs in the front and middle T-slots only (none in the back T-slot, which now sits under the bar's back edge, so no clamp or heel protrudes behind the bar). Long edges along X by eye, within 1/16 in over the bar. The bar stays clamped until {{op.clear-fixture-bar}}."
 zero = { offset = "`G54`", x = "{{process.x0_from_bar_left_mm:in.3f}} right of the bar's left end (where the platen's left edge will be)", y = "{{process.y0_from_bar_front_mm:in.3f}} behind the bar's front edge (where the platen's bottom edge will be); +Y toward the back of the table", z = "the skimmed bar top, its high point less {{process.bar_skim_mm:in.3dot}}" }
 datum = "Programs pd-platen-01-bar-skim and pd-platen-02-bar-relief. `G54` X and Y, set here once for every program of this traveler; Z0 here only."
 diagram = { file = "diagrams/bar.svg", alt = "To scale, from above: the fixture bar on the table, a 1-2-3 block under each end, a 1 in parallel on edge across it 5 in from each end, two screw jacks under the middle and two step clamps on each end; the 1/2 in end mill on a middle pass of pd-platen-01-bar-skim, along X, over the hatched patch where the blank goes; X0 {{process.x0_from_bar_left_mm:in.3f}} from the bar's left end, Y0 {{process.y0_from_bar_front_mm:in.3f}} behind its front edge." }
@@ -496,14 +500,17 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.bar_length_mm}}"], supports_mm = [63.5, 393.7], section_mm = { y = "{{process.bar_width_mm}}", z = "{{process.bar_top_min_mm}}" } }
 
 [[setups.operations]]
+id = "probe-xy-bar"
 instruction = "`G54` X0 and Y0 from the bar's left end and front edge with the 3D probe."
 instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work. Zero tab X, corner BL: on the bar's left end, between the two clamps; then `G10 L20 P1 X<the DRO X − {{process.x0_from_bar_left_mm:in.4dot}}>` (the bar's left end at −{{process.x0_from_bar_left_mm:in.4dot}}). Zero tab Y, corner BL: on its front edge at mid-length; then `G10 L20 P1 Y<the DRO Y − {{process.y0_from_bar_front_mm:in.4dot}}>` (the bar's front edge at −{{process.y0_from_bar_front_mm:in.4dot}})."
 
 [[setups.operations]]
+id = "probe-z-bar"
 instruction = "`G54` Z0: the bar top's high point less the {{process.bar_skim_mm:in.3dot}} skim. Then the jog check: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}."
 instruction_detailed = "3D probe, ball over the bar top at mid-length and 5 in either side: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = {{process.bar_skim_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4 (the high point then reads the skim), and Setter reference with current tool. Probe out. Jog check (every file's reach), Z clear: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}, there the bar and clamps about .65 in in front of the column's bellows bracket. Short of either: slide the bar along Y by the shortfall (toward you if short at the +Y), clamp, set `G54` X and Y again; short at both: stop."
 
 [[setups.operations]]
+id = "skim-bar"
 fluid = "aluminium.mill"
 speed_kind = "spindle"
 tool = "em-half"
@@ -519,6 +526,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mill-relief-pockets"
 fluid = "aluminium.mill"
 speed_kind = "spindle"
 tool = "em-half"
@@ -533,17 +541,19 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Brush the chips off. Scribe a line across the bar top {{process.blank_left_mm:in.2f}} in from its left end with the combination square against the bar's front edge (the blank's left end goes on it). Mark three stations on the bar's front face — 1 in, 7 in (clear of the front screw jack) and 10 in right of the scribed line — mic the bar's thickness at each, 3/8 in in from its front edge, and write the three readings down for the Setup 3 and Setup 6 stack checks."
+id = "scribe-bar"
+instruction = "Brush the chips off. Scribe a line across the bar top {{process.blank_left_mm:in.2f}} in from its left end with the combination square against the bar's front edge (the blank's left end goes on it). Mark three stations on the bar's front face — 1 in, 7 in (clear of the front screw jack) and 10 in right of the scribed line — mic the bar's thickness at each, 3/8 in in from its front edge, and write the three readings down for the {{setup.bond-b-up-first}} and {{setup.bond-p-up-thickness}} stack checks."
 
 [[setups]]
+id = "bond-b-up-first"
 machine_kind = "other"
 title = "Bond B up; first cut"
 uses = ["square", "ca-accelerator", "probe"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Blank bonded to the bar's skimmed top: ScotchBlue 2090 blue painter's tape on the bar and on face P, GH1200 thick CA glue between, the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} (miked). Face P down, B up, its left end on the scribed line, its FRONT edge flush with the bar's front edge, both within 1/16 in. Bar, blocks, parallels, jacks and clamps as Setup 2, untouched. Cuts on tape take no flood or mist coolant and no water, at most a light air blast; where an op names a fluid, a drop on the tool only (wet paper tape lets go). A cut smokes or smells hot (CA softens with heat): Feed Hold (the Feed Hold row); jog Z up clear and let the work cool to a finger."
-zero = { offset = "`G54`", x = "as set in Setup 2 (not touched)", y = "as set in Setup 2 (not touched)", z = "the cut face, the top's high point less {{process.face_cut_mm:in.4dot}}, touched on the blank, so the tape stack under it does not enter" }
+holding = "Blank bonded to the bar's skimmed top: ScotchBlue 2090 blue painter's tape on the bar and on face P, GH1200 thick CA glue between, the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} (miked). Face P down, B up, its left end on the scribed line, its FRONT edge flush with the bar's front edge, both within 1/16 in. Bar, blocks, parallels, jacks and clamps as {{setup.fixture-bar-table}}, untouched. Cuts on tape take no flood or mist coolant and no water, at most a light air blast; where an op names a fluid, a drop on the tool only (wet paper tape lets go). A cut smokes or smells hot (CA softens with heat): Feed Hold (the Feed Hold row); jog Z up clear and let the work cool to a finger."
+zero = { offset = "`G54`", x = "as set in {{setup.fixture-bar-table}} (not touched)", y = "as set in {{setup.fixture-bar-table}} (not touched)", z = "the cut face, the top's high point less {{process.face_cut_mm:in.4dot}}, touched on the blank, so the tape stack under it does not enter" }
 datum = "Program pd-platen-03-face."
 diagram = { file = "diagrams/bond.svg", alt = "To scale, plan and section: five blue tape strips along X on the bar, butted, from 1/4 in left of the scribed line; the blank B up on them, its own seams dashed half a strip off the bar's, its left end on the scribed line and its FRONT edge flush with the bar's front edge. Section: blue tape, CA glue, blue tape between bar and blank, the bar on its 1-2-3 block and screw jacks; the 1/2 in end mill on a middle pass of pd-platen-03-face along X, one cut {{process.face_cut_mm:in.4dot}} deep." }
 envelope = { x_span_mm = ["{{process.x0_from_bar_left_mm}}", "{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 7.62], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}", "{{process.tape_stack_max_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{process.bar_top_min_mm}}", "{{process.third_cut_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
@@ -551,6 +561,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.length_target_mm}}"], seat = "skimmed fixture bar", seat_mm = ["{{process.seat_left_mm}}", "{{process.seat_right_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "blank", kind = "part", area_mm2 = "{{process.bond_patch_area_mm2}}", width_mm = "{{process.height_target_mm}}" }] } }
 
 [[setups.operations]]
+id = "tape-bar-b-up"
 tool = "tape"
 speed_kind = "other"
 drilling = "none"
@@ -558,6 +569,7 @@ sizing = "other"
 instruction = "Mic blank 3/8 in from FRONT at 1, 7 and 10 in from scribed end; record all three. Degrease patch and face P with alcohol. Tape bar: five 11 3/4 in strips of the 1.41 in tape from 1/4 in left of scribed line (first flush front, rest butted, no overlap, fifth trimmed back). Tape face P: five 11 1/4 in strips along the blank's length (first centred on FRONT, seams offset ~.70, flush). Burnish hard."
 
 [[setups.operations]]
+id = "bond-b-up"
 tool = "ca-glue"
 speed_kind = "other"
 drilling = "none"
@@ -565,17 +577,20 @@ sizing = "other"
 instruction = "Thick CA on the bar's tape: a 1/16 in zigzag bead across the bar, lines 3/4 in apart, 1/4 in inside the blank's place (about 15 lines, 80 in); none on bare metal. Mist accelerator on P's tape, two or three sprays. Within ~10 seconds lower the blank B up, left end on the scribed line, FRONT edge on the square's blade on the bar's front edge (no sliding after). Press all over, both hands, ~30 seconds; wait ~1 minute."
 
 [[setups.operations]]
+id = "check-bond-b-up"
 steps = [
   { kind = "action", text = "Mic over the bar and the blank together at the three marked stations, 3/8 in in from the FRONT edge. Push test: with the heel of the hand push the blank hard along X and across, then try to lift each corner with a thumbnail." },
   { kind = "check", text = "Each stack (reading less the bar's and blank's readings there) {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002; no movement, no creak, no corner lifts." },
-  { kind = "stop", text = "Either fails: free the blank as op 130, then tape and bond it again." },
+  { kind = "stop", text = "Either fails: free the blank as {{op.free-blank-first}}, then tape and bond it again." },
 ]
 
 [[setups.operations]]
+id = "probe-z-first-cut"
 instruction = "`G54` Z0: the top's high point less the {{process.face_cut_mm:in.4dot}} cut (3D probe)."
 instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; ball over the blank at its middle and 1 in in from each end: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = {{process.face_cut_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4 (the face cut less the high point's height over the last spot: the high point then reads {{process.face_cut_mm:in.4dot}}), and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
+id = "face-first-cut"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -588,42 +603,47 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "free-blank-first"
 instruction = "Free the blank by peeling, no solvent soak: slide a single-edge razor blade flat under the bar's tape at the FRONT edge and work it along the whole 11 in a little at a time until the blank comes away with both tapes (the tape bends, never lever the blank). Lay tape-up on the surface plate, hold flat close to the peel line and peel the tape back low and slow, one strip at a time. Clean CA spots with acetone and tape film with isopropyl alcohol; peel and wipe the bar clean."
 
 [[setups]]
+id = "bond-p-up-second"
 machine_kind = "other"
 title = "Bond P up; second cut"
 uses = ["probe"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 3 with the blank turned over end for end: fresh tape on the bar and on the cut face B, glue between; B down, P up (the arrow pointing down), the FRONT edge again flush with the bar's front edge, the other end now on the scribed line, both within 1/16 in."
-zero = { offset = "`G54`", x = "as set in Setup 2", y = "as set in Setup 2", z = "the cut face, P's high point less {{process.face_cut_mm:in.4dot}}" }
+holding = "As {{setup.bond-b-up-first}} with the blank turned over end for end: fresh tape on the bar and on the cut face B, glue between; B down, P up (the arrow pointing down), the FRONT edge again flush with the bar's front edge, the other end now on the scribed line, both within 1/16 in."
+zero = { offset = "`G54`", x = "as set in {{setup.fixture-bar-table}}", y = "as set in {{setup.fixture-bar-table}}", z = "the cut face, P's high point less {{process.face_cut_mm:in.4dot}}" }
 datum = "Program pd-platen-03-face again."
-diagram = { file = "diagrams/face-p.svg", alt = "To scale, plan and section, as Setup 3: the blank P up on fresh blue tape, CA glue and blue tape on the bar, B down, the FRONT edge flush with the bar's front edge; the bar on its blocks and jacks under the step clamps; the 1/2 in end mill on a middle pass of pd-platen-03-face along X, arrowed +X, one cut {{process.face_cut_mm:in.4dot}} deep." }
+diagram = { file = "diagrams/face-p.svg", alt = "To scale, plan and section, as {{setup.bond-b-up-first}}: the blank P up on fresh blue tape, CA glue and blue tape on the bar, B down, the FRONT edge flush with the bar's front edge; the bar on its blocks and jacks under the step clamps; the 1/2 in end mill on a middle pass of pd-platen-03-face along X, arrowed +X, one cut {{process.face_cut_mm:in.4dot}} deep." }
 envelope = { x_span_mm = ["{{process.x0_from_bar_left_mm}}", "{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 7.62], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}", "{{process.tape_stack_max_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{process.bar_top_min_mm}}", "{{process.third_cut_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.length_target_mm}}"], seat = "skimmed fixture bar", seat_mm = ["{{process.seat_left_mm}}", "{{process.seat_right_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "blank", kind = "part", area_mm2 = "{{process.bond_patch_area_mm2}}", width_mm = "{{process.height_target_mm}}" }] } }
 
 [[setups.operations]]
+id = "bond-p-up"
 tool = "ca-glue"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Bond P up as Setup 3 (no stack mic needed — Z0 probes P's top): degrease bar and face B; five fresh 11 3/4 in strips on the bar and five 11 1/4 in on face B, trimmed flush, first centred on FRONT; burnish; CA + accelerator; lower P up within ~10 s; press ~30 s, wait ~1 min. Push-test hard along X and across; try corners with thumbnail."
-inspection = "No movement, no creak, no corner lifts. Fails: free the blank as op 130, then tape and bond it again."
+instruction = "Bond P up as {{setup.bond-b-up-first}} (no stack mic needed — Z0 probes P's top): degrease bar and face B; five fresh 11 3/4 in strips on the bar and five 11 1/4 in on face B, trimmed flush, first centred on FRONT; burnish; CA + accelerator; lower P up within ~10 s; press ~30 s, wait ~1 min. Push-test hard along X and across; try corners with thumbnail."
+inspection = "No movement, no creak, no corner lifts. Fails: free the blank as {{op.free-blank-first}}, then tape and bond it again."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "probe-z-second-cut"
 instruction = "`G54` Z0: P's high point less the {{process.face_cut_mm:in.4dot}} cut (3D probe)."
 instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; ball over the blank at its middle and 1 in in from each end: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = {{process.face_cut_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4 (the face cut less the high point's height over the last spot: the high point then reads {{process.face_cut_mm:in.4dot}}), and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
+id = "face-second-cut"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-03-face (`M6 T1`; set 2800): one level at Z0 over the whole blank. The blank shifts or lifts: as Setup 3."
+instruction = "Run pd-platen-03-face (`M6 T1`; set 2800): one level at Z0 over the whole blank. The blank shifts or lifts: as {{setup.bond-b-up-first}}."
 fluid = "mill"
 settings = "platen-em-half-c360"
 milling_cuts = [
@@ -631,42 +651,47 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Free the blank and clean it and the bar as op 130."
+id = "free-blank-second"
+instruction = "Free the blank and clean it and the bar as {{op.free-blank-first}}."
 
 [[setups]]
+id = "bond-b-up-third"
 machine_kind = "other"
 title = "Bond B up; third cut"
 uses = ["probe"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 3 with the blank turned over end for end again: fresh tape on the bar and on the cut face P, glue between; P down, B up (the arrow pointing up), the FRONT edge flush with the bar's front edge, the first end back on the scribed line, both within 1/16 in."
-zero = { offset = "`G54`", x = "as set in Setup 2", y = "as set in Setup 2", z = "the cut face, B's high point less {{process.face_cut_mm:in.4dot}}" }
+holding = "As {{setup.bond-b-up-first}} with the blank turned over end for end again: fresh tape on the bar and on the cut face P, glue between; P down, B up (the arrow pointing up), the FRONT edge flush with the bar's front edge, the first end back on the scribed line, both within 1/16 in."
+zero = { offset = "`G54`", x = "as set in {{setup.fixture-bar-table}}", y = "as set in {{setup.fixture-bar-table}}", z = "the cut face, B's high point less {{process.face_cut_mm:in.4dot}}" }
 datum = "Program pd-platen-03-face a third time."
-diagram = { file = "diagrams/face-b.svg", alt = "To scale, plan and section, as Setup 3: the blank B up on fresh blue tape, CA glue and blue tape on the bar, P down, the FRONT edge flush with the bar's front edge; the bar on its blocks and jacks under the step clamps; the 1/2 in end mill on a middle pass of pd-platen-03-face along X, arrowed +X, one cut {{process.face_cut_mm:in.4dot}} deep." }
+diagram = { file = "diagrams/face-b.svg", alt = "To scale, plan and section, as {{setup.bond-b-up-first}}: the blank B up on fresh blue tape, CA glue and blue tape on the bar, P down, the FRONT edge flush with the bar's front edge; the bar on its blocks and jacks under the step clamps; the 1/2 in end mill on a middle pass of pd-platen-03-face along X, arrowed +X, one cut {{process.face_cut_mm:in.4dot}} deep." }
 envelope = { x_span_mm = ["{{process.x0_from_bar_left_mm}}", "{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 7.62], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}", "{{process.tape_stack_max_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{process.bar_top_min_mm}}", "{{process.third_cut_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.length_target_mm}}"], seat = "skimmed fixture bar", seat_mm = ["{{process.seat_left_mm}}", "{{process.seat_right_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "blank", kind = "part", area_mm2 = "{{process.bond_patch_area_mm2}}", width_mm = "{{process.height_target_mm}}" }] } }
 
 [[setups.operations]]
+id = "bond-b-up-third"
 tool = "ca-glue"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Bond B up as Setup 3 (no stack mic needed — Z0 probes B's top): degrease bar and face P; five fresh 11 3/4 in strips on the bar and five 11 1/4 in on face P, trimmed flush, first centred on FRONT; burnish; CA + accelerator; lower B up within ~10 s; press ~30 s, wait ~1 min. Push-test hard along X and across; try corners with thumbnail."
-inspection = "No movement, no creak, no corner lifts. Fails: free the blank as op 130, then tape and bond it again."
+instruction = "Bond B up as {{setup.bond-b-up-first}} (no stack mic needed — Z0 probes B's top): degrease bar and face P; five fresh 11 3/4 in strips on the bar and five 11 1/4 in on face P, trimmed flush, first centred on FRONT; burnish; CA + accelerator; lower B up within ~10 s; press ~30 s, wait ~1 min. Push-test hard along X and across; try corners with thumbnail."
+inspection = "No movement, no creak, no corner lifts. Fails: free the blank as {{op.free-blank-first}}, then tape and bond it again."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "probe-z-third-cut"
 instruction = "`G54` Z0: B's high point less the {{process.face_cut_mm:in.4dot}} cut (3D probe)."
 instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; ball over the blank at its middle and 1 in in from each end: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = {{process.face_cut_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4 (the face cut less the high point's height over the last spot: the high point then reads {{process.face_cut_mm:in.4dot}}), and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
+id = "face-third-cut"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-03-face (`M6 T1`; set 2800): one level at Z0 over the whole blank. The blank shifts or lifts: as Setup 3."
+instruction = "Run pd-platen-03-face (`M6 T1`; set 2800): one level at Z0 over the whole blank. The blank shifts or lifts: as {{setup.bond-b-up-first}}."
 fluid = "mill"
 settings = "platen-em-half-c360"
 milling_cuts = [
@@ -674,22 +699,25 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Free the blank and clean it and the bar as op 130."
+id = "free-blank-third"
+instruction = "Free the blank and clean it and the bar as {{op.free-blank-first}}."
 
 [[setups.operations]]
-instruction = "Mic the blank at the middle of its FRONT edge, {{process.z_touch_inset_in:fraction}} in in from that edge; write the reading down: Setup 6 sets Z0 from it, over the same spot."
-inspection = "{{process.third_cut_min_mm:in.4dot}}–{{process.third_cut_max_mm:in.4dot}} (three cuts off the gated blank). Over: a cut was missed or shallow: bond it again as this setup, run pd-platen-03-face once more, free it and mic again. Under: a cut was doubled; at least {{cad.back_face_thickness_min_in:.3dot}}, go on (Setup 6 faces less off P); under that, no stock is left: scrap it and make another from Setup 1."
+id = "mike-thickness-front"
+instruction = "Mic the blank at the middle of its FRONT edge, {{process.z_touch_inset_in:fraction}} in in from that edge; write the reading down: {{setup.bond-p-up-thickness}} sets Z0 from it, over the same spot."
+inspection = "{{process.third_cut_min_mm:in.4dot}}–{{process.third_cut_max_mm:in.4dot}} (three cuts off the gated blank). Over: a cut was missed or shallow: bond it again as this setup, run pd-platen-03-face once more, free it and mic again. Under: a cut was doubled; at least {{cad.back_face_thickness_min_in:.3dot}}, go on ({{setup.bond-p-up-thickness}} faces less off P); under that, no stock is left: scrap it and make another from {{setup.check-blank}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.third_cut_min_mm}}", "{{process.third_cut_max_mm}}"] }]
 
 [[setups]]
+id = "bond-p-up-thickness"
 machine_kind = "other"
 title = "Bond P up; thickness, edges, holes, counterbores, taps"
 uses = ["square", "ca-accelerator", "probe"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 3 with the blank turned over end for end: fresh tape on the bar and on face B, glue between; B down, P up (the arrow pointing down), the FRONT edge flush with the bar's front edge, the other end on the scribed line, both within 1/16 in; the bar's tape cut away over the four relief pockets. The plate lies mirrored against the drawing's view, its bottom edge at the back."
-zero = { offset = "`G54`", x = "the left edge, as set in Setup 2", y = "the bottom edge as drawn, at the back, as set in Setup 2", z = "the plate's underside (B, on the tape stack), set from P's top less the miked thickness, so the stack under it does not enter; elsewhere it differs by at most the stack check's .002" }
+holding = "As {{setup.bond-b-up-first}} with the blank turned over end for end: fresh tape on the bar and on face B, glue between; B down, P up (the arrow pointing down), the FRONT edge flush with the bar's front edge, the other end on the scribed line, both within 1/16 in; the bar's tape cut away over the four relief pockets. The plate lies mirrored against the drawing's view, its bottom edge at the back."
+zero = { offset = "`G54`", x = "the left edge, as set in {{setup.fixture-bar-table}}", y = "the bottom edge as drawn, at the back, as set in {{setup.fixture-bar-table}}", z = "the plate's underside (B, on the tape stack), set from P's top less the miked thickness, so the stack under it does not enter; elsewhere it differs by at most the stack check's .002" }
 datum = "Program pd-platen-04-platen. Work X is the hole table's X LOC, work Y minus its Y LOC (hole B1 at X {{cad.guide_b1_station_in:.3f}}, Y −{{cad.guide_b1_height_in:.3f}})."
 diagram = { file = "diagrams/platen.svg", alt = "To scale, plan and section: the blank P up on its tape stack on the bar, whole, the face skim hatched over it, the bar's relief pockets under it; the 1/2 in end mill on a middle pass of pd-platen-04-platen along X, facing P to {{process.thickness_target_mm:in.3dot}} over the underside (Z0); the edges and the holes, cut later in the file, each in its own picture; X0 at the left edge, Y0 at the back edge." }
 envelope = { x_span_mm = ["{{process.x0_from_bar_left_mm}}", "{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.175], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}", "{{process.tape_stack_max_mm}}", "{{process.third_cut_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{process.bar_top_min_mm}}", "{{process.guide_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
@@ -697,6 +725,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.length_target_mm}}"], seat = "skimmed fixture bar", seat_mm = ["{{process.seat_left_mm}}", "{{process.seat_right_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "platen", kind = "part", area_mm2 = "{{process.bond_patch_area_mm2}}", width_mm = "{{process.height_target_mm}}" }] } }
 
 [[setups.operations]]
+id = "tape-bar-final"
 tool = "tape"
 speed_kind = "other"
 drilling = "none"
@@ -704,19 +733,22 @@ sizing = "other"
 instruction = "Mic the blank at the three stations; degrease the bar and face B; apply five fresh 11 3/4 in strips on the bar and five 11 1/4 in on face B, trimmed flush, first centred on FRONT; burnish both. Knife-cut the bar's tape away over the four relief pockets and lift out the discs so the #50 and tap exit into air."
 
 [[setups.operations]]
+id = "bond-p-up-final"
 tool = "ca-glue"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Glue as Setup 3, keeping the CA bead 1/4 in clear of each pocket; mist accelerator on face B's tape; within ~10 s lower the blank P up on the scribed line and square blade. Press all over ~30 s, wait ~1 min. Mic the stack at the three marked stations and push-test the blank hard."
-inspection = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002 (Z0 below rests on it); no movement, no creak, no corner lifts. Fails: free the blank as op 130, then tape and bond it again."
+instruction = "Glue as {{setup.bond-b-up-first}}, keeping the CA bead 1/4 in clear of each pocket; mist accelerator on face B's tape; within ~10 s lower the blank P up on the scribed line and square blade. Press all over ~30 s, wait ~1 min. Mic the stack at the three marked stations and push-test the blank hard."
+inspection = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002 (Z0 below rests on it); no movement, no creak, no corner lifts. Fails: free the blank as {{op.free-blank-first}}, then tape and bond it again."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the plate's underside, from Setup 5's reading and the 3D probe touched on P over the miked spot. Then the jog check: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}."
-instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the miked spot: the middle of the FRONT edge, {{process.z_touch_inset_in:fraction}} in in), ball over P: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + Setup 5's reading>` (P's top at + the miked thickness: the underside is Z0) and Setter reference with current tool. Probe out. Jog check (files 04 to 08), Z clear: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}, there the plate about .5 in in front of the column's bellows bracket; short of either: stop (the bar has moved since Setup 2)."
+id = "zero-z-underside"
+instruction = "`G54` Z0: the plate's underside, from {{setup.bond-b-up-third}}'s reading and the 3D probe touched on P over the miked spot. Then the jog check: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}."
+instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the miked spot: the middle of the FRONT edge, {{process.z_touch_inset_in:fraction}} in in), ball over P: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{setup.bond-b-up-third}}'s reading>` (P's top at + the miked thickness: the underside is Z0) and Setter reference with current tool. Probe out. Jog check (files 04 to 08), Z clear: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}, there the plate about .5 in in front of the column's bellows bracket; short of either: stop (the bar has moved since {{setup.fixture-bar-table}})."
 
 [[setups.operations]]
+id = "mill-face-edges"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -732,6 +764,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-holes"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -745,6 +778,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-sockets"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-50"
@@ -764,6 +798,7 @@ milling_cuts = [
 # 3.658, so the band check would refuse the drill by .0004 mm of rounding.
 # cam.py checks the drill against the band to .001 mm instead.
 [[setups.operations]]
+id = "drill-guide-holes"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-27"
@@ -780,6 +815,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "plunge-counterbores"
 fluid = "mill"
 speed_kind = "spindle"
 tool = "em-quarter"
@@ -794,6 +830,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mill-counterbores"
 fluid = "mill"
 speed_kind = "spindle"
 tool = "em-quarter"
@@ -807,19 +844,21 @@ settings = "platen-em-quarter-c360"
 # slipped up its collet cuts shallow). Deep or large: the brass is gone. The
 # counterbore's diameter is gauged here, still bonded, so a small one can be
 # cut again (Setup 7 no longer gauges it: no cut in between changes it).
-inspection = "B1 and B10: counterbore depth {{cad.guide_b1_cbore_depth_min_in:.3dot}}–{{cad.guide_b1_cbore_depth_max_in:.3dot}} from P (depth rod); Ø{{cad.guide_b1_cbore_dia_min_in:.2dot}}–{{cad.guide_b1_cbore_dia_max_in:.2dot}} (inside jaws). Shallow or small: the 1/4 in end mill tight in its collet, run pd-platen-04-platen again from its start; check again. Deep or large: do not tap; scrap it and make another from Setup 1."
+inspection = "B1 and B10: counterbore depth {{cad.guide_b1_cbore_depth_min_in:.3dot}}–{{cad.guide_b1_cbore_depth_max_in:.3dot}} from P (depth rod); Ø{{cad.guide_b1_cbore_dia_min_in:.2dot}}–{{cad.guide_b1_cbore_dia_max_in:.2dot}} (inside jaws). Shallow or small: the 1/4 in end mill tight in its collet, run pd-platen-04-platen again from its start; check again. Deep or large: do not tap; scrap it and make another from {{setup.check-blank}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.guide_b1_cbore_depth_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.guide_b1_cbore_dia_band_mm}}" }]
 milling_cuts = [
   { name = "counterbore wall", kind = "side", phase = "finish", cutter_dia_mm = "{{process.cbore_cutter_dia_mm}}", axial_doc_mm = "{{cad.guide_b1_cbore_depth_mm}}", radial_woc_mm = "{{process.cbore_orbit_mm}}", stations_mm = ["{{cad.guide_b1_station_mm}}", "{{cad.guide_b3_station_mm}}", "{{cad.guide_b5_station_mm}}", "{{cad.guide_b7_station_mm}}", "{{cad.guide_b9_station_mm}}"] },
 ]
 
 [[setups.operations]]
+id = "check-length-height"
 instruction = "File done, still bonded: the length and the height with the 3D probe, before tapping."
 instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; its ball beside the platen's edge at mid-thickness, clear of the bar. Reading a size, X: left edge toward +X, then right edge toward −X; then Y: front edge toward +Y, then back edge toward −Y; the step's zero back after each. Probe out."
-inspection = "Length (the X notes) {{cad.right_edge_width_min_in:.3dot}}–{{cad.right_edge_width_max_in:.3dot}}; height (the Y notes) {{cad.top_edge_height_min_in:.3dot}}–{{cad.top_edge_height_max_in:.3dot}}. Over: run pd-platen-04-platen again from its start, check again; still over: smooth-file the right edge (length) or front edge (height) back square by the excess, in place; check again. Under: do not tap; scrap it and make another from Setup 1."
+inspection = "Length (the X notes) {{cad.right_edge_width_min_in:.3dot}}–{{cad.right_edge_width_max_in:.3dot}}; height (the Y notes) {{cad.top_edge_height_min_in:.3dot}}–{{cad.top_edge_height_max_in:.3dot}}. Over: run pd-platen-04-platen again from its start, check again; still over: smooth-file the right edge (length) or front edge (height) back square by the excess, in place; check again. Under: do not tap; scrap it and make another from {{setup.check-blank}}."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_edge_width_band_mm}}" }, { gauge = "mill-y-dro", band_mm = "{{cad.top_edge_height_band_mm}}" }]
 
 [[setups.operations]]
+id = "set-tap-guide"
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
@@ -829,6 +868,7 @@ instruction_detailed = "Chuck the #2-56 plug tap in the T-handle tap wrench. Run
 diagram = { file = "diagrams/tap.svg", alt = "To scale, a section through socket A1: the plate on its tape stack over a relief pocket in the bar (the bar's tape cut away there, only the platen's tape over it); the #2-56 tap in the T-handle wrench in the hole, the tap guide in the spindle with its spring point in the wrench's centre hole; the tap's point {{process.tap_point_depth_mm:in.3dot}} below P, in the pocket. The wrench and the tap's length schematic." }
 
 [[setups.operations]]
+id = "tap-sockets"
 speed_kind = "other"
 tool = "tap-2-56"
 drilling = "none"
@@ -837,24 +877,25 @@ instruction = "Tap {{cad.socket_a1_thread}} through A1 by hand under the tap gui
 instruction_detailed = "Tap's point in A1, drop on flutes only; jog Z down until guide point is pushed fully home. Turn gently (half turn on, quarter back — a #2 tap snaps if forced); stop at noted Z − {{process.tap_point_depth_mm:in.3dot}} with point home. Jog Z up clear, back tap out, blow out, check screw. Repeat with pd-platen-06-tap-2, pd-platen-07-tap-3 and pd-platen-08-tap-4 for A2–A4."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
-inspection = "A #2-56 screw runs through each socket by hand. Binds: run the tap through again under the tap guide and blow out; still binds: try a second screw; binds on both (torn thread): scrap and make another from Setup 1."
+inspection = "A #2-56 screw runs through each socket by hand. Binds: run the tap through again under the tap guide and blow out; still binds: try a second screw; binds on both (torn thread): scrap and make another from {{setup.check-blank}}."
 gauge_checks = "other"
 
 [[setups]]
+id = "free-deburr-inspect"
 machine_kind = "other"
 title = "Free, deburr, inspect"
 uses = ["feeler-gauges", "probe", "deburring-set", "files"]
-machine = "PM-30MV table, spindle off (free the platen; the bar stays clamped; the spindle runs only if op 360 skims B), then bench"
+machine = "PM-30MV table, spindle off (free the platen; the bar stays clamped; the spindle runs only if {{op.mike-platen-thickness}} skims B), then bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished platen seen on its back face, as drawn: sockets A1–A4, guide holes B1–B10 with their counterbores on the far side; the length, the height, B1's station and height from the left and bottom edges." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 inspection = [
-  "Thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}}, micrometer, at the middle of each long edge and of each end (it sets the clearance to the MHA-PD-06 disc). Over: op 360 skims B by the excess. Under: no stock is left: scrap it and make another from Setup 1.",
-  "Form, the thickness's envelope (the drawing is to ASME Y14.5: perfect form at {{cad.back_face_thickness_max_in:.3dot}}): the platen free of all tape on the surface plate, each face down in turn; the largest thickness reading plus the thickest feeler leaf that enters under it anywhere, at most {{cad.back_face_thickness_max_in:.3dot}}. Over: straighten it by hand over the plate's edge and check again; still over: scrap it and make another from Setup 1.",
-  "Hole B1 from the left edge {{cad.guide_b1_station_min_in:.3dot}}–{{cad.guide_b1_station_max_in:.3dot}} and from the bottom edge {{cad.guide_b1_height_min_in:.3dot}}–{{cad.guide_b1_height_max_in:.3dot}}: the #27 drill's shank in the hole, the calipers from the edge over the shank, less half its Ø read with the calipers. Outside: scrap it and make another from Setup 1.",
-  "Guide holes Ø{{cad.guide_b1_dia_min_in:.3dot}}–{{cad.guide_b1_dia_max_in:.3dot}}: the minus set's {{cad.guide_b1_dia_min_in:.3dot}} pin enters every hole, its {{cad.guide_b1_dia_max_in:.3dot}} pin enters none. The {{cad.guide_b1_dia_min_in:.3dot}} pin refused: run the #27 drill through by hand. The {{cad.guide_b1_dia_max_in:.3dot}} pin enters: scrap it and make another from Setup 1.",
+  "Thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}}, micrometer, at the middle of each long edge and of each end (it sets the clearance to the MHA-PD-06 disc). Over: {{op.mike-platen-thickness}} skims B by the excess. Under: no stock is left: scrap it and make another from {{setup.check-blank}}.",
+  "Form, the thickness's envelope (the drawing is to ASME Y14.5: perfect form at {{cad.back_face_thickness_max_in:.3dot}}): the platen free of all tape on the surface plate, each face down in turn; the largest thickness reading plus the thickest feeler leaf that enters under it anywhere, at most {{cad.back_face_thickness_max_in:.3dot}}. Over: straighten it by hand over the plate's edge and check again; still over: scrap it and make another from {{setup.check-blank}}.",
+  "Hole B1 from the left edge {{cad.guide_b1_station_min_in:.3dot}}–{{cad.guide_b1_station_max_in:.3dot}} and from the bottom edge {{cad.guide_b1_height_min_in:.3dot}}–{{cad.guide_b1_height_max_in:.3dot}}: the #27 drill's shank in the hole, the calipers from the edge over the shank, less half its Ø read with the calipers. Outside: scrap it and make another from {{setup.check-blank}}.",
+  "Guide holes Ø{{cad.guide_b1_dia_min_in:.3dot}}–{{cad.guide_b1_dia_max_in:.3dot}}: the minus set's {{cad.guide_b1_dia_min_in:.3dot}} pin enters every hole, its {{cad.guide_b1_dia_max_in:.3dot}} pin enters none. The {{cad.guide_b1_dia_min_in:.3dot}} pin refused: run the #27 drill through by hand. The {{cad.guide_b1_dia_max_in:.3dot}} pin enters: scrap it and make another from {{setup.check-blank}}.",
 ]
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.back_face_thickness_band_mm}}" },
@@ -864,16 +905,19 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Unclamp nothing yet (no waste piece — margin went to chips). Free the platen as op 130 (razor blade worked along its whole length from the bar's front edge), peel its tape low and slow on the surface plate (at .152 thick it bends easily), clean CA with acetone and tape film with isopropyl alcohol, and pick any tape out of the fourteen holes."
+id = "free-platen"
+instruction = "Unclamp nothing yet (no waste piece — margin went to chips). Free the platen as {{op.free-blank-first}} (razor blade worked along its whole length from the bar's front edge), peel its tape low and slow on the surface plate (at .152 thick it bends easily), clean CA with acetone and tape film with isopropyl alcohol, and pick any tape out of the fourteen holes."
 
 # Thickness over (owner 2026-11-29, soften scrap: "re-skim by the measured
 # excess"): the bar is still clamped and G54 untouched, so the platen goes
 # back B up on fresh tape where the blank lay and pd-platen-03-face takes the
 # excess off B at one level (the counterbores, from P, keep their depth).
 [[setups.operations]]
-instruction = "Mike thickness now (first inspection line), bar still clamped. If over: excess = largest reading − {{process.thickness_target_mm:in.3dot}}; bond platen B up as Setup 5 (drawing's top edge on bar's front edge, right edge on scribed line); 3D probe (`M6 T99`) over thickest spot on B: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + excess>` (the thickest spot at + excess) and Setter reference with current tool; probe out; run pd-platen-03-face (`M6 T1`; set 2800); free, clean, re-mike."
+id = "mike-platen-thickness"
+instruction = "Mike thickness now (first inspection line), bar still clamped. If over: excess = largest reading − {{process.thickness_target_mm:in.3dot}}; bond platen B up as {{setup.bond-b-up-third}} (drawing's top edge on bar's front edge, right edge on scribed line); 3D probe (`M6 T99`) over thickest spot on B: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + excess>` (the thickest spot at + excess) and Setter reference with current tool; probe out; run pd-platen-03-face (`M6 T1`; set 2800); free, clean, re-mike."
 
 [[setups.operations]]
+id = "deburr-platen"
 speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
@@ -883,9 +927,11 @@ inspection = "No sharp edge or proud burr anywhere; a #2-56 screw still runs thr
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "clear-fixture-bar"
 instruction = "Peel the bar's tape and wipe the bar (acetone for CA spots). Unclamp the fixture bar; put the blocks, parallels, jacks and clamps away. The bar keeps its skim and pockets for the next platen."
 
 [[setups]]
+id = "blacken"
 machine_kind = "other"
 title = "Blacken (once the Brass Black is in hand)"
 uses = ["sanding-roll", "oil", "brass-black", "cleaner-degreaser"]
@@ -897,12 +943,15 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "clean-scuff-platen"
 instruction = "Finish ({{cad.finish}}; start only with Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil in hand — until then leave bare, tagged AWAITING BRASS BLACK): clean with Cleaner-Degreaser, lightly scuff both faces and the four edges with the 220 sanding roll (not in holes or counterbores), degrease again and rinse with clear water. Hold by edges from here on."
 
 [[setups.operations]]
+id = "apply-brass-black"
 instruction = "Swab or brush Brass Black on every surface, into the holes and the counterbores; let it act about one minute. Rinse in cold water; pat dry. One coat over the whole platen."
 
 [[setups.operations]]
+id = "oil-platen"
 instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the excess."
-inspection = "An even black on both faces and every edge, no bare patch (a bare patch: degrease that patch only, Brass Black on it alone, rinse, dry and wipe on Barricade oil); a #2-56 screw runs through each socket by hand. Tight: do not re-tap; wash the thread with the Cleaner-Degreaser and try again. Still tight: try a second screw; tight on both: the thread is torn: scrap it and make another from Setup 1."
+inspection = "An even black on both faces and every edge, no bare patch (a bare patch: degrease that patch only, Brass Black on it alone, rinse, dry and wipe on Barricade oil); a #2-56 screw runs through each socket by hand. Tight: do not re-tap; wash the thread with the Cleaner-Degreaser and try again. Still tight: try a second screw; tight on both: the thread is torn: scrap it and make another from {{setup.check-blank}}."
 gauge_checks = "other"

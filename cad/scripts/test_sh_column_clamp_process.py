@@ -294,25 +294,27 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
     setup_6 = next(s for s in mill if s["title"] == "Other end to the width: two blanks per clamping")
     for key in ("instruction", "instruction_detailed"):
         assert first_pair in setup_6["operations"][0][key], key
+    resolved_setups = _process_plans.resolve_plan_refs({"setups": PLAN["setups"]})["setups"]
     for setup in mill:
-        operations = setup["operations"]
+        resolved_setup = resolved_setups[PLAN["setups"].index(setup)]
+        operations = resolved_setup["operations"]
         stops = [
             index
             for index, operation in enumerate(operations)
             if operation.get("tool") == "work-stop"
         ]
-        if setup["title"] in no_stop:
-            assert not stops, setup["title"]
-            assert "No work stop here." in setup["datum"], setup["title"]
+        if resolved_setup["title"] in no_stop:
+            assert not stops, resolved_setup["title"]
+            assert "No work stop here." in resolved_setup["datum"], resolved_setup["title"]
             continue
-        if setup["title"] in stop_stands:
-            assert not stops, setup["title"]
-            assert "work stop stand from Setup 2" in setup["datum"], setup["title"]
+        if resolved_setup["title"] in stop_stands:
+            assert not stops, resolved_setup["title"]
+            assert "work stop stand from Setup 2" in resolved_setup["datum"], resolved_setup["title"]
             assert not [
                 operation
                 for operation in operations
                 if re.search(r"3D probe|Zero tab|Z zero|`G54` [XYZ]0|Repeat Setup \d's", operation["instruction"] + operation.get("instruction_detailed", ""))
-            ], setup["title"]
+            ], resolved_setup["title"]
             continue
         (stop,) = stops
         # Every zero of the setup is taken before the stop goes in.
@@ -321,7 +323,7 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
             for index, operation in enumerate(operations)
             if re.search(r"`G54` [XZ]0|Repeat Setup \d's", operation["instruction"])
         ]
-        assert zeros and max(zeros) < stop, setup["title"]
+        assert zeros and max(zeros) < stop, resolved_setup["title"]
 
 
 def test_a_rewrite_inside_one_clock_tick_is_read_again(tmp_path) -> None:

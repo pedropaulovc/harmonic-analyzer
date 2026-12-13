@@ -4,7 +4,7 @@
        − .001. Left: from above, 1.8 px/mm; right: a section across the
        jaws, 3 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 5: the fillers, one level by MDI</text>
+  <text class="title" x="20" y="20">{{setup.fillers-setup-6}}: the fillers, one level by MDI</text>
   <!-- From above, the fixed jaw at the top: the jaws to scale (158.67 mm,
        285.6 px); the 1-1/4 in parallels 6 in long (274.3 px), 1/8 thick
        (5.7 px), one against each jaw; the fillers 19.05 across (34.3 px),

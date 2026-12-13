@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in, from above: the tail stub and the pivot turned; the leaves, Z-.55 to Z-.8434, turned to Ø.1692 in one step, the sharp-nose tool at the end of a pass with its chuck-side corner at Z-.8434; the rest still the 5/8 bar to the jaws; the material the passes took off shaded. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Op 70: the leaves to Ø{{process.leaves_aim_in:.4dot}}, the tool at the end of a pass (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{op.turn-leaves}}: the leaves to Ø{{process.leaves_aim_in:.4dot}}, the tool at the end of a pass (to scale, 300 px/in)</text>
   <rect class="part-kept" x="10.00" y="141.25" width="426.98" height="187.50"/>
   <rect class="part-kept" x="600.00" y="218.50" width="90.00" height="33.00"/>
   <rect class="part-kept" x="525.00" y="225.90" width="75.00" height="18.21"/>

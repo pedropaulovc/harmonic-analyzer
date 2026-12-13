@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 500 px/in, from above in section through the axis: the end of T018's piece, its outside Ø.4154 to Z-.4000; the .0615 reamer from the tailstock through the #53 hole to .42 on the quill, past Z-.4000; its lead chamfer at the front; its feed arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Op 250: the .0615 reamer to .42 on the quill (to scale, 500 px/in)</text>
+  <text class="title" x="20" y="22">{{op.ream-small-bore}}: the .0615 reamer to .42 on the quill (to scale, 500 px/in)</text>
   <rect class="part-kept" x="20.00" y="43.75" width="250.00" height="312.50"/>
   <rect class="part-kept" x="270.00" y="96.15" width="200.00" height="207.70"/>
   <rect class="part-removed" x="260.00" y="184.60" width="210.00" height="30.75"/>

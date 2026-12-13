@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
   <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 140 px/in: the piece in the 3-jaw 1.00 out of the jaw fronts (process.face_stickout_in), the rest back through the chuck (cut at a break line); the AR tool (60° insert, schematic size) on the free end's rim, facing toward the axis. The chuck is schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
-  <text class="title" x="20" y="22">Setup 2, Op 20: the AR tool faces the free end, end T (to scale)</text>
+  <text class="title" x="20" y="22">{{setup.end-t-face-centre}}, {{op.face-end-t}}: the AR tool faces the free end, end T (to scale)</text>
   <rect class="clamp" x="162" y="80.25" width="168" height="46"/>
   <rect class="clamp" x="162" y="213.75" width="168" height="46"/>
   <rect class="fixture-vise" x="136" y="60.25" width="26" height="219.5"/>

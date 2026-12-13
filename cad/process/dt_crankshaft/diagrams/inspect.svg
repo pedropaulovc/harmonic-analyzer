@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
   <!-- Setup 8's hold, seen from the front, not to scale: the finished shaft upright, dome up, gripped on the Ø.687 spigot in the bench vise's aluminium soft jaws (schematic: their size is not on record), the journals, relief and seat hanging below between the jaws. Both cross-holes (the #14 hub taper-pin hole and the Ø.125 pinion pin hole) are made at assembly. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 8: the shaft upright in the bench vise's soft jaws on the spigot, dome up (not to scale)</text>
+  <text class="title" x="20" y="22">{{setup.bench-deburr-mark-oil}}: the shaft upright in the bench vise's soft jaws on the spigot, dome up (not to scale)</text>
   <rect class="fixture-vise" x="193" y="140" width="40" height="90"/>
   <rect class="fixture-vise" x="367" y="140" width="40" height="90"/>
   <rect class="clamp" x="233" y="140" width="40" height="60"/>

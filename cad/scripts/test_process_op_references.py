@@ -75,10 +75,124 @@ def broken_references(plan: dict) -> list[str]:
     ]
 
 
+_BARE_REF = re.compile(r"\b(?:Ops?|Setups?)\s+\d+", re.IGNORECASE)
+_TRAILING_BARE_REF = re.compile(
+    r"\{\{(?:setup|op)\.[^{}]+\}\}(?:\s*(?:[–—-]|,|/|\b(?:and|or|to|through)\b)\s*)\d+(?!\w|\.\d|[-/]\d|\s*(?:in\b|mm\b|rpm\b|sfm\b|deg\b|°|%|tpi\b|unc\b|unf\b|holes?\b|blanks?\b|parts?\b|times\b|passes\b|parallels?\b|blocks?\b|clamps?\b|screws?\b|pins?\b|flutes?\b|jaws?\b|taps?\b|drills?\b|x\b|×))",
+    re.IGNORECASE,
+)
+_CITED_TOKEN = re.compile(r"(?<!\{)\{\{(setup|op)\.([^{}:.]+\.[^{}:]+)(?::d)?\}\}(?!\})")
+
+
+def _resolve_local_and_mask_cited(text: str, numbers: dict[str, dict[str, int]]) -> str:
+    """Validate every ``{{setup.*}}`` / ``{{op.*}}`` token (local and cited),
+    then mask cross-plan citations so external numbers are not checked as local."""
+    _process_plans.bind_ref_tokens(text, numbers)
+    masked = _CITED_TOKEN.sub("cited_ref", text)
+    return _process_plans.bind_ref_tokens(masked, numbers)
+
+
+def _walk_printed_strings(value: object, where: str) -> Iterator[tuple[str, str]]:
+    if isinstance(value, str):
+        yield where, value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if key in _process_plans._REF_SKIP_KEYS:
+                continue
+            yield from _walk_printed_strings(item, f"{where}.{key}")
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            yield from _walk_printed_strings(item, f"{where}[{i}]")
+
+
+def missing_or_invalid_ids(plan: dict) -> list[str]:
+    """Every setup and operation in an enrolled plan must carry a unique kebab-case id."""
+    found: list[str] = []
+    seen_setups: set[str] = set()
+    seen_ops: set[str] = set()
+    for s_idx, setup in enumerate(plan.get("setups", ()), 1):
+        sid = setup.get("id")
+        if not isinstance(sid, str) or not _process_plans.REF_ID_PATTERN.fullmatch(sid):
+            found.append(f"setups[{s_idx}].id: expected a kebab-case id, got {sid!r}")
+        elif sid in seen_setups:
+            found.append(f"setups[{s_idx}].id: duplicate setup id {sid!r}")
+        else:
+            seen_setups.add(sid)
+        for o_idx, op in enumerate(setup.get("operations", ()), 1):
+            oid = op.get("id")
+            if not isinstance(oid, str) or not _process_plans.REF_ID_PATTERN.fullmatch(oid):
+                found.append(f"setups[{s_idx}].operations[{o_idx}].id: expected a kebab-case id, got {oid!r}")
+            elif oid in seen_ops:
+                found.append(f"setups[{s_idx}].operations[{o_idx}].id: duplicate operation id {oid!r}")
+            else:
+                seen_ops.add(oid)
+    return found
+
+
+def bare_number_references(plan_dir: Path, plan: dict) -> list[str]:
+    """Any remaining hardcoded ``Op N`` / ``Setup M`` (or bare trailing number
+    joined to a ``{{op.*}}`` / ``{{setup.*}}`` token) in printed plan text or SVGs."""
+    found: list[str] = []
+    for where, text in _walk_printed_strings(plan, "plan"):
+        for pat in (_BARE_REF, _TRAILING_BARE_REF):
+            for match in pat.finditer(text):
+                found.append(f"{where}: bare reference {match.group(0)!r} (use {{{{op.*}}}} / {{{{setup.*}}}})")
+    for svg in sorted(plan_dir.glob("diagrams/*.svg")):
+        root = ET.parse(svg).getroot()
+        for t in root.iter(f"{_SVG}text"):
+            text = "".join(t.itertext())
+            for pat in (_BARE_REF, _TRAILING_BARE_REF):
+                for match in pat.finditer(text):
+                    found.append(f"diagrams/{svg.name}: bare reference {match.group(0)!r} (use {{{{op.*}}}} / {{{{setup.*}}}})")
+    return found
+
+
+def test_bare_number_references_catches_partial_ranges(tmp_path: Path) -> None:
+    plan = {
+        "setups": [
+            {
+                "id": "face",
+                "operations": [
+                    {"id": "first", "instruction": "Run Ops {{op.first:d}}–210 and Setups {{setup.face:d}} and 7."},
+                    {"id": "ok", "instruction": "Run Ops {{op.first:d}}–{{op.ok:d}}, 4-40 tap, 1/2 in end mill."},
+                ],
+            }
+        ]
+    }
+    found = bare_number_references(tmp_path, plan)
+    assert len(found) == 2
+    assert any("{{op.first:d}}–210" in line for line in found)
+    assert any("{{setup.face:d}} and 7" in line for line in found)
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_every_setup_and_operation_has_a_unique_stable_id(stem: str) -> None:
+    plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
+    assert missing_or_invalid_ids(plan) == []
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_no_bare_op_or_setup_numbers_remain(stem: str) -> None:
+    path = _process_plans.plan_path(stem)
+    plan = tomllib.loads(path.read_text(encoding="utf-8"))
+    assert bare_number_references(path.parent, plan) == []
+
+
 @pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
 def test_every_printed_op_reference_names_an_operation(stem: str) -> None:
-    plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
-    assert broken_references(plan) == []
+    path = _process_plans.plan_path(stem)
+    plan = tomllib.loads(path.read_text(encoding="utf-8"))
+    numbers = _process_plans.ref_numbers(plan, path)
+    # Validate every token (local and cited) and mask cross-plan citations before
+    # checking local op numbering.
+    def mask_walk(val: object) -> object:
+        if isinstance(val, str):
+            return _resolve_local_and_mask_cited(val, numbers)
+        if isinstance(val, list):
+            return [mask_walk(v) for v in val]
+        if isinstance(val, dict):
+            return {k: (v if k in _process_plans._REF_SKIP_KEYS else mask_walk(v)) for k, v in val.items()}
+        return val
+    assert broken_references(mask_walk(plan)) == []  # type: ignore[arg-type]
 
 
 def test_a_reference_past_the_last_operation_is_caught() -> None:
@@ -148,7 +262,9 @@ def pictures(plan: dict) -> Iterator[tuple[int, int | None, list[int], dict]]:
         number += 10 * len(operations)
 
 
-def picture_texts(plan_dir: Path, diagram: dict) -> list[tuple[str, str]]:
+def picture_texts(
+    plan_dir: Path, diagram: dict, numbers: dict[str, dict[str, int]] | None = None
+) -> list[tuple[str, str]]:
     """("title" | "text" | "alt", the text) for a picture's SVG text and alt."""
     root = ET.parse(plan_dir / diagram["file"]).getroot()
     texts = [
@@ -158,7 +274,10 @@ def picture_texts(plan_dir: Path, diagram: dict) -> list[tuple[str, str]]:
         )
         for t in root.iter(f"{_SVG}text")
     ]
-    return [*texts, ("alt", diagram.get("alt", ""))]
+    entries = [*texts, ("alt", diagram.get("alt", ""))]
+    if numbers is None:
+        return entries
+    return [(where, _resolve_local_and_mask_cited(text, numbers)) for where, text in entries]
 
 
 def _opening(text: str) -> list[tuple[str, str]]:
@@ -174,7 +293,8 @@ def _opening(text: str) -> list[tuple[str, str]]:
     return out
 
 
-def picture_problems(plan_dir: Path, plan: dict) -> list[str]:
+def picture_problems(plan_dir: Path, plan: dict, path: Path | None = None) -> list[str]:
+    numbers = _process_plans.ref_numbers(plan, path)
     ops = op_numbers(plan)
     pictured = list(pictures(plan))
     pictured_ops = {op for _, op, _, _ in pictured if op is not None}
@@ -182,7 +302,7 @@ def picture_problems(plan_dir: Path, plan: dict) -> list[str]:
     found = []
     for setup, own_op, setup_ops, diagram in pictured:
         name = f"{diagram['file']} (Setup {setup}{f', Op {own_op}' if own_op else ''})"
-        for where, text in picture_texts(plan_dir, diagram):
+        for where, text in picture_texts(plan_dir, diagram, numbers):
             if where != "alt":
                 found += [
                     f"{name} {where}: {m.group(0)} names Op {n}, not one of the plan's "
@@ -249,7 +369,7 @@ def picture_problems(plan_dir: Path, plan: dict) -> list[str]:
 def test_every_picture_names_its_own_operation_and_setup(stem: str) -> None:
     path = _process_plans.plan_path(stem)
     plan = tomllib.loads(path.read_text(encoding="utf-8"))
-    assert picture_problems(path.parent, plan) == []
+    assert picture_problems(path.parent, plan, path) == []
 
 
 def test_a_picture_naming_another_operation_is_caught(tmp_path: Path) -> None:

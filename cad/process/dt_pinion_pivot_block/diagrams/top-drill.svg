@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- 4 px/mm, as Setup 4's picture (across the jaws from the right end, the front face, +X out of the page). The #9 drill, cutter_dia_mm 4.9784 = 19.9 px, 118 deg point, in the west hold-down (Y -22.352, x=279.19, its first hole), at the bottom of its last peck: point Z -2.496 (hold_tip_height_mm), its full diameter drill_past_mm 1.0 past B, clearing the inner standing 1 in parallel (x=305.10..317.80, captured between the flat 1/2 in parallel at fixed jaw and the flat 1-3/8 in parallel x=165.40..305.10 against moving-side work parallel, <= 0.76 mm play) by >= 3.2 mm even at worst-case play. Drawn short to a break. The east hold-down (Y -5.588, x=346.25) next, clearing the fixed jaw by 3.1 mm and the inner parallel by 4.6 mm. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Op 120, #9 drill (dt-pinion-pivot-block-03-top-holds T3), 4 px/mm: west hold-down, clear of inner 1 in parallel</text>
+  <text class="title" x="20" y="22">{{op.drill-hold-downs}}, #9 drill (dt-pinion-pivot-block-03-top-holds T3), 4 px/mm: west hold-down, clear of inner 1 in parallel</text>
   <text class="title" x="40" y="50">Across the jaws, from the right end, the front face (+X toward you)</text>
   <text class="title" x="520" y="50">Plan</text>
   <rect class="fixture-vise" x="66.95" y="400" width="371.65" height="16"/>

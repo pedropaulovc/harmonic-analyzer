@@ -3,7 +3,7 @@
      The saw's vise jaws and the blade are schematic: jaw size and kerf
      not on record. -->
   <rect class="paper" x="0" y="0" width="760" height="270"/>
-  <text class="title" x="20.0" y="18.0">Setup 1: the 48 in tube; saw the blank off one end, the tube flat in the saw&#8217;s vise (to scale along the tube)</text>
+  <text class="title" x="20.0" y="18.0">{{setup.check-tube-saw-blank}}: the 48 in tube; saw the blank off one end, the tube flat in the saw&#8217;s vise (to scale along the tube)</text>
   <rect class="part-kept" x="30.0" y="94.6" width="354.7" height="30.9"/>
   <rect class="part-rest" x="387.7" y="94.6" width="337.3" height="30.9"/>
   <line class="cutter" x1="386.2" y1="76.0" x2="386.2" y2="144.0"/>

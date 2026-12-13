@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 250 px/in, from above: T018's 2.5 in C675 piece 1.05 out of the 3-jaw; the gear's outside Ø.4154 from Z0 to Z-.4000, the .0615 bore (hidden), the Ø.18 neck from Z-.4000 to Z-.9500; the P1 blade at the neck's last plunge, its chuck-side face at Z-.9500, plunged from the operator's side; the plunges' order toward the chuck arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Op 270: the neck in P1 blade plunges toward the chuck (the 18-tooth gear shown; to scale, 250 px/in)</text>
+  <text class="title" x="20" y="22">{{op.part-neck}}: the neck in P1 blade plunges toward the chuck (the 18-tooth gear shown; to scale, 250 px/in)</text>
   <rect class="part-kept" x="20.00" y="136.88" width="382.50" height="156.25"/>
   <rect class="part-kept" x="402.50" y="192.50" width="137.50" height="45.00"/>
   <rect class="part-kept" x="540.00" y="163.07" width="100.00" height="103.85"/>

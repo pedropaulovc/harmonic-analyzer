@@ -309,6 +309,7 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "bench-check-strip-saw"
 machine_kind = "other"
 title = "Bench: check the strip, saw the piece"
 uses = ["plate"]
@@ -321,6 +322,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -328,13 +330,15 @@ sizing = "other"
 instruction = "Mark a {{process.blank_length_in:.2dot}} (along the roll's length; bends cross the rolling direction) × {{process.blank_width_in:.2dot}} in piece on the roll's corner. Clamp flat between two wood blocks and saw both lines on the waste side with light strokes."
 
 [[setups.operations]]
+id = "file-saw-burr"
 steps = [
   { kind = "action", text = "Lay the piece on the spoil plate and file the saw burr off its sawn edges, the file flat on the plate's top." },
   { kind = "check", text = "The piece lies flat on the plate: no end stands up when the middle is pressed." },
-  { kind = "stop", text = "An end still stands up: press it flat between thumb and plate and check again; still up, saw a new piece off the roll (Ops 10–20)." },
+  { kind = "stop", text = "An end still stands up: press it flat between thumb and plate and check again; still up, saw a new piece off the roll (Ops {{op.saw-blank:d}}–{{op.file-saw-burr:d}})." },
 ]
 
 [[setups]]
+id = "cnc-mill-bond-piece"
 machine_kind = "other"
 title = "CNC mill: bond the piece and its cover; drill the #30 hole"
 uses = ["plate", "cover", "accelerator", "probe"]
@@ -350,15 +354,18 @@ vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.p
 beam = { axis = "x", hold = "plate", extent_mm = ["{{process.piece_x_mm}}", "{{process.piece_end_x_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "piece", kind = "part", area_mm2 = "{{process.blank_area_mm2}}", width_mm = "{{process.blank_width_mm}}" }] } }
 
 [[setups.operations]]
+id = "load-spoil-plate"
 instruction = "Load spoil plate on 1 in parallels per Holding; tap down onto parallels. `G54` X0 plate left end, Y0 fixed jaw: 3D probe."
 instruction_detailed = "Load spoil plate on 1 in parallels per Holding; close vise and tap down onto parallels. 3D probe. Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw. Zero tab X, corner BL: ball .10 below plate top, on the plate's left end. Probe out."
 
 [[setups.operations]]
+id = "check-cover-height"
 instruction = "Caliper the drill cover across its 3/4 in height at both ends."
 inspection = "Cover height {{process.cover_height_min_in:.3dot}}–{{process.cover_height_max_in:.3dot}} at both ends (outside: make another cover from the bar so the program's R plane fits it)."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.cover_height_min_mm}}", "{{process.cover_height_max_mm}}"] }]
 
 [[setups.operations]]
+id = "tape-plate-piece"
 speed_kind = "other"
 tool = "tape"
 drilling = "none"
@@ -366,6 +373,7 @@ sizing = "other"
 instruction = "Degrease plate top, both faces of piece and cover's 1/2 × 1 in face with IPA and wipe dry. Apply blue tape to plate (left end to 3 in against fixed jaw), piece underside, piece top left 1-1/4 in, and cover face; trim flush and burnish hard. Mark piece's left end ({{process.piece_x_mm:in.2dot}}) and back edge ({{process.piece_y_mm:in.2dot}}) on plate tape."
 
 [[setups.operations]]
+id = "bond-piece-cover"
 speed_kind = "other"
 tool = "glue"
 drilling = "none"
@@ -376,21 +384,24 @@ steps = [
 ]
 
 [[setups.operations]]
+id = "probe-z"
 instruction = "3D probe, ball over the bare plate top right of the tape: Z zero + setter reference. Probe out. Console `M6 T1` (#30 drill, at least {{process.drill_30_projection_min_mm:in.2dot}} out of the drill chuck)."
 
 [[setups.operations]]
+id = "test-bond"
 steps = [
   { kind = "action", text = "Bond test (spindle off at its switch and stopped, Z up clear): push the cover hard along and across; try lifting each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: leave plate in vise, free piece and cover per Op 110, peel tape, clean with acetone and repeat Ops 50–80." },
+  { kind = "stop", text = "Any movement: leave plate in vise, free piece and cover per {{op.free-piece}}, peel tape, clean with acetone and repeat Ops {{op.tape-plate-piece:d}}–{{op.test-bond:d}}." },
 ]
 
 [[setups.operations]]
+id = "drill-hole"
 speed_kind = "spindle"
 tool = "drill-30"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Brush one drop on the #30's point and flutes only, none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole: at its opening `M6 T1` the #30 is already in the chuck (Op 70): set 600, then Cycle Start (about 2 min). The #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
+instruction = "Brush one drop on the #30's point and flutes only, none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole: at its opening `M6 T1` the #30 is already in the chuck ({{op.probe-z}}): set 600, then Cycle Start (about 2 min). The #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
 fluid = "drill"
 settings = "dt-pinion-spring-drill-30"
 peck = { step_mm = "{{process.hole_peck_mm}}", retract = "full" }
@@ -401,14 +412,16 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-bond-after-drill"
 steps = [
   { kind = "action", text = "Raise the spindle clear. Push the cover hard along and across with a thumb." },
   { kind = "check", text = "The cover and the piece have not moved: no creak, no lifted corner." },
-  { kind = "stop", text = "Either moved: the hole may have wandered oval; do not drill it again. Setup 3's pins (Op 120) decide the piece." },
+  { kind = "stop", text = "Either moved: the hole may have wandered oval; do not drill it again. {{setup.bench-free-piece-file}}'s pins ({{op.gauge-hole}}) decide the piece." },
   { kind = "action", text = "Take the plate out of the vise, the piece and the cover still bonded on it." },
 ]
 
 [[setups]]
+id = "bench-free-piece-file"
 machine_kind = "other"
 title = "Bench: free the piece; file the outline from the hole"
 uses = ["feelers", "cover"]
@@ -416,23 +429,26 @@ machine = "Bench vise"
 indexing = "none"
 holding = "The piece on edge between two scrap wood blocks in the bench vise, the line being sawn or the edge being filed just above the blocks."
 datum = "The hole: each edge is filed to a calipers reading from it to the far side of the #30 drill's shank pushed through the hole; the strip's edges and the tip from the pad's end."
-diagram = { file = "diagrams/outline.svg", alt = "To scale: the piece from above after Setup 2, the #30 hole, the spring's outline in it and the marker lines 1/32 outside it. Below, from the front, the piece aft edge up between two wood blocks in the bench vise, the junior hacksaw on the aft edge's line." }
+diagram = { file = "diagrams/outline.svg", alt = "To scale: the piece from above after {{setup.cnc-mill-bond-piece}}, the #30 hole, the spring's outline in it and the marker lines 1/32 outside it. Below, from the front, the piece aft edge up between two wood blocks in the bench vise, the junior hacksaw on the aft edge's line." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "free-piece"
 steps = [
   { kind = "action", text = "Free the piece: slide a thin blade (single-edge razor or a .010 feeler) flat under the plate's tape at the piece's edge and work it along until the piece and its cover come off together with the tape." },
   { kind = "action", text = "Peel the piece's top tape back on itself, low and slow, so the cover comes off with it; then peel its underside tape. CA spots: acetone on a rag; tape adhesive film: isopropyl alcohol." },
 ]
 
 [[setups.operations]]
+id = "gauge-hole"
 instruction = "Gauge the hole: the {{process.hole_pin_min_in:.3dot}} pin enters it, the {{process.hole_pin_max_in:.3dot}} pin does not."
 inspection = "Hole Ø{{process.hole_pin_min_in:.3dot}}–{{process.hole_pin_max_in:.3dot}} (#30 DRILL .129, +.004/0)."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = ["{{process.hole_min_mm}}", "{{process.hole_max_mm}}"] }]
 
 [[setups.operations]]
+id = "saw-outline"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -440,6 +456,7 @@ sizing = "other"
 instruction = "Mark outline 1/32 outside nominal from hole centre (pad end {{process.mark_end_from_hole_in:.2dot}}, pad forward {{process.mark_edge_from_hole_in:.2dot}}, aft {{process.mark_aft_from_hole_in:.2dot}}, wing face {{process.mark_wing_from_hole_in:.2dot}}, strip forward {{process.mark_strip_edge_from_hole_in:.2dot}}, tip {{process.mark_tip_from_hole_in:.2dot}}). Clamp between wood blocks and saw just outside each line (aft edge first)."
 
 [[setups.operations]]
+id = "file-pad-edges"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -450,6 +467,7 @@ inspection = "Pad end reading {{process.end_reading_min_in:.3dot}}–{{process.e
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hole_x_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hole_z_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.pad_edge_width_band_mm}}" }]
 
 [[setups.operations]]
+id = "file-wing-strip-tip"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -459,6 +477,7 @@ inspection = "Wing reading {{process.wing_reading_min_in:.3dot}}–{{process.win
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pad_wing_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.strip_edge_width_band_mm}}" }, { gauge = "calipers", band_mm = [52.07, 52.5526] }]
 
 [[setups.operations]]
+id = "stone-faces"
 speed_kind = "other"
 tool = "stone"
 drilling = "none"
@@ -466,14 +485,16 @@ sizing = "other"
 instruction = "Rub both faces flat on the 320-grit face of the stone to take the filing burr off; break every edge and both mouths of the hole with a light stroke of the file, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
+id = "mark-bends"
 instruction = "Set the calipers to {{process.kink_mark_from_end_in:.3dot}}, one jaw on the pad's end, and tick the aft edge with the fine marker at the other jaw's tip: the kink's mark. Tick it again at {{process.foot_mark_from_end_in:.3dot}}: the foot's mark. Lay the strip flat, pad end to your left and the wing away from you, and write I on the face up, near the pad's end: the inside of both bends."
 
 [[setups]]
+id = "bench-vise-form-kink"
 machine_kind = "other"
 title = "Bench vise: form the kink and the foot bend over the #2 shank"
 machine = "Bench vise"
 indexing = "none"
-holding = "The strip upright, pad end up: its outside face flat against the fixed jaw, its I face (Setup 3, the inside of both bends) toward the moving jaw. Standing at the moving jaw facing the fixed jaw, the pad's wing points to your RIGHT and the ticked aft edge to your left. The #2 drill's shank across the jaws between the strip and the moving jaw, its top {{process.shank_top_over_jaw_mm:in.3dot}} over the jaw tops (calipers' depth rod), the flutes out to the side. Close the vise hard: the shank pinches the strip at its axis height."
+holding = "The strip upright, pad end up: its outside face flat against the fixed jaw, its I face ({{setup.bench-free-piece-file}}, the inside of both bends) toward the moving jaw. Standing at the moving jaw facing the fixed jaw, the pad's wing points to your RIGHT and the ticked aft edge to your left. The #2 drill's shank across the jaws between the strip and the moving jaw, its top {{process.shank_top_over_jaw_mm:in.3dot}} over the jaw tops (calipers' depth rod), the flutes out to the side. Close the vise hard: the shank pinches the strip at its axis height."
 datum = "The bend's mark, level with the jaw tops."
 diagram = { file = "diagrams/form.svg", alt = "To scale, end view along the shank from the vise's left end: the strip upright on the fixed jaw, its tip end down, the #2 shank between it and the moving jaw, the kink's mark level with the jaw tops; the blade bent over the shank {{process.kink_on_shank_deg:.1f}}° from upright, a 1/2 in parallel pressing it close to the shank. Callout: the ticked aft edge toward the viewer, the wing away (to the operator's right)." }
 envelope = "other"
@@ -481,13 +502,15 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "check-template-scale"
 steps = [
-  { kind = "action", text = "Read Setup 5's template's 1.000 in bar with the calipers before the first bend." },
+  { kind = "action", text = "Read {{setup.bench-check-free-form}}'s template's 1.000 in bar with the calipers before the first bend." },
   { kind = "check", text = "Bar .995–1.005." },
   { kind = "stop", text = "Out of band: the sheet did not print full size. Print it again at 100 % (never fit to page), then this op again." },
 ]
 
 [[setups.operations]]
+id = "bend-kink"
 speed_kind = "other"
 tool = "mandrel"
 drilling = "none"
@@ -495,10 +518,11 @@ sizing = "other"
 uses = ["protractor"]
 steps = [
   { kind = "action", text = "Kink: clamp tip end down, kink mark at jaw tops, shank top {{process.shank_top_over_jaw_mm:in.3dot}} over jaws. Verify I face toward shank, wing RIGHT, ticked aft edge LEFT (wing left = mirror image; flip before bending)." },
-  { kind = "action", text = "Press blade over shank with a 1/2 in parallel close to shank to {{process.kink_on_shank_deg:.1f}}° (protractor on jaw tops reads {{process.kink_protractor_deg:.1f}}°); stop 2° short first, check on Setup 5 template and sneak up." },
+  { kind = "action", text = "Press blade over shank with a 1/2 in parallel close to shank to {{process.kink_on_shank_deg:.1f}}° (protractor on jaw tops reads {{process.kink_protractor_deg:.1f}}°); stop 2° short first, check on {{setup.bench-check-free-form}} template and sneak up." },
 ]
 
 [[setups.operations]]
+id = "bend-foot"
 speed_kind = "other"
 tool = "mandrel"
 drilling = "none"
@@ -506,10 +530,11 @@ sizing = "other"
 diagram = { file = "diagrams/form-foot.svg", alt = "To scale, end view along the shank from the vise's left end: the strip upright on the fixed jaw, blade down and the kink hanging below the jaws, the foot's mark level with the jaw tops; the foot bent over the shank {{process.bend_on_shank_deg:.1f}}°, past square, a 1/2 in parallel pressing it. Callout: the ticked aft edge toward the viewer, the wing away." }
 steps = [
   { kind = "action", text = "Foot bend: clamp blade down, foot mark at jaw tops, shank top {{process.shank_top_over_jaw_mm:in.3dot}} over jaws. Verify I face and kink inside toward shank, wing RIGHT, ticked aft edge LEFT." },
-  { kind = "action", text = "Press foot over shank with 1/2 in parallel to {{process.bend_on_shank_deg:.1f}}° (just past square, end ~.02 below root); bend to square first, check on Setup 5 template and sneak up." },
+  { kind = "action", text = "Press foot over shank with 1/2 in parallel to {{process.bend_on_shank_deg:.1f}}° (just past square, end ~.02 below root); bend to square first, check on {{setup.bench-check-free-form}} template and sneak up." },
 ]
 
 [[setups]]
+id = "bench-check-free-form"
 machine_kind = "other"
 title = "Bench: check the free form on the template; degrease"
 machine = "Bench"
@@ -526,7 +551,9 @@ inspection = [
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Stand the spring on its aft edge on the template, foot outside face on the foot line and hole centre over its mark; check every band straight down with a loupe. Short of band: return to Setup 4 for a degree more. Past band (full-hard bends crack if reopened) or kink start outside box: scrap and remake from Setup 1."
+id = "check-free-form"
+instruction = "Stand the spring on its aft edge on the template, foot outside face on the foot line and hole centre over its mark; check every band straight down with a loupe. Short of band: return to {{setup.bench-vise-form-kink}} for a degree more. Past band (full-hard bends crack if reopened) or kink start outside box: scrap and remake from {{setup.bench-check-strip-saw}}."
 
 [[setups.operations]]
+id = "degrease-bag"
 instruction = "Degrease the spring with isopropyl alcohol on a clean rag and wipe it dry; bag it labelled with the drawing number."

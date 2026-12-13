@@ -162,8 +162,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Make first", "Have ready the reamed MHA-PD-18 arm, the reamed MHA-PD-10 and MHA-PD-24 (bores wiped clean), and the MHA-PD-29 front nut: the thread is tried in Op 240 and the shank fitted in Op 290."],
-  ["Route", "The pin is turned on the bar under the tailstock centre (Setup 1); Setup 2 makes the split brass bush that holds it at the bench for the tip (Setup 3) and head out on the lathe for the head (Setup 4)."],
+  ["Make first", "Have ready the reamed MHA-PD-18 arm, the reamed MHA-PD-10 and MHA-PD-24 (bores wiped clean), and the MHA-PD-29 front nut: the thread is tried in {{op.check-nut-fit}} and the shank fitted in {{op.try-mates}}."],
+  ["Route", "The pin is turned on the bar under the tailstock centre ({{setup.bar-tip-end-out}}); {{setup.split-bush-face-drill}} makes the split brass bush that holds it at the bench for the tip ({{setup.bench-tip-saw-stub}}) and head out on the lathe for the head ({{setup.turned-round-bush-head}})."],
 ]
 
 [cad]
@@ -387,26 +387,29 @@ name = "Aluminium soft jaws for the bench vise, magnetic, 6 in"
 ref = "soft-jaws-aluminium-6"
 
 [[setups]]
+id = "bar-tip-end-out"
 machine_kind = "lathe"
 title = "Bar: tip end out on the centre; turn the journal and the tail, step the tip's dome, cut both ends in"
 uses = ["live-centre", "saw", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The {{process.bar_length_in:g}} in blank, sawn off the bar with the metal-cutting saw, in the 3-jaw, the rest inside the chuck: nothing projects past the spindle's rear end. Ops 20–30 face and centre its end {{process.face_stickout_in:.2dot}} in out of the jaw fronts; Op 40 draws it out to {{cad.stickout_in:.2dot}} in (the pin, its kerf, the jaws' clearance and the {{process.centre_stub_in:.2dot}} in stub) onto the tailstock live centre, which stays in the stub's centre hole, the quill snug and locked, until the pin is sawn off the bar in Op 140. A restart is the same from Op 20; with under {{process.chuck_grip_in:.2dot}} in (the grip) + {{cad.stickout_in:.2dot}} in left a new blank is sawn."
-zero = { offset = "Carriage DRO", z = "the tip plane, {{process.centre_stub_in:.3dot}} in back from the bar end faced in Op 20" }
-datum = "Z0 set on the faced end once drawn out (Op 40); the sharp-nose tool is set on that faced end (Op 70); the blade is set on the seat in Op 110, its chuck-side face read to the end of the setup."
-diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/4 in bar in the 3-jaw, its end {{process.face_stickout_in:.2dot}} out; the AR tool facing it to the stub's end; hatched, the face it takes off; the stub dotted, waste. Op 40 then draws the bar out to {{cad.stickout_in:.2dot}} onto the live centre." }
+holding = "The {{process.bar_length_in:g}} in blank, sawn off the bar with the metal-cutting saw, in the 3-jaw, the rest inside the chuck: nothing projects past the spindle's rear end. Ops {{op.face-stub:d}}–{{op.centre-drill-stub:d}} face and centre its end {{process.face_stickout_in:.2dot}} in out of the jaw fronts; {{op.load-live-centre}} draws it out to {{cad.stickout_in:.2dot}} in (the pin, its kerf, the jaws' clearance and the {{process.centre_stub_in:.2dot}} in stub) onto the tailstock live centre, which stays in the stub's centre hole, the quill snug and locked, until the pin is sawn off the bar in {{op.saw-head-off}}. A restart is the same from {{op.face-stub}}; with under {{process.chuck_grip_in:.2dot}} in (the grip) + {{cad.stickout_in:.2dot}} in left a new blank is sawn."
+zero = { offset = "Carriage DRO", z = "the tip plane, {{process.centre_stub_in:.3dot}} in back from the bar end faced in {{op.face-stub}}" }
+datum = "Z0 set on the faced end once drawn out ({{op.load-live-centre}}); the sharp-nose tool is set on that faced end ({{op.face-seat}}); the blade is set on the seat in {{op.step-tip-dome}}, its chuck-side face read to the end of the setup."
+diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/4 in bar in the 3-jaw, its end {{process.face_stickout_in:.2dot}} out; the AR tool facing it to the stub's end; hatched, the face it takes off; the stub dotted, waste. {{op.load-live-centre}} then draws the bar out to {{cad.stickout_in:.2dot}} onto the live centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.jaw_z_mm}}", centre_z_mm = "{{process.centre_stub_mm}}" }
 
 [[setups.operations]]
+id = "check-pin-bore"
 cut_kind = "other"
 instruction = "Try the pin-gauge set's .126 pin, then its .127 pin, in the MHA-PD-18 pin bore from each face, by hand and clean, never forced."
 inspection = "Bond clearance (.0010–.0025 on ≤.1250 shank): the .126 pin enters and the .127 pin does not enter the pin bore. Tight or oversize: stop; re-ream or remake MHA-PD-18 first."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [3.2004, 3.2258] }]
 
 [[setups.operations]]
+id = "face-stub"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -418,6 +421,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "centre-drill-stub"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre-drill"
@@ -429,10 +433,12 @@ settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
 [[setups.operations]]
+id = "load-live-centre"
 cut_kind = "other"
 instruction = "Swap the drill chuck for the MT3 live centre. Ease the jaws, draw the bar out to {{cad.stickout_in:.2dot}} in out of the jaw fronts (rule), bring the centre into its hole just snug and tighten the jaws. Draw the quill back about 1/2 in (the AR's holder would reach the centre's nose), touch the AR on the faced end's rim and set DRO Z to +{{process.centre_stub_in:.3dot}}: Z0 is the tip plane. The centre back in its hole, snug; lock the tailstock and quill."
 
 [[setups.operations]]
+id = "rough-journal"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Journal rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{process.seat_rough_z_mm}}", kept_start_z_mm = "{{cad.outer_far_out_near_z_mm}}", kept_end_z_mm = "{{process.seat_rough_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.outer_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.outer_rough_dia_mm}}" },
@@ -441,12 +447,13 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough in passes of .0038 in on the radius, the tool clear of the centre at the start of each, each pass starting at Z+{{process.turn_start_z_mm:in.3dot}} in the stub (the journal runs on into it, so the tip cut in Op 120 leaves no collar): from there to Z{{process.seat_rough_z_mm:in.3dot}} (.005 short of the seat) to Ø{{cad.outer_rough_dia_mm:in.4dot}}."
+instruction = "Rough in passes of .0038 in on the radius, the tool clear of the centre at the start of each, each pass starting at Z+{{process.turn_start_z_mm:in.3dot}} in the stub (the journal runs on into it, so the tip cut in {{op.cut-in-tip}} leaves no collar): from there to Z{{process.seat_rough_z_mm:in.3dot}} (.005 short of the seat) to Ø{{cad.outer_rough_dia_mm:in.4dot}}."
 settings = "lathe-ar-light-1018"
 feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]
+id = "turn-head"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Head", phase = "rough", start_z_mm = "{{process.seat_rough_z_mm}}", end_z_mm = "{{process.head_turn_end_z_mm}}", kept_start_z_mm = "{{cad.step_head_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_head_far_out_far_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.step_head_turn_min_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.head_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_head_turn_min_mm}}" },
@@ -459,10 +466,11 @@ instruction = "Turn the head from the seat back to Z{{process.head_turn_end_z_mm
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
-inspection = "Head Ø{{cad.step_head_dia_min_in:.3dot}}–{{cad.step_head_dia_max_in:.3dot}}, calipers, spindle stopped. Over: another pass. Under: scrap; restart from Op 20."
+inspection = "Head Ø{{cad.step_head_dia_min_in:.3dot}}–{{cad.step_head_dia_max_in:.3dot}}, calipers, spindle stopped. Over: another pass. Under: scrap; restart from {{op.face-stub}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_head_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "face-seat"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -477,6 +485,7 @@ inspection = "Seat faced clean out to head rim, by eye: no step, corner sharp to
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "finish-journal"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Journal finish", phase = "finish", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.outer_far_out_far_z_mm}}", kept_start_z_mm = "{{cad.outer_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.outer_far_out_far_z_mm}}", start_diameter_mm = "{{cad.outer_rough_dia_mm}}", end_diameter_mm = "{{process.polish_dia_min_mm}}", max_radial_doc_mm = "{{process.finish_radial_doc_mm}}", feed_mm_rev = "{{process.finish_feed_mm_rev}}", minimum_diameter_mm = "{{process.polish_dia_min_mm}}" },
@@ -489,16 +498,18 @@ instruction = "Finish the journal from Z+{{process.turn_start_z_mm:in.3dot}} in 
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Stock for polishing, not acceptance. Over {{process.polish_dia_max_in:.4dot}}: another light pass. {{process.polish_stop_in:.4dot}}–{{process.polish_dia_max_in:.4dot}}: on to Op 90. .1245–{{process.polish_stop_in:.4dot}}: skip polishing there. Under .1245: scrap; restart Op 20."
+inspection = "Stock for polishing, not acceptance. Over {{process.polish_dia_max_in:.4dot}}: another light pass. {{process.polish_stop_in:.4dot}}–{{process.polish_dia_max_in:.4dot}}: on to {{op.polish-journal}}. .1245–{{process.polish_stop_in:.4dot}}: skip polishing there. Under .1245: scrap; restart {{op.face-stub}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = [3.175, "{{process.polish_dia_max_mm}}"] }]
 
 [[setups.operations]]
+id = "polish-journal"
 cut_kind = "other"
-instruction = "Polish the journal (Ra 63 or finer): spindle about 600 rpm, 400-grit abrasive cloth backed by a flat file, stroked steadily along the journal from the seat to Z-.3300 (the tail starts there), never wrapped round the work; keep it off the seat's face. Every few strokes stop the spindle and mike it at three stations: by the seat, the middle and by Z-.4000. Stop when every station first reads {{process.polish_stop_in:.4dot}} or just under: the mates are tried in Op 290."
-inspection = "Every station ≤{{process.polish_stop_in:.4dot}} and ≥.1245 (note 1 bond clearance in MHA-PD-18), no taper. Over {{process.polish_stop_in:.4dot}}: polish high spot only. Under .1245: scrap; restart Op 20. Running fit accepted on mates in Op 290."
+instruction = "Polish the journal (Ra 63 or finer): spindle about 600 rpm, 400-grit abrasive cloth backed by a flat file, stroked steadily along the journal from the seat to Z-.3300 (the tail starts there), never wrapped round the work; keep it off the seat's face. Every few strokes stop the spindle and mike it at three stations: by the seat, the middle and by Z-.4000. Stop when every station first reads {{process.polish_stop_in:.4dot}} or just under: the mates are tried in {{op.try-mates}}."
+inspection = "Every station ≤{{process.polish_stop_in:.4dot}} and ≥.1245 (note 1 bond clearance in MHA-PD-18), no taper. Over {{process.polish_stop_in:.4dot}}: polish high spot only. Under .1245: scrap; restart {{op.face-stub}}. Running fit accepted on mates in {{op.try-mates}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = [3.1623, 3.175] }]
 
 [[setups.operations]]
+id = "turn-tail"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Tail rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_far_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_far_out_far_z_mm}}", start_diameter_mm = "{{process.polish_dia_min_mm}}", end_diameter_mm = "{{cad.step_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_rough_dia_mm}}" },
@@ -508,14 +519,15 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "The tail (#4-40 die): from Z+{{process.turn_start_z_mm:in.3dot}} in stub to shoulder at Z{{cad.step_far_out_far_z_mm:in.3dot}} ({{process.tail_shoulder_in:.2dot}} from seat), rough ≤.0038/side to Ø{{cad.step_rough_dia_mm:in.4dot}}, then finish to Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (mike both ends). Spindle stopped: touch seat then shoulder, note DRO Z difference for Op 240."
+instruction = "The tail (#4-40 die): from Z+{{process.turn_start_z_mm:in.3dot}} in stub to shoulder at Z{{cad.step_far_out_far_z_mm:in.3dot}} ({{process.tail_shoulder_in:.2dot}} from seat), rough ≤.0038/side to Ø{{cad.step_rough_dia_mm:in.4dot}}, then finish to Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (mike both ends). Spindle stopped: touch seat then shoulder, note DRO Z difference for {{op.check-nut-fit}}."
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, ~.002 rough / .001 in/rev finish"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-inspection = "Tail Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (over: light pass); shoulder {{process.tail_shoulder_min_in:.2dot}}–{{process.tail_shoulder_max_in:.2dot}} from seat. Under Ø or shoulder out: scrap; restart Op 20."
+inspection = "Tail Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (over: light pass); shoulder {{process.tail_shoulder_min_in:.2dot}}–{{process.tail_shoulder_max_in:.2dot}} from seat. Under Ø or shoulder out: scrap; restart {{op.face-stub}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }, { gauge = "lathe-z-dro", band_mm = ["{{process.tail_shoulder_min_mm}}", "{{process.tail_shoulder_max_mm}}"] }]
 
 [[setups.operations]]
+id = "step-tip-dome"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "blade"
@@ -527,12 +539,13 @@ settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
+id = "cut-in-tip"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "blade"
 drilling = "none"
 sizing = "other"
-instruction = "Cut in with the blade's chuck-side face at Z0 (the DRO as Op 110 set it) to about Ø.04, the centre still in. Withdraw the blade and stop the spindle."
+instruction = "Cut in with the blade's chuck-side face at Z0 (the DRO as {{op.step-tip-dome}} set it) to about Ø.04, the centre still in. Withdraw the blade and stop the spindle."
 diagram = { file = "diagrams/bar-tip.svg", alt = "To scale: the 1/16 P1 blade, its chuck-side face at the tip's station, {{cad.far_end_station_in:.2dot}} from the seat, cut in to about Ø.04 with the centre still in; the stepped dome behind it, the stub beyond it waste." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
@@ -546,17 +559,19 @@ cut_diameter_mm = "{{cad.step_dia_mm}}"
 # (the core .04–.10 above the soft jaws; the tail .33 out of the split
 # bush, under the 1 in screen for a filed or die-cut station).
 [[setups.operations]]
+id = "cut-in-head"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "blade"
 drilling = "none"
 sizing = "other"
-instruction = "Set a tray on the ways under the head. With the DRO as Op 110 set it (it reads the blade's chuck-side face), cut in at the head with that face at Z-{{process.head_cut_chuck_face_in:.4dot}} (the blade's width puts its other side on the part-off line, {{cad.part_off_in:.3dot}} back from Z0: the head left long, faced to its thickness in Op 250), to about Ø.04, the centre still in. Withdraw the blade and stop the spindle."
+instruction = "Set a tray on the ways under the head. With the DRO as {{op.step-tip-dome}} set it (it reads the blade's chuck-side face), cut in at the head with that face at Z-{{process.head_cut_chuck_face_in:.4dot}} (the blade's width puts its other side on the part-off line, {{cad.part_off_in:.3dot}} back from Z0: the head left long, faced to its thickness in {{op.face-head}}), to about Ø.04, the centre still in. Withdraw the blade and stop the spindle."
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade at the head, its tailstock-side face {{cad.part_off_in:.3dot}} from the tip's station, cut in to about Ø.04; the live centre still in the stub beyond the tip's cut." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
 
 [[setups.operations]]
+id = "saw-head-off"
 cut_kind = "other"
 speed_kind = "other"
 tool = "hacksaw"
@@ -566,18 +581,20 @@ instruction = "Spindle stopped, the centre still in: saw the head's core through
 diagram = { file = "diagrams/bar-saw.svg", alt = "To scale: the junior hacksaw's blade in the blade's cut at the head, sawing the Ø.04 core across the bar; the live centre still in the stub; spindle stopped." }
 
 [[setups]]
+id = "split-bush-face-drill"
 machine_kind = "lathe"
 title = "Split bush: face, drill, ream, slit"
 uses = ["saw"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "A {{process.bush_length_in:.2dot}} in piece sawn off the Ø{{process.bush_dia_in:.2dot}} brass bar with the metal-cutting saw, in the 3-jaw on {{process.bush_grip_in:.2dot}} in, the rest out of the jaw fronts. The pin's Ø.125 shank is under the 3-jaw's least grip (Ø.175): this bush holds it in Setups 3 and 4."
+holding = "A {{process.bush_length_in:.2dot}} in piece sawn off the Ø{{process.bush_dia_in:.2dot}} brass bar with the metal-cutting saw, in the 3-jaw on {{process.bush_grip_in:.2dot}} in, the rest out of the jaw fronts. The pin's Ø.125 shank is under the 3-jaw's least grip (Ø.175): this bush holds it in Setups {{setup.bench-tip-saw-stub:d}} and {{setup.turned-round-bush-head:d}}."
 datum = "None read: the hole is drilled and reamed from the tailstock, on the spindle's axis, right through the piece."
 diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, a nick on its rim at jaw 1; the AR tool facing its end. The hole is drilled and reamed later, each in its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.bush_stickout_mm}}", minimum_diameter_mm = "{{process.bush_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-bush"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -590,6 +607,7 @@ fluid = "copper_alloys.turn"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
+id = "spot-bush"
 fluid = "copper_alloys.drill"
 cut_kind = "other"
 speed_kind = "spindle"
@@ -602,6 +620,7 @@ feed = "tailstock quill by hand"
 cut_diameter_mm = 2.0
 
 [[setups.operations]]
+id = "drill-bush"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-31"
@@ -617,6 +636,7 @@ hole_depth_mm = "{{process.bush_length_mm}}"
 peck = { step_mm = 3.048, retract = "full" }
 
 [[setups.operations]]
+id = "ream-bush"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer"
@@ -630,6 +650,7 @@ fluid = "copper_alloys.ream"
 cut_diameter_mm = 3.2004
 
 [[setups.operations]]
+id = "saw-bush-slit"
 cut_kind = "other"
 speed_kind = "other"
 tool = "hacksaw"
@@ -651,6 +672,7 @@ gauge_checks = "other"
 # .04-.10 above the soft jaws' top (the stub's Ø.11 .0375 and the blade's
 # .0625 cut).
 [[setups]]
+id = "bench-tip-saw-stub"
 machine_kind = "other"
 title = "Bench: the tip: saw the stub off, file the dome, cut the thread"
 uses = ["soft-jaws", "die-stock"]
@@ -659,20 +681,22 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-holding = "The bench vise, its aluminium soft jaws. Op 200: the stub's Ø.25 end down in the jaws, its shoulder at the jaws' top, the pin standing up out of them. From Op 210: the pin in the split bush, tail first from below until the bush's top face meets the tail's shoulder, the bush gripped upright in the jaws so it closes on the journal; the tail stands {{process.tail_out_in:.2dot}} up out of it."
-datum = "None set: the tip's station is read from the seat face with the calipers (Op 200); the die runs down to the bush's top face, at the shoulder."
+holding = "The bench vise, its aluminium soft jaws. {{op.saw-stub-off}}: the stub's Ø.25 end down in the jaws, its shoulder at the jaws' top, the pin standing up out of them. From {{op.file-tip-dome}}: the pin in the split bush, tail first from below until the bush's top face meets the tail's shoulder, the bush gripped upright in the jaws so it closes on the journal; the tail stands {{process.tail_out_in:.2dot}} up out of it."
+datum = "None set: the tip's station is read from the seat face with the calipers ({{op.saw-stub-off}}); the die runs down to the bush's top face, at the shoulder."
 diagram = { file = "diagrams/tip-saw.svg", alt = "The stub's Ø.25 end in the bench vise's soft jaws, the pin standing up; the junior hacksaw's blade in the blade's cut at the tip's station, sawing the Ø.04 core." }
 
 [[setups.operations]]
+id = "saw-stub-off"
 speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
 instruction = "The stub in the soft jaws as Holding, the pin held up by hand: saw the tip's core through with the junior hacksaw in the blade's cut, against the pin's side. The cut stands about .04–.10 above the jaws. Stone the pip off the apex. With the calipers' outside jaws read the pin from the apex to the head's parted end, then the head from the seat face (one jaw tip beside the journal) to that end: the first less the second is seat to apex."
-inspection = "Seat face to apex {{cad.far_end_station_min_in:.3dot}}–{{cad.far_end_station_max_in:.3dot}}. Out: scrap; restart from Op 20."
+inspection = "Seat face to apex {{cad.far_end_station_min_in:.3dot}}–{{cad.far_end_station_max_in:.3dot}}. Out: scrap; restart from {{op.face-stub}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_station_band_mm}}" }]
 
 [[setups.operations]]
+id = "file-tip-dome"
 speed_kind = "other"
 tool = "file"
 uses = ["radius-tip"]
@@ -683,6 +707,7 @@ inspection = "Dome R{{cad.dome_far_radius_min_in:.3dot}}–{{cad.dome_far_radius
 gauge_checks = [{ gauge = "radius-gages-starrett-167-060-080", band_mm = "{{cad.dome_far_radius_band_mm}}" }]
 
 [[setups.operations]]
+id = "cut-thread"
 speed_kind = "other"
 tool = "die"
 drilling = "none"
@@ -693,47 +718,52 @@ feed = "by hand, die stock"
 fluid = "thread"
 
 [[setups.operations]]
+id = "finish-thread"
 speed_kind = "other"
 tool = "die"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the die over in the stock, its back face (the less chamfered) toward the tip, and run it down again to the shoulder as in Op 220, kept square the same way: its shorter lead takes the full thread to within {{cad.thread_incomplete_max_in:.2dot}} of the shoulder. Back it off."
+instruction = "Turn the die over in the stock, its back face (the less chamfered) toward the tip, and run it down again to the shoulder as in {{op.cut-thread}}, kept square the same way: its shorter lead takes the full thread to within {{cad.thread_incomplete_max_in:.2dot}} of the shoulder. Back it off."
 feed = "by hand, die stock"
 fluid = "thread"
 
 [[setups.operations]]
+id = "check-nut-fit"
 instruction = "Wipe the thread; run the MHA-PD-29 front nut on by hand from the tip until it stops. Take the pin out of the bush. Read it with the calipers' inside jaws, beside the journal, from the seat face to the nut's rear face. Run the nut off."
-inspection = "Nut runs on smoothly, no shake/torn thread, stops ≤ Op 100 shoulder + {{cad.thread_incomplete_max_in:.2dot}}. Tight: close die slightly, re-run Op 230. Short of shoulder: re-run Op 230 firmly. Shake, torn, or still short: scrap."
+inspection = "Nut runs on smoothly, no shake/torn thread, stops ≤ {{op.turn-tail}} shoulder + {{cad.thread_incomplete_max_in:.2dot}}. Tight: close die slightly, re-run {{op.finish-thread}}. Short of shoulder: re-run {{op.finish-thread}} firmly. Shake, torn, or still short: scrap."
 gauge_checks = [{ gauge = "calipers", offset_band_mm = [0.0, "{{cad.thread_incomplete_max_mm}}"], nominal_mm = 38.608 }]
 
 [[setups]]
+id = "turned-round-bush-head"
 machine_kind = "lathe"
 title = "Turned round in the bush, head out: face the head, step and file its dome"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The pin's shank in the split bush, the head out {{cad.outer_stickout_datum_mm:in.2dot}} in from the bush's front face; the bush in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, the jaws closed until the pin cannot be turned by hand. The rest of the pin runs on through the bush into the chuck. The jaws never touch the pin."
-zero = { offset = "DRO", z = "the head's faced end (Op 250, the AR tool)" }
-datum = "The dome's steps (Op 260) are read from Z0."
+zero = { offset = "DRO", z = "the head's faced end ({{op.face-head}}, the AR tool)" }
+datum = "The dome's steps ({{op.step-head-dome}}) are read from Z0."
 diagram = { file = "diagrams/head.svg", alt = "To scale: the pin's shank in the split bush, the bush in the 3-jaw with its nick at jaw 1, the head {{cad.outer_stickout_datum_mm:in.2dot}} out; the AR tool facing the head; the R.18 dome's steps have their own picture." }
 # The jaws hold the bush (grip and stock its Ø.50); the pin's shank is the
 # least diameter the stick-out is screened on.
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-head"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the head's parted end square in light skims, to the centre with no pip, until it reads in its window: it comes off about .12–.14 long ({{cad.part_off_in:.3dot}} less Op 200's reading). Between skims, spindle stopped, read the head with the calipers from the seat face (one jaw beside the shank) to the faced end. Set DRO Z0 on the faced end."
+instruction = "Face the head's parted end square in light skims, to the centre with no pip, until it reads in its window: it comes off about .12–.14 long ({{cad.part_off_in:.3dot}} less {{op.saw-stub-off}}'s reading). Between skims, spindle stopped, read the head with the calipers from the seat face (one jaw beside the shank) to the faced end. Set DRO Z0 on the faced end."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
-inspection = "Head {{process.head_face_min_in:.3dot}}–{{process.head_face_max_in:.3dot}} thick, seat to faced end (holds {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}} land after Op 270). Over: another skim. Under: scrap; restart Op 20."
+inspection = "Head {{process.head_face_min_in:.3dot}}–{{process.head_face_max_in:.3dot}} thick, seat to faced end (holds {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}} land after {{op.file-head-dome}}). Over: another skim. Under: scrap; restart {{op.face-stub}}."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.head_face_min_mm}}", "{{process.head_face_max_mm}}"] }]
 
 [[setups.operations]]
+id = "step-head-dome"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -746,6 +776,7 @@ feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
 
 [[setups.operations]]
+id = "file-head-dome"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "file"
@@ -758,6 +789,7 @@ inspection = "Dome R{{cad.dome_datum_radius_min_in:.2dot}}–{{cad.dome_datum_ra
 gauge_checks = [{ gauge = "radius-gauges", band_mm = "{{cad.dome_datum_radius_band_mm}}" }]
 
 [[setups]]
+id = "bench-deburr-try-mates"
 machine_kind = "other"
 title = "Bench: deburr, try the mates, oil"
 machine = "Bench"
@@ -768,6 +800,7 @@ beam = "other"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished pin: the R.18 head dome, the Ø.20 head, the one-diameter (Ø.125) shank made to fit its mates, the #4-40 tail and the R.07 tip dome." }
 
 [[setups.operations]]
+id = "deburr"
 instruction = "With a fine stone, take the burr off the thread's start at the tip dome, break the head's two outer edges and the journal's edge at the tail's shoulder R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; keep the stone off the seat's inside corner, the journal's length and the thread's flanks."
 
 # The mates are tried once, here, on the finished pin: the journal was
@@ -776,9 +809,11 @@ instruction = "With a fine stone, take the burr off the thread's start at the ti
 # has a tight bore (its own traveler re-reams it) and the pin is never
 # polished again off the centre (rule T9).
 [[setups.operations]]
+id = "try-mates"
 instruction = "Look over the shank where the bush held it. Wipe the journal and the bores clean; a drop of {{fluid.fit}} on the journal. By hand, never forced, slide on over the tail up to the seat, one at a time: each of {{cad.outer_mates}} (turn it, and rock it at both ends of the journal), then the MHA-PD-18 pin bore. Wipe the oil off the pin and out of the MHA-PD-18 bore: it is bonded there."
 inspection = "Note 1: each mate enters by hand, turns free along journal, no shake; the arm slides on by hand up to the seat; no mark/nick. Mark or every mate shakes: scrap pin. One mate binds/shakes: fix that mate's bore."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "oil-and-kit"
 instruction = "Finish: wipe the pin with {{fluid.finish}} (MHA-PD-00 degreases it before the bond). Keep it with MHA-PD-18, MHA-PD-10, MHA-PD-24 and MHA-PD-29, the parts it was fitted to."

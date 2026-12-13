@@ -63,7 +63,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["As supplied", "Leave the pin as supplied except the hole and its deburr (Op 70)."],
+  ["As supplied", "Leave the pin as supplied except the hole and its deburr ({{op.deburr-hole}})."],
 ]
 
 [cad]
@@ -208,6 +208,7 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "bench-receive-pin"
 machine_kind = "other"
 title = "Bench: receive the pin"
 uses = ["gauge-blocks-mitutoyo"]
@@ -220,16 +221,18 @@ beam = "other"
 diagram = { file = "diagrams/pin.svg", alt = "The bought No. 3 taper pin: its big end, the crown on it, and the 1-3/4 length." }
 
 [[setups.operations]]
+id = "mike-big-end"
 instruction = "Take a pin from the pack. Mike its big end just in from its rim; write the reading B and the spacer S = B − {{process.spacer_under_big_end_in:.3dot}} on this sheet, and wring S from two gauge blocks (a .100x and a .1xx) to the nearest .0001 they make."
 
 [[setups]]
+id = "mill-45-ring-hole"
 machine_kind = "other"
 title = "Mill: the #45 ring hole"
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise, a strip of paper folded over each jaw. One 1 in, 6 in long parallel of the 1/8 in thick sets standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The pin on its top edge along the jaws, the big end to the LEFT, {{process.big_end_overhang_mm:in.2dot}} in out past the jaws' left face; the spacer S (Setup 1) on the parallel's right end, so the moving jaw closes square on the pin. Under the hole nothing but air."
+holding = "The PM 6 in vise, a strip of paper folded over each jaw. One 1 in, 6 in long parallel of the 1/8 in thick sets standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The pin on its top edge along the jaws, the big end to the LEFT, {{process.big_end_overhang_mm:in.2dot}} in out past the jaws' left face; the spacer S ({{setup.bench-receive-pin}}) on the parallel's right end, so the moving jaw closes square on the pin. Under the hole nothing but air."
 zero = { offset = "`G54`", x = "the big end's rim plane, +X along the pin", y = "the pin's axis at the hole, +Y toward the fixed jaw", z = "the pin's top at the hole" }
 datum = "Program dt-crank-pin-01-ring-hole."
 diagram = { file = "diagrams/hole.svg", alt = "dt-crank-pin-01-ring-hole T2, to scale, from the front: the pin on the 1 in x 6 in parallel on edge, its big end out past the jaws' left face, the gauge-block spacer on the parallel's right end; the #45 drill through the overhang {{cad.ring_hole_station_in:.2dot}} from the big end's rim, into air." }
@@ -238,17 +241,21 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_y_mm}}", alon
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_x_mm}}"], clamp_mm = ["{{process.big_end_overhang_mm}}", "{{cad.envelope_x_mm}}"], section_mm = { diameter = "{{cad.taper_small_dia_ref}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "load-pin"
 instruction = "Load the pin: set the big end out past the jaws' left face, .24–.26 on the calipers' depth rod, the calipers' end on the jaws' left face and the rod's tip on the rim's edge, off the crowned middle (never under .24, never over .26: past it the spacer outgrows the gripped section). Stand the spacer S on the parallel's right end, its 1.375 length along the jaws. Tap the pin down onto the parallel while closing the vise; it must not turn by hand."
 
 [[setups.operations]]
+id = "probe-x-rim"
 instruction = "`G54` X0 the big end's rim: 3D probe."
-instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end; note the DRO Y. The pin top's place on Z (Reading a size, a face's place): Zt. `G0 Y<the noted Y>`, X left of the big end; `G0 Z<Zt − (B/2 + {{process.ball_radius_mm:in.4dot}})>` (B, Op 10; ball radius): the ball's centre on the axis. Zero tab X, corner BL: on the crown's apex; then `G10 L20 P1 X<the DRO X − {{process.rim_apex_x_mm:in.4dot}}>` (crown's apex at −{{process.rim_apex_x_mm:in.4dot}})."
+instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end; note the DRO Y. The pin top's place on Z (Reading a size, a face's place): Zt. `G0 Y<the noted Y>`, X left of the big end; `G0 Z<Zt − (B/2 + {{process.ball_radius_mm:in.4dot}})>` (B, {{op.mike-big-end}}; ball radius): the ball's centre on the axis. Zero tab X, corner BL: on the crown's apex; then `G10 L20 P1 X<the DRO X − {{process.rim_apex_x_mm:in.4dot}}>` (crown's apex at −{{process.rim_apex_x_mm:in.4dot}})."
 
 [[setups.operations]]
+id = "probe-y-z"
 instruction = "`G54` Y0 pin axis (midway, Reading a size) and Z0 pin top at the hole: 3D probe."
 instruction_detailed = "Raise probe above pin; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}`, jog Y clear on moving-jaw side, lower to `Z<Zt − (B/2 + {{process.ball_radius_mm:in.4dot}})>`: Y0 midway between sides (Reading a size, +Y first; raise to cross over). Raise Z clear; MDI `G0 X{{cad.ring_hole_x_mm:in.4dot}} Y0.0000`, ball over pin top: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
+id = "spot-ring-hole"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -260,6 +267,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-ring-hole"
 speed_kind = "spindle"
 tool = "drill-45"
 drilling = "twist_drill"
@@ -275,11 +283,12 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "bench-deburr-check-oil"
 machine_kind = "other"
 title = "Bench: deburr, check, oil"
 uses = ["soft-jaws", "v-blocks", "surface-plate"]
 machine = "Bench"
-holding = "In the hand; the bench vise with aluminium soft jaws, the pin gripped lightly at its small end, if needed. For the web (Op 100): one of the 1.5 x 2 in V-blocks on the surface plate, the pin in its V, the height gauge on the plate."
+holding = "In the hand; the bench vise with aluminium soft jaws, the pin gripped lightly at its small end, if needed. For the web ({{op.check-web}}): one of the 1.5 x 2 in V-blocks on the surface plate, the pin in its V, the height gauge on the plate."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -287,6 +296,7 @@ beam = "other"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished pin: the #45 hole .15 from the big end's rim, read to a pin gauge's far side from the crowned big end." }
 
 [[setups.operations]]
+id = "deburr-hole"
 speed_kind = "other"
 tool = "file"
 drilling = "none"
@@ -294,20 +304,24 @@ sizing = "other"
 instruction = "Take the burr off both mouths of the hole with a few light strokes of the smooth file along the pin, no deeper than the burr (edge break R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max)."
 
 [[setups.operations]]
+id = "gauge-hole"
 instruction = "Gauge the hole: a {{cad.ring_hole_dia_min_in:.3dot}} pin gauge enters it through, a {{cad.ring_hole_dia_max_in:.3dot}} pin gauge does not."
-inspection = "Hole Ø{{cad.ring_hole_dia_min_in:.3dot}}–{{cad.ring_hole_dia_max_in:.3dot}}.\nStop: {{cad.ring_hole_dia_min_in:.3dot}} refused: deburr mouths (Op 70) and recheck; still refused or {{cad.ring_hole_dia_max_in:.3dot}} enters: scrap, take new pin (Setup 1)."
+inspection = "Hole Ø{{cad.ring_hole_dia_min_in:.3dot}}–{{cad.ring_hole_dia_max_in:.3dot}}.\nStop: {{cad.ring_hole_dia_min_in:.3dot}} refused: deburr mouths ({{op.deburr-hole}}) and recheck; still refused or {{cad.ring_hole_dia_max_in:.3dot}} enters: scrap, take new pin ({{setup.bench-receive-pin}})."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.ring_hole_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "check-station"
 instruction = "Find largest pin gauge D entering hole (.001 steps). With D through, caliper from big end's rim (jaw tips ≤ .005 over rim edge) to D's far side. Station = reading − D/2 − {{process.station_crown_mm:in.4dot}}; write it down."
-inspection = "Station (reading − D/2 − {{process.station_crown_mm:in.4dot}}) {{cad.ring_hole_station_min_in:.2dot}}–{{cad.ring_hole_station_max_in:.2dot}}.\nStop: Outside band: X0 was off rim; scrap, take new pin (Setup 1) and re-zero X0."
+inspection = "Station (reading − D/2 − {{process.station_crown_mm:in.4dot}}) {{cad.ring_hole_station_min_in:.2dot}}–{{cad.ring_hole_station_max_in:.2dot}}.\nStop: Outside band: X0 was off rim; scrap, take new pin ({{setup.bench-receive-pin}}) and re-zero X0."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ring_hole_station_band_mm}}" }]
 
 [[setups.operations]]
-diagram = { file = "diagrams/web.svg", alt = "Op 100, looking along the pin from its big end: the pin in a V-block's V on the surface plate, pin gauge D level through the hole in front of the block's end face, the height gauge's scriber on D's top beside the pin." }
-instruction = "Web: pin in V-block on surface plate, big end out, D (Op 90) through hole. Level D with height gauge on both sides, read H1; roll half turn, level D, read H2. Web = (B − D − {{process.station_taper_mm:in.4dot}})/2 − |H1 − H2|/2; write it down."
-inspection = "Web {{process.web_min_mm:in.3dot}} MIN.\nStop: Under {{process.web_min_mm:in.3dot}} + {{process.web_read_error_mm:in.3dot}}: re-level D and re-read; still under {{process.web_min_mm:in.3dot}}: Y0 (Op 40) off axis, scrap and restart from Setup 1."
+id = "check-web"
+diagram = { file = "diagrams/web.svg", alt = "{{op.check-web}}, looking along the pin from its big end: the pin in a V-block's V on the surface plate, pin gauge D level through the hole in front of the block's end face, the height gauge's scriber on D's top beside the pin." }
+instruction = "Web: pin in V-block on surface plate, big end out, D ({{op.check-station}}) through hole. Level D with height gauge on both sides, read H1; roll half turn, level D, read H2. Web = (B − D − {{process.station_taper_mm:in.4dot}})/2 − |H1 − H2|/2; write it down."
+inspection = "Web {{process.web_min_mm:in.3dot}} MIN.\nStop: Under {{process.web_min_mm:in.3dot}} + {{process.web_read_error_mm:in.3dot}}: re-level D and re-read; still under {{process.web_min_mm:in.3dot}}: Y0 ({{op.probe-y-z}}) off axis, scrap and restart from {{setup.bench-receive-pin}}."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.web_min_mm}}", "{{process.web_max_mm}}"] }]
 
 [[setups.operations]]
+id = "oil-bag-pin"
 instruction = "Wipe the pin with {{fluid.finish}} and bag it. MHA-DT-00 drives it into the crank hub and crankshaft, taper-reamed together at assembly."

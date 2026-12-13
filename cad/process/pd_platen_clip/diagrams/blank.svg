@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 540" width="780" height="540" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 40 px/in (1.575 px/mm). Top left: the .032 x 6 x 6 in sheet (stock c260-sheet-032-6x6) laid out: MHA-PD-14 already took its 2.00 x 4.50 in blank off the top edge, leaving the ~4 x 6 in remainder; blanks A and B, each 2.00 x 3.60 in (blank_width_in x blank_length_in), sit against the bottom factory edge, leaving a ~0.37 in trim strip above them and ~1.94 x 3.60 in spare at the right. Below, from above, the ~4 x 6 in piece on edge between the two wood blocks in the bench vise at saw cut 1: the blocks about 3/4 in thick, 6 in tall (covering the full 6 in cut) and 9 in long (drawn schematic), the sheet .032 thick (blank_thickness_in) between them, the 3.60 in kept side clamped inside the vise jaws with the line 1/2 in out past the jaws and the ~0.37 in trim strip outboard. The hacksaw blade's kerf and the bench vise's jaws are not on record: schematic; the blade is drawn on the waste side of the line, cut short to break lines. -->
   <rect class="paper" x="0" y="0" width="780" height="540"/>
-  <text class="title" x="20" y="24">Setup 1: blanks A and B laid out on the 6 x 6 in sheet; saw cut 1 (to scale, 40 px/in)</text>
+  <text class="title" x="20" y="24">{{setup.bench-check-sheet-saw}}: blanks A and B laid out on the 6 x 6 in sheet; saw cut 1 (to scale, 40 px/in)</text>
   <rect class="part-rest" x="40" y="54" width="180" height="80"/>
   <rect class="part-rest" x="220" y="54" width="60" height="80"/>
   <rect class="part-rest" x="40" y="134" width="240" height="16"/>

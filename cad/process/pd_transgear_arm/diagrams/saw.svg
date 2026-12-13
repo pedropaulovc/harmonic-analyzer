@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale, 2.2 px/mm: the 12 in length of 3/8 x 1 ground 1018 seen on a wide face; the blank 5.70-5.75 long (blank_length_min_mm-blank_length_max_mm, aiming at 5.73) marked off its end, the saw kerf at the mark. The saw vise is schematic (no size on record), its jaws on the rest of the bar; the blade drawn as a line at the mark. -->
   <rect class="paper" x="0" y="0" width="760" height="200"/>
-  <text class="title" x="20" y="22">Setup 1: saw one blank off the 3/8 x 1 ground bar (to scale, 2.2 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.saw-blank-sub-plate}}: saw one blank off the 3/8 x 1 ground bar (to scale, 2.2 px/mm)</text>
   <rect class="part-rest" x="40" y="80" width="670.56" height="55.88"/>
   <rect class="part-kept" x="40" y="80" width="320.1" height="55.88"/>
   <rect class="fixture-vise" x="440" y="70" width="140" height="10"/>

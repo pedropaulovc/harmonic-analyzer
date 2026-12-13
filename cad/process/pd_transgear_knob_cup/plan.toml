@@ -59,7 +59,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Make first", "Make MHA-PD-08 first: Op 60 accepts the pilot on its finished journal. That journal is turned last to the MHA-PD-28 bush's bore, which MHA-PD-00 step 11 reams in the MHA-PD-19 plate, so this cup is made after that ream."],
+  ["Make first", "Make MHA-PD-08 first: {{op.plunge-pilot}} accepts the pilot on its finished journal. That journal is turned last to the MHA-PD-28 bush's bore, which MHA-PD-00 step 11 reams in the MHA-PD-19 plate, so this cup is made after that ream."],
 ]
 
 [cad]
@@ -165,6 +165,7 @@ short = "deburring scraper"
 ref = "deburring-set"
 
 [[setups]]
+id = "bar-front-end-out"
 machine_kind = "lathe"
 title = "Bar, front end out: face, turn the outside, drill the web hole, cut the pilot, part off long"
 machine = "PM-1127VF-LB lathe"
@@ -172,12 +173,13 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule)."
 zero = { offset = "Carriage DRO", z = "the bar end, the cup's front face as supplied (MHA-PD-00 step 24 faces it again at fit-up)" }
-datum = "Z0 faced in Op 10. Hole depths run from it by the tailstock quill scale."
+datum = "Z0 faced in {{op.face-front}}. Hole depths run from it by the tailstock quill scale."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw, front end out; the AR tool facing the end to Z0, the front face; hatched, the face it takes off. The outside, the pilot, the #33 hole and the part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.outside_dia_least_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = -15.24 }
 
 [[setups.operations]]
+id = "face-front"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -189,6 +191,7 @@ power_feed = "cross"
 cut_diameter_mm = 22.225
 
 [[setups.operations]]
+id = "turn-od"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Outside rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -12.192, kept_start_z_mm = 0.0, kept_end_z_mm = -9.144, start_diameter_mm = 22.225, end_diameter_mm = 11.43, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.43 },
@@ -202,10 +205,11 @@ instruction = "Turn the outside from Z0 back to Z-{{process.outside_run_in:.2dot
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
-inspection = "Outside Ø{{cad.outside_dia_min_in:.3dot}}–{{cad.outside_dia_max_in:.3dot}}, calipers. Over: another finish pass. Under: scrap; part off, pull bar out, restart Setup 1."
+inspection = "Outside Ø{{cad.outside_dia_min_in:.3dot}}–{{cad.outside_dia_max_in:.3dot}}, calipers. Over: another finish pass. Under: scrap; part off, pull bar out, restart {{setup.bar-front-end-out}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outside_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "spot-centre"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -216,12 +220,13 @@ settings = "lathe-centre-c360"
 cut_diameter_mm = 1.191
 
 [[setups.operations]]
+id = "drill-web-hole"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-33"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.web_hole_dia_band_mm}}", depth_mm = "{{process.web_drill_depth_mm}}" }
-instruction = "The web hole first: feed the #33 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{process.web_drill_depth_mm:in.2dot}}: through the web (between Z-{{cad.pilot_depth_in:.3dot}} and Z-{{cad.pocket_y_mm:in.3dot}}) and on into what the pocket removes in Setup 2 ({{cad.web_hole_drill}} thru, Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}})."
+instruction = "The web hole first: feed the #33 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{process.web_drill_depth_mm:in.2dot}}: through the web (between Z-{{cad.pilot_depth_in:.3dot}} and Z-{{cad.pocket_y_mm:in.3dot}}) and on into what the pocket removes in {{setup.turned-round-face-rear}} ({{cad.web_hole_drill}} thru, Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}})."
 diagram = { file = "diagrams/bar-drill.svg", alt = "To scale: the #33 drill from the tailstock, its full diameter at the quill reading {{process.web_drill_depth_mm:in.2dot}}, through the web." }
 settings = "lathe-drill-33-c360"
 cut_diameter_mm = "{{cad.web_hole_dia_mm}}"
@@ -229,6 +234,7 @@ hole_depth_mm = "{{process.web_drill_depth_mm}}"
 peck = "none"
 
 [[setups.operations]]
+id = "drill-b"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-b"
@@ -242,6 +248,7 @@ hole_depth_mm = "{{process.pilot_drill_depth_mm}}"
 peck = "none"
 
 [[setups.operations]]
+id = "plunge-pilot"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "endmill-1-4"
@@ -255,12 +262,13 @@ inspection = "Mate fit (clearance {{cad.pilot_diametral_clearance_min_in:.4dot}}
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }, { gauge = "micrometers", band_mm = [0.0127, 0.1016] }, { gauge = "calipers", band_mm = "{{cad.pilot_depth_band_mm}}" }]
 
 [[setups.operations]]
+id = "part-off"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for {{setup.turned-round-face-rear}}."
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}, near the centre." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
@@ -280,19 +288,21 @@ cut_diameter_mm = "{{cad.outside_dia_mm}}"
 # pocket cannot move to Setup 1 either: it is on the rear face, which is
 # the part-off end there.
 [[setups]]
+id = "turned-round-face-rear"
 machine_kind = "lathe"
 title = "Turned round: face the rear to length, plunge the head pocket"
 uses = ["feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .20 in out. Nothing seats the cup axially, so Tailstock thrust (standing page) is met by light hand feeds: the pocket is plunged by hand in light steps over the #33 hole, and the rear face is read again after it (Op 110)."
+holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .20 in out. Nothing seats the cup axially, so Tailstock thrust (standing page) is met by light hand feeds: the pocket is plunged by hand in light steps over the #33 hole, and the rear face is read again after it ({{op.check-pocket}})."
 zero = { offset = "Carriage DRO", z = "the rear face, {{cad.rear_face_length_in:.2dot}} from the front face" }
-datum = "Z0 preset from the length read in Op 80 through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
+datum = "Z0 preset from the length read in {{op.face-rear-length}} through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
 diagram = { file = "diagrams/regrip.svg", alt = "To scale: the cup turned round, the front end's {{process.regrip_grip_in:.2dot}} in the jaws over a shim wrap, nothing behind it; the AR tool facing the parted end to Z0, the rear face; the head pocket has its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outside_dia_mm}}", stock_diameter_mm = "{{cad.outside_dia_mm}}", stickout_mm = 5.08, minimum_diameter_mm = "{{cad.outside_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-rear-length"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -302,14 +312,16 @@ instruction = "The calipers on the length at the outer rim (about {{process.part
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
-inspection = "Length {{cad.rear_face_length_min_in:.2dot}}–{{cad.rear_face_length_max_in:.2dot}} across faces, calipers (write down). Over: rechuck and repeat from reading. Under: scrap; restart Setup 1."
+inspection = "Length {{cad.rear_face_length_min_in:.2dot}}–{{cad.rear_face_length_max_in:.2dot}} across faces, calipers (write down). Over: rechuck and repeat from reading. Under: scrap; restart {{setup.bar-front-end-out}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rear_face_length_band_mm}}" }]
 
 [[setups.operations]]
+id = "touch-off-rear"
 cut_kind = "other"
-instruction = "Chuck it again as Op 80. Spindle stopped: bring the AR's tip onto the rear face's outer rim with the {{process.touch_leaf_in:.3dot}} leaf between, until it just drags; write down the DRO Z reading as Zr. Back the AR clear."
+instruction = "Chuck it again as {{op.face-rear-length}}. Spindle stopped: bring the AR's tip onto the rear face's outer rim with the {{process.touch_leaf_in:.3dot}} leaf between, until it just drags; write down the DRO Z reading as Zr. Back the AR clear."
 
 [[setups.operations]]
+id = "plunge-head-pocket"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "endmill-1-4"
@@ -321,16 +333,19 @@ settings = "lathe-plunge-1-4-c360"
 cut_diameter_mm = "{{process.pilot_cutter_dia_mm}}"
 
 [[setups.operations]]
+id = "check-pocket"
 cut_kind = "other"
 instruction = "Spindle stopped, the tailstock back: bring the AR's tip to Zr through the {{process.touch_leaf_in:.3dot}} leaf again, at three places round the rim, turning the chuck by hand between them. Then the pocket with the calipers."
-inspection = "The leaf drags as in Op 90 at all three places: the cup held under the plunge. Pocket Ø{{cad.pocket_dia_min_in:.2dot}}–{{cad.pocket_dia_max_in:.2dot}}; depth {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} from the rear face, depth rod beside the #33 hole. With the length and the pilot depth in band, they hold {{cad.pocket_callout}}."
+inspection = "The leaf drags as in {{op.touch-off-rear}} at all three places: the cup held under the plunge. Pocket Ø{{cad.pocket_dia_min_in:.2dot}}–{{cad.pocket_dia_max_in:.2dot}}; depth {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} from the rear face, depth rod beside the #33 hole. With the length and the pilot depth in band, they hold {{cad.pocket_callout}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" }]
 
 [[setups.operations]]
+id = "check-pocket-depth-rework"
 cut_kind = "other"
-instruction = "If the leaf in Op 110 dragged looser or tighter anywhere (the cup was pushed in or tipped), or the depth is out of band: read the depth at three places round the #33 hole. All in band: on to Setup 3. Over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, not reworked; make another from Setup 1. Short of {{cad.pocket_depth_min_in:.3dot}} anywhere, over nowhere: if the leaf had changed, chuck it again as Op 80 and take a new Zr as Op 90. Then touch the end mill's end on the floor, zero the quill there, plunge on by the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}, and do Op 110 again."
+instruction = "If the leaf in {{op.check-pocket}} dragged looser or tighter anywhere (the cup was pushed in or tipped), or the depth is out of band: read the depth at three places round the #33 hole. All in band: on to {{setup.bench-deburr-check-web}}. Over {{cad.pocket_depth_max_in:.3dot}} anywhere: scrapped, not reworked; make another from {{setup.bar-front-end-out}}. Short of {{cad.pocket_depth_min_in:.3dot}} anywhere, over nowhere: if the leaf had changed, chuck it again as {{op.face-rear-length}} and take a new Zr as {{op.touch-off-rear}}. Then touch the end mill's end on the floor, zero the quill there, plunge on by the shallowest reading's shortfall from {{cad.pocket_depth_in:.3dot}}, and do {{op.check-pocket}} again."
 
 [[setups]]
+id = "bench-deburr-check-web"
 machine_kind = "other"
 title = "Bench: deburr, check the web hole, oil"
 machine = "Bench"
@@ -341,6 +356,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "file"
 uses = ["deburr"]
@@ -349,14 +365,17 @@ sizing = "other"
 instruction = "Deburr the outside edges at both faces with the smooth file, and the pilot's and pocket's mouths plus both ends of the #33 hole (reaching down without touching the mouths) with the deburring set's scraper: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, no burr on either floor. Leave both floors' corners as cut."
 
 [[setups.operations]]
+id = "check-web-hole"
 instruction = "Web hole: the {{cad.web_hole_dia_min_in:.3dot}} pin enters it and the {{cad.web_hole_dia_max_in:.3dot}} pin does not."
-inspection = "Web hole Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}}. Out: the cup is scrap, not reworked; make another from Setup 1."
+inspection = "Web hole Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}}. Out: the cup is scrap, not reworked; make another from {{setup.bar-front-end-out}}."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.web_hole_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Pilot again, after Setup 2's jaws held it: the {{cad.pilot_mate}} journal's end still enters to the floor, tried at three places round the mouth (a jaw-pressed wall closes the pilot)."
-inspection = "The journal's end enters to the floor at all three places and pin P of Op 60 still enters. Either refused: the cup is scrap, not reworked; make another from Setup 1."
+id = "check-pilot-fit"
+instruction = "Pilot again, after {{setup.turned-round-face-rear}}'s jaws held it: the {{cad.pilot_mate}} journal's end still enters to the floor, tried at three places round the mouth (a jaw-pressed wall closes the pilot)."
+inspection = "The journal's end enters to the floor at all three places and pin P of {{op.plunge-pilot}} still enters. Either refused: the cup is scrap, not reworked; make another from {{setup.bar-front-end-out}}."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }]
 
 [[setups.operations]]
+id = "oil-finish"
 instruction = "Finish ({{cad.finish}}): wipe the cup clean and give its outside a light coat of {{fluid.finish}}; keep the pilot dry and oil-free for its LOCTITE 641 bond on {{cad.pilot_mate}} at MHA-PD-00 step 24, which also faces the front face to the fitted pilot depth."

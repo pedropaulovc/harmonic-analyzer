@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Setup 1, Op 20. Side elevation from the operator's side (chuck left, tailstock right, cross-slide at the bottom), to scale at 300 px/in: the Ø.4375 bar (process.stock_dia_in, 131.25 px) .75 in the jaws (process.chuck_grip_in, 225 px) and .95 out of the jaw fronts (cad.stickout_in, 285 px) once faced; the .02 facing allowance (process.face_allowance_in, 6 px) hatched. Jaws and the chuck's body schematic (their sizes are not on record). The AR tool schematic (not on record), its point on the end at the bar's rim at the start of the pass, fed in to the centre. The centre drill, #10 drill and parting blade have their own pictures (Ops 40, 50). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 20: the AR tool faces the bar end, Z0 (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bar-face-drill-10}}, {{op.face-bar-end}}: the AR tool faces the bar end, Z0 (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="40" y="50" width="50" height="300"/>
   <rect class="part-rest" x="90" y="134.4" width="510" height="131.2"/>
   <rect class="part-removed" x="600" y="134.4" width="6" height="131.2"/>

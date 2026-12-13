@@ -52,7 +52,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} thick, ({{cad.overall_length_in:.2f}}) long."],
-  ["Fixture", "One blank at a time through Setups 2–3, on the fixture MHA-CH-13-TL-00 (made beforehand to its drawings)."],
+  ["Fixture", "One blank at a time through Setups {{setup.face-sides-hub-hole:d}}–{{setup.bond-plate-outline:d}}, on the fixture MHA-CH-13-TL-00 (made beforehand to its drawings)."],
 ]
 
 [cad]
@@ -500,6 +500,7 @@ name = "48 in steel rule"
 ref = "steel-rule-48"
 
 [[setups]]
+id = "saw-blanks"
 machine_kind = "other"
 title = "Saw blanks"
 uses = ["steel-rule-48", "files"]
@@ -511,6 +512,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-blanks"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -529,6 +531,7 @@ gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_mi
 # Op 50, never by a file's `M6`), T2 1/8 in end mill, T3 centre drill, T4
 # 25/64 drill, T5 reamer.
 [[setups]]
+id = "face-sides-hub-hole"
 machine_kind = "other"
 title = "Face both sides; hub hole"
 uses = ["feelers", "dti", "fixture", "jack", "jack-screw", "blocks-123", "probe", "torque-driver", "hex-bit", "junior-hacksaw", "stone"]
@@ -537,7 +540,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty."
 zero = { offset = "`G54`", x = "the end stop's face", y = "the fence face (blank at −Y)", z = "the sub-plate top" }
-datum = "Programs ch-rocker-strap-01-face-1-rough to -04-face-2-finish and ch-rocker-strap-05-hub. One `G54` X and Y while the plate stays put, set in Op 30; Z0 the plate top, set on the Tri Fly's insert for the faces (Op 50) and by the probe for the hub file (Op 100); hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}. After the plate moves: back the jacks off, indicate it, set all three zeros as Op 30 does and the jacks again, bare plate."
+datum = "Programs ch-rocker-strap-01-face-1-rough to -04-face-2-finish and ch-rocker-strap-05-hub. One `G54` X and Y while the plate stays put, set in {{op.probe-z-plate}}; Z0 the plate top, set on the Tri Fly's insert for the faces ({{op.load-fly-cutter}}) and by the probe for the hub file ({{op.probe-z-hub}}); hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}. After the plate moves: back the jacks off, indicate it, set all three zeros as {{op.probe-z-plate}} does and the jacks again, bare plate."
 diagram = { file = "diagrams/hub.svg", alt = "Plan of the sub-plate: blank against the fence and the end stop under the edge clamps at X {{cad.clamp_stations_in}}; the 2 in Tri Fly faces each side in one pass, in turns, then the hub hole at X {{cad.hub_x_in:.3f}} Y −{{cad.hub_y_in:.3f}}." }
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{process.ream_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}"] }
 # The vise grips the sub-plate, not the blank: every size here is the plate's.
@@ -547,6 +550,7 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"],
 
 # Plate top and fence sweep, once per vise setup (necessity N-01, N-02).
 [[setups.operations]]
+id = "indicate-plate"
 steps = [
   { kind = "check", text = "Once per vise setup, no blank in: the lever indicator along the plate top over X 0–12 reads within {{process.plate_top_sweep_max_in:.3dot}}; then along the fence face between its notches, within {{process.fence_sweep_max_in:.3dot}}." },
   { kind = "stop", text = "Plate top over: reseat the plate on the parallels and indicate again. Still over: a feeler-gauge leaf between the parallels and the plate's low end, then indicate again." },
@@ -575,16 +579,18 @@ steps = [
 # The ball over the counterbore's middle afterwards catches a touch a dragged
 # ball stopped short (the ball would start .24 off the face).
 [[setups.operations]]
+id = "probe-z-plate"
 instruction = "3D probe on the plate top: Z zero + setter reference. Stop and fence stand .069–.079, edges broken ≤ .010: touch each with the ball's bottom .005 over the wiped plate. Ball .30 right of the stop face, .75 in front of the fence: MDI `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise .25; at X {{cad.hub_x_in:.3f}}, .30 in front of the fence: `G0 Z.0050`; Zero tab Y, corner BR: on the fence face. Raise .25; MDI `G0 X{{cad.hub_x_in:.4f}} Y-{{cad.hub_y_in:.4f}}`: ball over the counterbore's middle (off: touch again)."
 
 # The jacks go in after the plate is indicated and zeroed, and lift nothing
 # (owner ruling 2026-12-07, [parameters] jack_*).
 [[setups.operations]]
+id = "jack-plate"
 steps = [
   { kind = "action", text = "Once per vise setup: the 3-4 in jack on the table under the plate's right end; the jack screw on a 1-2-3 block laid flat under its left end. Pads within {{process.jack_from_plate_end_max_mm:in.2dot}} of the ends ({{process.plate_underside_height_mm:in.3dot}} up)." },
   { kind = "action", text = "Indicator zeroed on the plate top over each pad: run the jack up till the needle moves, back to zero, lock it." },
   { kind = "check", text = "Locked: the needle reads zero within .0005." },
-  { kind = "stop", text = "Off: unlock, set the jack again. Off with both jacks down: the plate moved; Op 20 again." },
+  { kind = "stop", text = "Off: unlock, set the jack again. Off with both jacks down: the plate moved; {{op.indicate-plate}} again." },
 ]
 
 # The Tri Fly's Z0, per blank, on the bare plate (owner ruling 2026-12-11,
@@ -603,16 +609,18 @@ steps = [
 # 2 in sweep could not stand clear of the blank and the clamps. Spot and
 # clearances: [parameters] face_zero_*, checked by cam.py.
 [[setups.operations]]
+id = "load-fly-cutter"
 steps = [
   { kind = "action", text = "Per blank, the plate bare and wiped. Tri Fly in (console `M6 T1`, no Measure tool: the setter would touch its body, not an insert): steel inserts, 3/4 in R8 collet, shank in to the body." },
   { kind = "action", text = "Spindle off at its switch, stopped. MDI `G0 X{{process.face_zero_x_mm:in.4f}} Y-{{process.face_zero_y_mm:in.4f}}`; turn the spindle by hand until an insert points to −X; jog Z down, .001 steps near, until a .002 leaf just drags under that insert on the bare plate: `G10 L20 P1 Z.0020` (the leaf)." },
-  { kind = "action", text = "MDI `G0 Z2.0000`. No setter reference with the Tri Fly in: Op 100 takes the probe's." },
+  { kind = "action", text = "MDI `G0 Z2.0000`. No setter reference with the Tri Fly in: {{op.probe-z-hub}} takes the probe's." },
 ]
 
 # The end mark sets which face is up: nick at the right with face 1 up, so
 # the nick is on the end stop whenever face 2 is up. The knife-gap check and
 # its shim: the parameters' clamp_knife_gap_max_in (necessity N-03).
 [[setups.operations]]
+id = "load-blank"
 steps = [
   { kind = "action", text = "Lay a blank on the plate, end mark at the right (face 1 up), FENCE edge on the fence, left end on the end stop; each clamp's back on its pocket wall, screw finger tight." },
   { kind = "check", text = "First blank (or any new bar): a {{process.clamp_knife_gap_max_in:.3dot}} feeler leaf does not enter at any clamp's knife." },
@@ -620,6 +628,7 @@ steps = [
 ]
 
 [[setups.operations]]
+id = "clamp-blank"
 steps = [
   { kind = "action", text = "Tighten each clamp screw to {{process.clamp_torque_in_lb:g}} in-lb with the torque screwdriver and 3/32 hex bit, middle two first, blank held flat." },
   { kind = "check", text = "First blank, clamped: clamp noses, fence and end-stop tops each ≤ {{process.fence_height_mm:in.3dot}} above the plate (calipers' depth rod)." },
@@ -641,11 +650,12 @@ steps = [
 # and was faced thin there; a blank faced at a fixed Z leaves the thickness
 # band wherever it stands up, so each pass starts only with its top level.
 [[setups.operations]]
+id = "face-both-sides"
 speed_kind = "spindle"
 tool = "face-mill"
 drilling = "none"
 sizing = "other"
-instruction = "Run the four face files in turn (no `M6`: Tri Fly from Op 50; set 2300). Before each, spindle off at its switch, stopped; between files jog the Tri Fly clear, unclamp, flip end for end, wipe the plate, FENCE on fence, {{process.clamp_torque_in_lb:g}} in-lb; brush {{fluid.face_mill}} on, never mid-cut. -01 face 1 (Z {{cad.rough_face_1_z_in:.4dot}}) → -02 face 2 up, mark on stop (Z {{cad.rough_face_2_z_in:.4dot}}) → -03 face 1 up, mark right (Z {{cad.finish_face_1_z_in:.4dot}}) → -04 face 2 up, mark on stop (Z {{cad.thickness_in:.4dot}})."
+instruction = "Run the four face files in turn (no `M6`: Tri Fly from {{op.load-fly-cutter}}; set 2300). Before each, spindle off at its switch, stopped; between files jog the Tri Fly clear, unclamp, flip end for end, wipe the plate, FENCE on fence, {{process.clamp_torque_in_lb:g}} in-lb; brush {{fluid.face_mill}} on, never mid-cut. -01 face 1 (Z {{cad.rough_face_1_z_in:.4dot}}) → -02 face 2 up, mark on stop (Z {{cad.rough_face_2_z_in:.4dot}}) → -03 face 1 up, mark right (Z {{cad.finish_face_1_z_in:.4dot}}) → -04 face 2 up, mark on stop (Z {{cad.thickness_in:.4dot}})."
 inspection = "Before each file, clamped, spindle stopped: lever indicator (base on the head) jogged along X over the blank's top near the fence edge, then near the front edge: within {{process.blank_top_sweep_max_in:.3dot}}. Over: stop, do not face; log where it stands up."
 gauge_checks = [{ gauge = "dti", band_width_mm = 0.0508 }]
 settings = "basebar-trifly-1018-cf"
@@ -657,8 +667,9 @@ milling_cuts = [
 # The thickness is read with the Tri Fly still in and its Z0 still set, so a
 # thick blank is skimmed again on the same zero, before its hub is drilled.
 [[setups.operations]]
+id = "mike-thickness"
 instruction = "Spindle off at its switch, stopped. Unclamp, lift the blank out and wipe it dry."
-inspection = "Mic thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, ends & mid-length (note blank 1 mid-length for Op 210). In band: reseat face 2 up (FENCE on fence, end mark on stop), {{process.clamp_torque_in_lb:g}} in-lb, middle two first. Thick: reseat so, film on, re-run ch-rocker-strap-04-face-2-finish (skims Z {{cad.thickness_in:.4dot}}), mic again. Thin: scrap."
+inspection = "Mic thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, ends & mid-length (note blank 1 mid-length for {{op.check-stack}}). In band: reseat face 2 up (FENCE on fence, end mark on stop), {{process.clamp_torque_in_lb:g}} in-lb, middle two first. Thick: reseat so, film on, re-run ch-rocker-strap-04-face-2-finish (skims Z {{cad.thickness_in:.4dot}}), mic again. Thin: scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.thickness_band_mm}}" }]
 
 # Z0 and its setter reference back from the probe before the hub file's
@@ -668,12 +679,14 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.thickness_band_mm}}" }
 # ([parameters] length_check_*): the probe body (Ø1.654, its face 1.358 over
 # the ball's centre) stands 1.06 over the moving jaw's top there.
 [[setups.operations]]
+id = "probe-z-hub"
 instruction = "3D probe in (console `M6 T99`, no Measure tool: Z0 is still the Tri Fly's). MDI `G0 X{{process.length_check_x_mm:in.4f}} Y{{process.length_check_y_mm:in.4f}}`: the bare plate between clamp pockets 1 and 2, in front of the blank. Z zero + setter reference there, as Zeroing says."
 
 # Hub hole, the blank reclamped face 2 up after its thickness check, over the
 # plate's empty counterbore: the blank spans it as a short beam between its
 # edges.
 [[setups.operations]]
+id = "spot-hub-hole"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -692,6 +705,7 @@ milling_cuts = [
 # 60-100 ft/min, reaming 40-65; the low ends: 600 rpm on the 25/64 drill
 # (61 ft/min), 400 rpm on the .400 reamer (42 ft/min). Feeds: [parameters].
 [[setups.operations]]
+id = "drill-hub-hole"
 speed_kind = "spindle"
 tool = "hub-drill"
 drilling = "twist_drill"
@@ -709,6 +723,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "ream-hub-hole"
 speed_kind = "spindle"
 tool = "hub-reamer"
 drilling = "none"
@@ -730,6 +745,7 @@ milling_cuts = [
 # to the plate and screwed down at the hub; the setup's beam is the whole
 # blank on its tape stack, which the plunge and the fence sliver cut into.
 [[setups]]
+id = "bond-plate-outline"
 machine_kind = "other"
 title = "Bond to the plate; outline"
 uses = ["stone", "pin-gauges", "feelers", "tape", "ca-glue", "gauge-blocks", "fixture", "hub-screw", "ca-accelerator"]
@@ -742,7 +758,7 @@ holding = "Blank bonded to the plate under its whole face: blue painter's tape o
 # set on lies behind the blank, and the bonded blank covers the hub
 # counterbore (Codjiflo #3876 r1): no zero is probed through the blank.
 zero = { offset = "`G54`, unchanged", x = "the end stop's face", y = "the fence face", z = "the sub-plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape)" }
-datum = "Program ch-rocker-strap-06-outline. The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-05-hub drilled it, and set the blank square. The jacks stay under the plate ends as Setup 2 set them. The plate moved under the bonded blank: peel it off, back the jacks off, indicate the plate, set all three zeros and jacks again on the bare plate as Setup 2 does; before ch-rocker-strap-06-outline cuts, re-tape and re-bond from Op 160; once cutting has begun, scrap the blank instead."
+datum = "Program ch-rocker-strap-06-outline. The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-05-hub drilled it, and set the blank square. The jacks stay under the plate ends as {{setup.face-sides-hub-hole}} set them. The plate moved under the bonded blank: peel it off, back the jacks off, indicate the plate, set all three zeros and jacks again on the bare plate as {{setup.face-sides-hub-hole}} does; before ch-rocker-strap-06-outline cuts, re-tape and re-bond from {{op.degrease-plate}}; once cutting has begun, scrap the blank instead."
 diagram = { file = "diagrams/outline.svg", alt = "Plan of the sub-plate: blank bonded to the plate (blue tape, CA glue, blue tape) against the fence, no edge clamps; screw and washer at the hub hole; the fence notched under both tips of the strap; the 1/8 in end mill's slot runs round the whole outline, top arc toward the fence." }
 # Top: the strap on the thickest stack; deepest: the through cut stops in
 # the stack, above the plate top.
@@ -753,6 +769,7 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"],
 # The drill and reamer leave their exit burr on face 1, which seats on the
 # tape next: it comes off here, the edges kept sharp.
 [[setups.operations]]
+id = "stone-hub-burr"
 steps = [
   { kind = "action", text = "Per blank. Rub each face of the reamed blank flat across the hub hole on the 320-grit face of the two-grit sharpening stone: the burr off, both edges left sharp." },
   { kind = "check", text = "Hub hole: both edges sharp, no burr." },
@@ -765,6 +782,7 @@ steps = [
 # TravelerReviewCampaign). The hub's lot aim, ch_rocker_hub_land
 # (STRAP_HOLE_PROVEN), is turned against that band (#3967).
 [[setups.operations]]
+id = "check-hub-pins"
 steps = [
   { kind = "action", text = "Per blank, the hub hole wiped clean: try the .400 minus pin, then the .401 minus pin, by hand, no force." },
   { kind = "check", text = "The .400 pin goes through the whole thickness; the .401 pin does not start." },
@@ -775,18 +793,21 @@ steps = [
 # their pockets), and the counterbore, Setup 2's chip and oil sump, is
 # cleaned (panel review 2026-11-30).
 [[setups.operations]]
+id = "degrease-plate"
 steps = [
   { kind = "action", text = "Take the four edge clamps out, each with its screw, O-ring and any shim. Blow out and wipe the counterbore and its thread." },
   { kind = "action", text = "Degrease the plate top over the blank's place and the blank's face 1 with isopropyl alcohol; wipe both dry." },
 ]
 
 [[setups.operations]]
+id = "tape-plate"
 steps = [
   { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to {{process.tape_plate_past_blank_mm:in.2dot}} past the blank's right end: first on the fence face, second butted, never overlapped, gap ≤ 1/32 (seam {{process.tape_seam_plate_mm:in.2dot}} from fence)." },
   { kind = "action", text = "Knife tape away over the counterbore, along the plate's front edge, and between the first two clamp pockets from their back walls to the front edge (length-check bare spot)." },
 ]
 
 [[setups.operations]]
+id = "tape-face-1"
 steps = [
   { kind = "action", text = "Tape face 1 with two strips along the blank, butted at mid-width (seam {{process.tape_seam_blank_mm:in.2dot}} from either edge, never overlapped, gap ≤ 1/32); trim flush with edges, ends and hub hole." },
   { kind = "action", text = "Burnish both tapes down hard with a screwdriver handle, edges included." },
@@ -796,30 +817,34 @@ steps = [
 # The glue, the accelerator and the seating run inside the accelerator's
 # 10 seconds: one op.
 [[setups.operations]]
+id = "apply-ca-bead"
 steps = [
   { kind = "action", text = "GH1200 thick CA (1500 cps) on the plate's tape: a zigzag bead about 1/16 wide, lines about 3/4 apart, 1/8 inside the front edge and 1/4 inside the other edges, clear of the counterbore, about 20 in in all; none on bare metal." },
   { kind = "action", text = "Mist Starbond accelerator on the blank's tape (the face with no glue), two or three sprays." },
-  { kind = "action", text = "Within about 10 seconds: lower the blank face 1 down, the FENCE edge on the fence and the end mark on the end stop, as in Setup 2. The glue grabs at once: no sliding after." },
+  { kind = "action", text = "Within about 10 seconds: lower the blank face 1 down, the FENCE edge on the fence and the end mark on the end stop, as in {{setup.face-sides-hub-hole}}. The glue grabs at once: no sliding after." },
 ]
 
 [[setups.operations]]
+id = "bond-blank"
 steps = [
   { kind = "action", text = "Press the blank down firmly with a flat block for 30 s, then wait 1 minute." },
   { kind = "check", text = "Blank seated flush against fence and end stop (end mark on stop); hard hand push along and across and thumbnail at corners give no movement, creak or lift." },
-  { kind = "stop", text = "Fails: peel off, clean both faces, re-tape and re-bond from Op 160." },
+  { kind = "stop", text = "Fails: peel off, clean both faces, re-tape and re-bond from {{op.degrease-plate}}." },
 ]
 
 # First blank only: verify the ScotchBlue 2090 + CA stack matches the assumed
 # .009-.013 band once for the roll (Z0 is plate top, so the through cut at
 # Z .0045 never hits the plate regardless of stack thickness).
 [[setups.operations]]
+id = "check-stack"
 steps = [
-  { kind = "action", text = "First blank only: console `M6 T2` (1/8 in end mill). Spindle off at its switch, stopped: T2 dragging on the .200 gauge block on the blank near the hub; Stack = work Z − .2000 − Op 90 thickness." },
+  { kind = "action", text = "First blank only: console `M6 T2` (1/8 in end mill). Spindle off at its switch, stopped: T2 dragging on the .200 gauge block on the blank near the hub; Stack = work Z − .2000 − {{op.mike-thickness}} thickness." },
   { kind = "check", text = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}." },
-  { kind = "stop", text = "Outside band: peel off, clean, re-tape and re-bond from Op 160." },
+  { kind = "stop", text = "Outside band: peel off, clean, re-tape and re-bond from {{op.degrease-plate}}." },
 ]
 
 [[setups.operations]]
+id = "fit-hub-washer"
 steps = [
   { kind = "action", text = "Place a #10 SAE washer TL-VN-52 on the blank, centred on the hub hole: its rim even all round the hole; snug #10-32 screw TL-VN-51 through it into the plate, rim still even." },
   { kind = "action", text = "For all of ch-rocker-strap-06-outline: cut dry or light air blast (no coolant or oil — soaks tape). CA softens with heat: if the slot smokes or chips turn blue, stop per shop instructions, jog clear, let cool to a finger before re-running." },
@@ -828,6 +853,7 @@ steps = [
 # Every level starts with a straight plunge (feed: [parameters]); the plunge
 # pushes down onto the plate.
 [[setups.operations]]
+id = "check-cutter-height"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -836,7 +862,7 @@ steps = [
   { kind = "action", text = "Run ch-rocker-strap-06-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800). At `M0`, spindle off at its switch, stopped: cutter {{process.length_check_gap_mm:in.3dot}} over bare spot." },
   { kind = "check", text = "{{process.length_check_go_mm:in.3dot}} feeler enters; {{process.length_check_no_go_mm:in.3dot}} does not." },
   { kind = "stop", text = "Fails: abort, clean tool setter, re-run." },
-  { kind = "action", text = "Pass: spindle on, Cycle Start (plunge + Ops 240–250)." },
+  { kind = "action", text = "Pass: spindle on, Cycle Start (plunge + Ops {{op.mill-slivers:d}}–{{op.mill-outline:d}})." },
 ]
 rpm = 2800
 feed = "{{process.outline_plunge_feed_per_min_mm:in.1f}} in/min plunge"
@@ -846,6 +872,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mill-slivers"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -861,6 +888,7 @@ milling_cuts = [
 # Outline rough, finish and through share the separated-pieces bond check and
 # run continuously inside ch-rocker-strap-06-outline with no stop.
 [[setups.operations]]
+id = "mill-outline"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -876,6 +904,7 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "free-clean-deburr-inspect"
 machine_kind = "other"
 title = "Free, clean, deburr, inspect"
 uses = ["feelers", "pin-gauges"]
@@ -886,7 +915,7 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 inspection = [
-  "Every strap, from the hub centre: calipers over the .400 minus pin of the pin-gauge set in the hub hole, the reading less .200. Top edge {{cad.top_height_min_in:.3dot}}–{{cad.top_height_max_in:.3dot}} above and bottom edge {{cad.bottom_height_min_in:.3dot}}–{{cad.bottom_height_max_in:.3dot}} below, on the hub centreline (thickness was accepted in Op 90).",
+  "Every strap, from the hub centre: calipers over the .400 minus pin of the pin-gauge set in the hub hole, the reading less .200. Top edge {{cad.top_height_min_in:.3dot}}–{{cad.top_height_max_in:.3dot}} above and bottom edge {{cad.bottom_height_min_in:.3dot}}–{{cad.bottom_height_max_in:.3dot}} below, on the hub centreline (thickness was accepted in {{op.mike-thickness}}).",
   "First article only, the same way, at both ends: top corners {{cad.corner_slant_min_in:.3f}}–{{cad.corner_slant_max_in:.3f}} and bottom corners {{cad.foot_slant_min_in:.3f}}–{{cad.foot_slant_max_in:.3f}} (slant from hub centre to corner: rises {{cad.corner_rise_in:.3dot}} and {{cad.foot_rise_in:.3dot}}).",
   "First article only: tip lands {{cad.tip_length_min_in:.2dot}}–{{cad.tip_length_max_in:.2dot}} long, from the top edge to the top corner, calipers along the land.",
 ]
@@ -900,18 +929,21 @@ gauge_checks = [
 
 # Release by peeling, no solvent soak: the plate's tape bends, never the strap.
 [[setups.operations]]
+id = "free-strap"
 steps = [
   { kind = "action", text = "Screw and washer out. Waste first: slide a single-edge razor flat under the plate's tape at each waste piece's edge and lift off with its tape." },
   { kind = "action", text = "The strap: slide the razor (or a .010 feeler leaf) flat under the plate's tape along one long edge a little at a time, so the tape bends, not the strap; never lever it up from one end." },
 ]
 
 [[setups.operations]]
+id = "clean-strap"
 steps = [
   { kind = "action", text = "Lay strap tape-up on the surface plate; hold flat close to the peel line and peel its tape back on itself along its length." },
   { kind = "action", text = "Clean CA spots with acetone and tape adhesive with isopropyl alcohol; peel plate tape, wipe plate, and set the four edge clamps back finger tight for the next blank." },
 ]
 
 [[setups.operations]]
+id = "deburr-edges"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
@@ -919,6 +951,7 @@ sizing = "other"
 instruction = "Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, except the hub hole (keep sharp) and the top arc's two edges; file off any step left at the skin, {{process.outline_skin_mm:in.3dot}} above face 1."
 
 [[setups.operations]]
+id = "chamfer-top-arc"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
@@ -930,6 +963,7 @@ steps = [
 ]
 
 [[setups.operations]]
+id = "check-flatness"
 steps = [
   { kind = "check", text = "On the surface plate, each face down in turn: the strap lies flat without rocking." },
   { kind = "stop", text = "Rocks: set it straight by hand on the surface plate (bend the high part back, never at the hub hole), then check again. Still rocks: scrap." },

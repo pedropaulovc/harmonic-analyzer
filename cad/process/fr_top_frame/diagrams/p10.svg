@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. EAST on its inner side on the 5/8 parallel (15.875), cut across at the set boss: its top at the moving jaw, the boss face 41.275 up, the hub barrel (dia 29.972) on the gooseneck's axis 17.145 up; tap 6.35, T-handle wrench schematic, the guide's spring point in the wrench's centre hole; the #7 (5.105) full diameter from the spot face's floor (38.227 up) to the gooseneck's axis, 21.08 (.83), its point 1.53 past; the tap's end 20.32 (.80) deep, inside the full diameter. -->
   <rect class="paper" x="0" y="0" width="760" height="500"/>
-  <text class="title" x="20" y="20">Setup 10, file 10: the 1/4-20 tap under the tap guide, by hand (section across EAST at the set boss, to scale, 3 px/mm)</text>
+  <text class="title" x="20" y="20">{{setup.vise-east-west-rails-4}}, file 10: the 1/4-20 tap under the tap guide, by hand (section across EAST at the set boss, to scale, 3 px/mm)</text>
   <rect class="fixture-table" x="120.0" y="421.8" width="360.0" height="20.0"/>
   <rect class="clamp" x="205.6" y="287.0" width="35.0" height="134.8"/>
   <rect class="fixture-support" x="240.6" y="374.2" width="9.5" height="47.6"/>

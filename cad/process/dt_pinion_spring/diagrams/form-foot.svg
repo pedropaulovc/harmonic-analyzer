@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="780" height="520"/>
-  <text class="title" x="20.00" y="22.00">Setup 4: the foot bend, blade down, bent over the #2 drill's shank (end view along the shank, to scale, 8 px/mm)</text>
+  <text class="title" x="20.00" y="22.00">{{setup.bench-vise-form-kink}}: the foot bend, blade down, bent over the #2 drill's shank (end view along the shank, to scale, 8 px/mm)</text>
   <text class="title" x="20.00" y="40.00">The bench vise's jaws are schematic (no record).</text>
   <rect class="clamp" x="218.00" y="120.00" width="112.00" height="400.00"/>
   <rect class="clamp" x="377.96" y="120.00" width="112.00" height="400.00"/>

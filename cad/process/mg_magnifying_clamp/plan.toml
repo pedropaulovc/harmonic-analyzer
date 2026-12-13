@@ -68,7 +68,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.block_height_min_in:.3dot}}–{{cad.block_height_max_in:.3dot}} long."],
-  ["Finish", "Brass black, Setup 6."],
+  ["Finish", "Brass black, {{setup.blacken-brass-black}}."],
 ]
 
 [cad]
@@ -257,6 +257,7 @@ name = "Class ZZ minus pin gauges, .061–.500 set"
 ref = "pin-gauges-minus"
 
 [[setups]]
+id = "saw-blank"
 machine_kind = "other"
 title = "Saw the blank"
 machine = "Saw / bench"
@@ -267,6 +268,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -275,7 +277,8 @@ instruction = "Caliper the piece. {{process.blank_length_min_in:.2f}}–{{proces
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
-instruction = "File the burr off both ends and the corners so it seats flat on the parallels; mark one flat A with the blue marking fluid; calipers across flat A and its opposite and write the reading down: Setups 2–4 grip that pair, flat A to the fixed jaw, and Setup 2 sets Y0 from it."
+id = "file-mark-blank"
+instruction = "File the burr off both ends and the corners so it seats flat on the parallels; mark one flat A with the blue marking fluid; calipers across flat A and its opposite and write the reading down: Setups {{setup.bottom-end-face-drill:d}}–{{setup.top-end-face-length:d}} grip that pair, flat A to the fixed jaw, and {{setup.bottom-end-face-drill}} sets Y0 from it."
 inspection = "Blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long; across flat A {{process.blank_af_min_in:.3dot}}–{{process.blank_af_max_in:.3dot}}. Outside either: use another piece; every program assumes this blank."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{cad.blank_length_min_mm}}", "{{cad.blank_length_max_mm}}"] },
@@ -283,6 +286,7 @@ gauge_checks = [
 ]
 
 [[setups]]
+id = "bottom-end-face-drill"
 machine_kind = "other"
 title = "Bottom end: face, drill and tap the rod hole"
 uses = ["square", "probe"]
@@ -298,18 +302,22 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.af_mm}}", along_jaws_m
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.blank_length_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { diameter = "{{cad.af_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
+id = "square-blank-bottom"
 instruction = "Vise snug (not tight), blank resting on the parallels. Stand the combination square's head on the jaw tops LEFT of the blank, blade against its LEFT corner; tap the top until no light shows along the corner, tighten, re-check, and remove the square."
 diagram = { file = "diagrams/square-check.svg", alt = "From the operator's side: the hex blank standing upright on the 1 in parallels in the vise, sawn bottom end up; the combination square standing on the jaw tops to the left with its blade flush against the blank's left vertical corner to plumb it before tightening." }
 
 [[setups.operations]]
+id = "zero-xy-bottom"
 instruction = "`G54` X0 midway between the two corners; Y0 the hex axis, half the across-flats reading from the fixed jaw."
-instruction_detailed = "3D probe, its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face beside the blank; then `G10 L20 P1 Y<the DRO Y + F/2>` (F the flat-A reading written down in Op 20: the jaw's face at half of it); for .500, `G10 L20 P1 Y<the DRO Y + .2500>`. Its ball .10 below the sawn top: X0 midway between the LEFT and RIGHT corners as Reading a size says, the LEFT corner first. The blank stands above the jaw tops: never touch lower, or the probe's body meets it."
+instruction_detailed = "3D probe, its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face beside the blank; then `G10 L20 P1 Y<the DRO Y + F/2>` (F the flat-A reading written down in {{op.file-mark-blank}}: the jaw's face at half of it); for .500, `G10 L20 P1 Y<the DRO Y + .2500>`. Its ball .10 below the sawn top: X0 midway between the LEFT and RIGHT corners as Reading a size says, the LEFT corner first. The blank stands above the jaw tops: never touch lower, or the probe's body meets it."
 
 [[setups.operations]]
+id = "zero-z-bottom"
 instruction = "`G54` Z0: the faced bottom end, the sawn top's high point less the {{process.bottom_skim_mm:in.3dot}} skim."
 instruction_detailed = "3D probe, ball over the highest point of the sawn top: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + .0200>` (the {{process.bottom_skim_mm:in.3dot}} skim) and Setter reference with current tool."
 
 [[setups.operations]]
+id = "face-bottom"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -321,10 +329,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "rework-face-bottom"
 instruction = "A sawn patch left on the end: abort the file, set `G54` Z0 .020 below the end as it now stands and run mg-magnifying-clamp-01-bottom again."
 instruction_detailed = "A sawn patch left on the end: abort the file. 3D probe, ball over the faced end: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + .0200>` (the {{process.bottom_skim_mm:in.3dot}} skim) and Setter reference with current tool. Run mg-magnifying-clamp-01-bottom again."
 
 [[setups.operations]]
+id = "spot-rod-hole"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -336,6 +346,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-rod-hole"
 speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
@@ -351,6 +362,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "measure-tap-wrench"
 steps = [
   { kind = "action", text = "The 4-40 tap in the T-handle tap wrench with the centre hole in its top (the tap guide's point seats in it). Before the first tap file, measure it from its point to the wrench's centre hole: calipers, or the combination square's 12 in blade." },
   { kind = "check", text = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in." },
@@ -358,6 +370,7 @@ steps = [
 ]
 
 [[setups.operations]]
+id = "load-tap-guide-rod"
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
@@ -366,10 +379,12 @@ instruction = "Run mg-magnifying-clamp-02-rod-tap: `M6 T5`, the tap guide in the
 diagram = { file = "diagrams/bottom-tap.svg", alt = "The clamp upright in the vise, bottom end up; the 4-40 tap in the T-handle wrench in the rod hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{cad.rod_tap_reach_min_in:.3dot}}–{{cad.rod_tap_reach_max_in:.3dot}} below the end." }
 
 [[setups.operations]]
+id = "touch-off-rod-tap"
 instruction = "Tap depth reference: the DRO's work Z with the tap's point standing on the faced end beside the hole and the tap guide's point pushed fully home in the wrench."
 instruction_detailed = "MDI `G0 X.1500` (over the faced end beside the hole). Stand the 4-40 plug tap, in its T-handle wrench, on its point on the faced end; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI `G0 X0 Y0`."
 
 [[setups.operations]]
+id = "tap-rod-hole"
 speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
@@ -380,6 +395,7 @@ feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
 [[setups]]
+id = "cross-bore-through-corners"
 machine_kind = "other"
 title = "Cross bore through the corners"
 uses = ["probe", "pin-gauges"]
@@ -388,7 +404,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Same two 1 in parallels against the jaws ({{cad.cross_parallel_gap_mm:in.3dot}} gap between them), slid LEFT until their LEFT ends stand {{process.cross_parallel_out_mm:in.2f}} in out past the jaws' left side (steel rule), the rest of each on the vise bed. The clamp along the jaws, a corner straight UP and one DOWN, the faced bottom end to the LEFT, flat A to the fixed jaw, its bottom end {{process.cross_parallel_end_mm:in.3dot}} in left of the parallels' RIGHT ends, so they reach only that far under it; under the bore nothing but air (they stop {{cad.cross_parallel_clear_mm:in.3dot}} short of the drill). Its two lower diagonal flats on the parallels' inner top edges (the lower corner {{cad.cross_corner_drop_mm:in.3dot}} below their tops), gripped on the two vertical flats ({{cad.flat_width_mm:in.3dot}} tall); tap it down onto both edges while closing (no rock). The jaw tops stand above the clamp."
 zero = { offset = "`G54`", x = "the faced bottom end, +X toward the top end", y = "the hex axis, +Y toward the fixed jaw", z = "the top corner" }
-datum = "Program mg-magnifying-clamp-03-cross-bore. Y0 stands from Setup 2 (flat A on the fixed jaw)."
+datum = "Program mg-magnifying-clamp-03-cross-bore. Y0 stands from {{setup.bottom-end-face-drill}} (flat A on the fixed jaw)."
 diagram = { file = "diagrams/cross.svg", alt = "The clamp lying along the jaws, corner up, its lower diagonal flats on the parallels' inner edges at the bottom end; the centre drill spots the top corner and the F drill drills through both corners {{cad.bore_height_in:.2dot}} from the bottom end, into air below." }
 envelope = { x_span_mm = ["{{cad.block_height_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.af_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.cross_top_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = "other"
@@ -398,14 +414,17 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.cross_parallel_end_mm}}"], section_mm = { diameter = "{{cad.af_mm}}" } }
 
 [[setups.operations]]
+id = "zero-xy-bore"
 instruction = "`G54` X0 the faced bottom end. Y0 stands."
 instruction_detailed = "3D probe. Raise Z clear of the work; MDI `G0 Y-.1500`, off the rod hole on the axis. Lower the ball left of the end, level with the axis (about .29 below the top corner; never lower: the jaws stand over it): Zero tab X, corner BL, on the faced bottom end."
 
 [[setups.operations]]
+id = "probe-z-corner"
 instruction = "`G54` Z0: the top corner, touched with the 3D probe at the bore's station."
 instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{cad.bore_height_mm:in.4dot}} Y0`, the ball over the top corner: Z zero + setter reference."
 
 [[setups.operations]]
+id = "spot-cross-bore"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -417,6 +436,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-cross-bore"
 speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
@@ -433,6 +453,7 @@ inspection = "Before unclamping: .257 pin enters, .261 does not (Ø{{cad.bore_di
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups]]
+id = "top-end-face-length"
 machine_kind = "other"
 title = "Top end: face to length, drill and tap the thumb hole"
 uses = ["probe"]
@@ -441,21 +462,24 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The parallels slid back against the jaws, wholly on the vise bed, under the clamp. The clamp upright, TOP end up (the faced bottom end down on both parallels), gripped on flat A (to the fixed jaw) and its opposite, the pair parallel to the cross bore, the bore's ends LEFT and RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise."
 zero = { offset = "`G54`", x = "the hex axis", y = "the hex axis; +Y toward the fixed jaw", z = "the parallels' top (the faced bottom end)" }
-datum = "Programs mg-magnifying-clamp-04-top and mg-magnifying-clamp-05-thumb-tap. Y0 stands from Setup 2 (flat A on the fixed jaw)."
+datum = "Programs mg-magnifying-clamp-04-top and mg-magnifying-clamp-05-thumb-tap. Y0 stands from {{setup.bottom-end-face-drill}} (flat A on the fixed jaw)."
 diagram = { file = "diagrams/top.svg", alt = "Looking along the jaws, to scale: the clamp upright on two parallels, top end up, the cross bore seen end on; the 1/2 in end mill on its last level faces the top to length, what it takes off hatched." }
 envelope = { x_span_mm = ["{{cad.ac_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.af_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.thumb_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.af_mm}}", along_jaws_mm = "{{cad.ac_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_centred_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { diameter = "{{cad.af_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
+id = "probe-z-parallels"
 instruction = "Before the clamp goes in, `G54` Z0: the parallels' top (the faced bottom end), touched with the 3D probe on the fixed-jaw parallel, the jaws open."
 instruction_detailed = "Before the clamp goes in, the parallels in place and the jaws open: 3D probe, ball over the fixed-jaw parallel: Z zero + setter reference. Raise Z."
 
 [[setups.operations]]
+id = "zero-xy-top"
 instruction = "The clamp in as Holding says: `G54` X0 midway between the two corners, touched above the cross bore (the bore has cut the corners below .93). Y0 stands."
 instruction_detailed = "The clamp in as Holding says. 3D probe, its ball .10 below the top end, above the bore: X0 midway between the LEFT and RIGHT corners as Reading a size says, the LEFT corner first."
 
 [[setups.operations]]
+id = "face-top"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -469,10 +493,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "rework-face-top"
 instruction = "Length over {{cad.block_height_max_in:.3dot}}: abort, lower `G54` Z by the reading less {{cad.block_height_mm:in.3dot}}, then Setter reference with current tool; run mg-magnifying-clamp-04-top again and re-check. Under {{cad.block_height_min_in:.3dot}}: the clamp is scrap."
 instruction_detailed = "Length over {{cad.block_height_max_in:.3dot}}: abort; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.block_height_mm:in.3dot}})>`, then Setter reference with current tool. Run mg-magnifying-clamp-04-top again and check the length again at its `M6 T2` stop. Under {{cad.block_height_min_in:.3dot}}: the clamp is scrap."
 
 [[setups.operations]]
+id = "spot-thumb-hole"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -484,6 +510,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-thumb-hole"
 speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
@@ -499,18 +526,21 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "load-tap-guide-thumb"
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-clamp-05-thumb-tap: `M6 T5`, the tap guide, spindle off; the file ends Idle at the machine top over the hole. Setup 2's stop check covers this setup: the clamp is shorter now."
+instruction = "Run mg-magnifying-clamp-05-thumb-tap: `M6 T5`, the tap guide, spindle off; the file ends Idle at the machine top over the hole. {{setup.bottom-end-face-drill}}'s stop check covers this setup: the clamp is shorter now."
 diagram = { file = "diagrams/top-tap.svg", alt = "The clamp upright in the vise, top end up; the 4-40 tap in the T-handle wrench in the thumb hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{cad.thumb_tap_reach_min_in:.3dot}}–{{cad.thumb_tap_reach_max_in:.3dot}} below the end." }
 
 [[setups.operations]]
+id = "touch-off-thumb-tap"
 instruction = "Tap depth reference: the DRO's work Z with the tap's point standing on the faced top beside the hole and the tap guide's point pushed fully home in the wrench."
 instruction_detailed = "MDI `G0 X.1500` (over the faced top beside the hole). Stand the tap in its wrench on its point on the faced top; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI `G0 X0 Y0`."
 
 [[setups.operations]]
+id = "tap-thumb-hole"
 speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
@@ -520,6 +550,7 @@ feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
 [[setups]]
+id = "deburr-inspect"
 machine_kind = "other"
 title = "Deburr, inspect"
 uses = ["deburr"]
@@ -537,13 +568,15 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: the bore's ends at both corners and inside, the top tap's mouth and the clamp's edges, the bottom end's outer edges included, scraper from the deburring set and a smooth file, to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. The rod-hole mouth on the bottom end: burr off only, no chamfer or spotface (MHA-MG-04 shoulder seat). If Setup 6 waits, tag AWAITING BRASS BLACK."
+instruction = "Deburr: the bore's ends at both corners and inside, the top tap's mouth and the clamp's edges, the bottom end's outer edges included, scraper from the deburring set and a smooth file, to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. The rod-hole mouth on the bottom end: burr off only, no chamfer or spotface (MHA-MG-04 shoulder seat). If {{setup.blacken-brass-black}} waits, tag AWAITING BRASS BLACK."
 
 [[setups]]
+id = "blacken-brass-black"
 machine_kind = "other"
 title = "Blacken with Brass Black"
 uses = ["sanding-roll", "oil", "brass-black", "cleaner-degreaser"]
@@ -555,6 +588,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "clean-degrease"
 instruction = "Clean with Birchwood Casey Cleaner-Degreaser, lightly scuff outside faces only (not bore or tapped holes) with the 220 sanding roll, then degrease again and rinse with clear water. From here on hold the clamp only on a clean bent copper wire through the cross bore."
 
 # One coat is this traveler's finish: the maker's darker repeat needs 0000
@@ -562,9 +596,11 @@ instruction = "Clean with Birchwood Casey Cleaner-Degreaser, lightly scuff outsi
 # paper (the 220 sanding roll stands in) and ends with Barricade oil wiped on
 # and off.
 [[setups.operations]]
+id = "blacken"
 instruction = "Swab or brush Birchwood Casey Brass Black on every surface, bore and tapped holes (shift on wire once so the contact spot coats too); let act ~1 min, rinse in cold water, pat dry (one coat). Wipe on Barricade oil, leave overnight, and wipe off excess."
 
 [[setups.operations]]
+id = "check-fits"
 # Tight after blackening (owner 2026-11-29, soften scrap): the coat is thin;
 # the same tap or the F drill run through by hand clears it inside the
 # drawing's thread and bore band, and the bare metal is blackened again.

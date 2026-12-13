@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 160 px/in: the BS-0's 3-jaw (schematic) on the journal over the brass shim (drawn), F 1.33 from the jaw faces, the head's fixed tailstock centre in the front stub; the #7 48DP cutter (Dia 1.75) on the operator's side at its Y entry, its centre at X-.290 behind R; the feed +X out through F over the neck and the knurl's plain band (the knurl comes in Setup 10). -->
   <rect class="paper" x="0" y="0" width="760" height="560"/>
-  <text class="title" x="20" y="22">Setup 9: the teeth deepened, the journal in the head's 3-jaw (to scale, 160 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.cnc-mill-dividing-head-2}}: the teeth deepened, the journal in the head's 3-jaw (to scale, 160 px/in)</text>
   <line class="centre-line" x1="60" y1="150" x2="692.3" y2="150"/>
   <rect class="part-rest" x="108" y="129.6" width="72" height="0.5"/>
   <rect class="part-rest" x="108" y="169.9" width="72" height="0.5"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Side view of E's end (looking +Y), B up: side A's slit from below, the 3/8 in end mill at the bottom of the slit from B, the .030 skin left between the two. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="14" y="20">Setup 11, Op 380: E's end-face slit from B (to scale, 5 px/mm; side view)</text>
+  <text class="title" x="14" y="20">{{setup.side-b-rough-finish}}, {{op.mill-end-slits}}: E's end-face slit from B (to scale, 5 px/mm; side view)</text>
   <path class="part-kept" d="M20.0 266.2L201.0 266.2L201.0 113.8L20.0 113.8Z"/>
   <path class="part-rest" d="M248.62 266.2L343.87 266.2L343.87 113.8L248.62 113.8Z"/>
   <path class="holes" d="M201.0 266.2L248.62 266.2L248.62 160.95L201.0 160.95Z"/>
@@ -18,8 +18,8 @@
   <text class="label" x="420" y="44" text-anchor="start">3/8 in end mill, T7, at the slit's bottom</text>
   <circle class="leader-dot" cx="211.0" cy="251.2" r="2.2"/>
   <line class="leader" x1="211.0" y1="251.2" x2="576.8" y2="330"/>
-  <text class="label-halo" x="582.8" y="334" text-anchor="start">side A's slit (Op 140)</text>
-  <text class="label" x="582.8" y="334" text-anchor="start">side A's slit (Op 140)</text>
+  <text class="label-halo" x="582.8" y="334" text-anchor="start">side A's slit ({{op.mill-slots}})</text>
+  <text class="label" x="582.8" y="334" text-anchor="start">side A's slit ({{op.mill-slots}})</text>
   <circle class="leader-dot" cx="201.0" cy="190.0" r="2.2"/>
   <line class="leader" x1="201.0" y1="190.0" x2="294" y2="200"/>
   <text class="label-halo" x="300" y="204" text-anchor="start">E (end face)</text>

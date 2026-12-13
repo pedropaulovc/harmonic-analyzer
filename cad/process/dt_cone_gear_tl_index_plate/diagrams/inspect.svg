@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Schematic plan of the finished plate, front face up, 3 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 3: the finished plate, front face (counterbores) up</text>
+  <text class="title" x="20" y="22">{{setup.bench-saw-tabs-deburr}}: the finished plate, front face (counterbores) up</text>
   <circle class="part-kept" cx="190.0" cy="210.0" r="150.11"/>
   <circle class="holes" cx="190.0" cy="210.0" r="31.58"/>
   <circle class="holes" cx="190" cy="72.31" r="4.57"/>
@@ -157,5 +157,5 @@
   <line class="leader" x1="400" y1="270" x2="212.11" y2="232.11"/>
   <circle class="leader-dot" cx="212.11" cy="232.11" r="2"/>
   <text class="label" x="404" y="266">bore: on the BS-0 head the hub enters, no shake</text>
-  <text class="label" x="404" y="282">(read .8270–.8320 in the vise, Setup 2)</text>
+  <text class="label" x="404" y="282">(read .8270–.8320 in the vise, {{setup.cnc-mill-holes-counterbores}})</text>
 </svg>

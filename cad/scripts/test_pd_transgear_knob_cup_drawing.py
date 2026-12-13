@@ -688,10 +688,11 @@ _POCKET_BAND = (spec.CBORE_DEPTH_MIN / IN, spec.CBORE_DEPTH_MAX / IN)
 
 def _regrip_ops() -> list[dict]:
     import tomllib
+    import _process_plans
 
-    plan = tomllib.loads(
-        (Path(__file__).resolve().parents[1] / "process" / "pd_transgear_knob_cup"
-         / "plan.toml").read_text(encoding="utf-8")
+    plan_file = Path(__file__).resolve().parents[1] / "process" / "pd_transgear_knob_cup" / "plan.toml"
+    plan = _process_plans.resolve_plan_refs(
+        tomllib.loads(plan_file.read_text(encoding="utf-8")), plan_file
     )
     setup = next(s for s in plan["setups"] if s["title"].startswith("Turned round"))
     return setup["operations"]

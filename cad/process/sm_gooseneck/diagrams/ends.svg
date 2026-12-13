@@ -9,7 +9,7 @@
      the jaw tops' 1 mm below the line, the screw and slide, the soft jaws' thickness, the
      junior hacksaw's blade and kerf, the packing's length. -->
   <rect class="paper" x="0" y="0" width="760" height="780"/>
-  <text class="title" x="20" y="24">Setup 7: the arm in the soft jaws, the bend in their plane; the tail sawn off (to scale, 3 px/mm)</text>
+  <text class="title" x="20" y="24">{{setup.saw-file-ends-finish}}: the arm in the soft jaws, the bend in their plane; the tail sawn off (to scale, 3 px/mm)</text>
   <rect class="clamp" x="67.6" y="212.9" width="308.8" height="76.2"/>
   <text class="label-on-clamp" x="190" y="230.9" text-anchor="middle">fixed jaw's face (soft jaw)</text>
   <text class="label-on-clamp" x="190" y="246.9" text-anchor="middle">the moving jaw taken away</text>

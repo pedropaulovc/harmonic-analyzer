@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 350" width="780" height="350" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 200 px/in (7.874 px/mm) from the strip's 5/8 in width (blank_width_in) and the piece's .95 length (blank_length_in). The saw's kerf is not on record (the plan gives no kerf_in): drawn schematic, 8 px, on the waste side of the scribe line, the blade cut short to break lines (its 14 in diameter runs off the picture). The saw's vise jaws' size is not on record: schematic. The strip's long end is drawn short, to a break line. -->
   <rect class="paper" x="0" y="0" width="780" height="350"/>
-  <text class="title" x="20" y="24">Setup 1: a {{process.blank_length_in:.2dot}} piece off the strip, from above (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="24">{{setup.saw-five-pieces-off}}: a {{process.blank_length_in:.2dot}} piece off the strip, from above (to scale, 200 px/in)</text>
   <rect class="fixture-table" x="10" y="50" width="760" height="230"/>
   <path class="part-rest" d="M318 130L760 130L763 133.91L760 137.81L763 141.72L760 145.62L763 149.53L760 153.44L763 157.34L760 161.25L763 165.16L760 169.06L763 172.97L760 176.88L763 180.78L760 184.69L763 188.59L760 192.5L763 196.41L760 200.31L763 204.22L760 208.12L763 212.03L760 215.94L763 219.84L760 223.75L763 227.66L760 231.56L763 235.47L760 239.38L763 243.28L760 247.19L763 251.09L760 255L318 255Z"/>
   <rect class="part-kept" x="120" y="130" width="190" height="125"/>

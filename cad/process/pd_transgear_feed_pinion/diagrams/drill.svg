@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
   <!-- Hand picture, a section through the axis from above, to scale at 200 px/in: the turned piece in the 3-jaw as Setup 1's picture; the #31 drill (shop drill-31, Ø.120) from the tailstock with its 118° point, its full diameter 1.06 deep from the nose (the quill at 1.10 from the lips' touch), past the part-off's place (dashed, .912-.975 from the nose). The drill runs on to a break line; its length is not on record. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 1, Op 60: the #31 drill from the tailstock, past the part-off's place (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-face-nose-turn}}, {{op.drill-bore}}: the #31 drill from the tailstock, past the part-off's place (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="10" y="60" width="100" height="300"/>
   <rect class="clamp" x="110" y="70" width="80" height="90"/>
   <rect class="clamp" x="110" y="260" width="80" height="90"/>

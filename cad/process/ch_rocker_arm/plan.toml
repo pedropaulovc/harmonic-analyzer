@@ -327,6 +327,7 @@ ref = "touch-probe-3d"
 # depth is read as two micrometer readings, over a shoulder and over the
 # floor (the depth micrometer is not owned), and written on the saddle.
 [[setups]]
+id = "bond-saddles-once-six"
 machine_kind = "other"
 title = "Bond saddles, once for the lot: six, a slot across each"
 uses = ["files", "probe"]
@@ -335,7 +336,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "PM 6 in vise. The 1-1/2 in parallel pair of the 6 in set against the jaws; the blank on them, a 1 in face down, its 3-1/4 in along X, centred on the jaws, gripped on its two 1/2 in faces: .27 in the jaws, its top .23 above them."
 zero = { offset = "`G54` per blank", x = "the blank's middle", y = "the blank's front face", z = "the blank's top" }
-datum = "No program: the slot by MDI (Op 40). X0 by 3D probe on both ends; Z0 by 3D probe."
+datum = "No program: the slot by MDI ({{op.mill-saddle-slot}}). X0 by 3D probe on both ends; Z0 by 3D probe."
 diagram = { file = "diagrams/saddle.svg", alt = "Plan: the blank in the vise, its slot hatched across the middle, the 1/2 in end mill on the first pass at X −.5000 fed +Y over both jaws. Section across the jaws: the parallels, the blank gripped .27, the end mill, to scale, on the rough level, .10 over the jaw tops at the deepest floor." }
 envelope = { x_span_mm = ["{{process.saddle_length_mm}}", 5.08], y_span_mm = [45.4, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.saddle_parallel_height_mm}}", "{{process.saddle_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.saddle_parallel_height_mm}}", "{{process.saddle_floor_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.hss_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.hss_half_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.saddle_width_mm}}", along_jaws_mm = "{{process.saddle_length_mm}}", part_height_mm = "{{process.saddle_height_mm}}", parallel_height_mm = "{{process.saddle_parallel_height_mm}}", overhang_mm = ["{{process.saddle_jaw_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -345,6 +346,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.saddle_width_mm}}"
 beam = { axis = "x", hold = "cantilever", extent_mm = [-41.275, 41.275], clamp_mm = [-41.275, 41.275], section_mm = { y = "{{process.saddle_width_mm}}", z = "{{process.saddle_floor_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "saw-saddle-blanks"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -353,12 +355,15 @@ instruction = "Once for the lot, before the first bond: six 3-1/4 in lengths off
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
+id = "clamp-saddle-blank"
 instruction = "Each blank: vise on, parallels as in Holding; the blank on them, centred on the jaws; tighten, then tap it down until neither parallel moves."
 
 [[setups.operations]]
+id = "probe-saddle-blank"
 instruction = "3D probe: X0 midway between the blank's left and right ends (Reading a size, left end first); Y0: Zero tab Y, corner BL, on the front face, ball .10 under top; Z0 on top near left end (Z zero + setter reference). Console `M6 T5` (1/2 in HSS end mill, {{process.hss_half_projection_mm:in.2f}} out)."
 
 [[setups.operations]]
+id = "mill-saddle-slot"
 fluid = "aluminium.mill_hss"
 speed_kind = "spindle"
 tool = "em-half-hss"
@@ -373,8 +378,9 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mike-slot-depth"
 instruction = "Unclamp and file burrs off the slot's edges. Micrometer, frame in from the side: thickness over each shoulder beside the slot, then over the floor middle. Depth = shoulder less floor; write it on both shoulders."
-inspection = "Shoulders within .001; depth within {{process.saddle_depth_tol_in:.3dot}} of target ({{process.saddle_depth_1_mm:in.3dot}}, {{process.saddle_depth_2_mm:in.3dot}} or {{process.saddle_depth_3_mm:in.3dot}}). In: next blank from Op 20; keep all six for every lot. Short: Op 60. Over, or shoulders over .001 apart: scrap and remake from Op 20."
+inspection = "Shoulders within .001; depth within {{process.saddle_depth_tol_in:.3dot}} of target ({{process.saddle_depth_1_mm:in.3dot}}, {{process.saddle_depth_2_mm:in.3dot}} or {{process.saddle_depth_3_mm:in.3dot}}). In: next blank from {{op.clamp-saddle-blank}}; keep all six for every lot. Short: {{op.recut-slot-depth}}. Over, or shoulders over .001 apart: scrap and remake from {{op.clamp-saddle-blank}}."
 gauge_checks = [
   { gauge = "micrometers", band_mm = [2.8702, 2.921] },
   { gauge = "micrometers", band_mm = [2.9972, 3.048] },
@@ -382,7 +388,8 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "If the depth is short: reclamp and set X0 Y0 (Ops 20–30). 3D probe on slot floor: Z zero + setter reference; console `M6 T5`. Spindle on, set 1292; run Op 40's MDI with `Z-<the shortfall>`. Spindle off at its switch; repeat Op 50."
+id = "recut-slot-depth"
+instruction = "If the depth is short: reclamp and set X0 Y0 (Ops {{op.clamp-saddle-blank:d}}–{{op.probe-saddle-blank:d}}). 3D probe on slot floor: Z zero + setter reference; console `M6 T5`. Spindle on, set 1292; run {{op.mill-saddle-slot}}'s MDI with `Z-<the shortfall>`. Spindle off at its switch; repeat {{op.mike-slot-depth}}."
 
 # Setup 2: the bond (owner ruling 2026-11-24, fit audit question 2), moved
 # from the hub traveler. The hub stands on its lathe-faced end (Op 20 or Op
@@ -412,6 +419,7 @@ instruction = "If the depth is short: reclamp and set X0 Y0 (Ops 20–30). 3D pr
 # would meet. The dry fit is where the pair that is bonded is accepted (rule
 # 4, form 2: made to fit): the hub traveler tried each land in any one strap.
 [[setups]]
+id = "bond-hub-own-strap"
 machine_kind = "other"
 title = "Bond each hub into its own strap (LOCTITE 638) on a saddle, 24 h cure"
 machine = "Surface plate (bench)"
@@ -424,6 +432,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "measure-hub-length"
 speed_kind = "other"
 tool = "saddles"
 drilling = "none"
@@ -434,19 +443,23 @@ steps = [
 ]
 
 [[setups.operations]]
+id = "dry-fit-hub"
 instruction = "Pair each hub with a strap and number both with a marker, hub n and strap n, on the strap's arm and the hub's outside; they stay together from here. Dry fit as in Holding, no compound: hub n into strap n's reamed hole by hand, then standing on its lathe-faced end on the paper, the strap across both shoulders."
 inspection = "Dry fit (the {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}} clearance of the hub drawing MHA-CH-12): hub n slides into strap n's hole by hand, no force, no shake; the strap rests on both shoulders, no light under either; the hub stands on the paper unheld."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If the dry fit is tight or shakes: try the hub in the next hubless strap of the lot and number the new pair, then Op 80's check again; it fits none: the hub is scrap (its land is not cut again), make another. Never force a hub in; never bond a pair that failed the dry fit."
+id = "fix-hub-fit"
+instruction = "If the dry fit is tight or shakes: try the hub in the next hubless strap of the lot and number the new pair, then {{op.dry-fit-hub}}'s check again; it fits none: the hub is scrap (its land is not cut again), make another. Never force a hub in; never bond a pair that failed the dry fit."
 
 [[setups.operations]]
+id = "bond-hub"
 instruction = "Lift the strap and hub off, degrease land and hub hole with isopropyl alcohol and let dry (touch neither). Put a thin ring of LOCTITE 638 round the land's middle (none on ends or bore), slide in with a quarter turn, reseat on the saddle, and immediately wipe all squeeze-out off both faces with a dry rag (none onto the paper)."
 
 [[setups.operations]]
-instruction = "Leave untouched on the saddle for 30 min, then lift by the strap, peel paper off the lathe-faced end, wipe the saddle with alcohol, and cure 24 h at room temperature before Setups 3–4."
-inspection = "At 24 h: hub does not turn or shift when twisted hard by hand; no 638 on ends or in bore. Moves: push out cold, clean land and hole to bare metal, and rebond the same pair from Op 100."
+id = "cure-bond"
+instruction = "Leave untouched on the saddle for 30 min, then lift by the strap, peel paper off the lathe-faced end, wipe the saddle with alcohol, and cure 24 h at room temperature before Setups {{setup.first-hub-end-height:d}}–{{setup.second-hub-end-f:d}}."
+inspection = "At 24 h: hub does not turn or shift when twisted hard by hand; no 638 on ends or in bore. Moves: push out cold, clean land and hole to bare metal, and rebond the same pair from {{op.bond-hub}}."
 gauge_checks = "other"
 
 # Setup 3: the first hub end. Strap face 1 (the face toward datum G's end,
@@ -456,6 +469,7 @@ gauge_checks = "other"
 # over them hold the strap down: the strap is pinned at the blocks' inner
 # edges either side of the hub for the cuts at the hub.
 [[setups]]
+id = "first-hub-end-height"
 machine_kind = "other"
 title = "First hub end (datum G's end) to its height"
 uses = ["probe"]
@@ -472,23 +486,27 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-145.978, 145.978], supports_mm = [-6.35, 6.35], section_mm = { y = "{{process.strap_depth_mm}}", z = "{{cad.strap_thickness_mm}}" } }
 
 [[setups.operations]]
+id = "set-gap-blocks"
 instruction = "Once for the lot: vise off; set the two gap blocks on the table .500 apart (calipers or a 1/2 in parallel as spacer, then remove); set the tip block's inner end {{process.tip_block_x_mm:in.3f}} from the gap's middle (steel rule), back so the strap's right tip lies across its middle. Set step clamps in the T-slots behind."
 
 [[setups.operations]]
+id = "clamp-arm-face-1"
 steps = [
   { kind = "action", text = "Per arm (≥ 24 h cure): lay across the blocks, either face up (becomes face 1, hub end above becomes end G), lower hub end in gap, tip on tip block; clamp over each gap block, snug." },
   { kind = "check", text = "Strap flat on gap blocks (no light under either), lower hub clears both blocks; first arm only, every clamp top (nut included) ≤ {{process.clamp_top_max_mm:in.2f}} in above strap (steel rule), else lower the clamp before cutting." },
 ]
 
 [[setups.operations]]
+id = "probe-hub-end-g"
 instruction = "3D probe: ball .08 above strap on hub top end: X0 midway between left/right sides (Reading a size, left first), Y0 midway front/back; then ball over strap over left block (~1 in left of X0): Z zero + setter reference."
 
 [[setups.operations]]
+id = "face-end-g"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-arm-01-first-end (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): two passes along X at Z {{cad.hub_end_height_in:.3dot}}, cutting {{cad.face_depth_min_in:.3dot}}–{{cad.face_depth_max_in:.3dot}}. Unclamp and repeat from Op 130 for all arms."
+instruction = "Run ch-rocker-arm-01-first-end (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): two passes along X at Z {{cad.hub_end_height_in:.3dot}}, cutting {{cad.face_depth_min_in:.3dot}}–{{cad.face_depth_max_in:.3dot}}. Unclamp and repeat from {{op.clamp-arm-face-1}} for all arms."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 fluid = "mill"
 milling_cuts = [
@@ -504,13 +522,14 @@ gauge_checks = "other"
 # rests on the tip block: the #47 lies between it and the right block,
 # pinned on both.
 [[setups]]
+id = "second-hub-end-f"
 machine_kind = "other"
 title = "Second hub end; F bore and #47 rod-pin hole"
 uses = ["probe"]
 machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 3, the arm turned over: strap face 2 up, the faced end G down in the gap, the strap's top edge (the concave one) to the back; one tip on the tip block (before the #47 the strap's two ends are alike)."
+holding = "As {{setup.first-hub-end-height}}, the arm turned over: strap face 2 up, the faced end G down in the gap, the strap's top edge (the concave one) to the back; one tip on the tip block (before the #47 the strap's two ends are alike)."
 zero = { offset = "`G54` per arm", x = "the hub's axis; +X toward the tip block", y = "the hub's axis", z = "the strap's top face" }
 datum = "Program ch-rocker-arm-02-second-end-holes. The top edge trammed along X; Z0 by 3D probe."
 diagram = { file = "diagrams/second-end.svg", alt = "Section from the front: the arm turned over on the blocks, end G down in the gap; the 1/2 in end mill, to scale, on its first pass, facing the hub's top end {{cad.hub_end_height_in:.3dot}} above the strap. Plan: the arm, its right tip on the tip block, the end mill over the hub fed along −X; the tram's stations on the top edge at X −4.5000 and +4.5000." }
@@ -519,9 +538,11 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-145.978, 145.978], supports_mm = [-6.35, 6.35], section_mm = { y = "{{process.strap_depth_mm}}", z = "{{cad.strap_thickness_mm}}" } }
 
 [[setups.operations]]
-instruction = "Turn the arm over (strap face 2 up, end G down in the gap), the strap's concave edge to the back and the same blocks under it; clamp over each block, light. 3D probe on the hub's top end, X0 Y0 as in Setup 3 (for the tram's stations)."
+id = "flip-arm"
+instruction = "Turn the arm over (strap face 2 up, end G down in the gap), the strap's concave edge to the back and the same blocks under it; clamp over each block, light. 3D probe on the hub's top end, X0 Y0 as in {{setup.first-hub-end-height}} (for the tram's stations)."
 
 [[setups.operations]]
+id = "tram-arm"
 steps = [
   { kind = "action", text = "Tram the arm: 3D probe on the strap's back (concave) edge at X −4.5000, then at X +4.5000 (2.0 clear of each clamp). At each: the strap top's place on Z there (Reading a size, a face's place; Z0 kept); X and Y back to the station, .20 off the edge, Z to that − .1100 (the ball's centre at mid-thickness); the edge's place on Y, toward −Y (Y0 kept)." },
   { kind = "check", text = "The two places within .002 of each other." },
@@ -529,9 +550,11 @@ steps = [
 ]
 
 [[setups.operations]]
+id = "reprobe-hub-top"
 instruction = "Clamp both clamps snug (right tip flat on tip block, no light under it). Re-probe X0 Y0 on the hub's top end (places the F bore) and Z0 on the strap over the left block (Z zero + setter reference)."
 
 [[setups.operations]]
+id = "face-second-end"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -544,6 +567,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-f-bore"
 speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
@@ -560,6 +584,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-rod-pin"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -574,6 +599,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-rod-pin"
 speed_kind = "spindle"
 tool = "drill-47"
 drilling = "twist_drill"
@@ -591,6 +617,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "probe-f-bore"
 steps = [
   { kind = "action", text = "First arm only, still clamped, spindle off at its switch, stopped: 3D probe .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
   { kind = "check", text = "Offset √(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
@@ -599,6 +626,7 @@ steps = [
 ]
 
 [[setups]]
+id = "bench-deburr-inspect"
 machine_kind = "other"
 title = "Bench: deburr and inspect"
 uses = ["files", "stone"]
@@ -610,6 +638,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
@@ -617,25 +646,29 @@ sizing = "other"
 instruction = "Break the edges the cuts left, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both mouths of the F bore and of the #47 with the deburring set's countersink, by hand, a light turn; the hub's two faced rims with the smooth file. No burr may stand on a hub end. The strap's top-arc chamfers came finished: leave them."
 
 [[setups.operations]]
+id = "check-hub-length"
 instruction = "Each arm: hub length across its two ends, micrometer, the anvils on the hub's rim beside the bore. The 1/4 in ground bar offcut through the bore by hand, and a bought MHA-SH-VN-58 dowel pin dropped through the #47 hole."
 inspection = "Hub length {{cad.hub_length_min_in:.3dot}}–{{cad.hub_length_max_in:.3dot}}; the offcut slides through the bore; MHA-SH-VN-58 drops through the #47 hole under its own weight. Length over: rub second end (not end G) flat on the stone's 320 face and re-mic. Bore tight: hand-turn F drill through bore (never larger). #47 tight: scrape mouth burrs, then hand-turn #47 drill through and recheck (never larger). Under or still out: scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_length_band_mm}}" }]
 
 [[setups.operations]]
+id = "check-hub-height"
 steps = [
-  { kind = "action", text = "First arm only: the strap's thickness t beside the hub, micrometer. Then strap face 2 down across the two 1-2-3 blocks of Setup 3, each on its 2 × 3 face (1 in up) on the surface plate, the hub between them, end G up; dial height gauge zeroed on face 1 beside the hub, read end G's height h." },
-  { kind = "check", text = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}: the drawing's .004 position of the strap to G. The other end needs no reading: Op 250's hub length and this mid-plane hold it." },
+  { kind = "action", text = "First arm only: the strap's thickness t beside the hub, micrometer. Then strap face 2 down across the two 1-2-3 blocks of {{setup.first-hub-end-height}}, each on its 2 × 3 face (1 in up) on the surface plate, the hub between them, end G up; dial height gauge zeroed on face 1 beside the hub, read end G's height h." },
+  { kind = "check", text = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}: the drawing's .004 position of the strap to G. The other end needs no reading: {{op.check-hub-length}}'s hub length and this mid-plane hold it." },
   { kind = "stop", text = "Out: that arm is scrap; before the next arm, find and fix Z0." },
 ]
 
 [[setups.operations]]
+id = "check-pin-radius"
 steps = [
-  { kind = "action", text = "First arm only: the offcut in the bore and the #47 drill's shank in the rod-pin hole; calipers over both, pressed apart, then together; their mean takes out the slack. The program places the hole from the hub's axis; this proves its radius from the bore, the tram (Op 170) its angle." },
+  { kind = "action", text = "First arm only: the offcut in the bore and the #47 drill's shank in the rod-pin hole; calipers over both, pressed apart, then together; their mean takes out the slack. The program places the hole from the hub's axis; this proves its radius from the bore, the tram ({{op.tram-arm}}) its angle." },
   { kind = "check", text = "The mean less .164 (half of .250 plus .0785): {{cad.rod_hole_from_bore_in:.4dot}} within half the drawing's Ø{{cad.rod_hole_position_dia_in:.3dot}} position, along the radius." },
   { kind = "stop", text = "Out: that arm is scrap; before the next arm, find and fix X0, Y0 (the #47)." },
 ]
 
 [[setups]]
+id = "blacken-oxpho-blue"
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue"
 uses = ["steel-wool", "alcohol", "swabs"]
@@ -647,6 +680,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "prep-for-blacken"
 speed_kind = "other"
 tool = "sanding-roll"
 drilling = "none"
@@ -654,9 +688,11 @@ sizing = "other"
 instruction = "Finish {{cad.finish}} with Brownells Oxpho-Blue (run a trial on a 1018 offcut first). Wipe arm clean with alcohol (hold by tips from here), brighten both strap faces lightly flat along the strap with 220 sanding roll (never hub ends, outside, or holes), and wipe with alcohol again."
 
 [[setups.operations]]
+id = "blacken-arm"
 instruction = "Swab every surface including F bore and #47 hole with Oxpho-Blue (stubborn spots: #0 steel wool, re-swab), let work 60 s without drying, wipe nearly dry, let dry completely, burnish with #0 steel wool and blow strands out of holes. Repeat thin coats and burnishing to an even blue-black."
 
 [[setups.operations]]
+id = "seal-finish"
 instruction = "Seal with {{fluid.finish}}, leave a few minutes, wipe off excess."
 inspection = "Even blue-black all over, nothing wiping off; 1/4 in ground bar offcut still slides through bore by hand and MHA-SH-VN-58 still drops through the #47 hole. Tight: blow hole clean; still tight, hand-turn the matching drill (F or #47, never larger) through, re-swab bare metal, seal and retry; still tight: scrap."
 gauge_checks = "other"

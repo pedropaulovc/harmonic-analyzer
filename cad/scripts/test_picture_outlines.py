@@ -2,9 +2,10 @@
 centre or hidden line) through a setup picture's text, and the plans held to
 none (Rule T13).
 
-The plans in :data:`ENFORCED` are checked on their source pictures: their
-pictures carry no ``{{…}}`` binding, so the source text is the printed text.
-A plan joins the list once its pictures are clear."""
+The plans in :data:`ENFORCED` are checked on their source pictures after
+resolving ``{{setup.*}}`` / ``{{op.*}}`` tokens from each plan's sibling
+``plan.toml`` (no other ``{{…}}`` binding is present, so the resolved text is
+the printed text). A plan joins the list once its pictures are clear."""
 
 from __future__ import annotations
 
@@ -71,5 +72,5 @@ def test_the_enforced_plans_have_pictures() -> None:
 
 @pytest.mark.parametrize("svg", ENFORCED_PICTURES, ids=[f"{p.parent.parent.name}/{p.name}" for p in ENFORCED_PICTURES])
 def test_no_outline_crosses_a_label(svg: Path) -> None:
-    assert "{{" not in svg.read_text(encoding="utf-8")
+    assert "{{" not in picture_outlines.bound_svg_text(svg)
     assert [str(f) for f in picture_outlines.findings(svg)] == []

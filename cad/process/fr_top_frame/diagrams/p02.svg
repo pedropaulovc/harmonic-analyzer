@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture, to scale. End view across the jaws: two rails on their sides, undersides meeting at Y-39.6875 (1.5625); rebates to the flange, the land slot when inner; jack screws under both ends, behind the jaws. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 4, files 02 and 03: two rails on their sides (end view, to scale, 3.2 px/mm)</text>
+  <text class="title" x="20" y="20">{{setup.vise-front-rear-rails}}, files 02 and 03: two rails on their sides (end view, to scale, 3.2 px/mm)</text>
   <rect class="clamp" x="374.1" y="156.2" width="70.4" height="143.8"/>
   <rect class="clamp" x="49.7" y="156.2" width="70.4" height="143.8"/>
   <rect class="fixture-table" x="17.7" y="300.0" width="458.8" height="38.4"/>

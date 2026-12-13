@@ -5,7 +5,7 @@
        1-1/4 in parallels (.125 clear above the strap front, top .155
        above Z0). -->
   <rect class="paper" x="0" y="0" width="760" height="390"/>
-  <text class="title" x="20" y="24">Setup 6 (side view, 3.3 px/mm): pn-pen-hanger-02-slots, 1/8 in end mill through both U-guide flanges</text>
+  <text class="title" x="20" y="24">{{setup.slots-line-through-brass}} (side view, 3.3 px/mm): pn-pen-hanger-02-slots, 1/8 in end mill through both U-guide flanges</text>
   <!-- Support 1-2-3 block on vise bed (Z_bed=0..25.4 -> y=206.8..290.6) -->
   <rect class="fixture-support" x="176.9" y="206.8" width="251.5" height="83.8"/>
   <!-- Strap (Z_bed=25.4..28.575 -> y=196.3..206.8) -->

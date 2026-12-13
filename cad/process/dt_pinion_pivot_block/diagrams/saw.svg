@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 1, plan of the bar (4 px/mm): two blanks sawn square across the 2-1/4 width</text>
+  <text class="title" x="20" y="22">{{setup.saw-blanks}}, plan of the bar (4 px/mm): two blanks sawn square across the 2-1/4 width</text>
   <!-- The bar, 57.15 mm wide; two 27.9 mm blanks off its end, a 1/8 in kerf before each. -->
   <rect class="fixture-table" x="20" y="60" width="720" height="290"/>
   <rect class="part-rest" x="40" y="100" width="411" height="228.6"/>

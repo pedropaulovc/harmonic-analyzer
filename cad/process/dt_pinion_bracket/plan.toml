@@ -67,7 +67,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Route", "One blank makes both straps: Setup 2 runs dt-pinion-bracket-02-flat, then dt-pinion-bracket-03-outline; Setup 3 saws the straps apart; Setup 4 runs dt-pinion-bracket-04-edge once per strap."],
+  ["Route", "One blank makes both straps: {{setup.face-b-straps-bores}} runs dt-pinion-bracket-02-flat, then dt-pinion-bracket-03-outline; {{setup.saw-strap-free-file}} saws the straps apart; {{setup.follower-seat-edge}} runs dt-pinion-bracket-04-edge once per strap."],
 ]
 
 [cad]
@@ -301,16 +301,18 @@ name = "3D touch probe"
 ref = "touch-probe-3d"
 
 [[setups]]
+id = "saw-blank"
 machine_kind = "other"
 title = "Saw the blank"
 machine = "Saw / bench"
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "Op 10, to scale: one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} marked off the 3/8 x 1-1/4 flat, face A down, sawn with the kerf on the bar's side: both straps end to end." }
+diagram = { file = "diagrams/saw.svg", alt = "{{op.saw-blank}}, to scale: one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} marked off the 3/8 x 1-1/4 flat, face A down, sawn with the kerf on the bar's side: both straps end to end." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -323,13 +325,15 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Mark face A (either broad face, left as bought; keep free of dings) with marking fluid and an A. Read the thickness at both ends with the calipers; mark one end L on face B and write its reading beside the L (Setup 2 loads that end at the LEFT and sets Z0 from it)."
+id = "mark-faces"
+instruction = "Mark face A (either broad face, left as bought; keep free of dings) with marking fluid and an A. Read the thickness at both ends with the calipers; mark one end L on face B and write its reading beside the L ({{setup.face-b-straps-bores}} loads that end at the LEFT and sets Z0 from it)."
 inspection = "Thickness at both ends {{process.blank_z_min_in:.3dot}}–{{process.blank_z_max_in:.3dot}}, calipers (face B's one level at .360 then takes .010–.020 off it). Outside: saw the blank from a stretch of bar inside the band."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.blank_z_min_mm}}", "{{process.blank_z_max_mm}}"] },
 ]
 
 [[setups]]
+id = "face-b-straps-bores"
 machine_kind = "other"
 title = "Face B, both straps' bores and outlines"
 uses = ["probe"]
@@ -345,10 +349,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_x_mm}}", along_j
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{cad.blank_x_mm}}", z = "{{cad.broad_face_b_thickness_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "probe-face-b"
 instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face, Z0 face A on the parallels (from face B less the L reading): 3D probe. Then the end mill in."
 instruction_detailed = "3D probe, its ball {{process.probe_depth_mm:in.3dot}} below the blank's top (below the jaw tops). Zero tab Y, corner BL: on the fixed jaw's face beside the blank. Zero tab X, corner BL: on the blank's LEFT end. Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (over the blank near its left end), ball over face B: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the reading beside the L>` (face B at the L reading over face A) and Setter reference with current tool. Probe out. Console `M6 T1` (1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out))."
 
 [[setups.operations]]
+id = "face-b"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -362,6 +368,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-bores"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -375,6 +382,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-pivot-bores"
 speed_kind = "spindle"
 tool = "drill-c"
 drilling = "twist_drill"
@@ -391,6 +399,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-arbor-bores"
 speed_kind = "spindle"
 tool = "drill-5-16"
 drilling = "twist_drill"
@@ -407,34 +416,38 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "ream-pivot-bores"
 speed_kind = "spindle"
 tool = "reamer-2510"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T5`: ream both pivot bores through, .2510 reamer in drill chuck, tip {{process.ream_past_mm:in.3dot}} below face A; set 450 (feeds in and out, spindle running: no rapid leaves a bore). File ended, spindle off at its switch, stopped, still clamped: clear chips, wipe bores with {{fluid.fit}}, try MHA-DT-19 shaft in each pivot bore. Then Op 110 (Op 100 first for a torn arbor bore)."
+instruction = "Same file, `M6 T5`: ream both pivot bores through, .2510 reamer in drill chuck, tip {{process.ream_past_mm:in.3dot}} below face A; set 450 (feeds in and out, spindle running: no rapid leaves a bore). File ended, spindle off at its switch, stopped, still clamped: clear chips, wipe bores with {{fluid.fit}}, try MHA-DT-19 shaft in each pivot bore. Then {{op.mill-outlines}} ({{op.fix-hand-ream-pivot}} first for a torn arbor bore)."
 fluid = "ream"
 diagram = { file = "diagrams/flat-ream.svg", alt = "dt-pinion-bracket-02-flat T5, to scale: the .2510 reamer through the pivot bore, its end {{process.ream_past_mm:in.3dot}} below face A." }
 rpm = 450
 feed = "{{process.ream_2510_feed_per_min_mm:in.1f}} in/min, in and out"
-inspection = "MHA-DT-19 enters each pivot bore and turns by hand. Arbor bores 5/16 drilled, bright, no tears or chatter (Ra {{cad.arbor_bore_finish_ra_printed}} µin; torn: Op 100); the MHA-DT-22 journals are turned to them."
+inspection = "MHA-DT-19 enters each pivot bore and turns by hand. Arbor bores 5/16 drilled, bright, no tears or chatter (Ra {{cad.arbor_bore_finish_ra_printed}} µin; torn: {{op.fix-hand-ream-pivot}}); the MHA-DT-22 journals are turned to them."
 gauge_checks = "other"
 milling_cuts = [
   { name = "pivot ream", kind = "drill", phase = "finish", cutter_dia_mm = 6.3754, flutes = 6, rpm = 450, feed_mm_min = "{{process.ream_2510_feed_per_min_mm}}", stations_mm = ["{{process.pivot_1_x_mm}}", "{{process.pivot_2_x_mm}}"] },
 ]
 
 [[setups.operations]]
-instruction = "If the shaft is refused: clear the chips and the oil, then flood the reamer with {{fluid.ream}}. Console `M6 T5` (.2510; set 450), then by MDI: `M3`, `G0 X<bore> Y-.6250` (X .6693 or 2.7559), `G0 Z.3994`; spindle on at its switch, set 450, hands clear; `G1 Z-.1000 F1.8000`, `G1 Z.3994 F1.8000`, `G0 Z1.0000`, `M5`; spindle off at its switch, stopped. Try the shaft again; it enters and turns now: then Op 100 if an arbor bore is torn, else Op 110."
+id = "rework-ream-pivot"
+instruction = "If the shaft is refused: clear the chips and the oil, then flood the reamer with {{fluid.ream}}. Console `M6 T5` (.2510; set 450), then by MDI: `M3`, `G0 X<bore> Y-.6250` (X .6693 or 2.7559), `G0 Z.3994`; spindle on at its switch, set 450, hands clear; `G1 Z-.1000 F1.8000`, `G1 Z.3994 F1.8000`, `G0 Z1.0000`, `M5`; spindle off at its switch, stopped. Try the shaft again; it enters and turns now: then {{op.fix-hand-ream-pivot}} if an arbor bore is torn, else {{op.mill-outlines}}."
 
 [[setups.operations]]
+id = "fix-hand-ream-pivot"
 speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "Conditional hand-ream (spindle off at its switch, stopped, jogged clear; tap wrench, in and out): if a pivot bore still refuses MHA-DT-19 after Op 90, set the adjustable reamer to the miked shaft + .0005 (over blades) and turn through until the shaft enters and turns. If an arbor bore is torn or chattered (Op 80), set the adjustable reamer to {{process.arbor_rework_ream_in:.4dot}} (band {{cad.arbor_bore_dia_min_in:.4dot}}–{{cad.arbor_bore_dia_max_in:.4dot}}) and turn through; still torn: that strap is scrap."
+instruction = "Conditional hand-ream (spindle off at its switch, stopped, jogged clear; tap wrench, in and out): if a pivot bore still refuses MHA-DT-19 after {{op.rework-ream-pivot}}, set the adjustable reamer to the miked shaft + .0005 (over blades) and turn through until the shaft enters and turns. If an arbor bore is torn or chattered ({{op.ream-pivot-bores}}), set the adjustable reamer to {{process.arbor_rework_ream_in:.4dot}} (band {{cad.arbor_bore_dia_min_in:.4dot}}–{{cad.arbor_bore_dia_max_in:.4dot}}) and turn through; still torn: that strap is scrap."
 fluid = "ream"
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+id = "mill-outlines"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -447,6 +460,7 @@ milling_cuts = [
 ]
 
 [[setups]]
+id = "saw-strap-free-file"
 machine_kind = "other"
 title = "Saw each strap free; file the stubs"
 machine = "Saw / bench"
@@ -457,6 +471,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-straps-free"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -465,25 +480,28 @@ instruction = "Scribe a line across face B {{process.saw_offset_mm:in.3dot}} pas
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
+id = "file-stubs"
 speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "File each bridge's stub back to the arbor end's round, following the milled arc on either side of it. Keep the seat flank and the far flank free of dings: the far flank seats on the parallels in Setup 4 and the seat flank takes the seat."
-inspection = "Each strap, the filed arbor end's radius {{cad.arbor_end_radius_min_in:.3dot}}–{{cad.arbor_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the arbor bore and the end's apex, plus .1563 (half the 5/16 bore). Over: file again. Under: that strap is scrap; make another from Setup 1."
+instruction = "File each bridge's stub back to the arbor end's round, following the milled arc on either side of it. Keep the seat flank and the far flank free of dings: the far flank seats on the parallels in {{setup.follower-seat-edge}} and the seat flank takes the seat."
+inspection = "Each strap, the filed arbor end's radius {{cad.arbor_end_radius_min_in:.3dot}}–{{cad.arbor_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the arbor bore and the end's apex, plus .1563 (half the 5/16 bore). Over: file again. Under: that strap is scrap; make another from {{setup.saw-blank}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.arbor_end_radius_band_mm}}" },
 ]
 
 [[setups.operations]]
-instruction = "Each strap: measure the pivot end's radius and write it on face B to .001 (Setup 4 sets X0 and checks the seat from it). Strap 1 only (the program holds it on both): check the bore centres."
-inspection = "Pivot end's radius {{cad.pivot_end_radius_min_in:.3dot}}–{{cad.pivot_end_radius_max_in:.3dot}} (calipers across the wall between pivot bore and apex, + .1255; over: file evenly and update the reading; under: scrap). Strap 1 bore centres {{cad.arbor_bore_center_distance_min_in:.3dot}}–{{cad.arbor_bore_center_distance_max_in:.3dot}} (inside jaws far wall to far wall, less half of each bore; outside: scrap both, check Setup 2 zeros)."
+id = "measure-pivot-radius"
+instruction = "Each strap: measure the pivot end's radius and write it on face B to .001 ({{setup.follower-seat-edge}} sets X0 and checks the seat from it). Strap 1 only (the program holds it on both): check the bore centres."
+inspection = "Pivot end's radius {{cad.pivot_end_radius_min_in:.3dot}}–{{cad.pivot_end_radius_max_in:.3dot}} (calipers across the wall between pivot bore and apex, + .1255; over: file evenly and update the reading; under: scrap). Strap 1 bore centres {{cad.arbor_bore_center_distance_min_in:.3dot}}–{{cad.arbor_bore_center_distance_max_in:.3dot}} (inside jaws far wall to far wall, less half of each bore; outside: scrap both, check {{setup.face-b-straps-bores}} zeros)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.pivot_end_radius_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.arbor_bore_center_distance_band_mm}}" },
 ]
 
 [[setups]]
+id = "follower-seat-edge"
 machine_kind = "other"
 title = "Follower seat, on edge"
 uses = ["probe"]
@@ -500,10 +518,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.broad_face_b_thickness
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, "{{cad.envelope_y_mm}}"], section_mm = { y = "{{cad.broad_face_b_thickness_mm}}", z = "{{process.strap_width_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 the fixed jaw's face, X0 the pivot bore's axis (radius R written on face B in Setup 3 right of the pivot apex), Z0 the seat flank: 3D probe."
+id = "probe-seat-edge"
+instruction = "`G54` Y0 the fixed jaw's face, X0 the pivot bore's axis (radius R written on face B in {{setup.saw-strap-free-file}} right of the pivot apex), Z0 the seat flank: 3D probe."
 instruction_detailed = "3D probe. Zero tab Y, corner BL: ball {{process.probe_depth_mm:in.3dot}} below the jaw tops, on the fixed jaw's face beside the strap. Zero tab X, corner BL: ball centred on half height and thickness, on the pivot end's apex; then `G10 L20 P1 X<the DRO X − R>` (the apex at −R; at R{{cad.pivot_end_radius_in:.3dot}}, the apex at X{{process.pivot_apex_x_mm:in.4dot}}). Raise Z clear of the work; MDI `G0 X.7874 Y-{{cad.follower_seat_station_mm:in.4dot}}` (over the flank clear of the seat), ball over the flank: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
+id = "spot-seat"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -517,6 +537,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-seat"
 speed_kind = "spindle"
 tool = "drill-26"
 drilling = "twist_drill"
@@ -532,6 +553,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mill-seat"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -549,12 +571,15 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "recut-seat"
 instruction = "If the .157 pin is refused: clear the chips and gauge again. Still refused, or depth short: `G10 L20 P1 Z<the DRO Z + {{cad.follower_seat_depth_mm:in.3dot}} − the depth the rod read>`, then Setter reference with current tool (skip for pin alone), and rerun dt-pinion-bracket-04-edge from its start, then gauge again. If .160 enters, too deep, or .157 still refused after the second run: scrap that strap; check the seat drill and Z0 before the second strap."
 
 [[setups.operations]]
+id = "repeat-seat-strap-2"
 instruction = "Unclamp; repeat this setup for the other strap: the same Y0; X0 again from its own apex and the radius written on its face B; Z0 touched again on its own seat flank (a Z0 lowered for the first strap's seat does not carry over)."
 
 [[setups]]
+id = "deburr-inspect-oil"
 machine_kind = "other"
 title = "Deburr, inspect, oil"
 uses = ["air-chamfer-steel", "pin-gauges"]
@@ -566,6 +591,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "deburr"
 speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
@@ -573,6 +599,7 @@ sizing = "other"
 instruction = "Deburr the seat's mouth flush (no countersink); break every other edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the flank, end and face edges of the outline with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the bores' edges with the smooth file. Wash off the oil."
 
 [[setups.operations]]
+id = "inspect-seat"
 instruction = "Inspect each strap with the .157 pin in the seat: seat station from face A and seat height from the pivot bore's axis."
 inspection = "Seat station {{cad.follower_seat_station_min_in:.3dot}}–{{cad.follower_seat_station_max_in:.3dot}} from face A (calipers' jaw tips on the wall between face A and the seat, + .0785 half the .157 pin). Seat height {{cad.follower_seat_height_min_in:.3dot}}–{{cad.follower_seat_height_max_in:.3dot}} from the pivot bore's axis (outside jaws from pivot apex to far side of the .157 pin, − .0785 − the pivot end's radius written on face B)."
 gauge_checks = [
@@ -582,4 +609,5 @@ gauge_checks = [
 
 # The cross hole is match-drilled at assembly (owner ruling 2026-11-21).
 [[setups.operations]]
+id = "oil-and-bag"
 instruction = "Wipe every face and bore with a film of {{fluid.finish}}. Bag the two straps together, tagged {{cad.drawing_number}} NO CROSS HOLE: the 1/16 cross hole is match-drilled through each strap and the MHA-DT-19 shaft together at assembly, MHA-DT-00 STEP 16; this traveler does not drill it."

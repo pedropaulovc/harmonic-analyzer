@@ -129,9 +129,9 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Faces", "D, the datum face (the fork's near face), stays as bought; F, the fork's far face, is skimmed in Setup 2. Mark D on each blank in Setup 1 and keep it readable."],
-  ["`G54` X and Y", "X0 is probed on the left end of the fixed-jaw blank at every clamping and reseat (the unclamped plate never carries X0); Y0 is touched on the fixed jaw in Setups 2, 3 and 4."],
-  ["Order", "Setups 2 and 3 each run for all the loads in turn before the next; Setups 4, 5 and 6 are one clamping, run through on each load before the next load is clamped."],
+  ["Faces", "D, the datum face (the fork's near face), stays as bought; F, the fork's far face, is skimmed in {{setup.face-f-skim-rough}}. Mark D on each blank in {{setup.saw-mic-pair-blanks}} and keep it readable."],
+  ["`G54` X and Y", "X0 is probed on the left end of the fixed-jaw blank at every clamping and reseat (the unclamped plate never carries X0); Y0 is touched on the fixed jaw in Setups {{setup.face-f-skim-rough:d}}, {{setup.face-d-rough-reseat:d}} and {{setup.face-f-finish-end:d}}."],
+  ["Order", "Setups {{setup.face-f-skim-rough:d}} and {{setup.face-d-rough-reseat:d}} each run for all the loads in turn before the next; Setups {{setup.face-f-finish-end:d}}, {{setup.face-f-fork-slot:d}} and {{setup.face-f-outline-tabs:d}} are one clamping, run through on each load before the next load is clamped."],
 ]
 
 [cad]
@@ -669,6 +669,7 @@ name = "Cotton swabs"
 ref = "cotton-swabs"
 
 [[setups]]
+id = "saw-mic-pair-blanks"
 machine_kind = "other"
 title = "Saw, mic and pair the blanks; the support plate"
 uses = ["files"]
@@ -680,6 +681,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "saw-blanks"
 speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
@@ -690,6 +692,7 @@ inspection = "Each blank {{process.blank_length_in:.2f}}–{{process.blank_lengt
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "mic-mark-blanks"
 instruction = "Mic each blank's thickness near each end, and its width at the middle. Mark one wide face D along its length (other is F). Number 1–{{process.quantity:d}} on one sawn end face within .5 in of one long edge (the left end in every setup), and write its width (to .0001) beside its number. Pair into loads of two whose thickness readings agree within .0005, and keep each pair together."
 inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}}: this traveler's incoming-stock gate (the fork, ({{cad.fork_far_face_thickness_in:.3dot}}) REF on the drawing, is skimmed from F to this traveler's {{process.fork_thickness_mm:in.4dot}}). Width 1.9950–2.0020: this traveler's gate, which keeps the support plate (3.940–3.960) narrower than any pair and on the moving parallel under the widest, and the frame beside each ring. Outside either: scrap that blank and saw another."
 gauge_checks = [
@@ -698,23 +701,25 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "saw-support-plate"
 speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Once per batch: saw a 4.0 in piece off the end of the 1/2 x 6 in 6061 flat (the support plate, 4.0 x 6 in; 3.98–4.06 across it by the calipers, else saw another), file its burrs, and mark one 4 in edge LEFT: its 6 in length runs along X under the blanks, its 4 in across the jaws. Setup 2 mills one long edge so it is narrower than the pair, then faces it; it is kept for every load."
+instruction = "Once per batch: saw a 4.0 in piece off the end of the 1/2 x 6 in 6061 flat (the support plate, 4.0 x 6 in; 3.98–4.06 across it by the calipers, else saw another), file its burrs, and mark one 4 in edge LEFT: its 6 in length runs along X under the blanks, its 4 in across the jaws. {{setup.face-f-skim-rough}} mills one long edge so it is narrower than the pair, then faces it; it is kept for every load."
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "face-f-skim-rough"
 machine_kind = "other"
 title = "Face F: skim and rough"
 uses = ["feelers", "probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Once per batch, the support plate first, alone: on one long edge on the vise bed between 1-2-3 blocks on 1/2 in pairs of the 6 in set (Ops 40–60), then flat on the 1-1/2 in pair of the 6 in set, gripped by the jaws (Op 70). Then a 1 in pair of the 6 in set on the vise bed, one against each jaw, both wholly between the jaws' sides; the support plate on them, its LEFT edge to the left and its milled edge toward the moving jaw. A pair of blanks side by side across the jaws on the plate, each on its D face (F up), numbers to the left, the lower number against the fixed jaw. Hold a 1-2-3 block's 2 in face across the two left ends and the plate's left edge and push them flush; then set the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod) and close the vise on the blanks (the plate, narrower than the load, is not gripped), tapping them down onto the plate."
+holding = "Once per batch, the support plate first, alone: on one long edge on the vise bed between 1-2-3 blocks on 1/2 in pairs of the 6 in set (Ops {{op.stand-plate-on-edge:d}}–{{op.check-plate-width:d}}), then flat on the 1-1/2 in pair of the 6 in set, gripped by the jaws ({{op.face-plate-top}}). Then a 1 in pair of the 6 in set on the vise bed, one against each jaw, both wholly between the jaws' sides; the support plate on them, its LEFT edge to the left and its milled edge toward the moving jaw. A pair of blanks side by side across the jaws on the plate, each on its D face (F up), numbers to the left, the lower number against the fixed jaw. Hold a 1-2-3 block's 2 in face across the two left ends and the plate's left edge and push them flush; then set the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod) and close the vise on the blanks (the plate, narrower than the load, is not gripped), tapping them down onto the plate."
 zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (every load); +X toward the blanks' right ends", y = "the fixed jaw's face; +Y toward the fixed jaw", z = "the support plate's top (face D)" }
-datum = "The plate's edge and top: by hand jog, Z from the T1 tip touched on the plate over a .002 feeler leaf (Ops 50 and 70), no `G54`. Then program ch-connecting-rod-01-rough-2 (T1, T2)."
+datum = "The plate's edge and top: by hand jog, Z from the T1 tip touched on the plate over a .002 feeler leaf (Ops {{op.mill-plate-edge:d}} and {{op.face-plate-top:d}}), no `G54`. Then program ch-connecting-rod-01-rough-2 (T1, T2)."
 diagram = { file = "diagrams/face_f.svg", alt = "From above: the two blanks F up across the jaws, the support plate hidden under them; the 1/2 in end mill, to scale, on its first pass, skimming fork 1 along −X; the ring zones and shank bands it then roughs, hatched. Section across the jaws at the fork: the blanks on the plate, the plate on a 1 in parallel of the 6 in set at each jaw, the end mill on the fork's face. The 1-2-3 block that flushed the ends is taken away." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.floor_rough_2_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -729,27 +734,33 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 # 2026-11-29, rule T9 rigidity): on the vise bed between 1-2-3 blocks on
 # parallels, the edge .44-.56 over the blocks (the edge_* parameters above).
 [[setups.operations]]
+id = "stand-plate-on-edge"
 instruction = "Once per batch, before the first load. Mill one long edge of the new support plate (this op and the next): first stand it on edge on the vise bed between two 1-2-3 blocks a side on parallels."
 instruction_detailed = "The 1 in pair out of the vise. Calipers across the new support plate's width at its LEFT end: P. On the vise bed, a 1/2 in pair of the 6 in set at each jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair. Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks; tap it and the blocks down while closing the vise on the blocks: they clamp the plate from about .5 to 3.5 in up, and once milled its top .45 over the blocks' tops."
 diagram = { file = "diagrams/plate-edge.svg", alt = "Section across the jaws from the LEFT end: the support plate on one long edge on the vise bed between two 1-2-3 blocks standing on end, each jaw's blocks on a 1/2 in pair of parallels, one parallel under each long edge of a block; the jaws closed on the blocks and parallels, the blocks clamping the plate from about .5 to 3.5 in up; the milled edge 3.95 up, .45 over the blocks' tops; T1, to scale, on the first pass, its centre over the plate's back face. From the front, the moving jaw drawn as an outline: the two front blocks end to end (4 in) on their 6 in parallel, centred on the 6 in plate, its ends 1 in past them; T1 crossing the plate from its RIGHT end to its LEFT." }
 
 [[setups.operations]]
+id = "mill-plate-edge"
 instruction = "Console `M6 T1` (1/2 in end mill, Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out). Spindle stopped, touch T1 on the plate's top edge at LEFT over a .002 feeler leaf (note Z); lift, pull leaf, jog past RIGHT. Set 2800, start spindle, lower Z to noted Z − (.002 + P − 3.950), and mill the edge to 3.950 by hand jog at ≤10 in/min in three conventional passes (table moving right, .250 stepover back to front, returning past RIGHT). Lift Z clear and stop the spindle."
 
 [[setups.operations]]
+id = "check-plate-width"
 instruction = "Once per batch: open the vise, lift the plate out and take the four blocks and both pairs out; the plate's width."
 inspection = "3.940–3.960, the calipers at both ends and the middle: under the narrowest pair (3.990), and at least .061 onto the 1/8 in moving parallel on the widest (4.004). Over 3.960: set the pairs and blocks back, stand the plate between them and take the edge again as in the two ops before, the LEFT-end reading in place of P; recheck. Under 3.940: saw a new plate and start again from milling its edge."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.support_plate_width_min_mm}}", "{{process.support_plate_width_max_mm}}"] }]
 
 [[setups.operations]]
+id = "face-plate-top"
 instruction = "Once per batch, before the Y pick-up: face the support plate's top on the 1-1/2 in pair of the 6 in set, its top above the jaws: the plate clamped alone, LEFT edge to the left, milled edge to the moving jaw. Spindle stopped, T1's tip on its top over a .002 feeler leaf: note Z; lift, pull the leaf, jog clear past the RIGHT end, set 2800 and start the spindle; at the noted Z less (.002 + {{process.support_plate_face_mm:in.3dot}}) face the top by hand jog in overlapping passes from that end, the cutter running off both long edges. Lift Z clear and stop the spindle; take the plate and the 1-1/2 in pair out, then set a 1 in pair of the 6 in set and the plate, faced side up, as in the Holding."
 diagram = { file = "diagrams/plate-face.svg", alt = "Section across the jaws from the LEFT end: the support plate flat on the 1-1/2 in pair of the 6 in set, one against each jaw, the jaws gripping the plate, its top about .23 above them; T1, to scale, on a facing pass along X." }
 
 [[setups.operations]]
+id = "probe-y-z-face-f"
 instruction = "First load only, before the blanks go in (plate alone on the parallels, vise open): with the 3D probe, set `G54` Y0 on the fixed jaw's face and `G54` Z0 on the support plate's top."
 instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .10 below the jaw top, on the fixed jaw's face from the work side. Then ball over the plate's top, vise open and no blank on it: Z zero + setter reference (holds for every load). Lift Z clear."
 
 [[setups.operations]]
+id = "clamp-probe-x-face-f"
 instruction = "Every load: clamp the pair as in the Holding, then with the 3D probe (console `M6 T99` on later loads) set `G54` X0 on the left end of the blank against the fixed jaw. Probe out."
 instruction_detailed = "Clamp the pair as in the Holding (left ends flushed with the 1-2-3 block). 3D probe (console `M6 T99` on later loads). Zero tab X, corner BL: ball .10 below the blanks' top, on the left end of the blank against the fixed jaw. Probe out."
 
@@ -761,6 +772,7 @@ instruction_detailed = "Clamp the pair as in the Holding (left ends flushed with
 # but shallow axial" (#3428). ch-connecting-rod-01-rough-2's speed prints
 # without ✓ (standing page: Chatter).
 [[setups.operations]]
+id = "rough-face-f"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -773,6 +785,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "rough-ring-band-f"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -785,23 +798,26 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "mic-fork"
 instruction = "First load only: unclamp, lift out the blank against the fixed jaw, and mic the fork near its right end."
-inspection = "Fork {{process.fork_thickness_mm:in.4dot}} ±.001 over D and F (in-process target; drawing prints ({{cad.fork_far_face_thickness_in:.3dot}}) REF). Over: T2 still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{process.fork_thickness_mm:in.4dot}})>`, then Setter reference with current tool; reseat flush, re-probe X0 (Z-free `M6 T99`, Op 90; probe out), rerun ch-connecting-rod-01-rough-2. Under: scrap load; probe Z0 on plate again (Z zero + setter reference) before next load."
+inspection = "Fork {{process.fork_thickness_mm:in.4dot}} ±.001 over D and F (in-process target; drawing prints ({{cad.fork_far_face_thickness_in:.3dot}}) REF). Over: T2 still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{process.fork_thickness_mm:in.4dot}})>`, then Setter reference with current tool; reseat flush, re-probe X0 (Z-free `M6 T99`, {{op.clamp-probe-x-face-f}}; probe out), rerun ch-connecting-rod-01-rough-2. Under: scrap load; probe Z0 on plate again (Z zero + setter reference) before next load."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.0706, 6.1214] }]
 
 [[setups.operations]]
-instruction = "Unclamp the load and keep its two together; repeat this setup from Op 90 with the next pair (lower number against the fixed jaw, X0 re-probed on the blank's left end): Y and Z0 stay."
+id = "next-pair-face-f"
+instruction = "Unclamp the load and keep its two together; repeat this setup from {{op.clamp-probe-x-face-f}} with the next pair (lower number against the fixed jaw, X0 re-probed on the blank's left end): Y and Z0 stay."
 
 [[setups]]
+id = "face-d-rough-reseat"
 machine_kind = "other"
 title = "Face D: rough, reseat, finish"
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Take the load's two blanks and turn them over together as one stack about its length (D up, F on the plate): the higher number against the fixed jaw, the lower (against it in Setup 2) against the moving jaw; numbers still at the left ends. Left ends flushed with the 1-2-3 block against the plate's left edge, and the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod), as in Setup 2. Tap the blanks down while closing the vise."
+holding = "Take the load's two blanks and turn them over together as one stack about its length (D up, F on the plate): the higher number against the fixed jaw, the lower (against it in {{setup.face-f-skim-rough}}) against the moving jaw; numbers still at the left ends. Left ends flushed with the 1-2-3 block against the plate's left edge, and the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod), as in {{setup.face-f-skim-rough}}. Tap the blanks down while closing the vise."
 zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (probed at clamp and after reseat)", y = "the fixed jaw's face shifted by this load's width", z = "face D, the top of the blank against the fixed jaw (its pair agrees within .0005)" }
-datum = "Programs ch-connecting-rod-02-rough-1 and ch-connecting-rod-03-finish-1 (T1, T2). Y0 touched before each load; X0 and Z0 probed on the clamped blank (X0 again after Op 180's reseat)."
+datum = "Programs ch-connecting-rod-02-rough-1 and ch-connecting-rod-03-finish-1 (T1, T2). Y0 touched before each load; X0 and Z0 probed on the clamped blank (X0 again after {{op.reseat-blanks}}'s reseat)."
 diagram = { file = "diagrams/face_d.svg", alt = "From above: the pair D up, the higher number (2) against the fixed jaw; the 1/2 in end mill, to scale, on its first row along blank 2's ring zone and shank band, fed along +X. Section across the jaws: the blanks on the plate and parallels, the end mill just under face D." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_min_mm}}", "{{process.floor_rough_1_mm}}", -0.508], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -814,18 +830,21 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 # The cuts keep the frame (1.524 mm or more, cam.py) from each blank's
 # edges, so from the jaws, after the shift.
 [[setups.operations]]
+id = "probe-y-flip-pair"
 instruction = "Every load, before the pair goes in (vise open, plate alone on parallels): 3D probe (`M6 T99`) on the fixed jaw's face to set `G54` Y0 from W, this load's width; then turn the pair over and clamp it as in the Holding."
-instruction_detailed = "W = the sum of the two widths written on this load's blanks in Setup 1. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe (`M6 T99`). Zero tab Y, corner BL: its ball .10 below the jaw top, on the fixed jaw's face from the work side; then `G10 L20 P1 Y<the DRO Y + (W − 4.0000)>` (the jaw's face at W − 4.0000), which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y<the DRO Y − .0060>` and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
+instruction_detailed = "W = the sum of the two widths written on this load's blanks in {{setup.saw-mic-pair-blanks}}. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe (`M6 T99`). Zero tab Y, corner BL: its ball .10 below the jaw top, on the fixed jaw's face from the work side; then `G10 L20 P1 Y<the DRO Y + (W − 4.0000)>` (the jaw's face at W − 4.0000), which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y<the DRO Y − .0060>` and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
 
 [[setups.operations]]
-instruction = "Every load, clamped: with the 3D probe (in from Op 140), set `G54` Z0 on face D of the blank against the fixed jaw, and `G54` X0 on its left end. Probe out."
-instruction_detailed = "3D probe (in from Op 140), ball over face D of the blank against the fixed jaw near its left end: Z zero + setter reference. Then Zero tab X, corner BL: ball .10 below its top, on its left end. Probe out."
+id = "probe-z-x-face-d"
+instruction = "Every load, clamped: with the 3D probe (in from {{op.probe-y-flip-pair}}), set `G54` Z0 on face D of the blank against the fixed jaw, and `G54` X0 on its left end. Probe out."
+instruction_detailed = "3D probe (in from {{op.probe-y-flip-pair}}), ball over face D of the blank against the fixed jaw near its left end: Z zero + setter reference. Then Zero tab X, corner BL: ball .10 below its top, on its left end. Probe out."
 
 # Full-width slots on the chart slotting rule, as
 # ch-connecting-rod-01-rough-2 (NOT measured; #4076 replaces it).
 # ch-connecting-rod-02-rough-1's speed prints without ✓ (standing page:
 # Chatter).
 [[setups.operations]]
+id = "rough-face-d"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -837,6 +856,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "rough-ring-band-d"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -849,6 +869,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "reseat-blanks"
 instruction = "Release and reseat: open the vise, lift each blank, set it back down flush (1-2-3 block at left ends) and tap down while closing the vise so roughing stress relaxes. Re-probe `G54` X0 on the left end of the fixed-jaw blank (`M6 T99`, Zero tab X, corner BL); probe out. Y and Z0 stay."
 
 # Full-width slots on the chart slotting rule, as
@@ -856,6 +877,7 @@ instruction = "Release and reseat: open the vise, lift each blank, set it back d
 # ch-connecting-rod-03-finish-1's speed prints without ✓ (standing page:
 # Chatter).
 [[setups.operations]]
+id = "finish-face-d"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -867,6 +889,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "finish-ring-band-d"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -883,28 +906,32 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Unclamp the load and keep its two together, and repeat this setup from Op 140 with the next pair (Y0 from that load's W; pair turned over, D up, clamped flush, higher number against the fixed jaw; X0 and Z0 probed on it)."
+id = "next-pair-face-d"
+instruction = "Unclamp the load and keep its two together, and repeat this setup from {{op.probe-y-flip-pair}} with the next pair (Y0 from that load's W; pair turned over, D up, clamped flush, higher number against the fixed jaw; X0 and Z0 probed on it)."
 
 [[setups]]
+id = "face-f-finish-end"
 machine_kind = "other"
 title = "Face F: finish, end, bore"
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 2: the load's two blanks turned back over together as one stack (F up, D on the plate), so each is back in its Setup 2 place, the lower number against the fixed jaw, numbers at the left ends; left ends flushed with the 1-2-3 block against the plate's left edge; the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends. Tap the blanks down while closing the vise."
+holding = "As {{setup.face-f-skim-rough}}: the load's two blanks turned back over together as one stack (F up, D on the plate), so each is back in its {{setup.face-f-skim-rough}} place, the lower number against the fixed jaw, numbers at the left ends; left ends flushed with the 1-2-3 block against the plate's left edge; the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends. Tap the blanks down while closing the vise."
 zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (every load)", y = "the fixed jaw's face", z = "the support plate's top (face D)" }
-datum = "Programs ch-connecting-rod-04-end-trim (T1), ch-connecting-rod-05-finish-2 and ch-connecting-rod-06-bore (T1, T2). Y0 and Z0 probed on the bare plate before the first load (Op 220; Z0 again before each later load in Op 450); X0 probed on the fixed-jaw blank's left end on every load."
+datum = "Programs ch-connecting-rod-04-end-trim (T1), ch-connecting-rod-05-finish-2 and ch-connecting-rod-06-bore (T1, T2). Y0 and Z0 probed on the bare plate before the first load ({{op.probe-zero-finish-f}}; Z0 again before each later load in {{op.unload-next-pair}}); X0 probed on the fixed-jaw blank's left end on every load."
 diagram = { file = "diagrams/face_f_finish.svg", alt = "From above: the pair F up; the 1/2 in end mill, to scale, on its last end-trim pass, its side on fork 1's crown, fed along +Y. Section through the cutter past the fork ends: its tip just under the plate's top level, in the air." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.25], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm}}"], supports_mm = [0, "{{process.blank_pitch_mm}}"], section_mm = { x = "{{process.blank_pitch_mm}}", z = "{{cad.shank_far_face_thickness_mm}}" } }
 
 [[setups.operations]]
+id = "probe-zero-finish-f"
 instruction = "First load: before the pair goes in (vise open, plate alone), 3D probe (`M6 T99`) `G54` Y0 on the fixed jaw and `G54` Z0 on the plate's top. Clamp the pair F up as in the Holding, then probe `G54` X0 on the fixed-jaw blank's left end. Probe out."
 instruction_detailed = "3D probe (`M6 T99`). Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw. Ball over bare plate top: Z zero + setter reference. Clamp the load F up as in the Holding, then Zero tab X, corner BL: ball .10 below blank top, on the fixed-jaw blank's left end. Probe out."
 
 [[setups.operations]]
+id = "trim-right-ends"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -920,6 +947,7 @@ milling_cuts = [
 # ch-connecting-rod-05-finish-2's speed prints without ✓ (standing page:
 # Chatter).
 [[setups.operations]]
+id = "finish-face-f"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -932,6 +960,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "finish-ring-band-f"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -952,6 +981,7 @@ milling_cuts = [
 # replaces it), the finish circle (a side cut) at that lighter chip load too.
 # ch-connecting-rod-06-bore's speed prints without ✓ (standing page: Chatter).
 [[setups.operations]]
+id = "mill-bore"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -964,19 +994,21 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "park-check-bore"
 instruction = "ch-connecting-rod-06-bore ends with T1 parked for the saw: up to Z{{process.saw_park_z_mm:in.4dot}}, along X past the crowns, along Y in line with the fork against the fixed jaw (X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}; the saw's rim will sit .118 in over its crown). Leave the head there. Every load, still clamped: each bore."
 inspection = "Bore Ø{{cad.strap_bore_dia_min_in:.4dot}}–{{cad.strap_bore_dia_max_in:.4dot}}: telescoping gauge, two places 90° apart, each miked; a bright, even wall (Ra {{cad.strap_bore_finish_ra_uin:d}} µin), no chatter rings or tears by eye and fingernail. Under: run ch-connecting-rod-06-bore again, whole file, same tool and set, once. Still under: fit a sharp T1, run it again and measure. Still under, over, or rings: that rod is scrap; look T1's edges over before the next load."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.strap_bore_dia_band_mm}}" }]
 
 [[setups]]
+id = "face-f-fork-slot"
 machine_kind = "other"
 title = "Face F: fork slot and pin hole"
 uses = ["feelers", "torque-wrench", "square", "hex-bit-5mm", "probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Unchanged from Setup 4: the same load, F up, still clamped."
-zero = { offset = "`G54`", x = "unchanged from Setup 4", y = "unchanged from Setup 4", z = "the support plate's top (face D)" }
+holding = "Unchanged from {{setup.face-f-finish-end}}: the same load, F up, still clamped."
+zero = { offset = "`G54`", x = "unchanged from {{setup.face-f-finish-end}}", y = "unchanged from {{setup.face-f-finish-end}}", z = "the support plate's top (face D)" }
 datum = "Programs ch-connecting-rod-07-slot (the saw) and ch-connecting-rod-08-pin (T3, T4, T5). Z0 touched again from the saw, then with the 3D probe for T3. ch-connecting-rod-07-slot has no `M6` (the tool setter cannot measure a saw): after a Reset or a power cycle (either clears a tool length offset), touch Z0 again on the saw before it runs again from its start."
 diagram = { file = "diagrams/fork.svg", alt = "From above: the slitting saw, to scale, horizontal over fork 1 on its light pass, fed along +Y. Section along fork 1: the saw's rim in the crown, its lower face just over the plate's top level, the arbor's cap and body beyond the crown, the fork in the air past the jaws and the plate." }
 # The saw arbor is the shortest tool: its saw's lower face is at least the
@@ -990,16 +1022,19 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{pro
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.crown_x_mm}}"], clamp_mm = ["{{process.jaw_start_mm}}", "{{process.jaw_end_mm}}"], section_mm = { y = "{{cad.fork_width_mm}}", z = "{{process.fork_thickness_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+id = "check-parallel-clearance"
 instruction = "Every load, before the saw goes in: hold the combination square's blade flat against the jaws' right side, across the right ends of both parallels."
 inspection = "The blade touches neither parallel: both end inside the jaws' right side. Past the forks the saw's cap and its screw pass up to {{process.saw_below_plate_top_mm:in.2dot}} below the plate's top, lower than the parallels' top. A parallel out: tap it in along its jaw until the blade clears it, the load still clamped."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "mic-saw"
 instruction = "First load, and again whenever the cap's screw has been loosened: mic the slitting saw's thickness at its rim, just inside the teeth, at four places a quarter turn apart, to .0001. Write the largest on this sheet: t. First load only: also the calipers across the tips of two opposite teeth, at three places round the saw. Write the largest: D."
 inspection = "t {{process.slot_saw_swept_min_mm:in.4dot}}–{{process.slot_saw_swept_max_mm:in.4dot}}: two levels of it, the second {{process.slot_rise_mm:in.3dot}} higher, make the fork slot's {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}} width. Outside: this saw cannot cut the slot's width: set it aside and mic another."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.slot_saw_swept_min_mm}}", "{{process.slot_saw_swept_max_mm}}"] }]
 
 [[setups.operations]]
+id = "load-saw-arbor"
 speed_kind = "other"
 tool = "saw-arbor"
 drilling = "none"
@@ -1009,16 +1044,19 @@ inspection = "Loads after the first: both witness lines on the saw (drawn below)
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "mount-saw"
 instruction = "First load, and whenever the screw has been loosened: wipe the arbor's shoulder, the saw's faces round its hole, and the cap clean and dry. Mount saw on 1 in pilot step (teeth cutting with `M3`), cap under, torque M8 screw to {{process.saw_clamp_torque_nm:.0f}} N·m (15 ft·lb, 5 mm hex bit), and draw two witness lines (body-to-upper face and cap-to-lower face)."
 inspection = "The screw torqued to 20 N·m (15 ft·lb) with the torque wrench and 5 mm hex bit and both witness lines drawn before any saw program runs."
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "check-screw-head"
 instruction = "First load only, before the spindle starts: lay the combination square's blade on edge across the cap's lower face, over the screw's head. If the head stands past the face, measure how far: the calipers' beam end on the head, the depth rod run up to the cap's face."
 inspection = "The head flush with the cap's face or under it, or standing {{process.saw_screw_head_stand_max_mm:in.3dot}} or less: ch-connecting-rod-07-slot moves between its passes, and its air proof runs, with the cap and that much head clear over the stock. More: run no saw program; find what holds the head out (a chip in the countersink, a wrong screw), fix it and measure again."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.saw_screw_head_stand_max_mm}}"] }]
 
 [[setups.operations]]
+id = "indicate-saw-face"
 speed_kind = "other"
 tool = "dti"
 drilling = "none"
@@ -1028,6 +1066,7 @@ inspection = "A ≤ ({{process.slot_saw_swept_max_mm:in.4dot}} − t) × {{proce
 gauge_checks = [{ gauge = "dti", max_mm = "{{process.slot_saw_axial_nominal_mm}}" }]
 
 [[setups.operations]]
+id = "indicate-saw-runout"
 speed_kind = "other"
 tool = "dial-indicator"
 drilling = "none"
@@ -1037,9 +1076,11 @@ inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.slot_
 gauge_checks = [{ gauge = "dial-indicators", offset_band_mm = [-0.4064, 0.4064] }]
 
 [[setups.operations]]
+id = "zero-saw-z"
 instruction = "Set `G54` Z0 from saw lower face (Only after homing (`$H`) since `06-bore`, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` from the homed Z first): spindle stopped, LOW tooth over fixed-jaw fork (.118 in over crown), jog Z down (.001 steps) until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf)."
 
 [[setups.operations]]
+id = "saw-slot-light-pass"
 speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
@@ -1055,6 +1096,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "saw-fork-slot"
 speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
@@ -1068,6 +1110,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-slot"
 steps = [
   { kind = "action", text = "Every load, ch-connecting-rod-07-slot ended, spindle off at its switch, stopped, still clamped: brush burrs from the slot; check witness lines and the fork against the fixed jaw." },
   { kind = "check", text = "Lines unbroken; width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .105 pin enters, the .108 does not." },
@@ -1082,9 +1125,11 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "probe-z-fork"
 instruction = "Jog Z only up until the saw clears; remove arbor (saw stays clamped). Console `M6 T99` for the 3D probe and reset `G54` Z0 on the fixed-jaw fork's F face: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.fork_thickness_mm:in.4dot}}>` (the fork's F face above the plate), then Setter reference with current tool; drill chuck goes in at `M6 T3`."
 
 [[setups.operations]]
+id = "spot-pin-hole"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
@@ -1098,6 +1143,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "drill-pin-hole"
 speed_kind = "spindle"
 tool = "drill-49"
 drilling = "twist_drill"
@@ -1114,6 +1160,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "ream-pin-hole"
 speed_kind = "spindle"
 tool = "reamer-0775"
 drilling = "none"
@@ -1128,18 +1175,20 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "check-pin-fit"
 instruction = "Every load, before the next: try an MHA-SH-VN-58 pin by hand in each hole, chamfered end first, and take it out again."
-inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; pressed in only at assembly, MHA-CH-00). It enters: mark that rod REJECT and leave the load clamped so Setup 6 finishes the other; scrap it once unclamped and make a new rod from a new blank. Both rods enter: mic the reamer; worn or oversize, change it before the next load."
+inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; pressed in only at assembly, MHA-CH-00). It enters: mark that rod REJECT and leave the load clamped so {{setup.face-f-outline-tabs}} finishes the other; scrap it once unclamped and make a new rod from a new blank. Both rods enter: mic the reamer; worn or oversize, change it before the next load."
 gauge_checks = "other"
 
 [[setups]]
+id = "face-f-outline-tabs"
 machine_kind = "other"
 title = "Face F: outline on tabs"
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Unchanged from Setups 4 and 5: the same load, F up, still clamped. The outline leaves each rod hanging in its frame on seven tabs, {{process.tab_width_mm:in.3dot}} wide and {{process.tab_thickness_mm:in.3dot}} thick on the shank's near face: two on the ring, five along the shank, alternately top and bottom."
-zero = { offset = "`G54`, unchanged", x = "unchanged from Setup 4", y = "unchanged from Setup 4", z = "the plate's top, as set in Setup 5" }
+holding = "Unchanged from Setups {{setup.face-f-finish-end:d}} and {{setup.face-f-fork-slot:d}}: the same load, F up, still clamped. The outline leaves each rod hanging in its frame on seven tabs, {{process.tab_width_mm:in.3dot}} wide and {{process.tab_thickness_mm:in.3dot}} thick on the shank's near face: two on the ring, five along the shank, alternately top and bottom."
+zero = { offset = "`G54`, unchanged", x = "unchanged from {{setup.face-f-finish-end}}", y = "unchanged from {{setup.face-f-finish-end}}", z = "the plate's top, as set in {{setup.face-f-fork-slot}}" }
 datum = "Program ch-connecting-rod-09-outline (T2). Do not touch Z0 off again."
 diagram = { file = "diagrams/outline.svg", alt = "From above: the pair F up; the 1/8 in end mill, to scale, on rod 1's shank edge between two tabs, fed along +X; the outline round each rod through the waste, seven tabs left. Section across the jaws through it: the shank in its band, the end mill just past its near face." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", 1.016], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
@@ -1147,6 +1196,7 @@ vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 101.6, along
 beam = { axis = "x", hold = "plate", extent_mm = ["{{process.rod_start_mm}}", "{{process.outline_end_mm}}"], seat = "the blanks' frames, gripped along their edges by the jaws; the rods hang on their tabs in them, over the support plate", seat_mm = [0, "{{process.blank_length_min_mm}}"], vise_left = "start", plate_material = "steel_1018", supports = "none", clamps_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { y = "{{cad.shank_right_flank_width_mm}}", z = "{{cad.shank_far_face_thickness_mm}}" }, tabs = { stations_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { x = "{{process.tab_width_mm}}", z = "{{process.tab_thickness_mm}}" }, length_mm = "{{process.eighth_cutter_dia_mm}}" } }
 
 [[setups.operations]]
+id = "mill-outline"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -1158,10 +1208,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Unclamp the load and lift the blanks out, each rod hanging on its tabs in its frame. 3D probe (`M6 T99`): `G54` Z0 on the bare plate's top (as in Op 220). Clamp the next pair as in Setup 4, its lower number against the fixed jaw, probe `G54` X0 on its left end (Zero tab X, corner BL; probe out), and repeat Setups 4 to 6 from ch-connecting-rod-04-end-trim."
+id = "unload-next-pair"
+instruction = "Unclamp the load and lift the blanks out, each rod hanging on its tabs in its frame. 3D probe (`M6 T99`): `G54` Z0 on the bare plate's top (as in {{op.probe-zero-finish-f}}). Clamp the next pair as in {{setup.face-f-finish-end}}, its lower number against the fixed jaw, probe `G54` X0 on its left end (Zero tab X, corner BL; probe out), and repeat Setups {{setup.face-f-finish-end:d}} to {{setup.face-f-outline-tabs:d}} from ch-connecting-rod-04-end-trim."
 uses = ["probe"]
 
 [[setups]]
+id = "break-out-deburr-inspect"
 machine_kind = "other"
 title = "Break out, deburr and inspect"
 uses = ["hacksaw", "feelers", "files", "air-chamfer-steel", "reamer-0775", "stone", "loupe"]
@@ -1173,6 +1225,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "cut-tabs"
 speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
@@ -1180,13 +1233,15 @@ sizing = "other"
 instruction = "Cut each rod out of its frame: the frame flat on the bench, the rod supported level beside it, saw through each tab with the 12 in hacksaw (never bend or snap the tabs). File each tab's stub flush with the edge."
 
 [[setups.operations]]
+id = "deburr-edges"
 speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the edges, the slot's and the pin hole's mouths: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the mouths with the smooth file and a scraper. The bore's mouths are chamfered in Op 490."
+instruction = "Deburr the edges, the slot's and the pin hole's mouths: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the mouths with the smooth file and a scraper. The bore's mouths are chamfered in {{op.chamfer-bore}}."
 
 [[setups.operations]]
+id = "clear-pin-hole"
 speed_kind = "other"
 tool = "reamer-0775"
 drilling = "none"
@@ -1212,6 +1267,7 @@ gauge_checks = "other"
 # a reading. The earlier calipers' mouth reading (inside jaws not held at
 # the face, the reading deciding scrap) is withdrawn (#3970).
 [[setups.operations]]
+id = "chamfer-bore"
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
@@ -1221,6 +1277,7 @@ inspection = "Each mouth, by the loupe: the chamfer present and even all round, 
 gauge_checks = "other"
 
 [[setups.operations]]
+id = "inspect-rod"
 steps = [
   { kind = "action", text = "Inspect each rod; the first rod of the batch in full." },
   { kind = "check", text = "Each rod: ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (micrometers; its near face and bore were checked on the mill); no tab stub standing proud." },
@@ -1237,11 +1294,13 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
+id = "check-spring"
 instruction = "Each rod, once free: the spring check. On the surface plate, face D down: the fork's D face on the plate and, under the ring's near face at its far side from the shank, a stack of feeler leaves {{cad.ring_near_face_offset_in:.3dot}} thick (.015 and .020). Press lightly on the shank's middle."
 inspection = "No rock (twist); a .002 feeler leaf enters neither under the fork's D face nor between the ring's face and the stack (bow): the face then sits within .002 of {{cad.ring_near_face_offset_in:.3dot}} below D, inside {{cad.ring_near_face_offset_min_in:.4dot}}–{{cad.ring_near_face_offset_max_in:.4dot}}. Rocks or the leaf enters: straighten it by hand on the surface plate, fork held flat, bending the shank back a little at a time (never at the bore or fork); check again. Still out: scrap it; make another."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups]]
+id = "black-oxide-blacken-oxpho"
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
@@ -1253,12 +1312,15 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "clean-brighten"
 instruction = "Finish: {{cad.finish}}, all over (no masking), using Brownells Oxpho-Blue (try once on a 1018 offcut first). Wipe rods clean with alcohol (hold by edges), brighten both faces lightly flat with the 220 sanding roll (not in bore, slot, or pin hole), and wipe with alcohol again."
 
 [[setups.operations]]
+id = "blacken-rods"
 instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and coat every surface (including bore, slot, and pin hole); let work 60 s without drying, wipe nearly dry, let dry, burnish with #0 steel wool and blow strands out. Repeat thin damp-pad coats and burnishing until even blue-black."
 
 [[setups.operations]]
+id = "seal-finish"
 instruction = "Seal: wipe on {{fluid.finish}}, leave it a few minutes, wipe off the excess."
 inspection = "An even blue-black all over each rod, no bare spot and no coating wiping off."
 gauge_checks = "other"

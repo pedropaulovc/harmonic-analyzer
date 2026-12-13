@@ -163,7 +163,7 @@ ref = "centre-drills-carbide-60"
 id = "dead-centre"
 name = "MT3 dead centre"
 ref = "dead-centre-mt3"
-description = "MT3 dead centre in the lathe tailstock: carries the stub's centre hole while the thread blank is turned (Setup 2)"
+description = "MT3 dead centre in the lathe tailstock: carries the stub's centre hole while the thread blank is turned ({{setup.tip-end-thread-blank}})"
 
 [[tools]]
 id = "die"
@@ -209,6 +209,7 @@ name = "ER-32 collet, 7 mm"
 ref = "er32-collets-maritool"
 
 [[setups]]
+id = "saw-blank"
 machine_kind = "other"
 title = "Saw the blank"
 machine = "Evolution 14 in metal-cutting saw"
@@ -220,6 +221,7 @@ beam = "other"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/4 in brass bar on the saw: one blank sawn a little over the rod's length plus its centre stub." }
 
 [[setups.operations]]
+id = "saw-blank"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -230,21 +232,23 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{cad.outer_stock_dia_min_m
 feed = "saw arm lowered by hand"
 
 [[setups]]
+id = "tip-end-thread-blank"
 machine_kind = "lathe"
 title = "Tip end: thread blank on the centre, tip chamfer, thread, relief"
 uses = ["dead-centre", "die-stock", "collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the bar, the tip end out {{process.tip_pull_in:.2dot}} in from the collet's nose (the finished tip {{process.end_stickout_in:.2dot}} in out, the {{process.tip_stub_in:.2dot}} in centre stub and the .03 faced off in Op 20), the nut tightened with the ER-32 spanner; the rest of the blank back through the holder into the spindle bore. The tailstock dead centre, a dab of {{fluid.centre}} on its point, in the stub's centre hole for Ops 40–60; the tailstock backed off for Ops 70–80 and brought up again, its centre out, to square the die in Op 90."
+holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the bar, the tip end out {{process.tip_pull_in:.2dot}} in from the collet's nose (the finished tip {{process.end_stickout_in:.2dot}} in out, the {{process.tip_stub_in:.2dot}} in centre stub and the .03 faced off in {{op.face-tip-end}}), the nut tightened with the ER-32 spanner; the rest of the blank back through the holder into the spindle bore. The tailstock dead centre, a dab of {{fluid.centre}} on its point, in the stub's centre hole for Ops {{op.mount-dead-centre:d}}–{{op.finish-thread-blank:d}}; the tailstock backed off for Ops {{op.face-off-stub:d}}–{{op.chamfer-tip:d}} and brought up again, its centre out, to square the die in {{op.die-thread}}."
 zero = { offset = "Carriage DRO", z = "the tip's finished plane, {{process.tip_stub_in:.3dot}} in back from the stub's faced end" }
-datum = "Z0 is set in Op 20 and faced to in Op 70."
-diagram = { file = "diagrams/tip.svg", alt = "To scale: the blank in the ER-32 collet, the tip end out, the AR tool facing the sawn end .03 off to the stub's end; the setup's removal hatched (the #4-40 blank to the shoulder, the stub, the chamfer, the relief); the dead centre backed off until Ops 40–60." }
+datum = "Z0 is set in {{op.face-tip-end}} and faced to in {{op.face-off-stub}}."
+diagram = { file = "diagrams/tip.svg", alt = "To scale: the blank in the ER-32 collet, the tip end out, the AR tool facing the sawn end .03 off to the stub's end; the setup's removal hatched (the #4-40 blank to the shoulder, the stub, the chamfer, the relief); the dead centre backed off until Ops {{op.mount-dead-centre:d}}–{{op.finish-thread-blank:d}}." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.end_jaw_z_mm}}", centre_z_mm = "{{process.tip_stub_mm}}" }
 
 
 [[setups.operations]]
+id = "face-tip-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -256,6 +260,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "centre-drill-stub"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre-drill"
@@ -267,10 +272,12 @@ settings = "lathe-centre-c360"
 cut_diameter_mm = 1.191
 
 [[setups.operations]]
+id = "mount-dead-centre"
 cut_kind = "other"
 instruction = "Swap the drill chuck for the MT3 dead centre, a dab of {{fluid.centre}} on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass."
 
 [[setups.operations]]
+id = "rough-thread-blank"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Thread blank rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_datum_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_datum_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_datum_out_far_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.step_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_rough_dia_mm}}" },
@@ -285,6 +292,7 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
+id = "finish-thread-blank"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Thread blank finish", phase = "finish", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_datum_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_datum_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_datum_out_far_z_mm}}", start_diameter_mm = "{{cad.step_rough_dia_mm}}", end_diameter_mm = "{{cad.step_turn_min_mm}}", max_radial_doc_mm = "{{process.finish_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}" },
@@ -297,10 +305,11 @@ instruction = "Finish the blank over the same length to Ø{{cad.step_dia_min_in:
 settings = "mg-lathe-ar-c360-centre"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-inspection = "Blank Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}. Over: another light pass and re-mike. Under: scrap and remake from Setup 1."
+inspection = "Blank Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}. Over: another light pass and re-mike. Under: scrap and remake from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
 
 [[setups.operations]]
+id = "face-off-stub"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -308,12 +317,13 @@ drilling = "none"
 sizing = "other"
 instruction = "Withdraw the tailstock. Face the stub off in light skims, from the O.D. to the centre, down to Z0: the centre hole goes with it. Spindle stopped: read the thread blank from the tip to the shoulder face with the calipers' depth rod: the beam's end on the tip, the rod down beside the blank onto the shoulder face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_length_band_mm}}" }]
-inspection = "Tip to shoulder {{cad.thread_length_min_in:.2dot}}–{{cad.thread_length_max_in:.2dot}}. Over: face tip back in light skims and re-check. Under: scrap and remake from Setup 1."
+inspection = "Tip to shoulder {{cad.thread_length_min_in:.2dot}}–{{cad.thread_length_max_in:.2dot}}. Over: face tip back in light skims and re-check. Under: scrap and remake from {{setup.saw-blank}}."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
+id = "chamfer-tip"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -325,6 +335,7 @@ feed = "compound handwheel"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
+id = "die-thread"
 cut_kind = "other"
 speed_kind = "other"
 tool = "die"
@@ -336,10 +347,12 @@ feed = "by hand, die stock"
 fluid = "thread"
 
 [[setups.operations]]
+id = "set-relief-blade"
 cut_kind = "other"
 instruction = "Relief: the {{process.blade_width_in:.4dot}} cutoff blade (read its width with the calipers: {{cad.groove_width_min_in:.3dot}}–{{cad.groove_width_max_in:.3dot}}), on centre height and square to the axis. Spindle stopped: bring the blade's chuck-side face on the shoulder face, just gripping a cigarette paper, and lock the carriage there. Zero the cross-slide dial with the blade's tip touching the thread's crest."
 
 [[setups.operations]]
+id = "plunge-relief"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "part"
@@ -347,12 +360,13 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle on: plunge (the miked blank − {{process.relief_aim_dia_in:.3dot}})/2 in on the radius, to a floor about Ø{{process.relief_aim_dia_in:.3dot}}; back out for chips. Spindle stopped: read the relief's floor with the calipers' jaw tips and run a MHA-MG-VN-52 #4-40 nut on by hand to the relief." # McMaster 92671A005
 gauge_checks = [{ gauge = "calipers", band_mm = [0.0, "{{cad.groove_dia_max_mm}}"] }]
-inspection = "Relief Ø{{cad.groove_dia_max_in:.3dot}} max (over: plunge .001 deeper on radius), {{cad.groove_width_min_in:.3dot}}–{{cad.groove_width_max_in:.3dot}} wide; #4-40 nut runs to relief by hand (binds: close split die slightly and re-run Op 90; still binds: scrap)."
+inspection = "Relief Ø{{cad.groove_dia_max_in:.3dot}} max (over: plunge .001 deeper on radius), {{cad.groove_width_min_in:.3dot}}–{{cad.groove_width_max_in:.3dot}} wide; #4-40 nut runs to relief by hand (binds: close split die slightly and re-run {{op.die-thread}}; still binds: scrap)."
 diagram = { file = "diagrams/tip-relief.svg", alt = "To scale: the 1/16 cutoff blade's chuck-side face on the shoulder, plunged to the relief's Ø.068 floor." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups]]
+id = "trial-offcut-set-ball"
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
 uses = ["dead-centre", "collet-holder", "collets", "spanner"]
@@ -360,11 +374,12 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page): the {{process.collet_mm:d}} mm collet on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the collet's nose, the nut tightened with the ER-32 spanner."
-zero = { offset = "Carriage DRO", z = "the offcut's end, faced in Op 120, touched with the ball turner's tip in Op 150" }
+zero = { offset = "Carriage DRO", z = "the offcut's end, faced in {{op.face-offcut}}, touched with the ball turner's tip in {{op.zero-z-offcut}}" }
 diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the ER-32 collet; the AR tool faces its end to Z0; the ball turner has its own picture." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-offcut"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -376,6 +391,7 @@ power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "chamfer-offcut"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -387,14 +403,17 @@ feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "mount-ball-turner"
 cut_kind = "other"
 instruction = "Spindle stopped: mount ball turner (3/8 shank) in AXA No. 1 holder, inner frame parallel to axis; set bit height to MT3 dead centre in quill, then remove centre and retract tailstock 4 in+ clear. Set bit projection to {{process.ball_turner_rule_in:.4dot}} (bar radius ~R{{cad.dome_far_form_radius_in:.3dot}} + 3/16 pivot offset) from a 1-2-3 block across the inner frame edges with calipers' depth rod; tighten set screw."
 
 [[setups.operations]]
+id = "zero-z-offcut"
 cut_kind = "other"
-instruction = "Inner frame parallel to axis, cross slide set so tip meets faced end within .04 of centre (inside chamfer): touch faced end, lock carriage and zero DRO Z (stays locked until dome is done). Spindle stopped: back cross slide out clear, swing frame and hand-turn chuck 1 full turn to verify collet nut misses arms (.19 each side of pivot; any touch: rechuck {{process.end_stickout_in:.2dot}} out and repeat from Op 120)."
+instruction = "Inner frame parallel to axis, cross slide set so tip meets faced end within .04 of centre (inside chamfer): touch faced end, lock carriage and zero DRO Z (stays locked until dome is done). Spindle stopped: back cross slide out clear, swing frame and hand-turn chuck 1 full turn to verify collet nut misses arms (.19 each side of pivot; any touch: rechuck {{process.end_stickout_in:.2dot}} out and repeat from {{op.face-offcut}})."
 
 [[setups.operations]]
+id = "trial-dome"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ball"
@@ -408,10 +427,12 @@ settings = "lathe-ball-turner-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "fix-ball-radius"
 cut_kind = "other"
-instruction = "Step where it meets the bar (too round): set bit tip .005 farther out; ridge there (too flat): .005 farther in; tighten. Face dome off (Op 120), draw out to {{process.end_stickout_in:.2dot}}, chamfer (Op 130), repeat Ops 150–160 (under {{process.trial_grip_min_in:.2dot}} left in collet: saw new trial offcut). Once passing, leave set screw untouched."
+instruction = "Step where it meets the bar (too round): set bit tip .005 farther out; ridge there (too flat): .005 farther in; tighten. Face dome off ({{op.face-offcut}}), draw out to {{process.end_stickout_in:.2dot}}, chamfer ({{op.chamfer-offcut}}), repeat Ops {{op.zero-z-offcut:d}}–{{op.trial-dome:d}} (under {{process.trial_grip_min_in:.2dot}} left in collet: saw new trial offcut). Once passing, leave set screw untouched."
 
 [[setups]]
+id = "dome-end-face-body"
 machine_kind = "lathe"
 title = "Dome end: face to the body length, form its dome"
 uses = ["collet-holder", "collets", "spanner"]
@@ -419,12 +440,13 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Rod collet session (standing page), turned round: the {{process.collet_mm:d}} mm collet on the body, the dome end's faced plane {{process.end_stickout_in:.2dot}} in out of the collet's nose (the sawn end about .10 beyond it), the nut tightened with the ER-32 spanner; the threaded end back through the collet and the holder into the spindle bore."
-zero = { offset = "DRO", z = "for the dome, the faced end, zeroed with the ball turner's tip in Op 200" }
-datum = "The body length is read from the shoulder face with the calipers (Op 180)."
+zero = { offset = "DRO", z = "for the dome, the faced end, zeroed with the ball turner's tip in {{op.zero-z-dome}}" }
+datum = "The body length is read from the shoulder face with the calipers ({{op.face-body-length}})."
 diagram = { file = "diagrams/dome.svg", alt = "The rod turned round in the ER-32 collet, the dome end out; the AR tool faces it to the 4.92 body length; the ball turner has its own picture." }
 lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+id = "face-body-length"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
@@ -432,44 +454,49 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the end square in light skims toward {{cad.shoulder_in:.2dot}} from the shoulder face, stopping inside {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}}. Between skims, stop spindle, take rod out, caliper shoulder face to faced end (one jaw over thread against shoulder), rechuck as Holding and re-touch before next skim."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
-inspection = "Shoulder to faced end {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}}. Under {{cad.shoulder_min_in:.2dot}}: scrap and remake from Setup 1."
+inspection = "Shoulder to faced end {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}}. Under {{cad.shoulder_min_in:.2dot}}: scrap and remake from {{setup.saw-blank}}."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "chamfer-dome-end"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: rough the dome end's corner off as Op 130, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
+instruction = "Compound at 45°: rough the dome end's corner off as {{op.chamfer-offcut}}, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "zero-z-dome"
 cut_kind = "other"
-instruction = "Ball turner in holder (set screw untouched from Op 140), inner frame parallel to axis, cross slide set so tip meets faced end within .04 of centre (inside chamfer): touch faced end, lock carriage and zero DRO Z (stays locked until dome is done). Spindle stopped: back cross slide clear, swing frame and hand-turn chuck 1 full turn to verify collet nut misses arms (any touch: rechuck {{process.end_stickout_in:.2dot}} out and repeat)."
+instruction = "Ball turner in holder (set screw untouched from {{op.mount-ball-turner}}), inner frame parallel to axis, cross slide set so tip meets faced end within .04 of centre (inside chamfer): touch faced end, lock carriage and zero DRO Z (stays locked until dome is done). Spindle stopped: back cross slide clear, swing frame and hand-turn chuck 1 full turn to verify collet nut misses arms (any touch: rechuck {{process.end_stickout_in:.2dot}} out and repeat)."
 
 [[setups.operations]]
+id = "form-dome"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep. Sweep from parallel to the axis round toward you to {{cad.dome_far_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again. The last sweeps take .001: between them, spindle stopped, stop feeding once the apex's flat just vanishes under a loupe; never past it."
-inspection = "Spindle stopped, loupe and fingernail: no pip, flat or ring at the apex; no step or ridge at the body. Then shoulder to apex as Op 180, the faced-end jaw on the apex: {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}}."
+inspection = "Spindle stopped, loupe and fingernail: no pip, flat or ring at the apex; no step or ridge at the body. Then shoulder to apex as {{op.face-body-length}}, the faced-end jaw on the apex: {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
 diagram = { file = "diagrams/dome-ball.svg", alt = "The rod turned round in the ER-32 collet, its end faced and chamfered; the ball turner, from above, its pivot on the axis one radius behind the faced end, sweeping the R.13 dome." }
 settings = "lathe-ball-turner-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
+id = "rework-dome"
 cut_kind = "other"
-instruction = "Flat at apex: one more sweep with cross slide in .001 (Op 210) and recheck. Ring/point at apex, step/ridge at body, or length under {{cad.shoulder_min_in:.2dot}} (carriage moved): scrap and remake from Setup 1."
+instruction = "Flat at apex: one more sweep with cross slide in .001 ({{op.form-dome}}) and recheck. Ring/point at apex, step/ridge at body, or length under {{cad.shoulder_min_in:.2dot}} (carriage moved): scrap and remake from {{setup.saw-blank}}."
 
 [[setups]]
+id = "bench-deburr-bag"
 machine_kind = "other"
 title = "Bench: deburr, bag"
 machine = "Bench"
@@ -481,6 +508,7 @@ beam = "other"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished rod: the shoulder's outer edge to break; the #4-40 thread, the relief, the 1/4 body and the R.13 dome left as they are." }
 
 [[setups.operations]]
+id = "deburr-bag"
 speed_kind = "other"
 tool = "file"
 drilling = "none"

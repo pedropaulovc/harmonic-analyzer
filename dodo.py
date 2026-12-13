@@ -5176,6 +5176,7 @@ def _prechips_task(stem: str) -> dict[str, Any]:
                 and "__pycache__" not in path.relative_to(plan.parent).parts
                 and path.suffix.lower() != ".pyc"
             ),
+            *(str(_resolved(path)) for path in _process_plans.cited_plan_paths(stem)),
             *(str(_resolved(path)) for path in _process_plans.shop_files()),
             # The inventory the shop's [sheet] inventory names: every status
             # the sheet's marks and availability rows print.

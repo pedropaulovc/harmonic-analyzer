@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from the right (looking -X, +Y right, Z up), to scale at 50 px/in: the 1-2-3 block standing 3 in tall on the table at X+3.0 under the axis's line (Y0), 1 in across Y; the #2 cutter (Ø2.25, .2 thick schematic) on the stub arbor with its centre at Y-1.45, its rim .175 over the block, its flat side on the leaf on the block's top; the spacers and nut under the cutter (schematic, 1.5 across, 2.5 deep) beside the block, .2 clear of it, and clear of the table; Z jogged down. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 4, Op 200: Z0 from the 1-2-3 block, the cutter's flat side on the leaf (to scale, 50 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.cnc-mill-dividing-head}}, {{op.touch-off-z}}: Z0 from the 1-2-3 block, the cutter's flat side on the leaf (to scale, 50 px/in)</text>
   <text class="label" x="20" y="44">From the right (looking −X; +Y right, Z up), at X+3.0</text>
   <line class="leader" x1="40" y1="340" x2="740" y2="340"/>
   <rect class="fixture-support" x="445" y="190" width="50" height="150"/>

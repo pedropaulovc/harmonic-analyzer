@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 62 px/in. Left, from the front, X to the right, the moving jaw and the two front blocks left out: the wheel on edge on the vise bed, the fixed jaw behind it, the two back 1-2-3 blocks standing 3 in tall behind the rim, one each side of the hub and clear of it, their tops .94 below the rim's top (support_below_top_in); the #60 drill in the drill chuck (schematic) over the rim's top at X0, the dot behind its point; the spokes either side of the radial wire tie hole's place. Right, a section across the jaws at X0, the operator's side at the left: jaw, block, rim, block, jaw; the hub and the spigot between the blocks (which stand beyond the section, each side of the hub), the drill in the groove. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 5: the wheel on edge between four 1-2-3 blocks in the vise, the #60 over the rim's top (to scale)</text>
+  <text class="title" x="20" y="22">{{setup.cnc-mill-wheel-edge}}: the wheel on edge between four 1-2-3 blocks in the vise, the #60 over the rim's top (to scale)</text>
   <rect class="clamp" x="56.43" y="285.29" width="387.38" height="109.71"/>
   <rect class="fixture-support" x="298.82" y="209.00" width="124.00" height="186.00"/>
   <rect class="fixture-support" x="77.18" y="209.00" width="124.00" height="186.00"/>

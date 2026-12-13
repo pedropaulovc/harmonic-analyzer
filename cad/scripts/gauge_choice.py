@@ -13,8 +13,8 @@ out refuses the render too, so the list cannot go stale.
 
 The bands are prechips' own, resolved from the plan and its feature bundles:
 ``uv tool run --from prechips==<version> python`` loads the plan with
-prechips and prints each check with the place prechips' gauge check names
-(``Setup N`` for a setup's own checks, ``Op N`` for an operation's).
+prechips and prints each check keyed on its stable id
+(``setup.<id>`` for a setup's own checks, ``op.<id>`` for an operation's).
 
 ``uv run --frozen python cad/scripts/gauge_choice.py [stem ...]`` lists the
 findings for the named enrolled plans (every one without a stem), against the
@@ -42,7 +42,7 @@ DECLARATIONS = Path(__file__).resolve().parents[1] / "config" / "gauge-choice.to
 _TIE_MM = 1e-6
 
 # Runs inside prechips' tool environment: for each plan named in argv[1:], its
-# gauge checks with their bands resolved, in prechips' own Setup/Op numbering,
+# gauge checks with their bands resolved, keyed on stable setup.<id> / op.<id>,
 # or ``{"refused": <message>}`` when prechips cannot load that plan (a missing
 # feature bundle, a bad plan), so one plan cannot hide the others' findings.
 _PROBE = """\
@@ -52,7 +52,7 @@ from prechips.traveler import PlanError, load_plan
 
 def checks(path):
     plan = load_plan(Path(path))
-    found, number = [], 0
+    found = []
 
     def note(owner, where):
         declared = owner.get("gauge_checks")
@@ -61,10 +61,17 @@ def checks(path):
                 found.append({"where": where, **item})
 
     for index, setup in enumerate(plan.data["setups"], 1):
-        note(setup, f"Setup {index}")
-        for operation in setup["operations"]:
-            number += 10
-            note(operation, f"Op {number}")
+        setup_id = setup.get("id")
+        if not isinstance(setup_id, str) or not setup_id:
+            raise PlanError(f"setups[{index}]: missing stable setup id")
+        note(setup, f"setup.{setup_id}")
+        for op_index, operation in enumerate(setup["operations"], 1):
+            op_id = operation.get("id")
+            if not isinstance(op_id, str) or not op_id:
+                raise PlanError(
+                    f"setups[{index}].operations[{op_index}]: missing stable operation id"
+                )
+            note(operation, f"op.{op_id}")
     return found
 
 def probe(path):

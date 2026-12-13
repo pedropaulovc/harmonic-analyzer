@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
   <!-- Hand picture, a section through the axis from above, to scale at 90 px/in: the plate, bond and blank (faced and turned) as Op 80's picture. The .4800 reamer (shop reamer-4800) with its lead chamfer, its full diameter drawn .05 into the plate, short of the drilled hole's full diameter .15 in and its cone beyond (Op 100); it runs on to a break line (its length is not on record). The No. 3 centre drill's spot (Op 90) is under the drill and not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
-  <text class="title" x="20" y="22">Setup 2, Op 110: the .4800 reamer through from the tailstock, into the plate (to scale, 90 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.s-4-jaw-backing-plate}}, {{op.ream-bore}}: the .4800 reamer through from the tailstock, into the plate (to scale, 90 px/in)</text>
   <rect class="fixture-vise" x="224" y="50" width="60" height="400"/>
   <path class="clamp" d="M336 70L336 54L284 54L284 86L300 86L300 70Z"/>
   <path class="clamp" d="M336 430L336 446L284 446L284 414L300 414L300 430Z"/>

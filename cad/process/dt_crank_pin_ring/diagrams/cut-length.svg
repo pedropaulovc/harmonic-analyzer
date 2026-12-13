@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the bench vise seen along its jaws, to scale at 200 px/in: the Ø.040 brass wire (cad.ring_dia_in, 8 px). The soft jaws (shop tools.soft-jaws-aluminium-6, PONY 29162) are drawn schematic: their height and thickness across the vise are not published (measure on receipt). The 8 in smooth file (shop tools.jig-files) is drawn short, ending in a break line; its thickness is not on record and is drawn schematic. The piece turned over, its filed end down, the other end just above the jaws' top (drawn .010); filed down to the developed length 1.472 (cad.ring_developed_length_in), the piece drawn to that length below the jaws' top. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Setup 1, Op 30: turned over, the other end filed down flush to the developed length (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.cut-wire-developed-length}}, {{op.file-to-length}}: turned over, the other end filed down flush to the developed length (to scale, 200 px/in)</text>
   <rect class="clamp" x="256" y="120" width="120" height="225"/>
   <rect class="clamp" x="384" y="120" width="120" height="225"/>
   <text class="label-on-clamp" x="266" y="142">soft jaw</text>
@@ -12,7 +12,7 @@
   <line class="arrow" x1="560" y1="74" x2="440" y2="74"/>
   <line class="datum" x1="180" y1="120" x2="373" y2="120"/>
   <text class="datum-label" x="180" y="114">jaws' top</text>
-  <text class="label" x="400" y="394.31">the first end (Op 20), flat and square, down</text>
+  <text class="label" x="400" y="394.31">the first end ({{op.square-end-a}}), flat and square, down</text>
   <line class="leader" x1="398" y1="390.31" x2="384" y2="410.31"/>
   <circle class="leader-dot" cx="384" cy="410.31" r="2"/>
 </svg>

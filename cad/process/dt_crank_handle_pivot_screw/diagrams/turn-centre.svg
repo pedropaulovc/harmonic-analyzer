@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø1/2 rod (process.stock_dia_in) about .75 out of the jaw fronts (1.5 diameters; the rest of the blank in the chuck), before Op 120 draws it out to {{process.stickout_in}}. The 3-jaw's body and jaws are schematic (their sizes are not on record). The No. 1 centre drill (tools.centre-drills-carbide-60, 1/8 body, 3/64 pilot) to scale across; its pilot's length is not on record (drawn short). -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 2, Op 30: the No. 1 centre drill from the tailstock, to about Ø.07 in the tip, the rod still about .75 out (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-thread-tip-short}}, {{op.centre-drill-tip}}: the No. 1 centre drill from the tailstock, to about Ø.07 in the tip, the rod still about .75 out (to scale, 200 px/in)</text>
   <path class="part-kept" d="M40 140.00L226.61 140.00L226.61 240.00L40 240.00L37 223.33L40 206.67L37 190.00L40 173.33L37 156.67Z"/>
   <rect class="fixture-vise" x="-19.39" y="98.00" width="56" height="184.00"/>
   <rect class="clamp" x="36.61" y="110.00" width="40" height="30"/>

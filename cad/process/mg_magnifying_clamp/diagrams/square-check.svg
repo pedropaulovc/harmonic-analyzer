@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" font-family="sans-serif" font-size="13">
   <!-- Setup 2, Op 1: plumbing the hex blank. Hand picture at 3 px/mm, from the operator's side: the moving jaw in front (158.67 mm wide, 44.95 mm above the bed, workholding.vise-pm-6), the 1/2 in hex blank (.577 in across corners along jaws, .500 in across flats across jaws, tallest 1.30 in) resting lightly on the 1 in parallels (hidden behind the jaw) with .77 in in the jaws; the Starrett 12 in combination square's head resting on the jaw tops LEFT of the blank, its 1 in blade vertical against the blank's LEFT corner (top broken off schematically) to verify no light gap before tightening. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
-  <text class="title" x="20" y="22">Setup 2: hex blank plumbed with the combination square before tightening (operator's side, 3 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.bottom-end-face-drill}}: hex blank plumbed with the combination square before tightening (operator's side, 3 px/mm)</text>
   <rect class="fixture-vise" x="120.0" y="430.0" width="536.0" height="16.0"/>
   <rect class="part-kept" x="366.0" y="254.7" width="44.0" height="99.1"/>
   <line class="centre-line" x1="388.0" y1="238.0" x2="388.0" y2="305.0"/>

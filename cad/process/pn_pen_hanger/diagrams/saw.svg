@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" font-family="sans-serif" font-size="13">
   <!-- Setup 1, Op 10, plan of the Evolution saw bed at 60 px/in: the 1/8 x 1-1/2 1018 flat on the bed against the fence, its long end in the saw's vise, the blade (edge on, .09 kerf) at 7.05 from the bar end. The brass strip is sawn the same way (Op 10's text); the spoil plate has its own picture (Op 30). -->
   <rect class="paper" x="0" y="0" width="760" height="220"/>
-  <text class="title" x="20" y="22">Setup 1, Op 10: plan of the saw bed, the strap blank cut off the 1018 flat (to scale, 60 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.saw-mic-blanks-spoil}}, {{op.saw-blanks}}: plan of the saw bed, the strap blank cut off the 1018 flat (to scale, 60 px/in)</text>
   <rect class="fixture-table" x="20" y="40" width="720" height="175"/>
   <rect class="fixture-plate" x="20" y="48" width="720" height="16"/>
   <text class="label" x="30" y="60">fence</text>

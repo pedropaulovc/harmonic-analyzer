@@ -4,7 +4,7 @@
        record: its bed, vise and blade are drawn schematic (the blade's thickness
        exaggerated); the rest of the bar runs on past the view. -->
   <rect class="paper" x="0" y="0" width="760" height="240"/>
-  <text class="title" x="20" y="20">Setup 1: the Ø{{process.stock_dia_in:.2dot}} bar on the saw (1 in = 50 px; the saw schematic)</text>
+  <text class="title" x="20" y="20">{{setup.saw-working-piece}}: the Ø{{process.stock_dia_in:.2dot}} bar on the saw (1 in = 50 px; the saw schematic)</text>
   <rect class="fixture-table" x="430" y="66" width="330" height="114"/>
   <rect class="fixture-vise" x="580" y="85" width="140" height="25"/>
   <rect class="fixture-vise" x="580" y="135" width="140" height="25"/>

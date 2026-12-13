@@ -512,14 +512,15 @@ def _printed_where(where: str, numbers: dict[tuple[int, int], int]) -> str:
 
 
 def test_every_printed_op_reference_names_the_operation_it_means() -> None:
-    ops = op_references.op_numbers(PLAN)
+    resolved = _process_plans.resolve_plan_refs(PLAN, _process_plans.plan_path(STEM))
+    ops = op_references.op_numbers(resolved)
     numbers = {}
-    for s, setup in enumerate(PLAN["setups"]):
+    for s, setup in enumerate(resolved["setups"]):
         for o in range(len(setup.get("operations", []))):
             numbers[(s, o)] = 10 * (len(numbers) + 1)
     found = {
         (_printed_where(where, numbers), number)
-        for where, number, _ in op_references.printed_references(PLAN)
+        for where, number, _ in op_references.printed_references(resolved)
     }
     assert found == OP_REFERENCES.keys()
     for (where, number), words in OP_REFERENCES.items():

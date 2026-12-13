@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 130 px/in, looking at the piece's wide face: the 4.75 x 2.25 piece standing on edge F in the bench vise's soft jaws (jaws schematic, their tops below the window), the window (.53 either side of the rod's axis, from .53 behind the hub's axis to 3.70 along the rod) with the lever hanging in it on its four tabs (.12 wide): behind the hub, past the tip and the two side tabs at 1.57 from the hub's axis (process.mid_tab_station_mm), from the rod's sides up and down to the window's walls. The hacksaw's blade seen end-on (passed through the window across the piece, 1/2 in wide along the rod, .025 thick, drawn 3 px), lying flat on the rod's upper side, its teeth against the upper side tab. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 4: the side tabs first, the blade flat on the rod, teeth against the tab (to scale, 130 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.saw-out-deburr-inspect}}: the side tabs first, the blade flat on the rod, teeth against the tab (to scale, 130 px/in)</text>
   <rect class="part-waste" x="70" y="52.75" width="617.5" height="77.35"/>
   <rect class="part-waste" x="70" y="267.90" width="617.5" height="77.35"/>
   <rect class="part-waste" x="70" y="130.10" width="35.1" height="137.8"/>

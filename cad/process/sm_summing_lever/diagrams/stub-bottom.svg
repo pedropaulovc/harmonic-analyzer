@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Plan from above: the insert's shank in the jaws, S up, the stub past the jaws' right end, the other insert mirrored at the jaws' left end to balance the jaws; the 1/4 in ball end mill on a lower flank (now up). -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="14" y="20">Setup 8, Op 230: -38, the insert turned end for end (to scale, 6 px/mm; plan)</text>
+  <text class="title" x="14" y="20">{{setup.knife-stubs}}, {{op.mill-lower-flanks}}: -38, the insert turned end for end (to scale, 6 px/mm; plan)</text>
   <path class="clamp" d="M200.17 150.0L560.17 150.0L560.17 90.0L200.17 90.0Z"/>
   <path class="clamp" d="M200.17 276.45L560.17 276.45L560.17 216.45L200.17 216.45Z"/>
   <path class="part-rest" d="M60.34 216.45L343.04 216.45L343.04 150.0L60.34 150.0Z"/>

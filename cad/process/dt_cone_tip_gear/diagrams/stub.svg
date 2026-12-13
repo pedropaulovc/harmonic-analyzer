@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in, from above (the tail end right, Z0; -Z toward the chuck, left): the piece 1.75 out of the 3-jaw (jaws schematic, body cut short), no tailstock; the tail stub's first step, Z0 to Z-.15, turned to Ø.110, the sharp-nose tool (tip .016 wide) at the step's end; the second step, to Z-.30, still the 5/8 bar; the material the passes took off shaded. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="22">Op 50: the tail stub's first .15 step to Ø{{process.tail_stub_dia_in:.3dot}} (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{op.turn-tail-stub}}: the tail stub's first .15 step to Ø{{process.tail_stub_dia_in:.3dot}} (to scale, 300 px/in)</text>
   <rect class="part-kept" x="10.00" y="141.25" width="635.00" height="187.50"/>
   <rect class="part-kept" x="645.00" y="218.50" width="45.00" height="33.00"/>
   <rect class="clamp" x="60.00" y="51.25" width="105.00" height="90.00"/>

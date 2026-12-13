@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 200 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.875 bar (bar_dia_in), the jaw fronts 1.13 behind Z0 (stickout_mm 29.21 less the .02 faced off), the slug's part-off face at Z-.950 (slug_in) with the 1/16 blade's kerf behind it: the bar from Z0 back to that face is the slug, the collar's stock and the stub the mill and the second chucking grip; the collar's own part-off at Z-.325 (part_off_in) dashed. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool schematic (not on record), its point on Z0 part way in, facing toward the axis. Hatched: the face it takes off. The bore, the outside, the pilot and its undercut and the slug's part-off come later. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the bar end to Z0, the pilot's front face (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.bar-ream-bore-turn}}, {{op.face-pilot-end}}: the AR tool faces the bar end to Z0, the pilot's front face (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="198" y="58.62" width="56" height="302.75"/>
   <path class="part-rest" d="M30 122.5L330 122.5L330 297.5L30 297.5L27 291.85L30 286.21L27 280.56L30 274.92L27 269.27L30 263.63L27 257.98L30 252.34L27 246.69L30 241.05L27 235.4L30 229.76L27 224.11L30 218.47L27 212.82L30 207.18L27 201.53L30 195.89L27 190.24L30 184.6L27 178.95L30 173.31L27 167.66L30 162.02L27 156.37L30 150.73L27 145.08L30 139.44L27 133.79L30 128.15Z"/>
   <rect class="part-kept" x="330" y="122.5" width="190" height="175"/>
@@ -30,7 +30,7 @@
   <text class="label" x="560" y="120">part-off face at Z-{{process.slug_in:.3dot}}</text>
   <line class="leader" x1="558" y1="100" x2="392.5" y2="136.5"/>
   <circle class="leader-dot" cx="392.5" cy="136.5" r="2"/>
-  <text class="label" x="200" y="74">dashed: the collar's own part-off, Setup 3</text>
+  <text class="label" x="200" y="74">dashed: the collar's own part-off, {{setup.part-collar-off-slug}}</text>
   <line class="leader" x1="420" y1="78" x2="455" y2="126.5"/>
   <circle class="leader-dot" cx="455" cy="126.5" r="2"/>
 </svg>

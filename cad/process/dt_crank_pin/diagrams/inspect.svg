@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the pin from the side, to scale at 12 px/mm (as Setup 1), the #45 hole at .150 (cad.ring_hole_station_mm) drawn through; the largest pin gauge D (about the hole's .084, cad.ring_hole_dia_mm) through it, standing out (its length is not on record: break lines). -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="22">Setup 3: the finished pin, the station read from the rim to a pin gauge in the hole (to scale, 12 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.bench-deburr-check-oil}}: the finished pin, the station read from the rim to a pin gauge in the hole (to scale, 12 px/mm)</text>
   <path class="part-kept" d="M160 116.62L693.4 122.18L693.4 177.82L160 183.38Z"/>
   <path class="part-kept" d="M160.00 116.62A65.48 65.48 0 0 0 160.00 183.38Z"/>
   <rect class="holes" x="193.22" y="117.1" width="24.99" height="65.8"/>

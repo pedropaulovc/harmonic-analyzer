@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in, from above: the 5/8 C675 piece .60 out of the 3-jaw; the AR tool facing the sawn end toward the axis; Z0 the faced end. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 3, Op 90: face T024's piece, Z0 (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-t024s-blank-1}}, {{op.face-t024}}: face T024's piece, Z0 (to scale, 300 px/in)</text>
   <rect class="part-kept" x="20.00" y="121.25" width="540.00" height="187.50"/>
   <rect class="part-removed" x="560.00" y="121.25" width="6.00" height="187.50"/>
   <rect class="clamp" x="330.00" y="76.25" width="50.00" height="45.00"/>

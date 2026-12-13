@@ -3,7 +3,7 @@
        wrap on plain rod near end B, the thread clear of the jaws; the smooth
        file on the thread's start. Not to scale. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="24">Setup 8: the lever in the bench vise (not to scale): the thread clear of the soft jaws</text>
+  <text class="title" x="20" y="24">{{setup.bench-deburr-try-thread}}: the lever in the bench vise (not to scale): the thread clear of the soft jaws</text>
   <rect class="clamp" x="128" y="131" width="184" height="6"/>
   <rect class="clamp" x="128" y="163" width="184" height="6"/>
   <rect class="clamp" x="140" y="86" width="160" height="45"/>

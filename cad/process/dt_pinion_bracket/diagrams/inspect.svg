@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 8 px/mm. Left: face A, the pivot end left, the seat flank up: the reamed pivot bore Ø.2510 (cad.pivot_bore_dia_mm) and the drilled 5/16 arbor bore (cad.arbor_bore_dia_mm) 28 mm apart (cad.arbor_bore_center_distance_mm), the ends R7.5 (cad.pivot_end_radius_mm), 15 wide. Right: the seat flank, the pivot end left, face A at the bottom edge: the follower seat Ø.1585 (cad.follower_seat_dia_mm) at 7.0 mm from the pivot bore's axis (cad.follower_seat_height_mm), .18 from face A (cad.follower_seat_station_mm). No cross hole: it is match-drilled at assembly. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 5: the finished strap, face A view (left) and seat flank view (right) (to scale, 8 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.deburr-inspect-oil}}: the finished strap, face A view (left) and seat flank view (right) (to scale, 8 px/mm)</text>
   <path class="part-kept" d="M120.0 140.0L344.0 140.0A60.0 60.0 0 0 1 344.0 260.0L120.0 260.0A60.0 60.0 0 0 1 120.0 140.0Z"/>
   <circle class="holes" cx="120" cy="200" r="25.5"/>
   <circle class="holes" cx="344" cy="200" r="31.75"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
   <!-- Setup 2 (sh-column-clamp-01-bottom). Across jaws 4 px/mm (3/4 square on 1-1/2 in parallels), plan 3 px/mm (2.05 max sawn length, work stop on LEFT, named once here). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="18" y="22">Setup 2 (sh-column-clamp-01-bottom): skim bottom face B (.020 off 3/4 bar)</text>
+  <text class="title" x="18" y="22">{{setup.bottom-face-b}} (sh-column-clamp-01-bottom): skim bottom face B (.020 off 3/4 bar)</text>
   <text class="title" x="30" y="48">Across the jaws (4 px/mm)</text>
   <text class="title" x="470" y="48">From above (3 px/mm)</text>
   <rect class="fixture-vise" x="130.8" y="395.0" width="192.2" height="16.0"/>

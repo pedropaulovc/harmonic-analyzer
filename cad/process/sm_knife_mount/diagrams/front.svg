@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
   <!-- Setup 4. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its largest (front_top_max_mm 16.51 over K, top_top_max_mm 34.29 across jaws, blank_length_max_mm 29.21). The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (Haas 03-0060, 1.43 in out of the Weldon holder, half_mill_projection_min_mm; the holder is not drawn). sm-knife-mount-03-front's first level, Z 15.875, on the pass at Y -8.560 (cutter centre), the first wholly over the blank, fed +X; in plan at X 14.6, mid-length. Rule T22: machined K down on two inner 1-1/2 in parallels, machined U against the fixed jaw, 1/8 in vise rod on a third 1-1/2 in parallel against raw A at the moving jaw. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 4 (sm-knife-mount-03-front), 4 px/mm: K down, U on fixed jaw + vise rod; face F to depth</text>
+  <text class="title" x="20" y="22">{{setup.front-face-f-depth}} (sm-knife-mount-03-front), 4 px/mm: K down, U on fixed jaw + vise rod; face F to depth</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from N</text>
   <text class="title" x="520.0" y="50.0">Plan</text>
   <rect class="fixture-vise" x="77.3" y="400.0" width="289.9" height="16.0"/>

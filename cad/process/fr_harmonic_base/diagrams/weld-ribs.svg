@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 28 px/in. The plate 13.16 x 10.87 underside up; the long rib .38 x 16.52 along X, its rear face 5.25 from the plate's rear edge, its ends 1.68 past the plate's ends; the cross rib .38 x 9.85, its face toward the W end 6.82 from that end, half-lapped over it; W4 on the long rib's rear face and the cross rib's west face, in 2 in lengths numbered in welding order; magnets each side of each rib; the table's clamps on the plate's corners. -->
   <rect class="paper" x="0" y="0" width="900" height="560"/>
-  <text class="title" x="16" y="18">Setup 7: the plate underside up on the weld table, the ribs on their lines (to scale, 28 px/in)</text>
+  <text class="title" x="16" y="18">{{setup.weld-ribs-plate}}: the plate underside up on the weld table, the ribs on their lines (to scale, 28 px/in)</text>
   <rect class="fixture-plate" x="114.0" y="84.0" width="672.0" height="392.0"/>
   <rect class="part-rest" x="265.8" y="127.8" width="368.5" height="304.4"/>
   <rect class="part-kept" x="218.7" y="274.5" width="462.6" height="10.6"/>

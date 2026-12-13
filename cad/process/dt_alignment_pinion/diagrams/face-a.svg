@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above, to scale at 80 px/in: the 3/4 in piece in the 3-jaw (schematic body and jaws) .60 out of the jaw fronts; the AR tool (schematic triangle) at end A's rim, fed across toward the centre, the .02 it takes off shown removed; the piece runs on into the spindle (drawn short). -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces end A (to scale, 80 px/in)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-face-end-a}}, {{op.face-end-a}}: the AR tool faces end A (to scale, 80 px/in)</text>
   <line class="centre-line" x1="60" y1="170" x2="740" y2="170"/>
   <rect class="fixture-vise" x="276" y="60" width="34" height="220"/>
   <rect class="clamp" x="310" y="100" width="70" height="40"/>
