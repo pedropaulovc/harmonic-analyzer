@@ -178,3 +178,26 @@ def test_the_stock_diameter_says_stock_ok() -> None:
 
 def test_the_sheet_is_reviewed_under_enforce() -> None:
     assert drawing.MACHINIST_REVIEW is MachinistReviewMode.ENFORCE
+
+
+def test_both_side_views_author_longitudinal_bar_axis_centerlines() -> None:
+    """Rules 1, 10, 11, 26: both the front and top views carry the bar's
+    longitudinal cylinder-axis centerline so the top-view axis runs through
+    the cross-hole centermark and locates the hole on-axis."""
+    source = Path(drawing.__file__).read_text(encoding="utf-8")
+    assert "add_view_centerline(" in source
+    assert "FRONT_AXIS_FACE_XY" in source
+    assert "TOP_AXIS_FACE_XY" in source
+    bar_len = part.BAR_LENGTH * drawing._S
+    hole_dx = part.CROSS_HOLE_STATION * drawing._S
+    hole_r = part.CROSS_HOLE_DIA / 2.0 * drawing._S
+    for origin, pick, label in (
+        (drawing.FRONT_ORIGIN, drawing.FRONT_AXIS_FACE_XY, "front"),
+        (drawing.TOP_ORIGIN, drawing.TOP_AXIS_FACE_XY, "top"),
+    ):
+        x, y = pick
+        assert y == pytest.approx(origin[1]), label
+        assert origin[0] - bar_len + 0.010 < x < origin[0] - 0.010, label
+        # Pick lands well clear of the cross hole on the cylindrical face.
+        assert abs(x - (origin[0] - hole_dx)) > hole_r + 0.010, label
+
