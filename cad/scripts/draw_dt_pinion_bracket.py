@@ -7,11 +7,11 @@ Dimension import and curation live in ``_drawing_dimension_import``.
 Every nominal, decimal place and tolerance band is imported from the model.
 
 The print is deliberately plain (cad/docs/drawing-guidelines.md): a
-bracket carries no datums and no feature-control frames, and one flagged note,
-the follower seat's bonded fit (#3693); the outline, the hole callouts (each
-fitted bore naming its mate and fit), one roughness symbol and the title block
-say the rest.  Three bands survive, one per fitted bore, each from a named fit
-class, plus the cross hole's pin band.  Decimal-inch sheet (#290).
+bracket carries no datums, no feature-control frames and no surface-texture
+symbols, and two flagged notes (the follower seat's bonded fit and rule-20 web,
+and the matched-pair bore fit route); the outline, the hole callouts (each
+fitted bore naming its mate and fit) and the title block say the rest.
+Decimal-inch sheet (#290).
 
 Two orthographic views at the 2:1 sheet scale, a follower-seat section, plus
 the isometric:
@@ -63,7 +63,6 @@ from _drawing_dimensions import (
 )
 from _drawing_edge_dimensions import add_edge_dimension
 from _feature_requirements import part_metadata, requirement
-from _drawing_finish import add_surface_finish
 from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _gtol_cylinder import CylinderFace
@@ -76,7 +75,6 @@ from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
 from _printed_limits import drilled_limits, limits
 from _session import run_build
-from _surface_finish import surface_finish_by_key
 import _telemetry
 from dt_pinion_bracket_geometry import CROSS_HOLE_CZ
 from dt_pinion_bracket_spec import (
@@ -99,7 +97,7 @@ from dt_pinion_bracket_spec import (
     PIVOT_BORE,
     PIVOT_BORE_BAND,
     R_END,
-    SURFACE_FINISHES,
+    SURFACE_FINISHES as SURFACE_FINISHES,
     THICKNESS,
     UNIT,
 )
@@ -130,16 +128,6 @@ FRONT_BBOX_CY = (C2C + 2.0 * R_END) / 2.0 - R_END
 FRONT_CENTER = (0.210, 0.150)
 LEFT_CENTER = (0.080, 0.150)
 ISO_CENTER = (0.350, 0.215)
-
-
-def _front_x(model_x_mm: float) -> float:
-    """Sheet X of a model-X point in the front view (2:1, bbox-centred)."""
-    return FRONT_CENTER[0] + model_x_mm * SHEET_SCALE[0] / 1000.0
-
-
-def _front_y(model_y_mm: float) -> float:
-    """Sheet Y of a model-Y point in the front view (2:1, bbox-centred)."""
-    return FRONT_CENTER[1] + (model_y_mm - FRONT_BBOX_CY) * SHEET_SCALE[0] / 1000.0
 
 
 def _flank_y(model_y_mm: float) -> float:
@@ -269,7 +257,7 @@ def _rim_only_bore_callouts(adapter: Any, annotations: list[Any]) -> None:
 # owns depth.
 FRONT_KEEP = {
     "ArborBoreDia": (0.260, 0.214),
-    "ArborBoreCz": (0.240, 0.157),
+    "ArborBoreCz": (0.240, 0.151),
     # Lower-left field clears PivotBoreDia and the title block.
     "BottomCapRadius": (0.170, 0.072),
     "TopCapRadius": (0.188, 0.245),
@@ -304,11 +292,8 @@ SECTION_KEEP = {"PinSeatDepth": (0.333, 0.158)}
 # Overall reference on the clear left of the flank view, away from the
 # follower-seat leader.
 OVERALL_XY = (0.040, 0.150)
-# The arbor symbol has a short leader to the bore's unobstructed left edge.
-ARBOR_FINISH_EDGE = (_front_x(-ARBOR_BORE / 2.0), _front_y(C2C))
-ARBOR_FINISH_XY = (0.155, 0.205)
-# Note 1 (the follower seat's bond, #3693): the clear field below the views
-# and the cross-hole and cap callouts, left of the title block.
+# Notes 1-2: the clear field below the views and the cross-hole and cap
+# callouts, left of the title block.
 NOTES_XY = (0.020, 0.050)
 # Callouts state process, stop/depth, mate, and fit acceptance:
 # - Pivot bore: reamed .2510, MHA-DT-19 shaft is gauge (fit audit F16), pinned
@@ -326,7 +311,6 @@ CROSS_HOLE_CALLOUT = "MATCH-DRILL THRU\nWITH MHA-DT-19 AT ASSEMBLY\nMHA-DT-VN-63
 DIMENSION_CALLOUTS = {
     "PivotBoreDia": f"REAM THRU\nMHA-DT-19 ENTERS, TURNS BY HAND\nSEE NOTE {PAIR_NOTE}",
     "ArborBoreDia": f"5/16 DRILL THRU\nMHA-DT-22 TURNED TO FIT\nSEE NOTE {PAIR_NOTE}",
-    "ArborBoreCz": f"SEE NOTE {PAIR_NOTE}",
     "PinSeatDia": PIN_SEAT_CALLOUT,
     "CrossHoleDia": CROSS_HOLE_CALLOUT,
 }
@@ -345,7 +329,6 @@ _UNIT = (_GEOM, "UNIT")
 # PinSeatCz as "StrapThickness" / 2.
 _SEAT_Z = THICKNESS / 2.0
 _SEAT_Z_SOURCES = ((_GEOM, "THICKNESS"), ("build_dt_pinion_bracket", "build"))
-_ARBOR_FINISH = surface_finish_by_key(SURFACE_FINISHES, "arbor_bore")
 
 
 def _plane(axis: str, value: float) -> dict[str, Any]:
@@ -450,7 +433,7 @@ for _name, _y, _extreme_y, _radius, _extra, _extra_precision in (
     )
 # Reamed pivot bore (.2510 reamer, MHA-DT-19 shaft gauge, fit audit F16) and
 # drilled 5/16 arbor bore (MHA-DT-22 journals turned to fit, owner ruling
-# 2026-11-24, fit audit Q12; Ra on arbor_bore; 1.10 C2C from pivot bore).
+# 2026-11-24, fit audit Q12; 1.10 C2C from pivot bore).
 # Pivot bore ``dia`` carries the spec analysis band.
 _BORE_CALLOUTS = ((_SELF, "DIMENSION_CALLOUTS"),)
 requirement(
@@ -480,7 +463,7 @@ requirement(
     "arbor_bore",
     kind="hole",
     faces=(CylinderFace(ARBOR_BORE),),
-    requirements=("dia", "thru", "process", "mate", "center_distance", "finish_ra"),
+    requirements=("dia", "thru", "process", "mate", "center_distance"),
     fields={
         "at": ([0.0, C2C, 0.0], (_FRAME, (_GEOM, "C2C"))),
         "axis": ((0.0, 0.0, 1.0), (_FRAME,)),
@@ -501,19 +484,10 @@ requirement(
         "center_distance_nominal": (C2C, ((_GEOM, "C2C"),)),
         "center_distance_from": ("pivot_bore", ((_SELF, "FRONT_KEEP"),)),
         "center_distance_axis": ("y", (_FRAME,)),
-        "finish_ra": (
-            _ARBOR_FINISH.roughness_um,
-            ("SURFACE_FINISHES", (_SELF, "build")),
-        ),
-        "finish_ra_printed": (
-            _ARBOR_FINISH.roughness_ra,
-            ("SURFACE_FINISHES", ("_surface_finish", "ra")),
-        ),
     },
     precision={
         "dia": _P["ArborBoreDia"],
         "center_distance": _P["ArborBoreCz"],
-        "finish_ra": 1,
     },
 )
 # The blind follower seat, drilled and end-milled flat-bottom into the -X flank
@@ -783,15 +757,6 @@ def build(adapter: Any) -> dict[str, str]:
                 f"expected {expected} centre marks in the {label} view, found {found}"
             )
     _centre_mark_cross_hole(adapter, left)
-    add_surface_finish(
-        adapter,
-        front,
-        edge_xy=ARBOR_FINISH_EDGE,
-        symbol_xy=ARBOR_FINISH_XY,
-        control=surface_finish_by_key(SURFACE_FINISHES, "arbor_bore"),
-        label="arbor bore finish",
-        char_height=0.0025,  # the pivot-block size; the default read oversized
-    )
     seat_depth = _seat_depth_dimension(adapter, seat_section)
 
 

@@ -98,7 +98,9 @@ def test_every_band_traces_to_a_named_fit_class() -> None:
     assert callouts["ArborBoreDia"] == (
         f"5/16 DRILL THRU\nMHA-DT-22 TURNED TO FIT\nSEE NOTE {dt_pinion_bracket_spec.PAIR_NOTE}"
     )
-    assert callouts["ArborBoreCz"] == f"SEE NOTE {dt_pinion_bracket_spec.PAIR_NOTE}"
+    # Rule 7: location dimensions carry value and band only (both bore callouts
+    # already flag note 2).
+    assert "ArborBoreCz" not in callouts
     # Owner ruling 2026-11-23, tool audit Q8: "Re-band to +.003/0, finish with
     # the 1/8 end mill, check with .157/.160 pins".
     assert dt_pinion_bracket_spec.PIN_SEAT_DIA_BAND == (0.0762, 0.0)
@@ -113,7 +115,7 @@ def test_print_contract_carries_no_gdt_datums_and_one_flagged_note() -> None:
     assert dt_pinion_bracket_spec.GEOMETRIC_TOLERANCES_MM == {}
     assert dt_pinion_bracket_spec.DRAWING_NOTES == (
         "1. FOLLOWER SEAT: BONDED FIT ON MHA-DT-25, LOCTITE 638\n"
-        "   (CLEARANCE .0002-.0042).\n"
+        "   (CLEARANCE .0002-.0042); WALL .063 MIN TO Ø.251 BORE.\n"
         "2. MATCHED PAIR, 2X MHA-DT-14: MAKE BOTH BORES TOGETHER\n"
         "   PER THEIR CALLOUTS; KEEP AS A PAIR."
     )
@@ -381,10 +383,12 @@ def test_fitted_bores_name_their_mates_and_fits() -> None:
         for word in words:
             assert word in text, (name, word)
     assert number("dt-pinion-cam-pin") in dt_pinion_bracket_spec.DRAWING_NOTES
-    # Both seat stations are locations: value and band only (rule 7); their
+    # Location dimensions carry value and band only (rule 7); the seat stations'
     # .XXX bands ride the part's exception accepts.
-    assert not {"PinSeatCy", "PinSeatCz"} & set(callouts)
-    assert {c.key for c in dt_pinion_bracket_spec.SURFACE_FINISHES} == {"arbor_bore"}
+    assert not {"ArborBoreCz", "PinSeatCy", "PinSeatCz"} & set(callouts)
+    # Neither bore carries a roughness symbol (rule 6): pivot bore is pinned to
+    # MHA-DT-19; arbor bore is 5/16 DRILL THRU (fit audit Q12).
+    assert dt_pinion_bracket_spec.SURFACE_FINISHES == ()
     # #290: on the .36 strap the far-face wall clears the .080 target, so the
     # sheet prints no WALL minimum and the former WALL exception is retired;
     # the two accepts left are the seat stations' .XXX bands (rule 7 bare).
