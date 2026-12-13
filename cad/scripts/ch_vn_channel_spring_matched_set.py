@@ -13,13 +13,13 @@ Pure data: no SolidWorks.
 from __future__ import annotations
 
 from ch_vn_channel_spring_installed_notes import (
-    DRAWING_NOTES,
+    DRAWING_NUMBER,
     MATCH_TOLERANCE_PERCENT,
     MATCHED_SET_SIZE,
+    REQUIREMENT,
+    SELECTION_SECTION,
 )
 from spring_mount_geom import channel_force_n
-
-DRAWING_NUMBER = "MHA-CH-VN-50"
 
 # Owner ruling relayed with the machinist-review fleet pass: order twice the
 # set from one lot; if the lot cannot supply a matched set, select from
@@ -37,9 +37,10 @@ QC_LOADS_LB = tuple(
     round(channel_force_n(length) / _LB_N, 1) for length in QC_LENGTHS_MM
 )
 
-TITLE = f"{DRAWING_NUMBER} channel springs: selecting the matched set"
+# The heading starts with the words the sheet cites for this section.
+TITLE = f"{SELECTION_SECTION}: selecting the channel springs"
 INTRO = (
-    f"{DRAWING_NUMBER} prints the requirement: {DRAWING_NOTES} Select the set "
+    f"{DRAWING_NUMBER} prints the requirement: {REQUIREMENT} Select the set "
     "before MHA-CH-00's springs are hooked."
 )
 STEPS: tuple[str, ...] = (
