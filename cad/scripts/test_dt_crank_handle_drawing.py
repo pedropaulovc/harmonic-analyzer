@@ -188,8 +188,35 @@ def test_section_keeps_hold_their_lanes() -> None:
     assert peak_x - sx >= 0.010
     assert sy - peak_top >= 0.005
     assert peak_top - (cy + (peak_x - cx) * (sy - cy) / (sx - cx)) >= 0.0025
-    # Crest and end view keep apart.
-    assert drawing.RIGHT_CENTER[0] - drawing.END_R - (keep["CrestDia"][0] + 0.017) >= 0.0035
+    # Crest sits mid-span between its extension lines (clear of arrows) and
+    # clear of the end view.
+    crest_x, crest_y = keep["CrestDia"]
+    crest_half = spec.CREST_DIA * drawing._S / 2.0
+    assert drawing.FRONT_CENTER[1] - crest_half + 0.015 < crest_y
+    assert crest_y < drawing.FRONT_CENTER[1] + crest_half - 0.015
+    assert drawing.RIGHT_CENTER[0] - drawing.END_R - (crest_x + 0.017) >= 0.0035
+
+
+def test_view_labels_pair_with_their_views() -> None:
+    # SECTION A-A sits centred directly beneath Section View A-A, below
+    # NoseToFloor's dimension line (y ~ 0.0693) and clear of the title block
+    # (x >= 0.216).
+    cap_x, cap_y = drawing.CAPTION_XY
+    assert cap_x == pytest.approx(drawing.FRONT_CENTER[0])
+    assert cap_y < drawing._LENGTH_ROW - 0.012
+    assert cap_y - 0.0085 > 0.0127
+    assert cap_x + 0.024 < 0.216
+    # The 1:1 isometric sits in Zone D1 aligned over the end view with its
+    # label paired directly beneath it and clear of the A-A cutting plane.
+    iso_x, iso_y = drawing.ISO_CENTER
+    note_x, note_y = drawing.ISO_NOTE_POS
+    assert iso_x == pytest.approx(drawing.RIGHT_CENTER[0])
+    assert iso_y + 0.029 < 0.2667
+    assert note_y < iso_y - 0.028
+    assert note_y - 0.005 > drawing.CUT_END[1] + 0.015
+    # Left-aligned 60 mm label is horizontally centred under the isometric.
+    assert abs((note_x + 0.030) - iso_x) <= 0.002
+    assert note_x + 0.060 < 0.4191
 
 
 def test_grip_contour_is_tangent_arcs_dimensioned_from_the_nose() -> None:

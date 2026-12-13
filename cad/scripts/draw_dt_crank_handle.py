@@ -326,12 +326,22 @@ _S = SHEET_SCALE[0] / 1000.0
 FRONT_BBOX_CX = (NOSE_X + OAK_END_X) / 2.0
 FRONT_CENTER = (0.162, 0.130)
 RIGHT_CENTER = (0.362, FRONT_CENTER[1])
-# Lower-left stack: section caption at y=0.041, iso note at y=0.026. The 1:1
-# isometric sits right of them, under the drilled hole's block and left of
-# the title block.
-ISO_CENTER = (0.172, 0.036)
-ISO_NOTE_POS = (0.016, 0.026)
-CAPTION_XY = (0.045, 0.041)
+# Section caption sits centred directly beneath Section A-A, clear of the
+# nose-to-floor length line and left of the title block.  The 1:1 isometric
+# sits in Zone D1 above the end view (aligned on RIGHT_CENTER[0]) with its
+# label paired directly beneath it, clear of the A-A top cutting-plane letter.
+CAPTION_XY = (FRONT_CENTER[0], 0.058)
+ISO_CENTER = (RIGHT_CENTER[0], 0.234)
+ISO_NOTE_POS = (0.333, 0.204)
+
+# swUserPreferenceIntegerValue_e.swDetailingSectionViewLineStyleDisplay = 542,
+# StandardWithConnector = 0 (swconst.tlb R2026x): draw the cutting-plane line
+# whole from arrow to arrow (rule 9).
+_SECTION_LINE_STYLE_PREFERENCE = 542
+_SECTION_LINE_WITH_CONNECTOR = 0
+# swAnnotationType_e.swCenterMarkSym: the template auto-places the end view's
+# bore centre mark, so only insert one if absent (avoids duplicate-annotation).
+_CENTER_MARK_ANNOTATION = 13
 
 END_R = HANDLE_MAX_DIA * _S / 2.0
 
@@ -407,9 +417,10 @@ FRONT_KEEP = {
     # The swell's diameter reads above the section, beside the swell
     # station's extension line.
     "PeakDia": (_front_x(PEAK_X) + 2.0 * _SHELF, 0.225),
-    # Crest line clears the counterbore text on the left and the end view
-    # outline on the right.
-    "CrestDia": (_front_x(OAK_END_X) + 0.025, 0.165),
+    # Crest diameter sits mid-span between its extension lines (y=0.096..0.164),
+    # clear of both arrowheads, the counterbore text on the left and the end
+    # view outline on the right.
+    "CrestDia": (_front_x(OAK_END_X) + 0.025, FRONT_CENTER[1]),
     # Counterbore floor corner block sits up-left over the swell's left flank,
     # left of the swell station's extension line, its leader entering the oak
     # under the swell's top and landing on the corner's upper-left quarter
@@ -534,6 +545,27 @@ def _drop_sheet_scale_from_caption(adapter: Any, view: Any, *, label: str) -> No
         raise RuntimeError(f"{label}: caption scale row did not go: {linked!r}")
 
 
+def _set_connected_section_lines(drawing_model: Any) -> None:
+    """Draw the A-A cutting-plane line whole from arrow to arrow (rule 9)."""
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    if not extension.SetUserPreferenceInteger(
+        _SECTION_LINE_STYLE_PREFERENCE, 0, _SECTION_LINE_WITH_CONNECTOR
+    ):
+        raise RuntimeError("failed to set connected section cutting line")
+    if (
+        extension.GetUserPreferenceInteger(_SECTION_LINE_STYLE_PREFERENCE, 0)
+        != _SECTION_LINE_WITH_CONNECTOR
+    ):
+        raise RuntimeError("section cutting-line style did not persist")
+
+
+def _center_mark_count(view: Any) -> int:
+    """Count centre-mark annotations on ``view`` (a bare view answers None)."""
+    return len(
+        _early_bound(view, "IView").GetAnnotationsByType(_CENTER_MARK_ANNOTATION) or ()
+    )
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -576,6 +608,7 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
+    _set_connected_section_lines(drawing_model)
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=VIEW_SCALE)
     front = create_section_view(
         adapter,
@@ -627,8 +660,15 @@ def build(adapter: Any) -> dict[str, str]:
     create_section_axis_centerline(
         adapter, front, length_mm=OAK_END_X - NOSE_X, label="crank handle axis"
     )
-    if not auto_center_marks(adapter, right, holes=True, size=0.0025):
+    if _center_mark_count(right) == 0 and not auto_center_marks(
+        adapter, right, holes=True, size=0.0025
+    ):
         raise RuntimeError("failed to add ASME center mark to crank-handle end view")
+    found_marks = _center_mark_count(right)
+    if found_marks != 1:
+        raise RuntimeError(
+            f"expected 1 centre mark on crank-handle end view, found {found_marks}"
+        )
 
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_POS)
 
