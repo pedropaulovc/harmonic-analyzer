@@ -973,9 +973,9 @@ def test_section_cutting_lines_are_connected_and_clear_plate_tap_witness(
             )
 
     build_src = inspect.getsource(drawing.build)
-    assert build_src.index("_configure_section_cutting_lines(drawing_model)") < build_src.index(
-        "create_section_view("
-    )
+    cfg_pos = build_src.index("_configure_section_cutting_lines(drawing_model)")
+    assert cfg_pos < build_src.index("place_view(")
+    assert cfg_pos < build_src.index("create_section_view(")
 
 
 def test_the_tap_callouts_stand_inside_the_upper_border() -> None:

@@ -1570,10 +1570,16 @@ def build(adapter: Any) -> dict[str, str]:
         },
     )
 
+    # Configure connected cutting-plane lines and 6 mm section arrows BEFORE
+    # the first place_view: SolidWorks snapshots view section-line display style
+    # when the parent view is placed (views placed before 542 = 0 rendered
+    # disconnected arrow stubs on A-A and B-B, while Sheet 2's D-D placed after
+    # rendered whole).
+    _configure_section_cutting_lines(drawing_model)
+
     # Explicit per-view scale: a view placed without one can silently
     # auto-scale, which shifts every coordinate-based pick on it.
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
-    _configure_section_cutting_lines(drawing_model)
     section = create_section_view(
         adapter,
         front,
