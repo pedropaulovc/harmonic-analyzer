@@ -489,6 +489,11 @@ def _printed(text: str) -> str:
 def _rows(name: str) -> list[str]:
     """A dimension's printed rows: prefix, value, band or limit, mate. A
     prefix replaces SolidWorks' own R or Ø, so each carries its symbol."""
+    if name == "PocketCentering":
+        return [
+            drawing.POCKET_CENTERING_PREFIX
+            + spec.inch_text(spec.POCKET_LENGTH / 2.0, drawing.POCKET_CENTERING_PLACES)
+        ]
     places = spec.DRAWING_PRECISION_BY_NAME[name]
     value = spec.inch_text(spec.DIMENSION_VALUES[name], places)
     prefixes = {n: p for (_f, n), p in spec.DIMENSION_PREFIXES.items()}
@@ -761,6 +766,14 @@ def _sheet() -> _Sheet:
         ),
     ):
         sheet.linear(name, _top, top[name], p1, p2, along)
+    sheet.linear(
+        "PocketCentering",
+        _top,
+        drawing.POCKET_CENTERING_XY,
+        (s.CLAMP_STATIONS[1] - half, s.POCKET_BACK_WALL_Y),
+        (s.CLAMP_STATIONS[1], s.CLAMP_SCREW_Y),
+        "x",
+    )
     sheet.leader("NotchCornerR", _top(nrs + r, nd - r), top["NotchCornerR"])
     sheet.leader(
         "PocketCornerR",
@@ -832,9 +845,11 @@ def _sheet() -> _Sheet:
     sheet.linear("FenceHeight", _sec_b, b_keep["FenceHeight"], origin, (0.0, zf), "y")
     sheet.caption("caption A", drawing.SECTION_A_CAPTION_XY)
     sheet.caption("caption B", drawing.SECTION_B_CAPTION_XY)
-    # Note 1 by its upper-left corner, one row.
+    # Notes 1 and 2, each by its upper-left corner, one row.
     x, y = _mm(drawing.POCKET_SEAT_NOTE_XY)
     sheet.texts["note 1"] = (x, y - _ROW, x + _width(spec.POCKET_SEAT_NOTE), y)
+    x2, y2 = _mm(drawing.HUB_NOTE_XY)
+    sheet.texts["note 2"] = (x2, y2 - _ROW, x2 + _width(drawing.HUB_NOTE), y2)
     sheet.callout(
         "clamp taps",
         _top(*drawing.CLAMP_TAP_CENTRE_MM),
@@ -916,6 +931,21 @@ def test_no_text_crowds_another_or_sits_on_a_line() -> None:
                 assert _segment_box(arrow, box) >= _LINE_GAP, (owner, name)
             elif inline:
                 assert _segment_box(arrow, box) >= _OWN_ARROW_GAP, owner
+    # Outside vertical arrows on PocketDepth and FenceHeight must terminate
+    # below the callout's text shelf (release v57 review: arrows pierced 'S'
+    # and 'C' when shelves sat below the upper outside arrow tail).
+    for owner in ("PocketDepth", "FenceHeight"):
+        arrow_top = max(
+            max(a[1], b[1])
+            for o, (a, b), _inline in sheet.dim_arrows
+            if o == owner
+        )
+        text_bottom = sheet.texts[owner][1]
+        assert text_bottom - arrow_top >= _OWN_ARROW_GAP, (
+            owner,
+            text_bottom,
+            arrow_top,
+        )
 
 
 def _meet_point(a, b, c, d):
@@ -1280,7 +1310,7 @@ def test_the_hub_hole_callout_prints_drill_thread_counterbore_and_shortfall() ->
     and the engagement shortfall: four rows, the audit's tall-block limit."""
     hub = drawing.hub_hole_definitions(dict(_NATIVE_CBORE_PARTS))
     assert hub == {
-        5: _NATIVE_CBORE_PARTS[5],
+        5: f"{_NATIVE_CBORE_PARTS[5]}, {drawing.HUB_NOTE_FLAG}",
         6: "",
         7: "<MOD-DIAM><hw-diam> DRILL <hw-thru>\n10-32 UNF <hw-thru>",
         8: spec.HUB_ENGAGEMENT_STATEMENT,
@@ -1288,10 +1318,15 @@ def test_the_hub_hole_callout_prints_drill_thread_counterbore_and_shortfall() ->
     assert _hub_callout_rows() == [
         "Ø.159 DRILL THRU ALL",
         "10-32 UNF THRU ALL",
-        "⌴Ø.500 ↧.185",
+        f"⌴Ø.500 ↧.185, {drawing.HUB_NOTE_FLAG}",
         "ENGAGEMENT .18 MIN (.97D)",
     ]
     assert len(_hub_callout_rows()) <= TEXT_ROW_LIMIT
+    assert drawing.HUB_NOTE.startswith(f"{drawing.HUB_NOTE_NUMBER}. ")
+    assert "TL-VN-52" in drawing.HUB_NOTE and spec.STRAP_NUMBER in drawing.HUB_NOTE
+    source = Path(drawing.__file__).read_text(encoding="utf-8")
+    assert "add_note(adapter, HUB_NOTE, *HUB_NOTE_XY)" in source
+    assert "_add_pocket_centering_dimension(adapter, top)" in source
     assert drawing.hub_hole_precision(hub) == {
         "hw-cbdepth": 3,
         "hw-cbdiam": 3,
