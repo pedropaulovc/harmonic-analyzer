@@ -60,12 +60,13 @@ from _drawing_annotation_extent import (
 from _drawing_dimensions import (
     assert_imported_precision,
     offset_dimension_text,
+    set_arc_endpoints_to_center,
     set_arc_endpoints_to_max,
     set_dimension_callouts,
     set_reference_dimension,
 )
-from _drawing_edge_dimensions import add_edge_dimension
-from _drawing_edges import visible_view_entities
+from _drawing_edge_dimensions import add_edge_dimension, assert_dimension_measures
+from _drawing_edges import scan_view_edges, visible_view_entities
 from _drawing_gdt import PmiDrawingPlacement, project_part_pmi
 import _drawing_hidden_sketches as hidden_sketches
 from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
@@ -175,23 +176,27 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = (2, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
-FRONT_CENTER = (0.189, 0.205)
+# Shifted 6 mm left from 0.189 (with END_CENTER 6 mm right at 0.364) so the
+# 30 mm lane between the square end and the end view holds both .28 (datum B-C
+# axis to top end corner) and .55 (EndWidth) clear of section A-A's arrow and
+# the end view.
+FRONT_CENTER = (0.183, 0.205)
 # Low enough that the counterbore callout's two lines above its value clear
 # the overall-length reference under the station stack.
 SECTION_CENTER = (FRONT_CENTER[0], 0.090)
-# #2019: 1 mm further right for the 3/8 arm's wider end view, so the .55
-# keeps its 2 mm to both the A-A arrow and the end view.
-END_CENTER = (0.358, FRONT_CENTER[1])
+# 6 mm right of 0.358 so .28 and .55 both stand clear between the front view
+# and the end view while the latch-pin vertical .28 sits in the open lane right
+# of the end view.
+END_CENTER = (0.364, FRONT_CENTER[1])
 # On sheet 2, right of section D-D in its open field, its label over it.
 # On sheet 1 under section A-A it crowded A-A's frames, the floor
 # depth's text and A-A's caption (machinist review of 67d749fb4, run
 # 20261028T000748086Z, gating clarity).
 ISO_CENTER = (0.330, 0.125)
 ISO_NOTE_XY = (0.300, 0.157)
-# Under the end view's pin callout and on its axis; its label clears the
-# title block and section A-A's 8.50.  The socket mouths face right, and the
-# column right of them holds the sockets' position frames inside the border.
-LOCATOR_SECTION_CENTER = (END_CENTER[0], 0.120)
+# Under the end view's pin callout; stays at x 0.358 so the 2X dowel position
+# frame column right of its mouths keeps inside the right border.
+LOCATOR_SECTION_CENTER = (0.358, 0.120)
 # The front view centres on the outline's bounding box (x -R .. tip).
 _BBOX_CENTER_X = (TIP_STATION - PIVOT_END_R) / 2.0
 
@@ -247,7 +252,10 @@ _LOCATOR_OFFSET_X = (_front_x(PLATE_TAP_STATIONS[0]) + _LOCATOR_X) / 2.0
 _LOWER_OFFSET_X = _front_x(PLATE_TAP_STATIONS[0]) - 0.005
 FRONT_KEEP = {
     # Lower left of the pivot round, clear of datum B's tag above it.
-    "PivotEndR": (0.025, FRONT_CENTER[1] + 0.010),
+    "PivotEndR": (0.022, FRONT_CENTER[1] + 0.010),
+    # Kept at x 0.060 (not shifted left with FRONT_CENTER) so the 34-char
+    # "#9 DRILL THRU, SEE NOTE 1, SHEET 2" callout stays clear of the left
+    # border (Codjiflo r1 P1 on #4543).
     "PivotBoreDia": (0.060, _front_y(PIVOT_END_R) + 0.021),
     # The pin bore's Ø and its callout lines stand below right of the arm,
     # right of the station stack; the upper band holds the tap and locator
@@ -259,7 +267,9 @@ FRONT_KEEP = {
     # (fit batch reviews: r1's 47-character row struck the first line,
     # r2's 46-character row, moved right, the second).
     "PinBoreDia": (_front_x(PIN_STATION) + 0.060, _UNDER_FRONT - 0.024),
-    "EndWidth": (_front_x(TIP_STATION) + 0.0115, FRONT_CENTER[1]),
+    # Outer vertical dimension on the square end, clear of the inner .28 from
+    # the datum B-C axis and the end view to its right.
+    "EndWidth": (_front_x(TIP_STATION) + 0.0225, FRONT_CENTER[1]),
     # Mid-line, or further left: it keeps 12 mm between its centre and the
     # lower 6.850's box, which hangs left of tap 1 (since #2034 moved K, tap 1
     # stands 6.2 nearer the pivot and mid-line came within 7 mm of it).
@@ -277,13 +287,26 @@ FRONT_KEEP = {
     # they crowded the sockets and line B).
     "LocatorY1": (_LOCATOR_OFFSET_X, _front_y(PIVOT_END_R) + 0.0045),
     "LocatorY2": (_LOWER_OFFSET_X, _front_y(-PIVOT_END_R) - 0.0045),
-    # Five callout lines under the stacked-band value (six ran the block
-    # from the border to the arm's top edge: machinist review of
-    # 2cb922430). SOLIDWORKS centres the block on this point, so the dropped
-    # line frees about 1.4 mm at each end; 0.5 mm lower splits it, about
-    # 1.9 mm under the border and 0.9 mm over the edge.
-    "LocatorDia1": (0.262, _front_y(PIVOT_END_R) + 0.0144),
+    # Two lines ("Ø.1240" and "2X REAM THRU, SEE NOTE 2, SHEET 2"): aligned
+    # with PivotBoreDia and PLATE_CALLOUT_XY so datum C stands cleanly outside
+    # the arm outline beneath its underline, well inside the upper border.
+    "LocatorDia1": (0.258, _front_y(PIVOT_END_R) + 0.0195),
 }
+# Datum feature symbol C stands outside the arm silhouette, above the Ø.126
+# pin bore and below LocatorDia1's underline (v57 re-review gating clarity,
+# rule 14: previously sat inside the arm outline at y -9 mm).
+DATUM_C_XY = (
+    _front_x(PIN_STATION) + 0.015,
+    _front_y(edge_half_width(PIN_STATION)) + 0.007,
+)
+# Controlling vertical location of the .55 right end face from the datum B-C
+# axis (datum B centre to the end face's top corner; v57 machinist review
+# gating blocker, rules 1 and 10): inner vertical dimension above section A-A's
+# arrow and left of EndWidth (.55).
+END_HALF_WIDTH_TEXT_XY = (
+    _front_x(TIP_STATION) + 0.0115,
+    _front_y(END_HALF_WIDTH / 2.0),
+)
 # The true overall (review of 19e33c6c2: the 128.90 from the bore axis read
 # as one), a reference under the stations: picked on the pivot round's upper
 # flank and re-anchored to its far extreme, and on the square end.
@@ -310,7 +333,7 @@ SECTION_KEEP = {
     # Half a millimetre higher than 0.019: an arrow on face A ran under its
     # last line at 0.019 (run 20261027T180656347Z: 1.9 mm, under the 2.0
     # arrow clearance).
-    "SpotFaceDia": (0.1295, SECTION_CENTER[1] + 0.0196),
+    "SpotFaceDia": (0.1235, SECTION_CENTER[1] + 0.0196),
     "FloorDepth": (_front_x(-PIVOT_END_R) - 0.004, SECTION_CENTER[1] - 0.022),
     # 4 mm higher than 0.020: its dimension line stood 1.8 mm over the
     # title block (review of 2ac1bdb28).
@@ -330,9 +353,8 @@ SECTION_KEEP = {
 }
 # Its left edge stands ~12 mm right of the line.  SOLIDWORKS centres its
 # two lines (the value and the spring the floor seats) on this point;
-# 8 mm right of 0.081 since the 25-character mate row replaced the
-# 19-character link to a note.
-FLOOR_TEXT_XY = (0.089, 0.059)
+# tracks FRONT_CENTER's 6 mm shift left.
+FLOOR_TEXT_XY = (0.083, 0.059)
 # Section A-A's column right of the stud bore, where both its frames stand.
 _STUD_FRAME_X = _front_x(PIN_STATION) + 0.012
 END_KEEP = {
@@ -343,8 +365,16 @@ END_KEEP = {
     # of the hole's axis (END_CENTER x), so the leader rises from it straight
     # up to the hole and crosses no text (round 3: from x 0.372 it ran up-left
     # through the "B" of BLIND), its right end ~3 mm inside the border.
-    "PinHoleDia": (0.387, 0.1593),
+    "PinHoleDia": (0.390, 0.1593),
 }
+# Controlling vertical location of the Ø.1240 latch-pin hole from the top edge
+# of the .55 square end face (v57 machinist review, rules 1 and 10): stands in
+# the open field right of the end view, below PinHoleZ (.19) and well inside
+# the right border.
+PIN_HOLE_Y_TEXT_XY = (
+    _end_x(0.0) + 0.012,
+    _end_y(END_HALF_WIDTH / 2.0),
+)
 # The stock text is far wider than the 15.9 between its extension lines,
 # which ran up into the "7" and the "O" of GROUND, with the dimension line
 # along the text's foot (machinist review r3, rule 14). The text stands
@@ -381,6 +411,15 @@ PIN_SECTION_KEEP = {"PinMouthChamfer": (PIN_SECTION_REAR_X - 0.006, _PIN_MOUTH_Y
 # extension line runs over the arm from the pivot round to the text, in the
 # wedge 45 mm out and short of cutting line D-D's label (x 54).
 PIN_PLAN_KEEP = {"FlankAngle": (_front_x(45.0), _front_y(PIVOT_TANGENT_Y - 1.0))}
+# v57 machinist review (gating clarity, rule 14): the 2.4° wedge at x = 45 mm
+# is only 3.8 mm tall on the 2:1 sheet, so centred text sat across both the
+# horizontal extension line and the top part outline. Offset the text on a
+# short leader into the open field above the horizontal extension line, clear
+# of the top arrow stem and cutting line D-D.
+FLANK_ANGLE_TEXT_XY = (
+    _front_x(45.0) + 0.012,
+    _front_y(PIVOT_TANGENT_Y) + 0.012,
+)
 # Each import phase proves the precision of exactly the dimensions its views
 # import: sheet 1's front, A-A and end views every marked dimension but the
 # rear mouth's leg, which only section D-D on sheet 2 imports (run
@@ -459,7 +498,7 @@ NOTES_XY = (0.016, 0.090)
 _PLATE_DRILL_R = blind_cut_dia_mm(PLATE_TAP_SPEC) / 2.0
 _CALLOUT_Y = _front_y(PIVOT_END_R) + 0.0232
 # Between the pivot bore's callout and the locator's, above section label B.
-PLATE_CALLOUT_XY = (0.160, _CALLOUT_Y)
+PLATE_CALLOUT_XY = (0.156, _CALLOUT_Y)
 # Their stations print as references: the plate's holes set them.
 TAP_STATION_REFERENCES = ("PlateTapStation1", "PlateTapStation2")
 # The latch-pin hole's depth rides its callout as REF (round 2: a depth is
@@ -554,12 +593,13 @@ requirement(
     },
 )
 # The square end: 5.07 from the pivot axis (FRONT_KEEP "TipStation"), .55
-# wide (FRONT_KEEP "EndWidth"); the latch-pin hole enters it.
+# wide (FRONT_KEEP "EndWidth"), its top edge .28 above the datum B-C axis
+# (END_HALF_WIDTH_TEXT_XY); the latch-pin hole enters it.
 requirement(
     "end_face",
     kind="face",
     faces=(PlanarFace((1.0, 0.0, 0.0), TIP_STATION),),
-    requirements=("station", "width"),
+    requirements=("station", "width", "top_offset"),
     fields={
         "plane": (_plane("x", TIP_STATION), ((_GEOM, "TIP_STATION"),)),
         "station": (
@@ -574,8 +614,17 @@ requirement(
             ((_GEOM, "END_HALF_WIDTH"), (_GEOM, "UNIT"), (_SELF, "FRONT_KEEP")),
         ),
         "width_nominal": (2.0 * END_HALF_WIDTH, ((_GEOM, "END_HALF_WIDTH"),)),
+        "top_offset": (
+            limits(END_HALF_WIDTH, _P["EndWidth"], unit=UNIT),
+            ((_GEOM, "END_HALF_WIDTH"), (_GEOM, "UNIT"), (_SELF, "END_HALF_WIDTH_TEXT_XY")),
+        ),
+        "top_offset_nominal": (END_HALF_WIDTH, ((_GEOM, "END_HALF_WIDTH"),)),
     },
-    precision={"station": _P["TipStation"], "width": _P["EndWidth"]},
+    precision={
+        "station": _P["TipStation"],
+        "width": _P["EndWidth"],
+        "top_offset": _P["EndWidth"],
+    },
 )
 # The pivot end: R.49 about the pivot axis (FRONT_KEEP "PivotEndR"); its
 # far point is the (5.567) overall's start, its top and bottom the widest
@@ -786,7 +835,7 @@ requirement(
     "latch_pin_hole",
     kind="hole",
     faces=(CylinderFace(PIN_HOLE_DIA, contains_x_mm=TIP_STATION - PIN_HOLE_DEPTH / 2.0),),
-    requirements=("dia", "depth", "height"),
+    requirements=("dia", "depth", "height", "offset_from_top"),
     fields={
         "at": ([TIP_STATION, 0.0, PIN_HOLE_Z], ((_GEOM, "TIP_STATION"), (_GEOM, "PIN_HOLE_Z"))),
         "axis": ([-1.0, 0.0, 0.0], (_FRAME,)),
@@ -808,13 +857,23 @@ requirement(
         ),
         "height_nominal": (PIN_HOLE_Z, ((_GEOM, "PIN_HOLE_Z"),)),
         "height_from": ("front_face", ((_SELF, "END_KEEP"),)),
+        "offset_from_top": (
+            limits(END_HALF_WIDTH, _P["PinHoleZ"], unit=UNIT),
+            ((_GEOM, "END_HALF_WIDTH"), (_GEOM, "UNIT"), (_SELF, "PIN_HOLE_Y_TEXT_XY")),
+        ),
+        "offset_from_top_nominal": (END_HALF_WIDTH, ((_GEOM, "END_HALF_WIDTH"),)),
         "diametral_interference": (
             list(LATCH_PIN_PRESS_INTERFERENCE), ("LATCH_PIN_PRESS_INTERFERENCE",)
         ),
         "mate": (LATCH_PIN_NUMBER, ("LATCH_PIN_NUMBER",)),
         "callout": (PIN_HOLE_CALLOUT, ((_NOTES, "PIN_HOLE_CALLOUT"),)),
     },
-    precision={"dia": _P["PinHoleDia"], "depth": _P["PinHoleDepth"], "height": _P["PinHoleZ"]},
+    precision={
+        "dia": _P["PinHoleDia"],
+        "depth": _P["PinHoleDepth"],
+        "height": _P["PinHoleZ"],
+        "offset_from_top": _P["PinHoleZ"],
+    },
 )
 # The 2X dowel holes: Ø.1240 2X REAM THRU, no printed band (FRONT_KEEP
 # "LocatorDia1"), BASIC sites (LocatorX1, LocatorY1, LocatorY2) under ⌖ Ø.004
@@ -889,6 +948,200 @@ requirement(
         "station_2_ref": _P["PlateTapStation2"],
     },
 )
+
+
+_PRECISION_FOLLOWS_DOC = -2  # swDimensionPrecisionSettings_e.swPrecisionFollowsDocumentSetting
+_DETAILING_LINEAR_DIM_PRECISION = 24  # swUserPreferenceIntegerValue_e.swDetailingLinearDimPrecision
+_DETAILING_LINEAR_DIMENSION = 206  # swUserPreferenceOption_e.swDetailingLinearDimension
+# swUserPreferenceIntegerValue_e.swDetailingSectionViewLineStyleDisplay (542)
+# and swDetailingSectionViewLineStyleDisplay_StandardWithConnector (0).
+_SECTION_LINE_STYLE_DISPLAY = 542
+_SECTION_LINE_STYLE_CONNECTED = 0
+# swUserPreferenceIntegerValue_e.swLineFontSectionLineThickness (61) ->
+# swLineWeights_e.swLW_THICK2 (3, ASME Y14.2M bold cutting-plane weight) and
+# swUserPreferenceIntegerValue_e.swLineFontSectionLineStyle (62) ->
+# swLineStyles_e.swLineHIDDEN (1, ASME Y14.2-2014 Sec. 3.5 equal-length thick
+# dashes so B-B marches unmistakably across the arm without phantom dead zones).
+_SECTION_LINE_THICKNESS_PREF = 61
+_SECTION_LINE_THICKNESS_THICK2 = 3
+_SECTION_LINE_STYLE_PREF = 62
+_SECTION_LINE_STYLE_HIDDEN = 1
+# swUserPreferenceToggle_e.swDetailingScaleWithSectionTextHeight (311) and
+# swUserPreferenceDoubleValue_e.swDetailingSectionArrowLength (29): keep a bold
+# 14 mm L-bend arrow (8 mm shaft + default 6 mm filled head; 6 mm length had
+# swallowed the shaft into a bare triangle and lifted A onto .55's extension
+# line) so A-A, B-B and D-D read unmistakably attached to their cutting planes
+# while B-B's bottom letter B stands ~2.4 mm clear RIGHT of PlateTapStation2's
+# extension line (15 mm right of the cutting plane) and A-A's right letter A
+# stands ~3 mm clear BELOW .55's lower extension line.
+_SECTION_SCALE_WITH_TEXT_HEIGHT = 311
+_SECTION_ARROW_LENGTH_PREF = 29
+_SECTION_ARROW_LENGTH_M = 0.014
+# Section B-B cutting-plane half-span about FRONT_CENTER[1]: 57.15 mm total
+# (6.5 mm past the arm edges at locator_x), keeping top B clear of LocatorDia1's
+# leader and bottom B clear above (1.0526).
+_LOCATOR_SECTION_HALF_SPAN_M = 0.028575
+
+
+def _configure_section_cutting_lines(drawing_model: Any) -> None:
+    """Connect every section cutting plane arrow-to-arrow with ASME Y14.2M bold
+    equal-length dashes and size its arrows to clear the adjacent (1.6431)
+    witness line (rules 9 and 14)."""
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    for pref, value, label in (
+        (
+            _SECTION_LINE_STYLE_DISPLAY,
+            _SECTION_LINE_STYLE_CONNECTED,
+            "connected section cutting lines",
+        ),
+        (
+            _SECTION_LINE_THICKNESS_PREF,
+            _SECTION_LINE_THICKNESS_THICK2,
+            "section cutting-line thickness",
+        ),
+        (
+            _SECTION_LINE_STYLE_PREF,
+            _SECTION_LINE_STYLE_HIDDEN,
+            "section cutting-line dash style",
+        ),
+    ):
+        if not extension.SetUserPreferenceInteger(pref, 0, value):
+            raise RuntimeError(f"failed to set {label}")
+        if int(extension.GetUserPreferenceInteger(pref, 0)) != value:
+            raise RuntimeError(f"{label} did not persist")
+    if not extension.SetUserPreferenceToggle(_SECTION_SCALE_WITH_TEXT_HEIGHT, 0, False):
+        raise RuntimeError("failed to disable section arrow text-height scaling")
+    if bool(extension.GetUserPreferenceToggle(_SECTION_SCALE_WITH_TEXT_HEIGHT, 0)):
+        raise RuntimeError("section arrow text-height scaling did not persist")
+    if not extension.SetUserPreferenceDouble(
+        _SECTION_ARROW_LENGTH_PREF, 0, _SECTION_ARROW_LENGTH_M
+    ):
+        raise RuntimeError("failed to set section arrow length")
+    actual_length = float(extension.GetUserPreferenceDouble(_SECTION_ARROW_LENGTH_PREF, 0))
+    if not math.isclose(actual_length, _SECTION_ARROW_LENGTH_M, abs_tol=1e-9):
+        raise RuntimeError(
+            f"section arrow length did not persist: {actual_length!r} != {_SECTION_ARROW_LENGTH_M!r}"
+        )
+
+
+def _assert_sheet_linear_precision(
+    adapter: Any, dimension: Any, *, expected_places: int, label: str
+) -> None:
+    """Verify a sheet-added controlling linear dimension prints at the inch
+    document's detailing linear-dimension precision without mutating precision
+    at render time."""
+    display = _early_bound(dimension, "IDisplayDimension")
+    places = int(display.GetPrimaryPrecision2())
+    if places == _PRECISION_FOLLOWS_DOC:
+        extension = _early_bound(adapter.currentModel.Extension, "IModelDocExtension")
+        places = int(
+            extension.GetUserPreferenceInteger(
+                _DETAILING_LINEAR_DIM_PRECISION, _DETAILING_LINEAR_DIMENSION
+            )
+        )
+    if places != expected_places:
+        raise RuntimeError(f"{label} prints {places} decimal places, not {expected_places}")
+
+
+def _end_half_width_dimension(adapter: Any, front: Any) -> None:
+    """Controlling vertical dimension (.28) locating the top corner of the .55
+    right end face from the datum B-C axis (datum B pivot bore centre)."""
+    label = "end face top from datum B"
+    edges = scan_view_edges(front, label="front view outline")
+    pivot_rim = edges.circle_at(
+        (0.0, 0.0, SPOT_FACE_FLOOR_FROM_FRONT),
+        PIVOT_BORE_DIA / 2.0,
+        axis=(0.0, 0.0, 1.0),
+        label="datum B pivot bore rim",
+    ).edge
+    top_corner_mm = (TIP_STATION, END_HALF_WIDTH, THICKNESS)
+    top_corner = edges.exact_vertex_at(top_corner_mm, label="end face top corner")
+    pivot_xy, top_corner_xy = model_points_in_view(
+        adapter,
+        front,
+        (
+            (0.0, 0.0, SPOT_FACE_FLOOR_FROM_FRONT / 1000.0),
+            tuple(coord / 1000.0 for coord in top_corner_mm),
+        ),
+        label=label,
+    )
+    dimension = add_edge_dimension(
+        adapter,
+        front,
+        p0=pivot_xy,
+        p1=top_corner_xy,
+        text_xy=END_HALF_WIDTH_TEXT_XY,
+        label=label,
+        orientation="vertical",
+        entities=(pivot_rim, top_corner),
+        entity_types=("EDGE", "VERTEX"),
+    )
+    set_arc_endpoints_to_center(adapter, dimension, label=label)
+    assert_dimension_measures(
+        adapter,
+        dimension,
+        expected_mm=END_HALF_WIDTH,
+        label=label,
+        entities=(pivot_rim, top_corner),
+        entity_types=("EDGE", "VERTEX"),
+    )
+    _assert_sheet_linear_precision(
+        adapter,
+        dimension,
+        expected_places=DRAWING_PRECISION_BY_NAME["EndWidth"],
+        label=label,
+    )
+
+
+def _latch_pin_vertical_location(adapter: Any, end: Any) -> None:
+    """Controlling vertical dimension (.28) locating the Ø.1240 latch-pin hole
+    from the top edge of the .55 square end face on the right side view."""
+    label = "latch-pin hole from end face top"
+    edges = scan_view_edges(end, label="end view outline")
+    hole_center_mm = (TIP_STATION, 0.0, PIN_HOLE_Z)
+    hole_rim = edges.circle_at(
+        hole_center_mm,
+        PIN_HOLE_DIA / 2.0,
+        axis=(1.0, 0.0, 0.0),
+        label="latch-pin hole rim",
+    ).edge
+    top_mid_mm = (TIP_STATION, END_HALF_WIDTH, THICKNESS / 2.0)
+    top_edge = edges.exact_line_through(top_mid_mm, label="end face top edge").edge
+    hole_xy, top_edge_xy = model_points_in_view(
+        adapter,
+        end,
+        (
+            tuple(coord / 1000.0 for coord in hole_center_mm),
+            tuple(coord / 1000.0 for coord in top_mid_mm),
+        ),
+        label=label,
+    )
+    dimension = add_edge_dimension(
+        adapter,
+        end,
+        p0=hole_xy,
+        p1=top_edge_xy,
+        text_xy=PIN_HOLE_Y_TEXT_XY,
+        label=label,
+        orientation="vertical",
+        entities=(hole_rim, top_edge),
+        entity_types=("EDGE", "EDGE"),
+    )
+    set_arc_endpoints_to_center(adapter, dimension, label=label)
+    assert_dimension_measures(
+        adapter,
+        dimension,
+        expected_mm=END_HALF_WIDTH,
+        label=label,
+        entities=(hole_rim, top_edge),
+        entity_types=("EDGE", "EDGE"),
+    )
+    _assert_sheet_linear_precision(
+        adapter,
+        dimension,
+        expected_places=DRAWING_PRECISION_BY_NAME["PinHoleZ"],
+        label=label,
+    )
 
 
 def _overall_reference(adapter: Any, front: Any) -> None:
@@ -1345,6 +1598,13 @@ def build(adapter: Any) -> dict[str, str]:
         },
     )
 
+    # Configure connected cutting-plane lines and 6 mm section arrows BEFORE
+    # the first place_view: SolidWorks snapshots view section-line display style
+    # when the parent view is placed (views placed before 542 = 0 rendered
+    # disconnected arrow stubs on A-A and B-B, while Sheet 2's D-D placed after
+    # rendered whole).
+    _configure_section_cutting_lines(drawing_model)
+
     # Explicit per-view scale: a view placed without one can silently
     # auto-scale, which shifts every coordinate-based pick on it.
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
@@ -1361,8 +1621,8 @@ def build(adapter: Any) -> dict[str, str]:
     locator_x = _front_x(LOCATOR_SITES_MM[0][0])
     locator_section = create_section_view(
         adapter, front,
-        line_start=(locator_x, _front_y(-PIVOT_END_R) - SECTION_LINE_OVERRUN),
-        line_end=(locator_x, _front_y(PIVOT_END_R) + SECTION_LINE_OVERRUN),
+        line_start=(locator_x, FRONT_CENTER[1] - _LOCATOR_SECTION_HALF_SPAN_M),
+        line_end=(locator_x, FRONT_CENTER[1] + _LOCATOR_SECTION_HALF_SPAN_M),
         view_xy=LOCATOR_SECTION_CENTER, section_label="B", scale=VIEW_SCALE,
         label="matched locating sockets transverse section",
     )
@@ -1430,10 +1690,10 @@ def build(adapter: Any) -> dict[str, str]:
             ),
         ),
         "datum:C": PmiDrawingPlacement(
-            front, (_front_x(PIN_STATION) + 0.018, FRONT_CENTER[1] - 0.009),
+            front, DATUM_C_XY,
             attachment_xy=_rim_point(
                 adapter, front, station_mm=PIN_STATION, radius_mm=bore_dia["C"] / 2.0,
-                bearing_deg=-27.0, label="datum C pin bore rim",
+                bearing_deg=55.0, label="datum C pin bore rim",
             ),
         ),
         # The stud's two frames stand stacked in section A-A right of its
@@ -1476,6 +1736,8 @@ def build(adapter: Any) -> dict[str, str]:
         controls=GEOMETRIC_CONTROLS, label="transgear arm locating frame",
     )
     _one_frame_per_dowel_group(adapter, frames)
+    _end_half_width_dimension(adapter, front)
+    _latch_pin_vertical_location(adapter, end)
     _overall_reference(adapter, front)
     for view, label in ((front, "front"), (end, "end")):
         if not auto_center_marks(adapter, view, holes=True, size=0.0025):
@@ -1521,6 +1783,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     assert_imported_precision(adapter, flank, PIN_PLAN_PRECISION)
     _reference_dimensions(adapter, flank, tuple(PIN_PLAN_KEEP))
+    offset_dimension_text(adapter, flank, {"FlankAngle": FLANK_ANGLE_TEXT_XY})
     _section_captions_without_scale(
         adapter, {"A-A": section, "B-B": locator_section, "D-D": pin_section}
     )
