@@ -3,6 +3,11 @@
 # The sheet stays clean; the reviewer fails a tight feature that has no
 # registry reason."). Read by the machinist review only. Each band was
 # re-derived .002 looser on the spec chain (fit audit 2026-11-23, lane 2).
+# N-04 and N-05 share the fork's left outer face (near tine outer face) with
+# DETAIL C's .05 shank near face (.XX ±.01): .035 ±.002 is fork-to-ring, not
+# ring-to-shank. Worst-case step inside the ring (ch_connecting_rod_spec
+# SHANK_INSIDE_RING_MIN): near .040 - .037 = +.003 (nom .015); far
+# (.033 + .168) - (.060 + .140) = .201 - .200 = +.001 (nom .025).
 necessity:
   - id: N-01
     feature: "sheet 1, fork detail, Ø.0775 REAM THRU pivot-pin hole through both tines (note 1: press fit on MHA-SH-VN-58)"
@@ -20,15 +25,15 @@ necessity:
     reason: "thick tines let neighbouring forks touch"
     source: "sh_vn_pivot_pin_rod_spec: 'neighbouring forks can touch in the inter-arm gap' at ±.003 (.015 against the .014 floor at ±.002)"
   - id: N-04
-    feature: "sheet 1, left view, ring near face .035 ±.002 (note 3)"
+    feature: "sheet 1, left view, ring near face .035 ±.002 from fork's left outer face (note 3; same fork datum face DETAIL C locates shank near face .05 from)"
     kind: gap
     reason: "shank face stands proud of ring, rubs tooth disc"
-    source: "ch_connecting_rod_spec: 'a shank face can stand proud of its ring face' at ±.003 (SHANK_INSIDE_RING_MIN)"
+    source: "both ring near face (.035 ±.002, left view) and shank near face (.05 at .XX ±.01, DETAIL C) locate from the same fork left outer datum face, with shank thickness .13 (.XX ±.01, DETAIL C): near-side min .040 - .037 = +.003 (nom .015), far-side min (.033 + .168) - (.060 + .140) = .201 - .200 = +.001 (nom .025); closes at ±.002, fails SHANK_INSIDE_RING_MIN > 0 at ±.003 (.000 margin; proud at ±.004) (ch_connecting_rod_spec.SHANK_INSIDE_RING_MIN)"
   - id: N-05
-    feature: "sheet 1, left view, ring thickness .170 ±.002 (note 3)"
+    feature: "sheet 1, left view, ring thickness .170 ±.002 (note 3; measured from ring near face .035 ±.002 off fork's left outer face)"
     kind: gap
     reason: "shank face stands proud of ring, rubs tooth disc"
-    source: "ch_connecting_rod_spec: 'a shank face can stand proud of its ring face' at ±.003 (SHANK_INSIDE_RING_MIN)"
+    source: "both ring near face (.035 ±.002, left view) and shank near face (.05 at .XX ±.01, DETAIL C) locate from the same fork left outer datum face, with shank thickness .13 (.XX ±.01, DETAIL C): ring far face min .033 + .168 = .201 vs shank far face max .060 + .140 = .200 (far-side min +.001, nom .025; near-side min .040 - .037 = +.003, nom .015); closes at ±.002, fails SHANK_INSIDE_RING_MIN > 0 at ±.003 (.000 margin; proud at ±.004) (ch_connecting_rod_spec.SHANK_INSIDE_RING_MIN)"
   - id: N-06
     feature: "sheet 1, front view, Ø1.213 +.005/0 strap bore (datum A), RUNNING FIT ON MHA-DT-12 (CLEARANCE .008-.015)"
     kind: trace
