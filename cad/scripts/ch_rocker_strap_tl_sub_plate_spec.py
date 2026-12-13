@@ -143,15 +143,16 @@ CLAMP_SCREW_MAJOR = 2.8448
 BLANK_WIDTH_UNDER = 0.1016
 
 # --- Hub counterbore and tap (TL-VN-51 screw) ----------------------------------------
-# The hub hole's position carries the shop table's +/-.002 for a milled step:
-# the hub screw stands in its tap and centres the washer TL-VN-52, which the
-# strap's outline program keeps its cutter clear of round its own hub centre,
-# so the tap's position error closes that air (necessity register N-01;
-# ch_rocker_strap_tl_vn_hub_washer_spec). The counterbore's Ø and depth are
+# The hub hole's position takes the title block's .XXX (+/-.005), the shop
+# table's row for a drilled hole: the hub screw stands in its tap and centres
+# the washer TL-VN-52, which the strap's outline program keeps its cutter
+# clear of round its own hub centre; at +/-.005 an unselected washer pushed
+# fully aside still clears the cutter by 0.367 mm over the owner's 0.22 mm
+# floor (ch_rocker_strap_tl_vn_hub_washer_spec). The counterbore's Ø and depth are
 # its Hole Wizard callout's, three places at the .XX grade (rule 3, #3622).
 HUB_X = 152.4  # 6.000 from X0
 HUB_Y = -25.4  # 1.000 from Y0
-HUB_LOCATION_TOL = 0.0508  # +/-.002
+HUB_LOCATION_TOL = XXX  # +/-.005, the title block's
 HUB_CBORE_DIA = 12.7  # .500
 HUB_CBORE_DEPTH = 4.699  # .185 from Z0
 HUB_CBORE_BAND = (WIZARD_POCKET_BAND_MM, -WIZARD_POCKET_BAND_MM)
@@ -546,8 +547,6 @@ if set(DIMENSION_VALUES) != set(DRAWING_PRECISION_BY_NAME):
 # each one (build_ch_rocker_strap_tl_sub_plate).
 SYMMETRIC_BANDS: dict[tuple[str, str], float] = {
     (SECTION_A_REFERENCE, "PocketBackWallY"): POCKET_BACK_WALL_TOL,
-    ("HubHole", "HubX"): HUB_LOCATION_TOL,
-    ("HubHole", "HubY"): HUB_LOCATION_TOL,
 }
 # Single-limit (MAX) corner radii: the model value is the limit itself, the
 # limit word the value's suffix with no native tolerance, since swTolMAX

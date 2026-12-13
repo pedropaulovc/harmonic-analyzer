@@ -106,7 +106,7 @@ HUB_CBORE_WALL_CLEARANCE_MIN = (
 def test_retired_tl02_and_tl01_hub_location_clear_counterbore_and_washer() -> None:
     """#3332 item 2: MHA-CH-13-TL-02 was retired (owner ruling 2026-11-30) and
     MHA-CH-13 prints ±.010 in edge bands from its hub hole (no .004 position
-    zone). TL-01's ±.002 hub-hole location now chains into (a) the outline
+    zone). TL-01's .XXX (±.005) hub-hole location chains into (a) the outline
     washer clearance (ch_rocker_strap_tl_vn_hub_washer_spec.WORST_CLEARANCE)
     and (b) the Setup-2 relief counterbore radial clearance below."""
     import ch_rocker_strap_spec as strap
@@ -125,5 +125,5 @@ def test_retired_tl02_and_tl01_hub_location_clear_counterbore_and_washer() -> No
         - PLAN["x_stop_tolerance_mm"]
     )
     assert radial_air == pytest.approx(HUB_CBORE_WALL_CLEARANCE_MIN, abs=1e-9)
-    assert HUB_CBORE_WALL_CLEARANCE_MIN == pytest.approx(0.5585, abs=1e-4)
+    assert HUB_CBORE_WALL_CLEARANCE_MIN == pytest.approx(0.4507, abs=1e-4)
     assert HUB_CBORE_WALL_CLEARANCE_MIN > 0.0

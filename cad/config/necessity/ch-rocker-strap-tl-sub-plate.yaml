@@ -6,19 +6,18 @@
 # where the hub screw stands, and the screw centres the washer TL-VN-52 that
 # the strap's outline program (RS04) keeps its 1/8 in cutter clear of. The
 # program cuts round its own hub centre, so the tap's position error moves the
-# washer toward the cutter. At +/-.002 each way the washer pushed fully aside
-# clears the cutter by 0.217 mm (.0086 in), the 0.22 mm the owner accepted on
-# 2026-11-24 ("Accept as is: centre the washer by eye, 0.5 mm centred, 0.22 mm
-# worst case"). At +/-.003 it is 0.181 mm (.0071 in): opening the band by
-# .001 takes .0014 in off the air and leaves it .0015 in under the accepted
-# 0.22 mm (.0087 in), each more than the .001 a margin is read to
-# (tolerance-policy.md); the centred washer then clears the plan's hub
-# keep-out by 0.0065 mm. At +/-.004, 0.145 mm and the centred washer is
-# 0.029 mm past the keep-out; at the title block's +/-.005 it reaches 7.381 mm
-# from the hub, past the program's 7.358 mm keep-out
-# (ch_rocker_strap_tl_vn_hub_washer_spec, counterfactual sweep 2026-11-26).
-# Kept by delegated ruling 2026-11-26 (Main); precedent: the owner's washer
-# ruling of 2026-11-24 quoted above; owner review #2144 (D55).
+# washer toward the cutter. The earlier +/-.002 tight band was dropped in the
+# release v57 machinist-review fix (Option A: ASME B18.21.1 §4.5 runout is FIR,
+# so eccentricity is half of .013 = .0065, and only the Y fence band closes the
+# air toward the bottom arc): the hub hole now takes the title block's .XXX
+# (+/-.005, the shop table's drilled-hole location row). At .XXX a centred
+# unselected washer reaches 6.885 mm, inside the outline program's 6.970 mm
+# keep-out (bushing_flange_dia_mm / 2), and even pushed fully aside clears the
+# finish cutter by 0.367 mm over the owner's 0.22 mm floor (2026-11-24). At
+# .XX (+/-.010) a centred washer reaches 7.065 mm, 0.095 mm past the keep-out
+# (ch_rocker_strap_tl_vn_hub_washer_spec.REACH_CENTRED_MAX), so the location
+# stays three-place (.XXX). Any sub-plate already made to the old +/-.002 band
+# still conforms because the band widened.
 #
 # N-02: the clamp pockets' back wall. Each Mitee-Bite Pitbull 26000
 # (TL-VN-50) sits with its heel on the wall and its knife C = .375 from it
@@ -40,10 +39,10 @@
 # the clamp's slot.
 necessity:
   - id: N-01
-    feature: "sheet 1, front view, hub hole location 6.000 ±.002 and 1.000 ±.002"
+    feature: "sheet 1, top view, hub hole location 6.000 and 1.000 at three places (the .XXX row, ±.005)"
     kind: gap
-    reason: "tap off the program closes the cutter-to-washer air"
-    source: "ch_rocker_strap_tl_vn_hub_washer_spec.WORST_CLEARANCE"
+    reason: "keeps TL-VN-52 washer inside MHA-CH-13 outline keep-out"
+    source: "ch_rocker_strap_tl_vn_hub_washer_spec.REACH_CENTRED_MAX"
   - id: N-02
     feature: "sheet 1, SECTION A-A, pocket back wall location 4X 1.877 ±.002"
     kind: bought_seat

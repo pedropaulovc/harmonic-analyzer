@@ -237,8 +237,6 @@ def test_explicit_bands_are_the_only_model_tolerances() -> None:
     bands = model_toleranced_dimensions(part)
     assert bands == {
         ("spec.SECTION_A_REFERENCE", "PocketBackWallY"): "spec.POCKET_BACK_WALL_TOL",
-        ("HubHole", "HubX"): "spec.HUB_LOCATION_TOL",
-        ("HubHole", "HubY"): "spec.HUB_LOCATION_TOL",
     }
     resolved = {
         (getattr(spec, feature.removeprefix("spec.")), name)
@@ -254,13 +252,28 @@ def test_explicit_bands_are_the_only_model_tolerances() -> None:
     ):
         assert name in spec.DRAWING_DIMENSIONS[feature], (feature, name)
     # Every tight or three-place size states its mate or reason (rule 3);
-    # routine tap locations print at two places (machinist review r24).
+    # HubX/HubY take the title block's .XXX (+/-.005, drilled-hole shop row)
+    # with their package function in necessity entry N-01 (rule 7 forbids prose
+    # on location dimensions); routine tap locations print at two places
+    # (machinist review r24).
+    import machinist_necessity
+
+    entries = {
+        entry.id: entry
+        for entry in machinist_necessity.load_necessity(
+            _config.CONFIG_DIR, spec.PART_NAME
+        )
+    }
+    assert "6.000" in entries["N-01"].feature and "1.000" in entries["N-01"].feature
+    assert ".XXX" in entries["N-01"].feature and "±.002" not in entries["N-01"].feature
     three_place = {
         name for name, places in spec.DRAWING_PRECISION_BY_NAME.items() if places == 3
     }
-    explained = set(spec.DIMENSION_CALLOUTS) | {
-        name for _f, name in spec.SYMMETRIC_BANDS
-    }
+    explained = (
+        set(spec.DIMENSION_CALLOUTS)
+        | {name for _f, name in spec.SYMMETRIC_BANDS}
+        | {"HubX", "HubY"}
+    )
     assert three_place <= explained
     for name in ("ClampTapY", *spec.CLAMP_TAP_X_NAMES):
         assert spec.DRAWING_PRECISION_BY_NAME[name] == 2, name
@@ -1339,6 +1352,9 @@ def test_feature_export_names_every_requirement_the_plate_program_reads() -> Non
     )
     assert features["hub_counterbore"]["x"] == pytest.approx(
         [spec.HUB_X - spec.HUB_LOCATION_TOL, spec.HUB_X + spec.HUB_LOCATION_TOL]
+    )
+    assert features["hub_counterbore"]["y"] == pytest.approx(
+        [-spec.HUB_Y - spec.HUB_LOCATION_TOL, -spec.HUB_Y + spec.HUB_LOCATION_TOL]
     )
     pocket = features["clamp_pocket_1"]
     assert pocket["back_wall_y"] == pytest.approx(

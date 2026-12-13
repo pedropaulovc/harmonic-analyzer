@@ -418,7 +418,6 @@ _SEC_A = (_SELF, "SECTION_A_KEEP")
 _SEC_B = (_SELF, "SECTION_B_KEEP")
 _HUB_CALLOUT = (_SELF, "HUB_TAP_CALLOUT_XY")
 _BAND = (spec.POCKET_BACK_WALL_TOL, -spec.POCKET_BACK_WALL_TOL)
-_HUB_BAND = (spec.HUB_LOCATION_TOL, -spec.HUB_LOCATION_TOL)
 
 
 def _plane(axis: str, value: float) -> dict[str, Any]:
@@ -666,12 +665,12 @@ requirement(
         "at": ([spec.HUB_X, spec.HUB_Y, spec.PLATE_TOP_Z], ("HUB_X", "HUB_Y", _TOP)),
         "axis": ((0.0, 0.0, 1.0), ("__frame__",)),
         "x": (
-            limits(spec.HUB_X, _P["HubX"], _HUB_BAND, unit=UNIT),
-            ("HUB_X", "HUB_LOCATION_TOL", _TOP),
+            limits(spec.HUB_X, _P["HubX"], unit=UNIT),
+            ("HUB_X", _TOP),
         ),
         "y": (
-            limits(-spec.HUB_Y, _P["HubY"], _HUB_BAND, unit=UNIT),
-            ("HUB_Y", "HUB_LOCATION_TOL", _TOP),
+            limits(-spec.HUB_Y, _P["HubY"], unit=UNIT),
+            ("HUB_Y", _TOP),
         ),
         "dia": (
             limits(

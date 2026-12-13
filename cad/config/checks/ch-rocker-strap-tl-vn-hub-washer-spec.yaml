@@ -3,7 +3,7 @@ checks:
     check: "WORST_CLEARANCE"
     kind: gap
     reason: "outline cutter meets an unselected washer pushed fully aside"
-    source: "owner ruling 2026-11-24 (Pedro): 0.22 mm accepted worst-case cutter clearance; owner ruling 2026-12-11 dropped washer selection because an unselected #10 SAE washer clears the 7.746 mm bottom arc by 0.257 mm (0.037 mm margin above 0.22 mm)"
+    source: "owner ruling 2026-11-24 (Pedro): 0.22 mm accepted worst-case cutter clearance; owner ruling 2026-12-11 dropped washer selection; with TL-01 hub hole at .XXX (±.005), ASME B18.21.1 §4.5 FIR eccentricity (.0065) and fence-direction bottom-arc geometry, an unselected #10 SAE washer clears the 7.746 mm bottom arc by 0.367 mm (0.147 mm margin above 0.22 mm)"
     basis: worst_case
   - id: C-02
     check: "REACH_CENTRED_MAX"
