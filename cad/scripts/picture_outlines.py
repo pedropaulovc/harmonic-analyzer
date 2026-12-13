@@ -18,11 +18,14 @@ usage: uv run --frozen python cad/scripts/picture_outlines.py <picture.svg>...
 
 from __future__ import annotations
 
+import functools
 import math
 import sys
+import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import _process_plans
 import picture_clip
 from picture_clip import Finding
 
@@ -100,8 +103,26 @@ def svg_findings(svg: str, picture: str) -> list[Finding]:
     return found
 
 
+@functools.cache
+def _plan_ref_numbers(plan_file: Path) -> dict[str, dict[str, int]]:
+    return _process_plans.ref_numbers(tomllib.loads(plan_file.read_text(encoding="utf-8")), plan_file)
+
+
+def bound_svg_text(path: Path) -> str:
+    """Read ``path`` and resolve any ``{{setup.*}}`` / ``{{op.*}}`` tokens from
+    its sibling ``../plan.toml`` so text boxes measure printed label widths."""
+    svg_text = path.read_text(encoding="utf-8")
+    if "{{setup." not in svg_text and "{{op." not in svg_text:
+        return svg_text
+    plan_file = path.resolve().parent.parent / "plan.toml"
+    if not plan_file.is_file():
+        return svg_text
+    return _process_plans.bind_ref_tokens(svg_text, _plan_ref_numbers(plan_file))
+
+
 def findings(path: Path) -> list[Finding]:
-    return svg_findings(Path(path).read_text(encoding="utf-8"), Path(path).name)
+    resolved = Path(path)
+    return svg_findings(bound_svg_text(resolved), resolved.name)
 
 
 def main(argv: list[str] | None = None) -> int:

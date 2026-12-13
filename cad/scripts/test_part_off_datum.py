@@ -83,13 +83,14 @@ def faults(plan: dict, tools: dict = CUTOFF) -> list[str]:
     cutoff = set(refs)
     if not cutoff:
         return []
+    numbers = _process_plans.ref_numbers(plan)
     found: list[str] = []
     width_settings = 0
     for s, setup in enumerate(plan.get("setups", ()), 1):
         reading = None
         for o, op in enumerate(setup.get("operations", ()), 1):
             where = f"setup {s} op {o}"
-            text = _text(op.get("instruction", ""))
+            text = _text(_process_plans.bind_ref_tokens(op.get("instruction", ""), numbers))
             found += [f"{where}: says {w!r}" for w in _WRONG if w in text]
             events = sorted(
                 [(m.start(), "set", m) for m in _SET.finditer(text)]
@@ -183,7 +184,7 @@ def _plans() -> dict[str, dict]:
     for path in sorted(_process_plans.PROCESS_ROOT.glob("*/plan.toml")):
         plan = tomllib.loads(path.read_text(encoding="utf-8"))
         if any(tool.get("ref") in CUTOFF for tool in plan.get("tools", ())):
-            plans[path.parent.name] = plan
+            plans[path.parent.name] = _process_plans.resolve_plan_refs(plan, path)
     return plans
 
 

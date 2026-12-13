@@ -101,6 +101,27 @@ def _bound_parts(text: str, stem: str) -> tuple[tuple[str, str], ...]:
     return _bound_parts_from_doc(tomllib.loads(text), stem)
 
 
+@functools.cache
+@_bg._persisted_facts("process_plan_cited_plans")
+def _cited_plan_rels(text: str, stem: str) -> tuple[str, ...]:
+    """Validated relative paths from a plan's ``[plans]`` table, persisted so
+    repeated graph loads do not re-parse all ~115 TOML files."""
+    if not re.search(r"^\s*(?:\[plans\]|plans\s*[.=])", text, re.MULTILINE):
+        return ()
+    parsed = tomllib.loads(text)
+    cited = parsed.get("plans")
+    if cited is None:
+        return ()
+    if not isinstance(cited, dict):
+        raise ValueError(f"{stem}: [plans] must be a table")
+    rels: list[str] = []
+    for alias, rel in cited.items():
+        if not isinstance(rel, str) or not rel.strip():
+            raise ValueError(f"{stem}: plans.{alias} must be a non-empty relative path string")
+        rels.append(rel)
+    return tuple(sorted(rels))
+
+
 def scan_plans(root: Path = PROCESS_ROOT) -> tuple[tuple[str, ...], dict[str, str]]:
     """Scan every ``<stem>/plan.toml`` under ``root`` without failing module
     import (#3243).
@@ -129,6 +150,15 @@ def scan_plans(root: Path = PROCESS_ROOT) -> tuple[tuple[str, ...], dict[str, st
             errors[stem] = f"invalid process plan {plan}: {exc}"
             continue
         if revision != ENROLLED_REVISION:
+            continue
+        try:
+            cited_rels = _cited_plan_rels(text, stem)
+        except ValueError as exc:
+            errors[stem] = f"invalid process plan {plan}: {exc}"
+            continue
+        missing_cited = [rel for rel in cited_rels if not (plan.parent / rel).is_file()]
+        if missing_cited:
+            errors[stem] = f"invalid process plan {plan}: cited [plans] file(s) not found: {missing_cited}"
             continue
         parts = tuple(dict(bound).values()) or (stem,)
         candidates.append((stem, parts))
@@ -180,17 +210,8 @@ def cited_plan_paths(stem: str, root: Path | None = None) -> tuple[Path, ...]:
     plan_file = root / stem / "plan.toml"
     if not plan_file.is_file():
         return ()
-    data = tomllib.loads(_bg.read_source(plan_file))
-    cited = data.get("plans")
-    if not isinstance(cited, dict):
-        return ()
-    return tuple(
-        sorted(
-            (plan_file.parent / rel).resolve()
-            for rel in cited.values()
-            if isinstance(rel, str) and rel
-        )
-    )
+    rels = _cited_plan_rels(_bg.read_source(plan_file), stem)
+    return tuple(sorted((plan_file.parent / rel).resolve() for rel in rels))
 
 
 def ref_numbers(plan: dict, path: Path | None = None) -> dict[str, dict[str, int]]:

@@ -2,18 +2,17 @@
 centre or hidden line) through a setup picture's text, and the plans held to
 none (Rule T13).
 
-The plans in :data:`ENFORCED` are checked on their source pictures: their
-pictures carry no ``{{…}}`` binding, so the source text is the printed text.
-A plan joins the list once its pictures are clear."""
+The plans in :data:`ENFORCED` are checked on their source pictures after
+resolving ``{{setup.*}}`` / ``{{op.*}}`` tokens from each plan's sibling
+``plan.toml`` (no other ``{{…}}`` binding is present, so the resolved text is
+the printed text). A plan joins the list once its pictures are clear."""
 
 from __future__ import annotations
 
 from pathlib import Path
-import tomllib
 
 import pytest
 
-import _process_plans
 import picture_outlines
 
 _NS = 'xmlns="http://www.w3.org/2000/svg"'
@@ -73,8 +72,5 @@ def test_the_enforced_plans_have_pictures() -> None:
 
 @pytest.mark.parametrize("svg", ENFORCED_PICTURES, ids=[f"{p.parent.parent.name}/{p.name}" for p in ENFORCED_PICTURES])
 def test_no_outline_crosses_a_label(svg: Path) -> None:
-    plan_file = svg.parent.parent / "plan.toml"
-    numbers = _process_plans.ref_numbers(tomllib.loads(plan_file.read_text(encoding="utf-8")), plan_file)
-    bound = _process_plans.bind_ref_tokens(svg.read_text(encoding="utf-8"), numbers)
-    assert "{{" not in bound
-    assert [str(f) for f in picture_outlines.svg_findings(bound, str(svg))] == []
+    assert "{{" not in picture_outlines.bound_svg_text(svg)
+    assert [str(f) for f in picture_outlines.findings(svg)] == []

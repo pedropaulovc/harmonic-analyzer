@@ -294,8 +294,9 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
     setup_6 = next(s for s in mill if s["title"] == "Other end to the width: two blanks per clamping")
     for key in ("instruction", "instruction_detailed"):
         assert first_pair in setup_6["operations"][0][key], key
+    resolved_setups = _process_plans.resolve_plan_refs({"setups": PLAN["setups"]})["setups"]
     for setup in mill:
-        resolved_setup = _process_plans.resolve_plan_refs({"setups": PLAN["setups"]})["setups"][PLAN["setups"].index(setup)]
+        resolved_setup = resolved_setups[PLAN["setups"].index(setup)]
         operations = resolved_setup["operations"]
         stops = [
             index

@@ -76,6 +76,10 @@ def broken_references(plan: dict) -> list[str]:
 
 
 _BARE_REF = re.compile(r"\b(?:Ops?|Setups?)\s+\d+", re.IGNORECASE)
+_TRAILING_BARE_REF = re.compile(
+    r"\{\{(?:setup|op)\.[^{}]+\}\}(?:\s*(?:[–—-]|,|/|\b(?:and|or|to|through)\b)\s*)\d+(?!\w|\.\d|[-/]\d|\s*(?:in\b|mm\b|rpm\b|sfm\b|deg\b|°|%|tpi\b|unc\b|unf\b|holes?\b|blanks?\b|parts?\b|times\b|passes\b|parallels?\b|blocks?\b|clamps?\b|screws?\b|pins?\b|flutes?\b|jaws?\b|taps?\b|drills?\b|x\b|×))",
+    re.IGNORECASE,
+)
 _CITED_TOKEN = re.compile(r"(?<!\{)\{\{(setup|op)\.([^{}:.]+\.[^{}:]+)(?::d)?\}\}(?!\})")
 
 
@@ -125,18 +129,39 @@ def missing_or_invalid_ids(plan: dict) -> list[str]:
 
 
 def bare_number_references(plan_dir: Path, plan: dict) -> list[str]:
-    """Any remaining hardcoded ``Op N`` / ``Setup M`` in printed plan text or SVGs."""
+    """Any remaining hardcoded ``Op N`` / ``Setup M`` (or bare trailing number
+    joined to a ``{{op.*}}`` / ``{{setup.*}}`` token) in printed plan text or SVGs."""
     found: list[str] = []
     for where, text in _walk_printed_strings(plan, "plan"):
-        for match in _BARE_REF.finditer(text):
-            found.append(f"{where}: bare reference {match.group(0)!r} (use {{{{op.*}}}} / {{{{setup.*}}}})")
+        for pat in (_BARE_REF, _TRAILING_BARE_REF):
+            for match in pat.finditer(text):
+                found.append(f"{where}: bare reference {match.group(0)!r} (use {{{{op.*}}}} / {{{{setup.*}}}})")
     for svg in sorted(plan_dir.glob("diagrams/*.svg")):
         root = ET.parse(svg).getroot()
         for t in root.iter(f"{_SVG}text"):
             text = "".join(t.itertext())
-            for match in _BARE_REF.finditer(text):
-                found.append(f"diagrams/{svg.name}: bare reference {match.group(0)!r} (use {{{{op.*}}}} / {{{{setup.*}}}})")
+            for pat in (_BARE_REF, _TRAILING_BARE_REF):
+                for match in pat.finditer(text):
+                    found.append(f"diagrams/{svg.name}: bare reference {match.group(0)!r} (use {{{{op.*}}}} / {{{{setup.*}}}})")
     return found
+
+
+def test_bare_number_references_catches_partial_ranges(tmp_path: Path) -> None:
+    plan = {
+        "setups": [
+            {
+                "id": "face",
+                "operations": [
+                    {"id": "first", "instruction": "Run Ops {{op.first:d}}–210 and Setups {{setup.face:d}} and 7."},
+                    {"id": "ok", "instruction": "Run Ops {{op.first:d}}–{{op.ok:d}}, 4-40 tap, 1/2 in end mill."},
+                ],
+            }
+        ]
+    }
+    found = bare_number_references(tmp_path, plan)
+    assert len(found) == 2
+    assert any("{{op.first:d}}–210" in line for line in found)
+    assert any("{{setup.face:d}} and 7" in line for line in found)
 
 
 @pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
@@ -157,8 +182,8 @@ def test_every_printed_op_reference_names_an_operation(stem: str) -> None:
     path = _process_plans.plan_path(stem)
     plan = tomllib.loads(path.read_text(encoding="utf-8"))
     numbers = _process_plans.ref_numbers(plan, path)
-    resolved = _process_plans.resolve_plan_refs(plan, path)
-    # Mask cross-plan citations on the raw plan before resolving local refs
+    # Validate every token (local and cited) and mask cross-plan citations before
+    # checking local op numbering.
     def mask_walk(val: object) -> object:
         if isinstance(val, str):
             return _resolve_local_and_mask_cited(val, numbers)
@@ -167,7 +192,6 @@ def test_every_printed_op_reference_names_an_operation(stem: str) -> None:
         if isinstance(val, dict):
             return {k: (v if k in _process_plans._REF_SKIP_KEYS else mask_walk(v)) for k, v in val.items()}
         return val
-    assert resolved is not None
     assert broken_references(mask_walk(plan)) == []  # type: ignore[arg-type]
 
 
