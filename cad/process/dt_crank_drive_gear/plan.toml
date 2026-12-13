@@ -36,8 +36,8 @@
 # Decided here, for the owner's eye: the cut is fed +X from a Y entry just
 # behind the parted face (conventional under `M3`, thrust toward the collar,
 # as machining-dfm says; the kit's standoff leaves no room to start in air on
-# the chuck side); the bore mouth's chamfer takes a 5/8 in 90° countersink,
-# to buy (tools.countersink-90-5-8).
+# the chuck side); the bore mouth's chamfer takes the owned 5/8 in 90°
+# countersink (tools.countersink-90-5-8).
 # Not gauged: the tooth runout to the bore (.002 TIR), held by the arbor's
 # .0005 in Op 140 and the outside turned with the bore; the .07 crossing and
 # the 12°, set by Ops 160 and 200 and proved by the span.

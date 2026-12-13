@@ -274,3 +274,46 @@ status = "on_hand"
 location = "makerspace"
 note = "The makerspace's, available to use. Make, model, rated pressure and the hose's coupler not recorded: the chamfer tool's 1/4 in inlet needs a plug that fits that coupler."
 cite = ["Owner (Pedro) 2026-11-28: the makerspace has an air compressor and hose"]
+
+# The makerspace's saws and drill press, seen in the owner's shop photos
+# (2025-06-28, catalogued 2026-10-02) and named again by the owner 2026-12-12
+# ("missing evolution miter saw, jet band saw, bench vise etc"; the bandsaws
+# are the makerspace's). No plan names them yet. The MicroLux bench drill
+# press in the 2025-07-24 photos is no longer in the shop (owner 2026-12-12).
+[machines.bandsaw-jet-horizontal]
+name = "JET HVBS-56M horizontal/vertical bandsaw (makerspace)"
+kind = "bandsaw"
+make = "JET"
+model = "HVBS-56M"
+sku = "414458"
+status = "on_hand"
+location = "makerspace"
+note = "The makerspace's, available to use. Nameplate (owner photo 2026-12-13): HORIZONTAL/VERTICAL BANDSAW, No. HVBS-56M, Stock No. 414458, Serial No. 100633480, Taiwan. Capacity, blade size and speeds not recorded."
+cite = ["Owner (Pedro) 2026-12-12: \"jet band saw\" is missing from the inventory; it and the blue portable bandsaw are the makerspace's", "Owner (Pedro) photo 20261213_000603009_iOS.HEIC (research/shop-evidence/2026-12-12/20261213_000603009_iOS.jpg): nameplate HVBS-56M, Stock No. 414458"]
+
+[machines.bandsaw-portable]
+name = "Portable metal-cutting bandsaw, blue (makerspace)"
+kind = "bandsaw"
+status = "on_hand"
+location = "makerspace"
+note = "The makerspace's, available to use. Make, model and capacity not recorded (not legible in the photos)."
+cite = ["Owner (Pedro) 2026-12-12: the blue portable bandsaw is the makerspace's", "Owner's shop photos 2025-06-28 and 20250724_210709924_iOS.heic, catalogued 2026-10-02: a blue portable bandsaw on a bench"]
+
+[machines.drill-press-grizzly-floor]
+name = "Grizzly Industrial floor drill press (makerspace)"
+kind = "drill_press"
+status = "on_hand"
+location = "makerspace"
+note = "The makerspace's (Metalworking area; \"Certification Required\" label). Keyed drill chuck, quill depth scale, square T-slotted table raised by crank. Model, chuck capacity, quill travel and speeds not recorded."
+cite = ["Owner (Pedro) 2026-12-12: add the drill press, photo 20250628_222341339_iOS.heic (research/shop-evidence/2026-12-12/drill-press-20250628.jpg)"]
+
+# The makerspace's (owner 2026-12-12). No plan names it yet.
+[machines.bending-brake-central-machinery-18]
+name = "Central Machinery 18 in bending brake, Harbor Freight item 39103 (makerspace)"
+kind = "bending_brake"
+make = "Central Machinery"
+sku = "39103"
+status = "on_hand"
+location = "makerspace"
+note = "The makerspace's, available to use. Box: 90° bending capacity, 18 in wide capacity, bends up to 16 gauge steel; bench-top mounting through 4 holes for 1/4 in bolts; overall 21-15/16 x 1-1/2 x 3-1/2 in."
+cite = ["Owner (Pedro) 2026-12-12: the bending brake and the JET bandsaw are both the makerspace's", "Owner (Pedro) photo 20261212_055916232_iOS.HEIC (research/shop-evidence/2026-12-12/20261212_055916232_iOS.jpg): Central Machinery 18\" Bending Brake box, item 39103"]
