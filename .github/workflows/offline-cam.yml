@@ -120,7 +120,7 @@ jobs:
           rm -rf "$RUNNER_TEMP/freecad"
           mkdir -p "$RUNNER_TEMP/freecad"
           (cd "$RUNNER_TEMP/freecad" && "$archive" --appimage-extract >/dev/null)
-          exe=$(find "$RUNNER_TEMP/freecad/squashfs-root" -type f -name freecadcmd -print -quit)
+          exe=$(find "$RUNNER_TEMP/freecad/squashfs-root" -xtype f -executable -name freecadcmd -print -quit)
           if [ -z "$exe" ]; then
             echo 'no freecadcmd in the FreeCAD AppImage' >&2
             exit 1
