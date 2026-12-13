@@ -247,12 +247,84 @@ def test_window_corners_print_r065_and_clear_the_necks_broken_edges() -> None:
 
 def test_views_and_scales_are_explicit() -> None:
     assert drawing.SHEET_SCALE == (2.0, 1.0)
+    assert drawing.SECTION_SCALE == (2, 1)
     assert drawing.ISO_SCALE == (2, 1)
     # Rule 9: every view is at the sheet scale, so no caption states one, and
     # the projected front and bottom views carry no label.
     assert "SCALE" not in spec.ISOMETRIC_VIEW_NOTE
     for retired in ("FRONT_VIEW_NOTE", "BOTTOM_VIEW_NOTE", "RIGHT_VIEW_NOTE"):
         assert not hasattr(spec, retired)
+
+
+def test_section_view_cuts_tap_centerline_and_clears_views_and_dimensions() -> None:
+    # Cutting plane runs vertically down the .50 centerline (model x = OUTER_WIDTH / 2)
+    # through both the 1.10 x .74 window and the #4-40 tapped hole.
+    start, end = drawing.SECTION_LINE_MODEL_MM
+    assert start[0] == pytest.approx(spec.OUTER_WIDTH / 2.0)
+    assert end[0] == pytest.approx(spec.OUTER_WIDTH / 2.0)
+    assert start[1] < 0.0
+    assert end[1] > spec.OUTER_HEIGHT
+    # Cutting-line ends stop clear of OuterSpanX above and WindowWidth below,
+    # and the compact 7 mm arrow + 4.5 mm A letter stay inside the .74 window
+    # extension lines (18.8 mm from the .50 centerline).
+    overhang_sheet = drawing.SECTION_LINE_OVERHANG_MM * drawing.VIEW_SCALE / 1000.0
+    assert overhang_sheet >= 0.008
+    assert drawing.FRONT_TOP_Y + overhang_sheet + 0.010 < drawing.FRONT_KEEP["OuterSpanX"][1]
+    assert drawing.FRONT_KEEP["WindowWidth"][1] + 0.010 < drawing.FRONT_BOTTOM_Y - overhang_sheet
+    window_half_sheet = spec.WINDOW_WIDTH * drawing.VIEW_SCALE / 2000.0
+    assert drawing.SECTION_ARROW_LENGTH_M + drawing.SECTION_ARROW_TEXT_HEIGHT_M * 1.4 < window_half_sheet - 0.004
+    # SECTION A-A sits level with the front view, clear of front dimensions and iso.
+    assert drawing.SECTION_CENTER[1] == drawing.FRONT_CENTER[1]
+    assert drawing.SECTION_LEFT_X > drawing.FRONT_KEEP["OuterHeightDim"][0] + 0.05
+    corner_r_right = drawing.FRONT_KEEP["WindowCornerR"][0] + _half_width(
+        "NOTHING SEATS IN"
+    )
+    assert drawing.SECTION_LEFT_X > corner_r_right + 0.02
+    iso_left = drawing.ISO_CENTER[0] - drawing.ISO_HALF_EXTENT[0]
+    assert drawing.SECTION_RIGHT_X + 0.05 < iso_left
+    # Caption is center-anchored directly under SECTION A-A, well above title block.
+    cx, cy = drawing.SECTION_CAPTION_XY
+    assert cx == drawing.SECTION_CENTER[0]
+    assert drawing.SECTION_BOTTOM_Y - 0.010 > cy > 0.065 + 0.05
+
+
+def test_connected_section_line_preference_is_set_and_verified() -> None:
+    assert drawing._SECTION_LINE_STYLE_DISPLAY == 542
+    assert drawing._SECTION_LINE_STANDARD_WITH_CONNECTOR == 0
+
+    class _FakeExtension:
+        def __init__(self, *, ok: bool = True, readback: int = 0) -> None:
+            self.ok = ok
+            self.readback = readback
+            self.calls: list[tuple[int, int, int]] = []
+
+        def SetUserPreferenceInteger(self, pref: int, opt: int, val: int) -> bool:
+            self.calls.append((pref, opt, val))
+            return self.ok
+
+        def GetUserPreferenceInteger(self, pref: int, opt: int) -> int:
+            assert (pref, opt) == (542, 0)
+            return self.readback
+
+    class _FakeModel:
+        def __init__(self, ext: _FakeExtension) -> None:
+            self.Extension = ext
+
+    ok_ext = _FakeExtension()
+    drawing._set_connected_section_lines(_FakeModel(ok_ext))
+    assert ok_ext.calls == [(542, 0, 0)]
+
+    with pytest.raises(RuntimeError, match="failed to set connected section"):
+        drawing._set_connected_section_lines(_FakeModel(_FakeExtension(ok=False)))
+    with pytest.raises(RuntimeError, match="did not persist"):
+        drawing._set_connected_section_lines(_FakeModel(_FakeExtension(readback=1)))
+
+
+def test_caption_without_scale_keeps_native_section_label_only() -> None:
+    linked = "<VLNAME> <VLLABEL>-<VLLABEL>\r\n<VLSCALE> <VLSCALEV>"
+    assert drawing.caption_without_scale(linked) == "<VLNAME> <VLLABEL>-<VLLABEL>"
+    with pytest.raises(RuntimeError, match="not separable"):
+        drawing.caption_without_scale("SECTION A-A")
 
 
 def test_isometric_stays_clear_of_the_front_view_border_and_title_block() -> None:
@@ -289,10 +361,16 @@ def test_dimension_text_stands_outside_the_silhouettes() -> None:
         drawing.BOTTOM_RIGHT_X,
         drawing.BOTTOM_HIGH_Y,
     )
+    section = (
+        drawing.SECTION_LEFT_X,
+        drawing.SECTION_BOTTOM_Y,
+        drawing.SECTION_RIGHT_X,
+        drawing.SECTION_TOP_Y,
+    )
     half_h = 0.0035 / 2.0
     for name, (x, y) in (*drawing.FRONT_KEEP.items(), *drawing.BOTTOM_KEEP.items()):
         half = _half_width(_printed_text(name))
-        for left, low, right, high in (front, bottom):
+        for left, low, right, high in (front, bottom, section):
             outside = (
                 x + half < left
                 or x - half > right
