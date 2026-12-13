@@ -551,7 +551,7 @@ def test_back_bond_land_carries_its_own_diameter_under_the_shaft() -> None:
         ")",
     )
     note_3 = drawing.SHEET_NOTES.split("\n3. ")[1].split("\n")[0]
-    assert note_3 == "LANDS: TURN TO MHA-DT-01 DRUM, LOCTITE 638 (CLEARANCE .0020-.0080)."
+    assert note_3 == "LANDS: TURN TO MHA-DT-01 DRUM, LOCTITE 638, CLEARANCE .0020-.0080."
     assert max(drawing.BOND_CLEARANCE) <= spec.RETAINING_COMPOUND_MAX_GAP_MM
     assert min(drawing.BOND_CLEARANCE) > 0.0
     assert sheet.DRAWING_PRECISION_BY_NAME["BackBondDia"] == 4
@@ -960,7 +960,7 @@ def test_bond_zone_diameter_is_a_flank_dimension_on_the_drum() -> None:
     # lands' callouts link (#1038 r11 machinist review, rule 26); note 1 names
     # the drum only as the journals' slide-over acceptance.
     words = drawing.SHEET_NOTES.split("\n3. ")[1].split()
-    assert "LOCTITE" in words and "MHA-DT-01" in words and "DRUM," in words and "638" in words
+    assert "LOCTITE" in words and "MHA-DT-01" in words and "DRUM," in words and "638," in words
     assert "BONDED" not in drawing.SHEET_NOTES.split("\n2. ")[0]
     import _config
 
