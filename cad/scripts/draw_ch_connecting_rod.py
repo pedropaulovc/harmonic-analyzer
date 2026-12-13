@@ -809,12 +809,17 @@ def _break_and_place_view_c(
     position = tuple(float(value) for value in view.Position)
     if len(outline) != 4 or len(position) != 2:
         raise RuntimeError("broken VIEW C has invalid bounds")
-    broken_height = outline[3] - outline[1]
+    # IView.GetOutline() pads all four sides of a view box equally (~5.6 mm).
+    # Subtract the X padding (measured from the known 2:1 fork width) to check
+    # the true broken geometry height.
+    outline_pad = (outline[2] - outline[0]) - FORK_THICKNESS * _VIEW_C_MM
+    broken_height = (outline[3] - outline[1]) - outline_pad
     _telemetry.info(
         f"VIEW C break: pos=({pos1:.5f}, {pos2:.5f}), "
         f"readback=({float(break_line.GetPosition(0)):.5f}, "
         f"{float(break_line.GetPosition(1)):.5f}), "
-        f"outline={outline}, broken_height={broken_height:.5f} m "
+        f"outline={outline}, pad={outline_pad:.5f} m, "
+        f"broken_height={broken_height:.5f} m "
         f"(expected {VIEW_C_BROKEN_HEIGHT:.5f} m)"
     )
     if abs(broken_height - VIEW_C_BROKEN_HEIGHT) > VIEW_C_HEIGHT_TOL_M:
