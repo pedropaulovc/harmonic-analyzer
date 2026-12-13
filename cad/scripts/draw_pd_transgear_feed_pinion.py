@@ -18,8 +18,8 @@ callout text the part authored (``pd_transgear_feed_pinion_spec``,
 ``pd_transgear_feed_pinion_callouts``).  The GEAR DATA block is the
 drawing's own note: it prints the depth of cut, the two-tooth span as a
 reference, and its mesh row cites the MHA-PD-00 step that sets the mesh.  The oil hole is drilled through the seated hub into the bore at
-assembly, so the section carries only its drill note; its station belongs
-to the hub's sheet.  Decimal-inch sheet (#290); the model
+assembly, so the section carries its drill note with its station as REF and
+the MHA-PD-00 step that drills it at the station the hub's sheet prints.  Decimal-inch sheet (#290); the model
 keeps its millimetre nominals.  Views C, D and E print at the sheet's 3:1, so
 no caption restates a scale (rule 9).
 """
@@ -649,17 +649,25 @@ VIEW_E_ARROW = (
 # (r1, r2).  Run 20261027T072743812Z, the short row last: it left that row's
 # right end, crossed the step's frame leader and the note's left end met the
 # end view (layout audit).  It is match drilled with the hub seated, so the
-# note names the hub once; the hub's sheet sets its position (2026-11-07
-# screen: a second statement of the hub was narration).  Size first, then
-# the hole's least ligament to the nose (rule 20: the owner-accepted RV-10,
-# pd-transgear-disc-hub.yaml, and this sheet's own RV-08 on its precedent,
-# delegated rulings 2026-11-30 (Main), #3902: the nose ends with the hub's
-# front face and no station serves both parts), then the process (rule 26).
+# note names the hub once (2026-11-07 screen: a second statement of the hub
+# was narration).  Size first, then the hole's least ligament to the nose
+# (rule 20: the owner-accepted RV-10, pd-transgear-disc-hub.yaml, and this
+# sheet's own RV-08 on its precedent, delegated rulings 2026-11-30 (Main),
+# #3902: the nose ends with the hub's front face and no station serves both
+# parts), then its location on this part as REF (the model's OilHoleZ, the
+# hub's set-screw station, and +Y, opposite the flat), then the process
+# naming the step that owns the location (rule 26; rule 4 form 2: a hole
+# whose locations all print REF names their owner).  The v57 release
+# machinist review (three runs of three) found nothing located the hole:
+# "MATCH-DRILL AT ASSY WITH MHA-PD-17" named no owner.  The step drills hub
+# and sleeve in one setup at the station the hub's sheet prints.
+OIL_HOLE_STEP = assembly_steps.step_ref("oil-hole-drilled")
 OIL_HOLE_NOTE = "\n".join(
     (
         f"\u00d8{inch_text(OIL_HOLE_DIA, 3)} INTO BORE",
         OIL_HOLE_NOSE_WALL_TEXT,
-        f"MATCH-DRILL AT ASSY WITH {HUB_NUMBER}",
+        f"({inch_text(OIL_HOLE_SLEEVE_Z, 3)}) FROM GEAR END, OPPOSITE FLAT",
+        f"MATCH-DRILL THRU {HUB_NUMBER}, LOCATE PER {OIL_HOLE_STEP}",
     )
 )
 OIL_HOLE_EDGE = (

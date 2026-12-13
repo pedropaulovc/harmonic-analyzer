@@ -542,23 +542,32 @@ def test_sheet_text_names_the_right_parts() -> None:
     for stem, number in numbers.items():
         assert _config.parts(stem)["number"] == number, stem
     note = drawing.OIL_HOLE_NOTE
-    hole, wall, drill = note.split("\n")
+    hole, wall, station, drill = note.split("\n")
     printed = re.match(r"\u00d8(\d*\.\d+) INTO BORE$", hole)
     assert printed is not None
     assert float(printed.group(1)) * 25.4 == pytest.approx(hub.OIL_HOLE_DIA)
-    # The leader leaves the last row's end, so that row is the longer.
-    assert len(hole) < len(drill) <= 70 and len(wall) < len(drill)
+    # The leader leaves the last row's end, so that row is the longest.
+    assert max(len(hole), len(wall), len(station)) < len(drill) <= 70
     # Rule 20: the hole states its least ligament to the nose, the
     # owner-accepted RV-10 (delegated ruling 2026-11-30 (Main), #3902).
     assert wall == "WALL .042 MIN TO NOSE"
     assert hub.OIL_HOLE_TO_NOSE_WORST >= 0.042 * 25.4
-    # The match drill names the hub once; the hub's sheet locates the hole
-    # at its printed station (2026-11-07 screen: a second mention was
-    # narration).
-    assert note.count(spec.HUB_NUMBER) == 1 and f"WITH {spec.HUB_NUMBER}" in drill
-    # #3902: the oil hole shares the set screw's printed station.
+    # Rule 4 form 2: the location prints as REF, the model's station from
+    # the gear end (z = 0) and its clocking opposite the flat, under the
+    # hub's set screw (#3902: the oil hole shares the set screw's station).
+    ref = re.match(r"\((\.\d{3})\) FROM GEAR END, OPPOSITE FLAT$", station)
+    assert ref is not None
+    assert float(ref.group(1)) * 25.4 == pytest.approx(hub.OIL_HOLE_SLEEVE_Z, abs=0.0005 * 25.4)
     assert hub.OIL_HOLE_SLEEVE_Z == hub.SET_SCREW_SLEEVE_Z
     assert hub.OIL_HOLE_SLEEVE_Z == pytest.approx(0.814 * 25.4)
+    assert (spec.OIL_HOLE_AZIMUTH_DEG - hub.SET_SCREW_AZIMUTH_DEG) % 360.0 == 180.0
+    # The match drill names the hub once (2026-11-07 screen: a second
+    # mention was narration) and the step that owns the location: the one
+    # that drills hub and sleeve together at the station the hub's sheet
+    # prints (release v57 review: MATCH-DRILL WITH named no owner).
+    assert note.count(spec.HUB_NUMBER) == 1
+    assert drill.startswith(f"MATCH-DRILL THRU {spec.HUB_NUMBER},")
+    assert drill.endswith(f"LOCATE PER {drawing.assembly_steps.step_ref('oil-hole-drilled')}")
     assert "SetScrewStation" in hub.DRAWING_PRECISION_BY_NAME
     assert f"{spec.PIN_NUMBER} IS TURNED TO THIS BORE" in callouts.BORE_FIT_CALLOUT
 
