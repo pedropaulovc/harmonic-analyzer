@@ -25,7 +25,9 @@ import dt_cone_gear_tl_round_arbor_spec as spec
 from _arbor_root_detail import (
     DETAIL_NAMES,
     RootDetail,
-    dimension_then_crop,
+    _crop,
+    _view_dimension_names,
+    detail_keep,
     mark_and_label,
     place_detail,
 )
@@ -89,6 +91,15 @@ DETAIL = RootDetail(
     center=(0.366, 0.222),
     side_scale=SIDE_SCALE[0] / SIDE_SCALE[1],
 )
+# Detail A callout offsets (sheet metres, relative to the crop circle).
+# Kept local to this sheet so _arbor_root_detail callers do not re-key:
+# Ø.22 stands outside the crop's right edge at mid-height (clear of the crop
+# arc and border), and 2X R.004 MAX sits above the crop's upper left so its
+# leader enters the open groove mouth to the upper-right root without
+# crossing Ø.22's dimension line or the shoulder geometry.
+DETAIL_DIA_RUN = 0.011
+DETAIL_ROOTS_RUN = 0.0045
+DETAIL_ROOTS_RISE = 0.010
 
 # Side view, above the arbor: each diameter's text stands off its own step's
 # dimension line (TEXT_GAP) on one side, at a rise over the grip's top (the
@@ -439,6 +450,45 @@ def _side_keep(adapter: Any, side: Any) -> dict[str, tuple[float, float]]:
     return keep
 
 
+def _detail_keep_adjusted(
+    detail: RootDetail,
+    base_keep: dict[str, tuple[float, float]],
+) -> dict[str, tuple[float, float]]:
+    """Relocate Detail A's groove Ø and root radius clear of each other."""
+    cx, cy = detail.center
+    crop = detail.crop_radius
+    outward = math.copysign(1.0, base_keep["ShoulderGrooveR"][0] - cx)
+    return {
+        **base_keep,
+        "ShoulderGrooveDia": (cx + outward * (crop + DETAIL_DIA_RUN), cy),
+        "ShoulderGrooveR": (
+            cx - outward * DETAIL_ROOTS_RUN,
+            cy + crop + DETAIL_ROOTS_RISE,
+        ),
+    }
+
+
+def _dimension_then_crop_detail(
+    adapter: Any, detail: RootDetail, view: Any
+) -> list[Any]:
+    """Import and curate Detail A's dimensions with adjusted positions, then crop."""
+    keep = _detail_keep_adjusted(detail, detail_keep(adapter, detail, view))
+    if set(keep) != set(DETAIL_NAMES):
+        raise AssertionError("detail A's layout and its dimensions disagree")
+    annotations = curate_view_dimensions(
+        adapter,
+        view,
+        keep=keep,
+        view_label="arbor detail",
+        dimensions_by_feature=detail.spec.DRAWING_DIMENSIONS,
+    )
+    _crop(adapter, detail, view)
+    lost = sorted(set(keep) - set(_view_dimension_names(adapter, view)))
+    if lost:
+        raise RuntimeError(f"arbor detail lost {lost} to its crop")
+    return annotations
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -488,7 +538,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     detail = place_detail(adapter, DETAIL)
     set_hidden_lines_removed(adapter, detail)
-    annotations += dimension_then_crop(adapter, DETAIL, detail)
+    annotations += _dimension_then_crop_detail(adapter, DETAIL, detail)
     assert_imported_precision(adapter, annotations, spec.DRAWING_PRECISION_BY_NAME)
     set_dimension_callouts(adapter, annotations, dict(spec.CALLOUTS_BELOW))
     set_dimension_callouts(
