@@ -9,14 +9,16 @@ The pen frame is a flat rectangular brass ring with a centred, corner-filleted
 window and a #4-40 thumb-screw hole tapped up through the bottom rail.  Every
 size is a native associative dimension marked on the part
 (``pn_pen_frame_spec``): the front view carries the outer envelope, the
-window's size and its lower-left corner from the left and bottom faces (the
-window corners print no radius: the title block governs); the bottom view,
-looking up at the tapped rail, carries the depth, the hole's two coordinates
-from the outer faces (the .16 stating the far wall it sets, WALL .074 MIN),
-and the hole's native Hole Wizard callout.  No datums, no
-frames (drawing-guidelines.md rule 5), no note block.  The sheet runs 2:1 in
-decimal inch (the part's ``drawing_unit: in``); the isometric stays 2:1, so
-only the pictorial carries a caption, without a scale (rule 9).
+window's size and its lower-left corner from the left and bottom faces (and
+4X R.065 on the window corners); the bottom view, looking up at the tapped
+rail, carries the depth, the hole's two coordinates from the outer faces (the
+.16 stating the far wall it sets, WALL .074 MIN), and the hole's native Hole
+Wizard callout; vertical SECTION A-A through the .50 centerline shows in solid
+lines both the 1.10 x .74 window passing through the .31 depth and the 4-40
+UNC hole piercing only the bottom .24 wall into the window (rule 9).  No
+datums, no frames (drawing-guidelines.md rule 5), no note block.  The sheet
+runs 2:1 in decimal inch (the part's ``drawing_unit: in``); SECTION A-A and
+the isometric stay 2:1, so neither carries a scale (rule 9).
 
 Run with SolidWorks open::
 
@@ -30,6 +32,8 @@ import math
 import sys
 from typing import Any
 
+from solidworks_mcp.adapters import sw_type_info as _sw_type_info
+from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.solidworks.drawing import (
     auto_center_marks,
     dimension_name,
@@ -43,6 +47,7 @@ from _drawing_common import (
     finalize_drawing,
     new_project_drawing,
     read_required_properties,
+    rebuild_drawing,
     stamp_drawing_summary,
 )
 from _drawing_dimensions import (
@@ -54,7 +59,9 @@ from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_edges import scan_view_edges
 from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
 from _drawing_notes import add_property_linked_note
+from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
+from _drawing_sections import create_section_view
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
@@ -65,6 +72,7 @@ from _hole_callout_thread_class import omit_title_block_thread_class
 from _hole_spec import blind_cut_dia_mm
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
+from _section_axis import position_section_caption
 from _session import run_build
 import _telemetry
 from pn_pen_frame_spec import (
@@ -106,15 +114,45 @@ SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = SHEET_SCALE[0] / SHEET_SCALE[1]  # sheet-mm per model-mm
 
 # Sheet layout (meters), third angle: bottom view projects below front (shared
-# model X), isometric to the right. Views center on their bounding boxes: front
-# on the 25 x 40 ring face, bottom on the 25 x 8 underside (centered on the tap axis).
-FRONT_CENTER = (0.115, 0.185)
-BOTTOM_CENTER = (0.115, 0.105)
+# model X), vertical SECTION A-A sits level with front in the side-view lane,
+# isometric to the right. Views center on their bounding boxes: front on the
+# 25 x 40 ring face, bottom on the 25 x 8 underside (centered on the tap axis),
+# section on the 8 x 40 centre cut.
+FRONT_CENTER = (0.115, 0.190)
+BOTTOM_CENTER = (0.115, 0.092)
+SECTION_SCALE = (2, 1)
+SECTION_CENTER = (0.245, FRONT_CENTER[1])
+SECTION_HALF_W = FRAME_DEPTH * VIEW_SCALE / 2000.0
+SECTION_HALF_H = OUTER_HEIGHT * VIEW_SCALE / 2000.0
+SECTION_LEFT_X = SECTION_CENTER[0] - SECTION_HALF_W
+SECTION_RIGHT_X = SECTION_CENTER[0] + SECTION_HALF_W
+SECTION_BOTTOM_Y = SECTION_CENTER[1] - SECTION_HALF_H
+SECTION_TOP_Y = SECTION_CENTER[1] + SECTION_HALF_H
+# Cutting plane A-A runs vertically down the front view's .50 centerline
+# (model x = OUTER_WIDTH / 2), through both the 1.10 x .74 window and the
+# #4-40 tapped hole, overhanging 4 mm model (8 mm sheet) past top and bottom
+# so both A letters stand cleanly outside the outer edges.
+SECTION_LINE_OVERHANG_MM = 4.0
+SECTION_LINE_MODEL_MM = (
+    (OUTER_WIDTH / 2.0, -SECTION_LINE_OVERHANG_MM, 0.0),
+    (OUTER_WIDTH / 2.0, OUTER_HEIGHT + SECTION_LINE_OVERHANG_MM, 0.0),
+)
+# Native linked caption "SECTION A-A" (center-anchored by SolidWorks), centered
+# under the section view and well above the title block.
+SECTION_CAPTION_XY = (SECTION_CENTER[0], SECTION_BOTTOM_Y - 0.015)
+# swUserPreferenceIntegerValue_e.swDetailingSectionViewLineStyleDisplay = 542,
+# swDetailingSectionViewLineStyle_StandardWithConnector = 0 (rule 9).
+# Compact 7 mm arrow shafts and 4.5 mm A letters keep both section arrows and
+# letters cleanly inside the .74 window extension lines (x = 96.2..133.8 mm).
+_SECTION_LINE_STYLE_DISPLAY = 542
+_SECTION_LINE_STANDARD_WITH_CONNECTOR = 0
+SECTION_ARROW_LENGTH_M = 0.007
+SECTION_ARROW_TEXT_HEIGHT_M = 0.0045
 # Keep pictorial at 2:1 (matching sheet scale) so the 2.26 mm tap mouth and
-# window fillets render smoothly; centered at (0.320, 0.180) it stays clear of
-# front dimensions, notes, top border, and title block.
+# window fillets render smoothly; centered at (0.340, 0.185) it stays clear of
+# SECTION A-A, top border, right border, and title block.
 ISO_SCALE = (2, 1)
-ISO_CENTER = (0.320, 0.180)
+ISO_CENTER = (0.340, 0.185)
 ISO_HALF_EXTENT = (
     (OUTER_WIDTH + FRAME_DEPTH) * 0.7071 * ISO_SCALE[0] / ISO_SCALE[1] / 2000.0,
     (OUTER_HEIGHT * 0.8165 + (OUTER_WIDTH + FRAME_DEPTH) * 0.4082)
@@ -149,19 +187,21 @@ HOLE_CENTER_MM = (OUTER_WIDTH / 2.0, 0.0, FRAME_DEPTH / 2.0)
 HOLE_SHEET_XY = _bottom_xy(HOLE_CENTER_MM[0], HOLE_CENTER_MM[2])
 HOLE_R_SHEET = blind_cut_dia_mm(SET_SCREW_TAP_SPEC) * VIEW_SCALE / 2000.0
 # Front-view marked dimensions (parametric name -> sheet text position):
-# - OuterSpanX above the ring; OuterHeightDim 30 mm right of the ring.
+# - OuterSpanX above the ring, clear of section A-A's top cutting-plane arrow;
+#   OuterHeightDim 30 mm right of the ring.
 # - Window sizes and corner stations chain from the window's bottom-left corner
 #   (sharing its extension lines): height/bottom wall stack left, width/left wall
-#   stack below, smaller dimension nearer the ring.
+#   stack below (clear of section A-A's bottom cutting-plane arrow), smaller
+#   dimension nearer the ring.
 # - 4X R.065 sits upper-right with its leader on the top-right window fillet.
 FRONT_KEEP = {
-    "OuterSpanX": (FRONT_CENTER[0], FRONT_TOP_Y + 0.014),
+    "OuterSpanX": (FRONT_CENTER[0], FRONT_TOP_Y + 0.022),
     "OuterHeightDim": (FRONT_RIGHT_X + 0.030, FRONT_CENTER[1]),
     "WindowHeight": (FRONT_LEFT_X - 0.010, FRONT_CENTER[1]),
     "BottomWall": (FRONT_LEFT_X - 0.024, _front_xy(0.0, RAIL_END / 2.0)[1]),
-    "WindowWidth": (FRONT_CENTER[0], FRONT_BOTTOM_Y - 0.008),
-    "LeftWall": (FRONT_LEFT_X - 0.012, FRONT_BOTTOM_Y - 0.017),
-    "WindowCornerR": (FRONT_RIGHT_X + 0.045, FRONT_TOP_Y + 0.020),
+    "WindowWidth": (FRONT_CENTER[0], FRONT_BOTTOM_Y - 0.022),
+    "LeftWall": (FRONT_LEFT_X - 0.012, FRONT_BOTTOM_Y - 0.031),
+    "WindowCornerR": (FRONT_RIGHT_X + 0.045, FRONT_TOP_Y + 0.016),
 }
 # Bottom view: ScrewX below, ScrewZ left, Depth right; hole callout sits
 # above-right between the bottom view and front height dimension.
@@ -175,7 +215,7 @@ BOTTOM_KEEP = {
 SCREW_Z_TEXT_XY = (BOTTOM_LEFT_X - 0.034, BOTTOM_KEEP["ScrewZ"][1])
 _TEXT_SETTLE_M = 0.0005
 _CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
-HOLE_CALLOUT_XY = (0.165, 0.128)
+HOLE_CALLOUT_XY = (0.165, 0.118)
 # The through-next tap's drill diameter prints .XXX, under whichever
 # drill-size variable the native callout carries (_tap_drill_variable).
 TAP_DRILL_PLACES = 3
@@ -392,8 +432,216 @@ def _tap_drill_variable(definitions: dict[int, str]) -> str:
 
 
 # The note's left end: its text (~2.5 mm a character) centres under the
-# isometric, ~15 mm below the view's lowest corner (y 0.133).
-ISO_VIEW_NOTE_XY = (ISO_CENTER[0] - len(ISOMETRIC_VIEW_NOTE) * 0.0025 / 2.0, 0.116)
+# isometric, ~16 mm below the view's lowest corner (y 0.138).
+ISO_VIEW_NOTE_XY = (ISO_CENTER[0] - len(ISOMETRIC_VIEW_NOTE) * 0.0025 / 2.0, 0.121)
+
+
+def _set_connected_section_lines(drawing_model: Any) -> None:
+    """One whole cutting-plane line joins each pair of section arrows (rule 9).
+
+    swDetailingSectionViewLineStyleDisplay (542) = StandardWithConnector (0).
+    """
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    if not extension.SetUserPreferenceInteger(
+        _SECTION_LINE_STYLE_DISPLAY, 0, _SECTION_LINE_STANDARD_WITH_CONNECTOR
+    ):
+        raise RuntimeError("failed to set connected section cutting line")
+    if (
+        extension.GetUserPreferenceInteger(_SECTION_LINE_STYLE_DISPLAY, 0)
+        != _SECTION_LINE_STANDARD_WITH_CONNECTOR
+    ):
+        raise RuntimeError("section cutting-line style did not persist")
+
+
+def _configure_section_arrows(drawing_model: Any) -> None:
+    """Keep section arrows (7 mm) and A letters (4.5 mm) clear of the .74
+    window extension lines without touching any other view's text."""
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    no_opt = _sw_type_info.constant("swDetailingNoOptionSpecified")
+    scale_toggle = _sw_type_info.constant("swDetailingScaleWithSectionTextHeight")
+    if not extension.SetUserPreferenceToggle(scale_toggle, no_opt, False):
+        raise RuntimeError("failed to disable section arrow text-height scaling")
+    if bool(extension.GetUserPreferenceToggle(scale_toggle, no_opt)):
+        raise RuntimeError("section arrow text-height scaling toggle did not persist")
+    arrow_len_pref = _sw_type_info.constant("swDetailingSectionArrowLength")
+    if not extension.SetUserPreferenceDouble(
+        arrow_len_pref, no_opt, SECTION_ARROW_LENGTH_M
+    ):
+        raise RuntimeError("failed to set section arrow length")
+    applied_len = float(extension.GetUserPreferenceDouble(arrow_len_pref, no_opt))
+    if abs(applied_len - SECTION_ARROW_LENGTH_M) > 1e-6:
+        raise RuntimeError(
+            f"section arrow length did not persist: {applied_len!r} != {SECTION_ARROW_LENGTH_M}"
+        )
+    text_fmt_pref = _sw_type_info.constant("swDetailingSectionTextFormat")
+    text_format = _early_bound(
+        extension.GetUserPreferenceTextFormat(text_fmt_pref, no_opt), "ITextFormat"
+    )
+    text_format.CharHeight = SECTION_ARROW_TEXT_HEIGHT_M
+    if not extension.SetUserPreferenceTextFormat(text_fmt_pref, no_opt, text_format):
+        raise RuntimeError("failed to set section arrow letter height")
+    readback = _early_bound(
+        extension.GetUserPreferenceTextFormat(text_fmt_pref, no_opt), "ITextFormat"
+    )
+    if abs(float(readback.CharHeight) - SECTION_ARROW_TEXT_HEIGHT_M) > 1e-6:
+        raise RuntimeError(
+            f"section arrow letter height did not persist: {readback.CharHeight!r}"
+        )
+
+
+def caption_without_scale(linked_text: str) -> str:
+    """The caption's label line (``<VLNAME>`` and ``<VLLABEL>``) alone."""
+    lines = [
+        line for line in linked_text.replace("\r\n", "\n").split("\n") if line.strip()
+    ]
+    kept = [line for line in lines if "<VLSCALE" not in line]
+    if (
+        len(lines) - len(kept) != 1
+        or len(kept) != 1
+        or "<VLNAME>" not in kept[0]
+        or "<VLLABEL>" not in kept[0]
+    ):
+        raise RuntimeError(f"caption scale line is not separable: {linked_text!r}")
+    return kept[0]
+
+
+def _drop_sheet_scale_from_caption(adapter: Any, section: Any) -> None:
+    """SECTION A-A matches the sheet's 2:1 scale, so its caption prints no
+    scale (rule 9). SolidWorks still inserts a scale line when a section carries
+    an explicit ``ScaleRatio``; strip it from the linked caption text."""
+    native = _early_bound(section, "IView")
+    ratio = tuple(float(value) for value in native.ScaleRatio)
+    if abs(ratio[0] / ratio[1] - SHEET_SCALE[0] / SHEET_SCALE[1]) > 1e-9:
+        raise RuntimeError(
+            f"pen-frame section A-A is not at the sheet scale: {ratio!r}"
+        )
+    captions = []
+    for raw_note in native.GetNotes() or ():
+        note = _early_bound(raw_note, "INote")
+        linked_text = str(note.PropertyLinkedText or "")
+        if "<VLLABEL>" in linked_text:
+            captions.append((note, linked_text))
+    if len(captions) != 1:
+        raise RuntimeError(
+            f"expected one pen-frame section caption, found {len(captions)}"
+        )
+    note, linked_text = captions[0]
+    _telemetry.info(f"pen-frame section A-A caption fields {linked_text!r}")
+    if "<VLSCALE" not in linked_text:
+        return
+    wanted = caption_without_scale(linked_text)
+    note.PropertyLinkedText = wanted
+    rebuild_drawing(adapter, label="pen-frame section caption without scale")
+    if str(note.PropertyLinkedText or "") != wanted:
+        raise RuntimeError("pen-frame section caption fields did not persist")
+
+
+def _section_axes(
+    adapter: Any, native: Any
+) -> tuple[tuple[float, float], tuple[float, float]]:
+    """Sheet directions of model -Z (front face left, back face right) and +Y (up)."""
+    native.UpdateViewDisplayGeometry()
+    origin, back, top = model_points_in_view(
+        adapter,
+        native,
+        ((0.0, 0.0, 0.0), (0.0, 0.0, -0.001), (0.0, 0.001, 0.0)),
+        label="pen-frame section A-A axes",
+        names=("origin", "back", "top"),
+    )
+    return (
+        (back[0] - origin[0], back[1] - origin[1]),
+        (top[0] - origin[0], top[1] - origin[1]),
+    )
+
+
+def _orient_section(adapter: Any, native: Any, cut: Any) -> None:
+    """Third-angle right-side frame: looking along -X, +Y up, -Z right."""
+    right, up = _section_axes(adapter, native)
+    if right[0] * up[1] - right[1] * up[0] < 0.0:
+        reversed_cut = not bool(cut.GetReversedCutDirection())
+        cut.SetReversedCutDirection(reversed_cut)
+        rebuild_drawing(adapter, label="pen-frame section reversed")
+        if bool(cut.GetReversedCutDirection()) != reversed_cut:
+            raise RuntimeError("pen-frame section A-A cut direction did not persist")
+        right, up = _section_axes(adapter, native)
+    native.Angle = float(native.Angle) - math.atan2(right[1], right[0])
+    rebuild_drawing(adapter, label="pen-frame section turned")
+    right, up = _section_axes(adapter, native)
+    tolerance = 1e-7
+    if (
+        right[0] <= 0.0
+        or abs(right[1]) > tolerance
+        or up[1] <= 0.0
+        or abs(up[0]) > tolerance
+    ):
+        raise RuntimeError(
+            f"pen-frame section A-A is not in the right-side frame: {right=}, {up=}"
+        )
+    _telemetry.info(f"pen-frame section A-A angle={float(native.Angle):.6f} rad")
+
+
+def _centre_section(adapter: Any, native: Any) -> None:
+    """Land the part bounding-box centre on SECTION_CENTER, level with front."""
+    anchor = (
+        OUTER_WIDTH / 2000.0,
+        OUTER_HEIGHT / 2000.0,
+        FRAME_DEPTH / 2000.0,
+    )
+    for attempt in range(5):
+        native.UpdateViewDisplayGeometry()
+        projected = model_point_in_view(
+            adapter, native, anchor, label=f"pen-frame section A-A centre, pass {attempt}"
+        )
+        if math.dist(projected, SECTION_CENTER) <= 1e-4:
+            return
+        position = tuple(float(value) for value in native.Position)
+        moved = [
+            position[axis] + SECTION_CENTER[axis] - projected[axis] for axis in (0, 1)
+        ]
+        if not native.SetViewPosition(double_array(moved), False):
+            raise RuntimeError("failed to re-centre pen-frame section A-A")
+        rebuild_drawing(adapter, label="pen-frame section re-centred")
+    raise RuntimeError(f"pen-frame section A-A did not settle on {SECTION_CENTER}")
+
+
+def _create_center_section(adapter: Any, front: Any) -> Any:
+    """Vertical SECTION A-A through the .50 centerline of the front view."""
+    line = [
+        model_point_in_view(
+            adapter,
+            front,
+            tuple(value / 1000.0 for value in point),
+            label="section A-A cutting line",
+        )
+        for point in SECTION_LINE_MODEL_MM
+    ]
+    section = create_section_view(
+        adapter,
+        front,
+        line_start=line[0],
+        line_end=line[1],
+        view_xy=SECTION_CENTER,
+        section_label="A",
+        scale=SECTION_SCALE,
+        label="pen-frame centre section A-A",
+    )
+    native = _early_bound(section, "IView")
+    cut = _early_bound(native.GetSection(), "IDrSection")
+    # Show the far side rail spanning the window so the top and bottom hatched
+    # rails stay visibly connected across the through cutout (rule 9).
+    if bool(cut.GetDisplayOnlySurfaceCut()):
+        cut.SetDisplayOnlySurfaceCut(False)
+        rebuild_drawing(adapter, label="pen-frame section shows far wall beyond cut")
+        if bool(cut.GetDisplayOnlySurfaceCut()):
+            raise RuntimeError("pen-frame section A-A hides geometry beyond the cut")
+    _orient_section(adapter, native, cut)
+    set_hidden_lines_removed(adapter, section)
+    _centre_section(adapter, native)
+    _drop_sheet_scale_from_caption(adapter, section)
+    position_section_caption(
+        adapter, section, SECTION_CAPTION_XY, label="pen-frame section A-A"
+    )
+    return section
 
 
 def _offset_screw_z_text(adapter: Any, annotations: list[Any]) -> None:
@@ -464,13 +712,17 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
+    _set_connected_section_lines(drawing_model)
+    _configure_section_arrows(drawing_model)
     # Set explicit per-view scales so SolidWorks cannot auto-scale and shift picks.
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(2, 1))
+    section = _create_center_section(adapter, front)
     bottom = place_view(adapter, str(SOURCE), "*Bottom", *BOTTOM_CENTER, scale=(2, 1))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
-    # Tapped hole is fully defined by its callout, so no view needs hidden lines.
+    # SECTION A-A conveys the through window and bottom-rail-only tap in solid
+    # lines, so every view stays hidden-lines-removed (rule 9).
     # finalize_drawing shades the 2:1 isometric with edges at high quality.
-    for view in (front, bottom, iso):
+    for view in (front, section, bottom, iso):
         set_hidden_lines_removed(adapter, view)
 
     annotations = [
