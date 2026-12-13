@@ -505,7 +505,8 @@ def test_a_dowel_that_slides_into_the_arm_is_bonded() -> None:
         "FOR IT, WIPE EXCESS COMPOUND OFF THE PROTRUDING DOWEL STUB AND THE "
         "ARM'S REAR FACE.",
         f"FOR IT, AT ONCE SEAT AND CLAMP THE {plate_no} PLATE ON BOTH DOWELS "
-        "TO HOLD THEM SQUARE AND SPACED.",
+        "TO HOLD THEM SQUARE AND SPACED, BACKING ANY LOOSE DOWEL FROM THE ARM'S "
+        f"FRONT FACE THROUGH ITS OPEN HOLE SO IT CANNOT PUSH PAST {pressed}'S PROUD.",
         f"FOR IT, LET THE BOND CURE {drawing.PIN_BOND_CURE_H} H.",
         "FOR IT, UNCLAMP AND LIFT THE PLATE OFF THE DOWELS.",
         "FOR IT, WIPE THE PASTE WAX OFF THE PLATE AND DOWELS.",
@@ -1618,9 +1619,7 @@ def test_the_pivot_screw_is_unlocked_and_the_spacer_bonded_as_made() -> None:
     )
     assert texts[12] == (
         f"IF IT MOVES OR IS NOT FLUSH, GO TO STEP "
-        f"{steps.step_number('hanger-pivot-renewed')} "
-        f"({drawing.sub_step('hanger-pivot-renewed', 0)}-"
-        f"{drawing.sub_step('hanger-pivot-renewed', 1)})."
+        f"{steps.step_number('hanger-pivot-renewed')}."
     )
     assert texts[13].startswith("SEAT THE SCREW, ITS SHOULDER TIGHT")
     assert not any(" AND LET THE BOND CURE" in text for text in texts)
@@ -2256,8 +2255,8 @@ def test_the_nut_is_set_and_locked_to_view_e_after_it_is_hung() -> None:
         "PRESSURE."
     )
     assert lock_redo == (
-        "IF IT TURNS, BACK OUT THE SCREW, RE-ALIGN OR RE-SPOT THE TAIL, AND "
-        f"REPEAT FROM {drawing.sub_step('front-nut-locked', 0)}."
+        f"IF IT TURNS, BACK OUT THE SCREW AND REPEAT FROM "
+        f"{drawing.sub_step('front-nut-locked', 0)}."
     )
     # DETAIL E and the setting table print the window; the step does not.
     assert steps.NUT_GAP_TEXT == ".008 TO .014"

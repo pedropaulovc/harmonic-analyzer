@@ -37,7 +37,7 @@ necessity:
     feature: "sheet 6 DETAIL E, steps 21A, 21D, 36H and setting table row 15, MHA-PD-29 nut gap off the MHA-PD-30 washer .008 +.006/.000"
     kind: gap
     reason: "sets the sleeve cluster's end float at the nut"
-    source: "owner ruling 2026-11-30 (#3902, design F): transgear_cluster_fit.FLOAT_RANGE, the nut run up to a feeler gap off the washer, cluster rearward, then locked by a second MHA-PD-VN-73 in a spot on the tail; delegated ruling 2026-11-30 (Main), #3902: the window and the locked nut's tilt are accepted by MHA-PD-00's collar acceptance after the lock (row 23)"
+    source: "owner ruling 2026-11-30 (#3902, design F): transgear_cluster_fit.FLOAT_RANGE, the nut run up to a feeler gap off the washer, cluster rearward, then locked by a second MHA-PD-VN-73 in a spot on the tail; delegated ruling 2026-11-30 (Main), #3902: the window and the locked nut's tilt are accepted by MHA-PD-00's collar acceptance after the lock (row 24)"
   - id: N-09
     feature: "step 7A and setting table row 5, lock front face to bar back face: A .004 LEAF ENTERS AND A .013 LEAF DOES NOT"
     kind: gap

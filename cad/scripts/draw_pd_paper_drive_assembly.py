@@ -2798,7 +2798,9 @@ def _step_text(
             "FOR IT, WIPE EXCESS COMPOUND OFF THE PROTRUDING DOWEL STUB AND THE "
             "ARM'S REAR FACE.",
             f"FOR IT, AT ONCE SEAT AND CLAMP THE {n['pd-transgear-arm-plate']} PLATE "
-            "ON BOTH DOWELS TO HOLD THEM SQUARE AND SPACED.",
+            "ON BOTH DOWELS TO HOLD THEM SQUARE AND SPACED, BACKING ANY LOOSE "
+            "DOWEL FROM THE ARM'S FRONT FACE THROUGH ITS OPEN HOLE SO IT CANNOT "
+            f"PUSH PAST {s('arm-plate-fitted', 5)}'S PROUD.",
             f"FOR IT, LET THE BOND CURE {PIN_BOND_CURE_H} H.",
             "FOR IT, UNCLAMP AND LIFT THE PLATE OFF THE DOWELS.",
             "FOR IT, WIPE THE PASTE WAX OFF THE PLATE AND DOWELS.",
@@ -2952,8 +2954,7 @@ def _step_text(
             f"{n['pd-vn-transgear-pivot-screw']} SHOULDER AND REMAINS FLUSH WITH THE "
             "SHOULDER'S END.",
             f"IF IT MOVES OR IS NOT FLUSH, GO TO STEP "
-            f"{steps.step_number('hanger-pivot-renewed')} "
-            f"({s('hanger-pivot-renewed', 0)}-{s('hanger-pivot-renewed', 1)}).",
+            f"{steps.step_number('hanger-pivot-renewed')}.",
             f"SEAT THE SCREW, ITS SHOULDER TIGHT ON THE BAR'S BACK FACE ({PIVOT_VIEW_REF}).",
             "CHECK: NO DAYLIGHT BETWEEN THE SPACER AND THE BAR'S BACK FACE.",
             # The seat's preload is the joint's only retention (Codjiflo P2
@@ -3133,8 +3134,8 @@ def _step_text(
             # nut (v57 machinist review).
             f"CHECK: THE LOCKED {nut} NUT DOES NOT TURN ON THE {n['pd-transgear-pin']} "
             "PIN TAIL UNDER HAND OR LIGHT PIN-SPANNER PRESSURE.",
-            "IF IT TURNS, BACK OUT THE SCREW, RE-ALIGN OR RE-SPOT THE TAIL, AND "
-            f"REPEAT FROM {s('front-nut-locked', 0)}.",
+            f"IF IT TURNS, BACK OUT THE SCREW AND REPEAT FROM "
+            f"{s('front-nut-locked', 0)}.",
         ),
         "collar-pins-pressed": (
             f"PRESS {TRANSGEAR_QUANTITIES['sh-vn-sprocket-drive-pin']} "
