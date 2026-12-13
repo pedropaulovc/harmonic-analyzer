@@ -69,22 +69,24 @@ from _drawing_view_display import set_hidden_lines_removed
 from _purchased_fastener_drawing import _literal_note
 from _session import run_build
 import _telemetry
+from dt_vn_post_mount_screw_notes import (
+    CUT_LENGTH_CALLOUT as CUT_LENGTH_CALLOUT,
+    CUT_LENGTH_NOTE as CUT_LENGTH_NOTE,
+    CUT_LENGTH_NOTE_NUMBER as CUT_LENGTH_NOTE_NUMBER,
+    DRAWING_NOTES as DRAWING_NOTES,
+    SUPPLIED_STOCK_NOTE as SUPPLIED_STOCK_NOTE,
+)
 from dt_vn_post_mount_screw_spec import (
     CUT_LENGTH_DIMENSION,
     CUT_LENGTH_MM,
     CUT_LENGTH_SKETCH,
-    CUT_TO_FIT_SHORT_PLACES,
     DRAWING_PRECISION_BY_NAME,
     FRONT_VIEW_DIMENSIONS,
     HEAD_EDGE_CHAMFER,
     HEAD_EDGE_CHAMFER_CALLOUT,
     HEAD_EDGE_CHAMFER_LIMITS,
     HEAD_EDGE_CHAMFER_PLACES,
-    MANUFACTURING_NOTES,
-    POST_MOUNT_ENGAGEMENT_PRINTED,
-    POST_SCREW_CUT_TO_FIT_SHORT,
     SKU,
-    inch_text,
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -116,33 +118,23 @@ ISO_CENTER = (0.270, 0.185)
 FRONT_KEEP = {
     CUT_LENGTH_DIMENSION: (FRONT_AXIS_MID[0], FRONT_AXIS_MID[1] - 0.024),
 }
-# Acceptance text does not fit between the extension lines, so the callout
-# points to note 1 (acceptance band against mate and floored minimum engagement).
-CUT_LENGTH_NOTE_NUMBER = 1
-CUT_LENGTH_CALLOUT = f"SEE NOTE {CUT_LENGTH_NOTE_NUMBER}"
 DIMENSION_CALLOUTS = {CUT_LENGTH_DIMENSION: CUT_LENGTH_CALLOUT}
-CUT_LENGTH_NOTE = (
-    f"{CUT_LENGTH_NOTE_NUMBER}. CUT END FLUSH TO "
-    f"{inch_text(POST_SCREW_CUT_TO_FIT_SHORT, CUT_TO_FIT_SHORT_PLACES)} "
-    "SHORT OF MHA-DT-20 UNDERSIDE.\n"
-    f"    ENGAGEMENT {POST_MOUNT_ENGAGEMENT_PRINTED:.2f}D MIN."
-)
-# The sheet's notes, as printed (export_features reads them): note 1, then
-# the "Manufacturing Notes" property's reference note.
-DRAWING_NOTES = "\n".join((CUT_LENGTH_NOTE, MANUFACTURING_NOTES))
 
 FRONT_PRECISION = {
     CUT_LENGTH_DIMENSION: DRAWING_PRECISION_BY_NAME[CUT_LENGTH_DIMENSION]
 }
 # Below the Front's cut-length callout, above the stock rows: note 1 first,
 # then the general reference note.
-CUT_LENGTH_NOTE_XY = (0.016, 0.118)
-NOTES_XY = (0.016, 0.100)
+CUT_LENGTH_NOTE_XY = (0.016, 0.122)
+NOTES_XY = (0.016, 0.098)
 STOCK_ROWS = (
     ("Supplier", 0.016, 0.060),
     ("Supplier SKUs", 0.080, 0.060),
     ("Stock Name", 0.016, 0.049),
 )
+# Third row of the lower-left purchased-part block: nominal thread and
+# as-supplied stock length as REF, on the same 11 mm pitch as STOCK_ROWS.
+STOCK_SPEC_XY = (0.016, 0.038)
 # The turned Front's axis must read horizontal to within AXIS_TOL_M, and its
 # midpoint land within MID_TOL_M of FRONT_AXIS_MID, in sheet metres.
 AXIS_TOL_M = 1e-6
@@ -195,6 +187,7 @@ def _head_edge_note(adapter: Any, front: Any) -> Any:
 # at MHA-DT-00 (note 1), its plane the modelled reference length.  The
 # declarations print nothing.
 _SELF = "draw_dt_vn_post_mount_screw"
+_NOTES = "dt_vn_post_mount_screw_notes"
 _MSC = "_msc_40923906"
 part_metadata(
     model_sources=("CUT_LENGTH_MM", (_MSC, "FILLISTER_SIZE")),
@@ -208,10 +201,13 @@ requirement(
     fields={
         "plane": (
             {"frame": "model", "axis": "y", "value": -CUT_LENGTH_MM},
-            ("CUT_LENGTH_MM", (_SELF, "CUT_LENGTH_NOTE")),
+            ("CUT_LENGTH_MM", (_NOTES, "CUT_LENGTH_NOTE")),
         ),
         "outward": ([0.0, -1.0, 0.0], ("CUT_LENGTH_MM",)),
-        "thread": (SUPPLIER_THREAD, ((_MSC, "SUPPLIER_THREAD"),)),
+        "thread": (
+            SUPPLIER_THREAD,
+            ((_MSC, "SUPPLIER_THREAD"), (_NOTES, "SUPPLIED_STOCK_NOTE")),
+        ),
         "stock": (SKU, ("SKU",)),
     },
 )
@@ -380,6 +376,14 @@ def _verify_finished_controls(
         raise RuntimeError("finished head underside edge note changed")
 
 
+def _verify_literal_notes(cut_note: Any, stock_note: Any) -> None:
+    """Confirm both literal notes keep their exact text after final rebuild."""
+    if str(cut_note.GetText()).split() != CUT_LENGTH_NOTE.split():
+        raise RuntimeError("finished cut-length note 1 changed")
+    if str(stock_note.GetText()).split() != SUPPLIED_STOCK_NOTE.split():
+        raise RuntimeError("finished supplied-stock note changed")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -440,6 +444,9 @@ def build(adapter: Any) -> dict[str, str]:
     )
     for name, x, y in STOCK_ROWS:
         add_property_linked_note(adapter, name, x, y, char_height=0.003)
+    stock_note = _literal_note(adapter, SUPPLIED_STOCK_NOTE, *STOCK_SPEC_XY)
+    if str(stock_note.GetText()).split() != SUPPLIED_STOCK_NOTE.split():
+        raise RuntimeError("supplied-stock note did not keep its text")
     set_hidden_lines_removed(adapter, front)
     return finalize_drawing(
         adapter,
@@ -451,6 +458,7 @@ def build(adapter: Any) -> dict[str, str]:
             lambda: _verify_finished_controls(
                 adapter, front, installed_configuration, head_edge_note
             ),
+            lambda: _verify_literal_notes(cut_note, stock_note),
         ),
     )
 
