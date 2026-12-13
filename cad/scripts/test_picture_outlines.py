@@ -9,9 +9,11 @@ A plan joins the list once its pictures are clear."""
 from __future__ import annotations
 
 from pathlib import Path
+import tomllib
 
 import pytest
 
+import _process_plans
 import picture_outlines
 
 _NS = 'xmlns="http://www.w3.org/2000/svg"'
@@ -71,5 +73,8 @@ def test_the_enforced_plans_have_pictures() -> None:
 
 @pytest.mark.parametrize("svg", ENFORCED_PICTURES, ids=[f"{p.parent.parent.name}/{p.name}" for p in ENFORCED_PICTURES])
 def test_no_outline_crosses_a_label(svg: Path) -> None:
-    assert "{{" not in svg.read_text(encoding="utf-8")
-    assert [str(f) for f in picture_outlines.findings(svg)] == []
+    plan_file = svg.parent.parent / "plan.toml"
+    numbers = _process_plans.ref_numbers(tomllib.loads(plan_file.read_text(encoding="utf-8")), plan_file)
+    bound = _process_plans.bind_ref_tokens(svg.read_text(encoding="utf-8"), numbers)
+    assert "{{" not in bound
+    assert [str(f) for f in picture_outlines.svg_findings(bound, str(svg))] == []

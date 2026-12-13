@@ -69,7 +69,7 @@ import _process_plans
 from printed_text import BUILD_METADATA, OWNER, PROVENANCE, STANDING_REPEATS, VENDOR_SKU, bare_hand, findings
 
 # Fields that hold a key or a path, never printed text.
-IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad", "uses", "fluid"})
+IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad", "uses", "fluid", "id", "plans"})
 
 # A cut's speed not proven on the machine, and what to do on chatter: the
 # standing page's one "Chatter" row says what to do on chatter, and
@@ -172,7 +172,10 @@ def printed(value: object, where: str) -> Iterator[tuple[str, str]]:
 
 
 def plan(stem: str) -> dict:
-    return tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
+    path = _process_plans.plan_path(stem)
+    return _process_plans.resolve_plan_refs(
+        tomllib.loads(path.read_text(encoding="utf-8")), path
+    )
 
 
 def shop_printed() -> Iterator[tuple[str, str]]:

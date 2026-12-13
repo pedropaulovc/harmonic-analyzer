@@ -386,8 +386,12 @@ def test_the_gooseneck_ties_the_halves_zeros_where_both_clampings_read_it(ctx) -
     lines = next(op[2] for job in ctx["jobs"] for op in job["ops"] if op[0] == "gooseneck_drill")
     x, y = (float(v) for v in re.search(r"X(-?[\d.]+) Y(-?[\d.]+)", next(line for line in lines if " X" in line)).groups())
     rear, front = (-x, y), (x, -y)  # file 20's frame turned end for end and rolled over (22), rolled over (23)
+    numbers = _process_plans.ref_numbers(PLAN)
     setup = _setup("files 22, 23")
-    texts = [op.get("inspection", "") + op.get("instruction", "") for op in setup["operations"]]
+    texts = [
+        _process_plans.bind_ref_tokens(op.get("inspection", "") + op.get("instruction", ""), numbers)
+        for op in setup["operations"]
+    ]
     rear_op = next(t for t in texts if "Gooseneck middle X" in t)
     assert rear[0] == pytest.approx(PLAN["parameters"]["socket_x_in"] * 25.4, abs=0.01)
     assert f"Gooseneck middle X {{{{process.socket_x_in:.4dot}}}}, Y {rear[1] / 25.4:.4f}".replace("Y 0.", "Y .") in rear_op

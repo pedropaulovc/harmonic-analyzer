@@ -275,9 +275,10 @@ def test_drilled_first_refuses_a_drill_named_before_itself():
     assert problems and "comes before" in problems[0]
 
 
-def test_a_setup_must_be_a_setup_number_not_a_flag():
-    declared = {**_drilled_first(), "setup": True}
-    assert "is not one of the plan's" in drill_entry.verify(declared, _collar_plan())[0]
+def test_a_setup_must_be_a_setup_id_string_not_an_int_or_flag():
+    for bad in (True, 1, ""):
+        declared = {**_drilled_first(), "setup": bad}
+        assert "is not a setup id string" in drill_entry.verify(declared, _collar_plan())[0]
 
 
 def test_drilled_first_needs_a_non_empty_before():
@@ -289,8 +290,8 @@ def test_drilled_first_needs_a_non_empty_before():
 def test_every_twist_drill_op_loading_the_drill_must_carry_the_mitigation():
     plan = {
         "setups": [
-            {"operations": [{"tool": "spot"}, {"tool": "drill-1", "drilling": "twist_drill"}]},
-            {"operations": [{"tool": "drill-1", "drilling": "twist_drill"}]},
+            {"id": "spotted-setup", "operations": [{"tool": "spot"}, {"tool": "drill-1", "drilling": "twist_drill"}]},
+            {"id": "other-setup", "operations": [{"tool": "drill-1", "drilling": "twist_drill"}]},
         ]
     }
     declared = {
@@ -299,9 +300,9 @@ def test_every_twist_drill_op_loading_the_drill_must_carry_the_mitigation():
     }
     # The second op, in Setup 2, has no spot before it.
     assert drill_entry.verify(declared, plan) == ["p/p:h: no op before Op 30 in its setup loads 'spot'"]
-    # Naming the setup the hole is drilled in scopes the check to it.
-    assert drill_entry.verify({**declared, "setup": 1}, plan) == []
-    assert "is not one of the plan's" in drill_entry.verify({**declared, "setup": 3}, plan)[0]
+    # Naming the setup id the hole is drilled in scopes the check to it.
+    assert drill_entry.verify({**declared, "setup": "spotted-setup"}, plan) == []
+    assert "is not one of the plan's setups" in drill_entry.verify({**declared, "setup": "missing-setup"}, plan)[0]
 
 
 def test_a_family_part_is_checked_against_its_own_operations():

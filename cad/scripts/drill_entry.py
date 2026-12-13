@@ -500,8 +500,9 @@ def _operations(plan: Mapping[str, Any], part: str | None = None) -> list[tuple[
 
 def verify(declaration: Mapping[str, Any], plan: Mapping[str, Any]) -> list[str]:
     """What is wrong with one declaration against its plan (empty: holds).
-    Every twist-drill operation loading ``drill`` (in setup ``setup``, 1-based,
-    when the declaration names one) must carry the mitigation out."""
+    Every twist-drill operation loading ``drill`` (in setup ``setup``, by its
+    stable setup ``id``, when the declaration names one) must carry the
+    mitigation out."""
     where = f"{declaration.get('plan')}/{declaration.get('part', declaration.get('plan'))}:{declaration.get('hole')}"
     mitigation = declaration.get("mitigation")
     if mitigation not in MITIGATIONS:
@@ -536,17 +537,21 @@ def verify(declaration: Mapping[str, Any], plan: Mapping[str, Any]) -> list[str]
     ops = _operations(plan, declaration.get("part"))
     setups = [setup for setup in plan.get("setups", ())]
     named_setup = declaration.get("setup")
-    if named_setup is not None and not (
-        isinstance(named_setup, int) and not isinstance(named_setup, bool) and 1 <= named_setup <= len(setups)
-    ):
-        return [f"{where}: setup {named_setup!r} is not one of the plan's 1..{len(setups)}"]
+    target_setup = None
+    if named_setup is not None:
+        if not isinstance(named_setup, str) or not named_setup:
+            return [f"{where}: setup {named_setup!r} is not a setup id string"]
+        target_setup = next((s for s in setups if s.get("id") == named_setup), None)
+        if target_setup is None:
+            ids = [s.get("id") for s in setups if isinstance(s.get("id"), str)]
+            return [f"{where}: setup {named_setup!r} is not one of the plan's setups {ids}"]
     drill = declaration["drill"]
     loading = [
         entry for entry in ops
-        if entry[2].get("tool") == drill and (named_setup is None or entry[1] is setups[named_setup - 1])
+        if entry[2].get("tool") == drill and (target_setup is None or entry[1] is target_setup)
     ]
     if not loading:
-        return [f"{where}: no operation loads tool {drill!r}" + (f" in Setup {named_setup}" if named_setup else "")]
+        return [f"{where}: no operation loads tool {drill!r}" + (f" in setup {named_setup!r}" if named_setup else "")]
     if mitigation == "milled":
         for number, _setup, op in loading:
             if op.get("drilling") == "twist_drill":

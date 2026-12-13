@@ -353,8 +353,9 @@ def test_each_setup_places_the_pair_by_blank_number() -> None:
     the lower in Setups 2 and 4, the higher in Setup 3 (the pair turned over
     as one stack). Each setup's step that clamps the next pair repeats it,
     and Setups 2 and 3 keep the unclamped load's two together."""
-    face_f, face_d, finish_f = PLAN["setups"][1:4]
-    outline = PLAN["setups"][5]
+    resolved = _process_plans.resolve_plan_refs(PLAN)
+    face_f, face_d, finish_f = resolved["setups"][1:4]
+    outline = resolved["setups"][5]
     assert "the lower number against the fixed jaw" in face_f["holding"]
     assert "the higher number against the fixed jaw" in face_d["holding"]
     assert "the lower number against the fixed jaw" in finish_f["holding"]
@@ -385,7 +386,8 @@ def test_x0_is_reprobed_on_the_blank_at_every_clamping_and_reseat() -> None:
     text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
     assert "at the same X0" not in text
     assert "X0 is picked up once" not in text
-    face_f, face_d, finish_f, fork, outline = PLAN["setups"][1:6]
+    resolved = _process_plans.resolve_plan_refs(PLAN)
+    face_f, face_d, finish_f, fork, outline = resolved["setups"][1:6]
     # Setups 2, 3 and 4 zero X on the clamped fixed-jaw blank; Setups 5 and 6
     # share Setup 4's clamping.
     for setup in (face_f, face_d, finish_f):

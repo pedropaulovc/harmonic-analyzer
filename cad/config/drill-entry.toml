@@ -13,7 +13,7 @@
 # omitted), hole (the feature in features.toml), condition ("side" or "entry",
 # as the gate reports it), mitigation, reason, and the tool ids (the plan's
 # [[tools]] ids, as its operations load them) the mitigation names. Every
-# twist-drill op loading `drill` carries the mitigation out; `setup` (1-based)
+# twist-drill op loading `drill` carries the mitigation out; `setup` (stable setup id)
 # scopes that to one setup when the tool drills other holes too.
 #   drilled_first  drill, before: the op loading `drill` comes before every op
 #                  loading a tool in `before` (what the hole breaks into is cut
@@ -122,7 +122,7 @@ condition = "entry"
 mitigation = "spotted"
 drill = "drill-30"
 spot = "spot"
-setup = 4
+setup = "mill-cross-hole"
 reason = "The #30 enters the bar's O.D.; the #2 centre drill spots it on the bar's top first (Setup 4)."
 
 [[declared]]
@@ -132,5 +132,5 @@ condition = "side"
 mitigation = "drilled_first"
 drill = "drill-30"
 before = ["drill-43"]
-setup = 4
+setup = "mill-cross-hole"
 reason = "The #30 cross hole is drilled in solid (Setup 4) before the #43 set-screw tap drill breaks into it from the cutting end (Setup 5)."

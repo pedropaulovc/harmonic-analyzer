@@ -68,13 +68,24 @@ def cited_ops(text: str) -> Iterator[int]:
         yield from (int(number) for number in re.findall(r"\d+", _RANGE.sub("", cited)))
 
 
+_CITED_TOKEN = re.compile(r"(?<!\{)\{\{(setup|op)\.([^{}:.]+\.[^{}:]+)(?::d)?\}\}(?!\})")
+
+
+def _resolve_local_text(text: str, numbers: dict[str, dict[str, int]]) -> str:
+    return _process_plans.bind_ref_tokens(_CITED_TOKEN.sub("cited_ref", text), numbers)
+
+
 def printed_texts(stem: str) -> Iterator[tuple[str, str]]:
-    """The plan's printed strings and its pictures' text."""
+    """The plan's printed strings and its pictures' text, with local
+    ``{{setup.*}}`` / ``{{op.*}}`` tokens resolved and cross-plan citations masked."""
     path = _process_plans.plan_path(stem)
-    yield from printed(tomllib.loads(path.read_text(encoding="utf-8")), stem)
+    plan = tomllib.loads(path.read_text(encoding="utf-8"))
+    numbers = _process_plans.ref_numbers(plan, path)
+    for where, text in printed(plan, stem):
+        yield where, _resolve_local_text(text, numbers)
     for svg in sorted(path.parent.glob("diagrams/*.svg")):
         for text in _SVG_TEXT.findall(svg.read_text(encoding="utf-8")):
-            yield f"diagrams/{svg.name}", html.unescape(_TAG.sub("", text))
+            yield f"diagrams/{svg.name}", _resolve_local_text(html.unescape(_TAG.sub("", text)), numbers)
 
 
 def _plan(stem: str) -> dict:
