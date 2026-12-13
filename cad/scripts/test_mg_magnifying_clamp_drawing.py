@@ -949,3 +949,29 @@ def test_clamp_feature_bands_are_the_printed_ones() -> None:
     assert 0 < low < high < spec.PLUG_TAP_USABLE_LENGTH
     flats = features["hex_flats"]
     assert flats["af_ref"] == geom.HEX_AF and flats["requirements"] == []
+
+
+def test_connected_section_lines_configured_before_first_place_view() -> None:
+    """SolidWorks snapshots swDetailingSectionViewLineStyleDisplay onto parent
+    views during place_view(), so _set_connected_section_lines must precede it."""
+    import ast
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parent / "draw_mg_magnifying_clamp.py").read_text(
+        encoding="utf-8"
+    )
+    tree = ast.parse(source)
+    build_fn = next(
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "build"
+    )
+    calls = [
+        (node.lineno, node.func.id)
+        for node in ast.walk(build_fn)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    ]
+    connect_lines = [line for line, name in calls if name == "_set_connected_section_lines"]
+    place_lines = [line for line, name in calls if name == "place_view"]
+    assert connect_lines, "_set_connected_section_lines must be called in build()"
+    assert place_lines, "place_view must be called in build()"
+    assert min(connect_lines) < min(place_lines)
+

@@ -1378,6 +1378,10 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
+    # SolidWorks snapshots swDetailingSectionViewLineStyleDisplay onto the
+    # parent view at place_view() time, so configure StandardWithConnector (0)
+    # before placing any view on the sheet.
+    _set_connected_section_lines(drawing_model)
 
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=VIEW_SCALE)
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=VIEW_SCALE)
@@ -1402,7 +1406,6 @@ def build(adapter: Any) -> dict[str, str]:
     # Cut Section A-A vertically across the open hex face of Bottom View (no
     # coincident solid hex-corner edge as on Front View), so the connected
     # phantom cutting-plane line runs unmistakably unbroken from arrow to arrow.
-    _set_connected_section_lines(drawing_model)
     section = create_section_view(
         adapter,
         bottom,
