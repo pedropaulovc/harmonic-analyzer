@@ -344,12 +344,28 @@ def test_note_1_names_each_mate_by_part_name_and_number() -> None:
     notes = " ".join(line.strip() for line in callouts.DRAWING_NOTES.splitlines())
     for stem, number in zip(stems, numbers, strict=True):
         assert f"{callouts.MATE_NAMES[stem]} {number}" in notes, stem
-    assert callouts.DRAWING_NOTES.splitlines()[:4] == [
+    assert callouts.DRAWING_NOTES.splitlines() == [
         "1. SHANK: TURN LAST TO BORES OF FEED SLEEVE MHA-PD-10,",
         "    TRANSGEAR REAR BUSHING MHA-PD-24: EACH TURNS FREE, NO SHAKE.",
         f"    BONDED IN TRANSGEAR ARM MHA-PD-18, {spec.RETAINING_COMPOUND},",
         "    CLEARANCE .0010-.0025: SLIDES IN BY HAND.",
     ]
+    # Rules 4, 7, 25: the head is turned to Ø.20 ±.01, so no "1/4 IN BAR STOCK
+    # OK." allowance may appear in the sheet notes.
+    assert "STOCK OK" not in callouts.DRAWING_NOTES
+    assert "1/4" not in callouts.DRAWING_NOTES
+
+
+def test_head_dome_height_clears_head_dia_arrow_and_head_land() -> None:
+    """Rule 14: HeadDomeSagDim sits clear below HeadDia's lower outside arrow
+    stem (below HEAD_DIA/2) and cleanly above the HeadLand row."""
+    _sag_x, sag_y = drawing.SIDE_KEEP["HeadDomeSagDim"]
+    _land_x, land_y = drawing.SIDE_KEEP["HeadLand"]
+    head_bottom_y = drawing._sheet_y(-spec.HEAD_DIA / 2.0)
+    # HeadDia's outside lower arrowhead + tail runs ~6.5 mm below the head;
+    # keep >= 17 mm below the head bottom and >= 10 mm above HeadLand.
+    assert head_bottom_y - sag_y >= 0.017
+    assert sag_y - land_y >= 0.010
 
 
 def test_the_one_diameter_shank_is_bonded_in_the_arm_and_runs_in_its_mates() -> None:
