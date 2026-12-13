@@ -957,6 +957,15 @@ _DETAILING_LINEAR_DIMENSION = 206  # swUserPreferenceOption_e.swDetailingLinearD
 # and swDetailingSectionViewLineStyleDisplay_StandardWithConnector (0).
 _SECTION_LINE_STYLE_DISPLAY = 542
 _SECTION_LINE_STYLE_CONNECTED = 0
+# swUserPreferenceIntegerValue_e.swLineFontSectionLineThickness (61) ->
+# swLineWeights_e.swLW_THICK2 (3, ASME Y14.2M bold cutting-plane weight) and
+# swUserPreferenceIntegerValue_e.swLineFontSectionLineStyle (62) ->
+# swLineStyles_e.swLineHIDDEN (1, ASME Y14.2-2014 Sec. 3.5 equal-length thick
+# dashes so B-B marches unmistakably across the arm without phantom dead zones).
+_SECTION_LINE_THICKNESS_PREF = 61
+_SECTION_LINE_THICKNESS_THICK2 = 3
+_SECTION_LINE_STYLE_PREF = 62
+_SECTION_LINE_STYLE_HIDDEN = 1
 # swUserPreferenceToggle_e.swDetailingScaleWithSectionTextHeight (311) and
 # swUserPreferenceDoubleValue_e.swDetailingSectionArrowLength (29): keep a bold
 # 14 mm L-bend arrow (8 mm shaft + default 6 mm filled head; 6 mm length had
@@ -969,25 +978,37 @@ _SECTION_SCALE_WITH_TEXT_HEIGHT = 311
 _SECTION_ARROW_LENGTH_PREF = 29
 _SECTION_ARROW_LENGTH_M = 0.014
 # Section B-B cutting-plane half-span about FRONT_CENTER[1]: 57.15 mm total
-# (6.5 mm past the arm edges at locator_x), placing both arrow corners on a
-# long solid phantom dash while keeping top B clear of LocatorDia1's leader
-# and bottom B clear above (1.0526).
+# (6.5 mm past the arm edges at locator_x), keeping top B clear of LocatorDia1's
+# leader and bottom B clear above (1.0526).
 _LOCATOR_SECTION_HALF_SPAN_M = 0.028575
 
 
 def _configure_section_cutting_lines(drawing_model: Any) -> None:
-    """Connect every section cutting plane arrow-to-arrow and size its arrows
-    to clear the adjacent (1.6431) witness line (rules 9 and 14)."""
+    """Connect every section cutting plane arrow-to-arrow with ASME Y14.2M bold
+    equal-length dashes and size its arrows to clear the adjacent (1.6431)
+    witness line (rules 9 and 14)."""
     extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
-    if not extension.SetUserPreferenceInteger(
-        _SECTION_LINE_STYLE_DISPLAY, 0, _SECTION_LINE_STYLE_CONNECTED
+    for pref, value, label in (
+        (
+            _SECTION_LINE_STYLE_DISPLAY,
+            _SECTION_LINE_STYLE_CONNECTED,
+            "connected section cutting lines",
+        ),
+        (
+            _SECTION_LINE_THICKNESS_PREF,
+            _SECTION_LINE_THICKNESS_THICK2,
+            "section cutting-line thickness",
+        ),
+        (
+            _SECTION_LINE_STYLE_PREF,
+            _SECTION_LINE_STYLE_HIDDEN,
+            "section cutting-line dash style",
+        ),
     ):
-        raise RuntimeError("failed to set connected section cutting lines")
-    if (
-        int(extension.GetUserPreferenceInteger(_SECTION_LINE_STYLE_DISPLAY, 0))
-        != _SECTION_LINE_STYLE_CONNECTED
-    ):
-        raise RuntimeError("section cutting-line style did not persist")
+        if not extension.SetUserPreferenceInteger(pref, 0, value):
+            raise RuntimeError(f"failed to set {label}")
+        if int(extension.GetUserPreferenceInteger(pref, 0)) != value:
+            raise RuntimeError(f"{label} did not persist")
     if not extension.SetUserPreferenceToggle(_SECTION_SCALE_WITH_TEXT_HEIGHT, 0, False):
         raise RuntimeError("failed to disable section arrow text-height scaling")
     if bool(extension.GetUserPreferenceToggle(_SECTION_SCALE_WITH_TEXT_HEIGHT, 0)):

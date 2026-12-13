@@ -897,15 +897,21 @@ def test_datum_c_stands_outside_the_arm_below_locator_callout() -> None:
 def test_section_cutting_lines_are_connected_and_clear_plate_tap_witness(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Rules 9 and 14: cutting planes connect arrow-to-arrow (542 = 0) and use
-    14 mm L-bend arrows (8 mm shaft + 6 mm head via 311 = False, 29 = 0.014)
-    configured before place_view so arrows stay attached with visible shafts,
-    B-B's bottom letter B stands clear right of PlateTapStation2's witness line,
-    and A-A's right letter A stands clear below .55's lower extension line."""
+    """Rules 9 and 14: cutting planes connect arrow-to-arrow (542 = 0), use
+    ASME Y14.2M bold equal-length dashes (61 = 3 swLW_THICK2, 62 = 1
+    swLineHIDDEN) and 14 mm L-bend arrows (8 mm shaft + 6 mm head via
+    311 = False, 29 = 0.014) configured before place_view so arrows stay
+    attached with visible shafts, B-B marches cleanly across the arm and clear
+    right of PlateTapStation2's witness line, and A-A's right letter A stands
+    clear below .55's lower extension line."""
     import inspect
 
     assert drawing._SECTION_LINE_STYLE_DISPLAY == 542
     assert drawing._SECTION_LINE_STYLE_CONNECTED == 0
+    assert drawing._SECTION_LINE_THICKNESS_PREF == 61
+    assert drawing._SECTION_LINE_THICKNESS_THICK2 == 3
+    assert drawing._SECTION_LINE_STYLE_PREF == 62
+    assert drawing._SECTION_LINE_STYLE_HIDDEN == 1
     assert drawing._SECTION_SCALE_WITH_TEXT_HEIGHT == 311
     assert drawing._SECTION_ARROW_LENGTH_PREF == 29
     assert drawing._SECTION_ARROW_LENGTH_M == pytest.approx(0.014)
@@ -915,15 +921,15 @@ def test_section_cutting_lines_are_connected_and_clear_plate_tap_witness(
         def __init__(
             self,
             *,
-            accept_int: bool = True,
-            read_int: int = 0,
+            reject_int_pref: int | None = None,
+            int_values: dict[int, int] | None = None,
             accept_toggle: bool = True,
             read_toggle: bool = False,
             accept_double: bool = True,
             read_double: float = 0.014,
         ) -> None:
-            self.accept_int = accept_int
-            self.read_int = read_int
+            self.reject_int_pref = reject_int_pref
+            self.int_values = {542: 0, 61: 3, 62: 1, **(int_values or {})}
             self.accept_toggle = accept_toggle
             self.read_toggle = read_toggle
             self.accept_double = accept_double
@@ -932,11 +938,11 @@ def test_section_cutting_lines_are_connected_and_clear_plate_tap_witness(
 
         def SetUserPreferenceInteger(self, pref: int, opt: int, val: int) -> bool:
             self.calls.append(("int", pref, opt, val))
-            return self.accept_int
+            return pref != self.reject_int_pref
 
         def GetUserPreferenceInteger(self, pref: int, opt: int) -> int:
-            assert (pref, opt) == (542, 0)
-            return self.read_int
+            assert opt == 0
+            return self.int_values[pref]
 
         def SetUserPreferenceToggle(self, pref: int, opt: int, val: bool) -> bool:
             self.calls.append(("toggle", pref, opt, val))
@@ -958,12 +964,18 @@ def test_section_cutting_lines_are_connected_and_clear_plate_tap_witness(
     drawing._configure_section_cutting_lines(SimpleNamespace(Extension=ok_ext))
     assert ok_ext.calls == [
         ("int", 542, 0, 0),
+        ("int", 61, 0, 3),
+        ("int", 62, 0, 1),
         ("toggle", 311, 0, False),
         ("double", 29, 0, 0.014),
     ]
     for kwargs, match in (
-        ({"accept_int": False}, "failed to set connected"),
-        ({"read_int": 1}, "cutting-line style did not persist"),
+        ({"reject_int_pref": 542}, "failed to set connected section cutting lines"),
+        ({"int_values": {542: 1}}, "connected section cutting lines did not persist"),
+        ({"reject_int_pref": 61}, "failed to set section cutting-line thickness"),
+        ({"int_values": {61: 0}}, "section cutting-line thickness did not persist"),
+        ({"reject_int_pref": 62}, "failed to set section cutting-line dash style"),
+        ({"int_values": {62: 4}}, "section cutting-line dash style did not persist"),
         ({"accept_toggle": False}, "failed to disable"),
         ({"read_toggle": True}, "text-height scaling did not persist"),
         ({"accept_double": False}, "failed to set section arrow length"),
