@@ -394,10 +394,8 @@ def _clip(f: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         raise ValueError(
             "screw_holes: expected stations from the near end and outer edge"
         )
-    if not math.isclose(
-        bows["leave_near"], holes["x_near_nominal"], abs_tol=STATION_TOL_MM
-    ):
-        raise ValueError("bows: they do not leave the flat at the hole station")
+    if not (2 * tip_r <= bows["leave_near"] < bridge_near):
+        raise ValueError("bows: leave_near must sit on the flat tip before the bridge")
 
     tol_len = BAND_FRACTION * _band(f["far_end"], "length")
     tol_rail = BAND_FRACTION * _band(f["rail_edge"], "width")

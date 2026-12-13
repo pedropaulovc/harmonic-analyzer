@@ -121,7 +121,7 @@ clip_spring_edge_y_mm = -2.54
 # this far (the author's 1/16 in, no source).
 blank_a_front_margin_mm = 5.588
 blank_b_front_margin_mm = 6.096
-blank_right_margin_mm = 3.596
+blank_right_margin_mm = 3.5966
 saw_error_mm = 1.5875
 # The spoil plate (fixtures.sheet-spoil-plate): the 1/2 x 6 in bar's 6 in
 # width along the jaws, its sawn 5 in length across them.
@@ -130,8 +130,8 @@ plate_width_mm = 127.0
 plate_thickness_mm = 12.7
 # The blanks along the plate (the beam checks), in X from the plate's left
 # end: the cut runs from the first finger tip's path to the last's.
-sheet_from_x_mm = 3.0603
-sheet_to_x_mm = 88.6337
+sheet_from_x_mm = 3.0632
+sheet_to_x_mm = 88.6308
 plate_from_x_mm = 0.0
 plate_to_x_mm = 152.4
 # The cutter's way in from beyond the plate's left end (machine capacity).
@@ -154,12 +154,12 @@ bond_accepted_tensile_mpa = 0.6
 # The pieces the cut leaves on the tape (the recipe recomputes each): a
 # clip, its finger the narrowest width; a male and a female die half, each
 # at its narrowest; and the rest of each blank.
-clip_bond_area_mm2 = 914.637
+clip_bond_area_mm2 = 914.633
 clip_finger_width_mm = 3.302
-male_bond_area_mm2 = 484.115
-female_bond_area_mm2 = 424.039
-female_least_width_mm = 3.7204
-waste_a_bond_area_mm2 = 1907.725
+male_bond_area_mm2 = 484.357
+female_bond_area_mm2 = 423.796
+female_least_width_mm = 3.7174
+waste_a_bond_area_mm2 = 1907.732
 waste_b_bond_area_mm2 = 1920.692
 blank_area_mm2 = 4645.152
 # The cutter's tip .004 in into the spoil plate (Z0 its top beside the
@@ -214,10 +214,10 @@ lamination_body_min_mm = 3.175
 die_stack_mm = 3.2512
 # Recomputed by the recipe: the die's mid-surface radius and rise, and the
 # formed bow's rise over the yield and thickness corners.
-die_bow_radius_mm = 25.6424
-die_bow_rise_mm = 2.0748
-formed_rise_min_mm = 1.4256
-formed_rise_max_mm = 1.6115
+die_bow_radius_mm = 25.7403
+die_bow_rise_mm = 2.0778
+formed_rise_min_mm = 1.4251
+formed_rise_max_mm = 1.6119
 # Machine-capacity inputs (mm): heights above the mill table, tool lengths
 # from spindle nose to tip.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
@@ -530,8 +530,8 @@ id = "rework-bow-height"
 instruction = "Bow out of band: if high, lay the clip bow-up on the spoil plate, press the crest down slightly with a thumb, and re-measure ({{op.check-bows}}). If low, squeeze harder in the former; still low, lay 1/4 in strips of blue tape (about .005 thick) across the male crest at that bow and on both adjacent female flats, adding a layer to all three at a time until in band (keep the tape on for clip 2), then {{op.check-bows}} again."
 
 # Tip length with the bows in band (owner 2026-11-29: a concrete remedy). The
-# bow is three tangent arcs (R 1.3616, 12.05°, 24.10°, 12.05°: features.toml
-# bows) over a 1.137 in span, its arc 1.1454 long: the arc's excess over the
+# bow is three tangent arcs (R 1.3688, 12.02°, 24.04°, 12.02°: features.toml
+# bows) over a 1.140 in span, its arc 1.1484 long: the arc's excess over the
 # span, about 8 h^2 / (3 L), is .0084 at the .060 rise, so the flat finger's
 # tip, cut .0084 past its rail end, lands flush. d(excess)/dh = 16 h / (3 L)
 # = .28: each .001 of rise moves its tip .0003, and the .050-.070 rise band

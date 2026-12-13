@@ -52,8 +52,16 @@ def test_references_print_parenthesised_with_counts_outside():
     assert draw.DIMENSION_AFFIXES["BendR5"] == ("6X (R", ")")
     assert draw.DIMENSION_AFFIXES["FlatFinger"] == ("2X (", ")")
     assert draw.DIMENSION_AFFIXES["EndR1"] == ("2X R", "")
-    # Controlling sizes print bare.
-    for name in ("Length", "RailWidth", "OverallWidth", "SlitWidth", "CrestRise"):
+    # Controlling sizes print bare (including the four bow tangent stations).
+    for name in (
+        "Length",
+        "RailWidth",
+        "OverallWidth",
+        "SlitWidth",
+        "CrestRise",
+        *(station for station, _x, _d in clip.DRAWN_TANGENT_STATIONS),
+    ):
+        assert name not in clip.REFERENCE_DIMENSIONS, name
         assert ")" not in draw.DIMENSION_AFFIXES.get(name, ("", ""))[1], name
 
 
@@ -65,11 +73,10 @@ def test_hole_pattern_prints_three_places_and_widths_two():
     # rail's width drops to .XX; the hole row stays .XXX for pattern float.
     for name in ("RailWidth", "OverallWidth", "SlitWidth"):
         assert places[name] == 2, name
-    # The bow stations that coincide with the hole stations spell them alike.
-    assert places["TangentX1"] == places["LeftX"]
-    assert places["TangentX8"] == places["RightX"]
-    assert places["TangentX4"] == places["BridgeX0"]
-    assert places["TangentX5"] == places["BridgeX1"]
+    # The four controlling bow tangent stations print .XX on the .01 in grid.
+    for name, x, _drive in clip.DRAWN_TANGENT_STATIONS:
+        assert places[name] == 2, name
+        assert round(x / 25.4, 2) * 25.4 == pytest.approx(x, abs=1e-9), name
 
 
 def test_far_end_ligament_spends_the_length_band():
@@ -127,8 +134,20 @@ def test_plan_rows_stack_smallest_nearest():
     below = [draw.FRONT_KEEP["LeftX"][1], draw.FRONT_KEEP["RightX"][1]]
     assert draw.BOTTOM_EDGE_Y > below[0] > below[1]
     above = [draw.FRONT_KEEP[name][1] for name in ("BridgeX0", "BridgeX1", "Length")]
-    assert draw.TOP_EDGE_Y < draw.OFFSET_TEXT["SlitWidth"][1] < above[0]
+    assert draw.TOP_EDGE_Y < above[0]
     assert above == sorted(above)
+    # The slit callout sits in the open field above the far (right) spring
+    # finger, clear of both the top outline and Length's dimension line and
+    # right of BridgeX1's extension line.
+    slit_x, slit_y = draw.OFFSET_TEXT["SlitWidth"]
+    slit_lines = ["2X .08", *draw.DIMENSION_CALLOUTS["SlitWidth"].splitlines()]
+    slit_half_h = len(slit_lines) * _LINE_PITCH / 2.0
+    slit_half_w = max(len(line) for line in slit_lines) * _CHAR_WIDTH / 2.0
+    length_line_y = draw.FRONT_KEEP["Length"][1] - 0.0056
+    assert slit_y - slit_half_h > draw.TOP_EDGE_Y + 0.005
+    assert slit_y + slit_half_h < length_line_y - 0.003
+    assert slit_x - slit_half_w > draw._plan_x(clip.BRIDGE_X1) + 0.010
+    assert slit_x + slit_half_w < draw.RIGHT_EDGE_X - 0.010
     # Left of the plan, from the outer edge: hole row, screw rail, overall.
     columns = [
         draw.FRONT_KEEP[name][0] for name in ("LeftZ", "RailWidth", "OverallWidth")
@@ -248,14 +267,14 @@ def test_profile_station_rows_stack_smallest_nearest_between_the_views():
     rows = [draw.TOP_KEEP[name][1] for name, _x, _d in clip.DRAWN_TANGENT_STATIONS]
     xs = [x for _name, x, _d in clip.DRAWN_TANGENT_STATIONS]
     assert xs == sorted(xs)
-    # Only where the bows leave and rejoin the flat: the hole and bridge
-    # stations (r4 read the quarter-run joins as body-line crossings).
+    # Only where the bows leave and rejoin the flat: the .XX bow inset and
+    # bridge stations (r4 read the quarter-run joins as body-line crossings).
     assert xs == pytest.approx(
         [
-            clip.HOLE_INSET,
+            clip.BOW_INSET,
             clip.BRIDGE_X0,
             clip.BRIDGE_X1,
-            clip.CLIP_LENGTH - clip.HOLE_INSET,
+            clip.BOW_FAR_X,
         ]
     )
     assert draw.PROFILE_BOTTOM_Y > rows[0]
@@ -265,7 +284,7 @@ def test_profile_station_rows_stack_smallest_nearest_between_the_views():
 
 def test_slit_dimension_stands_inside_the_slit():
     x, y = draw.FRONT_KEEP["SlitWidth"]
-    assert draw._plan_x(clip.HOLE_INSET) < x < draw._plan_x(clip.BRIDGE_X0)
+    assert draw._plan_x(clip.BRIDGE_X1) < x < draw._plan_x(clip.CLIP_LENGTH - clip.HOLE_INSET)
     assert draw._plan_y(clip.SCREW_RAIL_WIDTH) < y < draw._plan_y(clip.SPRING_RAIL_Y0)
 
 
