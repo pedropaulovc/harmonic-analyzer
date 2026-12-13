@@ -96,7 +96,8 @@ def test_thumb_screw_thread_is_one_and_a_half_diameters_at_worst() -> None:
     assert clamp.THUMB_ENGAGEMENT_WORST < female_wall
     assert clamp.THUMB_ENGAGEMENT_WORST >= 1.5 * _D
     assert clamp.THUMB_TAP_SPEC.size == joint.ROD_TAP_SPEC.size
-    assert clamp.THUMB_TAP_SPEC.overrides_mm["ThreadDepth"] == pytest.approx(clamp.TOP_TO_BORE - clamp.LEVER_BORE_DIA / 2.0)
+    assert clamp.THUMB_TAP_SPEC.end == "through_next"
+    assert clamp.THUMB_TAP_LENGTH == pytest.approx(clamp.TOP_TO_BORE - clamp.LEVER_BORE_DIA / 2.0)
 
 
 def test_hex_stock_and_extent_along_the_lever() -> None:

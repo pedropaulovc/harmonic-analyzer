@@ -151,16 +151,16 @@ _MALE_END_MIN = _CONTACT_MIN + SHANK_LEN * math.cos(THUMB_CONTACT_ANGLE_MAX)
 THUMB_ENGAGEMENT_WORST = min(_FEMALE_END_MIN, _MALE_END_MIN) - max(_FEMALE_START_MAX, _CONTACT_MAX + TIP_CHAMFER)
 # Tilted stock collar clearance is checked at its lowest edge.
 THUMB_COLLAR_CLEARANCE_MIN = _MALE_END_MIN - (BLOCK_HEIGHT + _HEIGHT_BAND) - COLLAR_DIA / 2.0 * math.sin(THUMB_CONTACT_ANGLE_MAX)
-# Drill runs to the bore axis (point stops inside the bore, short of the far
-# wall); thread ends at the bore (printed as REF).
+# Drill runs to the bore axis in the CNC/shop plan (point stops inside the
+# bore, short of the far wall); the model's Hole Wizard tap terminates
+# through-next into the bore (rule 21: no blind floor in open air).
 THUMB_TAP_DRILL_DEPTH = TOP_TO_BORE
 THUMB_TAP_LENGTH = TOP_TO_BORE - LEVER_BORE_DIA / 2.0
 THUMB_TAP_SPEC = HoleSpec(
     "tapped",
     THREAD,
-    end="blind",
-    depth_mm=THUMB_TAP_DRILL_DEPTH,
-    overrides_mm={"ThreadDepth": THUMB_TAP_LENGTH},
+    end="through_next",
+    thread_class="2B",
 )
 
 # --- import-time geometry guards ---------------------------------------------

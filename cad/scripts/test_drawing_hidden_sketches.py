@@ -529,8 +529,24 @@ def test_clamp_reference_names_drive_actual_sources(monkeypatch) -> None:
     assert tuple(sources) == names
     assert requested == ["LeverBoreProfile"]
     assert sources == {
-        names[0]: ("Top", thumb, "IEntity", (("ThumbTapFromDiagonalFlat", faces["top"]),)),
-        names[1]: ("Top", rod, "IEntity", (("RodTapFromDiagonalFlat", faces["bottom"]),)),
+        names[0]: (
+            "Top",
+            thumb,
+            "IEntity",
+            (
+                ("ThumbTapFromDiagonalFlat", faces["top"]),
+                ("ThumbTapFromTopZFlat", faces["top"]),
+            ),
+        ),
+        names[1]: (
+            "Top",
+            rod,
+            "IEntity",
+            (
+                ("RodTapFromDiagonalFlat", faces["bottom"]),
+                ("RodTapFromBottomZFlat", faces["bottom"]),
+            ),
+        ),
         names[2]: ("Right", bore, "ISketchSegment", (("LeverBoreFromZFlat", faces["zflat"]),)),
     }
 

@@ -204,7 +204,9 @@ def test_stock_hex_needs_no_custom_wall_or_envelope_inspection_note() -> None:
         ("BOTTOM_KEEP", "RodTapFromDiagonalFlat", "BOTTOM_CENTER", "BOTTOM_AXES"),
     ),
 )
-def test_end_view_tap_location_runs_centre_to_flat_on_its_normal(keep, name, center, axes) -> None:
+def test_end_view_diagonal_tap_location_sits_outside_hex_in_left_margin(
+    keep, name, center, axes
+) -> None:
     # The measured flat's outward model normal (cos 30 X + sin 30 Z) on the
     # sheet, from the view's projected model axes.
     angles = getattr(drawing, axes)
@@ -215,12 +217,37 @@ def test_end_view_tap_location_runs_centre_to_flat_on_its_normal(keep, name, cen
     cx, cy = getattr(drawing, center)
     tx, ty = getattr(drawing, keep)[name]
     off = (tx - cx, ty - cy)
-    # On the normal through the tap centre (no offset along the flat, so no
-    # extension line runs along the flat or through a corner) ...
-    assert abs(off[0] * normal[1] - off[1] * normal[0]) < 1e-9
-    # ... outward, the text >= 5 mm outside the flat.
-    flat = spec.HEX_AF / 2.0 * drawing._S
-    assert off[0] * normal[0] + off[1] * normal[1] - flat >= 0.005
+    # Centered along the flat normal (midway between tap center and flat) and
+    # offset parallel to the flat into the left margin, clear of the hex outline.
+    half_flat = spec.HEX_AF / 4.0 * drawing._S
+    assert abs(off[0] * normal[0] + off[1] * normal[1] - half_flat) < 1e-9
+    left_flat_x = cx - spec.HEX_AF / 2.0 * drawing._S
+    assert tx <= left_flat_x - 0.008
+
+
+def test_end_view_z_flat_and_front_locations_print_clear_of_section_and_border() -> None:
+    assert drawing.PRINTED_DIMENSIONS == spec.VISIBLE_DIMENSIONS
+    assert {"ThumbTapFromTopZFlat", "ThumbTapFromDiagonalFlat"} <= drawing.PRINTED_DIMENSIONS
+    assert {"RodTapFromBottomZFlat", "RodTapFromDiagonalFlat"} <= drawing.PRINTED_DIMENSIONS
+    # Front .25 sits centered between left flat and bore axis, cleanly above Front View
+    # and well below Top View's bottom corner.
+    fx, fy = drawing.RIGHT_LOCATION_KEEP["LeverBoreFromZFlat"]
+    top_edge_y = drawing._elev_y(drawing.RIGHT_CENTER, spec.BLOCK_HEIGHT)
+    assert drawing._RIGHT_LEFT_X < fx < drawing.RIGHT_CENTER[0]
+    assert fy >= top_edge_y + 0.005
+    assert fy <= drawing.TOP_CENTER[1] - drawing._HALF_AC - 0.008
+    # Top Z-flat .25 nests cleanly between Top View top corner and HexAf.
+    tx, ty = drawing.TOP_LOCATION_KEEP["ThumbTapFromTopZFlat"]
+    assert drawing._RIGHT_LEFT_X < tx < drawing.TOP_CENTER[0]
+    assert drawing.TOP_CENTER[1] + drawing._HALF_AC + 0.004 < ty < drawing.TOP_KEEP["HexAf"][1] - 0.008
+    # Bottom Z-flat .25 sits above Bottom View's top A arrow (pointing right) and
+    # cleanly below Front View's bottom edge; bottom A arrow stays inside bottom border.
+    bx, by = drawing.BOTTOM_KEEP["RodTapFromBottomZFlat"]
+    bottom_edge_y = drawing._elev_y(drawing.RIGHT_CENTER, 0.0)
+    assert drawing._RIGHT_LEFT_X < bx < drawing.BOTTOM_CENTER[0]
+    assert by >= drawing.BOTTOM_CENTER[1] + drawing._HALF_AC + drawing._SECTION_OVERSHOOT + 0.005
+    assert by <= bottom_edge_y - 0.006
+    assert drawing.BOTTOM_CENTER[1] - drawing._HALF_AC - drawing._SECTION_OVERSHOOT >= 0.017
 
 
 def test_no_gdt_one_section_and_native_tap_callouts() -> None:
@@ -246,12 +273,34 @@ def test_end_views_are_third_angle_projections_of_the_front() -> None:
     assert drawing.BOTTOM_CENTER[1] + end_half < drawing.RIGHT_CENTER[1] - front_half
 
 
-def test_thumb_tap_reference_thread_depth_brackets_only_the_thread() -> None:
-    definitions = {5: "TAP INTO BORE", 7: "<hw-threaddepth> <hw-tapdrldepth>"}
-    wanted = drawing.reference_thread_depth_definitions(definitions)
-    assert wanted[7] == "(<hw-threaddepth>) <hw-tapdrldepth>"
+def test_thumb_tap_callout_rewrites_both_extents_to_bore() -> None:
+    assert geom.THUMB_TAP_SPEC.end == "through_next"
+    # Curved-bore Up-To-Next form observed on live SW 2026:
+    curved = {
+        5: "<hw-threaddesc> <HOLE-DEPTH> <hw-threaddepth>",
+        6: "",
+        7: "<MOD-DIAM> <hw-tapdrldia> <HOLE-DEPTH> <hw-tapdrldepth>",
+        8: "",
+    }
+    wanted_curved = drawing.thumb_tap_callout_definitions(curved)
+    assert wanted_curved[5] == f"<hw-threaddesc> {drawing.THUMB_TAP_EXTENT}"
+    assert wanted_curved[7] == f"<MOD-DIAM> <hw-tapdrldia> {drawing.THUMB_TAP_EXTENT}"
+    assert drawing._thumb_tap_drill_variable(wanted_curved) == "hw-tapdrldia"
     with pytest.raises(RuntimeError):
-        drawing.reference_thread_depth_definitions(wanted)
+        drawing.thumb_tap_callout_definitions(wanted_curved)
+    # Planar Up-To-Next form (<hw-thru>):
+    thru = {
+        5: "",
+        6: "",
+        7: "<MOD-DIAM><hw-thrutapdrldia> <hw-thru>",
+        8: "<hw-threaddesc> <hw-thru>",
+    }
+    wanted_thru = drawing.thumb_tap_callout_definitions(thru)
+    assert wanted_thru[7] == f"<MOD-DIAM><hw-thrutapdrldia> {drawing.THUMB_TAP_EXTENT}"
+    assert wanted_thru[8] == f"<hw-threaddesc> {drawing.THUMB_TAP_EXTENT}"
+    assert drawing._thumb_tap_drill_variable(wanted_thru) == "hw-thrutapdrldia"
+    with pytest.raises(RuntimeError):
+        drawing.thumb_tap_callout_definitions(wanted_thru)
 
 
 def test_part_stamps_make_critical_properties() -> None:
