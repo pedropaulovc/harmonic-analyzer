@@ -33,20 +33,9 @@ if {name for names in DRAWING_DIMENSIONS.values() for name in names} != set(
 ):
     raise AssertionError("every marked MHA-DT-VN-59 dimension needs authored places")
 
-# The fit and its mates (by drawing number, rule 4) sit under the diameter
-# they govern, in two lines of words (rule 7); the seam's 5/32 drill is the
-# arm's and hub's callout, the pin bonded in it (fit audit 2026-11-23,
-# MHA-DT-06_DT-31.seam_pin: the hub joint is bonded under question 21, so the
-# seam's reamed drive fit and its .1562 reamer go), and the .17 seam keeps the cut pin out of the hub
-# bore.  Which end goes out and the flush acceptance are assembly facts:
-# MHA-DT-00 bonds the pin (rule 7 narration, fan-out screen
-# 20261107T081227004Z).
-PIN_DIA_CALLOUT = "\n".join(
-    (
-        "BONDED IN HOLE ACROSS JOINT",
-        "OF MHA-DT-06 AND MHA-DT-31",
-    )
-)
+# The diameter is uncut as-supplied stock: it prints as the bare fraction REF
+# (Ø 5/32") with no narration callout below it (rule 4 / rule 7; general note
+# states DIAMETER AS SUPPLIED, and MHA-DT-00 owns the bonded seam installation).
 # #2380: 98381A487 is a through-hardened alloy steel dowel pin (not hacksaw/HSS
 # cuttable); title block FINISH specifies "ground end, oiled" (rule 7 forbids
 # repeating method/finish in the note), and the note keeps the stock line and

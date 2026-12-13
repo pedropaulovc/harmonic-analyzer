@@ -43,7 +43,6 @@ from dt_vn_crank_hub_pin_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     PIN_DIA,
-    PIN_DIA_CALLOUT,
     STOCK_FRACTION_DENOMINATOR,
     STOCK_FRACTION_DIMENSIONS,
 )
@@ -69,10 +68,10 @@ FRONT_CENTER = (0.095, 0.180)
 RIGHT_CENTER = (0.225, 0.180)
 ISO_CENTER = (0.355, 0.180)
 HALF_DIA = PIN_DIA * VIEW_SCALE[0] / 2000.0
-# The diameter's two-line fit callout hangs under its value, so the value
-# sits high enough for the block to clear the side view's top edge.
+# Side view: bare stock diameter REF above-left (clear of the axis-centerline
+# face pick at RIGHT_CENTER[0]), cut length centered below.
 RIGHT_KEEP = {
-    "PinDia": (RIGHT_CENTER[0] - 0.030, RIGHT_CENTER[1] + HALF_DIA + 0.030),
+    "PinDia": (RIGHT_CENTER[0] - 0.030, RIGHT_CENTER[1] + HALF_DIA + 0.016),
     "PinLen": (RIGHT_CENTER[0], RIGHT_CENTER[1] - HALF_DIA - 0.016),
 }
 
@@ -147,7 +146,6 @@ def build(adapter: Any) -> dict[str, str]:
             expected_mm=value_mm,
             presentation="diameter",
             fraction_denominator=STOCK_FRACTION_DENOMINATOR,
-            callout=PIN_DIA_CALLOUT,
         )
     if not auto_center_marks(adapter, front, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center mark to MHA-DT-VN-59 end view")
