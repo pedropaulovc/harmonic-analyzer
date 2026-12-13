@@ -111,8 +111,8 @@ def test_mirrored_numbers_match_their_rows() -> None:
 
 def test_the_necessity_register_covers_the_grade_and_the_thickness() -> None:
     """Rules 2-4: the 4140 grade holds the washer flat; the three-place
-    thickness keeps the screw's full thread. The OD prints at the title
-    block's .XX with its clearance on the callout, and needs no entry."""
+    thickness keeps the screw's full thread. The OD prints bare Ø.47 at the
+    title block's .XX, and needs no entry."""
     from machinist_necessity import load_necessity
 
     entries = load_necessity(SCRIPTS.parent / "config", STEM)
@@ -148,7 +148,7 @@ def test_printed_places_and_callouts() -> None:
     assert text == {"WasherOD": ".47", "WasherBore": ".196", "WasherThick": ".045"}
     callouts = spec.DIMENSION_CALLOUTS_BY_NAME
     assert callouts["WasherBore"] == "#9 DRILL THRU"
-    assert callouts["WasherOD"] == "STAYS INSIDE THE CAM OF\nMHA-DT-12 CYLINDER GEAR"
+    assert "WasherOD" not in callouts
     assert callouts["WasherThick"] == "SETS TL-VN-52 SCREW\nENGAGEMENT"
     # Every size takes its title-block row: no explicit band, no reference.
     assert model_toleranced_dimensions(part) == {}
