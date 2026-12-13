@@ -300,9 +300,9 @@ VIEW_C_KEEP = {
     # datum face's witness), the slot (text right of the far face), the
     # reference thickness centred over the fork with visible air under the
     # top border.
-    "TineNear": (_FACE_X - 0.030, _TINE_TOP_Y + 0.006),
-    "SlotWidth": (_FAR_X + 0.030, _TINE_TOP_Y + 0.011),
-    "ForkThick": (VIEW_C_CENTER[0], _TINE_TOP_Y + 0.019),
+    "TineNear": (_FACE_X - 0.030, _TINE_TOP_Y + 0.010),
+    "SlotWidth": (_FAR_X + 0.030, _TINE_TOP_Y + 0.014),
+    "ForkThick": (VIEW_C_CENTER[0], _TINE_TOP_Y + 0.021),
     # Down the right-hand side of the fork from the crown top: the slot depth
     # inside, the boss length outside.
     "SlotDepth": (_FAR_X + 0.016, (_TINE_TOP_Y + _ROOT_Y) / 2.0 + 0.002),

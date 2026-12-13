@@ -806,7 +806,7 @@ def test_view_c_texts_stand_outside_their_witness_lines() -> None:
     assert keep["TineNear"][0] < face_x - 0.020
     assert keep["ShankFaceNear"][0] < face_x - 0.015
     assert keep["SlotWidth"][0] > far_x + 0.020
-    assert top < keep["TineNear"][1] < keep["SlotWidth"][1] < keep["ForkThick"][1]
+    assert top + 0.0095 <= keep["TineNear"][1] < keep["SlotWidth"][1] < keep["ForkThick"][1]
     assert keep["SlotDepth"][0] < keep["ForkBossLength"][0]
     # Shank near face sits on the upper shank stub, shank thickness on the
     # lower stub below .71's witness, clear of each other and of the ring.
