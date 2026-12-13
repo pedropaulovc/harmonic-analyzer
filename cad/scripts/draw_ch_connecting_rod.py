@@ -8,11 +8,12 @@ side view's reference sketch, which the part saves hidden, is shown there by
 ``_drawing_hidden_sketches``.
 
 The rod is a tall thin lollipop (~184 mm ring-bottom to fork crown), so the
-sheet runs at 1:1 with a 1:2 isometric; the fork's side profile (tines, slot
-and the shank's near face located from one fork face, and the shank's
-thickness) prints in a 3:1 detail of the side view, and the side view carries
-the ring's near face from that same fork face, the ring's thickness and the
-overall length as a reference.
+sheet runs at 1:1 with a 1:2 isometric and one enlarged broken side view
+(VIEW C, SCALE 2:1, named by a viewing arrow on the front view). Breaking the
+uniform shank brings the fork's left outer datum face directly above the ring
+so the tines, slot, shank (.05 from that face, .13 thick), ring (.035 +/-.002
+from that same face, .170 +/-.002 thick) and overall length all read together
+in one enlarged view.
 
 Run with SolidWorks open::
 
@@ -27,8 +28,11 @@ import sys
 from typing import Any
 
 from solidworks_mcp.adapters.com_variant import double_array
+from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
+    add_note,
     auto_center_marks,
+    curate_dimensions,
     dimension_name,
     place_view,
     view_name,
@@ -46,8 +50,6 @@ from _drawing_common import (
     rebuild_drawing,
     stamp_drawing_summary,
 )
-from _drawing_detail_crop import native_circle_geometry
-from _drawing_detail_projection import settle_detail_projection
 # The ring's near face is owned by a reference sketch the part saves hidden.
 from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_dimensions import (
@@ -62,9 +64,11 @@ from _drawing_edges import face_silhouettes_through
 from _drawing_finish import add_surface_finish
 from _drawing_precision import set_dimension_display_precision
 from _drawing_gdt import add_datum_feature, add_feature_control_frame
+from _drawing_leader_notes import add_leader_note
 from _drawing_leaders import set_near_side_diameter
 from _drawing_notes import add_property_linked_note
-from _drawing_projection import model_point_in_view, model_points_in_view
+from _drawing_projection import model_points_in_view
+from _drawing_view_arrow import square_view_arrow
 from _gear_drawing_entities import visible_circle_edge
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
@@ -155,20 +159,17 @@ SHEET_SCALE = (1.0, 1.0)  # 1:1
 CENTRE_DISTANCE_PLACES = 3
 
 # Front-view model bbox: X symmetric about 0, Y from the ring bottom up to the
-# fork crown.  The left view shares it (Z symmetric about the mid-plane).
+# fork crown.
 _BBOX_CY = (RING_BOTTOM_Y + FORK_TOP_Y) / 2.0
 
-FRONT_CENTER = (0.180, 0.135)
-# Third-angle left view, aligned with the front view: it shows the stepped
-# thickness and carries the fork detail's circle.
-LEFT_CENTER = (0.080, FRONT_CENTER[1])
+# Front view owns the left half of the sheet (no title block under x < 0.216);
+# VIEW C (2:1 broken side view) sits right of it above the title block.
+FRONT_CENTER = (0.125, 0.130)
 ISO_CENTER = (0.398, 0.212)
-# Over the isometric: below it, the detail's boss-length witness runs out.
 ISO_NOTE_XY = (0.352, 0.262)
-# The pin hole's matched-fit note (upper-left): top centre, between the side
-# view's detail letter and the isometric's label, over the reamed hole's
-# callout.
-NOTES_XY = (0.110, 0.262)
+# Numbered fit notes: top-left above the front view.
+NOTES_XY = (0.022, 0.262)
+CENTRE_DISTANCE_TEXT_XY = (0.072, FRONT_CENTER[1])
 
 # The mates the tight bands name (drawing-guidelines.md rule 7).
 CAM_NUMBER = str(_config.parts("dt-cylinder-gear")["number"])
@@ -182,37 +183,23 @@ def _sheet_xy(mx: float, my: float) -> tuple[float, float]:
     )
 
 
-def _left_xy(offset: float, my: float) -> tuple[float, float]:
-    """Sheet (x, y) ``offset`` mm right of the left view's mid-plane at model
-    height ``my`` (1:1)."""
-    return (
-        LEFT_CENTER[0] + offset / 1000.0,
-        LEFT_CENTER[1] + (my - _BBOX_CY) / 1000.0,
-    )
-
-
 FRONT_KEEP = {
     # Both ring diameters stand outside the ring, down-left, their leaders
     # meeting the rims (inside the ring the texts sat on the ring's ink). The
-    # outer's text stands clear right of the centre distance's line (r1).
-    "RingOuterDia": (0.145, 0.100),
-    # Right of the overall (7.23)'s dimension line (x OVERALL_TEXT_XY): the
-    # chamfer's longer first row put the block's left end on its lower arrow
-    # and the left view's ring-bottom extension line at x 0.130 (machinist
-    # review, farm run 20261129T171200512Z).
-    "StrapBoreDia": (0.137, 0.040),
+    # outer's text stands clear right of the centre distance's line.
+    "RingOuterDia": (0.090, 0.095),
+    # Clear left of the ring's left edge (x 0.1046) and below the centre
+    # distance's lower witness (y 0.0586), well inside the left/bottom borders.
+    "StrapBoreDia": (0.068, 0.038),
     # Right of the shank, so the flanks never strike the value.
-    "ShankWidthDim": (0.198, 0.150),
+    "ShankWidthDim": (0.143, 0.145),
     "ForkWidthDim": _sheet_xy(0.0, FORK_TOP_Y + 8.0),
     # The reamed pin hole's value stands right of the fork, below the position
     # FCF's level leader, so the two leaders cannot cross.
-    "PinHoleDia": (0.218, 0.196),
+    "PinHoleDia": (0.163, 0.191),
     # The shank's four corners, 4X R.065 (owner ruling 2026-11-23, tool audit
-    # Q9): up-right of the ring, right of the shank, its leader down-left to
-    # the right-hand flank's corner on the ring (the ShankCorners fillet's
-    # first edge, build_ch_connecting_rod); its two reason lines stand above
-    # the bore's finish symbol, clear of the ring's ink.
-    "ShankCornerR": (0.214, 0.106),
+    # Q9): up-right of the ring, right of the shank, above the bore's finish.
+    "ShankCornerR": (0.159, 0.101),
 }
 # One arrow on the rim nearest each text (set_near_side_diameter).
 NEAR_SIDE_DIAMETERS = ("RingOuterDia", "StrapBoreDia")
@@ -245,32 +232,106 @@ FRONT_CALLOUTS = {
     "ShankCornerR": SHANK_CORNER_CALLOUT,
 }
 
-# The side view at 1:1, below the ring (#3114: the ring is the sliding fit in
-# the cam slot, so its two bands print at the ring). Nearest the ring, the
-# ring's near face from the fork's datum face: one witness drops from the
-# fork's root corner down the whole shank, the other from the ring's bottom
-# corner. Under it the ring's thickness (#982 review r1), its witnesses
-# dropping from the ring's two bottom corners. Both values stand out to the
-# left, the thickness's further out and lower, so neither text block (value
-# and flag) stands over the other and the thickness's dimension line passes
-# under the offset's flag.
-_RING_BOTTOM_SHEET_Y = _left_xy(0.0, RING_BOTTOM_Y)[1]
-LEFT_KEEP = {
-    "RingFaceNear": (0.060, _RING_BOTTOM_SHEET_Y - 0.007),
-    "RingThick": (0.032, _RING_BOTTOM_SHEET_Y - 0.017),
+# VIEW C: the left side view (*Left) enlarged 2:1 and broken horizontally
+# across the uniform straight shank. Removing the middle 116 mm of plain shank
+# brings the fork's left outer datum face directly above the ring at 2:1 scale
+# so the fork tines (.067 +/-.002), slot (.106 +/-.002), shank (.05 from that
+# datum face, .13 thick), ring (.035 +/-.002 from that same datum face,
+# .170 +/-.002 thick) and overall length (7.23) all read together in one view
+# with no 166 mm 1:1 witness line.
+VIEW_C_LETTER = "C"
+VIEW_C_SCALE = (2, 1)
+VIEW_C_LABEL_TEXT = f"VIEW {VIEW_C_LETTER}\nSCALE {VIEW_C_SCALE[0]} : {VIEW_C_SCALE[1]}"
+VIEW_C_CENTER = (0.302, 0.166)
+VIEW_C_LABEL_XY = (0.382, 0.115)
+# Horizontal break across the uniform straight shank (ring top +20.447 mm to
+# fork base +145.285 mm): keeps 5.05 mm of shank above the ring (10.1 mm at
+# 2:1, centring .13 clear of both the break line and the ring shoulder) and
+# 5.79 mm below the fork root (11.6 mm at 2:1, keeping .05 clear above the
+# upper break line).
+VIEW_C_BREAK_BOT_MM = 25.5
+VIEW_C_BREAK_TOP_MM = 139.5
+VIEW_C_BREAK_GAP = 0.004
+VIEW_C_BREAK_ORIENTATION = 1  # swBreakLineOrientation_e.swBreakLineHorizontal
+VIEW_C_BREAK_STYLE = 4  # swBreakLineStyle_e.swBreakLine_SmallZigZag
+_VIEW_C_MM = VIEW_C_SCALE[0] / VIEW_C_SCALE[1] / 1000.0
+_VIEW_C_TOP_H = (FORK_TOP_Y - VIEW_C_BREAK_TOP_MM) * _VIEW_C_MM
+_VIEW_C_BOT_H = (VIEW_C_BREAK_BOT_MM - RING_BOTTOM_Y) * _VIEW_C_MM
+VIEW_C_BROKEN_HEIGHT = _VIEW_C_TOP_H + VIEW_C_BREAK_GAP + _VIEW_C_BOT_H
+VIEW_C_PLACEMENT_TOL_M = 0.001
+VIEW_C_HEIGHT_TOL_M = 0.006
+
+# VIEW C viewing arrow on the front view (rule 9): horizontal arrow pointing
+# +X (right) onto the rod's left side, matching *Left projection (model -Z
+# fork datum face on the left, +Z on the right), clear left of 6.235 BASIC.
+VIEW_LETTER_HEIGHT = 0.005
+VIEW_ARROW_LENGTH = 0.013
+_VIEW_C_TIP = (0.056, _sheet_xy(0.0, 125.0)[1])
+VIEW_C_ARROW = (
+    (_VIEW_C_TIP[0] - VIEW_ARROW_LENGTH, _VIEW_C_TIP[1] + VIEW_LETTER_HEIGHT / 2.0),
+    _VIEW_C_TIP,
+)
+
+
+def _view_c_xy(z_mm: float, y_mm: float) -> tuple[float, float]:
+    """Sheet (x, y) of side-view point (model z, model y) in broken VIEW C:
+    the *Left view runs model +Z to the right, so the fork's datum face
+    (model -Z, the build's sketch +x) stands on the LEFT."""
+    ring_bot_y = VIEW_C_CENTER[1] - VIEW_C_BROKEN_HEIGHT / 2.0
+    fork_top_y = VIEW_C_CENTER[1] + VIEW_C_BROKEN_HEIGHT / 2.0
+    if y_mm >= VIEW_C_BREAK_TOP_MM:
+        sheet_y = fork_top_y - (FORK_TOP_Y - y_mm) * _VIEW_C_MM
+    elif y_mm <= VIEW_C_BREAK_BOT_MM:
+        sheet_y = ring_bot_y + (y_mm - RING_BOTTOM_Y) * _VIEW_C_MM
+    else:
+        sheet_y = ring_bot_y + _VIEW_C_BOT_H + VIEW_C_BREAK_GAP / 2.0
+    return (VIEW_C_CENTER[0] + z_mm * _VIEW_C_MM, sheet_y)
+
+
+_FACE_X = _view_c_xy(-FORK_THICKNESS / 2.0, FORK_TOP_Y)[0]
+_FAR_X = _view_c_xy(FORK_THICKNESS / 2.0, FORK_TOP_Y)[0]
+_TINE_TOP_Y = _view_c_xy(0.0, FORK_TOP_Y)[1]
+_ROOT_Y = _view_c_xy(0.0, FORK_BASE_Y)[1]
+_RING_TOP_Y = _view_c_xy(0.0, RING_OUTER_RADIUS)[1]
+_RING_BOT_Y = _view_c_xy(0.0, RING_BOTTOM_Y)[1]
+_BREAK_BOT_Y = _view_c_xy(0.0, VIEW_C_BREAK_BOT_MM)[1]
+VIEW_C_KEEP = {
+    # Over the tines, nearest first: the near tine (text wholly left of the
+    # datum face's witness), the slot (text right of the far face), the
+    # reference thickness centred over the fork with visible air under the
+    # top border.
+    "TineNear": (_FACE_X - 0.030, _TINE_TOP_Y + 0.010),
+    "SlotWidth": (_FAR_X + 0.030, _TINE_TOP_Y + 0.014),
+    "ForkThick": (VIEW_C_CENTER[0], _TINE_TOP_Y + 0.021),
+    # Down the right-hand side of the fork from the crown top: the slot depth
+    # inside, the boss length outside.
+    "SlotDepth": (_FAR_X + 0.016, (_TINE_TOP_Y + _ROOT_Y) / 2.0 + 0.002),
+    "ForkBossLength": (_FAR_X + 0.032, (_TINE_TOP_Y + _ROOT_Y) / 2.0 - 0.001),
+    # At the broken shank stubs (#3114): shank near face (.05) from the fork's
+    # left outer datum face on the upper stub clear above the break line, shank
+    # thickness (.13) centred on the lower stub clear of the break line and the
+    # ring shoulder. Both take the title block's .XX.
+    "ShankFaceNear": (_FACE_X - 0.020, _ROOT_Y - 0.005),
+    "ShankThick": (_FAR_X + 0.016, (_BREAK_BOT_Y + _RING_TOP_Y) / 2.0),
+    # Below the ring (#3114): nearest the ring, the ring's near face (.035
+    # +/-.002) from that same fork datum face; under it, the ring's thickness
+    # (.170 +/-.002), both clear above the title block (y 0.065).
+    "RingFaceNear": (_FACE_X - 0.024, _RING_BOT_Y - 0.006),
+    "RingThick": (_FACE_X - 0.052, _RING_BOT_Y - 0.016),
 }
-# Each band's one short line flags the note that names the cam slot the ring
-# slides in (fan-out round 2: both bands serve that fit; long lines ran into
-# the sheet border, r2).
-LEFT_CALLOUTS = {
+# Each tight band links the note naming the mate it serves (rule 4; fan-out
+# rounds 1-2). The shank's two dimensions take the title block's .XX and fit
+# nothing, so they carry no flag.
+VIEW_C_CALLOUTS = {
+    "TineNear": f"2X TINE WALL\nSEE NOTE {SLOT_FIT_NOTE_NUMBER}",
+    "SlotWidth": f"SEE NOTE {SLOT_FIT_NOTE_NUMBER}",
     "RingFaceNear": f"SEE NOTE {CAM_SLOT_NOTE_NUMBER}",
     "RingThick": f"SEE NOTE {CAM_SLOT_NOTE_NUMBER}",
 }
-# The overall length, ring bottom to crown top, as a reference: the side
-# view's ring-bottom silhouette and the far tine's crown-top silhouette,
-# named by their faces and projected model points (a coordinate hit-test on
-# the 2 mm ring bottom missed on the farm, r2), right of the side view, clear
-# of the detail circle's letter on its left. Model points in mm.
+
+# The overall length, ring bottom to crown top, as a reference on VIEW C: the
+# side view's ring-bottom silhouette and the far tine's crown-top silhouette
+# (SolidWorks preserves the true unbroken 7.23 in length across the break).
 OVERALL_LENGTH = FORK_TOP_Y - RING_BOTTOM_Y
 OVERALL_BOTTOM_MM = (0.0, RING_BOTTOM_Y, 0.0)
 OVERALL_TOP_MM = (0.0, FORK_TOP_Y, (FORK_THICKNESS + FORK_SLOT_WIDTH) / 4.0)
@@ -279,84 +340,7 @@ OVERALL_FACES = {
     # The slot splits the crown's full round into one face per tine.
     "crown top": CylinderFace(FORK_WIDTH, contains_z_mm=OVERALL_TOP_MM[2]),
 }
-OVERALL_TEXT_XY = (0.100, 0.175)
-
-# DETAIL C: the fork's side profile at 3:1. At 1:1 the tines, slot and shank
-# faces are 1.3-2.7 mm features and their dimensions crowded the side view
-# (baseline review). The fence centres on the rod axis midway between the
-# crown top and the shank-face reference's lower end and takes in both.
-DETAIL_SCALE = (3, 1)
-# 12.5: the fence the passing layouts printed (an inferred draw had snapped
-# the authored 11.0 out to ~12.4), clear of the slot depth's text inside it.
-DETAIL_RADIUS_MM = 12.5
-DETAIL_FENCE_Y_MM = (FORK_TOP_Y + FORK_BASE_Y - 2.0) / 2.0
-# Right of the front view's pin-hole callout and FCF, below the isometric,
-# above the title block.
-DETAIL_CENTER = (0.325, 0.135)
-# How far the fence centre may print from DETAIL_CENTER once placed (the
-# 0.5 mm the section and detail settle reads allow, draw_dt_cone_swing_platform).
-DETAIL_PLACEMENT_TOL_M = 0.0005
-_DETAIL_MM = DETAIL_SCALE[0] / DETAIL_SCALE[1] / 1000.0
-_DETAIL_FENCE_R = DETAIL_RADIUS_MM * _DETAIL_MM
-if DETAIL_RADIUS_MM <= math.hypot(FORK_THICKNESS / 2.0, FORK_TOP_Y - DETAIL_FENCE_Y_MM):
-    raise AssertionError("DETAIL C's fence must take in the whole crown top")
-# The label stands right of the fence, between the boss length's witnesses.
-DETAIL_LABEL_XY = (0.395, 0.140)
-# The fence's letter on the side view, up-left of its circle.
-DETAIL_LETTER_XY = (
-    LEFT_CENTER[0] - DETAIL_RADIUS_MM / 1000.0 - 0.006,
-    LEFT_CENTER[1] + (DETAIL_FENCE_Y_MM - _BBOX_CY + DETAIL_RADIUS_MM) / 1000.0,
-)
-
-
-def _detail_xy(z_mm: float, y_mm: float) -> tuple[float, float]:
-    """Sheet (x, y) of side-view point (model z, model y) in DETAIL C: the
-    *Left view runs model +Z to the right, so the datum fork face (model -Z,
-    the build's sketch +x) stands on the LEFT."""
-    return (
-        DETAIL_CENTER[0] + z_mm * _DETAIL_MM,
-        DETAIL_CENTER[1] + (y_mm - DETAIL_FENCE_Y_MM) * _DETAIL_MM,
-    )
-
-
-_FACE_X = _detail_xy(-FORK_THICKNESS / 2.0, FORK_TOP_Y)[0]
-_FAR_X = _detail_xy(FORK_THICKNESS / 2.0, FORK_TOP_Y)[0]
-_TINE_TOP_Y = _detail_xy(0.0, FORK_TOP_Y)[1]
-_ROOT_Y = _detail_xy(0.0, FORK_BASE_Y)[1]
-# The shank-face reference's lower end (build_ch_connecting_rod).
-_REF_END_Y = _detail_xy(0.0, FORK_BASE_Y - 2.0)[1]
-DETAIL_KEEP = {
-    # Over the tines, nearest first: the near tine (text wholly left of the
-    # datum face's witness), the slot (text right of the far face), the
-    # reference thickness centred over the fork.
-    "TineNear": (_FACE_X - 0.030, _TINE_TOP_Y + 0.012),
-    "SlotWidth": (_FAR_X + 0.030, _TINE_TOP_Y + 0.016),
-    "ForkThick": (DETAIL_CENTER[0], _TINE_TOP_Y + 0.028),
-    # Down the right-hand side from the crown top: the slot depth inside, the
-    # boss length outside.
-    "SlotDepth": (_FAR_X + 0.016, (_TINE_TOP_Y + _ROOT_Y) / 2.0 + 0.004),
-    "ForkBossLength": (_FAR_X + 0.034, (_TINE_TOP_Y + _ROOT_Y) / 2.0),
-    # Under the fork (#3114). Nearer it, from the datum face: the shank's
-    # near face, text left of the datum face. Below that, the shank's
-    # thickness across its two faces, text right of the far face. Two rows,
-    # so the offset's outside arrow never lies on the thickness's line.
-    "ShankFaceNear": (_FACE_X - 0.024, _REF_END_Y - 0.010),
-    "ShankThick": (_FAR_X + 0.013, _REF_END_Y - 0.018),
-}
-# Each tight band links the note naming the mate it serves (rule 4; fan-out
-# rounds 1-2: the arm named at both the slot and the tine wall printed twice,
-# named at one the other band had none). The tine wall's printed lower limit
-# is the tines' known shortfall against the .080 wall target, named TINE
-# WALL (rule 20; MHA-CH-03 RV-02). The slot and the walls that locate it link
-# note 2 (running fit on the arm). The near tine's band also locates the slot
-# from the datum face and, with the far tine's, holds the gap to the next
-# channel's rod (#982 review r2). The shank's two dimensions take the title
-# block's .XX and fit nothing, so they carry no flag; the ring's two bands
-# link note 3 in the side view (LEFT_CALLOUTS).
-DETAIL_CALLOUTS = {
-    "TineNear": f"2X TINE WALL\nSEE NOTE {SLOT_FIT_NOTE_NUMBER}",
-    "SlotWidth": f"SEE NOTE {SLOT_FIT_NOTE_NUMBER}",
-}
+OVERALL_TEXT_XY = (0.358, 0.160)
 
 
 def _kept_precision(keep: dict[str, tuple[float, float]]) -> dict[str, int]:
@@ -403,16 +387,17 @@ DATUM_B_SYMBOL = (DATUM_B_EDGE[0] - 0.016, FRONT_KEEP["ShankWidthDim"][1] + 0.00
 # (ENFORCE review). Below the ream callout's lowest line the leader, which
 # runs up-left from that line to the hole, cannot reach it; above datum B's
 # tag. On the shank its arrow lands on the flank itself, datum B's edge.
-PIN_OFFSET_TEXT_XY = (0.150, _sheet_xy(0.0, 111.0)[1])
+PIN_OFFSET_TEXT_XY = (0.095, _sheet_xy(0.0, 111.0)[1])
 # The .16 BASIC from datum A (the bore axis) to datum B (the shank's left
 # flank) completes the frame (ENFORCE review: nothing placed B sideways from
 # A): its witness rises from the bore centre up the shank, its text out to
 # the left on the shank above the ring, clear over the ring OD's text.
-DATUM_B_FROM_A_TEXT_XY = (0.150, _sheet_xy(0.0, 55.0)[1])
+DATUM_B_FROM_A_TEXT_XY = (0.095, _sheet_xy(0.0, 55.0)[1])
+PIN_FCF_XY = (0.167, _sheet_xy(0.0, CENTER_DISTANCE)[1])
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md): what this sheet prints, in the part frame (_sheet_xy
-# and _detail_xy: the strap bore's axis on Z at the origin, the rod up +Y to
+# and _view_c_xy: the strap bore's axis on Z at the origin, the rod up +Y to
 # the pin at CENTER_DISTANCE, X across, Z through the thickness with the
 # fork's datum face at -Z). Every Z face and the slot locate from that datum
 # face; a band is the dimension's own native band, else the title block's row
@@ -423,7 +408,7 @@ _SPEC = "ch_connecting_rod_spec"
 _NOTES = "ch_connecting_rod_notes"
 _SEAT = "ch_connecting_rod_ring_seat_spec"
 _ROOT = "dt_cylinder_gear_cam_root_spec"
-_FRAME = ((_SELF, "_sheet_xy"), (_SELF, "_detail_xy"))
+_FRAME = ((_SELF, "_sheet_xy"), (_SELF, "_view_c_xy"))
 _Z = (0.0, 0.0, 1.0)
 _DATUM_Z = -FORK_THICKNESS / 2.0
 _SLOT_HALF = FORK_SLOT_WIDTH / 2.0
@@ -466,15 +451,15 @@ requirement(
 _Z_FACES = (
     # (feature, z, field, printed dimension, nominal, source, from, keep)
     ("fork_far_face", -_DATUM_Z, "thickness", "ForkThick", FORK_THICKNESS,
-     "FORK_THICKNESS", "datum_face", "DETAIL_KEEP"),
+     "FORK_THICKNESS", "datum_face", "VIEW_C_KEEP"),
     ("ring_near_face", _RING_NEAR_Z, "offset", "RingFaceNear", RING_FACE_NEAR,
-     "RING_FACE_NEAR", "datum_face", "LEFT_KEEP"),
+     "RING_FACE_NEAR", "datum_face", "VIEW_C_KEEP"),
     ("ring_far_face", _RING_NEAR_Z + RING_THICKNESS, "thickness", "RingThick",
-     RING_THICKNESS, "RING_THICKNESS", "ring_near_face", "LEFT_KEEP"),
+     RING_THICKNESS, "RING_THICKNESS", "ring_near_face", "VIEW_C_KEEP"),
     ("shank_near_face", _SHANK_NEAR_Z, "offset", "ShankFaceNear", SHANK_FACE_NEAR,
-     "SHANK_FACE_NEAR", "datum_face", "DETAIL_KEEP"),
+     "SHANK_FACE_NEAR", "datum_face", "VIEW_C_KEEP"),
     ("shank_far_face", _SHANK_NEAR_Z + SHANK_THICKNESS, "thickness", "ShankThick",
-     SHANK_THICKNESS, "SHANK_THICKNESS", "shank_near_face", "DETAIL_KEEP"),
+     SHANK_THICKNESS, "SHANK_THICKNESS", "shank_near_face", "VIEW_C_KEEP"),
 )
 _Z_BANDS = {
     "ForkThick": FORK_THICKNESS_BAND,
@@ -493,10 +478,10 @@ for _name, _z, _field, _dim, _nominal, _source, _from, _keep in _Z_FACES:
         f"{_field}_nominal": (_nominal, ((_SPEC, _source),)),
         f"{_field}_from": (_from, ((_SELF, _keep),)),
     }
-    if _dim in LEFT_CALLOUTS:
-        _fields["callout"] = (LEFT_CALLOUTS[_dim], ((_SELF, "LEFT_CALLOUTS"),))
+    if _dim in VIEW_C_CALLOUTS and _dim in ("RingFaceNear", "RingThick"):
+        _fields["callout"] = (VIEW_C_CALLOUTS[_dim], ((_SELF, "VIEW_C_CALLOUTS"),))
     if _dim == "ForkThick":
-        _fields["dimension_type"] = ("reference", ((_SELF, "DETAIL_KEEP"),))
+        _fields["dimension_type"] = ("reference", ((_SELF, "VIEW_C_KEEP"),))
     requirement(
         _name,
         kind="face",
@@ -599,7 +584,7 @@ requirement(
         "crown_at": ([0.0, CENTER_DISTANCE, 0.0], ((_SPEC, "CENTER_DISTANCE"),)),
         "boss_length": (
             limits(FORK_TOP_Y - FORK_BASE_Y, _P["ForkBossLength"], unit=UNIT),
-            ((_SPEC, "FORK_BASE_BELOW_PIN"), (_SPEC, "UNIT"), (_SELF, "DETAIL_KEEP")),
+            ((_SPEC, "FORK_BASE_BELOW_PIN"), (_SPEC, "UNIT"), (_SELF, "VIEW_C_KEEP")),
         ),
         "boss_length_nominal": (
             FORK_TOP_Y - FORK_BASE_Y,
@@ -621,7 +606,7 @@ requirement(
 # crown top; its floor corners at the title block's INSIDE CORNERS R.040 MAX
 # (DETAIL_KEEP, DETAIL_CALLOUTS, note 2).
 _TINE = limits(TINE_THICKNESS, _P["TineNear"], TINE_BAND)
-_DETAIL = ((_SELF, "DETAIL_KEEP"), (_SELF, "DETAIL_CALLOUTS"))
+_VIEW_C_SRC = ((_SELF, "VIEW_C_KEEP"), (_SELF, "VIEW_C_CALLOUTS"))
 requirement(
     "fork_slot",
     kind="slot",
@@ -633,30 +618,30 @@ requirement(
     requirements=("width", "near_tine", "far_tine", "depth", "corner_radius_max"),
     fields={
         "open_to": ("crown", _FRAME),
-        "thru": (True, _DETAIL),
+        "thru": (True, _VIEW_C_SRC),
         "width": (
             limits(FORK_SLOT_WIDTH, _P["SlotWidth"], FORK_SLOT_BAND),
-            ((_SPEC, "FORK_SLOT_WIDTH"), (_SPEC, "FORK_SLOT_BAND"), *_DETAIL),
+            ((_SPEC, "FORK_SLOT_WIDTH"), (_SPEC, "FORK_SLOT_BAND"), *_VIEW_C_SRC),
         ),
         "width_nominal": (FORK_SLOT_WIDTH, ((_SPEC, "FORK_SLOT_WIDTH"),)),
-        "near_tine": (_TINE, ((_SPEC, "TINE_THICKNESS"), (_SPEC, "TINE_BAND"), *_DETAIL)),
+        "near_tine": (_TINE, ((_SPEC, "TINE_THICKNESS"), (_SPEC, "TINE_BAND"), *_VIEW_C_SRC)),
         "near_tine_nominal": (TINE_THICKNESS, ((_SPEC, "TINE_THICKNESS"),)),
-        "near_tine_from": ("datum_face", _DETAIL),
-        "far_tine": (_TINE, ((_SPEC, "TINE_THICKNESS"), (_SPEC, "TINE_BAND"), *_DETAIL)),
+        "near_tine_from": ("datum_face", _VIEW_C_SRC),
+        "far_tine": (_TINE, ((_SPEC, "TINE_THICKNESS"), (_SPEC, "TINE_BAND"), *_VIEW_C_SRC)),
         "far_tine_nominal": (TINE_THICKNESS, ((_SPEC, "TINE_THICKNESS"),)),
-        "far_tine_from": ("fork_far_face", _DETAIL),
+        "far_tine_from": ("fork_far_face", _VIEW_C_SRC),
         "depth": (
             limits(FORK_TOP_Y - FORK_CROTCH_Y, _P["SlotDepth"], unit=UNIT),
-            ((_SPEC, "FORK_CROTCH_BELOW_PIN"), (_SPEC, "UNIT"), *_DETAIL),
+            ((_SPEC, "FORK_CROTCH_BELOW_PIN"), (_SPEC, "UNIT"), *_VIEW_C_SRC),
         ),
         "depth_nominal": (FORK_TOP_Y - FORK_CROTCH_Y, ((_SPEC, "FORK_CROTCH_BELOW_PIN"),)),
-        "depth_from": ("fork", _DETAIL),
+        "depth_from": ("fork", _VIEW_C_SRC),
         "corner_radius_max": (
             inside_corner_radius_mm(unit=UNIT),
             (("_printed_tolerance", "inside_corner_radius_mm"), (_SPEC, "UNIT")),
         ),
-        "tine_callout": (DETAIL_CALLOUTS["TineNear"], _DETAIL),
-        "width_callout": (DETAIL_CALLOUTS["SlotWidth"], _DETAIL),
+        "tine_callout": (VIEW_C_CALLOUTS["TineNear"], _VIEW_C_SRC),
+        "width_callout": (VIEW_C_CALLOUTS["SlotWidth"], _VIEW_C_SRC),
     },
     precision={
         "width": _P["SlotWidth"],
@@ -740,115 +725,162 @@ requirement(
 )
 
 
-def _fork_detail(adapter: Any, left: Any) -> Any:
-    """DETAIL C: a native 3:1 detail of the side view's fork."""
+def _add_view_c_arrow(adapter: Any, front: Any) -> None:
+    """VIEW C's level letter arrow on the front view, running east (+X) toward
+    the rod's left side to match the *Left projection (rule 9)."""
+    text_xy, tip_xy = VIEW_C_ARROW
+    label = f"view {VIEW_C_LETTER} viewing arrow"
+    note = add_leader_note(
+        adapter,
+        VIEW_C_LETTER,
+        text_xy=text_xy,
+        attach_xy=tip_xy,
+        view=front,
+        label=label,
+    )
+    points = square_view_arrow(
+        adapter,
+        note,
+        text_xy=text_xy,
+        tip_xy=tip_xy,
+        axis=1,
+        label=label,
+        letter_height=VIEW_LETTER_HEIGHT,
+    )
+    if points[0] >= tip_xy[0]:
+        raise RuntimeError(f"{label} does not run east onto the view: leader {points}")
+
+
+def _break_and_place_view_c(
+    adapter: Any,
+    view_c: Any,
+    view_c_annotations: list[Any],
+    overall: Any,
+) -> list[Any]:
+    """Break VIEW C horizontally across the uniform shank, centre the broken
+    outline on VIEW_C_CENTER, and place every side dimension in broken-view
+    sheet coordinates."""
     draw = adapter.currentModel
     drawing = _early_bound(draw, "IDrawingDoc")
-    parent = _early_bound(left, "IView")
-    if not drawing.ActivateView(view_name(adapter, left)):
-        raise RuntimeError("failed to activate the fork detail's parent")
-    draw.ClearSelection2(True)
-    center = model_point_in_view(
+    view = _early_bound(view_c, "IView")
+    name = view_name(adapter, view_c)
+    bot_xy, top_xy = model_points_in_view(
         adapter,
-        left,
-        (0.0, DETAIL_FENCE_Y_MM / 1000.0, 0.0),
-        label="fork detail centre",
+        view_c,
+        (
+            (0.0, VIEW_C_BREAK_BOT_MM / 1000.0, 0.0),
+            (0.0, VIEW_C_BREAK_TOP_MM / 1000.0, 0.0),
+        ),
+        label="VIEW C break lines",
+        names=("break bottom", "break top"),
     )
-    radius = DETAIL_RADIUS_MM * SHEET_SCALE[0] / 1000.0
-    sketch = _early_bound(parent.GetSketch(), "ISketch")
-    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
-    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
-    points = []
-    for x, y in (center, (center[0] + radius, center[1])):
-        point = _early_bound(utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint")
-        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
-        points.append(tuple(float(value) for value in projected.ArrayData))
-    # ENFORCE farm runs: an inferred circle snapped in screen space (a 12.4
-    # and then a 9.7 mm fence, each off the rod axis), so the detail's fork
-    # wandered under its fixed texts and their lines struck them. The fence
-    # goes straight to the database and is read back before the detail
-    # selects it (draw_dt_pinion_lever._hub_detail's recipe).
-    manager = _early_bound(draw.SketchManager, "ISketchManager")
-    previous_add_to_db = bool(manager.AddToDB)
-    manager.AddToDB = True
-    try:
-        fence = manager.CreateCircle(*points[0], *points[1])
-    finally:
-        manager.AddToDB = previous_add_to_db
-    if fence is None:
-        raise RuntimeError("failed to create the fork detail fence")
-    placed_centre, placed_radius = native_circle_geometry(fence, label="fork detail fence")
-    if math.dist(placed_centre[:2], points[0][:2]) > 1e-9 or not math.isclose(
-        placed_radius, math.dist(points[0][:2], points[1][:2]), abs_tol=1e-9
-    ):
-        raise RuntimeError("the fork detail fence moved from where it was placed")
+    origin = tuple(float(value) for value in view.Position)
+    if len(origin) != 2:
+        raise RuntimeError(f"VIEW C has invalid position before break: {origin}")
+    pos1 = bot_xy[1] - origin[1]
+    pos2 = top_xy[1] - origin[1]
+    if not drawing.ActivateView(name):
+        raise RuntimeError(f"failed to activate {name!r} for break")
     draw.ClearSelection2(True)
-    if not _early_bound(fence, "ISketchSegment").Select4(False, None):
-        raise RuntimeError("failed to select the fork detail fence")
-    detail = drawing.CreateDetailViewAt4(
-        *DETAIL_CENTER,
-        0.0,
-        0,  # swDetViewSTANDARD
-        *DETAIL_SCALE,
-        "C",
-        1,  # swDetCircleCIRCLE
+    if not draw.Extension.SelectByID2(
+        name, "DRAWINGVIEW", 0.0, 0.0, 0.0, False, 0, null_callout(), 0
+    ):
+        raise RuntimeError(f"failed to select {name!r} for break")
+    break_line = view.InsertBreak3(
+        VIEW_C_BREAK_ORIENTATION,
+        pos1,
+        pos2,
+        VIEW_C_BREAK_STYLE,
+        1,
         True,
-        False,
-        False,
-        5,
     )
-    if detail is None:
-        raise RuntimeError("failed to create the fork detail")
-    detail = _early_bound(detail, "IView")
-    detail.ScaleRatio = double_array([float(value) for value in DETAIL_SCALE])
+    if break_line is None:
+        raise RuntimeError("InsertBreak3 returned None on VIEW C")
+    break_line = _early_bound(break_line, "IBreakLine")
+    view.BreakLineGap = VIEW_C_BREAK_GAP
+    if not bool(view.IsBroken()):
+        draw.ClearSelection2(True)
+        if not draw.Extension.SelectByID2(
+            name, "DRAWINGVIEW", 0.0, 0.0, 0.0, False, 0, null_callout(), 0
+        ):
+            raise RuntimeError(f"failed to select {name!r} for BreakView")
+        drawing.BreakView()
     draw.ClearSelection2(True)
     draw.EditRebuild3()
-    # A fresh detail's display geometry can lag its creation
-    # (_drawing_detail_projection): refresh it before its outline places it.
-    detail.UpdateViewDisplayGeometry()
-    outline = tuple(float(value) for value in detail.GetOutline())
-    position = tuple(float(value) for value in detail.Position)
+    view.UpdateViewDisplayGeometry()
+    if not bool(view.IsBroken()):
+        raise RuntimeError("VIEW C is not broken after BreakView")
+    outline = tuple(float(value) for value in view.GetOutline())
+    position = tuple(float(value) for value in view.Position)
     if len(outline) != 4 or len(position) != 2:
-        raise RuntimeError("the fork detail has invalid bounds")
+        raise RuntimeError("broken VIEW C has invalid bounds")
+    # IView.GetOutline() pads all four sides of a view box equally (~5.6 mm).
+    # Subtract the X padding (measured from the known 2:1 fork width) to check
+    # the true broken geometry height.
+    outline_pad = (outline[2] - outline[0]) - FORK_THICKNESS * _VIEW_C_MM
+    broken_height = (outline[3] - outline[1]) - outline_pad
+    _telemetry.info(
+        f"VIEW C break: pos=({pos1:.5f}, {pos2:.5f}), "
+        f"readback=({float(break_line.GetPosition(0)):.5f}, "
+        f"{float(break_line.GetPosition(1)):.5f}), "
+        f"outline={outline}, pad={outline_pad:.5f} m, "
+        f"broken_height={broken_height:.5f} m "
+        f"(expected {VIEW_C_BROKEN_HEIGHT:.5f} m)"
+    )
+    if abs(broken_height - VIEW_C_BROKEN_HEIGHT) > VIEW_C_HEIGHT_TOL_M:
+        raise RuntimeError(
+            f"broken VIEW C height {broken_height:.5f} m differs from expected "
+            f"{VIEW_C_BROKEN_HEIGHT:.5f} m"
+        )
     target = [
-        position[axis] + DETAIL_CENTER[axis] - (outline[axis] + outline[axis + 2]) / 2.0
+        position[axis] + VIEW_C_CENTER[axis] - (outline[axis] + outline[axis + 2]) / 2.0
         for axis in range(2)
     ]
-    if not detail.SetViewPosition(double_array(target), False):
-        raise RuntimeError("failed to position the fork detail")
+    if not view.SetViewPosition(double_array(target), False):
+        raise RuntimeError("failed to centre broken VIEW C")
     draw.EditRebuild3()
-    # DETAIL_KEEP assumes the fence centre (on the rod axis) prints at
-    # DETAIL_CENTER: read it back through the settled detail.
-    settle_detail_projection(
-        adapter,
-        detail,
-        (0.0, DETAIL_FENCE_Y_MM / 1000.0, 0.0),
-        ink_xy=DETAIL_CENTER,
-        tolerance_xy=(DETAIL_PLACEMENT_TOL_M, DETAIL_PLACEMENT_TOL_M),
-        label="fork detail fence centre",
+    view.UpdateViewDisplayGeometry()
+    settled = tuple(float(value) for value in view.GetOutline())
+    centre = ((settled[0] + settled[2]) / 2.0, (settled[1] + settled[3]) / 2.0)
+    if math.dist(centre, VIEW_C_CENTER) > VIEW_C_PLACEMENT_TOL_M:
+        raise RuntimeError(
+            f"broken VIEW C settled at {centre}, expected {VIEW_C_CENTER}"
+        )
+    repositioned = curate_dimensions(
+        adapter, view_c_annotations, reposition=dict(VIEW_C_KEEP)
     )
-    notes = tuple(_read_member(detail, "GetNotes") or ())
-    if len(notes) != 1:
-        raise RuntimeError(f"expected one native detail label, found {len(notes)}")
-    note = _early_bound(notes[0], "INote")
-    annotation = _early_bound(_read_member(note, "GetAnnotation"), "IAnnotation")
-    label_xyz = (*DETAIL_LABEL_XY, 0.0)
-    if not annotation.SetPosition2(*label_xyz):
-        raise RuntimeError("failed to position the fork detail label")
-    draw.EditRebuild3()
-    actual = tuple(float(value) for value in _read_member(annotation, "GetPosition"))
-    if math.dist(actual, label_xyz) > 1e-8:
-        raise RuntimeError(f"the fork detail label did not persist: {actual}")
-    circles = tuple(_read_member(parent, "GetDetailCircles") or ())
-    if len(circles) != 1:
-        raise RuntimeError(f"expected one detail circle on the side view, found {len(circles)}")
-    circle = _early_bound(circles[0], "IDetailCircle")
-    circle.SetLabelPosition(*DETAIL_LETTER_XY)
-    draw.EditRebuild3()
-    letter = tuple(float(value) for value in circle.GetLabelPosition())
-    if len(letter) != 2 or math.dist(letter, DETAIL_LETTER_XY) > 1e-8:
-        raise RuntimeError(f"the detail circle's letter did not persist: {letter}")
-    return detail
+    overall_ann = _early_bound(overall.GetAnnotation(), "IAnnotation")
+    if not overall_ann.SetPosition2(*OVERALL_TEXT_XY, 0.0):
+        raise RuntimeError("failed to position overall length after VIEW C break")
+    rebuild_drawing(adapter, label="broken VIEW C dimensions")
+    hidden = [
+        dimension_name(adapter, annotation)
+        for annotation in repositioned
+        if int(_read_member(_early_bound(annotation, "IAnnotation"), "Visible"))
+        in (2, 3)
+    ]
+    if hidden:
+        raise RuntimeError(f"VIEW C break hid dimensions: {hidden}")
+    return repositioned
+
+
+def _label_view_c(adapter: Any, view_c: Any) -> None:
+    """Attach VIEW C's caption (name and 2:1 scale) to VIEW C (rule 9)."""
+    draw = adapter.currentModel
+    drawing = _early_bound(draw, "IDrawingDoc")
+    name = view_name(adapter, view_c)
+    if not drawing.ActivateView(name):
+        raise RuntimeError(f"failed to activate {name!r} for its label")
+    if add_note(adapter, VIEW_C_LABEL_TEXT, *VIEW_C_LABEL_XY) is None:
+        raise RuntimeError("failed to add VIEW C label note")
+    want = " ".join(VIEW_C_LABEL_TEXT.split())
+    notes = tuple(_read_member(_early_bound(view_c, "IView"), "GetNotes") or ())
+    texts = [
+        " ".join(str(_early_bound(note, "INote").GetText() or "").split())
+        for note in notes
+    ]
+    if want not in texts:
+        raise RuntimeError(f"VIEW C label did not land in {name!r}: {texts}")
 
 
 def _land_shank_corner_leader(adapter: Any, annotations: list[Any]) -> None:
@@ -918,14 +950,15 @@ def build(adapter: Any) -> dict[str, str]:
     )
 
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 1))
-    # The 1:1 left view (third angle: placed LEFT of the front) shows the
-    # stepped thicknesses -- the .170 ring, the .13 shank inside both its
-    # faces, and the .240 fork split by its slot into two tines -- and carries
-    # DETAIL C's circle. The right-hand column belongs to the title block, so
-    # the side view lives on the left.
-    left = place_view(adapter, str(SOURCE), "*Left", *LEFT_CENTER, scale=(1, 1))
+    # VIEW C: the left side view (*Left) at 2:1, broken horizontally across the
+    # uniform shank after model dimensions and overall silhouettes attach, so
+    # the fork's left outer datum face, the shank (.05 / .13) and the ring
+    # (.035 +/-.002 / .170 +/-.002) all read together in one enlarged view.
+    view_c = place_view(
+        adapter, str(SOURCE), "*Left", *VIEW_C_CENTER, scale=VIEW_C_SCALE
+    )
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(1, 2))
-    for view in (front, left, iso):
+    for view in (front, view_c, iso):
         set_hidden_lines_removed(adapter, view)
 
     front_annotations = curate_view_dimensions(
@@ -935,23 +968,11 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="front",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    # Each view imports only features whose marked dimensions it keeps: the
-    # side view the ring's reference sketch (RingFaceReference, shown in this
-    # view alone) and the ring, the detail the fork's and the shank's.
-    left_annotations = curate_view_dimensions(
+    view_c_annotations = curate_view_dimensions(
         adapter,
-        left,
-        keep=LEFT_KEEP,
-        view_label="side",
-        dimensions_by_feature=DRAWING_DIMENSIONS,
-    )
-    detail = _fork_detail(adapter, left)
-    set_hidden_lines_removed(adapter, detail)
-    detail_annotations = curate_view_dimensions(
-        adapter,
-        detail,
-        keep=DETAIL_KEEP,
-        view_label="fork detail",
+        view_c,
+        keep=VIEW_C_KEEP,
+        view_label="VIEW C",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
     # The bands import with their named model dimensions, at the part's
@@ -964,13 +985,11 @@ def build(adapter: Any) -> dict[str, str]:
     assert_imported_precision(
         adapter, front_annotations, DRAWING_PRECISION["ShankCorners"]
     )
-    assert_imported_precision(adapter, left_annotations, _kept_precision(LEFT_KEEP))
     assert_imported_precision(
-        adapter, detail_annotations, _kept_precision(DETAIL_KEEP)
+        adapter, view_c_annotations, _kept_precision(VIEW_C_KEEP)
     )
     set_dimension_callouts(adapter, front_annotations, FRONT_CALLOUTS)
-    set_dimension_callouts(adapter, left_annotations, LEFT_CALLOUTS)
-    set_dimension_callouts(adapter, detail_annotations, DETAIL_CALLOUTS)
+    set_dimension_callouts(adapter, view_c_annotations, VIEW_C_CALLOUTS)
     # Native, both ring diameters ran rim to rim through the bore's centre and
     # crossed there, under datum A's leader (#982 review r2): one arrow each on
     # the rim nearest its text keeps the bore clear.
@@ -989,18 +1008,18 @@ def build(adapter: Any) -> dict[str, str]:
     # reference.
     fork_thick = [
         annotation
-        for annotation in detail_annotations
+        for annotation in view_c_annotations
         if dimension_name(adapter, annotation) == "ForkThick"
     ]
     if len(fork_thick) != 1:
-        raise RuntimeError("fork detail does not carry exactly one fork thickness")
+        raise RuntimeError("VIEW C does not carry exactly one fork thickness")
     set_reference_dimension(adapter, fork_thick[0], label="fork over the tines")
-    # Overall length, ring bottom to crown top: the side view's two
-    # horizontal silhouettes, so the dimension is their plain distance (two
-    # circle picks in the front view would dimension centre to centre).
+    # Overall length, ring bottom to crown top: picked on the unbroken VIEW C's
+    # horizontal silhouettes before the break so SolidWorks keeps the true
+    # unbroken 7.23 in length across the break.
     picks = model_points_in_view(
         adapter,
-        left,
+        view_c,
         [
             tuple(v / 1000.0 for v in point)
             for point in (OVERALL_BOTTOM_MM, OVERALL_TOP_MM)
@@ -1010,7 +1029,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     silhouettes = face_silhouettes_through(
         adapter,
-        left,
+        view_c,
         {
             key: (face, xy)
             for (key, face), xy in zip(OVERALL_FACES.items(), picks, strict=True)
@@ -1021,7 +1040,7 @@ def build(adapter: Any) -> dict[str, str]:
     end_faces = tuple(_silhouette_face(end, label="overall length") for end in ends)
     overall = add_edge_dimension(
         adapter,
-        left,
+        view_c,
         p0=picks[0],
         p1=picks[1],
         text_xy=OVERALL_TEXT_XY,
@@ -1041,6 +1060,8 @@ def build(adapter: Any) -> dict[str, str]:
     )
     overall = _early_bound(overall, "IDisplayDimension")
     set_reference_dimension(adapter, overall.GetAnnotation(), label="overall length")
+    _break_and_place_view_c(adapter, view_c, view_c_annotations, overall)
+    _label_view_c(adapter, view_c)
 
     if not auto_center_marks(adapter, front, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center marks to front view")
@@ -1063,7 +1084,7 @@ def build(adapter: Any) -> dict[str, str]:
         front,
         p0=ring_rim,
         p1=pin_rim,
-        text_xy=(0.125, FRONT_CENTER[1]),
+        text_xy=CENTRE_DISTANCE_TEXT_XY,
         label="rod centre distance",
         entities=(bore_edge, None),
     )
@@ -1169,13 +1190,14 @@ def build(adapter: Any) -> dict[str, str]:
         adapter,
         front,
         edge_xy=pin_fcf_rim,
-        frame_xy=(0.222, 0.222),
+        frame_xy=PIN_FCF_XY,
         characteristic="position",
         tolerance=GEOMETRIC_TOLERANCES_IN["rocker pin hole position"],
         datums=("A", "B"),
         diameter=True,
         label="rocker pin hole position",
     )
+    _add_view_c_arrow(adapter, front)
 
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
     add_property_linked_note(adapter, "Manufacturing Notes", *NOTES_XY)
