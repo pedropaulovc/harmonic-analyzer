@@ -30,7 +30,7 @@ def test_required_drawing_paths() -> None:
 def test_spec_is_the_single_source_of_the_marked_dimension_set() -> None:
     assert rod.DRAWING_DIMENSIONS is ch_connecting_rod_notes.DRAWING_DIMENSIONS
     marked = set().union(*ch_connecting_rod_notes.DRAWING_DIMENSIONS.values())
-    views = (drawing.FRONT_KEEP, drawing.LEFT_KEEP, drawing.DETAIL_KEEP)
+    views = (drawing.FRONT_KEEP, drawing.VIEW_C_KEEP)
     kept = set().union(*views)
     assert kept == marked
     assert sum(len(view) for view in views) == len(kept)
@@ -357,9 +357,10 @@ def test_the_pin_bears_on_the_whole_tine() -> None:
 
 def test_sheet_runs_at_1_to_1_with_1_to_2_isometric() -> None:
     assert drawing.SHEET_SCALE == (1.0, 1.0)
-    # The left view stands level with the front (third-angle alignment) and
-    # carries the fork detail's circle and the ring's two bands.
-    assert drawing.LEFT_CENTER == (0.080, drawing.FRONT_CENTER[1])
+    # VIEW C is the 2:1 broken left side view named by a viewing arrow on the
+    # front view, carrying the fork, shank, ring and overall length together.
+    assert drawing.VIEW_C_SCALE == (2, 1)
+    assert drawing.VIEW_C_LABEL_TEXT == "VIEW C\nSCALE 2 : 1"
     assert ch_connecting_rod_notes.DRAWING_NOTES.splitlines() == [
         "1. PRESS FIT ON ROD PIVOT PIN MHA-SH-VN-58:",
         "    THE PIN DOES NOT ENTER BY HAND.",
@@ -367,7 +368,7 @@ def test_sheet_runs_at_1_to_1_with_1_to_2_isometric() -> None:
         "3. RING: SLIDING FIT IN MHA-DT-12 CAM SLOT; LOCATES ROD.",
     ]
     assert ch_connecting_rod_notes.CAM_NUMBER == drawing.CAM_NUMBER
-    assert max(y for _, y in drawing.DETAIL_KEEP.values()) < 0.260
+    assert max(y for _, y in drawing.VIEW_C_KEEP.values()) < 0.264
     assert ch_connecting_rod_notes.ISOMETRIC_VIEW_NOTE == "ISOMETRIC VIEW SCALE 1:2"
 
 
@@ -402,27 +403,22 @@ def test_every_tight_band_names_its_mate() -> None:
     # slot and the tine walls that locate it (note 2, the arm), the ring's
     # thickness and its offset from the fork's datum face (note 3, the cam's
     # slot; #3114: the ring is the sliding fit, the shank fits nothing).
-    assert drawing.DETAIL_CALLOUTS == {
+    assert drawing.VIEW_C_CALLOUTS == {
         "TineNear": "2X TINE WALL\nSEE NOTE 2",
         "SlotWidth": "SEE NOTE 2",
-    }
-    assert drawing.LEFT_CALLOUTS == {
         "RingFaceNear": "SEE NOTE 3",
         "RingThick": "SEE NOTE 3",
     }
     callouts = {
         *drawing.FRONT_CALLOUTS,
-        *drawing.LEFT_CALLOUTS,
-        *drawing.DETAIL_CALLOUTS,
+        *drawing.VIEW_C_CALLOUTS,
     }
     assert not callouts & {"ShankThick", "ShankFaceNear"}
-    assert set(drawing.DETAIL_CALLOUTS) <= set(drawing.DETAIL_KEEP)
-    assert set(drawing.LEFT_CALLOUTS) <= set(drawing.LEFT_KEEP)
+    assert set(drawing.VIEW_C_CALLOUTS) <= set(drawing.VIEW_C_KEEP)
     assert set(drawing.FRONT_CALLOUTS) <= set(drawing.FRONT_KEEP)
     for text in (
         *drawing.FRONT_CALLOUTS.values(),
-        *drawing.LEFT_CALLOUTS.values(),
-        *drawing.DETAIL_CALLOUTS.values(),
+        *drawing.VIEW_C_CALLOUTS.values(),
     ):
         assert max(len(line) for line in text.splitlines()) <= 26, text
 
@@ -510,31 +506,28 @@ def test_ring_and_shank_locate_from_the_fork_face_and_print_their_thickness() ->
     # the thinnest shank holds the wall target.
     assert spec.SHANK_INSIDE_RING_MIN == pytest.approx((0.0762, 0.0254))
     assert spec.SHANK_THICKNESS + spec.SHANK_THICKNESS_BAND[1] >= WALL_TARGET_MM
-    assert set(drawing.LEFT_KEEP) == {"RingFaceNear", "RingThick"}
-    assert {"ShankFaceNear", "ShankThick"} <= set(drawing.DETAIL_KEEP)
-    # Both ring bands stand below the ring, the offset nearer it, their texts
-    # out to the left of the datum face's witness (which drops from the
-    # fork's root down the shank).
-    ring_bottom = drawing._left_xy(0.0, spec.RING_BOTTOM_Y)
-    datum_x = drawing._left_xy(-spec.FORK_THICKNESS / 2.0, 0.0)[0]
-    face_x, face_y = drawing.LEFT_KEEP["RingFaceNear"]
-    thick_x, thick_y = drawing.LEFT_KEEP["RingThick"]
+    assert {"RingFaceNear", "RingThick", "ShankFaceNear", "ShankThick"} <= set(
+        drawing.VIEW_C_KEEP
+    )
+    # Both ring bands stand below the ring in VIEW C, the offset nearer it,
+    # their texts out to the left of the fork datum face's witness (which drops
+    # straight across the shank break from the fork root), above the title block.
+    ring_bottom = drawing._view_c_xy(0.0, spec.RING_BOTTOM_Y)
+    datum_x = drawing._view_c_xy(-spec.FORK_THICKNESS / 2.0, 0.0)[0]
+    face_x, face_y = drawing.VIEW_C_KEEP["RingFaceNear"]
+    thick_x, thick_y = drawing.VIEW_C_KEEP["RingThick"]
     assert thick_y < face_y < ring_bottom[1]
-    # Centred on its keep at ~2.5 mm a character, a ten-character value and
-    # its flag are 25 mm wide: the offset's block ends short of the datum
-    # witness, the thickness's short of the offset's, and (r2: long lines ran
-    # into the sheet border) 5 mm inside the border (x 0.013).
     half_block = 10 * 0.0025 / 2.0
-    for text in drawing.LEFT_CALLOUTS.values():
-        assert max(len(line) for line in text.splitlines()) <= 10
+    for name in ("RingFaceNear", "RingThick"):
+        assert max(len(line) for line in drawing.VIEW_C_CALLOUTS[name].splitlines()) <= 10
     assert face_x + half_block < datum_x - 0.002
     assert thick_x + half_block < face_x - half_block
-    assert thick_x - half_block > 0.013 + 0.005
+    assert thick_x - half_block > 0.216 + 0.005
     # A value and its one flag line hang ~6.5 mm below the keep: the
     # thickness's dimension line passes under the offset's flag, and its own
-    # flag stays above the border (y 0.013).
+    # flag stays above the title block (y 0.065).
     assert face_y - thick_y >= 0.0065 + 0.003
-    assert thick_y - 0.0065 > 0.013 + 0.005
+    assert thick_y - 0.0065 > 0.065 + 0.005
 
 
 def test_inside_corners_are_one_modelled_radius_under_the_title_block() -> None:
@@ -578,9 +571,10 @@ def test_overall_length_is_a_side_view_reference() -> None:
     ring, crown = d.OVERALL_FACES.values()
     assert ring.diameter_mm == 2.0 * spec.RING_OUTER_RADIUS
     assert (crown.diameter_mm, crown.contains_z_mm) == (spec.FORK_WIDTH, z)
-    # Right of the side view, left of the centre distance's text.
-    tine_outer = d._left_xy(spec.FORK_THICKNESS / 2.0, 0.0)[0]
-    assert tine_outer + 0.010 < d.OVERALL_TEXT_XY[0] < 0.125 - 0.015
+    # Right of VIEW C's boss length (.71), left of the isometric.
+    tine_outer = d._view_c_xy(spec.FORK_THICKNESS / 2.0, 0.0)[0]
+    assert d.VIEW_C_KEEP["ForkBossLength"][0] + 0.010 < d.OVERALL_TEXT_XY[0] < d.ISO_CENTER[0] - 0.020
+    assert tine_outer + 0.040 < d.OVERALL_TEXT_XY[0]
 
 
 def test_datum_a_tag_stands_clear_of_the_centre_distance_witness() -> None:
@@ -702,16 +696,15 @@ def test_each_view_imports_only_the_features_it_dimensions() -> None:
     marked = ch_connecting_rod_notes.DRAWING_DIMENSIONS
     views = {
         "front": set(drawing.FRONT_KEEP),
-        "side": set(drawing.LEFT_KEEP),
-        "detail": set(drawing.DETAIL_KEEP),
+        "view_c": set(drawing.VIEW_C_KEEP),
     }
     for feature, names in marked.items():
         owners = [label for label, keep in views.items() if names & keep]
         assert len(owners) == 1, (feature, owners)
         assert names <= views[owners[0]], feature
-    assert marked["RingFaceReference"] <= views["side"]
-    assert marked["ForkSlotProfile"] <= views["detail"]
-    # The side view shows the hidden sketch through the hidden-sketch import.
+    assert marked["RingFaceReference"] <= views["view_c"]
+    assert marked["ForkSlotProfile"] <= views["view_c"]
+    # VIEW C shows the hidden sketch through the hidden-sketch import.
     assert drawing.curate_view_dimensions.__module__ == "_drawing_hidden_sketches"
     source = Path(rod.__file__).read_text(encoding="utf-8")
     named = source.index('name_last_feature(adapter, "RingFaceReference")')
@@ -764,75 +757,69 @@ def test_reamed_pin_hole_is_a_native_four_place_dimension() -> None:
         "    )" in source
     )
     # The Ø text stands right of the fork, below the FCF's level leader (so
-    # the two leaders cannot cross) and clear of the detail's tine text.
+    # the two leaders cannot cross) and clear left of VIEW C's tine text.
     hole_x, hole_y = drawing._sheet_xy(0.0, spec.CENTER_DISTANCE)
     text_x, text_y = drawing.FRONT_KEEP["PinHoleDia"]
     assert text_x > hole_x + 0.030 and text_y < hole_y - 0.020
-    assert text_x < drawing.DETAIL_KEEP["TineNear"][0] - 0.040
+    assert text_x < drawing.VIEW_C_KEEP["TineNear"][0] - 0.060
 
 
-def test_fork_detail_takes_in_the_crown_and_the_shank_faces() -> None:
-    """#982: the side view's fork dimensions crowded a 6 mm fork at 1:1, so a
-    native 3:1 detail carries them. Its fence takes in the crown top and the
-    shank-face reference below the root step, and stands clear of the front
-    view, the title block and the isometric."""
+def test_view_c_breaks_the_uniform_shank_and_frames_fork_and_ring_together() -> None:
+    """VIEW C (*Left at 2:1, broken across the uniform straight shank) brings
+    the fork's left outer datum face directly above the ring so .05 (shank near
+    face) and .035 +/-.002 (ring near face) visibly share that datum face in
+    one enlarged view."""
     d = drawing
     spec = ch_connecting_rod_spec
-    assert d.DETAIL_SCALE == (3, 1)
+    assert d.VIEW_C_SCALE == (2, 1)
+    # Break sits wholly inside the uniform straight shank, leaving ShankFaceNear's
+    # 2 mm ref run above it and clear shank above the ring below it.
+    assert spec.RING_OUTER_RADIUS + 3.0 < d.VIEW_C_BREAK_BOT_MM
+    assert d.VIEW_C_BREAK_TOP_MM < spec.FORK_BASE_Y - rod.SHANK_FACE_REF_RUN - 1.0
+    assert d.VIEW_C_BREAK_BOT_MM < d.VIEW_C_BREAK_TOP_MM
+    # Broken geometry fits cleanly above the title block and below the top border.
+    ring_bot_y = d._view_c_xy(0.0, spec.RING_BOTTOM_Y)[1]
+    fork_top_y = d._view_c_xy(0.0, spec.FORK_TOP_Y)[1]
+    assert ring_bot_y > 0.065 + 0.028
+    assert fork_top_y < 0.2667 - 0.028
+    # Viewing arrow C sits left of the front view's 6.235 line and runs east.
+    arrow_text, arrow_tip = d.VIEW_C_ARROW
+    assert 0.0127 + 0.015 < arrow_text[0] < arrow_tip[0] < d.CENTRE_DISTANCE_TEXT_XY[0] - 0.010
+    # The datum fork face (model -Z) stands on VIEW C's left.
     half = spec.FORK_THICKNESS / 2.0
-    for z, y in (
-        (half, spec.FORK_TOP_Y),
-        (-half, spec.FORK_TOP_Y),
-        (half, spec.FORK_BASE_Y - rod.SHANK_FACE_REF_RUN),
-        (-half, spec.FORK_BASE_Y - rod.SHANK_FACE_REF_RUN),
-    ):
-        assert math.hypot(z, y - d.DETAIL_FENCE_Y_MM) < d.DETAIL_RADIUS_MM
-    fence = d.DETAIL_RADIUS_MM * d.DETAIL_SCALE[0] / 1000.0
-    # Right of the front view's ring and shank, inside the sheet's right
-    # border, above the title block.
-    front_right = d._sheet_xy(spec.RING_OUTER_RADIUS, 0.0)[0]
-    assert d.DETAIL_CENTER[0] - fence > front_right + 0.040
-    assert d.DETAIL_CENTER[1] - fence > 0.065
-    for x, _ in d.DETAIL_KEEP.values():
-        assert x < 0.400
-    # The datum fork face (model -Z) stands on the detail's left.
-    assert d._detail_xy(-half, 0.0)[0] < d.DETAIL_CENTER[0] < d._detail_xy(half, 0.0)[0]
+    assert d._view_c_xy(-half, 0.0)[0] < d.VIEW_C_CENTER[0] < d._view_c_xy(half, 0.0)[0]
+    for x, _ in d.VIEW_C_KEEP.values():
+        assert 0.216 < x < 0.400
 
 
-def test_detail_texts_stand_outside_their_witness_lines() -> None:
-    """The near tine's and the shank's near face's text stand left of the
-    datum face's witness, the slot's right of the fork, the reference
-    thickness over both tine texts; under the fork the shank's thickness
-    stands a row below its near face's ordinate, text right of the shank."""
+def test_view_c_texts_stand_outside_their_witness_lines() -> None:
+    """The near tine's, shank near face's and ring near face's texts stand left
+    of the fork datum face's witness; slot, depths and shank thickness stand
+    right of the fork/shank; ForkThick stands over both tine texts."""
     d = drawing
     spec = ch_connecting_rod_spec
-    face_x = d._detail_xy(-spec.FORK_THICKNESS / 2.0, 0.0)[0]
-    far_x = d._detail_xy(spec.FORK_THICKNESS / 2.0, 0.0)[0]
-    top = d._detail_xy(0.0, spec.FORK_TOP_Y)[1]
-    root = d._detail_xy(0.0, spec.FORK_BASE_Y)[1]
-    keep = d.DETAIL_KEEP
+    face_x = d._view_c_xy(-spec.FORK_THICKNESS / 2.0, 0.0)[0]
+    far_x = d._view_c_xy(spec.FORK_THICKNESS / 2.0, 0.0)[0]
+    top = d._view_c_xy(0.0, spec.FORK_TOP_Y)[1]
+    root = d._view_c_xy(0.0, spec.FORK_BASE_Y)[1]
+    keep = d.VIEW_C_KEEP
     assert keep["TineNear"][0] < face_x - 0.020
-    assert keep["ShankFaceNear"][0] < face_x - 0.020
+    assert keep["ShankFaceNear"][0] < face_x - 0.015
     assert keep["SlotWidth"][0] > far_x + 0.020
     assert top < keep["TineNear"][1] < keep["SlotWidth"][1] < keep["ForkThick"][1]
     assert keep["SlotDepth"][0] < keep["ForkBossLength"][0]
-    # Both shank rows stand below the reference's lower end, outside the
-    # fence, the smaller dimension nearer the fork and a full row apart.
-    ref_end = d._detail_xy(0.0, spec.FORK_BASE_Y - rod.SHANK_FACE_REF_RUN)[1]
-    fence_bottom = d.DETAIL_CENTER[1] - d.DETAIL_RADIUS_MM * d.DETAIL_SCALE[0] / 1000.0
-    assert keep["ShankFaceNear"][1] < min(ref_end, fence_bottom) < root
-    assert keep["ShankFaceNear"][1] - keep["ShankThick"][1] >= 0.007
-    # The thickness's three characters end clear right of the far shank face.
-    shank_far_x = d._detail_xy(-rod.SHANK_FAR_X, 0.0)[0]
+    # Shank near face sits on the upper shank stub, shank thickness on the
+    # lower stub below .71's witness, clear of each other and of the ring.
+    ring_top = d._view_c_xy(0.0, spec.RING_OUTER_RADIUS)[1]
+    assert ring_top < keep["ShankThick"][1] < keep["ShankFaceNear"][1] < root
+    shank_far_x = d._view_c_xy(-rod.SHANK_FAR_X, 0.0)[0]
     assert shank_far_x == pytest.approx(
-        d._detail_xy(
+        d._view_c_xy(
             -spec.FORK_THICKNESS / 2.0 + spec.SHANK_FACE_NEAR + spec.SHANK_THICKNESS,
             0.0,
         )[0]
     )
     assert keep["ShankThick"][0] - 3 * 0.0025 / 2.0 > shank_far_x + 0.008
-    # Above the title block.
-    assert keep["ShankThick"][1] > 0.065 + 0.015
 
 
 def test_model_bands_are_owned_by_named_model_dimensions() -> None:
@@ -864,9 +851,9 @@ def test_bore_finish_is_routed_clear_of_the_lower_dimension_stack() -> None:
     # plate-face callout; 2.5 mm text ends well left of it.
     assert drawing.BORE_FINISH_CHAR_HEIGHT == 0.0025
     ra_end = symbol_x + 0.006 + 6 * drawing.BORE_FINISH_CHAR_HEIGHT
-    # The shank face's three-character value is the detail's lowest-left text.
-    face_callout_left = drawing.DETAIL_KEEP["ShankFaceNear"][0] - 3 * 0.0025 / 2.0
-    assert ra_end < face_callout_left - 0.005
+    # The ring thickness's value is VIEW C's lowest-left text.
+    ring_thick_left = drawing.VIEW_C_KEEP["RingThick"][0] - 10 * 0.0025 / 2.0
+    assert ra_end < ring_thick_left - 0.005
 
 
 def test_part_stamps_make_critical_drawing_properties() -> None:
@@ -1063,11 +1050,10 @@ def test_both_strap_bore_mouths_clear_the_cam_root_and_stay_on_the_sheet() -> No
     assert ring.RING_FACE_LAND_WORST_MM >= WALL_TARGET_MM + ring.SIZE_READING_MM
     x, y = drawing.FRONT_KEEP["StrapBoreDia"]
     assert y - len(rows) * 0.006 - 0.0025 > 0.0127
-    # The block (centred, ~2.58 mm a character) starts right of the overall
-    # (7.23)'s dimension line; its rows run under the ring's bottom, and the
-    # value line beside it ends short of the ring's left side.
+    # The block (centred, ~2.58 mm a character) stays well inside the left
+    # border, runs under the ring's bottom, and ends short of the ring's left.
     half = max(map(len, rows)) * 0.00258 / 2.0
-    assert x - half > drawing.OVERALL_TEXT_XY[0] + 0.003
+    assert x - half > 0.0127 + 0.015
     centre_x, centre_y = drawing._sheet_xy(0.0, 0.0)
     ring_r = ch_connecting_rod_spec.RING_OUTER_DIA / 2000.0
     assert y - 0.006 + 0.002 < centre_y - ring_r
