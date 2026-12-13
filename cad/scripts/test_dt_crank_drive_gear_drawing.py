@@ -548,7 +548,10 @@ def test_bore_and_keyway_dimensions_link_one_matched_fit_note() -> None:
     # reference, key MHA-DT-VN-71's trial in note 1 its requirement, and the
     # register keeps no entry for it.
     assert drawing.REFERENCE_DIMENSIONS == ("KeywayWidth",)
-    assert f"KEY {notes.KEY_MATE_NUMBER} SLIDES IN THE KEYWAY." in drawing.BORE_FIT_NOTE
+    assert (
+        f"KEY {notes.KEY_MATE_NUMBER} SLIDES IN THE KEYWAY, NO ROCK."
+        in drawing.BORE_FIT_NOTE
+    )
     import yaml
 
     register = Path(__file__).resolve().parents[1] / "config" / "necessity"
@@ -557,15 +560,16 @@ def test_bore_and_keyway_dimensions_link_one_matched_fit_note() -> None:
     )["necessity"]
     assert not [e for e in entries if "keyway width" in e["feature"]]
     note = " ".join(line.strip() for line in drawing.BORE_FIT_NOTE.splitlines())
-    # MHA-DT-03's keyed-sheet words (draw_dt_cone_gear on the cone batch):
-    # the mate and its land by diameter, then the key; no clearance and no
-    # acceptance, which MHA-DT-04's note 1 prints.
+    # Bore acceptance prints once on MHA-DT-04 (turned last to this bore);
+    # keyway width prints as REF and carries its plain-words sliding-fit
+    # acceptance ("SLIDES IN THE KEYWAY, NO ROCK") matching draw_dt_cone_gear
+    # and drawing-guidelines.md rule 4.
     assert note == (
         f"{drawing.BORE_FIT_NOTE_NUMBER}. SLIDING FIT: CONE GEAR SHAFT "
         f"{notes.SHAFT_MATE_NUMBER} \u00d8.3750 LAND IS TURNED TO THIS BORE; "
-        f"KEY {notes.KEY_MATE_NUMBER} SLIDES IN THE KEYWAY."
+        f"KEY {notes.KEY_MATE_NUMBER} SLIDES IN THE KEYWAY, NO ROCK."
     )
-    for phrase in ("CLEARANCE", "SLIDES ON", "NO ROCK", "LAND 1", "BORE MADE TO"):
+    for phrase in ("CLEARANCE", "SLIDES ON", "LAND 1", "BORE MADE TO"):
         assert phrase not in note, phrase
     # Every line ends left of the keyway width's text above the block.
     assert max(len(line) for line in drawing.SHEET_NOTES.splitlines()) <= 51
@@ -573,13 +577,16 @@ def test_bore_and_keyway_dimensions_link_one_matched_fit_note() -> None:
     assert len(drawing.SHEET_NOTES.splitlines()) <= 4
 
 
-def test_section_caption_prints_no_sheet_scale_and_names_the_turn() -> None:
+def test_section_caption_prints_no_sheet_scale_and_is_unrotated() -> None:
     # Rule 9: a view's scale prints only when it differs from the sheet's;
-    # A-A is at the sheet's 3:2, so its caption keeps only its name and
-    # letter. A rotated view says so, in a note under the caption.
+    # A-A is at the sheet's 3:2 in unrotated third-angle projection directly
+    # right of the *Back (-90 deg) face view, so its caption keeps only its
+    # name and letter and carries no rotation note.
     assert drawing.SECTION_CAPTION_TEXT == "<VLNAME> <VLLABEL>"
-    assert drawing.ROTATION_NOTE == "ROTATED 90\N{DEGREE SIGN} CCW"
-    assert "SCALE" not in drawing.ROTATION_NOTE
+    assert not hasattr(drawing, "ROTATION_NOTE")
+    assert drawing.FRONT_VIEW_ORIENTATION == "*Back"
+    assert drawing.FRONT_VIEW_ANGLE == pytest.approx(-math.pi / 2.0)
+    assert drawing.FRONT_CENTER[1] == pytest.approx(drawing.SECTION_CENTER[1])
 
 
 def test_sheet_runs_at_3_to_2_with_every_view_at_sheet_scale() -> None:
@@ -653,18 +660,14 @@ def test_dimension_text_lands_clear_of_the_views_and_the_title_block() -> None:
     # The gear-data column stays left of every dimension the face view places.
     assert drawing.GEAR_DATA_POS[0] < min(x for x, _ in drawing.FRONT_KEEP.values())
     # The keyway T callout and the chamfer stand in the lane between the tooth
-    # tips and the section's south face, the chamfer under T. The leg's text
-    # sits left of its dimension line, which stands at the keep x (r1 of #1641
-    # read the text's right edge back at the keep); the keyway width's text
-    # sits right of its dimension line, on the shelf the line turns into
-    # (farm proof of #2331 at 7f1dedc: line at the keep x, shelf to the right).
+    # tips and the section's south face, the chamfer under T. Keyway width sits
+    # mid-left of the front view, below GEAR DATA and above BoreDia.
     keyway_t = _text_box(
         drawing.FRONT_KEEP["KeywayT"], drawing.KEYWAY_T_CALLOUT, "0.4025 \N{PLUS-MINUS SIGN}0.0030"
     )
-    width_keep = drawing.FRONT_KEEP["KeywayWidth"]
-    centred = _text_box(width_keep, drawing.KEYWAY_WIDTH_CALLOUT, "(0.0625)")
-    shift = width_keep[0] - centred[0]
-    keyway_width = (centred[0] + shift, centred[1], centred[2] + shift, centred[3])
+    keyway_width = _text_box(
+        drawing.FRONT_KEEP["KeywayWidth"], drawing.KEYWAY_WIDTH_CALLOUT, "(0.0625)"
+    )
     chamfer_keep = drawing.SECTION_KEEP["BoreSouthChamferSize"]
     centred = _text_box(
         chamfer_keep, drawing.DIMENSION_CALLOUTS["BoreSouthChamferSize"], "1.50"
@@ -672,34 +675,31 @@ def test_dimension_text_lands_clear_of_the_views_and_the_title_block() -> None:
     shift = chamfer_keep[0] - centred[2]
     chamfer = (centred[0] + shift, centred[1], centred[2] + shift, centred[3])
     section_left = sx - face_half - _VIEW_OUTLINE_PAD
-    for box in (keyway_t, keyway_width, chamfer):
+    for box in (keyway_t, chamfer):
         assert _box_distance(box, drawing.FRONT_CENTER) > half_od + _VIEW_OUTLINE_PAD + 0.003
         assert box[2] < section_left - 0.003
     assert chamfer[3] < keyway_t[1] - 0.003
-    assert keyway_width[3] < chamfer[1] - 0.003
-    # Under the teeth the width's text stands over the numbered notes.
-    assert keyway_width[1] > drawing.NOTES_XY[1] + 0.002
-    assert keyway_width[2] < 0.216 - 0.003  # left of the title block
-    # The chamfer's leg dimension runs off the south face at bore height.
+    # Keyway width stands left of the front view, clear of the border, GEAR
+    # DATA above and BoreDia below.
+    bore = _text_box(drawing.FRONT_KEEP["BoreDia"], drawing.BORE_CALLOUT, "9.550")
+    assert _box_distance(keyway_width, drawing.FRONT_CENTER) > half_od + _VIEW_OUTLINE_PAD + 0.003
+    assert keyway_width[0] > 0.0127 + 0.003
+    assert keyway_width[3] < drawing.GEAR_DATA_BOTTOM - 0.005
+    assert keyway_width[1] > bore[3] + 0.005
+    # The chamfer's leg dimension runs off the south face below the bore.
     assert sy - half_od < drawing.SECTION_KEEP["BoreSouthChamferSize"][1] < sy
-    # The caption hangs under the section and over the title block, the
-    # turn's note centred under it and still clear of the title block.
+    # The caption hangs under the section and clear of the title block.
     cap_x, cap_top = drawing.SECTION_CAPTION_XY
     assert cap_x == pytest.approx(sx)
     assert cap_top < sy - half_od - 0.005
-    rotation_x, rotation_top = drawing.ROTATION_NOTE_XY
-    rotation_width = len(drawing.ROTATION_NOTE) * drawing.ROTATION_NOTE_CHAR
-    assert rotation_x + rotation_width / 2.0 == pytest.approx(cap_x)
-    assert rotation_top < cap_top - _CAPTION_HEIGHT
-    assert rotation_top - _NOTE_HEIGHT > _TITLE_BLOCK_TOP + 0.003
-    assert rotation_top - _NOTE_HEIGHT > 0.070  # the title-block keep-out's top
+    assert cap_top - _CAPTION_HEIGHT > _TITLE_BLOCK_TOP + 0.003
+    assert cap_top - _CAPTION_HEIGHT > 0.070  # the title-block keep-out's top
     # The numbered notes stand at the lower left: under the round bore's
     # callout and the face view, left of the title block, inside the border.
     notes_left, notes_top = drawing.NOTES_XY
     note_lines = drawing.SHEET_NOTES.splitlines()
     notes_right = notes_left + _NOTE_CHAR_DEFAULT * max(len(line) for line in note_lines)
     notes_bottom = notes_top - _NOTE_PITCH_DEFAULT * len(note_lines)
-    bore = _text_box(drawing.FRONT_KEEP["BoreDia"], drawing.BORE_CALLOUT, "9.550")
     assert notes_top < bore[1] - 0.003
     assert notes_top < drawing.FRONT_CENTER[1] - half_od - 0.005
     assert notes_left > 0.0127 and notes_bottom > 0.0127 + 0.003
@@ -786,33 +786,33 @@ def test_face_view_leaders_have_separate_landings() -> None:
     width_text = drawing.FRONT_KEEP["KeywayWidth"]
     assert bore_text[0] < cx and bore_text[1] < cy
     assert t_text[0] > cx and t_text[1] > cy
-    assert width_text[0] > cx and width_text[1] < cy - drawing.HALF_OD
+    assert width_text[0] < cx - drawing.HALF_OD and width_text[1] > cy
     assert tip_text[0] > cx and tip_text[1] > cy + drawing.HALF_OD
     angle = math.atan2(bore_text[1] - cy, bore_text[0] - cx)
     bore = [(bore_text, (cx + r * math.cos(angle), cy + r * math.sin(angle)))]
     sheet = drawing.VIEW_SCALE[0] / (1000 * drawing.VIEW_SCALE[1])
-    top_x = spec.KEYWAY_TOP_OFFSET * sheet
+    top_y = spec.KEYWAY_TOP_OFFSET * sheet
     half_width = spec.KEYWAY_WIDTH / 2 * sheet
-    # T: extension lines up from 1 mm off the far wall and the keyway top on
-    # the axis to 1 mm past its dimension line, which runs out to the text.
+    # T: horizontal extension lines right from 1 mm off the 6 o'clock bore wall
+    # and the 12 o'clock keyway top to 1 mm past its vertical dimension line.
     tx, ty = t_text
     keyway_t = [
-        ((cx - r, cy + 0.001), (cx - r, ty + 0.001)),
-        ((cx + top_x, cy + 0.001), (cx + top_x, ty + 0.001)),
-        ((cx - r, ty), (tx, ty)),
+        ((cx + 0.001, cy - r), (tx + 0.001, cy - r)),
+        ((cx + 0.001, cy + top_y), (tx + 0.001, cy + top_y)),
+        ((tx, cy - r), (tx, ty)),
     ]
-    # The keyway width's ink as the farm read it: extension lines from 1 mm
-    # off the keyway's top corners to 1 mm past the vertical dimension line at
-    # the keep x, two outside arrows' lines, the lower one running down to a
-    # shelf 10 mm under the keep, and no ink between the arrows.
+    # Keyway width (keyway at 12 o'clock): vertical extension lines up from
+    # 1 mm off the keyway's top corners to 1 mm past the horizontal dimension
+    # line at the keep y, outside arrows running left to the text and 6.4 mm
+    # right, with SolidWorks' connecting bar spanning between the two corners.
     wx, wy = width_text
     ext_gap = 0.001
     keyway_width = [
-        ((cx + top_x + ext_gap, cy - half_width), (wx + ext_gap, cy - half_width)),
-        ((cx + top_x + ext_gap, cy + half_width), (wx + ext_gap, cy + half_width)),
-        ((wx + 0.025, wy - 0.010), (wx, wy - 0.010)),
-        ((wx, wy - 0.010), (wx, cy - half_width)),
-        ((wx, cy + half_width), (wx, cy + half_width + 0.0064)),
+        ((cx - half_width, cy + top_y + ext_gap), (cx - half_width, wy + ext_gap)),
+        ((cx + half_width, cy + top_y + ext_gap), (cx + half_width, wy + ext_gap)),
+        ((wx, wy), (cx - half_width, wy)),
+        ((cx - half_width, wy), (cx + half_width, wy)),
+        ((cx + half_width, wy), (cx + half_width + 0.0064, wy)),
     ]
     # The broken leader leaves the shelf under the callout's last line at
     # its end nearer the gear, aimed at the centre.
@@ -823,14 +823,13 @@ def test_face_view_leaders_have_separate_landings() -> None:
     old_tip = [(near_end, (cx - rim[0], cy - rim[1]))]
     new_tip = [(near_end, (cx + rim[0], cy + rim[1]))]
     reach = drawing.HALF_OD + drawing.SECTION_LINE_OVERRUN
-    # The chain and, 2 mm in from each end, the A-A arrows' 12 mm stems on
-    # the keyway side (farm proof of #2331): the stem the width's extension
-    # line struck when the width stood past the teeth.
-    stem_x = reach - 0.002
+    # Vertical chain at x = cx and, 2 mm in from each end, the A-A arrows'
+    # 12 mm stems pointing left.
+    stem_y = reach - 0.002
     cutting_line = [
-        ((cx - reach, cy), (cx + reach, cy)),
-        ((cx - stem_x, cy + 0.012), (cx - stem_x, cy)),
-        ((cx + stem_x, cy + 0.012), (cx + stem_x, cy)),
+        ((cx, cy - reach), (cx, cy + reach)),
+        ((cx, cy - stem_y), (cx - 0.012, cy - stem_y)),
+        ((cx, cy + stem_y), (cx - 0.012, cy + stem_y)),
     ]
     assert leaders.distance_to_point(old_tip[0], (cx, cy)) < drawing.TIP_DIA_KEEP_OUT
     leaders.assert_leaders_clear(
@@ -850,7 +849,7 @@ def test_face_view_leaders_have_separate_landings() -> None:
         {
             "OutsideDia": new_tip,
             "BoreDia": bore,
-            "KeywayWidth": keyway_width,
+            "KeywayT": keyway_t,
             "SectionLine": cutting_line,
         },
         centre=(cx, cy),
@@ -858,15 +857,15 @@ def test_face_view_leaders_have_separate_landings() -> None:
         lands_within={
             "OutsideDia": drawing.TIP_DIA_LANDING,
             "BoreDia": drawing.BORE_LANDING,
-            "KeywayWidth": drawing.BORE_LANDING,
+            "KeywayT": drawing.BORE_LANDING,
             "SectionLine": drawing.SECTION_LINE_LANDING,
         },
         label="gear leaders vs A-A",
     )
-    # The cut runs along the bore axis through the keyway: the tip leader stays
-    # above it, the bore leader below it.
-    assert min(new_tip[0][0][1], new_tip[0][1][1]) > cy + 0.005
-    assert max(bore[0][0][1], bore[0][1][1]) < cy
+    # The vertical cut runs through the bore axis and 12 o'clock keyway: the
+    # tip leader stays right of it, the bore leader left of it.
+    assert min(new_tip[0][0][0], new_tip[0][1][0]) > cx + 0.005
+    assert max(bore[0][0][0], bore[0][1][0]) < cx
 
 
 def test_both_shop_gears_state_the_source_owned_tooth_runout_not_a_form_class() -> None:

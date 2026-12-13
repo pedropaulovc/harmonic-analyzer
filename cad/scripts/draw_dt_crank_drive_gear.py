@@ -30,6 +30,7 @@ import sys
 from typing import Any
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
+from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
@@ -250,11 +251,13 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
+FRONT_VIEW_ORIENTATION = "*Back"
+FRONT_VIEW_ANGLE = -math.pi / 2.0
 SHEET_SCALE = (3.0, 2.0)
 VIEW_SCALE = (3, 2)
-FRONT_CENTER = (0.135, 0.145)
-SECTION_CENTER = (0.290, 0.145)
-ISO_CENTER = (0.365, 0.150)
+FRONT_CENTER = (0.153, 0.138)
+SECTION_CENTER = (0.302, 0.138)
+ISO_CENTER = (0.371, 0.148)
 GEAR_DATA_POS = (0.016, 0.262)
 # Property-linked gear data block hangs down from GEAR_DATA_POS at 3.50 mm/row
 # (including the tooth-edge row); the only separate note is NOTES_XY.
@@ -268,46 +271,38 @@ HALF_OD = OUTSIDE_DIA * VIEW_SCALE[0] / (VIEW_SCALE[1] * 2000.0)
 # Half the printed face width (section half-width) for offline overlap checks.
 FACE_WIDTH_HALF = FACE_WIDTH * VIEW_SCALE[0] / (VIEW_SCALE[1] * 2000.0)
 
-# End view (keyway on local +X): bore diameter lower-left, keyway T right of
-# teeth, tip diameter upper-right (naming the mesh mate, clear of gear data and
-# face width). Keyway width sits near the keyway top so its extension lines end
-# inside the A-A arrows while the dimension line runs down to text below the
-# teeth; outside arrows leave a clear gap for the horizontal A-A cutting line.
+# End view (*Back turned -90 deg: chamfered south face toward viewer, keyway on
+# local +X at 12 o'clock): bore diameter lower-left, keyway width mid-left
+# (below GEAR DATA and above BoreDia; bridges symmetrically across the 12
+# o'clock slot), keyway T right of teeth, tip diameter upper-right (naming the
+# mesh mate, clear of gear data and face width).
 TIP_DIA_CALLOUT = "FIXED-CENTRE MESH\nWITH MHA-DT-10"
 # Keyway T sits in the lane right of the tooth tips, clearing both the padded
-# front view (>3 mm) and the padded section (>14 mm).
+# front view and the padded section, well above the bore south chamfer callout.
 FRONT_KEEP = {
-    "OutsideDia": (FRONT_CENTER[0] + 0.055, FRONT_CENTER[1] + 0.067),
-    "BoreDia": (FRONT_CENTER[0] - 0.078, FRONT_CENTER[1] - 0.062),
-    "KeywayT": (FRONT_CENTER[0] + 0.099, FRONT_CENTER[1] + 0.028),
-    "KeywayWidth": (FRONT_CENTER[0] + 0.013, FRONT_CENTER[1] - 0.072),
+    "OutsideDia": (FRONT_CENTER[0] + 0.043, FRONT_CENTER[1] + 0.074),
+    "BoreDia": (FRONT_CENTER[0] - 0.096, FRONT_CENTER[1] - 0.055),
+    "KeywayT": (FRONT_CENTER[0] + 0.080, FRONT_CENTER[1] + 0.035),
+    "KeywayWidth": (FRONT_CENTER[0] - 0.096, FRONT_CENTER[1] + 0.023),
 }
-# Center section A-A replaces a plain side view: SolidWorks only imports the
-# internal BoreSouthChamferSize into a section plane containing the keyway (+X
-# cut; +Y cuts and standard side views omit it). The horizontal cut is rotated
-# 90° CCW (_turn_section_axis_across) so the gear axis runs left to right
-# (chamfered south face left, +Z north face right).
-SECTION_LINE_OVERRUN = 0.005
+# Vertical centre section A-A through the 12 o'clock keyway and 6 o'clock bore
+# wall (arrows pointing left) replaces a plain side view: SolidWorks only
+# imports the internal BoreSouthChamferSize into a section plane containing the
+# keyway (+X cut; +Y cuts and standard side views omit it). Placed directly to
+# the right of the face view in unrotated third-angle projection, the keyway
+# sits at the top of the bore and the chamfered south face sits on the left.
+# 10 mm overrun keeps the bottom "A" label (printed above its arrow stem) clear
+# of the lower gear tooth tips.
+SECTION_LINE_OVERRUN = 0.010
 # Native caption top center, under the section and above the title block.
-SECTION_CAPTION_XY = (SECTION_CENTER[0], 0.085)
+SECTION_CAPTION_XY = (SECTION_CENTER[0], 0.079)
 # Native caption fields: name and letter only (section uses sheet scale 3:2).
 SECTION_CAPTION_TEXT = "<VLNAME> <VLLABEL>"
-# _turn_section_axis_across rotates the projected section 90° CCW so the axis
-# reads horizontally; this note prints centered beneath the SECTION A-A caption.
-ROTATION_NOTE = "ROTATED 90\N{DEGREE SIGN} CCW"
-# Top-left anchored, capitals about 2.6 mm a character, its top 9 mm under
-# the caption's (a one-line caption's 6.35 mm SECTION letters above it).
-ROTATION_NOTE_TOP = SECTION_CAPTION_XY[1] - 0.009
-ROTATION_NOTE_CHAR = 0.0026
-ROTATION_NOTE_XY = (
-    SECTION_CAPTION_XY[0] - len(ROTATION_NOTE) * ROTATION_NOTE_CHAR / 2.0,
-    ROTATION_NOTE_TOP,
-)
 # Face width extends past the south witness line so witnesses do not cross text;
 # chamfer leg runs left off the south face into the lane under keyway T.
 SECTION_KEEP = {
-    "FaceWidth": (SECTION_CENTER[0] - 0.040, SECTION_CENTER[1] + HALF_OD + 0.016),
-    "BoreSouthChamferSize": (SECTION_CENTER[0] - 0.028, SECTION_CENTER[1] - 0.005),
+    "FaceWidth": (SECTION_CENTER[0] - 0.042, SECTION_CENTER[1] + HALF_OD + 0.016),
+    "BoreSouthChamferSize": (SECTION_CENTER[0] - 0.030, SECTION_CENTER[1] - 0.024),
 }
 # Face width (+/-.001) sets the solid cone-gear stack (dt_cone_gear_stack).
 # Placed below the value because SolidWorks' above-text lane failed to wrap/print.
@@ -329,7 +324,7 @@ BORE_FIT_NOTE = "\n".join(
     (
         f"{BORE_FIT_NOTE_NUMBER}. SLIDING FIT: {SHAFT_MATE_NAME} {SHAFT_MATE_NUMBER}",
         f"   \u00d8{inch_text(BORE_DIA, 4)} LAND IS TURNED TO THIS BORE;",
-        f"   {KEY_MATE_NAME} {KEY_MATE_NUMBER} SLIDES IN THE KEYWAY.",
+        f"   {KEY_MATE_NAME} {KEY_MATE_NUMBER} SLIDES IN THE KEYWAY, NO ROCK.",
     )
 )
 # The sheet's numbered notes, in one block (rule 7: at most four short
@@ -387,12 +382,11 @@ def _hide_tangent_edges(view: Any, label: str) -> None:
 
 
 def _position_section_caption(adapter: Any, view: Any) -> None:
-    """Drop the A-A caption's scale, move it under the section and label the
-    turn under it.
+    """Drop the A-A caption's scale and move it under the section.
 
     The caption keeps its native name and letter fields; the section is at
-    the sheet's scale, so its scale fields go (as draw_dt_cone_pivot_post
-    captions its A-A). The turn is a plain note centred under it.
+    the sheet's scale and in unrotated third-angle projection, so no scale or
+    rotation note prints.
     """
     candidates = []
     for raw_note in _early_bound(view, "IView").GetNotes() or ():
@@ -413,8 +407,37 @@ def _position_section_caption(adapter: Any, view: Any) -> None:
         raise RuntimeError("64T section caption position did not persist")
     if str(note.PropertyLinkedText or "") != SECTION_CAPTION_TEXT:
         raise RuntimeError("64T section caption did not keep name-and-letter fields only")
-    if add_note(adapter, ROTATION_NOTE, *ROTATION_NOTE_XY) is None:
-        raise RuntimeError(f"failed to label section A-A {ROTATION_NOTE}")
+
+
+def _orient_front_view(adapter: Any, view: Any) -> None:
+    """Turn the *Back face view -90 deg so the +X keyway sits at 12 o'clock.
+
+    Looking at the chamfered south face (z = 0), *Back maps +X left and +Y up.
+    Rotating -90 deg (CW) places +X (keyway) at 12 o'clock and +Y at 3 o'clock,
+    so a vertical cutting plane through 12 and 6 o'clock with arrows pointing
+    left projects an unrotated third-angle SECTION A-A directly to the right.
+    """
+    native = _early_bound(view, "IView")
+    native.Angle = FRONT_VIEW_ANGLE
+    if abs(math.remainder(float(native.Angle) - FRONT_VIEW_ANGLE, 2.0 * math.pi)) > 1e-9:
+        raise RuntimeError(
+            f"failed to rotate 64T face view to {FRONT_VIEW_ANGLE:.6f} rad "
+            f"(read back {float(native.Angle):.6f})"
+        )
+    rebuild_drawing(adapter, label="orient 64T front view")
+    origin = model_point_in_view(adapter, native, (0.0, 0.0, 0.0), label="64T front origin")
+    keyway_pt = model_point_in_view(adapter, native, (0.001, 0.0, 0.0), label="64T front +X")
+    y_pt = model_point_in_view(adapter, native, (0.0, 0.001, 0.0), label="64T front +Y")
+    keyway = (keyway_pt[0] - origin[0], keyway_pt[1] - origin[1])
+    y_axis = (y_pt[0] - origin[0], y_pt[1] - origin[1])
+    if keyway[1] <= 0.0 or abs(keyway[0]) > 1e-8:
+        raise RuntimeError(f"64T face view did not place keyway (+X) at 12 o'clock: {keyway=}")
+    if y_axis[0] <= 0.0 or abs(y_axis[1]) > 1e-8:
+        raise RuntimeError(f"64T face view did not place +Y at 3 o'clock: {y_axis=}")
+    _telemetry.info(
+        f"64T front view oriented: orientation={FRONT_VIEW_ORIENTATION}, "
+        f"angle={float(native.Angle):.6f} rad, keyway={keyway}, y_axis={y_axis}"
+    )
 
 
 def _section_axes(adapter: Any, view: Any) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -427,17 +450,55 @@ def _section_axes(adapter: Any, view: Any) -> tuple[tuple[float, float], tuple[f
     return axes[0], axes[1]
 
 
-def _turn_section_axis_across(adapter: Any, view: Any) -> None:
-    """Turn A-A so the gear axis reads left to right, keyway side up.
+def _centre_section(adapter: Any, section: Any) -> None:
+    """Land the disc's mid-thickness on its axis on SECTION_CENTER; a
+    section's Position is its cut-plane origin, not its outline's centre
+    (draw_pd_rack_pinion ``_centre_section``)."""
+    native = _early_bound(section, "IView")
+    anchor = (0.0, 0.0, FACE_WIDTH / 2000.0)
+    for attempt in range(4):
+        native.UpdateViewDisplayGeometry()
+        projected = model_point_in_view(
+            adapter, native, anchor, label=f"64T section A-A centre, pass {attempt}"
+        )
+        if math.dist(projected, SECTION_CENTER) <= 1e-4:
+            _telemetry.info(
+                f"64T section centred: mid-face at {projected}, target={SECTION_CENTER}"
+            )
+            return
+        position = tuple(float(value) for value in native.Position)
+        moved = [position[axis] + SECTION_CENTER[axis] - projected[axis] for axis in (0, 1)]
+        if not native.SetViewPosition(double_array(moved), False):
+            raise RuntimeError("failed to re-centre 64T section A-A")
+        rebuild_drawing(adapter, label="re-centre 64T section")
+    native.UpdateViewDisplayGeometry()
+    projected = model_point_in_view(
+        adapter, native, anchor, label="64T section A-A centre, final readback"
+    )
+    if math.dist(projected, SECTION_CENTER) > 1e-4:
+        raise RuntimeError(
+            f"64T section A-A centre stands at {projected}, not {SECTION_CENTER}"
+        )
+    _telemetry.info(
+        f"64T section centred: mid-face at {projected}, target={SECTION_CENTER}"
+    )
 
-    Cut along +X, the section lands with the axis vertical. A left-to-right
-    axis puts the south face, the chamfered one, toward the face view. With
-    the keyway up the sight runs along -Y, so the A-A arrows point down, away
-    from the T dimension line above the cutting line.
+
+def _orient_section_view(adapter: Any, view: Any) -> None:
+    """Align vertical cut A-A in unrotated third-angle projection (arrows left).
+
+    With the keyway at 12 o'clock and the chamfered south face (z = 0) facing
+    the viewer on the front view, a vertical cut with arrows pointing left
+    places the keyway (+X) at the top and the chamfered south face on the left
+    (+Z rightward) with no rotation relative to third-angle projection.
     """
     native = _early_bound(view, "IView")
     section = _early_bound(native.GetSection(), "IDrSection")
     axis, keyway = _section_axes(adapter, native)
+    _telemetry.info(
+        f"64T section initial: angle={float(native.Angle):.6f} rad, "
+        f"reversed={bool(section.GetReversedCutDirection())}, axis={axis}, keyway={keyway}"
+    )
     if axis[0] * keyway[1] - axis[1] * keyway[0] < 0.0:
         reversed_cut = not bool(section.GetReversedCutDirection())
         section.SetReversedCutDirection(reversed_cut)
@@ -445,23 +506,32 @@ def _turn_section_axis_across(adapter: Any, view: Any) -> None:
         if bool(section.GetReversedCutDirection()) != reversed_cut:
             raise RuntimeError("64T section cutting direction did not persist")
         axis, keyway = _section_axes(adapter, native)
-    # SolidWorks lays the aligned section in projection, the keyway along the
-    # cutting line as in the face view: rightward. Turning it up is
-    # 90° counter-clockwise, which ROTATION_NOTE prints; any other start
-    # would make the label false, so it fails the build instead.
-    if keyway[0] <= 0.0 or abs(keyway[1]) > 1e-8:
-        raise RuntimeError(
-            f"64T section does not lay the keyway rightward before its turn ({keyway=}), "
-            f"so {ROTATION_NOTE!r} would be false"
-        )
-    native.Angle = float(native.Angle) - math.atan2(axis[1], axis[0])
-    rebuild_drawing(adapter, label="turn 64T section")
-    axis, keyway = _section_axes(adapter, native)
+    # If SolidWorks projected the unaligned child from the unrotated *Back
+    # frame instead of the rotated parent sheet frame, align it once to match
+    # true unrotated third-angle projection (+Z right, +X up).
+    turn = math.atan2(axis[1], axis[0])
+    if abs(turn) > 1e-8:
+        native.Angle = float(native.Angle) - turn
+        rebuild_drawing(adapter, label="align 64T section to third-angle projection")
+        axis, keyway = _section_axes(adapter, native)
     if axis[0] <= 0.0 or abs(axis[1]) > 1e-8 or keyway[1] <= 0.0 or abs(keyway[0]) > 1e-8:
-        raise RuntimeError(f"64T section did not turn axis-across: {axis=}, {keyway=}")
+        raise RuntimeError(
+            f"64T section did not align unrotated (+Z right, +X up): {axis=}, {keyway=}"
+        )
+    _centre_section(adapter, native)
+    arrows = tuple(float(v) for v in (section.GetArrowInfo() or ()))
+    if len(arrows) != 12:
+        raise RuntimeError(f"expected 12 section arrow values, got {len(arrows)}")
+    for idx, (s, e) in enumerate(((0, 3), (6, 9)), start=1):
+        dx = arrows[e] - arrows[s]
+        dy = arrows[e + 1] - arrows[s + 1]
+        if dx >= 0.0 or abs(dy) > 1e-6:
+            raise RuntimeError(
+                f"64T section arrow {idx} does not point left: dx={dx:.6f}, dy={dy:.6f}"
+            )
     _telemetry.info(
-        f"64T section turned: angle={float(native.Angle):.6f} rad, "
-        f"reversed={bool(section.GetReversedCutDirection())}"
+        f"64T section aligned: angle={float(native.Angle):.6f} rad, "
+        f"reversed={bool(section.GetReversedCutDirection())}, arrows={arrows}"
     )
 
 
@@ -473,7 +543,8 @@ def _named(adapter: Any, annotations: list[Any], name: str) -> Any:
 
 
 def _add_bore_arc_center_mark(adapter: Any, view: Any) -> None:
-    """Mark the bore axis on its far (-X) circular arc, away from the keyway."""
+    """Mark the bore axis on its 9 o'clock (-Y) circular arc, clear of both the
+    12 o'clock keyway and the vertical A-A cutting line."""
     draw = adapter.currentModel
     drawing_doc = _sw_type_info.early_bound_or_flag(
         draw, "IDrawingDoc", "ActivateView", "InsertCenterMark3"
@@ -493,23 +564,25 @@ def _add_bore_arc_center_mark(adapter: Any, view: Any) -> None:
 
 
 def _bore_leaders_clear(adapter: Any, front: Any, annotations: list[Any]) -> None:
-    """Fail unless no two face-view leaders cross and none but the keyway T
-    dimension touches the A-A cutting line."""
+    """Fail unless no two face-view leaders cross and none but the keyway width
+    dimension (which spans the 12 o'clock slot symmetrically) touches the
+    vertical A-A cutting line."""
     tip = _named(adapter, annotations, "OutsideDia")
     set_near_side_diameter(tip, "tip diameter")
     # Use a single near-side arrow on the lower-left bore rim so the dimension
-    # line stays below the horizontal A-A cutting line.
+    # line stays left of the vertical A-A cutting line.
     bore = _named(adapter, annotations, "BoreDia")
     set_near_side_diameter(bore, "bore diameter")
     rebuild_drawing(adapter, label="tip and bore diameter near-side leaders")
     tip_segments = dimension_segments(tip)
     bore_segments = dimension_segments(bore)
+    t_segments = dimension_segments(_named(adapter, annotations, "KeywayT"))
     width_segments = dimension_segments(_named(adapter, annotations, "KeywayWidth"))
     assert_leaders_clear(
         {
             "OutsideDia": tip_segments,
             "BoreDia": bore_segments,
-            "KeywayT": dimension_segments(_named(adapter, annotations, "KeywayT")),
+            "KeywayT": t_segments,
             "KeywayWidth": width_segments,
         },
         centre=FRONT_CENTER,
@@ -522,13 +595,14 @@ def _bore_leaders_clear(adapter: Any, front: Any, annotations: list[Any]) -> Non
         },
         label="crank drive gear bore",
     )
-    # T runs from the round wall across the axis to the keyway top, so it
-    # spans any centre cut; every leader that lands on one rim stays off the line.
+    # KeywayWidth bridges symmetrically across the 12 o'clock slot (its
+    # horizontal dimension bar spans x = FRONT_CENTER[0]); every other leader
+    # stays completely clear of the vertical A-A cutting line.
     assert_leaders_clear(
         {
             "OutsideDia": tip_segments,
             "BoreDia": bore_segments,
-            "KeywayWidth": width_segments,
+            "KeywayT": t_segments,
             "SectionLine": section_line_segments(adapter, front),
         },
         centre=FRONT_CENTER,
@@ -536,7 +610,7 @@ def _bore_leaders_clear(adapter: Any, front: Any, annotations: list[Any]) -> Non
         lands_within={
             "OutsideDia": TIP_DIA_LANDING,
             "BoreDia": BORE_LANDING,
-            "KeywayWidth": BORE_LANDING,
+            "KeywayT": BORE_LANDING,
             "SectionLine": SECTION_LINE_LANDING,
         },
         label="crank drive gear leaders vs A-A",
@@ -585,18 +659,21 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
+    front = place_view(
+        adapter, str(SOURCE), FRONT_VIEW_ORIENTATION, *FRONT_CENTER, scale=VIEW_SCALE
+    )
+    _orient_front_view(adapter, front)
     section = create_section_view(
         adapter,
         front,
-        line_start=(FRONT_CENTER[0] - HALF_OD - SECTION_LINE_OVERRUN, FRONT_CENTER[1]),
-        line_end=(FRONT_CENTER[0] + HALF_OD + SECTION_LINE_OVERRUN, FRONT_CENTER[1]),
+        line_start=(FRONT_CENTER[0], FRONT_CENTER[1] - HALF_OD - SECTION_LINE_OVERRUN),
+        line_end=(FRONT_CENTER[0], FRONT_CENTER[1] + HALF_OD + SECTION_LINE_OVERRUN),
         view_xy=SECTION_CENTER,
         section_label="A",
         scale=VIEW_SCALE,
         label="64T longitudinal centre section",
     )
-    _turn_section_axis_across(adapter, section)
+    _orient_section_view(adapter, section)
     _position_section_caption(adapter, section)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=VIEW_SCALE)
     # The bore profile is a circular arc closed by the keyway; the keyed
