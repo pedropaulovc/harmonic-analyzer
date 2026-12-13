@@ -660,3 +660,87 @@ def test_compare_drawings_treats_an_added_page_as_a_different_sheet(tmp_path: Pa
     result = diff.compare_drawings(old, new)
     assert not result["unchanged"]
     assert result["reason"] == "1 pages, now 2"
+
+
+def test_compare_drawings_reports_text_diff_runs_and_characters(tmp_path: Path) -> None:
+    old = _pdf(
+        tmp_path / "old.pdf",
+        [_stamps("DEV", "DEV") + _text("Low-carbon CF steel, 1/4 in sq", 650, 55, 10)],
+        size=(1224, 792),
+    )
+    new = _pdf(
+        tmp_path / "new.pdf",
+        [_stamps("v57", "v57") + _text("LOW-CARBON STEEL CF, 1/4 in sq", 650, 55, 10)],
+        size=(1224, 792),
+    )
+
+    result = diff.compare_drawings(old, new)
+
+    assert not result["unchanged"]
+    assert result["reason"] == "page 1: printed characters changed"
+    page = result["pages"][0]
+    assert page["old_stamp"] == ["DEV", "DEV"]
+    assert page["new_stamp"] == ["v57", "v57"]
+    text_diff = page["text_diff"]
+    assert text_diff["old_stamp"] == ["DEV", "DEV"]
+    assert text_diff["new_stamp"] == ["v57", "v57"]
+    assert text_diff["runs_removed"] == ["Low-carbon CF steel, 1/4 in sq"]
+    assert text_diff["runs_added"] == ["LOW-CARBON STEEL CF, 1/4 in sq"]
+    assert text_diff["chars_removed"]["o"] == 2
+    assert text_diff["chars_added"]["O"] == 2
+
+    overlays = diff.render_page_diff_overlays(old, new)
+    assert len(overlays) == 1
+    assert overlays[0][0] == 1
+    assert overlays[0][1].startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_compare_drawings_omits_text_diff_when_only_stamps_change(tmp_path: Path) -> None:
+    old = _pdf(tmp_path / "old.pdf", [_stamps("DEV", "DEV")], size=(1224, 792))
+    new = _pdf(tmp_path / "new.pdf", [_stamps("v57", "v57")], size=(1224, 792))
+
+    result = diff.compare_drawings(old, new)
+
+    assert result["unchanged"] is True
+    assert "text_diff" not in result["pages"][0]
+    assert diff.render_page_diff_overlays(old, new) == []
+
+
+def test_compare_drawings_tolerates_centered_build_label_shift_but_checks_characters(
+    tmp_path: Path,
+) -> None:
+    # Center-aligned "BUILD DEV" -> "BUILD v57" shifts "BUILD" horizontally by
+    # >1px (2-4px); the tight BUILD label box is masked for pixels only while
+    # the characters "BUILD" stay checked in the visible-character multiset.
+    base_rev = _text("REV", 1105, 52, 8)
+    old = _pdf(
+        tmp_path / "old.pdf",
+        [base_rev + _text("DEV", 1105, 34, 14) + _text("BUILD DEV", 650, 17, 7)],
+        size=(1224, 792),
+    )
+    shifted = _pdf(
+        tmp_path / "shifted.pdf",
+        [base_rev + _text("v57", 1105, 34, 14) + _text("BUILD v57", 652, 17, 7)],
+        size=(1224, 792),
+    )
+    mutated = _pdf(
+        tmp_path / "mutated.pdf",
+        [base_rev + _text("v57", 1105, 34, 14) + _text("BLILD v57", 652, 17, 7)],
+        size=(1224, 792),
+    )
+
+    ok = diff.compare_drawings(old, shifted)
+    assert ok["unchanged"] is True
+    assert ok["reason"] is None
+
+    bad = diff.compare_drawings(old, mutated)
+    assert bad["unchanged"] is False
+    assert bad["reason"] == "page 1: printed characters changed"
+    assert bad["pages"][0]["text_diff"]["chars_removed"] == {"U": 1}
+    # Without a valid BUILD label, the adjacent v57 is also left unmasked.
+    assert bad["pages"][0]["text_diff"]["chars_added"] == {
+        "5": 1,
+        "7": 1,
+        "L": 1,
+        "v": 1,
+    }

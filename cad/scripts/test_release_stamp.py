@@ -26,6 +26,7 @@ import ctypes
 import json
 import sys
 import zipfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -47,12 +48,150 @@ class _PropertyManager:
         return 0
 
 
+class _Dimension:
+    def __init__(self, full_name: str) -> None:
+        self.FullName = full_name
+
+
+class _DisplayDimension:
+    def __init__(
+        self,
+        full_name: str,
+        *,
+        text: dict[int, str] | None = None,
+        show_parenthesis: bool = False,
+    ) -> None:
+        self._dim = _Dimension(full_name)
+        self.text = dict(text or {})
+        self.ShowParenthesis = show_parenthesis
+        self._next: "_DisplayDimension | None" = None
+
+    def GetDimension2(self, _index: int) -> _Dimension:
+        return self._dim
+
+    def GetText(self, which: int) -> str:
+        return self.text.get(which, "")
+
+    def GetNext5(self) -> "_DisplayDimension | None":
+        return self._next
+
+
+class _View:
+    def __init__(
+        self,
+        name: str,
+        *,
+        orientation: str = "*Front",
+        display_mode: int = 1,
+        shaded_edges: bool = False,
+        faceted: bool = False,
+        cthread_hq: bool = True,
+        cropped: bool = False,
+        dimensions: Sequence[_DisplayDimension] = (),
+        on_update: Any = None,
+    ) -> None:
+        self._name = name
+        self._orientation = orientation
+        self.display_mode = display_mode
+        self.shaded_edges = shaded_edges
+        self.faceted = faceted
+        self.cthread_hq = cthread_hq
+        self.cropped = cropped
+        self.drop_cthread_on_mode_change = False
+        self.refuse_hlr = False
+        self.display_mode_calls: list[tuple[bool, int, bool, bool, bool]] = []
+        self._dims = list(dimensions)
+        for first, second in zip(self._dims, self._dims[1:]):
+            first._next = second
+        if self._dims:
+            self._dims[-1]._next = None
+        self._next: "_View | None" = None
+        self._on_update = on_update
+
+    def GetName2(self) -> str:
+        return self._name
+
+    def GetOrientationName(self) -> str:
+        return self._orientation
+
+    def GetDisplayMode2(self) -> int:
+        return self.display_mode
+
+    def GetDisplayEdgesInShadedMode(self) -> bool:
+        return self.shaded_edges
+
+    def GetFacettedHlrDisplay(self) -> bool:
+        return self.faceted
+
+    def GetCThreadQuality(self) -> bool:
+        return self.cthread_hq
+
+    def IsCropped(self) -> bool:
+        return self.cropped
+
+    def SetDisplayMode4(
+        self,
+        use_parent: bool,
+        mode: int,
+        faceted: bool,
+        edges: bool,
+        cthread_hq: bool,
+    ) -> bool:
+        self.display_mode_calls.append((use_parent, mode, faceted, edges, cthread_hq))
+        if mode == package_native._SW_DISPLAY_HLR and self.refuse_hlr:
+            return False
+        self.display_mode = mode
+        self.faceted = faceted
+        self.shaded_edges = edges
+        self.cthread_hq = False if self.drop_cthread_on_mode_change else cthread_hq
+        return True
+
+    def UpdateViewDisplayGeometry(self) -> None:
+        if self._on_update is not None:
+            self._on_update(self._name)
+
+    def GetFirstDisplayDimension5(self) -> _DisplayDimension | None:
+        return self._dims[0] if self._dims else None
+
+    def IGetNextView(self) -> "_View | None":
+        return self._next
+
+
 class _Extension:
     def __init__(self, document: "_Document") -> None:
         self._document = document
 
     def CustomPropertyManager(self, _configuration: str) -> _PropertyManager:
         return _PropertyManager(self._document)
+
+    def SaveAs3(
+        self,
+        name: str,
+        _version: int,
+        options: int,
+        _export_data: Any,
+        _adv_options: Any,
+        _errors: int = 0,
+        _warnings: int = 0,
+    ) -> Any:
+        doc = self._document
+        assert doc.rebuilt, "a print must be exported after the REV cell refresh"
+        assert doc.selection_cleared, "export_pdf must clear selection before SaveAs3"
+        assert options == package_native.SW_SAVE_SILENT, (
+            f"export_pdf must pass SW_SAVE_SILENT (1), got {options!r}"
+        )
+        doc.session.export_dpi_seen.append(
+            doc.session.prefs[package_native._PREF_PDF_SHADED_DRAFT_DPI]
+        )
+        doc.session.export_options_seen.append(options)
+        if doc.session.fail_export:
+            raise RuntimeError("simulated SaveAs3 failure")
+        if doc.session.pdf_writer is not None:
+            doc.session.pdf_writer(doc.path, Path(name))
+        else:
+            Path(name).write_bytes(b"%PDF fake print")
+        doc.session.exports.append((doc.path, Path(name)))
+        return doc.session.export_result
 
 
 class _Document:
@@ -62,6 +201,20 @@ class _Document:
         self.props = dict(session.disk.get(path, {}))
         self.Extension = _Extension(self)
         self.rebuilt = False
+        self.selection_cleared = False
+        self._sheets: dict[str, list[_View]] = session.drawing_sheets.get(
+            path,
+            {
+                "Sheet1": [
+                    _View(
+                        "Drawing View1",
+                        orientation="*Front",
+                        on_update=lambda v: session.flushed_views.append((path, "Sheet1", v)),
+                    )
+                ]
+            },
+        )
+        self._active_sheet = next(iter(self._sheets))
 
     def GetPathName(self) -> str:
         return str(self.path)
@@ -76,6 +229,28 @@ class _Document:
         resident = self.session.resident
         at = next(i for i, doc in enumerate(resident) if doc is self)
         return resident[at + 1] if at + 1 < len(resident) else None
+
+    def GetSheetNames(self) -> tuple[str, ...]:
+        return tuple(self._sheets)
+
+    def ActivateSheet(self, name: str) -> bool:
+        if name not in self._sheets:
+            return False
+        self._active_sheet = name
+        self.session.activated_sheets.append((self.path, name))
+        return True
+
+    def IGetFirstView(self) -> _View:
+        views = self._sheets[self._active_sheet]
+        sheet_view = _View(self._active_sheet)
+        chain = [sheet_view, *views]
+        for first, second in zip(chain, chain[1:]):
+            first._next = second
+        chain[-1]._next = None
+        return sheet_view
+
+    def ClearSelection2(self, _all: bool) -> None:
+        self.selection_cleared = True
 
     def Save3(self, _options: int) -> list:
         """comtypes' shape: the [in, out] Errors and Warnings, then the result."""
@@ -92,27 +267,12 @@ class _Document:
         self.session.saves.append(self.path)
         return [0, 0, True]
 
-    def ForceRebuild3(self, _top_only: bool) -> bool:
+    def EditRebuild3(self) -> bool:
         self.rebuilt = self.path not in self.session.refuse_rebuild
+        hook = self.session.on_rebuild.get(self.path)
+        if self.rebuilt and hook is not None:
+            hook(self)
         return self.rebuilt
-
-    def SaveAs3(self, name: str, _version: int, options: int) -> int:
-        assert self.rebuilt, "a print must be exported after the REV cell refresh"
-        assert options == package_native.SW_SAVE_SILENT, (
-            f"export_pdf must pass SW_SAVE_SILENT (1), got {options!r}"
-        )
-        self.session.export_dpi_seen.append(
-            self.session.prefs[package_native._PREF_PDF_SHADED_DRAFT_DPI]
-        )
-        self.session.export_options_seen.append(options)
-        if self.session.fail_export:
-            raise RuntimeError("simulated SaveAs3 failure")
-        if self.session.pdf_writer is not None:
-            self.session.pdf_writer(self.path, Path(name))
-        else:
-            Path(name).write_bytes(b"%PDF fake print")
-        self.session.exports.append((self.path, Path(name)))
-        return self.session.export_return_code
 
 
 class _Session:
@@ -130,8 +290,12 @@ class _Session:
         self.refuse_rebuild: set[Path] = set()
         self.rewrite_children_on_save: dict[Path, list[Path]] = {}
         self.fail_export = False
-        self.export_return_code: Any = 0
+        self.export_result: Any = [0, 0, True]
         self.pdf_writer = None
+        self.drawing_sheets: dict[Path, dict[str, list[_View]]] = {}
+        self.flushed_views: list[tuple[Path, str, str]] = []
+        self.activated_sheets: list[tuple[Path, str]] = []
+        self.on_rebuild: dict[Path, Any] = {}
         # (swFileLoadError_e, swFileLoadWarning_e) an open reports, by path.
         self.load_codes: dict[Path, tuple[int, int]] = {}
         self.prefs: dict[int, int] = {
@@ -282,6 +446,41 @@ def test_comtypes_returns_save3_errors_and_warnings_before_the_result():
     model = _Model().QueryInterface(typelib.IModelDoc2)
 
     assert model.Save3(package_native.SW_SAVE_SILENT) == [0x4, 0x1, False]
+
+
+def test_comtypes_returns_extension_saveas3_errors_and_warnings_before_the_result():
+    from comtypes import COMObject
+
+    typelib = _solidworks_typelib()
+
+    class _Ext(COMObject):
+        _com_interfaces_ = [typelib.IModelDocExtension]
+
+        def SaveAs3(
+            self,
+            this,
+            _name,
+            _version,
+            _options,
+            _export_data,
+            _adv_options,
+            errors,
+            warnings,
+            result,
+        ):
+            del this
+            errors[0] = 0x2
+            warnings[0] = 0x8
+            result[0] = True
+            return 0
+
+    ext = _Ext().QueryInterface(typelib.IModelDocExtension)
+
+    assert ext.SaveAs3("out.pdf", 0, package_native.SW_SAVE_SILENT, None, None, 0, 0) == [
+        0x2,
+        0x8,
+        True,
+    ]
 
 
 def _opened(tmp_path: Path, errors: int, warnings: int) -> tuple[_Session, Path]:
@@ -471,7 +670,7 @@ def test_stamp_release_fails_when_a_drawing_rebuild_fails(packaged):
     out, session, docs = packaged
     session.refuse_rebuild.add(docs["native_drawing"])
 
-    with pytest.raises(RuntimeError, match="ForceRebuild3 failed on solidworks/pd-platen-guide"):
+    with pytest.raises(RuntimeError, match="EditRebuild3 failed on solidworks/pd-platen-guide"):
         package_native.stamp_release(session, out, "v57")
     assert docs["native_drawing"] not in session.saves
 
@@ -644,7 +843,8 @@ def test_finish_release_prints_fails_when_reexport_drifts_outside_build_rev(
     tmp_path: Path, monkeypatch
 ):
     """Re-export drift (e.g., a moved geometry line or edited dimension) must
-    fail the compare_drawings gate even when REV and BUILD are stamped v57."""
+    fail the compare_drawings gate even when REV and BUILD are stamped v57,
+    include exact run/character deltas, and write forensic artefacts."""
     build_pdf = _pdf_streams(
         tmp_path / "cad" / "out" / "pdf" / "pd-platen-guide.pdf",
         [_title_block_stream("DEV", "DEV", extra=_text_cmd("12.50", 300, 500, 12))],
@@ -655,7 +855,9 @@ def test_finish_release_prints_fails_when_reexport_drifts_outside_build_rev(
         out / "pdf" / "pd-platen-guide.pdf",
         [_title_block_stream("v57", "v57", extra=_text_cmd("12.60", 300, 500, 12))],
     )
+    failures_dir = tmp_path / "failures" / "package-stamp"
     monkeypatch.setattr(package_native, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(package_native, "FAILURES_DIR", failures_dir)
     monkeypatch.setattr(
         package_native,
         "DRAWING_OUTPUTS",
@@ -673,10 +875,130 @@ def test_finish_release_prints_fails_when_reexport_drifts_outside_build_rev(
         {"pd_platen_guide": (DrawingLayout.LANDSCAPE,)},
     )
 
-    with pytest.raises(RuntimeError, match="drifted from build print"):
+    with pytest.raises(RuntimeError, match="drifted from build print") as exc_info:
         package_native.finish_release_prints(
             out, "v57", {"pd_platen_guide": drifted_pdf}
         )
+    message = str(exc_info.value)
+    assert "old_stamp=['DEV', 'DEV']" in message
+    assert "new_stamp=['v57', 'v57']" in message
+    assert "runs_removed=['12.50']" in message
+    assert "runs_added=['12.60']" in message
+    assert "chars_removed={'5': 1}" in message
+    assert "chars_added={'6': 1}" in message
+
+    bundles = list((failures_dir / "pd_platen_guide").iterdir())
+    assert len(bundles) == 1
+    bundle = bundles[0]
+    assert (bundle / "comparison.json").is_file()
+    assert (bundle / "release-pd-platen-guide.pdf").is_file()
+    assert (bundle / "diff-page-1.png").is_file()
+    comparison = json.loads((bundle / "comparison.json").read_text("utf-8"))
+    assert comparison["drawing"] == "pd_platen_guide"
+    assert comparison["comparison"]["pages"][0]["text_diff"]["runs_removed"] == ["12.50"]
+    assert comparison["comparison"]["pages"][0]["text_diff"]["runs_added"] == ["12.60"]
+
+
+def test_stamp_slddrw_fails_fast_on_first_drifted_drawing_before_opening_second(
+    tmp_path: Path, monkeypatch
+):
+    """Fail-fast verification runs right after each PDF export so drift on the
+    first drawing aborts immediately instead of stamping all remaining sheets."""
+    cad_out = tmp_path / "cad" / "out"
+    pack_dir = cad_out / "release" / "pack"
+    native_dir = cad_out / "release" / "native"
+    failures_dir = cad_out / "reports" / "failures" / "package-stamp"
+    slddrw_pack = pack_dir / "slddrw"
+    slddrw_pack.mkdir(parents=True)
+
+    part_a = slddrw_pack / "aa-first.SLDPRT"
+    part_b = slddrw_pack / "bb-second.SLDPRT"
+    drw_a = slddrw_pack / "aa-first.SLDDRW"
+    drw_b = slddrw_pack / "bb-second.SLDDRW"
+    for path, content in (
+        (part_a, b"prt-a"),
+        (part_b, b"prt-b"),
+        (drw_a, b"drw-a"),
+        (drw_b, b"drw-b"),
+    ):
+        path.write_bytes(content)
+
+    build_a = _pdf_streams(
+        cad_out / "pdf" / "aa-first.pdf",
+        [_title_block_stream("DEV", "DEV", extra=_text_cmd("OLD", 300, 500, 12))],
+        title="First Drawing",
+    )
+    build_b = _pdf_streams(
+        cad_out / "pdf" / "bb-second.pdf",
+        [_title_block_stream("DEV", "DEV")],
+        title="Second Drawing",
+    )
+    (pack_dir / package_native.PACK_MANIFEST_NAME).write_text(
+        json.dumps(
+            {
+                "schema": package_native.PACK_MANIFEST_SCHEMA,
+                "tree_sha256": {"slddrw": package_native._tree_sha256(slddrw_pack)},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(package_native, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(package_native, "FAILURES_DIR", failures_dir)
+    monkeypatch.setattr(package_native._config, "release_revision", lambda: "v57")
+    monkeypatch.setattr(package_native._watchdog, "start", lambda: None)
+    monkeypatch.setattr(package_native._watchdog, "stop", lambda: None)
+    monkeypatch.setattr(
+        package_native._seat_session, "release_seat_working_directory", lambda _sw: None
+    )
+    monkeypatch.setattr(
+        package_native,
+        "DRAWING_OUTPUTS",
+        {
+            "aa_first": {
+                "slddrw": cad_out / "slddrw" / "aa-first.SLDDRW",
+                "pdf": build_a,
+                "png": cad_out / "png" / "aa-first_drawing.png",
+            },
+            "bb_second": {
+                "slddrw": cad_out / "slddrw" / "bb-second.SLDDRW",
+                "pdf": build_b,
+                "png": cad_out / "png" / "bb-second_drawing.png",
+            },
+        },
+    )
+    monkeypatch.setattr(
+        package_native,
+        "DRAWING_SOURCES",
+        {"aa_first": "aa-first.SLDPRT", "bb_second": "bb-second.SLDPRT"},
+    )
+    monkeypatch.setattr(
+        package_native,
+        "DRAWING_LAYOUTS",
+        {
+            "aa_first": (DrawingLayout.LANDSCAPE,),
+            "bb_second": (DrawingLayout.LANDSCAPE,),
+        },
+    )
+
+    native_part_a = (native_dir / "slddrw" / "aa-first.SLDPRT").resolve()
+    native_part_b = (native_dir / "slddrw" / "bb-second.SLDPRT").resolve()
+    native_drw_a = (native_dir / "slddrw" / "aa-first.SLDDRW").resolve()
+    native_drw_b = (native_dir / "slddrw" / "bb-second.SLDDRW").resolve()
+    session = _Session(
+        {native_drw_a: [native_part_a], native_drw_b: [native_part_b]}
+    )
+    session.pdf_writer = lambda _src, dest: _pdf_streams(
+        dest, [_title_block_stream("v57", "v57", extra=_text_cmd("NEW", 300, 500, 12))]
+    )
+    monkeypatch.setattr(package_native, "attach_solidworks", lambda: (session, "35.0"))
+
+    with pytest.raises(RuntimeError, match="runs_removed=\\['OLD'\\].*runs_added=\\['NEW'\\]"):
+        package_native.package_stamp_tree(pack_dir, native_dir, "slddrw")
+
+    assert native_drw_a in session.opened
+    assert native_drw_b not in session.opened
+    assert session.resident == []
 
 
 def test_build_print_is_never_a_release_print(tmp_path: Path):
@@ -939,13 +1261,214 @@ def test_export_pdf_passes_silent_option_and_rejects_nonzero_save_error(tmp_path
     package_native.export_pdf(session, doc, pdf)
     assert session.export_options_seen == [package_native.SW_SAVE_SILENT]
 
-    session.export_return_code = 0x10  # swFileLockError
+    session.export_result = [0x10, 0, True]  # swFileLockError even with ok=True
     with pytest.raises(RuntimeError, match="swFileSaveError_e 0x10"):
         package_native.export_pdf(session, doc, pdf)
 
-    session.export_return_code = True  # non-int bool must also fail closed
-    with pytest.raises(RuntimeError, match="result True"):
+    session.export_result = [0, 0, False]  # ok=False must also fail closed
+    with pytest.raises(RuntimeError, match="success=False"):
         package_native.export_pdf(session, doc, pdf)
+
+    session.export_result = 0  # non-sequence status must fail closed
+    with pytest.raises(RuntimeError, match="invalid status"):
+        package_native.export_pdf(session, doc, pdf)
+
+
+def test_stamp_drawings_cycles_only_cropped_shaded_views_and_probes_lazily(
+    tmp_path: Path, monkeypatch
+):
+    tree = tmp_path / "slddrw"
+    part, drw = _tree(tree, ["ch-amplitude-bar.SLDPRT", "ch-amplitude-bar.SLDDRW"])
+    monkeypatch.setattr(package_native, "DRAWING_OUTPUTS", {})
+    monkeypatch.setattr(package_native, "DRAWING_SOURCES", {})
+
+    probe_calls: list[Path] = []
+    real_probe = package_native._probe_drawing_state
+
+    def _spy_probe(document: Any) -> dict[str, Any]:
+        probe_calls.append(document.path)
+        return real_probe(document)
+
+    monkeypatch.setattr(package_native, "_probe_drawing_state", _spy_probe)
+
+    dim = _DisplayDimension("BarSection@Sketch1", text={1: "(", 2: ")", 3: "1/4 SQ STOCK"})
+    iso_cropped = _View(
+        "Drawing View5",
+        orientation="*Isometric",
+        display_mode=3,
+        shaded_edges=True,
+        cropped=True,
+        cthread_hq=True,
+        on_update=lambda v: session.flushed_views.append((drw, "Sheet1", v)),
+    )
+    iso_uncropped = _View(
+        "Drawing View7",
+        orientation="*Isometric",
+        display_mode=3,
+        shaded_edges=True,
+        cropped=False,
+        cthread_hq=True,
+        on_update=lambda v: session.flushed_views.append((drw, "Sheet1", v)),
+    )
+    front = _View(
+        "Drawing View1",
+        orientation="*Front",
+        display_mode=1,
+        shaded_edges=False,
+        dimensions=[dim],
+        on_update=lambda v: session.flushed_views.append((drw, "Sheet1", v)),
+    )
+    sheet2_view = _View(
+        "Drawing View6",
+        orientation="*Top",
+        display_mode=1,
+        shaded_edges=False,
+        on_update=lambda v: session.flushed_views.append((drw, "Sheet2", v)),
+    )
+    session = _Session({drw: [part]})
+    session.disk[part] = {"Revision": "v57"}
+    session.drawing_sheets[drw] = {
+        "Sheet1": [front, iso_cropped, iso_uncropped],
+        "Sheet2": [sheet2_view],
+    }
+
+    package_native.stamp_drawings(session, tree, "v57", pdf_dir=None)
+
+    assert session.flushed_views == [
+        (drw, "Sheet1", "Drawing View1"),
+        (drw, "Sheet1", "Drawing View5"),
+        (drw, "Sheet1", "Drawing View7"),
+        (drw, "Sheet2", "Drawing View6"),
+    ]
+    # Only CROPPED Shaded-With-Edges views cycle HLR -> precision Shaded-With-Edges;
+    # uncropped shaded views (e.g. draw_pd_feed_rack cosmetic threads) and non-shaded
+    # views are left untouched.
+    assert iso_cropped.display_mode_calls == [
+        (False, package_native._SW_DISPLAY_HLR, False, False, True),
+        (False, package_native._SW_DISPLAY_SHADED, False, True, True),
+    ]
+    assert iso_uncropped.display_mode_calls == []
+    assert front.display_mode_calls == []
+    assert sheet2_view.display_mode_calls == []
+    # Healthy stamps do NOT pay for COM drawing-state probing.
+    assert probe_calls == []
+    # Multi-sheet walk always restores Sheet1 after flushing.
+    assert session.activated_sheets[-1] == (drw, "Sheet1")
+
+
+def test_flush_drawing_views_verifies_hlr_transition_and_cthread_quality(tmp_path: Path):
+    drw = (tmp_path / "a.SLDDRW").resolve()
+    drw.write_bytes(b"drw")
+    session = _Session({})
+
+    bad_hlr = _View(
+        "Iso1", orientation="*Isometric", display_mode=3, shaded_edges=True, cropped=True
+    )
+    bad_hlr.refuse_hlr = True
+    session.drawing_sheets[drw] = {"Sheet1": [bad_hlr]}
+    with pytest.raises(RuntimeError, match="HLR transition.*did not take"):
+        package_native._flush_drawing_views(_Document(session, drw), "slddrw/a.SLDDRW")
+
+    bad_cthread = _View(
+        "Iso2",
+        orientation="*Isometric",
+        display_mode=3,
+        shaded_edges=True,
+        cropped=True,
+        cthread_hq=True,
+    )
+    bad_cthread.drop_cthread_on_mode_change = True
+    session.drawing_sheets[drw] = {"Sheet1": [bad_cthread]}
+    with pytest.raises(RuntimeError, match="dropped cosmetic thread quality to draft"):
+        package_native._flush_drawing_views(_Document(session, drw), "slddrw/a.SLDDRW")
+
+
+def test_iter_drawing_views_warns_instead_of_masking_primary_exception_on_sheet_restore(
+    tmp_path: Path, capsys
+):
+    drw = (tmp_path / "multi.SLDDRW").resolve()
+    drw.write_bytes(b"drw")
+    session = _Session({})
+    v1 = _View("View1")
+    v2 = _View("View2")
+    session.drawing_sheets[drw] = {"Sheet1": [v1], "Sheet2": [v2]}
+    doc = _Document(session, drw)
+
+    # First activation of Sheet1/Sheet2 succeeds; restore of Sheet1 on unwind fails.
+    activations = 0
+    real_activate = doc.ActivateSheet
+
+    def _fail_restore(name: str) -> bool:
+        nonlocal activations
+        activations += 1
+        if activations >= 3:
+            return False
+        return real_activate(name)
+
+    doc.ActivateSheet = _fail_restore  # type: ignore[method-assign]
+
+    with pytest.raises(RuntimeError, match="primary failure"):
+        for sheet_name, _view in package_native._iter_drawing_views(doc):
+            if sheet_name == "Sheet2":
+                raise RuntimeError("primary failure")
+
+    assert "failed to restore first sheet 'Sheet1'" in capsys.readouterr().err
+
+
+def test_verify_release_print_evaluates_lazy_probe_only_on_drift(
+    tmp_path: Path, monkeypatch
+):
+    monkeypatch.setattr(package_native, "FAILURES_DIR", tmp_path / "failures")
+    build_pdf = _pdf_streams(
+        tmp_path / "build.pdf",
+        [_title_block_stream("DEV", "DEV", extra=_text_cmd("OLD", 300, 500, 12))],
+    )
+    same_pdf = _pdf_streams(
+        tmp_path / "same.pdf",
+        [_title_block_stream("v57", "v57", extra=_text_cmd("OLD", 300, 500, 12))],
+    )
+    drifted_pdf = _pdf_streams(
+        tmp_path / "drifted.pdf",
+        [_title_block_stream("v57", "v57", extra=_text_cmd("NEW", 300, 500, 12))],
+    )
+    probe_calls = 0
+
+    def _probe_factory() -> dict[str, Any]:
+        nonlocal probe_calls
+        probe_calls += 1
+        return {
+            "views": [
+                {
+                    "sheet": "Sheet1",
+                    "view": "Iso1",
+                    "orientation": "*Isometric",
+                    "display_mode": 3,
+                    "shaded_edges": True,
+                    "faceted": False,
+                    "cthread_hq": True,
+                }
+            ],
+            "dimension_count": 3,
+            "decorated_dimensions": [],
+        }
+
+    # Unchanged print must never invoke probe_factory.
+    ok = package_native.verify_release_print_matches_build(
+        build_pdf, same_pdf, name="ch_test", probe_factory=_probe_factory
+    )
+    assert ok["unchanged"] is True
+    assert probe_calls == 0
+
+    # Drifted print invokes probe_factory once and writes probe into comparison.json.
+    with pytest.raises(RuntimeError, match=r"probe=\[dims=3\(decorated=0\)"):
+        package_native.verify_release_print_matches_build(
+            build_pdf, drifted_pdf, name="ch_test", probe_factory=_probe_factory
+        )
+    assert probe_calls == 1
+    bundles = list((tmp_path / "failures" / "ch_test").iterdir())
+    assert len(bundles) == 1
+    saved = json.loads((bundles[0] / "comparison.json").read_text(encoding="utf-8"))
+    assert saved["probe"]["dimension_count"] == 3
 
 
 def test_cli_validates_stamp_out_overlap_and_pack_dir_flag_name(

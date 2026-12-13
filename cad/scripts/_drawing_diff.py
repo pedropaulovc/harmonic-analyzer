@@ -1,7 +1,10 @@
 """Offline, deterministic red/blue drawing-PDF overlays for release assets.
 
 Only geometrically identified BUILD/REV *values* in the template's lower-right
-216 x 66 mm title block are normalized. No title-block rectangle is erased.
+216 x 66 mm title block are normalized; when ``BUILD`` pairs with an adjacent
+version token, its tight ``BUILD`` label box is also pixel-masked to tolerate
+horizontal re-centering while the printed ``BUILD`` characters remain checked
+in the character inventory. No title-block rectangle is erased.
 The 144 dpi comparison matches ink in both directions within one pixel along
 each axis and 68 grayscale levels. There is no minimum changed area: isolated
 high-contrast additions/removals survive. Printed-character inventory changes
@@ -34,7 +37,7 @@ import json
 import os
 import re
 import tempfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -76,6 +79,9 @@ class _Raster:
     # The BUILD/REV values the masks cover, in page order: what a reader of
     # a comparison needs to see was ignored, never compared.
     stamp: tuple[str, ...] = ()
+    # Non-ignored visible text runs (one string per PDF text object, trimmed),
+    # used only to report human-readable text diffs when ``text`` changes.
+    runs: tuple[str, ...] = ()
 
 
 def _box(glyphs: list[_Glyph]) -> tuple[int, int, int, int]:
@@ -114,7 +120,12 @@ def _device_box(
 
 def _stamp_text(
     page: pdfium.PdfPage, width: int, height: int
-) -> tuple[list[tuple[int, int, int, int]], tuple[str, ...], tuple[str, ...]]:
+) -> tuple[
+    list[tuple[int, int, int, int]],
+    tuple[str, ...],
+    tuple[str, ...],
+    tuple[str, ...],
+]:
     """Find value glyphs by label geometry, not PDF extraction order.
 
     SolidWorks writes text items as distinct text objects. In particular REV's
@@ -199,6 +210,12 @@ def _stamp_text(
                 ignored.add(id(glyph))
                 left, top, right, bottom = glyph.box
                 boxes.append((left - 1, top - 1, right + 1, bottom + 1))
+            if label == "BUILD":
+                # BUILD <id> is center-aligned in the title block: replacing
+                # DEV with vNN shifts the BUILD prefix horizontally by >1px.
+                # Mask only its tight label box for pixels (never in ``ignored``)
+                # so the printed characters "BUILD" remain strictly verified.
+                boxes.append((lx0 - 1, ly0 - 1, lx1 + 1, ly1 + 1))
 
     # A visible-character multiset is invariant to text-object splitting and
     # paint order. Its only purpose is protecting textual edits from the visual
@@ -212,7 +229,12 @@ def _stamp_text(
             if id(glyph) not in ignored and not glyph.char.isspace()
         )
     )
-    return boxes, text, tuple(stamp)
+    visible_runs = tuple(
+        run
+        for glyphs in runs.values()
+        if (run := "".join(g.char for g in glyphs if id(g) not in ignored).strip())
+    )
+    return boxes, text, tuple(stamp), visible_runs
 
 
 @contextmanager
@@ -243,8 +265,8 @@ def _raster(document: pdfium.PdfDocument, index: int, path: Path) -> _Raster:
         finally:
             bitmap.close()
         height, width = gray.shape
-        boxes, text, stamp = _stamp_text(page, width, height)
-        return _Raster(gray, size, boxes, text, stamp)
+        boxes, text, stamp, visible_runs = _stamp_text(page, width, height)
+        return _Raster(gray, size, boxes, text, stamp, visible_runs)
     except Exception as error:
         raise ValueError(f"Cannot render drawing PDF {path}, page {index + 1}: {error}") from error
     finally:
@@ -359,6 +381,34 @@ def render_pages(path: Path) -> list[_Raster]:
         return [_raster(document, index, path) for index in range(len(document))]
 
 
+def _text_diff(old: _Raster, new: _Raster) -> dict[str, Any]:
+    """Structured character- and text-run deltas between two rendered pages."""
+    old_chars, new_chars = Counter(old.text), Counter(new.text)
+    old_runs, new_runs = Counter(old.runs), Counter(new.runs)
+    return {
+        "old_stamp": list(old.stamp),
+        "new_stamp": list(new.stamp),
+        "chars_removed": dict(sorted((old_chars - new_chars).items())),
+        "chars_added": dict(sorted((new_chars - old_chars).items())),
+        "runs_removed": sorted((old_runs - new_runs).elements()),
+        "runs_added": sorted((new_runs - old_runs).elements()),
+    }
+
+
+def render_page_diff_overlays(old_path: Path, new_path: Path) -> list[tuple[int, bytes]]:
+    """Render red/blue diff overlay PNG bytes for every changed page (1-based)."""
+    old_pages = render_pages(old_path)
+    new_pages = render_pages(new_path)
+    overlays: list[tuple[int, bytes]] = []
+    for index in range(max(len(old_pages), len(new_pages))):
+        old = old_pages[index] if index < len(old_pages) else None
+        new = new_pages[index] if index < len(new_pages) else None
+        png, _text_changed, changed = _overlay(old, new)
+        if changed and png is not None:
+            overlays.append((index + 1, png))
+    return overlays
+
+
 def compare_pages(old_pages: list[_Raster], new_pages: list[_Raster]) -> dict[str, Any]:
     """Whether two rendered PDFs print the same sheet under this module's page rule.
 
@@ -368,7 +418,8 @@ def compare_pages(old_pages: list[_Raster], new_pages: list[_Raster]) -> dict[st
     directions within ``SPATIAL_TOLERANCE_PIXELS`` and ``ANTIALIAS_TOLERANCE``
     grey levels. It stops at the first changed page. Each compared page
     reports the BUILD/REV values masked on either side and how many pixels
-    differ at all once they are masked (zero: identical rasters).
+    differ at all once they are masked (zero: identical rasters); when
+    printed characters differ, ``text_diff`` reports character and run deltas.
     """
     if len(old_pages) != len(new_pages):
         return {
@@ -379,14 +430,15 @@ def compare_pages(old_pages: list[_Raster], new_pages: list[_Raster]) -> dict[st
     pages: list[dict[str, Any]] = []
     for index, (old, new) in enumerate(zip(old_pages, new_pages, strict=True)):
         before, after, _removed, _added, text_changed, changed = _changes(old, new)
-        pages.append(
-            {
-                "page": index + 1,
-                "old_stamp": list(old.stamp),
-                "new_stamp": list(new.stamp),
-                "pixels_differing": int(np.count_nonzero(before != after)),
-            }
-        )
+        page_entry: dict[str, Any] = {
+            "page": index + 1,
+            "old_stamp": list(old.stamp),
+            "new_stamp": list(new.stamp),
+            "pixels_differing": int(np.count_nonzero(before != after)),
+        }
+        if text_changed:
+            page_entry["text_diff"] = _text_diff(old, new)
+        pages.append(page_entry)
         if changed:
             if old.size_points != new.size_points:
                 what = "page size changed"
@@ -477,7 +529,9 @@ def _index(summary: dict[str, Any]) -> bytes:
         '<span class="shared">Light gray: shared ink</span></p>'
         f"<p>Pages: {counts['changed']} changed, {counts['added']} added, "
         f"{counts['removed']} removed, {counts['unchanged']} unchanged (omitted).</p>"
-        "<p>Only geometrically identified title-block BUILD/REV values are masked. "
+        "<p>Only geometrically identified title-block BUILD/REV values are masked "
+        "(plus the tight BUILD label box for pixel shifts when paired with a "
+        "centered version token; BUILD characters remain checked in extracted text). "
         f"At {summary['dpi']} dpi, ink is matched in both directions within "
         f"{summary['spatial_tolerance_pixels']} pixel along each axis "
         f"(Chebyshev distance) and {summary['antialias_intensity_tolerance']} "
