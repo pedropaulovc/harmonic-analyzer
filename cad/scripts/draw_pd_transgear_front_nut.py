@@ -33,6 +33,7 @@ import math
 import sys
 from typing import Any
 
+from solidworks_mcp.adapters import sw_type_info as _sw_type_info
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
@@ -180,8 +181,11 @@ PROFILE_KEEP = {
         _PROFILE_BOTTOM - 0.010,
     ),
     "NutOd": (_PROFILE_REAR_X + 0.085, PROFILE_CENTER[1]),
+    # The .04 bevel leg is only 5.08 mm wide at 5:1 — narrower than the text —
+    # so offset the text onto a clean horizontal shoulder right of the bevel's
+    # foot extension line and outside arrowhead (rule 14).
     "BevelAxial": (
-        profile_x(LENGTH - BEVEL_AXIAL / 2.0),
+        _BEVEL_FOOT_X + 0.014,
         _PROFILE_TOP + 0.012,
     ),
     "BevelAngle": (
@@ -255,12 +259,16 @@ TAPPED_HOLE_NOTE = "Tapped Hole"
 TAPPED_HOLE_NOTES = 2
 
 # The rear face's thrust finish: picked on its edge below the axis, the
-# symbol right of the profile below the O.D. dimension.
+# symbol stood far enough right of the rear face (+18 mm) for the ~6.35 mm
+# bent-leader shoulder plus a clear ~33° arrowed run onto the face, while its
+# method row stays well left of the O.D. text and below the set-screw callout.
+# At +6 mm the bent shoulder reached the vertical rear edge and buried the
+# arrowhead vertically along it.
 REAR_FACE_PICK = (
     _PROFILE_REAR_X,
     PROFILE_CENTER[1] - (TAP_DRILL_DIA + OD) / 4.0 * _S,
 )
-REAR_FACE_SYMBOL = (_PROFILE_REAR_X + 0.006, _PROFILE_BOTTOM + 0.004)
+REAR_FACE_SYMBOL = (_PROFILE_REAR_X + 0.018, _PROFILE_BOTTOM + 0.004)
 FINISH_CHAR_HEIGHT = 0.0025
 ISO_NOTE_XY = (0.320, 0.150)
 
@@ -601,6 +609,19 @@ def _mark_axis(adapter: Any, view: Any) -> None:
         raise RuntimeError("failed to centre-mark the nut's tapped bore")
 
 
+def _use_iso_1302_2002_surface_finish(drawing_model: Any) -> None:
+    """Use ISO 1302:2002 (aligned with ASME Y14.36-2018) for surface-texture
+    symbols so SolidWorks omits the ISO 21920-1 profile dash above the triangle."""
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    preference = _sw_type_info.constant("swDetailingSFSymbolStandard")
+    option = _sw_type_info.constant("swDetailingNoOptionSpecified")
+    standard = _sw_type_info.constant("swDetailingSFSymbolStandard_1302_2002")
+    if not extension.SetUserPreferenceInteger(preference, option, standard):
+        raise RuntimeError("failed to set ISO 1302:2002 surface-finish standard")
+    if int(extension.GetUserPreferenceInteger(preference, option)) != standard:
+        raise RuntimeError("ISO 1302:2002 surface-finish standard did not persist")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -632,6 +653,7 @@ def build(adapter: Any) -> dict[str, str]:
         layout=SPEC.layout,
         unit=part_drawing_unit(PART_STEM),
     )
+    _use_iso_1302_2002_surface_finish(drawing_model)
     stamp_drawing_summary(
         adapter,
         drawing_model,
@@ -758,6 +780,7 @@ def build(adapter: Any) -> dict[str, str]:
         adapter,
         profile,
         edge_xy=REAR_FACE_PICK,
+        leader_attach_xy=REAR_FACE_PICK,
         symbol_xy=REAR_FACE_SYMBOL,
         control=surface_finish_by_key(SURFACE_FINISHES, "washer_face"),
         label="nut rear face finish",
