@@ -138,21 +138,16 @@ THREAD = "#4-40"
 THREAD_MAJOR = THREAD_MAJOR_MM[THREAD]
 # Where the tap's axis breaks into the rod bore.
 TAP_BREAKOUT_X = ROD_BORE_DIA / 2.0
-# Full thread from the spigot face to that breakout: the callout's thread
-# depth, its nominal (REF on the sheet: the rod bore ends the thread).
+# Full thread from the spigot face to that breakout: the nominal thread
+# length (used by engagement/tap-reach checks and feature metadata).
 TAP_LENGTH = SPIGOT_FACE_X - TAP_BREAKOUT_X
-# The tap drill runs on to the bore axis: its full Ø clears the near wall and
-# its point stops in the bore, short of the far wall (the spec proves both at
-# the printed worst case).  A blind tap, not up-to-next: the callout states
-# the drill depth and the REF thread depth instead of a THRU the far wall
-# would contradict.
-TAP_DRILL_DEPTH = SPIGOT_FACE_X
+# Native Up To Next (#4-40) tap from the spigot face into the rod bore: both
+# the tap drill and the thread terminate cleanly at the near wall of the
+# Ø.257 rod bore (no blind depth into open air).
 TAP_SPEC = HoleSpec(
     "tapped",
     THREAD,
-    end="blind",
-    depth_mm=TAP_DRILL_DEPTH,
-    overrides_mm={"ThreadDepth": TAP_LENGTH},
+    end="through_next",
 )
 TAP_DRILL_DIA = blind_cut_dia_mm(TAP_SPEC)
 
@@ -214,8 +209,8 @@ if not ROD_BORE_DIA < HEX_AF:
     raise AssertionError("MHA-MG-06 rod bore breaks through a flat")
 if not TAP_DRILL_DIA < ROD_BORE_DIA:
     raise AssertionError("MHA-MG-06 tap drill does not end inside the rod bore")
-if not 0.0 < TAP_LENGTH < TAP_DRILL_DEPTH:
-    raise AssertionError("MHA-MG-06 tap drill stops short of the thread it carries")
+if not 0.0 < TAP_LENGTH < SPIGOT_FACE_X:
+    raise AssertionError("MHA-MG-06 tap length exceeds the spigot-to-bore station")
 if not THREAD_MAJOR < GROOVE_ROOT_DIA:
     raise AssertionError("MHA-MG-06 thread breaks into the groove")
 if not VROD_DIA < ROD_BORE_DIA:

@@ -196,11 +196,12 @@ def test_thumb_screw_tap_runs_axially_into_the_rod_bore() -> None:
     assert spec.TAP_SPEC is geom.TAP_SPEC
     assert geom.TAP_SPEC.kind == "tapped"
     assert geom.TAP_SPEC.size == "#4-40"
-    # Blind, not up-to-next: the callout states both depths, never THRU.
-    assert geom.TAP_SPEC.end == "blind"
-    assert geom.TAP_SPEC.depth_mm == geom.TAP_DRILL_DEPTH == geom.SPIGOT_FACE_X
-    assert geom.TAP_SPEC.overrides_mm == {"ThreadDepth": geom.TAP_LENGTH}
-    # Full thread from the spigot face to where the tap's axis meets the bore.
+    # Up-to-next into the rod bore: no blind depth into open air.
+    assert geom.TAP_SPEC.end == "through_next"
+    assert geom.TAP_SPEC.depth_mm == 0.0
+    assert geom.TAP_SPEC.overrides_mm == {}
+    assert not hasattr(geom, "TAP_DRILL_DEPTH")
+    # Nominal thread length from the spigot face to where the tap's axis meets the bore.
     assert geom.TAP_LENGTH == pytest.approx(12.446 - 0.1285 * 25.4, abs=1e-9)
     assert geom.TAP_LENGTH == pytest.approx(
         geom.OVERALL_LENGTH - geom.ROD_STATION - geom.ROD_BORE_DIA / 2.0, abs=1e-9
@@ -208,15 +209,12 @@ def test_thumb_screw_tap_runs_axially_into_the_rod_bore() -> None:
     assert geom.TAP_DRILL_DIA < geom.ROD_BORE_DIA
     # Full thread from the face to the bore, well over 1.5D.
     assert geom.TAP_LENGTH >= 1.5 * geom.THREAD_MAJOR
-    # The extent row under the thread says INTO the bore; the prefix only
-    # names the work.
-    assert spec.TAP_PROCESS == "TAP"
-    assert spec.TAP_DEPTH_PLACES == 2
-    assert spec.TAP_CALLOUT_PRECISION == {
-        "hw-tapdrldia": 3,
-        "hw-tapdrldepth": 2,
-        "hw-threaddepth": 2,
-    }
+    # Size-first through-to-bore callout: DRILL THRU TO ROD BORE over FULL
+    # THREAD TO ROD BORE; only the drill Ø carries a native length variable.
+    assert spec.TAP_DRILL_PROCESS == "DRILL"
+    assert spec.TAP_DRILL_EXTENT == "THRU TO ROD BORE"
+    assert spec.TAP_EXTENT_CALLOUT == "FULL THREAD TO ROD BORE"
+    assert spec.TAP_CALLOUT_PRECISION == {"hw-tapdrldia": 3}
 
 
 def test_a_bottoming_tap_reaches_full_thread_through_the_wall_and_stops_short() -> None:
@@ -251,11 +249,14 @@ def test_a_bottoming_tap_reaches_full_thread_through_the_wall_and_stops_short() 
     assert spec.TAP_STOP_WINDOW == pytest.approx(2.0 * half_chord - 2.0 * pitch, abs=1e-9)
     assert spec.TAP_STOP_WINDOW > 0.0
     assert spec.TAP_EXTENT_CALLOUT == "FULL THREAD TO ROD BORE"
-    for retired in ("PLUG_TAP_USABLE_LENGTH", "PLUG_TAP_LEAD", "TAP_TOOL_NOTE"):
+    for retired in (
+        "PLUG_TAP_USABLE_LENGTH",
+        "PLUG_TAP_LEAD",
+        "TAP_TOOL_NOTE",
+        "TAP_DRILL_NEAR_CLEAR",
+        "TAP_DRILL_FAR_CLEAR",
+    ):
         assert not hasattr(spec, retired), retired
-    # The tap drill's full Ø clears the near wall; its point stops short of
-    # the far one.
-    assert spec.TAP_DRILL_NEAR_CLEAR > 0.0 and spec.TAP_DRILL_FAR_CLEAR > 0.0
 
 
 def test_the_bore_datum_holds_the_screw_reach_and_the_rejected_datums_fail() -> None:
@@ -511,101 +512,99 @@ def test_the_builder_fillets_the_shoulder_and_its_volume_is_the_swept_spandrel()
     )
 
 
-def test_the_rod_bore_ends_the_thread_and_its_depth_is_ref() -> None:
-    # The native thread depth is the nominal wall on the tap's axis; the
-    # callout brackets it as REF, so no band governs the thread's extent: the
-    # rod bore does (the callout's extent row).  Review09: a bare depth in the
-    # callout read as controlling while the note said REF.  Review r3 (rule
-    # 7): the extent sat in a general note far from the tap; it is the
-    # callout's own row now, words only (the bore's Ø is its own native
-    # dimension; a typed size would not follow the model).
+def test_the_rod_bore_ends_the_tap_with_no_blind_depth() -> None:
+    # The up-to-next Hole Wizard feature terminates both the tap drill and
+    # the full thread at the rod bore: words only (the bore's Ø is its own
+    # native dimension on the side view; a typed size would not follow it).
+    assert spec.TAP_DRILL_EXTENT == "THRU TO ROD BORE"
     assert spec.TAP_EXTENT_CALLOUT == "FULL THREAD TO ROD BORE"
+    assert not any(ch.isdigit() for ch in spec.TAP_DRILL_EXTENT)
     assert not any(ch.isdigit() for ch in spec.TAP_EXTENT_CALLOUT)
-    assert not hasattr(spec, "TAP_EXTENT_NOTE")
-    assert geom.TAP_SPEC.overrides_mm["ThreadDepth"] == geom.TAP_LENGTH
+    for retired in (
+        "TAP_EXTENT_NOTE",
+        "TAP_DEPTH_PLACES",
+        "TAP_DRILL_DEPTH_VARIABLE",
+        "TAP_THREAD_DEPTH_VARIABLE",
+        "TAP_PROCESS",
+    ):
+        assert not hasattr(spec, retired), retired
     assert geom.TAP_LENGTH == pytest.approx(geom.SPIGOT_FACE_X - geom.ROD_BORE_DIA / 2.0)
-    assert set(spec.TAP_CALLOUT_PRECISION) == {
-        spec.TAP_DRILL_DIA_VARIABLE,
-        spec.TAP_DRILL_DEPTH_VARIABLE,
-        spec.TAP_THREAD_DEPTH_VARIABLE,
-    } == {"hw-tapdrldia", "hw-tapdrldepth", "hw-threaddepth"}
+    assert set(spec.TAP_CALLOUT_PRECISION) == {spec.TAP_DRILL_DIA_VARIABLE} == {"hw-tapdrldia"}
 
 
-# Retry09's definitions, as the resolved parts imply (prefix 5 carries the
-# process and the thread row, callout-above 7 the drill row), under today's
-# process.
+# Native up-to-next Hole Wizard definitions (both part-split layouts observed in
+# SolidWorks templates: drill in 7 / thread in 5, or drill in 5 / thread in 6).
 _NATIVE_DEFINITIONS = {
-    5: "TAP <hw-thread> <HOLE-DEPTH> <hw-threaddepth>",
+    5: "<hw-threaddesc> - <hw-threadclass> <hw-thru>",
     6: "",
-    7: "<MOD-DIAM><hw-tapdrldia> <HOLE-DEPTH> <hw-tapdrldepth>",
+    7: "<MOD-DIAM> <hw-tapdrldia> <hw-thru>",
     8: "",
 }
-_REFERENCED_DEFINITIONS = {
-    **_NATIVE_DEFINITIONS,
-    5: "TAP <hw-thread> <HOLE-DEPTH> (<hw-threaddepth>)",
+_NATIVE_PREFIX_SUFFIX = {
+    5: "<MOD-DIAM><hw-tapdrldia> <hw-thru>",
+    6: "<hw-tapsize>-<hw-threadclass> <hw-thru>",
+    7: "",
+    8: "",
 }
 
 
-def test_thread_depth_definition_gains_reference_brackets_only() -> None:
-    updated = drawing.reference_thread_depth_definitions(dict(_NATIVE_DEFINITIONS))
-    assert updated == _REFERENCED_DEFINITIONS
-
-
-@pytest.mark.parametrize(
-    "definitions",
-    [
-        # Already bracketed: someone else's edit, not the native definition.
-        _REFERENCED_DEFINITIONS,
-        # No thread depth to bracket.
-        {**_NATIVE_DEFINITIONS, 5: "TAP <hw-thread>"},
-        # Two thread depths: which one is the reference is a guess.
-        {**_NATIVE_DEFINITIONS, 8: "<hw-threaddepth>"},
-        # The controlling drill depth missing, or bracketed.
-        {**_NATIVE_DEFINITIONS, 7: "<MOD-DIAM><hw-tapdrldia>"},
-        {**_NATIVE_DEFINITIONS, 7: "<MOD-DIAM><hw-tapdrldia> <HOLE-DEPTH> (<hw-tapdrldepth>)"},
-    ],
-)
-def test_thread_depth_definition_refuses_anything_but_one_bare_variable(
-    definitions: dict[int, str],
-) -> None:
-    with pytest.raises(RuntimeError, match="expected one bare"):
-        drawing.reference_thread_depth_definitions(definitions)
-
-
-def test_thread_extent_is_the_below_definition_under_the_thread() -> None:
-    # The prefix carries the thread row, so the below definition prints the
-    # extent directly under it; nothing else changes.
-    assert drawing.thread_extent_definitions(dict(_REFERENCED_DEFINITIONS)) == {
-        **_REFERENCED_DEFINITIONS,
-        8: "FULL THREAD TO ROD BORE",
+def test_tap_callout_definitions_rewrites_up_to_next_to_through_rod_bore() -> None:
+    assert drawing.tap_callout_definitions(dict(_NATIVE_DEFINITIONS)) == {
+        5: "<hw-threaddesc> FULL THREAD TO ROD BORE",
+        6: "",
+        7: "<MOD-DIAM> <hw-tapdrldia> DRILL THRU TO ROD BORE",
+        8: "",
+    }
+    assert drawing.tap_callout_definitions(dict(_NATIVE_PREFIX_SUFFIX)) == {
+        5: "<MOD-DIAM><hw-tapdrldia> DRILL THRU TO ROD BORE",
+        6: "<hw-tapsize> FULL THREAD TO ROD BORE",
+        7: "",
+        8: "",
+    }
+    multiline = {
+        5: "<MOD-DIAM><hw-tapdrldia> <hw-thru>\n<hw-threaddesc> - <hw-threadclass> <hw-thru>",
+        6: "",
+        7: "",
+        8: "",
+    }
+    assert drawing.tap_callout_definitions(multiline) == {
+        5: "<MOD-DIAM><hw-tapdrldia> DRILL THRU TO ROD BORE\n<hw-threaddesc> FULL THREAD TO ROD BORE",
+        6: "",
+        7: "",
+        8: "",
     }
 
 
 @pytest.mark.parametrize(
     "definitions",
     [
-        # The below row already holds text: someone else's row.
-        {**_REFERENCED_DEFINITIONS, 8: "BREAK EDGE"},
-        # The extent already stated, here or on another row.
-        {**_REFERENCED_DEFINITIONS, 8: "FULL THREAD TO ROD BORE"},
-        {**_REFERENCED_DEFINITIONS, 6: " FULL THREAD TO ROD BORE"},
-        # The thread row is not the prefix's: the below row would sit under
-        # something else.
+        # Blind tap definitions carrying depths must be rejected.
         {
-            **_REFERENCED_DEFINITIONS,
-            5: "TAP",
-            7: "<hw-thread> <HOLE-DEPTH> (<hw-threaddepth>)",
+            5: "<hw-threaddesc> <HOLE-DEPTH> <hw-threaddepth>",
+            6: "",
+            7: "<MOD-DIAM><hw-tapdrldia> <HOLE-DEPTH> <hw-tapdrldepth>",
+            8: "",
         },
+        # Missing one native <hw-thru> token.
+        {**_NATIVE_DEFINITIONS, 5: "<hw-threaddesc> - <hw-threadclass>"},
+        # Missing tap-drill diameter variable.
+        {**_NATIVE_DEFINITIONS, 7: "<MOD-DIAM>.089 <hw-thru>"},
+        # Already rewritten.
+        {
+            5: "<hw-threaddesc> FULL THREAD TO ROD BORE",
+            6: "",
+            7: "<MOD-DIAM> <hw-tapdrldia> DRILL THRU TO ROD BORE",
+            8: "",
+        },
+        # Unexpected part keys.
+        {5: "<MOD-DIAM><hw-tapdrldia> <hw-thru>", 6: "<hw-tapsize> <hw-thru>"},
     ],
 )
-def test_thread_extent_refuses_anything_but_an_empty_below_row_under_the_thread(
+def test_tap_callout_definitions_refuses_blind_or_malformed_definitions(
     definitions: dict[int, str],
 ) -> None:
-    with pytest.raises(RuntimeError, match="empty below definition"):
-        drawing.thread_extent_definitions(definitions)
-
-
-_EXTENT = "FULL THREAD TO ROD BORE"
+    with pytest.raises(RuntimeError):
+        drawing.tap_callout_definitions(definitions)
 
 
 @pytest.mark.parametrize(
@@ -613,160 +612,95 @@ _EXTENT = "FULL THREAD TO ROD BORE"
     [
         (
             {
-                1: "TAP 4-40 UNC-2B <HOLE-DEPTH> (.36)",
-                2: "<MOD-DIAM>.089 <HOLE-DEPTH> .49",
-                3: "",
-                4: _EXTENT,
+                1: "4-40 UNC FULL THREAD TO ROD BORE",
+                2: "",
+                3: "<MOD-DIAM> .089 DRILL THRU TO ROD BORE",
+                4: "",
             },
             True,
         ),
-        # Retry09's native layout, bracketed, under today's process and with
-        # the extent row under the thread.
+        (
+            {
+                1: "<MOD-DIAM>.089 DRILL THRU TO ROD BORE",
+                2: "4-40 UNC FULL THREAD TO ROD BORE",
+                3: "",
+                4: "",
+            },
+            True,
+        ),
+        # Old blind callout with .49 depth into air and (.36) REF.
         (
             {
                 1: "TAP 4-40 UNC - 2B <HOLE-DEPTH> (.36)",
                 2: "",
                 3: "<MOD-DIAM> .089 <HOLE-DEPTH> .49",
-                4: _EXTENT,
+                4: "FULL THREAD TO ROD BORE",
             },
-            True,
+            False,
         ),
-        # Review r3's print: the extent only in a general note, not here.
+        # Unqualified THRU without TO ROD BORE.
         (
             {
-                1: "TAP INTO BORE 4-40 UNC - 2B <HOLE-DEPTH> (.36)",
+                1: "4-40 UNC THRU",
                 2: "",
-                3: "<MOD-DIAM> .089 <HOLE-DEPTH> .49",
+                3: "<MOD-DIAM> .089 DRILL THRU",
                 4: "",
             },
             False,
         ),
-        # The extent over the drill row, not under the thread.
+        # Thread class restated (title block governs Class 2A/2B).
         (
             {
-                1: "TAP 4-40 UNC - 2B <HOLE-DEPTH> (.36)",
+                1: "4-40 UNC - 2B FULL THREAD TO ROD BORE",
                 2: "",
-                3: f"<MOD-DIAM> .089 <HOLE-DEPTH> .49\n{_EXTENT}",
+                3: "<MOD-DIAM> .089 DRILL THRU TO ROD BORE",
                 4: "",
             },
             False,
         ),
-        # The extent stated twice.
+        # Process word before size on drill row.
         (
             {
-                1: f"TAP 4-40 UNC - 2B <HOLE-DEPTH> (.36) {_EXTENT}",
+                1: "4-40 UNC FULL THREAD TO ROD BORE",
                 2: "",
-                3: "<MOD-DIAM> .089 <HOLE-DEPTH> .49",
-                4: _EXTENT,
+                3: "DRILL <MOD-DIAM> .089 THRU TO ROD BORE",
+                4: "",
             },
             False,
         ),
-        # The thread row off the prefix: the below row would not sit under it.
+        # Leading TAP prefix on thread row.
         (
             {
-                1: "<MOD-DIAM> .089 <HOLE-DEPTH> .49",
+                1: "TAP 4-40 UNC FULL THREAD TO ROD BORE",
                 2: "",
-                3: "TAP 4-40 UNC - 2B <HOLE-DEPTH> (.36)",
-                4: _EXTENT,
+                3: "<MOD-DIAM> .089 DRILL THRU TO ROD BORE",
+                4: "",
             },
             False,
         ),
-        # Retry09 as printed: a bare thread depth reads as controlling
-        # (review09).
+        # Band mark on a row.
         (
             {
-                1: "TAP 4-40 UNC - 2B <HOLE-DEPTH> .36",
+                1: "4-40 UNC FULL THREAD TO ROD BORE",
                 2: "",
-                3: "<MOD-DIAM> .089 <HOLE-DEPTH> .49",
-                4: _EXTENT,
-            },
-            False,
-        ),
-        # The reference stated twice, once bare.
-        (
-            {
-                1: "TAP 4-40 UNC-2B <HOLE-DEPTH> (.36) .36",
-                2: "<MOD-DIAM>.089 <HOLE-DEPTH> .49",
-                3: "",
-                4: _EXTENT,
-            },
-            False,
-        ),
-        # The controlling drill depth bracketed as if it were REF.
-        (
-            {
-                1: "TAP 4-40 UNC-2B <HOLE-DEPTH> (.36)",
-                2: "<MOD-DIAM>.089 <HOLE-DEPTH> (.49)",
-                3: "",
-                4: _EXTENT,
-            },
-            False,
-        ),
-        # The old ambiguous callout: THRU on both rows.
-        (
-            {
-                1: "TAP TO BORE 4-40 UNC-2B THRU",
-                2: "<MOD-DIAM>.089 THRU",
-                3: "",
-                4: _EXTENT,
-            },
-            False,
-        ),
-        # Three places on the thread depth asks for the .XXX band.
-        (
-            {
-                1: "TAP 4-40 UNC-2B <HOLE-DEPTH> (.362)",
-                2: "<MOD-DIAM>.089 <HOLE-DEPTH> .49",
-                3: "",
-                4: _EXTENT,
-            },
-            False,
-        ),
-        # The thread without its process.
-        (
-            {
-                1: "4-40 UNC-2B <HOLE-DEPTH> (.36)",
-                2: "<MOD-DIAM>.089 <HOLE-DEPTH> .49",
-                3: "",
-                4: _EXTENT,
-            },
-            False,
-        ),
-        # The drill row without its depth.
-        (
-            {
-                1: "TAP 4-40 UNC-2B <HOLE-DEPTH> (.36)",
-                2: "<MOD-DIAM>.089",
-                3: "",
-                4: _EXTENT,
-            },
-            False,
-        ),
-        # A band on the REF thread depth.
-        (
-            {
-                1: "TAP 4-40 UNC-2B <HOLE-DEPTH> (.36)<MOD-PM>.01",
-                2: "<MOD-DIAM>.089 <HOLE-DEPTH> .49",
-                3: "",
-                4: _EXTENT,
+                3: "<MOD-DIAM> .089<MOD-PM>.002 DRILL THRU TO ROD BORE",
+                4: "",
             },
             False,
         ),
     ],
 )
-def test_tap_callout_states_its_depths_and_extent(
+def test_tap_callout_states_through_to_rod_bore(
     resolved: dict[int, str], reads: bool
 ) -> None:
     assert drawing._tap_callout_resolved(resolved) is reads
 
 
-def test_final_sheet_census_expects_no_tapped_hole_note_from_the_blind_tap() -> None:
-    # Two passing runs of the up-to-next tap each swept one "#4-40 Tapped
-    # Hole" note; retry08's blind tap, on the same views and imports, swept
-    # none and failed the stale census of one.  The census is the tap's.
-    assert drawing.AUTO_TAPPED_HOLE_NOTES == 0
-    # The topology it was measured on: a blind tap no targeted import selects.
-    assert geom.TAP_SPEC.end == "blind"
+def test_final_sheet_census_expects_one_tapped_hole_note_from_the_up_to_next_tap() -> None:
+    # Up-to-next taps pin one automatic "#4-40 Tapped Hole" note that
+    # finalize_drawing sweeps and verifies removed.
+    assert drawing.AUTO_TAPPED_HOLE_NOTES == 1
+    assert geom.TAP_SPEC.end == "through_next"
     assert set(spec.DRAWING_DIMENSIONS) == {
         "TurnedProfile",
         "GrooveProfile",
@@ -778,9 +712,8 @@ def test_final_sheet_census_expects_no_tapped_hole_note_from_the_blind_tap() -> 
     note = drawing.TAPPED_HOLE_NOTE.lower()
     assert note in f"{geom.TAP_SPEC.size} Tapped Hole".lower()
     native_callout = (
-        "<MOD-DIAM> .089 <HOLE-DEPTH> .49\n"
-        "TAP 4-40 UNC - 2B <HOLE-DEPTH> (.36)\n"
-        "FULL THREAD TO ROD BORE"
+        "<MOD-DIAM> .089 DRILL THRU TO ROD BORE\n"
+        "4-40 UNC FULL THREAD TO ROD BORE"
     )
     assert note not in native_callout.lower()
 
@@ -1012,18 +945,40 @@ def test_end_view_flats_read_vertically_left_of_the_hex_clear_of_the_tap() -> No
     text_left = drawing.TAP_CALLOUT_XY[0] - drawing._TAP_CALLOUT_HALF_WIDTH
     assert text_left > drawing.END_CENTER[0] + drawing._END_HALF_WIDTH + 0.005
     assert drawing.TAP_CALLOUT_XY[1] - drawing._TAP_CALLOUT_SHOULDER_DROP > af_y
-    # Three rows (drill, thread, FULL THREAD TO ROD BORE): the block grows a
-    # 6.0 mm pitch about its centre, so the centre rises half a pitch over
-    # the two-row 5.6 mm drop and the shoulder stays 4 mm over the hole.
-    assert drawing._TAP_CALLOUT_SHOULDER_DROP == pytest.approx(0.0056 + 0.0030)
+    # Two rows ("Ø .089 DRILL THRU TO ROD BORE" over "4-40 UNC FULL THREAD TO
+    # ROD BORE"): shoulder sits 5.6 mm below the 2-row centre, keeping it 4 mm
+    # over the hole.
+    assert drawing._TAP_CALLOUT_SHOULDER_DROP == pytest.approx(0.0056)
     assert drawing.TAP_CALLOUT_XY[1] - drawing._TAP_CALLOUT_SHOULDER_DROP == pytest.approx(
         drawing.END_CENTER[1] + 0.004
     )
-    # The widest row, the extent, holds inside the half width: r3 printed the
-    # same words with a full stop, in the same capitals, 61.2 mm wide.
-    assert 2.0 * drawing._TAP_CALLOUT_HALF_WIDTH > 0.0612
-    # Right of the hex and clear of the sheet's right border zone.
+    # The widest row ("4-40 UNC FULL THREAD TO ROD BORE", 32 chars ~73.3 mm)
+    # holds inside the half width and stays well inside the sheet right border.
+    assert 2.0 * drawing._TAP_CALLOUT_HALF_WIDTH > 0.073
     assert drawing.TAP_CALLOUT_XY[0] + drawing._TAP_CALLOUT_HALF_WIDTH < 0.400
+
+
+def test_side_view_authors_horizontal_part_axis_and_cross_bore_centermark() -> None:
+    """Rules 1, 10, 11, 26: the side view draws a continuous horizontal part
+    axis centerline across the hex body, Ø.257 cross-bore and turned Ø.42
+    spigot, plus a vertical cross-bore centerline intersecting it at (0, 0)
+    to mark the saddle-edge cross-bore cleanly on-axis."""
+    source = Path(drawing.__file__).read_text(encoding="utf-8")
+    assert "_add_side_view_centerlines(adapter, side)" in source
+    horizontal, vertical = drawing.SIDE_VIEW_CENTERLINES
+    (hx0, hy0, hz0), (hx1, hy1, hz1) = horizontal
+    assert hy0 == hy1 == hz0 == hz1 == 0.0
+    assert hx0 < geom.FREE_END_X < 0.0 < geom.SHOULDER_X < geom.SPIGOT_FACE_X < hx1
+    # Horizontal right overrun clears FULL R text box with room to spare.
+    right_sheet_x = drawing._side_x(hx1)
+    radius_box = _proposed_radius_text_box()
+    assert right_sheet_x < radius_box.xmin - 0.002
+    # Vertical cross-bore centerline passes through (0, 0), extends past the
+    # bore rim on both sides, and stays well inside the top and bottom hex flats.
+    (vx0, vy0, vz0), (vx1, vy1, vz1) = vertical
+    assert vx0 == vx1 == vy0 == vy1 == 0.0
+    assert vz0 == pytest.approx(-vz1)
+    assert geom.ROD_BORE_DIA / 2.0 + 0.5 < vz1 < geom.HEX_AF / 2.0 - 1.0
 
 
 def test_the_sheet_carries_no_general_note() -> None:

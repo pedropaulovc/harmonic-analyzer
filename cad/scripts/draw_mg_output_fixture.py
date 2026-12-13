@@ -9,7 +9,11 @@ Dimension import and curation live in ``_drawing_dimension_import``.
 
 The side view is the ``*Top`` orientation, as in the lathe: the hex axis
 horizontal, looking straight down the drilled rod bore, the flats edge-on
-top and bottom.  The rod bore is the axial origin: under the view the
+top and bottom.  A continuous horizontal part-axis centreline runs from left of
+the free end across the hex body, through the ``Ø.257`` cross-bore and the
+turned ``Ø.42`` spigot past the spigot face, crossed at the bore's centre by a
+vertical centreline forming the cross-bore's centre mark (rules 1, 10, 11, 26).
+The rod bore is the axial origin: under the view the
 spigot's length from the faced end, then the bore's stations from the free
 end and to the spigot face, and the overall length REF; over it the groove
 from the spigot face and the bore's Ø.  The groove's root Ø nests inside
@@ -21,10 +25,10 @@ corner prints no size: the title block's INSIDE CORNERS row governs it
 orientation is turned by the measured projected axes until -Z points up,
 matching the side view, and -Y points right.  Its origin is pinned to the
 side view's origin height.  The flats' stock reference, (7/16") over its
-supplier band, stands vertically, and the #4-40 native callout states the
-controlling drill depth,
-the reference thread depth in brackets, and, on its own row under the
-thread, FULL THREAD TO ROD BORE.  One native centreline identifies the rod
+supplier band, stands vertically, and the #4-40 native up-to-next callout
+prints the #43 drill THRU TO ROD BORE over 4-40 UNC FULL THREAD TO ROD BORE
+(no blind depth into air and no thread class, which the title block governs).
+One native centreline identifies the rod
 bore's Y axis through the corners, independently of the axial tap's small
 centre mark.  Hidden lines stay off: the standard holes' callouts define
 them.  The sheet prints decimal inch (the part's ``drawing_unit: in``).
@@ -42,7 +46,6 @@ import math
 import re
 import sys
 from collections import Counter
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -52,6 +55,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
     auto_center_marks,
     dimension_name,
     place_view,
+    view_name,
 )
 
 from _check import check
@@ -112,7 +116,6 @@ from mg_output_fixture_geom import (
     ROD_BORE_DRILL,
     SPIGOT_DIA,
     SPIGOT_FACE_X,
-    TAP_DRILL_DEPTH,
     TAP_DRILL_DIA,
     TAP_LENGTH,
 )
@@ -130,12 +133,12 @@ from mg_output_fixture_spec import (
     ROD_BORE_CALLOUT,
     STOCK_REFERENCE_DIMENSION,
     TAP_CALLOUT_PRECISION,
-    TAP_DEPTH_PLACES,
-    TAP_DRILL_DEPTH_VARIABLE,
+    TAP_DRILL_DIA_PLACES,
+    TAP_DRILL_DIA_VARIABLE,
+    TAP_DRILL_EXTENT,
+    TAP_DRILL_PROCESS,
     TAP_EXTENT_CALLOUT,
-    TAP_PROCESS,
     TAP_SPEC,
-    TAP_THREAD_DEPTH_VARIABLE,
     UNIT,
 )
 
@@ -293,14 +296,13 @@ requirement(
         "face_station": _P["BoreStation"],
     },
 )
-# The thumb-screw tap on the axis from the spigot face (the native callout:
-# its drill Ø, the drill depth to the bore's axis that governs, the thread
-# depth REF and FULL THREAD TO ROD BORE).
+# The thumb-screw tap on the axis from the spigot face (the native up-to-next
+# callout: #43 drill THRU TO ROD BORE and 4-40 UNC FULL THREAD TO ROD BORE).
 requirement(
     "tap",
     kind="threaded_hole",
     faces=(CylinderFace(TAP_DRILL_DIA),),
-    requirements=("thread", "dia", "axis_depth"),
+    requirements=("thread", "dia"),
     fields={
         "at": ([SPIGOT_FACE_X, 0.0, 0.0], (_FRAME, (_GEOM, "SPIGOT_FACE_X"))),
         "axis": ((-1.0, 0.0, 0.0), (_FRAME,)),
@@ -313,19 +315,13 @@ requirement(
             ((_GEOM, "TAP_DRILL_DIA"), "UNIT", (_SPECM, "TAP_CALLOUT_PRECISION")),
         ),
         "nominal_dia": (TAP_DRILL_DIA, ((_GEOM, "TAP_DRILL_DIA"),)),
-        "process": ("drill", ((_SPECM, "TAP_PROCESS"),)),
+        "process": ("drill", ((_SPECM, "TAP_DRILL_PROCESS"),)),
         "into": ("rod_bore", ((_GEOM, "TAP_SPEC"),)),
-        "axis_depth": (
-            limits(TAP_DRILL_DEPTH, TAP_DEPTH_PLACES, unit=UNIT),
-            ((_GEOM, "TAP_DRILL_DEPTH"), "UNIT", (_SPECM, "TAP_DEPTH_PLACES")),
-        ),
-        "axis_depth_nominal": (TAP_DRILL_DEPTH, ((_GEOM, "TAP_DRILL_DEPTH"),)),
         "thread_depth_ref": (TAP_LENGTH, ((_GEOM, "TAP_LENGTH"),)),
         "extent": (TAP_EXTENT_CALLOUT, ((_SPECM, "TAP_EXTENT_CALLOUT"),)),
     },
     precision={
         "dia": TAP_CALLOUT_PRECISION["hw-tapdrldia"],
-        "axis_depth": TAP_DEPTH_PLACES,
     },
 )
 
@@ -525,26 +521,51 @@ END_KEEP = {
         END_CENTER[1],
     ),
 }
-# Tap callout sits right of the end view (callout_xy is block centre; rows
-# pitch 6.0 mm and shoulder sits 5.6 mm below a 2-row centre, so lifting by
-# half a pitch for the 3rd row keeps the shoulder 4 mm above the hole).
-# Half-width 31.6 mm fits the ~60 mm widest row ~6 mm off the hex corner.
-_TAP_CALLOUT_HALF_WIDTH = 0.0316
-_TAP_CALLOUT_ROW_PITCH = 0.0060
-_TAP_CALLOUT_SHOULDER_DROP = 0.0056 + _TAP_CALLOUT_ROW_PITCH / 2.0
+# Side-view view-sketch centrelines (part-frame mm): one continuous horizontal
+# part-axis centreline across the hex body, Ø.257 cross-bore and turned Ø.42
+# spigot (3.0 mm sheet left of free end; 1.2 mm sheet right of spigot face,
+# >2.0 mm clear left of FULL R text and short of its radial leader), plus a
+# vertical centreline across the Ø.257 cross-bore (3.0 mm sheet past top and
+# bottom rim, well inside the hex flats) to form a crisp centre mark on the
+# saddle-edge cross-bore.
+SIDE_AXIS_LEFT_OVERRUN_MM = 0.75
+SIDE_AXIS_RIGHT_OVERRUN_MM = 0.30
+SIDE_BORE_MARK_OVERRUN_MM = 0.75
+SIDE_VIEW_CENTERLINES: tuple[
+    tuple[tuple[float, float, float], tuple[float, float, float]], ...
+] = (
+    (
+        (FREE_END_X - SIDE_AXIS_LEFT_OVERRUN_MM, 0.0, 0.0),
+        (SPIGOT_FACE_X + SIDE_AXIS_RIGHT_OVERRUN_MM, 0.0, 0.0),
+    ),
+    (
+        (0.0, 0.0, -(ROD_BORE_DIA / 2.0 + SIDE_BORE_MARK_OVERRUN_MM)),
+        (0.0, 0.0, ROD_BORE_DIA / 2.0 + SIDE_BORE_MARK_OVERRUN_MM),
+    ),
+)
+
+# Tap callout sits right of the end view (callout_xy is block centre;
+# shoulder sits 5.6 mm below a 2-row centre, keeping the shoulder 4 mm above
+# the hole). Widest row is "4-40 UNC FULL THREAD TO ROD BORE" (32 chars ~73 mm
+# wide); half-width 36.7 mm puts its left edge ~6 mm off the hex corner and
+# its right edge well inside the sheet border.
+_TAP_CALLOUT_HALF_WIDTH = 0.0367
+_TAP_CALLOUT_SHOULDER_DROP = 0.0056
 TAP_CALLOUT_XY = (
     END_CENTER[0] + _END_HALF_WIDTH + 0.006 + _TAP_CALLOUT_HALF_WIDTH,
     END_CENTER[1] + 0.004 + _TAP_CALLOUT_SHOULDER_DROP,
 )
-# What the native callout must print: the thread itself, not just the drill.
+# What the native up-to-next callout must print: drill and thread rows breaking
+# into the rod bore, no blind depth, no thread class, no unqualified THRU.
 _TAP_THREAD_TEXT = f"{TAP_SPEC.size.lstrip('#')} UNC"
-# A band on either depth: the thread's is REF (bracketed), the drill's is the
-# title block's .X.
 _BAND_MARKS = ("<MOD-PM>", "±", "+/-")
-# SolidWorks can auto-pin a "#4-40 Tapped Hole" note (observed on up-to-next
-# taps, absent on blind taps); finalize_drawing sweeps sheets to reject it.
+_UNQUALIFIED_THRU = re.compile(
+    rf"\bTHRU\b(?!\s+{re.escape(TAP_DRILL_EXTENT.removeprefix('THRU '))})"
+)
+# SolidWorks auto-pins one "#4-40 Tapped Hole" note on an up-to-next tap;
+# finalize_drawing sweeps sheets and asserts that exact count was removed.
 TAPPED_HOLE_NOTE = "Tapped Hole"
-AUTO_TAPPED_HOLE_NOTES = 0
+AUTO_TAPPED_HOLE_NOTES = 1
 
 # Axis projections are geometric readbacks, not manufacturing bands.
 PROJECTION_ANGLE_SLOP = 1e-6
@@ -905,171 +926,200 @@ def _single_arrow_tip(display: Any, label: str) -> tuple[float, float]:
     return (arrow[0], arrow[1])
 
 
-def _states_depth(text: str, depth_mm: float, *, reference: bool) -> bool:
-    """Whether ``text`` prints ``depth_mm`` at the tap's depth places as a
-    whole number (.40 is not 1.40 or .405): in reference brackets, (.40),
-    when ``reference``, else bare."""
-    printed = re.escape(printed_text(depth_mm, TAP_DEPTH_PLACES))
-    number = rf"(?<![\d.]){printed}(?!\d)"
-    if reference:
-        return re.search(rf"\(\s*{number}\s*\)", text) is not None
-    return re.search(rf"(?:^|[^(\s])\s*{number}(?!\s*\))", text) is not None
+def _assert_centreline_placed(
+    adapter: Any, segment: Any, points: list[tuple[float, ...]]
+) -> None:
+    """Fail when an owned view centreline's endpoints drifted from where they
+    were authored (``draw_fr_top_frame._assert_centreline_placed``)."""
+    line = _early_bound(segment, "ISketchLine")
+    for expected, accessor in zip(points, ("GetStartPoint2", "GetEndPoint2")):
+        point = _early_bound(adapter._get_attr_or_call(line, accessor), "ISketchPoint")
+        actual = [float(adapter._get_attr_or_call(point, axis)) for axis in ("X", "Y", "Z")]
+        drift = max(abs(a - b) for a, b in zip(actual, expected))
+        if drift > 1e-9:
+            raise RuntimeError(
+                f"side-view centreline {accessor[3:-6].lower()} point sits "
+                f"{drift * 1000.0:.4g} mm from where it was authored "
+                f"({actual} instead of {list(expected)})"
+            )
+
+
+def _add_side_view_centerlines(adapter: Any, view: Any) -> list[Any]:
+    """Create the side view's continuous horizontal part-axis centreline and
+    vertical Ø.257 cross-bore centreline in ``view``'s own sketch frame
+    (``draw_fr_top_frame._add_view_centerlines``).
+
+    A face-derived ``InsertCenterLine2`` stops at one spigot band and skips the
+    hex body and Ø.257 cross-bore, and ``AutoInsertCenterMarks2`` skips the
+    cross-bore because its entry through the hex corners is a 3D saddle curve.
+    Authoring both centrelines in the view's sketch frame locates the bore
+    unmistakably on the part's horizontal axis (rules 1, 10, 11, 26).
+    """
+    draw = adapter.currentModel
+    drawing = _early_bound(draw, "IDrawingDoc")
+    if not drawing.ActivateView(view_name(adapter, view)):
+        raise RuntimeError("failed to activate fixture side view for centrelines")
+    draw.ClearSelection2(True)
+    sketch = _early_bound(_early_bound(view, "IView").GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    manager = _early_bound(draw.SketchManager, "ISketchManager")
+    segments = []
+    for start, end in SIDE_VIEW_CENTERLINES:
+        points = []
+        for xyz in (start, end):
+            x, y = model_point_in_view(
+                adapter,
+                view,
+                tuple(value / 1000.0 for value in xyz),
+                label="fixture side centreline endpoint",
+            )
+            point = _early_bound(
+                utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint"
+            )
+            points.append(
+                tuple(_early_bound(point.MultiplyTransform(transform), "IMathPoint").ArrayData)
+            )
+        previous_add_to_db = bool(manager.AddToDB)
+        manager.AddToDB = True
+        try:
+            segment = manager.CreateCenterLine(*points[0], *points[1])
+        finally:
+            manager.AddToDB = previous_add_to_db
+        if segment is None:
+            raise RuntimeError("failed to create fixture side-view centreline")
+        _assert_centreline_placed(adapter, segment, points)
+        segment = _early_bound(segment, "ISketchSegment")
+        segment.Color = 0  # COLORREF black, not under-defined sketch blue.
+        if int(segment.Color) != 0:
+            raise RuntimeError("fixture side-view centreline colour did not persist")
+        segments.append(segment)
+    draw.ClearSelection2(True)
+    rebuild_drawing(adapter, label="fixture side-view centrelines")
+    _telemetry.success(
+        f"authored {len(segments)} side-view centrelines "
+        "(continuous horizontal part axis + Ø.257 cross-bore vertical mark)"
+    )
+    return segments
 
 
 def _tap_callout_resolved(resolved_parts: dict[int, str]) -> bool:
-    """Whether the thumb-screw tap's callout reads as a blind tap into the
-    bore: the prefix row opens with the process and carries the thread, its
-    class and its nominal thread depth as a reference, in brackets, never bare;
-    the below row, under it, the thread's extent, FULL THREAD TO ROD BORE,
-    stated nowhere else; the drill row its controlling depth, bare; nothing
-    is banded; and nothing says THRU (the tap stops in the bore, short of its
-    far wall)."""
-    lines = [text for text in resolved_parts.values() if text.strip()]
-    thread = [text for text in lines if _TAP_THREAD_TEXT in text]
-    drill = [
-        text
-        for text in lines
-        if _TAP_THREAD_TEXT not in text and TAP_EXTENT_CALLOUT not in text
+    """Whether the thumb-screw tap's native up-to-next callout reads as two
+    clean through-to-bore rows: #43 drill THRU TO ROD BORE over 4-40 UNC FULL
+    THREAD TO ROD BORE, with no blind depth, no thread class (governed by the
+    title block), no band, and no unqualified THRU."""
+    lines = [
+        row.strip()
+        for text in resolved_parts.values()
+        for row in text.splitlines()
+        if row.strip()
     ]
-    prefix = resolved_parts.get(_CALLOUT_DEFINITION_PARTS[_CALLOUT_PREFIX_DEFINITION], "")
-    below = resolved_parts.get(_CALLOUT_DEFINITION_PARTS[_CALLOUT_BELOW_DEFINITION], "")
+    if len(lines) != 2:
+        return False
+    drill_dia = printed_text(TAP_DRILL_DIA, TAP_DRILL_DIA_PLACES)
+    drill = [row for row in lines if TAP_DRILL_PROCESS in row]
+    thread = [row for row in lines if _TAP_THREAD_TEXT in row]
     return (
-        not any("THRU" in text for text in lines)
-        and not any(mark in text for text in lines for mark in _BAND_MARKS)
+        len(drill) == 1
         and len(thread) == 1
-        and thread[0] == prefix
-        and thread[0].lstrip().startswith(f"{TAP_PROCESS} ")
-        and TAP_SPEC.thread_class in thread[0]
-        and _states_depth(thread[0], TAP_LENGTH, reference=True)
-        and not _states_depth(thread[0], TAP_LENGTH, reference=False)
-        and below.strip() == TAP_EXTENT_CALLOUT
-        and sum(TAP_EXTENT_CALLOUT in text for text in lines) == 1
-        and any(_states_depth(text, TAP_DRILL_DEPTH, reference=False) for text in drill)
-        and not any(_states_depth(text, TAP_DRILL_DEPTH, reference=True) for text in lines)
+        and drill[0] != thread[0]
+        and drill_dia in drill[0]
+        and f"{TAP_DRILL_PROCESS} {TAP_DRILL_EXTENT}" in drill[0]
+        and not drill[0].startswith(TAP_DRILL_PROCESS)
+        and TAP_EXTENT_CALLOUT in thread[0]
+        and not thread[0].startswith("TAP ")
+        and TAP_SPEC.thread_class not in thread[0]
+        and not any("<HOLE-DEPTH>" in row or "↧" in row for row in lines)
+        and not any(_UNQUALIFIED_THRU.search(row) for row in lines)
+        and not any(mark in row for row in lines for mark in _BAND_MARKS)
     )
 
 
 # swDimensionTextParts_e: readback definition parts (5-8: prefix, suffix,
-# callout above, callout below) mapped to writable parts (1-4). The native
-# thread row sits in prefix, so callout-below puts the extent row right under it.
+# callout above, callout below) mapped to writable parts (1-4).
 _CALLOUT_DEFINITION_PARTS = {5: 1, 6: 2, 7: 3, 8: 4}
-_CALLOUT_PREFIX_DEFINITION = 5
-_CALLOUT_BELOW_DEFINITION = 8
-_THREAD_DEPTH_TOKEN = f"<{TAP_THREAD_DEPTH_VARIABLE}>"
-_DRILL_DEPTH_TOKEN = f"<{TAP_DRILL_DEPTH_VARIABLE}>"
+_THRU_TOKEN = "<hw-thru>"
+_TAP_DRILL_DIA_TOKEN = f"<{TAP_DRILL_DIA_VARIABLE}>"
+_THREAD_CLASS = re.compile(r"\s*(?:-\s*)?<hw-threadclass>\s*", re.IGNORECASE)
 
 
-def reference_thread_depth_definitions(definitions: dict[int, str]) -> dict[int, str]:
-    """The callout's definitions with the thread depth's variable bracketed,
-    ``(<hw-threaddepth>)``, and every other character as it was.
-
-    ASME Y14.5 marks a reference dimension by enclosing it in parentheses.
-    The variable stays in the definition, so the bracketed value is still the
-    model's thread depth.  Exactly one unbracketed thread-depth variable must
-    be defined, and the drill depth's, which governs, exactly once and bare.
-    """
+def tap_callout_definitions(definitions: dict[int, str]) -> dict[int, str]:
+    """Rewrite the native up-to-next tap callout's definition parts (5..8) to
+    size-first through-to-bore form (``draw_dt_cone_tip_gear_tl_cutter_bar`` /
+    ``draw_pn_pen_v_block``): DRILL THRU TO ROD BORE on the tap-drill row, FULL
+    THREAD TO ROD BORE on the thread row, and no thread class (governed by the
+    title block). Every native Hole Wizard size variable stays live."""
+    if set(definitions) != set(_CALLOUT_DEFINITION_PARTS):
+        raise RuntimeError(f"unexpected tap callout parts: {definitions!r}")
     joined = "\n".join(definitions.values())
     if (
-        joined.count(_THREAD_DEPTH_TOKEN) != 1
-        or f"({_THREAD_DEPTH_TOKEN}" in joined
-        or joined.count(_DRILL_DEPTH_TOKEN) != 1
-        or f"({_DRILL_DEPTH_TOKEN}" in joined
+        joined.count(_THRU_TOKEN) != 2
+        or joined.count(_TAP_DRILL_DIA_TOKEN) != 1
+        or "depth>" in joined.lower()
+        or TAP_DRILL_PROCESS in joined
+        or TAP_EXTENT_CALLOUT in joined
     ):
         raise RuntimeError(
-            f"expected one bare {_THREAD_DEPTH_TOKEN} and one bare "
-            f"{_DRILL_DEPTH_TOKEN} in the tap callout's definitions: {definitions!r}"
+            f"expected one native up-to-next tap callout definition: {definitions!r}"
         )
-    return {
-        part: text.replace(_THREAD_DEPTH_TOKEN, f"({_THREAD_DEPTH_TOKEN})")
-        for part, text in definitions.items()
-    }
-
-
-def thread_extent_definitions(definitions: dict[int, str]) -> dict[int, str]:
-    """The callout's definitions with the thread's extent,
-    ``TAP_EXTENT_CALLOUT``, written into the empty below definition, so it
-    prints as a row under the thread, and every other definition as it was.
-
-    The prefix definition must hold the thread depth (the row the extent
-    reads under is the thread's), the below definition must be empty, and
-    nothing may state the extent yet (draw_sm_knife_mount's reason row).
-    """
+    updated: dict[int, str] = {}
+    drill_rows = 0
+    thread_rows = 0
+    for part, text in definitions.items():
+        rows = text.split("\n")
+        for index, row in enumerate(rows):
+            if _TAP_DRILL_DIA_TOKEN in row:
+                if _THRU_TOKEN not in row or "<hw-threadclass>" in row.lower():
+                    raise RuntimeError(f"tap drill row shares its text: {definitions!r}")
+                row = row.replace(
+                    _TAP_DRILL_DIA_TOKEN,
+                    f"{_TAP_DRILL_DIA_TOKEN} {TAP_DRILL_PROCESS}",
+                    1,
+                )
+                rows[index] = row.replace(_THRU_TOKEN, TAP_DRILL_EXTENT, 1)
+                drill_rows += 1
+            elif _THRU_TOKEN in row:
+                row = _THREAD_CLASS.sub(" ", row)
+                row = row.replace(_THRU_TOKEN, TAP_EXTENT_CALLOUT, 1)
+                rows[index] = re.sub(r" {2,}", " ", row).rstrip()
+                thread_rows += 1
+        updated[part] = "\n".join(rows)
+    rewritten = "\n".join(updated.values())
     if (
-        _THREAD_DEPTH_TOKEN not in definitions[_CALLOUT_PREFIX_DEFINITION]
-        or definitions[_CALLOUT_BELOW_DEFINITION].strip()
-        or any(TAP_EXTENT_CALLOUT in text for text in definitions.values())
+        drill_rows != 1
+        or thread_rows != 1
+        or _THRU_TOKEN in rewritten
+        or "<hw-threadclass>" in rewritten.lower()
     ):
-        raise RuntimeError(
-            f"expected {_THREAD_DEPTH_TOKEN} in the prefix definition, an empty "
-            f"below definition and no {TAP_EXTENT_CALLOUT!r} in the tap callout's "
-            f"definitions: {definitions!r}"
-        )
-    return {**definitions, _CALLOUT_BELOW_DEFINITION: TAP_EXTENT_CALLOUT}
+        raise RuntimeError(f"tap callout rewrite lost its rows: {updated!r}")
+    return updated
 
 
-def _write_tap_definition(
-    display: Any,
-    wanted_of: Callable[[dict[int, str]], dict[int, str]],
-    *,
-    failure: str,
-    success: str,
-) -> None:
-    """Write the one callout definition ``wanted_of`` changes and read all
-    four back: every other definition, the process prefix and the bare drill
-    depth included, must hold as it was."""
+def _set_tap_callout_text(display: Any) -> None:
+    """Write the rewritten up-to-next callout definitions and prove they
+    persisted across all four parts."""
     before = {part: str(display.GetText(part) or "") for part in _CALLOUT_DEFINITION_PARTS}
-    wanted = wanted_of(before)
-    (part,) = [part for part in before if wanted[part] != before[part]]
-    display.SetText(_CALLOUT_DEFINITION_PARTS[part], wanted[part])
+    wanted = tap_callout_definitions(before)
+    for part, writable in _CALLOUT_DEFINITION_PARTS.items():
+        if wanted[part] != before[part]:
+            display.SetText(writable, wanted[part])
     after = {part: str(display.GetText(part) or "") for part in _CALLOUT_DEFINITION_PARTS}
     if after != wanted:
         raise RuntimeError(
-            f"thumb-screw tap {failure}: wanted {wanted!r}, read {after!r}"
+            f"thumb-screw tap definitions did not persist: wanted {wanted!r}, read {after!r}"
         )
-    _telemetry.success(f"thumb-screw tap {success}: definition {part} {wanted[part]!r}")
-
-
-def _reference_thread_depth(display: Any) -> None:
-    """Bracket the native callout's thread depth as REF, in the definition.
-
-    Only the definition holding the thread depth is written; the readback
-    must hold all four, the process prefix and the bare drill depth included.
-    """
-    _write_tap_definition(
-        display,
-        reference_thread_depth_definitions,
-        failure="thread depth did not persist as REF",
-        success="thread depth bracketed REF",
-    )
-
-
-def _state_thread_extent(display: Any) -> None:
-    """Write the thread's extent as the callout's row under the thread
-    (drawing-guidelines.md rule 7: on the feature, not a general note).
-
-    Only the below definition is written; the readback must hold all four,
-    the bracketed REF thread depth included.
-    """
-    _write_tap_definition(
-        display,
-        thread_extent_definitions,
-        failure="extent row did not persist",
-        success="extent row stated",
-    )
+    _telemetry.success(f"thumb-screw tap definitions updated: {wanted!r}")
 
 
 def _check_tap_callout(display: Any) -> None:
-    """Prove the callout states the tap, its depths, its process and the
-    thread's extent."""
+    """Prove the callout states the through-to-bore drill and full thread."""
     resolved = {part: str(display.GetText(part) or "") for part in (1, 2, 3, 4)}
     if not _tap_callout_resolved(resolved):
         raise RuntimeError(
-            f"thumb-screw tap callout does not state {TAP_PROCESS} "
-            f"{_TAP_THREAD_TEXT}-{TAP_SPEC.thread_class} to "
-            f"({printed_text(TAP_LENGTH, TAP_DEPTH_PLACES)}) REF over a bare "
-            f"{printed_text(TAP_DRILL_DEPTH, TAP_DEPTH_PLACES)} drill, "
-            f"{TAP_EXTENT_CALLOUT} "
-            f"under the thread: {resolved!r}"
+            f"thumb-screw tap callout does not state "
+            f"{printed_text(TAP_DRILL_DIA, TAP_DRILL_DIA_PLACES)} "
+            f"{TAP_DRILL_PROCESS} {TAP_DRILL_EXTENT} over "
+            f"{_TAP_THREAD_TEXT} {TAP_EXTENT_CALLOUT}: {resolved!r}"
         )
     _telemetry.success(f"thumb-screw tap callout reads {resolved!r}")
 
@@ -1527,11 +1577,11 @@ def build(adapter: Any) -> dict[str, str]:
     )
     if not auto_center_marks(adapter, side, holes=True, size=0.0025):
         raise RuntimeError("failed to add the rod bore's center mark to the side view")
+    _add_side_view_centerlines(adapter, side)
     # The tap drill's edge on the spigot face: the one visible circle of the
     # Hole Wizard feature from the end.  Its axis carries the view's one
-    # centre mark, and the native callout prints the drill row, under it the
-    # process on the thread row, and under that the thread's extent; the drill
-    # Ø prints three places, both depths two, the thread's bracketed as REF.
+    # centre mark, and the native up-to-next callout prints the #43 drill THRU
+    # TO ROD BORE over 4-40 UNC FULL THREAD TO ROD BORE (drill Ø three places).
     tap_drill = visible_circle_edge(adapter, end, TAP_DRILL_DIA)
     tap_mark = _prove_tap_centre_mark(adapter, end, tap_drill)
     bore_axis, bore_face = _add_rod_bore_axis(adapter, end, tap_mark)
@@ -1541,12 +1591,10 @@ def build(adapter: Any) -> dict[str, str]:
         edge=tap_drill,
         callout_xy=TAP_CALLOUT_XY,
         label="#4-40 thumb-screw tap",
-        process=TAP_PROCESS,
     )
-    _reference_thread_depth(tap_callout)
-    _state_thread_extent(tap_callout)
+    _set_tap_callout_text(tap_callout)
     set_hole_callout_precision(
-        tap_callout, TAP_CALLOUT_PRECISION, label="#4-40 thumb-screw tap depths"
+        tap_callout, TAP_CALLOUT_PRECISION, label="#4-40 thumb-screw tap drill"
     )
     _place_groove_radius(
         adapter, side_by_name["GrooveRadius"], side_by_name["GrooveStation"]
@@ -1567,8 +1615,8 @@ def build(adapter: Any) -> dict[str, str]:
         pdf_title="Output Fixture Manufacturing Drawing",
         scale=SHEET_SCALE,
         layout=SPEC.layout,
-        # The blind tap pins no descriptive note (``AUTO_TAPPED_HOLE_NOTES``);
-        # the sweep proves none reached any sheet.
+        # The up-to-next tap pins one descriptive note (``AUTO_TAPPED_HOLE_NOTES``);
+        # the sweep proves it was removed from the sheet.
         redundant_note_substrings=(TAPPED_HOLE_NOTE,),
         expected_redundant_notes=AUTO_TAPPED_HOLE_NOTES,
     )
