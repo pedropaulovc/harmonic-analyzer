@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 
 import pytest
@@ -41,6 +42,29 @@ def test_drawing_registry_and_native_dimensions_are_complete() -> None:
     assert set(pin_spec.STOCK_FRACTION_DIMENSIONS) == {"PinDia"}
     assert pin_spec.DRAWING_PRECISION_BY_NAME["PinLen"] == 2
     assert pin_spec.PIN_LEN == pytest.approx(round(pin_spec.PIN_LEN / 25.4, 2) * 25.4)
+
+
+def test_stock_diameter_reference_carries_no_narration_callout() -> None:
+    # Rule 4 / rule 7: the uncut stock diameter prints as bare (Ø 5/32") REF
+    # without assembly usage narration beneath it; the general note already
+    # states DIAMETER AS SUPPLIED and MHA-DT-00 owns the bonded installation.
+    assert not hasattr(pin_spec, "PIN_DIA_CALLOUT")
+    source = Path(drawing.__file__).read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    calls = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "supplier_reference_dimension"
+    ]
+    assert len(calls) == 1
+    callout_kw = next((kw for kw in calls[0].keywords if kw.arg == "callout"), None)
+    assert callout_kw is None
+    assert "BONDED IN HOLE" not in source
+    dia_x, dia_y = drawing.RIGHT_KEEP["PinDia"]
+    assert dia_x < drawing.RIGHT_CENTER[0] - 0.020
+    assert dia_y > drawing.RIGHT_CENTER[1] + drawing.HALF_DIA + 0.010
 
 
 def test_assembly_places_pin_axially_at_six_oclock() -> None:
