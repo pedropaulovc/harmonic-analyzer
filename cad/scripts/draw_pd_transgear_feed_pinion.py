@@ -1146,6 +1146,17 @@ def _sketch_outside_break(adapter: Any, view: Any) -> None:
             segment = sketch_manager.CreateLine(*start, *end)
             if segment is None:
                 raise RuntimeError(f"outside view break line segment {index} failed")
+            bound_segment = _early_bound(segment, "ISketchSegment")
+            # Force black thin lineweight (ASME Y14.2 long-break line); without
+            # Color = 0 SolidWorks exports under-defined view-sketch lines as
+            # faint light gray in PDF.
+            bound_segment.Color = 0  # COLORREF black
+            bound_segment.Width = 0  # swLineWeights_e.swLW_THIN
+            if int(bound_segment.Color) != 0 or int(bound_segment.Width) != 0:
+                raise RuntimeError(
+                    f"outside view break line segment {index} style did not persist: "
+                    f"color={int(bound_segment.Color)}, width={int(bound_segment.Width)}"
+                )
             segments.append(segment)
     finally:
         sketch_manager.AddToDB = previous_add_to_db
