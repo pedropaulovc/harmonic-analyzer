@@ -1525,6 +1525,43 @@ def uncrossed_ring_slots(
     )
 
 
+# Sheet 3's lower knob-stack arc: the wide view ellipse projects the lower
+# drive dowel (-2) onto the ring slightly left of sprocket 36's right teeth,
+# so shifting balloons 38 and 37 rightward into the wide gap before 39 keeps
+# balloon 38's leader in clear air between sprocket 36 and collar 37.
+KNOB_STACK_BALLOON_NUDGES_M: dict[str, tuple[float, float]] = {
+    "sh-vn-sprocket-drive-pin": (0.020, -0.004),
+    "pd-transgear-drive-collar": (0.016, 0.0),
+}
+
+
+def _nudge_ring_balloons(
+    adapter: Any,
+    landings: Sequence[BalloonLanding],
+    nudges: dict[str, tuple[float, float]],
+    *,
+    label: str,
+) -> None:
+    """Shift selected balloons by ``(dx, dy)`` in sheet metres, keeping their
+    model attachments unchanged."""
+    moved = []
+    for landing in landings:
+        delta = nudges.get(landing.stem)
+        if delta is None:
+            continue
+        annotation = _early_bound(
+            _early_bound(landing.note, "INote").GetAnnotation(), "IAnnotation"
+        )
+        anchor = tuple(float(value) for value in (annotation.GetPosition() or ()))
+        if len(anchor) < 2:
+            raise RuntimeError(f"{label}: {landing.stem} balloon is unreadable")
+        if not annotation.SetPosition(anchor[0] + delta[0], anchor[1] + delta[1], 0.0):
+            raise RuntimeError(f"{label}: failed to nudge {landing.stem} balloon")
+        moved.append(landing.stem)
+    if moved:
+        rebuild_drawing(adapter, label=f"{label} nudged")
+
+
 def _uncross_ring(
     adapter: Any, landings: Sequence[BalloonLanding], *, label: str
 ) -> None:
@@ -5723,6 +5760,14 @@ def _place_transgear_exploded_sheet(
             explode_offsets=offsets,
         )
         _uncross_ring(adapter, group_landings, label=balloons_label)
+        if "sh-vn-sprocket-drive-pin" in group.stems:
+            _nudge_ring_balloons(
+                adapter,
+                group_landings,
+                KNOB_STACK_BALLOON_NUDGES_M,
+                label=balloons_label,
+            )
+            _uncross_ring(adapter, group_landings, label=balloons_label)
         landings += group_landings
     _place_sheet_note(
         adapter,
