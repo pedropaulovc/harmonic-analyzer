@@ -960,12 +960,21 @@ _DETAILING_LINEAR_DIMENSION = 206  # swUserPreferenceOption_e.swDetailingLinearD
 _SECTION_LINE_STYLE_DISPLAY = 542
 _SECTION_LINE_STYLE_CONNECTED = 0
 # swUserPreferenceToggle_e.swDetailingScaleWithSectionTextHeight (311) and
-# swUserPreferenceDoubleValue_e.swDetailingSectionArrowLength (29): 6 mm arrows
-# keep section B-B's bottom letter B clear of PlateTapStation2's extension line
-# 15 mm to the right of the cutting plane.
+# swUserPreferenceDoubleValue_e.swDetailingSectionArrowLength (29): keep a bold
+# 14 mm L-bend arrow (8 mm shaft + default 6 mm filled head; 6 mm length had
+# swallowed the shaft into a bare triangle and lifted A onto .55's extension
+# line) so A-A, B-B and D-D read unmistakably attached to their cutting planes
+# while B-B's bottom letter B stands ~2.4 mm clear RIGHT of PlateTapStation2's
+# extension line (15 mm right of the cutting plane) and A-A's right letter A
+# stands ~3 mm clear BELOW .55's lower extension line.
 _SECTION_SCALE_WITH_TEXT_HEIGHT = 311
 _SECTION_ARROW_LENGTH_PREF = 29
-_SECTION_ARROW_LENGTH_M = 0.006
+_SECTION_ARROW_LENGTH_M = 0.014
+# Section B-B cutting-plane half-span about FRONT_CENTER[1]: 57.15 mm total
+# (6.5 mm past the arm edges at locator_x), placing both arrow corners on a
+# long solid phantom dash while keeping top B clear of LocatorDia1's leader
+# and bottom B clear above (1.0526).
+_LOCATOR_SECTION_HALF_SPAN_M = 0.028575
 
 
 def _configure_section_cutting_lines(drawing_model: Any) -> None:
@@ -1593,8 +1602,8 @@ def build(adapter: Any) -> dict[str, str]:
     locator_x = _front_x(LOCATOR_SITES_MM[0][0])
     locator_section = create_section_view(
         adapter, front,
-        line_start=(locator_x, _front_y(-PIVOT_END_R) - SECTION_LINE_OVERRUN),
-        line_end=(locator_x, _front_y(PIVOT_END_R) + SECTION_LINE_OVERRUN),
+        line_start=(locator_x, FRONT_CENTER[1] - _LOCATOR_SECTION_HALF_SPAN_M),
+        line_end=(locator_x, FRONT_CENTER[1] + _LOCATOR_SECTION_HALF_SPAN_M),
         view_xy=LOCATOR_SECTION_CENTER, section_label="B", scale=VIEW_SCALE,
         label="matched locating sockets transverse section",
     )

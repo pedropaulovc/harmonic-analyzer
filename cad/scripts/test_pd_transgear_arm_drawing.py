@@ -898,15 +898,17 @@ def test_section_cutting_lines_are_connected_and_clear_plate_tap_witness(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Rules 9 and 14: cutting planes connect arrow-to-arrow (542 = 0) and use
-    6 mm arrows (311 = False, 29 = 0.006) before create_section_view so B-B's
-    bottom letter B clears PlateTapStation2's extension line 15 mm right."""
+    14 mm L-bend arrows (8 mm shaft + 6 mm head via 311 = False, 29 = 0.014)
+    configured before place_view so arrows stay attached with visible shafts,
+    B-B's bottom letter B stands clear right of PlateTapStation2's witness line,
+    and A-A's right letter A stands clear below .55's lower extension line."""
     import inspect
 
     assert drawing._SECTION_LINE_STYLE_DISPLAY == 542
     assert drawing._SECTION_LINE_STYLE_CONNECTED == 0
     assert drawing._SECTION_SCALE_WITH_TEXT_HEIGHT == 311
     assert drawing._SECTION_ARROW_LENGTH_PREF == 29
-    assert drawing._SECTION_ARROW_LENGTH_M == pytest.approx(0.006)
+    assert drawing._SECTION_ARROW_LENGTH_M == pytest.approx(0.014)
     monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
 
     class _FakeExtension:
@@ -918,7 +920,7 @@ def test_section_cutting_lines_are_connected_and_clear_plate_tap_witness(
             accept_toggle: bool = True,
             read_toggle: bool = False,
             accept_double: bool = True,
-            read_double: float = 0.006,
+            read_double: float = 0.014,
         ) -> None:
             self.accept_int = accept_int
             self.read_int = read_int
@@ -957,7 +959,7 @@ def test_section_cutting_lines_are_connected_and_clear_plate_tap_witness(
     assert ok_ext.calls == [
         ("int", 542, 0, 0),
         ("toggle", 311, 0, False),
-        ("double", 29, 0, 0.006),
+        ("double", 29, 0, 0.014),
     ]
     for kwargs, match in (
         ({"accept_int": False}, "failed to set connected"),
