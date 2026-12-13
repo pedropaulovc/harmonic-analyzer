@@ -259,7 +259,9 @@ def test_printed_bands_are_the_sheets() -> None:
     cylinder = manifest("dt_cylinder_gear_shaft")["features"]
     assert _inch(cylinder["outer"]["dia"]) == [0.3742, 0.375]
     assert _inch(cylinder["far_end"]["height"]) == [0.05, 0.07]
-    assert _inch(cylinder["far_end"]["supply_length"]) == [7.4, 7.6]
+    assert cylinder["far_end"]["supply_length_min"] == pytest.approx(7.5 * IN)
+    assert cylinder["far_end"]["precision"]["supply_length_min"] == 2
+    assert "supply_length" not in cylinder["far_end"]
     assert (
         cylinder["far_end"]["made_at"] == cylinder["datum_end"]["made_at"] == "assembly"
     )
@@ -317,4 +319,4 @@ def test_manifest_notes_are_the_printed_notes() -> None:
     assert notes["ch_pivot_shaft"] == rocker_pivot.DRAWING_NOTES.splitlines()
     assert notes["dt_pinion_lift_rod"] == notes["mg_wheel_axle"] == []
     # The supply length the arbor declares is the one its note prints.
-    assert "SUPPLY 7-1/2 LONG" in dt_cylinder_gear_shaft_notes.DRAWING_NOTES
+    assert "SUPPLY 7.50 MIN LONG" in dt_cylinder_gear_shaft_notes.DRAWING_NOTES

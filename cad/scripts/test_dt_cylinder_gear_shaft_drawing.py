@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import re
 
 import _config
@@ -88,20 +89,42 @@ def test_a_plain_drive_train_shaft_carries_no_gdt_and_no_end_view() -> None:
         assert not hasattr(spec, attribute)
 
 
-def test_notes_are_short_specific_facts_with_no_dimension_in_them() -> None:
+def test_notes_are_short_specific_facts_and_flag_the_supply_limit() -> None:
     lines = notes.DRAWING_NOTES.splitlines()
     assert 0 < len(lines) <= 4
     for line in lines:
         assert line == line.upper()
-        assert not re.search(r"\d+\.\d|±|\+/-", line)
+        assert not re.search(r"±|\+/-", line)
+    # Rule 7: the supply and assembly-finishing requirement is a numbered flag
+    # note with a decimal MIN limit linked from the length and dome callouts.
+    assert lines[0].startswith(f"{notes.SUPPLY_NOTE_NUMBER}. SUPPLY ")
+    assert " MIN LONG, UNCUT; CUT AND DOME BOTH ENDS AT ASSEMBLY." in lines[0]
+    assert notes.SUPPLY_NOTE_LINK in notes.LENGTH_CALLOUT
+    assert notes.SUPPLY_NOTE_LINK in notes.DOME_HEIGHT_CALLOUT
+    assert drawing.LENGTH_CALLOUT is notes.LENGTH_CALLOUT
+    assert drawing.DOME_HEIGHT_CALLOUT is notes.DOME_HEIGHT_CALLOUT
+    for line in lines[1:]:
+        assert not re.search(r"\d+\.\d", line)
+
+
+def test_as_supplied_ground_stock_od_carries_no_surface_finish_symbol() -> None:
+    """Rules 4, 6 and 25: the O.D. is bought ground stock, never machined, so
+    no machining-required Ra symbol is authored on the part or placed on the
+    sheet (matches ch_fulcrum_shaft and ch_pivot_shaft)."""
+    assert notes.SURFACE_FINISHES == ()
+    assert part.SURFACE_FINISHES is notes.SURFACE_FINISHES
+    assert "add_surface_finish" not in inspect.getsource(drawing)
 
 
 def test_the_od_names_its_mates_and_its_stock_route_at_the_callout() -> None:
     """Rule 4: a diameter bought to size prints the stock, not limits; the
     gear bores reamed to it are named. Fan-out screen 20261107T081227004Z:
     the set-screw spots named no mate."""
-    assert notes.SHAFT_DIA_CALLOUT.startswith("3/8 GROUND STOCK, AS SUPPLIED")
-    assert "MHA-DT-12" in notes.SHAFT_DIA_CALLOUT
+    dia_lines = notes.SHAFT_DIA_CALLOUT.splitlines()
+    assert len(dia_lines) == 2
+    assert dia_lines[0] == "3/8 GROUND STOCK, AS SUPPLIED"
+    assert "MHA-DT-12" in dia_lines[1]
+    assert drawing.PROFILE_DIAMETERS["ShaftDia"][0] < drawing.PROFILE_CENTER[0]
     assert "GROUND STOCK" not in notes.DRAWING_NOTES
     # The spots print at a leader on the bar, not in the unflagged block
     # (fan-out local repeat of e308920ca9, 3 of 3 runs).
@@ -156,7 +179,9 @@ def test_the_supplied_bar_covers_the_longest_fitted_arbor() -> None:
     band the span stacks (south disc, accepted 20-gear stack, spring set with
     its leaf-stack error and both strap depths, the domes at the .XX row),
     with a facing cut at each end (the shop's ch_rocker_hub_spec.FACE_STOCK).
-    The longest fitted arbor leaves 7-1/2 in about 10 mm spare (#3483)."""
+    The longest fitted arbor leaves 7.50 MIN about 10 mm spare (#3483)."""
+    import tomllib
+    import _process_plans
     import ch_rocker_hub_spec
     import cylinder_bank_layout as bank
     from _printed_tolerance import printed_band_mm
@@ -170,13 +195,18 @@ def test_the_supplied_bar_covers_the_longest_fitted_arbor() -> None:
         + 2 * xx_band  # strap depths
         + 2 * xx_band  # dome heights
     )
-    for text in (notes.DRAWING_NOTES, spec.DRAWING_NOTES):
-        supply = re.search(r"SUPPLY (\d+)-(\d+)/(\d+) LONG", text)
-        assert supply is not None, text
-        whole, numerator, denominator = (int(group) for group in supply.groups())
-        supply_mm = (whole + numerator / denominator) * 25.4
-        facing = 2 * ch_rocker_hub_spec.FACE_STOCK
-        assert supply_mm - longest >= facing, (supply_mm, longest)
+    supply = re.search(r"SUPPLY (\d+\.\d+) MIN LONG", notes.DRAWING_NOTES)
+    assert supply is not None, notes.DRAWING_NOTES
+    supply_in = float(supply.group(1))
+    supply_mm = supply_in * 25.4
+    facing = 2 * ch_rocker_hub_spec.FACE_STOCK
+    assert supply_mm - longest >= facing, (supply_mm, longest)
+    # The traveler saws its blank with positive saw-cut allowance above the
+    # printed MIN floor.
+    plan = tomllib.loads(
+        _process_plans.plan_path("dt_cylinder_gear_shaft").read_text(encoding="utf-8")
+    )
+    assert plan["parameters"]["blank_length_in"] > supply_in
 
 
 def test_both_ends_are_domed_and_the_dome_form_is_model_owned() -> None:

@@ -54,14 +54,13 @@ from _drawing_marks import (
 )
 from _part_pmi import author_part_pmi
 from cylinder_bank_layout import ARBOR_DOME_HEIGHT, ARBOR_LENGTH
-from dt_cylinder_gear_shaft_notes import DRAWING_NOTES
+from dt_cylinder_gear_shaft_notes import DRAWING_NOTES, SURFACE_FINISHES
 from dt_cylinder_gear_shaft_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     ISOMETRIC_VIEW_NOTE,
     REFERENCE_SKETCHES,
     SHAFT_DIA,
-    SURFACE_FINISHES,
 )
 
 PART_NAME = "dt-cylinder-gear-shaft"
