@@ -97,9 +97,7 @@ from pd_transgear_feed_pinion_spec import (
     CUTTER_RUNOUT_PLACES,
     CUTTER_RUNOUT_TOL_TYPE,
     DIAMETRAL_PITCH,
-    DRAWING_DIMENSIONS,
     DRAWING_NOTES,
-    DRAWING_PRECISION,
     FACE_WIDTH,
     FACE_WIDTH_BAND,
     FLAT_END_STATION,
@@ -139,6 +137,9 @@ from pd_transgear_feed_pinion_stock_checks import endcut_volume_bounds_mm3
 import pd_transgear_feed_pinion_callouts as callouts
 from pd_rack_pinion_spec import inch_text
 from pd_transgear_disc_hub_spec import OIL_HOLE_DIA, OIL_HOLE_SLEEVE_Z
+
+DRAWING_DIMENSIONS = callouts.DRAWING_DIMENSIONS
+DRAWING_PRECISION = callouts.DRAWING_PRECISION
 
 PART_NAME = "pd-transgear-feed-pinion"
 MATERIAL = "Plain Carbon Steel"  # contract §2.3: steel, made
@@ -652,8 +653,16 @@ def build(adapter) -> dict[str, str]:
         "full-depth witness",
         adapter.add_line(0.0, floor_v, -FULL_DEPTH, floor_v),
     )
+    # Match-drilled oil hole's centerline on +Y (boss wall) so section B-B
+    # imports its station from the rear face as an associative REF dimension.
+    oil_hole_ref = check(
+        "oil-hole-station witness",
+        adapter.add_line(
+            -OIL_HOLE_SLEEVE_Z, BORE_DIA / 2.0, -OIL_HOLE_SLEEVE_Z, BOSS_DIA / 2.0
+        ),
+    )
     set_sketch_direct_db(adapter, False)
-    for line in (outside_ref, bore_ref, runout_ref, full_depth_ref):
+    for line in (outside_ref, bore_ref, runout_ref, full_depth_ref, oil_hole_ref):
         _as_construction(adapter, line)
     for line, direction in (
         (step, "vertical"),
@@ -761,6 +770,31 @@ def build(adapter) -> dict[str, str]:
         "CutterRunout",
     )
     profile.record("CutterRunout", '"CutterRunoutMax"')
+    check(
+        "oil-hole-station witness vertical",
+        adapter.add_sketch_constraint(oil_hole_ref, None, "vertical"),
+    )
+    check(
+        "oil-hole-station witness starts on bore",
+        adapter.add_sketch_constraint(
+            f"{oil_hole_ref}.start", f"{bore_ref}.end", "horizontal_points"
+        ),
+    )
+    check(
+        "oil-hole-station witness ends on boss",
+        adapter.add_sketch_constraint(
+            f"{oil_hole_ref}.end", f"{lines[1]}.end", "horizontal_points"
+        ),
+    )
+    dimension_between(
+        adapter,
+        f"{oil_hole_ref}.end",
+        f"{outside_ref}.start",
+        "horizontal_distance",
+        OIL_HOLE_SLEEVE_Z,
+        "OilHoleStation",
+    )
+    profile.record("OilHoleStation", '"OilHoleZ"')
     ensure_fully_defined(adapter, "sleeve sketch")
     check("exit_sketch sleeve", adapter.exit_sketch())
     name_last_feature(adapter, "SleeveProfile")

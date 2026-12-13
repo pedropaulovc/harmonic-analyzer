@@ -18,8 +18,8 @@ callout text the part authored (``pd_transgear_feed_pinion_spec``,
 ``pd_transgear_feed_pinion_callouts``).  The GEAR DATA block is the
 drawing's own note: it prints the depth of cut, the two-tooth span as a
 reference, and its mesh row cites the MHA-PD-00 step that sets the mesh.  The oil hole is drilled through the seated hub into the bore at
-assembly, so the section carries only its drill note; its station belongs
-to the hub's sheet.  Decimal-inch sheet (#290); the model
+assembly, so the section carries its drill note with its station as REF and
+the MHA-PD-00 step that drills it at the station the hub's sheet prints.  Decimal-inch sheet (#290); the model
 keeps its millimetre nominals.  Views C, D and E print at the sheet's 3:1, so
 no caption restates a scale (rule 9).
 """
@@ -77,6 +77,7 @@ from pd_rack_pinion_spec import inch_text
 from pd_transgear_disc_hub_spec import (
     OIL_HOLE_DIA,
     OIL_HOLE_NOSE_WALL_TEXT,
+    OIL_HOLE_PLACES,
     OIL_HOLE_SLEEVE_Z,
 )
 from pd_transgear_feed_pinion_spec import (
@@ -87,7 +88,6 @@ from pd_transgear_feed_pinion_spec import (
     CUTTER_RUNOUT_MAX,
     CUTTER_TOOTH_RANGE,
     DIAMETRAL_PITCH,
-    DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     FACE_WIDTH,
     GEOMETRIC_TOLERANCES_IN,
@@ -311,9 +311,9 @@ END_VIEW_ORIENTATION = "*Back"
 FRONT_CENTER = (0.080, 0.160)
 RIGHT_CENTER = (0.230, 0.160)
 # The isometric (94 x 88 mm at 3:1) stands upper right, clear of the title
-# block and right of the oil-hole note, high enough that VIEW E's distance
-# text, with its SEE NOTE row, passes under it.
-ISO_CENTER = (0.367, 0.229)
+# block and right of VIEW E, high enough that VIEW E's two-row .141 callout
+# passes cleanly beneath it and well above the boss's upper extension line.
+ISO_CENTER = (0.372, 0.231)
 # The toothspace pin seats on the straight pass's full-depth flank at the
 # REAR face (TOOTH_SPACE_INSPECTION_END_MM).  The nose view once used as the
 # end view looked at the step face, where the cutter's run-out leaves only
@@ -411,11 +411,11 @@ def _left_of(edge_x: float, width: float) -> float:
 # centres, each a 3 mm gap under the row above.
 _FACE_WIDTH_TEXT_WIDTH = 0.0627
 _FLAT_END_TEXT_WIDTH = 0.0131
-# The boss's fit rows (the standard fit name and the mate's name and number,
-# the route and the clearance REF) are the sheet's widest: centred this far
-# out, the text starts right of VIEW E's letter and ends inside the border
-# (it holds its x from before the overall shortened to .892, design F).
-BOSS_TEXT_OFFSET = 0.0896
+# The boss's fit rows (the mate's name and number and the acceptance) are the
+# sheet's widest: centred here, the text clears VIEW E's letter on the left
+# and ends inside the right border, while its lower vertical arrow stands left
+# of VIEW C's rear face so VIEW C can rise clear of the title block.
+BOSS_TEXT_OFFSET = 0.0840
 RIGHT_KEEP: dict[str, tuple[float, float]] = {
     # 4 mm farther out than run 20261027T064211655Z, whose "RACK" touched
     # the bore dimension's lower extension line (r1, r3).
@@ -439,6 +439,13 @@ RIGHT_KEEP: dict[str, tuple[float, float]] = {
     # step, its leader left the text's left end and crossed the frame's
     # leader at the step's outer corner).
     "BossRootRadius": (_side_x(FACE_WIDTH) - 0.0055, _SIDE_TOP + 0.0195),
+    # The match-drilled oil hole's station on +Y, printed as an associative
+    # REF dimension from the rear face above BoreDia and below OIL_HOLE_NOTE;
+    # its right extension line stays left of OIL_HOLE_NOTE's leader.
+    "OilHoleStation": (
+        (_REAR_X + _side_x(OIL_HOLE_SLEEVE_Z)) / 2.0,
+        _SIDE_TOP + 0.0565,
+    ),
 }
 
 # VIEW C: the *Left view looks along +X, the section's direction of sight,
@@ -459,41 +466,39 @@ RIGHT_KEEP: dict[str, tuple[float, float]] = {
 # level with the foot of the overall's nose extension line (B-B, x 271.0
 # mm), so it starts right of it (run 20261120T234009484Z, text-on-line,
 # 6 mm left of here).
-# The view stands by its rear face, where it stood before the overall
-# shortened to .892 (owner ruling 2026-11-30, #3902, design F): the crop,
-# the caption and the cutter rows all hang off that face.
-_LEFT_REAR_X = 0.3529663
-LEFT_CENTER = (_LEFT_REAR_X + OVERALL_LENGTH / 2.0 * VIEW_SCALE[0] / 1000.0, 0.120)
-LEFT_CAPTION = f"VIEW {OUTSIDE_VIEW_LETTER}"
+# The view stands at x = 351.0 mm, y = 125.0 mm: raised 5 mm above r2 so
+# .543 max.'s dimension line and extension overrun stand ~5 mm clear of the
+# title block's top border (66.0 mm), and shifted 2 mm left so the visible
+# boss stub and the two-line VIEW C PARTIAL caption stay comfortably inside
+# the right border while .400 min. and .543 max. still clear B-B's nose line.
+_LEFT_REAR_X = 0.3510
+LEFT_CENTER = (_LEFT_REAR_X + OVERALL_LENGTH / 2.0 * VIEW_SCALE[0] / 1000.0, 0.125)
+LEFT_CAPTION = f"VIEW {OUTSIDE_VIEW_LETTER}\nPARTIAL"
 # The caption's estimated width (the drawing test's 3.5 mm text box).
-_LEFT_CAPTION_WIDTH = 0.016
+_LEFT_CAPTION_WIDTH = 0.020
 TANGENT_EDGES_HIDDEN = 0  # swDisplayTangentEdges_e.swTangentEdgesHidden
 _LEFT_BOTTOM = LEFT_CENTER[1] - HALF_OD
-# The view is cropped just past the cutter's run-out limit: it exists for
-# the teeth, and the section shows the boss.  Uncropped, runs
-# 20261027T032128736Z..054041865Z drew one tooth-space line of the facing
-# gap on to the boss to ~15.3 mm, where the part has no edge (its STL holds
-# no vertex on the boss between 13.6 and 16.6 mm), and the review read it
-# as a run-out past the 13.80 MAX (r1, r2).  The crop stands 0.2 mm past
-# the MAX (0.6 mm on the sheet), so the break line drawn on it stays
-# distinct from the MAX's extension line, which lands on the boss stub
-# between the step and the break.
-OUTSIDE_CROP_Z = CUTTER_RUNOUT_MAX + 0.2
+# The view is a partial view cropped across the plain cylindrical Ø.313 boss
+# stub (z = 15.8 mm: 2.21 mm model / 6.6 mm on sheet past the .535 step and
+# 2.01 mm model / 6.0 mm on sheet past .543 max., short of the .63 D-flat end
+# wall), terminated by a prominent conventional break line and explicitly
+# labelled VIEW C PARTIAL.  At 0.2 mm past .543 max. (1.2 mm on paper past
+# the step), the stub and break line were visually buried under .543 max.'s
+# extension line (gemini-4-neon-high blind review, 2/2 blocker).
+OUTSIDE_CROP_Z = 15.8
 OUTSIDE_CROP_FENCE = (
     _LEFT_REAR_X - 0.004,
     _LEFT_BOTTOM - 0.004,
     _LEFT_REAR_X + OUTSIDE_CROP_Z * VIEW_SCALE[0] / 1000.0,
     LEFT_CENTER[1] + HALF_OD + 0.004,
 )
-# The long-break line on the crop (draw_fr_nameplate's SECTION_BREAK): thin,
-# across the Ø8.2 boss and past both its outlines, with its Z on the side of
-# the axis away from the facing gap's floor, so the 13.80 MAX's extension
-# line, which drops from that floor to its row below the view, never meets
-# it.  Model (radial y, axial z) in mm; the view prints model +Y up.
-_BREAK_OVERRUN = 0.35
-_BREAK_Z_MID_Y = 2.0
-_BREAK_Z_HALF_HEIGHT = 0.3
-_BREAK_Z_TIP = 0.15
+# Conventional long-break line on the crop across the Ø.313 boss stub, well
+# right of .543 max.'s extension line (4.4 mm clear on paper).  Model (radial
+# y, axial z) in mm; the view prints model +Y up.
+_BREAK_OVERRUN = 1.0
+_BREAK_Z_MID_Y = 0.0
+_BREAK_Z_HALF_HEIGHT = 1.0
+_BREAK_Z_TIP = 0.55
 OUTSIDE_BREAK = (
     (-(BOSS_DIA / 2.0 + _BREAK_OVERRUN), OUTSIDE_CROP_Z),
     (_BREAK_Z_MID_Y - _BREAK_Z_HALF_HEIGHT, OUTSIDE_CROP_Z),
@@ -524,14 +529,8 @@ LEFT_KEEP: dict[str, tuple[float, float]] = {
 # crop fence: round 3 (run 20261107T163331267Z) measured the fence (342.97,
 # 94.75)-(388.94, 137.25) mm become the box (337.18, 89.71)-(398.73, 142.29),
 # and a caption 1.7 mm inside it failed the layout audit.  The margins below
-# are those, rounded up to 0.1 mm (left, bottom, right, top), and the
-# caption's native extent is round 3's 16.20 x 4.29 mm with its upper left
-# within 0.05 mm of the anchor.  Under the view the rear face's, the full
-# depth's and the run-out's extension lines run from the view down to the
-# run-out's dimension line at the title block (the final-head PNG: x 347.0,
-# 377.4, 388.3 mm, 6 mm farther right since), so a centred caption would
-# cross them: it starts 4 mm right of the run-out's line, 3 mm under the
-# native box, and ends over 4 mm inside the border.
+# are those, rounded up to 0.1 mm (left, bottom, right, top), and the two-line
+# caption's extent covers "VIEW C\nPARTIAL" at 3.5 mm caps.
 VIEW_C_NATIVE_MARGINS = (0.0058, 0.0051, 0.0098, 0.0051)
 VIEW_C_NATIVE_BOX = (
     OUTSIDE_CROP_FENCE[0] - VIEW_C_NATIVE_MARGINS[0],
@@ -539,11 +538,11 @@ VIEW_C_NATIVE_BOX = (
     OUTSIDE_CROP_FENCE[2] + VIEW_C_NATIVE_MARGINS[2],
     OUTSIDE_CROP_FENCE[3] + VIEW_C_NATIVE_MARGINS[3],
 )
-LEFT_CAPTION_EXTENT = (0.0163, 0.0043)  # native width, height
+LEFT_CAPTION_EXTENT = (0.0185, 0.0102)  # native width, height (2 lines)
 # The rightmost extension line under the view: the run-out limit's station.
 VIEW_C_LAST_WITNESS_X = _outside_sheet_xy(0.0, CUTTER_RUNOUT_MAX)[0]
 # Each air plus the extent's 0.05 mm offset from its anchor.
-LEFT_CAPTION_WITNESS_AIR = 0.0041
+LEFT_CAPTION_WITNESS_AIR = 0.0036
 LEFT_CAPTION_VIEW_AIR = 0.0031
 LEFT_CAPTION_XY = (
     VIEW_C_LAST_WITNESS_X + LEFT_CAPTION_WITNESS_AIR,
@@ -612,26 +611,25 @@ REAR_KEEP: dict[str, tuple[float, float]] = {
 # at 204.5 mm.
 NOSE_VIEW_LETTER = "E"
 NOSE_CAPTION = f"VIEW {NOSE_VIEW_LETTER}"
-NOSE_CENTER = (0.292, 0.2105)
-NOSE_TEXT_AIR = 0.004
+# Raised 17.5 mm (and 2 mm right) above r2 so .141's horizontal witnesses and
+# arrowheads pull 8 mm clear outside the gear silhouette and its two-word-line
+# callout shelf sits >13 mm above SECTION B-B's upper (Ø.313) extension line
+# (and >6.5 mm above its upper arrow tail), cleanly under the isometric.
+NOSE_CENTER = (0.294, 0.228)
+NOSE_TEXT_AIR = 0.008
 NOSE_KEEP: dict[str, tuple[float, float]] = {
-    "FlatToAxis": (NOSE_CENTER[0] + HALF_OD + NOSE_TEXT_AIR, NOSE_CENTER[1] - 0.0250)
+    "FlatToAxis": (NOSE_CENTER[0] + HALF_OD + NOSE_TEXT_AIR, 0.1905)
 }
 # The caption hangs REAR_CAPTION_GAP_M under the view's measured outline (the
-# tips plus 6.25 mm, 187.0 mm bottom in leaf 20261113T084309Z), as the rear
-# view's does.  There it stands beside B-B's outline, whose right edge (the
-# nose plus its margin, x ~277 mm) ends left of the caption.  Hung 2.5 mm
-# under the tips it stood inside the outline and passed the layout gate only
-# as a "small tag" under 15 mm wide: the same caption read 14.8 mm wide on a
-# 1010x598 px window and 15.5 mm on a 1010x678 px one, which failed (#2708,
-# leaf 20261113T084309Z, swmaker000004).
+# tips plus 6.25 mm), as the rear view's does.  Centered using VIEW E's
+# measured native caption width (15.1 mm on r2).
 NOSE_OUTLINE_MARGIN = 0.00625
 NOSE_CAPTION_TOP = (
     NOSE_CENTER[0],
     NOSE_CENTER[1] - HALF_OD - NOSE_OUTLINE_MARGIN - REAR_CAPTION_GAP_M,
 )
-# Inserted by its upper left at VIEW C's caption's measured width.
-NOSE_CAPTION_XY = (NOSE_CAPTION_TOP[0] - LEFT_CAPTION_EXTENT[0] / 2.0, NOSE_CAPTION_TOP[1])
+NOSE_CAPTION_WIDTH = 0.0152
+NOSE_CAPTION_XY = (NOSE_CAPTION_TOP[0] - NOSE_CAPTION_WIDTH / 2.0, NOSE_CAPTION_TOP[1])
 # E's arrow points left (model -Z) at B-B's nose, level with the axis, the
 # letter right of the tip and left of the boss's fit text.
 _VIEW_E_TIP = (_NOSE_X + VIEW_ARROW_TIP_GAP, RIGHT_CENTER[1])
@@ -640,35 +638,40 @@ VIEW_E_ARROW = (
     _VIEW_E_TIP,
 )
 
-# The oil hole lies in the section plane (+Y), so the cut shows it as a gap in
-# the upper boss wall; the note's leader lands mid-wall on its front edge.
-# The note stands above the section, its last (longer) row ending just left
-# of the hole: SolidWorks leaves the leader from the last row's end nearer
-# the tip, so it runs down clear of the text.  Run 20261027T064211655Z,
-# note right of the hole: the leader left the rows' left end and struck both
-# (r1, r2).  Run 20261027T072743812Z, the short row last: it left that row's
-# right end, crossed the step's frame leader and the note's left end met the
-# end view (layout audit).  It is match drilled with the hub seated, so the
-# note names the hub once; the hub's sheet sets its position (2026-11-07
-# screen: a second statement of the hub was narration).  Size first, then
-# the hole's least ligament to the nose (rule 20: the owner-accepted RV-10,
-# pd-transgear-disc-hub.yaml, and this sheet's own RV-08 on its precedent,
-# delegated rulings 2026-11-30 (Main), #3902: the nose ends with the hub's
-# front face and no station serves both parts), then the process (rule 26).
+# The oil hole lies in the section plane (+Y, opposite the D-flat on -Y), so
+# the cut shows it as a gap in the upper boss wall; the note's leader lands
+# mid-wall on its front edge.  Its axial station prints above the section as
+# the native associative REF dimension ``OilHoleStation`` from the rear face
+# (rules 7 & 26: a location is a dimension, not prose).  The note stands above
+# that dimension, its last (longer) row ending 2.5 mm right of the hole's front
+# edge (4.1 mm right of OilHoleStation's extension line), so its leader drops
+# down the corridor between that extension line and VIEW E without crossing
+# OilHoleStation or striking the text.  It is match drilled with the hub
+# seated, so the note names the hub once (2026-11-07 screen: a second statement
+# of the hub was narration): size/depth row, then the two word lines allowed by
+# rule 7 — the hole's least ligament to the nose (rule 20: owner-accepted RV-10
+# in pd-transgear-disc-hub.yaml, and this sheet's own RV-08 on its precedent,
+# delegated rulings 2026-11-30 (Main), #3902) and the match-drill process
+# naming the assembly step that owns the location (rule 4 form 2; v57 release
+# machinist review).
+OIL_HOLE_STEP = assembly_steps.step_ref("oil-hole-drilled")
 OIL_HOLE_NOTE = "\n".join(
     (
-        f"\u00d8{inch_text(OIL_HOLE_DIA, 3)} INTO BORE",
+        f"\u00d8{inch_text(OIL_HOLE_DIA, OIL_HOLE_PLACES)} INTO BORE",
         OIL_HOLE_NOSE_WALL_TEXT,
-        f"MATCH-DRILL AT ASSY WITH {HUB_NUMBER}",
+        f"MATCH-DRILL THRU {HUB_NUMBER}, LOCATE PER {OIL_HOLE_STEP}",
     )
 )
 OIL_HOLE_EDGE = (
     _side_x(OIL_HOLE_SLEEVE_Z + OIL_HOLE_DIA / 2.0),
     RIGHT_CENTER[1] + (BORE_DIA + BOSS_DIA) / 4.0 * VIEW_SCALE[0] / 1000.0,
 )
-# Its last row: run 20261027T064211655Z drew 61 characters 151 mm wide.
+# Its last row: run 20261027T064211655Z drew 61 characters 151 mm wide
+# (r2 measured 143.0 mm for 56 characters, +4.4 mm wider than linear scaling,
+# so +0.5 mm anchor puts the rendered leader cleanly centered at x ~ 265 mm
+# between OilHoleStation's 258.0 mm extension line and VIEW E's 270.5 mm box).
 _OIL_HOLE_NOTE_WIDTH = 0.151 * len(OIL_HOLE_NOTE.splitlines()[-1]) / 61
-OIL_HOLE_CALLOUT = (OIL_HOLE_EDGE[0] - 0.008 - _OIL_HOLE_NOTE_WIDTH, _SIDE_TOP + 0.079)
+OIL_HOLE_CALLOUT = (OIL_HOLE_EDGE[0] + 0.0005 - _OIL_HOLE_NOTE_WIDTH, 0.262)
 NOTE_HEIGHT = 0.0025
 
 _BORE_SHEET_RADIUS = BORE_DIA * VIEW_SCALE[0] / 2000.0
@@ -814,6 +817,31 @@ def _create_section_axis_centerline(
     if centerline is None:
         raise RuntimeError(f"failed to create section-axis centerline ({label})")
     return centerline
+
+
+# swUserPreferenceIntegerValue_e.swDetailingSectionViewLineStyleDisplay (542)
+# and swDetailingSectionViewLineStyleDisplay_StandardWithConnector (0).
+_SECTION_LINE_STYLE_DISPLAY = 542
+_SECTION_LINE_STYLE_CONNECTED = 0
+
+
+def _set_connected_section_lines(drawing_model: Any) -> None:
+    """One whole cutting-plane line joins each pair of section arrows.
+
+    Sets ``swDetailingSectionViewLineStyleDisplay`` (542) to
+    ``StandardWithConnector`` (0) with readback before creating section B-B
+    (rule 9: arrows standing alone are not a cutting plane).
+    """
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    if not extension.SetUserPreferenceInteger(
+        _SECTION_LINE_STYLE_DISPLAY, 0, _SECTION_LINE_STYLE_CONNECTED
+    ):
+        raise RuntimeError("failed to set connected section cutting lines")
+    if (
+        extension.GetUserPreferenceInteger(_SECTION_LINE_STYLE_DISPLAY, 0)
+        != _SECTION_LINE_STYLE_CONNECTED
+    ):
+        raise RuntimeError("section cutting-line style did not persist")
 
 
 def _pin_sheet_scale(adapter: Any) -> None:
@@ -1143,6 +1171,17 @@ def _sketch_outside_break(adapter: Any, view: Any) -> None:
             segment = sketch_manager.CreateLine(*start, *end)
             if segment is None:
                 raise RuntimeError(f"outside view break line segment {index} failed")
+            bound_segment = _early_bound(segment, "ISketchSegment")
+            # Force black thin lineweight (ASME Y14.2 long-break line); without
+            # Color = 0 SolidWorks exports under-defined view-sketch lines as
+            # faint light gray in PDF.
+            bound_segment.Color = 0  # COLORREF black
+            bound_segment.Width = 0  # swLineWeights_e.swLW_THIN
+            if int(bound_segment.Color) != 0 or int(bound_segment.Width) != 0:
+                raise RuntimeError(
+                    f"outside view break line segment {index} style did not persist: "
+                    f"color={int(bound_segment.Color)}, width={int(bound_segment.Width)}"
+                )
             segments.append(segment)
     finally:
         sketch_manager.AddToDB = previous_add_to_db
@@ -1285,6 +1324,7 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, str(SOURCE), END_VIEW_ORIENTATION, *FRONT_CENTER, scale=VIEW_SCALE
     )
     _pin_sheet_scale(adapter)
+    _set_connected_section_lines(drawing_model)
     right = create_section_view(
         adapter,
         front,
@@ -1323,9 +1363,9 @@ def build(adapter: Any) -> dict[str, str]:
             view,
             keep=keep,
             view_label=view_label,
-            dimensions_by_feature=DRAWING_DIMENSIONS,
+            dimensions_by_feature=callouts.DRAWING_DIMENSIONS,
         )
-    assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+    assert_imported_precision(adapter, annotations, callouts.DRAWING_PRECISION_BY_NAME)
     _assert_part_authored_text(adapter, annotations)
     if not auto_center_marks(adapter, front, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center mark to the sleeve bore")

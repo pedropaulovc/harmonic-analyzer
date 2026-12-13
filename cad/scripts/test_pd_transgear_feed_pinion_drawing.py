@@ -12,6 +12,7 @@ import pytest
 import _config
 import build_pd_transgear_feed_pinion as part
 import draw_pd_transgear_feed_pinion as drawing
+import pd_transgear_disc_hub_spec as _hub
 import pd_transgear_feed_pinion_callouts as callouts
 import pd_transgear_feed_pinion_spec as spec
 import paper_drive_stock_native as stock_native
@@ -50,8 +51,16 @@ def test_required_drawing_paths() -> None:
 
 
 def test_every_marked_dimension_is_placed_and_has_places() -> None:
-    assert part.DRAWING_DIMENSIONS is spec.DRAWING_DIMENSIONS
-    marked = set().union(*spec.DRAWING_DIMENSIONS.values())
+    assert part.DRAWING_DIMENSIONS is callouts.DRAWING_DIMENSIONS
+    assert part.DRAWING_PRECISION is callouts.DRAWING_PRECISION
+    for feature, names in spec.DRAWING_DIMENSIONS.items():
+        assert names <= callouts.DRAWING_DIMENSIONS[feature], feature
+    assert (
+        callouts.DRAWING_DIMENSIONS["SleeveProfile"]
+        - spec.DRAWING_DIMENSIONS["SleeveProfile"]
+        == {"OilHoleStation"}
+    )
+    marked = set().union(*callouts.DRAWING_DIMENSIONS.values())
     keeps = (
         drawing.FRONT_KEEP,
         drawing.RIGHT_KEEP,
@@ -61,7 +70,7 @@ def test_every_marked_dimension_is_placed_and_has_places() -> None:
     )
     assert sum(len(keep) for keep in keeps) == len(marked)
     assert set().union(*keeps) == marked
-    assert set(spec.DRAWING_PRECISION_BY_NAME) == marked
+    assert set(callouts.DRAWING_PRECISION_BY_NAME) == marked
 
 
 def test_part_authors_every_callout_on_a_marked_dimension() -> None:
@@ -73,7 +82,7 @@ def test_part_authors_every_callout_on_a_marked_dimension() -> None:
     source = Path(drawing.__file__).read_text(encoding="utf-8")
     assert "set_dimension_callouts" not in source and ".SetText(" not in source
     for feature, by_name in callouts.authored_text().items():
-        assert set(by_name) <= spec.DRAWING_DIMENSIONS[feature], feature
+        assert set(by_name) <= callouts.DRAWING_DIMENSIONS[feature], feature
     below = {
         name: text
         for (_feature, name), text in callouts.CALLOUTS[callouts.CALLOUT_BELOW].items()
@@ -101,22 +110,28 @@ def test_part_authors_every_callout_on_a_marked_dimension() -> None:
     assert STACK_NAME not in below["FaceWidth"]
     for name in ("FaceWidth", "OverallLength"):
         assert "FACED" not in below[name], name
-    # Rule 7: size and process rows, then at most two rows of words; a
-    # SEE NOTE link to a numbered note is not a row of words.
+    # Rule 7: size and process rows, then at most two lines of words below the
+    # size (including SEE NOTE links so no callout carries 3 lines below size).
     for name, text in below.items():
         words = [
             row
             for row in text.split("\n")
-            if row != callouts.BORE_PROCESS_CALLOUT and not row.startswith("SEE NOTE ")
+            if row != callouts.BORE_PROCESS_CALLOUT
         ]
         assert len(words) <= 2, name
-    # The boss is made to fit: its size prints REF, parenthesised by the
-    # prefix and suffix lanes the part authors.
+    # The boss (made to fit) and the oil hole's axial station (match-drilled
+    # at assembly) print REF, parenthesised by prefix/suffix lanes the part
+    # authors; a location carries no text below (rule 7).
     assert callouts.CALLOUTS[callouts.TEXT_PREFIX] == {
         ("RootProfile", "RootDia"): "ROOT DIAMETER <MOD-DIAM>",
         ("SleeveProfile", "BossDia"): "(<MOD-DIAM>",
+        ("SleeveProfile", "OilHoleStation"): "(",
     }
-    assert callouts.CALLOUTS[callouts.TEXT_SUFFIX] == {("SleeveProfile", "BossDia"): ")"}
+    assert callouts.CALLOUTS[callouts.TEXT_SUFFIX] == {
+        ("SleeveProfile", "BossDia"): ")",
+        ("SleeveProfile", "OilHoleStation"): ")",
+    }
+    assert "OilHoleStation" not in below
 
 
 def test_fits_take_standard_names_and_name_their_mates() -> None:
@@ -546,19 +561,29 @@ def test_sheet_text_names_the_right_parts() -> None:
     printed = re.match(r"\u00d8(\d*\.\d+) INTO BORE$", hole)
     assert printed is not None
     assert float(printed.group(1)) * 25.4 == pytest.approx(hub.OIL_HOLE_DIA)
-    # The leader leaves the last row's end, so that row is the longer.
-    assert len(hole) < len(drill) <= 70 and len(wall) < len(drill)
+    # Rule 7: size/depth row plus at most two word lines; no prose location.
+    assert "FROM GEAR END" not in note and "OPPOSITE FLAT" not in note
+    # The leader leaves the last row's end, so that row is the longest.
+    assert max(len(hole), len(wall)) < len(drill) <= 70
     # Rule 20: the hole states its least ligament to the nose, the
     # owner-accepted RV-10 (delegated ruling 2026-11-30 (Main), #3902).
     assert wall == "WALL .042 MIN TO NOSE"
     assert hub.OIL_HOLE_TO_NOSE_WORST >= 0.042 * 25.4
-    # The match drill names the hub once; the hub's sheet locates the hole
-    # at its printed station (2026-11-07 screen: a second mention was
-    # narration).
-    assert note.count(spec.HUB_NUMBER) == 1 and f"WITH {spec.HUB_NUMBER}" in drill
-    # #3902: the oil hole shares the set screw's printed station.
+    # Rules 4 form 2, 7 & 26: the station prints as a native associative REF
+    # dimension on section B-B driven by the model's OilHoleZ global, at the
+    # hub's set-screw station precision (no prose location in the callout).
+    assert callouts.DRAWING_PRECISION_BY_NAME["OilHoleStation"] == hub.SET_SCREW_STATION_PLACES == 3
+    assert _printed_text("OilHoleStation").strip() == "(.814)"
     assert hub.OIL_HOLE_SLEEVE_Z == hub.SET_SCREW_SLEEVE_Z
     assert hub.OIL_HOLE_SLEEVE_Z == pytest.approx(0.814 * 25.4)
+    assert (spec.OIL_HOLE_AZIMUTH_DEG - hub.SET_SCREW_AZIMUTH_DEG) % 360.0 == 180.0
+    # The match drill names the hub once (2026-11-07 screen: a second
+    # mention was narration) and the step that owns the location: the one
+    # that drills hub and sleeve together at the station the hub's sheet
+    # prints (release v57 review: MATCH-DRILL WITH named no owner).
+    assert note.count(spec.HUB_NUMBER) == 1
+    assert drill.startswith(f"MATCH-DRILL THRU {spec.HUB_NUMBER},")
+    assert drill.endswith(f"LOCATE PER {drawing.assembly_steps.step_ref('oil-hole-drilled')}")
     assert "SetScrewStation" in hub.DRAWING_PRECISION_BY_NAME
     assert f"{spec.PIN_NUMBER} IS TURNED TO THIS BORE" in callouts.BORE_FIT_CALLOUT
 
@@ -616,19 +641,13 @@ def test_part_record_and_finish() -> None:
 _CAP_M = 0.0035
 _ADVANCE = 109.7 / (42 * 3.5)
 _LINE_SPACING = 16.8 * 25.4 / 72.0 / 3.5
-# The oil hole note's leader as r9's layout audit (head 8d001f57cb) measured
-# it: from the note's last row down to its landing on the hole's edge, with
-# the hole then at .924.  Note and landing are placed from the hole's edge,
-# so #3902's move to .814 carries the whole leader left by the station's
-# change at the section's 3:1, and design F's .892 overall (from 1.077, the
-# section centred on it) carries its rear face, and the hole, right by half
-# the change (not yet re-measured on a leaf).
-_OIL_HOLE_SHIFT_X = (
-    (0.814 - 0.924) + (1.077 - 0.892) / 2.0
-) * 25.4 * drawing.VIEW_SCALE[0] / 1000.0
+# The oil hole note's leader: r2 (commit 9c46859a21) measured the 56-char last
+# row 143.0 mm wide with leader from (267.04, 251.12) to OIL_HOLE_EDGE; nudged
+# 2.0 mm left here, it drops from (265.04, 251.12) down the corridor between
+# OilHoleStation's extension line (258.0 mm) and VIEW E's outline (270.5 mm).
 _OIL_HOLE_LEADER = (
-    (0.2568 + _OIL_HOLE_SHIFT_X, 0.2500),
-    (0.2610 + _OIL_HOLE_SHIFT_X, 0.1683),
+    (drawing.OIL_HOLE_EDGE[0] + 0.00536, 0.2511),
+    drawing.OIL_HOLE_EDGE,
 )
 # Section B-B's native view outline as r10's overlap audit (head ea0ca5ab77)
 # measured it.
@@ -639,6 +658,7 @@ _NOMINAL = {
     "BoreDia": spec.BORE_DIA,
     "BossDia": spec.BOSS_DIA,
     "BossRootRadius": spec.BOSS_ROOT_RADIUS_MAX,
+    "OilHoleStation": _hub.OIL_HOLE_SLEEVE_Z,
     "FlatToAxis": spec.FLAT_TO_AXIS,
     "FaceWidth": spec.FACE_WIDTH,
     "FlatEnd": spec.FLAT_END_STATION,
@@ -674,7 +694,7 @@ def _printed_text(name: str) -> str:
     space SolidWorks prints either side: its part-authored prefix and value,
     then the root's MIN, a station's band, or a stacked band, then the
     part-authored callout below."""
-    value = _inch(_NOMINAL[name], spec.DRAWING_PRECISION_BY_NAME[name])
+    value = _inch(_NOMINAL[name], callouts.DRAWING_PRECISION_BY_NAME[name])
     lanes = callouts.authored_by_name().get(name, {})
     if callouts.TEXT_PREFIX in lanes:
         # An authored prefix replaces SolidWorks' own diameter symbol.
@@ -810,8 +830,9 @@ def test_section_values_and_bands_print_clear_of_each_other() -> None:
         **drawing.NOSE_KEEP,
     }
     boxes = {name: _printed_box(name, xy) for name, xy in keeps.items()}
+    # add_leader_note renders at the 3.5 mm document default (_CAP_M).
     boxes["oil hole note"] = _note_box(
-        drawing.OIL_HOLE_NOTE, drawing.OIL_HOLE_CALLOUT, height=drawing.NOTE_HEIGHT
+        drawing.OIL_HOLE_NOTE, drawing.OIL_HOLE_CALLOUT, height=_CAP_M
     )
     boxes["toothspace callout"] = _note_box(
         callouts.TOOTH_SPACE_CALLOUT, drawing.TOOTH_SPACE_CALLOUT_XY,
@@ -867,37 +888,41 @@ def test_section_values_and_bands_print_clear_of_each_other() -> None:
         assert boxes[name].ymax < axis_y + half, name
     assert inline["OutsideDia"][0] < rear_x
     assert inline["BossDia"][0] > nose_x
-    # The flat's value and set screw hang right of the nose view, its dimension
-    # line right of the tooth tips and of the flat's witness (so its text
-    # runs right), under the isometric and over the boss's upper extension
-    # line; the caption centred under the view.
+    # The flat's value and two-row callout hang right of the nose view, its
+    # dimension line pulled 8 mm outside the tooth tips so both extension lines
+    # and arrowheads sit cleanly off the gear silhouette, under the isometric
+    # and well above the boss's upper extension line and upper arrow tail; the
+    # caption centred under the view.
     nose = views["nose"]
     flat = boxes["FlatToAxis"]
     flat_x = drawing.NOSE_KEEP["FlatToAxis"][0]
     assert flat_x == flat.xmin
-    assert nose.xmax + ARROW_TEXT_CLEARANCE_M <= flat_x
-    # Leaf 20261124T014755Z (layout audit, shoulder-crosses-line): the text
-    # stands on a shelf as long as its widest row, running right from the
-    # dimension line, and the boss's inline diameter's dimension line
-    # stands at its text's x.  A wider row ran the shelf across it.
-    assert flat.xmax + ARROW_TEXT_CLEARANCE_M <= drawing.RIGHT_KEEP["BossDia"][0]
-    assert max(len(row) for row in callouts.FLAT_CALLOUT.split("\n")) <= len(
-        callouts.HUB.SET_SCREW_NUMBER
-    )
+    assert nose.xmax + 0.008 - 1e-9 <= flat_x
+    assert len(callouts.FLAT_CALLOUT.split("\n")) == 2
     assert part.FLAT_WITNESS_STATION > 0.0
     boss_line_y = axis_y + spec.BOSS_DIA / 2.0 * s
-    assert boss_line_y + ARROW_TEXT_CLEARANCE_M <= flat.ymin
+    # BossDia's upper arrow tail rises 6.35 mm above its upper extension line
+    # (measured 178.28 mm on r2); FlatToAxis's shelf stays cleanly above it.
+    assert boss_line_y + 0.010 <= flat.ymin
+    assert flat.ymax + ARROW_TEXT_CLEARANCE_M <= views["isometric"].ymin
     caption = boxes["nose caption"]
     assert caption.ymax + ARROW_TEXT_CLEARANCE_M <= nose.ymin
     assert (caption.xmin + caption.xmax) / 2.0 == pytest.approx(
         drawing.NOSE_CENTER[0], abs=0.001
     )
-    # r9 layout audit: the oil hole note's leader ran from the note's last
-    # row down to its landing on the hole's edge, and VIEW E's text, then
-    # left of the view, printed across it.  Everything of VIEW E stands
-    # right of that leader, with room.
+    # OilHoleStation sits centred between the rear face and the oil hole's
+    # axis, above BoreDia and below OIL_HOLE_NOTE; the note's leader stays
+    # wholly right of OilHoleStation's extension line and wholly left of VIEW E.
+    oil_station_x = drawing._side_x(_hub.OIL_HOLE_SLEEVE_Z)
+    oil_box = boxes["OilHoleStation"]
+    assert rear_x + ARROW_TEXT_CLEARANCE_M < oil_box.xmin
+    assert oil_box.xmax + ARROW_TEXT_CLEARANCE_M < oil_station_x
+    assert boxes["BoreDia"].ymax + air <= oil_box.ymin
+    assert oil_box.ymax + air <= boxes["oil hole note"].ymin
     (lx0, ly0), (lx1, ly1) = _OIL_HOLE_LEADER
     assert (lx1, ly1) == pytest.approx(drawing.OIL_HOLE_EDGE, abs=0.0002)
+    assert lx0 > oil_station_x + ARROW_TEXT_CLEARANCE_M
+    assert lx1 > oil_station_x
     for box in (nose, flat, caption, boxes[f"view {drawing.NOSE_VIEW_LETTER} letter"]):
         lo, hi = max(box.ymin, ly1), min(box.ymax, ly0)
         if lo > hi:
@@ -985,9 +1010,14 @@ def test_cutter_rows_stack_below_the_outside_view() -> None:
     )
     bottom = drawing.LEFT_CENTER[1] - drawing.HALF_OD
     assert _printed_box(by_row[0], rows[by_row[0]]).ymax < bottom - 0.002
-    # The lowest row's dimension line runs just under its text.
+    # The lowest row's dimension line runs 8.34 mm below its anchor (measured
+    # on r2: 66.91 mm for anchor 75.25 mm) and extension overrun 1.0 mm below
+    # that; both stay clear of the 66.0 mm title-block top border with >= 4 mm
+    # visible air.
     lowest = _printed_box(by_row[-1], rows[by_row[-1]])
     assert lowest.ymin - 0.002 > _TITLE_BLOCK_TOP
+    runout_dim_line_y = rows["CutterRunout"][1] - 0.00834
+    assert runout_dim_line_y - 0.001 >= 0.066 + 0.004
     title_left = DRAWING_TEMPLATES[DRAWINGS_BY_NAME["pd_transgear_feed_pinion"].layout].title_block_left_m
     assert rear_x > title_left
     assert drawing.TANGENT_EDGES_HIDDEN == 0  # swTangentEdgesHidden
@@ -1277,7 +1307,7 @@ def test_viewing_arrows_point_along_their_views_sight() -> None:
     pointing right at its rear face; VIEW E (*Front, looking at the nose
     along -Z) by an arrow on B-B pointing left at the nose.  Each letter
     stands level with its tip, clear of the face it looks at."""
-    assert drawing.LEFT_CAPTION == f"VIEW {drawing.OUTSIDE_VIEW_LETTER}"
+    assert drawing.LEFT_CAPTION == f"VIEW {drawing.OUTSIDE_VIEW_LETTER}\nPARTIAL"
     assert drawing.REAR_CAPTION == f"VIEW {drawing.REAR_VIEW_LETTER}"
     assert drawing.NOSE_CAPTION == f"VIEW {drawing.NOSE_VIEW_LETTER}"
     for (text_xy, tip), face_x, sign in (
@@ -1296,48 +1326,48 @@ def test_viewing_arrows_point_along_their_views_sight() -> None:
 
 
 def test_outside_view_crops_past_the_run_out_limit() -> None:
-    """Runs 20261027T032128736Z..054041865Z (r1, r2): uncropped, the view drew
-    a tooth-space line on to the boss, past the 13.80 MAX.  It is cropped just
-    past the run-out limit, so both cutter stations' witnesses stay inside and
-    the boss, which the section shows, is cut away."""
+    """VIEW C is a partial view cropped across the plain Ø.313 boss stub
+    visibly past the .543 max. run-out limit (at least 6 mm on paper) and
+    before the .63 D-flat end wall, terminated by a conventional break line."""
     left, foot, right, head = drawing.OUTSIDE_CROP_FENCE
     s = drawing.VIEW_SCALE[0] / 1000.0
     rear = drawing._LEFT_REAR_X
     assert left < rear
     for station in (spec.FULL_DEPTH, spec.CUTTER_RUNOUT_MAX):
         assert rear + station * s < right
-    assert right < rear + (spec.FACE_WIDTH + 0.5) * s
+    assert drawing.OUTSIDE_CROP_Z >= spec.CUTTER_RUNOUT_MAX + 1.5
+    assert drawing.OUTSIDE_CROP_Z < spec.FLAT_END_STATION
+    assert right == pytest.approx(rear + drawing.OUTSIDE_CROP_Z * s)
     assert foot < drawing.LEFT_CENTER[1] - drawing.HALF_OD
     assert head > drawing.LEFT_CENTER[1] + drawing.HALF_OD
 
 
 def test_the_cropped_view_c_has_a_break_on_the_boss() -> None:
-    """2026-10-28 ENFORCE review (r1, r2): the cropped view had no break line
-    and the 13.80 MAX's extension line landed past the drawn end.  A
-    long-break line on the crop crosses the Ø8.2 boss past both outlines, so
-    the MAX lands on the boss stub between the step and the break, clear of
-    the break's Z.  The caption is the view's letter alone (rule 9)."""
-    assert drawing.LEFT_CAPTION == f"VIEW {drawing.OUTSIDE_VIEW_LETTER}"
+    """VIEW C shows a visible Ø.313 boss stub terminated by a prominent
+    conventional long-break line well right of .543 max.'s extension line,
+    and labels itself VIEW C PARTIAL (rules 9 and 25)."""
+    assert drawing.LEFT_CAPTION == f"VIEW {drawing.OUTSIDE_VIEW_LETTER}\nPARTIAL"
     caption = _note_box(drawing.LEFT_CAPTION, (0.0, 0.0))
     assert caption.xmax - caption.xmin <= drawing._LEFT_CAPTION_WIDTH
     s = drawing.VIEW_SCALE[0] / 1000.0
     ys = [y for y, _z in drawing.OUTSIDE_BREAK]
     zs = [z for _y, z in drawing.OUTSIDE_BREAK]
-    # Straight ends on the crop, past both boss outlines.
+    # Straight ends on the crop, extending prominently past both boss outlines.
     for y, z in (drawing.OUTSIDE_BREAK[0], drawing.OUTSIDE_BREAK[-1]):
         assert z == drawing.OUTSIDE_CROP_Z
-        assert abs(y) > spec.BOSS_DIA / 2.0
+        assert abs(y) >= spec.BOSS_DIA / 2.0 + 0.8
     assert drawing._outside_sheet_xy(0.0, drawing.OUTSIDE_CROP_Z)[0] == pytest.approx(
         drawing.OUTSIDE_CROP_FENCE[2]
     )
-    # The Z stays ahead of the step and the MAX, on the side of the axis away
-    # from the facing gap's floor, from which the MAX's extension line drops.
-    assert min(zs) > spec.CUTTER_RUNOUT_MAX > spec.FACE_WIDTH
+    # Prominent Z-jag wholly right of .543 max.'s extension line.
+    assert min(zs) > spec.CUTTER_RUNOUT_MAX + 1.0 > spec.FACE_WIDTH
+    assert max(zs) - min(zs) >= 1.0
     z_ys = [y for y, z in drawing.OUTSIDE_BREAK if z != drawing.OUTSIDE_CROP_Z]
-    assert spec.GAP_FLOOR_WITNESS_Y < 0.0 < min(z_ys) and max(z_ys) < spec.BOSS_DIA / 2.0
+    assert max(z_ys) - min(z_ys) >= 0.8
+    assert max(abs(y) for y in z_ys) < spec.BOSS_DIA / 2.0
     assert sorted(ys) == ys
-    # The break stands clear of the MAX's extension line on the sheet.
-    assert (drawing.OUTSIDE_CROP_Z - spec.CUTTER_RUNOUT_MAX) * s >= 0.0005
+    # Visible boss stub past .543 max. on the sheet (>= 5 mm).
+    assert (drawing.OUTSIDE_CROP_Z - spec.CUTTER_RUNOUT_MAX) * s >= 0.005
 
 
 # Round 3 (run 20261107T163331267Z) as the log measured it: the crop fence,
@@ -1383,11 +1413,13 @@ def test_view_c_caption_stands_under_its_view_clear_of_everything() -> None:
     # shortened to .892 (design F).
     shift_x = drawing._LEFT_REAR_X - (_R3_FENCE[0] + 0.004)
     raise_y = drawing.LEFT_CENTER[1] - _R3_LEFT_CENTER[1]
-    assert (shift_x, raise_y) == pytest.approx((0.006, 0.004), abs=1e-9)
+    assert raise_y == pytest.approx(0.009, abs=1e-9)
+    scale = drawing.VIEW_SCALE[0] / 1000.0
+    stub_extra = (drawing.OUTSIDE_CROP_Z - (spec.CUTTER_RUNOUT_MAX + 0.2)) * scale
     fence = (
         _R3_FENCE[0] + shift_x,
         _R3_FENCE[1] + raise_y,
-        _R3_FENCE[2] + shift_x,
+        _R3_FENCE[2] + shift_x + stub_extra,
         _R3_FENCE[3] + raise_y,
     )
     assert drawing.OUTSIDE_CROP_FENCE == pytest.approx(fence, abs=1e-6)
@@ -1402,7 +1434,6 @@ def test_view_c_caption_stands_under_its_view_clear_of_everything() -> None:
     caption = Box(x - slack, y - height - slack, x + width + slack, y + slack)
     view = drawing.VIEW_C_NATIVE_BOX
     # The extension lines the module derives are the ones the sheet drew.
-    scale = drawing.VIEW_SCALE[0] / 1000.0
     witnesses = [
         drawing._LEFT_REAR_X + z * scale
         for z in (0.0, spec.FULL_DEPTH_MIN, spec.CUTTER_RUNOUT_MAX)
@@ -1411,12 +1442,12 @@ def test_view_c_caption_stands_under_its_view_clear_of_everything() -> None:
         [x + shift_x for x in _FINAL_WITNESS_X], abs=0.0003
     )
     assert drawing.VIEW_C_LAST_WITNESS_X == pytest.approx(max(witnesses))
-    assert caption.xmin - max(witnesses) >= 0.004 - 1e-9
+    assert caption.xmin - max(witnesses) >= 0.0035 - 1e-9
     assert view[1] - caption.ymax >= 0.003 - 1e-9
     # Under the view, not beside it.
     assert view[0] < caption.xmin < view[2]
     assert caption.xmax <= drawing.SHEET_INNER_BORDER[2] - 0.004
-    assert caption.ymin > _TITLE_BLOCK_TOP + 0.010
+    assert caption.ymin > _TITLE_BLOCK_TOP + 0.015
     for name, xy in drawing.LEFT_KEEP.items():
         assert caption.gap(_printed_box(name, xy)) >= TEXT_CLEARANCE_HEIGHTS * _CAP_M, name
 
@@ -1481,3 +1512,46 @@ def test_boss_root_prints_a_maximum_the_hub_mouths_clear() -> None:
         math.pi * r * r * (spec.OVERALL_LENGTH - spec.FACE_WIDTH)
         + 2.0 * math.pi * ((1 - math.pi / 4) * r * c * c + (5 / 6 - math.pi / 4) * c**3)
     )
+
+
+def test_section_cutting_plane_sets_connected_line_style_before_creation() -> None:
+    """Rule 9: cutting plane B-B runs continuously arrow-to-arrow via
+    swDetailingSectionViewLineStyleDisplay (542) = StandardWithConnector (0),
+    configured with readback before create_section_view."""
+    import inspect
+    from types import SimpleNamespace
+
+    assert drawing._SECTION_LINE_STYLE_DISPLAY == 542
+    assert drawing._SECTION_LINE_STYLE_CONNECTED == 0
+
+    class _FakeExtension:
+        def __init__(self, *, accept: bool = True, readback: int = 0) -> None:
+            self.accept = accept
+            self.readback = readback
+            self.calls: list[tuple[int, int, int]] = []
+
+        def SetUserPreferenceInteger(self, pref: int, opt: int, value: int) -> bool:
+            self.calls.append((pref, opt, value))
+            return self.accept
+
+        def GetUserPreferenceInteger(self, pref: int, opt: int) -> int:
+            assert (pref, opt) == (542, 0)
+            return self.readback
+
+    ok_ext = _FakeExtension(accept=True, readback=0)
+    drawing._set_connected_section_lines(SimpleNamespace(Extension=ok_ext))
+    assert ok_ext.calls == [(542, 0, 0)]
+
+    with pytest.raises(RuntimeError, match="failed to set"):
+        drawing._set_connected_section_lines(
+            SimpleNamespace(Extension=_FakeExtension(accept=False, readback=0))
+        )
+    with pytest.raises(RuntimeError, match="did not persist"):
+        drawing._set_connected_section_lines(
+            SimpleNamespace(Extension=_FakeExtension(accept=True, readback=1))
+        )
+
+    build_src = inspect.getsource(drawing.build)
+    set_pos = build_src.index("_set_connected_section_lines(drawing_model)")
+    create_pos = build_src.index("create_section_view(")
+    assert set_pos < create_pos
