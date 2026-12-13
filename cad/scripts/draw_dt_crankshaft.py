@@ -767,15 +767,22 @@ PINION_PIN_X = _sheet_x(PINION_PIN_STATION_Y)
 # Land the leader on the right lobe of the saddle rim (+2.0, +0.55 mm from the
 # hole station on axis, matching SolidWorks' edge snap point).
 PINION_PIN_LEADER_LANDING = (PINION_PIN_X + 0.0020, SIDE_CENTER[1] + 0.00055)
-# Placed near the top border so NeckDiaDim and PinionSeatDiaDim fit below; the
-# leader leaves the right end of the longest row (~x 0.370) between PinionSeatDiaDim
-# and the isometric.
-PINION_PIN_NOTE_XY = (0.2455, 0.264)
+# Placed below the top inner border with visible air (~5 mm) while keeping
+# NeckDiaDim and PinionSeatDiaDim clear below; a bent right-side leader adds a
+# horizontal landing shoulder clear of 'HAND' before dropping between
+# PinionSeatDiaDim and the isometric.
+_LEADER_STRAIGHT = 1  # swLeaderStyle_e.swSTRAIGHT
+_LEADER_BENT = 2  # swLeaderStyle_e.swBENT
+_LEADER_SIDE_SMART = 0  # swLeaderSide_e.swLS_SMART
+_LEADER_SIDE_RIGHT = 2  # swLeaderSide_e.swLS_RIGHT
+PINION_PIN_LEADER_STYLE = _LEADER_BENT
+PINION_PIN_LEADER_SIDE = _LEADER_SIDE_RIGHT
+PINION_PIN_NOTE_XY = (0.242, 0.2585)
 PINION_PIN_NOTE_FIELD = (
     HOLE_CALLOUT_XY[0] + 0.032,
     SIDE_CENTER[1],
     ISO_CENTER[0] - 0.012,
-    0.2657,  # 1 mm inside the ASME B inner border
+    0.2615,  # ~5.2 mm inside the ASME B inner border (0.2667) for tall '(' and 'Ø'
 )
 # Every point of the rim lies within the hole's half-width (plus 0.5 mm of
 # pick slack) of its station and inside the shaft's silhouette.
@@ -952,18 +959,28 @@ def _inside(point: tuple[float, float], box: Box) -> bool:
     return box[0] <= point[0] <= box[2] and box[1] <= point[1] <= box[3]
 
 
-def _note_text_box(drawing_model: Any, annotation: Any, note: Any, label: str) -> Box:
+def _note_text_box(
+    drawing_model: Any,
+    annotation: Any,
+    note: Any,
+    label: str,
+    *,
+    leader_style: int = _LEADER_STRAIGHT,
+    leader_side: int = _LEADER_SIDE_SMART,
+) -> Box:
     """Measure a leadered note's TEXT box: GetExtent includes the leader.
 
-    The leader is hidden for the read and restored (straight, as
-    ``add_attached_note`` makes it), then re-verified to still attach once.
+    The leader is hidden for the read and restored with ``leader_style`` /
+    ``leader_side``, then re-verified to still attach once.
     """
     if annotation.SetLeader3(0, 0, True, False, False, False) != 0:  # swNO_LEADER
         raise RuntimeError(f"{label}: could not hide the leader to measure the text")
     drawing_model.GraphicsRedraw2()
     extent = tuple(float(v) for v in (note.GetExtent() or ()))
-    if annotation.SetLeader3(1, 0, True, False, False, False) != 0:  # swSTRAIGHT
-        raise RuntimeError(f"{label}: could not restore the leader")
+    if annotation.SetLeader3(leader_style, leader_side, True, False, False, False) != 0:
+        raise RuntimeError(
+            f"{label}: could not restore leader (style={leader_style}, side={leader_side})"
+        )
     drawing_model.GraphicsRedraw2()
     if int(annotation.GetLeaderCount()) != 1 or int(annotation.GetAttachedEntityCount3()) != 1:
         raise RuntimeError(f"{label}: note lost its one attached leader while measured")
@@ -973,7 +990,14 @@ def _note_text_box(drawing_model: Any, annotation: Any, note: Any, label: str) -
 
 
 def _place_note_text_in_field(
-    drawing_model: Any, note: Any, field: Box, *, hole: Box, label: str
+    drawing_model: Any,
+    note: Any,
+    field: Box,
+    *,
+    hole: Box,
+    label: str,
+    leader_style: int = _LEADER_STRAIGHT,
+    leader_side: int = _LEADER_SIDE_SMART,
 ) -> Box:
     """Move a leadered note's text inside ``field`` from its measured box.
 
@@ -982,13 +1006,27 @@ def _place_note_text_in_field(
     """
     note = _early_bound(note, "INote")
     annotation = _early_bound(note.GetAnnotation(), "IAnnotation")
-    text = _note_text_box(drawing_model, annotation, note, label)
+    text = _note_text_box(
+        drawing_model,
+        annotation,
+        note,
+        label,
+        leader_style=leader_style,
+        leader_side=leader_side,
+    )
     dx, dy = _shift_into_field(text, field, NOTE_FIELD_MARGIN)
     if dx or dy:
         x, y = (float(v) for v in tuple(annotation.GetPosition())[:2])
         if not annotation.SetPosition2(x + dx, y + dy, 0.0):
             raise RuntimeError(f"{label}: failed to move the note by ({dx}, {dy})")
-        text = _note_text_box(drawing_model, annotation, note, label)
+        text = _note_text_box(
+            drawing_model,
+            annotation,
+            note,
+            label,
+            leader_style=leader_style,
+            leader_side=leader_side,
+        )
     leader = tuple(float(v) for v in (note.GetLeaderInfo() or ()))
     centre = ((hole[0] + hole[2]) / 2.0, (hole[1] + hole[3]) / 2.0)
     tip = _leader_tip(leader, centre)
@@ -999,6 +1037,10 @@ def _place_note_text_in_field(
         raise RuntimeError(f"{label}: text box {text} left its field {field}")
     if not _inside(tip, hole):
         raise RuntimeError(f"{label}: leader tip {tip} is off the hole window {hole}")
+    if leader_style == _LEADER_BENT and len(leader) < 9:
+        raise RuntimeError(
+            f"{label}: bent leader lacks horizontal shoulder ({len(leader)} values: {leader})"
+        )
     return text
 
 
@@ -1531,6 +1573,8 @@ def build(adapter: Any) -> dict[str, str]:
         PINION_PIN_NOTE_FIELD,
         hole=PINION_PIN_HOLE_WINDOW,
         label="16T retention-pin transfer",
+        leader_style=PINION_PIN_LEADER_STYLE,
+        leader_side=PINION_PIN_LEADER_SIDE,
     )
     _add_centres_note(adapter, drawing_model, side)
     # Straighten leader so the factory knee does not cross the journal diameter leader.

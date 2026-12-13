@@ -117,7 +117,7 @@ FIT_MATE_NAMES = {
 _HUB_NUMBER = _config.parts("dt-crank-hub")["number"]
 _POST_NUMBER = _config.parts("dt-cone-pivot-post")["number"]
 _PINION_NUMBER = _config.parts("dt-crank-pinion")["number"]
-FIT_CLEARANCES = {
+_ANALYSIS_FIT_CLEARANCES = {
     # The drilled hub bore is measured (its smallest reading) and the stub
     # turned to it, so the clearance is the turning's own (D27).
     _HUB_NUMBER: (hub.SHAFT_CLEARANCE_MIN, hub.SHAFT_CLEARANCE_MAX),
@@ -128,15 +128,37 @@ FIT_CLEARANCES = {
         pinion.BORE_DIA, pinion.BORE_DIA_BAND, PINION_SEAT_DIA, PINION_SEAT_DIA_BAND
     ),
 }
-if len({tuple(round(v, 6) for v in pair) for pair in FIT_CLEARANCES.values()}) != 1:
-    raise AssertionError(f"note 3 states one clearance for three fits: {FIT_CLEARANCES}")
-_FIT_LEAST, _FIT_MOST = next(iter(FIT_CLEARANCES.values()))
+if len({tuple(round(v, 6) for v in pair) for pair in _ANALYSIS_FIT_CLEARANCES.values()}) != 1:
+    raise AssertionError(
+        f"note 3 states one clearance for three fits: {_ANALYSIS_FIT_CLEARANCES}"
+    )
+# Plain inch clearance range for Note 3 (drawing-guidelines.md rule 4: plain
+# inch steps at least .001 wide, not the converted-mm .0010-.0023 upper bound
+# of shaft_in_bushing). Strictly inside each mate's analysis window so every
+# cross-part stack stays conservative without changing any part model or mate.
+FIT_CLEARANCE_MIN = 0.001 * 25.4  # .001 in
+FIT_CLEARANCE_MAX = 0.002 * 25.4  # .002 in
+for _mate, (_analysis_lo, _analysis_hi) in _ANALYSIS_FIT_CLEARANCES.items():
+    if not (
+        _analysis_lo - 1e-9
+        <= FIT_CLEARANCE_MIN
+        < FIT_CLEARANCE_MAX
+        <= _analysis_hi + 1e-9
+    ):
+        raise AssertionError(
+            f"note 3 clearance {(FIT_CLEARANCE_MIN, FIT_CLEARANCE_MAX)} leaves "
+            f"{_mate} analysis window {(_analysis_lo, _analysis_hi)}"
+        )
+FIT_CLEARANCES = {
+    mate: (FIT_CLEARANCE_MIN, FIT_CLEARANCE_MAX) for mate in _ANALYSIS_FIT_CLEARANCES
+}
+_FIT_LEAST, _FIT_MOST = FIT_CLEARANCE_MIN, FIT_CLEARANCE_MAX
 # One fit to a row under the lead-in: with the names, the three on one row
 # ran past the 73-character row the sheet has proven.
 FIT_NOTE = "\n".join(
     (
         f"{FIT_NOTE_NUMBER}. TURN EACH FIT TO ITS MATE'S BORE LESS "
-        f"{inch_text(_FIT_LEAST, 4)}-{inch_text(_FIT_MOST, 4)}:",
+        f"{inch_text(_FIT_LEAST, 3)}-{inch_text(_FIT_MOST, 3)}:",
         f"   <MOD-DIAM>{inch_text(SHAFT_DIA, 4)} IN {_HUB_NUMBER} "
         f"({FIT_MATE_NAMES['dt-crank-hub']});",
         f"   2X <MOD-DIAM>{inch_text(JOURNAL_DIA, 4)} IN {_POST_NUMBER} "
@@ -214,9 +236,10 @@ DRIVE_PIN_CALLOUT = "\n".join(
 
 # Punched witness on the dome, flagged with a leader (drawing-guidelines.md
 # rule 7). Any spot on the dome works since MHA-DT-00 aligns it with the hub's
-# mark before taper-reaming. Rule 26 avoids "BY EYE"; two rows avoids a
-# five-line stacked callout (rule 7).
-FIDUCIAL_NOTE = "PUNCH MARK,\nLOCATION NOT CRITICAL"
+# mark before taper-reaming. Naming ON DOME removes any end-face ambiguity in
+# the left end view. Rule 26 avoids "BY EYE"; two rows avoids a five-line
+# stacked callout (rule 7).
+FIDUCIAL_NOTE = "PUNCH MARK ON DOME,\nLOCATION NOT CRITICAL"
 
 # 16T retention-pin hole is match-reamed at assembly through the seated
 # pinion's radial hole (dimensioned on MHA-DT-10 from its boss face, rules 4
