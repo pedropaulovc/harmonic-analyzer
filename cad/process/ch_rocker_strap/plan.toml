@@ -211,12 +211,13 @@ ream_tip_z_mm = -4.0
 # TL-VN-51 (McMaster 91255A267) through both into the plate. Owner ruling
 # 2026-12-11 dropped the earlier washer measurement/selection ritual: an
 # unselected ASME B18.21.1 #10 SAE washer centred on the screw reaches at most
-# 6.943 mm (inside bushing_flange_dia_mm / 2 = 6.970 mm, leaving 0.028 mm
+# 6.885 mm (inside bushing_flange_dia_mm / 2 = 6.970 mm, leaving 0.085 mm
 # margin and keeping the full 0.5 mm keep-out inside the 7.492 mm band and
-# 0.80 mm clear of the 7.746 mm programmed finish cutter), and pushed fully
-# aside reaches 7.489 mm (0.257 mm clear of the programmed cutter, above the
-# 0.22 mm accepted floor). bushing_stack_height_mm (.202) covers the thickest
-# washer (.065) plus head (.101).
+# 0.91 mm clear of the 7.746 mm programmed finish cutter), and pushed fully
+# aside reaches 7.379 mm (0.367 mm clear of the programmed cutter, above the
+# 0.22 mm accepted floor, with TL-01's hub hole at .XXX ±.005, FIR runout
+# eccentricity and fence-direction bottom-arc geometry). bushing_stack_height_mm
+# (.202) covers the thickest washer (.065) plus head (.101).
 bushing_flange_dia_mm = 13.94
 bushing_clearance_mm = 0.5
 bushing_stack_height_mm = 5.1308

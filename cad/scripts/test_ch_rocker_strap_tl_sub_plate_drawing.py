@@ -237,8 +237,6 @@ def test_explicit_bands_are_the_only_model_tolerances() -> None:
     bands = model_toleranced_dimensions(part)
     assert bands == {
         ("spec.SECTION_A_REFERENCE", "PocketBackWallY"): "spec.POCKET_BACK_WALL_TOL",
-        ("HubHole", "HubX"): "spec.HUB_LOCATION_TOL",
-        ("HubHole", "HubY"): "spec.HUB_LOCATION_TOL",
     }
     resolved = {
         (getattr(spec, feature.removeprefix("spec.")), name)
@@ -254,13 +252,28 @@ def test_explicit_bands_are_the_only_model_tolerances() -> None:
     ):
         assert name in spec.DRAWING_DIMENSIONS[feature], (feature, name)
     # Every tight or three-place size states its mate or reason (rule 3);
-    # routine tap locations print at two places (machinist review r24).
+    # HubX/HubY take the title block's .XXX (+/-.005, drilled-hole shop row)
+    # with their package function in necessity entry N-01 (rule 7 forbids prose
+    # on location dimensions); routine tap locations print at two places
+    # (machinist review r24).
+    import machinist_necessity
+
+    entries = {
+        entry.id: entry
+        for entry in machinist_necessity.load_necessity(
+            _config.CONFIG_DIR, spec.PART_NAME
+        )
+    }
+    assert "6.000" in entries["N-01"].feature and "1.000" in entries["N-01"].feature
+    assert ".XXX" in entries["N-01"].feature and "±.002" not in entries["N-01"].feature
     three_place = {
         name for name, places in spec.DRAWING_PRECISION_BY_NAME.items() if places == 3
     }
-    explained = set(spec.DIMENSION_CALLOUTS) | {
-        name for _f, name in spec.SYMMETRIC_BANDS
-    }
+    explained = (
+        set(spec.DIMENSION_CALLOUTS)
+        | {name for _f, name in spec.SYMMETRIC_BANDS}
+        | {"HubX", "HubY"}
+    )
     assert three_place <= explained
     for name in ("ClampTapY", *spec.CLAMP_TAP_X_NAMES):
         assert spec.DRAWING_PRECISION_BY_NAME[name] == 2, name
@@ -476,6 +489,11 @@ def _printed(text: str) -> str:
 def _rows(name: str) -> list[str]:
     """A dimension's printed rows: prefix, value, band or limit, mate. A
     prefix replaces SolidWorks' own R or Ø, so each carries its symbol."""
+    if name == "PocketCentering":
+        return [
+            drawing.POCKET_CENTERING_PREFIX
+            + spec.inch_text(spec.POCKET_LENGTH / 2.0, drawing.POCKET_CENTERING_PLACES)
+        ]
     places = spec.DRAWING_PRECISION_BY_NAME[name]
     value = spec.inch_text(spec.DIMENSION_VALUES[name], places)
     prefixes = {n: p for (_f, n), p in spec.DIMENSION_PREFIXES.items()}
@@ -748,6 +766,14 @@ def _sheet() -> _Sheet:
         ),
     ):
         sheet.linear(name, _top, top[name], p1, p2, along)
+    sheet.linear(
+        "PocketCentering",
+        _top,
+        drawing.POCKET_CENTERING_XY,
+        (s.CLAMP_STATIONS[1] - half, s.POCKET_BACK_WALL_Y),
+        (s.CLAMP_STATIONS[1], s.CLAMP_SCREW_Y),
+        "x",
+    )
     sheet.leader("NotchCornerR", _top(nrs + r, nd - r), top["NotchCornerR"])
     sheet.leader(
         "PocketCornerR",
@@ -819,9 +845,11 @@ def _sheet() -> _Sheet:
     sheet.linear("FenceHeight", _sec_b, b_keep["FenceHeight"], origin, (0.0, zf), "y")
     sheet.caption("caption A", drawing.SECTION_A_CAPTION_XY)
     sheet.caption("caption B", drawing.SECTION_B_CAPTION_XY)
-    # Note 1 by its upper-left corner, one row.
+    # Notes 1 and 2, each by its upper-left corner, one row.
     x, y = _mm(drawing.POCKET_SEAT_NOTE_XY)
     sheet.texts["note 1"] = (x, y - _ROW, x + _width(spec.POCKET_SEAT_NOTE), y)
+    x2, y2 = _mm(drawing.HUB_NOTE_XY)
+    sheet.texts["note 2"] = (x2, y2 - _ROW, x2 + _width(drawing.HUB_NOTE), y2)
     sheet.callout(
         "clamp taps",
         _top(*drawing.CLAMP_TAP_CENTRE_MM),
@@ -903,6 +931,21 @@ def test_no_text_crowds_another_or_sits_on_a_line() -> None:
                 assert _segment_box(arrow, box) >= _LINE_GAP, (owner, name)
             elif inline:
                 assert _segment_box(arrow, box) >= _OWN_ARROW_GAP, owner
+    # Outside vertical arrows on PocketDepth and FenceHeight must terminate
+    # below the callout's text shelf (release v57 review: arrows pierced 'S'
+    # and 'C' when shelves sat below the upper outside arrow tail).
+    for owner in ("PocketDepth", "FenceHeight"):
+        arrow_top = max(
+            max(a[1], b[1])
+            for o, (a, b), _inline in sheet.dim_arrows
+            if o == owner
+        )
+        text_bottom = sheet.texts[owner][1]
+        assert text_bottom - arrow_top >= _OWN_ARROW_GAP, (
+            owner,
+            text_bottom,
+            arrow_top,
+        )
 
 
 def _meet_point(a, b, c, d):
@@ -1269,16 +1312,24 @@ def test_the_hub_hole_callout_prints_drill_thread_counterbore_and_shortfall() ->
     assert hub == {
         5: _NATIVE_CBORE_PARTS[5],
         6: "",
-        7: "<MOD-DIAM><hw-diam> DRILL <hw-thru>\n10-32 UNF <hw-thru>",
+        7: (
+            "<MOD-DIAM><hw-diam> DRILL <hw-thru>\n"
+            f"10-32 UNF <hw-thru>, {drawing.HUB_NOTE_FLAG}"
+        ),
         8: spec.HUB_ENGAGEMENT_STATEMENT,
     }
     assert _hub_callout_rows() == [
         "Ø.159 DRILL THRU ALL",
-        "10-32 UNF THRU ALL",
+        f"10-32 UNF THRU ALL, {drawing.HUB_NOTE_FLAG}",
         "⌴Ø.500 ↧.185",
         "ENGAGEMENT .18 MIN (.97D)",
     ]
     assert len(_hub_callout_rows()) <= TEXT_ROW_LIMIT
+    assert drawing.HUB_NOTE.startswith(f"{drawing.HUB_NOTE_NUMBER}. ")
+    assert "TL-VN-52" in drawing.HUB_NOTE and spec.STRAP_NUMBER in drawing.HUB_NOTE
+    source = Path(drawing.__file__).read_text(encoding="utf-8")
+    assert "add_note(adapter, HUB_NOTE, *HUB_NOTE_XY)" in source
+    assert "_add_pocket_centering_dimension(adapter, top)" in source
     assert drawing.hub_hole_precision(hub) == {
         "hw-cbdepth": 3,
         "hw-cbdiam": 3,
@@ -1339,6 +1390,9 @@ def test_feature_export_names_every_requirement_the_plate_program_reads() -> Non
     )
     assert features["hub_counterbore"]["x"] == pytest.approx(
         [spec.HUB_X - spec.HUB_LOCATION_TOL, spec.HUB_X + spec.HUB_LOCATION_TOL]
+    )
+    assert features["hub_counterbore"]["y"] == pytest.approx(
+        [-spec.HUB_Y - spec.HUB_LOCATION_TOL, -spec.HUB_Y + spec.HUB_LOCATION_TOL]
     )
     pocket = features["clamp_pocket_1"]
     assert pocket["back_wall_y"] == pytest.approx(

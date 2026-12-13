@@ -30,6 +30,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
     dimension_name,
     place_view,
     remove_notes_matching,
+    view_name,
 )
 
 import _telemetry
@@ -45,8 +46,12 @@ from _drawing_common import (
     stamp_drawing_summary,
 )
 from _drawing_dimension_import import import_cosmetic_threads
-from _drawing_dimensions import assert_imported_precision, set_dimension_callouts
-from _drawing_edges import visible_view_entities
+from _drawing_dimensions import (
+    assert_imported_precision,
+    set_arc_endpoints_to_center,
+    set_dimension_callouts,
+)
+from _drawing_edges import scan_view_edges, visible_view_entities
 from _drawing_hidden_sketches import curate_view_dimensions, part_sketches_shown
 from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
 from _drawing_leader_notes import add_leader_note
@@ -128,10 +133,14 @@ SECTION_A_CAPTION_XY = (0.112, 0.058)
 SECTION_B_CAPTION_XY = (0.317, 0.084)
 ISO_CENTER = (0.365, 0.232)
 ISO_NOTE_XY = (0.335, 0.196)
-# Note 1, the pocket's fit, by its upper-left corner: right of A-A's
-# caption, under the view and left of the title block, its bottom over the
-# caption's scale row (which the turn widens under it) by more than a row.
-POCKET_SEAT_NOTE_XY = (0.142, 0.0565)
+# Notes 1 and 2, stacked under section A-A's caption and left of the title
+# block, aligned with the caption's scale row (x = 0.077), each by its
+# upper-left corner with >= 3.57 mm vertical white space between rows.
+POCKET_SEAT_NOTE_XY = (0.077, 0.034)
+HUB_NOTE_NUMBER = spec.POCKET_SEAT_NOTE_NUMBER + 1
+HUB_NOTE_FLAG = f"SEE NOTE {HUB_NOTE_NUMBER}"
+HUB_NOTE = f"{HUB_NOTE_NUMBER}. CENTRES TL-VN-52 WASHER FOR {spec.STRAP_NUMBER}."
+HUB_NOTE_XY = (0.077, 0.0265)
 
 
 def top_xy(x_mm: float, y_mm: float) -> tuple[float, float]:
@@ -229,7 +238,7 @@ SECTION_A_KEEP: dict[str, tuple[float, float]] = {
     ),
     "PocketDepth": (
         section_a_xy(spec.FRONT_EDGE_Y, 0.0)[0] + 0.004,
-        section_a_xy(0.0, spec.PLATE_TOP_Z)[1] + 0.0066,
+        section_a_xy(0.0, spec.PLATE_TOP_Z)[1] + 0.0116,
     ),
     "PlateThickness": (
         section_a_xy(spec.BACK_EDGE_Y, 0.0)[0] - 0.008,
@@ -241,7 +250,7 @@ SECTION_A_KEEP: dict[str, tuple[float, float]] = {
 # sizes are its callout's: drawing-guidelines, "a depth is never deferred to
 # a view").
 SECTION_B_KEEP: dict[str, tuple[float, float]] = {
-    "FenceHeight": (section_b_xy(-18.0, 0.0)[0], _FENCE_TOP_B + 0.0066),
+    "FenceHeight": (section_b_xy(-18.0, 0.0)[0], _FENCE_TOP_B + 0.0116),
 }
 # The roots' limits (owner audit 2026-11-29, inside-corner seats), each its
 # own note with its leader's tip on the corner. The fence's in section A-A,
@@ -271,7 +280,17 @@ STOP_ROOT_NOTE_XY = (_LEFT_X - 0.0285, _STOP_ROOT_LANE_Y + 0.0045)
 CLAMP_TAP_CENTRE_MM = (_STATIONS[-1], spec.CLAMP_SCREW_Y)
 CLAMP_TAP_CALLOUT_XY = (0.254, 0.165)
 HUB_TAP_CENTRE_MM = (spec.HUB_X, spec.HUB_Y)
-HUB_TAP_CALLOUT_XY = (0.1323, 0.2333)
+HUB_TAP_CALLOUT_XY = (0.1314, 0.2333)
+# Driven horizontal X-centering dimension on pocket 2 (left wall to clamp tap 2
+# axis, 4X .28), locating every 4X .56 pocket explicitly in X relative to its
+# 4-40 tap (release v57 review); text left of pocket 2's left wall below the
+# front edge, clear of 1.00 and 4.25.
+POCKET_CENTERING_XY = (
+    top_xy(_STATIONS[1] - spec.POCKET_LENGTH / 2.0, 0.0)[0] - 0.0113,
+    _FRONT_Y - 0.0070,
+)
+POCKET_CENTERING_PREFIX = f"{spec.POCKET_COUNT}X "
+POCKET_CENTERING_PLACES = 2
 # A drill circle's centre and radius read back from the view (mm).
 _RIM_CENTRE_TOLERANCE_MM = 0.02
 _RIM_RADIUS_TOLERANCE_MM = 0.01
@@ -380,7 +399,8 @@ def hub_hole_definitions(definitions: dict[int, str]) -> dict[int, str]:
         **definitions,
         thru[0]: definitions[thru[0]].replace(
             _THRU_TOKEN,
-            f"{DRILL_PROCESS} {_THRU_TOKEN}\n{spec.HUB_THREAD_ROW} {_THRU_TOKEN}",
+            f"{DRILL_PROCESS} {_THRU_TOKEN}\n"
+            f"{spec.HUB_THREAD_ROW} {_THRU_TOKEN}, {HUB_NOTE_FLAG}",
         ),
         8: (
             f"{below}\n{spec.HUB_ENGAGEMENT_STATEMENT}"
@@ -418,7 +438,6 @@ _SEC_A = (_SELF, "SECTION_A_KEEP")
 _SEC_B = (_SELF, "SECTION_B_KEEP")
 _HUB_CALLOUT = (_SELF, "HUB_TAP_CALLOUT_XY")
 _BAND = (spec.POCKET_BACK_WALL_TOL, -spec.POCKET_BACK_WALL_TOL)
-_HUB_BAND = (spec.HUB_LOCATION_TOL, -spec.HUB_LOCATION_TOL)
 
 
 def _plane(axis: str, value: float) -> dict[str, Any]:
@@ -666,12 +685,12 @@ requirement(
         "at": ([spec.HUB_X, spec.HUB_Y, spec.PLATE_TOP_Z], ("HUB_X", "HUB_Y", _TOP)),
         "axis": ((0.0, 0.0, 1.0), ("__frame__",)),
         "x": (
-            limits(spec.HUB_X, _P["HubX"], _HUB_BAND, unit=UNIT),
-            ("HUB_X", "HUB_LOCATION_TOL", _TOP),
+            limits(spec.HUB_X, _P["HubX"], unit=UNIT),
+            ("HUB_X", _TOP),
         ),
         "y": (
-            limits(-spec.HUB_Y, _P["HubY"], _HUB_BAND, unit=UNIT),
-            ("HUB_Y", "HUB_LOCATION_TOL", _TOP),
+            limits(-spec.HUB_Y, _P["HubY"], unit=UNIT),
+            ("HUB_Y", _TOP),
         ),
         "dia": (
             limits(
@@ -1066,13 +1085,82 @@ def _hub_hole_callout(adapter: Any, top: Any) -> str:
     )
     if resolved.count(DRILL_PROCESS) != 1 or any(
         row not in resolved
-        for row in (spec.HUB_THREAD_ROW, spec.HUB_ENGAGEMENT_STATEMENT)
+        for row in (
+            spec.HUB_THREAD_ROW,
+            HUB_NOTE_FLAG,
+            spec.HUB_ENGAGEMENT_STATEMENT,
+        )
     ):
         raise RuntimeError(f"{label} callout text did not resolve: {resolved!r}")
     set_hole_callout_precision(
         display, hub_hole_precision(_callout_definitions(display)), label=label
     )
     return resolved
+
+
+def _add_pocket_centering_dimension(adapter: Any, top: Any) -> Any:
+    """Add the native horizontal X-centering dimension (4X .28) from pocket 2's
+    left wall to clamp tap 2's axis, anchored to the hole's centre and verified
+    against the spec's half-pocket length and two-place document default."""
+    label = "pocket X centering"
+    edges = scan_view_edges(top, label=label)
+    station = _STATIONS[1]
+    half = spec.POCKET_LENGTH / 2.0
+    mid_y = (spec.POCKET_BACK_WALL_Y + spec.POCKET_NEAR_WALL_Y) / 2.0
+    left_wall = edges.exact_line_through(
+        (station - half, mid_y, spec.PLATE_TOP_Z), label="pocket 2 left wall"
+    ).edge
+    tap_rim = edges.circle_at(
+        (station, spec.CLAMP_SCREW_Y, spec.POCKET_FLOOR_Z),
+        spec.CLAMP_TAP_DRILL / 2.0,
+        axis=(0.0, 0.0, 1.0),
+        label="clamp tap 2 rim",
+    ).edge
+    draw = adapter.currentModel
+    if not _early_bound(draw, "IDrawingDoc").ActivateView(view_name(adapter, top)):
+        raise RuntimeError(f"failed to activate top view for {label}")
+    draw.ClearSelection2(True)
+    manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    for append, raw_entity in ((False, left_wall), (True, tap_rim)):
+        data = manager.CreateSelectData()
+        data.View = top
+        if not _early_bound(raw_entity, "IEntity").Select4(append, data):
+            raise RuntimeError(f"failed to select {label} entity")
+    if int(manager.GetSelectedObjectCount2(-1)) != 2:
+        raise RuntimeError(f"{label}: selection did not hold wall and tap rim")
+    raw_dim = draw.AddHorizontalDimension2(*POCKET_CENTERING_XY, 0.0)
+    draw.ClearSelection2(True)
+    if raw_dim is None:
+        raise RuntimeError(f"failed to add {label} dimension")
+    display = _early_bound(raw_dim, "IDisplayDimension")
+    set_arc_endpoints_to_center(adapter, display, label=label)
+    measured = (
+        abs(float(_early_bound(display.GetDimension2(0), "IDimension").SystemValue))
+        * 1000.0
+    )
+    if abs(measured - half) > 1e-3:
+        raise RuntimeError(f"{label} measures {measured:.4f} mm, not {half:.4f} mm")
+    primary = int(display.GetPrimaryPrecision2())
+    printed_places = primary
+    # swPrecisionFollowsDocumentSetting = -2: read doc default
+    # (swDetailingLinearDimPrecision = 24, swDetailingLinearDimension = 206).
+    if primary == -2:
+        extension = _early_bound(draw.Extension, "IModelDocExtension")
+        printed_places = int(extension.GetUserPreferenceInteger(24, 206))
+    if printed_places != POCKET_CENTERING_PLACES:
+        raise RuntimeError(
+            f"{label} prints {printed_places} places (primary {primary}), "
+            f"not {POCKET_CENTERING_PLACES}"
+        )
+    # swDimensionTextPrefix = 1
+    display.SetText(1, POCKET_CENTERING_PREFIX)
+    if str(display.GetText(1) or "") != POCKET_CENTERING_PREFIX:
+        raise RuntimeError(f"{label} prefix {POCKET_CENTERING_PREFIX!r} did not persist")
+    annotation = _early_bound(display.GetAnnotation(), "IAnnotation")
+    if bool(annotation.IsDangling()):
+        raise RuntimeError(f"{label} dimension is dangling")
+    _telemetry.info(f"{label}: {POCKET_CENTERING_PREFIX}{measured:.3f} mm")
+    return display
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -1156,6 +1244,7 @@ def build(adapter: Any) -> dict[str, str]:
     adapter.currentModel.GraphicsRedraw2()
     _clamp_tap_callout(adapter, top)
     _hub_hole_callout(adapter, top)
+    _add_pocket_centering_dimension(adapter, top)
     add_leader_note(
         adapter, spec.FENCE_ROOT_NOTE, text_xy=FENCE_ROOT_NOTE_XY,
         attach_xy=FENCE_ROOT_TIP, view=section_a, label="fence root limit",
@@ -1173,6 +1262,8 @@ def build(adapter: Any) -> dict[str, str]:
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
     if add_note(adapter, spec.POCKET_SEAT_NOTE, *POCKET_SEAT_NOTE_XY) is None:
         raise RuntimeError("failed to create the pocket seat note")
+    if add_note(adapter, HUB_NOTE, *HUB_NOTE_XY) is None:
+        raise RuntimeError("failed to create the hub hole note")
     # Each thread is stated once, on its native callout: the "Tapped Hole"
     # labels on the cosmetic threads (SolidWorks' on the clamp taps, the hub
     # thread's own spec.HUB_THREAD_LABEL) go, and the final sweep fails on

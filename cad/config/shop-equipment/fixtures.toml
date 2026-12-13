@@ -788,14 +788,16 @@ cite = ["Mitee-Bite Pitbull Clamp inch instructions 0426, table row 26000 (A .15
 # deleted." (MHA-CH-13-TL-03, retired.) Owner ruling 2026-12-11: dropped the
 # earlier washer measurement/selection step ("rocker strap traveler seems too
 # pedantic telling operator to mic sae washers"): an unselected ASME B18.21.1
-# #10 SAE washer clears the programmed 7.746 mm outline cutter by 0.80 mm
-# centred and 0.26 mm worst case pushed aside.
+# #10 SAE washer clears the programmed 7.746 mm outline cutter by 0.91 mm
+# centred and 0.37 mm worst case pushed aside (with TL-01's hub hole at .XXX
+# ±.005, ASME B18.21.1 §4.5 FIR eccentricity .0065 and fence-direction
+# bottom-arc geometry).
 [fixtures.strap-hub-washer]
 name = "MHA-CH-13-TL-VN-52 rocker-strap hub washer: one #10 SAE flat washer, 18-8"
 kind = "washer"
 status = "on_hand"
 sku = "McMaster 96659A104"
-purchase = "Nothing to buy: one washer as supplied from the owned pack of 100 (PO 1103PCAMPOS). ASME B18.21.1 Table 11 No. 10 (.219 x .500 x .036-.065; bore .214-.227, OD .495-.515, runout .013). Centred on the #10-32 screw it stays inside 6.94 mm radius (0.80 mm clear of the 7.746 mm programmed finish cutter); pushed fully aside it still clears by 0.26 mm and covers the hub hole all round."
+purchase = "Nothing to buy: one washer as supplied from the owned pack of 100 (PO 1103PCAMPOS). ASME B18.21.1 Table 11 No. 10 (.219 x .500 x .036-.065; bore .214-.227, OD .495-.515, runout .013 FIR). Centred on the #10-32 screw it stays inside 6.89 mm radius (0.91 mm clear of the 7.746 mm programmed finish cutter); pushed fully aside it still clears by 0.37 mm and covers the hub hole all round."
 note = "Owned (PO 1103PCAMPOS). MHA-CH-13 Setup 3: under the hub screw's head, on the strap round the hub hole, centred by eye at each load."
 
 [fixtures.strap-hub-screw]

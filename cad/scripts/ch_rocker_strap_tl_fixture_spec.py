@@ -9,7 +9,7 @@ pockets and the #10-32 x 5/8 button-head hub screw MHA-CH-13-TL-VN-51
 (owner ruling 2026-11-23 replaced the made washer and 1/4-20 hub screw with
 a #10-32 screw and owned #10 SAE washer; owner ruling 2026-12-11 dropped
 washer selection since an unselected ASME B18.21.1 washer clears the outline
-cutter by 0.257 mm >= 0.22 mm). Owner ruling 2026-11-30: the hub plug
+cutter by 0.367 mm >= 0.22 mm). Owner ruling 2026-11-30: the hub plug
 MHA-CH-13-TL-02 is retired ("A, retire TL-02"); the counterbore it sat in
 stays empty.
 The ``_tl_`` stem keeps the kit out of every machine assembly and BOM

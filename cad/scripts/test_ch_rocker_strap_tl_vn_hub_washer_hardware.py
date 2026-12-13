@@ -3,8 +3,10 @@
 Owner ruling 2026-11-23 replaced the turned MHA-CH-13-TL-03 with an owned
 #10 SAE washer; owner ruling 2026-12-11 dropped measurement/selection because
 an unselected ASME B18.21.1 washer clears the programmed outline cutter by
-0.257 mm >= 0.22 mm. These checks pin the unselected limits to the strap
-plan's hub keep-out and the mirrors to their authorities.
+0.367 mm >= 0.22 mm (with TL-01's hub hole at .XXX ±.005, FIR runout
+eccentricity and fence-direction bottom-arc geometry). These checks pin the
+unselected limits to the strap plan's hub keep-out and the mirrors to their
+authorities.
 """
 
 from __future__ import annotations
@@ -101,6 +103,7 @@ def test_mirrors_agree_with_their_authorities() -> None:
         strap.HOLE_DIA + ch_rocker_hub_land.STRAP_HOLE_PROVEN[0]
     )
     assert spec.PROGRAM_CUTTER_EDGE_MIN == pytest.approx(strap.BOTTOM_EDGE_BELOW_PIVOT)
+    assert spec.BOTTOM_ARC_RADIUS == pytest.approx(strap.R_BOTTOM)
     assert spec.HUB_LOCATION_TOL == plate.HUB_LOCATION_TOL
     assert part.SKU == spec.SKU
     assert "washer_od_max_mm" not in plan
@@ -112,16 +115,28 @@ def test_mirrors_agree_with_their_authorities() -> None:
 
 def test_unselected_washer_clears_the_programmed_outline_cutter() -> None:
     """An unselected ASME B18.21.1 washer centred on the screw stays inside the
-    plan's flange keep-out, and even pushed fully aside clears the programmed
-    7.746 mm finish cutter by 0.257 mm (.010 in)."""
+    plan's flange keep-out at .XXX (±.005) — and would break it at .XX (±.010)
+    — and even pushed fully aside clears the programmed 7.746 mm finish cutter
+    by 0.367 mm (.0145 in), over the owner's 0.22 mm floor."""
     play = (0.227 - 0.1840) / 2.0 * IN
+    ecc = 0.013 / 2.0 * IN
+    hub_tol = 0.005 * IN
+    arc_offset = spec.BOTTOM_ARC_RADIUS - spec.PROGRAM_CUTTER_EDGE_MIN
+    toward_cutter = math.hypot(arc_offset + hub_tol, hub_tol) - arc_offset
     assert spec.RADIAL_PLAY_MAX == pytest.approx(play)
-    assert spec.RUNOUT_MAX == pytest.approx(0.013 * IN)
-    reach_c = 0.515 / 2.0 * IN + 0.013 * IN + 0.002 * IN * math.sqrt(2.0)
+    assert spec.ECCENTRICITY_MAX == pytest.approx(ecc)
+    assert spec.SCREW_AXIS_ERROR_MAX == pytest.approx(hub_tol * math.sqrt(2.0))
+    assert spec.SCREW_TOWARD_CUTTER_MAX == pytest.approx(toward_cutter)
+    reach_c = 0.515 / 2.0 * IN + ecc + hub_tol * math.sqrt(2.0)
     assert spec.REACH_CENTRED_MAX == pytest.approx(reach_c)
     assert spec.REACH_CENTRED_MAX <= spec.PLAN_FLANGE_DIA / 2.0
-    assert spec.REACH_MAX == pytest.approx(reach_c + play)
+    # Counterfactual: at .XX (±.010) a centred washer breaks the plan's keep-out.
+    reach_c_xx = 0.515 / 2.0 * IN + ecc + 0.010 * IN * math.sqrt(2.0)
+    assert reach_c_xx > spec.PLAN_FLANGE_DIA / 2.0
+    reach_max = 0.515 / 2.0 * IN + ecc + toward_cutter + play
+    assert spec.REACH_MAX == pytest.approx(reach_max)
     assert spec.WORST_CLEARANCE == pytest.approx(spec.PROGRAM_CUTTER_EDGE_MIN - spec.REACH_MAX)
+    assert spec.WORST_CLEARANCE == pytest.approx(0.3673, abs=1e-3)
     assert spec.WORST_CLEARANCE >= spec.ACCEPTED_WORST_CLEARANCE
     text = PLAN.read_text(encoding="utf-8")
     assert "centred on the hub hole: its rim even all round the hole" in text
@@ -134,7 +149,7 @@ def test_the_washer_covers_the_hub_hole_with_slop_counted() -> None:
     assert spec.BEARING_LAND_MIN == pytest.approx(
         spec.BEARING_LAND_CENTRED_MIN
         - spec.RADIAL_PLAY_MAX
-        - spec.RUNOUT_MAX
+        - spec.ECCENTRICITY_MAX
         - spec.SCREW_AXIS_ERROR_MAX
     )
     assert 0.0 < spec.BEARING_LAND_MIN < spec.BEARING_LAND_CENTRED_MIN
