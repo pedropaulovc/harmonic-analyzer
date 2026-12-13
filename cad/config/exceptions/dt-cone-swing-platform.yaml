@@ -17,7 +17,7 @@ machinist_exceptions:
   - id: "RV-05"
     kind: "accept"
     where: "sheet 2, detail B: the .228 ±.004 station of the #52 DRILL THRU tip-dowel hole from the hold-down hole (SEE NOTE 3)"
-    finding: "a printed band (rule 4 form 4) on a hole drilled at assembly, which reads as a match-drilled joint (form 1)"
+    finding: "a printed band (rule 4 form 4) on a hole drilled at assembly, which reads as a match-drilled joint (form 1), and its ±.004 band being .001 narrower than the ±.005 'location of a drilled hole from a datum edge or bore' shop-table row (rule 4)"
     reason: "delegated ruling 2026-11-25 (Main), no precedent; owner review #2144 (D37): the station lays out the assembly drilling of both parts at MHA-DT-00 step 3 (the 1/16 drill goes up through this plate into MHA-DT-21, whose own station prints REF), so no mate hole exists to try first; the band keeps the dowel webs at the .080 target (N-02; owner ruling 2026-11-25 C: counterbore web .0803 at ±.004, .0793 at ±.005). Band on main since ee5ff300ff (2026-11-06, merged with #2248 on 2026-11-09); not new in #3547. Accepts this station only."
   - id: "RV-06"
     kind: "accept"

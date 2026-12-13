@@ -825,13 +825,16 @@ POST_MOUNT_CALLOUT_BELOW = (
 # right end and drops to the EAST (sheet-left) tap (_visible_plan_controls),
 # the near one, meeting that tap's 7.986 extension line only at the tap.
 POST_MOUNT_CALLOUT_XY = (0.105, 0.2545)
-# The reamed pivot bore's callout, below the A-A cutting line between its
-# arrows: right of the plate the 189.26 dimension line crosses any callout
-# wider than ~40 mm.  Its fit row hangs under it, over the plan caption row
-# (top 0.085).
+# The reamed pivot bore's callout, below sheet 2's plan, over notes 2 and 3.
 # r11 left 2.16 mm to the A identifier; 2 mm lower gives more than one
-# text-height of separation without crowding the plan caption.
-PIVOT_BORE_CALLOUT_XY = (0.215, 0.097)
+# text-height of separation without crowding the notes.
+# At x=0.215, the 106.4 mm below row (MHA-DT-VN-52 SHOULDER ENTERS, SWINGS FREE)
+# placed the underline's left knee at x=0.1602, left of the pivot bore (x=0.1769),
+# so the diagonal leader rose up-right straight through the letter 'M' (v57
+# machinist review, rule 14).  At x=0.242, the left knee sits at x=0.1872, right
+# of the bore, so the leader exits cleanly up-left away from the text while
+# clearing the detail D parent letter 'D' (x>=0.1866) and NorthEdgeZ's witness.
+PIVOT_BORE_CALLOUT_XY = (0.242, 0.097)
 # Section A-A's cutting plane on the profile, sheet metres either side of
 # the pivot (east, west).  Farm round 3 at (0.019, 0.018) printed each A
 # letter 0.07 mm from its C neighbour (layout audit text-clearance, gating:

@@ -1912,6 +1912,66 @@ def test_pivot_callout_has_a_full_text_height_between_the_identifier_and_caption
     assert (0.0926 + shift) - 0.085 > 0.00357
 
 
+def test_pivot_callout_leader_exits_away_from_text_and_clears_detail_d_and_north_edge():
+    """v57 machinist review (rule 14): at x=0.215, RD1's 106.4 mm bottom row
+    placed the underline's left knee (0.1602) left of the pivot bore (0.1769),
+    so the diagonal leader rose up-right through the 'M' of 'MHA-DT-VN-52'.
+    Shifting right puts the left knee right of the bore so the leader rises
+    up-left away from all text, while clearing 'D' and NorthEdgeZ's witness."""
+    # Measured on v57 run 20261213T052850192Z layout-audit RD1/NorthEdgeZ:
+    # bottom row width 106.4 mm, shoulder 1.5875 mm, underline y 0.091417,
+    # bore centre (0.1768623, 0.1267), bore sheet radius ~1.594 mm.
+    row_half_w = 0.1064 / 2.0
+    shoulder = 0.0015875
+    underline_y = 0.091417
+    row_top_y = underline_y + 0.0035
+    bore_x, bore_y = 0.1768623, 0.1267
+    bore_r = drawing.PIVOT_HOLE_DIA / 2.0 * drawing._PLAN_PER_MM
+
+    def leader_segment(callout_x: float) -> tuple[tuple[float, float], tuple[float, float], float]:
+        text_left = callout_x - row_half_w
+        knee = (text_left - shoulder, underline_y)
+        dx, dy = knee[0] - bore_x, knee[1] - bore_y
+        dist = math.hypot(dx, dy)
+        tip = (bore_x + bore_r * dx / dist, bore_y + bore_r * dy / dist)
+        return knee, tip, text_left
+
+    def x_at_y(p0: tuple[float, float], p1: tuple[float, float], y: float) -> float:
+        return p0[0] + (p1[0] - p0[0]) * (y - p0[1]) / (p1[1] - p0[1])
+
+    # Positive control: old x=0.215 ran through the 'M' at the row's top edge.
+    old_knee, old_tip, old_text_left = leader_segment(0.215)
+    assert x_at_y(old_knee, old_tip, row_top_y) > old_text_left
+
+    # Current station: knee is strictly right of the bore, so the leader angles
+    # up-left away from the text and clears 'M' by more than the shoulder.
+    knee, tip, text_left = leader_segment(drawing.PIVOT_BORE_CALLOUT_XY[0])
+    assert knee[0] > bore_x + 0.005
+    assert x_at_y(knee, tip, row_top_y) < text_left - shoulder
+    # Clears Detail D parent letter 'D' (v57 PDF charbox x 0.1866..0.1917, y 0.1121..0.1183).
+    assert x_at_y(knee, tip, 0.1121) < 0.1866 - 0.003
+    # Clears NorthEdgeZ lower witness (y 0.123144, starts at bore_x + 0.003).
+    north_witness_start_x = bore_x + drawing.NORTH_EDGE_WITNESS_START_PAST_PIVOT
+    assert x_at_y(knee, tip, 0.123144) < north_witness_start_x - 0.0015
+
+
+def test_rv05_accepts_both_form_4_and_narrower_drilled_station_band() -> None:
+    """RV-05 covers both form-4 status and the ±.004 band being .001 narrower
+    than the ±.005 drilled-hole shop-table row (owner ruling 2026-11-25 C),
+    scoped strictly to this station."""
+    from machinist_exceptions import load_exceptions
+
+    entry = {
+        e.id: e
+        for e in load_exceptions(_config.CONFIG_DIR, "dt_cone_swing_platform", "part")
+    }["RV-05"]
+    assert entry.kind == "accept"
+    assert ".228 ±.004" in entry.where
+    assert "±.004" in entry.finding and "±.005" in entry.finding
+    assert "owner ruling 2026-11-25 C" in entry.reason
+    assert entry.reason.endswith("Accepts this station only.")
+
+
 def test_pivot_section_uses_profile_station_and_native_connected_style():
     """Pin the actual A-A dataflow, not merely the presence of 'profile'."""
     tree = ast.parse(Path(drawing.__file__).read_text(encoding="utf-8"))
