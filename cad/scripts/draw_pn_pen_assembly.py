@@ -72,7 +72,6 @@ from _drawing_view_arrow import square_view_arrow
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_types import DRAWING_TEMPLATES, DrawingLayout
-from _drawing_sheets import create_blank_drawing_sheets
 from _drawing_tables import (
     bom_row_identities,
     insert_bom_table,
@@ -89,6 +88,7 @@ from _drawing_view_configuration import (
 from _drawing_view_display import set_hidden_lines_removed
 from _machinist_review_mode import MachinistReviewMode
 from solidworks_mcp.adapters.com_variant import double_array
+from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     dimension_name,
@@ -117,29 +117,50 @@ SHEET_NAMES = (
     "EXPLODED VIEW + BOM",
     "FINISHED ASSEMBLY",
 )
-if SPEC.layout is not DrawingLayout.LANDSCAPE:
-    raise AssertionError("the pen package sheets are landscape")
-SHEET_LAYOUTS = {name: DrawingLayout.LANDSCAPE for name in SHEET_NAMES}
+SHEET_LAYOUTS = {
+    SHEET_NAMES[0]: DrawingLayout.LANDSCAPE,
+    SHEET_NAMES[1]: DrawingLayout.LANDSCAPE,
+    SHEET_NAMES[2]: DrawingLayout.PORTRAIT,
+}
+if SPEC.layout is not SHEET_LAYOUTS[SHEET_NAMES[0]]:
+    raise AssertionError("the pen package primary sheet must remain landscape")
+if set(SHEET_LAYOUTS.values()) != {SPEC.layout, *SPEC.additional_layouts}:
+    raise AssertionError("pen package layouts must match registry templates")
 SHEET_SCALE = (1.0, 2.0)
-SHEET_SCALES = {name: SHEET_SCALE for name in SHEET_NAMES}
+FINISHED_SCALE = (1.0, 1.0)
+SHEET_SCALES = {
+    SHEET_NAMES[0]: SHEET_SCALE,
+    SHEET_NAMES[1]: SHEET_SCALE,
+    SHEET_NAMES[2]: FINISHED_SCALE,
+}
 
-# Sheet geometry, metres: the template's inner border and the title block in
+# Sheet geometry, metres: each template's inner border and the title block in
 # its lower-right corner. Every view outline, balloon ring, dimension and note
 # stays inside the border and out of the title block (drawing-guidelines.md
 # rule 13 (stay inside the border)).
-_TEMPLATE = DRAWING_TEMPLATES[DrawingLayout.LANDSCAPE]
-SHEET_INNER_BORDER = (
-    0.0127,
-    0.0127,
-    _TEMPLATE.width_m - 0.0127,
-    _TEMPLATE.height_m - 0.0127,
-)
-TITLE_BLOCK = (
-    _TEMPLATE.title_block_left_m,
-    0.0,
-    _TEMPLATE.width_m,
-    _TEMPLATE.title_block_top_m,
-)
+Box = tuple[float, float, float, float]
+
+
+def _sheet_bounds(layout: DrawingLayout) -> tuple[Box, Box]:
+    template = DRAWING_TEMPLATES[layout]
+    return (
+        (
+            0.0127,
+            0.0127,
+            template.width_m - 0.0127,
+            template.height_m - 0.0127,
+        ),
+        (
+            template.title_block_left_m,
+            0.0,
+            template.width_m,
+            template.title_block_top_m,
+        ),
+    )
+
+
+SHEET_INNER_BORDER, TITLE_BLOCK = _sheet_bounds(DrawingLayout.LANDSCAPE)
+FINISHED_INNER_BORDER, FINISHED_TITLE_BLOCK = _sheet_bounds(SHEET_LAYOUTS[SHEET_NAMES[2]])
 # Default-format note text metrics: 2.55 mm/char, 4.53 mm/line.
 NOTE_GAP = 0.006
 VIEW_LABEL_GAP = 0.004
@@ -484,25 +505,26 @@ EXPLODED_VIEW_NAMES = {
 if explode.SOURCE_CONFIGURATION != ASSEMBLY_VIEW_CONFIGURATION:
     raise AssertionError("the pen explode is authored in Default")
 
-# --- sheet 3: finished isometric centred between title block and top border
-# (outline extends ~26 mm below ink); fit-up steps live in ASSEMBLY.md (#2889) ----
+# --- sheet 3: portrait finished isometric at 1:1 centred between title block
+# and top border; fit-up steps live in ASSEMBLY.md (#2889) ---------------------
 ASSEMBLY_ISO_CENTER = (
-    (SHEET_INNER_BORDER[0] + SHEET_INNER_BORDER[2]) / 2.0,
-    (TITLE_BLOCK[3] + SHEET_INNER_BORDER[3]) / 2.0,
+    (FINISHED_INNER_BORDER[0] + FINISHED_INNER_BORDER[2]) / 2.0,
+    (FINISHED_TITLE_BLOCK[3] + FINISHED_INNER_BORDER[3]) / 2.0,
 )
-# GetOutline extends ~26 mm below the finished iso's actual ink, so anchor the
-# label VIEW_LABEL_GAP under the measured ink's lower-left corner instead.
+# GetOutline extends symmetrically past the finished iso's actual ink (~26 mm
+# top and bottom at 1:2, ~52 mm at 1:1), so anchor the label VIEW_LABEL_GAP
+# under the ink's scaled lower-left corner instead.
+_FINISHED_INK_HALF_AT_HALF_SCALE = (0.0316, 0.0500)
+_FINISHED_SCALE_RATIO = (FINISHED_SCALE[0] / FINISHED_SCALE[1]) / (1.0 / 2.0)
 FINISHED_INK_LOWER_LEFT = (
-    ASSEMBLY_ISO_CENTER[0] - 0.0316,
-    ASSEMBLY_ISO_CENTER[1] - 0.0495,
+    ASSEMBLY_ISO_CENTER[0] - _FINISHED_INK_HALF_AT_HALF_SCALE[0] * _FINISHED_SCALE_RATIO,
+    ASSEMBLY_ISO_CENTER[1] - _FINISHED_INK_HALF_AT_HALF_SCALE[1] * _FINISHED_SCALE_RATIO,
 )
 
 
 SETTINGS_NOTE = "\n".join(
     textwrap.wrap(notes.SETTINGS_NOTE, width=SETTINGS_NOTE_WIDTH, subsequent_indent="   ")
 )
-
-Box = tuple[float, float, float, float]
 
 
 def _activate_sheet(adapter: Any, name: str) -> Any:
@@ -516,23 +538,35 @@ def _activate_sheet(adapter: Any, name: str) -> Any:
     return current
 
 
-def _sheet_findings(box: Box, *, right_limit: float | None = None) -> list[str]:
+def _sheet_findings(
+    box: Box,
+    *,
+    right_limit: float | None = None,
+    layout: DrawingLayout = DrawingLayout.LANDSCAPE,
+) -> list[str]:
     """Why ``box`` (sheet metres) leaves the drawable sheet, if it does."""
     x0, y0, x1, y1 = box
-    left, bottom, right, top = SHEET_INNER_BORDER
+    inner_border, title_block = _sheet_bounds(layout)
+    left, bottom, right, top = inner_border
     if right_limit is not None:
         right = min(right, right_limit)
     findings = []
     if x0 < left or y0 < bottom or x1 > right or y1 > top:
         findings.append(f"leaves the drawable area {(left, bottom, right, top)}")
-    tx0, ty0, tx1, ty1 = TITLE_BLOCK
+    tx0, ty0, tx1, ty1 = title_block
     if x1 > tx0 and x0 < tx1 and y0 < ty1 and y1 > ty0:
-        findings.append(f"enters the title block {TITLE_BLOCK}")
+        findings.append(f"enters the title block {title_block}")
     return findings
 
 
-def _assert_on_sheet(box: Box, *, label: str, right_limit: float | None = None) -> None:
-    findings = _sheet_findings(box, right_limit=right_limit)
+def _assert_on_sheet(
+    box: Box,
+    *,
+    label: str,
+    right_limit: float | None = None,
+    layout: DrawingLayout = DrawingLayout.LANDSCAPE,
+) -> None:
+    findings = _sheet_findings(box, right_limit=right_limit, layout=layout)
     if findings:
         raise RuntimeError(f"{label}: {box!r} " + "; ".join(findings))
 
@@ -627,7 +661,13 @@ def _activate_view(adapter: Any, view: Any, *, label: str) -> str:
 
 
 def _view_note(
-    adapter: Any, view: Any, text: str, xy: tuple[float, float], *, label: str
+    adapter: Any,
+    view: Any,
+    text: str,
+    xy: tuple[float, float],
+    *,
+    label: str,
+    layout: DrawingLayout = DrawingLayout.LANDSCAPE,
 ) -> tuple[Any, Box]:
     """A view-owned note at ``xy`` and its measured box, proved on the
     drawable sheet."""
@@ -637,15 +677,21 @@ def _view_note(
         raise RuntimeError(f"failed to label the {label}")
     note = _early_bound(note, "INote")
     box = _note_box(note, label=label)
-    _assert_on_sheet(box, label=f"{label} label")
+    _assert_on_sheet(box, label=f"{label} label", layout=layout)
     return note, box
 
 
 def _label_view(
-    adapter: Any, view: Any, text: str, xy: tuple[float, float], *, label: str
+    adapter: Any,
+    view: Any,
+    text: str,
+    xy: tuple[float, float],
+    *,
+    label: str,
+    layout: DrawingLayout = DrawingLayout.LANDSCAPE,
 ) -> Box:
     """A view-owned label note at ``xy``, proved on the drawable sheet."""
-    return _view_note(adapter, view, text, xy, label=label)[1]
+    return _view_note(adapter, view, text, xy, label=label, layout=layout)[1]
 
 
 def _move_note(
@@ -753,7 +799,7 @@ def _turn_detail(adapter: Any, view: Any, detail: Detail) -> None:
     if detail.turn_cw_deg is None or abs(untouched - detail.turn_cw_deg) > 1e-3:
         raise RuntimeError(
             f"{label} reads {untouched!r} deg before the turn; its title prints "
-            f"ROTATED {detail.turn_cw_deg!r} DEG CW"
+            f"ROTATED {detail.turn_cw_deg!r}° CW"
         )
     native.Angle = float(native.Angle) - math.atan2(dy, dx)
     adapter.currentModel.EditRebuild3()
@@ -1606,11 +1652,13 @@ def _place_exploded_sheet(adapter: Any) -> Callable[[], None]:
 
 
 def _place_finished_sheet(adapter: Any) -> None:
-    """The finished assembly in full detail, centred and labelled."""
+    """The finished assembly in full detail on portrait at 1:1, centred and labelled."""
     label = "pen finished"
-    _activate_sheet(adapter, SHEET_NAMES[2])
+    sheet_name = SHEET_NAMES[2]
+    layout = SHEET_LAYOUTS[sheet_name]
+    _activate_sheet(adapter, sheet_name)
     finished = place_view(
-        adapter, str(SOURCE), "*Isometric", *ASSEMBLY_ISO_CENTER, scale=SHEET_SCALE
+        adapter, str(SOURCE), "*Isometric", *ASSEMBLY_ISO_CENTER, scale=FINISHED_SCALE
     )
     set_high_quality_shaded_with_edges(adapter, finished, label=label)
     configuration = apply_view_configuration(
@@ -1620,7 +1668,7 @@ def _place_finished_sheet(adapter: Any) -> None:
         adapter, finished, False, configuration=configuration, label=label
     )
     _center_view_outline(adapter, finished, ASSEMBLY_ISO_CENTER, label=label)
-    _assert_on_sheet(_view_outline(finished, label=label), label=label)
+    _assert_on_sheet(_view_outline(finished, label=label), label=label, layout=layout)
     assert_full_detail_view(adapter, label="pen assembly")
     _label_view(
         adapter,
@@ -1628,15 +1676,104 @@ def _place_finished_sheet(adapter: Any) -> None:
         notes.VIEW_TITLES["finished"],
         (FINISHED_INK_LOWER_LEFT[0], FINISHED_INK_LOWER_LEFT[1] - VIEW_LABEL_GAP),
         label=label,
+        layout=layout,
     )
 
 
 # --- package ----------------------------------------------------------------------
 
 
+def _activate_package(adapter: Any, target: Any) -> None:
+    title = str(target.GetTitle() or "")
+    if not title:
+        raise RuntimeError("pen package drawing has no title")
+    activation = adapter.swApp.ActivateDoc3(title, False, 2, 0)
+    if not activation:
+        raise RuntimeError("failed to reactivate pen package drawing")
+    activated, errors = activation
+    if int(errors) != 0:
+        raise RuntimeError(f"failed to reactivate pen package drawing: {errors}")
+    if activated is None:
+        activated = adapter.swApp.ActiveDoc
+    if activated is None or int(adapter.swApp.IsSame(activated, target)) != 1:
+        raise RuntimeError("reactivated document is not the pen package drawing")
+    adapter.currentModel = _early_bound(activated, "IModelDoc2")
+
+
+def _append_template_sheet(adapter: Any, target: Any, *, name: str) -> None:
+    """Copy a real project-template sheet, closing its donor even on failure."""
+    donor_title = ""
+    try:
+        donor, donor_sheet = new_project_drawing(
+            adapter,
+            layout=SHEET_LAYOUTS[name],
+            scale=SHEET_SCALES[name],
+            unit=notes.UNIT,
+        )
+        donor = _early_bound(donor, "IModelDoc2")
+        donor_sheet = _early_bound(donor_sheet, "ISheet")
+        donor_title = str(donor.GetTitle() or "")
+        donor_name = str(donor_sheet.GetName() or "")
+        if not donor_title or not donor_name:
+            raise RuntimeError(f"{name}: donor drawing is incomplete")
+        donor.ClearSelection2(True)
+        if not donor.Extension.SelectByID2(
+            donor_name, "SHEET", 0.0, 0.0, 0.0, False, 0, null_callout(), 0
+        ):
+            raise RuntimeError(f"{name}: failed to select donor sheet")
+        donor.EditCopy()
+        _activate_package(adapter, target)
+        ddoc = _early_bound(target, "IDrawingDoc")
+        before = tuple(ddoc.GetSheetNames() or ())
+        returned = bool(ddoc.PasteSheet(2, 2))  # append; preserve view names
+        after = tuple(ddoc.GetSheetNames() or ())
+        added = tuple(sheet for sheet in after if sheet not in before)
+        if len(after) != len(before) + 1 or len(added) != 1:
+            raise RuntimeError(
+                f"{name}: sheet paste failed ({returned=}, {before=}, {after=})"
+            )
+        if not returned:
+            _telemetry.warn(f"{name}: PasteSheet returned false but created {added[0]!r}")
+        if not ddoc.ActivateSheet(added[0]):
+            raise RuntimeError(f"{name}: failed to activate pasted sheet")
+        sheet = _early_bound(ddoc.GetCurrentSheet(), "ISheet")
+        sheet.SetName(name)
+        if str(sheet.GetName() or "") != name:
+            raise RuntimeError(f"{name}: failed to rename pasted sheet")
+    finally:
+        primary_error = sys.exception()
+        if donor_title:
+            try:
+                adapter.swApp.CloseDoc(donor_title)
+                _activate_package(adapter, target)
+            except Exception as exc:
+                if primary_error is None:
+                    raise
+                _telemetry.warn(f"{name}: donor cleanup failed: {exc}")
+
+
+def _create_mixed_package_sheets(adapter: Any) -> None:
+    """Create the SHEET_LAYOUTS sheets in order from the real project templates."""
+    target, initial = new_project_drawing(
+        adapter,
+        layout=SHEET_LAYOUTS[SHEET_NAMES[0]],
+        scale=SHEET_SCALES[SHEET_NAMES[0]],
+        unit=notes.UNIT,
+    )
+    target = _early_bound(target, "IModelDoc2")
+    initial = _early_bound(initial, "ISheet")
+    initial.SetName(SHEET_NAMES[0])
+    if str(initial.GetName() or "") != SHEET_NAMES[0]:
+        raise RuntimeError("failed to name pen package primary sheet")
+    for name in SHEET_NAMES[1:]:
+        _append_template_sheet(adapter, target, name=name)
+    actual = tuple(_early_bound(target, "IDrawingDoc").GetSheetNames() or ())
+    if actual != SHEET_NAMES:
+        raise RuntimeError(f"pen package sheet order mismatch: {actual!r}")
+
+
 def _place_package(adapter: Any) -> Callable[[], None]:
-    new_project_drawing(adapter, layout=SPEC.layout, scale=SHEET_SCALE, unit=notes.UNIT)
-    create_blank_drawing_sheets(adapter, SHEET_NAMES, label="pen package")
+    _create_mixed_package_sheets(adapter)
     for sheet_name in SHEET_NAMES:
         sheet = _activate_sheet(adapter, sheet_name)
         scale = SHEET_SCALES[sheet_name]

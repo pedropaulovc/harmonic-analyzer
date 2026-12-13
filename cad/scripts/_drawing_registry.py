@@ -105,6 +105,7 @@ DRAWINGS: tuple[DrawingSpec, ...] = (
         script_name="draw_pn_pen_assembly.py",
         source_kind="assembly",
         layout=DrawingLayout.LANDSCAPE,
+        additional_layouts=(DrawingLayout.PORTRAIT,),
     ),
     DrawingSpec(
         name="dt_pinion_lift_rod",
