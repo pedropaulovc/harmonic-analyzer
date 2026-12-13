@@ -133,6 +133,27 @@ def test_the_isometric_stands_clear_of_the_note_and_the_title_block() -> None:
     )
 
 
+def test_the_orthographic_views_project_the_chamfered_face_in_third_angle() -> None:
+    """In *Back (model -Z) the chamfered x = 0 bottom face sits on the end
+    view's right side; its ASME third-angle right-side projection is *Left
+    (model -X), which faces x = 0 directly so both longitudinal chamfer edges
+    render in solid lines across the full cut length."""
+    assert drawing.END_VIEW_ORIENTATION == "*Back"
+    assert drawing.SIDE_VIEW_ORIENTATION == "*Left"
+    assert drawing.FRONT_CENTER[1] == pytest.approx(drawing.RIGHT_CENTER[1])
+    assert drawing.FRONT_CENTER[0] < drawing.RIGHT_CENTER[0]
+
+    front_left = drawing.FRONT_CENTER[0] - drawing.HALF_SIZE
+    front_right = drawing.FRONT_CENTER[0] + drawing.HALF_SIZE
+    side_left = drawing.RIGHT_CENTER[0] - drawing.HALF_LENGTH
+    width_x, _ = drawing.FRONT_KEEP["KeyWidth"]
+    chamfer_x, _ = drawing.FRONT_KEEP["KeyChamfer"]
+    chamfer_half_width = 0.0205  # longest callout line is ~41 mm wide
+    assert 0.020 < width_x < front_left
+    assert chamfer_x - chamfer_half_width > front_right + 0.002
+    assert chamfer_x + chamfer_half_width < side_left - 0.010
+
+
 def test_the_cli_takes_its_own_stem(monkeypatch) -> None:
     monkeypatch.setattr(sys, "argv", ["draw", spec.PART_NAME])
     assert drawing._parse_args().part == spec.PART_NAME
