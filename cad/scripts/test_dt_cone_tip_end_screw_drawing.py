@@ -131,17 +131,51 @@ def test_builder_cuts_one_drilled_hole() -> None:
     import math
 
     import build_dt_cone_tip_end_screw as build
+    from _drill_point_cut import drill_point_volume
+    from _hole_spec import DRILL_POINT_H
 
     assert build.SPEC.skus == (stock.SKU,)
-    assert build.V_HOLE == pytest.approx(
-        math.pi / 4.0 * spec.END_HOLE_DIA**2 * spec.END_HOLE_DEPTH
-    )
-    # A plain cut: the sketch owns the diameter, the cut its blind depth.
+    cyl = math.pi / 4.0 * spec.END_HOLE_DIA**2 * spec.END_HOLE_DEPTH
+    point = drill_point_volume(spec.END_HOLE_DIA / 2.0)
+    assert build.V_HOLE_CYL == pytest.approx(cyl)
+    assert build.V_HOLE_POINT == pytest.approx(point)
+    assert build.V_HOLE == pytest.approx(cyl + point)
+    # Worst-case total depth (deepest full-dia cut + largest 118-deg drill
+    # point) leaves over 0.60 in of solid shank short of the under-head face.
+    worst_point_h = (spec.END_HOLE_DIA_MAX / 2.0) * DRILL_POINT_H
+    worst_total_depth = spec.END_HOLE_DEPTH + spec.END_HOLE_DEPTH_BAND + worst_point_h
+    assert stock.SHANK_LEN - worst_total_depth > WALL_TARGET_MM
+    # Cylinder sketch owns the diameter, cut owns full-diameter depth; the
+    # revolved 118-deg point carries no drawing dimensions.
     assert spec.DRAWING_DIMENSIONS == {
         spec.HOLE_FEATURE: {"EndHoleDia"},
         spec.HOLE_CUT: {"EndHoleDepth"},
     }
     assert spec.DRAWING_PRECISION_BY_NAME == {"EndHoleDia": 4, "EndHoleDepth": 2}
+
+
+def test_section_cutting_plane_line_is_drawn_whole() -> None:
+    import ast
+    import inspect
+
+    import draw_dt_cone_tip_end_screw as drawing
+
+    tree = ast.parse(inspect.getsource(drawing.build))
+    calls = [
+        node.func.id
+        for node in sorted(
+            (
+                node
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+            ),
+            key=lambda node: (node.lineno, node.col_offset),
+        )
+    ]
+    assert "_set_connected_section_lines" in calls
+    assert calls.index("_set_connected_section_lines") < calls.index(
+        "create_section_view"
+    )
 
 
 def test_sheet_is_registered_and_enforced() -> None:
