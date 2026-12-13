@@ -8,21 +8,21 @@ edge -- lands where the layout puts it):
 * ``*Front`` (looking -Z, X right, Y up; hidden lines removed): the screw
   holes on the base, located from the ear's outer face and the low-Y edge;
   the arm's formed profile -- the roll's start below the ear, its inside
-  radius (shortened leader: the centre is off the sheet), the inside tab
-  radius, the tab end's X and the far face where the pin crosses it, in X
-  and Y from the origin, ending on the pin's axis, drawn as a centreline --
-  and the straight's length as a reference;
+  radius (shortened leader: the centre is off the sheet) and 32.6 deg roll
+  angle, the inside tab radius and 35 deg tab angle, plus the straight's
+  length and tab end's X as references;
 * ``*Right`` (looking -X, Z running left): the width, the root relief and
-  the full round; the pin hole's size and note 2 (its centre transferred at
-  assembly) on a leader to its rim; left of it the formed overall height,
-  a reference from
-  the ear's top edge to the full round's tip; beside it the flat pattern,
-  the part's hidden ``FlatBlank`` reference sketch shown in this view only
-  (labelled FLAT PATTERN; its outline black at the visible-edge
-  weight, its bend centrelines black chain lines): the blank across the
-  bend, the arm's two strip widths (its controlling widths), its developed
-  stations of the taper and the round's centre (centre-marked), and the
-  bend centrelines' references;
+  the full round; the pin hole's size/process and note 2 (its centre
+  transferred at assembly) on a leader to its rim; left of it the formed
+  overall height, a reference from the ear's top edge to the full round's
+  tip; beside it the flat pattern, the part's hidden ``FlatBlank`` reference
+  sketch shown in this view only (labelled FLAT PATTERN (BEFORE FORMING AND
+  DRILLING); its outline black at the visible-edge weight, its bend
+  centrelines black thin dashed lines with property-linked reference bend
+  callouts): the blank across the bend, the arm's two strip widths (its
+  controlling widths), its developed stations of the taper and the round's
+  centre (centre-marked), the overall flat-blank length as a reference, and
+  the bend centrelines' references;
 * ``*Bottom`` (looking +Y, X right, Z up), projected under the front view
   (third angle, so unlabelled): the base length, the ear height and the
   inside bend.
@@ -152,6 +152,7 @@ from pd_latch_hook_spec import (
     SCREW_HOLE_CALLOUT,
     SCREW_HOLE_MATE,
     SCREW_HOLE_WALL_TEXT,
+    TAB_ANGLE_PLACES,
     UNIT,
 )
 
@@ -236,10 +237,12 @@ def _on(point: tuple[float, float], u: float, n: float = 0.0) -> tuple[float, fl
 
 # Per-view survivors of marked-dimension import (name -> sheet position).
 # Front: screw X pair stacked above base right of the ear face, screw Y left;
-# roll start and far-face Y right of the arm; far-face X and tab-end X below;
-# straight length on the arm's -U side; roll R concave, tab R radial on its
-# 35 deg arc. The 5-row screw callout sits low left (~3 mm over roll R break)
-# so the leader from its last underline rises 7 deg off vertical, clear of text.
+# roll start right of the vertical, roll angle right of the straight, tab end
+# X reference below; straight length on the arm's -U side; roll R concave,
+# tab R radial at 165 deg with inside arrow (arrowhead on concave +X surface,
+# zero arc extension), tab angle in the opposite -15 deg wedge right of
+# TAB_C_L. The 5-row screw callout sits low left (~3 mm over roll R break) so
+# the leader from its last underline rises 7 deg off vertical, clear of text.
 _TAB_LEADER_DEG = 165.0
 FRONT_KEEP = {
     "ScrewX2": _front(11.0, 12.5),
@@ -248,9 +251,8 @@ FRONT_KEEP = {
     "ScrewDia": _front(-30.8, -21.0),
     "RollStart": _front(14.0, OUTER_ROLL_START[1] / 2.0),
     "RollAngle": _front(-6.5, -76.0),
-    "FaceY": _front(24.0, FAR_FACE_POINT[1] / 2.0),
-    "FaceX": _front(FAR_FACE_POINT[0] / 2.0, -96.0),
     "TabEndX": _front(OUTER_TAB_END[0] / 2.0, -103.0),
+    "TabAngle": _front(-6.0, -91.5),
     "StraightLen": _front(*_on(OUTER_ROLL_END, -28.0, -5.0)),
     "RollR": _front(-20.0, -35.0),
     "TabR": _front(
@@ -261,8 +263,9 @@ FRONT_KEEP = {
 # Side view: the width left of the ear, the root relief right of its corner,
 # the round under the tip; the flat's length above it over the ear bend's
 # centreline; its two strip widths (the arm's controlling widths) left of
-# it, between the views; its developed stations stacked to its right, the
-# longer outside (the roll's centreline among them, its text clear below
+# it, between the views (the lower width placed in the clean straight run
+# well below the roll bend line); its developed stations stacked to its right,
+# the longer outside (the roll's centreline among them, its text clear below
 # the taper's), the tab's centreline chained under the round's centre with
 # its text placed above the round centreline so the outermost overall flat
 # blank length runs clear along the bottom tip.
@@ -273,7 +276,7 @@ RIGHT_KEEP = {
     "FlatBendC": _flat(FLAT_GAP + FLAT_BEND_C / 2.0, 14.0),
     "FlatLength": _flat(FLAT_GAP + FLAT_LENGTH / 2.0, 19.5),
     "FlatArmW": _flat(10.0, -12.0),
-    "FlatLowW": _flat(10.0, -40.0),
+    "FlatLowW": _flat(10.0, -64.0),
     "DevTaper1": _flat(56.5, -DEV_TAPER[0] / 2.0),
     "DevTaper2": _flat(63.5, -DEV_TAPER[1] / 2.0),
     "FlatRollC": _flat(70.5, -DEV_ROLL_C / 2.0),
@@ -293,25 +296,12 @@ CALLOUTS_ABOVE = {
 }
 # The screw-hole callout's last line states the holes' finished wall to the
 # base's edges, under the .080 target (rule 20; pd-latch-hook.yaml).  The
-# location dimensions (FaceX/FaceY, DevRoundC) carry no words (rule 7): they
-# end on the pin axis's centreline and the full round's centre mark.
+# flat pattern's round location dimensions (DevRoundC, FlatTabC) carry no
+# words (rule 7): they end on the full round's centre mark.
 CALLOUTS_BELOW = {
     "ScrewDia": f"{SCREW_HOLE_CALLOUT}\n{SCREW_HOLE_MATE}\n{SCREW_HOLE_WALL_TEXT}",
     "RoundR": ROUND_CALLOUT,
 }
-# The pin's axis where it crosses the strip, the far face's reference
-# station's end: a centreline along U through the far face point, past the
-# near and far faces by the overshoot (3 mm on the sheet at 3:2).  Part-frame
-# millimetres (x, y, z), z the pin's height.
-PIN_AXIS_OVERSHOOT_MM = 2.0
-PIN_AXIS_ENDS = tuple(
-    (
-        FAR_FACE_POINT[0] + run * ARM_U[0],
-        FAR_FACE_POINT[1] + run * ARM_U[1],
-        PIN_HOLE_ZL,
-    )
-    for run in (-(SHEET_T + PIN_AXIS_OVERSHOOT_MM), PIN_AXIS_OVERSHOOT_MM)
-)
 # The flat pattern's full-round centre in FlatBlank sketch (u, v) = model
 # (-Z, Y): DevRoundC and FlatTabC end on it, so it carries a centre mark, a
 # cross of two centrelines CENTRE_MARK_ARM_MM each way (3 mm on the sheet).
@@ -325,8 +315,9 @@ FLAT_ROUND_MARK_ENDS = tuple(
     for du, dv in ((CENTRE_MARK_ARM_MM, 0.0), (0.0, CENTRE_MARK_ARM_MM))
 )
 # Pin-hole callout on the side view where its outline is visible (front view
-# has hidden lines off). Leader lands on the far-face rim at its -Z point;
-# note sits between strip and flat pattern so the leader runs nearly level.
+# has hidden lines off). Leader lands on the far-face rim at its +Z (left)
+# point; note sits left of the strip between overall height and the side view
+# so the short horizontal leader clears every dimension and view.
 _PIN_RIM_RUN = (FAR_FACE_POINT[0] - PIN_HOLE_L[0]) * ARM_U[0] + (
     FAR_FACE_POINT[1] - PIN_HOLE_L[1]
 ) * ARM_U[1]
@@ -339,11 +330,15 @@ PIN_RIM_AXIS = (ARM_U[0], ARM_U[1], 0.0)
 PIN_RIM_LANDING = (
     PIN_RIM_CENTRE[0],
     PIN_RIM_CENTRE[1],
-    PIN_RIM_CENTRE[2] - PIN_HOLE_DIA / 2.0,
+    PIN_RIM_CENTRE[2] + PIN_HOLE_DIA / 2.0,
 )
-PIN_NOTE_XY = (0.2155, 0.1300)
+PIN_NOTE_XY = (0.1450, 0.1300)
 # The roll's centre sits ~80 mm left of the vertical: off the sheet at 3:2.
 SHORTENED_RADII = ("RollR",)
+# Radii whose arrowheads are forced inside (concave) so Note 1 ("RADII TO
+# INSIDE SURFACE") is visually unambiguous on both the tab and ear bends.
+INSIDE_RADIUS_ARROWS = ("TabR", "InsideBendR")
+_DIM_ARROWS_INSIDE = 0  # swDimensionArrowsSide_e.swDimArrowsInside
 # Formed overall height reference (rule 10) left of the side view, picked on
 # the ear top edge and full round (re-anchored to the round's far tip).
 _ROUND_PICK_DEG = -120.0  # on the round, clear of its tip and the RoundR leader
@@ -354,7 +349,7 @@ OVERALL_PICKS = (
         ROUND_C_L[0] + ROUND_R * math.sin(math.radians(_ROUND_PICK_DEG)),
     ),
 )
-OVERALL_TEXT_XY = _right(38.0, -55.0)
+OVERALL_TEXT_XY = _right(56.0, -55.0)
 # Conspicuous overall flat-blank length reference (rule 10), placed outermost
 # right of DevRoundC from the top bar's top edge to the full-round tip extreme.
 FLAT_OVERALL_PICKS = (
@@ -367,7 +362,7 @@ FLAT_OVERALL_TEXT_XY = _flat(86.0, -32.0)
 FLAT_BEND_NOTE_LAYOUT: dict[str, tuple[tuple[float, float], tuple[float, float]]] = {
     "bend": (
         _flat(FLAT_GAP + FLAT_BEND_C, WIDTH * 0.55),
-        _flat(FLAT_GAP + 15.0, -4.5),
+        _flat(FLAT_GAP + 14.0, -5.0),
     ),
     "roll": (
         _flat(FLAT_GAP + LOW_W * 0.65, -DEV_ROLL_C),
@@ -564,12 +559,12 @@ requirement(
     "roll",
     kind="bend",
     faces=(CylinderFace(2.0 * INNER_ROLL_R), CylinderFace(2.0 * OUTER_ROLL_R)),
-    requirements=("radius", "start", "angle_band"),
+    requirements=("radius", "start", "angle_band_deg"),
     fields={
         "radius": _formed(INNER_ROLL_R, "RollR", *_g("INNER_ROLL_R")),
         "radius_nominal": (INNER_ROLL_R, _g("INNER_ROLL_R")),
         "angle": (ROLL_TURN_DEG, _g("ROLL_TURN_DEG")),
-        "angle_band": (
+        "angle_band_deg": (
             [
                 round(ROLL_TURN_DEG, ROLL_ANGLE_PLACES) - BEND_TOL_DEG,
                 round(ROLL_TURN_DEG, ROLL_ANGLE_PLACES) + BEND_TOL_DEG,
@@ -584,24 +579,32 @@ requirement(
     precision={
         "radius": FORMED_PLACES,
         "start": FORMED_PLACES,
-        "angle_band": ROLL_ANGLE_PLACES,
+        "angle_band_deg": ROLL_ANGLE_PLACES,
     },
 )
 requirement(
     "tab",
     kind="bend",
     faces=(CylinderFace(2.0 * OUTER_TAB_R), CylinderFace(2.0 * INNER_TAB_R)),
-    requirements=("radius", "end_x"),
+    requirements=("radius", "angle_band_deg"),
     fields={
         "radius": _formed(OUTER_TAB_R, "TabR", *_g("OUTER_TAB_R")),
         "radius_nominal": (OUTER_TAB_R, _g("OUTER_TAB_R")),
         "angle": (TAB_TURN_DEG, _g("TAB_TURN_DEG")),
-        "end_x": _formed(-OUTER_TAB_END[0], "TabEndX", *_g("OUTER_TAB_END")),
-        "end_x_nominal": (-OUTER_TAB_END[0], _g("OUTER_TAB_END")),
-        "end_x_from": ("ear_face", (_keep("TabEndX"),)),
+        "angle_band_deg": (
+            [
+                round(TAB_TURN_DEG, TAB_ANGLE_PLACES) - BEND_TOL_DEG,
+                round(TAB_TURN_DEG, TAB_ANGLE_PLACES) + BEND_TOL_DEG,
+            ],
+            (*_g("TAB_TURN_DEG"), "TAB_ANGLE_PLACES", "BEND_TOL_DEG", _keep("TabAngle")),
+        ),
+        "end_x_nominal": (
+            -OUTER_TAB_END[0],
+            (*_g("OUTER_TAB_END"), "REFERENCE_DIMENSIONS", _keep("TabEndX")),
+        ),
         "flat_centreline": (DEV_TAB_C, (*_g("DEV_TAB_C"), "BEND_LINE_DIMENSIONS")),
     },
-    precision={"radius": FORMED_PLACES, "end_x": FORMED_PLACES},
+    precision={"radius": FORMED_PLACES, "angle_band_deg": TAB_ANGLE_PLACES},
 )
 requirement(
     "far_face",
@@ -609,20 +612,16 @@ requirement(
     faces=(
         PlanarFace(_FAR_N, FAR_FACE_POINT[0] * ARM_U[0] + FAR_FACE_POINT[1] * ARM_U[1]),
     ),
-    requirements=("x", "y"),
+    requirements=("straight_length",),
     fields={
-        "x": _formed(-FAR_FACE_POINT[0], "FaceX", "FAR_FACE_POINT"),
-        "x_nominal": (-FAR_FACE_POINT[0], ("FAR_FACE_POINT",)),
-        "x_from": ("ear_face", (_keep("FaceX"),)),
-        "y": _formed(-FAR_FACE_POINT[1], "FaceY", "FAR_FACE_POINT"),
-        "y_nominal": (-FAR_FACE_POINT[1], ("FAR_FACE_POINT",)),
-        "y_from": ("low_edge", (_keep("FaceY"),)),
+        "dimension_type": ("reference", ("REFERENCE_DIMENSIONS",)),
         "straight_length": (
             math.dist(OUTER_ROLL_END, OUTER_TAB_START),
             (*_g("OUTER_ROLL_END", "OUTER_TAB_START"), "REFERENCE_DIMENSIONS"),
         ),
+        "x_nominal": (-FAR_FACE_POINT[0], ("FAR_FACE_POINT",)),
+        "y_nominal": (-FAR_FACE_POINT[1], ("FAR_FACE_POINT",)),
     },
-    precision={"x": FORMED_PLACES, "y": FORMED_PLACES},
 )
 requirement(
     "screw_holes",
@@ -796,6 +795,26 @@ def _shorten_radii(
         remaining.discard(name)
     if remaining:
         raise RuntimeError(f"radii not shortened: {sorted(remaining)}")
+
+
+def _set_radius_arrows_inside(
+    adapter: Any, annotations: list[Any], names: tuple[str, ...]
+) -> None:
+    """Force each named inside-surface radius dimension's arrow inside its
+    concave arc and read the setting back."""
+    remaining = set(names)
+    for annotation in annotations:
+        annotation = _early_bound(annotation, "IAnnotation")
+        name = dimension_name(adapter, annotation)
+        if name not in remaining:
+            continue
+        display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+        display.ArrowSide = _DIM_ARROWS_INSIDE
+        if int(display.ArrowSide) != _DIM_ARROWS_INSIDE:
+            raise RuntimeError(f"radius {name!r} did not keep its arrow inside")
+        remaining.discard(name)
+    if remaining:
+        raise RuntimeError(f"radii not set arrows-inside: {sorted(remaining)}")
 
 
 @_telemetry.traced("drawing.latch_hook.pin_hole_note")
@@ -1054,7 +1073,8 @@ def _flat_overall_reference(
 @_telemetry.traced("drawing.latch_hook.flat_bend_callouts")
 def _flat_bend_callouts(adapter: Any, right: Any) -> None:
     """Attach property-linked UP/DOWN reference bend callouts to all three
-    flat-pattern bend lines and verify each resolves to the part property."""
+    flat-pattern bend lines, apply NOTE_HEIGHT with readback, and verify each
+    resolves to the part property."""
     for key in ("bend", "roll", "tab"):
         attach_xy, text_xy = FLAT_BEND_NOTE_LAYOUT[key]
         prop_name = FLAT_BEND_PROPERTIES[key]
@@ -1067,9 +1087,21 @@ def _flat_bend_callouts(adapter: Any, right: Any) -> None:
             attach_xy=attach_xy,
             label=label,
             view=right,
-            height=NOTE_HEIGHT,
         )
         native_note = _early_bound(note, "INote")
+        annotation = _early_bound(native_note.GetAnnotation(), "IAnnotation")
+        text_format = annotation.GetTextFormat(0)
+        if text_format is None:
+            raise RuntimeError(f"{label}: note has no text format")
+        text_format.CharHeight = float(NOTE_HEIGHT)
+        if annotation.SetTextFormat(0, False, text_format) is not True:
+            raise RuntimeError(f"{label}: failed to set text height")
+        actual_format = annotation.GetTextFormat(0)
+        if (
+            actual_format is None
+            or abs(float(actual_format.CharHeight) - NOTE_HEIGHT) > 1e-5
+        ):
+            raise RuntimeError(f"{label}: text height did not persist")
         linked = str(native_note.PropertyLinkedText or "").strip()
         if linked != link:
             raise RuntimeError(
@@ -1081,6 +1113,7 @@ def _flat_bend_callouts(adapter: Any, right: Any) -> None:
             raise RuntimeError(
                 f"{label}: resolved text {resolved!r} != expected {expected!r}"
             )
+    adapter.currentModel.EditRebuild3()
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -1100,7 +1133,9 @@ def build(adapter: Any) -> dict[str, str]:
             "Manufacturing Notes",
             "Isometric View Note",
             "Flat Pattern Note",
-            *(FLAT_BEND_PROPERTIES[key] for key in ("bend", "roll", "tab")),
+            "Flat Ear Bend Callout",
+            "Flat Roll Bend Callout",
+            "Flat Tab Bend Callout",
         ),
         required=(
             "Number",
@@ -1110,7 +1145,9 @@ def build(adapter: Any) -> dict[str, str]:
             "Manufacturing Notes",
             "Isometric View Note",
             "Flat Pattern Note",
-            *(FLAT_BEND_PROPERTIES[key] for key in ("bend", "roll", "tab")),
+            "Flat Ear Bend Callout",
+            "Flat Roll Bend Callout",
+            "Flat Tab Bend Callout",
         ),
     )
     drawing_model, _sheet = new_project_drawing(
@@ -1180,8 +1217,8 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_callouts(adapter, annotations, CALLOUTS_ABOVE, location="above")
     set_dimension_callouts(adapter, annotations, CALLOUTS_BELOW)
     _shorten_radii(adapter, annotations, SHORTENED_RADII)
-    # The straight's length, the pin-axis crossing coordinates FaceX/FaceY
-    # (Note 2 governs the transferred pin hole), the flat pattern's bend
+    _set_radius_arrows_inside(adapter, annotations, INSIDE_RADIUS_ARROWS)
+    # The straight's length, the tab-end X, the flat pattern's bend
     # centrelines and the full round's radius print as references.
     by_name = {dimension_name(adapter, a): a for a in annotations}
     references = REFERENCE_DIMENSIONS | BEND_LINE_DIMENSIONS | {ROUND_REFERENCE}
@@ -1191,10 +1228,7 @@ def build(adapter: Any) -> dict[str, str]:
     _flat_overall_reference(adapter, right, top_in_view, tip_in_view)
     _flat_bend_callouts(adapter, right)
     _pin_hole_note(adapter, right)
-    # The far face's station ends on the pin's axis and the flat pattern's
-    # round stations on the round's centre: both drawn, so neither location
-    # dimension carries words (rule 7).
-    _view_centreline(adapter, front, PIN_AXIS_ENDS, label="latch-pin axis")
+    # The flat pattern's round stations end on the round's centre mark (rule 7).
     for index, ends in enumerate(FLAT_ROUND_MARK_ENDS):
         _view_centreline(
             adapter, right, ends, label=f"flat full-round centre mark {index}"

@@ -184,10 +184,6 @@ corner_roll_r_min_mm = 70.7066
 corner_roll_r_max_mm = 92.2806
 corner_tab_r_min_mm = 9.4453
 corner_tab_r_max_mm = 9.784
-corner_face_x_min_mm = 16.6166
-corner_face_x_max_mm = 21.304
-corner_face_y_min_mm = 69.3253
-corner_face_y_max_mm = 71.3899
 corner_tab_end_x_min_mm = 24.7758
 corner_tab_end_x_max_mm = 32.1208
 # Recomputed: the yields (nominal strip) at which these dies press every
@@ -195,22 +191,15 @@ corner_tab_end_x_max_mm = 32.1208
 # checks: the tab's far point from the ear's outer face, and the strip's top
 # end to the tip (the trial strip's length is that less the ear's width);
 # the overall reading also allows the strip's set-in along the dies that
-# keeps the roll start and the far face's height in their bands.
+# keeps the roll start in its band.
 window_yield_min_mpa = 321.3
 window_yield_max_mpa = 326.6
 check_tip_x_min_mm = 29.3517
 check_tip_x_max_mm = 29.7023
-check_overall_min_mm = 96.0826
-check_overall_max_mm = 97.1726
-check_trial_length_min_mm = 87.9546
-check_trial_length_max_mm = 89.0446
-# Final acceptance (Setup 8, coordinator ruling 2026-12-02 on what is read):
-# the drawing's own bands, each reading less the arm's thickness t miked
-# flat in Setup 3: the far point less t is the tab's end (the recipe checks
-# the sliver past t is under half the height gauge's step); the far face's
-# top at its station less face_top_t_factor × t is the printed face toward
-# the plate (recomputed: the straight crosses the station obliquely).
-face_top_t_factor = 1.1865
+check_overall_min_mm = 96.0709
+check_overall_max_mm = 97.265
+check_trial_length_min_mm = 87.9429
+check_trial_length_max_mm = 89.137
 # Recomputed: the tab's far point these dies press at Y 290, 324.5 and 359
 # (nominal strip), the relation a re-post reads (springback depends on Y/t
 # only).
@@ -856,19 +845,17 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their flat parallels as in {{setup.bench-vise-free-die}}, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook, its ear's outer face on the surface plate, the far point's height read with the height gauge." }
-# Final acceptance on the drawing's formed bands (coordinator ruling
-# 2026-12-02 on what is read): the tab's end 1.13 ±.02 at the far point, the
-# far face .75 ±.02 on the arm's top at its station, each reading less the
-# arm's own thickness (cam.py: face_top_t_factor; the far point's sliver
-# past t under half the gauge's step). R3.13, R.38 and the roll start
-# cannot be read in the shop: the dies hold them, proved by the trial
-# strip's gate (Setup 5). The trial strip's windows are die targets only.
+# Final acceptance of the formed hook pressed in the dies proved in Setup 5:
+# the ear's outer face flat on the surface plate, height gauge on the tab's
+# far point and calipers from the ear's top edge to the tip verify the hook
+# seated in the dies and sprang back inside the drawing's formed bands
+# (RollStart, R3.13, 32.6°, R.38, 35°).
 inspection = [
-  "The hook, its ear's outer face flat on the surface plate, height gauge, each reading less the arm's thickness t ({{op.measure-flat-hook}}): the tab's far point less t {{cad.tab_end_x_min_in:.2dot}}–{{cad.tab_end_x_max_in:.2dot}} (the tab's end); at the {{op.check-hook}} line, {{cad.far_face_y_nominal_in:.2f}} from the base's low edge, the arm's top less {{process.face_top_t_factor:.2f}} t {{cad.far_face_x_min_in:.2dot}}–{{cad.far_face_x_max_in:.2dot}} (the far face: the arm crosses the line aslant, so its two faces stand {{process.face_top_t_factor:.2f}} t apart there). R3.13, R.38 and the roll start are held by the dies, proved by the trial strip in {{setup.bench-vise-free-die}}.",
+  "The hook, its ear's outer face flat on the surface plate: height gauge on the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; calipers from the ear's top edge to the tip {{process.check_overall_min_mm:in.3dot}}–{{process.check_overall_max_mm:in.3dot}}. R3.13, 32.6°, R.38, 35° and the roll start are held by the dies, proved by the trial strip in {{setup.bench-vise-free-die}}.",
 ]
 gauge_checks = [
-  { gauge = "height-gauge", band_mm = "{{cad.tab_end_x_band_mm}}" },
-  { gauge = "height-gauge", band_mm = "{{cad.far_face_x_band_mm}}" },
+  { gauge = "height-gauge", band_mm = ["{{process.check_tip_x_min_mm}}", "{{process.check_tip_x_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.check_overall_min_mm}}", "{{process.check_overall_max_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -881,7 +868,7 @@ instruction = "Remove plate and 1 in parallels. Set OUT and IN on flat parallels
 
 [[setups.operations]]
 id = "check-hook"
-instruction = "Stand hook on top bar's top edge on surface plate against square's blade; set height gauge scriber to {{cad.far_face_y_nominal_in:.3dot}} + w ({{op.measure-flat-hook}}) and scribe across arm's inner face. Lay ear's outer face flat on surface plate; measure tab far point (less t) and arm top at scribed line (less {{process.face_top_t_factor:.2f}} t; t {{op.measure-flat-hook}})."
+instruction = "Lay the hook on the surface plate with the ear's outer face flat down, a finger on the ear; read the tab's far point (highest point) with the height gauge. Read overall height from the ear's top edge to the tip with the calipers' beam along the ear's outer face."
 inspection = "Both readings in setup's inspection line. If out: press again as firmly as trial strip, ear's corner on blade, and re-read. Still out: scrap; new blank ({{op.measure-flat-hook}}), repeat Setups {{setup.cnc-mill-bond-blank:d}}, {{setup.bench-free-hook-trial:d}} and {{setup.vise-spindle-off-bend:d}}–{{setup.vise-spindle-off-press:d}}."
 gauge_checks = "other"
 

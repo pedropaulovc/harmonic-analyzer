@@ -5,5 +5,5 @@ checks:
     check: "FAR_FACE_DRIFT_WORST"
     kind: gap
     reason: "pin full diameter falls short or release flex yields"
-    source: "pd_latch_hook_spec: worst-case shift of the straight's far face along ARM_U at the pin axis under RollStart (.67 +/-.02), RollR (R3.13 +/-.02), and RollAngle (32.6 deg +/-1 deg title block) stays within FORMED_BAND (0.6096 mm, .024 in), keeping transgear_hanger_joints.LATCH_PIN_FAR_FACE_MARGIN_WORST and LATCH_RELEASE_FLEX_WORST conservative once FaceX/FaceY print as REF"
+    source: "pd_latch_hook_spec: worst-case shift of the straight's far face along ARM_U at the pin axis under RollStart (.67 +/-.02), RollR (R3.13 +/-.02), and RollAngle (32.6 deg +/-1 deg title block) stays within FORMED_BAND (0.6096 mm, .024 in), keeping transgear_hanger_joints.LATCH_PIN_FAR_FACE_MARGIN_WORST and LATCH_RELEASE_FLEX_WORST conservative once FaceX/FaceY are omitted from the sheet and Note 2 governs the transferred pin hole"
     basis: worst_case

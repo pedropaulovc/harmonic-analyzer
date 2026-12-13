@@ -159,9 +159,6 @@ _PRINTED = {
     ("roll", "radius"): [3.11, 3.15],
     ("roll", "start"): [0.65, 0.69],
     ("tab", "radius"): [0.36, 0.40],
-    ("tab", "end_x"): [1.11, 1.15],
-    ("far_face", "x"): [0.73, 0.77],
-    ("far_face", "y"): [2.75, 2.79],
     ("screw_holes", "dia"): [0.128, 0.132],
     ("screw_holes", "x_near"): [0.217, 0.227],
     ("screw_holes", "x_far"): [0.493, 0.503],
@@ -190,20 +187,29 @@ def test_the_formed_bands_are_the_spec_band_about_the_model() -> None:
         "RollR": ("roll", "radius"),
         "RollStart": ("roll", "start"),
         "TabR": ("tab", "radius"),
-        "TabEndX": ("tab", "end_x"),
     }
     for name, (feature, key) in formed.items():
         low, high = features[feature][key]
         model = spec.FORMED_VALUES[name]
         assert features[feature][f"{key}_nominal"] == pytest.approx(model)
         assert max(model - low, high - model) <= spec.FORMED_BAND + 1e-9, name
-    assert features["roll"]["angle_band"] == pytest.approx(
+    assert features["roll"]["angle_band_deg"] == pytest.approx(
         [
             round(geom.ROLL_TURN_DEG, spec.ROLL_ANGLE_PLACES) - spec.BEND_TOL_DEG,
             round(geom.ROLL_TURN_DEG, spec.ROLL_ANGLE_PLACES) + spec.BEND_TOL_DEG,
         ]
     )
-    assert "angle_band" not in features["tab"]
+    assert features["tab"]["angle_band_deg"] == pytest.approx(
+        [
+            round(geom.TAB_TURN_DEG, spec.TAB_ANGLE_PLACES) - spec.BEND_TOL_DEG,
+            round(geom.TAB_TURN_DEG, spec.TAB_ANGLE_PLACES) + spec.BEND_TOL_DEG,
+        ]
+    )
+    assert "end_x" not in features["tab"]
+    assert features["tab"]["end_x_nominal"] == pytest.approx(-geom.OUTER_TAB_END[0])
+    assert "x" not in features["far_face"]
+    assert "y" not in features["far_face"]
+    assert features["far_face"]["dimension_type"] == "reference"
 
 
 def test_the_bends_and_the_blank() -> None:

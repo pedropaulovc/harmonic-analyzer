@@ -115,6 +115,7 @@ from pd_latch_hook_geometry import (
     SCREW_HOLE_Y,
     SHEET_T,
     TAB_C_L,
+    TAB_TURN_DEG,
     TAPER_L,
     V_ARM_ON_EAR,
     V_ARM_PRISM,
@@ -258,7 +259,8 @@ def _relate(adapter, rows) -> None:
 
 def _arm_profile(adapter) -> SketchDims:
     """Draw and fully define the arm Front-plane outline (48 DOF) plus its
-    vertical roll-angle reference centerline (4 DOF).
+    vertical roll-angle reference centerline (4 DOF) and radial tab-angle
+    reference centerlines (8 DOF).
 
     Outline constraints: 11 joins (22), horizontal top and two verticals (3),
     six tangencies (6), collinear outer straight halves (1), concentric arc
@@ -267,7 +269,9 @@ def _arm_profile(adapter) -> SketchDims:
     far-face X/Y, straight length, inside tab radius, tab-end X).  The
     vertical reference centerline at OUTER_ROLL_END (coincident start,
     vertical, horizontal end with FAR_FACE_POINT) carries the driven angular
-    dimension RollAngle (32.6 deg).  ``add_arc`` runs CCW.
+    dimension RollAngle (32.6 deg), and the two radial reference centerlines
+    from outer_tab.center to outer_tab.start and outer_tab.end carry the
+    driven angular dimension TabAngle (35 deg).  ``add_arc`` runs CCW.
     """
     dims = SketchDims()
     set_sketch_direct_db(adapter, True)
@@ -497,6 +501,71 @@ def _arm_profile(adapter) -> SketchDims:
         expected_degrees=ROLL_TURN_DEG,
     )
     dims.record("RollAngle")
+    # Driven angular dimension across the inside tab arc (35°, title block
+    # ±1°): two radial reference centerlines leaving outer_tab.center to
+    # outer_tab.start and outer_tab.end share the arc's centre, so the wedge
+    # between them is the exact acute tab turn angle.
+    set_sketch_direct_db(adapter, True)
+    try:
+        tab_ref_start = check(
+            "tab angle start radial reference",
+            adapter.add_centerline(*TAB_C_L, *OUTER_TAB_START),
+        )
+        tab_ref_end = check(
+            "tab angle end radial reference",
+            adapter.add_centerline(*TAB_C_L, *OUTER_TAB_END),
+        )
+    finally:
+        set_sketch_direct_db(adapter, False)
+    _relate(
+        adapter,
+        (
+            (
+                "tab start ref at tab center",
+                f"{tab_ref_start}.start",
+                f"{outer_tab}.center",
+                "coincident",
+            ),
+            (
+                "tab start ref at tab start",
+                f"{tab_ref_start}.end",
+                f"{outer_tab}.start",
+                "coincident",
+            ),
+            (
+                "tab end ref at tab center",
+                f"{tab_ref_end}.start",
+                f"{outer_tab}.center",
+                "coincident",
+            ),
+            (
+                "tab end ref at tab end",
+                f"{tab_ref_end}.end",
+                f"{outer_tab}.end",
+                "coincident",
+            ),
+        ),
+    )
+    # Place TabAngle in the right-hand (-32.56 deg .. +2.44 deg) vertical-angle
+    # wedge opposite the arc so it sits in open space right of TAB_C_L, clear
+    # of the TabR leader on the left.
+    mid_tab_rad = (
+        math.atan2(OUTER_TAB_START[1] - TAB_C_L[1], OUTER_TAB_START[0] - TAB_C_L[0])
+        + math.radians(TAB_TURN_DEG / 2.0)
+        - math.pi
+    )
+    add_angular_reference_dimension(
+        adapter,
+        tab_ref_start,
+        tab_ref_end,
+        (
+            TAB_C_L[0] + 13.5 * math.cos(mid_tab_rad),
+            TAB_C_L[1] + 13.5 * math.sin(mid_tab_rad),
+        ),
+        "TabAngle",
+        expected_degrees=TAB_TURN_DEG,
+    )
+    dims.record("TabAngle")
     return dims
 
 
@@ -1070,10 +1139,11 @@ def build(adapter) -> dict[str, str]:
     report_mass_properties(adapter)
     # The drilled holes, the width, the inside bend radius, the screw-hole
     # positions (the bar's taps are spotted through them at assembly), and the
-    # driven roll angle (32.6 deg) take the title block's rows (DRILLED HOLES,
-    # .XX, .XXX, angular ±1 deg): no explicit band.  RollStart, RollR, TabR
-    # and TabEndX carry the one formed band (±.02); StraightLen, FaceX and
-    # FaceY carry none (the sheet prints them as references).
+    # driven roll and tab bend angles (32.6 deg, 35 deg) take the title block's
+    # rows (DRILLED HOLES, .XX, .XXX, angular ±1 deg): no explicit band.
+    # RollStart, RollR and TabR carry the one formed band (±.02); StraightLen
+    # and TabEndX carry none (the sheet prints them as references), and FaceX /
+    # FaceY are unmarked (Note 2 governs the assembly-transferred pin hole).
     for feature_name, dimension_names in FORMED_DIMENSIONS.items():
         for dimension_name in sorted(dimension_names):
             set_dimension_symmetric_tolerance(
