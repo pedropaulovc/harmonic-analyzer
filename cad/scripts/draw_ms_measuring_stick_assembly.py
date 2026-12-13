@@ -271,14 +271,26 @@ def _in_use_phantom() -> dict[str, tuple[tuple[float, float], tuple[float, float
 
 IN_USE_PHANTOM = _in_use_phantom()
 # Leader tips (machine mm) and each label's text offset from its tip (sheet
-# metres): every label stands clear of the stick, the stop and the bar.
+# metres): every label uses a bent horizontal landing (swBENT) and stands
+# clear of the stick, the stop, the phantom bar and its neighbouring callouts.
+_LEADER_BENT = 2  # swLeaderStyle_e.swBENT
+_LEADER_SIDE_LEFT = 1  # swLeaderSide_e.swLS_LEFT
+_LEADER_SIDE_RIGHT = 2  # swLeaderSide_e.swLS_RIGHT
+_IN_USE_LEADER_SIDES = {
+    "rocker": _LEADER_SIDE_RIGHT,
+    "tip": _LEADER_SIDE_RIGHT,
+    "ten_end": _LEADER_SIDE_LEFT,
+    "bar": _LEADER_SIDE_RIGHT,
+    "pivot": _LEADER_SIDE_RIGHT,
+    "reading": _LEADER_SIDE_LEFT,
+}
 _ARM_LABEL_X = (_IN_USE.ten_end_bottom[0] + registration.TIP_CORNER[0]) / 2.0
 _BAR_LABEL_RISE = 24.0
 IN_USE_LABEL_TIPS = {
-    "rocker": ((_ARM_LABEL_X, registration.top_edge_y(_ARM_LABEL_X)), (-0.075, -0.025)),
-    # Below and left of the land, so the leader clears item 1 and item 4.
-    "tip": (registration.LAND_BOTTOM, (-0.090, -0.040)),
-    "ten_end": (_IN_USE.ten_end_top, (0.012, 0.034)),
+    "rocker": ((_ARM_LABEL_X, registration.top_edge_y(_ARM_LABEL_X)), (-0.096, -0.025)),
+    # Below and left of the land so the bent leader stays left of item 1 and item 4.
+    "tip": (registration.LAND_BOTTOM, (-0.138, -0.040)),
+    "ten_end": (_IN_USE.ten_end_top, (0.022, 0.048)),
     "bar": (
         (
             _IN_USE.bar_face_bottom[0] - amplitude_bar.BAR_WIDTH * _IN_USE.bar_face_up[1]
@@ -286,14 +298,14 @@ IN_USE_LABEL_TIPS = {
             _IN_USE.bar_face_bottom[1] + amplitude_bar.BAR_WIDTH * _IN_USE.bar_face_up[0]
             + _BAR_LABEL_RISE * _IN_USE.bar_face_up[1],
         ),
-        (-0.060, 0.012),
+        (-0.088, 0.016),
     ),
-    "pivot": (registration.PIVOT, (-0.050, -0.022)),
+    "pivot": (registration.PIVOT, (-0.070, -0.022)),
 }
 # The reading edge: the stop's end face where it meets the graduated face
-# (assembly frame, mm), labelled above the stop.
+# (assembly frame, mm), labelled above the stop, clear below and right of ten_end.
 IN_USE_READING_EDGE = (stop.BLOCK_LENGTH, spec.STICK_BOTTOM_Y, _IN_USE_Z)
-IN_USE_READING_LABEL_OFFSET = (0.012, 0.030)
+IN_USE_READING_LABEL_OFFSET = (0.036, 0.030)
 IN_USE_CAPTION_XY = (0.020, 0.062)
 # VIEW B's label under the view, below the tip-land label's line, centred on
 # the view (rule 9: a rotated view says so under its label).
@@ -1170,6 +1182,66 @@ def _place_finished_sheet(adapter: Any) -> None:
     assert_full_detail_view(adapter, label="measuring-stick assembly")
 
 
+def _add_bent_in_use_label(
+    adapter: Any,
+    text: str,
+    *,
+    text_xy: tuple[float, float],
+    attach_xy: tuple[float, float],
+    leader_side: int,
+    view: Any,
+    label: str,
+) -> Any:
+    """Place an in-use pointer callout with a bent horizontal leader landing."""
+    note = add_leader_note(
+        adapter, text, text_xy=text_xy, attach_xy=attach_xy,
+        label=label, view=view,
+    )
+    note = _early_bound(note, "INote")
+    annotation = _early_bound(note.GetAnnotation(), "IAnnotation")
+    if annotation is None:
+        raise RuntimeError(f"{label}: note has no annotation")
+    status = int(
+        annotation.SetLeader3(_LEADER_BENT, leader_side, True, False, False, False)
+    )
+    if status != 0:
+        raise RuntimeError(f"{label}: SetLeader3 refused bent leader (status {status})")
+    if not annotation.SetLeaderAttachmentPointAtIndex(
+        0, attach_xy[0], attach_xy[1], 0.0
+    ):
+        raise RuntimeError(f"{label}: failed to re-pin bent leader tip at {attach_xy}")
+    if not annotation.SetPosition2(text_xy[0], text_xy[1], 0.0):
+        raise RuntimeError(f"{label}: failed to re-position bent note at {text_xy}")
+    rebuild_drawing(adapter, label=f"{label} bent leader")
+    actual_style = int(annotation.GetLeaderStyle())
+    if actual_style & 0xFF != _LEADER_BENT:
+        raise RuntimeError(
+            f"{label}: bent leader style did not persist ({actual_style})"
+        )
+    actual_side = int(annotation.GetLeaderSide())
+    if actual_side != leader_side:
+        raise RuntimeError(
+            f"{label}: leader side {actual_side} != expected {leader_side}"
+        )
+    points = [float(value) for value in (annotation.GetLeaderPointsAtIndex(0) or ())]
+    if len(points) != 9:
+        raise RuntimeError(
+            f"{label}: bent leader did not produce 3 points ({len(points)} values)"
+        )
+    if abs(points[1] - points[4]) > 1e-5 or abs(points[3] - points[0]) <= 1e-4:
+        raise RuntimeError(
+            f"{label}: bent leader shoulder is not a horizontal landing "
+            f"({points[0]:.5f},{points[1]:.5f} -> {points[3]:.5f},{points[4]:.5f})"
+        )
+    tip = (points[-3], points[-2])
+    if math.dist(tip, attach_xy) > 0.001:
+        raise RuntimeError(
+            f"{label}: bent leader tip landed at {tip}, requested {attach_xy}"
+        )
+    adapter.currentModel.ClearSelection2(True)
+    return note
+
+
 @_telemetry.traced("drawing.ms_measuring_stick_assembly.in_use")
 def _place_in_use_sheet(adapter: Any) -> Callable[[], None]:
     """Sheet 4 (#2434): the clamped Front turned over on the sheet, the rocker
@@ -1229,10 +1301,13 @@ def _place_in_use_sheet(adapter: Any) -> Callable[[], None]:
     leaders = [(key, tip_xy[key], IN_USE_LABEL_TIPS[key][1]) for key in tips]
     leaders.append(("reading", reading, IN_USE_READING_LABEL_OFFSET))
     for key, tip, offset in leaders:
-        add_leader_note(
+        _add_bent_in_use_label(
             adapter, sheet.IN_USE_LABELS[key],
-            text_xy=(tip[0] + offset[0], tip[1] + offset[1]), attach_xy=tip,
-            label=f"{label} {key} label", view=view,
+            text_xy=(tip[0] + offset[0], tip[1] + offset[1]),
+            attach_xy=tip,
+            leader_side=_IN_USE_LEADER_SIDES[key],
+            label=f"{label} {key} label",
+            view=view,
         )
     _add_note_block(adapter, SHEET_NAMES[3], sheet.IN_USE_VIEW_LABEL, IN_USE_VIEW_LABEL_XY,
                     label="view B label")

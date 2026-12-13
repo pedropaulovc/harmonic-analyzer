@@ -1669,3 +1669,124 @@ def test_exploded_isometric_shows_every_component() -> None:
         if _hulls_overlap(hulls[a], hulls[b])
     }
     assert overlapping == {frozenset(("block", spec.STICK))}
+
+
+def test_step_12b_slides_stick_inward_toward_pivot_against_outer_tip_land() -> None:
+    """Rule 25: Item 1 stands outboard of the rocker arm's outer tip land in
+    VIEW B (Sheet 4), so Item 3 slides inward (toward the pivot) to seat
+    Item 1's end face against the land."""
+    heads = [step.split(".", 1)[0] for step in sheet.USE_STEPS]
+    step_12b = sheet.USE_STEPS[heads.index("12B")]
+    assert "SLIDE ITEM 3 INWARD (TOWARD THE PIVOT)" in step_12b
+    assert "SLIDE ITEM 3 OUT" not in step_12b
+    assert "OUTER TIP LAND" in step_12b
+
+
+def test_in_use_sheet_labels_use_bent_leaders_and_clear_each_other() -> None:
+    """Sheet 4 VIEW B callouts stay clear of one another and point with bent
+    horizontal landings toward their tips without crossing text or Item 1."""
+    assert set(drawing._IN_USE_LEADER_SIDES) == set(sheet.IN_USE_LABELS)
+    cx = (spec.EXTENT_MIN[0] + spec.EXTENT_MAX[0]) / 2.0
+    cy = (spec.EXTENT_MIN[1] + spec.EXTENT_MAX[1]) / 2.0
+
+    def sheet_m(asm_mm: tuple[float, float, float]) -> tuple[float, float]:
+        return (
+            drawing.IN_USE_CENTER[0] - (asm_mm[0] - cx) / 1000.0,
+            drawing.IN_USE_CENTER[1] - (asm_mm[1] - cy) / 1000.0,
+        )
+
+    char_w, text_h, shoulder = 0.00275, 0.0032, 0.00635
+    boxes: dict[str, tuple[float, float, float, float]] = {}
+    for key, text in sheet.IN_USE_LABELS.items():
+        if key == "reading":
+            tip = sheet_m(drawing.IN_USE_READING_EDGE)
+            offset = drawing.IN_USE_READING_LABEL_OFFSET
+        else:
+            machine_xy, offset = drawing.IN_USE_LABEL_TIPS[key]
+            tip = sheet_m(drawing.in_use_point(machine_xy))
+        tx, ty = tip[0] + offset[0], tip[1] + offset[1]
+        x0, x1 = tx, tx + len(text) * char_w
+        y0, y1 = ty - text_h, ty
+        left, bottom, right, top = drawing.SHEET_INNER_BORDER
+        assert left < x0 and x1 < right and bottom < y0 and y1 < top, key
+        side = drawing._IN_USE_LEADER_SIDES[key]
+        if side == drawing._LEADER_SIDE_RIGHT:
+            assert x1 + shoulder < tip[0], key
+        else:
+            assert side == drawing._LEADER_SIDE_LEFT
+            assert x0 - shoulder > tip[0], key
+        boxes[key] = (x0, y0, x1, y1)
+
+    keys = sorted(boxes)
+    for index, first in enumerate(keys):
+        ax0, ay0, ax1, ay1 = boxes[first]
+        for second in keys[index + 1 :]:
+            bx0, by0, bx1, by1 = boxes[second]
+            dx = max(0.0, bx0 - ax1, ax0 - bx1)
+            dy = max(0.0, by0 - ay1, ay0 - by1)
+            assert dx > 0.008 or dy > 0.010, (first, second, dx, dy)
+
+
+@pytest.mark.parametrize(
+    "defect",
+    (None, "no-annotation", "set-leader", "pin-tip", "position", "style", "side", "points", "slope", "tip"),
+)
+def test_bent_in_use_label_verifies_style_shoulder_and_tip(monkeypatch, defect) -> None:
+    cleared = []
+    rebuilt = []
+    set_calls = []
+
+    class Annotation:
+        def SetLeader3(self, *args):
+            set_calls.append(args)
+            return -1 if defect == "set-leader" else 0
+
+        def SetLeaderAttachmentPointAtIndex(self, index, x, y, z):
+            assert (index, z) == (0, 0.0)
+            return defect != "pin-tip"
+
+        def SetPosition2(self, x, y, z):
+            assert z == 0.0
+            return defect != "position"
+
+        def GetLeaderStyle(self):
+            return 1 if defect == "style" else drawing._LEADER_BENT
+
+        def GetLeaderSide(self):
+            return drawing._LEADER_SIDE_LEFT if defect == "side" else drawing._LEADER_SIDE_RIGHT
+
+        def GetLeaderPointsAtIndex(self, index):
+            assert index == 0
+            if defect == "points":
+                return (0.10, 0.21, 0.0, 0.13, 0.20, 0.0)
+            if defect == "slope":
+                return (0.10, 0.21, 0.0, 0.11, 0.205, 0.0, 0.13, 0.20, 0.0)
+            if defect == "tip":
+                return (0.10, 0.21, 0.0, 0.11, 0.21, 0.0, 0.14, 0.20, 0.0)
+            return (0.10, 0.21, 0.0, 0.11, 0.21, 0.0, 0.13, 0.20, 0.0)
+
+    annotation = None if defect == "no-annotation" else Annotation()
+    note = SimpleNamespace(GetAnnotation=lambda: annotation)
+    adapter = SimpleNamespace(
+        currentModel=SimpleNamespace(ClearSelection2=lambda all_marks: cleared.append(all_marks))
+    )
+    monkeypatch.setattr(drawing, "_early_bound", lambda value, _interface: value)
+    monkeypatch.setattr(drawing, "add_leader_note", lambda *a, **kw: note)
+    monkeypatch.setattr(drawing, "rebuild_drawing", lambda *a, **kw: rebuilt.append(kw["label"]))
+
+    kwargs = dict(
+        text_xy=(0.05, 0.21),
+        attach_xy=(0.13, 0.20),
+        leader_side=drawing._LEADER_SIDE_RIGHT,
+        view=object(),
+        label="bar label",
+    )
+    if defect is not None:
+        with pytest.raises(RuntimeError, match="bar label"):
+            drawing._add_bent_in_use_label(adapter, "MHA-CH-01 AMPLITUDE BAR", **kwargs)
+        return
+    result = drawing._add_bent_in_use_label(adapter, "MHA-CH-01 AMPLITUDE BAR", **kwargs)
+    assert result is note
+    assert set_calls == [(drawing._LEADER_BENT, drawing._LEADER_SIDE_RIGHT, True, False, False, False)]
+    assert rebuilt == ["bar label bent leader"]
+    assert cleared == [True]
