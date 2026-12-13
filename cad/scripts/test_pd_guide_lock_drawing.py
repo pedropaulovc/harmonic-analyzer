@@ -358,3 +358,103 @@ def test_part_registry_row_carries_the_title_block_facts() -> None:
     assert spec["material_specification"]
     assert "black oxide" in str(spec["finish"]).lower()
     assert int(spec["quantity"]) == 4
+
+
+def test_in_line_holes_meet_at_the_row_midpoint_centerline() -> None:
+    """Rule 26 (standard forms only): the two in-line Ø .125 holes share a
+    continuous horizontal centerline connecting both axes across the 2X .155
+    row, meeting cleanly at the hole pattern's midpoint."""
+    r_mm = blind_cut_dia_mm(pd_guide_lock_spec.HOLE_SPEC) / 2.0
+    x1, x2 = (x for x, _ in pd_guide_lock_spec.HOLE_XY)
+    assert drawing.HOLE_ROW_INNER_EXT_MM > 0.0
+    left_tip = x1 + r_mm + drawing.CENTRE_MARK_LINE_BASE_MM + drawing.HOLE_ROW_INNER_EXT_MM
+    right_tip = x2 - r_mm - drawing.CENTRE_MARK_LINE_BASE_MM - drawing.HOLE_ROW_INNER_EXT_MM
+    assert left_tip == pytest.approx(pd_guide_lock_spec.HOLE_PATTERN_X)
+    assert right_tip == pytest.approx(pd_guide_lock_spec.HOLE_PATTERN_X)
+    assert drawing.HOLE_1_X_SHEET == pytest.approx(drawing._sheet_x(x1))
+
+
+def test_connect_hole_row_centerline_extends_inner_arms_regardless_of_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Extend left hole's Right handle and right hole's Left handle even when
+    SolidWorks returns center marks right-to-left, guarding against duplicate
+    auto_center_marks and verifying readback."""
+    rebuilt: list[str] = []
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+    monkeypatch.setattr(
+        drawing, "rebuild_drawing", lambda _adapter, *, label: rebuilt.append(label)
+    )
+
+    class _FakeAnnotation:
+        def __init__(self, pos: tuple[float, float, float]) -> None:
+            self._pos = pos
+
+        def GetPosition(self) -> tuple[float, float, float]:
+            return self._pos
+
+    class _FakeCenterMark:
+        def __init__(
+            self, pos: tuple[float, float, float], nxt: _FakeCenterMark | None = None
+        ) -> None:
+            self._ann = _FakeAnnotation(pos)
+            self._next = nxt
+            self.UseDocDisplaySettings = True
+            self.ShowLines = False
+            self.extended: dict[int, float] = {}
+
+        def GetAnnotation(self) -> _FakeAnnotation:
+            return self._ann
+
+        def GetNext(self) -> _FakeCenterMark | None:
+            return self._next
+
+        def SetExtendedLength(self, group_id: int, handle: int, length: float) -> bool:
+            assert group_id == 0
+            self.extended[handle] = length
+            return True
+
+        def GetExtendedLength(self, group_id: int, handle: int) -> float:
+            assert group_id == 0
+            return self.extended.get(handle, 0.0)
+
+    class _FakeView:
+        def __init__(self, first: _FakeCenterMark | None) -> None:
+            self._first = first
+
+        def GetFirstCenterMark2(self) -> _FakeCenterMark | None:
+            return self._first
+
+    # Reverse order (right hole first, matching SolidWorks COM order in layout audit).
+    left_mark = _FakeCenterMark((drawing.HOLE_1_X_SHEET - 0.003, drawing.HOLE_Y_SHEET - 0.005, 0.0))
+    right_mark = _FakeCenterMark(
+        (drawing.HOLE_2_X_SHEET - 0.004, drawing.HOLE_Y_SHEET - 0.004, 0.0),
+        nxt=left_mark,
+    )
+    drawing._connect_hole_row_centerline(object(), _FakeView(right_mark))
+
+    expected_m = drawing.HOLE_ROW_INNER_EXT_MM / 1000.0
+    assert left_mark.UseDocDisplaySettings is False
+    assert left_mark.ShowLines is True
+    assert left_mark.extended == {drawing._CENTER_MARK_HANDLE_RIGHT: pytest.approx(expected_m)}
+    assert right_mark.UseDocDisplaySettings is False
+    assert right_mark.ShowLines is True
+    assert right_mark.extended == {drawing._CENTER_MARK_HANDLE_LEFT: pytest.approx(expected_m)}
+    assert rebuilt == ["guide-lock hole-row centreline"]
+
+    # Wrong center-mark count fails loud instead of silently leaving disconnected marks.
+    with pytest.raises(RuntimeError, match="expected 2 screw-hole centre marks"):
+        drawing._connect_hole_row_centerline(object(), _FakeView(left_mark))
+
+    # Mismatched hole position fails loud.
+    bad_left = _FakeCenterMark((0.050, drawing.HOLE_Y_SHEET, 0.0))
+    bad_right = _FakeCenterMark(
+        (drawing.HOLE_2_X_SHEET, drawing.HOLE_Y_SHEET, 0.0), nxt=bad_left
+    )
+    with pytest.raises(RuntimeError, match="does not match expected hole"):
+        drawing._connect_hole_row_centerline(object(), _FakeView(bad_right))
+
+    # Build guards auto_center_marks against template duplication and invokes row connector.
+    source = Path(drawing.__file__).read_text(encoding="utf-8")
+    assert "_center_mark_count(front) == 0" in source
+    assert "_connect_hole_row_centerline(adapter, front)" in source
