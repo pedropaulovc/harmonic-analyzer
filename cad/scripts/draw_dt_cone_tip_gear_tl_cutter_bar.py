@@ -30,6 +30,7 @@ import _telemetry
 import dt_cone_tip_gear_tl_cutter_bar_spec as part
 from _check import check
 from _com import _early_bound
+from _drawing_centerline import add_view_centerline
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -240,6 +241,11 @@ TOP_KEEP = {
         TOP_ORIGIN[1] + (_R + 6.0) * _S,
     ),
 }
+# Mid-body cylindrical face picks for the bar's longitudinal axis centerlines:
+# clear of the cross hole (.34 from the right end) and every placed annotation.
+_AXIS_FACE_DX = part.BAR_LENGTH * 0.5 * _S
+FRONT_AXIS_FACE_XY = (FRONT_ORIGIN[0] - _AXIS_FACE_DX, FRONT_ORIGIN[1])
+TOP_AXIS_FACE_XY = (TOP_ORIGIN[0] - _AXIS_FACE_DX, TOP_ORIGIN[1])
 _TAP_R = part.TAP_DRILL_DIA / 2.0 * _S
 TAP_EDGE_XY = (END_ORIGIN[0] + _TAP_R, END_ORIGIN[1])
 # Center the two-line callout ("Ø.089 DRILL INTO CROSS HOLE", ~70 mm wide)
@@ -452,6 +458,15 @@ def build(adapter: Any) -> dict[str, str]:
     ):
         raise RuntimeError(f"set-screw tap callout text did not resolve: {resolved!r}")
     set_hole_callout_precision(tap_callout, TAP_PRECISION, label="set-screw tap")
+    # Longitudinal cylinder-axis centerlines in both side views (rules 1, 10,
+    # 11, 26): the top-view axis passes through the cross-hole centermark to
+    # establish the on-axis cross hole, and the front-view axis marks the
+    # turned bar's centerline.
+    for view, face_xy, label in (
+        (front, FRONT_AXIS_FACE_XY, "fly-cutter bar front axis centerline"),
+        (top, TOP_AXIS_FACE_XY, "fly-cutter bar top axis centerline"),
+    ):
+        add_view_centerline(adapter, view, face_xy=face_xy, label=label)
     for view in (front, top, end):
         set_hidden_lines_removed(adapter, view)
 
