@@ -308,6 +308,11 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
         if setup["title"] in stop_stands:
             assert not stops, setup["title"]
             assert "work stop stand from Setup 2" in setup["datum"], setup["title"]
+            assert not [
+                operation
+                for operation in operations
+                if re.search(r"3D probe|Zero tab|Z zero|`G54` [XYZ]0|Repeat Setup \d's", operation["instruction"] + operation.get("instruction_detailed", ""))
+            ], setup["title"]
             continue
         (stop,) = stops
         # Every zero of the setup is taken before the stop goes in.
