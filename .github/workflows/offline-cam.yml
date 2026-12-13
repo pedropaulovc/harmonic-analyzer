@@ -1,6 +1,6 @@
 name: Offline CAM
 
-# CAM posted under FreeCAD on a Windows runner from feature bundles restored
+# CAM posted under FreeCAD on an Ubuntu runner from feature bundles restored
 # from the remote cache. Its own workflow, not a job of Offline gates: GitHub
 # re-runs only a completed workflow run, so a cam job that fails its cache
 # preflight in minutes can be re-run as soon as the farm has built the leaves,
@@ -25,15 +25,15 @@ jobs:
     # OIDC tokens exist only for this repository's own branches; a fork PR
     # cannot read the cache.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
       id-token: write
     env:
       FREECAD_VERSION: '26.3'
-      FREECAD_ASSET: 'FreeCAD_26.3-Windows-x86_64.7z'
-      FREECAD_SHA256: '097f7bb05e43770583599ed9f079ae3a70649be23a776fa7c426cb33c3413a5a'
+      FREECAD_ASSET: 'FreeCAD_26.3-Linux-x86_64.AppImage'
+      FREECAD_SHA256: 'e2028091b1e4168ce75f62f49e9a6694932f7865911a712efed1368ee96c39b2'
       PYTEST_ADDOPTS: '-rs'
     steps:
       # The PR head itself, not the merge with main: the cache holds the
@@ -66,8 +66,7 @@ jobs:
           persist-credentials: false
       - name: Move the PR base out of the workspace
         if: github.event_name == 'pull_request'
-        shell: pwsh
-        run: Move-Item _base "$env:RUNNER_TEMP/base"
+        run: mv _base "$RUNNER_TEMP/base"
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
@@ -93,51 +92,53 @@ jobs:
         env:
           HARMONIC_REMOTE_CACHE_MODE: ro
           HARMONIC_EXECUTOR: restore-only
-        shell: pwsh
         run: |
-          $base = if ($env:GITHUB_EVENT_NAME -eq 'pull_request') { @('--base', "$env:RUNNER_TEMP/base") } else { @() }
-          uv run --frozen python _workflow/.github/scripts/cam_ci.py --probe-only --stems-file "$env:RUNNER_TEMP/cam-stems.json" @base
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          base=()
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            base=(--base "$RUNNER_TEMP/base")
+          fi
+          uv run --frozen python _workflow/.github/scripts/cam_ci.py --probe-only --stems-file "$RUNNER_TEMP/cam-stems.json" "${base[@]}"
       # Nothing in scope: no FreeCAD, no post.
       - name: Cache FreeCAD
         if: steps.preflight.outputs.stems != '0'
         id: freecad-cache
         uses: actions/cache@v6
         with:
-          path: ${{ runner.temp }}/freecad.7z
+          path: ${{ runner.temp }}/freecad.AppImage
           key: freecad-${{ env.FREECAD_VERSION }}-${{ env.FREECAD_SHA256 }}
       - name: Download FreeCAD
         if: steps.freecad-cache.outputs.cache-hit != 'true' && steps.preflight.outputs.stems != '0'
-        shell: pwsh
         run: |
-          curl.exe -fsSL --retry 3 -o "$env:RUNNER_TEMP/freecad.7z" "https://github.com/FreeCAD/FreeCAD/releases/download/$env:FREECAD_VERSION/$env:FREECAD_ASSET"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/freecad.AppImage" \
+            "https://github.com/FreeCAD/FreeCAD/releases/download/$FREECAD_VERSION/$FREECAD_ASSET"
       - name: Install FreeCAD
         if: steps.preflight.outputs.stems != '0'
-        shell: pwsh
         run: |
-          $archive = "$env:RUNNER_TEMP/freecad.7z"
-          $actual = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLowerInvariant()
-          if ($actual -ne $env:FREECAD_SHA256) { throw "FreeCAD archive SHA-256 $actual, expected $env:FREECAD_SHA256" }
-          7z x -y -bso0 "-o$env:RUNNER_TEMP/freecad" $archive
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $exe = Get-ChildItem "$env:RUNNER_TEMP/freecad" -Recurse -Filter freecadcmd.exe | Select-Object -First 1
-          if (-not $exe) { throw 'no freecadcmd.exe in the FreeCAD archive' }
-          "HARMONIC_FREECAD=$($exe.FullName)" >> $env:GITHUB_ENV
-          & $exe.FullName --version
+          archive="$RUNNER_TEMP/freecad.AppImage"
+          echo "$FREECAD_SHA256  $archive" | sha256sum -c -
+          chmod +x "$archive"
+          rm -rf "$RUNNER_TEMP/freecad"
+          mkdir -p "$RUNNER_TEMP/freecad"
+          (cd "$RUNNER_TEMP/freecad" && "$archive" --appimage-extract >/dev/null)
+          exe=$(find "$RUNNER_TEMP/freecad/squashfs-root" -type f -name freecadcmd -print -quit)
+          if [ -z "$exe" ]; then
+            echo 'no freecadcmd in the FreeCAD AppImage' >&2
+            exit 1
+          fi
+          echo "HARMONIC_FREECAD=$exe" >> "$GITHUB_ENV"
+          "$exe" --version
       # Fails loud (no skip) when FreeCAD is unusable, so the control below runs.
       - name: FreeCAD positive control
         if: steps.preflight.outputs.stems != '0'
         run: |
           uv run --frozen python -c "import sys; sys.path.insert(0, 'cad/scripts'); import cam_nc; print(cam_nc.resolve_freecadcmd())"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           uv run --frozen python -m pytest -q -p no:cacheprovider cad/scripts/test_cam_nc_freecad.py
       - name: CAM
         if: steps.preflight.outputs.stems != '0'
         env:
           HARMONIC_REMOTE_CACHE_MODE: ro
           HARMONIC_EXECUTOR: restore-only
-        run: uv run --frozen python _workflow/.github/scripts/cam_ci.py --stems-file "$env:RUNNER_TEMP/cam-stems.json"
+        run: uv run --frozen python _workflow/.github/scripts/cam_ci.py --stems-file "$RUNNER_TEMP/cam-stems.json"
       - name: Upload NC programs
         if: always()
         uses: actions/upload-artifact@v7
