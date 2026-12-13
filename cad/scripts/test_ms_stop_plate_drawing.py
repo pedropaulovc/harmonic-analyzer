@@ -8,6 +8,7 @@ feature bundle.
 from __future__ import annotations
 
 import math
+from types import SimpleNamespace
 
 import pytest
 
@@ -132,3 +133,62 @@ def test_the_matched_pair_note_is_the_one_the_sheet_prints() -> None:
         "1. MATCHED PAIR WITH MHA-MS-02 STOP BLOCK: LOCATING ENDS AND EDGES FLUSH.",
         "    2X MHA-MS-VN-51 SCREWS ENTER FREELY INTO MHA-MS-02 TAPS.",
     ]
+
+
+def test_plate_chamfer_prefixes_both_size_and_angle(monkeypatch) -> None:
+    """ASME Y14.5-2018: '2X' applies only to the dimension it precedes, so both
+    native chamfer dimensions carry '2X ' without suppressing model-owned values."""
+
+    class _Display:
+        def __init__(self, initial: str = "", *, persist: bool = True) -> None:
+            self.prefix = initial
+            self.persist = persist
+            self.calls: list[tuple[int, str]] = []
+
+        def GetText(self, which: int) -> str:  # noqa: N802 - COM method name
+            assert which == 5
+            return self.prefix
+
+        def SetText(self, which: int, text: str) -> None:  # noqa: N802 - COM method name
+            self.calls.append((which, text))
+            if self.persist:
+                self.prefix = text
+
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+    monkeypatch.setattr(drawing, "dimension_name", lambda _a, ann: ann.name)
+
+    size_disp = _Display()
+    angle_disp = _Display()
+    annotations = [
+        SimpleNamespace(name="RoofChamferSize", GetSpecificAnnotation=lambda: size_disp),
+        SimpleNamespace(name="RoofChamferAngle", GetSpecificAnnotation=lambda: angle_disp),
+    ]
+    drawing._style_plate_chamfer(object(), annotations)
+    assert size_disp.calls == [(1, "2X ")]
+    assert angle_disp.calls == [(1, "2X ")]
+    assert size_disp.prefix == "2X "
+    assert angle_disp.prefix == "2X "
+
+    # Idempotent when rerun against already-prefixed definitions (never "2X 2X ").
+    pre_size = _Display(initial="2X ")
+    pre_angle = _Display(initial="2X ")
+    pre_styled = [
+        SimpleNamespace(name="RoofChamferSize", GetSpecificAnnotation=lambda: pre_size),
+        SimpleNamespace(name="RoofChamferAngle", GetSpecificAnnotation=lambda: pre_angle),
+    ]
+    drawing._style_plate_chamfer(object(), pre_styled)
+    assert pre_size.calls == [(1, "2X ")]
+    assert pre_angle.calls == [(1, "2X ")]
+    assert pre_size.prefix == "2X "
+    assert pre_angle.prefix == "2X "
+
+    with pytest.raises(RuntimeError, match="missing native plate chamfer dimensions"):
+        drawing._style_plate_chamfer(object(), annotations[:1])
+
+    stubborn = _Display(persist=False)
+    bad = [
+        SimpleNamespace(name="RoofChamferSize", GetSpecificAnnotation=lambda: _Display()),
+        SimpleNamespace(name="RoofChamferAngle", GetSpecificAnnotation=lambda: stubborn),
+    ]
+    with pytest.raises(RuntimeError, match="native plate chamfer prefix did not persist"):
+        drawing._style_plate_chamfer(object(), bad)

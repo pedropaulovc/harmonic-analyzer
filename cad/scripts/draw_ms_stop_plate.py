@@ -68,7 +68,7 @@ RIGHT_CENTER = (0.360, FRONT_CENTER[1])
 ISO_CENTER = (0.345, 0.090)
 FRONT_KEEP = {
     "PlateLength": (0.175, 0.235), "PlateHeight": (0.030, 0.170),
-    "RoofChamferSize": (0.247, 0.225), "RoofChamferAngle": (0.227, 0.205),
+    "RoofChamferSize": (0.247, 0.225), "RoofChamferAngle": (0.231, 0.207),
     # Hole-location texts sit where no other witness line crosses their
     # mate callouts: .150 outboard right, .160 below its own witness span and
     # the .56 arrow, .690 centred between its witness lines.
@@ -401,9 +401,12 @@ def _outside_arrow(display: Any) -> None:
         raise RuntimeError("stop plate drill arrow styling did not persist")
 
 
+PLATE_CHAMFER_PREFIXES = {"RoofChamferSize": "2X ", "RoofChamferAngle": "2X "}
+
+
 def _style_plate_chamfer(adapter: Any, annotations: list[Any]) -> None:
     """Keep two separate native dimensions, never a pseudo combined callout."""
-    remaining = {"RoofChamferSize": "2X ", "RoofChamferAngle": ""}
+    remaining = dict(PLATE_CHAMFER_PREFIXES)
     for annotation in annotations:
         prefix = remaining.pop(dimension_name(adapter, annotation), None)
         if prefix is None:
@@ -414,7 +417,7 @@ def _style_plate_chamfer(adapter: Any, annotations: list[Any]) -> None:
         )
         # Prefix only: SetText(All) would suppress the model-owned value.
         definition = str(native.GetText(5) or "")
-        revised = prefix + definition
+        revised = definition if definition.startswith(prefix) else prefix + definition
         native.SetText(1, revised)
         if str(native.GetText(5) or "") != revised:
             raise RuntimeError("native plate chamfer prefix did not persist")
