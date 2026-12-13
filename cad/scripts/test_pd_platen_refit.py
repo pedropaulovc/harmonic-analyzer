@@ -156,7 +156,7 @@ def test_platen_clip_spring_rail_follows_its_knobs() -> None:
         assert abs(flexed_volume - clip.V_FINAL) > 0.02 * clip.V_FINAL, knob
         # The end round stays wholly on the flat tip at the flexed slit width.
         spring_w = clip.CLIP_WIDTH - clip.SCREW_RAIL_WIDTH - knobs["notch_w"]
-        assert spring_w <= clip.HOLE_INSET
+        assert spring_w <= clip.BOW_INSET
 
 
 def test_platen_clip_free_halves_bow_smoothly_and_return_to_sheet_plane() -> None:
@@ -167,17 +167,17 @@ def test_platen_clip_free_halves_bow_smoothly_and_return_to_sheet_plane() -> Non
     assert math.isclose(4.0 * r * math.sin(a), clip.BOW_RUN)
     assert math.isclose(2.0 * r * (1.0 - math.cos(a)), clip.ARCH_RISE)
     assert clip.ARCH_RISE == pytest.approx(0.06 * 25.4)
-    assert clip.BOW_RUN == pytest.approx(clip.BRIDGE_X0 - clip.HOLE_INSET)
+    assert clip.BOW_RUN == pytest.approx(clip.BRIDGE_X0 - clip.BOW_INSET)
     # Gentle brass bend, far above the sheet thickness.
     assert r > 20.0 * clip.SHEET_T
-    near = clip._bow_points(clip.HOLE_INSET, 0.0)
+    near = clip._bow_points(clip.BOW_INSET, 0.0)
     for key in ("p1", "p2"):
         assert math.dist(near[key], near["c2"]) == pytest.approx(r)
     assert math.dist(near["p1"], near["c1"]) == pytest.approx(r)
     assert math.dist(near["p2"], near["c3"]) == pytest.approx(r)
     assert near["c2"][1] + r == pytest.approx(clip.ARCH_RISE)
     # The end round lies wholly on the flat tip, before the bow lifts.
-    assert 2.0 * clip.SPRING_END_RADIUS <= clip.HOLE_INSET
+    assert 2.0 * clip.SPRING_END_RADIUS <= clip.BOW_INSET
     assert math.isclose(clip.SPRING_END_RADIUS * 2.0, clip.SPRING_RAIL_WIDTH)
 
 

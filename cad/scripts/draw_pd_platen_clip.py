@@ -8,10 +8,10 @@ square to its screw rail (the length, called FORMED since forming draws the
 spring tips back flush with the rail ends, the bridge's two ends
 from the near end, the hole row, the screw rail's and the overall width
 from the outer edge, the slit, the corner radii,
-the hole stations), the profile (top view) above it the bows' rise and, as
-references, the four stations where the bows leave and rejoin the flat, their
-radius, the developed finger and the sheet stock; a 2:1 isometric shows the
-form.
+the hole stations), the profile (top view) above it the bows' rise and the four
+controlling stations where the bows leave and rejoin the flat plus, as
+references, their radius, the developed finger and the sheet stock; a 2:1
+isometric shows the form.
 
 The sheet prints decimal inch (the part's ``drawing_unit: in``).  Every
 printed dimension is an associative model dimension whose places the
@@ -70,6 +70,8 @@ from build_pd_platen_clip import (
     ARCH_RISE,
     BEND_ANGLE,
     BEND_RADIUS,
+    BOW_FAR_X,
+    BOW_INSET,
     BRIDGE_X0,
     BRIDGE_X1,
     CENTER_BRIDGE_LENGTH,
@@ -182,10 +184,11 @@ FRONT_KEEP = {
     "RailWidth": (_RAIL_COLUMN, 0.1025),
     "SpringRailWidth": (_SPRING_RAIL_COLUMN, 0.1652),
     "OverallWidth": (_OVERALL_COLUMN, 0.1625),
-    # The slit's dimension line sits inside the slit just short of its
-    # rounded end at the bridge; its text is offset above the plan.
+    # The slit's dimension line sits inside the far (right) slit just short of
+    # its rounded end at the bridge; its text is offset into the open field
+    # above the right spring finger, clear of the bridge baseline stack.
     "SlitWidth": (
-        _plan_x(BRIDGE_X0) - 0.003,
+        _plan_x(BRIDGE_X1) + 0.003,
         _plan_y(SCREW_RAIL_WIDTH + (SPRING_RAIL_Y0 - SCREW_RAIL_WIDTH) / 2.0),
     ),
     "EndR1": (0.345, 0.112),
@@ -205,13 +208,16 @@ _STATION_ROWS = tuple(
     PROFILE_BOTTOM_Y - 0.0075 - _STATION_ROW_PITCH * index
     for index in range(len(DRAWN_TANGENT_STATIONS))
 )
-# Estimated character width for station text (e.g. "(3.007)") and right gap.
+# Estimated character width for station text (e.g. "3.01") and right gap.
 _STATION_CHAR_WIDTH = 0.00205
 _STATION_TEXT_GAP = 0.001
 
 
 def _station_text_x(name: str, x: float) -> float:
-    text = f"({x / 25.4:.{DRAWING_PRECISION_BY_NAME[name]}f})".replace("(0.", "(.")
+    value = f"{x / 25.4:.{DRAWING_PRECISION_BY_NAME[name]}f}"
+    if value.startswith("0."):
+        value = value[1:]
+    text = f"({value})" if name in REFERENCE_DIMENSIONS else value
     return _plan_x(x) - _STATION_TEXT_GAP - len(text) * _STATION_CHAR_WIDTH / 2.0
 
 
@@ -228,7 +234,7 @@ TOP_KEEP = {
 # Narrow linear dimensions whose text would sit between their own arrows:
 # each moves off its line on a leader to clear field.
 OFFSET_TEXT = {
-    "SlitWidth": (0.150, 0.1645),
+    "SlitWidth": (0.268, 0.173),
     "CrestRise": (RIGHT_EDGE_X + 0.024, 0.2515),
     "SheetDepth": (0.040, 0.2515),
 }
@@ -509,7 +515,7 @@ requirement(
         CylinderFace(2.0 * (BEND_RADIUS - SHEET_T / 2.0)),
         CylinderFace(2.0 * (BEND_RADIUS + SHEET_T / 2.0)),
     ),
-    requirements=("centreline_radius", "rise", "developed_finger"),
+    requirements=("centreline_radius", "rise", "developed_finger", "leave_near", "rejoin_near"),
     fields={
         "centreline_radius": (BEND_RADIUS, (*_b("BEND_RADIUS"), (_SELF, "TOP_KEEP"))),
         "angle": (math.degrees(BEND_ANGLE), _b("BEND_ANGLE")),
@@ -520,11 +526,21 @@ requirement(
         "developed_finger": (FLAT_FINGER_LENGTH, (*_b("FLAT_FINGER_LENGTH"), (_SELF, "TOP_KEEP"))),
         "dimension_type": ("reference", _b("REFERENCE_DIMENSIONS")),
         "callout": (DIMENSION_CALLOUTS["FlatFinger"], ((_SELF, "DIMENSION_CALLOUTS"),)),
-        "leave_near": (HOLE_INSET, _b("TANGENT_STATIONS")),
-        "rejoin_near": (BRIDGE_X0, _b("TANGENT_STATIONS")),
+        "leave_near": (BOW_INSET, (*_b("BOW_INSET", "TANGENT_STATIONS"), (_SELF, "TOP_KEEP"))),
+        "leave_near_band": _band(BOW_INSET, "TangentX1", "BOW_INSET"),
+        "rejoin_near": (BRIDGE_X0, (*_b("BRIDGE_X0", "TANGENT_STATIONS"), (_SELF, "TOP_KEEP"))),
+        "rejoin_near_band": _band(BRIDGE_X0, "TangentX4", "BRIDGE_X0"),
+        "rejoin_far": (BRIDGE_X1, (*_b("BRIDGE_X1", "TANGENT_STATIONS"), (_SELF, "TOP_KEEP"))),
+        "rejoin_far_band": _band(BRIDGE_X1, "TangentX5", "BRIDGE_X1"),
+        "leave_far": (BOW_FAR_X, (*_b("BOW_FAR_X", "TANGENT_STATIONS"), (_SELF, "TOP_KEEP"))),
+        "leave_far_band": _band(BOW_FAR_X, "TangentX8", "BOW_FAR_X"),
         "count": (6, ((_SELF, "_COUNTS"),)),
     },
-    precision={"rise": _P["CrestRise"]},
+    precision={
+        "rise": _P["CrestRise"],
+        "leave_near": _P["TangentX1"],
+        "rejoin_near": _P["TangentX4"],
+    },
 )
 
 

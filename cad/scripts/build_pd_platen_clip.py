@@ -225,15 +225,17 @@ TIP_INCOMPLETE_THREAD_MAX = 1.5 * PITCH
 HEAD_INCOMPLETE_THREAD_MAX = PITCH
 # Overall width prints .XX from the outer edge; spring rail width is a reference.
 WIDTH_PLACES = 2
-# Spring rail mid-surface section in local (X, Z): flat tips out to the screw
-# stations, then three equal-radius tangent arcs per bow (concave, convex crown,
-# concave) meeting the flat middle bridge. For run L and rise h,
+# Spring rail mid-surface section in local (X, Z): flat tips out to BOW_INSET
+# (.28 on the .XX grid), then three equal-radius tangent arcs per bow (concave,
+# convex crown, concave) meeting the flat middle bridge. For run L and rise h,
 # R = L^2 / (16 h) + h / 4, concave angle = asin(L / 4R), crown = 2 * angle.
 # Offsetting by SHEET_T / 2 preserves run and rise on both faces.
-BOW_RUN = BRIDGE_X0 - HOLE_INSET
+BOW_INSET = 7.112  # .28
+BOW_FAR_X = CLIP_LENGTH - BOW_INSET  # 3.01
+BOW_RUN = BRIDGE_X0 - BOW_INSET
 BEND_RADIUS = BOW_RUN**2 / (16.0 * ARCH_RISE) + ARCH_RISE / 4.0
 BEND_ANGLE = math.asin(BOW_RUN / (4.0 * BEND_RADIUS))
-TIP_FLAT_LENGTH = HOLE_INSET - SPRING_END_RADIUS
+TIP_FLAT_LENGTH = BOW_INSET - SPRING_END_RADIUS
 MID_SURFACE_LENGTH = (
     2.0 * TIP_FLAT_LENGTH + CENTER_BRIDGE_LENGTH + 2.0 * 4.0 * BEND_RADIUS * BEND_ANGLE
 )
@@ -241,24 +243,24 @@ MID_SURFACE_LENGTH = (
 # (the mid-surface's developed bow and tip flat, and the end round): the
 # blank's fingers stand this far past the bridge, longer than the formed
 # ones, so forming draws each tip back flush with its rail end.
-FLAT_FINGER_LENGTH = HOLE_INSET + 4.0 * BEND_RADIUS * BEND_ANGLE
+FLAT_FINGER_LENGTH = BOW_INSET + 4.0 * BEND_RADIUS * BEND_ANGLE
 # The tangent stations of the two bows' four arcs each, from the near end
 # (the mid-surface's joins): each bow starts and ends flat, and its lift and
 # return arcs meet the crown a quarter of the run in (R sin(a) = run / 4).
 TANGENT_STATIONS = (
-    ("TangentX1", HOLE_INSET, '"HoleInset"'),
-    ("TangentX2", HOLE_INSET + BOW_RUN / 4.0, '"HoleInset" + "BowRun" / 4'),
-    ("TangentX3", HOLE_INSET + 3.0 * BOW_RUN / 4.0, '"HoleInset" + 3 * "BowRun" / 4'),
+    ("TangentX1", BOW_INSET, '"BowInset"'),
+    ("TangentX2", BOW_INSET + BOW_RUN / 4.0, '"BowInset" + "BowRun" / 4'),
+    ("TangentX3", BOW_INSET + 3.0 * BOW_RUN / 4.0, '"BowInset" + 3 * "BowRun" / 4'),
     ("TangentX4", BRIDGE_X0, '"BridgeX0"'),
     ("TangentX5", BRIDGE_X1, '"BridgeX0" + "CenterBridgeL"'),
-    ("TangentX6", BRIDGE_X1 + BOW_RUN / 4.0, '"HoleFarX" - 3 * "BowRun" / 4'),
-    ("TangentX7", BRIDGE_X1 + 3.0 * BOW_RUN / 4.0, '"HoleFarX" - "BowRun" / 4'),
-    ("TangentX8", CLIP_LENGTH - HOLE_INSET, '"HoleFarX"'),
+    ("TangentX6", BRIDGE_X1 + BOW_RUN / 4.0, '"BowFarX" - 3 * "BowRun" / 4'),
+    ("TangentX7", BRIDGE_X1 + 3.0 * BOW_RUN / 4.0, '"BowFarX" - "BowRun" / 4'),
+    ("TangentX8", BOW_FAR_X, '"BowFarX"'),
 )
-# The stations the profile prints, as references: where each bow leaves and
-# rejoins the flat (the hole and bridge stations).  The quarter-run joins
-# between the lift and crown arcs follow from the rise and the radius, and
-# printed they read as the finger crossing the body line (r4 rule 10).
+# The controlling stations the profile prints: where each bow leaves and
+# rejoins the flat (.28, 1.42, 1.87, 3.01 on the .XX grid). The quarter-run
+# joins between the lift and crown arcs follow from the rise and the radius,
+# and printed they read as the finger crossing the body line (r4 rule 10).
 DRAWN_TANGENT_STATIONS = tuple(
     station
     for station in TANGENT_STATIONS
@@ -300,9 +302,10 @@ _CORNER_LOSS = (
 # (marked and precision-authored here; draw_pd_platen_clip keeps their union).
 # Plan shows formed length, bridge ends, hole row/stations, screw-rail and
 # overall widths, slit, and corner radii (spring rail width is reference).
-# Profile shows bow rise plus reference stations, bend radius, developed finger,
-# and sheet stock; hidden reference sketches own overall width, rise, stations,
-# and developed finger. Hole size comes from the Hole Wizard callout.
+# Profile shows bow rise and controlling bow tangent stations plus reference
+# bend radius, developed finger, and sheet stock; hidden reference sketches own
+# overall width, rise, stations, and developed finger. Hole size comes from the
+# Hole Wizard callout.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "FlatSheetProfile": {
         "Length",
@@ -324,11 +327,11 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "FlatFinger",
     },
 }
-# Decimal places: hole stations, hole row, and matching bow tangent stations
-# print .XXX (POSITION_PLACES) to hold pattern float against platen taps.
-# Sheet stock and spring rail are 3-place references; remaining dimensions
-# print .XX (.X's +/-.1 band exceeds rail, slit, and bow sizes).
-_TANGENT_PLACES = {"TangentX1": POSITION_PLACES, "TangentX8": POSITION_PLACES}
+# Decimal places: hole stations and hole row print .XXX (POSITION_PLACES) to
+# hold pattern float against platen taps. Sheet stock and spring rail are
+# 3-place references; remaining dimensions (including the four controlling bow
+# tangent stations) print .XX (.X's +/-.1 band exceeds rail, slit, and bow
+# sizes).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "FlatSheetProfile": {
         "Length": LENGTH_PLACES,
@@ -345,10 +348,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "ScrewHoles": {name: POSITION_PLACES for name in ("LeftX", "RightX", "LeftZ")},
     "PlanReference": {"OverallWidth": WIDTH_PLACES},
     "ProfileReference": {
-        **{
-            name: _TANGENT_PLACES.get(name, 2)
-            for name, _x, _d in DRAWN_TANGENT_STATIONS
-        },
+        **{name: 2 for name, _x, _d in DRAWN_TANGENT_STATIONS},
         "CrestRise": 2,
         "FlatFinger": 2,
     },
@@ -365,15 +365,14 @@ if DRAWING_PRECISION.keys() != DRAWING_DIMENSIONS.keys() or any(
     raise AssertionError("every marked platen-clip dimension needs authored places")
 # Printed as references (parenthesised): the sheet stock, the spring rail's
 # width (what the overall width, the screw rail and the slit leave), the bows'
-# drawn stations and radius (the rise and the plan's hole and bridge stations
-# fix them), and the developed finger.
+# dependent bend radius, and the developed finger. The four bow tangent
+# stations and the bow rise govern the bows.
 REFERENCE_DIMENSIONS = frozenset(
     {
         "SheetDepth",
         "SpringRailWidth",
         "BendR5",
         "FlatFinger",
-        *(name for name, _x, _drive in DRAWN_TANGENT_STATIONS),
     }
 )
 # Construction-only reference sketches the part saves hidden; the drawing
@@ -402,7 +401,7 @@ def clip_volumes(
     ) * sheet_t
     # A mid-plane thin wall's section area is exactly sheet_t x path length.
     path = (
-        2.0 * (HOLE_INSET - end_r)
+        2.0 * (BOW_INSET - end_r)
         + CENTER_BRIDGE_LENGTH
         + 2.0 * 4.0 * BEND_RADIUS * BEND_ANGLE
     )
@@ -517,7 +516,7 @@ def _bow_points(x0: float, s0: float) -> dict[str, tuple[float, float]]:
 
 _BOW_JOINS = [
     x
-    for x0 in (HOLE_INSET, BRIDGE_X1)
+    for x0 in (BOW_INSET, BRIDGE_X1)
     for x in (
         x0,
         _bow_points(x0, 0.0)["p1"][0],
@@ -635,11 +634,12 @@ def _flat_sheet_outline(adapter) -> SketchDims:
         "screw rail width",
     )
     dims.record("RailWidth", '"ScrewRailW"')
-    # The slit's own width, across its rounded end at the near bridge end.
+    # The slit's own width, across its rounded end at the far bridge end (where
+    # the space above the right spring finger is clear of the bridge stack).
     dimension_between(
         adapter,
-        f"{top_l}.start",
-        f"{bridge}.end",
+        f"{top_r}.end",
+        f"{bridge}.start",
         "vertical_distance",
         NOTCH_WIDTH,
         "slit width",
@@ -678,14 +678,14 @@ def _spring_mid_surface(adapter) -> SketchDims:
     s0 = -SHEET_T / 2.0
     tip_x0 = SPRING_END_RADIUS
     tip_x1 = CLIP_LENGTH - SPRING_END_RADIUS
-    near = _bow_points(HOLE_INSET, s0)
+    near = _bow_points(BOW_INSET, s0)
     far = _bow_points(BRIDGE_X1, s0)
-    far_end = CLIP_LENGTH - HOLE_INSET
+    far_end = BOW_FAR_X
     set_sketch_direct_db(adapter, True)
-    tip_l = check("near tip flat", adapter.add_line(tip_x0, s0, HOLE_INSET, s0))
+    tip_l = check("near tip flat", adapter.add_line(tip_x0, s0, BOW_INSET, s0))
     a1 = check(
         "near lift",
-        adapter.add_arc(*near["c1"], HOLE_INSET, s0, *near["p1"]),
+        adapter.add_arc(*near["c1"], BOW_INSET, s0, *near["p1"]),
     )
     a2 = check(
         "near crown", adapter.add_arc(*near["c2"], *near["p2"], *near["p1"])
@@ -727,10 +727,10 @@ def _spring_mid_surface(adapter) -> SketchDims:
         "origin",
         f"{tip_l}.end",
         "horizontal_distance",
-        HOLE_INSET,
+        BOW_INSET,
         "near bow start",
     )
-    dims.record("BowStartX", '"HoleInset"')
+    dims.record("BowStartX", '"BowInset"')
     for index, arc in enumerate((a1, a2, a3, a4, a5, a6), start=1):
         check(
             f"bend {index} radius",
@@ -759,12 +759,12 @@ def _spring_mid_surface(adapter) -> SketchDims:
         far_end,
         "far bow end",
     )
-    dims.record("FarBowEndX", '"HoleFarX"')
+    dims.record("FarBowEndX", '"BowFarX"')
     check(
         "far tip flat length",
         adapter.add_sketch_dimension(tip_r, None, "linear", TIP_FLAT_LENGTH),
     )
-    dims.record("TipFlatL2", '"HoleInset" - "SpringEndR"')
+    dims.record("TipFlatL2", '"BowInset" - "SpringEndR"')
     return dims
 
 
@@ -876,7 +876,7 @@ def _profile_reference(adapter) -> SketchDims:
     dimension_between(
         adapter, "origin", f"{level}.end", "horizontal_distance", FAR_CREST_X, "crest"
     )
-    dims.record(None, '"HoleFarX" - "BowRun" / 2')
+    dims.record(None, '"BowFarX" - "BowRun" / 2')
     dimension_between(
         adapter,
         f"{riser}.start",
@@ -1047,8 +1047,10 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "HoleInset", f"{HOLE_INSET}mm")
     set_global(adapter, "HoleY", f"{HOLE_Y}mm")
     set_global(adapter, "HoleFarX", '"ClipLength" - "HoleInset"')
+    set_global(adapter, "BowInset", f"{BOW_INSET}mm")
+    set_global(adapter, "BowFarX", '"ClipLength" - "BowInset"')
     set_global(adapter, "ArchRise", f"{ARCH_RISE}mm")
-    set_global(adapter, "BowRun", '"BridgeX0" - "HoleInset"')
+    set_global(adapter, "BowRun", '"BridgeX0" - "BowInset"')
     set_global(
         adapter, "BendR", '"BowRun" * "BowRun" / (16 * "ArchRise") + "ArchRise" / 4'
     )
