@@ -211,7 +211,10 @@ def test_setting_table_and_view_annotations_cover_all_measurable_settings() -> N
     # Cleanup steps exist between taking hub hardware out and reinstalling clamps.
     assert "PEEL THE PLATE'S TAPE" in all_steps
     # Sheet 1 feature leaders cover X0, Y0, Z0, fence notches, hub counterbore, S1-S3.
-    callout_text = "\n".join(text for _k, text, _p, _xy in drawing.PLAN_FEATURE_NOTES)
+    assert {key for key, _tip, _xy in drawing.PLAN_FEATURE_NOTES} == set(
+        spec.PLAN_FEATURE_CALLOUTS
+    )
+    callout_text = "\n".join(spec.PLAN_FEATURE_CALLOUTS.values())
     for token in (
         "X0:",
         "Y0:",
@@ -221,11 +224,15 @@ def test_setting_table_and_view_annotations_cover_all_measurable_settings() -> N
         "S3:",
         "FENCE NOTCH",
         "HUB COUNTERBORE",
+        spec.plate.HUB_TAP_THREAD,
     ):
         assert token in callout_text, token
-    # Sheet 1 separates Setup 2 and Setup 3; Sheet 2 balloons all 4 items on iso.
+    # Sheet 1 separates Setup 2 and Setup 3 with BOM-derived captions; Sheet 2
+    # balloons all 4 items on iso.
     assert drawing.SETUP2_VISIBLE == frozenset({spec.PLATE, spec.CLAMP})
     assert drawing.SETUP3_VISIBLE == frozenset({spec.PLATE, spec.WASHER, spec.SCREW})
+    assert drawing.PLAN_CAPTION == "TOP VIEW - SETUP 2 (ITEMS 2, 4 OFF)"
+    assert drawing.ISO_CAPTION == "ISOMETRIC VIEW - SETUP 3 (ITEM 3 OFF)"
     assert set(drawing.EXPLODED_BALLOONED) == set(spec.BOM_ORDER)
     assert "EXPLODED ISOMETRIC VIEW" in drawing.EXPLODED_CAPTION
     assert len(drawing.triad_segments()) >= 14

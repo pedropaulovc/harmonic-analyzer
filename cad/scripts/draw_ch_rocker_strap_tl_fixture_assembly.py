@@ -26,13 +26,13 @@ import _telemetry
 import ch_rocker_strap_tl_fixture_spec as spec
 from _check import check
 from _com import _early_bound
-from _drawing_balloon_display import rendered_balloon_circle
 from _drawing_balloons import (
     BalloonAnchor,
     BalloonLanding,
     add_component_bom_balloons,
     assert_balloon_landings,
     isolate_drawing_view_components,
+    position_bom_balloon,
 )
 from _drawing_common import (
     DrawingOutputs,
@@ -103,16 +103,23 @@ PLATE, WASHER, CLAMP, SCREW = BOM_COMPONENTS
 SETUP2_VISIBLE = frozenset({PLATE, CLAMP})
 SETUP3_VISIBLE = frozenset({PLATE, WASHER, SCREW})
 
+def _omitted_items_caption(visible: frozenset[str]) -> str:
+    """Format omitted BOM item numbers for a setup view caption."""
+    omitted = [BOM_ITEMS[stem] for stem in BOM_COMPONENTS if stem not in visible]
+    noun = "ITEM" if len(omitted) == 1 else "ITEMS"
+    return f"{noun} {', '.join(omitted)} OFF"
+
+
 # --- Sheet 1 (sheet metres) -----------------------------------------------------
 # Top view (Setup 2: items 2 & 4 off) top-left at X0 end-stop, Y0 fence; shaded
 # isometric (Setup 3: item 3 off) below it; setting table bottom-left. Fitting
 # steps sit top-right; parts list sits below them above the title block.
 PLAN_ORIGIN = (0.056, 0.228)
-PLAN_CAPTION = "TOP VIEW - SETUP 2 (ITEMS 2, 4 OFF)"
+PLAN_CAPTION = f"TOP VIEW - SETUP 2 ({_omitted_items_caption(SETUP2_VISIBLE)})"
 PLAN_CAPTION_XY = (0.017, 0.264)
 ISO_CENTER = (0.095, 0.116)
 ISO_POINT_MM = (spec.plate.HUB_X, spec.plate.HUB_Y, 0.0)
-ISO_CAPTION = "ISOMETRIC VIEW - SETUP 3 (ITEM 3 OFF)"
+ISO_CAPTION = f"ISOMETRIC VIEW - SETUP 3 ({_omitted_items_caption(SETUP3_VISIBLE)})"
 ISO_CAPTION_XY = (0.017, 0.078)
 STEPS_XY = (0.238, 0.264)
 BOM_ANCHOR = (0.198, 0.144)
@@ -253,53 +260,28 @@ BLANK_TIP_MM: Point3 = (132.0, -spec.BLANK_WIDTH, _BZ)
 BLANK_LABEL_XY = (0.068, 0.184)
 
 # --- Sheet 1 top-view datum, feature and setting callouts -----------------------
-# Each entry is (key, printed text, model tip mm, text top-left sheet m).
-# Each text box sits strictly to one side of its tip's X so its leader leaves
-# the near edge cleanly without clipping any line of text.
-# Above the plate: Z0/S1, Y0/S2 (opposite the hub), and the fence notches.
-# Below the plate: X0 end-stop face, phantom blank, uncovered hub counterbore
-# & tap, and S3 clamping-edge feeler no-go gap at clamp 4.
-_TOP_READ = f"{spec.PLATE_TOP_READING_IN:.3f}".removeprefix("0")
-_FENCE_READ = f"{spec.FENCE_READING_IN:.3f}".removeprefix("0")
-_KNIFE_LEAF = f"{spec.KNIFE_GAP_MAX_IN:.3f}".removeprefix("0")
-PLAN_FEATURE_NOTES: tuple[tuple[str, str, Point3, tuple[float, float]], ...] = (
-    (
-        "plate_top_s1",
-        f"Z0: PLATE TOP\nS1: {_TOP_READ} MAX (12 IN X)",
-        (80.0, -8.0, 0.0),
-        (0.044, 0.253),
-    ),
-    (
-        "fence_face_s2",
-        f"Y0: FENCE FACE\nS2: {_FENCE_READ} MAX (NOTCH-NOTCH)",
-        (spec.plate.HUB_X, 0.0, 0.0),
-        (0.136, 0.253),
-    ),
-    (
-        "fence_notch",
-        "FENCE NOTCH (2X)",
-        (310.0, 2.0, 0.0),
-        (0.167, 0.264),
-    ),
-    (
-        "end_stop_x0",
-        "X0: END-STOP\nFACE",
-        (0.0, -56.0, 0.0),
-        (0.017, 0.184),
-    ),
+# Each entry is (key, model tip mm, text top-left sheet m); printed texts live
+# in ``spec.PLAN_FEATURE_CALLOUTS``. Each text box sits strictly to one side of
+# its tip's X so its leader leaves the near edge cleanly without clipping any
+# line of text.
+PLAN_FEATURE_NOTES: tuple[tuple[str, Point3, tuple[float, float]], ...] = (
+    ("plate_top_s1", (80.0, -8.0, 0.0), (0.044, 0.253)),
+    ("fence_face_s2", (spec.plate.HUB_X, 0.0, 0.0), (0.136, 0.253)),
+    ("fence_notch", (310.0, 2.0, 0.0), (0.167, 0.264)),
+    ("end_stop_x0", (0.0, -56.0, 0.0), (0.017, 0.184)),
     (
         "hub_cbore",
-        "HUB COUNTERBORE\n& #10-32 TAP",
         (spec.plate.HUB_X, spec.plate.HUB_Y - spec.plate.HUB_CBORE_DIA / 2.0, 0.0),
         (0.135, 0.184),
     ),
     (
         "clamp_gap_s3",
-        f"S3: {_KNIFE_LEAF} FEELER NO-GO\nCLAMPING EDGE (4X)",
         (spec.CLAMP_POSITIONS[3][0], -spec.BLANK_WIDTH, 0.0),
         (0.1975, 0.172),
     ),
 )
+if {key for key, _tip, _xy in PLAN_FEATURE_NOTES} != set(spec.PLAN_FEATURE_CALLOUTS):
+    raise AssertionError("plan feature placements must match spec.PLAN_FEATURE_CALLOUTS")
 
 # --- Balloon anchors and circle placements --------------------------------------
 # Sheet 1 top view (Setup 2) balloons items 1 and 3; Sheet 1 shaded isometric
@@ -568,29 +550,6 @@ def _link_view_to_bom(view: Any, bom_name: str, *, label: str) -> None:
         raise RuntimeError(f"{label}: view is not linked to BOM {bom_name!r}")
 
 
-def _move_balloon(
-    adapter: Any, landing: BalloonLanding, target: tuple[float, float], *, label: str
-) -> None:
-    """Park a balloon's circle at ``target`` (sheet m) while keeping its
-    ray-proven native attachment."""
-    note = _early_bound(landing.note, "INote")
-    annotation = _early_bound(note.GetAnnotation(), "IAnnotation")
-    circle_x, circle_y, _radius = rendered_balloon_circle(note, label=label)
-    anchor = annotation.GetPosition()
-    if anchor is None or len(anchor) < 2:
-        raise RuntimeError(f"{label} has no position")
-    offset = (float(anchor[0]) - circle_x, float(anchor[1]) - circle_y)
-    if not annotation.SetPosition(target[0] + offset[0], target[1] + offset[1], 0.0):
-        raise RuntimeError(f"failed to move the {label}")
-    rebuild_drawing(adapter, label=f"move {label}")
-    moved_x, moved_y, _radius = rendered_balloon_circle(note, label=label)
-    if math.dist((moved_x, moved_y), target) > 0.0005:
-        raise RuntimeError(
-            f"{label} centred at ({moved_x * 1000.0:.1f}, {moved_y * 1000.0:.1f}) "
-            f"mm, not {tuple(value * 1000.0 for value in target)}"
-        )
-
-
 def _move_model_point(
     adapter: Any,
     view: Any,
@@ -746,13 +705,13 @@ def _place_plan_feature_notes(adapter: Any, view: Any) -> None:
     tips = model_points_in_view(
         adapter,
         view,
-        [tuple(v / 1000.0 for v in tip_mm) for _k, _t, tip_mm, _xy in PLAN_FEATURE_NOTES],
+        [tuple(v / 1000.0 for v in tip_mm) for _k, tip_mm, _xy in PLAN_FEATURE_NOTES],
         label="strap-fixture plan feature tips",
     )
-    for (key, text, _tip_mm, text_xy), tip in zip(PLAN_FEATURE_NOTES, tips, strict=True):
+    for (key, _tip_mm, text_xy), tip in zip(PLAN_FEATURE_NOTES, tips, strict=True):
         add_leader_note(
             adapter,
-            text,
+            spec.PLAN_FEATURE_CALLOUTS[key],
             text_xy=text_xy,
             attach_xy=tip,
             label=f"plan feature {key}",
@@ -822,10 +781,11 @@ def _place_sheet(adapter: Any) -> tuple[Callable[[], None], list[BalloonLanding]
         explode_offsets={},
     )
     for landing in plan_landings:
-        _move_balloon(
+        position_bom_balloon(
             adapter,
-            landing,
-            PLAN_BALLOON_XY[landing.stem],
+            [landing.note],
+            item_number=items[landing.stem],
+            position_xy=PLAN_BALLOON_XY[landing.stem],
             label=f"plan balloon {landing.stem}",
         )
     iso_landings = add_component_bom_balloons(
@@ -838,10 +798,11 @@ def _place_sheet(adapter: Any) -> tuple[Callable[[], None], list[BalloonLanding]
         explode_offsets={},
     )
     for landing in iso_landings:
-        _move_balloon(
+        position_bom_balloon(
             adapter,
-            landing,
-            ISO_BALLOON_XY[landing.stem],
+            [landing.note],
+            item_number=items[landing.stem],
+            position_xy=ISO_BALLOON_XY[landing.stem],
             label=f"iso balloon {landing.stem}",
         )
     landings = [*plan_landings, *iso_landings]
@@ -969,10 +930,11 @@ def _place_exploded_sheet(
             explode_offsets={},
         )
         for landing in placed:
-            _move_balloon(
+            position_bom_balloon(
                 adapter,
-                landing,
-                EXPLODED_BALLOON_XY[stem],
+                [landing.note],
+                item_number=BOM_ITEMS[stem],
+                position_xy=EXPLODED_BALLOON_XY[stem],
                 label=f"exploded balloon {stem}",
             )
         landings += placed

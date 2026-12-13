@@ -298,6 +298,16 @@ SETTING_TABLE_ROWS: tuple[tuple[str, ...], ...] = (
         "FEELER LEAF",
     ),
 )
+# Datum, feature and setting callout texts for Sheet 1's top view (owned by
+# the spec so the drawing script carries only placement coordinates).
+PLAN_FEATURE_CALLOUTS: dict[str, str] = {
+    "plate_top_s1": f"Z0: PLATE TOP\nS1: {_TOP_READING} MAX (12 IN X)",
+    "fence_face_s2": f"Y0: FENCE FACE\nS2: {_READING} MAX (NOTCH-NOTCH)",
+    "fence_notch": "FENCE NOTCH (2X)",
+    "end_stop_x0": "X0: END-STOP\nFACE",
+    "hub_cbore": f"HUB COUNTERBORE\n& {plate.HUB_TAP_THREAD} TAP",
+    "clamp_gap_s3": f"S3: {_KNIFE_LEAF} FEELER NO-GO\nCLAMPING EDGE (4X)",
+}
 # The bond steps follow the traveler's (cad/process/ch_rocker_strap/plan.toml,
 # setup 3; owner rulings 2026-11-23: blue painter's tape on both faces, CA
 # glue between, proved by a hand push test, no pull test), terse and one
