@@ -59,7 +59,12 @@ from _drawing_registry import DRAWINGS_BY_NAME
 from _named_views import octant_view_name
 from _machinist_review_mode import MachinistReviewMode
 from _ms_drawing_contract import assert_manufacturing_dimensions
-from ms_stop_block_notes import REBATE_NOTE, REBATE_NOTE_NUMBER
+from ms_stop_block_notes import (
+    DRAWING_NOTES,
+    REBATE_NOTE,
+    REBATE_NOTE_NUMBER,
+    ROOF_CHAMFER_ANGLE_PREFIX,
+)
 from solidworks_mcp.adapters.solidworks.drawing import add_note, auto_center_marks, place_view
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -81,7 +86,7 @@ BOTTOM_CENTER = (FRONT_CENTER[0], 0.073)
 ISO_CENTER = (0.372, 0.119)
 FRONT_KEEP = {
     "BlockLength": (0.155, 0.235), "BlockHeight": (0.085, 0.185),
-    "RoofChamferSize": (0.227, 0.240), "RoofChamferAngle": (0.207, 0.220),
+    "RoofChamferSize": (0.227, 0.240), "RoofChamferAngle": (0.210, 0.221),
     # Below the LOCATING EDGE label, between the hole-location witnesses.
     "PlateLeftFromEnd": (0.155, 0.132),
     "PlateRightFromEnd": (0.155, 0.116),
@@ -103,9 +108,9 @@ BOTTOM_KEEP = {
 # NOTE 1; the one numbered note (ms_stop_block_notes.REBATE_NOTE) names the
 # stick that slides in it.
 REBATE_NOTE_LINK = f"SEE NOTE {REBATE_NOTE_NUMBER}"
-# Upper-left corner of the note text: the empty field left of the .84 and
-# above the .56, clear of the cover-face view.
-REBATE_NOTE_XY = (0.020, 0.262)
+# Upper-left corner of the numbered notes block: the empty field left of the
+# .84 and above the .56, clear of the cover-face view.
+NOTES_XY = (0.020, 0.262)
 # Native horizontal size witnesses end at this corner rather than spanning
 # the view; the shorter angle arc stays below the overall length dimension.
 DIMENSION_CALLOUTS = {
@@ -493,6 +498,10 @@ for _index, _x, _sign in ((1, 0.0, -1.0), (2, part.BLOCK_LENGTH, 1.0)):
                 DIMENSION_CALLOUTS["RoofChamferSize"],
                 ((_SELF, "DIMENSION_CALLOUTS"),),
             ),
+            "angle_callout": (
+                ROOF_CHAMFER_ANGLE_PREFIX.strip(),
+                ((_NOTES, "ROOF_CHAMFER_ANGLE_PREFIX"), (_SELF, "_prefix_chamfer_angle")),
+            ),
         },
         precision={"size": _P["RoofChamferSize"], "angle_deg": _P["RoofChamferAngle"]},
     )
@@ -815,6 +824,33 @@ def _dress_rebate_corner_radius(adapter: Any, annotations: list[Any]) -> None:
         raise RuntimeError(f"{label}: radial leader style did not persist")
 
 
+def _prefix_chamfer_angle(adapter: Any, annotations: list[Any]) -> None:
+    """Prefix the native chamfer angle with 2X so both top corners' angle is explicit."""
+    matches = [
+        item
+        for item in annotations
+        if dimension_name(adapter, item) == "RoofChamferAngle"
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"expected one RoofChamferAngle on the sheet, found {len(matches)}"
+        )
+    native = _early_bound(
+        _early_bound(matches[0], "IAnnotation").GetSpecificAnnotation(),
+        "IDisplayDimension",
+    )
+    # Prefix only: SetText(All) would suppress the model-owned angle value.
+    definition = str(native.GetText(5) or "")
+    revised = (
+        definition
+        if definition.startswith(ROOF_CHAMFER_ANGLE_PREFIX)
+        else ROOF_CHAMFER_ANGLE_PREFIX + definition
+    )
+    native.SetText(1, revised)
+    if str(native.GetText(5) or "") != revised:
+        raise RuntimeError("stop block chamfer angle prefix did not persist")
+
+
 def _label_locating_edges(adapter: Any, front: Any) -> None:
     """Leader the match-drill X=0 end and Y=0 edge on the cover-face view."""
     face_z = part.PLATE_Z_MAX / 1000.0
@@ -860,9 +896,10 @@ def build(adapter: Any) -> dict[str, str]:
                                                dimensions_by_feature=part.BLOCK_DRAWING_DIMENSIONS)
     set_hidden_lines_removed(adapter, iso)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
+    _prefix_chamfer_angle(adapter, annotations)
     _dress_rebate_corner_radius(adapter, annotations)
-    if add_note(adapter, REBATE_NOTE, *REBATE_NOTE_XY) is None:
-        raise RuntimeError("failed to add the stop block rebate note")
+    if add_note(adapter, DRAWING_NOTES, *NOTES_XY) is None:
+        raise RuntimeError("failed to add the stop block notes")
     plate_edge = model_point_in_view(
         adapter, front, (
             (part.PLATE_HOLE_XS[1] + part.PLATE_TAP_DRILL_DIA / 2.0) / 1000.0,
