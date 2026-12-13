@@ -1,0 +1,6 @@
+machinist_exceptions:
+  - id: "RV-01"
+    kind: "minor"
+    where: "sheet 1, note 2 (ROOF END WEB .028 MIN) at the two .04 x 2X 45° roof end chamfers over the .09 rebate roof"
+    finding: "cantilevered roof end web at the .04 x 45° chamfered corners falls to .0282 in at the worst case (.080 min roof less .050 max chamfer leg times tan 46°), below the .060 in floor (rule 17)"
+    reason: "Owner ruling 2026-12-13 (Pedro), Option C (ms_stop_block_options.png): keep the .09 rebate roof and .04 x 45° top-end chamfers to preserve the historic brass stop silhouette; the #4-40 thumbscrew bears at mid-length under the full .09 roof spanning .76 in, so the thin corner web occurs only at the outer .04 chamfer tips. The sheet states the worst-case web as ROOF END WEB .028 MIN (ms_stop_block_notes.ROOF_END_WEB_WORST, rounded down to .001 in, guarded by ms_stop_block_notes.ROOF_END_WEB_ACCEPTED_MIN). Accepts this chamfer-tip roof end web only."

@@ -66,7 +66,10 @@ def test_the_block_is_a_feature_export_part_with_one_owner_per_face(
     kinds = {name: feature["kind"] for name, feature in manifest["features"].items()}
     assert kinds == _FEATURE_KINDS
     assert manifest["construction"] == "one_piece"
-    assert manifest["notes"]["manufacturing"] == [drawing.REBATE_NOTE]
+    assert manifest["notes"]["manufacturing"] == [
+        drawing.REBATE_NOTE,
+        notes.ROOF_END_WEB_NOTE,
+    ]
     assert manifest["notes"]["manufacturing"] == notes.DRAWING_NOTES.split("\n")
     selectors = export_features.feature_selectors(STEM)
     length, height, depth = spec.BLOCK_LENGTH, spec.BLOCK_HEIGHT, spec.BLOCK_DEPTH
@@ -202,6 +205,7 @@ def test_the_rebate_bands_are_the_printed_ones(manifest: dict) -> None:
         assert chamfer["size"] == pytest.approx([_in(0.03), _in(0.05)])
         assert chamfer["angle_deg"] == pytest.approx([44.0, 46.0])
         assert chamfer["callout"] == "2 CORNERS"
+        assert chamfer["angle_callout"] == "2X"
 
 
 def test_the_tap_bands_are_the_printed_ones(manifest: dict) -> None:

@@ -125,8 +125,12 @@ def test_print_worst_joint_stack_preserves_bottoming_tap_and_ligaments() -> None
 
 
 def test_every_worst_case_wall_meets_the_inch_rule_17_target() -> None:
-    """Rule 17 on the inch sheet: .080 target, .060 floor. Each wall and web
-    at its printed bands meets the target, so no sheet states a shortfall."""
+    """Rule 17 on the inch sheet: .080 target, .060 floor. Every structural wall
+    and web meets the .080 target; the cantilevered roof end web at the .04 x 45 deg
+    chamfered corners is .0282 in worst case (printed .028 MIN, owner ruling
+    2026-12-13 Option C, RV-01)."""
+    import ms_stop_block_notes as block_notes
+
     assert (WALL_TARGET_MM, WALL_FLOOR_MM) == pytest.approx((_inch(0.080), _inch(0.060)))
     walls = (
         spec.ROOF_THICKNESS_MIN, spec.WINDOW_BACK_WALL_MIN, spec.PLATE_TAP_BACK_WALL_MIN,
@@ -135,10 +139,21 @@ def test_every_worst_case_wall_meets_the_inch_rule_17_target() -> None:
     )
     assert min(walls) == pytest.approx(WALL_TARGET_MM)  # the roof, exactly .080
     assert all(wall >= WALL_TARGET_MM - 1e-9 for wall in walls)
+    assert block_notes.ROOF_CHAMFER_SIZE_MAX == pytest.approx(_inch(0.050))
+    assert block_notes.ROOF_CHAMFER_ANGLE_MAX_DEG == pytest.approx(46.0)
+    expected_web = _inch(0.080) - _inch(0.050) * math.tan(math.radians(46.0))
+    assert block_notes.ROOF_END_WEB_WORST == pytest.approx(expected_web)
+    assert block_notes.ROOF_END_WEB_MIN == pytest.approx(_inch(0.028))
+    assert block_notes.ROOF_END_WEB_TEXT == "ROOF END WEB .028 MIN"
+    assert block_notes.ROOF_END_WEB_NOTE == "2. ROOF END WEB .028 MIN"
     from machinist_exceptions import load_exceptions
 
-    for stem in ("ms-stop-block", "ms-stop-plate"):
-        assert load_exceptions(_config.CONFIG_DIR, stem, "part") == ()
+    assert load_exceptions(_config.CONFIG_DIR, "ms-stop-plate", "part") == ()
+    (exc,) = load_exceptions(_config.CONFIG_DIR, "ms-stop-block", "part")
+    assert exc.id == "RV-01"
+    assert exc.kind == "minor"
+    assert "ROOF END WEB .028 MIN" in exc.where
+    assert "Option C" in exc.reason
     assert "RoofThickness" not in block_drawing.DIMENSION_CALLOUTS
     for name in ("ROOF_WALL_CALLOUT", "PLATE_TAP_WEB_LINES", "PLATE_CLEARANCE_WEB_LINE"):
         assert not hasattr(spec, name)
@@ -401,6 +416,7 @@ def test_build_projects_metre_hole_mouths_into_the_native_callout_view(
     if drawing is block_drawing:
         monkeypatch.setattr(drawing, "_remove_general_thread_class", lambda *a, **kw: None)
         monkeypatch.setattr(drawing, "_assert_reference_dimensions", lambda *a: None)
+        monkeypatch.setattr(drawing, "_prefix_chamfer_angle", lambda *a: None)
         monkeypatch.setattr(drawing, "_dress_rebate_corner_radius", lambda *a: None)
     else:
         monkeypatch.setattr(drawing, "_append_callout_lines", lambda *a: None)
@@ -432,7 +448,7 @@ def test_build_projects_metre_hole_mouths_into_the_native_callout_view(
     monkeypatch.setattr(drawing, "finalize_drawing", finalize)
     assert drawing.build(adapter) == {"slddrw": str(drawing.OUTPUTS.slddrw)}
     if drawing is block_drawing:
-        assert notes == [(block_drawing.REBATE_NOTE, block_drawing.REBATE_NOTE_XY)]
+        assert notes == [(block_drawing.DRAWING_NOTES, block_drawing.NOTES_XY)]
     else:
         assert notes == [(plate_drawing.MATCHED_PAIR_NOTE, plate_drawing.MATCHED_PAIR_NOTE_XY)]
     assert len(native_contracts) == 1
@@ -916,7 +932,42 @@ def test_block_chamfer_keeps_its_routine_band_inside_the_roof() -> None:
     assert chamfer_max < spec.ROOF_THICKNESS_MIN
 
 
-def test_tight_bands_name_their_mates_and_no_wall_states_a_shortfall() -> None:
+def test_block_chamfer_angle_carries_2x_prefix(monkeypatch) -> None:
+    class FakeDisplay:
+        def __init__(self, *, initial: str = "", refuse: bool = False):
+            self.prefix = initial
+            self.refuse = refuse
+
+        def GetText(self, which: int) -> str:  # noqa: N802
+            assert which == 5
+            return self.prefix
+
+        def SetText(self, which: int, text: str) -> None:  # noqa: N802
+            assert which == 1
+            if not self.refuse:
+                self.prefix = text
+
+    monkeypatch.setattr(block_drawing, "dimension_name", lambda _a, item: item.name)
+    display = FakeDisplay()
+    ann = SimpleNamespace(name="RoofChamferAngle", GetSpecificAnnotation=lambda: display)
+    block_drawing._prefix_chamfer_angle(object(), [ann])
+    assert display.prefix == "2X "
+
+    # Idempotent when rerun against an already-prefixed definition (never "2X 2X ").
+    pre_display = FakeDisplay(initial="2X ")
+    pre_ann = SimpleNamespace(
+        name="RoofChamferAngle", GetSpecificAnnotation=lambda: pre_display
+    )
+    block_drawing._prefix_chamfer_angle(object(), [pre_ann])
+    assert pre_display.prefix == "2X "
+
+    refused = FakeDisplay(refuse=True)
+    bad = SimpleNamespace(name="RoofChamferAngle", GetSpecificAnnotation=lambda: refused)
+    with pytest.raises(RuntimeError, match="chamfer angle prefix did not persist"):
+        block_drawing._prefix_chamfer_angle(object(), [bad])
+
+
+def test_tight_bands_name_their_mates_and_state_the_roof_end_web_shortfall() -> None:
     stick_number = _config.parts("ms-stick")["number"]
     callouts = block_drawing.DIMENSION_CALLOUTS
     # Rule 4: the rebate's two tight bands and R.003 MAX corner link one numbered note naming the stick.
@@ -924,7 +975,13 @@ def test_tight_bands_name_their_mates_and_no_wall_states_a_shortfall() -> None:
         assert callouts[name] == block_drawing.REBATE_NOTE_LINK
     assert block_drawing.REBATE_NOTE.startswith(f"{block_drawing.REBATE_NOTE_NUMBER}. ")
     assert block_drawing.REBATE_NOTE.endswith(f"{stick_number} MEASURING STICK")
-    # Every wall meets the .080 target, so no callout states a MIN.
+    # Rule 20: note 2 states the owner-accepted chamfer-tip roof end web shortfall.
+    import ms_stop_block_notes as block_notes
+
+    assert block_drawing.DRAWING_NOTES == (
+        f"{block_drawing.REBATE_NOTE}\n{block_notes.ROOF_END_WEB_NOTE}"
+    )
+    assert block_notes.ROOF_END_WEB_NOTE == "2. ROOF END WEB .028 MIN"
     assert not any("MIN" in text for text in callouts.values())
     assert "THICKNESS" not in plate_drawing.MATCHED_PAIR_NOTE
     assert spec.MATCH_DRILL_DATUM_ALIGNMENT in block_drawing.COVER_HOLE_MATCH_DRILL.replace("\n", " ")

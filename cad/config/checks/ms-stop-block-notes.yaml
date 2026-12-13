@@ -1,0 +1,9 @@
+# What fails past each numeric check ms_stop_block_notes asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "ROOF_END_WEB_ACCEPTED_MIN"
+    kind: wall
+    reason: "cantilevered roof tip web breaks through at chamfer corner"
+    source: "owner ruling 2026-12-13 (Pedro), Option C (MHA-MS-02 RV-01); worst case .080 - .050 * tan(46 deg) = .0282 in, rounded down to .028 MIN"
+    basis: worst_case
