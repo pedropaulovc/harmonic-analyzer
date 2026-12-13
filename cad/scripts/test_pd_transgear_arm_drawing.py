@@ -590,7 +590,8 @@ def test_each_import_phase_proves_the_precision_of_the_dimensions_it_imports(
         "stamp_drawing_summary", "set_hidden_lines_removed", "set_dimension_callouts",
         "_reference_dimensions", "_set_stock_text",
         "_end_radius_to_arc", "offset_dimension_text", "project_part_pmi",
-        "_one_frame_per_dowel_group", "_overall_reference", "_set_tap_callout_text",
+        "_one_frame_per_dowel_group", "_end_half_width_dimension",
+        "_latch_pin_vertical_location", "_overall_reference", "_set_tap_callout_text",
         "set_hole_callout_precision", "_section_captions_without_scale",
         "add_property_linked_note", *returns,
     ):
@@ -619,9 +620,11 @@ def test_each_import_phase_proves_the_precision_of_the_dimensions_it_imports(
 
 
 def test_the_flank_angle_stands_in_its_wedge_over_the_arm() -> None:
-    """#2424 B (machinist review r1): the (2.4°) stands outside the outline,
-    between the upper edge and the horizontal through its tangent point, on
-    sheet 2's plan, short of cutting line D-D, and prints as a reference."""
+    """#2424 B (machinist review r1): the (2.4°) arc stands in the wedge over
+    the arm on sheet 2's plan, short of cutting line D-D, and prints as a
+    reference; v57 machinist review (gating clarity, rule 14): the text itself
+    is offset on a leader into clear open space above the horizontal extension
+    line so no line or part outline strikes it."""
     assert "FlankAngle" not in drawing.FRONT_KEEP
     assert "FlankAngle" in drawing.REFERENCE_DIMENSIONS
     x, y = drawing.PIN_PLAN_KEEP["FlankAngle"]
@@ -630,6 +633,16 @@ def test_the_flank_angle_stands_in_its_wedge_over_the_arm() -> None:
     assert geometry.edge_half_width(station) < height < geometry.PIVOT_TANGENT_Y
     assert station < geometry.PIN_STATION - 10.0
     assert part.FLANK_ANGLE_TEXT_XY == pytest.approx((station, height))
+    text_box = _centred_box(["(2.4°)"], drawing.FLANK_ANGLE_TEXT_XY)
+    ext_line_y = drawing._front_y(geometry.PIVOT_TANGENT_Y)
+    sheet_top = DRAWING_TEMPLATES[drawing.SPEC.layout].height_m - _BORDER
+    section_d_x = drawing._front_x(geometry.PIN_STATION)
+    # Completely above the horizontal extension line and top edge, clear of
+    # the top arrow stem to its left, section D-D to its right, and top border.
+    assert text_box[1] > ext_line_y + 0.008
+    assert text_box[3] < sheet_top - 0.005
+    assert text_box[0] > x + 0.002
+    assert text_box[2] < section_d_x - 0.015
 
 
 def test_the_latch_pin_hole_names_its_press_on_mha_169() -> None:
@@ -791,14 +804,65 @@ def _counterbore_box() -> tuple[float, ...]:
 
 
 def test_the_end_width_text_clears_the_section_arrow_and_the_end_view() -> None:
-    """The front view moved right for the floor-depth text; its 14.0 still
-    stands between the A-A arrow and the end view's outline."""
-    line_x = drawing.FRONT_KEEP["EndWidth"][0]
-    text = (line_x - _END_WIDTH_TEXT / 2.0, line_x + _END_WIDTH_TEXT / 2.0)
+    """Both vertical dimensions on the square end — the inner .28 from the
+    datum B-C axis to the top corner and the outer .55 EndWidth — stand clear
+    of section A-A's arrow, each other, and the end view."""
     arrow_x = drawing.SECTION_LINE[1][0]
     end_left = drawing.END_CENTER[0] - geometry.THICKNESS * drawing._S / 2000.0
-    assert text[0] - arrow_x >= 0.002
+    half_x, half_y = drawing.END_HALF_WIDTH_TEXT_XY
+    half_text = (half_x - _END_WIDTH_TEXT / 2.0, half_x + _END_WIDTH_TEXT / 2.0)
+    line_x, line_y = drawing.FRONT_KEEP["EndWidth"]
+    text = (line_x - _END_WIDTH_TEXT / 2.0, line_x + _END_WIDTH_TEXT / 2.0)
+    assert half_text[0] - arrow_x >= 0.002
+    assert half_y > drawing.FRONT_CENTER[1] + _LINE_PITCH / 2.0
+    assert text[0] - half_text[1] >= 0.002
     assert end_left - text[1] >= 0.002
+    assert half_y - line_y >= _LINE_PITCH
+
+
+def test_the_latch_pin_vertical_location_stands_clear_right_of_end_view() -> None:
+    """v57 machinist review (rules 1 and 10): the Ø.1240 latch-pin hole's
+    controlling vertical location (.28 from the top edge of the .55 end face)
+    stands clear of the end view, the right border, PinHoleZ (.19) above it,
+    and PinHoleDia below it."""
+    sheet_right = DRAWING_TEMPLATES[drawing.SPEC.layout].width_m - _BORDER
+    end_right = drawing._end_x(0.0)
+    x, y = drawing.PIN_HOLE_Y_TEXT_XY
+    box = _centred_box([".28"], (x, y))
+    pin_z = _centred_box([".19"], drawing.END_KEEP["PinHoleZ"])
+    latch_lines = [".1240", *arm_notes.PIN_HOLE_CALLOUT.splitlines()]
+    latch = _centred_box(latch_lines, drawing.END_KEEP["PinHoleDia"])
+    assert box[0] > end_right + 0.004
+    assert box[2] < sheet_right - 0.010
+    assert box[3] < pin_z[1] - 0.008
+    assert box[1] > latch[3] + 0.015
+
+
+@pytest.mark.parametrize(
+    ("primary", "doc_places", "ok"),
+    [(2, 2, True), (-2, 2, True), (3, 2, False), (-2, 3, False)],
+)
+def test_sheet_linear_precision_guard_reads_document_default(
+    monkeypatch: pytest.MonkeyPatch, primary: int, doc_places: int, ok: bool
+) -> None:
+    """Newly created sheet dimensions report swPrecisionFollowsDocumentSetting
+    (-2); the guard resolves that to the document's linear decimal places and
+    fails loud on any mismatch without mutating precision."""
+    display = SimpleNamespace(GetPrimaryPrecision2=lambda: primary)
+    extension = SimpleNamespace(
+        GetUserPreferenceInteger=lambda pref, opt: doc_places if (pref, opt) == (49, 0) else -1
+    )
+    adapter = SimpleNamespace(currentModel=SimpleNamespace(Extension=extension))
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+    if not ok:
+        with pytest.raises(RuntimeError, match="prints 3 decimal places, not 2"):
+            drawing._assert_sheet_linear_precision(
+                adapter, display, expected_places=2, label="end face top"
+            )
+        return
+    drawing._assert_sheet_linear_precision(
+        adapter, display, expected_places=2, label="end face top"
+    )
 
 
 def test_the_tap_callouts_stand_inside_the_upper_border() -> None:
@@ -1311,6 +1375,7 @@ def test_arm_feature_bands_are_the_printed_ones() -> None:
     end = features["end_face"]
     assert end["station"] == pytest.approx([_in(5.06), _in(5.08)])
     assert end["width"] == pytest.approx([_in(0.54), _in(0.56)])
+    assert end["top_offset"] == pytest.approx([_in(0.27), _in(0.29)])
     assert features["pivot_end"]["radius"] == pytest.approx([_in(0.48), _in(0.50)])
     assert features["flanks"]["angle_ref_deg"] == pytest.approx(2.4, abs=0.05)
     assert features["rear_face"]["thickness_stock"] == pytest.approx([_in(0.374), _in(0.376)])
@@ -1333,6 +1398,7 @@ def test_arm_feature_bands_are_the_printed_ones() -> None:
     assert latch["dia"] == pytest.approx([_in(0.1240), _in(0.1245)])
     assert latch["depth"][0] == pytest.approx(_in(0.38)) and latch["depth_printed"] == "MIN"
     assert latch["height"] == pytest.approx([_in(0.18), _in(0.20)])
+    assert latch["offset_from_top"] == pytest.approx([_in(0.27), _in(0.29)])
     dowels = features["dowel_holes"]
     assert dowels["dia"] == pytest.approx([_in(0.1240), _in(0.1245)])
     assert dowels["made_at"] == "assembly" and dowels["count"] == 2
