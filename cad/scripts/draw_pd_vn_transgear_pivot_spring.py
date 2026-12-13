@@ -17,11 +17,14 @@ import math
 import sys
 from typing import Any
 
-from solidworks_mcp.adapters.solidworks.drawing import dimension_name
+from solidworks_mcp.adapters.solidworks.drawing import (
+    dimension_name,
+    iter_views,
+    view_name,
+)
 
 import _telemetry
-from _com import _bind, _early_bound
-from _dimensions import _feature_display_dimensions
+from _com import _early_bound
 from _drawing_annotation_extent import PLACE_SETTLE_M
 from _drawing_common import rebuild_drawing
 from _drawing_hidden_sketches import curate_view_dimensions
@@ -39,6 +42,7 @@ from _supplier_dimensions import (
     assert_supplier_reference_dimension,
     supplier_reference_dimension,
 )
+from _supplier_screw_dimensions import _assert_dimension_source, _binding
 import pd_vn_transgear_pivot_spring_spec as supplier_spec
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -66,24 +70,28 @@ _DIMENSION_OWNER = {
 }
 _DIMENSION_SPECS: dict[str, dict[str, Any]] = {
     "SupplierID": {
+        "field": "ID",
         "expected_mm": supplier_spec.ID,
         "presentation": "diameter",
         "callout": None,
         "side": -1,
     },
     "SupplierOD": {
+        "field": "OD",
         "expected_mm": supplier_spec.OD,
         "presentation": "diameter",
         "callout": None,
         "side": 1,
     },
     "SupplierFreeHeight": {
+        "field": "FREE_HEIGHT",
         "expected_mm": supplier_spec.FREE_HEIGHT,
         "presentation": "length",
         "callout": "FREE",
         "side": -1,
     },
     "SupplierThickness": {
+        "field": "THICKNESS",
         "expected_mm": supplier_spec.THICKNESS,
         "presentation": "length",
         "callout": None,
@@ -113,7 +121,7 @@ def _presentation(name: str) -> dict[str, Any]:
     return {
         "label": f"{name}@{feature}",
         "units": supplier_spec.SUPPLIER_DRAWING_UNITS,
-        "precision": supplier_spec.SUPPLIER_REFERENCE_PRECISION[name],
+        "precision": supplier_spec.SUPPLIER_DRAWING_PRECISION[spec["field"]],
         "expected_mm": float(spec["expected_mm"]),
         "presentation": spec["presentation"],
         "callout": spec["callout"],
@@ -163,6 +171,7 @@ def annotate_pivot_spring(
     adapter: Any, views: Mapping[str, Any]
 ) -> Callable[[], None]:
     """Import and format the four as-supplied reference dimensions on Front and Top."""
+    bindings = {orientation: _binding(adapter, view) for orientation, view in views.items()}
     front = _early_bound(views["*Front"], "IView")
     top = _early_bound(views["*Top"], "IView")
 
@@ -227,22 +236,34 @@ def annotate_pivot_spring(
         supplier_reference_dimension(adapter, display, **_presentation(name))
 
     def settled() -> None:
-        """Reacquire every view's annotations after the final rebuild and verify them."""
+        """Reacquire live views and annotations after the final rebuild and verify them."""
+        actual = list(iter_views(adapter))
+        by_name = {str(view_name(adapter, view)): view for view in actual}
+        if len(by_name) != len(actual):
+            raise RuntimeError(f"{supplier_spec.SKU}: duplicate settled drawing view names")
         found: set[str] = set()
-        for orientation, raw_view in views.items():
-            final_view = _early_bound(raw_view, "IView")
+        for orientation, (native_name, source, configuration) in bindings.items():
+            if native_name not in by_name:
+                raise RuntimeError(
+                    f"{supplier_spec.SKU} {orientation}: settled view {native_name!r} missing"
+                )
+            final_view = _early_bound(by_name[native_name], "IView")
+            if (
+                _binding(adapter, final_view) != (native_name, source, configuration)
+                or str(final_view.GetOrientationName()) != orientation
+                or configuration != CONFIGURATION
+            ):
+                raise RuntimeError(
+                    f"{supplier_spec.SKU} {orientation}: settled view changed "
+                    "source/configuration/orientation"
+                )
             expected_names = set(VIEW_DIMENSIONS.get(orientation, ()))
             if int(final_view.GetDisplayDimensionCount()) != len(expected_names):
                 raise RuntimeError(
                     f"{supplier_spec.SKU} {orientation}: final dimension count changed"
                 )
-            if str(final_view.ReferencedConfiguration) != CONFIGURATION:
-                raise RuntimeError(
-                    f"{supplier_spec.SKU} {orientation}: view configuration changed"
-                )
             if not expected_names:
                 continue
-            final_part = _early_bound(final_view.ReferencedDocument, "IPartDoc")
             present: set[str] = set()
             for raw_annotation in final_view.GetAnnotations() or ():
                 annotation = _early_bound(raw_annotation, "IAnnotation")
@@ -251,36 +272,30 @@ def annotate_pivot_spring(
                 final_display = _early_bound(
                     annotation.GetSpecificAnnotation(), "IDisplayDimension"
                 )
-                native = _early_bound(final_display.GetDimension2(0), "IDimension")
+                raw_dim = final_display.GetDimension2(0)
+                if raw_dim is None:
+                    raise RuntimeError(
+                        f"{supplier_spec.SKU} {orientation}: settled annotation has no dimension"
+                    )
+                native = _early_bound(raw_dim, "IDimension")
                 name = str(native.Name)
                 if name not in expected_names or name in present:
                     raise RuntimeError(
                         f"{supplier_spec.SKU} {orientation}: unexpected dimension {name!r}"
                     )
                 owner = _DIMENSION_OWNER[name]
-                if str(native.FullName).split("@")[:2] != [name, owner]:
-                    raise RuntimeError(
-                        f"{supplier_spec.SKU} {name}: wrong owner {native.FullName!r}"
-                    )
-                source_feature = final_part.FeatureByName(owner)
-                if source_feature is None:
-                    raise RuntimeError(
-                        f"{supplier_spec.SKU} {name}: source feature {owner!r} missing"
-                    )
-                owned_full_names = {
-                    str(
-                        _early_bound(
-                            _bind(raw_disp, "IDisplayDimension").GetDimension2(0),
-                            "IDimension",
-                        ).FullName
-                    )
-                    for raw_disp in _feature_display_dimensions(source_feature)
-                }
-                if str(native.FullName) not in owned_full_names:
-                    raise RuntimeError(
-                        f"{supplier_spec.SKU} {name}: {native.FullName!r} not in "
-                        f"{owner} ({sorted(owned_full_names)!r})"
-                    )
+                # Proves drawing-view ownership (IsSame(Owner, view) == 1) and
+                # model Parameter vs source_feature IDimension identity
+                # (IsSame(source_dimension, feature_dim) == 1) with exact
+                # FullName match. Cross-context IsSame(native, source_dimension)
+                # returns swObjectNotSupported (2) on SolidWorks 2026; mapped
+                # sketch-entity correspondence (_assert_source) requires the
+                # read-only source part's active configuration to match the
+                # view configuration, whereas build_purchased_fastener_drawing
+                # leaves the read-only source on Default.
+                _assert_dimension_source(
+                    adapter, final_view, final_display, name=name, feature=owner
+                )
                 values = tuple(
                     native.GetSystemValue3(_SW_SPECIFY_CONFIG, CONFIGURATION) or ()
                 )

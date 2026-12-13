@@ -29,7 +29,7 @@ import sys
 from solidworks_mcp.adapters.com_variant import null_variant
 
 from _check import check
-from _com import _early_bound
+from _com import _early_bound, _read_member
 from _drawing_marks import clear_dimensions_for_drawing, mark_dimensions_for_drawing
 from _drawing_precision import _named_dimension
 from _fastener_catalog import fastener
@@ -39,13 +39,11 @@ from _part_save import save_part_and_images
 from _rebuild import (
     active_configuration_name,
     assert_saved_configurations_regenerate,
+    stale_configurations,
+    whats_wrong,
 )
 from _session import run_build
-from _simplified_part import (
-    _close_part,
-    _copy_bom_identity,
-    persist_configurations_in_place,
-)
+from _simplified_bom import USER_SPECIFIED, child_bom_identity
 from _sketch import (
     SketchDims,
     _record_origin_anchor,
@@ -85,6 +83,129 @@ TRANSFORM = RigidTransform(rotation_radians=(math.pi / 2.0, 0.0, 0.0))
 
 _SW_SET_VALUE_THIS_CONFIG = 1  # swSetValueInConfiguration_e.swSetValue_InThisConfiguration
 _SW_SPECIFY_CONFIG = 3  # swInConfigurationOpts_e.swSpecifyConfiguration
+_SW_REPLACE_VALUE = 2  # swCustomPropertyAddOption_e.swCustomPropertyReplaceValue
+_SW_SAVE_SILENT = 1  # swSaveAsOptions_e.swSaveAsOptions_Silent
+
+
+def _close_part(adapter) -> None:
+    adapter.swApp.CloseDoc(
+        str(_early_bound(adapter.currentModel, "IModelDoc2").GetTitle())
+    )
+    adapter.currentModel = None
+
+
+def _configuration(model, name: str):
+    raw = model.GetConfigurationByName(name)
+    if raw is None:
+        raise RuntimeError(f"configuration {name!r} not found")
+    return _early_bound(raw, "IConfiguration")
+
+
+def _bom_identity(configuration):
+    return (
+        int(configuration.BOMPartNoSource),
+        str(configuration.AlternateName or ""),
+        bool(configuration.UseAlternateNameInBOM),
+        str(configuration.Description or ""),
+        bool(configuration.UseDescriptionInBOM),
+    )
+
+
+def _property_manager(model, configuration: str):
+    extension = _read_member(model, "Extension")
+    manager = (
+        extension.CustomPropertyManager(configuration)
+        if extension is not None
+        else None
+    )
+    if manager is None:
+        raise RuntimeError(f"CustomPropertyManager unavailable for {configuration!r}")
+    return _early_bound(manager, "ICustomPropertyManager")
+
+
+def _configuration_properties(model, name: str) -> dict[str, tuple[int, str]]:
+    manager = _property_manager(model, name)
+    properties: dict[str, tuple[int, str]] = {}
+    for field in manager.GetNames() or ():
+        field = str(field)
+        result = manager.Get6(field, False)
+        properties[field] = (int(manager.GetType2(field)), str(result[1] or ""))
+    return properties
+
+
+def _copy_bom_identity(model, parent: str, child: str) -> None:
+    parent_cfg = _configuration(model, parent)
+    grandparent = parent_cfg.GetParent()
+    expected = child_bom_identity(
+        _bom_identity(parent_cfg),
+        parent,
+        None
+        if grandparent is None
+        else str(_early_bound(grandparent, "IConfiguration").Name),
+    )
+    target = _configuration(model, child)
+    target.BOMPartNoSource = expected[0]
+    if expected[0] == USER_SPECIFIED:
+        target.AlternateName = expected[1]
+    target.UseAlternateNameInBOM = expected[2]
+    target.Description = expected[3]
+    target.UseDescriptionInBOM = expected[4]
+    applied = _bom_identity(target)
+    if applied != expected:
+        raise RuntimeError(
+            f"{child}: BOM identity did not persist: {applied!r} != {expected!r}"
+        )
+    properties = _configuration_properties(model, parent)
+    if properties:
+        manager = _property_manager(model, child)
+        for field, (kind, value) in properties.items():
+            manager.Add3(field, kind, value, _SW_REPLACE_VALUE)
+    copied = _configuration_properties(model, child)
+    missing = {
+        field: value
+        for field, value in properties.items()
+        if copied.get(field) != value
+    }
+    if missing:
+        raise RuntimeError(
+            f"{child}: configuration properties did not copy from {parent}: {missing!r}"
+        )
+
+
+def persist_configurations_in_place(adapter, part_name: str) -> None:
+    """Finalize every configuration on the reopened part and save in place."""
+    model = _early_bound(adapter.currentModel, "IModelDoc2")
+    active = active_configuration_name(adapter, model)
+    names = [str(name) for name in (model.GetConfigurationNames() or ())]
+    if active not in names:
+        raise RuntimeError(f"{part_name}: active configuration {active!r} not in {names}")
+    for name in [n for n in names if n != active] + [active]:
+        _activate_configuration(adapter, model, name)
+        if not bool(model.ForceRebuild3(False)):
+            raise RuntimeError(f"{part_name}: {name}: ForceRebuild3 returned False")
+        faults = [
+            f"{feat} ({code})"
+            for feat, code, warning in whats_wrong(adapter, model)
+            if not warning
+        ]
+        if faults:
+            raise RuntimeError(f"{part_name}: {name}: rebuilt with faults {faults}")
+        cfg = _configuration(model, name)
+        cfg.AddRebuildSaveMark = True
+        if not bool(cfg.AddRebuildSaveMark):
+            raise RuntimeError(f"{part_name}: {name}: rebuild-save mark did not set")
+    stale = stale_configurations(model, names)
+    if stale:
+        raise RuntimeError(f"{part_name}: configurations {stale} are stale at final save")
+    result = model.Save3(_SW_SAVE_SILENT, 0, 0)
+    if isinstance(result, (list, tuple)):
+        ok, errors, warnings = bool(result[0]), int(result[1] or 0), int(result[2] or 0)
+    else:
+        ok, errors, warnings = bool(result), 0, 0
+    if not ok or errors:
+        raise RuntimeError(
+            f"{part_name}: Save3 failed: ok={ok}, errors={errors}, warnings={warnings}"
+        )
 
 
 def _mark_construction_segments(adapter, feature: str, expected_count: int) -> None:
@@ -329,6 +450,11 @@ def _save_supplier_reference_part(adapter, part_name: str) -> dict[str, str]:
     _add_transformed_supplier_references(adapter)
     _assert_spring_z_span(adapter, MODEL_HEIGHT, label="installed curved disc spring")
     artefacts = save_part_and_images(adapter, part_name)
+    _close_part(adapter)
+    check(
+        f"reopen saved {part_name} to add stock configuration",
+        adapter.open_model(artefacts["part"]),
+    )
     _add_stock_configuration(adapter)
     persist_configurations_in_place(adapter, part_name)
     _close_part(adapter)

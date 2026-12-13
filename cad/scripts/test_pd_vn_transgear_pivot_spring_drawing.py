@@ -307,3 +307,191 @@ def test_the_sheet_dimensions_as_supplied_views_with_no_footer_sizes(monkeypatch
     assert callable(seen["supplier_dimensions"])
     assert seen["supplier_margins"] == drawing.SUPPLIER_MARGINS
     assert seen["settled_checks"] == []
+    assert not hasattr(spec, "SUPPLIER_REFERENCE_PRECISION")
+    assert spec.SUPPLIER_DRAWING_PRECISION["ID"] == 3
+
+
+def test_save_supplier_reference_part_reopens_before_stock_configuration(monkeypatch) -> None:
+    """Derived configurations must be authored on the reopened saved part, never
+    on the authoring document (_simplified_part.py rule)."""
+    events: list[tuple[str, object]] = []
+    adapter = SimpleNamespace(
+        open_model=lambda path: events.append(("open_model", path)) or "ok"
+    )
+
+    monkeypatch.setattr(
+        part,
+        "_add_transformed_supplier_references",
+        lambda _a: events.append(("add_refs", None)),
+    )
+    monkeypatch.setattr(
+        part,
+        "_assert_spring_z_span",
+        lambda _a, h, *, label: events.append(("z_span", (h, label))),
+    )
+    monkeypatch.setattr(
+        part,
+        "save_part_and_images",
+        lambda _a, name: events.append(("save_part_and_images", name)) or {"part": "saved.SLDPRT"},
+    )
+    monkeypatch.setattr(part, "_close_part", lambda _a: events.append(("close", None)))
+    monkeypatch.setattr(part, "check", lambda label, res: events.append(("check", label)) or res)
+    monkeypatch.setattr(
+        part, "_add_stock_configuration", lambda _a: events.append(("add_stock_config", None))
+    )
+    monkeypatch.setattr(
+        part,
+        "persist_configurations_in_place",
+        lambda _a, name: events.append(("persist", name)),
+    )
+    monkeypatch.setattr(
+        part,
+        "assert_saved_configurations_regenerate",
+        lambda _a, name: events.append(("assert_regen", name)),
+    )
+
+    artefacts = part._save_supplier_reference_part(adapter, part.PART_NAME)
+    assert artefacts == {"part": "saved.SLDPRT"}
+    names = [name for name, _ in events]
+    assert names == [
+        "add_refs",
+        "z_span",
+        "save_part_and_images",
+        "close",
+        "open_model",
+        "check",
+        "add_stock_config",
+        "persist",
+        "close",
+        "open_model",
+        "check",
+        "assert_regen",
+    ]
+
+
+def test_settled_reacquires_live_views_and_proves_source_identity(monkeypatch) -> None:
+    """settled() must iterate live views via iter_views() and verify every
+    dimension through _assert_dimension_source."""
+    import draw_pd_vn_transgear_pivot_spring as drawing
+
+    def _make_ann(name: str, expected_mm: float):
+        tol = SimpleNamespace(Type=0)
+        native = SimpleNamespace(
+            Name=name,
+            FullName=f"{name}@{drawing._DIMENSION_OWNER[name]}@part",
+            Tolerance=tol,
+            GetSystemValue3=lambda _opt, _cfg: (expected_mm / 1000.0,),
+        )
+        display = SimpleNamespace(
+            LeaderVisibility=drawing._LEADER_LINE_NONE,
+            GetDimension2=lambda _i: native,
+            GetAnnotation=lambda: ann,
+        )
+        ann = SimpleNamespace(
+            name=name,
+            GetType=lambda: 4,
+            GetSpecificAnnotation=lambda: display,
+        )
+        return ann, display, native
+
+    class _FakeView:
+        def __init__(self, view_name_str: str, orientation: str, anns: list):
+            self.view_name_str = view_name_str
+            self.orientation = orientation
+            self.config = drawing.CONFIGURATION
+            self.source = "part.SLDPRT"
+            self.anns = list(anns)
+            self.ScaleRatio = (4, 1)
+
+        def GetOrientationName(self):
+            return self.orientation
+
+        def GetDisplayDimensionCount(self):
+            return len(self.anns)
+
+        def GetAnnotations(self):
+            return tuple(self.anns)
+
+    front_items = [
+        _make_ann("SupplierID", spec.ID),
+        _make_ann("SupplierOD", spec.OD),
+    ]
+    top_items = [
+        _make_ann("SupplierFreeHeight", spec.FREE_HEIGHT),
+        _make_ann("SupplierThickness", spec.THICKNESS),
+    ]
+    live_views = {
+        "*Front": _FakeView("Drawing View1", "*Front", [a for a, _, _ in front_items]),
+        "*Top": _FakeView("Drawing View2", "*Top", [a for a, _, _ in top_items]),
+        "*Right": _FakeView("Drawing View3", "*Right", []),
+        "*Isometric": _FakeView("Drawing View4", "*Isometric", []),
+    }
+    # Pre-rebuild dict uses distinct objects so settled() proves live reacquisition.
+    initial_views = {
+        k: _FakeView(v.view_name_str, v.orientation, v.anns)
+        for k, v in live_views.items()
+    }
+
+    source_calls: list[tuple[str, str, object]] = []
+
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+    monkeypatch.setattr(
+        drawing,
+        "_binding",
+        lambda _a, v: (v.view_name_str, v.source, v.config),
+    )
+    monkeypatch.setattr(drawing, "iter_views", lambda _a: tuple(live_views.values()))
+    monkeypatch.setattr(drawing, "view_name", lambda _a, v: v.view_name_str)
+    monkeypatch.setattr(drawing, "model_point_in_view", lambda *_a, **_k: (0.1, 0.1))
+    monkeypatch.setattr(
+        drawing,
+        "curate_view_dimensions",
+        lambda _a, v, *, keep, **_k: [a for a in v.anns if a.name in keep],
+    )
+    monkeypatch.setattr(drawing, "dimension_name", lambda _a, a: a.name)
+    monkeypatch.setattr(drawing, "supplier_reference_dimension", lambda _a, d, **_k: d)
+    monkeypatch.setattr(drawing, "_place_front_diameter_texts", lambda *_a, **_k: None)
+    monkeypatch.setattr(
+        drawing, "assert_supplier_reference_dimension", lambda *_a, **_k: None
+    )
+    monkeypatch.setattr(
+        drawing,
+        "_assert_dimension_source",
+        lambda _a, view, _disp, *, name, feature: source_calls.append(
+            (name, feature, view)
+        ),
+    )
+
+    settled = drawing.annotate_pivot_spring(object(), initial_views)
+    settled()
+    assert {(n, f) for n, f, _v in source_calls} == {
+        ("SupplierID", "SupplierPlanRef"),
+        ("SupplierOD", "SupplierPlanRef"),
+        ("SupplierFreeHeight", "SupplierHeightRef"),
+        ("SupplierThickness", "SupplierHeightRef"),
+    }
+    assert all(v in live_views.values() for _n, _f, v in source_calls)
+    assert all(v not in initial_views.values() for _n, _f, v in source_calls)
+
+    # Corrupting a live view's configuration must fail even when initial_views is untouched.
+    live_views["*Front"].config = "Default"
+    with pytest.raises(RuntimeError, match="settled view changed"):
+        settled()
+    live_views["*Front"].config = drawing.CONFIGURATION
+
+    # Dropping a live view must fail.
+    dropped = live_views.pop("*Right")
+    with pytest.raises(RuntimeError, match="settled view 'Drawing View3' missing"):
+        settled()
+    live_views["*Right"] = dropped
+
+    # Showing a diametral leader line on Front must fail.
+    front_items[0][1].LeaderVisibility = 0
+    with pytest.raises(RuntimeError, match="diametral leader line"):
+        settled()
+    front_items[0][1].LeaderVisibility = drawing._LEADER_LINE_NONE
+
+    # Gaining a native tolerance must fail.
+    top_items[0][2].Tolerance.Type = 2
+    with pytest.raises(RuntimeError, match="gained a tolerance"):
+        settled()

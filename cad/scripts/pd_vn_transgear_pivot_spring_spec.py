@@ -63,14 +63,9 @@ SUPPLIER_REFERENCE_DIMENSIONS = {
     "SupplierPlanRef": ("SupplierID", "SupplierOD"),
     "SupplierHeightRef": ("SupplierFreeHeight", "SupplierThickness"),
 }
-SUPPLIER_REFERENCE_PRECISION = {
-    "SupplierID": 3,
-    "SupplierOD": 3,
-    "SupplierFreeHeight": 3,
-    "SupplierThickness": 3,
-}
 
-# The inspected drawing prints .011, but native strip thickness remains .0113 in.
+# Catalogue prints .200 ID, .423 OD, .047 free height, and .011 thickness
+# (rounding native .0113 in strip thickness).
 SHAFT_DIA = 0.190 * MM_PER_IN
 SUPPLIER_DRAWING_URL = (
     "https://www.mcmaster.com/mvC/Library/CAD2/20260115/90C63C6C/"
@@ -84,7 +79,7 @@ SUPPLIER_NATIVE_URL = (
 )
 SUPPLIER_NATIVE_SHA256 = "30ffa536a8a0b2531d8f1711fddbd8089ed58caee40448ff34addd8d4a9f8822"
 SUPPLIER_DRAWING_PRECISION = {
-    "ID": 1, "OD": 3, "FREE_HEIGHT": 3, "THICKNESS": 3,
+    "ID": 3, "OD": 3, "FREE_HEIGHT": 3, "THICKNESS": 3,
     "WORKING_HEIGHT": 3, "SHAFT_DIA": 2,
 }
 SUPPLIER_APPLICATION_DIMENSIONS = ("WORKING_HEIGHT", "SHAFT_DIA")

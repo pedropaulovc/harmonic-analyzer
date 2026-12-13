@@ -242,7 +242,7 @@ def test_exact_nominal_source_inventory_never_uses_installed_height(spec, expect
     assert spec.FREE_HEIGHT != spec.MODEL_HEIGHT
     if spec is pivot:
         assert spec.SUPPLIER_DRAWING_PRECISION["THICKNESS"] == 3
-        assert spec.SUPPLIER_DRAWING_PRECISION["ID"] == 1
+        assert spec.SUPPLIER_DRAWING_PRECISION["ID"] == 3
         assert spec.SUPPLIER_DRAWING_PRECISION["SHAFT_DIA"] == 2
     else:
         assert (
