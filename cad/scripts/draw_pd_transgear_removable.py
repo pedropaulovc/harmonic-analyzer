@@ -60,12 +60,10 @@ from _sprocket_seat_geometry import PIN_CIRCLE_RADIUS, PLATE
 import pd_transgear_removable_callouts as callouts
 from pd_transgear_removable_spec import (
     BORE_DIA,
-    BORE_DRILL,
     DEFAULT_CONFIG,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     PIN_HOLE_DIA,
-    PIN_HOLE_DRILL,
     PIN_LOCATION_TOL,
     TEETH,
     UNIT,
@@ -92,17 +90,17 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = (2, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
-FRONT_CENTER = (0.110, 0.150)
+FRONT_CENTER = (0.125, 0.150)
 # Third-angle top view: the plate seen edge-on, 5.6 tall, above the face view.
-TOP_CENTER = (FRONT_CENTER[0], 0.228)
-ISO_CENTER = (0.335, 0.150)
-GEAR_DATA_XY = (0.225, 0.262)
+TOP_CENTER = (FRONT_CENTER[0], 0.232)
+ISO_CENTER = (0.352, 0.150)
+GEAR_DATA_XY = (0.240, 0.262)
 MANUFACTURING_NOTES_XY = (0.018, 0.060)
 
 # Pin center dimensions run from the bore axis in one vertical chain right of
 # the teeth, with each text placed outside its hole (+Y above, -Y below) to
-# clear the other arrow tail. The 2X pin-hole callout sits further right to
-# keep its 23-char mate row inside the left border.
+# clear the other arrow tail. FRONT_CENTER sits far enough right that the 2X
+# pin-hole callout's ~66 mm underline stays well inside the left inner border.
 _PIN_CHAIN_X = FRONT_CENTER[0] + 0.070
 FRONT_KEEP = {
     "BoreDiaDim": (FRONT_CENTER[0] + 0.070, FRONT_CENTER[1] - 0.060),
@@ -120,15 +118,15 @@ TOP_KEEP = {
 # the part dimensions and imported verbatim; editing text here would write back
 # to the part file.
 
-# Face and edge views show T24. Face label sits below, flush with its left tip;
-# edge label sits left of its left tip to stay clear of the 2X pin-hole callout.
+# Face view shows T24; its label sits below, flush with its left tip. The
+# projected top edge view sits in third-angle alignment above it and needs no
+# duplicate label (rule 9).
 MAIN_VIEW_LABEL = DEFAULT_CONFIG
 _T24_TIP_X = FRONT_CENTER[0] - outside_dia(TEETH[DEFAULT_CONFIG]) * _S / 2000.0
 FRONT_LABEL_XY = (
     _T24_TIP_X,
     FRONT_CENTER[1] - outside_dia(TEETH[DEFAULT_CONFIG]) * _S / 2000.0 - 0.010,
 )
-TOP_LABEL_XY = (_T24_TIP_X - 0.014, TOP_CENTER[1] + 0.002)
 
 # T12 and T18 differ from the T24 only in their teeth, so each is drawn once
 # more as a small edge view of its own configuration, carrying its outside
@@ -137,8 +135,8 @@ TOP_LABEL_XY = (_T24_TIP_X - 0.014, TOP_CENTER[1] + 0.002)
 CONFIGURATION_VIEW_SCALE = (1, 1)
 _CONFIGURATION_S = CONFIGURATION_VIEW_SCALE[0] / CONFIGURATION_VIEW_SCALE[1]
 CONFIGURATION_VIEW_CENTERS = {
-    "T12": (0.2525, 0.185),
-    "T18": (0.2525, 0.135),
+    "T12": (0.268, 0.185),
+    "T18": (0.268, 0.135),
 }
 # Above each view, its outside diameter; below it, its label.
 CONFIGURATION_DIMENSION_RISE = 0.008
@@ -569,12 +567,8 @@ def build(adapter: Any) -> dict[str, str]:
         text = configuration_label(configuration)
         note = _label_view(adapter, view, text, xy, label=configuration)
         labels.append((note, xy, configuration))
-    for view, xy, label in (
-        (front, FRONT_LABEL_XY, "face"),
-        (top, TOP_LABEL_XY, "edge"),
-    ):
-        note = _label_view(adapter, view, MAIN_VIEW_LABEL, xy, label=label)
-        labels.append((note, xy, label))
+    note = _label_view(adapter, front, MAIN_VIEW_LABEL, FRONT_LABEL_XY, label="face")
+    labels.append((note, FRONT_LABEL_XY, "face"))
     # Decimal places and bands are part-authored; the sheet proves they
     # survived import.  Parenthesized supplied ODs claim no general tolerance.
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
