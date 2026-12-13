@@ -59,9 +59,12 @@ STICK_ROWS: Rows = ((1.0, 0.0, 0.0), (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
 STICK_MARK_X = stick.SCALE_START_X + stop.STOP_MARK * stick.DIVISION_SPACING
 STICK_BOTTOM_Y = -stop.WINDOW_Y_MAX  # the graduated face bears on the fixed wall
 STICK_TOP_Y = STICK_BOTTOM_Y + stick.BODY_THICKNESS
-STICK_SIDE_CLEARANCE = (stop.WINDOW_WIDTH - stick.BODY_WIDTH) / 2.0
-STICK_Z_MAX = -stop.WINDOW_Z_MIN - STICK_SIDE_CLEARANCE
-STICK_Z_MIN = STICK_Z_MAX - stick.BODY_WIDTH
+STICK_SIDE_CLEARANCE = stop.WINDOW_WIDTH - stick.BODY_WIDTH
+# Clamped per Sheet 1 note and steps 10 / 11C: the stick's graduated-tick edge
+# (part y=BODY_WIDTH) seats flush against Item 1's solid back wall, leaving
+# the full sliding clearance on the Item 2 cover-plate side.
+STICK_Z_MIN = -stop.WINDOW_Z_MAX
+STICK_Z_MAX = STICK_Z_MIN + stick.BODY_WIDTH
 # The STOP_MARK division sits on the thumbscrew axis (the block's centre).
 STICK_ORIGIN = (stop.THUMB_AXIS_X - STICK_MARK_X, STICK_BOTTOM_Y, STICK_Z_MAX)
 STICK_X_MIN = STICK_ORIGIN[0]
@@ -142,7 +145,9 @@ SETTING_CHORD = (
 
 assert STICK_SIDE_CLEARANCE > 0.0, STICK_SIDE_CLEARANCE
 assert STICK_TAPPED_WALL_GAP > 0.0, STICK_TAPPED_WALL_GAP
-assert STICK_Z_MIN > -stop.WINDOW_Z_MAX, STICK_Z_MIN
+assert STICK_Z_MIN == -stop.WINDOW_Z_MAX and STICK_Z_MAX < -stop.WINDOW_Z_MIN, (
+    STICK_Z_MIN, STICK_Z_MAX
+)
 assert STICK_X_MIN < 0.0 and STICK_X_MAX > stop.BLOCK_LENGTH, (STICK_X_MIN, STICK_X_MAX)
 assert THUMB_EXPOSED_THREAD > 0.0, THUMB_EXPOSED_THREAD
 assert abs(
