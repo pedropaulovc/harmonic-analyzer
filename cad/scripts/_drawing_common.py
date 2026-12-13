@@ -438,6 +438,45 @@ def _pin_dimension_text_and_leader_style(draw: Any) -> None:
     )
 
 
+# Drawing FeatureManager RMB menu > "Link external dim text"
+# (swCommands_e.swCommands_Tools_Drw_Dimtext_Link = 636). Enabled by default on
+# both tracked .DRWDOT templates and strictly per-document (never leaks across
+# sequential drawings in the same SolidWorks process; proven empirically in farm
+# run 20261213T210421674Z-65062e11a5b84a15a53724135f76a211). When enabled,
+# IDisplayDimension.SetText writes through to the referenced .SLDPRT/.SLDASM
+# (marking the model dirty; see #1942) instead of storing the callout inside the
+# .SLDDRW, so saving .SLDDRW silently discards every callout on disk.
+_SW_CMD_LINK_EXTERNAL_DIM_TEXT = 636
+
+
+def _disable_external_dim_text_link(adapter: Any) -> None:
+    """Turn off ``Link external dim text`` on a fresh template-backed drawing.
+
+    ``swCommands_Tools_Drw_Dimtext_Link`` (636) is a per-document toggle with no
+    user-preference or IDrawingDoc getter; both tracked project ``.DRWDOT``
+    templates start with it enabled.  ``_drawing_dimensions`` pairs this with a
+    ``GetSaveFlag()`` guard that fails loud if ``SetText`` ever dirties a clean
+    referenced model (for example if a template is later saved with the flag
+    already off and this toggle flips it back on).
+    """
+    sw = _sw_type_info.early_bound_or_flag(
+        adapter.swApp, "ISldWorks", "IsCommandEnabled", "RunCommand"
+    )
+    if not bool(sw.IsCommandEnabled(_SW_CMD_LINK_EXTERNAL_DIM_TEXT)):
+        raise RuntimeError(
+            "swCommands_Tools_Drw_Dimtext_Link (636) is not enabled on the new drawing"
+        )
+    if not bool(sw.RunCommand(_SW_CMD_LINK_EXTERNAL_DIM_TEXT, "")):
+        raise RuntimeError(
+            "failed to disable Link external dim text "
+            "(swCommands_Tools_Drw_Dimtext_Link = 636)"
+        )
+    _telemetry.event(
+        "drawing.dimtext_link_disabled",
+        command=_SW_CMD_LINK_EXTERNAL_DIM_TEXT,
+    )
+
+
 @_telemetry.traced("drawing.new_from_template")
 def new_project_drawing(
     adapter: Any,
@@ -480,6 +519,7 @@ def new_project_drawing(
     # Ensure we are on the sheet layer (a hand-saved template can open in Edit
     # Sheet Format mode, where view picks fail); EditSheet() is idempotent.
     ddoc.EditSheet()
+    _disable_external_dim_text_link(adapter)
     sheet = adapter._get_attr_or_call(ddoc, "GetCurrentSheet")
     if sheet is None:
         raise RuntimeError("project drawing template has no current sheet")

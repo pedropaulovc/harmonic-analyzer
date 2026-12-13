@@ -6,7 +6,8 @@ without coupling those edits to model-item import.
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Literal
+import contextlib
+from typing import Any, Iterable, Iterator, Literal
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
@@ -61,6 +62,56 @@ def move_model_dimension(
 
 
 _DIMENSION_TEXT_CALLOUT_BELOW = 4  # swDimensionTextCalloutBelow
+_SW_MODEL_DOC_TYPES = frozenset({1, 2})  # swDocPART, swDocASSEMBLY
+_MAX_RESIDENT_DOCS = 10_000
+
+
+def _clean_resident_models(adapter: Any) -> list[tuple[str, Any]]:
+    """Every resident part/assembly in the SolidWorks session with ``GetSaveFlag() == False``."""
+    sw = getattr(adapter, "swApp", None)
+    get_first = getattr(sw, "GetFirstDocument", None)
+    if sw is None or not callable(get_first):
+        return []
+    clean: list[tuple[str, Any]] = []
+    doc = get_first()
+    for _ in range(_MAX_RESIDENT_DOCS):
+        if doc is None:
+            return clean
+        bound = _sw_type_info.early_bound_or_flag(
+            doc, "IModelDoc2", "GetType", "GetSaveFlag", "GetNext"
+        )
+        if int(bound.GetType()) in _SW_MODEL_DOC_TYPES and not bool(
+            bound.GetSaveFlag()
+        ):
+            name = str(bound.GetPathName() or bound.GetTitle() or "<unnamed>")
+            clean.append((name, bound))
+        doc = bound.GetNext()
+    raise RuntimeError(
+        f"more than {_MAX_RESIDENT_DOCS} resident documents -- GetNext never ended"
+    )
+
+
+@contextlib.contextmanager
+def _guard_no_model_dimtext_write_through(
+    adapter: Any, *, label: str
+) -> Iterator[None]:
+    """Fail loud if ``IDisplayDimension.SetText`` dirties any clean referenced model.
+
+    When ``Link external dim text`` is enabled on a drawing, ``SetText`` on an
+    imported model dimension writes through to the ``.SLDPRT``/``.SLDASM`` and
+    flips its ``GetSaveFlag()`` from ``False`` to ``True`` (#1942); saving the
+    ``.SLDDRW`` silently then discards the callout on disk.
+    """
+    clean_before = _clean_resident_models(adapter)
+    yield
+    dirtied = [name for name, doc in clean_before if bool(doc.GetSaveFlag())]
+    if dirtied:
+        raise RuntimeError(
+            f"{label}: IDisplayDimension.SetText dirtied referenced model(s) "
+            f"{dirtied!r} (GetSaveFlag False -> True) -- Link external dim text "
+            "is enabled; drawing callouts would be lost when SLDDRW is saved "
+            "without saving the model"
+        )
 
 
 def set_dimension_callouts(
@@ -85,21 +136,24 @@ def set_dimension_callouts(
         "below": _DIMENSION_TEXT_CALLOUT_BELOW,
     }[location]
     remaining = dict(callout_text)
-    for annotation in annotations:
-        annotation = _sw_type_info.early_bound_or_flag(
-            annotation, "IAnnotation", "GetSpecificAnnotation"
-        )
-        name = dimension_name(adapter, annotation)
-        text = remaining.pop(name, None)
-        if text is None:
-            continue
-        display = adapter._attempt(lambda a=annotation: a.GetSpecificAnnotation())
-        if display is None:
-            raise RuntimeError(f"dimension {name!r} has no display annotation")
-        display = _sw_type_info.early_bound_or_flag(
-            display, "IDisplayDimension", "SetText"
-        )
-        adapter._attempt(lambda d=display, s=text: d.SetText(text_part, s))
+    with _guard_no_model_dimtext_write_through(
+        adapter, label=f"set_dimension_callouts({location})"
+    ):
+        for annotation in annotations:
+            annotation = _sw_type_info.early_bound_or_flag(
+                annotation, "IAnnotation", "GetSpecificAnnotation"
+            )
+            name = dimension_name(adapter, annotation)
+            text = remaining.pop(name, None)
+            if text is None:
+                continue
+            display = adapter._attempt(lambda a=annotation: a.GetSpecificAnnotation())
+            if display is None:
+                raise RuntimeError(f"dimension {name!r} has no display annotation")
+            display = _sw_type_info.early_bound_or_flag(
+                display, "IDisplayDimension", "SetText"
+            )
+            adapter._attempt(lambda d=display, s=text: d.SetText(text_part, s))
     if remaining:
         raise RuntimeError(f"dimension callouts not applied: {sorted(remaining)}")
 
@@ -119,26 +173,27 @@ def set_dimension_text(
     plain-diameter feature.
     """
     remaining = dict(replacement)
-    for annotation in annotations:
-        annotation = _sw_type_info.early_bound_or_flag(
-            annotation, "IAnnotation", "GetSpecificAnnotation"
-        )
-        name = dimension_name(adapter, annotation)
-        text = remaining.pop(name, None)
-        if text is None:
-            continue
-        display = adapter._attempt(lambda a=annotation: a.GetSpecificAnnotation())
-        if display is None:
-            raise RuntimeError(f"dimension {name!r} has no display annotation")
-        display = _sw_type_info.early_bound_or_flag(
-            display, "IDisplayDimension", "SetText", "GetText"
-        )
-        # SetText is void.  With swDimensionTextAll it stores the replacement
-        # in the prefix compartment and suppresses the numeric value; GetText
-        # explicitly rejects swDimensionTextAll, so read back the prefix.
-        display.SetText(0, text)  # swDimensionTextAll
-        if str(display.GetText(1) or "") != text:  # swDimensionTextPrefix
-            raise RuntimeError(f"dimension text did not persist for {name!r}")
+    with _guard_no_model_dimtext_write_through(adapter, label="set_dimension_text"):
+        for annotation in annotations:
+            annotation = _sw_type_info.early_bound_or_flag(
+                annotation, "IAnnotation", "GetSpecificAnnotation"
+            )
+            name = dimension_name(adapter, annotation)
+            text = remaining.pop(name, None)
+            if text is None:
+                continue
+            display = adapter._attempt(lambda a=annotation: a.GetSpecificAnnotation())
+            if display is None:
+                raise RuntimeError(f"dimension {name!r} has no display annotation")
+            display = _sw_type_info.early_bound_or_flag(
+                display, "IDisplayDimension", "SetText", "GetText"
+            )
+            # SetText is void.  With swDimensionTextAll it stores the replacement
+            # in the prefix compartment and suppresses the numeric value; GetText
+            # explicitly rejects swDimensionTextAll, so read back the prefix.
+            display.SetText(0, text)  # swDimensionTextAll
+            if str(display.GetText(1) or "") != text:  # swDimensionTextPrefix
+                raise RuntimeError(f"dimension text did not persist for {name!r}")
     if remaining:
         raise RuntimeError(f"dimension text not applied: {sorted(remaining)}")
     rebuild_drawing(adapter, label="set_dimension_text")
@@ -163,8 +218,11 @@ def set_reference_dimension(
         display, "IDisplayDimension", "SetText", "GetText"
     )
     prefix_text = "(<MOD-DIAM>" if diameter else "("
-    display.SetText(1, prefix_text)  # swDimensionTextPrefix
-    display.SetText(2, ")")  # swDimensionTextSuffix
+    with _guard_no_model_dimtext_write_through(
+        adapter, label=f"set_reference_dimension({label})"
+    ):
+        display.SetText(1, prefix_text)  # swDimensionTextPrefix
+        display.SetText(2, ")")  # swDimensionTextSuffix
     prefix = str(display.GetText(1) or "")
     suffix = str(display.GetText(2) or "")
     if (prefix, suffix) != (prefix_text, ")"):
@@ -309,31 +367,34 @@ def set_reference_dimensions(
     open_paren = "(<MOD-DIAM>"
     wanted = set(names)
     marked: set[str] = set()
-    for annotation in annotations:
-        annotation = _sw_type_info.early_bound_or_flag(
-            annotation, "IAnnotation", "GetSpecificAnnotation"
-        )
-        name = dimension_name(adapter, annotation)
-        if name not in wanted:
-            continue
-        display = adapter._attempt(lambda a=annotation: a.GetSpecificAnnotation())
-        if display is None:
-            raise RuntimeError(f"dimension {name!r} has no display annotation")
-        display = _sw_type_info.early_bound_or_flag(
-            display, "IDisplayDimension", "SetText", "GetText"
-        )
-        adapter._attempt(lambda d=display: d.SetText(text_prefix, open_paren))
-        adapter._attempt(lambda d=display: d.SetText(text_suffix, ")"))
-        # SetText reports nothing, so verify the SIDE EFFECT: read the parts back
-        # (a silent no-op would ship the OD as a controlling dim vs the thread).
-        got_prefix = adapter._attempt(lambda d=display: d.GetText(text_prefix))
-        got_suffix = adapter._attempt(lambda d=display: d.GetText(text_suffix))
-        if str(got_prefix) != open_paren or str(got_suffix) != ")":
-            raise RuntimeError(
-                f"reference (parenthesis) mark on dimension {name!r} did not take: "
-                f"prefix={got_prefix!r} suffix={got_suffix!r}"
+    with _guard_no_model_dimtext_write_through(
+        adapter, label="set_reference_dimensions"
+    ):
+        for annotation in annotations:
+            annotation = _sw_type_info.early_bound_or_flag(
+                annotation, "IAnnotation", "GetSpecificAnnotation"
             )
-        marked.add(name)
+            name = dimension_name(adapter, annotation)
+            if name not in wanted:
+                continue
+            display = adapter._attempt(lambda a=annotation: a.GetSpecificAnnotation())
+            if display is None:
+                raise RuntimeError(f"dimension {name!r} has no display annotation")
+            display = _sw_type_info.early_bound_or_flag(
+                display, "IDisplayDimension", "SetText", "GetText"
+            )
+            adapter._attempt(lambda d=display: d.SetText(text_prefix, open_paren))
+            adapter._attempt(lambda d=display: d.SetText(text_suffix, ")"))
+            # SetText reports nothing, so verify the SIDE EFFECT: read the parts back
+            # (a silent no-op would ship the OD as a controlling dim vs the thread).
+            got_prefix = adapter._attempt(lambda d=display: d.GetText(text_prefix))
+            got_suffix = adapter._attempt(lambda d=display: d.GetText(text_suffix))
+            if str(got_prefix) != open_paren or str(got_suffix) != ")":
+                raise RuntimeError(
+                    f"reference (parenthesis) mark on dimension {name!r} did not take: "
+                    f"prefix={got_prefix!r} suffix={got_suffix!r}"
+                )
+            marked.add(name)
     missing = wanted - marked
     if missing:
         raise RuntimeError(f"reference dimensions not applied: {sorted(missing)}")
@@ -347,16 +408,19 @@ def set_dimension_suffixes(
     (``Ø.0615 REAM``).  ``SetText`` reports nothing, so each suffix is read
     back; a name no annotation carries fails loud."""
     remaining = dict(suffixes)
-    for annotation in annotations:
-        name = dimension_name(adapter, annotation)
-        text = remaining.pop(name, None)
-        if text is None:
-            continue
-        display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
-        display.SetText(2, text)  # swDimensionTextSuffix
-        applied = str(display.GetText(2) or "")
-        if applied.replace("\r", "") != text:
-            raise RuntimeError(f"{name}: suffix did not persist: {applied!r}")
+    with _guard_no_model_dimtext_write_through(adapter, label="set_dimension_suffixes"):
+        for annotation in annotations:
+            name = dimension_name(adapter, annotation)
+            text = remaining.pop(name, None)
+            if text is None:
+                continue
+            display = _early_bound(
+                annotation.GetSpecificAnnotation(), "IDisplayDimension"
+            )
+            display.SetText(2, text)  # swDimensionTextSuffix
+            applied = str(display.GetText(2) or "")
+            if applied.replace("\r", "") != text:
+                raise RuntimeError(f"{name}: suffix did not persist: {applied!r}")
     if remaining:
         raise RuntimeError(f"dimension suffixes not applied: {sorted(remaining)}")
 
@@ -455,7 +519,10 @@ def set_basic_dimension(adapter: Any, dimension: Any, *, label: str) -> Any:
     display = _sw_type_info.early_bound_or_flag(
         dimension, "IDisplayDimension", "GetDimension", "SetText", "GetText"
     )
-    adapter._attempt(lambda: display.SetText(_DIMENSION_TEXT_CALLOUT_BELOW, ""))
+    with _guard_no_model_dimtext_write_through(
+        adapter, label=f"set_basic_dimension({label})"
+    ):
+        adapter._attempt(lambda: display.SetText(_DIMENSION_TEXT_CALLOUT_BELOW, ""))
     below_text = adapter._attempt(
         lambda: display.GetText(_DIMENSION_TEXT_CALLOUT_BELOW), default=""
     )
