@@ -86,6 +86,7 @@ class _View:
         shaded_edges: bool = False,
         faceted: bool = False,
         cthread_hq: bool = True,
+        cropped: bool = False,
         dimensions: Sequence[_DisplayDimension] = (),
         on_update: Any = None,
     ) -> None:
@@ -95,6 +96,9 @@ class _View:
         self.shaded_edges = shaded_edges
         self.faceted = faceted
         self.cthread_hq = cthread_hq
+        self.cropped = cropped
+        self.drop_cthread_on_mode_change = False
+        self.refuse_hlr = False
         self.display_mode_calls: list[tuple[bool, int, bool, bool, bool]] = []
         self._dims = list(dimensions)
         for first, second in zip(self._dims, self._dims[1:]):
@@ -122,6 +126,9 @@ class _View:
     def GetCThreadQuality(self) -> bool:
         return self.cthread_hq
 
+    def IsCropped(self) -> bool:
+        return self.cropped
+
     def SetDisplayMode4(
         self,
         use_parent: bool,
@@ -131,10 +138,12 @@ class _View:
         cthread_hq: bool,
     ) -> bool:
         self.display_mode_calls.append((use_parent, mode, faceted, edges, cthread_hq))
+        if mode == package_native._SW_DISPLAY_HLR and self.refuse_hlr:
+            return False
         self.display_mode = mode
         self.faceted = faceted
         self.shaded_edges = edges
-        self.cthread_hq = cthread_hq
+        self.cthread_hq = False if self.drop_cthread_on_mode_change else cthread_hq
         return True
 
     def UpdateViewDisplayGeometry(self) -> None:
@@ -1265,20 +1274,40 @@ def test_export_pdf_passes_silent_option_and_rejects_nonzero_save_error(tmp_path
         package_native.export_pdf(session, doc, pdf)
 
 
-def test_stamp_drawings_flushes_all_sheets_and_probes_dims_and_shaded_views(
-    tmp_path: Path, monkeypatch, capsys
+def test_stamp_drawings_cycles_only_cropped_shaded_views_and_probes_lazily(
+    tmp_path: Path, monkeypatch
 ):
     tree = tmp_path / "slddrw"
     part, drw = _tree(tree, ["ch-amplitude-bar.SLDPRT", "ch-amplitude-bar.SLDDRW"])
     monkeypatch.setattr(package_native, "DRAWING_OUTPUTS", {})
     monkeypatch.setattr(package_native, "DRAWING_SOURCES", {})
 
+    probe_calls: list[Path] = []
+    real_probe = package_native._probe_drawing_state
+
+    def _spy_probe(document: Any) -> dict[str, Any]:
+        probe_calls.append(document.path)
+        return real_probe(document)
+
+    monkeypatch.setattr(package_native, "_probe_drawing_state", _spy_probe)
+
     dim = _DisplayDimension("BarSection@Sketch1", text={1: "(", 2: ")", 3: "1/4 SQ STOCK"})
-    iso = _View(
+    iso_cropped = _View(
         "Drawing View5",
         orientation="*Isometric",
         display_mode=3,
         shaded_edges=True,
+        cropped=True,
+        cthread_hq=True,
+        on_update=lambda v: session.flushed_views.append((drw, "Sheet1", v)),
+    )
+    iso_uncropped = _View(
+        "Drawing View7",
+        orientation="*Isometric",
+        display_mode=3,
+        shaded_edges=True,
+        cropped=False,
+        cthread_hq=True,
         on_update=lambda v: session.flushed_views.append((drw, "Sheet1", v)),
     )
     front = _View(
@@ -1298,37 +1327,148 @@ def test_stamp_drawings_flushes_all_sheets_and_probes_dims_and_shaded_views(
     )
     session = _Session({drw: [part]})
     session.disk[part] = {"Revision": "v57"}
-    session.drawing_sheets[drw] = {"Sheet1": [front, iso], "Sheet2": [sheet2_view]}
-
-    def _mutate_on_rebuild(_doc: _Document) -> None:
-        dim.text.clear()
-        iso.shaded_edges = False
-
-    session.on_rebuild[drw] = _mutate_on_rebuild
+    session.drawing_sheets[drw] = {
+        "Sheet1": [front, iso_cropped, iso_uncropped],
+        "Sheet2": [sheet2_view],
+    }
 
     package_native.stamp_drawings(session, tree, "v57", pdf_dir=None)
 
     assert session.flushed_views == [
         (drw, "Sheet1", "Drawing View1"),
         (drw, "Sheet1", "Drawing View5"),
+        (drw, "Sheet1", "Drawing View7"),
         (drw, "Sheet2", "Drawing View6"),
     ]
-    # Shaded-With-Edges views cycle HLR -> precision Shaded-With-Edges before
-    # UpdateViewDisplayGeometry; non-shaded views are left untouched.
-    assert iso.display_mode_calls == [
+    # Only CROPPED Shaded-With-Edges views cycle HLR -> precision Shaded-With-Edges;
+    # uncropped shaded views (e.g. draw_pd_feed_rack cosmetic threads) and non-shaded
+    # views are left untouched.
+    assert iso_cropped.display_mode_calls == [
         (False, package_native._SW_DISPLAY_HLR, False, False, True),
         (False, package_native._SW_DISPLAY_SHADED, False, True, True),
     ]
+    assert iso_uncropped.display_mode_calls == []
     assert front.display_mode_calls == []
     assert sheet2_view.display_mode_calls == []
-    # Multi-sheet walk always restores Sheet1 after flushing / probing.
+    # Healthy stamps do NOT pay for COM drawing-state probing.
+    assert probe_calls == []
+    # Multi-sheet walk always restores Sheet1 after flushing.
     assert session.activated_sheets[-1] == (drw, "Sheet1")
-    stderr = capsys.readouterr().err
-    assert "drawing state changed across EditRebuild3" in stderr
-    assert "decorated=1" in stderr
-    assert "decorated=0" in stderr
-    assert "edges=True" in stderr
-    assert "edges=False" in stderr
+
+
+def test_flush_drawing_views_verifies_hlr_transition_and_cthread_quality(tmp_path: Path):
+    drw = (tmp_path / "a.SLDDRW").resolve()
+    drw.write_bytes(b"drw")
+    session = _Session({})
+
+    bad_hlr = _View(
+        "Iso1", orientation="*Isometric", display_mode=3, shaded_edges=True, cropped=True
+    )
+    bad_hlr.refuse_hlr = True
+    session.drawing_sheets[drw] = {"Sheet1": [bad_hlr]}
+    with pytest.raises(RuntimeError, match="HLR transition.*did not take"):
+        package_native._flush_drawing_views(_Document(session, drw), "slddrw/a.SLDDRW")
+
+    bad_cthread = _View(
+        "Iso2",
+        orientation="*Isometric",
+        display_mode=3,
+        shaded_edges=True,
+        cropped=True,
+        cthread_hq=True,
+    )
+    bad_cthread.drop_cthread_on_mode_change = True
+    session.drawing_sheets[drw] = {"Sheet1": [bad_cthread]}
+    with pytest.raises(RuntimeError, match="dropped cosmetic thread quality to draft"):
+        package_native._flush_drawing_views(_Document(session, drw), "slddrw/a.SLDDRW")
+
+
+def test_iter_drawing_views_warns_instead_of_masking_primary_exception_on_sheet_restore(
+    tmp_path: Path, capsys
+):
+    drw = (tmp_path / "multi.SLDDRW").resolve()
+    drw.write_bytes(b"drw")
+    session = _Session({})
+    v1 = _View("View1")
+    v2 = _View("View2")
+    session.drawing_sheets[drw] = {"Sheet1": [v1], "Sheet2": [v2]}
+    doc = _Document(session, drw)
+
+    # First activation of Sheet1/Sheet2 succeeds; restore of Sheet1 on unwind fails.
+    activations = 0
+    real_activate = doc.ActivateSheet
+
+    def _fail_restore(name: str) -> bool:
+        nonlocal activations
+        activations += 1
+        if activations >= 3:
+            return False
+        return real_activate(name)
+
+    doc.ActivateSheet = _fail_restore  # type: ignore[method-assign]
+
+    with pytest.raises(RuntimeError, match="primary failure"):
+        for sheet_name, _view in package_native._iter_drawing_views(doc):
+            if sheet_name == "Sheet2":
+                raise RuntimeError("primary failure")
+
+    assert "failed to restore first sheet 'Sheet1'" in capsys.readouterr().err
+
+
+def test_verify_release_print_evaluates_lazy_probe_only_on_drift(
+    tmp_path: Path, monkeypatch
+):
+    monkeypatch.setattr(package_native, "FAILURES_DIR", tmp_path / "failures")
+    build_pdf = _pdf_streams(
+        tmp_path / "build.pdf",
+        [_title_block_stream("DEV", "DEV", extra=_text_cmd("OLD", 300, 500, 12))],
+    )
+    same_pdf = _pdf_streams(
+        tmp_path / "same.pdf",
+        [_title_block_stream("v57", "v57", extra=_text_cmd("OLD", 300, 500, 12))],
+    )
+    drifted_pdf = _pdf_streams(
+        tmp_path / "drifted.pdf",
+        [_title_block_stream("v57", "v57", extra=_text_cmd("NEW", 300, 500, 12))],
+    )
+    probe_calls = 0
+
+    def _probe_factory() -> dict[str, Any]:
+        nonlocal probe_calls
+        probe_calls += 1
+        return {
+            "views": [
+                {
+                    "sheet": "Sheet1",
+                    "view": "Iso1",
+                    "orientation": "*Isometric",
+                    "display_mode": 3,
+                    "shaded_edges": True,
+                    "faceted": False,
+                    "cthread_hq": True,
+                }
+            ],
+            "dimension_count": 3,
+            "decorated_dimensions": [],
+        }
+
+    # Unchanged print must never invoke probe_factory.
+    ok = package_native.verify_release_print_matches_build(
+        build_pdf, same_pdf, name="ch_test", probe_factory=_probe_factory
+    )
+    assert ok["unchanged"] is True
+    assert probe_calls == 0
+
+    # Drifted print invokes probe_factory once and writes probe into comparison.json.
+    with pytest.raises(RuntimeError, match=r"probe=\[dims=3\(decorated=0\)"):
+        package_native.verify_release_print_matches_build(
+            build_pdf, drifted_pdf, name="ch_test", probe_factory=_probe_factory
+        )
+    assert probe_calls == 1
+    bundles = list((tmp_path / "failures" / "ch_test").iterdir())
+    assert len(bundles) == 1
+    saved = json.loads((bundles[0] / "comparison.json").read_text(encoding="utf-8"))
+    assert saved["probe"]["dimension_count"] == 3
 
 
 def test_cli_validates_stamp_out_overlap_and_pack_dir_flag_name(

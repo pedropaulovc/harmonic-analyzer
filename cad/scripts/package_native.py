@@ -616,6 +616,7 @@ def _iter_drawing_views(document: Any) -> Iterator[tuple[str, Any]]:
     if not sheet_names:
         return
     multi_sheet = len(sheet_names) > 1
+    unwinding = True
     try:
         for sheet_name in sheet_names:
             if multi_sheet and not ddoc.ActivateSheet(sheet_name):
@@ -634,12 +635,26 @@ def _iter_drawing_views(document: Any) -> Iterator[tuple[str, Any]]:
                     f"more than {_MAX_RESIDENTS} views on sheet {sheet_name!r} -- "
                     "IGetNextView never ended"
                 )
+        unwinding = False
     finally:
         if multi_sheet:
-            if not ddoc.ActivateSheet(sheet_names[0]):
-                raise RuntimeError(
-                    f"failed to restore first sheet {sheet_names[0]!r}"
+            try:
+                restored = bool(ddoc.ActivateSheet(sheet_names[0]))
+            except Exception as exc:  # noqa: BLE001
+                if not unwinding:
+                    raise
+                _telemetry.warn(
+                    f"failed to restore first sheet {sheet_names[0]!r} while unwinding: {exc!r}",
+                    sheet=sheet_names[0],
+                    error=repr(exc),
                 )
+            else:
+                if not restored:
+                    message = f"failed to restore first sheet {sheet_names[0]!r}"
+                    if unwinding:
+                        _telemetry.warn(message, sheet=sheet_names[0])
+                    else:
+                        raise RuntimeError(message)
 
 
 _SW_DISPLAY_HLR = 2  # swDisplayMode_e.swHIDDEN (Hidden Lines Removed)
@@ -648,14 +663,16 @@ _SW_DISPLAY_SHADED_EDGES = 7  # swDisplayMode_e.swSHADED_EDGES
 
 
 def _flush_drawing_views(document: Any, label: str) -> int:
-    """Refresh shaded-with-edges views and flush every view's display geometry.
+    """Refresh cropped shaded-with-edges views and flush every view's display geometry.
 
     Cropped Shaded-With-Edges views reopened from disk can export to PDF
     without black edges even when ``GetDisplayMode2()`` reads ``swSHADED`` and
-    ``GetDisplayEdgesInShadedMode()`` reads ``True``.  Cycling those views
-    through HLR -> precision Shaded-With-Edges before
+    ``GetDisplayEdgesInShadedMode()`` reads ``True``.  Cycling only cropped
+    shaded-with-edges views through HLR -> precision Shaded-With-Edges before
     ``UpdateViewDisplayGeometry()`` and ``EditRebuild3()`` forces SolidWorks to
-    regenerate the edges.
+    regenerate the edges without disturbing uncropped shaded views whose
+    cosmetic threads can drop to draft quality on ``SetDisplayMode4`` (see
+    ``draw_pd_feed_rack.py``).
     """
     count = 0
     cycled = 0
@@ -663,19 +680,36 @@ def _flush_drawing_views(document: Any, label: str) -> int:
         for sheet_name, view in _iter_drawing_views(document):
             mode = int(view.GetDisplayMode2())
             edges = bool(view.GetDisplayEdgesInShadedMode())
-            if mode in (_SW_DISPLAY_SHADED, _SW_DISPLAY_SHADED_EDGES) and edges:
+            if (
+                mode in (_SW_DISPLAY_SHADED, _SW_DISPLAY_SHADED_EDGES)
+                and edges
+                and bool(view.IsCropped())
+            ):
+                vname = str(view.GetName2() or "")
+                cthread_before = bool(view.GetCThreadQuality())
                 view.SetDisplayMode4(False, _SW_DISPLAY_HLR, False, False, True)
+                mode_hlr = int(view.GetDisplayMode2())
+                if mode_hlr != _SW_DISPLAY_HLR:
+                    raise RuntimeError(
+                        f"{label} {sheet_name} {vname!r}: HLR transition before "
+                        f"Shaded-With-Edges refresh did not take (mode={mode_hlr})"
+                    )
                 view.SetDisplayMode4(False, _SW_DISPLAY_SHADED, False, True, True)
                 mode_after = int(view.GetDisplayMode2())
                 edges_after = bool(view.GetDisplayEdgesInShadedMode())
+                cthread_after = bool(view.GetCThreadQuality())
                 if (
                     mode_after not in (_SW_DISPLAY_SHADED, _SW_DISPLAY_SHADED_EDGES)
                     or not edges_after
                 ):
-                    vname = str(view.GetName2() or "")
                     raise RuntimeError(
                         f"{label} {sheet_name} {vname!r}: Shaded-With-Edges refresh "
                         f"did not persist (mode={mode_after}, edges={edges_after})"
+                    )
+                if cthread_before and not cthread_after:
+                    raise RuntimeError(
+                        f"{label} {sheet_name} {vname!r}: Shaded-With-Edges refresh "
+                        "dropped cosmetic thread quality to draft"
                     )
                 cycled += 1
             view.UpdateViewDisplayGeometry()
@@ -1155,14 +1189,16 @@ def stamp_drawings(
     revision: str,
     pdf_dir: Path | None,
     *,
-    on_exported: Callable[[str, Path, dict[str, Any]], None] | None = None,
+    on_exported: Callable[[str, Path, Callable[[], dict[str, Any]]], None]
+    | None = None,
 ) -> tuple[dict[str, Path], dict[str, dict[str, str]], set[str]]:
     """Stamp ``BUILD_ID``, refresh views/REV via ``EditRebuild3``, and save drawings.
 
     With ``pdf_dir`` (the portable tree), each registered drawing is also
     exported to ``pdf_dir/<stem>.pdf`` after its save; when ``on_exported`` is
-    supplied, it runs immediately after each PDF export so print drift fails
-    fast instead of waiting for all remaining drawings.  Returns the exported
+    supplied, it runs immediately after each PDF export (with a lazy COM probe
+    factory evaluated only if print drift fails) so print drift fails fast
+    without imposing probe overhead on healthy drawings.  Returns the exported
     PDFs by drawing name, per-file readback records, and external library
     residents seen.
     """
@@ -1176,7 +1212,7 @@ def stamp_drawings(
     exported: dict[str, Path] = {}
     readbacks: dict[str, dict[str, str]] = {}
     external: set[str] = set()
-    for index, path in enumerate(drawings):
+    for path in drawings:
         with _telemetry.span(
             "package.stamp_drawing", tree=tree.name, drawing=path.name
         ) as sp:
@@ -1193,35 +1229,14 @@ def stamp_drawings(
                     f"{tree.name}/{path.name} references models without Revision "
                     f"{revision}: {', '.join(stale)}"
                 )
-            probe_after_open = _probe_drawing_state(document)
             readback = set_document_property(document, BUILD_ID_PROPERTY, revision)
-            # Match _drawing_common.finalize_drawing: flush each view's display
-            # geometry, then run EditRebuild3 (not ForceRebuild3(False), which
-            # deep-rebuilds the referenced model and wipes drawing-side
-            # IDisplayDimension.SetText overrides and shaded-view edges).
+            # Match _drawing_common.finalize_drawing: refresh cropped shaded
+            # views and flush each view's display geometry, then run
+            # EditRebuild3 (not ForceRebuild3(False), which deep-rebuilds the
+            # referenced model).
             _flush_drawing_views(document, f"{tree.name}/{path.name}")
             if not document.EditRebuild3():
                 raise RuntimeError(f"EditRebuild3 failed on {tree.name}/{path.name}")
-            probe_after_rebuild = _probe_drawing_state(document)
-            probe = {
-                "after_open": probe_after_open,
-                "after_rebuild": probe_after_rebuild,
-            }
-            if probe_after_open != probe_after_rebuild:
-                _telemetry.warn(
-                    f"{tree.name}/{path.name}: drawing state changed across EditRebuild3 "
-                    f"(open: {_probe_summary(probe_after_open)}; "
-                    f"rebuild: {_probe_summary(probe_after_rebuild)})",
-                    document=path.name,
-                    probe_after_open=json.dumps(probe_after_open),
-                    probe_after_rebuild=json.dumps(probe_after_rebuild),
-                )
-            elif index == 0:
-                _telemetry.info(
-                    f"{tree.name}/{path.name}: drawing state probe "
-                    f"(open==rebuild: {_probe_summary(probe_after_rebuild)})",
-                    document=path.name,
-                )
             save_document(document, path)
             readbacks[path.name] = {
                 "property": BUILD_ID_PROPERTY,
@@ -1235,7 +1250,9 @@ def stamp_drawings(
                 exported[name] = pdf
                 sp.set_attribute("pdf", pdf.name)
                 if on_exported is not None:
-                    on_exported(name, pdf, probe)
+                    on_exported(
+                        name, pdf, lambda doc=document: _probe_drawing_state(doc)
+                    )
     _discard_open_documents(sw)
     return exported, readbacks, external
 
@@ -1246,7 +1263,8 @@ def stamp_tree(
     revision: str,
     pdf_dir: Path | None,
     *,
-    on_exported: Callable[[str, Path, dict[str, Any]], None] | None = None,
+    on_exported: Callable[[str, Path, Callable[[], dict[str, Any]]], None]
+    | None = None,
 ) -> dict[str, Any]:
     """Stamp every model and drawing inside one packaged tree."""
     with _telemetry.span(
@@ -1497,12 +1515,9 @@ def _format_drift_summary(
         parts.append(f"chars_removed={chars_removed!r}")
         parts.append(f"chars_added={chars_added!r}")
     if probe is not None:
-        after_open = _probe_summary(probe.get("after_open"))
-        after_rebuild = _probe_summary(probe.get("after_rebuild"))
-        attrs["drift.probe_after_open"] = after_open
-        attrs["drift.probe_after_rebuild"] = after_rebuild
-        parts.append(f"probe_open=[{after_open}]")
-        parts.append(f"probe_rebuild=[{after_rebuild}]")
+        summary = _probe_summary(probe)
+        attrs["drift.probe"] = summary
+        parts.append(f"probe=[{summary}]")
     if forensics_dir is not None:
         attrs["drift.forensics_dir"] = str(forensics_dir)
         parts.append(f"forensics={forensics_dir}")
@@ -1515,19 +1530,23 @@ def verify_release_print_matches_build(
     *,
     name: str,
     probe: dict[str, Any] | None = None,
+    probe_factory: Callable[[], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Prove the re-exported release PDF matches the reviewed build PDF.
 
     Uses ``_drawing_diff.compare_drawings`` (the same page rule the release
     drawing diff and machinist-review carry use): only masked title-block
-    BUILD/REV values may differ. Any geometry, text, or layout drift logs full
-    stamp/run/character deltas, captures failure forensics under
-    ``FAILURES_DIR``, and fails packaging before publication.
+    BUILD/REV values may differ. Any geometry, text, or layout drift evaluates
+    ``probe_factory`` (if given), logs full stamp/run/character deltas,
+    captures failure forensics under ``FAILURES_DIR``, and fails packaging
+    before publication.
     """
     import _drawing_diff
 
     result = _drawing_diff.compare_drawings(build_pdf, release_pdf)
     if not result["unchanged"]:
+        if probe is None and probe_factory is not None:
+            probe = probe_factory()
         forensics_dir = _capture_drift_forensics(
             name, build_pdf, release_pdf, result, probe=probe
         )
@@ -1550,6 +1569,7 @@ def finish_release_print(
     pdf: Path,
     *,
     probe: dict[str, Any] | None = None,
+    probe_factory: Callable[[], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Sanitize, verify (REV/BUILD + compare_drawings) and render one release PDF."""
     from _drawing_common import render_pdf_png, sanitize_pdf_metadata
@@ -1560,7 +1580,7 @@ def finish_release_print(
         sanitize_pdf_metadata(pdf, title=title, expected_pages=pages)
         assert_pdf_revision(pdf, revision, pages=pages)
         comparison = verify_release_print_matches_build(
-            outputs["pdf"], pdf, name=name, probe=probe
+            outputs["pdf"], pdf, name=name, probe=probe, probe_factory=probe_factory
         )
         layouts = page_layouts(pdf, DRAWING_LAYOUTS[name])
         png = out / PNG_SUBDIR / outputs["png"].name
@@ -1811,9 +1831,11 @@ def package_stamp_tree(pack_dir: Path, out: Path, tree_name: str) -> dict[str, A
 
     prints: dict[str, dict[str, Any]] = {}
 
-    def _verify_exported(name: str, pdf: Path, probe: dict[str, Any]) -> None:
+    def _verify_exported(
+        name: str, pdf: Path, probe_factory: Callable[[], dict[str, Any]]
+    ) -> None:
         prints[name] = finish_release_print(
-            out, cad_revision, name, pdf, probe=probe
+            out, cad_revision, name, pdf, probe_factory=probe_factory
         )
 
     on_exported = _verify_exported if tree_name == DRAWING_SUBDIR else None

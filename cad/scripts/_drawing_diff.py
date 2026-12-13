@@ -1,7 +1,10 @@
 """Offline, deterministic red/blue drawing-PDF overlays for release assets.
 
 Only geometrically identified BUILD/REV *values* in the template's lower-right
-216 x 66 mm title block are normalized. No title-block rectangle is erased.
+216 x 66 mm title block are normalized; when ``BUILD`` pairs with an adjacent
+version token, its tight ``BUILD`` label box is also pixel-masked to tolerate
+horizontal re-centering while the printed ``BUILD`` characters remain checked
+in the character inventory. No title-block rectangle is erased.
 The 144 dpi comparison matches ink in both directions within one pixel along
 each axis and 68 grayscale levels. There is no minimum changed area: isolated
 high-contrast additions/removals survive. Printed-character inventory changes
@@ -526,7 +529,9 @@ def _index(summary: dict[str, Any]) -> bytes:
         '<span class="shared">Light gray: shared ink</span></p>'
         f"<p>Pages: {counts['changed']} changed, {counts['added']} added, "
         f"{counts['removed']} removed, {counts['unchanged']} unchanged (omitted).</p>"
-        "<p>Only geometrically identified title-block BUILD/REV values are masked. "
+        "<p>Only geometrically identified title-block BUILD/REV values are masked "
+        "(plus the tight BUILD label box for pixel shifts when paired with a "
+        "centered version token; BUILD characters remain checked in extracted text). "
         f"At {summary['dpi']} dpi, ink is matched in both directions within "
         f"{summary['spatial_tolerance_pixels']} pixel along each axis "
         f"(Chebyshev distance) and {summary['antialias_intensity_tolerance']} "
