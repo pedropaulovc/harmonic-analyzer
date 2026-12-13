@@ -2092,6 +2092,73 @@ def check_keep_out(
     return findings
 
 
+@dataclass(frozen=True)
+class JawReach:
+    """How low one tool section goes at a vise's jaws and between them
+    (:func:`jaw_reach`). ``milled``: the section feeds sideways somewhere (a
+    drill, spot or reamer section only plunges). ``cut_z``: the lowest Z a
+    feed move of a milling section reaches with its cutter's edge within
+    ``near`` of a jaw in plan, at line ``cut_line`` (None when it never comes
+    that near: a pocket or a bore inside the part). ``low_z``: the lowest Z
+    any move reaches between the jaws, drill points included (None when
+    none does)."""
+
+    milled: bool
+    cut_z: float | None
+    cut_line: int
+    low_z: float | None
+
+
+def _between_jaws(jaws: Sequence[dict], x, y):
+    """Which (``x``, ``y``) (arrays) lie between ``jaws`` ({``x``, ``y``}
+    spans) in plan: across the jaws, between the two facing sides of the
+    first two; along them, inside their span. One jaw alone (its mate a
+    block the recipe declares otherwise) bounds only one side: its across
+    axis is its shorter one, and every point off it inside its span counts."""
+    spans = [(tuple(sorted(j["x"])), tuple(sorted(j["y"]))) for j in jaws]
+    if len(spans) >= 2:
+        (ax, ay), (bx, by) = spans[:2]
+        across = 1 if (ay[1] <= by[0] or by[1] <= ay[0]) else 0
+    else:
+        (ax, ay), = spans
+        across = 1 if ay[1] - ay[0] <= ax[1] - ax[0] else 0
+    along = 1 - across
+    coords = (x, y)
+    lo = min(s[along][0] for s in spans)
+    hi = max(s[along][1] for s in spans)
+    inside = (coords[along] >= lo - _TOL_MM) & (coords[along] <= hi + _TOL_MM)
+    c = coords[across]
+    if len(spans) >= 2:
+        first, second = sorted((spans[0][across], spans[1][across]))
+        return inside & (c > first[1] - _TOL_MM) & (c < second[0] + _TOL_MM)
+    lo_a, hi_a = spans[0][across]
+    return inside & ((c <= lo_a + _TOL_MM) | (c >= hi_a - _TOL_MM))
+
+
+def jaw_reach(section: Program, radius: float, jaws: Sequence[dict], near: float) -> JawReach:
+    """Read :class:`JawReach` off ``section``, whose cutter has ``radius``,
+    against the vise ``jaws`` ({``x``, ``y``} spans, in the section's
+    coordinates). Moves are sampled every :data:`_FIXTURE_STEP_MM` in XY."""
+    import numpy as np
+
+    milled = any(
+        m.motion is not Motion.RAPID and math.dist(m.start[:2], m.end[:2]) > _TOL_MM for m in section.moves
+    )
+    x, y, low, _high, rapid, lines = _section_samples(section)
+    if not len(x):
+        return JawReach(milled, None, 0, None)
+    between = _between_jaws(jaws, x, y)
+    low_z = float(low[between].min()) if between.any() else None
+    cut_z, cut_line = None, 0
+    if milled:
+        edge = np.min([_footprint_distance({"x": j["x"], "y": j["y"]}, x, y) for j in jaws], axis=0) - radius
+        at = ~rapid & (edge < near - _TOL_MM)
+        if at.any():
+            k = int(np.argmin(np.where(at, low, math.inf)))
+            cut_z, cut_line = float(low[k]), int(lines[k])
+    return JawReach(milled, cut_z, cut_line, low_z)
+
+
 def _move_distance(m: Move, point: Point) -> float:
     """XY distance from ``point`` to the path of move ``m``."""
     if m.centre is not None and m.plane == 17:

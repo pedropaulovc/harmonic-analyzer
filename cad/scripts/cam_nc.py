@@ -19,7 +19,12 @@
 3. Checks every posted file against the recipe's ``expectations`` (``_gcode``):
    depths, hole positions, slot cutter-centre bounds, pass positions, steps
    and directions, spindle speeds, no rapid below the stock top and no feed
-   move above it.
+   move above it. Writes rule T-grip's report (``grip_report``: each vise
+   setup's cut air over the jaw tops and the owned parallel the rule picks,
+   ``cnc.toml`` cnc.vise-grip) to ``grip.json`` in ``cad/out/nc/<stem>/``
+   and a warning per setup that breaks it; a recipe with
+   ``ENFORCE_GRIP = True`` fails on it. ``grip_census.py`` prints the same
+   report for every stem from already-posted programs, without FreeCAD.
 4. Moves the checked programs into ``cad/out/nc/<stem>/``, logs each
    program's cutting / air-at-feed / rapid minutes and writes them to
    ``cycle_times.json``, then writes ``manifest.json``: the HEAD source commit
@@ -59,7 +64,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import _as_machined
-import _cam_fixtures  # noqa: F401 -- shared fixture builders tracked in cam:<stem> closure
+import _cam_fixtures
 import _cam_programs
 import _features_provenance
 import _gcode
@@ -622,6 +627,211 @@ def travel_findings(directory: Path, clampings, travel: dict[str, float]) -> lis
     return findings
 
 
+# Rule T-grip's report beside the posted programs (no task output: like the
+# as-machined report it is rewritten every run and never shipped).
+GRIP_NAME = "grip.json"
+_GRIP_OK = "ok"
+_GRIP_NO_CUT = "no cut at the jaws"
+_TOL_MM = 1e-6
+
+
+def _part_height(plan: dict[str, Any], value: Any) -> float | None:
+    """A vise hold's ``part_height_mm``: a number or a ``{{process.*}}``
+    parameter. One bound from the CAD (``{{cad.*}}``) is prechips' to
+    resolve, so its hold is held to ``vise_grip_min_mm`` alone here."""
+    if value is None or (isinstance(value, str) and "{{cad." in value):
+        return None
+    return _cam_fixtures.resolve_param(plan, value, "vise_hold.part_height_mm")
+
+
+def vise_grip_rule() -> dict[str, Any]:
+    """Rule T-grip's numbers (``cnc.toml`` cnc.vise-grip, the one inventory
+    file ``cam_inputs`` declares): the least air between the lowest cut at
+    the jaws and the jaw tops, and the owned parallel heights."""
+    rule = _shop_equipment.merge([_cam_programs.CNC_EQUIPMENT_PATH])["cnc"]["vise-grip"]
+    return {"stickout_after_cut_min_mm": float(rule["stickout_after_cut_min_mm"]),
+            "parallel_heights_mm": [float(h) for h in rule["parallel_heights_mm"]]}
+
+
+def _is_vise_jaw(name: str) -> bool:
+    """A vise jaw's own keep-out or fixture solid: a jaw shape
+    (:func:`_gcode.is_jaw_shape`) that names a jaw, not a clamp or strap,
+    and not an arbor part's shifted copy (``"fixed jaw (the arbor's ...)"``)."""
+    return _gcode.is_jaw_shape(name) and "(" not in name and re.search(r"\bjaws?\b", name, re.IGNORECASE) is not None
+
+
+def _section_inputs(expectations) -> tuple[dict[str, list[dict[str, Any]]], dict[str, float]]:
+    """The vise jaws ({``x``, ``y``, ``top``}) and cutter radius the
+    expectations give each posted file (``NAME``) or tool section
+    (``NAME@k``): a ``keep_out`` check's jaw boxes before a ``fixtures``
+    check's jaw solids; a section's radius from its own keep-out, else its
+    fixtures tool, and a file's from its keep-out."""
+    jaws: dict[str, list[dict[str, Any]]] = {}
+    solid_jaws: dict[str, list[dict[str, Any]]] = {}
+    file_radius: dict[str, float] = {}
+    tool_radius: dict[str, float] = {}
+    section_radius: dict[str, float] = {}
+    for program, check, kwargs in expectations:
+        if check == "keep_out":
+            found = [{"x": tuple(b["x"]), "y": tuple(b["y"]), "top": float(b["z_top"])}
+                     for b in kwargs.get("boxes", ()) if "z_bottom" not in b and _is_vise_jaw(b["name"])]
+            if found:
+                jaws.setdefault(program, found)
+            (section_radius if "@" in program else file_radius).setdefault(program, float(kwargs["radius"]))
+        elif check == "fixtures":
+            found = [{"x": tuple(s["x"]), "y": tuple(s["y"]), "top": float(s["z"][1])}
+                     for s in kwargs.get("solids", ()) if "x" in s and s["z"][1] is not None and _is_vise_jaw(s["name"])]
+            if found:
+                solid_jaws.setdefault(program, found)
+            for k, tool in enumerate(kwargs.get("tools", ())):
+                tool_radius.setdefault(program if "@" in program else f"{program}@{k}", float(tool["radius"]))
+    for program, found in solid_jaws.items():
+        jaws.setdefault(program, found)
+    return jaws, {**file_radius, **tool_radius, **section_radius}
+
+
+def grip_report(expectations, directory: Path, plan: dict[str, Any], shop: dict[str, Any], names) -> dict[str, Any]:
+    """Rule T-grip (``cnc.toml`` cnc.vise-grip) for every setup that holds
+    a posted program (``names``, in ``directory``) in the vise.
+
+    A tool section is in the vise when its expectations declare vise jaws
+    (:func:`_section_inputs`). Each such section's ``stickout_mm`` is the
+    lowest Z its milling reaches with the cutter's edge within the
+    jaw-clearance floor of a jaw (:func:`_gcode.jaw_reach`) over the jaws'
+    top; its ``bed_air_mm`` the lowest point anything reaches between the
+    jaws over the vise bed, the jaws' height (``workholding.vise-pm-6``)
+    under their top. Both are differences, so the sections of one setup
+    compare whatever Z0 each file uses. A setup (``setup_by_program``) takes
+    its sections' least of each, its parallels from its ``vise_hold``, and
+    :func:`_cam_fixtures.choose_parallel` picks the owned parallel the rule
+    wants, keeping the floor over the bed and the grip ``limits``
+    (``vise_grip_min_mm``, ``vise_grip_fraction_min`` × its
+    ``part_height_mm``). ``status`` is ``ok`` when that is the parallel it
+    stands on; ``no cut at the jaws`` when no milling comes near a jaw (the
+    rule does not apply); otherwise what is wrong."""
+    rule = vise_grip_rule()
+    floor = jaw_clearance_min_mm()
+    jaw_height = float(shop["workholding"]["vise-pm-6"]["jaw_height_mm"])
+    limits = shop.get("limits", {})
+    jaws_of, radius_of = _section_inputs(expectations)
+    setup_of = _cam_fixtures.setup_by_program(plan, list(names))
+    setups = list(plan.get("setups", ()))
+    sections: list[dict[str, Any]] = []
+    for name in names:
+        nc = _gcode.read_program(directory / f"{name}.nc")
+        parts = nc.tool_sections()
+        for k, section in enumerate(parts):
+            label = f"{name}@{k}" if len(parts) > 1 else name
+            jaws = jaws_of.get(f"{name}@{k}") or jaws_of.get(name)
+            radius = radius_of.get(f"{name}@{k}", radius_of.get(name))
+            if not jaws or radius is None:
+                continue
+            top = max(j["top"] for j in jaws)
+            reach = _gcode.jaw_reach(section, radius, jaws, floor)
+            su = setup_of.get(name)
+            sections.append({
+                "program": label,
+                "setup": next((i for i, s in enumerate(setups, 1) if s is su), None),
+                "jaw_top_mm": top,
+                "milled": reach.milled,
+                "cut_z_mm": reach.cut_z,
+                "cut_line": reach.cut_line or None,
+                "stickout_mm": None if reach.cut_z is None else reach.cut_z - top,
+                "bed_air_mm": None if reach.low_z is None else reach.low_z - (top - jaw_height),
+            })
+    rows: list[dict[str, Any]] = []
+    for index in sorted({s["setup"] for s in sections}, key=lambda i: (i is None, i or 0)):
+        mine = [s for s in sections if s["setup"] == index]
+        su = setups[index - 1] if index else {}
+        row: dict[str, Any] = {
+            "setup": index,
+            "title": su.get("title", su.get("name", "")),
+            "programs": sorted({s["program"].partition("@")[0] for s in mine}, key=list(names).index),
+        }
+        cuts = [s for s in mine if s["stickout_mm"] is not None]
+        beds = [s["bed_air_mm"] for s in mine if s["bed_air_mm"] is not None]
+        row["stickout_mm"] = min((s["stickout_mm"] for s in cuts), default=None)
+        row["cut_program"] = min(cuts, key=lambda s: s["stickout_mm"])["program"] if cuts else None
+        row["bed_air_mm"] = min(beds, default=None)
+        try:
+            now = _cam_fixtures._vise_parallel_height(plan, su.get("vise_hold"))
+        except ValueError as exc:
+            now, why = None, str(exc)
+        else:
+            why = "its vise_hold names no parallel_height_mm"
+        row["parallel_now_mm"] = now
+        if not cuts:
+            row.update(status=_GRIP_NO_CUT, suggested_mm=None, suggested_stickout_mm=None, reason="")
+        elif now is None:
+            row.update(status="parallel unknown", suggested_mm=None, suggested_stickout_mm=None,
+                       reason=why if index else "no plan setup runs these programs")
+        else:
+            heights = [h for e in _vise_holds(su) if (h := _part_height(plan, e.get("part_height_mm"))) is not None]
+            row["part_height_mm"] = max(heights, default=None)
+            needed = float(limits.get("vise_grip_min_mm", 0.0))
+            if heights:
+                needed = max(needed, float(limits.get("vise_grip_fraction_min", 0.0)) * max(heights))
+            row["grip_needed_mm"] = needed
+            choice = _cam_fixtures.choose_parallel(
+                rule["parallel_heights_mm"], now, row["stickout_mm"],
+                stickout_min=rule["stickout_after_cut_min_mm"], jaw_height=jaw_height,
+                bed_air=row["bed_air_mm"], floor=floor, grip_needed=needed,
+            )
+            if choice.height is None:
+                status = "no owned parallel"
+            elif abs(choice.height - now) < _TOL_MM:
+                status = _GRIP_OK
+            elif row["stickout_mm"] < rule["stickout_after_cut_min_mm"] - _TOL_MM:
+                status = "too low"
+            else:
+                status = "more grip available"
+            row.update(status=status, suggested_mm=choice.height, suggested_stickout_mm=choice.stickout, reason=choice.reason)
+        rows.append(row)
+    return {"rule": {**rule, "jaw_clearance_min_mm": floor, "jaw_height_mm": jaw_height},
+            "setups": rows, "sections": sections}
+
+
+def _vise_holds(setup: dict[str, Any]) -> list[dict[str, Any]]:
+    hold = setup.get("vise_hold")
+    if isinstance(hold, dict):
+        return [hold]
+    return [h for h in hold if isinstance(h, dict)] if isinstance(hold, list) else []
+
+
+def _inch(mm: float | None, places: int = 3) -> str:
+    return "-" if mm is None else f"{mm / _gcode.MM_PER_INCH:.{places}f}"
+
+
+def _grip_breaks(report: dict[str, Any]) -> list[tuple[str, str]]:
+    """Each setup of ``report`` (:func:`grip_report`) that breaks rule
+    T-grip, as (``setup N (its programs)``, what is wrong: what it stands
+    on, the cut's air over the jaws, and what the rule picks)."""
+    found = []
+    least = _inch(report["rule"]["stickout_after_cut_min_mm"])
+    for row in report["setups"]:
+        if row["status"] in (_GRIP_OK, _GRIP_NO_CUT):
+            continue
+        pick = (f"the rule picks {_inch(row['suggested_mm'], 4)} in (air {_inch(row['suggested_stickout_mm'])} in)"
+                if row["suggested_mm"] is not None else row["reason"])
+        found.append((
+            f"setup {row['setup']} ({', '.join(row['programs'])})",
+            f"{row['status']}: on {_inch(row['parallel_now_mm'], 4)} in parallels the cut stands "
+            f"{_inch(row['stickout_mm'])} in over the jaws (rule: at least {least}); {pick}",
+        ))
+    return found
+
+
+def grip_lines(report: dict[str, Any]) -> list[str]:
+    """One warning line per setup of ``report`` that breaks rule T-grip."""
+    return [f"T-grip {where}: {what}" for where, what in _grip_breaks(report)]
+
+
+def grip_findings(report: dict[str, Any]) -> list[_gcode.Finding]:
+    """Each setup of ``report`` that breaks rule T-grip as a ``grip``
+    finding: what an ``ENFORCE_GRIP`` recipe fails on."""
+    return [_gcode.Finding(where, "grip", what) for where, what in _grip_breaks(report)]
+
+
 def cycle_times(expectations, directory: Path, rapid_mm_min: float = _gcode.RAPID_MM_MIN) -> dict[str, _gcode.CycleTime]:
     """Each posted file's cycle time, split at the stock top its ``air_feed``
     expectation names: exactly one for the whole file, or exactly one per tool
@@ -662,6 +872,30 @@ def _load_toml(path: Path) -> dict[str, Any]:
         return tomllib.load(handle)
 
 
+def recipe_context(stem: str, recipe: Any, inputs: dict[str, Path], plan: dict[str, Any]) -> tuple[dict[str, Any], SimpleNamespace]:
+    """The recipe's context from the part's (or a family's every part's)
+    feature bundle, ``plan`` and the shop directory, and what it was given
+    (``features``, ``plan``, ``shop``, ``steps``). A STEP that is not the one
+    its ``features.toml`` binds is refused."""
+    family = _process_plans.family_parts(stem)
+    bundles = {
+        part_id: (inputs[f"features/{part}"], inputs[f"step/{part}"])
+        for part_id, part in family.items()
+    } or {"": (inputs["features"], inputs["step"])}
+    features, steps = {}, {}
+    for part_id, (features_path, step_path) in bundles.items():
+        features[part_id] = _load_toml(features_path)
+        if features[part_id]["step_sha256"] != sha256(step_path):
+            raise ValueError(f"{step_path.name} does not match its features.toml step_sha256")
+        steps[part_id] = str(step_path.resolve())
+    shop = _process_plans.load_shop()
+    if family:
+        views = {part_id: _process_plans.part_view(plan, part_id) for part_id in family}
+        return recipe.context(features, views, shop, steps), SimpleNamespace(features=features, plan=views, shop=shop, steps=steps)
+    return (recipe.context(features[""], plan, shop, steps[""]),
+            SimpleNamespace(features=features[""], plan=plan, shop=shop, steps=steps))
+
+
 def _remove_outputs(directory: Path) -> None:
     """Every program, the cycle times and the manifest, whatever the recipe now
     declares: a broken or renamed recipe must not leave a previous run's NC behind."""
@@ -689,8 +923,8 @@ def main(argv: list[str] | None = None) -> int:
     with _telemetry.run_pipeline_span("cam_nc", stem=stem) as root:
         directory = _cam_programs.nc_dir(stem, args.out)
         _remove_outputs(directory)
-        # A previous run's report must not sit beside programs it did not read.
-        for name in _as_machined.OUTPUT_NAMES:
+        # A previous run's reports must not sit beside programs it did not read.
+        for name in (*_as_machined.OUTPUT_NAMES, GRIP_NAME):
             (directory / name).unlink(missing_ok=True)
         # FreeCAD posts into a fresh staging directory; files reach ``directory``
         # only after every check passed.
@@ -711,26 +945,9 @@ def main(argv: list[str] | None = None) -> int:
                 raise FileNotFoundError(f"missing inputs {missing}; run package:manifest:<part> (or fetch_features.py {parts}) first")
             _features_provenance.require_current(_cam_programs.cam_parts(stem), args.out)
             plan = _load_toml(plan_path)
-            family = _process_plans.family_parts(stem)
-            bundles = {
-                part_id: (inputs[f"features/{part}"], inputs[f"step/{part}"])
-                for part_id, part in family.items()
-            } or {"": (inputs["features"], inputs["step"])}
-            features, steps = {}, {}
-            for part_id, (features_path, step_path) in bundles.items():
-                features[part_id] = _load_toml(features_path)
-                if features[part_id]["step_sha256"] != sha256(step_path):
-                    raise ValueError(f"{step_path.name} does not match its features.toml step_sha256")
-                steps[part_id] = str(step_path.resolve())
             with _telemetry.span("cam.context", stem=stem):
-                shop = _process_plans.load_shop()
-                if family:
-                    views = {part_id: _process_plans.part_view(plan, part_id) for part_id in family}
-                    ctx = recipe.context(features, views, shop, steps)
-                    inputs_seen = SimpleNamespace(features=features, plan=views, shop=shop, steps=steps)
-                else:
-                    ctx = recipe.context(features[""], plan, shop, steps[""])
-                    inputs_seen = SimpleNamespace(features=features[""], plan=plan, shop=shop, steps=steps)
+                ctx, inputs_seen = recipe_context(stem, recipe, inputs, plan)
+                shop = inputs_seen.shop
             with _telemetry.span("cam.freecad", stem=stem) as span:
                 freecadcmd = resolve_freecadcmd()
                 result = run_freecad(recipe_path, ctx, recipe.PROGRAMS, staging, freecadcmd, directory / LOG_NAME)
@@ -748,6 +965,14 @@ def main(argv: list[str] | None = None) -> int:
                     + handoff_findings(plan_path, staging)
                     + travel_findings(staging, ctx.get("clampings", ()), shop["machines"]["pm-30mv"]["travel_mm"])
                 )
+                grip = grip_report(checks, staging, plan, shop, [name for name, _ops in recipe.PROGRAMS])
+                enforced = bool(getattr(recipe, "ENFORCE_GRIP", False))
+                (directory / GRIP_NAME).write_text(json.dumps({"stem": stem, "enforced": enforced, **grip}, indent=2) + "\n",
+                                                   encoding="utf-8")
+                for line in grip_lines(grip):
+                    _telemetry.warn(f"{stem}: {line}{'' if enforced else ' (reported; ENFORCE_GRIP is off)'}")
+                if enforced:
+                    findings += grip_findings(grip)
                 span.set_attribute("cam.checks", len(checks))
                 span.set_attribute("cam.findings", len(findings))
             if findings:

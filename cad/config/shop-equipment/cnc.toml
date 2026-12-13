@@ -200,6 +200,28 @@ cite = [
   "D32, delegated ruling 2026-11-25 (Main), no precedent: a 1.0 mm (.040 in) floor between any cutter and a declared jaw/clamp box, an HA fact in cad/config/shop-equipment; issue #3607. The owner reviews it on #2144 (cad/docs/drawing-simplicity-policy.md, \"Named exceptions\"): https://github.com/pedropaulovc/harmonic-analyzer/issues/2144#issuecomment-7171575340, corrected at https://github.com/pedropaulovc/harmonic-analyzer/issues/2144#issuecomment-7171657471.",
 ]
 
+# Rule T-grip, how high a part stands in the PM 6 in vise (workholding.vise-pm-6,
+# jaws 1.7695 in over the bed slideway): pick the parallels so that the lowest
+# Z any milling cutter reaches at the jaws (its edge within the jaw-clearance
+# floor of a jaw in plan) stands at least stickout_after_cut_min_mm above the
+# jaw tops, and of the parallels that do, the one leaving the least (the
+# deepest grip; with 1/8 in steps it lands in [.125, .250) in). The floor
+# above still holds every cutter move, and so do limits.vise_grip_min_mm and
+# limits.vise_grip_fraction_min (cad/process/shop/common.toml). Drill points
+# and pockets that stay off the jaws do not count. parallel_heights_mm are the
+# heights of the owned parallels (fixtures.parallels-lms-1232: 1/2 to 1-5/8 in
+# by 1/8 in, four of each), the only heights the rule chooses from.
+# cam_nc.grip_rows reports it for every vise section into grip.json beside the
+# posted programs; a recipe with ENFORCE_GRIP = True fails on it.
+[cnc.vise-grip]
+stickout_after_cut_min_mm = 3.175
+parallel_heights_mm = [12.7, 15.875, 19.05, 22.225, 25.4, 28.575, 31.75, 34.925, 38.1, 41.275]
+cite = [
+  "Owner (Pedro) ruling 2026-12-12, relayed by Main: adopt the machining-school vise rule for every CNC vise setup, then (same day) \"aim for 1/8 in above the jaws after the cut, never less\": the lowest milled Z at the jaws at least 1/8 in (3.175 mm) over the jaw tops, the owned parallel leaving the least such air; reason: .085 in over hard jaws (column clamp Setups 2-3 on 1-1/8 in parallels) is too little.",
+  "Introduction to Machining §9.5 (cad/process/shop/common.toml [limits]): no more than 1/8 in above the jaw plates beyond the cut; the owner's training-text basis, \"what is commonly taught in machining school\".",
+  "fixtures.parallels-lms-1232 (cad/config/shop-equipment/fixtures.toml): heights 1/2, 5/8, 3/4, 7/8, 1, 1-1/8, 1-1/4, 1-3/8, 1-1/2 and 1-5/8 in, × 25.4.",
+]
+
 # A machine reamer cuts its full diameter only above its 45° end chamfer, so
 # a reamed through hole is full size at its far face only when the programmed
 # tip passes that face by more than the chamfer's axial length plus
