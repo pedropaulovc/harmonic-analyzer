@@ -61,6 +61,7 @@ from sm_vn_knife_hanger_stud_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     LENGTH,
+    MIN_SUFFIX,
     SHANK_DIA,
     SKU,
     THREAD_LENGTH_MIN,
@@ -345,10 +346,15 @@ def _manufacturing_controls(adapter) -> None:
         ):
             raise RuntimeError(f"{name}@{feature}: cannot retain general tolerance")
     feature, name = "ThreadTailAcceptance", "ThreadLengthMin"
-    _, dimension = _named_dimension(adapter, feature, name)
+    display, dimension = _named_dimension(adapter, feature, name)
     tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
-    tolerance.Type = 5  # swTolMIN: nominal is the minimum acceptance size.
-    if not tolerance.SetValues(0.0, 0.0) or int(tolerance.Type) != 5:
+    tolerance.Type = 0  # swTolType_e.swTolNONE; single limit prints via MIN_SUFFIX.
+    display.SetText(2, MIN_SUFFIX)  # swDimensionTextSuffix; swTolMIN prints "min.".
+    if (
+        int(tolerance.Type) != 0
+        or str(display.GetText(2) or "") != MIN_SUFFIX
+        or not bool(display.ShowDimensionValue)
+    ):
         raise RuntimeError(f"{name}@{feature}: cannot retain MIN acceptance")
     for feature, names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature, names)
