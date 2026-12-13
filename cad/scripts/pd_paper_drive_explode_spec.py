@@ -149,7 +149,7 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
         "knob cup rearward",
         ("pd-transgear-knob-cup", "pd-vn-transgear-knob-cup-screw"),
         "z",
-        64.0,
+        92.0,
     ),
     ExplodeStep(
         "cup screw out of the cup", ("pd-vn-transgear-knob-cup-screw",), "z", 18.0
@@ -158,7 +158,7 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
     # on, so the shaft's teeth, the ring and the bush's hub read in fitting
     # order (2026-11-03 ENFORCE review of #2095's run 20261103T013313660Z,
     # r1/r3: the pinion was drawn partly inside ring 38).  The ring stops
-    # well short of the bush's hub, thrown 58 mm rearward with the plate below.
+    # well short of the bush's hub, thrown 86 mm rearward with the plate below.
     ExplodeStep("thrust ring rearward", ("pd-transgear-knob-thrust-ring",), "z", 12.0),
     # The plate off the arm's rear face with its pressed MHA-PD-28 bush (pressed
     # and reamed before the plate goes on the arm), its screws behind it and
@@ -166,13 +166,12 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
     # isometric drew the plate on the arm's top edge with the dowels hidden
     # under it (2026-10-27 ENFORCE review, r1, r2: balloon 20 landed on a
     # barely visible tip).  At 20 mm the dowels stood behind the arm's hub
-    # (ENFORCE reviews of 30dde0c577 and b1161da53b, two runs each: balloon
-    # 19 ended on a sliver at the hub's edge, 1.2 mm under its top), so they
-    # come 20 mm further out, which lifts them about 5 mm on the 2:3 sheet,
-    # and the plate and the knob cup with them; the cup's front stays about 6
-    # behind the moved bush's rear face.  The screws follow the plate at
-    # 18 mm, not 24: at 70/24/50 (cup 76) the view's balloon ring stood
-    # 199.1 mm in its 197.0 mm room (run 20261111T093403871Z).
+    # (ENFORCE reviews of 30dde0c577 and b1161da53b).  At 58/18/40 the lower
+    # dowel still clipped behind the arm's pivot round and both dowels kissed
+    # the plate's left edge (v57 machinist review, 2/3 clarity); 86/18/48
+    # (cup 92, keeping the cup's front ~6 mm behind the moved bush's rear face)
+    # opens a clear gap between arm, both dowels and plate so both dowels read
+    # in full and balloon 22's leader clears plate 20's upper-left corner.
     ExplodeStep(
         "arm plate rearward",
         (
@@ -181,7 +180,7 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
             "pd-vn-transgear-arm-plate-screw",
         ),
         "z",
-        58.0,
+        86.0,
     ),
     ExplodeStep(
         "plate screws rearward", ("pd-vn-transgear-arm-plate-screw",), "z", 18.0
@@ -190,7 +189,7 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
         "plate dowels rearward",
         ("pd-vn-transgear-arm-plate-locating-pin",),
         "z",
-        40.0,
+        48.0,
     ),
     # The disc cluster along its pin, in the order it goes on, each part a
     # clear gap from the next (round 11 review: the pin, rear bushing and
