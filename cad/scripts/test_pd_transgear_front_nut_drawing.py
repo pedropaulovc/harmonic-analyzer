@@ -75,6 +75,21 @@ def test_the_bevel_is_a_20_degree_cone_printed_by_its_axial_leg() -> None:
     assert spec.DRAWING_PRECISION_BY_NAME["BevelAxial"] == 2
 
 
+def test_the_bevel_axial_text_stands_outside_its_narrow_extension_lines() -> None:
+    """The .04 bevel leg spans only 5.08 mm at 5:1, narrower than the text
+    itself: offset the text right of the bevel-foot extension line and outside
+    arrowhead so neither extension line nor dimension line strikes '.04'."""
+    x, y = drawing.PROFILE_KEEP["BevelAxial"]
+    gap = drawing._BEVEL_FOOT_X - drawing._PROFILE_FRONT_X
+    assert gap == pytest.approx(spec.BEVEL_AXIAL * drawing._S, abs=1e-9)
+    assert gap < 0.006  # narrower than '.04' text width
+    # Right of the bevel-foot extension line with room for the outside arrow
+    # (~3.5 mm) plus half the '.04' text (~3.5 mm) and air.
+    assert x - drawing._BEVEL_FOOT_X >= 0.012
+    assert x < drawing._PROFILE_REAR_X
+    assert y > drawing._PROFILE_TOP + ARROW_TEXT_CLEARANCE_M
+
+
 def test_the_bevel_angle_is_drawn_exact_and_printed_in_its_own_wedge() -> None:
     """The profile's face edge stands at the spec's angle (the driving angle
     is verified against it), and the sheet's text sits in the wedge between
@@ -183,10 +198,12 @@ _RUN5_NUT_OD_X = 0.2440
 _RUN5_TAP_NOTES = ("#4-40 Tapped Hole", "#0-80 Tapped Hole")
 
 
-def _finish_method_box() -> Box:
-    """The method row's text, offset from the symbol and advanced per
+def _finish_method_box(
+    symbol: tuple[float, float] = drawing.REAR_FACE_SYMBOL,
+) -> Box:
+    """The method row's text, offset from ``symbol`` and advanced per
     character as run 5 measured it, scaled to the drawing's text height."""
-    sx, sy = drawing.REAR_FACE_SYMBOL
+    sx, sy = symbol
     k = drawing.FINISH_CHAR_HEIGHT / _RUN5_FINISH_HEIGHT
     advance = _RUN5_METHOD_BOX.width / (len(_RUN5_METHOD) * _RUN5_FINISH_HEIGHT)
     method = surface_finish_by_key(spec.SURFACE_FINISHES, "washer_face").production_method
@@ -203,28 +220,51 @@ def test_the_od_dimension_line_stands_clear_of_the_finish_method_row() -> None:
     """Run 20261130T215040293Z: the O.D.'s dimension line, 20 mm right of
     the rear face, ran through "THRUST ON MHA-PD-30" (text-on-line).  It
     now stands right of the row, clear of the iso note."""
-    box = _finish_method_box()
+    run5_box = _finish_method_box(_RUN5_FINISH_SYMBOL)
     # The model reproduces run 5's box from the symbol run 5 placed (the
     # audit prints 0.1 mm).
     assert spec.REAR_FACE_TARGET == _RUN5_METHOD
-    assert drawing.REAR_FACE_SYMBOL == pytest.approx(_RUN5_FINISH_SYMBOL, abs=1e-4)
     assert drawing.FINISH_CHAR_HEIGHT == _RUN5_FINISH_HEIGHT
     for got, want in zip(
-        (box.xmin, box.ymin, box.xmax, box.ymax),
+        (run5_box.xmin, run5_box.ymin, run5_box.xmax, run5_box.ymax),
         (_RUN5_METHOD_BOX.xmin, _RUN5_METHOD_BOX.ymin,
          _RUN5_METHOD_BOX.xmax, _RUN5_METHOD_BOX.ymax),
         strict=True,
     ):
         assert got == pytest.approx(want, abs=1e-4)
+    # The failing case: run 5's line crossed the row.
+    assert run5_box.xmin < _RUN5_NUT_OD_X < run5_box.xmax
+    box = _finish_method_box()
     # The dimension line spans the O.D.; the row lies inside that span.
     assert drawing._PROFILE_BOTTOM < box.ymin < box.ymax < drawing._PROFILE_TOP
-    # The failing case: run 5's line crossed the row.
-    assert box.xmin < _RUN5_NUT_OD_X < box.xmax
     x = drawing.PROFILE_KEEP["NutOd"][0]
+    assert x - _RUN6_OD_TEXT_LEFT_OF_LINE[0] - box.xmax >= ARROW_TEXT_CLEARANCE_M
     assert x - box.xmax >= ARROW_TEXT_CLEARANCE_M
     # Its vertical text (one cap height either side of the line) stays
     # well left of the isometric's note.
     assert x + drawing.FINISH_CHAR_HEIGHT + ARROW_TEXT_CLEARANCE_M < drawing.ISO_NOTE_XY[0]
+
+
+def test_rear_face_finish_has_angled_arrowed_leader_and_no_iso_21920_dash() -> None:
+    """At +6 mm right of the rear face, SolidWorks' ~6.35 mm bent shoulder
+    reached the vertical edge and buried the arrowhead vertically along it,
+    while ISO 21920-1 added a short profile dash above the triangle.  The
+    symbol now stands far enough right for a clear diagonal arrowed leader
+    and selects ISO 1302:2002 (no profile dash)."""
+    dx = drawing.REAR_FACE_SYMBOL[0] - drawing.REAR_FACE_PICK[0]
+    dy = drawing.REAR_FACE_PICK[1] - drawing.REAR_FACE_SYMBOL[1]
+    bent_shoulder_m = 0.00635
+    diagonal_dx = dx - bent_shoulder_m
+    assert diagonal_dx >= 0.008  # clear angled run left of the bent shoulder
+    assert dy >= 0.005
+    angle_deg = math.degrees(math.atan2(dy, diagonal_dx))
+    assert 20.0 <= angle_deg <= 60.0
+    source = inspect.getsource(drawing.build)
+    assert "_use_iso_1302_2002_surface_finish(drawing_model)" in source
+    assert "leader_attach_xy=REAR_FACE_PICK" in source
+    helper_source = inspect.getsource(drawing._use_iso_1302_2002_surface_finish)
+    assert "swDetailingSFSymbolStandard" in helper_source
+    assert "swDetailingSFSymbolStandard_1302_2002" in helper_source
 
 
 def test_solidworks_tapped_hole_notes_are_swept_not_placed() -> None:
