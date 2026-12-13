@@ -41,7 +41,6 @@ from types import SimpleNamespace
 
 from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
-from solidworks_mcp.adapters.sw_type_info import constant
 from solidworks_mcp.adapters.solidworks.drawing import (
     dimension_name,
     place_view,
@@ -505,19 +504,37 @@ _SECTION_OVERSHOOT = 0.005
 _SECTION_CENTERLINE_OVERSHOOT_MM = 1.5
 # swLineStyles_e.swLineCENTER = 4.
 _SW_LINE_CENTER = 4
-# Cutting-plane display (ASME Y14.2-2014 Sec. 3.5 / rule 9):
+# Cutting-plane display (ASME Y14.2-2014 Sec. 3.5 / rule 9; swconst.tlb R2026x):
 # - swDetailingSectionViewLineStyleDisplay (542) = 0 (StandardWithConnector):
 #   draw one whole line joining both section arrows rather than end stubs.
-# - swLineFontSectionLineThickness (61) = swLW_THICK2 (3): bold cutting-plane
+# - swLineFontSectionLineThickness (61) = 3 (swLW_THICK2): bold cutting-plane
 #   weight, heavier than visible edges so it stands out across the hex face.
-# - swLineFontSectionLineStyle (62) = swLineHIDDEN (1): equal-length thick
+# - swLineFontSectionLineStyle (62) = 1 (swLineHIDDEN): equal-length thick
 #   dashes, eliminating the PHANTOM gap-dot-dot-gap dead zone across the ~14 mm
 #   lower half of Bottom View.
-_SECTION_LINE_STANDARD_WITH_CONNECTOR = 0
-_SECTION_LINE_PREFERENCES: tuple[tuple[str, int | str], ...] = (
-    ("swDetailingSectionViewLineStyleDisplay", _SECTION_LINE_STANDARD_WITH_CONNECTOR),
-    ("swLineFontSectionLineThickness", "swLW_THICK2"),
-    ("swLineFontSectionLineStyle", "swLineHIDDEN"),
+_DETAILING_NO_OPTION = 0
+_PREF_SECTION_LINE_STYLE_DISPLAY = 542
+_SECTION_LINE_STYLE_CONNECTED = 0
+_PREF_SECTION_LINE_THICKNESS = 61
+_SECTION_LINE_THICKNESS_THICK2 = 3
+_PREF_SECTION_LINE_STYLE = 62
+_SECTION_LINE_STYLE_HIDDEN = 1
+_SECTION_LINE_PREFERENCES: tuple[tuple[str, int, int], ...] = (
+    (
+        "swDetailingSectionViewLineStyleDisplay",
+        _PREF_SECTION_LINE_STYLE_DISPLAY,
+        _SECTION_LINE_STYLE_CONNECTED,
+    ),
+    (
+        "swLineFontSectionLineThickness",
+        _PREF_SECTION_LINE_THICKNESS,
+        _SECTION_LINE_THICKNESS_THICK2,
+    ),
+    (
+        "swLineFontSectionLineStyle",
+        _PREF_SECTION_LINE_STYLE,
+        _SECTION_LINE_STYLE_HIDDEN,
+    ),
 )
 # Seat flag pick sits 0.35 half-width off the hex axis, clear of the rod tap
 # and symmetric across section mirroring.
@@ -643,13 +660,14 @@ def _set_connected_section_lines(drawing_model: Any) -> None:
     """Draw one whole bold dashed cutting-plane line joining both section arrows
     (ASME Y14.2M Sec. 3.5 / rule 9)."""
     extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
-    option = constant("swDetailingNoOptionSpecified")
-    for pref_name, value_spec in _SECTION_LINE_PREFERENCES:
-        preference = constant(pref_name)
-        value = constant(value_spec) if isinstance(value_spec, str) else value_spec
-        if not extension.SetUserPreferenceInteger(preference, option, value):
+    for pref_name, preference, value in _SECTION_LINE_PREFERENCES:
+        if not extension.SetUserPreferenceInteger(
+            preference, _DETAILING_NO_OPTION, value
+        ):
             raise RuntimeError(f"failed to set section line preference {pref_name}")
-        actual = int(extension.GetUserPreferenceInteger(preference, option))
+        actual = int(
+            extension.GetUserPreferenceInteger(preference, _DETAILING_NO_OPTION)
+        )
         if actual != value:
             raise RuntimeError(
                 f"section line preference {pref_name} did not persist: "
