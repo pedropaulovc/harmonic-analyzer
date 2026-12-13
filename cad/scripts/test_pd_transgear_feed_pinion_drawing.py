@@ -1345,7 +1345,7 @@ def test_outside_view_crops_past_the_run_out_limit() -> None:
 def test_the_cropped_view_c_has_a_break_on_the_boss() -> None:
     """VIEW C shows a visible Ø.313 boss stub terminated by a prominent
     conventional long-break line well right of .543 max.'s extension line,
-    and labels itself VIEW C (PARTIAL) (rules 9 and 25)."""
+    and labels itself VIEW C PARTIAL (rules 9 and 25)."""
     assert drawing.LEFT_CAPTION == f"VIEW {drawing.OUTSIDE_VIEW_LETTER}\nPARTIAL"
     caption = _note_box(drawing.LEFT_CAPTION, (0.0, 0.0))
     assert caption.xmax - caption.xmin <= drawing._LEFT_CAPTION_WIDTH
@@ -1512,3 +1512,46 @@ def test_boss_root_prints_a_maximum_the_hub_mouths_clear() -> None:
         math.pi * r * r * (spec.OVERALL_LENGTH - spec.FACE_WIDTH)
         + 2.0 * math.pi * ((1 - math.pi / 4) * r * c * c + (5 / 6 - math.pi / 4) * c**3)
     )
+
+
+def test_section_cutting_plane_sets_connected_line_style_before_creation() -> None:
+    """Rule 9: cutting plane B-B runs continuously arrow-to-arrow via
+    swDetailingSectionViewLineStyleDisplay (542) = StandardWithConnector (0),
+    configured with readback before create_section_view."""
+    import inspect
+    from types import SimpleNamespace
+
+    assert drawing._SECTION_LINE_STYLE_DISPLAY == 542
+    assert drawing._SECTION_LINE_STYLE_CONNECTED == 0
+
+    class _FakeExtension:
+        def __init__(self, *, accept: bool = True, readback: int = 0) -> None:
+            self.accept = accept
+            self.readback = readback
+            self.calls: list[tuple[int, int, int]] = []
+
+        def SetUserPreferenceInteger(self, pref: int, opt: int, value: int) -> bool:
+            self.calls.append((pref, opt, value))
+            return self.accept
+
+        def GetUserPreferenceInteger(self, pref: int, opt: int) -> int:
+            assert (pref, opt) == (542, 0)
+            return self.readback
+
+    ok_ext = _FakeExtension(accept=True, readback=0)
+    drawing._set_connected_section_lines(SimpleNamespace(Extension=ok_ext))
+    assert ok_ext.calls == [(542, 0, 0)]
+
+    with pytest.raises(RuntimeError, match="failed to set"):
+        drawing._set_connected_section_lines(
+            SimpleNamespace(Extension=_FakeExtension(accept=False, readback=0))
+        )
+    with pytest.raises(RuntimeError, match="did not persist"):
+        drawing._set_connected_section_lines(
+            SimpleNamespace(Extension=_FakeExtension(accept=True, readback=1))
+        )
+
+    build_src = inspect.getsource(drawing.build)
+    set_pos = build_src.index("_set_connected_section_lines(drawing_model)")
+    create_pos = build_src.index("create_section_view(")
+    assert set_pos < create_pos

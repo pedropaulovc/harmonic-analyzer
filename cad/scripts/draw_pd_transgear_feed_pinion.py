@@ -466,10 +466,10 @@ RIGHT_KEEP: dict[str, tuple[float, float]] = {
 # level with the foot of the overall's nose extension line (B-B, x 271.0
 # mm), so it starts right of it (run 20261120T234009484Z, text-on-line,
 # 6 mm left of here).
-# The view stands at x = 350.0 mm, y = 125.0 mm: raised 5 mm above r2 so
-# .543 max.'s dimension line and extension overrun stand >5 mm clear of the
-# title block's top border (66.0 mm), and shifted 3 mm left so the visible
-# boss stub and the two-line VIEW C (PARTIAL) caption stay comfortably inside
+# The view stands at x = 351.0 mm, y = 125.0 mm: raised 5 mm above r2 so
+# .543 max.'s dimension line and extension overrun stand ~5 mm clear of the
+# title block's top border (66.0 mm), and shifted 2 mm left so the visible
+# boss stub and the two-line VIEW C PARTIAL caption stay comfortably inside
 # the right border while .400 min. and .543 max. still clear B-B's nose line.
 _LEFT_REAR_X = 0.3510
 LEFT_CENTER = (_LEFT_REAR_X + OVERALL_LENGTH / 2.0 * VIEW_SCALE[0] / 1000.0, 0.125)
@@ -482,7 +482,7 @@ _LEFT_BOTTOM = LEFT_CENTER[1] - HALF_OD
 # stub (z = 15.8 mm: 2.21 mm model / 6.6 mm on sheet past the .535 step and
 # 2.01 mm model / 6.0 mm on sheet past .543 max., short of the .63 D-flat end
 # wall), terminated by a prominent conventional break line and explicitly
-# labelled VIEW C (PARTIAL).  At 0.2 mm past .543 max. (1.2 mm on paper past
+# labelled VIEW C PARTIAL.  At 0.2 mm past .543 max. (1.2 mm on paper past
 # the step), the stub and break line were visually buried under .543 max.'s
 # extension line (gemini-4-neon-high blind review, 2/2 blocker).
 OUTSIDE_CROP_Z = 15.8
@@ -530,7 +530,7 @@ LEFT_KEEP: dict[str, tuple[float, float]] = {
 # 94.75)-(388.94, 137.25) mm become the box (337.18, 89.71)-(398.73, 142.29),
 # and a caption 1.7 mm inside it failed the layout audit.  The margins below
 # are those, rounded up to 0.1 mm (left, bottom, right, top), and the two-line
-# caption's extent covers "VIEW C\n(PARTIAL)" at 3.5 mm caps.
+# caption's extent covers "VIEW C\nPARTIAL" at 3.5 mm caps.
 VIEW_C_NATIVE_MARGINS = (0.0058, 0.0051, 0.0098, 0.0051)
 VIEW_C_NATIVE_BOX = (
     OUTSIDE_CROP_FENCE[0] - VIEW_C_NATIVE_MARGINS[0],
@@ -817,6 +817,31 @@ def _create_section_axis_centerline(
     if centerline is None:
         raise RuntimeError(f"failed to create section-axis centerline ({label})")
     return centerline
+
+
+# swUserPreferenceIntegerValue_e.swDetailingSectionViewLineStyleDisplay (542)
+# and swDetailingSectionViewLineStyleDisplay_StandardWithConnector (0).
+_SECTION_LINE_STYLE_DISPLAY = 542
+_SECTION_LINE_STYLE_CONNECTED = 0
+
+
+def _set_connected_section_lines(drawing_model: Any) -> None:
+    """One whole cutting-plane line joins each pair of section arrows.
+
+    Sets ``swDetailingSectionViewLineStyleDisplay`` (542) to
+    ``StandardWithConnector`` (0) with readback before creating section B-B
+    (rule 9: arrows standing alone are not a cutting plane).
+    """
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    if not extension.SetUserPreferenceInteger(
+        _SECTION_LINE_STYLE_DISPLAY, 0, _SECTION_LINE_STYLE_CONNECTED
+    ):
+        raise RuntimeError("failed to set connected section cutting lines")
+    if (
+        extension.GetUserPreferenceInteger(_SECTION_LINE_STYLE_DISPLAY, 0)
+        != _SECTION_LINE_STYLE_CONNECTED
+    ):
+        raise RuntimeError("section cutting-line style did not persist")
 
 
 def _pin_sheet_scale(adapter: Any) -> None:
@@ -1299,6 +1324,7 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, str(SOURCE), END_VIEW_ORIENTATION, *FRONT_CENTER, scale=VIEW_SCALE
     )
     _pin_sheet_scale(adapter)
+    _set_connected_section_lines(drawing_model)
     right = create_section_view(
         adapter,
         front,
