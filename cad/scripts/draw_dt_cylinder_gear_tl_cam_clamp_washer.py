@@ -87,10 +87,10 @@ PROFILE_BOTTOM = PROFILE_CENTER[1] - OD_HALF
 
 # Text blocks, from the hub plug's farm layout audit: a block placed beside
 # its dimension's extension lines centres on the keep point, rows from about
-# 8 mm above to 7 mm below it; rows about 2 mm a character wide (the OD's
-# 23-character rows, the thickness's 19, the bore's 13).
+# 8 mm above to 7 mm below it; rows about 2 mm a character wide (the bare
+# Ø.47 OD is 4 characters, the thickness's 19, the bore's 13).
 LENGTH_BLOCK_HALF_WIDTH = 0.020
-OD_BLOCK_HALF_WIDTH = 0.024
+OD_BLOCK_HALF_WIDTH = 0.008
 BORE_BLOCK_HALF_WIDTH = 0.016
 BLOCK_BELOW = 0.008
 BLOCK_ABOVE = 0.009
@@ -114,8 +114,8 @@ PROFILE_KEEP = {
     ),
 }
 # The OD's dimension line runs right of the profile, between its extension
-# lines, its block centred on it.
-OD_ON_PROFILE = (BEARING_X + OD_BLOCK_HALF_WIDTH + 0.022, PROFILE_CENTER[1])
+# lines, its bare Ø.47 value centred on it.
+OD_ON_PROFILE = (BEARING_X + OD_BLOCK_HALF_WIDTH + 0.014, PROFILE_CENTER[1])
 MOVED = {"WasherOD": OD_ON_PROFILE}
 if set(FACE_KEEP) | set(PROFILE_KEEP) != set().union(*spec.DRAWING_DIMENSIONS.values()):
     raise AssertionError("the clamp washer sheet does not place every marked dimension")
@@ -183,7 +183,6 @@ requirement(
             ("OD", "UNIT", (_SELF, "OD_ON_PROFILE")),
         ),
         "dia_nominal": (spec.OD, ("OD",)),
-        "callout": (_C["WasherOD"], ("DIMENSION_CALLOUTS",)),
     },
     precision={"dia": _P["WasherOD"]},
 )
@@ -211,11 +210,13 @@ requirement(
 
 
 def _assert_part_text(adapter: Any, annotations: list[Any]) -> None:
-    """The part authors every callout below its value; the import must carry
-    each unchanged (the drawing never writes them, #1942)."""
+    """The part authors every callout below its value (and leaves unannotated
+    dimensions empty); the import must carry each unchanged (the drawing never
+    writes them, #1942)."""
     # swDimensionTextCalloutBelow 4.
     expected = {
-        (4, name): text for name, text in spec.DIMENSION_CALLOUTS_BY_NAME.items()
+        (4, name): spec.DIMENSION_CALLOUTS_BY_NAME.get(name, "")
+        for name in spec.DRAWING_PRECISION_BY_NAME
     }
     found: dict[tuple[int, str], str] = {}
     for raw in annotations:

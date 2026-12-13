@@ -14,7 +14,7 @@ here; the grade's reason is in the necessity register.
 
 - OD: Ø.47 at the title block's .XX: at .46-.48 the fixture's tool-sweep,
   bearing and brass-margin checks all still hold, so it takes no third
-  place (rule 4, 2026-11-30); its callout names the cam it stays inside.
+  place (rule 4, 2026-11-30) and prints bare Ø.47 without narration (rule 7).
 - Bore: #9 drill (.1960) through, under DRILLED HOLES; it clears the 10-32
   screw and the wall to the OD is far over rule 17's target.
 - Thickness: .045 at .XXX, off the .XX grid; the fixture's screw-engagement
@@ -52,7 +52,7 @@ INCH = 25.4
 
 # Mirrored mates (asserted against their registry rows in the pytest). The
 # screw prints by its same-parent short form (the TL-nn of this sheet's own
-# number); the gear is named as the part whose cam the OD stays inside.
+# number); GEAR_NUMBER is this kit's parent prefix.
 GEAR_NUMBER = "MHA-DT-12"
 SCREW_NUMBER = "MHA-DT-12-TL-VN-52"
 SCREW_SHORT = SCREW_NUMBER.removeprefix(f"{GEAR_NUMBER}-")
@@ -126,11 +126,11 @@ for _feature, _names in DRAWING_DIMENSIONS.items():
         )
 # Callouts the PART authors below each value (the drawing imports and reads
 # them back, #1942). The bore is the drill and DRILLED HOLES (rules 3, 12);
-# the OD (.XX) and the thickness (.XXX) each name what they hold, once
-# (rules 3, 7).
+# the thickness (.XXX) names what it holds, once (rules 3, 7); the overall
+# OD (.XX) takes the title block's general band and carries no text below
+# its value (rule 7).
 DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     PROFILE: {
-        "WasherOD": f"STAYS INSIDE THE CAM OF\n{GEAR_NUMBER} CYLINDER GEAR",
         "WasherBore": f"{drill_process(BORE_HOLE)} THRU",
     },
     BODY: {"WasherThick": f"SETS {SCREW_SHORT} SCREW\nENGAGEMENT"},
@@ -140,8 +140,8 @@ DIMENSION_CALLOUTS_BY_NAME: dict[str, str] = {
     for callouts in DIMENSION_CALLOUTS.values()
     for name, text in callouts.items()
 }
-if set(DIMENSION_CALLOUTS_BY_NAME) != set(DRAWING_PRECISION_BY_NAME):
-    raise AssertionError("every marked clamp washer dimension carries its callout")
+if not set(DIMENSION_CALLOUTS_BY_NAME) <= set(DRAWING_PRECISION_BY_NAME):
+    raise AssertionError("every clamp washer callout names a marked dimension")
 
 # Analytic volume (mm^3): one annulus (edge breaks are not modelled).
 V_WASHER = math.pi / 4.0 * (OD**2 - BORE_DIA**2) * THICKNESS
