@@ -7,10 +7,11 @@ model dimension (mg_magnifier_assembly_spec). The front view prints the lever
 group's two operator settings, the clamp station and the fixture drop. Every
 other view carries a letter (drawing-guidelines.md rules 9 and 26), its
 boundary circle or viewing arrow drawn on the right side view:
-- DETAIL A (2:1) shows everything its rectangular boundary takes in: the
-  bar, the column clamp's front arc and screws, the axle, the spacer and
-  the whole wheel stack on the axle (items 14-18), so nothing inside the
-  boundary is left out (issue #3658). It
+- DETAIL A (2:1) is marked by a closed detail circle on the right side view
+  and cropped to a compact rectangular fence taking in the bar, the column
+  clamp's front arc and screws, the axle, the spacer and the whole wheel stack
+  on the axle (items 14-18), so nothing inside the boundary is left out
+  (issue #3658). It
   prints, as references, the model's shank-step station from the spacer's
   outer face (owner ruling 2026-11-24, fit audit part 2, C11: the axle is
   set to the trial stack; the wheel hub hides the step once it is fitted)
@@ -505,9 +506,10 @@ class StackDetail:
     the detail's lowest printed edge stands, in model mm; the crop itself
     does not print except where it cuts a part.
 
-    Its boundary, on the right side view and as the crop, is either a circle
-    of ``radius_mm`` round ``centre_d`` or, with ``fence_mm`` (d low, rise
-    low, d high, rise high, model mm from the axle line), a rectangle.
+    Its crop is either a circle of ``radius_mm`` round ``centre_d`` or, with
+    ``fence_mm`` (d low, rise low, d high, rise high, model mm from the axle
+    line), a rectangle paired with a closed ``parent_circle_mm`` boundary on
+    the right side view.
     """
 
     title: str
@@ -521,8 +523,12 @@ class StackDetail:
     orientation: str = stack.DRAWING_LEFT_VIEW
     # Detail letter sits outside its boundary on the right view toward this corner (x, y signs).
     letter_corner: tuple[int, int] = (1, 1)
-    # Optional (centre_d, radius_mm) closed detail circle on the parent view
-    # when the enlarged view itself uses a compact rectangular crop fence.
+    # Optional (dx, dy) sheet-metre offset from the circle's 45-degree rim point
+    # to the letter note, used with a straight leader when the detail circle sits
+    # nested inside another detail circle.
+    letter_leader_offset: tuple[float, float] | None = None
+    # Closed (centre_d, radius_mm) detail circle on the parent view when the
+    # enlarged view itself uses a compact rectangular crop fence.
     parent_circle_mm: tuple[float, float] | None = None
     # Cut BREAK_OUT_WINDOW_MM to the axle's mid-plane before dimensioning.
     break_out: bool = False
@@ -534,19 +540,34 @@ class StackDetail:
             d_low, rise_low, d_high, rise_high = self.fence_mm
             if not (d_low < self.centre_d < d_high and rise_low < 0.0 < rise_high):
                 raise AssertionError(f"{self.title}'s fence must hold its anchor")
+            if self.parent_circle_mm is None:
+                raise AssertionError(
+                    f"{self.title}'s rectangular fence requires a parent_circle_mm"
+                )
         if self.parent_circle_mm is not None:
+            if self.fence_mm is None:
+                raise AssertionError(
+                    f"{self.title}'s parent_circle_mm applies only with a rectangular fence"
+                )
             p_centre, p_radius = self.parent_circle_mm
             if p_radius <= 0.0:
                 raise AssertionError(f"{self.title}'s parent circle needs a positive radius")
-            if self.fence_mm is not None:
-                d_low, _rise_low, d_high, _rise_high = self.fence_mm
-                if not (
-                    p_centre - p_radius <= d_low + 1e-9
-                    and d_high <= p_centre + p_radius + 1e-9
-                ):
-                    raise AssertionError(
-                        f"{self.title}'s parent circle must enclose its fence span"
-                    )
+            d_low, rise_low, d_high, rise_high = self.fence_mm
+            if any(
+                math.hypot(d - p_centre, rise) > p_radius + 1e-9
+                for d in (d_low, d_high)
+                for rise in (rise_low, rise_high)
+            ):
+                raise AssertionError(
+                    f"{self.title}'s parent circle must enclose all four fence corners"
+                )
+
+    @property
+    def parent_boundary_circle_mm(self) -> tuple[float, float]:
+        """(centre_d, radius_mm) of the closed detail circle on the right side view."""
+        if self.parent_circle_mm is not None:
+            return self.parent_circle_mm
+        return self.centre_d, self.radius_mm
 
     @property
     def letter(self) -> str:
@@ -783,22 +804,30 @@ if (
 # vertically; all parts inside the boundary render as in the right-side view.
 # On the 1:4 right-side parent view, a tight 11 mm-tall rectangle hugs the bar
 # and drum edges so closely that it disappears into the silhouette; mark DETAIL A
-# there with a visible closed detail circle spanning from the same left edge past
+# there with a visible closed detail circle enclosing all four fence corners and
 # DETAIL B's circle (cleanly enclosing DETAIL B without crossing it).
 # DETAIL B's circle spans from the spigot face to the axle tip.
 _ENDSHAKE_CENTRE_D = (stack.HUB_FRONT_D + TIP_Y) / 2.0
 _ENDSHAKE_RADIUS = 7.0
 _PRESSED_D_MARGIN = 5.0
 _PRESSED_TIP_MARGIN = 2.0
+_PRESSED_PARENT_MARGIN = 2.0
 _PRESSED_PARENT_CLEAR_B = 2.0
-_PRESSED_PARENT_LEFT_D = stack.BAR_FAR_D - _PRESSED_D_MARGIN
-_PRESSED_PARENT_RIGHT_D = max(
-    stack.THREAD_END_D + _PRESSED_TIP_MARGIN,
-    _ENDSHAKE_CENTRE_D + _ENDSHAKE_RADIUS + _PRESSED_PARENT_CLEAR_B,
-)
-_PRESSED_PARENT_CENTRE_D = (_PRESSED_PARENT_LEFT_D + _PRESSED_PARENT_RIGHT_D) / 2.0
-_PRESSED_PARENT_RADIUS_MM = (_PRESSED_PARENT_RIGHT_D - _PRESSED_PARENT_LEFT_D) / 2.0
 PRESSED_FENCE_RISE = 11.0
+_PRESSED_FENCE_LEFT_D = stack.BAR_FAR_D - _PRESSED_D_MARGIN
+_PRESSED_FENCE_RIGHT_D = stack.THREAD_END_D + _PRESSED_TIP_MARGIN
+_PRESSED_PARENT_CENTRE_D = (_PRESSED_FENCE_LEFT_D + _PRESSED_FENCE_RIGHT_D) / 2.0
+_PRESSED_FENCE_CORNER_RADIUS_MM = math.hypot(
+    (_PRESSED_FENCE_RIGHT_D - _PRESSED_FENCE_LEFT_D) / 2.0,
+    PRESSED_FENCE_RISE,
+)
+_PRESSED_PARENT_RADIUS_MM = max(
+    _PRESSED_FENCE_CORNER_RADIUS_MM + _PRESSED_PARENT_MARGIN,
+    abs(_ENDSHAKE_CENTRE_D - _PRESSED_PARENT_CENTRE_D)
+    + _ENDSHAKE_RADIUS
+    + _PRESSED_PARENT_CLEAR_B,
+)
+_PRESSED_PARENT_RIGHT_D = _PRESSED_PARENT_CENTRE_D + _PRESSED_PARENT_RADIUS_MM
 PRESSED = StackDetail(
     notes.PRESS_DETAIL_TITLE,
     (2, 1),
@@ -823,9 +852,9 @@ PRESSED = StackDetail(
     ),
     PRESSED_FENCE_RISE,
     fence_mm=(
-        _PRESSED_PARENT_LEFT_D,
+        _PRESSED_FENCE_LEFT_D,
         -PRESSED_FENCE_RISE,
-        stack.THREAD_END_D + _PRESSED_TIP_MARGIN,
+        _PRESSED_FENCE_RIGHT_D,
         PRESSED_FENCE_RISE,
     ),
     # Label carries title and scale only (matching DETAIL B); bond details live in steps/NOTE 1.
@@ -893,6 +922,10 @@ ENDSHAKE = StackDetail(
     math.sqrt(_ENDSHAKE_RADIUS**2 - (_ENDSHAKE_CENTRE_D - stack.HUB_FRONT_D) ** 2),
     radius_mm=_ENDSHAKE_RADIUS,
     letter_corner=(1, 1),
+    # DETAIL B's circle sits nested inside DETAIL A's circle; tie letter B
+    # directly to Circle B's upper-right rim with a straight leader so Circle A's
+    # arc cannot separate B from its boundary.
+    letter_leader_offset=(0.005, 0.008),
 )
 if (PRESSED.letter, ENDSHAKE.letter) != (
     notes.PRESS_DETAIL_LETTER,
@@ -959,14 +992,15 @@ if (
     raise AssertionError("each lettered view needs its own viewing arrow")
 
 
-def boundary_letter_xy(
-    box: tuple[float, float, float, float], corner: tuple[int, int]
+def circle_rim_xy(
+    centre: tuple[float, float], radius: float, corner: tuple[int, int]
 ) -> tuple[float, float]:
-    """Top-left of a detail letter standing off its boundary's sheet box
-    (left, bottom, right, top) toward ``corner``."""
-    x = box[2] + DETAIL_LETTER_GAP if corner[0] > 0 else box[0] - DETAIL_LETTER_GAP - LETTER_BOX[0]
-    y = box[3] + DETAIL_LETTER_GAP + LETTER_BOX[1] if corner[1] > 0 else box[1] - DETAIL_LETTER_GAP
-    return x, y
+    """Point on a boundary circle along the 45-degree ray toward ``corner``."""
+    reach = radius * math.sqrt(0.5)
+    return (
+        centre[0] + (reach if corner[0] > 0 else -reach),
+        centre[1] + (reach if corner[1] > 0 else -reach),
+    )
 
 
 def circle_letter_xy(
@@ -1411,60 +1445,40 @@ def _ink_segment(adapter: Any, segment: Any, style: int, *, label: str) -> None:
 def _mark_right_side_view(
     adapter: Any, view: Any, source_step: Callable[[str], None]
 ) -> None:
-    """DETAIL A's and B's boundaries and VIEW C's and D's viewing arrows on
-    the right side view (MG LEFT); every mark is view-owned, so it moves
-    with the view (draw_ch_channel_assembly._mark_detail). Both DETAIL A and
-    DETAIL B draw closed detail circles on the right side view."""
+    """DETAIL A's and B's boundary circles and VIEW C's and D's viewing arrows
+    on the right side view (MG LEFT); every mark is view-owned, so it moves
+    with the view (draw_ch_channel_assembly._mark_detail)."""
     numerator, denominator = SHEET_SCALE
     for detail in (PRESSED, ENDSHAKE):
         label = f"right side view {detail.title} boundary"
-        if detail.parent_circle_mm is not None:
-            parent_centre_d, parent_radius_mm = detail.parent_circle_mm
-            centre = model_point_in_view(
-                adapter, view, detail.model_m(parent_centre_d), label=label
+        centre_d, radius_mm = detail.parent_boundary_circle_mm
+        centre = model_point_in_view(
+            adapter, view, detail.model_m(centre_d), label=label
+        )
+        centre = (float(centre[0]), float(centre[1]))
+        radius = radius_mm * numerator / denominator / 1000.0
+        segment = _sketch_in_view(
+            adapter,
+            view,
+            "circle",
+            (centre, (centre[0] + radius, centre[1])),
+            label=label,
+        )
+        _ink_segment(adapter, segment, CONTINUOUS_LINE_STYLE, label=label)
+        if detail.letter_leader_offset is not None:
+            rim = circle_rim_xy(centre, radius, detail.letter_corner)
+            text_xy = (
+                rim[0] + detail.letter_leader_offset[0],
+                rim[1] + detail.letter_leader_offset[1],
             )
-            centre = (float(centre[0]), float(centre[1]))
-            radius = parent_radius_mm * numerator / denominator / 1000.0
-            boundary = (
-                _sketch_in_view(
-                    adapter, view, "circle", (centre, (centre[0] + radius, centre[1])), label=label
-                ),
+            add_leader_note(
+                adapter, detail.letter, text_xy=text_xy, attach_xy=rim, view=view, label=label
             )
-            letter_xy = circle_letter_xy(centre, radius, detail.letter_corner)
-        elif detail.fence_mm is None:
-            centre = model_point_in_view(adapter, view, detail.model_centre_m, label=label)
-            centre = (float(centre[0]), float(centre[1]))
-            radius = detail.radius_mm * numerator / denominator / 1000.0
-            boundary = (
-                _sketch_in_view(
-                    adapter, view, "circle", (centre, (centre[0] + radius, centre[1])), label=label
-                ),
-            )
-            box = (centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius)
-            letter_xy = boundary_letter_xy(box, detail.letter_corner)
         else:
-            d_low, rise_low, d_high, rise_high = detail.fence_mm
-            corners = [
-                tuple(float(value) for value in model_point_in_view(
-                    adapter, view, detail.model_m(d, rise), label=label
-                ))[:2]
-                for d, rise in ((d_low, rise_low), (d_high, rise_high))
-            ]
-            box = (
-                min(x for x, _ in corners),
-                min(y for _, y in corners),
-                max(x for x, _ in corners),
-                max(y for _, y in corners),
-            )
-            boundary = _sketch_in_view(
-                adapter, view, "rectangle", ((box[0], box[3]), (box[2], box[1])), label=label
-            )
-            letter_xy = boundary_letter_xy(box, detail.letter_corner)
-        for segment in boundary:
-            _ink_segment(adapter, segment, CONTINUOUS_LINE_STYLE, label=label)
-        _activate(adapter, view, label=label)
-        if add_note(adapter, detail.letter, *letter_xy) is None:
-            raise RuntimeError(f"failed to letter the {label}")
+            _activate(adapter, view, label=label)
+            letter_xy = circle_letter_xy(centre, radius, detail.letter_corner)
+            if add_note(adapter, detail.letter, *letter_xy) is None:
+                raise RuntimeError(f"failed to letter the {label}")
         source_step(label)
     for arrow in VIEW_ARROWS:
         label = f"right side view VIEW {arrow.letter} viewing arrow"

@@ -1291,23 +1291,33 @@ def test_the_lettered_views_are_marked_on_the_right_side_view() -> None:
         drawing.ENDSHAKE.label_text,
     ):
         assert "VIEW FROM" not in text
-    # Each detail's letter stands outside its boundary toward its corner.
+    # Each detail's circle letter stands DETAIL_LETTER_GAP outside the rim along
+    # the 45-degree ray toward its corner.
     for detail in (drawing.PRESSED, drawing.ENDSHAKE):
-        left, top = drawing.boundary_letter_xy((-0.010, -0.010, 0.010, 0.010), detail.letter_corner)
+        left, top = drawing.circle_letter_xy((0.0, 0.0), 0.010, detail.letter_corner)
         box = (left, top - drawing.LETTER_BOX[1], left + drawing.LETTER_BOX[0], top)
         nearest = (
             min(max(0.0, box[0]), box[2]) if box[0] > 0 or box[2] < 0 else 0.0,
             min(max(0.0, box[1]), box[3]) if box[1] > 0 or box[3] < 0 else 0.0,
         )
-        assert math.hypot(*nearest) > 0.010
+        assert math.hypot(*nearest) == pytest.approx(0.010 + drawing.DETAIL_LETTER_GAP)
+        rim = drawing.circle_rim_xy((0.0, 0.0), 0.010, detail.letter_corner)
+        assert math.hypot(*rim) == pytest.approx(0.010)
     # DETAIL A draws a closed parent circle on the right side view enclosing
-    # its fence span and DETAIL B's circle, while stopping short of the rear
-    # column clamp and clearing VIEW D's arrow tip.
+    # all four 2D corners of its rectangular fence and DETAIL B's circle, while
+    # stopping short of the rear column clamp and clearing VIEW D's arrow tip.
     assert drawing.PRESSED.parent_circle_mm is not None
-    p_centre, p_radius = drawing.PRESSED.parent_circle_mm
+    p_centre, p_radius = drawing.PRESSED.parent_boundary_circle_mm
+    assert (p_centre, p_radius) == drawing.PRESSED.parent_circle_mm
+    assert drawing.ENDSHAKE.parent_boundary_circle_mm == (
+        drawing.ENDSHAKE.centre_d,
+        drawing.ENDSHAKE.radius_mm,
+    )
     assert drawing.PRESSED.fence_mm is not None
-    assert p_centre - p_radius <= drawing.PRESSED.fence_mm[0] + 1e-9
-    assert drawing.PRESSED.fence_mm[2] <= p_centre + p_radius + 1e-9
+    d_low, rise_low, d_high, rise_high = drawing.PRESSED.fence_mm
+    for d in (d_low, d_high):
+        for rise in (rise_low, rise_high):
+            assert math.hypot(d - p_centre, rise) < p_radius - 1.0
     # Strictly encloses DETAIL B's circle with positive clearance (no crossing).
     assert (
         abs(drawing.ENDSHAKE.centre_d - p_centre) + drawing.ENDSHAKE.radius_mm
@@ -1320,14 +1330,35 @@ def test_the_lettered_views_are_marked_on_the_right_side_view() -> None:
     # Clears VIEW D's viewing arrow tip.
     view_d_tip_d = stack.BAR_FRONT_Z - drawing.VIEW_ARROWS[1].tip_mm[2]
     assert view_d_tip_d > p_centre + p_radius + 1.0
-    # circle_letter_xy stands DETAIL_LETTER_GAP outside the rim along the 45-deg ray.
-    a_left, a_top = drawing.circle_letter_xy((0.0, 0.0), 0.010, drawing.PRESSED.letter_corner)
-    a_box = (a_left, a_top - drawing.LETTER_BOX[1], a_left + drawing.LETTER_BOX[0], a_top)
-    a_nearest = (
-        min(max(0.0, a_box[0]), a_box[2]) if a_box[0] > 0 or a_box[2] < 0 else 0.0,
-        min(max(0.0, a_box[1]), a_box[3]) if a_box[1] > 0 or a_box[3] < 0 else 0.0,
-    )
-    assert math.hypot(*a_nearest) == pytest.approx(0.010 + drawing.DETAIL_LETTER_GAP)
+    # DETAIL B sits nested inside DETAIL A's circle, so its letter uses a leader
+    # directly onto Circle B's rim while standing clear outside Circle A and
+    # above VIEW D's arrow.
+    assert drawing.PRESSED.letter_leader_offset is None
+    assert drawing.ENDSHAKE.letter_leader_offset is not None
+    sheet_mm = drawing.SHEET_SCALE[0] / drawing.SHEET_SCALE[1] / 1000.0
+    b_centre = ((drawing.ENDSHAKE.centre_d - p_centre) * sheet_mm, 0.0)
+    b_radius = drawing.ENDSHAKE.radius_mm * sheet_mm
+    b_rim = drawing.circle_rim_xy(b_centre, b_radius, drawing.ENDSHAKE.letter_corner)
+    b_left = b_rim[0] + drawing.ENDSHAKE.letter_leader_offset[0]
+    b_top = b_rim[1] + drawing.ENDSHAKE.letter_leader_offset[1]
+    b_bottom = b_top - drawing.LETTER_BOX[1]
+    assert math.hypot(b_left, b_bottom) > p_radius * sheet_mm + 0.002
+    assert b_bottom > drawing.LETTER_BOX[1]  # well above VIEW D along rise = 0
+
+
+def test_stack_detail_parent_circle_guards_reject_invalid_configurations() -> None:
+    # parent_circle_mm is forbidden on circular-crop details (fence_mm is None).
+    with pytest.raises(AssertionError, match="only with a rectangular fence"):
+        replace(drawing.ENDSHAKE, parent_circle_mm=(drawing.ENDSHAKE.centre_d, 10.0))
+    # Rectangular-fence details must declare parent_circle_mm.
+    with pytest.raises(AssertionError, match="requires a parent_circle_mm"):
+        replace(drawing.PRESSED, parent_circle_mm=None)
+    # A circle that covers the horizontal span but clips the 2D fence corners
+    # must be rejected.
+    d_low, _rise_low, d_high, _rise_high = drawing.PRESSED.fence_mm  # type: ignore[misc]
+    half_width = (d_high - d_low) / 2.0
+    with pytest.raises(AssertionError, match="all four fence corners"):
+        replace(drawing.PRESSED, parent_circle_mm=((d_low + d_high) / 2.0, half_width))
 
 
 def test_clamp_front_balloon_anchors_on_visible_right_ear_clear_of_clamp_back() -> None:
