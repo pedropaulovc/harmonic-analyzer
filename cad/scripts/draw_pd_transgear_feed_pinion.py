@@ -77,6 +77,7 @@ from pd_rack_pinion_spec import inch_text
 from pd_transgear_disc_hub_spec import (
     OIL_HOLE_DIA,
     OIL_HOLE_NOSE_WALL_TEXT,
+    OIL_HOLE_PLACES,
     OIL_HOLE_SLEEVE_Z,
 )
 from pd_transgear_feed_pinion_spec import (
@@ -87,7 +88,6 @@ from pd_transgear_feed_pinion_spec import (
     CUTTER_RUNOUT_MAX,
     CUTTER_TOOTH_RANGE,
     DIAMETRAL_PITCH,
-    DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     FACE_WIDTH,
     GEOMETRIC_TOLERANCES_IN,
@@ -439,6 +439,13 @@ RIGHT_KEEP: dict[str, tuple[float, float]] = {
     # step, its leader left the text's left end and crossed the frame's
     # leader at the step's outer corner).
     "BossRootRadius": (_side_x(FACE_WIDTH) - 0.0055, _SIDE_TOP + 0.0195),
+    # The match-drilled oil hole's station on +Y, printed as an associative
+    # REF dimension from the rear face above BoreDia and below OIL_HOLE_NOTE;
+    # its right extension line stays left of OIL_HOLE_NOTE's leader.
+    "OilHoleStation": (
+        (_REAR_X + _side_x(OIL_HOLE_SLEEVE_Z)) / 2.0,
+        _SIDE_TOP + 0.0565,
+    ),
 }
 
 # VIEW C: the *Left view looks along +X, the section's direction of sight,
@@ -640,33 +647,27 @@ VIEW_E_ARROW = (
     _VIEW_E_TIP,
 )
 
-# The oil hole lies in the section plane (+Y), so the cut shows it as a gap in
-# the upper boss wall; the note's leader lands mid-wall on its front edge.
-# The note stands above the section, its last (longer) row ending just left
-# of the hole: SolidWorks leaves the leader from the last row's end nearer
-# the tip, so it runs down clear of the text.  Run 20261027T064211655Z,
-# note right of the hole: the leader left the rows' left end and struck both
-# (r1, r2).  Run 20261027T072743812Z, the short row last: it left that row's
-# right end, crossed the step's frame leader and the note's left end met the
-# end view (layout audit).  It is match drilled with the hub seated, so the
-# note names the hub once (2026-11-07 screen: a second statement of the hub
-# was narration).  Size first, then the hole's least ligament to the nose
-# (rule 20: the owner-accepted RV-10, pd-transgear-disc-hub.yaml, and this
-# sheet's own RV-08 on its precedent, delegated rulings 2026-11-30 (Main),
-# #3902: the nose ends with the hub's front face and no station serves both
-# parts), then its location on this part as REF (the model's OilHoleZ, the
-# hub's set-screw station, and +Y, opposite the flat), then the process
-# naming the step that owns the location (rule 26; rule 4 form 2: a hole
-# whose locations all print REF names their owner).  The v57 release
-# machinist review (three runs of three) found nothing located the hole:
-# "MATCH-DRILL AT ASSY WITH MHA-PD-17" named no owner.  The step drills hub
-# and sleeve in one setup at the station the hub's sheet prints.
+# The oil hole lies in the section plane (+Y, opposite the D-flat on -Y), so
+# the cut shows it as a gap in the upper boss wall; the note's leader lands
+# mid-wall on its front edge.  Its axial station prints above the section as
+# the native associative REF dimension ``OilHoleStation`` from the rear face
+# (rules 7 & 26: a location is a dimension, not prose).  The note stands above
+# that dimension, its last (longer) row ending 2.5 mm right of the hole's front
+# edge (4.1 mm right of OilHoleStation's extension line), so its leader drops
+# down the corridor between that extension line and VIEW E without crossing
+# OilHoleStation or striking the text.  It is match drilled with the hub
+# seated, so the note names the hub once (2026-11-07 screen: a second statement
+# of the hub was narration): size/depth row, then the two word lines allowed by
+# rule 7 — the hole's least ligament to the nose (rule 20: owner-accepted RV-10
+# in pd-transgear-disc-hub.yaml, and this sheet's own RV-08 on its precedent,
+# delegated rulings 2026-11-30 (Main), #3902) and the match-drill process
+# naming the assembly step that owns the location (rule 4 form 2; v57 release
+# machinist review).
 OIL_HOLE_STEP = assembly_steps.step_ref("oil-hole-drilled")
 OIL_HOLE_NOTE = "\n".join(
     (
-        f"\u00d8{inch_text(OIL_HOLE_DIA, 3)} INTO BORE",
+        f"\u00d8{inch_text(OIL_HOLE_DIA, OIL_HOLE_PLACES)} INTO BORE",
         OIL_HOLE_NOSE_WALL_TEXT,
-        f"({inch_text(OIL_HOLE_SLEEVE_Z, 3)}) FROM GEAR END, OPPOSITE FLAT",
         f"MATCH-DRILL THRU {HUB_NUMBER}, LOCATE PER {OIL_HOLE_STEP}",
     )
 )
@@ -676,7 +677,7 @@ OIL_HOLE_EDGE = (
 )
 # Its last row: run 20261027T064211655Z drew 61 characters 151 mm wide.
 _OIL_HOLE_NOTE_WIDTH = 0.151 * len(OIL_HOLE_NOTE.splitlines()[-1]) / 61
-OIL_HOLE_CALLOUT = (OIL_HOLE_EDGE[0] - 0.008 - _OIL_HOLE_NOTE_WIDTH, _SIDE_TOP + 0.079)
+OIL_HOLE_CALLOUT = (OIL_HOLE_EDGE[0] + 0.0025 - _OIL_HOLE_NOTE_WIDTH, 0.262)
 NOTE_HEIGHT = 0.0025
 
 _BORE_SHEET_RADIUS = BORE_DIA * VIEW_SCALE[0] / 2000.0
@@ -1331,9 +1332,9 @@ def build(adapter: Any) -> dict[str, str]:
             view,
             keep=keep,
             view_label=view_label,
-            dimensions_by_feature=DRAWING_DIMENSIONS,
+            dimensions_by_feature=callouts.DRAWING_DIMENSIONS,
         )
-    assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+    assert_imported_precision(adapter, annotations, callouts.DRAWING_PRECISION_BY_NAME)
     _assert_part_authored_text(adapter, annotations)
     if not auto_center_marks(adapter, front, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center mark to the sleeve bore")

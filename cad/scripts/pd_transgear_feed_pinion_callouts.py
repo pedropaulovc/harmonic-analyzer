@@ -30,6 +30,8 @@ from pd_cluster_stack_band import STACK_NAME
 from pd_rack_pinion_spec import inch_floor_mm, inch_text
 from pd_transgear_feed_pinion_spec import (
     BORE_DATUM,
+    DRAWING_DIMENSIONS as _SPEC_DRAWING_DIMENSIONS,
+    DRAWING_PRECISION as _SPEC_DRAWING_PRECISION,
     FLAT_WALL_NOTE_NUMBER,
     HUB_NUMBER,
     PIN_NUMBER,
@@ -134,13 +136,25 @@ CUTTER_RUNOUT_CALLOUT = "\n".join(
 # review, run 20261108T014931710Z).
 ROOT_PREFIX = "ROOT DIAMETER <MOD-DIAM>"
 
+# The match-drilled oil hole's station on +Y prints as an associative REF
+# dimension from the rear face on section B-B (parenthesised by the prefix and
+# suffix lanes; no callout below under rule 7).  Keeping its mark and precision
+# here (not in pd_transgear_feed_pinion_spec) avoids re-keying downstream parts
+# that import the spec.
+OIL_HOLE_REF_PREFIX = "("
+OIL_HOLE_REF_SUFFIX = ")"
+
 # lane -> (feature, dimension) -> text.
 CALLOUTS: dict[int, dict[tuple[str, str], str]] = {
     TEXT_PREFIX: {
         ("RootProfile", "RootDia"): ROOT_PREFIX,
         ("SleeveProfile", "BossDia"): BOSS_REF_PREFIX,
+        ("SleeveProfile", "OilHoleStation"): OIL_HOLE_REF_PREFIX,
     },
-    TEXT_SUFFIX: {("SleeveProfile", "BossDia"): BOSS_REF_SUFFIX},
+    TEXT_SUFFIX: {
+        ("SleeveProfile", "BossDia"): BOSS_REF_SUFFIX,
+        ("SleeveProfile", "OilHoleStation"): OIL_HOLE_REF_SUFFIX,
+    },
     CALLOUT_BELOW: {
         ("SleeveProfile", "BoreDia"): BORE_CALLOUT,
         ("SleeveProfile", "OutsideDia"): MESH_CALLOUT,
@@ -152,6 +166,30 @@ CALLOUTS: dict[int, dict[tuple[str, str], str]] = {
         ("SleeveProfile", "CutterRunout"): CUTTER_RUNOUT_CALLOUT,
     },
 }
+
+# Full marked-dimension and precision maps for the part build and drawing:
+# the spec's own fabrication dimensions plus the hub-coupled REF oil-hole
+# station on SleeveProfile.
+DRAWING_DIMENSIONS: dict[str, set[str]] = {
+    feature: set(names) for feature, names in _SPEC_DRAWING_DIMENSIONS.items()
+}
+DRAWING_DIMENSIONS["SleeveProfile"].add("OilHoleStation")
+
+DRAWING_PRECISION: dict[str, dict[str, int]] = {
+    feature: dict(dims) for feature, dims in _SPEC_DRAWING_PRECISION.items()
+}
+DRAWING_PRECISION["SleeveProfile"]["OilHoleStation"] = HUB.SET_SCREW_STATION_PLACES
+
+DRAWING_PRECISION_BY_NAME: dict[str, int] = {
+    name: decimals
+    for dimensions in DRAWING_PRECISION.values()
+    for name, decimals in dimensions.items()
+}
+if len(DRAWING_PRECISION_BY_NAME) != sum(len(d) for d in DRAWING_PRECISION.values()):
+    raise AssertionError("two features share a drawing-precision dimension name")
+for _feature, _dimensions in DRAWING_PRECISION.items():
+    if set(_dimensions) != DRAWING_DIMENSIONS[_feature]:
+        raise AssertionError(f"{_feature}: precision and marks disagree")
 
 # The tooth-space runout limit: the shared grade
 # (fits.stock_form_quality.toothspace_runout_tir_mm, the .002 inch step), at
