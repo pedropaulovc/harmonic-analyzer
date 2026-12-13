@@ -11,11 +11,13 @@ items 4 and 5 off, items 1 and 2 ballooned in the front view, the shaded
 isometric with items 3-5 ballooned, the BOM and the first block of one
 numbered sequence: the kit's press and bond, each with its check and remedy,
 and its grip and register in the 4-jaw.
-Sheet 2: the exploded right view, items 4 and 5 and the phantom gear drawn
-off the stub's axis in fitting order, the throw's set-up with its checks and
-remedies above it, the setting table, and under it the steps for each gear
-(the gear is turned CLOCKWISE in the top view onto item 3 before item 5 is
-tightened: the cut then pushes it harder onto the pin). Numbers come from
+Sheet 2: the setting table across the top, the throw's set-up steps and the
+per-gear fitting steps in two clear columns underneath (the gear is turned
+CLOCKWISE in the top view onto item 3 before item 5 is tightened: the cut
+then pushes it harder onto the pin), and a bottom-left reference isometric.
+Sheet 3: the 2:1 exploded right view with its caption directly under the
+view and items 4, 5 and the phantom gear drawn off the stub's axis in
+fitting order, labelled to the right. Numbers come from
 ``dt_cylinder_gear_tl_cam_fixture_spec``; this recipe never edits the source
 assembly.
 
@@ -96,9 +98,13 @@ DRAWING_NUMBER = CONTRACT.number
 SHEET_SCALE = (1.0, 1.0)
 DETAIL_SCALE = (2.0, 1.0)
 ISO_SCALE = (1.0, 2.0)
-SHEET_NAMES = ("ASSEMBLY", "EXPLODED VIEW")
+SHEET_NAMES = ("ASSEMBLY", "SETTINGS AND FITTING STEPS", "EXPLODED VIEW")
 SHEET_LAYOUTS = {name: DrawingLayout.LANDSCAPE for name in SHEET_NAMES}
-SHEET_SCALES = {SHEET_NAMES[0]: SHEET_SCALE, SHEET_NAMES[1]: DETAIL_SCALE}
+SHEET_SCALES = {
+    SHEET_NAMES[0]: SHEET_SCALE,
+    SHEET_NAMES[1]: ISO_SCALE,
+    SHEET_NAMES[2]: DETAIL_SCALE,
+}
 _TEMPLATE = DRAWING_TEMPLATES[DrawingLayout.LANDSCAPE]
 SHEET_INNER_BORDER = (
     0.0127,
@@ -153,7 +159,7 @@ def _kit(body_xyz: tuple[float, float, float]) -> tuple[float, float, float]:
 
 # Sheet 1 layout (sheet m). Top and front form a 1:1 third-angle pair aligned
 # on the register face center X; the clock pin sits behind the stub here and is
-# shown on sheet 2's exploded right view. Isometric sits below with its balloon
+# shown on sheet 3's exploded right view. Isometric sits below with its balloon
 # ring inside the left border and clear of the title block (x >= 0.216,
 # y <= 0.066). BOM and numbered steps fill the right half above the title block.
 TOP_CENTER = (0.090, 0.200)
@@ -208,12 +214,15 @@ PIN_BOND_STEP = len(_KIT) + 1
 _KIT += (
     "DEGREASE ITEM 3'S SHANK AND ITS HOLE.",
     "COAT ITEM 3'S SHANK WITH LOCTITE 638.",
-    "PUSH ITEM 3 TO THE FLOOR OF ITS HOLE.",
+    "PUSH ITEM 3 TO THE FLOOR OF ITS HOLE; WIPE SQUEEZE-OUT OFF ITEM 1'S "
+    "GEAR-SEATING FACE AND ITEM 3'S TIP.",
     f"CHECK: ITEM 3'S TIP STANDS {fixture.PIN_STAND_TEXT} (SETTING TABLE, SHEET 2).",
 )
 PIN_STAND_STEP = len(_KIT)
 _KIT += (
-    "LET THE BOND CURE 24 H.",
+    "HOLD ITEM 3 SEATED ON THE HOLE FLOOR, SQUARE AND ALIGNED IN ITS REAM, "
+    "THROUGH FIXTURE TIME; WIPE ITEM 1'S FACE AND ITEM 3'S TIP CLEAN, THEN "
+    "LET THE BOND CURE 24 H BEFORE LOAD.",
     "CHECK: ITEM 3 DOES NOT TURN OR LIFT BY HAND.",
     "IF ITEM 3 MOVES, PULL IT, CLEAN IT AND ITS HOLE AND REPEAT FROM STEP "
     f"{PIN_BOND_STEP}.",
@@ -256,7 +265,8 @@ _KIT += (
 )
 _GEAR: tuple[str, ...] = (
     "BRUSH CHIPS OFF ITEM 1, ITEMS 2 AND 3 AND THE GEAR'S NOTCHED SPACE.",
-    "SLIDE THE GEAR ONTO ITEM 2, CAM BOSS OUT, ITS NOTCHED SPACE OVER ITEM 3.",
+    "SLIDE THE GEAR ONTO ITEM 2, CAM BOSS OUT, ITS NOTCHED SPACE OVER ITEM 3 "
+    "(EXPLODED RIGHT VIEW, SHEET 3).",
     "CHECK: THE GEAR LIES FLAT ON ITEM 1 WITH ITEM 3 IN ITS NOTCHED SPACE.",
     "TURN THE GEAR CLOCKWISE IN THE TOP VIEW (SHEET 1) ONTO ITEM 3; HOLD IT.",
     "FIT ITEM 5 THROUGH ITEM 4: IT ENGAGES ITEM 2'S FULL THREAD "
@@ -271,33 +281,37 @@ FIRST_GEAR_STEP = len(_KIT) + 1
 # The step that prints item 5's engagement, which RV-01 cites.
 ENGAGE_STEP = FIRST_GEAR_STEP + 4
 STEPS: tuple[str, ...] = (*_KIT, *_GEAR)
-# Wrap at 78 chars (~2.45 mm/char from x=0.219, ~8 mm inside the right border).
-STEP_WIDTH = 78
+# Sheet 1 wraps at 76 chars (~194 mm from x=0.219, clear of the right border);
+# Sheet 2 wraps both side-by-side step columns at 72 chars (~184 mm each, with
+# >20 mm gutter between them and >9 mm inside the right border).
+STEP_WIDTH = 76
+SHEET2_STEP_WIDTH = 72
 
 
-def _numbered(steps: tuple[str, ...]) -> tuple[str, ...]:
+def _numbered(
+    steps: tuple[str, ...], *, start: int = 1, width: int = STEP_WIDTH
+) -> tuple[str, ...]:
     lines: list[str] = []
-    for number, step in enumerate(steps, start=1):
+    for number, step in enumerate(steps, start=start):
         head = f"{number}. "
         lines += textwrap.wrap(
-            step, STEP_WIDTH, initial_indent=head, subsequent_indent=" " * len(head)
+            step,
+            width,
+            initial_indent=head,
+            subsequent_indent=" " * len(head),
+            break_on_hyphens=False,
         )
     return tuple(lines)
 
 
 # One numbered sequence in three blocks: the bench press and bond, the grip
-# and the register under sheet 1's BOM; the throw's set-up above sheet 2's
-# exploded view; the steps for each gear under sheet 2's setting table (the
-# whole sequence is nearly twice sheet 1's room).
-_LINES = _numbered(STEPS)
-
-
-def _first_line(step: int) -> int:
-    return next(i for i, line in enumerate(_LINES) if line.startswith(f"{step}. "))
-
-
-_SETUP_LINE = _first_line(THROW_ZERO_STEP)
-_GEAR_LINE = _first_line(FIRST_GEAR_STEP)
+# and the register under sheet 1's BOM; the throw's set-up on sheet 2 left
+# and the steps for each gear on sheet 2 right, both under the setting table.
+_ONCE_LINES = _numbered(_KIT[: THROW_ZERO_STEP - 1], start=1, width=STEP_WIDTH)
+_SETUP_LINES = _numbered(
+    _KIT[THROW_ZERO_STEP - 1 :], start=THROW_ZERO_STEP, width=SHEET2_STEP_WIDTH
+)
+_GEAR_LINES = _numbered(_GEAR, start=FIRST_GEAR_STEP, width=SHEET2_STEP_WIDTH)
 ONCE_HEADING = (
     f"FITTING STEPS 1-{THROW_ZERO_STEP - 1}, DONE ONCE "
     f"(STEPS {THROW_ZERO_STEP}-{len(STEPS)} ON SHEET 2)"
@@ -310,25 +324,24 @@ GEAR_HEADING = (
     f"FITTING STEPS {FIRST_GEAR_STEP}-{len(STEPS)}, FOR EACH GEAR "
     f"(STEPS 1-{len(_KIT)} DONE ONCE)"
 )
-ONCE_STEPS = "\n".join((ONCE_HEADING, *_LINES[:_SETUP_LINE]))
-SETUP_STEPS = "\n".join((SETUP_HEADING, *_LINES[_SETUP_LINE:_GEAR_LINE]))
-GEAR_STEPS = "\n".join((GEAR_HEADING, *_LINES[_GEAR_LINE:]))
+ONCE_STEPS = "\n".join((ONCE_HEADING, *_ONCE_LINES))
+SETUP_STEPS = "\n".join((SETUP_HEADING, *_SETUP_LINES))
+GEAR_STEPS = "\n".join((GEAR_HEADING, *_GEAR_LINES))
 # The sequence whole, as the package checks read it.
-ASSEMBLY_STEPS = "\n".join((ONCE_HEADING, *_LINES))
+ASSEMBLY_STEPS = "\n".join((ONCE_HEADING, *_ONCE_LINES, *_SETUP_LINES, *_GEAR_LINES))
 if not fixture.CUT_TURNS_GEAR_CLOCKWISE or not any(
     "CLOCKWISE IN THE TOP VIEW" in step for step in _GEAR
 ):
     raise AssertionError("the gear must be turned the way the cut pushes it")
 
-# --- sheet 2: exploded view --------------------------------------------------
+# --- sheet 3: exploded view --------------------------------------------------
 # Right view at 2:1 with items 1-3 seated; phantom gear, item 4, and item 5
 # stack off item 2's axis in fitting order: the gear and item 4 GAP off their
-# mates, item 5 SCREW_GAP off item 4 so its tip clears item 4's top. GAP is
-# short so item 5's label stays under the steps for each gear (layout checks
-# below). Kit-frame mm: horizontal is kit Z, vertical is kit Y; item 2's axis
-# sits at kit z = +STUB_OFFSET.
-EXPLODED_CENTER = (0.120, 0.096)
-GAP = 2.0
+# mates, item 5 SCREW_GAP off item 4 so its tip clears item 4's top. Kit-frame
+# mm: horizontal is kit Z, vertical is kit Y; item 2's axis sits at kit
+# z = +STUB_OFFSET.
+EXPLODED_CENTER = (0.128, 0.136)
+GAP = 4.5
 SCREW_GAP = 8.0
 AXIS_Z = fixture.STUB_OFFSET
 GEAR_Y0 = _STUB_TOP + GAP
@@ -426,28 +439,26 @@ LABEL_TIPS: dict[str, Point3] = {
     PIN_LABEL: _yz(_PIN_TOP, -fixture.PIN_Y),
     BODY_LABEL: _yz(fixture.THICKNESS / 2.0, -_R),
 }
-# Sheet m: labels stack in one column right of the view in top-to-bottom tip
-# order; the caption and the throw's set-up steps sit top-left above the view
-# (its axis tops out near y .170), the setting table top-right with the steps
-# for each gear under it, above the labels.
-LABEL_COLUMN_X = 0.300
-CAPTION_XY = (0.030, 0.255)
-SETUP_STEPS_XY = (0.030, 0.244)
+# Sheet 3 (m): labels stack in one column right of the 2:1 exploded view in
+# top-to-bottom tip order, well above the title block; the caption sits
+# directly below the view, centred under item 1, with no prose between them.
+LABEL_COLUMN_X = 0.275
+CAPTION_XY = (0.104, 0.072)
 LABEL_GAP = 0.006
 CHAR_WIDTH = 0.00255  # default-format note text, per character
 LINE_PITCH = 0.0046
-# A numbered step's character (sheet 1's 78-char lines print ~191 mm wide).
-STEP_CHAR_WIDTH = 0.00245
+# Conservative width per uppercase step character (measured ~2.55 mm/char on
+# wide uppercase lines).
+STEP_CHAR_WIDTH = 0.00255
 TEXT_CLEARANCE = 0.003
-# The title block's top (sheet m) over x >= 0.216 on both sheets.
+# The title block's top (sheet m) over x >= 0.216 on every sheet.
 TITLE_BLOCK_TOP = 0.066
-SETUP_STEPS_RIGHT = SETUP_STEPS_XY[0] + STEP_WIDTH * STEP_CHAR_WIDTH
 
-# Every measurable kit setting (rule 22) in one table at sheet 2 top-right,
-# right of the set-up steps, one row a setting with its value and the
-# instrument that reads it. Columns size at 2.8 mm/char; rows print ~5.56 mm
-# (_layout_audit.ROW_PITCH_HEIGHTS); read-back bbox is verified.
-SETTING_TABLE_XY = (0.2245, 0.264)
+# --- sheet 2: setting table, fitting steps 16-31 and reference isometric ----
+# Every measurable kit setting (rule 22) in one table centred across sheet 2's
+# top, one row a setting with its value and the instrument(s) that read it.
+# Columns size at 2.8 mm/char; rows print ~5.56 mm; read-back bbox is verified.
+SETTING_TABLE_XY = (0.100, 0.258)
 SETTING_TABLE_CLEARANCE = 0.003
 SETTING_TABLE_ROW_HEIGHT = 0.005556
 SETTING_TABLE_TITLE = (
@@ -456,6 +467,7 @@ SETTING_TABLE_TITLE = (
 )
 SETTING_TABLE_HEADER = ("STEP", "SETTING", "VALUE", "READ WITH")
 _DTI = "DIAL TEST INDICATOR"
+_DTI_BLOCKS = "DIAL TEST INDICATOR + GAUGE BLOCKS"
 SETTING_TABLE_ROWS = (
     (
         f"{STUB_PRESS_STEP}",
@@ -480,13 +492,13 @@ SETTING_TABLE_ROWS = (
         f"{THROW_ZERO_STEP}-{THROW_CHECK_STEP + 1}",
         "ITEM 2 THROW",
         f"{fixture.inch_text(fixture.STUB_OFFSET, 4)} OFF SPINDLE AXIS",
-        _DTI,
+        _DTI_BLOCKS,
     ),
     (
         f"{THROW_CHECK_STEP}",
         "THROW CHECK",
         f"{fixture.THROW_STACK_TOTAL_TEXT} GAP WITHIN {fixture.THROW_READING_BAND_TEXT}",
-        _DTI,
+        _DTI_BLOCKS,
     ),
     (
         f"{CROSS_CHECK_STEP}",
@@ -495,21 +507,30 @@ SETTING_TABLE_ROWS = (
         _DTI,
     ),
 )
-# The table's bottom as its rows print; the floor leaves 2 mm for taller rows.
+# The table's bottom as its rows print; the floor leaves generous air above
+# both step columns below it.
 _SETTING_TABLE_BOTTOM = (
     SETTING_TABLE_XY[1]
     - TABLE_TITLE_DROP
     - (len(SETTING_TABLE_ROWS) + 1) * SETTING_TABLE_ROW_HEIGHT
 )
-SETTING_TABLE_FLOOR = 0.209
-GEAR_STEPS_XY = (SETTING_TABLE_XY[0], SETTING_TABLE_FLOOR - 0.002)
+SETTING_TABLE_FLOOR = 0.198
+SETUP_STEPS_XY = (0.022, 0.184)
+SETUP_STEPS_RIGHT = SETUP_STEPS_XY[0] + SHEET2_STEP_WIDTH * STEP_CHAR_WIDTH
+GEAR_STEPS_XY = (0.226, 0.184)
+# Sheet 2 carries a bottom-left 1:2 reference isometric (balancing the title
+# block on the right and anchoring sheet 2's $PRPSHEET title-block links).
+REF_ISO_CENTER = (0.068, 0.047)
+REF_ISO_TOP_MAX = 0.080
+REF_ISO_NOTE = "ISOMETRIC VIEW (REFERENCE)\nITEMS: SHEET 1"
+REF_ISO_NOTE_XY = (0.112, 0.047)
 _table_right = SETTING_TABLE_XY[0] + sum(
     table_column_widths(SETTING_TABLE_HEADER, SETTING_TABLE_ROWS)
 )
+if SETTING_TABLE_XY[0] < SHEET_INNER_BORDER[0] + SETTING_TABLE_CLEARANCE:
+    raise AssertionError("the setting table runs past the left border")
 if _table_right > SHEET_INNER_BORDER[2] - SETTING_TABLE_CLEARANCE:
     raise AssertionError("the setting table runs past the right border")
-if SETTING_TABLE_XY[0] < SETUP_STEPS_RIGHT + SETTING_TABLE_CLEARANCE:
-    raise AssertionError("the setting table runs into the throw's set-up steps")
 if _SETTING_TABLE_BOTTOM < SETTING_TABLE_FLOOR + 0.002:
     raise AssertionError("the setting table leaves no room above its floor")
 
@@ -704,14 +725,15 @@ def exploded_label_positions(
     tips: dict[str, tuple[float, float]],
 ) -> dict[str, tuple[float, float]]:
     """Each label's upper-left corner (sheet metres): one column right of the
-    view, in the tips' top-to-bottom order, each starting level with its tip
-    or lower so no two overlap; the caption top-left."""
+    view, stacked bottom-to-top from each tip so no leader above item 1's top
+    face dips downward across item 1's corner; the caption directly below."""
     positions: dict[str, tuple[float, float]] = {}
-    floor = math.inf
-    for text in sorted(tips, key=lambda key: -tips[key][1]):
-        top = min(tips[text][1] + LINE_PITCH / 2.0, floor)
+    ceiling = -math.inf
+    for text in sorted(tips, key=lambda key: tips[key][1]):
+        height = _text_size(text)[1]
+        top = max(tips[text][1] + LINE_PITCH / 2.0, ceiling + height)
         positions[text] = (LABEL_COLUMN_X, top)
-        floor = top - _text_size(text)[1] - LABEL_GAP
+        ceiling = top + LABEL_GAP
     positions[EXPLODED_CAPTION] = CAPTION_XY
     return positions
 
@@ -726,7 +748,7 @@ def label_boxes(positions: dict[str, tuple[float, float]]) -> dict[str, Box]:
 
 
 def _sheet_y(kit_y: float) -> float:
-    """A kit-frame height (mm) on sheet 2 (m): the register face stands on
+    """A kit-frame height (mm) on sheet 3 (m): the register face stands on
     EXPLODED_CENTER at the view's scale."""
     scale = DETAIL_SCALE[0] / DETAIL_SCALE[1]
     return EXPLODED_CENTER[1] + (kit_y - fixture.THICKNESS) * scale / 1000.0
@@ -740,48 +762,92 @@ def _width(text: str) -> float:
     return max(map(len, text.splitlines())) * STEP_CHAR_WIDTH
 
 
-# The step blocks fit their sheets: sheet 1's under the BOM and above the
-# title block; the throw's set-up above the exploded view's axis; the steps
-# for each gear under the setting table, inside the right border and above
-# the highest label as the labels stack on the nominal tips.
-_LABEL_TOP = max(
-    box[3]
-    for text, box in label_boxes(
-        exploded_label_positions(
-            {
-                text: (LABEL_COLUMN_X, _sheet_y(tip[1]))
-                for text, tip in LABEL_TIPS.items()
-            }
-        )
-    ).items()
-    if text != EXPLODED_CAPTION
+# The step blocks and exploded view fit their sheets: sheet 1's steps under
+# the BOM and above the title block; sheet 2's steps in two generous columns
+# under the setting table (above the reference isometric on the left and the
+# title block on the right); sheet 3's exploded view with its caption directly
+# underneath and its leader labels stacked clear of the title block.
+_EXPLODED_LABEL_BOXES = label_boxes(
+    exploded_label_positions(
+        {
+            text: (LABEL_COLUMN_X, _sheet_y(tip[1]))
+            for text, tip in LABEL_TIPS.items()
+        }
+    )
 )
+_LABEL_BOTTOM = min(
+    box[1] for text, box in _EXPLODED_LABEL_BOXES.items() if text != EXPLODED_CAPTION
+)
+_LABEL_TOP = max(
+    box[3] for text, box in _EXPLODED_LABEL_BOXES.items() if text != EXPLODED_CAPTION
+)
+_EXPLODED_BOTTOM = _sheet_y(0.0)
 if _bottom(ONCE_STEPS, STEPS_XY) < TITLE_BLOCK_TOP + TEXT_CLEARANCE:
     raise AssertionError("sheet 1's steps run into the title block")
 if STEPS_XY[0] + _width(ONCE_STEPS) > SHEET_INNER_BORDER[2] - TEXT_CLEARANCE:
     raise AssertionError("sheet 1's steps run past the right border")
-if (
-    _bottom(SETUP_STEPS, SETUP_STEPS_XY)
-    < _sheet_y(SCREW_TOP_Y + AXIS_OVERRUN) + TEXT_CLEARANCE
-    or SETUP_STEPS_XY[1] > CAPTION_XY[1] - 2 * LINE_PITCH
-):
-    raise AssertionError("the throw's set-up steps leave their room above the view")
-if _width(SETUP_STEPS) > STEP_WIDTH * STEP_CHAR_WIDTH:
-    raise AssertionError("the throw's set-up steps run into the setting table")
-if _bottom(GEAR_STEPS, GEAR_STEPS_XY) < _LABEL_TOP + TEXT_CLEARANCE:
-    raise AssertionError("the steps for each gear run into item 5's label")
+if SETUP_STEPS_XY[1] > SETTING_TABLE_FLOOR - TEXT_CLEARANCE:
+    raise AssertionError("the throw's set-up steps crowd the setting table")
+if _bottom(SETUP_STEPS, SETUP_STEPS_XY) < REF_ISO_TOP_MAX + TEXT_CLEARANCE:
+    raise AssertionError("the throw's set-up steps crowd the reference isometric")
+if SETUP_STEPS_XY[0] + _width(SETUP_STEPS) > GEAR_STEPS_XY[0] - 0.015:
+    raise AssertionError("the throw's set-up steps leave too narrow a gutter to gear steps")
+if GEAR_STEPS_XY[1] > SETTING_TABLE_FLOOR - TEXT_CLEARANCE:
+    raise AssertionError("the steps for each gear crowd the setting table")
+if _bottom(GEAR_STEPS, GEAR_STEPS_XY) < TITLE_BLOCK_TOP + TEXT_CLEARANCE:
+    raise AssertionError("the steps for each gear run into the title block")
 if GEAR_STEPS_XY[0] + _width(GEAR_STEPS) > SHEET_INNER_BORDER[2] - TEXT_CLEARANCE:
     raise AssertionError("the steps for each gear run past the right border")
-if GEAR_STEPS_XY[0] < SETUP_STEPS_RIGHT + TEXT_CLEARANCE:
-    raise AssertionError("the steps for each gear run into the set-up steps")
+if _sheet_y(SCREW_TOP_Y + AXIS_OVERRUN) > SHEET_INNER_BORDER[3] - TEXT_CLEARANCE:
+    raise AssertionError("sheet 3's exploded view runs past the top border")
+if CAPTION_XY[1] > _EXPLODED_BOTTOM - TEXT_CLEARANCE or CAPTION_XY[1] < _EXPLODED_BOTTOM - 0.020:
+    raise AssertionError("sheet 3's caption is not adjacent below the exploded view")
+if _LABEL_BOTTOM < TITLE_BLOCK_TOP + TEXT_CLEARANCE:
+    raise AssertionError("sheet 3's leader labels run into the title block")
+if _LABEL_TOP > SHEET_INNER_BORDER[3] - TEXT_CLEARANCE:
+    raise AssertionError("sheet 3's leader labels run past the top border")
+if _EXPLODED_LABEL_BOXES[PIN_LABEL][3] < _sheet_y(_PIN_TOP):
+    raise AssertionError("sheet 3's item 3 label dips below item 3's tip")
+
+
+def _place_settings_sheet(adapter: Any) -> None:
+    """Sheet 2: the setting table across the top, fitting steps 16-31 in two
+    columns beneath it, and a bottom-left reference isometric."""
+    _activate_sheet(adapter, SHEET_NAMES[1])
+    ref_iso = _kit_view(
+        adapter,
+        "*Isometric",
+        REF_ISO_CENTER,
+        ISO_SCALE,
+        frozenset(BOM_COMPONENTS),
+    )
+    set_high_quality_shaded_with_edges(
+        adapter, ref_iso, label="cam turning kit sheet 2 reference isometric"
+    )
+    apply_view_configuration(
+        adapter,
+        ref_iso,
+        role=ViewRole.FULL_DETAIL,
+        label="cam turning kit sheet 2 *Isometric",
+    )
+    _activate_sheet(adapter, SHEET_NAMES[1])
+    _place_setting_table(adapter)
+    _add_note(adapter, SETUP_STEPS, SETUP_STEPS_XY, label="throw set-up steps")
+    _add_note(adapter, GEAR_STEPS, GEAR_STEPS_XY, label="steps for each gear")
+    _add_note(
+        adapter,
+        REF_ISO_NOTE,
+        REF_ISO_NOTE_XY,
+        label="sheet 2 reference isometric caption",
+    )
 
 
 def _place_exploded_sheet(adapter: Any) -> Callable[[], None]:
-    """Sheet 2: items 1-3 seated in the right view, the phantom gear and
+    """Sheet 3: items 1-3 seated in the right view, the phantom gear and
     items 4 and 5 drawn off item 2's axis in fitting order, labelled
     (rule 22)."""
     label = "cam turning kit exploded view"
-    _activate_sheet(adapter, SHEET_NAMES[1])
+    _activate_sheet(adapter, SHEET_NAMES[2])
     view = _kit_view(
         adapter,
         "*Right",
@@ -860,17 +926,14 @@ def _place_exploded_sheet(adapter: Any) -> Callable[[], None]:
             label=f"{label}: {text.splitlines()[0]}",
             view=view,
         )
-    _activate_sheet(adapter, SHEET_NAMES[1])
+    _activate_sheet(adapter, SHEET_NAMES[2])
     _add_note(adapter, EXPLODED_CAPTION, positions[EXPLODED_CAPTION], label="caption")
-    _add_note(adapter, SETUP_STEPS, SETUP_STEPS_XY, label="throw set-up steps")
-    _add_note(adapter, GEAR_STEPS, GEAR_STEPS_XY, label="steps for each gear")
-    _place_setting_table(adapter)
     return lambda: assert_lines("settled")
 
 
 def _place_setting_table(adapter: Any) -> None:
-    """Sheet 2's setting table, its read-back box inside the border, right of
-    the throw's set-up steps and above the steps for each gear."""
+    """Sheet 2's setting table, its read-back box inside the border and above
+    the two fitting-step columns."""
     label = "cam turning kit setting table"
     _activate_sheet(adapter, SHEET_NAMES[1])
     box = insert_general_table(
@@ -881,14 +944,14 @@ def _place_setting_table(adapter: Any) -> None:
         top_left=SETTING_TABLE_XY,
         label=label,
     )
+    if box[0] < SHEET_INNER_BORDER[0] + SETTING_TABLE_CLEARANCE:
+        raise RuntimeError(f"{label}: runs past the left border at {box!r}")
     if box[2] > SHEET_INNER_BORDER[2] - SETTING_TABLE_CLEARANCE:
         raise RuntimeError(f"{label}: runs past the right border at {box!r}")
     if box[1] < SETTING_TABLE_FLOOR:
         raise RuntimeError(
-            f"{label}: runs down into the steps for each gear at {box!r}"
+            f"{label}: runs down into the fitting steps at {box!r}"
         )
-    if box[0] < SETUP_STEPS_RIGHT + SETTING_TABLE_CLEARANCE:
-        raise RuntimeError(f"{label}: runs into the throw's set-up steps at {box!r}")
 
 
 @_telemetry.traced("drawing.dt_cylinder_gear_tl_cam_turning_assembly")
@@ -918,6 +981,7 @@ def build(adapter: Any) -> dict[str, str]:
             raise RuntimeError(f"failed to set cam turning kit sheet scale: {name}")
     _activate_sheet(adapter, SHEET_NAMES[0])
     sheet_settled = _place_sheet(adapter)
+    _place_settings_sheet(adapter)
     exploded_settled = _place_exploded_sheet(adapter)
 
     def settled() -> None:

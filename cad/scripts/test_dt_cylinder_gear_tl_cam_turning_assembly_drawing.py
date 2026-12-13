@@ -119,9 +119,16 @@ def test_top_and_front_views_are_one_projected_pair_and_labels_omit_the_sheet_sc
     lines = sheet.ONCE_STEPS.splitlines()
     assert sheet.STEPS_XY[1] - len(lines) * sheet.LINE_PITCH > 0.066
     assert max(map(len, lines)) <= sheet.STEP_WIDTH
-    # Sheet 2 carries the throw's set-up top-left, under its caption and
-    # above the exploded view's axis, and the steps for each gear top-right,
-    # under the setting table and above item 5's label.
+    # Sheet 2 carries the setting table across the top, the throw's set-up on
+    # the left (above the reference isometric), and the steps for each gear on
+    # the right (above the title block), with generous whitespace separating
+    # them; Sheet 3 carries the 2:1 exploded right view with its caption
+    # directly underneath and its leader labels clear of the title block.
+    assert sheet.SHEET_NAMES == (
+        "ASSEMBLY",
+        "SETTINGS AND FITTING STEPS",
+        "EXPLODED VIEW",
+    )
     setup = sheet.SETUP_STEPS.splitlines()
     each = sheet.GEAR_STEPS.splitlines()
     assert lines[1:] + setup[1:] + each[1:] == sheet.ASSEMBLY_STEPS.splitlines()[1:]
@@ -129,22 +136,33 @@ def test_top_and_front_views_are_one_projected_pair_and_labels_omit_the_sheet_sc
     assert each[1].startswith(f"{sheet.FIRST_GEAR_STEP}. ")
     assert "SHEET 2" in lines[0] and "SHEET 1" in setup[0]
     assert "FOR EACH GEAR" in each[0]
-    assert sheet.SETUP_STEPS_XY[1] <= sheet.CAPTION_XY[1] - 2 * sheet.LINE_PITCH
+    assert max(map(len, setup + each)) <= sheet.SHEET2_STEP_WIDTH
+    assert sheet.SETUP_STEPS_XY[1] < sheet.SETTING_TABLE_FLOOR
+    assert sheet.GEAR_STEPS_XY[1] < sheet.SETTING_TABLE_FLOOR
+    assert sheet.SETUP_STEPS_XY[1] - len(setup) * sheet.LINE_PITCH > sheet.REF_ISO_TOP_MAX
+    assert sheet.GEAR_STEPS_XY[1] - len(each) * sheet.LINE_PITCH > sheet.TITLE_BLOCK_TOP
+    right = sheet.GEAR_STEPS_XY[0] + sheet.SHEET2_STEP_WIDTH * sheet.STEP_CHAR_WIDTH
+    assert right < sheet.SHEET_INNER_BORDER[2]
+    assert sheet.GEAR_STEPS_XY[0] >= sheet.SETUP_STEPS_RIGHT + 0.015
+    # Sheet 3: exploded view caption sits directly below the view (no prose
+    # separating them), and all leader labels clear the title block.
+    exploded_bottom = sheet._sheet_y(0.0)
+    assert exploded_bottom - 0.020 <= sheet.CAPTION_XY[1] <= exploded_bottom - 0.005
     axis_top = sheet._sheet_y(sheet.SCREW_TOP_Y + sheet.AXIS_OVERRUN)
-    assert sheet.SETUP_STEPS_XY[1] - len(setup) * sheet.LINE_PITCH > axis_top
-    assert max(map(len, setup + each)) <= sheet.STEP_WIDTH
+    assert axis_top < sheet.SHEET_INNER_BORDER[3] - sheet.TEXT_CLEARANCE
     tips = {
         text: (sheet.LABEL_COLUMN_X, sheet._sheet_y(tip[1]))
         for text, tip in sheet.LABEL_TIPS.items()
     }
     labels = sheet.label_boxes(sheet.exploded_label_positions(tips))
     label_top = max(labels[text][3] for text in sheet.LABEL_TIPS)
+    label_bottom = min(labels[text][1] for text in sheet.LABEL_TIPS)
     assert labels[sheet.SCREW_LABEL][3] == label_top
-    assert sheet.GEAR_STEPS_XY[1] < sheet.SETTING_TABLE_FLOOR
-    assert sheet.GEAR_STEPS_XY[1] - len(each) * sheet.LINE_PITCH > label_top
-    right = sheet.GEAR_STEPS_XY[0] + sheet.STEP_WIDTH * sheet.STEP_CHAR_WIDTH
-    assert right < sheet.SHEET_INNER_BORDER[2]
-    assert sheet.GEAR_STEPS_XY[0] > sheet.SETUP_STEPS_RIGHT
+    assert label_bottom > sheet.TITLE_BLOCK_TOP + sheet.TEXT_CLEARANCE
+    assert label_top < sheet.SHEET_INNER_BORDER[3] - sheet.TEXT_CLEARANCE
+    # Item 3's label stays level with or above its tip so its leader stays
+    # above item 1's top face instead of crossing item 1's top-right corner.
+    assert labels[sheet.PIN_LABEL][3] >= sheet._sheet_y(sheet._PIN_TOP)
 
 
 def test_every_kit_setting_prints_in_the_setting_table_the_steps_cite() -> None:
@@ -153,7 +171,9 @@ def test_every_kit_setting_prints_in_the_setting_table_the_steps_cite() -> None:
     # the instrument that reads it, as well as in its step, which cites it.
     assert sheet.SETTING_TABLE_HEADER == ("STEP", "SETTING", "VALUE", "READ WITH")
     rows = {row[1]: row for row in sheet.SETTING_TABLE_ROWS}
-    calipers, dti = "CALIPER DEPTH ROD", "DIAL TEST INDICATOR"
+    calipers = "CALIPER DEPTH ROD"
+    dti = "DIAL TEST INDICATOR"
+    dti_blocks = "DIAL TEST INDICATOR + GAUGE BLOCKS"
     expected = {
         "ITEM 2 STAND": (sheet.STUB_PRESS_STEP, fixture.STUB_STAND_TEXT, calipers),
         # #3974: step 14's clearance names what it clears and its instrument.
@@ -167,7 +187,7 @@ def test_every_kit_setting_prints_in_the_setting_table_the_steps_cite() -> None:
         "THROW CHECK": (
             sheet.THROW_CHECK_STEP,
             fixture.THROW_READING_BAND_TEXT,
-            dti,
+            dti_blocks,
         ),
         "CROSS CENTRING": (sheet.CROSS_CHECK_STEP, fixture.REGISTER_TIR_TEXT, dti),
     }
@@ -179,7 +199,10 @@ def test_every_kit_setting_prints_in_the_setting_table_the_steps_cite() -> None:
         assert "SETTING TABLE, SHEET 2" in _step(number), name
     throw = rows["ITEM 2 THROW"]
     assert throw[0] == f"{sheet.THROW_ZERO_STEP}-{sheet.THROW_CHECK_STEP + 1}"
-    assert fixture.inch_text(fixture.STUB_OFFSET, 4) in throw[2] and throw[3] == dti
+    assert (
+        fixture.inch_text(fixture.STUB_OFFSET, 4) in throw[2]
+        and throw[3] == dti_blocks
+    )
     assert fixture.THROW_STACK_TOTAL_TEXT in rows["THROW CHECK"][2]
     assert abs(fixture.THROW_STACK - 2.0 * fixture.STUB_OFFSET) < 1e-9
     assert not any("DTI" in cell for row in sheet.SETTING_TABLE_ROWS for cell in row)
@@ -188,10 +211,12 @@ def test_every_kit_setting_prints_in_the_setting_table_the_steps_cite() -> None:
         f"STEPS {sheet.STUB_PRESS_STEP}, {sheet.PIN_STAND_STEP} AND "
         f"{sheet.GRIP_STEP}-{sheet.CROSS_CHECK_STEP}"
     )
-    # The table stands right of the throw's set-up steps, above the steps for
-    # each gear.
-    assert sheet.SETTING_TABLE_XY[0] >= sheet.SETUP_STEPS_RIGHT
+    # The table stands across the top of Sheet 2, clear of both borders and
+    # above both fitting-step columns.
+    assert sheet.SETTING_TABLE_XY[0] > sheet.SHEET_INNER_BORDER[0]
     assert sheet.SETTING_TABLE_FLOOR < sheet.SETTING_TABLE_XY[1] - 0.040
+    assert sheet.SETUP_STEPS_XY[1] < sheet.SETTING_TABLE_FLOOR
+    assert sheet.GEAR_STEPS_XY[1] < sheet.SETTING_TABLE_FLOOR
 
 
 def _step(number: int) -> str:
@@ -237,10 +262,18 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     bond = sheet.PIN_BOND_STEP
     assert bond == 6 and _step(bond) == "DEGREASE ITEM 3'S SHANK AND ITS HOLE."
     assert _step(bond + 1) == "COAT ITEM 3'S SHANK WITH LOCTITE 638."
-    assert _step(bond + 2) == "PUSH ITEM 3 TO THE FLOOR OF ITS HOLE."
+    seat_step = _step(bond + 2)
+    assert seat_step.startswith("PUSH ITEM 3 TO THE FLOOR OF ITS HOLE")
+    assert "WIPE SQUEEZE-OUT" in seat_step
+    assert "ITEM 1'S GEAR-SEATING FACE" in seat_step and "ITEM 3'S TIP" in seat_step
     assert sheet.PIN_STAND_STEP == bond + 3
     assert _step(bond + 3).startswith("CHECK: ITEM 3'S TIP STANDS")
-    assert "CURE 24 H" in _step(bond + 4)
+    cure_step = _step(bond + 4)
+    assert "SEATED ON THE HOLE FLOOR" in cure_step
+    assert "SQUARE AND ALIGNED IN ITS REAM" in cure_step
+    assert "FIXTURE TIME" in cure_step
+    assert "WIPE ITEM 1'S FACE AND ITEM 3'S TIP CLEAN" in cure_step
+    assert "CURE 24 H" in cure_step
     assert _step(bond + 5) == "CHECK: ITEM 3 DOES NOT TURN OR LIFT BY HAND."
     redo = _step(bond + 6)
     assert redo.startswith("IF ITEM 3 MOVES, PULL IT, CLEAN IT AND ITS HOLE")
