@@ -222,10 +222,10 @@ FLANK_ANGLE_XY = (
     FRONT_CENTER[0] + FOOT_WIDTH * _S / 2.0 + 0.022,
     _front_y(FOOT_HEIGHT) + 0.018,
 )
-# Owner ruling 2026-11-20 (#2372): allow parallel sides as an option (1.47 deg
-# draft is cosmetic on bar stock). Parallel sides stay tangent to R.43 so no
-# printed dimension changes.
-FLANK_ANGLE_CALLOUT = "PARALLEL\nSIDES OK"
+# Owner ruling 2026-12-13 (Pedro) rescinded #2372's parallel-sides option:
+# the sheet keeps only the modelled (91.47 deg) reference flank angle and
+# R.43 SIDES TANGENT, matching the CNC traveler (dt-arbor-pedestal-08-outline)
+# with no contradiction against the .94 foot width.
 # Apex tap stops at the arbor bore (MHA-SH-VN-54 spot is drilled through this
 # hole at fit-up). Rewrite both native ``<hw-thru>`` extents to TO BORE and
 # drop the thread class (covered by title block). Keep text concise so it stays
@@ -403,10 +403,10 @@ requirement(
 )
 # The two tapered flanks: straight from the foot top at the foot's full width
 # up to tangency with the crown (CROWN_CALLOUT), the east one's lean off the
-# seat printed as the (91.47 deg) reference with the owner's PARALLEL SIDES OK
-# beneath it (_add_flank_angle, FLANK_ANGLE_CALLOUT): sides parallel and
-# tangent to the crown are as good, standing TOP_RADIUS off the X = 0 centre.
-# No band prints on either; the .94, .20, 1.75 and R.43 fix them.
+# seat printed as the (91.47 deg) reference (_add_flank_angle). Owner ruling
+# 2026-12-13 rescinded #2372's parallel-sides option so the sheet matches the
+# modelled taper and CNC traveler (dt-arbor-pedestal-08-outline). No band
+# prints on either; the .94, .20, 1.75 and R.43 fix them.
 _FLANK_NORMAL_SCALE = 1.0 / sqrt(1.0 + _FLANK_RUN_PER_RISE**2)
 _FLANK_NORMALS = tuple(
     (_sign * _FLANK_NORMAL_SCALE, _FLANK_RUN_PER_RISE * _FLANK_NORMAL_SCALE, 0.0)
@@ -424,7 +424,7 @@ requirement(
     "flanks",
     kind="tapered_side",
     faces=tuple(PlanarFace(normal, _FLANK_OFFSET) for normal in _FLANK_NORMALS),
-    requirements=("angle_ref_deg", "parallel_sides_ok"),
+    requirements=("angle_ref_deg",),
     fields={
         "normals": ([list(normal) for normal in _FLANK_NORMALS], _FLANK_GEOMETRY),
         "angle_ref_deg": (
@@ -438,12 +438,6 @@ requirement(
         "tangent_half_width_nominal": (TAPER_TANGENT_X, ("TAPER_TANGENT_X",)),
         "tangent_height_nominal": (TAPER_TANGENT_Y, ("TAPER_TANGENT_Y",)),
         "tangent_to": ("crown", ((_SELF, "CROWN_CALLOUT"),)),
-        "parallel_sides_ok": (True, ((_SELF, "FLANK_ANGLE_CALLOUT"),)),
-        "parallel_half_width_nominal": (
-            TOP_RADIUS,
-            ("TOP_RADIUS", (_SELF, "FLANK_ANGLE_CALLOUT"), (_SELF, "CROWN_CALLOUT")),
-        ),
-        "callout": (FLANK_ANGLE_CALLOUT, ((_SELF, "FLANK_ANGLE_CALLOUT"),)),
     },
 )
 # The arched top: R.43 (FRONT_KEEP "DomeRadius", SIDES TANGENT) on the bore's
@@ -1000,9 +994,6 @@ def _add_flank_angle(adapter: Any, view: Any, seat: Any, flank: Any) -> Any:
                 f"expected {FLANK_ANGLE_DEG:.4f} deg"
             )
     set_reference_dimension(adapter, display.GetAnnotation(), label="flank angle")
-    display.SetText(4, FLANK_ANGLE_CALLOUT)  # swDimensionTextCalloutBelow
-    if str(display.GetText(4) or "") != FLANK_ANGLE_CALLOUT:
-        raise RuntimeError("flank angle: parallel-sides option text did not persist")
     return display
 
 

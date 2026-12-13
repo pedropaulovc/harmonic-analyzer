@@ -549,14 +549,13 @@ def test_crown_callout_and_flank_angle_define_the_tapered_flanks() -> None:
     assert drawing.FLANK_ANGLE_XY[1] < drawing._front_y(spec.BORE_HEIGHT)
 
 
-def test_parallel_sides_are_allowed_as_an_option() -> None:
-    """Owner ruling 2026-11-20 on #2372: "Allow parallel sides as an option."
-    The option rides under the reference flank angle, in words only, and the
-    parallel strap tangent to the crown stays inside the foot."""
-    spec = dt_arbor_pedestal_spec
-    assert drawing.FLANK_ANGLE_CALLOUT == "PARALLEL\nSIDES OK"
-    assert not re.search(r"\d", drawing.FLANK_ANGLE_CALLOUT)
-    assert spec.TOP_RADIUS < spec.FOOT_WIDTH / 2.0
+def test_flank_angle_has_no_parallel_sides_option() -> None:
+    """Owner ruling 2026-12-13 (Pedro) rescinded #2372's PARALLEL SIDES OK
+    option: the sheet keeps only the modelled (91.47 deg) tapered flanks
+    tangent to R.43, matching the CNC traveler (dt-arbor-pedestal-08-outline)
+    without contradicting the .94 foot width."""
+    assert not hasattr(drawing, "FLANK_ANGLE_CALLOUT")
+    assert "PARALLEL" not in _drawing_source()
 
 
 def test_apex_set_screw_tap_keeps_1_5d_only_at_r11() -> None:
