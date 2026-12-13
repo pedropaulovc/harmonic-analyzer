@@ -245,13 +245,15 @@ VIEW_C_LABEL_TEXT = f"VIEW {VIEW_C_LETTER}\nSCALE {VIEW_C_SCALE[0]} : {VIEW_C_SC
 VIEW_C_CENTER = (0.302, 0.166)
 VIEW_C_LABEL_XY = (0.382, 0.115)
 # Horizontal break across the uniform straight shank (ring top +20.447 mm to
-# fork base +145.285 mm): keeps 4.55 mm of shank above the ring and 4.29 mm
-# below the fork root (ShankFaceNear's 2.0 mm ref run sits wholly above it).
-VIEW_C_BREAK_BOT_MM = 25.0
-VIEW_C_BREAK_TOP_MM = 141.0
+# fork base +145.285 mm): keeps 5.05 mm of shank above the ring (10.1 mm at
+# 2:1, centring .13 clear of both the break line and the ring shoulder) and
+# 5.79 mm below the fork root (11.6 mm at 2:1, keeping .05 clear above the
+# upper break line).
+VIEW_C_BREAK_BOT_MM = 25.5
+VIEW_C_BREAK_TOP_MM = 139.5
 VIEW_C_BREAK_GAP = 0.004
 VIEW_C_BREAK_ORIENTATION = 1  # swBreakLineOrientation_e.swBreakLineHorizontal
-VIEW_C_BREAK_STYLE = 2  # swBreakLineStyle_e.swBreakLine_ZigZag
+VIEW_C_BREAK_STYLE = 4  # swBreakLineStyle_e.swBreakLine_SmallZigZag
 _VIEW_C_MM = VIEW_C_SCALE[0] / VIEW_C_SCALE[1] / 1000.0
 _VIEW_C_TOP_H = (FORK_TOP_Y - VIEW_C_BREAK_TOP_MM) * _VIEW_C_MM
 _VIEW_C_BOT_H = (VIEW_C_BREAK_BOT_MM - RING_BOTTOM_Y) * _VIEW_C_MM
@@ -290,29 +292,32 @@ _FACE_X = _view_c_xy(-FORK_THICKNESS / 2.0, FORK_TOP_Y)[0]
 _FAR_X = _view_c_xy(FORK_THICKNESS / 2.0, FORK_TOP_Y)[0]
 _TINE_TOP_Y = _view_c_xy(0.0, FORK_TOP_Y)[1]
 _ROOT_Y = _view_c_xy(0.0, FORK_BASE_Y)[1]
+_RING_TOP_Y = _view_c_xy(0.0, RING_OUTER_RADIUS)[1]
 _RING_BOT_Y = _view_c_xy(0.0, RING_BOTTOM_Y)[1]
 _BREAK_BOT_Y = _view_c_xy(0.0, VIEW_C_BREAK_BOT_MM)[1]
 VIEW_C_KEEP = {
     # Over the tines, nearest first: the near tine (text wholly left of the
     # datum face's witness), the slot (text right of the far face), the
-    # reference thickness centred over the fork.
-    "TineNear": (_FACE_X - 0.030, _TINE_TOP_Y + 0.011),
-    "SlotWidth": (_FAR_X + 0.030, _TINE_TOP_Y + 0.014),
-    "ForkThick": (VIEW_C_CENTER[0], _TINE_TOP_Y + 0.025),
+    # reference thickness centred over the fork with visible air under the
+    # top border.
+    "TineNear": (_FACE_X - 0.030, _TINE_TOP_Y + 0.006),
+    "SlotWidth": (_FAR_X + 0.030, _TINE_TOP_Y + 0.011),
+    "ForkThick": (VIEW_C_CENTER[0], _TINE_TOP_Y + 0.019),
     # Down the right-hand side of the fork from the crown top: the slot depth
     # inside, the boss length outside.
     "SlotDepth": (_FAR_X + 0.016, (_TINE_TOP_Y + _ROOT_Y) / 2.0 + 0.002),
     "ForkBossLength": (_FAR_X + 0.032, (_TINE_TOP_Y + _ROOT_Y) / 2.0 - 0.001),
     # At the broken shank stubs (#3114): shank near face (.05) from the fork's
-    # left outer datum face on the upper stub, shank thickness (.13) across the
-    # lower stub below .71's witness. Both take the title block's .XX.
-    "ShankFaceNear": (_FACE_X - 0.020, _ROOT_Y - 0.006),
-    "ShankThick": (_FAR_X + 0.016, _BREAK_BOT_Y - 0.004),
+    # left outer datum face on the upper stub clear above the break line, shank
+    # thickness (.13) centred on the lower stub clear of the break line and the
+    # ring shoulder. Both take the title block's .XX.
+    "ShankFaceNear": (_FACE_X - 0.020, _ROOT_Y - 0.005),
+    "ShankThick": (_FAR_X + 0.016, (_BREAK_BOT_Y + _RING_TOP_Y) / 2.0),
     # Below the ring (#3114): nearest the ring, the ring's near face (.035
     # +/-.002) from that same fork datum face; under it, the ring's thickness
     # (.170 +/-.002), both clear above the title block (y 0.065).
-    "RingFaceNear": (_FACE_X - 0.024, _RING_BOT_Y - 0.007),
-    "RingThick": (_FACE_X - 0.052, _RING_BOT_Y - 0.018),
+    "RingFaceNear": (_FACE_X - 0.024, _RING_BOT_Y - 0.006),
+    "RingThick": (_FACE_X - 0.052, _RING_BOT_Y - 0.016),
 }
 # Each tight band links the note naming the mate it serves (rule 4; fan-out
 # rounds 1-2). The shank's two dimensions take the title block's .XX and fit
