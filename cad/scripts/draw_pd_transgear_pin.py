@@ -162,7 +162,9 @@ SIDE_KEEP = {
     # tip dome's height.
     "TailDia": (TAIL_MID_X, SHANK_TOP_Y + 0.046),
     "HeadDomeR": (HEAD_APEX_X + 0.012, SIDE_CENTER[1] + 0.006),
-    "HeadDomeSagDim": (HEAD_APEX_X + 0.012, SIDE_CENTER[1] - 0.016),
+    # Lowered clear of HeadDia's lower outside arrow stem (which ends around
+    # SIDE_CENTER[1] - 0.014) while staying well above HeadLand at _ROW_Y.
+    "HeadDomeSagDim": (HEAD_APEX_X + 0.012, SIDE_CENTER[1] - 0.025),
     "TipDomeR": (TIP_X - 0.012, SIDE_CENTER[1] - 0.016),
     "TipDomeSagDim": (TIP_X - 0.012, SIDE_CENTER[1] + 0.016),
     # Tip apex from the head seat (the pin's faced origin), below the

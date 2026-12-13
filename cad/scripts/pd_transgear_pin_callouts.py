@@ -73,13 +73,15 @@ _SLEEVE, _BUSHING = (
     for stem, number in zip(RUNNING_MATE_STEMS, RUNNING_MATES, strict=True)
 )
 # With the names each sentence wraps once more, every row within the 70
-# characters the notes field holds; the note keeps its four rows.
+# characters the notes field holds; the sheet carries note 1 only (starting
+# bar size is shop method under rule 7, and "1/4 IN BAR STOCK OK." read under
+# rules 4 and 25 as allowing an unturned Ø.250 head against the Ø.20 ±.01
+# dimension; the title block already names the bar material).
 DRAWING_NOTES = "\n".join((
     f"{SHANK_FIT_NOTE}. SHANK: TURN LAST TO BORES OF {_SLEEVE},",
     f"    {_BUSHING}: {SHANK_ACCEPTANCE}.",
     f"    BONDED IN {MATE_NAMES[ARM_STEM]} {ARM_NUMBER}, {RETAINING_COMPOUND},",
     f"    CLEARANCE {BOND_CLEARANCE_TEXT}: {BOND_ACCEPTANCE}.",
-    "1/4 IN BAR STOCK OK.",
 ))
 
 TEXT_PREFIX = 1  # swDimensionTextPrefix
