@@ -72,6 +72,17 @@
 # high point less the skim), a to-size face's Z0 the parallels' top set from the
 # thickness read before clamping.
 #
+# Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
+# maybe more seem redundant the offsets are still valid no need to redo
+# probe"): the vise and its fixed jaw stay put, no step sets `G54` Y, and
+# homing brings the stored `G54` back (standing page), so Y0, the fixed
+# jaw's face, stands from Setup 2 through Setup 6. Z0, Setup 2's two
+# 1-1/2 in parallels' top as Setup 5 sets it from the miked thickness,
+# stands into Setup 6 (the same parallels). Taken again: every X0 (the
+# rail is turned or reclamped, no work stop), Setups 2-3's skim Z0s, and
+# Setups 4-5's Z0s: Setup 4's comes off the raw top through a caliper
+# reading, too coarse for Setup 5's .003 wide depth, which is miked.
+#
 # NC (cam:pd_platen_bottom_guide, cad/process/pd_platen_bottom_guide/cam.py):
 # pd-platen-bottom-guide-01-underside, pd-platen-bottom-guide-02-front, pd-platen-bottom-guide-03-height, pd-platen-bottom-guide-04-depth, pd-platen-bottom-guide-05-ends-drill,
 # pd-platen-bottom-guide-06-tap-1 to pd-platen-bottom-guide-09-tap-4. Program names, the [parameters] and the
@@ -395,8 +406,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.height_raw_max_mm}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.vise_overhang_mm}}", "{{process.vise_clamp_end_mm}}"], section_mm = { y = "{{process.height_raw_max_mm}}", z = "{{process.depth_raw_max_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Probe `G54` X0 ({{process.left_end_skim_mm:in.3dot}} left of marked LEFT end at right), Y0 (U), and Z0 (high point less {{process.front_skim_mm:in.3dot}}): 3D probe."
-instruction_detailed = "3D probe. Zero tab Y, corner BR: on the fixed jaw. Zero tab X, corner BR: on the marked LEFT end (at right), from the right; then `G10 L20 P1 X<the DRO X + {{process.left_end_skim_mm:in.4dot}}>` (marked LEFT end at +{{process.left_end_skim_mm:in.4dot}}, the end skim). Raise Z clear; ball over face up at both ends and middle: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = {{process.front_skim_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4 (the skim less the high point's height over the last spot), and Setter reference with current tool. Probe out."
+instruction = "Probe `G54` X0 ({{process.left_end_skim_mm:in.3dot}} left of marked LEFT end at right) and Z0 (high point less {{process.front_skim_mm:in.3dot}}): 3D probe. Y0 stands."
+instruction_detailed = "3D probe. Zero tab X, corner BR: on the marked LEFT end (at right), from the right; then `G10 L20 P1 X<the DRO X + {{process.left_end_skim_mm:in.4dot}}>` (marked LEFT end at +{{process.left_end_skim_mm:in.4dot}}, the end skim). Raise Z clear; ball over face up at both ends and middle: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = {{process.front_skim_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4 (the skim less the high point's height over the last spot), and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -418,7 +429,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Setup 3's same three 1-1/2 in parallels and 1/8 in vise rod. Turn the blank 90°: machined U down on the two inner parallels, machined F against the FIXED jaw, the raw rear face against the vise rod on the outer parallel, marked LEFT end still to the RIGHT, centred; the raw top face up. Tap it down onto both inner parallels along its length while closing the vise. The end jacks as Setup 2, run up again once the vise is closed."
 zero = { offset = "`G54`", x = "{{process.left_end_skim_mm:in.3dot}} left of the marked LEFT end (at the right)", y = "the fixed jaw's face (F); +Y toward the fixed jaw", z = "the parallels' top (U)" }
-datum = "Program pd-platen-bottom-guide-03-height. Z0 is set from the thickness read with the calipers."
+datum = "Program pd-platen-bottom-guide-03-height. Y0 stands from Setup 2 (the fixed jaw). Z0 is set from the thickness read with the calipers."
 diagram = { file = "diagrams/height.svg", alt = "To scale, across the jaws and from above: the blank U down on the two inner parallels, machined F against the fixed jaw, the 1/8 in vise rod on a third 1.5 in riser against the raw rear at the moving jaw; the 1/2 in end mill on pd-platen-bottom-guide-03-height's pass along the rail, at its last level, faces the top to the height, Z {{process.height_target_mm:in.4dot}}." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.depth_raw_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.height_raw_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.height_target_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 # Squared (rule T22): Setup 5 grips parallel U and top flat to hold the .380-.383 depth across the .624 height; machined F (square to U) against the fixed jaw with the vise rod on the raw rear lets U seat on the parallels and cuts top parallel to U and square to F.
@@ -426,8 +437,8 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_raw_max_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.vise_overhang_mm}}", "{{process.vise_clamp_end_mm}}"], section_mm = { y = "{{process.depth_raw_max_mm}}", z = "{{process.height_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: calipers U to top at middle; write it down. Clamp as Holding; probe `G54` X0 (at right), Y0 (F), and Z0 (parallels' top) from that reading."
-instruction_detailed = "Calipers U to top at blank's middle; write it down. Clamp as Holding. 3D probe. Zero tab Y, corner BR: on the fixed jaw. Zero tab X, corner BR: on the marked LEFT end (at right), from the right; then `G10 L20 P1 X<the DRO X + {{process.left_end_skim_mm:in.4dot}}>` (marked LEFT end at +{{process.left_end_skim_mm:in.4dot}}, the end skim). Raise Z clear; MDI `G0 X-5.3100 Y-.2850`, ball over top: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the thickness read before clamping>` (the top at that thickness over the parallels) and Setter reference with current tool. Probe out."
+instruction = "Before clamping: calipers U to top at middle; write it down. Clamp as Holding; probe `G54` X0 (at right) and Z0 (parallels' top) from that reading. Y0 stands."
+instruction_detailed = "Calipers U to top at blank's middle; write it down. Clamp as Holding. 3D probe. Zero tab X, corner BR: on the marked LEFT end (at right), from the right; then `G10 L20 P1 X<the DRO X + {{process.left_end_skim_mm:in.4dot}}>` (marked LEFT end at +{{process.left_end_skim_mm:in.4dot}}, the end skim). Raise Z clear; MDI `G0 X-5.3100 Y-.2850`, ball over top: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the thickness read before clamping>` (the top at that thickness over the parallels) and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -451,15 +462,15 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Setup 2's two 1-1/2 in parallels, one against each jaw (the vise rod and third parallel away). Turn the blank from Setup 4 so F seats down on both parallels, U against the FIXED jaw, the top against the moving jaw, marked LEFT end back to the LEFT, centred. Tap it down onto both parallels along its length while closing the vise. The end jacks as Setup 2, run up again once the vise is closed."
 zero = { offset = "`G54`", x = "{{process.left_end_skim_mm:in.3dot}} right of the LEFT end", y = "the fixed jaw's face (U)", z = "the parallels' top (F)" }
-datum = "Program pd-platen-bottom-guide-04-depth. Z0 is set from the miked thickness."
+datum = "Program pd-platen-bottom-guide-04-depth. Y0 stands from Setup 2 (the fixed jaw). Z0 is set from the miked thickness."
 diagram = { file = "diagrams/depth.svg", alt = "To scale, across the jaws and from above: the blank F down on the parallels, U at the fixed jaw; the 1/2 in end mill on pd-platen-bottom-guide-04-depth's pass along the rail, at its last level, faces the rear face R to Z {{process.depth_target_mm:in.4dot}}." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.height_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_raw_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_target_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.height_target_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.depth_raw_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.vise_overhang_mm}}", "{{process.vise_clamp_end_mm}}"], section_mm = { y = "{{process.height_target_mm}}", z = "{{process.depth_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: mic F to face up at middle; write it down. Clamp as Holding; probe `G54` X0, Y0 (U), and Z0 (parallels' top) from that reading."
-instruction_detailed = "Mic F to face up at blank's middle; write it down. Clamp as Holding. 3D probe. Zero tab Y, corner BL: on the fixed jaw. Zero tab X, corner BL: on the LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (LEFT end at −{{process.left_end_skim_mm:in.4dot}}, the end skim). Raise Z clear; MDI `G0 X5.3100 Y-.3120`, ball over face up: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the thickness miked before clamping>` (the face at that thickness over the parallels) and Setter reference with current tool. Probe out."
+instruction = "Before clamping: mic F to face up at middle; write it down. Clamp as Holding; probe `G54` X0 and Z0 (parallels' top) from that reading. Y0 stands."
+instruction_detailed = "Mic F to face up at blank's middle; write it down. Clamp as Holding. 3D probe. Zero tab X, corner BL: on the LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (LEFT end at −{{process.left_end_skim_mm:in.4dot}}, the end skim). Raise Z clear; MDI `G0 X5.3100 Y-.3120`, ball over face up: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the thickness miked before clamping>` (the face at that thickness over the parallels) and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -483,15 +494,15 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Both 1-1/2 in parallels side by side against the FIXED jaw (1/4 in wide in all), none at the moving jaw: the hole exits fall .158 from the top face, clear of them. The rail as in Setup 5: F down on the parallels, U against the FIXED jaw, R up, the LEFT end to the left, centred. Tap it down onto the parallels along its length while closing the vise. The end jacks as Setup 2, under F, clear of the end cuts, run up again once the vise is closed."
 zero = { offset = "`G54`", x = "{{process.left_end_skim_mm:in.3dot}} right of the LEFT end (where pd-platen-bottom-guide-05-ends-drill mills that end)", y = "the fixed jaw's face (U), +Y toward it", z = "the parallels' top (F)" }
-datum = "Program pd-platen-bottom-guide-05-ends-drill. Z0 is set from the depth read with the calipers. Lock holes at X {{cad.lock_tap_1_x_mm:in.3f}}, {{cad.lock_tap_2_x_mm:in.3f}}, {{cad.lock_tap_3_x_mm:in.3f}} and {{cad.lock_tap_4_x_mm:in.3f}}, Y −{{cad.lock_tap_1_height_in:.3f}} in."
+datum = "Program pd-platen-bottom-guide-05-ends-drill. Y0 stands from Setup 2 (the fixed jaw); Z0 stands from Setup 5 (the same two 1-1/2 in parallels). Lock holes at X {{cad.lock_tap_1_x_mm:in.3f}}, {{cad.lock_tap_2_x_mm:in.3f}}, {{cad.lock_tap_3_x_mm:in.3f}} and {{cad.lock_tap_4_x_mm:in.3f}}, Y −{{cad.lock_tap_1_height_in:.3f}} in."
 diagram = { file = "diagrams/ends.svg", alt = "To scale, along the jaws and from above: the rail F down on both parallels at the fixed jaw, R up, its LEFT end {{process.vise_overhang_mm:in.2f}} in out past the jaws; the 1/2 in end mill's side on the left end's last pass, at X0, plunged off the rail beyond the fixed-jaw side and going −Y across the rail, its end {{process.end_past_mm:in.3dot}} under F; an inset of the left end from above." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.height_target_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.rear_face_depth_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.drill_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.height_target_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{cad.rear_face_depth_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.vise_overhang_mm}}", "{{process.vise_clamp_end_mm}}"], section_mm = { y = "{{process.height_target_mm}}", z = "{{process.depth_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: calipers F to R at middle; write it down. Clamp as Holding; probe `G54` X0 ({{process.left_end_skim_mm:in.3dot}} right of sawn LEFT end), Y0, and Z0 (parallels' top) from that reading."
-instruction_detailed = "Calipers F to R at rail's middle; write it down. Clamp as Holding. 3D probe. Zero tab Y, corner BL: on the fixed jaw. Zero tab X, corner BL: on the sawn LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (LEFT end at −{{process.left_end_skim_mm:in.4dot}}, the end skim). Raise Z clear; MDI `G0 X5.3100 Y-.3120`, ball over R: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the thickness read before clamping>` (R at that thickness over the parallels) and Setter reference with current tool. Probe out."
+instruction = "Clamp as Holding; probe `G54` X0 ({{process.left_end_skim_mm:in.3dot}} right of sawn LEFT end). Y0 and Z0 stand."
+instruction_detailed = "Clamp as Holding. 3D probe. Zero tab X, corner BL: on the sawn LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (LEFT end at −{{process.left_end_skim_mm:in.4dot}}, the end skim). Probe out."
 
 # The ends are not measured: they run at the Haas chart setting (chart
 # setting, NOT measured; #4075 replaces it), printed without ✓ (standing

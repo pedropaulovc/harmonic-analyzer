@@ -126,7 +126,16 @@
 # box this size with no stress relief is .0005-.0015 in of drift over the
 # 17 in length after the finish cuts (an estimate, uncertain by a factor of
 # 3); the rest overnight between rough and finish takes most of the
-# release, and the finish setups re-pick every datum.
+# release, and the finish setups re-pick every datum on the frame.
+#
+# Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
+# maybe more seem redundant the offsets are still valid no need to redo
+# probe"): homing brings the stored `G54` back (standing page), so a zero
+# is taken again only where its face moved. Setup 12's Z0 stands from
+# Setup 10: both are the table top plus a block's 1.0000 and the .0200
+# rough underside, and nothing between shifts `G54` Z. Every frame zero
+# (X0, Y0, the pocket ceiling, R1 and R2) is taken again: the frame is set
+# down anew each setup.
 #
 # Not made here (the drawing's transfers at assembly): D1 from MHA-DT-20,
 # 2X .136 from MHA-DT-02, 4X .089 from MHA-FR-04; 4X .136 from MHA-DT-18
@@ -1361,7 +1370,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 10 (clamping A: the pocket's painted R toward you, its W on your left, B turned end for end), blocks, parallels at X ±4.12, bridging parallel under the crossing jack (1.14 up; the ribs' crossing sits over the front T-slot here), two 2-1/4 to 3-3/8 in jack screws up to the pocket ceiling (2.51 up) at X ±2.87, 1.75 behind the middle (plus a third 5.42 right of the middle, 1.45 behind it in clamping B, .86 from B1, clear of its drill and tap) and 6 in clamps the same (studs at least {{process.top_stud_out_mm:in.2f}} past the frame's ends), on the roughed underside, the blocks' tops and the frame's underside wiped, its middle {{process.finish_y0_table_mm:in.2f}} behind the table's front edge; the clamps' toes {{process.finish_toe1_mm:in.2f}} behind the middle from the front T-slot for file 12 and {{process.finish_toe2_mm:in.2f}} behind it from the middle T-slot for file 13. Each toe that bears on a finished face goes over a piece of blue painter's tape folded twice."
 zero = { offset = "`G54` (A)", x = "midway between the pad's rough ends", y = "the frame's middle ({{process.pad_rough_half_mm:in.3f}} in front of the pad's far face); +Y toward the column", z = "the finished underside, {{process.finish_stock_mm:in.3dot}} above the blocks' tops" }
-datum = "Programs fr-harmonic-base-12-top-finish-far to -17-b1-tap, one frame. Y0 touched at Z1.3000: the flange's faces stand .25 outside the pad, under its lands, past the probe body's reach. Z0 by 3D probe. B: the same frame turned end for end, re-picked on the reference holes R1 and R2, drilled in A."
+datum = "Programs fr-harmonic-base-12-top-finish-far to -17-b1-tap, one frame. Y0 touched at Z1.3000: the flange's faces stand .25 outside the pad, under its lands, past the probe body's reach. Z0 stands from Setup 10 (the same table top). B: the same frame turned end for end, re-picked on the reference holes R1 and R2, drilled in A."
 diagram = { file = "diagrams/top-finish.svg", alt = "To scale, plan of clamping A: the far band files 12 and 13 finish (deck to 2.00, lands to 1.88, the flange top to .50, the deck, pad and flange outlines, their chamfers), the split between its two spans dashed, and the holes file 14 drills: C1, C3, C5 and the reference holes R1 and R2 .705 behind the middle, 6.00 each side; the clamps from the front T-slot just behind the middle; section A-A at the far face: the flange, pad and deck steps, the 3/8 end mill at the bottom of the flange's outline." }
 envelope = { x_span_mm = ["{{process.welded_x_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.band_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.finish_work_mm}}"], deepest_cut_mm = ["{{process.top_deepest_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_mm}}"] }
 vise_hold = "other"
@@ -1372,8 +1381,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-228.6, 228.6], supports_mm = [-219.71, 219.71], section_mm = { y = 276.606, z = 35.2 } }
 
 [[setups.operations]]
-instruction = "Clamping A: `G54` X0 midway between the pad's ends, Y0 the frame's middle, Z0 {{process.finish_stock_mm:in.3dot}} above the blocks' tops (3D probe, off the table); probe the roughed deck top's height at X0, 2-1/2 in behind the middle (ball on it)."
-instruction_detailed = "3D probe. Ball on table 1-1/2 in left of frame, 3 in behind middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.table_z_mm:in.4dot}}>` (the table, a block's 1.0000 and the .0200 rough underside below Z0) and Setter reference with current tool. At `G54` Z1.3000, 2-1/2 in behind middle (behind clamps): X0 midway between pad ends (Reading a size, left first; log L); raise. At X0: Zero tab Y, corner TL, on the pad's far face; then `G10 L20 P1 Y<the DRO Y + {{process.pad_rough_half_mm:in.4dot}}>` (pad face at {{process.pad_rough_half_mm:in.4dot}}). Ball on roughed deck at X0, 2-1/2 in behind middle (place on Z). Jog to `G54` Y-{{process.finish_a_jog_lo_mm:in.4dot}} and Y{{process.finish_a_jog_hi_mm:in.4dot}}: short, slide along Y by shortfall and set `G54` again."
+instruction = "Clamping A: `G54` X0 midway between the pad's ends, Y0 the frame's middle (3D probe); Z0 stands. Probe the roughed deck top's height at X0, 2-1/2 in behind the middle (ball on it)."
+instruction_detailed = "3D probe. At `G54` Z1.3000, 2-1/2 in behind middle (behind clamps): X0 midway between pad ends (Reading a size, left first; log L); raise. At X0: Zero tab Y, corner TL, on the pad's far face; then `G10 L20 P1 Y<the DRO Y + {{process.pad_rough_half_mm:in.4dot}}>` (pad face at {{process.pad_rough_half_mm:in.4dot}}). Ball on roughed deck at X0, 2-1/2 in behind middle (place on Z). Jog to `G54` Y-{{process.finish_a_jog_lo_mm:in.4dot}} and Y{{process.finish_a_jog_hi_mm:in.4dot}}: short, slide along Y by shortfall and set `G54` again."
 inspection = "L {{process.pad_rough_probe_min_mm:in.3dot}}–{{process.pad_rough_probe_max_mm:in.3dot}} (rough pad length); roughed deck top {{process.deck_rough_min_mm:in.3dot}}–{{process.deck_rough_max_mm:in.3dot}} above Z0 (.015–.025 stock left after rest). Out: clean blocks and underside, re-seat and probe again; still out: stop and note it in the logbook."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = ["{{process.pad_rough_probe_min_mm}}", "{{process.pad_rough_probe_max_mm}}"] },
@@ -1798,7 +1807,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Unclamp; turn the frame end for end (clamping B, as in Setup 12); `G54` X and Y from R1 and R2 as in its clamping B, Z as in clamping A. Jog to `G54` Y-{{process.socket_b_jog_lo_mm:in.4dot}} and Y{{process.socket_b_jog_hi_mm:in.4dot}}; short of either, slide the frame by the shortfall, pick again. A1 and A3 as A2 and A4 in Ops 650 to 670: `G55` (`P2`) and `G57` (`P4`), each land's h, T1's Z; run fr-harmonic-base-23-socket-a1, then fr-harmonic-base-24-socket-a3, the tube tried at each stop. Then each socket's depth (calipers' depth rod). Unclamp."
+instruction = "Unclamp; turn the frame end for end (clamping B, as in Setup 12); `G54` X and Y from R1 and R2 as in its clamping B; Z0 stands from clamping A (the same blocks). Jog to `G54` Y-{{process.socket_b_jog_lo_mm:in.4dot}} and Y{{process.socket_b_jog_hi_mm:in.4dot}}; short of either, slide the frame by the shortfall, pick again. A1 and A3 as A2 and A4 in Ops 650 to 670: `G55` (`P2`) and `G57` (`P4`), each land's h, T1's Z; run fr-harmonic-base-23-socket-a1, then fr-harmonic-base-24-socket-a3, the tube tried at each stop. Then each socket's depth (calipers' depth rod). Unclamp."
 inspection = "A1 and A3: MHA-FR-03's tube slides in by hand without rock; rocks at the first circle, or still tight at Ø{{process.socket_last_dia_mm:in.3dot}}: stop and note both Ø in the logbook. Each socket's depth {{cad.socket_a1_depth_min_in:.3dot}}–{{cad.socket_a1_depth_max_in:.3dot}}, its wall Ra 125 or finer (no chatter rings, by eye)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.socket_a1_depth_band_mm}}" }]
 diagram = { file = "diagrams/sockets-b.svg", alt = "To scale, plan of clamping B: the frame turned end for end, the bored sockets A2 and A4 now in front over the table's front edge, the probe again in R1 and R2; the sockets A1 and A3 (G55, G57) toward the column to bore." }

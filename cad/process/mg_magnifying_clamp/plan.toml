@@ -26,6 +26,14 @@
 # (wiki.fluidnc.com/en/features/single_block_mode), so each tap stop is its
 # own file ending M30 over its hole (mg-magnifying-clamp-02-rod-tap, mg-magnifying-clamp-05-thumb-tap).
 #
+# Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
+# maybe more seem redundant the offsets are still valid no need to redo
+# probe"): Setups 2-4 grip flat A to the fixed jaw, the vise does not move
+# and no later step sets `G54` Y, and homing brings the stored `G54` back
+# (standing page), so Y0, the hex axis half the flat-A reading from the
+# fixed jaw, stands from Setup 2 through Setup 4. Taken again: X0 and Z0 in
+# every setup (the clamp turns; Setup 3's Z0 is the top corner).
+#
 # Finish: the registry calls for chemical blackening (brass black). Owner
 # (Pedro, 2026-11-17, relayed by Main): buy a brass-black solution; "The
 # clamp is machined now and blackened later. The traveler may end at bare
@@ -267,7 +275,7 @@ instruction = "Caliper the piece. {{process.blank_length_min_in:.2f}}–{{proces
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
-instruction = "File the burr off both ends and the corners so it seats flat on the parallels; mark one flat A with the blue marking fluid; calipers across flat A and its opposite and write the reading down: Setups 2–4 grip that pair, flat A to the fixed jaw, and set Y0 from it."
+instruction = "File the burr off both ends and the corners so it seats flat on the parallels; mark one flat A with the blue marking fluid; calipers across flat A and its opposite and write the reading down: Setups 2–4 grip that pair, flat A to the fixed jaw, and Setup 2 sets Y0 from it."
 inspection = "Blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long; across flat A {{process.blank_af_min_in:.3dot}}–{{process.blank_af_max_in:.3dot}}. Outside either: use another piece; every program assumes this blank."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{cad.blank_length_min_mm}}", "{{cad.blank_length_max_mm}}"] },
@@ -380,7 +388,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Same two 1 in parallels against the jaws ({{cad.cross_parallel_gap_mm:in.3dot}} gap between them), slid LEFT until their LEFT ends stand {{process.cross_parallel_out_mm:in.2f}} in out past the jaws' left side (steel rule), the rest of each on the vise bed. The clamp along the jaws, a corner straight UP and one DOWN, the faced bottom end to the LEFT, flat A to the fixed jaw, its bottom end {{process.cross_parallel_end_mm:in.3dot}} in left of the parallels' RIGHT ends, so they reach only that far under it; under the bore nothing but air (they stop {{cad.cross_parallel_clear_mm:in.3dot}} short of the drill). Its two lower diagonal flats on the parallels' inner top edges (the lower corner {{cad.cross_corner_drop_mm:in.3dot}} below their tops), gripped on the two vertical flats ({{cad.flat_width_mm:in.3dot}} tall); tap it down onto both edges while closing (no rock). The jaw tops stand above the clamp."
 zero = { offset = "`G54`", x = "the faced bottom end, +X toward the top end", y = "the hex axis, +Y toward the fixed jaw", z = "the top corner" }
-datum = "Program mg-magnifying-clamp-03-cross-bore."
+datum = "Program mg-magnifying-clamp-03-cross-bore. Y0 stands from Setup 2 (flat A on the fixed jaw)."
 diagram = { file = "diagrams/cross.svg", alt = "The clamp lying along the jaws, corner up, its lower diagonal flats on the parallels' inner edges at the bottom end; the centre drill spots the top corner and the F drill drills through both corners {{cad.bore_height_in:.2dot}} from the bottom end, into air below." }
 envelope = { x_span_mm = ["{{cad.block_height_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.af_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.cross_top_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = "other"
@@ -390,8 +398,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.cross_parallel_end_mm}}"], section_mm = { diameter = "{{cad.af_mm}}" } }
 
 [[setups.operations]]
-instruction = "`G54` X0 the faced bottom end; Y0 the hex axis, half the across-flats reading from the fixed jaw."
-instruction_detailed = "3D probe, its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face; then `G10 L20 P1 Y<the DRO Y + F/2>` (F the flat-A reading written down in Op 20: the jaw's face at half of it); for .500, `G10 L20 P1 Y<the DRO Y + .2500>`. Raise Z clear of the work; MDI `G0 Y-.1500`, off the rod hole on the axis. Lower the ball left of the end, level with the axis (about .29 below the top corner; never lower: the jaws stand over it): Zero tab X, corner BL, on the faced bottom end."
+instruction = "`G54` X0 the faced bottom end. Y0 stands."
+instruction_detailed = "3D probe. Raise Z clear of the work; MDI `G0 Y-.1500`, off the rod hole on the axis. Lower the ball left of the end, level with the axis (about .29 below the top corner; never lower: the jaws stand over it): Zero tab X, corner BL, on the faced bottom end."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top corner, touched with the 3D probe at the bore's station."
@@ -433,7 +441,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The parallels slid back against the jaws, wholly on the vise bed, under the clamp. The clamp upright, TOP end up (the faced bottom end down on both parallels), gripped on flat A (to the fixed jaw) and its opposite, the pair parallel to the cross bore, the bore's ends LEFT and RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise."
 zero = { offset = "`G54`", x = "the hex axis", y = "the hex axis; +Y toward the fixed jaw", z = "the parallels' top (the faced bottom end)" }
-datum = "Programs mg-magnifying-clamp-04-top and mg-magnifying-clamp-05-thumb-tap."
+datum = "Programs mg-magnifying-clamp-04-top and mg-magnifying-clamp-05-thumb-tap. Y0 stands from Setup 2 (flat A on the fixed jaw)."
 diagram = { file = "diagrams/top.svg", alt = "Looking along the jaws, to scale: the clamp upright on two parallels, top end up, the cross bore seen end on; the 1/2 in end mill on its last level faces the top to length, what it takes off hatched." }
 envelope = { x_span_mm = ["{{cad.ac_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.af_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.thumb_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.af_mm}}", along_jaws_mm = "{{cad.ac_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_centred_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -444,8 +452,8 @@ instruction = "Before the clamp goes in, `G54` Z0: the parallels' top (the faced
 instruction_detailed = "Before the clamp goes in, the parallels in place and the jaws open: 3D probe, ball over the fixed-jaw parallel: Z zero + setter reference. Raise Z."
 
 [[setups.operations]]
-instruction = "The clamp in as Holding says: `G54` X0 midway between the two corners, touched above the cross bore (the bore has cut the corners below .93); Y0 the hex axis, half the across-flats reading from the fixed jaw."
-instruction_detailed = "The clamp in as Holding says. 3D probe, its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face; then `G10 L20 P1 Y<the DRO Y + F/2>` (F the flat-A reading written down in Op 20: the jaw's face at half of it). Its ball .10 below the top end, above the bore: X0 midway between the LEFT and RIGHT corners as Reading a size says, the LEFT corner first."
+instruction = "The clamp in as Holding says: `G54` X0 midway between the two corners, touched above the cross bore (the bore has cut the corners below .93). Y0 stands."
+instruction_detailed = "The clamp in as Holding says. 3D probe, its ball .10 below the top end, above the bore: X0 midway between the LEFT and RIGHT corners as Reading a size says, the LEFT corner first."
 
 [[setups.operations]]
 speed_kind = "spindle"

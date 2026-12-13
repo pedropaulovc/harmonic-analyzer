@@ -485,18 +485,18 @@ def test_a_model_engraved_elsewhere_stops_the_build(ctx, variant) -> None:
 # an operation inserted or removed above one shifts prechips' numbering (by
 # tens, in plan order) and leaves the reference naming its neighbour (#3626).
 OP_REFERENCES = {
-    ("Op 110", 220): "Slide a single-edge razor blade",
-    ("Op 110", 230): "peel its tape",
+    ("Op 110", 210): "Slide a single-edge razor blade",
+    ("Op 110", 220): "peel its tape",
     ("Op 110", 90): "Degrease the bar's faced top",
     ("Op 110", 110): "push the blank hard",
     ("Op 110", 120): "`G54` Y0 the blank's rear edge",
     ("Op 140", 110): "free the blank with a razor blade",
     ("Setup 3 zero", 130): "Z0 is now the face itself",
     ("Setup 4 zero", 170): "`G54` X0 on the milled DATUM END",
-    ("Setup 4 zero", 180): "ball over the RULED FACE",
-    ("Setup 5 inspection", 250): "Break the other edges",
-    ("Op 290", 250): "Break the other edges",
-    ("Op 290", 260): "Lay the stick on the surface plate",
+    ("Setup 4 zero", 130): "Z0 is now the face itself",
+    ("Setup 5 inspection", 240): "Break the other edges",
+    ("Op 280", 240): "Break the other edges",
+    ("Op 280", 250): "Lay the stick on the surface plate",
 }
 
 
