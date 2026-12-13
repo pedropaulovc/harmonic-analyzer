@@ -42,7 +42,6 @@ from solidworks_mcp.adapters.solidworks.drawing import (
     view_name,
     visible_component_entities,
 )
-from win32com.client.dynamic import Dispatch as dynamic_dispatch
 
 from _check import check
 from _com import _early_bound
@@ -844,6 +843,8 @@ def _set_cross_clearance_callout_text(display: Any) -> None:
 
 @_telemetry.traced("drawing.base_cross_tap_readback")
 def _check_cross_tap_callout(display: Any) -> None:
+    from win32com.client.dynamic import Dispatch as dynamic_dispatch  # noqa: PLC0415
+
     expected = {
         "hw-tapdrldia": BASE_CROSS_TAP_DRILL_DIA,
         "hw-tapdrldepth": BASE_CROSS_TAP_SPEC.depth_mm,
@@ -938,6 +939,8 @@ def _set_cross_tap_callout_text(display: Any) -> None:
 
 def _omit_base_callout_thread_class(display: Any, *, label: str) -> None:
     """Omit only the title-block default, never a nondefault native class."""
+    from win32com.client.dynamic import Dispatch as dynamic_dispatch  # noqa: PLC0415
+
     classes = []
     for raw in display.GetHoleCalloutVariables() or ():
         variable = dynamic_dispatch(raw._oleobj_)

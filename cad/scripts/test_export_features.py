@@ -1505,3 +1505,28 @@ def test_canonical_root_start_rejects_nonphysical_radii(root):
 
     with pytest.raises(ValueError, match="positive and finite"):
         _gear._root_start_parameter(0.25, root)
+
+
+_WINDOWS_ONLY_MODULES = frozenset(
+    {"comtypes", "msvcrt", "pythoncom", "pywintypes", "win32api", "win32com", "win32con", "win32file", "win32gui", "winreg"}
+)
+
+
+def test_drawing_modules_have_no_top_level_windows_imports() -> None:
+    """`package:manifest:<stem>` imports `draw_<stem>.py` on seatless Linux CI
+    runners (`Offline CAM`), where Windows COM bindings are absent."""
+    scripts_dir = Path(exporter.__file__).resolve().parent
+    offenders: list[str] = []
+    for path in sorted(scripts_dir.glob("draw_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in tree.body:
+            if isinstance(node, ast.Import):
+                names = [alias.name.split(".", 1)[0] for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names = [node.module.split(".", 1)[0]]
+            else:
+                continue
+            for root_name in names:
+                if root_name in _WINDOWS_ONLY_MODULES:
+                    offenders.append(f"{path.name}:{node.lineno}: {root_name}")
+    assert not offenders, "top-level Windows-only imports break Linux manifest binding:\n" + "\n".join(offenders)
