@@ -251,7 +251,7 @@ def test_the_paper_drive_bushes_print_the_sheets_bands() -> None:
     assert _inch(bush["step"]["diametral_interference"]) == [0.0005, 0.0016]
     assert _inch(bush["shoulder"]["station"]) == [0.865, 0.867]
     assert _inch([bush["shoulder"]["root_radius_max"]]) == [0.005]
-    assert _inch(bush["far_end"]["length"]) == [1.198, 1.202]
+    assert _inch(bush["far_end"]["length"]) == [1.195, 1.205]
     # Reamed through after pressing, at MHA-PD-00: the bush's own traveler
     # leaves its drilled hole for that ream.
     assert _inch(bush["bore"]["dia"]) == [0.249, 0.2495]

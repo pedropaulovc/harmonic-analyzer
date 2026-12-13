@@ -95,10 +95,13 @@ SHOULDER_SEAT_GAP_MAX = 0.0508  # .002
 # The knob's end float runs between the thrust ring on the hub face and the
 # cup on the rear face, so this length sets the cup's station on the shaft
 # (pd_transgear_knob_shaft_spec.CUP_FACE_STATION_BAND): the plate's former
-# hub-to-boss length and band, lengthened with the hub (.057, #3902).
+# hub-to-boss length, lengthened with the hub (.057, #3902).  Owner ruling
+# 2026-12-13 (Option C): loosened from ±.002 to the title block's three-place
+# ±.005 band (rule 19); MHA-PD-16's .162 supply pilot absorbs the wider
+# stand-out band at fit-up.
 LENGTH = 30.48  # 1.200
 LENGTH_PLACES = 3
-LENGTH_BAND = 0.0508  # ±.002, knob float
+LENGTH_BAND = printed_band_mm(LENGTH_PLACES, unit=UNIT)  # ±.005, title block
 # Shoulder to rear face: the stub behind face A that the cup meets (REF).
 STUB_LENGTH = LENGTH - HUB_LENGTH  # 8.4836, .334
 
@@ -229,7 +232,7 @@ for _name, (_nominal, _worst) in WALLS.items():
             f"MHA-PD-28 {_name} wall {_worst:.4f} at the printed worst case is "
             f"under the {WALL_FLOOR} floor"
         )
-WALL_WORST = min(worst for _nominal, worst in WALLS.values())  # the press, .0688
+WALL_WORST = min(worst for _nominal, worst in WALLS.values())  # the press, .0684
 # Rule 20: under the target, the sheet states the wall as a plain fact,
 # floored to three places so it never claims more than is left.
 WALL_STATED_MIN = math.floor(WALL_WORST / 25.4 * 1000.0 + 1e-9) / 1000.0 * 25.4

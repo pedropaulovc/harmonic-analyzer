@@ -70,14 +70,14 @@ part = "pd-transgear-knob-cup"
 [parameters]
 quantity = 1
 bar_dia_in = 0.875
-# .02 faced, the cup's .38 parted length and the .075 kerf.
-bar_use_in = 0.48
+# .02 faced, the cup's .39 parted length and the .075 kerf.
+bar_use_in = 0.49
 # The blank a cup is cut from (stock_fit: envelope X, Y, Z): the 7/8 in
 # bar, the cup's parted length.
 blank_x_in = 0.875
-blank_y_in = 0.38
+blank_y_in = 0.39
 blank_z_in = 0.875
-# Setup 1: out of the jaw fronts, the facing, the .38 parted length, the
+# Setup 1: out of the jaw fronts, the facing, the .39 parted length, the
 # kerf and .10 for the blade to clear the jaws.
 stickout_mm = 15.24
 face_allowance_in = 0.02
@@ -88,12 +88,12 @@ regrip_allowance_in = 0.02
 blade_width_in = 0.0625
 # Parting kerf: the blade's width plus .0125 (authored).
 part_kerf_in = 0.075
-# Setup 1 parts the cup off .02 over its .36 supply length.
-part_off_in = 0.38
+# Setup 1 parts the cup off .02 over its .37 supply length.
+part_off_in = 0.39
 # Setup 1 turns the outside this far back from Z0, past the parting line.
-outside_run_in = 0.48
+outside_run_in = 0.49
 # The #33 drill's quill depth from its lips at the spot: through the web
-# and past the pocket floor (.252 from Z0), short of the parting line (.30 in).
+# and past the pocket floor (.262 from Z0), short of the parting line (.30 in).
 web_drill_depth_mm = 7.62
 # The B drill's quill depth from its lips at the spot: its point (118°, .07
 # long) then ends inside the #33 hole, above the pilot floor, so the end mill
@@ -194,8 +194,8 @@ cut_diameter_mm = 22.225
 id = "turn-od"
 cut_kind = "longitudinal_turning"
 turning_cuts = [
-  { name = "Outside rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -12.192, kept_start_z_mm = 0.0, kept_end_z_mm = -9.144, start_diameter_mm = 22.225, end_diameter_mm = 11.43, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.43 },
-  { name = "Outside finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -12.192, kept_start_z_mm = 0.0, kept_end_z_mm = -9.144, start_diameter_mm = 11.43, end_diameter_mm = "{{cad.outside_dia_least_mm}}", max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.outside_dia_least_mm}}" },
+  { name = "Outside rough", phase = "rough", start_z_mm = 0.0, end_z_mm = -12.446, kept_start_z_mm = 0.0, kept_end_z_mm = -9.398, start_diameter_mm = 22.225, end_diameter_mm = 11.43, max_radial_doc_mm = 0.762, feed_mm_rev = 0.1016, minimum_diameter_mm = 11.43 },
+  { name = "Outside finish", phase = "finish", start_z_mm = 0.0, end_z_mm = -12.446, kept_start_z_mm = 0.0, kept_end_z_mm = -9.398, start_diameter_mm = 11.43, end_diameter_mm = "{{cad.outside_dia_least_mm}}", max_radial_doc_mm = 0.254, feed_mm_rev = 0.1016, minimum_diameter_mm = "{{cad.outside_dia_least_mm}}" },
 ]
 speed_kind = "spindle"
 tool = "ar"
@@ -295,11 +295,11 @@ uses = ["feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .20 in out. Nothing seats the cup axially, so Tailstock thrust (standing page) is met by light hand feeds: the pocket is plunged by hand in light steps over the #33 hole, and the rear face is read again after it ({{op.check-pocket}})."
+holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .21 in out. Nothing seats the cup axially, so Tailstock thrust (standing page) is met by light hand feeds: the pocket is plunged by hand in light steps over the #33 hole, and the rear face is read again after it ({{op.check-pocket}})."
 zero = { offset = "Carriage DRO", z = "the rear face, {{cad.rear_face_length_in:.2dot}} from the front face" }
 datum = "Z0 preset from the length read in {{op.face-rear-length}} through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
 diagram = { file = "diagrams/regrip.svg", alt = "To scale: the cup turned round, the front end's {{process.regrip_grip_in:.2dot}} in the jaws over a shim wrap, nothing behind it; the AR tool facing the parted end to Z0, the rear face; the head pocket has its own picture." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outside_dia_mm}}", stock_diameter_mm = "{{cad.outside_dia_mm}}", stickout_mm = 5.08, minimum_diameter_mm = "{{cad.outside_dia_mm}}", support = "none" }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outside_dia_mm}}", stock_diameter_mm = "{{cad.outside_dia_mm}}", stickout_mm = 5.334, minimum_diameter_mm = "{{cad.outside_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 id = "face-rear-length"

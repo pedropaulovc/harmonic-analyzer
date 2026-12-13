@@ -70,7 +70,6 @@ from pd_transgear_knob_bush_geometry import (
     HUB_LENGTH,
     HUB_LENGTH_BAND,
     LENGTH,
-    LENGTH_BAND,
     PRESS_DIA,
     SHOULDER_DIA,
     SHOULDER_ROOT_R_MAX_MM,
@@ -370,17 +369,15 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    # The hub station and the overall length carry their stack bands.  The
-    # press Ø is made to the plate's measured hole: a reference, no model
-    # band.  The reamed running bore prints the reamer's size and no band
-    # (rule 4); the boss and shoulder Ø and the Ø.64 step's station are
-    # governed by their places (the spec's DRAWING_PRECISION): no model band.
+    # The hub station carries its stack band.  The press Ø is made to the
+    # plate's measured hole: a reference, no model band.  The reamed running
+    # bore prints the reamer's size and no band (rule 4); the boss and
+    # shoulder Ø, the Ø.64 step's station and the overall length (owner ruling
+    # 2026-12-13, Option C) are governed by their places (the spec's
+    # DRAWING_PRECISION): no model band.
     _press_dia_reference(adapter)
     set_dimension_symmetric_tolerance(
         adapter, "BushProfile", "HubLength", HUB_LENGTH_BAND, display_unit=UNIT
-    )
-    set_dimension_symmetric_tolerance(
-        adapter, "BushProfile", "BushLength", LENGTH_BAND, display_unit=UNIT
     )
     _shoulder_root_max_limit(adapter)
     _author_dimension_callouts(adapter)

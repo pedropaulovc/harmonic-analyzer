@@ -279,13 +279,13 @@ def test_each_chucking_dimensions_from_its_faced_end() -> None:
     assert spec.KNURL_FRONT_FROM_F_PLACES == spec.PLAIN_CORE_PLACES == spec.TIP_STATION_PLACES == 2
     # The stand-out reads the journal's own ±.01 (and the face width's .001
     # kept as an allowance); behind the bush it adds the ring's and the
-    # bush's (.014, what MHA-PD-16's fitted range prints from).
+    # bush's title-block ±.005 (.017, what MHA-PD-16's fitted range prints from).
     assert spec._JOURNAL_LENGTH_BAND == pytest.approx(xx + spec.FACE_WIDTH_BAND)
     assert spec._JOURNAL_LENGTH_BAND >= xx
     assert spec.JOURNAL_STANDOUT_BAND == pytest.approx(
         spec._JOURNAL_LENGTH_BAND + ring.LENGTH_TOL + bush.LENGTH_BAND
     )
-    assert spec.JOURNAL_STANDOUT_BAND == pytest.approx(0.014 * spec.MM_PER_IN)
+    assert spec.JOURNAL_STANDOUT_BAND == pytest.approx(0.017 * spec.MM_PER_IN)
     assert "JournalLength" not in drawing.REFERENCE_DIMENSIONS
     assert drawing.REFERENCE_DIMENSIONS["OverallLength"] is False
     # The from-tip dimensions stack outward from the tip's witness line, each

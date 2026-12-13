@@ -180,15 +180,11 @@ PRESS_DIA_TEXT_SUFFIX = ")"
 # 0.1000 mm under its 0.1016 floor (pd_cluster_air.require_air; the
 # MHA-PD-17 spigot length at the title block, delegated ruling D21).
 # The hub-to-rear-face length places the bush's rear face on the knob shaft,
-# so its ±.002 is a term of the journal's stand-out behind it
-# (pd_transgear_knob_shaft_spec.JOURNAL_STANDOUT_BAND), which the
-# MHA-PD-16 cup's supplied pilot must cover for the knob's end float to be
-# set by facing the cup (pd_transgear_knob_cup_spec.FACING_REMOVAL, never
-# negative: .001 is left at ±.002, none at ±.003, and at the title block's
-# ±.005 the float cannot be set).  Neither band has a mate to try, so
-# neither prints a label (rule 4: a band with no mate to try names none);
-# the station stands on machinist exception RV-05 and the length on the
-# necessity register (N-03).
+# so its title-block ±.005 band is a term of the journal's stand-out behind it
+# (pd_transgear_knob_shaft_spec.JOURNAL_STANDOUT_BAND), which MHA-PD-16's .162
+# supplied pilot covers with facing stock to spare (owner ruling 2026-12-13,
+# Option C; rule 19).  The hub station has no mate to try, so it prints no
+# label (rule 4) and stands on machinist exception RV-05.
 # Below-text the part build authors on its source dimensions; the drawing
 # imports and reads it back (text set from the drawing writes through to the
 # built part, fleet issue #1942).

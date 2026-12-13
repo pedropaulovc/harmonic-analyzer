@@ -199,14 +199,15 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
     ): 1.10 * math.pi * 1.524**2 * 0.762 / 4.0,
     # MHA-PD-VN-71 #2-56 x 3/8 fillister, modelled plain at the thread major
     # (pd_vn_transgear_knob_cup_screw_spec, 91794A079) under-head on the
-    # MHA-PD-16 cup web's rear face, 3.048 (.120)
-    # behind the journal's end (the web's .252 from the cup front less the
-    # fitted .132 pilot), into the MHA-PD-08 journal's blind #2-56 tap at its
-    # #50 drill: 9.525 - 3.048 = 6.477 in the tap.
+    # MHA-PD-16 cup web's rear face, 3.302 (.130)
+    # behind the journal's end (the web's .262 from the cup front less the
+    # fitted .132 pilot; owner ruling 2026-12-13, Option C), into the
+    # MHA-PD-08 journal's blind #2-56 tap at its #50 drill:
+    # 9.525 - 3.302 = 6.223 in the tap.
     frozenset(
         ("pd-vn-transgear-knob-cup-screw-1", "pd-transgear-knob-shaft-1")
     ): smooth_annulus_limit_mm3(
-        THREAD_MAJOR_MM["#2-56"], TAP_DRILL_MM["#2-56"], 9.525 - 3.048
+        THREAD_MAJOR_MM["#2-56"], TAP_DRILL_MM["#2-56"], 9.525 - 3.302
     ),
     # Seats modelled line to line that the gate read as solid overlap on run
     # 20261001T035353825Z (assembly:paper_drive, R9-35): each MHA-PD-VN-56 oval
