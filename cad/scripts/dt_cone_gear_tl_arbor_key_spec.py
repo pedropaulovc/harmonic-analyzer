@@ -98,9 +98,8 @@ if (
 ):
     raise AssertionError("the key's chamfer is off its .XXX grid")
 
-# One note line names the stock (rule 7); the arbor's keyseat and the blanks'
-# keyways print the key's fit. The stock's width and height stay as
-# supplied; the chamfers are the sheet's own dimension.
-DRAWING_NOTES = (
-    "CUT FROM 1/16 SQUARE UNDERSIZED KEY STOCK; WIDTH AND HEIGHT AS SUPPLIED."
-)
+# One note line states the stock allowance (rule 7); the title block's
+# MATERIAL cell carries the stock description (rule 2), and the arbor's
+# keyseat and the blanks' keyways print the key's fit. The stock's width
+# and height stay as supplied; the chamfers are the sheet's own dimension.
+DRAWING_NOTES = "WIDTH AND HEIGHT AS SUPPLIED."

@@ -68,38 +68,44 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# Every view at the sheet's 8:1: the .0625 section spans 12.7 mm and the .15
-# length 30.5 mm; the end view stands left of the side view in line, the
-# isometric right of the note row, clear of its text and of the title block
-# (farm run 20261112T203156536Z: under the side view it sat on the note's
-# end).
+# Every view at the sheet's 8:1: the .0625 section spans 12.7 mm and the .14
+# length 28.4 mm; the end view (*Back, looking from model -Z so the chamfered
+# bottom face x = 0 sits on its right corners) stands left of the third-angle
+# projected side view (*Left, looking from model -X directly at the chamfered
+# face so both longitudinal chamfer edges show as solid lines across the .14
+# length); the isometric sits right of the note row, clear of its text and of
+# the title block (farm run 20261112T203156536Z: under the side view it sat on
+# the note's end).
 SHEET_SCALE = (8.0, 1.0)
 VIEW_SCALE = (8, 1)
+END_VIEW_ORIENTATION = "*Back"
+SIDE_VIEW_ORIENTATION = "*Left"
 FRONT_CENTER = (0.080, 0.190)
 RIGHT_CENTER = (0.200, 0.190)
 ISO_CENTER = (0.300, 0.120)
 HALF_SIZE = SIZE * VIEW_SCALE[0] / 2000.0
 HALF_LENGTH = LENGTH * VIEW_SCALE[0] / 2000.0
 # The end view's height (model X, horizontal) above it, its width (model Y,
-# vertical) right of it with its value below the square (MHA-DT-VN-71's sheet,
-# machinist review of PR #2331); the side view's length under it. The bottom
-# face (model x = 0) is the square's left side: the chamfer's leg on its
-# lower corner, its "2X / .010 X 45° / CLEARS TL-03 / KEYSEAT CORNERS"
-# down-left of the square, clear of the width's text right of it. Its longest
-# line (about .041 wide) ends left of the leg's extension lines: nearer, they
-# struck its text (machinist review of farm 20261129T184049144Z, rule 14).
+# vertical, on the unchamfered x = SIZE left edge in *Back) left of it with
+# its value below the square; the side view's length under it. The bottom face
+# (model x = 0) is the square's right side facing the projected *Left view:
+# the chamfer's leg on its lower-right corner, its "2X / .010 X 45° / CLEARS
+# TL-03 / KEYSEAT CORNERS" down-right of the square, clear of both the leg's
+# right extension line and the side view further right (its longest line is
+# about .041 wide; nearer than .024 the extension lines struck its text,
+# machinist review of farm 20261129T184049144Z, rule 14).
 WIDTH_TEXT_DROP = 0.012
 WIDTH_LINE_OFFSET = 0.014
-CHAMFER_RUN = 0.024
+CHAMFER_RUN = 0.026
 CHAMFER_DROP = 0.010
 FRONT_KEEP = {
     "KeyHeight": (FRONT_CENTER[0], FRONT_CENTER[1] + HALF_SIZE + 0.012),
     "KeyWidth": (
-        FRONT_CENTER[0] + HALF_SIZE + WIDTH_LINE_OFFSET,
+        FRONT_CENTER[0] - HALF_SIZE - WIDTH_LINE_OFFSET,
         FRONT_CENTER[1] - HALF_SIZE - WIDTH_TEXT_DROP,
     ),
     "KeyChamfer": (
-        FRONT_CENTER[0] - HALF_SIZE - CHAMFER_RUN,
+        FRONT_CENTER[0] + HALF_SIZE + CHAMFER_RUN,
         FRONT_CENTER[1] - HALF_SIZE - CHAMFER_DROP,
     ),
 }
@@ -239,8 +245,12 @@ def build(adapter: Any) -> dict[str, str]:
         },
     )
 
-    front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
-    right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=VIEW_SCALE)
+    front = place_view(
+        adapter, str(SOURCE), END_VIEW_ORIENTATION, *FRONT_CENTER, scale=VIEW_SCALE
+    )
+    right = place_view(
+        adapter, str(SOURCE), SIDE_VIEW_ORIENTATION, *RIGHT_CENTER, scale=VIEW_SCALE
+    )
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=VIEW_SCALE)
     for view in (front, right, iso):
         set_hidden_lines_removed(adapter, view)
