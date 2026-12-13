@@ -442,7 +442,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Setup 2's two 1-1/2 in parallels and a third 1-1/2 in parallel (from the second set) against the MOVING jaw, the moving-side parallel of Setup 2 moved in against it. Stand the slice on a 1-1/4 in as-bought face on the two inner parallels, machined BACK face against the FIXED jaw, the raw sawn face against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, end L to the LEFT, centred. Tap it down onto both inner parallels while closing the vise. The top becomes the locating edge; it stands {{process.bar_thickness_mm:in.3dot}} above the parallels, the lower {{process.lying_grip_mm:in.3dot}} in the jaws."
 zero = { offset = "`G54`", x = "the slice's LEFT end (L)", y = "the fixed jaw's face (the back face)", z = "the faced locating edge" }
-datum = "Program ms-stop-block-02-edge."
+datum = "Program ms-stop-block-02-edge. Y0 stands from Setup 2 (the fixed jaw)."
 diagram = { file = "diagrams/edge.svg", alt = "The slice standing on an as-bought face on the two inner parallels, machined back face against the fixed jaw and the 1/8 in vise rod on a third 1.5 in riser against the raw sawn face; the 1/2 in end mill skims the top square to the back face, which becomes the locating edge." }
 envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.mating_top_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.height_top_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 # Squared (rule T22): putting machined BACK on the fixed jaw with the 1/8 in
@@ -453,7 +453,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_width_m
 
 [[setups.operations]]
 instruction = "`G54` X0 left end (L), Z0 faced locating edge (top's high point less {{process.edge_skim_mm:in.3dot}} skim): 3D probe. Y0 stands."
-instruction_detailed = "Repeat Setup 2's 3D probe X0 (left end L). Raise Z clear; ball over the highest point of the top: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + .0200>` (the {{process.edge_skim_mm:in.3dot}} skim) and Setter reference with current tool."
+instruction_detailed = "Repeat Setup 2's 3D probe X0 (left end L). Raise Z clear; ball over the highest point of the top: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + .0200>` (the {{process.edge_skim_mm:in.3dot}} skim) and Setter reference with current tool. Y0 stands."
 
 [[setups.operations]]
 speed_kind = "spindle"
