@@ -8,7 +8,12 @@ here: editing them re-keys only this part and its drawing.
 from __future__ import annotations
 
 from _inch_fraction import inch_fraction
-from dt_cylinder_gear_shaft_spec import SHAFT_DIA
+from _surface_finish import SurfaceFinishControl
+from dt_cylinder_gear_shaft_spec import (
+    DOME_CALLOUT as _BASE_DOME_CALLOUT,
+    LENGTH_CALLOUT as _BASE_LENGTH_CALLOUT,
+    SHAFT_DIA,
+)
 
 # The cup-point set screws that make the spots, and the pedestal whose taps
 # they are drilled through, by drawing number (rule 4; fan-out screen
@@ -18,28 +23,43 @@ from dt_cylinder_gear_shaft_spec import SHAFT_DIA
 SET_SCREW_NUMBER = "MHA-SH-VN-54"
 PEDESTAL_NUMBER = "MHA-DT-02"
 
+# No roughness symbol: the O.D. is bought 3/8 ground stock, never cut
+# (drawing-guidelines.md rules 4, 6 and 25; matches ch_fulcrum_shaft_spec and
+# ch_pivot_shaft_spec).  Kept here instead of editing
+# dt_cylinder_gear_shaft_spec, which 65 tasks import for SHAFT_DIA.
+SURFACE_FINISHES: tuple[SurfaceFinishControl, ...] = ()
+
 # drawing-guidelines.md rule 4: the O.D. is bought to size and never cut, so
 # it prints REF beside the stock it is, not limits of size; the 20 MHA-DT-12
 # gear bores are reamed to it (form 3: the bought rod is their gauge), so the
 # callout names them and says so (the MHA-DT-02 strap bores' fit is printed
-# on MHA-DT-02).  The stock's fraction comes from the spec's diameter.  One
-# row: SOLIDWORKS stores a multi-line ABOVE callout but prints none of it
-# (fan-out r1 57234c1d71 printed a bare Ø; draw_dt_pinion_lift_rod), and the
-# below lane sits on the .06 dome.
-SHAFT_DIA_CALLOUT = (
-    f"{inch_fraction(SHAFT_DIA, what='arbor stock')} GROUND STOCK, AS SUPPLIED; "
-    "MHA-DT-12 BORES ARE REAMED TO IT"
+# on MHA-DT-02).  The stock's fraction comes from the spec's diameter.  Two
+# short rows placed BELOW the REF value (SOLIDWORKS prints multi-line BELOW
+# callouts cleanly; draw_dt_pinion_lift_rod) so the callout stays over the
+# front view and well clear of the isometric view (rule 15).
+SHAFT_DIA_CALLOUT = "\n".join(
+    (
+        f"{inch_fraction(SHAFT_DIA, what='arbor stock')} GROUND STOCK, AS SUPPLIED",
+        "MHA-DT-12 BORES ARE REAMED TO IT",
+    )
 )
 
-# Part-specific facts a machinist cannot read off the views (rule 7).  A
-# 7:.375 slender bar is turned between centres, which may stay.  The length
-# is cut at assembly, so the shop supplies the bar long (7-1/2 in covers the
-# nominal span, both domes and facing stock: test_dt_cylinder_gear_shaft_drawing)
-# and domes the cut ends.
+# Part-specific facts a machinist cannot read off the views (rule 7).  The
+# length is cut to fit and both ends domed at assembly, so the shop supplies
+# the bar long (7.50 MIN covers the nominal span, both domes and facing stock:
+# test_dt_cylinder_gear_shaft_drawing).  Numbered flag note 1 links the supply
+# and assembly-finishing requirement to both the length and dome callouts
+# (rule 7).  A 7:.375 slender bar is turned between centres, which may stay.
+SUPPLY_NOTE_NUMBER = 1
+SUPPLY_LENGTH_IN = 7.5
+SUPPLY_NOTE_LINK = f"SEE NOTE {SUPPLY_NOTE_NUMBER}"
+LENGTH_CALLOUT = f"{_BASE_LENGTH_CALLOUT}\n{SUPPLY_NOTE_LINK}"
+DOME_HEIGHT_CALLOUT = f"{_BASE_DOME_CALLOUT}\n{SUPPLY_NOTE_LINK}"
+
 DRAWING_NOTES = "\n".join(
     (
+        f"{SUPPLY_NOTE_NUMBER}. SUPPLY {SUPPLY_LENGTH_IN:.2f} MIN LONG, UNCUT; CUT AND DOME BOTH ENDS AT ASSEMBLY.",
         "CENTRES OK.",
-        "SUPPLY 7-1/2 LONG, UNCUT; CUT AND DOME BOTH ENDS AT ASSEMBLY.",
     )
 )
 # The set screws' cup points bear in spots drilled through the pedestal taps

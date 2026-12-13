@@ -31,7 +31,6 @@ from _drawing_dimensions import (
     set_dimension_callouts,
     set_reference_dimension,
 )
-from _drawing_finish import add_surface_finish
 from _drawing_leader_notes import add_attached_note
 from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_notes import add_property_linked_note
@@ -45,19 +44,22 @@ from _gtol_sphere import SphereFace
 from _printed_limits import limits
 from _paths import CAD_ROOT
 from _session import run_build
-from _surface_finish import surface_finish_by_key
 import _telemetry
 from cylinder_bank_layout import ARBOR_DOME_HEIGHT, ARBOR_LENGTH
-from dt_cylinder_gear_shaft_notes import SHAFT_DIA_CALLOUT, SPOT_NOTE
+from dt_cylinder_gear_shaft_notes import (
+    DOME_HEIGHT_CALLOUT,
+    LENGTH_CALLOUT,
+    SHAFT_DIA_CALLOUT,
+    SPOT_NOTE,
+    SUPPLY_LENGTH_IN,
+)
 from dt_cylinder_gear_shaft_spec import (
     DOME_CALLOUT,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
-    LENGTH_CALLOUT,
     SHAFT_DIA,
     SHAFT_RADIUS,
     SHAFT_DIA_BAND,
-    SURFACE_FINISHES,
     UNIT,
 )
 
@@ -80,7 +82,7 @@ _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_cylinder_gear_shaft"
 _LAYOUT = "cylinder_bank_layout"
 _NOTES = "dt_cylinder_gear_shaft_notes"
-SUPPLY_LENGTH = 7.5 * 25.4  # DRAWING_NOTES "SUPPLY 7-1/2 LONG"
+SUPPLY_LENGTH = SUPPLY_LENGTH_IN * 25.4  # DRAWING_NOTES "1. SUPPLY 7.50 MIN LONG"
 _TIP_Z = (-ARBOR_DOME_HEIGHT, ARBOR_LENGTH + ARBOR_DOME_HEIGHT)
 part_metadata(
     model_sources=("SHAFT_DIA", (_LAYOUT, "ARBOR_LENGTH")),
@@ -94,7 +96,7 @@ _DOME_FIELDS = {
     ),
     "height_nominal": (ARBOR_DOME_HEIGHT, ((_LAYOUT, "ARBOR_DOME_HEIGHT"),)),
     "made_at": ("assembly", ((_NOTES, "DRAWING_NOTES"),)),
-    "callout": (DOME_CALLOUT, ("DOME_CALLOUT",)),
+    "callout": (DOME_HEIGHT_CALLOUT, ((_NOTES, "DOME_HEIGHT_CALLOUT"),)),
 }
 requirement(
     "datum_end",
@@ -146,7 +148,7 @@ requirement(
             SUPPLY_LENGTH,
             ((_SELF, "SUPPLY_LENGTH"), (_NOTES, "DRAWING_NOTES")),
         ),
-        "length_callout": (LENGTH_CALLOUT, ("LENGTH_CALLOUT",)),
+        "length_callout": (LENGTH_CALLOUT, ((_NOTES, "LENGTH_CALLOUT"),)),
         **_DOME_FIELDS,
     },
     precision={"height": _P["DomeHeight"], "supply_length": 1},
@@ -212,7 +214,10 @@ ISO_SCALE = (1, 2)
 # and delete the donor.
 DONOR_CENTER = (0.355, 0.248)
 DONOR_KEEP = {"ShaftDia": (0.392, DONOR_CENTER[1])}
-PROFILE_DIAMETERS = {"ShaftDia": (0.196, 0.222)}
+# Over the bar left of centre, with two short below-callout rows: stays wholly
+# over the front view, clear of the right-hand dome callouts and well clear of
+# the isometric view (rule 15).
+PROFILE_DIAMETERS = {"ShaftDia": (0.125, 0.232)}
 # Short-span callouts sit outside the witness pair so witnesses stay clear of
 # "BOTH ENDS". Template dimension text runs ~2.75 mm per character.
 CALLOUT_CHAR_WIDTH = 0.00275
@@ -233,10 +238,14 @@ _SHOULDER_Y = PROFILE_CENTER[1] - (_SHOULDER_X - DOME_CENTRE_X) * math.tan(
 PROFILE_KEEP = {
     "Depth": (PROFILE_CENTER[0], 0.158),
     # Over the north (right-hand) dome, above the bar and right of the tip's
-    # witness: a short .X height the "BOTH ENDS" callout makes a 2X statement.
+    # witness: a short .XX height the "BOTH ENDS" callout makes a 2X statement.
     "DomeHeight": (
-        DOME_TIP_X + CALLOUT_WITNESS_GAP + len(DOME_CALLOUT) * CALLOUT_CHAR_WIDTH / 2.0,
-        0.206,
+        DOME_TIP_X
+        + CALLOUT_WITNESS_GAP
+        + max(len(line) for line in DOME_HEIGHT_CALLOUT.splitlines())
+        * CALLOUT_CHAR_WIDTH
+        / 2.0,
+        0.210,
     ),
     # Right of the same dome, level with the bar's lower half: the leader
     # runs from the shoulder toward the sphere's centre.
@@ -245,13 +254,6 @@ PROFILE_KEEP = {
         _SHOULDER_Y - RADIUS_SHOULDER_OFFSET[1],
     ),
 }
-# Ra on the running O.D. (20 cylinder gears and both pedestals). A cylindrical
-# flank is a drawing silhouette rather than a model edge, so pick that entity
-# type with a straight-up leader so the Ra symbol sits clear above the bar.
-FINISH_EDGE = (SHAFT_LEFT_X + 0.038, SHAFT_FLANK_Y)
-FINISH_SYMBOL = (FINISH_EDGE[0], 0.206)
-# Match note text height; the template default rendered Ra ~8 mm tall.
-FINISH_CHAR_HEIGHT = 0.0025
 # Set-screw spot lands on the lower flank 5 mm in from the south end, right of
 # the length witness; its two rows sit between the bar and the length callout.
 SPOT_EDGE = (
@@ -440,7 +442,7 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_callouts(
         adapter,
         profile_annotations,
-        {"DomeHeight": DOME_CALLOUT, "DomeRadius": DOME_CALLOUT},
+        {"DomeHeight": DOME_HEIGHT_CALLOUT, "DomeRadius": DOME_CALLOUT},
     )
     radius_annotations = [
         annotation
@@ -450,8 +452,9 @@ def build(adapter: Any) -> dict[str, str]:
     if len(radius_annotations) != 1:
         raise RuntimeError("profile view does not carry exactly one dome radius")
     _set_spherical_reference(adapter, radius_annotations[0], label="arbor dome radius")
-    # Callout above the value so the Ø dimension line below stays clear. The
-    # O.D. is bought ground stock, printed as a reference with its stock line.
+    # The O.D. is bought ground stock, printed as a reference with its wrapped
+    # two-line stock/mate callout below the value (multi-line ABOVE callouts do
+    # not print in SOLIDWORKS).
     shaft_annotations = [
         annotation
         for annotation in profile_annotations
@@ -463,7 +466,7 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, shaft_annotations[0], label="arbor diameter", diameter=True
     )
     set_dimension_callouts(
-        adapter, profile_annotations, {"ShaftDia": SHAFT_DIA_CALLOUT}, location="above"
+        adapter, profile_annotations, {"ShaftDia": SHAFT_DIA_CALLOUT}
     )
 
     # A bare rectangle does not say which pair of lines is the O.D.; the axis
@@ -474,16 +477,6 @@ def build(adapter: Any) -> dict[str, str]:
         profile,
         face_xy=(PROFILE_CENTER[0] - 0.040, PROFILE_CENTER[1]),
         label="arbor axis centerline",
-    )
-    add_surface_finish(
-        adapter,
-        profile,
-        edge_xy=FINISH_EDGE,
-        entity_type="SILHOUETTE",
-        symbol_xy=FINISH_SYMBOL,
-        control=surface_finish_by_key(SURFACE_FINISHES, "arbor_bearing"),
-        label="arbor bearing finish",
-        char_height=FINISH_CHAR_HEIGHT,
     )
     add_attached_note(
         adapter,

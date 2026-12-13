@@ -317,4 +317,4 @@ def test_manifest_notes_are_the_printed_notes() -> None:
     assert notes["ch_pivot_shaft"] == rocker_pivot.DRAWING_NOTES.splitlines()
     assert notes["dt_pinion_lift_rod"] == notes["mg_wheel_axle"] == []
     # The supply length the arbor declares is the one its note prints.
-    assert "SUPPLY 7-1/2 LONG" in dt_cylinder_gear_shaft_notes.DRAWING_NOTES
+    assert "SUPPLY 7.50 MIN LONG" in dt_cylinder_gear_shaft_notes.DRAWING_NOTES

@@ -17,7 +17,7 @@ import dt_cone_gear_shaft_spec
 import dt_cone_swing_platform_spec
 import ch_connecting_rod_spec
 import dt_crankshaft_spec
-import dt_cylinder_gear_shaft_spec
+import dt_cylinder_gear_shaft_notes
 import draw_dt_alignment_pinion
 import draw_dt_arbor_pedestal
 import draw_dt_cone_gear_shaft
@@ -148,20 +148,13 @@ CASES = (
         ),
     ),
     (
-        dt_cylinder_gear_shaft_spec,
+        dt_cylinder_gear_shaft_notes,
         build_dt_cylinder_gear_shaft,
         draw_dt_cylinder_gear_shaft,
-        (
-            SurfaceFinishControl(
-                "arbor_bearing",
-                MACHINED_UM,
-                CylinderFace(
-                    dt_cylinder_gear_shaft_spec.SHAFT_DIA,
-                    contains_y_mm=dt_cylinder_gear_shaft_spec.ARBOR_BEARING_PROBE_Y_MM,
-                ),
-                display_unit="in",
-            ),
-        ),
+        # Rules 4, 6 and 25: O.D. is bought 3/8 ground stock as supplied, never
+        # cut, so neither the model nor the sheet carries a machining-required
+        # surface-finish symbol (matches ch_fulcrum_shaft and ch_pivot_shaft).
+        (),
     ),
 )
 
