@@ -134,6 +134,8 @@ from pd_latch_hook_spec import (
     DRAWING_NOTES,
     DRAWING_PRECISION,
     FAR_FACE_POINT,
+    FLAT_BEND_CALLOUTS,
+    FLAT_BEND_PROPERTIES,
     FLAT_PATTERN_NOTE,
     FLAT_SKETCH,
     FORMED_DIMENSIONS,
@@ -149,6 +151,10 @@ DRAWING_PROPERTIES = {
     "Manufacturing Notes": DRAWING_NOTES,
     "Isometric View Note": ISOMETRIC_VIEW_NOTE,
     "Flat Pattern Note": FLAT_PATTERN_NOTE,
+    **{
+        FLAT_BEND_PROPERTIES[key]: FLAT_BEND_CALLOUTS[key]
+        for key in ("bend", "roll", "tab")
+    },
 }
 
 # The L section in Top-Plane sketch coordinates (x, -z), from the base's -X
@@ -251,13 +257,17 @@ def _relate(adapter, rows) -> None:
 
 
 def _arm_profile(adapter) -> SketchDims:
-    """Draw and fully define the arm Front-plane outline (48 DOF).
+    """Draw and fully define the arm Front-plane outline (48 DOF) plus its
+    vertical roll-angle reference centerline (4 DOF).
 
-    Constraints: 11 joins (22), horizontal top and two verticals (3), six
-    tangencies (6), collinear outer straight halves (1), concentric arc pairs
-    (4), parallel inner straight (1), radial tab end (1), and ten dimensions
-    (thickness, top height, roll start, inside roll radius, far-face X/Y,
-    straight length, inside tab radius, tab-end X). ``add_arc`` runs CCW.
+    Outline constraints: 11 joins (22), horizontal top and two verticals (3),
+    six tangencies (6), collinear outer straight halves (1), concentric arc
+    pairs (4), parallel inner straight (1), radial tab end (1), and ten
+    driving dimensions (thickness, top height, roll start, inside roll radius,
+    far-face X/Y, straight length, inside tab radius, tab-end X).  The
+    vertical reference centerline at OUTER_ROLL_END (coincident start,
+    vertical, horizontal end with FAR_FACE_POINT) carries the driven angular
+    dimension RollAngle (32.6 deg).  ``add_arc`` runs CCW.
     """
     dims = SketchDims()
     set_sketch_direct_db(adapter, True)
@@ -444,16 +454,18 @@ def _arm_profile(adapter) -> SketchDims:
     # leave OUTER_ROLL_END downward, so the wedge between them is the exact
     # acute roll turn angle.
     set_sketch_direct_db(adapter, True)
-    roll_ref = check(
-        "roll angle vertical reference",
-        adapter.add_centerline(
-            OUTER_ROLL_END[0],
-            OUTER_ROLL_END[1],
-            OUTER_ROLL_END[0],
-            FAR_FACE_POINT[1],
-        ),
-    )
-    set_sketch_direct_db(adapter, False)
+    try:
+        roll_ref = check(
+            "roll angle vertical reference",
+            adapter.add_centerline(
+                OUTER_ROLL_END[0],
+                OUTER_ROLL_END[1],
+                OUTER_ROLL_END[0],
+                FAR_FACE_POINT[1],
+            ),
+        )
+    finally:
+        set_sketch_direct_db(adapter, False)
     _relate(
         adapter,
         (
@@ -1056,12 +1068,12 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    # The drilled holes, the width, the inside bend radius and the screw-hole
-    # positions (the bar's taps are spotted through them at assembly) take
-    # the title block's rows (DRILLED HOLES, .XX, .XXX): no explicit band.
-    # Every hand-formed arm feature, the far face at the pin included, carries
-    # the one formed band; the straight's length carries none (the sheet
-    # prints it as a reference).
+    # The drilled holes, the width, the inside bend radius, the screw-hole
+    # positions (the bar's taps are spotted through them at assembly), and the
+    # driven roll angle (32.6 deg) take the title block's rows (DRILLED HOLES,
+    # .XX, .XXX, angular ±1 deg): no explicit band.  RollStart, RollR, TabR
+    # and TabEndX carry the one formed band (±.02); StraightLen, FaceX and
+    # FaceY carry none (the sheet prints them as references).
     for feature_name, dimension_names in FORMED_DIMENSIONS.items():
         for dimension_name in sorted(dimension_names):
             set_dimension_symmetric_tolerance(

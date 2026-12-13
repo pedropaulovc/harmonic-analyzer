@@ -65,7 +65,7 @@ from _drawing_edge_dimensions import add_edge_dimension
 from _drawing_edges import scan_view_edges
 from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_leader_notes import add_attached_note, add_leader_note
-from _drawing_notes import add_property_linked_note
+from _drawing_notes import add_property_linked_note, property_link
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
@@ -134,6 +134,7 @@ from pd_latch_hook_spec import (
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
     FLAT_BEND_CALLOUTS,
+    FLAT_BEND_PROPERTIES,
     FLAT_OVERALL_LENGTH,
     FLAT_SKETCH,
     FORMED_PLACES,
@@ -366,7 +367,7 @@ FLAT_OVERALL_TEXT_XY = _flat(86.0, -32.0)
 FLAT_BEND_NOTE_LAYOUT: dict[str, tuple[tuple[float, float], tuple[float, float]]] = {
     "bend": (
         _flat(FLAT_GAP + FLAT_BEND_C, WIDTH * 0.55),
-        _flat(FLAT_GAP + 17.5, -5.0),
+        _flat(FLAT_GAP + 15.0, -4.5),
     ),
     "roll": (
         _flat(FLAT_GAP + LOW_W * 0.65, -DEV_ROLL_C),
@@ -563,7 +564,7 @@ requirement(
     "roll",
     kind="bend",
     faces=(CylinderFace(2.0 * INNER_ROLL_R), CylinderFace(2.0 * OUTER_ROLL_R)),
-    requirements=("radius", "start"),
+    requirements=("radius", "start", "angle_band"),
     fields={
         "radius": _formed(INNER_ROLL_R, "RollR", *_g("INNER_ROLL_R")),
         "radius_nominal": (INNER_ROLL_R, _g("INNER_ROLL_R")),
@@ -573,14 +574,18 @@ requirement(
                 round(ROLL_TURN_DEG, ROLL_ANGLE_PLACES) - BEND_TOL_DEG,
                 round(ROLL_TURN_DEG, ROLL_ANGLE_PLACES) + BEND_TOL_DEG,
             ],
-            (*_g("ROLL_TURN_DEG"), "ROLL_ANGLE_PLACES", "BEND_TOL_DEG"),
+            (*_g("ROLL_TURN_DEG"), "ROLL_ANGLE_PLACES", "BEND_TOL_DEG", _keep("RollAngle")),
         ),
         "start": _formed(-OUTER_ROLL_START[1], "RollStart", *_g("OUTER_ROLL_START")),
         "start_nominal": (-OUTER_ROLL_START[1], _g("OUTER_ROLL_START")),
         "start_from": ("low_edge", (_keep("RollStart"),)),
         "flat_centreline": (DEV_ROLL_C, (*_g("DEV_ROLL_C"), "BEND_LINE_DIMENSIONS")),
     },
-    precision={"radius": FORMED_PLACES, "start": FORMED_PLACES},
+    precision={
+        "radius": FORMED_PLACES,
+        "start": FORMED_PLACES,
+        "angle_band": ROLL_ANGLE_PLACES,
+    },
 )
 requirement(
     "tab",
@@ -591,10 +596,6 @@ requirement(
         "radius": _formed(OUTER_TAB_R, "TabR", *_g("OUTER_TAB_R")),
         "radius_nominal": (OUTER_TAB_R, _g("OUTER_TAB_R")),
         "angle": (TAB_TURN_DEG, _g("TAB_TURN_DEG")),
-        "angle_band": (
-            [TAB_TURN_DEG - BEND_TOL_DEG, TAB_TURN_DEG + BEND_TOL_DEG],
-            (*_g("TAB_TURN_DEG"), "BEND_TOL_DEG"),
-        ),
         "end_x": _formed(-OUTER_TAB_END[0], "TabEndX", *_g("OUTER_TAB_END")),
         "end_x_nominal": (-OUTER_TAB_END[0], _g("OUTER_TAB_END")),
         "end_x_from": ("ear_face", (_keep("TabEndX"),)),
@@ -1052,18 +1053,34 @@ def _flat_overall_reference(
 
 @_telemetry.traced("drawing.latch_hook.flat_bend_callouts")
 def _flat_bend_callouts(adapter: Any, right: Any) -> None:
-    """Attach standard UP/DOWN bend callouts to all three flat-pattern bend lines."""
+    """Attach property-linked UP/DOWN reference bend callouts to all three
+    flat-pattern bend lines and verify each resolves to the part property."""
     for key in ("bend", "roll", "tab"):
         attach_xy, text_xy = FLAT_BEND_NOTE_LAYOUT[key]
-        add_leader_note(
+        prop_name = FLAT_BEND_PROPERTIES[key]
+        link = property_link(prop_name)
+        label = f"flat pattern {key} bend callout"
+        note = add_leader_note(
             adapter,
-            FLAT_BEND_CALLOUTS[key],
+            link,
             text_xy=text_xy,
             attach_xy=attach_xy,
-            label=f"flat pattern {key} bend callout",
+            label=label,
             view=right,
             height=NOTE_HEIGHT,
         )
+        native_note = _early_bound(note, "INote")
+        linked = str(native_note.PropertyLinkedText or "").strip()
+        if linked != link:
+            raise RuntimeError(
+                f"{label}: property link did not persist ({linked!r} != {link!r})"
+            )
+        resolved = str(native_note.GetText() or "").replace("\r\n", "\n").strip()
+        expected = FLAT_BEND_CALLOUTS[key]
+        if resolved != expected:
+            raise RuntimeError(
+                f"{label}: resolved text {resolved!r} != expected {expected!r}"
+            )
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -1083,6 +1100,7 @@ def build(adapter: Any) -> dict[str, str]:
             "Manufacturing Notes",
             "Isometric View Note",
             "Flat Pattern Note",
+            *(FLAT_BEND_PROPERTIES[key] for key in ("bend", "roll", "tab")),
         ),
         required=(
             "Number",
@@ -1092,6 +1110,7 @@ def build(adapter: Any) -> dict[str, str]:
             "Manufacturing Notes",
             "Isometric View Note",
             "Flat Pattern Note",
+            *(FLAT_BEND_PROPERTIES[key] for key in ("bend", "roll", "tab")),
         ),
     )
     drawing_model, _sheet = new_project_drawing(

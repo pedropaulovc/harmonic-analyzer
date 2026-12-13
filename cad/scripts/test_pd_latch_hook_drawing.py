@@ -94,9 +94,11 @@ def test_the_formed_profile_is_closed_by_controlling_values() -> None:
     assert spec.FAR_FACE_DRIFT_WORST <= spec.FORMED_BAND
     assert "BEFORE FORMING AND DRILLING" in spec.FLAT_PATTERN_NOTE
     assert set(spec.FLAT_BEND_CALLOUTS) == {"bend", "roll", "tab"}
-    assert "DOWN 90°" in spec.FLAT_BEND_CALLOUTS["bend"]
-    assert "DOWN 32.6°" in spec.FLAT_BEND_CALLOUTS["roll"]
-    assert "UP 35°" in spec.FLAT_BEND_CALLOUTS["tab"]
+    assert spec.FLAT_BEND_CALLOUTS["bend"] == "DOWN (90°)\n(R.05)"
+    assert spec.FLAT_BEND_CALLOUTS["roll"] == "DOWN (32.6°)\n(R3.13)"
+    assert spec.FLAT_BEND_CALLOUTS["tab"] == "UP (35°)\n(R.38)"
+    for key, prop in spec.FLAT_BEND_PROPERTIES.items():
+        assert part.DRAWING_PROPERTIES[prop] == spec.FLAT_BEND_CALLOUTS[key]
     assert spec.FLAT_OVERALL_LENGTH == pytest.approx(geom.WIDTH + geom.DEV_TIP)
 
 

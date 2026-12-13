@@ -203,9 +203,7 @@ def test_the_formed_bands_are_the_spec_band_about_the_model() -> None:
             round(geom.ROLL_TURN_DEG, spec.ROLL_ANGLE_PLACES) + spec.BEND_TOL_DEG,
         ]
     )
-    assert features["tab"]["angle_band"] == pytest.approx(
-        [geom.TAB_TURN_DEG - spec.BEND_TOL_DEG, geom.TAB_TURN_DEG + spec.BEND_TOL_DEG]
-    )
+    assert "angle_band" not in features["tab"]
 
 
 def test_the_bends_and_the_blank() -> None:

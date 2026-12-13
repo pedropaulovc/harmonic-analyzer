@@ -226,6 +226,11 @@ def _far_face_drift_worst() -> float:
 # inside FORMED_BAND, so downstream assembly checks using FORMED_BAND remain
 # conservative.
 FAR_FACE_DRIFT_WORST = _far_face_drift_worst()
+if FAR_FACE_DRIFT_WORST > FORMED_BAND + 1e-9:
+    raise AssertionError(
+        f"MHA-PD-14 far-face drift {FAR_FACE_DRIFT_WORST:.3f} under "
+        f"RollStart/RollR/RollAngle exceeds FORMED_BAND {FORMED_BAND:.3f}"
+    )
 
 WALL_TARGET = WALL_TARGET_MM
 WALL_FLOOR = WALL_FLOOR_MM
@@ -456,21 +461,29 @@ def _inch_trim(value_mm: float, places: int) -> str:
 
 # Standard flat-pattern bend callouts (viewed from the ear's outer +X face,
 # matching the right-side view): ear and roll bend away (-X, DOWN), finger
-# tab bends toward (+X, UP).  Inside radii print as references so the formed
-# views' R.05, R3.13 ±.02 and R.38 ±.02 remain the single controlling radii.
-EAR_BEND_CALLOUT = f"DOWN 90°\n(R{_inch_trim(INSIDE_BEND_R, BEND_R_PLACES)})"
+# tab bends toward (+X, UP).  Both bend angles and inside radii print as
+# references so the formed views remain the single controlling specification
+# (Bottom view 90 deg / R.05, Front view RollAngle 32.6 deg / R3.13 ±.02,
+# Front view TabEndX 1.13 ±.02 / R.38 ±.02).  Authored as part custom
+# properties and linked on the sheet via $PRPSHEET.
+EAR_BEND_CALLOUT = f"DOWN (90°)\n(R{_inch_trim(INSIDE_BEND_R, BEND_R_PLACES)})"
 ROLL_BEND_CALLOUT = (
-    f"DOWN {ROLL_TURN_DEG:.{ROLL_ANGLE_PLACES}f}°\n"
+    f"DOWN ({ROLL_TURN_DEG:.{ROLL_ANGLE_PLACES}f}°)\n"
     f"(R{_inch_trim(INNER_ROLL_R, FORMED_PLACES)})"
 )
 TAB_BEND_CALLOUT = (
-    f"UP {TAB_TURN_DEG:.{TAB_ANGLE_PLACES}f}°\n"
+    f"UP ({TAB_TURN_DEG:.{TAB_ANGLE_PLACES}f}°)\n"
     f"(R{_inch_trim(OUTER_TAB_R, FORMED_PLACES)})"
 )
 FLAT_BEND_CALLOUTS: dict[str, str] = {
     "bend": EAR_BEND_CALLOUT,
     "roll": ROLL_BEND_CALLOUT,
     "tab": TAB_BEND_CALLOUT,
+}
+FLAT_BEND_PROPERTIES: dict[str, str] = {
+    "bend": "Flat Ear Bend Callout",
+    "roll": "Flat Roll Bend Callout",
+    "tab": "Flat Tab Bend Callout",
 }
 # Overall flat-blank length (top edge of top bar to bottom tangent of the
 # full-round tip), printed outermost as a reference on the flat pattern.
