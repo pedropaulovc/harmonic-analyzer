@@ -142,8 +142,8 @@ press_step_mm = 8.4836
 # in that plane, so the far difference less the near one is twice the tilt
 # in that plane times the stations' .80 spacing; the pin's offset at the
 # mouth cancels. The two planes' changes A and B combine as √(A² + B²), twice
-# the tilt times .80. The bore's Ø.002 zone over its longest length (1.202)
-# allows .002/1.202 of tilt: 2 x .00166 x .80 = .00266 in (.0676 mm), set
+# the tilt times .80. The bore's Ø.002 zone over its longest length (1.205)
+# allows .002/1.205 of tilt: 2 x .00166 x .80 = .00266 in (.0675 mm), set
 # down to .067 mm on the 0.001 mm indicator. That is the drawing's band, not
 # a tighter one (traveler review r3: a guard band for the pin's fit and a
 # per-plane split scrapped holes the drawing accepts); the largest minus pin
@@ -481,9 +481,9 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_boss_dia_band_mm}}" 
 [[setups.operations]]
 id = "check-shoulder"
 cut_kind = "other"
-instruction = "Unchuck; mike over the .350 block from the hub face, and across the faces."
-inspection = "Shoulder {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} (mike over .350 block less .350; over: rechuck and repeat Op {{op.face-hub:d}}–{{op.check-shoulder:d}}); length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, mike. Under or length out: scrap; restart {{setup.bar-rear-end-out}}."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+instruction = "Unchuck; mike over the .350 block from the hub face, and read the overall length across the faces with the calipers."
+inspection = "Shoulder {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} (mike over .350 block less .350; over: rechuck and repeat Op {{op.face-hub:d}}–{{op.check-shoulder:d}}); length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, calipers. Under or length out: scrap; restart {{setup.bar-rear-end-out}}."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups]]
 id = "bench-deburr-finish-bush"

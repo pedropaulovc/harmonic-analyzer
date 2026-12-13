@@ -105,7 +105,7 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# A Ø.44 x .36 cup: 4:1 keeps the section (37 x 45 mm on the sheet), its
+# A Ø.44 x .37 cup: 4:1 keeps the section (38 x 45 mm on the sheet), its
 # stacked depth rows and the pilot's callout legible.
 SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
@@ -199,7 +199,7 @@ SECTION_KEEP = {
         SECTION_CENTER[1] - HALF_BORE - BORE_BLOCK_HALF_HEIGHT - 0.010,
     ),
     "PocketFloorR": (REAR_FACE_X + 0.011 - POCKET_CORNER_HALF_WIDTH, CORNER_ROW_Y),
-    "PilotFloorR": (FRONT_FACE_X - 0.014 + PILOT_CORNER_HALF_WIDTH, CORNER_ROW_Y),
+    "PilotFloorR": (FRONT_FACE_X - 0.015 + PILOT_CORNER_HALF_WIDTH, CORNER_ROW_Y),
 }
 # The web drill's Ø on the face view, up and left of it on a leader.
 FACE_KEEP = {"HoleDia": (FACE_CENTER[0] - 0.040, FACE_CENTER[1] + 0.037)}

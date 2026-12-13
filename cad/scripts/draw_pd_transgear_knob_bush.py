@@ -67,7 +67,6 @@ from pd_transgear_knob_bush_geometry import (
     HUB_LENGTH,
     HUB_LENGTH_BAND,
     LENGTH,
-    LENGTH_BAND,
     PRESS_DIA,
     PRESS_INTERFERENCE,
     SHOULDER_DIA,
@@ -247,7 +246,8 @@ SECTION_POSITION_TOL_M = 1e-4
 # MHA-PD-19 hole for the stated interference (its callout; declared as that
 # reference and the interference, so the traveler prints the fit to the
 # measured mate with no analysis band); the shoulder's station its ±.001 and
-# its root R.005 MAX; the length its ±.002; the bore its H7 band, reamed
+# its root R.005 MAX; the length at the title block's three-place band (owner
+# ruling 2026-12-13, Option C); the bore its H7 band, reamed
 # through after pressing in MHA-PD-19 (MHA-PD-00), square to A, under the
 # stated wall. Each ``span`` is a diameter's model-Y extent. The sheet's one
 # numbered note is the bore's fit statement.  The declarations print nothing.
@@ -289,8 +289,8 @@ requirement(
         ),
         "outward": ([0.0, 1.0, 0.0], ((_GEOM, "LENGTH"),)),
         "length": (
-            limits(LENGTH, _P["BushLength"], (LENGTH_BAND, -LENGTH_BAND), unit=UNIT),
-            ((_GEOM, "LENGTH"), (_GEOM, "LENGTH_BAND"), (_SELF, "SECTION_KEEP")),
+            limits(LENGTH, _P["BushLength"], unit=UNIT),
+            ((_GEOM, "LENGTH"), (_GEOM, "UNIT"), (_SELF, "SECTION_KEEP")),
         ),
         "length_nominal": (LENGTH, ((_GEOM, "LENGTH"),)),
         "length_from": ("datum_end", ((_SELF, "SECTION_KEEP"),)),

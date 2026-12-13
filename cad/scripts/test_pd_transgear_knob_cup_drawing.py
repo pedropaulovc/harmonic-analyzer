@@ -166,7 +166,7 @@ def test_supply_sizes_cite_note_1_and_the_note_gives_the_fitted_depth() -> None:
     ) in note
     # Rule 7: four note lines at most.
     assert len(drawing.NOTES.splitlines()) - 1 <= 4
-    assert spec.PILOT_DEPTH_FITTED_TEXT == ".116-.148"
+    assert spec.PILOT_DEPTH_FITTED_TEXT == ".113-.151"
     # The float and the facing action are the assembly step's, not the part's.
     assert "END FLOAT" not in note and "FACE THE" not in note
     # Below the face view, left of the section.
@@ -344,8 +344,8 @@ def test_owner_sizes_follow_the_bush_stub() -> None:
     reduced to match new knob bush"; #3741 widens the rear pocket to .25."""
     assert spec.OD == pytest.approx(0.44 * IN)
     assert round(bush.PRESS_DIA / IN, spec.OD_PLACES) == pytest.approx(spec.OD / IN)
-    assert spec.LENGTH == pytest.approx(0.36 * IN)
-    assert spec.PILOT_DEPTH == pytest.approx(0.152 * IN)
+    assert spec.LENGTH == pytest.approx(0.37 * IN)
+    assert spec.PILOT_DEPTH == pytest.approx(0.162 * IN)
     assert spec.CLEAR_HOLE_DIA == pytest.approx(0.113 * IN)  # #33
     assert spec.CBORE_DIA == pytest.approx(0.25 * IN)
     assert (spec.CBORE_DIA_PLACES, spec.CBORE_DEPTH_PLACES) == (2, 3)
@@ -428,14 +428,19 @@ def test_cup_bore_refuses_binding_on_the_actual_journal(monkeypatch) -> None:
 
 
 def test_the_front_facing_sets_the_float_on_every_stack() -> None:
-    """Rule 19: the supplied pilot is never shallower than the float needs;
-    the fitter faces .001-.039 off the front and leaves .116-.148."""
+    """Rule 19: the supplied pilot covers the entire fitted range with facing
+    stock to spare (owner ruling 2026-12-13, Option C): the fitter faces
+    .008-.052 off the front and leaves .113-.151."""
     assert spec.PILOT_DEPTH_FITTED == pytest.approx(
         knob_shaft.JOURNAL_STANDOUT - knob_shaft.END_FLOAT
     )
-    assert tuple(v / IN for v in spec.FACING_REMOVAL) == pytest.approx((0.001, 0.039))
+    assert tuple(v / IN for v in spec.FACING_REMOVAL) == pytest.approx((0.008, 0.052))
     assert tuple(v / IN for v in spec.PILOT_DEPTH_FITTED_RANGE) == pytest.approx(
-        (0.116, 0.148)
+        (0.113, 0.151)
+    )
+    assert spec.PILOT_DEPTH_MIN > spec.PILOT_DEPTH_FITTED_RANGE[1]
+    assert (spec.PILOT_DEPTH_MIN - spec.PILOT_DEPTH_FITTED_RANGE[1]) / IN == pytest.approx(
+        0.006
     )
     assert spec.PILOT_DEPTH_FITTED_RANGE[0] >= spec.PILOT_DEPTH_FITTED_FLOOR
 
@@ -448,6 +453,18 @@ def test_a_shallow_supplied_pilot_refuses(monkeypatch) -> None:
         knob_shaft.JOURNAL_STANDOUT_BAND + 0.040 * IN,
     )
     with pytest.raises(AssertionError, match="shallower"):
+        _fresh_spec()
+
+
+def test_a_supplied_pilot_under_fitted_upper_limit_refuses(monkeypatch) -> None:
+    # Even when nominal facing stays positive, a minimum supplied pilot under
+    # the printed fitted range's upper limit is refused (rules 19, 21).
+    monkeypatch.setattr(
+        knob_shaft,
+        "JOURNAL_STANDOUT_BAND",
+        knob_shaft.JOURNAL_STANDOUT_BAND + 0.007 * IN,
+    )
+    with pytest.raises(AssertionError, match="fitted range"):
         _fresh_spec()
 
 
@@ -595,10 +612,10 @@ def test_declarations_print_the_sheets_bands_and_supply_sizes() -> None:
         return [round(value / IN, 4) for value in values]
 
     assert inch(features["outside"]["dia"]) == [0.43, 0.45]
-    assert inch(features["rear_face"]["length"]) == [0.35, 0.37]
+    assert inch(features["rear_face"]["length"]) == [0.36, 0.38]
     assert round(features["pilot"]["dia_ref"] / IN, 4) == 0.25
     assert "dia" not in features["pilot"]
-    assert inch(features["pilot"]["depth"]) == [0.147, 0.157]
+    assert inch(features["pilot"]["depth"]) == [0.157, 0.167]
     assert inch(features["pilot"]["diametral_clearance"]) == [0.0005, 0.005]
     assert inch([features["pilot"]["corner_radius_max"]]) == [0.005]
     assert inch(features["web_hole"]["dia"]) == [0.113, 0.117]

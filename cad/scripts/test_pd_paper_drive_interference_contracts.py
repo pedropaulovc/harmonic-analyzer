@@ -195,7 +195,7 @@ def test_knob_stack_rows_follow_the_shaft_cup_collar_and_nut() -> None:
     journal_end_in_cup = shaft.JOURNAL_STANDOUT - shaft.END_FLOAT
     assert journal_end_in_cup == pytest.approx(cup.PILOT_DEPTH_FITTED)
     under_head_behind_journal_end = cup.LENGTH - cup.CBORE_DEPTH - journal_end_in_cup
-    assert under_head_behind_journal_end == pytest.approx(3.048)
+    assert under_head_behind_journal_end == pytest.approx(3.302)
     engaged = cup_screw.LENGTH - under_head_behind_journal_end
     # The table's literal is the placed screw's engagement in the tap.
     assembly = importlib.import_module("build_pd_paper_drive_assembly")

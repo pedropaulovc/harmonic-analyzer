@@ -8,8 +8,8 @@ necessity:
   - id: N-01
     feature: "sheet 1, side view, length .210 ±.001 (SPACES MHA-PD-08 FROM MHA-PD-28)"
     kind: gap
-    reason: "with MHA-PD-08 and MHA-PD-28, sets the MHA-PD-16 pilot's float"
-    source: "pd_transgear_knob_thrust_ring_spec.LENGTH_TOL (FIT_LENGTH_BAND_IN), a term of pd_transgear_knob_shaft_spec.JOURNAL_STANDOUT_BAND; at ±.003 pd_transgear_knob_cup_spec raises: MHA-PD-16's supplied pilot is shallower than the float needs"
+    reason: "keeps the collar-to-disc air to MHA-PD-06"
+    source: "owner ruling 2026-12-13 (Option C): pd_transgear_knob_thrust_ring_spec.LENGTH_TOL (FIT_LENGTH_BAND_IN), a term of the shared MHA-PD-22 collar to MHA-PD-06 disc air budget (pd_cluster_air.COLLAR_AIR, statistical, 0.2111 mm baseline against 0.1016 mm floor). At the title block's ±.005 with the MHA-PD-10 sleeve bore .002 looser the air falls to 0.0930 mm under the 0.1016 floor (0.0630 mm with MHA-PD-08's .232 face width also at ±.005), so both lengths stay at FIT_LENGTH_BAND_IN"
   - id: N-02
     feature: "sheet 1, section A-A, bore mouths .006-.010 X 45° BOTH ENDS"
     kind: gap

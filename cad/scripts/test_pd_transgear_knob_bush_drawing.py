@@ -65,7 +65,10 @@ def test_the_contract_dimensions_are_the_ruled_variant() -> None:
     # air (machinist review 20261124T013305458Z; fit audit 2026-11-23).
     assert BUSH.SHOULDER_SEAT_GAP_MAX == pytest.approx(_in(0.002))
     assert BUSH.LENGTH == pytest.approx(_in(1.200))
-    assert BUSH.LENGTH_BAND == pytest.approx(_in(0.002))
+    assert BUSH.LENGTH_BAND == pytest.approx(
+        _printed_tolerance.printed_band_mm(BUSH.LENGTH_PLACES, unit=BUSH.UNIT)
+    )
+    assert BUSH.LENGTH_BAND == pytest.approx(_in(0.005))
     assert BUSH.STUB_LENGTH == pytest.approx(_in(0.334))
     assert BUSH.PRESS_DIA == pytest.approx(_in(0.4385))
     assert BUSH.BORE_DIA == pytest.approx(_in(0.249))
@@ -117,20 +120,19 @@ def test_the_plate_hole_is_the_bush_press_band() -> None:
 def test_the_bands_live_on_the_model_from_named_constants() -> None:
     # The reamed running bore prints the reamer's size and no band (rule 4,
     # fit audit 2026-11-23); BORE_BAND is the analysis band the stacks read.
+    # BushLength uses the title block's three-place ±.005 band (owner ruling
+    # 2026-12-13, Option C), so only HubLength carries an explicit model band.
     assert model_toleranced_dimensions(part) == {
         ("BushProfile", "HubLength"): "HUB_LENGTH_BAND",
-        ("BushProfile", "BushLength"): "LENGTH_BAND",
     }
     assert "_press_dia_reference(adapter)" in Path(part.__file__).read_text(
         encoding="utf-8"
     )
     assert spec.BORE_BAND == (max(BUSH.BORE_DIA_LIMITS), min(BUSH.BORE_DIA_LIMITS))
-    # Every band is narrower than the title-block row its places claim.
-    for band, places in (
-        (BUSH.HUB_LENGTH_BAND, BUSH.HUB_LENGTH_PLACES),
-        (BUSH.LENGTH_BAND, BUSH.LENGTH_PLACES),
-    ):
-        assert band < _printed_tolerance.printed_band_mm(places, unit=BUSH.UNIT)
+    # Every explicit model band is narrower than the title-block row its places claim.
+    assert BUSH.HUB_LENGTH_BAND < _printed_tolerance.printed_band_mm(
+        BUSH.HUB_LENGTH_PLACES, unit=BUSH.UNIT
+    )
 
 
 def test_every_marked_dimension_prints_with_model_places() -> None:
@@ -243,18 +245,22 @@ def test_each_tight_callout_names_its_mate_by_drawing_number() -> None:
         assert ".238" not in "".join(callouts.values())
 
 
-def test_the_overall_length_fails_the_pilot_stack_at_the_title_block_band() -> None:
-    """Rule 4's necessity test, re-derived (fit audit 2026-11-23): with the
-    length looser than ±.002 by more than .001 the cup's supplied pilot
-    cannot set the end float."""
+def test_the_overall_length_uses_the_title_block_band_and_cup_absorbs_it() -> None:
+    """Owner ruling 2026-12-13 (Option C, rule 19): the overall length stays
+    at the title block's three-place ±.005 band, MHA-PD-16's .162 supply pilot
+    absorbs the stand-out stack at fit-up, and necessity entry N-03 is retired."""
     import pd_transgear_knob_cup_spec as cup
 
-    title_block = _printed_tolerance.printed_band_mm(3, unit=BUSH.UNIT)
-    assert BUSH.LENGTH_BAND < title_block
-    # What the cup's supplied pilot leaves over the stand-out's stack, of
-    # which this length's band is one term.
-    spare = min(cup.FACING_REMOVAL)
-    assert 0.0 <= spare < title_block - BUSH.LENGTH_BAND
+    title_block = _printed_tolerance.printed_band_mm(BUSH.LENGTH_PLACES, unit=BUSH.UNIT)
+    assert BUSH.LENGTH_BAND == pytest.approx(title_block)
+    assert cup.PILOT_DEPTH_MIN > cup.PILOT_DEPTH_FITTED_RANGE[1]
+    assert min(cup.FACING_REMOVAL) > 0.0
+    registry = yaml.safe_load(
+        (_config.CONFIG_DIR / "necessity" / "pd-transgear-knob-bush.yaml").read_text(
+            encoding="utf-8"
+        )
+    )["necessity"]
+    assert not [row for row in registry if row["id"] == "N-03" or "overall length" in row["feature"]]
 
 
 def test_the_hub_station_stays_tight_by_ruling_not_by_the_necessity_test() -> None:
@@ -303,7 +309,7 @@ def test_the_hub_station_stays_tight_by_ruling_not_by_the_necessity_test() -> No
 
 def _worst_walls_in() -> dict[str, float]:
     bore_r = (0.249 + 0.0005) / 2.0
-    run_off = (1.200 + 0.002) * math.tan(math.radians(0.3))
+    run_off = (1.200 + 0.005) * math.tan(math.radians(0.3))
     breaks = 2.0 * 0.010
     return {
         "press section over the bore": (0.4385 + 0.0005) / 2.0

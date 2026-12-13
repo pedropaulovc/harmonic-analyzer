@@ -61,7 +61,7 @@ CASES = (
     ((HUB_STATION, SEAT), 0.1822, True),
     ((SLEEVE_COCK,), 0.1274, True),
     ((HUB_STATION, SLEEVE_COCK), 0.1153, True),
-    ((SEAT, SLEEVE_COCK), 0.1096, True),
+    ((SEAT, SLEEVE_COCK), 0.1095, True),
     ((HUB_STATION, SEAT, SLEEVE_COCK), 0.0984, False),
 )
 

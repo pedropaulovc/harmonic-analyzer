@@ -13,8 +13,8 @@ necessity:
   - id: N-02
     feature: "sheet 1, side view, .232 ±.001 pinion face width"
     kind: gap
-    reason: "with MHA-PD-15 and MHA-PD-28, sets the MHA-PD-16 pilot's float"
-    source: "pd_transgear_knob_shaft_spec.FACE_WIDTH_BAND (FIT_LENGTH_BAND_IN); at ±.003 pd_transgear_knob_cup_spec raises: MHA-PD-16's supplied pilot is shallower than the float needs. The collar air no longer needs it after fit audit question 5 (0.1688 mm at ±.003 against 0.1016)"
+    reason: "keeps the collar-to-disc air to MHA-PD-06"
+    source: "owner ruling 2026-12-13 (Option C): pd_transgear_knob_shaft_spec.FACE_WIDTH_BAND (FIT_LENGTH_BAND_IN), a term of the shared MHA-PD-22 collar to MHA-PD-06 disc air budget (pd_cluster_air.COLLAR_AIR, statistical, 0.2111 mm baseline against 0.1016 mm floor). At the title block's ±.005 with the MHA-PD-10 sleeve bore .002 looser the air falls to 0.0930 mm under the 0.1016 floor (0.0630 mm with MHA-PD-15's .210 length also at ±.005), so both lengths stay at FIT_LENGTH_BAND_IN"
   - id: N-03
     feature: "sheet 1, side view, (Ø.2510) STRAIGHT KNURL 40 TPI, PRESS FIT IN MHA-PD-22 BORE, CRESTS TO MEASURED BORE +.0010/+.0025"
     kind: joint

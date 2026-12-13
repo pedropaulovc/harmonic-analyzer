@@ -57,7 +57,7 @@ UNIT = "in"
 # --- Turned sizes ---------------------------------------------------------------
 # The bush's Ø.4375 rear stub at the .XX row: routine, nothing fits on it.
 OD = 11.176  # .44
-LENGTH = 9.144  # .36 as turned (SUPPLY)
+LENGTH = 9.398  # .37 as turned (SUPPLY; owner ruling 2026-12-13, Option C)
 # The pilot: a blind bore cannot be reamed to a flat floor (the reamer's
 # lead and the drill's cone), and the journal end must seat flat on the web
 # for the fitted float, so after a B pilot drill the owned 1/4 HSS 2-flute
@@ -80,7 +80,7 @@ LENGTH = 9.144  # .36 as turned (SUPPLY)
 BORE_DIA = 6.35  # .250 REF
 BORE_BAND = (0.0762, 0.0)  # analysis (upper, lower) deviations: +.003/0
 PILOT_CLEARANCE = (0.0127, 0.127)  # printed (least, greatest) diametral: .0005-.005
-PILOT_DEPTH = 3.8608  # .152 as turned (SUPPLY)
+PILOT_DEPTH = 4.1148  # .162 as turned (SUPPLY; owner ruling 2026-12-13, Option C)
 # The web's #33 drill and the rear pocket the screw head sinks in, cut flat
 # with the same 1/4 end mill after the drill (#3741).  The pocket only clears
 # the head, so its Ø prints .XX (rule 3; machinist review r10: ".188" carried
@@ -202,6 +202,13 @@ PILOT_DEPTH_FITTED_RANGE = (
     JOURNAL_STANDOUT - JOURNAL_STANDOUT_BAND - (END_FLOAT + END_FLOAT_SET_TOL),
     JOURNAL_STANDOUT + JOURNAL_STANDOUT_BAND - (END_FLOAT - END_FLOAT_SET_TOL),
 )
+# Rule 19/21: facing at assembly only shortens the pilot, so the shallowest
+# supplied cup must cover the whole printed fitted range (owner ruling
+# 2026-12-13, Option C).
+if PILOT_DEPTH_MIN < PILOT_DEPTH_FITTED_RANGE[1] - 1e-9:
+    raise AssertionError(
+        "MHA-PD-16's least supplied pilot is shallower than its fitted range's upper limit"
+    )
 PILOT_DEPTH_FITTED_TEXT = (
     f"{inch_text(inch_ceil_mm(PILOT_DEPTH_FITTED_RANGE[0], 3), 3)}-"
     f"{inch_text(inch_floor_mm(PILOT_DEPTH_FITTED_RANGE[1], 3), 3)}"
