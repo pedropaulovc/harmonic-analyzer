@@ -1,13 +1,13 @@
 # Cylinder gear shaft MHA-DT-13, one off (owner ruling 2026-11-21: turned
 # parts get lathe travelers, no NC). The drawing supplies the arbor uncut:
-# SUPPLY 7-1/2 LONG; the length is cut to fit and both domes turned at
+# 1. SUPPLY 7.50 MIN LONG; the length is cut to fit and both domes turned at
 # assembly, where the #43 set-screw spots are drilled through the MHA-DT-02
 # taps (MHA-DT-00). Route chosen for speed: the O.D. is 3/8 ground stock as
 # supplied (the sheet prints the stock, not limits: drawing-guidelines rule
 # 4; the MHA-DT-12 bores are reamed to it, the bar their gauge), and the
-# supply length takes the title block's .X band, so nothing is turned: saw
-# one piece 7-1/2 long, deburr both ends, oil. No lathe
-# and no NC.
+# supply length is a 7.50 MIN lower bound, so nothing is turned: saw one
+# piece 7.60 long (.10 in saw-cut allowance above 7.50 MIN), deburr both
+# ends, oil. No lathe and no NC.
 #
 # Stock: the 3/8 in ground 12L14 round is to order
 # (cad/config/shop-equipment/stock-to-order.toml 12l14-ground-round-3-8,
@@ -31,8 +31,9 @@ part = "dt-cylinder-gear-shaft"
 [parameters]
 quantity = 1
 stock_dia_in = 0.375
-# The drawing's supply length, sawn to a scribed mark (SUPPLY 7-1/2 LONG).
-blank_length_in = 7.5
+# The drawing's 7.50 MIN supply length plus .10 in saw-cut allowance so a
+# hand-scribed saw cut clears the minimum floor.
+blank_length_in = 7.6
 # The saw's kerf, about 3/32 in: drawn only, so the picture's blade sits on
 # the waste side of the scribe.
 saw_kerf_in = 0.094
@@ -61,7 +62,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/saw.svg", alt = "The 3/8 in ground bar on the saw: one piece 7-1/2 in long sawn from its end, the O.D. left as supplied." }
+diagram = { file = "diagrams/saw.svg", alt = "The 3/8 in ground bar on the saw: one piece 7.60 in long sawn from its end, the O.D. left as supplied." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -80,7 +81,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/inspect.svg", alt = "The supplied arbor bar: 7-1/2 in long, the O.D. as supplied; domes, final length and spots made at assembly." }
+diagram = { file = "diagrams/inspect.svg", alt = "The supplied arbor bar: 7.60 in long (clears 7.50 MIN), the O.D. as supplied; domes, final length and spots made at assembly." }
 
 [[setups.operations]]
 speed_kind = "other"

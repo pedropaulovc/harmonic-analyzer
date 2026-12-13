@@ -179,7 +179,9 @@ def test_the_supplied_bar_covers_the_longest_fitted_arbor() -> None:
     band the span stacks (south disc, accepted 20-gear stack, spring set with
     its leaf-stack error and both strap depths, the domes at the .XX row),
     with a facing cut at each end (the shop's ch_rocker_hub_spec.FACE_STOCK).
-    The longest fitted arbor leaves 7-1/2 in about 10 mm spare (#3483)."""
+    The longest fitted arbor leaves 7.50 MIN about 10 mm spare (#3483)."""
+    import tomllib
+    import _process_plans
     import ch_rocker_hub_spec
     import cylinder_bank_layout as bank
     from _printed_tolerance import printed_band_mm
@@ -195,9 +197,16 @@ def test_the_supplied_bar_covers_the_longest_fitted_arbor() -> None:
     )
     supply = re.search(r"SUPPLY (\d+\.\d+) MIN LONG", notes.DRAWING_NOTES)
     assert supply is not None, notes.DRAWING_NOTES
-    supply_mm = float(supply.group(1)) * 25.4
+    supply_in = float(supply.group(1))
+    supply_mm = supply_in * 25.4
     facing = 2 * ch_rocker_hub_spec.FACE_STOCK
     assert supply_mm - longest >= facing, (supply_mm, longest)
+    # The traveler saws its blank with positive saw-cut allowance above the
+    # printed MIN floor.
+    plan = tomllib.loads(
+        _process_plans.plan_path("dt_cylinder_gear_shaft").read_text(encoding="utf-8")
+    )
+    assert plan["parameters"]["blank_length_in"] > supply_in
 
 
 def test_both_ends_are_domed_and_the_dome_form_is_model_owned() -> None:

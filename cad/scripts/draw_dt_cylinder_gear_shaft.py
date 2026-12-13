@@ -73,16 +73,17 @@ DOME_SPHERE_RADIUS = (SHAFT_RADIUS**2 + ARBOR_DOME_HEIGHT**2) / (
 # features-travelers.md): what this sheet prints, in the part frame
 # (build_dt_cylinder_gear_shaft: axis +Y, the cylinder y 0..ARBOR_LENGTH, a
 # dome ARBOR_DOME_HEIGHT past each end). The datum end is the y = 0 dome, its
-# apex plane the end's plane. The bar is supplied uncut (DRAWING_NOTES: SUPPLY
-# 7-1/2 LONG, its .X title-block band), and the length is cut to fit and both
-# domes turned at assembly, so both ends carry made_at = "assembly" and the
-# cylinder's length is the printed (6.9) reference. The set-screw spots are
-# drilled at assembly and are not modelled. The declarations print nothing.
+# apex plane the end's plane. The bar is supplied uncut (DRAWING_NOTES: 1.
+# SUPPLY 7.50 MIN LONG, a two-place lower-bounded minimum), and the length is
+# cut to fit and both domes turned at assembly, so both ends carry made_at =
+# "assembly" and the cylinder's length is the printed (6.9) reference. The
+# set-screw spots are drilled at assembly and are not modelled. The
+# declarations print nothing.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_cylinder_gear_shaft"
 _LAYOUT = "cylinder_bank_layout"
 _NOTES = "dt_cylinder_gear_shaft_notes"
-SUPPLY_LENGTH = SUPPLY_LENGTH_IN * 25.4  # DRAWING_NOTES "1. SUPPLY 7.50 MIN LONG"
+SUPPLY_LENGTH_MIN = SUPPLY_LENGTH_IN * 25.4  # DRAWING_NOTES "1. SUPPLY 7.50 MIN LONG"
 _TIP_Z = (-ARBOR_DOME_HEIGHT, ARBOR_LENGTH + ARBOR_DOME_HEIGHT)
 part_metadata(
     model_sources=("SHAFT_DIA", (_LAYOUT, "ARBOR_LENGTH")),
@@ -127,7 +128,7 @@ requirement(
             (0.0, _TIP_Z[1] - DOME_SPHERE_RADIUS, 0.0),
         ),
     ),
-    requirements=("height", "supply_length"),
+    requirements=("height", "supply_length_min"),
     fields={
         "plane": (
             {"frame": "model", "axis": "y", "value": _TIP_Z[1]},
@@ -140,18 +141,14 @@ requirement(
         ),
         "length_from": ("datum_end", ((_LAYOUT, "ARBOR_LENGTH"),)),
         "body_length_ref": (ARBOR_LENGTH, ((_LAYOUT, "ARBOR_LENGTH"),)),
-        "supply_length": (
-            limits(SUPPLY_LENGTH, 1, unit=UNIT),
-            ((_SELF, "SUPPLY_LENGTH"), (_NOTES, "DRAWING_NOTES"), "UNIT"),
-        ),
-        "supply_length_nominal": (
-            SUPPLY_LENGTH,
-            ((_SELF, "SUPPLY_LENGTH"), (_NOTES, "DRAWING_NOTES")),
+        "supply_length_min": (
+            SUPPLY_LENGTH_MIN,
+            ((_SELF, "SUPPLY_LENGTH_MIN"), (_NOTES, "DRAWING_NOTES")),
         ),
         "length_callout": (LENGTH_CALLOUT, ((_NOTES, "LENGTH_CALLOUT"),)),
         **_DOME_FIELDS,
     },
-    precision={"height": _P["DomeHeight"], "supply_length": 1},
+    precision={"height": _P["DomeHeight"], "supply_length_min": 2},
 )
 # The O.D. prints REF (bought ground stock), but the feature still carries a
 # band because prechips requires a banded diameter on as_supplied_outer. The
@@ -200,7 +197,6 @@ SHEET_SCALE = (1.0, 1.0)
 # rotated -90 deg to put the axis horizontal as in the lathe.
 PROFILE_CENTER = (0.140, 0.190)
 PROFILE_ROTATION = -math.pi / 2.0  # model +Y (arbor axis) -> sheet +x
-SHAFT_FLANK_Y = PROFILE_CENTER[1] + SHAFT_DIA * SHEET_SCALE[0] / 2000.0
 # The view centres on the bar's bounding box, domes included, so the cylinder
 # (ARBOR_LENGTH, the span over both straps) is centred too.
 SHAFT_LEFT_X = PROFILE_CENTER[0] - ARBOR_LENGTH * SHEET_SCALE[0] / 2000.0
