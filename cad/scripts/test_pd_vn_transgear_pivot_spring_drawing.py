@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -48,7 +49,7 @@ def test_spec_carries_the_live_catalogue_facts() -> None:
     assert spec.WORKING_DEFLECTION == pytest.approx(0.020 * IN)
     assert spec.WORKING_LOAD_N == pytest.approx(9.0 * LBF)
     assert spec.RATE_N_PER_MM == pytest.approx(9.0 * LBF / (0.020 * IN))
-    # The model is the installed spring at the nominal room under the head:
+    # Default models the installed spring at the nominal room under the head:
     # loaded, but never past the rated working deflection.
     assert spec.MODEL_HEIGHT == spec.INSTALLED_HEIGHT == pytest.approx(0.80)
     assert spec.WORKING_HEIGHT <= spec.MODEL_HEIGHT < spec.FREE_HEIGHT
@@ -59,28 +60,42 @@ def test_spec_carries_the_live_catalogue_facts() -> None:
     assert spec.ID > 0.190 * IN
 
 
+@pytest.mark.parametrize("height", [spec.MODEL_HEIGHT, spec.FREE_HEIGHT])
+def test_curved_arch_hits_contact_points_and_crest(height: float) -> None:
+    """The concentric cylindrical arch sits on y = 0 at +/-OD/2 and crests at y = height."""
+    r_inner, r_outer, center_y = spec.arch_geometry(height)
+    assert r_outer - r_inner == pytest.approx(spec.THICKNESS)
+    # Crest at u = 0: outer arc reaches height, inner arc is THICKNESS below it.
+    assert center_y + r_outer == pytest.approx(height)
+    assert center_y + r_inner == pytest.approx(height - spec.THICKNESS)
+    # Two outer-rim contact points at u = +/-OD/2 sit on the bearing plane y = 0.
+    r_o = spec.OD / 2.0
+    assert center_y + math.sqrt(r_inner**2 - r_o**2) == pytest.approx(0.0, abs=1e-12)
+    # Blank margin stays well within the inner arc radius.
+    assert r_o + spec.ARCH_BLANK_MARGIN < r_inner
+
+
+def test_curved_disc_volume_exceeds_flat_washer_slightly_and_grows_with_bow() -> None:
+    """The curved shell is slightly thicker axially (1/cos theta) than a flat washer."""
+    flat = math.pi / 4.0 * (spec.OD**2 - spec.ID**2) * spec.THICKNESS
+    installed = spec.spring_volume(spec.MODEL_HEIGHT)
+    free = spec.spring_volume(spec.FREE_HEIGHT)
+    assert flat < installed < free
+    assert installed == pytest.approx(flat, rel=0.02)
+    assert free == pytest.approx(flat, rel=0.04)
+    assert spec.spring_volume() == pytest.approx(installed)
+
+
 class _Recorder:
     """A fake SolidWorks that records every call a recipe makes."""
 
     def __init__(self) -> None:
         self.events: list[tuple] = []
-        recorder = self
+        self._counter = 0
 
-        class _Obj:
-            def __init__(self, name: str) -> None:
-                self._name = name
-
-            def __getattr__(self, attr: str):
-                if attr.startswith("_"):
-                    raise AttributeError(attr)
-
-                def call(*args, **kwargs):
-                    recorder.log(f"{self._name}.{attr}", args, kwargs)
-                    return _Obj(f"{self._name}.{attr}()")
-
-                return call
-
-        self.currentSketchManager = _Obj("sketch")
+    def _next(self, prefix: str) -> SimpleNamespace:
+        self._counter += 1
+        return SimpleNamespace(data=f"{prefix}_{self._counter}")
 
     def log(self, name: str, args=(), kwargs=None) -> None:
         self.events.append((name, tuple(args), dict(kwargs or {})))
@@ -93,16 +108,56 @@ class _Recorder:
         self.log("exit_sketch", args)
         return "ok"
 
-    def create_revolve(self, *args):
-        self.log("create_revolve", args)
+    def add_arc(self, *args):
+        self.log("add_arc", args)
+        return self._next("Arc")
+
+    def add_line(self, *args):
+        self.log("add_line", args)
+        return self._next("Line")
+
+    def add_sketch_constraint(self, *args):
+        self.log("add_sketch_constraint", args)
+        return "ok"
+
+    def add_sketch_dimension(self, *args):
+        self.log("add_sketch_dimension", args)
+        return "ok"
+
+    def create_extrusion(self, *args):
+        self.log("create_extrusion", args)
+        return "ok"
+
+    def create_cut_extrude(self, *args):
+        self.log("create_cut_extrude", args)
         return "ok"
 
 
 def _record(monkeypatch) -> list[tuple]:
     adapter = _Recorder()
 
+    class _Dims:
+        def __init__(self) -> None:
+            self.recorded: list[str | None] = []
+
+        def record(self, name: str | None) -> None:
+            self.recorded.append(name)
+
+        def apply(self, _adapter, feature: str) -> None:
+            adapter.log("dims.apply", (feature, tuple(self.recorded)))
+
     def add_line_chain(_adapter, points, **kwargs):
         adapter.log("add_line_chain", (tuple(points),), kwargs)
+        return [f"ChainLine_{i}" for i in range(len(points))]
+
+    def define_rectilinear_chain(_adapter, _lines, _points, **kwargs):
+        adapter.log("define_rectilinear_chain", (), {"label": kwargs.get("label")})
+
+    def define_circle(_adapter, cx, cy, r, label, **kwargs):
+        adapter.log("define_circle", (cx, cy, r, label), {"names": kwargs.get("names")})
+
+    def dimension_between(_adapter, e1, e2, kind, value, label):
+        adapter.log("dimension_between", (e1, e2, kind, value, label))
 
     def volume_check(_adapter, label, expected, tol):
         adapter.log("volume_check", (label, expected, tol))
@@ -114,70 +169,55 @@ def _record(monkeypatch) -> list[tuple]:
         yield
         adapter.log("no_inference_exit")
 
-    monkeypatch.setattr(recipe, "check", lambda *a, **k: True)
+    monkeypatch.setattr(
+        recipe,
+        "check",
+        lambda _label, res: res.data if hasattr(res, "data") else res,
+    )
+    monkeypatch.setattr(recipe, "SketchDims", _Dims)
+    monkeypatch.setattr(recipe, "ensure_fully_defined", lambda _a, name: adapter.log("fully_defined", (name,)))
     monkeypatch.setattr(
         recipe, "name_last_feature", lambda _a, name: adapter.log("name", (name,))
     )
     monkeypatch.setattr(recipe, "volume_check", volume_check)
     monkeypatch.setattr(recipe, "add_line_chain", add_line_chain)
+    monkeypatch.setattr(recipe, "define_rectilinear_chain", define_rectilinear_chain)
+    monkeypatch.setattr(recipe, "define_circle", define_circle)
+    monkeypatch.setattr(recipe, "dimension_between", dimension_between)
     monkeypatch.setattr(recipe, "no_sketch_inference", no_inference)
     recipe.build_9715K43(adapter)
     return adapter.events
 
 
-def test_recipe_section_is_the_installed_spring_in_the_part_frame(
-    monkeypatch,
-) -> None:
+def test_recipe_builds_single_axis_curved_disc_spring(monkeypatch) -> None:
     calls = _record(monkeypatch)
-    names = [c[0] for c in calls]
-    assert calls[0] == ("create_sketch", ("Front",), {})
-    # The axis and the section are drawn inside the inference suppression.
-    (axis,) = [c for c in calls if c[0] == "sketch.CreateCenterLine"]
-    (chain_call,) = [c for c in calls if c[0] == "add_line_chain"]
-    enter, leave = names.index("no_inference_enter"), names.index("no_inference_exit")
-    assert enter < calls.index(axis) < calls.index(chain_call) < leave
-    # The revolve axis is the recipe's Y axis, from the OD rim's face up.
-    start, end = axis[1][0:3], axis[1][3:6]
-    assert start == (0.0, 0.0, 0.0)
-    assert end == pytest.approx((0.0, spec.MODEL_HEIGHT / 1000.0, 0.0))
-    chain = chain_call[1][0]
-    assert chain_call[2] == {"close": True}
-    inner, outer = spec.ID / 2.0, spec.OD / 2.0
-    # The parallelogram: outer edge at the OD from the OD rim's bearing face
-    # up one thickness, inner edge at the ID up to the installed height.
-    assert sorted(chain) == pytest.approx(
-        [
-            (inner, spec.MODEL_HEIGHT - spec.THICKNESS),
-            (inner, spec.MODEL_HEIGHT),
-            (outer, 0.0),
-            (outer, spec.THICKNESS),
-        ]
+    sketches = [c[1][0] for c in calls if c[0] == "create_sketch"]
+    assert sketches == ["Right", "Top", "Top"]
+    arcs = [c[1] for c in calls if c[0] == "add_arc"]
+    assert len(arcs) == 2
+    r_inner, r_outer, center_y, x_ext, y_inner, y_outer = recipe.arch_profile_points(
+        spec.MODEL_HEIGHT
     )
-    # Closed in order round the loop: the outer and inner edges are vertices
-    # 0-1 and 2-3, never a diagonal.
-    assert {chain[0][0], chain[1][0]} == {outer}
-    assert {chain[2][0], chain[3][0]} == {inner}
-    assert [c[1][0] for c in calls if c[0] == "name"] == ["SpringProfile", "SpringBody"]
-    (revolve,) = [c for c in calls if c[0] == "create_revolve"]
-    assert revolve[1][0].angle == 360.0 and revolve[1][0].is_cut is False
+    assert arcs[0] == pytest.approx((0.0, center_y, x_ext, y_inner, -x_ext, y_inner))
+    assert arcs[1] == pytest.approx((0.0, center_y, x_ext, y_outer, -x_ext, y_outer))
+    assert [c[1][0] for c in calls if c[0] == "name"] == [
+        "SpringArchProfile",
+        "SpringArchBlank",
+        "SpringOuterTrimProfile",
+        "SpringOuterTrim",
+        "SpringBoreProfile",
+        "SpringBody",
+    ]
+    arch_apply = next(c for c in calls if c[0] == "dims.apply" and c[1][0] == "SpringArchProfile")
+    assert set(recipe.ARCH_DIMENSION_NAMES) <= set(arch_apply[1][1])
+    (extrude,) = [c for c in calls if c[0] == "create_extrusion"]
+    assert extrude[1][0].both_directions is True
+    assert extrude[1][0].depth == pytest.approx(spec.OD + 2.0 * spec.ARCH_BLANK_MARGIN)
+    cuts = [c[1][0] for c in calls if c[0] == "create_cut_extrude"]
+    assert len(cuts) == 2
+    assert all(cut.depth == pytest.approx(10.0) and cut.both_directions for cut in cuts)
     (volume,) = [c for c in calls if c[0] == "volume_check"]
-    assert volume[1][1] == pytest.approx(spec.spring_volume())
-
-
-def test_the_recipe_volume_is_the_section_swept_round_the_axis() -> None:
-    """Pappus on the drawn section (shoelace area and centroid radius),
-    independent of the closed form the volume check uses."""
-    points = recipe.spring_section()
-    pairs = list(zip(points, points[1:] + points[:1], strict=True))
-    cross = [x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in pairs]
-    area = sum(cross) / 2.0
-    centroid_r = sum(
-        (x0 + x1) * c for ((x0, _), (x1, _)), c in zip(pairs, cross, strict=True)
-    ) / (6.0 * area)
-    assert area > 0.0  # counter-clockwise, a simple loop
-    assert 2.0 * math.pi * centroid_r * area == pytest.approx(
-        spec.spring_volume(), rel=1e-9
-    )
+    assert volume[1][1] == pytest.approx(spec.spring_volume(spec.MODEL_HEIGHT))
 
 
 def test_standalone_recipe_run_is_catalog_only(monkeypatch, tmp_path) -> None:
@@ -210,7 +250,7 @@ def test_standalone_recipe_run_is_catalog_only(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(recipe, "build_9715K43", fake_recipe)
     monkeypatch.setattr(lib, "OUT_DIR", tmp_path)
     monkeypatch.setattr(lib, "assert_seat_sketch_baseline", lambda *a: None)
-    monkeypatch.setattr(lib, "mass_properties", lambda _a: {"volume_mm3": 13.0})
+    monkeypatch.setattr(lib, "mass_properties", lambda _a: {"volume_mm3": 20.3})
     monkeypatch.setattr(lib, "export_views", no_views)
     monkeypatch.setattr(lib, "close_all", no_close)
     adapter = _Adapter()
@@ -238,3 +278,32 @@ def test_purchased_sheet_documents_the_built_part() -> None:
 
 def test_installation_lives_in_the_assembly_steps_not_on_the_sheet() -> None:
     assert "installation_notes" not in _config.parts(STEM)
+
+
+def test_the_sheet_dimensions_as_supplied_views_with_no_footer_sizes(monkeypatch) -> None:
+    """All four catalogue sizes sit natively on Front/Top in AS SUPPLIED STOCK;
+    no SUPPLIER OPERATING DATA lines appear in the footer."""
+    import draw_pd_vn_transgear_pivot_spring as drawing
+
+    assert not hasattr(drawing, "SUPPLIER_DATA")
+    assert drawing.CONFIGURATION == spec.SUPPLIER_STOCK_CONFIGURATION
+    assert drawing.VIEW_DIMENSIONS == {
+        "*Front": ("SupplierID", "SupplierOD"),
+        "*Top": ("SupplierFreeHeight", "SupplierThickness"),
+    }
+    assert set(drawing.SUPPLIER_MARGINS) == {"*Front", "*Top"}
+
+    seen = {}
+
+    def capture(*_args, **kwargs):
+        seen.update(kwargs)
+        return {}
+
+    monkeypatch.setattr(drawing, "build_purchased_fastener_drawing", capture)
+    drawing.build(None)
+    assert seen["item"] == "CURVED DISC SPRING"
+    assert seen["configuration"] == spec.SUPPLIER_STOCK_CONFIGURATION
+    assert "supplier_data" not in seen
+    assert callable(seen["supplier_dimensions"])
+    assert seen["supplier_margins"] == drawing.SUPPLIER_MARGINS
+    assert seen["settled_checks"] == []

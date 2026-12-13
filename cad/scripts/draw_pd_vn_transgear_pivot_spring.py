@@ -1,27 +1,44 @@
-"""The installed 9715K43 curved disc spring, with its catalogue sizes as REF data.
+"""The as-supplied 9715K43 curved disc spring, with its four catalogue sizes on the views.
 
-The sheet draws the installed cone as projected views and an isometric.
-The supplier's ID, OD, free height and strip thickness print as footer
-reference data, not as dimension diagrams. The free-state diagrams read as
-lines over no spring under prose captions (machinist review, fan-out
-2026-11-07, rules 9/26), as the extension springs' gauge views did
-(cb2c145caf). The catalogue application gauges (working height, 0.190 shaft)
-are not printed. The pivot stack's installed room belongs to MHA-PD-00, from
-MHA-PD-VN-57 and the MHA-PD-18 spot face.
+The sheet shows the ``AS SUPPLIED STOCK`` configuration (the true single-axis
+cylindrically curved disc spring at ``FREE_HEIGHT``) in third-angle Front, Top,
+and Right views plus a shaded Isometric. The four physical catalogue reference
+sizes import natively from the part's transformed-frame reference sketches
+(``SupplierPlanRef`` on Front for ``(Ø.200)`` and ``(Ø.423)``; ``SupplierHeightRef``
+on Top for ``(.047) FREE`` and ``(.011)``), keeping the footer to the four
+purchased-part identification lines (rules 7 and 10).
 """
 
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable, Mapping
+import math
 import sys
 from typing import Any
 
+from solidworks_mcp.adapters.solidworks.drawing import dimension_name
+
 import _telemetry
-from _session import run_build
+from _com import _bind, _early_bound
+from _dimensions import _feature_display_dimensions
+from _drawing_annotation_extent import PLACE_SETTLE_M
+from _drawing_common import rebuild_drawing
+from _drawing_hidden_sketches import curate_view_dimensions
+from _drawing_layout_audit import _Reader, _dump_annotation
+from _drawing_leaders import set_near_side_diameter
+from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
+from _layout_audit import display_box
+from _layout_geometry import ARROW_TEXT_CLEARANCE_M
 from _machinist_review_mode import MachinistReviewMode
 from _part_properties import part_drawing_unit
 from _purchased_fastener_drawing import build_purchased_fastener_drawing
+from _session import run_build
+from _supplier_dimensions import (
+    assert_supplier_reference_dimension,
+    supplier_reference_dimension,
+)
 import pd_vn_transgear_pivot_spring_spec as supplier_spec
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -31,23 +48,292 @@ SPEC = DRAWINGS_BY_NAME["pd_vn_transgear_pivot_spring"]
 # The footer's ITEM row: the catalogue designation in plain text.
 ITEM = "CURVED DISC SPRING"
 
+CONFIGURATION = supplier_spec.SUPPLIER_STOCK_CONFIGURATION
+# Pre-fit annotation lanes (left, bottom, right, top) in sheet metres.
+SUPPLIER_MARGINS = {
+    "*Front": (0.042, 0.0, 0.042, 0.0),
+    "*Top": (0.045, 0.0, 0.045, 0.0),
+}
+# Imported reference dimensions by view orientation.
+VIEW_DIMENSIONS: dict[str, tuple[str, ...]] = {
+    "*Front": ("SupplierID", "SupplierOD"),
+    "*Top": ("SupplierFreeHeight", "SupplierThickness"),
+}
+_DIMENSION_OWNER = {
+    name: feature
+    for feature, names in supplier_spec.SUPPLIER_REFERENCE_DIMENSIONS.items()
+    for name in names
+}
+_DIMENSION_SPECS: dict[str, dict[str, Any]] = {
+    "SupplierID": {
+        "expected_mm": supplier_spec.ID,
+        "presentation": "diameter",
+        "callout": None,
+        "side": -1,
+    },
+    "SupplierOD": {
+        "expected_mm": supplier_spec.OD,
+        "presentation": "diameter",
+        "callout": None,
+        "side": 1,
+    },
+    "SupplierFreeHeight": {
+        "expected_mm": supplier_spec.FREE_HEIGHT,
+        "presentation": "length",
+        "callout": "FREE",
+        "side": -1,
+    },
+    "SupplierThickness": {
+        "expected_mm": supplier_spec.THICKNESS,
+        "presentation": "length",
+        "callout": None,
+        "side": 1,
+    },
+}
 
-def _inch(value_mm: float) -> str:
-    text = f"{value_mm / supplier_spec.MM_PER_IN:.3f}"
-    return text[1:] if text.startswith("0.") else text
+# Template arrowhead geometry (3.556 mm long x 0.762 mm wide) and station offset.
+_ARROW_REACH_M = 0.003556 + 0.000762 / 2.0
+_HEIGHT_STATION_M = 0.010
+_DIAMETER_IMPORT_M = 0.018
+_LEADER_LINE_NONE = 3  # swLeaderLineVisibility_e.swLeaderLineNone
+_SW_TOL_NONE = 0  # swTolType_e.swTolNONE
+_SW_SPECIFY_CONFIG = 3  # swInConfigurationOpts_e.swSpecifyConfiguration
 
 
-# The catalogue sizes, inch REF at the catalogue's three places.
-SUPPLIER_DATA = (
-    f"ID (Ø{_inch(supplier_spec.ID)}), OD (Ø{_inch(supplier_spec.OD)}).",
-    f"FREE HEIGHT ({_inch(supplier_spec.FREE_HEIGHT)}), "
-    f"THICKNESS ({_inch(supplier_spec.THICKNESS)}).",
-)
+def _view_scale(view: Any) -> float:
+    numerator, denominator = (
+        float(value) for value in _early_bound(view, "IView").ScaleRatio
+    )
+    return numerator / denominator
+
+
+def _presentation(name: str) -> dict[str, Any]:
+    spec = _DIMENSION_SPECS[name]
+    feature = _DIMENSION_OWNER[name]
+    return {
+        "label": f"{name}@{feature}",
+        "units": supplier_spec.SUPPLIER_DRAWING_UNITS,
+        "precision": supplier_spec.SUPPLIER_REFERENCE_PRECISION[name],
+        "expected_mm": float(spec["expected_mm"]),
+        "presentation": spec["presentation"],
+        "callout": spec["callout"],
+        "configuration": CONFIGURATION,
+    }
+
+
+def _place_front_diameter_texts(
+    adapter: Any,
+    displays: Mapping[str, Any],
+    *,
+    centre: tuple[float, float],
+    od_radius_m: float,
+) -> None:
+    """Style each diameter with a single near-side arrow and clear the OD rim."""
+    for name, display in displays.items():
+        set_near_side_diameter(display.GetAnnotation(), f"{supplier_spec.SKU} {name}")
+        _early_bound(display, "IDisplayDimension").LeaderVisibility = _LEADER_LINE_NONE
+    rebuild_drawing(adapter, label=f"{supplier_spec.SKU} front diameter styles")
+
+    reach = od_radius_m + _ARROW_REACH_M + ARROW_TEXT_CLEARANCE_M + PLACE_SETTLE_M
+    cx, cy = centre
+    for name, display in displays.items():
+        reader = _Reader(adapter)
+        record = _dump_annotation(reader, display.GetAnnotation())
+        errors = reader.take_errors()
+        pos = tuple(float(v) for v in (record or {}).get("pos") or ())
+        text = display_box(
+            {"texts": ((record or {}).get("display") or {}).get("texts") or ()}
+        )
+        if errors or record is None or len(pos) != 3 or text is None:
+            raise RuntimeError(
+                f"{supplier_spec.SKU} {name}: unreadable native diameter text {errors!r}"
+            )
+        side = int(_DIMENSION_SPECS[name]["side"])
+        dx = cx + side * reach - (text.xmin if side > 0 else text.xmax)
+        dy = cy - (text.ymin + text.ymax) / 2.0
+        annotation = _early_bound(display.GetAnnotation(), "IAnnotation")
+        if not annotation.SetPosition2(pos[0] + dx, pos[1] + dy, 0.0):
+            raise RuntimeError(
+                f"{supplier_spec.SKU} {name}: diameter text placement was rejected"
+            )
+    rebuild_drawing(adapter, label=f"{supplier_spec.SKU} front diameter texts")
+
+
+def annotate_pivot_spring(
+    adapter: Any, views: Mapping[str, Any]
+) -> Callable[[], None]:
+    """Import and format the four as-supplied reference dimensions on Front and Top."""
+    front = _early_bound(views["*Front"], "IView")
+    top = _early_bound(views["*Top"], "IView")
+
+    front_centre = model_point_in_view(
+        adapter, front, (0.0, 0.0, 0.0), label=f"{supplier_spec.SKU} front centre"
+    )
+    front_od_r = (supplier_spec.OD / 2000.0) * _view_scale(front)
+    front_keep = {
+        name: (
+            front_centre[0]
+            + int(_DIMENSION_SPECS[name]["side"]) * (front_od_r + _DIAMETER_IMPORT_M),
+            front_centre[1],
+        )
+        for name in VIEW_DIMENSIONS["*Front"]
+    }
+    front_annotations = curate_view_dimensions(
+        adapter,
+        front,
+        keep=front_keep,
+        view_label=f"{supplier_spec.SKU} front",
+        dimensions_by_feature=supplier_spec.SUPPLIER_REFERENCE_DIMENSIONS,
+    )
+    front_displays: dict[str, Any] = {}
+    for annotation in front_annotations:
+        name = dimension_name(adapter, annotation)
+        display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+        supplier_reference_dimension(adapter, display, **_presentation(name))
+        front_displays[name] = display
+    _place_front_diameter_texts(
+        adapter, front_displays, centre=front_centre, od_radius_m=front_od_r
+    )
+
+    top_base = model_point_in_view(
+        adapter, top, (0.0, 0.0, 0.0), label=f"{supplier_spec.SKU} top base"
+    )
+    top_crest = model_point_in_view(
+        adapter,
+        top,
+        (0.0, 0.0, supplier_spec.FREE_HEIGHT / 1000.0),
+        label=f"{supplier_spec.SKU} top crest",
+    )
+    top_od_r = (supplier_spec.OD / 2000.0) * _view_scale(top)
+    top_mid_y = (top_base[1] + top_crest[1]) / 2.0
+    top_keep = {
+        name: (
+            top_base[0]
+            + int(_DIMENSION_SPECS[name]["side"]) * (top_od_r + _HEIGHT_STATION_M),
+            top_mid_y,
+        )
+        for name in VIEW_DIMENSIONS["*Top"]
+    }
+    top_annotations = curate_view_dimensions(
+        adapter,
+        top,
+        keep=top_keep,
+        view_label=f"{supplier_spec.SKU} top",
+        dimensions_by_feature=supplier_spec.SUPPLIER_REFERENCE_DIMENSIONS,
+    )
+    for annotation in top_annotations:
+        name = dimension_name(adapter, annotation)
+        display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+        supplier_reference_dimension(adapter, display, **_presentation(name))
+
+    def settled() -> None:
+        """Reacquire every view's annotations after the final rebuild and verify them."""
+        found: set[str] = set()
+        for orientation, raw_view in views.items():
+            final_view = _early_bound(raw_view, "IView")
+            expected_names = set(VIEW_DIMENSIONS.get(orientation, ()))
+            if int(final_view.GetDisplayDimensionCount()) != len(expected_names):
+                raise RuntimeError(
+                    f"{supplier_spec.SKU} {orientation}: final dimension count changed"
+                )
+            if str(final_view.ReferencedConfiguration) != CONFIGURATION:
+                raise RuntimeError(
+                    f"{supplier_spec.SKU} {orientation}: view configuration changed"
+                )
+            if not expected_names:
+                continue
+            final_part = _early_bound(final_view.ReferencedDocument, "IPartDoc")
+            present: set[str] = set()
+            for raw_annotation in final_view.GetAnnotations() or ():
+                annotation = _early_bound(raw_annotation, "IAnnotation")
+                if int(annotation.GetType()) != 4:  # swDisplayDimension
+                    continue
+                final_display = _early_bound(
+                    annotation.GetSpecificAnnotation(), "IDisplayDimension"
+                )
+                native = _early_bound(final_display.GetDimension2(0), "IDimension")
+                name = str(native.Name)
+                if name not in expected_names or name in present:
+                    raise RuntimeError(
+                        f"{supplier_spec.SKU} {orientation}: unexpected dimension {name!r}"
+                    )
+                owner = _DIMENSION_OWNER[name]
+                if str(native.FullName).split("@")[:2] != [name, owner]:
+                    raise RuntimeError(
+                        f"{supplier_spec.SKU} {name}: wrong owner {native.FullName!r}"
+                    )
+                source_feature = final_part.FeatureByName(owner)
+                if source_feature is None:
+                    raise RuntimeError(
+                        f"{supplier_spec.SKU} {name}: source feature {owner!r} missing"
+                    )
+                owned_full_names = {
+                    str(
+                        _early_bound(
+                            _bind(raw_disp, "IDisplayDimension").GetDimension2(0),
+                            "IDimension",
+                        ).FullName
+                    )
+                    for raw_disp in _feature_display_dimensions(source_feature)
+                }
+                if str(native.FullName) not in owned_full_names:
+                    raise RuntimeError(
+                        f"{supplier_spec.SKU} {name}: {native.FullName!r} not in "
+                        f"{owner} ({sorted(owned_full_names)!r})"
+                    )
+                values = tuple(
+                    native.GetSystemValue3(_SW_SPECIFY_CONFIG, CONFIGURATION) or ()
+                )
+                expected_mm = float(_DIMENSION_SPECS[name]["expected_mm"])
+                if len(values) != 1 or not math.isclose(
+                    float(values[0]) * 1000.0, expected_mm, rel_tol=0.0, abs_tol=1e-5
+                ):
+                    raise RuntimeError(
+                        f"{supplier_spec.SKU} {name}: source value {values!r} != {expected_mm}"
+                    )
+                if int(_early_bound(native.Tolerance, "IDimensionTolerance").Type) != _SW_TOL_NONE:
+                    raise RuntimeError(
+                        f"{supplier_spec.SKU} {name}: supplier REF gained a tolerance"
+                    )
+                if (
+                    orientation == "*Front"
+                    and int(final_display.LeaderVisibility) != _LEADER_LINE_NONE
+                ):
+                    raise RuntimeError(
+                        f"{supplier_spec.SKU} {name}: diametral leader line is showing"
+                    )
+                assert_supplier_reference_dimension(
+                    adapter, final_display, **_presentation(name)
+                )
+                present.add(name)
+                found.add(name)
+            if present != expected_names:
+                raise RuntimeError(
+                    f"{supplier_spec.SKU} {orientation}: missing dimensions "
+                    f"{sorted(expected_names - present)}"
+                )
+        if found != set(_DIMENSION_SPECS):
+            raise RuntimeError(
+                f"{supplier_spec.SKU}: settled inventory mismatch {sorted(found)}"
+            )
+
+    return settled
 
 
 def build(adapter: Any) -> dict[str, str]:
+    settled_checks: list[Callable[[], None]] = []
+
+    def add_dimensions(target: Any, views: dict[str, Any]) -> None:
+        settled_checks.append(annotate_pivot_spring(target, views))
+
     return build_purchased_fastener_drawing(
-        adapter, SPEC, item=ITEM, supplier_data=SUPPLIER_DATA,
+        adapter,
+        SPEC,
+        item=ITEM,
+        configuration=CONFIGURATION,
+        supplier_dimensions=add_dimensions,
+        supplier_margins=SUPPLIER_MARGINS,
+        settled_checks=settled_checks,
         unit=part_drawing_unit(SPEC.artifact_stem),
     )
 

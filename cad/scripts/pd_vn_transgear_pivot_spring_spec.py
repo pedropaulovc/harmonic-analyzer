@@ -12,16 +12,15 @@ height 0.047 in (free); compressed height 0.027 in and deflection 0.020 in at
 the 9 lb working load; high-carbon steel; disc spring type "Curved"; pack of
 10, $10.11.  The page states no flat load and no rate, says the spring has
 "only two contact points" and that these springs cannot be stacked to raise
-the working load. Read-only source inspection recorded 2026-10-19 establishes
-nominal dimension datums, not a physical free-stock recipe.
+the working load.
 
-Part frame: spring axis local +Z.  The model shows the spring as installed
-at the nominal room under the screw head: the OD rim's bearing face (on the
-arm's spot-face floor) is at z = 0 and the ID rim's top (under the screw
-head) at z = MODEL_HEIGHT, between the catalogue working height and the free
-height.  [INFERENCE: the page's two contact points describe a bowed washer;
-the model is the axisymmetric cone spanning the same ID, OD and thickness at
-that height (``diag_build_9715K43``).]
+Part frame: spring axis local +Z, single-axis cylindrical bow along local Y.
+``Default`` models the spring as installed at the nominal room under the screw
+head: its two outer-rim contact points sit on z = 0 (the arm's spot-face floor)
+at y = +/-OD/2 and its crest sits at z = MODEL_HEIGHT along y = 0 (under the
+screw head), between the catalogue working height and the free height.
+``SUPPLIER_STOCK_CONFIGURATION`` models the same curved disc spring in its
+as-supplied free state at z = FREE_HEIGHT for the purchased-part sheet.
 """
 
 from __future__ import annotations
@@ -48,8 +47,28 @@ RATE_N_PER_MM = WORKING_LOAD_N / WORKING_DEFLECTION  # 78.81
 # transgear_hanger_joints.SPRING_ROOM_NOMINAL asserts it.  Load there 31.0 N,
 # (FREE_HEIGHT - INSTALLED_HEIGHT) x RATE [INFERENCE: linear].
 INSTALLED_HEIGHT = 0.80
-# The model shows the installed state.
+# The Default configuration shows the installed state.
 MODEL_HEIGHT = INSTALLED_HEIGHT
+
+# As-supplied free-state configuration used by the purchased-part drawing.
+SUPPLIER_STOCK_CONFIGURATION = "AS SUPPLIED STOCK"
+# Blank overshoot past OD/2 so the outer cylindrical trim never runs tangent to
+# the arch blank's end faces.
+ARCH_BLANK_MARGIN = 1.0
+OUTER_TRIM_MARGIN = 2.0
+
+# Transformed-frame hidden reference sketches whose native dimensions sit on
+# the as-supplied solid's real edges (imported by draw_pd_vn_transgear_pivot_spring).
+SUPPLIER_REFERENCE_DIMENSIONS = {
+    "SupplierPlanRef": ("SupplierID", "SupplierOD"),
+    "SupplierHeightRef": ("SupplierFreeHeight", "SupplierThickness"),
+}
+SUPPLIER_REFERENCE_PRECISION = {
+    "SupplierID": 3,
+    "SupplierOD": 3,
+    "SupplierFreeHeight": 3,
+    "SupplierThickness": 3,
+}
 
 # The inspected drawing prints .011, but native strip thickness remains .0113 in.
 SHAFT_DIA = 0.190 * MM_PER_IN
@@ -76,8 +95,49 @@ if not THICKNESS < WORKING_HEIGHT <= MODEL_HEIGHT < FREE_HEIGHT:
     raise AssertionError("9715K43 modelled height is outside the working range")
 
 
-def spring_volume() -> float:
-    """The modelled solid, mm^3.  Pappus: the cone section's parallelogram,
-    area THICKNESS x (OD - ID) / 2, swept round its centroid radius
-    (ID + OD) / 4 -- the same as a flat washer of the spring's thickness."""
-    return math.pi / 4.0 * (OD**2 - ID**2) * THICKNESS
+def arch_geometry(height_mm: float = MODEL_HEIGHT) -> tuple[float, float, float]:
+    """Concentric cylindrical arch parameters (R_inner, R_outer, center_y), mm.
+
+    The inner (concave) arc passes through (+/-OD/2, 0) -- the two outer-rim
+    contact points -- and the outer (convex) arc crests at (0, height_mm) with
+    uniform radial wall thickness THICKNESS = R_outer - R_inner.
+    """
+    if not height_mm > THICKNESS:
+        raise ValueError(f"curved disc spring height {height_mm} must exceed {THICKNESS}")
+    r_outer = OD / 2.0
+    sagitta = height_mm - THICKNESS
+    inner_radius = (r_outer**2 + sagitta**2) / (2.0 * sagitta)
+    outer_radius = inner_radius + THICKNESS
+    center_y = sagitta - inner_radius
+    return inner_radius, outer_radius, center_y
+
+
+def spring_volume(height_mm: float = MODEL_HEIGHT) -> float:
+    """Exact volume (mm^3) of the cylindrically curved disc spring at ``height_mm``.
+
+    Integrates the local axial thickness sqrt(R_o^2 - u^2) - sqrt(R_i^2 - u^2)
+    times the annular chord length along the bow coordinate u in [0, OD/2].
+    """
+    inner_radius, outer_radius, _center_y = arch_geometry(height_mm)
+    r_i, r_o = ID / 2.0, OD / 2.0
+
+    def _simpson(a: float, b: float, steps: int, fn) -> float:
+        h = (b - a) / steps
+        total = fn(a) + fn(b)
+        for index in range(1, steps):
+            weight = 4.0 if index % 2 else 2.0
+            total += weight * fn(a + index * h)
+        return total * h / 3.0
+
+    def _integrand(u: float) -> float:
+        dz = math.sqrt(outer_radius**2 - u**2) - math.sqrt(inner_radius**2 - u**2)
+        chord = 2.0 * math.sqrt(max(0.0, r_o**2 - u**2))
+        if u < r_i:
+            chord -= 2.0 * math.sqrt(max(0.0, r_i**2 - u**2))
+        return dz * chord
+
+    # Split at r_i where the inner-bore chord derivative is singular so both
+    # sub-integrals remain smooth.
+    part_inner = _simpson(0.0, r_i, 800, _integrand)
+    part_outer = _simpson(r_i, r_o, 800, _integrand)
+    return 2.0 * (part_inner + part_outer)
