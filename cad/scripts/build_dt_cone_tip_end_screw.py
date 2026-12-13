@@ -6,12 +6,14 @@ adds the one shop operation, the 1/16 pivot hole drilled concentric in
 the threaded end (``dt_cone_tip_end_screw_spec``; the MHA-DT-VN-61 post
 mount screw's pattern of a part-owned modification after the stock recipe).
 
-The hole is a plain cut-extrude from the threaded end face (``TipFace``): an
+The hole is a plain cut-extrude from the threaded end face (``TipFace``)
+followed by a revolved 118° conical drill point (``_drill_point_cut``): an
 on-axis circle carries its diameter (the drill's nominal, no band: a drilled
-hole prints its drill) and the cut's blind depth its full-diameter depth
-(.XX), so the drawing's native hole callout prints size and depth from the
-model.
-An analytic volume check proves the cut.
+hole prints its drill), the cut's blind depth carries its full-diameter depth
+(.XX), and the cone extends past that floor as a standard twist drill cuts, so
+the drawing's native hole callout and longitudinal section A-A agree.
+Analytic volume checks prove both the full-diameter cylinder and the drill
+point.
 
 Frame: the stock frame, untransformed.  Axis local Y (``ScrewAxis``), head
 up, under-head face at y = 0, threaded end face at y = -SHANK_LEN
@@ -38,8 +40,10 @@ from _drawing_marks import (
     mark_dimensions_for_drawing,
 )
 from _drawing_precision import apply_drawing_precision
+from _drill_point_cut import cut_drill_point, drill_point_volume
 from _fastener_catalog import fastener
 from _feature_tree import name_last_feature
+from _hole_spec import DRILL_POINT_H
 from _rebuild import force_rebuild
 from _session import run_build
 from _simplified_part import save_simplified_part
@@ -69,10 +73,16 @@ MATERIAL = SPEC.material
 if SPEC.skus != (SKU,):
     raise AssertionError(f"{PART_NAME} catalogues {SPEC.skus}, not {SKU}")
 
+HOLE_POINT_PROFILE = "EndHolePointProfile"
+HOLE_POINT_CUT = "EndHolePoint"
 HOLE_R = END_HOLE_DIA / 2.0
-V_HOLE = math.pi * HOLE_R**2 * END_HOLE_DEPTH
-# The cut is exact; SolidWorks' mass properties read to its tessellation.
-HOLE_VOLUME_TOL_MM3 = 0.005 * V_HOLE
+HOLE_POINT_H = HOLE_R * DRILL_POINT_H
+V_HOLE_CYL = math.pi * HOLE_R**2 * END_HOLE_DEPTH
+V_HOLE_POINT = drill_point_volume(HOLE_R)
+V_HOLE = V_HOLE_CYL + V_HOLE_POINT
+# The cuts are exact; SolidWorks' mass properties read to its tessellation.
+HOLE_VOLUME_TOL_MM3 = 0.005 * V_HOLE_CYL
+HOLE_POINT_VOLUME_TOL_MM3 = 0.02 * V_HOLE_POINT
 
 
 def _volume_mm3(adapter) -> float:
@@ -143,6 +153,26 @@ def _cut_end_hole(adapter) -> None:
         drive_dimension(adapter, dimension, expression)
 
 
+def _cut_end_hole_point(adapter) -> None:
+    """Cut the 118° conical drill point past the hole's full-diameter floor.
+
+    Half-section sketched on the Front plane (z = 0, sketch u/v = model X/Y)
+    and revolved 360 deg about the screw axis (u = 0).
+    """
+    label = "pivot hole drill point"
+    check(f"create_sketch {label}", adapter.create_sketch("Front"))
+    cut_drill_point(
+        adapter,
+        label=label,
+        floor_centre=(0.0, -SHANK_LEN + END_HOLE_DEPTH),
+        radius=HOLE_R,
+        wall_sign=1,
+        tip_sign=1,
+        profile_name=HOLE_POINT_PROFILE,
+        feature_name=HOLE_POINT_CUT,
+    )
+
+
 def _tip_face(adapter) -> None:
     """The threaded end face as a named mate datum."""
     from solidworks_mcp.adapters.base import CreatePlaneParameters
@@ -182,14 +212,27 @@ def _drill_pivot_hole(adapter, truth=None, **parameters):
     stock = _volume_mm3(adapter)
     _cut_end_hole(adapter)
     force_rebuild(adapter)
-    removed = stock - _volume_mm3(adapter)
-    if abs(removed - V_HOLE) > HOLE_VOLUME_TOL_MM3:
+    after_cyl = _volume_mm3(adapter)
+    removed_cyl = stock - after_cyl
+    if abs(removed_cyl - V_HOLE_CYL) > HOLE_VOLUME_TOL_MM3:
         raise RuntimeError(
-            f"pivot hole removed {removed:.4f} mm^3, analytic {V_HOLE:.4f} "
-            f"(+/- {HOLE_VOLUME_TOL_MM3:.4f})"
+            f"pivot hole cylinder removed {removed_cyl:.4f} mm^3, analytic "
+            f"{V_HOLE_CYL:.4f} (+/- {HOLE_VOLUME_TOL_MM3:.4f})"
         )
+    _cut_end_hole_point(adapter)
+    force_rebuild(adapter)
+    after_point = _volume_mm3(adapter)
+    removed_point = after_cyl - after_point
+    if abs(removed_point - V_HOLE_POINT) > HOLE_POINT_VOLUME_TOL_MM3:
+        raise RuntimeError(
+            f"pivot hole drill point removed {removed_point:.4f} mm^3, analytic "
+            f"{V_HOLE_POINT:.4f} (+/- {HOLE_POINT_VOLUME_TOL_MM3:.4f})"
+        )
+    removed = stock - after_point
     _telemetry.success(
-        f"pivot hole: removed {removed:.4f} mm^3 (analytic {V_HOLE:.4f})"
+        f"pivot hole: removed {removed:.4f} mm^3 "
+        f"(cyl {removed_cyl:.4f}/{V_HOLE_CYL:.4f}, "
+        f"point {removed_point:.4f}/{V_HOLE_POINT:.4f})"
     )
     _manufacturing_controls(adapter)
     return receipt

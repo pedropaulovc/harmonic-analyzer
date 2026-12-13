@@ -29,6 +29,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 )
 
 from _check import check
+from _com import _early_bound
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -196,6 +197,20 @@ requirement(
 )
 
 
+def _set_connected_section_lines(drawing_model: Any) -> None:
+    """One whole cutting-plane line joins each pair of section arrows.
+
+    swDetailingSectionViewLineStyleDisplay (542) = StandardWithConnector (0),
+    as in draw_fr_rocker_arm_support and draw_dt_cone_swing_platform
+    (rule 9: arrows standing alone are not a cutting plane).
+    """
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    if not extension.SetUserPreferenceInteger(542, 0, 0):
+        raise RuntimeError("failed to set connected section cutting line")
+    if extension.GetUserPreferenceInteger(542, 0) != 0:
+        raise RuntimeError("section cutting-line style did not persist")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -238,6 +253,7 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
+    _set_connected_section_lines(drawing_model)
     end = place_view(adapter, str(SOURCE), "*Bottom", *END_CENTER, scale=VIEW_SCALE)
     section = create_section_view(
         adapter,
