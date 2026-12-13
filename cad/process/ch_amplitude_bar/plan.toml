@@ -990,7 +990,7 @@ inspection = "Depth {{cad.top_notch_depth_min_in:.2f}}–{{cad.top_notch_depth_m
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_notch_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Jog Z up clear (X and Y untouched), remove saw arbor (saw left clamped), `M6 T99` for 3D probe and set `G54` Z0 on P1 top inside jaws (Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + P1 top L-to-R reading>`, then Setter reference with current tool). Set drill-chuck stick-outs ≥: #1 centre {{process.spot_projection_mm:in.2dot}}, #49 {{process.drill_projection_mm:in.2f}}, reamer {{process.ream_projection_mm:in.2f}}."
+instruction = "Jog Z up clear (X and Y untouched), remove saw arbor (saw left clamped), fit 3D probe (no Measure tool) and set `G54` Z0 on P1 top inside jaws (Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + P1 top L-to-R reading>`, then Setter reference with current tool). Set drill-chuck stick-outs ≥: #1 centre {{process.spot_projection_mm:in.2dot}}, #49 {{process.drill_projection_mm:in.2f}}, reamer {{process.ream_projection_mm:in.2f}}."
 
 [[setups.operations]]
 fluid = "drill"

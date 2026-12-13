@@ -425,7 +425,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ch-pivot-bracket-01-west (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): skim top {{process.west_skim_mm:in.3dot}}, passes ≤ {{process.lying_stepover_mm:in.3dot}}. Once clean, unclamp and scribe W on this face."
-inspection = "Still clamped: whole top face cut, no cold-finished patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun ch-pivot-bracket-01-west and recheck, then `G10 L20 P1 Z<the DRO Z − .0100>`, then Setter reference with current tool: Z0 goes back for the next blank."
+inspection = "Still clamped: whole top face cut. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun, recheck, then `G10 L20 P1 Z<the DRO Z − .0100>`, Setter reference with current tool."
 gauge_checks = "other"
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
@@ -457,7 +457,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ch-pivot-bracket-02-inboard (`M6 T1`; set 2800): skim inboard face I {{process.inboard_skim_mm:in.3dot}}, passes ≤ {{process.inboard_stepover_mm:in.3dot}} (keep free of dings). Once clean, unclamp and mark I and the blank's number lightly with marker (do not scribe)."
-inspection = "Still clamped: whole top face cut, no cold-finished patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun ch-pivot-bracket-02-inboard and recheck, then `G10 L20 P1 Z<the DRO Z − .0100>`, then Setter reference with current tool: Z0 goes back for the next blank."
+inspection = "Still clamped: whole top face cut. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun, recheck, then `G10 L20 P1 Z<the DRO Z − .0100>`, Setter reference with current tool."
 gauge_checks = "other"
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
@@ -490,7 +490,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run ch-pivot-bracket-03-width (`M6 T1`; set 2800): face the top down to Z {{cad.east_side_width_mm:in.4dot}} in equal levels of {{process.width_level_mm:in.3dot}}, in passes no wider than {{process.width_stepover_mm:in.3dot}}. Unclamp; calipers across the width. Mark this face E."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "Width {{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} (W to E, calipers at both ends). Over: reclamp, write the excess, the reading − {{cad.east_side_width_mm:in.3dot}}; `G10 L20 P1 Z<the DRO Z + the written excess>`, then Setter reference with current tool; rerun ch-pivot-bracket-03-width and recheck, then `G10 L20 P1 Z<the DRO Z − the written excess>`, then Setter reference with current tool: Z0 goes back for the next blank. Under: scrap."
+inspection = "Width {{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} (W to E, ends). Over (d = reading − {{cad.east_side_width_mm:in.3dot}}): T1 in, `G10 L20 P1 Z<the DRO Z + d>`, Setter reference with current tool; reclamp, X0, rerun, then `G10 L20 P1 Z<the DRO Z − d>`, Setter reference with current tool. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.east_side_width_band_mm}}" }]
 milling_cuts = [
   { name = "width", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.width_level_mm}}", radial_woc_mm = "{{process.width_stepover_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },

@@ -568,7 +568,7 @@ milling_cuts = [
 # band and leaves the gap under the strap (F to N less F to the floor less
 # J, Setup 7) unchanged. The far face then takes s less; at
 # near_end_depth_max F to N, Setup 8 still faces .010 off F.
-instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp; `G10 L20 P1 Z<the DRO Z + (reading − {{process.depth_top_mm:in.4dot}})>`, then Setter reference with current tool; rerun dt-arbor-pedestal-01-depth and re-read. Under {{process.depth_top_min_mm:in.4dot}} but ≥ {{cad.near_end_depth_max_in:.3dot}}: write s = {{process.depth_top_mm:in.4dot}} − reading on W (Setup 5 shifts step s nearer F). Under {{cad.near_end_depth_max_in:.3dot}}: scrap. After a shift, reset Z0 on parallels (op 40)."
+instruction = "Over {{process.depth_top_max_mm:in.4dot}}: T1 in, `G10 L20 P1 Z<the DRO Z + (reading − {{process.depth_top_mm:in.4dot}})>`, then Setter reference with current tool; reclamp, re-probe X0 (op 50), rerun dt-arbor-pedestal-01-depth and re-read. Under {{process.depth_top_min_mm:in.4dot}} but ≥ {{cad.near_end_depth_max_in:.3dot}}: write s = {{process.depth_top_mm:in.4dot}} − reading on W (Setup 5 shifts step s nearer F). Under {{cad.near_end_depth_max_in:.3dot}}: scrap. After a shift, reset Z0 on parallels (op 40)."
 
 [[setups]]
 machine_kind = "other"
@@ -603,7 +603,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}})>`, then Setter reference with current tool; run dt-arbor-pedestal-02-width again and measure again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap. After a shift, before the next blank goes in: `G54` Z0 on the parallels' top again, as op 40."
+instruction = "Over {{cad.east_side_width_max_in:.3dot}}: T1 in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}})>`, then Setter reference with current tool; reclamp, re-probe X0 (op 80), run dt-arbor-pedestal-02-width again and measure again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap. After a shift, before the next blank goes in: `G54` Z0 on the parallels' top again, as op 40."
 
 [[setups]]
 machine_kind = "other"

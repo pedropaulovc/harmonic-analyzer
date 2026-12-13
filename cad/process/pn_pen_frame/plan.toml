@@ -479,7 +479,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-04-left-face (`M6 T1`; set 2800): skim the edge up down to Z {{process.edge_level_mm:in.4dot}} above the parallels, two passes along the jaws: {{process.edge_skim_mm:in.3dot}} off a nominal bar, {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}} off a bar inside Op 20's window. An extruded patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; run it again, then `G10 L20 P1 Z<the DRO Z − .0100>` and Setter reference with current tool so Z0 goes back to the parallels' top for Setup 6. Unclamp; mark this face L."
+instruction = "Run pn-pen-frame-04-left-face (`M6 T1`; set 2800): skim edge to Z {{process.edge_level_mm:in.4dot}} ({{process.edge_skim_mm:in.3dot}} nominal; {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}} in Op 20's window). Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun, then `G10 L20 P1 Z<the DRO Z − .0100>`, Setter reference with current tool (Z0 back for Setup 6). Unclamp; mark face L."
 settings = "pn-em-half-c360"
 milling_cuts = [
   { name = "left face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.edge_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.top_face_height_mm}}"] },

@@ -388,7 +388,7 @@ speed_kind = "spindle"
 tool = "drill-41"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.clearance_hole_1_dia_band_mm}}", depth_mm = "{{cad.outer_face_thickness_mm}}" }
-instruction = "The plate was turned over: in the air run the #41 comes down over each pilot's centre; off by a visible amount: Feed Hold and Reset, unclamp, flush the plate against the block again, set X0 again (Y0 stands) and air-run again. Run ms-stop-plate-02-open (`M6 T3`, #41; set 2800): open both holes through the plate, the #41's full diameter {{process.open_past_mm:in.3dot}} past the plate into the block's window."
+instruction = "The plate was turned over: in the air run the #41 comes down over each pilot's centre; off by a visible amount: Feed Hold and Reset, unclamp, flush the plate against the block again, repeat Ops 140–150 (Y0 stands), shift Z0 up 1.0000 and air-run again. Run ms-stop-plate-02-open (`M6 T3`, #41; set 2800): open both holes through the plate, the #41's full diameter {{process.open_past_mm:in.3dot}} past the plate into the block's window."
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.outer_face_thickness_mm}}"
