@@ -1491,6 +1491,7 @@ def test_arm_feature_bands_are_the_printed_ones() -> None:
     assert end["station"] == pytest.approx([_in(5.06), _in(5.08)])
     assert end["width"] == pytest.approx([_in(0.54), _in(0.56)])
     assert end["top_offset"] == pytest.approx([_in(0.27), _in(0.29)])
+    assert "top_offset_from" not in end
     assert features["pivot_end"]["radius"] == pytest.approx([_in(0.48), _in(0.50)])
     assert features["flanks"]["angle_ref_deg"] == pytest.approx(2.4, abs=0.05)
     assert features["rear_face"]["thickness_stock"] == pytest.approx([_in(0.374), _in(0.376)])
@@ -1514,6 +1515,7 @@ def test_arm_feature_bands_are_the_printed_ones() -> None:
     assert latch["depth"][0] == pytest.approx(_in(0.38)) and latch["depth_printed"] == "MIN"
     assert latch["height"] == pytest.approx([_in(0.18), _in(0.20)])
     assert latch["offset_from_top"] == pytest.approx([_in(0.27), _in(0.29)])
+    assert "offset_from_top_from" not in latch
     dowels = features["dowel_holes"]
     assert dowels["dia"] == pytest.approx([_in(0.1240), _in(0.1245)])
     assert dowels["made_at"] == "assembly" and dowels["count"] == 2

@@ -619,7 +619,6 @@ requirement(
             ((_GEOM, "END_HALF_WIDTH"), (_GEOM, "UNIT"), (_SELF, "END_HALF_WIDTH_TEXT_XY")),
         ),
         "top_offset_nominal": (END_HALF_WIDTH, ((_GEOM, "END_HALF_WIDTH"),)),
-        "top_offset_from": ("pivot_bore", ((_SELF, "END_HALF_WIDTH_TEXT_XY"),)),
     },
     precision={
         "station": _P["TipStation"],
@@ -863,7 +862,6 @@ requirement(
             ((_GEOM, "END_HALF_WIDTH"), (_GEOM, "UNIT"), (_SELF, "PIN_HOLE_Y_TEXT_XY")),
         ),
         "offset_from_top_nominal": (END_HALF_WIDTH, ((_GEOM, "END_HALF_WIDTH"),)),
-        "offset_from_top_from": ("end_face", ((_SELF, "PIN_HOLE_Y_TEXT_XY"),)),
         "diametral_interference": (
             list(LATCH_PIN_PRESS_INTERFERENCE), ("LATCH_PIN_PRESS_INTERFERENCE",)
         ),
