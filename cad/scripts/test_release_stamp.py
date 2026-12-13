@@ -26,6 +26,7 @@ import ctypes
 import json
 import sys
 import zipfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -47,12 +48,115 @@ class _PropertyManager:
         return 0
 
 
+class _Dimension:
+    def __init__(self, full_name: str) -> None:
+        self.FullName = full_name
+
+
+class _DisplayDimension:
+    def __init__(
+        self,
+        full_name: str,
+        *,
+        text: dict[int, str] | None = None,
+        show_parenthesis: bool = False,
+    ) -> None:
+        self._dim = _Dimension(full_name)
+        self.text = dict(text or {})
+        self.ShowParenthesis = show_parenthesis
+        self._next: "_DisplayDimension | None" = None
+
+    def GetDimension2(self, _index: int) -> _Dimension:
+        return self._dim
+
+    def GetText(self, which: int) -> str:
+        return self.text.get(which, "")
+
+    def GetNext5(self) -> "_DisplayDimension | None":
+        return self._next
+
+
+class _View:
+    def __init__(
+        self,
+        name: str,
+        *,
+        orientation: str = "*Front",
+        display_mode: int = 1,
+        shaded_edges: bool = False,
+        dimensions: Sequence[_DisplayDimension] = (),
+        on_update: Any = None,
+    ) -> None:
+        self._name = name
+        self._orientation = orientation
+        self.display_mode = display_mode
+        self.shaded_edges = shaded_edges
+        self._dims = list(dimensions)
+        for first, second in zip(self._dims, self._dims[1:]):
+            first._next = second
+        if self._dims:
+            self._dims[-1]._next = None
+        self._next: "_View | None" = None
+        self._on_update = on_update
+
+    def GetName2(self) -> str:
+        return self._name
+
+    def GetOrientationName(self) -> str:
+        return self._orientation
+
+    def GetDisplayMode2(self) -> int:
+        return self.display_mode
+
+    def GetDisplayEdgesInShadedMode(self) -> bool:
+        return self.shaded_edges
+
+    def UpdateViewDisplayGeometry(self) -> None:
+        if self._on_update is not None:
+            self._on_update(self._name)
+
+    def GetFirstDisplayDimension5(self) -> _DisplayDimension | None:
+        return self._dims[0] if self._dims else None
+
+    def IGetNextView(self) -> "_View | None":
+        return self._next
+
+
 class _Extension:
     def __init__(self, document: "_Document") -> None:
         self._document = document
 
     def CustomPropertyManager(self, _configuration: str) -> _PropertyManager:
         return _PropertyManager(self._document)
+
+    def SaveAs3(
+        self,
+        name: str,
+        _version: int,
+        options: int,
+        _export_data: Any,
+        _adv_options: Any,
+        _errors: int = 0,
+        _warnings: int = 0,
+    ) -> Any:
+        doc = self._document
+        assert doc.rebuilt, "a print must be exported after the REV cell refresh"
+        assert doc.selection_cleared, "export_pdf must clear selection before SaveAs3"
+        assert options == package_native.SW_SAVE_SILENT, (
+            f"export_pdf must pass SW_SAVE_SILENT (1), got {options!r}"
+        )
+        doc.session.export_dpi_seen.append(
+            doc.session.prefs[package_native._PREF_PDF_SHADED_DRAFT_DPI]
+        )
+        doc.session.export_options_seen.append(options)
+        if doc.session.fail_export:
+            raise RuntimeError("simulated SaveAs3 failure")
+        if doc.session.pdf_writer is not None:
+            doc.session.pdf_writer(doc.path, Path(name))
+        else:
+            Path(name).write_bytes(b"%PDF fake print")
+        doc.session.exports.append((doc.path, Path(name)))
+        return doc.session.export_result
 
 
 class _Document:
@@ -62,6 +166,20 @@ class _Document:
         self.props = dict(session.disk.get(path, {}))
         self.Extension = _Extension(self)
         self.rebuilt = False
+        self.selection_cleared = False
+        self._sheets: dict[str, list[_View]] = session.drawing_sheets.get(
+            path,
+            {
+                "Sheet1": [
+                    _View(
+                        "Drawing View1",
+                        orientation="*Front",
+                        on_update=lambda v: session.flushed_views.append((path, "Sheet1", v)),
+                    )
+                ]
+            },
+        )
+        self._active_sheet = next(iter(self._sheets))
 
     def GetPathName(self) -> str:
         return str(self.path)
@@ -76,6 +194,28 @@ class _Document:
         resident = self.session.resident
         at = next(i for i, doc in enumerate(resident) if doc is self)
         return resident[at + 1] if at + 1 < len(resident) else None
+
+    def GetSheetNames(self) -> tuple[str, ...]:
+        return tuple(self._sheets)
+
+    def ActivateSheet(self, name: str) -> bool:
+        if name not in self._sheets:
+            return False
+        self._active_sheet = name
+        self.session.activated_sheets.append((self.path, name))
+        return True
+
+    def IGetFirstView(self) -> _View:
+        views = self._sheets[self._active_sheet]
+        sheet_view = _View(self._active_sheet)
+        chain = [sheet_view, *views]
+        for first, second in zip(chain, chain[1:]):
+            first._next = second
+        chain[-1]._next = None
+        return sheet_view
+
+    def ClearSelection2(self, _all: bool) -> None:
+        self.selection_cleared = True
 
     def Save3(self, _options: int) -> list:
         """comtypes' shape: the [in, out] Errors and Warnings, then the result."""
@@ -92,27 +232,12 @@ class _Document:
         self.session.saves.append(self.path)
         return [0, 0, True]
 
-    def ForceRebuild3(self, _top_only: bool) -> bool:
+    def EditRebuild3(self) -> bool:
         self.rebuilt = self.path not in self.session.refuse_rebuild
+        hook = self.session.on_rebuild.get(self.path)
+        if self.rebuilt and hook is not None:
+            hook(self)
         return self.rebuilt
-
-    def SaveAs3(self, name: str, _version: int, options: int) -> int:
-        assert self.rebuilt, "a print must be exported after the REV cell refresh"
-        assert options == package_native.SW_SAVE_SILENT, (
-            f"export_pdf must pass SW_SAVE_SILENT (1), got {options!r}"
-        )
-        self.session.export_dpi_seen.append(
-            self.session.prefs[package_native._PREF_PDF_SHADED_DRAFT_DPI]
-        )
-        self.session.export_options_seen.append(options)
-        if self.session.fail_export:
-            raise RuntimeError("simulated SaveAs3 failure")
-        if self.session.pdf_writer is not None:
-            self.session.pdf_writer(self.path, Path(name))
-        else:
-            Path(name).write_bytes(b"%PDF fake print")
-        self.session.exports.append((self.path, Path(name)))
-        return self.session.export_return_code
 
 
 class _Session:
@@ -130,8 +255,12 @@ class _Session:
         self.refuse_rebuild: set[Path] = set()
         self.rewrite_children_on_save: dict[Path, list[Path]] = {}
         self.fail_export = False
-        self.export_return_code: Any = 0
+        self.export_result: Any = [0, 0, True]
         self.pdf_writer = None
+        self.drawing_sheets: dict[Path, dict[str, list[_View]]] = {}
+        self.flushed_views: list[tuple[Path, str, str]] = []
+        self.activated_sheets: list[tuple[Path, str]] = []
+        self.on_rebuild: dict[Path, Any] = {}
         # (swFileLoadError_e, swFileLoadWarning_e) an open reports, by path.
         self.load_codes: dict[Path, tuple[int, int]] = {}
         self.prefs: dict[int, int] = {
@@ -282,6 +411,41 @@ def test_comtypes_returns_save3_errors_and_warnings_before_the_result():
     model = _Model().QueryInterface(typelib.IModelDoc2)
 
     assert model.Save3(package_native.SW_SAVE_SILENT) == [0x4, 0x1, False]
+
+
+def test_comtypes_returns_extension_saveas3_errors_and_warnings_before_the_result():
+    from comtypes import COMObject
+
+    typelib = _solidworks_typelib()
+
+    class _Ext(COMObject):
+        _com_interfaces_ = [typelib.IModelDocExtension]
+
+        def SaveAs3(
+            self,
+            this,
+            _name,
+            _version,
+            _options,
+            _export_data,
+            _adv_options,
+            errors,
+            warnings,
+            result,
+        ):
+            del this
+            errors[0] = 0x2
+            warnings[0] = 0x8
+            result[0] = True
+            return 0
+
+    ext = _Ext().QueryInterface(typelib.IModelDocExtension)
+
+    assert ext.SaveAs3("out.pdf", 0, package_native.SW_SAVE_SILENT, None, None, 0, 0) == [
+        0x2,
+        0x8,
+        True,
+    ]
 
 
 def _opened(tmp_path: Path, errors: int, warnings: int) -> tuple[_Session, Path]:
@@ -471,7 +635,7 @@ def test_stamp_release_fails_when_a_drawing_rebuild_fails(packaged):
     out, session, docs = packaged
     session.refuse_rebuild.add(docs["native_drawing"])
 
-    with pytest.raises(RuntimeError, match="ForceRebuild3 failed on solidworks/pd-platen-guide"):
+    with pytest.raises(RuntimeError, match="EditRebuild3 failed on solidworks/pd-platen-guide"):
         package_native.stamp_release(session, out, "v57")
     assert docs["native_drawing"] not in session.saves
 
@@ -1062,13 +1226,75 @@ def test_export_pdf_passes_silent_option_and_rejects_nonzero_save_error(tmp_path
     package_native.export_pdf(session, doc, pdf)
     assert session.export_options_seen == [package_native.SW_SAVE_SILENT]
 
-    session.export_return_code = 0x10  # swFileLockError
+    session.export_result = [0x10, 0, True]  # swFileLockError even with ok=True
     with pytest.raises(RuntimeError, match="swFileSaveError_e 0x10"):
         package_native.export_pdf(session, doc, pdf)
 
-    session.export_return_code = True  # non-int bool must also fail closed
-    with pytest.raises(RuntimeError, match="result True"):
+    session.export_result = [0, 0, False]  # ok=False must also fail closed
+    with pytest.raises(RuntimeError, match="success=False"):
         package_native.export_pdf(session, doc, pdf)
+
+    session.export_result = 0  # non-sequence status must fail closed
+    with pytest.raises(RuntimeError, match="invalid status"):
+        package_native.export_pdf(session, doc, pdf)
+
+
+def test_stamp_drawings_flushes_all_sheets_and_probes_dims_and_shaded_views(
+    tmp_path: Path, monkeypatch, capsys
+):
+    tree = tmp_path / "slddrw"
+    part, drw = _tree(tree, ["ch-amplitude-bar.SLDPRT", "ch-amplitude-bar.SLDDRW"])
+    monkeypatch.setattr(package_native, "DRAWING_OUTPUTS", {})
+    monkeypatch.setattr(package_native, "DRAWING_SOURCES", {})
+
+    dim = _DisplayDimension("BarSection@Sketch1", text={1: "(", 2: ")", 3: "1/4 SQ STOCK"})
+    iso = _View(
+        "Drawing View5",
+        orientation="*Isometric",
+        display_mode=3,
+        shaded_edges=True,
+        on_update=lambda v: session.flushed_views.append((drw, "Sheet1", v)),
+    )
+    front = _View(
+        "Drawing View1",
+        orientation="*Front",
+        display_mode=1,
+        shaded_edges=False,
+        dimensions=[dim],
+        on_update=lambda v: session.flushed_views.append((drw, "Sheet1", v)),
+    )
+    sheet2_view = _View(
+        "Drawing View6",
+        orientation="*Top",
+        display_mode=1,
+        shaded_edges=False,
+        on_update=lambda v: session.flushed_views.append((drw, "Sheet2", v)),
+    )
+    session = _Session({drw: [part]})
+    session.disk[part] = {"Revision": "v57"}
+    session.drawing_sheets[drw] = {"Sheet1": [front, iso], "Sheet2": [sheet2_view]}
+
+    def _mutate_on_rebuild(_doc: _Document) -> None:
+        dim.text.clear()
+        iso.shaded_edges = False
+
+    session.on_rebuild[drw] = _mutate_on_rebuild
+
+    package_native.stamp_drawings(session, tree, "v57", pdf_dir=None)
+
+    assert session.flushed_views == [
+        (drw, "Sheet1", "Drawing View1"),
+        (drw, "Sheet1", "Drawing View5"),
+        (drw, "Sheet2", "Drawing View6"),
+    ]
+    # Multi-sheet walk always restores Sheet1 after flushing / probing.
+    assert session.activated_sheets[-1] == (drw, "Sheet1")
+    stderr = capsys.readouterr().err
+    assert "drawing state changed across EditRebuild3" in stderr
+    assert "decorated=1" in stderr
+    assert "decorated=0" in stderr
+    assert "edges=True" in stderr
+    assert "edges=False" in stderr
 
 
 def test_cli_validates_stamp_out_overlap_and_pack_dir_flag_name(
