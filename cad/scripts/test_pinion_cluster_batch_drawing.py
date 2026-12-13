@@ -24,6 +24,8 @@ import dt_pinion_pivot_block_geometry
 import dt_pinion_spring_spec
 import dt_vn_post_mount_screw_spec
 import dt_vn_slotted_screw_spec
+import pd_transgear_knob_cup_spec
+import pd_vn_transgear_knob_cup_screw_spec
 import _ch_channel_interference
 from _buildgraph import ASSEMBLY_ORDER, interference_module, module_deps_of
 from test_assembly_chain_mesh import (
@@ -698,12 +700,21 @@ def test_drive_train_interference_contracts_use_fixed_runtime_oracles() -> None:
             frozenset(("pd-vn-transgear-pivot-screw-1", "pd-support-bar-1")): _annulus_limit(
                 4.1656, 3.454, 7.9502
             ),
-            # #2425: MHA-PD-VN-71 #2-56 x 3/8 from the supplied MHA-PD-16
-            # web's rear face (.120 behind the journal's end as modelled) into
-            # the MHA-PD-08 journal's rear tap.
+            # #2425 / owner ruling 2026-12-13 (Option C): MHA-PD-VN-71 #2-56 x 3/8
+            # from the supplied MHA-PD-16 web's rear face (.130 behind the
+            # journal's end as modelled) into the MHA-PD-08 journal's rear tap.
             frozenset(
                 ("pd-vn-transgear-knob-cup-screw-1", "pd-transgear-knob-shaft-1")
-            ): _annulus_limit(2.184, 1.778, 9.525 - 3.048),
+            ): _annulus_limit(
+                2.184,
+                1.778,
+                pd_vn_transgear_knob_cup_screw_spec.LENGTH
+                - (
+                    pd_transgear_knob_cup_spec.LENGTH
+                    - pd_transgear_knob_cup_spec.CBORE_DEPTH
+                    - pd_transgear_knob_cup_spec.PILOT_DEPTH_FITTED
+                ),
+            ),
             **_expected_numbered_pairs(
                 "sh-vn-fillister-screw-90280a108",
                 range(1, 3),
