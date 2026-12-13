@@ -36,26 +36,31 @@ def test_matched_set_loads_stretch_a_catalogue_spring_to_the_qc_lengths() -> Non
         assert load_lb * lb < spec.MAXIMUM_LOAD_N
 
 
-def test_sheet_prints_one_requirement_line_and_assembly_md_the_procedure() -> None:
+def test_sheet_prints_requirement_and_names_the_assembly_md_section() -> None:
     """#3709 (owner ruling 2026-11-28): the sheet keeps the matched-set
     requirement in one line; the buy-and-measure procedure prints in the
-    release's ASSEMBLY.md, with the same tolerance and loads, and the tool
+    release's ASSEMBLY.md, with the same tolerance and loads, under a heading
+    the sheet's second line cites by the registered drawing number; the tool
     list names its instruments on MHA-CH-VN-50."""
     import ha_assembly_package
 
     lines = note_lines(notes.DRAWING_NOTES, label="channel spring")
-    assert len(lines) == 1 and len(lines[0]) <= 70, lines
-    assert "(SEE ASSEMBLY INSTRUCTIONS)" in lines[0]
+    assert len(lines) == 2 and all(len(line) <= 70 for line in lines), lines
     assert f"\u00b1{notes.MATCH_TOLERANCE_PERCENT:.2f}%" in lines[0]
+    assert lines[1] == (
+        "SELECT PER ASSEMBLY INSTRUCTIONS, SECTION MHA-CH-VN-50 MATCHED SET."
+    )
     for word in ("HANG", "CALIPER", "ORDER", "LOT"):
         assert word not in notes.DRAWING_NOTES
     module = matched_set.__name__
     assert module in ha_assembly_package.SHEET_SECTIONS
-    section = "\n".join(ha_assembly_package.sheet_section_lines(module))
-    assert notes.DRAWING_NOTES in section
+    section = ha_assembly_package.sheet_section_lines(module)
+    assert section[0].startswith(f"## {notes.SELECTION_SECTION}:")
+    text = "\n".join(section)
+    assert notes.REQUIREMENT in text
     for load in matched_set.QC_LOADS_LB:
-        assert f"{load:.1f} LB WEIGHT" in section
-    assert f"ORDER {matched_set.ORDER_QUANTITY} " in section
+        assert f"{load:.1f} LB WEIGHT" in text
+    assert f"ORDER {matched_set.ORDER_QUANTITY} " in text
     assert matched_set.TITLE in ha_assembly_package.markdown()
     named = {
         use.tool.name
