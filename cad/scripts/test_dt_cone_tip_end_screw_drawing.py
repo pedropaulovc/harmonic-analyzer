@@ -163,8 +163,14 @@ def test_section_cutting_plane_line_is_drawn_whole() -> None:
     tree = ast.parse(inspect.getsource(drawing.build))
     calls = [
         node.func.id
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        for node in sorted(
+            (
+                node
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+            ),
+            key=lambda node: (node.lineno, node.col_offset),
+        )
     ]
     assert "_set_connected_section_lines" in calls
     assert calls.index("_set_connected_section_lines") < calls.index(

@@ -43,7 +43,6 @@ from _drawing_precision import apply_drawing_precision
 from _drill_point_cut import cut_drill_point, drill_point_volume
 from _fastener_catalog import fastener
 from _feature_tree import name_last_feature
-from _hole_spec import DRILL_POINT_H
 from _rebuild import force_rebuild
 from _session import run_build
 from _simplified_part import save_simplified_part
@@ -76,7 +75,6 @@ if SPEC.skus != (SKU,):
 HOLE_POINT_PROFILE = "EndHolePointProfile"
 HOLE_POINT_CUT = "EndHolePoint"
 HOLE_R = END_HOLE_DIA / 2.0
-HOLE_POINT_H = HOLE_R * DRILL_POINT_H
 V_HOLE_CYL = math.pi * HOLE_R**2 * END_HOLE_DEPTH
 V_HOLE_POINT = drill_point_volume(HOLE_R)
 V_HOLE = V_HOLE_CYL + V_HOLE_POINT

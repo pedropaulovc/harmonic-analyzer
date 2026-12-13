@@ -1,0 +1,9 @@
+# MHA-DT-39 cone tip end screw drawing test checks
+# (check_register.py; tolerance-policy.md, "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "stock.SHANK_LEN - worst_total_depth > WALL_TARGET_MM"
+    kind: wall
+    reason: "drill point breaks through shank under screw head"
+    source: "drawing-guidelines.md rule 17 (WALL_TARGET_MM, .080 in target): worst-case full-diameter depth (.12 + .01 in) plus 118-deg drill point at max drilled diameter (.0665 in, DRILLED HOLES +.004/0) leaves .600 in of solid shank below the under-head face"
+    basis: worst_case
