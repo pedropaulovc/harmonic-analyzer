@@ -98,6 +98,20 @@ def test_the_sheet_marks_every_dimension_once() -> None:
     assert len(spec.DRAWING_NOTES.splitlines()) <= 4
 
 
+def test_material_stays_in_title_block_and_note_states_stock_allowance_only() -> None:
+    """Rules 2 and 7: the undersized key-stock description lives in the title
+    block's MATERIAL cell alone; the general note states only the stock
+    allowance without restating the material or using process wording."""
+    row = _config.parts(spec.PART_NAME)
+    material_title = str(row["material_title"])
+    assert "undersized" in material_title.lower()
+    assert "key stock" in material_title.lower()
+    assert spec.DRAWING_NOTES == "WIDTH AND HEIGHT AS SUPPLIED."
+    note_upper = spec.DRAWING_NOTES.upper()
+    for forbidden in ("CUT FROM", "KEY STOCK", "CARBON", "STEEL", "UNDERSIZED", "1/16"):
+        assert forbidden not in note_upper
+
+
 def test_the_isometric_stands_clear_of_the_note_and_the_title_block() -> None:
     """The note's text (about .0026 m a character at the sheet's note
     height) ends short of the isometric's widest reach, and the view
