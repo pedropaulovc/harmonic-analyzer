@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import _config
+import _part_properties
 import build_pd_transgear_thrust_washer as part
 import draw_pd_transgear_thrust_washer as drawing
 import pd_transgear_front_nut_spec as nut
@@ -86,6 +87,12 @@ def test_registry_row_is_the_turned_steel_mha_pd_30() -> None:
     assert int(row["quantity"]) == 1
     assert row["material"] == part.MATERIAL
     assert row["tolerance_class"] == "machined_block"
+    material_title = _part_properties.material_title_for_row(row)
+    assert material_title == "Low-carbon steel (1018 or 12L14)"
+    assert len(material_title) <= _part_properties.TITLE_MATERIAL_MAX_CHARS
+    assert "1018" in material_title and "12L14" in material_title
+    assert "1018" in row["material_specification"]
+    assert "12L14" in row["material_specification"]
 
 
 def test_thickness_prints_xx_and_the_drill_its_exact_decimal() -> None:

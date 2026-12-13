@@ -2,7 +2,10 @@ pd-transgear-thrust-washer:
   title: Transgear Thrust Washer
   number: MHA-PD-30
   material: Plain Carbon Steel
-  material_specification: 1018 cold-finished steel bar, 1/2 in
+  # Rule 2: no hardness, weld, or other property needs one grade on this loose
+  # thrust washer, so list acceptable low-carbon steel alternatives.
+  material_specification: Low-carbon cold-finished steel bar (1018, 12L14 or 1215), 1/2 in
+  material_title: Low-carbon steel (1018 or 12L14)
   finish: oiled
   quantity: 1
   tolerance_class: machined_block
