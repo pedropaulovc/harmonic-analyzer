@@ -642,14 +642,46 @@ def _iter_drawing_views(document: Any) -> Iterator[tuple[str, Any]]:
                 )
 
 
+_SW_DISPLAY_HLR = 2  # swDisplayMode_e.swHIDDEN (Hidden Lines Removed)
+_SW_DISPLAY_SHADED = 3  # swDisplayMode_e.swSHADED
+_SW_DISPLAY_SHADED_EDGES = 7  # swDisplayMode_e.swSHADED_EDGES
+
+
 def _flush_drawing_views(document: Any, label: str) -> int:
-    """Flush every drawing view's display geometry before rebuild and export."""
+    """Refresh shaded-with-edges views and flush every view's display geometry.
+
+    Cropped Shaded-With-Edges views reopened from disk can export to PDF
+    without black edges even when ``GetDisplayMode2()`` reads ``swSHADED`` and
+    ``GetDisplayEdgesInShadedMode()`` reads ``True``.  Cycling those views
+    through HLR -> precision Shaded-With-Edges before
+    ``UpdateViewDisplayGeometry()`` and ``EditRebuild3()`` forces SolidWorks to
+    regenerate the edges.
+    """
     count = 0
+    cycled = 0
     with _telemetry.span(f"package.flush_views {label}", document=label) as sp:
-        for _sheet_name, view in _iter_drawing_views(document):
+        for sheet_name, view in _iter_drawing_views(document):
+            mode = int(view.GetDisplayMode2())
+            edges = bool(view.GetDisplayEdgesInShadedMode())
+            if mode in (_SW_DISPLAY_SHADED, _SW_DISPLAY_SHADED_EDGES) and edges:
+                view.SetDisplayMode4(False, _SW_DISPLAY_HLR, False, False, True)
+                view.SetDisplayMode4(False, _SW_DISPLAY_SHADED, False, True, True)
+                mode_after = int(view.GetDisplayMode2())
+                edges_after = bool(view.GetDisplayEdgesInShadedMode())
+                if (
+                    mode_after not in (_SW_DISPLAY_SHADED, _SW_DISPLAY_SHADED_EDGES)
+                    or not edges_after
+                ):
+                    vname = str(view.GetName2() or "")
+                    raise RuntimeError(
+                        f"{label} {sheet_name} {vname!r}: Shaded-With-Edges refresh "
+                        f"did not persist (mode={mode_after}, edges={edges_after})"
+                    )
+                cycled += 1
             view.UpdateViewDisplayGeometry()
             count += 1
         sp.set_attribute("views", count)
+        sp.set_attribute("cycled_shaded_views", cycled)
     return count
 
 
@@ -678,6 +710,8 @@ def _probe_drawing_state(document: Any) -> dict[str, Any]:
             orientation = str(view.GetOrientationName() or "")
             display_mode = int(view.GetDisplayMode2())
             shaded_edges = bool(view.GetDisplayEdgesInShadedMode())
+            faceted = bool(view.GetFacettedHlrDisplay())
+            cthread_hq = bool(view.GetCThreadQuality())
             views.append(
                 {
                     "sheet": sheet_name,
@@ -685,6 +719,8 @@ def _probe_drawing_state(document: Any) -> dict[str, Any]:
                     "orientation": orientation,
                     "display_mode": display_mode,
                     "shaded_edges": shaded_edges,
+                    "faceted": faceted,
+                    "cthread_hq": cthread_hq,
                 }
             )
             ddim = view.GetFirstDisplayDimension5()

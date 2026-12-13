@@ -207,6 +207,12 @@ def _stamp_text(
                 ignored.add(id(glyph))
                 left, top, right, bottom = glyph.box
                 boxes.append((left - 1, top - 1, right + 1, bottom + 1))
+            if label == "BUILD":
+                # BUILD <id> is center-aligned in the title block: replacing
+                # DEV with vNN shifts the BUILD prefix horizontally by >1px.
+                # Mask only its tight label box for pixels (never in ``ignored``)
+                # so the printed characters "BUILD" remain strictly verified.
+                boxes.append((lx0 - 1, ly0 - 1, lx1 + 1, ly1 + 1))
 
     # A visible-character multiset is invariant to text-object splitting and
     # paint order. Its only purpose is protecting textual edits from the visual

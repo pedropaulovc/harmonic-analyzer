@@ -84,6 +84,8 @@ class _View:
         orientation: str = "*Front",
         display_mode: int = 1,
         shaded_edges: bool = False,
+        faceted: bool = False,
+        cthread_hq: bool = True,
         dimensions: Sequence[_DisplayDimension] = (),
         on_update: Any = None,
     ) -> None:
@@ -91,6 +93,9 @@ class _View:
         self._orientation = orientation
         self.display_mode = display_mode
         self.shaded_edges = shaded_edges
+        self.faceted = faceted
+        self.cthread_hq = cthread_hq
+        self.display_mode_calls: list[tuple[bool, int, bool, bool, bool]] = []
         self._dims = list(dimensions)
         for first, second in zip(self._dims, self._dims[1:]):
             first._next = second
@@ -110,6 +115,27 @@ class _View:
 
     def GetDisplayEdgesInShadedMode(self) -> bool:
         return self.shaded_edges
+
+    def GetFacettedHlrDisplay(self) -> bool:
+        return self.faceted
+
+    def GetCThreadQuality(self) -> bool:
+        return self.cthread_hq
+
+    def SetDisplayMode4(
+        self,
+        use_parent: bool,
+        mode: int,
+        faceted: bool,
+        edges: bool,
+        cthread_hq: bool,
+    ) -> bool:
+        self.display_mode_calls.append((use_parent, mode, faceted, edges, cthread_hq))
+        self.display_mode = mode
+        self.faceted = faceted
+        self.shaded_edges = edges
+        self.cthread_hq = cthread_hq
+        return True
 
     def UpdateViewDisplayGeometry(self) -> None:
         if self._on_update is not None:
@@ -1287,6 +1313,14 @@ def test_stamp_drawings_flushes_all_sheets_and_probes_dims_and_shaded_views(
         (drw, "Sheet1", "Drawing View5"),
         (drw, "Sheet2", "Drawing View6"),
     ]
+    # Shaded-With-Edges views cycle HLR -> precision Shaded-With-Edges before
+    # UpdateViewDisplayGeometry; non-shaded views are left untouched.
+    assert iso.display_mode_calls == [
+        (False, package_native._SW_DISPLAY_HLR, False, False, True),
+        (False, package_native._SW_DISPLAY_SHADED, False, True, True),
+    ]
+    assert front.display_mode_calls == []
+    assert sheet2_view.display_mode_calls == []
     # Multi-sheet walk always restores Sheet1 after flushing / probing.
     assert session.activated_sheets[-1] == (drw, "Sheet1")
     stderr = capsys.readouterr().err
