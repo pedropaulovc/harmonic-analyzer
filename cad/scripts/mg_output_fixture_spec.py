@@ -41,8 +41,6 @@ from mg_output_fixture_geom import (
     SPIGOT_DIA,
     SPIGOT_FACE_X,
     SPIGOT_LENGTH,
-    TAP_DRILL_DEPTH,
-    TAP_DRILL_DIA,
     TAP_LENGTH,
     THREAD_MAJOR,
     VROD_DIA,
@@ -114,10 +112,8 @@ ROD_BORE_DIA_PLACES = 3
 # CORNERS row governs it (ENFORCE review 2026-10-24, rule 4: a bare MAX
 # radius named no mate, and nothing seats on the shoulder).  The model's
 # SHOULDER_FILLET_R is one tool-nose radius inside that row.
-# Native Hole Wizard tap drill and thread depths print .XX: drill depth
-# governs, thread depth prints as (REF), and the FULL THREAD TO ROD BORE
-# callout governs thread extent. Tap drill Ø prints .XXX.
-TAP_DEPTH_PLACES = 2
+# Native Hole Wizard up-to-next tap drill Ø prints .XXX; both drill and thread
+# break into the rod bore with no blind depth.
 TAP_DRILL_DIA_PLACES = 3
 # Overall length (sum of the two bore stations) prints REF; hex flats print as
 # a stock fraction REF (STOCK_REFERENCE_DIMENSION).
@@ -331,30 +327,10 @@ if TAP_REACH_NEEDED > TAP_USABLE_LENGTH + 1e-9:
 TAP_STOP_WINDOW = 2.0 * THREAD_HALF_CHORD - BOTTOMING_TAP_LEAD
 if not TAP_STOP_WINDOW > 0.0:
     raise AssertionError("MHA-MG-06 tap meets the far wall before full thread")
-# The callout's (REF) thread depth is the nominal wall on the tap's axis: where
-# the rod bore ends the thread.
+# The nominal thread length is the wall on the tap's axis where the rod bore
+# ends the thread.
 if abs(TAP_LENGTH - (BORE_STATION - ROD_BORE_DIA / 2.0)) > 1e-9:
     raise AssertionError("MHA-MG-06 thread depth is not the wall on the tap's axis")
-
-# The tap drill, at its printed .XX depth and drilled-hole Ø: its full Ø
-# clears the near wall at the shallowest depth, and its 118 deg point stops
-# short of the far wall at the deepest.
-_DRILL_DEPTH_LO, _DRILL_DEPTH_HI = printed_deviations(
-    TAP_DRILL_DEPTH, TAP_DEPTH_PLACES, unit=UNIT
-)
-_DRILL_R_MAX = (TAP_DRILL_DIA + drilled_oversize_mm(unit=UNIT)) / 2.0
-_DRILL_POINT = _DRILL_R_MAX / math.tan(math.radians(59.0))
-_DRILL_HALF_CHORD = math.sqrt(ROD_BORE_R_MIN**2 - (_DRILL_R_MAX + BORE_OFFSET_MAX) ** 2)
-TAP_DRILL_NEAR_CLEAR = (
-    TAP_DRILL_DEPTH + _DRILL_DEPTH_LO - (FACE_TO_BORE_AXIS_MAX - _DRILL_HALF_CHORD)
-)
-TAP_DRILL_FAR_CLEAR = (FACE_TO_BORE_AXIS_MIN + _DRILL_HALF_CHORD) - (
-    TAP_DRILL_DEPTH + _DRILL_DEPTH_HI + _DRILL_POINT
-)
-if not TAP_DRILL_NEAR_CLEAR > 0.0:
-    raise AssertionError("MHA-MG-06 tap drill stops in the near wall")
-if not TAP_DRILL_FAR_CLEAR > 0.0:
-    raise AssertionError("MHA-MG-06 tap drill point reaches the far wall")
 
 # The turned profile (Top plane) carries the bore's stations from the free end
 # and to the spigot face, the shoulder from the spigot face (the spigot's
@@ -410,29 +386,20 @@ if abs(FREE_END_X + ROD_STATION) > 1e-9:
 # Under the bore's Ø: how it is made (drilled; the DRILLED HOLES row is its
 # band), across the corners as the end view's centreline draws it.
 ROD_BORE_CALLOUT = "DRILL THRU"
-# Ahead of the native thread row: the tap runs from the spigot face into the
-# bore (no THRU: the tap stops in the bore, short of the far wall); the
-# extent row under the thread says where, so the prefix only names the work.
-TAP_PROCESS = "TAP"
-# The controlling drill depth and the reference thread depth, by their native
-# Hole Wizard variable names: the sheet brackets the thread depth's variable in
-# the callout's own definition, so the printed (REF) depth stays the model's.
-TAP_DRILL_DEPTH_VARIABLE = "hw-tapdrldepth"
-TAP_THREAD_DEPTH_VARIABLE = "hw-threaddepth"
+# Native up-to-next Hole Wizard callout text: size first, then process, then
+# extent into the rod bore (drawing-guidelines.md rules 12, 26; no blind depth
+# into open air and no unqualified THRU).
+TAP_DRILL_PROCESS = "DRILL"
+TAP_DRILL_EXTENT = "THRU TO ROD BORE"
 TAP_DRILL_DIA_VARIABLE = "hw-tapdrldia"
 TAP_CALLOUT_PRECISION = {
     TAP_DRILL_DIA_VARIABLE: TAP_DRILL_DIA_PLACES,
-    TAP_DRILL_DEPTH_VARIABLE: TAP_DEPTH_PLACES,
-    TAP_THREAD_DEPTH_VARIABLE: TAP_DEPTH_PLACES,
 }
 # The flats' REF names the stock on the dimension itself, so the sheet needs
 # no general note. The REF is untoleranced (the supplier's band governs); the
 # shoulder and bore walls charge HEX_STOCK_AF_BAND.
 HEX_AF_CALLOUT = "HEX STOCK"
-# The thread's extent, on the callout's below row, under the thread it
-# governs (drawing-guidelines.md rule 7: a requirement of one feature reads at
-# that feature, not in a general note the shop must match to it; review r3).
-# The rod bore ends the thread; the thread row prints the native thread
-# depth, its nominal, as (REF).  Words only: the bore's Ø is its own native
-# dimension on the side view, and a typed size here would not follow it.
+# The thread's extent, replacing the native <hw-thru> on the thread row: full
+# thread all the way into the rod bore. Words only: the bore's Ø is its own
+# native dimension on the side view, and a typed size here would not follow it.
 TAP_EXTENT_CALLOUT = "FULL THREAD TO ROD BORE"

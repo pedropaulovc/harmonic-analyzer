@@ -287,11 +287,11 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-plug" }
-instruction = "Drill #43 from the tailstock: feed it in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill, pecking every .06 to clear chips, until the scale reads {{cad.tap_axis_depth_in:.3dot}}: the full diameter is then {{cad.tap_axis_depth_min_in:.3dot}}–{{cad.tap_axis_depth_max_in:.3dot}} deep, to where the rod bore's axis will be."
+instruction = "Drill #43 from the tailstock: feed it in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill, pecking every .06 to clear chips, until the scale reads {{cad.rod_bore_face_station_in:.3dot}}: the full diameter is then {{cad.rod_bore_face_station_min_in:.3dot}}–{{cad.rod_bore_face_station_max_in:.3dot}} deep, to where the rod bore's axis will be."
 diagram = { file = "diagrams/lathe-drill.svg", alt = "To scale: the #43 drill from the tailstock in the spigot end, its full diameter .49 deep, to where the rod bore's axis will be." }
 settings = "fixture-drill-43-c360"
 cut_diameter_mm = "{{cad.tap_dia_mm}}"
-hole_depth_mm = "{{cad.tap_axis_depth_mm}}"
+hole_depth_mm = "{{cad.rod_bore_face_station_mm}}"
 peck = { step_mm = 1.524, retract = "full" }
 
 [[setups.operations]]

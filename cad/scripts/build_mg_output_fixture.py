@@ -30,9 +30,9 @@ spigot face (x = SPIGOT_FACE_X), flats facing +/-Z, corners on +/-Y.
   the root point.
 * ``RodBoreProfile``: the drilled cross bore (the geometry's drill) along
   local Y.
-* ``AxialTap``: one blind Hole Wizard #4-40 tap from the spigot face (the
-  thumb screw's receiver): full thread to where its axis breaks into the
-  rod bore, the tap drill on to the bore axis, its point in the bore.
+* ``AxialTap``: one up-to-next Hole Wizard #4-40 tap from the spigot face (the
+  thumb screw's receiver): drill and full thread both run cleanly to the near
+  wall of the rod bore.
 * ``HookAnchorPoint``: the lever wire's hook at the groove root's +Z side.
 
 Run (SolidWorks already open)::
@@ -154,11 +154,9 @@ def _bore_volume() -> float:
 
 
 def _tap_volume() -> float:
-    """The tap drill from the spigot face into the rod bore: the full drill
-    cylinder to the bore axis less the drill's share of the bore's half on
-    the face side (half the perpendicular cross-hole volume).  The drill
-    stops at the bore axis, its point in the bore's air short of the far wall
-    (``mg_output_fixture_spec`` proves it), so the point removes nothing."""
+    """The up-to-next tap drill from the spigot face into the rod bore: the
+    full drill cylinder to the bore axis less the drill's share of the bore's
+    half on the face side (half the perpendicular cross-hole volume)."""
     return (
         math.pi * DRILL_R**2 * SPIGOT_FACE_X
         - cross_hole_volume_mm3(TAP_DRILL_DIA, ROD_BORE_DIA) / 2.0

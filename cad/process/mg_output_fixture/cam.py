@@ -517,7 +517,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
             "name": "axial #4-40",
             "kind": "left",
             "within": [
-                [face - tap["axis_depth"][1] - _point(2 * tap_r), face],
+                [face - f["rod_bore"]["face_station"][1] - _point(2 * tap_r), face],
                 [-tap_r, tap_r],
                 [-tap_r, tap_r],
             ],
