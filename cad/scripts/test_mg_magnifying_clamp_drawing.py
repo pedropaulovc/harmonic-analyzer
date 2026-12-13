@@ -975,3 +975,38 @@ def test_connected_section_lines_configured_before_first_place_view() -> None:
     assert place_lines, "place_view must be called in build()"
     assert min(connect_lines) < min(place_lines)
 
+
+def test_set_connected_section_lines_sets_connector_thickness_and_style(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """_set_connected_section_lines configures StandardWithConnector (542=0),
+    swLW_THICK2 (61=3), and equal-length thick dashes swLineHIDDEN (62=1)."""
+    stored: dict[tuple[int, int], int] = {}
+
+    class _FakeExtension:
+        def SetUserPreferenceInteger(self, pref: int, option: int, value: int) -> bool:
+            stored[(pref, option)] = value
+            return True
+
+        def GetUserPreferenceInteger(self, pref: int, option: int) -> int:
+            return stored[(pref, option)]
+
+    ext = _FakeExtension()
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+    drawing._set_connected_section_lines(SimpleNamespace(Extension=ext))
+
+    assert stored == {
+        (542, 0): 0,
+        (61, 0): 3,
+        (62, 0): 1,
+    }
+
+    # Fails if readback does not persist.
+    class _StaleExtension(_FakeExtension):
+        def GetUserPreferenceInteger(self, pref: int, option: int) -> int:
+            return 99 if pref == 62 else super().GetUserPreferenceInteger(pref, option)
+
+    with pytest.raises(RuntimeError, match="swLineFontSectionLineStyle"):
+        drawing._set_connected_section_lines(SimpleNamespace(Extension=_StaleExtension()))
+
+

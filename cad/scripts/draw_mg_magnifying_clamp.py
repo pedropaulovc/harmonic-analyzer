@@ -41,6 +41,7 @@ from types import SimpleNamespace
 
 from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
+from solidworks_mcp.adapters.sw_type_info import constant
 from solidworks_mcp.adapters.solidworks.drawing import (
     dimension_name,
     place_view,
@@ -504,10 +505,20 @@ _SECTION_OVERSHOOT = 0.005
 _SECTION_CENTERLINE_OVERSHOOT_MM = 1.5
 # swLineStyles_e.swLineCENTER = 4.
 _SW_LINE_CENTER = 4
-# swUserPreferenceIntegerValue_e.swDetailingSectionViewLineStyleDisplay = 542;
-# swDetailingSectionViewLineStyle_e.swDetailingSectionViewLineStyleDisplay_StandardWithConnector = 0.
-_PREF_SECTION_LINE_STYLE_DISPLAY = 542
+# Cutting-plane display (ASME Y14.2-2014 Sec. 3.5 / rule 9):
+# - swDetailingSectionViewLineStyleDisplay (542) = 0 (StandardWithConnector):
+#   draw one whole line joining both section arrows rather than end stubs.
+# - swLineFontSectionLineThickness (61) = swLW_THICK2 (3): bold cutting-plane
+#   weight, heavier than visible edges so it stands out across the hex face.
+# - swLineFontSectionLineStyle (62) = swLineHIDDEN (1): equal-length thick
+#   dashes, eliminating the PHANTOM gap-dot-dot-gap dead zone across the ~14 mm
+#   lower half of Bottom View.
 _SECTION_LINE_STANDARD_WITH_CONNECTOR = 0
+_SECTION_LINE_PREFERENCES: tuple[tuple[str, int | str], ...] = (
+    ("swDetailingSectionViewLineStyleDisplay", _SECTION_LINE_STANDARD_WITH_CONNECTOR),
+    ("swLineFontSectionLineThickness", "swLW_THICK2"),
+    ("swLineFontSectionLineStyle", "swLineHIDDEN"),
+)
 # Seat flag pick sits 0.35 half-width off the hex axis, clear of the rod tap
 # and symmetric across section mirroring.
 _PICK_DX = 0.35 * _HALF_AC
@@ -629,23 +640,21 @@ def _format_thumb_tap_callout(display: Any) -> str:
 
 
 def _set_connected_section_lines(drawing_model: Any) -> None:
-    """Draw one whole cutting-plane line joining both section arrows (rule 9)."""
+    """Draw one whole bold dashed cutting-plane line joining both section arrows
+    (ASME Y14.2M Sec. 3.5 / rule 9)."""
     extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
-    if not extension.SetUserPreferenceInteger(
-        _PREF_SECTION_LINE_STYLE_DISPLAY,
-        PREF_NO_OPTION,
-        _SECTION_LINE_STANDARD_WITH_CONNECTOR,
-    ):
-        raise RuntimeError("failed to set connected section cutting lines")
-    if (
-        int(
-            extension.GetUserPreferenceInteger(
-                _PREF_SECTION_LINE_STYLE_DISPLAY, PREF_NO_OPTION
+    option = constant("swDetailingNoOptionSpecified")
+    for pref_name, value_spec in _SECTION_LINE_PREFERENCES:
+        preference = constant(pref_name)
+        value = constant(value_spec) if isinstance(value_spec, str) else value_spec
+        if not extension.SetUserPreferenceInteger(preference, option, value):
+            raise RuntimeError(f"failed to set section line preference {pref_name}")
+        actual = int(extension.GetUserPreferenceInteger(preference, option))
+        if actual != value:
+            raise RuntimeError(
+                f"section line preference {pref_name} did not persist: "
+                f"expected={value}, actual={actual}"
             )
-        )
-        != _SECTION_LINE_STANDARD_WITH_CONNECTOR
-    ):
-        raise RuntimeError("connected section cutting-line style did not persist")
 
 
 def _reverse_section_cut_direction(adapter: Any, section: Any, *, label: str) -> None:
