@@ -22,6 +22,7 @@ import _mcmaster_99607a213 as thumb_screw
 from _buildgraph import module_deps_of
 from _drawing_common import is_pictorial_orientation
 from _drawing_registry import DRAWINGS_BY_NAME
+from _drawing_types import DrawingLayout
 from _hole_spec import THREAD_MAJOR_MM
 from _named_views import octant_axes
 from _printed_tolerance import printed_band_mm, printed_deviations
@@ -113,17 +114,51 @@ def test_sheet_text_stays_out_of_the_assembly_recipe() -> None:
     assert not hasattr(explode, "exploded_point")
 
 
-def test_pen_package_is_three_landscape_sheets_at_half_scale() -> None:
+def test_pen_package_sheets_layouts_and_scales() -> None:
+    registered = DRAWINGS_BY_NAME["pn_pen_assembly"]
     assert drawing.SHEET_NAMES == (
         "ASSEMBLED VIEWS + SETTINGS",
         "EXPLODED VIEW + BOM",
         "FINISHED ASSEMBLY",
     )
-    assert set(drawing.SHEET_LAYOUTS.values()) == {
-        DRAWINGS_BY_NAME["pn_pen_assembly"].layout
+    assert drawing.SHEET_LAYOUTS == {
+        "ASSEMBLED VIEWS + SETTINGS": DrawingLayout.LANDSCAPE,
+        "EXPLODED VIEW + BOM": DrawingLayout.LANDSCAPE,
+        "FINISHED ASSEMBLY": DrawingLayout.PORTRAIT,
     }
-    assert set(drawing.SHEET_SCALES.values()) == {(1.0, 2.0)}
+    assert registered.layout is DrawingLayout.LANDSCAPE
+    assert registered.additional_layouts == (DrawingLayout.PORTRAIT,)
+    assert drawing.SHEET_SCALES == {
+        "ASSEMBLED VIEWS + SETTINGS": (1.0, 2.0),
+        "EXPLODED VIEW + BOM": (1.0, 2.0),
+        "FINISHED ASSEMBLY": (1.0, 1.0),
+    }
     assert drawing.EXPLODED_SCALES[0] == drawing.SHEET_SCALE
+
+
+def test_finished_isometric_fits_portrait_usable_region_at_full_scale() -> None:
+    # Measured 1:2 *Isometric outline is 0.0814 m x 0.1511 m; at 1:1 it doubles
+    # and must stay inside the portrait inner border and above its title block,
+    # along with the AS ASSEMBLED label below the ink lower-left corner.
+    cx, cy = drawing.ASSEMBLY_ISO_CENTER
+    half_w, half_h = 0.0814, 0.1511
+    assert (
+        drawing._sheet_findings(
+            (cx - half_w, cy - half_h, cx + half_w, cy + half_h),
+            layout=DrawingLayout.PORTRAIT,
+        )
+        == []
+    )
+    lx, ly = drawing.FINISHED_INK_LOWER_LEFT
+    label_top = ly - drawing.VIEW_LABEL_GAP
+    assert (
+        drawing._sheet_findings(
+            (lx, label_top - 0.0046, lx + 0.035, label_top),
+            layout=DrawingLayout.PORTRAIT,
+        )
+        == []
+    )
+    assert label_top > drawing.FINISHED_TITLE_BLOCK[3]
 
 
 def test_bom_covers_every_family_in_builder_order_with_registry_identity() -> None:
@@ -440,6 +475,7 @@ def test_rod_travel_prints_on_right_and_the_check_cites_it() -> None:
     check = notes.ASSEMBLY_CHECKS[0]
     assert "OVER ITS ±.98 TRAVEL" in check
     assert "(RIGHT VIEW: BLOCK TOP 3.05 ±.98 BELOW THE UPPER GUIDE TOP)" in check
+    assert "ITEMS 2-9" in check
 
 
 def test_stirrup_setting_prints_in_view_c_and_the_clamping_step_sets_it() -> None:
@@ -488,6 +524,7 @@ def test_stirrup_setting_prints_in_view_c_and_the_clamping_step_sets_it() -> Non
     steps = {step.split(".", 1)[0]: step for step in notes.ASSEMBLY_STEPS}
     setting = "REAR FACE .310 TO .325 FROM THE END FACE (VIEW C, CALIPERS)"
     assert steps["5A"].startswith("5A. TIGHTEN THE THUMB SCREW") and setting in steps["5A"]
+    assert "INTO THE V AND THROUGH THE STIRRUP WINDOW" in steps["5"]
     assert "PAPER FACE NOT PROUD OF THE END FACE" in steps["5A"]
     assert steps["5C"].startswith("5C. CHECK:") and "STILL STANDS .310 TO .325" in steps["5C"]
     assert steps["5D"].startswith("5D. CHECK:") and "SQUARE" in steps["5D"]
@@ -517,7 +554,7 @@ def test_each_detail_title_carries_its_letter_and_any_other_direction() -> None:
             # which way it looks and how far it is turned.
             assert detail is drawing.CARRIAGE_DETAIL
             assert " - FROM ABOVE" in lines[0]
-            assert lines[1] == f"ROTATED {detail.turn_cw_deg:g} DEG CW"
+            assert lines[1] == f"ROTATED {detail.turn_cw_deg:g}° CW"
     assert len(set(notes.DETAIL_LETTERS.values())) == len(drawing.DETAILS)
 
 

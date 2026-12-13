@@ -29,7 +29,6 @@ from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 import ha_harmonic_analyzer_assembly_steps as ha_steps
 from _inch_fraction import inch_fraction
 from _assembly_contract import assembly_contract
-from _column_clamp_interface import BAR_DEPTH as WHEEL_BAR_DEPTH
 from pn_pen_assembly_spec import (
     BOM_ORDER,
     CARRIAGE_END_MACHINE,
@@ -162,6 +161,11 @@ CARRIAGE_STEMS = (ROD, V_BLOCK, FRAME, THUMB_SCREW, ROD_SET_SCREW, MARKER)
 _CARRIAGE_ITEMS = sorted(ITEM[stem] for stem in CARRIAGE_STEMS)
 if _CARRIAGE_ITEMS != list(range(_CARRIAGE_ITEMS[0], _CARRIAGE_ITEMS[-1] + 1)):
     raise AssertionError("the carriage's BOM items must run as one range")
+# Free-fall check weight: the carriage plus the stud and jam nut installed on
+# the rod in steps 1-1C (one contiguous run of BOM items).
+_FREE_FALL_ITEMS = sorted(ITEM[stem] for stem in (*CARRIAGE_STEMS, STUD, STUD_NUT))
+if _FREE_FALL_ITEMS != list(range(_FREE_FALL_ITEMS[0], _FREE_FALL_ITEMS[-1] + 1)):
+    raise AssertionError("the free-fall BOM items must run as one range")
 # Step 6: the rod rides up through both guides and the stud and wire stand
 # above them; what hangs below the lower guide is the block, its marker and
 # the stirrup (one run of BOM items).
@@ -388,13 +392,13 @@ CARRIAGE_ARROW_TIP = (
 DETAIL_LETTERS = {"stud": "A", "hanger": "B", "carriage": "C", "stirrup": "D"}
 SHEET_TITLES = {
     "carriage": f"VIEW {DETAIL_LETTERS['carriage']} - FROM ABOVE\n"
-    f"ROTATED {CARRIAGE_TURN_CW_DEG:g} DEG CW\nPEN YAW + NIB PRESET\n"
+    f"ROTATED {CARRIAGE_TURN_CW_DEG:g}° CW\nPEN YAW + NIB PRESET\n"
     "+ STIRRUP SETTING\nSCALE 2 : 1",
     "stud": f"DETAIL {DETAIL_LETTERS['stud']}\nSTUD HEIGHT + LOCK\nSCALE 2 : 1",
     "hanger": f"DETAIL {DETAIL_LETTERS['hanger']}\nHANGER MOUNTING\nSCALE 2 : 1",
     "stirrup": f"DETAIL {DETAIL_LETTERS['stirrup']}\nSTIRRUP + THUMB SCREW\nSCALE 1 : 1",
 }
-# A view scale prints only where it differs from the sheet's 1:2 (rule 9).
+# A view scale prints only where it differs from its sheet's scale (rule 9).
 VIEW_TITLES = {
     "front": "FRONT",
     "right": "RIGHT",
@@ -444,7 +448,7 @@ _BENCH_STEPS = (
     f"4B. TIGHTEN THE CUP-POINT SET SCREW (ITEM {ITEM[ROD_SET_SCREW]}) IN THE "
     f"BLOCK'S FRONT-FACE TAP ({ROD_SET_SCREW_KEY} IN HEX KEY).",
     f"5. NIB PRESET: MARKER (ITEM {ITEM[MARKER]}, CONSUMABLE), CAP OFF, NIB "
-    "FIRST THROUGH THE STIRRUP WINDOW INTO THE V UNTIL THE NIB TIP STANDS "
+    "FIRST INTO THE V AND THROUGH THE STIRRUP WINDOW UNTIL THE NIB TIP STANDS "
     f"{_NIB_SETTING} BEYOND THE END FACE ALONG THE MARKER AXIS (VIEW C).",
     "5A. TIGHTEN THE THUMB SCREW FINGER-TIGHT WITH THE STIRRUP'S PAPER FACE "
     "NOT PROUD OF THE END FACE AND ITS REAR FACE "
@@ -515,8 +519,8 @@ ASSEMBLY_STEPS = (*_BENCH_STEPS, *_MACHINE_STEPS)
 ASSEMBLY_CHECKS = (
     f"THE ROD SLIDES FREELY THROUGH BOTH GUIDES OVER ITS {_TRAVEL} TRAVEL "
     f"(RIGHT VIEW: BLOCK TOP {_TRAVEL_SETTING} BELOW THE UPPER GUIDE TOP) "
-    f"AND FALLS UNDER THE WEIGHT OF ITEMS {_CARRIAGE_ITEMS[0]}-"
-    f"{_CARRIAGE_ITEMS[-1]} WHEN LIFTED AND RELEASED.",
+    f"AND FALLS UNDER THE WEIGHT OF ITEMS {_FREE_FALL_ITEMS[0]}-"
+    f"{_FREE_FALL_ITEMS[-1]} WHEN LIFTED AND RELEASED.",
     "THE V-BLOCK DOES NOT TURN ON THE PIVOT BY HAND, AND THE YAW STILL "
     f"READS {_YAW_SETTING} (VIEW C) AFTER TRYING IT.",
     f"STUD JAM NUT (ITEM {ITEM[STUD_NUT]}) AND BOTH HANGER SCREWS "
