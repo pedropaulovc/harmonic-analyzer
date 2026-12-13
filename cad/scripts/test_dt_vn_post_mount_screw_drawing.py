@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 import _config
+from _assembly_contract import assembly_contract
 from _package_units import drawing_unit
 from _printed_tolerance import (
     drilled_oversize_mm,
@@ -23,13 +24,14 @@ import dt_cone_pivot_post_spec as post
 import dt_cone_swing_platform_spec as platform
 import draw_dt_vn_post_mount_screw as drawing
 from _fit_deviations import deviations
+import dt_vn_post_mount_screw_notes as screw_notes
 import dt_vn_post_mount_screw_spec as spec
 from _drawing_contract import drawing_specification_violations
 from _drawing_registry import DRAWINGS_BY_NAME
 from _hole_spec import THREAD_MAJOR_MM
 from _test_stock_recipes import discovered_recipes
 from diagnostics import diag_build_40923906 as recipe
-from _msc_40923906 import FILLISTER_SIZE
+from _msc_40923906 import FILLISTER_SIZE, SUPPLIER_THREAD
 
 IN = 25.4
 # Screw head seated on the counterbore floor: its under-head face is this far
@@ -149,10 +151,16 @@ def test_cut_to_fit_acceptance_prints_on_the_delegating_callout() -> None:
     callout = drawing.DIMENSION_CALLOUTS["CutLength"]
     assert callout == drawing.CUT_LENGTH_CALLOUT == "SEE NOTE 1"
     lines = drawing.CUT_LENGTH_NOTE.splitlines()
-    assert len(lines) == 2
+    assert len(lines) == 3
     assert lines[0] == (
-        f"1. CUT END FLUSH TO {spec.inch_text(-lower, places)} SHORT OF MHA-DT-20 UNDERSIDE."
+        "1. CUT TO LENGTH AT MHA-DT-00 ASSEMBLY (MHA-DT-05 ON MHA-DT-20):"
     )
+    assert lines[1].strip() == (
+        f"END FLUSH TO {spec.inch_text(-lower, places)} SHORT OF MHA-DT-20 UNDERSIDE."
+    )
+    assert screw_notes.OWNING_ASSEMBLY_NUMBER == assembly_contract("dt-drive-train").number
+    assert screw_notes.POST_NUMBER == _config.parts("dt-cone-pivot-post")["number"]
+    assert screw_notes.PLATFORM_NUMBER == _config.parts("dt-cone-swing-platform")["number"]
     assert "NEVER PROUD" not in drawing.CUT_LENGTH_NOTE
     # The printed allowance is the one the named exception's worst case
     # spends: thinnest plate, full allowance, both breaks at their maximum.
@@ -203,6 +211,17 @@ _BANNED_ON_SHEET = re.compile(
 )
 
 
+def test_supplied_stock_spec_prints_thread_and_length_as_ref() -> None:
+    """Sheet 1 states the purchased screw's nominal US customary thread
+    designation (D and pitch, class from the title block) and as-supplied
+    stock length as REF so the builder can evaluate 0.84D and chase/deburr
+    the cut end without looking up an opaque distributor SKU."""
+    assert drawing.SUPPLIED_STOCK_NOTE == screw_notes.SUPPLIED_STOCK_NOTE
+    assert drawing.SUPPLIED_STOCK_NOTE == f"{SUPPLIER_THREAD} X 4 IN AS SUPPLIED (REF)"
+    assert "2A" not in drawing.SUPPLIED_STOCK_NOTE
+    assert spec.STOCK_LENGTH_MM == pytest.approx(4.0 * IN)
+
+
 def _mha142_printed_strings() -> dict[str, str]:
     config = _config.parts("dt-vn-post-mount-screw")
     printed = {
@@ -210,6 +229,7 @@ def _mha142_printed_strings() -> dict[str, str]:
         "cut-length note": drawing.CUT_LENGTH_NOTE,
         "head edge note": spec.HEAD_EDGE_CHAMFER_CALLOUT,
         "manufacturing notes": spec.MANUFACTURING_NOTES,
+        "supplied stock note": drawing.SUPPLIED_STOCK_NOTE,
     }
     for index, text in drawing.DRAWING_SUMMARY.items():
         printed[f"summary {index}"] = text
@@ -523,8 +543,8 @@ def test_sheet_layout_keeps_notes_clear_of_the_view() -> None:
     # inside the extension lines, which stand CUT_LENGTH_MM apart.
     widest = max(len(line) for line in lines)
     assert widest * 0.00285 < spec.CUT_LENGTH_MM / 1000.0 - 0.020
-    # Value line plus the callout's lines, ~4.5 mm each, then note 1 (two
-    # lines), then the reference note, then the stock rows.
+    # Value line plus the callout's lines, ~4.5 mm each, then note 1 (three
+    # lines), then the reference note, then the stock rows and supplied spec.
     callout_bottom = y - (1 + len(lines)) * 0.0045
     note_x, note_y = drawing.CUT_LENGTH_NOTE_XY
     assert note_x == drawing.NOTES_XY[0]
@@ -534,9 +554,16 @@ def test_sheet_layout_keeps_notes_clear_of_the_view() -> None:
     assert notes_y + 0.003 < note_y - note_lines * 0.0045
     notes = len(spec.MANUFACTURING_NOTES.splitlines())
     assert notes_y - notes * 0.0045 > max(y for _, _, y in drawing.STOCK_ROWS) + 0.003
+    stock_x, stock_y = drawing.STOCK_SPEC_XY
+    assert stock_x == drawing.STOCK_ROWS[0][1]
+    assert stock_y + 0.0045 < min(y for _, _, y in drawing.STOCK_ROWS)
+    assert stock_y - 0.0045 > 0.015
+    # Supplied-stock specification stays wholly left of the title block (x >= 0.2159).
+    assert stock_x + len(drawing.SUPPLIED_STOCK_NOTE) * 0.0025 < 0.215
     # Note 1's long line (~2.2 mm per capital at 3 mm) stays left of the
-    # title block.
+    # title block and isometric.
     longest = max(len(line) for line in drawing.CUT_LENGTH_NOTE.splitlines())
+    assert note_x + longest * 0.0025 < 0.215
     assert note_x + longest * 0.0025 < drawing.ISO_CENTER[0]
     # The head, ~6 mm left of the under-head face, stays inside the border.
     left = drawing.FRONT_AXIS_MID[0] - spec.CUT_LENGTH_MM / 2000.0 - part.HEAD_H / 1000.0
