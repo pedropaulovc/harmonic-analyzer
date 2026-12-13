@@ -21,6 +21,7 @@ Run with SolidWorks open::
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from typing import Any
 
@@ -38,6 +39,7 @@ from _drawing_common import (
     finalize_drawing,
     new_project_drawing,
     read_required_properties,
+    rebuild_drawing,
     stamp_drawing_summary,
 )
 from _drawing_dimension_import import curate_view_dimensions
@@ -113,7 +115,24 @@ RIGHT_EDGE_X = _sheet_x(LOCK_WIDTH)
 BOTTOM_EDGE_Y = _sheet_y(0.0)
 HOLE_R_SHEET = blind_cut_dia_mm(HOLE_SPEC) * SHEET_SCALE[0] / 2000.0
 HOLE_Y_SHEET = _sheet_y(HOLE_XY[0][1])
+HOLE_1_X_SHEET = _sheet_x(HOLE_XY[0][0])
 HOLE_2_X_SHEET = _sheet_x(HOLE_XY[1][0])
+
+# swAnnotationType_e.swCenterMarkSym; swCenterMarkHandle_e Left=1, Right=3.
+# The drawing template auto-marks both holes on view placement (extending
+# CENTRE_MARK_LINE_BASE_MM past each rim in model space), so auto_center_marks
+# runs only when the view has none (#913). To connect the two in-line Ø .125
+# holes with one continuous horizontal centerline (drawing-guidelines.md rule
+# 26, sharing 2X .155), extend hole 1's right arm and hole 2's left arm to
+# meet at the hole-row midpoint.
+_CENTER_MARK_ANNOTATION = 13
+_CENTER_MARK_HANDLE_LEFT = 1
+_CENTER_MARK_HANDLE_RIGHT = 3
+CENTRE_MARK_LINE_BASE_MM = 2.5
+HOLE_ROW_INNER_EXT_MM = (
+    (HOLE_XY[1][0] - HOLE_XY[0][0] - blind_cut_dia_mm(HOLE_SPEC)) / 2.0
+    - CENTRE_MARK_LINE_BASE_MM
+)
 
 # Surviving marked dimensions (parametric name -> sheet XY): Width sits below
 # the front view under the two hole Xs; Hole1Y sits left at x = 68 mm with
@@ -368,6 +387,71 @@ def _set_hole_callout(display: Any) -> None:
         )
 
 
+def _center_mark_count(view: Any) -> int:
+    """The view's centre-mark annotations (a bare view answers None)."""
+    return len(
+        _early_bound(view, "IView").GetAnnotationsByType(_CENTER_MARK_ANNOTATION) or ()
+    )
+
+
+@_telemetry.traced("drawing.guide_lock_hole_row_centerline")
+def _connect_hole_row_centerline(adapter: Any, front: Any) -> None:
+    """Extend the two screw-hole centre marks' inner horizontal arms to meet
+    at the row midpoint, forming one continuous horizontal centreline across
+    both in-line Ø .125 holes (rule 26: holes in line share a drawn centreline).
+    """
+    marks: list[tuple[tuple[float, float], Any]] = []
+    raw = _early_bound(front, "IView").GetFirstCenterMark2()
+    while raw is not None:
+        mark = _early_bound(raw, "ICenterMark")
+        position = _early_bound(mark.GetAnnotation(), "IAnnotation").GetPosition()
+        if position is None:
+            raise RuntimeError("front-view centre mark has no annotation position")
+        marks.append(((float(position[0]), float(position[1])), mark))
+        raw = mark.GetNext()
+    if len(marks) != len(HOLE_XY):
+        raise RuntimeError(
+            f"front view: expected {len(HOLE_XY)} screw-hole centre marks, "
+            f"found {len(marks)}"
+        )
+    marks.sort(key=lambda item: item[0][0])
+    match_tol = HOLE_R_SHEET + 0.003
+    ext_m = HOLE_ROW_INNER_EXT_MM / 1000.0
+    targets = (
+        ("left hole", HOLE_1_X_SHEET, _CENTER_MARK_HANDLE_RIGHT),
+        ("right hole", HOLE_2_X_SHEET, _CENTER_MARK_HANDLE_LEFT),
+    )
+    for ((px, py), mark), (label, expected_x, handle) in zip(
+        marks, targets, strict=True
+    ):
+        if math.hypot(px - expected_x, py - HOLE_Y_SHEET) > match_tol:
+            raise RuntimeError(
+                f"{label} centre mark at ({px:.4f}, {py:.4f}) does not match "
+                f"expected hole ({expected_x:.4f}, {HOLE_Y_SHEET:.4f})"
+            )
+        mark.UseDocDisplaySettings = False
+        mark.ShowLines = True
+        if not mark.SetExtendedLength(0, handle, ext_m):
+            raise RuntimeError(
+                f"{label} centre mark inner arm ({handle}) did not extend"
+            )
+        actual = float(mark.GetExtendedLength(0, handle))
+        if (
+            bool(mark.UseDocDisplaySettings)
+            or not bool(mark.ShowLines)
+            or abs(actual - ext_m) > 1e-6
+        ):
+            raise RuntimeError(
+                f"{label} centre mark inner arm did not persist: "
+                f"use_doc={bool(mark.UseDocDisplaySettings)}, "
+                f"show_lines={bool(mark.ShowLines)}, ext={actual:.6f} m"
+            )
+    rebuild_drawing(adapter, label="guide-lock hole-row centreline")
+    _telemetry.success(
+        f"guide-lock hole-row centreline connected (inner ext {HOLE_ROW_INNER_EXT_MM:.4f} mm)"
+    )
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -437,8 +521,11 @@ def build(adapter: Any) -> dict[str, str]:
     _thickness_reference(adapter, annotations)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS, location="above")
 
-    if not auto_center_marks(adapter, front, holes=True, size=0.0025):
+    if _center_mark_count(front) == 0 and not auto_center_marks(
+        adapter, front, holes=True, size=0.0025
+    ):
         raise RuntimeError("failed to add ASME center marks to front view")
+    _connect_hole_row_centerline(adapter, front)
 
     hole_callout = add_native_hole_callout(
         adapter,
