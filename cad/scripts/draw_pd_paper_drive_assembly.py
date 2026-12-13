@@ -145,6 +145,7 @@ import pd_transgear_front_nut_spec as front_nut
 import pd_transgear_drive_collar_spec as collar
 import pd_transgear_knob_bush_geometry as knob_bush
 import pd_transgear_knob_shaft_spec as knob_shaft
+import pd_transgear_rear_bushing_spec as rear_bushing
 import pd_transgear_removable_spec as sprocket
 import _sprocket_seat_geometry as seat_geometry
 import transgear_cluster_fit as cluster_fit
@@ -1365,16 +1366,35 @@ FEED_SLEEVE_BALLOON_POINT_MM = (
 # camera sees and clear of the drive dowels (+-Y) and the knob wheel drawn
 # down-left.
 COLLAR_BALLOON_POINT_MM = (round(-collar.OD / 2.0, 4), 0.0, 0.0)
+# Sheet 3's balloon 28 previously landed on the bushing's rear edge beside pin
+# 27's shank. Placed with ROT_Y_180, local (0, +OD/2, LENGTH) is the top of the
+# front (sleeve-side) outer brass rim, facing the eye and well clear of pin 27.
+REAR_BUSHING_BALLOON_POINT_MM = (
+    0.0,
+    round(rear_bushing.OD / 2.0, 4),
+    round(rear_bushing.LENGTH, 4),
+)
+# Sheet 3's balloon 38 previously anchored on the upper (+Y) drive dowel, whose
+# leader crossed sprocket 36's silhouette. Anchoring on the lower (-Y) dowel
+# (-2), now exploded into the open gap between collar 37 and sprocket 36, keeps
+# balloon 38 between 36 and 37 with a clear leader.
+KNOB_DRIVE_PIN_LOWER_INSTANCE = "sh-vn-sprocket-drive-pin-2"
 _BALLOON_POINTS_MM = {
     "pd-transgear-disc-hub": HUB_BALLOON_POINT_MM,
     "pd-transgear-knob-shaft": KNOB_SHAFT_BALLOON_POINT_MM,
     "pd-transgear-feed-pinion": FEED_SLEEVE_BALLOON_POINT_MM,
     "pd-transgear-drive-collar": COLLAR_BALLOON_POINT_MM,
+    "pd-transgear-rear-bushing": REAR_BUSHING_BALLOON_POINT_MM,
+}
+_BALLOON_INSTANCES = {
+    "pd-transgear-removable": explode.KNOB_WHEEL_INSTANCE,
+    "sh-vn-sprocket-drive-pin": KNOB_DRIVE_PIN_LOWER_INSTANCE,
 }
 TRANSGEAR_BALLOON_ANCHORS = {
-    stem: BalloonAnchor(instance=explode.KNOB_WHEEL_INSTANCE)
-    if stem == "pd-transgear-removable"
-    else BalloonAnchor(point_mm=_BALLOON_POINTS_MM.get(stem))
+    stem: BalloonAnchor(
+        instance=_BALLOON_INSTANCES.get(stem),
+        point_mm=_BALLOON_POINTS_MM.get(stem),
+    )
     for stem in TRANSGEAR_QUANTITIES
 }
 
@@ -2320,7 +2340,7 @@ def _step_text(
     )
     knob_cup_off_cited = (
         f"TAKE THE {n['pd-transgear-knob-cup']} CUP OFF AS "
-        f"{s('collar-shoulder-seated', 15)}-{s('collar-shoulder-seated', 16)}."
+        f"{s('collar-shoulder-seated', 15)}-{s('collar-shoulder-seated', 17)}."
     )
     knob_cup_off_dry = (
         f"TAKE THE {n['pd-transgear-knob-cup']} CUP OFF AS {s('knob-stack-fitted', 6)}."

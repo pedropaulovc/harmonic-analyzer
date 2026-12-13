@@ -259,9 +259,11 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
     # The nut's set screw out of its tap along its own axis (machine +Y, up
     # from the tail's spot), clear of the nut.
     ExplodeStep("nut set screw out", (), "y", 10.0, instances=(NUT_SET_SCREW_INSTANCE,)),
-    # The knob stack's front off the shaft's stud: collar with its drive
-    # dowels off the knurl it was pressed over, then the knob wheel, then the
-    # thumbnut.
+    # The knob stack's front off the shaft's stud: collar off the knurl, its
+    # two drive dowels drawn forward into the open gap between the collar and
+    # the knob wheel (so both dowels and the collar's front face read wholly
+    # unobstructed and balloon 38 lands on the lower dowel without crossing the
+    # wheel), then the knob wheel, then the thumbnut.
     ExplodeStep(
         "drive collar forward",
         (
@@ -270,17 +272,23 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
             "pd-transgear-thumbnut",
         ),
         "z",
-        -30.0,
+        -26.0,
         instances=(KNOB_WHEEL_INSTANCE,),
+    ),
+    ExplodeStep(
+        "drive dowels forward",
+        ("sh-vn-sprocket-drive-pin",),
+        "z",
+        -18.0,
     ),
     ExplodeStep(
         "knob wheel forward",
         ("pd-transgear-thumbnut",),
         "z",
-        -26.0,
+        -48.0,
         instances=(KNOB_WHEEL_INSTANCE,),
     ),
-    ExplodeStep("thumbnut forward", ("pd-transgear-thumbnut",), "z", -20.0),
+    ExplodeStep("thumbnut forward", ("pd-transgear-thumbnut",), "z", -18.0),
 )
 # The arm, its pressed latch pin, the cluster's rear bushing and the knob
 # shaft stay put; the moved parts read against them.

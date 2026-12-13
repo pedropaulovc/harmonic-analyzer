@@ -1141,12 +1141,26 @@ def test_sheet_two_shows_and_balloons_exactly_the_transgear() -> None:
     cx, cy, cz = drawing.TRANSGEAR_BALLOON_ANCHORS["pd-transgear-drive-collar"].point_mm
     assert (cx, cy, cz) == (pytest.approx(-drawing.collar.OD / 2.0, abs=1e-4), 0.0, 0.0)
     assert -0.7071 * cx > 0.0 and 0.4082 * cx < 0.0
+    # The lower (-Y) drive dowel is anchored on sheet 3 so balloon 38 sits in
+    # the open gap between sprocket 36 and collar 37 without crossing the wheel.
+    assert drawing.TRANSGEAR_BALLOON_ANCHORS["sh-vn-sprocket-drive-pin"].instance == (
+        drawing.KNOB_DRIVE_PIN_LOWER_INSTANCE
+    )
+    # The rear bushing lands on its front (sleeve-side) top OD rim, clear of pin 27.
+    bx, by, bz = drawing.TRANSGEAR_BALLOON_ANCHORS["pd-transgear-rear-bushing"].point_mm
+    assert (bx, by, bz) == (
+        0.0,
+        pytest.approx(drawing.rear_bushing.OD / 2.0, abs=1e-4),
+        pytest.approx(drawing.rear_bushing.LENGTH, abs=1e-4),
+    )
     pinned = {
         "pd-transgear-removable",
+        "sh-vn-sprocket-drive-pin",
         "pd-transgear-disc-hub",
         "pd-transgear-knob-shaft",
         "pd-transgear-feed-pinion",
         "pd-transgear-drive-collar",
+        "pd-transgear-rear-bushing",
     }
     assert all(
         anchor == drawing.BalloonAnchor()
@@ -2074,7 +2088,7 @@ def test_the_rear_cup_is_faced_dry_and_bonded_once_the_collar_is_pressed() -> No
     )
     cited = (
         f"TAKE THE {_number('pd-transgear-knob-cup')} CUP OFF AS "
-        f"{s('collar-shoulder-seated', 15)}-{s('collar-shoulder-seated', 16)}."
+        f"{s('collar-shoulder-seated', 15)}-{s('collar-shoulder-seated', 17)}."
     )
     # Steps 34 and 35 take a bonded cup off; before 32 it comes off dry (24G).
     assert sum(cited in row for rows in every.values() for row in rows) == 2
