@@ -211,8 +211,14 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "LeverBoreYDim": HEIGHT_PLACES,
         "LeverBoreDiaDim": LEVER_BORE_DIA_PLACES,
     },
-    "ThumbTapLocationProfile": {"ThumbTapFromDiagonalFlat": LOCATION_PLACES},
-    "RodTapLocationProfile": {"RodTapFromDiagonalFlat": LOCATION_PLACES},
+    "ThumbTapLocationProfile": {
+        "ThumbTapFromDiagonalFlat": LOCATION_PLACES,
+        "ThumbTapFromTopZFlat": LOCATION_PLACES,
+    },
+    "RodTapLocationProfile": {
+        "RodTapFromDiagonalFlat": LOCATION_PLACES,
+        "RodTapFromBottomZFlat": LOCATION_PLACES,
+    },
     "LeverBoreLocationProfile": {
         "LeverBoreFromZFlat": LOCATION_PLACES,
         "ThumbTapFromZFlat": LOCATION_PLACES,

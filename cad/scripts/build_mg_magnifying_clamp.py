@@ -15,8 +15,8 @@ centre, hex axis +Y, corners on +/-X, flats square to +/-Z.
   Five linked native dimensions own the two diagonal and three common-flat locations.
 * ``LeverBoreProfile``: the Ø.257 (F) drilled lever bore, a Right-plane circle on
   the hex axis at ``LeverBoreYDim``, cut mid-plane through both corners.
-* ``ThumbTap``: blind Hole Wizard #4-40 from the top face on the hex axis,
-  thread ending at the bore, drill to the bore axis.
+* ``ThumbTap``: through-next Hole Wizard #4-40 from the top face on the hex
+  axis, terminating cleanly into the lever bore.
 * ``RodTap``: blind Hole Wizard #4-40 from the bottom face on the hex axis
   (``mg_rod_clamp_joint.ROD_TAP_SPEC``).
 * ``REFERENCE_SKETCHES`` names the three actual-source location witnesses;
@@ -424,15 +424,25 @@ def _location_sources(adapter: Any) -> dict[str, tuple[str, Any, str, tuple[tupl
     a, r = HEX_AF / 2.0, HEX_CORNER_RADIUS
     sources = {}
     thumb_profile, rod_profile, bore_profile = REFERENCE_SKETCHES
-    for profile, prefix, key, y in (
-        (thumb_profile, "ThumbTap", "top", BLOCK_HEIGHT),
-        (rod_profile, "RodTap", "bottom", 0.0),
+    for profile, prefix, key, z_name, y in (
+        (thumb_profile, "ThumbTap", "top", "ThumbTapFromTopZFlat", BLOCK_HEIGHT),
+        (rod_profile, "RodTap", "bottom", "RodTapFromBottomZFlat", 0.0),
     ):
-        # The diagonal normal plus the common Z-flat baseline controls both
-        # entry coordinates without deriving a stock midplane.
+        # Two non-parallel actual stock flats (the Z flat and adjacent diagonal
+        # flat at 60 deg) uniquely locate each axial tap entry on its end view
+        # without deriving a stock midplane.
         diagonal = _stock_edge(faces[key], ((r, y, 0.0), (r / 2.0, y, a)))
+        z_flat = _stock_edge(faces[key], ((r / 2.0, y, a), (-r / 2.0, y, a)))
         circle = _tap_entry_circle(faces[key], y)
-        sources[profile] = ("Top", circle, "IEntity", ((f"{prefix}FromDiagonalFlat", diagonal),))
+        sources[profile] = (
+            "Top",
+            circle,
+            "IEntity",
+            (
+                (f"{prefix}FromDiagonalFlat", diagonal),
+                (z_name, z_flat),
+            ),
+        )
     part = _early_bound(adapter.currentModel, "IPartDoc")
     feature = part.FeatureByName("LeverBoreProfile")
     if feature is None:

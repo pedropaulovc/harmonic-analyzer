@@ -58,7 +58,11 @@ from _drawing_common import (
     rebuild_drawing,
     stamp_drawing_summary,
 )
-from _drawing_dimension_import import _model_item_paths, curate_view_dimensions
+from _drawing_dimension_import import (
+    _model_item_paths,
+    curate_view_dimensions,
+    import_cosmetic_threads,
+)
 from _drawing_dimensions import (
     assert_imported_precision,
     set_dimension_callouts,
@@ -117,6 +121,7 @@ from mg_magnifying_clamp_spec import (
     HEX_AF,
     HEX_AF_CALLOUT,
     HEX_AF_FRACTION_DENOMINATOR,
+    HOLE_CALLOUT_DIA_PLACES,
     LEVER_BORE_DIA,
     LEVER_BORE_Y,
     PREF_MATERIAL_HATCH_PATTERN,
@@ -162,17 +167,19 @@ _S = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0  # sheet m per model mm
 
 # The projection column: the front at mid-height, the top and bottom views in
 # line with it (their centres pinned to the front's hex axis).
-RIGHT_CENTER = (0.085, 0.1272)
+RIGHT_CENTER = (0.085, 0.1325)
 TOP_CENTER = (RIGHT_CENTER[0], 0.2175)
-BOTTOM_CENTER = (RIGHT_CENTER[0], 0.045)
-# The section high enough that its caption clears the title block
-# (x > ~0.216, y < ~0.066); the isometric right of it, inside the border.
-SECTION_CENTER = (0.250, 0.170)
+BOTTOM_CENTER = (RIGHT_CENTER[0], 0.0465)
+# The horizontal section (unrotated third-angle cut from Bottom View) sits well
+# above the title block (x > ~0.216, y < ~0.066) and clear right of the front
+# view's bore callout; the isometric sits right of it.
+SECTION_CENTER = (0.262, 0.184)
 ISO_CENTER = (0.365, 0.190)
 # The iso remains illustrative; keep its scale caption above it.
 ISO_NOTE_XY = (0.335, 0.245)
-# Seat note (146.5 mm wide) needs the full right-hand lane inside the border.
-SEAT_NOTE_XY = (0.260, 0.116)
+# Two-line seat note (~84 mm wide) sits right of Section A-A's caption and
+# clear below the isometric view, well inside the right border.
+SEAT_NOTE_XY = (0.312, 0.122)
 
 _HALF_AF = HEX_AF / 2.0 * _S
 _HALF_AC = HEX_AC / 2.0 * _S
@@ -186,44 +193,55 @@ def _elev_y(center: tuple[float, float], model_y_mm: float) -> float:
 
 _BORE_SHEET_Y = _elev_y(RIGHT_CENTER, LEVER_BORE_Y)
 _RIGHT_LEFT_X = RIGHT_CENTER[0] - _HALF_AF
+_Z_FLAT_MID_X = _RIGHT_LEFT_X + _HALF_AF / 2.0
 
 # The front view: both heights to the left; the bore callout in its right-hand lane.
 RIGHT_KEEP = {
-    "Height": (0.036, 0.1555),
+    "Height": (0.036, 0.160),
     "LeverBoreYDim": (_RIGHT_LEFT_X - 0.012, _elev_y(RIGHT_CENTER, LEVER_BORE_Y / 2.0)),
-    "LeverBoreDiaDim": (0.165, 0.145),
+    "LeverBoreDiaDim": (0.165, 0.148),
 }
-# Keep the 1/2 stock REF outside both native witnesses/arrow tails.
-# There is no independent envelope note.
-TOP_KEEP = {"HexAf": (0.152, 0.255)}
+# Keep the 1/2 stock REF outside both native witnesses/arrow tails, well above
+# the nested .25 Z-flat location. There is no independent envelope note.
+TOP_KEEP = {"HexAf": (0.152, 0.2575)}
 RIGHT_LOCATION_KEEP = {
-    # Shift the three-row flat-location label right to clear section A and the
-    # height witness while keeping its vertical station below section A. All
-    # three values import and verify; only the grouped leader prints.
-    name: (0.150, 0.1755) for name in Z_FLAT_DIMENSIONS
+    # Centered between the left Z flat and the bore axis, cleanly above the
+    # front view (cutting plane A-A sits on the bottom view so no section arrow
+    # competes here) and well below the top view's bottom corner. All three
+    # Z-flat measurements import and verify; only the grouped leader prints.
+    name: (_Z_FLAT_MID_X, _elev_y(RIGHT_CENTER, BLOCK_HEIGHT) + 0.0070)
+    for name in Z_FLAT_DIMENSIONS
 }
-# Place each end view's diagonal-flat location on the flat's normal through the
-# tap centre, 7 mm outside the flat, so extension lines do not double the flat
-# or cross through the centre.
-_FLAT_NORMAL_TEXT = _HALF_AF + 0.007
-_FLAT_NORMAL = (-0.5 * _FLAT_NORMAL_TEXT, math.sqrt(3.0) / 2.0 * _FLAT_NORMAL_TEXT)
+# Place each end view's diagonal-flat location offset parallel to its flat into
+# the empty left margin so both extension lines and opposing arrows print
+# outside the hex; place its Z-flat location centered above (top view, nested
+# cleanly below HexAf; bottom view, above the right-pointing top A arrow and
+# well below the front view's bottom edge).
+_DIAG_HALF_NORMAL = _HALF_AF / 2.0
+_DIAG_PARALLEL_OFFSET = 0.028
+_COS30 = math.sqrt(3.0) / 2.0
+_SIN30 = 0.5
 TOP_LOCATION_KEEP = {
     "ThumbTapFromDiagonalFlat": (
-        TOP_CENTER[0] + _FLAT_NORMAL[0],
-        TOP_CENTER[1] - _FLAT_NORMAL[1],
-    )
+        TOP_CENTER[0] - _SIN30 * _DIAG_HALF_NORMAL - _COS30 * _DIAG_PARALLEL_OFFSET,
+        TOP_CENTER[1] - _COS30 * _DIAG_HALF_NORMAL + _SIN30 * _DIAG_PARALLEL_OFFSET,
+    ),
+    "ThumbTapFromTopZFlat": (
+        _Z_FLAT_MID_X,
+        TOP_CENTER[1] + _HALF_AC + 0.0050,
+    ),
 }
 BOTTOM_KEEP = {
     "RodTapFromDiagonalFlat": (
-        BOTTOM_CENTER[0] + _FLAT_NORMAL[0],
-        BOTTOM_CENTER[1] + _FLAT_NORMAL[1],
-    )
+        BOTTOM_CENTER[0] - _SIN30 * _DIAG_HALF_NORMAL - _COS30 * _DIAG_PARALLEL_OFFSET,
+        BOTTOM_CENTER[1] + _COS30 * _DIAG_HALF_NORMAL - _SIN30 * _DIAG_PARALLEL_OFFSET,
+    ),
+    "RodTapFromBottomZFlat": (
+        _Z_FLAT_MID_X,
+        BOTTOM_CENTER[1] + _HALF_AC + 0.0115,
+    ),
 }
-# End-view .25 tap locations draw single-arrow lines that read like unmarked
-# radii, so keep them imported and verified but hidden; the front view's .25
-# from the flat and the (1/2) HEX STOCK REF locate the shared hex axis.
-END_VIEW_HIDDEN_LOCATIONS = frozenset(set(TOP_LOCATION_KEEP) | set(BOTTOM_KEEP))
-PRINTED_DIMENSIONS = VISIBLE_DIMENSIONS - END_VIEW_HIDDEN_LOCATIONS
+PRINTED_DIMENSIONS = VISIBLE_DIMENSIONS
 
 # Process and mate sit on the bore diameter; the common-flat .25 prints plain.
 LEVER_BORE_CALLOUT = "DRILL THRU CORNERS\nSLIDING FIT ON MHA-MG-03 LEVER"
@@ -231,10 +249,13 @@ DIMENSION_CALLOUTS = {
     "Height": "",
     "LeverBoreDiaDim": LEVER_BORE_CALLOUT,
 }
-# Mate line below the thumb tap's native size rows; rod tap carries size only.
+# Thumb tap runs up-to-next into the lever bore: replace both native THRU
+# extents with THRU TO BORE, and hang the thumb screw's number below.
+THUMB_TAP_EXTENT = "THRU TO BORE"
 THUMB_TAP_MATE = "MATES MHA-SH-VN-55"
-# MHA-MG-04 shoulder seat face, flagged on section A-A's bottom edge.
+# MHA-MG-04 shoulder seat face, flagged on section A-A's Y=0 edge.
 SEAT_NOTE = "MHA-MG-04 SHOULDER SEAT: NO CHAMFER OR SPOTFACE AT TAP"
+SEAT_NOTE_DISPLAY = SEAT_NOTE.replace(": ", ":\n", 1)
 # Section A-A uses sheet scale, so omit scale from its caption.
 SECTION_CAPTION_TEXT = "<VLNAME> <VLLABEL>"
 
@@ -414,9 +435,10 @@ requirement(
             THUMB_TAP_LENGTH,
             (
                 ("mg_magnifying_clamp_geom", "THUMB_TAP_LENGTH"),
-                ("draw_mg_magnifying_clamp", "reference_thread_depth_definitions"),
+                ("draw_mg_magnifying_clamp", "THUMB_TAP_EXTENT"),
             ),
         ),
+        "extent": (THUMB_TAP_EXTENT, (("draw_mg_magnifying_clamp", "THUMB_TAP_EXTENT"),)),
         "into": ("lever_bore", (("mg_magnifying_clamp_geom", "THUMB_TAP_DRILL_DEPTH"),)),
         "location_from_z_flat": _Z_FLAT_LOCATION,
         "mates": (THUMB_TAP_MATE, (("draw_mg_magnifying_clamp", "THUMB_TAP_MATE"),)),
@@ -477,7 +499,43 @@ requirement(
 
 # The section's cutting line: vertical through the hex axis on the front view,
 # past the block top and bottom.
-_SECTION_OVERSHOOT = 0.006
+_SECTION_OVERSHOOT = 0.005
+# Section A-A vertical axis centerline overshoot past top/bottom faces (model mm).
+_SECTION_CENTERLINE_OVERSHOOT_MM = 1.5
+# swLineStyles_e.swLineCENTER = 4.
+_SW_LINE_CENTER = 4
+# Cutting-plane display (ASME Y14.2-2014 Sec. 3.5 / rule 9; swconst.tlb R2026x):
+# - swDetailingSectionViewLineStyleDisplay (542) = 0 (StandardWithConnector):
+#   draw one whole line joining both section arrows rather than end stubs.
+# - swLineFontSectionLineThickness (61) = 3 (swLW_THICK2): bold cutting-plane
+#   weight, heavier than visible edges so it stands out across the hex face.
+# - swLineFontSectionLineStyle (62) = 1 (swLineHIDDEN): equal-length thick
+#   dashes, eliminating the PHANTOM gap-dot-dot-gap dead zone across the ~14 mm
+#   lower half of Bottom View.
+_DETAILING_NO_OPTION = 0
+_PREF_SECTION_LINE_STYLE_DISPLAY = 542
+_SECTION_LINE_STYLE_CONNECTED = 0
+_PREF_SECTION_LINE_THICKNESS = 61
+_SECTION_LINE_THICKNESS_THICK2 = 3
+_PREF_SECTION_LINE_STYLE = 62
+_SECTION_LINE_STYLE_HIDDEN = 1
+_SECTION_LINE_PREFERENCES: tuple[tuple[str, int, int], ...] = (
+    (
+        "swDetailingSectionViewLineStyleDisplay",
+        _PREF_SECTION_LINE_STYLE_DISPLAY,
+        _SECTION_LINE_STYLE_CONNECTED,
+    ),
+    (
+        "swLineFontSectionLineThickness",
+        _PREF_SECTION_LINE_THICKNESS,
+        _SECTION_LINE_THICKNESS_THICK2,
+    ),
+    (
+        "swLineFontSectionLineStyle",
+        _PREF_SECTION_LINE_STYLE,
+        _SECTION_LINE_STYLE_HIDDEN,
+    ),
+)
 # Seat flag pick sits 0.35 half-width off the hex axis, clear of the rod tap
 # and symmetric across section mirroring.
 _PICK_DX = 0.35 * _HALF_AC
@@ -504,47 +562,229 @@ _FRONT_REFERENCE_SKETCH = "LeverBoreLocationProfile"
 
 # swDimensionTextParts_e definitions (5-8) mapped to writable parts (1-4).
 _CALLOUT_DEFINITION_PARTS = {5: 1, 6: 2, 7: 3, 8: 4}
-_THREAD_DEPTH_TOKEN = f"<{TAP_THREAD_DEPTH_VARIABLE}>"
-_DRILL_DEPTH_TOKEN = f"<{TAP_DRILL_DEPTH_VARIABLE}>"
+_THRU_TOKEN = "<hw-thru>"
+_BLIND_DRILL_EXTENT = f"<HOLE-DEPTH> <{TAP_DRILL_DEPTH_VARIABLE}>"
+_BLIND_THREAD_EXTENT = f"<HOLE-DEPTH> <{TAP_THREAD_DEPTH_VARIABLE}>"
+_TAP_DRILL_VARIABLES = (TAP_DRILL_DIA_VARIABLE, "hw-thrutapdrldia")
 
 
-def reference_thread_depth_definitions(definitions: dict[int, str]) -> dict[int, str]:
-    """The thumb tap callout's definitions with the thread depth's variable
-    bracketed REF, ``(<hw-threaddepth>)``: the lever bore ends that thread
-    (ASME Y14.5 reference); the drill depth governs and stays bare."""
+def thumb_tap_callout_definitions(definitions: dict[int, str]) -> dict[int, str]:
+    """Rewrite the through-next thumb tap's native callout definitions so both
+    extents print ``THUMB_TAP_EXTENT`` (``THRU TO BORE``), keeping every Hole
+    Wizard size and thread variable live.
+
+    SolidWorks 2026 formats an Up-To-Next tap terminating on a curved cross-bore
+    with ``<HOLE-DEPTH> <hw-tapdrldepth>`` and ``<HOLE-DEPTH> <hw-threaddepth>``
+    (whereas a planar Up-To-Next tap uses two ``<hw-thru>`` tokens); both native
+    forms rewrite to ``THUMB_TAP_EXTENT``.
+    """
+    if set(definitions) != set(_CALLOUT_DEFINITION_PARTS):
+        raise RuntimeError(f"unexpected thumb tap callout parts: {definitions!r}")
     joined = "\n".join(definitions.values())
+    has_drill = any(f"<{name}>" in joined for name in _TAP_DRILL_VARIABLES)
+    if "<hw-threaddesc>" not in joined or not has_drill:
+        raise RuntimeError(
+            f"expected native tap variables in thumb tap callout: {definitions!r}"
+        )
+    if joined.count(_THRU_TOKEN) == 2:
+        updated = {
+            part: text.replace(_THRU_TOKEN, THUMB_TAP_EXTENT)
+            for part, text in definitions.items()
+        }
+    elif (
+        joined.count(_BLIND_DRILL_EXTENT) == 1
+        and joined.count(_BLIND_THREAD_EXTENT) == 1
+    ):
+        updated = {
+            part: text.replace(_BLIND_DRILL_EXTENT, THUMB_TAP_EXTENT).replace(
+                _BLIND_THREAD_EXTENT, THUMB_TAP_EXTENT
+            )
+            for part, text in definitions.items()
+        }
+    else:
+        raise RuntimeError(
+            f"expected two native extent tokens in thumb tap callout: {definitions!r}"
+        )
+    rewritten = "\n".join(updated.values())
     if (
-        joined.count(_THREAD_DEPTH_TOKEN) != 1
-        or f"({_THREAD_DEPTH_TOKEN}" in joined
-        or joined.count(_DRILL_DEPTH_TOKEN) != 1
-        or f"({_DRILL_DEPTH_TOKEN}" in joined
+        rewritten.count(THUMB_TAP_EXTENT) != 2
+        or "<HOLE-DEPTH>" in rewritten
+        or _THRU_TOKEN in rewritten
     ):
         raise RuntimeError(
-            f"expected one bare {_THREAD_DEPTH_TOKEN} and one bare "
-            f"{_DRILL_DEPTH_TOKEN} in the thumb tap callout: {definitions!r}"
+            f"thumb tap callout rewrite did not replace both extents: {updated!r}"
         )
-    return {
-        part: text.replace(_THREAD_DEPTH_TOKEN, f"({_THREAD_DEPTH_TOKEN})")
-        for part, text in definitions.items()
-    }
+    return updated
 
 
-def _reference_thread_depth(display: Any) -> None:
+def _thumb_tap_drill_variable(definitions: dict[int, str]) -> str:
+    """Return the one native tap-drill size variable present in the callout."""
+    joined = "\n".join(definitions.values())
+    found = [name for name in _TAP_DRILL_VARIABLES if f"<{name}>" in joined]
+    if len(found) != 1:
+        raise RuntimeError(f"expected one tap-drill size variable: {definitions!r}")
+    return found[0]
+
+
+def _format_thumb_tap_callout(display: Any) -> str:
+    """Apply ``THUMB_TAP_EXTENT`` to both native rows, prove persistence and
+    resolution, and return the callout's native drill-size variable name."""
+    native = _early_bound(display, "IDisplayDimension")
     before = {
-        part: str(display.GetText(part) or "") for part in _CALLOUT_DEFINITION_PARTS
+        part: str(native.GetText(part) or "") for part in _CALLOUT_DEFINITION_PARTS
     }
-    wanted = reference_thread_depth_definitions(before)
-    (part,) = [part for part in before if wanted[part] != before[part]]
-    display.SetText(_CALLOUT_DEFINITION_PARTS[part], wanted[part])
+    wanted = thumb_tap_callout_definitions(before)
+    for def_part, write_part in _CALLOUT_DEFINITION_PARTS.items():
+        if wanted[def_part] != before[def_part]:
+            native.SetText(write_part, wanted[def_part])
     after = {
-        part: str(display.GetText(part) or "") for part in _CALLOUT_DEFINITION_PARTS
+        part: str(native.GetText(part) or "") for part in _CALLOUT_DEFINITION_PARTS
     }
-    if after != wanted:
+    resolved = {part: str(native.GetText(part) or "") for part in (1, 2, 3, 4)}
+    resolved_text = "\n".join(resolved.values())
+    if (
+        after != wanted
+        or resolved_text.count(THUMB_TAP_EXTENT) != 2
+        or "THRU ALL" in resolved_text
+        or "<HOLE-DEPTH>" in resolved_text
+    ):
         raise RuntimeError(
-            f"thumb tap thread depth did not persist as REF: wanted {wanted!r}, "
-            f"read {after!r}"
+            f"thumb tap extent did not persist: wanted={wanted!r}, "
+            f"after={after!r}, resolved={resolved!r}"
         )
-    _telemetry.success(f"thumb tap thread depth bracketed REF: {wanted[part]!r}")
+    _telemetry.success(f"thumb tap callout formatted: {resolved!r}")
+    return _thumb_tap_drill_variable(after)
+
+
+def _set_connected_section_lines(drawing_model: Any) -> None:
+    """Draw one whole bold dashed cutting-plane line joining both section arrows
+    (ASME Y14.2M Sec. 3.5 / rule 9)."""
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    for pref_name, preference, value in _SECTION_LINE_PREFERENCES:
+        if not extension.SetUserPreferenceInteger(
+            preference, _DETAILING_NO_OPTION, value
+        ):
+            raise RuntimeError(f"failed to set section line preference {pref_name}")
+        actual = int(
+            extension.GetUserPreferenceInteger(preference, _DETAILING_NO_OPTION)
+        )
+        if actual != value:
+            raise RuntimeError(
+                f"section line preference {pref_name} did not persist: "
+                f"expected={value}, actual={actual}"
+            )
+
+
+def _reverse_section_cut_direction(adapter: Any, section: Any, *, label: str) -> None:
+    """Flip Section A-A's arrows right on Bottom View so arrows sit in the clear
+    right lane and Y=0 (shoulder seat) projects onto Section A-A's right end."""
+    dr_section = _early_bound(_early_bound(section, "IView").GetSection(), "IDrSection")
+    dr_section.SetReversedCutDirection(True)
+    rebuild_drawing(adapter, label=f"reverse {label} cut direction")
+    if not bool(dr_section.GetReversedCutDirection()):
+        raise RuntimeError(f"{label}: reversed cut direction did not persist")
+
+
+def _center_section_view(
+    adapter: Any, section: Any, target: tuple[float, float], *, label: str
+) -> None:
+    """Pin Section A-A's outline center to ``target`` after reversing cut direction."""
+    native = _early_bound(section, "IView")
+    outline = tuple(float(value) for value in native.GetOutline())
+    current = ((outline[0] + outline[2]) / 2.0, (outline[1] + outline[3]) / 2.0)
+    position = tuple(float(value) for value in native.Position)
+    moved = [position[axis] + target[axis] - current[axis] for axis in range(2)]
+    if native.SetViewPosition(double_array(moved), False) is not True:
+        raise RuntimeError(f"failed to center {label} at {target!r}")
+    rebuild_drawing(adapter, label=f"center {label}")
+    after = tuple(float(value) for value in native.GetOutline())
+    settled = ((after[0] + after[2]) / 2.0, (after[1] + after[3]) / 2.0)
+    if math.dist(settled, target) > 1e-4:
+        raise RuntimeError(f"{label} center {settled!r} did not persist at {target!r}")
+
+
+def _add_section_axis_centerline(adapter: Any, view: Any) -> None:
+    """Draw one continuous coaxial axis centerline through both #4-40 tapped
+    holes in Section A-A's own view sketch (rules 10 and 26).
+
+    Matches ``draw_pd_transgear_thumbnut``: activate the section view and
+    transform sheet coordinates through the view sketch's
+    ``ModelToSketchTransform`` so the centerline stays view-owned and renders
+    in PDF output.
+    """
+    overshoot_m = _SECTION_CENTERLINE_OVERSHOOT_MM / 1000.0
+    height_m = BLOCK_HEIGHT / 1000.0
+    ends = [
+        model_point_in_view(
+            adapter, view, (0.0, y_m, 0.0), label=f"section axis end y={y_m:.6f}"
+        )
+        for y_m in (-overshoot_m, height_m + overshoot_m)
+    ]
+    middle = model_point_in_view(
+        adapter, view, (0.0, height_m / 2.0, 0.0), label="section axis midpoint"
+    )
+    native = _early_bound(view, "IView")
+    outline = tuple(float(value) for value in native.GetOutline())
+    if not (outline[0] < middle[0] < outline[2] and outline[1] < middle[1] < outline[3]):
+        raise RuntimeError(
+            f"section axis midpoint {middle!r} falls outside section outline {outline!r}"
+        )
+    expected_span = (BLOCK_HEIGHT + 2.0 * _SECTION_CENTERLINE_OVERSHOOT_MM) * _S
+    if abs(math.dist(*ends) - expected_span) > 1e-4 or abs(ends[0][1] - ends[1][1]) > 1e-5:
+        raise RuntimeError(
+            f"section axis endpoints {ends!r} do not match horizontal span {expected_span:.6f}"
+        )
+    draw = adapter.currentModel
+    drawing = _early_bound(draw, "IDrawingDoc")
+    if not drawing.ActivateView(view_name(adapter, view)):
+        raise RuntimeError("failed to activate section A-A for its axis centerline")
+    draw.ClearSelection2(True)
+    sketch = _early_bound(native.GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    points = [
+        tuple(
+            float(value)
+            for value in _early_bound(
+                _early_bound(
+                    utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint"
+                ).MultiplyTransform(transform),
+                "IMathPoint",
+            ).ArrayData
+        )
+        for x, y in ends
+    ]
+    sketch_manager = _early_bound(draw.SketchManager, "ISketchManager")
+    previous_add_to_db = bool(sketch_manager.AddToDB)
+    sketch_manager.AddToDB = True
+    try:
+        centerline = sketch_manager.CreateCenterLine(*points[0], *points[1])
+    finally:
+        sketch_manager.AddToDB = previous_add_to_db
+    if centerline is None:
+        raise RuntimeError("failed to create vertical axis centerline in Section A-A")
+    line = _early_bound(centerline, "ISketchLine")
+    for expected, accessor in zip(points, ("GetStartPoint2", "GetEndPoint2"), strict=True):
+        placed = _early_bound(adapter._get_attr_or_call(line, accessor), "ISketchPoint")
+        actual = (float(placed.X), float(placed.Y), float(placed.Z))
+        if max(abs(a - b) for a, b in zip(actual, expected, strict=True)) > 1e-9:
+            raise RuntimeError(
+                f"section axis {accessor} drifted: actual={actual!r}, expected={expected!r}"
+            )
+    segment = _early_bound(centerline, "ISketchSegment")
+    segment.Color = 0  # COLORREF black
+    segment.Style = _SW_LINE_CENTER
+    draw.ClearSelection2(True)
+    rebuild_drawing(adapter, label="section A-A coaxial tap axis centerline")
+    if int(segment.Color) != 0 or int(segment.Style) != _SW_LINE_CENTER:
+        raise RuntimeError(
+            "section A-A axis centerline did not keep black centerline style: "
+            f"color={int(segment.Color)}, style={int(segment.Style)}"
+        )
+    _telemetry.success(
+        f"section A-A vertical axis centerline drawn {ends[0]!r} -> {ends[1]!r} "
+        f"(view sketch {points[0]!r} -> {points[1]!r})"
+    )
 
 
 def _name_thumb_tap_mate(display: Any) -> None:
@@ -1165,6 +1405,10 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
+    # SolidWorks snapshots swDetailingSectionViewLineStyleDisplay onto the
+    # parent view at place_view() time, so configure StandardWithConnector (0)
+    # before placing any view on the sheet.
+    _set_connected_section_lines(drawing_model)
 
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=VIEW_SCALE)
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=VIEW_SCALE)
@@ -1186,25 +1430,39 @@ def build(adapter: Any) -> dict[str, str]:
         center_y=BOTTOM_CENTER[1],
         label="bottom",
     )
+    # Cut Section A-A vertically across the open hex face of Bottom View (no
+    # coincident solid hex-corner edge as on Front View), so the connected
+    # phantom cutting-plane line runs unmistakably unbroken from arrow to arrow.
     section = create_section_view(
         adapter,
-        right,
+        bottom,
         line_start=(
-            RIGHT_CENTER[0],
-            _elev_y(RIGHT_CENTER, BLOCK_HEIGHT) + _SECTION_OVERSHOOT,
+            BOTTOM_CENTER[0],
+            BOTTOM_CENTER[1] + _HALF_AC + _SECTION_OVERSHOOT,
         ),
-        line_end=(RIGHT_CENTER[0], _elev_y(RIGHT_CENTER, 0.0) - _SECTION_OVERSHOOT),
+        line_end=(
+            BOTTOM_CENTER[0],
+            BOTTOM_CENTER[1] - _HALF_AC - _SECTION_OVERSHOOT,
+        ),
         view_xy=SECTION_CENTER,
         section_label="A",
         scale=VIEW_SCALE,
         label="hex-axis section through the corners",
     )
+    _reverse_section_cut_direction(adapter, section, label="section A-A")
+    _center_section_view(adapter, section, SECTION_CENTER, label="section A-A")
     set_hidden_lines_removed(adapter, section)
     _section_caption_without_scale(section)
     rebuild_drawing(adapter, label="section A-A caption without scale")
     _assert_material_hatch(section)
+    top_threads = import_cosmetic_threads(adapter, top)
+    section_threads = import_cosmetic_threads(adapter, section)
+    _telemetry.info(
+        f"imported cosmetic threads: top={top_threads!r}, section={section_threads!r}"
+    )
     shown = _show_section_cosmetic_threads(adapter, section, label="section A-A")
     _telemetry.info(f"showed {shown} cosmetic thread(s) in section A-A")
+    _add_section_axis_centerline(adapter, section)
 
     right_annotations = curate_view_dimensions(
         adapter,
@@ -1246,10 +1504,6 @@ def build(adapter: Any) -> dict[str, str]:
         display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
         dimension = _early_bound(display.GetDimension2(0), "IDimension")
         _assert_ordinary_location(display, dimension, name)
-        if name in END_VIEW_HIDDEN_LOCATIONS:
-            annotation.Visible = 3
-            if annotation.Visible != 3:
-                raise RuntimeError(f"{name}: end-view location did not hide")
     set_dimension_callouts(adapter, [*right_annotations, *top_annotations], DIMENSION_CALLOUTS)
     _group_flat_locations(adapter, right, right_annotations)
     # Blank the location sketch again now its dimensions are in; every front
@@ -1287,9 +1541,11 @@ def build(adapter: Any) -> dict[str, str]:
         label="#4-40 thumb-screw tap",
     )
     _omit_tap_thread_class(thumb_callout, label="#4-40 thumb-screw tap")
-    _reference_thread_depth(thumb_callout)
+    thumb_drill_variable = _format_thumb_tap_callout(thumb_callout)
     set_hole_callout_precision(
-        thumb_callout, TAP_CALLOUT_PRECISION, label="#4-40 thumb-screw tap depths"
+        thumb_callout,
+        {thumb_drill_variable: HOLE_CALLOUT_DIA_PLACES},
+        label="#4-40 thumb-screw tap drill",
     )
     _name_thumb_tap_mate(thumb_callout)
     rod_callout = add_native_hole_callout(
@@ -1309,13 +1565,24 @@ def build(adapter: Any) -> dict[str, str]:
     removed = remove_notes_matching(adapter, TAPPED_HOLE_NOTE)
     _telemetry.info(f"removed {removed} automatic {TAPPED_HOLE_NOTE!r} note(s)")
 
-    # Bottom seat flatness callout on section A-A's bottom edge beside the rod
-    # tap, clear of the section caption.
+    # Bottom seat note on section A-A's Y=0 shoulder-seat face (lower half,
+    # clear of the rod tap on the centerline and clear of the section caption).
+    seat_offset_m = 0.35 * (HEX_AC / 2.0) / 1000.0
+    seat_candidates = [
+        model_point_in_view(
+            adapter,
+            section,
+            (sign * seat_offset_m, 0.0, 0.0),
+            label=f"MHA-MG-04 shoulder seat {sign:+.0f}X",
+        )
+        for sign in (-1.0, 1.0)
+    ]
+    seat_entity_xy = min(seat_candidates, key=lambda pt: pt[1])
     add_attached_note(
         adapter,
         section,
-        text=SEAT_NOTE,
-        entity_xy=(SECTION_CENTER[0] + _PICK_DX, _elev_y(SECTION_CENTER, 0.0)),
+        text=SEAT_NOTE_DISPLAY,
+        entity_xy=seat_entity_xy,
         note_xy=SEAT_NOTE_XY,
         label="MHA-MG-04 shoulder seat",
     )
