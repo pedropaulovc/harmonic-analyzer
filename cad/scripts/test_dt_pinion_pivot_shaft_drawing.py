@@ -116,30 +116,59 @@ def test_part_stamps_make_critical_drawing_properties() -> None:
     assert int(spec["quantity"]) == 1
 
 
-def test_set_pin_holes_print_only_size_and_the_match_drill() -> None:
-    # Option E-a: the strap sets the stations at assembly (back-flush, cluster
-    # at the back stop), so the print carries the size and the match-drill
-    # callout, never a station a floating length band would contradict.
+def test_set_pin_holes_print_size_match_drill_and_ref_stations() -> None:
+    # Option E-a: the two MHA-DT-14 straps arrive undrilled (owner ruling
+    # 2026-11-21) and MHA-DT-00 STEP 16 positions them along the shaft before
+    # match-drilling both together, so the model marks only the size while the
+    # sheet adds 2X, names the straps and locating step, and adds REF axial
+    # stations from each dome rim.
     marked = set().union(*dt_pinion_pivot_shaft_spec.DRAWING_DIMENSIONS.values())
     assert {"PinHoleDia"} <= marked
     assert not any(name.startswith("PinHole") and name.endswith("Z") for name in marked)
     callout = drawing.DIMENSION_CALLOUTS["PinHoleDia"]
     # The hole specification only (Main's re-ruling, 2026-09-26): the
-    # drilling pose is MHA-DT-00's SHAFT DRILL SET, whose step names the hole;
-    # the callout keeps the match-drill, its strap and the pin's fit (rule 7:
-    # at most two lines of words).
+    # drilling pose is MHA-DT-00's SHAFT DRILL SET; the callout keeps the
+    # match-drill, 1 per strap, the locating assembly step and the pin's fit
+    # (rule 4 form 2; rule 7: at most two lines of words; rule 26: 2X count).
     import _config
+    from dt_drive_train_steps import step_ref
 
     pin = _config.parts("dt-vn-pinion-strap-pin")["number"]
     strap = _config.parts("dt-pinion-bracket")["number"]
+    step = step_ref("straps-pinned-to-torque-shaft")
+    assert drawing.PIN_HOLE_PREFIX == "2X "
+    assert "2 PL" not in callout
+    assert callout.startswith("MATCH-DRILL THRU AT ASSEMBLY")
     assert len(callout.split("\n")) <= 2
-    assert strap in callout and pin in callout
+    assert f"1 PER {strap} STRAP" in callout
+    assert f"LOCATE PER {step}" in callout
+    assert f"{pin} MUST DRIVE" in callout
     # Sheet text: a wording edit never re-keys the part.
     assert not hasattr(dt_pinion_pivot_shaft_spec, "PIN_HOLE_CALLOUT")
     assert dt_pinion_pivot_shaft_spec.PIN_HOLE_DIA == 25.4 / 16.0
     assert dt_pinion_pivot_shaft_spec.PIN_HOLE_BAND == pytest.approx(
         (0.0025 * 25.4, 0.0)
     )
+    # REF axial stations import from PinHoleProfile and baseline-stack above
+    # the shaft from the front dome rim, shortest inside: (.65), (7.09), 7.71,
+    # then (7.81) outermost.
+    spec = dt_pinion_pivot_shaft_spec
+    assert drawing.PIN_HOLE_REF_FEATURE == "PinHoleProfile"
+    assert drawing.PIN_HOLE_REF_PLACES == 2
+    assert drawing.PIN_HOLE_REF_EXPECTED_MM == {
+        "PinHoleFrontZ": spec.PIN_HOLE_Z[0],
+        "PinHoleBackZ": spec.PIN_HOLE_Z[1],
+    }
+    assert set(drawing.PIN_HOLE_REF_KEEP) == set(drawing.PIN_HOLE_REF_EXPECTED_MM)
+    assert (
+        drawing.SHAFT_UPPER_FLANK_Y
+        < drawing.PIN_HOLE_REF_KEEP["PinHoleFrontZ"][1]
+        < drawing.PIN_HOLE_REF_KEEP["PinHoleBackZ"][1]
+        < drawing.PROFILE_KEEP["ShaftLength"][1]
+        < drawing.PROFILE_KEEP["OverallLength"][1]
+    )
+    # Detail A letter sits below the shaft so it clears the (.65) REF above.
+    assert drawing.DETAIL_LETTER_XY[1] < drawing.SHAFT_LOWER_FLANK_Y
 
 
 # The shared callout-placement helper (_drawing_annotation_extent), pinned

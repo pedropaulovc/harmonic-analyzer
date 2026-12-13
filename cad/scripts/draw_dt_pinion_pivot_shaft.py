@@ -20,7 +20,9 @@ import sys
 from typing import Any
 
 from solidworks_mcp.adapters.com_variant import double_array
+from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
+    curate_dimensions,
     dimension_name,
     place_view,
     view_name,
@@ -37,12 +39,18 @@ from _drawing_common import (
     read_required_properties,
     stamp_drawing_summary,
 )
-from _drawing_dimension_import import curate_view_dimensions
+from _drawing_dimension_import import (
+    _model_item_paths,
+    _select_model_feature,
+    curate_view_dimensions,
+    delete_unnamed_imports,
+)
 from _drawing_dimensions import (
     assert_imported_precision,
     set_dimension_callouts,
     set_reference_dimension,
 )
+from _drawing_edge_dimensions import assert_dimension_measures
 from _drawing_finish import add_surface_finish
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view
@@ -55,6 +63,7 @@ from _paths import CAD_ROOT
 from _session import run_build
 from _surface_finish import surface_finish_by_key
 import _telemetry
+from dt_drive_train_steps import step_ref
 from dt_pinion_pivot_shaft_spec import (
     CAP_RADIUS,
     CAP_SAG,
@@ -96,20 +105,21 @@ SHEET_SCALE = (1.0, 1.0)
 # Side view (*Right): axis horizontal as turned in the lathe. Model -Z runs
 # right, so the front end (part origin) is on the right and the body runs left.
 # All dimensions live on a Right-plane sketch and import natively; no end view.
-PROFILE_CENTER = (0.170, 0.200)
+PROFILE_CENTER = (0.170, 0.192)
 _MM = SHEET_SCALE[0] / 1000.0
 # The view centres on the bar's bounding box, crowns included.
 FRONT_END_X = PROFILE_CENTER[0] + (OVERALL_LEN / 2.0 - CAP_SAG) * _MM
 FRONT_TIP_X = FRONT_END_X + CAP_SAG * _MM
 BACK_END_X = FRONT_END_X - SHAFT_LEN * _MM
 FRONT_PIN_X = FRONT_END_X - PIN_HOLE_Z[0] * _MM
+BACK_PIN_X = FRONT_END_X - PIN_HOLE_Z[1] * _MM
 SHAFT_LOWER_FLANK_Y = PROFILE_CENTER[1] - SHAFT_DIA * _MM / 2.0
 SHAFT_UPPER_FLANK_Y = PROFILE_CENTER[1] + SHAFT_DIA * _MM / 2.0
 # 1:2 isometric (1:1 runs ~190 mm and exceeds the band), below the profile
 # between the notes and title block (x = 0.216).
-ISO_CENTER = (0.150, 0.110)
+ISO_CENTER = (0.150, 0.105)
 ISO_SCALE = (1, 2)
-ISO_NOTE_XY = (0.115, 0.082)
+ISO_NOTE_XY = (0.115, 0.077)
 
 # O.D. keeps the bought ground bar's band (fit audit F22) and names its mate.
 # MHA-DT-18 bores are reamed .2510 using this shaft as gauge (owner ruling
@@ -119,16 +129,39 @@ SHAFT_FIT_CALLOUT = (
     f"RUNS IN {_BLOCK['number']} "
     f"{str(_BLOCK['title']).upper().removeprefix('PINION ')} BORES"
 )
-# Spring-pin hole (+.0025/0 per ASME B18.8.2): callout names the pin as gauge
-# (fit audit F15) and the match-drill with the strap; MHA-DT-00 owns the setup.
+# Spring-pin holes (+.0025/0 per ASME B18.8.2): callout names the 2X count,
+# the two MHA-DT-14 straps (1 hole per strap, undrilled per owner ruling
+# 2026-11-21), the locating assembly step (MHA-DT-00 STEP 16, SHAFT DRILL SET),
+# and the pin as gauge (fit audit F15; drawing-guidelines rule 4 form 2).
 STRAP_NUMBER = _config.parts("dt-pinion-bracket")["number"]
 STRAP_PIN_NUMBER = _config.parts("dt-vn-pinion-strap-pin")["number"]
+SHAFT_DRILL_STEP_KEY = "straps-pinned-to-torque-shaft"
+SHAFT_DRILL_STEP = step_ref(SHAFT_DRILL_STEP_KEY)
+PIN_HOLE_PREFIX = "2X "
 PIN_HOLE_CALLOUT = "\n".join(
     (
-        f"MATCH-DRILL THRU AT ASSEMBLY IN {STRAP_NUMBER}, 2 PL",
-        f"{STRAP_PIN_NUMBER} MUST DRIVE",
+        f"MATCH-DRILL THRU AT ASSEMBLY, 1 PER {STRAP_NUMBER} STRAP",
+        f"LOCATE PER {SHAFT_DRILL_STEP}; {STRAP_PIN_NUMBER} MUST DRIVE",
     )
 )
+# Axial reference stations of the two match-drilled pin holes from the front
+# cylindrical-body end (model origin z = 0, right dome rim): imported as
+# unmarked native dimensions from PinHoleProfile and parenthesized as REF at
+# the inch sheet's two-place default (never controlling; MHA-DT-00 STEP 16
+# sets the actual stations while body length floats +/-.01).
+PIN_HOLE_REF_FEATURE = "PinHoleProfile"
+PIN_HOLE_REF_EXPECTED_MM = {
+    "PinHoleFrontZ": PIN_HOLE_Z[0],
+    "PinHoleBackZ": PIN_HOLE_Z[1],
+}
+PIN_HOLE_REF_PLACES = 2
+PIN_HOLE_REF_KEEP = {
+    # Baseline stack above the shaft from the right dome rim, shortest inside:
+    # (.65) innermost left of its witness (clear of Ra 63), then (7.09), then
+    # 7.71 CYLINDRICAL BODY, then (7.81) outermost.
+    "PinHoleFrontZ": (FRONT_PIN_X - 0.016, 0.210),
+    "PinHoleBackZ": ((BACK_PIN_X + FRONT_END_X) / 2.0, 0.224),
+}
 DIMENSION_CALLOUTS = {
     "ShaftDia": SHAFT_FIT_CALLOUT,
     # The overall (reference) runs tip to tip over it; this is the cylinder.
@@ -233,16 +266,16 @@ for _name, _z in zip(("cross_hole_front", "cross_hole_back"), PIN_HOLE_Z, strict
 
 PROFILE_KEEP = {
     # Over the bar, stacked: the overall (reference) outermost, tip to tip,
-    # the body length under it, end face to end face.
-    "OverallLength": (PROFILE_CENTER[0], 0.252),
-    "ShaftLength": (PROFILE_CENTER[0], 0.234),
+    # the body length under it, end face to end face, over the REF pin stations.
+    "OverallLength": (PROFILE_CENTER[0], 0.256),
+    "ShaftLength": (PROFILE_CENTER[0], 0.241),
     # Right of the front end, outside the witness pair and above DETAIL A so
     # the ~90 mm fit callout clears both the pin-hole leader and the left border.
     "ShaftDia": (FRONT_END_X + 0.012, PROFILE_CENTER[1] - 0.012),
-    # Set-pin holes show as solid circles in the side view; only size prints
-    # (match-drill callout sets location). Placed left of the front hole so the
-    # leader leaves the right end of the text block cleanly.
-    "PinHoleDia": (PROFILE_CENTER[0] - 0.005, PROFILE_CENTER[1] - 0.028),
+    # Set-pin holes show as solid circles in the side view; size and match-drill
+    # callout sit below the shaft, left of the front hole so the leader leaves
+    # the right end of the text block cleanly while REF stations sit above.
+    "PinHoleDia": (PROFILE_CENTER[0] - 0.015, PROFILE_CENTER[1] - 0.032),
 }
 
 # DETAIL A (5:1): the 1.2 mm crown crowds the overall and body witnesses at 1:1,
@@ -262,9 +295,9 @@ if DETAIL_RADIUS_MM <= abs(
     raise AssertionError("DETAIL A's fence must take in the crown's apex and its rim")
 # The label anchors at its top centre, under the crown's callout.
 DETAIL_LABEL_XY = (DETAIL_CENTER[0], DETAIL_CENTER[1] - _DETAIL_FENCE_R - 0.032)
-# Detail circle letter up-left of the front end, left of the length witnesses
-# and clear of the diameter's upper dimension line.
-DETAIL_LETTER_XY = (FRONT_END_X - 0.010, PROFILE_CENTER[1] + 0.012)
+# Detail circle letter down-left of the front end, clear of the (.65) REF
+# station above, the pin-hole leader to the left and ShaftDia to the right.
+DETAIL_LETTER_XY = (FRONT_END_X - 0.005, PROFILE_CENTER[1] - 0.011)
 
 # Place short-dimension callouts outside the witness pair; template dimension
 # text averages ~2.75 mm per character.
@@ -302,7 +335,7 @@ DETAIL_KEEP = {
 # callout. Explicit char height avoids oversized template defaults (#1015).
 FINISH_CHAR_HEIGHT = 0.0025
 BEARING_FINISH_EDGE = (PROFILE_CENTER[0] - 0.055, SHAFT_UPPER_FLANK_Y)
-BEARING_FINISH_SYMBOL = (BEARING_FINISH_EDGE[0], SHAFT_UPPER_FLANK_Y + 0.013)
+BEARING_FINISH_SYMBOL = (BEARING_FINISH_EDGE[0], SHAFT_UPPER_FLANK_Y + 0.011)
 
 
 def _bearing_face(view: Any) -> Any:
@@ -397,6 +430,105 @@ def _front_end_detail(adapter: Any, profile: Any) -> Any:
     if len(letter) != 2 or math.dist(letter, DETAIL_LETTER_XY) > 1e-8:
         raise RuntimeError(f"the detail circle's letter did not persist: {letter}")
     return detail
+
+
+_DIMENSION_TEXT_PREFIX = 1  # swDimensionTextParts_e.swDimensionTextPrefix
+_INSERT_DIMS_NOT_MARKED = 0x80000  # swInsertAnnotation_e.swInsertDimensionsNotMarkedForDrawing
+
+
+def _set_pin_hole_count_prefix(adapter: Any, annotations: list[Any]) -> None:
+    """Write ``PIN_HOLE_PREFIX`` ahead of ``PinHoleDia``'s native Ø glyph."""
+    matches = [
+        annotation
+        for annotation in annotations
+        if dimension_name(adapter, annotation) == "PinHoleDia"
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"profile does not carry exactly one PinHoleDia, found {len(matches)}"
+        )
+    annotation = _early_bound(matches[0], "IAnnotation")
+    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+    native = str(display.GetText(_DIMENSION_TEXT_PREFIX) or "")
+    if native.lstrip().startswith(PIN_HOLE_PREFIX.strip()):
+        raise RuntimeError(f"PinHoleDia prefix {native!r} already carries 2X")
+    prefix = PIN_HOLE_PREFIX + (native or "<MOD-DIAM>")
+    display.SetText(_DIMENSION_TEXT_PREFIX, prefix)
+    actual = str(display.GetText(_DIMENSION_TEXT_PREFIX) or "")
+    if actual != prefix:
+        raise RuntimeError(
+            f"PinHoleDia prefix {prefix!r} did not persist, read {actual!r}"
+        )
+
+
+def _import_pin_hole_station_references(adapter: Any, profile: Any) -> None:
+    """Import ``PinHoleFrontZ`` and ``PinHoleBackZ`` from ``PinHoleProfile`` as REF.
+
+    Both sit on the Right-plane ``PinHoleProfile`` sketch (unmarked so the part
+    never exports them as controlling features) and baseline-dimension both
+    cross-holes from the front cylindrical-body dome rim (model z = 0).
+    """
+    draw = adapter.currentModel
+    drawing = _early_bound(draw, "IDrawingDoc")
+    profile_name = view_name(adapter, profile)
+    if not drawing.ActivateView(profile_name):
+        raise RuntimeError(f"failed to activate {profile_name!r} for REF stations")
+    draw.ClearSelection2(True)
+    if not draw.Extension.SelectByID2(
+        profile_name, "DRAWINGVIEW", 0.0, 0.0, 0.0, False, 0, null_callout(), 0
+    ):
+        raise RuntimeError(f"failed to select drawing view {profile_name!r}")
+    paths = _model_item_paths(adapter, profile)
+    _select_model_feature(adapter, PIN_HOLE_REF_FEATURE, paths=paths)
+    result = adapter._attempt(
+        lambda: drawing.InsertModelAnnotations3(
+            1,  # swImportModelItemsFromSelectedFeature
+            _INSERT_DIMS_NOT_MARKED,
+            False,
+            True,
+            True,
+            False,
+        )
+    )
+    draw.ClearSelection2(True)
+    if not result or isinstance(result, str):
+        raise RuntimeError(
+            f"{PIN_HOLE_REF_FEATURE}: unmarked model-item import returned no dimensions"
+        )
+    imported = delete_unnamed_imports(
+        adapter, [_early_bound(item, "IAnnotation") for item in result]
+    )
+    names = {dimension_name(adapter, ann) for ann in imported}
+    delete = tuple(sorted(name for name in names if name and name not in PIN_HOLE_REF_KEEP))
+    curated = curate_dimensions(
+        adapter, imported, delete=delete, reposition=dict(PIN_HOLE_REF_KEEP)
+    )
+    present = {dimension_name(adapter, ann) for ann in curated}
+    if present != set(PIN_HOLE_REF_KEEP):
+        raise RuntimeError(
+            f"expected REF pin-hole stations {sorted(PIN_HOLE_REF_KEEP)}, "
+            f"found {sorted(present)} (imported={sorted(names)})"
+        )
+    curated = curate_dimensions(adapter, curated, reposition=dict(PIN_HOLE_REF_KEEP))
+    extension = _early_bound(draw.Extension, "IModelDocExtension")
+    for annotation in curated:
+        name = dimension_name(adapter, annotation)
+        expected_mm = PIN_HOLE_REF_EXPECTED_MM[name]
+        display = _early_bound(
+            _early_bound(annotation, "IAnnotation").GetSpecificAnnotation(),
+            "IDisplayDimension",
+        )
+        assert_dimension_measures(
+            adapter, display, expected_mm=expected_mm, label=name, tolerance_mm=1e-4
+        )
+        set_reference_dimension(adapter, annotation, label=name)
+        places = int(display.GetPrimaryPrecision2())
+        if places == -2:  # swPrecisionFollowsDocumentSetting
+            places = int(extension.GetUserPreferenceInteger(49, 0))
+        if places != PIN_HOLE_REF_PLACES:
+            raise RuntimeError(
+                f"{name}: prints {places} places, expected {PIN_HOLE_REF_PLACES}"
+            )
 
 
 def _set_spherical_reference(adapter: Any, annotation: Any, *, label: str) -> None:
@@ -498,7 +630,9 @@ def build(adapter: Any) -> dict[str, str]:
         DRAWING_PRECISION_BY_NAME,
     )
     set_dimension_callouts(adapter, profile_annotations, DIMENSION_CALLOUTS)
+    _set_pin_hole_count_prefix(adapter, profile_annotations)
     set_dimension_callouts(adapter, detail_annotations, {"CapFrontSag": CROWN_CALLOUT})
+    _import_pin_hole_station_references(adapter, profile)
     # Overall length (body plus both crowns) is reference; plain "(189.4)"
     # because the diameter helper's "(<MOD-DIAM>" prefix inserts a Ø symbol.
     overall = [
