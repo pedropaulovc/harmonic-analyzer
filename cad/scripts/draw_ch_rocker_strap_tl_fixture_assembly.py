@@ -249,11 +249,13 @@ BLANK_OUTLINE: dict[str, tuple[Point3, Point3]] = {
         (spec.BLANK_LENGTH, -spec.BLANK_WIDTH, _BZ),
     ),
 }
-BLANK_TIP_MM: Point3 = (72.0, -spec.BLANK_WIDTH, _BZ)
-BLANK_LABEL_XY = (0.070, 0.184)
+BLANK_TIP_MM: Point3 = (132.0, -spec.BLANK_WIDTH, _BZ)
+BLANK_LABEL_XY = (0.068, 0.184)
 
 # --- Sheet 1 top-view datum, feature and setting callouts -----------------------
 # Each entry is (key, printed text, model tip mm, text top-left sheet m).
+# Each text box sits strictly to one side of its tip's X so its leader leaves
+# the near edge cleanly without clipping any line of text.
 # Above the plate: Z0/S1, Y0/S2 (opposite the hub), and the fence notches.
 # Below the plate: X0 end-stop face, phantom blank, uncovered hub counterbore
 # & tap, and S3 clamping-edge feeler no-go gap at clamp 4.
@@ -264,24 +266,24 @@ PLAN_FEATURE_NOTES: tuple[tuple[str, str, Point3, tuple[float, float]], ...] = (
     (
         "plate_top_s1",
         f"Z0: PLATE TOP\nS1: {_TOP_READ} MAX (12 IN X)",
-        (65.0, -8.0, 0.0),
-        (0.048, 0.252),
+        (80.0, -8.0, 0.0),
+        (0.044, 0.253),
     ),
     (
         "fence_face_s2",
         f"Y0: FENCE FACE\nS2: {_FENCE_READ} MAX (NOTCH-NOTCH)",
         (spec.plate.HUB_X, 0.0, 0.0),
-        (0.114, 0.252),
+        (0.136, 0.253),
     ),
     (
         "fence_notch",
-        "FENCE NOTCH\n(2X)",
-        (298.0, 2.0, 0.0),
-        (0.190, 0.252),
+        "FENCE NOTCH (2X)",
+        (310.0, 2.0, 0.0),
+        (0.167, 0.264),
     ),
     (
         "end_stop_x0",
-        "X0: END-STOP FACE",
+        "X0: END-STOP\nFACE",
         (0.0, -56.0, 0.0),
         (0.017, 0.184),
     ),
@@ -289,13 +291,13 @@ PLAN_FEATURE_NOTES: tuple[tuple[str, str, Point3, tuple[float, float]], ...] = (
         "hub_cbore",
         "HUB COUNTERBORE\n& #10-32 TAP",
         (spec.plate.HUB_X, spec.plate.HUB_Y - spec.plate.HUB_CBORE_DIA / 2.0, 0.0),
-        (0.130, 0.184),
+        (0.135, 0.184),
     ),
     (
         "clamp_gap_s3",
         f"S3: {_KNIFE_LEAF} FEELER NO-GO\nCLAMPING EDGE (4X)",
         (spec.CLAMP_POSITIONS[3][0], -spec.BLANK_WIDTH, 0.0),
-        (0.176, 0.184),
+        (0.1975, 0.172),
     ),
 )
 
@@ -343,7 +345,7 @@ ISO_BALLOON_ANCHORS: dict[str, BalloonAnchor] = {
 }
 ISO_BALLOON_XY: dict[str, tuple[float, float]] = {
     WASHER: (0.132, 0.140),
-    SCREW: (0.068, 0.096),
+    SCREW: (0.056, 0.108),
 }
 
 # --- Sheet 2: shaded exploded isometric view (3:4) ------------------------------
