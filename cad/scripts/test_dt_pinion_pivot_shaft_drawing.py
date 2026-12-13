@@ -121,7 +121,7 @@ def test_set_pin_holes_print_size_match_drill_and_ref_stations() -> None:
     # 2026-11-21) and MHA-DT-00 STEP 16 positions them along the shaft before
     # match-drilling both together, so the model marks only the size while the
     # sheet adds 2X, names the straps and locating step, and adds REF axial
-    # stations from each dome rim.
+    # stations from the front dome rim.
     marked = set().union(*dt_pinion_pivot_shaft_spec.DRAWING_DIMENSIONS.values())
     assert {"PinHoleDia"} <= marked
     assert not any(name.startswith("PinHole") and name.endswith("Z") for name in marked)

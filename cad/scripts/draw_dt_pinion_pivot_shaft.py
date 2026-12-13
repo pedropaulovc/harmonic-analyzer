@@ -495,11 +495,15 @@ def _import_pin_hole_station_references(adapter: Any, profile: Any) -> None:
         raise RuntimeError(
             f"{PIN_HOLE_REF_FEATURE}: unmarked model-item import returned no dimensions"
         )
-    imported = delete_unnamed_imports(
-        adapter, [_early_bound(item, "IAnnotation") for item in result]
-    )
-    names = {dimension_name(adapter, ann) for ann in imported}
-    delete = tuple(sorted(name for name in names if name and name not in PIN_HOLE_REF_KEEP))
+    named = [
+        (dimension_name(adapter, ann), ann)
+        for ann in (_early_bound(item, "IAnnotation") for item in result)
+    ]
+    imported = [ann for _, ann in named]
+    if any(not name for name, _ in named):
+        imported = delete_unnamed_imports(adapter, imported)
+    names = {name for name, _ in named if name}
+    delete = tuple(sorted(name for name in names if name not in PIN_HOLE_REF_KEEP))
     curated = curate_dimensions(
         adapter, imported, delete=delete, reposition=dict(PIN_HOLE_REF_KEEP)
     )
@@ -522,12 +526,17 @@ def _import_pin_hole_station_references(adapter: Any, profile: Any) -> None:
             adapter, display, expected_mm=expected_mm, label=name, tolerance_mm=1e-4
         )
         set_reference_dimension(adapter, annotation, label=name)
-        places = int(display.GetPrimaryPrecision2())
-        if places == -2:  # swPrecisionFollowsDocumentSetting
-            places = int(extension.GetUserPreferenceInteger(49, 0))
+        primary = int(display.GetPrimaryPrecision2())
+        places = primary
+        # swDimensionPrecisionSettings_e.swPrecisionFollowsDocumentSetting = -2:
+        # read the drawing's linear-dimension default (swconst R2026x:
+        # swDetailingLinearDimPrecision = 24, swDetailingLinearDimension = 206).
+        if primary == -2:
+            places = int(extension.GetUserPreferenceInteger(24, 206))
         if places != PIN_HOLE_REF_PLACES:
             raise RuntimeError(
-                f"{name}: prints {places} places, expected {PIN_HOLE_REF_PLACES}"
+                f"{name}: prints {places} places (primary {primary}), "
+                f"expected {PIN_HOLE_REF_PLACES}"
             )
 
 
