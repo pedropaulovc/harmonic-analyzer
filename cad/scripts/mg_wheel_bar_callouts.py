@@ -57,8 +57,13 @@ SCREW_LINE_NOTE = (
     "1. EACH .196 HOLE TO ITS MHA-SH-02 TAP:\n"
     "   OFFSET UP TO .003 OVER MHA-SH-VN-53 CLEARANCE."
 )
+# Note 2: every pin-hole location prints REF, so the note names who owns
+# them (drawing-guidelines.md rule 4, form 2): MHA-PN-02's CNC-drilled 1/16
+# pilots (pn_pen_hanger_spec.PIN_PILOT_DRILL) guide the drill, at the strap
+# position MHA-PN-00 step 7D sets (pn_pen_assembly_sheet.ASSEMBLY_STEPS).
 PIN_HOLE_NOTE = (
-    "2. MATCH-DRILL WITH MHA-PN-02; BOND MHA-PN-08\n"
+    "2. MATCH-DRILL THROUGH MHA-PN-02 1/16 PILOTS\n"
+    "   PER MHA-PN-00 STEP 7D; BOND MHA-PN-08\n"
     "   (LOCTITE 638, CLEARANCE .0045 MAX)."
 )
 DRAWING_NOTES = f"{SCREW_LINE_NOTE}\n{PIN_HOLE_NOTE}"
