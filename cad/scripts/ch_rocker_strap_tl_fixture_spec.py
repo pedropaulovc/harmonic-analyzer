@@ -142,13 +142,15 @@ FENCE_READING_IN = 0.001
 
 SCREW_TABLE_TITLE = "SCREW SCHEDULE"
 SCREW_TABLE_HEADER = ("ITEM", "NUMBER", "DESCRIPTION", "QTY", "THREAD", "TORQUE")
-BLANK_LABEL = "MHA-CH-13 BLANK, NOT PART OF THE FIXTURE"
+SETTING_TABLE_TITLE = "SETTING TABLE"
+SETTING_TABLE_HEADER = ("REF", "STEP", "TARGET", "RANGE/LIMIT", "INSTRUMENT")
+BLANK_LABEL = "MHA-CH-13 BLANK\n(NOT PART OF FIXTURE)"
 # The hold the strap traveler bonds each blank with for its outline
 # (shop-equipment consumables.hold-painters-tape-ca; plan tape_stack_mm),
 # named without a figure: the stack's band is the traveler's check.
 TAPE_NAME = "BLUE TAPE, CA GLUE, BLUE TAPE"
 
-STEP_WIDTH = 62  # characters a printed line, inside the sheet's right border
+STEP_WIDTH = 66  # characters a printed line, inside the sheet's right border
 
 
 def numbered(steps: tuple[str, ...], start: int = 1) -> tuple[str, ...]:
@@ -216,25 +218,25 @@ _STEPS: tuple[str, ...] = (
     f"TIGHTEN THE VISE ON ITEM {_P}'S LONG EDGES.",
     "SWEEP THE PLATE TOP ALONG X OVER 12 IN WITH A TEST INDICATOR IN "
     "THE SPINDLE.",
-    f"CHECK: THE INDICATOR READS WITHIN {_TOP_READING}.",
+    f"CHECK: THE INDICATOR READS WITHIN {_TOP_READING} (SETTING TABLE S1).",
 )
 _TOP_CHECK = len(_STEPS)
 # The plate's back edge seats on the fixed jaw each time the vise closes, so
 # tapping the plate round cannot square the fence (panel review 2026-11-30):
-# the remedy shims between the fixed jaw and the plate's low-reading end,
-# the one standing back from the indicator, which the leaf pushes out
-# toward it (one remedy per step, machinist review 2026-11-30; Codjiflo
-# review of #3934 round 1).
+# the remedy shims between the fixed jaw and the end standing farther back
+# toward the fixed jaw (+Y), which the leaf pushes forward (-Y) into line
+# (one remedy per step, machinist review 2026-11-30; Codjiflo review of
+# #3934 round 1; v57 machinist review named the horizontal +Y end).
 _STEPS += (
-    f"IF STEP {_TOP_CHECK} FAILS, A FEELER LEAF BETWEEN THE PARALLELS AND ITEM "
-    f"{_P}'S LOW END; REPEAT FROM STEP 2.",
+    f"IF STEP {_TOP_CHECK} FAILS, A FEELER LEAF BETWEEN THE PARALLELS AND THE "
+    f"LOWER (-Z) END OF ITEM {_P}; REPEAT FROM STEP 2.",
     "SWEEP THE FENCE FACE ALONG X BETWEEN THE FENCE NOTCHES.",
-    f"CHECK: THE INDICATOR READS WITHIN {_READING}.",
+    f"CHECK: THE INDICATOR READS WITHIN {_READING} (SETTING TABLE S2).",
 )
 _CHECK_STEP = len(_STEPS)
 _STEPS += (
     f"IF STEP {_CHECK_STEP} FAILS, A FEELER LEAF BETWEEN THE FIXED JAW AND "
-    f"ITEM {_P}'S LOW END; REPEAT FROM STEP 1.",
+    f"THE END OF ITEM {_P} STANDING FARTHER BACK (+Y); REPEAT FROM STEP 1.",
     "SET THE WORK ZERO: X0 ON THE END-STOP FACE, Y0 ON THE FENCE FACE OPPOSITE "
     "THE HUB HOLE, Z0 ON THE PLATE TOP.",
     f"SET EACH ITEM {_C} IN ITS POCKET, CLAMPING EDGE TOWARD THE FENCE, BACK "
@@ -254,9 +256,10 @@ _KNIFE_LEAF = f"{KNIFE_GAP_MAX_IN:.3f}".removeprefix("0")
 _SHIM_UNDER = f"{SHIM_UNDER_IN:.3f}".removeprefix("0")
 _FIRST = len(_STEPS) + 1
 _CLAMPED: tuple[str, ...] = (
-    "SEAT THE BLANK ON THE PLATE AGAINST FENCE AND END STOP.",
-    f"CHECK: EACH ITEM {_C}'S BACK FACE ON ITS WALL, A {_KNIFE_LEAF} FEELER LEAF "
-    "DOES NOT ENTER AT ITS CLAMPING EDGE.",
+    "SEAT THE BLANK ON THE PLATE AGAINST FENCE AND END STOP (ORIENT THE "
+    "END-MARK NICK PER MHA-CH-13 TRAVELER).",
+    f"CHECK: EACH ITEM {_C} AGAINST ITS WALL, A {_KNIFE_LEAF} FEELER LEAF "
+    "DOES NOT ENTER ITS CLAMPING EDGE (SETTING TABLE S3, SHEET 1).",
 )
 _KNIFE_CHECK = _FIRST + len(_CLAMPED) - 1
 _CLAMPED += (
@@ -269,6 +272,31 @@ _CLAMPED += (
 _CLAMP_CHECK = _FIRST + len(_CLAMPED) - 1
 _CLAMPED += (
     f"IF STEP {_CLAMP_CHECK} FAILS, RESEAT THE BLANK; REPEAT FROM STEP {_FIRST}.",
+)
+# Measurable assembly settings and acceptances (rule 22): printed in the
+# setting table on sheet 1 and marked S1-S3 on sheet 1's top view.
+SETTING_TABLE_ROWS: tuple[tuple[str, ...], ...] = (
+    (
+        "S1",
+        f"{_TOP_CHECK - 1}-{_TOP_CHECK}",
+        "PLATE TOP ALONG X (12 IN)",
+        f"{_TOP_READING} MAX",
+        "TEST INDICATOR",
+    ),
+    (
+        "S2",
+        f"{_CHECK_STEP - 1}-{_CHECK_STEP}",
+        "FENCE FACE BETWEEN NOTCHES",
+        f"{_READING} MAX",
+        "TEST INDICATOR",
+    ),
+    (
+        "S3",
+        f"{_KNIFE_CHECK}",
+        f"ITEM {_C} CLAMPING-EDGE GAP",
+        f"{_KNIFE_LEAF} NO-GO",
+        "FEELER LEAF",
+    ),
 )
 # The bond steps follow the traveler's (cad/process/ch_rocker_strap/plan.toml,
 # setup 3; owner rulings 2026-11-23: blue painter's tape on both faces, CA
@@ -295,7 +323,7 @@ _TAPED: tuple[str, ...] = (
     "BURNISH BOTH TAPES DOWN HARD, EDGES INCLUDED.",
     "RUN A ZIGZAG OF THICK CA ON THE PLATE'S TAPE.",
     "MIST ACCELERATOR ON THE BLANK'S TAPE.",
-    "LOWER THE BLANK, ITS FILE-NICKED END ON THE END STOP, AGAINST THE FENCE, "
+    "LOWER THE BLANK, ITS END-MARK NICK ON THE END STOP, AGAINST THE FENCE, "
     "IN 10 S.",
     "PRESS THE BLANK DOWN FOR 30 S.",
     "WAIT 1 MINUTE.",
@@ -311,12 +339,15 @@ _TAPED += (
     f"PUT ITEM {_W} ON THE BLANK, CENTRED OVER ITS HUB HOLE.",
     f"RUN ITEM {_S} THROUGH ITEM {_W} INTO ITEM {_P}, SNUG.",
 )
-# After the outline the hub hardware comes out and the clamps go back for
-# the next blank's Setup 2 (panel review 2026-11-30: the sheet had no way
-# back to step 1's state).
+# After the outline the hub hardware comes out, the bonded part and waste are
+# lifted off and the plate's tape and CA residue are cleaned before the clamps
+# go back for the next blank's Setup 2 (plan.toml Setup 4; v57 machinist
+# review).
 _AFTER_FIRST = _TAPE_FIRST + len(_TAPED)
 _AFTER: tuple[str, ...] = (
     f"AFTER THE OUTLINE, TAKE ITEM {_S} AND ITEM {_W} OUT.",
+    "LIFT WASTE AND PART OFF BY WORKING UNDER THE PLATE'S TAPE.",
+    f"PEEL THE PLATE'S TAPE AND CLEAN CA AND ADHESIVE OFF ITEM {_P}.",
     f"SET EACH ITEM {_C} BACK FOR THE NEXT BLANK: STEPS {_CLAMP_SET} AND "
     f"{_CLAMP_SET + 1}.",
 )

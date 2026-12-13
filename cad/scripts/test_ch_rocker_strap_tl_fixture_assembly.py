@@ -184,3 +184,48 @@ def test_exploded_items_clear_what_they_go_on() -> None:
     )
     assert clamp_tip > spec.plate.FENCE_HEIGHT
     assert math.isclose(offsets[spec.PLATE][2], 0.0)
+
+
+def test_setting_table_and_view_annotations_cover_all_measurable_settings() -> None:
+    assert spec.SETTING_TABLE_HEADER == (
+        "REF",
+        "STEP",
+        "TARGET",
+        "RANGE/LIMIT",
+        "INSTRUMENT",
+    )
+    refs = {row[0]: row for row in spec.SETTING_TABLE_ROWS}
+    assert list(refs) == ["S1", "S2", "S3"]
+    for row in spec.SETTING_TABLE_ROWS:
+        assert len(row) == len(spec.SETTING_TABLE_HEADER)
+    assert ".001 MAX" in refs["S1"][3] and "TEST INDICATOR" in refs["S1"][4]
+    assert ".001 MAX" in refs["S2"][3] and "TEST INDICATOR" in refs["S2"][4]
+    assert ".004 NO-GO" in refs["S3"][3] and "FEELER LEAF" in refs["S3"][4]
+    all_steps = " ".join((spec.ASSEMBLY_STEPS + "\n" + spec.BLANK_STEPS).split())
+    assert "SETTING TABLE S1" in all_steps
+    assert "SETTING TABLE S2" in all_steps
+    assert "SETTING TABLE S3, SHEET 1" in all_steps
+    # Step 8 names the physical horizontal end (+Y), not ambiguous "low end".
+    assert "STANDING FARTHER BACK (+Y)" in all_steps
+    assert "FIXED JAW AND ITEM 1'S LOW END" not in all_steps
+    # Cleanup steps exist between taking hub hardware out and reinstalling clamps.
+    assert "PEEL THE PLATE'S TAPE" in all_steps
+    # Sheet 1 feature leaders cover X0, Y0, Z0, fence notches, hub counterbore, S1-S3.
+    callout_text = "\n".join(text for _k, text, _p, _xy in drawing.PLAN_FEATURE_NOTES)
+    for token in (
+        "X0:",
+        "Y0:",
+        "Z0:",
+        "S1:",
+        "S2:",
+        "S3:",
+        "FENCE NOTCH",
+        "HUB COUNTERBORE",
+    ):
+        assert token in callout_text, token
+    # Sheet 1 separates Setup 2 and Setup 3; Sheet 2 balloons all 4 items on iso.
+    assert drawing.SETUP2_VISIBLE == frozenset({spec.PLATE, spec.CLAMP})
+    assert drawing.SETUP3_VISIBLE == frozenset({spec.PLATE, spec.WASHER, spec.SCREW})
+    assert set(drawing.EXPLODED_BALLOONED) == set(spec.BOM_ORDER)
+    assert "EXPLODED ISOMETRIC VIEW" in drawing.EXPLODED_CAPTION
+    assert len(drawing.triad_segments()) >= 14
