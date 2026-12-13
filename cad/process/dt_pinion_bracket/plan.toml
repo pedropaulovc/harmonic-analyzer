@@ -426,7 +426,7 @@ fluid = "ream"
 diagram = { file = "diagrams/flat-ream.svg", alt = "dt-pinion-bracket-02-flat T5, to scale: the .2510 reamer through the pivot bore, its end {{process.ream_past_mm:in.3dot}} below face A." }
 rpm = 450
 feed = "{{process.ream_2510_feed_per_min_mm:in.1f}} in/min, in and out"
-inspection = "MHA-DT-19 enters each pivot bore and turns by hand. Arbor bores 5/16 drilled, bright, no tears or chatter (Ra {{cad.arbor_bore_finish_ra_printed}} µin; torn: {{op.fix-hand-ream-pivot}}); the MHA-DT-22 journals are turned to them."
+inspection = "MHA-DT-19 enters each pivot bore and turns by hand. Arbor bores 5/16 drilled, bright, no tears or chatter (torn: {{op.fix-hand-ream-pivot}}); the MHA-DT-22 journals are turned to them."
 gauge_checks = "other"
 milling_cuts = [
   { name = "pivot ream", kind = "drill", phase = "finish", cutter_dia_mm = 6.3754, flutes = 6, rpm = 450, feed_mm_min = "{{process.ream_2510_feed_per_min_mm}}", stations_mm = ["{{process.pivot_1_x_mm}}", "{{process.pivot_2_x_mm}}"] },

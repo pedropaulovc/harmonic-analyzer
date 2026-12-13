@@ -19,10 +19,11 @@ marks and the drawing keeps EXACTLY ``DRAWING_DIMENSIONS``.
 
 from __future__ import annotations
 
-from _gtol_cylinder import CylinderFace
+import math
+
 from _inch_wall_limits import WALL_TARGET_MM
 from _printed_tolerance import printed_deviations
-from _surface_finish import MACHINED_UM, SurfaceFinishControl
+from _surface_finish import SurfaceFinishControl
 from dt_pinion_bracket_geometry import (
     ARBOR_BORE as ARBOR_BORE,
     C2C as C2C,
@@ -243,30 +244,51 @@ if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
 DRAWING_REFERENCE_PRECISION = 1
 
 
-# The arbor bore runs on the MHA-DT-22 arbor.  The pivot bore takes no
-# symbol: the strap is pinned to the MHA-DT-19 shaft (option E-a), so nothing
-# runs in it (rule 6; r1 machinist review, #1007).
-SURFACE_FINISHES = (
-    SurfaceFinishControl(
-        key="arbor_bore",
-        roughness_um=MACHINED_UM,
-        face=CylinderFace(diameter_mm=ARBOR_BORE),
-        display_unit=UNIT,
-    ),
+# Neither bore carries a roughness symbol (rule 6): the pivot bore is pinned to
+# MHA-DT-19 (option E-a), so nothing runs in it (r1 machinist review, #1007),
+# and the arbor bore is 5/16 DRILL THRU with MHA-DT-22 turned to fit (owner
+# ruling 2026-11-24, fit audit question 12) -- a twist drill does not hold
+# Ra 63.
+SURFACE_FINISHES: tuple[SurfaceFinishControl, ...] = ()
+
+# Worst-case web between the Ø.157 +.003/.000 follower seat and the Ø.251 REAM
+# THRU pivot bore at the printed .276 +/-.005 spacing (RV-04: .271 - .080 -
+# .12575 - 0.05 mm drill allowance = .0633 in, floored to .063; above the .060
+# floor and below the .080 target). Stated as a plain fact in note 1 (rule 20).
+_SEAT_HEIGHT_LOWER = printed_deviations(
+    abs(PIN_DROP), DRAWING_PRECISION["PinSeatProfile"]["PinSeatCy"], unit=UNIT
+)[0]
+PIN_SEAT_PIVOT_WEB_WORST = (
+    abs(PIN_DROP)
+    + _SEAT_HEIGHT_LOWER
+    - _PIN_SEAT_MAX / 2.0
+    - (PIVOT_BORE + PIVOT_BORE_BAND[0]) / 2.0
+    - 0.05
+)
+PIN_SEAT_PIVOT_WEB_MIN_IN = (
+    math.floor(PIN_SEAT_PIVOT_WEB_WORST / 25.4 * 1000.0) / 1000.0
+)
+_PIVOT_BORE_TEXT = (
+    f"Ø{PIVOT_BORE / 25.4:.{DRAWING_PRECISION['StrapProfile']['PivotBoreDia']}f}".replace(
+        "Ø0.", "Ø."
+    )
 )
 
 # Two flagged notes (rule 7): (1) the follower seat's bonded fit, its mate,
-# the compound's grade and its clearance as REF (#3693); (2) the matched-pair
-# fit route for both straps carrying common shafts MHA-DT-19 and MHA-DT-22
-# (#2376, Form 2 fit route: clamped pair or one setup — matches CNC cutting
-# both straps from one blank in dt_pinion_bracket/plan.toml).
-# Everything else this strap needs is a dimension, a hole callout, a roughness
-# symbol or a title-block field.
+# the compound's grade, its clearance as REF (#3693), and its rule-20 web
+# shortfall to the pivot bore (RV-04); (2) the matched-pair fit route for both
+# straps carrying common shafts MHA-DT-19 and MHA-DT-22 (#2376, Form 2 fit
+# route: clamped pair or one setup -- matches CNC cutting both straps from one
+# blank in dt_pinion_bracket/plan.toml).
+# Everything else this strap needs is a dimension, a hole callout or a
+# title-block field.
 PAIR_NOTE = 2
 DRAWING_NOTES = "\n".join(
     (
         f"{SEAT_NOTE}. FOLLOWER SEAT: BONDED FIT ON MHA-DT-25, {_cam_pin.RETAINING_COMPOUND}",
-        f"   (CLEARANCE {_BOND_CLEARANCE_TEXT}).",
+        f"   (CLEARANCE {_BOND_CLEARANCE_TEXT}); WALL {PIN_SEAT_PIVOT_WEB_MIN_IN:.3f} MIN TO {_PIVOT_BORE_TEXT} BORE.".replace(
+            "WALL 0.", "WALL ."
+        ),
         f"{PAIR_NOTE}. MATCHED PAIR, 2X MHA-DT-14: MAKE BOTH BORES TOGETHER",
         "   PER THEIR CALLOUTS; KEEP AS A PAIR.",
     )

@@ -139,8 +139,8 @@ def test_strap_feature_bands_are_the_printed_ones() -> None:
     assert (pivot["process"], pivot["thru"]) == ("ream", True)
     assert pivot["callout"] == drawing.DIMENSION_CALLOUTS["PivotBoreDia"]
     # 5/16 DRILL THRU at the DRILLED HOLES row, the MHA-DT-22 journals turned
-    # to it (owner ruling 2026-11-24, fit audit question 12), Ra 63, 1.10
-    # from the pivot bore.
+    # to it (owner ruling 2026-11-24, fit audit question 12), no Ra symbol,
+    # 1.10 from the pivot bore.
     arbor = features["arbor_bore"]
     assert arbor["dia"] == pytest.approx([_in(0.3125), _in(0.3165)])
     assert (arbor["process"], arbor["thru"]) == ("drill", True)
@@ -151,7 +151,8 @@ def test_strap_feature_bands_are_the_printed_ones() -> None:
         "pivot_bore",
         "y",
     )
-    assert arbor["finish_ra_printed"] == "63"
+    assert "finish_ra" not in arbor
+    assert "finish_ra_printed" not in arbor
     # Ø.157 +.003/.000 FLAT BOTTOM, end-milled (owner ruling 2026-11-23, tool
     # audit Q8), .16 deep (Section B-B), floor corners R.008 max, .276 above
     # the pivot axis and .180 from face A.

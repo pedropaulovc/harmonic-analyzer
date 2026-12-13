@@ -98,7 +98,9 @@ def test_every_band_traces_to_a_named_fit_class() -> None:
     assert callouts["ArborBoreDia"] == (
         f"5/16 DRILL THRU\nMHA-DT-22 TURNED TO FIT\nSEE NOTE {dt_pinion_bracket_spec.PAIR_NOTE}"
     )
-    assert callouts["ArborBoreCz"] == f"SEE NOTE {dt_pinion_bracket_spec.PAIR_NOTE}"
+    # Rule 7: location dimensions carry value and band only (both bore callouts
+    # already flag note 2).
+    assert "ArborBoreCz" not in callouts
     # Owner ruling 2026-11-23, tool audit Q8: "Re-band to +.003/0, finish with
     # the 1/8 end mill, check with .157/.160 pins".
     assert dt_pinion_bracket_spec.PIN_SEAT_DIA_BAND == (0.0762, 0.0)
@@ -113,7 +115,7 @@ def test_print_contract_carries_no_gdt_datums_and_one_flagged_note() -> None:
     assert dt_pinion_bracket_spec.GEOMETRIC_TOLERANCES_MM == {}
     assert dt_pinion_bracket_spec.DRAWING_NOTES == (
         "1. FOLLOWER SEAT: BONDED FIT ON MHA-DT-25, LOCTITE 638\n"
-        "   (CLEARANCE .0002-.0042).\n"
+        "   (CLEARANCE .0002-.0042); WALL .063 MIN TO Ø.251 BORE.\n"
         "2. MATCHED PAIR, 2X MHA-DT-14: MAKE BOTH BORES TOGETHER\n"
         "   PER THEIR CALLOUTS; KEEP AS A PAIR."
     )
@@ -381,24 +383,30 @@ def test_fitted_bores_name_their_mates_and_fits() -> None:
         for word in words:
             assert word in text, (name, word)
     assert number("dt-pinion-cam-pin") in dt_pinion_bracket_spec.DRAWING_NOTES
-    # Both seat stations are locations: value and band only (rule 7); their
+    # Location dimensions carry value and band only (rule 7); the seat stations'
     # .XXX bands ride the part's exception accepts.
-    assert not {"PinSeatCy", "PinSeatCz"} & set(callouts)
-    assert {c.key for c in dt_pinion_bracket_spec.SURFACE_FINISHES} == {"arbor_bore"}
-    # #290: on the .36 strap the far-face wall clears the .080 target, so the
-    # sheet prints no WALL minimum and the former WALL exception is retired;
-    # the two accepts left are the seat stations' .XXX bands (rule 7 bare).
+    assert not {"ArborBoreCz", "PinSeatCy", "PinSeatCz"} & set(callouts)
+    # Neither bore carries a roughness symbol (rule 6): pivot bore is pinned to
+    # MHA-DT-19; arbor bore is 5/16 DRILL THRU (fit audit Q12).
+    assert dt_pinion_bracket_spec.SURFACE_FINISHES == ()
+    # #290: on the .36 strap the far-face wall clears the .080 target (its
+    # former WALL exception stays retired); the seat-to-pivot-bore web (.063 in,
+    # above the .060 floor and below the .080 target) is stated in note 1 and
+    # declared as minor exception RV-04.
     from _inch_wall_limits import WALL_TARGET_MM
 
     assert dt_pinion_bracket_spec.PIN_SEAT_WEB_WORST >= WALL_TARGET_MM
     exceptions = load_exceptions(_config.CONFIG_DIR, "dt_pinion_bracket", "part")
-    # RV-03: the seat's +.003/0 band, the owner's (tool audit Q8, fit audit F18).
+    # RV-01/02: bare .XXX seat stations; RV-03: seat +.003/0 band (tool audit
+    # Q8, fit audit F18); RV-04: seat-to-pivot-bore WALL .063 MIN (rules 17/20).
     assert [(e.id, e.kind) for e in exceptions] == [
         ("RV-01", "accept"),
         ("RV-02", "accept"),
         ("RV-03", "accept"),
+        ("RV-04", "minor"),
     ]
-    assert all("WALL" not in e.finding.upper() for e in exceptions)
+    assert all("WALL" not in e.finding.upper() for e in exceptions if e.id != "RV-04")
+    assert "WALL .063 MIN TO Ø.251 BORE." in exceptions[3].where
     # The (43.0) stands left of the flank, so no leader to the follower seat
     # (callouts right of the view) crosses its dimension line.
     face_a = drawing.LEFT_CENTER[0] - (
@@ -446,7 +454,11 @@ def test_every_web_and_ligament_clears_the_floor_at_the_printed_bands() -> None:
     # .X is kept for features no check reads).
     hole_height = _GENERAL_GRADE[pin.IMPLIED_ZERO_PLACES]
     assert pin.IMPLIED_ZERO_PLACES == 2
-    seat_height = _printed_band("PinSeatCy")
+    seat_height_lower = printed_deviations(
+        abs(geometry.PIN_DROP),
+        dt_pinion_bracket_spec.DRAWING_PRECISION_BY_NAME["PinSeatCy"],
+        unit=geometry.UNIT,
+    )[0]
     cross_lower, cross_upper = printed_deviations(
         half, geometry.CROSS_HOLE_CZ_PLACES, unit=geometry.UNIT
     )
@@ -465,14 +477,15 @@ def test_every_web_and_ligament_clears_the_floor_at_the_printed_bands() -> None:
         "seat near face": half - _printed_band("PinSeatCz") - seat_r - _DRILL_ALLOWANCE,
         # The match-drilled hole off the shaft axis thins the shaft wall.
         "shaft wall": (shaft_min - 2.0 * hole_r) / 2.0 - hole_height,
-        # Follower seat down to the pivot bore and to the cross hole.
+        # Follower seat down to the pivot bore and to the cross hole (at the
+        # printed .276 +/-.005 lower limit).
         "seat to pivot bore": abs(geometry.PIN_DROP)
-        - seat_height
+        + seat_height_lower
         - seat_r
         - bore_r
         - _DRILL_ALLOWANCE,
         "seat to cross hole": abs(geometry.PIN_DROP)
-        - seat_height
+        + seat_height_lower
         - hole_height
         - seat_r
         - hole_r
@@ -486,6 +499,10 @@ def test_every_web_and_ligament_clears_the_floor_at_the_printed_bands() -> None:
     assert math.isclose(
         worst["seat near face"], dt_pinion_bracket_spec.PIN_SEAT_NEAR_WEB_WORST
     )
+    assert math.isclose(
+        worst["seat to pivot bore"], dt_pinion_bracket_spec.PIN_SEAT_PIVOT_WEB_WORST
+    )
+    assert dt_pinion_bracket_spec.PIN_SEAT_PIVOT_WEB_MIN_IN == 0.063
     assert math.isclose(worst["shaft wall"], pin.SHAFT_LIGAMENT_WORST)
     # Restricted review (ruling 3): the places the web gates read are the
     # sheet's own, stated once in pinion_bracket_geometry.
@@ -498,4 +515,5 @@ def test_every_web_and_ligament_clears_the_floor_at_the_printed_bands() -> None:
     # The values the inch sheet leaves (#290).
     assert math.isclose(worst["cross hole far face"], 3.189, abs_tol=5e-4)
     assert math.isclose(worst["seat far face"], 2.109, abs_tol=5e-4)
+    assert math.isclose(worst["seat to pivot bore"], 1.607, abs_tol=5e-4)
     assert math.isclose(worst["shaft wall"], 2.085, abs_tol=5e-4)
