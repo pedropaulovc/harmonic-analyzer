@@ -12,6 +12,7 @@ import argparse
 import sys
 from typing import Any
 
+from solidworks_mcp.adapters import sw_type_info as _sw_type_info
 from solidworks_mcp.adapters.solidworks.drawing import (
     auto_center_marks,
     dimension_name,
@@ -76,6 +77,21 @@ RIGHT_KEEP = {
 }
 
 
+def _disable_fraction_double_prime(drawing_model: Any) -> None:
+    """Suppress the redundant '"' inch mark on fractional REF dimensions.
+
+    The sheet's title block already carries ``UNIT: IN`` (drawing-guidelines
+    ``[dwg.package.standard-forms]``); SolidWorks' ``swDoublePrimeMark``
+    document toggle defaults on for fractional inch dimensions.
+    """
+    preference = _sw_type_info.constant("swDoublePrimeMark")
+    extension = _early_bound(drawing_model.Extension, "IModelDocExtension")
+    if not extension.SetUserPreferenceToggle(preference, 0, False):
+        raise RuntimeError("failed to disable fractional double-prime mark")
+    if bool(extension.GetUserPreferenceToggle(preference, 0)):
+        raise RuntimeError("fractional double-prime mark toggle did not persist")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -107,6 +123,7 @@ def build(adapter: Any) -> dict[str, str]:
         layout=SPEC.layout,
         unit=part_drawing_unit(PART_STEM),
     )
+    _disable_fraction_double_prime(drawing_model)
     stamp_drawing_summary(
         adapter,
         drawing_model,
