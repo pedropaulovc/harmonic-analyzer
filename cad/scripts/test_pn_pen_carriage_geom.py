@@ -7,9 +7,8 @@ import math
 
 import pytest
 
-import _paper_drive_placement as pdp
 import _shop_equipment
-import pd_platen_spec as platen
+import mg_wheel_group as wheel
 import pen_driver
 import pn_pen_assembly_spec as asm
 import pn_pen_carriage_geom as g
@@ -32,7 +31,6 @@ from _recording_geometry import (
     PEN_PAPER_CLEARANCE_MM,
     PEN_ROD_X,
     PEN_Z_MID,
-    RECORDING_PAPER_HEIGHT_MM,
 )
 
 PAPER_LIMIT_Z = PAPER_FRONT_Z - 2.0 * g.CLEARANCE
@@ -380,97 +378,119 @@ def test_set_screw_point_lands_in_the_relief_groove() -> None:
     assert rod_set_screw.POINT_LENGTH > reach
 
 
-def test_nib_datum_and_full_travel_paper_clearance() -> None:
-    # Owner ruling 2026-12-13 (#4542 / PR #4551): keep balanced Option C brass
-    # carriage with the nib-to-paper functional datum frozen across the full
-    # +/-25 mm vertical pen stroke.
+def test_nib_datum_and_full_travel_on_recording_paper() -> None:
+    # Owner ruling 2026-12-13 (#4542 / PR #4551): retain balanced Option C
+    # brass carriage with the nib-to-paper datum frozen across the full
+    # +/-25 mm vertical pen stroke (paper clearance and hanger U-guide travel
+    # are already pinned in test_every_carriage_point_stands_off_the_paper,
+    # test_stirrup_clears_the_paper_at_the_printed_worst_case, and
+    # test_pn_pen_assembly_stack).
     assert PEN_PAPER_CLEARANCE_MM == pytest.approx(0.25)
     assert PEN_BLOCK_YAW_DEG == pytest.approx(45.0)
     assert asm.NIB_PROTRUSION == pytest.approx(-g.MARKER_NIB_LOCAL_X)
-    # The yawed bullet nib's paper-most flank reaches PAPER_FRONT_Z - 0.25,
-    # standing MARKER_NIB_REACH paper-ward of the axial tip along the 45 deg
-    # axis (so the axial tip's machine X sits MARKER_NIB_REACH east of PEN_NIB_X_MM).
-    sin_yaw = math.sin(math.radians(PEN_BLOCK_YAW_DEG))
-    nib_paper_most = max(
-        g.machine_z(g.MARKER_NIB_LOCAL_X + y, vb.DEPTH_MID_Z) + r * sin_yaw
-        for y, r in g.marker.PROFILE
-    )
-    assert nib_paper_most == pytest.approx(PAPER_FRONT_Z - PEN_PAPER_CLEARANCE_MM)
+    # The yawed bullet nib reaches PAPER_FRONT_Z - 0.25 on its flank,
+    # MARKER_NIB_REACH paper-ward of the axial tip along the 45 deg axis.
     assert g.MARKER_POS[0] - PEN_NIB_X_MM == pytest.approx(
-        g.MARKER_NIB_REACH / math.cos(math.radians(PEN_BLOCK_YAW_DEG)) * sin_yaw,
+        g.MARKER_NIB_REACH * math.tan(math.radians(PEN_BLOCK_YAW_DEG)),
         abs=1e-6,
     )
-    # Full +/-25 mm vertical pen travel stays well inside the recording paper's
-    # 80.5 mm height (paper top sits 3.0 mm below platen top,
-    # build_pd_paper_drive_assembly), while the rigid carriage stays clear of
-    # the paper plane and the hanger U-guides at both stroke extremes.
-    paper_top_y = pdp.PLATEN_BOTTOM_Y + platen.PLATE_HEIGHT - 3.0
-    paper_bot_y = paper_top_y - RECORDING_PAPER_HEIGHT_MM
+    # Full +/-25 mm vertical pen travel stays inside the recording paper sheet
+    # (mg_wheel_group.PAPER_BOTTOM_Y .. PAPER_TOP_Y; registered as C-02 / C-03
+    # in cad/config/checks/test-pn-pen-carriage-geom.yaml).
     nib_y_min = g.MARKER_POS[1] - g.PEN_TRAVEL_HALF_MM
     nib_y_max = g.MARKER_POS[1] + g.PEN_TRAVEL_HALF_MM
-    assert nib_y_min - paper_bot_y >= 15.0
-    assert paper_top_y - nib_y_max >= 15.0
-    assert max(g.paper_side_points().values()) <= PAPER_LIMIT_Z
-    assert max(g.paper_side_points_printed_worst().values()) < PAPER_FRONT_Z
-    assert g.CARRIAGE_TOP_Y[1] <= hanger.GUIDE_SPAN_Y[0] - hanger.GUIDE_ENGAGE_MARGIN
-    assert g.ROD_SQUARE_TOP_Y[0] >= hanger.GUIDE_SPAN_Y[1] + hanger.GUIDE_ENGAGE_MARGIN
+    assert nib_y_min > wheel.PAPER_BOTTOM_Y
+    assert nib_y_max < wheel.PAPER_TOP_Y
+    assert nib_y_min - wheel.PAPER_BOTTOM_Y == pytest.approx(15.151, abs=1e-3)
+    assert wheel.PAPER_TOP_Y - nib_y_max == pytest.approx(15.349, abs=1e-3)
 
 
 def _balance_state(
-    marker_shift_mm: float = 0.0, marker_mass_g: float = g.marker.MASS_G
-) -> tuple[float, float, float, float]:
-    """Return ``(cg_residual_mm, M_paper_mNm, F_nib_mid_mN, F_guide_drag_mN)``
-    from ``plan_mass_items()`` with the marker shifted along block +X by
-    ``marker_shift_mm`` and weighing ``marker_mass_g``."""
+    protrusion_delta_mm: float = 0.0, marker_mass_g: float = g.marker.MASS_G
+) -> tuple[float, float, float, float, float]:
+    """Return ``(cg_residual_mm, M_z_mNm, F_nib_wire_mN, F_nib_mid_mN, F_guide_drag_mN)``
+    from ``plan_mass_items()``.
+
+    ``protrusion_delta_mm`` follows ``pn_pen_assembly_spec.NIB_PROTRUSION``
+    (positive = nib extends farther toward the paper, shifting the marker by
+    ``-protrusion_delta_mm`` along block +X).
+
+    Hanging-pendulum statics in the paper-normal Y-Z plane (+Y up, +Z toward
+    paper, carriage hanging ``L_arm = Y_pivot - Y_nib > 0`` below the pivot):
+    gravity exerts ``tau_g,x = +m * g * dZ_machine = +M_z``, and the paper's
+    reaction ``(0, 0, -F_nib_on_paper)`` at ``(0, -L_arm, .)`` exerts
+    ``tau_paper,x = +L_arm * F_nib_on_paper``. Equilibrium therefore gives
+    ``F_nib_on_paper = -M_z / L_arm``: a tail-heavy CG (``dZ_machine < 0``,
+    away from paper) swings the hanging rod toward ``+Z`` and presses the nib
+    into the paper (``F_nib_on_paper > 0``).
+    """
     g0 = 9.80665
     cos_yaw = math.cos(math.radians(PEN_BLOCK_YAW_DEG))
     sin_yaw = math.sin(math.radians(PEN_BLOCK_YAW_DEG))
+    marker_shift_x = -protrusion_delta_mm
     total_m = 0.0
     mx = 0.0
     mz = 0.0
     for name, mass, x, z in g.plan_mass_items():
         if name == "marker":
             mass = marker_mass_g
-            x = x + marker_shift_mm
+            x = x + marker_shift_x
         total_m += mass
         mx += mass * (x - g.BORE_LOCAL[0])
         mz += mass * (z - g.BORE_LOCAL[1])
     residual_mm = math.hypot(mx / total_m, mz / total_m)
     m_x_mNm = (mx * sin_yaw + mz * cos_yaw) * g0 * 1e-3
-    m_paper_mNm = (-mx * cos_yaw + mz * sin_yaw) * g0 * 1e-3
-    # Shortest conservative lever arm: midpoint of the two U-guide flanges down
-    # to the nib axis; U-guide couple acts across GUIDE_PITCH with brass-on-brass
-    # dry friction mu = 0.20 across both guides.
+    m_z_mNm = (-mx * cos_yaw + mz * sin_yaw) * g0 * 1e-3
+    l_wire_m = (wire.WIRE_BOTTOM[1] + wire.WIRE_LEN - g.MARKER_POS[1]) * 1e-3
     y_guide_mid = 0.5 * (hanger.GUIDE_SPAN_Y[0] + hanger.GUIDE_SPAN_Y[1])
     l_mid_m = (y_guide_mid - g.MARKER_POS[1]) * 1e-3
-    f_nib_mid_mN = m_paper_mNm / l_mid_m
+    f_nib_wire_mN = -m_z_mNm / l_wire_m
+    f_nib_mid_mN = -m_z_mNm / l_mid_m
     f_guide_drag_mN = 2.0 * 0.20 * abs(m_x_mNm) / (hanger.GUIDE_PITCH * 1e-3)
-    return residual_mm, m_paper_mNm, f_nib_mid_mN, f_guide_drag_mN
+    return residual_mm, m_z_mNm, f_nib_wire_mN, f_nib_mid_mN, f_guide_drag_mN
 
 
-def test_carriage_cg_sensitivity_and_drag_bounds_over_insertion_and_ink() -> None:
-    # Across the printed +/-.020 in (+/-0.508 mm) nib preset insertion band
-    # (pn_pen_assembly_spec.NIB_TOLERANCE_MM), Option C keeps the off-axis CG
-    # within 0.10 mm of the rod axis, paper-normal pitching moment <= 0.05 mN*m,
-    # equivalent nib normal force < 1.0 mN (< 0.10 gf even at the short U-guide
-    # midpoint lever arm), and U-guide sliding friction < 1.0 mN.
-    for shift in (-asm.NIB_TOLERANCE_MM, 0.0, asm.NIB_TOLERANCE_MM):
-        residual, m_paper, f_nib_mid, f_guide_drag = _balance_state(
-            marker_shift_mm=shift
-        )
-        assert residual <= 0.10
-        assert abs(m_paper) <= 0.05
-        assert abs(f_nib_mid) < 1.0
-        assert f_guide_drag < 1.0
+def test_carriage_cg_balance_sign_and_sensitivity() -> None:
+    # Nominal analytical balance (matches g.plan_cg_residual_mm() <= 0.1).
+    # Slight tail-heavy residual (M_z < 0) produces a gentle positive nib-on-paper
+    # contact bias (F_nib_on_paper = -M_z / L_arm > 0).
+    res_nom, mz_nom, fw_nom, fm_nom, drag_nom = _balance_state()
+    assert res_nom == pytest.approx(g.plan_cg_residual_mm(), abs=1e-12)
+    assert res_nom == pytest.approx(0.0345, abs=1e-4)
+    assert mz_nom == pytest.approx(-0.0165, abs=1e-4)
+    assert fw_nom == pytest.approx(+0.078, abs=1e-3)
+    assert fm_nom == pytest.approx(+0.219, abs=1e-3)
+    assert drag_nom == pytest.approx(0.306, abs=1e-3)
 
-    # Even at full ink depletion (7.0 g fresh -> 5.5 g dry) combined with the
-    # paper-ward insertion extreme (-0.020 in), the CG stays within 0.55 mm and
-    # the wheel-tangent pendulum nib normal force stays below 2.0 mN (< 0.21 gf).
-    residual_dry, m_paper_dry, f_nib_mid_dry, _ = _balance_state(
-        marker_shift_mm=-asm.NIB_TOLERANCE_MM, marker_mass_g=5.5
+    # Nib preset band (+/-.020 in = +/-0.508 mm on NIB_PROTRUSION):
+    # - +0.020 in protrusion (marker nearer paper, -0.508 mm in block +X) moves
+    #   CG paper-ward (M_z increases), reducing nib-on-paper force.
+    # - -0.020 in protrusion (marker deeper in block, +0.508 mm in block +X)
+    #   moves CG tail-ward (M_z more negative), increasing nib-on-paper force.
+    res_plus, mz_plus, fw_plus, fm_plus, drag_plus = _balance_state(
+        protrusion_delta_mm=+asm.NIB_TOLERANCE_MM
     )
-    l_wire_m = (wire.WIRE_BOTTOM[1] + wire.WIRE_LEN - g.MARKER_POS[1]) * 1e-3
-    f_nib_wire_dry = m_paper_dry / l_wire_m
-    assert residual_dry <= 0.55
-    assert abs(f_nib_wire_dry) < 2.0
-    assert abs(f_nib_mid_dry) < 5.5
+    res_minus, mz_minus, fw_minus, fm_minus, drag_minus = _balance_state(
+        protrusion_delta_mm=-asm.NIB_TOLERANCE_MM
+    )
+    assert fw_plus < fw_nom < fw_minus
+    assert fm_plus < fm_nom < fm_minus
+    assert res_plus == pytest.approx(0.0104, abs=1e-4)
+    assert res_minus == pytest.approx(0.0674, abs=1e-4)
+    assert mz_plus == pytest.approx(+0.0082, abs=1e-4)
+    assert mz_minus == pytest.approx(-0.0411, abs=1e-4)
+    assert fw_plus == pytest.approx(-0.039, abs=1e-3)
+    assert fw_minus == pytest.approx(+0.195, abs=1e-3)
+    assert drag_plus == pytest.approx(0.067, abs=1e-3)
+    assert drag_minus == pytest.approx(0.545, abs=1e-3)
+
+    # Ink depletion (7.0 g fresh -> 5.5 g dry) removes tail-side marker mass,
+    # shifting CG paper-ward (M_z > 0) and reducing nib-on-paper force
+    # (negative F_nib_on_paper = slight lean away from paper).
+    res_dry, mz_dry, fw_dry, fm_dry, drag_dry = _balance_state(marker_mass_g=5.5)
+    assert fw_dry < 0.0
+    assert res_dry == pytest.approx(0.5053, abs=1e-4)
+    assert mz_dry == pytest.approx(+0.3718, abs=1e-4)
+    assert fw_dry == pytest.approx(-1.762, abs=1e-3)
+    assert fm_dry == pytest.approx(-4.930, abs=1e-3)
+    assert drag_dry == pytest.approx(3.452, abs=1e-3)

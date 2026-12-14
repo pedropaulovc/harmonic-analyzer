@@ -7,3 +7,15 @@ checks:
     reason: "cup misses the groove floor; pivot loose in bore"
     source: "the module computes it: the point's crossing of the bore wall .01575 (the deepest printed groove floor in the largest #30 bore, .1325) plus the pivot pushed off by its whole float there (Ø.1325 less the smallest pivot, halved, .00425) = .0200 in, against the vendor's one-pitch cup point sh_vn_arbor_set_screw_spec.POINT_LENGTH, .025 in (4-40); owner ruling 2026-11-24, fit audit question 20 (the bore drilled #30, the pivot unchanged)"
     basis: worst_case
+  - id: C-02
+    check: "nib_y_min > wheel.PAPER_BOTTOM_Y"
+    kind: trace
+    reason: "pen nib traces off bottom edge of recording paper"
+    source: "mg_wheel_group.PAPER_BOTTOM_Y (324.554 mm) against pn_pen_carriage_geom.MARKER_POS[1] - PEN_TRAVEL_HALF_MM (339.705 mm; stroke from output.yaml pen_trace_half_mm); owner ruling 2026-12-13, #4542"
+    basis: after_setting
+  - id: C-03
+    check: "nib_y_max < wheel.PAPER_TOP_Y"
+    kind: trace
+    reason: "pen nib traces off top edge of recording paper"
+    source: "mg_wheel_group.PAPER_TOP_Y (405.054 mm) against pn_pen_carriage_geom.MARKER_POS[1] + PEN_TRAVEL_HALF_MM (389.705 mm; stroke from output.yaml pen_trace_half_mm); owner ruling 2026-12-13, #4542"
+    basis: after_setting
