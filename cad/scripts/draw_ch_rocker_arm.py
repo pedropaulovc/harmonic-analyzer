@@ -233,7 +233,7 @@ ROD_HOLE = requirement(
 # Two photo-matched low through reference holes flanking the pivot hub
 # (owner ruling 2026-12-13, #4540 / PR #4549 Option A): #47 drill (same drill
 # as ROD_HOLE), routine two-place .XX (+/-.01) coordinates from pivot bore A.
-REF_CALLOUT_XY = (0.228, 0.198)
+REF_CALLOUT_XY = (0.218, 0.205)
 REF_HOLE_DIMENSIONS = frozenset({"RefHoleLeftX", "RefHoleRightX", "RefHoleBelowPivot"})
 for _ref_name, _ref_sign in (("ref_hole_neg_x", -1.0), ("ref_hole_pos_x", 1.0)):
     requirement(
@@ -351,7 +351,7 @@ ARC_PROFILE_DATUMS = ("A", "B", "C")
 # sits under the strap's right half, between the D and E letters and above the
 # 132.76 R816/TAPER row; its leader rises left of the frame to R816.
 ARC_PROFILE_FRAME_XY = {
-    "TopRadius": (0.130, 0.211),
+    "TopRadius": (0.118, 0.211),
     # Frame prints 50.0 mm wide with a 6.35 mm stub; x = 0.202 keeps ~2.5 mm
     # left of Detail E's letter leader and ~3 mm right of the lower .315 line.
     "BottomRadius": (0.202, 0.163),
@@ -1946,7 +1946,7 @@ def _require_datum_on_bore(app: Any, tag: Any, bore_edge: Any) -> None:
 # the lower profile frame leader, ~4 mm below the frame bottom (~0.156).
 FRONT_KEEP = {
     "TopRadius": (0.120, 0.160),
-    "BottomRadius": (0.150, 0.156),
+    "BottomRadius": (0.1575, 0.156),
     "TopAbovePivot": (0.165, 0.191),
     "BottomBelowPivot": (0.1925, 0.147),
     "RefHoleLeftX": (0.1736, 0.150),
