@@ -1024,6 +1024,7 @@ DRAWINGS: tuple[DrawingSpec, ...] = (
         script_name="draw_ms_measuring_stick_assembly.py",
         source_kind="assembly",
         layout=DrawingLayout.LANDSCAPE,
+        additional_layouts=(DrawingLayout.PORTRAIT,),
     ),
     DrawingSpec(
         name="dt_cone_tip_gear_tl_cutter_assembly",
