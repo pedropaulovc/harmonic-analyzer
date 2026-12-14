@@ -56,9 +56,12 @@ README_DRAWINGS = {
     "dt-pinion-arbor": "dt-pinion-arbor-drawing.png",
 }
 
+# Release-relative paths and zero-based page indices.
 README_PDF_SHEETS = {
-    "dt-drive-train-assembly-sheet-4.png": ("dt-drive-train-assembly.pdf", 3),
-    "fr-frame-assembly-sheet-3.png": ("fr-frame-assembly.pdf", 2),
+    "dt-drive-train-assembly-sheet-4.png": ("pdf/dt-drive-train-assembly.pdf", 3),
+    "fr-frame-assembly-sheet-3.png": ("pdf/fr-frame-assembly.pdf", 2),
+    "dt-crank-drive-gear-traveler.png": ("travelers/dt-crank-drive-gear-traveler.pdf", 2),
+    "ms-stop-plate-traveler.png": ("travelers/ms-stop-plate-traveler.pdf", 2),
 }
 DISPLAY_POSE_NAME = "cad-model-display-pose.png"
 README_IMAGE_NAMES = (
@@ -234,7 +237,7 @@ def regenerate_readme_images(
     inputs = [
         *(png / name / f"{name}_isometric.png" for name in README_RENDERS),
         *(png / f"{name}_drawing.png" for name in README_DRAWINGS),
-        *(release_root / "pdf" / name for name, _ in README_PDF_SHEETS.values()),
+        *(release_root / name for name, _ in README_PDF_SHEETS.values()),
         release_root / "gltf" / "ha-harmonic-analyzer.glb",
     ]
     missing = [str(path) for path in inputs if not path.is_file()]
@@ -250,7 +253,7 @@ def regenerate_readme_images(
         copyfile(png / f"{name}_drawing.png", output_dir / docs_name)
         _telemetry.info(f"{output_dir / docs_name}: copied full drawing sheet")
     for docs_name, (pdf_name, page_index) in README_PDF_SHEETS.items():
-        render_pdf_sheet(release_root / "pdf" / pdf_name, output_dir / docs_name, page_index)
+        render_pdf_sheet(release_root / pdf_name, output_dir / docs_name, page_index)
         _telemetry.info(f"{output_dir / docs_name}: {pdf_name} sheet {page_index + 1}")
     render_display_pose(
         release_root / "gltf" / "ha-harmonic-analyzer.glb",
