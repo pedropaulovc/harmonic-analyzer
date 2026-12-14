@@ -1,15 +1,19 @@
 # Drawing simplicity policy
 
 The drawing standard itself is [`drawing-guidelines.md`](./drawing-guidelines.md):
-one set of numbered rules for part and assembly packages, followed by authors
-and sent verbatim to the blind machinist reviewer. This file holds what the
+one set of rules organized by area (`[dwg.<area>]`) and section
+(`[dwg.<area>.<section>]`) for part and assembly packages, followed by authors
+and sent verbatim to the blind machinist reviewer (process travelers pair it
+with [`traveler-guidelines.md`](./traveler-guidelines.md), organized as
+`[trv.<area>]` / `[trv.<area>.<section>]`). This file holds what the
 reviewer must not see: how the repository implements those rules, where
 per-part adjustments live, and the review gate. Per-part and per-assembly
 adjustments are declared as `machinist_exceptions` in the package's exception
 register `cad/config/exceptions/<dashed-drawing-stem>.yaml` (an assembly
 drawing keeps its `-assembly` suffix, matching `cad/config/necessity/`), and
-only the reviewed package's own declarations reach its reviewer. Cite rules by the guideline's number and
-title, for example "rule 5 (avoid excessive GD&T)".
+only the reviewed package's own declarations reach its reviewer. Reviewers,
+judges and implementers MUST always cite rubric rules by their stable ID — for
+example `[dwg.spec.gdt]` or `[trv.inspect.checks]` — and never by number.
 
 It supersedes the "full GD&T vocabulary, applied functionally" verdict of
 [`tolerance-gdt-assessment.md`](./tolerance-gdt-assessment.md) §1 wherever the
@@ -76,7 +80,7 @@ anyway (a changed sheet, a forced refresh, a bump) see the new text. Editing a
 reviewer prompt re-keys the reviews that read it. This policy file is not a
 review input.
 
-The `PART` name-field bullet of guidelines rule 2 records an owner ruling
+The `PART` name-field bullet of `[dwg.spec.title-block]` records an owner ruling
 (2026-11-20, #1425, accepting the recommendation "Keep 'PART' and record the
 convention in cad/docs/drawing-guidelines.md, which avoids re-keying every
 assembly sheet for a label"). Its wording was corrected by delegated ruling
@@ -88,7 +92,8 @@ of 2026-09-26 that the PART cell prints the slug on every sheet
 on purpose: cached assembly reviews keep any PART-field ask they raised until
 their sheet re-keys for another reason or the review leaf is force-refreshed.
 
-- **The model owns tolerance and precision (rules 3 and 4).** A band goes on
+- **The model owns tolerance and precision (`[dwg.spec.decimal-places]`,
+  `[dwg.spec.fit-necessity]`).** A band goes on
   the dimension as a native model tolerance
   (`_drawing_tolerances.set_dimension_*_tolerance`). Decimal places are authored
   by the part build (`<part>_spec.DRAWING_PRECISION`, applied natively on the
@@ -199,25 +204,26 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   or wrong-view native references refuse with expected and observed inventories.
   This layout contract is not a substitute for the rendered comparison with
   the supplier drawing.
-- **Roughness grades (rule 6)** on inch sheets are 63 µin Ra for running
+- **Roughness grades (`[dwg.spec.roughness]`)** on inch sheets are 63 µin Ra for running
   journals and bores, cam-follower contact, slides, knife edges and their seats;
   32 µin Ra for ground knife edges and pivot-screw shoulders; and 125 µin Ra
   for the one locating seat: the preferred microinch values of the
   `_surface_finish` grades (`_PREFERRED_RA_UIN`). Sheets that declare
   `drawing_unit: mm` print the micrometre grades `MACHINED_UM` (1.6),
   `GROUND_UM` (0.8) and `SEAT_UM` (3.2).
-- **Notes (rule 7)** that live in `<part>_notes.py` stay there. A
+- **Notes (`[dwg.spec.notes]`)** that live in `<part>_notes.py` stay there. A
   drawing-only note helper enters a part's rebuild closure only if its builder
   imports it. When a builder stamps notes into a saved model property, that
   helper is a part recipe input: a note edit rebuilds or restores the part
   under the changed key before a property-linked drawing can print it.
-- **Views (rules 8-10).** A cut-surface-only section uses
+- **Views (`[dwg.views.isometric]`, `[dwg.views.sections]`,
+  `[dwg.views.datums]`).** A cut-surface-only section uses
   `IDrSection::SetDisplayOnlySurfaceCut` and never shows hidden lines. A Hole
   Wizard placement sketch cannot carry a datum point (every point in it is a
   hole), so a hole's model dimensions stay origin-based and the print
   dimensions it from the datum feature with a driven dimension picked on both
   features.
-- **Layout (rules 13-15).** Each `DrawingSpec` records its sheet orientation.
+- **Layout (`[dwg.layout]`).** Each `DrawingSpec` records its sheet orientation.
   The layout audit (`_layout_audit`) checks the template's border and
   title-block keep-out; the machinist review judges containment, balance and
   fit of every visible element. An eye pass never substitutes for it (merge
@@ -237,8 +243,8 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   scale changes. The fixture's Material `LineLength` write
   was observed to persist without widening its wrapped text, so that ineffective
   write is removed for Material only; actual native bounds still decide fit.
-- **Fit-up of a stack at assembly (rule 19) is a last resort; fitting a pair
-  is the default (rule 4).** Slots, shims and cut-to-fit lengths that absorb
+- **Fit-up of a stack at assembly (`[dwg.dfm.stacks]`) is a last resort; fitting
+  a pair is the default (`[dwg.spec.fit-necessity]`).** Slots, shims and cut-to-fit lengths that absorb
   a multi-part stack open space for sloppy work: prefer geometry whose loose
   bands hold the stack at the worst case. That does not apply to a single
   fit. A shaft turned to its hole, a pin bonded in a drilled hole and a hole
@@ -247,7 +253,7 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   Where the owner has already accepted a setting at a joint (a shim, a
   feeler-set gap, a mesh set by feel), the checks of that joint are written
   after the setting; keeping a worst-case sum beside it double-pays.
-- **The necessity answer lives in a register, not on the sheet.** Rule 4's
+- **The necessity answer lives in a register, not on the sheet.** `[dwg.spec.fit-necessity]`'s
   answer for a REAM or tight band is an entry in
   `cad/config/necessity/<dashed-drawing-stem>.yaml` (`id`, `feature`, `kind`,
   `reason`, optional `source`; `cad/scripts/machinist_necessity.py`). Owner
@@ -283,25 +289,25 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
 - **No tool or gauge is bought for one feature without an owner ruling.** A
   plan that names a reamer outside the standard set, a plug gauge or a pin
   pair for one band is a signal that the drawing is wrong: change the
-  feature's form (rule 4) before adding the inventory record.
-- **A REAM or tight band that fails rule 4's necessity test stays only by a
+  feature's form (`[dwg.spec.fit-necessity]`) before adding the inventory record.
+- **A REAM or tight band that fails `[dwg.spec.fit-necessity]`'s necessity test stays only by a
   ruling**, the owner's or a delegated one, declared as a
   `machinist_exceptions` entry (kind `accept`) in
   `cad/config/exceptions/<dashed-drawing-stem>.yaml` in the form "Named
   exceptions" gives. The sheet prints no argument for it.
-- **Thread engagement (rule 18)** is owned by the CAD: the build's seat-fit
+- **Thread engagement (`[dwg.dfm.thread-engagement]`)** is owned by the CAD: the build's seat-fit
   and stack asserts enforce it. Through-tapped receivers use actual retained
   material and external full-form overlap, not blind drilling depths or raw
   screw insertion (for example `require_through_seat_fit` in the harmonic
   base's pure fastener contract). Receiver capacity does not by itself prove
   a purchased screw's installed engagement; existing inspected minima and
   owner-declared shortfalls remain explicit. The 1.5D engagement minimum and
-  the rule-17 wall targets (.080 in target, .060 in floor; 2.0 mm target,
+  the `[dwg.dfm.walls]` wall targets (.080 in target, .060 in floor; 2.0 mm target,
   1.5 mm floor on packages that declare `drawing_unit: mm`) allow for a
   first-time hobby machinist:
   they are design margins for the shop class the guidelines describe, not
   capability limits.
-- **Retention (rule 23).** Owner priority (2026-11-06): physical retention,
+- **Retention (`[dwg.assembly.retention]`).** Owner priority (2026-11-06): physical retention,
   then visual fidelity to the 1898 machine, then simplicity for a hobby
   builder, then sturdiness under handling. Every fixed joint, threaded or
   not, is held by a printed, bench-checkable means suited to its load; a CAD
@@ -314,17 +320,17 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   joint, its lock and the open items; smooth fixed joints are not yet in it.
 - **Legacy assembly sheets.** Three-view sheets from
   `drawing_recipe_assembly.md` are orientation placeholders and are expected
-  to fail review until they are built out to rule 22.
-- **Model defects found in review (rule 21).** Check the finding against the
+  to fail review until they are built out to `[dwg.assembly.completeness]`.
+- **Model defects found in review (`[dwg.dfm.fix-model]`).** Check the finding against the
   source CAD and primary visual evidence. Fix a uniquely supported omission in
   the CAD and regenerate. When the evidence permits materially different
   geometries or processes, escalate the feature, the evidence and the viable
   options to the user, with a sketch comparing them. A reviewer can be wrong:
   validate the premise before implementing its proposed fix.
 
-## GD&T allowlist (rule 5)
+## GD&T allowlist (`[dwg.spec.gdt]`)
 
-A feature-control frame and its datums appear only where rule 5's functional
+A feature-control frame and its datums appear only where `[dwg.spec.gdt]`'s functional
 classes demand one and the project owner has accepted the specific control.
 Which features may carry frames is a per-part adjustment: it is declared as a
 `machinist_exceptions` entry (kind `accept`) in the package's exception
@@ -336,13 +342,14 @@ frames and no datums. A new entry needs a user ruling or a delegated ruling
 
 ## Named exceptions
 
-A shortfall against rules 17-19 is acceptable only
+A shortfall against `[dwg.dfm.walls]`, `[dwg.dfm.thread-engagement]`, or
+`[dwg.dfm.stacks]` is acceptable only
 by a ruling declared as a `machinist_exceptions` entry (kind `minor`) in the
 package's exception register
 (`cad/config/exceptions/<dashed-drawing-stem>.yaml`, keeping `-assembly` for
 assembly drawings; read by the review and tests alone, never by any build
 closure). The wall floor, the 1.5D
-engagement and rule 19's stack are never loosened to admit a shortfall. A
+engagement and `[dwg.dfm.stacks]`'s stack are never loosened to admit a shortfall. A
 check an author wrote into a spec module or a test is not such a threshold:
 when its basis is wrong it is re-derived, and the PR says why
 (`tolerance-policy.md`, "Checks in spec modules and tests"). Each entry is
@@ -361,8 +368,8 @@ exists, the coordinator may still rule, but the `reason` says "delegated ruling
 <date>, no precedent", and the owner reviews it first on #2144. The owner may
 reverse any delegated ruling; that becomes an ordinary follow-up change.
 
-The sheet states the shortfall as a plain manufacturing fact (rule 20);
-`test_printed_text_rulings` keeps rule numbers, ruling ids and governance
+The sheet states the shortfall as a plain manufacturing fact (`[dwg.dfm.shortfalls]`);
+`test_printed_text_rulings` keeps rubric IDs, rule numbers, ruling ids and governance
 words off printed text. The blind reviewer reports a stated shortfall under
 minor. Whoever runs the gate matches each one to the part's declared entry
 (same parts, shortfall within the declared range). A stated shortfall with no
@@ -370,7 +377,7 @@ matching declaration gates the package like a blocker. An emitter of an
 approved declaration carries a comment naming it.
 
 The owner's **2026-10-20** ruling for **MHA-FR-01 `fr-harmonic-base` RV-02**
-accepts one nonnumeric departure from rule 2: redundant default **2B** in that
+accepts one nonnumeric departure from `[dwg.spec.title-block]`: redundant default **2B** in that
 package's generated native hole-table **SIZE cells only**. The package-local
 declaration in [`fr-harmonic-base.yaml`](../config/exceptions/fr-harmonic-base.yaml)
 is the reviewer-consumed register. Physical model threads remain class 2B,
@@ -398,13 +405,13 @@ read back after the final rebuild. Each size group's count, size, process and
 mate print once, in one NOTE cell merged across the group's rows, which also
 flags NOTE 1 or NOTE 2 (`SEE NOTE n`) where either governs; the rows carry
 only their tag and X/Y. HUB shares the CL/CR #8-32 run; its cell names the
-bench-drilled CL, CR and that HUB is made at assembly (#2649, rule 10).
+bench-drilled CL, CR and that HUB is made at assembly (#2649, `[dwg.views.datums]`).
 
 Carrier **RV-02** permits exactly one flagged local-control note:
 `A2, B2: Y .964 ±.002 FROM THE A1-B1 AXIS LINE`. The builder stores those
 limits on both source-model Y dimensions without moving their nominal
 geometry, and saves the property-linked note; the drawing only reads the
-limits. This is not a general exception to rules 3 or 7. Section A-A identifies
+limits. This is not a general exception to `[dwg.spec.decimal-places]` or `[dwg.spec.notes]`. Section A-A identifies
 the cropped feature as A1. The rail-setting `STATION_BAND` belongs to the
 assembly: ±.0005 on each gauge-block link, independent of the carrier table.
 The owner's A3 option C ruling (2026-11-08) stationed it at S 4.00, 8.00, 12.00
@@ -525,7 +532,7 @@ r2 SHIP, r3 one blocker). A lone confirmation stays in the report as
 non-gating evidence. A blocker claiming that a named fastener, pin or
 purchased item cannot reach, engage, fit or assemble must show its arithmetic
 from printed values and that hardware; the judge works the same numbers and
-rejects it when any ordinary configuration of that hardware works. Rule 16
+rejects it when any ordinary configuration of that hardware works. `[dwg.dfm.cutter-access]`
 cutter-access and trapped-geometry blockers are judged by that rule.
 
 The gate covers every sheet whose rendered output a PR changes, including a

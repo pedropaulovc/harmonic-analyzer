@@ -1,7 +1,7 @@
 ---
 # Bump major_version when an edit should change machinist-review verdicts;
 # other edits do not re-run cached reviews.
-major_version: 2
+major_version: 3
 ---
 # Drawing guidelines
 
@@ -10,9 +10,14 @@ drawn to and reviewed against. Authors follow it. Each blind machinist review
 receives this file from its title down, verbatim, followed by its own reviewer
 instructions.
 
-Cite a rule by number and title, for example "rule 5 (avoid excessive GD&T)".
+This rubric is organized by area (`[dwg.<area>]`) and section
+(`[dwg.<area>.<section>]`). Reviewers, judges and implementers MUST always
+cite rules by their stable ID — for example `[dwg.spec.gdt]` — and never by
+number.
 
-## Who reads these drawings
+## Scope and principles [dwg.scope]
+
+### Who reads these drawings [dwg.scope.audience]
 
 One builder, a first-time hobby machinist, making one of each part. Milled
 features are cut on a CNC mill, turned ones on a manual lathe with a DRO; the
@@ -36,15 +41,25 @@ with drills, the few standard reamers a hobby shop keeps, a micrometer,
 calipers and files, without working to tenths of a thousandth. Parts that
 work with loose tolerances are the mark of a good design. A package that needs
 a special reamer, a plug gauge or a band narrower than `.001 in` is presumed
-wrong until its necessity register says what fails otherwise (rule 4).
+wrong until its necessity register says what fails otherwise
+(`[dwg.spec.fit-necessity]`).
 
 The builder learned to read prints from a textbook and a shop handbook and
 reads each callout once, at the machine. They know standard ASME symbols and
 shop words; they do not know this project's private vocabulary, its CAD model
 or why the designer chose a number. A phrase they would have to ask about is
-a question under rule 1.
+a question under `[dwg.scope.no-questions]`.
 
-### What the shop holds
+Prints use decimal inches on ASME sheets in third-angle projection. During the
+package-by-package conversion, unconverted packages remain in millimetres;
+read each sheet's UNIT cell and its own title-block bands. Metric-only purchased
+product lines retain explicitly labelled millimetre reference sheets.
+Fasteners, taps and drills are US customary (3/8, #14, 1/4-20).
+Fractions are reserved for as-bought stock and supplier dimensions, shown as
+REF, untoleranced; the supplier's catalogue tolerance governs. They have no
+general FRACTIONS tolerance row.
+
+### What the shop holds [dwg.scope.shop-capability]
 
 Every explicit band on a fabricated feature is judged against this table. It
 is the declared capability of the shop above for one part cut by a first-time
@@ -72,25 +87,16 @@ A band narrower than its row cannot be reached by cutting to a number. It is
 reached only by a **fit route** the sheet names at the feature:
 
 - a fit made to its mate: the mate turned, filed or selected to the finished
-  hole, with a stated acceptance (rule 4). This is the ordinary route for
-  every fit closer than its row, not an exception;
+  hole, with a stated acceptance (`[dwg.spec.fit-necessity]`). This is the
+  ordinary route for every fit closer than its row, not an exception;
 - match-drilling, reaming in place or transferring through the mate;
 - a set-at-assembly feature (slot, shim, adjusting screw, feeler-set gap)
-  whose setting and acceptance the assembly step gives (rule 19); or
+  whose setting and acceptance the assembly step gives (`[dwg.dfm.stacks]`); or
 - purchased precision stock (`STOCK OK`, drill rod, ground shaft, dowel).
 
-Rule 4 applies the table.
+`[dwg.spec.fit-necessity]` applies this table.
 
-Prints use decimal inches on ASME sheets in third-angle projection. During the
-package-by-package conversion, unconverted packages remain in millimetres;
-read each sheet's UNIT cell and its own title-block bands. Metric-only purchased
-product lines retain explicitly labelled millimetre reference sheets.
-Fasteners, taps and drills are US customary (3/8, #14, 1/4-20).
-Fractions are reserved for as-bought stock and supplier dimensions, shown as
-REF, untoleranced; the supplier's catalogue tolerance governs. They have no
-general FRACTIONS tolerance row.
-
-## Rule 1 — No questions, nothing extra
+### No questions, nothing extra [dwg.scope.no-questions]
 
 A good package passes two tests:
 
@@ -106,11 +112,11 @@ A good package passes two tests:
 A redundant correct dimension never hurt anyone; a missing one does. Where the
 two tests seem to pull apart, answer the question. Repeated prose is not a
 redundant dimension: the same reason printed on several dimensions, or a
-paragraph on a leader, is a busy print (rule 7).
+paragraph on a leader, is a busy print (`[dwg.spec.notes]`).
 
-## Specification
+## Specification [dwg.spec]
 
-### Rule 2 — The title block is the general specification
+### The title block is the general specification [dwg.spec.title-block]
 
 Units, the one-, two- and three-place linear tolerances, the angular
 tolerance, the DRILLED HOLES band, the edge break, the thread
@@ -145,7 +151,7 @@ metric grades until their package is converted.
   or the `PART` label on an assembly, is not a finding: do not ask for a
   descriptive name or for `ASSEMBLY`.
 
-### Rule 3 — Decimal places carry the tolerance
+### Decimal places carry the tolerance [dwg.spec.decimal-places]
 
 A dimension with no explicit band is toleranced by its decimal places through
 the title block. A drilled hole with no band is toleranced by the DRILLED
@@ -158,16 +164,16 @@ HOLES row.
   would leave too little room to the part it clears takes `.XXX` and names
   that part (`Ø1.083 CAP RECESS, CLEARS MHA-FR-VN-54 SKIRT`); that third
   place is not over-specification. Two more cases follow the same form:
-  - a size or location whose `.XX` band would take a wall below the rule 17
-    target takes `.XXX` and states the wall it holds, once, on the feature
-    (`.138, HOLDS WALL .080 MIN`);
+  - a size or location whose `.XX` band would take a wall below the
+    `[dwg.dfm.walls]` target takes `.XXX` and states the wall it holds, once,
+    on the feature (`.138, HOLDS WALL .080 MIN`);
   - a depth whose `.XX` band would let its floor meet a neighbouring floor
     or face takes `.XXX`, measured from the face it is cut from, and names
     what it stays clear of (`↧ .016, CLEARS .028 ENGRAVING`).
-  That stated wall or clearance is the feature's function under this rule
-  and its one reason under rule 7; it is neither narration nor a second
-  datum. The source model proves the stated value: take it as given, and do
-  not recompute the wall at another place count.
+  That stated wall or clearance is the feature's function under this section
+  and its one reason under `[dwg.spec.notes]`; it is neither narration nor a
+  second datum. The source model proves the stated value: take it as given,
+  and do not recompute the wall at another place count.
 - Inch drill diameters, including native Hole Wizard callouts, use three
   decimal places. Their tolerance still comes from DRILLED HOLES, not the
   three-place linear grade. Keep the exact decimal of a named number, letter
@@ -187,12 +193,13 @@ HOLES row.
   nominal and deviations need enough places to preserve the authored limits;
   rounding them to the general grade is not permitted.
 - A three-place non-drilled size with no band and no stated function is
-  over-specification under this rule. It becomes a rule 4 matter only when the
-  sheet or package gives it a function.
+  over-specification under this section. It becomes a
+  `[dwg.spec.fit-necessity]` matter only when the sheet or package gives it a
+  function.
 - A tighter band goes on the dimension itself, never in a note and never as a
   geometric frame.
 
-### Rule 4 — Loose unless something fails; fit the pair, not the number
+### Loose unless something fails; fit the pair, not the number [dwg.spec.fit-necessity]
 
 Tolerances exist to make parts work at the least cost, and this machine is
 built once. Every size starts at the title block and every hole at DRILLED
@@ -208,17 +215,16 @@ made to their mate.
   register carries an entry for it: the feature it covers, the kind, and the
   reason in a few words. The register belongs to the part's registry record
   and is supplied with the package; the sheet prints none of it. The kinds,
-  with reasons as an entry gives
-  them:
+  with reasons as an entry gives them:
   - `trace`: play, out-of-roundness or run-out, or an error in a lever arm,
     throw or ratio, that reaches the pen trace or a reading ("play shows at
     the pen", "wheel turns on this bore", "sets the reading zero", "throw
     sets channel gain");
   - `mesh`: a gear mesh's centre distance or run-out ("sets mesh backlash");
   - `gap`: a running gap or stack that closes, or a wall that falls under
-    rule 17, at the looser size ("keeps the gap to MHA-XX-nn", "sets the
-    gear stack"; a wall short of the title block still prints rule 20's
-    `WALL .080 MIN` on the sheet);
+    `[dwg.dfm.walls]`, at the looser size ("keeps the gap to MHA-XX-nn", "sets
+    the gear stack"; a wall short of the title block still prints
+    `[dwg.dfm.shortfalls]`'s `WALL .080 MIN` on the sheet);
   - `joint`: a fixed joint that must hold with no bond, pin, key or screw
     ("press, holds crank torque");
   - `bought_seat`: a groove or seat cut to the installation size its maker
@@ -236,77 +242,81 @@ made to their mate.
   with the package covers is over-specification, whatever reason may lie
   behind it or be printed beside it, and so is one whose entry gives a
   reason that is not of its kind. A reason on the sheet is never required.
-  A short functional label that rule 7 allows may stay beside the feature;
-  a justification printed on the sheet is narration (rule 7).
+  A short functional label that `[dwg.spec.notes]` allows may stay beside the
+  feature; a justification printed on the sheet is narration
+  (`[dwg.spec.notes]`).
 - **Then the least demanding form.** A feature that passes the test takes
-  the first form in this order that does the job. A later form where an
+  the earliest form in this order that does the job (*drilled* → *made to
+  fit* → *reamed to the bought mate* → *printed band*). A later form where an
   earlier one serves is over-specification.
-  1. **Drilled.** A named drill at DRILLED HOLES. It serves every
-     pass-through, every bonded seat whose drilled clearance stays inside
-     its grade's gap (it prints that clearance, rule 23; one that would not
-     is made to fit in form 2), every joint match-drilled, pinned or
-     adjusted at assembly, and
-     every pivot or slide held against one side that only rocks or shifts.
-     It does not serve a bore that a journal turns in through whole turns
-     where the bore's roundness reaches the trace: that bore is reamed for
-     roundness and finish, in form 2 or 3, and still prints no band. A
-     bonded seat says how the part is held square while the compound cures
-     and keeps the compound off any running land beside it (rule 23).
-  2. **Made to fit.** The hole is drilled, or reamed with whatever reamer is
-     on hand, and prints no band; its mate is turned, filed or selected last
-     to that hole. The mate's size prints as REF and the fit is the
-     requirement: an acceptance by feel (`TURN TO MHA-XX-nn BORE: TURNS FREE,
-     NO SHAKE`) or a clearance or interference range no narrower than `.001`
-     wide. A bonded fit states the clearance range, which rule 23 wants
-     inside its grade's gap. This is the default wherever the mate is made
-     in this shop. A
-     hole match-drilled or reamed in place through its mate at assembly, for
-     the pin that joins them, is this form and needs no register entry.
-     The acceptance prints once, on the sheet of the member made last; the
-     other member's sheet names that mate and says it is made to this
-     feature (`MHA-XX-nn IS TURNED TO THIS BORE`) and prints no acceptance
-     of its own. A location is made to its mate the same way: it prints as
-     REF, and a note linked to the feature gives the trial on the named
-     mate (`ALL MHA-XX-nn WHEELS DROP ON FREELY`). A match-drilled or
-     assembly-finished feature whose locating dimensions all print as `REF`
-     names the mating sheet or assembly that owns the pilot/template or
-     locating dimensions (`TRANSFER FROM MHA-XX-nn`, `MATCH-DRILL THROUGH
-     MHA-XX-nn PILOT`, or `LOCATE PER MHA-XX-00`); vague `MATCH-DRILL WITH
-     MHA-XX-nn` with all-`REF` locations and no stated pilot/template owner is
-     incomplete.
-  3. **Reamed to the bought mate.** Where the mate is bought to size (drill
-     rod, ground shaft, dowel pin, shoulder screw), or one mate passes
-     through several parts (a row of gears on one shaft), the hole takes a
-     standard reamer (a 64th size, or `.001` over or under it), prints no
-     band, and the mate is the gauge (`Ø.376 REAM THRU; MHA-XX-nn ENTERS,
-     NO SHAKE`). A hole that is short of the title block's wall or web by
-     rule 17 still prints its wall.
-  4. **A printed band.** Only where no mate can be tried in the feature: a
-     wall, a stack, a gap set by two faces, a gear's size over pins. It is
-     never narrower than its "What the shop holds" row. Gear tooth data
-     (span, tooth thickness, run-out, a gear's outside and root diameters)
-     keep the gear data block's own rules (rule 7) and take neither the
-     necessity test nor this order; a band on one is still never narrower
-     than its "What the shop holds" row. A diameter that is bought to size
-     and never cut prints the
-     stock (`1/4 GROUND ROD, AS SUPPLIED`), not limits of size.
+  - **Drilled.** A named drill at DRILLED HOLES. It serves every
+    pass-through, every bonded seat whose drilled clearance stays inside
+    its grade's gap (it prints that clearance, `[dwg.assembly.retention]`; one
+    that would not is made to fit), every joint match-drilled, pinned or
+    adjusted at assembly, and
+    every pivot or slide held against one side that only rocks or shifts.
+    It does not serve a bore that a journal turns in through whole turns
+    where the bore's roundness reaches the trace: that bore is reamed for
+    roundness and finish, in the made-to-fit or reamed-to-bought-mate form,
+    and still prints no band. A
+    bonded seat says how the part is held square while the compound cures
+    and keeps the compound off any running land beside it
+    (`[dwg.assembly.retention]`).
+  - **Made to fit.** The hole is drilled, or reamed with whatever reamer is
+    on hand, and prints no band; its mate is turned, filed or selected last
+    to that hole. The mate's size prints as REF and the fit is the
+    requirement: an acceptance by feel (`TURN TO MHA-XX-nn BORE: TURNS FREE,
+    NO SHAKE`) or a clearance or interference range no narrower than `.001`
+    wide. A bonded fit states the clearance range, which
+    `[dwg.assembly.retention]` wants inside its grade's gap. This is the
+    default wherever the mate is made in this shop. A
+    hole match-drilled or reamed in place through its mate at assembly, for
+    the pin that joins them, is this form and needs no register entry.
+    The acceptance prints once, on the sheet of the member made last; the
+    other member's sheet names that mate and says it is made to this
+    feature (`MHA-XX-nn IS TURNED TO THIS BORE`) and prints no acceptance
+    of its own. A location is made to its mate the same way: it prints as
+    REF, and a note linked to the feature gives the trial on the named
+    mate (`ALL MHA-XX-nn WHEELS DROP ON FREELY`). A match-drilled or
+    assembly-finished feature whose locating dimensions all print as `REF`
+    names the mating sheet or assembly that owns the pilot/template or
+    locating dimensions (`TRANSFER FROM MHA-XX-nn`, `MATCH-DRILL THROUGH
+    MHA-XX-nn PILOT`, or `LOCATE PER MHA-XX-00`); vague `MATCH-DRILL WITH
+    MHA-XX-nn` with all-`REF` locations and no stated pilot/template owner is
+    incomplete.
+  - **Reamed to the bought mate.** Where the mate is bought to size (drill
+    rod, ground shaft, dowel pin, shoulder screw), or one mate passes
+    through several parts (a row of gears on one shaft), the hole takes a
+    standard reamer (a 64th size, or `.001` over or under it), prints no
+    band, and the mate is the gauge (`Ø.376 REAM THRU; MHA-XX-nn ENTERS,
+    NO SHAKE`). A hole that is short of the title block's wall or web by
+    `[dwg.dfm.walls]` still prints its wall.
+  - **A printed band.** Only where no mate can be tried in the feature: a
+    wall, a stack, a gap set by two faces, a gear's size over pins. It is
+    never narrower than its `[dwg.scope.shop-capability]` row. Gear tooth data
+    (span, tooth thickness, run-out, a gear's outside and root diameters)
+    keep the gear data block's own rules (`[dwg.spec.notes]`) and take neither
+    the necessity test nor this order; a band on one is still never narrower
+    than its `[dwg.scope.shop-capability]` row. A diameter that is bought to
+    size and never cut prints the
+    stock (`1/4 GROUND ROD, AS SUPPLIED`), not limits of size.
 - **What is over-specification on a one-off.** Limits of size printed on
   both members of a mating pair; a band on a reamed hole (`+.0005 / 0`); a
   clearance or interference range narrower than `.001` wide; a press with a
-  printed interference where a bonded slip fit or a pin would hold (rule
-  23); a REAM for a bolt, a bonded pin or a spring-loaded pivot that has
-  no register entry; and any feature whose acceptance needs a
-  plug gauge, a pin pair, a gauge block stack or another gauge bought or set
-  up for that one size. One pin of the `.001`-step set used as a single
-  limit (`.127 PIN DOES NOT ENTER`) is not such a gauge. Name the feature,
-  quote its callout and give the form it should take.
+  printed interference where a bonded slip fit or a pin would hold
+  (`[dwg.assembly.retention]`); a REAM for a bolt, a bonded pin or a
+  spring-loaded pivot that has no register entry; and any feature whose
+  acceptance needs a plug gauge, a pin pair, a gauge block stack or another
+  gauge bought or set up for that one size. One pin of the `.001`-step set
+  used as a single limit (`.127 PIN DOES NOT ENTER`) is not such a gauge.
+  Name the feature, quote its callout and give the form it should take.
 - **An owner exception keeps what it names.** A REAM, band or gauge that
   fails the test or the form order stands when an owner exception supplied
-  to the review (rule 20) covers that feature and value. The sheet still
-  prints no argument for it.
+  to the review (`[dwg.dfm.shortfalls]`) covers that feature and value. The
+  sheet still prints no argument for it.
 - **Every fit names its mate; the register says what a band protects.** A tight band is
   an explicit band narrower than the title-block band for its decimal places,
-  compared by total width (rule 4, "Read a band as its total width"):
+  compared by total width ("Read a band as its total width" below):
   `+.000 / -.004` is `.004` wide against the `.XXX` row's `.010`, `+.000 /
   -.016` is `.016` against the `.XX` row's `.020`, and `±.5°` is `1°`
   against the angle row's `2°`. A band as wide as its row or wider is not a
@@ -315,18 +325,18 @@ made to their mate.
   three-place size given a function, printed at its title-block band, names
   its mate as below but is not a tight band, and the necessity test does not
   apply to it; nor is a single-limit corner radius or edge break (`R.03
-  MAX`, rule 16), a thread designation or class, gear tooth data, a
-  purchased part's catalogue designation or one of the title block's own
-  rows. The callout of a fit, or a flagged note attached
-  to it (rule 7), names the mate and the fit it needs (running, sliding, press,
-  bonded or locating); the answer to the necessity test is in the
-  register, not here. The fit is made
+  MAX`, `[dwg.dfm.cutter-access]`), a thread designation or class, gear tooth
+  data, a purchased part's catalogue designation or one of the title block's
+  own rows. The callout of a fit, or a flagged note attached
+  to it (`[dwg.spec.notes]`), names the mate and the fit it needs (running,
+  sliding, press, bonded or locating); the answer to the necessity test is in
+  the register, not here. The fit is made
   to the mate, not to printed limits: the stated acceptance or the clearance
   or interference range is the requirement, and a size beside it prints as
   REF. A size printed at title-block places whose linked note states the
   fitted range is the same case: the printed size is the supply size, and
-  the range is the fit. Where a band survives as form 4, it is the
-  requirement and a range beside it is REF (`(CLEARANCE .004-.012)`).
+  the range is the fit. Where a band survives as the printed-band form, it is
+  the requirement and a range beside it is REF (`(CLEARANCE .004-.012)`).
   A band with no mate to try (a stack, a gap set by two faces, a wall) names
   none: its register entry says what it protects. The shop can
   then make the hole to the shaft instead of chasing a number. A tight band
@@ -339,7 +349,7 @@ made to their mate.
   (a groove's diameter and radius, a bore's size and depth) names its mate
   once, on one numbered flag note linked to every one of those dimensions;
   that note counts as at each callout, and repeating the mate on each
-  dimension is narration (rule 7).
+  dimension is narration (`[dwg.spec.notes]`).
 - **Every mate is named by its drawing number.** Any callout, note, table
   row or step that refers to another part (MATCHES, FOR, ON, IN, FITS,
   LOCATES, SETS, CLEARS, SEATS ON, HOLDS) names it by its assigned drawing
@@ -356,10 +366,10 @@ made to their mate.
   on a sheet with no parts list is not a drawing number; a catalogue code may
   follow the drawing number. A mate
   serving several features is named once, on the pattern callout, hole-table
-  row or one flagged note linked to the features (rule 7), never repeated on
-  each dimension. A mate the package identifies uniquely but by the wrong
-  form is a clarity defect; a mate that cannot be identified at all is a
-  blocker. A drawing number is complete as printed in its registered form:
+  row or one flagged note linked to the features (`[dwg.spec.notes]`), never
+  repeated on each dimension. A mate the package identifies uniquely but by
+  the wrong form is a clarity defect; a mate that cannot be identified at all
+  is a blocker. A drawing number is complete as printed in its registered form:
   subsystems number differently (`MHA-PD-07`, `MHA-PD-VN-57`,
   `MHA-CH-06-TL-21`), so never demand a sub-group code a number does not
   have.
@@ -386,7 +396,7 @@ made to their mate.
   over-specification. Say so, quote the callout and name the form it should
   take. Do not excuse it because a mate is named, a fit route is named or the
   band sits inside its shop-table row. Precision that passes the test is
-  then checked against "What the shop holds":
+  then checked against `[dwg.scope.shop-capability]`:
   - A band narrower than its row, with no fit route named at the feature, is
     unbuildable as a cut-to-number dimension. Quote the band, the row and the
     missing route.
@@ -409,12 +419,13 @@ made to their mate.
   converted millimetre value (`±.0008`, `±.0009`, `Ø.0039`). A converted band
   is a clarity defect: it reads as a deliberate precision no one chose.
 - **Never tighten to rescue, and never invent the replacement.** A band is
-  never tightened to rescue a thin wall, a short thread or a stack (rules
-  17–19). When asking for a looser form, give the form (drilled, made to
+  never tightened to rescue a thin wall, a short thread or a stack
+  (`[dwg.dfm.walls]`, `[dwg.dfm.thread-engagement]`, `[dwg.dfm.stacks]`).
+  When asking for a looser form, give the form (drilled, made to
   fit, reamed to the bought mate), not a new set of numbers: if the right
   size depends on a mate the sheet does not show, say so.
 
-### Rule 5 — Avoid excessive GD&T
+### Avoid excessive GD&T [dwg.spec.gdt]
 
 Geometric tolerancing is a loaded gun in a crowded room. A feature-control
 frame, and the datums it needs, appears only where a plus/minus on a dimension
@@ -430,7 +441,7 @@ clearance depends on it.
   no datums. Perpendicularity on a shoulder, flatness on a clamp face or
   runout on a collar of a hand-cranked mechanism is over-specification.
   Running fits are a size band on the diameter plus, at most, a roughness
-  symbol (rule 6).
+  symbol (`[dwg.spec.roughness]`).
 - Where a frame is justified it is complete: datum feature symbols on real,
   reachable surfaces and basic dimensions for whatever it locates. A frame with
   a missing datum, a datum no one could set up on, or a located feature with no
@@ -443,11 +454,11 @@ clearance depends on it.
 - Assembly sheets almost never need GD&T; use it only where a plus/minus on an
   assembly dimension cannot say what is needed.
 
-### Rule 6 — Roughness symbols only where a surface runs, slides or locates
+### Roughness symbols only where a surface runs, slides or locates [dwg.spec.roughness]
 
-Because the surface row lets any face stay as cast (rule 2), a roughness symbol
-is the only way a print requires a face to be cut at all. Use it sparingly and
-deliberately:
+Because the surface row lets any face stay as cast (`[dwg.spec.title-block]`),
+a roughness symbol is the only way a print requires a face to be cut at all.
+Use it sparingly and deliberately:
 
 | surface | inch sheet, µin Ra | unconverted metric sheet, µm Ra |
 |---|---|---|
@@ -464,15 +475,15 @@ a face that neither runs nor locates is over-specification. Judge function
 from the whole package: a thrust washer face, a thrust shoulder, or a face a
 note says slides or bears does run.
 
-### Rule 7 — Notes: few, flagged, never a method
+### Notes: few, flagged, never a method [dwg.spec.notes]
 
 At most four short lines of part-specific facts the views cannot carry: drill
 versus ream, stock allowance (`n STOCK OK`, `SUPPLY n.nn MIN THICK`),
 `CENTRES OK`, match-drill at assembly, a matched-fit statement with its mate
-and acceptance, a loose-supplied set screw, a stated shortfall (rule 20), a
-gear data block. A gear data block may carry REF values (module, transverse
-DP, contact ratio), addendum modification and a backlash acceptance; those
-are gear data, not narration.
+and acceptance, a loose-supplied set screw, a stated shortfall
+(`[dwg.dfm.shortfalls]`), a gear data block. A gear data block may carry REF
+values (module, transverse DP, contact ratio), addendum modification and a
+backlash acceptance; those are gear data, not narration.
 
 - A note never restates the title block and never explains what a datum
   letter is. Ordinary sizes and locations sit on the views or in a hole
@@ -489,11 +500,12 @@ are gear data, not narration.
   where the views leave a feature's purpose unclear (`WHEEL BEARING
   SURFACE`). A reason is one line of at most six
   words, beyond the mate's drawing number, on the callout it explains, once
-  per feature or pattern. The answer to rule 4's necessity test is in the
-  package's register and is never required on the sheet; a label of this
-  kind beside a tight band is optional and is not that answer.
-  A fit statement (rule 4: mate, fit name, acceptance) and a stated
-  shortfall (rule 20) have their own forms and are not counted. Anything
+  per feature or pattern. The answer to `[dwg.spec.fit-necessity]`'s
+  necessity test is in the package's register and is never required on the
+  sheet; a label of this kind beside a tight band is optional and is not that
+  answer. A fit statement (`[dwg.spec.fit-necessity]`: mate, fit name,
+  acceptance) and a stated shortfall (`[dwg.dfm.shortfalls]`) have their own
+  forms and are not counted. Anything
   beyond that is narration and is over-specification: a method or procedure
   (below), design rationale that answers no builder question (`HOLDS …
   SCREWS CLEAR OF ITS CUT EDGES`, `MAX KEEPS D AT ENTRY`, `MIRRORS CL
@@ -501,10 +513,10 @@ are gear data, not narration.
   second reason on one feature, the same reason repeated on several
   dimensions, a reason on an overall or stock size that has no band of its
   own (an overall with an explicit tight band that sets a stack names that
-  stack once under rule 4, and that is not narration), or an assembly
-  instruction on a part sheet (`END FLUSH WITH CRANK ARM FRONT`, `ALL 8
-  SCREWS START BY HAND`, `DISASSEMBLE AT MHA-DT-09`). Match-drilling or
-  reaming at assembly with its mate is a requirement, not narration.
+  stack once under `[dwg.spec.fit-necessity]`, and that is not narration), or
+  an assembly instruction on a part sheet (`END FLUSH WITH CRANK ARM FRONT`,
+  `ALL 8 SCREWS START BY HAND`, `DISASSEMBLE AT MHA-DT-09`). Match-drilling
+  or reaming at assembly with its mate is a requirement, not narration.
 - **A location dimension carries its value and band and nothing else.** The
   mate or reason a location serves sits once on the hole's size callout,
   its hole-table row or a linked flag note.
@@ -512,7 +524,8 @@ are gear data, not narration.
   depth, stacked limits, `nX`) plus at most two lines of words. Anything
   longer moves to a numbered flag note linked to the feature.
 - The title block's Finish field (`AS DRAWN`, `DRAWN WIRE`, `BORE AS REAMED`)
-  is a finish statement under rule 2, not a note line and not a method.
+  is a finish statement under `[dwg.spec.title-block]`, not a note line and
+  not a method.
 - **Flag it where it applies.** A requirement that matters (a matched fit, a
   match-drill, a "do not cut" face) goes on the feature callout or the assembly
   step with a leader to the feature, not buried in a general note block. A
@@ -522,7 +535,7 @@ are gear data, not narration.
 - **Geometry, not method** (ASME Y14.5 §1.4(e)). `MACHINE BOTH POCKETS`,
   `CAST`, `MILL FROM SOLID` are not requirements; the dimensioned feature is. A
   process word appears only where it is the requirement: REAM for a fit bore
-  that has passed rule 4's necessity test, a
+  that has passed `[dwg.spec.fit-necessity]`'s necessity test, a
   tap-drill depth that matters, matched fitting to an identified mate,
   match-drill at assembly. Setups, workholding, CNC offsets, speeds, feeds and
   in-process checks live in the part's traveler, reviewed against
@@ -531,9 +544,9 @@ are gear data, not narration.
   the views, add a view (a section for an internal web). A mirrored part is
   drawn in its own hand, never left to "LH OPPOSITE".
 
-## Views
+## Views [dwg.views]
 
-### Rule 8 — Include a shaded isometric
+### Include a shaded isometric [dwg.views.isometric]
 
 Every package, part or assembly, includes a standard isometric projection
 rendered **Shaded With Edges** in precision quality: edges visible, geometry
@@ -543,7 +556,7 @@ manufacturing views; it never replaces an orthographic, section or detail view
 needed to define a feature. A missing isometric, a plain shaded or wireframe
 pictorial, or a visibly draft-quality one is a clarity defect.
 
-### Rule 9 — Show internal shape in solid lines
+### Show internal shape in solid lines [dwg.views.sections]
 
 Hidden lines appear only where they inform (ASME Y14.3).
 
@@ -594,7 +607,7 @@ Hidden lines appear only where they inform (ASME Y14.3).
   section defines anywhere in the package, that is missing information.
 - A callout never defers a size to another view (`FLOOR: SECTION B-B`).
 
-### Rule 10 — Dimension from a real feature
+### Dimension from a real feature [dwg.views.datums]
 
 - Every location dimension starts on something the shop can touch, indicate
   or pick up: a finished face or edge, the axis of a real bore or boss, or a
@@ -612,10 +625,10 @@ Hidden lines appear only where they inform (ASME Y14.3).
   cross another dimension line, locate the holes with a tagged hole table
   instead of individual dimensions: a tag at each hole, X and Y from the
   origin, the size callout once per tag group and one column naming the
-  mate (rule 4). The origin is a corner the shop picks up with an edge
-  finder: the intersection of two finished edges, or the virtual sharp of
-  a broken or rounded corner. It is never a hole centre. Where holes must
-  be held to each other more closely than to the corner, give that
+  mate (`[dwg.spec.fit-necessity]`). The origin is a corner the shop picks up
+  with an edge finder: the intersection of two finished edges, or the virtual
+  sharp of a broken or rounded corner. It is never a hole centre. Where holes
+  must be held to each other more closely than to the corner, give that
   relation its own banded column or note (`Y FROM A1-B1 LINE`); the corner
   origin still locates the pattern. The view then carries the overall, the
   datum features and the non-hole geometry. Ordinate dimensioning with
@@ -628,7 +641,7 @@ Hidden lines appear only where they inform (ASME Y14.3).
   that is not one.
 - Reference dimensions in parentheses are welcome.
 
-### Rule 11 — Turned parts read like the lathe
+### Turned parts read like the lathe [dwg.views.lathe]
 
 - Draw the part as it sits in the lathe, with diameters on the side view, not
   leader-piled on the end view.
@@ -638,7 +651,7 @@ Hidden lines appear only where they inform (ASME Y14.3).
 - Every shoulder fillet has a size. Say `CENTRES OK` where centre holes do no
   harm.
 
-### Rule 12 — Hole and slot callouts say what to do
+### Hole and slot callouts say what to do [dwg.views.holes]
 
 - A hole callout gives the decimal Ø and the process: `Øn.nn REAM THRU`,
   `Øn.nn DRILL THRU`. A clearance hole gives its size, not "FOR 1/4-20 SHCS".
@@ -652,9 +665,9 @@ Hidden lines appear only where they inform (ASME Y14.3).
   constraint.
 - Slots are dimensioned to their radius centres.
 
-## Layout
+## Layout [dwg.layout]
 
-### Rule 13 — Stay inside the border
+### Stay inside the border [dwg.layout.border]
 
 The inner drawing border is a hard boundary. Every view, dimension, extension
 line, leader, callout, note, balloon, table and assembly step stays wholly
@@ -662,7 +675,7 @@ inside it, clear of zone labels and the title block, with visible air around
 the content. Touching or spilling through the border is a clarity defect,
 never cosmetic polish.
 
-### Rule 14 — Keep text off the part
+### Keep text off the part [dwg.layout.text-placement]
 
 - Dimension text and feature callouts sit outside the part or assembly
   silhouette by default. Hole-table tags, balloons and section identifiers are
@@ -677,7 +690,7 @@ never cosmetic polish.
   it annotates, a radius or diameter line drawn through its centre, and
   extension lines crossing each other are conventional and not defects.
 
-### Rule 15 — Balance the sheet; add a sheet before cramming
+### Balance the sheet; add a sheet before cramming [dwg.layout.balance]
 
 - Follow drafting convention: third-angle projection, distinct line weights,
   and projected front, top and side views kept in ASME alignment. Never stagger
@@ -700,12 +713,12 @@ never cosmetic polish.
   views, abbreviate qualifiers or thread text between lines to make room, and
   never scale a view down just to fit a sheet.
 
-## Design for the shop
+## Design for the shop [dwg.dfm]
 
-Drawing review is where a design meets the shop. These rules judge the
+Drawing review is where a design meets the shop. These sections judge the
 depicted geometry, not only its annotation.
 
-### Rule 16 — Design for the cutter
+### Design for the cutter [dwg.dfm.cutter-access]
 
 - At least one plausible one-off route allowed by the title block must produce
   every visible feature. Watch cutter and casting access, trapped geometry and
@@ -720,11 +733,11 @@ depicted geometry, not only its annotation.
 - A press-fitted dowel or bearing needs a way out: never press a dowel into a
   blind hole without a knockout hole or extraction thread, and give a pressed
   bearing a shoulder gap or knockout access. A permanent pair the package
-  names as one unit (rule 23) is exempt.
+  names as one unit (`[dwg.assembly.retention]`) is exempt.
 - Prefer coarse threads in soft receivers such as aluminium, and avoid #6-32
   and smaller taps in tough material.
 
-### Rule 17 — Walls and webs: .080 in target, .060 in floor, at the worst case
+### Walls and webs: .080 in target, .060 in floor, at the worst case [dwg.dfm.walls]
 
 Every machined wall or web on a converted inch package targets at least
 `.080 in`, with a hard floor of `.060 in`. Unconverted metric packages keep
@@ -737,18 +750,19 @@ realistic drill wander on a deep hole, never at nominal and never by
 root-sum-square. Fix a thin wall with geometry so the bands can stay loose,
 never with a tighter band. This is the basis for a wall, a web and a
 ligament. It is not, by itself, the basis for a joint the assembly sets:
-rule 19 says how that is judged.
+`[dwg.dfm.stacks]` says how that is judged.
 
-### Rule 18 — Thread engagement: 1.5D of full thread
+### Thread engagement: 1.5D of full thread [dwg.dfm.thread-engagement]
 
 A fastener engages at least 1.5 × its nominal diameter of FULL thread in its
 receiver at the worst case. Count only full threads: a tap or die leaves about
 one to one and a half incomplete threads, and projection through a clearance
 hole is not engagement. A blind tap leaves room beyond the full thread for the
 tap's lead, and the thread major envelope never breaks through a nearby wall.
-Engagement is not retention: rule 23 still applies to every fixed joint.
+Engagement is not retention: `[dwg.assembly.retention]` still applies to every
+fixed joint.
 
-### Rule 19 — Absorb stacks at fit-up, not with tighter bands
+### Absorb stacks at fit-up, not with tighter bands [dwg.dfm.stacks]
 
 Where parts stack up to a gap, clearance or alignment, either the loose bands
 hold it at the worst case or a stated fit-up adjustment covers the whole
@@ -759,9 +773,9 @@ A part that states a supply size and a set-at-assembly size for the same
 feature (`SUPPLY n.nn MIN`, `n.nn SET AT ASSEMBLY n.nn–n.nn`) is describing
 this adjustment, not contradicting itself.
 
-Making one part to its mate (rule 4) is not this rule's adjustment and is
-not a last resort: it is how a one-off fit is made. This rule is about
-stacks of several parts.
+Making one part to its mate (`[dwg.spec.fit-necessity]`) is not this section's
+adjustment and is not a last resort: it is how a one-off fit is made. This
+section is about stacks of several parts.
 
 A joint that has such an adjustment, or that the assembly step sets by
 feel, is judged after its setting: the setting is not summed again as a
@@ -771,21 +785,22 @@ limit is moved by less than the shop reads (`.001 in` on a size, one step
 of the instrument on a setting) has not closed: give it room with geometry,
 name the setting that already absorbs it, or ask the owner.
 
-### Rule 20 — State a known shortfall as a plain fact
+### State a known shortfall as a plain fact [dwg.dfm.shortfalls]
 
-Where a part knowingly falls short of rules 17–18 or another numeric rule, its
+Where a part knowingly falls short of `[dwg.dfm.walls]`,
+`[dwg.dfm.thread-engagement]` or another numeric requirement, its
 sheet (or the assembly step that sets it) states the shortfall and its value as
 a manufacturing fact, for example `ENGAGEMENT n.nn MIN (n.nnD)` or
-`WALL n.nn MIN`. The sheet never argues for it: no rule numbers and no words
-such as EXCEPTION, ACCEPTED, RULING, POLICY or BOOK FIDELITY. Stating a
-shortfall makes it visible; it does not approve it. Approval belongs to the
-project owner and lives outside the drawing, as an owner exception supplied
-to the review. A stated value below a hard floor (the `.060 in` wall, 1.5D
-engagement, an adjustment range short of its worst-case stack) still gates
+`WALL n.nn MIN`. The sheet never argues for it: no rule IDs, no rule numbers
+and no words such as EXCEPTION, ACCEPTED, RULING, POLICY or BOOK FIDELITY.
+Stating a shortfall makes it visible; it does not approve it. Approval belongs
+to the project owner and lives outside the drawing, as an owner exception
+supplied to the review. A stated value below a hard floor (the `.060 in` wall,
+1.5D engagement, an adjustment range short of its worst-case stack) still gates
 unless an owner exception covers that feature and value. A wall between the
 floor and the target is advisory.
 
-### Rule 21 — Fix the model, not the drawing
+### Fix the model, not the drawing [dwg.dfm.fix-model]
 
 A drawing faithfully depicting a part can still expose a defect in the model: a
 part that is physically impossible, implausible for every allowed process,
@@ -796,17 +811,17 @@ When the evidence permits materially different geometries or processes, the
 owner decides. Equally, never demand a preferred process or value when another
 allowed route makes the part exactly as drawn.
 
-## Assemblies
+## Assemblies [dwg.assembly]
 
 The parts arrive made to their own part drawings. An assembly package is
 judged on what a fitter needs to assemble, set up and check the
 sub-assembly, never on part fabrication.
 
-### Rule 22 — An assembly package is complete
+### An assembly package is complete [dwg.assembly.completeness]
 
 - An assembled view set showing the finished sub-assembly in its working
   pose, at a scale where every part is identifiable, plus the isometric
-  (rule 8).
+  (`[dwg.views.isometric]`).
 - An exploded view, or a sequence of them, showing order, orientation and
   which face mates to which. Every part the view balloons is visible in it,
   and its balloon lands on a visible face of that part; a part left hidden
@@ -825,21 +840,21 @@ sub-assembly, never on part fabrication.
   number) is such a setting and prints here. A gap, endshake, travel, press
   depth or alignment set finer than `.XXX`, or banded tighter than its
   title-block row, has its entry in the assembly drawing's necessity
-  register (rule 4) and names the indicator
+  register (`[dwg.spec.fit-necessity]`) and names the indicator
   or feeler that reads it; it never needs a gauge bought for that one
   setting. A fit acceptance given as a clearance or interference range or
-  by feel is not such a setting (rule 4). A mesh, a play or a free-running
-  check that the step itself sets by feel or to a first bind prints no
-  backlash, shake or gap number for that quantity: the step says what is
-  felt and what must not happen (no bind through a full turn, no skipped
-  tooth). This does not remove a clearance or interference range that rule
-  4 or rule 23 requires on a made-to-fit, bonded or pressed joint. A window
-  read on an instrument is no narrower than the assembly row of "What the
-  shop holds", and wider wherever the function allows. A fit made
-  at assembly
-  (match-drill, ream in place, shim, adjust) names the mating parts as rule 4
-  requires; an item reference is enough when the BOM supplies the item's name
-  and number unambiguously.
+  by feel is not such a setting (`[dwg.spec.fit-necessity]`). A mesh, a play
+  or a free-running check that the step itself sets by feel or to a first bind
+  prints no backlash, shake or gap number for that quantity: the step says
+  what is felt and what must not happen (no bind through a full turn, no
+  skipped tooth). This does not remove a clearance or interference range that
+  `[dwg.spec.fit-necessity]` or `[dwg.assembly.retention]` requires on a
+  made-to-fit, bonded or pressed joint. A window
+  read on an instrument is no narrower than the assembly row of
+  `[dwg.scope.shop-capability]`, and wider wherever the function allows. A fit
+  made at assembly (match-drill, ream in place, shim, adjust) names the mating
+  parts as `[dwg.spec.fit-necessity]` requires; an item reference is enough
+  when the BOM supplies the item's name and number unambiguously.
 
 **Steps may print in ASSEMBLY.md instead of on the sheets.** A package may print
 its ordered assembly steps, the wording of their non-numeric checks and
@@ -850,20 +865,21 @@ sheets' item numbers, view and detail letters, sheet numbers and settings.
 Its machinist review receives that section as text with the sheets and
 judges it as it would printed steps. Wherever the steps print, they carry
 every step, grade, cure, bench acceptance and step that makes a retention
-that rules 23 and 25 ask for; anything with parked and engaged states, an
+that `[dwg.assembly.retention]` and `[dwg.package.consistency]` ask for;
+anything with parked and engaged states, an
 adjusting screw, a zero or a spring tension states its as-shipped state and
 its setting procedure without ambiguity; and every consumable and loose item
 (lubricant, thread locker, loose pins, shims) is named. A measurable setting
 or acceptance still prints on the sheets. Each step does one thing in at most
 six printed lines, a check and its remedy are separate steps, parts are named
-by item number and directions by view names (rule 26), and a code is defined
-in a labelled key on the step's own sheet or on a sheet the step points to
-by sheet number.
+by item number and directions by view names (`[dwg.package.standard-forms]`),
+and a code is defined in a labelled key on the step's own sheet or on a sheet
+the step points to by sheet number.
 
 A three-view orientation sheet without the views, parts list and balloons
 above is a placeholder, not a package.
 
-### Rule 23 — Retain every fixed joint, and print how
+### Retain every fixed joint, and print how [dwg.assembly.retention]
 
 A fixed joint is two parts that operation needs to stay put against each
 other: a hub, gear, cam, collar, pin, rod, stud, bushing or block on its mate,
@@ -895,22 +911,22 @@ one adequate method over another is not a defect.
   seat; keep compound off running lands; set inside the fixture time when
   it is set to a dimension; state how a bonded pin or seat whose cured
   alignment or spacing governs a downstream mating fit is held square and
-  aligned during cure (rule 4); and the cure before first load or oiling. One
-  general note per package may carry the degrease, apply and cure rules.
-  Retaining compound and threadlocker are not interchangeable.
+  aligned during cure (`[dwg.spec.fit-necessity]`); and the cure before first
+  load or oiling. One general note per package may carry the degrease, apply
+  and cure rules. Retaining compound and threadlocker are not interchangeable.
 - **Red threadlocker (`262`, `263`) is a lock** on a seated thread of #10 or
   larger, printed with grade, degrease, cure and an acceptance; never on an
   adjuster or a joint that must open (below). Low- and medium-strength grades
   (`222`, `243`, `290`) are optional consumables and never the lock.
 - **Print it where it is made.** The part sheet gives the fit or feature and
-  its mate (rule 4): press with its interference, bonded with its clearance,
-  a flat, spot, cross hole or taper at its station. The assembly step gives
-  the method and grade, the press direction and its stop or flush limit, the
-  stake points or nut order, and an acceptance the builder can do at the
-  bench (`DOES NOT TURN OR SLIDE BY HAND`, `FLUSH`, `SWINGS FREE UNDER ITS
-  OWN WEIGHT`). A press whose part slides in by hand is a slip fit; the step
-  says what to do then. Every lock part is in the BOM and a view; every
-  stake or peen is in a view or detail.
+  its mate (`[dwg.spec.fit-necessity]`): press with its interference, bonded
+  with its clearance, a flat, spot, cross hole or taper at its station. The
+  assembly step gives the method and grade, the press direction and its stop
+  or flush limit, the stake points or nut order, and an acceptance the builder
+  can do at the bench (`DOES NOT TURN OR SLIDE BY HAND`, `FLUSH`, `SWINGS FREE
+  UNDER ITS OWN WEIGHT`). A press whose part slides in by hand is a slip fit;
+  the step says what to do then. Every lock part is in the BOM and a view;
+  every stake or peen is in a view or detail.
 - **Keep what must open openable.** Pen and marker changes, adjusters, gear
   and feed setup, wear parts and the book's teaching splits stay releasable
   with hand tools. A bond or stake there is a defect. A permanent pair
@@ -925,28 +941,31 @@ one adequate method over another is not a defect.
   unretained joint is a defect of this package.
 - A cap or nut that retains a rotating cluster axially does not retain a
   different interface, such as the stud's own thread in its frame.
-- **A load on a precision axis stands on its support.** A precision axis is
-  one whose position the package sets, locates or checks to a number: a
-  feed, a locating face or stop, a pivot. The part that carries such a load,
-  and the screw or bearing that carries it, sit over the member that
-  supports them. A joint whose load acts offset from a single row of
-  fasteners has a second row or a locating feature on the other side, so it
-  cannot rock or open about that row. The path ends at the base, or at work
-  holding the steps name, which the views need not draw. Loads on no
-  precision axis are outside this item.
 - The reviewer checks what is printed against this table and never computes a
   capacity or invents a load.
 
-### Rule 24 — Assembly sheets carry assembly information only
+### A load on a precision axis stands on its support [dwg.assembly.load-path]
+
+A precision axis is one whose position the package sets, locates or checks to
+a number: a feed, a locating face or stop, a pivot. The part that carries such
+a load, and the screw or bearing that carries it, sit over the member that
+supports them. A joint whose load acts offset from a single row of fasteners
+has a second row or a locating feature on the other side, so it cannot rock or
+open about that row. The path ends at the base, or at work holding the steps
+name, which the views need not draw. Loads on no precision axis are outside
+this section. The reviewer judges only what the views show and never computes
+a capacity or invents a load.
+
+### Assembly sheets carry assembly information only [dwg.assembly.scope]
 
 Part tolerances, materials and finishes belong on the part drawings; repeating
 them on an assembly is clutter. Torque values may be given once in a general
-note rather than per screw. This rule governs assembly sheets only; a part
-sheet's notes are judged by rule 7.
+note rather than per screw. This section governs assembly sheets only; a part
+sheet's notes are judged by `[dwg.spec.notes]`.
 
-## Every package
+## Every package [dwg.package]
 
-### Rule 25 — Every sheet agrees with every other
+### Every sheet agrees with every other [dwg.package.consistency]
 
 A package is reviewed as a whole. A dimension supplied on another sheet is not
 missing, but any contradiction is a blocker, because the builder cannot tell
@@ -966,11 +985,12 @@ obeyed. That includes:
 Statements that can both be obeyed are not a contradiction: a tighter local
 band inside the title-block band, a material picked from the title block's
 listed alternatives, the same size spelled with different places (`Øn.n` and
-`Øn.nn`), a supply size and a set-at-assembly size (rule 19), or a view-scale
-label differing from the title-block scale on a DO NOT SCALE sheet. Judge
-those under rules 2, 3 or 7 at their own severity.
+`Øn.nn`), a supply size and a set-at-assembly size (`[dwg.dfm.stacks]`), or a
+view-scale label differing from the title-block scale on a DO NOT SCALE sheet.
+Judge those under `[dwg.spec.title-block]`, `[dwg.spec.decimal-places]` or
+`[dwg.spec.notes]` at their own severity.
 
-### Rule 26 — Standard forms only
+### Standard forms only [dwg.package.standard-forms]
 
 A first-time builder reads these prints with ASME Y14.5 and a shop handbook
 beside them. Every symbol, abbreviation and phrase is one they can look up.
@@ -981,8 +1001,8 @@ beside them. Every symbol, abbreviation and phrase is one they can look up.
   standard view names (front, top, right side), never a compass (`NORTH`,
   `EAST`), a clock reading or a private convention.
 - **Holes.** Size first, then process, then depth, with the Y14.5 symbols:
-  `Ø.257 THRU`, `Ø.376 REAM THRU` (its rule 4 fit lines follow),
-  `⌴ Ø.31 ↧ .19`,
+  `Ø.257 THRU`, `Ø.376 REAM THRU` (its `[dwg.spec.fit-necessity]` fit lines
+  follow), `⌴ Ø.31 ↧ .19`,
   `⌵ Ø.312 X 82°`, `1/4-20 UNC ↧ .45`. A counterbore or countersink is
   written with its symbol, not in words; a depth is never deferred to a view.
   A depth printed as REF in the callout is complete when a controlling
@@ -1003,15 +1023,15 @@ beside them. Every symbol, abbreviation and phrase is one they can look up.
   (`WIRE TIE HOLE`, `2X WIRE TIE HOLE`) rather than coining a label
   (`TIE 1`) and defining it in a note. A label that is still needed (`R816`,
   `CL`, `CR`) is defined where it first appears, in one linked key on the
-  same sheet, or in a package code key that the sheet points to (rule 22),
-  or replaced by a hole-table tag or a standard numbered flag
-  note. A symbol followed by a number (`R816`) is either a dimension with its
-  unit or a defined label; the reader never has to choose.
-- **Geometric symbols** (rule 5): position, perpendicularity, parallelism,
-  flatness, runout, concentricity and profile with an equal bilateral zone,
-  each with plain datums. No Ⓤ, Ⓟ, Ⓜ, Ⓛ, free-state or translation modifiers
-  and no composite frames; where a profile would be unequally disposed,
-  dimension the offset surface instead.
+  same sheet, or in a package code key that the sheet points to
+  (`[dwg.assembly.completeness]`), or replaced by a hole-table tag or a
+  standard numbered flag note. A symbol followed by a number (`R816`) is either
+  a dimension with its unit or a defined label; the reader never has to choose.
+- **Geometric symbols** (`[dwg.spec.gdt]`): position, perpendicularity,
+  parallelism, flatness, runout, concentricity and profile with an equal
+  bilateral zone, each with plain datums. No Ⓤ, Ⓟ, Ⓜ, Ⓛ, free-state or
+  translation modifiers and no composite frames; where a profile would be
+  unequally disposed, dimension the offset surface instead.
 - **Units.** An inch sheet prints inch values. A metric pitch inherited from a
   purchased part is converted on the fabricated part's sheet, or carried in a
   hole-table column headed `mm` beside the inch columns; a view never mixes
@@ -1029,8 +1049,8 @@ beside them. Every symbol, abbreviation and phrase is one they can look up.
   carries the weld metal's strength (filler class `OR EQUAL`), the stress
   relief where the part takes one, and that the dimensions apply after
   welding (Harvey #5); it names no welding process, machine or sequence,
-  which belong to the traveler (rule 7). A dimension with an end the
-  welding can move (a face left as cut before welding) prints its own
+  which belong to the traveler (`[dwg.spec.notes]`). A dimension with an end
+  the welding can move (a face left as cut before welding) prints its own
   as-welded band at the dimension; a dimension between two faces machined
   after welding keeps the title block. A feature cut on a piece before
   welding is dimensioned on the welded part like any other, with the band
@@ -1039,28 +1059,31 @@ beside them. Every symbol, abbreviation and phrase is one they can look up.
   for `MIN`, a thread class repeated on a callout) are polish, never a reason
   on their own to hold a sheet.
 
-## Sources and departures
+## Sources and departures [dwg.sources]
 
-The rules distil three shop-floor sources. Their text lives in the
+### Shop-floor sources [dwg.sources.references]
+
+The rubric distils three shop-floor sources. Their text lives in the
 `references` submodule.
 
 | source | where | used in |
 |---|---|---|
-| James Harvey, *Machine Shop Trade Secrets*, 2nd ed. (Industrial Press, 2013), ch. 9 "Help for Engineers", tips 1–37 | `references/machine-shop-trade-secrets-harvey-2e/` | 1 (#1, #2), 3 (#4), 4 (#15, #37), 6 (#34), 7 (#11, #13), 9 (#17), 10 (#6, #9, #18, #25), 11 (#16, #20, #24), 12 (#12, #13, #14, #19, #33), 16 (#7, #8, #10, #22, #26, #29, #32, #36), 26 (#5) |
-| Tom Lipton, *Metalworking Sink or Swim* (Industrial Press, 2009), ch. 2 "Brain Food" (communication, drawing and sketching) and ch. 3 "Bean Counter Lounge" (tolerancing and drawing advice to engineers) | `references/metalworking-sink-or-swim-lipton/` | 1, 4 (stock and cleanup allowance, fit by function, explain why), 5 ("a loaded gun"), 7 (leader-flagged notes, no "opposite hand"), 9 (section instead of dimensioning hidden features), 10 (ordinate patterns), 11 (faced-end datums, two for two-sided parts), 15 (conventions, add a sheet, never scale to fit), 16 (theoretical sharp, knife edges, thread relief) |
-| HardTurn, "Why Do Engineers Overengineer Everything?" (YouTube, 2026-10-09), <https://www.youtube.com/watch?v=91nUum8PkXA> | `references/hardturn-why-engineers-overengineer/` | 1 (busy prints, needless detail views), 3 (no extra places on chamfers and radii), 4 (tight only for bearing, sealing, press and critical bores; say why; pass-through holes stay loose), 16 (state the allowable corner radius up front) |
+| James Harvey, *Machine Shop Trade Secrets*, 2nd ed. (Industrial Press, 2013), ch. 9 "Help for Engineers", tips 1–37 | `references/machine-shop-trade-secrets-harvey-2e/` | `[dwg.scope.no-questions]` (#1, #2), `[dwg.spec.decimal-places]` (#4), `[dwg.spec.fit-necessity]` (#15, #37), `[dwg.spec.roughness]` (#34), `[dwg.spec.notes]` (#11, #13), `[dwg.views.sections]` (#17), `[dwg.views.datums]` (#6, #9, #18, #25), `[dwg.views.lathe]` (#16, #20, #24), `[dwg.views.holes]` (#12, #13, #14, #19, #33), `[dwg.dfm.cutter-access]` (#7, #8, #10, #22, #26, #29, #32, #36), `[dwg.package.standard-forms]` (#5) |
+| Tom Lipton, *Metalworking Sink or Swim* (Industrial Press, 2009), ch. 2 "Brain Food" (communication, drawing and sketching) and ch. 3 "Bean Counter Lounge" (tolerancing and drawing advice to engineers) | `references/metalworking-sink-or-swim-lipton/` | `[dwg.scope.no-questions]`, `[dwg.spec.fit-necessity]` (stock and cleanup allowance, fit by function, explain why), `[dwg.spec.gdt]` ("a loaded gun"), `[dwg.spec.notes]` (leader-flagged notes, no "opposite hand"), `[dwg.views.sections]` (section instead of dimensioning hidden features), `[dwg.views.datums]` (ordinate patterns), `[dwg.views.lathe]` (faced-end datums, two for two-sided parts), `[dwg.layout.balance]` (conventions, add a sheet, never scale to fit), `[dwg.dfm.cutter-access]` (theoretical sharp, knife edges, thread relief) |
+| HardTurn, "Why Do Engineers Overengineer Everything?" (YouTube, 2026-10-09), <https://www.youtube.com/watch?v=91nUum8PkXA> | `references/hardturn-why-engineers-overengineer/` | `[dwg.scope.no-questions]` (busy prints, needless detail views), `[dwg.spec.decimal-places]` (no extra places on chamfers and radii), `[dwg.spec.fit-necessity]` (tight only for bearing, sealing, press and critical bores; say why; pass-through holes stay loose), `[dwg.dfm.cutter-access]` (state the allowable corner radius up front) |
 
-Deliberate departures:
+### Deliberate departures [dwg.sources.departures]
 
 - **Hidden lines.** Harvey (#30) and Lipton ask for hidden lines in every view,
   or a statement that they were left out. These drawings follow ASME Y14.3
-  instead and show them only where they inform (rule 9): on castings,
-  hidden lines in every view buried the dimensions.
+  instead and show them only where they inform (`[dwg.views.sections]`): on
+  castings, hidden lines in every view buried the dimensions.
 - **Units.** Harvey (#28) asks for inch equivalents after metric dimensions.
   Prints are decimal-inch with US fastener and drill sizes; unconverted
   packages stay millimetre until converted, and purchased metric product
   lines keep labelled millimetre reference sheets. Dual dimensions would
-  double the text on crowded sheets, so a view carries one unit (rule 26).
+  double the text on crowded sheets, so a view carries one unit
+  (`[dwg.package.standard-forms]`).
 - **Not applicable.** Delrin (#21), lead times (#23), returning borrowed
   tools (#27), revision highlighting (#3; each package is regenerated whole
   and the title block carries its revision), and flex clamping (#35) concern

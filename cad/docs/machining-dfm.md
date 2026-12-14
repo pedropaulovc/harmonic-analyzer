@@ -81,7 +81,7 @@ its first-root position; no second general note restates that location.
      its thread so it runs true. MHA-DT-21's axis height is made to the measured MHA-DT-05 journal-axis
      height above MHA-DT-20 (matched fit, ±.003 in) so the pivot enters the end screw; tighten the block's
      hold-down with the pivot running free in MHA-DT-39. At the print-worst stack the 3/4 end screw keeps
-     1.524D of full thread in the .44 block, over rule 18's 1.5D (owner ruling 2026-11-20, #2726; DT-07 retired).
+     1.524D of full thread in the .44 block, over `[dwg.dfm.thread-engagement]`'s 1.5D (owner ruling 2026-11-20, #2726; DT-07 retired).
      `dt_cone_tip_air.py` owns the cone-tip air to G19 over the whole swing: the bushing, the end
      screw's proud end and MHA-DT-21's south face where it stands over G19. Use worst-case arithmetic
      over every source if it clears everywhere; otherwise use the statistical method everywhere: nominal
@@ -92,7 +92,7 @@ its first-root position; no second general note restates that location.
      3.940 mm at the end screw and 5.001 mm at the block (`dt_cone_tip_air.require_air()`), not a measured
      clearance; the saved bodies are held only to the `interference-free` gate.
      The shaft drawing (one sheet, **Shaft Controls**) dimensions each chucking
-     from its own collar face (rule 11): the journal and the collar web from the
+     from its own collar face (`[dwg.views.lathe]`): the journal and the collar web from the
      journal-side thrust face, the land step and the tip from the
      collar's tip-side (MHA-DT-07 seat) face. The journal, web and tip station
      chain the two ends; the front-to-tip overall is a reference. The
@@ -217,7 +217,7 @@ owner-exception mechanism; the general drawing rubric is unchanged.
 
 The flange perimeter remains the hole table's coordinate origin, not a
 specified mating seat. A layout reference alone does not justify Ra 3.2 under
-drawing-guidelines rule 6, so the four flange-side roughness controls are
+`[dwg.spec.roughness]`, so the four flange-side roughness controls are
 removed from both the native part and drawing. The deck, underside and matched
 column-socket finish controls remain; neither the flange shape nor the native
 hole-table origin changes.
@@ -502,7 +502,7 @@ All three positive-X ribs now share the **R15.24** wrap, tangent flanks and
 **R.040** transitions into the coefficient top/bottom faces at **X=35.814 mm**;
 the negative-X middle-rib contour is unchanged. The title block's
 **INSIDE CORNERS R.040 MAX** row controls the roots and blends; no local
-callout repeats that ceiling (drawing-guidelines rule 2). The bounded native
+callout repeats that ceiling (`[dwg.spec.title-block]`). The bounded native
 R.040 controls and geometry guards cover the modeled profile transitions
 and rib inner-cap side roots against the plate, pivot cylinder and counter
 web. Further families model every remaining inside corner, all without
@@ -648,7 +648,7 @@ and the drawing imports them unchanged; the body-end **PlateLength** is read
 back immediately after its top-view import. It prints **6.25** under the
 two-place **±.01 in** band (#1038 owner ruling 4: the body's front, −Z, end
 stands .25 in farther out than datum B's end, so the .300 in spring row keeps
-a rule-17 wall at both ends; `sm_summing_lever_spec.SPRING_TAP_END_WALL_MIN`
+a `[dwg.dfm.walls]` wall at both ends; `sm_summing_lever_spec.SPRING_TAP_END_WALL_MIN`
 refuses at import below it). The receiver pilot-material budget charges that
 band at the opposite end (`PLATE_L_DEVIATIONS`). The receivers and the
 MHA-MG-01 seat ride the extended end. Native precision/ink acceptance
@@ -861,7 +861,7 @@ Owner rulings B5 and D2 (2026-11-10, #2333) replace the D locator from the
 left bosses' tangent: D's station is as welded and prints **8.35 ±.03** from
 the west socket axes on the WELDMENT sheet (`build_fr_top_frame.D_STATION`),
 and the hole table's BASIC origin is the virtual sharp of the rear-west
-boss's west and rear tangents (rule 10: a corner, never a hole centre). The hanger holes
+boss's west and rear tangents (`[dwg.views.datums]`: a corner, never a hole centre). The hanger holes
 left the table; their front and rear Z stations print .XXX from the front
 socket axes (.854 and 7.959) and remain ordinary toleranced dimensions.
 
@@ -1014,7 +1014,7 @@ farm validation of the route is claimed here.
 | **`dt-cone-tip-gear`** ×1 (T006, MHA-DT-37) | C67500 bar (`stock.c675-round-5-8`, 5/8 in round); six leaves Ø4.31 +0/−0.02 OD, face 7.4528 ±0.051, integral Ø.0615 in spigot × .76 south and Ø.0615 in pivot × .25 north, both −.0003/−.0013 in | DT6-FORM1 leaves, tooth thickness +0/−0.04; spigot bonded in MHA-DT-04's socket and through T012/T018; pivot carries the bonded MHA-DT-38 bushing and runs in MHA-DT-39 | spigot L/D about 12.6 whips; ~4 mm gear hard to grip; the cutter must run off over both stems | 5 (saw, single-chucking step turn, BS-0 fly-cut leaves, part to core, bench saw/file) | Q25 route a (`cad/process/dt_cone_tip_gear/plan.toml`, owner ruling 2026-12-02, [#2468](https://github.com/pedropaulovc/harmonic-analyzer/issues/2468)): step-turn from 5/8 C67500 bar toward the 3-jaw in one chucking with a Ø.110 centre-drilled tail stub (no steady rest), cut six leaves with DT6-FORM1 on the BS-0 between 3-jaw and tailstock centre ([#2358](https://github.com/pedropaulovc/harmonic-analyzer/issues/2358)), part to a Ø.040 core on the live centre, saw off core and tail stub at the bench | 
 | **`dt-cone-gear-shaft`** ×1 | stepped steel bar; integral Ø12.2555 post journal, thrust collar then Ø9.525 keyed land 1 and Ø6.35 round land 2 | turned steps plus **a 1/16 square keyseat milled along the Ø9.525 land on +X** (S .335 +0/−.004 in, width .0625 +.0020/−0 in; carries the MHA-DT-VN-71 key); land 2 ends .030 in inside the bonded T024's bore with a reamed Ø.0615 × .20 in socket for the MHA-DT-37 spigot. Finish the post journal for its printed running clearance | the keyseat is 4.53 in long and one 1/16 end mill wide: a cutter broken in the slot scraps the shaft, and a long slot down one side can bow the Ø.375 land. The slender terminal land, its D-flats and the tailstock note are gone (C1 keyed) | lathe + 1 milling setup (keyseat) | manual lathe, drill and ream the end socket, then mill the keyseat before the post journal is finished to size: the land on V-blocks or on parallels in the vise, supported along its length, the 1/16 two-flute end mill (`cad/config/shop-equipment/tools-gear-cutting.toml` `tools.keyseat-endmill-1-16`; measure it first) at the mill's top speed, full depth in two passes. The recorded cutter is ground 0/+.002, so one pass lands inside the width band; an undersize cutter needs a second pass a few tenths to one side by the DRO ([#2467](https://github.com/pedropaulovc/harmonic-analyzer/issues/2467)). Try the key, and check the land for bow afterwards | 
 | **`dt-cone-tip-bushing`** ×1 (MHA-DT-38) | C36000 brass bar; Ø.228 × .160 in, both O.D. corners broken .04 × 45° (the corner toward T006 is the cone tip's nearest point to G19, #2697) | Ø.0615 in reamed bore, LOCTITE 638 bonded slip fit on the MHA-DT-37 pivot (#2469); north face bears on MHA-DT-39 | wall .0805 in minimum | 1 (turn, ream, part) | manual lathe | 
-| **`dt-cone-tip-end-screw`** ×1 (MHA-DT-39) | McMaster-Carr 91794A559 18-8 slotted fillister 1/4-28 × 3/4 (#2726) | 1/16 drilled × .12 in pivot hole concentric in the threaded end (running fit on the MHA-DT-37 pivot) | wall to the 2A thread root **.065 in MIN** (RV-01, rule 17 minor) | 1 (hold on the thread in a split bush in the 4-jaw) | manual lathe, centre drill, drill | 
+| **`dt-cone-tip-end-screw`** ×1 (MHA-DT-39) | McMaster-Carr 91794A559 18-8 slotted fillister 1/4-28 × 3/4 (#2726) | 1/16 drilled × .12 in pivot hole concentric in the threaded end (running fit on the MHA-DT-37 pivot) | wall to the 2A thread root **.065 in MIN** (RV-01, `[dwg.dfm.walls]` minor) | 1 (hold on the thread in a split bush in the 4-jaw) | manual lathe, centre drill, drill | 
 
 ### Pivot and fulcrum shafts (T1: the 20-channel stacks)
 
@@ -1366,7 +1366,7 @@ to set it.
 
 The stub hole is reamed .3740 for .0006-.0013 interference, so the least press holds the clamp
 screw's pull more than five times over. The clamp screw's full-thread engagement, .12-.21 in
-(0.63D-1.10D), is under rule 18's 1.5D floor (MHA-DT-12-TL-00 RV-01, a delegated ruling following
+(0.63D-1.10D), is under `[dwg.dfm.thread-engagement]`'s 1.5D floor (MHA-DT-12-TL-00 RV-01, a delegated ruling following
 the DT-07 precedent). The stub and clock pin are pressed; if either one slides in by hand, item 1
 fails that hole's press fit and is rejected and remade (steps 2 and 5).
 

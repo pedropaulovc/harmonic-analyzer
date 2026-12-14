@@ -101,7 +101,7 @@ def test_review_html_verdict_badge(verdict: str) -> None:
 
 def test_review_html_findings_escape_text_and_highlight_whole_citations() -> None:
     report = _viewer_report("FIX")
-    citation = 'rUlE 18 (<script>alert("rule")</script> & unsafe)'
+    citation = '[dwg.dfm.thread-engagement] (<script>alert("rule")</script> & unsafe)'
     finding = {
         "where": '<img src=x onerror="alert(1)"> & Sheet 1',
         "issue": f"Before {citation} after.",
@@ -134,12 +134,14 @@ def test_review_html_findings_escape_text_and_highlight_whole_citations() -> Non
 @pytest.mark.parametrize(
     "text",
     [
-        "rule 5 (avoid excessive GD&T)",
-        "RULE 18 (fully defined features)",
-        "Rule 21 (shop-ready sheets)",
+        "[dwg.spec.gdt]",
+        "[dwg.spec.gdt] (Avoid excessive GD&T)",
+        "[trv.inspect.checks]",
+        "[trv.pictures.scale] (Tools and locators to scale)",
+        "[dwg.assembly]",
     ],
 )
-def test_review_html_rule_citations_are_case_insensitive(text: str) -> None:
+def test_review_html_rule_citations_highlight_stable_ids(text: str) -> None:
     report = _viewer_report()
     report["verdict"]["minor"] = [{"where": text, "issue": text, "fix": text}]
     marks = _ReviewHTML(evaluation.render_review_html(report)).matching(
@@ -151,11 +153,12 @@ def test_review_html_rule_citations_are_case_insensitive(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
+        "rule 5 (avoid excessive GD&T)",
         "rule 5 without a title",
-        "rule five (avoid excessive GD&T)",
-        "rule 5 (unclosed",
-        "rule (avoid excessive GD&T)",
-        "misrule 5 (not a citation)",
+        "[dwg]",
+        "[other.spec.gdt]",
+        "[dwg.spec.123]",
+        "[DWG.SPEC.GDT]",
     ],
 )
 def test_review_html_does_not_mark_non_citations(text: str) -> None:
@@ -1298,7 +1301,7 @@ def test_failure_records_preserve_metadata_and_exclude_passing_entries() -> None
         {
             **_expectation({"category": "blockers"}),
             "text": "Find omitted dimension.",
-            "rule": 18,
+            "rule": "dwg.dfm.thread-engagement",
             "polarity": "negative",
             "confidence": "high",
         },
@@ -1339,7 +1342,7 @@ def test_failure_records_preserve_metadata_and_exclude_passing_entries() -> None
             "package": "known-package",
             "configuration": "with_skill",
             "run_number": 2,
-            "rule": 18,
+            "rule": "dwg.dfm.thread-engagement",
             "polarity": "negative",
             "reviewer_error": "false_negative",
             "confidence": "high",
@@ -1367,12 +1370,12 @@ def test_failure_records_preserve_metadata_and_exclude_passing_entries() -> None
 @pytest.mark.parametrize(
     "text,rule,origin",
     [
-        ("Apply rule 18 (fully defined features).", 18, "text"),
-        ("No numbered rule is known.", None, "missing"),
+        ("Apply [dwg.dfm.thread-engagement].", "dwg.dfm.thread-engagement", "text"),
+        ("No rubric id is known.", None, "missing"),
     ],
 )
 def test_failure_records_derive_legacy_metadata(
-    check: dict, polarity: str, error: str, text: str, rule: int | None, origin: str
+    check: dict, polarity: str, error: str, text: str, rule: str | None, origin: str
 ) -> None:
     expectation = {**_expectation(check), "text": text}
     case = {
@@ -1415,7 +1418,7 @@ def test_aggregate_writes_failed_expectations_export(
     case = {
         **cases[0],
         "expectations": [
-            {**_expectation({"verdict": "FIX"}), "text": "Apply rule 18."},
+            {**_expectation({"verdict": "FIX"}), "text": "Apply [dwg.dfm.thread-engagement]."},
             {**_expectation({"verdict": "SHIP"}), "text": "Passing control."},
         ],
     }
@@ -1434,8 +1437,8 @@ def test_aggregate_writes_failed_expectations_export(
     failures = json.loads((iteration / "failures.json").read_text(encoding="utf-8"))
     assert failures == evaluation.failure_records(manifest, benchmark)
     assert len(failures) == 1
-    assert failures[0]["expectation_text"] == "Apply rule 18."
-    assert failures[0]["rule"] == 18
+    assert failures[0]["expectation_text"] == "Apply [dwg.dfm.thread-engagement]."
+    assert failures[0]["rule"] == "dwg.dfm.thread-engagement"
     assert failures[0]["reviewer_error"] == "false_negative"
 
 

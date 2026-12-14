@@ -102,11 +102,11 @@ Its entry in the check register, `cad/config/checks/<dashed-module-stem>.yaml`
    the plain sum printed beside it; runouts of gears turning at different speeds still add."):
    - *Worst case of the printed bands* (`worst_case`): for a wall, a thread engagement, and a
      gap, clearance or alignment between parts that nothing sets, fits or adjusts at assembly
-     (guidelines rules 17 to 19).
+     (`[dwg.dfm.walls]`, `[dwg.dfm.thread-engagement]`, `[dwg.dfm.stacks]`).
    - *After the setting* (`after_setting`): for a joint the fitter sets, fits or adjusts at
      assembly (on a feeler or an indicator, by feel, to a first bind, shimmed, slotted, made to
      its mate, match-drilled). The check is that the adjustment covers the worst case of the
-     stack that feeds it (rule 19), and that what the setting cannot see (an index error along
+     stack that feeds it (`[dwg.dfm.stacks]`), and that what the setting cannot see (an index error along
      a rack, runout over a turn) leaves the function. The sizes of those residual errors are
      independent and may take a root sum square, with the arithmetic sum reported beside it.
      Their phases are not: two runouts on gears that turn at different speeds meet at their

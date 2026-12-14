@@ -64,11 +64,14 @@ or delegated, or a delegated ruling that names no precedent and doesn't say
 ## Source-level CAD, drawing and review-gate checks
 
 Apply these checks where the diff and relevant source support them. Cite the
-guideline's rule number and title or the quoted policy sentence for a policy
-finding, and identify the changed source and concrete failure scenario. Do not
-claim the saved model or final sheet was inspected. Check at least:
+guideline's stable section ID (for example `[dwg.spec.fit-necessity]` or
+`[trv.inspect.checks]`), never a rule number, or the quoted policy sentence
+for a policy finding, and identify the changed source and concrete failure
+scenario. Do not claim the saved model or final sheet was inspected. Check at
+least:
 
-- **Model owns tolerance and precision (rules 3, 4).** Bands are native model
+- **Model owns tolerance and precision (`[dwg.spec.decimal-places]`,
+  `[dwg.spec.fit-necessity]`).** Bands are native model
   tolerances on the dimension. Precision is authored by the part build
   (`DRAWING_PRECISION`) and read back by the drawing. Flag a drawing change
   that newly introduces a render-time precision rewrite (`SetPrecision3`,
@@ -82,22 +85,22 @@ claim the saved model or final sheet was inspected. Check at least:
   through the shared `set_dimension_callouts` helper is allowed by default; flag
   it only where the policy names a builder-authored callout (for example the
   cylinder-bank settings) or when source-clean guards are removed.
-- **No dimensions or methods in notes (rule 7).** Notes are few, flagged and
-  never prescribe a machining method; dimensions, tolerances and assembly
-  settings must be associative native dimensions (using hidden reference
-  sketches when no feature carries the value), never free text.
-- **Bands only for function, naming the mate (rule 4).** Flag a tight band
-  whose mate appears nowhere in the package, or a band tightened where no
-  running, sliding, sealing, locating or press function needs it (for
-  example, where adjusting the nominal would let the title-block band hold the
-  governing assert). Controlled limits on both parts of a pair are valid when
-  they produce the required fit; interchangeable parts keep their essential
-  limits. A matched pair needs the mate's name and number plus the required
-  clearance or interference; "MATCH FIT" alone is incomplete.
+- **No dimensions or methods in notes (`[dwg.spec.notes]`).** Notes are few,
+  flagged and never prescribe a machining method; dimensions, tolerances and
+  assembly settings must be associative native dimensions (using hidden
+  reference sketches when no feature carries the value), never free text.
+- **Bands only for function, naming the mate (`[dwg.spec.fit-necessity]`).**
+  Flag a tight band whose mate appears nowhere in the package, or a band
+  tightened where no running, sliding, sealing, locating or press function
+  needs it (for example, where adjusting the nominal would let the title-block
+  band hold the governing assert). Controlled limits on both parts of a pair
+  are valid when they produce the required fit; interchangeable parts keep
+  their essential limits. A matched pair needs the mate's name and number plus
+  the required clearance or interference; "MATCH FIT" alone is incomplete.
   A REAM or tight band needs an entry in `cad/config/necessity/<drawing>.yaml`
-  (rule 4); a new or changed entry is a claim about the machine: check its
-  kind and reason against the spec module or ruling it cites, and flag one
-  that only restates a fit name or a mate.
+  (`[dwg.spec.fit-necessity]`); a new or changed entry is a claim about the
+  machine: check its kind and reason against the spec module or ruling it
+  cites, and flag one that only restates a fit name or a mate.
 - **Checks need a registered reason (`tolerance-policy.md`, "Checks in spec
   modules and tests").** A new or tighter floor, limit, budget term, guard or
   `math.nextafter` rounding in a spec module or a test is itself a finding
@@ -107,40 +110,45 @@ claim the saved model or final sheet was inspected. Check at least:
   budget term sized as the remainder, and a check whose margin is below what
   the shop reads (`.001 in` on a size, `.0005 in` on an indicator, 0.01 mm).
   A part band, inspection, gauge or assembly setting added to make such a
-  check pass is a rule-4 finding on the check instead of a valid fix. A
-  necessity entry that cites a check as its `source` is only as good as the
-  check: the check has its own entry, and "the budget closes" is a reason of no
-  kind.
+  check pass is a `[dwg.spec.fit-necessity]` finding on the check instead of a
+  valid fix. A necessity entry that cites a check as its `source` is only as
+  good as the check: the check has its own entry, and "the budget closes" is a
+  reason of no kind.
   Relaxing or deleting a check is not a removed-behavior finding when the PR
   says why the machine does not need it.
-- **GD&T allowlist (rule 5).** A feature-control frame or datum appears only
-  where the package's own `machinist_exceptions` `accept` entry allows it.
-  New frames, datums or boxed basics without one are findings.
-- **Roughness (rule 6)** only from `_surface_finish` grades, on running,
-  sliding or locating surfaces.
-- **View construction (rules 8-15).** Check source-level view/configuration
-  selection, visibility/finalization calls and dimension associations. Flag
-  concrete layout arithmetic or placement defects supported by source; do not
-  speculate about text overlap, leader crossings or final-sheet appearance.
-- **Design for the shop (rules 16-21).** Walls/webs `.080 in` target, `.060 in`
+- **GD&T allowlist (`[dwg.spec.gdt]`).** A feature-control frame or datum
+  appears only where the package's own `machinist_exceptions` `accept` entry
+  allows it. New frames, datums or boxed basics without one are findings.
+- **Roughness (`[dwg.spec.roughness]`)** only from `_surface_finish` grades,
+  on running, sliding or locating surfaces.
+- **View construction (`[dwg.views]`, `[dwg.layout]`).** Check source-level
+  view/configuration selection, visibility/finalization calls and dimension
+  associations. Flag concrete layout arithmetic or placement defects supported
+  by source; do not speculate about text overlap, leader crossings or
+  final-sheet appearance.
+- **Design for the shop (`[dwg.dfm]`).** Walls/webs `.080 in` target, `.060 in`
   floor (2.0 / 1.5 mm on millimetre packages) at the worst case; 1.5D thread
   engagement; a stack nothing sets at assembly holds at the worst case, and a
   joint the assembly sets is judged after its setting; a new fit-up adjustment
-  is a last resort; those three rule thresholds are never loosened to admit a
-  shortfall; a shortfall is stated as a plain fact only with a matching ruled
-  `minor` entry; fix a geometry defect in the model instead of papering over it
-  on the sheet. "Never loosened" applies to those three rule thresholds and does
-  not bar relaxing or removing an author-written check in a spec module or test.
-- **Assemblies (rules 22-24).** Package completeness, mechanical locks for
-  threaded joints under operating load (threadlocker is never the default),
-  assembly sheets carry assembly information only.
+  is a last resort; those three thresholds (`[dwg.dfm.walls]`,
+  `[dwg.dfm.thread-engagement]`, `[dwg.dfm.stacks]`) are never loosened to
+  admit a shortfall; a shortfall is stated as a plain fact only with a
+  matching ruled `minor` entry (`[dwg.dfm.shortfalls]`); fix a geometry defect
+  in the model instead of papering over it on the sheet (`[dwg.dfm.fix-model]`).
+  "Never loosened" applies to those three thresholds and does not bar relaxing
+  or removing an author-written check in a spec module or test.
+- **Assemblies (`[dwg.assembly]`).** Package completeness
+  (`[dwg.assembly.completeness]`), physical retention for fixed joints under
+  operating load (`[dwg.assembly.retention]`), precision-axis load support
+  (`[dwg.assembly.load-path]`), and assembly sheets carrying assembly
+  information only (`[dwg.assembly.scope]`).
 - **Governance boundaries.** `cad/docs/drawing-guidelines.md` stays pristine:
   no part-specific callouts, PR/issue references, dated rulings or concrete
   part examples (examples use abstract `n.nn` templates). Per-package
   adjustments live only under that package's own key, never in a central file.
   `drawing-simplicity-policy.md` is author-side and must never reach a
-  machinist reviewer or judge prompt. Printed text carries no rule numbers,
-  ruling ids or governance words.
+  machinist reviewer or judge prompt. Printed text carries no rubric IDs, rule
+  numbers, ruling ids or governance words.
 - **Opt-in mode.** A `MACHINIST_REVIEW` change from `ENFORCE` to `LEARN` or
   `OFF`, or a new `machinist_exceptions` entry, needs a stated owner reason.
 
