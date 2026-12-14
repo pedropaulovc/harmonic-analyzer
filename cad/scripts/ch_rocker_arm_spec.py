@@ -237,28 +237,20 @@ STRAP_HUB_SYMMETRY = GEOMETRIC_TOLERANCES_MM["strap position to hub"]
 # the hub (test_rocker_bank_layout pins the worst case).
 HUB_ROOT_RADIUS_MAX = 0.2032  # .008
 
-# Verify both photo-matched low reference holes stay well clear of the bottom
-# arc (rule 17 target wall) and the pivot hub + root fillet at printed limits.
-_REF_HOLE_RADIAL = math.hypot(REF_HOLE_X, _rocker_interface.CENTER_Y - REF_HOLE_Y)
-_REF_HOLE_ABOVE_BOTTOM = _rocker_interface.R_BOTTOM - _REF_HOLE_RADIAL
+# Verify both photo-matched low reference holes stay above rule 17's .080 target
+# wall to the bottom arc at printed limits (registered in ch-rocker-arm-spec.yaml).
+_REF_HOLE_RADIAL_MAX = math.hypot(
+    REF_HOLE_X + LINEAR_2PL,
+    _rocker_interface.CENTER_Y - (REF_HOLE_Y - LINEAR_2PL),
+)
 _REF_HOLE_WALL_WORST = (
-    _REF_HOLE_ABOVE_BOTTOM
+    _rocker_interface.R_BOTTOM
+    - _REF_HOLE_RADIAL_MAX
     - (REF_HOLE_DIA + drilled_oversize_mm(unit=UNIT)) / 2.0
-    - LINEAR_2PL
     - _PROFILE_HALF
 )
 if _REF_HOLE_WALL_WORST < WALL_TARGET_MM:
     raise AssertionError(
         f"ref hole worst-case bottom wall {_REF_HOLE_WALL_WORST:.3f} mm "
         f"is under WALL_TARGET_MM ({WALL_TARGET_MM:.3f} mm)"
-    )
-_REF_HOLE_HUB_CLEAR = (
-    math.hypot(REF_HOLE_X, REF_HOLE_BELOW_PIVOT)
-    - HUB_DIA / 2.0
-    - HUB_ROOT_RADIUS_MAX
-    - REF_HOLE_DIA / 2.0
-)
-if _REF_HOLE_HUB_CLEAR <= 10.0:
-    raise AssertionError(
-        f"ref hole hub clearance {_REF_HOLE_HUB_CLEAR:.3f} mm is unexpectedly small"
     )

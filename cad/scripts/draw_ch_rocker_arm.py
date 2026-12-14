@@ -78,7 +78,7 @@ from _drawing_dimensions import (
     set_reference_dimension,
 )
 from _drawing_edge_dimensions import add_edge_dimension, assert_dimension_measures
-from _drawing_edges import ViewEdge, scan_view_edges, visible_view_entities
+from _drawing_edges import ViewEdge, ViewEdges, scan_view_edges
 from _drawing_gdt import add_datum_feature, add_feature_control_frame, add_frame_datum_feature
 
 # The part saves TopEdgeReference hidden (#880): this form shows it in the
@@ -2276,7 +2276,7 @@ def _dress_detail_dimensions(
 
 def _add_rocker_outline_dimensions(
     adapter: Any, front: Any,
-) -> tuple[list[Any], Any, tuple[Any, Any], Any, tuple[Any, Any]]:
+) -> tuple[list[Any], Any, tuple[Any, Any], Any, tuple[Any, Any], ViewEdges]:
     """Import profile nominals and return their annotations with the outline."""
     annotations = curate_view_dimensions(
         adapter, front, keep=FRONT_KEEP, view_label="front",
@@ -2412,56 +2412,18 @@ def _add_rocker_outline_dimensions(
     if (not _native_finite_scalar(left_land_dimension.MaxWitnessLineLength)
             or abs(left_land_dimension.MaxWitnessLineLength - TAPER_WITNESS_LENGTH) > 1e-9):
         raise RuntimeError("left tip land X location retained full-height witnesses")
-    return annotations, taper_dimension, (pivot, taper), land_dimension, land_entities
+    return annotations, taper_dimension, (pivot, taper), land_dimension, land_entities, edges
 
 
-def _visible_circle_edge_at(
-    adapter: Any,
-    view: Any,
-    diameter_mm: float,
-    centre_xy_mm: tuple[float, float],
-    *,
-    label: str,
-) -> Any:
-    """Return the visible circular model edge matching both diameter and (X, Y) centre.
-
-    The front view carries three #47 holes (the rod-pin hole and the two low
-    reference holes), so matching by diameter alone is ambiguous.
-    """
-    target_r = diameter_mm / 2.0
-    candidates: list[tuple[float, float, Any]] = []
-    for raw_edge in visible_view_entities(view, 1, label=label):
-        edge = _early_bound(raw_edge, "IEdge")
-        curve = _early_bound(edge.GetCurve(), "ICurve")
-        if not curve.IsCircle():
-            continue
-        params = curve.CircleParams
-        radius_mm = float(params[6]) * 1000.0
-        if abs(radius_mm - target_r) > 0.01:
-            continue
-        cx_mm = float(params[0]) * 1000.0
-        cy_mm = float(params[1]) * 1000.0
-        cz_mm = float(params[2]) * 1000.0
-        xy_err = math.hypot(cx_mm - centre_xy_mm[0], cy_mm - centre_xy_mm[1])
-        if xy_err <= 0.05:
-            candidates.append((xy_err, -cz_mm, edge))
-    if not candidates:
-        raise RuntimeError(
-            f"{label}: no visible Ø{diameter_mm:.4f} mm circle near {centre_xy_mm}"
-        )
-    return min(candidates, key=lambda item: (item[0], item[1]))[2]
-
-
-def _add_pin_coordinates(adapter: Any, front: Any) -> None:
+def _add_pin_coordinates(adapter: Any, front: Any, front_edges: ViewEdges) -> None:
     """Two centred native circular endpoints locate the pin from physical A."""
     pivot_bore_edge = visible_circle_edge(adapter, front, PIVOT_HOLE_DIA)
-    rod_hole_edge = _visible_circle_edge_at(
-        adapter,
-        front,
-        _ROD_HOLE_DIA,
-        (ROD_HOLE_X, ROD_HOLE_Y),
+    rod_hole_edge = front_edges.circle_at(
+        (ROD_HOLE_X, ROD_HOLE_Y, ARM_THICKNESS / 2.0),
+        _ROD_HOLE_DIA / 2.0,
+        axis=(0.0, 0.0, 1.0),
         label="front rod-pin hole",
-    )
+    ).edge
     pivot_xy, rod_xy = _project(
         adapter, front,
         ((0.0, PIVOT_MID_Y / 1000.0, 0.0),
@@ -4080,7 +4042,7 @@ def build(adapter: Any) -> dict[str, str]:
 
     # Import the source radii and top height too: these are the BASIC nominal
     # geometry of the profile zone, not independent radius/height bands.
-    front_annotations, taper_dimension, taper_entities, land_dimension, land_entities = _add_rocker_outline_dimensions(adapter, front)
+    front_annotations, taper_dimension, taper_entities, land_dimension, land_entities, front_edges = _add_rocker_outline_dimensions(adapter, front)
     try:
         notes = add_property_linked_note(
             adapter, "Manufacturing Notes", NOTES_LEFT, NOTES_CEILING
@@ -4216,16 +4178,15 @@ def build(adapter: Any) -> dict[str, str]:
     _require_rod_through_callout(rod_callout)
     set_hole_callout_precision(rod_callout, ROD_CALLOUT_PRECISION, label="rod-pin hole")
 
-    _add_pin_coordinates(adapter, front)
+    _add_pin_coordinates(adapter, front, front_edges)
 
     # Front view native 2X #47 Hole Wizard callout for the two low reference holes.
-    ref_hole_edge = _visible_circle_edge_at(
-        adapter,
-        front,
-        _REF_HOLE_DIA,
-        (REF_HOLE_X, REF_HOLE_Y),
+    ref_hole_edge = front_edges.circle_at(
+        (REF_HOLE_X, REF_HOLE_Y, ARM_THICKNESS / 2.0),
+        _REF_HOLE_DIA / 2.0,
+        axis=(0.0, 0.0, 1.0),
         label="front right ref hole",
-    )
+    ).edge
     ref_callout = add_native_hole_callout(
         adapter,
         front,

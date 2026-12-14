@@ -690,13 +690,17 @@ def context(
         bottom: float,
         radius_: float,
         keep_out_boxes: list[dict[str, Any]] = boxes,
+        keep_out_circles: Sequence[dict[str, Any]] = (),
     ) -> list[list[Any]]:
+        keep_out_kwargs: dict[str, Any] = {"radius": radius_, "boxes": keep_out_boxes}
+        if keep_out_circles:
+            keep_out_kwargs["circles"] = list(keep_out_circles)
         return [
             ["holes", {"centres": centres, "z_bottom": _r(bottom)}],
             ["rapids_clear", {"z_top": top, "open_holes": centres}],
             ["vertical_below_top", {"z_top": top}],
             ["air_feed", {"z_top": top}],
-            ["keep_out", {"radius": radius_, "boxes": keep_out_boxes}],
+            ["keep_out", keep_out_kwargs],
         ]
 
     first, second, third = (name for name, _ops in PROGRAMS)
@@ -765,10 +769,13 @@ def context(
         1,
     ):
         expect += [[f"{second}@{k}", check, kwargs] for check, kwargs in checks]
+    hub_keep_out = [
+        {"name": "hub", "centre": [0.0, 0.0], "radius": g["hub_band"][1] / 2, "z_top": height},
+    ]
     for k, checks in enumerate(
         (
-            hole_checks(ref_xys, 0.0, -spot, p["spot_dia_mm"] / 2, ref_boxes),
-            hole_checks(ref_xys, 0.0, rod_tip, d47 / 2, ref_boxes),
+            hole_checks(ref_xys, 0.0, -spot, p["spot_dia_mm"] / 2, ref_boxes, hub_keep_out),
+            hole_checks(ref_xys, 0.0, rod_tip, d47 / 2, ref_boxes, hub_keep_out),
         ),
         0,
     ):
