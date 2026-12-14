@@ -175,18 +175,20 @@ from sm_summing_lever_spec import (
     PLATE_Z_PLUS,
     RIDGE_ANGLE_DEG,
     RIDGE_FROM_SIDE_TOL,
-    RIB_BLEND_R,
-    RIB_BLEND_R_BAND,
-    RIB_BLEND_R_PLACES,
-    RIB_BLEND_R_TOL_TYPE,
     RIB_REACH,
     RIB_T,
     RIB_WRAP_R,
     SURFACE_FINISHES,
     UNIT,
 )
-from sm_summing_lever_profile import LOWER, UPPER, edge_rib_added_area_mm2
-from sm_summing_lever_profile import receiver_pilot_wall_budget, receiver_wall_margin
+from sm_summing_lever_profile import RibProfile, receiver_pilot_wall_budget
+
+# Uniform R.13 (.12-.14) body fillets (delegated ruling 2026-12-14 following
+# owner precedent 2026-12-02 Q28 A / Q28b A; #2144, #4541), including the six
+# in-sketch +X rib-flank runouts at X1.41.
+RIB_PROFILE = RibProfile(blend_radius=MILLED_CORNER_R)
+UPPER = RIB_PROFILE.upper
+LOWER = RIB_PROFILE.lower
 
 PART_NAME = "sm-summing-lever"
 MATERIAL = "Gray Cast Iron"  # see _appearance.apply_material docstring
@@ -900,11 +902,11 @@ def _rib_profile_sketch(
 
     set_sketch_direct_db(adapter, True)
     upper_blend = arc(
-        UPPER.center_xy, UPPER.flank_xy, UPPER.end_xy, "upper R.040 blend"
+        UPPER.center_xy, UPPER.flank_xy, UPPER.end_xy, "upper R.13 blend"
     )
     end = line(UPPER.end_xy, LOWER.end_xy, "buried closing line")
     lower_blend = arc(
-        LOWER.center_xy, LOWER.end_xy, LOWER.flank_xy, "lower R.040 blend"
+        LOWER.center_xy, LOWER.end_xy, LOWER.flank_xy, "lower R.13 blend"
     )
     upper_flank = line(UPPER.wrap_xy, UPPER.flank_xy, "upper tangent flank")
     lower_flank = line(LOWER.flank_xy, LOWER.wrap_xy, "lower tangent flank")
@@ -958,9 +960,9 @@ def _rib_profile_sketch(
     ):
         check(
             f"{stem} {suffix} blend radius",
-            adapter.add_sketch_dimension(blend, None, "radial", RIB_BLEND_R),
+            adapter.add_sketch_dimension(blend, None, "radial", MILLED_CORNER_R),
         )
-        rib.record(f"{stem}{suffix}BlendR", '"RibBlendR"')
+        rib.record(f"{stem}{suffix}BlendR", '"MilledCornerR"')
         check(
             f"{stem} {suffix} blend flat tangency",
             adapter.add_sketch_constraint(
@@ -1033,7 +1035,7 @@ def _assert_native_rib_profile(adapter, stem: str, *, equation_bound: bool = Fal
             for index, branch in enumerate((UPPER, LOWER)):
                 if (
                     math.dist(tuple(value * 1000.0 for value in values[:2]), branch.center_xy) < 1e-5
-                    and abs(values[6] * 1000.0 - RIB_BLEND_R) < 1e-5
+                    and abs(values[6] * 1000.0 - MILLED_CORNER_R) < 1e-5
                 ):
                     found_blends.add(index)
     if found_flanks != {0, 1} or found_blends != {0, 1}:
@@ -1068,7 +1070,7 @@ def _assert_native_rib_profile(adapter, stem: str, *, equation_bound: bool = Fal
                 f"delta={actual_radians - expected_radians!r} rad; "
                 f"actual_degrees={math.degrees(actual_radians)!r}"
             )
-    _telemetry.success(f"{stem}: both native tangent flanks and R.040 profile blends")
+    _telemetry.success(f"{stem}: both native tangent flanks and R.13 profile blends")
 
 
 def _edge_rib(
@@ -1081,7 +1083,7 @@ def _edge_rib(
     offset = -RIB_INNER_Z_MINUS if flip else RIB_INNER_Z_PLUS
     extrude_at_offset(adapter, RIB_T, offset, flip=flip)
     name_last_feature(adapter, stem)
-    added_volume = edge_rib_added_area_mm2() * RIB_T
+    added_volume = RIB_PROFILE.edge_rib_added_area_mm2() * RIB_T
     force_rebuild(adapter)
     volume_check(
         adapter, f"{stem} net rib addition", v_before + added_volume, 1e-4 * added_volume
@@ -1352,7 +1354,7 @@ def _assert_receiver_profile_walls(adapter) -> None:
             point = tuple(float(value) * 1000.0 for value in result[:3])
             distances.append(math.dist((x, y, z), point) - radius)
         native_clearance = min(distances)
-        expected = receiver_wall_margin(x, y, radius)
+        expected = RIB_PROFILE.receiver_wall_margin(x, y, radius)
         if not math.isclose(native_clearance, expected, abs_tol=1e-4):
             raise RuntimeError(
                 f"receiver X{x}: native pilot-profile clearance {native_clearance:.6f} "
@@ -1468,10 +1470,10 @@ def counter_flank_crease_x() -> float:
     return crease
 
 
-# All concave body-root fillet families carry the uniform R.13 cast-blend
-# radius (sm_summing_lever_cut_spec.MILLED_CORNER_R, #4541), surfaced natively
-# by the 1/4 in carbide ball end mill; in-sketch rib flank runouts stay at
-# RIB_BLEND_R (R.040 MAX).
+# All nine concave body-root fillet families carry the uniform R.13 cast-blend
+# radius (sm_summing_lever_cut_spec.MILLED_CORNER_R; delegated ruling 2026-12-14
+# following Q28 A / Q28b A, #2144, #4541), matching the four RibRing tori and
+# the six in-sketch +X rib-flank runouts.
 MILLED_CORNER_FAMILIES = (
     "RibCounterRootFillets",
     "RibRootFillets",
@@ -1486,8 +1488,10 @@ MILLED_CORNER_FAMILIES = (
 
 
 def root_family_radius(name: str) -> float:
-    """The radius a root family is modelled at."""
-    return MILLED_CORNER_R if name in MILLED_CORNER_FAMILIES else RIB_BLEND_R
+    """The radius a root family is modelled at (uniform R.13 across all body roots)."""
+    if name not in MILLED_CORNER_FAMILIES:
+        raise ValueError(f"unknown root fillet family: {name}")
+    return MILLED_CORNER_R
 
 
 def root_dimension_name(name: str) -> str:
@@ -1734,8 +1738,8 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
             raise RuntimeError(f"{name}: native face escapes the junction envelope: {extrema}")
         if longitudinal is not None:
             if not any(
-                start - 2.0 * MILLED_CORNER_R - expected_radius - 1e-5 <= z_min
-                and z_max <= end + 2.0 * MILLED_CORNER_R + expected_radius + 1e-5
+                start - MILLED_CORNER_R - expected_radius - 1e-5 <= z_min
+                and z_max <= end + MILLED_CORNER_R + expected_radius + 1e-5
                 for start, end in runs
             ):
                 raise RuntimeError(f"{name}: native face escapes the junction envelope: {extrema}")
@@ -1895,19 +1899,18 @@ def _rib_ring_fillets(adapter, drive_jobs: list[tuple[str, str]]) -> None:
 
 
 def _rib_root_fillets(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Bounded roots at each family's radius (R.040, or the milled corner
-    limit) with no tangent propagation or geometry fallback."""
+    """Bounded concave roots at the uniform R.13 body-fillet radius with no
+    tangent propagation or geometry fallback."""
     for name, picks, edge_length_bound in rib_root_edge_families():
         before = _measured_volume(adapter, f"before {name}")
         root_radius = root_family_radius(name)
-        milled = name in MILLED_CORNER_FAMILIES
         check(
             f"{name}: selected concave roots R{root_radius}, reach {RIB_REACH}",
             adapter.add_fillet(root_radius, picks, propagate=False),
         )
         name_last_feature(adapter, name)
         [radius] = name_dimensions(adapter, name, [root_dimension_name(name)])
-        drive_jobs.append((radius, '"MilledCornerR"' if milled else '"RibBlendR"'))
+        drive_jobs.append((radius, '"MilledCornerR"'))
         after = _measured_volume(adapter, f"after {name}")
         addition = after - before
         upper_bound = 2.0 * root_radius**2 * edge_length_bound
@@ -1922,47 +1925,18 @@ def _rib_root_fillets(adapter, drive_jobs: list[tuple[str, str]]) -> None:
         )
 
 
-def _rib_radius_max_limits(adapter) -> None:
-    """Band every modeled rib and junction blend under the R.040 MAX ceiling.
-
-    Profile blends, perpendicular rib-side roots and the longitudinal, boss
-    and crease junction blends remain native controls without a duplicate
-    drawing callout.
-    """
-    owners = [
+def _milled_corner_dimensions(adapter) -> None:
+    """Every body-fillet radius (all nine concave root families, all four
+    rib-ring tori, and all six in-sketch rib-flank runouts) is MILLED_CORNER_R
+    and prints at the two places whose title-block band is the local limit
+    (R.13: .12-.14). Only the web-to-boss corner's is marked for the drawing."""
+    owners = [(name, root_dimension_name(name)) for name in MILLED_CORNER_FAMILIES]
+    owners += [(f"{name}Profile", f"{name}R") for name, _, _ in rib_ring_walls()]
+    owners += [
         (f"{stem}Profile", f"{stem}{side}BlendR")
         for stem in ("EdgeRibFront", "EdgeRibBack", "MiddleRib")
         for side in ("Upper", "Lower")
     ]
-    owners += [
-        (name, root_dimension_name(name))
-        for name, _, _ in rib_root_edge_families()
-        if name not in MILLED_CORNER_FAMILIES
-    ]
-    lower, upper = deviations(RIB_BLEND_R_BAND)
-    for feature, name in owners:
-        _, dimension = _named_dimension(adapter, feature, name)
-        if not math.isclose(float(dimension.SystemValue) * 1000.0, RIB_BLEND_R, abs_tol=1e-6):
-            raise RuntimeError(f"{name}@{feature}: native blend radius changed")
-        tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
-        tolerance.Type = RIB_BLEND_R_TOL_TYPE
-        if not tolerance.SetValues(lower / 1000.0, upper / 1000.0):
-            raise RuntimeError(f"{name}@{feature}: R.040 MAX limits refused")
-        if (
-            int(tolerance.Type) != RIB_BLEND_R_TOL_TYPE
-            or abs(float(tolerance.GetMinValue()) - lower / 1000.0) > 1e-12
-            or abs(float(tolerance.GetMaxValue()) - upper / 1000.0) > 1e-12
-        ):
-            raise RuntimeError(f"{name}@{feature}: R.040 MAX limits did not persist")
-        set_dimension_display_precision(adapter, feature, name, RIB_BLEND_R_PLACES)
-
-
-def _milled_corner_dimensions(adapter) -> None:
-    """Every milled-corner radius is the spec's and prints at the places
-    whose title-block band is the local limit (R.13: .12-.14). Only the
-    web-to-boss corner's is marked for the drawing."""
-    owners = [(name, root_dimension_name(name)) for name in MILLED_CORNER_FAMILIES]
-    owners += [(f"{name}Profile", f"{name}R") for name, _, _ in rib_ring_walls()]
     for feature, name in owners:
         _, dimension = _named_dimension(adapter, feature, name)
         if not math.isclose(
@@ -3164,7 +3138,6 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "CoefficientTopY", f"{COEFFICIENT_TOP_Y}mm")
     set_global(adapter, "CylR", f"{CYL_R}mm")
     set_global(adapter, "RibT", f"{RIB_T}mm")
-    set_global(adapter, "RibBlendR", f"{RIB_BLEND_R}mm")
     set_global(adapter, "MilledCornerR", f"{MILLED_CORNER_R}mm")
     set_global(adapter, "RibPad", f"{RIB_PAD}mm")
     set_global(adapter, "SumH", f"{SUM_H}mm")
@@ -3270,7 +3243,6 @@ def build(adapter) -> dict[str, str]:
     clear_dimensions_for_drawing(adapter)
     _drawing_dimension_contract(adapter)
     _knife_ridge_max_limit(adapter)
-    _rib_radius_max_limits(adapter)
     _milled_corner_dimensions(adapter)
     _receiver_model_bands(adapter)
     _receiver_coordinate_dimensions(adapter)

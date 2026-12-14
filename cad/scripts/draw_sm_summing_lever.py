@@ -125,7 +125,6 @@ from sm_summing_lever_notes import (
     RECEIVER_ISOMETRIC_OCTANT,
 )
 from sm_summing_lever_cut_spec import (
-    BODY_FILLET_SCOPE,
     CREST_ABOVE_C,
     DRAWING_PRECISION,
     KNIFE_INSERT_BAR_DIA,
@@ -509,9 +508,10 @@ requirement(
 # reaching 1.41 along the plate (FRONT_KEEP "RibReach"); the middle rib's
 # counter flanks run 11.5° each side of the web to the boss's axis (FRONT_KEEP
 # "MiddleRibCounterAngle"). The body-fillet radius R.13 (TOP_KEEP
-# "MilledCornerRadius") holds on every concave body transition
-# (cylinder-to-plate/web, rib-to-plate/web/cylinder, boss-to-web, and web side
-# arcs to cylinder or boss) unless noted otherwise.
+# "MilledCornerRadius") holds on every cast-style body fillet (cylinder-to-
+# plate/web, rib-to-plate/web/cylinder, in-sketch rib-flank runouts at X1.41,
+# boss-to-web, and web side arcs to cylinder or boss), except the Detail E
+# knife slots (END R.19, FLOOR R.040 MAX).
 requirement(
     "ribs",
     kind="profile",
@@ -547,7 +547,9 @@ requirement(
             ((_CUT, "MILLED_CORNER_R"), (_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "TOP_KEEP")),
         ),
         "corner_r_nominal": (MILLED_CORNER_R, ((_CUT, "MILLED_CORNER_R"),)),
-        "corner_scope": (BODY_FILLET_SCOPE, ((_CUT, "BODY_FILLET_SCOPE"),)),
+        "corner_scope": (
+            DIMENSION_CALLOUTS_BELOW["MilledCornerRadius"], ((_NOTES, "DIMENSION_CALLOUTS_BELOW"),)
+        ),
         # Covered material: the crests bound the part in Y.
         "extent_y": ([-RIB_WRAP_R, RIB_WRAP_R], ((_SPEC, "RIB_WRAP_R"),)),
     },

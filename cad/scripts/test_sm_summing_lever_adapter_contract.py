@@ -234,7 +234,7 @@ def _extracted_sketch(section: profile.RibProfile, *, mutation: str | None = Non
         "UPPER": section.upper, "LOWER": section.lower,
         "ARC_R": section.wrap_radius, "TIP_X": spec.TIP_X,
         "COEFFICIENT_T": section.top_y - section.bottom_y,
-        "COUNTER_WEB_T": spec.COUNTER_WEB_T, "RIB_BLEND_R": section.blend_radius,
+        "COUNTER_WEB_T": spec.COUNTER_WEB_T, "MILLED_CORNER_R": section.blend_radius,
         "RIB_T": spec.RIB_T,
     }
     module = ast.Module(body=[
@@ -284,7 +284,7 @@ def _assert_recorded_sketch(
     assert any(kind == "vertical_distance" and value == pytest.approx(section.top_y - section.bottom_y)
                for _, _, kind, value in recorder.distances)
     equations = [equation for _, equation in jobs]
-    assert equations.count('"RibBlendR"') == 2
+    assert equations.count('"MilledCornerR"') == 2
     assert equations.count('"ArcR"') == 1
     assert '"RibReach"' in equations and '"CoefficientTopY"' in equations and '"CoefficientT"' in equations
     assert ('"CounterFlankAngle"' in equations) == middle
@@ -361,7 +361,7 @@ def test_native_counter_profile_requires_both_nominal_planes_and_driver(damage, 
         )
         faces.append(SimpleNamespace(GetSurface=lambda: surface))
 
-    for branch in (profile.UPPER, profile.LOWER):
+    for branch in (lever_build.UPPER, lever_build.LOWER):
         plane((*branch.normal_xy, 0.0), (*(
             value / 1000.0 for value in branch.wrap_xy
         ), 0.0))
@@ -369,7 +369,7 @@ def test_native_counter_profile_requires_both_nominal_planes_and_driver(damage, 
             IsPlane=lambda: False, IsCylinder=lambda: True,
             CylinderParams=(
                 *(value / 1000.0 for value in branch.center_xy), 0.0,
-                0.0, 0.0, 1.0, spec.RIB_BLEND_R / 1000.0,
+                0.0, 0.0, 1.0, cut.MILLED_CORNER_R / 1000.0,
             ),
         )
         faces.append(SimpleNamespace(GetSurface=lambda surface=surface: surface))
@@ -398,7 +398,7 @@ def test_native_counter_profile_requires_both_nominal_planes_and_driver(damage, 
     )
     namespace = _source_helpers(
         ("_assert_native_rib_profile",),
-        UPPER=profile.UPPER, LOWER=profile.LOWER,
+        UPPER=lever_build.UPPER, LOWER=lever_build.LOWER,
         ARC_R=spec.RIB_WRAP_R, TIP_X=spec.TIP_X,
         COUNTER_FLANK_ANGLE_DEG=spec.COUNTER_FLANK_ANGLE_DEG,
     )
@@ -449,7 +449,7 @@ def _source_helpers(names: tuple[str, ...], **bindings):
         "COEFFICIENT_TOP_Y": spec.COEFFICIENT_TOP_Y,
         "COEFFICIENT_BOTTOM_Y": spec.COEFFICIENT_BOTTOM_Y,
         "COUNTER_WEB_T": spec.COUNTER_WEB_T,
-        "RIB_BLEND_R": spec.RIB_BLEND_R, "RIB_BLEND_R_PLACES": spec.RIB_BLEND_R_PLACES,
+        "RIB_PROFILE": lever_build.RIB_PROFILE,
         "MILLED_CORNER_R": cut.MILLED_CORNER_R,
         "MILLED_CORNER_R_PLACES": cut.MILLED_CORNER_R_PLACES,
         "MILLED_CORNER_FAMILIES": lever_build.MILLED_CORNER_FAMILIES,
@@ -473,7 +473,6 @@ def _source_helpers(names: tuple[str, ...], **bindings):
     namespace.update(
         RECEIVER_PILOT_WALL_MIN=joint.RECEIVER_PILOT_WALL_MIN,
         LEVER_HOLE_POINTS=joint.LEVER_HOLE_POINTS, TAP_DRILL_DIA=joint.TAP_DRILL_DIA,
-        receiver_wall_margin=profile.receiver_wall_margin,
         receiver_pilot_wall_budget=profile.receiver_pilot_wall_budget,
         receiver_pilot_material_wall_budget=joint.receiver_pilot_material_wall_budget,
         DRILL_DEPTH=joint.DRILL_DEPTH, DRILL_POINT_DEPTH=joint.DRILL_POINT_DEPTH,
@@ -516,7 +515,7 @@ def test_extracted_all_three_rib_operations_share_depth_and_drive_equation(rib_t
         extrude_at_offset=lambda adapter, depth, offset, *, flip: extrusions.append(
             ("edge", depth, offset, flip)
         ),
-        edge_rib_added_area_mm2=profile.edge_rib_added_area_mm2,
+        RIB_PROFILE=lever_build.RIB_PROFILE,
         check=lambda label, result: result,
         name_last_feature=lambda adapter, name: None,
         name_dimensions=lambda adapter, owner, names: [f"{name}@{owner}" for name in names],
@@ -541,7 +540,7 @@ def test_extracted_all_three_rib_operations_share_depth_and_drive_equation(rib_t
         ("EdgeRibThickness@EdgeRibBack", '"RibT"'),
         ("MiddleRibThickness@MiddleRib", '"RibT"'),
     ]
-    added = profile.edge_rib_added_area_mm2() * rib_t
+    added = lever_build.RIB_PROFILE.edge_rib_added_area_mm2() * rib_t
     assert [expected for _, expected, _ in gates] == pytest.approx([1000.0 + added] * 2)
 
 
@@ -1131,8 +1130,7 @@ def test_extracted_root_operations_disable_propagation_and_gate_actual_added_vol
         assert operations == [(radius_of(name), picks, False) for name, picks, _ in families]
         assert proofs == [(name, len(picks)) for name, picks, _ in families]
         assert [expression for _, expression in jobs] == [
-            '"MilledCornerR"' if name in lever_build.MILLED_CORNER_FAMILIES else '"RibBlendR"'
-            for name, _, _ in families
+            '"MilledCornerR"' for _ in families
         ]
 
 
@@ -1189,49 +1187,14 @@ def test_each_junction_family_has_its_own_increment_bound_without_relaxing_old_r
     assert operations == [(radius_of(name), picks, False) for name, picks, _ in applied]
 
 
-def test_every_modeled_root_including_lower_longitudinal_family_gets_native_max_band() -> None:
-    dimensions = {}
-    precision = []
-
-    class Tolerance:
-        Type = 0
-
-        def SetValues(self, lower, upper):
-            self.lower, self.upper = lower, upper
-            return True
-
-        def GetMinValue(self):
-            return self.lower
-
-        def GetMaxValue(self):
-            return self.upper
-
-    def dimension(adapter, owner, name):
-        value = SimpleNamespace(SystemValue=spec.RIB_BLEND_R / 1000.0, Tolerance=Tolerance())
-        dimensions[(owner, name)] = value
-        return None, value
-
-    namespace = _source_helpers(
-        ("rib_root_edge_families", "_rib_radius_max_limits"),
-        RIB_BLEND_R_BAND=spec.RIB_BLEND_R_BAND, RIB_BLEND_R_TOL_TYPE=spec.RIB_BLEND_R_TOL_TYPE,
-        deviations=lambda band: (band[1], band[0]), _named_dimension=dimension,
-        set_dimension_display_precision=lambda adapter, owner, name, places: precision.append((owner, name, places)),
-    )
-    namespace["_rib_radius_max_limits"](object())
-    families = [
-        family for family in namespace["rib_root_edge_families"]()
-        if family[0] not in lever_build.MILLED_CORNER_FAMILIES
-    ]
-    # The milled corners carry the local limit instead (_milled_corner_dimensions).
-    assert len(dimensions) == 6 + len(families)
-    assert not any(owner in lever_build.MILLED_CORNER_FAMILIES for owner, _ in dimensions)
-    for owner, _, _ in families:
-        name = namespace["root_dimension_name"](owner)
-        tolerance = dimensions[(owner, name)].Tolerance
-        assert tolerance.Type == spec.RIB_BLEND_R_TOL_TYPE
-        assert tolerance.GetMinValue() == -spec.RIB_BLEND_R / 1000.0
-        assert tolerance.GetMaxValue() == 0.0
-        assert (owner, name, spec.RIB_BLEND_R_PLACES) in precision
+def test_every_root_family_uses_milled_corner_radius_and_rejects_unknown() -> None:
+    namespace = _source_helpers(("rib_root_edge_families",))
+    families = [name for name, _, _ in namespace["rib_root_edge_families"]()]
+    assert families == list(lever_build.MILLED_CORNER_FAMILIES)
+    for name in families:
+        assert namespace["root_family_radius"](name) == cut.MILLED_CORNER_R
+    with pytest.raises(ValueError, match="unknown root fillet family"):
+        namespace["root_family_radius"]("NotARootFamily")
 
 
 def test_ring_fillet_sections_are_tangent_to_the_cylinder_and_end_on_the_crest() -> None:
@@ -1297,6 +1260,12 @@ def test_every_milled_corner_radius_is_the_specs_and_prints_two_places(changed) 
         ("RibRingMidPlusProfile", "RibRingMidPlusR", 2),
         ("RibRingMidMinusProfile", "RibRingMidMinusR", 2),
         ("RibRingMinusEndProfile", "RibRingMinusEndR", 2),
+        ("EdgeRibFrontProfile", "EdgeRibFrontUpperBlendR", 2),
+        ("EdgeRibFrontProfile", "EdgeRibFrontLowerBlendR", 2),
+        ("EdgeRibBackProfile", "EdgeRibBackUpperBlendR", 2),
+        ("EdgeRibBackProfile", "EdgeRibBackLowerBlendR", 2),
+        ("MiddleRibProfile", "MiddleRibUpperBlendR", 2),
+        ("MiddleRibProfile", "MiddleRibLowerBlendR", 2),
     ]
 
 
@@ -1343,7 +1312,7 @@ def _receiver_faces(*, invalid=None, perturb: float = 0.0):
         ),
         GetClosestPointOn=no_cap_query,
     )
-    return [cap, longitudinal_face(profile.UPPER), longitudinal_face(profile.LOWER)], queries
+    return [cap, longitudinal_face(lever_build.UPPER), longitudinal_face(lever_build.LOWER)], queries
 
 
 def _receiver_adapter(rib_faces, *, damage=None):
@@ -1486,11 +1455,11 @@ def test_receiver_checks_connected_material_budget_after_nominal_native_readback
 
     def signed_margin(x, y, radius):
         radii.append(radius)
-        return profile.receiver_wall_margin(x, y, radius)
+        return lever_build.RIB_PROFILE.receiver_wall_margin(x, y, radius)
 
     namespace = _source_helpers(
         ("_assert_receiver_profile_walls",),
-        receiver_wall_margin=signed_margin,
+        RIB_PROFILE=SimpleNamespace(receiver_wall_margin=signed_margin),
         receiver_pilot_material_wall_budget=pilot_budget,
     )
     namespace["_assert_receiver_profile_walls"](adapter)

@@ -33,20 +33,24 @@ while the remaining seven concave body-root families used the sharp `R.040`
 (`1.016 mm`) title-block ceiling, making the underside read boxy and planar.
 
 This revision preserves all functional datums, axes, knife-insert slots and
-stubs, `20X #6-32` spring taps, `#10-24` boss top/bottom seats, `#2-56`
-magnifying-bracket receiver taps, minimum walls, and `±Y` mirror symmetry,
-while upgrading all seven remaining concave body-root fillet families to the
-existing `R.13` (`3.302 mm`, `.12-.14` title-block `.XX` band) cast-blend
-radius:
+stubs (keeping Detail E's explicit `END R.19, FLOOR R.040 MAX`), `20X #6-32`
+spring taps, `#10-24` boss top/bottom seats, `#2-56` magnifying-bracket
+receiver taps, minimum walls, and `±Y` mirror symmetry, while upgrading all
+seven remaining concave body-root fillet families and the six in-sketch `+X`
+rib-flank runouts at `X = 1.41` to the existing `R.13` (`3.302 mm`, `.12-.14`
+title-block `.XX` band) cast-blend radius (delegated ruling 2026-12-14
+following owner precedent `Q28 A / Q28b A`, `#2144`, `#4541`):
 
 - `CounterWebTopRootFillets` and `CounterWebUndersideRootFillets` (pivot
   barrel to `-X` summation web, both sides);
 - `CoefficientTopRootFillets` and `CoefficientUndersideRootFillets` (pivot
   barrel to `+X` coefficients plate, both sides);
 - `RibCounterRootFillets` (middle rib flanks to `-X` web, both sides);
-- `RibRootFillets` (all three ribs' inner walls to `+X` plate, both sides); and
+- `RibRootFillets` (all three ribs' inner walls to `+X` plate, both sides);
 - `CounterWebJunctionFillets` (`-X` anchor boss base rim and middle-rib `-X`
-  flank creases into the `-X` web, both sides).
+  flank creases into the `-X` web, both sides); and
+- `EdgeRibFront`/`EdgeRibBack`/`MiddleRib` upper and lower `+X` flank runouts
+  into the coefficients plate at `X = 1.41`.
 
 ## Interfaces, clearances, and CNC manufacturability
 

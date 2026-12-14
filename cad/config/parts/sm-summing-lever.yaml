@@ -28,11 +28,13 @@ sm-summing-lever:
   # the .276 counter web, both centred on the pivot/knife axis. #1038 (owner
   # ruling 2026-11-11, question 4): Z-3.25..+3.00, the front end .25 longer so
   # the .300 spring row keeps its rule-17 end walls (spec guard at import).
-  # Shared positive rib: R.60 wrap, tangent flanks and R.040
-  # blends into both coefficient faces at X1.41. All nine concave body-root
-  # fillet families and the four rib-ring tori carry the uniform R.13 (.12-.14)
-  # cast-style transition radius (#4541), natively 3D-surfaced by the 1/4 in
-  # ball end mill. No fillet reaches the receiver entry caps or spring taps.
+  # Shared positive rib: R.60 wrap, tangent flanks, and R.13 (.12-.14) blends
+  # into both coefficient faces at X1.41. All nine concave body-root fillet
+  # families, the four rib-ring tori, and the six rib-flank runouts carry the
+  # uniform R.13 (.12-.14) cast-style transition radius (delegated ruling
+  # 2026-12-14 following Q28 A / Q28b A; #2144, #4541), natively 3D-surfaced by
+  # the 1/4 in ball end mill; knife-slot corners remain END R.19, FLOOR R.040
+  # MAX. No fillet reaches the receiver entry caps or spring taps.
   # The knife stubs are the inserts' hex ends, sharp at the end face.
   # Spring seats rise .038 (0.96 mm) with the plate top; the spring pattern
   # is Ø.010 (#2326).

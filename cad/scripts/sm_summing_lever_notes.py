@@ -23,7 +23,12 @@ from sm_summing_lever_cut_spec import (
     RIDGE_ABOVE_C,
     RIDGE_ABOVE_C_PLACES,
 )
-from sm_summing_lever_spec import COEFFICIENT_T, COEFFICIENT_T_DEVIATIONS, HOLE_SPEC
+from sm_summing_lever_spec import (
+    COEFFICIENT_T,
+    COEFFICIENT_T_DEVIATIONS,
+    HOLE_SPEC,
+    RIB_BLEND_R,
+)
 
 # Marked-dimension contract. build_sm_summing_lever marks these.
 # Sizes every cast contour: coefficient plate, counter-web side radius,
@@ -163,7 +168,7 @@ DRAWING_NOTES = "\n".join(
     (f"{KNIFE_SEAT_NOTE}. KNIFE-EDGE SEAT IN {KNIFE_MOUNT_NUMBER}", BUILT_UP_PERMISSION_NOTE)
 )
 DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
-    "MilledCornerRadius": "BODY FILLETS\nUNLESS NOTED",
+    "MilledCornerRadius": "BODY FILLETS\nEXCEPT SLOTS",
     "RidgeFromLeft": KNIFE_SEAT_NOTE_LINK,
     "RidgeFromRight": KNIFE_SEAT_NOTE_LINK,
     "FlankToSide": KNIFE_SEAT_NOTE_LINK,
@@ -171,7 +176,10 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "AnchorOuterDia": "WEB ARCS RUN\nFROM QUADRANTS\nTO AXIS A AT ENDS",
     # Note 2's flag stands once in detail E, on the width (rule 4).
     "KnifeShankLength": "SHANK",
-    "KnifeSlotWidth": f"END CORNERS R{_inch(KNIFE_SLOT_END_R_MAX, 2)} MAX\n{INSERT_NOTE_LINK}",
+    "KnifeSlotWidth": (
+        f"END R{_inch(KNIFE_SLOT_END_R_MAX, 2)}, FLOOR R{_inch(RIB_BLEND_R, 3)} MAX\n"
+        f"{INSERT_NOTE_LINK}"
+    ),
     "KnifeStubLength": f"ROOT R{_inch(KNIFE_STUB_ROOT_R_MAX, 2)} MAX",
 }
 # VIEW F's ridge above datum C stands in the sheet's right-hand lane, which

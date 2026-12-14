@@ -4,9 +4,12 @@
 # - 2026-12-01 Q3 A: the lever is machined from solid Dura-Bar G2 (ASTM A48
 #   class 40) gray iron; 2026-12-02 Q27 A: "Dura-Bar G2 1-1/2 x 5-1/4 x 8-1/2"
 #   (stock.gray-iron-g2-rect-1-1-2x5-1-4, to order).
-# - 2026-12-02 Q28 A / Q28b A & #4541: R.13 (.12-.14) body fillets across all
-#   rib-to-cylinder rings, rib-to-plate/web roots, pivot-to-plate/web roots,
-#   and anchor-boss/web transitions, surfaced with the owned 1/4 in ball end mill.
+# - 2026-12-02 Q28 A / Q28b A (owner rulings) & delegated ruling 2026-12-14
+#   (following Q28 A / Q28b A; #2144, #4541): R.13 (.12-.14) body fillets
+#   across all rib-to-cylinder rings, rib-to-plate/web roots, in-sketch rib
+#   flank runouts at X1.41, pivot-to-plate/web roots, and anchor-boss/web
+#   transitions, surfaced with the owned 1/4 in ball end mill; knife slots
+#   retain END R.19, FLOOR R.040 MAX.
 # - 2026-12-02 Q29 P: the knives are two inserts machined from the owned
 #   .500 x 4.000 4140 HT bar (stock.4140-round-1-2), bonded with LOCTITE 638
 #   into slots milled from the top at each end of the lever; one part number,
