@@ -258,7 +258,8 @@ class _Document:
         """comtypes' shape: the [in, out] Errors and Warnings, then the result."""
         if self.path in self.session.refuse_save:
             return [0, 0, True]  # reports success, leaves the file as it was
-        self.session.disk[self.path] = dict(self.props)
+        if self.path not in self.session.drop_disk_props_on_save:
+            self.session.disk[self.path] = dict(self.props)
         with self.path.open("ab") as handle:
             handle.write(b"+saved")
         for child in self.session.rewrite_children_on_save.get(self.path, ()):
@@ -289,6 +290,7 @@ class _Session:
         self.opened: list[Path] = []
         self.refuse_save: set[Path] = set()
         self.fail_save: set[Path] = set()
+        self.drop_disk_props_on_save: set[Path] = set()
         self.refuse_rebuild: set[Path] = set()
         self.rewrite_children_on_save: dict[Path, list[Path]] = {}
         self.fail_export = False
@@ -721,6 +723,105 @@ def test_stamp_drawings_refuses_disk_model_mutation_during_drawing_pass(
         package_native.stamp_drawings(session, tree, "v57", None)
 
 
+def test_stamp_drawings_primes_tree_search_path_before_opening_first_drawing(
+    tmp_path: Path, monkeypatch
+):
+    """Codjiflo P1 94a48e80: stamp_drawings opens and closes one model from the
+    tree (without saving) BEFORE the first .SLDDRW so SolidWorks's 'last opened
+    from' search path points at this tree rather than a prior tree."""
+    monkeypatch.setattr(package_native, "DRAWING_OUTPUTS", {})
+    monkeypatch.setattr(package_native, "DRAWING_SOURCES", {})
+
+    # 1. Tree with parts: primes with the first .SLDPRT without touching disk.
+    tree_with_parts = tmp_path / "slddrw"
+    part, drw = _tree(tree_with_parts, ["aa-part.SLDPRT", "aa-part.SLDDRW"])
+    session = _Session({drw: [part]})
+    package_native.stamp_drawings(session, tree_with_parts, "v57", pdf_dir=None)
+    assert session.opened == [part, drw]
+    assert session.saves == [drw]
+    assert session.disk.get(part) is None
+
+    # 2. Assembly-only tree: falls back to the lowest-order .SLDASM (not TOP_ASSEMBLY).
+    tree_asm_only = tmp_path / "asm-only"
+    top, leaf_asm, asm_drw = _tree(
+        tree_asm_only,
+        [
+            "ha-harmonic-analyzer.SLDASM",
+            "dt-drive-train.SLDASM",
+            "dt-drive-train-assembly.SLDDRW",
+        ],
+    )
+    asm_session = _Session({asm_drw: [leaf_asm], top: [leaf_asm]})
+    package_native.stamp_drawings(asm_session, tree_asm_only, "v57", pdf_dir=None)
+    assert asm_session.opened == [leaf_asm, asm_drw]
+    assert asm_session.saves == [asm_drw]
+    assert asm_session.disk.get(leaf_asm) is None
+
+
+def test_stamp_models_reopens_from_disk_and_catches_unpersisted_revision(
+    tmp_path: Path,
+):
+    """Codjiflo P2 21b4b78a: stamp_models reopens stamped models from disk in a
+    clean session and fails if Revision did not survive the disk round-trip."""
+    tree = tmp_path / "solidworks"
+    part, top = _tree(tree, ["pd-platen-guide.SLDPRT", "ha-harmonic-analyzer.SLDASM"])
+    session = _Session({top: [part]})
+    session.disk[part] = {"Revision": "DEV"}
+    session.disk[top] = {"Revision": "DEV"}
+    session.drop_disk_props_on_save.add(part)
+
+    with pytest.raises(
+        RuntimeError,
+        match=r"solidworks/pd-platen-guide\.SLDPRT did not persist Revision v57 on disk round-trip: pd-platen-guide\.SLDPRT='DEV'",
+    ):
+        package_native.stamp_models(session, tree, "v57")
+    assert session.resident == []
+
+    # Same check when the part persists cleanly but the top assembly does not.
+    session2 = _Session({top: [part]})
+    session2.disk[part] = {"Revision": "DEV"}
+    session2.disk[top] = {"Revision": "DEV"}
+    session2.drop_disk_props_on_save.add(top)
+    with pytest.raises(
+        RuntimeError,
+        match=r"solidworks/ha-harmonic-analyzer\.SLDASM did not persist Revision v57 on disk round-trip: ha-harmonic-analyzer\.SLDASM='DEV'",
+    ):
+        package_native.stamp_models(session2, tree, "v57")
+    assert session2.resident == []
+
+
+def test_stale_revisions_resolves_relative_tree_path(tmp_path: Path, monkeypatch):
+    """Codjiflo P2 21b4b78a: _stale_revisions resolves relative tree paths."""
+    tree = tmp_path / "solidworks"
+    (part,) = _tree(tree, ["pd-platen-guide.SLDPRT"])
+    session = _Session({})
+    session.disk[part] = {"Revision": "DEV"}
+    session.OpenDoc6(str(part), package_native.SW_DOC_PART, 1, "", 0, 0)
+    monkeypatch.chdir(tmp_path)
+
+    assert package_native._stale_revisions(session, Path("solidworks"), "v57") == [
+        "pd-platen-guide.SLDPRT='DEV'"
+    ]
+
+
+def test_stamp_drawings_detects_disk_model_mutation_case_insensitively(
+    tmp_path: Path, monkeypatch
+):
+    """Codjiflo P3 1f3212c2: model_hashes_before lookups case-fold filenames."""
+    tree = tmp_path / "slddrw"
+    part, drw = _tree(tree, ["Pd-Platen-Guide.SLDPRT", "pd-platen-guide.SLDDRW"])
+    monkeypatch.setattr(package_native, "DRAWING_OUTPUTS", {})
+    monkeypatch.setattr(package_native, "DRAWING_SOURCES", {})
+
+    # Resident path reports different casing than Path.iterdir() recorded.
+    resident_alias = tree / "pd-platen-guide.sldprt"
+    session = _Session({drw: [resident_alias]})
+    session.rewrite_children_on_save[drw] = [part]
+
+    with pytest.raises(RuntimeError, match=r"mutated packaged model\(s\) on disk"):
+        package_native.stamp_drawings(session, tree, "v57", pdf_dir=None)
+
+
 def test_stamp_drawings_orders_top_assembly_drawing_last(tmp_path: Path, monkeypatch):
     tree = tmp_path / "solidworks"
     part, ha_drw, mg_drw, zz_drw = _tree(
@@ -832,10 +933,14 @@ def test_release_print_gate_reads_every_page(tmp_path: Path):
 def test_finish_release_prints_matches_mixed_orientation_build_pdf_layouts(
     tmp_path: Path, monkeypatch
 ):
-    """Mixed-orientation build PDFs (e.g. ms-measuring-stick-assembly: landscape
-    sheet 1, portrait sheet 2) validate per-page against the build PDF's actual
-    ASME B orientations and reject any orientation flip without requiring
-    registry edits that re-key all drawings."""
+    """Mixed-orientation drawings (e.g. ms_measuring_stick_assembly: landscape
+    sheet 1, portrait sheet 2) must declare their allowed layouts in
+    _drawing_registry.py; finish_release_print enforces DRAWING_LAYOUTS on both
+    the build and release PDFs and rejects any per-page orientation flip."""
+    assert package_native.DRAWING_LAYOUTS["ms_measuring_stick_assembly"] == (
+        DrawingLayout.LANDSCAPE,
+        DrawingLayout.PORTRAIT,
+    )
 
     def _mixed_pdf(path: Path, rev: str, build_id: str, sizes: list[tuple[float, float]]) -> Path:
         writer = PdfWriter()
@@ -894,13 +999,21 @@ def test_finish_release_prints_matches_mixed_orientation_build_pdf_layouts(
             }
         },
     )
-    # Registry only declares LANDSCAPE; build PDF authorizes (LANDSCAPE, PORTRAIT).
+    # An undeclared portrait sheet must be refused by DRAWING_LAYOUTS.
     monkeypatch.setattr(
         package_native,
         "DRAWING_LAYOUTS",
         {"ms_mixed": (DrawingLayout.LANDSCAPE,)},
     )
+    with pytest.raises(RuntimeError, match="matches 0 of the allowed layouts"):
+        package_native.finish_release_print(out, "v57", "ms_mixed", release_pdf)
 
+    # Once the registry declares both orientations, matching sheets pass.
+    monkeypatch.setattr(
+        package_native,
+        "DRAWING_LAYOUTS",
+        {"ms_mixed": (DrawingLayout.LANDSCAPE, DrawingLayout.PORTRAIT)},
+    )
     prints = package_native.finish_release_prints(out, "v57", {"ms_mixed": release_pdf})
     assert prints["ms_mixed"]["print_comparison"]["unchanged"] is True
     assert (out / "png" / "ms-mixed_drawing.png").stat().st_size > 0

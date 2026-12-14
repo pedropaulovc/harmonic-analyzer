@@ -1091,12 +1091,15 @@ def export_pdf(sw: Any, document: Any, pdf: Path) -> None:
 def _stale_revisions(sw: Any, tree: Path, revision: str) -> list[str]:
     """Tree models resident with a Revision other than ``revision``.
 
-    A drawing opens its models FROM DISK, so this reads back what the model
-    pass saved -- the round trip that proves the stamp reached the file.
+    During ``stamp_drawings`` this verifies every resident tree model carries
+    ``revision`` in memory before ``EditRebuild3``; during
+    ``_verify_models_round_trip`` after ``stamp_models`` it reopens stamped
+    models from disk and proves the saved files persisted ``revision``.
     """
+    tree_root = tree.resolve()
     stale = []
     for path, document in resident_documents(sw):
-        if path.suffix.casefold() not in _MODEL_DOC_TYPES or not _inside(path, tree):
+        if path.suffix.casefold() not in _MODEL_DOC_TYPES or not _inside(path, tree_root):
             continue
         value = str(document.GetCustomInfoValue("", REVISION_PROPERTY) or "")
         if value != revision:
@@ -1142,6 +1145,77 @@ def _assembly_sort_key(path: Path) -> tuple[int, int, str]:
     return (1, 0, stem)
 
 
+def _prime_tree_search_path(
+    sw: Any, tree: Path, tree_names: set[str], files: Sequence[Path]
+) -> set[str]:
+    """Open and close one model from ``tree`` (without saving) before drawings.
+
+    SolidWorks searches the folder it last opened from BEFORE the referencing
+    document's own folder.  Because ``stamp_drawings`` runs before
+    ``stamp_models``, a reused seat or the second tree in ``--stage all`` could
+    otherwise have its "last path" pointing at another tree (e.g. ``solidworks/``
+    while opening ``slddrw/`` drawings).  Opening a single tree model without
+    modifying or saving it primes the search path to ``tree`` with zero disk
+    writes.
+    """
+    primer = next(
+        (path for path in files if path.suffix.casefold() == ".sldprt"),
+        None,
+    )
+    if primer is None:
+        assemblies = [path for path in files if path.suffix.casefold() == ".sldasm"]
+        primer = min(assemblies, key=_assembly_sort_key) if assemblies else None
+    if primer is None:
+        return set()
+    with _telemetry.span(f"package.prime_tree {primer.name}", document=primer.name):
+        _discard_open_documents(sw)
+        try:
+            _open_document(sw, primer, _MODEL_DOC_TYPES[primer.suffix.casefold()])
+            return assert_contained(sw, tree, tree_names)
+        finally:
+            _discard_open_documents(sw)
+
+
+def _verify_models_round_trip(
+    sw: Any,
+    tree: Path,
+    tree_names: set[str],
+    parts: Sequence[Path],
+    assemblies: Sequence[Path],
+    revision: str,
+) -> set[str]:
+    """Reopen stamped models from disk in a clean session and verify ``Revision``.
+
+    Opening the top assembly (last in ``assemblies``) loads and checks every
+    referenced subassembly and part from disk in one round trip; also reopening
+    the first part covers part-only trees and any standalone tooling part not
+    referenced by the top assembly.
+    """
+    probes: list[Path] = []
+    if parts:
+        probes.append(parts[0])
+    if assemblies:
+        probes.append(assemblies[-1])
+    external: set[str] = set()
+    for probe in probes:
+        with _telemetry.span(
+            f"package.verify_model_disk {probe.name}", document=probe.name
+        ):
+            _discard_open_documents(sw)
+            try:
+                _open_document(sw, probe, _MODEL_DOC_TYPES[probe.suffix.casefold()])
+                external |= assert_contained(sw, tree, tree_names)
+                stale = _stale_revisions(sw, tree, revision)
+                if stale:
+                    raise RuntimeError(
+                        f"{tree.name}/{probe.name} did not persist Revision {revision} "
+                        f"on disk round-trip: {', '.join(stale)}"
+                    )
+            finally:
+                _discard_open_documents(sw)
+    return external
+
+
 def stamp_models(
     sw: Any, tree: Path, revision: str
 ) -> tuple[dict[str, dict[str, str]], set[str]]:
@@ -1149,20 +1223,18 @@ def stamp_models(
 
     Parts go first and assemblies follow ``_buildgraph.ASSEMBLY_ORDER`` with
     ``TOP_ASSEMBLY`` last so a parent assembly only ever loads already-stamped
-    children.  The order is also load-bearing for reference resolution:
-    SolidWorks searches the folder it last opened from BEFORE the referencing
-    document's own folder, so opening this tree's parts directly first makes
-    the tree the "last path" by the time any assembly or drawing resolves its
     children.  Each document opens in an empty session, is proven contained,
-    stamped, read back and saved; final SHA-256 digests are computed after all
-    saves close so a parent rewriting a dirty child never leaves a stale hash.
+    stamped, read back and saved; after closing all saves, a disk round-trip
+    check reopens the first part and last assembly to prove ``Revision``
+    persisted on disk, and final SHA-256 digests are computed after all saves
+    close so a parent rewriting a dirty child never leaves a stale hash.
     """
     files = sorted(path for path in tree.iterdir() if path.is_file())
     tree_names = {path.name.casefold() for path in files}
-    models = [path for path in files if path.suffix.casefold() == ".sldprt"]
+    parts = [path for path in files if path.suffix.casefold() == ".sldprt"]
     assemblies = [path for path in files if path.suffix.casefold() == ".sldasm"]
     assemblies.sort(key=_assembly_sort_key)
-    models += assemblies
+    models = [*parts, *assemblies]
     external: set[str] = set()
     readbacks: dict[str, dict[str, str]] = {}
     with _telemetry.span(
@@ -1183,6 +1255,9 @@ def stamp_models(
             }
             log(f"stamped {tree.name}/{path.name} Revision={revision}")
         _discard_open_documents(sw)
+        external |= _verify_models_round_trip(
+            sw, tree, tree_names, parts, assemblies, revision
+        )
     for name, entry in readbacks.items():
         entry["sha256"] = _sha256(tree / name)
     return readbacks, external
@@ -1256,7 +1331,7 @@ def stamp_drawings(
         key=_drawing_sort_key,
     )
     model_hashes_before = {
-        path.name: _sha256(path)
+        path.name.casefold(): (path.name, _sha256(path))
         for path in files
         if path.suffix.casefold() in _MODEL_DOC_TYPES
     }
@@ -1267,6 +1342,8 @@ def stamp_drawings(
     exported: dict[str, Path] = {}
     readbacks: dict[str, dict[str, str]] = {}
     external: set[str] = set()
+    if drawings:
+        external |= _prime_tree_search_path(sw, tree, tree_names, files)
     for path in drawings:
         with _telemetry.span(
             "package.stamp_drawing", tree=tree.name, drawing=path.name
@@ -1297,8 +1374,9 @@ def stamp_drawings(
             mutated = sorted(
                 model_path.name
                 for model_path in resident_models
-                if model_path.name in model_hashes_before
-                and _sha256(model_path) != model_hashes_before[model_path.name]
+                if (before := model_hashes_before.get(model_path.name.casefold()))
+                is not None
+                and _sha256(model_path) != before[1]
             )
             if mutated:
                 raise RuntimeError(
@@ -1322,9 +1400,9 @@ def stamp_drawings(
                     )
     _discard_open_documents(sw)
     mutated_after = sorted(
-        name
-        for name, digest in model_hashes_before.items()
-        if _sha256(tree / name) != digest
+        orig_name
+        for _key, (orig_name, digest) in model_hashes_before.items()
+        if _sha256(tree / orig_name) != digest
     )
     if mutated_after:
         raise RuntimeError(
@@ -1659,10 +1737,8 @@ def finish_release_print(
         comparison = verify_release_print_matches_build(
             outputs["pdf"], pdf, name=name, probe=probe, probe_factory=probe_factory
         )
-        build_layouts = page_layouts(outputs["pdf"], tuple(DrawingLayout))
-        allowed_layouts = tuple(
-            dict.fromkeys((*DRAWING_LAYOUTS[name], *build_layouts))
-        )
+        allowed_layouts = DRAWING_LAYOUTS[name]
+        build_layouts = page_layouts(outputs["pdf"], allowed_layouts)
         layouts = page_layouts(pdf, allowed_layouts)
         if layouts != build_layouts:
             raise RuntimeError(
