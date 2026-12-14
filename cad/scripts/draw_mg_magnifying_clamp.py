@@ -18,12 +18,15 @@ Views (3:1, hidden lines removed throughout, drawing-guidelines.md rule 9):
   below the front (corners up and down, the flats square to the sheet): the
   controlled stock flats above and to the right of the top view, and each tap's
   native callout.
-* SECTION A-A, cut on the hex axis through the corners from the front: the
-  bore through the corners, both blind taps in solid lines with their
+* SECTION A-A, cut horizontally across the flats on the bottom end view
+  (looking in ``-X``, the same viewing direction as the front view, so the
+  third-angle projection stands vertical with zero rotation): the Ø.257 lever
+  bore surrounded by solid side walls, both taps in solid lines with their
   cosmetic threads as thin continuous major-Ø lines (the thread lengths read
-  against the drill depths) and the floor between the rod tap and the bore,
-  under the part's material crosshatch (ANSI31's continuous lines, read
-  back); the bottom seat carries its flag note.
+  against the drill depths), the coaxial vertical axis centerline, and the
+  solid floor between the rod tap and the bore, under the part's material
+  crosshatch (ANSI31's continuous lines, read back); the bottom seat carries
+  its flag note.
 * Shaded isometric, 2:1.
 
 Run with SolidWorks open::
@@ -170,16 +173,17 @@ _S = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0  # sheet m per model mm
 RIGHT_CENTER = (0.085, 0.1325)
 TOP_CENTER = (RIGHT_CENTER[0], 0.2175)
 BOTTOM_CENTER = (RIGHT_CENTER[0], 0.0465)
-# The horizontal section (unrotated third-angle cut from Bottom View) sits well
-# above the title block (x > ~0.216, y < ~0.066) and clear right of the front
-# view's bore callout; the isometric sits right of it.
-SECTION_CENTER = (0.262, 0.184)
+# The vertical section (unrotated third-angle cut across the flats from Bottom
+# View, looking -X so +Y is up like the front view) sits well above the title
+# block (x > ~0.216, y < ~0.066) and clear right of the front view's bore
+# callout; the isometric sits right of it.
+SECTION_CENTER = (0.262, 0.175)
 ISO_CENTER = (0.365, 0.190)
 # The iso remains illustrative; keep its scale caption above it.
 ISO_NOTE_XY = (0.335, 0.245)
-# Two-line seat note (~84 mm wide) sits right of Section A-A's caption and
-# clear below the isometric view, well inside the right border.
-SEAT_NOTE_XY = (0.312, 0.122)
+# Two-line seat note (~84 mm wide) sits right of Section A-A's caption, clear
+# below the isometric view, above the title block, and inside the right border.
+SEAT_NOTE_XY = (0.308, 0.106)
 
 _HALF_AF = HEX_AF / 2.0 * _S
 _HALF_AC = HEX_AC / 2.0 * _S
@@ -212,13 +216,15 @@ RIGHT_LOCATION_KEEP = {
     name: (_Z_FLAT_MID_X, _elev_y(RIGHT_CENTER, BLOCK_HEIGHT) + 0.0070)
     for name in Z_FLAT_DIMENSIONS
 }
-# Place each end view's diagonal-flat location offset parallel to its flat into
-# the empty left margin so both extension lines and opposing arrows print
-# outside the hex; place its Z-flat location centered above (top view, nested
-# cleanly below HexAf; bottom view, above the right-pointing top A arrow and
-# well below the front view's bottom edge).
+# Place Top View's diagonal-flat location offset parallel to its flat into the
+# empty left margin so both extension lines and opposing arrows print outside
+# the hex. On Bottom View, slide the diagonal-flat location up-right along its
+# upper-left flat (above the horizontal cutting plane A-A and rod tap leader) so
+# the entire left margin stays clear for the left downward A arrow; place each
+# end view's Z-flat location centered above its hex.
 _DIAG_HALF_NORMAL = _HALF_AF / 2.0
 _DIAG_PARALLEL_OFFSET = 0.028
+_BOTTOM_DIAG_PARALLEL_OFFSET = 0.030
 _COS30 = math.sqrt(3.0) / 2.0
 _SIN30 = 0.5
 TOP_LOCATION_KEEP = {
@@ -233,12 +239,16 @@ TOP_LOCATION_KEEP = {
 }
 BOTTOM_KEEP = {
     "RodTapFromDiagonalFlat": (
-        BOTTOM_CENTER[0] - _SIN30 * _DIAG_HALF_NORMAL - _COS30 * _DIAG_PARALLEL_OFFSET,
-        BOTTOM_CENTER[1] + _COS30 * _DIAG_HALF_NORMAL - _SIN30 * _DIAG_PARALLEL_OFFSET,
+        BOTTOM_CENTER[0]
+        - _SIN30 * _DIAG_HALF_NORMAL
+        + _COS30 * _BOTTOM_DIAG_PARALLEL_OFFSET,
+        BOTTOM_CENTER[1]
+        + _COS30 * _DIAG_HALF_NORMAL
+        + _SIN30 * _BOTTOM_DIAG_PARALLEL_OFFSET,
     ),
     "RodTapFromBottomZFlat": (
         _Z_FLAT_MID_X,
-        BOTTOM_CENTER[1] + _HALF_AC + 0.0115,
+        BOTTOM_CENTER[1] + _HALF_AC + 0.0055,
     ),
 }
 PRINTED_DIMENSIONS = VISIBLE_DIMENSIONS
@@ -259,9 +269,12 @@ SEAT_NOTE_DISPLAY = SEAT_NOTE.replace(": ", ":\n", 1)
 # Section A-A uses sheet scale, so omit scale from its caption.
 SECTION_CAPTION_TEXT = "<VLNAME> <VLLABEL>"
 
-# Tap callout centres right of each end view, below the upper vertex and HexAf witness.
+# Tap callout centres right of each end view: Top View below the upper vertex
+# and HexAf witness; Bottom View angled slightly up-right so its leader stays
+# cleanly above the horizontal A-A cutting plane (arrows point down) and well
+# below RodTapFromDiagonalFlat's 30 deg extension line.
 THUMB_TAP_CALLOUT_XY = (0.165, TOP_CENTER[1] + 0.010)
-ROD_TAP_CALLOUT_XY = (0.150, BOTTOM_CENTER[1] + 0.008)
+ROD_TAP_CALLOUT_XY = (0.158, BOTTOM_CENTER[1] + 0.0115)
 # SolidWorks' own descriptive note for a Hole Wizard tap ("#4-40 Tapped Hole").
 TAPPED_HOLE_NOTE = "Tapped Hole"
 
@@ -497,8 +510,8 @@ requirement(
     },
 )
 
-# The section's cutting line: vertical through the hex axis on the front view,
-# past the block top and bottom.
+# The section's cutting line: horizontal across the flats on Bottom View, past
+# the left and right flats.
 _SECTION_OVERSHOOT = 0.005
 # Section A-A vertical axis centerline overshoot past top/bottom faces (model mm).
 _SECTION_CENTERLINE_OVERSHOOT_MM = 1.5
@@ -536,9 +549,9 @@ _SECTION_LINE_PREFERENCES: tuple[tuple[str, int, int], ...] = (
         _SECTION_LINE_STYLE_HIDDEN,
     ),
 )
-# Seat flag pick sits 0.35 half-width off the hex axis, clear of the rod tap
-# and symmetric across section mirroring.
-_PICK_DX = 0.35 * _HALF_AC
+# Seat flag pick sits 0.55 half-AF off the hex axis on Y=0, squarely on the
+# right shoulder land between the #4-40 tap and the outer flat.
+_SEAT_PICK_OFFSET_RATIO = 0.55
 
 # Third-angle projection of the front (``*Right``: +Z to sheet left, +Y up):
 # the top view sees +X (toward the front's viewer) down the sheet, the bottom
@@ -675,14 +688,19 @@ def _set_connected_section_lines(drawing_model: Any) -> None:
             )
 
 
-def _reverse_section_cut_direction(adapter: Any, section: Any, *, label: str) -> None:
-    """Flip Section A-A's arrows right on Bottom View so arrows sit in the clear
-    right lane and Y=0 (shoulder seat) projects onto Section A-A's right end."""
-    dr_section = _early_bound(_early_bound(section, "IView").GetSection(), "IDrSection")
-    dr_section.SetReversedCutDirection(True)
-    rebuild_drawing(adapter, label=f"reverse {label} cut direction")
-    if not bool(dr_section.GetReversedCutDirection()):
-        raise RuntimeError(f"{label}: reversed cut direction did not persist")
+def _orient_section_view(adapter: Any, section: Any, *, label: str) -> None:
+    """Ensure Section A-A looks in ``-X`` (downward arrows on Bottom View) so
+    its unrotated third-angle projection stands vertical with ``+Y`` up and
+    ``+Z`` left, matching the front view (``FRONT_AXES``)."""
+    native = _early_bound(section, "IView")
+    _dx, dy = _axis_direction(adapter, native, _AXES["+Y"], f"{label} +Y before")
+    if dy < 0.0:
+        dr_section = _early_bound(native.GetSection(), "IDrSection")
+        dr_section.SetReversedCutDirection(True)
+        rebuild_drawing(adapter, label=f"reverse {label} cut direction")
+        if not bool(dr_section.GetReversedCutDirection()):
+            raise RuntimeError(f"{label}: reversed cut direction did not persist")
+    _require_axes(adapter, native, FRONT_AXES, label)
 
 
 def _center_section_view(
@@ -730,9 +748,13 @@ def _add_section_axis_centerline(adapter: Any, view: Any) -> None:
             f"section axis midpoint {middle!r} falls outside section outline {outline!r}"
         )
     expected_span = (BLOCK_HEIGHT + 2.0 * _SECTION_CENTERLINE_OVERSHOOT_MM) * _S
-    if abs(math.dist(*ends) - expected_span) > 1e-4 or abs(ends[0][1] - ends[1][1]) > 1e-5:
+    if (
+        abs(math.dist(*ends) - expected_span) > 1e-4
+        or abs(ends[0][0] - ends[1][0]) > 1e-5
+        or ends[1][1] <= ends[0][1]
+    ):
         raise RuntimeError(
-            f"section axis endpoints {ends!r} do not match horizontal span {expected_span:.6f}"
+            f"section axis endpoints {ends!r} do not match vertical span {expected_span:.6f}"
         )
     draw = adapter.currentModel
     drawing = _early_bound(draw, "IDrawingDoc")
@@ -1430,26 +1452,27 @@ def build(adapter: Any) -> dict[str, str]:
         center_y=BOTTOM_CENTER[1],
         label="bottom",
     )
-    # Cut Section A-A vertically across the open hex face of Bottom View (no
-    # coincident solid hex-corner edge as on Front View), so the connected
-    # phantom cutting-plane line runs unmistakably unbroken from arrow to arrow.
+    # Cut Section A-A horizontally across the open hex face of Bottom View
+    # (across the flats at X=0, no coincident solid edge) with arrows looking
+    # down (-X), so the unrotated third-angle projection stands vertical (+Y up,
+    # +Z left) matching the front view with zero rotation.
     section = create_section_view(
         adapter,
         bottom,
         line_start=(
-            BOTTOM_CENTER[0],
-            BOTTOM_CENTER[1] + _HALF_AC + _SECTION_OVERSHOOT,
+            BOTTOM_CENTER[0] - _HALF_AF - _SECTION_OVERSHOOT,
+            BOTTOM_CENTER[1],
         ),
         line_end=(
-            BOTTOM_CENTER[0],
-            BOTTOM_CENTER[1] - _HALF_AC - _SECTION_OVERSHOOT,
+            BOTTOM_CENTER[0] + _HALF_AF + _SECTION_OVERSHOOT,
+            BOTTOM_CENTER[1],
         ),
         view_xy=SECTION_CENTER,
         section_label="A",
         scale=VIEW_SCALE,
-        label="hex-axis section through the corners",
+        label="hex-axis section across the flats",
     )
-    _reverse_section_cut_direction(adapter, section, label="section A-A")
+    _orient_section_view(adapter, section, label="section A-A")
     _center_section_view(adapter, section, SECTION_CENTER, label="section A-A")
     set_hidden_lines_removed(adapter, section)
     _section_caption_without_scale(section)
@@ -1565,19 +1588,20 @@ def build(adapter: Any) -> dict[str, str]:
     removed = remove_notes_matching(adapter, TAPPED_HOLE_NOTE)
     _telemetry.info(f"removed {removed} automatic {TAPPED_HOLE_NOTE!r} note(s)")
 
-    # Bottom seat note on section A-A's Y=0 shoulder-seat face (lower half,
-    # clear of the rod tap on the centerline and clear of the section caption).
-    seat_offset_m = 0.35 * (HEX_AC / 2.0) / 1000.0
+    # Bottom seat note on section A-A's Y=0 shoulder-seat face (right-hand land
+    # between the #4-40 rod tap and the right flat, clear of the centered
+    # section caption).
+    seat_offset_m = _SEAT_PICK_OFFSET_RATIO * (HEX_AF / 2.0) / 1000.0
     seat_candidates = [
         model_point_in_view(
             adapter,
             section,
-            (sign * seat_offset_m, 0.0, 0.0),
-            label=f"MHA-MG-04 shoulder seat {sign:+.0f}X",
+            (0.0, 0.0, sign * seat_offset_m),
+            label=f"MHA-MG-04 shoulder seat {sign:+.0f}Z",
         )
         for sign in (-1.0, 1.0)
     ]
-    seat_entity_xy = min(seat_candidates, key=lambda pt: pt[1])
+    seat_entity_xy = max(seat_candidates, key=lambda pt: pt[0])
     add_attached_note(
         adapter,
         section,
