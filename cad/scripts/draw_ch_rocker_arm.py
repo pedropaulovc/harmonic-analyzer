@@ -233,7 +233,7 @@ ROD_HOLE = requirement(
 # Two photo-matched low through reference holes flanking the pivot hub
 # (owner ruling 2026-12-13, #4540 / PR #4549 Option A): #47 drill (same drill
 # as ROD_HOLE), routine two-place .XX (+/-.01) coordinates from pivot bore A.
-REF_CALLOUT_XY = (0.218, 0.205)
+REF_CALLOUT_XY = (0.2205, 0.205)
 REF_HOLE_DIMENSIONS = frozenset({"RefHoleLeftX", "RefHoleRightX", "RefHoleBelowPivot"})
 for _ref_name, _ref_sign in (("ref_hole_neg_x", -1.0), ("ref_hole_pos_x", 1.0)):
     requirement(
