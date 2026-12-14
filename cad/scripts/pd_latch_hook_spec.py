@@ -41,24 +41,22 @@ length here stays physical millimetres.  How the sheet locates things:
 * the inside bend radius R.05 at the .XX row (INSIDE_BEND_R_MAX, R.06, the
   screw-head clearance reads); the 90 deg bend at the title block's angular
   row;
-* every formed arm feature (roll, tab) and the far face where the pin
-  crosses the strip (X and Y from the origin) ±FORMED_TOL at .XX, the
-  radii to the inside surface: with the flat pattern's developed length
-  they close the formed profile (round 2), so the straight's length and
-  the formed overall height print only as references
-  (REFERENCE_DIMENSIONS).  The far face is a point on the strip: the
-  fit-up sets the strip on the pin (square, its face at that station)
-  before the pin's centre is transferred, so the hole itself carries no
-  location.  The roll start, the tab end and the far face close on the
-  pin's station, so their model values sit off the grid; FORMED_BAND,
-  what the assembly's checks read, is the band with that rounding counted;
-* the pin hole: size only, drilled (the title block's DRILLED HOLES row),
-  its centre transferred at assembly from the MHA-PD-VN-58 latch pin (note
-  2; the model keeps it at the geometry's nominal), called out by
-  PIN_HOLE_NOTE on the side view, where the hole shows its outline (the
-  front view has it edge-on, in hidden lines only); the far face's
-  station ends on the pin axis, which the front view draws as a
-  centreline, so the station needs no words;
+* every formed arm bend radius (roll, tab) and the roll start ±FORMED_TOL
+  at .XX, the radii to the inside surface, and both formed bend angles
+  (32.6 deg roll, 35 deg tab) at the title block's angular row: with the
+  flat pattern's developed length they uniquely and non-redundantly close
+  the formed profile (6 controlling dimensions for 6 DOF), so the straight's
+  length, the tab-end X and the formed overall height print only as
+  references (REFERENCE_DIMENSIONS).  The roll start, roll radius and tab
+  radius sit off the .XX grid; FORMED_BAND, what the assembly's checks read,
+  is the band with that rounding counted, and FAR_FACE_DRIFT_WORST proves
+  the straight's worst-case drift at the pin axis stays inside FORMED_BAND;
+* the pin hole: size and process only (Ø.128 DRILL THRU / SEE NOTE 2),
+  drilled (the title block's DRILLED HOLES row), its centre transferred at
+  assembly from the MHA-PD-VN-58 latch pin (note 2; the model keeps it at
+  the geometry's nominal), called out by PIN_HOLE_NOTE on the side view,
+  where the hole shows its outline (the front view has it edge-on, in hidden
+  lines only);
 * the flat pattern (a hidden reference sketch beside the side view, under
   its own FLAT PATTERN label): the blank's length across the bend
   and the arm's developed stations of the taper and the full round's
@@ -81,6 +79,7 @@ paper-drive assembly's to hold.
 
 from __future__ import annotations
 
+import itertools
 import math
 
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
@@ -93,28 +92,32 @@ from _printed_tolerance import (
     printed_deviations,
 )
 from pd_latch_hook_geometry import (
+    ARM_U,
     ARM_W,
     ARM_Z0,
     ARM_Z1,
     BASE_LENGTH,
     BBOX_Y,
     DEV_HOLE,
+    DEV_TIP,
     EAR_HEIGHT,
     FAR_FACE_STATION,
+    HALF_T,
     INNER_ROLL_R,
     INSIDE_BEND_R,
     LOW_W,
     OUTER_ROLL_START,
-    OUTER_TAB_END,
     OUTER_TAB_R,
     PIN_HOLE_DIA,
     PIN_HOLE_ZL,
+    ROLL_TURN_DEG,
     ROUND_R,
     SCREW_HOLE_DIA,
     SCREW_HOLE_X,
     SCREW_HOLE_Y,
     SHEET_T,
     SHEET_T_PLUS,
+    TAB_TURN_DEG,
     WIDTH,
     on_arm,
     to_local,
@@ -153,14 +156,15 @@ FORMED_PLACES = 2
 # The far face where the pin crosses the strip (the straight's split point,
 # build_pd_latch_hook's FAR_FACE_POINT), in the part's Front-plane sketch.
 FAR_FACE_POINT = to_local(*on_arm(FAR_FACE_STATION))
-# The formed dimensions' model values, as build_pd_latch_hook dimensions them.
+# The formed dimensions' model values that carry the printed ±.02 band.
+# FaceX and FaceY are omitted from the sheet (Note 2 governs the
+# assembly-transferred pin hole); RollAngle (32.6 deg) and TabAngle (35 deg)
+# take the title block's ±1 deg angular row on the front view, while the flat
+# pattern carries parenthesized reference bend callouts.
 FORMED_VALUES = {
     "RollStart": -OUTER_ROLL_START[1],
     "RollR": INNER_ROLL_R,
     "TabR": OUTER_TAB_R,
-    "TabEndX": -OUTER_TAB_END[0],
-    "FaceX": -FAR_FACE_POINT[0],
-    "FaceY": -FAR_FACE_POINT[1],
 }
 # How far the formed arm may lie off the model: the printed band at the
 # worst of the .XX roundings (0.6096, .024; the assembly's checks read it).
@@ -171,24 +175,61 @@ FORMED_BAND = max(
         value, FORMED_PLACES, (-FORMED_TOL, FORMED_TOL), unit=UNIT
     )
 )
-# The formed profile is closed by controlling values (round 2,
-# 20261107T113627364Z: with the far face and the straight both references,
-# the straight's angle and the tab's direction were open, so no bending
-# template could be checked).  The roll start, the two radii and the tab
-# end's X fix the roll and the tab; the far face where the pin crosses the
-# strip, X and Y from the origin at the same formed band, fixes the roll's
-# sweep and the straight's line through it; the flat pattern's developed
-# length (3.53, the blank) fixes how far the strip runs, so the straight's
-# length and the formed overall height would dimension the profile twice and
-# stay references.  The far face is a point on the strip, not the pin hole:
-# the hole is still transferred from the pin onto the strip wherever the
-# strip lies inside that band (note 2), and the formed band is what the
-# hanger joints' far-face margin spends along U.
-BEND_TOL_DEG = angular_band_deg(unit=UNIT)  # the ear's 90 deg bend, title block
+# The formed profile is uniquely closed (6 controlling dimensions for 6 DOF)
+# by RollStart (.67 ±.02), RollR (R3.13 ±.02), RollAngle (32.6° ±1° title
+# block), TabR (R.38 ±.02), TabAngle (35° ±1° title block), and the flat
+# pattern's developed blank length (DevRoundC 3.53 + full round).  The
+# flat-pattern bend callouts print as parenthesized references (DOWN (90°)
+# (R.05), DOWN (32.6°) (R3.13), UP (35°) (R.38)); StraightLen ((1.06)),
+# TabEndX ((1.13)) and the formed overall height ((3.80)) print as
+# references, and FaceX/FaceY are omitted because Note 2 transfers the pin
+# hole at assembly.
+BEND_TOL_DEG = angular_band_deg(unit=UNIT)  # title block angular band (±1 deg)
+ROLL_ANGLE_PLACES = 1  # 32.6° on the front view and flat-pattern bend callout
+TAB_ANGLE_PLACES = 0  # 35° on the front view and flat-pattern bend callout
 BEND_R_PLACES = 2  # the inside bend radius, the title block's .XX row
 ROOT_R_PLACES = 2
 ROUND_R_PLACES = 3  # the full round's reference, half the .45 low band
 FLAT_PLACES = 2  # the flat pattern's lengths
+
+
+def _far_face_drift_worst() -> float:
+    """Worst-case shift of the straight's far face along ARM_U at the pin axis
+    over the printed RollStart, RollR and RollAngle bands."""
+    rs_devs = printed_deviations(
+        -OUTER_ROLL_START[1], FORMED_PLACES, (-FORMED_TOL, FORMED_TOL), unit=UNIT
+    )
+    rr_devs = printed_deviations(
+        INNER_ROLL_R, FORMED_PLACES, (-FORMED_TOL, FORMED_TOL), unit=UNIT
+    )
+    deg_printed = round(ROLL_TURN_DEG, ROLL_ANGLE_PLACES)
+    deg_devs = (
+        deg_printed - BEND_TOL_DEG - ROLL_TURN_DEG,
+        deg_printed + BEND_TOL_DEG - ROLL_TURN_DEG,
+    )
+    u0x, u0y = ARM_U
+    worst = 0.0
+    for drs, drr, ddeg in itertools.product(rs_devs, rr_devs, deg_devs):
+        rs = -OUTER_ROLL_START[1] + drs
+        rr = INNER_ROLL_R + drr
+        a = math.radians(ROLL_TURN_DEG + ddeg)
+        rm = rr + HALF_T
+        cx, cy = -HALF_T - rm, -rs
+        ux, uy = math.cos(a), -math.sin(a)
+        rhs = (rr + SHEET_T) - ((FAR_FACE_POINT[0] - cx) * ux + (FAR_FACE_POINT[1] - cy) * uy)
+        worst = max(worst, abs(rhs / (u0x * ux + u0y * uy)))
+    return worst
+
+
+# Worst-case far-face drift along U under RollStart/RollR/RollAngle stays
+# inside FORMED_BAND, so downstream assembly checks using FORMED_BAND remain
+# conservative.
+FAR_FACE_DRIFT_WORST = _far_face_drift_worst()
+if FAR_FACE_DRIFT_WORST > FORMED_BAND + 1e-9:
+    raise AssertionError(
+        f"MHA-PD-14 far-face drift {FAR_FACE_DRIFT_WORST:.3f} under "
+        f"RollStart/RollR/RollAngle exceeds FORMED_BAND {FORMED_BAND:.3f}"
+    )
 
 WALL_TARGET = WALL_TARGET_MM
 WALL_FLOOR = WALL_FLOOR_MM
@@ -405,9 +446,47 @@ DRAWING_NOTES = "\n".join(
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"
 # The flat pattern stands beside the side view, out of projection: labelled
 # in words with no view letter (no parent carries a viewing arrow; round 1,
-# 20261107T102905222Z).  Its chain lines are the bends' centrelines, the
-# standard flat-pattern convention.
-FLAT_PATTERN_NOTE = "FLAT PATTERN"
+# 20261107T102905222Z).  Both the 2X mounting holes (drilled from the formed
+# ear) and the pin hole (transferred at assembly) are cut after forming, so
+# the label states the blank's pre-forming/pre-drilling state (rule 25).
+FLAT_PATTERN_NOTE = "FLAT PATTERN\n(BEFORE FORMING AND DRILLING)"
+
+
+def _inch_trim(value_mm: float, places: int) -> str:
+    """Format an inch decimal without a leading zero below 1."""
+    text = f"{value_mm / 25.4:.{places}f}"
+    return text[1:] if text.startswith("0.") else text
+
+
+# Standard flat-pattern bend callouts (viewed from the ear's outer +X face,
+# matching the right-side view): ear and roll bend away (-X, DOWN), finger
+# tab bends toward (+X, UP).  Both bend angles and inside radii print as
+# references so the formed views remain the single controlling specification
+# (Bottom view 90 deg / R.05, Front view RollAngle 32.6 deg / R3.13 ±.02,
+# Front view TabAngle 35 deg / R.38 ±.02).  Authored as part custom
+# properties and linked on the sheet via $PRPSHEET.
+EAR_BEND_CALLOUT = f"DOWN (90°)\n(R{_inch_trim(INSIDE_BEND_R, BEND_R_PLACES)})"
+ROLL_BEND_CALLOUT = (
+    f"DOWN ({ROLL_TURN_DEG:.{ROLL_ANGLE_PLACES}f}°)\n"
+    f"(R{_inch_trim(INNER_ROLL_R, FORMED_PLACES)})"
+)
+TAB_BEND_CALLOUT = (
+    f"UP ({TAB_TURN_DEG:.{TAB_ANGLE_PLACES}f}°)\n"
+    f"(R{_inch_trim(OUTER_TAB_R, FORMED_PLACES)})"
+)
+FLAT_BEND_CALLOUTS: dict[str, str] = {
+    "bend": EAR_BEND_CALLOUT,
+    "roll": ROLL_BEND_CALLOUT,
+    "tab": TAB_BEND_CALLOUT,
+}
+FLAT_BEND_PROPERTIES: dict[str, str] = {
+    "bend": "Flat Ear Bend Callout",
+    "roll": "Flat Roll Bend Callout",
+    "tab": "Flat Tab Bend Callout",
+}
+# Overall flat-blank length (top edge of top bar to bottom tangent of the
+# full-round tip), printed outermost as a reference on the flat pattern.
+FLAT_OVERALL_LENGTH = WIDTH + DEV_TIP  # 103.592 (4.08)
 PAIR_CALLOUT = "2X"
 # Size first, then process (rule 26): the dimension prints Ø.128 and this
 # line follows it.  No drill is named: Ø.128 is a size under DRILLED HOLES.
@@ -415,13 +494,13 @@ SCREW_HOLE_CALLOUT = "DRILL THRU"
 # Under the drill line: the taps the holes serve.  The holes are the master:
 # the bar's taps are spotted through them at assembly (MHA-PD-07's sheet).
 SCREW_HOLE_MATE = "FOR MHA-PD-07 #4-40 TAPS"
-# The pin hole's callout, size first (rule 26), then note 2, which names
-# the process and the pin.  It is a leadered note on the side view's rim
-# (round 2: the front view's edge-on Ø.128 ran to hidden lines), its size
-# the drilled hole's at the DRILLED HOLES row.
+# The pin hole's callout, size and process first (rules 12 & 26), then note 2,
+# which names the assembly transfer and the pin.  It is a leadered note on the
+# side view's rim (round 2: the front view's edge-on Ø.128 ran to hidden lines),
+# its size the drilled hole's at the DRILLED HOLES row.
 PIN_HOLE_CALLOUT = "SEE NOTE 2"
 PIN_HOLE_SIZE_TEXT = f"Ø{PIN_HOLE_DIA / 25.4:.{HOLE_PLACES}f}".replace("Ø0.", "Ø.")
-PIN_HOLE_NOTE = f"{PIN_HOLE_SIZE_TEXT}\n{PIN_HOLE_CALLOUT}"
+PIN_HOLE_NOTE = f"{PIN_HOLE_SIZE_TEXT} {SCREW_HOLE_CALLOUT}\n{PIN_HOLE_CALLOUT}"
 ROUND_CALLOUT = "FULL ROUND"
 # drawing-guidelines.md rule 10 (dimension from a real feature): the formed overall height, the ear's top edge to the full round's
 # tip, a reference left of the side view (the front view's far-face Y to
@@ -439,11 +518,12 @@ REFERENCE_SKETCHES = (FLAT_SKETCH,)
 # (drawing-simplicity-policy.md `How the repository implements the guidelines`).  The second screw hole shares its size
 # and Y with the first (same globals) and prints once under "2X".
 FORMED_DIMENSIONS: dict[str, set[str]] = {
-    "ArmProfile": {"RollStart", "RollR", "TabR", "TabEndX", "FaceX", "FaceY"},
+    "ArmProfile": {"RollStart", "RollR", "TabR"},
 }
-# The straight's length: printed in parentheses (see the formed-profile
-# comment; the developed length already fixes it).
-REFERENCE_DIMENSIONS = frozenset({"StraightLen"})
+# The straight's length and the tab-end X follow from the flat pattern's
+# developed length and the five controlling formed bend parameters, so both
+# print in parentheses as references (no over-dimensioning).
+REFERENCE_DIMENSIONS = frozenset({"StraightLen", "TabEndX"})
 # The arm's strip widths, above and below the taper, on the flat pattern.
 ARM_WIDTH_DIMENSIONS = frozenset({"FlatArmW", "FlatLowW"})
 # The flat pattern's bend centrelines (the ear's bend, the roll, the tab):
@@ -451,17 +531,25 @@ ARM_WIDTH_DIMENSIONS = frozenset({"FlatArmW", "FlatLowW"})
 # stations' baseline, the tab's chained on from the full round's centre.
 BEND_LINE_DIMENSIONS = frozenset({"FlatBendC", "FlatRollC", "FlatTabC"})
 # The full round's radius follows from the .45 low width it rounds (review
-# 6: printed bare it took the .XXX row's tighter band), so a reference.
-ROUND_REFERENCE = "RoundR"
+# 6: printed bare it took the .XXX row's tighter band), so a reference on the
+# flat pattern's true-shape semicircular tip: (R.225) FULL ROUND.
+ROUND_REFERENCE = "FlatRoundR"
+# The roll and tab bend angles (32.6 deg, 35 deg): driven angular dimensions
+# in ArmProfile governed by the title block's ±1 deg angular row (not in
+# FORMED_DIMENSIONS).
+ANGLE_DIMENSIONS = frozenset({"RollAngle", "TabAngle"})
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BaseEarProfile": {"BaseLength", "EarHeight"},
     "BaseEar": {"Width"},
     "InsideBend": {"InsideBendR"},
     "ScrewHoleProfile": {"ScrewX1", "ScrewX2", "ScrewY", "ScrewDia"},
-    "ArmProfile": FORMED_DIMENSIONS["ArmProfile"] | REFERENCE_DIMENSIONS,
+    "ArmProfile": (
+        FORMED_DIMENSIONS["ArmProfile"]
+        | REFERENCE_DIMENSIONS
+        | ANGLE_DIMENSIONS
+    ),
     "RootRelief": {"RootR"},
-    "RoundProfile": {"RoundR"},
-    FLAT_SKETCH: {"FlatLength", "DevTaper1", "DevTaper2", "DevRoundC"}
+    FLAT_SKETCH: {"FlatLength", "DevTaper1", "DevTaper2", "DevRoundC", ROUND_REFERENCE}
     | ARM_WIDTH_DIMENSIONS
     | BEND_LINE_DIMENSIONS,
 }
@@ -479,12 +567,22 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "ScrewDia": HOLE_PLACES,
     },
     "ArmProfile": {
-        name: FORMED_PLACES for name in sorted(DRAWING_DIMENSIONS["ArmProfile"])
+        "RollAngle": ROLL_ANGLE_PLACES,
+        "TabAngle": TAB_ANGLE_PLACES,
+        **{
+            name: FORMED_PLACES
+            for name in sorted(FORMED_DIMENSIONS["ArmProfile"] | REFERENCE_DIMENSIONS)
+        },
     },
     "RootRelief": {"RootR": ROOT_R_PLACES},
-    "RoundProfile": {"RoundR": ROUND_R_PLACES},
     FLAT_SKETCH: {
-        name: ARM_WIDTH_PLACES if name in ARM_WIDTH_DIMENSIONS else FLAT_PLACES
+        name: (
+            ROUND_R_PLACES
+            if name == ROUND_REFERENCE
+            else ARM_WIDTH_PLACES
+            if name in ARM_WIDTH_DIMENSIONS
+            else FLAT_PLACES
+        )
         for name in sorted(DRAWING_DIMENSIONS[FLAT_SKETCH])
     },
 }

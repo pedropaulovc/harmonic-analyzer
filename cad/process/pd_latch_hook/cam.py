@@ -552,13 +552,6 @@ def _formed(g: dict[str, float], t: float, roll, tab) -> dict[str, float]:
     far point from the ear's outer face (``tip_x``) and the ear's top edge to
     the tip (``overall``)."""
     _els, w = _walk(g, t, roll, tab)
-    h = w["straight_h"]
-    left = (-math.sin(h), math.cos(h))
-    re_ = w["roll_end"]
-    face = (
-        re_[0] + g["run"] * math.cos(h) + left[0] * t / 2,
-        re_[1] + g["run"] * math.sin(h) + left[1] * t / 2,
-    )
     c, end = w["tab_centre"], w["tab_end"]
     rm = math.dist(c, end)
     inward = ((c[0] - end[0]) / rm, (c[1] - end[1]) / rm)
@@ -583,9 +576,9 @@ def _formed(g: dict[str, float], t: float, roll, tab) -> dict[str, float]:
     return {
         "start": g["start"],
         "roll_r": roll[0],
+        "roll_angle": roll[1],
         "tab_r": tab[0],
-        "face_x": -face[0],
-        "face_y": -face[1],
+        "tab_angle": tab[1],
         "tab_end_x": -concave[0],
         "tip_x": -min(p[0] for p in convex + corners),
         "overall": g["width"] - min(p[1] for p in corners),
@@ -626,23 +619,11 @@ def _geometry(f: dict[str, Any]) -> dict[str, Any]:
     if g["trim"] < 0:
         raise ValueError("the tab's square end falls short of the strip's tip")
     g["dev_tab_start"] = tab_start
-    # The far face's station: from the roll's end along the straight.
     nominal_roll = (roll["radius_nominal"], roll["angle"])
     nominal_tab = (tab["radius_nominal"], tab["angle"])
-    _els, w = _walk(g | {"run": 0.0}, t, nominal_roll, nominal_tab)
-    h = w["straight_h"]
-    left = (-math.sin(h), math.cos(h))
-    p = (-face["x_nominal"] - left[0] * t / 2, -face["y_nominal"] - left[1] * t / 2)
-    d = (p[0] - w["roll_end"][0], p[1] - w["roll_end"][1])
-    g["run"] = d[0] * math.cos(h) + d[1] * math.sin(h)
-    if (
-        abs(_cross((math.cos(h), math.sin(h)), d)) > 1e-3
-        or not 0 < g["run"] < g["straight"]
-    ):
-        raise ValueError("far_face: its point is not on the straight's far face")
     nominal = _formed(g, t, nominal_roll, nominal_tab)
     if not math.isclose(nominal["tab_end_x"], tab["end_x_nominal"], abs_tol=1e-3):
-        raise ValueError("tab: the walked profile does not end at the printed end_x")
+        raise ValueError("tab: the walked profile does not end at the nominal end_x")
     if not math.isclose(
         nominal["overall"], f["tip_round"]["overall_height"], abs_tol=0.05
     ):
@@ -654,10 +635,9 @@ def _geometry(f: dict[str, Any]) -> dict[str, Any]:
     g["bands"] = {
         "start": roll["start"],
         "roll_r": roll["radius"],
+        "roll_angle": roll["angle_band_deg"],
         "tab_r": tab["radius"],
-        "face_x": face["x"],
-        "face_y": face["y"],
-        "tab_end_x": tab["end_x"],
+        "tab_angle": tab["angle_band_deg"],
     }
     return g
 
@@ -930,13 +910,13 @@ def context(
             raise ValueError(
                 f"a yield/thickness corner springs the tab to R{c['tab_r']:.3f}, outside its band"
             )
-    for key in ("roll_r", "tab_r", "face_x", "face_y", "tab_end_x"):
+    for key in ("roll_r", "tab_r", "tab_end_x"):
         _agree(plan, f"corner_{key}_min_mm", min(c[key] for c in corners))
         _agree(plan, f"corner_{key}_max_mm", max(c[key] for c in corners))
     # The window: the yields (nominal strip) this die presses every printed
     # value at, and the caliper checks' bands over it; the overall height
     # also over the strip's set-in (a shift along the arm) that keeps the roll
-    # start and the far face's height in their bands.
+    # start in its band.
     window = [y_d, y_d]
     for k, sign in ((0, -1.0), (1, 1.0)):
         while lands(pressed(window[k] + sign * WINDOW_STEP_MPA, t)):
@@ -947,9 +927,9 @@ def context(
     for k in range(21):
         v = pressed(window[0] + (window[1] - window[0]) * k / 20, t)
         tips.append(v["tip_x"])
-        b_start, b_face = g["bands"]["start"], g["bands"]["face_y"]
-        lo = max(b_start[0] - v["start"], b_face[0] - v["face_y"])
-        hi = min(b_start[1] - v["start"], b_face[1] - v["face_y"])
+        b_start = g["bands"]["start"]
+        lo = b_start[0] - v["start"]
+        hi = b_start[1] - v["start"]
         if lo <= hi:
             overall += [v["overall"] + lo, v["overall"] + hi]
     _agree(plan, "check_tip_x_min_mm", min(tips))
@@ -967,23 +947,15 @@ def context(
         / (pressed(y_lo, t)["tip_x"] - pressed(y_hi, t)["tip_x"])
         * IN,
     )
-    # Final acceptance on the drawing's own bands, read with the hook's ear
-    # face flat on the surface plate, the arm's own thickness t (miked flat)
-    # taken off each reading. The tab's far point is the convex face's
-    # extreme, the printed end its concave square end: they stand t plus a
-    # sliver apart, the sliver under half the height gauge's step, so the
-    # reading less t is the printed end. The far face's top at the printed
-    # station: the printed point is on the face toward the plate and the
-    # straight crosses the station obliquely, so at the station the top
-    # face stands t / |sin h| over it (h the straight's heading).
+    # The tab's far point is the convex face's extreme, the nominal tab end
+    # its concave square end: they stand t plus a sliver apart, the sliver
+    # under half the height gauge's step.
     sliver = design["tip_x"] - design["tab_end_x"] - t
     gauge_step = shop["gauges"]["height-gauge"]["resolution_mm"]
     if abs(sliver) > gauge_step / 2:
         raise ValueError(
             f"the far point stands {sliver:.4f} mm past t from the tab's end, over half the height gauge's step"
         )
-    _els, walk_d = _walk(g, t, g["roll"], g["tab"])
-    _agree(plan, "face_top_t_factor", 1 / abs(math.sin(walk_d["straight_h"])))
 
     # The ear's bend over the drill shank: its radius the shank's, sprung
     # inside the printed band at every corner, and the overbend that lands

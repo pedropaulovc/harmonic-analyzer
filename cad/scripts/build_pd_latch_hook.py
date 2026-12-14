@@ -35,9 +35,11 @@ from __future__ import annotations
 
 import math
 import sys
+from typing import Any
 
 from _appearance import apply_material
 from _check import check
+from _com import _early_bound, _read_member
 from _document_units import apply_package_model_units
 from _dimensions import drive_dimension, name_dimensions, set_global
 from _extrude import extrude_at_offset
@@ -58,7 +60,10 @@ from _sketch import (
 )
 from _sketch_chains import define_rectilinear_chain
 from _sketch_circle import define_circle
-from _drawing_dimension_insert import add_diametric_linear_dimension
+from _drawing_dimension_insert import (
+    add_angular_reference_dimension,
+    add_diametric_linear_dimension,
+)
 from _drawing_precision import apply_drawing_precision
 from _drawing_marks import (
     apply_drawing_properties,
@@ -103,6 +108,7 @@ from pd_latch_hook_geometry import (
     PIN_HOLE_L,
     PIN_HOLE_ZL,
     ROLL_C_L,
+    ROLL_TURN_DEG,
     ROOT_R,
     ROUND_C_L,
     ROUND_R,
@@ -111,6 +117,7 @@ from pd_latch_hook_geometry import (
     SCREW_HOLE_Y,
     SHEET_T,
     TAB_C_L,
+    TAB_TURN_DEG,
     TAPER_L,
     V_ARM_ON_EAR,
     V_ARM_PRISM,
@@ -130,6 +137,8 @@ from pd_latch_hook_spec import (
     DRAWING_NOTES,
     DRAWING_PRECISION,
     FAR_FACE_POINT,
+    FLAT_BEND_CALLOUTS,
+    FLAT_BEND_PROPERTIES,
     FLAT_PATTERN_NOTE,
     FLAT_SKETCH,
     FORMED_DIMENSIONS,
@@ -145,6 +154,10 @@ DRAWING_PROPERTIES = {
     "Manufacturing Notes": DRAWING_NOTES,
     "Isometric View Note": ISOMETRIC_VIEW_NOTE,
     "Flat Pattern Note": FLAT_PATTERN_NOTE,
+    **{
+        FLAT_BEND_PROPERTIES[key]: FLAT_BEND_CALLOUTS[key]
+        for key in ("bend", "roll", "tab")
+    },
 }
 
 # The L section in Top-Plane sketch coordinates (x, -z), from the base's -X
@@ -247,13 +260,20 @@ def _relate(adapter, rows) -> None:
 
 
 def _arm_profile(adapter) -> SketchDims:
-    """Draw and fully define the arm Front-plane outline (48 DOF).
+    """Draw and fully define the arm Front-plane outline (48 DOF) plus its
+    vertical roll-angle reference centerline (4 DOF) and radial tab-angle
+    reference centerlines (8 DOF).
 
-    Constraints: 11 joins (22), horizontal top and two verticals (3), six
-    tangencies (6), collinear outer straight halves (1), concentric arc pairs
-    (4), parallel inner straight (1), radial tab end (1), and ten dimensions
-    (thickness, top height, roll start, inside roll radius, far-face X/Y,
-    straight length, inside tab radius, tab-end X). ``add_arc`` runs CCW.
+    Outline constraints: 11 joins (22), horizontal top and two verticals (3),
+    six tangencies (6), collinear outer straight halves (1), concentric arc
+    pairs (4), parallel inner straight (1), radial tab end (1), and ten
+    driving dimensions (thickness, top height, roll start, inside roll radius,
+    far-face X/Y, straight length, inside tab radius, tab-end X).  The
+    vertical reference centerline at OUTER_ROLL_END (coincident start,
+    vertical, horizontal end with FAR_FACE_POINT) carries the driven angular
+    dimension RollAngle (32.6 deg), and the two radial reference centerlines
+    from outer_tab.center to outer_tab.start and outer_tab.end carry the
+    driven angular dimension TabAngle (35 deg).  ``add_arc`` runs CCW.
     """
     dims = SketchDims()
     set_sketch_direct_db(adapter, True)
@@ -435,7 +455,161 @@ def _arm_profile(adapter) -> SketchDims:
         "tab end X",
     )
     dims.record("TabEndX")
+    # Driven angular dimension between a vertical reference centerline at
+    # OUTER_ROLL_END and the straight run (32.6°, title block ±1°): both rays
+    # leave OUTER_ROLL_END downward, so the wedge between them is the exact
+    # acute roll turn angle.
+    set_sketch_direct_db(adapter, True)
+    try:
+        roll_ref = check(
+            "roll angle vertical reference",
+            adapter.add_centerline(
+                OUTER_ROLL_END[0],
+                OUTER_ROLL_END[1],
+                OUTER_ROLL_END[0],
+                FAR_FACE_POINT[1],
+            ),
+        )
+    finally:
+        set_sketch_direct_db(adapter, False)
+    _relate(
+        adapter,
+        (
+            (
+                "roll reference at roll end",
+                f"{roll_ref}.start",
+                f"{outer_upper}.start",
+                "coincident",
+            ),
+            ("roll reference vertical", roll_ref, None, "vertical"),
+            (
+                "roll reference ends at far face Y",
+                f"{roll_ref}.end",
+                f"{outer_upper}.end",
+                "horizontal_points",
+            ),
+        ),
+    )
+    half_roll = math.radians(ROLL_TURN_DEG / 2.0)
+    add_angular_reference_dimension(
+        adapter,
+        roll_ref,
+        outer_upper,
+        (
+            OUTER_ROLL_END[0] - 15.0 * math.sin(half_roll),
+            OUTER_ROLL_END[1] - 15.0 * math.cos(half_roll),
+        ),
+        "RollAngle",
+        expected_degrees=ROLL_TURN_DEG,
+    )
+    dims.record("RollAngle")
+    # Driven angular dimension across the inside tab arc (35°, title block
+    # ±1°): two radial reference centerlines leaving outer_tab.center to
+    # outer_tab.start and outer_tab.end share the arc's centre, so the wedge
+    # between them is the exact acute tab turn angle.
+    set_sketch_direct_db(adapter, True)
+    try:
+        tab_ref_start = check(
+            "tab angle start radial reference",
+            adapter.add_centerline(*TAB_C_L, *OUTER_TAB_START),
+        )
+        tab_ref_end = check(
+            "tab angle end radial reference",
+            adapter.add_centerline(*TAB_C_L, *OUTER_TAB_END),
+        )
+    finally:
+        set_sketch_direct_db(adapter, False)
+    _relate(
+        adapter,
+        (
+            (
+                "tab start ref at tab center",
+                f"{tab_ref_start}.start",
+                f"{outer_tab}.center",
+                "coincident",
+            ),
+            (
+                "tab start ref at tab start",
+                f"{tab_ref_start}.end",
+                f"{outer_tab}.start",
+                "coincident",
+            ),
+            (
+                "tab end ref at tab center",
+                f"{tab_ref_end}.start",
+                f"{outer_tab}.center",
+                "coincident",
+            ),
+            (
+                "tab end ref at tab end",
+                f"{tab_ref_end}.end",
+                f"{outer_tab}.end",
+                "coincident",
+            ),
+        ),
+    )
+    # Place TabAngle in the right-hand (-32.56 deg .. +2.44 deg) vertical-angle
+    # wedge opposite the arc so it sits in open space right of TAB_C_L, clear
+    # of the TabR leader on the left.
+    mid_tab_rad = (
+        math.atan2(OUTER_TAB_START[1] - TAB_C_L[1], OUTER_TAB_START[0] - TAB_C_L[0])
+        + math.radians(TAB_TURN_DEG / 2.0)
+        - math.pi
+    )
+    add_angular_reference_dimension(
+        adapter,
+        tab_ref_start,
+        tab_ref_end,
+        (
+            TAB_C_L[0] + 13.5 * math.cos(mid_tab_rad),
+            TAB_C_L[1] + 13.5 * math.sin(mid_tab_rad),
+        ),
+        "TabAngle",
+        expected_degrees=TAB_TURN_DEG,
+    )
+    dims.record("TabAngle")
     return dims
+
+
+def _add_radial_reference_dimension(
+    adapter: Any,
+    arc: str,
+    text_xy: tuple[float, float],
+    label: str,
+    *,
+    expected_mm: float,
+) -> Any:
+    """Create and verify a driven radial dimension on a sketch arc."""
+    from solidworks_mcp.adapters import sw_type_info as _sw_type_info
+    from solidworks_mcp.adapters.solidworks.sketch import _select_sketch_entities
+
+    model = adapter.currentModel
+    model.ClearSelection2(True)
+    _select_sketch_entities(adapter, [arc], 0)
+    extension = _sw_type_info.early_bound_or_flag(
+        model.Extension, "IModelDocExtension", "AddSpecificDimension"
+    )
+    display, status = extension.AddSpecificDimension(
+        text_xy[0] / 1000.0,
+        text_xy[1] / 1000.0,
+        0.0,
+        5,  # swDimensionType_e.swRadialDimension
+        0,
+    )
+    model.ClearSelection2(True)
+    if display is None:
+        raise RuntimeError(f"{label}: AddSpecificDimension(radial) failed ({status})")
+    display = _early_bound(display, "IDisplayDimension")
+    dimension = _early_bound(display.GetDimension2(0), "IDimension")
+    dimension.DrivenState = 1  # swDimensionDrivenState_e.swDimensionDriven
+    if int(_read_member(dimension, "DrivenState")) != 1:
+        raise RuntimeError(f"{label}: radial dimension did not become driven")
+    actual_mm = abs(float(_read_member(dimension, "SystemValue")) * 1000.0)
+    if abs(actual_mm - expected_mm) > 1e-4:
+        raise RuntimeError(
+            f"{label}: radial dimension measured {actual_mm:.6f} mm, expected {expected_mm:.6f} mm"
+        )
+    return display
 
 
 def _flat_blank(adapter) -> SketchDims:
@@ -611,6 +785,16 @@ def _flat_blank(adapter) -> SketchDims:
             adapter, ref, f"{line}.end", "vertical_distance", value, name
         )
         dims.record(name)
+    # Driven radial dimension on the true-shape semicircular tip so the sheet
+    # prints (R.225) FULL ROUND on the flat pattern rather than the formed view.
+    _add_radial_reference_dimension(
+        adapter,
+        tip,
+        (_FLAT_ROUND_C[0] - 12.0, _FLAT_ROUND_C[1] - 3.0),
+        "FlatRoundR",
+        expected_mm=ROUND_R,
+    )
+    dims.record("FlatRoundR")
     return dims
 
 
@@ -1006,12 +1190,13 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    # The drilled holes, the width, the inside bend radius and the screw-hole
-    # positions (the bar's taps are spotted through them at assembly) take
-    # the title block's rows (DRILLED HOLES, .XX, .XXX): no explicit band.
-    # Every hand-formed arm feature, the far face at the pin included, carries
-    # the one formed band; the straight's length carries none (the sheet
-    # prints it as a reference).
+    # The drilled holes, the width, the inside bend radius, the screw-hole
+    # positions (the bar's taps are spotted through them at assembly), and the
+    # driven roll and tab bend angles (32.6 deg, 35 deg) take the title block's
+    # rows (DRILLED HOLES, .XX, .XXX, angular ±1 deg): no explicit band.
+    # RollStart, RollR and TabR carry the one formed band (±.02); StraightLen
+    # and TabEndX carry none (the sheet prints them as references), and FaceX /
+    # FaceY are unmarked (Note 2 governs the assembly-transferred pin hole).
     for feature_name, dimension_names in FORMED_DIMENSIONS.items():
         for dimension_name in sorted(dimension_names):
             set_dimension_symmetric_tolerance(

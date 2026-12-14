@@ -77,44 +77,43 @@ def test_the_formed_band_the_assembly_reads_counts_the_xx_rounding() -> None:
 
 
 def test_the_formed_profile_is_closed_by_controlling_values() -> None:
-    """Round 2 (20261107T113627364Z): with the far face and the straight
-    both references the straight's angle and the tab's direction were open.
-    The far face where the pin crosses the strip, X and Y, now controls at
-    the formed band beside the roll start, both radii and the tab end; with
-    the flat pattern's developed length that closes the profile, so the
-    straight's length stays a reference (no second value on one span).  The
-    arm's strip widths control the front edge (review 2), not references."""
+    """FaceX and FaceY are omitted from the sheet (Note 2 governs the
+    assembly-transferred pin hole); RollStart (.67 ±.02), RollR (R3.13 ±.02),
+    RollAngle (32.6° ±1°), TabR (R.38 ±.02), TabAngle (35° ±1°), and the flat
+    pattern's developed blank length (DevRoundC 3.53 + full round) uniquely
+    and non-redundantly constrain the 6-DOF formed profile.  StraightLen
+    ((1.06)), TabEndX ((1.13)) and the flat-pattern bend callouts print as
+    parenthesized references.  The worst-case far-face drift along ARM_U
+    under RollStart/RollR/RollAngle stays inside FORMED_BAND."""
     arm = spec.FORMED_DIMENSIONS["ArmProfile"]
-    assert {"FaceX", "FaceY", "RollStart", "RollR", "TabR", "TabEndX"} == arm
-    assert spec.REFERENCE_DIMENSIONS == {"StraightLen"}
+    assert {"RollStart", "RollR", "TabR"} == arm
+    assert spec.ANGLE_DIMENSIONS == {"RollAngle", "TabAngle"}
+    assert spec.REFERENCE_DIMENSIONS == {"StraightLen", "TabEndX"}
     assert spec.REFERENCE_DIMENSIONS <= spec.DRAWING_DIMENSIONS["ArmProfile"]
+    assert not ({"FaceX", "FaceY"} & spec.DRAWING_DIMENSIONS["ArmProfile"])
     assert "FlatLength" in spec.DRAWING_DIMENSIONS[spec.FLAT_SKETCH]
     assert spec.ARM_WIDTH_DIMENSIONS <= spec.DRAWING_DIMENSIONS[spec.FLAT_SKETCH]
     assert not spec.ARM_WIDTH_DIMENSIONS & spec.REFERENCE_DIMENSIONS
     assert not spec.REFERENCE_DIMENSIONS & arm
-    # The spec's far face is the point the builder splits the straight at.
+    assert not spec.ANGLE_DIMENSIONS & (arm | spec.REFERENCE_DIMENSIONS)
     assert spec.FAR_FACE_POINT == part.FAR_FACE_POINT
-    assert spec.FORMED_VALUES["FaceX"] == pytest.approx(-part.FAR_FACE_POINT[0])
-    assert spec.FORMED_VALUES["FaceY"] == pytest.approx(-part.FAR_FACE_POINT[1])
+    assert spec.FAR_FACE_DRIFT_WORST <= spec.FORMED_BAND
+    assert "BEFORE FORMING AND DRILLING" in spec.FLAT_PATTERN_NOTE
+    assert set(spec.FLAT_BEND_CALLOUTS) == {"bend", "roll", "tab"}
+    assert spec.FLAT_BEND_CALLOUTS["bend"] == "DOWN (90°)\n(R.05)"
+    assert spec.FLAT_BEND_CALLOUTS["roll"] == "DOWN (32.6°)\n(R3.13)"
+    assert spec.FLAT_BEND_CALLOUTS["tab"] == "UP (35°)\n(R.38)"
+    for key, prop in spec.FLAT_BEND_PROPERTIES.items():
+        assert part.DRAWING_PROPERTIES[prop] == spec.FLAT_BEND_CALLOUTS[key]
+    assert spec.FLAT_OVERALL_LENGTH == pytest.approx(geom.WIDTH + geom.DEV_TIP)
 
 
 def test_location_dimensions_end_on_a_drawn_axis_not_on_words() -> None:
-    """Screen 20261107T081227004Z: (2.77) and 3.53 carried words saying
-    where they end (rule 7).  The far face's references end on the pin's
-    axis, drawn as a centreline through the far face point across the strip,
-    and the flat pattern's round stations on a centre mark at the round's
-    centre."""
+    """Screen 20261107T081227004Z: 3.53 carried words saying where it ends
+    (rule 7).  The flat pattern's round stations end on a centre mark at the
+    round's centre."""
     worded = {*drawing.CALLOUTS_ABOVE, *drawing.CALLOUTS_BELOW}
-    assert not worded & {"FaceX", "FaceY", "DevRoundC", "FlatTabC"}
-    near, far = (end[:2] for end in drawing.PIN_AXIS_ENDS)
-    face = part.FAR_FACE_POINT
-    for end, run in (
-        (near, -(geom.SHEET_T + drawing.PIN_AXIS_OVERSHOOT_MM)),
-        (far, drawing.PIN_AXIS_OVERSHOOT_MM),
-    ):
-        assert end[0] == pytest.approx(face[0] + run * geom.ARM_U[0])
-        assert end[1] == pytest.approx(face[1] + run * geom.ARM_U[1])
-    assert {end[2] for end in drawing.PIN_AXIS_ENDS} == {geom.PIN_HOLE_ZL}
+    assert not worded & {"DevRoundC", "FlatTabC"}
     assert drawing.FLAT_ROUND_CENTRE == pytest.approx(part._FLAT_ROUND_C)
     u, v = drawing.FLAT_ROUND_CENTRE
     for arm in drawing.FLAT_ROUND_MARK_ENDS:
@@ -345,9 +344,9 @@ def _texts() -> dict[str, tuple[float, ...]]:
     # over "0", "(R.225)", ".61", "(.58)").
     widths = {
         "ScrewX1": 4, "ScrewX2": 4, "ScrewY": 4, "ScrewDia": 11,
-        "RollStart": 8, "FaceY": 9, "FaceX": 8, "TabEndX": 9,
+        "RollStart": 8, "RollAngle": 5, "TabEndX": 6, "TabAngle": 3,
         "StraightLen": 6, "RollR": 10, "TabR": 9,
-        "Width": 3, "RootR": 4, "RoundR": 7,
+        "Width": 3, "RootR": 4, "FlatRoundR": 7,
         "FlatLength": 4, "FlatArmW": 3, "FlatLowW": 3, "FlatBendC": 5,
         "DevTaper1": 4, "DevTaper2": 4, "DevRoundC": 4,
         "FlatRollC": 6, "FlatTabC": 5,
@@ -365,6 +364,9 @@ def _texts() -> dict[str, tuple[float, ...]]:
         boxes[name] = _box(chars, xy, above.get(name, 0), below.get(name, 0))
     boxes["Overall"] = _box(
         len(f"({spec.OVERALL_HEIGHT / 25.4:.2f})"), drawing.OVERALL_TEXT_XY
+    )
+    boxes["FlatOverall"] = _box(
+        len(f"({spec.FLAT_OVERALL_LENGTH / 25.4:.2f})"), drawing.FLAT_OVERALL_TEXT_XY
     )
     return boxes
 
@@ -459,8 +461,13 @@ def _part_regions() -> list[tuple[float, ...]]:
         b = drawing._right(geom.z_local(z0), y1 - geom.BASE_Y[0])
         regions.append((a[0], a[1], b[0], b[1] + 1e-6))
     flat = part._FLAT
-    a = drawing._flat(flat["top_rear"][0], flat["round_front"][1] - geom.ROUND_R)
+    # The L-shaped flat pattern as its two real rectangles: top bar and arm
+    # (including the root-relief width), leaving the open elbow outside the part.
+    a = drawing._flat(flat["top_rear"][0], flat["low_end"][1])
     b = drawing._flat(flat["top_end"][0], flat["top_rear"][1])
+    regions.append((a[0], a[1], b[0], b[1]))
+    a = drawing._flat(flat["top_rear"][0], flat["round_front"][1] - geom.ROUND_R)
+    b = drawing._flat(max(flat["root_start"][0], flat["round_front"][0]), flat["top_rear"][1])
     regions.append((a[0], a[1], b[0], b[1]))
     xs = [x - geom.PART_ORIGIN_MACHINE[0] for x in geom.BBOX_X]
     zs = [z - geom.PART_ORIGIN_MACHINE[2] for z in geom.BBOX_Z]
@@ -500,12 +507,15 @@ def _pin_note_box() -> tuple[float, ...]:
 
 
 def _notes() -> dict[str, tuple[float, ...]]:
-    return {
+    notes = {
         "notes": _note_box(spec.DRAWING_NOTES, drawing.NOTES_XY),
         "iso note": _note_box(spec.ISOMETRIC_VIEW_NOTE, drawing.ISO_NOTE_XY),
         "flat note": _note_box(spec.FLAT_PATTERN_NOTE, drawing.FLAT_NOTE_XY),
         "pin note": _pin_note_box(),
     }
+    for key, (_attach, text_xy) in drawing.FLAT_BEND_NOTE_LAYOUT.items():
+        notes[f"flat bend {key}"] = _note_box(spec.FLAT_BEND_CALLOUTS[key], text_xy)
+    return notes
 
 
 def test_every_text_stands_inside_the_border_off_the_title_block() -> None:
@@ -555,10 +565,7 @@ def _front_lines() -> dict[str, tuple[tuple[float, float], tuple[float, float]]]
         drawing._front(*drawing._on(geom.OUTER_ROLL_END, offset)),
         drawing._front(*drawing._on(geom.OUTER_TAB_START, offset)),
     )
-    for name, feature in (
-        ("FaceX", part.FAR_FACE_POINT),
-        ("TabEndX", geom.OUTER_TAB_END),
-    ):
+    for name, feature in (("TabEndX", geom.OUTER_TAB_END),):
         y = keep[name][1]
         lines[f"{name} ext"] = (
             drawing._front(*feature),
@@ -592,14 +599,14 @@ def test_no_dimension_line_runs_through_another_text() -> None:
 def test_the_pin_hole_is_called_out_on_the_side_view_at_its_rim() -> None:
     """Round 2: the front view's Ø.128 ran to the edge-on hole's hidden
     lines.  The front view draws no hidden lines and dimensions no pin hole;
-    the side view, where the hole shows its outline, carries its size first
-    and note 2 on a leader landing on the far face's rim (the face toward
-    the +X viewer), the note right of the strip and left of the flat
-    pattern, its leader level enough to cross no text."""
+    the side view, where the hole shows its outline, carries its size and
+    process first (Ø.128 DRILL THRU) and note 2 on a leader landing on the
+    far face's +Z rim, the note left of the strip between overall height and
+    the side view, its leader level enough to cross no text."""
     assert "PinHoleDia" not in drawing.FRONT_KEEP
     assert "PinHoleProfile" not in spec.DRAWING_DIMENSIONS
     assert spec.PIN_HOLE_NOTE.split("\n") == [
-        spec.PIN_HOLE_SIZE_TEXT,
+        f"{spec.PIN_HOLE_SIZE_TEXT} {spec.SCREW_HOLE_CALLOUT}",
         spec.PIN_HOLE_CALLOUT,
     ]
     assert spec.PIN_HOLE_SIZE_TEXT.startswith("Ø.")
@@ -623,14 +630,14 @@ def test_the_pin_hole_is_called_out_on_the_side_view_at_its_rim() -> None:
     ) == pytest.approx(0.0, abs=1e-9)
     tip = drawing._right(landing[2], landing[1])
     box = _pin_note_box()
-    # Right of the strip's band at the pin, left of the flat pattern.
-    strip_edge = max(
+    # Left of the strip's band at the pin, right of the overall height dimension.
+    strip_left = min(
         drawing._right(geom.z_local(z), 0.0)[0] for z in (geom.Z_FRONT_LOW, geom.Z_REAR)
     )
-    flat_left = drawing._flat(part._FLAT["top_rear"][0], 0.0)[0]
-    assert strip_edge < box[0] and box[2] < flat_left - 0.002
+    overall_right = _texts()["Overall"][2]
+    assert overall_right + 0.002 < box[0] and box[2] < strip_left - 0.002
     assert box[1] < tip[1] < box[3]
-    leader = ((box[0], tip[1]), tip)
+    leader = ((box[2], tip[1]), tip)
     texts = {**_texts(), **_notes()}
     texts.pop("pin note")
     for name, other in texts.items():
