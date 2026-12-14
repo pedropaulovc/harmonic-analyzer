@@ -92,7 +92,7 @@ from ms_stick_spec import (
     DRAWING_TOLERANCES,
     DRAWING_VALUES_BY_NAME,
     LIMITS_MM,
-    MIN_LIMIT_DEVIATIONS_MM,
+    MIN_LIMIT_DIMENSIONS,
     MIN_LIMIT_TOL_TYPE,
     HALF_TICK_LENGTH,
     MINOR_TICK_LENGTH,
@@ -333,9 +333,9 @@ def _name_depth(adapter, feature: str, depth_mm: float, depth_name: str) -> None
 
 
 def _min_limit(adapter, feature: str, name: str) -> None:
-    """``name`` as the single limit "n.nn MIN" (swTolMIN prints the nominal
-    plus MIN), read back; the model value is the printed minimum."""
-    lower, upper = MIN_LIMIT_DEVIATIONS_MM[name]
+    """``name`` as a single MIN limit with no native tolerance (swTolNONE):
+    the model value is the printed minimum and ``author_dimension_callouts``
+    writes uppercase " MIN" as its suffix (native swTolMIN prints "min.")."""
     limit = DRAWING_VALUES_BY_NAME[name]
     _, dimension = _named_dimension(adapter, feature, name)
     value = float(dimension.SystemValue)
@@ -343,14 +343,8 @@ def _min_limit(adapter, feature: str, name: str) -> None:
         raise RuntimeError(f"{name}@{feature}: nominal {value * 1000.0:.7f} is not the limit {limit}")
     tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
     tolerance.Type = MIN_LIMIT_TOL_TYPE
-    if not tolerance.SetValues(lower / 1000.0, upper / 1000.0):
-        raise RuntimeError(f"{name}@{feature}: SetValues rejected {lower:+g}/{upper:+g} mm")
-    if (
-        int(tolerance.Type) != MIN_LIMIT_TOL_TYPE
-        or not math.isclose(float(tolerance.GetMinValue()), lower / 1000.0, abs_tol=1e-12)
-        or not math.isclose(float(tolerance.GetMaxValue()), upper / 1000.0, abs_tol=1e-12)
-    ):
-        raise RuntimeError(f"{name}@{feature}: MIN-limit tolerance readback changed")
+    if int(tolerance.Type) != MIN_LIMIT_TOL_TYPE:
+        raise RuntimeError(f"{name}@{feature}: single-limit tolerance type readback changed")
     _telemetry.success(f"{name}@{feature}: {float(dimension.SystemValue) * 1000.0:.2f} MIN")
 
 
@@ -485,7 +479,12 @@ def author_dimension_callouts(adapter) -> None:
                     continue
                 display.SetText(part_id, texts[name])
                 printed = str(display.GetText(part_id) or "")
-                if callouts.callout_rows(printed) != callouts.callout_rows(texts[name]):
+                matches = (
+                    callouts.callout_rows(printed) == callouts.callout_rows(texts[name])
+                    if part_id == callouts.CALLOUT_BELOW
+                    else printed == texts[name]
+                )
+                if not matches:
                     raise RuntimeError(f"{name}@{feature}: callout did not persist (text part {part_id}): {printed!r}")
 
 
@@ -996,7 +995,7 @@ def build(adapter) -> dict[str, str]:
                 set_dimension_symmetric_tolerance(
                     adapter, feature, name, DRAWING_TOLERANCES[name],
                     places=DRAWING_PRECISION[feature][name], display_unit=UNIT)
-            if name in MIN_LIMIT_DEVIATIONS_MM:
+            if name in MIN_LIMIT_DIMENSIONS:
                 _min_limit(adapter, feature, name)
             if name in LIMITS_MM:
                 set_limits_at_minimum(adapter, feature, name, limits=LIMITS_MM[name],

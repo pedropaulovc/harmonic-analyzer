@@ -182,8 +182,10 @@ NUMERAL_LAYER_MIN_STROKE_MM3 = (0.0189, 0.0138, 0.0133)
 # (later layers cover some of it): summary()["final_min_stroke_mm3"].
 NUMERAL_FINAL_MIN_STROKE_MM3 = 0.0058
 
-# Width and thickness give the sliding clearance in the .330 x .134 stop
-# rebate at the title block's .XXX; graduation positions set the
+# Width (.315) and thickness (.125) print as references linked to note 1's
+# sliding-fit acceptance in the .330 x .134 stop rebate ([dwg.spec.fit-necessity],
+# [dwg.spec.notes]); BODY_FIT_TOLERANCE_MM stays the shop/CAM machining and
+# receiving analysis band (.XXX, +/-.005). Graduation positions set the
 # amplitude-bar stations through the READOUT table, at their own +/-.002:
 # the drawing's station table holds every graduation to the end face nearest
 # the 10 (the 10 tick's land and the pitches print as references). The
@@ -204,14 +206,13 @@ GRADUATION_FLOOR_CALLOUT = f"STOCK UNDER GROOVE {inch_text(GRADUATION_FLOOR_MIN_
 NUMERAL_FLOOR_CALLOUT = f"STOCK UNDER {inch_text(GRADUATION_FLOOR_MIN_MM, 3)} MIN"
 GRADUATION_WIDTH_MAX_MM = 0.6096  # .024
 GRADUATION_WIDTH_CALLOUT = f"{inch_text(GRADUATION_WIDTH_MAX_MM, 3)} MAX"
-# swTolType_e.swTolMIN prints the nominal plus MIN: the model value is the
-# printed minimum. (lower, upper) deviations are the stored readback pair.
-MIN_LIMIT_TOL_TYPE = 5
-MIN_LIMIT_DEVIATIONS_MM = {
-    "Tick0Width": (0.0, TICK_WIDTH),
-    "TickDepth": (0.0, TICK_DEPTH),
-    "NumeralDepth": (0.0, NUMERAL_DEPTH),
-}
+# Single MIN limits carry no native tolerance (swTolType_e.swTolNONE = 0) and
+# author " MIN" as swDimensionTextSuffix in ms_stick_callouts: SolidWorks'
+# native swTolMIN prints a lowercase "min." ([dwg.package.standard-forms]).
+# The model value IS the printed minimum.
+MIN_LIMIT_TOL_TYPE = 0
+MIN_LIMIT_SUFFIX = " MIN"
+MIN_LIMIT_DIMENSIONS = frozenset({"Tick0Width", "TickDepth", "NumeralDepth"})
 # swTolType_e.swTolLIMIT prints the two (minimum, maximum) limits, the model
 # cut at the minimum (_minimum_limits_tolerance.set_limits_at_minimum).
 LIMIT_TOL_TYPE = 3

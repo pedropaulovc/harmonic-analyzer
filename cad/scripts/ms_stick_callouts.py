@@ -27,16 +27,17 @@ SUFFIX = 2  # swDimensionTextSuffix
 # the plain y=0 edge as the top face.
 RULED_FACE_ISOMETRIC_OCTANT = (1, -1, -1)
 
-# Sheet 1's numbered notes (rule 7). The bar section's two sizes share one
-# fit, and the graduation stations share one function: each names its mate
-# once, in the note its dimensions and the station table link (rule 4). The
-# table on sheet 2 links the sheet 1 note by sheet.
-# Rule 4 (fitted pairs): a fit name alone is incomplete, so note 1 gives the
-# acceptance by feel against the MHA-MS-02 rebate. The rebate keeps its own
-# .330 x .134 +.010/0 (owner ruling 2026-11-21, ms_stop_spec
-# WINDOW_SIZE_TOLERANCE_MM), so this note does not make it to the stick: one
-# controlling value per feature (rule 7). No shake limit: the thumbscrew
-# seats the stick on the roof, taking out the designed clearance.
+# Sheet 1's numbered notes ([dwg.spec.notes]). The bar section's two sizes
+# share one fit, and the graduation stations share one function: each names its
+# mate once, in the note its dimensions and the station table link
+# ([dwg.spec.fit-necessity]). The table on sheet 2 links the sheet 1 note by
+# sheet.
+# [dwg.spec.fit-necessity] (made to fit) & [dwg.spec.notes]: a fit name alone
+# is incomplete, so note 1 gives the acceptance by feel against the MHA-MS-02
+# rebate (STICK SLIDES FULL LENGTH). Because note 1 controls the sliding fit,
+# both bar-section sizes print as references -- (.315) and (.125) -- carrying
+# no second controlling value beside the fit acceptance. No shake limit: the
+# thumbscrew seats the stick on the roof, taking out the designed clearance.
 REBATE_NOTE_NUMBER = 1
 STATION_NOTE_NUMBER = 2
 DRAWING_NOTES = (
@@ -95,12 +96,13 @@ CALLOUTS: dict[str, str] = {
     # ms_stick_spec.RULED_EDGE_CHAMFER).
     "RuledEdgeChamferSize": "X 45° FULL LENGTH",
 }
-# dimension name -> its prefix: detail A's pitches and the stock thickness
-# open their reference parentheses; detail F's gaps carry a count (rule 10:
-# one nX callout), since they hold for every numeral beside its tick: the
-# tick-edge gap for 0-9 on the +X side (the 10 has its own detail), the
-# tick-end gap for all eleven.
+# dimension name -> its prefix: detail A's pitches and the two bar-section
+# reference sizes open their reference parentheses; detail F's gaps carry a
+# count ([dwg.views.datums]: one nX callout), since they hold for every numeral
+# beside its tick: the tick-edge gap for 0-9 on the +X side (the 10 has its own
+# detail), the tick-end gap for all eleven.
 PREFIXES: dict[str, str] = {
+    "BodyWidth": "(",
     "BodyThickness": "(",
     "Tick10FromEnd": "(",
     "FullTickPitch": "(",
@@ -109,11 +111,19 @@ PREFIXES: dict[str, str] = {
     "NumeralYGap": f"{part.DIVISION_COUNT}X ",
     "RuledEdgeChamferSize": "2X ",
 }
-# Detail A's pitches and the 10 tick's land show as references (rule 10: the
-# station table, not a chain from the 10 tick, locates every graduation from
-# the end face); the thickness is the stock's (THICKNESS_STOCK).
+# Detail A's pitches and the 10 tick's land show as references
+# ([dwg.views.datums]: the station table, not a chain from the 10 tick, locates
+# every graduation from the end face); the width and thickness print as
+# references under note 1's sliding-fit acceptance (thickness is also the
+# stock's, THICKNESS_STOCK). Engraving single MIN limits print uppercase " MIN"
+# via suffix (native swTolMIN prints "min.", [dwg.package.standard-forms]).
 SUFFIXES: dict[str, str] = {
-    "BodyThickness": ")", "Tick10FromEnd": ")", "FullTickPitch": ")", "MinorTickPitch": ")",
+    "BodyWidth": ")",
+    "BodyThickness": ")",
+    "Tick10FromEnd": ")",
+    "FullTickPitch": ")",
+    "MinorTickPitch": ")",
+    **dict.fromkeys(part.MIN_LIMIT_DIMENSIONS, part.MIN_LIMIT_SUFFIX),
 }
 # Each native text lane and the text the part authors in it.
 LANES: tuple[tuple[int, dict[str, str]], ...] = (
