@@ -369,6 +369,9 @@ def test_the_shop_prints_no_provenance_and_no_owner() -> None:
         "Program posted for 1/4 in end mill.",
         "Finish (drawing: bright machined, oiled): wipe clean.",
         "Wipe clean (FINISH: bright machined, oiled).",
+        "Check wall thickness ([dwg.dfm.walls]).",
+        "Verify drill entry ([trv.setup.drill-entry]).",
+        "Check per trv.inspect.checks.",
     ],
 )
 def test_build_metadata_is_caught(text: str) -> None:
@@ -398,6 +401,7 @@ def test_vendor_sku_is_caught(text: str) -> None:
         "ScotchBlue 2090 painter's tape and Loctite 638",
         "Mitee-Bite Pitbull 26000 edge clamp",
         "Fisher spring tap guide No. 20 MTG",
+        "DWG. NO. MHA-DT-01",
     ],
 )
 def test_shop_floor_text_passes_metadata_guards(text: str) -> None:

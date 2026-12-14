@@ -324,7 +324,7 @@ def _text_layers(package: ReviewPackage) -> str:
 
 def _fitup_section(package: ReviewPackage) -> str:
     """The package's ASSEMBLY.md fit-up section when its steps print there
-    (rule 22); empty for a part or a package whose sheets print its steps."""
+    (``[dwg.assembly.completeness]``); empty for a part or a package whose sheets print its steps."""
     if package.kind != "assembly":
         return ""
     # Imported here: only an assembly review reads the generator.
@@ -346,7 +346,7 @@ def _package_exceptions(package: ReviewPackage) -> tuple[Any, ...]:
 
 
 def _package_necessity(package: ReviewPackage) -> tuple[Any, ...]:
-    """The package's necessity register (rule 4); a traveler has none."""
+    """The package's necessity register (``[dwg.spec.fit-necessity]``); a traveler has none."""
     if package.kind == "traveler":
         return ()
     return _necessity.load_necessity(CAD_ROOT / "config", package.name)
@@ -355,13 +355,13 @@ def _package_necessity(package: ReviewPackage) -> tuple[Any, ...]:
 def _necessity_section(package: ReviewPackage) -> str:
     """The register as the reviewers and the judge read it. Printed for every
     drawing package, entries or none: an absent register is itself the fact
-    rule 4 turns on."""
+    ``[dwg.spec.fit-necessity]`` turns on."""
     text = (
         "\nNECESSITY REGISTER\n"
-        "Rule 4's necessity answers for this package. They are registered "
-        "here, not printed on the sheet. An entry covers the REAM or tight "
-        "band its feature text identifies; one that no entry covers has no "
-        "answer. Each entry gives its kind and its reason.\n"
+        "[dwg.spec.fit-necessity] necessity answers for this package. They are "
+        "registered here, not printed on the sheet. An entry covers the REAM "
+        "or tight band its feature text identifies; one that no entry covers "
+        "has no answer. Each entry gives its kind and its reason.\n"
     )
     entries = _package_necessity(package)
     if not entries:
@@ -443,7 +443,7 @@ def _review_prompt(
         prompt += (
             "\nASSEMBLY.MD FIT-UP STEPS\n"
             "This package's steps, checks and procedures print in the release's "
-            "ASSEMBLY.md, not on its sheets (rule 22). This is that section as "
+            "ASSEMBLY.md, not on its sheets ([dwg.assembly.completeness]). This is that section as "
             "printed; judge it as you would steps printed on a sheet.\n"
             f"{fitup}\n"
         )

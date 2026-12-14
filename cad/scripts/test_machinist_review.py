@@ -2230,9 +2230,133 @@ def test_prompts_define_the_classification_contract() -> None:
         assert "FIX if and only if blockers" in prompt
         assert 'never invent a hybrid category such as "minor clarity"' in prompt
         assert "use this precedence only when one defect meets more than one type" in prompt
+        assert "never by number" in prompt
     traveler_prompt = mr.load_prompt("traveler")
     assert "# Traveler guidelines" in traveler_prompt
-    assert "Rule T10" in traveler_prompt
+    assert "[trv.inspect.checks]" in traveler_prompt
+
+
+def _parse_rubric_ids(path: Path, prefix: str) -> set[str]:
+    """Return every area and section ID defined in a rubric, verifying structure."""
+    _version, body = review_config.split_versioned_guidelines(
+        path.read_text(encoding="utf-8"), label=path.name
+    )
+    area_pat = re.compile(rf"^## .+ \[({prefix}\.[a-z][a-z0-9-]*)\]$")
+    section_pat = re.compile(
+        rf"^### .+ \[({prefix}\.[a-z][a-z0-9-]*)\.([a-z][a-z0-9-]*)\]$"
+    )
+    ids: set[str] = set()
+    current_area: str | None = None
+    in_fence = False
+    for line_no, line in enumerate(body.splitlines(), start=1):
+        if line.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if line.startswith("## "):
+            match = area_pat.fullmatch(line)
+            assert match is not None, f"{path.name}:{line_no} bad area heading: {line!r}"
+            area_id = match.group(1)
+            assert area_id not in ids, f"{path.name}:{line_no} duplicate id {area_id}"
+            ids.add(area_id)
+            current_area = area_id
+        elif line.startswith("### "):
+            match = section_pat.fullmatch(line)
+            assert match is not None, (
+                f"{path.name}:{line_no} bad section heading: {line!r}"
+            )
+            area_id, section = match.groups()
+            assert current_area == area_id, (
+                f"{path.name}:{line_no} section [{area_id}.{section}] is under "
+                f"area [{current_area}]"
+            )
+            section_id = f"{area_id}.{section}"
+            assert section_id not in ids, (
+                f"{path.name}:{line_no} duplicate id {section_id}"
+            )
+            ids.add(section_id)
+    assert ids, f"{path.name} defines no rubric ids"
+    return ids
+
+
+def test_rubrics_have_structured_unique_stable_ids_and_valid_references() -> None:
+    repo_root = mr.CAD_ROOT.parent
+    drawing_path = mr.GUIDELINES_FILE
+    traveler_path = mr.CAD_ROOT / "docs" / "traveler-guidelines.md"
+    drawing_ids = _parse_rubric_ids(drawing_path, "dwg")
+    traveler_ids = _parse_rubric_ids(traveler_path, "trv")
+    assert drawing_ids.isdisjoint(traveler_ids)
+    all_ids = drawing_ids | traveler_ids
+
+    # Every rubric, prompt, and eval expectation must stay free of legacy
+    # numbered-rule citations.
+    numbered_rule = re.compile(
+        r"(?:\brules?[\s-]+T?\d+\b|\bform\s+[1-4]\b)",
+        re.IGNORECASE,
+    )
+    rubric_and_prompt_files = [
+        drawing_path,
+        traveler_path,
+        *mr.PROMPT_FILES.values(),
+        *mr.SEVERITY_FILES.values(),
+        mr.JUDGE_PROMPT_FILE,
+    ]
+    evals_path = repo_root / "tools" / "machinist-review-evals" / "evals.json"
+    for path in (*rubric_and_prompt_files, evals_path):
+        text = path.read_text(encoding="utf-8")
+        assert not numbered_rule.search(text), (
+            f"{path.relative_to(repo_root)} still contains numbered rule reference: "
+            f"{numbered_rule.findall(text)}"
+        )
+
+    # Traveler rubric and prompts must not carry legacy P2-P8 / P4a-P6a picture
+    # sub-rule numbers (P1 is excluded because G-code uses `G10 L20 P1`).
+    legacy_picture_ref = re.compile(r"\bP(?:[2-8]|[46][a-c])\b")
+    for path in (
+        traveler_path,
+        mr.PROMPT_FILES["traveler"],
+        mr.SEVERITY_FILES["traveler"],
+    ):
+        text = path.read_text(encoding="utf-8")
+        assert not legacy_picture_ref.search(text), (
+            f"{path.relative_to(repo_root)} still contains legacy picture rule "
+            f"number: {legacy_picture_ref.findall(text)}"
+        )
+
+    # Every referenced [dwg.*] / [trv.*] token (including malformed ones like
+    # underscores, uppercase, extra segments, or trailing dots) across rubrics,
+    # prompts, instructions, active CAD docs, and evals must resolve to a
+    # defined area or section ID.
+    ref_pat = re.compile(r"\[((?:dwg|trv)\.(?!<)[^\]\s]+)\]", re.IGNORECASE)
+    checked_files = [
+        *rubric_and_prompt_files,
+        mr.SCRIPTS_DIR / "machinist_review.py",
+        mr.SCRIPTS_DIR / "machinist_review_traveler.py",
+        repo_root / "AGENTS.md",
+        repo_root / ".codjiflo" / "code-review" / "PROMPT.md",
+        mr.CAD_ROOT / "docs" / "drawing-simplicity-policy.md",
+        mr.CAD_ROOT / "docs" / "tolerance-policy.md",
+        mr.CAD_ROOT / "docs" / "machining-dfm.md",
+        mr.CAD_ROOT / "docs" / "threaded-joint-retention.md",
+        mr.CAD_ROOT / "docs" / "drawing-layout-audit.md",
+        evals_path,
+    ]
+    for path in checked_files:
+        text = path.read_text(encoding="utf-8")
+        unknown = sorted(set(ref_pat.findall(text)) - all_ids)
+        assert not unknown, (
+            f"{path.relative_to(repo_root)} cites unknown rubric ids: {unknown}"
+        )
+
+    # Also verify every "rule" field in evals.json resolves to a defined rubric ID.
+    evals_data = json.loads(evals_path.read_text(encoding="utf-8"))
+    for case in evals_data["evals"]:
+        for exp in case["expectations"]:
+            if "rule" in exp:
+                assert isinstance(exp["rule"], str) and exp["rule"] in all_ids, (
+                    f"eval {case['name']} has invalid rule id: {exp['rule']!r}"
+                )
 
 
 def test_traveler_html_extraction_and_document_roles(tmp_path: Path, standing_page: Path) -> None:

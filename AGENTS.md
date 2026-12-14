@@ -43,13 +43,20 @@ credibility rests on:
    `cad/config/` and `cad/scripts/build_*.py`; never rely on a remembered number
    or read a figure off a render.
 2. **The drawing guidelines are a required CAD design standard.** Read
-   [`cad/docs/drawing-guidelines.md`](cad/docs/drawing-guidelines.md) and its
-   repository governance in
+   [`cad/docs/drawing-guidelines.md`](cad/docs/drawing-guidelines.md) (and
+   [`cad/docs/traveler-guidelines.md`](cad/docs/traveler-guidelines.md) for
+   process travelers) and their repository governance in
    [`cad/docs/drawing-simplicity-policy.md`](cad/docs/drawing-simplicity-policy.md)
-   before changing CAD geometry or manufacturing drawings. One machine is
+   before changing CAD geometry, manufacturing drawings, or travelers. Both
+   rubrics are organized by area and section with stable IDs (`[dwg.<area>]` /
+   `[dwg.<area>.<section>]` and `[trv.<area>]` / `[trv.<area>.<section>]`):
+   implementers and reviewers MUST always reference rubric rules by stable ID
+   (for example `[dwg.spec.fit-necessity]`, `[trv.inspect.checks]`), never by
+   number. One machine is
    built once: every size starts at the title block and every hole drilled.
    A REAM, a band tighter than the title block, a printed interference or a
-   gauge bought for one size must pass guidelines rule 4's necessity test
+   gauge bought for one size must pass `[dwg.spec.fit-necessity]`'s necessity
+   test
    (the package's necessity register says what fails if it is `.002 in`
    loose; the sheet does not. The register is part of the part's registry,
    in its own file `cad/config/necessity/<drawing>.yaml` beside
@@ -1359,7 +1366,8 @@ a `cache.refresh` span event, and a `refresh` record with reason in `cache.jsonl
 executes entirely on the submitter under either executor. Its key includes the
 drawing PDF's ink, the package's existing `cad/config/parts/<dashed>.yaml` (or assembly
 contract with the `-assembly` suffix removed), its necessity register
-`cad/config/necessity/<dashed-drawing-stem>.yaml` when it has one (rule 4; read
+`cad/config/necessity/<dashed-drawing-stem>.yaml` when it has one
+(`[dwg.spec.fit-necessity]`; read
 by the review alone, so an entry re-keys that one review and no SolidWorks
 leaf), the review/exception/necessity/sheet-server
 code and its pinned local-import closure, the selected kind's reviewer template

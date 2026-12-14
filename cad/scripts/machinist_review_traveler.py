@@ -238,6 +238,7 @@ def _companion_roles(
         f"- Sheets 1..{traveler_sheets}: process traveler under review.\n"
         f"- Sheets {traveler_sheets + 1}..{sheet_count}: companion part drawing "
         "(reference specification authority ONLY — check traveler completeness "
-        "and agreement against it under rules T1, T2 and T14, and NEVER file "
+        "and agreement against it under [trv.spec.identity], "
+        "[trv.spec.completeness] and [trv.spec.consistency], and NEVER file "
         "findings against the part drawing's own tolerances, notes or layout).\n"
     )

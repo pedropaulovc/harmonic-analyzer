@@ -4445,6 +4445,15 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
         # test_dt_cone_pivot_post_drawing reads the policy's GD&T allowlist;
         # allowlist edits must rerun its frame-ownership contract.
         SCRIPTS_DIR.parent / "docs" / "drawing-simplicity-policy.md",
+        # test_machinist_review checks rubric ID citations across instructions,
+        # active CAD docs, and eval expectations.
+        REPO_ROOT / "AGENTS.md",
+        REPO_ROOT / ".codjiflo" / "code-review" / "PROMPT.md",
+        SCRIPTS_DIR.parent / "docs" / "tolerance-policy.md",
+        SCRIPTS_DIR.parent / "docs" / "machining-dfm.md",
+        SCRIPTS_DIR.parent / "docs" / "threaded-joint-retention.md",
+        SCRIPTS_DIR.parent / "docs" / "drawing-layout-audit.md",
+        REPO_ROOT / "tools" / "machinist-review-evals" / "evals.json",
         # test_dt_cam_running_fit_qualification reads the qualification doc at
         # runtime; doc edits must rerun its limit-sync contract.
         SCRIPTS_DIR.parent / "docs" / "cam-running-fit-qualification.md",
