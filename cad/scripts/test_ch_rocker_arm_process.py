@@ -100,7 +100,11 @@ def test_the_plan_is_an_enrolled_joined_hub_traveler_and_cam_stem() -> None:
 
 def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
     assert ctx["numbers"] == {"em-half": 1, "drill-f": 2, "spot": 3, "drill-47": 4}
-    assert RECIPE.LOAD_FIRST_TOOL == ("ch-rocker-arm-01-first-end", "ch-rocker-arm-02-second-end-holes")
+    assert RECIPE.LOAD_FIRST_TOOL == (
+        "ch-rocker-arm-01-first-end",
+        "ch-rocker-arm-02-second-end-holes",
+        "ch-rocker-arm-03-ref-holes",
+    )
 
 
 def test_the_members_are_the_hub_and_strap_travelers_products() -> None:
@@ -242,7 +246,11 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     _post(ctx, tmp_path)
     assert _findings(ctx, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
-    assert set(times) == {"ch-rocker-arm-01-first-end", "ch-rocker-arm-02-second-end-holes"}
+    assert set(times) == {
+        "ch-rocker-arm-01-first-end",
+        "ch-rocker-arm-02-second-end-holes",
+        "ch-rocker-arm-03-ref-holes",
+    }
 
 
 @pytest.mark.parametrize(
@@ -255,6 +263,9 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("strap_depth_mm", 15.0, "strap_depth_mm"),
         ("block_inner_x_mm", 5.0, "clear the gap blocks"),
         ("block_outer_x_mm", 80.0, "3 in long"),
+        ("ref_block_inner_x_mm", 25.0, "3 in long"),
+        ("ref_block_outer_x_mm", 100.0, "3 in long"),
+        ("ref_clamp_x_mm", 25.0, "widened gap blocks"),
         ("tip_block_x_mm", 133.5, "reaches the tip block"),
         ("tip_block_x_mm", 130.0, "between the right block"),
         ("traverse_z_mm", 30.0, "above the clamps"),
@@ -326,6 +337,8 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
         ("rod_drill", "G0 X133.067 Y8.456", "G0 X130.000 Y8.456", "holes"),
         # The #47 moved onto the tip block.
         ("rod_drill", "G0 X133.067 Y8.456", "G0 X137.000 Y8.456", "keep_out"),
+        # A low reference hole moved onto the widened gap block.
+        ("ref_drill", "G0 X25.400 Y-2.794", "G0 X33.000 Y-2.794", "keep_out"),
         # A traverse to the #47 across the right clamp under its top (the
         # section's first X Y move runs at the tool-change height, so the
         # seed starts over X40 and crosses at Z20).

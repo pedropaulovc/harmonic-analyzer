@@ -7,3 +7,9 @@ checks:
     reason: "the root fillet hits the bar's foot cheeks"
     source: "the module's .008: under the MHA-CH-01 foot cheeks' .0152 radial air over the hub (test_rocker_bank_layout pins the worst case); Opus #1020 r2 C2"
     basis: worst_case
+  - id: C-02
+    check: "ref hole worst-case bottom wall"
+    kind: wall
+    reason: "low #47 reference hole breaks into the strap bottom arc"
+    source: "drawing-guidelines.md rule 17's .080 target (WALL_TARGET_MM) against worst-case X/Y .XX limits, DRILLED HOLES +.004 oversize, and .020 profile half-zone; owner ruling 2026-12-13 (#4540 / PR #4549 Option A)"
+    basis: worst_case

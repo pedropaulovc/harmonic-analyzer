@@ -14,6 +14,8 @@
   <path class="part-kept" d="M30 108.63 A1731.73 1731.73 0 0 0 453.86 83.45 L456.09 95.6 L427.21 123.27 A1766.38 1766.38 0 0 1 30 143.34 L26 134.66 L30 125.99 L26 117.31 Z"/>
   <circle class="part-kept" cx="140" cy="130" r="11"/>
   <circle class="holes" cx="140" cy="130" r="7.1"/>
+  <circle class="holes" cx="85" cy="136.1" r="2.2"/>
+  <circle class="holes" cx="195" cy="136.1" r="2.2"/>
   <circle class="holes" cx="428.1" cy="111.7" r="2.2"/>
   <line class="dims" x1="140" y1="190" x2="428.1" y2="190"/>
   <line class="leader" x1="140" y1="141" x2="140" y2="196"/>
@@ -43,5 +45,5 @@
   <line class="leader" x1="700" y1="246" x2="748" y2="195"/>
   <text class="label" x="540" y="258">strap mid-plane from end G</text>
   <text class="label" x="540" y="274">{{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}, first arm</text>
-  <text class="label" x="20" y="315">Edges the cuts left: R{{cad.edge_break_in:.3dot}} or {{cad.chamfer_max_in:.3dot}} chamfer max; both bore mouths, both #47 mouths, the hub rims.</text>
+  <text class="label" x="20" y="315">Edges the cuts left: R{{cad.edge_break_in:.3dot}} or {{cad.chamfer_max_in:.3dot}} chamfer max; both bore mouths, all three #47 mouths, the hub rims.</text>
 </svg>

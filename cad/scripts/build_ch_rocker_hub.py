@@ -22,7 +22,7 @@ import math
 import sys
 
 import _telemetry
-from _appearance import apply_material
+from _appearance import POLISHED_STEEL, apply_color, apply_material
 from _bore_axis import name_bore_axis
 from _check import check
 from _com import _early_bound
@@ -183,6 +183,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "driven hub (equations neutral)", V_HUB, 0.005 * V_HUB)
 
     apply_material(adapter, MATERIAL)
+    apply_color(adapter, POLISHED_STEEL)
     report_mass_properties(adapter)
     # The land is a reference turned to slide into the strap hole (owner
     # ruling 2026-11-24, fit audit question 2): no band of its own, its bond

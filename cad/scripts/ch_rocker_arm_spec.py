@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 
 from _hole_spec import HoleSpec, blind_cut_dia_mm
-from _inch_wall_limits import WALL_FLOOR_MM
+from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 import _rocker_interface
 from _surface_finish import SurfaceFinishControl
@@ -52,6 +52,16 @@ BOOK_TIP_FACE = 5.588
 PIVOT_HOLE_SPEC = HoleSpec("drilled_letter", "F")
 PIVOT_HOLE_DIA = blind_cut_dia_mm(PIVOT_HOLE_SPEC)  # .257
 ROD_HOLE_SPEC = HoleSpec("drilled_number", "#47")
+# Two photo-matched low through reference holes flanking the pivot hub
+# (owner ruling 2026-12-13, #4540 / PR #4549 Option A, ch14 page002_img01/02):
+# same #47 drill (Ø.0785 = 1.9939 mm) as ROD_HOLE_SPEC, symmetric on the two-
+# place inch grid at X = +/-1.00 in (+/-25.4 mm), Y = .11 in (2.794 mm) below
+# the pivot axis (~4.55 mm / 28.5% up from R_BOTTOM).
+REF_HOLE_SPEC = ROD_HOLE_SPEC
+REF_HOLE_DIA = blind_cut_dia_mm(REF_HOLE_SPEC)
+REF_HOLE_X = 25.4  # 1.00 in each side of pivot axis
+REF_HOLE_BELOW_PIVOT = 2.794  # .11 in below pivot axis
+REF_HOLE_Y = _rocker_interface.PIVOT_MID_Y - REF_HOLE_BELOW_PIVOT  # 5.206 mm
 
 # drawing-guidelines.md rule 6: no surface carries a roughness symbol. The
 # pivot bore only rocks a few degrees against one side of its clearance, so
@@ -226,3 +236,21 @@ STRAP_HUB_SYMMETRY = GEOMETRIC_TOLERANCES_MM["strap position to hub"]
 # proud of the hub wall: the radius is capped by the cheeks' radial air over
 # the hub (test_rocker_bank_layout pins the worst case).
 HUB_ROOT_RADIUS_MAX = 0.2032  # .008
+
+# Verify both photo-matched low reference holes stay above rule 17's .080 target
+# wall to the bottom arc at printed limits (registered in ch-rocker-arm-spec.yaml).
+_REF_HOLE_RADIAL_MAX = math.hypot(
+    REF_HOLE_X + LINEAR_2PL,
+    _rocker_interface.CENTER_Y - (REF_HOLE_Y - LINEAR_2PL),
+)
+_REF_HOLE_WALL_WORST = (
+    _rocker_interface.R_BOTTOM
+    - _REF_HOLE_RADIAL_MAX
+    - (REF_HOLE_DIA + drilled_oversize_mm(unit=UNIT)) / 2.0
+    - _PROFILE_HALF
+)
+if _REF_HOLE_WALL_WORST < WALL_TARGET_MM:
+    raise AssertionError(
+        f"ref hole worst-case bottom wall {_REF_HOLE_WALL_WORST:.3f} mm "
+        f"is under WALL_TARGET_MM ({WALL_TARGET_MM:.3f} mm)"
+    )

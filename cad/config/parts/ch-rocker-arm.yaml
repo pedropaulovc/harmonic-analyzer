@@ -2,8 +2,12 @@ ch-rocker-arm:
   number: MHA-CH-06
   material: Plain Carbon Steel
   material_specification: AISI 1018 low-carbon steel
-  finish: matte black oxide
+  # Owner ruling 2026-12-13 (#4540 / PR #4549 Option A, superseding 2026-11-28
+  # Oxpho-Blue): bright machined steel with rust-preventative oil film to match
+  # the historical ch14 plates against the matte-black connecting rods and pivot
+  # brackets.
+  finish: bright machined, oiled
   quantity: 20
   tolerance_class: machined_block
   drawing_unit: in
-  process: "built up from MHA-CH-13 strap (1018 CF flat) and MHA-CH-12 hub (1018 round) bonded with LOCTITE 638 on a bond saddle; hub ends faced, F pivot bore and #47 rod-pin hole drilled, and black oxide finished on MHA-CH-06"
+  process: "built up from MHA-CH-13 strap (1018 CF flat) and MHA-CH-12 hub (1018 round) bonded with LOCTITE 638 on a bond saddle; hub ends faced, F pivot bore, #47 rod-pin hole, and two #47 low reference holes drilled, brightened, and oil sealed on MHA-CH-06"
