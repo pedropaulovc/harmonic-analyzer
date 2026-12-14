@@ -168,7 +168,8 @@ def test_mount_feature_bands_are_the_printed_ones() -> None:
     assert tap["drill_depth"] == pytest.approx([_in(0.436), _in(0.440)])
     assert tap["thread_depth"] == pytest.approx([_in(0.370), _in(0.380)])
     assert tap["point_angle_deg"] == 118.0 and tap["point_angle_tol_deg"] == 1.0
-    assert tap["callout_reason"] == spec.TAP_CALLOUT_REASON
+    assert "callout_reason" not in tap
+    assert tap["wall"] == notes.TAP_CROWN_WALL_CALLOUT
     assert tap["position_dia"] == pytest.approx(_in(0.005))
     assert tap["position_datums"] == ["A", "B", "C"]
     assert tap["basic_from_b"] == pytest.approx(_in(0.300))

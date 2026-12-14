@@ -126,11 +126,11 @@ from sm_knife_mount_spec import (
     SUPPORT_Z_THICK,
     SURFACE_FINISHES,
     UNIT,
-    TAP_CALLOUT_REASON,
     TAP_DRILL_CALLOUT,
 )
 import sm_vn_knife_mount_dowel_spec as DOWEL
 import sm_knife_mount_spec as KM
+from sm_knife_mount_notes import TAP_BELOW_CALLOUT, TAP_CROWN_WALL_CALLOUT
 
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 
@@ -324,7 +324,13 @@ PIN_DATUM_B_XY = (
 #   angle "X 118°" (SolidWorks drill-angle variable, title-block angular band).
 # - Thread row: 10-24 UNC (class 2B owned by title block) to .375 (title-block
 #   .XXX +/-.005, no explicit band).
-# - Below row: TAP_CALLOUT_REASON naming the bolt (symmetric bands print inline).
+# - Below row (1 line of words; [dwg.spec.decimal-places],
+#   [dwg.spec.fit-necessity], [dwg.spec.notes]): TAP_BELOW_CALLOUT (owned by
+#   sm_knife_mount_notes so drawing text never re-keys the part or mixes spec
+#   strings into this recipe) states the crown web held over the Ø.4985 bore by
+#   the ±.002 drill depth (register N-02, floored to .001 from
+#   STUD_TAP_WEB_WORST). That stated wall is the feature's one reason under
+#   [dwg.spec.decimal-places] and [dwg.spec.notes].
 # Positioned inside the inner border (~78 mm max width) with top clear of RD4's tail.
 TAP_CALLOUT_HALF_WIDTH = 0.044
 TAP_CALLOUT_TOP_REACH = 0.0084
@@ -436,6 +442,7 @@ BORE_FINISH_RIM_XY = (
 _P = DRAWING_PRECISION_BY_NAME
 _REF = DRAWING_REFERENCE_PRECISION
 _SELF = "draw_sm_knife_mount"
+_NOTES = "sm_knife_mount_notes"
 _DOWEL = "sm_vn_knife_mount_dowel_spec"
 _BUILD_FN = ((_SELF, "build"),)
 _FRONT_KEEP = ((_SELF, "FRONT_KEEP"),)
@@ -666,8 +673,8 @@ requirement(
 )
 # The #10-24 tap on the bore's vertical centre plane at mid-depth: its
 # native callout (#25 DRILL ↧ .438 +-.002 X 118°, 10-24 UNC ↧ .375, the
-# bottoming tap's full thread at the title block's .XXX; SETS MHA-SM-VN-52
-# TIP CLEARANCE, TAP_CALLOUT_XY), the #25 under the DRILLED HOLES row
+# bottoming tap's full thread at the title block's .XXX; HOLDS WALL .082 MIN
+# OVER BORE, TAP_CALLOUT_XY), the #25 under the DRILLED HOLES row
 # (STUD_TAP_DIA_ACCEPTED), ⌖Ø.005|A|B|C▷ (TAP_FRAME_XY), BASIC .300 from B.
 requirement(
     "stud_tap",
@@ -708,7 +715,14 @@ requirement(
             KM.STUD_TAP_POINT_ANGLE_TOL_DEG,
             ("STUD_TAP_POINT_ANGLE_TOL_DEG",),
         ),
-        "callout_reason": (TAP_CALLOUT_REASON, ("TAP_CALLOUT_REASON",)),
+        "wall": (
+            TAP_CROWN_WALL_CALLOUT,
+            (
+                "STUD_TAP_WEB_WORST",
+                (_NOTES, "TAP_CROWN_WALL_CALLOUT"),
+                (_NOTES, "TAP_BELOW_CALLOUT"),
+            ),
+        ),
         "mates": (KM.BOLT_NUMBER, ("BOLT_NUMBER",)),
         "basic_from_b": (
             PIN_HOLE_X,
@@ -861,12 +875,12 @@ def tap_callout_definitions(definitions: dict[int, str]) -> dict[int, str]:
     native size run ``<MOD-DIAM> <hw-tapdrldia>`` become ``#25 DRILL``; the
     drill's point dimensioned right after the drill depth,
     ``<hw-tapdrldepth> X <hw-drlang>``; the thread's class variable dropped
-    with its separator; and the reason row (``TAP_CALLOUT_REASON``) written
-    into the empty below definition, under the thread.  Every other
-    character is as it was.
+    with its separator; and the held-wall row (``TAP_BELOW_CALLOUT`` =
+    ``TAP_CROWN_WALL_CALLOUT``) written into the empty below definition, under
+    the thread.  Every other character is as it was.
 
     The drill's size run, the drill depth and the thread class must each be
-    defined exactly once, the drill angle, the drill's name and the reason
+    defined exactly once, the drill angle, the drill's name and the held wall
     not yet, and the below definition empty, so the block prints three rows.
     The depth and angle variables stay in the definition, so the printed
     depths and angle are the Hole Wizard feature's own.
@@ -878,14 +892,14 @@ def tap_callout_definitions(definitions: dict[int, str]) -> dict[int, str]:
         or joined.count(TAP_THREAD_CLASS_TOKEN) != 1
         or TAP_POINT_ANGLE_TOKEN in joined
         or TAP_DRILL_CALLOUT in joined
-        or TAP_CALLOUT_REASON in joined
+        or TAP_CROWN_WALL_CALLOUT in joined
         or definitions[_CALLOUT_BELOW_DEFINITION].strip()
     ):
         raise RuntimeError(
             f"expected one {_TAP_DRILL_SIZE_PATTERN.pattern!r}, one "
             f"{TAP_DRILL_DEPTH_TOKEN}, one {TAP_THREAD_CLASS_TOKEN}, no "
             f"{TAP_POINT_ANGLE_TOKEN}, {TAP_DRILL_CALLOUT!r} or "
-            f"{TAP_CALLOUT_REASON!r} and an empty below definition in the "
+            f"{TAP_CROWN_WALL_CALLOUT!r} and an empty below definition in the "
             f"knife-hanger tap callout's definitions: {definitions!r}"
         )
     wanted = {
@@ -896,7 +910,7 @@ def tap_callout_definitions(definitions: dict[int, str]) -> dict[int, str]:
         )
         for part, text in definitions.items()
     }
-    wanted[_CALLOUT_BELOW_DEFINITION] = TAP_CALLOUT_REASON
+    wanted[_CALLOUT_BELOW_DEFINITION] = TAP_BELOW_CALLOUT
     return wanted
 
 
