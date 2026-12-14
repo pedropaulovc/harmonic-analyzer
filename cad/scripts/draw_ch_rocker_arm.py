@@ -78,7 +78,7 @@ from _drawing_dimensions import (
     set_reference_dimension,
 )
 from _drawing_edge_dimensions import add_edge_dimension, assert_dimension_measures
-from _drawing_edges import ViewEdge, scan_view_edges
+from _drawing_edges import ViewEdge, scan_view_edges, visible_view_entities
 from _drawing_gdt import add_datum_feature, add_feature_control_frame, add_frame_datum_feature
 
 # The part saves TopEdgeReference hidden (#880): this form shows it in the
@@ -138,6 +138,10 @@ from ch_rocker_arm_spec import (
     HUB_DIA,
     PIVOT_HOLE_DIA,
     R_TOP,
+    REF_HOLE_BELOW_PIVOT,
+    REF_HOLE_SPEC,
+    REF_HOLE_X,
+    REF_HOLE_Y,
     ROD_HOLE_SPEC,
     ROD_TIP_X,
     TIP_FACE,
@@ -167,6 +171,7 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (1.0, 2.0)  # 1:2
 
 _ROD_HOLE_DIA = blind_cut_dia_mm(ROD_HOLE_SPEC)
+_REF_HOLE_DIA = blind_cut_dia_mm(REF_HOLE_SPEC)
 # The #47 drill prints its exact decimal, .0785 (four places): at three the
 # callout read .079, so its +.004/0 limits rejected the hole the drill makes
 # and disagreed with the exported limits.
@@ -202,7 +207,14 @@ RIGHT_CENTER = (0.074, 0.195)
 RIGHT_SCALE = (rocker_notes.RIGHT_VIEW_SCALE, 1)
 ISO_CENTER = (0.345, 0.205)
 ROD_HOLE = requirement(
-    "rod_hole", kind="hole", faces=(CylinderFace(blind_cut_dia_mm(rocker.ROD_HOLE_SPEC)),),
+    "rod_hole", kind="hole",
+    faces=(
+        CylinderFace(
+            blind_cut_dia_mm(rocker.ROD_HOLE_SPEC),
+            contains_x_mm=rocker_interface.ROD_HOLE_X,
+            contains_y_mm=rocker_interface.ROD_HOLE_Y,
+        ),
+    ),
     requirements=("at", "dia", "thru", "position_dia"), fields={
         "at": ([rocker_interface.ROD_HOLE_X, rocker_interface.ROD_HOLE_Y, 0.0], (("_rocker_interface", "ROD_HOLE_X"), ("_rocker_interface", "ROD_HOLE_Y"))),
         "axis": _AXIS, "drill": (rocker.ROD_HOLE_SPEC.size, ("ROD_HOLE_SPEC",)),
@@ -218,6 +230,60 @@ ROD_HOLE = requirement(
         "datum": ("C", (("draw_ch_rocker_arm", "build"),)),
     }, precision={"at": "unknown", "dia": _DRILL_P, "position_dia": _FRAME_P},
 )
+# Two photo-matched low through reference holes flanking the pivot hub
+# (owner ruling 2026-12-13, #4540 / PR #4549 Option A): #47 drill (same drill
+# as ROD_HOLE), routine two-place .XX (+/-.01) coordinates from pivot bore A.
+REF_CALLOUT_XY = (0.228, 0.198)
+REF_HOLE_DIMENSIONS = frozenset({"RefHoleLeftX", "RefHoleRightX", "RefHoleBelowPivot"})
+for _ref_name, _ref_sign in (("ref_hole_neg_x", -1.0), ("ref_hole_pos_x", 1.0)):
+    requirement(
+        _ref_name,
+        kind="hole",
+        faces=(
+            CylinderFace(
+                _REF_HOLE_DIA,
+                contains_x_mm=_ref_sign * rocker.REF_HOLE_X,
+                contains_y_mm=rocker.REF_HOLE_Y,
+            ),
+        ),
+        requirements=("at", "dia", "thru"),
+        fields={
+            "at": (
+                [_ref_sign * rocker.REF_HOLE_X, rocker.REF_HOLE_Y, 0.0],
+                ("REF_HOLE_X", "REF_HOLE_Y"),
+            ),
+            "axis": _AXIS,
+            "drill": (rocker.REF_HOLE_SPEC.size, ("REF_HOLE_SPEC",)),
+            "dia": (
+                _band(_REF_HOLE_DIA, _DRILL_P, _DRILLED_BAND),
+                (
+                    "REF_HOLE_SPEC",
+                    "UNIT",
+                    ("_hole_spec", "NUMBER_DRILL_MM"),
+                    ("_drawing_hole_callout", "add_native_hole_callout"),
+                ),
+            ),
+            "nominal_dia": (
+                _REF_HOLE_DIA,
+                ("REF_HOLE_SPEC", ("_hole_spec", "NUMBER_DRILL_MM")),
+            ),
+            "thru": (
+                rocker.REF_HOLE_SPEC.end == "through_all",
+                ("REF_HOLE_SPEC", ("_drawing_hole_callout", "add_native_hole_callout")),
+            ),
+            "x_from_pivot": (
+                _band(rocker.REF_HOLE_X, _P, (rocker.LINEAR_2PL, -rocker.LINEAR_2PL)),
+                ("REF_HOLE_X", "LINEAR_2PL", ("draw_ch_rocker_arm", "FRONT_KEEP")),
+            ),
+            "x_from_pivot_nominal": (rocker.REF_HOLE_X, ("REF_HOLE_X",)),
+            "y_below_pivot": (
+                _band(rocker.REF_HOLE_BELOW_PIVOT, _P, (rocker.LINEAR_2PL, -rocker.LINEAR_2PL)),
+                ("REF_HOLE_BELOW_PIVOT", "LINEAR_2PL", ("draw_ch_rocker_arm", "FRONT_KEEP")),
+            ),
+            "y_below_pivot_nominal": (rocker.REF_HOLE_BELOW_PIVOT, ("REF_HOLE_BELOW_PIVOT",)),
+        },
+        precision={"at": _P, "dia": _DRILL_P, "x_from_pivot": _P, "y_below_pivot": _P},
+    )
 HUB_CENTER = (0.180, 0.095)
 END_CENTER = (0.330, 0.110)
 HUB_SCALE = (4.0, 1.0)
@@ -337,7 +403,9 @@ LEFT_TAPER_TEXT_XY = (0.1335, 0.142)
 LAND_LOCATION_TEXT_XY = (0.219, 0.242)
 # Mirrors K land about A (x 0.180) so both ends are dimensioned directly.
 LEFT_LAND_LOCATION_TEXT_XY = (0.141, 0.242)
-PIN_X_TEXT_XY = (0.219, 0.197)
+# Raised above the right reference hole's 1.00 and 2X #47 callout, still 14 mm
+# below the 5.747 land locator at y = 0.242.
+PIN_X_TEXT_XY = (0.219, 0.228)
 # Its dimension line runs at the text's x, right of the view-F letter.
 PIN_Y_TEXT_XY = (0.2715, 0.162)
 TAPER_WITNESS_LENGTH = 0.008
@@ -1878,9 +1946,12 @@ def _require_datum_on_bore(app: Any, tag: Any, bore_edge: Any) -> None:
 # the lower profile frame leader, ~4 mm below the frame bottom (~0.156).
 FRONT_KEEP = {
     "TopRadius": (0.120, 0.160),
-    "BottomRadius": (0.160, 0.156),
+    "BottomRadius": (0.150, 0.156),
     "TopAbovePivot": (0.165, 0.191),
     "BottomBelowPivot": (0.1925, 0.147),
+    "RefHoleLeftX": (0.1736, 0.150),
+    "RefHoleRightX": (0.1865, 0.215),
+    "RefHoleBelowPivot": (0.143, 0.188),
 }
 
 _TOP_P = rocker_notes.DRAWING_PRECISION["TopEdgeReference"]["TopAbovePivot"]
@@ -2344,10 +2415,53 @@ def _add_rocker_outline_dimensions(
     return annotations, taper_dimension, (pivot, taper), land_dimension, land_entities
 
 
+def _visible_circle_edge_at(
+    adapter: Any,
+    view: Any,
+    diameter_mm: float,
+    centre_xy_mm: tuple[float, float],
+    *,
+    label: str,
+) -> Any:
+    """Return the visible circular model edge matching both diameter and (X, Y) centre.
+
+    The front view carries three #47 holes (the rod-pin hole and the two low
+    reference holes), so matching by diameter alone is ambiguous.
+    """
+    target_r = diameter_mm / 2.0
+    candidates: list[tuple[float, float, Any]] = []
+    for raw_edge in visible_view_entities(view, 1, label=label):
+        edge = _early_bound(raw_edge, "IEdge")
+        curve = _early_bound(edge.GetCurve(), "ICurve")
+        if not curve.IsCircle():
+            continue
+        params = curve.CircleParams
+        radius_mm = float(params[6]) * 1000.0
+        if abs(radius_mm - target_r) > 0.01:
+            continue
+        cx_mm = float(params[0]) * 1000.0
+        cy_mm = float(params[1]) * 1000.0
+        cz_mm = float(params[2]) * 1000.0
+        xy_err = math.hypot(cx_mm - centre_xy_mm[0], cy_mm - centre_xy_mm[1])
+        if xy_err <= 0.05:
+            candidates.append((xy_err, -cz_mm, edge))
+    if not candidates:
+        raise RuntimeError(
+            f"{label}: no visible Ø{diameter_mm:.4f} mm circle near {centre_xy_mm}"
+        )
+    return min(candidates, key=lambda item: (item[0], item[1]))[2]
+
+
 def _add_pin_coordinates(adapter: Any, front: Any) -> None:
     """Two centred native circular endpoints locate the pin from physical A."""
     pivot_bore_edge = visible_circle_edge(adapter, front, PIVOT_HOLE_DIA)
-    rod_hole_edge = visible_circle_edge(adapter, front, _ROD_HOLE_DIA)
+    rod_hole_edge = _visible_circle_edge_at(
+        adapter,
+        front,
+        _ROD_HOLE_DIA,
+        (ROD_HOLE_X, ROD_HOLE_Y),
+        label="front rod-pin hole",
+    )
     pivot_xy, rod_xy = _project(
         adapter, front,
         ((0.0, PIVOT_MID_Y / 1000.0, 0.0),
@@ -2480,6 +2594,29 @@ def _require_rod_through_callout(callout: Any) -> None:
     without_note = native_text.upper().replace(ROD_PIN_DROP_THRU.upper(), "")
     if "THRU" not in without_note:
         raise RuntimeError(f"detail E rod-pin callout lost its native through condition: {native_text!r}")
+
+
+def _require_ref_through_callout(callout: Any) -> None:
+    """Read actual Hole Wizard ink for the 2X #47 low reference holes."""
+    display = _early_bound(callout, "IDisplayDimension")
+    data = _early_bound(display.GetDisplayData(), "IDisplayData")
+    if data is None:
+        raise RuntimeError("front reference-hole callout has no native rendered display data")
+    count = data.GetTextCount()
+    if type(count) is not int or count <= 0:
+        raise RuntimeError(f"front reference-hole callout has invalid native rendered text count: {count!r}")
+    texts = tuple(data.GetTextAtIndex(index) for index in range(count))
+    if any(type(text) is not str for text in texts):
+        raise RuntimeError(f"front reference-hole callout has unreadable native rendered text: {texts!r}")
+    native_text = " ".join(texts)
+    _telemetry.info(
+        f"front reference-hole callout: actual_native_rendered_text={native_text!r}, required='2X' & 'THRU'"
+    )
+    upper = native_text.upper()
+    if "2X" not in upper or "THRU" not in upper:
+        raise RuntimeError(
+            f"front reference-hole callout lost its native 2X/THRU condition: {native_text!r}"
+        )
 
 
 def _require_pivot_callout_clearance(
@@ -4004,6 +4141,9 @@ def build(adapter: Any) -> dict[str, str]:
         {
             "TopAbovePivot": TOP_EDGE.precision["height_above_pivot"],
             "BottomBelowPivot": rocker_notes.DRAWING_PRECISION["BottomEdgeReference"]["BottomBelowPivot"],
+            "RefHoleLeftX": rocker_notes.DRAWING_PRECISION["RefHoleReference"]["RefHoleLeftX"],
+            "RefHoleRightX": rocker_notes.DRAWING_PRECISION["RefHoleReference"]["RefHoleRightX"],
+            "RefHoleBelowPivot": rocker_notes.DRAWING_PRECISION["RefHoleReference"]["RefHoleBelowPivot"],
             "HubLength": HUB_FACES.precision["length"],
             "StrapThickness": STRAP_DATUM_B.precision["thickness"],
             "HubRootRadius": rocker_notes.DRAWING_PRECISION["HubRoot"]["HubRootRadius"],
@@ -4050,7 +4190,7 @@ def build(adapter: Any) -> dict[str, str]:
     # objects: native detail arrays also retain readable, zero-ink off-crop
     # ghosts. Do not delete those ghosts or repeat the duplicate batch insert.
     for label, view, required, detail in (
-        ("front", front, 2, None),
+        ("front", front, 4, None),
         ("detail D", hub, 1, "D"),
         ("detail E", end, 1, "E"),
     ):
@@ -4077,6 +4217,25 @@ def build(adapter: Any) -> dict[str, str]:
     set_hole_callout_precision(rod_callout, ROD_CALLOUT_PRECISION, label="rod-pin hole")
 
     _add_pin_coordinates(adapter, front)
+
+    # Front view native 2X #47 Hole Wizard callout for the two low reference holes.
+    ref_hole_edge = _visible_circle_edge_at(
+        adapter,
+        front,
+        _REF_HOLE_DIA,
+        (REF_HOLE_X, REF_HOLE_Y),
+        label="front right ref hole",
+    )
+    ref_callout = add_native_hole_callout(
+        adapter,
+        front,
+        edge=ref_hole_edge,
+        callout_xy=REF_CALLOUT_XY,
+        label="reference holes",
+        process=f"{drill_process(REF_HOLE_SPEC)}\n",
+    )
+    _require_ref_through_callout(ref_callout)
+    set_hole_callout_precision(ref_callout, ROD_CALLOUT_PRECISION, label="reference holes")
 
     pivot_bore_edge = visible_circle_edge(adapter, hub, PIVOT_HOLE_DIA)
     pivot_centre, bore_right = _project(

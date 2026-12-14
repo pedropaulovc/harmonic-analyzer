@@ -25,7 +25,7 @@ from __future__ import annotations
 import math
 import sys
 
-from _appearance import apply_material
+from _appearance import POLISHED_STEEL, apply_color, apply_material
 from _bore_axis import name_bore_axis
 from _check import check
 from _com import _early_bound
@@ -381,6 +381,7 @@ def build(adapter) -> dict[str, str]:
     )
 
     apply_material(adapter, MATERIAL)
+    apply_color(adapter, POLISHED_STEEL)
     report_mass_properties(adapter)
 
     # Native bands: the thickness (the finished part's, the faces are not cut

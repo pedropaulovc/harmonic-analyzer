@@ -1,19 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" font-family="sans-serif" font-size="12">
-  <!-- Setup 6: the finished arm, every surface blackened. Plan, 1 in = 55 px, X0 Y0 the hub's axis at (380, 130), +Y up the page, as first-end.svg. -->
+  <!-- Setup 7: the finished bright arm, brightened lengthwise and oil sealed. Plan, 1 in = 55 px, X0 Y0 the hub's axis at (380, 130), +Y up the page. -->
   <rect class="paper" x="0" y="0" width="760" height="260"/>
-  <text class="title" x="20" y="20">{{setup.blacken-oxpho-blue}}: blacken every surface with the Oxpho-Blue</text>
+  <text class="title" x="20" y="20">{{setup.oil-bright-finish}}: brighten strap faces lengthwise and oil seal</text>
   <path class="part-kept" d="M63.9 83.0 A1731.5 1731.5 0 0 0 696.1 83.0 L696.1 118.2 A1766.2 1766.2 0 0 1 63.9 118.2 Z"/>
   <path class="active-face" fill="none" d="M63.9 83.0 A1731.5 1731.5 0 0 0 696.1 83.0 L696.1 118.2 A1766.2 1766.2 0 0 1 63.9 118.2 Z"/>
   <circle class="part-kept" cx="380" cy="130" r="11"/>
   <circle class="active-face" fill="none" cx="380" cy="130" r="11"/>
   <circle class="holes" cx="380" cy="130" r="7.1"/>
+  <circle class="holes" cx="325" cy="136.1" r="2.2"/>
+  <circle class="holes" cx="435" cy="136.1" r="2.2"/>
   <circle class="holes" cx="668.1" cy="111.7" r="2.2"/>
-  <line class="leader" x1="380" y1="130" x2="330" y2="190"/>
+  <line class="leader" x1="380" y1="130" x2="320" y2="190"/>
   <circle class="leader-dot" cx="380" cy="130" r="2"/>
-  <text class="label" x="200" y="204">the F bore: swabbed too</text>
+  <text class="label" x="175" y="204">F bore &amp; hub: oil film, no sanding</text>
   <line class="leader" x1="668.1" y1="111.7" x2="640" y2="170"/>
   <circle class="leader-dot" cx="668.1" cy="111.7" r="1.5"/>
-  <text class="label" x="560" y="184">the #47: swabbed too</text>
-  <text class="label" x="20" y="228">Every face, edge and hole: cleaned, strap faces brightened, swabbed, burnished,</text>
-  <text class="label" x="20" y="245">sealed with {{fluid.finish}}.</text>
+  <text class="label" x="545" y="184">all 3 #47 holes: oil film</text>
+  <text class="label" x="20" y="228">Strap faces brightened flat lengthwise with 220 sanding roll, wiped with alcohol,</text>
+  <text class="label" x="20" y="245">every face, bore and #47 hole protected with {{fluid.finish}}.</text>
 </svg>

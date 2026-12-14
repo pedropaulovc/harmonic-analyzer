@@ -332,7 +332,10 @@ def test_printed_profile_controls_are_their_sources() -> None:
     assert arm_drawing.BASIC_PROFILE_DIMENSIONS == {
         "TopRadius", "BottomRadius", "TopAbovePivot", "BottomBelowPivot"
     }
-    assert arm_drawing.BASIC_PROFILE_DIMENSIONS == arm_drawing.FRONT_KEEP.keys()
+    assert (
+        arm_drawing.BASIC_PROFILE_DIMENSIONS | set(arm_drawing.REF_HOLE_DIMENSIONS)
+        == arm_drawing.FRONT_KEEP.keys()
+    )
     assert set(arm_drawing.END_KEEP) == {"RodTipLen", "TipLandAngle"}
     assert "RodTipLen" not in arm_drawing.HUB_KEEP
     assert "RodTipLen" not in arm_drawing.RIGHT_KEEP

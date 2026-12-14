@@ -500,7 +500,7 @@ def test_part_stamps_make_critical_drawing_properties() -> None:
 
     spec = _config.parts("ch-rocker-arm")
     assert spec["material_specification"] == "AISI 1018 low-carbon steel"
-    assert spec["finish"] == "matte black oxide"
+    assert spec["finish"] == "bright machined, oiled"
     assert int(spec["quantity"]) == 20
 
 
@@ -725,7 +725,7 @@ def test_tip_angle_is_recorded_before_the_unchanged_profile_definition_and_extru
 def test_top_basic_height_is_off_the_pin_x_witness() -> None:
     assert drawing.FRONT_KEEP["TopAbovePivot"] == (0.165, 0.191)
     assert drawing.FRONT_KEEP["TopAbovePivot"][0] != drawing.FRONT_CENTER[0]
-    assert drawing.PIN_X_TEXT_XY[1] == 0.197
+    assert drawing.PIN_X_TEXT_XY[1] == 0.228
     assert drawing.TAPER_INTERSECTION_TEXT_XY[1] == 0.137
     land_rows = max(
         drawing.LAND_LOCATION_TEXT_XY[1], drawing.LEFT_LAND_LOCATION_TEXT_XY[1]
@@ -1242,7 +1242,11 @@ def _imported_native_quantities(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_land_locator_guard_runs_after_final_rebuild_and_preserves_marked_census():
-    assert set(drawing.FRONT_KEEP) == drawing.BASIC_PROFILE_DIMENSIONS | set(drawing.ARC_RADIUS_NAMES)
+    assert set(drawing.FRONT_KEEP) == (
+        drawing.BASIC_PROFILE_DIMENSIONS
+        | set(drawing.ARC_RADIUS_NAMES)
+        | set(drawing.REF_HOLE_DIMENSIONS)
+    )
 
 
 def test_datum_c_hangs_under_the_rod_pin_frame_after_its_dot_is_configured() -> None:
@@ -1622,7 +1626,11 @@ def test_details_keep_native_scale_source_census_and_unclipped_overall_contract(
     assert drawing.HUB_SCALE == (4.0, 1.0) and drawing.END_SCALE == (2.0, 1.0)
     assert not hasattr(drawing, "OVERALL_WITNESS_LENGTH")
     assert not hasattr(drawing, "PIVOT_PICK_ZOOM_HALF")
-    assert set(drawing.FRONT_KEEP) == drawing.BASIC_PROFILE_DIMENSIONS | set(drawing.ARC_RADIUS_NAMES)
+    assert set(drawing.FRONT_KEEP) == (
+        drawing.BASIC_PROFILE_DIMENSIONS
+        | set(drawing.ARC_RADIUS_NAMES)
+        | set(drawing.REF_HOLE_DIMENSIONS)
+    )
     assert not hasattr(drawing, "_sheet_xy")
     assert not hasattr(drawing, "_native_circle_geometry")
 

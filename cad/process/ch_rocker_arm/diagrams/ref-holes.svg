@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="sans-serif" font-size="12">
+  <!-- Setup 5: the two low #47 reference holes. Section from front, 1 in = 100 px, hub axis at x = 380, strap top Z0 at y = 170. Gap blocks slid apart to 2.500 in (inner ends at ±1.250 in = x 255 and x 505), clamps at ±2.50 in (x 130 and x 630). #47 holes at ±1.00 in (x 280 and x 480), .250 in clear of each block inner face. -->
+  <rect class="paper" x="0" y="0" width="760" height="320"/>
+  <text class="title" x="20" y="22">{{setup.drill-ref-holes}}, ch-rocker-arm-03-ref-holes: two #47 low reference holes in 2.500 gap</text>
+  <rect class="fixture-support" x="40" y="180" width="215" height="90"/>
+  <rect class="fixture-support" x="505" y="180" width="215" height="90"/>
+  <rect class="part-kept" x="40" y="170" width="680" height="10"/>
+  <rect class="part-kept" x="360" y="161" width="40" height="28"/>
+  <rect class="holes" x="367" y="161" width="26" height="28"/>
+  <rect class="clamp" x="105" y="148" width="50" height="22"/>
+  <rect class="clamp" x="605" y="148" width="50" height="22"/>
+  <rect class="holes" x="276" y="170" width="8" height="10"/>
+  <rect class="holes" x="476" y="170" width="8" height="10"/>
+  <path class="cutter" d="M484 70 L484 184 L480 187 L476 184 L476 70 Z"/>
+  <line class="centre-line" x1="280" y1="145" x2="280" y2="205"/>
+  <line class="centre-line" x1="480" y1="62" x2="480" y2="205"/>
+  <line class="centre-line" x1="380" y1="145" x2="380" y2="205"/>
+  <text class="label" x="20" y="54">Two #47 holes at X {{cad.ref_hole_neg_x_from_bore_x_in:.2f}} and {{cad.ref_hole_pos_x_from_bore_x_in:.2f}}, Y {{cad.ref_hole_pos_x_from_bore_y_in:.2dot}} from hub axis;</text>
+  <text class="label" x="20" y="70">both drop into the 2.500 gap between the 1-2-3 blocks (.21 clear per side)</text>
+  <text class="label" x="515" y="106">#47 drill, one plunge each,</text>
+  <text class="label" x="515" y="122">{{process.rod_drill_past_mm:in.3dot}} past underside</text>
+  <line class="leader" x1="510" y1="112" x2="484" y2="112"/>
+  <circle class="leader-dot" cx="484" cy="112" r="2"/>
+  <text class="label" x="70" y="138">step clamp (±{{process.ref_clamp_x_mm:in.2f}})</text>
+  <text class="label" x="555" y="138">step clamp (±{{process.ref_clamp_x_mm:in.2f}})</text>
+  <text class="label-halo" x="65" y="232">left 1-2-3 block (2 in up)</text>
+  <text class="label-halo" x="530" y="232">right 1-2-3 block (2 in up)</text>
+  <text class="label" x="295" y="232">2.500 gap (±{{process.ref_block_inner_x_mm:in.3f}})</text>
+  <text class="label" x="290" y="295">Both #47 holes clear the blocks and clamps; hub centred in gap.</text>
+</svg>

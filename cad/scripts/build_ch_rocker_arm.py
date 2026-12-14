@@ -1,9 +1,10 @@
 r"""Reproduction script: rocker arm (book ch. 14, pp. 26-29; 20 used).
 
-Thin matte-black steel strap that see-saws on its pivot shaft atop the
-tapered support castings. The FRONT PROFILE is now two concentric arcs of
-DIFFERENT arc length (a tapered curved strap), per the ch.30 back-view
-sketch:
+Bright machined/oiled steel strap (owner ruling 2026-12-13, #4540 / PR #4549
+Option A) that see-saws on its pivot shaft atop the tapered support castings,
+with two photo-matched low #47 through reference holes flanking the pivot hub.
+The FRONT PROFILE is two concentric arcs of DIFFERENT arc length (a tapered
+curved strap), per the ch.30 back-view sketch:
 
   * Top edge  = concave-up arc, book R = 800 mm (= amplitude-bar length, the
     book's nonlinearity rationale), arc length 11.5" (292.1 mm).
@@ -58,7 +59,7 @@ from __future__ import annotations
 import math
 import sys
 
-from _appearance import apply_material
+from _appearance import POLISHED_STEEL, apply_color, apply_material
 from _bore_axis import name_bore_axis
 from _check import check
 from _com import _early_bound
@@ -79,7 +80,7 @@ from _sketch import (
 from _sketch_circle import define_circle
 from _document_units import apply_package_model_units
 from _hole_spec import blind_cut_dia_mm
-from _holes import wizard_holes
+from _holes import SharedCoordinate, wizard_holes
 from _part_properties import part_drawing_unit
 from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_dimension_insert import add_angular_reference_dimension
@@ -91,7 +92,7 @@ from _part_pmi import author_part_pmi
 from _saved_part_guard import require_saved_drawing_properties
 from ch_rocker_arm_notes import DRAWING_NOTES, ISOMETRIC_VIEW_NOTE, RIGHT_VIEW_NOTE
 from ch_rocker_arm_notes import HUB_ROOT_PREFIX, HUB_ROOT_R_BAND, HUB_ROOT_R_TOL_TYPE
-from ch_rocker_arm_notes import DRAWING_DIMENSIONS, DRAWING_PRECISION
+from ch_rocker_arm_notes import DRAWING_DIMENSIONS, DRAWING_PRECISION, REF_HOLE_Y_PREFIX
 from ch_rocker_arm_notes import TOP_EDGE_CHAMFER
 from _rocker_interface import (
     ARM_DEPTH,
@@ -110,6 +111,10 @@ from ch_rocker_arm_spec import (
     HUB_LENGTH_BAND,
     HUB_ROOT_RADIUS_MAX,
     PIVOT_HOLE_DIA,
+    REF_HOLE_BELOW_PIVOT,
+    REF_HOLE_SPEC,
+    REF_HOLE_X,
+    REF_HOLE_Y,
     ROD_HOLE_SPEC,
     BOT_ARC_LEN,
     TIP_FACE,
@@ -343,6 +348,8 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "HubRootR", f"{HUB_ROOT_RADIUS_MAX}mm")
     set_global(adapter, "TopEdgeChamfer", f"{TOP_EDGE_CHAMFER}mm")
     set_global(adapter, "RodHoleX", f"{ROD_HOLE_X}mm")
+    set_global(adapter, "RefHoleX", f"{REF_HOLE_X}mm")
+    set_global(adapter, "RefHoleY", f"{REF_HOLE_Y}mm")
     # (The old RodHoleDia/RodHoleX knobs are gone: the rod pin hole is now a native
     # Hole Wizard #47 feature whose diameter comes from the drill standard; its
     # location rides the ROD_HOLE_X/ROD_HOLE_Y module constants that the channel
@@ -667,6 +674,90 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "BottomEdgeReference")
     drive_jobs += bottom_ref.apply(adapter, "BottomEdgeReference")
 
+    # REFERENCE sketch for the two photo-matched low #47 reference holes
+    # (owner ruling 2026-12-13, #4540 / PR #4549 Option A): carries the three
+    # routine two-place (.XX +/-.01) coordinates from the pivot bore axis
+    # (1.00 left, 1.00 right, 2X .11 below A) as part-owned marked dimensions
+    # so the drawing imports them at authored 2-decimal precision without any
+    # render-time precision override.
+    ref_hole_ref = SketchDims()
+    check("create_sketch ref hole reference", adapter.create_sketch("Front"))
+    set_sketch_direct_db(adapter, True)
+    pivot_drop = check(
+        "ref hole reference vertical drop",
+        adapter.add_line(0.0, PIVOT_MID_Y, 0.0, REF_HOLE_Y),
+    )
+    left_arm = check(
+        "ref hole reference left arm",
+        adapter.add_line(0.0, REF_HOLE_Y, -REF_HOLE_X, REF_HOLE_Y),
+    )
+    right_arm = check(
+        "ref hole reference right arm",
+        adapter.add_line(0.0, REF_HOLE_Y, REF_HOLE_X, REF_HOLE_Y),
+    )
+    set_sketch_direct_db(adapter, False)
+    for seg in (pivot_drop, left_arm, right_arm):
+        _as_construction(adapter, seg)
+    check(
+        "ref hole reference drop vertical",
+        adapter.add_sketch_constraint(pivot_drop, None, "vertical"),
+    )
+    check(
+        "ref hole reference left horizontal",
+        adapter.add_sketch_constraint(left_arm, None, "horizontal"),
+    )
+    check(
+        "ref hole reference right horizontal",
+        adapter.add_sketch_constraint(right_arm, None, "horizontal"),
+    )
+    check(
+        "ref hole reference left root",
+        adapter.add_sketch_constraint(
+            f"{left_arm}.start", f"{pivot_drop}.end", "coincident"
+        ),
+    )
+    check(
+        "ref hole reference right root",
+        adapter.add_sketch_constraint(
+            f"{right_arm}.start", f"{pivot_drop}.end", "coincident"
+        ),
+    )
+    anchor_point_to_origin(
+        adapter, f"{pivot_drop}.start", 0.0, PIVOT_MID_Y, "ref hole reference pivot"
+    )
+    ref_hole_ref.record("PivotY", '"ArmDepth" / 2')
+    dimension_between(
+        adapter,
+        f"{pivot_drop}.start",
+        f"{pivot_drop}.end",
+        "vertical_distance",
+        REF_HOLE_BELOW_PIVOT,
+        "ref holes below pivot",
+    )
+    ref_hole_ref.record("RefHoleBelowPivot", '"ArmDepth" / 2 - "RefHoleY"')
+    dimension_between(
+        adapter,
+        f"{left_arm}.start",
+        f"{left_arm}.end",
+        "horizontal_distance",
+        REF_HOLE_X,
+        "left ref hole x",
+    )
+    ref_hole_ref.record("RefHoleLeftX", '"RefHoleX"')
+    dimension_between(
+        adapter,
+        f"{right_arm}.start",
+        f"{right_arm}.end",
+        "horizontal_distance",
+        REF_HOLE_X,
+        "right ref hole x",
+    )
+    ref_hole_ref.record("RefHoleRightX", '"RefHoleX"')
+    ensure_fully_defined(adapter, "ref hole reference sketch")
+    check("exit_sketch ref hole reference", adapter.exit_sketch())
+    name_last_feature(adapter, "RefHoleReference")
+    drive_jobs += ref_hole_ref.apply(adapter, "RefHoleReference")
+
     # Connecting-rod pin hole near the rod-side tip, low in the strap.
     rod_cut = wizard_holes(
         adapter,
@@ -679,6 +770,27 @@ def build(adapter) -> dict[str, str]:
         placement_dims=[(("RodPinX", '"RodHoleX"'), (None, None))],
     )
     drive_jobs += rod_cut.placement_drive_jobs
+    # Two photo-matched low through reference holes flanking the pivot hub
+    # (owner ruling 2026-12-13, #4540 / PR #4549 Option A): same #47 drill as
+    # RodHole, one 2-point Hole Wizard feature so the drawing prints a native
+    # 2X Ø.0785 THRU ALL callout.
+    ref_cut = wizard_holes(
+        adapter,
+        REF_HOLE_SPEC,
+        [
+            [-REF_HOLE_X, REF_HOLE_Y, ARM_THICKNESS / 2.0],
+            [REF_HOLE_X, REF_HOLE_Y, ARM_THICKNESS / 2.0],
+        ],
+        (0.0, 0.0, 1.0),
+        f"reference holes ({REF_HOLE_SPEC.size})",
+        name="RefHoles",
+        expect_dia_mm=blind_cut_dia_mm(REF_HOLE_SPEC),
+        placement_dims=[
+            (("RefHoleLeftCutX", '"RefHoleX"'), ("RefHoleCutY", '"RefHoleY"')),
+            (("RefHoleRightCutX", '"RefHoleX"'), SharedCoordinate(0)),
+        ],
+    )
+    drive_jobs += ref_cut.placement_drive_jobs
     # Named axis through the rod-pin bore (Axis2 = (Right+ROD_HOLE_X) ∩ (Top+hole_y)).
     name_bore_axis(
         adapter,
@@ -701,14 +813,19 @@ def build(adapter) -> dict[str, str]:
         drive_b='"CenterY"', drive_jobs=drive_jobs,
     )
 
-    # The pivot bore runs the full hub length; the rod bore only the strap.
+    # The pivot bore runs the full hub length; the rod and ref bores only the strap.
     rod_dia = blind_cut_dia_mm(ROD_HOLE_SPEC)
+    ref_dia = blind_cut_dia_mm(REF_HOLE_SPEC)
     v_pivot = math.pi * (PIVOT_HOLE_DIA / 2.0) ** 2 * HUB_LENGTH
     v_rod = math.pi * (rod_dia / 2.0) ** 2 * ARM_THICKNESS
+    v_ref = 2.0 * math.pi * (ref_dia / 2.0) ** 2 * ARM_THICKNESS
     # The tip faces are cut into the SKETCH profile (not a 3D chamfer feature), so
     # _strap_area already accounts for them: the bored-strap volume is tight.
     v_bored = volume_check(
-        adapter, "bored strap + hub", v_strap + v_hub - v_pivot - v_rod, 0.01 * v_strap
+        adapter,
+        "bored strap + hub",
+        v_strap + v_hub - v_pivot - v_rod - v_ref,
+        0.01 * v_strap,
     )
 
     # The top-arc edges, both strap faces, .02 X 45° (owner audit 2026-11-29,
@@ -750,6 +867,7 @@ def build(adapter) -> dict[str, str]:
     )
 
     apply_material(adapter, MATERIAL)
+    apply_color(adapter, POLISHED_STEEL)
     report_mass_properties(adapter)
 
     # Manufacturing drawing support: mark exactly the print's dimensions (the
@@ -779,6 +897,10 @@ def build(adapter) -> dict[str, str]:
     # The hub roots print as the single limit "2X R.008 MAX": both strap faces.
     _hub_root_radius_max_limit(adapter)
     set_dimension_prefix(adapter, "HubRoot", "HubRootRadius", HUB_ROOT_PREFIX)
+    # Both low reference holes share the same vertical drop below pivot A: 2X .11.
+    set_dimension_prefix(
+        adapter, "RefHoleReference", "RefHoleBelowPivot", REF_HOLE_Y_PREFIX
+    )
     # The F-drilled pivot bore prints .257 at the title block's DRILLED HOLES
     # row (owner ruling 2026-11-24, fit audit question 1): no native band.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
@@ -800,6 +922,7 @@ def build(adapter) -> dict[str, str]:
     # view through _drawing_hidden_sketches to import its dimension.
     blank_sketch(adapter, "TopEdgeReference")
     blank_sketch(adapter, "BottomEdgeReference")
+    blank_sketch(adapter, "RefHoleReference")
     artefacts = save_part_and_images(adapter, PART_NAME)
     require_saved_drawing_properties(
         adapter,

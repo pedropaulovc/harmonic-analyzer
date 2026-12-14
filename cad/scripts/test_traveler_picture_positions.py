@@ -163,6 +163,8 @@ _ROD_HOLE = (
     _rocker_interface.ROD_HOLE_X,
     _rocker_interface.ROD_HOLE_Y - _rocker_interface.PIVOT_MID_Y,
 )
+_REF_HOLE_LEFT = (-ch_rocker_arm_spec.REF_HOLE_X, -ch_rocker_arm_spec.REF_HOLE_BELOW_PIVOT)
+_REF_HOLE_RIGHT = (ch_rocker_arm_spec.REF_HOLE_X, -ch_rocker_arm_spec.REF_HOLE_BELOW_PIVOT)
 # The Setup 5 plan: "1 in = 55 px, the bore's axis (X0 Y0, the pivot) at (140, 130)".
 _ROCKER_INSPECT = Frame(55 / MM_PER_IN, (140, 130))
 
@@ -253,12 +255,14 @@ def _rb_span(name: str, cls: str, z_left: float, z_right: float) -> tuple[Featur
 
 
 VIEWS: dict[str, View] = {
-    "ch_rocker_arm blacken": View(
-        "ch_rocker_arm/diagrams/blacken.svg",
+    "ch_rocker_arm oil-finish": View(
+        "ch_rocker_arm/diagrams/oil-finish.svg",
         _ROCKER_PLAN,
         (
             Feature("pivot bore", "circle", "holes", 0.0, 0.0),
             Feature("#47 rod-pin hole", "circle", "holes", *_ROD_HOLE),
+            Feature("#47 left ref hole", "circle", "holes", *_REF_HOLE_LEFT),
+            Feature("#47 right ref hole", "circle", "holes", *_REF_HOLE_RIGHT),
             Feature("hub", "circle", "part-kept", 0.0, 0.0),
         ),
     ),
@@ -280,6 +284,8 @@ VIEWS: dict[str, View] = {
         (
             Feature("pivot bore", "circle", "holes", 0.0, 0.0),
             Feature("#47 rod-pin hole", "circle", "holes", *_ROD_HOLE),
+            Feature("#47 left ref hole", "circle", "holes", *_REF_HOLE_LEFT),
+            Feature("#47 right ref hole", "circle", "holes", *_REF_HOLE_RIGHT),
             Feature("hub", "circle", "part-kept", 0.0, 0.0),
         ),
         region=(0, 0, 458, 240),
@@ -593,7 +599,7 @@ def strap_off(root: ET.Element, frame: Frame) -> list[str]:
 @pytest.mark.parametrize(
     ("svg", "frame"),
     [
-        ("blacken.svg", _ROCKER_PLAN),
+        ("oil-finish.svg", _ROCKER_PLAN),
         ("first-end.svg", _ROCKER_PLAN),
         ("second-end.svg", _ROCKER_PLAN),
         ("inspect.svg", _ROCKER_INSPECT),
@@ -606,12 +612,12 @@ def test_the_rocker_arms_strap_runs_at_its_place_over_the_hub(svg: str, frame: F
 # --- The checks catch what they guard ------------------------------------------
 
 
-def _blacken() -> tuple[ET.Element, View]:
-    return _load("ch_rocker_arm/diagrams/blacken.svg"), VIEWS["ch_rocker_arm blacken"]
+def _oil_finish() -> tuple[ET.Element, View]:
+    return _load("ch_rocker_arm/diagrams/oil-finish.svg"), VIEWS["ch_rocker_arm oil-finish"]
 
 
 def test_a_hole_drawn_off_its_place_is_caught() -> None:
-    root, view = _blacken()
+    root, view = _oil_finish()
     rod = next(
         el
         for el in root.iter(SVG + "circle")
@@ -623,7 +629,7 @@ def test_a_hole_drawn_off_its_place_is_caught() -> None:
 
 
 def test_a_hole_the_model_does_not_have_is_caught() -> None:
-    root, view = _blacken()
+    root, view = _oil_finish()
     ET.SubElement(root, SVG + "circle", {"class": "holes", "cx": "500", "cy": "100", "r": "2"})
     assert misplaced(root, view) == [
         "<circle class=holes> at (500.00, 100.00): no such feature in the model"
@@ -644,7 +650,7 @@ def test_the_hold_down_hole_at_its_old_station_is_caught() -> None:
 def test_a_strap_drawn_off_the_hub_is_caught() -> None:
     """The owner's case: the strap's top arc drawn so the hub sits on its
     bottom edge instead of under its top edge."""
-    root = _load("ch_rocker_arm/diagrams/blacken.svg")
+    root = _load("ch_rocker_arm/diagrams/oil-finish.svg")
     strap = next(el for el in root.iter(SVG + "path") if el.get("class") == "part-kept")
     shift = ch_rocker_arm_spec.TOP_EDGE_ABOVE_PIVOT * _ROCKER_PLAN.px_per_mm
     head, tail = strap.get("d").split("L", 1)

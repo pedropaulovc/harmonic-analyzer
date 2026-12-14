@@ -6,9 +6,10 @@ ch-rocker-hub:
   component_of: ch-rocker-arm
   material: Plain Carbon Steel
   material_specification: AISI 1018 cold-finish round
-  # Black oxide once, on the joined MHA-CH-06, after its bore and length are
-  # finished; note 1 names the joint.
-  finish: black oxide after joining
+  # Bright machined steel, oiled once on the joined MHA-CH-06 after its bore
+  # and length are finished (owner ruling 2026-12-13, #4540 / PR #4549 Option A,
+  # superseding 2026-11-28 Oxpho-Blue); note 1 names the joint.
+  finish: bright, oil after joining
   quantity: 20
   tolerance_class: machined_block
   drawing_unit: in

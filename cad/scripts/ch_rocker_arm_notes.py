@@ -49,6 +49,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     # the two radii it places both arc centres on the mirror axis (rule 26),
     # no "concentric" prose.
     "BottomEdgeReference": {"BottomBelowPivot"},
+    # Two photo-matched low through #47 reference holes flanking the pivot
+    # (owner ruling 2026-12-13, #4540 / PR #4549 Option A): routine two-place
+    # .XX (+/-.01) coordinates from the pivot bore axis.
+    "RefHoleReference": {"RefHoleLeftX", "RefHoleRightX", "RefHoleBelowPivot"},
     # The strap thickness, +/-.001 natively at three places (Main ruling
     # 2026-10, option b; ch_rocker_arm_spec.ARM_THICKNESS_BAND): the Strap
     # extrude's depth, printed in the end view where the section reads. Its
@@ -76,6 +80,11 @@ DRAWING_PRECISION = {
     "HubProfile": {"HubDia": DEFAULT_DRAWING_PRECISION},
     "TopEdgeReference": {"TopAbovePivot": 3},
     "BottomEdgeReference": {"BottomBelowPivot": 3},
+    "RefHoleReference": {
+        "RefHoleLeftX": DEFAULT_DRAWING_PRECISION,
+        "RefHoleRightX": DEFAULT_DRAWING_PRECISION,
+        "RefHoleBelowPivot": DEFAULT_DRAWING_PRECISION,
+    },
     "Strap": {"StrapThickness": 3},
     "HubRoot": {"HubRootRadius": 3},
 }
@@ -99,6 +108,8 @@ HUB_ROOT_NOTE = (
 # the K land's mirror. Their native dimensions carry 2X, not a mirror note.
 TIP_LAND_PREFIX = "2X "
 TIP_LAND_ANGLE_PREFIX = "2X "
+# Both low reference holes sit at the same vertical offset below pivot A.
+REF_HOLE_Y_PREFIX = "2X "
 
 # Top-arc edge chamfers (owner audit 2026-11-29, inside-corner seats): the
 # MHA-CH-01 foot notch's roof seats on the top edge with the strap pushed

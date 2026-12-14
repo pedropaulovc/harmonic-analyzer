@@ -56,19 +56,20 @@
 # fixturing on the strap sub-plate, needs a second fixture plate and adds a
 # tape-and-CA bond per load.
 #
-# Bench (Setup 5): deburr; the hub length by micrometer and the bore by trial
+# Bench (Setup 6): deburr; the hub length by micrometer and the bore by trial
 # on the 1/4 in ground bar offcut every arm; first article: each hub end's
-# height over its strap face and the #47's distance from the bore. Setup 6
-# blackens the arm with Brownells Oxpho-Blue (owner ruling 2026-11-28: the
-# drawing's black oxide, replacing the 2026-11-21 Presto Black PC9 ruling) by
-# its maker's sheet 076-200-546; the strap and hub sheets call black oxide
-# after joining, so this is their blackening too.
+# height over its strap face and the #47's distance from the bore. Setup 5
+# widens the two gap blocks to 2.500 in once for the lot and drills the two
+# photo-matched low #47 reference holes (owner ruling 2026-12-13, #4540 /
+# PR #4549 Option A) while keeping the .500 in gap stiffness for Setups 3-4.
+# Setup 7 brightens both strap faces lengthwise and oil-seals the arm
+# (superseding the 2026-11-28 Oxpho-Blue blackening ruling).
 #
-# NC (cam:ch_rocker_arm, cad/process/ch_rocker_arm/cam.py): ch-rocker-arm-01-first-end
-# and ch-rocker-arm-02-second-end-holes. G54 per load: X0 Y0 the hub's axis (3D
-# probe), Z0 the strap's top face (3D probe). Program
-# names, the [parameters] and the milling_cuts names are a contract with
-# that recipe.
+# NC (cam:ch_rocker_arm, cad/process/ch_rocker_arm/cam.py): ch-rocker-arm-01-first-end,
+# ch-rocker-arm-02-second-end-holes, and ch-rocker-arm-03-ref-holes. G54 per
+# load: X0 Y0 the hub's axis (3D probe), Z0 the strap's top face (3D probe).
+# Program names, the [parameters] and the milling_cuts names are a contract
+# with that recipe.
 title = "Rocker arm"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -175,6 +176,13 @@ strap_mid_max_in = 0.141
 block_height_mm = 50.8
 block_inner_x_mm = 6.35
 block_outer_x_mm = 82.55
+# Setup 5 (two #47 low reference holes at X ±1.000): slide the two gap blocks
+# apart once for the lot to 2.500 (±1.250 in), leaving .211 in clearance per
+# side around each #47 drill, and set the step clamps at ±3.50 in over the
+# blocks so the drill chuck and quill clear the clamps by 2 in.
+ref_block_inner_x_mm = 31.75
+ref_block_outer_x_mm = 107.95
+ref_clamp_x_mm = 88.9
 # A step clamp's toe on the strap over each block, 2.50 in either side of
 # the hub; clamp tops at most 1.50 in above the strap (a prove-out check):
 # every move between the hub and the #47 runs at traverse_z_mm, above them.
@@ -300,19 +308,9 @@ name = "Two-grit sharpening stone (320 face)"
 ref = "sharpening-stone-two-grit"
 
 [[tools]]
-id = "steel-wool"
-name = "#0 steel wool"
-ref = "steel-wool-0"
-
-[[tools]]
 id = "alcohol"
 name = "Denatured alcohol"
 ref = "denatured-alcohol"
-
-[[tools]]
-id = "swabs"
-name = "Cotton swabs"
-ref = "cotton-swabs"
 
 [[tools]]
 id = "probe"
@@ -622,7 +620,70 @@ steps = [
   { kind = "action", text = "First arm only, still clamped, spindle off at its switch, stopped: 3D probe .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
   { kind = "check", text = "Offset √(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Out: re-find X0 Y0 on hub and reread; Ø under alone, hand-turn F drill and reread; else scrap and log." },
-  { kind = "action", text = "Pass (and arms 2–20): unclamp to the bench." },
+  { kind = "action", text = "Pass (and arms 2–20): unclamp for {{setup.drill-ref-holes}}." },
+]
+
+# Setup 5: the two photo-matched low #47 reference holes (owner ruling
+# 2026-12-13, #4540 / PR #4549 Option A) at X ±1.00, Y -.11 from the hub axis.
+# Sliding the two gap blocks out to 2.500 apart once for the lot clears both
+# #47 holes by .211 in while preserving the tight .500 gap stiffness for
+# Setups 3-4 hub facing and F-bore drilling.
+[[setups]]
+id = "drill-ref-holes"
+machine_kind = "other"
+title = "Two #47 low reference holes"
+uses = ["probe"]
+machine = "PM-30MV CNC, vise off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "Vise off. The two Taytools 1-2-3 gap blocks of {{setup.first-hub-end-height}} (2 in up, 3 in along X) slid apart to 2.500 (inner ends {{process.ref_block_inner_x_mm:in.3f}} from the gap's middle); tip block not needed. Arm flat across both blocks, strap face 2 up, concave edge to the back, hub and both #47 reference holes in the gap; step clamps over the blocks at X ±{{process.ref_clamp_x_mm:in.2f}}."
+zero = { offset = "`G54` per arm", x = "the hub's axis; +X toward the rod-pin end", y = "the hub's axis", z = "the strap's top face" }
+datum = "Program ch-rocker-arm-03-ref-holes. The top edge trammed along X; X0 Y0 on hub top end; Z0 by 3D probe on strap over left block."
+diagram = { file = "diagrams/ref-holes.svg", alt = "Section from the front: the strap across the two 1-2-3 gap blocks slid 2.500 apart, hub centred in the gap, the #47 drill through the two low reference holes at X ±1.00 into the gap clear of both blocks." }
+envelope = { x_span_mm = ["{{process.strap_tip_x_mm}}", "{{process.strap_tip_x_mm}}"], y_span_mm = ["{{process.strap_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{cad.hub_end_height_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{process.rod_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_oal_mm}}"] }
+vise_hold = "other"
+beam = { axis = "x", hold = "between", extent_mm = [-145.978, 145.978], supports_mm = [-31.75, 31.75], section_mm = { y = "{{process.strap_depth_mm}}", z = "{{cad.strap_thickness_mm}}" } }
+
+[[setups.operations]]
+id = "widen-gap-blocks"
+instruction = "Once for the lot: slide the two gap blocks to 2.500 apart (steel rule or calipers) so both #47 reference holes clear each block by .21; move the step clamps out to ±{{process.ref_clamp_x_mm:in.2f}} over the blocks so the drill chuck clears both clamps."
+
+[[setups.operations]]
+id = "clamp-tram-ref"
+steps = [
+  { kind = "action", text = "Per arm: lay strap face 2 up across both gap blocks, concave edge to the back, hub centred in gap; clamp light. 3D probe X0 Y0 on hub top end; tram concave edge at X −5.2500 and +5.2500 ({{op.tram-arm}})." },
+  { kind = "check", text = "The two Y places within .005; snug clamps, re-probe X0 Y0 on hub top end and Z0 on strap over left block (~1.5 in left of X0)." },
+  { kind = "stop", text = "Out of .005: tap the high end round about the hub, re-probe X0 Y0 and recheck." },
+]
+
+[[setups.operations]]
+id = "spot-ref-holes"
+fluid = "drill"
+speed_kind = "spindle"
+tool = "spot"
+drilling = "none"
+sizing = "other"
+instruction = "Run ch-rocker-arm-03-ref-holes (`M6 T3`, #2 centre drill; set 1831): spots Ø{{process.spot_dia_mm:in.3dot}} centres at X {{cad.ref_hole_neg_x_from_bore_x_in:.2f}} and {{cad.ref_hole_pos_x_from_bore_x_in:.2f}}, Y {{cad.ref_hole_pos_x_from_bore_y_in:.2dot}}."
+rpm = 1831
+feed = "{{process.spot_feed_per_min_mm:in.2f}} in/min"
+milling_cuts = [
+  { name = "ref spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.ref_hole_neg_x_from_bore_x_mm}}", "{{cad.ref_hole_pos_x_from_bore_x_mm}}"] },
+]
+
+[[setups.operations]]
+id = "drill-ref-holes"
+speed_kind = "spindle"
+tool = "drill-47"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Same file, `M6 T4`: the #47 drill through both low reference holes, one plunge each, full diameter {{process.rod_drill_past_mm:in.3dot}} past underside into the gap; set 2800. Unclamp to the bench."
+rpm = 2800
+feed = "{{process.rod_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
+hole_depth_mm = "{{cad.strap_thickness_mm}}"
+peck = "none"
+milling_cuts = [
+  { name = "ref drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.9939, flutes = 2, rpm = 2800, feed_mm_min = "{{process.rod_feed_per_min_mm}}", stations_mm = ["{{cad.ref_hole_neg_x_from_bore_x_mm}}", "{{cad.ref_hole_pos_x_from_bore_x_mm}}"] },
 ]
 
 [[setups]]
@@ -632,7 +693,7 @@ title = "Bench: deburr and inspect"
 uses = ["files", "stone"]
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished arm: the hub length across both ends, end G's height over its strap face (the strap's mid-plane), the F bore through the hub, the #47 at its distance from the bore." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished arm: the hub length across both ends, end G's height over its strap face (the strap's mid-plane), the F bore through the hub, the #47 rod-pin hole and the two low #47 reference holes." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -643,7 +704,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Break the edges the cuts left, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both mouths of the F bore and of the #47 with the deburring set's countersink, by hand, a light turn; the hub's two faced rims with the smooth file. No burr may stand on a hub end. The strap's top-arc chamfers came finished: leave them."
+instruction = "Break the edges the cuts left, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both mouths of the F bore and of all three #47 holes with the deburring set's countersink, by hand, a light turn; the hub's two faced rims with the smooth file. No burr may stand on a hub end. The strap's top-arc chamfers came finished: leave them."
 
 [[setups.operations]]
 id = "check-hub-length"
@@ -668,31 +729,27 @@ steps = [
 ]
 
 [[setups]]
-id = "blacken-oxpho-blue"
+id = "oil-bright-finish"
 machine_kind = "other"
-title = "Blacken with Oxpho-Blue"
-uses = ["steel-wool", "alcohol", "swabs"]
+title = "Brighten and oil finish"
+uses = ["alcohol"]
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/blacken.svg", alt = "The finished arm, every surface to be blackened: the strap, the hub's outside and ends, the F bore and the #47 hole." }
+diagram = { file = "diagrams/oil-finish.svg", alt = "The finished bright arm: both strap faces brightened lengthwise, cleaned with alcohol, and every face, bore and #47 hole sealed with {{fluid.finish}}." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-id = "prep-for-blacken"
+id = "brighten-faces"
 speed_kind = "other"
 tool = "sanding-roll"
 drilling = "none"
 sizing = "other"
-instruction = "Finish {{cad.finish}} with Brownells Oxpho-Blue (run a trial on a 1018 offcut first). Wipe arm clean with alcohol (hold by tips from here), brighten both strap faces lightly flat along the strap with 220 sanding roll (never hub ends, outside, or holes), and wipe with alcohol again."
-
-[[setups.operations]]
-id = "blacken-arm"
-instruction = "Swab every surface including F bore and #47 hole with Oxpho-Blue (stubborn spots: #0 steel wool, re-swab), let work 60 s without drying, wipe nearly dry, let dry completely, burnish with #0 steel wool and blow strands out of holes. Repeat thin coats and burnishing to an even blue-black."
+instruction = "Finish {{cad.finish}}: wipe arm clean with alcohol, brighten both strap faces lightly flat along the strap with 220 sanding roll (never hub ends, outside, or holes), and wipe clean with alcohol."
 
 [[setups.operations]]
 id = "seal-finish"
-instruction = "Seal with {{fluid.finish}}, leave a few minutes, wipe off excess."
-inspection = "Even blue-black all over, nothing wiping off; 1/4 in ground bar offcut still slides through bore by hand and MHA-SH-VN-58 still drops through the #47 hole. Tight: blow hole clean; still tight, hand-turn the matching drill (F or #47, never larger) through, re-swab bare metal, seal and retry; still tight: scrap."
+instruction = "Coat every surface, the F bore, and all three #47 holes with {{fluid.finish}}, leave a few minutes, and wipe off excess to a thin protective oil film."
+inspection = "Even bright machined steel all over, clean oil film intact; 1/4 in ground bar offcut slides through bore by hand and MHA-SH-VN-58 drops through the rod-pin #47 hole. Tight: blow hole clean; still tight, hand-turn the matching drill (F or #47, never larger) through, re-oil and retry; still tight: scrap."
 gauge_checks = "other"

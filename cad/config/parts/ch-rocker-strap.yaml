@@ -10,12 +10,12 @@ ch-rocker-strap:
   # bought in the 2026-11-03 machine stock order (#2173); it replaces the
   # 1/8 x 2 in (OnlineMetals 4808) the inch conversion first named. Catalogue
   # nominals; no thickness or width tolerance stated.
-  # Black oxide once, on the joined MHA-CH-06, after its bore and length are
-  # finished; note 2 names the joint ("on joined MHA-CH-06" read as an
-  # unexplained second joint to the r1 machinist review). The field names the
+  # Bright machined steel, oiled once on the joined MHA-CH-06 after its bore,
+  # length, and #47 holes are finished (owner ruling 2026-12-13, #4540 / PR
+  # #4549 Option A, superseding 2026-11-28 Oxpho-Blue). The field names the
   # mate it follows (fab-2 r5, 2 of 3 runs: "after joining" named none);
   # the title-block cell takes 36 characters.
-  finish: black oxide after joining MHA-CH-12
+  finish: bright, oil after joining MHA-CH-12
   quantity: 20
   tolerance_class: machined_block
   drawing_unit: in
