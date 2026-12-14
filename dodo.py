@@ -4445,6 +4445,9 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
         # test_dt_cone_pivot_post_drawing reads the policy's GD&T allowlist;
         # allowlist edits must rerun its frame-ownership contract.
         SCRIPTS_DIR.parent / "docs" / "drawing-simplicity-policy.md",
+        # test_dt_cam_running_fit_qualification reads the qualification doc at
+        # runtime; doc edits must rerun its limit-sync contract.
+        SCRIPTS_DIR.parent / "docs" / "cam-running-fit-qualification.md",
     ]
     # test_out_param_binding reads build scripts and diagnostics/*.py as text
     # for VT_BYREF checks, so module_deps_of cannot discover them. List them

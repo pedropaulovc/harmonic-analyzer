@@ -9,6 +9,7 @@ from pathlib import Path
 
 import ch_channel_assembly_steps
 import ch_connecting_rod_spec
+import draw_dt_drive_train_assembly
 import dt_cam_running_fit_qualification as qual
 import dt_cylinder_gear_spec
 import dt_drive_train_steps
@@ -16,9 +17,9 @@ import ha_assembly_package as package
 from _buildgraph import SCRIPTS_DIR, module_deps_of
 
 
-def test_limits_are_derived_from_cad_specs_not_hardcoded() -> None:
+def test_limits_are_derived_from_cad_specs() -> None:
     """Printed inch and mm limits derive from dt_cylinder_gear_spec and
-    ch_connecting_rod_spec and contain no hardcoded numeric limit literals."""
+    ch_connecting_rod_spec with no literal numeric limits in the module."""
     expected_cam_mm = (
         dt_cylinder_gear_spec.CAM_DIA + dt_cylinder_gear_spec.CAM_DIA_BAND[1],
         dt_cylinder_gear_spec.CAM_DIA + dt_cylinder_gear_spec.CAM_DIA_BAND[0],
@@ -43,8 +44,8 @@ def test_limits_are_derived_from_cad_specs_not_hardcoded() -> None:
     assert qual.DIAMETRAL_CLEARANCE_IN_TEXT == "0.008\u20130.015 in"
     assert qual.DIAMETRAL_CLEARANCE_MM_TEXT == "0.2032\u20130.3810 mm"
 
-    # Guard against hardcoded drift: none of the printed limit strings or floats
-    # appear as literals in dt_cam_running_fit_qualification.py.
+    # Guard against drift: none of the printed limit strings or floats appear
+    # as literals in dt_cam_running_fit_qualification.py.
     source = Path(qual.__file__).read_text(encoding="utf-8")
     tree = ast.parse(source)
     literals = [
@@ -65,7 +66,9 @@ def test_limits_are_derived_from_cad_specs_not_hardcoded() -> None:
 
 def test_assembly_route_step_references_follow_registries() -> None:
     assert qual.CYLINDER_STACK_REF == dt_drive_train_steps.step_ref("cylinder-stack-accepted")
-    assert qual.CYLINDER_ROD_SEAT_REF == f"{dt_drive_train_steps.step_ref('cylinder-stack-accepted')}D"
+    assert qual.CYLINDER_ROD_SEAT_REF == (
+        f"{qual.DRIVE_TRAIN_NUMBER} STEP {draw_dt_drive_train_assembly.CHANNEL_RODS_SET_AT}"
+    )
     assert qual.ARMS_FOLLOW_RODS_REF == ch_channel_assembly_steps.step_ref("arms-follow-rods")
     assert qual.CYLINDER_ROD_SEAT_REF == "MHA-DT-00 STEP 8D"
 
@@ -92,9 +95,14 @@ def test_assembly_package_renders_qualification_section_with_reconciled_tools() 
         "MHA-CH-03",
         "MHA-DT-00",
         "MHA-CH-00",
-        "error_budget.py",
     ):
         assert snippet in section, snippet
+
+    # Shop-facing ASSEMBLY.md prints no repo script paths, owner hand-offs, or
+    # internal audit vocabulary.
+    upper_section = section.upper()
+    for internal in (".PY", "OWNER", "AUDIT"):
+        assert internal not in upper_section, internal
 
     named = {
         use.tool.name
@@ -150,5 +158,7 @@ def test_doc_matches_derived_limits_and_cross_references_module() -> None:
         qual.DIAMETRAL_CLEARANCE_MM_TEXT,
         qual.CYLINDER_ROD_SEAT_REF,
         qual.ARMS_FOLLOW_RODS_KEY,
+        "error_budget.py",
+        "tolerance audit",
     ):
         assert snippet in text, snippet
