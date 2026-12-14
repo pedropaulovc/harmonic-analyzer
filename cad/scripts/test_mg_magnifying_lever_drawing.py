@@ -703,169 +703,136 @@ def _assert_finish_ink_routes(annotations, finish, seat_note_xy, project, front)
     assert free_end.text_boxes[0].ymax < rod_dia.text_boxes[0].ymin
 
 
-def _native_thread_note_adapter(*, view=None, attachment_types=(), sheet_owned=False, nullable_empty_arrays=False, fault=None, null_entity_index=0, missing_callout=False):
+def _native_thread_note_adapter(
+    *,
+    view=None,
+    text: str | None = None,
+    attachment_types=(),
+    sheet_owned: bool = False,
+    missing_callout: bool = False,
+):
     """Expose a drawing ICThread/INote graph, separate from native part metadata."""
     view = SimpleNamespace() if view is None else view
-    state = SimpleNamespace(
-        text=spec.PRINT_THREAD_CALLOUT.replace("\n", "\r\n"),
-        writes=[], reads=[], entities=tuple(object() for _ in attachment_types),
-        entity_types=tuple(attachment_types), dangling=False,
-        model_thread=SimpleNamespace(ThreadCallout=spec.PRINT_THREAD_CALLOUT, thread_class="2A"),
+    callout_text = (
+        spec.PRINT_THREAD_CALLOUT.replace("\n", "\r\n") if text is None else text
     )
-    def observed(field, value):
-        if state.writes:
-            state.reads.append(field)
-        return value
-
-    def attached_types():
-        observed("attached_types", None)
-        if fault in ("post_types_unavailable", "post_multiple_readers_unavailable") and state.writes:
-            raise RuntimeError("native attached-type getter refused after mutation")
-        return None if nullable_empty_arrays else state.entity_types
-
-    def attached_entities():
-        observed("attached_entities", None)
-        if fault == "post_entities_unavailable" and state.writes:
-            raise RuntimeError("native attached-entity getter refused after mutation")
-        return None if nullable_empty_arrays else state.entities
-
+    state = SimpleNamespace(
+        text=callout_text,
+        writes=[],
+        entities=tuple(object() for _ in attachment_types),
+        entity_types=tuple(attachment_types),
+        dangling=False,
+        model_thread=SimpleNamespace(
+            ThreadCallout=spec.PRINT_THREAD_CALLOUT, thread_class="2A"
+        ),
+    )
     annotation = SimpleNamespace(
-        OwnerType=int(sheet_owned), Owner=object() if sheet_owned else view,
-        GetAttachedEntities3=attached_entities,
-        GetAttachedEntityTypes=attached_types,
-        GetAttachedEntityCount3=lambda: observed("attached_count", len(state.entities) + int(fault == "incomplete_attachments")),
-        IsDangling=lambda: observed("dangling", state.dangling),
+        OwnerType=int(sheet_owned),
+        Owner=object() if sheet_owned else view,
+        GetAttachedEntities3=lambda: state.entities,
+        GetAttachedEntityTypes=lambda: state.entity_types,
+        GetAttachedEntityCount3=lambda: len(state.entities),
+        IsDangling=lambda: state.dangling,
         Layer="",
     )
     annotation.Visible = 1
     annotation.position = None
-    annotation.SetPosition2 = lambda x, y, z: setattr(annotation, "position", (x, y, z)) is None
+    annotation.SetPosition2 = (
+        lambda x, y, z: setattr(annotation, "position", (x, y, z)) is None
+    )
     annotation.GetPosition = lambda: annotation.position
 
-    def set_text(text):
-        state.writes.append(text)
-        if fault == "setter_refused":
-            return False
-        if fault != "ignored_text":
-            state.text = text
-        if fault == "owner_changed":
-            annotation.Owner = object()
-        elif fault == "owner_type_changed":
-            annotation.OwnerType = 3
-        elif fault == "attachment_lost":
-            state.entities, state.entity_types = (), ()
-        elif fault == "attachment_changed":
-            state.entities = tuple(object() for _ in state.entities)
-        elif fault == "post_null_entity":
-            if state.entities:
-                state.entities = tuple(None if index == null_entity_index else entity for index, entity in enumerate(state.entities))
-            else:
-                state.entities, state.entity_types = (None,), (2,)
-        elif fault == "attachment_type_changed":
-            state.entity_types = tuple(46 for _ in state.entity_types)
-        elif fault == "dangling":
-            state.dangling = True
-        elif fault == "note_replaced":
-            state.thread.ThreadCallout = SimpleNamespace(
-                GetText=lambda: state.text, GetAnnotation=lambda: annotation,
-            )
-        elif fault == "note_removed":
-            state.thread.ThreadCallout = None
-        elif fault == "owner_removed":
-            annotation.Owner = None
-        elif fault == "windows_newlines":
-            state.text = text.replace("\r\n", "\n").replace("\n", "\r\n")
-        elif fault == "changed_thread_text":
-            state.text = text.replace(joint.THREAD, "1/4-28", 1)
-        elif fault == "malformed_line_endings":
-            state.text = text.replace("\r\n", "\r\r\n")
-        elif fault == "collapsed_blank_line":
-            state.text = text.replace("\r\n\r\n", "\r\n")
-        elif fault == "changed_spacing":
-            state.text = text.replace("  MATES", "MATES").rstrip(" ")
-        elif fault == "multiple_post_changes":
-            state.text = "native returned text\r\nwith extra row"
-            annotation.Owner, annotation.OwnerType = object(), 3
-            state.entities, state.entity_types = (object(), object()), (46, 46)
-            state.dangling = True
-        elif fault == "post_text_unavailable":
-            state.text = None
-        elif fault == "post_text_empty":
-            state.text = ""
-        elif fault == "post_dangling_unavailable":
-            state.dangling = None
-        elif fault == "post_multiple_readers_unavailable":
-            state.text, state.dangling = None, None
+    def set_text(new_text: str) -> bool:
+        state.writes.append(new_text)
+        state.text = new_text
         return True
 
     state.note = SimpleNamespace(
-        GetText=lambda: observed("text", state.text),
-        GetAnnotation=lambda: observed("annotation_handle", None if fault == "post_annotation_unavailable" and state.writes else annotation),
+        GetText=lambda: state.text,
+        GetAnnotation=lambda: annotation,
         SetText=set_text,
     )
     state.creation_calls, state.selection, state.active_view = [], None, None
-    thread_annotation = SimpleNamespace()
-
-    def select_thread(_append, _mark):
-        state.selection = SimpleNamespace(GetAnnotation=lambda: object()) if fault == "creation_wrong_selection" else state.thread
-        return fault != "creation_selection_refused"
-
-    thread_annotation.Select2 = select_thread
-    state.thread = SimpleNamespace(ThreadCallout=state.note, GetNext=lambda: None, GetAnnotation=lambda: thread_annotation)
+    thread_annotation = SimpleNamespace(
+        Select2=lambda _append, _mark: (
+            setattr(state, "selection", state.thread) is None
+        )
+    )
+    state.thread = SimpleNamespace(
+        ThreadCallout=None if missing_callout else state.note,
+        GetNext=lambda: None,
+        GetAnnotation=lambda: thread_annotation,
+    )
     state.original_thread = state.thread
-    view.GetCThreadCount = lambda: 0 if fault == "no_seed" else 1
+    view.GetCThreadCount = lambda: 1
     view.GetFirstCThread = lambda: state.thread
     if not hasattr(view, "GetName2"):
         view.GetName2 = lambda: "Detail A"
     if not hasattr(view, "UpdateViewDisplayGeometry"):
-        view.UpdateViewDisplayGeometry = lambda: state.creation_calls.append("update_geometry")
+        view.UpdateViewDisplayGeometry = lambda: state.creation_calls.append(
+            "update_geometry"
+        )
 
-    def insert_thread_callout():
+    def insert_thread_callout() -> None:
         state.creation_calls.append("insert")
         assert state.active_view == "Detail A" and state.selection is state.thread
-        assert not state.writes  # Creation precedes the print-only mutation.
-        if fault != "no_note":
-            state.thread.ThreadCallout = state.note
-        if fault == "creation_thread_replaced":
-            state.thread = SimpleNamespace(ThreadCallout=state.note, GetNext=lambda: None, GetAnnotation=lambda: object())
-        return None  # IDrawingDoc.InsertThreadCallout is VT_VOID.
-
-    def activate_view(name):
-        state.active_view = name
-        return True
-
-    def clear_selection(_all):
-        state.selection = None
+        state.thread.ThreadCallout = state.note
 
     manager = SimpleNamespace(
         GetSelectedObjectCount2=lambda _mark: int(state.selection is not None),
-        GetSelectedObjectType3=lambda _index, _mark: 1 if fault == "creation_wrong_type" else 39,
+        GetSelectedObjectType3=lambda _index, _mark: 39,
         GetSelectedObject6=lambda _index, _mark: state.selection,
     )
     draw = SimpleNamespace(
-        SelectionManager=manager, ClearSelection2=clear_selection,
-        ActivateView=activate_view, InsertThreadCallout=insert_thread_callout,
+        SelectionManager=manager,
+        ClearSelection2=lambda _all: setattr(state, "selection", None),
+        ActivateView=lambda name: setattr(state, "active_view", name) is None,
+        InsertThreadCallout=insert_thread_callout,
     )
-    if missing_callout:
-        state.thread.ThreadCallout = None
-    if fault == "no_note":
-        state.thread.ThreadCallout = None
-    elif fault == "unexpected_text":
-        state.text = "M6 X 1-6g"
-    elif fault == "part_owner":
-        annotation.OwnerType = 3
-    elif fault == "other_view_owner":
-        annotation.Owner = object()
-    def same(first, second):
-        observed("identity", None)
-        if fault == "identity_unsupported":
-            return 2
-        if fault == "owner_comparison_unsupported" and state.writes and first is annotation.Owner and second is annotation.Owner:
-            return 2
-        return int(first is second)
-
     adapter = SimpleNamespace(
-        swApp=SimpleNamespace(IsSame=same), currentModel=draw,
+        swApp=SimpleNamespace(IsSame=lambda first, second: int(first is second)),
+        currentModel=draw,
         _get_attr_or_call=lambda native, member: getattr(native, member)(),
     )
     return adapter, view, state
+
+
+def test_print_native_thread_callout_rejects_stale_part_class_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A stale part carrying UNC-2A instead of PRINT_THREAD_CALLOUT must fail loud."""
+    adapter, view, state = _native_thread_note_adapter(
+        text=spec.THREAD_CALLOUT.replace("\n", "\r\n")
+    )
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+    with pytest.raises(RuntimeError, match="unexpected native lever thread callout"):
+        drawing._print_native_thread_callout(adapter, view)
+    assert state.writes == []
+
+
+def test_ensure_hidden_thread_callout_layer_rejects_failures(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Layer creation and non-visible/non-printable readback failures must raise."""
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+
+    refused_mgr = SimpleNamespace(
+        GetLayer=lambda _name: None,
+        AddLayer=lambda *_args: 0,
+    )
+    refused_adapter = SimpleNamespace(
+        currentModel=SimpleNamespace(GetLayerManager=lambda: refused_mgr)
+    )
+    with pytest.raises(RuntimeError, match="failed to add hidden cosmetic-thread callout layer"):
+        drawing._ensure_hidden_thread_callout_layer(refused_adapter)
+
+    class _PrintableLayer:
+        Visible = True
+        Printable = True
+
+    stuck_mgr = SimpleNamespace(GetLayer=lambda _name: _PrintableLayer())
+    stuck_adapter = SimpleNamespace(
+        currentModel=SimpleNamespace(GetLayerManager=lambda: stuck_mgr)
+    )
+    with pytest.raises(RuntimeError, match="did not remain hidden"):
+        drawing._ensure_hidden_thread_callout_layer(stuck_adapter)

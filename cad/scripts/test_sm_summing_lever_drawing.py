@@ -1116,9 +1116,12 @@ def test_receiver_tap_drill_depth_is_unbanded_on_saved_part_and_verified_in_draw
                 return item.length
         raise AssertionError("unexpected callout variable")
 
-    monkeypatch.setitem(
-        sys.modules, "win32com.client.dynamic", SimpleNamespace(Dispatch=lambda ole: ole)
-    )
+    fake_dynamic = SimpleNamespace(Dispatch=lambda ole: ole)
+    fake_client = SimpleNamespace(dynamic=fake_dynamic)
+    fake_win32com = SimpleNamespace(client=fake_client)
+    monkeypatch.setitem(sys.modules, "win32com", fake_win32com)
+    monkeypatch.setitem(sys.modules, "win32com.client", fake_client)
+    monkeypatch.setitem(sys.modules, "win32com.client.dynamic", fake_dynamic)
     monkeypatch.setattr(drawing, "_early_bound", _early)
 
     drawing._dress_bracket_depth_callout(
