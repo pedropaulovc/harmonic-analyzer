@@ -126,21 +126,22 @@ def choose_parallel(
     grip_needed: float = 0.0,
 ) -> ParallelChoice:
     """Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): of
-    the owned parallel ``heights``, the shortest that stands the setup's
-    lowest cut at the jaws at least ``stickout_min`` over the jaw tops.
+    the owned parallel ``heights``, and whatever the setup stands on now
+    (``now``: the bed, a riser, a stack), the shortest that stands the
+    setup's lowest cut at the jaws at least ``stickout_min`` over the jaw
+    tops.
 
-    On the parallels it stands on now (``now``) the cut is ``stickout``
-    over the jaw tops and the lowest point anything reaches between the
-    jaws ``bed_air`` over the vise bed; a parallel taller by d raises both
-    by d. The pick must also keep ``floor`` over the bed and leave the part
-    ``grip_needed`` in jaws ``jaw_height`` tall; a part standing on the
-    parallels is gripped ``jaw_height`` minus their height. Shorter than the
-    pick would leave the cut under ``stickout_min``; taller, more air than
-    the rule's least."""
+    On ``now`` the cut is ``stickout`` over the jaw tops and the lowest
+    point anything reaches between the jaws ``bed_air`` over the vise bed;
+    a support taller by d raises both by d. The pick must also keep
+    ``floor`` over the bed and leave the part ``grip_needed`` in jaws
+    ``jaw_height`` tall; a part standing on its support is gripped
+    ``jaw_height`` minus its height. Shorter than the pick would leave the
+    cut under ``stickout_min``; taller, more air than the rule's least."""
     need = stickout_min - stickout
     if bed_air is not None:
         need = max(need, floor - bed_air)
-    owned = sorted(float(h) for h in heights)
+    owned = sorted({*(float(h) for h in heights), float(now)})
     fit = [h for h in owned if h - now >= need - 1e-6]
     if not fit:
         tallest = owned[-1]
@@ -656,7 +657,7 @@ def setup_by_program(plan: dict[str, Any], program_names: Sequence[str]) -> dict
     return found
 
 
-def _vise_parallel_height(plan: dict[str, Any], vh: Any) -> float | None:
+def vise_parallel_height(plan: dict[str, Any], vh: Any) -> float | None:
     """Resolve ``parallel_height_mm`` from a dict or list-of-dicts ``vise_hold``."""
     if isinstance(vh, dict):
         if "parallel_height_mm" not in vh:
@@ -1062,7 +1063,7 @@ def append_fixtures(
             vh = su.get("vise_hold") if isinstance(su, dict) else None
             side_clearances = ovr.get("side_clearances")
             z_shifts = ovr.get("z_shifts")
-            vh_par_h = None if "parallel_height" in ovr else _vise_parallel_height(plan, vh)
+            vh_par_h = None if "parallel_height" in ovr else vise_parallel_height(plan, vh)
             if fixed and moving and ("parallel_height" in ovr or vh_par_h is not None):
                 par_h = float(ovr["parallel_height"]) if "parallel_height" in ovr else float(vh_par_h)
                 par_layout = ovr.get(

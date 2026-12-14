@@ -630,8 +630,8 @@ def travel_findings(directory: Path, clampings, travel: dict[str, float]) -> lis
 # Rule T-grip's report beside the posted programs (no task output: like the
 # as-machined report it is rewritten every run and never shipped).
 GRIP_NAME = "grip.json"
-_GRIP_OK = "ok"
-_GRIP_NO_CUT = "no cut at the jaws"
+GRIP_OK = "ok"
+GRIP_NO_CUT = "no cut at the jaws"
 _TOL_MM = 1e-6
 
 
@@ -696,17 +696,19 @@ def grip_report(expectations, directory: Path, plan: dict[str, Any], shop: dict[
 
     A tool section is in the vise when its expectations declare vise jaws
     (:func:`_section_inputs`). Each such section's ``stickout_mm`` is the
-    lowest Z its milling reaches with the cutter's edge within the
-    jaw-clearance floor of a jaw (:func:`_gcode.jaw_reach`) over the jaws'
-    top; its ``bed_air_mm`` the lowest point anything reaches between the
-    jaws over the vise bed, the jaws' height (``workholding.vise-pm-6``)
-    under their top. Both are differences, so the sections of one setup
-    compare whatever Z0 each file uses. A setup (``setup_by_program``) takes
-    its sections' least of each, its parallels from its ``vise_hold``, and
-    :func:`_cam_fixtures.choose_parallel` picks the owned parallel the rule
-    wants, keeping the floor over the bed and the grip ``limits``
+    lowest Z its milling reaches over a jaw or with the cutter's edge within
+    the jaw-clearance floor of a jaw's face (:func:`_gcode.jaw_reach`) over
+    the jaws' top (``inside_stickout_mm``, for the record, the same of its
+    lowest milling anywhere between the jaws); its ``bed_air_mm`` the lowest
+    point anything reaches between the jaws over the vise bed, the jaws'
+    height (``workholding.vise-pm-6``) under their top. All are differences,
+    so the sections of one setup compare whatever Z0 each file uses. A
+    setup (``setup_by_program``) takes its sections' least of each, its
+    support height from its ``vise_hold`` ``parallel_height_mm``, and
+    :func:`_cam_fixtures.choose_parallel` picks the height the rule wants,
+    keeping the floor over the bed and the grip ``limits``
     (``vise_grip_min_mm``, ``vise_grip_fraction_min`` × its
-    ``part_height_mm``). ``status`` is ``ok`` when that is the parallel it
+    ``part_height_mm``). ``status`` is ``ok`` when that is the height it
     stands on; ``no cut at the jaws`` when no milling comes near a jaw (the
     rule does not apply); otherwise what is wrong."""
     rule = vise_grip_rule()
@@ -737,6 +739,7 @@ def grip_report(expectations, directory: Path, plan: dict[str, Any], shop: dict[
                 "cut_z_mm": reach.cut_z,
                 "cut_line": reach.cut_line or None,
                 "stickout_mm": None if reach.cut_z is None else reach.cut_z - top,
+                "inside_stickout_mm": None if reach.milled_z is None else reach.milled_z - top,
                 "bed_air_mm": None if reach.low_z is None else reach.low_z - (top - jaw_height),
             })
     rows: list[dict[str, Any]] = []
@@ -753,15 +756,19 @@ def grip_report(expectations, directory: Path, plan: dict[str, Any], shop: dict[
         row["stickout_mm"] = min((s["stickout_mm"] for s in cuts), default=None)
         row["cut_program"] = min(cuts, key=lambda s: s["stickout_mm"])["program"] if cuts else None
         row["bed_air_mm"] = min(beds, default=None)
+        # Not the rule's: the lowest milling anywhere between the jaws (a
+        # pocket, a bore, a profile inside a gripped frame) over their top.
+        row["inside_stickout_mm"] = min((s["inside_stickout_mm"] for s in mine if s["inside_stickout_mm"] is not None),
+                                        default=None)
         try:
-            now = _cam_fixtures._vise_parallel_height(plan, su.get("vise_hold"))
+            now = _cam_fixtures.vise_parallel_height(plan, su.get("vise_hold"))
         except ValueError as exc:
             now, why = None, str(exc)
         else:
             why = "its vise_hold names no parallel_height_mm"
         row["parallel_now_mm"] = now
         if not cuts:
-            row.update(status=_GRIP_NO_CUT, suggested_mm=None, suggested_stickout_mm=None, reason="")
+            row.update(status=GRIP_NO_CUT, suggested_mm=None, suggested_stickout_mm=None, reason="")
         elif now is None:
             row.update(status="parallel unknown", suggested_mm=None, suggested_stickout_mm=None,
                        reason=why if index else "no plan setup runs these programs")
@@ -780,7 +787,7 @@ def grip_report(expectations, directory: Path, plan: dict[str, Any], shop: dict[
             if choice.height is None:
                 status = "no owned parallel"
             elif abs(choice.height - now) < _TOL_MM:
-                status = _GRIP_OK
+                status = GRIP_OK
             elif row["stickout_mm"] < rule["stickout_after_cut_min_mm"] - _TOL_MM:
                 status = "too low"
             else:
@@ -809,7 +816,7 @@ def _grip_breaks(report: dict[str, Any]) -> list[tuple[str, str]]:
     found = []
     least = _inch(report["rule"]["stickout_after_cut_min_mm"])
     for row in report["setups"]:
-        if row["status"] in (_GRIP_OK, _GRIP_NO_CUT):
+        if row["status"] in (GRIP_OK, GRIP_NO_CUT):
             continue
         pick = (f"the rule picks {_inch(row['suggested_mm'], 4)} in (air {_inch(row['suggested_stickout_mm'])} in)"
                 if row["suggested_mm"] is not None else row["reason"])

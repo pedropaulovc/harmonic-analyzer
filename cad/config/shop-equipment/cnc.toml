@@ -202,17 +202,19 @@ cite = [
 
 # Rule T-grip, how high a part stands in the PM 6 in vise (workholding.vise-pm-6,
 # jaws 1.7695 in over the bed slideway): pick the parallels so that the lowest
-# Z any milling cutter reaches at the jaws (its edge within the jaw-clearance
-# floor of a jaw in plan) stands at least stickout_after_cut_min_mm above the
-# jaw tops, and of the parallels that do, the one leaving the least (the
-# deepest grip; with 1/8 in steps it lands in [.125, .250) in). The floor
-# above still holds every cutter move, and so do limits.vise_grip_min_mm and
-# limits.vise_grip_fraction_min (cad/process/shop/common.toml). Drill points
-# and pockets that stay off the jaws do not count. parallel_heights_mm are the
-# heights of the owned parallels (fixtures.parallels-lms-1232: 1/2 to 1-5/8 in
-# by 1/8 in, four of each), the only heights the rule chooses from.
-# cam_nc.grip_rows reports it for every vise section into grip.json beside the
-# posted programs; a recipe with ENFORCE_GRIP = True fails on it.
+# Z any milling cutter reaches over a jaw, or with its edge within the
+# jaw-clearance floor of a jaw's face, stands at least
+# stickout_after_cut_min_mm above the jaw tops, and of the heights that do,
+# the one leaving the least (the deepest grip; with 1/8 in steps it lands in
+# [.125, .250) in). The floor above still holds every cutter move, and so do
+# limits.vise_grip_min_mm and limits.vise_grip_fraction_min
+# (cad/process/shop/common.toml). Drill points, pockets and profiles that
+# stay off the jaws, and ends overhanging them, do not count.
+# parallel_heights_mm are the heights of the owned parallels
+# (fixtures.parallels-lms-1232: 1/2 to 1-5/8 in by 1/8 in, four of each);
+# the rule picks from them or keeps what the setup stands on now (the bed, a
+# riser). cam_nc.grip_report reports it for every vise setup into grip.json
+# beside the posted programs; a recipe with ENFORCE_GRIP = True fails on it.
 [cnc.vise-grip]
 stickout_after_cut_min_mm = 3.175
 parallel_heights_mm = [12.7, 15.875, 19.05, 22.225, 25.4, 28.575, 31.75, 34.925, 38.1, 41.275]

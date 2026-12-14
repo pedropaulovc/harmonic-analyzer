@@ -1762,6 +1762,29 @@ def test_t_grip_keeps_the_bed_floor_and_the_grip_limits_or_says_why_not():
     assert deep.height is None and "tallest owned parallels (1.6250 in)" in deep.reason
 
 
+def test_t_grip_keeps_a_part_on_the_bed_when_no_parallel_leaves_less_air():
+    pick = dict(stickout_min=3.175, jaw_height=_VISE_JAW_H)
+    # On the bed the cut stands .200 over the jaws: every parallel adds air.
+    on_bed = _cam_fixtures.choose_parallel(_OWNED, 0.0, 0.200 * _IN, **pick)
+    assert on_bed.height == 0.0 and on_bed.stickout / _IN == pytest.approx(0.200)
+    # .050 is too little; the shortest owned parallel (1/2 in) is the pick.
+    raised = _cam_fixtures.choose_parallel(_OWNED, 0.0, 0.050 * _IN, **pick)
+    assert raised.height == pytest.approx(0.5 * _IN) and raised.stickout / _IN == pytest.approx(0.550)
+
+
+def test_jaw_reach_ignores_an_end_past_the_jaws_but_records_milling_between_them(tmp_path):
+    jaws = [{"x": j["x"], "y": j["y"]} for j in _GRIP_JAWS]
+    # Facing an end that overhangs the jaws' X -80..80 at Z 1, then a pocket
+    # to Z 2 between them: neither is a cut at the jaws.
+    nc = _program(tmp_path, (
+        "G0 X95 Y-30 Z10\nG1 Z1 F300\nG1 Y10\nG0 Z10\n"
+        "G0 X0 Y-10\nG1 Z2\nG1 X5\nG0 Z10\n"
+    ))
+    reach = _gcode.jaw_reach(nc, 6.35, jaws, 1.0)
+    assert reach.milled and reach.cut_z is None
+    assert reach.milled_z == pytest.approx(2.0)
+
+
 def _grip_setup(tmp_path, parallel_in: float, *, cut_in: float = 0.730):
     """A face skim to ``cut_in`` passing over both jaws, posted as P1, in a
     one-setup plan on ``parallel_in`` parallels."""

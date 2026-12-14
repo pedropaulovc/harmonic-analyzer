@@ -49,10 +49,52 @@ def _in(mm: float | None, places: int = 3) -> str:
     return "" if mm is None else f"{mm / _IN:.{places}f}"
 
 
+def compliant(row: dict) -> str:
+    """``y`` when the setup stands on the height rule T-grip picks, ``n``
+    when it does not (too low, more grip available, no owned parallel
+    will do), ``n/a`` when no milling comes near a jaw and ``?`` when the
+    plan does not say what it stands on."""
+    if row["status"] == cam_nc.GRIP_OK:
+        return "y"
+    if row["status"] == cam_nc.GRIP_NO_CUT:
+        return "n/a"
+    return "?" if row["parallel_now_mm"] is None else "n"
+
+
+def summary(reports: list[dict], skipped: dict[str, str]) -> str:
+    """One row per subsystem prefix (``ch``, ``dt``, ...): stems read and
+    skipped, vise setups by :func:`compliant`."""
+    counts: dict[str, dict[str, int]] = {}
+    for report in reports:
+        tally = counts.setdefault(report["stem"].split("_")[0], {})
+        tally["stems"] = tally.get("stems", 0) + 1
+        for row in report["setups"]:
+            key = compliant(row)
+            tally[key] = tally.get(key, 0) + 1
+    for stem in skipped:
+        tally = counts.setdefault(stem.split("_")[0], {})
+        tally["skipped"] = tally.get("skipped", 0) + 1
+    lines = [
+        "| prefix | stems read | stems skipped | vise setups | compliant | non-compliant | rule n/a | parallels unknown |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for prefix in sorted(counts):
+        t = counts[prefix]
+        setups = sum(t.get(k, 0) for k in ("y", "n", "n/a", "?"))
+        lines.append(f"| {prefix} | {t.get('stems', 0)} | {t.get('skipped', 0)} | {setups} | {t.get('y', 0)} "
+                     f"| {t.get('n', 0)} | {t.get('n/a', 0)} | {t.get('?', 0)} |")
+    return "\n".join(lines)
+
+
 def markdown(reports: list[dict], skipped: dict[str, str]) -> str:
     lines = [
-        "| stem | setup | programs | parallels now | jaw top Z | lowest cut Z | stickout | status | rule picks | air on it |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        summary(reports, skipped),
+        "",
+        "Inches. Jaw top and lowest cut Z in the program's frame; air: lowest cut Z at the jaws over the jaw tops.",
+        "",
+        "| stem | setup | programs | parallels now | jaw top Z | lowest cut Z at the jaws | air over jaws "
+        "| rule picks | air on it | compliant | status | lowest milling between the jaws, over their top |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for report in reports:
         sections = {s["program"]: s for s in report["sections"]}
@@ -62,9 +104,10 @@ def markdown(reports: list[dict], skipped: dict[str, str]) -> str:
             lines.append(
                 f"| {report['stem']} | {row['setup'] or '?'} {row['title']} | {', '.join(row['programs'])} "
                 f"| {_in(row['parallel_now_mm'], 4)} | {_in(cut.get('jaw_top_mm'), 4)} | {_in(cut.get('cut_z_mm'), 4)} "
-                f"| {_in(row['stickout_mm'])} | {status} | {_in(row['suggested_mm'], 4)} | {_in(row['suggested_stickout_mm'])} |"
+                f"| {_in(row['stickout_mm'])} | {_in(row['suggested_mm'], 4)} | {_in(row['suggested_stickout_mm'])} "
+                f"| {compliant(row)} | {status} | {_in(row['inside_stickout_mm'])} |"
             )
-    lines += [f"| {stem} | skipped: {why} | | | | | | | | |" for stem, why in skipped.items()]
+    lines += [f"| {stem} | skipped: {why} | | | | | | | | | | |" for stem, why in skipped.items()]
     return "\n".join(lines)
 
 

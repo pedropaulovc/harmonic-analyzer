@@ -2097,32 +2097,41 @@ class JawReach:
     """How low one tool section goes at a vise's jaws and between them
     (:func:`jaw_reach`). ``milled``: the section feeds sideways somewhere (a
     drill, spot or reamer section only plunges). ``cut_z``: the lowest Z a
-    feed move of a milling section reaches with its cutter's edge within
-    ``near`` of a jaw in plan, at line ``cut_line`` (None when it never comes
-    that near: a pocket or a bore inside the part). ``low_z``: the lowest Z
-    any move reaches between the jaws, drill points included (None when
-    none does)."""
+    feed move of a milling section reaches over a jaw or with its cutter's
+    edge within ``near`` of a jaw's face, inside the jaw's length, at line
+    ``cut_line`` (None when it never comes that near: a pocket or a bore
+    inside the part, an end overhanging the jaws). ``milled_z``: the lowest
+    Z a milling section's feed reaches anywhere between the jaws. ``low_z``:
+    the lowest Z any move reaches between the jaws, drill points included.
+    Each is None when no such point exists."""
 
     milled: bool
     cut_z: float | None
     cut_line: int
+    milled_z: float | None
     low_z: float | None
 
 
-def _between_jaws(jaws: Sequence[dict], x, y):
-    """Which (``x``, ``y``) (arrays) lie between ``jaws`` ({``x``, ``y``}
-    spans) in plan: across the jaws, between the two facing sides of the
-    first two; along them, inside their span. One jaw alone (its mate a
-    block the recipe declares otherwise) bounds only one side: its across
-    axis is its shorter one, and every point off it inside its span counts."""
-    spans = [(tuple(sorted(j["x"])), tuple(sorted(j["y"]))) for j in jaws]
+def _jaw_axes(spans: Sequence[tuple[tuple[float, float], tuple[float, float]]]) -> tuple[int, int]:
+    """(across, along) axis indices of vise jaws given as sorted (X, Y)
+    spans: across is the axis the first two are apart on; one jaw alone
+    lies along its longer side."""
     if len(spans) >= 2:
-        (ax, ay), (bx, by) = spans[:2]
+        (_ax, ay), (_bx, by) = spans[:2]
         across = 1 if (ay[1] <= by[0] or by[1] <= ay[0]) else 0
     else:
         (ax, ay), = spans
         across = 1 if ay[1] - ay[0] <= ax[1] - ax[0] else 0
-    along = 1 - across
+    return across, 1 - across
+
+
+def _between_jaws(spans, x, y):
+    """Which (``x``, ``y``) (arrays) lie between the jaws' sorted (X, Y)
+    ``spans`` in plan: across the jaws, between the two facing sides of the
+    first two; along them, inside their span. One jaw alone (its mate a
+    block the recipe declares otherwise) bounds only one side: every point
+    off it inside its length counts."""
+    across, along = _jaw_axes(spans)
     coords = (x, y)
     lo = min(s[along][0] for s in spans)
     hi = max(s[along][1] for s in spans)
@@ -2146,17 +2155,26 @@ def jaw_reach(section: Program, radius: float, jaws: Sequence[dict], near: float
     )
     x, y, low, _high, rapid, lines = _section_samples(section)
     if not len(x):
-        return JawReach(milled, None, 0, None)
-    between = _between_jaws(jaws, x, y)
+        return JawReach(milled, None, 0, None, None)
+    spans = [(tuple(sorted(j["x"])), tuple(sorted(j["y"]))) for j in jaws]
+    between = _between_jaws(spans, x, y)
     low_z = float(low[between].min()) if between.any() else None
-    cut_z, cut_line = None, 0
-    if milled:
-        edge = np.min([_footprint_distance({"x": j["x"], "y": j["y"]}, x, y) for j in jaws], axis=0) - radius
-        at = ~rapid & (edge < near - _TOL_MM)
-        if at.any():
-            k = int(np.argmin(np.where(at, low, math.inf)))
-            cut_z, cut_line = float(low[k]), int(lines[k])
-    return JawReach(milled, cut_z, cut_line, low_z)
+    if not milled:
+        return JawReach(False, None, 0, None, low_z)
+    cutting = ~rapid
+    milled_z = float(low[between & cutting].min()) if (between & cutting).any() else None
+    across, along = _jaw_axes(spans)
+    coords = (x, y)
+    at = np.zeros(np.shape(x), dtype=bool)
+    for span in spans:
+        (a0, a1), (c0, c1) = span[along], span[across]
+        gap = np.maximum(np.maximum(c0 - coords[across], coords[across] - c1), 0.0)
+        at |= (coords[along] >= a0 - _TOL_MM) & (coords[along] <= a1 + _TOL_MM) & (gap - radius < near - _TOL_MM)
+    at &= cutting
+    if not at.any():
+        return JawReach(True, None, 0, milled_z, low_z)
+    k = int(np.argmin(np.where(at, low, math.inf)))
+    return JawReach(True, float(low[k]), int(lines[k]), milled_z, low_z)
 
 
 def _move_distance(m: Move, point: Point) -> float:
