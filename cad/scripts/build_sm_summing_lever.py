@@ -1415,7 +1415,7 @@ def longitudinal_root_families() -> tuple[tuple[str, float, float], ...]:
 def longitudinal_root_geometry(x_sign: float, face_y: float) -> tuple[
     float, tuple[float, float], tuple[float, float], tuple[tuple[float, float], ...]
 ]:
-    """Signed junction X, tangent R.040 cylinder and two inboard edge runs.
+    """Signed junction X, tangent R.13 cylinder and two inboard edge runs.
 
     The fillet circle is externally tangent to the pivot cylinder and tangent
     to the plate or web face. Its centre is R beyond that face, at distance
@@ -1424,7 +1424,7 @@ def longitudinal_root_geometry(x_sign: float, face_y: float) -> tuple[
     Cap-root corner patches get a one-radius neighbourhood in the native
     audit; neither outside body end is selected.
     """
-    radius = RIB_BLEND_R
+    radius = MILLED_CORNER_R
     if (
         not all(math.isfinite(value) for value in (face_y, radius, CYL_R, PLATE_L))
         or not 0.0 < abs(face_y) < CYL_R
@@ -1468,10 +1468,21 @@ def counter_flank_crease_x() -> float:
     return crease
 
 
-# The corner families a 1/4 in cutter leaves at the printed local limit
-# (sm_summing_lever_cut_spec.MILLED_CORNER_R); every other family is modelled at
-# the title block's R.040 MAX.
-MILLED_CORNER_FAMILIES = ("WebBossCornerFillets", "CounterWebSideRootFillets")
+# All concave body-root fillet families carry the uniform R.13 cast-blend
+# radius (sm_summing_lever_cut_spec.MILLED_CORNER_R, #4541), surfaced natively
+# by the 1/4 in carbide ball end mill; in-sketch rib flank runouts stay at
+# RIB_BLEND_R (R.040 MAX).
+MILLED_CORNER_FAMILIES = (
+    "RibCounterRootFillets",
+    "RibRootFillets",
+    "CoefficientUndersideRootFillets",
+    "CoefficientTopRootFillets",
+    "CounterWebTopRootFillets",
+    "CounterWebUndersideRootFillets",
+    "WebBossCornerFillets",
+    "CounterWebJunctionFillets",
+    "CounterWebSideRootFillets",
+)
 
 
 def root_family_radius(name: str) -> float:
@@ -1565,7 +1576,7 @@ def rib_root_edge_families() -> tuple[tuple[str, list[list[float]], float], ...]
         families.append((
             name,
             [[edge_x, face_y, (start + end) / 2.0] for start, end in runs],
-            sum(end - start for start, end in runs) + 4.0 * RIB_BLEND_R,
+            sum(end - start for start, end in runs) + 4.0 * MILLED_CORNER_R,
         ))
     # Each web side arc leaving the boss at its Z quadrant, across the web:
     # before the boss rim's rounds, which then end on these corners.
@@ -1582,7 +1593,7 @@ def rib_root_edge_families() -> tuple[tuple[str, list[list[float]], float], ...]
     families.append((
         "CounterWebJunctionFillets",
         web_picks,
-        math.tau * ANCHOR_R + 2.0 * COUNTER_WEB_T + 2.0 * RIB_T + 12.0 * RIB_BLEND_R,
+        math.tau * ANCHOR_R + 2.0 * COUNTER_WEB_T + 2.0 * RIB_T + 12.0 * MILLED_CORNER_R,
     ))
     # Each web side arc leaving the pivot cylinder, across the web.
     families.append((
@@ -1609,11 +1620,11 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
         _, center, tangent, runs = longitudinal_root_geometry(x_sign, face_y)
         y_sign = math.copysign(1.0, face_y)
         # A finite one-radius cap-corner neighbourhood surrounds the exact
-        # straight-run tangent section. This is not an allowance for the
-        # cap-root families, whose reach/entry/radius bounds remain unchanged.
+        # straight-run tangent section while staying strictly outside the plate
+        # or web interior (|Y| >= |face_y|).
         envelope = (
-            tuple(sorted((tangent[0] - x_sign * RIB_BLEND_R, center[0] + x_sign * RIB_BLEND_R))),
-            tuple(sorted((tangent[1] + y_sign * RIB_BLEND_R, face_y - y_sign * RIB_BLEND_R))),
+            tuple(sorted((tangent[0] - x_sign * expected_radius, center[0] + x_sign * expected_radius))),
+            tuple(sorted((tangent[1] + y_sign * expected_radius, face_y))),
             None,
         )
         covered_runs = set()
@@ -1622,30 +1633,32 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
         )
 
         pilot_radius = receiver_pilot_radius_max() + DRILL_WANDER_MAX
-        # This X-disjointness proof covers the finite pilot, with ordinary
-        # free-edge motion and the actual-axis position band. No wall credit
-        # is taken for the material added by the concave blend.
+        # The straight longitudinal tangent on +X stays inboard of the finite
+        # pilot (with ordinary free-edge motion and position band), and every
+        # face stays strictly outside the plate (|Y| >= |face_y|). No wall
+        # credit is taken for the material added by the concave blend.
         receiver_inner_x = (
             min(point[0] for point in LEVER_HOLE_POINTS)
             + PLATE_W_DEVIATIONS[0] - POSITION_BAND - pilot_radius
         )
         if (
-            envelope[0][1] >= min(receiver_inner_x, PLATE_W, RIB_REACH)
-            or not COEFFICIENT_BOTTOM_Y < face_y - y_sign * RIB_BLEND_R < COEFFICIENT_TOP_Y
+            (x_sign > 0.0 and center[0] >= receiver_inner_x)
+            or envelope[0][1] >= min(PLATE_W, RIB_REACH)
+            or not COEFFICIENT_BOTTOM_Y < face_y - y_sign * expected_radius < COEFFICIENT_TOP_Y
         ):
             raise RuntimeError(f"{name}: junction envelope reaches a retained interface")
     elif name == "CounterWebJunctionFillets":
         # Outside the boss and its tap, below its top seat, inboard of the pivot.
         envelope = (
-            (TIP_X - RIB_BLEND_R, counter_flank_crease_x() + RIB_BLEND_R),
-            (-COUNTER_WEB_T / 2.0 - RIB_BLEND_R, COUNTER_WEB_T / 2.0 + RIB_BLEND_R),
-            (-ANCHOR_R - RIB_BLEND_R, ANCHOR_R + RIB_BLEND_R),
+            (TIP_X - expected_radius, counter_flank_crease_x() + expected_radius),
+            (-COUNTER_WEB_T / 2.0 - expected_radius, COUNTER_WEB_T / 2.0 + expected_radius),
+            (-ANCHOR_R - 2.0 * expected_radius, ANCHOR_R + 2.0 * expected_radius),
         )
     elif name == "WebBossCornerFillets":
         # Where each side arc leaves the boss at its Z quadrant, across the web.
         envelope = (
             (TIP_X - expected_radius, TIP_X + expected_radius),
-            (-COUNTER_WEB_T / 2.0 - RIB_BLEND_R, COUNTER_WEB_T / 2.0 + RIB_BLEND_R),
+            (-COUNTER_WEB_T / 2.0 - expected_radius, COUNTER_WEB_T / 2.0 + expected_radius),
             (-ANCHOR_R - expected_radius, ANCHOR_R + expected_radius),
         )
     elif name == "CounterWebSideRootFillets":
@@ -1656,7 +1669,7 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
                 -CYL_R - 2.0 * expected_radius,
                 -math.sqrt(CYL_R**2 - (COUNTER_WEB_T / 2.0) ** 2) + expected_radius,
             ),
-            (-COUNTER_WEB_T / 2.0 - RIB_BLEND_R, COUNTER_WEB_T / 2.0 + RIB_BLEND_R),
+            (-COUNTER_WEB_T / 2.0 - expected_radius, COUNTER_WEB_T / 2.0 + expected_radius),
             None,
         )
         # |Z| band of each side arc's root, keyed by the arc's Z side.
@@ -1721,12 +1734,12 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
             raise RuntimeError(f"{name}: native face escapes the junction envelope: {extrema}")
         if longitudinal is not None:
             if not any(
-                start - 2.0 * MILLED_CORNER_R - RIB_BLEND_R - 1e-5 <= z_min
-                and z_max <= end + 2.0 * MILLED_CORNER_R + RIB_BLEND_R + 1e-5
+                start - 2.0 * MILLED_CORNER_R - expected_radius - 1e-5 <= z_min
+                and z_max <= end + 2.0 * MILLED_CORNER_R + expected_radius + 1e-5
                 for start, end in runs
             ):
                 raise RuntimeError(f"{name}: native face escapes the junction envelope: {extrema}")
-            if surface.IsCylinder() and z_max - z_min > 4.0 * RIB_BLEND_R:
+            if surface.IsCylinder() and z_max - z_min > 4.0 * expected_radius:
                 parameters = tuple(float(value) for value in surface.CylinderParams)
                 if (
                     len(parameters) != 7 or not all(math.isfinite(value) for value in parameters)
@@ -1737,7 +1750,7 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
                 ):
                     raise RuntimeError(f"{name}: native cylinder is not the tangent junction blend: {parameters}")
                 for index, (start, end) in enumerate(runs):
-                    if z_min <= start + 2.0 * RIB_BLEND_R and z_max >= end - 2.0 * RIB_BLEND_R:
+                    if z_min <= start + 2.0 * expected_radius and z_max >= end - 2.0 * expected_radius:
                         covered_runs.add(index)
         if radius is not None:
             if not math.isfinite(radius) or not math.isclose(

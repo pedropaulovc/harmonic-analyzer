@@ -20,7 +20,6 @@ from sm_summing_lever_cut_spec import (
     KNIFE_RIDGES_IN_LINE,
     KNIFE_SHANK_CLEARANCE,
     KNIFE_SLOT_END_R_MAX,
-    MILLED_CORNER_COUNT,
     RIDGE_ABOVE_C,
     RIDGE_ABOVE_C_PLACES,
 )
@@ -29,9 +28,9 @@ from sm_summing_lever_spec import COEFFICIENT_T, COEFFICIENT_T_DEVIATIONS, HOLE_
 # Marked-dimension contract. build_sm_summing_lever marks these.
 # Sizes every cast contour: coefficient plate, counter-web side radius,
 # positive rib profile, boss, and trunnion envelope/length/knife-edge radius.
-# The title block governs inside-corner R.040 MAX; modelled rib blends remain
-# native controls. The twelve corners a 1/4 in cutter leaves print one local
-# limit on a web-to-boss corner (sm_summing_lever_cut_spec.MILLED_CORNER_R).
+# The title block governs unnoted inside corners (R.040 MAX); the uniform R.13
+# body cast-fillet radius prints once on a web-to-boss corner
+# (sm_summing_lever_cut_spec.MILLED_CORNER_R, #4541).
 # Detail E sizes the +Z knife-insert slot (both are one cut) from a hidden
 # reference sketch.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
@@ -91,8 +90,6 @@ DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
     ("KnifeEnvelopeReference", "LowerFlankToSide"): "2X PER STUB ",
     # A linear dimension across the plan's cylinder band prints no Ø itself.
     ("CylinderReference", "CylinderDia"): "<MOD-DIAM>",
-    # The local corner limit's count, on the one corner that carries it.
-    ("WebBossCornerFillets", "MilledCornerRadius"): f"{MILLED_CORNER_COUNT}X R",
     # Detail E shows the +Z slot; the -Z one is the same cut.
     ("KnifeSlotReference", "KnifeSlotLength"): "2X ",
     ("KnifeSlotReference", "KnifeSlotWidth"): "2X ",
@@ -166,6 +163,7 @@ DRAWING_NOTES = "\n".join(
     (f"{KNIFE_SEAT_NOTE}. KNIFE-EDGE SEAT IN {KNIFE_MOUNT_NUMBER}", BUILT_UP_PERMISSION_NOTE)
 )
 DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
+    "MilledCornerRadius": "BODY FILLETS\nUNLESS NOTED",
     "RidgeFromLeft": KNIFE_SEAT_NOTE_LINK,
     "RidgeFromRight": KNIFE_SEAT_NOTE_LINK,
     "FlankToSide": KNIFE_SEAT_NOTE_LINK,

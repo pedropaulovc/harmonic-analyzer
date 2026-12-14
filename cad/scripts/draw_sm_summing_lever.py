@@ -125,6 +125,7 @@ from sm_summing_lever_notes import (
     RECEIVER_ISOMETRIC_OCTANT,
 )
 from sm_summing_lever_cut_spec import (
+    BODY_FILLET_SCOPE,
     CREST_ABOVE_C,
     DRAWING_PRECISION,
     KNIFE_INSERT_BAR_DIA,
@@ -139,7 +140,6 @@ from sm_summing_lever_cut_spec import (
     KNIFE_SLOT_FLOOR_Y,
     KNIFE_SLOT_L,
     KNIFE_SLOT_W,
-    MILLED_CORNER_COUNT,
     MILLED_CORNER_R,
     PLATE_TOP_Y_LIMITS,
     RIDGE_ABOVE_C,
@@ -546,7 +546,7 @@ requirement(
             ((_CUT, "MILLED_CORNER_R"), (_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "TOP_KEEP")),
         ),
         "corner_r_nominal": (MILLED_CORNER_R, ((_CUT, "MILLED_CORNER_R"),)),
-        "corner_count": (MILLED_CORNER_COUNT, ((_CUT, "MILLED_CORNER_COUNT"),)),
+        "corner_scope": (BODY_FILLET_SCOPE, ((_CUT, "BODY_FILLET_SCOPE"),)),
         # Covered material: the crests bound the part in Y.
         "extent_y": ([-RIB_WRAP_R, RIB_WRAP_R], ((_SPEC, "RIB_WRAP_R"),)),
     },
@@ -2235,13 +2235,12 @@ TOP_KEEP = {
     # The boss's diameter names the web arcs' ends under its value; its
     # four lines stand left of its leader, above the anchor tap's callout.
     "AnchorOuterDia": (0.145, 0.168),
-    # The local corner limit, on the web-to-boss corner (owner rulings
-    # 2026-12-02, Q28 A and Q28b A): one row below and left of the corner,
-    # its right end left of the boss X location's extension line (x 0.1972),
-    # so the leader rises at about 70 deg through the fillet's centre onto
-    # the arc (farm r13: from (0.175, 0.118) it ran up that extension line
-    # and its shelf touched the 3.00; its reason rows read as rationale).
-    "MilledCornerRadius": (0.184, 0.111),
+    # The uniform body-fillet radius (R.13 / BODY FILLETS / UNLESS NOTED),
+    # on the web-to-boss corner (#4541, Q28 A / Q28b A): three compact rows
+    # (12 chars max) placed left of the boss X location's extension line
+    # (x 0.1972) and clear above EdgeRibThickness (y 0.1035), so the leader
+    # rises cleanly through the fillet's centre onto the arc.
+    "MilledCornerRadius": (0.178, 0.114),
     # Plan geometry: the cylinder band x 0.2286..0.2417, the -Z plate end at
     # y 0.1713 with its stub to 0.1821, the +Z end at 0.0919, the summation
     # web's arcs from the boss (x 0.2021) to the cylinder ends.
