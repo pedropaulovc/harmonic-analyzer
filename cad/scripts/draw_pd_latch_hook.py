@@ -11,18 +11,19 @@ edge -- lands where the layout puts it):
   radius (shortened leader: the centre is off the sheet) and 32.6 deg roll
   angle, the inside tab radius and 35 deg tab angle, plus the straight's
   length and tab end's X as references;
-* ``*Right`` (looking -X, Z running left): the width, the root relief and
-  the full round; the pin hole's size/process and note 2 (its centre
-  transferred at assembly) on a leader to its rim; left of it the formed
-  overall height, a reference from the ear's top edge to the full round's
-  tip; beside it the flat pattern, the part's hidden ``FlatBlank`` reference
-  sketch shown in this view only (labelled FLAT PATTERN (BEFORE FORMING AND
-  DRILLING); its outline black at the visible-edge weight, its bend
-  centrelines black thin dashed lines with property-linked reference bend
-  callouts): the blank across the bend, the arm's two strip widths (its
-  controlling widths), its developed stations of the taper and the round's
-  centre (centre-marked), the overall flat-blank length as a reference, and
-  the bend centrelines' references;
+* ``*Right`` (looking -X, Z running left): the width and the root relief;
+  the pin hole's size/process and note 2 (its centre transferred at
+  assembly) on a leader to its rim; left of it the formed overall height, a
+  reference from the ear's top edge to the full round's tip; beside it the
+  flat pattern, the part's hidden ``FlatBlank`` reference sketch shown in
+  this view only (labelled FLAT PATTERN (BEFORE FORMING AND DRILLING); its
+  outline black at the visible-edge weight, its bend centrelines black thin
+  dashed lines with property-linked reference bend callouts): the blank
+  across the bend, the arm's two strip widths (its controlling widths), the
+  true-shape full round ``(R.225) FULL ROUND`` reference on the flat
+  semicircle, its developed stations of the taper and the round's centre
+  (centre-marked), the overall flat-blank length as a reference, and the
+  bend centrelines' references;
 * ``*Bottom`` (looking +Y, X right, Z up), projected under the front view
   (third angle, so unlabelled): the base length, the ear height and the
   inside bend.
@@ -260,19 +261,20 @@ FRONT_KEEP = {
         TAB_C_L[1] + 26.0 * math.sin(math.radians(_TAB_LEADER_DEG)),
     ),
 }
-# Side view: the width left of the ear, the root relief right of its corner,
-# the round under the tip; the flat's length above it over the ear bend's
-# centreline; its two strip widths (the arm's controlling widths) left of
-# it, between the views (the lower width placed in the clean straight run
-# well below the roll bend line); its developed stations stacked to its right,
-# the longer outside (the roll's centreline among them, its text clear below
-# the taper's), the tab's centreline chained under the round's centre with
-# its text placed above the round centreline so the outermost overall flat
-# blank length runs clear along the bottom tip.
+# Side view: the width left of the ear, the root relief right of its corner;
+# the flat's length above it over the ear bend's centreline; its two strip
+# widths (the arm's controlling widths) and the true-shape full round
+# reference ((R.225) FULL ROUND) left of it, between the views (the lower
+# width placed in the clean straight run well below the roll bend line); its
+# developed stations stacked to its right, the longer outside (the roll's
+# centreline among them, its text clear below the taper's), the tab's
+# centreline chained under the round's centre with its text placed above the
+# round centreline so the outermost overall flat blank length runs clear
+# along the bottom tip.
 RIGHT_KEEP = {
     "Width": _right(26.0, 4.0),
     "RootR": _right(-4.0, -8.0),
-    "RoundR": _right(-6.0, -95.0),
+    "FlatRoundR": _flat(7.0, -93.0),
     "FlatBendC": _flat(FLAT_GAP + FLAT_BEND_C / 2.0, 14.0),
     "FlatLength": _flat(FLAT_GAP + FLAT_LENGTH / 2.0, 19.5),
     "FlatArmW": _flat(10.0, -12.0),
@@ -300,7 +302,7 @@ CALLOUTS_ABOVE = {
 # words (rule 7): they end on the full round's centre mark.
 CALLOUTS_BELOW = {
     "ScrewDia": f"{SCREW_HOLE_CALLOUT}\n{SCREW_HOLE_MATE}\n{SCREW_HOLE_WALL_TEXT}",
-    "RoundR": ROUND_CALLOUT,
+    "FlatRoundR": ROUND_CALLOUT,
 }
 # The flat pattern's full-round centre in FlatBlank sketch (u, v) = model
 # (-Z, Y): DevRoundC and FlatTabC end on it, so it carries a centre mark, a
@@ -817,6 +819,24 @@ def _set_radius_arrows_inside(
         raise RuntimeError(f"radii not set arrows-inside: {sorted(remaining)}")
 
 
+def _set_radial_reference_dimension(
+    adapter: Any, annotation: Any, *, label: str
+) -> Any:
+    """Parenthesize one radial dimension while preserving its ASME R prefix."""
+    annotation = _early_bound(annotation, "IAnnotation")
+    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+    display.SetText(1, "(R")  # swDimensionTextPrefix
+    display.SetText(2, ")")  # swDimensionTextSuffix
+    prefix = str(display.GetText(1) or "")
+    suffix = str(display.GetText(2) or "")
+    if (prefix, suffix) != ("(R", ")"):
+        raise RuntimeError(
+            f"failed to parenthesize radius {label}: prefix={prefix!r}, suffix={suffix!r}"
+        )
+    adapter.currentModel.EditRebuild3()
+    return display
+
+
 @_telemetry.traced("drawing.latch_hook.pin_hole_note")
 def _pin_hole_note(adapter: Any, right: Any) -> None:
     """The pin hole's size and note 2 on a leader to its rim on the side view.
@@ -1219,11 +1239,14 @@ def build(adapter: Any) -> dict[str, str]:
     _shorten_radii(adapter, annotations, SHORTENED_RADII)
     _set_radius_arrows_inside(adapter, annotations, INSIDE_RADIUS_ARROWS)
     # The straight's length, the tab-end X, the flat pattern's bend
-    # centrelines and the full round's radius print as references.
+    # centrelines and the flat full round's radius print as references.
     by_name = {dimension_name(adapter, a): a for a in annotations}
-    references = REFERENCE_DIMENSIONS | BEND_LINE_DIMENSIONS | {ROUND_REFERENCE}
+    references = REFERENCE_DIMENSIONS | BEND_LINE_DIMENSIONS
     for name in sorted(references):
         set_reference_dimension(adapter, by_name[name], label=f"MHA-PD-14 {name}")
+    _set_radial_reference_dimension(
+        adapter, by_name[ROUND_REFERENCE], label=f"MHA-PD-14 {ROUND_REFERENCE}"
+    )
     _overall_reference(adapter, right)
     _flat_overall_reference(adapter, right, top_in_view, tip_in_view)
     _flat_bend_callouts(adapter, right)

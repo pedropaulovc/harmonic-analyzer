@@ -531,8 +531,9 @@ ARM_WIDTH_DIMENSIONS = frozenset({"FlatArmW", "FlatLowW"})
 # stations' baseline, the tab's chained on from the full round's centre.
 BEND_LINE_DIMENSIONS = frozenset({"FlatBendC", "FlatRollC", "FlatTabC"})
 # The full round's radius follows from the .45 low width it rounds (review
-# 6: printed bare it took the .XXX row's tighter band), so a reference.
-ROUND_REFERENCE = "RoundR"
+# 6: printed bare it took the .XXX row's tighter band), so a reference on the
+# flat pattern's true-shape semicircular tip: (R.225) FULL ROUND.
+ROUND_REFERENCE = "FlatRoundR"
 # The roll and tab bend angles (32.6 deg, 35 deg): driven angular dimensions
 # in ArmProfile governed by the title block's ±1 deg angular row (not in
 # FORMED_DIMENSIONS).
@@ -548,8 +549,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         | ANGLE_DIMENSIONS
     ),
     "RootRelief": {"RootR"},
-    "RoundProfile": {"RoundR"},
-    FLAT_SKETCH: {"FlatLength", "DevTaper1", "DevTaper2", "DevRoundC"}
+    FLAT_SKETCH: {"FlatLength", "DevTaper1", "DevTaper2", "DevRoundC", ROUND_REFERENCE}
     | ARM_WIDTH_DIMENSIONS
     | BEND_LINE_DIMENSIONS,
 }
@@ -575,9 +575,14 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         },
     },
     "RootRelief": {"RootR": ROOT_R_PLACES},
-    "RoundProfile": {"RoundR": ROUND_R_PLACES},
     FLAT_SKETCH: {
-        name: ARM_WIDTH_PLACES if name in ARM_WIDTH_DIMENSIONS else FLAT_PLACES
+        name: (
+            ROUND_R_PLACES
+            if name == ROUND_REFERENCE
+            else ARM_WIDTH_PLACES
+            if name in ARM_WIDTH_DIMENSIONS
+            else FLAT_PLACES
+        )
         for name in sorted(DRAWING_DIMENSIONS[FLAT_SKETCH])
     },
 }

@@ -346,7 +346,7 @@ def _texts() -> dict[str, tuple[float, ...]]:
         "ScrewX1": 4, "ScrewX2": 4, "ScrewY": 4, "ScrewDia": 11,
         "RollStart": 8, "RollAngle": 5, "TabEndX": 6, "TabAngle": 3,
         "StraightLen": 6, "RollR": 10, "TabR": 9,
-        "Width": 3, "RootR": 4, "RoundR": 7,
+        "Width": 3, "RootR": 4, "FlatRoundR": 7,
         "FlatLength": 4, "FlatArmW": 3, "FlatLowW": 3, "FlatBendC": 5,
         "DevTaper1": 4, "DevTaper2": 4, "DevRoundC": 4,
         "FlatRollC": 6, "FlatTabC": 5,

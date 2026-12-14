@@ -35,9 +35,11 @@ from __future__ import annotations
 
 import math
 import sys
+from typing import Any
 
 from _appearance import apply_material
 from _check import check
+from _com import _early_bound, _read_member
 from _document_units import apply_package_model_units
 from _dimensions import drive_dimension, name_dimensions, set_global
 from _extrude import extrude_at_offset
@@ -569,6 +571,47 @@ def _arm_profile(adapter) -> SketchDims:
     return dims
 
 
+def _add_radial_reference_dimension(
+    adapter: Any,
+    arc: str,
+    text_xy: tuple[float, float],
+    label: str,
+    *,
+    expected_mm: float,
+) -> Any:
+    """Create and verify a driven radial dimension on a sketch arc."""
+    from solidworks_mcp.adapters import sw_type_info as _sw_type_info
+    from solidworks_mcp.adapters.solidworks.sketch import _select_sketch_entities
+
+    model = adapter.currentModel
+    model.ClearSelection2(True)
+    _select_sketch_entities(adapter, [arc], 0)
+    extension = _sw_type_info.early_bound_or_flag(
+        model.Extension, "IModelDocExtension", "AddSpecificDimension"
+    )
+    display, status = extension.AddSpecificDimension(
+        text_xy[0] / 1000.0,
+        text_xy[1] / 1000.0,
+        0.0,
+        5,  # swDimensionType_e.swRadialDimension
+        0,
+    )
+    model.ClearSelection2(True)
+    if display is None:
+        raise RuntimeError(f"{label}: AddSpecificDimension(radial) failed ({status})")
+    display = _early_bound(display, "IDisplayDimension")
+    dimension = _early_bound(display.GetDimension2(0), "IDimension")
+    dimension.DrivenState = 1  # swDimensionDrivenState_e.swDimensionDriven
+    if int(_read_member(dimension, "DrivenState")) != 1:
+        raise RuntimeError(f"{label}: radial dimension did not become driven")
+    actual_mm = abs(float(_read_member(dimension, "SystemValue")) * 1000.0)
+    if abs(actual_mm - expected_mm) > 1e-4:
+        raise RuntimeError(
+            f"{label}: radial dimension measured {actual_mm:.6f} mm, expected {expected_mm:.6f} mm"
+        )
+    return display
+
+
 def _flat_blank(adapter) -> SketchDims:
     """The flat pattern in the open Right-plane sketch: its outline ordinary
     sketch geometry, so the drawing draws it continuous (the chain font of
@@ -742,6 +785,16 @@ def _flat_blank(adapter) -> SketchDims:
             adapter, ref, f"{line}.end", "vertical_distance", value, name
         )
         dims.record(name)
+    # Driven radial dimension on the true-shape semicircular tip so the sheet
+    # prints (R.225) FULL ROUND on the flat pattern rather than the formed view.
+    _add_radial_reference_dimension(
+        adapter,
+        tip,
+        (_FLAT_ROUND_C[0] - 12.0, _FLAT_ROUND_C[1] - 3.0),
+        "FlatRoundR",
+        expected_mm=ROUND_R,
+    )
+    dims.record("FlatRoundR")
     return dims
 
 
