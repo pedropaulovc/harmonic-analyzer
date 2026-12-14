@@ -441,6 +441,7 @@ def test_configuration_creators_have_explicit_saved_cache_coverage() -> None:
         "build_ch_vn_channel_spring_installed",
         "build_dt_vn_post_mount_screw",
         "build_pd_vn_transgear_pivot_screw",
+        "build_pd_vn_transgear_pivot_spring",
         "build_sm_vn_boss_hook",
         "build_sm_vn_knife_hanger_stud",
     }
@@ -510,7 +511,7 @@ def test_every_configuration_builder_proves_its_saved_caches_on_reopen(stem) -> 
             and isinstance(node.func, ast.Name)
             and node.func.id == "build_stock_fastener"
             for keyword in node.keywords
-            if keyword.arg == "save_threaded_part"
+            if keyword.arg in ("save_threaded_part", "save_unthreaded_part")
         ]
         assert len(callbacks) == 1 and isinstance(callbacks[0], ast.Name), (
             f"{stem}: configuration author has no proven saved-cache callback"
