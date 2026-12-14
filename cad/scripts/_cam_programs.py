@@ -210,9 +210,8 @@ _PROG_RE = re.compile(r"\b([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\d\d)-([a-z0-9]+(?:-[
 #   "<slug>-<N1>-<s1> through/to/– -<N2>-<s2>"
 _PROG_RANGE_RE = re.compile(
     r"\b([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*"
-    r"\s*(?:[–—-]|\b(?:to|through)\b)\s*"
-    r"(?:\1-|-)?(\d\d)-([a-z0-9]+(?:-[a-z0-9]+)*)\b",
-    re.IGNORECASE,
+    r"(?:\s*[–—]\s*|\s+-\s+|\s+(?i:to|through)\s+)"
+    r"(?:\1-|-)(\d\d)-([a-z0-9]+(?:-[a-z0-9]+)*)\b"
 )
 # Shorthand numeric range after naming a program in the same string: "-12 to -30"
 _SHORT_NUM_RANGE_RE = re.compile(

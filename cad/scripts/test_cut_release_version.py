@@ -860,6 +860,13 @@ def test_rocker_strap_release_binds_six_program_filenames_traveler_and_source_co
     with pytest.raises(RuntimeError, match="missing a non-empty source_commit"):
         cut_release.stage_nc_programs(tmp_path / "stage-blank-commit")
 
+    # An unmanifested stem directory under stage/nc fails loud in nc_provenance.
+    unmanifested_stage = tmp_path / "stage-unmanifested"
+    (unmanifested_stage / "nc" / "rogue_stem").mkdir(parents=True)
+    (unmanifested_stage / "nc" / "rogue_stem" / "rogue-01-cut.nc").write_bytes(b"(rogue)\n")
+    with pytest.raises(RuntimeError, match="staged NC directory.*is missing manifest.json"):
+        cut_release.nc_provenance(unmanifested_stage)
+
     # (e) Valid 6-file set + matching plan.toml + source_commit -> succeeds,
     # and source_commit + 6 filenames appear in PROVENANCE.json and release_notes().
     populate_nc(current_programs, source_commit=commit_sha)

@@ -798,7 +798,9 @@ def nc_provenance(stage: Path) -> dict[str, dict[str, Any]]:
     for stem_dir in sorted(p for p in nc_root.iterdir() if p.is_dir()):
         manifest_path = stem_dir / _cam_programs.MANIFEST_NAME
         if not manifest_path.is_file():
-            continue
+            raise RuntimeError(
+                f"staged NC directory {stem_dir} is missing {manifest_path.name}"
+            )
         recorded = json.loads(manifest_path.read_text(encoding="utf-8"))
         source_commit = recorded.get("source_commit")
         if not isinstance(source_commit, str) or not source_commit.strip():

@@ -253,6 +253,23 @@ def test_handoff_mismatches_are_caught() -> None:
         ("foo-part-01-face", "foo-part-02-finish"),
         {"foo-part"},
     ) == ["foo_part: plan references unknown program 'foo-part-02-ghost'"]
+    # Internal -NN- tokens and prose dashes followed by thread sizes must not
+    # trigger false-positive range endpoints.
+    assert program_name_findings(
+        "foo_part",
+        {
+            "setups": [
+                {
+                    "datum": (
+                        "Run foo-part-01-tap-10-32 and foo-part-02-hub — 10-32 tap; "
+                        "foo-part-02-hub - 12-in rule."
+                    )
+                }
+            ]
+        },
+        ("foo-part-01-tap-10-32", "foo-part-02-hub"),
+        {"foo-part"},
+    ) == []
     assert m6_tool_findings(
         "foo_part", plan, {1: {"em-half"}, 2: {"drill-47"}}, {"foo-part-01-face"}
     ) == [
