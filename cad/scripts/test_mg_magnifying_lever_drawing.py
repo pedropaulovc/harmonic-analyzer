@@ -211,16 +211,55 @@ class _LeverView:
         return self.name
 
 
+class _LeverLayer:
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self._visible = True
+        self._printable = True
+
+    @property
+    def Visible(self) -> bool:
+        return self._visible
+
+    @Visible.setter
+    def Visible(self, value: bool) -> None:
+        self._visible = bool(value)
+        if not self._visible:
+            self._printable = False
+
+    @property
+    def Printable(self) -> bool:
+        return self._printable
+
+
+class _LeverLayerMgr:
+    def __init__(self) -> None:
+        self.layers: dict[str, _LeverLayer] = {}
+
+    def GetLayer(self, name: str):
+        return self.layers.get(name)
+
+    def AddLayer(self, name: str, _desc: str, _color: int, _style: int, _width: int) -> int:
+        if name in self.layers:
+            return 0
+        self.layers[name] = _LeverLayer(name)
+        return 1
+
+
 class _LeverDocument:
     def __init__(self, views):
         self.views = {view.name: view for view in views}
         self.active_view = None
         self.selected = None
+        self.layer_mgr = _LeverLayerMgr()
         self.SelectionManager = SimpleNamespace(
             CreateSelectData=lambda: SimpleNamespace(View=None),
             GetSelectedObjectCount2=lambda _mark: int(self.selected is not None),
             GetSelectedObject6=lambda _index, _mark: self.selected,
         )
+
+    def GetLayerManager(self):
+        return self.layer_mgr
 
     def ActivateView(self, name):
         self.active_view = self.views[name]
@@ -414,16 +453,23 @@ def test_real_recipe_prints_the_free_hemisphere_as_its_native_spherical_radius(m
         right = project(None, front, (controlled.box[3], 0.0, 0.0))[0]
         assert left < finish["edge_xy"][0] < right
         _assert_finish_ink_routes(annotations, finish, captured["notes"][0][2], project, front)
-        assert native_thread.writes == [spec.PRINT_THREAD_CALLOUT.replace("\n", "\r\n")]
-        assert native_thread.note.GetText() == native_thread.writes[0]
+        # Saved part carries PRINT_THREAD_CALLOUT natively; no drawing SetText override (#4558).
+        assert native_thread.writes == []
+        assert native_thread.note.GetText().replace("\r\n", "\n") == spec.PRINT_THREAD_CALLOUT
         assert native_thread.note.GetAnnotation().Visible == 1
+        assert native_thread.note.GetAnnotation().Layer == ""
         assert native_thread.note.GetAnnotation().GetPosition() == (*drawing.DETAIL_THREAD_NOTE_XY, 0.0)
         _assert_detail_thread_ink_routes(annotations, native_thread.note, project, detail)
-        assert all(state.note.GetAnnotation().Visible == 3 for state in other_threads)
-        assert all(state.writes == [] and "UNC-2A" in state.note.GetText() for state in other_threads)
+        hidden_layer = document.layer_mgr.GetLayer(drawing._HIDDEN_THREAD_CALLOUT_LAYER)
+        assert hidden_layer is not None and not hidden_layer.Visible and not hidden_layer.Printable
+        assert all(
+            state.note.GetAnnotation().Visible == 3
+            and state.note.GetAnnotation().Layer == drawing._HIDDEN_THREAD_CALLOUT_LAYER
+            for state in other_threads
+        )
+        assert all(state.writes == [] for state in other_threads)
         assert native_thread.note.GetAnnotation().Owner is detail
         assert native_thread.thread.ThreadCallout is native_thread.note
-        assert "UNC-2A" in native_thread.model_thread.ThreadCallout
         # The incomplete-length qualifier also stays beyond its actual,
         # source-derived tip witness; no fixed sheet-x surrogate.
         incomplete_xy = annotations["IncompleteLength"].GetPosition()
@@ -661,9 +707,10 @@ def _native_thread_note_adapter(*, view=None, attachment_types=(), sheet_owned=F
     """Expose a drawing ICThread/INote graph, separate from native part metadata."""
     view = SimpleNamespace() if view is None else view
     state = SimpleNamespace(
-        text=spec.THREAD_CALLOUT, writes=[], reads=[], entities=tuple(object() for _ in attachment_types),
+        text=spec.PRINT_THREAD_CALLOUT.replace("\n", "\r\n"),
+        writes=[], reads=[], entities=tuple(object() for _ in attachment_types),
         entity_types=tuple(attachment_types), dangling=False,
-        model_thread=SimpleNamespace(ThreadCallout=spec.THREAD_CALLOUT, thread_class="2A"),
+        model_thread=SimpleNamespace(ThreadCallout=spec.PRINT_THREAD_CALLOUT, thread_class="2A"),
     )
     def observed(field, value):
         if state.writes:
@@ -688,6 +735,7 @@ def _native_thread_note_adapter(*, view=None, attachment_types=(), sheet_owned=F
         GetAttachedEntityTypes=attached_types,
         GetAttachedEntityCount3=lambda: observed("attached_count", len(state.entities) + int(fault == "incomplete_attachments")),
         IsDangling=lambda: observed("dangling", state.dangling),
+        Layer="",
     )
     annotation.Visible = 1
     annotation.position = None

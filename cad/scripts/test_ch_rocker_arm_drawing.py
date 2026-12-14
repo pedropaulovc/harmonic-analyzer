@@ -659,8 +659,9 @@ def test_datum_g_and_its_basic_stand_right_of_the_hub_minus_z_face() -> None:
 
 
 def test_top_edge_model_band_is_unchanged_by_the_basic_drawing_override() -> None:
-    """The source keeps its height band and centre equation; the drawing's
-    imported height is BASIC and governed by surface profile."""
+    """Profile and tip-land nominals are authored BASIC on the saved part
+    (#4558) so SLDDRW reopen retains their frames; TOP_EDGE_BAND still feeds
+    the surface-profile zone."""
     from _drawing_contract import model_toleranced_dimensions
 
     upper, lower = ch_rocker_arm_spec.TOP_EDGE_BAND
@@ -668,9 +669,15 @@ def test_top_edge_model_band_is_unchanged_by_the_basic_drawing_override() -> Non
     assert ch_rocker_arm_spec.TOP_EDGE_ABOVE_PIVOT == pytest.approx(8.254)
     assert not hasattr(ch_rocker_arm_notes, "TOP_EDGE_BAND")
     assert ch_rocker_arm_notes.DRAWING_DIMENSIONS["TopEdgeReference"] == {"TopAbovePivot"}
-    assert model_toleranced_dimensions(arm)[("TopEdgeReference", "TopAbovePivot")] == (
-        "*deviations(TOP_EDGE_BAND)"
-    )
+    assert ("TopEdgeReference", "TopAbovePivot") not in model_toleranced_dimensions(arm)
+    assert set(arm.BASIC_DIMENSIONS) == {
+        ("StrapProfile", "TopRadius"),
+        ("StrapProfile", "BottomRadius"),
+        ("StrapProfile", "RodTipLen"),
+        ("StrapProfile", "TipLandAngle"),
+        ("TopEdgeReference", "TopAbovePivot"),
+        ("BottomEdgeReference", "BottomBelowPivot"),
+    }
     assert "TopAbovePivot" in drawing.FRONT_KEEP
     joined = " ".join(
         line.strip() for line in ch_rocker_arm_notes.DRAWING_NOTES.splitlines()
@@ -678,6 +685,23 @@ def test_top_edge_model_band_is_unchanged_by_the_basic_drawing_override() -> Non
     assert "ABOVE THE PIVOT" not in joined
     assert f"+{upper:.2f}/0" not in joined
     assert ch_rocker_arm_notes.DRAWING_PRECISION["TopEdgeReference"]["TopAbovePivot"] == 3
+
+
+def test_imported_profile_basic_verifier_is_readonly_and_rejects_non_basic(monkeypatch) -> None:
+    """#4558: drawing must verify saved-part BASIC without mutating IDimension."""
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+    basic_dim = SimpleNamespace(GetToleranceType=lambda: 1)
+    basic_display = SimpleNamespace(
+        GetDimension2=lambda _i: basic_dim, GetText=lambda _p: ""
+    )
+    drawing._assert_imported_basic(basic_display, label="TopAbovePivot")
+
+    bilateral_dim = SimpleNamespace(GetToleranceType=lambda: 2)
+    bilateral_display = SimpleNamespace(
+        GetDimension2=lambda _i: bilateral_dim, GetText=lambda _p: ""
+    )
+    with pytest.raises(RuntimeError, match="not BASIC on the saved part"):
+        drawing._assert_imported_basic(bilateral_display, label="TopAbovePivot")
 
 
 def test_pivot_bore_is_f_drilled_at_the_drilled_holes_row() -> None:

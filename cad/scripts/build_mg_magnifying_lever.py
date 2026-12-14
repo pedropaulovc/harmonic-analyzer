@@ -32,7 +32,7 @@ from _session import run_build
 from _sketch import SketchDims, add_line_chain, anchor_point_to_origin, blank_reference_sketches, dimension_between, ensure_fully_defined, set_sketch_direct_db
 from mg_lever_thread_joint import INCOMPLETE_THREAD_MAX, ROD_DIA, ROD_LENGTH, THREAD, THREAD_LENGTH, THREAD_ROOT_X, TIP_CHAMFER, TIP_CHAMFER_BAND, TIP_CHAMFER_MAX
 from mg_magnifying_lever_geom import KNIFE_LOCAL_X, KNIFE_LOCAL_Y
-from mg_magnifying_lever_spec import DRAWING_DIMENSIONS, DRAWING_PRECISION, ISO_VIEW_NOTE, SINGLE_LIMITS, SURFACE_FINISHES, THREAD_CALLOUT, UNIT
+from mg_magnifying_lever_spec import DRAWING_DIMENSIONS, DRAWING_PRECISION, ISO_VIEW_NOTE, PRINT_THREAD_CALLOUT, SINGLE_LIMITS, SURFACE_FINISHES, UNIT
 
 PART_NAME = "mg-magnifying-lever"
 MATERIAL = "Brass"
@@ -128,6 +128,11 @@ def _assert_native_thread(adapter, feature_name: str) -> None:
         or not math.isclose(depth, values["ThreadLength"] - values["TipChamfer"], abs_tol=1e-9)
     ):
         raise RuntimeError(f"lever native thread extent differs from ThreadLength/TipChamfer: {depth!r}, {values!r}")
+    callout = str(definition.ThreadCallout or "").replace("\r\n", "\n")
+    if callout != PRINT_THREAD_CALLOUT:
+        raise RuntimeError(
+            f"lever native thread callout {callout!r} differs from authored {PRINT_THREAD_CALLOUT!r}"
+        )
 
 
 def build(adapter) -> dict[str, str]:
@@ -179,7 +184,9 @@ def build(adapter) -> dict[str, str]:
         drive_dimension(adapter, dimension, expression)
     force_rebuild(adapter)
     adapter._zoom_to_fit(adapter.currentModel)
-    thread = check("native quarter-inch external thread", adapter.add_thread(AddThreadParameters(edge_point=[ROD_LENGTH - TIP_CHAMFER, R, 0.0], standard="ansi_inch", size=THREAD, end_type="blind", depth=THREAD_LENGTH - TIP_CHAMFER, note=THREAD_CALLOUT)))
+    # Author the print callout text on the cosmetic-thread feature itself so
+    # SLDDRW reopen/EditRebuild3 never rewrites Detail A back to UNC-2A (#4558).
+    thread = check("native quarter-inch external thread", adapter.add_thread(AddThreadParameters(edge_point=[ROD_LENGTH - TIP_CHAMFER, R, 0.0], standard="ansi_inch", size=THREAD, end_type="blind", depth=THREAD_LENGTH - TIP_CHAMFER, note=PRINT_THREAD_CALLOUT)))
     thread_name = thread.get("name")
     if type(thread_name) is not str or not thread_name:
         raise RuntimeError("native lever thread returned no feature name")

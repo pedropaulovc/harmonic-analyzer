@@ -41,6 +41,7 @@ from _drawing_marks import (
     mark_dimensions_for_drawing,
 )
 from _drawing_precision import apply_drawing_precision
+from _drawing_tolerances import set_dimension_basic_tolerance
 from _feature_tree import name_last_feature
 from _part_checks import report_mass_properties, volume_check
 from _part_properties import part_drawing_unit
@@ -59,6 +60,7 @@ from _sketch_circle import define_circle
 from _turned_corner_volume import arc_fillet_volume_mm3
 from _visibility import blank_reference_geometry
 from dt_cone_gear_tl_index_plate_spec import (
+    BASIC_DIMENSIONS,
     BORE_DIA,
     CBORE_DEPTH,
     CBORE_DIA,
@@ -539,6 +541,17 @@ def build(adapter: Any) -> dict[str, str]:
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
     apply_drawing_precision(adapter, DRAWING_PRECISION)
+    # Author BASIC bolt-circle diameters on the saved part so SLDDRW reopen
+    # retains their frames and leaders without mutating the part in memory (#4558).
+    basic_authored: set[str] = set()
+    for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
+        for dim_name in sorted(dimension_names & BASIC_DIMENSIONS):
+            set_dimension_basic_tolerance(adapter, feature_name, dim_name)
+            basic_authored.add(dim_name)
+    if basic_authored != set(BASIC_DIMENSIONS):
+        raise RuntimeError(
+            f"unmatched BASIC dimensions: {sorted(set(BASIC_DIMENSIONS) - basic_authored)}"
+        )
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)

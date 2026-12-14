@@ -1990,18 +1990,27 @@ def _receiver_model_bands(adapter) -> None:
     from _com import _com_invoke, _early_bound
     from _dimensions import _feature_display_dimensions
     from _drawing_marks import _feature_tree
+    from _printed_tolerance import printed_band_mm
     from magnifying_bracket_joint_layout import THREAD_DEPTH
 
+    if not math.isclose(
+        DRILL_DEPTH_BAND, printed_band_mm(RECEIVER_DRILL_DEPTH_PLACES, unit=UNIT)
+    ):
+        raise RuntimeError(
+            "BracketMountingTaps: tap drill depth band no longer matches the "
+            f"title-block {RECEIVER_DRILL_DEPTH_PLACES}-place row"
+        )
     model = _early_bound(adapter.currentModel, "IPartDoc")
     feature = _early_bound(model.FeatureByName("BracketMountingTaps"), "IFeature")
-    # name -> (nominal mm, (lower, upper) mm, display places)
-    required = {
+    # name -> (nominal mm, (lower, upper) mm | None, display places)
+    # TapDrillDepth inherits the title block's .XX +/-.01 row (swTolNONE on the
+    # saved part so SLDDRW reopen does not re-attach an explicit +/-.01, #4558).
+    required: dict[str, tuple[float, tuple[float, float] | None, int]] = {
         "FullThreadDepth": (
             THREAD_DEPTH, (-THREAD_DEPTH_BAND, THREAD_DEPTH_BAND), RECEIVER_HOLE_PLACES
         ),
         "TapDrillDepth": (
-            DRILL_DEPTH, (-DRILL_DEPTH_BAND, DRILL_DEPTH_BAND),
-            RECEIVER_DRILL_DEPTH_PLACES,
+            DRILL_DEPTH, None, RECEIVER_DRILL_DEPTH_PLACES,
         ),
     }
     matches = {name: [] for name in required}
@@ -2052,46 +2061,62 @@ def _receiver_model_bands(adapter) -> None:
 
 
 def _band_held_dimension(
-    display, dimension, deviations: tuple[float, float], label: str, *, places: int
+    display,
+    dimension,
+    deviations: tuple[float, float] | None,
+    label: str,
+    *,
+    places: int,
 ) -> None:
-    """(lower, upper) tolerance in mm + ``places`` display on an already-resolved
-    dimension: symmetric when the deviations mirror, else bilateral (the
-    by-name ``set_dimension_*_tolerance`` contracts, minus lookup)."""
+    """Apply ``(lower, upper)`` mm tolerance (or ``None`` for title-block
+    ``swTolNONE``) plus ``places`` display precision on an already-resolved
+    dimension."""
     from _com import _bind, _early_bound
     from _drawing_tolerances import _set_tolerance_precision
 
-    lower, upper = deviations
-    kind = 4 if math.isclose(lower, -upper) else 2  # swTolSYMMETRIC / swTolBILAT
     display = _bind(display, "IDisplayDimension")
     dimension = _bind(dimension, "IDimension")
     tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
-    tolerance.Type = kind
-    lower_m, upper_m = lower / 1000.0, upper / 1000.0
-    if not tolerance.SetValues(lower_m, upper_m):
-        raise RuntimeError(f"{label}: SetValues rejected {lower:+g}/{upper:+g} mm")
-    minimum = float(tolerance.GetMinValue())
-    maximum = float(tolerance.GetMaxValue())
-    if (
-        int(tolerance.Type) != kind
-        or abs(minimum - lower_m) > 1e-9
-        or abs(maximum - upper_m) > 1e-9
-    ):
-        raise RuntimeError(
-            f"{label}: tolerance readback type {int(tolerance.Type)} "
-            f"{minimum:g}/{maximum:g} m != type {kind} {lower_m:g}/{upper_m:g} m"
+    if deviations is None:
+        tolerance.Type = 0  # swTolType_e.swTolNONE
+        if int(tolerance.Type) != 0:
+            raise RuntimeError(
+                f"{label}: tolerance readback type {int(tolerance.Type)} != 0 (swTolNONE)"
+            )
+    else:
+        lower, upper = deviations
+        kind = 4 if math.isclose(lower, -upper) else 2  # swTolSYMMETRIC / swTolBILAT
+        tolerance.Type = kind
+        lower_m, upper_m = lower / 1000.0, upper / 1000.0
+        if not tolerance.SetValues(lower_m, upper_m):
+            raise RuntimeError(f"{label}: SetValues rejected {lower:+g}/{upper:+g} mm")
+        minimum = float(tolerance.GetMinValue())
+        maximum = float(tolerance.GetMaxValue())
+        if (
+            int(tolerance.Type) != kind
+            or abs(minimum - lower_m) > 1e-9
+            or abs(maximum - upper_m) > 1e-9
+        ):
+            raise RuntimeError(
+                f"{label}: tolerance readback type {int(tolerance.Type)} "
+                f"{minimum:g}/{maximum:g} m != type {kind} {lower_m:g}/{upper_m:g} m"
+            )
+        _set_tolerance_precision(
+            display, (lower, upper), display_unit=UNIT, label=label,
+            places=places,
         )
-    _set_tolerance_precision(
-        display, (lower, upper), display_unit=UNIT, label=label,
-        places=places,
-    )
     display = _early_bound(display, "IDisplayDimension")
     do_not_change = -1  # swDimensionPrecisionSettings_e
     display.SetPrecision3(places, do_not_change, do_not_change, do_not_change)
     if int(display.GetPrimaryPrecision2()) != places:
         raise RuntimeError(f"{label}: display precision did not persist")
-    _telemetry.success(
-        f"toleranced {label}: {upper:+g}/{lower:+g} mm ({places} decimals)"
-    )
+    if deviations is None:
+        _telemetry.success(f"unbanded {label}: swTolNONE ({places} decimals)")
+    else:
+        lower, upper = deviations
+        _telemetry.success(
+            f"toleranced {label}: {upper:+g}/{lower:+g} mm ({places} decimals)"
+        )
 
 
 def _as_construction(adapter, entity_id: str) -> None:

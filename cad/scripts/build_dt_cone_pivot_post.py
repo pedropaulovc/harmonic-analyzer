@@ -45,7 +45,10 @@ from _sketch import (
 from _sketch_circle import define_circle
 from _drawing_precision import apply_drawing_precision
 from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawing, mark_dimensions_for_drawing
-from _drawing_tolerances import set_dimension_bilateral_tolerance
+from _drawing_tolerances import (
+    set_dimension_basic_tolerance,
+    set_dimension_bilateral_tolerance,
+)
 from _fit_deviations import deviations
 from _holes import HoleSpec, wizard_holes
 from _named_views import octant_rotation
@@ -57,6 +60,7 @@ from dt_cone_pivot_post_spec import (
     ATTACHMENT_SPACING,
     ATTACHMENT_THRU_DIA,
     ATTACHMENT_X,
+    BASIC_DIMENSIONS,
     BLOCK_HEIGHT,
     BODY_DIA,
     BORE_DIA,
@@ -910,6 +914,17 @@ def build(adapter: Any) -> dict[str, str]:
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
+    # Author BASIC locators on the saved part so SLDDRW reopen retains their
+    # frames without mutating the part in memory (#4558).
+    basic_authored: set[str] = set()
+    for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
+        for dim_name in sorted(dimension_names & BASIC_DIMENSIONS):
+            set_dimension_basic_tolerance(adapter, feature_name, dim_name)
+            basic_authored.add(dim_name)
+    if basic_authored != set(BASIC_DIMENSIONS):
+        raise RuntimeError(
+            f"unmatched BASIC dimensions: {sorted(set(BASIC_DIMENSIONS) - basic_authored)}"
+        )
     # Decimal places select the title-block general band and are owned by the part.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     author_part_pmi(

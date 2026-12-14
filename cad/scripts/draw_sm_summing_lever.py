@@ -2407,10 +2407,14 @@ def _dress_bracket_depth_callout(callout: Any) -> None:
             DRILL_DEPTH_BAND, printed_band_mm(RECEIVER_DRILL_DEPTH_PLACES, unit=UNIT)
         ):
             raise RuntimeError("bracket tap drill depth must retain its ordinary symmetric band")
-        # As for the knife-mount drill-angle callout, suppress only the
-        # variable's explicit band. Native .26 then inherits .XX ±.01;
-        # the source Hole Wizard dimension keeps its bounded symmetric band.
-        variable.ToleranceType = 0  # swTolType_e.swTolNONE
+        # The source Hole Wizard dimension must arrive with swTolNONE (0) so
+        # native .26 inherits .XX ±.01 persistently across SLDDRW reopen (#4558);
+        # clearing ToleranceType in the drawing alone reverts to ±.01 on rebuild.
+        if int(variable.ToleranceType) != 0:
+            raise RuntimeError(
+                f"bracket mounting callout {variable_name} imported tolerance type "
+                f"{int(variable.ToleranceType)} != 0 (swTolNONE); rebuild source part"
+            )
         length.Precision = RECEIVER_DRILL_DEPTH_PLACES
         if (
             int(variable.ToleranceType) != 0

@@ -37,7 +37,6 @@ from _drawing_common import (
 )
 from _drawing_dimensions import (
     assert_imported_precision,
-    set_basic_dimensions,
     set_dimension_callouts,
 )
 from _drawing_gdt import add_feature_control_frame
@@ -450,6 +449,30 @@ def _position_index_holes(adapter: Any, view: Any) -> None:
     )
 
 
+def _assert_basic_dimensions(
+    adapter: Any, annotations: list[Any], names: frozenset[str]
+) -> None:
+    """Prove imported BASIC dimensions arrived BASIC from the saved part."""
+    remaining = set(names)
+    for annotation in annotations:
+        name = dimension_name(adapter, annotation)
+        if name not in remaining:
+            continue
+        display = _early_bound(
+            _early_bound(annotation, "IAnnotation").GetSpecificAnnotation(),
+            "IDisplayDimension",
+        )
+        model_dimension = _early_bound(display.GetDimension2(0), "IDimension")
+        if model_dimension is None or int(model_dimension.GetToleranceType()) != 1:
+            raise RuntimeError(f"{name}: imported dimension is not BASIC on the saved part")
+        below_text = str(display.GetText(4) or "")
+        if below_text:
+            raise RuntimeError(f"{name} BASIC dimension retained below-text {below_text!r}")
+        remaining.remove(name)
+    if remaining:
+        raise RuntimeError(f"BASIC dimensions missing from sheet: {sorted(remaining)}")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source index plate missing: {SOURCE}")
@@ -503,7 +526,7 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_callouts(adapter, annotations, part.CALLOUTS_ABOVE, location="above")
     set_dimension_callouts(adapter, annotations, part.CALLOUTS_BELOW)
     assert_imported_precision(adapter, annotations, part.DRAWING_PRECISION_BY_NAME)
-    set_basic_dimensions(adapter, annotations, part.BASIC_DIMENSIONS)
+    _assert_basic_dimensions(adapter, annotations, part.BASIC_DIMENSIONS)
     for name in NEAR_SIDE_DIAMETERS:
         matches = [a for a in annotations if dimension_name(adapter, a) == name]
         if len(matches) != 1:

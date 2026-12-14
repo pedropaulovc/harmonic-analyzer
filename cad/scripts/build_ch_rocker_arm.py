@@ -86,7 +86,7 @@ from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_dimension_insert import add_angular_reference_dimension
 from _drawing_prefix import set_dimension_prefix
 from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawing, mark_dimensions_for_drawing
-from _drawing_tolerances import set_dimension_bilateral_tolerance, set_dimension_symmetric_tolerance
+from _drawing_tolerances import set_dimension_basic_tolerance, set_dimension_symmetric_tolerance
 from _fit_deviations import deviations
 from _part_pmi import author_part_pmi
 from _saved_part_guard import require_saved_drawing_properties
@@ -121,12 +121,22 @@ from ch_rocker_arm_spec import (
     TOP_ARC_LEN,
     SURFACE_FINISHES,
     TOP_EDGE_ABOVE_PIVOT,
-    TOP_EDGE_BAND,
     UNIT,
 )
 
 PART_NAME = "ch-rocker-arm"
 MATERIAL = "Plain Carbon Steel"  # see _appearance.apply_material docstring
+# Profile and tip-land nominals governed by the two arc-system surface-profile
+# frames are authored BASIC on the source part so SLDDRW reopen retains their
+# frames without mutating the part in memory (#4558).
+BASIC_DIMENSIONS: tuple[tuple[str, str], ...] = (
+    ("StrapProfile", "TopRadius"),
+    ("StrapProfile", "BottomRadius"),
+    ("StrapProfile", "RodTipLen"),
+    ("StrapProfile", "TipLandAngle"),
+    ("TopEdgeReference", "TopAbovePivot"),
+    ("BottomEdgeReference", "BottomBelowPivot"),
+)
 
 ARM_THICKNESS = 2.4892  # .098; ch14: p.27 photo callout 2.5 mm (plate thickness, Z)
 # The hub is shorter than the station pitch (#3114): the arms float on the
@@ -889,11 +899,11 @@ def build(adapter) -> dict[str, str]:
     set_dimension_symmetric_tolerance(
         adapter, "Hub", "HubLength", hub_upper, display_unit=UNIT
     )
-    # The top edge's arc-system zone, bilateral (ch_rocker_arm_spec.TOP_EDGE_BAND).
-    set_dimension_bilateral_tolerance(
-        adapter, "TopEdgeReference", "TopAbovePivot", *deviations(TOP_EDGE_BAND),
-        display_unit=UNIT,
-    )
+    # Profile and tip-land nominals are BASIC, governed by the sheet's two
+    # arc-system surface-profile frames (authored on the part so SLDDRW reopen
+    # never reverts them to untoleranced or bilateral text, #4558).
+    for feature_name, dim_name in BASIC_DIMENSIONS:
+        set_dimension_basic_tolerance(adapter, feature_name, dim_name)
     # The hub roots print as the single limit "2X R.008 MAX": both strap faces.
     _hub_root_radius_max_limit(adapter)
     set_dimension_prefix(adapter, "HubRoot", "HubRootRadius", HUB_ROOT_PREFIX)

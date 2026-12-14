@@ -56,7 +56,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 )
 
 from _check import check
-from _com import _early_bound
+from _com import _early_bound, _read_member
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -1970,6 +1970,58 @@ def _add_slide_finishes(adapter: Any, face: Any, back: Any) -> None:
         _set_any_process_finish(adapter, front_symbol, label="front slide finish")
 
 
+def _close_open_documents(adapter: Any) -> None:
+    """Close resident documents by title before reopening the saved sheet."""
+    app = adapter.swApp
+    for _ in range(50):
+        doc = adapter._attempt(
+            lambda: _read_member(app, "IActiveDoc2"), default=None
+        )
+        if doc is None:
+            break
+        title = str(_read_member(doc, "GetTitle") or "")
+        if not title:
+            raise RuntimeError(
+                "resident document has an empty title; refusing CloseDoc('')"
+            )
+        adapter._attempt(lambda t=title: app.CloseDoc(t), default=None)
+    adapter._attempt(lambda: app.CloseAllDocuments(True), default=None)
+
+
+def _reopen_settled_drawing(adapter: Any, *, pdf_title: str) -> dict[str, str]:
+    """Reopen the just-saved drawing from disk and re-export PDF/PNG (#4558).
+
+    SolidWorks computes slightly different section-view hatch boundary clipping
+    between initial ``CreateSectionViewAt5`` creation and deserializing the
+    saved ``.SLDDRW`` via ``OpenDoc6``, while subsequent reopens match the
+    first reopened state identically. Reopening from a sibling staging copy
+    keeps ``OUTPUTS.slddrw`` unlocked for ``finalize_drawing``'s save and puts
+    the built PDF/PNG on the exact post-open rendering state without altering
+    the material hatch pattern or scale.
+    """
+    staging = OUTPUTS.slddrw.with_name(f".{OUTPUTS.slddrw.stem}.reopen.SLDDRW")
+    if staging.exists():
+        staging.unlink()
+    _close_open_documents(adapter)
+    OUTPUTS.slddrw.replace(staging)
+    try:
+        check(f"reopen saved {PART_STEM} drawing", adapter.open_model(str(staging)))
+        return finalize_drawing(
+            adapter,
+            OUTPUTS,
+            pdf_title=pdf_title,
+            scale=SHEET_SCALE,
+            layout=SPEC.layout,
+        )
+    finally:
+        if staging.exists():
+            try:
+                staging.unlink()
+            except OSError:
+                _close_open_documents(adapter)
+                staging.unlink(missing_ok=True)
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -2146,10 +2198,11 @@ def build(adapter: Any) -> dict[str, str]:
 
     # The countersinks' stacked callouts restate the taps, so the Hole
     # Wizard's own "Tapped Hole" note is the one redundant automatic note.
-    return finalize_drawing(
+    pdf_title = "Support Bar Manufacturing Drawing"
+    finalize_drawing(
         adapter,
         OUTPUTS,
-        pdf_title="Support Bar Manufacturing Drawing",
+        pdf_title=pdf_title,
         scale=SHEET_SCALE,
         layout=SPEC.layout,
         redundant_note_substrings=("Tapped Hole",),
@@ -2174,6 +2227,7 @@ def build(adapter: Any) -> dict[str, str]:
             ),
         ),
     )
+    return _reopen_settled_drawing(adapter, pdf_title=pdf_title)
 
 
 def _parse_args() -> argparse.Namespace:
