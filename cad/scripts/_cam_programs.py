@@ -25,7 +25,9 @@ from collections.abc import Iterable
 import functools
 import importlib.util
 from pathlib import Path
+import re
 from types import ModuleType
+from typing import Any
 
 import _buildgraph as _bg
 import _process_plans
@@ -199,3 +201,109 @@ def cam_outputs(stem: str, out: Path = CAD_OUT) -> tuple[Path, ...]:
         directory / CYCLE_TIMES_NAME,
         directory / MANIFEST_NAME,
     )
+
+
+# Program name pattern: <slug>-<NN>-<what-it-cuts>
+_PROG_RE = re.compile(r"\b([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\d\d)-([a-z0-9]+(?:-[a-z0-9]+)*)\b")
+# Program range in prose:
+#   "<slug>-<N1>-<s1> through/to/– <slug>-<N2>-<s2>"
+#   "<slug>-<N1>-<s1> through/to/– -<N2>-<s2>"
+_PROG_RANGE_RE = re.compile(
+    r"\b([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*"
+    r"\s*(?:[–—-]|\b(?:to|through)\b)\s*"
+    r"(?:\1-|-)?(\d\d)-([a-z0-9]+(?:-[a-z0-9]+)*)\b",
+    re.IGNORECASE,
+)
+# Shorthand numeric range after naming a program in the same string: "-12 to -30"
+_SHORT_NUM_RANGE_RE = re.compile(
+    r"(?<![a-z0-9])-(\d\d)\s*(?:[–—-]|\b(?:to|through)\b)\s*-(\d\d)(?![a-z0-9-])",
+    re.IGNORECASE,
+)
+
+
+def _all_strings(value: object) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [s for v in value.values() for s in _all_strings(v)]
+    if isinstance(value, list):
+        return [s for v in value for s in _all_strings(v)]
+    return []
+
+
+def plan_program_slugs(stem: str, root: Path | None = None) -> set[str]:
+    """Dashed program slugs a single or family plan may cite."""
+    base = PROCESS_ROOT if root is None else Path(root)
+    return {s.replace("_", "-") for s in (stem, *_process_plans.part_stems(stem, base))}
+
+
+def program_name_findings(
+    stem: str,
+    plan: dict[str, Any],
+    programs: tuple[str, ...],
+    slugs: set[str] | None = None,
+) -> list[str]:
+    """Every program name cited in ``plan`` exists in ``programs``, and every
+    program in ``programs`` is referenced by ``plan`` (directly, by range, or by
+    its ``NN-<suffix>`` short form)."""
+    if slugs is None:
+        slugs = plan_program_slugs(stem)
+    prog_set = set(programs)
+    texts = _all_strings(plan)
+    findings: list[str] = []
+    seen_unknown: set[str] = set()
+    referenced: set[str] = set()
+    range_covered: set[tuple[str, int]] = set()
+    short_covered: set[str] = set()
+
+    for text in texts:
+        seen_slugs_in_text: set[str] = set()
+        for match in _PROG_RE.finditer(text):
+            slug, num_s, suffix = match.groups()
+            if slug not in slugs:
+                continue
+            seen_slugs_in_text.add(slug)
+            full = f"{slug}-{num_s}-{suffix}"
+            if full not in prog_set:
+                if full not in seen_unknown:
+                    seen_unknown.add(full)
+                    findings.append(f"{stem}: plan references unknown program {full!r}")
+            else:
+                referenced.add(full)
+        for rm in _PROG_RANGE_RE.finditer(text):
+            slug, lo_s, hi_s, hi_suffix = rm.groups()
+            if slug in slugs:
+                hi_full = f"{slug}-{hi_s}-{hi_suffix}"
+                if hi_full not in prog_set:
+                    if hi_full not in seen_unknown:
+                        seen_unknown.add(hi_full)
+                        findings.append(f"{stem}: plan references unknown program {hi_full!r}")
+                else:
+                    referenced.add(hi_full)
+                lo, hi = int(lo_s), int(hi_s)
+                if lo <= hi:
+                    for n in range(lo, hi + 1):
+                        range_covered.add((slug, n))
+        if len(seen_slugs_in_text) == 1:
+            (only_slug,) = seen_slugs_in_text
+            for srm in _SHORT_NUM_RANGE_RE.finditer(text):
+                lo, hi = int(srm.group(1)), int(srm.group(2))
+                if lo <= hi:
+                    for n in range(lo, hi + 1):
+                        range_covered.add((only_slug, n))
+        for prog in programs:
+            # Short form "<NN>-<suffix>" (e.g. pd_transgear_removable program table)
+            match = _PROG_RE.fullmatch(prog)
+            if match:
+                short = f"{match.group(2)}-{match.group(3)}"
+                if re.search(rf"(?<![a-z0-9-]){re.escape(short)}(?![a-z0-9-])", text):
+                    short_covered.add(prog)
+
+    for prog in programs:
+        if prog in referenced or prog in short_covered:
+            continue
+        match = _PROG_RE.fullmatch(prog)
+        if match and (match.group(1), int(match.group(2))) in range_covered:
+            continue
+        findings.append(f"{stem}: recipe program {prog!r} is never referenced in plan.toml")
+    return findings

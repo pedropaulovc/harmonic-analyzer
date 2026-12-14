@@ -20,7 +20,7 @@ FEATURES = export_features.requirement_manifest(STEM)
 
 def test_release_program_contract_keeps_each_face_pass_in_its_own_file() -> None:
     """#4537: a flip is a file boundary, never an M0 inside a face program."""
-    assert tuple(name for name, _ops in RECIPE.PROGRAMS) == (
+    expected = (
         "ch-rocker-strap-01-face-1-rough",
         "ch-rocker-strap-02-face-2-rough",
         "ch-rocker-strap-03-face-1-finish",
@@ -28,6 +28,9 @@ def test_release_program_contract_keeps_each_face_pass_in_its_own_file() -> None
         "ch-rocker-strap-05-hub",
         "ch-rocker-strap-06-outline",
     )
+    assert tuple(name for name, _ops in RECIPE.PROGRAMS) == expected
+    assert _cam_programs.program_names(STEM) == expected
+    assert _cam_programs.program_name_findings(STEM, PLAN, expected) == []
     assert RECIPE.FACE_PASSES == (
         "face_1_rough",
         "face_2_rough",

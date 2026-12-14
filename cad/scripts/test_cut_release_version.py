@@ -515,12 +515,18 @@ def test_release_ships_a_family_traveler_once_and_a_placeholder_per_part(
     with pytest.raises(RuntimeError, match=r"traveler is stale.*common\.toml.*prechips:standing"):
         cut_release.stage_travelers(tmp_path / "stale-standing")
 
-    # A missing placeholder, and any sheet older than either part's manifest,
-    # fails the cut.
+    # A missing placeholder, and any sheet older than plan.toml or either part's
+    # manifest, fails the cut.
     pdfs[2].unlink()
     with pytest.raises(RuntimeError, match="required traveler is missing.*ch-rocker-hub"):
         cut_release.stage_travelers(tmp_path / "missing")
     pdfs[2].write_bytes(b"%PDF-1.4 again")
+    plan_file = process / stem / "plan.toml"
+    newer_plan = pdfs[2].stat().st_mtime + 60
+    os.utime(plan_file, (newer_plan, newer_plan))
+    with pytest.raises(RuntimeError, match=r"traveler is stale.*plan\.toml"):
+        cut_release.stage_travelers(tmp_path / "stale-plan")
+    os.utime(plan_file, (0, 0))
     newer = manifests[1].stat().st_mtime + 60
     os.utime(manifests[1], (newer, newer))
     with pytest.raises(RuntimeError, match="traveler is stale.*ch_rocker_hub"):
@@ -541,11 +547,23 @@ def test_release_stages_every_cam_output_under_nc_and_refuses_missing_or_stale_o
     # A synthetic enrolment of a feature-exporting part, every input of its
     # posted set under tmp_path.
     stem = "ch_rocker_arm"
+    prog_names = ("ch-rocker-arm-01-face", "ch-rocker-arm-02-profile")
     process = tmp_path / "process"
     recipe = process / stem / "cam.py"
     recipe.parent.mkdir(parents=True)
-    recipe.write_bytes(f'STEM = "{stem}"\nPROGRAMS = [("OP1", ()), ("OP2", ())]\n'.encode())
-    (process / stem / "plan.toml").write_bytes(b"[parameters]\nhub_x_mm = 1.0\n")
+    recipe.write_bytes(
+        (
+            f'STEM = "{stem}"\n'
+            f'PROGRAMS = [("{prog_names[0]}", ()), ("{prog_names[1]}", ())]\n'
+        ).encode()
+    )
+    (process / stem / "plan.toml").write_bytes(
+        (
+            "[parameters]\nhub_x_mm = 1.0\n"
+            "[[setups]]\n"
+            f'datum = "Run {prog_names[0]} and {prog_names[1]}."\n'
+        ).encode()
+    )
     (process / "shop").mkdir()
     (process / "shop" / "common.toml").write_bytes(b"[tools]\n")
     runtime = tmp_path / "_freecad_cam_runtime.py"
@@ -573,7 +591,7 @@ def test_release_stages_every_cam_output_under_nc_and_refuses_missing_or_stale_o
     step.write_bytes(b"ISO-10303-21;\n")
     directory = _cam_programs.nc_dir(stem, out)
     directory.mkdir(parents=True)
-    for name in ("OP1", "OP2"):
+    for name in prog_names:
         (directory / f"{name}.nc").write_bytes(f"(PROGRAM {name})\nG0 Z5\n".encode())
     times = directory / _cam_programs.CYCLE_TIMES_NAME
     times.write_bytes(b'{"total_min": 1.0}\n')
@@ -589,31 +607,46 @@ def test_release_stages_every_cam_output_under_nc_and_refuses_missing_or_stale_o
     def sha(path: Path) -> str:
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
+    source_commit = "a" * 40
+
     def write_manifest() -> None:
         manifest.write_bytes(json.dumps({
+            "stem": stem,
+            "source_commit": source_commit,
             "inputs": {name: {"path": p.name, "sha256": sha(p)} for name, p in inputs.items()},
-            "programs": {f"{name}.nc": sha(directory / f"{name}.nc") for name in ("OP1", "OP2")},
+            "programs": {f"{name}.nc": sha(directory / f"{name}.nc") for name in prog_names},
             "cycle_times": sha(times),
         }).encode())
 
     write_manifest()
-    names = ["OP1.nc", "OP2.nc", "cycle_times.json", "manifest.json"]
+    names = [f"{prog_names[0]}.nc", f"{prog_names[1]}.nc", "cycle_times.json", "manifest.json"]
     stage = tmp_path / "stage"
     staged = cut_release.stage_nc_programs(stage)
     assert staged == [f"nc/{stem}/{name}" for name in names]
     assert sorted(path.name for path in (stage / "nc" / stem).iterdir()) == sorted(names)
     for name in names:
         assert (stage / "nc" / stem / name).read_bytes() == (directory / name).read_bytes()
+    nc_prov = cut_release.nc_provenance(stage)
+    assert nc_prov == {
+        stem: {
+            "source_commit": source_commit,
+            "programs": sorted(f"{n}.nc" for n in prog_names),
+        }
+    }
     facts = {
         "native_documents": 1, "sw_revision": "35", "steps": 1, "stls": 1,
         "assemblies": 1, "pngs": 1, "comparisons": {"pairs": 0, "mean_score": None},
         "size_mb": 1.0, "provenance": {"git": {"commit": "0" * 40}}, "nc": staged,
+        "nc_provenance": nc_prov,
     }
-    assert "`nc/` -- CNC mill G-code for 1 parts" in cut_release.release_notes("v42", facts)
+    notes = cut_release.release_notes("v42", facts)
+    assert "`nc/` -- CNC mill G-code for 1 parts" in notes
+    assert source_commit in notes
     assert "`nc/`" not in cut_release.release_notes("v42", {**facts, "nc": []})
+    assert source_commit not in cut_release.release_notes("v42", {**facts, "nc": []})
 
     # A program edited after posting no longer matches its manifest.
-    (directory / "OP2.nc").write_bytes(b"(PROGRAM OP2)\nG0 Z1\n")
+    (directory / f"{prog_names[1]}.nc").write_bytes(b"(PROGRAM OP2)\nG0 Z1\n")
     with pytest.raises(RuntimeError, match="differs from its manifest"):
         cut_release.stage_nc_programs(tmp_path / "edited")
     write_manifest()
@@ -645,6 +678,247 @@ def test_release_stages_every_cam_output_under_nc_and_refuses_missing_or_stale_o
     monkeypatch.setattr(_cam_programs, "CAM_STEMS", ())
     assert cut_release.stage_nc_programs(tmp_path / "none") == []
     assert not (tmp_path / "none").exists()
+
+
+def test_rocker_strap_release_binds_six_program_filenames_traveler_and_source_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4537: reject obsolete v56 4-file NC sets, leftover .nc files, extra
+    manifest entries, drifted plan.toml citations, and missing source_commit;
+    expose valid 6-file NC provenance in PROVENANCE.json and release_notes()."""
+    import _cam_programs
+    import _process_plans
+    import export_features
+
+    stem = "ch_rocker_strap"
+    current_programs = (
+        "ch-rocker-strap-01-face-1-rough",
+        "ch-rocker-strap-02-face-2-rough",
+        "ch-rocker-strap-03-face-1-finish",
+        "ch-rocker-strap-04-face-2-finish",
+        "ch-rocker-strap-05-hub",
+        "ch-rocker-strap-06-outline",
+    )
+    v56_programs = (
+        "ch-rocker-strap-01-rough-faces",
+        "ch-rocker-strap-02-finish-face-1",
+        "ch-rocker-strap-03-finish-face-2-hub",
+        "ch-rocker-strap-04-outline",
+    )
+    current_plan_text = (
+        "[parameters]\nhub_x_mm = 1.0\n"
+        "[[setups]]\n"
+        'datum = "Programs ch-rocker-strap-01-face-1-rough to -04-face-2-finish '
+        'and ch-rocker-strap-05-hub."\n'
+        "[[setups]]\n"
+        'datum = "Program ch-rocker-strap-06-outline."\n'
+    )
+    v56_plan_text = (
+        "[parameters]\nhub_x_mm = 1.0\n"
+        "[[setups]]\n"
+        'datum = "Programs ch-rocker-strap-01-rough-faces, '
+        'ch-rocker-strap-02-finish-face-1, ch-rocker-strap-03-finish-face-2-hub, '
+        'ch-rocker-strap-04-outline."\n'
+    )
+    shorthand_drift_plan_text = (
+        "[parameters]\nhub_x_mm = 1.0\n"
+        "[[setups]]\n"
+        'datum = "Programs ch-rocker-strap-01-face-1-rough to -04-outline, '
+        'ch-rocker-strap-05-hub, ch-rocker-strap-06-outline."\n'
+    )
+
+    process = tmp_path / "process"
+    recipe = process / stem / "cam.py"
+    recipe.parent.mkdir(parents=True)
+    recipe.write_text(
+        f'STEM = "{stem}"\nPROGRAMS = {[(name, ()) for name in current_programs]!r}\n',
+        encoding="utf-8",
+    )
+    plan_file = process / stem / "plan.toml"
+    plan_file.write_text(current_plan_text, encoding="utf-8")
+    (process / "shop").mkdir()
+    (process / "shop" / "common.toml").write_bytes(b"[tools]\n")
+    runtime = tmp_path / "_freecad_cam_runtime.py"
+    runtime.write_bytes(b"# runtime\n")
+    gcode = tmp_path / "_gcode.py"
+    gcode.write_bytes(b"# gcode\n")
+    cnc = tmp_path / "shop-equipment" / "cnc.toml"
+    cnc.parent.mkdir()
+    cnc.write_bytes(b"[cnc.jaw-clearance]\njaw_clearance_min_mm = 1.0\n")
+    machine = cnc.parent / "pm-30mv.fcm"
+    machine.write_bytes(b"{}\n")
+    out = tmp_path / "cad" / "out"
+
+    monkeypatch.setattr(_cam_programs, "CAM_STEMS", (stem,))
+    monkeypatch.setattr(_cam_programs, "PROCESS_ROOT", process)
+    monkeypatch.setattr(_cam_programs, "RUNTIME_PATH", runtime)
+    monkeypatch.setattr(_cam_programs, "GCODE_PATH", gcode)
+    monkeypatch.setattr(_cam_programs, "CNC_EQUIPMENT_PATH", cnc)
+    monkeypatch.setattr(_cam_programs, "MACHINE_PATH", machine)
+    monkeypatch.setattr(_process_plans, "PROCESS_ROOT", process)
+    monkeypatch.setattr(_process_plans, "SHOP_DIR", process / "shop")
+    monkeypatch.setattr(cut_release, "CAD_ROOT", out.parent)
+
+    features, step = export_features.bundle_paths(stem, out)
+    features.parent.mkdir(parents=True)
+    features.write_bytes(b'part = "fixture"\n')
+    step.write_bytes(b"ISO-10303-21;\n")
+
+    directory = _cam_programs.nc_dir(stem, out)
+    directory.mkdir(parents=True)
+    times = directory / _cam_programs.CYCLE_TIMES_NAME
+    times.write_bytes(b'{"total_min": 4.2}\n')
+    manifest = directory / _cam_programs.MANIFEST_NAME
+    inputs = {
+        "features": features,
+        "step": step,
+        "plan": plan_file,
+        "shop/common.toml": process / "shop" / "common.toml",
+        "shop-equipment/cnc.toml": cnc,
+        "shop-equipment/pm-30mv.fcm": machine,
+        "recipe": recipe,
+        "runtime": runtime,
+        "gcode": gcode,
+    }
+    commit_sha = "1234567890abcdef1234567890abcdef12345678"
+
+    def sha(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def populate_nc(
+        names: tuple[str, ...],
+        *,
+        source_commit: str | None = commit_sha,
+        extra_manifest_programs: dict[str, str] | None = None,
+    ) -> None:
+        for old in directory.glob("*.nc"):
+            old.unlink()
+        for name in names:
+            (directory / f"{name}.nc").write_bytes(f"({name})\nG20\nG0 Z0.2\n".encode())
+        programs_map = {f"{name}.nc": sha(directory / f"{name}.nc") for name in names}
+        if extra_manifest_programs:
+            programs_map.update(extra_manifest_programs)
+        payload: dict[str, object] = {
+            "stem": stem,
+            "inputs": {k: {"path": p.name, "sha256": sha(p)} for k, p in inputs.items()},
+            "programs": programs_map,
+            "cycle_times": sha(times),
+        }
+        if source_commit is not None:
+            payload["source_commit"] = source_commit
+        manifest.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+    # (a) v56 4-file staged set against current 6-file PROGRAMS -> rejected.
+    populate_nc(v56_programs)
+    with pytest.raises(RuntimeError, match="required NC output is missing"):
+        cut_release.stage_nc_programs(tmp_path / "stage-v56-only")
+
+    # (b1) 6 valid .nc files + leftover v56 .nc file in source dir -> rejected.
+    populate_nc(current_programs)
+    leftover = directory / "ch-rocker-strap-04-outline.nc"
+    leftover.write_bytes(b"(v56 leftover)\n")
+    with pytest.raises(RuntimeError, match="NC directory.*expected.*from current PROGRAMS"):
+        cut_release.stage_nc_programs(tmp_path / "stage-leftover-src")
+    leftover.unlink()
+
+    # (b2) 6 valid .nc files + extra manifest entry -> rejected.
+    populate_nc(
+        current_programs,
+        extra_manifest_programs={"ch-rocker-strap-04-outline.nc": "0" * 64},
+    )
+    with pytest.raises(RuntimeError, match="records programs.*expected.*from current PROGRAMS"):
+        cut_release.stage_nc_programs(tmp_path / "stage-extra-manifest")
+
+    # (b3) Pre-existing leftover v56 .nc file inside stage destination dir -> rejected.
+    populate_nc(current_programs)
+    dirty_stage = tmp_path / "stage-dirty-dest"
+    (dirty_stage / "nc" / stem).mkdir(parents=True)
+    (dirty_stage / "nc" / stem / "ch-rocker-strap-04-outline.nc").write_bytes(b"(stale)\n")
+    with pytest.raises(RuntimeError, match="staged NC directory.*expected.*from current PROGRAMS"):
+        cut_release.stage_nc_programs(dirty_stage)
+
+    # (c1) 6 valid .nc files + plan.toml citing v56's 4 filenames -> rejected.
+    plan_file.write_text(v56_plan_text, encoding="utf-8")
+    populate_nc(current_programs)
+    with pytest.raises(RuntimeError, match="traveler plan.*disagrees with staged NC programs"):
+        cut_release.stage_nc_programs(tmp_path / "stage-v56-plan")
+
+    # (c2) 6 valid .nc files + plan.toml shorthand range citing drifted suffix -> rejected.
+    plan_file.write_text(shorthand_drift_plan_text, encoding="utf-8")
+    populate_nc(current_programs)
+    with pytest.raises(RuntimeError, match="unknown program 'ch-rocker-strap-04-outline'"):
+        cut_release.stage_nc_programs(tmp_path / "stage-shorthand-drift")
+
+    # Restore current plan.
+    plan_file.write_text(current_plan_text, encoding="utf-8")
+
+    # (d) Missing or blank source_commit in manifest.json -> rejected.
+    populate_nc(current_programs, source_commit=None)
+    with pytest.raises(RuntimeError, match="missing a non-empty source_commit"):
+        cut_release.stage_nc_programs(tmp_path / "stage-no-commit")
+    populate_nc(current_programs, source_commit="   ")
+    with pytest.raises(RuntimeError, match="missing a non-empty source_commit"):
+        cut_release.stage_nc_programs(tmp_path / "stage-blank-commit")
+
+    # (e) Valid 6-file set + matching plan.toml + source_commit -> succeeds,
+    # and source_commit + 6 filenames appear in PROVENANCE.json and release_notes().
+    populate_nc(current_programs, source_commit=commit_sha)
+    good_stage = tmp_path / "stage-good"
+    staged = cut_release.stage_nc_programs(good_stage)
+    expected_nc = sorted(f"{n}.nc" for n in current_programs)
+    assert staged == [
+        *(f"nc/{stem}/{n}.nc" for n in current_programs),
+        f"nc/{stem}/cycle_times.json",
+        f"nc/{stem}/manifest.json",
+    ]
+    assert sorted(p.name for p in (good_stage / "nc" / stem).glob("*.nc")) == expected_nc
+
+    monkeypatch.setattr(
+        cut_release,
+        "_git_provenance",
+        lambda version: {
+            "commit": commit_sha,
+            "commit_short": commit_sha[:7],
+            "describe": version,
+            "branch": "main",
+            "remote": "https://github.com/example/harmonic-analyzer",
+            "commit_utc": "2026-12-14T00:00:00Z",
+            "subject": "test",
+            "tag": version,
+            "tree_clean": True,
+            "dirty_files": [],
+        },
+    )
+    monkeypatch.setattr(cut_release, "_git", lambda *_args, **_kwargs: "tester")
+    monkeypatch.setattr(cut_release.platform, "platform", lambda: "offline-test")
+
+    prov = cut_release.write_provenance(good_stage, "v57", "35.0.0", {"nc": staged})
+    written_prov = json.loads((good_stage / "PROVENANCE.json").read_text(encoding="utf-8"))
+    assert prov == written_prov
+    assert written_prov["nc"] == {
+        stem: {
+            "source_commit": commit_sha,
+            "programs": expected_nc,
+        }
+    }
+
+    facts = {
+        "native_documents": 1,
+        "sw_revision": "35.0.0",
+        "steps": 1,
+        "stls": 1,
+        "assemblies": 1,
+        "pngs": 1,
+        "comparisons": {"pairs": 0, "mean_score": None},
+        "size_mb": 1.0,
+        "nc": staged,
+        "provenance": written_prov,
+    }
+    notes = cut_release.release_notes("v57", facts)
+    assert commit_sha in notes
+    assert "NC release inventory (1 recipe)" in notes
+    for filename in expected_nc:
+        assert f"`{filename}`" in notes
 
 
 def _byte_record(path: Path, out: Path) -> dict:

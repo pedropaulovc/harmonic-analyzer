@@ -22,8 +22,9 @@
    move above it.
 4. Moves the checked programs into ``cad/out/nc/<stem>/``, logs each
    program's cutting / air-at-feed / rapid minutes and writes them to
-   ``cycle_times.json``, then writes ``manifest.json``: the SHA-256 of every
-   input and output, the FreeCAD version and the post file FreeCAD loaded.
+   ``cycle_times.json``, then writes ``manifest.json``: the HEAD source commit
+   (recorded at post time, never a doit input), the SHA-256 of every input and
+   output, the FreeCAD version and the post file FreeCAD loaded.
    freecadcmd's console output stays in ``freecadcmd.log`` beside them.
 5. Reports the part those programs cut against its CAD (``_as_machined``):
    ``as_machined.json`` (and ``as_machined.png`` over the noise line) beside
@@ -88,6 +89,25 @@ class FreeCadError(RuntimeError):
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _source_commit() -> str:
+    """Full HEAD commit SHA recorded in ``manifest.json`` (not a doit input)."""
+    git = shutil.which("git")
+    if git is None:
+        raise RuntimeError("git executable not found on PATH; cannot record NC source_commit")
+    completed = subprocess.run(  # noqa: S603 - resolved Git; fixed internal argv
+        [str(Path(git).resolve()), "rev-parse", "--verify", "HEAD"],
+        cwd=str(_cam_programs.SCRIPTS_DIR),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    commit = completed.stdout.strip()
+    if completed.returncode != 0 or not commit:
+        detail = completed.stderr.strip() or f"exit {completed.returncode}"
+        raise RuntimeError(f"cannot determine git HEAD for NC manifest: {detail}")
+    return commit
 
 
 def _path_version(path: str) -> tuple[int, ...]:
@@ -746,6 +766,7 @@ def main(argv: list[str] | None = None) -> int:
             }, indent=2) + "\n", encoding="utf-8")
             manifest = {
                 "stem": stem,
+                "source_commit": _source_commit(),
                 "freecad_version": result["freecad_version"],
                 # The post file is nearly empty under the machine-based post:
                 # its logic is FreeCAD's Processor.py (recorded, as FreeCAD

@@ -20,23 +20,8 @@ import pytest
 
 import _cam_programs
 import _process_plans
+from _cam_programs import plan_program_slugs, program_name_findings
 
-# Program name pattern: <slug>-<NN>-<what-it-cuts>
-_PROG_RE = re.compile(r"\b([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\d\d)-([a-z0-9]+(?:-[a-z0-9]+)*)\b")
-# Program range in prose:
-#   "<slug>-<N1>-<s1> through/to/– <slug>-<N2>-<s2>"
-#   "<slug>-<N1>-<s1> through/to/– -<N2>-<s2>"
-_PROG_RANGE_RE = re.compile(
-    r"\b([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*"
-    r"\s*(?:[–—-]|\b(?:to|through)\b)\s*"
-    r"(?:\1-|-)?(\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*\b",
-    re.IGNORECASE,
-)
-# Shorthand numeric range after naming a program in the same string: "-12 to -30"
-_SHORT_NUM_RANGE_RE = re.compile(
-    r"(?<![a-z0-9])-(\d\d)\s*(?:[–—-]|\b(?:to|through)\b)\s*-(\d\d)(?![a-z0-9-])",
-    re.IGNORECASE,
-)
 _RUN_PROG_RE = re.compile(r"\b[Rr]un\s+([a-z][a-z0-9]*(?:-[a-z0-9]+)*-\d\d-[a-z0-9]+(?:-[a-z0-9]+)*)\b")
 _M6_RE = re.compile(r"\bM6\s+T(\d+)\b")
 _M0_RE = re.compile(r"\bM0\b")
@@ -46,16 +31,6 @@ _STOP_MENTION_RE = re.compile(
 )
 _SET_RPM_RE = re.compile(r"\bset\s+(\d{2,5})\b(?!\s*(?:in|mm|deg|°|to\b))", re.IGNORECASE)
 _PROBE_TOOL = 99
-
-
-def _all_strings(value: object) -> list[str]:
-    if isinstance(value, str):
-        return [value]
-    if isinstance(value, dict):
-        return [s for v in value.values() for s in _all_strings(v)]
-    if isinstance(value, list):
-        return [s for v in value for s in _all_strings(v)]
-    return []
 
 
 def _op_primary_text(op: dict[str, Any]) -> str:
@@ -142,63 +117,6 @@ def _recipe_emits_m0(recipe_path: Path) -> bool:
     return False
 
 
-def program_name_findings(
-    stem: str, plan: dict[str, Any], programs: tuple[str, ...], slugs: set[str]
-) -> list[str]:
-    """Every program name cited in ``plan`` exists in ``programs``, and every
-    program in ``programs`` is referenced by ``plan`` (directly, by range, or by
-    its ``NN-<suffix>`` short form)."""
-    prog_set = set(programs)
-    texts = _all_strings(plan)
-    findings: list[str] = []
-    referenced: set[str] = set()
-    range_covered: set[tuple[str, int]] = set()
-    short_covered: set[str] = set()
-
-    for text in texts:
-        seen_slugs_in_text: set[str] = set()
-        for match in _PROG_RE.finditer(text):
-            slug, num_s, suffix = match.groups()
-            if slug not in slugs:
-                continue
-            seen_slugs_in_text.add(slug)
-            full = f"{slug}-{num_s}-{suffix}"
-            if full not in prog_set:
-                findings.append(f"{stem}: plan references unknown program {full!r}")
-            else:
-                referenced.add(full)
-        for rm in _PROG_RANGE_RE.finditer(text):
-            slug, lo_s, hi_s = rm.groups()
-            if slug in slugs:
-                lo, hi = int(lo_s), int(hi_s)
-                if lo <= hi:
-                    for n in range(lo, hi + 1):
-                        range_covered.add((slug, n))
-        if len(seen_slugs_in_text) == 1:
-            (only_slug,) = seen_slugs_in_text
-            for srm in _SHORT_NUM_RANGE_RE.finditer(text):
-                lo, hi = int(srm.group(1)), int(srm.group(2))
-                if lo <= hi:
-                    for n in range(lo, hi + 1):
-                        range_covered.add((only_slug, n))
-        for prog in programs:
-            # Short form "<NN>-<suffix>" (e.g. pd_transgear_removable program table)
-            match = _PROG_RE.fullmatch(prog)
-            if match:
-                short = f"{match.group(2)}-{match.group(3)}"
-                if re.search(rf"(?<![a-z0-9-]){re.escape(short)}(?![a-z0-9-])", text):
-                    short_covered.add(prog)
-
-    for prog in programs:
-        if prog in referenced or prog in short_covered:
-            continue
-        match = _PROG_RE.fullmatch(prog)
-        if match and (match.group(1), int(match.group(2))) in range_covered:
-            continue
-        findings.append(f"{stem}: recipe program {prog!r} is never referenced in plan.toml")
-    return findings
-
-
 def m6_tool_findings(
     stem: str, plan: dict[str, Any], tool_map: dict[int, set[str]], prog_set: set[str]
 ) -> list[str]:
@@ -279,8 +197,7 @@ def m0_stop_findings(stem: str, plan: dict[str, Any], emits_m0: bool) -> list[st
 def test_plan_program_references_match_recipe_programs(stem: str) -> None:
     plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
     programs = _cam_programs.program_names(stem)
-    slugs = {s.replace("_", "-") for s in (stem, *_cam_programs.cam_parts(stem))}
-    assert program_name_findings(stem, plan, programs, slugs) == []
+    assert program_name_findings(stem, plan, programs, plan_program_slugs(stem)) == []
 
 
 @pytest.mark.parametrize("stem", _cam_programs.CAM_STEMS)
@@ -330,6 +247,12 @@ def test_handoff_mismatches_are_caught() -> None:
         "foo_part: plan references unknown program 'foo-part-99-ghost'",
         "foo_part: recipe program 'foo-part-02-unused' is never referenced in plan.toml",
     ]
+    assert program_name_findings(
+        "foo_part",
+        {"setups": [{"datum": "Programs foo-part-01-face to -02-ghost."}]},
+        ("foo-part-01-face", "foo-part-02-finish"),
+        {"foo-part"},
+    ) == ["foo_part: plan references unknown program 'foo-part-02-ghost'"]
     assert m6_tool_findings(
         "foo_part", plan, {1: {"em-half"}, 2: {"drill-47"}}, {"foo-part-01-face"}
     ) == [
