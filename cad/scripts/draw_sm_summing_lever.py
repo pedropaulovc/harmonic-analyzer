@@ -508,9 +508,10 @@ requirement(
 # crest about the pivot (FRONT_KEEP "EdgeRibFrontArcR"), flanks tangent to it
 # reaching 1.41 along the plate (FRONT_KEEP "RibReach"); the middle rib's
 # counter flanks run 11.5° each side of the web to the boss's axis (FRONT_KEEP
-# "MiddleRibCounterAngle"). The local corner limit R.13 (TOP_KEEP
-# "MilledCornerRadius") holds where a rib wall meets the cylinder and where
-# a web side arc meets the cylinder or the boss.
+# "MiddleRibCounterAngle"). The body-fillet radius R.13 (TOP_KEEP
+# "MilledCornerRadius") holds on every concave body transition
+# (cylinder-to-plate/web, rib-to-plate/web/cylinder, boss-to-web, and web side
+# arcs to cylinder or boss) unless noted otherwise.
 requirement(
     "ribs",
     kind="profile",
@@ -2238,9 +2239,9 @@ TOP_KEEP = {
     # The uniform body-fillet radius (R.13 / BODY FILLETS / UNLESS NOTED),
     # on the web-to-boss corner (#4541, Q28 A / Q28b A): three compact rows
     # (12 chars max) placed left of the boss X location's extension line
-    # (x 0.1972) and clear above EdgeRibThickness (y 0.1035), so the leader
-    # rises cleanly through the fillet's centre onto the arc.
-    "MilledCornerRadius": (0.178, 0.114),
+    # (x 0.1972) and well clear above EdgeRibThickness (y 0.1017..0.1052), so
+    # the leader rises cleanly through the fillet's centre onto the arc.
+    "MilledCornerRadius": (0.178, 0.119),
     # Plan geometry: the cylinder band x 0.2286..0.2417, the -Z plate end at
     # y 0.1713 with its stub to 0.1821, the +Z end at 0.0919, the summation
     # web's arcs from the boss (x 0.2021) to the cylinder ends.
