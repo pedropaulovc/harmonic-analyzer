@@ -1191,7 +1191,7 @@ def _finish(surface: _Surface, s: dict[str, Any]) -> _Path:
         (g["tip_x"] + around_upper * math.cos(t), around_upper * math.sin(t))
         for t in np.linspace(t_clear, math.tau - t_clear, 73)
     ]
-    for level in _levels(t2 + rm, t2, 0.85):
+    for level in _levels(t2 + rm, t2, s["finish_doc"]):
         path.enter(free_arc[0][0] - 2.0, free_arc[0][1], level)
         path.follow(free_arc)
         path.cut(free_arc[-1][0] - 2.0, free_arc[-1][1])
