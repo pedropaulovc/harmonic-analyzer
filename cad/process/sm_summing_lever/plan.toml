@@ -4,8 +4,12 @@
 # - 2026-12-01 Q3 A: the lever is machined from solid Dura-Bar G2 (ASTM A48
 #   class 40) gray iron; 2026-12-02 Q27 A: "Dura-Bar G2 1-1/2 x 5-1/4 x 8-1/2"
 #   (stock.gray-iron-g2-rect-1-1-2x5-1-4, to order).
-# - 2026-12-02 Q28 A / Q28b A: 12X R.13 local corner limit; R.13 ring fillets
-#   all round each rib wall with the owned 1/4 in ball end mill.
+# - 2026-12-02 Q28 A / Q28b A (owner rulings) & delegated ruling 2026-12-14
+#   (following Q28 A / Q28b A; #2144, #4541): R.13 (.12-.14) body fillets
+#   across all rib-to-cylinder rings, rib-to-plate/web roots, in-sketch rib
+#   flank runouts at X1.41, pivot-to-plate/web roots, and anchor-boss/web
+#   transitions, surfaced with the owned 1/4 in ball end mill; knife slots
+#   retain END R.19, FLOOR R.040 MAX.
 # - 2026-12-02 Q29 P: the knives are two inserts machined from the owned
 #   .500 x 4.000 4140 HT bar (stock.4140-round-1-2), bonded with LOCTITE 638
 #   into slots milled from the top at each end of the lever; one part number,
@@ -509,7 +513,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-gray-iron"
-instruction = "Run sm-summing-lever-05-side-a-round: `M6 T3`, the 1/4 in ball end mill ({{process.ball_insert_projection_mm:in.2f}} out); set 2800. Passes across the pivot axis: the cylinder, the ribs' crests and the R{{cad.ribs_corner_r_in:.2dot}} rings where each rib wall meets the cylinder."
+instruction = "Run sm-summing-lever-05-side-a-round: `M6 T3`, the 1/4 in ball end mill ({{process.ball_insert_projection_mm:in.2f}} out); set 2800. Passes across the pivot axis and around the boss base: the cylinder, the ribs' crests, and all R{{cad.ribs_corner_r_in:.2dot}} body fillets."
 diagram = { file = "diagrams/a-round.svg", alt = "To scale, a section across the bar in a bay, A up: the 1/4 in ball end mill on a pass over the cylinder." }
 milling_cuts = [{ name = "side a round", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 0.508, radial_woc_mm = 0.7, traverse_mm = [-87.0, 81.0] }]
 

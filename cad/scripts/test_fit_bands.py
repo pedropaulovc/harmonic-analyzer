@@ -140,6 +140,11 @@ NOT_FIT_BANDS: dict[tuple[str, str], str] = {
         "pliers-closed butt gap between the keeper ring's own wire ends (note: GAP 0-.010); "
         "no mating part"
     ),
+    ("sm_summing_lever_spec", "RIB_BLEND_R_BAND"): (
+        "retired R.040 MAX rib-blend ceiling kept in sm_summing_lever_spec to avoid "
+        "re-keying downstream parts after #4541 moved all summing-lever body fillets "
+        "and rib-flank runouts to uniform R.13 (tracked for cleanup in #4556)"
+    ),
     # The 16T/T120 and row checks (c'' variant B): print-worst (lower, upper)
     # deviations already derived by printed_deviations/deviations from each
     # printed band, corners of the clearance scans instead of fits.

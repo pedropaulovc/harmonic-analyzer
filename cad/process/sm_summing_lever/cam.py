@@ -427,10 +427,19 @@ class _Surface:
         self.g = g
         relief = g["end_relief"]
         self.z0, self.z1 = g["z_minus"] - relief, g["z_plus"] + relief
-        r, reach, t2 = g["crest_r"], g["rib_reach"], g["half_t"]
-        theta = math.atan2(t2, reach) + math.acos(r / math.hypot(reach, t2))
-        # Where the +X flank leaves the crest, tangent, for the plate at the reach.
-        self.flank = (r * math.cos(theta), r * math.sin(theta))
+        r, reach, t2, rm = g["crest_r"], g["rib_reach"], g["half_t"], g["corner_r"]
+        # Where the +X flank leaves the crest and runs into the R.13 blend arc
+        # tangent to the plate at X = reach (matching RibProfile).
+        cx, cy = reach, t2 + rm
+        l2 = cx * cx + cy * cy
+        offset = r + rm
+        tangent = math.sqrt(l2 - offset * offset)
+        nx = (offset * cx - tangent * cy) / l2
+        ny = (offset * cy + tangent * cx) / l2
+        self.flank = (r * nx, r * ny)
+        self.flank_end = (cx - rm * nx, cy - rm * ny)
+        self.flank_normal = (nx, ny)
+        self.flank_blend_center = (cx, cy)
         tip = g["tip_x"]
         # The middle rib's -X flank: tangent to the crest, from the mid-plane
         # at the boss axis.
@@ -448,12 +457,19 @@ class _Surface:
 
     def rib(self, x: Any, middle: bool) -> Any:
         g = self.g
-        r, reach, t2 = g["crest_r"], g["rib_reach"], g["half_t"]
-        fx, fh = self.flank
+        r, reach, rm = g["crest_r"], g["rib_reach"], g["corner_r"]
+        fx, _ = self.flank
+        ex, _ = self.flank_end
+        nx, ny = self.flank_normal
+        cx, cy = self.flank_blend_center
         h = np.where(
             x <= fx,
             np.sqrt(np.clip(r * r - x * x, 0.0, None)),
-            fh + (x - fx) * (t2 - fh) / (reach - fx),
+            np.where(
+                x <= ex,
+                (r - nx * x) / ny,
+                cy - np.sqrt(np.clip(rm * rm - (x - cx) ** 2, 0.0, None)),
+            ),
         )
         h = np.where(x > reach, AIR, h)
         if middle:
@@ -494,25 +510,69 @@ class _Surface:
             )
         return np.where(np.abs(z) <= g["boss_r"], g["tip_x"], out)
 
+    def cyl_edge_x(self, z: Any, level: float) -> Any:
+        """Unsigned |x| of the pivot cylinder plus its R.13 plate/web root
+        fillet at height ``level`` over the mid-plane."""
+        g = self.g
+        rho = self.cyl_radius(z)
+        t2, rm = g["half_t"], g["corner_r"]
+        bare = np.sqrt(np.clip(rho * rho - level * level, 0.0, None))
+        if level < t2 or level >= t2 + rm:
+            return bare
+        cy = t2 + rm
+        cx = np.sqrt(np.clip((rho + rm) ** 2 - cy * cy, 0.0, None))
+        ty = cy * rho / (rho + rm)
+        fillet = cx - np.sqrt(np.clip(rm * rm - (cy - level) ** 2, 0.0, None))
+        return np.where(level < ty, np.maximum(bare, fillet), bare)
+
     def __call__(self, x: Any, z: Any) -> Any:
         g = self.g
         x, z = np.broadcast_arrays(np.asarray(x, float), np.asarray(z, float))
-        t2 = g["half_t"]
-        h = np.where((x >= 0.0) & (x <= g["plate_w"]), t2, AIR)
-        h = np.where((x <= 0.0) & (x >= self.side_x(z)), t2, h)
+        t2, rm = g["half_t"], g["corner_r"]
+        on_plate = (x >= 0.0) & (x <= g["plate_w"])
+        on_web = (x <= 0.0) & (x >= self.side_x(z))
+        on_face = on_plate | on_web
+        h = np.where(on_face, t2, AIR)
         rho = self.cyl_radius(z)
+        ax = np.abs(x)
         h = np.maximum(
             h,
             np.where(
-                np.abs(x) <= rho, np.sqrt(np.clip(rho * rho - x * x, 0.0, None)), AIR
+                ax <= rho, np.sqrt(np.clip(rho * rho - ax * ax, 0.0, None)), AIR
             ),
         )
-        for index, (a, b) in enumerate(self.ribs):
-            h = np.maximum(
-                h, np.where((z >= a) & (z <= b), self.rib(x, index == 1), AIR)
-            )
+        # Pivot cylinder to plate/web longitudinal R.13 root fillets.
+        cy = t2 + rm
+        cx = np.sqrt(np.clip((rho + rm) ** 2 - cy * cy, 0.0, None))
+        tx = cx * rho / (rho + rm)
+        h_cyl_root = cy - np.sqrt(np.clip(rm * rm - (cx - ax) ** 2, 0.0, None))
         h = np.maximum(
-            h, np.where(np.hypot(x - g["tip_x"], z) <= g["boss_r"], g["boss_h"], AIR)
+            h, np.where(on_face & (ax >= tx) & (ax <= cx), h_cyl_root, AIR)
+        )
+        # Three transverse ribs and their R.13 root fillets into plate/web.
+        for index, (a, b) in enumerate(self.ribs):
+            rib_h = self.rib(x, index == 1)
+            h = np.maximum(h, np.where((z >= a) & (z <= b), rib_h, AIR))
+            w = np.clip(rib_h - t2, 0.0, None)
+            d_max = np.where(
+                w >= rm, rm, np.sqrt(np.clip(2.0 * rm * w - w * w, 0.0, None))
+            )
+            dists = (z - b,) if index == 0 else (a - z,) if index == 2 else (z - b, a - z)
+            for d in dists:
+                in_bay = on_face & (d >= 0.0) & (d < d_max)
+                h_rib_root = t2 + rm - np.sqrt(
+                    np.clip(rm * rm - (d_max - d) ** 2, 0.0, None)
+                )
+                h = np.maximum(h, np.where(in_bay, h_rib_root, AIR))
+        # Counter-spring anchor boss and its R.13 base fillet into the -X web.
+        r_boss = np.hypot(x - g["tip_x"], z)
+        h = np.maximum(h, np.where(r_boss <= g["boss_r"], g["boss_h"], AIR))
+        d_boss = r_boss - g["boss_r"]
+        h_boss_root = t2 + rm - np.sqrt(
+            np.clip(rm * rm - (rm - d_boss) ** 2, 0.0, None)
+        )
+        h = np.maximum(
+            h, np.where(on_web & (d_boss >= 0.0) & (d_boss < rm), h_boss_root, AIR)
         )
         return np.where((z >= self.z0) & (z <= self.z1), h, np.inf)
 
@@ -844,16 +904,24 @@ def _hug(
     radius: float,
     allowance: float,
 ) -> Any:
-    """The line along a bay at ``level`` beside the cylinder, ``side`` = ±1
-    its X side: [(x, z)], the cutter ``allowance`` off the cylinder and the
-    rib walls at each end."""
+    """The line along a bay at ``level`` beside the cylinder (and its R.13
+    root fillet), ``side`` = ±1 its X side: [(x, z)], the cutter ``allowance``
+    off the cylinder/fillet and the rib walls (and their R.13 root fillets) at
+    each end."""
+    g = surface.g
+    t2, rm = g["half_t"], g["corner_r"]
+    d_rib = (
+        rm - math.sqrt(max(0.0, rm * rm - (t2 + rm - level) ** 2))
+        if t2 <= level < t2 + rm
+        else 0.0
+    )
     reach = radius + allowance
-    z = np.arange(bay[0] + reach, bay[1] - reach + PATH_MM / 2, PATH_MM)
-    z = np.append(z[z < bay[1] - reach - 1e-6], bay[1] - reach)
+    z_lo, z_hi = bay[0] + reach + d_rib, bay[1] - reach - d_rib
+    z = np.arange(z_lo, z_hi + PATH_MM / 2, PATH_MM)
+    z = np.append(z[z < z_hi - 1e-6], z_hi)
     dz = np.linspace(-reach, reach, 241)
     near = np.clip(z[:, None] + dz[None, :], bay[0] + 1e-9, bay[1] - 1e-9)
-    rho = surface.cyl_radius(near)
-    edge = np.sqrt(np.clip(rho * rho - level * level, 0.0, None))
+    edge = surface.cyl_edge_x(near, level)
     x = np.max(
         edge + np.sqrt(np.clip(reach * reach - (near - z[:, None]) ** 2, 0.0, None)),
         axis=1,
@@ -1031,14 +1099,124 @@ def _finish(surface: _Surface, s: dict[str, Any]) -> _Path:
                 path.cut(lead, float(line[0][1]))
                 path.follow(line)
                 path.cut(float(line[-1][0]) + side * 2.0, float(line[-1][1]))
-    # Round the boss at the web's face, then its top.
-    around = g["boss_r"] + radius
-    circle = [
-        (g["tip_x"] + around * math.cos(t), around * math.sin(t))
+    # Bay-facing vertical rib walls above the R.13 root fillet, plus stepped
+    # rough-down of each R.13 rib-root fillet from t2 + rm down to t2 within
+    # axial_doc_mm so _round's ball end mill sees only small finishing cusps.
+    rm = g["corner_r"]
+    rib_steps: list[tuple[float, float]] = [
+        (level, 0.0) for level in _levels(g["crest_r"], t2 + rm, s["finish_doc"])
+    ] + [
+        (
+            level,
+            rm - math.sqrt(max(0.0, rm * rm - (t2 + rm - level) ** 2)),
+        )
+        for level in _levels(t2 + rm, t2, s["ball_doc"])[:-1]
+    ]
+    for bay in surface.bays:
+        for wall_z, into_bay in ((bay[0], 1.0), (bay[1], -1.0)):
+            rib_sample_z = np.full(probe.shape, wall_z - into_bay * 0.5)
+            rib_profile = surface(probe, rib_sample_z)
+            for level, d_off in rib_steps:
+                rib_here = rib_profile > level - s["finish_doc"] - 1e-6
+                if not rib_here.any():
+                    continue
+                idx_rib = np.flatnonzero(rib_here)
+                rx0 = float(probe[idx_rib[0]]) - radius - 0.5
+                rx1 = float(probe[idx_rib[-1]]) + radius + 0.5
+                z_pass = wall_z + into_bay * (d_off + radius)
+                h_pass = _flat_height(
+                    surface, probe, np.full(probe.shape, z_pass), radius * (1 - 1e-6)
+                )
+                clear_w = (h_pass <= level + 1e-6) & (probe >= rx0) & (probe <= rx1)
+                for i0, i1 in _runs(clear_w):
+                    if (i1 - i0) * 0.1 < 0.2:
+                        continue
+                    ends_w = []
+                    for i, step in ((i0, -1), (i1, 1)):
+                        if 0 <= i + step < len(probe) and h_pass[i + step] > level + 1e-6:
+                            fine = probe[i] + step * np.arange(0.0, 0.1, 0.005)
+                            good = (
+                                _flat_height(
+                                    surface,
+                                    fine,
+                                    np.full(fine.shape, z_pass),
+                                    radius * (1 - 1e-6),
+                                )
+                                <= level + 1e-6
+                            )
+                            ends_w.append((float(fine[np.flatnonzero(good)[-1]]), False))
+                        else:
+                            ends_w.append(
+                                (float(probe[i]) + step * (s["allowance"] + 1.5), True)
+                            )
+                    # Start from the outer end (farthest from cylinder) so lead-in
+                    # is always in open air or the cleared bay.
+                    (x0, air0), (x1, air1) = ends_w
+                    if abs(x1) > abs(x0):
+                        (x0, air0), (x1, air1) = (x1, air1), (x0, air0)
+                    z_lead = z_pass + into_bay * (s["allowance"] + 1.5)
+                    if (
+                        bay[0] + radius < z_lead < bay[1] - radius
+                        and _flat_height(
+                            surface,
+                            np.array([x0]),
+                            np.array([z_lead]),
+                            radius * (1 - 1e-6),
+                        )[0]
+                        <= level + 1e-6
+                    ):
+                        path.enter(x0, z_lead, level)
+                        path.cut(x0, z_pass)
+                    else:
+                        path.enter(x0, z_pass, level)
+                    path.cut(x1, z_pass)
+                    path.retract()
+    # Round the boss: full 360° above the R.13 base fillet, stepped rough-down
+    # of the R.13 boss base fillet from t2 + rm down to t2 within axial_doc_mm,
+    # and the free -X outer arc down to the web level; then the boss's top.
+    # The 1/4 in ball end mill (_round) finishes the R.13 base fillet on the
+    # web side.
+    around_upper = g["boss_r"] + radius
+    circle_upper = [
+        (g["tip_x"] + around_upper * math.cos(t), around_upper * math.sin(t))
         for t in np.linspace(math.pi, -math.pi, 181)
     ]
-    path.enter(circle[0][0] - 2.0, circle[0][1], t2)
-    path.follow(circle)
+    path.enter(circle_upper[0][0] - 2.0, circle_upper[0][1], t2 + rm)
+    path.follow(circle_upper)
+    path.retract()
+    # Free -X outer boss arc (strictly clear of the web's R.13 base fillet on
+    # x >= tip_x) stepped down to the web level.
+    t_clear = math.acos(-radius / around_upper) + 0.04
+    free_arc = [
+        (g["tip_x"] + around_upper * math.cos(t), around_upper * math.sin(t))
+        for t in np.linspace(t_clear, math.tau - t_clear, 73)
+    ]
+    for level in _levels(t2 + rm, t2, s["finish_doc"]):
+        path.enter(free_arc[0][0] - 2.0, free_arc[0][1], level)
+        path.follow(free_arc)
+        path.cut(free_arc[-1][0] - 2.0, free_arc[-1][1])
+    path.retract()
+    # Stair-step the R.13 boss base fillet from t2 + rm down to t2 within
+    # axial_doc_mm (final level meets the web-face tangency circle, trimmed
+    # clear of the middle rib's -X flank toe).
+    t_web = np.linspace(math.pi, -math.pi, 181)
+    for level in _levels(t2 + rm, t2, s["ball_doc"]):
+        d_off = rm - math.sqrt(max(0.0, rm * rm - (t2 + rm - level) ** 2))
+        around_step = g["boss_r"] + d_off + radius
+        wx = g["tip_x"] + around_step * np.cos(t_web)
+        wz = around_step * np.sin(t_web)
+        web_clear = _flat_height(surface, wx, wz, radius * (1 - 1e-6)) <= level + 1e-6
+        for i0, i1 in _runs(web_clear):
+            if i1 - i0 < 2:
+                continue
+            seg = list(zip(wx[i0 : i1 + 1], wz[i0 : i1 + 1], strict=True))
+            # Enter from the open -X end (closest to t = ±pi, air outside boss).
+            if abs(seg[-1][0] - (g["tip_x"] - around_step)) < abs(
+                seg[0][0] - (g["tip_x"] - around_step)
+            ):
+                seg = seg[::-1]
+            path.enter(float(seg[0][0]) - 2.0, float(seg[0][1]), level)
+            path.follow(seg)
     path.retract()
     rings = [g["boss_r"] - radius * 0.2 - k * radius * 1.2 for k in range(3)]
     rings = [r for r in rings if r > 0.3]
@@ -1092,62 +1270,73 @@ def _link_faces(
     is in air (past the web's edge or the plate's), zigzag while the next
     station's line starts within reach; never plunge."""
     for side in (1.0, -1.0):
-        chain = sorted(
-            (ln for ln in lines if side * (ln[1] + ln[2]) > 0),
-            key=lambda ln: (ln[0], ln[1]),
+        side_lines = [ln for ln in lines if side * (ln[1] + ln[2]) > 0]
+        # Walk each half of the bar from its open outer end inward toward Z0
+        # so any short web pocket between the middle rib's crease and the boss
+        # fillet is entered sideways from the open bay beside it.
+        halves = (
+            sorted(
+                (ln for ln in side_lines if stations[ln[0]] <= 0.0),
+                key=lambda ln: (ln[0], ln[1]),
+            ),
+            sorted(
+                (ln for ln in side_lines if stations[ln[0]] > 0.0),
+                key=lambda ln: (-ln[0], ln[1]),
+            ),
         )
-        last: tuple[int, tuple[float, float]] | None = None
-        for index, x0, x1, air0, air1 in chain:
-            z = stations[index]
-            ends = ((x0, air0), (x1, air1))
-            start = None
-            if last is not None and index - last[0] == 1:
-                # Along the line just cut to over an end of this one, then
-                # straight across to it, where no wall stands between.
-                low, high = sorted(last[1])
-                z_old = stations[last[0]]
-                hop = np.linspace(0.0, 1.0, 41)
-                for near in sorted(
-                    (end[0] for end in ends), key=lambda x: abs(x - last[1][0])
-                ):
-                    over = _flat_height(
-                        surface,
-                        np.full(hop.shape, near),
-                        z_old + (z - z_old) * hop,
-                        radius * (1 - 1e-6),
-                    )
-                    if low - 1e-9 <= near <= high + 1e-9 and over.max() <= level + 1e-6:
-                        path.cut(near, z_old)
-                        start = near
-                        path.cut(start, z)
-                        break
-                if start is None:
-                    # Or straight across from an end of the line just cut
-                    # into the middle of this one.
-                    for old in last[1]:
+        for chain in halves:
+            last: tuple[int, tuple[float, float]] | None = None
+            for index, x0, x1, air0, air1 in chain:
+                z = stations[index]
+                ends = ((x0, air0), (x1, air1))
+                start = None
+                if last is not None and abs(index - last[0]) == 1:
+                    # Along the line just cut to over an end of this one, then
+                    # straight across to it, where no wall stands between.
+                    low, high = sorted(last[1])
+                    z_old = stations[last[0]]
+                    hop = np.linspace(0.0, 1.0, 41)
+                    for near in sorted(
+                        (end[0] for end in ends), key=lambda x: abs(x - last[1][0])
+                    ):
                         over = _flat_height(
                             surface,
-                            np.full(hop.shape, old),
+                            np.full(hop.shape, near),
                             z_old + (z - z_old) * hop,
                             radius * (1 - 1e-6),
                         )
-                        if x0 <= old <= x1 and over.max() <= level + 1e-6:
-                            path.cut(old, z_old)
-                            path.cut(old, z)
-                            path.cut(x0, z)
-                            start = x0
+                        if low - 1e-9 <= near <= high + 1e-9 and over.max() <= level + 1e-6:
+                            path.cut(near, z_old)
+                            start = near
+                            path.cut(start, z)
                             break
-            if start is None:
-                start = next((x for x, air in ends if air), None)
+                    if start is None:
+                        # Or straight across from an end of the line just cut
+                        # into the middle of this one.
+                        for old in last[1]:
+                            over = _flat_height(
+                                surface,
+                                np.full(hop.shape, old),
+                                z_old + (z - z_old) * hop,
+                                radius * (1 - 1e-6),
+                            )
+                            if x0 <= old <= x1 and over.max() <= level + 1e-6:
+                                path.cut(old, z_old)
+                                path.cut(old, z)
+                                path.cut(x0, z)
+                                start = x0
+                                break
                 if start is None:
-                    raise ValueError(
-                        f"face line at Z{z:.3f} cannot be reached without a plunge"
-                    )
-                path.enter(start, z, level)
-            end = x1 if start == x0 else x0
-            path.cut(end, z)
-            last = (index, (end, start))
-        path.retract()
+                    start = next((x for x, air in ends if air), None)
+                    if start is None:
+                        raise ValueError(
+                            f"face line at Z{z:.3f} cannot be reached without a plunge"
+                        )
+                    path.enter(start, z, level)
+                end = x1 if start == x0 else x0
+                path.cut(end, z)
+                last = (index, (end, start))
+            path.retract()
 
 
 def _ball_height(
@@ -1188,7 +1377,20 @@ def _round(surface: _Surface, s: dict[str, Any]) -> _Path:
         spans.append(((surface.z0, surface.z1), lo, hi))
     for span, lo, hi in sorted(spans, key=lambda item: item[1]):
         n = max(1, math.ceil((hi - lo) / s["ball_step"] - 1e-9))
-        for z in (lo + (hi - lo) * k / n for k in range(n + 1)):
+        zs = [lo + (hi - lo) * k / n for k in range(n + 1)]
+        if span in surface.bays and g["corner_r"] > radius:
+            # Explicit passes across each R.13 rib-root fillet from wall touch
+            # (d = ball_r) to flat-face tangency (d = corner_r).
+            a_bay, b_bay = span
+            mid_d = (radius + g["corner_r"]) / 2.0
+            extra = [
+                a_bay + mid_d,
+                a_bay + g["corner_r"],
+                b_bay - g["corner_r"],
+                b_bay - mid_d,
+            ]
+            zs = sorted(set(zs + [z for z in extra if lo <= z <= hi]))
+        for z in zs:
             # Near where a side arc runs into the cylinder the web's edge
             # passes under the ball: read the surface finer there.
             near = np.clip(
@@ -1236,6 +1438,44 @@ def _round(surface: _Surface, s: dict[str, Any]) -> _Path:
             path.enter(float(line[0][0]) + radius + 0.3, z, float(line[0][2]) + 0.5)
             path.follow(line)
             path.cut(float(line[-1][0]) - 0.5, z, float(line[-1][2]) + 0.5)
+    # R.13 boss-to-web base fillet: concentric arcs on the +X web side around
+    # the boss, stepping down within plan.toml's axial_doc_mm before finishing
+    # from web tangency inward to the boss wall.
+    rm = g["corner_r"]
+    t_boss = np.linspace(-0.52 * math.pi, 0.52 * math.pi, 91)
+    boss_r_lo = g["boss_r"] + radius
+    boss_r_hi = g["boss_r"] + rm
+    boss_r_mid = 0.5 * (boss_r_lo + boss_r_hi)
+    boss_passes: list[tuple[float, float | None]] = [
+        (boss_r_mid, level) for level in _levels(t2 + rm, t2, s["ball_doc"])[:-1]
+    ]
+    for r_arc in np.linspace(boss_r_hi, boss_r_lo, 5):
+        boss_passes.append((float(r_arc), None))
+    # Shrink the probe disc by 1 - 1e-6 (matching _flat_height callers) so the
+    # inner pass at r_arc = boss_r + radius stays clear of floating-point
+    # boundary flapping onto the boss top.
+    dx_b, dz_b = _disc(radius * (1.0 - 1e-6), 24, 72)
+    cap_b = np.sqrt(np.clip(radius**2 - dx_b * dx_b - dz_b * dz_b, 0.0, None))
+    for r_arc, h_floor in boss_passes:
+        bx = g["tip_x"] + r_arc * np.cos(t_boss)
+        bz = r_arc * np.sin(t_boss)
+        # Evaluate exact ball centre height against the full body surface,
+        # never dropping below the web face t2 at the open -X ends.
+        h_mat = surface(bx[:, None] + dx_b[None, :], bz[:, None] + dz_b[None, :])
+        centre_b = np.max(np.where(np.isinf(h_mat), AIR, h_mat) + cap_b[None, :], axis=1)
+        tip_b = np.maximum(centre_b - radius, t2)
+        if h_floor is not None:
+            tip_b = np.maximum(tip_b, h_floor)
+        arc_line = _thin(np.column_stack((bx, bz, tip_b)))
+        # Enter and exit radially outward over the finished web/air.
+        r_lead = g["boss_r"] + rm + radius + 1.0
+        x_in = g["tip_x"] + r_lead * math.cos(float(t_boss[0]))
+        z_in = r_lead * math.sin(float(t_boss[0]))
+        x_out = g["tip_x"] + r_lead * math.cos(float(t_boss[-1]))
+        z_out = r_lead * math.sin(float(t_boss[-1]))
+        path.enter(x_in, z_in, float(arc_line[0][2]) + 0.5)
+        path.follow(arc_line)
+        path.cut(x_out, z_out, float(arc_line[-1][2]) + 0.5)
     path.retract()
     return path
 
@@ -1640,11 +1880,13 @@ def context(
         "rough_levels": list(ROUGH_LEVELS_MM),
         "fine_levels": list(FINE_LEVELS_MM),
         "finish_dia": finish_dia,
+        "finish_doc": _cut(plan, "side a finish", "axial_doc_mm"),
         "finish_woc": _cut(plan, "side a finish", "radial_woc_mm"),
         "foot_levels": list(FOOT_LEVELS_MM),
         "end_overrun": END_OVERRUN_MM,
         "outline_levels": list(OUTLINE_LEVELS_MM),
         "ball_dia": ball_dia,
+        "ball_doc": _cut(plan, "side a round", "axial_doc_mm"),
         "ball_step": _cut(plan, "side a round", "radial_woc_mm"),
         "ball_overrun": BALL_OVERRUN_MM,
         "ball_stop": BALL_STOP_MM,

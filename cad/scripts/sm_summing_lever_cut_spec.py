@@ -34,21 +34,20 @@ import sm_summing_lever_spec as _lever
 
 MM_PER_IN = _lever.MM_PER_IN
 
-# Local inside-corner limit (owner rulings 2026-12-02 (Pedro), Q28 A and
-# Q28b A: "print 12X R.13 (.12-.14), NOTHING SEATS IN THESE CORNERS"; "R.13
-# ring fillets all round each rib wall with the owned 1/4 ball end mill ...
-# where the +X flanks have a real wall (.33) the fillet is plain there").
-# A 1/4 in cutter is the smallest the shop runs in gray iron to these
-# depths, so the title block's R.040 MAX cannot be cut where a rib wall meets
-# the pivot cylinder (4 walls, seen from both sides: 8) or where a web side
-# arc meets the cylinder (2) or the boss (2). The radius prints at two
-# places, so the title block's .XX band is its .12-.14 limit. The ribs stand
-# only RIB_WRAP_R - CYL_R = .10 above the cylinder, less than the radius: a
-# ring fillet is tangent to the cylinder and ends on the rib's crest, beside
-# the wall's plane, and the wall is left only where a flank rises above it.
+# Body inside-fillet radius: owner rulings 2026-12-02 (Pedro), Q28 A and
+# Q28b A set R.13 (.12-.14) on the 12 rib-ring and web-side-arc corners;
+# delegated ruling 2026-12-14 (following owner precedent 2026-12-02 (Pedro),
+# Q28 A / Q28b A; #2144, #4541) widens R.13 across every cast-style body
+# fillet — all nine concave body-root fillet families, the four rib-to-cylinder
+# rings, and the six in-sketch rib-flank runouts at X1.41 — natively
+# 3D-surfaced by the owned 1/4 in carbide ball end mill (radius .125), leaving
+# only the Detail E knife slots to their noted END R.19, FLOOR R.040 MAX.
+# Prints at two places so the title block's .XX band gives the .12-.14 limit.
+# The ribs stand only RIB_WRAP_R - CYL_R = .10 above the cylinder, less than the
+# radius: a ring fillet is tangent to the cylinder and ends on the rib's crest,
+# beside the wall's plane, and the wall is left only where a flank rises above it.
 MILLED_CORNER_R = 0.13 * MM_PER_IN  # 3.302
 MILLED_CORNER_R_PLACES = 2
-MILLED_CORNER_COUNT = 12
 
 # Knife-insert slots, one at each body end (see the module docstring).
 KNIFE_SLOT_W = 0.4375 * MM_PER_IN  # 11.1125, two passes of the 3/8 cutter
