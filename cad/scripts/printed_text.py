@@ -61,7 +61,9 @@ BUILD_METADATA = re.compile(
     r"|\brelease bundle\b"
     r"|\bnot gauged\b"
     r"|\bposted (?:for|at|with|in|from)\b"
-    r"|\(drawing:|the drawing's note \d|\(FINISH:",
+    r"|\(drawing:|the drawing's note \d|\(FINISH:"
+    r"|\[(?:dwg|trv)\.[a-z0-9_.-]+\]"
+    r"|\b(?:dwg|trv)\.[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*\b",
     re.IGNORECASE,
 )
 # Distributor catalog SKUs stay in TOML comments and shop-equipment purchase

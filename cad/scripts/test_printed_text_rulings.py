@@ -21,13 +21,15 @@ SCRIPTS = Path(__file__).resolve().parent
 PARTS = SCRIPTS.parent / "config" / "parts"
 
 # Printed text cites no internal governance (Main, S1 round 5; fleet ruling
-# 2026-09-26 from the #857 Codex P2): rule numbers, ruling ids (U41), policy,
-# rulings, exceptions, "accepted", book fidelity.  S1's drive-train package
-# audit covers RULE n, Unn, POLICY, RULING and NAMED/ACCEPTED EXCEPTION; this
-# one also bans a bare EXCEPTION(S), a bare ACCEPTED and BOOK FIDELITY, over
-# every part print's text.
+# 2026-09-26 from the #857 Codex P2): rubric IDs ([dwg.*], [trv.*]), rule
+# numbers, ruling ids (U41), policy, rulings, exceptions, "accepted", book
+# fidelity.  S1's drive-train package audit covers RULE n, Unn, POLICY, RULING
+# and NAMED/ACCEPTED EXCEPTION; this one also bans rubric IDs, a bare
+# EXCEPTION(S), a bare ACCEPTED and BOOK FIDELITY, over every part print's text.
 INTERNAL_REFERENCE = re.compile(
-    r"\bRULE\s*\d+|\bU\d{2,}\b|\bPOLIC(?:Y|IES)\b|\bRULINGS?\b"
+    r"\[(?:dwg|trv)\.[a-z0-9_.-]+\]"
+    r"|\b(?:dwg|trv)\.[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*\b"
+    r"|\bRULE\s*T?\d+|\bU\d{2,}\b|\bPOLIC(?:Y|IES)\b|\bRULINGS?\b"
     r"|\bEXCEPTIONS?\b|\bACCEPTED\b|\bBOOK\s+FIDELITY\b",
     re.IGNORECASE,
 )
@@ -163,10 +165,21 @@ def test_the_internal_reference_pattern_catches_what_it_forbids() -> None:
         ("PER POLICY.", "POLICY"),
         ("BOOK FIDELITY.", "BOOK FIDELITY"),
         ("TO RULE 12.", "RULE 12"),
+        ("TO RULE T10.", "RULE T10"),
+        ("WALL .065 MIN ([dwg.dfm.walls]).", "[dwg.dfm.walls]"),
+        ("CHECK PER [trv.inspect.checks].", "[trv.inspect.checks]"),
+        ("PER dwg.spec.gdt.", "dwg.spec.gdt"),
         ("PER U41.", "U41"),
     ):
         assert INTERNAL_REFERENCE.findall(sample) == [banned], sample
-    for sample in ("THRU", "UNC-2B", "58-60 HRC", "RULED SURFACE", "ACCEPT 2.3-2.7"):
+    for sample in (
+        "THRU",
+        "UNC-2B",
+        "58-60 HRC",
+        "RULED SURFACE",
+        "ACCEPT 2.3-2.7",
+        "DWG. NO. MHA-DT-01",
+    ):
         assert not INTERNAL_REFERENCE.search(sample), sample
 
 

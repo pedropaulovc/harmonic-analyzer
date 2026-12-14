@@ -2289,9 +2289,10 @@ def test_rubrics_have_structured_unique_stable_ids_and_valid_references() -> Non
     assert drawing_ids.isdisjoint(traveler_ids)
     all_ids = drawing_ids | traveler_ids
 
-    # Every rubric and prompt must stay free of legacy numbered-rule citations.
+    # Every rubric, prompt, and eval expectation must stay free of legacy
+    # numbered-rule citations.
     numbered_rule = re.compile(
-        r"(?:\brules?[\s-]+T?\d+\b|\bRule\s+T?\d+\b|\bform\s+[1-4]\b)",
+        r"(?:\brules?[\s-]+T?\d+\b|\bform\s+[1-4]\b)",
         re.IGNORECASE,
     )
     rubric_and_prompt_files = [
@@ -2301,16 +2302,33 @@ def test_rubrics_have_structured_unique_stable_ids_and_valid_references() -> Non
         *mr.SEVERITY_FILES.values(),
         mr.JUDGE_PROMPT_FILE,
     ]
-    for path in rubric_and_prompt_files:
+    evals_path = repo_root / "tools" / "machinist-review-evals" / "evals.json"
+    for path in (*rubric_and_prompt_files, evals_path):
         text = path.read_text(encoding="utf-8")
         assert not numbered_rule.search(text), (
             f"{path.relative_to(repo_root)} still contains numbered rule reference: "
             f"{numbered_rule.findall(text)}"
         )
 
-    # Every referenced [dwg.*] / [trv.*] ID across rubrics, prompts, instructions,
-    # active CAD docs, and evals must resolve to a defined area or section ID.
-    ref_pat = re.compile(r"\[((?:dwg|trv)\.[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)?)\]")
+    # Traveler rubric and prompts must not carry legacy P2-P8 / P4a-P6a picture
+    # sub-rule numbers (P1 is excluded because G-code uses `G10 L20 P1`).
+    legacy_picture_ref = re.compile(r"\bP(?:[2-8]|[46][a-c])\b")
+    for path in (
+        traveler_path,
+        mr.PROMPT_FILES["traveler"],
+        mr.SEVERITY_FILES["traveler"],
+    ):
+        text = path.read_text(encoding="utf-8")
+        assert not legacy_picture_ref.search(text), (
+            f"{path.relative_to(repo_root)} still contains legacy picture rule "
+            f"number: {legacy_picture_ref.findall(text)}"
+        )
+
+    # Every referenced [dwg.*] / [trv.*] token (including malformed ones like
+    # underscores, uppercase, extra segments, or trailing dots) across rubrics,
+    # prompts, instructions, active CAD docs, and evals must resolve to a
+    # defined area or section ID.
+    ref_pat = re.compile(r"\[((?:dwg|trv)\.(?!<)[^\]\s]+)\]", re.IGNORECASE)
     checked_files = [
         *rubric_and_prompt_files,
         mr.SCRIPTS_DIR / "machinist_review.py",
@@ -2322,7 +2340,7 @@ def test_rubrics_have_structured_unique_stable_ids_and_valid_references() -> Non
         mr.CAD_ROOT / "docs" / "machining-dfm.md",
         mr.CAD_ROOT / "docs" / "threaded-joint-retention.md",
         mr.CAD_ROOT / "docs" / "drawing-layout-audit.md",
-        repo_root / "tools" / "machinist-review-evals" / "evals.json",
+        evals_path,
     ]
     for path in checked_files:
         text = path.read_text(encoding="utf-8")
@@ -2332,11 +2350,7 @@ def test_rubrics_have_structured_unique_stable_ids_and_valid_references() -> Non
         )
 
     # Also verify every "rule" field in evals.json resolves to a defined rubric ID.
-    evals_data = json.loads(
-        (repo_root / "tools" / "machinist-review-evals" / "evals.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    evals_data = json.loads(evals_path.read_text(encoding="utf-8"))
     for case in evals_data["evals"]:
         for exp in case["expectations"]:
             if "rule" in exp:
