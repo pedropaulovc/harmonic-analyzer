@@ -60,8 +60,8 @@ README_DRAWINGS = {
 README_PDF_SHEETS = {
     "dt-drive-train-assembly-sheet-4.png": ("pdf/dt-drive-train-assembly.pdf", 3),
     "fr-frame-assembly-sheet-3.png": ("pdf/fr-frame-assembly.pdf", 2),
-    "dt-crank-drive-gear-traveler.png": ("travelers/dt-crank-drive-gear-traveler.pdf", 2),
-    "ms-stop-plate-traveler.png": ("travelers/ms-stop-plate-traveler.pdf", 2),
+    "dt-vn-post-mount-screw-traveler.png": ("travelers/dt-vn-post-mount-screw-traveler.pdf", 3),
+    "dt-cone-gear-traveler.png": ("travelers/dt-cone-gear-traveler.pdf", 33),
 }
 DISPLAY_POSE_NAME = "cad-model-display-pose.png"
 README_IMAGE_NAMES = (

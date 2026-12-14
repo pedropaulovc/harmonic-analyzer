@@ -31,10 +31,10 @@ tracked images.
 
 ## Traveler illustrations
 
-The README shows page 3 of both `dt-crank-drive-gear-traveler.pdf` and
-`ms-stop-plate-traveler.pdf`, rendered at 300 dpi from the release bundle.
-When a process plan changes, check that the previews still show drilling and
-chamfering the gear and sawing and filing the plate. If an operation moves,
+The README shows page 4 of `dt-vn-post-mount-screw-traveler.pdf` and page 34 of
+`dt-cone-gear-traveler.pdf`, rendered at 300 dpi from the release bundle.
+When a process plan changes, check that the previews still show hand tapping
+the mount screw and milling the cone gear teeth. If an operation moves,
 update its zero-based index in `README_PDF_SHEETS` in `trim_renders.py` and
 the page number in the README alt text.
 

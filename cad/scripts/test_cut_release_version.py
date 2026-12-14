@@ -1358,7 +1358,7 @@ def test_release_installs_images_and_revision_only_after_successful_publication(
             assert image.convert("RGB").getpixel((150, 75)) == (255, 255, 0)
         with Image.open(images / "fr-frame-assembly-sheet-3.png") as image:
             assert image.convert("RGB").getpixel((150, 75)) == (0, 0, 255)
-        for stem in ("dt-crank-drive-gear", "ms-stop-plate"):
+        for stem in ("dt-vn-post-mount-screw", "dt-cone-gear"):
             with Image.open(images / f"{stem}-traveler.png") as image:
                 assert image.convert("RGB").getpixel((150, 75)) == (255, 0, 255)
     else:
