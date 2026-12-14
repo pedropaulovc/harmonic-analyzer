@@ -713,9 +713,12 @@ def grip_report(expectations, directory: Path, plan: dict[str, Any], shop: dict[
     rule does not apply); otherwise what is wrong."""
     rule = vise_grip_rule()
     floor = jaw_clearance_min_mm()
+    jaws_of, radius_of = _section_inputs(expectations)
+    if not jaws_of:
+        # Nothing of this set is held in the vise.
+        return {"rule": {**rule, "jaw_clearance_min_mm": floor}, "setups": [], "sections": []}
     jaw_height = float(shop["workholding"]["vise-pm-6"]["jaw_height_mm"])
     limits = shop.get("limits", {})
-    jaws_of, radius_of = _section_inputs(expectations)
     setup_of = _cam_fixtures.setup_by_program(plan, list(names))
     setups = list(plan.get("setups", ()))
     sections: list[dict[str, Any]] = []
