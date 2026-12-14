@@ -35,8 +35,17 @@ _COMMENT = re.compile(r"\(.*?\)|;.*")
 _WORD = re.compile(r"([A-Z])\s*([+-]?\d*\.?\d+)")
 # The same words as written, in either case (the controller reads both).
 _ANY_CASE_WORD = re.compile(_WORD.pattern, re.IGNORECASE)
-_TOOL_WORD = re.compile(r"\bT\s*(\d+)\b(?!\.)", re.IGNORECASE)
+_TOOL_WORD = re.compile(r"\bT([1-9]\d*)\b")
 _HAAS_SKU = re.compile(r"\bHaas(?:\s+Tooling)?\s+(\d{2}-\d{4})\b", re.IGNORECASE)
+# Structured single-tool comment: header "(T1 D=0.5000 label)" or "(T6 label)"
+# and FreeCAD's post-emitted "(T1 label)" comment. Excludes multi-tool lines
+# separated by ";" and nested parentheses (which GRBL refuses).
+_TOOL_COMMENT = re.compile(r"^\(\s*T([1-9]\d*)\s+(?:D=[+-]?\d*\.?\d+\s+)?([^;()]+?)\s*\)$")
+_TOOL_CHANGE_MSG = re.compile(
+    r"^%msg\s+TOOL\s+CHANGE:\s+T([1-9]\d*)\s+(.+?)(?:,\s*(?:SET\s+SPINDLE\b|SPINDLE\b).*)?$",
+    re.IGNORECASE,
+)
+_SUPPRESSED_TOOL_CHANGE = re.compile(r"^\(\s*Tool change suppressed:", re.IGNORECASE)
 # Two posted inch values each round within 0.00127 mm (INCH_PLACES), so a
 # step between two posted positions is off its true value by up to 0.00254 mm.
 _TOL_MM = 0.003
@@ -432,6 +441,11 @@ def read_program(path: Path) -> Program:
                    units=tuple(units), length_lines=tuple(length_lines), visits=tuple(visits))
 
 
+def strip_comments(line: str) -> str:
+    """``line`` with parenthetical ``(...)`` and semicolon ``;...`` comments removed."""
+    return _COMMENT.sub("", line)
+
+
 def _in_mm(words: list[tuple[str, float]], scale: float) -> list[tuple[str, float]]:
     """``words`` with every length and feed times ``scale``: 25.4 under G20."""
     return [(letter, value * scale if letter in _LENGTH_LETTERS else value) for letter, value in words]
@@ -528,36 +542,69 @@ class Finding:
 
 
 def check_tool_identifiers(program: Program) -> list[Finding]:
-    """A posted file gives each tool number one unambiguous Haas SKU.
+    """A posted file gives each tool number one unambiguous tool label and Haas SKU,
+    and carries no leaked FreeCAD ``(Tool change suppressed: ...)`` comments.
 
-    The operator-facing header, tool-change prompts (``%msg``) and post
-    comments may repeat a tool's catalogue identifier, but they must not
-    name different cutters for the same ``T`` number.  This catches a stale
-    or FreeCAD-mutated tool label even when the motions, feeds and tool
-    changes themselves remain valid.
+    Checks structured tool headers ``(T<n> [D=...] <label>)``, ``%msg TOOL CHANGE:``
+    banners and single-tool comments so every ``T`` number carries one consistent
+    label across live SKU-free recipes as well as SKU-bearing files, and groups
+    Haas catalogue SKUs by tool number so conflicting SKUs for the same ``T``
+    number are rejected even when the motions, feeds and tool changes remain valid.
     """
-    identifiers: dict[int, dict[str, list[int]]] = {}
+    skus_by_tool: dict[int, dict[str, list[int]]] = {}
+    labels_by_tool: dict[int, dict[str, list[int]]] = {}
+    suppressed_lines: list[int] = []
     for line_no, line in enumerate(program.path.read_text(encoding="utf-8").splitlines(), 1):
-        tools = list(_TOOL_WORD.finditer(line))
-        if not tools:
+        stripped = line.strip()
+        if _SUPPRESSED_TOOL_CHANGE.match(stripped):
+            suppressed_lines.append(line_no)
             continue
-        for sku_match in _HAAS_SKU.finditer(line):
-            if len(tools) == 1:
-                tool_match = tools[0]
-            else:
-                preceding = [t for t in tools if t.start() < sku_match.start()]
-                if not preceding:
-                    continue
-                tool_match = preceding[-1]
-            identifiers.setdefault(int(tool_match.group(1)), {}).setdefault(sku_match.group(1), []).append(line_no)
+        structured = _TOOL_COMMENT.match(stripped) or _TOOL_CHANGE_MSG.match(stripped)
+        if structured:
+            tool = int(structured.group(1))
+            label = " ".join(structured.group(2).split())
+            labels_by_tool.setdefault(tool, {}).setdefault(label, []).append(line_no)
+            for sku_match in _HAAS_SKU.finditer(label):
+                skus_by_tool.setdefault(tool, {}).setdefault(sku_match.group(1), []).append(line_no)
+            continue
+        if not _HAAS_SKU.search(line):
+            continue
+        for clause in line.split(";"):
+            tools = list(_TOOL_WORD.finditer(clause))
+            if not tools:
+                continue
+            for sku_match in _HAAS_SKU.finditer(clause):
+                if len(tools) == 1:
+                    tool_match = tools[0]
+                else:
+                    preceding = [t for t in tools if t.start() < sku_match.start()]
+                    if not preceding:
+                        continue
+                    tool_match = preceding[-1]
+                skus_by_tool.setdefault(int(tool_match.group(1)), {}).setdefault(sku_match.group(1), []).append(line_no)
     findings: list[Finding] = []
-    for tool, skus in sorted(identifiers.items()):
+    if suppressed_lines:
+        lines_text = ",".join(map(str, suppressed_lines))
+        findings.append(
+            Finding(program.name, "tool_identifiers", f"leaked FreeCAD suppressed tool-change comment (lines {lines_text})")
+        )
+    sku_conflicts: set[int] = set()
+    for tool, skus in sorted(skus_by_tool.items()):
         if len(skus) > 1:
+            sku_conflicts.add(tool)
             evidence = ", ".join(
                 f"{sku} (lines {','.join(map(str, dict.fromkeys(lines)))})"
                 for sku, lines in sorted(skus.items())
             )
             findings.append(Finding(program.name, "tool_identifiers", f"T{tool} names conflicting Haas SKUs: {evidence}"))
+    for tool, labels in sorted(labels_by_tool.items()):
+        if tool in sku_conflicts or len(labels) <= 1:
+            continue
+        evidence = ", ".join(
+            f"'{label}' (lines {','.join(map(str, dict.fromkeys(lines)))})"
+            for label, lines in sorted(labels.items())
+        )
+        findings.append(Finding(program.name, "tool_identifiers", f"T{tool} names conflicting tool labels: {evidence}"))
     return findings
 
 

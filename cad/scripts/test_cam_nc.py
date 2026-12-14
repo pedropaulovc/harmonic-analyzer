@@ -93,12 +93,23 @@ def test_a_tool_number_names_one_haas_sku(tmp_path):
     )
     assert _gcode.check_tool_identifiers(repeated) == []
 
-    # Distinct T numbers may carry distinct Haas SKUs (even on one line).
+    # Distinct T numbers may carry distinct Haas SKUs (including SKU-before-T clauses).
     distinct = _program(
         tmp_path,
         "(T1 Haas 03-0060; T2 Haas 12-3456)\nG20\n%msg TOOL CHANGE: T2 Haas Tooling 12-3456\nM6 T2\n",
     )
     assert _gcode.check_tool_identifiers(distinct) == []
+    sku_first = _program(
+        tmp_path,
+        "(T1 Haas 03-0060)\n(Haas 03-0060 for T1; Haas 03-0062 for T2)\nG20\n",
+    )
+    assert _gcode.check_tool_identifiers(sku_first) == []
+    # Non-tool tokens like "T 1/2" or zero-padded "T024" do not steal T1's SKU.
+    non_tool_tokens = _program(
+        tmp_path,
+        "(T1 1/2 in end mill, Haas 03-0060)\n%msg T1 T 1/2 op T024 Haas 03-0060\nG20\n",
+    )
+    assert _gcode.check_tool_identifiers(non_tool_tokens) == []
 
     conflicting = _program(
         tmp_path,
@@ -122,11 +133,66 @@ def test_a_tool_number_names_one_haas_sku(tmp_path):
     ]
 
 
+def test_tool_label_consistency_covers_sku_free_recipes(tmp_path):
+    # Live SKU-free recipes (including comma-containing tool names and manual sections).
+    clean_live = _program(
+        tmp_path,
+        "\n".join([
+            "(T1 D=0.5000 .014 screw-slotting saw, 2-3/4 in)",
+            "(T6 Fisher spring tap guide)",
+            "G20",
+            "%msg TOOL CHANGE: T1 .014 screw-slotting saw, 2-3/4 in, SET SPINDLE TO 1200 RPM",
+            "M6 T1",
+            "%msg TOOL CHANGE: T6 Fisher spring tap guide, SPINDLE STAYS OFF. NEXT: 4-40 TAP",
+            "M6 T6",
+        ]) + "\n",
+    )
+    assert _gcode.check_tool_identifiers(clean_live) == []
+
+    # FreeCAD's numeric-suffixed tc.Label leak on a SKU-free recipe is caught.
+    suffixed = _program(
+        tmp_path,
+        "\n".join([
+            "(T1 D=0.5000 1/2 in carbide end mill)",
+            "G20",
+            "%msg TOOL CHANGE: T1 1/2 in carbide end mill, SET SPINDLE TO 2400 RPM",
+            "M6 T1",
+            "(T1 1/2 in carbide end mill001)",
+        ]) + "\n",
+    )
+    assert [f.detail for f in _gcode.check_tool_identifiers(suffixed)] == [
+        "T1 names conflicting tool labels: '1/2 in carbide end mill' (lines 1,3), '1/2 in carbide end mill001' (lines 5)"
+    ]
+
+    # Header vs %msg TOOL CHANGE mismatch on a SKU-free recipe is caught.
+    mismatched_msg = _program(
+        tmp_path,
+        "\n".join([
+            "(T1 D=0.5000 1/2 in carbide end mill)",
+            "G20",
+            "%msg TOOL CHANGE: T1 1/4 in carbide end mill, SET SPINDLE TO 2400 RPM",
+            "M6 T1",
+        ]) + "\n",
+    )
+    assert [f.detail for f in _gcode.check_tool_identifiers(mismatched_msg)] == [
+        "T1 names conflicting tool labels: '1/2 in carbide end mill' (lines 1), '1/4 in carbide end mill' (lines 3)"
+    ]
+
+    # Leaked FreeCAD suppressed tool-change comments are caught even without a label drift.
+    suppressed = _program(
+        tmp_path,
+        "(T1 D=0.5000 1/2 in carbide end mill)\nG20\n(Tool change suppressed: M6 T1)\n",
+    )
+    assert [f.detail for f in _gcode.check_tool_identifiers(suppressed)] == [
+        "leaked FreeCAD suppressed tool-change comment (lines 3)"
+    ]
+
+
 def test_released_v56_conflicting_post_comment_sku_is_rejected(tmp_path):
     """Regression for #4536: the nine v56 single-section files (represented by
     sm-summing-lever-03-side-a-rough.nc) named T1 as Haas 03-0060 on lines 3
-    and 10, then leaked FreeCAD's auto-incremented tc.Label comment as Haas
-    03-0062 on line 14."""
+    and 10, then leaked FreeCAD's suppressed tool-change block and
+    auto-incremented tc.Label comment as Haas 03-0062 on line 14."""
     v56_conflicting = "\n".join([
         "(sm-summing-lever-03-side-a-rough)",
         "(MHA-SM-03 summing lever)",
@@ -155,15 +221,20 @@ def test_released_v56_conflicting_post_comment_sku_is_rejected(tmp_path):
     ]) + "\n"
     nc_path = tmp_path / "sm-summing-lever-03-side-a-rough.nc"
     nc_path.write_text(v56_conflicting, encoding="utf-8")
-    expected_detail = "T1 names conflicting Haas SKUs: 03-0060 (lines 3,10), 03-0062 (lines 14)"
-    assert [f.detail for f in _gcode.check_tool_identifiers(_gcode.read_program(nc_path))] == [expected_detail]
+    expected_suppressed = "leaked FreeCAD suppressed tool-change comment (lines 13,15)"
+    expected_sku = "T1 names conflicting Haas SKUs: 03-0060 (lines 3,10), 03-0062 (lines 14)"
+    assert [f.detail for f in _gcode.check_tool_identifiers(_gcode.read_program(nc_path))] == [
+        expected_suppressed,
+        expected_sku,
+    ]
     verified = cam_nc.verify(
         [("sm-summing-lever-03-side-a-rough", "depth", {"z_min": -2.54})],
         tmp_path,
         known={},
     )
     assert [(f.program, f.check, f.detail) for f in verified] == [
-        ("sm-summing-lever-03-side-a-rough.nc", "tool_identifiers", expected_detail),
+        ("sm-summing-lever-03-side-a-rough.nc", "tool_identifiers", expected_suppressed),
+        ("sm-summing-lever-03-side-a-rough.nc", "tool_identifiers", expected_sku),
     ]
 
     # Removing FreeCAD's suppressed tool-change block leaves one unambiguous SKU.

@@ -291,7 +291,8 @@ def verify(expectations, directory: Path, known: dict[str, str] | None = None) -
     :func:`_gcode.check_inches`, :func:`_gcode.check_tool_identifiers`,
     :func:`_gcode.check_stops_wait`, :func:`_gcode.check_spindle_claims` and
     :func:`_gcode.check_hands_on_stops` against every file they name: every
-    program runs in inches, gives each tool number one unambiguous Haas SKU,
+    program runs in inches, gives each tool number one unambiguous tool label
+    and Haas SKU (with no leaked FreeCAD suppressed tool-change comments),
     pauses only once the machine has stopped, never tells the builder the
     controller stopped the spindle and never stops (``M0``) for a setup change,
     which is a file boundary. Every ``M6`` in those files resumes as
@@ -489,7 +490,7 @@ def printed_coordinate_findings(plan_path: Path, diagrams: list[Path], directory
     posted: dict[str, set[float]] = {"X": set(), "Y": set(), "Z": set()}
     for nc in sorted(directory.glob("*.nc")):
         for line in nc.read_text(encoding="utf-8").splitlines():
-            line = re.sub(r"\(.*?\)|;.*", "", line)
+            line = _gcode.strip_comments(line)
             if _NOT_PART_COORDINATES.search(line):
                 continue
             for axis, value in _POSTED_AXIS.findall(line):

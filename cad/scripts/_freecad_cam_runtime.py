@@ -66,7 +66,6 @@ import inspect
 import json
 import math
 import os
-import re
 import sys
 import traceback
 import types
@@ -103,7 +102,6 @@ MACHINE = None
 _TOL = 1e-3
 # Commands that move the tool at feed: a toolpath without one cut nothing.
 _MOTION = {"G1", "G01", "G2", "G02", "G3", "G03", "G81", "G82", "G83"}
-_GCODE_COMMENT = re.compile(r"\(.*?\)|;.*")
 # Path.Area fits arcs to its offset polygons within 0.01 mm by default: the
 # base-bar slot's 0.381 mm cutter-centre end arcs came out as three arcs up to
 # 0.023 mm off the true offset (and 0.002 mm at 0.001). The posted checks
@@ -544,7 +542,7 @@ def post(sections, path, name, comment, load_first=False):
         # prints ``tc.Label``, which FreeCAD auto-mutates across jobs sharing a
         # tool (e.g. "03-0060" -> "03-0062", or "...001"). Fail loud if a future
         # post ever emits real G-code there instead of comments.
-        between = [line for line in lines[g54_end:m3_start] if _GCODE_COMMENT.sub("", line).strip()]
+        between = [line for line in lines[g54_end:m3_start] if _gcode.strip_comments(line).strip()]
         if between:
             raise RuntimeError(f"{name}: unexpected G-code between G54 and M3: {between}")
         if preamble is None:
