@@ -66,6 +66,7 @@ import inspect
 import json
 import math
 import os
+import re
 import sys
 import traceback
 import types
@@ -102,6 +103,7 @@ MACHINE = None
 _TOL = 1e-3
 # Commands that move the tool at feed: a toolpath without one cut nothing.
 _MOTION = {"G1", "G01", "G2", "G02", "G3", "G03", "G81", "G82", "G83"}
+_GCODE_COMMENT = re.compile(r"\(.*?\)|;.*")
 # Path.Area fits arcs to its offset polygons within 0.01 mm by default: the
 # base-bar slot's 0.381 mm cutter-centre end arcs came out as three arcs up to
 # 0.023 mm off the true offset (and 0.002 mm at 0.001). The posted checks
@@ -483,8 +485,13 @@ def post(sections, path, name, comment, load_first=False):
     controller; or a manual section, a dict of its tool number and label, the
     G-code the recipe wrote for it (operator stops, probing), in millimetres
     like every length here and posted in inches (:func:`_gcode.to_inches`),
-    and the ``setting`` its tool change asks for (the spindle stays off). A
-    single section is its Job's post as it is. Several are one program from
+    and the ``setting`` its tool change asks for (the spindle stays off). Every
+    posted Job section is sliced from its ``M3 `` word to ``(Begin postamble)``
+    so FreeCAD's suppressed tool-change block (which prints FreeCAD's
+    auto-mutated ``tc.Label`` when jobs share a tool) never leaks into single-
+    or multi-section files; tool headers and ``%msg`` tool-change prompts come
+    solely from ``_LABELS[tc.Name]``. The first posted Job supplies the preamble
+    (up to ``G54``) and postamble. Several sections are one program from
     the first section's tool: each later tool starts at ``M5``, an operator
     comment (the speed to set by hand, or spindle off) and ``M6 T<n>``: CNCjs
     pauses there and the operator runs the tool-change macros, which leave
@@ -525,15 +532,25 @@ def post(sections, path, name, comment, load_first=False):
         if len(exported) != 1:
             raise RuntimeError(f"{name}: post returned {len(exported)} sections")
         lines = exported[0][1].splitlines()
-        if len(sections) == 1:
-            # One Job posted as it is, split after its G54 for a leading load.
-            preamble = lines[:_index(lines, "G54", name) + 1]
-            bodies.append(lines[len(preamble):])
-        else:
-            if preamble is None:
-                preamble = lines[:_index(lines, "G54", name) + 1]
-                postamble = lines[_index(lines, "(Begin postamble)", name):]
-            bodies.append(lines[_index(lines, "M3 ", name, start=True):_index(lines, "(Begin postamble)", name)])
+        g54_end = _index(lines, "G54", name) + 1
+        m3_start = _index(lines, "M3 ", name, start=True)
+        postamble_start = _index(lines, "(Begin postamble)", name)
+        if not (g54_end <= m3_start <= postamble_start):
+            raise RuntimeError(
+                f"{name}: unexpected post layout "
+                f"(G54 at {g54_end}, M3 at {m3_start + 1}, postamble at {postamble_start + 1})"
+            )
+        # Skip FreeCAD's suppressed tool-change block between G54 and M3: it
+        # prints ``tc.Label``, which FreeCAD auto-mutates across jobs sharing a
+        # tool (e.g. "03-0060" -> "03-0062", or "...001"). Fail loud if a future
+        # post ever emits real G-code there instead of comments.
+        between = [line for line in lines[g54_end:m3_start] if _GCODE_COMMENT.sub("", line).strip()]
+        if between:
+            raise RuntimeError(f"{name}: unexpected G-code between G54 and M3: {between}")
+        if preamble is None:
+            preamble = lines[:g54_end]
+            postamble = lines[postamble_start:]
+        bodies.append(lines[m3_start:postamble_start])
         tools.append((tc.ToolNumber, _LABELS[tc.Name], float(tc.SpindleSpeed), float(tc.Tool.Diameter), None))
     manual_only = all(isinstance(section, dict) for section in sections)
     if manual_only:

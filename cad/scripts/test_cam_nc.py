@@ -86,6 +86,100 @@ def test_every_program_runs_in_inches(tmp_path):
     assert [(f.program, f.check) for f in found] == [("A1.nc", "inches"), ("A1.nc", "inches")]
 
 
+def test_a_tool_number_names_one_haas_sku(tmp_path):
+    repeated = _program(
+        tmp_path,
+        "(T1 1/8 END MILL Haas 03-0060)\nG20\n%msg T1 Haas Tooling 03-0060\nM6 T1\n",
+    )
+    assert _gcode.check_tool_identifiers(repeated) == []
+
+    # Distinct T numbers may carry distinct Haas SKUs (even on one line).
+    distinct = _program(
+        tmp_path,
+        "(T1 Haas 03-0060; T2 Haas 12-3456)\nG20\n%msg TOOL CHANGE: T2 Haas Tooling 12-3456\nM6 T2\n",
+    )
+    assert _gcode.check_tool_identifiers(distinct) == []
+
+    conflicting = _program(
+        tmp_path,
+        "(T1 1/8 END MILL Haas 03-0060)\nG20\n%msg T1 Haas Tooling 03-0062\nM6 T1\n",
+    )
+    assert [f.detail for f in _gcode.check_tool_identifiers(conflicting)] == [
+        "T1 names conflicting Haas SKUs: 03-0060 (lines 1), 03-0062 (lines 3)"
+    ]
+
+    # Non-0x catalog prefixes (e.g. 12-3456) and same-line conflicts are caught too.
+    non_zero_prefix = _program(
+        tmp_path,
+        "(T2 end mill Haas 12-3456)\nG20\n(T2 end mill Haas 12-3457)\n",
+    )
+    assert [f.detail for f in _gcode.check_tool_identifiers(non_zero_prefix)] == [
+        "T2 names conflicting Haas SKUs: 12-3456 (lines 1), 12-3457 (lines 3)"
+    ]
+    same_line = _program(tmp_path, "(T1 Haas 03-0060 / Haas 03-0062)\nG20\n")
+    assert [f.detail for f in _gcode.check_tool_identifiers(same_line)] == [
+        "T1 names conflicting Haas SKUs: 03-0060 (lines 1), 03-0062 (lines 1)"
+    ]
+
+
+def test_released_v56_conflicting_post_comment_sku_is_rejected(tmp_path):
+    """Regression for #4536: the nine v56 single-section files (represented by
+    sm-summing-lever-03-side-a-rough.nc) named T1 as Haas 03-0060 on lines 3
+    and 10, then leaked FreeCAD's auto-incremented tc.Label comment as Haas
+    03-0062 on line 14."""
+    v56_conflicting = "\n".join([
+        "(sm-summing-lever-03-side-a-rough)",
+        "(MHA-SM-03 summing lever)",
+        "(T1 D=0.5000 1/2 in carbide end mill, Haas 03-0060)",
+        "(Begin preamble)",
+        "G17 G90",
+        "G20",
+        "G54",
+        "M5",
+        "%wait",
+        "%msg TOOL CHANGE: T1 1/2 in carbide end mill, Haas 03-0060, SET SPINDLE TO 2400 RPM",
+        "M6 T1",
+        "G17 G20 G90 G94 G54",
+        "(Tool change suppressed: M6 T1)",
+        "(T1 1/2 in carbide end mill, Haas 03-0062)",
+        "(Tool change suppressed: M6 T1)",
+        "M3 S2400",
+        "G0 X0.0000 Y0.0000",
+        "G0 Z0.2000",
+        "G1 Z-0.1000 F4.0000",
+        "G0 Z0.2000",
+        "(Begin postamble)",
+        "M5",
+        "G17 G90",
+        "M2",
+    ]) + "\n"
+    nc_path = tmp_path / "sm-summing-lever-03-side-a-rough.nc"
+    nc_path.write_text(v56_conflicting, encoding="utf-8")
+    expected_detail = "T1 names conflicting Haas SKUs: 03-0060 (lines 3,10), 03-0062 (lines 14)"
+    assert [f.detail for f in _gcode.check_tool_identifiers(_gcode.read_program(nc_path))] == [expected_detail]
+    verified = cam_nc.verify(
+        [("sm-summing-lever-03-side-a-rough", "depth", {"z_min": -2.54})],
+        tmp_path,
+        known={},
+    )
+    assert [(f.program, f.check, f.detail) for f in verified] == [
+        ("sm-summing-lever-03-side-a-rough.nc", "tool_identifiers", expected_detail),
+    ]
+
+    # Removing FreeCAD's suppressed tool-change block leaves one unambiguous SKU.
+    clean = "\n".join(
+        line for line in v56_conflicting.splitlines()
+        if "Tool change suppressed" not in line and "03-0062" not in line
+    ) + "\n"
+    nc_path.write_text(clean, encoding="utf-8")
+    assert _gcode.check_tool_identifiers(_gcode.read_program(nc_path)) == []
+    assert cam_nc.verify(
+        [("sm-summing-lever-03-side-a-rough", "depth", {"z_min": -2.54})],
+        tmp_path,
+        known={},
+    ) == []
+
+
 def test_a_printed_coordinate_equals_the_posted_one_it_names(tmp_path):
     # dt_pinion_arbor's cross hole: the plan's 9.3256 prints X.3671, the
     # recipe posts the CAD's 9.325615 as X.3672.

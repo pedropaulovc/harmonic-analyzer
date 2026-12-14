@@ -35,6 +35,8 @@ _COMMENT = re.compile(r"\(.*?\)|;.*")
 _WORD = re.compile(r"([A-Z])\s*([+-]?\d*\.?\d+)")
 # The same words as written, in either case (the controller reads both).
 _ANY_CASE_WORD = re.compile(_WORD.pattern, re.IGNORECASE)
+_TOOL_WORD = re.compile(r"\bT\s*(\d+)\b(?!\.)", re.IGNORECASE)
+_HAAS_SKU = re.compile(r"\bHaas(?:\s+Tooling)?\s+(\d{2}-\d{4})\b", re.IGNORECASE)
 # Two posted inch values each round within 0.00127 mm (INCH_PLACES), so a
 # step between two posted positions is off its true value by up to 0.00254 mm.
 _TOL_MM = 0.003
@@ -523,6 +525,40 @@ class Finding:
 
     def __str__(self) -> str:
         return f"{self.program}: {self.check}: {self.detail}"
+
+
+def check_tool_identifiers(program: Program) -> list[Finding]:
+    """A posted file gives each tool number one unambiguous Haas SKU.
+
+    The operator-facing header, tool-change prompts (``%msg``) and post
+    comments may repeat a tool's catalogue identifier, but they must not
+    name different cutters for the same ``T`` number.  This catches a stale
+    or FreeCAD-mutated tool label even when the motions, feeds and tool
+    changes themselves remain valid.
+    """
+    identifiers: dict[int, dict[str, list[int]]] = {}
+    for line_no, line in enumerate(program.path.read_text(encoding="utf-8").splitlines(), 1):
+        tools = list(_TOOL_WORD.finditer(line))
+        if not tools:
+            continue
+        for sku_match in _HAAS_SKU.finditer(line):
+            if len(tools) == 1:
+                tool_match = tools[0]
+            else:
+                preceding = [t for t in tools if t.start() < sku_match.start()]
+                if not preceding:
+                    continue
+                tool_match = preceding[-1]
+            identifiers.setdefault(int(tool_match.group(1)), {}).setdefault(sku_match.group(1), []).append(line_no)
+    findings: list[Finding] = []
+    for tool, skus in sorted(identifiers.items()):
+        if len(skus) > 1:
+            evidence = ", ".join(
+                f"{sku} (lines {','.join(map(str, dict.fromkeys(lines)))})"
+                for sku, lines in sorted(skus.items())
+            )
+            findings.append(Finding(program.name, "tool_identifiers", f"T{tool} names conflicting Haas SKUs: {evidence}"))
+    return findings
 
 
 def _close(a: float, b: float, tol: float = _TOL_MM) -> bool:

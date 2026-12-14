@@ -136,9 +136,17 @@ def test_freecad_posts_real_rapids_zigzag_faces_and_conventional_edges(tmp_path)
     assert lines[t8 + 1:t8 + 4] == [_gcode.RESUME_LINE, "G0 X0.0000 Y-0.1969", "G0 Z0.7874"]
     assert lines[lines.index("M6 T1") + 1] == _gcode.RESUME_LINE
     # Every file is posted in inches (G20, no G21), the manual section's
-    # millimetre line and the header's tool diameters too.
+    # millimetre line and the header's tool diameters too. Neither single- nor
+    # multi-section files leak FreeCAD's suppressed tool-change block or
+    # auto-suffixed tool controller labels (e.g. "endmill001").
     for name, _ops in _PROGRAMS:
-        assert _gcode.check_inches(_gcode.read_program(tmp_path / f"{name}.nc")) == [], name
+        nc_path = tmp_path / f"{name}.nc"
+        nc_text = nc_path.read_text(encoding="utf-8")
+        nc = _gcode.read_program(nc_path)
+        assert _gcode.check_inches(nc) == [], name
+        assert _gcode.check_tool_identifiers(nc) == [], name
+        assert "Tool change suppressed" not in nc_text, name
+        assert "endmill001" not in nc_text, name
     assert "G0 Z0.7874" in text.splitlines()
     assert "(T2 D=0.7500 3/4 in endmill)" in text.splitlines()
     # The chamfer pulls the top face's perimeter 0.5 inside the walls: the
@@ -149,6 +157,60 @@ def test_freecad_posts_real_rapids_zigzag_faces_and_conventional_edges(tmp_path)
         extents = (min(p[0] for p in cut), max(p[0] for p in cut), min(p[1] for p in cut), max(p[1] for p in cut))
         assert extents == pytest.approx((-reach, 40 + reach, -reach, 20 + reach), abs=3e-3), name
         assert not any(14 < p[0] < 26 and 4 < p[1] < 16 for p in cut), name
+
+
+def test_single_section_reused_tool_keeps_one_haas_sku(tmp_path):
+    """Three single-section jobs reusing one Haas SKU tool in one FreeCAD
+    document must not leak FreeCAD's auto-incremented tc.Label (03-0060 ->
+    03-0061, 03-0062) into any posted file (#4536)."""
+    try:
+        freecadcmd = cam_nc.resolve_freecadcmd()
+    except cam_nc.FreeCadError as exc:
+        pytest.skip(f"no usable FreeCAD: {exc}")
+    programs = (
+        ("S1_first", ("first",)),
+        ("S2_second", ("second",)),
+        ("S3_third", ("third",)),
+    )
+    recipe = tmp_path / "cam.py"
+    recipe.write_text(
+        f"""
+STEM = "reused_sku"
+PROGRAMS = {programs!r}
+LOAD_FIRST_TOOL = ("S1_first", "S3_third")
+
+
+def build(ctx, rt):
+    doc = rt.document()
+    ops = {{}}
+    for key in ("first", "second", "third"):
+        model = rt.box(doc, f"{{key}}_model", (-10, 110), (0, 50), (-10, 0))
+        target = rt.job(doc, key, [model], ((0, 100), (-3, 53), (-10, 0)))
+        tc = rt.tool_controller(
+            doc, "1/2 in carbide end mill, Haas 03-0060", 1, "endmill", 12.7, 2250, 400, 63.5, flutes=4
+        )
+        ops[key] = rt.profile(
+            target, tc, key, rt.straight_edge(rt.model(target), y=0, z=0), "Outside", "CCW", 0, -5, 5, clearance=60
+        )
+    rt.generate(doc)
+    return {{"ops": ops}}
+""",
+        encoding="utf-8",
+    )
+    cam_nc.run_freecad(recipe, {"comment": "reused SKU"}, programs, tmp_path, freecadcmd, tmp_path / "freecadcmd.log")
+    expectations = []
+    for name, _ops in programs:
+        nc_path = tmp_path / f"{name}.nc"
+        nc_text = nc_path.read_text(encoding="utf-8")
+        assert "(T1 D=0.5000 1/2 in carbide end mill, Haas 03-0060)" in nc_text.splitlines(), name
+        if name in ("S1_first", "S3_third"):
+            assert "%msg TOOL CHANGE: T1 1/2 in carbide end mill, Haas 03-0060, SET SPINDLE TO 2250 RPM" in nc_text, name
+        assert "03-0061" not in nc_text, name
+        assert "03-0062" not in nc_text, name
+        assert "Tool change suppressed" not in nc_text, name
+        assert _gcode.check_tool_identifiers(_gcode.read_program(nc_path)) == [], name
+        expectations.append((name, "depth", {"z_min": -5.0}))
+    assert cam_nc.verify(expectations, tmp_path, known={}) == []
 
 
 def test_a_speed_outside_the_machine_range_fails_the_post(tmp_path):
