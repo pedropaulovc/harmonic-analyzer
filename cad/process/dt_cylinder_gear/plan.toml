@@ -1155,7 +1155,7 @@ tool = "phase-pin"
 drilling = "none"
 sizing = "other"
 instruction = "Phase: gears 0 and 10 as {{op.finish-cam}} finishes each. Height gauge on the surface plate, the scriber from above: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top: the drop is `<mandrel top − {{process.axis_below_mandrel_in:.4dot}} − cam top + Dc/2>` (the axis less the cam's centre)."
-inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 9–12) before the next."
+inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 10–14) before the next."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.phase_drop_min_mm}}", "{{process.phase_drop_max_mm}}"] }]
 
 [[setups.operations]]
