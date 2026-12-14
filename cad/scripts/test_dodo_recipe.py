@@ -7,7 +7,7 @@ injected ``changed`` arg, which is corrupted after an intervening failed task.
 
 import ast
 import contextlib
-from functools import cache
+from functools import cache, lru_cache
 import importlib.util
 import inspect
 import os
@@ -144,6 +144,101 @@ def test_assembly_drawing_depends_on_actual_assembly_execution():
     assert token in drawing["file_dep"]
 
 
+_MISSING_DIGEST = object()
+
+
+def _make_norm_resolved():
+    resolved_cache: dict[str, str] = {}
+
+    def norm_resolved(file_path: str) -> str:
+        cached = resolved_cache.get(file_path)
+        if cached is None:
+            cached = os.path.normcase(str(Path(file_path).resolve()))
+            resolved_cache[file_path] = cached
+        return cached
+
+    return norm_resolved
+
+
+def _make_frozen_baseline_digest(
+    dodo,
+    original,
+    *,
+    norm_resolved,
+    skip_declared_artefacts: bool = True,
+):
+    """Wrap a path-digest callable so each non-artefact disk file is hashed at most once.
+
+    Missing files (``OSError``) are frozen alongside present digests so concurrent
+    farm restores or rewrites under ``cad/out/`` between passes cannot produce
+    spurious key diffs. Declared ``.SLDPRT``/``.SLDASM`` targets are bypassed when
+    ``skip_declared_artefacts=True`` because their digests are pure recipe functions
+    recomputed per pass after clearing ``_ARTEFACT_DIGEST_MEMO``.
+    """
+    baseline: dict[str, str | object] = {}
+    artefact_index = dodo._artefact_index() if skip_declared_artefacts else {}
+
+    def frozen(file_path: str) -> str:
+        if (
+            skip_declared_artefacts
+            and file_path.lower().endswith((".sldprt", ".sldasm"))
+            and dodo._artefact_key(file_path) in artefact_index
+        ):
+            return original(file_path)
+        key = norm_resolved(file_path)
+        cached = baseline.get(key)
+        if cached is _MISSING_DIGEST:
+            raise FileNotFoundError(file_path)
+        if cached is not None:
+            return cached
+        try:
+            digest = original(file_path)
+        except OSError:
+            baseline[key] = _MISSING_DIGEST
+            raise
+        baseline[key] = digest
+        return digest
+
+    return frozen
+
+
+def _make_release_bump_key_snapshot(
+    dodo, monkeypatch, *, revision_file: Path | None = None
+):
+    """Return ``(norm_resolved, revision_key, keys)`` over one frozen baseline snapshot."""
+    norm_resolved = _make_norm_resolved()
+    revision_path = (
+        Path(dodo.RELEASE_VERSION_FILE) if revision_file is None else Path(revision_file)
+    )
+    revision_key = norm_resolved(str(revision_path))
+    original = dodo.ContentChecker._digest
+    baseline_digest = _make_frozen_baseline_digest(
+        dodo, original, norm_resolved=norm_resolved
+    )
+
+    def bumped_digest(file_path: str) -> str:
+        digest = baseline_digest(file_path)
+        if norm_resolved(file_path) == revision_key:
+            return f"bumped-{digest}"
+        return digest
+
+    monkeypatch.setattr(dodo._cache, "_rel", lru_cache(maxsize=None)(dodo._cache._rel))
+    monkeypatch.setattr(dodo, "_rel_tag", lru_cache(maxsize=None)(dodo._rel_tag))
+
+    def keys(
+        target_rows: list[tuple[str, list[str]]], *, bump_release: bool = False
+    ) -> dict[str, str]:
+        dodo._ARTEFACT_DIGEST_MEMO.clear()
+        digest_fn = bumped_digest if bump_release else baseline_digest
+        monkeypatch.setattr(dodo.ContentChecker, "_digest", staticmethod(digest_fn))
+        return {
+            label: dodo._cache.key_inputs(deps, digest_fn)[0]
+            for label, deps in target_rows
+        }
+
+    return norm_resolved, revision_key, keys
+
+
 def test_release_bump_rekeys_only_stamp_leaves(monkeypatch):
     """The key-dump regression: a release.yaml bump moves only the two stamp leaves.
 
@@ -160,69 +255,118 @@ def test_release_bump_rekeys_only_stamp_leaves(monkeypatch):
     import _buildgraph as bg
 
     dodo = _load_dodo()
-    revision_source = str(dodo.RELEASE_VERSION_FILE)
-    original = dodo.ContentChecker._digest
     rows = dodo._cache_rows()
+    norm_resolved, revision_key, keys = _make_release_bump_key_snapshot(dodo, monkeypatch)
 
-    carrying = sorted(label for label, deps in rows if revision_source in deps)
+    carrying = sorted(
+        label
+        for label, deps in rows
+        if any(norm_resolved(dep) == revision_key for dep in deps)
+    )
     assert carrying == ["package:stamp:slddrw", "package:stamp:solidworks"]
 
-    def keys(target_rows: list[tuple[str, list[str]]]) -> dict[str, str]:
+    try:
+        before = keys(rows)
+        after = keys(rows, bump_release=True)
+
+        assert before.keys() == after.keys()
+        assert len(before) > 200  # every part, assembly, drawing, feature and gate leaf
+        moved = sorted(label for label in before if before[label] != after[label])
+        assert moved == ["package:stamp:slddrw", "package:stamp:solidworks"]
+
+        # Negative control: if a shared part helper re-introduces a
+        # _config.release_revision() read, parts immediately start moving on a bump.
+        orig_config_files_of = bg.config_files_of
+        part_props = (dodo.SCRIPTS_DIR / "_part_properties.py").resolve()
+        probe_script = (dodo.SCRIPTS_DIR / "build_pd_platen_guide.py").resolve()
+
+        def leaky_config_files_of(script: Path) -> frozenset[str]:
+            tokens = orig_config_files_of(script)
+            if Path(script).resolve() == part_props or any(
+                Path(dep).resolve() == part_props for dep in bg.module_deps_of(script)
+            ):
+                return tokens | {"release.yaml"}
+            return tokens
+
+        monkeypatch.setattr(dodo, "config_files_of", leaky_config_files_of)
+        leaky_rows = [
+            ("part:pd_platen_guide", dodo._part_file_deps(probe_script, "pd_platen_guide"))
+        ]
+        leaky_before = keys(leaky_rows)
+        leaky_after = keys(leaky_rows, bump_release=True)
+        assert leaky_before["part:pd_platen_guide"] != leaky_after["part:pd_platen_guide"]
+    finally:
         dodo._ARTEFACT_DIGEST_MEMO.clear()
-        # Memoize ContentChecker._digest per pass: every row hashes the same
-        # shared helpers/YAML files, and within one snapshot the digest is pure.
-        digest_fn = dodo.ContentChecker._digest
-        memo: dict[str, str] = {}
 
-        def cached_digest(file_path: str) -> str:
-            cached = memo.get(file_path)
-            if cached is None:
-                cached = digest_fn(file_path)
-                memo[file_path] = cached
-            return cached
 
-        return {
-            label: dodo._cache.key_inputs(deps, cached_digest)[0]
-            for label, deps in target_rows
-        }
+def test_release_bump_rekey_snapshot_ignores_concurrent_out_mutations(
+    tmp_path, monkeypatch
+):
+    """Concurrent farm restores under ``cad/out/`` between ``before`` and ``after``
+    passes must not cause false-positive key moves, while bumping ``release.yaml``
+    still moves the two stamp leaves and a leaky part row."""
+    dodo = _load_dodo()
+    monkeypatch.setattr(dodo, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(dodo._cache, "REPO_ROOT", tmp_path)
 
-    before = keys(rows)
+    release_yaml = tmp_path / "cad" / "config" / "release.yaml"
+    release_yaml.parent.mkdir(parents=True)
+    release_yaml.write_text("next_revision: 1\n", encoding="utf-8")
 
-    def bumped(file_path: str) -> str:
-        digest = original(file_path)
-        if str(Path(file_path).resolve()) == revision_source:
-            return f"bumped-{digest}"
-        return digest
+    part_script = tmp_path / "cad" / "scripts" / "build_pd_platen_guide.py"
+    part_script.parent.mkdir(parents=True)
+    part_script.write_text("PART_NAME = 'pd-platen-guide'\n", encoding="utf-8")
 
-    monkeypatch.setattr(dodo.ContentChecker, "_digest", staticmethod(bumped))
-    after = keys(rows)
+    sheet_existing = tmp_path / "cad" / "out" / "pdf" / "sheet-existing.pdf"
+    sheet_existing.parent.mkdir(parents=True)
+    sheet_existing.write_bytes(b"%PDF-1.4 before\n")
+    sheet_restored = tmp_path / "cad" / "out" / "pdf" / "sheet-restored.pdf"
+    exec_token = tmp_path / "cad" / "out" / "sldprt" / ".pd-platen-guide.execution"
 
-    assert before.keys() == after.keys()
-    assert len(before) > 200  # every part, assembly, drawing, feature and gate leaf
-    moved = sorted(label for label in before if before[label] != after[label])
-    assert moved == ["package:stamp:slddrw", "package:stamp:solidworks"]
+    raw_digest = dodo.ContentChecker._digest
+    old_existing_digest = raw_digest(str(sheet_existing))
 
-    # Negative control: if a shared part helper re-introduces a
-    # _config.release_revision() read, parts immediately start moving on a bump.
-    orig_config_files_of = bg.config_files_of
-    part_props = (dodo.SCRIPTS_DIR / "_part_properties.py").resolve()
-    probe_script = (dodo.SCRIPTS_DIR / "build_pd_platen_guide.py").resolve()
+    rows = [
+        ("package:stamp:slddrw", [str(release_yaml)]),
+        ("package:stamp:solidworks", [str(release_yaml)]),
+        ("check:machinist_review:sheet_restored", [str(sheet_restored)]),
+        ("check:machinist_review:sheet_existing", [str(sheet_existing)]),
+        ("drawing:pd_platen_guide", [str(part_script), str(exec_token)]),
+        ("part:pd_platen_guide", [str(part_script)]),
+    ]
 
-    def leaky_config_files_of(script: Path) -> frozenset[str]:
-        tokens = orig_config_files_of(script)
-        if Path(script).resolve() == part_props or any(
-            Path(dep).resolve() == part_props for dep in bg.module_deps_of(script)
-        ):
-            return tokens | {"release.yaml"}
-        return tokens
+    _norm, _rev_key, keys = _make_release_bump_key_snapshot(
+        dodo, monkeypatch, revision_file=release_yaml
+    )
+    try:
+        before = keys(rows)
 
-    monkeypatch.setattr(dodo, "config_files_of", leaky_config_files_of)
-    leaky_rows = [("part:pd_platen_guide", dodo._part_file_deps(probe_script, "pd_platen_guide"))]
-    monkeypatch.setattr(dodo.ContentChecker, "_digest", staticmethod(original))
-    leaky_before = keys(leaky_rows)
-    monkeypatch.setattr(dodo.ContentChecker, "_digest", staticmethod(bumped))
-    leaky_after = keys(leaky_rows)
-    assert leaky_before["part:pd_platen_guide"] != leaky_after["part:pd_platen_guide"]
+        # Simulate concurrent farm leaves creating/rewriting cad/out/ artefacts
+        # between the before and after passes.
+        sheet_restored.write_bytes(b"%PDF-1.4 restored-mid-test\n")
+        sheet_existing.write_bytes(b"%PDF-1.4 overwritten-mid-test\n")
+        exec_token.parent.mkdir(parents=True, exist_ok=True)
+        exec_token.write_text("a" * 64 + "\n", encoding="utf-8")
+
+        # Positive control: disk contents genuinely changed under raw ContentChecker._digest.
+        assert raw_digest(str(sheet_existing)) != old_existing_digest
+        assert raw_digest(str(sheet_restored))
+        assert raw_digest(str(exec_token))
+
+        after = keys(rows, bump_release=True)
+        moved = sorted(label for label in before if before[label] != after[label])
+        assert moved == ["package:stamp:slddrw", "package:stamp:solidworks"]
+
+        # Negative control: a leaky part helper carrying release.yaml (even via an
+        # unnormalized path spelling) still moves on a bump.
+        unnormalized_release = str(release_yaml.parent / ".." / "config" / "release.yaml")
+        leaky_rows = [("part:pd_platen_guide", [str(part_script), unnormalized_release])]
+        assert (
+            keys(leaky_rows)["part:pd_platen_guide"]
+            != keys(leaky_rows, bump_release=True)["part:pd_platen_guide"]
+        )
+    finally:
+        dodo._ARTEFACT_DIGEST_MEMO.clear()
 
 
 def test_drawing_tasks_depend_on_all_selected_layout_templates():
@@ -2302,50 +2446,53 @@ def test_editing_exception_register_rekeys_only_its_own_review_leaf(
     ``check:machinist_review:<stem>`` across every row of ``dodo._cache_rows()``
     (#1991, #2495, #3663), while editing the build contract still re-keys its
     native leaf (positive control)."""
-    import functools
-
     dodo, rows = _cached_dodo_rows
     profile = dodo._machinist_review_profile()
     orig_digest = dodo.ContentChecker._digest
-    # Memoize _rel and _rel_tag (pure path-to-repo-relative maps) and non-artefact
-    # file digests across sweeps so repeated Windows Path.resolve() syscalls do
-    # not dominate test time, while _ARTEFACT_DIGEST_MEMO is still cleared every
-    # sweep so .SLDPRT/.SLDASM recipe propagation is genuinely recomputed.
-    monkeypatch.setattr(
-        dodo._cache, "_rel", functools.lru_cache(maxsize=None)(dodo._cache._rel)
+    norm_resolved = _make_norm_resolved()
+    # Freeze _rel, _rel_tag, and non-artefact file digests (including missing
+    # cad/out/ files and PDF ink digests) across sweeps so concurrent farm
+    # restores cannot drift keys between passes and repeated Windows
+    # Path.resolve() syscalls do not dominate test time, while
+    # _ARTEFACT_DIGEST_MEMO is still cleared every sweep so .SLDPRT/.SLDASM
+    # recipe propagation is genuinely recomputed.
+    monkeypatch.setattr(dodo._cache, "_rel", lru_cache(maxsize=None)(dodo._cache._rel))
+    monkeypatch.setattr(dodo, "_rel_tag", lru_cache(maxsize=None)(dodo._rel_tag))
+    cached_orig_digest = _make_frozen_baseline_digest(
+        dodo, orig_digest, norm_resolved=norm_resolved
     )
-    monkeypatch.setattr(
-        dodo, "_rel_tag", functools.lru_cache(maxsize=None)(dodo._rel_tag)
+    base_review_digest = dodo._machinist_review_digest(profile)
+    frozen_pdf_review_digest = _make_frozen_baseline_digest(
+        dodo,
+        base_review_digest,
+        norm_resolved=norm_resolved,
+        skip_declared_artefacts=False,
     )
-    file_digest_cache: dict[str, str] = {}
-
-    def _cached_orig_digest(path: str) -> str:
-        if path.lower().endswith((".sldprt", ".sldasm")):
-            return orig_digest(path)
-        cached = file_digest_cache.get(path)
-        if cached is None:
-            cached = orig_digest(path)
-            file_digest_cache[path] = cached
-        return cached
 
     def _compute_all_keys(overridden: Path | None = None) -> dict[str, str]:
         dodo._ARTEFACT_DIGEST_MEMO.clear()
         if overridden is None:
-            digest_impl = _cached_orig_digest
+            digest_impl = cached_orig_digest
         else:
-            overridden_norm = os.path.normcase(str(overridden.resolve()))
+            overridden_norm = norm_resolved(str(overridden))
 
             def digest_impl(path: str) -> str:
-                if os.path.normcase(os.path.abspath(path)) == overridden_norm:
+                if norm_resolved(path) == overridden_norm:
                     return f"edited-{overridden.name}-digest"
-                return _cached_orig_digest(path)
+                return cached_orig_digest(path)
 
         monkeypatch.setattr(dodo.ContentChecker, "_digest", staticmethod(digest_impl))
         review_digest = dodo._machinist_review_digest(profile)
+
+        def frozen_review_digest(path: str) -> str:
+            if path.lower().endswith(".pdf"):
+                return frozen_pdf_review_digest(path)
+            return review_digest(path)
+
         keys = {}
         for label, deps in rows:
             digest_fn = (
-                review_digest
+                frozen_review_digest
                 if label.startswith("check:machinist_review:")
                 else dodo.ContentChecker._digest
             )
@@ -6652,10 +6799,24 @@ def test_fast_part_configuration_outputs_matches_part_configuration_exports_for_
         ), stem
 
 
-def test_closure_equality_single_leaf_vs_full_generators_and_cache_keys():
+def test_closure_equality_single_leaf_vs_full_generators_and_cache_keys(monkeypatch):
     """#785 ironclad rule: single-leaf canonical construction produces the exact
     same file_dep, targets, task_dep, and cache key as the full task generators."""
     dodo = _load_dodo()
+    # Freeze binary/token file reads (e.g. .execution tokens under cad/out/)
+    # across the two calls without patching ContentChecker._digest so
+    # dodo._cache_key still exercises its memoized fast path.
+    monkeypatch.setattr(
+        dodo,
+        "_canonical_file_md5",
+        _make_frozen_baseline_digest(
+            dodo,
+            dodo._canonical_file_md5,
+            norm_resolved=_make_norm_resolved(),
+            skip_declared_artefacts=False,
+        ),
+    )
+    assert dodo.ContentChecker._digest is dodo._ORIG_CONTENT_DIGEST
 
     full_parts = {f"part:{t['name']}": t for t in dodo.task_part()}
     full_asms = {f"assembly:{t['name']}": t for t in dodo.task_assembly()}
