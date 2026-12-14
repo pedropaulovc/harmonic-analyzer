@@ -1063,3 +1063,75 @@ def test_narrow_interface_is_decoupled_from_lever_registry_row() -> None:
         deps = {Path(dep).stem for dep in module_deps_of(path)}
         assert "sm_summing_lever_spec" not in deps, consumer
         assert "parts/sm-summing-lever.yaml" not in config_files_of(path), consumer
+
+
+def test_receiver_tap_drill_depth_is_unbanded_on_saved_part_and_verified_in_drawing(
+    monkeypatch,
+) -> None:
+    """#4558: TapDrillDepth must be saved with swTolNONE so SLDDRW reopen does
+    not re-attach +/-.01; _dress_bracket_depth_callout refuses a non-NONE drill."""
+    import sys
+    import build_sm_summing_lever as builder
+    import magnifying_bracket_joint_layout as joint
+
+    class _DimTol:
+        def __init__(self, initial: int = 4) -> None:
+            self.Type = initial
+
+    class _Display:
+        def __init__(self) -> None:
+            self._places = 3
+
+        def SetPrecision3(self, primary: int, *_rest: int) -> int:
+            self._places = primary
+            return 0
+
+        def GetPrimaryPrecision2(self) -> int:
+            return self._places
+
+    tol = _DimTol(initial=4)
+    disp = _Display()
+    dim = SimpleNamespace(Tolerance=tol)
+    import _com
+    monkeypatch.setattr(_com, "_bind", lambda obj, _iface: obj)
+    monkeypatch.setattr(_com, "_early_bound", lambda obj, _iface: obj)
+    builder._band_held_dimension(disp, dim, None, "D1@Sketch14", places=2)
+    assert tol.Type == 0
+    assert disp.GetPrimaryPrecision2() == 2
+
+    def _make_var(name: str, depth_mm: float, tol_type: int):
+        meta = SimpleNamespace(
+            VariableName=name, ToleranceType=tol_type, ToleranceMin=0.0, ToleranceMax=0.0
+        )
+        length = SimpleNamespace(Length=depth_mm / 1000.0, Precision=3)
+        return SimpleNamespace(raw=SimpleNamespace(_oleobj_=meta), meta=meta, length=length)
+
+    thread_v = _make_var("hw-threaddepth", joint.THREAD_DEPTH, 4)
+    drill_ok = _make_var("hw-tapdrldepth", joint.DRILL_DEPTH, 0)
+    drill_bad = _make_var("hw-tapdrldepth", joint.DRILL_DEPTH, 4)
+
+    def _early(raw, _iface):
+        for item in (thread_v, drill_ok, drill_bad):
+            if raw is item.raw:
+                return item.length
+        raise AssertionError("unexpected callout variable")
+
+    fake_dynamic = SimpleNamespace(Dispatch=lambda ole: ole)
+    fake_client = SimpleNamespace(dynamic=fake_dynamic)
+    fake_win32com = SimpleNamespace(client=fake_client)
+    monkeypatch.setitem(sys.modules, "win32com", fake_win32com)
+    monkeypatch.setitem(sys.modules, "win32com.client", fake_client)
+    monkeypatch.setitem(sys.modules, "win32com.client.dynamic", fake_dynamic)
+    monkeypatch.setattr(drawing, "_early_bound", _early)
+
+    drawing._dress_bracket_depth_callout(
+        SimpleNamespace(GetHoleCalloutVariables=lambda: [thread_v.raw, drill_ok.raw])
+    )
+    assert thread_v.meta.ToleranceType == 5
+    assert drill_ok.meta.ToleranceType == 0
+    assert drill_ok.length.Precision == joint.RECEIVER_DRILL_DEPTH_PLACES
+
+    with pytest.raises(RuntimeError, match="imported tolerance type 4 != 0"):
+        drawing._dress_bracket_depth_callout(
+            SimpleNamespace(GetHoleCalloutVariables=lambda: [thread_v.raw, drill_bad.raw])
+        )

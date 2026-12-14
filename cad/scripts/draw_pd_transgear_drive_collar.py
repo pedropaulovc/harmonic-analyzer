@@ -30,12 +30,12 @@ from _check import check
 from _com import _early_bound, _read_member
 from _drawing_common import (
     DrawingOutputs,
-    finalize_drawing,
     new_project_drawing,
     read_required_properties,
     rebuild_drawing,
     stamp_drawing_summary,
 )
+from _drawing_reopen import reopen_and_finalize_drawing
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import (
     assert_imported_precision,
@@ -899,7 +899,7 @@ def build(adapter: Any) -> dict[str, str]:
         raise RuntimeError("failed to add the collar's numbered sheet notes")
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
 
-    return finalize_drawing(
+    return reopen_and_finalize_drawing(
         adapter,
         OUTPUTS,
         pdf_title="Transgear Drive Collar Manufacturing Drawing",

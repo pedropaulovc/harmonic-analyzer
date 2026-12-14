@@ -302,8 +302,38 @@ def _detail(adapter: Any) -> tuple[Any, list[Any]]:
     return view, annotations
 
 
+_HIDDEN_THREAD_CALLOUT_LAYER = "COSMETIC-THREAD-CALLOUTS-HIDDEN"
+
+
+def _ensure_hidden_thread_callout_layer(adapter: Any) -> str:
+    """Create (or reuse) a non-visible, non-printable layer that persists across reopen."""
+    draw = _early_bound(adapter.currentModel, "IModelDoc2")
+    manager = _early_bound(draw.GetLayerManager(), "ILayerMgr")
+    layer = manager.GetLayer(_HIDDEN_THREAD_CALLOUT_LAYER)
+    if layer is None:
+        if (
+            int(
+                manager.AddLayer(
+                    _HIDDEN_THREAD_CALLOUT_LAYER,
+                    "hidden duplicate cosmetic thread callouts",
+                    0,
+                    0,
+                    0,
+                )
+            )
+            != 1
+        ):
+            raise RuntimeError("failed to add hidden cosmetic-thread callout layer")
+        layer = manager.GetLayer(_HIDDEN_THREAD_CALLOUT_LAYER)
+    layer = _early_bound(layer, "ILayer")
+    layer.Visible = False
+    if bool(layer.Visible) or bool(layer.Printable):
+        raise RuntimeError("hidden cosmetic-thread callout layer did not remain hidden")
+    return _HIDDEN_THREAD_CALLOUT_LAYER
+
+
 def _print_native_thread_callout(adapter: Any, view: Any) -> Any:
-    """Edit ICThread's drawing INote, not the part's cosmetic-thread metadata."""
+    """Verify ICThread's drawing INote arrived with the saved part's print text."""
     native = _early_bound(view, "IView")
     count = int(native.GetCThreadCount())
     thread = _early_bound(native.GetFirstCThread(), "ICThread")
@@ -354,9 +384,15 @@ def _print_native_thread_callout(adapter: Any, view: Any) -> Any:
         _telemetry.info(f"lever native thread callout creation: {json.dumps(creation, sort_keys=True)}")
     if note is None:
         raise RuntimeError("lever Detail A cosmetic thread has no native drawing callout note")
+    # SolidWorks refreshes ICThread.ThreadCallout from the part's cosmetic
+    # thread on reopen/EditRebuild3 (#4558), so Detail A must arrive already
+    # carrying PRINT_THREAD_CALLOUT rather than overriding it via INote.SetText.
     original = str(note.GetText() or "")
-    if " ".join(original.split()) != " ".join(THREAD_CALLOUT.split()):
-        raise RuntimeError(f"unexpected native lever thread callout: {original!r}")
+    if original.replace("\r\n", "\n") != PRINT_THREAD_CALLOUT:
+        raise RuntimeError(
+            f"unexpected native lever thread callout: {original!r}; "
+            f"expected saved part callout {PRINT_THREAD_CALLOUT!r}"
+        )
     annotation = _early_bound(note.GetAnnotation(), "IAnnotation")
     owner = annotation.Owner
     owner_type = int(annotation.OwnerType)
@@ -369,212 +405,33 @@ def _print_native_thread_callout(adapter: Any, view: Any) -> Any:
     if len(entities) != entity_count or len(entity_types) != entity_count:
         raise RuntimeError("native lever thread callout attachment census is incomplete")
     app = adapter.swApp
-    self_comparisons = []
-    for label, identity_field, obj in (
-        ("callout", "before.note_self", note), ("owner", "before.owner_self", owner),
-        *(("attachment", f"before.entity_self[{index}]", entity) for index, entity in enumerate(entities)),
+    for label, obj in (
+        ("callout", note), ("owner", owner),
+        *(("attachment", entity) for entity in entities),
     ):
-        try:
-            result = int(app.IsSame(obj, obj))
-        except Exception as exc:
-            raise RuntimeError(f"native lever ISldWorks.IsSame reader {identity_field} failed: {exc}") from exc
-        self_comparisons.append({"role": label, "field": identity_field, "code": result})
-        if result != 1:
-            raise RuntimeError(f"native lever {label} identity comparison unsupported: self={result} ({identity_field})")
-    try:
-        owner_to_detail = int(app.IsSame(owner, native)) if owner_type == 0 else None
-    except Exception as exc:
-        raise RuntimeError(f"native lever ISldWorks.IsSame reader before.owner_to_detail failed: {exc}") from exc
-    if owner_type == 0 and owner_to_detail != 1:
+        if int(app.IsSame(obj, obj)) != 1:
+            raise RuntimeError(f"native lever {label} identity comparison unsupported")
+    if owner_type == 0 and int(app.IsSame(owner, native)) != 1:
         raise RuntimeError("native lever thread callout belongs to another drawing view")
-    # INote readback canonicalizes line endings to CRLF; send and compare the
-    # native CRLF payload directly so every row and space is preserved.
-    native_text = PRINT_THREAD_CALLOUT.replace("\n", "\r\n")
-    audit = {
-        "portable_text": PRINT_THREAD_CALLOUT,
-        "requested_text": native_text,
-        "stage": "before_set_text",
-        "before": {
-            "text": original, "owner_type": owner_type, "owner_present": True,
-            "attached_count": entity_count, "attached_types": entity_types,
-            "entities_reported": len(entities), "dangling": dangling,
-            "self_comparisons": self_comparisons, "owner_to_detail": owner_to_detail,
-        },
-        "after": {},
-    }
-    evidence = json.dumps(audit, sort_keys=True)
-    _telemetry.info(
-        f"lever native thread callout audit: {evidence}",
-        operation_stage=audit["stage"], auditJSON=evidence, failed_conditions="[]",
-    )
-    audit["setter_result"] = bool(note.SetText(native_text))
-    if not audit["setter_result"]:
-        raise RuntimeError("native lever thread drawing callout refused its print-only text")
-    rebuild_drawing(adapter, label="omit title-block thread class from lever drawing callout")
-    audit["stage"] = "readback"
-    audit["read_errors"] = []
-    audit["unavailable"] = {}
-    after = audit["after"]
-    missing = object()
-
-    def read_field(field: str, member: str, reader: Any, *, record: bool = True) -> Any:
-        """Collect independent native results; never invent a value on failure."""
-        try:
-            value = reader()
-        except Exception as exc:
-            audit["read_errors"].append({
-                "field": field, "member": member, "kind": "exception",
-                "type": type(exc).__name__, "message": str(exc),
-            })
-            return missing
-        if record:
-            after[field] = value
-        if value is None:
-            audit["read_errors"].append({
-                "field": field, "member": member, "kind": "returned_none", "value": None,
-            })
-        return value
-
-    annotation_fields = (
-        "owner_type", "owner_present", "owner_same", "owner_self", "entities_reported",
-        "attached_count", "attached_types", "entity_handles", "entity_same", "entity_self", "dangling",
-    )
-    current_entities = missing
-    current = read_field("note_handle", "ICThread.ThreadCallout", lambda: _early_bound(thread.ThreadCallout, "INote"), record=False)
-    if current is not missing:
-        after["note_present"] = current is not None
-    else:
-        audit["unavailable"]["note_present"] = "note_handle"
-    if current is not missing and current is not None:
-        read_field("text", "INote.GetText", lambda: current.GetText())
-        read_field("note_same", "ISldWorks.IsSame(note,current)", lambda: app.IsSame(note, current))
-        read_field("note_self", "ISldWorks.IsSame(current,current)", lambda: app.IsSame(current, current))
-        current_annotation = read_field(
-            "annotation_handle", "INote.GetAnnotation",
-            lambda: _early_bound(current.GetAnnotation(), "IAnnotation"), record=False,
-        )
-        if current_annotation is not missing:
-            after["annotation_present"] = current_annotation is not None
-        else:
-            audit["unavailable"]["annotation_present"] = "annotation_handle"
-        if current_annotation is not missing and current_annotation is not None:
-            read_field("owner_type", "IAnnotation.OwnerType", lambda: current_annotation.OwnerType)
-            current_owner = read_field("owner_handle", "IAnnotation.Owner", lambda: current_annotation.Owner, record=False)
-            if current_owner is not missing:
-                after["owner_present"] = current_owner is not None
-            else:
-                audit["unavailable"]["owner_present"] = "owner_handle"
-            if current_owner is not missing and current_owner is not None:
-                read_field("owner_same", "ISldWorks.IsSame(owner,current_owner)", lambda: app.IsSame(owner, current_owner))
-                read_field("owner_self", "ISldWorks.IsSame(current_owner,current_owner)", lambda: app.IsSame(current_owner, current_owner))
-            else:
-                audit["unavailable"].update(dict.fromkeys(("owner_same", "owner_self"), "owner_handle"))
-            # Nullable native attachment arrays are a valid empty inventory.
-            current_entities = read_field(
-                "attached_entities", "IAnnotation.GetAttachedEntities3",
-                lambda: tuple(current_annotation.GetAttachedEntities3() or ()), record=False,
-            )
-            if current_entities is not missing:
-                after["entities_reported"] = len(current_entities)
-            else:
-                audit["unavailable"]["entities_reported"] = "attached_entities"
-            read_field("attached_count", "IAnnotation.GetAttachedEntityCount3", lambda: current_annotation.GetAttachedEntityCount3())
-            read_field(
-                "attached_types", "IAnnotation.GetAttachedEntityTypes",
-                lambda: tuple(current_annotation.GetAttachedEntityTypes() or ()),
-            )
-            if current_entities is not missing:
-                after["entity_same"], after["entity_self"] = [], []
-                after["entity_handles"] = [
-                    {"index": index, "present": entity is not None} for index, entity in enumerate(current_entities)
-                ]
-                # GetAttachedEntities3 can retain a null entry for an unavailable
-                # entity. Its slot/count remain real; IsSame needs actual handles.
-                for index, current_entity in enumerate(current_entities):
-                    if current_entity is None:
-                        dependency = f"attached_entities[{index}]"
-                        audit["read_errors"].append({
-                            "field": dependency, "member": "IAnnotation.GetAttachedEntities3",
-                            "kind": "missing_entity_handle", "index": index, "value": None,
-                            "reason": "native attachment array entry is None",
-                        })
-                        audit["unavailable"][f"entity_self[{index}]"] = dependency
-                        if index < len(entities):
-                            audit["unavailable"][f"entity_same[{index}]"] = dependency
-                for index, (before_entity, current_entity) in enumerate(zip(entities, current_entities)):
-                    if current_entity is None:
-                        after["entity_same"].append({"index": index, "unavailable": True})
-                        continue
-                    code = read_field(
-                        f"entity_same[{index}]", f"ISldWorks.IsSame(before_entity[{index}],current_entity[{index}])",
-                        lambda: app.IsSame(before_entity, current_entity), record=False,
-                    )
-                    after["entity_same"].append(
-                        {"index": index, "unavailable": True} if code is missing else {"index": index, "code": code}
-                    )
-                for index, current_entity in enumerate(current_entities):
-                    if current_entity is None:
-                        after["entity_self"].append({"index": index, "unavailable": True})
-                        continue
-                    code = read_field(
-                        f"entity_self[{index}]", f"ISldWorks.IsSame(current_entity[{index}],current_entity[{index}])",
-                        lambda: app.IsSame(current_entity, current_entity), record=False,
-                    )
-                    after["entity_self"].append(
-                        {"index": index, "unavailable": True} if code is missing else {"index": index, "code": code}
-                    )
-            else:
-                audit["unavailable"].update(dict.fromkeys(("entity_handles", "entity_same", "entity_self"), "attached_entities"))
-            read_field("dangling", "IAnnotation.IsDangling", lambda: current_annotation.IsDangling())
-        else:
-            audit["unavailable"].update(dict.fromkeys(annotation_fields, "annotation_handle"))
-    else:
-        audit["unavailable"].update(dict.fromkeys(
-            ("text", "note_same", "note_self", "annotation_present", *annotation_fields), "note_handle",
-        ))
-    # Only missing handles prevent dependent reads. A failed scalar/type reader
-    # cannot hide the remaining ownership, attachment, identity or dangling data.
-    conditions = {
-        "note_present": after.get("note_present", False),
-        "note_identity": after.get("note_same") == 1,
-        "text": after.get("text") == native_text,
-        "owner_type": after.get("owner_type") == owner_type,
-        "owner_identity": after.get("owner_present", False) and after.get("owner_same") == 1,
-        "attached_count": after.get("attached_count") == entity_count,
-        "attached_types": after.get("attached_types") == entity_types,
-        "entities_reported": after.get("entities_reported") == len(entities),
-        "entity_identity": current_entities is not missing and all(
-            entity is not None for entity in current_entities
-        ) and all(item.get("code") == 1 for item in after.get("entity_same", ())),
-        "dangling": after.get("dangling") == dangling,
-    }
-    audit["stage"] = "readback_complete"
-    audit["conditions"] = conditions
-    audit["failed"] = [name for name, passed in conditions.items() if not passed]
-    if audit["read_errors"]:
-        audit["failed"].append("reader_unavailable")
-    evidence = json.dumps(audit, sort_keys=True, default=repr)
-    _telemetry.info(
-        f"lever native thread callout audit: {evidence}",
-        operation_stage=audit["stage"], auditJSON=evidence,
-        failed_conditions=json.dumps(audit["failed"]),
-    )
-    if audit["read_errors"]:
-        raise RuntimeError(f"lever native thread callout readback failed; audit={evidence}")
-    if not conditions["note_present"] or not conditions["note_identity"]:
-        raise RuntimeError(f"lever thread text mutation replaced its native drawing callout; audit={evidence}")
-    if audit["failed"]:
-        raise RuntimeError(f"lever thread drawing callout lost its text, ownership or native attachment; audit={evidence}")
+    if dangling:
+        raise RuntimeError("native lever thread callout is dangling")
     return annotation
 
 
 def _hide_other_thread_callouts(adapter: Any, view: Any) -> None:
-    """Keep the native thread ink, with its one controlling callout in Detail A."""
+    """Keep the native thread ink, with its one controlling callout in Detail A.
+
+    Place non-controlling ICThread callout notes onto a hidden, non-printable
+    layer instead of relying on IAnnotation.Visible alone, which SolidWorks
+    resets when reopening and rebuilding the drawing (#4558).
+    """
     native = _early_bound(view, "IView")
     count = int(native.GetCThreadCount())
     if count not in (0, 1):
         raise RuntimeError(f"lever noncontrolling thread inventory differs: {count}")
+    hidden_layer = _ensure_hidden_thread_callout_layer(adapter)
     thread = native.GetFirstCThread()
+    hidden_notes = 0
     for _index in range(count):
         if thread is None:
             raise RuntimeError("lever noncontrolling thread inventory is incomplete")
@@ -589,12 +446,20 @@ def _hide_other_thread_callouts(adapter: Any, view: Any) -> None:
                 or (owner_type == 0 and adapter.swApp.IsSame(owner, native) != 1)
             ):
                 raise RuntimeError("duplicate lever callout is not drawing-local")
+            annotation.Layer = hidden_layer
+            if str(annotation.Layer or "") != hidden_layer:
+                raise RuntimeError("could not move duplicate lever thread callout to hidden layer")
             annotation.Visible = 3  # swAnnotationHidden; drawing-local only
             if annotation.Visible != 3:
                 raise RuntimeError("could not hide duplicate lever thread callout")
+            hidden_notes += 1
         thread = thread.GetNext()
     if thread is not None:
         raise RuntimeError("lever noncontrolling thread inventory exceeds its count")
+    _telemetry.info(
+        f"lever _hide_other_thread_callouts view={view_name(adapter, native)!r}: "
+        f"cthreads={count}, hidden_notes={hidden_notes}"
+    )
 
 
 
@@ -645,7 +510,10 @@ def build(adapter: Any) -> dict[str, str]:
         raise RuntimeError(f"lever isometric external thread missing: {(seeds, instances)}")
     for view in (front, iso):
         _hide_other_thread_callouts(adapter, view)
-    if thread_note.Visible != 1:
+    if (
+        thread_note.Visible != 1
+        or str(thread_note.Layer or "") == _HIDDEN_THREAD_CALLOUT_LAYER
+    ):
         raise RuntimeError("hiding other lever callouts hid the native detail authority")
     return finalize_drawing(adapter, OUTPUTS, pdf_title="Magnifying Lever Rod Manufacturing Drawing", scale=SHEET_SCALE, layout=SPEC.layout)
 

@@ -163,7 +163,7 @@ def test_required_callout_failure_prevents_export(
     )
     monkeypatch.setattr(drawing, "assert_imported_precision", lambda *_args: None)
     monkeypatch.setattr(drawing, "auto_center_marks", lambda *_args, **_kwargs: True)
-    monkeypatch.setattr(drawing, "finalize_drawing", finalize)
+    monkeypatch.setattr(drawing, "reopen_and_finalize_drawing", finalize)
 
     expected = {
         "write": "native callout write failed",

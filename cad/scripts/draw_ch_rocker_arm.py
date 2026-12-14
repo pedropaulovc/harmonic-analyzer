@@ -138,7 +138,6 @@ from ch_rocker_arm_spec import (
     HUB_DIA,
     PIVOT_HOLE_DIA,
     R_TOP,
-    REF_HOLE_BELOW_PIVOT,
     REF_HOLE_SPEC,
     REF_HOLE_X,
     REF_HOLE_Y,
@@ -2140,15 +2139,28 @@ BASIC_PROFILE_DIMENSIONS = {"TopRadius", "BottomRadius", "TopAbovePivot", "Botto
 TOP_ARC_CALLOUTS = {"TopRadius": rocker_notes.TOP_EDGE_CHAMFER_CALLOUT}
 
 
+def _assert_imported_basic(display: Any, *, label: str) -> None:
+    """Prove an imported model dimension arrived BASIC from its saved part."""
+    display = _early_bound(display, "IDisplayDimension")
+    model_dimension = _early_bound(display.GetDimension2(0), "IDimension")
+    if model_dimension is None or int(model_dimension.GetToleranceType()) != 1:
+        raise RuntimeError(
+            f"{label}: imported dimension is not BASIC on the saved part"
+        )
+    below_text = str(display.GetText(4) or "")
+    if below_text:
+        raise RuntimeError(f"{label} BASIC dimension retained below-text {below_text!r}")
+
+
 def _basic_profile_dimensions(adapter: Any, annotations: list[Any]) -> None:
-    """Make the imported profile nominals BASIC without saving the source part."""
+    """Verify the imported profile nominals arrived BASIC from the saved part."""
     remaining = set(BASIC_PROFILE_DIMENSIONS)
     for annotation in annotations:
         name = dimension_name(adapter, annotation)
         if name not in remaining:
             continue
         display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
-        set_basic_dimension(adapter, display, label=f"arc-system {name}")
+        _assert_imported_basic(display, label=f"arc-system {name}")
         remaining.remove(name)
     if remaining:
         raise RuntimeError(f"arc-system BASIC dimensions missing: {sorted(remaining)}")
@@ -2211,7 +2223,7 @@ def _dress_detail_dimensions(
                 or not math.isclose(abs(actual), remaining.pop(name), abs_tol=1e-8)
             ):
                 raise RuntimeError("tip-land angle lost its native radial-land measurement")
-            set_basic_dimension(adapter, display, label="tip land angle")
+            _assert_imported_basic(display, label="tip land angle")
             display.SetText(1, rocker_notes.TIP_LAND_ANGLE_PREFIX)
             if str(display.GetText(1) or "") != rocker_notes.TIP_LAND_ANGLE_PREFIX:
                 raise RuntimeError("tip land angle lost its 2X count")
@@ -2220,8 +2232,8 @@ def _dress_detail_dimensions(
             adapter, display, expected_mm=remaining.pop(name), label=f"imported {name}"
         )
         if name == "RodTipLen":
-            # The land runs inside the J↔K profile: BASIC, the zone is its band.
-            set_basic_dimension(adapter, display, label="tip land length")
+            # The land runs inside the J↔K profile: BASIC on the saved part.
+            _assert_imported_basic(display, label="tip land length")
             # Counts both tip lands directly on the view.
             display.SetText(1, rocker_notes.TIP_LAND_PREFIX)
             if str(display.GetText(1) or "") != rocker_notes.TIP_LAND_PREFIX:

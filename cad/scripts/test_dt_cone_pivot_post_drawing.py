@@ -742,9 +742,11 @@ def test_one_cone_boss_diameter_counts_both_bosses() -> None:
         drawing.counted_diameter_prefix("2X ", "2X <MOD-DIAM>")
 
 
-def test_plan_angle_is_basic_and_prints_the_model_angle() -> None:
-    """#906: the basic nominal feeds the retained angularity frame; its
-    places spell the configured angle instead of tightening the zone."""
+def test_plan_angle_is_basic_and_prints_the_model_angle(monkeypatch) -> None:
+    """#906 / #4558: the basic nominal feeds the retained angularity frame, is
+    authored BASIC on the saved part, and is verified read-only in the drawing."""
+    import build_dt_cone_pivot_post as builder
+
     assert spec.BASIC_DIMENSIONS == frozenset({"InclineAngle"})
     places = spec.DRAWING_PRECISION_BY_NAME["InclineAngle"]
     assert places == 4
@@ -753,6 +755,22 @@ def test_plan_angle_is_basic_and_prints_the_model_angle() -> None:
         _config.machine("cone_incline", "derived_incline_deg"), places
     )
     assert abs(printed - spec.INCLINE_DEG) <= 0.5 * 10.0**-places
+    assert "set_dimension_basic_tolerance(" in Path(builder.__file__).read_text(encoding="utf-8")
+    assert "set_basic_dimensions(" not in Path(drawing.__file__).read_text(encoding="utf-8")
+
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+    monkeypatch.setattr(drawing, "dimension_name", lambda _a, ann: ann.name)
+
+    def _ann(name: str, tol_type: int, below: str = "") -> SimpleNamespace:
+        dim = SimpleNamespace(GetToleranceType=lambda: tol_type)
+        disp = SimpleNamespace(GetDimension2=lambda _i: dim, GetText=lambda _p: below)
+        return SimpleNamespace(name=name, GetSpecificAnnotation=lambda: disp)
+
+    drawing._assert_basic_dimensions(None, [_ann("InclineAngle", 1)], spec.BASIC_DIMENSIONS)
+    with pytest.raises(RuntimeError, match="not BASIC on the saved part"):
+        drawing._assert_basic_dimensions(None, [_ann("InclineAngle", 0)], spec.BASIC_DIMENSIONS)
+    with pytest.raises(RuntimeError, match="BASIC dimensions missing"):
+        drawing._assert_basic_dimensions(None, [], spec.BASIC_DIMENSIONS)
 
 
 def test_section_reads_by_its_bore_axis_not_by_a_note() -> None:

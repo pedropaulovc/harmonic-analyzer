@@ -16,11 +16,11 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 from _check import check
 from _drawing_common import (
     DrawingOutputs,
-    finalize_drawing,
     new_project_drawing,
     read_required_properties,
     stamp_drawing_summary,
 )
+from _drawing_reopen import reopen_and_finalize_drawing
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import assert_imported_precision
 from _drawing_projection import model_points_in_view
@@ -283,7 +283,7 @@ def build(adapter: Any) -> dict[str, str]:
     if not auto_center_marks(adapter, front, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center mark to the disc face view")
 
-    return finalize_drawing(
+    return reopen_and_finalize_drawing(
         adapter,
         OUTPUTS,
         pdf_title="Cylinder Bank South End Disc Manufacturing Drawing",

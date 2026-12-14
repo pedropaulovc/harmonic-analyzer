@@ -259,3 +259,34 @@ def test_the_build_volume_budget_counts_every_hole() -> None:
 
 def test_builder_declares_the_spec_part_name() -> None:
     assert part.PART_NAME == spec.PART_NAME
+
+
+def test_bolt_circle_basic_dimensions_are_part_owned_and_verified_readonly(
+    monkeypatch,
+) -> None:
+    """#4558: index-plate bolt-circle BASIC boxes are authored on the saved
+    part and verified read-only in the drawing so reopen keeps leaders fixed."""
+    from pathlib import Path
+    from types import SimpleNamespace
+    import pytest
+
+    assert "set_dimension_basic_tolerance(" in Path(part.__file__).read_text(encoding="utf-8")
+    assert "set_basic_dimensions(" not in Path(drawing.__file__).read_text(encoding="utf-8")
+
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+    monkeypatch.setattr(drawing, "dimension_name", lambda _a, ann: ann.name)
+
+    def _ann(name: str, tol_type: int) -> SimpleNamespace:
+        dim = SimpleNamespace(GetToleranceType=lambda: tol_type)
+        disp = SimpleNamespace(GetDimension2=lambda _i: dim, GetText=lambda _p: "")
+        return SimpleNamespace(name=name, GetSpecificAnnotation=lambda: disp)
+
+    drawing._assert_basic_dimensions(
+        None, [_ann(name, 1) for name in sorted(spec.BASIC_DIMENSIONS)], spec.BASIC_DIMENSIONS
+    )
+    with pytest.raises(RuntimeError, match="not BASIC on the saved part"):
+        drawing._assert_basic_dimensions(
+            None,
+            [_ann(name, 0 if name == "Ring57Pcd" else 1) for name in sorted(spec.BASIC_DIMENSIONS)],
+            spec.BASIC_DIMENSIONS,
+        )

@@ -59,12 +59,12 @@ from _check import check
 from _com import _early_bound
 from _drawing_common import (
     DrawingOutputs,
-    finalize_drawing,
     new_project_drawing,
     read_required_properties,
     rebuild_drawing,
     stamp_drawing_summary,
 )
+from _drawing_reopen import reopen_and_finalize_drawing
 from _drawing_annotation_extent import (
     CLEAR_GAP_M,
     callout_ink,
@@ -1970,6 +1970,52 @@ def _add_slide_finishes(adapter: Any, face: Any, back: Any) -> None:
         _set_any_process_finish(adapter, front_symbol, label="front slide finish")
 
 
+def _reacquire_view(adapter: Any, expected_name: str) -> Any:
+    """Locate a drawing view by exact name on the reopened active sheet."""
+    ddoc = _early_bound(adapter.currentModel, "IDrawingDoc")
+    sheet = _early_bound(ddoc.GetCurrentSheet(), "ISheet")
+    for raw_view in sheet.GetViews() or ():
+        view = _early_bound(raw_view, "IView")
+        if view_name(adapter, view) == expected_name:
+            return view
+    raise RuntimeError(f"reopened drawing is missing view {expected_name!r}")
+
+
+def _reacquire_view_dimensions(
+    adapter: Any, view: Any, expected_names: tuple[str, ...], *, label: str
+) -> list[Any]:
+    """Re-acquire named dimension IAnnotations on a reopened drawing view."""
+    by_name: dict[str, list[Any]] = {}
+    for raw_ann in _early_bound(view, "IView").GetAnnotations() or ():
+        ann = _early_bound(raw_ann, "IAnnotation")
+        name = dimension_name(adapter, ann)
+        if name:
+            by_name.setdefault(name, []).append(ann)
+    acquired: list[Any] = []
+    for name in expected_names:
+        matches = by_name.get(name, ())
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"reopened {label} expected one {name!r} dimension, found {len(matches)}"
+            )
+        acquired.append(matches[0])
+    return acquired
+
+
+def _reacquire_front_caption(adapter: Any, back_view: Any) -> Any:
+    """Re-acquire the front-view caption IAnnotation on the reopened drawing."""
+    matches = []
+    for raw_note in _early_bound(back_view, "IView").GetNotes() or ():
+        note = _early_bound(raw_note, "INote")
+        if " ".join(str(note.GetText() or "").split()) == BACK_VIEW_CAPTION:
+            matches.append(_early_bound(note.GetAnnotation(), "IAnnotation"))
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"reopened front view expected one {BACK_VIEW_CAPTION!r} caption, found {len(matches)}"
+        )
+    return matches[0]
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -2144,9 +2190,74 @@ def build(adapter: Any) -> dict[str, str]:
     if add_note(adapter, SCREW_LINE_NOTE, *SCREW_LINE_NOTE_XY) is None:
         raise RuntimeError("screw-line note: InsertNote failed")
 
+    # Capture view and dimension names before reopen; COM handles become stale
+    # once the staging drawing closes and reopens from disk.
+    back_view_name = view_name(adapter, back)
+    detail_view_name = view_name(adapter, detail)
+    slot_section_name = view_name(adapter, slot_section)
+    back_dim_names = tuple(
+        dimension_name(adapter, _early_bound(ann, "IAnnotation"))
+        for ann in back_annotations
+    )
+    detail_dim_names = tuple(
+        dimension_name(adapter, _early_bound(ann, "IAnnotation"))
+        for ann in detail_annotations
+    )
+    slot_section_dim_names = tuple(
+        dimension_name(adapter, _early_bound(ann, "IAnnotation"))
+        for ann in slot_section_annotations
+    )
+    del front_caption
+
+    def _prepare_reopened_checks(reopened_adapter: Any) -> tuple[Callable[[], None], ...]:
+        reopened_back = _reacquire_view(reopened_adapter, back_view_name)
+        reopened_detail = _reacquire_view(reopened_adapter, detail_view_name)
+        reopened_slot_section = _reacquire_view(reopened_adapter, slot_section_name)
+        reopened_back_anns = _reacquire_view_dimensions(
+            reopened_adapter, reopened_back, back_dim_names, label="front view"
+        )
+        reopened_detail_anns = _reacquire_view_dimensions(
+            reopened_adapter, reopened_detail, detail_dim_names, label="detail C"
+        )
+        reopened_slot_anns = _reacquire_view_dimensions(
+            reopened_adapter,
+            reopened_slot_section,
+            slot_section_dim_names,
+            label="section B-B",
+        )
+        reopened_caption = _reacquire_front_caption(reopened_adapter, reopened_back)
+        return (
+            lambda: _assert_front_caption_clear(
+                reopened_adapter,
+                reopened_caption,
+                reopened_back_anns,
+                reopened_detail_anns,
+            ),
+            lambda: _assert_slot_marker_clear(
+                reopened_adapter,
+                reopened_slot_section,
+                slot_section_line,
+                reopened_back_anns,
+            ),
+            lambda: _assert_slot_callout_clear(
+                reopened_adapter,
+                reopened_detail_anns,
+                reopened_slot_section,
+                reopened_back_anns,
+            ),
+            lambda: _assert_slot_depth_callout_clear(
+                reopened_adapter,
+                reopened_slot_section,
+                reopened_detail_anns,
+                reopened_slot_anns,
+                reopened_back_anns,
+                slot_depth_witnesses,
+            ),
+        )
+
     # The countersinks' stacked callouts restate the taps, so the Hole
     # Wizard's own "Tapped Hole" note is the one redundant automatic note.
-    return finalize_drawing(
+    return reopen_and_finalize_drawing(
         adapter,
         OUTPUTS,
         pdf_title="Support Bar Manufacturing Drawing",
@@ -2154,25 +2265,7 @@ def build(adapter: Any) -> dict[str, str]:
         layout=SPEC.layout,
         redundant_note_substrings=("Tapped Hole",),
         expected_redundant_notes=1,
-        settled_checks=(
-            lambda: _assert_front_caption_clear(
-                adapter, front_caption, back_annotations, detail_annotations
-            ),
-            lambda: _assert_slot_marker_clear(
-                adapter, slot_section, slot_section_line, back_annotations
-            ),
-            lambda: _assert_slot_callout_clear(
-                adapter, detail_annotations, slot_section, back_annotations
-            ),
-            lambda: _assert_slot_depth_callout_clear(
-                adapter,
-                slot_section,
-                detail_annotations,
-                slot_section_annotations,
-                back_annotations,
-                slot_depth_witnesses,
-            ),
-        ),
+        prepare_reopened=_prepare_reopened_checks,
     )
 
 

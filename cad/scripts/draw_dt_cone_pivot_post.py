@@ -67,7 +67,6 @@ from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import (
     assert_imported_precision,
     offset_dimension_text,
-    set_basic_dimensions,
     set_dimension_callouts,
     set_reference_dimension,
 )
@@ -2277,6 +2276,30 @@ def _assert_pieces_sheet_placement(adapter: Any, views: list[Any]) -> None:
         raise RuntimeError("cone pivot post pieces sheet placement failed:\n" + "\n".join(problems))
 
 
+def _assert_basic_dimensions(
+    adapter: Any, annotations: list[Any], names: frozenset[str]
+) -> None:
+    """Prove imported BASIC dimensions arrived BASIC from the saved part."""
+    remaining = set(names)
+    for annotation in annotations:
+        name = dimension_name(adapter, annotation)
+        if name not in remaining:
+            continue
+        display = _early_bound(
+            _early_bound(annotation, "IAnnotation").GetSpecificAnnotation(),
+            "IDisplayDimension",
+        )
+        model_dimension = _early_bound(display.GetDimension2(0), "IDimension")
+        if model_dimension is None or int(model_dimension.GetToleranceType()) != 1:
+            raise RuntimeError(f"{name}: imported dimension is not BASIC on the saved part")
+        below_text = str(display.GetText(4) or "")
+        if below_text:
+            raise RuntimeError(f"{name} BASIC dimension retained below-text {below_text!r}")
+        remaining.remove(name)
+    if remaining:
+        raise RuntimeError(f"BASIC dimensions missing from sheet: {sorted(remaining)}")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -2442,7 +2465,7 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, crank_height[0], label="crank axis height reference"
     )
     # #906: the plan angle feeds the crank bore's angularity frame (drawing-guidelines.md rule 5 (avoid excessive GD&T)).
-    set_basic_dimensions(adapter, annotations, BASIC_DIMENSIONS)
+    _assert_basic_dimensions(adapter, annotations, BASIC_DIMENSIONS)
     # The part authored these places (cone_pivot_post_spec.DRAWING_PRECISION);
     # this sheet only proves they survived the import.  A silent fallback to
     # the drawing document's two places would print the running bores without
