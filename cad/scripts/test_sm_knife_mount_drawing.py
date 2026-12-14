@@ -10,6 +10,7 @@ import pytest
 import _config
 import build_sm_knife_mount as part
 import draw_sm_knife_mount as drawing
+import sm_knife_mount_notes
 import sm_knife_mount_spec
 from _drawing_registry import DRAWINGS_BY_NAME
 
@@ -236,9 +237,11 @@ def test_the_tap_is_stated_once_on_its_hole_callout() -> None:
     assert drawing.TAP_DRILL_CALLOUT is sm_knife_mount_spec.TAP_DRILL_CALLOUT
     assert sm_knife_mount_spec.STUD_TAP_DRILL in drawing.TAP_DRILL_CALLOUT.split()
     assert "DRILL" in drawing.TAP_DRILL_CALLOUT.split()
-    assert drawing.TAP_CALLOUT_REASON is sm_knife_mount_spec.TAP_CALLOUT_REASON
-    assert sm_knife_mount_spec.BOLT_NUMBER in drawing.TAP_CALLOUT_REASON.split()
-    assert "CLEARANCE" in drawing.TAP_CALLOUT_REASON.split()
+    assert drawing.TAP_CROWN_WALL_CALLOUT is sm_knife_mount_notes.TAP_CROWN_WALL_CALLOUT
+    assert drawing.TAP_CROWN_WALL_CALLOUT == "HOLDS WALL .082 MIN OVER BORE"
+    assert drawing.TAP_BELOW_CALLOUT is sm_knife_mount_notes.TAP_BELOW_CALLOUT
+    assert drawing.TAP_BELOW_CALLOUT == drawing.TAP_CROWN_WALL_CALLOUT
+    assert not hasattr(drawing, "TAP_CALLOUT_REASON")
     assert drawing.TAPPED_HOLE_NOTE == "Tapped Hole"
 
 
@@ -274,16 +277,17 @@ def test_tap_callout_moves_clear_of_the_row_dimension_tail() -> None:
     assert top <= tail_end - ARROW_TEXT_CLEARANCE_M - 0.001
 
 
-def test_tap_callout_prints_three_rows_with_its_bands_and_drill_point() -> None:
+def test_tap_callout_prints_three_rows_with_its_bands_wall_and_drill_point() -> None:
     # Tall-block (the 4-row limit): the c673e62ee seat's definitions, the
     # pilot's stacked upper deviation a row of its own, printed five rows with
     # the mate below the thread.  Now the pilot is named by its drill (no Ø,
     # no band, no stacked row), the thread prints no class (the title block's
-    # thread row), and the reason naming the mate is the row under the
-    # thread, no process row above it and no route row (owner ruling
-    # 2026-11-10 (Pedro), #2334, S1: the tap is cut on the part, located by
-    # its own frame): three.  The symmetric bands, the drill point and the
-    # thread's native depth stay.
+    # thread row), and the single words row under the thread states the held
+    # crown wall over the bore ([dwg.spec.decimal-places],
+    # [dwg.spec.fit-necessity] N-02, derived from STUD_TAP_WEB_WORST —
+    # [dwg.spec.notes] allows one reason per feature): three rows total, within
+    # TEXT_ROW_LIMIT.  The symmetric band, the drill point and the thread's
+    # native depth stay.
     from _layout_audit import TEXT_ROW_LIMIT
 
     drill_row = "<MOD-DIAM> <hw-tapdrldia> <HOLE-DEPTH> <hw-tapdrldepth>"
@@ -320,11 +324,13 @@ def test_tap_callout_prints_three_rows_with_its_bands_and_drill_point() -> None:
         f"{drawing.TAP_DRILL_CALLOUT} <HOLE-DEPTH> <hw-tapdrldepth> X <hw-drlang>"
     )
     assert wanted[5] == "<hw-threaddesc> <HOLE-DEPTH> <hw-threaddepth>"
-    assert wanted[8] == drawing.TAP_CALLOUT_REASON
+    assert wanted[8] == drawing.TAP_BELOW_CALLOUT
+    assert drawing.TAP_CROWN_WALL_CALLOUT == "HOLDS WALL .082 MIN OVER BORE"
+    assert drawing.TAP_BELOW_CALLOUT.splitlines() == [drawing.TAP_CROWN_WALL_CALLOUT]
     joined = "".join(wanted.values())
     assert "threadclass" not in joined
     assert "<MOD-DIAM>" not in joined and "<hw-tapdrldia>" not in joined
-    assert joined.count(sm_knife_mount_spec.BOLT_NUMBER) == 1
+    assert "TIP CLEARANCE" not in joined
     assert "TAP" not in joined
     assert drawing.TAP_CALLOUT_BANDS["hw-tapdrldepth"][1] == (
         sm_knife_mount_spec.STUD_TAP_DRILL_DEPTH_BAND,
@@ -364,17 +370,17 @@ def test_tap_callout_parks_between_the_top_view_and_the_front_view() -> None:
     assert drawing.FRONT_CENTER[1] == drawing.RIGHT_CENTER[1] == 0.125
     # Rule 13: the block stays inside the inner border.
     assert x - drawing.TAP_CALLOUT_HALF_WIDTH > SHEET_INNER_BORDER_LEFT + 0.001
-    # The widest row is the reason naming the bolt.  Farm run
-    # 20261027T133857303Z printed its 31 characters 80.7 mm wide (x
+    # The widest row is the held-wall below row (TAP_BELOW_CALLOUT, 29 chars).
+    # Farm run 20261027T133857303Z calibrated 31 characters at 80.7 mm wide (x
     # 18.2..98.9 mm), 2.60 mm a character, inside the half width's 88: the
-    # reason, at that rate, keeps 5 mm and more of it spare whatever its
-    # wording.  The drill row, named by its drill and no stack, is narrower.
+    # held-wall row, at that rate, keeps 5 mm and more of it spare.  The drill
+    # row, named by its drill and no stack, is narrower.
     run_reason_span_x = (0.0182, 0.0989)
     run_mm_per_char = (run_reason_span_x[1] - run_reason_span_x[0]) / 31
     assert run_mm_per_char == pytest.approx(0.0026, abs=1e-5)
-    reason_width = len(drawing.TAP_CALLOUT_REASON) * run_mm_per_char
-    assert 2.0 * drawing.TAP_CALLOUT_HALF_WIDTH >= reason_width + 0.005
-    assert len(drawing.TAP_CALLOUT_REASON) >= len(drawing.TAP_DRILL_CALLOUT)
+    below_width = len(drawing.TAP_BELOW_CALLOUT) * run_mm_per_char
+    assert 2.0 * drawing.TAP_CALLOUT_HALF_WIDTH >= below_width + 0.005
+    assert len(drawing.TAP_BELOW_CALLOUT) >= len(drawing.TAP_DRILL_CALLOUT)
 
 
 def test_tap_frame_stands_between_the_top_view_and_the_callout() -> None:
@@ -822,7 +828,7 @@ def test_tap_crown_web_charges_a_pilot_wider_than_accepted_at_its_sharpest_point
     ) > part._TAP_WEB_WORST
 
 
-def test_tap_point_rides_the_native_definitions_and_the_reason_names_the_mate() -> None:
+def test_tap_point_rides_the_native_definitions_and_below_states_the_held_wall() -> None:
     # The installed calloutformat.txt's blind tap.
     drill_row = "<MOD-DIAM> <hw-tapdrldia> <HOLE-DEPTH> <hw-tapdrldepth>"
     thread_row = "<hw-threaddesc> <hw-threadclass> <HOLE-DEPTH> <hw-threaddepth>"
@@ -835,15 +841,15 @@ def test_tap_point_rides_the_native_definitions_and_the_reason_names_the_mate() 
     wanted = drawing.tap_callout_definitions(before)
     # The drill is named in its native size run's place; the class rides the
     # title block's thread row: the variable and its separator go, the
-    # description and the full thread stay; the reason row is the below
-    # definition.
+    # description and the full thread stay; the held-wall statement is the
+    # below definition.
     assert wanted == {
         **before,
         5: (
             f"{drawing.TAP_DRILL_CALLOUT} <HOLE-DEPTH> <hw-tapdrldepth> X <hw-drlang>\n"
             "<hw-threaddesc> <HOLE-DEPTH> <hw-threaddepth>"
         ),
-        8: drawing.TAP_CALLOUT_REASON,
+        8: drawing.TAP_BELOW_CALLOUT,
     }
     assert drawing.tap_callout_definitions(
         {**before, 5: before[5].replace(" <hw-threadclass>", "-<hw-threadclass>")}
@@ -851,15 +857,17 @@ def test_tap_point_rides_the_native_definitions_and_the_reason_names_the_mate() 
     assert drawing.tap_callout_definitions(
         {**before, 5: before[5].replace("<MOD-DIAM> ", "<MOD-DIAM>")}
     ) == wanted
-    # Rule 4: the full thread's band names its function and its mate, the
-    # registry's bolt, once, on the row under the thread.
+    # [dwg.spec.decimal-places], [dwg.spec.fit-necessity] (N-02), and
+    # [dwg.spec.notes]: the ±.002 tap-drill depth states the held crown wall
+    # once on the below row, derived from STUD_TAP_WEB_WORST and floored to
+    # .001 so MIN never overstates the worst-case web.
     assert sm_knife_mount_spec.BOLT_NUMBER == _config.parts("sm-vn-knife-hanger-stud")[
         "number"
     ]
-    reason = sm_knife_mount_spec.TAP_CALLOUT_REASON
-    assert reason.count(sm_knife_mount_spec.BOLT_NUMBER) == 1
-    assert "TIP CLEARANCE" in reason
-    assert len(reason.splitlines()) == 1
+    below = sm_knife_mount_notes.TAP_BELOW_CALLOUT
+    assert below == sm_knife_mount_notes.TAP_CROWN_WALL_CALLOUT
+    assert below == "HOLDS WALL .082 MIN OVER BORE"
+    assert len(below.splitlines()) == 1
     assert not hasattr(sm_knife_mount_spec, "TAP_CALLOUT_PROCESS")
     assert not hasattr(drawing, "TAP_CALLOUT_PROCESS")
     assert drawing._CALLOUT_BELOW_DEFINITION == 8
@@ -874,7 +882,7 @@ def test_tap_point_rides_the_native_definitions_and_the_reason_names_the_mate() 
         {**before, 5: before[5].replace("<MOD-DIAM> <hw-tapdrldia>", "<hw-tapdrldia>")},
         {**before, 6: "<MOD-DIAM> <hw-tapdrldia>"},
         {**before, 6: drawing.TAP_DRILL_CALLOUT},
-        {**before, 6: drawing.TAP_CALLOUT_REASON},
+        {**before, 6: drawing.TAP_CROWN_WALL_CALLOUT},
         {**before, 8: "FOR MHA-SM-VN-52 HEX BOLT"},
         {**before, 6: "<hw-threadclass>"},
         {**before, 5: before[5].replace(" <hw-threadclass>", "")},
