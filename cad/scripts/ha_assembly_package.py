@@ -70,7 +70,12 @@ _PACKAGE_PREFIXES = tuple(sorted({f"{stem.split('-')[0]}_" for stem in PACKAGES}
 # a package's, named on the sheet's drawing number (the module's
 # DRAWING_NUMBER). MHA-CH-VN-50 prints the matched-set requirement in one line
 # and points here for the selection (owner ruling 2026-11-28, #3709).
-SHEET_SECTIONS: tuple[str, ...] = ("ch_vn_channel_spring_matched_set",)
+# MHA-DT-12 carries the cam running-fit qualification hold across
+# MHA-DT-00 / MHA-CH-00 (#4538).
+SHEET_SECTIONS: tuple[str, ...] = (
+    "ch_vn_channel_spring_matched_set",
+    "dt_cam_running_fit_qualification",
+)
 
 
 def drawing_number(stem: str) -> str:
@@ -284,6 +289,14 @@ TOOLS: tuple[Tool, ...] = (
         "Pin gauges",
         r"GAUGE PINS?|PIN GAUGES?",
         ("shop:gauges.pin-gauges", "shop-equipment:gauges.pin-gauges"),
+    ),
+    Tool(
+        "Telescoping bore gauges, 5/16-2-1/8 in",
+        r"TELESCOPING (?:BORE )?GAUGES?",
+        (
+            "shop:gauges.telescoping-gauges-starrett-s579gz",
+            "shop-equipment:gauges.telescoping-gauges-starrett-s579gz",
+        ),
     ),
     Tool(
         "Height gauge",
