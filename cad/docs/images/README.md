@@ -16,7 +16,7 @@ uv run python cad/scripts/trim_renders.py --release-root cad/out/release/harmoni
 ```
 
 `--release-root` names the versioned package directory and supplies its `png/`,
-`pdf/` and `gltf/` inputs. The generator refreshes the README-linked assembly
+`pdf/`, `travelers/` and `gltf/` inputs. The generator refreshes the README-linked assembly
 thumbnails, drawing illustrations below and `cad-model-display-pose.png`. The
 pose keeps the meshprobe camera, illumination and render settings documented
 below. The real-machine photograph is fixed and is never regenerated here.
@@ -28,6 +28,15 @@ staging. Missing inputs or rendering tools fail before the tag; only after
 successful publication does it install the prepared images alongside
 `cad/config/release.yaml`'s `next_revision` bump. It never falls back to stale
 tracked images.
+
+## Traveler illustrations
+
+The README shows page 4 of `dt-vn-post-mount-screw-traveler.pdf` and page 34 of
+`dt-cone-gear-traveler.pdf`, rendered at 300 dpi from the release bundle.
+When a process plan changes, check that the previews still show hand tapping
+the mount screw and milling the cone gear teeth. If an operation moves,
+update its zero-based index in `README_PDF_SHEETS` in `trim_renders.py` and
+the page number in the README alt text.
 
 ## Drawing illustrations
 

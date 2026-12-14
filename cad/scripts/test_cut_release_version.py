@@ -1233,16 +1233,19 @@ def prepared_readme_release(
         image.save(source)
     for name in trim_renders.README_DRAWINGS:
         Image.new("RGB", (72, 36), (12, 34, 56)).save(png / f"{name}_drawing.png")
-    pdf = release_root / "pdf"
-    pdf.mkdir()
-    for pdf_name, _ in trim_renders.README_PDF_SHEETS.values():
+    for pdf_name, index in trim_renders.README_PDF_SHEETS.values():
         writer = PdfWriter()
-        for rgb in ((1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 0)):
+        colors = [(1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 0)]
+        if pdf_name.startswith("travelers/"):
+            colors = [(1, 1, 1)] * index + [(1, 0, 1)]
+        for rgb in colors:
             page = writer.add_blank_page(width=72, height=36)
             content = DecodedStreamObject()
             content.set_data(f"{' '.join(map(str, rgb))} rg 0 0 72 36 re f".encode())
             page.replace_contents(content)
-        with (pdf / pdf_name).open("wb") as target:
+        source = release_root / pdf_name
+        source.parent.mkdir(exist_ok=True)
+        with source.open("wb") as target:
             writer.write(target)
     gltf = release_root / "gltf"
     gltf.mkdir()
@@ -1355,6 +1358,9 @@ def test_release_installs_images_and_revision_only_after_successful_publication(
             assert image.convert("RGB").getpixel((150, 75)) == (255, 255, 0)
         with Image.open(images / "fr-frame-assembly-sheet-3.png") as image:
             assert image.convert("RGB").getpixel((150, 75)) == (0, 0, 255)
+        for stem in ("dt-vn-post-mount-screw", "dt-cone-gear"):
+            with Image.open(images / f"{stem}-traveler.png") as image:
+                assert image.convert("RGB").getpixel((150, 75)) == (255, 0, 255)
     else:
         assert revision.read_text(encoding="utf-8") == "next_revision: v22\n"
         assert revision.read_bytes() == original_revision
