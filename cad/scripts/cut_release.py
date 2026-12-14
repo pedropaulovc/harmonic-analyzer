@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 import traceback
 import zipfile
 from collections.abc import Iterable
@@ -40,6 +41,7 @@ from _drawing_registry import DRAWINGS
 from _process_plans import (
     TRAVELER_STEMS,
     part_stems,
+    plan_path,
     shop_files,
     traveler_pdf_name,
     traveler_pdf_paths,
@@ -612,6 +614,9 @@ def write_provenance(
     then pins the manifest's own hash as the single root-of-trust a verifier checks.
     """
     diff = facts.get("diff") or {}
+    nc_prov = facts.get("nc_provenance")
+    if nc_prov is None:
+        nc_prov = nc_provenance(stage)
     prov = {
         "schema": f"{PROJECT_SLUG}/provenance@1",
         "release": {
@@ -639,6 +644,7 @@ def write_provenance(
             "solidworks_files": facts.get("solidworks_files"),
             "changed_vs_previous": diff.get("changed_meshes", {}),
         },
+        "nc": nc_prov,
     }
 
     # SHA256SUMS over every staged file except the two provenance files themselves.
@@ -728,10 +734,10 @@ def stage_travelers(stage: Path) -> list[str]:
 
     Family plans ship one shared sheet under the family slug plus a one-page
     placeholder per member part. Fails on missing, empty, or stale PDFs (older
-    than any source ``features/<part>/features.toml``), so ``doit -s release``
-    cannot ship outdated travelers. When any traveler is staged, also copies
-    ``travelers/shop-standing-instructions.pdf`` (checked against
-    ``cad/process/shop/*.toml``).
+    than ``plan.toml`` or any source ``features/<part>/features.toml``), so
+    ``doit -s release`` cannot ship outdated travelers. When any traveler is
+    staged, also copies ``travelers/shop-standing-instructions.pdf`` (checked
+    against ``cad/process/shop/*.toml``).
     """
     from export_features import bundle_paths
 
@@ -740,10 +746,20 @@ def stage_travelers(stage: Path) -> list[str]:
     staged: list[str] = []
     for stem in TRAVELER_STEMS:
         rerun = f"run `doit -s prechips:{stem}`"
+        plan = plan_path(stem)
         manifests = [bundle_paths(part, out)[0] for part in part_stems(stem)]
         for source in traveler_pdf_paths(stem, out):
             if not source.is_file() or source.stat().st_size == 0:
                 raise RuntimeError(f"required traveler is missing: {source} ({rerun})")
+            if not plan.is_file():
+                raise RuntimeError(
+                    f"traveler {source.name} has no process plan at {plan}"
+                )
+            if source.stat().st_mtime < plan.stat().st_mtime:
+                raise RuntimeError(
+                    f"traveler is stale: {source} is older than its plan "
+                    f"{plan} ({rerun})"
+                )
             for manifest in manifests:
                 if not manifest.is_file():
                     raise RuntimeError(
@@ -773,6 +789,36 @@ def stage_travelers(stage: Path) -> list[str]:
     return staged
 
 
+def nc_provenance(stage: Path) -> dict[str, dict[str, Any]]:
+    """Per-stem NC ``source_commit`` and program filenames from staged manifests."""
+    nc_root = stage / "nc"
+    if not nc_root.is_dir():
+        return {}
+    entries: dict[str, dict[str, Any]] = {}
+    for stem_dir in sorted(p for p in nc_root.iterdir() if p.is_dir()):
+        manifest_path = stem_dir / _cam_programs.MANIFEST_NAME
+        if not manifest_path.is_file():
+            raise RuntimeError(
+                f"staged NC directory {stem_dir} is missing {manifest_path.name}"
+            )
+        recorded = json.loads(manifest_path.read_text(encoding="utf-8"))
+        source_commit = recorded.get("source_commit")
+        if not isinstance(source_commit, str) or not source_commit.strip():
+            raise RuntimeError(
+                f"staged NC manifest {manifest_path} is missing a non-empty source_commit"
+            )
+        recorded_programs = recorded.get("programs")
+        if not isinstance(recorded_programs, dict):
+            raise RuntimeError(
+                f"staged NC manifest {manifest_path} has invalid programs map"
+            )
+        entries[stem_dir.name] = {
+            "source_commit": source_commit.strip(),
+            "programs": sorted(recorded_programs),
+        }
+    return entries
+
+
 def stage_nc_programs(stage: Path) -> list[str]:
     """Copy enrolled ``cam:<stem>`` outputs (``.nc``, ``cycle_times.json``,
     ``manifest.json``) to ``nc/<stem>/`` (family recipes ship once under their
@@ -780,44 +826,86 @@ def stage_nc_programs(stage: Path) -> list[str]:
 
     Fails if any output is missing, empty, or stale (manifest SHA-256 must match
     every current input in ``_cam_programs.cam_inputs``, each program, and
-    ``cycle_times.json``).
+    ``cycle_times.json``), if the source/staged directory or manifest
+    ``programs`` disagrees with the recipe's literal ``PROGRAMS``, if
+    ``manifest.json`` lacks a non-empty ``source_commit``, or if ``plan.toml``
+    cites a different program set than the staged ``.nc`` files.
     """
     out = CAD_ROOT / "out"
     staged: list[str] = []
     for stem in _cam_programs.CAM_STEMS:
         rerun = f"run `doit -s cam:{stem}`"
+        expected_names = _cam_programs.program_names(stem)
+        expected_nc = sorted(f"{name}.nc" for name in expected_names)
+        source_dir = _cam_programs.nc_dir(stem, out)
         outputs = _cam_programs.cam_outputs(stem, out)
         for source in outputs:
             if not source.is_file() or source.stat().st_size == 0:
                 raise RuntimeError(f"required NC output is missing: {source} ({rerun})")
-        manifest_path = _cam_programs.nc_dir(stem, out) / _cam_programs.MANIFEST_NAME
-        recorded = json.loads(manifest_path.read_text(encoding="utf-8"))
-        inputs = _cam_programs.cam_inputs(stem, out)
-        if sorted(recorded["inputs"]) != sorted(inputs):
+        actual_nc = sorted(p.name for p in source_dir.glob("*.nc"))
+        if actual_nc != expected_nc:
             raise RuntimeError(
-                f"NC programs are stale: {manifest_path} records inputs {sorted(recorded['inputs'])}, "
+                f"NC directory {source_dir} holds {actual_nc}, expected {expected_nc} "
+                f"from current PROGRAMS ({rerun})"
+            )
+        manifest_path = source_dir / _cam_programs.MANIFEST_NAME
+        recorded = json.loads(manifest_path.read_text(encoding="utf-8"))
+        source_commit = recorded.get("source_commit")
+        if not isinstance(source_commit, str) or not source_commit.strip():
+            raise RuntimeError(
+                f"NC manifest {manifest_path} is missing a non-empty source_commit ({rerun})"
+            )
+        recorded_programs = recorded.get("programs")
+        if not isinstance(recorded_programs, dict) or sorted(recorded_programs) != expected_nc:
+            found = sorted(recorded_programs) if isinstance(recorded_programs, dict) else recorded_programs
+            raise RuntimeError(
+                f"NC manifest {manifest_path} records programs {found!r}, "
+                f"expected {expected_nc} from current PROGRAMS ({rerun})"
+            )
+        inputs = _cam_programs.cam_inputs(stem, out)
+        recorded_inputs = recorded.get("inputs")
+        if not isinstance(recorded_inputs, dict) or sorted(recorded_inputs) != sorted(inputs):
+            found_inputs = sorted(recorded_inputs) if isinstance(recorded_inputs, dict) else recorded_inputs
+            raise RuntimeError(
+                f"NC programs are stale: {manifest_path} records inputs {found_inputs}, "
                 f"expected {sorted(inputs)} ({rerun})"
             )
         for name, path in inputs.items():
             if not path.is_file():
                 raise RuntimeError(f"NC programs for {stem} have no {name} input at {path}")
-            if recorded["inputs"][name]["sha256"] != _sha256(path):
+            if recorded_inputs[name]["sha256"] != _sha256(path):
                 raise RuntimeError(
                     f"NC programs are stale: {manifest_path} records another {path} ({rerun})"
                 )
         for source in outputs:
-            if source.suffix == ".nc" and recorded["programs"].get(source.name) != _sha256(source):
+            if source.suffix == ".nc" and recorded_programs.get(source.name) != _sha256(source):
                 raise RuntimeError(
                     f"NC program {source} differs from its manifest {manifest_path} ({rerun})"
                 )
-        times = _cam_programs.nc_dir(stem, out) / _cam_programs.CYCLE_TIMES_NAME
+        times = source_dir / _cam_programs.CYCLE_TIMES_NAME
         if recorded["cycle_times"] != _sha256(times):
             raise RuntimeError(f"{times} differs from its manifest {manifest_path} ({rerun})")
+        plan_file = inputs["plan"]
+        plan = tomllib.loads(plan_file.read_text(encoding="utf-8"))
+        plan_findings = _cam_programs.program_name_findings(
+            stem, plan, expected_names, _cam_programs.plan_program_slugs(stem)
+        )
+        if plan_findings:
+            raise RuntimeError(
+                f"traveler plan {plan_file} disagrees with staged NC programs for {stem}: "
+                + "; ".join(plan_findings)
+            )
         destination_dir = stage / "nc" / stem
         destination_dir.mkdir(parents=True, exist_ok=True)
         for source in outputs:
             shutil.copy2(source, destination_dir / source.name)
             staged.append(f"nc/{stem}/{source.name}")
+        staged_nc = sorted(p.name for p in destination_dir.glob("*.nc"))
+        if staged_nc != expected_nc:
+            raise RuntimeError(
+                f"staged NC directory {destination_dir} holds {staged_nc}, "
+                f"expected {expected_nc} from current PROGRAMS"
+            )
     return staged
 
 
@@ -1162,6 +1250,7 @@ def bundle(
     facts["artwork"] = stage_noted_artwork(stage, drawing_note_texts())
     facts["travelers"] = stage_travelers(stage)
     facts["nc"] = stage_nc_programs(stage)
+    facts["nc_provenance"] = nc_provenance(stage)
     facts["solidworks_files"] = sum(1 for path in sw_dir.iterdir() if path.is_file())
 
     # 3. Scene graph (mm): per-component transforms + mesh keys + colours. The
@@ -1347,6 +1436,7 @@ def release_notes(version: str, facts: dict[str, Any]) -> str:
         + _drawing_diff_section(version, facts.get("drawing_diff"))
         + "\n**Provenance**\n"
         + _provenance_section(facts)
+        + _nc_inventory_section(facts)
         + (
             f"\n**Logs**: `{facts['logs_asset']}` -- the per-task build logs "
             f"(parts, assemblies, verify/check gates) plus the full release log -- "
@@ -1354,6 +1444,46 @@ def release_notes(version: str, facts: dict[str, Any]) -> str:
             if facts.get("logs_asset")
             else ""
         )
+    )
+
+
+def _nc_provenance_map(facts: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Per-stem NC provenance for release notes, suppressed when ``nc`` is empty."""
+    if "nc" in facts and not facts["nc"]:
+        return {}
+    prov = facts.get("provenance") or {}
+    nc_prov = facts.get("nc_provenance")
+    if nc_prov is None:
+        nc_prov = prov.get("nc")
+    return nc_prov if isinstance(nc_prov, dict) else {}
+
+
+def _nc_inventory_section(facts: dict[str, Any]) -> str:
+    """Collapsible per-stem NC release inventory showing source commit and files."""
+    nc_prov = _nc_provenance_map(facts)
+    if not nc_prov:
+        return ""
+    prov = facts.get("provenance") or {}
+    remote = (prov.get("git") or {}).get("remote", "")
+    rows = [
+        "| Stem | Source commit | Programs |",
+        "| --- | --- | --- |",
+    ]
+    for stem in sorted(nc_prov):
+        entry = nc_prov[stem]
+        commit = entry.get("source_commit", "")
+        commit_cell = (
+            f"[`{commit[:12]}`]({remote}/commit/{commit})"
+            if commit and remote
+            else f"`{commit}`"
+        )
+        programs = ", ".join(f"`{name}`" for name in entry.get("programs", ()))
+        rows.append(f"| `{stem}` | {commit_cell} | {programs} |")
+    body = "\n".join(rows)
+    return (
+        f"\n<details><summary>NC release inventory ({len(nc_prov)} "
+        f"{'recipe' if len(nc_prov) == 1 else 'recipes'})</summary>\n\n"
+        f"{body}\n</details>\n"
     )
 
 
@@ -1371,9 +1501,28 @@ def _provenance_section(facts: dict[str, Any]) -> str:
         else f"`{sha_fallback(commit)}`"
     )
     tree = "clean" if git.get("tree_clean") else "**DIRTY** (see PROVENANCE.json)"
+    nc_prov = _nc_provenance_map(facts)
+    nc_commits = sorted({
+        entry["source_commit"]
+        for entry in nc_prov.values()
+        if isinstance(entry, dict) and entry.get("source_commit")
+    })
+    nc_line = ""
+    if nc_commits:
+        formatted = ", ".join(
+            f"[`{c[:12]}`]({remote}/commit/{c})" if remote else f"`{c}`"
+            for c in nc_commits
+        )
+        label = "NC source commit" if len(nc_commits) == 1 else "NC source commits"
+        nc_line = (
+            f"- {label}: {formatted} "
+            f"({len(nc_prov)} CAM {'recipe' if len(nc_prov) == 1 else 'recipes'}; "
+            "per-stem details in `PROVENANCE.json`)\n"
+        )
     return (
         f"- Source commit: {link} ({git.get('describe', '?')}), "
         f"working tree {tree}\n"
+        f"{nc_line}"
         f"- Built with SOLIDWORKS 3DEXPERIENCE {platform_release(facts['sw_revision'])}, "
         f"revision `{facts['sw_revision']}`\n"
         f"- `PROVENANCE.json` + `SHA256SUMS.txt` ship inside the bundle "

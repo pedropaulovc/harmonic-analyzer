@@ -2500,3 +2500,82 @@ def test_every_cam_recipe_declares_fixtures(stem):
     for prog, kw in fix_checks:
         assert kw.get("tools"), f"{stem}/{prog}: fixtures check declares no tools"
         assert kw.get("solids") or kw.get("vise"), f"{stem}/{prog}: fixtures check declares no solids or vise"
+
+
+def test_cam_nc_manifest_records_source_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """#4537: cam_nc writes git HEAD as ``source_commit`` inside manifest.json."""
+    import hashlib
+    import json
+    from types import SimpleNamespace
+
+    commit = cam_nc._source_commit()
+    assert re.fullmatch(r"[0-9a-f]{40,64}", commit)
+
+    stem = "ch_rocker_strap"
+    prog = "ch-rocker-strap-01-face-1-rough"
+    step = tmp_path / "part.step"
+    step.write_text("ISO-10303-21;\n", encoding="utf-8")
+    features = tmp_path / "features.toml"
+    features.write_text(
+        f'step_sha256 = "{hashlib.sha256(step.read_bytes()).hexdigest()}"\n',
+        encoding="utf-8",
+    )
+    plan = tmp_path / "plan.toml"
+    plan.write_text("[parameters]\n", encoding="utf-8")
+    recipe_path = tmp_path / "cam.py"
+    recipe_path.write_text(f'STEM = "{stem}"\nPROGRAMS = [("{prog}", ())]\n', encoding="utf-8")
+    post = tmp_path / "post.py"
+    post.write_text("# post\n", encoding="utf-8")
+    processor = tmp_path / "processor.py"
+    processor.write_text("# processor\n", encoding="utf-8")
+    fake_recipe = SimpleNamespace(
+        STEM=stem,
+        PROGRAMS=((prog, ()),),
+        context=lambda _f, _p, _s, _st: {},
+        expectations=lambda _ctx: [(prog, "air_feed", {"z_top": 0.0})],
+    )
+
+    def fake_run_freecad(_recipe, _ctx, _programs, staging, _fc, _log):
+        posted = staging / f"{prog}.nc"
+        posted.write_text("G20\nG0 X0 Y0 Z0.2\nG1 Z-0.1 F5\nG0 Z0.2\nM2\n", encoding="utf-8")
+        return {
+            "files": [str(posted)],
+            "freecad_version": "26.3.0",
+            "post": str(post),
+            "processor": str(processor),
+        }
+
+    monkeypatch.setattr(
+        cam_nc._cam_programs,
+        "cam_inputs",
+        lambda _s, _o: {"features": features, "step": step, "plan": plan, "recipe": recipe_path},
+    )
+    monkeypatch.setattr(cam_nc._cam_programs, "load_recipe", lambda _s: fake_recipe)
+    monkeypatch.setattr(cam_nc._features_provenance, "require_current", lambda _p, _o: None)
+    monkeypatch.setattr(cam_nc._process_plans, "family_parts", lambda *_args: {})
+    monkeypatch.setattr(
+        cam_nc._process_plans,
+        "load_shop",
+        lambda: {"machines": {"pm-30mv": {"travel_mm": {"x": 500.0, "y": 180.0, "z": 350.0}}}},
+    )
+    monkeypatch.setattr(cam_nc, "resolve_freecadcmd", lambda: tmp_path / "freecadcmd")
+    monkeypatch.setattr(cam_nc, "run_freecad", fake_run_freecad)
+    monkeypatch.setattr(cam_nc, "verify", lambda _checks, _dir: [])
+    monkeypatch.setattr(cam_nc, "printed_coordinate_findings", lambda _p, _d, _dir: [])
+    monkeypatch.setattr(cam_nc, "handoff_findings", lambda _p, _dir: [])
+    monkeypatch.setattr(cam_nc, "travel_findings", lambda _dir, _c, _t: [])
+    monkeypatch.setattr(cam_nc, "_source_commit", lambda: "f" * 40)
+    monkeypatch.setenv(cam_nc._as_machined.SKIP_ENV, "skip")
+
+    assert cam_nc.main([stem, "--out", str(tmp_path)]) == 0
+    manifest = json.loads(
+        (_cam_programs.nc_dir(stem, tmp_path) / _cam_programs.MANIFEST_NAME).read_text(encoding="utf-8")
+    )
+    assert manifest["source_commit"] == "f" * 40
+    assert list(manifest["programs"]) == [f"{prog}.nc"]
+
+    # Missing git executable fails loud rather than writing a bogus commit.
+    monkeypatch.undo()
+    monkeypatch.setattr(cam_nc.shutil, "which", lambda _name: None)
+    with pytest.raises(RuntimeError, match="git executable not found"):
+        cam_nc._source_commit()
