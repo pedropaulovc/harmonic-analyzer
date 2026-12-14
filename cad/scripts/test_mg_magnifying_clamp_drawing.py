@@ -198,14 +198,14 @@ def test_stock_hex_needs_no_custom_wall_or_envelope_inspection_note() -> None:
 
 
 @pytest.mark.parametrize(
-    ("keep", "name", "center", "axes"),
+    ("keep", "name", "center", "axes", "side"),
     (
-        ("TOP_LOCATION_KEEP", "ThumbTapFromDiagonalFlat", "TOP_CENTER", "TOP_AXES"),
-        ("BOTTOM_KEEP", "RodTapFromDiagonalFlat", "BOTTOM_CENTER", "BOTTOM_AXES"),
+        ("TOP_LOCATION_KEEP", "ThumbTapFromDiagonalFlat", "TOP_CENTER", "TOP_AXES", "left"),
+        ("BOTTOM_KEEP", "RodTapFromDiagonalFlat", "BOTTOM_CENTER", "BOTTOM_AXES", "upper_right"),
     ),
 )
-def test_end_view_diagonal_tap_location_sits_outside_hex_in_left_margin(
-    keep, name, center, axes
+def test_end_view_diagonal_tap_location_sits_outside_hex_clear_of_section(
+    keep, name, center, axes, side
 ) -> None:
     # The measured flat's outward model normal (cos 30 X + sin 30 Z) on the
     # sheet, from the view's projected model axes.
@@ -218,11 +218,19 @@ def test_end_view_diagonal_tap_location_sits_outside_hex_in_left_margin(
     tx, ty = getattr(drawing, keep)[name]
     off = (tx - cx, ty - cy)
     # Centered along the flat normal (midway between tap center and flat) and
-    # offset parallel to the flat into the left margin, clear of the hex outline.
+    # offset parallel to the flat clear of the hex outline.
     half_flat = spec.HEX_AF / 4.0 * drawing._S
     assert abs(off[0] * normal[0] + off[1] * normal[1] - half_flat) < 1e-9
-    left_flat_x = cx - spec.HEX_AF / 2.0 * drawing._S
-    assert tx <= left_flat_x - 0.008
+    if side == "left":
+        left_flat_x = cx - spec.HEX_AF / 2.0 * drawing._S
+        assert tx <= left_flat_x - 0.008
+    else:
+        # Slid up-right clear of the upper-right hex flat, clear above the
+        # horizontal cutting plane A-A and rod tap callout, and below Front View.
+        upper_right_dist = off[0] * 0.5 + off[1] * math.sqrt(3.0) / 2.0
+        assert upper_right_dist >= drawing._HALF_AF + 0.008
+        assert ty >= cy + 0.020
+        assert ty <= drawing._elev_y(drawing.RIGHT_CENTER, 0.0) - 0.015
 
 
 def test_end_view_z_flat_and_front_locations_print_clear_of_section_and_border() -> None:
@@ -240,14 +248,44 @@ def test_end_view_z_flat_and_front_locations_print_clear_of_section_and_border()
     tx, ty = drawing.TOP_LOCATION_KEEP["ThumbTapFromTopZFlat"]
     assert drawing._RIGHT_LEFT_X < tx < drawing.TOP_CENTER[0]
     assert drawing.TOP_CENTER[1] + drawing._HALF_AC + 0.004 < ty < drawing.TOP_KEEP["HexAf"][1] - 0.008
-    # Bottom Z-flat .25 sits above Bottom View's top A arrow (pointing right) and
-    # cleanly below Front View's bottom edge; bottom A arrow stays inside bottom border.
+    # Bottom Z-flat .25 sits cleanly above Bottom View's top corner and well
+    # below Front View's bottom edge; horizontal cutting plane A-A stays well
+    # inside the left border, and the rod tap callout leader stays strictly
+    # above the cutting plane (whose arrows point down).
     bx, by = drawing.BOTTOM_KEEP["RodTapFromBottomZFlat"]
     bottom_edge_y = drawing._elev_y(drawing.RIGHT_CENTER, 0.0)
     assert drawing._RIGHT_LEFT_X < bx < drawing.BOTTOM_CENTER[0]
-    assert by >= drawing.BOTTOM_CENTER[1] + drawing._HALF_AC + drawing._SECTION_OVERSHOOT + 0.005
-    assert by <= bottom_edge_y - 0.006
-    assert drawing.BOTTOM_CENTER[1] - drawing._HALF_AC - drawing._SECTION_OVERSHOOT >= 0.017
+    assert by >= drawing.BOTTOM_CENTER[1] + drawing._HALF_AC + 0.004
+    assert by <= bottom_edge_y - 0.010
+    assert drawing.BOTTOM_CENTER[1] - drawing._HALF_AC >= 0.020
+    assert drawing.BOTTOM_CENTER[0] - drawing._HALF_AF - drawing._SECTION_OVERSHOOT >= 0.050
+    # Rod tap leader crosses right cutting-plane tip above y=BOTTOM_CENTER[1].
+    rx, ry = drawing.ROD_TAP_CALLOUT_XY
+    cut_right_x = drawing.BOTTOM_CENTER[0] + drawing._HALF_AF + drawing._SECTION_OVERSHOOT
+    leader_y_at_cut = drawing.BOTTOM_CENTER[1] + (ry - drawing.BOTTOM_CENTER[1]) * (
+        (cut_right_x - drawing.BOTTOM_CENTER[0]) / (rx - drawing.BOTTOM_CENTER[0])
+    )
+    assert leader_y_at_cut >= drawing.BOTTOM_CENTER[1] + 0.003
+
+
+def test_vertical_section_and_seat_note_clear_title_block_and_neighbors() -> None:
+    sx, sy = drawing.SECTION_CENTER
+    half_w = drawing._HALF_AF
+    half_h = spec.BLOCK_HEIGHT / 2.0 * drawing._S
+    # Clear right of Front View bore callout (~0.203), left of Iso (~0.340),
+    # well above title block (y=0.066) including the caption beneath it, and
+    # well below top border (0.2667).
+    assert sx - half_w >= 0.235
+    assert sx + half_w <= drawing.ISO_CENTER[0] - 0.050
+    assert sy - half_h >= 0.125
+    assert sy + half_h <= 0.235
+    # Seat note sits right of centered Section A-A caption, above title block,
+    # below Iso, and inside the right border (note ~84 mm wide).
+    nx, ny = drawing.SEAT_NOTE_XY
+    assert nx >= sx + 0.040
+    assert nx + 0.084 <= 0.415
+    assert 0.095 <= ny <= 0.120
+    assert drawing.SECTION_CAPTION_TEXT == "<VLNAME> <VLLABEL>"
 
 
 def test_no_gdt_one_section_and_native_tap_callouts() -> None:
@@ -1008,5 +1046,45 @@ def test_set_connected_section_lines_sets_connector_thickness_and_style(
 
     with pytest.raises(RuntimeError, match="swLineFontSectionLineStyle"):
         drawing._set_connected_section_lines(SimpleNamespace(Extension=_StaleExtension()))
+
+
+@pytest.mark.parametrize("initial_reversed", (False, True))
+def test_orient_section_view_enforces_front_axes(
+    monkeypatch: pytest.MonkeyPatch, initial_reversed: bool
+) -> None:
+    """_orient_section_view flips cut direction only when +Y projects downward
+    and verifies FRONT_AXES (+Y up, +Z left) in all cases."""
+    state = {"reversed": False, "flipped": initial_reversed, "rebuilds": 0}
+
+    class _FakeDrSection:
+        def SetReversedCutDirection(self, value: bool) -> None:
+            state["reversed"] = value
+            if value:
+                state["flipped"] = False
+
+        def GetReversedCutDirection(self) -> bool:
+            return state["reversed"]
+
+    dr = _FakeDrSection()
+    section = SimpleNamespace(GetSection=lambda: dr)
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, _iface: obj)
+    monkeypatch.setattr(
+        drawing,
+        "rebuild_drawing",
+        lambda _adapter, *, label: state.__setitem__("rebuilds", state["rebuilds"] + 1),
+    )
+
+    def fake_axis_direction(_adapter, _view, axis, _label):
+        if axis == drawing._AXES["+Y"]:
+            return (0.0, -drawing._S if state["flipped"] else drawing._S)
+        if axis == drawing._AXES["+Z"]:
+            return (-drawing._S, 0.0)
+        raise AssertionError(f"unexpected axis {axis!r}")
+
+    monkeypatch.setattr(drawing, "_axis_direction", fake_axis_direction)
+    drawing._orient_section_view(SimpleNamespace(), section, label="section A-A")
+    assert state["reversed"] is initial_reversed
+    assert state["rebuilds"] == (1 if initial_reversed else 0)
+
 
 
