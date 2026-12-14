@@ -284,9 +284,11 @@ requirement(
     requirements=("plane",),
     fields={"plane": (_plane("y", 0.0), _FRAME)},
 )
-# The width .315 at .XXX, SEE NOTE 1: the sliding fit in the MHA-MS-02 stop
-# block's rebate, note 1 giving its acceptance (STICK SLIDES FULL LENGTH;
-# rule 4) (FRONT_KEEP "BodyWidth").
+# The width (.315) as a reference, SEE NOTE 1: the sliding fit in the
+# MHA-MS-02 stop block's rebate, note 1 giving its acceptance (STICK SLIDES
+# FULL LENGTH; [dwg.spec.fit-necessity], [dwg.spec.notes]) (FRONT_KEEP
+# "BodyWidth"). The limits stay the shop/CAM machining aim band, matching
+# back_face's receiving gate below.
 requirement(
     "ruled_edge",
     kind="face",
@@ -300,6 +302,10 @@ requirement(
         ),
         "width_nominal": (part.BODY_WIDTH, ("BODY_WIDTH",)),
         "width_from": ("plain_edge", ((_SELF, "FRONT_KEEP"),)),
+        "dimension_type": (
+            "reference",
+            (("ms_stick_callouts", "PREFIXES"), ("ms_stick_callouts", "SUFFIXES")),
+        ),
         "callout": (callouts.REBATE_LINK, (("ms_stick_callouts", "REBATE_LINK"),)),
     },
     precision={"width": _P["BodyWidth"]},
@@ -371,10 +377,10 @@ requirement(
         "v_angle_deg": (part.ENGRAVING_V_INCLUDED_ANGLE_DEG, ("ENGRAVING_V_INCLUDED_ANGLE_DEG",)),
         "width": (
             [part.TICK_WIDTH, part.GRADUATION_WIDTH_MAX_MM],
-            ("TICK_WIDTH", "GRADUATION_WIDTH_MAX_MM", "MIN_LIMIT_DEVIATIONS_MM", (_SELF, "LENGTH_DETAILS")),
+            ("TICK_WIDTH", "GRADUATION_WIDTH_MAX_MM", "MIN_LIMIT_DIMENSIONS", ("ms_stick_callouts", "SUFFIXES"), (_SELF, "LENGTH_DETAILS")),
         ),
         "width_callout": (part.GRADUATION_WIDTH_CALLOUT, ("GRADUATION_WIDTH_CALLOUT",)),
-        "depth_min": (part.TICK_DEPTH, ("TICK_DEPTH", "MIN_LIMIT_DEVIATIONS_MM", (_SELF, "DEPTH_KEEP"))),
+        "depth_min": (part.TICK_DEPTH, ("TICK_DEPTH", "MIN_LIMIT_DIMENSIONS", ("ms_stick_callouts", "SUFFIXES"), (_SELF, "DEPTH_KEEP"))),
         "floor_min": (part.GRADUATION_FLOOR_MIN_MM, ("GRADUATION_FLOOR_MIN_MM", "GRADUATION_FLOOR_CALLOUT")),
         "count": (_TICK_COUNT, ((_GEOM, "DIVISION_COUNT"), (_GEOM, "MINOR_PER_DIVISION"))),
         "per_division": (part.MINOR_PER_DIVISION, ((_GEOM, "MINOR_PER_DIVISION"),)),
@@ -424,7 +430,7 @@ requirement(
     fields={
         "axis": ([0.0, 0.0, 1.0], _FRAME),
         "v_angle_deg": (part.ENGRAVING_V_INCLUDED_ANGLE_DEG, ("ENGRAVING_V_INCLUDED_ANGLE_DEG",)),
-        "depth_min": (part.NUMERAL_DEPTH, ("NUMERAL_DEPTH", "MIN_LIMIT_DEVIATIONS_MM", (_SELF, "NUMERAL_DEPTH_KEEP"))),
+        "depth_min": (part.NUMERAL_DEPTH, ("NUMERAL_DEPTH", "MIN_LIMIT_DIMENSIONS", ("ms_stick_callouts", "SUFFIXES"), (_SELF, "NUMERAL_DEPTH_KEEP"))),
         "floor_min": (part.GRADUATION_FLOOR_MIN_MM, ("GRADUATION_FLOOR_MIN_MM", "NUMERAL_FLOOR_CALLOUT")),
         "height": (
             limits(part.NUMERAL_HEIGHT_MM, _P["NumeralHeight"], unit=_UNIT),
@@ -764,12 +770,13 @@ def _assert_numeral_depth_owner(annotation: Any) -> None:
 @_telemetry.traced("drawing.ms_stick.imported_text_and_limits")
 def _assert_imported_text_and_limits(adapter: Any, annotations: list[Any]) -> None:
     """Every imported dimension prints the callout, prefix and suffix its part
-    authored, each MIN-limit size still prints as a single MIN limit and each
-    two-limit size as its two limits. The width ceiling and the stock under
+    authored, each MIN-limit size keeps swTolNONE (uppercase " MIN" suffix
+    authored on the part, since native swTolMIN prints "min.") and each
+    two-limit size keeps its two limits. The width ceiling and the stock under
     the grooves print nowhere else, so a lost row or a changed tolerance type
     must fail the drawing; the part, not the drawing, writes the text (#1942)."""
     expected_types = {
-        **{name: part.MIN_LIMIT_TOL_TYPE for name in part.MIN_LIMIT_DEVIATIONS_MM},
+        **{name: part.MIN_LIMIT_TOL_TYPE for name in part.MIN_LIMIT_DIMENSIONS},
         **{name: part.LIMIT_TOL_TYPE for name in part.LIMITS_MM},
     }
     names = {*callouts.FEATURE_OF, *expected_types}
@@ -787,8 +794,12 @@ def _assert_imported_text_and_limits(adapter: Any, annotations: list[Any]) -> No
         for part_id, texts in callouts.LANES
         for name, text in texts.items()
         for display in displays[name]
-        if callouts.callout_rows(printed := str(display.GetText(part_id) or ""))
-        != callouts.callout_rows(text)
+        if (
+            callouts.callout_rows(printed := str(display.GetText(part_id) or ""))
+            != callouts.callout_rows(text)
+            if part_id == callouts.CALLOUT_BELOW
+            else (printed := str(display.GetText(part_id) or "")) != text
+        )
     }
     if wrong:
         raise RuntimeError(f"imported callouts differ from the part's: {wrong!r}")
@@ -814,7 +825,6 @@ def _assert_dimension_contract(adapter: Any, annotations: list[Any]) -> None:
     assert_manufacturing_dimensions(
         adapter, annotations, part.DRAWING_VALUES_BY_NAME, part.DRAWING_PRECISION_BY_NAME,
         bands={**{name: (-tolerance, tolerance) for name, tolerance in part.DRAWING_TOLERANCES.items()},
-               **part.MIN_LIMIT_DEVIATIONS_MM,
                **{name: (low - part.DRAWING_VALUES_BY_NAME[name], high - part.DRAWING_VALUES_BY_NAME[name])
                   for name, (low, high) in part.LIMITS_MM.items()}},
     )

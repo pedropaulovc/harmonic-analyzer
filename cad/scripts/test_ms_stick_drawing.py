@@ -262,20 +262,20 @@ def test_printed_pitches_agree_across_all_calibrated_subdivisions() -> None:
 
 def test_engraving_sizes_are_min_limits_and_graduation_depth_keeps_its_stock() -> None:
     """No mate needs a band on the engraving: width and both depths are
-    single MIN limits (model value = printed limit), and the graduation
-    depth's ceiling is the stated .080 of stock under it."""
-    assert spec.MIN_LIMIT_TOL_TYPE == 5  # swTolType_e.swTolMIN
-    assert spec.MIN_LIMIT_DEVIATIONS_MM == {
-        "Tick0Width": (0.0, spec.TICK_WIDTH),
-        "TickDepth": (0.0, spec.TICK_DEPTH),
-        "NumeralDepth": (0.0, spec.NUMERAL_DEPTH),
-    }
-    assert not set(spec.MIN_LIMIT_DEVIATIONS_MM) & set(spec.DRAWING_TOLERANCES)
+    single MIN limits (model value = printed limit, swTolNONE + uppercase
+    ' MIN' suffix so SolidWorks does not print lowercase 'min.'), and the
+    graduation depth's ceiling is the stated .080 of stock under it."""
+    assert spec.MIN_LIMIT_TOL_TYPE == 0  # swTolType_e.swTolNONE
+    assert spec.MIN_LIMIT_SUFFIX == " MIN"
+    assert spec.MIN_LIMIT_DIMENSIONS == frozenset({"Tick0Width", "TickDepth", "NumeralDepth"})
+    for name in spec.MIN_LIMIT_DIMENSIONS:
+        assert callouts.SUFFIXES[name] == " MIN", name
+    assert not set(spec.MIN_LIMIT_DIMENSIONS) & set(spec.DRAWING_TOLERANCES)
     # The ruled-edge chamfer prints its two limits (ruling Q10, auto-selected
     # after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), the model at the minimum.
     assert spec.LIMIT_TOL_TYPE == 3  # swTolType_e.swTolLIMIT
     assert spec.LIMITS_MM == {"RuledEdgeChamferSize": spec.RULED_EDGE_CHAMFER_LIMITS}
-    assert not set(spec.LIMITS_MM) & {*spec.MIN_LIMIT_DEVIATIONS_MM, *spec.DRAWING_TOLERANCES}
+    assert not set(spec.LIMITS_MM) & {*spec.MIN_LIMIT_DIMENSIONS, *spec.DRAWING_TOLERANCES}
     values = spec.DRAWING_VALUES_BY_NAME
     assert spec.GRADUATION_FLOOR_MIN_MM == spec.WALL_TARGET_MM
     assert spec.GRADUATION_FLOOR_CALLOUT == "STOCK UNDER GROOVE .080 MIN"
@@ -394,32 +394,28 @@ def test_every_tight_band_states_its_function() -> None:
     assert spec.DRAWING_TOLERANCES == {}
     # The station table's band links the stations' note.
     assert callouts.STATION_LINK in callouts.STATION_TABLE_TITLE
-    # The bar's section slides in the stop rebate: the width .XXX (+/-.005)
-    # from the title block, the thickness the 1/8 flat's as supplied, printed
-    # as a reference over its stock (#2441); each links that fit's note,
-    # which gives the acceptance (rule 4: a fit name alone is incomplete).
+    # The bar's section slides in the stop rebate: both width (.315) and
+    # thickness (.125, 1/8 flat as supplied, #2441) print as references linked
+    # to note 1's sliding-fit acceptance ([dwg.spec.fit-necessity] form 2,
+    # [dwg.spec.notes]: no second controlling value beside a linked fit-up note).
     for name in ("BodyWidth", "BodyThickness"):
         assert spec.DRAWING_PRECISION_BY_NAME[name] == 3, name
         assert name not in spec.DRAWING_TOLERANCES, name
         assert callouts.CALLOUTS[name].splitlines()[-1] == callouts.REBATE_LINK, name
+        assert (callouts.PREFIXES[name], callouts.SUFFIXES[name]) == ("(", ")"), name
     assert callouts.CALLOUTS["BodyWidth"] == callouts.REBATE_LINK
     assert (
         callouts.CALLOUTS["BodyThickness"]
         == f"1/8 FLAT AS SUPPLIED\n{callouts.REBATE_LINK}"
     )
     assert spec.BODY_THICKNESS == pytest.approx(25.4 / 8)
-    assert (callouts.PREFIXES["BodyThickness"], callouts.SUFFIXES["BodyThickness"]) == (
-        "(",
-        ")",
-    )
-    assert "BodyWidth" not in callouts.PREFIXES and "BodyWidth" not in callouts.SUFFIXES
     assert callouts.DRAWING_NOTES.splitlines()[0] == (
         "1. SLIDING FIT IN MHA-MS-02 STOP BLOCK REBATE: STICK SLIDES FULL LENGTH"
     )
     # Rule 7: no callout carries more than two lines of words.
     assert all(len(text.splitlines()) <= 2 for text in callouts.CALLOUTS.values())
     for name in ("BodyLength", "FullTickLength", "MinorTickLength", "HalfTickLength",
-                 "NumeralHeight", "NumeralXGap", "NumeralYGap", *spec.MIN_LIMIT_DEVIATIONS_MM):
+                 "NumeralHeight", "NumeralXGap", "NumeralYGap", *spec.MIN_LIMIT_DIMENSIONS):
         assert name not in spec.DRAWING_TOLERANCES, name
 
 
@@ -559,11 +555,18 @@ def test_drawing_reads_back_part_callouts_and_min_limit_types(monkeypatch) -> No
     lost = {**good, "TickDepth": _TextDisplay(callouts.CALLOUTS["TickDepth"].rsplit("\n", 1)[0])}
     with pytest.raises(RuntimeError, match="differ from the part"):
         drawing._assert_imported_text_and_limits(None, _imported(monkeypatch, lost))
-    retyped = {**good, "NumeralDepth": _TextDisplay(callouts.CALLOUTS["NumeralDepth"], tol_type=0)}
+    retyped = {**good, "NumeralDepth": _TextDisplay(callouts.CALLOUTS["NumeralDepth"], tol_type=5)}
+    retyped["NumeralDepth"].SetText(callouts.SUFFIX, spec.MIN_LIMIT_SUFFIX)
     with pytest.raises(RuntimeError, match="tolerance type"):
         drawing._assert_imported_text_and_limits(None, _imported(monkeypatch, retyped))
+    lost_suffix = _TextDisplay(callouts.CALLOUTS["TickDepth"], tol_type=spec.MIN_LIMIT_TOL_TYPE)
+    lost_suffix.SetText(callouts.SUFFIX, "MIN")
+    with pytest.raises(RuntimeError, match="differ from the part"):
+        drawing._assert_imported_text_and_limits(
+            None, _imported(monkeypatch, {**good, "TickDepth": lost_suffix})
+        )
     # The ruled-edge chamfer prints its Q10 band as native limits.
-    as_min_display = _TextDisplay()
+    as_min_display = _TextDisplay(tol_type=spec.MIN_LIMIT_TOL_TYPE)
     as_min_display.lanes = dict(good["RuledEdgeChamferSize"].lanes)
     as_min = {**good, "RuledEdgeChamferSize": as_min_display}
     with pytest.raises(RuntimeError, match="tolerance type"):
@@ -686,7 +689,9 @@ def test_stick_feature_bands_are_the_printed_ones() -> None:
     features = export_features.requirement_manifest("ms_stick")["features"]
     assert features["zero_end"]["length"] == pytest.approx([7.94 * inch, 7.96 * inch])
     assert features["ruled_edge"]["width"] == pytest.approx([0.310 * inch, 0.320 * inch], abs=1e-3)
+    assert features["ruled_edge"]["dimension_type"] == "reference"
     assert features["back_face"]["thickness"] == pytest.approx([0.120 * inch, 0.130 * inch], abs=1e-3)
+    assert features["back_face"]["dimension_type"] == "reference"
     ticks = features["graduations"]
     assert ticks["count"] == 101
     assert ticks["width"] == pytest.approx([0.016 * inch, 0.024 * inch], abs=1e-4)
