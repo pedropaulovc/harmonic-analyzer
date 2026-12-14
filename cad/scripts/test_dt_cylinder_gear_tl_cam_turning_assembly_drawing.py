@@ -262,34 +262,35 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     bond = sheet.PIN_BOND_STEP
     assert bond == 6 and _step(bond) == "DEGREASE ITEM 3'S SHANK AND ITS HOLE."
     assert _step(bond + 1) == "COAT ITEM 3'S SHANK WITH LOCTITE 638."
-    seat_step = _step(bond + 2)
-    assert seat_step.startswith("PUSH ITEM 3 TO THE FLOOR OF ITS HOLE")
-    assert "WIPE SQUEEZE-OUT" in seat_step
-    assert "ITEM 1'S GEAR-SEATING FACE" in seat_step and "ITEM 3'S TIP" in seat_step
-    assert sheet.PIN_STAND_STEP == bond + 3
-    assert _step(bond + 3).startswith("CHECK: ITEM 3'S TIP STANDS")
-    cure_step = _step(bond + 4)
-    assert "SEATED ON THE HOLE FLOOR" in cure_step
-    assert "SQUARE AND ALIGNED IN ITS REAM" in cure_step
-    assert "FIXTURE TIME" in cure_step
-    assert "WIPE ITEM 1'S FACE AND ITEM 3'S TIP CLEAN" in cure_step
-    assert "CURE 24 H" in cure_step
-    assert _step(bond + 5) == "CHECK: ITEM 3 DOES NOT TURN OR LIFT BY HAND."
-    redo = _step(bond + 6)
+    assert _step(bond + 2) == "PUSH ITEM 3 TO THE FLOOR OF ITS HOLE."
+    wipe_step = _step(bond + 3)
+    assert wipe_step.startswith("WIPE SQUEEZE-OUT")
+    assert "ITEM 1'S GEAR-SEATING FACE" in wipe_step and "ITEM 3'S TIP" in wipe_step
+    assert sheet.PIN_STAND_STEP == bond + 4
+    assert _step(bond + 4).startswith("CHECK: ITEM 3'S TIP STANDS")
+    hold_step = _step(bond + 5)
+    assert "SEATED ON THE HOLE FLOOR" in hold_step
+    assert "SQUARE AND ALIGNED IN ITS REAM" in hold_step
+    assert "FIXTURE TIME" in hold_step
+    assert "WIPE" not in hold_step and "CURE" not in hold_step
+    assert _step(bond + 6) == "LET THE BOND CURE 24 H BEFORE LOAD."
+    assert _step(bond + 7) == "CHECK: ITEM 3 DOES NOT TURN OR LIFT BY HAND."
+    redo = _step(bond + 8)
     assert redo.startswith("IF ITEM 3 MOVES, PULL IT, CLEAN IT AND ITS HOLE")
     assert redo.endswith(f"REPEAT FROM STEP {bond}.")
     assert sheet.ASSEMBLY_STEPS.count("LOCTITE") == 1
+    assert sheet.ASSEMBLY_STEPS.count("WIPE") == 1
     # Item 1 set in the 4-jaw with item 2 in line with a jaw pair, then
     # gripped with its face clear of the jaws (tooling panel 2026-11-30).
-    assert "IN LINE WITH ONE JAW PAIR" in _step(bond + 7)
-    grip = _step(bond + 8)
-    assert sheet.GRIP_STEP == bond + 8
+    assert "IN LINE WITH ONE JAW PAIR" in _step(bond + 9)
+    grip = _step(bond + 10)
+    assert sheet.GRIP_STEP == bond + 10
     assert grip.startswith("GRIP ITEM 1 BY ITS BACK")
     assert (
         f"{fixture.JAW_CLEARANCE_TEXT} OR MORE CLEAR OF THE JAWS' FRONT FACES" in grip
     )
     # The register set-up, then the throw set on item 2, its check and remedy.
-    assert sheet.REGISTER_STEP == bond + 9 == sheet.THROW_ZERO_STEP - 1
+    assert sheet.REGISTER_STEP == bond + 11 == sheet.THROW_ZERO_STEP - 1
     indicate = _step(sheet.REGISTER_STEP)
     assert f"Ø{fixture.BODY_DIA_TEXT} OD" in indicate
     assert f"{fixture.REGISTER_TIR_TEXT} TIR" in indicate
@@ -344,11 +345,9 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     assert "TORQUE" not in sheet.ASSEMBLY_STEPS and "FIRMLY" not in sheet.ASSEMBLY_STEPS
     assert gear_steps[6] == "CHECK: THE GEAR DOES NOT TURN COUNTER-CLOCKWISE BY HAND."
     assert gear_steps[7].startswith("TURN THE CAM, SPINDLE FORWARD ONLY")
-    assert gear_steps[8] == (
-        "LOOSEN ITEM 5, TAKE OFF ITEMS 5, 4 AND THE GEAR; NEXT GEAR FROM STEP "
-        f"{sheet.FIRST_GEAR_STEP}."
-    )
-    assert len(sheet.STEPS) == 31
+    assert gear_steps[8] == "REMOVE ITEM 5, ITEM 4 AND THE GEAR."
+    assert gear_steps[9] == f"REPEAT FROM STEP {sheet.FIRST_GEAR_STEP} FOR THE NEXT GEAR."
+    assert len(sheet.STEPS) == 34
 
 
 def test_the_throw_window_keeps_every_gear_inside_its_print() -> None:
@@ -429,7 +428,7 @@ def test_the_sheet_states_the_engagement_value_only() -> None:
         for number, step in enumerate(sheet.STEPS, start=1)
         if fixture.SCREW_ENGAGEMENT_TEXT in step
     )
-    assert engage == sheet.ENGAGE_STEP == sheet.FIRST_GEAR_STEP + 4 == 27
+    assert engage == sheet.ENGAGE_STEP == sheet.FIRST_GEAR_STEP + 4 == 29
 
 
 def test_the_short_screw_engagement_is_a_delegated_minor_rule_18_exception() -> None:
@@ -483,7 +482,7 @@ def test_the_necessity_register_cites_the_steps_as_numbered() -> None:
         f"sheet 1 step {sheet.PIN_STAND_STEP} and sheet 2 setting table: "
     )
     assert features["N-04"].startswith(
-        f"sheet 1 steps {sheet.PIN_BOND_STEP}-{sheet.PIN_BOND_STEP + 6}: "
+        f"sheet 1 steps {sheet.PIN_BOND_STEP}-{sheet.PIN_BOND_STEP + 8}: "
     )
 
 
