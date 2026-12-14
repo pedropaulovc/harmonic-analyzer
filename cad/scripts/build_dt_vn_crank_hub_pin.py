@@ -1,9 +1,11 @@
 r"""Build the MHA-DT-VN-59 axial crank-arm-to-hub seam pin.
 
-The flat-ended cylinder runs on local +Z from the outboard face.  In the drive
-train +Z is parallel to the crankshaft and the pin sits at six o'clock, half in
-the arm and half in the hub-seat seam.  It is a McMaster-Carr 98381A487 dowel
-cut to ``AXIAL_PIN_LENGTH``, shorter than the seam is deep.
+The cylinder runs on local +Z from the ground outboard face (z = 0) to the kept
+factory-chamfered inboard lead-in end (z = ``PIN_LEN``).  In the drive train +Z
+is parallel to the crankshaft and the pin sits at six o'clock, half in the arm
+and half in the hub-seat seam (MHA-DT-00 step 6D: ground end out, factory
+chamfered end leading in).  It is a McMaster-Carr 98381A487 dowel cut to
+``AXIAL_PIN_LENGTH``, shorter than the seam is deep.
 """
 
 from __future__ import annotations
@@ -36,6 +38,8 @@ from dt_vn_crank_hub_pin_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_NOTES,
     DRAWING_PRECISION,
+    FACTORY_CHAMFER_LEN,
+    FACTORY_CHAMFER_POINT_DIA,
     PIN_DIA,
     PIN_LEN,
     UNIT,
@@ -45,7 +49,13 @@ from dt_vn_crank_hub_pin_spec import (
 PART_NAME = "dt-vn-crank-hub-pin"
 MATERIAL = "Plain Carbon Steel"
 PIN_R = PIN_DIA / 2.0
-V_PIN = math.pi * PIN_R**2 * PIN_LEN
+CHAMFER_POINT_R = FACTORY_CHAMFER_POINT_DIA / 2.0
+CHAMFER_STEP = PIN_R - CHAMFER_POINT_R
+# Chamfer ring volume removed from the nominal cylinder (Pappus about pin axis).
+V_CHAMFER = (
+    math.pi * (PIN_R - CHAMFER_STEP / 3.0) * CHAMFER_STEP * FACTORY_CHAMFER_LEN
+)
+V_PIN = math.pi * PIN_R**2 * PIN_LEN - V_CHAMFER
 
 
 def build(adapter) -> dict[str, str]:
@@ -55,39 +65,74 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, UNIT, label=PART_NAME)
     set_global(adapter, "PinDia", f"{PIN_DIA}mm")
     set_global(adapter, "PinLen", f"{PIN_LEN}mm")
+    set_global(adapter, "ChamferPointR", f"{CHAMFER_POINT_R}mm")
+    set_global(adapter, "ChamferLen", f"{FACTORY_CHAMFER_LEN}mm")
 
+    # Right-plane sketch maps local +x -> model -Z, so x = 0 is the outboard
+    # ground end face (Front Plane) and x = -PIN_LEN is the kept inboard
+    # factory-chamfered end.
     pin = SketchDims()
     check("create_sketch pin", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
     axis = check(
         "axis centerline", adapter.add_centerline(0.0, 0.0, -PIN_LEN, 0.0)
     )
-    points = [(0.0, 0.0), (0.0, PIN_R), (-PIN_LEN, PIN_R), (-PIN_LEN, 0.0)]
+    chamfer_shoulder_x = -(PIN_LEN - FACTORY_CHAMFER_LEN)
+    points = [
+        (0.0, 0.0),
+        (0.0, PIN_R),
+        (chamfer_shoulder_x, PIN_R),
+        (-PIN_LEN, CHAMFER_POINT_R),
+        (-PIN_LEN, 0.0),
+    ]
     lines = add_line_chain(adapter, points)
     set_sketch_direct_db(adapter, False)
     for index, line in enumerate(lines):
-        (_, y0), (_, y1) = points[index], points[(index + 1) % len(lines)]
-        relation = "horizontal" if y0 == y1 else "vertical"
+        (x0, y0), (x1, y1) = points[index], points[(index + 1) % len(lines)]
+        if y0 == y1:
+            relation = "horizontal"
+        elif x0 == x1:
+            relation = "vertical"
+        else:
+            continue
         check(
             f"pin {relation} {line}",
             adapter.add_sketch_constraint(line, None, relation),
         )
-    outline = lines[1]
+    ground_end, outline, chamfer_line, chamfer_end, _axis_line = lines
     dimension_between(
         adapter,
-        f"{outline}.start",
-        f"{outline}.end",
+        f"{ground_end}.end",
+        f"{chamfer_end}.start",
         "horizontal_distance",
         PIN_LEN,
         "pin length",
     )
     pin.record("PinLen", '"PinLen"')
     add_diametric_linear_dimension(
-        adapter, axis, outline, (-PIN_LEN / 2.0, PIN_R + 4.0), "PinDia"
+        adapter, axis, outline, (chamfer_shoulder_x / 2.0, PIN_R + 4.0), "PinDia"
     )
     pin.record("PinDia", '"PinDia"')
+    dimension_between(
+        adapter,
+        f"{chamfer_end}.start",
+        f"{chamfer_end}.end",
+        "vertical_distance",
+        CHAMFER_POINT_R,
+        "factory chamfer point radius",
+    )
+    pin.record("ChamferPointR", '"ChamferPointR"')
+    dimension_between(
+        adapter,
+        f"{chamfer_line}.start",
+        f"{chamfer_line}.end",
+        "horizontal_distance",
+        FACTORY_CHAMFER_LEN,
+        "factory chamfer length",
+    )
+    pin.record("ChamferLen", '"ChamferLen"')
     anchor_point_to_origin(
-        adapter, f"{lines[0]}.start", 0.0, 0.0, "pin anchor"
+        adapter, f"{ground_end}.start", 0.0, 0.0, "pin anchor"
     )
     ensure_fully_defined(adapter, "pin sketch")
     check("exit_sketch pin", adapter.exit_sketch())

@@ -44,12 +44,33 @@ def test_drawing_registry_and_native_dimensions_are_complete() -> None:
     assert pin_spec.PIN_LEN == pytest.approx(round(pin_spec.PIN_LEN / 25.4, 2) * 25.4)
 
 
+def test_factory_chamfer_matches_asme_b18_8_2_and_stays_undimensioned() -> None:
+    import math
+    import build_dt_vn_crank_hub_pin as builder
+
+    # ASME B18.8.2 hardened ground machine dowel pin, 5/32 in nominal:
+    # point diameter 0.140..0.150 in, point angle 4..16 deg.
+    assert (
+        pin_spec.FACTORY_CHAMFER_POINT_DIA_MIN
+        <= pin_spec.FACTORY_CHAMFER_POINT_DIA
+        <= pin_spec.FACTORY_CHAMFER_POINT_DIA_MAX
+    )
+    assert 4.0 <= pin_spec.FACTORY_CHAMFER_DEG <= 16.0
+    assert 0.0 < pin_spec.FACTORY_CHAMFER_LEN < pin_spec.PIN_LEN
+    # Chamfer stays an undimensioned REF supplier feature on the sheet.
+    assert pin_spec.DRAWING_DIMENSIONS == {"PinProfile": {"PinDia", "PinLen"}}
+    plain_volume = math.pi * (pin_spec.PIN_DIA / 2.0) ** 2 * pin_spec.PIN_LEN
+    assert 0.0 < builder.V_CHAMFER < plain_volume
+    assert builder.V_PIN == pytest.approx(plain_volume - builder.V_CHAMFER)
+
+
 def test_stock_diameter_reference_carries_no_narration_callout() -> None:
-    # Rule 4 / rule 7: the uncut stock diameter prints as bare (Ø 5/32") REF
+    # Rule 4 / rule 7: the uncut stock diameter prints as bare (Ø 5/32) REF
     # without assembly usage narration beneath it; the general note already
     # states DIAMETER AS SUPPLIED and MHA-DT-00 owns the bonded installation.
     assert not hasattr(pin_spec, "PIN_DIA_CALLOUT")
     source = Path(drawing.__file__).read_text(encoding="utf-8")
+    assert "swDoublePrimeMark" in source
     tree = ast.parse(source)
     calls = [
         node
