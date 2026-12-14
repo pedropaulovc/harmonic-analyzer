@@ -214,14 +214,14 @@ PIN_BOND_STEP = len(_KIT) + 1
 _KIT += (
     "DEGREASE ITEM 3'S SHANK AND ITS HOLE.",
     "COAT ITEM 3'S SHANK WITH LOCTITE 638.",
-    "PUSH ITEM 3 TO THE FLOOR OF ITS HOLE; WIPE SQUEEZE-OUT OFF ITEM 1'S "
-    "GEAR-SEATING FACE AND ITEM 3'S TIP.",
+    "PUSH ITEM 3 TO THE FLOOR OF ITS HOLE.",
+    "WIPE SQUEEZE-OUT OFF ITEM 1'S GEAR-SEATING FACE AND ITEM 3'S TIP.",
     f"CHECK: ITEM 3'S TIP STANDS {fixture.PIN_STAND_TEXT} (SETTING TABLE, SHEET 2).",
 )
 PIN_STAND_STEP = len(_KIT)
 _KIT += (
     "HOLD ITEM 3 SEATED ON THE HOLE FLOOR, SQUARE AND ALIGNED IN ITS REAM, "
-    "THROUGH FIXTURE TIME; WIPE ITEM 1'S FACE AND ITEM 3'S TIP CLEAN, THEN "
+    "THROUGH FIXTURE TIME.",
     "LET THE BOND CURE 24 H BEFORE LOAD.",
     "CHECK: ITEM 3 DOES NOT TURN OR LIFT BY HAND.",
     "IF ITEM 3 MOVES, PULL IT, CLEAN IT AND ITS HOLE AND REPEAT FROM STEP "
@@ -274,8 +274,8 @@ _GEAR: tuple[str, ...] = (
     "TIGHTEN ITEM 5 SNUG BY HAND, 5/32 HEX KEY BY ITS SHORT ARM.",
     "CHECK: THE GEAR DOES NOT TURN COUNTER-CLOCKWISE BY HAND.",
     "TURN THE CAM, SPINDLE FORWARD ONLY: REVERSE PUSHES THE GEAR OFF ITEM 3.",
-    "LOOSEN ITEM 5, TAKE OFF ITEMS 5, 4 AND THE GEAR; NEXT GEAR FROM STEP "
-    f"{len(_KIT) + 1}.",
+    "REMOVE ITEM 5, ITEM 4 AND THE GEAR.",
+    f"REPEAT FROM STEP {len(_KIT) + 1} FOR THE NEXT GEAR.",
 )
 FIRST_GEAR_STEP = len(_KIT) + 1
 # The step that prints item 5's engagement, which RV-01 cites.
@@ -454,7 +454,7 @@ TEXT_CLEARANCE = 0.003
 # The title block's top (sheet m) over x >= 0.216 on every sheet.
 TITLE_BLOCK_TOP = 0.066
 
-# --- sheet 2: setting table, fitting steps 16-31 and reference isometric ----
+# --- sheet 2: setting table, fitting steps 18-34 and reference isometric ----
 # Every measurable kit setting (rule 22) in one table centred across sheet 2's
 # top, one row a setting with its value and the instrument(s) that read it.
 # Columns size at 2.8 mm/char; rows print ~5.56 mm; read-back bbox is verified.
@@ -811,7 +811,7 @@ if _EXPLODED_LABEL_BOXES[PIN_LABEL][3] < _sheet_y(_PIN_TOP):
 
 
 def _place_settings_sheet(adapter: Any) -> None:
-    """Sheet 2: the setting table across the top, fitting steps 16-31 in two
+    """Sheet 2: the setting table across the top, fitting steps 18-34 in two
     columns beneath it, and a bottom-left reference isometric."""
     _activate_sheet(adapter, SHEET_NAMES[1])
     ref_iso = _kit_view(

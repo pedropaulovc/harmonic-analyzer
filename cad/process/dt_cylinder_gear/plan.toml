@@ -80,7 +80,7 @@
 #   under half the .002 plunge band; the depth check reads blanks 1 and 10.
 #   The shoulder's friction at 33 in-lb (29.8 in-lb) holds the whole load at
 #   the pitch radius (26.9 in-lb).
-# - Setup 7: the cam fixture's own sheet sets its grip (TL-00 step 14). The
+# - Setup 7: the cam fixture's own sheet sets its grip (TL-00 step 16). The
 #   fixture's single 10-32 clamp is tightened to 12 in-lb dry with the owned
 #   torque driver's 5/32 hex bit (under the 14.1 in-lb upper-bound hand torque
 #   in dt_cylinder_gear_tl_cam_fixture_spec, so stub retention, brass bearing
@@ -185,7 +185,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Make first", "The cam fixture kit MHA-DT-12-TL-01 (sheet MHA-DT-12-TL-00, steps 1–12 at the bench) before {{setup.turn-cam-fixture-mha}}. From the keyed arbor kit MHA-DT-03-TL-05: the C175 collar MHA-DT-03-TL-04 and the nut MHA-DT-03-TL-VN-50. Between Setups {{setup.chucking-1-cam-face:d}} and {{setup.load-ten-blanks-gang:d}}: the gang arbor MHA-DT-12-TL-04 (its traveler), its seat turned to the bores reamed in {{setup.chucking-1-cam-face}}."],
+  ["Make first", "The cam fixture kit MHA-DT-12-TL-01 (sheet MHA-DT-12-TL-00, steps 1–14 at the bench) before {{setup.turn-cam-fixture-mha}}. From the keyed arbor kit MHA-DT-03-TL-05: the C175 collar MHA-DT-03-TL-04 and the nut MHA-DT-03-TL-VN-50. Between Setups {{setup.chucking-1-cam-face:d}} and {{setup.load-ten-blanks-gang:d}}: the gang arbor MHA-DT-12-TL-04 (its traveler), its seat turned to the bores reamed in {{setup.chucking-1-cam-face}}."],
   ["Faces", "Cam face: faced first ({{setup.chucking-1-cam-face}}), the cam's end. Web face: the boss's shoulder, the rim's face on the cam side. Back face: faced last ({{setup.chucking-2-face-back}}), flat across the gear; on the arbor it faces the shoulder."],
   ["Two loads", "Gears 0–9, then gears 10–19: Setups {{setup.load-ten-blanks-gang:d}}–{{setup.bench-deburr-accept-teeth:d}} run once for each load, the zeros and the depth check taken again. {{setup.turn-cam-fixture-mha}} after both loads."],
   ["Gear numbers", "Gears 0–19 live in numbered envelopes from {{setup.chucking-2-face-back}}, miked thickness on the tally card (no mark on a gear). {{setup.chucking-2-face-back}} aims gear k at .3000 minus earlier gears' summed deviations (clamped to {{process.thickness_aim_min_in:.4dot}}–{{process.thickness_aim_max_in:.4dot}}, inside the {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} band so a three-point mean stays off the scrap floor; replacements use the other 19) so the twenty stack to 6.000."],
@@ -1081,12 +1081,12 @@ uses = ["fixture", "torque-driver", "dti", "gauge-block"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 13–22. Each gear on it by steps 23–29: wipe the fixture face, stub, clock pin and the gear's back face and notched tooth space clean of brass chips (a chip tilts or mis-clocks the gear), bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, the washer and screw tightened to {{process.cam_clamp_torque_in_lb:g}} in-lb dry (torque driver, 5/32 hex bit — supersedes TL-00 step 28's hand-snug hex-key wording; check the gear does not turn counter-clockwise by hand)."
+holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 15–24. Each gear on it by steps 25–31: wipe the fixture face, stub, clock pin and the gear's back face and notched tooth space clean of brass chips (a chip tilts or mis-clocks the gear), bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, the washer and screw tightened to {{process.cam_clamp_torque_in_lb:g}} in-lb dry (torque driver, 5/32 hex bit — supersedes TL-00 step 30's hand-snug hex-key wording; check the gear does not turn counter-clockwise by hand)."
 zero = { offset = "Carriage DRO", z = "each gear's own web face (re-touched per gear; matched-set thicknesses vary)" }
 datum = "The fixture's stub (the bore) and clock pin (the notch) set the cam's throw and its phase; each gear's own web face is touched beyond the boss."
 diagram = { file = "diagrams/cam.svg", alt = "To scale: a gear on the cam fixture in the 4-jaw, its boss out, turning eccentric to the bore; the AR tool roughing the boss toward the cam." }
 lathe_hold = "other"
-# Fixture body 1.00 thick gripped >= .50 in 4-jaw (TL-00 step 14: face >= .30 clear) + max .120 rim -> web face (Z0) <= .620 in (15.748 mm) from jaw fronts.
+# Fixture body 1.00 thick gripped >= .50 in 4-jaw (TL-00 step 16: face >= .30 clear) + max .120 rim -> web face (Z0) <= .620 in (15.748 mm) from jaw fronts.
 turning_support = { kind = "chuck_only", chuck_z_mm = -15.748 }
 
 [[setups.operations]]
@@ -1117,7 +1117,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool, tool in front, spindle forward only. Spindle stopped: touch each gear's own web face beyond the boss, DRO Z0. Finish toward Ø{{process.cam_aim_in:.3dot}} to Z0, then face out at Z0 across the boss's crescent, just marking the web face (root R.004 MAX). Spindle stopped: mike the cam, write Dc on the card. Then step 31 of the sheet."
+instruction = "Sharp-nose tool, tool in front, spindle forward only. Spindle stopped: touch each gear's own web face beyond the boss, DRO Z0. Finish toward Ø{{process.cam_aim_in:.3dot}} to Z0, then face out at Z0 across the boss's crescent, just marking the web face (root R.004 MAX). Spindle stopped: mike the cam, write Dc on the card. Then steps 33–34 of the sheet."
 diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's half sectioned through the spindle's axis and the bore's: the cam fixture's body and stub, the gear's rim on the fixture, the cam standing out of the web face; the sharp-nose tool at the root corner, feeding along to the web face, then out." }
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
@@ -1145,7 +1145,7 @@ tool = "dial"
 drilling = "none"
 sizing = "other"
 instruction = "Throw: gears 0 and 10 as {{op.finish-cam}} finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
-inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap, and every gear turned since the last that passed is read too (out: scrap); set the fixture again by the sheet's steps 16–22 before the next."
+inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap, and every gear turned since the last that passed is read too (out: scrap); set the fixture again by the sheet's steps 18–24 before the next."
 gauge_checks = [{ gauge = "dial-indicators", band_mm = [17.18056, 17.38376] }]
 
 [[setups.operations]]
@@ -1155,7 +1155,7 @@ tool = "phase-pin"
 drilling = "none"
 sizing = "other"
 instruction = "Phase: gears 0 and 10 as {{op.finish-cam}} finishes each. Height gauge on the surface plate, the scriber from above: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top: the drop is `<mandrel top − {{process.axis_below_mandrel_in:.4dot}} − cam top + Dc/2>` (the axis less the cam's centre)."
-inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 9–12) before the next."
+inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 10–14) before the next."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.phase_drop_min_mm}}", "{{process.phase_drop_max_mm}}"] }]
 
 [[setups.operations]]
