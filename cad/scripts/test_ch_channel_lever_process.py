@@ -131,6 +131,25 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
+def test_rule_t_grip_report_keeps_only_side_bs_thin_flat_exception(ctx, tmp_path) -> None:
+    # Rule T-grip (owner 2026-12-12, cnc.toml [cnc.vise-grip]), read by
+    # cam_nc's own report: Setup 2's facing of B passes .040 over the jaw
+    # tops, and the 5/16 in flat cannot stand .125 over them with the vise's
+    # 6 mm grip on any support (the plan's Holding note); nothing else mills
+    # at the jaws, and ENFORCE_GRIP stays off for that one setup.
+    _post(ctx, tmp_path)
+    names = [name for name, _ops in RECIPE.PROGRAMS]
+    report = cam_nc.grip_report(RECIPE.expectations(ctx), tmp_path, PLAN, SHOP, names)
+    rows = {row["setup"]: row for row in report["setups"]}
+    assert {index: row["status"] for index, row in rows.items()} == {
+        2: "no owned parallel",
+        3: cam_nc.GRIP_NO_CUT,
+        4: cam_nc.GRIP_NO_CUT,
+    }
+    assert "grip the part" in rows[2]["reason"]
+    assert not getattr(RECIPE, "ENFORCE_GRIP", False)
+
+
 def test_the_1_8_end_mill_leaves_the_roots_and_rounds_the_hubs_unchanged(ctx) -> None:
     """Owner ruling 2026-11-23, tool audit Q9: no 5/64 in cutter; the 1/8 in
     outline leaves the roots at its own R.0625 inside the printed .060-.070.
