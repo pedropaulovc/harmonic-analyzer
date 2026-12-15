@@ -470,7 +470,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1-3/8 in parallels, one against each jaw (rule T-grip: the back face stands at least 1/8 in over the jaw tops). The slice lying flat on them, a sawn face up, gripped across the bar's 3/4 thickness (its two as-bought wide faces), its 1-1/4 width along the jaws, end L to the LEFT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise. The lower {{process.back_grip_mm:in.3dot}} of it is in the jaws; the sawn top stands at most {{process.blank_z_max_mm:in.3dot}} above the parallels."
+holding = "Two 1-3/8 in parallels, one against each jaw (the back face stands at least 1/8 in over the jaw tops). The slice lying flat on them, a sawn face up, gripped across the bar's 3/4 thickness (its two as-bought wide faces), its 1-1/4 width along the jaws, end L to the LEFT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise. The lower {{process.back_grip_mm:in.3dot}} of it is in the jaws; the sawn top stands at most {{process.blank_z_max_mm:in.3dot}} above the parallels."
 zero = { offset = "`G54`", x = "the slice's LEFT end (L)", y = "the fixed jaw's face; +Y toward the fixed jaw", z = "the faced back face" }
 datum = "Program ms-stop-block-01-back."
 diagram = { file = "diagrams/back.svg", alt = "The slice lying flat on the parallels, a sawn face up, gripped across its 3/4 thickness; the 1/2 in end mill skims the sawn top, which becomes the back face." }
@@ -503,7 +503,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Three 1-1/4 in parallels in place of {{setup.back-face-skim}}'s 1-3/8 in pair (rule T-grip): a matched pair, one against the FIXED jaw and the other inside the third, which comes from the second set and stands against the MOVING jaw. Stand the slice on a 1-1/4 in as-bought face on the two inner parallels, machined BACK face against the FIXED jaw, the raw sawn face against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, end L to the LEFT, centred. Tap it down onto both inner parallels while closing the vise. The top becomes the locating edge; it stands {{process.bar_thickness_mm:in.3dot}} above the parallels, the lower {{process.edge_grip_mm:in.3dot}} in the jaws."
+holding = "Three 1-1/4 in parallels in place of {{setup.back-face-skim}}'s 1-3/8 in pair: a matched pair, one against the FIXED jaw and the other inside the third, which comes from the second set and stands against the MOVING jaw. Stand the slice on a 1-1/4 in as-bought face on the two inner parallels, machined BACK face against the FIXED jaw, the raw sawn face against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, end L to the LEFT, centred. Tap it down onto both inner parallels while closing the vise. The top becomes the locating edge; it stands {{process.bar_thickness_mm:in.3dot}} above the parallels, the lower {{process.edge_grip_mm:in.3dot}} in the jaws."
 zero = { offset = "`G54`", x = "the slice's LEFT end (L)", y = "the fixed jaw's face (the back face)", z = "the faced locating edge" }
 datum = "Program ms-stop-block-02-edge. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
 diagram = { file = "diagrams/edge.svg", alt = "The slice standing on an as-bought face on the two inner parallels, machined back face against the fixed jaw and the 1/8 in vise rod on a third 1-1/4 in parallel against the raw sawn face; the 1/2 in end mill skims the top square to the back face, which becomes the locating edge." }
@@ -539,7 +539,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Three 1-1/2 in parallels in place of {{setup.locating-edge-skim}}'s 1-1/4 in three, set the same way (rule T-grip: the .485 mating face would stand under the 1-1/4 in jaw tops); the vise rod stays on the outer one. Turn the slice onto its BACK face on the two inner parallels, machined LOCATING EDGE against the FIXED jaw, the raw top against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, end L to the LEFT, centred. Tap it down onto both inner parallels while closing the vise."
+holding = "Three 1-1/2 in parallels in place of {{setup.locating-edge-skim}}'s 1-1/4 in three, set the same way (the .485 mating face would stand under the 1-1/4 in jaw tops); the vise rod stays on the outer one. Turn the slice onto its BACK face on the two inner parallels, machined LOCATING EDGE against the FIXED jaw, the raw top against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, end L to the LEFT, centred. Tap it down onto both inner parallels while closing the vise."
 zero = { offset = "`G54`", x = "the slice's LEFT end (L)", y = "the fixed jaw's face (the locating edge)", z = "the parallels' top (the back face)" }
 datum = "Program ms-stop-block-03-mating. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
 diagram = { file = "diagrams/mating.svg", alt = "The slice lying back face down on the two inner parallels, machined locating edge against the fixed jaw and the 1/8 in vise rod on a third 1-1/2 in parallel against the raw top; the 1/2 in end mill faces the sawn top down to the block's depth in levels: it becomes the mating face." }
@@ -575,7 +575,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1-3/8 in parallels, one against each jaw, as in {{setup.back-face-skim}} ({{setup.mating-face-depth}}'s 1-1/2 in parallels and the vise rod away; rule T-grip: the top face stands at least 1/8 in over the jaw tops). The slice lying on its LOCATING EDGE on both parallels, gripped flat on the parallel MATING (to the FIXED jaw) and BACK faces, end L to the LEFT, centred. Tap it down onto both parallels while closing the vise."
+holding = "Two 1-3/8 in parallels, one against each jaw, as in {{setup.back-face-skim}} ({{setup.mating-face-depth}}'s 1-1/2 in parallels and the vise rod away; the top face stands at least 1/8 in over the jaw tops). The slice lying on its LOCATING EDGE on both parallels, gripped flat on the parallel MATING (to the FIXED jaw) and BACK faces, end L to the LEFT, centred. Tap it down onto both parallels while closing the vise."
 zero = { offset = "`G54`", x = "the slice's LEFT end (L)", y = "the fixed jaw's face (the mating face)", z = "the parallels' top (the locating edge)" }
 datum = "Program ms-stop-block-04-height. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
 diagram = { file = "diagrams/height.svg", alt = "The slice lying locating edge down on the parallels, gripped on its mating and back faces; the 1/2 in end mill faces the top down to the height in levels." }
@@ -610,7 +610,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 3/4 in parallel against each jaw (rule T-grip: end L, skimmed, stands at least 1/8 in over the jaw tops). The slice upright on them, end L UP (bar's other end down), gripped flat on the parallel BACK (to the FIXED jaw) and MATING faces, the TOP face to the LEFT, centred. Close the vise snug, square TOP (the first op), then tighten. The lower {{process.end_grip_mm:in.3dot}} of it is in the jaws."
+holding = "A 3/4 in parallel against each jaw (end L, skimmed, stands at least 1/8 in over the jaw tops). The slice upright on them, end L UP (bar's other end down), gripped flat on the parallel BACK (to the FIXED jaw) and MATING faces, the TOP face to the LEFT, centred. Close the vise snug, square TOP (the first op), then tighten. The lower {{process.end_grip_mm:in.3dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "the TOP face (left)", y = "the fixed jaw's face (the back face)", z = "the parallels' top (the bar's other end)" }
 datum = "Program ms-stop-block-05-end-skim. Squares end L to both BACK and TOP so {{setup.rebate}} seats flat on the fixed jaw. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
 diagram = { file = "diagrams/end-skim.svg", alt = "The slice upright on two 3/4 in parallels, end L up, gripped flat on its parallel back and mating faces with the top face squared to the fixed jaw's top; the 1/2 in end mill skims end L square to the back and top faces." }
@@ -772,7 +772,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 1-1/8 in parallel against each jaw, not {{setup.locating-end-roof-chamfer}}'s 1 in (rule T-grip: on them the finished far end would stand only .070 over the jaw tops). The slice upright on them as in {{setup.locating-end-roof-chamfer}}, turned end for end: the locating end down on both parallels, gripped on the mating face and the back face (the MATING face to the fixed jaw), the TOP face to the LEFT, centred."
+holding = "A 1-1/8 in parallel against each jaw, not {{setup.locating-end-roof-chamfer}}'s 1 in (on them the finished far end would stand only .070 over the jaw tops). The slice upright on them as in {{setup.locating-end-roof-chamfer}}, turned end for end: the locating end down on both parallels, gripped on the mating face and the back face (the MATING face to the fixed jaw), the TOP face to the LEFT, centred."
 zero = { offset = "`G54`", x = "the TOP face (left)", y = "the fixed jaw's face (the mating face)", z = "the parallels' top (the locating end)" }
 datum = "Program ms-stop-block-08-far-end. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
 diagram = { file = "diagrams/far-end.svg", alt = "The block upright on two 1-1/8 in parallels, the locating end down; the 1/2 in end mill, to scale, faces the far end down to the length in levels." }
@@ -807,7 +807,7 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 # Not upright: there the chamfer mill's point stood 0.525 mm over the jaws (issue #3607).
-holding = "A 1-1/2 in parallel against each jaw again, not {{setup.top-face-height}}'s 1-3/8 in (rule T-grip: on them the chamfer mill's point would stand only .116 over the jaw tops). The block lying as in {{setup.top-face-height}}, on its LOCATING EDGE, the TOP face up, gripped on the mating face (to the FIXED jaw) and the back face; the far end to the RIGHT; centred on the jaws. Tap it down onto both parallels while closing the vise. Not upright: there the finished far end stands too little over the jaws for the chamfer mill's point."
+holding = "A 1-1/2 in parallel against each jaw again, not {{setup.top-face-height}}'s 1-3/8 in (on them the chamfer mill's point would stand only .116 over the jaw tops). The block lying as in {{setup.top-face-height}}, on its LOCATING EDGE, the TOP face up, gripped on the mating face (to the FIXED jaw) and the back face; the far end to the RIGHT; centred on the jaws. Tap it down onto both parallels while closing the vise. Not upright: there the finished far end stands too little over the jaws for the chamfer mill's point."
 zero = { offset = "`G54`", x = "the far end (RIGHT), the block to −X", y = "the fixed jaw's face (the mating face)", z = "the parallels' top (the locating edge)" }
 datum = "Program ms-stop-block-09-far-chamfer. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
 diagram = { file = "diagrams/chamfer-far.svg", alt = "The block lying locating edge down on the parallels, top face up, mating face to the fixed jaw, the far end to the right; the chamfer mill's point below the top face, its axis just outside the far end, runs across the jaws and chamfers the roof's far corner." }
