@@ -176,6 +176,17 @@ face_stepover_max_mm = 6.35
 # .057 or more on the moving parallel even when that parallel is pushed
 # against its jaw. The parallels stand loose: the moving one stays under the
 # plate's edge where the plate's clamping left it when the vise opens.
+# Rule T-grip (owner ruling, Pedro, 2026-12-12: the lowest milled Z at the
+# jaws at least .125 over the jaw tops, on the owned parallel leaving the
+# least such air; cad/config/shop-equipment/cnc.toml cnc.vise-grip): Setup
+# 2 is an exception, kept on this hold. ch-channel-lever-01-face-b faces the
+# hub .3005 over the plate, .040 over the jaw tops at the band's .260 top.
+# .125 of air needs the jaw tops at most .1755 over the plate, a 4.46 mm grip on the
+# blanks' edges, under the shop's 6.0 mm vise_grip_min_mm: the 5/16 in flat
+# is too thin for both on any support, so no owned parallel or riser height
+# fixes it. The jaw-top band above keeps the 1.0 mm jaw-clearance floor;
+# the pockets, holes and outline stay between the jaws. With no per-setup
+# waiver in the check, cam.py leaves ENFORCE_GRIP off.
 parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
 facing_riser_height_mm = 38.1

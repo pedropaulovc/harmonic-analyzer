@@ -35,6 +35,10 @@ from typing import Any
 
 STEM = "ch_fulcrum_shaft"
 COMMENT = "MHA-CH-04 fulcrum shaft"
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): the flats
+# are milled clear of the jaws, so a cut that comes to them fails
+# cam:ch_fulcrum_shaft.
+ENFORCE_GRIP = True
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("ch-fulcrum-shaft-01-flats", ("flats",)),)
 # The program loads its own end mill (M6, the tool setter): the setup starts
 # on whatever the mill last held.

@@ -48,6 +48,10 @@ from typing import Any
 
 STEM = "ch_rocker_strap_tl_sub_plate"
 COMMENT = "MHA-CH-13-TL-01 rocker-strap sub-plate"
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): Setup 3
+# stands on the rule's parallels and no other setup mills at the jaws, so a
+# setup that breaks the rule fails cam:ch_rocker_strap_tl_sub_plate.
+ENFORCE_GRIP = True
 # Programs in order, each listing its operation keys. A program whose keys are
 # grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes and M0 stops.

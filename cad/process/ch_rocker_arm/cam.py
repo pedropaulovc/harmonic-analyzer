@@ -48,6 +48,9 @@ from typing import Any
 
 STEM = "ch_rocker_arm"
 COMMENT = "MHA-CH-06 rocker arm"
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): no program
+# mills at the vise jaws, so one that comes to fails cam:ch_rocker_arm.
+ENFORCE_GRIP = True
 # Programs in order, each listing its operation keys, one section per group
 # (a FreeCAD Job), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
