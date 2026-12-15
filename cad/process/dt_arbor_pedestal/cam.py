@@ -19,11 +19,13 @@ jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): one 1 x 1-1/4 in 1018 blank 2.23-2.28
 long per run, its length along the model's Y (the pedestal's height).
-Lying on the far face's bar face F, as-bought W on the fixed jaw, 1/8 in vise
-rod on raw E: dt-arbor-pedestal-01-depth faces the near end N perpendicular to
-W to the depth plus the stock left on the far face. Lying on W, machined N on
-the fixed jaw, vise rod on raw F: dt-arbor-pedestal-02-width faces the east
-side E to the width parallel to W. Upright on two 1/2 in parallels, parallel
+Lying on the far face's bar face F on 3/4 in parallels, as-bought W on the
+fixed jaw, 1/8 in vise rod on raw E: dt-arbor-pedestal-01-depth faces the
+near end N perpendicular to W to the depth plus the stock left on the far
+face. Lying on W on 1 in parallels, machined N on the fixed jaw, vise rod on
+raw F: dt-arbor-pedestal-02-width faces the east side E to the width
+parallel to W (rule T-grip, the plan's Grip note, sets both heights).
+Upright on two 1/2 in parallels, parallel
 W/E flat, machined N plumbed square to the fixed-jaw top, a sawn end up:
 dt-arbor-pedestal-03-seat faces the foot seat, spots and drills the #15
 hold-down hole into the waste above the foot. Lying again, the near end up,
@@ -144,8 +146,8 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length: Setups 5 and 8 stand on the 6 in set's 1-3/8 and 1-1/4
-# in pairs (shop-equipment fixtures.parallels-lms-1232). In
+# parallels' length: Setups 2, 3, 5 and 8 stand on the 6 in set's 3/4, 1,
+# 1-3/8 and 1-1/4 in parallels (shop-equipment fixtures.parallels-lms-1232). In
 # dt-arbor-pedestal-08-outline the strap stands over the moving jaw's body: its keep-out runs 4 in
 # out from the foot top, past the strap's end.
 JAW_DEPTH_MM = IN
@@ -173,6 +175,11 @@ PAD_UNDER_MM = 0.0254
 # this far short of each jaw's face, between unfaced rims that are sawn off.
 # Each level's first pass there is a slot (no edge to run off).
 PAD_RIM_MM = 2.0
+# Rule T-grip (cam_nc's grip report): ENFORCE_GRIP stays unset. Setup 5
+# (dt-arbor-pedestal-04-step-bore) has no owned parallel that stands the
+# step's floor 1/8 in over the jaws and grips a third of the part; the plan
+# keeps its 1-3/8 in pair and says why at that setup, and the check has no
+# per-setup waiver.
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -760,15 +767,18 @@ def context(
     _agree(plan, "tap_reach_max_mm", top - (g["crown_y"] - bore_r) - 1.0)
 
     # Vise grips: jaw height less the parallels under the part: upright,
-    # lying, the step's and the foot's.
+    # lying for the depth (Setup 2) and the width (Setup 3), the step's and
+    # the foot's.
     jaw = p["vise_jaw_height_mm"]
     upright_grip = jaw - p["parallel_height_mm"]
-    lying_grip = jaw - p["riser_height_mm"]
+    depth_grip = jaw - p["depth_riser_height_mm"]
+    width_grip = jaw - p["width_riser_height_mm"]
     step_grip = jaw - p["step_riser_height_mm"]
     foot_grip = jaw - p["foot_riser_height_mm"]
     for key, value in (
         ("upright_grip_mm", upright_grip),
-        ("lying_grip_mm", lying_grip),
+        ("depth_grip_mm", depth_grip),
+        ("width_grip_mm", width_grip),
         ("step_grip_mm", step_grip),
         ("foot_grip_mm", foot_grip),
     ):
@@ -783,8 +793,11 @@ def context(
         )
     t = p["parallel_thickness_mm"]
     rod_dia = p["vise_rod_dia_mm"]
-    if not 0 < rod_dia < lying_grip:
-        raise ValueError("process.vise_rod_dia_mm must sit below the lying jaw tops")
+    for grip in (depth_grip, width_grip):
+        if not 0 < rod_dia < grip:
+            raise ValueError(
+                f"process.vise_rod_dia_mm {rod_dia:.3f} does not sit below the {grip:.3f} lying jaw tops"
+            )
     # Each part centred on the jaws: its ends (jaw width − its length along
     # the jaws)/2 in from the jaw sides.
     jaw_w = p["vise_jaw_width_mm"]
@@ -1342,13 +1355,13 @@ def context(
     seat_jaw_top = seat_grip - (blank_min - seat_skim)
     keep = {
         "depth": jaws(
-            lying_grip,
+            depth_grip,
             (-blank_max, 0.0),
             (-bar_x_max, 0.0),
             rod_near_y=-bar_x_min,
         ),
         "width": jaws(
-            lying_grip,
+            width_grip,
             (-blank_max, 0.0),
             (-depth_top_max, 0.0),
             rod_near_y=-near_depth_max,

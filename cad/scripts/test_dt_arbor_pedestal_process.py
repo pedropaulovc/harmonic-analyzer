@@ -139,7 +139,11 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("hold_spot_dia_mm", 4.7, "not under its drill"),
         ("tap_reach_max_mm", 15.5, "tap_reach_max_mm"),
         ("step_grip_mm", 11.0, "step_grip_mm"),
-        ("vise_rod_dia_mm", 14.0, "vise_rod_dia_mm"),
+        # The 1-1/4 in parallels' grip Setups 2 and 3 stood on before rule T-grip.
+        ("depth_grip_mm", 13.1953, "depth_grip_mm"),
+        ("width_grip_mm", 13.1953, "width_grip_mm"),
+        # Over Setup 3's 1 in parallels' grip, under Setup 2's.
+        ("vise_rod_dia_mm", 20.0, "vise_rod_dia_mm"),
         ("far_face_stock_mm", 0.5, "depth_top_mm"),
         ("vise_foot_inset_mm", -60.0, "vise_foot_inset_mm"),
         ("vise_step_inset_mm", -50.1269, "vise_step_inset_mm"),
@@ -176,6 +180,30 @@ def test_a_step_floor_below_the_jaw_tops_is_refused() -> None:
 
 def _jaw() -> float:
     return PLAN["parameters"]["vise_jaw_height_mm"]
+
+
+def test_rule_t_grip_holds_every_vise_setup_but_the_step(ctx, tmp_path) -> None:
+    # Rule T-grip (owner 2026-12-12, cnc.toml [cnc.vise-grip]), read by
+    # cam_nc's own report from the programs, the keep-out jaws and each
+    # setup's vise_hold: every vise setup stands on the owned parallel that
+    # leaves its lowest cut at the jaws at least 1/8 in over the jaw tops with
+    # the least such air. Setup 5's step has no such height (1-1/2 in grips
+    # under a third of the part), so the plan keeps its 1-3/8 in pair and
+    # says why; ENFORCE_GRIP stays off for it alone.
+    _post(ctx, tmp_path)
+    names = [name for name, _ops in RECIPE.PROGRAMS]
+    report = cam_nc.grip_report(RECIPE.expectations(ctx), tmp_path, PLAN, SHOP, names)
+    step = 1 + next(
+        i for i, s in enumerate(PLAN["setups"]) if s["id"] == "step-strap-arbor-bore"
+    )
+    rows = {row["setup"]: row for row in report["setups"]}
+    assert rows[step]["status"] == "no owned parallel"
+    assert "grip the part" in rows[step]["reason"]
+    assert {
+        index: row["status"]
+        for index, row in rows.items()
+        if index != step and row["status"] not in (cam_nc.GRIP_OK, cam_nc.GRIP_NO_CUT)
+    } == {}
 
 
 def test_the_rigidity_holds_are_the_plans(ctx) -> None:
