@@ -45,6 +45,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("dt-cone-gear-tl-phasing-c
 # The file loads its own end mill (M6, the tool setter): the setup starts on
 # whatever the mill last held.
 LOAD_FIRST_TOOL = ("dt-cone-gear-tl-phasing-comb-01-outline",)
+# Rule T-grip (owner ruling 2026-12-12, cnc.toml cnc.vise-grip): a vise
+# setup off the rule's parallel fails the post (cam_nc.grip_report).
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-sixteenth",)

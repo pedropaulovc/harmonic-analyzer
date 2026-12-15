@@ -38,6 +38,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 PLATE, SPRING, OUTLINE = (name for name, _ops in PROGRAMS)
 # Each file loads its own tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (owner ruling 2026-12-12, cnc.toml cnc.vise-grip): a vise
+# setup off the rule's parallel fails the post (cam_nc.grip_report).
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("spot", "drill-31", "drill-15-64", "em-quarter")
