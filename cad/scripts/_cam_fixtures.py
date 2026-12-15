@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 import re
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -100,6 +101,60 @@ class ParallelLayout(str, Enum):
     PAIR = "pair"
     CENTER = "center"
     NONE = "none"
+
+
+@dataclass(frozen=True)
+class ParallelChoice:
+    """What rule T-grip (:func:`choose_parallel`) picks: the owned parallel
+    ``height`` and the cut's ``stickout`` over the jaw tops on it, or no
+    height and the ``reason`` none will do."""
+
+    height: float | None
+    stickout: float | None
+    reason: str = ""
+
+
+def choose_parallel(
+    heights: Iterable[float],
+    now: float,
+    stickout: float,
+    *,
+    stickout_min: float,
+    jaw_height: float,
+    bed_air: float | None = None,
+    floor: float = 0.0,
+    grip_needed: float = 0.0,
+) -> ParallelChoice:
+    """Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): of
+    the owned parallel ``heights``, and whatever the setup stands on now
+    (``now``: the bed, a riser, a stack), the shortest that stands the
+    setup's lowest cut at the jaws at least ``stickout_min`` over the jaw
+    tops.
+
+    On ``now`` the cut is ``stickout`` over the jaw tops and the lowest
+    point anything reaches between the jaws ``bed_air`` over the vise bed;
+    a support taller by d raises both by d. The pick must also keep
+    ``floor`` over the bed and leave the part ``grip_needed`` in jaws
+    ``jaw_height`` tall; a part standing on its support is gripped
+    ``jaw_height`` minus its height. Shorter than the pick would leave the
+    cut under ``stickout_min``; taller, more air than the rule's least."""
+    need = stickout_min - stickout
+    if bed_air is not None:
+        need = max(need, floor - bed_air)
+    owned = sorted({*(float(h) for h in heights), float(now)})
+    fit = [h for h in owned if h - now >= need - 1e-6]
+    if not fit:
+        tallest = owned[-1]
+        return ParallelChoice(None, None, (
+            f"the tallest owned parallels ({tallest / IN:.4f} in) leave the cut "
+            f"{stickout + tallest - now:.3f} mm over the jaws (rule {stickout_min:g})"
+            + ("" if bed_air is None else f" and {bed_air + tallest - now:.3f} mm over the bed (floor {floor:g})")))
+    height = fit[0]
+    if jaw_height - height < grip_needed - 1e-6:
+        return ParallelChoice(None, None, (
+            f"the {height / IN:.4f} in parallels the rule needs grip the part {jaw_height - height:.3f} mm, "
+            f"under the {grip_needed:.3f} mm the vise limits need"))
+    return ParallelChoice(height, stickout + height - now)
 
 
 def _r(value: float) -> float:
@@ -602,7 +657,7 @@ def setup_by_program(plan: dict[str, Any], program_names: Sequence[str]) -> dict
     return found
 
 
-def _vise_parallel_height(plan: dict[str, Any], vh: Any) -> float | None:
+def vise_parallel_height(plan: dict[str, Any], vh: Any) -> float | None:
     """Resolve ``parallel_height_mm`` from a dict or list-of-dicts ``vise_hold``."""
     if isinstance(vh, dict):
         if "parallel_height_mm" not in vh:
@@ -1008,7 +1063,7 @@ def append_fixtures(
             vh = su.get("vise_hold") if isinstance(su, dict) else None
             side_clearances = ovr.get("side_clearances")
             z_shifts = ovr.get("z_shifts")
-            vh_par_h = None if "parallel_height" in ovr else _vise_parallel_height(plan, vh)
+            vh_par_h = None if "parallel_height" in ovr else vise_parallel_height(plan, vh)
             if fixed and moving and ("parallel_height" in ovr or vh_par_h is not None):
                 par_h = float(ovr["parallel_height"]) if "parallel_height" in ovr else float(vh_par_h)
                 par_layout = ovr.get(

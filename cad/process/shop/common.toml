@@ -312,7 +312,13 @@ vise_grip_min_mm = 6.0
 # for tall, thin parts), and cut only the part that sticks out."
 # https://engineerunderground.com/resources/makers-fabrication/cnc-machining/workholding-fixturing/
 # Training texts are stricter (Introduction to Machining §9.5: no more than
-# 1/8 in above the jaw plates beyond the cut); raise the fraction to follow them.
+# 1/8 in above the jaw plates beyond the cut). Owner ruling 2026-12-12 (Pedro,
+# rule T-grip): on the CNC mill the parallels put the lowest milled Z at the
+# jaws at least 1/8 in over the jaw tops, the owned parallel leaving the least
+# such air ("aim for 1/8 in above the jaws after the cut, never less"). The
+# rule's numbers live in cad/config/shop-equipment/cnc.toml cnc.vise-grip,
+# because prechips refuses a [limits] key it does not know; both minimums here
+# still apply on top of it.
 vise_grip_fraction_min = 0.3333
 # House rule (Pedro, 2026-11-10), no published number: a "centred" hold keeps
 # the midpoint of the gripped span within the middle third of the jaw width
