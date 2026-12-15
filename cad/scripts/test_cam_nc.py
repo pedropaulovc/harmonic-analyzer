@@ -1785,6 +1785,55 @@ def test_jaw_reach_ignores_an_end_past_the_jaws_but_records_milling_between_them
     assert reach.milled_z == pytest.approx(2.0)
 
 
+def test_jaw_reach_counts_a_cutter_over_a_jaw_end_and_a_full_circle(tmp_path):
+    jaws = [{"x": j["x"], "y": j["y"]} for j in _GRIP_JAWS]
+    # Centre 3 mm past the jaws' end, 1/2 in end mill: its edge is over the
+    # fixed jaw's top.
+    past = _program(tmp_path, "G0 X83 Y-25 Z20\nG1 Z14 F300\nG1 Y5\nG0 Z20\n")
+    assert _gcode.jaw_reach(past, 6.35, jaws, 1.0).cut_z == pytest.approx(14.0)
+    # A full circle whose edge passes 0.375 mm off the moving jaw's face, no
+    # straight feed in plan.
+    circle = _program(tmp_path, "G0 X0 Y-15.5 Z10\nG1 Z8 F300\nG2 X0 Y-15.5 I0 J5\nG0 Z10\n")
+    reach = _gcode.jaw_reach(circle, 3.175, jaws, 1.0)
+    assert reach.milled and reach.cut_z == pytest.approx(8.0)
+
+
+def test_the_grip_report_reads_a_fixtures_vise_and_ignores_a_keep_out_radius_off_the_jaws(tmp_path):
+    # A skim to .730 over the jaws on 1-1/4 in parallels: the rule's pick.
+    (tmp_path / "P1.nc").write_text(_inches(
+        f"G0 X-60 Y-25 Z25\nG1 Z{0.730 * _IN:.4f} F300\nG1 Y6\nG0 Z25\n"
+    ), encoding="utf-8")
+    vise = {"jaw_width": 152.4, "jaw_height": _VISE_JAW_H, "across": 19.05, "parallel_height": 1.25 * _IN,
+            "parallel_length": 152.4, "parallel_thickness": 3.175}
+    checks = [
+        # An arbor cap's keep-out with a far smaller radius must not stand in
+        # for the end mill.
+        ("P1", "keep_out", {"radius": 0.5, "boxes": [{"name": "arbor cap", "x": (-5, 5), "y": (-5, 5), "z_top": 0.0}]}),
+        ("P1", "fixtures", {"tools": [{"radius": 6.35, "reach": 30.0, "holder_radius": 15.0}], "vise": vise}),
+    ]
+    plan = {"setups": [{"title": "Skim", "programs": ["P1"], "vise_hold": {"parallel_height_mm": 1.25 * _IN}}]}
+    shop = {"workholding": {"vise-pm-6": {"jaw_height_mm": _VISE_JAW_H}}, "limits": {}}
+    report = cam_nc.grip_report(checks, tmp_path, plan, shop, ["P1"])
+    (section,) = report["sections"]
+    assert section["stickout_mm"] / _IN == pytest.approx(0.2105, abs=5e-5)
+    assert [r["status"] for r in report["setups"]] == ["ok"]
+
+
+def test_a_parallel_raised_for_the_bed_floor_is_not_called_more_grip(tmp_path):
+    # The skim clears the jaws on 1-1/4 in; a drill 0.75 mm over the bed
+    # needs the next height up for the 1 mm floor.
+    (tmp_path / "P1.nc").write_text(_inches(
+        f"G0 X-60 Y-25 Z25\nG1 Z{0.730 * _IN:.4f} F300\nG1 Y6\nG0 Z25\n"
+    ), encoding="utf-8")
+    (tmp_path / "P2.nc").write_text(_inches("G0 X0 Y-10 Z25\nG1 Z-31 F100\nG0 Z25\n"), encoding="utf-8")
+    top = _VISE_JAW_H - 1.25 * _IN
+    checks = [(name, "keep_out", {"radius": 3.0, "boxes": _jaws_at(top)}) for name in ("P1", "P2")]
+    plan = {"setups": [{"title": "Skim, drill", "programs": ["P1", "P2"], "vise_hold": {"parallel_height_mm": 1.25 * _IN}}]}
+    shop = {"workholding": {"vise-pm-6": {"jaw_height_mm": _VISE_JAW_H}}, "limits": {}}
+    (row,) = cam_nc.grip_report(checks, tmp_path, plan, shop, ["P1", "P2"])["setups"]
+    assert (row["status"], row["suggested_mm"]) == ("too near the bed", pytest.approx(1.375 * _IN))
+
+
 def _grip_setup(tmp_path, parallel_in: float, *, cut_in: float = 0.730):
     """A face skim to ``cut_in`` passing over both jaws, posted as P1, in a
     one-setup plan on ``parallel_in`` parallels."""

@@ -655,17 +655,21 @@ def vise_grip_rule() -> dict[str, Any]:
 
 def _is_vise_jaw(name: str) -> bool:
     """A vise jaw's own keep-out or fixture solid: a jaw shape
-    (:func:`_gcode.is_jaw_shape`) that names a jaw, not a clamp or strap,
-    and not an arbor part's shifted copy (``"fixed jaw (the arbor's ...)"``)."""
-    return _gcode.is_jaw_shape(name) and "(" not in name and re.search(r"\bjaws?\b", name, re.IGNORECASE) is not None
+    (:func:`_gcode.is_jaw_shape`, after an optional leading ``"the "``, as
+    :func:`_gcode.vise_solids` names them) that names a jaw, not a clamp or
+    strap, and not an arbor part's shifted copy (``"fixed jaw (the arbor's ...)"``)."""
+    bare = re.sub(r"^the\s+", "", name, flags=re.IGNORECASE)
+    return _gcode.is_jaw_shape(bare) and "(" not in bare and re.search(r"\bjaws?\b", bare, re.IGNORECASE) is not None
 
 
 def _section_inputs(expectations) -> tuple[dict[str, list[dict[str, Any]]], dict[str, float]]:
     """The vise jaws ({``x``, ``y``, ``top``}) and cutter radius the
     expectations give each posted file (``NAME``) or tool section
     (``NAME@k``): a ``keep_out`` check's jaw boxes before a ``fixtures``
-    check's jaw solids; a section's radius from its own keep-out, else its
-    fixtures tool, and a file's from its keep-out."""
+    check's jaw solids (its ``solids`` and the :func:`_gcode.vise_solids` of
+    its ``vise``); a section's radius from its own jaw keep-out, else its
+    fixtures tool, and a file's from its jaw keep-out. A keep-out with no
+    vise jaw (an arbor cap, a spindle nose) gives no radius."""
     jaws: dict[str, list[dict[str, Any]]] = {}
     solid_jaws: dict[str, list[dict[str, Any]]] = {}
     file_radius: dict[str, float] = {}
@@ -677,10 +681,11 @@ def _section_inputs(expectations) -> tuple[dict[str, list[dict[str, Any]]], dict
                      for b in kwargs.get("boxes", ()) if "z_bottom" not in b and _is_vise_jaw(b["name"])]
             if found:
                 jaws.setdefault(program, found)
-            (section_radius if "@" in program else file_radius).setdefault(program, float(kwargs["radius"]))
+                (section_radius if "@" in program else file_radius).setdefault(program, float(kwargs["radius"]))
         elif check == "fixtures":
+            solids = [*kwargs.get("solids", ()), *(_gcode.vise_solids(**kwargs["vise"]) if kwargs.get("vise") else ())]
             found = [{"x": tuple(s["x"]), "y": tuple(s["y"]), "top": float(s["z"][1])}
-                     for s in kwargs.get("solids", ()) if "x" in s and s["z"][1] is not None and _is_vise_jaw(s["name"])]
+                     for s in solids if "x" in s and s["z"][1] is not None and _is_vise_jaw(s["name"])]
             if found:
                 solid_jaws.setdefault(program, found)
             for k, tool in enumerate(kwargs.get("tools", ())):
@@ -791,10 +796,14 @@ def grip_report(expectations, directory: Path, plan: dict[str, Any], shop: dict[
                 status = "no owned parallel"
             elif abs(choice.height - now) < _TOL_MM:
                 status = GRIP_OK
+            elif choice.height < now:
+                status = "more grip available"
             elif row["stickout_mm"] < rule["stickout_after_cut_min_mm"] - _TOL_MM:
                 status = "too low"
             else:
-                status = "more grip available"
+                # The cut clears the jaws; a drill point or deep cut between
+                # them comes nearer the vise bed than the floor.
+                status = "too near the bed"
             row.update(status=status, suggested_mm=choice.height, suggested_stickout_mm=choice.stickout, reason=choice.reason)
         rows.append(row)
     return {"rule": {**rule, "jaw_clearance_min_mm": floor, "jaw_height_mm": jaw_height},
