@@ -61,6 +61,9 @@ from typing import Any
 
 STEM = "ch_connecting_rod"
 COMMENT = "MHA-CH-03 connecting rod, two per load"
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): no vise
+# setup mills at the jaws, so one that comes to fails cam:ch_connecting_rod.
+ENFORCE_GRIP = True
 # Programs in order, each listing its operation keys. A program whose keys
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section: the saw's witness-line stop), joined at M6 tool changes and M0

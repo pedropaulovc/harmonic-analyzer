@@ -76,6 +76,9 @@ from typing import Any
 
 STEM = "ch_rocker_strap"
 COMMENT = "MHA-CH-13 rocker strap"
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): no vise
+# setup mills at the jaws, so one that comes to fails cam:ch_rocker_strap.
+ENFORCE_GRIP = True
 # Programs in order, each listing its operation keys (a literal: graph loading
 # reads the names by AST). A program whose keys are grouped in tuples is one
 # section per group (a FreeCAD Job, or a manual section: the length check),

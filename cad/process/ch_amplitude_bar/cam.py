@@ -72,6 +72,10 @@ from typing import Any
 
 STEM = "ch_amplitude_bar"
 COMMENT = "MHA-CH-01 amplitude bar, one load"
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): Setup 2's
+# riser face stands on the rule's parallels and no other setup mills at the
+# jaws, so a setup that breaks the rule fails cam:ch_amplitude_bar.
+ENFORCE_GRIP = True
 # Programs in order, each listing its operation keys. A program whose keys
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section: the saw's witness-line stop), joined at M6 tool changes and M0

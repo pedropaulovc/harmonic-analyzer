@@ -42,6 +42,10 @@ from typing import Any
 
 STEM = "ch_pivot_shaft"
 COMMENT = "MHA-CH-05 pivot shaft"
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): the flat is
+# milled clear of the jaws, so a cut that comes to them fails
+# cam:ch_pivot_shaft.
+ENFORCE_GRIP = True
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("ch-pivot-shaft-01-flat", ("flat",)),)
 # The program loads its own end mill (M6, the tool setter): the setup starts
 # on whatever the mill last held.

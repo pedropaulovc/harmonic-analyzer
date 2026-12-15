@@ -124,6 +124,31 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
+def test_rule_t_grip_holds_every_vise_setup_but_the_argued_three(ctx, tmp_path) -> None:
+    # Rule T-grip (owner 2026-12-12, cnc.toml [cnc.vise-grip]), read by
+    # cam_nc's own report from the posted programs, the keep-out jaws and
+    # each setup's vise_hold: Setups 2-4 stand on the owned parallel that
+    # leaves the lowest cut at the jaws at least 1/8 in over the jaw tops
+    # with the least such air. The plan's Grip note argues the three it
+    # keeps (Setup 5's plumb check needs I above the jaws; Setups 6-7 have no
+    # height that gives both the air and the grip), so ENFORCE_GRIP is off.
+    _post(ctx, tmp_path)
+    names = [name for name, _ops in RECIPE.PROGRAMS]
+    report = cam_nc.grip_report(RECIPE.expectations(ctx), tmp_path, PLAN, SHOP, names)
+    rows = {row["setup"]: row for row in report["setups"]}
+    assert {index: row["status"] for index, row in rows.items()} == {
+        2: cam_nc.GRIP_OK,
+        3: cam_nc.GRIP_OK,
+        4: cam_nc.GRIP_OK,
+        5: "more grip available",
+        6: "no owned parallel",
+        7: "no owned parallel",
+        8: cam_nc.GRIP_NO_CUT,
+    }
+    assert all("grip the part" in rows[index]["reason"] for index in (6, 7))
+    assert not getattr(RECIPE, "ENFORCE_GRIP", False)
+
+
 def test_build_matches_freecad_cam_runtime_signatures(ctx) -> None:
     import ast
     import inspect
@@ -201,7 +226,7 @@ def test_build_matches_freecad_cam_runtime_signatures(ctx) -> None:
         ("inner_stepover_mm", 3.4, "inner_stepover_mm"),
         ("width_stepover_mm", 3.4, "width_stepover_mm"),
         ("seat_stepover_mm", 3.4, "seat_stepover_mm"),
-        ("vise_rod_dia_mm", 8.0, "vise rod"),
+        ("vise_rod_dia_mm", 12.0, "vise rod"),
         ("half_mill_projection_mm", 10.0, "holder's face"),
         ("hold_spot_dia_mm", 2.6, "not under its drill"),
         ("apex_spot_dia_mm", 1.6, "under its drill"),
@@ -209,6 +234,10 @@ def test_build_matches_freecad_cam_runtime_signatures(ctx) -> None:
         ("tap_stack_max_mm", 266.7, "tap_stack_max_mm"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
         ("riser_height_mm", 30.0, "lying_grip_mm"),
+        ("skim_grip_mm", 6.8453, "skim_grip_mm"),
+        ("skim_parallel_height_mm", 38.1, "skim_grip_mm"),
+        ("width_grip_mm", 13.1953, "width_grip_mm"),
+        ("width_parallel_height_mm", 31.75, "width_grip_mm"),
         ("foot_hole_station_from_i_mm", 12.5, "foot_hole_station_from_i_mm"),
     ],
 )
