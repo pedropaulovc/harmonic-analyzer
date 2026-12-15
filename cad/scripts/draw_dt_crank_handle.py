@@ -389,10 +389,10 @@ FRONT_KEEP = {
     "CounterboreDepth": (_front_x(OAK_END_X - COUNTERBORE_DEPTH / 2.0), _ROW[1]),
     "NoseToFloor": (_front_x(NOSE_X) + 0.040, _LENGTH_ROW),
     # Place the concave callouts just above their arcs, between station
-    # extensions. Keep the convex callout above the head-seat block.
+    # extensions. Route the convex leader right of the head-seat block.
     "FlareR": _on_radius(FLARE_CENTER, spec.FLARE_R - 6.0, 261.0),
     "SConcaveR": _on_radius(S_CONCAVE_CENTER, spec.S_CONCAVE_R - 6.0, 284.0),
-    "SConvexR": _on_radius(S_CONVEX_CENTER, S_CONVEX_R + 10.5, 102.0),
+    "SConvexR": _on_radius(S_CONVEX_CENTER, S_CONVEX_R + 10.5, 97.0),
     # Left-side keep keeps the dome radius clear of the counterbore depth's
     # extension lines and the end-round callout.
     "DomeR": (_front_x(OAK_END_X) - 0.030, 0.185),

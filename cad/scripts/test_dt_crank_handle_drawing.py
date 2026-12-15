@@ -185,6 +185,11 @@ def test_section_keeps_hold_their_lanes() -> None:
     sx, sy = fx + 0.0127, fy - 0.0077
     peak_x = drawing._front_x(spec.PEAK_X)
     peak_top = drawing._front_y(spec.PEAK_R)
+    # The convex radius leader runs toward the peak's X coordinate.
+    # Keep its entire radial segment right of the floor note.
+    convex_x, convex_y = keep["SConvexR"]
+    assert sx + 0.005 < convex_x < peak_x - 0.010
+    assert convex_y > fy + 0.0077
     assert peak_x - sx >= 0.010
     assert sy - peak_top >= 0.005
     assert peak_top - (cy + (peak_x - cx) * (sy - cy) / (sx - cx)) >= 0.0025
