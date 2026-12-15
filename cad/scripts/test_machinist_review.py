@@ -1901,7 +1901,28 @@ def test_private_pool_rotation_groups_and_replaced_key_cannot_restore_old_block(
     assert "private-key" not in state.read_text()
 
 
-@pytest.mark.parametrize("damage", ["bad_json", "wrong_shape", "duplicate", "state"])
+def test_private_pool_accepts_any_key_count_and_wraps_a_foreign_cursor(
+    tmp_path: Path,
+) -> None:
+    # #4585: the shared codjiflo pool grew to four keys, and a sibling reviewer
+    # sharing the routing state may leave a cursor at or past this pool's size.
+    import machinist_review_credentials as credentials
+    keys, state = tmp_path / "keys.json", tmp_path / "state.json"
+    keys.write_text(json.dumps({"keys": [
+        {"id": f"api-{n}", "apiKey": f"private-key-{n}"} for n in range(1, 5)
+    ]}))
+    state.write_text(json.dumps({"version": 1, "cursor": 5, "keys": {}}))
+    for path in (keys, state):
+        path.chmod(0o600)
+        credentials._windows_acl(path, mode="restrict")
+    env = {"CODJIFLO_ANTHROPIC_KEYS_FILE": str(keys), "CODJIFLO_CLAUDE_STATE_FILE": str(state)}
+    pool = credentials.CredentialPool(env)
+    assert [pool.claim().id for _ in range(5)] == ["api-2", "api-3", "api-4", "api-1", "api-2"]
+    keys.write_text(json.dumps({"keys": [{"id": "solo", "apiKey": "private-key-solo"}]}))
+    assert [pool.claim().id for _ in range(2)] == ["solo", "solo"]
+
+
+@pytest.mark.parametrize("damage", ["bad_json", "wrong_shape", "empty", "duplicate", "state"])
 def test_private_pool_invalid_configuration_fails_closed_without_secret_echo(
     tmp_path: Path, damage: str,
 ) -> None:
@@ -1909,7 +1930,9 @@ def test_private_pool_invalid_configuration_fails_closed_without_secret_echo(
     keys, state = tmp_path / "keys.json", tmp_path / "state.json"
     value = {"keys": [{"id": f"key-{n}", "apiKey": f"canary-secret-{n}"} for n in range(3)]}
     if damage == "wrong_shape":
-        value["keys"].pop()
+        value["unexpected"] = "canary-secret-extra"
+    if damage == "empty":
+        value["keys"] = []
     if damage == "duplicate":
         value["keys"][1]["apiKey"] = value["keys"][0]["apiKey"]
     keys.write_text("canary-secret-broken{" if damage == "bad_json" else json.dumps(value))
