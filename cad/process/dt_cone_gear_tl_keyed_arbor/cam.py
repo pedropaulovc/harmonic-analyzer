@@ -16,8 +16,11 @@ shapes only), the small end mill's slotting depth per level and the walls
 programs' widths (the key's band in .0005 steps).
 
 Route (``plan.toml``): the arbor, turned in one chucking, lies along the vise
-jaws on one 1 in parallel on edge, the jaws gripping only its Ø.61 grip, the
-neck, seat and thread between them clear of them. dt-cone-gear-tl-keyed-arbor-01-flat
+jaws on one 1-3/8 in parallel on edge (rule T-grip, owner ruling 2026-12-12:
+the witness flat, the cut at the jaws, at least 1/8 in over the jaw tops, on
+the owned parallel that leaves the least such air), the jaws gripping only
+its Ø.61 grip, over its middle, the neck, seat and thread between them clear
+of them. dt-cone-gear-tl-keyed-arbor-01-flat
 mills the witness flat on the grip's top with the 1/4 end mill, entering in
 the air over the neck. dt-cone-gear-tl-keyed-arbor-02-keyseat roughs the
 keyseat with the 1.00 mm end mill, a contour round the slot under its
@@ -80,7 +83,8 @@ CAM_TOOLS = ("em-quarter", "em-one")
 # The descent starts this far above the stock under it: real G0 brings the
 # cutter to it.
 SAFE_MM = 1.0
-# Moves to and from the cuts run this far above the jaw tops.
+# Moves to and from the cuts run this far above the jaw tops or the grip's
+# top, whichever stands higher.
 CLEAR_MM = 5.0
 # Keep-outs: each vise jaw's depth away from the grip it holds.
 JAW_DEPTH_MM = IN
@@ -93,6 +97,9 @@ WALL_LEVEL_FRACTION = 0.35
 # The roughing contour's width under the narrowest key, so the first walls
 # program takes at least .0005 a side.
 ROUGH_UNDER_MM = 0.001 * IN
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): cam_nc
+# fails the task when the vise setup's parallel is not the rule's pick.
+ENFORCE_GRIP = True
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 
@@ -246,13 +253,24 @@ def context(
         raise ValueError("neck_inprocess_max_in is over the neck's band")
     grip_top = grip_r - seat_r
 
-    # The vise: the grip centred along the jaws, the jaw tops over Z0.
+    # The vise (rule T-grip, the plan's Setup 4 parameters): the grip
+    # centred along the jaws on its parallel, the jaws holding it over its
+    # middle and as deep as the shop's vise limits want, the jaw tops over Z0
+    # (under it: the jaws stand under the seat's top).
     width = p["vise_jaw_width_mm"]
     _agree(plan, "grip_inset_mm", (width - grip_len) / 2)
     jaw_left = grip_end_x - p["grip_inset_mm"]
-    jaw_top = p["vise_jaw_height_mm"] - p["parallel_height_mm"] - grip_r - seat_r
+    jaw_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
+    _agree(plan, "jaw_grip_mm", jaw_grip)
+    if jaw_grip < grip_r + 1e-6:
+        raise ValueError("parallel_height_mm: the grip's middle stands over the jaw tops: the jaws would lift it")
+    limits = shop["limits"]
+    if jaw_grip < max(limits["vise_grip_min_mm"], limits["vise_grip_fraction_min"] * 2 * grip_r) - 1e-6:
+        raise ValueError("parallel_height_mm: the jaws grip the grip less than the shop's vise limits")
+    jaw_top = jaw_grip - grip_r - seat_r
     _agree(plan, "jaw_top_over_seat_mm", jaw_top)
-    clear = jaw_top + CLEAR_MM
+    top = max(jaw_top, grip_top)
+    clear = top + CLEAR_MM
     jaws = [
         _box("fixed jaw", (jaw_left, jaw_left + width), (grip_r, grip_r + JAW_DEPTH_MM), jaw_top),
         _box("moving jaw", (jaw_left, jaw_left + width), (-grip_r - JAW_DEPTH_MM, -grip_r), jaw_top),
@@ -265,7 +283,9 @@ def context(
     # side at Y0, a probe radius past the ball's centre at the trigger, so
     # the axis stands at touch_y less the probe radius in that frame. After
     # each touch the Zero tab backs the ball off the seat by its retraction,
-    # toward the jaw: that too clears the least grip's jaw.
+    # toward the jaw: that too clears the least grip's jaw. These treat the
+    # jaws as standing over the ball; on the rule's parallel their tops stand
+    # under the ball's bottom besides.
     ball_r = p["probe_ball_dia_mm"] / 2
     reach = seat_r + ball_r
     lift = seat_r + p["centre_touch_z_mm"] + ball_r  # the ball's centre over the axis
@@ -319,8 +339,8 @@ def context(
     edge_length = step_x - (flat_end_x - math.sqrt((dq / 2) ** 2 - beyond**2))
     if edge_length < flat["length"][0] - 1e-6:
         raise ValueError("flat_pass_y_mm: the flat's edges fall short of its length")
-    if p["em_quarter_projection_mm"] < jaw_top - flat_z + CLEAR_MM:
-        raise ValueError("em_quarter_projection_mm: the collet would not clear the jaw tops")
+    if p["em_quarter_projection_mm"] < top - flat_z + CLEAR_MM:
+        raise ValueError("em_quarter_projection_mm: the collet would not clear the jaw tops and the grip")
     flat_rpm, flat_feed = _speed(plan, "flat")
 
     # The keyseat: S mid-band on the seat's nominal, so the floor stands S
@@ -366,8 +386,8 @@ def context(
     rough_o = (rough_w - d1) / 2
     if rough_o <= 0 or rough_o > d1 / 2:
         raise ValueError("the roughing contour leaves the slot's middle uncut")
-    if p["em_one_projection_mm"] < jaw_top - floor + CLEAR_MM:
-        raise ValueError("em_one_projection_mm: the collet would not clear the jaw tops")
+    if p["em_one_projection_mm"] < top - floor + CLEAR_MM:
+        raise ValueError("em_one_projection_mm: the collet would not clear the jaw tops and the grip")
     if end_x - max(WALL_WIDTHS_IN) * IN / 2 < shoulder_x + 1e-6:
         raise ValueError("the keyseat's end runs into the shoulder")
     rough_rpm, rough_feed = _speed(plan, "keyseat")
@@ -485,10 +505,6 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
-        overrides={
-            # Mill cutting flat on narrow arbor rod clears the vise jaws horizontally by 0.508 mm.
-            "dt-cone-gear-tl-keyed-arbor-01-flat": {"jaw_side_clearance": 0.5},
-        },
     )
     return {
         "stem": STEM,

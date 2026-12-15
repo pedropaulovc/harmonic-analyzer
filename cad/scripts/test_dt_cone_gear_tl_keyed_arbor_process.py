@@ -129,19 +129,20 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("arbor_length_mm", 76.0, "arbor_length_mm"),
         ("grip_inset_mm", 50.0, "grip_inset_mm"),
         ("jaw_top_over_seat_mm", 6.0, "jaw_top_over_seat_mm"),
+        ("jaw_grip_mm", 11.0, "jaw_grip_mm"),
         ("flat_z_mm", 1.6, "flat_z_mm"),
         ("neck_inprocess_max_in", 0.51, "neck"),
         ("flat_entry_x_mm", -31.0, "flat_entry_x_mm"),
         ("flat_pass_y_mm", 0.5, "flat_pass_y_mm"),
         ("flat_pass_y_mm", 4.3, "flat_pass_y_mm"),
-        ("em_quarter_projection_mm", 8.0, "em_quarter_projection_mm"),
+        ("em_quarter_projection_mm", 6.0, "em_quarter_projection_mm"),
         ("keyseat_floor_z_mm", -1.0, "keyseat_floor_z_mm"),
         ("keyseat_entry_x_mm", -18.0, "keyseat_entry_x_mm"),
         ("keyseat_level_count", 3, "keyseat_level_count"),
         ("keyseat_level_mm", 0.36, "keyseat_level_mm"),
         ("rough_width_mm", 1.55, "rough_width_mm"),
         ("wall_width_step_in", 0.001, "wall_width"),
-        ("em_one_projection_mm", 10.0, "em_one_projection_mm"),
+        ("em_one_projection_mm", 9.0, "em_one_projection_mm"),
         ("centre_touch_z_mm", 2.0, "centre_touch_z_mm"),
         # Lower on the seat's flank: the Zero tab's 2 mm back-off meets the jaw.
         ("centre_touch_z_mm", -1.5, "back-off"),
@@ -156,6 +157,33 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
     plan["parameters"][key] = value
     with pytest.raises(ValueError, match=detail):
         _context(plan)
+
+
+def _on_parallel(height_mm: float) -> dict:
+    """The plan on another parallel, its grip and jaw-top numbers restated to
+    agree, so only the hold itself is judged."""
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["jaw_top_over_seat_mm"] += p["parallel_height_mm"] - height_mm
+    p["jaw_grip_mm"] += p["parallel_height_mm"] - height_mm
+    p["parallel_height_mm"] = height_mm
+    return plan
+
+
+def test_a_parallel_that_lifts_the_grip_out_of_the_jaws_is_refused() -> None:
+    """A 1-1/2 in parallel would leave more air over the jaws than the rule's
+    1-3/8 but stand the Ø.61 grip's middle .0355 over their tops: the jaws
+    would lift it."""
+    with pytest.raises(ValueError, match="middle"):
+        _context(_on_parallel(1.5 * IN))
+
+
+def test_a_grip_under_the_shops_vise_limits_is_refused() -> None:
+    """The jaws must hold the grip at least the shop's least grip deep."""
+    shop = copy.deepcopy(SHOP)
+    shop["limits"]["vise_grip_min_mm"] = 10.5
+    with pytest.raises(ValueError, match="vise limits"):
+        RECIPE.context(FEATURES, PLAN, shop, "arbor.step")
 
 
 def _seed(ctx: dict, key: str, pick, change) -> dict:
