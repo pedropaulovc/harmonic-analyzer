@@ -644,6 +644,17 @@ def _part_height(plan: dict[str, Any], value: Any) -> float | None:
     return _cam_fixtures.resolve_param(plan, value, "vise_hold.part_height_mm")
 
 
+def _setup_plan(plan: dict[str, Any], setup: dict[str, Any]) -> dict[str, Any]:
+    """``plan`` as ``setup`` binds its ``{{process.*}}`` parameters: in a
+    family plan a setup naming a ``part`` reads that part's parameters laid
+    over the plan's (as :func:`_process_plans.part_view` does)."""
+    part_id = setup.get("part")
+    if part_id is None or not plan.get("parts"):
+        return plan
+    own = next(part for part in plan["parts"] if part["id"] == part_id)
+    return {**plan, "parameters": plan.get("parameters", {}) | own.get("parameters", {})}
+
+
 def vise_grip_rule() -> dict[str, Any]:
     """Rule T-grip's numbers (``cnc.toml`` cnc.vise-grip, the one inventory
     file ``cam_inputs`` declares): the least air between the lowest cut at
@@ -768,8 +779,9 @@ def grip_report(expectations, directory: Path, plan: dict[str, Any], shop: dict[
         # pocket, a bore, a profile inside a gripped frame) over their top.
         row["inside_stickout_mm"] = min((s["inside_stickout_mm"] for s in mine if s["inside_stickout_mm"] is not None),
                                         default=None)
+        bound = _setup_plan(plan, su)
         try:
-            now = _cam_fixtures.vise_parallel_height(plan, su.get("vise_hold"))
+            now = _cam_fixtures.vise_parallel_height(bound, su.get("vise_hold"))
         except ValueError as exc:
             now, why = None, str(exc)
         else:
@@ -781,7 +793,7 @@ def grip_report(expectations, directory: Path, plan: dict[str, Any], shop: dict[
             row.update(status="parallel unknown", suggested_mm=None, suggested_stickout_mm=None,
                        reason=why if index else "no plan setup runs these programs")
         else:
-            heights = [h for e in _vise_holds(su) if (h := _part_height(plan, e.get("part_height_mm"))) is not None]
+            heights = [h for e in _vise_holds(su) if (h := _part_height(bound, e.get("part_height_mm"))) is not None]
             row["part_height_mm"] = max(heights, default=None)
             needed = float(limits.get("vise_grip_min_mm", 0.0))
             if heights:

@@ -1834,6 +1834,22 @@ def test_a_parallel_raised_for_the_bed_floor_is_not_called_more_grip(tmp_path):
     assert (row["status"], row["suggested_mm"]) == ("too near the bed", pytest.approx(1.375 * _IN))
 
 
+def test_the_grip_report_binds_a_family_setup_s_parallels_to_its_part(tmp_path):
+    (tmp_path / "P1.nc").write_text(_inches(
+        f"G0 X-60 Y-25 Z25\nG1 Z{0.730 * _IN:.4f} F300\nG1 Y6\nG0 Z25\n"
+    ), encoding="utf-8")
+    checks = [("P1", "keep_out", {"radius": 6.35, "boxes": _jaws_at(_VISE_JAW_H - 1.25 * _IN)})]
+    plan = {
+        "parameters": {"riser_height_mm": 1.5 * _IN},
+        "parts": [{"id": "front", "parameters": {"riser_height_mm": 1.25 * _IN}}, {"id": "back", "parameters": {}}],
+        "setups": [{"title": "Front face", "part": "front", "programs": ["P1"],
+                    "vise_hold": {"parallel_height_mm": "{{process.riser_height_mm}}"}}],
+    }
+    shop = {"workholding": {"vise-pm-6": {"jaw_height_mm": _VISE_JAW_H}}, "limits": {}}
+    (row,) = cam_nc.grip_report(checks, tmp_path, plan, shop, ["P1"])["setups"]
+    assert (row["parallel_now_mm"], row["status"]) == (pytest.approx(1.25 * _IN), "ok")
+
+
 def _grip_setup(tmp_path, parallel_in: float, *, cut_in: float = 0.730):
     """A face skim to ``cut_in`` passing over both jaws, posted as P1, in a
     one-setup plan on ``parallel_in`` parallels."""
