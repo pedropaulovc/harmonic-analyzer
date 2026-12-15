@@ -86,7 +86,6 @@ from dt_crank_handle_spec import (
     NOSE_X,
     OAK_END_X,
     PEAK_X,
-    PIVOT_BORE_DIA,
     REFERENCE_DIMENSIONS,
     REFERENCE_RADII,
     S_CONCAVE_CENTER,
@@ -389,12 +388,11 @@ FRONT_KEEP = {
     "OverallLength": (_front_x(FRONT_BBOX_CX), _ROW[4]),
     "CounterboreDepth": (_front_x(OAK_END_X - COUNTERBORE_DEPTH / 2.0), _ROW[1]),
     "NoseToFloor": (_front_x(NOSE_X) + 0.040, _LENGTH_ROW),
-    # Radii sit between station extension lines below the rows: convex arcs
-    # outside, concave arcs between centre and arc. SConvexR at 105 deg clears
-    # the inflection extension line and the counterbore floor block.
-    "FlareR": _on_radius(FLARE_CENTER, 5.3, 245.0),
-    "SConcaveR": _on_radius(S_CONCAVE_CENTER, 15.5, 285.0),
-    "SConvexR": _on_radius(S_CONVEX_CENTER, S_CONVEX_R + 5.0, 105.0),
+    # Place the concave callouts just above their arcs, between station
+    # extensions. Keep the convex callout above the head-seat block.
+    "FlareR": _on_radius(FLARE_CENTER, spec.FLARE_R - 6.0, 261.0),
+    "SConcaveR": _on_radius(S_CONCAVE_CENTER, spec.S_CONCAVE_R - 6.0, 284.0),
+    "SConvexR": _on_radius(S_CONVEX_CENTER, S_CONVEX_R + 10.5, 102.0),
     # Left-side keep keeps the dome radius clear of the counterbore depth's
     # extension lines and the end-round callout.
     "DomeR": (_front_x(OAK_END_X) - 0.030, 0.185),
