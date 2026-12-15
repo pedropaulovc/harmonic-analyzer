@@ -310,7 +310,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("saw_arbor_body_dia_mm", 44.45, "saw_reach_max_mm"),
         ("saw_drive_torque_max_nm", 44.2, "saw_drive_torque_max_nm"),
         ("lying_grip_mm", 8.0, "lying_grip_mm"),
-        ("east_grip_mm", 6.8453, "east_grip_mm"),
+        ("east_grip_mm", 16.3703, "east_grip_mm"),
+        ("west_grip_mm", 6.8453, "west_grip_mm"),
         ("vise_rod_dia_mm", 7.0, "vise_rod_dia_mm"),
         ("upright_vise_rod_dia_mm", 3.175, "upright_vise_rod_dia_mm"),
         ("upright_rod_riser_height_mm", 41.275, "upright_rod_riser_height_mm"),
@@ -332,7 +333,7 @@ def test_squaring_order_and_vise_rod_keeps_faces_orthogonal(context) -> None:
     vise rod resting on a 1-1/8 in parallel against raw S, Setup 3 puts machined
     TOP on the fixed jaw with the 1/8 in vise rod on raw SEAT to cut S parallel
     to N, Setup 4 grips parallel N/S flat while plumbing machined TOP square to
-    the jaw tops, and Setup 5 swaps out Setup 4's 1-1/8 in parallels for 1/2 in
+    the jaw tops, and Setup 5 swaps out Setup 4's 1-1/4 in parallels for 1/2 in
     parallels."""
     names = [name for name, _ops in RECIPE.PROGRAMS]
     assert names[:4] == [
@@ -353,7 +354,7 @@ def test_squaring_order_and_vise_rod_keeps_faces_orthogonal(context) -> None:
     assert "tap it down onto both parallels" not in s4["holding"].lower()
     assert "plumb" in s4["holding"].lower()
     assert "the same 1/2 in parallels" not in s5["holding"].lower()
-    assert "1-1/8 in parallels" in s5["holding"].lower()
+    assert "1-1/4 in parallels" in s5["holding"].lower()
 
     rod_dia = PLAN["parameters"]["vise_rod_dia_mm"]
     upright_rod_dia = PLAN["parameters"]["upright_vise_rod_dia_mm"]
