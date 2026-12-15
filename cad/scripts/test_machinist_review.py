@@ -1922,7 +1922,7 @@ def test_private_pool_accepts_any_key_count_and_wraps_a_foreign_cursor(
     assert [pool.claim().id for _ in range(2)] == ["solo", "solo"]
 
 
-@pytest.mark.parametrize("damage", ["bad_json", "wrong_shape", "duplicate", "state"])
+@pytest.mark.parametrize("damage", ["bad_json", "wrong_shape", "empty", "duplicate", "state"])
 def test_private_pool_invalid_configuration_fails_closed_without_secret_echo(
     tmp_path: Path, damage: str,
 ) -> None:
@@ -1930,6 +1930,8 @@ def test_private_pool_invalid_configuration_fails_closed_without_secret_echo(
     keys, state = tmp_path / "keys.json", tmp_path / "state.json"
     value = {"keys": [{"id": f"key-{n}", "apiKey": f"canary-secret-{n}"} for n in range(3)]}
     if damage == "wrong_shape":
+        value["unexpected"] = "canary-secret-extra"
+    if damage == "empty":
         value["keys"] = []
     if damage == "duplicate":
         value["keys"][1]["apiKey"] = value["keys"][0]["apiKey"]
