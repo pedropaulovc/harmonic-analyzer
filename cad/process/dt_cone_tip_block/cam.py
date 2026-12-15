@@ -84,6 +84,11 @@ from typing import Any
 
 STEM = "dt_cone_tip_block"
 COMMENT = "MHA-DT-21 cone tip block"
+# Rule T-grip (owner ruling, Pedro, 2026-12-12; the plan's Grip note): every
+# vise setup stands on the owned parallels that leave the lowest cut over the
+# jaws at least 1/8 in above their tops, with the least such air. cam_nc fails
+# the posting on any setup the rule does not pass.
+ENFORCE_GRIP = True
 # Programs in order, each listing its operation keys. A program whose keys
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes. A literal: dodo.py reads it with ast.literal_eval.
@@ -797,15 +802,19 @@ def context(
             "process.adjuster_tap_reach_mm: past a 1/4 tap's thread length"
         )
 
-    # Holding: lying on the 1-1/2 in parallels; the strip on edge for E's
-    # skim on the 1-1/8 in parallels (about four fifths of its width in
-    # the jaws, E 3-5 mm above them); upright on the 1/2 in pair.
+    # Holding (rule T-grip, the plan's Grip note): lying, and on edge for the
+    # slit, on the 1-1/2 in parallels; the strip on edge for E's skim and
+    # the block on edge for W and the pinch hole on the 1-1/4 in parallels
+    # (about two thirds of the width in the jaws, E skimmed and W faced at
+    # least 1/8 in above them); upright on the 1/2 in pair.
     jaw_h, jaw_w = p["vise_jaw_height_mm"], p["vise_jaw_width_mm"]
     lying_grip = jaw_h - p["riser_height_mm"]
     east_grip = jaw_h - p["east_riser_height_mm"]
+    west_grip = jaw_h - p["west_riser_height_mm"]
     upright_grip = jaw_h - p["parallel_height_mm"]
     _agree(plan, "lying_grip_mm", lying_grip)
     _agree(plan, "east_grip_mm", east_grip)
+    _agree(plan, "west_grip_mm", west_grip)
     _agree(plan, "upright_grip_mm", upright_grip)
     t_par = p["parallel_thickness_mm"]
     rod_dia = p["vise_rod_dia_mm"]
@@ -1535,7 +1544,7 @@ def context(
         ),
         "east_face": jaws(depth, (0.0, s_raw_max), east_grip - (strip_min - east_skim)),
         "seat_face": jaws(depth, (0.0, w_raw_max), upright_grip),
-        "west_face": jaws(depth, (0.0, length), lying_grip),
+        "west_face": jaws(depth, (0.0, length), west_grip),
     }
     # Every face's last level stands at least jaw_clear_min_mm over its jaw
     # tops: the cutter passes over them.

@@ -16,20 +16,21 @@
 # 1-1/8 in parallel against the moving jaw on raw S: skim TOP on both strips
 # (dt-cone-tip-block-01-top, TOP ⊥ N); lying N down, machined TOP on the fixed
 # jaw, 1/8 in vise rod on raw SEAT: S to the depth on both strips
-# (dt-cone-tip-block-02-depth, S ∥ N); on edge on 1-1/8 in parallels, parallel
+# (dt-cone-tip-block-02-depth, S ∥ N); on edge on 1-1/4 in parallels, parallel
 # N/S flat, machined TOP plumbed square to jaw tops: skim E
 # (dt-cone-tip-block-03-east); upright, TOP down: SEAT to the height, spot and
 # drill the #43 foot hole (dt-cone-tip-block-04-seat), tap it plug then
-# bottoming under the tap guide (dt-cone-tip-block-05-foot-tap); on edge, E
-# down: W to the width, the #43 pinch hole through both halves and the W half
-# opened #30 to the slot (dt-cone-tip-block-06-west); W down: tap the pinch
-# hole from E (dt-cone-tip-block-07-pinch-tap); lying N up: spot, drill #3
-# through and countersink the 1/4-28 adjuster, its height the measured
-# MHA-DT-05 axis height H (dt-cone-tip-block-08-adjuster), tap it
-# (dt-cone-tip-block-09-adjuster-tap); S up: countersink its other end
-# (dt-cone-tip-block-10-south-csk); on edge, E down, TOP .75 past the right jaw
-# side: saw the slit into the adjuster (dt-cone-tip-block-11-slit); deburr,
-# inspect; black oxide + oil, Brownells Oxpho-Blue (owner ruling 2026-11-28).
+# bottoming under the tap guide (dt-cone-tip-block-05-foot-tap); on edge on
+# 1-1/4 in parallels, E down: W to the width, the #43 pinch hole through both
+# halves and the W half opened #30 to the slot (dt-cone-tip-block-06-west); W
+# down: tap the pinch hole from E (dt-cone-tip-block-07-pinch-tap); lying N up
+# on 1-1/2 in parallels: spot, drill #3 through and countersink the 1/4-28
+# adjuster, its height the measured MHA-DT-05 axis height H
+# (dt-cone-tip-block-08-adjuster), tap it (dt-cone-tip-block-09-adjuster-tap);
+# S up: countersink its other end (dt-cone-tip-block-10-south-csk); on edge, E
+# down, TOP .75 past the right jaw side: saw the slit into the adjuster
+# (dt-cone-tip-block-11-slit); deburr, inspect; black oxide + oil, Brownells
+# Oxpho-Blue (owner ruling 2026-11-28).
 #
 # The adjuster's height (drawing NOTE 2): its axis is made to the measured
 # MHA-DT-05 journal axis height above MHA-DT-20, H, within ±.003 (and inside
@@ -95,8 +96,8 @@
 # (1.67 over the bed); the strip upright for TOP stands 2.755 over the bed,
 # .99 over the jaws, so there the touch is made 1.25 left of the strip.
 # Every other setup's work stands less than .80 over the lowest ball its
-# parallels leave room for (the closest, E skim's 1.955 over the 1-1/8 in
-# parallels' 1.125 + the ball's .06, by .03), at an X touch on the work's
+# parallels leave room for (the closest, E skim's 2.080 over the 1-1/4 in
+# parallels' 1.250 + the ball's .06, by .03), at an X touch on the work's
 # own end.
 #
 # Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
@@ -106,6 +107,30 @@
 # (standing page), so Y0, the fixed jaw's face, stands from Setup 2 through
 # Setup 10. Taken again in every setup: X0 and Z0, each on a face the block
 # is turned to (Setup 7 has no Z0; Setup 10's is the saw's own tooth).
+#
+# Grip (rule T-grip, owner ruling, Pedro, 2026-12-12: "aim for 1/8 in above
+# the jaws after the cut, never less"; cad/config/shop-equipment/cnc.toml
+# [cnc.vise-grip], checked by cam:dt_cone_tip_block, ENFORCE_GRIP in cam.py):
+# each vise setup's lowest milled Z over the jaws stands at least .125 above
+# the jaw tops, on the owned parallel (fixtures.parallels-lms-1232) that
+# leaves the least such air, so the jaws grip as deep as that allows. Jaw
+# tops 1.7695 above the vise bed; parallels / jaw tops above them / the
+# lowest cut less the jaw tops:
+#   Setup 2 (TOP skim):           1/2, 1.2695, .886: the lowest owned height;
+#     the strip stands taller than the jaws
+#   Setup 3 (S to .440):          1-1/2, .2695, .1705; 1-3/8 would leave .0455
+#   Setup 4 (E skim, E at .740-.800 over the parallels): 1-1/4, .5195,
+#     .2205 on the narrowest strip (was .0955 on 1-1/8); 1-3/8 would leave
+#     .3455
+#   Setup 5 (SEAT to the height): 1/2, 1.2695, .800: the lowest owned height
+#   Setup 6 (W to .670):          1-1/4, .5195, .1505 (was .4005 on 1-1/2);
+#     1-1/8 would leave .0255
+#   Setup 7 (pinch tap):          Setup 6's 1-1/4 kept: tapped by hand, no cut
+#   Setups 8-9 (adjuster):        1-1/2: the drills and the chamfer mill run
+#     only inside the adjuster, over no jaw (the jaws .1705 under N or S)
+#   Setup 10 (slit):              1-1/2: the saw cuts past the right jaw
+#     side; on 1-1/4 the jaw tops (.5195 over E) would stand over the saw's
+#     lower face (.308 over E)
 #
 # Flagged, not owned: the #4-40 bottoming tap (tools.tap-4-40-bottoming, to
 # order). Owner (Pedro) ruling 2026-11-28: Brownells Oxpho-Blue (on hand) is
@@ -418,14 +443,18 @@ slit_overhang_mm = 19.05
 spacer_under_max_mm = 0.0508
 # Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-1232, 6 in
 # long, 1/8 in thick, four of each height; owner ruling 2026-12-10: the only
-# parallels in the shop): lying and on edge, its 1-1/2 in pair, one against
-# each jaw; the strip on edge for E's skim on its 1-1/8 in pair (about four
-# fifths of the strip's width in the jaws, E 3-5 mm above them); upright,
-# its 1/2 in pair. In Setup 10 the 1-1/2 in pair ends at the jaws' right
-# side (6 in in the 6.25 in jaws), the spacer strip lying on its left ends
-# (see its Holding).
+# parallels in the shop; heights by rule T-grip, the Grip note in the head):
+# lying (Setups 3, 8-9) and on edge for the slit (Setup 10), its 1-1/2 in
+# pair, one against each jaw; the strip on edge for E's skim (Setup 4,
+# east_riser_height_mm) and the block on edge for W and the pinch hole
+# (Setups 6-7, west_riser_height_mm) on its 1-1/4 in pair (about two thirds
+# of the strip's width in the jaws, E skimmed 5.6-7.1 mm above them, W
+# faced 3.8 mm above them); upright, its 1/2 in pair. In Setup 10 the 1-1/2
+# in pair ends at the jaws' right side (6 in in the 6.25 in jaws), the
+# spacer strip lying on its left ends (see its Holding).
 riser_height_mm = 38.1
-east_riser_height_mm = 28.575
+east_riser_height_mm = 31.75
+west_riser_height_mm = 31.75
 parallel_height_mm = 12.7
 parallel_thickness_mm = 3.175
 # Vise rods (6 in lengths cut from the shop's O1 drill rod stock):
@@ -449,7 +478,8 @@ vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 lying_grip_mm = 6.8453
-east_grip_mm = 16.3703
+east_grip_mm = 13.1953
+west_grip_mm = 13.1953
 upright_grip_mm = 32.2453
 # Every face's last level clears its jaw tops by at least this (cam.py).
 jaw_clear_min_mm = 0.5
@@ -753,10 +783,10 @@ uses = ["probe", "square", "feelers"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1-1/8 in parallels of the 6 in set, one against each jaw. The strip on edge resting lightly on them (sawn face down, E up), gripped flat on parallel N and S: N (as bought) against the FIXED jaw, machined S against the moving jaw; machined TOP to the LEFT, raw SEAT to the right, centred along the jaws. Do not hammer the sawn face down onto the parallels: plumb machined TOP square to the jaw tops before tightening firmly."
+holding = "Two 1-1/4 in parallels of the 6 in set, one against each jaw. The strip on edge resting lightly on them (sawn face down, E up), gripped flat on parallel N and S: N (as bought) against the FIXED jaw, machined S against the moving jaw; machined TOP to the LEFT, raw SEAT to the right, centred along the jaws. Do not hammer the sawn face down onto the parallels: plumb machined TOP square to the jaw tops before tightening firmly. The lower {{process.east_grip_mm:in.3dot}} of it is in the jaws; E skimmed stands .220 or more above their tops."
 zero = { offset = "`G54`", x = "machined TOP (left)", y = "the fixed jaw's face (N)", z = "E skimmed (its high point less {{process.east_skim_mm:in.3dot}})" }
 datum = "Program dt-cone-tip-block-03-east. Y0 stands from {{setup.top-skim}} (the fixed jaw)."
-diagram = { file = "diagrams/east.svg", alt = "Across the jaws from the right end, 6 px/mm: the strip on edge resting lightly on the 1-1/8 in parallels, gripped flat on parallel N and S, N at the fixed jaw, machined TOP plumbed square to the jaw tops; the 1/2 in end mill skims E at Z0, running into the page." }
+diagram = { file = "diagrams/east.svg", alt = "Across the jaws from the right end, 6 px/mm: the strip on edge resting lightly on the 1-1/4 in parallels, gripped flat on parallel N and S, N at the fixed jaw, machined TOP plumbed square to the jaw tops; the 1/2 in end mill skims E at Z0, .25 above the jaw tops on the .80 strip drawn, running into the page." }
 envelope = { x_span_mm = ["{{process.seat_raw_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.east_riser_height_mm}}", "{{process.strip_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.east_riser_height_mm}}", "{{process.west_raw_max_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.seat_raw_max_mm}}", part_height_mm = "{{process.strip_max_mm}}", parallel_height_mm = "{{process.east_riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.seat_raw_max_mm}}"], clamp_mm = [0, "{{process.seat_raw_max_mm}}"], section_mm = { y = "{{process.depth_target_mm}}", z = "{{process.strip_max_mm}}" }, vise_left = "start" }
@@ -794,7 +824,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Swap out {{setup.e-skim}}'s 1-1/8 in parallels for two 1/2 in parallels of the 6 in set, one against each jaw. The strip upright on them, TOP down, SEAT up, gripped flat on parallel N and S: N against the FIXED jaw; E to the LEFT, centred. Tap it down onto both parallels while closing the vise. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
+holding = "Swap out {{setup.e-skim}}'s 1-1/4 in parallels for two 1/2 in parallels of the 6 in set, one against each jaw. The strip upright on them, TOP down, SEAT up, gripped flat on parallel N and S: N against the FIXED jaw; E to the LEFT, centred. Tap it down onto both parallels while closing the vise. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "face E (left)", y = "the fixed jaw's face (N)", z = "the parallels' top (TOP)" }
 datum = "Programs dt-cone-tip-block-04-seat and dt-cone-tip-block-05-foot-tap. Y0 stands from {{setup.top-skim}} (the fixed jaw). Z0 is set from the height read. The foot hole at X {{cad.foot_tap_station_in:.3f}}, Y −{{cad.foot_tap_depth_station_in:.3f}} in."
 diagram = { file = "diagrams/seat.svg", alt = "Across the jaws from the right end, 4 px/mm: the strip upright on two 1/2 in parallels, TOP down, gripped on N and S; the 1/2 in end mill on its first level facing SEAT down to the height, running into the page." }
@@ -915,12 +945,12 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 1-1/2 in parallels of the 6 in set, one hard against each jaw. The block on edge on them, E down, W up, gripped on N and S: N against the FIXED jaw; SEAT to the LEFT, centred along the jaws. Tap it down onto both parallels while closing the vise. The parallels are {{process.parallel_thickness_mm:in.3dot}} thick: the pinch hole exits E in the gap between the two, {{process.pinch_stack_clear_min_mm:in.3dot}} or more clear of each."
+holding = "Swap out {{setup.seat-height-foot-hole}}'s 1/2 in parallels for two 1-1/4 in parallels of the 6 in set, one hard against each jaw. The block on edge on them, E down, W up, gripped on N and S: N against the FIXED jaw; SEAT to the LEFT, centred along the jaws. Tap it down onto both parallels while closing the vise. The lower {{process.west_grip_mm:in.3dot}} of it is in the jaws; W faced to the width stands .150 above their tops. The parallels are {{process.parallel_thickness_mm:in.3dot}} thick: the pinch hole exits E in the gap between the two, {{process.pinch_stack_clear_min_mm:in.3dot}} or more clear of each."
 zero = { offset = "`G54`", x = "SEAT (left)", y = "the fixed jaw's face (N)", z = "the parallels' top (E)" }
 datum = "Program dt-cone-tip-block-06-west. Y0 stands from {{setup.top-skim}} (the fixed jaw). Z0 is set from the width read. The pinch hole at X {{cad.pinch_tap_height_in:.3f}}, Y −{{cad.pinch_tap_depth_center_in:.3f}} in."
-diagram = { file = "diagrams/west.svg", alt = "Across the jaws from the right end, 5 px/mm: the block on edge on the 1-1/2 in parallels, E down, gripped on N and S; the 1/2 in end mill on its first level facing W down to the width, running into the page." }
-envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.west_raw_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.pinch_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_oal_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.west_raw_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+diagram = { file = "diagrams/west.svg", alt = "Across the jaws from the right end, 5 px/mm: the block on edge on the 1-1/4 in parallels, E down, gripped on N and S; the 1/2 in end mill on its first level facing W down to the width, which stands .150 above the jaw tops, running into the page." }
+envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.west_riser_height_mm}}", "{{process.west_raw_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.west_riser_height_mm}}", "{{process.pinch_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_oal_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.west_raw_max_mm}}", parallel_height_mm = "{{process.west_riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_target_mm}}"], clamp_mm = [0, "{{process.length_target_mm}}"], section_mm = { y = "{{process.depth_target_mm}}", z = "{{process.width_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
@@ -1016,12 +1046,12 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The same parallels. The block turned end over end: W down, E up, N still against the FIXED jaw; SEAT now to the RIGHT, centred. Tap it down onto both parallels while closing the vise."
+holding = "The same 1-1/4 in parallels. The block turned end over end: W down, E up, N still against the FIXED jaw; SEAT now to the RIGHT, centred. Tap it down onto both parallels while closing the vise."
 zero = { offset = "`G54`", x = "SEAT (right, the block to −X)", y = "the fixed jaw's face (N)" }
 datum = "Program dt-cone-tip-block-07-pinch-tap. Y0 stands from {{setup.top-skim}} (the fixed jaw). No Z0: the tap file moves Z only to the machine top (`G53`); the depth is the DRO Z you note by hand. The pinch hole at X −{{cad.pinch_tap_height_in:.3f}}, Y −{{cad.pinch_tap_depth_center_in:.3f}} in: where {{setup.w-width-pinch-hole}} drilled it from SEAT."
 diagram = { file = "diagrams/pinch-tap.svg", alt = "Across the jaws from the right end, 5 px/mm: the block on edge, W down, E up; the 4-40 tap in the pinch hole from E, the T-handle wrench and the tap guide in the cutter colour; the tap's point to stop {{process.pinch_tap_reach_mm:in.3dot}} below E, inside W's #30." }
-envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.width_target_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.width_target_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.width_target_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.west_riser_height_mm}}", "{{process.width_target_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.west_riser_height_mm}}", "{{process.width_target_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.width_target_mm}}", parallel_height_mm = "{{process.west_riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = "other"
 
 [[setups.operations]]
@@ -1065,7 +1095,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The same parallels, each hard against its jaw. The block lying N up, S down on them, gripped on E and W: E against the FIXED jaw; SEAT to the LEFT, centred. Tap it down onto both parallels while closing the vise. The adjuster, drilled and tapped through, exits S in the gap between the two {{process.parallel_thickness_mm:in.3dot}} thick parallels, {{process.adjuster_stack_clear_min_mm:in.3dot}} or more clear of each."
+holding = "Swap out {{setup.tap-pinch-hole-e}}'s 1-1/4 in parallels for two 1-1/2 in parallels of the 6 in set, each hard against its jaw. The block lying N up, S down on them, gripped on E and W: E against the FIXED jaw; SEAT to the LEFT, centred. Tap it down onto both parallels while closing the vise. The adjuster, drilled and tapped through, exits S in the gap between the two {{process.parallel_thickness_mm:in.3dot}} thick parallels, {{process.adjuster_stack_clear_min_mm:in.3dot}} or more clear of each."
 zero = { offset = "`G54`", x = "SEAT (left) shifted by H − 1.500 (below)", y = "the fixed jaw's face (E)", z = ".4400 below N" }
 datum = "Programs dt-cone-tip-block-08-adjuster and dt-cone-tip-block-09-adjuster-tap. Y0 stands from {{setup.top-skim}} (the fixed jaw). Z0 is touched off on N: the countersink is cut from N whatever the block's depth. The adjuster at X 1.5000 (that is, H from SEAT), Y −{{cad.adjuster_lateral_in:.3f}} in."
 diagram = { file = "diagrams/adjuster.svg", alt = "Across the jaws from the right end, 5 px/mm: the block lying N up on the 1-1/2 in parallels, gripped on E and W, E at the fixed jaw; the #3 through the adjuster, its full diameter {{process.drill_past_mm:in.3dot}} past S, between the parallels." }
