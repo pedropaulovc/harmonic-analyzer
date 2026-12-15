@@ -2170,12 +2170,12 @@ def jaw_reach(section: Program, radius: float, jaws: Sequence[dict], near: float
     across, along = _jaw_axes(spans)
     coords = (x, y)
     at = np.zeros(np.shape(x), dtype=bool)
-    for jaw, span in zip(jaws, spans):
+    for span in spans:
         (a0, a1), (c0, c1) = span[along], span[across]
         # Over the jaw: the cutter overlaps its top in plan, past its end
         # too. Beside it: the cutter's edge within ``near`` of its face,
         # inside its length (an end overhanging the jaws is not at them).
-        at |= _footprint_distance({"x": jaw["x"], "y": jaw["y"]}, x, y) - radius < -_TOL_MM
+        at |= _footprint_distance({"x": span[0], "y": span[1]}, x, y) - radius < -_TOL_MM
         gap = np.maximum(np.maximum(c0 - coords[across], coords[across] - c1), 0.0)
         at |= (coords[along] >= a0 - _TOL_MM) & (coords[along] <= a1 + _TOL_MM) & (gap - radius < near - _TOL_MM)
     at &= cutting
