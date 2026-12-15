@@ -19,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
@@ -86,6 +87,40 @@ OMP_EFFECTIVE_CONFIG = {
     # Without it the OAuth broker credential writes every breakpoint at 1 h.
     "providers": {"cacheRetention": _cache_ttl.OMP_CACHE_RETENTION},
 }
+HINDSIGHT_DISABLED_CONFIG = {"disabled": True}
+
+
+def _write_hindsight_disabled_config(directory: Path) -> Path:
+    """Write a private {"disabled": true} Hindsight config inside owned scratch."""
+    path = directory / "hindsight-disabled.json"
+    path.write_text(json.dumps(HINDSIGHT_DISABLED_CONFIG), encoding="utf-8")
+    if os.name != "nt":
+        os.chmod(path, 0o600)
+    return path
+
+
+def _apply_hindsight_isolation(
+    env: dict[str, str],
+    *,
+    mode: str,
+    hindsight_config: Path | str | None = None,
+) -> dict[str, str]:
+    """Strip inherited HINDSIGHT_* env vars and disable Hindsight hooks/MCP."""
+    for name in tuple(os.environ):
+        if name.upper().startswith("HINDSIGHT_"):
+            if mode == "subprocess":
+                env.pop(name, None)
+            else:
+                env[name] = ""
+    if mode == "subprocess":
+        for name in tuple(env):
+            if name.upper().startswith("HINDSIGHT_"):
+                env.pop(name, None)
+    env["HINDSIGHT_DISABLED"] = "true"
+    env["HINDSIGHT_DISABLE_HOOKS"] = "1"
+    if hindsight_config is not None:
+        env["HINDSIGHT_CONFIG"] = str(hindsight_config)
+    return env
 
 
 def omp_system_prompt(system_prompt: str) -> str:
@@ -266,7 +301,7 @@ async def credential_operation(pool, operation, remaining, *args, **kwargs):
             await asyncio.sleep(min(0.05, budget))
 
 
-def environment(key=None, *, mode="sdk_overlay"):
+def environment(key=None, *, mode="sdk_overlay", hindsight_config=None):
     # SDK merges the parent environment itself and owns entrypoint/tracing
     # hygiene. Only credential removals and our explicit overrides belong there.
     env = dict(os.environ) if mode == "subprocess" else {}
@@ -282,7 +317,7 @@ def environment(key=None, *, mode="sdk_overlay"):
         # the OMP broker's OAuth bearer.
         if os.environ.get("ANTHROPIC_BASE_URL"):
             env["ANTHROPIC_BASE_URL"] = os.environ["ANTHROPIC_BASE_URL"]
-    return env
+    return _apply_hindsight_isolation(env, mode=mode, hindsight_config=hindsight_config)
 
 
 def sdk_event(message, value):
@@ -365,11 +400,12 @@ def _cleanup_error(phase, exc, emit, diagnostics):
 
 async def _sdk(*, key, config, schema, model, effort, session_id, cwd, remaining, startup, settings, emit, diagnostics, provenance):
     from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient
-    env = environment(key.api_key)
+    home = Path(provenance["private_home"])
+    hindsight_config = _write_hindsight_disabled_config(home)
+    env = environment(key.api_key, hindsight_config=hindsight_config)
     # The system prompt and tools are identical across attempts: their TTL,
     # like every message's, comes from the unkeyed lifetime module.
     env.update(_cache_ttl.CLAUDE_CODE_CACHE_TTL_ENV)
-    home = Path(provenance["private_home"])
     session_dir = home / "sdk"
     session_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     env.update(HOME=str(home), USERPROFILE=str(home))
@@ -527,7 +563,9 @@ async def _broker(executable, register_secret, remaining, startup):
         yield {"OMP_AUTH_BROKER_URL": url, "OMP_AUTH_BROKER_TOKEN": token,
                "OMP_AUTH_BROKER_SNAPSHOT_TTL_MS": "0"}
         return
-    env = dict(os.environ)
+    hindsight_dir = Path(tempfile.mkdtemp(prefix="machrev-broker-hindsight-"))
+    hindsight_config = _write_hindsight_disabled_config(hindsight_dir)
+    env = _apply_hindsight_isolation(dict(os.environ), mode="subprocess", hindsight_config=hindsight_config)
     env.pop("OMP_AUTH_BROKER_URL", None)
     env.pop("OMP_AUTH_BROKER_TOKEN", None)
     proc = None
@@ -605,15 +643,21 @@ async def _broker(executable, register_secret, remaining, startup):
                 while await broker.stdout.read(65536):
                     pass
             await broker.wait()
+        shutil.rmtree(hindsight_dir, ignore_errors=True)
 
 
 async def _omp_version(executable, remaining, startup, emit, provenance):
     """Reject unknown/old RPC contracts within the shared startup deadline."""
     proc = None
+    hindsight_config = None
+    private_home = provenance.get("private_home") if isinstance(provenance, dict) else None
+    if private_home and Path(private_home).is_dir():
+        hindsight_config = _write_hindsight_disabled_config(Path(private_home))
+    env = _apply_hindsight_isolation(dict(os.environ), mode="subprocess", hindsight_config=hindsight_config)
     try:
         async with startup_timeout("OMP version preflight", min(startup, remaining())):
             proc = await asyncio.create_subprocess_exec(
-                executable, "--version", stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                executable, "--version", env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             )
             output, _ = await proc.communicate()
             text = output.decode("utf-8", errors="replace").strip()
@@ -728,7 +772,8 @@ async def _omp_session(*, executable, broker_env, config, schema, model, effort,
     sessions = home / "sessions"
     sessions.mkdir(mode=0o700, exist_ok=True)
     provenance["session_dir"] = str(sessions)
-    env = environment(mode="subprocess")
+    hindsight_config = _write_hindsight_disabled_config(home)
+    env = environment(mode="subprocess", hindsight_config=hindsight_config)
     for name in tuple(env):
         if name.startswith(("PI_", "OMP_", "XDG_")):
             env.pop(name)
