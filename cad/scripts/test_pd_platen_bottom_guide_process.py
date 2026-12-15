@@ -166,7 +166,15 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(ctx) -> N
         ("drill_tip_height_mm", -1.0, "drill_tip_height_mm"),
         ("spot_dia_mm", 2.4, "under the #43"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
-        ("vise_rod_dia_mm", 8.0, "vise rod"),
+        ("underside_grip_mm", 13.5, "underside_grip_mm"),
+        ("square_grip_mm", 10.5, "square_grip_mm"),
+        ("depth_grip_mm", 6.5, "depth_grip_mm"),
+        ("depth_jaw_air_mm", 3.2, "depth_jaw_air_mm"),
+        # The shim band the traveler prints, .013-.033.
+        ("shim_thickness_min_mm", 0.4039, "shim_thickness_min_mm"),
+        ("shim_thickness_max_mm", 0.9, "shim_thickness_max_mm"),
+        # Over the squaring setups' 1-3/8 in grip, where the rod lies.
+        ("vise_rod_dia_mm", 10.5, "vise rod"),
         ("vise_overhang_mm", 55.48, "vise_overhang_mm"),
         ("tap_stack_max_mm", 279.4, "tap_stack_max_mm"),
         ("tap_wrench_reach_max_mm", 199.517, "tap_wrench_reach_max_mm"),
@@ -176,6 +184,25 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(ctx) -> N
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
     plan = copy.deepcopy(PLAN)
     plan["parameters"][key] = value
+    with pytest.raises(ValueError, match=detail):
+        _context(plan)
+
+
+@pytest.mark.parametrize(
+    ("stack_in", "detail"),
+    [
+        # The bare 1-1/2 in parallels: the last level .112 over the jaw tops.
+        (1.5, "rule T-grip"),
+        # The sets' next height, 1-5/8 in: the jaws grip under 6 mm.
+        (1.625, "vise_grip_min_mm"),
+    ],
+)
+def test_the_depth_stacks_leave_an_eighth_over_the_jaws_and_still_grip(stack_in, detail) -> None:
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["depth_stack_mm"] = stack_in * 25.4
+    p["depth_grip_mm"] = p["vise_jaw_height_mm"] - p["depth_stack_mm"]
+    p["depth_jaw_air_mm"] = p["depth_target_mm"] - p["depth_grip_mm"]
     with pytest.raises(ValueError, match=detail):
         _context(plan)
 

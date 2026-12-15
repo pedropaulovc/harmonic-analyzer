@@ -1,28 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 650" width="780" height="650" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the section to scale at 4 px/mm (101.6 px/in), the plan at 1 px/mm, from the rail's sizes: 17.8308 mm across the jaws (height_raw_max_mm), 14.6558 mm above the parallels after the cut. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, Haas 03-0060, shop endmill-ferrous-1-2-var-4fl), drawn 28.45 mm of the 36.32 it stands out of the Weldon holder (half_mill_projection_mm) to a break line, the holder not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-bottom-guide-02-front's pass Y-7.398 (+X) at Z0 (14.656 above parallels), the same place in both views: its last level (four, Z3.334 to 0); a middle pass wholly over the rail (Y-13.748 to -1.048). Hatched: what the cut takes, from 19.1008 mm above the parallels. Rule T22: machined U against the fixed jaw; 1/8 in vise rod (3.175 mm, 12.7 px) on a third 1-1/2 in parallel against the raw top at the moving jaw. -->
+  <!-- Hand picture, the section to scale at 4 px/mm (101.6 px/in), the plan at 1 px/mm, from the rail's sizes: 17.8308 mm across the jaws (height_raw_max_mm), 14.6558 mm above the parallels after the cut. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, Haas 03-0060, shop endmill-ferrous-1-2-var-4fl), drawn 28.45 mm of the 36.32 it stands out of the Weldon holder (half_mill_projection_mm) to a break line, the holder not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-bottom-guide-02-front's pass Y-7.398 (+X) at Z0 (14.656 above parallels), the same place in both views: its last level (four, Z3.334 to 0); a middle pass wholly over the rail (Y-13.748 to -1.048). Hatched: what the cut takes, from 19.1008 mm above the parallels. Rule T22: machined U against the fixed jaw; 1/8 in vise rod (3.175 mm, 12.7 px) on a third 1-3/8 in parallel against the raw top at the moving jaw. Rule T-grip: the 1-3/8 in parallels (square_parallel_height_mm 34.925) leave the jaw tops 10.0203 mm above them, the cut 4.636 mm (.1825) over them on the thickest bar drawn, .1755 on the thinnest. -->
   <rect class="paper" x="0" y="0" width="780" height="650"/>
   <text class="title" x="20" y="24">pd-platen-bottom-guide-02-front: U on fixed jaw + vise rod, face front face F (to scale, 4 px/mm)</text>
   <rect class="fixture-vise" x="125.98" y="470" width="264.02" height="14"/>
   <rect class="clamp" x="125.98" y="290.22" width="90" height="179.78"/>
   <rect class="clamp" x="300" y="290.22" width="90" height="179.78"/>
-  <rect class="fixture-support" x="228.68" y="317.6" width="12.7" height="152.4"/>
-  <rect class="fixture-support" x="287.3" y="317.6" width="12.7" height="152.4"/>
-  <rect class="fixture-support" x="215.98" y="317.6" width="12.7" height="152.4"/>
-  <circle class="part-rest" cx="222.33" cy="311.25" r="6.35"/>
-  <rect class="part-kept" x="228.68" y="258.98" width="71.32" height="58.62"/>
+  <rect class="fixture-support" x="228.68" y="330.3" width="12.7" height="139.7"/>
+  <rect class="fixture-support" x="287.3" y="330.3" width="12.7" height="139.7"/>
+  <rect class="fixture-support" x="215.98" y="330.3" width="12.7" height="139.7"/>
+  <circle class="part-rest" cx="222.33" cy="323.95" r="6.35"/>
+  <rect class="part-kept" x="228.68" y="271.68" width="71.32" height="58.62"/>
   <text class="label-on-clamp" x="170.98" y="458" text-anchor="middle">moving jaw</text>
   <text class="label-on-clamp" x="345" y="458" text-anchor="middle">fixed jaw</text>
   <line class="datum" x1="300" y1="288.22" x2="300" y2="334.22"/>
   <text class="datum-label" x="396" y="304.22">Y0 the fixed</text>
   <text class="datum-label" x="396" y="320.22">jaw's face (U)</text>
-  <rect class="part-removed" x="228.68" y="241.2" width="71.32" height="17.78"/>
-  <path class="cutter" d="M295.81 252.88L295.81 145.18L291.58 148.18L287.34 145.18L283.11 148.18L278.88 145.18L274.64 148.18L270.41 145.18L266.18 148.18L261.94 145.18L257.71 148.18L253.48 145.18L249.24 148.18L245.01 145.18L245.01 252.88A25.4 6.1 0 0 0 295.81 252.88Z"/>
-  <line class="centre-line" x1="270.41" y1="131.18" x2="270.41" y2="270.98"/>
-  <line class="datum" x1="93.98" y1="258.98" x2="121.98" y2="258.98"/>
-  <text class="datum-label" x="89.98" y="263.98" text-anchor="end">Z0, the</text>
-  <text class="datum-label" x="89.98" y="279.98" text-anchor="end">skimmed</text>
-  <text class="datum-label" x="89.98" y="295.98" text-anchor="end">face (F)</text>
-  <text class="label-halo" x="291.5" y="314.6" text-anchor="middle">U</text>
+  <rect class="part-removed" x="228.68" y="253.9" width="71.32" height="17.78"/>
+  <path class="cutter" d="M295.81 265.58L295.81 157.88L291.58 160.88L287.34 157.88L283.11 160.88L278.88 157.88L274.64 160.88L270.41 157.88L266.18 160.88L261.94 157.88L257.71 160.88L253.48 157.88L249.24 160.88L245.01 157.88L245.01 265.58A25.4 6.1 0 0 0 295.81 265.58Z"/>
+  <line class="centre-line" x1="270.41" y1="143.88" x2="270.41" y2="283.68"/>
+  <line class="datum" x1="93.98" y1="271.68" x2="121.98" y2="271.68"/>
+  <text class="datum-label" x="89.98" y="276.68" text-anchor="end">Z0, the</text>
+  <text class="datum-label" x="89.98" y="292.68" text-anchor="end">skimmed</text>
+  <text class="datum-label" x="89.98" y="308.68" text-anchor="end">face (F)</text>
+  <text class="label" x="20" y="214">the cut .1755 over the</text>
+  <text class="label" x="20" y="230">jaw tops (thinnest bar)</text>
+  <line class="leader" x1="150" y1="234" x2="214" y2="289"/>
+  <circle class="leader-dot" cx="214" cy="290.22" r="2"/>
+  <text class="label-halo" x="291.5" y="327.3" text-anchor="middle">U</text>
   <text class="title" x="440" y="50">From above (1 px/mm), fixed jaw at the top</text>
   <rect class="clamp" x="518.46" y="70" width="158.67" height="16"/>
   <rect class="clamp" x="518.46" y="107.01" width="158.67" height="16"/>
@@ -36,25 +40,25 @@
   <text class="label" x="440" y="173.01">the passes zigzag across it, end to end.</text>
   <text class="label" x="440" y="197.01">1/2 in end mill, the file's pass Y-.2913,</text>
   <text class="label" x="440" y="213.01">its last level, Z0</text>
-  <line class="leader" x1="438" y1="193.01" x2="295.81" y2="218.98"/>
-  <circle class="leader-dot" cx="295.81" cy="218.98" r="2"/>
+  <line class="leader" x1="438" y1="193.01" x2="295.81" y2="231.68"/>
+  <circle class="leader-dot" cx="295.81" cy="231.68" r="2"/>
   <text class="label" x="440" y="243.01">Machined U on fixed jaw, marked LEFT end at</text>
   <text class="label" x="440" y="259.01">RIGHT; 1/8 in vise rod on raw top at moving jaw.</text>
   <text class="label" x="440" y="275.01">Four levels: {{process.front_skim_mm:in.3dot}} off; it becomes F.</text>
-  <text class="label" x="440" y="440">three 1.5 in risers; the 1/8 in vise rod on</text>
-  <text class="label" x="440" y="456">the outer one, the moving jaw on it</text>
+  <text class="label" x="440" y="440">three 1-3/8 in parallels; the 1/8 in vise rod</text>
+  <text class="label" x="440" y="456">on the outer one, the moving jaw on it</text>
   <line class="leader" x1="438" y1="436" x2="222.33" y2="430"/>
   <circle class="leader-dot" cx="222.33" cy="430" r="2"/>
-  <line class="leader" x1="438" y1="436" x2="226.33" y2="311.25"/>
-  <circle class="leader-dot" cx="226.33" cy="311.25" r="2"/>
-  <!-- From the front, 1 px/mm: the vise (jaw and body schematic), the rail on its parallels, at the left end the 3900-0070 machinist's jack (3/4 in body, schematic) on a 1-2-3 block lying flat (1 in high), at the right end the 3900-0266 jack screw (1/2 in body, schematic) on a 1-2-3 block on its 1 x 3 face (2 in high), .55 in (14 px) in. -->
+  <line class="leader" x1="438" y1="436" x2="226.33" y2="323.95"/>
+  <circle class="leader-dot" cx="226.33" cy="323.95" r="2"/>
+  <!-- From the front, 1 px/mm: the vise (jaw and body schematic), the rail on its 1-3/8 in parallels, at the left end the 3900-0070 machinist's jack (3/4 in body, schematic) on a 1-2-3 block lying flat (1 in high), at the right end the 3900-0266 jack screw (1/2 in body, schematic) on a 1-2-3 block lying flat (1 in high), .55 in (14 px) in: each jack 3.26 in over its block. -->
   <rect class="fixture-table" x="440" y="638" width="315.59" height="8"/>
-  <rect class="part-kept" x="460" y="511.94" width="275.59" height="14.66"/>
+  <rect class="part-kept" x="460" y="515.12" width="275.59" height="14.66"/>
   <rect class="fixture-vise" x="518.46" y="564.7" width="158.67" height="73.3"/>
   <rect class="clamp" x="518.46" y="519.75" width="158.67" height="44.95"/>
   <rect class="fixture-support" x="448.6" y="612.60" width="50.8" height="25.4"/>
-  <rect class="fixture-support" x="464.5" y="526.60" width="19" height="86.00"/>
-  <rect class="fixture-support" x="708.89" y="587.2" width="25.4" height="50.8"/>
-  <rect class="fixture-support" x="715.24" y="526.6" width="12.7" height="60.6"/>
+  <rect class="fixture-support" x="464.5" y="529.78" width="19" height="82.82"/>
+  <rect class="fixture-support" x="696.19" y="612.6" width="50.8" height="25.4"/>
+  <rect class="fixture-support" x="715.24" y="529.78" width="12.7" height="82.82"/>
   <text class="title" x="20" y="515.94">From the front (1 px/mm): the end jacks as {{setup.underside}}</text>
 </svg>
