@@ -571,8 +571,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 id = "probe-ends"
-instruction = "Clamp as Holding; `G10` Z0 down by the shim's reading; probe `G54` X0 ({{process.left_end_skim_mm:in.3dot}} right of sawn LEFT end). Y0 stands."
-instruction_detailed = "Clamp as Holding. 3D probe. `G10 L20 P1 Z<the DRO Z + the shim's middle reading written in {{setup.rear-face-depth}}>` (Z0 down from the shim's top to the parallels', the shim away), then Setter reference with current tool. Zero tab X, corner BL: on the sawn LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (LEFT end at −{{process.left_end_skim_mm:in.4dot}}, the end skim). Probe out."
+instruction = "Clamp as Holding; T1 still in: `G10` Z0 down by the shim's reading, then Setter reference; probe `G54` X0 ({{process.left_end_skim_mm:in.3dot}} right of sawn LEFT end). Y0 stands."
+instruction_detailed = "Clamp as Holding. With {{setup.rear-face-depth}}'s 1/2 in end mill (T1) still in the spindle, the tool `G54` Z is measured for: `G10 L20 P1 Z<the DRO Z + the shim's middle reading written in {{setup.rear-face-depth}}>` (Z0 down from the shim's top to the parallels', the shim away), then Setter reference with current tool. Then 3D probe. Zero tab X, corner BL: on the sawn LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (LEFT end at −{{process.left_end_skim_mm:in.4dot}}, the end skim). Probe out."
 
 # The ends are not measured: they run at the Haas chart setting (chart
 # setting, NOT measured; #4075 replaces it), printed without ✓ (standing
