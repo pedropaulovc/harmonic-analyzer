@@ -1,34 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 6 px/mm from the block's length (1.030, 26.162 mm), a section along the block at Y-10.922 (the bore's, the slot's and the V's centre), B down on the parallels, the fixed jaw (FRONT) behind. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out (half_mill_projection_min_mm, a least stick-out) to a break line; the collet not drawn. Shown at the height .709 (18.0 mm), on the pass at Y-10.408 at X13 (the first pass, Y0.764, hangs over the fixed jaw); hatched: the .021 off the top from 18.542. Relief slot .260 (6.604 mm) high, the V's flat .196 (4.984) up (dashed: the V is open below the neck at this section). Parallels: the 6 in set's 1-1/8 in pair (riser_height_mm). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, to scale at 6 px/mm from the block's length (1.030, 26.162 mm), a section along the block at Y-10.922 (the bore's, the slot's and the V's centre), B down on the parallels, the fixed jaw (FRONT) behind. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out (half_mill_projection_min_mm, a least stick-out) to a break line; the collet not drawn. Shown at the height .709 (18.0 mm), on the pass at Y-10.408 at X13 (the first pass, Y0.764, hangs over the fixed jaw); hatched: the .021 off the top from 18.542. Relief slot .260 (6.604 mm) high, the V's flat .196 (4.984) up (dashed: the V is open below the neck at this section). Parallels: the 6 in set's 1-1/4 in pair (flat_parallel_height_mm; rule T-grip, the plan's Grip note: the jaw tops .5195 above them, .1892 under the faced top). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
   <text class="title" x="20" y="24">pn-pen-v-block-07-top-bore: B down, the top faced to the height, section through the bore, to scale (6 px/mm)</text>
   <rect class="fixture-vise" x="60" y="450" width="408.97" height="14"/>
   <rect class="clamp" x="60" y="180.33" width="408.97" height="269.67"/>
-  <path class="paper" d="M72 278.55L408.97 278.55L411.97 282.63L408.97 286.71L411.97 290.8L408.97 294.88L411.97 298.96L408.97 303.04L411.97 307.12L408.97 311.21L411.97 315.29L408.97 319.37L411.97 323.45L408.97 327.54L411.97 331.62L408.97 335.7L411.97 339.78L408.97 343.86L411.97 347.95L408.97 352.03L411.97 356.11L408.97 360.19L411.97 364.27L408.97 368.36L411.97 372.44L408.97 376.52L411.97 380.6L408.97 384.69L411.97 388.77L408.97 392.85L411.97 396.93L408.97 401.01L411.97 405.1L408.97 409.18L411.97 413.26L408.97 417.34L411.97 421.43L408.97 425.51L411.97 429.59L408.97 433.67L411.97 437.75L408.97 441.84L411.97 445.92L408.97 450L72 450L69 445.92L72 441.84L69 437.75L72 433.67L69 429.59L72 425.51L69 421.43L72 417.34L69 413.26L72 409.18L69 405.10L72 401.01L69 396.93L72 392.85L69 388.77L72 384.69L69 380.60L72 376.52L69 372.44L72 368.36L69 364.27L72 360.19L69 356.11L72 352.03L69 347.95L72 343.86L69 339.78L72 335.70L69 331.62L72 327.54L69 323.45L72 319.37L69 315.29L72 311.21L69 307.12L72 303.04L69 298.96L72 294.88L69 290.80L72 286.71L69 282.63L72 278.55Z"/>
-  <path class="fixture-support" d="M72 278.55L408.97 278.55L411.97 282.63L408.97 286.71L411.97 290.8L408.97 294.88L411.97 298.96L408.97 303.04L411.97 307.12L408.97 311.21L411.97 315.29L408.97 319.37L411.97 323.45L408.97 327.54L411.97 331.62L408.97 335.7L411.97 339.78L408.97 343.86L411.97 347.95L408.97 352.03L411.97 356.11L408.97 360.19L411.97 364.27L408.97 368.36L411.97 372.44L408.97 376.52L411.97 380.6L408.97 384.69L411.97 388.77L408.97 392.85L411.97 396.93L408.97 401.01L411.97 405.1L408.97 409.18L411.97 413.26L408.97 417.34L411.97 421.43L408.97 425.51L411.97 429.59L408.97 433.67L411.97 437.75L408.97 441.84L411.97 445.92L408.97 450L72 450L69 445.92L72 441.84L69 437.75L72 433.67L69 429.59L72 425.51L69 421.43L72 417.34L69 413.26L72 409.18L69 405.10L72 401.01L69 396.93L72 392.85L69 388.77L72 384.69L69 380.60L72 376.52L69 372.44L72 368.36L69 364.27L72 360.19L69 356.11L72 352.03L69 347.95L72 343.86L69 339.78L72 335.70L69 331.62L72 327.54L69 323.45L72 319.37L69 315.29L72 311.21L69 307.12L72 303.04L69 298.96L72 294.88L69 290.80L72 286.71L69 282.63L72 278.55Z"/>
-  <path class="part-kept" d="M180 248.65L233.34 248.65L233.34 238.93L336.97 238.93L336.97 167.3L180 167.3Z"/>
+  <path class="paper" d="M72 259.5L408.97 259.5L411.97 263.64L408.97 267.78L411.97 271.92L408.97 276.07L411.97 280.21L408.97 284.35L411.97 288.49L408.97 292.63L411.97 296.77L408.97 300.91L411.97 305.05L408.97 309.2L411.97 313.34L408.97 317.48L411.97 321.62L408.97 325.76L411.97 329.9L408.97 334.04L411.97 338.18L408.97 342.33L411.97 346.47L408.97 350.61L411.97 354.75L408.97 358.89L411.97 363.03L408.97 367.17L411.97 371.32L408.97 375.46L411.97 379.6L408.97 383.74L411.97 387.88L408.97 392.02L411.97 396.16L408.97 400.3L411.97 404.45L408.97 408.59L411.97 412.73L408.97 416.87L411.97 421.01L408.97 425.15L411.97 429.29L408.97 433.43L411.97 437.58L408.97 441.72L411.97 445.86L408.97 450L72 450L69 445.86L72 441.72L69 437.58L72 433.43L69 429.29L72 425.15L69 421.01L72 416.87L69 412.73L72 408.59L69 404.45L72 400.3L69 396.16L72 392.02L69 387.88L72 383.74L69 379.6L72 375.46L69 371.32L72 367.17L69 363.03L72 358.89L69 354.75L72 350.61L69 346.47L72 342.33L69 338.18L72 334.04L69 329.9L72 325.76L69 321.62L72 317.48L69 313.34L72 309.2L69 305.05L72 300.91L69 296.77L72 292.63L69 288.49L72 284.35L69 280.21L72 276.07L69 271.92L72 267.78L69 263.64L72 259.5Z"/>
+  <path class="fixture-support" d="M72 259.5L408.97 259.5L411.97 263.64L408.97 267.78L411.97 271.92L408.97 276.07L411.97 280.21L408.97 284.35L411.97 288.49L408.97 292.63L411.97 296.77L408.97 300.91L411.97 305.05L408.97 309.2L411.97 313.34L408.97 317.48L411.97 321.62L408.97 325.76L411.97 329.9L408.97 334.04L411.97 338.18L408.97 342.33L411.97 346.47L408.97 350.61L411.97 354.75L408.97 358.89L411.97 363.03L408.97 367.17L411.97 371.32L408.97 375.46L411.97 379.6L408.97 383.74L411.97 387.88L408.97 392.02L411.97 396.16L408.97 400.3L411.97 404.45L408.97 408.59L411.97 412.73L408.97 416.87L411.97 421.01L408.97 425.15L411.97 429.29L408.97 433.43L411.97 437.58L408.97 441.72L411.97 445.86L408.97 450L72 450L69 445.86L72 441.72L69 437.58L72 433.43L69 429.29L72 425.15L69 421.01L72 416.87L69 412.73L72 408.59L69 404.45L72 400.3L69 396.16L72 392.02L69 387.88L72 383.74L69 379.6L72 375.46L69 371.32L72 367.17L69 363.03L72 358.89L69 354.75L72 350.61L69 346.47L72 342.33L69 338.18L72 334.04L69 329.9L72 325.76L69 321.62L72 317.48L69 313.34L72 309.2L69 305.05L72 300.91L69 296.77L72 292.63L69 288.49L72 284.35L69 280.21L72 276.07L69 271.92L72 267.78L69 263.64L72 259.5Z"/>
+  <path class="part-kept" d="M180 229.6L233.34 229.6L233.34 219.88L336.97 219.88L336.97 148.25L180 148.25Z"/>
   <text class="label-on-clamp" x="460.97" y="200.33" text-anchor="end">fixed jaw (behind);</text>
   <text class="label-on-clamp" x="460.97" y="216.33" text-anchor="end">the moving jaw</text>
   <text class="label-on-clamp" x="460.97" y="232.33" text-anchor="end">not shown</text>
-  <rect class="hidden" x="180" y="238.93" width="156.97" height="39.62"/>
-  <rect class="part-removed" x="180" y="167.3" width="156.97" height="3.25"/>
-  <path class="cutter" d="M296.1 161.41L296.1 94.35L292.29 97.35L288.48 94.35L284.67 97.35L280.86 94.35L277.05 97.35L273.24 94.35L269.43 97.35L265.62 94.35L261.81 97.35L258 94.35L254.19 97.35L250.38 94.35L246.57 97.35L242.76 94.35L238.95 97.35L235.14 94.35L231.33 97.35L227.52 94.35L223.71 97.35L219.9 94.35L219.9 161.41A38.1 9.14 0 0 0 296.1 161.41Z"/>
-  <line class="datum" x1="60" y1="170.55" x2="176" y2="170.55"/>
-  <text class="datum-label" x="56" y="175.55" text-anchor="end">Z{{cad.top_face_height_mm:in.4dot}}</text>
-  <line class="arrow" x1="306.1" y1="120.55" x2="376.1" y2="120.55"/>
-  <line class="datum" x1="412" y1="278.55" x2="488" y2="278.55"/>
-  <text class="datum-label" x="490" y="283.55">Z0 the parallels' top (B),</text>
-  <text class="datum-label" x="490" y="299.55">probed at X-.5000</text>
-  <line class="datum" x1="180" y1="137.3" x2="180" y2="163.3"/>
-  <text class="datum-label" x="174" y="153.3" text-anchor="end">X0 = P</text>
+  <rect class="hidden" x="180" y="219.88" width="156.97" height="39.62"/>
+  <rect class="part-removed" x="180" y="148.25" width="156.97" height="3.25"/>
+  <path class="cutter" d="M296.1 142.36L296.1 75.3L292.29 78.3L288.48 75.3L284.67 78.3L280.86 75.3L277.05 78.3L273.24 75.3L269.43 78.3L265.62 75.3L261.81 78.3L258 75.3L254.19 78.3L250.38 75.3L246.57 78.3L242.76 75.3L238.95 78.3L235.14 75.3L231.33 78.3L227.52 75.3L223.71 78.3L219.9 75.3L219.9 142.36A38.1 9.14 0 0 0 296.1 142.36Z"/>
+  <line class="datum" x1="60" y1="151.5" x2="176" y2="151.5"/>
+  <text class="datum-label" x="56" y="156.5" text-anchor="end">Z{{cad.top_face_height_mm:in.4dot}}</text>
+  <line class="arrow" x1="306.1" y1="101.5" x2="376.1" y2="101.5"/>
+  <line class="datum" x1="412" y1="259.5" x2="488" y2="259.5"/>
+  <text class="datum-label" x="490" y="264.5">Z0 the parallels' top (B),</text>
+  <text class="datum-label" x="490" y="280.5">probed at X-.5000</text>
+  <line class="datum" x1="180" y1="118.25" x2="180" y2="144.25"/>
+  <text class="datum-label" x="174" y="134.25" text-anchor="end">X0 = P</text>
+  <text class="label" x="490" y="196">jaw tops .189 under the faced top</text>
+  <line class="leader" x1="488" y1="192" x2="468.97" y2="180.33"/>
+  <circle class="leader-dot" cx="468.97" cy="180.33" r="2"/>
   <text class="label" x="490" y="56">1/2 in end mill faces the top to</text>
   <text class="label" x="490" y="72">the height {{cad.top_face_height_min_in:.3dot}}-{{cad.top_face_height_max_in:.3dot}} ({{cad.top_face_height_mm:in.3dot}})</text>
-  <line class="leader" x1="488" y1="60" x2="272" y2="127.3"/>
-  <circle class="leader-dot" cx="272" cy="127.3" r="2"/>
+  <line class="leader" x1="488" y1="60" x2="272" y2="108.25"/>
+  <circle class="leader-dot" cx="272" cy="108.25" r="2"/>
   <text class="label" x="490" y="330">relief slot (from {{setup.relief-slot-v-groove}}), the</text>
   <text class="label" x="490" y="346">bore breaks into it; dashed:</text>
   <text class="label" x="490" y="362">the block's B and the slot's walls,</text>
   <text class="label" x="490" y="378">behind the section</text>
-  <line class="leader" x1="488" y1="326" x2="300" y2="258.75"/>
-  <circle class="leader-dot" cx="300" cy="258.75" r="2"/>
+  <line class="leader" x1="488" y1="326" x2="300" y2="239.7"/>
+  <circle class="leader-dot" cx="300" cy="239.7" r="2"/>
 </svg>

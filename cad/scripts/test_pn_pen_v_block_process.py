@@ -250,6 +250,13 @@ def test_every_v_level_plunges_beside_p(stepover) -> None:
         ({"back_step_depth_mm": 2.54}, "back_step_depth_mm"),
         ({"drill_30_feed_per_min_mm": 100.0}, "not its setting"),
         ({"lying_grip_mm": 17.0}, "lying_grip_mm"),
+        ({"flat_grip_mm": 16.3703}, "flat_grip_mm"),
+        ({"back_grip_mm": 19.5453}, "back_grip_mm"),
+        # Setup 5's rod on a parallel no taller than its inner pair would bear
+        # below the block.
+        ({"back_rod_parallel_height_mm": 19.05}, "vise rod"),
+        # The flat lying parallels set the tap stack (Setup 9).
+        ({"flat_parallel_height_mm": 28.575, "flat_grip_mm": 16.3703}, "tap_stack_max_mm"),
         ({"v_level_mm": 0.8}, "level step"),
         ({"corner_cutter_dia_mm": 2.38125}, "the tool is"),
         ({"corner_step_max_mm": 1.4}, "corner_step_max_mm"),
@@ -261,7 +268,6 @@ def test_every_v_level_plunges_beside_p(stepover) -> None:
             {
                 "riser_height_mm": 25.4,
                 "lying_grip_mm": 19.5453,
-                "tap_stack_max_mm": 279.908,
             },
             "above the jaw tops",
         ),

@@ -16,30 +16,33 @@ the approach, safe and clearance heights, the face overhang, the vise jaws'
 depth and the parallels' length (keep-out shapes only), and the hand tap's
 chamfer (a plug tap's three to five threads).
 
-Route (plan text in ``plan.toml``): true 6-sided squaring (rule T22) from one
+Route (plan text in ``plan.toml``; each vise setup's parallels by rule
+T-grip, the plan's Grip note): true 6-sided squaring (rule T22) from one
 blank of the 3/4 x 1-1/4 in C360 bar, about 1.1 long. Lying flat on two
-1-1/8 in parallels gripped across the raw 1-1/4 edges:
+1-1/4 in parallels gripped across the raw 1-1/4 edges:
 pn-pen-v-block-01-bottom-skim skims the bottom face B first. Upright on two
-inner 1 in parallels, machined B flat against the fixed jaw and the 1/8 in vise
-rod on a 1-3/8 in parallel against the moving jaw (raw TOP):
+inner 7/8 in parallels, machined B flat against the fixed jaw and the 1/8 in
+vise rod on a 1-3/8 in parallel against the moving jaw (raw TOP):
 pn-pen-v-block-02-paper-end faces the paper end P square to B (sawn foot
 resting lightly, BACK plumbed to a 1-2-3 block); pn-pen-v-block-03-length
 (turned over, P down) faces the far end to the length parallel to P and square
-to B. Lying on two inner 1-1/8 in parallels, machined B flat against the fixed
-jaw and the 1/8 in vise rod on the 1-3/8 in parallel against raw TOP:
-pn-pen-v-block-04-back (P to the right, block to -X) skims the back face square
-to B and cuts the back neck step; pn-pen-v-block-05-front (turned end for end,
-machined BACK down, P to the left, B still on the fixed jaw) faces the front to
-the depth parallel to BACK and square to B and cuts the front neck step. Lying
-on two 1-1/8 in parallels gripping genuinely parallel machined faces flat:
-pn-pen-v-block-06-bottom (B up, gripped on BACK and FRONT, Z0 on machined B)
-mills the relief slot, the V groove and their corners;
-pn-pen-v-block-07-top-bore (B down, gripped on FRONT and BACK) faces the top to
-the height, then drills the pivot bore #30 (owner ruling 2026-11-24, fit audit
-question 20), chamfers it down into the slot and breaks the neck's two top
-edges with the same chamfer mill; pn-pen-v-block-08-set-screw (front up,
-gripped on B and TOP) drills the set-screw tap hole into the bore and
-pn-pen-v-block-09-set-screw-tap is its hand-tap stop.
+to B. Lying on two inner parallels, machined B flat against the fixed jaw and
+the 1/8 in vise rod on a taller third parallel against raw TOP:
+pn-pen-v-block-04-back (on 3/4 in parallels, the rod on a 1-1/4 in; P to
+the right, block to -X) skims the back face square to B and cuts the back
+neck step; pn-pen-v-block-05-front (on 1-1/8 in parallels, the rod on a
+1-3/8 in; turned end for end, machined BACK down, P to the left, B still on
+the fixed jaw) faces the front to the depth parallel to BACK and square to B
+and cuts the front neck step. Lying on two parallels gripping genuinely
+parallel machined faces flat: pn-pen-v-block-06-bottom (on the 1-1/8 in
+pair, B up, gripped on BACK and FRONT, Z0 on machined B) mills the relief
+slot, the V groove and their corners; pn-pen-v-block-07-top-bore (on a 1-1/4
+in pair, B down, gripped on FRONT and BACK) faces the top to the height,
+then drills the pivot bore #30 (owner ruling 2026-11-24, fit audit question
+20), chamfers it down into the slot and breaks the neck's two top edges
+with the same chamfer mill; pn-pen-v-block-08-set-screw (the same 1-1/4 in
+pair, front up, gripped on B and TOP) drills the set-screw tap hole into
+the bore and pn-pen-v-block-09-set-screw-tap is its hand-tap stop.
 
 Work frames (G54), each set in its setup:
 - pn-pen-v-block-01-bottom-skim: X0 the left sawn end (+X along the blank), Y0
@@ -47,9 +50,9 @@ Work frames (G54), each set in its setup:
 - pn-pen-v-block-02-paper-end: X0 the blank's axis (BACK to -X), Y0 the fixed
   jaw (machined B), Z0 the faced paper end P.
 - pn-pen-v-block-03-length: X0 the blank's axis, Y0 the fixed jaw (machined B),
-  Z0 the inner 1 in parallels' top (P).
+  Z0 the inner 7/8 in parallels' top (P).
 - pn-pen-v-block-04-back: X0 the paper end P on the RIGHT (block to -X), Y0
-  the fixed jaw (machined B), Z0 the inner 1-1/8 in parallels' top (raw FRONT).
+  the fixed jaw (machined B), Z0 the inner 3/4 in parallels' top (raw FRONT).
 - pn-pen-v-block-05-front: X0 the paper end P on the LEFT (block to +X), Y0
   the fixed jaw (machined B), Z0 the inner 1-1/8 in parallels' top (machined
   BACK).
@@ -160,8 +163,8 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# lying parallels' length (the 6 in set's 1-1/8 in pair, shop-equipment
-# fixtures.parallels-lms-1232).
+# lying parallels' length (the 6 in set, the 1-1/4 in pair under Setups 8-9,
+# shop-equipment fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
@@ -986,16 +989,25 @@ def context(
                 f"'{cut}' peck is not process.{peck_key} with full retract"
             )
 
-    # Vise.
+    # Vise, each setup's parallels by rule T-grip (the plan's Grip note):
+    # upright on inner 7/8 in parallels (Setups 3-4); lying flat on 1-1/4 in
+    # parallels (Setups 2, 8 and 9); on inner 3/4 in parallels for the back
+    # (Setup 5); on 1-1/8 in parallels for the front and the bottom
+    # (Setups 6-7).
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
+    flat_grip = p["vise_jaw_height_mm"] - p["flat_parallel_height_mm"]
+    back_grip = p["vise_jaw_height_mm"] - p["back_parallel_height_mm"]
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
+    _agree(plan, "flat_grip_mm", flat_grip)
+    _agree(plan, "back_grip_mm", back_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
-    riser_top = p["riser_height_mm"] + p["vise_bed_height_mm"]
+    # The tap stack over Setup 9's parallels.
+    flat_top = p["flat_parallel_height_mm"] + p["vise_bed_height_mm"]
     tap_stack = (
         shop["machines"]["pm-30mv"]["spindle_to_table_mm"][1]
         - shop["limits"]["tool_change_clearance_mm"]
-        - riser_top
+        - flat_top
         - depth
         - p["r8_collet_gauge_mm"]
     )
@@ -1003,15 +1015,26 @@ def context(
     # The front neck step's floor stands above the jaws (pn-pen-v-block-05-front).
     if z1 - g["neck0"] - lying_grip < 1.0:
         raise ValueError("the front neck step's floor is under 1 mm above the jaw tops")
-    if bottom_level - lying_grip < FACE_OVERHANG_MM + 1.0:
+    if bottom_level - flat_grip < FACE_OVERHANG_MM + 1.0:
         raise ValueError("the bottom face stands too low above the jaw tops to skim")
     t = p["parallel_thickness_mm"]
     rod_dia = p["vise_rod_dia_mm"]
+    # The 1/8 in vise rod lies on its third parallel above the inner pair and
+    # under the jaw tops: Setups 3-4 and 6 on the 1-3/8 in, Setup 5 on the
+    # 1-1/4 in.
     rod_par_h = p["rod_parallel_height_mm"]
     rod_top_upright = rod_par_h - p["parallel_height_mm"] + rod_dia
+    rod_top_back = p["back_rod_parallel_height_mm"] - p["back_parallel_height_mm"] + rod_dia
     rod_top_lying = rod_par_h - p["riser_height_mm"] + rod_dia
-    if not 0 < rod_dia or rod_top_upright >= upright_grip or rod_top_lying >= lying_grip:
-        raise ValueError("the 1/8 in vise rod stands above the jaw tops")
+    for rod_top, grip in (
+        (rod_top_upright, upright_grip),
+        (rod_top_back, back_grip),
+        (rod_top_lying, lying_grip),
+    ):
+        if not 0 < rod_dia < rod_top < grip:
+            raise ValueError(
+                "the 1/8 in vise rod does not lie between its parallels' and the jaws' tops"
+            )
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -1255,9 +1278,10 @@ def context(
         }
     }
 
-    # Keep-outs. Setups 3-6 grip machined B flat on the fixed jaw with the
-    # 1/8 in vise rod on its 1-3/8 in parallel pushing the moving jaw out by
-    # rod_dia. Setups 2 and 7-9 grip flat between the jaws.
+    # Keep-outs, each from its setup's grip. Setups 3-6 grip machined B flat
+    # on the fixed jaw with the 1/8 in vise rod on its third parallel pushing
+    # the moving jaw out by rod_dia. Setups 2 and 7-9 grip flat between the
+    # jaws.
     jaw_w = p["vise_jaw_width_mm"]
 
     def jaws(
@@ -1299,7 +1323,7 @@ def context(
     lying = (0.0, length)
     far = (steps, length + 50.0)
     keep = {
-        "bottom_skim": jaws(lying_grip, (0.0, blank_max), (-wide, 0.0)),
+        "bottom_skim": jaws(flat_grip, (0.0, blank_max), (-wide, 0.0)),
         "paper_end": jaws_with_rod(
             upright_grip - (blank_min - end_skim),
             rod_top_upright - (blank_min - end_skim),
@@ -1311,7 +1335,7 @@ def context(
         ),
         # The body past the steps keeps its full depth: the step cutter's
         # side stays one radius off it. In 04-back P is on the right (-X body).
-        "back": jaws_with_rod(lying_grip, rod_top_lying, (-length, 0.0), bottom_level)
+        "back": jaws_with_rod(back_grip, rod_top_back, (-length, 0.0), bottom_level)
         + [
             _box(
                 "body past the step",
@@ -1341,8 +1365,8 @@ def context(
                 0.0,
             ),
         ],
-        "top": jaws(lying_grip, lying, (-depth, 0.0)) + parallels(lying, (-depth, 0.0)),
-        "set_screw": jaws(lying_grip, lying, (-height, 0.0))
+        "top": jaws(flat_grip, lying, (-depth, 0.0)) + parallels(lying, (-depth, 0.0)),
+        "set_screw": jaws(flat_grip, lying, (-height, 0.0))
         + parallels(lying, (-height, 0.0)),
     }
     # The 1/2 in end mill in the slot also keeps one radius off the step
@@ -1612,8 +1636,10 @@ def context(
         # beside P.  Below the top the point moves sideways only along the
         # neck faces, short of the stop, never into the neck between them or
         # the body past the stop (a box the point may not enter: a pinpoint
-        # cutter, 0.01); the cone stands under the jaws' tops by its reach
-        # there at the breaks' depth, the most it ever does.
+        # cutter, 0.01).  Against the jaws and parallels the cone counts by
+        # its radius at the jaws' tops; on the 1-1/4 in parallels its point
+        # stays above them, so it counts as the same pinpoint (0.01): a zero
+        # radius would switch the check off.
         [
             f"{name}@3",
             "holes",
@@ -1625,7 +1651,7 @@ def context(
         [
             f"{name}@3",
             "keep_out",
-            {"radius": max(0.0, lying_grip - (height - leg)), "boxes": keep["top"]},
+            {"radius": max(0.01, flat_grip - (height - leg)), "boxes": keep["top"]},
         ],
         [
             f"{name}@3",
@@ -1712,7 +1738,7 @@ def context(
     import _cam_fixtures
 
     # Setup 8 (07-top-bore) reseats face B (machined in 01-bottom-skim, grooved
-    # in 06-bottom) on the two 1-1/8 in parallels; check_supports proves the
+    # in 06-bottom) on the two 1-1/4 in parallels; check_supports proves the
     # relief slot and V groove leave full bearing on both strips at Z0 (B).
     _cam_fixtures.append_fixtures(
         expect,
@@ -1724,8 +1750,10 @@ def context(
         overrides={
             "pn-pen-v-block-07-top-bore": {
                 # Section 3 runs the 90° pointed chamfer cone; its radius at the jaw
-                # top is lying_grip - (height - leg), not the full 1/2 in shank radius.
-                "radii": {3: max(0.0, lying_grip - (height - leg))},
+                # top is flat_grip - (height - leg), not the full 1/2 in shank radius.
+                # Its point stays above the 1-1/4 in parallels' jaw tops: a pinpoint
+                # (0.01) keeps the cutter check live.
+                "radii": {3: max(0.01, flat_grip - (height - leg))},
             },
         },
         supports={
@@ -1815,6 +1843,9 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 # never fails the task. "gate" would fail it on a difference over the noise
 # line or a rapid that cuts.
 AS_MACHINED_MODE = "report"
+# Rule T-grip (cnc.toml cnc.vise-grip; the plan's Grip note): cam_nc fails
+# the task on any vise setup off the rule's parallel.
+ENFORCE_GRIP = True
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:

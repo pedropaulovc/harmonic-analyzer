@@ -135,8 +135,15 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
         # The .22 top rail's window wall of the withdrawn PN-01 B1.
         ("window_near_mm", 5.588, "window_near_mm"),
         ("parallel_thickness_mm", 6.35, "window reaches a parallel"),
-        ("parallel_thickness_mm", 4.6, "two inner 1 in parallels"),
+        ("parallel_thickness_mm", 4.6, "two inner parallels"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
+        ("end_grip_mm", 19.5453, "end_grip_mm"),
+        ("skim_grip_mm", 19.5453, "skim_grip_mm"),
+        # The rod's third parallel no taller than the inner pair: the rod
+        # would bear below the part.
+        ("end_rod_parallel_height_mm", 12.7, "vise rod"),
+        # A 1-3/4 in third parallel would stand Setup 5's rod over the jaws.
+        ("skim_rod_parallel_height_mm", 44.45, "vise rod"),
         ("bar_width_min_mm", 31.5, "bar_width_min_mm"),
         ("bar_thick_max_mm", 10.0, "bar_thick_max_mm"),
     ],

@@ -22,13 +22,16 @@ Route (plan text in ``plan.toml``, true 6-sided squaring per rule T22): one
 3/8 x 1-1/4 in C36000 blank about 1.70 long. Lying flat on two 1-1/2 in
 parallels, gripped across raw 1-1/4 edges: pn-pen-frame-01-back-face skims
 the back face BK first. In Setups 3-6, machined BK sits against the fixed
-jaw with the 1/8 in vise rod on a 1-3/8 in parallel against the moving jaw
-bearing on raw Front, over two inner 1 in parallels: upright on the sawn
-foot plumbed against a 1-2-3 block, pn-pen-frame-02-top-end faces the top
-end T square to BK; turned over (T down), pn-pen-frame-03-height faces the
-bottom end B to the height parallel to T and square to BK; on edge (B left),
-pn-pen-frame-04-left-face skims the left face L square to BK; turned over (L
-down), pn-pen-frame-05-width faces the right face to the width parallel to L
+jaw with the 1/8 in vise rod on a taller third parallel against the moving
+jaw bearing on raw Front, over two inner parallels whose height rule T-grip
+sets per setup (the plan's Grip note): on 1/2 in parallels (the rod on a
+1 in), upright on the sawn foot plumbed against a 1-2-3 block,
+pn-pen-frame-02-top-end faces the top end T square to BK; turned over (T
+down), pn-pen-frame-03-height faces the bottom end B to the height parallel
+to T and square to BK; on edge (B left) on 3/4 in parallels (the rod on a
+1-1/4 in), pn-pen-frame-04-left-face skims the left face L square to BK;
+turned over (L down) on 1 in parallels (the rod on a 1-3/8 in),
+pn-pen-frame-05-width faces the right face to the width parallel to L
 and square to BK. Lying flat on two 1-1/2 in parallels under the end rails,
 BK down, gripped flat on genuinely parallel machined T (fixed jaw) and B
 (moving jaw): pn-pen-frame-06-window faces the front face to the depth,
@@ -45,9 +48,9 @@ Work frames (G54), each set in its setup:
   1-1/4 edge), Z0 the 1-1/2 in parallels' top.
 - pn-pen-frame-02-top-end/pn-pen-frame-03-height: X0 the bar's axis, Y0 the
   fixed jaw (machined BK), Z0 the faced top end (02-top-end) or the inner
-  1 in parallels' top T (03-height).
+  1/2 in parallels' top T (03-height).
 - pn-pen-frame-04-left-face: X0 the bottom end B, Y0 the fixed jaw (machined
-  BK), Z0 the inner 1 in parallels' top.
+  BK), Z0 the inner 3/4 in parallels' top.
 - pn-pen-frame-05-width: X0 the top end T, Y0 the fixed jaw (machined BK),
   Z0 the inner 1 in parallels' top (L).
 - pn-pen-frame-06-window: X0 the left face L, Y0 the fixed jaw (top end T),
@@ -744,23 +747,35 @@ def context(
         )
 
     # Vise: lying on the 1-1/2 in pair (Setups 2 and 7); upright and on edge
-    # on two inner 1 in parallels with the 1/8 in vise rod on a 1-3/8 in
-    # parallel at the moving jaw (Setups 3-6); upright on the 1 in pair (Setup 8).
-    upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
+    # on two inner parallels with the 1/8 in vise rod on a taller third
+    # parallel at the moving jaw, their heights by rule T-grip (the plan's
+    # Grip note): 1/2 in, the rod on a 1 in, for the ends (Setups 3-4); 3/4
+    # in, the rod on a 1-1/4 in, for the L skim (Setup 5); 1 in, the rod on
+    # a 1-3/8 in, for the width (Setup 6); upright on the 1 in pair (Setup 8).
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
-    _agree(plan, "upright_grip_mm", upright_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
     if lying_grip >= D:
         raise ValueError(
             "lying, the jaws reach the front face: the faces would cut the jaws"
         )
     rod_dia = p["vise_rod_dia_mm"]
-    rod_step = p["rod_parallel_height_mm"] - p["parallel_height_mm"]
-    rod_top = rod_step + rod_dia
-    if not (0 < rod_dia and 0 < rod_step and rod_top < upright_grip):
-        raise ValueError(
-            f"vise rod Ø{rod_dia:.3f} on {p['rod_parallel_height_mm']:.3f} parallel does not sit inside the {upright_grip:.3f} upright grip"
-        )
+    rod_holds: dict[str, tuple[float, float]] = {}
+    for hold, parallels, rod_parallel in (
+        ("end", "end_parallel_height_mm", "end_rod_parallel_height_mm"),
+        ("skim", "skim_parallel_height_mm", "skim_rod_parallel_height_mm"),
+        ("upright", "parallel_height_mm", "rod_parallel_height_mm"),
+    ):
+        grip = p["vise_jaw_height_mm"] - p[parallels]
+        _agree(plan, f"{hold}_grip_mm", grip)
+        rod_top = p[rod_parallel] - p[parallels] + rod_dia
+        if not (0 < rod_dia < rod_top < grip):
+            raise ValueError(
+                f"vise rod Ø{rod_dia:.3f} on {p[rod_parallel]:.3f} parallel does not sit inside the {grip:.3f} grip over the {p[parallels]:.3f} parallels"
+            )
+        rod_holds[hold] = (grip, rod_top)
+    end_grip, end_rod_top = rod_holds["end"]
+    skim_grip, skim_rod_top = rod_holds["skim"]
+    upright_grip, rod_top = rod_holds["upright"]
     jaw_w = p["vise_jaw_width_mm"]
     _agree(plan, "vise_lying_raw_inset_mm", -(jaw_w - blank_max) / 2)
     _agree(plan, "vise_upright_inset_mm", -(jaw_w - bw) / 2)
@@ -772,7 +787,7 @@ def context(
     if not (t < y0 and y1 < H - t):
         raise ValueError(f"the window reaches a parallel ({t} thick)")
     if 2 * t >= face_level:
-        raise ValueError("two inner 1 in parallels do not fit under the skimmed blank thickness")
+        raise ValueError("two inner parallels do not fit under the skimmed blank thickness")
     # The tap guide and the tap together: the spindle-to-table maximum less
     # the tool-change clearance, the vise, the parallels, the frame upright
     # and the collet, rounded down to .01 in.
@@ -810,13 +825,13 @@ def context(
         # Setup 2: lying flat on 1-1/2 in parallels, BK up, raw 1-1/4 edges
         # across jaws, raw top at X0 (LEFT sawn end).
         "back": _frame([raw_left, raw_top, raw_back], [-1, 0, 0], [0, 0, -1]),
-        # Setups 3-4: upright on two inner 1 in parallels, machined BK (model
-        # Z0) flat on the fixed jaw (+Y), vise rod on raw Front.
+        # Setups 3-4: upright on two inner 1/2 in parallels, machined BK
+        # (model Z0) flat on the fixed jaw (+Y), vise rod on raw Front.
         "top": _frame([cx, H, 0.0], [0, 0, -1], [0, 1, 0]),
         "bottom": _frame([cx, H, 0.0], [0, 0, -1], [0, -1, 0]),
-        # Setups 5-6: on edge on two inner 1 in parallels, machined BK flat on
-        # the fixed jaw (+Y), vise rod on raw Front: X0 bottom end B, then
-        # turned over, top end T.
+        # Setups 5-6: on edge on two inner parallels (3/4 in, then 1 in),
+        # machined BK flat on the fixed jaw (+Y), vise rod on raw Front: X0
+        # bottom end B, then turned over, top end T.
         "left": _frame([raw_right, 0.0, 0.0], [0, 0, -1], [-1, 0, 0]),
         "right": _frame([0.0, H, 0.0], [0, 0, -1], [1, 0, 0]),
         # Setup 7: lying on 1-1/2 in parallels under ends, BK down, machined
@@ -1036,10 +1051,11 @@ def context(
         }
     }
 
-    # Keep-outs. The jaws beside the gripped span, from their top (grip
-    # above the parallels, less where Z0 is) up, across the jaw width; in
-    # Setups 3-6, the 1/8 in vise rod on its 1-3/8 in parallel pushes the
-    # moving jaw out by rod_dia; lying in Setup 7, the parallels under the ends.
+    # Keep-outs. The jaws beside the gripped span, from their top (each
+    # setup's grip above its parallels, less where Z0 is) up, across the jaw
+    # width; in Setups 3-6, the 1/8 in vise rod on its third parallel pushes
+    # the moving jaw out by rod_dia; lying in Setup 7, the parallels under the
+    # ends.
     def jaws(
         z_top: float, x: tuple[float, float], y: tuple[float, float]
     ) -> list[dict[str, Any]]:
@@ -1075,13 +1091,13 @@ def context(
     keep = {
         "back_face": jaws(lying_grip, raw_lying_x, raw_lying_y),
         "top_end": jaws_with_rod(
-            upright_grip - (blank_min - end_skim),
-            rod_top - (blank_min - end_skim),
+            end_grip - (blank_min - end_skim),
+            end_rod_top - (blank_min - end_skim),
             upright_x,
             face_level,
         ),
-        "bottom_end": jaws_with_rod(upright_grip, rod_top, upright_x, face_level),
-        "left_face": jaws_with_rod(upright_grip, rod_top, edge_x, face_level),
+        "bottom_end": jaws_with_rod(end_grip, end_rod_top, upright_x, face_level),
+        "left_face": jaws_with_rod(skim_grip, skim_rod_top, edge_x, face_level),
         "right_face": jaws_with_rod(upright_grip, rod_top, edge_x, face_level),
         "front_face": jaws(lying_grip, lying_x, lying_y),
     }
@@ -1279,6 +1295,11 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 # never fails the task. "gate" would fail it on a difference over the noise
 # line or a rapid that cuts.
 AS_MACHINED_MODE = "report"
+
+# Rule T-grip (cam_nc's grip report) stays reported, not enforced
+# (ENFORCE_GRIP unset): the frame lying flat in Setups 2 and 7 is too thin
+# for any owned parallel to give both the 1/8 in of air and the 6 mm grip
+# (the plan's Grip note), and the check has no per-setup waiver.
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:

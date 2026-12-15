@@ -465,6 +465,10 @@ AS_MACHINED_MODE = "report"
 # The round bar's section as a polygon of this many sides (its chords stand
 # 0.0001 mm inside the Ø.25 circle, far under the report's noise line).
 AS_MACHINED_SIDES = 360
+# Rule T-grip (cnc.toml cnc.vise-grip): cam_nc fails the task on a vise
+# setup off the rule's parallel. The eye's file mills nothing near a jaw
+# today (its report: no cut at the jaws), so nothing is judged until it does.
+ENFORCE_GRIP = True
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
