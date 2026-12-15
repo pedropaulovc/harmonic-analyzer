@@ -112,15 +112,23 @@ strip_yield_max_mpa = 359.0
 part_left_x_mm = 4.064
 # From Y0 (the fixed jaw's face; blank A's back edge sits .005 off it, on
 # the jaw's tape strip) to the first clip's
-# spring edge, and between parts down each blank.
-part_margin_y_mm = 2.54
+# spring edge, and between parts down each blank. The margin is .110 so the
+# 1/16 in cutter's edge on clip 1's spring edge passes 1.219 mm (.048) off
+# the fixed jaw's face, over the shop's 1.0 mm jaw-clearance floor
+# (cad/config/shop-equipment cnc.toml cnc.jaw-clearance; at .100 it passed
+# .965 mm off, under it). Rule T-grip (cnc.vise-grip, owner ruling
+# 2026-12-12) then finds no cut at the jaws: the jaws grip the spoil plate,
+# a fixture, its top under the jaw tops on purpose so the fixed jaw's face
+# fences blank A, and the cut runs into the plate between the jaws, none
+# over them. The plate's 1 in parallels stay.
+part_margin_y_mm = 2.794
 part_gap_mm = 2.032
-clip_spring_edge_y_mm = -2.54
+clip_spring_edge_y_mm = -2.794
 # What is left of each blank in front of its last part, and right of the
 # far finger tip's path. The saw cut, on a line squared by hand, may wander
 # this far (the author's 1/16 in, no source).
-blank_a_front_margin_mm = 5.588
-blank_b_front_margin_mm = 6.096
+blank_a_front_margin_mm = 5.334
+blank_b_front_margin_mm = 5.842
 blank_right_margin_mm = 3.5966
 saw_error_mm = 1.5875
 # The spoil plate (fixtures.sheet-spoil-plate): the 1/2 x 6 in bar's 6 in

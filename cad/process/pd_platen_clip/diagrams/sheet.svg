@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 658" font-family="sans-serif" font-size="14">
-  <!-- Hand picture. The plan to scale at 4 px/mm (main's drawing: the spoil plate 152.4 x 127 mm, plate_length_mm and plate_width_mm, the blanks 91.44 x 50.8 mm and the part outlines from the feature bundle). pd-platen-clip-01-sheet's first cut drawn: the 1/16 in downcut end mill Ø1.5748 mm (sheet_cutter_dia_mm) at its first plunge, X11.608 Y-11.811 (posted NC), in clip 1's left hole (centre X11.252), which it then opens by one clockwise circle; the detail at 20 px/mm. The section across the jaws at 2 px/mm, seen from the plate's right end, the fixed jaw on the right: the 1 in parallels (parallel_height_mm 25.4, 1/8 in thick, parallel_thickness 3.175), the 1/2 in plate (plate_thickness_mm 12.7), the jaw tops 6.845 mm above it (jaw_top_over_plate_mm); the tape stack .23-.33 mm and the .81 mm blanks are under 1 px apart at this scale, drawn as one line and named. The vise jaws' thickness is not on record: schematic. In the section the same end mill at the same plunge, Y-11.811, its end at the first level, Z0.546 (posted NC; Z0 the plate's top): its Ø1.5748 cutting end (.186 in flutes, 4.724 mm) and its 1/8 in (3.175 mm) shank broken off. -->
+  <!-- Hand picture. The plan to scale at 4 px/mm (main's drawing: the spoil plate 152.4 x 127 mm, plate_length_mm and plate_width_mm, the blanks 91.44 x 50.8 mm and the part outlines from the feature bundle). pd-platen-clip-01-sheet's first cut drawn: the 1/16 in downcut end mill Ø1.5748 mm (sheet_cutter_dia_mm) at its first plunge, X11.608 Y-12.065 (posted NC), in clip 1's left hole (centre X11.252), which it then opens by one clockwise circle; the detail at 20 px/mm. The section across the jaws at 2 px/mm, seen from the plate's right end, the fixed jaw on the right: the 1 in parallels (parallel_height_mm 25.4, 1/8 in thick, parallel_thickness 3.175), the 1/2 in plate (plate_thickness_mm 12.7), the jaw tops 6.845 mm above it (jaw_top_over_plate_mm); the tape stack .23-.33 mm and the .81 mm blanks are under 1 px apart at this scale, drawn as one line and named. The vise jaws' thickness is not on record: schematic. In the section the same end mill at the same plunge, Y-12.065, its end at the first level, Z0.546 (posted NC; Z0 the plate's top): its Ø1.5748 cutting end (.186 in flutes, 4.724 mm) and its 1/8 in (3.175 mm) shank broken off. -->
   <rect class="paper" x="0" y="0" width="1180" height="658"/>
   <text class="title" x="20" y="24">{{setup.cnc-mill-bond-blanks}}: spoil plate in the vise, blanks A and B taped on, pd-platen-clip-01-sheet (plan 4 px/mm; section 2 px/mm)</text>
   <rect class="clamp" x="50" y="30" width="630" height="40"/>
@@ -14,6 +14,8 @@
   <rect class="part-waste" x="60.0" y="273.2" width="365.8" height="203.2"/>
   <text class="label" x="433.8" y="267.2">blank A</text>
   <text class="label" x="433.8" y="470.4">blank B</text>
+  <!-- The parts .110 in (2.794 mm, part_margin_y_mm) off the fixed jaw's face: their outlines drawn at the .100 layout, moved 1.016 px (0.254 mm) toward the moving jaw. -->
+  <g transform="translate(0 1.016)">
   <path class="part-kept" d="M76.3,104.6 L76.3,121.8 A10.2,10.2 0 0 0 86.4,132.0 L400.4,132.0 A10.2,10.2 0 0 0 410.5,121.8 L410.5,104.6 A3.0,3.0 0 0 0 407.5,101.5 L266.2,101.5 A4.1,4.1 0 0 1 262.1,97.5 A4.1,4.1 0 0 1 266.2,93.4 L404.8,93.4 A6.6,6.6 0 0 0 411.4,86.8 A6.6,6.6 0 0 0 404.8,80.2 L82.0,80.2 A6.6,6.6 0 0 0 75.4,86.8 A6.6,6.6 0 0 0 82.0,93.4 L220.5,93.4 A4.1,4.1 0 0 1 224.6,97.5 A4.1,4.1 0 0 1 220.5,101.5 L79.3,101.5 A3.0,3.0 0 0 0 76.3,104.6 Z"/>
   <circle class="holes" cx="105.0" cy="117.2" r="6.0"/>
   <circle class="holes" cx="381.8" cy="117.2" r="6.0"/>
@@ -28,6 +30,7 @@
   <path class="part-kept" d="M76.3,365.5 L105.0,365.5 A100.9,100.9 0 0 0 133.4,361.4 A104.2,104.2 0 0 1 162.8,357.2 A104.2,104.2 0 0 1 192.1,361.4 A100.9,100.9 0 0 0 220.5,365.5 L266.2,365.5 A100.9,100.9 0 0 0 294.7,361.4 A104.2,104.2 0 0 1 324.0,357.2 A104.2,104.2 0 0 1 353.3,361.4 A100.9,100.9 0 0 0 381.8,365.5 L410.5,365.5 L410.5,342.3 L76.3,342.3 L76.3,365.5 Z"/>
   <path class="part-kept" d="M76.3,452.0 L410.5,452.0 L410.5,431.7 L381.8,431.7 A104.2,104.2 0 0 1 352.4,427.5 A100.9,100.9 0 0 0 324.0,423.4 A100.9,100.9 0 0 0 295.6,427.5 A104.2,104.2 0 0 1 266.2,431.7 L220.5,431.7 A104.2,104.2 0 0 1 191.2,427.5 A100.9,100.9 0 0 0 162.8,423.4 A100.9,100.9 0 0 0 134.3,427.5 A104.2,104.2 0 0 1 105.0,431.7 L76.3,431.7 L76.3,452.0 Z"/>
   <path class="part-kept" d="M76.3,424.4 L105.0,424.4 A100.9,100.9 0 0 0 133.4,420.4 A104.2,104.2 0 0 1 162.8,416.1 A104.2,104.2 0 0 1 192.1,420.4 A100.9,100.9 0 0 0 220.5,424.4 L266.2,424.4 A100.9,100.9 0 0 0 294.7,420.4 A104.2,104.2 0 0 1 324.0,416.1 A104.2,104.2 0 0 1 353.3,420.4 A100.9,100.9 0 0 0 381.8,424.4 L410.5,424.4 L410.5,401.2 L76.3,401.2 L76.3,424.4 Z"/>
+  </g>
   <line class="hidden" x1="60" y1="213.3" x2="466.4" y2="213.3"/>
   <line class="hidden" x1="60" y1="356.5" x2="466.4" y2="356.5"/>
   <line class="hidden" x1="60" y1="499.8" x2="466.4" y2="499.8"/>
@@ -47,7 +50,7 @@
   <line class="leader" x1="412.0" y1="310.0" x2="460.0" y2="310.0"/>
   <text class="label" x="464.0" y="314.0">laminations 1-4: split along the bow profile,</text>
   <text class="label" x="464.0" y="332.0">male half toward the moving jaw</text>
-  <circle class="cutter" cx="106.43" cy="117.24" r="3.15"/>
+  <circle class="cutter" cx="106.43" cy="118.26" r="3.15"/>
   <text class="title" x="790" y="52">Detail at 20 px/mm: the first plunge</text>
   <rect class="part-kept" x="800" y="70" width="160" height="160"/>
   <circle class="part-removed" cx="880" cy="150" r="29.97"/>
@@ -62,8 +65,8 @@
   <text class="label" x="970" y="170">{{process.sheet_tip_into_plate_mm:in.3dot}} into the plate</text>
   <line class="leader" x1="968" y1="94" x2="902.0" y2="142.0"/>
   <circle class="leader-dot" cx="902.0" cy="142.0" r="2"/>
-  <line class="leader" x1="786" y1="130" x2="109.58" y2="116.24"/>
-  <circle class="leader-dot" cx="109.58" cy="116.24" r="2"/>
+  <line class="leader" x1="786" y1="130" x2="109.58" y2="117.26"/>
+  <circle class="leader-dot" cx="109.58" cy="117.26" r="2"/>
   <text class="label" x="786" y="126" text-anchor="end">here</text>
   <text class="title" x="790" y="300">Across the jaws, from the plate's right end (2 px/mm)</text>
   <rect class="fixture-vise" x="806" y="600" width="354" height="10"/>
@@ -79,15 +82,17 @@
   <text class="label" x="1112" y="490">on the jaw</text>
   <line class="leader" x1="1120" y1="494" x2="1108.75" y2="518"/>
   <circle class="leader-dot" cx="1108.75" cy="518" r="2"/>
+  <g transform="translate(-0.508 0)">
   <path class="cutter" d="M1087.95 522.33L1087.95 513.26L1084.80 513.26L1084.80 522.33A1.57 0.38 0 0 0 1087.95 522.33Z"/>
   <path class="cutter" d="M1089.55 512.5L1089.55 452.06L1087.96 455.06L1086.38 452.06L1084.79 455.06L1083.20 452.06L1083.20 512.5A3.17 0.76 0 0 0 1089.55 512.5Z"/>
+  </g>
   <line class="arrow" x1="1074.4" y1="456.06" x2="1074.4" y2="482.06"/>
   <text class="label" x="1112" y="372">1/16 in</text>
   <text class="label" x="1112" y="388">end mill,</text>
   <text class="label" x="1112" y="404">its first</text>
   <text class="label" x="1112" y="420">plunge</text>
-  <line class="leader" x1="1110" y1="428" x2="1089.55" y2="476.06"/>
-  <circle class="leader-dot" cx="1089.55" cy="476.06" r="2"/>
+  <line class="leader" x1="1110" y1="428" x2="1089.04" y2="476.06"/>
+  <circle class="leader-dot" cx="1089.04" cy="476.06" r="2"/>
   <text class="label-on-clamp" x="831" y="590" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="1135" y="590" text-anchor="middle">fixed</text>
   <text class="label" x="962" y="410">blanks A and B, .032,</text>
