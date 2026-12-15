@@ -65,6 +65,11 @@ LOAD_FIRST_TOOL = (
     "pd-latch-hook-02-former",
     "pd-latch-hook-03-holes",
 )
+# Rule T-grip (cad/config/shop-equipment cnc.toml cnc.vise-grip): every CNC
+# setup grips the spoil plate and cuts into it between the jaws, none over
+# them (the plan's layout note); cam:pd_latch_hook fails on a setup that
+# breaks the rule.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-sixteenth", "em-quarter", "drill-30")
@@ -801,6 +806,15 @@ def context(
         raise ValueError("part_gap_mm: the hook's and the strip's paths would overlap")
     y_low = -margin - flat
     _agree(plan, "hook_base_end_y_mm", y_low + flat)
+    # The cutter on the hook's top bar runs beside the fixed jaw's face (Y0),
+    # below its top: its edge keeps the shop's jaw-clearance floor off it.
+    import cam_nc
+
+    if margin - dia < cam_nc.jaw_clearance_min_mm():
+        raise ValueError(
+            f"part_margin_y_mm: the cutter's edge passes {margin - dia:.3f} mm off the fixed jaw's face, "
+            f"under the shop's jaw-clearance floor {cam_nc.jaw_clearance_min_mm()} mm"
+        )
 
     def to_hook(q):
         return (left + width - q[1], y_low + q[0])
@@ -1543,10 +1557,6 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
-        overrides={
-            # 1/16 in cutter at 0.100 in sheet margin clears the fixed jaw horizontally by 0.966 mm.
-            "pd-latch-hook-01-sheet": {"jaw_side_clearance": 0.9},
-        },
     )
     return {
         "stem": STEM,

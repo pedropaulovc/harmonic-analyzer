@@ -105,13 +105,21 @@ blank_area_mm2 = 5806.44
 # stands part_left_x_mm in, the base's end part_margin_y_mm off the jaw, the
 # arm along the blank toward the moving jaw's side; the trial strip in the
 # L's elbow, part_gap_mm off the hook. The saw cut may wander saw_error_mm
-# (the author's 1/16 in, no source).
+# (the author's 1/16 in, no source). The margin is .110 so the 1/16 in
+# cutter's edge on the top bar passes 1.219 mm (.048) off the fixed jaw's
+# face, over the shop's 1.0 mm jaw-clearance floor (cad/config/shop-equipment
+# cnc.toml cnc.jaw-clearance; at .100 it passed .965 mm off, under it).
+# Rule T-grip (cnc.vise-grip, owner ruling 2026-12-12) then finds no cut at
+# the jaws in any CNC setup here: the jaws grip the spoil plate, a fixture,
+# its top under the jaw tops on purpose so the fixed jaw's face fences the
+# blank, and every cut runs into the plate between the jaws, none over them.
+# The plate's 1 in parallels stay.
 part_left_x_mm = 3.81
-part_margin_y_mm = 2.54
+part_margin_y_mm = 2.794
 part_gap_mm = 2.032
-hook_base_end_y_mm = -2.54
+hook_base_end_y_mm = -2.794
 blank_right_margin_mm = 4.866
-blank_front_margin_mm = 17.662
+blank_front_margin_mm = 17.408
 saw_error_mm = 1.5875
 # The spoil plate (fixtures.sheet-spoil-plate): the 1/2 x 6 in bar's 6 in
 # width along the jaws, its sawn 5 in length across them.

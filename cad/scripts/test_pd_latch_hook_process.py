@@ -250,7 +250,7 @@ def _swap(old: str, new: str):
     ("label", "pick_change", "check"),
     [
         # The hook's arm edge cut .3 mm off its path.
-        ("sheet", _swap("G1 X31.074 Y-22.445", "G1 X31.074 Y-22.145"), "outline"),
+        ("sheet", _swap("G1 X31.074 Y-22.699", "G1 X31.074 Y-22.399"), "outline"),
         # The sheet's last level taken deeper into the spoil plate.
         ("sheet", _swap("G1 Z-0.102", "G1 Z-0.400"), "depth"),
         # A die face cut .3 mm off its path.
