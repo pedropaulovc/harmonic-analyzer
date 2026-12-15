@@ -576,7 +576,7 @@ both verdicts and the finding diff.
   through the SDK override map.
   The shared pool is
   `CODJIFLO_ANTHROPIC_KEYS_FILE` (default
-  `~/.config/codjiflo/anthropic-keys.json`), containing exactly three unique
+  `~/.config/codjiflo/anthropic-keys.json`), containing one or more unique
   `{"id": "label", "apiKey": "secret", "quotaGroup": "optional-group"}` entries
   under `keys`. Files must be regular, non-symlink, current-user-owned and mode
   `0600` on POSIX. Windows creation sets the owner to the current token user

@@ -102,8 +102,8 @@ def _private_json(path: Path):
 def _credentials(value) -> list[Credential]:
     if value is None:
         return []
-    if not isinstance(value, dict) or set(value) != {"keys"} or not isinstance(value["keys"], list) or len(value["keys"]) != 3:
-        raise ValueError("Claude credentials: configuration must contain exactly three keys")
+    if not isinstance(value, dict) or set(value) != {"keys"} or not isinstance(value["keys"], list) or not value["keys"]:
+        raise ValueError("Claude credentials: configuration must contain at least one key")
     result = []
     for entry in value["keys"]:
         if (not isinstance(entry, dict) or set(entry) - {"id", "apiKey", "quotaGroup"}
@@ -114,7 +114,7 @@ def _credentials(value) -> list[Credential]:
                 or not _LABEL.fullmatch(entry.get("quotaGroup", entry["id"]))):
             raise ValueError("Claude credentials: invalid key configuration")
         result.append(Credential(entry["id"], entry["apiKey"], entry.get("quotaGroup", entry["id"]), hashlib.sha256(entry["apiKey"].encode()).hexdigest()))
-    if (len({key.id for key in result}) != 3 or len({key.api_key for key in result}) != 3
+    if (len({key.id for key in result}) != len(result) or len({key.api_key for key in result}) != len(result)
             or any(key.api_key in {other.id, other.quota_group} for key in result for other in result)):
         raise ValueError("Claude credentials: duplicate credentials or unsafe labels")
     return result
@@ -240,7 +240,7 @@ class CredentialPool:
     @staticmethod
     def _validate_state(state):
         valid = (isinstance(state, dict) and set(state) == {"version", "cursor", "keys"}
-                 and state["version"] == 1 and type(state["cursor"]) is int and 0 <= state["cursor"] <= 2
+                 and state["version"] == 1 and type(state["cursor"]) is int and state["cursor"] >= 0
                  and isinstance(state["keys"], dict))
         if not valid:
             raise ValueError("Claude credentials: corrupt routing state")
