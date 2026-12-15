@@ -138,8 +138,8 @@ part_neck_dia_in = 0.3
 blade_width_in = 0.0625
 # Where the drawing's diameters are read: its stations from the nose face,
 # turned round from the floor.
-waist_z_in = 1.64
-peak_z_in = 0.46
+waist_z_in = 1.41
+peak_z_in = 0.39
 # The dead centre's seat (Op 90): the No. 3 centre drill's 60° cone (its
 # pilot 7/64, under the 3/16 hole; its body 1/4, over it) fed .008 on the
 # quill past its touch on the hole's mouth on the floor cuts a 60° seat with
