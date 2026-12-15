@@ -26,6 +26,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("pn-pen-hanger-02-slots", ("slots",)),
 )
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cnc.toml cnc.vise-grip): cam_nc fails the task on a vise
+# setup off the rule's parallel. Neither file mills near a jaw today (its
+# report: no cut at the jaws), so nothing is judged until one does.
+ENFORCE_GRIP = True
 CAM_TOOLS = ("spot", "drill-29", "drill-1-16", "em-eighth")
 IN = 25.4
 CENTRE_DRILL = {

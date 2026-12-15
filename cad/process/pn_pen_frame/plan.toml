@@ -9,16 +9,19 @@
 # width on the calipers (Setup 1). Lying flat on two 1-1/2 in parallels
 # gripped across raw 1-1/4 edges, skim the back face BK first
 # (pn-pen-frame-01-back-face, Setup 2). Setups 3-6 share one three-parallel
-# vise setup: two inner 1 in parallels under the blank, machined BK against
-# the fixed jaw, and the 1/8 in vise rod on a 1-3/8 in parallel against the
-# moving jaw bearing on raw Front: upright on the sawn foot plumbed to a
-# 1-2-3 block with a .002 feeler leaf before tightening, face the top end T
-# square to BK (pn-pen-frame-02-top-end, Setup 3); turn over with T down on
-# the inner parallels, face the bottom end B to the height parallel to T and
-# square to BK (pn-pen-frame-03-height, Setup 4); on edge with B to the left,
-# skim the left face L square to BK (pn-pen-frame-04-left-face, Setup 5);
-# turn over with L down on the inner parallels, face the right face to the
-# width parallel to L and square to BK (pn-pen-frame-05-width, Setup 6).
+# hold, its heights set per setup by rule T-grip (the Grip note below): two
+# inner parallels under the blank, machined BK against the fixed jaw, and
+# the 1/8 in vise rod on a taller third parallel against the moving jaw
+# bearing on raw Front: upright on two inner 1/2 in parallels (the rod on a
+# 1 in), the sawn foot plumbed to a 1-2-3 block with a .002 feeler leaf
+# before tightening, face the top end T square to BK
+# (pn-pen-frame-02-top-end, Setup 3); turn over with T down on the same
+# parallels, face the bottom end B to the height parallel to T and square to
+# BK (pn-pen-frame-03-height, Setup 4); on edge on two inner 3/4 in
+# parallels (the rod on a 1-1/4 in) with B to the left, skim the left face L
+# square to BK (pn-pen-frame-04-left-face, Setup 5); turn over with L down on
+# two inner 1 in parallels (the rod on a 1-3/8 in), face the right face to
+# the width parallel to L and square to BK (pn-pen-frame-05-width, Setup 6).
 # Lying flat on two 1-1/2 in parallels under the end rails, BK down, gripped
 # flat on genuinely parallel machined T (fixed jaw) and B (moving jaw): face
 # the front face to the depth, slot round the window with the 1/8 in carbide
@@ -38,21 +41,58 @@
 # setup needs only what is on hand.
 #
 # Zeroing: every X, Y and Z zero is the 3D probe (cnc.touch-probe); its
-# 3 mm ball touches the faces, ends and the 1/8 in fixed-jaw parallel's top
-# (on the 1 in parallels the jaw top stands .77 above the parallel, well
-# inside the probe's 1.258 reach, so Z0 is probed directly on the parallel
-# with the jaws open before loading in Setup 4).
+# 3 mm ball touches the faces, ends and the 1/8 in fixed-jaw parallel's top.
+# The WP-500 body reaches 1.258 above the ball's centre (#4213, with the .10
+# the reach tests keep): on the inner 1/2 in parallels (Setup 4) the jaw top
+# stands 1.2695 above the parallel, 1.210 above the ball's centre on the
+# touch (.048 to spare), on the 3/4 in (Setup 5) .9605 and on the 1 in
+# (Setup 6) .7105 above it, so Z0 is probed directly on the fixed-jaw
+# parallel with the jaws open before loading in each of Setups 4-6.
 #
 # Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
 # maybe more seem redundant the offsets are still valid no need to redo
 # probe"): the vise and its fixed jaw stay put, and homing brings the stored
 # `G54` back (standing page), so Y0, the fixed jaw's face, stands from
-# Setup 2 through Setup 8: no setup after Setup 2 touches the jaw. Z0, the
-# inner 1 in parallels' top, stands from Setup 4 through Setup 6 (the same
-# parallels); Setup 4's over-height rerun and Setup 5's patch rerun shift
-# Z0 back after their run. Taken again: every X0 (each setup's end, face or
-# axis moves), Setup 4's Z0 (Setup 3's was the faced top) and the Z0 of
-# Setups 2, 3, 7 and 8.
+# Setup 2 through Setup 8: no setup after Setup 2 touches the jaw. Z0
+# carries over nowhere: Setups 4, 5 and 6 each stand the blank on other
+# inner parallels (1/2, 3/4, 1 in, rule T-grip), so each probes Z0 on its
+# own parallel before loading (Setup 3's Z0 was the faced top). Taken again:
+# every X0 (each setup's end, face or axis moves) and every Z0.
+#
+# Grip (rule T-grip, owner ruling, Pedro, 2026-12-12: "aim for 1/8 in above
+# the jaws after the cut, never less"; cnc.toml [cnc.vise-grip]): each
+# setup's lowest milled Z over the jaws stands at least .125 above the jaw
+# tops, on the owned parallel (fixtures.parallels-lms-1232) that leaves the
+# least such air, so the jaws grip as deep as that allows; the shop's grip
+# limits (6 mm, and a third of the part's height) still hold. Jaw tops
+# 1.7695 above the vise bed; parallels / jaw tops above them / the lowest cut
+# less the jaw tops (before: 1 in under Setups 3-6):
+#   Setup 2 (BK skim to .355):    1-1/2, .2695, .0855; no owned parallel
+#     gives both: 1-5/8 would leave .2105 of air but grip only .1445
+#     (3.67 mm, under the 6 mm floor). The .375 blank lies flat because BK,
+#     a wide face, is the face cut; no owned riser or sub-plate raises it, so
+#     the 1-1/2 in pair stays: the most air that keeps a 6 mm grip (.2695),
+#     the cut 2.17 mm over the jaws (the 1.0 mm floor holds).
+#   Setup 3 (T on the shortest blank, 1.630): 1/2, 1.2695, .3605 (was .8605);
+#     the lowest owned height
+#   Setup 4 (B to the 1.580 height): 1/2, 1.2695, .3105 (was .8105)
+#   Setup 5 (L skim to 1.230):    3/4, 1.0195, .2105 (was .4605); 5/8 would
+#     leave .0855
+#   Setup 6 (to the 1.000 width): 1, .7695, .2305 (unchanged); 7/8 would
+#     leave .1055
+#   Setup 7 (front face to .310): 1-1/2, .2695, .0405; no owned parallel:
+#     the .310 frame would need .125 + .236 (6 mm) = .361 to have both, and
+#     1-5/8 grips .1445 (3.67 mm). Lying flat is the only hold that faces the
+#     front and lets the window's slug drop between the parallels under the
+#     ends, so the 1-1/2 in pair stays, the cut 1.03 mm over the jaws (the
+#     recipe's keep-out holds the 1.0 mm floor).
+#   Setup 8 (drill and tap):      1 in kept: no milling at the jaws.
+# The vise rod's third parallel is 1/2 in taller than the inner pair in
+# Setups 3-5, its centre 9/16 above them (the middle third of the 1.2695 and
+# 1.0195 grips), and 3/8 in taller in Setup 6, 7/16 above them (the middle
+# third of .7695). cam_nc's T-grip report (grip.json) lists Setups 2 and 7 as
+# "no owned parallel"; it has no per-setup waiver, so cam.py leaves
+# ENFORCE_GRIP off.
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner, Pedro,
@@ -203,13 +243,22 @@ tap_wall_min_mm = 1.8796
 spot_feed_per_min_mm = 71.12
 drill_43_feed_per_min_mm = 71.12
 # Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-1232, 1/8 in
-# thick, 6 in long, four of each height): lying (Setups 2 and 7), two
-# 1-1/2 in parallels, one against each jaw; upright and on edge in Setups 3-6,
-# two inner 1 in parallels under the blank (2 × 1/8 = .250 inside the .355
-# thickness) plus a 1-3/8 in parallel against the moving jaw carrying the
-# 1/8 in vise rod (6 in of the shop's 1/8 in O1 drill rod; rod centre at
-# .438 above the 1 in parallels, inside the middle third of the .770 jaw
-# grip); Setup 8, two 1 in parallels, one against each jaw.
+# thick, 6 in long, four of each height; heights by rule T-grip, the Grip
+# note in the head): lying (Setups 2 and 7), two 1-1/2 in parallels, one
+# against each jaw; upright and on edge in Setups 3-6, two inner parallels
+# under the blank (2 × 1/8 = .250 inside the .355 thickness) plus a taller
+# third parallel against the moving jaw carrying the 1/8 in vise rod (6 in of
+# the shop's 1/8 in O1 drill rod): upright for the ends (Setups 3-4) on 1/2
+# in (end_parallel_height_mm), the rod on a 1 in; on edge for the L skim
+# (Setup 5) on 3/4 in (skim_parallel_height_mm), the rod on a 1-1/4 in; on
+# edge for the width (Setup 6) on 1 in (parallel_height_mm), the rod on a
+# 1-3/8 in; the rod's centre 9/16, 9/16 and 7/16 above the inner pair,
+# inside the middle third of each grip. Setup 8, two 1 in parallels, one
+# against each jaw.
+end_parallel_height_mm = 12.7
+end_rod_parallel_height_mm = 25.4
+skim_parallel_height_mm = 19.05
+skim_rod_parallel_height_mm = 31.75
 parallel_height_mm = 25.4
 rod_parallel_height_mm = 34.925
 riser_height_mm = 38.1
@@ -218,7 +267,11 @@ vise_rod_dia_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-# Grips: jaw height less the parallels under the part.
+# Grips: jaw height less the parallels under the part: the ends (Setups
+# 3-4), the L skim (Setup 5), the width and the tap (Setups 6 and 8), lying
+# (Setups 2 and 7).
+end_grip_mm = 32.2453
+skim_grip_mm = 25.8953
 upright_grip_mm = 19.5453
 lying_grip_mm = 6.8453
 # Each part centred on the jaws: its ends (jaw width − its length along the
@@ -393,14 +446,14 @@ uses = ["blocks-123", "feelers", "probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two inner 1 in parallels under the blank (the 1-1/2 in pair away) and a 1-3/8 in parallel against the MOVING jaw carrying the vise rod (6 in of the shop's 1/8 in O1 drill rod, mid-grip). Blank upright on the inner 1 in parallels, a sawn end up, machined BK flat against the FIXED jaw, raw front face against the vise rod, 1-1/4 width along jaws, centred. Rest the sawn foot lightly on the inner parallels and plumb the LEFT edge to the 1-2-3 block below before tightening. The lower {{process.upright_grip_mm:in.2dot}} is in the jaws."
+holding = "Two inner 1/2 in parallels under the blank (the 1-1/2 in pair away) and a 1 in parallel against the MOVING jaw carrying the vise rod (6 in of the shop's 1/8 in O1 drill rod, mid-grip). Blank upright on the inner 1/2 in parallels, a sawn end up, machined BK flat against the FIXED jaw, raw front face against the vise rod, 1-1/4 width along jaws, centred. Rest the sawn foot lightly on the inner parallels and plumb the LEFT edge to the 1-2-3 block below before tightening. The lower {{process.end_grip_mm:in.2dot}} is in the jaws."
 zero = { offset = "`G54`", x = "the bar's axis", y = "the fixed jaw's face (BK), +Y toward the fixed jaw", z = "the faced top end" }
 datum = "Program pn-pen-frame-02-top-end. Y0 stands from {{setup.back-face-bk}} (the fixed jaw)."
-diagram = { file = "diagrams/top-end.svg", alt = "To scale, across the jaws: the blank upright on two inner 1 in parallels with machined BK against the fixed jaw and the 1/8 in vise rod on a 1-3/8 in parallel against the moving jaw; the 1/2 in end mill on its second pass along the jaws, .020 off the sawn end." }
-envelope = { x_span_mm = ["{{process.blank_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.face_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 44.45], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
-# Squared (rule T22): T and B are gripped flat in Setup 7 across 1.580 in to face Front (.31 ±.01) and cut the window; gripping raw 3/8 (±.004) flat over .7695 in tilts T/B up to .596° (.0164 across 1.580), breaking .31 ±.01 and Setup 8's ScrewZ .16 ±.01 / WALL .074 MIN. Machined BK on fixed jaw + vise rod cuts T ⊥ BK.
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.face_level_mm}}", along_jaws_mm = "{{process.blank_width_mm}}", part_height_mm = 44.45, parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
-beam = { axis = "z", hold = "cantilever", extent_mm = [0, 44.45], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_width_mm}}", y = "{{process.face_level_mm}}" }, vise_left = "other" }
+diagram = { file = "diagrams/top-end.svg", alt = "To scale, across the jaws: the blank upright on two inner 1/2 in parallels with machined BK against the fixed jaw and the 1/8 in vise rod on a 1 in parallel against the moving jaw; the 1/2 in end mill on its second pass along the jaws, .020 off the sawn end." }
+envelope = { x_span_mm = ["{{process.blank_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.face_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.end_parallel_height_mm}}", 44.45], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.end_parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
+# Squared (rule T22): T and B are gripped flat in Setup 7 across 1.580 in to face Front (.31 ±.01) and cut the window; gripping raw 3/8 (±.004) flat over the 1.2695 grip tilts T/B up to .361° (.0100 across 1.580), the whole .31 ±.01 band and Setup 8's ScrewZ .16 ±.01 / WALL .074 MIN. Machined BK on fixed jaw + vise rod cuts T ⊥ BK.
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.face_level_mm}}", along_jaws_mm = "{{process.blank_width_mm}}", part_height_mm = 44.45, parallel_height_mm = "{{process.end_parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
+beam = { axis = "z", hold = "cantilever", extent_mm = [0, 44.45], clamp_mm = [0, "{{process.end_grip_mm}}"], section_mm = { x = "{{process.blank_width_mm}}", y = "{{process.face_level_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
 id = "check-vise-seat"
@@ -435,18 +488,18 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "{{setup.top-end-t}}'s same two inner 1 in parallels, 1-3/8 in moving-side parallel and 1/8 in vise rod. Turn the blank over: machined T down on both inner 1 in parallels, machined BK flat against the FIXED jaw, raw front face against the vise rod, sawn end up, centred. Tap it down onto both inner parallels while closing the vise."
-zero = { offset = "`G54`", x = "the bar's axis", y = "the fixed jaw's face (BK), +Y toward the fixed jaw", z = "the inner 1 in parallels' top (T)" }
+holding = "{{setup.top-end-t}}'s same two inner 1/2 in parallels, 1 in moving-side parallel and 1/8 in vise rod. Turn the blank over: machined T down on both inner 1/2 in parallels, machined BK flat against the FIXED jaw, raw front face against the vise rod, sawn end up, centred. Tap it down onto both inner parallels while closing the vise. The lower {{process.end_grip_mm:in.2dot}} is in the jaws."
+zero = { offset = "`G54`", x = "the bar's axis", y = "the fixed jaw's face (BK), +Y toward the fixed jaw", z = "the inner 1/2 in parallels' top (T)" }
 datum = "Program pn-pen-frame-03-height. Y0 stands from {{setup.back-face-bk}} (the fixed jaw)."
-diagram = { file = "diagrams/height.svg", alt = "To scale, across the jaws: the blank upright on two inner 1 in parallels, T down, machined BK against the fixed jaw and the 1/8 in vise rod on a 1-3/8 in parallel against the moving jaw; the 1/2 in end mill at its last level, Z 1.5800 (the height), the levels above it hatched: it becomes the bottom end B." }
-envelope = { x_span_mm = ["{{process.blank_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.face_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.top_face_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
-# Squared (rule T22): T down on the inner 1 in parallels with machined BK on the fixed jaw + vise rod on raw front cuts B ∥ T and B ⊥ BK, eliminating the .596° wedge that broke Setup 7 depth (.31 ±.01) and Setup 8 ScrewZ (.16 ±.01).
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.face_level_mm}}", along_jaws_mm = "{{process.blank_width_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
-beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_width_mm}}", y = "{{process.face_level_mm}}" }, vise_left = "other" }
+diagram = { file = "diagrams/height.svg", alt = "To scale, across the jaws: the blank upright on two inner 1/2 in parallels, T down, machined BK against the fixed jaw and the 1/8 in vise rod on a 1 in parallel against the moving jaw; the 1/2 in end mill at its last level, Z 1.5800 (the height), the levels above it hatched: it becomes the bottom end B." }
+envelope = { x_span_mm = ["{{process.blank_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.face_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.end_parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.end_parallel_height_mm}}", "{{cad.top_face_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
+# Squared (rule T22): T down on the inner 1/2 in parallels with machined BK on the fixed jaw + vise rod on raw front cuts B ∥ T and B ⊥ BK, eliminating the .361° wedge that broke Setup 7 depth (.31 ±.01) and Setup 8 ScrewZ (.16 ±.01).
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.face_level_mm}}", along_jaws_mm = "{{process.blank_width_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.end_parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
+beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.end_grip_mm}}"], section_mm = { x = "{{process.blank_width_mm}}", y = "{{process.face_level_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
 id = "probe-bottom-end"
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 1 in parallel (Z zero + setter reference); raise Z clear. Clamp blank as Holding; repeat {{setup.top-end-t}}'s `G54` X0 (bar's axis). Y0 stands."
+instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 1/2 in parallel (Z zero + setter reference); raise Z clear. Clamp blank as Holding; repeat {{setup.top-end-t}}'s `G54` X0 (bar's axis). Y0 stands."
 
 [[setups.operations]]
 id = "face-to-height"
@@ -465,7 +518,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "recut-height"
-instruction = "Over {{cad.top_face_height_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}})>`, then Setter reference with current tool; then reclamp as before and repeat the X touch-off only (`G54` Z stands: the parallels have not moved; Y0 stands: the fixed jaw has not); run pn-pen-frame-03-height again. Then `G10 L20 P1 Z<the DRO Z − (that same reading − {{cad.top_face_height_mm:in.3dot}})>`, then Setter reference with current tool: Z0 goes back to the parallels' top for Setups {{setup.left-face-l:d}} and {{setup.right-face-width:d}}. Measure again. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap; make another from {{setup.saw-blank}}."
+instruction = "Over {{cad.top_face_height_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}})>`, then Setter reference with current tool; then reclamp as before and repeat the X touch-off only (`G54` Z stands: the parallels have not moved; Y0 stands: the fixed jaw has not); run pn-pen-frame-03-height again and measure again ({{setup.left-face-l}} takes Z0 afresh on its own parallels). Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap; make another from {{setup.saw-blank}}."
 
 [[setups]]
 id = "left-face-l"
@@ -475,19 +528,19 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "{{setup.bottom-end-b-height}}'s same two inner 1 in parallels, 1-3/8 in moving-side parallel and 1/8 in vise rod. The blank on edge on the inner 1 in parallels along the jaws, B to the LEFT, machined BK flat against the FIXED jaw, raw front face against the vise rod, centred on the jaws; the edge up becomes the left face L. Tap it down onto both inner parallels while closing the vise. It stands {{process.blank_width_mm:in.3dot}} above the parallels, the lower {{process.upright_grip_mm:in.3dot}} in the jaws."
-zero = { offset = "`G54`", x = "the bottom end B (the LEFT end)", y = "the fixed jaw's face (BK), +Y toward the fixed jaw", z = "the inner 1 in parallels' top" }
-datum = "Program pn-pen-frame-04-left-face. Z0 stands from {{setup.bottom-end-b-height}} (the same parallels); Y0 stands from {{setup.back-face-bk}} (the fixed jaw)."
-diagram = { file = "diagrams/left.svg", alt = "To scale, along and across the jaws: the blank on edge on two inner 1 in parallels, B to the left, machined BK against the fixed jaw and the 1/8 in vise rod on a 1-3/8 in parallel against the moving jaw; the 1/2 in end mill skims the edge up to Z 1.2300, which becomes the left face L." }
-envelope = { x_span_mm = ["{{cad.top_face_height_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.face_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.edge_level_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
+holding = "Two inner 3/4 in parallels under the blank and a 1-1/4 in parallel against the MOVING jaw under {{setup.bottom-end-b-height}}'s 1/8 in vise rod ({{setup.bottom-end-b-height}}'s 1/2 in and 1 in parallels away). The blank on edge on the inner 3/4 in parallels along the jaws, B to the LEFT, machined BK flat against the FIXED jaw, raw front face against the vise rod, centred on the jaws; the edge up becomes the left face L. Tap it down onto both inner parallels while closing the vise. It stands {{process.blank_width_mm:in.3dot}} above the parallels, the lower {{process.skim_grip_mm:in.3dot}} in the jaws."
+zero = { offset = "`G54`", x = "the bottom end B (the LEFT end)", y = "the fixed jaw's face (BK), +Y toward the fixed jaw", z = "the inner 3/4 in parallels' top" }
+datum = "Program pn-pen-frame-04-left-face. Y0 stands from {{setup.back-face-bk}} (the fixed jaw)."
+diagram = { file = "diagrams/left.svg", alt = "To scale, along and across the jaws: the blank on edge on two inner 3/4 in parallels, B to the left, machined BK against the fixed jaw and the 1/8 in vise rod on a 1-1/4 in parallel against the moving jaw; the 1/2 in end mill skims the edge up to Z 1.2300, which becomes the left face L." }
+envelope = { x_span_mm = ["{{cad.top_face_height_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.face_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.skim_parallel_height_mm}}", "{{process.blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.skim_parallel_height_mm}}", "{{process.edge_level_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 # Squared (rule T22): machined BK on fixed jaw + vise rod on raw front cuts L ⊥ BK so Setup 7's window (X0 L) and Setup 8's tap station (.50 from L) sit square to BK.
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.face_level_mm}}", along_jaws_mm = "{{cad.top_face_height_mm}}", part_height_mm = "{{process.blank_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_edge_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.face_level_mm}}", along_jaws_mm = "{{cad.top_face_height_mm}}", part_height_mm = "{{process.blank_width_mm}}", parallel_height_mm = "{{process.skim_parallel_height_mm}}", overhang_mm = ["{{process.vise_edge_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height_mm}}"], clamp_mm = [0, "{{cad.top_face_height_mm}}"], section_mm = { y = "{{process.face_level_mm}}", z = "{{process.blank_width_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
 id = "probe-left-face"
-instruction = "Clamp blank as Holding; 3D probe X0 left end (B). Z0 and Y0 stand."
-instruction_detailed = "Clamp blank as Holding. 3D probe. Zero tab X, corner BL: ball .10 below edge up, on the left end (B)."
+instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 3/4 in parallel (Z zero + setter reference); raise Z clear. Clamp blank as Holding; 3D probe X0 left end (B). Y0 stands."
+instruction_detailed = "Before clamping, jaws open: 3D probe on the fixed-jaw 3/4 in parallel, Z zero + setter reference; raise Z. Clamp blank as Holding. 3D probe. Zero tab X, corner BL: ball .10 below edge up, on the left end (B)."
 
 [[setups.operations]]
 id = "skim-left-face"
@@ -496,7 +549,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-04-left-face (`M6 T1`; set 2800): skim edge to Z {{process.edge_level_mm:in.4dot}} ({{process.edge_skim_mm:in.3dot}} nominal; {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}} in {{op.measure-blank}}'s window). Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun, then `G10 L20 P1 Z<the DRO Z − .0100>`, Setter reference with current tool (Z0 back for {{setup.right-face-width}}). Unclamp; mark face L."
+instruction = "Run pn-pen-frame-04-left-face (`M6 T1`; set 2800): skim edge to Z {{process.edge_level_mm:in.4dot}} ({{process.edge_skim_mm:in.3dot}} nominal; {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}} in {{op.measure-blank}}'s window). Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun ({{setup.right-face-width}} takes Z0 afresh on its own parallels). Unclamp; mark face L."
 settings = "pn-em-half-c360"
 milling_cuts = [
   { name = "left face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.edge_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.top_face_height_mm}}"] },
@@ -510,9 +563,9 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "{{setup.left-face-l}}'s same two inner 1 in parallels, 1-3/8 in moving-side parallel and 1/8 in vise rod. Turn the blank over on its edge: machined L down on both inner 1 in parallels, machined BK still flat against the FIXED jaw, raw front face against the vise rod, so T is now the LEFT end, centred. Tap it down onto both inner parallels while closing the vise."
+holding = "Two inner 1 in parallels under the blank and a 1-3/8 in parallel against the MOVING jaw under {{setup.left-face-l}}'s 1/8 in vise rod ({{setup.left-face-l}}'s 3/4 in and 1-1/4 in parallels away). Turn the blank over on its edge: machined L down on both inner 1 in parallels, machined BK still flat against the FIXED jaw, raw front face against the vise rod, so T is now the LEFT end, centred. Tap it down onto both inner parallels while closing the vise. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "the top end T (the LEFT end)", y = "the fixed jaw's face (BK)", z = "the inner 1 in parallels' top (L)" }
-datum = "Program pn-pen-frame-05-width. Z0 stands from {{setup.bottom-end-b-height}} (the same parallels); Y0 stands from {{setup.back-face-bk}} (the fixed jaw)."
+datum = "Program pn-pen-frame-05-width. Y0 stands from {{setup.back-face-bk}} (the fixed jaw)."
 diagram = { file = "diagrams/width.svg", alt = "To scale, along and across the jaws: the blank on edge on two inner 1 in parallels, L down, T to the left, machined BK against the fixed jaw and the 1/8 in vise rod on a 1-3/8 in parallel against the moving jaw; the 1/2 in end mill at its last level, Z 1.0000 (the width), the levels above it hatched: it becomes the right face." }
 envelope = { x_span_mm = ["{{cad.top_face_height_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.face_level_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.edge_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.right_face_width_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 # Squared (rule T22): L down on the inner 1 in parallels with machined BK on fixed jaw + vise rod on raw front cuts R ∥ L and R ⊥ BK.
@@ -521,7 +574,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height
 
 [[setups.operations]]
 id = "probe-right-face"
-instruction = "Clamp blank as Holding; 3D probe X0 on T (Zero tab X, corner BL). Z0 and Y0 stand."
+instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 1 in parallel (Z zero + setter reference); raise Z clear. Clamp blank as Holding; 3D probe X0 on T (Zero tab X, corner BL). Y0 stands."
 
 [[setups.operations]]
 id = "face-to-width"

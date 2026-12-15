@@ -1,50 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" width="840" height="470" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, both views to scale at 4 px/mm from the blank's height (1.580 in = 40.132 mm) and skimmed thickness (.355 in = 9.017 mm). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Shown at the same moment in both views: second pass Y-.1247 (-3.168 mm from fixed jaw Y0) at X midway, at Z1.2300 (31.242 mm, edge_level_mm), .020 off the 1.250 bar (hatched). Blank on edge on two inner 1 in parallels, machined BK flat against the fixed jaw, 1/8 in vise rod (part-rest) on a 1-3/8 in parallel against the moving jaw pressing raw Front mid-grip; B to the LEFT (X0). Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, both views to scale at 4 px/mm from the blank's height (1.580 in = 40.132 mm) and skimmed thickness (.355 in = 9.017 mm). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Shown at the same moment in both views: second pass Y-.1247 (-3.168 mm from fixed jaw Y0) at X midway, at Z1.2300 (31.242 mm, edge_level_mm), .020 off the 1.250 bar (hatched). Blank on edge on two inner 3/4 in parallels (skim_parallel_height_mm; rule T-grip, the plan's Grip note: the jaw tops 1.0195 above them, .2105 under the cut), machined BK flat against the fixed jaw, 1/8 in vise rod (part-rest) on a 1-1/4 in parallel (skim_rod_parallel_height_mm) against the moving jaw pressing raw Front mid-grip; B to the LEFT (X0). Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="840" height="470"/>
   <text class="title" x="20" y="24">pn-pen-frame-04-left-face, along and across the jaws, to scale (4 px/mm): BK on fixed jaw + rod, L skimmed</text>
   <text class="title" x="80" y="54">Along the jaws (fixed jaw behind)</text>
   <rect class="fixture-vise" x="50" y="425" width="380" height="14"/>
   <path class="clamp" d="M50 245.22L430 245.22L433 251.21L430 257.21L433 263.2L430 269.19L433 275.18L430 281.18L433 287.17L430 293.16L433 299.16L430 305.15L433 311.14L430 317.13L433 323.13L430 329.12L433 335.11L430 341.11L433 347.1L430 353.09L433 359.08L430 365.08L433 371.07L430 377.06L433 383.06L430 389.05L433 395.04L430 401.03L433 407.03L430 413.02L433 419.01L430 425L50 425L47 419.01L50 413.02L47 407.03L50 401.03L47 395.04L50 389.05L47 383.06L50 377.06L47 371.07L50 365.08L47 359.08L50 353.09L47 347.1L50 341.11L47 335.11L50 329.12L47 323.13L50 317.13L47 311.14L50 305.15L47 299.16L50 293.16L47 287.17L50 281.18L47 275.18L50 269.19L47 263.2L50 257.21L47 251.21Z"/>
-  <path class="paper" d="M85 323.4L395 323.4L398 329.75L395 336.1L398 342.45L395 348.8L398 355.15L395 361.5L398 367.85L395 374.2L398 380.55L395 386.9L398 393.25L395 399.6L398 405.95L395 412.3L398 418.65L395 425L85 425L82 418.65L85 412.3L82 405.95L85 399.6L82 393.25L85 386.9L82 380.55L85 374.2L82 367.85L85 361.5L82 355.15L85 348.8L82 342.45L85 336.1L82 329.75Z"/>
-  <path class="fixture-support" d="M85 323.4L395 323.4L398 329.75L395 336.1L398 342.45L395 348.8L398 355.15L395 361.5L398 367.85L395 374.2L398 380.55L395 386.9L398 393.25L395 399.6L398 405.95L395 412.3L398 418.65L395 425L85 425L82 418.65L85 412.3L82 405.95L85 399.6L82 393.25L85 386.9L82 380.55L85 374.2L82 367.85L85 361.5L82 355.15L85 348.8L82 342.45L85 336.1L82 329.75Z"/>
-  <rect class="part-kept" x="159.74" y="196.4" width="160.53" height="127"/>
-  <rect class="part-removed" x="159.74" y="196.4" width="160.53" height="2.03"/>
-  <path class="cutter" d="M265.4 192.34L265.4 96.83L261.17 99.83L256.93 96.83L252.7 99.83L248.47 96.83L244.23 99.83L240 96.83L235.77 99.83L231.53 96.83L227.3 99.83L223.07 96.83L218.83 99.83L214.6 96.83L214.6 192.34A25.4 6.1 0 0 0 265.4 192.34Z"/>
-  <line class="arrow" x1="274" y1="138" x2="354" y2="138"/>
-  <text class="label" x="274" y="128">passes along X</text>
-  <line class="datum" x1="90" y1="198.43" x2="155" y2="198.43"/>
-  <text class="datum-label" x="86" y="203.43" text-anchor="end">Z{{process.edge_level_mm:in.4dot}}</text>
-  <line class="datum" x1="159.74" y1="168" x2="159.74" y2="192"/>
-  <text class="datum-label" x="153" y="184" text-anchor="end">X0 (B)</text>
-  <text class="label" x="326" y="184">T</text>
-  <line class="datum" x1="20" y1="323.4" x2="80" y2="323.4"/>
-  <text class="datum-label" x="20" y="456">Z0 inner 1 in parallels' top</text>
-  <line class="leader" x1="36" y1="442" x2="36" y2="325.4"/>
+  <path class="paper" d="M85 348.8L395 348.8L398 355.15L395 361.5L398 367.85L395 374.2L398 380.55L395 386.9L398 393.25L395 399.6L398 405.95L395 412.3L398 418.65L395 425L85 425L82 418.65L85 412.3L82 405.95L85 399.6L82 393.25L85 386.9L82 380.55L85 374.2L82 367.85L85 361.5L82 355.15Z"/>
+  <path class="fixture-support" d="M85 348.8L395 348.8L398 355.15L395 361.5L398 367.85L395 374.2L398 380.55L395 386.9L398 393.25L395 399.6L398 405.95L395 412.3L398 418.65L395 425L85 425L82 418.65L85 412.3L82 405.95L85 399.6L82 393.25L85 386.9L82 380.55L85 374.2L82 367.85L85 361.5L82 355.15Z"/>
+  <rect class="part-kept" x="159.74" y="221.8" width="160.53" height="127"/>
+  <rect class="part-removed" x="159.74" y="221.8" width="160.53" height="2.03"/>
+  <path class="cutter" d="M265.4 217.74L265.4 122.23L261.17 125.23L256.93 122.23L252.7 125.23L248.47 122.23L244.23 125.23L240 122.23L235.77 125.23L231.53 122.23L227.3 125.23L223.07 122.23L218.83 125.23L214.6 122.23L214.6 217.74A25.4 6.1 0 0 0 265.4 217.74Z"/>
+  <line class="arrow" x1="274" y1="163.4" x2="354" y2="163.4"/>
+  <text class="label" x="274" y="153.4">passes along X</text>
+  <line class="datum" x1="90" y1="223.83" x2="155" y2="223.83"/>
+  <text class="datum-label" x="86" y="228.83" text-anchor="end">Z{{process.edge_level_mm:in.4dot}}</text>
+  <line class="datum" x1="159.74" y1="193.4" x2="159.74" y2="217.4"/>
+  <text class="datum-label" x="153" y="209.4" text-anchor="end">X0 (B)</text>
+  <text class="label" x="326" y="209.4">T</text>
+  <line class="datum" x1="20" y1="348.8" x2="80" y2="348.8"/>
+  <text class="datum-label" x="20" y="456">Z0 inner 3/4 in parallels' top</text>
+  <line class="leader" x1="36" y1="442" x2="36" y2="350.8"/>
   <text class="label-on-clamp" x="422" y="268" text-anchor="end">fixed jaw</text>
   <text class="label-on-clamp" x="422" y="284" text-anchor="end">(behind)</text>
   <text class="title" x="515" y="54">Across the jaws (fixed jaw right)</text>
   <rect class="fixture-vise" x="530" y="425" width="168.76" height="14"/>
   <rect class="clamp" x="530" y="245.22" width="60" height="179.78"/>
   <rect class="clamp" x="638.76" y="245.22" width="60" height="179.78"/>
-  <rect class="fixture-support" x="590" y="285.3" width="12.7" height="139.7"/>
-  <circle class="part-rest" cx="596.35" cy="278.95" r="6.35"/>
-  <rect class="fixture-support" x="602.7" y="323.4" width="12.7" height="101.6"/>
-  <rect class="fixture-support" x="626.06" y="323.4" width="12.7" height="101.6"/>
-  <rect class="part-kept" x="602.7" y="196.4" width="36.07" height="127"/>
-  <rect class="part-removed" x="602.7" y="196.4" width="36.07" height="2.03"/>
-  <path class="cutter" d="M651.49 192.34L651.49 96.83L647.26 99.83L643.03 96.83L638.79 99.83L634.56 96.83L630.33 99.83L626.09 96.83L621.86 99.83L617.63 96.83L613.39 99.83L609.16 96.83L604.93 99.83L600.69 96.83L600.69 192.34A25.4 6.1 0 0 0 651.49 192.34Z"/>
+  <rect class="fixture-support" x="590" y="298" width="12.7" height="127"/>
+  <circle class="part-rest" cx="596.35" cy="291.65" r="6.35"/>
+  <rect class="fixture-support" x="602.7" y="348.8" width="12.7" height="76.2"/>
+  <rect class="fixture-support" x="626.06" y="348.8" width="12.7" height="76.2"/>
+  <rect class="part-kept" x="602.7" y="221.8" width="36.07" height="127"/>
+  <rect class="part-removed" x="602.7" y="221.8" width="36.07" height="2.03"/>
+  <path class="cutter" d="M651.49 217.74L651.49 122.23L647.26 125.23L643.03 122.23L638.79 125.23L634.56 122.23L630.33 125.23L626.09 122.23L621.86 125.23L617.63 122.23L613.39 125.23L609.16 122.23L604.93 125.23L600.69 122.23L600.69 217.74A25.4 6.1 0 0 0 651.49 217.74Z"/>
   <line class="datum" x1="638.76" y1="68" x2="638.76" y2="245.22"/>
   <text class="datum-label" x="644" y="80">Y0 (BK)</text>
   <text class="label-on-clamp" x="560" y="340" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="668.76" y="340" text-anchor="middle">fixed</text>
   <text class="label" x="518" y="206" text-anchor="end">1/8 in vise rod on</text>
-  <text class="label" x="518" y="222" text-anchor="end">1-3/8 in parallel</text>
-  <line class="leader" x1="522" y1="212" x2="594" y2="273"/>
-  <circle class="leader-dot" cx="594" cy="273" r="2"/>
+  <text class="label" x="518" y="222" text-anchor="end">1-1/4 in parallel</text>
+  <line class="leader" x1="522" y1="212" x2="594" y2="286"/>
+  <circle class="leader-dot" cx="594" cy="286" r="2"/>
   <text class="label" x="710" y="198">Skim edge up to</text>
   <text class="label" x="710" y="214">{{process.edge_level_mm:in.4dot}}: becomes L.</text>
-  <text class="label" x="710" y="370">two inner 1 in</text>
+  <text class="label" x="710" y="246">Jaw tops .21 under</text>
+  <text class="label" x="710" y="262">the cut.</text>
+  <line class="leader" x1="708" y1="250" x2="698.76" y2="245.22"/>
+  <circle class="leader-dot" cx="698.76" cy="245.22" r="2"/>
+  <text class="label" x="710" y="370">two inner 3/4 in</text>
   <text class="label" x="710" y="386">parallels</text>
-  <line class="leader" x1="708" y1="376" x2="632.4" y2="386"/>
-  <circle class="leader-dot" cx="632.4" cy="386" r="2"/>
+  <line class="leader" x1="708" y1="376" x2="632.4" y2="390"/>
+  <circle class="leader-dot" cx="632.4" cy="390" r="2"/>
 </svg>
