@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 3 (sh-column-clamp-02-mating). Rule T22: machined B on fixed jaw, 1/8 in vise rod on 3rd 1-1/2 in parallel against moving jaw, skims M square to B for all 6 blanks. Across jaws 4 px/mm, plan 3 px/mm. -->
+  <!-- Setup 3 (sh-column-clamp-02-mating). Rule T22: machined B on fixed jaw, 1/8 in vise rod on a 3rd 1-1/4 in parallel (other set) against moving jaw, skims M square to B for all 6 blanks. Rule T-grip: 1-1/4 in parallels, jaw tops .5195 above them, .2105 under the .730 cut. Across jaws 4 px/mm, plan 3 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="18" y="22">{{setup.mating-face-skim}} (sh-column-clamp-02-mating): B on fixed jaw + vise rod, skim mating face M</text>
   <text class="title" x="30" y="48">Across the jaws (4 px/mm)</text>
@@ -9,26 +9,31 @@
   <rect class="clamp" x="265.0" y="215.2" width="42.0" height="179.8"/>
   <text class="label-on-clamp" x="157.1" y="383.0" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="286.0" y="383.0" text-anchor="middle">fixed</text>
-  <rect class="fixture-support" x="190.8" y="242.6" width="12.7" height="152.4"/>
-  <rect class="fixture-support" x="252.3" y="242.6" width="12.7" height="152.4"/>
-  <rect class="fixture-support" x="178.1" y="242.6" width="12.7" height="152.4"/>
-  <circle class="part-rest" cx="184.5" cy="236.2" r="6.3"/>
-  <rect class="part-kept" x="190.8" y="168.4" width="74.2" height="74.2"/>
-  <rect class="part-removed" x="190.8" y="166.4" width="74.2" height="2.0"/>
-  <line class="active-face" x1="190.8" y1="168.4" x2="265.0" y2="168.4"/>
-  <path class="cutter" d="M257.0 162.3L257.0 92.0L250.7 95.0L244.3 92.0L238.0 95.0L231.6 92.0L225.3 95.0L218.9 92.0L212.6 95.0L206.2 92.0L206.2 162.3A25.4 6.1 0 0 0 257.0 162.3Z"/>
-  <line class="datum" x1="265.0" y1="140.4" x2="265.0" y2="170.4"/>
-  <text class="datum-label" x="270.0" y="152.4">Y0 (B)</text>
-  <line class="datum" x1="311.0" y1="242.6" x2="329.0" y2="242.6"/>
-  <text class="datum-label" x="333.0" y="246.6">Z0 (parallels)</text>
+  <rect class="fixture-support" x="190.8" y="268.0" width="12.7" height="127.0"/>
+  <rect class="fixture-support" x="252.3" y="268.0" width="12.7" height="127.0"/>
+  <rect class="fixture-support" x="178.1" y="268.0" width="12.7" height="127.0"/>
+  <circle class="part-rest" cx="184.5" cy="261.6" r="6.3"/>
+  <rect class="part-kept" x="190.8" y="193.8" width="74.2" height="74.2"/>
+  <rect class="part-removed" x="190.8" y="191.8" width="74.2" height="2.0"/>
+  <line class="active-face" x1="190.8" y1="193.8" x2="265.0" y2="193.8"/>
+  <path class="cutter" d="M257.0 187.7L257.0 117.4L250.7 120.4L244.3 117.4L238.0 120.4L231.6 117.4L225.3 120.4L218.9 117.4L212.6 120.4L206.2 117.4L206.2 187.7A25.4 6.1 0 0 0 257.0 187.7Z"/>
+  <line class="datum" x1="265.0" y1="165.8" x2="265.0" y2="195.8"/>
+  <text class="datum-label" x="270.0" y="177.8">Y0 (B)</text>
+  <line class="datum" x1="311.0" y1="268.0" x2="329.0" y2="268.0"/>
+  <text class="datum-label" x="333.0" y="272.0">Z0 (parallels)</text>
   <text class="label-halo" x="28" y="76">skim .020 -> mating face M (square to B)</text>
-  <text class="label" x="317.0" y="296.6">raw face</text>
-  <line class="leader" x1="313.0" y1="292.6" x2="227.9" y2="242.6"/>
-  <circle class="leader-dot" cx="227.9" cy="242.6" r="2.2"/>
-  <text class="label" x="28" y="138">1/8 in vise rod on</text>
-  <text class="label" x="28" y="154">3rd 1-1/2 in parallel</text>
-  <line class="leader" x1="138" y1="158" x2="182.5" y2="233.2"/>
-  <circle class="leader-dot" cx="182.5" cy="233.2" r="2.2"/>
+  <text class="label" x="317.0" y="232.0">jaw tops .210</text>
+  <text class="label" x="317.0" y="248.0">under the cut</text>
+  <line class="leader" x1="313.0" y1="228.0" x2="300.0" y2="215.2"/>
+  <circle class="leader-dot" cx="300.0" cy="215.2" r="2.2"/>
+  <text class="label" x="317.0" y="306.6">raw face</text>
+  <line class="leader" x1="313.0" y1="302.6" x2="227.9" y2="268.0"/>
+  <circle class="leader-dot" cx="227.9" cy="268.0" r="2.2"/>
+  <text class="label" x="28" y="138">1/8 in vise rod on a</text>
+  <text class="label" x="28" y="154">3rd 1-1/4 in parallel</text>
+  <text class="label" x="28" y="170">(inner pair matched)</text>
+  <line class="leader" x1="138" y1="174" x2="182.5" y2="258.6"/>
+  <circle class="leader-dot" cx="182.5" cy="258.6" r="2.2"/>
   <text class="label" x="28" y="428">Work stop rod not shown in side view.</text>
   <rect class="clamp" x="466.0" y="122.0" width="204.2" height="26.0"/>
   <rect class="clamp" x="466.0" y="213.2" width="204.2" height="26.0"/>
