@@ -18,12 +18,16 @@ file's retract.
 
 Route (the agent's for speed, owner rulings 2026-11-21; plan text in
 ``plan.toml``): one 3/4 in square 1018 blank 1.45-1.50 long per run, the
-bar's length along the bracket's height. Lying on the 1-1/2 in parallels
-(fixtures.parallels-lms-1232): ch-pivot-bracket-01-west skims the west side W;
-with machined W against the fixed jaw and the 1/8 in vise rod on a third
-1-1/2 in parallel against the moving jaw, ch-pivot-bracket-02-inboard skims
-the inboard face I square to W; with W down on the two inner parallels,
-machined I against the fixed jaw and the vise rod on the raw opposite face,
+bar's length along the bracket's height. Each vise setup's parallels follow
+rule T-grip (owner ruling 2026-12-12: the lowest cut at least 1/8 in over
+the jaw tops, on the owned parallel that leaves the least such air; the
+plan's Grip note, which also records Setups 5-7's exceptions). Lying on the
+1-1/4 in parallels (fixtures.parallels-lms-1232): ch-pivot-bracket-01-west
+skims the west side W; with machined W against the fixed jaw and the 1/8 in
+vise rod on a third 1-1/4 in parallel against the moving jaw,
+ch-pivot-bracket-02-inboard skims the inboard face I square to W; with W
+down on two inner 1-3/8 in parallels, machined I against the fixed jaw and
+the vise rod on a third against the raw opposite face,
 ch-pivot-bracket-03-width faces the east side E to the width parallel to W
 and square to I. Upright on the 1 in parallels gripped on machined W and E
 with machined I plumbed against a 1-2-3 block: ch-pivot-bracket-04-seat faces
@@ -131,8 +135,9 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
-# parallels' length: upright on the 1 in pair, lying on the 1-1/2 in pair,
-# both of the 6 in long set (shop-equipment fixtures.parallels-lms-1232).
+# parallels' length: upright on the 1 in pair, lying on the 1-1/4, 1-3/8 or
+# 1-1/2 in pair, all of the 6 in long set (shop-equipment
+# fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 6 * IN
 # The arch outline's allowed stray of the cutter centre from its offset.
@@ -366,9 +371,10 @@ def _jaws_with_rod(
     jaw_w: float,
     rod_dia: float,
 ) -> list[dict[str, Any]]:
-    """Vise jaws and the 1/8 in vise rod lying on a third 1-1/2 in parallel
-    against the moving jaw: fixed jaw at Y = 0, vise rod at Y = [-across -
-    rod_dia, -across] up to Z = rod_dia, moving jaw pushed out by rod_dia."""
+    """Vise jaws and the 1/8 in vise rod lying on a third parallel, as tall
+    as the inner two, against the moving jaw: fixed jaw at Y = 0, vise rod
+    at Y = [-across - rod_dia, -across] up to Z = rod_dia, moving jaw pushed
+    out by rod_dia."""
     mid = (x[0] + x[1]) / 2
     span = (mid - jaw_w / 2, mid + jaw_w / 2)
     return [
@@ -683,16 +689,30 @@ def context(
         if op["hole_depth_mm"] != key or op["peck"] != peck:
             raise ValueError(f"{op['tool']}: hole_depth_mm or peck is not the recipe's")
 
-    # Vise: upright on the 1 in pair, lying on the 1-1/2 in risers.
-    upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
-    lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
-    _agree(plan, "upright_grip_mm", upright_grip)
-    _agree(plan, "lying_grip_mm", lying_grip)
+    # Vise (rule T-grip, the plan's Grip note): upright on the 1 in pair
+    # (Setups 5 and 8), lying on the 1-1/4 in pair for the skims (Setups
+    # 2-3), the 1-3/8 in pair for the width (Setup 4) and the 1-1/2 in pair
+    # for the arch and the step (Setups 6-7). The vise rod lies on its outer
+    # parallel inside the grip of Setups 3 and 4.
+    grips = {}
+    for key, parallels in (
+        ("upright_grip_mm", "parallel_height_mm"),
+        ("skim_grip_mm", "skim_parallel_height_mm"),
+        ("width_grip_mm", "width_parallel_height_mm"),
+        ("lying_grip_mm", "riser_height_mm"),
+    ):
+        grips[key] = p["vise_jaw_height_mm"] - p[parallels]
+        _agree(plan, key, grips[key])
+    upright_grip = grips["upright_grip_mm"]
+    skim_grip = grips["skim_grip_mm"]
+    width_grip = grips["width_grip_mm"]
+    lying_grip = grips["lying_grip_mm"]
     rod_dia = p["vise_rod_dia_mm"]
-    if not 0 < rod_dia < lying_grip:
-        raise ValueError(
-            f"vise rod Ø{rod_dia:.3f} does not sit inside the {lying_grip:.3f} lying grip"
-        )
+    for grip in (skim_grip, width_grip):
+        if not 0 < rod_dia < grip:
+            raise ValueError(
+                f"vise rod Ø{rod_dia:.3f} does not sit inside the {grip:.3f} grip"
+            )
     if arch_bottom <= lying_grip or ear <= lying_grip:
         raise ValueError("the arch or the step's floor reaches the jaw tops")
     # The Haas 03-0060 sits in the Weldon holder at its fixed stick-out
@@ -1130,9 +1150,9 @@ def context(
 
     lying = (0.0, blank_max)
     keep = {
-        "west": jaws(lying_grip, lying, (-section, 0.0)),
-        "inboard": _jaws_with_rod(lying_grip, lying, west_level, jaw_w, rod_dia),
-        "width": _jaws_with_rod(lying_grip, lying, inboard_level, jaw_w, rod_dia),
+        "west": jaws(skim_grip, lying, (-section, 0.0)),
+        "inboard": _jaws_with_rod(skim_grip, lying, west_level, jaw_w, rod_dia),
+        "width": _jaws_with_rod(width_grip, lying, inboard_level, jaw_w, rod_dia),
         "seat": jaws(
             upright_grip - (blank_min - seat_skim), (0.0, inboard_level), (-width, 0.0)
         )

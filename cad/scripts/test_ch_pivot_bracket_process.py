@@ -144,7 +144,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("width_stepover_mm", 3.4, "width_stepover_mm"),
         ("seat_stepover_mm", 3.4, "seat_stepover_mm"),
         ("width_level_mm", 1.27, "width_level_mm"),
-        ("vise_rod_dia_mm", 8.0, "vise rod"),
+        ("vise_rod_dia_mm", 12.0, "vise rod"),
         # The Weldon holder's fixed stick-out leaves its face clear of the stock.
         ("half_mill_projection_mm", 10.0, "holder's face"),
         ("hold_spot_dia_mm", 4.6, "not under its drill"),
@@ -153,6 +153,10 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("tap_stack_max_mm", 270.0, "tap_stack_max_mm"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
         ("riser_height_mm", 30.0, "lying_grip_mm"),
+        ("skim_grip_mm", 6.8453, "skim_grip_mm"),
+        ("skim_parallel_height_mm", 38.1, "skim_grip_mm"),
+        ("width_grip_mm", 13.1953, "width_grip_mm"),
+        ("width_parallel_height_mm", 31.75, "width_grip_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
