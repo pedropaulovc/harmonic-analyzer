@@ -15,8 +15,8 @@ twist drills' 118° point, the machine's Z top for the tap files' retract,
 the approach, safe and clearance heights, the face overhang and the vise
 jaws' depth (keep-out shapes only).
 
-Route (plan text in ``plan.toml``): the blank stands upright on two 1 in
-parallels in the vise, bottom end up: mg-magnifying-clamp-01-bottom faces the bottom, spots and
+Route (plan text in ``plan.toml``): the blank stands upright on two 3/4 in
+parallels in the vise (rule T-grip, the plan's Grip note), bottom end up: mg-magnifying-clamp-01-bottom faces the bottom, spots and
 drills the rod hole (#43); mg-magnifying-clamp-02-rod-tap brings the tap guide over it for tapping by
 hand. It then lies corner up between the parallels: mg-magnifying-clamp-03-cross-bore spots the corner
 and drills F through both corners. Upright again, top end up: mg-magnifying-clamp-04-top faces the
@@ -65,6 +65,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # starts on whatever the mill last held, and each tap file before its
 # retract (the tap guide).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): cam_nc
+# fails the task on a vise setup whose parallels break it.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (tools off the mill, the saw, the tap and the files, are
 # not).
