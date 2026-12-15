@@ -192,6 +192,8 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(ctx) -> N
         # The shim band the traveler prints: 26 ga's .0159 is not its floor.
         ("shim_thickness_min_mm", 0.4039, "shim_thickness_min_mm"),
         ("shim_thickness_max_mm", 0.9, "shim_thickness_max_mm"),
+        ("depth_grip_mm", 6.5, "depth_grip_mm"),
+        ("depth_jaw_air_mm", 3.2, "depth_jaw_air_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -218,6 +220,25 @@ def test_the_height_stacks_clear_the_jaw_floor_and_still_grip(stack_in, detail) 
     p["height_stack_mm"] = stack_in * 25.4
     p["height_grip_mm"] = p["vise_jaw_height_mm"] - p["height_stack_mm"]
     p["height_jaw_clear_mm"] = p["height_target_mm"] - p["height_grip_mm"]
+    with pytest.raises(ValueError, match=detail):
+        _context(plan)
+
+
+@pytest.mark.parametrize(
+    ("stack_in", "detail"),
+    [
+        # The bare 1-1/2 in parallels: the last level .112 over the jaw tops.
+        (1.5, "rule T-grip"),
+        # The sets' next height, 1-5/8 in: the jaws grip under 6 mm.
+        (1.625, "vise_grip_min_mm"),
+    ],
+)
+def test_the_depth_stacks_leave_an_eighth_over_the_jaws_and_still_grip(stack_in, detail) -> None:
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["depth_stack_mm"] = stack_in * 25.4
+    p["depth_grip_mm"] = p["vise_jaw_height_mm"] - p["depth_stack_mm"]
+    p["depth_jaw_air_mm"] = p["depth_target_mm"] - p["depth_grip_mm"]
     with pytest.raises(ValueError, match=detail):
         _context(plan)
 
