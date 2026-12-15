@@ -106,16 +106,14 @@ def _apply_hindsight_isolation(
     hindsight_config: Path | str | None = None,
 ) -> dict[str, str]:
     """Strip inherited HINDSIGHT_* env vars and disable Hindsight hooks/MCP."""
-    for name in tuple(os.environ):
-        if name.upper().startswith("HINDSIGHT_"):
-            if mode == "subprocess":
-                env.pop(name, None)
-            else:
-                env[name] = ""
     if mode == "subprocess":
         for name in tuple(env):
             if name.upper().startswith("HINDSIGHT_"):
                 env.pop(name, None)
+    else:
+        for name in tuple(os.environ):
+            if name.upper().startswith("HINDSIGHT_"):
+                env[name] = ""
     env["HINDSIGHT_DISABLED"] = "true"
     env["HINDSIGHT_DISABLE_HOOKS"] = "1"
     if hindsight_config is not None:
@@ -401,13 +399,13 @@ def _cleanup_error(phase, exc, emit, diagnostics):
 async def _sdk(*, key, config, schema, model, effort, session_id, cwd, remaining, startup, settings, emit, diagnostics, provenance):
     from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient
     home = Path(provenance["private_home"])
+    session_dir = home / "sdk"
+    session_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     hindsight_config = _write_hindsight_disabled_config(home)
     env = environment(key.api_key, hindsight_config=hindsight_config)
     # The system prompt and tools are identical across attempts: their TTL,
     # like every message's, comes from the unkeyed lifetime module.
     env.update(_cache_ttl.CLAUDE_CODE_CACHE_TTL_ENV)
-    session_dir = home / "sdk"
-    session_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     env.update(HOME=str(home), USERPROFILE=str(home))
     provenance["sdk_session_dir"] = str(session_dir)
     env["CLAUDE_CONFIG_DIR"] = str(session_dir)
@@ -563,15 +561,16 @@ async def _broker(executable, register_secret, remaining, startup):
         yield {"OMP_AUTH_BROKER_URL": url, "OMP_AUTH_BROKER_TOKEN": token,
                "OMP_AUTH_BROKER_SNAPSHOT_TTL_MS": "0"}
         return
-    hindsight_dir = Path(tempfile.mkdtemp(prefix="machrev-broker-hindsight-"))
-    hindsight_config = _write_hindsight_disabled_config(hindsight_dir)
-    env = _apply_hindsight_isolation(dict(os.environ), mode="subprocess", hindsight_config=hindsight_config)
-    env.pop("OMP_AUTH_BROKER_URL", None)
-    env.pop("OMP_AUTH_BROKER_TOKEN", None)
+    hindsight_dir = None
     proc = None
     broker = None
     drain = None
     try:
+        hindsight_dir = Path(tempfile.mkdtemp(prefix="machrev-broker-hindsight-"))
+        hindsight_config = _write_hindsight_disabled_config(hindsight_dir)
+        env = _apply_hindsight_isolation(dict(os.environ), mode="subprocess", hindsight_config=hindsight_config)
+        env.pop("OMP_AUTH_BROKER_URL", None)
+        env.pop("OMP_AUTH_BROKER_TOKEN", None)
         async with startup_timeout("OMP credential broker", min(startup, remaining())):
             # OMP's first token creation is not exclusive. Coordinate our
             # parallel workers before starting brokers against the same vault.
@@ -627,23 +626,26 @@ async def _broker(executable, register_secret, remaining, startup):
         yield {"OMP_AUTH_BROKER_URL": url, "OMP_AUTH_BROKER_TOKEN": token,
                "OMP_AUTH_BROKER_SNAPSHOT_TTL_MS": "0"}
     finally:
-        for child in (proc, broker):
-            if child is not None:
-                if child.returncode is None:
-                    try:
-                        child.kill()
-                    except ProcessLookupError:
+        try:
+            for child in (proc, broker):
+                if child is not None:
+                    if child.returncode is None:
+                        try:
+                            child.kill()
+                        except ProcessLookupError:
+                            pass
+            if proc is not None:
+                await proc.communicate()
+            if broker is not None:
+                if drain is not None:
+                    await drain
+                else:
+                    while await broker.stdout.read(65536):
                         pass
-        if proc is not None:
-            await proc.communicate()
-        if broker is not None:
-            if drain is not None:
-                await drain
-            else:
-                while await broker.stdout.read(65536):
-                    pass
-            await broker.wait()
-        shutil.rmtree(hindsight_dir, ignore_errors=True)
+                await broker.wait()
+        finally:
+            if hindsight_dir is not None:
+                shutil.rmtree(hindsight_dir, ignore_errors=True)
 
 
 async def _omp_version(executable, remaining, startup, emit, provenance):

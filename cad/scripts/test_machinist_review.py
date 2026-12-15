@@ -942,6 +942,10 @@ def test_sdk_review_disables_hindsight_and_cleans_up_config(tmp_path, sdk_transp
 
 def test_omp_broker_and_version_disable_hindsight(tmp_path, monkeypatch):
     import machinist_review_transport as transport
+    isolated_home = tmp_path / "home"
+    isolated_home.mkdir()
+    monkeypatch.setenv("HOME", str(isolated_home))
+    monkeypatch.setenv("USERPROFILE", str(isolated_home))
     monkeypatch.setenv("HINDSIGHT_DISABLED", "false")
     monkeypatch.setenv("HINDSIGHT_DISABLE_HOOKS", "0")
     monkeypatch.setenv("HINDSIGHT_CONFIG", "/host/hindsight-must-not-be-used.json")
@@ -989,6 +993,49 @@ def test_omp_broker_and_version_disable_hindsight(tmp_path, monkeypatch):
         assert cfg and parsed == {"disabled": True}
     # Broker temp hindsight config is cleaned up on exit.
     assert not Path(seen_configs[1][0]).exists()
+
+
+def test_omp_session_disables_hindsight(tmp_path, monkeypatch):
+    import machinist_review_transport as transport
+    home = tmp_path / "machrev-home-omp"
+    cwd = home / "machrev-attempt"
+    cwd.mkdir(parents=True)
+    monkeypatch.setenv("HINDSIGHT_DISABLED", "false")
+    monkeypatch.setenv("HINDSIGHT_DISABLE_HOOKS", "0")
+    monkeypatch.setenv("HINDSIGHT_CONFIG", "/host/hindsight-must-not-be-used.json")
+    monkeypatch.setenv("HINDSIGHT_API_TOKEN", "host-hindsight-token")
+    monkeypatch.setenv("HINDSIGHT_API_URL", "https://hindsight.invalid")
+    captured = {}
+    class StopAfterSpawn(RuntimeError):
+        pass
+    async def fake_exec(*_cmd, env=None, **_kwargs):
+        captured["env"] = dict(env or {})
+        cfg = captured["env"].get("HINDSIGHT_CONFIG")
+        captured["config"] = json.loads(Path(cfg).read_text(encoding="utf-8")) if cfg else None
+        raise StopAfterSpawn("captured env")
+    monkeypatch.setattr(transport.asyncio, "create_subprocess_exec", fake_exec)
+    with pytest.raises(StopAfterSpawn):
+        asyncio.run(transport._omp_session(
+            executable="omp",
+            broker_env={"OMP_AUTH_BROKER_URL": "http://127.0.0.1:1", "OMP_AUTH_BROKER_TOKEN": "tok"},
+            config={"system_prompt": "sys", "prompt": "user"},
+            schema={"type": "object"},
+            model="claude-opus-5-5",
+            effort="medium",
+            cwd=str(cwd),
+            remaining=lambda: 10,
+            startup=5,
+            emit=lambda *_: None,
+            diagnostics=[],
+            provenance={"private_home": str(home)},
+        ))
+    env = captured["env"]
+    assert env["HINDSIGHT_DISABLED"] == "true"
+    assert env["HINDSIGHT_DISABLE_HOOKS"] == "1"
+    assert env["HINDSIGHT_CONFIG"] == str(home / "hindsight-disabled.json")
+    assert captured["config"] == {"disabled": True}
+    assert "HINDSIGHT_API_TOKEN" not in env
+    assert "HINDSIGHT_API_URL" not in env
 
 
 @pytest.mark.parametrize("user_sid,initial_owner", [
