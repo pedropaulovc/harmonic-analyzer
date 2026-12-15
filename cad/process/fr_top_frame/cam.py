@@ -134,6 +134,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 )
 # Every file runs after a new clamping or a re-run: each loads its tool.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): cam_nc
+# fails the task on a vise setup whose parallels break it.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's
 # tool list among these.
 CAM_TOOLS = (

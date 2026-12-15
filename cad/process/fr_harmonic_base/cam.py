@@ -106,6 +106,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # Every program loads its own first tool: each runs in a setup of its own (or
 # after a clamp move), and the taps' guide must set its length.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): cam_nc
+# fails the task on a vise setup whose parallels break it.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the hand tools, the collets and taps are not).
 CAM_TOOLS = ("em-3-8", "spot", "drill-43", "drill-7", "chamfer", "spotface-em", "stub-4", "drill-21", "tap-guide")

@@ -47,6 +47,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("fr-nameplate-01-sheet", (
 # The file loads its own end mill (M6, the tool setter): the setup starts on
 # whatever the mill last held.
 LOAD_FIRST_TOOL = ("fr-nameplate-01-sheet",)
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): cam_nc
+# fails the task on a vise setup whose parallels break it.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-sixteenth",)

@@ -131,6 +131,9 @@ CLAMPINGS = (
 # Every program loads its first tool (M6, the tool setter): each runs after a
 # new clamping on whatever the mill last held.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): cam_nc
+# fails the task on a vise setup whose parallels break it.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's
 # tool list among these.
 CAM_TOOLS = ("em-3-8", "spot", "drill-13-32", "drill-5-16", "chamfer")
