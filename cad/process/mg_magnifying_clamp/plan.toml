@@ -171,6 +171,13 @@ half_mill_projection_min_mm = 25.4
 # and countersink 1-7/8 in. Bounded by their whole length below the chuck.
 drill_f_oal_mm = 104.775
 centre_drill_oal_mm = 47.625
+# Setup 3 (lying corner up), the least each stands out of the chuck: its
+# deepest point goes .68 (the centre drill's spot) and 1.21 (the F drill's
+# point) under the jaw tops; .85 and 1.35 keep the chuck's nose .17 and .14
+# over them (cam.py holds each to the 1.0 mm jaw-clearance floor), and leave
+# over 1.0 of the centre drill in the chuck.
+spot_projection_min_mm = 21.59
+drill_f_projection_min_mm = 34.29
 # The upright setups' tallest stock: the longest blank less the bottom skim.
 upright_top_max_mm = 32.512
 # Deepest tips above the parallels: Setup 2, the rod hole's #43 point in the
@@ -310,7 +317,7 @@ uses = ["square", "probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 3/4 in parallels, 1/8 in thick, one against each jaw. The blank upright on them, BOTTOM end up (either end of a fresh blank), gripped on flat A (to the fixed jaw) and its opposite, a corner pointing LEFT and one RIGHT, centred on the jaws. Rest the blank lightly on the parallels, snug the vise, and plumb its LEFT corner with the combination square before tightening (do not hammer the sawn end flat onto the parallels). Its sawn top stands at most {{cad.blank_length_max_mm:in.2f}} above the parallels ({{process.upright_top_max_mm:in.2f}} once faced), the lower {{process.upright_grip_mm:in.2dot}} of it in the jaws; the faced end stands at least 1/8 in over the jaw tops (rule T-grip)."
+holding = "Two 3/4 in parallels, 1/8 in thick, one against each jaw. The blank upright on them, BOTTOM end up (either end of a fresh blank), gripped on flat A (to the fixed jaw) and its opposite, a corner pointing LEFT and one RIGHT, centred on the jaws. Rest the blank lightly on the parallels, snug the vise, and plumb its LEFT corner with the combination square before tightening (do not hammer the sawn end flat onto the parallels). Its sawn top stands at most {{cad.blank_length_max_mm:in.2f}} above the parallels ({{process.upright_top_max_mm:in.2f}} once faced), the lower {{process.upright_grip_mm:in.2dot}} of it in the jaws; the faced end stands at least 1/8 in over the jaw tops."
 zero = { offset = "`G54`", x = "the hex axis", y = "the hex axis; +Y toward the fixed jaw", z = "the faced bottom end" }
 datum = "Programs mg-magnifying-clamp-01-bottom and mg-magnifying-clamp-02-rod-tap."
 diagram = { file = "diagrams/bottom.svg", alt = "Looking along the jaws, to scale: the blank upright on two parallels in the vise, bottom end up as sawn; the 1/2 in end mill on the first of its two passes faces it, the skim hatched." }
@@ -446,7 +453,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-clamp-03-cross-bore (`M6 T2`, centre drill; set 2800): spot the top corner Ø{{process.corner_spot_dia_mm:in.3dot}} at X {{cad.bore_height_mm:in.4dot}}, on the axis."
+instruction = "Run mg-magnifying-clamp-03-cross-bore (`M6 T2`, centre drill; set 2800): spot the top corner Ø{{process.corner_spot_dia_mm:in.3dot}} at X {{cad.bore_height_mm:in.4dot}}, on the axis. At least {{process.spot_projection_min_mm:in.2dot}} out of the chuck: it reaches .68 below the jaw tops."
 settings = "clamp-spot-brass"
 milling_cuts = [
   { name = "corner spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.corner_spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = "{{cad.bore_height_mm}}" },
@@ -458,7 +465,7 @@ speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{cad.ac_mm}}" }
-instruction = "Same file, `M6 T4`: F drill through both corners, no peck, its full diameter {{process.cross_drill_past_mm:in.3dot}} past the lower corner, into the air past the parallels' ends; set 2400. At least 1.35 out of its collet or chuck: it reaches 1.21 below the jaw tops."
+instruction = "Same file, `M6 T4`: F drill through both corners, no peck, its full diameter {{process.cross_drill_past_mm:in.3dot}} past the lower corner, into the air past the parallels' ends; set 2400. At least {{process.drill_f_projection_min_mm:in.2f}} out of its collet or chuck: it reaches 1.21 below the jaw tops."
 fluid = "drill"
 settings = "clamp-drill-f-brass"
 hole_depth_mm = "{{cad.ac_mm}}"

@@ -125,6 +125,9 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
         ("face_stepover_mm", 5.0, "two passes"),
         ("drill_f_feed_per_min_mm", 300.0, "not its setting"),
         ("upright_grip_mm", 20.0, "upright_grip_mm"),
+        # Setup 3's chuck noses down to the jaw tops on the 3/4 in parallels.
+        ("spot_projection_min_mm", 17.5, "chuck's nose"),
+        ("drill_f_projection_min_mm", 31.0, "chuck's nose"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:

@@ -111,6 +111,9 @@ PARALLEL_LENGTH_MM = 6 * IN
 PARALLEL_ON_BED_MIN_MM = 0.5 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
+# The least the chuck's nose stands over the jaw tops (the shop's cutter
+# floor, cad/config/shop-equipment/cnc.toml cnc.jaw-clearance).
+JAW_CLEAR_MIN_MM = 1.0
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -420,6 +423,19 @@ def context(
     cross_jaw_top = grip - corner_top
     cross_clear = max(0.0, cross_jaw_top) + CLEAR_MM
     _agree(plan, "cross_tip_height_mm", corner_top + cross_tip)
+    # Lying corner up, the centre drill's spot and the F drill's point go
+    # cross_jaw_top plus their depth below the jaw tops: each stands out of
+    # the chuck far enough that the chuck's nose stays the jaw-clearance
+    # floor over them.
+    for key, deepest in (
+        ("spot_projection_min_mm", corner_spot),
+        ("drill_f_projection_min_mm", -cross_tip),
+    ):
+        under_jaws = cross_jaw_top + deepest
+        if p[key] - under_jaws < JAW_CLEAR_MIN_MM:
+            raise ValueError(
+                f"process.{key} {p[key]:g}: the tool reaches {under_jaws:.3f} under the jaw tops, so the chuck's nose would come within {JAW_CLEAR_MIN_MM} mm of them"
+            )
     if bore_y - bore["dia"][1] / 2 <= p["cross_parallel_end_mm"]:
         raise ValueError("the parallels reach under the bore")
     # The parallels' left ends cross_parallel_out_mm out past the jaws' left
