@@ -173,6 +173,20 @@ def test_an_upcut_end_mill_is_refused() -> None:
         _context(plan)
 
 
+def test_the_old_layout_with_the_cutter_inside_the_jaw_clearance_floor_is_refused() -> None:
+    # The .100 layout before rule T-grip: the 1/16 in end mill's edge passed
+    # 0.965 mm off the fixed jaw's face, under cnc.jaw-clearance's 1.0 mm.
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"].update(
+        part_margin_y_mm=2.54,
+        clip_spring_edge_y_mm=-2.54,
+        blank_a_front_margin_mm=5.588,
+        blank_b_front_margin_mm=6.096,
+    )
+    with pytest.raises(ValueError, match="jaw-clearance floor"):
+        _context(plan)
+
+
 def _seed(ctx: dict, pick, change) -> dict:
     """``ctx`` with the first line that ``pick`` accepts replaced by
     ``change(line)``."""
