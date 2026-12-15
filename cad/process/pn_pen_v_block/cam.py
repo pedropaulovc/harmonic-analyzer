@@ -1636,8 +1636,10 @@ def context(
         # beside P.  Below the top the point moves sideways only along the
         # neck faces, short of the stop, never into the neck between them or
         # the body past the stop (a box the point may not enter: a pinpoint
-        # cutter, 0.01); the cone stands under the jaws' tops by its reach
-        # there at the breaks' depth, the most it ever does.
+        # cutter, 0.01).  Against the jaws and parallels the cone counts by
+        # its radius at the jaws' tops; on the 1-1/4 in parallels its point
+        # stays above them, so it counts as the same pinpoint (0.01): a zero
+        # radius would switch the check off.
         [
             f"{name}@3",
             "holes",
@@ -1649,7 +1651,7 @@ def context(
         [
             f"{name}@3",
             "keep_out",
-            {"radius": max(0.0, flat_grip - (height - leg)), "boxes": keep["top"]},
+            {"radius": max(0.01, flat_grip - (height - leg)), "boxes": keep["top"]},
         ],
         [
             f"{name}@3",
@@ -1749,7 +1751,9 @@ def context(
             "pn-pen-v-block-07-top-bore": {
                 # Section 3 runs the 90° pointed chamfer cone; its radius at the jaw
                 # top is flat_grip - (height - leg), not the full 1/2 in shank radius.
-                "radii": {3: max(0.0, flat_grip - (height - leg))},
+                # Its point stays above the 1-1/4 in parallels' jaw tops: a pinpoint
+                # (0.01) keeps the cutter check live.
+                "radii": {3: max(0.01, flat_grip - (height - leg))},
             },
         },
         supports={
