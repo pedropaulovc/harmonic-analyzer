@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+import _cam_fixtures
 import _cam_programs
 import _gcode
 import _process_plans
@@ -139,7 +140,11 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("hold_spot_dia_mm", 4.7, "not under its drill"),
         ("tap_reach_max_mm", 15.5, "tap_reach_max_mm"),
         ("step_grip_mm", 11.0, "step_grip_mm"),
-        ("vise_rod_dia_mm", 14.0, "vise_rod_dia_mm"),
+        # The 1-1/4 in parallels' grip Setups 2 and 3 stood on before rule T-grip.
+        ("depth_grip_mm", 13.1953, "depth_grip_mm"),
+        ("width_grip_mm", 13.1953, "width_grip_mm"),
+        # Over Setup 3's 1 in parallels' grip, under Setup 2's.
+        ("vise_rod_dia_mm", 20.0, "vise_rod_dia_mm"),
         ("far_face_stock_mm", 0.5, "depth_top_mm"),
         ("vise_foot_inset_mm", -60.0, "vise_foot_inset_mm"),
         ("vise_step_inset_mm", -50.1269, "vise_step_inset_mm"),
@@ -176,6 +181,54 @@ def test_a_step_floor_below_the_jaw_tops_is_refused() -> None:
 
 def _jaw() -> float:
     return PLAN["parameters"]["vise_jaw_height_mm"]
+
+
+def _lowest_face(ctx: dict, program: str) -> float:
+    return min(
+        kwargs["z"]
+        for name, check, kwargs in ctx["expect"]
+        if name == program and check == "face_passes"
+    )
+
+
+def test_the_lying_parallels_are_rule_t_grips_pick(ctx) -> None:
+    # Rule T-grip (owner 2026-12-12, cnc.toml [cnc.vise-grip]): Setups 2
+    # and 3 stand on the owned parallels that leave the faced top at least
+    # 1/8 in over the jaw tops with the least such air, gripping at least the
+    # shop's limits. Setup 5's step has no such height (1-1/2 in grips under
+    # a third of the part), so the plan keeps its 1-3/8 in pair and says why.
+    params = PLAN["parameters"]
+    rule = cam_nc.vise_grip_rule()
+    limits = SHOP["limits"]
+
+    def pick(riser: str, part_height: float, cut: float):
+        return _cam_fixtures.choose_parallel(
+            rule["parallel_heights_mm"],
+            params[riser],
+            cut - (_jaw() - params[riser]),
+            stickout_min=rule["stickout_after_cut_min_mm"],
+            jaw_height=_jaw(),
+            grip_needed=max(
+                limits["vise_grip_min_mm"],
+                limits["vise_grip_fraction_min"] * part_height,
+            ),
+        )
+
+    depth = pick(
+        "depth_riser_height_mm",
+        params["blank_z_mm"],
+        _lowest_face(ctx, "dt-arbor-pedestal-01-depth"),
+    )
+    width = pick(
+        "width_riser_height_mm",
+        params["blank_x_mm"],
+        _lowest_face(ctx, "dt-arbor-pedestal-02-width"),
+    )
+    for riser, choice in (("depth_riser_height_mm", depth), ("width_riser_height_mm", width)):
+        assert choice.height is not None, choice.reason
+        assert params[riser] == pytest.approx(choice.height), riser
+    step = pick("step_riser_height_mm", params["depth_top_mm"], params["step_floor_mm"])
+    assert step.height is None and "grip the part" in step.reason
 
 
 def test_the_rigidity_holds_are_the_plans(ctx) -> None:
