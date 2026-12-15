@@ -142,6 +142,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # starts on whatever the mill last held, and a hand-tap file is its tool
 # change.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): cam_nc
+# fails the task on a vise setup whose parallels break it.
+ENFORCE_GRIP = True
 # The programs every blank runs, and the operation each posts.
 SHARED = {
     "sh-column-clamp-01-bottom": "bottom_face",
