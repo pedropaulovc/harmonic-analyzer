@@ -882,6 +882,162 @@ def test_omp_oauth_environment_never_inherits_the_api_proxy(monkeypatch):
     assert transport.environment()["ANTHROPIC_OAUTH_TOKEN"] == ""
 
 
+def test_hindsight_environment_isolated_in_sdk_and_subprocess_modes(tmp_path, monkeypatch):
+    import machinist_review_transport as transport
+    monkeypatch.setattr(os, "environ", {})
+    monkeypatch.setenv("HINDSIGHT_DISABLED", "false")
+    monkeypatch.setenv("HINDSIGHT_DISABLE_HOOKS", "0")
+    monkeypatch.setenv("HINDSIGHT_CONFIG", "/host/hindsight-must-not-be-used.json")
+    monkeypatch.setenv("HINDSIGHT_API_TOKEN", "host-hindsight-token")
+    monkeypatch.setenv("HINDSIGHT_API_URL", "https://hindsight.invalid")
+    monkeypatch.setenv("hindsight_custom", "mixed-case-canary")
+    cfg_path = transport._write_hindsight_disabled_config(tmp_path)
+    assert json.loads(cfg_path.read_text(encoding="utf-8")) == {"disabled": True}
+    if os.name != "nt":
+        assert (cfg_path.stat().st_mode & 0o777) == 0o600
+    sdk = transport.environment("selected-canary", hindsight_config=cfg_path)
+    assert sdk["HINDSIGHT_DISABLED"] == "true"
+    assert sdk["HINDSIGHT_DISABLE_HOOKS"] == "1"
+    assert sdk["HINDSIGHT_CONFIG"] == str(cfg_path)
+    assert sdk["HINDSIGHT_API_TOKEN"] == ""
+    assert sdk["HINDSIGHT_API_URL"] == ""
+    assert sdk["hindsight_custom"] == ""
+    sub = transport.environment(mode="subprocess", hindsight_config=cfg_path)
+    assert sub["HINDSIGHT_DISABLED"] == "true"
+    assert sub["HINDSIGHT_DISABLE_HOOKS"] == "1"
+    assert sub["HINDSIGHT_CONFIG"] == str(cfg_path)
+    assert "HINDSIGHT_API_TOKEN" not in sub
+    assert "HINDSIGHT_API_URL" not in sub
+    assert "hindsight_custom" not in sub
+
+
+def test_sdk_review_disables_hindsight_and_cleans_up_config(tmp_path, sdk_transport, monkeypatch):
+    monkeypatch.setenv("HINDSIGHT_DISABLED", "false")
+    monkeypatch.setenv("HINDSIGHT_DISABLE_HOOKS", "0")
+    monkeypatch.setenv("HINDSIGHT_CONFIG", "/host/hindsight-must-not-be-used.json")
+    monkeypatch.setenv("HINDSIGHT_API_TOKEN", "host-hindsight-token")
+    monkeypatch.setenv("HINDSIGHT_API_URL", "https://hindsight.invalid")
+    captured = {}
+    orig_write = sdk_transport.transport._write_hindsight_disabled_config
+    def spy_write(directory):
+        path = orig_write(directory)
+        captured["path"] = path
+        captured["content"] = json.loads(path.read_text(encoding="utf-8"))
+        return path
+    monkeypatch.setattr(sdk_transport.transport, "_write_hindsight_disabled_config", spy_write)
+    review = mr.review_package(
+        mr.ReviewPackage("sample", "part", (_png_source(tmp_path / "sheet.png"),)),
+        reviewer="claude", report_dir=tmp_path / "reports", retries=0,
+    )
+    assert review.passed
+    env = sdk_transport.clients[0].options.env
+    assert env["HINDSIGHT_DISABLED"] == "true"
+    assert env["HINDSIGHT_DISABLE_HOOKS"] == "1"
+    assert env["HINDSIGHT_CONFIG"] == str(captured["path"])
+    assert env["HINDSIGHT_API_TOKEN"] == ""
+    assert env["HINDSIGHT_API_URL"] == ""
+    assert captured["content"] == {"disabled": True}
+    assert not captured["path"].exists()
+
+
+def test_omp_broker_and_version_disable_hindsight(tmp_path, monkeypatch):
+    import machinist_review_transport as transport
+    isolated_home = tmp_path / "home"
+    isolated_home.mkdir()
+    monkeypatch.setenv("HOME", str(isolated_home))
+    monkeypatch.setenv("USERPROFILE", str(isolated_home))
+    monkeypatch.setenv("HINDSIGHT_DISABLED", "false")
+    monkeypatch.setenv("HINDSIGHT_DISABLE_HOOKS", "0")
+    monkeypatch.setenv("HINDSIGHT_CONFIG", "/host/hindsight-must-not-be-used.json")
+    monkeypatch.setenv("HINDSIGHT_API_TOKEN", "host-hindsight-token")
+    seen_envs = []
+    seen_configs = []
+    class FakeProc:
+        def __init__(self, stdout_data, lines=()):
+            self.returncode = 0
+            self._stdout = stdout_data
+            self._lines = list(lines)
+            self.stdout = self
+        async def communicate(self):
+            return self._stdout, b""
+        async def readline(self):
+            return self._lines.pop(0) if self._lines else b""
+        async def read(self, _n):
+            return b""
+        async def wait(self):
+            return 0
+        def kill(self):
+            pass
+    async def fake_exec(*cmd, env=None, **_kwargs):
+        seen_envs.append(dict(env or {}))
+        cfg = (env or {}).get("HINDSIGHT_CONFIG")
+        seen_configs.append((cfg, json.loads(Path(cfg).read_text(encoding="utf-8")) if cfg else None))
+        if "--version" in cmd:
+            return FakeProc(b"omp 19.4.9\n")
+        if "token" in cmd:
+            return FakeProc(b'{"token": "broker-tok"}')
+        return FakeProc(b"", lines=[b"listening on http://127.0.0.1:43210\n"])
+    monkeypatch.setattr(transport.asyncio, "create_subprocess_exec", fake_exec)
+    monkeypatch.delenv("OMP_AUTH_BROKER_URL", raising=False)
+    monkeypatch.delenv("OMP_AUTH_BROKER_TOKEN", raising=False)
+    async def run_both():
+        await transport._omp_version("omp", lambda: 5, 5, lambda *_: None, {"private_home": str(tmp_path)})
+        async with transport._broker("omp", lambda _s: None, lambda: 5, 5):
+            pass
+    asyncio.run(run_both())
+    assert len(seen_envs) == 3
+    for env, (cfg, parsed) in zip(seen_envs, seen_configs):
+        assert env["HINDSIGHT_DISABLED"] == "true"
+        assert env["HINDSIGHT_DISABLE_HOOKS"] == "1"
+        assert "HINDSIGHT_API_TOKEN" not in env
+        assert cfg and parsed == {"disabled": True}
+    # Broker temp hindsight config is cleaned up on exit.
+    assert not Path(seen_configs[1][0]).exists()
+
+
+def test_omp_session_disables_hindsight(tmp_path, monkeypatch):
+    import machinist_review_transport as transport
+    home = tmp_path / "machrev-home-omp"
+    cwd = home / "machrev-attempt"
+    cwd.mkdir(parents=True)
+    monkeypatch.setenv("HINDSIGHT_DISABLED", "false")
+    monkeypatch.setenv("HINDSIGHT_DISABLE_HOOKS", "0")
+    monkeypatch.setenv("HINDSIGHT_CONFIG", "/host/hindsight-must-not-be-used.json")
+    monkeypatch.setenv("HINDSIGHT_API_TOKEN", "host-hindsight-token")
+    monkeypatch.setenv("HINDSIGHT_API_URL", "https://hindsight.invalid")
+    captured = {}
+    class StopAfterSpawn(RuntimeError):
+        pass
+    async def fake_exec(*_cmd, env=None, **_kwargs):
+        captured["env"] = dict(env or {})
+        cfg = captured["env"].get("HINDSIGHT_CONFIG")
+        captured["config"] = json.loads(Path(cfg).read_text(encoding="utf-8")) if cfg else None
+        raise StopAfterSpawn("captured env")
+    monkeypatch.setattr(transport.asyncio, "create_subprocess_exec", fake_exec)
+    with pytest.raises(StopAfterSpawn):
+        asyncio.run(transport._omp_session(
+            executable="omp",
+            broker_env={"OMP_AUTH_BROKER_URL": "http://127.0.0.1:1", "OMP_AUTH_BROKER_TOKEN": "tok"},
+            config={"system_prompt": "sys", "prompt": "user"},
+            schema={"type": "object"},
+            model="claude-opus-5-5",
+            effort="medium",
+            cwd=str(cwd),
+            remaining=lambda: 10,
+            startup=5,
+            emit=lambda *_: None,
+            diagnostics=[],
+            provenance={"private_home": str(home)},
+        ))
+    env = captured["env"]
+    assert env["HINDSIGHT_DISABLED"] == "true"
+    assert env["HINDSIGHT_DISABLE_HOOKS"] == "1"
+    assert env["HINDSIGHT_CONFIG"] == str(home / "hindsight-disabled.json")
+    assert captured["config"] == {"disabled": True}
+    assert "HINDSIGHT_API_TOKEN" not in env
+    assert "HINDSIGHT_API_URL" not in env
+
+
 @pytest.mark.parametrize("user_sid,initial_owner", [
     ("S-1-5-21-1000", "S-1-5-32-544"),  # Elevated administrator default owner.
     ("S-1-5-18", "S-1-5-18"),  # SYSTEM is already its own TokenUser.
