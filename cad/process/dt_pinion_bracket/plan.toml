@@ -186,6 +186,12 @@ ream_2510_feed_per_min_mm = 45.72
 # thick, 6 in long): the set's 1-1/2 in parallels, one against each jaw, so
 # the blank's face B and, on edge, the strap's round ends stand above the jaw
 # tops. One height, no stack (the set has the 1-1/2 in pair).
+# Rule T-grip (owner ruling 2026-12-12, cnc.toml cnc.vise-grip) has no owned
+# parallel for Setup 2, so the 1-1/2 in stay: face B is skimmed to .360,
+# .090 over the jaw tops. The next height, 1-5/8, would stand it .215 over
+# but grip the blank only .145 (3.67 mm, under vise_grip_min_mm's 6 mm), and
+# no lower one leaves .125. Setup 4 mills nothing at the jaws. cam.py leaves
+# ENFORCE_GRIP off for Setup 2.
 riser_height_mm = 38.1
 parallel_thickness_mm = 3.175
 # The 6 in parallels are longer than the blank: both centred along the jaws,

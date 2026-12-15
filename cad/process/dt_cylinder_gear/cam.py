@@ -53,6 +53,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # Each file runs on its tool already mounted and touched off on the gang:
 # the tool setter cannot measure a horizontal disc.
 LOAD_FIRST_TOOL: tuple[str, ...] = ()
+# Rule T-grip (owner ruling 2026-12-12, cnc.toml cnc.vise-grip): a vise
+# setup off the rule's parallel fails the post (cam_nc.grip_report).
+ENFORCE_GRIP = True
 # The plan's tools the mill runs.
 CAM_TOOLS = ("cutter", "notch-saw")
 IN = 25.4

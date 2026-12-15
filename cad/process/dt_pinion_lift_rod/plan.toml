@@ -156,6 +156,14 @@ s4_collet_grip_mm = 40.0
 # jaws, 1/16 in clear of each (two parallels would fill the 1/4 in gap and
 # take the grip off the rod); the rod lying on its top edge along the jaws,
 # gripped on its O.D.; the cutter works down between the jaw faces.
+# Rule T-grip (owner ruling 2026-12-12, cnc.toml cnc.vise-grip) has no
+# owned parallel here, so the 1 in stays. The flats lie .012 under the O.D.
+# top; to stand them .125 over the jaw tops the parallel would be 1.657 in,
+# over the set's tallest: 1-5/8 leaves them .093 over and grips the rod only
+# .145 (3.67 mm, under vise_grip_min_mm's 6 mm). Neither can both flats lie
+# off the jaws: their inner ends are 155.2 mm apart, under the 158.7 mm jaw
+# width, so the front flat is cut at the jaws' right end, between their faces
+# (cam.py's jaw_side_clearance). cam.py leaves ENFORCE_GRIP off for it.
 riser_height_mm = 25.4
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
