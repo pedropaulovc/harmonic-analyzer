@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 6 (sh-column-clamp-05-length). Two blanks upright on four 5/8 in parallels (both owned pairs, 6 in long bridging both ground bed slideways, one matched pair under each blank), faced ends down, stacked front-to-back across Y on machined B and Top (2 x .630 = 1.260 nominal, 1.280 max), both M faces flush on the left. Across jaws and plan at 3.2 px/mm. Work stop rod (3/8 in) centred on the seam, its end against both LEFT faces (M); the 1-2-3 block (1 x 2 in face down, 2 in across the jaws) on the jaw tops above it flushes the first pair and checks every pair. -->
+  <!-- Setup 6 (sh-column-clamp-05-length). Two blanks upright on four 1/2 in parallels (the lowest owned, rule T-grip: jaw tops 1.2695 above them; both owned pairs, 6 in long bridging both ground bed slideways, one matched pair under each blank), faced ends down, stacked front-to-back across Y on machined B and Top (2 x .630 = 1.260 nominal, 1.280 max), both M faces flush on the left. Across jaws and plan at 3.2 px/mm. Work stop rod (3/8 in) centred on the seam, its end against both LEFT faces (M); the 1-2-3 block (1 x 2 in face down, 2 in across the jaws) on the jaw tops above it flushes the first pair and checks every pair. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="18" y="22">{{setup.other-end-width-two}} (sh-column-clamp-05-length): two blanks on four 5/8 in parallels, face to width</text>
+  <text class="title" x="18" y="22">{{setup.other-end-width-two}} (sh-column-clamp-05-length): two blanks on four 1/2 in parallels, face to width</text>
   <text class="title" x="28" y="48">Across the jaws (3.2 px/mm)</text>
   <text class="title" x="480" y="48">From above (3.2 px/mm)</text>
   <rect class="fixture-vise" x="123.6" y="398.0" width="206.4" height="16.0"/>
@@ -9,31 +9,31 @@
   <rect class="clamp" x="278.0" y="254.2" width="38.0" height="143.8"/>
   <text class="label-on-clamp" x="156.6" y="386.0" text-anchor="middle">mov</text>
   <text class="label-on-clamp" x="297.0" y="386.0" text-anchor="middle">fix</text>
-  <rect class="fixture-support" x="267.8" y="347.2" width="10.2" height="50.8"/>
-  <rect class="fixture-support" x="226.8" y="347.2" width="10.2" height="50.8"/>
-  <rect class="fixture-support" x="216.6" y="347.2" width="10.2" height="50.8"/>
-  <rect class="fixture-support" x="175.6" y="347.2" width="10.2" height="50.8"/>
-  <rect class="part-kept" x="226.8" y="193.6" width="51.2" height="153.6"/>
-  <rect class="part-removed" x="226.8" y="182.2" width="51.2" height="11.4"/>
-  <text class="label" x="252.4" y="293.2" text-anchor="middle">1</text>
-  <rect class="part-kept" x="175.6" y="193.6" width="51.2" height="153.6"/>
-  <rect class="part-removed" x="175.6" y="182.2" width="51.2" height="11.4"/>
-  <text class="label" x="201.2" y="293.2" text-anchor="middle">2</text>
-  <line class="active-face" x1="175.6" y1="193.6" x2="278.0" y2="193.6"/>
-  <path class="cutter" d="M254.8 188.7L254.8 92.0L249.7 95.0L244.6 92.0L239.6 95.0L234.5 92.0L229.4 95.0L224.3 92.0L219.2 95.0L214.2 92.0L214.2 188.7A20.3 4.9 0 0 0 254.8 188.7Z"/>
-  <line class="datum" x1="278.0" y1="158.2" x2="278.0" y2="186.2"/>
-  <text class="datum-label" x="283.0" y="170.2">Y0 (B)</text>
-  <line class="datum" x1="320.0" y1="347.2" x2="338.0" y2="347.2"/>
-  <text class="datum-label" x="342.0" y="351.2">Z0 (parallels)</text>
+  <rect class="fixture-support" x="267.8" y="357.4" width="10.2" height="40.6"/>
+  <rect class="fixture-support" x="226.8" y="357.4" width="10.2" height="40.6"/>
+  <rect class="fixture-support" x="216.6" y="357.4" width="10.2" height="40.6"/>
+  <rect class="fixture-support" x="175.6" y="357.4" width="10.2" height="40.6"/>
+  <rect class="part-kept" x="226.8" y="203.8" width="51.2" height="153.6"/>
+  <rect class="part-removed" x="226.8" y="192.4" width="51.2" height="11.4"/>
+  <text class="label" x="252.4" y="303.4" text-anchor="middle">1</text>
+  <rect class="part-kept" x="175.6" y="203.8" width="51.2" height="153.6"/>
+  <rect class="part-removed" x="175.6" y="192.4" width="51.2" height="11.4"/>
+  <text class="label" x="201.2" y="303.4" text-anchor="middle">2</text>
+  <line class="active-face" x1="175.6" y1="203.8" x2="278.0" y2="203.8"/>
+  <path class="cutter" d="M254.8 198.9L254.8 102.2L249.7 105.2L244.6 102.2L239.6 105.2L234.5 102.2L229.4 105.2L224.3 102.2L219.2 105.2L214.2 102.2L214.2 198.9A20.3 4.9 0 0 0 254.8 198.9Z"/>
+  <line class="datum" x1="278.0" y1="168.4" x2="278.0" y2="196.4"/>
+  <text class="datum-label" x="283.0" y="180.4">Y0 (B)</text>
+  <line class="datum" x1="320.0" y1="357.4" x2="338.0" y2="357.4"/>
+  <text class="datum-label" x="342.0" y="361.4">Z0 (parallels)</text>
   <text class="label" x="24" y="138">1/2 in end mill,</text>
   <text class="label" x="24" y="154">levels to Z 1.8900</text>
-  <line class="leader" x1="138" y1="150" x2="212.2" y2="156.0"/>
-  <circle class="leader-dot" cx="212.2" cy="156.0" r="2.2"/>
-  <text class="label" x="24" y="346">four 5/8 in parallels</text>
+  <line class="leader" x1="138" y1="150" x2="212.2" y2="166.2"/>
+  <circle class="leader-dot" cx="212.2" cy="166.2" r="2.2"/>
+  <text class="label" x="24" y="346">four 1/2 in parallels</text>
   <text class="label" x="24" y="362">(one pair per blank,</text>
   <text class="label" x="24" y="378">bridging bed ways)</text>
-  <line class="leader" x1="146" y1="364" x2="180.7" y2="367.2"/>
-  <circle class="leader-dot" cx="180.7" cy="367.2" r="2.2"/>
+  <line class="leader" x1="146" y1="366" x2="180.7" y2="377.4"/>
+  <circle class="leader-dot" cx="180.7" cy="377.4" r="2.2"/>
   <text class="label" x="24" y="430">Work stop rod not shown in side view.</text>
   <rect class="clamp" x="476.0" y="122.0" width="163.3" height="26.0"/>
   <rect class="clamp" x="476.0" y="250.4" width="163.3" height="26.0"/>
