@@ -48,6 +48,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # 01 loads the 1/4 end mill from the tool setter; 02 runs on the gear cutter
 # already on its arbor and touched off, which the setter cannot measure.
 LOAD_FIRST_TOOL: tuple[str, ...] = ("pd-transgear-feed-pinion-01-flat",)
+# Rule T-grip (cad/config/shop-equipment cnc.toml cnc.vise-grip):
+# cam:pd_transgear_feed_pinion fails on a vise setup off the parallels the
+# rule picks.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs.
 CAM_TOOLS = ("endmill", "cutter")
 SETTING = "gear-cutter-32dp-1018"

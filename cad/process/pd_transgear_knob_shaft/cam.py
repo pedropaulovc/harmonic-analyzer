@@ -49,6 +49,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # The file runs on the gear cutter already on its arbor and touched off on
 # the piece: the tool setter cannot measure it.
 LOAD_FIRST_TOOL: tuple[str, ...] = ()
+# Rule T-grip (cad/config/shop-equipment cnc.toml cnc.vise-grip):
+# cam:pd_transgear_knob_shaft fails on a vise setup off the parallels the rule
+# picks.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs.
 CAM_TOOLS = ("cutter",)
 IN = 25.4

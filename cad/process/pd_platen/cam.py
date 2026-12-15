@@ -86,6 +86,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # starts on whatever the mill last held, and each tap file before its
 # retract (the tap guide).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment cnc.toml cnc.vise-grip): cam:pd_platen
+# fails on a vise setup off the parallels the rule picks.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the tap, the files and the scrapers are not).
 CAM_TOOLS = ("em-half", "spot", "drill-50", "drill-27", "em-quarter", "tap-guide")
