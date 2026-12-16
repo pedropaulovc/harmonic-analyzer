@@ -176,7 +176,7 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value) -> None:
             {"tab_thickness_mm": 1.0, "tab_ligament_mm": -0.27},
             "cuts through the cavity tabs",
         ),
-        # Setups 5 and 6's jacks moved in under the web (inside the pocket square).
+        # Setups 5 and 6's jacks moved in under the web (inside the pocket).
         ({"rim_jack_x_mm": 69.85, "rim_jack_y_mm": 63.5}, "not on the rim"),
         # The front jacks drawn back toward the middle: file 15's slot runs
         # past the rigidity screen in front of them.
@@ -185,8 +185,9 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value) -> None:
         ({"boss_block_x_mm": 28.0}, "meets a block"),
         # The stud line pushed far enough back that its counterbore leaves the boss.
         ({"stud_y_mm": 37.5, "slab_strap_y_mm": 37.5}, "reaches past the boss"),
-        # Jacks on the rim but drawn in toward the pocket: the slab's corners overhang them.
-        ({"rim_jack_x_mm": 83.0, "rim_jack_y_mm": 83.0}, "past its corner jacks"),
+        # A wider bar: its back corners stand farther behind the corner jacks
+        # than the rigidity screen allows (jacks on the rim always pass it).
+        ({"bar_width_max_mm": 230.0}, "past its corner jacks"),
         # The chamfer mill so far out of the collet that under 2.5 diameters stay in it.
         ({"chamfer_projection_mm": 50.0}, "under 2.5 diameters"),
         # The chamfer mill so short out of the collet that the collet meets the slab.
@@ -275,6 +276,19 @@ def test_the_pocket_walls_cut_conventional_are_caught(ctx, tmp_path) -> None:
     _post(seeded, tmp_path)
     found = _findings(seeded, tmp_path, "fr-rocker-arm-support-04-a-top-walls")
     assert any(f.check == "cut" and "declared climb" in f.detail for f in found), found
+
+
+@pytest.mark.parametrize(("key", "feature"), [("a1_walls", "pockets"), ("cavity", "cavity")])
+def test_the_wall_loops_run_the_length_along_x_and_the_height_along_y(ctx, key, feature) -> None:
+    """The pocket and the cavity are rectangles: the finish loop stands a
+    cutter radius inside the length's walls along X and the height's along Y."""
+    rec = FEATURES["features"][feature]
+    r = PLAN["parameters"]["em_dia_mm"] / 2
+    lines = next(op[2] for job in ctx["jobs"] for op in job["ops"] if op[0] == key)
+    xs = [abs(float(v)) for line in lines if line.startswith("G") for v in re.findall(r"\bX(-?[\d.]+)", line)]
+    ys = [abs(float(v)) for line in lines if line.startswith("G") for v in re.findall(r"\bY(-?[\d.]+)", line)]
+    assert max(xs) == pytest.approx(rec["length_nominal"] / 2 - r, abs=1e-3)
+    assert max(ys) == pytest.approx(rec["height_nominal"] / 2 - r, abs=1e-3)
 
 
 def _path_z(nodes, x: float) -> float:

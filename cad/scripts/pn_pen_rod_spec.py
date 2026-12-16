@@ -184,7 +184,7 @@ DRAWING_REFERENCE_PRECISION = 2
 # (Section and Depth are one "RodSection" global, so the model holds the
 # square), the stud-tap wizard callout, and RV-01's tap wall (TapWallMin on
 # the hidden TapWallReference).  Section is not printed: one SQ size defines
-# a square (fr_rocker_arm_support's WinWidth "SQ POCKET").
+# a square.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "RodProfile": {"Length"},
     "Rod": {"Depth"},

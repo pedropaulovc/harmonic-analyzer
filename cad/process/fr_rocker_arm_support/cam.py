@@ -5,7 +5,7 @@ part's exported ``features.toml`` and the plan/shop TOML, then runs
 :func:`build` inside headless FreeCAD (``freecadcmd``) with that context and
 checks the posted G-code against :func:`expectations`. The support's sizes
 come from the feature export (the end faces, the foot and the top face, the
-slant planes, the web faces, the pocket and cavity squares and their corner
+slant planes, the web faces, the pocket and cavity rectangles and their corner
 radii, the foot holes and the chamfer's leg band); the blank, levels,
 stepovers, allowances, holes' depths and the holding from ``plan.toml``
 ``[parameters]`` and ``milling_cuts``; cutter diameters, speeds and feeds
@@ -70,7 +70,7 @@ Work frames (G54):
   turned end for end about Z (X model -X, Y model -Y); 09-11 turned end
   over end about Y (X model -X, Z model -Z); 12-15 both (Y model -Y, Z
   model -Z). The part is symmetric in X and in Z, so one side's geometry
-  serves both, and the cavity's square and its pinwheel of tabs serve
+  serves both, and the cavity's rectangle and its pinwheel of tabs serve
   every frame.
 
 Toolpath rules (owner rulings 2026-11-16): faces and rough levels zigzag
@@ -373,8 +373,8 @@ def _pecked(
 
 def _geometry(features: dict[str, Any]) -> dict[str, Any]:
     """The support's sizes from the feature export, model frame (mm). The
-    route rests on the part's symmetry in X and Z and on squares centred on
-    the origin: each is checked."""
+    route rests on the part's symmetry in X and Z and on rounded rectangles
+    centred on the origin: each is checked."""
     f = features["features"]
 
     def plane(name: str, axis: str) -> float:
@@ -416,22 +416,23 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
             f"the slant reaches {zt:.4f} at the top, the export {slant['top_half_width_nominal']}"
         )
 
-    def square(name: str) -> tuple[float, float]:
+    def rrect(name: str) -> tuple[float, float, float]:
         rec = f[name]
-        half, rad = rec["size_nominal"] / 2, rec["corner_radius_nominal"]
+        hx, hy = rec["length_nominal"] / 2, rec["height_nominal"] / 2
+        rad = rec["corner_radius_nominal"]
         x0 = rec["at"][0]
         y0 = rec["at"][1]
-        centre_x = x0 + half
+        centre_x = x0 + hx
         # The pocket's "at" is its -X -Y corner, the cavity's its -X +Y corner.
-        centre_y = y0 + half if y0 < 0 else y0 - half
+        centre_y = y0 + hy if y0 < 0 else y0 - hy
         if abs(centre_x) > 1e-6 or abs(centre_y) > 1e-6:
             raise ValueError(
                 f"{name}: not centred on the origin ({centre_x}, {centre_y})"
             )
-        return half, rad
+        return hx, hy, rad
 
-    pocket, pocket_r = square("pockets")
-    cavity, cavity_r = square("cavity")
+    pocket_x, pocket_y, pocket_r = rrect("pockets")
+    cavity_x, cavity_y, cavity_r = rrect("cavity")
     if not math.isclose(f["pockets"]["at"][2], web, abs_tol=1e-6):
         raise ValueError("the pockets' floor is not the web face")
     holes = []
@@ -453,12 +454,14 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "zf": zf,
         "zt": zt,
         "k": k,
-        "pocket": pocket,
+        "pocket_x": pocket_x,
+        "pocket_y": pocket_y,
         "pocket_r": pocket_r,
-        "cavity": cavity,
+        "cavity_x": cavity_x,
+        "cavity_y": cavity_y,
         "cavity_r": cavity_r,
         "holes": holes,
-        "foot_thickness": -pocket - yf,
+        "foot_thickness": -pocket_y - yf,
         "chamfer": float(chamfer["leg_nominal"]),
         "chamfer_band": [float(v) for v in chamfer["leg"]],
         "floor_corner_max": float(f["pockets"]["floor_corner_radius_max"]),
@@ -468,12 +471,12 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
 # --- Heights and the cutter's footprint ----------------------------------------
 
 
-def _rrect_inside(np, x, y, half: float, rad: float):
-    """Inside the square of half-size ``half`` with corners of radius ``rad``,
-    centred on the origin."""
-    ax = np.abs(x) - (half - rad)
-    ay = np.abs(y) - (half - rad)
-    box = (np.abs(x) <= half) & (np.abs(y) <= half)
+def _rrect_inside(np, x, y, hx: float, hy: float, rad: float):
+    """Inside the rectangle of half-sizes ``hx`` × ``hy`` with corners of
+    radius ``rad``, centred on the origin."""
+    ax = np.abs(x) - (hx - rad)
+    ay = np.abs(y) - (hy - rad)
+    box = (np.abs(x) <= hx) & (np.abs(y) <= hy)
     corner = (ax > 0) & (ay > 0)
     return box & (~corner | (ax * ax + ay * ay <= rad * rad))
 
@@ -521,13 +524,14 @@ class _Field:
         self.radius = radius
         self.offsets = _disc(np, radius)
         # The rim's lower edges, just inside the rim.
-        self.edges = (g["yf"] - wall + 1e-9, g["pocket"] - wall + 1e-9)
+        self.edges = (g["yf"] - wall + 1e-9, g["pocket_y"] - wall + 1e-9)
 
     def heights(self, x, y):
         np, g = self.np, self.g
         out = (np.abs(x) > g["xe"] + self.wall) | (np.abs(y) > g["yt"] + self.wall)
         pocket = _rrect_inside(
-            np, x, y, g["pocket"] - self.wall, g["pocket_r"] - self.wall
+            np, x, y, g["pocket_x"] - self.wall, g["pocket_y"] - self.wall,
+            g["pocket_r"] - self.wall,
         )
         rim = g["zf"] - g["k"] * (y - g["yf"]) + self.slant
         h = np.where(out, self.bottom, np.where(pocket, self.floor, rim))
@@ -539,7 +543,8 @@ class _Field:
         np, g = self.np, self.g
         out = (np.abs(x) > g["xe"] + self.wall) | (np.abs(y) > g["yt"] + self.wall)
         pocket = _rrect_inside(
-            np, x, y, g["pocket"] - self.wall, g["pocket_r"] - self.wall
+            np, x, y, g["pocket_x"] - self.wall, g["pocket_y"] - self.wall,
+            g["pocket_r"] - self.wall,
         )
         return ~out & ~pocket
 
@@ -780,39 +785,34 @@ def _raster(
     return lines, entries
 
 
-def _rrect_loop(half: float, rad: float, offset: float, outside: bool, clockwise: bool):
+def _rrect_loop(hx: float, hy: float, rad: float, offset: float, outside: bool, clockwise: bool):
     """The cutter-centre loop at ``offset`` outside (``outside``) or inside a
-    rounded square, as elements (lines and arcs) and as G-code from its
-    start, the middle of its -Y side. Also returns the part outline's
-    elements in the same order and direction (for check_outline)."""
-    h = half + offset if outside else half - offset
-    rc = rad + offset if outside else rad - offset
+    rounded rectangle of half-sizes ``hx`` × ``hy``, as elements (lines and
+    arcs) and as G-code from its start, the middle of its -Y side. Also
+    returns the part outline's elements in the same order and direction (for
+    check_outline)."""
+    d = offset if outside else -offset
+    hx_c, hy_c = hx + d, hy + d
+    rc = rad + d
     if rc <= 0:
         raise ValueError(f"offset {offset} leaves no corner arc in R{rad}")
-    s = half - rad  # corner centres at (±s, ±s)
-    # Anticlockwise sequence from the -Y side's middle.
-    seq = [
-        ("line", (0.0, -h), (s, -h)),
-        ("arc", (s, -h), (h, -s), (s, -s)),
-        ("line", (h, -s), (h, s)),
-        ("arc", (h, s), (s, h), (s, s)),
-        ("line", (s, h), (-s, h)),
-        ("arc", (-s, h), (-h, s), (-s, s)),
-        ("line", (-h, s), (-h, -s)),
-        ("arc", (-h, -s), (-s, -h), (-s, -s)),
-        ("line", (-s, -h), (0.0, -h)),
-    ]
-    part_seq = [
-        ("line", (0.0, -half), (s, -half)),
-        ("arc", (s, -half), (half, -s), (s, -s)),
-        ("line", (half, -s), (half, s)),
-        ("arc", (half, s), (s, half), (s, s)),
-        ("line", (s, half), (-s, half)),
-        ("arc", (-s, half), (-half, s), (-s, s)),
-        ("line", (-half, s), (-half, -s)),
-        ("arc", (-half, -s), (-s, -half), (-s, -s)),
-        ("line", (-s, -half), (0.0, -half)),
-    ]
+    sx, sy = hx - rad, hy - rad  # corner centres at (±sx, ±sy)
+
+    def seq_of(h: float, v: float) -> list[tuple]:
+        # Anticlockwise sequence from the -Y side's middle.
+        return [
+            ("line", (0.0, -v), (sx, -v)),
+            ("arc", (sx, -v), (h, -sy), (sx, -sy)),
+            ("line", (h, -sy), (h, sy)),
+            ("arc", (h, sy), (sx, v), (sx, sy)),
+            ("line", (sx, v), (-sx, v)),
+            ("arc", (-sx, v), (-h, sy), (-sx, sy)),
+            ("line", (-h, sy), (-h, -sy)),
+            ("arc", (-h, -sy), (-sx, -v), (-sx, -sy)),
+            ("line", (-sx, -v), (0.0, -v)),
+        ]
+
+    seq, part_seq = seq_of(hx_c, hy_c), seq_of(hx, hy)
     if clockwise:
         seq = [(e[0], e[2], e[1], *e[3:]) for e in reversed(seq)]
         part_seq = [(e[0], e[2], e[1], *e[3:]) for e in reversed(part_seq)]
@@ -848,7 +848,7 @@ def _elements(part_seq, tol: float) -> list[dict[str, Any]]:
         if e[0] == "arc":
             item["centre"] = [e[3][0], e[3][1]]
         out.append(item)
-    # Drop zero-length lines (a corner-only square).
+    # Drop zero-length lines (a corner-only side).
     return [e for e in out if "centre" in e or math.dist(e["start"], e["end"]) > 1e-9]
 
 
@@ -891,36 +891,36 @@ def _rect_half(xh: float, yh: float, offset: float, joint: float, foot: bool):
     return seq, part
 
 
-def _rrect_half(half: float, rad: float, offset: float, joint: float, foot: bool):
-    """A rounded square's inside cutter path, anticlockwise (climb with M3),
-    cut short at the joint line Y ``joint`` on its X walls: the foot half
+def _rrect_half(hx: float, hy: float, rad: float, offset: float, joint: float, foot: bool):
+    """A rounded rectangle's inside cutter path, anticlockwise (climb with
+    M3), cut short at the joint line Y ``joint`` on its X walls: the foot half
     from the -X wall at the joint down round the -Y side and up the +X wall,
     the top half from the +X wall up round the +Y side and down the -X wall.
-    Also the square's own elements in the same order and direction."""
+    Also the rectangle's own elements in the same order and direction."""
 
-    def seq_of(h: float) -> list[tuple]:
-        s = half - rad
+    def seq_of(h: float, v: float) -> list[tuple]:
+        sx, sy = hx - rad, hy - rad
         if foot:
             return [
-                ("line", (-h, joint), (-h, -s)),
-                ("arc", (-h, -s), (-s, -h), (-s, -s)),
-                ("line", (-s, -h), (s, -h)),
-                ("arc", (s, -h), (h, -s), (s, -s)),
-                ("line", (h, -s), (h, joint)),
+                ("line", (-h, joint), (-h, -sy)),
+                ("arc", (-h, -sy), (-sx, -v), (-sx, -sy)),
+                ("line", (-sx, -v), (sx, -v)),
+                ("arc", (sx, -v), (h, -sy), (sx, -sy)),
+                ("line", (h, -sy), (h, joint)),
             ]
         return [
-            ("line", (h, joint), (h, s)),
-            ("arc", (h, s), (s, h), (s, s)),
-            ("line", (s, h), (-s, h)),
-            ("arc", (-s, h), (-h, s), (-s, s)),
-            ("line", (-h, s), (-h, joint)),
+            ("line", (h, joint), (h, sy)),
+            ("arc", (h, sy), (sx, v), (sx, sy)),
+            ("line", (sx, v), (-sx, v)),
+            ("arc", (-sx, v), (-h, sy), (-sx, sy)),
+            ("line", (-h, sy), (-h, joint)),
         ]
 
     if rad - offset <= 0:
         raise ValueError(f"offset {offset} leaves no corner arc in R{rad}")
-    if not abs(joint) < half - rad:
-        raise ValueError(f"the joint Y{joint:g} is not on the square's straight X walls")
-    return seq_of(half - offset), seq_of(half)
+    if not abs(joint) < hy - rad:
+        raise ValueError(f"the joint Y{joint:g} is not on the rectangle's straight X walls")
+    return seq_of(hx - offset, hy - offset), seq_of(hx, hy)
 
 
 def _clip_loop(nodes, joint: float, foot: bool) -> list[tuple[float, float, float]]:
@@ -1000,22 +1000,22 @@ def _chamfer_path(points, top_z, slope, c: float, e: float):
     return nodes
 
 
-def _rrect_edge(half: float, rad: float, inward: bool, step: float):
-    """Points along a rounded square's edge every ``step``, anticlockwise from
-    the -Y side's middle, each with the unit normal pointing away from the
-    material: inward (into the square) for a pocket or cavity rim."""
-    s = half - rad
+def _rrect_edge(hx: float, hy: float, rad: float, inward: bool, step: float):
+    """Points along a rounded rectangle's edge every ``step``, anticlockwise
+    from the -Y side's middle, each with the unit normal pointing away from
+    the material: inward (into the rectangle) for a pocket or cavity rim."""
+    sx, sy = hx - rad, hy - rad
     pts = []
     segments = [
-        ("line", (0.0, -half), (s, -half), (0, -1)),
-        ("arc", (s, -s), -90.0, 0.0),
-        ("line", (half, -s), (half, s), (1, 0)),
-        ("arc", (s, s), 0.0, 90.0),
-        ("line", (s, half), (-s, half), (0, 1)),
-        ("arc", (-s, s), 90.0, 180.0),
-        ("line", (-half, s), (-half, -s), (-1, 0)),
-        ("arc", (-s, -s), 180.0, 270.0),
-        ("line", (-s, -half), (0.0, -half), (0, -1)),
+        ("line", (0.0, -hy), (sx, -hy), (0, -1)),
+        ("arc", (sx, -sy), -90.0, 0.0),
+        ("line", (hx, -sy), (hx, sy), (1, 0)),
+        ("arc", (sx, sy), 0.0, 90.0),
+        ("line", (sx, hy), (-sx, hy), (0, 1)),
+        ("arc", (-sx, sy), 90.0, 180.0),
+        ("line", (-hx, sy), (-hx, -sy), (-1, 0)),
+        ("arc", (-sx, -sy), 180.0, 270.0),
+        ("line", (-sx, -hy), (0.0, -hy), (0, -1)),
     ]
     sign = -1.0 if inward else 1.0
     for seg in segments:
@@ -1131,7 +1131,7 @@ def context(
     # foot's slant edge to past the mid-plane, the pocket wall from the foot
     # rim to the web; both inside its flutes.
     outline_depth = g["zf"] - bottom
-    wall_depth = g["zf"] - g["k"] * (-g["pocket"] - g["yf"]) - web
+    wall_depth = g["zf"] - g["k"] * (-g["pocket_y"] - g["yf"]) - web
     _agree(plan, "outline_depth_mm", outline_depth)
     _agree(plan, "pocket_wall_depth_mm", wall_depth)
     for name, depth in (
@@ -1148,7 +1148,8 @@ def context(
         )
     # The boss: inside the cavity by the end mill's diameter and a margin,
     # so file 15's slot at the cavity wall never meets it; the studs' nuts on it.
-    cav = g["cavity"]
+    cav_x, cav_y = g["cavity_x"], g["cavity_y"]
+    cav = min(cav_x, cav_y)
     if boss > cav - d - p["boss_margin_mm"] + 1e-9:
         raise ValueError(f"the boss {boss} reaches within the cavity slot's {cav - d}")
     stud_x = p["stud_x_mm"]
@@ -1207,14 +1208,15 @@ def context(
     floor_field = _Field(
         np, g, wall=a, slant=a, floor=web, bottom=bottom, boss=boss, radius=r
     )
-    fy = g["pocket"] - a - r
+    fy = g["pocket_y"] - a - r
+    fx = g["pocket_x"] - a - r
     floor_ys = stations(-fy, fy, step_f)
     floor_link = 1.5 * (floor_ys[1] - floor_ys[0])
     floor_lines: dict[str, list[str]] = {}
     for half in halves:
         half_ys = [y for y in floor_ys if (y >= joint) == (half == "top")][:: 1 if half == "top" else -1]
         passes = [
-            ("x", y, (-fy, fy) if i % 2 == 0 else (fy, -fy)) for i, y in enumerate(half_ys)
+            ("x", y, (-fx, fx) if i % 2 == 0 else (fx, -fx)) for i, y in enumerate(half_ys)
         ]
         floor_lines[half], _ = _raster(
             floor_field, passes, [web], floor_rough, top, clear, floor_link
@@ -1251,7 +1253,9 @@ def context(
     out_parts: dict[str, list[dict[str, Any]]] = {}
     out_leads: dict[str, list[tuple[float, float]]] = {}
     for half in halves:
-        seq, part_seq = _rrect_half(g["pocket"], g["pocket_r"], r, joint, half == "foot")
+        seq, part_seq = _rrect_half(
+            g["pocket_x"], g["pocket_y"], g["pocket_r"], r, joint, half == "foot"
+        )
         wall_leads[half] = [
             (pt[0] - math.copysign(a, pt[0]), pt[1]) for pt in (seq[0][1], seq[-1][2])
         ]
@@ -1274,18 +1278,19 @@ def context(
     slant_xs = stations(-xe, xe, step_s)
     _agree(plan, "slant_station_mm", slant_xs[1] - slant_xs[0])
     y_out = yt + r + APPROACH_MM
-    inner = g["pocket"] - r
-    if not abs(joint) < inner:
+    inner_x = g["pocket_x"] - r
+    inner_y = g["pocket_y"] - r
+    if not abs(joint) < inner_y:
         raise ValueError("the joint does not cross the pocket's X walls")
     slant: dict[str, list[str]] = {}
     for half in halves:
         foot = half == "foot"
         passes = []
         for i, x in enumerate(slant_xs):
-            if abs(x) >= inner:
+            if abs(x) >= inner_x:
                 span = (-y_out, joint) if foot else (joint, y_out)
             else:
-                span = (-y_out, -inner) if foot else (inner, y_out)
+                span = (-y_out, -inner_y) if foot else (inner_y, y_out)
             passes.append(("y", x, span if i % 2 == 0 else span[::-1]))
         # Only where the cutter meets the rim, on the field itself: the walls
         # are final and the floor below, so a pass ends where it leaves the rim.
@@ -1312,7 +1317,7 @@ def context(
     c = g["chamfer"]
     band = g["chamfer_band"]
     legs = {}
-    for name, slope in (("square", 0.0), ("foot", -k), ("top", k)):
+    for name, slope in (("level", 0.0), ("foot", -k), ("top", k)):
         legs[name] = _chamfer_depth(c, slope)
         for leg in legs[name]:
             if not band[0] <= leg <= band[1]:
@@ -1332,7 +1337,9 @@ def context(
     outer_nodes = _chamfer_path(
         outer, [slant_z(pt[1]) for pt in outer], [k * pt[3] for pt in outer], c, e
     )
-    pocket_edge = _rrect_edge(g["pocket"], g["pocket_r"], inward=True, step=1.0)
+    pocket_edge = _rrect_edge(
+        g["pocket_x"], g["pocket_y"], g["pocket_r"], inward=True, step=1.0
+    )
     # Into the material is against the normal (which points into the
     # pocket): the slope there is -k times the material direction's Y.
     pocket_nodes = _chamfer_path(
@@ -1342,7 +1349,7 @@ def context(
         c,
         e,
     )
-    cavity_edge = _rrect_edge(cav, g["cavity_r"], inward=True, step=1.0)
+    cavity_edge = _rrect_edge(cav_x, cav_y, g["cavity_r"], inward=True, step=1.0)
     cavity_nodes = _chamfer_path(
         cavity_edge, [web] * len(cavity_edge), [0.0] * len(cavity_edge), c, e
     )
@@ -1538,12 +1545,15 @@ def context(
     _agree(plan, "tab_ligament_mm", ligament)
     tab_w, tab_at = p["tab_width_mm"], p["tab_station_mm"]
     tab_half = tab_w / 2 + r
-    if tab_at + tab_half > cav - g["cavity_r"] - 1.0 or tab_at - tab_half < 1.0:
-        raise ValueError("a cavity tab reaches a corner arc or the loop's start")
+    # Each tab stands on its own side: the -Y/+Y tabs along X on the cavity's
+    # Y walls, the +X/-X tabs along Y on its X walls.
+    side = {"x": (cav_x, cav_y), "y": (cav_y, cav_x)}
+    for along_half, _wall in side.values():
+        if tab_at + tab_half > along_half - g["cavity_r"] - 1.0 or tab_at - tab_half < 1.0:
+            raise ValueError("a cavity tab reaches a corner arc or the loop's start")
     # Pinwheel: each tab tab_station_mm from its side's middle, so the
     # middles (the probe's touches) stay clean. Box: along the wall the tab
     # and the cutter; across it from behind the wall to past the rough path.
-    across = (cav - r - a - 0.5, cav + 0.5)
     cavity_tabs = []
     for name, axis, at, sign in (
         ("-Y", "x", tab_at, -1),
@@ -1551,6 +1561,8 @@ def context(
         ("+Y", "x", -tab_at, 1),
         ("-X", "y", -tab_at, -1),
     ):
+        wall_half = side[axis][1]
+        across = (wall_half - r - a - 0.5, wall_half + 0.5)
         along = [at - tab_half, at + tab_half]
         wall = sorted((sign * across[0], sign * across[1]))
         box = {"x": along, "y": wall} if axis == "x" else {"x": wall, "y": along}
@@ -1581,7 +1593,8 @@ def context(
     jx, jy, fjy = p["rim_jack_x_mm"], p["rim_jack_y_mm"], p["front_jack_y_mm"]
     jacks = [(-jx, jy), (0.0, jy), (jx, jy), (-jx, 0.0), (jx, 0.0), (-jx, -fjy), (jx, -fjy)]
     for x, y in jacks:
-        if not (abs(x) < xe and abs(y) < yt) or max(abs(x), abs(y)) <= g["pocket"]:
+        on_rim = abs(x) > g["pocket_x"] or abs(y) > g["pocket_y"]
+        if not (abs(x) < xe and abs(y) < yt) or not on_rim:
             raise ValueError(
                 f"a jack at X{x:g} Y{y:g} is not on the rim inside the outline"
             )
@@ -1634,9 +1647,11 @@ def context(
         return out
 
     cav_rough_seq, cav_part = _rrect_loop(
-        cav, g["cavity_r"], r + a, outside=False, clockwise=False
+        cav_x, cav_y, g["cavity_r"], r + a, outside=False, clockwise=False
     )
-    cav_fin_seq, _ = _rrect_loop(cav, g["cavity_r"], r, outside=False, clockwise=False)
+    cav_fin_seq, _ = _rrect_loop(
+        cav_x, cav_y, g["cavity_r"], r, outside=False, clockwise=False
+    )
     cstart = cav_rough_seq[0][1]
     cavity_lines = [
         f"G0 Z{_r(clear):.3f}",
@@ -1680,8 +1695,8 @@ def context(
         if abs(z) - d516 / 2 <= web:
             raise ValueError("a foot hole's drill meets the web below the foot")
         # The drill's end lies in what the pocket clears: inside the pocket's
-        # square, short of its far wall.
-        if abs(x) + d516 / 2 >= g["pocket"] or -edge_y - foot_tip >= g["pocket"]:
+        # rectangle (its X walls beside it), short of its far (+Y) wall.
+        if abs(x) + d516 / 2 >= g["pocket_x"] or -edge_y - foot_tip >= g["pocket_y"]:
             raise ValueError("a foot hole's drill ends outside the pocket")
     rpm_fd, feed_fd = _setting(plan, shop, "foot holes")
     foot_clear = SAFE_MM + FOOT_CLEAR_MM
@@ -1984,15 +1999,16 @@ def context(
     # frame: the top half's at or behind the joint, the foot half's in front
     # of it (each half's floor passes reach a cutter radius past it).
     ring_points = {half: [] for half in halves}
-    for x in np.arange(-g["pocket"] + a + 1.0, g["pocket"] - a - 1.0 + 1e-9, 5.0):
-        for y in np.arange(-g["pocket"] + a + 1.0, g["pocket"] - a - 1.0 + 1e-9, 5.0):
+    for x in np.arange(-g["pocket_x"] + a + 1.0, g["pocket_x"] - a - 1.0 + 1e-9, 5.0):
+        for y in np.arange(-g["pocket_y"] + a + 1.0, g["pocket_y"] - a - 1.0 + 1e-9, 5.0):
             # Between the boss and the cavity line is waste file 15 cuts out.
-            if max(abs(x), abs(y)) <= cav - 1.0 or not bool(
+            if (abs(x) <= cav_x - 1.0 and abs(y) <= cav_y - 1.0) or not bool(
                 _rrect_inside(
                     np,
                     np.array([x]),
                     np.array([y]),
-                    g["pocket"] - a - 1.0,
+                    g["pocket_x"] - a - 1.0,
+                    g["pocket_y"] - a - 1.0,
                     g["pocket_r"] - a - 1.0,
                 )[0]
             ):
@@ -2177,7 +2193,7 @@ def context(
                 # the last level's slot and back to it run inside that slot.
                 "passes": [{"offset": r, "levels": [_r(cav_levels[-1])]}],
                 "clearing": [
-                    {"x": [_r(-cav), _r(cav)], "levels": [_r(z) for z in cav_levels]}
+                    {"x": [_r(-cav_x), _r(cav_x)], "levels": [_r(z) for z in cav_levels]}
                 ],
                 "leads": [
                     {
@@ -2229,7 +2245,7 @@ def context(
     # touches over each row. The plan prints each half's extremes for the jog
     # checks.
     _agree(plan, "slot_y_mm", p["table_depth_mm"] / 2)
-    _agree(plan, "wall_probe_y_mm", (g["pocket"] - g["pocket_r"] - joint) / 2)
+    _agree(plan, "wall_probe_y_mm", (g["pocket_y"] - g["pocket_r"] - joint) / 2)
     _agree(plan, "edge_y_reach_mm", top + PROBE_OFF_MM)
     _agree(plan, "top_slab_y0_mm", p["slot_y_mm"] - stud_y)
     _agree(plan, "top_slab_overhang_mm", ys - p["top_slab_y0_mm"])
@@ -2238,7 +2254,7 @@ def context(
     lines_of = {key: lines for job in jobs for key, _label, lines in job["ops"]}
     sections_of = dict(PROGRAMS)
     far = ys - EDGE_IN_MM
-    back_wall = g["pocket"] - PROBE_OFF_MM
+    back_wall = g["pocket_y"] - PROBE_OFF_MM
     probe_y = p["wall_probe_y_mm"]
     tram = [
         -joint - p["tram_clear_mm"] - p["tram_length_mm"],
@@ -2252,7 +2268,7 @@ def context(
         "a1": [far, stud_y - half_slot, stud_y + half_slot, back_wall, probe_y],
         "a2": [stud_y - hole, stud_y + hole, *tram, back_wall, probe_y],
         "b1": [-stud_y - hole, -stud_y + hole, *jack_rows, back_wall, probe_y],
-        "b2": [stud_y - hole, stud_y + hole, *tram, *jack_rows, back_wall, probe_y, -(cav - PROBE_OFF_MM), cav - PROBE_OFF_MM],
+        "b2": [stud_y - hole, stud_y + hole, *tram, *jack_rows, back_wall, probe_y, -(cav_y - PROBE_OFF_MM), cav_y - PROBE_OFF_MM],
     }
     # What stands farthest back on the table in each clamping, in its frame:
     # the slab's far face (Setup 5's back-row bridging parallels extend

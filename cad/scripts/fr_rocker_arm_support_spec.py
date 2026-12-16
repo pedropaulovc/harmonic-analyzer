@@ -28,8 +28,9 @@ SUPPORT_WORLD_Z = ROCKER_SUPPORT_Z
 # the length grew 7.12 -> 7.56: the least .02 in length that keeps the
 # MHA-CH-08 foot at its .70 (7.54 shortens it to .69, 7.60 lengthens it to
 # .72), with the seat end walls at 3.00 / 4.42 against the 2.0 target. The
-# centred 5.00 cavity and 6.50 pockets then locate at .XX off the end faces
-# (1.28, .53).
+# centred cavity (5.40 x 5.00) and pockets (6.94 x 6.50), lengthened to the
+# original's ch30 p008 proportions, locate at .XX off the end faces (1.08,
+# .31).
 SUPPORT_HALF_MACHINE_Z = 96.012  # 3.78
 
 # The casting's four 5/16 foot clearances are fixed in its local frame. Turning

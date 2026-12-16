@@ -43,7 +43,8 @@ _FEATURE_KINDS = {
 
 _HALF_LENGTH = spec.SUPPORT_HALF_MACHINE_Z
 _WIDE, _NARROW, _HALF_Y = section.WIDE, section.NARROW, section.HALF_Y
-_BIG, _CAV, _WEB = section.BIG, build.CAV, seats.WEB
+_BIG_X, _BIG_Y, _WEB = section.BIG_X, section.BIG_Y, seats.WEB
+_CAV_X, _CAV_Y = section.CAV_X, section.CAV_Y
 
 
 def _in(value_in: float) -> float:
@@ -84,7 +85,7 @@ def _manifest() -> dict:
 
 def _foot_hole(x: float, z: float) -> FaceGeometry:
     r = spec.HOLE_DIA / 2
-    box = (x - r, -_HALF_Y, z - r, x + r, -_BIG, z + r)
+    box = (x - r, -_HALF_Y, z - r, x + r, -_BIG_Y, z + r)
     return _cylinder(spec.HOLE_DIA, (0.0, 1.0, 0.0), box)
 
 
@@ -106,12 +107,12 @@ def test_the_support_is_a_feature_export_part_with_one_owner_per_face() -> None:
     pocket_corner = _cylinder(
         2 * build.POCKET_FILLET_R,
         (0.0, 0.0, 1.0),
-        (_BIG - 12.7, _BIG - 12.7, _WEB, _BIG, _BIG, 20.0),
+        (_BIG_X - 12.7, _BIG_Y - 12.7, _WEB, _BIG_X, _BIG_Y, 20.0),
     )
     cavity_corner = _cylinder(
         2 * build.FILLET_R,
         (0.0, 0.0, 1.0),
-        (_CAV - 25.4, _CAV - 25.4, -_WEB, _CAV, _CAV, _WEB),
+        (_CAV_X - 25.4, _CAV_Y - 25.4, -_WEB, _CAV_X, _CAV_Y, _WEB),
     )
     expected = {
         "foot": [_plane((0.0, -1.0, 0.0), _HALF_Y)],
@@ -125,17 +126,17 @@ def test_the_support_is_a_feature_export_part_with_one_owner_per_face() -> None:
         # The walls face into the pockets: each post's inner face, the foot's
         # top and the top rail's underside.
         "pockets": [
-            _plane((-1.0, 0.0, 0.0), -_BIG),
-            _plane((1.0, 0.0, 0.0), -_BIG),
-            _plane((0.0, 1.0, 0.0), -_BIG),
-            _plane((0.0, -1.0, 0.0), -_BIG),
+            _plane((-1.0, 0.0, 0.0), -_BIG_X),
+            _plane((1.0, 0.0, 0.0), -_BIG_X),
+            _plane((0.0, 1.0, 0.0), -_BIG_Y),
+            _plane((0.0, -1.0, 0.0), -_BIG_Y),
             pocket_corner,
         ],
         "cavity": [
-            _plane((-1.0, 0.0, 0.0), -_CAV),
-            _plane((1.0, 0.0, 0.0), -_CAV),
-            _plane((0.0, 1.0, 0.0), -_CAV),
-            _plane((0.0, -1.0, 0.0), -_CAV),
+            _plane((-1.0, 0.0, 0.0), -_CAV_X),
+            _plane((1.0, 0.0, 0.0), -_CAV_X),
+            _plane((0.0, 1.0, 0.0), -_CAV_Y),
+            _plane((0.0, -1.0, 0.0), -_CAV_Y),
             cavity_corner,
         ],
         "foot_hole_a1": [_foot_hole(-x_hole, -z_hole)],
@@ -188,22 +189,24 @@ def test_support_feature_bands_are_the_printed_ones() -> None:
     assert features["web_plus_z"]["thickness"] == pytest.approx(_band(0.50, 0.01))
 
     pockets = features["pockets"]
-    assert pockets["size"] == pytest.approx(_band(6.50, 0.01))
+    assert pockets["length"] == pytest.approx(_band(6.94, 0.01))
+    assert pockets["height"] == pytest.approx(_band(6.50, 0.01))
     assert pockets["corner_radius"] == pytest.approx(_band(0.25, 0.01))
-    assert pockets["end_station"] == pytest.approx(_band(0.53, 0.01))
+    assert pockets["end_station"] == pytest.approx(_band(0.31, 0.01))
     assert pockets["bottom_station"] == pytest.approx(_band(0.25, 0.01))
     assert pockets["floor_corner_radius_max"] == pytest.approx(_in(0.040))
     assert pockets["both_sides"] is True
-    assert pockets["callout"] == "SQ POCKET BOTH SIDES"
+    assert pockets["callout"] == "POCKET BOTH SIDES"
     assert pockets["corner_callout"] == "8X"
 
     cavity = features["cavity"]
-    assert cavity["size"] == pytest.approx(_band(5.00, 0.01))
+    assert cavity["length"] == pytest.approx(_band(5.40, 0.01))
+    assert cavity["height"] == pytest.approx(_band(5.00, 0.01))
     assert cavity["corner_radius"] == pytest.approx(_band(0.50, 0.01))
-    assert cavity["end_station"] == pytest.approx(_band(1.28, 0.01))
+    assert cavity["end_station"] == pytest.approx(_band(1.08, 0.01))
     assert cavity["top_station"] == pytest.approx(_band(1.00, 0.01))
     assert cavity["thru"] is True
-    assert cavity["callout"] == "SQ CAVITY THRU"
+    assert cavity["callout"] == "CAVITY THRU"
     assert cavity["corner_callout"] == "4X"
 
     # The hole table: DRILL Ø.313 THRU ALL at the DRILLED HOLES +.004/0,
