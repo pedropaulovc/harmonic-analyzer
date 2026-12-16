@@ -148,6 +148,11 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("plate_tap_reach_mm", 8.0, "between the thread"),
         ("spot_dia_mm", 3.0, "under the #43"),
         ("lying_grip_mm", 8.0, "lying_grip_mm"),
+        ("back_grip_mm", 6.8453, "back_grip_mm"),
+        ("edge_grip_mm", 10.0203, "edge_grip_mm"),
+        ("height_grip_mm", 6.8453, "height_grip_mm"),
+        ("end_grip_mm", 19.5453, "end_grip_mm"),
+        ("far_grip_mm", 19.5453, "far_grip_mm"),
         ("tap_stack_max_mm", 300.0, "tap_stack_max_mm"),
     ],
 )

@@ -18,25 +18,30 @@ depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): a slice of the 3/4 × 1-1/4 C360 bar,
 the bar's 1-1/4 width along the block's length X, its 3/4 thickness the
-height Y, the sawn slice the depth Z. Lying on the 1-1/2 in parallels:
-ms-stop-block-01-back skims the sawn back face; ms-stop-block-02-edge puts the
+height Y, the sawn slice the depth Z. Each vise setup's parallels follow
+rule T-grip (owner ruling 2026-12-12: the lowest cut at least 1/8 in over
+the jaw tops, on the owned parallel that leaves the least such air; the
+plan's Grip note). Lying on 1-3/8 in parallels: ms-stop-block-01-back skims
+the sawn back face; on 1-1/4 in parallels, ms-stop-block-02-edge puts the
 machined back face on the fixed jaw with the 1/8 in vise rod on the raw sawn
-face to skim the locating edge square to the back face; ms-stop-block-03-mating
-puts the machined back face down and machined locating edge on the fixed jaw
-with the vise rod on the raw top to face the mating face to the depth parallel
-to the back face; ms-stop-block-04-height grips the parallel mating and back
-faces flat to face the top to the height. Upright on 1 in parallels, gripped
+face to skim the locating edge square to the back face; on 1-1/2 in
+parallels, ms-stop-block-03-mating puts the machined back face down and
+machined locating edge on the fixed jaw with the vise rod on the raw top to
+face the mating face to the depth parallel to the back face; on 1-3/8 in
+parallels, ms-stop-block-04-height grips the parallel mating and back faces
+flat to face the top to the height. Upright on 3/4 in parallels, gripped
 flat on the parallel back and mating faces with the top face squared to the
 fixed jaw's top with the 12 in combination square: ms-stop-block-05-end-skim
-skims end L square to both back and top. Mating face up, gripped across the
-skimmed width with skimmed end L on the fixed jaw and the vise rod on the raw
-far end (the waste beyond both final ends): ms-stop-block-06-rebate mills the
-rebate and its R.003 MAX roof-to-back corner directly with the square 1/8 in
-carbide end mill, stopping short of both ends, so the roof is never squeezed
-by the jaws. Upright, gripped on the mating and back faces:
-ms-stop-block-07-locating-end faces the locating end and chamfers its roof
-corner, ms-stop-block-08-far-end the far end to the length. Lying as for
-ms-stop-block-04-height again, the locating edge down and the top face up:
+skims end L square to both back and top. On 1-1/2 in parallels, mating face
+up, gripped across the skimmed width with skimmed end L on the fixed jaw and
+the vise rod on the raw far end (the waste beyond both final ends):
+ms-stop-block-06-rebate mills the rebate and its R.003 MAX roof-to-back
+corner directly with the square 1/8 in carbide end mill, stopping short of
+both ends, so the roof is never squeezed by the jaws. Upright, gripped on
+the mating and back faces: ms-stop-block-07-locating-end on 1 in parallels
+faces the locating end and chamfers its roof corner,
+ms-stop-block-08-far-end on 1-1/8 in parallels the far end to the length.
+Lying on 1-1/2 in parallels, the locating edge down and the top face up:
 ms-stop-block-09-far-chamfer chamfers the far end's roof corner (upright, the
 finished far end stands too little over the jaws for the chamfer mill's point:
 issue #3607). Lying, locating edge up: ms-stop-block-10-thumb spots and drills
@@ -110,6 +115,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): cam_nc
+# fails the task on a vise setup whose parallels break it.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the taps and the files are not).
 CAM_TOOLS = (
@@ -480,15 +488,26 @@ def context(
     far_top = bar_after_skim - trim
     _agree(plan, "far_top_mm", far_top)
 
-    # Holding: the 1-1/2 in parallels under each jaw lying;
-    # one 1 in parallel upright. Grips: jaw height less them.
+    # Holding (rule T-grip, the plan's Grip note): each setup's parallels
+    # leave its lowest cut at least 1/8 in over the jaw tops, on the owned
+    # height that grips deepest. Grips: jaw height less them, each agreed
+    # with the plan's restatement.
     jaw_h, jaw_w = p["vise_jaw_height_mm"], p["vise_jaw_width_mm"]
     rod_d = p["vise_rod_dia_mm"]
     _close(rod_d, 0.125 * IN, "process.vise_rod_dia_mm")
-    lying_grip = jaw_h - p["riser_height_mm"]
-    upright_grip = jaw_h - p["parallel_height_mm"]
-    _agree(plan, "lying_grip_mm", lying_grip)
-    _agree(plan, "upright_grip_mm", upright_grip)
+    grips = {}
+    for grip, parallels in (
+        ("back_grip_mm", "back_riser_height_mm"),
+        ("edge_grip_mm", "edge_riser_height_mm"),
+        ("lying_grip_mm", "riser_height_mm"),
+        ("height_grip_mm", "height_riser_height_mm"),
+        ("end_grip_mm", "end_parallel_height_mm"),
+        ("upright_grip_mm", "parallel_height_mm"),
+        ("far_grip_mm", "far_parallel_height_mm"),
+    ):
+        grips[grip] = jaw_h - p[parallels]
+        _agree(plan, grip, grips[grip])
+    lying_grip, upright_grip = grips["lying_grip_mm"], grips["upright_grip_mm"]
     for key, along in (
         ("vise_bar_inset_mm", bar_x),
         ("vise_height_inset_mm", height),
@@ -1061,16 +1080,18 @@ def context(
             _box("moving jaw", x, (-width - rod_d - JAW_DEPTH_MM, -width - rod_d), z_top),
         ]
 
-    jaws_back = jaws(bar_y, (0.0, bar_x), lying_grip - (slice_min - back_skim))
+    jaws_back = jaws(bar_y, (0.0, bar_x), grips["back_grip_mm"] - (slice_min - back_skim))
     jaws_edge = jaws_with_rod(
         slice_min - back_skim,
         (0.0, bar_x),
-        lying_grip - height_top,
+        grips["edge_grip_mm"] - height_top,
         rod_d - height_top,
     )
     jaws_mating = jaws_with_rod(height_top, (0.0, bar_x), lying_grip, rod_d)
-    jaws_height = jaws(depth, (0.0, bar_x), lying_grip)
+    jaws_height = jaws(depth, (0.0, bar_x), grips["height_grip_mm"])
+    jaws_end_skim = jaws(depth, (0.0, height), grips["end_grip_mm"])
     jaws_upright = jaws(depth, (0.0, height), upright_grip)
+    jaws_far = jaws(depth, (0.0, height), grips["far_grip_mm"])
     jaws_thumb = jaws(depth, (-length, 0.0), lying_grip)
     jaws_far_chamfer = jaws(depth, (-length, 0.0), lying_grip)
     # ms-stop-block-06-rebate: gripped across the skimmed bar width, the jaws
@@ -1184,7 +1205,7 @@ def context(
             bar_x,
             [t["em-half"]],
             bar_after_skim,
-            [face_checks([bar_after_skim], bar_x, height, -depth, jaws_upright)],
+            [face_checks([bar_after_skim], bar_x, height, -depth, jaws_end_skim)],
         ),
         "ms-stop-block-06-rebate": (
             0.0,
@@ -1227,7 +1248,7 @@ def context(
             far_top,
             [t["em-half"]],
             length,
-            [face_checks(far_levels, far_top, height, -depth, jaws_upright)],
+            [face_checks(far_levels, far_top, height, -depth, jaws_far)],
         ),
         "ms-stop-block-09-far-chamfer": (
             height,

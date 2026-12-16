@@ -14,28 +14,32 @@
 # traveler (its Setups 3-5, the block finished but for them); this traveler
 # then taps them bottoming under the tap guide (Setup 14).
 #
-# Route: saw (Setup 1); lying on two 1-1/2 in parallels, one under each jaw:
-# skim the sawn back face (ms-stop-block-01-back); machined back face against
-# the fixed jaw with the 1/8 in vise rod on a third 1-1/2 in parallel against
-# the raw mating face, skim the locating edge square to the back face
-# (ms-stop-block-02-edge); machined back face down and machined locating edge
-# against the fixed jaw with the vise rod against the raw top, face the mating
-# face to the depth parallel to the back face (ms-stop-block-03-mating);
-# gripped flat on the parallel mating and back faces, locating edge down, face
-# the top to the height (ms-stop-block-04-height); upright on 1 in parallels,
-# gripped flat on the parallel back and mating faces with the top face squared
-# to the fixed jaw's top with the 12 in combination square, skim end L square
-# to both back and top (ms-stop-block-05-end-skim); mating face up, gripped
-# across the bar's skimmed width with skimmed end L against the fixed jaw and
-# the vise rod against the raw far end (the waste beyond both final ends), mill
-# the rebate (ms-stop-block-06-rebate): the cut stops short of both ends, so
-# the roof is never squeezed by the jaws and stays tied at both ends while it
-# is cut; upright on 1 in parallels, gripped on the mating and back faces, face
-# the locating end and chamfer its roof corner (ms-stop-block-07-locating-end),
-# then the far end to the length (ms-stop-block-08-far-end), the end facing
-# opening the rebate through; lying again, locating edge down, chamfer the far
-# end's roof corner (ms-stop-block-09-far-chamfer: upright, the finished far
-# end stands too little over the jaws for the chamfer mill's point, #3607);
+# Route: saw (Setup 1); lying on two 1-3/8 in parallels, one under each jaw:
+# skim the sawn back face (ms-stop-block-01-back); on three 1-1/4 in
+# parallels, machined back face against the fixed jaw with the 1/8 in vise
+# rod on the third, against the raw mating face, skim the locating edge
+# square to the back face (ms-stop-block-02-edge); on three 1-1/2 in
+# parallels, machined back face down and machined locating edge against the
+# fixed jaw with the vise rod against the raw top, face the mating face to
+# the depth parallel to the back face (ms-stop-block-03-mating); on two
+# 1-3/8 in parallels, gripped flat on the parallel mating and back faces,
+# locating edge down, face the top to the height (ms-stop-block-04-height);
+# upright on 3/4 in parallels, gripped flat on the parallel back and mating
+# faces with the top face squared to the fixed jaw's top with the 12 in
+# combination square, skim end L square to both back and top
+# (ms-stop-block-05-end-skim); on three 1-1/2 in parallels, mating face up,
+# gripped across the bar's skimmed width with skimmed end L against the fixed
+# jaw and the vise rod against the raw far end (the waste beyond both final
+# ends), mill the rebate (ms-stop-block-06-rebate): the cut stops short of
+# both ends, so the roof is never squeezed by the jaws and stays tied at both
+# ends while it is cut; upright on 1 in parallels, gripped on the mating and
+# back faces, face the locating end and chamfer its roof corner
+# (ms-stop-block-07-locating-end); upright on 1-1/8 in parallels, the far end
+# to the length (ms-stop-block-08-far-end), the end facing opening the rebate
+# through; lying again on 1-1/2 in parallels, locating edge down, chamfer the
+# far end's roof corner (ms-stop-block-09-far-chamfer: upright, the finished
+# far end stands too little over the jaws for the chamfer mill's point,
+# #3607);
 # lying, locating edge up, spot and drill the thumb hole into the rebate
 # (ms-stop-block-10-thumb), tap it by hand under the spring tap guide
 # (ms-stop-block-11-thumb-tap); bench deburr; MHA-MS-03's pair pilot; tap both
@@ -64,12 +68,42 @@
 # homing brings the stored `G54` back (standing page), so a zero is taken
 # again only where its face moved. Y0, the fixed jaw's face, stands from
 # Setup 2 through Setup 11. Z0 on the same 1-1/2 in fixed-jaw parallel
-# stands from Setup 4 into Setup 5 and from Setup 10 into Setup 11 (Op 70's
-# and Op 250's reruns put Z0 back); Z0 on the same 1 in parallels stands
-# from Setup 8 into Setup 9 (Setup 8 shifts no Z). Taken again: every X0
-# (no work stop, the slice is centred by hand), every Z0 on a cut face,
-# Setup 6's, Setup 8's and Setup 10's Z0 (the Z0 before them sits on another
-# height), and Setup 14's X0 and Y0 (MHA-MS-03's setup comes between).
+# stands from Setup 10 into Setup 11 (Op 250's rerun puts Z0 back). Taken
+# again: every X0 (no work stop, the slice is centred by hand), every Z0 on
+# a cut face, Setup 4's, Setup 5's, Setup 6's, Setup 8's, Setup 9's and
+# Setup 10's Z0 (each setup's parallels stand at another height from the
+# last one's, the Grip note), and Setup 14's X0 and Y0 (MHA-MS-03's setup
+# comes between).
+#
+# Grip (rule T-grip, owner ruling, Pedro, 2026-12-12: "aim for 1/8 in above
+# the jaws after the cut, never less"; cad/config/shop-equipment/cnc.toml
+# cnc.vise-grip): each setup's lowest milled Z stands at least .125 above
+# the jaw tops, on the owned parallel (fixtures.parallels-lms-1232, 1/2 to
+# 1-5/8 in by 1/8, four of each height) that leaves the least such air, so
+# the jaws grip as deep as that allows. Jaw tops 1.7695 above the vise bed;
+# parallels / jaw tops above them / the lowest cut less the jaw tops, on the
+# thinnest slice (before: 1-1/2 in lying, 1 in upright):
+#   Setup 2 (back skim, .540):     1-3/8, .3945, .1455 (was .2705); 1-1/4
+#     would leave .0205
+#   Setup 3 (edge skim, .730):     1-1/4, .5195, .2105 (was .4605); 1-1/8
+#     would leave .0855
+#   Setup 4 (mating face, .485):   1-1/2 kept, .2695, .2155; 1-3/8 would
+#     leave .0905
+#   Setup 5 (height, .560):        1-3/8, .3945, .1655 (was .2905); 1-1/4
+#     would leave .0405
+#   Setup 6 (end L skim, 1.230):   3/4, 1.0195, .2105 (was .4605 on 1 in);
+#     5/8 would leave .0855
+#   Setup 7 (rebate):              1-1/2 kept: the 1/8 in end mill runs
+#     only between the jaws, which grip the waste beyond both final ends
+#   Setup 8 (locating end, the chamfer mill's point .985): 1 in kept,
+#     .7695, .2157; 7/8 would leave .0907
+#   Setup 9 (far end, .840):       1-1/8, .6445, .1955 (was .0705 on 1 in)
+#   Setup 10 (far chamfer, the point .510): 1-1/2 kept, .2695, .2407;
+#     1-3/8 would leave .1157
+#   Setup 11 (thumb hole) drills only and Setup 14 taps by hand: 1-1/2 in
+#     kept
+# cam.py's keep-outs hold every cutter 1.0 mm over the jaws, and cam_nc's
+# grip report holds the rule (ENFORCE_GRIP).
 #
 # NC (cam:ms_stop_block, cad/process/ms_stop_block/cam.py): ms-stop-block-01-back,
 # ms-stop-block-02-edge, ms-stop-block-03-mating, ms-stop-block-04-height,
@@ -243,19 +277,39 @@ plate_tap_reach_mm = 7.112
 spot_feed_per_min_mm = 71.12
 drill_43_feed_per_min_mm = 71.12
 # Holding (shop workholding.vise-pm-6, fixtures.parallels-lms-1232, 1/8 in
-# thick, 6 in long, two sets: four of each height): lying, two 1-1/2 in
-# parallels, one against each jaw, so every face cut lying stands above the
-# jaw tops, and in Setups 3, 4 and 7 a third 1-1/2 in parallel under the
-# 1/8 in vise rod; upright, a 1 in parallel against each jaw.
+# thick, 6 in long, two sets: four of each height, pairs matched; each
+# setup's height by rule T-grip, the Grip note in the head): lying, a
+# parallel against each jaw, 1-3/8 in for the back skim (Setup 2,
+# back_riser_height_mm) and the height (Setup 5, height_riser_height_mm),
+# 1-1/4 in for the edge skim (Setup 3, edge_riser_height_mm), 1-1/2 in for
+# the mating face, the rebate, the far chamfer, the thumb hole and the plate
+# taps (riser_height_mm); in Setups 3, 4 and 7 a third parallel of the
+# setup's height, from the other set, under the 1/8 in vise rod, so the
+# rod's centre stays 1/16 above the slice's lower face. Upright, a parallel
+# against each jaw: 3/4 in for end L's skim (Setup 6,
+# end_parallel_height_mm), 1 in for the locating end (Setup 8,
+# parallel_height_mm), 1-1/8 in for the far end (Setup 9,
+# far_parallel_height_mm). Grips: jaw height less the parallels under the
+# part; cam.py checks each.
 parallel_height_mm = 25.4
+end_parallel_height_mm = 19.05
+far_parallel_height_mm = 28.575
 riser_height_mm = 38.1
+back_riser_height_mm = 34.925
+edge_riser_height_mm = 31.75
+height_riser_height_mm = 34.925
 parallel_thickness_mm = 3.175
 vise_rod_dia_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 lying_grip_mm = 6.8453
+back_grip_mm = 10.0203
+edge_grip_mm = 13.1953
+height_grip_mm = 10.0203
 upright_grip_mm = 19.5453
+end_grip_mm = 25.8953
+far_grip_mm = 16.3703
 # The part centred on the jaws: its ends (jaw width − its length along the
 # jaws)/2 in from the jaw sides: the bar's width (Setups 2-5), the height
 # (Setups 6-9, 14), the length (Setups 10, 11).
@@ -416,12 +470,12 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1-1/2 in parallels, one against each jaw. The slice lying flat on them, a sawn face up, gripped across the bar's 3/4 thickness (its two as-bought wide faces), its 1-1/4 width along the jaws, end L to the LEFT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise. The lower {{process.lying_grip_mm:in.3dot}} of it is in the jaws; the sawn top stands at most {{process.blank_z_max_mm:in.3dot}} above the parallels."
+holding = "Two 1-3/8 in parallels, one against each jaw (the back face stands at least 1/8 in over the jaw tops). The slice lying flat on them, a sawn face up, gripped across the bar's 3/4 thickness (its two as-bought wide faces), its 1-1/4 width along the jaws, end L to the LEFT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise. The lower {{process.back_grip_mm:in.3dot}} of it is in the jaws; the sawn top stands at most {{process.blank_z_max_mm:in.3dot}} above the parallels."
 zero = { offset = "`G54`", x = "the slice's LEFT end (L)", y = "the fixed jaw's face; +Y toward the fixed jaw", z = "the faced back face" }
 datum = "Program ms-stop-block-01-back."
 diagram = { file = "diagrams/back.svg", alt = "The slice lying flat on the parallels, a sawn face up, gripped across its 3/4 thickness; the 1/2 in end mill skims the sawn top, which becomes the back face." }
-envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_thickness_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_z_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.mating_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_thickness_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.blank_z_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_thickness_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.back_riser_height_mm}}", "{{process.blank_z_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.back_riser_height_mm}}", "{{process.mating_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_thickness_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.blank_z_max_mm}}", parallel_height_mm = "{{process.back_riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_width_mm}}"], clamp_mm = [0, "{{process.bar_width_mm}}"], section_mm = { y = "{{process.bar_thickness_mm}}", z = "{{process.blank_z_max_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
@@ -449,15 +503,15 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "{{setup.back-face-skim}}'s two 1-1/2 in parallels and a third 1-1/2 in parallel (from the second set) against the MOVING jaw, the moving-side parallel of {{setup.back-face-skim}} moved in against it. Stand the slice on a 1-1/4 in as-bought face on the two inner parallels, machined BACK face against the FIXED jaw, the raw sawn face against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, end L to the LEFT, centred. Tap it down onto both inner parallels while closing the vise. The top becomes the locating edge; it stands {{process.bar_thickness_mm:in.3dot}} above the parallels, the lower {{process.lying_grip_mm:in.3dot}} in the jaws."
+holding = "Three 1-1/4 in parallels in place of {{setup.back-face-skim}}'s 1-3/8 in pair: a matched pair, one against the FIXED jaw and the other inside the third, which comes from the second set and stands against the MOVING jaw. Stand the slice on a 1-1/4 in as-bought face on the two inner parallels, machined BACK face against the FIXED jaw, the raw sawn face against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, end L to the LEFT, centred. Tap it down onto both inner parallels while closing the vise. The top becomes the locating edge; it stands {{process.bar_thickness_mm:in.3dot}} above the parallels, the lower {{process.edge_grip_mm:in.3dot}} in the jaws."
 zero = { offset = "`G54`", x = "the slice's LEFT end (L)", y = "the fixed jaw's face (the back face)", z = "the faced locating edge" }
 datum = "Program ms-stop-block-02-edge. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
-diagram = { file = "diagrams/edge.svg", alt = "The slice standing on an as-bought face on the two inner parallels, machined back face against the fixed jaw and the 1/8 in vise rod on a third 1.5 in riser against the raw sawn face; the 1/2 in end mill skims the top square to the back face, which becomes the locating edge." }
-envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.mating_top_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.height_top_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
+diagram = { file = "diagrams/edge.svg", alt = "The slice standing on an as-bought face on the two inner parallels, machined back face against the fixed jaw and the 1/8 in vise rod on a third 1-1/4 in parallel against the raw sawn face; the 1/2 in end mill skims the top square to the back face, which becomes the locating edge." }
+envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.mating_top_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.edge_riser_height_mm}}", "{{process.bar_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.edge_riser_height_mm}}", "{{process.height_top_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 # Squared (rule T22): putting machined BACK on the fixed jaw with the 1/8 in
 # vise rod on the raw sawn face cuts the locating edge square to BACK, so Setup
 # 4 can seat BACK flat on the parallels with a machined edge on the fixed jaw.
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.mating_top_max_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.bar_thickness_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "sawn", moving_jaw_contact = "rod" }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.mating_top_max_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.bar_thickness_mm}}", parallel_height_mm = "{{process.edge_riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "sawn", moving_jaw_contact = "rod" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_width_mm}}"], clamp_mm = [0, "{{process.bar_width_mm}}"], section_mm = { y = "{{process.mating_top_max_mm}}", z = "{{process.bar_thickness_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
@@ -485,10 +539,10 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "{{setup.locating-edge-skim}}'s three 1-1/2 in parallels and vise rod stay in place. Turn the slice onto its BACK face on the two inner parallels, machined LOCATING EDGE against the FIXED jaw, the raw top against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, end L to the LEFT, centred. Tap it down onto both inner parallels while closing the vise."
+holding = "Three 1-1/2 in parallels in place of {{setup.locating-edge-skim}}'s 1-1/4 in three, set the same way (the .485 mating face would stand under the 1-1/4 in jaw tops); the vise rod stays on the outer one. Turn the slice onto its BACK face on the two inner parallels, machined LOCATING EDGE against the FIXED jaw, the raw top against the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, end L to the LEFT, centred. Tap it down onto both inner parallels while closing the vise."
 zero = { offset = "`G54`", x = "the slice's LEFT end (L)", y = "the fixed jaw's face (the locating edge)", z = "the parallels' top (the back face)" }
 datum = "Program ms-stop-block-03-mating. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
-diagram = { file = "diagrams/mating.svg", alt = "The slice lying back face down on the two inner parallels, machined locating edge against the fixed jaw and the 1/8 in vise rod on a third 1.5 in riser against the raw top; the 1/2 in end mill faces the sawn top down to the block's depth in levels: it becomes the mating face." }
+diagram = { file = "diagrams/mating.svg", alt = "The slice lying back face down on the two inner parallels, machined locating edge against the fixed jaw and the 1/8 in vise rod on a third 1-1/2 in parallel against the raw top; the 1/2 in end mill faces the sawn top down to the block's depth in levels: it becomes the mating face." }
 envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.height_top_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.mating_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_z_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 # Squared (rule T22): the .480-.490 depth and the rebate's .150 ±.010 back wall need the mating face parallel to the back face; machined EDGE (square to BACK) on the fixed jaw with the rod on the raw top seats BACK flat on both parallels.
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.height_top_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.mating_top_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
@@ -507,7 +561,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run ms-stop-block-03-mating (`M6 T1`; set 2800): face sawn top down to Z {{process.thickness_aim_mm:in.4dot}} in levels <= {{process.face_step_max_mm:in.3dot}} from {{process.mating_top_max_mm:in.3dot}}. Unclamp; mark face MATING (keep free of dings); caliper depth at four corners and write smallest down for {{op.mill-rebate}}'s back wall."
 settings = "stop-em-half-c360"
-inspection = "Depth {{process.thickness_min_mm:in.3dot}}–{{process.thickness_max_mm:in.3dot}}. Over (d = reading − {{process.thickness_aim_mm:in.3dot}}): T1 in, `G10 L20 P1 Z<the DRO Z + d>`, Setter reference with current tool; reclamp, X0, rerun, then `G10 L20 P1 Z<the DRO Z − d>`, Setter reference with current tool. Under: continue."
+inspection = "Depth {{process.thickness_min_mm:in.3dot}}–{{process.thickness_max_mm:in.3dot}}. Over (d = reading − {{process.thickness_aim_mm:in.3dot}}): T1 in, `G10 L20 P1 Z<the DRO Z + d>`, Setter reference with current tool; reclamp, X0, rerun ({{setup.top-face-height}} takes Z0 again on its own parallels). Under: continue."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.thickness_min_mm}}", "{{process.thickness_max_mm}}"] }]
 milling_cuts = [
   { name = "mating face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.bar_width_mm}}"] },
@@ -521,17 +575,18 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "{{setup.back-face-skim}}'s two 1-1/2 in parallels, one against each jaw (the vise rod and the third parallel away). The slice lying on its LOCATING EDGE on both parallels, gripped flat on the parallel MATING (to the FIXED jaw) and BACK faces, end L to the LEFT, centred. Tap it down onto both parallels while closing the vise."
+holding = "Two 1-3/8 in parallels, one against each jaw, as in {{setup.back-face-skim}} ({{setup.mating-face-depth}}'s 1-1/2 in parallels and the vise rod away; the top face stands at least 1/8 in over the jaw tops). The slice lying on its LOCATING EDGE on both parallels, gripped flat on the parallel MATING (to the FIXED jaw) and BACK faces, end L to the LEFT, centred. Tap it down onto both parallels while closing the vise."
 zero = { offset = "`G54`", x = "the slice's LEFT end (L)", y = "the fixed jaw's face (the mating face)", z = "the parallels' top (the locating edge)" }
-datum = "Program ms-stop-block-04-height. Y0 stands from {{setup.back-face-skim}} (the fixed jaw); Z0 stands from {{setup.mating-face-depth}} (the same fixed-jaw parallel)."
+datum = "Program ms-stop-block-04-height. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
 diagram = { file = "diagrams/height.svg", alt = "The slice lying locating edge down on the parallels, gripped on its mating and back faces; the 1/2 in end mill faces the top down to the height in levels." }
-envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.height_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_y_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.height_top_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.height_riser_height_mm}}", "{{process.height_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.height_riser_height_mm}}", "{{cad.envelope_y_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.height_top_mm}}", parallel_height_mm = "{{process.height_riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_width_mm}}"], clamp_mm = [0, "{{process.bar_width_mm}}"], section_mm = { y = "{{cad.envelope_z_mm}}", z = "{{process.height_top_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
 id = "probe-top-face"
-instruction = "Clamp slice as Holding; repeat {{setup.back-face-skim}}'s 3D probe X0 (left end L). Y0 and Z0 stand."
+instruction = "`G54` X0 left end (L), Z0 parallels' top: 3D probe. Y0 stands."
+instruction_detailed = "Clamp slice as Holding. Repeat {{setup.back-face-skim}}'s 3D probe X0 (left end L). Raise Z clear; MDI `G0 X-.5000 Y-.0900` (left of slice, over fixed-jaw parallel); ball over parallel: Z zero + setter reference."
 
 [[setups.operations]]
 id = "face-top-height"
@@ -555,13 +610,13 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 1 in parallel against each jaw. The slice upright on them, end L UP (bar's other end down), gripped flat on the parallel BACK (to the FIXED jaw) and MATING faces, the TOP face to the LEFT, centred. Close the vise snug, square TOP (the first op), then tighten. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
+holding = "A 3/4 in parallel against each jaw (end L, skimmed, stands at least 1/8 in over the jaw tops). The slice upright on them, end L UP (bar's other end down), gripped flat on the parallel BACK (to the FIXED jaw) and MATING faces, the TOP face to the LEFT, centred. Close the vise snug, square TOP (the first op), then tighten. The lower {{process.end_grip_mm:in.3dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "the TOP face (left)", y = "the fixed jaw's face (the back face)", z = "the parallels' top (the bar's other end)" }
 datum = "Program ms-stop-block-05-end-skim. Squares end L to both BACK and TOP so {{setup.rebate}} seats flat on the fixed jaw. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
-diagram = { file = "diagrams/end-skim.svg", alt = "The slice upright on two 1 in parallels, end L up, gripped flat on its parallel back and mating faces with the top face squared to the fixed jaw's top; the 1/2 in end mill skims end L square to the back and top faces." }
-envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_after_skim_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.bar_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
-beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bar_width_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{cad.envelope_y_mm}}", y = "{{cad.envelope_z_mm}}" }, vise_left = "other" }
+diagram = { file = "diagrams/end-skim.svg", alt = "The slice upright on two 3/4 in parallels, end L up, gripped flat on its parallel back and mating faces with the top face squared to the fixed jaw's top; the 1/2 in end mill skims end L square to the back and top faces." }
+envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.end_parallel_height_mm}}", "{{process.bar_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.end_parallel_height_mm}}", "{{process.bar_after_skim_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.bar_width_mm}}", parallel_height_mm = "{{process.end_parallel_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bar_width_mm}}"], clamp_mm = [0, "{{process.end_grip_mm}}"], section_mm = { x = "{{cad.envelope_y_mm}}", y = "{{cad.envelope_z_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
 id = "square-top"
@@ -598,7 +653,7 @@ uses = ["probe", "loupe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1-1/2 in parallels under the slice and the third 1-1/2 in parallel against the MOVING jaw, the moving-side inner parallel moved in against it. The slice lying MATING face up on the two inner parallels, gripped across its {{process.bar_after_skim_mm:in.3dot}} skimmed width: skimmed end L against the FIXED jaw, the raw far end on the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, the moving jaw on the rod, so the back face seats flat; the top face to the LEFT, the locating edge to the right; centred on the jaws. Tap it down onto both inner parallels while closing the vise. The jaws grip only the waste beyond both final ends."
+holding = "Three 1-1/2 in parallels as in {{setup.mating-face-depth}}: two under the slice and the third against the MOVING jaw, the moving-side inner parallel moved in against it. The slice lying MATING face up on the two inner parallels, gripped across its {{process.bar_after_skim_mm:in.3dot}} skimmed width: skimmed end L against the FIXED jaw, the raw far end on the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, the moving jaw on the rod, so the back face seats flat; the top face to the LEFT, the locating edge to the right; centred on the jaws. Tap it down onto both inner parallels while closing the vise. The jaws grip only the waste beyond both final ends."
 zero = { offset = "`G54`", x = "the TOP face (left)", y = "the fixed jaw's face (skimmed end L); +Y toward the fixed jaw", z = "the mating face" }
 datum = "Program ms-stop-block-06-rebate. Y0 stands from {{setup.back-face-skim}} (the fixed jaw). The rebate runs along Y beside the roof, its ceiling {{process.roof_aim_mm:in.3dot}} in from X0 and its height {{process.rebate_height_aim_mm:in.4dot}}; it stops {{process.rebate_tab_mm:in.3dot}} short of each end, in the waste the end facing removes."
 diagram = { file = "diagrams/rebate.svg", alt = "The slice lying mating face up, gripped across its skimmed width with skimmed end L on the fixed jaw and the 1/8 in vise rod between the raw far end and the moving jaw; the 1/8 in end mill, to scale, at the bottom of the rebate it slots along the slice beside the roof, stopping short of both ends." }
@@ -717,17 +772,17 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As {{setup.locating-end-roof-chamfer}}, the slice turned end for end: the locating end down on both parallels, gripped on the mating face and the back face (the MATING face to the fixed jaw), the TOP face to the LEFT, centred."
+holding = "A 1-1/8 in parallel against each jaw, not {{setup.locating-end-roof-chamfer}}'s 1 in (on them the finished far end would stand only .070 over the jaw tops). The slice upright on them as in {{setup.locating-end-roof-chamfer}}, turned end for end: the locating end down on both parallels, gripped on the mating face and the back face (the MATING face to the fixed jaw), the TOP face to the LEFT, centred."
 zero = { offset = "`G54`", x = "the TOP face (left)", y = "the fixed jaw's face (the mating face)", z = "the parallels' top (the locating end)" }
-datum = "Program ms-stop-block-08-far-end. Y0 stands from {{setup.back-face-skim}} (the fixed jaw); Z0 stands from {{setup.locating-end-roof-chamfer}} (the same 1 in parallels)."
-diagram = { file = "diagrams/far-end.svg", alt = "The block upright on two 1 in parallels, the locating end down; the 1/2 in end mill, to scale, faces the far end down to the length in levels." }
-envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.far_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.envelope_x_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.far_top_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
-beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.far_top_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{cad.envelope_y_mm}}", y = "{{cad.envelope_z_mm}}" }, vise_left = "other" }
+datum = "Program ms-stop-block-08-far-end. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
+diagram = { file = "diagrams/far-end.svg", alt = "The block upright on two 1-1/8 in parallels, the locating end down; the 1/2 in end mill, to scale, faces the far end down to the length in levels." }
+envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.far_parallel_height_mm}}", "{{process.far_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.far_parallel_height_mm}}", "{{cad.envelope_x_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.far_top_mm}}", parallel_height_mm = "{{process.far_parallel_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.far_top_mm}}"], clamp_mm = [0, "{{process.far_grip_mm}}"], section_mm = { x = "{{cad.envelope_y_mm}}", y = "{{cad.envelope_z_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
 id = "probe-far-end"
-instruction = "Before the slice goes back in: {{op.face-locating-end}} faced {{op.skim-end-l}}'s L away; mark L again with marking fluid on the faced locating end. Then clamp the slice as Holding says and repeat {{setup.locating-end-roof-chamfer}}'s 3D probe X0 on the top face (left). Y0 and Z0 stand."
+instruction = "Before the slice goes back in: {{op.face-locating-end}} faced {{op.skim-end-l}}'s L away; mark L again with marking fluid on the faced locating end. Swap the 1 in parallels for the 1-1/8 in pair; jaws open: 3D probe `G54` Z0 on the fixed-jaw parallel (Z zero + setter reference), raise Z. Then clamp the slice as Holding says and repeat {{setup.locating-end-roof-chamfer}}'s 3D probe X0 on the top face (left). Y0 stands."
 
 [[setups.operations]]
 id = "face-far-end"
@@ -752,7 +807,7 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 # Not upright: there the chamfer mill's point stood 0.525 mm over the jaws (issue #3607).
-holding = "The 1-1/2 in parallels against each jaw again, as {{setup.top-face-height}}: the block lying on its LOCATING EDGE, the TOP face up, gripped on the mating face (to the FIXED jaw) and the back face; the far end to the RIGHT; centred on the jaws. Tap it down onto both parallels while closing the vise. Not upright: there the finished far end stands too little over the jaws for the chamfer mill's point."
+holding = "A 1-1/2 in parallel against each jaw again, not {{setup.top-face-height}}'s 1-3/8 in (on them the chamfer mill's point would stand only .116 over the jaw tops). The block lying as in {{setup.top-face-height}}, on its LOCATING EDGE, the TOP face up, gripped on the mating face (to the FIXED jaw) and the back face; the far end to the RIGHT; centred on the jaws. Tap it down onto both parallels while closing the vise. Not upright: there the finished far end stands too little over the jaws for the chamfer mill's point."
 zero = { offset = "`G54`", x = "the far end (RIGHT), the block to −X", y = "the fixed jaw's face (the mating face)", z = "the parallels' top (the locating edge)" }
 datum = "Program ms-stop-block-09-far-chamfer. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
 diagram = { file = "diagrams/chamfer-far.svg", alt = "The block lying locating edge down on the parallels, top face up, mating face to the fixed jaw, the far end to the right; the chamfer mill's point below the top face, its axis just outside the far end, runs across the jaws and chamfers the roof's far corner." }
