@@ -79,6 +79,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): cam_nc
+# fails the task on a vise setup whose parallels break it.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the tap, the tap guide, the saw, the files and the gauges
 # are not).

@@ -15,8 +15,8 @@ twist drills' 118° point, the machine's Z top for the tap files' retract,
 the approach, safe and clearance heights, the face overhang and the vise
 jaws' depth (keep-out shapes only).
 
-Route (plan text in ``plan.toml``): the blank stands upright on two 1 in
-parallels in the vise, bottom end up: mg-magnifying-clamp-01-bottom faces the bottom, spots and
+Route (plan text in ``plan.toml``): the blank stands upright on two 3/4 in
+parallels in the vise (rule T-grip, the plan's Grip note), bottom end up: mg-magnifying-clamp-01-bottom faces the bottom, spots and
 drills the rod hole (#43); mg-magnifying-clamp-02-rod-tap brings the tap guide over it for tapping by
 hand. It then lies corner up between the parallels: mg-magnifying-clamp-03-cross-bore spots the corner
 and drills F through both corners. Upright again, top end up: mg-magnifying-clamp-04-top faces the
@@ -65,6 +65,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # starts on whatever the mill last held, and each tap file before its
 # retract (the tap guide).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment/cnc.toml cnc.vise-grip): cam_nc
+# fails the task on a vise setup whose parallels break it.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (tools off the mill, the saw, the tap and the files, are
 # not).
@@ -108,6 +111,9 @@ PARALLEL_LENGTH_MM = 6 * IN
 PARALLEL_ON_BED_MIN_MM = 0.5 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
+# The least the chuck's nose stands over the jaw tops (the shop's cutter
+# floor, cad/config/shop-equipment/cnc.toml cnc.jaw-clearance).
+JAW_CLEAR_MIN_MM = 1.0
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -417,6 +423,19 @@ def context(
     cross_jaw_top = grip - corner_top
     cross_clear = max(0.0, cross_jaw_top) + CLEAR_MM
     _agree(plan, "cross_tip_height_mm", corner_top + cross_tip)
+    # Lying corner up, the centre drill's spot and the F drill's point go
+    # cross_jaw_top plus their depth below the jaw tops: each stands out of
+    # the chuck far enough that the chuck's nose stays the jaw-clearance
+    # floor over them.
+    for key, deepest in (
+        ("spot_projection_min_mm", corner_spot),
+        ("drill_f_projection_min_mm", -cross_tip),
+    ):
+        under_jaws = cross_jaw_top + deepest
+        if p[key] - under_jaws < JAW_CLEAR_MIN_MM:
+            raise ValueError(
+                f"process.{key} {p[key]:g}: the tool reaches {under_jaws:.3f} under the jaw tops, so the chuck's nose would come within {JAW_CLEAR_MIN_MM} mm of them"
+            )
     if bore_y - bore["dia"][1] / 2 <= p["cross_parallel_end_mm"]:
         raise ValueError("the parallels reach under the bore")
     # The parallels' left ends cross_parallel_out_mm out past the jaws' left
