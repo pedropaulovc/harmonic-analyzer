@@ -23,7 +23,9 @@ against the raw top: pd-platen-guide-02-front skims the front face F square to U
 Machined U down on the two inner parallels, machined F against the fixed jaw
 and the vise rod on the raw rear face: pd-platen-guide-03-top faces the top to
 the rough height, .055 over the finished, parallel to U and square to F.
-Gripped flat on parallel machined U and rough top, F down: pd-platen-guide-04-depth faces
+Gripped flat on parallel machined U and rough top, F down on the 1-1/2 in
+parallels and a 22 ga brass shim (1.525 in, rule T-grip's 1/8 in over the jaw
+tops): pd-platen-guide-04-depth faces
 the rear face R to the depth. One parallel then goes under the top's edge
 against the moving jaw, clear of the hole exits: pd-platen-guide-05-ends-drill mills both ends to
 the length with the cutter's side, spots and drills all nine #43 holes
@@ -40,8 +42,9 @@ end (the sawn end plus the left-end skim):
 - pd-platen-guide-02-front: marked LEFT end at the right (rail to -X), Y0 the fixed jaw (U), Z0 the skimmed front face.
 - pd-platen-guide-03-top: marked LEFT end at the right (rail to -X), Y0 the fixed jaw (F), Z0 the parallels' top (U), set from
   the miked height.
-- pd-platen-guide-04-depth/pd-platen-guide-05-ends-drill: +X along the rail, Y0 the fixed jaw (U), Z0 the parallels' top (F), set from the
+- pd-platen-guide-04-depth: +X along the rail, Y0 the fixed jaw (U), Z0 the shim's top (F), set from the
   miked thickness.
+- pd-platen-guide-05-ends-drill: the same, Z0 the parallel's top (F), set from the calipered thickness.
 - pd-platen-guide-15-height: +X along the rail, Y0 the fixed jaw (R), Z0 the shim's top (U), set from the miked
   height.
 
@@ -95,6 +98,11 @@ TAP_PROGRAMS = tuple(program for program in PROGRAMS if "-tap-" in program[0])
 # starts on whatever the mill last held, and each tap file before its
 # retract (the tap guide).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment cnc.toml cnc.vise-grip) is reported,
+# not enforced (no ENFORCE_GRIP): Setups 2, 4 and 7 cut under .361 over their
+# support, where no owned stack leaves both the rule's 1/8 in over the jaw
+# tops and the vise's 6 mm grip (the plan's Grip note), and the check takes
+# no per-setup exception.
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the tap and the files are not).
 CAM_TOOLS = ("em-half", "spot", "drill-43", "tap-guide")
@@ -644,6 +652,25 @@ def context(
         "shim_thickness_max_mm",
         jaw_h - shop["limits"]["vise_grip_min_mm"] - riser,
     )
+    # pd-platen-guide-04-depth stands on the same stack (rule T-grip, the
+    # plan's Grip note): its last level at least the rule's least air over
+    # the jaw tops, on the thinnest shim the band lets in too, and the jaws
+    # the shop's least grip.
+    air_min = cam_nc.vise_grip_rule()["stickout_after_cut_min_mm"]
+    depth_grip = jaw_h - p["depth_stack_mm"]
+    _agree(plan, "depth_grip_mm", depth_grip)
+    _agree(plan, "depth_jaw_air_mm", depth - depth_grip)
+    thinnest = depth - (jaw_h - riser - p["shim_thickness_min_mm"])
+    if min(depth - depth_grip, thinnest) < air_min:
+        raise ValueError(
+            f"pd-platen-guide-04-depth's last level stands {min(depth - depth_grip, thinnest):.3f} over the jaw tops, "
+            f"under rule T-grip's {air_min}"
+        )
+    if depth_grip < shop["limits"]["vise_grip_min_mm"]:
+        raise ValueError(
+            f"pd-platen-guide-04-depth's stack leaves {depth_grip:.3f} in the jaws, "
+            f"under limits.vise_grip_min_mm {shop['limits']['vise_grip_min_mm']}"
+        )
     jaw_w = p["vise_jaw_width_mm"]
     _agree(plan, "vise_overhang_mm", (blank_max - jaw_w) / 2)
     _agree(plan, "vise_clamp_end_mm", (blank_max + jaw_w) / 2)
@@ -994,7 +1021,7 @@ def context(
             grip - (z_min - front_skim), rod_dia - (z_min - front_skim), raw_max
         ),
         "top_skim": jaws_with_rod(grip, rod_dia, depth_top),
-        "rear_face": jaws(grip, rough),
+        "rear_face": jaws(depth_grip, rough),
         "top_face": jaws(height_grip, depth),
     }
     parallel = _box(

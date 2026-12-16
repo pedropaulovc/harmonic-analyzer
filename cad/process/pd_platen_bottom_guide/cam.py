@@ -16,16 +16,20 @@ files' retract, the approach, safe and clearance heights, the face
 overhang and the vise jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): one 3/4 in square 1018 blank about
-10.8 long, lying along the jaws on the 1-1/2 in parallels,
-centred, both ends out past the jaws. Gripped on two cold-finished faces:
+10.8 long, lying along the jaws on parallels (each setup's by rule T-grip:
+the lowest cut at least 1/8 in over the jaw tops, on the owned parallel that
+leaves the least such air; the plan's Grip note), centred, both ends out
+past the jaws. Gripped on two cold-finished faces on 1-1/4 in parallels:
 pd-platen-bottom-guide-01-underside skims the underside U. Machined U against
-the fixed jaw with the 1/8 in vise rod on a third parallel against the raw top:
-pd-platen-bottom-guide-02-front takes the front face F down square to U.
-Machined U down on the two inner parallels, machined F against the fixed jaw
-and the vise rod on the raw rear face: pd-platen-bottom-guide-03-height faces
-the top to the height parallel to U and square to F. Gripped flat on parallel
-machined U and top, F down: pd-platen-bottom-guide-04-depth faces the rear to
-the depth. Both parallels then go to
+the fixed jaw with the 1/8 in vise rod on a third parallel against the raw
+top, on 1-3/8 in parallels: pd-platen-bottom-guide-02-front takes the front
+face F down square to U. Machined U down on the two inner parallels,
+machined F against the fixed jaw and the vise rod on the raw rear face:
+pd-platen-bottom-guide-03-height faces the top to the height parallel to U
+and square to F. Gripped flat on parallel machined U and top, F down on
+1-1/2 in parallels and a 22 ga brass shim (1.525 in):
+pd-platen-bottom-guide-04-depth faces the rear to the depth. Both 1-1/2 in
+parallels, the shim away, then go to
 the fixed jaw's side, clear of the hole exits: pd-platen-bottom-guide-05-ends-drill mills both ends to the
 length with the cutter's side, spots and drills the four #43 lock-tap
 holes through from one zero; pd-platen-bottom-guide-06-tap-1 to pd-platen-bottom-guide-09-tap-4 bring the tap guide over each for
@@ -38,7 +42,8 @@ end (the sawn end plus the left-end skim):
 - pd-platen-bottom-guide-02-front: marked LEFT end at the right (rail to -X), Y0 the fixed jaw (U), Z0 the faced front face.
 - pd-platen-bottom-guide-03-height: marked LEFT end at the right (rail to -X), Y0 the fixed jaw (F), Z0 the parallels' top (U), set from the
   calipered height.
-- pd-platen-bottom-guide-04-depth/pd-platen-bottom-guide-05-ends-drill: +X along the rail, Y0 the fixed jaw (U), Z0 the parallels' top (F), set from the miked thickness.
+- pd-platen-bottom-guide-04-depth: +X along the rail, Y0 the fixed jaw (U), Z0 the shim's top (F), set from the miked thickness.
+- pd-platen-bottom-guide-05-ends-drill: the same, Z0 moved down by the shim's reading to the parallels' top (F).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock. The
@@ -80,6 +85,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # starts on whatever the mill last held, and each tap file before its
 # retract (the tap guide).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cad/config/shop-equipment cnc.toml cnc.vise-grip): every vise
+# setup stands on the parallels the rule picks (the plan's Grip note), and
+# cam:pd_platen_bottom_guide fails on any that does not.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the tap and the files are not).
 CAM_TOOLS = ("em-half", "spot", "drill-43", "tap-guide")
@@ -571,14 +580,47 @@ def context(
     tip = -(p["drill_past_mm"] + _point(d43))
     _agree(plan, "drill_tip_height_mm", tip)
 
-    # Vise: lying on the 1-1/2 in parallels, centred on the jaws.
-    grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
+    # Vise: lying on parallels, centred on the jaws, each setup's height by
+    # rule T-grip (the plan's Grip note): 1-1/4 in under the underside skim,
+    # 1-3/8 in under the front skim and the height (the vise rod on a third
+    # of them), 1-1/2 in and a 22 ga shim under the depth, the bare 1-1/2 in
+    # under the ends and holes. Each grip is the jaw height less its stack.
+    import cam_nc
+
+    jaw_h = p["vise_jaw_height_mm"]
+    under_grip = jaw_h - p["underside_parallel_height_mm"]
+    _agree(plan, "underside_grip_mm", under_grip)
+    square_grip = jaw_h - p["square_parallel_height_mm"]
+    _agree(plan, "square_grip_mm", square_grip)
+    depth_grip = jaw_h - p["depth_stack_mm"]
+    _agree(plan, "depth_grip_mm", depth_grip)
+    grip = jaw_h - p["riser_height_mm"]
     _agree(plan, "lying_grip_mm", grip)
     rod_dia = p["vise_rod_dia_mm"]
-    if not 0 < rod_dia < grip:
+    if not 0 < rod_dia < square_grip:
         raise ValueError(
-            f"vise rod Ø{rod_dia:.3f} does not sit inside the {grip:.3f} lying grip"
+            f"vise rod Ø{rod_dia:.3f} does not sit inside the {square_grip:.3f} grip of the squaring setups"
         )
+    # The depth's last level over the jaw tops on the nominal shim, and the
+    # shim's band, read with the calipers before it goes in: the thinnest
+    # keeps the last level rule T-grip's least air over the jaw tops, the
+    # thickest leaves the jaws the shop's least grip.
+    air_min = cam_nc.vise_grip_rule()["stickout_after_cut_min_mm"]
+    grip_min = shop["limits"]["vise_grip_min_mm"]
+    _agree(plan, "depth_jaw_air_mm", depth - depth_grip)
+    if depth - depth_grip < air_min:
+        raise ValueError(
+            f"pd-platen-bottom-guide-04-depth's last level stands {depth - depth_grip:.3f} over the jaw tops, "
+            f"under rule T-grip's {air_min}"
+        )
+    if depth_grip < grip_min:
+        raise ValueError(
+            f"pd-platen-bottom-guide-04-depth's stack leaves {depth_grip:.3f} in the jaws, "
+            f"under limits.vise_grip_min_mm {grip_min}"
+        )
+    riser = p["riser_height_mm"]
+    _agree(plan, "shim_thickness_min_mm", jaw_h + air_min - depth - riser)
+    _agree(plan, "shim_thickness_max_mm", jaw_h - grip_min - riser)
     jaw_w = p["vise_jaw_width_mm"]
     _agree(plan, "vise_overhang_mm", (blank_max - jaw_w) / 2)
     t = p["parallel_thickness_mm"]
@@ -907,14 +949,14 @@ def context(
         ]
 
     keep = {
-        "underside": jaws(grip - (section_min - under_skim), section),
+        "underside": jaws(under_grip - (section_min - under_skim), section),
         "front_face": jaws_with_rod(
-            grip - (section_min - front_skim),
+            square_grip - (section_min - front_skim),
             rod_dia - (section_min - front_skim),
             height_top,
         ),
-        "top_face": jaws_with_rod(grip, rod_dia, depth_top),
-        "rear_face": jaws(grip, height),
+        "top_face": jaws_with_rod(square_grip, rod_dia, depth_top),
+        "rear_face": jaws(depth_grip, height),
     }
     parallels = [
         _box(
