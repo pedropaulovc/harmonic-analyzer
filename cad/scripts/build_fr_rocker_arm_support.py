@@ -313,6 +313,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # Part-owned decimal places (drawing-simplicity-policy.md).
 # Chamfer prints .XX per drawing-guidelines.md rule 3 (no stack reads it).
 RIM_CHAMFER_PLACES = 2
+# The cavity's and the pockets' lengths and heights print .XX (no stack reads
+# them; rule 3).
+RECESS_SIZE_PLACES = 2
 # Seat REF stations print .XXX to match MHA-CH-08 stations (rocker_bracket_seat_layout).
 SEAT_STATION_PLACES = 3
 # Cavity, pocket, web, and top-flat-from-web locations all print .XX (owner Q13d).
@@ -321,6 +324,14 @@ HEIGHT_LOCATION_PLACES = 2
 SECTION_LOCATION_PLACES = WEB_PLACES
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "RimChamfer": {"RimChamferSize": RIM_CHAMFER_PLACES},
+    "WindowProfile": {
+        "WinWidth": RECESS_SIZE_PLACES,
+        "WinHeight": RECESS_SIZE_PLACES,
+    },
+    "CavityProfile": {
+        "CavWidth": RECESS_SIZE_PLACES,
+        "CavHeight": RECESS_SIZE_PLACES,
+    },
     "SeatStationReference": {
         "SeatEastStation": SEAT_STATION_PLACES,
         "SeatWestStation": SEAT_STATION_PLACES,

@@ -291,6 +291,42 @@ def test_the_wall_loops_run_the_length_along_x_and_the_height_along_y(ctx, key, 
     assert max(ys) == pytest.approx(rec["height_nominal"] / 2 - r, abs=1e-3)
 
 
+def _saw_clearances(p: dict) -> dict[str, float]:
+    """Setup 7: how far the jeweler's saw's arms pass the blocks under the
+    rim (the plan's saw_* layout; the cavity and the outline from the feature
+    export). A wall's arms (blade saw_blade_wall_mm inside it) run along it
+    out over the next rim, past that rim's block saw_block_length_mm along
+    it; past their own rim's block (saw_block_in_mm in from the outline) by
+    the larger of the gap across the wall and the gap along it (the block
+    lies across the rim's middle from the blade)."""
+    f = FEATURES["features"]
+    walls = {
+        "x": (f["cavity"]["length_nominal"] / 2, f["east_end"]["plane"]["value"]),
+        "y": (f["cavity"]["height_nominal"] / 2, f["top_face"]["plane"]["value"]),
+    }
+    arm = p["saw_arm_mm"] / 2
+    blade = p["tab_station_mm"] + p["tab_width_mm"] / 2 + p["saw_blade_tab_gap_mm"]
+    far_end = p["saw_block_start_mm"] + p["saw_block_length_mm"]
+    out = {}
+    for axis, (half, outline) in walls.items():
+        line = half - p["saw_blade_wall_mm"]
+        out[f"{axis} walls' arms past the next block"] = line - arm - far_end
+        across = outline - p["saw_block_in_mm"] - (line + arm)
+        along = blade + p["saw_block_start_mm"] - arm
+        out[f"{axis} walls' arms past their own block"] = max(across, along)
+    return out
+
+
+def test_the_saws_arms_clear_the_blocks_under_the_rim() -> None:
+    p = PLAN["parameters"]
+    clearances = _saw_clearances(p)
+    assert min(clearances.values()) >= p["saw_clear_mm"], clearances
+    # The end faces' blocks centred on their middles, as before the cavity
+    # grew along X: the X walls' arms now reach over them beside the blade.
+    centred = _saw_clearances({**p, "saw_block_start_mm": -p["saw_block_length_mm"] / 2})
+    assert centred["x walls' arms past their own block"] < p["saw_clear_mm"], centred
+
+
 def _path_z(nodes, x: float) -> float:
     """The lowest the path through ``nodes`` (along X) passes over ``x``."""
     zs = [

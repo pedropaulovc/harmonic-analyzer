@@ -105,6 +105,7 @@ from build_fr_rocker_arm_support import (
     POCKET_BOTTOM_STATION,
     POCKET_END_STATION,
     POCKET_FILLET_R,
+    RECESS_SIZE_PLACES,
     RIM_CHAMFER_PLACES,
     SEAT_STATION_PLACES,
     SECTION_LOCATION_PLACES,
@@ -235,17 +236,14 @@ DIMENSION_CALLOUTS = {
     # rocker_bracket_seat_layout's stack) is design rationale, not printed.
     "TopFlatPlusZStation": "BOTH SIDES",
 }
-# The sheet's own places. RimChamferSize's, the seat REF stations', and the
-# locations' are the part's (build_fr_rocker_arm_support.DRAWING_PRECISION):
-# read back (PART_PRECISION), never set here.
+# The sheet's own places. RimChamferSize's, the seat REF stations', the
+# locations', and the cavity's and pockets' lengths and heights are the
+# part's (build_fr_rocker_arm_support.DRAWING_PRECISION): read back
+# (PART_PRECISION), never set here.
 # Decimal inch: every size .XX (the 7.56 length's half locates the cavity
 # and the pockets at .XX).
 DIMENSION_PRECISION = {
     "Depth": 2,
-    "WinWidth": 2,
-    "WinHeight": 2,
-    "CavWidth": 2,
-    "CavHeight": 2,
     "PocketRadius": 2,
     "CavityRadius": 2,
     "WallHeight": 2,
@@ -688,13 +686,13 @@ requirement(
             ((_SECTION, "BIG_X"), (_SECTION, "BIG_Y"), (_WEB, "WEB")),
         ),
         "length": (
-            limits(2.0 * BIG_X, _P["WinWidth"], unit=UNIT),
-            ((_SECTION, "BIG_X"), "UNIT", *_FRONT_KEEP),
+            limits(2.0 * BIG_X, RECESS_SIZE_PLACES, unit=UNIT),
+            ((_SECTION, "BIG_X"), (_BUILD, "RECESS_SIZE_PLACES"), "UNIT", *_FRONT_KEEP),
         ),
         "length_nominal": (2.0 * BIG_X, ((_SECTION, "BIG_X"),)),
         "height": (
-            limits(2.0 * BIG_Y, _P["WinHeight"], unit=UNIT),
-            ((_SECTION, "BIG_Y"), "UNIT", *_FRONT_KEEP),
+            limits(2.0 * BIG_Y, RECESS_SIZE_PLACES, unit=UNIT),
+            ((_SECTION, "BIG_Y"), (_BUILD, "RECESS_SIZE_PLACES"), "UNIT", *_FRONT_KEEP),
         ),
         "height_nominal": (2.0 * BIG_Y, ((_SECTION, "BIG_Y"),)),
         "corner_radius": (
@@ -741,8 +739,8 @@ requirement(
         ),
     },
     precision={
-        "length": _P["WinWidth"],
-        "height": _P["WinHeight"],
+        "length": RECESS_SIZE_PLACES,
+        "height": RECESS_SIZE_PLACES,
         "corner_radius": _P["PocketRadius"],
         "end_station": END_LOCATION_PLACES,
         "bottom_station": HEIGHT_LOCATION_PLACES,
@@ -766,13 +764,13 @@ requirement(
     fields={
         "at": ([-CAV_X, CAV_Y, 0.0], ((_SECTION, "CAV_X"), (_SECTION, "CAV_Y"))),
         "length": (
-            limits(2.0 * CAV_X, _P["CavWidth"], unit=UNIT),
-            ((_SECTION, "CAV_X"), "UNIT", *_FRONT_KEEP),
+            limits(2.0 * CAV_X, RECESS_SIZE_PLACES, unit=UNIT),
+            ((_SECTION, "CAV_X"), (_BUILD, "RECESS_SIZE_PLACES"), "UNIT", *_FRONT_KEEP),
         ),
         "length_nominal": (2.0 * CAV_X, ((_SECTION, "CAV_X"),)),
         "height": (
-            limits(2.0 * CAV_Y, _P["CavHeight"], unit=UNIT),
-            ((_SECTION, "CAV_Y"), "UNIT", *_FRONT_KEEP),
+            limits(2.0 * CAV_Y, RECESS_SIZE_PLACES, unit=UNIT),
+            ((_SECTION, "CAV_Y"), (_BUILD, "RECESS_SIZE_PLACES"), "UNIT", *_FRONT_KEEP),
         ),
         "height_nominal": (2.0 * CAV_Y, ((_SECTION, "CAV_Y"),)),
         "corner_radius": (
@@ -810,8 +808,8 @@ requirement(
         ),
     },
     precision={
-        "length": _P["CavWidth"],
-        "height": _P["CavHeight"],
+        "length": RECESS_SIZE_PLACES,
+        "height": RECESS_SIZE_PLACES,
         "corner_radius": _P["CavityRadius"],
         "end_station": END_LOCATION_PLACES,
         "top_station": HEIGHT_LOCATION_PLACES,

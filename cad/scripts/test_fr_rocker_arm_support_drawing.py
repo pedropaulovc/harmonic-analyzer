@@ -63,13 +63,18 @@ def test_drawing_keeps_only_make_critical_model_dimensions() -> None:
         "PocketBottomStation",
         "TopFlatPlusZStation",
     }
+    # The model owns the cavity's and the pockets' length and height places
+    # (drawing-simplicity-policy.md), .XX.
+    recess_sizes = {"WinWidth", "WinHeight", "CavWidth", "CavHeight"}
     part_owned = {
         "RimChamferSize",
         "SeatEastStation",
         "SeatWestStation",
+        *recess_sizes,
         *locations,
     }
     assert set(drawing.PART_PRECISION) == part_owned
+    assert {drawing.PART_PRECISION[name] for name in recess_sizes} == {2}
     assert drawing.DIMENSION_PRECISION == {
         **dict.fromkeys(expected - part_owned, 2),
         "WebThickness": 2,
