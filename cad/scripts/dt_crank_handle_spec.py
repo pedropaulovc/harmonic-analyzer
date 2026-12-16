@@ -123,12 +123,13 @@ INSIDE_CORNER_R_MAX = 0.3048  # .012
 INSIDE_CORNER_R_BAND = (0.0, -INSIDE_CORNER_R_MAX)  # (upper, lower)
 INSIDE_CORNER_R_TOL_TYPE = 6  # swTolType_e.swTolMAX: prints "R.012 MAX"
 
-# Grip stations (x from the arm face; the sheet prints them from the nose
-# face) and radii, fitted to eight-views-4.
-WAIST_X = 11.938  # .47; .19 from the nose
+# Stations inferred from the side views (#4587). Keep the .37 waist for
+# the drilled-hole wall. Move the rise outward to narrow the middle.
+# X is from the arm face. The drawing dimensions start at the oak nose.
+WAIST_X = 17.78  # .70 from arm, .42 from nose
 WAIST_R = 9.398 / 2.0  # Ø.37
-INFLECTION_X = 20.066  # .79; .51 from the nose
-PEAK_X = 41.91  # 1.65; 1.37 from the nose
+INFLECTION_X = 27.432  # 1.08 from arm, .80 from nose
+PEAK_X = 43.688  # 1.72 from arm, 1.44 from nose
 PEAK_R = HANDLE_MAX_DIA / 2.0
 
 # Unprinted design margin: the walls budget .004 of wander between the
