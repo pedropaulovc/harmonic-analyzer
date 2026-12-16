@@ -8,6 +8,7 @@ from dataclasses import replace
 import importlib.util
 import json
 from pathlib import Path
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -138,10 +139,11 @@ def _local_import_closure(entry: Path) -> set[str]:
                 # generator keys a review by the section it renders, through
                 # dodo._machinist_review_fitup_text (rule 22). The traveler
                 # module runs only for --kind traveler, which keys no drawing.
-                # Cache lifetimes change no verdict (pinned below).
+                # Cache lifetimes and API-key routing change no verdict
+                # (pinned below).
                 if local.is_file() and name not in {
                     "_drawing_registry", "ha_assembly_package", "machinist_review_traveler",
-                    "machinist_review_cache_ttl",
+                    "machinist_review_cache_ttl", "machinist_review_credentials",
                 }:
                     pending.append(local)
     return found
@@ -187,6 +189,78 @@ def test_cache_lifetime_edit_rekeys_no_review(inputs):
     lifetimes = inputs.scripts / "machinist_review_cache_ttl.py"
     lifetimes.write_text('OMP_CACHE_RETENTION = "long"\n', encoding="utf-8")
     assert str(lifetimes.resolve()) not in dodo._machinist_review_file_deps("probe")
+    assert _review_key(dodo, "probe") == before
+
+
+# The API-key pool may import only these: no review module, prompt, config or
+# drawing input can reach it, so what it decides is which key pays, never what
+# a reviewer reads.
+_CREDENTIAL_IMPORTS = {
+    "__future__", "contextlib", "dataclasses", "hashlib", "json", "os", "pathlib",
+    "re", "stat", "tempfile", "time", "filelock", "_telemetry",
+    "msvcrt", "ntsecuritycon", "win32api", "win32con", "win32security",
+}
+
+
+def test_credential_pool_module_stays_verdict_free():
+    """``machinist_review_credentials`` is imported by the transport but left
+    out of every review key: it claims and rotates API keys. Pin its imports
+    and its top-level surface so it cannot become an unkeyed home for anything
+    a reviewer reads (prompt text, model, effort, tools, sheets)."""
+    source = REPO_ROOT / "cad" / "scripts" / "machinist_review_credentials.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    imported = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            imported.add((node.module or "").split(".")[0])
+    assert imported <= _CREDENTIAL_IMPORTS, sorted(imported - _CREDENTIAL_IMPORTS)
+    surface = {}
+    for index, node in enumerate(tree.body):
+        if index == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        if isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
+            surface.update((target.id, ()) for target in node.targets)
+            continue
+        if isinstance(node, ast.FunctionDef):
+            surface[node.name] = ()
+            continue
+        assert isinstance(node, ast.ClassDef), (
+            f"unexpected top-level {type(node).__name__} at line {node.lineno}"
+        )
+        surface[node.name] = tuple(
+            member.name if isinstance(member, ast.FunctionDef) else member.target.id
+            for member in node.body
+            if isinstance(member, ast.FunctionDef)
+            or isinstance(member, ast.AnnAssign) and isinstance(member.target, ast.Name)
+        )
+        assert len(surface[node.name]) == len(node.body), f"unexpected member in {node.name}"
+    assert surface == {
+        "_LABEL": (),
+        "Credential": ("id", "api_key", "quota_group", "fingerprint"),
+        "_windows_acl": (), "_private_json": (), "_credentials": (), "_directory": (),
+        "CredentialPool": (
+            "__init__", "redact", "_fresh", "_state", "_validate_state", "claim", "unavailable",
+        ),
+    }
+    # "system" is left out: the Windows ACL code names the SYSTEM account.
+    words = re.compile(r"\b(?:model|effort|prompt|tools?|sheets?|rubric)\b", re.IGNORECASE)
+    assert not [
+        node.value for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        and words.search(node.value)
+    ]
+
+
+def test_credential_pool_edit_rekeys_no_review(inputs):
+    dodo = inputs.module
+    before = _review_key(dodo, "probe")
+    pool = inputs.scripts / "machinist_review_credentials.py"
+    pool.write_text("# a different key-count rule\n", encoding="utf-8")
+    assert str(pool.resolve()) not in dodo._machinist_review_file_deps("probe")
     assert _review_key(dodo, "probe") == before
 
 
