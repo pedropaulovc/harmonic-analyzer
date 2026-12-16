@@ -57,6 +57,11 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("pd-platen-clip-01-sheet",
 # The file loads its own end mill (M6, the tool setter): the setup starts on
 # whatever the mill last held.
 LOAD_FIRST_TOOL = ("pd-platen-clip-01-sheet",)
+# Rule T-grip (cad/config/shop-equipment cnc.toml cnc.vise-grip): the sheet
+# setup grips the spoil plate and cuts into it between the jaws, none over
+# them (the plan's layout note); cam:pd_platen_clip fails on a setup that
+# breaks the rule.
+ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-sixteenth",)
@@ -817,6 +822,15 @@ def context(
     ):
         raise ValueError("the parts do not fit the blanks' widths")
     _agree(plan, "clip_spring_edge_y_mm", -margin)
+    # The cutter on clip 1's spring edge runs beside the fixed jaw's face
+    # (Y0), below its top: its edge keeps the shop's jaw-clearance floor off it.
+    import cam_nc
+
+    if margin - dia < cam_nc.jaw_clearance_min_mm():
+        raise ValueError(
+            f"part_margin_y_mm: the cutter's edge passes {margin - dia:.3f} mm off the fixed jaw's face, "
+            f"under the shop's jaw-clearance floor {cam_nc.jaw_clearance_min_mm()} mm"
+        )
     _agree(plan, "blank_a_front_margin_mm", lam_tops[0] - lam_h + blank_w)
     _agree(plan, "blank_b_front_margin_mm", lam_tops[-1] - lam_h + 2 * blank_w)
     if p["lamination_count"] != len(lam_tops):
@@ -1051,10 +1065,6 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
-        overrides={
-            # 1/16 in cutter at 0.100 in sheet margin clears the fixed jaw horizontally by 0.966 mm.
-            "pd-platen-clip-01-sheet": {"jaw_side_clearance": 0.9},
-        },
     )
     return {
         "stem": STEM,

@@ -231,6 +231,17 @@ def test_an_upcut_sheet_end_mill_is_refused() -> None:
         _context(plan)
 
 
+def test_the_old_layout_with_the_cutter_inside_the_jaw_clearance_floor_is_refused() -> None:
+    # The .100 layout before rule T-grip: the 1/16 in end mill's edge passed
+    # 0.965 mm off the fixed jaw's face, under cnc.jaw-clearance's 1.0 mm.
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"].update(
+        part_margin_y_mm=2.54, hook_base_end_y_mm=-2.54, blank_front_margin_mm=17.662
+    )
+    with pytest.raises(ValueError, match="jaw-clearance floor"):
+        _context(plan)
+
+
 def _seed(ctx: dict, label: str, pick, change) -> dict:
     """``ctx`` with the first line of job ``label`` that ``pick`` accepts
     replaced by ``change(line)``."""
@@ -250,7 +261,7 @@ def _swap(old: str, new: str):
     ("label", "pick_change", "check"),
     [
         # The hook's arm edge cut .3 mm off its path.
-        ("sheet", _swap("G1 X31.074 Y-22.445", "G1 X31.074 Y-22.145"), "outline"),
+        ("sheet", _swap("G1 X31.074 Y-22.699", "G1 X31.074 Y-22.399"), "outline"),
         # The sheet's last level taken deeper into the spoil plate.
         ("sheet", _swap("G1 Z-0.102", "G1 Z-0.400"), "depth"),
         # A die face cut .3 mm off its path.
