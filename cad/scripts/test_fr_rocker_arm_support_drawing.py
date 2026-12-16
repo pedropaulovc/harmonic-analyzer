@@ -759,24 +759,24 @@ def test_the_end_faces_top_edges_skip_the_rim_chamfer_to_keep_the_seat_end_wall(
 def test_rim_chamfer_size_lands_on_an_outside_corner_of_the_front_view() -> None:
     """r7 machinist review (clarity): the size sat on a cavity rim inside the
     section. A chamfer's size lands on its first selected edge and prints
-    only where that edge is seen end-on, so the +X end face's foot edge goes
-    first and the front view, which sees it end-on at its bottom-right
+    only where that edge is seen end-on, so the -X end face's foot edge goes
+    first and the front view, which sees it end-on at its bottom-left
     corner, carries the size. The section keeps its targeted import."""
 
     first, second = support.CHAMFER_EDGES[:2]
-    assert first == [support.BOSS_DEPTH / 2.0, -support.HALF_Y, 0.0]
-    assert second == [-support.BOSS_DEPTH / 2.0, -support.HALF_Y, 0.0]
+    assert first == [-support.BOSS_DEPTH / 2.0, -support.HALF_Y, 0.0]
+    assert second == [support.BOSS_DEPTH / 2.0, -support.HALF_Y, 0.0]
     assert "RimChamferSize" in drawing.FRONT_KEEP
     assert "RimChamferSize" not in drawing.RIGHT_KEEP
     scale = drawing.VIEW_SCALE / 1000
     corner = (
-        drawing.FRONT_CENTER[0] + support.BOSS_DEPTH / 2.0 * scale,
+        drawing.FRONT_CENTER[0] - support.BOSS_DEPTH / 2.0 * scale,
         drawing.FRONT_CENTER[1] - support.HALF_Y * scale,
     )
     line_x, line_y = drawing.FRONT_KEEP["RimChamferSize"]
-    assert 0.0 < line_x - corner[0] <= 0.003
+    assert 0.0 < corner[0] - line_x <= 0.003
     assert 0.0 < corner[1] - line_y <= 0.003
-    # The text's leader stays short: the text is in the lane just up-right.
+    # The text's leader stays short: the text is in the band just down-left.
     text_x, text_y = drawing.RIM_CHAMFER_TEXT_XY
     assert math.dist((text_x, text_y), (line_x, line_y)) < 0.060
 
@@ -1302,35 +1302,29 @@ def test_rim_chamfer_feature_breaks_every_edge_its_note_names() -> None:
     assert {abs(edge[2]) for edge in rim_edges} == {support.WEB}
 
 
-def test_rim_chamfer_callout_sits_under_the_pocket_height_right_of_the_front_view() -> (
-    None
-):
-    """The chamfer text rides its leader down-right of the front view's
-    corner, in the band between WinHeight's lower extension line (the
-    pocket's bottom wall) and VIEW B's west REF station, left of section
-    A-A's base corner, where WebFaceStation's and FootSpan's extension lines
-    drop."""
+def test_rim_chamfer_callout_sits_down_left_of_the_front_view() -> None:
+    """The chamfer text rides its leader down-left of the front view's
+    corner, into the open band under the pocket bottom station's BOTH SIDES
+    and above the bottom view, clear of the left border and of the pocket
+    length's -X extension line. Its leader runs up to the corner right of
+    the BOTH SIDES block."""
     scale = drawing.VIEW_SCALE / 1000
     chamfer = _rim_chamfer_box()
-    front_right = drawing.FRONT_CENTER[0] + support.BOSS_DEPTH / 2 * scale
-    assert chamfer[0] > front_right + 0.003
-    pocket_bottom = drawing.FRONT_CENTER[1] - section.BIG_Y * scale
-    assert chamfer[3] < pocket_bottom - 0.001
-    base_left = drawing.RIGHT_CENTER[0] - section.WIDE * scale
-    assert chamfer[2] < base_left - 0.002
-    west_ref = _text_box(
-        _inch_ref(abs(min(seats.SEAT_LOCAL_X)) / 25.4),
-        drawing.VIEW_B_REF_TEXT_XY["SeatWestStation"],
-    )
-    assert _boxes_clear(chamfer, west_ref, 0.001)
-    foot = _text_box(".25", drawing.FOOT_TEXT_XY)
-    foot = (
-        foot[0] - (foot[2] - foot[0]) / 2.0,
-        foot[1],
-        drawing.FOOT_TEXT_XY[0],
-        foot[3],
-    )
-    assert _boxes_clear(chamfer, foot, 0.003)
+    front_left = drawing.FRONT_CENTER[0] - support.BOSS_DEPTH / 2 * scale
+    pocket_left = drawing.FRONT_CENTER[0] - section.BIG_X * scale
+    assert chamfer[0] > SHEET_LEFT_INNER_BORDER_X + 0.003
+    assert chamfer[2] < front_left - 0.003 < pocket_left
+    bottom_view_top = drawing.BOTTOM_CENTER[1] + section.WIDE * scale
+    assert chamfer[1] > bottom_view_top + 0.003
+    line_x, text_y = drawing.FRONT_KEEP["PocketBottomStation"]
+    centred = _text_box(".25\nBOTH SIDES", (line_x, text_y))
+    half_w = (centred[2] - centred[0]) / 2.0
+    station = _text_box(".25\nBOTH SIDES", (line_x - half_w, text_y))
+    assert chamfer[3] < station[1] - 0.003
+    assert chamfer[2] > station[2] + 0.003
+    assert drawing.FRONT_KEEP["RimChamferSize"][0] > station[2] + 0.003
+    winwidth = _text_box(POCKET_LENGTH_TEXT, drawing.FRONT_KEEP["WinWidth"])
+    assert _boxes_clear(chamfer, winwidth, 0.003)
 
 
 def test_heights_stand_beside_the_front_view() -> None:
@@ -1364,7 +1358,12 @@ def test_heights_stand_beside_the_front_view() -> None:
     label = _text_box("R.50\n4X", drawing.FRONT_KEEP["CavityRadius"])
     pocket_top = drawing.FRONT_CENTER[1] + section.BIG_Y * scale
     assert label[1] > pocket_top + 0.003
-    assert _boxes_clear(pocket, _rim_chamfer_box(), 0.003)
+    # The pocket height's line runs down to the pocket's bottom wall, past
+    # the foot's .25, whose text hangs left of its anchor: the line passes
+    # left of it (the first render's 0.174 struck it).
+    foot = _text_box(".25", drawing.FOOT_TEXT_XY)
+    foot_left = drawing.FOOT_TEXT_XY[0] - (foot[2] - foot[0])
+    assert drawing.FRONT_KEEP["WinHeight"][0] < foot_left - 0.002
 
 
 def test_web_thickness_text_clears_the_wall_and_the_height_dimension() -> None:

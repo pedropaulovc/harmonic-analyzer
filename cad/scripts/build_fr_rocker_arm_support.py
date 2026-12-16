@@ -493,12 +493,14 @@ SEAT_PLACEMENT_DIMS = [
 BRACKET_SEATS_VOLUME = RIM_CHAMFER_VOLUME - len(SEAT_POINTS) * blind_hole_volume_mm3(
     blind_cut_dia_mm(SEAT_SPEC), SEAT_SPEC.depth_mm
 )
-# Put +X end-face foot edge first so the chamfer size dimension attaches at the
-# front view's bottom-right corner (r7 machinist review). End-face top edges
-# under MHA-CH-08 feet stay unchamfered (rocker_bracket_seat_layout.END_WALL_MIN).
+# Put the -X end-face foot edge first so the chamfer size dimension attaches at
+# the front view's bottom-left corner, its text in the open band under the
+# pocket's bottom station (r7 machinist review: an outside corner; the right
+# lane carries the pocket height). End-face top edges under MHA-CH-08 feet
+# stay unchamfered (rocker_bracket_seat_layout.END_WALL_MIN).
 CHAMFER_EDGES = [
-    [BOSS_DEPTH / 2.0, -HALF_Y, 0.0],  # +X end face's foot edge (sized)
-    [-BOSS_DEPTH / 2.0, -HALF_Y, 0.0],  # -X end face's foot edge
+    [-BOSS_DEPTH / 2.0, -HALF_Y, 0.0],  # -X end face's foot edge (sized)
+    [BOSS_DEPTH / 2.0, -HALF_Y, 0.0],  # +X end face's foot edge
     # 12 inner-frame opening edges, both web faces (Z = ±WEB)
     [0.0, -CAV_Y, -WEB],
     [CAV_X, 0.0, -WEB],
@@ -1174,7 +1176,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "FootClearanceHoles", FOOT_HOLED_VOLUME, 200)
 
     # 8. RimChamfer: 1.524 mm (.06) x 45° around window rim and 10 of 12 outside
-    #    edges (+X foot edge first to carry size; end-face top edges keep title-block break).
+    #    edges (-X foot edge first to carry size; end-face top edges keep title-block break).
     check(
         "chamfer",
         adapter.add_chamfer(

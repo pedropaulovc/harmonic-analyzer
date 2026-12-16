@@ -175,14 +175,14 @@ FRONT_KEEP = {
     # down its +X side, its BOTH SIDES text in the lane between the front
     # view and the section.
     "CavHeight": (0.0505, 0.185),
-    "WinHeight": (0.174, 0.190),
-    # RimChamfer's size lands on its first edge, the +X end face's foot edge,
-    # which the front view sees end-on at its bottom-right outside corner
+    "WinHeight": (0.170, 0.190),
+    # RimChamfer's size lands on its first edge, the -X end face's foot edge,
+    # which the front view sees end-on at its bottom-left outside corner
     # (build_fr_rocker_arm_support.CHAMFER_EDGES). The dimension line sits just
-    # outside that corner; text rides an OffsetText leader down-right, under
-    # WinHeight's extension lines.
+    # outside that corner; text rides an OffsetText leader down-left, into the
+    # open band under the pocket's bottom station and above the bottom view.
     "RimChamferSize": (
-        FRONT_CENTER[0] + BOSS_DEPTH / 2.0 * VIEW_SCALE / 1000.0 + 0.0025,
+        FRONT_CENTER[0] - BOSS_DEPTH / 2.0 * VIEW_SCALE / 1000.0 - 0.0025,
         FRONT_CENTER[1] - HALF_Y * VIEW_SCALE / 1000.0 - 0.0025,
     ),
     # Cavity and pocket locations (CavityLocationReference, hidden in part) sit
@@ -368,9 +368,9 @@ RIGHT_KEEP = {
     "WebFaceStation": (0.1958, 0.1375),
 }
 # The chamfer text on its OffsetText leader (the text centres on its point),
-# below-right of the front view's corner: under WinHeight's extension lines,
-# over VIEW B's west REF station, left of section A-A's web station.
-RIM_CHAMFER_TEXT_XY = (0.172, 0.1352)
+# down-left of the front view's corner: under PocketBottomStation's BOTH
+# SIDES, right of the left border, above the bottom view's origin arrows.
+RIM_CHAMFER_TEXT_XY = (0.040, 0.110)
 
 # Top-left anchor; the native four-row table grows down and right while
 # remaining clear of the isometric and title block.
@@ -930,7 +930,7 @@ for _name, _x, _end in (
         },
     )
 # The one .06 X 45° chamfer callout (FRONT_KEEP "RimChamferSize", SEE NOTE
-# 1): its size sits on the +X end face's foot edge; the note puts the same
+# 1): its size sits on the -X end face's foot edge; the note puts the same
 # chamfer on every outside edge and on the pocket and cavity rims except the
 # end faces' top edges. The feature owns the two end faces' foot-edge
 # chamfers (build_fr_rocker_arm_support.CHAMFER_EDGES' first two).
