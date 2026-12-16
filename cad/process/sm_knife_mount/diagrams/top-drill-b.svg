@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 7. Hand picture at 4 px/mm, the same frame as top.svg: across the jaws (left, looking from N) and in plan (right); the top A already faced to the height (the setup's first cut, top.svg), top_top Z 29.718. The #30 drill to scale (cutter_dia_mm 3.2639; plan tool drill-30), 118 deg point, at the end of sm-knife-mount-06-top-holes' B plunge: its full diameter at cad.dowel_hole_depth_in:.2dot below A (9.398 mm). Drawn short to a break line; the chuck is not drawn. Jaws' depth and the vise body are not on record: drawn schematic. -->
+  <!-- Setup 7. Hand picture at 4 px/mm, the same frame as top.svg (on two 3/4 in parallels, parallel_height_mm 19.05): across the jaws (left, looking from N) and in plan (right); the top A already faced to the height (the setup's first cut, top.svg), top_top Z 29.718. The #30 drill to scale (cutter_dia_mm 3.2639; plan tool drill-30), 118 deg point, at the end of sm-knife-mount-06-top-holes' B plunge: its full diameter at cad.dowel_hole_depth_in:.2dot below A (9.398 mm). Drawn short to a break line; the chuck is not drawn. Jaws' depth and the vise body are not on record: drawn schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <rect class="fixture-vise" x="130.0" y="400.0" width="195.9" height="16.0"/>
   <rect class="clamp" x="150.0" y="220.2" width="50.0" height="179.8"/>
   <rect class="clamp" x="255.9" y="220.2" width="50.0" height="179.8"/>
-  <rect class="fixture-support" x="200.0" y="298.4" width="12.7" height="101.6"/>
-  <rect class="fixture-support" x="243.2" y="298.4" width="12.7" height="101.6"/>
+  <rect class="fixture-support" x="200.0" y="323.8" width="12.7" height="76.2"/>
+  <rect class="fixture-support" x="243.2" y="323.8" width="12.7" height="76.2"/>
   <text class="label-on-clamp" x="175.0" y="390.0" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="280.9" y="390.0" text-anchor="middle">fixed</text>
-  <line class="datum" x1="255.9" y1="139.5" x2="255.9" y2="175.5"/>
-  <text class="datum-label" x="259.9" y="149.5">Y0 (F)</text>
-  <line class="datum" x1="309.9" y1="298.4" x2="329.9" y2="298.4"/>
-  <text class="datum-label" x="333.9" y="302.4">Z0 = U</text>
-  <rect class="part-kept" x="200.0" y="179.5" width="55.9" height="118.9"/>
-  <rect class="holes" x="221.37" y="179.5" width="13.06" height="37.59"/>
-  <path class="cutter" d="M234.43 128.00L234.43 217.09L227.90 221.01L221.37 217.09L221.37 128.00L224.64 125.00L227.90 128.00L231.16 125.00Z"/>
-  <line class="centre-line" x1="227.9" y1="120" x2="227.9" y2="233.0"/>
-  <line class="arrow" x1="190" y1="132" x2="190" y2="164"/>
+  <line class="datum" x1="255.9" y1="164.9" x2="255.9" y2="200.9"/>
+  <text class="datum-label" x="259.9" y="174.9">Y0 (F)</text>
+  <line class="datum" x1="309.9" y1="323.8" x2="329.9" y2="323.8"/>
+  <text class="datum-label" x="333.9" y="327.8">Z0 = U</text>
+  <rect class="part-kept" x="200.0" y="204.9" width="55.9" height="118.9"/>
+  <rect class="holes" x="221.37" y="204.9" width="13.06" height="37.59"/>
+  <path class="cutter" d="M234.43 153.40L234.43 242.49L227.90 246.41L221.37 242.49L221.37 153.40L224.64 150.40L227.90 153.40L231.16 150.40Z"/>
+  <line class="centre-line" x1="227.9" y1="145.4" x2="227.9" y2="258.4"/>
+  <line class="arrow" x1="190" y1="157.4" x2="190" y2="189.4"/>
   <text class="title" x="20" y="22">{{setup.top-seat-a-height}}, sm-knife-mount-06-top-holes T3, the #30 drill: datum B down from A, blind</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from N</text>
   <text class="title" x="500.0" y="50.0">Plan</text>

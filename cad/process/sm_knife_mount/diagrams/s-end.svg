@@ -1,23 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 5. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its widest (blank_width_max_mm 35.052, U to A less the U skim), K to F .550. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (Haas 03-0060, 1.43 in out of the Weldon holder, half_mill_projection_min_mm; the holder is not drawn). sm-knife-mount-04-s-end's last pass, at Y -8.120 (cutter centre), the one least past the part's edges (0.5 past K), its tip at Z0 (end_skim_mm 0.762 off the top), fed +X; in plan at X 17.15, mid-width. The passes at Y +1.527 and -3.297 come before it and are not drawn. -->
+  <!-- Setup 5. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its widest (blank_width_max_mm 35.052, U to A less the U skim) and longest (end_top_max_mm 28.448 after the skim), K to F .550. On two 7/8 in parallels (end_parallel_height_mm 22.225; rule T-grip, the plan's Grip note): the jaw tops 22.9 px (5.728 mm, .2255) under the skimmed S on the longest blank drawn, .1255 on the shortest. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (Haas 03-0060, 1.43 in out of the Weldon holder, half_mill_projection_min_mm; the holder is not drawn). sm-knife-mount-04-s-end's last pass, at Y -8.120 (cutter centre), the one least past the part's edges (0.5 past K), its tip at Z0 (end_skim_mm 0.762 off the top), fed +X; in plan at X 17.15, mid-width. The passes at Y +1.527 and -3.297 come before it and are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">{{setup.s-end}} (sm-knife-mount-04-s-end), 4 px/mm: upright on 1 in parallels, S up, F at the fixed jaw, U at the left; skim S</text>
+  <text class="title" x="20" y="22">{{setup.s-end}} (sm-knife-mount-04-s-end), 4 px/mm: upright on 7/8 in parallels, S up, F at the fixed jaw, U at the left; skim S</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from the top seat A's end</text>
   <text class="title" x="500.0" y="50.0">Plan, S up</text>
   <rect class="fixture-vise" x="130.0" y="400.0" width="195.9" height="16.0"/>
   <rect class="clamp" x="150.0" y="220.2" width="50.0" height="179.8"/>
   <rect class="clamp" x="255.9" y="220.2" width="50.0" height="179.8"/>
-  <rect class="fixture-support" x="200.0" y="298.4" width="12.7" height="101.6"/>
-  <rect class="fixture-support" x="243.2" y="298.4" width="12.7" height="101.6"/>
-  <rect class="part-kept" x="200.0" y="184.6" width="55.9" height="113.8"/>
-  <rect class="part-removed" x="200.0" y="181.6" width="55.9" height="3.0"/>
-  <path class="cutter" d="M248.82 178.5L248.82 106L245.19 109L241.56 106L237.93 109L234.31 106L230.68 109L227.05 106L223.42 109L219.79 106L216.16 109L212.53 106L208.91 109L205.28 106L201.65 109L198.02 106L198.02 178.5A25.4 6.1 0 0 0 248.82 178.5Z"/>
+  <rect class="fixture-support" x="200.0" y="311.1" width="12.7" height="88.9"/>
+  <rect class="fixture-support" x="243.2" y="311.1" width="12.7" height="88.9"/>
+  <rect class="part-kept" x="200.0" y="197.3" width="55.9" height="113.8"/>
+  <rect class="part-removed" x="200.0" y="194.3" width="55.9" height="3.0"/>
+  <path class="cutter" d="M248.82 191.2L248.82 106L245.19 109L241.56 106L237.93 109L234.31 106L230.68 109L227.05 106L223.42 109L219.79 106L216.16 109L212.53 106L208.91 109L205.28 106L201.65 109L198.02 106L198.02 191.2A25.4 6.1 0 0 0 248.82 191.2Z"/>
   <text class="label-on-clamp" x="175.0" y="390.0" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="280.9" y="390.0" text-anchor="middle">fixed</text>
-  <line class="datum" x1="255.9" y1="144.6" x2="255.9" y2="180.6"/>
-  <text class="datum-label" x="259.9" y="154.6">Y0 (F)</text>
-  <line class="datum" x1="309.9" y1="184.6" x2="329.9" y2="184.6"/>
-  <text class="datum-label" x="333.9" y="188.6">Z0 = S (faced top)</text>
+  <line class="datum" x1="255.9" y1="157.3" x2="255.9" y2="193.3"/>
+  <text class="datum-label" x="259.9" y="167.3">Y0 (F)</text>
+  <line class="datum" x1="309.9" y1="197.3" x2="329.9" y2="197.3"/>
+  <text class="datum-label" x="333.9" y="201.3">Z0 = S (faced top)</text>
+  <line class="leader" x1="331.9" y1="230.0" x2="305.9" y2="220.2"/>
+  <circle class="leader-dot" cx="305.9" cy="220.2" r="2"/>
+  <text class="label" x="333.9" y="234.0">jaw tops .13–.23</text>
+  <text class="label" x="333.9" y="250.0">under S</text>
   <text class="label-halo" x="40.0" y="80.0">skim .030 off the S end</text>
   <text class="label-halo" x="40.0" y="98.0">1/2 in end mill on the last pass, Y −.3197, fed +X</text>
   <rect class="clamp" x="470.0" y="135.0" width="197.2" height="25.0"/>

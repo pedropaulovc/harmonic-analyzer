@@ -23,8 +23,9 @@ sampling steps.
 Route (plan text in ``plan.toml``):
 
 - sm-summing-lever-01-face-a / -02-face-b: the as-cast rectangle in the vise
-  on 1 in parallels, the 1/2 in end mill in zigzag passes along the bar:
-  A to ``face_a_thickness_mm``, then B to the ribs' crest height.
+  on 5/8 in, then 3/4 in parallels (rule T-grip, the plan's Grip note), the
+  1/2 in end mill in zigzag passes along the bar: A to
+  ``face_a_thickness_mm``, then B to the ribs' crest height.
 - Side A up on the table, the end blocks (the blank beyond each end of the
   body) on 1-2-3 blocks under step clamps, a jack under the middle:
   -03-side-a-rough (the 1/2 in end mill level by level, the allowance left
@@ -66,6 +67,9 @@ from scipy import ndimage
 
 STEM = "sm_summing_lever"
 COMMENT = "MHA-SM-03 summing lever"
+# Rule T-grip (cnc.toml cnc.vise-grip; the plan's Grip note): cam_nc fails
+# the task on any vise setup off the rule's parallel.
+ENFORCE_GRIP = True
 # The tapped holes in tapping order: the twenty spring holes from E, then
 # the boss. A literal list, for _cam_programs.program_names (read statically).
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
@@ -1967,20 +1971,28 @@ def context(
         p["gate_thickness_max_mm"], p["face_a_thickness_mm"], face_doc
     )
     face_b_levels = _levels(p["face_a_thickness_mm"], p["faced_thickness_mm"], face_doc)
-    jaw_top = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
+    # Each facing setup on its own parallels by rule T-grip (the plan's Grip
+    # note): the fixed jaw's top over them, which the sheet's Z0 adds to a
+    # touch on it.
+    face_a_jaw_top = p["vise_jaw_height_mm"] - p["face_a_parallel_height_mm"]
+    face_b_jaw_top = p["vise_jaw_height_mm"] - p["face_b_parallel_height_mm"]
+    _agree(plan, "face_a_jaw_top_mm", face_a_jaw_top)
+    _agree(plan, "face_b_jaw_top_mm", face_b_jaw_top)
     jaw_x = (
         p["face_left_overhang_mm"],
         p["face_left_overhang_mm"] + p["vise_jaw_width_mm"],
     )
-    vise_boxes = [
-        _box("fixed jaw", jaw_x, (0.0, JAW_THICK_MM), jaw_top),
-        _box(
-            "moving jaw",
-            jaw_x,
-            (-width_max - JAW_THICK_MM, -p["gate_width_min_mm"]),
-            jaw_top,
-        ),
-    ]
+
+    def vise_boxes(jaw_top: float) -> list[dict[str, Any]]:
+        return [
+            _box("fixed jaw", jaw_x, (0.0, JAW_THICK_MM), jaw_top),
+            _box(
+                "moving jaw",
+                jaw_x,
+                (-width_max - JAW_THICK_MM, -p["gate_width_min_mm"]),
+                jaw_top,
+            ),
+        ]
 
     # Holes (side A): the spring row on the plate's top, the boss's top.
     plate_top = g["half_t"] - top
@@ -2479,8 +2491,8 @@ def context(
 
     for index, (levels, top_, frame_boxes) in enumerate(
         (
-            (face_a_levels, p["gate_thickness_max_mm"], vise_boxes),
-            (face_b_levels, p["face_a_thickness_mm"], vise_boxes),
+            (face_a_levels, p["gate_thickness_max_mm"], vise_boxes(face_a_jaw_top)),
+            (face_b_levels, p["face_a_thickness_mm"], vise_boxes(face_b_jaw_top)),
         )
     ):
         name = program(index, ["em-half"], [speeds["face"][0]], top_)
@@ -2572,7 +2584,8 @@ def context(
     # the table with LMS 1268 straps (19.05 mm over A/B) over the end blocks
     # and studs/nuts outside the blank ends (at most CLAMP_TOP_MM = 1.5 in over
     # A/B). Insert setups (33-38) use PM-6 vise jaws; facing (01-02) uses PM-6
-    # vise jaws + 1 in parallels, with 02 reseating face A down on the parallels.
+    # vise jaws + 5/8 in (01) and 3/4 in (02) parallels, with 02 reseating
+    # face A down on its parallels.
     def _table_fixture_solids(sign: float, boxes_src: list[dict[str, Any]]) -> list[dict[str, Any]]:
         under = -2 * top
         blk_h = p["block_height_mm"]

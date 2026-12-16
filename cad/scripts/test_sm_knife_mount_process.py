@@ -208,9 +208,12 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) 
         ("tap_from_b_min_mm", 7.5, "tap_from_b_min_mm"),
         ("tap_chamfer_max_mm", 2.0, "tap_chamfer_max_mm"),
         ("bore_parallelism_mm", 0.1, "bore_parallelism_mm"),
+        ("broad_grip_mm", 6.8453, "broad_grip_mm"),
         ("edge_grip_mm", 20.0, "edge_grip_mm"),
+        ("end_grip_mm", 19.5453, "end_grip_mm"),
+        ("width_grip_mm", 22.7203, "width_grip_mm"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
-        ("vise_rod_dia_mm", 8.0, "vise rod"),
+        ("vise_rod_dia_mm", 12.0, "vise rod"),
         ("tap_stack_max_mm", 272.0, "tap_stack_max_mm"),
         ("vise_bore_inset_mm", -60.0, "vise_bore_inset_mm"),
     ],
@@ -225,6 +228,24 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
     ):
         # A blank band moves in both units, so the size check speaks.
         plan["parameters"][key[:-3] + "_mm"] = value * IN
+    with pytest.raises(ValueError, match=detail):
+        _context(plan)
+
+
+@pytest.mark.parametrize(
+    ("change", "detail"),
+    [
+        # The broad faces on 1 in parallels: K and the .550 depth under the jaw tops.
+        ({"broad_parallel_height_mm": 25.4, "broad_grip_mm": 19.5453}, "not above the jaw tops"),
+        # The S end on 1/2 in parallels: the shortest blank's skimmed S under them.
+        ({"end_parallel_height_mm": 12.7, "end_grip_mm": 32.2453}, "sm-knife-mount-04-s-end"),
+        # Setup 7's parallels set the tap stack.
+        ({"parallel_height_mm": 25.4, "edge_grip_mm": 19.5453}, "tap_stack_max_mm"),
+    ],
+)
+def test_a_vise_hold_off_the_plans_parallels_is_refused(change, detail) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"].update(change)
     with pytest.raises(ValueError, match=detail):
         _context(plan)
 
