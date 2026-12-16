@@ -1398,7 +1398,10 @@ the leaf supplies PDF, name and kind explicitly; selecting a different kind
 selects a different hashed prompt. `machinist_review_cache_ttl.py` is excluded
 too: it holds only the provider prompt-cache lifetimes (5 minutes), which change
 cost, never a verdict. A test pins it to those two literal settings, so nothing
-a reviewer reads can move into it unkeyed. Recipe-skipped modules, including telemetry,
+a reviewer reads can move into it unkeyed. `machinist_review_credentials.py`
+(the shared Anthropic API-key pool) is excluded for the same reason: it picks
+which key pays for a review, never what the reviewer reads; a test pins its
+imports and top-level names. Recipe-skipped modules, including telemetry,
 are excluded via the shared `_buildgraph.RECIPE_SKIP_MODULES` policy. The draw
 script and learn/enforce declaration are not review inputs. The complete leaf
 report directory, including individual run JSON, source snapshots and attempt

@@ -3552,12 +3552,14 @@ def task_verify():
 
 # Review inputs are independent of the draw recipe and registry. The CLI
 # receives its PDF, package name and kind explicitly.
-# Keep the review import closure pinned in the leaf tests.
+# Keep the review import closure pinned in the leaf tests. The API-key pool
+# (machinist_review_credentials) is imported by the transport but only picks
+# which key pays for a review, never what the reviewer reads, so it keys no
+# review (#4585 follow-up; its leaf test pins that it cannot grow into one).
 _MACHINIST_REVIEW_MODULES = (
     "machinist_review.py",
     "machinist_review_config.py",
     "machinist_review_transport.py",
-    "machinist_review_credentials.py",
     "machinist_review_sheets_mcp.py",
     "machinist_exceptions.py",
     "machinist_necessity.py",
