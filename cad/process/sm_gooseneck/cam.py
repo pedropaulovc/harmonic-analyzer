@@ -55,6 +55,11 @@ from typing import Any
 
 STEM = "sm_gooseneck"
 COMMENT = "MHA-SM-01 gooseneck bend form"
+# Rule T-grip (cnc.toml cnc.vise-grip): cam_nc fails the task on a vise
+# setup off the rule's parallel. Both plates are clamped to the table, vise
+# off (its report: no vise setup), so nothing is judged until one is held
+# in the vise.
+ENFORCE_GRIP = True
 # Two files per plate: the stud holes (T1), then, the lag screws driven
 # between files, T1's section (the arc through) and T2's (the groove), joined
 # at the M6. A literal: graph loading reads the names by AST.

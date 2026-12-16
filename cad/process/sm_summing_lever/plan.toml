@@ -30,7 +30,9 @@
 #
 # Route (the author's; no ruling covers it): Setup 1 gates the bought
 # blank and marks it. Setups 2-3 face its two wide faces in the vise, A to
-# 1.350, then B to the ribs' crest height, 1.200 (sm-summing-lever-01, -02).
+# 1.350 on 5/8 in parallels, then B to the ribs' crest height, 1.200, on
+# 3/4 in parallels (sm-summing-lever-01, -02; rule T-grip, the Grip note
+# below).
 # Setup 4, side A up on the table: the blank's end blocks (the stock beyond
 # each end of the body) on 1-2-3 blocks 3 in up under step clamps, a jack
 # screw under the middle; rough, finish and round side A's half of the body
@@ -56,6 +58,22 @@
 # above C and the two in line (lever in the V-blocks). Setup 14: enamel,
 # masked threads and inserts, oiled bare faces. Table setups: a jack screw
 # under the middle and the machinist's jack under the plate near P.
+#
+# Grip (rule T-grip, owner ruling, Pedro, 2026-12-12: "aim for 1/8 in above
+# the jaws after the cut, never less"; cnc.toml [cnc.vise-grip]): each vise
+# setup's lowest milled Z over the jaws stands at least .125 above the jaw
+# tops, on the owned parallel (fixtures.parallels-lms-1232) that leaves the
+# least such air, so the jaws grip as deep as that allows; the shop's grip
+# limits (6 mm, and a third of the part's height) still hold. Jaw tops
+# 1.7695 above the vise bed; parallels / jaw tops above them / the lowest
+# cut less the jaw tops (before):
+#   Setup 2 (A to 1.350):  5/8, 1.1445, .2055 (was .5805 on 1 in); 1/2 would
+#     leave .0805
+#   Setup 3 (B to 1.200):  3/4, 1.0195, .1805 (was .4305 on 1 in); 5/8 would
+#     leave .0555
+#   Setups 7-8 (the inserts): unchanged, nothing milled at the jaws
+# Setup 3's parallels are not Setup 2's, so its Z0 is set again from the
+# fixed jaw's top.
 #
 # Every material other than the plan's gray iron is declared where it is cut:
 # the 4140 HT insert setups (5-8) carry material key 4140-ht-28-32-hrc and
@@ -128,17 +146,23 @@ faced_thickness_max_mm = 30.734
 vise_bed_height_mm = 73.3044
 vise_jaw_height_mm = 44.9453
 vise_jaw_width_mm = 158.6738
-parallel_height_mm = 25.4
+# Setups 2-3's parallels by rule T-grip (the Grip note in the head): 5/8 in
+# under A's facing, 3/4 in under B's; the fixed jaw's top over each pair,
+# vise_jaw_height less the parallels (cam.py checks them).
+face_a_parallel_height_mm = 15.875
+face_b_parallel_height_mm = 19.05
+face_a_jaw_top_mm = 29.0703
+face_b_jaw_top_mm = 25.8953
 # Setups 2-3: the bar's left end .25 past the jaws' left ends, its right end
-# 2.13 past their right ends over the machinist's jack (3.886 under the bar),
-# .75 in from that end. Z0 the parallels' top, set from the fixed jaw's top,
-# vise_jaw_height less the parallels: .7695 over them. Setup to setup (owner
+# 2.13 past their right ends over the machinist's jack (3.511 under the bar
+# on Setup 2's parallels, 3.636 on Setup 3's), .75 in from that end. Z0 the
+# parallels' top, set from the fixed jaw's top. Setup to setup (owner
 # 2026-12-12, on the sh_column_clamp sheet: "op 60 90 maybe more seem
-# redundant the offsets are still valid no need to redo probe"): the vise,
-# its fixed jaw and the parallels stay put and homing brings the stored
-# `G54` back (standing page), so Y0 and Z0 stand from Setup 2 into Setup 3;
-# only X0 is taken again (the bar turned end for end). Setup 4 takes the
-# vise off, so Setup 7 takes all three again.
+# redundant the offsets are still valid no need to redo probe"): the vise
+# and its fixed jaw stay put and homing brings the stored `G54` back
+# (standing page), so Y0 stands from Setup 2 into Setup 3; X0 is taken again
+# (the bar turned end for end) and Z0 (Setup 3's taller parallels, rule
+# T-grip). Setup 4 takes the vise off, so Setup 7 takes all three again.
 face_left_overhang_mm = 6.35
 face_right_overhang_mm = 54.05
 face_cutter_dia_mm = 12.7
@@ -384,21 +408,21 @@ gauge_checks = [
 id = "face-a"
 machine_kind = "other"
 title = "Face A"
-diagram = { file = "diagrams/face-a.svg", alt = "To scale, front view: the blank on the 1 in parallels, its far end .25 past the jaws' left ends, the jack under the right overhang; the 1/2 in end mill on a pass at A's last level." }
+diagram = { file = "diagrams/face-a.svg", alt = "To scale, front view: the blank on the 5/8 in parallels, its far end .25 past the jaws' left ends, the jack under the right overhang; the 1/2 in end mill on a pass at A's last level, .21 above the jaw tops." }
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, its left end {{process.face_left_overhang_mm:in.2dot}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack under it .75 from that end, screwed up snug." # HHIP 3900-0070
-zero = { offset = "`G54`", x = "the blank's left end", y = "the fixed jaw (P)", z = "the parallels' top (set from the fixed jaw's top, .7695 over them)" }
+holding = "Two 5/8 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, its left end {{process.face_left_overhang_mm:in.2dot}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack under it .75 from that end, screwed up snug. The lower {{process.face_a_jaw_top_mm:in.4dot}} of it is in the jaws." # HHIP 3900-0070
+zero = { offset = "`G54`", x = "the blank's left end", y = "the fixed jaw (P)", z = "the parallels' top (set from the fixed jaw's top, {{process.face_a_jaw_top_mm:in.4dot}} over them)" }
 datum = "Program sm-summing-lever-01-face-a."
-envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.gate_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.gate_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.face_a_parallel_height_mm}}", "{{process.gate_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.face_a_parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.gate_thickness_max_mm}}", parallel_height_mm = "{{process.face_a_parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.face_left_overhang_mm}}", 165.0238], section_mm = { y = "{{process.gate_width_min_mm}}", z = "{{process.face_a_thickness_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
 id = "probe-face-a"
-instruction = "`G54` with the 3D probe: Y0 by Zero tab Y, corner BL, on the fixed jaw's face before the blank goes in, the jaws open, the ball .30 below the jaw's top. Then X0 by Zero tab X, corner BL, on the blank's left end; Z: on the fixed jaw's top beside the blank, Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + .7695>` (the jaw's top .7695 over the parallels), then Setter reference with current tool."
+instruction = "`G54` with the 3D probe: Y0 by Zero tab Y, corner BL, on the fixed jaw's face before the blank goes in, the jaws open, the ball .30 below the jaw's top. Then X0 by Zero tab X, corner BL, on the blank's left end; Z: on the fixed jaw's top beside the blank, Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.face_a_jaw_top_mm:in.4dot}}>` (the jaw's top {{process.face_a_jaw_top_mm:in.4dot}} over the parallels), then Setter reference with current tool."
 
 [[setups.operations]]
 id = "face-a"
@@ -420,16 +444,16 @@ gauge_checks = "other"
 id = "face-b-crests-height"
 machine_kind = "other"
 title = "Face B to the crests' height"
-diagram = { file = "diagrams/face-b.svg", alt = "To scale, front view: the blank A down, E .25 past the jaws' left ends, the jack under the right overhang; the 1/2 in end mill on a pass at B's last level." }
+diagram = { file = "diagrams/face-b.svg", alt = "To scale, front view: the blank A down on the 3/4 in parallels, E .25 past the jaws' left ends, the jack under the right overhang; the 1/2 in end mill on a pass at B's last level, .18 above the jaw tops." }
 uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As {{setup.face-a}}, the blank turned end for end and over: A down on the parallels, P still against the fixed jaw, E now the left end, .25 past the jaws; tapped down."
-zero = { offset = "`G54`", x = "as {{setup.face-a}}, picked up again on the new left end", y = "as {{setup.face-a}}", z = "the parallels' top, set from the fixed jaw's top as in {{op.probe-face-a}}" }
-datum = "Program sm-summing-lever-02-face-b. Y0 and Z0 stand from {{setup.face-a}} (the fixed jaw, the same parallels)."
-envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.faced_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.face_a_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+holding = "Two 3/4 in parallels on the vise bed, one against each jaw ({{setup.face-a}}'s 5/8 in pair away). The blank turned end for end and over: A down on them, P still against the fixed jaw, E now the left end, .25 past the jaws, the machinist's jack under the right overhang as in {{setup.face-a}}, screwed up snug; tapped down. The lower {{process.face_b_jaw_top_mm:in.4dot}} of it is in the jaws."
+zero = { offset = "`G54`", x = "as {{setup.face-a}}, picked up again on the new left end", y = "as {{setup.face-a}}", z = "the parallels' top, set from the fixed jaw's top, {{process.face_b_jaw_top_mm:in.4dot}} over them" }
+datum = "Program sm-summing-lever-02-face-b. Y0 stands from {{setup.face-a}} (the fixed jaw); Z0 is set again ({{setup.face-a}}'s 5/8 in parallels are out)."
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.face_b_parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.face_b_parallel_height_mm}}", "{{process.faced_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.gate_width_max_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.face_a_thickness_mm}}", parallel_height_mm = "{{process.face_b_parallel_height_mm}}", overhang_mm = ["{{process.face_left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.face_left_overhang_mm}}", 165.0238], section_mm = { y = "{{process.gate_width_min_mm}}", z = "{{process.faced_thickness_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
@@ -441,12 +465,12 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
 milling_cuts = [{ name = "face b", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
-instruction = "`G54` X0 again with the 3D probe: Zero tab X, corner BL, on the new left end (E). Y0 and Z0 stand. `M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
+instruction = "`G54` X0 and Z0 again, 3D probe: Zero tab X, corner BL, on the new left end (E); on the fixed jaw's top, Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + {{process.face_b_jaw_top_mm:in.4dot}}>` (its top over these parallels), Setter reference with current tool. Y0 stands. `M6 T1`, the 1/2 in end mill, Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
 
 [[setups.operations]]
 id = "measure-thickness"
 instruction = "Still clamped: the thickness at the two ends standing out of the jaws, calipers. In the middle: console `M6 T99`, the 3D probe, Measure tool; B's place on Z (Reading a size, a face's place; Z0 kept) is the thickness there. Write t, the average of the three, on the sheet."
-inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: on the jaw's top again, Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + .7695 + t − {{process.faced_thickness_mm:in.4dot}}>` ({{process.faced_thickness_mm:in.4dot}}, the programmed thickness), then Setter reference with current tool; run the file again: its own `M6` brings the end mill back. If under: the plate and the web, cut later {{cad.plate_top_crest_above_c_nominal_in:.4dot}} under each face, would come out `<t − .9244>`, under {{cad.plate_underside_thickness_min_in:.3dot}}; the blank is scrap."
+inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: on the jaw's top again, Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.face_b_jaw_top_mm:in.4dot}} + t − {{process.faced_thickness_mm:in.4dot}}>` ({{process.faced_thickness_mm:in.4dot}}, the programmed thickness), then Setter reference with current tool; run the file again: its own `M6` brings the end mill back. If under: the plate and the web, cut later {{cad.plate_top_crest_above_c_nominal_in:.4dot}} under each face, would come out `<t − .9244>`, under {{cad.plate_underside_thickness_min_in:.3dot}}; the blank is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.faced_thickness_min_mm}}", "{{process.faced_thickness_max_mm}}"] }]
 
 [[setups]]

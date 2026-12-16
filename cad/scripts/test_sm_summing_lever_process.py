@@ -174,6 +174,9 @@ def test_the_tools_are_numbered_as_the_plan_prints_them(ctx) -> None:
         ("slot_e_middle_x_mm", 61.1),
         ("slot_f_middle_x_mm", -67.4),
         ("insert_length_mm", 47.5),
+        # Setups 2-3's Z0 adds the jaw's top over their own parallels (rule T-grip).
+        ("face_a_jaw_top_mm", 19.5453),
+        ("face_b_jaw_top_mm", 29.0703),
     ],
 )
 def test_a_plan_number_off_the_drawing_is_refused(key, value) -> None:

@@ -15,7 +15,8 @@ because neither record carries them: the #2 centre drill's catalogue geometry
 for the tap file's retract, the approach, safe and clearance heights, the
 face overhang and the vise jaws' depth (keep-out shapes only).
 
-Route (plan text in ``plan.toml``): two blanks and a trial coupon of 5/8 x
+Route (plan text in ``plan.toml``; each vise setup's parallels by rule
+T-grip, the plan's Grip note): two blanks and a trial coupon of 5/8 x
 1-1/4 in 4140 HT flat, sawn 1.05-1.15 long; the bar's thickness is the
 block's depth (Z), its width the height (Y), the sawn length the width (X).
 sm-knife-mount-01-back (lying, gripped on the bar edges, A at the fixed jaw) skims a broad face
@@ -589,18 +590,30 @@ def context(
     # The bore's parallelism, printed by the inspection.
     _agree(plan, "bore_parallelism_mm", bore["parallelism"])
 
-    # Vise grips: jaw height less the parallels (on edge, upright) and the
-    # 1-1/2 in parallels (lying).
+    # Vise grips, each setup's parallels by rule T-grip (the plan's Grip
+    # note): jaw height less the parallels under the part. Lying for the
+    # broad faces on 1-3/8 in (Setups 2 and 4), on edge on 3/4 in (Setups 3
+    # and 7), upright on 7/8 in (S up, Setup 5) and 1 in (S down, Setup 6),
+    # lying for the bore on 1-1/2 in (Setup 8).
     jaw = p["vise_jaw_height_mm"]
+    broad_grip = jaw - p["broad_parallel_height_mm"]
     edge_grip = jaw - p["parallel_height_mm"]
+    end_grip = jaw - p["end_parallel_height_mm"]
+    width_grip = jaw - p["width_parallel_height_mm"]
     lying_grip = jaw - p["riser_height_mm"]
+    _agree(plan, "broad_grip_mm", broad_grip)
     _agree(plan, "edge_grip_mm", edge_grip)
+    _agree(plan, "end_grip_mm", end_grip)
+    _agree(plan, "width_grip_mm", width_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
+    # The 1/8 in vise rod lies on a third parallel as tall as the inner pair
+    # (Setup 3 on edge, Setup 4 lying), under the jaw tops.
     rod_dia = p["vise_rod_dia_mm"]
-    if not 0 < rod_dia < lying_grip:
-        raise ValueError(
-            f"vise rod Ø{rod_dia:.3f} does not sit inside the {lying_grip:.3f} lying grip"
-        )
+    for grip in (edge_grip, broad_grip):
+        if not 0 < rod_dia < grip:
+            raise ValueError(
+                f"vise rod Ø{rod_dia:.3f} does not sit inside the {grip:.3f} grip"
+            )
     jaw_w = p["vise_jaw_width_mm"]
     for key, along in (
         ("vise_long_inset_mm", l_max),
@@ -609,9 +622,13 @@ def context(
         ("vise_bore_inset_mm", height),
     ):
         _agree(plan, key, -(jaw_w - along) / 2)
+    # Every faced top stands above the jaw tops, on the smallest piece.
     for name, (grip, faced) in {
-        "sm-knife-mount-03-front": (lying_grip, depth),
-        "sm-knife-mount-05-width": (edge_grip, width),
+        "sm-knife-mount-01-back": (broad_grip, t_min - back_skim),
+        "sm-knife-mount-02-bottom": (edge_grip, w_min - under_skim),
+        "sm-knife-mount-03-front": (broad_grip, depth),
+        "sm-knife-mount-04-s-end": (end_grip, l_min - end_skim),
+        "sm-knife-mount-05-width": (width_grip, width),
         "sm-knife-mount-06-top-holes": (edge_grip, height),
     }.items():
         if grip >= faced:
@@ -619,7 +636,7 @@ def context(
                 f"{name}: the faced top {faced:.3f} is not above the jaw tops {grip:.3f}"
             )
     # The tap stack's ceiling: spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the parallels, sm-knife-mount-06-top-holes's work top and the
+    # clearance, the vise bed, Setup 7's parallels, sm-knife-mount-06-top-holes's work top and the
     # collet's gauge, rounded down to .01 in; the tap's reach in its wrench,
     # less the guide's 3 1/8 in, rounded down to .01 in.
     machine = shop["machines"]["pm-30mv"]
@@ -1043,7 +1060,7 @@ def context(
     keep = {
         # Z0 on the faced top: the lowest piece puts the jaw tops highest.
         "back_face": jaws(
-            lying_grip - (t_min - back_skim), (0.0, l_max), (-w_max, -w_min)
+            broad_grip - (t_min - back_skim), (0.0, l_max), (-w_max, -w_min)
         ),
         "underside": jaws_with_rod(
             edge_grip - (w_min - under_skim),
@@ -1052,13 +1069,13 @@ def context(
             (-front_top, -(t_min - back_skim)),
         ),
         "front_face": jaws_with_rod(
-            lying_grip,
+            broad_grip,
             rod_dia,
             (0.0, l_max),
             (-top_top, -(w_min - under_skim)),
         ),
-        "s_end": jaws(edge_grip - (l_min - end_skim), (0.0, top_top), (-depth, -depth)),
-        "n_end": jaws(edge_grip, (-top_top, 0.0), (-depth, -depth)),
+        "s_end": jaws(end_grip - (l_min - end_skim), (0.0, top_top), (-depth, -depth)),
+        "n_end": jaws(width_grip, (-top_top, 0.0), (-depth, -depth)),
         "top_face": jaws(edge_grip, (0.0, width), (-depth, -depth)),
         "bore": jaws(lying_grip, (0.0, height), (-width, -width)),
     }
@@ -1266,6 +1283,9 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 # never fails the task. "gate" would fail it on a difference over the noise
 # line or a rapid that cuts.
 AS_MACHINED_MODE = "report"
+# Rule T-grip (cnc.toml cnc.vise-grip; the plan's Grip note): cam_nc fails
+# the task on any vise setup off the rule's parallel.
+ENFORCE_GRIP = True
 # The .4990 chucking reamer's 45° lead, taken at .020 (the longest the plan
 # allowed for datum B's reamer before B became drilled). sm-knife-mount-08-bore reams the
 # knife bore through, so its tip ends out of the part and the lead's length
