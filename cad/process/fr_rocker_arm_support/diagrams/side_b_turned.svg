@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 530" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in). Left, plan of the table, +Y (back from the front edge) up, the front edge at page y 362.5, T-slots at 41.275, 104.775 and 168.275; the slab 203.2 square, its middle 77.597 behind the front edge; the part's outline (±96.0 x ±88.9), pocket wall (±82.55) and boss (±50.8) dashed; two 1-2-3 blocks 25.4 x 76.2 side by side under the boss on stacked 1/8 x 1 x 6 in parallels (1/4 in lift), the stacks where Setup 5 laid them, 152.4 along Y from 19.05 in front of the table's front edge to 133.35 behind it (4.6 short of the back row); seven jacks at (±90.17, 86.36), (0, 86.36), (±90.17, 0), (±90.17, -43.18) from the middle in G54. Right, section along X through the studs (drawn 490 px up from the source composite): the boss on its blocks 57.15 up, studs at ±31.75 in T-nuts in the slot the section runs down, a jack screw under each end face at ±90.17. Setup 6, turned: the top half milled by Setup 5 (its margin gone, the outline ±96.0 to Y -88.9; the section through the studs, in it, shows side B's pocket ring and rim as Setup 5 left them); the studs' flange nuts at Y -36.322 over the front T-slot, the datum hole at Y +36.322; each front screw-jack block on a 1-1/2 x 6 in parallel along X bridging the front T-slot, the end-face middle jack screws directly on the table land, and the three back-row jacks on 1-5/8 x 6 in parallels along X flush with the slab's far face bridging the back T-slot. The 3/8 end mill in the plan on file 12's first pass (X 109.7 to 55.7 at Y 45.2), drawn at X 95.25, feeding toward -X; it cuts nothing on the section's line. -->
+  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in). Left, plan of the table, +Y (back from the front edge) up, the front edge at page y 362.5, T-slots at 41.275, 104.775 and 168.275; the slab 203.2 square, its middle 77.597 behind the front edge; the part's outline (±96.0 x ±88.9), pocket wall (±88.14 x ±82.55) and boss (±50.8) dashed; two 1-2-3 blocks 25.4 x 76.2 side by side under the boss on stacked 1/8 x 1 x 6 in parallels (1/4 in lift), the stacks where Setup 5 laid them, 152.4 along Y from 19.05 in front of the table's front edge to 133.35 behind it (4.6 short of the back row); seven jacks at (±92.075, 86.36), (0, 86.36), (±92.075, 0), (±92.075, -43.18) from the middle in G54. Right, section along X through the studs (drawn 490 px up from the source composite): the boss on its blocks 57.15 up, studs at ±31.75 in T-nuts in the slot the section runs down, a jack screw under each end face at ±92.075. Setup 6, turned: the top half milled by Setup 5 (its margin gone, the outline ±96.0 to Y -88.9; the section through the studs, in it, shows side B's pocket ring and rim as Setup 5 left them); the studs' flange nuts at Y -36.322 over the front T-slot, the datum hole at Y +36.322; each front screw-jack block on a 1-1/2 x 6 in parallel along X bridging the front T-slot, the end-face middle jack screws directly on the table land, and the three back-row jacks on 1-5/8 x 6 in parallels along X flush with the slab's far face bridging the back T-slot. The 3/8 end mill in the plan on file 12's first pass (X 109.7 to 55.7 at Y 45.2), drawn at X 95.25, feeding toward -X; it cuts nothing on the section's line. -->
   <rect class="paper" x="0" y="0" width="900" height="530"/>
   <text class="title" x="20.0" y="18.0">{{setup.side-b-turned-end}}, file 12: plan of the supports (left) and section along X through the studs (right), to scale, 38 px/in</text>
   <g transform="translate(-450,0)">
@@ -13,7 +13,7 @@
     <rect class="fixture-support" x="665.0" y="162.5" width="38.1" height="228.6"/>
     <rect class="hidden" x="665.0" y="188.9" width="38.1" height="114.3" fill="none"/>
     <rect class="hidden" x="521.0" y="112.7" width="288.0" height="266.7" fill="none"/>
-    <rect class="hidden" x="541.2" y="122.2" width="247.7" height="247.6" fill="none" rx="9.5"/>
+    <rect class="hidden" x="532.79" y="122.2" width="264.41" height="247.6" fill="none" rx="9.5"/>
     <rect class="hidden" x="588.8" y="169.9" width="152.4" height="152.4" fill="none"/>
     <circle class="clamp" cx="617.4" cy="300.6" r="19.0"/>
     <circle class="clamp" cx="712.6" cy="300.6" r="19.0"/>
@@ -30,22 +30,22 @@
     <rect class="hidden" x="779.3" y="93.7" width="95.7" height="61.9" fill="none"/>
     <rect class="fixture-support" x="472.6" y="291.8" width="114.3" height="38.1"/>
     <rect class="hidden" x="472.6" y="291.8" width="114.3" height="38.1" fill="none"/>
-    <circle class="fixture-support" cx="529.7" cy="310.8" r="14.2"/>
-    <circle class="hidden" cx="529.7" cy="310.8" r="14.2" fill="none"/>
+    <circle class="fixture-support" cx="526.89" cy="310.8" r="14.2"/>
+    <circle class="hidden" cx="526.89" cy="310.8" r="14.2" fill="none"/>
     <rect class="fixture-support" x="743.1" y="291.8" width="114.3" height="38.1"/>
     <rect class="hidden" x="743.1" y="291.8" width="114.3" height="38.1" fill="none"/>
-    <circle class="fixture-support" cx="800.3" cy="310.8" r="14.2"/>
-    <circle class="hidden" cx="800.3" cy="310.8" r="14.2" fill="none"/>
+    <circle class="fixture-support" cx="803.11" cy="310.8" r="14.2"/>
+    <circle class="hidden" cx="803.11" cy="310.8" r="14.2" fill="none"/>
     <circle class="fixture-support" cx="665.0" cy="116.5" r="17.1"/>
     <circle class="hidden" cx="665.0" cy="116.5" r="17.1" fill="none"/>
-    <circle class="fixture-support" cx="529.7" cy="246.1" r="17.1"/>
-    <circle class="hidden" cx="529.7" cy="246.1" r="17.1" fill="none"/>
-    <circle class="fixture-support" cx="800.3" cy="246.1" r="17.1"/>
-    <circle class="hidden" cx="800.3" cy="246.1" r="17.1" fill="none"/>
-    <circle class="fixture-support" cx="529.7" cy="116.5" r="17.1"/>
-    <circle class="hidden" cx="529.7" cy="116.5" r="17.1" fill="none"/>
-    <circle class="fixture-support" cx="800.3" cy="116.5" r="17.1"/>
-    <circle class="hidden" cx="800.3" cy="116.5" r="17.1" fill="none"/>
+    <circle class="fixture-support" cx="526.89" cy="246.1" r="17.1"/>
+    <circle class="hidden" cx="526.89" cy="246.1" r="17.1" fill="none"/>
+    <circle class="fixture-support" cx="803.11" cy="246.1" r="17.1"/>
+    <circle class="hidden" cx="803.11" cy="246.1" r="17.1" fill="none"/>
+    <circle class="fixture-support" cx="526.89" cy="116.5" r="17.1"/>
+    <circle class="hidden" cx="526.89" cy="116.5" r="17.1" fill="none"/>
+    <circle class="fixture-support" cx="803.11" cy="116.5" r="17.1"/>
+    <circle class="hidden" cx="803.11" cy="116.5" r="17.1" fill="none"/>
   </g>
   <circle class="cutter" cx="357.9" cy="178.3" r="7.1"/>
   <line class="arrow" x1="347.9" y1="178.3" x2="317.9" y2="178.3"/>
@@ -62,17 +62,17 @@
     <rect class="fixture-support" x="611.9" y="845.5" width="76.2" height="9.5"/>
     <rect class="fixture-support" x="611.9" y="769.2" width="76.2" height="76.2"/>
     <line class="hidden" x1="650.0" y1="769.2" x2="650.0" y2="855.0"/>
-    <polygon class="part-rest" points="506.0,682.0 526.2,682.0 526.2,702.6 573.8,702.6 573.8,654.9 726.2,654.9 726.2,702.6 773.8,702.6 773.8,682.0 794.0,682.0 794.0,742.2 773.8,742.2 773.8,721.6 726.2,721.6 726.2,769.2 573.8,769.2 573.8,721.6 526.2,721.6 526.2,742.2 506.0,742.2"/>
+    <polygon class="part-rest" points="506.0,682.0 517.79,682.0 517.79,702.6 573.8,702.6 573.8,654.9 726.2,654.9 726.2,702.6 782.21,702.6 782.21,682.0 794.0,682.0 794.0,742.2 782.21,742.2 782.21,721.6 726.2,721.6 726.2,769.2 573.8,769.2 573.8,721.6 517.79,721.6 517.79,742.2 506.0,742.2"/>
     <rect class="clamp" x="595.2" y="635.9" width="14.3" height="240.1"/>
     <rect class="clamp" x="583.3" y="641.4" width="38.1" height="13.5"/>
-    <rect class="fixture-support" x="495.2" y="834.0" width="39.0" height="21.0"/>
-    <rect class="fixture-support" x="507.6" y="751.2" width="14.2" height="82.8"/>
-    <rect class="fixture-support" x="502.7" y="742.2" width="24.0" height="9.0"/>
+    <rect class="fixture-support" x="492.39" y="834.0" width="39.0" height="21.0"/>
+    <rect class="fixture-support" x="504.79" y="751.2" width="14.2" height="82.8"/>
+    <rect class="fixture-support" x="499.89" y="742.2" width="24.0" height="9.0"/>
     <rect class="clamp" x="690.5" y="635.9" width="14.3" height="240.1"/>
     <rect class="clamp" x="678.6" y="641.4" width="38.1" height="13.5"/>
-    <rect class="fixture-support" x="765.8" y="834.0" width="39.0" height="21.0"/>
-    <rect class="fixture-support" x="778.1" y="751.2" width="14.2" height="82.8"/>
-    <rect class="fixture-support" x="773.3" y="742.2" width="24.0" height="9.0"/>
+    <rect class="fixture-support" x="768.61" y="834.0" width="39.0" height="21.0"/>
+    <rect class="fixture-support" x="781.01" y="751.2" width="14.2" height="82.8"/>
+    <rect class="fixture-support" x="776.11" y="742.2" width="24.0" height="9.0"/>
     <line class="datum" x1="489.6" y1="712.1" x2="810.4" y2="712.1"/>
     <text class="datum-label" x="814.4" y="716.1">Z0</text>
     <text class="label" x="620.0" y="591.2">studs, flange nuts on the boss</text>

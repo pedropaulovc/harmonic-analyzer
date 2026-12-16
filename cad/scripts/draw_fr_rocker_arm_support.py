@@ -83,9 +83,11 @@ from _gtol_planar import PlanarFace
 from _printed_limits import drilled_limits, limits
 from _printed_tolerance import inside_corner_radius_mm
 from build_fr_rocker_arm_support import (
-    BIG,
+    BIG_X,
+    BIG_Y,
     BOSS_DEPTH,
-    CAV,
+    CAV_X,
+    CAV_Y,
     CAVITY_END_STATION,
     CAVITY_TOP_STATION,
     CHAMFER,
@@ -103,6 +105,7 @@ from build_fr_rocker_arm_support import (
     POCKET_BOTTOM_STATION,
     POCKET_END_STATION,
     POCKET_FILLET_R,
+    RECESS_SIZE_PLACES,
     RIM_CHAMFER_PLACES,
     SEAT_STATION_PLACES,
     SECTION_LOCATION_PLACES,
@@ -153,34 +156,45 @@ ISO_CENTER = (0.350, 0.201)
 
 # Per-view survivors of the marked-dimension import: parametric name -> sheet
 # position (meters). Every front-view callout is outside the part silhouette:
-# overall size above, nested pocket sizes below, radii beside their corners.
+# overall size above, nested pocket and cavity lengths below, their heights
+# beside the view (the cavity's left, the pocket's right), radii beside
+# their corners.
 FRONT_KEEP = {
     "Depth": (0.105, 0.258),
-    # Leader shelf sits 7 mm above the pocket's bottom wall, clear of the
-    # PocketBottomStation extension line below it.
+    # Leader shelf sits between the pocket's bottom wall, the PocketBottomStation
+    # extension line, and the CavHeight extension line above it, high enough
+    # that the leader passes over the station's upper arrow (r3 render: from
+    # 0.1515 it crossed the arrow's tail).
     "PocketRadius": (0.035, 0.157),
     # CornerFillet's dimension attaches to the cavity's top-right corner, so
     # place text up-right on the arc's bisector so the leader lands on the arc.
     "CavityRadius": (0.1625, 0.240),
-    # Stacked widths print text above their dimension lines; leave a full band
-    # between WinWidth and CavWidth.
+    # Stacked lengths print text above their dimension lines; leave a full
+    # band between WinWidth and CavWidth.
     "WinWidth": (0.105, 0.110),
     "CavWidth": (0.105, 0.128),
-    # RimChamfer's size lands on its first edge, the +X end face's foot edge,
-    # which the front view sees end-on at its bottom-right outside corner
+    # The heights. The cavity's runs down its -X side, chained under
+    # CavityTopStation on the same line left of the view; the pocket's runs
+    # down its +X side, its BOTH SIDES text in the lane between the front
+    # view and the section.
+    "CavHeight": (0.0505, 0.185),
+    "WinHeight": (0.170, 0.190),
+    # RimChamfer's size lands on its first edge, the -X end face's foot edge,
+    # which the front view sees end-on at its bottom-left outside corner
     # (build_fr_rocker_arm_support.CHAMFER_EDGES). The dimension line sits just
-    # outside that corner; text rides an OffsetText leader up between front and
-    # section.
+    # outside that corner; text rides an OffsetText leader down-left, into the
+    # open band under the pocket's bottom station and above the bottom view.
     "RimChamferSize": (
-        FRONT_CENTER[0] + BOSS_DEPTH / 2.0 * VIEW_SCALE / 1000.0 + 0.0025,
+        FRONT_CENTER[0] - BOSS_DEPTH / 2.0 * VIEW_SCALE / 1000.0 - 0.0025,
         FRONT_CENTER[1] - HALF_Y * VIEW_SCALE / 1000.0 - 0.0025,
     ),
     # Cavity and pocket locations (CavityLocationReference, hidden in part) sit
-    # above the left end: .53 inner band and 1.28 outer band off the -X end
-    # face, 1.00 CavityTopStation left of the view. .53 BOTH SIDES sits left of
-    # 1.00's line and above its outside arrow tail; shifted left for 7.56 (#1038).
+    # above the left end: .31 inner band and 1.08 outer band off the -X end
+    # face, 1.00 CavityTopStation left of the view. .31 BOTH SIDES sits left of
+    # 1.00's line and above its outside arrow tail; 1.08's text centres in
+    # its band.
     "PocketEndStation": (0.0345, 0.244),
-    "CavityEndStation": (0.0668, 0.249),
+    "CavityEndStation": (0.0639, 0.249),
     "CavityTopStation": (0.0505, 0.2231),
     # Pocket bottom wall up from the mounting face. At 3.2 mm span, SolidWorks
     # places BOTH SIDES text left of the extended dimension line; x=0.046 keeps
@@ -207,11 +221,13 @@ CHAMFER_NOTE_XY = (0.022, 0.033)
 DIMENSION_CALLOUTS = {
     "PocketRadius": "8X",
     "CavityRadius": "4X",
-    # One SQ size covers both opposed pockets; front view shows the near one.
-    "WinWidth": "SQ POCKET BOTH SIDES",
-    "CavWidth": "SQ CAVITY THRU",
+    # One length and one height cover both opposed pockets; the front view
+    # shows the near one.
+    "WinWidth": "POCKET BOTH SIDES",
+    "WinHeight": "BOTH SIDES",
+    "CavWidth": "CAVITY THRU",
     "RimChamferSize": f" X 45<MOD-DEG>\nSEE NOTE {CHAMFER_NOTE_NUMBER}",
-    # One location covers both opposed pockets, as the SQ size does.
+    # One location covers both opposed pockets, as their size does.
     "PocketEndStation": "BOTH SIDES",
     "PocketBottomStation": "BOTH SIDES",
     # One flat edge prints for both (the section is symmetric about the web).
@@ -220,15 +236,14 @@ DIMENSION_CALLOUTS = {
     # rocker_bracket_seat_layout's stack) is design rationale, not printed.
     "TopFlatPlusZStation": "BOTH SIDES",
 }
-# The sheet's own places. RimChamferSize's, the seat REF stations', and the
-# locations' are the part's (build_fr_rocker_arm_support.DRAWING_PRECISION):
-# read back (PART_PRECISION), never set here.
+# The sheet's own places. RimChamferSize's, the seat REF stations', the
+# locations', and the cavity's and pockets' lengths and heights are the
+# part's (build_fr_rocker_arm_support.DRAWING_PRECISION): read back
+# (PART_PRECISION), never set here.
 # Decimal inch: every size .XX (the 7.56 length's half locates the cavity
 # and the pockets at .XX).
 DIMENSION_PRECISION = {
     "Depth": 2,
-    "WinWidth": 2,
-    "CavWidth": 2,
     "PocketRadius": 2,
     "CavityRadius": 2,
     "WallHeight": 2,
@@ -305,9 +320,10 @@ SEAT_CALLOUT_XY = (0.300, 0.081)
 # text sits just above VIEW B's fence, outboard of its end face, so its
 # dimension line runs from the seat's centre mark out past the end line. The
 # east text clears the hole table's left edge; the west one the front view's
-# pocket-width extension lines and the section label.
+# pocket-length extension lines (3.3 mm out: the 6.94 pocket's +X line runs
+# 3.9 mm in from the front view's end) and the section label.
 VIEW_B_REF_RISE = 0.0055
-VIEW_B_REF_OUTBOARD = 0.0045
+VIEW_B_REF_OUTBOARD = 0.0033
 VIEW_B_KEEP = {
     name: (
         VIEW_B_CENTER[0]
@@ -352,9 +368,9 @@ RIGHT_KEEP = {
     "WebFaceStation": (0.1958, 0.1375),
 }
 # The chamfer text on its OffsetText leader (the text centres on its point),
-# in the lane between the front view and the section, low enough that the
-# leader down to the front view's corner stays short.
-RIM_CHAMFER_TEXT_XY = (0.1717, 0.190)
+# down-left of the front view's corner: under PocketBottomStation's BOTH
+# SIDES, right of the left border, above the bottom view's origin arrows.
+RIM_CHAMFER_TEXT_XY = (0.040, 0.110)
 
 # Top-left anchor; the native four-row table grows down and right while
 # remaining clear of the isometric and title block.
@@ -639,10 +655,10 @@ requirement(
     },
     precision={"thickness": _P["WebThickness"]},
 )
-# The two opposed pockets, one 6.50 SQ callout BOTH SIDES (FRONT_KEEP
-# "WinWidth"): their walls sit square to the web from its faces to the
-# slant faces, the corners R.25 8X ("PocketRadius"); located .53 off the -X
-# end face ("PocketEndStation") and .25 up from the foot
+# The two opposed pockets, one 6.94 x 6.50 size BOTH SIDES (FRONT_KEEP
+# "WinWidth", "WinHeight"): their walls sit square to the web from its faces
+# to the slant faces, the corners R.25 8X ("PocketRadius"); located .31 off
+# the -X end face ("PocketEndStation") and .25 up from the foot
 # ("PocketBottomStation"), both BOTH SIDES. ``at`` is the +Z pocket's
 # -X/-Y floor corner. The floor-to-wall corners print no size: the title
 # block's INSIDE CORNERS max governs them.
@@ -650,26 +666,35 @@ requirement(
     "pockets",
     kind="pocket",
     faces=(
-        PlanarFace((-1.0, 0.0, 0.0), -BIG),
-        PlanarFace((1.0, 0.0, 0.0), -BIG),
-        PlanarFace((0.0, -1.0, 0.0), -BIG),
-        PlanarFace((0.0, 1.0, 0.0), -BIG),
+        PlanarFace((-1.0, 0.0, 0.0), -BIG_X),
+        PlanarFace((1.0, 0.0, 0.0), -BIG_X),
+        PlanarFace((0.0, -1.0, 0.0), -BIG_Y),
+        PlanarFace((0.0, 1.0, 0.0), -BIG_Y),
         CylinderFace(2.0 * POCKET_FILLET_R),
     ),
     requirements=(
-        "size",
+        "length",
+        "height",
         "corner_radius",
         "end_station",
         "bottom_station",
         "floor_corner_radius_max",
     ),
     fields={
-        "at": ([-BIG, -BIG, WEB], ((_SECTION, "BIG"), (_WEB, "WEB"))),
-        "size": (
-            limits(2.0 * BIG, _P["WinWidth"], unit=UNIT),
-            ((_SECTION, "BIG"), "UNIT", *_FRONT_KEEP),
+        "at": (
+            [-BIG_X, -BIG_Y, WEB],
+            ((_SECTION, "BIG_X"), (_SECTION, "BIG_Y"), (_WEB, "WEB")),
         ),
-        "size_nominal": (2.0 * BIG, ((_SECTION, "BIG"),)),
+        "length": (
+            limits(2.0 * BIG_X, RECESS_SIZE_PLACES, unit=UNIT),
+            ((_SECTION, "BIG_X"), (_BUILD, "RECESS_SIZE_PLACES"), "UNIT", *_FRONT_KEEP),
+        ),
+        "length_nominal": (2.0 * BIG_X, ((_SECTION, "BIG_X"),)),
+        "height": (
+            limits(2.0 * BIG_Y, RECESS_SIZE_PLACES, unit=UNIT),
+            ((_SECTION, "BIG_Y"), (_BUILD, "RECESS_SIZE_PLACES"), "UNIT", *_FRONT_KEEP),
+        ),
+        "height_nominal": (2.0 * BIG_Y, ((_SECTION, "BIG_Y"),)),
         "corner_radius": (
             limits(POCKET_FILLET_R, _P["PocketRadius"], unit=UNIT),
             ((_BUILD, "POCKET_FILLET_R"), "UNIT", *_FRONT_KEEP),
@@ -714,34 +739,40 @@ requirement(
         ),
     },
     precision={
-        "size": _P["WinWidth"],
+        "length": RECESS_SIZE_PLACES,
+        "height": RECESS_SIZE_PLACES,
         "corner_radius": _P["PocketRadius"],
         "end_station": END_LOCATION_PLACES,
         "bottom_station": HEIGHT_LOCATION_PLACES,
     },
 )
-# The 5.00 SQ cavity through the web ("CavWidth", SQ CAVITY THRU), its
-# corners R.50 4X ("CavityRadius"), 1.28 off the -X end face
-# ("CavityEndStation") and 1.00 down from the top face ("CavityTopStation").
-# ``at`` is its -X/+Y corner on the centre plane.
+# The 5.40 x 5.00 cavity through the web ("CavWidth" CAVITY THRU,
+# "CavHeight"), its corners R.50 4X ("CavityRadius"), 1.08 off the -X end
+# face ("CavityEndStation") and 1.00 down from the top face
+# ("CavityTopStation"). ``at`` is its -X/+Y corner on the centre plane.
 requirement(
     "cavity",
     kind="cavity",
     faces=(
-        PlanarFace((-1.0, 0.0, 0.0), -CAV),
-        PlanarFace((1.0, 0.0, 0.0), -CAV),
-        PlanarFace((0.0, -1.0, 0.0), -CAV),
-        PlanarFace((0.0, 1.0, 0.0), -CAV),
+        PlanarFace((-1.0, 0.0, 0.0), -CAV_X),
+        PlanarFace((1.0, 0.0, 0.0), -CAV_X),
+        PlanarFace((0.0, -1.0, 0.0), -CAV_Y),
+        PlanarFace((0.0, 1.0, 0.0), -CAV_Y),
         CylinderFace(2.0 * FILLET_R),
     ),
-    requirements=("size", "corner_radius", "end_station", "top_station"),
+    requirements=("length", "height", "corner_radius", "end_station", "top_station"),
     fields={
-        "at": ([-CAV, CAV, 0.0], ((_BUILD, "CAV"),)),
-        "size": (
-            limits(2.0 * CAV, _P["CavWidth"], unit=UNIT),
-            ((_BUILD, "CAV"), "UNIT", *_FRONT_KEEP),
+        "at": ([-CAV_X, CAV_Y, 0.0], ((_SECTION, "CAV_X"), (_SECTION, "CAV_Y"))),
+        "length": (
+            limits(2.0 * CAV_X, RECESS_SIZE_PLACES, unit=UNIT),
+            ((_SECTION, "CAV_X"), (_BUILD, "RECESS_SIZE_PLACES"), "UNIT", *_FRONT_KEEP),
         ),
-        "size_nominal": (2.0 * CAV, ((_BUILD, "CAV"),)),
+        "length_nominal": (2.0 * CAV_X, ((_SECTION, "CAV_X"),)),
+        "height": (
+            limits(2.0 * CAV_Y, RECESS_SIZE_PLACES, unit=UNIT),
+            ((_SECTION, "CAV_Y"), (_BUILD, "RECESS_SIZE_PLACES"), "UNIT", *_FRONT_KEEP),
+        ),
+        "height_nominal": (2.0 * CAV_Y, ((_SECTION, "CAV_Y"),)),
         "corner_radius": (
             limits(FILLET_R, _P["CavityRadius"], unit=UNIT),
             ((_BUILD, "FILLET_R"), "UNIT", *_FRONT_KEEP),
@@ -777,7 +808,8 @@ requirement(
         ),
     },
     precision={
-        "size": _P["CavWidth"],
+        "length": RECESS_SIZE_PLACES,
+        "height": RECESS_SIZE_PLACES,
         "corner_radius": _P["CavityRadius"],
         "end_station": END_LOCATION_PLACES,
         "top_station": HEIGHT_LOCATION_PLACES,
@@ -898,7 +930,7 @@ for _name, _x, _end in (
         },
     )
 # The one .06 X 45° chamfer callout (FRONT_KEEP "RimChamferSize", SEE NOTE
-# 1): its size sits on the +X end face's foot edge; the note puts the same
+# 1): its size sits on the -X end face's foot edge; the note puts the same
 # chamfer on every outside edge and on the pocket and cavity rims except the
 # end faces' top edges. The feature owns the two end faces' foot-edge
 # chamfers (build_fr_rocker_arm_support.CHAMFER_EDGES' first two).
@@ -1011,8 +1043,8 @@ def _seat_entry_edge(view: Any) -> Any:
     """The east seat's entry rim on the rail top, as a part edge.
 
     Resolved through the part's typed seat cylinder rather than a sheet pick:
-    each seat straddles the window's side edge, among the post's and web's
-    edges on a 1:2 sheet. It is the
+    the north seat straddles the pocket's side edge, among the post's and
+    web's edges on a 1:2 sheet. It is the
     drill-diameter circle on the top face, not the one where the drill point
     starts.
     """
@@ -1439,7 +1471,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     # Pick the two cut pocket floors in the lower web band, between the cavity
     # and the foot. HLR ensures the selected edges are visible section edges.
-    web_y = RIGHT_CENTER[1] - (BIG + CAV) / 2.0 * VIEW_SCALE / 1000.0
+    web_y = RIGHT_CENTER[1] - (BIG_Y + CAV_Y) / 2.0 * VIEW_SCALE / 1000.0
     half_web = WEB * VIEW_SCALE / 1000.0
     web_dimension = _early_bound(
         add_edge_dimension(
@@ -1472,7 +1504,7 @@ def build(adapter: Any) -> dict[str, str]:
             ),
             p1=(
                 foot_pick_x,
-                RIGHT_CENTER[1] - BIG * VIEW_SCALE / 1000.0,
+                RIGHT_CENTER[1] - BIG_Y * VIEW_SCALE / 1000.0,
             ),
             text_xy=FOOT_TEXT_XY,
             orientation="vertical",
@@ -1483,7 +1515,7 @@ def build(adapter: Any) -> dict[str, str]:
     measured = float(
         _early_bound(foot_dimension.GetDimension2(0), "IDimension").SystemValue
     )
-    if abs(measured * 1000.0 - (HALF_Y - BIG)) > 1e-5:
+    if abs(measured * 1000.0 - (HALF_Y - BIG_Y)) > 1e-5:
         raise RuntimeError(
             f"section foot dimension measured {measured * 1000.0:.6f} mm"
         )

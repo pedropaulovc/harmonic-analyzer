@@ -39,7 +39,9 @@ def test_drawing_keeps_only_make_critical_model_dimensions() -> None:
         "WallHeight",
         "Depth",
         "WinWidth",
+        "WinHeight",
         "CavWidth",
+        "CavHeight",
         "PocketRadius",
         "CavityRadius",
         "RimChamferSize",
@@ -52,6 +54,7 @@ def test_drawing_keeps_only_make_critical_model_dimensions() -> None:
     assert kept == marked == expected
     assert set(drawing.DIMENSION_CALLOUTS) == {
         "WinWidth",
+        "WinHeight",
         "PocketRadius",
         "CavityRadius",
         "CavWidth",
@@ -60,13 +63,18 @@ def test_drawing_keeps_only_make_critical_model_dimensions() -> None:
         "PocketBottomStation",
         "TopFlatPlusZStation",
     }
+    # The model owns the cavity's and the pockets' length and height places
+    # (drawing-simplicity-policy.md), .XX.
+    recess_sizes = {"WinWidth", "WinHeight", "CavWidth", "CavHeight"}
     part_owned = {
         "RimChamferSize",
         "SeatEastStation",
         "SeatWestStation",
+        *recess_sizes,
         *locations,
     }
     assert set(drawing.PART_PRECISION) == part_owned
+    assert {drawing.PART_PRECISION[name] for name in recess_sizes} == {2}
     assert drawing.DIMENSION_PRECISION == {
         **dict.fromkeys(expected - part_owned, 2),
         "WebThickness": 2,
@@ -84,16 +92,16 @@ def test_drawing_keeps_only_make_critical_model_dimensions() -> None:
 def test_pocket_and_cavity_reliefs_are_distinct() -> None:
     assert support.FILLET_R == 12.7
     assert {tuple(edge) for edge in support.FILLET_EDGES} == {
-        (x_sign * support.CAV, y_sign * support.CAV, 0.0)
+        (x_sign * section.CAV_X, y_sign * section.CAV_Y, 0.0)
         for x_sign in (-1, 1)
         for y_sign in (-1, 1)
     }
     assert support.POCKET_FILLET_R == 6.35
     assert len(support.POCKET_FILLET_EDGES) == 8
-    assert {abs(edge[0]) for edge in support.POCKET_FILLET_EDGES} == {support.BIG}
+    assert {abs(edge[0]) for edge in support.POCKET_FILLET_EDGES} == {section.BIG_X}
     assert {edge[1] for edge in support.POCKET_FILLET_EDGES} == {
-        -support.BIG,
-        support.BIG,
+        -section.BIG_Y,
+        section.BIG_Y,
     }
     assert all(abs(edge[2]) > support.WEB for edge in support.POCKET_FILLET_EDGES)
 
@@ -456,7 +464,7 @@ def test_section_constants_live_in_the_pure_data_spec() -> None:
     # section spec, so a window or rail edit in the COM builder re-keys none
     # of them; the foot clearances ride the placement spec with the hold-down
     # pattern they are drilled on.
-    for name in ("WIDE", "NARROW", "HALF_Y", "BIG", "FOOT_THICKNESS"):
+    for name in ("WIDE", "NARROW", "HALF_Y", "FOOT_THICKNESS"):
         assert getattr(support, name) is getattr(section, name)
     for name in ("HOLE_SPEC", "HOLE_DIA"):
         assert getattr(support, name) is getattr(placement, name)
@@ -464,16 +472,29 @@ def test_section_constants_live_in_the_pure_data_spec() -> None:
     assert frame.LAG_FOOT_THICKNESS is section.FOOT_THICKNESS
     # The base seats key on the foot: it stays exactly the source's 6.35.
     assert section.FOOT_THICKNESS == pytest.approx(6.35)
-    assert section.BIG == pytest.approx(82.55)
+    assert section.BIG_Y == pytest.approx(82.55)
 
 
-def test_window_is_the_source_square_with_rails_as_deep_as_the_foot() -> None:
-    """The 2026-10-09 sketch reverted #743's deeper rail: the window is the
-    source's 165.1 square again, so the top rail, side posts and foot are all
-    one 6.35 frame member, and the print calls the pocket square."""
-    assert support.HALF_Y - support.BIG == pytest.approx(section.FOOT_THICKNESS)
-    assert drawing.DIMENSION_CALLOUTS["WinWidth"] == "SQ POCKET BOTH SIDES"
-    assert {abs(edge[1]) for edge in support.POCKET_FILLET_EDGES} == {support.BIG}
+def test_window_keeps_the_source_height_with_rails_as_deep_as_the_foot() -> None:
+    """The 2026-10-09 sketch reverted #743's deeper rail: the window keeps
+    the source's 165.1 height, so the top rail, side posts and foot are all
+    one 6.35 frame member. Only its length grew (the original's ch30 p008
+    side lip), so the print gives the pocket a length and a height."""
+    assert support.HALF_Y - section.BIG_Y == pytest.approx(section.FOOT_THICKNESS)
+    assert drawing.DIMENSION_CALLOUTS["WinWidth"] == "POCKET BOTH SIDES"
+    assert {abs(edge[1]) for edge in support.POCKET_FILLET_EDGES} == {section.BIG_Y}
+
+
+def test_cavity_and_pockets_leave_the_original_post_and_lip_widths() -> None:
+    """The ch30 p008 photo study: end posts about 27.5 and a side lip round
+    the pocket about 8 on the original, against 32.51 and 13.46 when #1038
+    lengthened the support round the source's squares. The cavity and the
+    pockets grow along X only; their heights, and so the rails, stay."""
+    half_length = support.BOSS_DEPTH / 2.0
+    assert half_length - section.CAV_X == pytest.approx(1.08 * 25.4)
+    assert half_length - section.BIG_X == pytest.approx(0.31 * 25.4)
+    assert 2.0 * section.CAV_Y == pytest.approx(127.0)
+    assert 2.0 * section.BIG_Y == pytest.approx(165.1)
 
 
 def test_web_volume_deltas_are_the_closed_forms() -> None:
@@ -498,22 +519,32 @@ def test_web_volume_deltas_are_the_closed_forms() -> None:
     # symmetric in Y removes the delta times its area from the two halves.
     delta = support.NARROW - 8.4665
     taper_wall = delta * 2.0 * support.HALF_Y * support.SOURCE_BOSS_DEPTH
-    cavity_area = (2.0 * support.CAV) ** 2
-    net_area = (2.0 * support.BIG) ** 2 - cavity_area
+    cavity_area = (2.0 * section.CAV_X) * (2.0 * section.CAV_Y)
+    net_area = (2.0 * section.BIG_X) * (2.0 * section.BIG_Y) - cavity_area
     taper_cut1 = taper_wall - delta * cavity_area - delta * net_area / 2.0
     taper_cut2 = taper_wall - delta * cavity_area - delta * net_area
+    # The lengthening from the source's 127 and 165.1 squares: the cavity's
+    # added length through the source section's whole thickness, the
+    # pockets' (less the cavity's) from the source's 3.175 web face out.
+    source_thickness = support.WIDE + 8.4665  # mean, mid-height
+    cavity_grown = (2.0 * section.CAV_X - 127.0) * 2.0 * section.CAV_Y
+    window_grown = (2.0 * section.BIG_X - 165.1) * 2.0 * section.BIG_Y
+    length_cavity = -cavity_grown * source_thickness
+    length_pocket = -(window_grown - cavity_grown) * (source_thickness / 2.0 - 3.175)
+    length_cut1 = length_cavity + length_pocket
+    length_cut2 = length_cavity + 2.0 * length_pocket
     assert support.WALL_VOLUME - support.SOURCE_WALL_VOLUME == pytest.approx(
         wall + taper_wall
     )
     assert support.CAVITY_CUT_VOLUME - support.SOURCE_CAVITY_CUT_VOLUME == (
-        pytest.approx(wall + taper_wall - delta * cavity_area)
+        pytest.approx(wall + taper_wall - delta * cavity_area + length_cavity)
     )
     band = net_area * growth
     assert support.WINDOW_CUT1_VOLUME - support.SQUARE_WINDOW_CUT1_VOLUME == (
-        pytest.approx(band + wall + taper_cut1)
+        pytest.approx(band + wall + taper_cut1 + length_cut1)
     )
     assert support.WINDOW_CUT2_VOLUME - support.SQUARE_WINDOW_CUT2_VOLUME == (
-        pytest.approx(2.0 * band + wall + taper_cut2)
+        pytest.approx(2.0 * band + wall + taper_cut2 + length_cut2)
     )
     spandrel = 1.0 - math.pi / 4.0
     corner = 4.0 * spandrel * support.FILLET_R**2 * 2.0 * growth
@@ -522,19 +553,47 @@ def test_web_volume_deltas_are_the_closed_forms() -> None:
     pocket_taper = -4.0 * spandrel * support.POCKET_FILLET_R**2 * delta
     assert (
         support.CORNER_FILLET_VOLUME - support.SQUARE_CORNER_FILLET_VOLUME
-    ) == pytest.approx(2.0 * band + corner + wall + taper_cut2)
+    ) == pytest.approx(2.0 * band + corner + wall + taper_cut2 + length_cut2)
     assert (
         support.POCKET_FILLET_VOLUME - support.SQUARE_POCKET_FILLET_VOLUME
-    ) == pytest.approx(2.0 * band + corner - pocket + wall + taper_cut2 + pocket_taper)
+    ) == pytest.approx(
+        2.0 * band + corner - pocket + wall + taper_cut2 + pocket_taper + length_cut2
+    )
     removal = support.FOOT_HOLED_VOLUME - support.RIM_CHAMFER_VOLUME
     # The source's measured 1.27-leg removal, scaled by the leg squared, less
     # the two end faces' top edges the feature skips (#1038): each a
-    # leg-squared-over-two prism the top flat's width long.
+    # leg-squared-over-two prism the top flat's width long. The lengthened
+    # rims add their growth times the chamfer's section: the cavity's four
+    # long rims square; the pockets' four on the slants, two (top rail) a
+    # lean under square, two (foot) a lean over.
     top_edges = 2 * (2.0 * section.NARROW) * support.CHAMFER**2 / 2.0
+    lean = math.atan((section.WIDE - section.NARROW) / (2.0 * section.HALF_Y))
+    rims = 4.0 * (2.0 * section.CAV_X - 127.0) * _chamfer_section(
+        math.pi / 2.0
+    ) + 2.0 * (2.0 * section.BIG_X - 165.1) * (
+        _chamfer_section(math.pi / 2.0 - lean) + _chamfer_section(math.pi / 2.0 + lean)
+    )
     assert removal == pytest.approx(
-        support.SQUARE_RIM_CHAMFER_REMOVAL * (support.CHAMFER / 1.27) ** 2 - top_edges
+        support.SQUARE_RIM_CHAMFER_REMOVAL * (support.CHAMFER / 1.27) ** 2
+        - top_edges
+        + rims
     )
     assert support.BRACKET_SEATS_VOLUME < support.RIM_CHAMFER_VOLUME
+
+
+def _chamfer_section(dihedral: float) -> float:
+    """The section a 45° chamfer of leg CHAMFER, measured along one face,
+    cuts off an edge whose faces meet at ``dihedral`` inside the metal: the
+    triangle from the edge to the leg's end and to where the chamfer face,
+    at 45° to the first face, meets the second."""
+    c = support.CHAMFER
+    # The edge at the origin, the first face along +u, the second along
+    # (cos dihedral, sin dihedral); the chamfer leaves (c, 0) at 135°.
+    ux, uy = math.cos(dihedral), math.sin(dihedral)
+    dx, dy = math.cos(3.0 * math.pi / 4.0), math.sin(3.0 * math.pi / 4.0)
+    # (c, 0) + t (dx, dy) = s (ux, uy)
+    t = c * uy / (ux * dy - uy * dx)
+    return 0.5 * abs(c * t * dy)
 
 
 def _floor_spandrel_quarter_turn_volume(r: float, wall_radius: float) -> float:
@@ -568,11 +627,13 @@ def test_pocket_floor_fillet_sits_under_the_title_block_and_its_volume_closed_fo
     assert "PocketFloorFillet" not in support.DRAWING_PRECISION
     # One edge per pocket, on the top rail's floor corner, +Z first.
     assert support.POCKET_FLOOR_FILLET_EDGES == [
-        [0.0, support.BIG, support.WEB],
-        [0.0, support.BIG, -support.WEB],
+        [0.0, section.BIG_Y, support.WEB],
+        [0.0, section.BIG_Y, -support.WEB],
     ]
     r = support.POCKET_FLOOR_R
-    straight = 4.0 * (2.0 * support.BIG - 2.0 * support.POCKET_FILLET_R)
+    straight = 2.0 * (2.0 * section.BIG_X - 2.0 * support.POCKET_FILLET_R) + 2.0 * (
+        2.0 * section.BIG_Y - 2.0 * support.POCKET_FILLET_R
+    )
     per_pocket = (1.0 - math.pi / 4.0) * r**2 * straight + 4.0 * (
         _floor_spandrel_quarter_turn_volume(r, support.POCKET_FILLET_R)
     )
@@ -703,24 +764,24 @@ def test_the_end_faces_top_edges_skip_the_rim_chamfer_to_keep_the_seat_end_wall(
 def test_rim_chamfer_size_lands_on_an_outside_corner_of_the_front_view() -> None:
     """r7 machinist review (clarity): the size sat on a cavity rim inside the
     section. A chamfer's size lands on its first selected edge and prints
-    only where that edge is seen end-on, so the +X end face's foot edge goes
-    first and the front view, which sees it end-on at its bottom-right
+    only where that edge is seen end-on, so the -X end face's foot edge goes
+    first and the front view, which sees it end-on at its bottom-left
     corner, carries the size. The section keeps its targeted import."""
 
     first, second = support.CHAMFER_EDGES[:2]
-    assert first == [support.BOSS_DEPTH / 2.0, -support.HALF_Y, 0.0]
-    assert second == [-support.BOSS_DEPTH / 2.0, -support.HALF_Y, 0.0]
+    assert first == [-support.BOSS_DEPTH / 2.0, -support.HALF_Y, 0.0]
+    assert second == [support.BOSS_DEPTH / 2.0, -support.HALF_Y, 0.0]
     assert "RimChamferSize" in drawing.FRONT_KEEP
     assert "RimChamferSize" not in drawing.RIGHT_KEEP
     scale = drawing.VIEW_SCALE / 1000
     corner = (
-        drawing.FRONT_CENTER[0] + support.BOSS_DEPTH / 2.0 * scale,
+        drawing.FRONT_CENTER[0] - support.BOSS_DEPTH / 2.0 * scale,
         drawing.FRONT_CENTER[1] - support.HALF_Y * scale,
     )
     line_x, line_y = drawing.FRONT_KEEP["RimChamferSize"]
-    assert 0.0 < line_x - corner[0] <= 0.003
+    assert 0.0 < corner[0] - line_x <= 0.003
     assert 0.0 < corner[1] - line_y <= 0.003
-    # The text's leader stays short: the text is in the lane just up-right.
+    # The text's leader stays short: the text is in the band just down-left.
     text_x, text_y = drawing.RIM_CHAMFER_TEXT_XY
     assert math.dist((text_x, text_y), (line_x, line_y)) < 0.060
 
@@ -894,18 +955,20 @@ def test_cavity_pocket_and_web_locations_run_from_real_features(
     )
     end_x, top_y = -support.BOSS_DEPTH / 2.0, support.HALF_Y
     corner = support.CHAMFER
-    cavity_run = support.CAV - support.FILLET_R
-    pocket_run = support.BIG - support.POCKET_FILLET_R
+    cavity_run_x = section.CAV_X - support.FILLET_R
+    cavity_run_y = section.CAV_Y - support.FILLET_R
+    pocket_run_x = section.BIG_X - support.POCKET_FILLET_R
+    pocket_run_y = section.BIG_Y - support.POCKET_FILLET_R
     # Front plane (X, Y): on the end face, the top and bottom faces and the
     # walls' straight runs, clear of every chamfer and corner radius.
     on_line = {
         "EndChord": (0, end_x, top_y - corner),
         "TopChord": (1, top_y, support.BOSS_DEPTH / 2.0 - corner),
         "BottomChord": (1, -top_y, support.BOSS_DEPTH / 2.0 - corner),
-        "CavitySideChord": (0, -support.CAV, cavity_run),
-        "PocketSideChord": (0, -support.BIG, pocket_run),
-        "CavityTopChord": (1, support.CAV, cavity_run),
-        "PocketBottomChord": (1, -support.BIG, pocket_run),
+        "CavitySideChord": (0, -section.CAV_X, cavity_run_y),
+        "PocketSideChord": (0, -section.BIG_X, pocket_run_y),
+        "CavityTopChord": (1, section.CAV_Y, cavity_run_x),
+        "PocketBottomChord": (1, -section.BIG_Y, pocket_run_x),
     }
     assert set(front_chords) == set(on_line)
     for name, (axis, at, run) in on_line.items():
@@ -926,11 +989,11 @@ def test_cavity_pocket_and_web_locations_run_from_real_features(
     base, web = right_chords["BaseChord"], right_chords["WebChord"]
     assert base[0] == (support.WIDE, -support.HALF_Y)
     assert base[1][1] == -support.HALF_Y and base[1][0] < support.WIDE
-    web_pick_y = -(support.BIG + support.CAV) / 2.0
+    web_pick_y = -(section.BIG_Y + section.CAV_Y) / 2.0
     for z, y in web:
         assert z == support.WEB
-        assert -(support.BIG - support.POCKET_FLOOR_R) < y
-        assert y < -(support.CAV + support.CHAMFER)
+        assert -(section.BIG_Y - support.POCKET_FLOOR_R) < y
+        assert y < -(section.CAV_Y + support.CHAMFER)
         assert abs(y - web_pick_y) > 2.0
     # Owner Q13d: each flat edge off its nearer web face, a real surface. The
     # face chord runs down its side's web face from under the upper pocket
@@ -941,8 +1004,8 @@ def test_cavity_pocket_and_web_locations_run_from_real_features(
         assert row.face_u * row.edge_u > 0.0
         for z, y in right_chords[f"{name}FaceChord"]:
             assert z == row.face_u
-            assert support.CAV + support.CHAMFER < y
-            assert y < support.BIG - support.POCKET_FLOOR_R
+            assert section.CAV_Y + support.CHAMFER < y
+            assert y < section.BIG_Y - support.POCKET_FLOOR_R
         start, end = right_chords[f"{name}Chord"]
         assert start == (row.edge_u, support.HALF_Y) and end[1] == support.HALF_Y
         assert support.WEB < abs(end[0]) < abs(start[0])
@@ -983,8 +1046,8 @@ def test_cavity_pocket_and_web_locations_run_from_real_features(
         if name in drawing.PART_PRECISION
     }
     assert printed == {
-        "CavityEndStation": "1.28",
-        "PocketEndStation": "0.53",
+        "CavityEndStation": "1.08",
+        "PocketEndStation": "0.31",
         "CavityTopStation": "1.00",
         "PocketBottomStation": "0.25",
         "WebFaceStation": "1.00",
@@ -998,8 +1061,10 @@ def test_cavity_pocket_and_web_locations_run_from_real_features(
     nominal = {
         "WallWidth": support.BOSS_DEPTH,
         "HalfHeight": support.HALF_Y,
-        "CavHalf": support.CAV,
-        "WindowOuter": support.BIG,
+        "CavHalfX": section.CAV_X,
+        "CavHalfY": section.CAV_Y,
+        "WindowHalfX": section.BIG_X,
+        "WindowHalfY": section.BIG_Y,
         "FootHalf": support.WIDE,
         "TopHalf": support.NARROW,
     }
@@ -1026,8 +1091,10 @@ def test_cavity_pocket_and_web_locations_run_from_real_features(
     for edit in (
         {},
         {"WallWidth": 180.8},
-        {"HalfHeight": 90.0, "CavHalf": 60.0},
-        {"WindowOuter": 80.0},
+        {"HalfHeight": 90.0, "CavHalfY": 60.0},
+        {"CavHalfX": 70.0},
+        {"WindowHalfX": 90.0},
+        {"WindowHalfY": 80.0},
         {"FootHalf": 33.0},
         {"TopHalf": 9.0},
     ):
@@ -1035,11 +1102,11 @@ def test_cavity_pocket_and_web_locations_run_from_real_features(
         expected = {
             "EndChordX": values["WallWidth"] / 2.0,
             "TopChordY": values["HalfHeight"],
-            "CavityEndStation": values["WallWidth"] / 2.0 - values["CavHalf"],
-            "PocketEndStation": values["WallWidth"] / 2.0 - values["WindowOuter"],
-            "CavityTopStation": values["HalfHeight"] - values["CavHalf"],
+            "CavityEndStation": values["WallWidth"] / 2.0 - values["CavHalfX"],
+            "PocketEndStation": values["WallWidth"] / 2.0 - values["WindowHalfX"],
+            "CavityTopStation": values["HalfHeight"] - values["CavHalfY"],
             "BottomChordY": values["HalfHeight"],
-            "PocketBottomStation": values["HalfHeight"] - values["WindowOuter"],
+            "PocketBottomStation": values["HalfHeight"] - values["WindowHalfY"],
             "BaseChordZ": values["FootHalf"],
             "BaseChordY": values["HalfHeight"],
             # The window cuts start WEB off the centre plane: no global.
@@ -1083,9 +1150,9 @@ def test_seat_station_texts_stand_above_view_b_outboard_of_its_ends() -> None:
     # East: left of the hole table. West: right of the front view's pocket
     # width extension line and clear of the stacked width texts.
     assert east[2] < drawing.HOLE_TABLE_ANCHOR[0] - 0.002
-    pocket_x = drawing.FRONT_CENTER[0] + support.BIG * scale
+    pocket_x = drawing.FRONT_CENTER[0] + section.BIG_X * scale
     assert west[0] > pocket_x + 0.003
-    pocket = _text_box("6.50\nSQ POCKET BOTH SIDES", drawing.FRONT_KEEP["WinWidth"])
+    pocket = _text_box(POCKET_LENGTH_TEXT, drawing.FRONT_KEEP["WinWidth"])
     assert _boxes_clear(west, pocket, 0.003)
 
 
@@ -1128,8 +1195,8 @@ def test_section_locations_stand_off_the_section_and_its_texts() -> None:
     front_bottom = drawing.FRONT_CENTER[1] - support.HALF_Y * scale
     front_left = drawing.FRONT_CENTER[0] - support.BOSS_DEPTH / 2.0 * scale
     front_top = drawing.FRONT_CENTER[1] + support.HALF_Y * scale
-    pocket = _text_box(".53\nBOTH SIDES", drawing.FRONT_KEEP["PocketEndStation"])
-    cavity = _text_box("1.28", drawing.FRONT_KEEP["CavityEndStation"])
+    pocket = _text_box(".31\nBOTH SIDES", drawing.FRONT_KEEP["PocketEndStation"])
+    cavity = _text_box("1.08", drawing.FRONT_KEEP["CavityEndStation"])
     cavity_top = _text_box("1.00", drawing.FRONT_KEEP["CavityTopStation"])
     assert pocket[2] < front_left and cavity_top[2] < front_left
     # r6 review: the pockets' 6.35 up from the mounting face, left of the
@@ -1142,7 +1209,7 @@ def test_section_locations_stand_off_the_section_and_its_texts() -> None:
     centred = _text_box(".25\nBOTH SIDES", (line_x, text_y))
     half_w = (centred[2] - centred[0]) / 2.0
     pocket_bottom = _text_box(".25\nBOTH SIDES", (line_x - half_w, text_y))
-    assert pocket_bottom[2] < drawing.FRONT_CENTER[0] - support.BIG * scale - 0.003
+    assert pocket_bottom[2] < drawing.FRONT_CENTER[0] - section.BIG_X * scale - 0.003
     assert line_x < front_left - 0.003
     assert pocket_bottom[3] < front_bottom - 0.003
     assert pocket_bottom[0] > SHEET_LEFT_INNER_BORDER_X + 0.003
@@ -1152,16 +1219,16 @@ def test_section_locations_stand_off_the_section_and_its_texts() -> None:
     assert pocket[2] < drawing.FRONT_KEEP["CavityTopStation"][0] - 0.001
     assert pocket[1] > front_top + 0.008
     assert front_top < cavity[1] and cavity[3] < DEPTH_DIM_LINE_Y - 0.002
-    # The 26.7 stands inside its span, the end face to the cavity wall.
+    # The 27.4 stands inside its span, the end face to the cavity wall.
     assert front_left < cavity[0] and cavity[2] < drawing.FRONT_CENTER[0] - (
-        support.CAV * scale
+        section.CAV_X * scale
     )
     for a, b in ((pocket, cavity), (pocket, cavity_top), (cavity, cavity_top)):
         assert _boxes_clear(a, b, 0.002)
     for other in (
         _text_box("7.56", drawing.FRONT_KEEP["Depth"]),
         _text_box("R.25\n8X", drawing.FRONT_KEEP["PocketRadius"]),
-        _text_box("6.50\nSQ POCKET BOTH SIDES", drawing.FRONT_KEEP["WinWidth"]),
+        _text_box(POCKET_LENGTH_TEXT, drawing.FRONT_KEEP["WinWidth"]),
     ):
         for box in (pocket, cavity, cavity_top, pocket_bottom):
             assert _boxes_clear(box, other, 0.002)
@@ -1206,6 +1273,7 @@ def _boxes_clear(a: tuple[float, ...], b: tuple[float, ...], gap: float) -> bool
 RIM_CHAMFER_TEXT = ".06\n" + drawing.DIMENSION_CALLOUTS["RimChamferSize"].strip().replace(
     "<MOD-DEG>", "°"
 )
+POCKET_LENGTH_TEXT = "6.94\n" + drawing.DIMENSION_CALLOUTS["WinWidth"]
 
 
 def _rim_chamfer_box() -> tuple[float, ...]:
@@ -1239,25 +1307,69 @@ def test_rim_chamfer_feature_breaks_every_edge_its_note_names() -> None:
     assert {abs(edge[2]) for edge in rim_edges} == {support.WEB}
 
 
-def test_rim_chamfer_callout_sits_between_the_front_view_and_the_section() -> None:
+def test_rim_chamfer_callout_sits_down_left_of_the_front_view() -> None:
+    """The chamfer text rides its leader down-left of the front view's
+    corner, into the open band under the pocket bottom station's BOTH SIDES
+    and above the bottom view, clear of the left border and of the pocket
+    length's -X extension line. Its leader runs up to the corner right of
+    the BOTH SIDES block."""
     scale = drawing.VIEW_SCALE / 1000
     chamfer = _rim_chamfer_box()
-    front_right = drawing.FRONT_CENTER[0] + support.BOSS_DEPTH / 2 * scale
-    assert chamfer[0] > front_right + 0.003
-    # The caption's rows stay clear of the section's slant wall...
-    for y in (chamfer[1], chamfer[3]):
+    front_left = drawing.FRONT_CENTER[0] - support.BOSS_DEPTH / 2 * scale
+    pocket_left = drawing.FRONT_CENTER[0] - section.BIG_X * scale
+    assert chamfer[0] > SHEET_LEFT_INNER_BORDER_X + 0.003
+    assert chamfer[2] < front_left - 0.003 < pocket_left
+    bottom_view_top = drawing.BOTTOM_CENTER[1] + section.WIDE * scale
+    assert chamfer[1] > bottom_view_top + 0.003
+    line_x, text_y = drawing.FRONT_KEEP["PocketBottomStation"]
+    centred = _text_box(".25\nBOTH SIDES", (line_x, text_y))
+    half_w = (centred[2] - centred[0]) / 2.0
+    station = _text_box(".25\nBOTH SIDES", (line_x - half_w, text_y))
+    assert chamfer[3] < station[1] - 0.003
+    assert chamfer[2] > station[2] + 0.003
+    assert drawing.FRONT_KEEP["RimChamferSize"][0] > station[2] + 0.003
+    winwidth = _text_box(POCKET_LENGTH_TEXT, drawing.FRONT_KEEP["WinWidth"])
+    assert _boxes_clear(chamfer, winwidth, 0.003)
+
+
+def test_heights_stand_beside_the_front_view() -> None:
+    """The cavity's height chains under CavityTopStation on its line left of
+    the view; the pocket's stands in the lane right of it, clear of the
+    section's slant wall and of the cavity radius's label above."""
+    scale = drawing.VIEW_SCALE / 1000
+    front_left = drawing.FRONT_CENTER[0] - support.BOSS_DEPTH / 2.0 * scale
+    front_right = drawing.FRONT_CENTER[0] + support.BOSS_DEPTH / 2.0 * scale
+    cav_x, cav_y = drawing.FRONT_KEEP["CavHeight"]
+    assert cav_x == drawing.FRONT_KEEP["CavityTopStation"][0]
+    cavity = _text_box("5.00", (cav_x, cav_y))
+    assert cavity[2] < front_left - 0.001
+    cavity_bottom = drawing.FRONT_CENTER[1] - section.CAV_Y * scale
+    cavity_top = drawing.FRONT_CENTER[1] + section.CAV_Y * scale
+    assert cavity_bottom < cavity[1] and cavity[3] < cavity_top
+    radius = _text_box("R.25\n8X", drawing.FRONT_KEEP["PocketRadius"])
+    # Left of where the cavity height's and the pocket bottom station's
+    # lower extension lines end, its leader's shelf (the text's foot)
+    # between them.
+    assert radius[2] < cav_x - 0.003
+    pocket_bottom = drawing.FRONT_CENTER[1] - section.BIG_Y * scale
+    assert pocket_bottom < radius[1] < cavity_bottom
+    pocket = _text_box(
+        "6.50\n" + drawing.DIMENSION_CALLOUTS["WinHeight"], drawing.FRONT_KEEP["WinHeight"]
+    )
+    assert pocket[0] > front_right + 0.003
+    for y in (pocket[1], pocket[3]):
         local_y = (y - drawing.RIGHT_CENTER[1]) / scale
         wall_x = drawing.RIGHT_CENTER[0] - support._wall_half_z_at(local_y) * scale
-        assert chamfer[2] < wall_x - 0.002
-    # ...and of the foot's 6.35 text, which hangs left of its anchor.
+        assert pocket[2] < wall_x - 0.003
+    label = _text_box("R.50\n4X", drawing.FRONT_KEEP["CavityRadius"])
+    pocket_top = drawing.FRONT_CENTER[1] + section.BIG_Y * scale
+    assert label[1] > pocket_top + 0.003
+    # The pocket height's line runs down to the pocket's bottom wall, past
+    # the foot's .25, whose text hangs left of its anchor: the line passes
+    # left of it (the first render's 0.174 struck it).
     foot = _text_box(".25", drawing.FOOT_TEXT_XY)
-    foot = (
-        foot[0] - (foot[2] - foot[0]) / 2.0,
-        foot[1],
-        drawing.FOOT_TEXT_XY[0],
-        foot[3],
-    )
-    assert _boxes_clear(chamfer, foot, 0.003)
+    foot_left = drawing.FOOT_TEXT_XY[0] - (foot[2] - foot[0])
+    assert drawing.FRONT_KEEP["WinHeight"][0] < foot_left - 0.002
 
 
 def test_web_thickness_text_clears_the_wall_and_the_height_dimension() -> None:
@@ -1278,7 +1390,7 @@ def test_foot_thickness_text_sits_above_its_extension_lines() -> None:
     right of the front view."""
     scale = drawing.VIEW_SCALE / 1000
     foot = _text_box(".25", drawing.FOOT_TEXT_XY)
-    foot_top_y = drawing.RIGHT_CENTER[1] - support.BIG * scale
+    foot_top_y = drawing.RIGHT_CENTER[1] - section.BIG_Y * scale
     assert foot[1] > foot_top_y + 0.002
     lowest_local_y = (foot[1] - drawing.RIGHT_CENTER[1]) / scale
     wall_x = drawing.RIGHT_CENTER[0] - support._wall_half_z_at(lowest_local_y) * scale
@@ -1292,8 +1404,8 @@ def test_stacked_pocket_widths_keep_separate_bands() -> None:
     At WinWidth y 0.118 the 127.0 line ran through "165.1" (Main's fix3 eye
     pass), so the lower text clears the upper dimension by a full line pitch,
     and its own line still stays above the bottom view."""
-    cavity = _text_box("5.00\nSQ CAVITY THRU", drawing.FRONT_KEEP["CavWidth"])
-    pocket = _text_box("6.50\nSQ POCKET BOTH SIDES", drawing.FRONT_KEEP["WinWidth"])
+    cavity = _text_box("5.40\nCAVITY THRU", drawing.FRONT_KEEP["CavWidth"])
+    pocket = _text_box(POCKET_LENGTH_TEXT, drawing.FRONT_KEEP["WinWidth"])
     assert pocket[3] + NOTE_LINE_PITCH <= cavity[1]
     bottom_top = drawing.BOTTOM_CENTER[1] + support.WIDE * drawing.VIEW_SCALE / 1000
     assert pocket[1] - NOTE_LINE_PITCH > bottom_top + 0.005
@@ -1307,10 +1419,11 @@ def test_cavity_radius_callout_sits_on_its_corner_bisector_outside_the_view() ->
     callouts."""
     scale = drawing.VIEW_SCALE / 1000
     sign_x, sign_y = drawing.CAVITY_RADIUS_CORNER
-    inset = (support.CAV - support.FILLET_R) * scale
+    inset_x = (section.CAV_X - support.FILLET_R) * scale
+    inset_y = (section.CAV_Y - support.FILLET_R) * scale
     centre = (
-        drawing.FRONT_CENTER[0] + sign_x * inset,
-        drawing.FRONT_CENTER[1] + sign_y * inset,
+        drawing.FRONT_CENTER[0] + sign_x * inset_x,
+        drawing.FRONT_CENTER[1] + sign_y * inset_y,
     )
     text_xy = drawing.FRONT_KEEP["CavityRadius"]
     angle = math.degrees(

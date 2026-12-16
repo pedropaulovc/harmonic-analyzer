@@ -22,10 +22,13 @@ Geometry (mm; X = extrude width, Y = height with foot at Y=-88.9, Z = thickness)
 * Wall: Right-plane trapezoid (foot Z ±31.75 at Y=-88.9 to top Z ±8.382 at
   Y=+88.9), mid-plane extrude 192.024 (7.56, X ±96.012; widened from 177.8 for
   .300-pitch pivot brackets, #1038, ``fr_rocker_arm_support_spec.SUPPORT_HALF_MACHINE_Z``).
-* CavityCut: Front-plane 127 mm square (±63.5), Through-All-Both, leaving 6.35 mm walls.
-* WindowCut1 / WindowCut2: shared Front-plane 165.1 mm square (±82.55), each
-  Through-All starting ``WEB`` (6.35) off-plane in opposite directions so a
+* CavityCut: Front-plane 137.16 x 127 rectangle (±68.58 x ±63.5), Through-All-Both,
+  leaving 27.432 (1.08) end posts and 25.4 rails.
+* WindowCut1 / WindowCut2: shared Front-plane 176.276 x 165.1 rectangle (±88.138 x
+  ±82.55), each Through-All starting ``WEB`` (6.35) off-plane in opposite directions so a
   12.70 mm (1/2 in) central web remains for bracket seats (owner Q13c, 2026-10-16).
+  Both rectangles are the source's squares lengthened along X only, to the
+  original's ch30 p008 proportions (``fr_rocker_arm_support_section_spec``).
 * CornerFillet: R12.7 on the four cavity corners.
 * PocketCornerFillet: R6.35 on the four corners of each opposed pocket.
 * PocketFloorFillet: R0.8 around each pocket floor-to-wall corner (inside title-block
@@ -41,10 +44,10 @@ Geometry (mm; X = extrude width, Y = height with foot at Y=-88.9, Z = thickness)
 * Reference sketches: blanked Top/Front/Right construction chords locating
   seats (REF), cavity/pockets, and web/top-flat edges (owner Q13d).
 
-Equation-driven via eight mm globals (``FootHalf``, ``TopHalf``, ``HalfHeight``,
-``CavHalf``, ``WindowOuter``, ``WallWidth``, ``SeatEastX``, ``SeatWestX``)
-applied in one deferred batch, verified by a final volume check (see
-``build_fr_top_frame.py``).
+Equation-driven via ten mm globals (``FootHalf``, ``TopHalf``, ``HalfHeight``,
+``CavHalfX``, ``CavHalfY``, ``WindowHalfX``, ``WindowHalfY``, ``WallWidth``,
+``SeatEastX``, ``SeatWestX``) applied in one deferred batch, verified by a final
+volume check (see ``build_fr_top_frame.py``).
 
 Run (SolidWorks already open)::
 
@@ -77,8 +80,7 @@ from _sketch import (
     ensure_fully_defined,
     set_sketch_direct_db,
 )
-from _sketch_chains import define_polygon_chain
-from _sketch_rectangle import define_centered_rectangle
+from _sketch_chains import define_polygon_chain, define_rectilinear_chain
 from _holes import blind_hole_volume_mm3, wizard_holes
 from _drawing_marks import (
     apply_drawing_properties,
@@ -90,7 +92,10 @@ from _hole_spec import blind_cut_dia_mm
 from _part_pmi import author_part_pmi
 from fr_rocker_arm_support_drawing_spec import SURFACE_FINISHES
 from fr_rocker_arm_support_section_spec import (
-    BIG,
+    BIG_X,
+    BIG_Y,
+    CAV_X,
+    CAV_Y,
     FOOT_THICKNESS,
     HALF_Y,
     NARROW,
@@ -116,8 +121,9 @@ PART_NAME = "fr-rocker-arm-support"
 # Machined from 1018 bar (owner ruling 2026-11-20 (Pedro), #635), painted RAL 6005 green (#2394).
 MATERIAL = "Plain Carbon Steel"  # see _appearance.apply_material docstring
 
-# Trapezoid constants (WIDE, NARROW, HALF_Y, BIG, FOOT_THICKNESS) live in
-# fr_rocker_arm_support_section_spec. Right plane: sketch x = model Z, y = model Y.
+# Trapezoid, cavity and window constants (WIDE, NARROW, HALF_Y, CAV_X/CAV_Y,
+# BIG_X/BIG_Y, FOOT_THICKNESS) live in fr_rocker_arm_support_section_spec.
+# Right plane: sketch x = model Z, y = model Y.
 BOSS_DEPTH = 2.0 * SUPPORT_HALF_MACHINE_Z  # mid-plane extrude along X (192.024, 7.56)
 # Lengthening from SOURCE_BOSS_DEPTH thickens only the end posts, adding
 # trapezoid area * delta_length to every stage volume.
@@ -131,20 +137,25 @@ SOURCE_NARROW = 8.4665
 TAPER_DELTA = NARROW - SOURCE_NARROW
 TAPER_WALL_VOLUME = TAPER_DELTA * 2.0 * HALF_Y * SOURCE_BOSS_DEPTH
 
-CAV = 63.5  # 127 mm square half (Cut-Extrude2)
-# The window is the source's 165.1 square (half BIG), its edges FOOT_THICKNESS
-# inside the foot and top faces. WEB, the window cuts' start offset (the
+# The cavity (halves CAV_X, CAV_Y) and the window (BIG_X, BIG_Y, its long
+# edges FOOT_THICKNESS inside the foot and top faces) are the source's 127 and
+# 165.1 squares lengthened along X. WEB, the window cuts' start offset (the
 # 2*WEB band left as the web), is rocker_bracket_seat_layout's: the seats'
 # thread walls ride on it. The source casting's was SOURCE_WEB.
 SOURCE_WEB = 3.175
+SOURCE_CAV = 63.5  # the source's 127 square cavity half
+SOURCE_BIG = 82.55  # the source's 165.1 square window half
 
 FILLET_R = 12.7
 FILLET_EDGES = [  # four inner-frame corner edges (run along Z through the web)
-    [63.5, 63.5, 0.0],
-    [-63.5, 63.5, 0.0],
-    [63.5, -63.5, 0.0],
-    [-63.5, -63.5, 0.0],
+    [x_sign * CAV_X, y_sign * CAV_Y, 0.0]
+    for y_sign, x_sign in ((1, 1), (1, -1), (-1, 1), (-1, -1))
 ]
+# A cavity corner arc's middle, (+X, +Y) corner.
+CAVITY_ARC_MID = (
+    CAV_X - FILLET_R * (1.0 - math.sqrt(0.5)),
+    CAV_Y - FILLET_R * (1.0 - math.sqrt(0.5)),
+)
 POCKET_FILLET_R = 6.35
 
 
@@ -155,9 +166,9 @@ def _wall_half_z_at(y_mm: float) -> float:
 
 POCKET_FILLET_EDGES = [
     [
-        x_sign * BIG,
-        y_sign * BIG,
-        face_sign * (WEB + _wall_half_z_at(y_sign * BIG)) / 2.0,
+        x_sign * BIG_X,
+        y_sign * BIG_Y,
+        face_sign * (WEB + _wall_half_z_at(y_sign * BIG_Y)) / 2.0,
     ]
     for x_sign in (-1, 1)
     for y_sign in (-1, 1)
@@ -165,37 +176,64 @@ POCKET_FILLET_EDGES = [
 ]
 
 # Volume targets: native source measurements plus exact analytic deltas for
-# WEB_GROWTH (shallower pockets, longer R12.7 cavity fillets, shorter R6.35
-# pocket fillets) and TAPER_DELTA (NARROW shift).
+# the lengthening of the cavity and the window from the source squares along
+# X (LENGTH_*), WEB_GROWTH (shallower pockets, longer R12.7 cavity fillets,
+# shorter R6.35 pocket fillets) and TAPER_DELTA (NARROW shift).
 SQUARE_WINDOW_CUT1_VOLUME = 434_257
 SQUARE_WINDOW_CUT2_VOLUME = 245_806
 SQUARE_CORNER_FILLET_VOLUME = 246_685
 SQUARE_POCKET_FILLET_VOLUME = 247_860
 SQUARE_RIM_CHAMFER_REMOVAL = 3_153
+if (CAV_Y, BIG_Y) != (SOURCE_CAV, SOURCE_BIG):
+    raise AssertionError(
+        "the source measurements hold for the source's cavity and window heights only"
+    )
+# The lengthening removes the source section's cavity and pocket areas over
+# the added length: the cavity through the whole wall, each pocket from the
+# source web face out to the slant (a band centred on mid-height has the
+# section's mid-height mean half-width), less what the cavity's added length
+# already took. WEB_GROWTH and TAPER_DELTA then act on the whole rectangles.
+CAVITY_GROWTH_X = 2.0 * (CAV_X - SOURCE_CAV)  # 10.16
+WINDOW_GROWTH_X = 2.0 * (BIG_X - SOURCE_BIG)  # 11.176
+_SOURCE_MEAN_HALF = (WIDE + SOURCE_NARROW) / 2.0
+LENGTH_CAVITY_VOLUME = -CAVITY_GROWTH_X * 2.0 * CAV_Y * 2.0 * _SOURCE_MEAN_HALF
+LENGTH_POCKET_VOLUME = -(
+    WINDOW_GROWTH_X * 2.0 * BIG_Y - CAVITY_GROWTH_X * 2.0 * CAV_Y
+) * (_SOURCE_MEAN_HALF - SOURCE_WEB)
+LENGTH_WINDOW_CUT1_VOLUME = LENGTH_CAVITY_VOLUME + LENGTH_POCKET_VOLUME
+LENGTH_WINDOW_CUT2_VOLUME = LENGTH_CAVITY_VOLUME + 2.0 * LENGTH_POCKET_VOLUME
 WEB_GROWTH = WEB - SOURCE_WEB  # 3.175
-WINDOW_NET_AREA = (2.0 * BIG) ** 2 - (2.0 * CAV) ** 2
+CAVITY_AREA = (2.0 * CAV_X) * (2.0 * CAV_Y)
+WINDOW_NET_AREA = (2.0 * BIG_X) * (2.0 * BIG_Y) - CAVITY_AREA
 WEB_BAND_VOLUME = WINDOW_NET_AREA * WEB_GROWTH  # left per window cut
 CORNER_FILLET_GROWTH = 4.0 * (1.0 - math.pi / 4.0) * FILLET_R**2 * 2.0 * WEB_GROWTH
 POCKET_FILLET_LOSS = 8.0 * (1.0 - math.pi / 4.0) * POCKET_FILLET_R**2 * WEB_GROWTH
-TAPER_CAVITY_VOLUME = TAPER_WALL_VOLUME - TAPER_DELTA * (2.0 * CAV) ** 2
+TAPER_CAVITY_VOLUME = TAPER_WALL_VOLUME - TAPER_DELTA * CAVITY_AREA
 TAPER_WINDOW_CUT1_VOLUME = TAPER_CAVITY_VOLUME - TAPER_DELTA * WINDOW_NET_AREA / 2.0
 TAPER_WINDOW_CUT2_VOLUME = TAPER_CAVITY_VOLUME - TAPER_DELTA * WINDOW_NET_AREA
 TAPER_POCKET_FILLET_GROWTH = (
     -4.0 * (1.0 - math.pi / 4.0) * POCKET_FILLET_R**2 * TAPER_DELTA
 )
 WALL_VOLUME = SOURCE_WALL_VOLUME + WALL_GROWTH_VOLUME + TAPER_WALL_VOLUME
-CAVITY_CUT_VOLUME = SOURCE_CAVITY_CUT_VOLUME + WALL_GROWTH_VOLUME + TAPER_CAVITY_VOLUME
+CAVITY_CUT_VOLUME = (
+    SOURCE_CAVITY_CUT_VOLUME
+    + WALL_GROWTH_VOLUME
+    + TAPER_CAVITY_VOLUME
+    + LENGTH_CAVITY_VOLUME
+)
 WINDOW_CUT1_VOLUME = (
     SQUARE_WINDOW_CUT1_VOLUME
     + WEB_BAND_VOLUME
     + WALL_GROWTH_VOLUME
     + TAPER_WINDOW_CUT1_VOLUME
+    + LENGTH_WINDOW_CUT1_VOLUME
 )
 WINDOW_CUT2_VOLUME = (
     SQUARE_WINDOW_CUT2_VOLUME
     + 2.0 * WEB_BAND_VOLUME
     + WALL_GROWTH_VOLUME
     + TAPER_WINDOW_CUT2_VOLUME
+    + LENGTH_WINDOW_CUT2_VOLUME
 )
 CORNER_FILLET_VOLUME = (
     SQUARE_CORNER_FILLET_VOLUME
@@ -203,6 +241,7 @@ CORNER_FILLET_VOLUME = (
     + CORNER_FILLET_GROWTH
     + WALL_GROWTH_VOLUME
     + TAPER_WINDOW_CUT2_VOLUME
+    + LENGTH_WINDOW_CUT2_VOLUME
 )
 POCKET_FILLET_VOLUME = (
     SQUARE_POCKET_FILLET_VOLUME
@@ -212,6 +251,7 @@ POCKET_FILLET_VOLUME = (
     + WALL_GROWTH_VOLUME
     + TAPER_WINDOW_CUT2_VOLUME
     + TAPER_POCKET_FILLET_GROWTH
+    + LENGTH_WINDOW_CUT2_VOLUME
 )
 
 # PocketFloorFillet: R0.8 modelled inside title-block INSIDE CORNERS R.040 MAX
@@ -220,14 +260,15 @@ POCKET_FILLET_VOLUME = (
 POCKET_FLOOR_R = 0.8
 # One point per pocket on its top-rail floor edge (Z = +WEB first);
 # tangent propagation takes the rest of each loop.
-POCKET_FLOOR_FILLET_EDGES = [[0.0, BIG, WEB], [0.0, BIG, -WEB]]
+POCKET_FLOOR_FILLET_EDGES = [[0.0, BIG_Y, WEB], [0.0, BIG_Y, -WEB]]
 _FLOOR_SPANDREL = (1.0 - math.pi / 4.0) * POCKET_FLOOR_R**2
 _FLOOR_CENTROID = POCKET_FLOOR_R * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
 POCKET_FLOOR_FILLET_GROWTH = (
     2.0
     * _FLOOR_SPANDREL
     * (
-        4.0 * (2.0 * BIG - 2.0 * POCKET_FILLET_R)
+        2.0 * (2.0 * BIG_X - 2.0 * POCKET_FILLET_R)
+        + 2.0 * (2.0 * BIG_Y - 2.0 * POCKET_FILLET_R)
         + 2.0 * math.pi * (POCKET_FILLET_R - _FLOOR_CENTROID)
     )
 )
@@ -245,9 +286,11 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     # owner Q13d), so the profile's TaperRun and TopSpan stay off the print.
     "WallProfile": {"FootSpan", "WallHeight"},
     "Wall": {"Depth"},
-    # A single associative size plus an SQ callout defines each square.
-    "WindowProfile": {"WinWidth"},
-    "CavityProfile": {"CavWidth"},
+    # An associative length and height define each rectangle: the cavity's
+    # height on its -X side, under its top station; the window's on its +X
+    # side (CavityProfile / WindowProfile's chain order, draw_fr_rocker_arm_support).
+    "WindowProfile": {"WinWidth", "WinHeight"},
+    "CavityProfile": {"CavWidth", "CavHeight"},
     "CornerFillet": {"CavityRadius"},
     "PocketCornerFillet": {"PocketRadius"},
     "RimChamfer": {"RimChamferSize"},
@@ -270,6 +313,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # Part-owned decimal places (drawing-simplicity-policy.md).
 # Chamfer prints .XX per drawing-guidelines.md rule 3 (no stack reads it).
 RIM_CHAMFER_PLACES = 2
+# The cavity's and the pockets' lengths and heights print .XX (no stack reads
+# them; rule 3).
+RECESS_SIZE_PLACES = 2
 # Seat REF stations print .XXX to match MHA-CH-08 stations (rocker_bracket_seat_layout).
 SEAT_STATION_PLACES = 3
 # Cavity, pocket, web, and top-flat-from-web locations all print .XX (owner Q13d).
@@ -278,6 +324,14 @@ HEIGHT_LOCATION_PLACES = 2
 SECTION_LOCATION_PLACES = WEB_PLACES
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "RimChamfer": {"RimChamferSize": RIM_CHAMFER_PLACES},
+    "WindowProfile": {
+        "WinWidth": RECESS_SIZE_PLACES,
+        "WinHeight": RECESS_SIZE_PLACES,
+    },
+    "CavityProfile": {
+        "CavWidth": RECESS_SIZE_PLACES,
+        "CavHeight": RECESS_SIZE_PLACES,
+    },
     "SeatStationReference": {
         "SeatEastStation": SEAT_STATION_PLACES,
         "SeatWestStation": SEAT_STATION_PLACES,
@@ -353,16 +407,16 @@ SEAT_STATION_DRIVES = {
 # pattern), offset REFERENCE_EDGE_STATION from corners/fillets, driven by globals.
 REFERENCE_CHORD = 1.0
 REFERENCE_EDGE_STATION = 5.0
-CAVITY_END_STATION = BOSS_DEPTH / 2.0 - CAV  # 32.512, 1.28
-CAVITY_TOP_STATION = HALF_Y - CAV  # 25.4, 1.00
-POCKET_END_STATION = BOSS_DEPTH / 2.0 - BIG  # 13.462, .53
-POCKET_BOTTOM_STATION = HALF_Y - BIG  # 6.35, .25
+CAVITY_END_STATION = BOSS_DEPTH / 2.0 - CAV_X  # 27.432, 1.08
+CAVITY_TOP_STATION = HALF_Y - CAV_Y  # 25.4, 1.00
+POCKET_END_STATION = BOSS_DEPTH / 2.0 - BIG_X  # 7.874, .31
+POCKET_BOTTOM_STATION = HALF_Y - BIG_Y  # 6.35, .25
 WEB_FACE_STATION = WIDE - WEB  # 25.4, 1.00
 LOCATION_DRIVES = {
-    "CavityEndStation": f'{END_FACE_DRIVE} - "CavHalf"',
-    "CavityTopStation": '"HalfHeight" - "CavHalf"',
-    "PocketEndStation": f'{END_FACE_DRIVE} - "WindowOuter"',
-    "PocketBottomStation": '"HalfHeight" - "WindowOuter"',
+    "CavityEndStation": f'{END_FACE_DRIVE} - "CavHalfX"',
+    "CavityTopStation": '"HalfHeight" - "CavHalfY"',
+    "PocketEndStation": f'{END_FACE_DRIVE} - "WindowHalfX"',
+    "PocketBottomStation": '"HalfHeight" - "WindowHalfY"',
     "WebFaceStation": f'"FootHalf" - {WEB}mm',
     "TopFlatMinusZStation": f'"TopHalf" - {WEB}mm',
     "TopFlatPlusZStation": f'"TopHalf" - {WEB}mm',
@@ -401,11 +455,42 @@ RIM_CHAMFER_REMOVAL = SQUARE_RIM_CHAMFER_REMOVAL * (CHAMFER / SOURCE_CHAMFER) **
 # Omit chamfer on end-face top edges (#1038: keeps rule-17 end wall at bracket
 # seat, rocker_bracket_seat_layout); restores 2 * (2 * NARROW) * leg^2 / 2.
 END_TOP_EDGE_CHAMFER_RELIEF = 2 * (2.0 * NARROW) * CHAMFER**2 / 2.0  # 38.9
-RIM_CHAMFER_VOLUME = (
-    FOOT_HOLED_VOLUME - RIM_CHAMFER_REMOVAL + END_TOP_EDGE_CHAMFER_RELIEF
+
+
+def _chamfer_section_area(dihedral_rad: float) -> float:
+    """The section an angle-distance 45° chamfer of leg CHAMFER takes off an
+    edge whose faces meet at ``dihedral_rad`` inside the material: the
+    triangle with the leg on one face at 45° to it."""
+    return (
+        0.5
+        * CHAMFER**2
+        * math.sin(dihedral_rad)
+        * math.sin(math.pi / 4.0)
+        / math.sin(3.0 * math.pi / 4.0 - dihedral_rad)
+    )
+
+
+# The lengthened rims run longer by the cavity's and the window's growth:
+# along each web face the cavity's two long edges (square corners), and on
+# each slant face the pocket opening's two long edges, the top rail's
+# underside meeting the slant at 90° less the slant's lean, the foot's top at
+# 90° plus it.
+_SLANT_LEAN = math.atan((WIDE - NARROW) / (2.0 * HALF_Y))  # 7.5°
+RIM_CHAMFER_LENGTH_REMOVAL = 2.0 * 2.0 * CAVITY_GROWTH_X * _chamfer_section_area(
+    math.pi / 2.0
+) + 2.0 * WINDOW_GROWTH_X * (
+    _chamfer_section_area(math.pi / 2.0 - _SLANT_LEAN)
+    + _chamfer_section_area(math.pi / 2.0 + _SLANT_LEAN)
 )
-# Two #8-32 bottoming-tapped bracket seats on top centreline, in solid end posts
-# outboard of the cavity (rocker_bracket_seat_layout).
+RIM_CHAMFER_VOLUME = (
+    FOOT_HOLED_VOLUME
+    - RIM_CHAMFER_REMOVAL
+    - RIM_CHAMFER_LENGTH_REMOVAL
+    + END_TOP_EDGE_CHAMFER_RELIEF
+)
+# Two #8-32 bottoming-tapped bracket seats on top centreline outboard of the
+# cavity, in the end posts or the web column under the top rail
+# (rocker_bracket_seat_layout).
 SEAT_POINTS = [[x, HALF_Y, 0.0] for x in SEAT_LOCAL_X]
 # Top-face sketch x = model X, Z = 0 takes origin relation (no y dim).
 _SEAT_STATION_AT = {row.seat_x: row for row in SEAT_STATION_LINES}
@@ -419,30 +504,32 @@ SEAT_PLACEMENT_DIMS = [
 BRACKET_SEATS_VOLUME = RIM_CHAMFER_VOLUME - len(SEAT_POINTS) * blind_hole_volume_mm3(
     blind_cut_dia_mm(SEAT_SPEC), SEAT_SPEC.depth_mm
 )
-# Put +X end-face foot edge first so the chamfer size dimension attaches at the
-# front view's bottom-right corner (r7 machinist review). End-face top edges
-# under MHA-CH-08 feet stay unchamfered (rocker_bracket_seat_layout.END_WALL_MIN).
+# Put the -X end-face foot edge first so the chamfer size dimension attaches at
+# the front view's bottom-left corner, its text in the open band under the
+# pocket's bottom station (r7 machinist review: an outside corner; the right
+# lane carries the pocket height). End-face top edges under MHA-CH-08 feet
+# stay unchamfered (rocker_bracket_seat_layout.END_WALL_MIN).
 CHAMFER_EDGES = [
-    [BOSS_DEPTH / 2.0, -HALF_Y, 0.0],  # +X end face's foot edge (sized)
-    [-BOSS_DEPTH / 2.0, -HALF_Y, 0.0],  # -X end face's foot edge
+    [-BOSS_DEPTH / 2.0, -HALF_Y, 0.0],  # -X end face's foot edge (sized)
+    [BOSS_DEPTH / 2.0, -HALF_Y, 0.0],  # +X end face's foot edge
     # 12 inner-frame opening edges, both web faces (Z = ±WEB)
-    [0.0, -63.5, -WEB],
-    [63.5, 0.0, -WEB],
-    [59.78, 59.78, -WEB],
-    [0.0, 63.5, -WEB],
-    [-63.5, 0.0, -WEB],
-    [-59.78, -59.78, -WEB],
-    [0.0, -63.5, WEB],
-    [-59.78, -59.78, WEB],
-    [-63.5, 0.0, WEB],
-    [-59.78, 59.78, WEB],
-    [0.0, 63.5, WEB],
-    [63.5, 0.0, WEB],
+    [0.0, -CAV_Y, -WEB],
+    [CAV_X, 0.0, -WEB],
+    [CAVITY_ARC_MID[0], CAVITY_ARC_MID[1], -WEB],
+    [0.0, CAV_Y, -WEB],
+    [-CAV_X, 0.0, -WEB],
+    [-CAVITY_ARC_MID[0], -CAVITY_ARC_MID[1], -WEB],
+    [0.0, -CAV_Y, WEB],
+    [-CAVITY_ARC_MID[0], -CAVITY_ARC_MID[1], WEB],
+    [-CAV_X, 0.0, WEB],
+    [-CAVITY_ARC_MID[0], CAVITY_ARC_MID[1], WEB],
+    [0.0, CAV_Y, WEB],
+    [CAV_X, 0.0, WEB],
 ]
 CHAMFER_FACES = [  # whole faces whose every edge is chamfered (tangent-propagated)
     [0.0, -85.0, _wall_half_z_at(-85.0)],
     [0.0, -85.0, -_wall_half_z_at(-85.0)],  # ±Z slant window surrounds
-    [59.78, -59.78, 0.0],  # one inner fillet face
+    [CAVITY_ARC_MID[0], -CAVITY_ARC_MID[1], 0.0],  # one inner fillet face
 ]
 
 
@@ -580,15 +667,22 @@ def _cavity_location_reference(adapter) -> list[tuple[str, str]]:
     )
     dims.record("TopChordX")
     dims.record("TopChordY", '"HalfHeight"')
-    cavity_run = CAV - FILLET_R - station
+    cavity_run_x = CAV_X - FILLET_R - station
+    cavity_run_y = CAV_Y - FILLET_R - station
     for name, value, chord_name, x, y in (
-        ("CavityEndStation", CAVITY_END_STATION, "CavitySideChord", -CAV, cavity_run),
+        (
+            "CavityEndStation",
+            CAVITY_END_STATION,
+            "CavitySideChord",
+            -CAV_X,
+            cavity_run_y,
+        ),
         (
             "PocketEndStation",
             POCKET_END_STATION,
             "PocketSideChord",
-            -BIG,
-            BIG - POCKET_FILLET_R - station,
+            -BIG_X,
+            BIG_Y - POCKET_FILLET_R - station,
         ),
     ):
         side = _reference_chord(
@@ -620,8 +714,8 @@ def _cavity_location_reference(adapter) -> list[tuple[str, str]]:
         sketch,
         dims,
         "CavityTopChord",
-        (-cavity_run, CAV),
-        (-cavity_run + chord, CAV),
+        (-cavity_run_x, CAV_Y),
+        (-cavity_run_x + chord, CAV_Y),
     )
     _location(
         adapter,
@@ -642,7 +736,7 @@ def _cavity_location_reference(adapter) -> list[tuple[str, str]]:
         f"{cavity_top}.start",
         "origin",
         "horizontal_distance",
-        cavity_run,
+        cavity_run_x,
     )
     # The pocket's bottom wall up from the bottom (mounting) face, the
     # pocket's vertical location (r6 review).
@@ -659,14 +753,14 @@ def _cavity_location_reference(adapter) -> list[tuple[str, str]]:
     )
     dims.record("BottomChordX")
     dims.record("BottomChordY", '"HalfHeight"')
-    pocket_run = BIG - POCKET_FILLET_R - station
+    pocket_run = BIG_X - POCKET_FILLET_R - station
     pocket_bottom = _reference_chord(
         adapter,
         sketch,
         dims,
         "PocketBottomChord",
-        (-pocket_run, -BIG),
-        (-pocket_run + chord, -BIG),
+        (-pocket_run, -BIG_Y),
+        (-pocket_run + chord, -BIG_Y),
     )
     _location(
         adapter,
@@ -725,7 +819,7 @@ def _web_location_reference(adapter) -> list[tuple[str, str]]:
     )
     dims.record("BaseChordZ", '"FootHalf"')
     dims.record("BaseChordY", '"HalfHeight"')
-    web_y = -(BIG - POCKET_FLOOR_R - REFERENCE_CHORD)
+    web_y = -(BIG_Y - POCKET_FLOOR_R - REFERENCE_CHORD)
     web = _reference_chord(
         adapter, sketch, dims, "WebChord", (WEB, web_y), (WEB, web_y + REFERENCE_CHORD)
     )
@@ -753,7 +847,7 @@ def _web_location_reference(adapter) -> list[tuple[str, str]]:
     # Each top-flat edge off the web face on its side (owner Q13d): the face
     # chord runs down from under the upper pocket floor's fillet, inside the
     # web's straight run above the cavity's rim chamfer.
-    face_y = BIG - POCKET_FLOOR_R - REFERENCE_CHORD
+    face_y = BIG_Y - POCKET_FLOOR_R - REFERENCE_CHORD
     for name, row in TOP_FLAT_STATIONS.items():
         face = _reference_chord(
             adapter,
@@ -818,24 +912,6 @@ def _web_location_reference(adapter) -> list[tuple[str, str]]:
     check(f"exit_sketch {sketch}", adapter.exit_sketch())
     name_last_feature(adapter, sketch)
     return dims.apply(adapter, sketch)
-
-
-def _add_construction_diagonals(adapter, half_mm: float) -> None:
-    """Add two corner-to-corner construction diagonals to a centered square so
-    its segment set matches the source sketch (4 sides + 2 diagonals). Endpoints
-    merge onto the defined corners in AddToDB mode, adding no DOF."""
-    sm = adapter.currentSketchManager
-    sm = _early_bound(sm, "ISketchManager")
-    h = half_mm / 1000.0
-    prev = bool(sm.AddToDB)
-    sm.AddToDB = True
-    try:
-        for (x1, y1), (x2, y2) in (((-h, -h), (h, h)), ((-h, h), (h, -h))):
-            seg = sm.CreateLine(x1, y1, 0.0, x2, y2, 0.0)
-            seg = _early_bound(seg, "ISketchSegment")
-            seg.ConstructionGeometry = True
-    finally:
-        sm.AddToDB = prev
 
 
 def _select_sketch(adapter, name: str) -> None:
@@ -931,8 +1007,10 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "FootHalf", f"{WIDE}mm")  # trapezoid foot half-width (Z)
     set_global(adapter, "TopHalf", f"{NARROW}mm")  # trapezoid top half-width (Z)
     set_global(adapter, "HalfHeight", f"{HALF_Y}mm")  # trapezoid half-height (Y)
-    set_global(adapter, "CavHalf", f"{CAV}mm")  # cavity square half
-    set_global(adapter, "WindowOuter", f"{BIG}mm")  # window square half
+    set_global(adapter, "CavHalfX", f"{CAV_X}mm")  # cavity half-length (X)
+    set_global(adapter, "CavHalfY", f"{CAV_Y}mm")  # cavity half-height (Y)
+    set_global(adapter, "WindowHalfX", f"{BIG_X}mm")  # window half-length (X)
+    set_global(adapter, "WindowHalfY", f"{BIG_Y}mm")  # window half-height (Y)
     set_global(
         adapter, "WallWidth", f"{BOSS_DEPTH}mm"
     )  # mid-plane extrude span (X)
@@ -990,22 +1068,29 @@ def build(adapter) -> dict[str, str]:
     drive_jobs += [(depth_dim[0], '"WallWidth"')]
     volume_check(adapter, "Wall", WALL_VOLUME, 200)
 
-    # 2-4. Two Front-plane centred squares feed three cuts (source creation order:
-    # WindowProfile then CavityProfile; cut order: cavity, then opposed windows).
-    # WindowCut1 and WindowCut2 share WindowProfile and start WEB (6.35) off-plane
-    # in opposite directions, leaving the 2*WEB central web.
+    # 2-4. Two Front-plane centred rectangles feed three cuts (source creation
+    # order: WindowProfile then CavityProfile; cut order: cavity, then opposed
+    # windows). WindowCut1 and WindowCut2 share WindowProfile and start WEB
+    # (6.35) off-plane in opposite directions, leaving the 2*WEB central web.
+    # Each is a rectilinear chain from a bottom corner: its length on the
+    # bottom edge and its height on the next (the window's +X side, the
+    # cavity's -X side), where the sheet prints them.
     windows = SketchDims()
     check("sketch windows", adapter.create_sketch("Front"))
-    define_centered_rectangle(
+    window_pts = [(-BIG_X, -BIG_Y), (BIG_X, -BIG_Y), (BIG_X, BIG_Y), (-BIG_X, BIG_Y)]
+    define_rectilinear_chain(
         adapter,
-        BIG,
-        BIG,
-        "window",
+        add_line_chain(adapter, window_pts),
+        window_pts,
+        label="window",
         dims=windows,
-        name_width="WinWidth",
-        drive_width='2 * "WindowOuter"',
-        name_depth="WinHeight",
-        drive_depth='2 * "WindowOuter"',
+        names=["WinWidth", "WinHeight", "WinAnchorX", "WinAnchorY"],
+        drives=[
+            '2 * "WindowHalfX"',
+            '2 * "WindowHalfY"',
+            '"WindowHalfX"',
+            '"WindowHalfY"',
+        ],
     )
     ensure_fully_defined(adapter, "window")
     check("exit windows", adapter.exit_sketch())
@@ -1014,16 +1099,20 @@ def build(adapter) -> dict[str, str]:
 
     cavity = SketchDims()
     check("sketch cavity", adapter.create_sketch("Front"))
-    define_centered_rectangle(
+    cavity_pts = [(CAV_X, -CAV_Y), (-CAV_X, -CAV_Y), (-CAV_X, CAV_Y), (CAV_X, CAV_Y)]
+    define_rectilinear_chain(
         adapter,
-        CAV,
-        CAV,
-        "cavity",
+        add_line_chain(adapter, cavity_pts),
+        cavity_pts,
+        label="cavity",
         dims=cavity,
-        name_width="CavWidth",
-        drive_width='2 * "CavHalf"',
-        name_depth="CavDepth",
-        drive_depth='2 * "CavHalf"',
+        names=["CavWidth", "CavHeight", "CavAnchorX", "CavAnchorY"],
+        drives=[
+            '2 * "CavHalfX"',
+            '2 * "CavHalfY"',
+            '"CavHalfX"',
+            '"CavHalfY"',
+        ],
     )
     ensure_fully_defined(adapter, "cavity")
     check("exit cavity", adapter.exit_sketch())
@@ -1089,7 +1178,7 @@ def build(adapter) -> dict[str, str]:
     wizard_holes(
         adapter,
         HOLE_SPEC,
-        [[x, -BIG, z] for x, z in HOLES],
+        [[x, -BIG_Y, z] for x, z in HOLES],
         (0.0, 1.0, 0.0),
         "rocker-support top-down clearance holes (5/16)",
         name="FootClearanceHoles",
@@ -1098,7 +1187,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "FootClearanceHoles", FOOT_HOLED_VOLUME, 200)
 
     # 8. RimChamfer: 1.524 mm (.06) x 45° around window rim and 10 of 12 outside
-    #    edges (+X foot edge first to carry size; end-face top edges keep title-block break).
+    #    edges (-X foot edge first to carry size; end-face top edges keep title-block break).
     check(
         "chamfer",
         adapter.add_chamfer(

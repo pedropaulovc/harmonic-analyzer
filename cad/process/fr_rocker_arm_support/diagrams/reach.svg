@@ -10,7 +10,7 @@
   <rect class="part-rest" x="62.6" y="112.5" width="304.8" height="304.8"/>
   <rect class="part-removed" x="62.6" y="112.5" width="304.8" height="214.6"/>
   <rect class="hidden" x="71.0" y="131.5" width="288.0" height="266.7" fill="none"/>
-  <rect class="hidden" x="91.2" y="141.0" width="247.6" height="247.6" fill="none" rx="9.5"/>
+  <rect class="hidden" x="82.79" y="141.0" width="264.41" height="247.6" fill="none" rx="9.5"/>
   <rect class="hidden" x="138.8" y="188.7" width="152.4" height="152.4" fill="none"/>
   <line class="datum" x1="50.6" y1="322.0" x2="379.4" y2="322.0"/>
   <circle class="clamp" cx="167.4" cy="210.3" r="19.0"/>
@@ -27,7 +27,7 @@
   <rect class="part-removed" x="512.6" y="98.7" width="304.8" height="304.8"/>
   <rect class="part-kept" x="512.6" y="193.9" width="304.8" height="209.5"/>
   <rect class="hidden" x="521.0" y="117.7" width="288.0" height="266.7" fill="none"/>
-  <rect class="hidden" x="541.2" y="127.2" width="247.7" height="247.6" fill="none" rx="9.5"/>
+  <rect class="hidden" x="532.79" y="127.2" width="264.41" height="247.6" fill="none" rx="9.5"/>
   <rect class="hidden" x="588.8" y="174.9" width="152.4" height="152.4" fill="none"/>
   <line class="datum" x1="500.6" y1="193.9" x2="829.4" y2="193.9"/>
   <circle class="clamp" cx="617.4" cy="305.6" r="19.0"/>

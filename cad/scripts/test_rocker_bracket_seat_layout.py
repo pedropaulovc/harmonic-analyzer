@@ -13,6 +13,7 @@ import ch_vn_bracket_hold_down_screw_spec as hold_down
 import dt_arbor_pedestal_spec as pedestal
 import dt_vn_pedestal_hold_down_screw_spec as pedestal_screw
 import build_fr_rocker_arm_support as support
+import fr_rocker_arm_support_section_spec as section
 import ch_pivot_bracket_sides as sides
 import ch_pivot_bracket_spec as bracket
 import fr_rocker_arm_support_spec as support_spec
@@ -113,16 +114,28 @@ def test_seat_thread_keeps_the_web_wall_at_the_printed_worst_case() -> None:
 
 
 def test_seats_run_in_solid_iron_on_the_support() -> None:
-    """Each seat sits outboard of the through cavity (so the web column, or
-    the side post past the window's side edge, runs on under its drill point)
-    and on the support's top face short of its end-face edge break. On the
-    7.56 support (#1038 re-pitch: the brackets sit 5.64 further out an end)
-    both seats lie wholly in the posts; on the 7.12 one the north seat
-    straddled the window's side edge."""
+    """Each seat runs in cast iron to its drill point at its worst
+    transferred station: clear of the through cavity (outboard of its end,
+    or above its top), and where it reaches inside a pocket's side edge,
+    wholly inside the web column under the top rail, the web's faces the
+    bound across (WEB_WALL_MIN). It stands on the top face short of its
+    end-face edge break. With the ch30 p008 pockets (6.94 long) the north
+    seat straddles the pocket's side edge, as it did on the 7.12 support;
+    the south one lies wholly in its post."""
     radius = seats.SEAT_DRILL_DIA / 2.0
+    # How far a transferred seat may land inboard of its nominal station.
+    inboard = bracket.STATION_BAND + seats.PUNCH_FLOAT
+    drill_bottom_y = section.HALF_Y - seats.SEAT_DRILL_BOTTOM_MAX
+    assert drill_bottom_y < section.BIG_Y  # every seat reaches under the rail
     for x in seats.SEAT_LOCAL_X:
-        assert abs(x) - radius > support.CAV
-        assert abs(x) - radius > support.BIG
+        inner_edge = abs(x) - radius - inboard
+        assert inner_edge > section.CAV_X or drill_bottom_y > section.CAV_Y
+        if inner_edge < section.BIG_X:
+            # Inside the pocket's side edge only the web column holds metal
+            # round the seat: the thread (wider than the drill) keeps its
+            # wall to both web faces at the seat's worst lateral offset.
+            assert seats.SCREW_MAJOR_DIA / 2.0 > radius
+            assert seats.WEB_WALL_MIN >= seats.RULE12_WEB_TARGET
         assert abs(x) + radius <= support_spec.SUPPORT_HALF_MACHINE_Z - seats.EDGE_BREAK
     # #3114: the north ear stands .008 further north, the south one 0.01 mm
     # further south (rocker_bank_layout's ear stand-offs). #2563: the .50

@@ -1,44 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 1.5 px/mm (38 px/in), side B up (+Y away from the FOOT, which is toward you). Left, plan from above: the outline 192.02 x 177.8; pocket B 165.1 square, corners R6.35; the cavity slot between the cavity wall (127 square, corners R12.7) and the boss (its web ledge 107.95 square, its uncut block 101.6 square); the four tabs 6.35 wide across the slot, pinwheel, 25.4 off each side's middle (-Y wall at X +25.4, +X wall at Y +25.4, +Y wall at X -25.4, -X wall at Y -25.4); the four 1-2-3 blocks on end (1 x 2 in up), dashed, under the slant rim: at the end faces' middles (1 in along X from the end face, Y -25.4 to +25.4), at the foot (X -50.8 to 0) and at the top face (X 0 to 50.8), each of these 1 in along Y from the outline, so no block stands under a saw arm's path; under the boss, dashed: two jack screws (cap 18.7 dia) at X -25.4 and +25.4, Y -38.1, and a screw jack (HHIP 3901-0076; cap and base sizes unrecorded, drawn 13.3 and 16 dia, schematic) at X 0, Y +38.1 on the fifth 1-2-3 block laid flat (1 in up; 3 in along X, X -38.1 to +38.1; Y +10 to +60.8): the three enclose the boss's centre of mass (X 0, Y 0; tilted, it falls 2.6 toward +Y, 11 inside the triangle's sides). The jeweler's saw (tools-hand.toml jewelers-saw: 4 in throat, 5-1/8 in plain-end blade, 110 free between the clamps; arms 6 square, handle 14 dia x 75): its blade at Y -29.0 in the boss-side gap beside the -X wall (the slot floor .762 above the web's A face, side A's groove apex 2.032 above it: 1.27 open beside the wall), the frame in the wall's plane (X -63.2), its back 101.6 from the blade, past the FOOT. Right, section along Y at X -62.7 looking toward +X, the FOOT on the right: side A's slant face (31.75 below the mid-plane at the foot, 8.382 at the top face, 7.49 deg) level on the blocks 76.2 up, so the part tilts; cut faces: the web (12.7, centred) from Y 55.24 (the corner arcs) to the pocket walls at 82.55 each side, the rim to 88.9; the -X tab (Y -28.575 to -22.225, from the slot floor 2.794 up); behind, the boss (part-rest), the foot and top-face blocks, the two jack screws at Y -38.1 in line (the boss's A face there 63.3 up, each cap touching at its +Y edge) and the screw jack on its flat block at Y +38.1 (the A face 53.4 up, 28 of jack); in front, dashed, the -X end face's block. The saw's arms 110 apart inside; the rim at the foot 76.2 to 139.2 up. -->
+  <!-- Hand picture, to scale at 1.5 px/mm (38 px/in), side B up (+Y away from the FOOT, which is toward you). Left, plan from above: the outline 192.02 x 177.8; pocket B 176.276 along X x 165.1, corners R6.35; the cavity slot between the cavity wall (137.16 along X x 127, corners R12.7) and the boss (its web ledge 118.11 along X x 107.95, its uncut block 101.6 square); the four tabs 6.35 wide across the slot, pinwheel, 25.4 off each side's middle (-Y wall at X +25.4, +X wall at Y +25.4, +Y wall at X -25.4, -X wall at Y -25.4); the four 1-2-3 blocks on end (1 x 2 in up), dashed, under the slant rim: each 2 in along its rim from the rim's middle, on the side away from that wall's tab: at the -X end face Y 0 to +50.8 and at the +X end face Y -50.8 to 0 (each 1 in along X from the end face), at the foot X -50.8 to 0 and at the top face X 0 to 50.8 (each 1 in along Y from the outline), so no block stands under a saw arm's path (the arms 6 square along each wall, the blade .3 inside it: the X walls' arms at |X| 65.28-71.28 pass the foot and top-face blocks 14.48 clear and, the blade at Y -29.0 or +29.0, their own end-face blocks 26.0 clear along Y; the Y walls' arms at |Y| 60.2-66.2 pass the end-face blocks 9.4 clear and their own foot or top-face blocks 26.0 clear along X); under the boss, dashed: two jack screws (cap 18.7 dia) at X -25.4 and +25.4, Y -38.1, and a screw jack (HHIP 3901-0076; cap and base sizes unrecorded, drawn 13.3 and 16 dia, schematic) at X 0, Y +38.1 on the fifth 1-2-3 block laid flat (1 in up; 3 in along X, X -38.1 to +38.1; Y +10 to +60.8): the three enclose the boss's centre of mass (X 0, Y 0; tilted, it falls 2.6 toward +Y, 11 inside the triangle's sides). The jeweler's saw (tools-hand.toml jewelers-saw: 4 in throat, 5-1/8 in plain-end blade, 110 free between the clamps; arms 6 square, handle 14 dia x 75): its blade at Y -29.0 in the boss-side gap beside the -X wall (the slot floor .762 above the web's A face, side A's groove apex 2.032 above it: 1.27 open beside the wall), the frame in the wall's plane (X -68.28), its back 101.6 from the blade, past the FOOT. Right, section along Y at X -67.78 looking toward +X, the FOOT on the right: side A's slant face (31.75 below the mid-plane at the foot, 8.382 at the top face, 7.49 deg) level on the blocks 76.2 up, so the part tilts; cut faces: the web (12.7, centred) from Y 55.24 (the corner arcs) to the pocket walls at 82.55 each side, the rim to 88.9; the -X tab (Y -28.575 to -22.225, from the slot floor 2.794 up); behind, the boss (part-rest), the foot and top-face blocks, the two jack screws at Y -38.1 in line (the boss's A face there 63.3 up, each cap touching at its +Y edge) and the screw jack on its flat block at Y +38.1 (the A face 53.4 up, 28 of jack); in front, dashed, the -X end face's block (Y 0 to +50.8, across the middle from the blade, 29.0 from it). The saw's arms 110 apart inside; the rim at the foot 76.2 to 139.2 up. -->
   <rect class="paper" x="0" y="0" width="760" height="560"/>
   <text class="title" x="20" y="22">Ops {{op.unclamp-frame:d}}–{{op.saw-tabs:d}}: the boss on three jacks, its four tabs sawn (to scale, 38 px/in)</text>
   <!-- Plan. -->
   <rect class="part-kept" x="46.0" y="96.65" width="288.0" height="266.7"/>
-  <rect class="part-kept" x="66.2" y="106.2" width="247.6" height="247.6" rx="9.5"/>
-  <rect class="holes" x="94.75" y="134.75" width="190.5" height="190.5" rx="19.05"/>
-  <rect class="part-rest" x="109.0" y="149.0" width="161.9" height="161.9"/>
+  <rect class="part-kept" x="57.79" y="106.2" width="264.41" height="247.6" rx="9.5"/>
+  <rect class="holes" x="87.13" y="134.75" width="205.74" height="190.5" rx="19.05"/>
+  <rect class="part-rest" x="101.42" y="149.0" width="177.17" height="161.9"/>
   <rect class="part-rest" x="113.8" y="153.8" width="152.4" height="152.4"/>
   <rect class="part-kept" x="223.3" y="310.96" width="9.5" height="14.3"/>
-  <rect class="part-kept" x="270.96" y="187.1" width="14.3" height="9.5"/>
+  <rect class="part-kept" x="278.58" y="187.1" width="14.3" height="9.5"/>
   <rect class="part-kept" x="147.1" y="134.75" width="9.5" height="14.3"/>
-  <rect class="part-kept" x="94.75" y="263.3" width="14.3" height="9.5"/>
-  <rect class="hidden" x="46.0" y="191.9" width="38.1" height="76.2" fill="none"/>
-  <rect class="hidden" x="295.9" y="191.9" width="38.1" height="76.2" fill="none"/>
+  <rect class="part-kept" x="87.13" y="263.3" width="14.3" height="9.5"/>
+  <rect class="hidden" x="46.0" y="153.8" width="38.1" height="76.2" fill="none"/>
+  <rect class="hidden" x="295.9" y="230.0" width="38.1" height="76.2" fill="none"/>
   <rect class="hidden" x="113.8" y="325.25" width="76.2" height="38.1" fill="none"/>
   <rect class="hidden" x="190.0" y="96.65" width="76.2" height="38.1" fill="none"/>
   <circle class="hidden" cx="151.9" cy="287.15" r="14.0" fill="none"/>
   <circle class="hidden" cx="228.1" cy="287.15" r="14.0" fill="none"/>
   <rect class="hidden" x="132.85" y="138.8" width="114.3" height="76.2" fill="none"/>
   <circle class="hidden" cx="190.0" cy="172.85" r="10.0" fill="none"/>
-  <rect class="cutter" x="90.7" y="272.2" width="9.0" height="162.4"/>
-  <circle class="cutter" cx="95.2" cy="430.1" r="10.5"/>
+  <rect class="cutter" x="83.08" y="272.2" width="9.0" height="162.4"/>
+  <circle class="cutter" cx="87.58" cy="430.1" r="10.5"/>
   <line class="arrow" x1="78" y1="300" x2="78" y2="262"/>
   <text class="label-halo" x="150" y="236">boss</text>
   <text class="label" x="112" y="384">FOOT, toward you</text>
   <text class="label" x="20" y="44">jeweler's saw, handle up: its blade threaded down</text>
   <text class="label" x="20" y="60">the slot and the groove beside the −X wall's tab,</text>
   <text class="label" x="20" y="76">its top arm along the wall out past the FOOT</text>
-  <line class="leader" x1="40" y1="82" x2="93" y2="330"/>
-  <circle class="leader-dot" cx="93" cy="330" r="2"/>
+  <line class="leader" x1="40" y1="82" x2="85.38" y2="330"/>
+  <circle class="leader-dot" cx="85.38" cy="330" r="2"/>
   <text class="label" x="14" y="244">tab</text>
-  <line class="leader" x1="38" y1="244" x2="100" y2="266"/>
-  <circle class="leader-dot" cx="100" cy="266" r="2"/>
+  <line class="leader" x1="38" y1="244" x2="92.38" y2="266"/>
+  <circle class="leader-dot" cx="92.38" cy="266" r="2"/>
   <text class="label" x="20" y="470">dashed: four 1-2-3 blocks on end under the slant rim,</text>
-  <text class="label" x="20" y="486">at the end faces' middles and beside the foot's and</text>
-  <text class="label" x="20" y="502">the top face's, away from their tabs; under the boss,</text>
+  <text class="label" x="20" y="486">one beside each rim's middle (the end faces', the foot's,</text>
+  <text class="label" x="20" y="502">the top face's), away from its tab; under the boss,</text>
   <text class="label" x="20" y="518">two jack screws and a screw jack on a fifth block,</text>
   <text class="label" x="20" y="534">laid flat; arrow: the cut, into the tab</text>
-  <!-- Section along Y at X -62.7, looking toward +X, the FOOT on the right. -->
+  <!-- Section along Y at X -67.78, looking toward +X, the FOOT on the right. -->
   <rect class="fixture-table" x="400" y="470" width="350" height="20"/>
   <rect class="fixture-support" x="643.57" y="355.7" width="38.43" height="114.3"/>
   <rect class="fixture-support" x="413.0" y="355.7" width="38.43" height="114.3"/>
@@ -51,7 +51,7 @@
   <polygon class="part-kept" points="462.67,346.1 422.05,351.44 422.61,355.7 413.0,355.7 409.73,330.77 419.01,328.29 419.57,332.55 460.18,327.21"/>
   <polygon class="part-kept" points="626.97,324.5 667.59,319.17 672.39,355.7 682.0,355.7 669.58,261.26 660.3,263.74 665.11,300.28 624.49,305.62"/>
   <polygon class="part-kept" points="587.17,328.58 577.72,329.82 577.18,325.67 586.62,324.43"/>
-  <rect class="hidden" x="509.07" y="355.7" width="76.86" height="114.3" fill="none"/>
+  <rect class="hidden" x="470.64" y="355.7" width="76.86" height="114.3" fill="none"/>
   <rect class="cutter" x="586.7" y="225.95" width="1.5" height="165.0"/>
   <rect class="cutter" x="583.9" y="216.95" width="164.4" height="9"/>
   <rect class="cutter" x="583.9" y="390.95" width="164.4" height="9"/>
