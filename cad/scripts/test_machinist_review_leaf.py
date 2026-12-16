@@ -216,17 +216,38 @@ def test_credential_pool_module_stays_verdict_free():
         elif isinstance(node, ast.ImportFrom):
             imported.add((node.module or "").split(".")[0])
     assert imported <= _CREDENTIAL_IMPORTS, sorted(imported - _CREDENTIAL_IMPORTS)
-    surface = set()
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
-            surface.add(node.name)
-        elif isinstance(node, ast.Assign):
-            surface.update(target.id for target in node.targets)
+    surface = {}
+    for index, node in enumerate(tree.body):
+        if index == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        if isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
+            surface.update((target.id, ()) for target in node.targets)
+            continue
+        if isinstance(node, ast.FunctionDef):
+            surface[node.name] = ()
+            continue
+        assert isinstance(node, ast.ClassDef), (
+            f"unexpected top-level {type(node).__name__} at line {node.lineno}"
+        )
+        surface[node.name] = tuple(
+            member.name if isinstance(member, ast.FunctionDef) else member.target.id
+            for member in node.body
+            if isinstance(member, ast.FunctionDef)
+            or isinstance(member, ast.AnnAssign) and isinstance(member.target, ast.Name)
+        )
+        assert len(surface[node.name]) == len(node.body), f"unexpected member in {node.name}"
     assert surface == {
-        "_LABEL", "Credential", "_windows_acl", "_private_json", "_credentials",
-        "_directory", "CredentialPool",
+        "_LABEL": (),
+        "Credential": ("id", "api_key", "quota_group", "fingerprint"),
+        "_windows_acl": (), "_private_json": (), "_credentials": (), "_directory": (),
+        "CredentialPool": (
+            "__init__", "redact", "_fresh", "_state", "_validate_state", "claim", "unavailable",
+        ),
     }
-    words = re.compile(r"model|effort|prompt|system|tool|sheet|rubric", re.IGNORECASE)
+    # "system" is left out: the Windows ACL code names the SYSTEM account.
+    words = re.compile(r"\b(?:model|effort|prompt|tools?|sheets?|rubric)\b", re.IGNORECASE)
     assert not [
         node.value for node in ast.walk(tree)
         if isinstance(node, ast.Constant) and isinstance(node.value, str)
