@@ -1343,10 +1343,11 @@ def test_heights_stand_beside_the_front_view() -> None:
     assert cavity_bottom < cavity[1] and cavity[3] < cavity_top
     radius = _text_box("R.25\n8X", drawing.FRONT_KEEP["PocketRadius"])
     # Left of where the cavity height's and the pocket bottom station's
-    # lower extension lines end, its leader starting between them.
+    # lower extension lines end, its leader's shelf (the text's foot)
+    # between them.
     assert radius[2] < cav_x - 0.003
     pocket_bottom = drawing.FRONT_CENTER[1] - section.BIG_Y * scale
-    assert pocket_bottom < drawing.FRONT_KEEP["PocketRadius"][1] < cavity_bottom
+    assert pocket_bottom < radius[1] < cavity_bottom
     pocket = _text_box(
         "6.50\n" + drawing.DIMENSION_CALLOUTS["WinHeight"], drawing.FRONT_KEEP["WinHeight"]
     )

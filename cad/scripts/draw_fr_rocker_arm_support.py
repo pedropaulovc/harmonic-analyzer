@@ -162,9 +162,9 @@ FRONT_KEEP = {
     "Depth": (0.105, 0.258),
     # Leader shelf sits between the pocket's bottom wall, the PocketBottomStation
     # extension line, and the CavHeight extension line above it, high enough
-    # that the leader clears the station's upper extension line's end (r2
-    # render: at 0.149 it passed 0.3 mm over it).
-    "PocketRadius": (0.034, 0.1515),
+    # that the leader passes over the station's upper arrow (r3 render: from
+    # 0.1515 it crossed the arrow's tail).
+    "PocketRadius": (0.035, 0.157),
     # CornerFillet's dimension attaches to the cavity's top-right corner, so
     # place text up-right on the arc's bisector so the leader lands on the arc.
     "CavityRadius": (0.1625, 0.240),
