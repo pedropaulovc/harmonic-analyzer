@@ -169,7 +169,7 @@ SHOULDER_ROOT_CALLOUT = "CLEARS MHA-DT-06\nBORE CHAMFER"
 #                                                                    4.064 +/-0.254
 #     removable seat face           transgear_removable_spec.SEAT_FACE_Z
 #                                   + crankshaft_spec.SEAT_COLLAR_BAND
-#                                                                    -151.33 +0.1308/-0.5296
+#                                                                    -151.33 +0.3848/-0.3772
 #     T12 wheel plate               PLATE + PLATE_BAND               2.8 +0/-0.10
 #     chain reach ahead of seat     CHAIN_REACH_FRONT = W/2 + G      6.2865
 #                                   (ANSI_ROLLER_WIDTH 3.175 / 2 + ANSI_HALF_WIDTH
@@ -180,8 +180,8 @@ SHOULDER_ROOT_CALLOUT = "CLEARS MHA-DT-06\nBORE CHAMFER"
 #        (SEAT_FACE_Z + min(SEAT_COLLAR_BAND) - CHAIN_REACH_FRONT)
 #        - (CRANK_FACE_Z + HUB_LENGTH + max(HUB_LENGTH_BAND)
 #           - (RELIEF_LENGTH - RELIEF_LENGTH_TOL))
-#        = (-151.33 - 0.5296 - 6.2865) - (-183 + 28.194 - 3.81)
-#        = -158.1461 - (-158.616)                 = 0.4699  (nominal 1.5075)
+#        = (-151.33 - 0.3772 - 6.2865) - (-183 + 28.194 - 3.81)
+#        = -157.9937 - (-158.616)                 = 0.6223  (nominal 1.5075)
 #      floated, the wheel walked forward off its pins onto the hub rear face
 #      (the hub and seat stations cancel):
 #        (RELIEF_LENGTH - RELIEF_LENGTH_TOL) + (PLATE + min(PLATE_BAND))
@@ -191,12 +191,12 @@ SHOULDER_ROOT_CALLOUT = "CLEARS MHA-DT-06\nBORE CHAMFER"
 #   B  hub rear face -> T12 front face:
 #        (SEAT_FACE_Z + min(SEAT_COLLAR_BAND) - (PLATE + max(PLATE_BAND)))
 #        - (CRANK_FACE_Z + HUB_LENGTH + max(HUB_LENGTH_BAND))
-#        = (-151.33 - 0.5296 - 2.8) - (-183 + 28.194)
-#        = -154.6596 - (-154.806)                 = 0.1464  (nominal 0.930)
+#        = (-151.33 - 0.3772 - 2.8) - (-183 + 28.194)
+#        = -154.5072 - (-154.806)                 = 0.2988  (nominal 0.930)
 #   Worst case: A seated and B with the seat collar at its forward limit and
 #   the hub long, A with the relief short, B with the plate thick; A floated
 #   with the relief short and the plate thin.  The drive-pin tips (.094
-#   +/-.005 proud, set by a stop) keep 0.4318 air to the rear face at the
+#   +/-.005 proud, set by a stop) keep 0.5842 air to the rear face at the
 #   same limits (dt_crankshaft_spec.DRIVE_PIN_HUB_AIR_WORST).
 #   Every air stays open at the title block's .XX overall, so the overall
 #   carries no band of its own (rule 4); the owner's +.004 (2026-10-31) was

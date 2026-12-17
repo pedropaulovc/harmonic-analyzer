@@ -30,8 +30,10 @@ from dt_crank_drive_gear_spec import inch_text
 # (accept_limits_text rounds inward).  MHA-DT-05's journal rims bounded by
 # the title block's .010 break, not .004 (machinist review of #3841), take
 # .012 off the cone journal's least bearing span and move the range by
-# .000002 in: the printed row is unchanged.
-MESH_BACKLASH_REF_MM = (0.087841, 0.957486)
+# .000002 in: the printed row is unchanged.  MHA-DT-11's shaft length at the
+# title block's .XX (#2314: -.010 short, not -.016) lengthens the crank's
+# least support span and moves the range by under .00001 in: unchanged.
+MESH_BACKLASH_REF_MM = (0.087943, 0.957366)
 BACKLASH_LABEL = "TRANSVERSE BACKLASH WITH MHA-DT-10 (REF)"
 
 

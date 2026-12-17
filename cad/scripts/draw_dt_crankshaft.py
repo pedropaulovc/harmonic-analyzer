@@ -96,7 +96,6 @@ from dt_crankshaft_notes import (
     JOURNAL_FIT,
     NECKS,
     PINION_PIN_CALLOUT,
-    SHAFT_LENGTH_MATE,
     SHEET_NOTES,
     SLIDING_FIT,
     SPIGOT_CALLOUT,
@@ -240,14 +239,12 @@ requirement(
     fields={
         "plane": (_plane_y(SHAFT_LENGTH), _FAR),
         "outward": ([0.0, 1.0, 0.0], (_FRAME,)),
-        # Depth: the far end to the dome root, +.000/-.016, which sets the
-        # MHA-DT-31 to MHA-PD-09 clearance.
+        # Depth: the far end to the dome root, at the title block's .XX.
         "length": (
             limits(SHAFT_LENGTH, _P["Depth"], SHAFT_LENGTH_BAND, unit=UNIT),
             ("SHAFT_LENGTH", "SHAFT_LENGTH_BAND", *_PRINT),
         ),
         "length_nominal": (SHAFT_LENGTH, _FAR),
-        "length_callout": (SHAFT_LENGTH_MATE.strip(), ((_NOTES, "SHAFT_LENGTH_MATE"),)),
         "centres_note": (CENTRES_NOTE, ((_NOTES, "CENTRES_NOTE"),)),
     },
     precision={"length": _P["Depth"]},
@@ -651,8 +648,8 @@ SIDE_KEEP = {
     "CollarRearStation": ((COLLAR_REAR_X + FAR_END_X) / 2.0, _ROW_Y[5]),
     "CollarSeatStation": ((COLLAR_SEAT_X + FAR_END_X) / 2.0 - 0.020, _ROW_Y[6]),
     "PinHoleStation": ((PIN_X + FAR_END_X) / 2.0, _ROW_Y[7]),
-    # Offset Depth right of OverallLength on the row below so its stack suffix
-    # clears the reference (5.37) text.
+    # Depth right of OverallLength on the row below, clear of the reference
+    # (5.37) text.
     "Depth": ((DOME_ROOT_X + FAR_END_X) / 2.0 + 0.038, _ROW_Y[8]),
     "OverallLength": ((DOME_TIP_X + FAR_END_X) / 2.0 - 0.030, _ROW_Y[9]),
     # Above the dome, between the +Z drive-pin location's text and the
@@ -709,13 +706,11 @@ CALLOUTS_BELOW = {
     "SpigotDiaDim": SPIGOT_CALLOUT,
     "DomeSphereRadius": CENTRE_STUB_CALLOUT,
 }
-# The Depth names its stack, and the three-place far-end collar stations
-# link note 2, on their own row: a callout below would lift the value into
-# the row above.
+# The three-place far-end collar stations link note 2 on their own row: a
+# callout below would lift the value into the row above.
 SUFFIXES = {
     "CollarRearStation": COLLAR_REAR_MATE,
     "CollarSeatStation": COLLAR_SEAT_MATE,
-    "Depth": SHAFT_LENGTH_MATE,
 }
 # Both running lands carry part-owned finish symbols (outboard right of the
 # journal diameter line, inboard above the relief). Collar rear thrust face

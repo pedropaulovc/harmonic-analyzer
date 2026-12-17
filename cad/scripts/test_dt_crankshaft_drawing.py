@@ -614,24 +614,17 @@ def test_leader_tip_is_the_point_nearest_the_hole_and_must_land_on_it() -> None:
         drawing._leader_tip((), centre)
 
 
-def test_shaft_length_is_unilateral_and_printed_from_the_model() -> None:
-    # The dome-side Depth band carries the hub-air stack through the seat
-    # collar's station, so the length only comes out short, and the model's
-    # Depth carries the band.
-    assert spec.SHAFT_LENGTH_BAND == (0.0, -spec.SHAFT_LENGTH_SHORT_MM)
-    assert "Depth" in spec.DRAWING_DIMENSIONS["Shaft"]
-    assert "Depth" not in spec.REFERENCE_DIMENSIONS
-
-
-def test_shaft_band_ruling_holds_because_the_general_tolerance_closes_the_hub_air() -> None:
-    # RULING W15-SHAFT-BAND (machinist review of f0c105531 flagged the band as
-    # over-specified): the unilateral +0/-0.4 is functional.  The seat face
-    # prints from the far end, so the shaft's band moves it against the hub
-    # set flush with the dome root; at the title block's .X +/-0.8 the 0.7
-    # hub-to-sprocket air closes.
+def test_shaft_length_at_the_title_block_keeps_the_hub_air_and_the_pins() -> None:
+    # #2314: the Depth prints at the title block's .XX +/-.01 with no band of
+    # its own.  The seat face prints from the far end, so the short limit
+    # spends the hub-to-sprocket and drive-pin-tip airs and the long limit
+    # the wheel's float off its pins; both stay open.
     import build_dt_drive_train_assembly as bdt
 
-    assert spec.SHAFT_LENGTH_BAND == (0.0, -spec.SHAFT_LENGTH_SHORT_MM)
+    title_block = spec.printed_band_mm(2, unit=spec.UNIT)
+    assert spec.SHAFT_LENGTH_BAND == (title_block, -title_block)
+    assert "Depth" in spec.DRAWING_DIMENSIONS["Shaft"]
+    assert "Depth" not in spec.REFERENCE_DIMENSIONS
     # Within the printed station's rounding of the model value.
     assert spec.SEAT_COLLAR_BAND == pytest.approx(
         (
@@ -645,6 +638,8 @@ def test_shaft_band_ruling_holds_because_the_general_tolerance_closes_the_hub_ai
         bdt.CRANK_HUB_SPROCKET_AIR + min(spec.SEAT_COLLAR_BAND)
     )
     assert bdt.CRANK_HUB_SPROCKET_AIR_WORST > 0.0
+    assert spec.DRIVE_PIN_HUB_AIR_WORST > 0.0
+    assert spec.DRIVE_PIN_ENGAGEMENT_WORST > 0.0
 
 
 def test_station_reference_is_saved_hidden_and_imported_per_view() -> None:

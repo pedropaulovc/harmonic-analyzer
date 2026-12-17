@@ -174,14 +174,14 @@ neck_aim_in = 0.375
 dome_stickout_mm = 7.62
 # The SR.26 dome on the Ø.375 stub (the export's nominal .2597): its height
 # .2597 − √(.2597² − .1875²) = .0800 (.07–.09 printed). Faced to length F to
-# the apex aiming 5.132 (the rim at 5.052, the middle of 5.044–5.060, plus
-# .080), accepted in process 5.124–5.140 on the height gauge (the rim's band
+# the apex aiming 5.140 (the rim at 5.060, the middle of 5.050–5.070, plus
+# .080), accepted in process 5.130–5.150 on the height gauge (the rim's band
 # plus .080); the rim itself is checked after the dome.
-overall_in = 5.132
-overall_min_in = 5.124
-overall_max_in = 5.14
-overall_min_mm = 130.1496
-overall_max_mm = 130.556
+overall_in = 5.14
+overall_min_in = 5.13
+overall_max_in = 5.15
+overall_min_mm = 130.302
+overall_max_mm = 130.81
 dome_height_in = 0.08
 # Setup 5: the slug 2.90 in out of the jaw fronts, its faced end centre-
 # drilled and on the centres (the dead one for the AR tool's passes from
@@ -754,7 +754,7 @@ gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.dome_height_band_mm}}"
 id = "check-rim"
 cut_kind = "other"
 instruction = "The rim, before it is broken: the sharp-nose tool still zeroed as above, touch its nose on the dome at Ø.360 and read Z (unsigned). Its nose is R.004 or sharper, so work the rim from F out both ways: the length written above less (the reading + .005), for R.004; and less (the reading + .0073), for a sharp nose."
-inspection = "The R.004 figure no more than {{cad.far_end_length_max_in:.3dot}} and the sharp-nose figure no less than {{cad.far_end_length_min_in:.3dot}} from F: the rim is then in the drawing's 5.06 +.000/−.016 whatever the nose."
+inspection = "The R.004 figure no more than {{cad.far_end_length_max_in:.3dot}} and the sharp-nose figure no less than {{cad.far_end_length_min_in:.3dot}} from F: the rim is then in the drawing's 5.06 ±.01 whatever the nose."
 gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.far_end_length_band_mm}}" }]
 
 [[setups.operations]]

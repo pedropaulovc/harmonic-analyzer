@@ -92,7 +92,6 @@ from dt_crankshaft_spec import (
     SHAFT_FIDUCIAL_RADIUS,
     SEAT_PINION,
     SHAFT_LENGTH,
-    SHAFT_LENGTH_BAND,
     SPIGOT_DIA,
     SPIGOT_DIA_BAND,
     SURFACE_FINISHES,
@@ -973,14 +972,10 @@ def build(adapter) -> dict[str, str]:
         adapter, "PinionSeatProfile", "NeckDiaDim", NECK_DIA_TOL,
         places=NECK_DIA_PLACES, display_unit=UNIT,
     )
-    # Unilateral shaft length band (SHAFT_LENGTH_BAND, hub clearance).
-    set_dimension_bilateral_tolerance(
-        adapter, "Shaft", "Depth", *deviations(SHAFT_LENGTH_BAND), display_unit=UNIT
-    )
     # Collar functional bands (drawing-guidelines.md rule 4): spigot OD and
     # drive-pin hole offsets. Drive-pin diameters print .0930 reamer size
     # with no band (fit audit 2026-11-23, MHA-DT-11.drive_pin_holes); far-end
-    # collar stations use the title-block .XXX grade (#2314).
+    # collar stations and the shaft length use the title block (#2314).
     set_dimension_bilateral_tolerance(
         adapter, "SpigotProfile", "SpigotDiaDim", *deviations(SPIGOT_DIA_BAND), display_unit=UNIT
     )
