@@ -1787,6 +1787,20 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "spot-gooseneck"
+speed_kind = "spindle"
+tool = "spot"
+drilling = "none"
+sizing = "other"
+fluid = "drill"
+instruction = "Same file, no stop, T4 still in: spot the gooseneck's centre on the hub's face."
+rpm = 1800
+feed = "1.8 in/min"
+milling_cuts = [
+  { name = "gooseneck spot", kind = "drill", phase = "finish", cutter_dia_mm = 4.7625, flutes = 2, rpm = 1800, feed_mm_min = 45.72, stations_mm = [-197.0] },
+]
+
+[[setups.operations]]
 id = "drill-ream-pilot-rear"
 speed_kind = "spindle"
 tool = "drill-31"
@@ -1839,20 +1853,6 @@ milling_cuts = [
 ]
 hole_depth_mm = 12.2
 peck = { step_mm = 1.524, retract = "full" }
-
-[[setups.operations]]
-id = "spot-gooseneck"
-speed_kind = "spindle"
-tool = "spot"
-drilling = "none"
-sizing = "other"
-fluid = "drill"
-instruction = "Same file, `M6 T4` (the #2 centre drill; set 1800): spot the gooseneck's centre on the hub's face."
-rpm = 1800
-feed = "1.8 in/min"
-milling_cuts = [
-  { name = "gooseneck spot", kind = "drill", phase = "finish", cutter_dia_mm = 4.7625, flutes = 2, rpm = 1800, feed_mm_min = 45.72, stations_mm = [-197.0] },
-]
 
 [[setups.operations]]
 id = "drill-gooseneck"

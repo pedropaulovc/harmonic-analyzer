@@ -118,8 +118,8 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     (
         "fr-top-frame-20-under-rear",
         (
-            ("under_rear",), ("ream_spot_rear",), ("ream_drill_rear",), ("ream_rear",), ("knockout_rear",),
-            ("gooseneck_spot",), ("gooseneck_drill",),
+            ("under_rear",), ("ream_spot_rear", "gooseneck_spot"), ("ream_drill_rear",), ("ream_rear",), ("knockout_rear",),
+            ("gooseneck_drill",),
         ),
     ),
     (
@@ -1675,9 +1675,32 @@ def context(
                 holes = {"centres": [list(c) for c in centres]}
                 ream_full = p["ream_depth_mm"]
                 pilot_tip = a_face - ream_full - p["ream_lead_mm"] - _point(dia("drill-31"))
-                section(name, "spot", f"ream spot {where}", a_face, [[f"ream_spot_{where}", "spot the dowel ream",
-                        _spot(centres, a_face, a_face - spot_depth, top + TABLE_CLEAR_MM)]], stock,
-                        {**holes, "z_bottom": _r(a_face - spot_depth)})
+                spot_bottom = _r(a_face - spot_depth)
+                spot_top, spot_holes = a_face, {**holes, "z_bottom": spot_bottom}
+                if where == "rear":
+                    # The gooseneck, drilled through E's hub after welding in
+                    # the sockets' G54 (its 4.532 from the socket row): in
+                    # from the hub's face, out through E's top beside its jack
+                    # screw. Spotted in the ream's T4 load, so file 20 loads
+                    # T4 once. The hub's face stands proud of A: it is this
+                    # load's stock top, the ream's spot feeding down from over
+                    # it; the spot drill's reach is still A's.
+                    goose_at = [xy(goose_x, goose_z)]
+                    goose_holes = {"centres": [list(c) for c in goose_at]}
+                    face = z_of(hub_bottom_y)
+                    spot_top = face
+                    spot_holes = {"centres": [[*c, spot_bottom] for c in holes["centres"]]
+                                  + [[*c, _r(face - spot_depth)] for c in goose_holes["centres"]],
+                                  "z_bottom": spot_bottom}
+                spots = [[f"ream_spot_{where}", "spot the dowel ream",
+                          _spot(centres, spot_top, a_face - spot_depth, top + TABLE_CLEAR_MM)]]
+                if where == "rear":
+                    # One T4 load runs both spots at the ream's setting.
+                    if _setting(plan, shop, "gooseneck spot") != _setting(plan, shop, f"ream spot {where}"):
+                        raise ValueError("the gooseneck spot's speed and feed are not the rear ream spot's")
+                    spots.append(["gooseneck_spot", "spot the gooseneck",
+                                  _spot(goose_at, face, face - spot_depth, top + TABLE_CLEAR_MM)])
+                section(name, "spot", f"ream spot {where}", spot_top, spots, stock, spot_holes, over=a_face)
                 section(name, "drill-31", f"ream pilot {where}", a_face, [[f"ream_drill_{where}", "drill #31 for the reamer",
                         _pecked(centres, a_face, pilot_tip, p["ream_peck_mm"], top + TABLE_CLEAR_MM)]], stock,
                         {**holes, "z_bottom": _r(pilot_tip)})
@@ -1694,15 +1717,6 @@ def context(
                         _pecked(centres, a_face, ko_tip, p["knockout_peck_mm"], top + TABLE_CLEAR_MM, start=ream_bottom)]], stock,
                         {**holes, "z_bottom": _r(ko_tip)})
             if kind == "under" and where == "rear":
-                # The gooseneck, drilled through E's hub after welding in
-                # the sockets' G54 (its 4.532 from the socket row): in from
-                # the hub's face, out through E's top beside its jack screw.
-                goose_at = [xy(goose_x, goose_z)]
-                goose_holes = {"centres": [list(c) for c in goose_at]}
-                face = z_of(hub_bottom_y)
-                section(name, "spot", "gooseneck spot", face, [["gooseneck_spot", "spot the gooseneck",
-                        _spot(goose_at, face, face - spot_depth, top + TABLE_CLEAR_MM)]], stock,
-                        {**goose_holes, "z_bottom": _r(face - spot_depth)})
                 # Through the top as it stands here: rough, .02 over finished.
                 goose_tip = z_of(top_y + fa) - _point(goose["nominal_dia"]) - through
                 section(name, "drill-33-64", "gooseneck bore", face, [["gooseneck_drill", "drill the gooseneck 33/64 through the hub",
@@ -2255,7 +2269,7 @@ def context(
             if s["holes"]:
                 checks += [
                     ["holes", {"centres": s["holes"]["centres"], "z_bottom": s["holes"]["z_bottom"]}],
-                    ["rapids_clear", {"z_top": _r(s["top"]), "open_holes": s["holes"]["centres"]}],
+                    ["rapids_clear", {"z_top": _r(s["top"]), "open_holes": [c[:2] for c in s["holes"]["centres"]]}],
                 ]
             else:
                 checks.append(["rapids_clear", {"z_top": _r(s["top"])}])
