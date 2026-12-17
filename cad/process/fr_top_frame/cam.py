@@ -1695,6 +1695,9 @@ def context(
                 spots = [[f"ream_spot_{where}", "spot the dowel ream",
                           _spot(centres, spot_top, a_face - spot_depth, top + TABLE_CLEAR_MM)]]
                 if where == "rear":
+                    # One T4 load runs both spots at the ream's setting.
+                    if _setting(plan, shop, "gooseneck spot") != _setting(plan, shop, f"ream spot {where}"):
+                        raise ValueError("the gooseneck spot's speed and feed are not the rear ream spot's")
                     spots.append(["gooseneck_spot", "spot the gooseneck",
                                   _spot(goose_at, face, face - spot_depth, top + TABLE_CLEAR_MM)])
                 section(name, "spot", f"ream spot {where}", spot_top, spots, stock, spot_holes, over=a_face)
