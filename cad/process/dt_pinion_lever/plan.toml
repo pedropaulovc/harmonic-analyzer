@@ -506,11 +506,6 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-id = "probe-rod-top"
-instruction = "After dt-pinion-lever-02-top-rod: the rod's top below face B, for the station check in {{setup.saw-out-deburr-inspect}}, 3D probe."
-instruction_detailed = "Console `M6 T99`. MDI `G0 X1.5750 Y0` (over the rod's axis, halfway along it): the rod's top's place on Z there (Reading a size, a face's place; Z0 kept): the rod's top below face B, about −.080. Write it down. Raise Z clear; probe out."
-
-[[setups.operations]]
 id = "mill-top-root"
 speed_kind = "spindle"
 tool = "em-eighth"
@@ -577,12 +572,17 @@ inspection = "Depth {{cad.bore_depth_min_in:.3dot}}–{{cad.bore_depth_max_in:.3
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bore_depth_band_mm}}" }]
 
 [[setups.operations]]
+id = "probe-rod-top"
+instruction = "Still clamped, after {{op.check-bore-depth}}: blow the chips out of the window; 3D probe, Z0 on face B again (the bore check may have moved it), then the rod's top below face B, for the station check in {{setup.saw-out-deburr-inspect}}. The probe stays in for {{setup.face-b-down-lower}}."
+instruction_detailed = "Blow the chips out of the window round the rod. 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). MDI `G0 X1.5750 Y.8250` (over frame), ball over face B: Z zero + setter reference (Z0 on face B again, whatever {{op.check-bore-depth}} did to it). MDI `G0 X1.5750 Y0` (over the rod's axis, halfway along it): the rod's top's place on Z (Reading a size, a face's place; no need to bring the zero back, {{setup.face-b-down-lower}} sets its own): the rod's top below face B, about −.080. Write it down. Raise Z clear; leave the probe in."
+
+[[setups.operations]]
 id = "deburr-ref-hole"
 speed_kind = "other"
 tool = "deburring-set"
 drilling = "none"
 sizing = "other"
-instruction = "Unclamp; scrape the reference hole's exit flush ({{setup.face-b-down-lower}} probes the hole from the exit's face). Blow the chips out of the window."
+instruction = "Unclamp (the probe stays in the spindle); scrape the reference hole's exit flush ({{setup.face-b-down-lower}} probes the hole from the exit's face). Blow the chips out of the window."
 
 [[setups]]
 id = "face-b-down-lower"
@@ -603,7 +603,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.piece_max_m
 [[setups.operations]]
 id = "probe-ref-hole"
 instruction = "`G54` X0 ref hole (verify Y middle −.800 ± .004), Z0 face B from {{op.mike-bar}} thickness: 3D probe. Y0 stands."
-instruction_detailed = "3D probe. Ball in ref hole (.05 deep): X middle at X−{{process.ref_hole_y_mm:in.4dot}} (Reading a size, left wall first), then Y middle (front wall first; Y0 kept). Raise Z clear; MDI `G0 X-1.5750 Y.7850` (over frame), ball over face up: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + the {{op.mike-bar}} thickness>` (face up at the thickness over the parallels), then Setter reference with current tool. Probe out."
+instruction_detailed = "3D probe, still in from {{op.probe-rod-top}}. Ball in ref hole (.05 deep): X middle at X−{{process.ref_hole_y_mm:in.4dot}} (Reading a size, left wall first), then Y middle (front wall first; Y0 kept). Raise Z clear; MDI `G0 X-1.5750 Y.7850` (over frame), ball over face up: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + the {{op.mike-bar}} thickness>` (face up at the thickness over the parallels), then Setter reference with current tool. Probe out."
 inspection = "Ref hole Y middle −.800 ± .004. Outside: re-seat edge F on fixed jaw and parallels, then X0 and Z0 again."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [20.2184, 20.4216] }]
 
