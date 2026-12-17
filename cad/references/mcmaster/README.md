@@ -1262,7 +1262,7 @@ Catalog specifications checked on September 10, 2026:
   double shear, $12.74 per package of 50. No recommended hole size is stated.
   It is the tip-block locating dowel: bonded (LOCTITE 638) to the floor of
   the MHA-DT-21 foot's blind 1/16 drilled hole and a slip fit in the
-  MHA-DT-20 plate's #52 thru hole, both drilled at MHA-DT-00 step 2 (owner
+  MHA-DT-20 plate's #52 thru hole, both drilled at MHA-DT-00 step 3 (owner
   ruling 2026-11-24, fit audit question 11; it was pressed in a .0620 ream
   and slipped in a .0630 ream). The hosts' specs own each hole and its fit
   (`dt_cone_tip_block_spec.DOWEL_BOND_CLEARANCE_MM`,
