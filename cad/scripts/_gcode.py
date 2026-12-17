@@ -1690,6 +1690,7 @@ def check_outline(
     leads: Sequence[dict] = (),
     cut: str | None = None,
     part: str | None = None,
+    within: Sequence[dict] = (),
 ) -> list[Finding]:
     """Profile passes round a closed part outline. ``elements`` are its lines
     and minor arcs (``start``, ``end``, optional ``centre``) in the order and
@@ -1715,6 +1716,12 @@ def check_outline(
     a waste point inside one at one of its levels is neither clearing nor a
     stray and is in no order, so each pass's lead-out and the next one's
     lead-in may follow it. The direction rule still holds there.
+
+    With ``within``, circles (``centre``, ``radius``) the outline's cuts lie
+    in, a feed move with a point outside every one of them is other work in
+    the same tool section (a face or a pocket before a bore), not the
+    outline's: this check skips it, and :func:`check_keep_out` keeps such
+    work out of the part round the outline.
 
     Each of ``tabs`` is a bridge the passes leave standing to hold the part:
     a ``name``, an ``x`` × ``y`` box spanning the outline and every pass's
@@ -1772,11 +1779,18 @@ def check_outline(
             and all(hop_of(q) is not None for q in (m.start, *_xy_points(m)))
         )
 
+    def ours(m: Move) -> bool:
+        return not within or all(
+            any(math.dist(c["centre"], q[:2]) <= c["radius"] + _TOL_MM for c in within)
+            for q in (m.start, *_xy_points(m))
+        )
+
     moves = [
         m
         for m in program.cutting
         if min(m.start[2], m.end[2]) < z_top - _TOL_MM
         and not (_close(m.start[0], m.end[0]) and _close(m.start[1], m.end[1]))
+        and ours(m)
     ]
     if not moves:
         return [Finding(name, "outline", f"no XY feed move below Z{z_top:.3f}")]

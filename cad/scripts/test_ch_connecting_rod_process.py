@@ -44,9 +44,9 @@ def ctx() -> dict:
 
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
-    section its lines, the feeds in in/min, after an M6 block (M5, the
-    operator's %msg, M6) where the tool changes or the program loads its
-    first tool; a manual section (the saw's witness-line stop) is its own
+    section its operations' lines, the feeds in in/min, after an M6 block
+    (M5, the operator's %msg, M6) where the tool changes or the program loads
+    its first tool; a manual section (the saw's witness-line stop) is its own
     lines, and the section after it restarts the spindle on its M3."""
     sections = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
@@ -59,9 +59,10 @@ def _post(ctx: dict, out: Path) -> None:
             "G20",
             "G54",
         ]
-        keys = [group[0] if isinstance(group, tuple) else group for group in groups]
+        sections_of = [group if isinstance(group, tuple) else (group,) for group in groups]
         previous = None
-        for key in keys:
+        for keys in sections_of:
+            key = keys[0]
             if key in ctx["manual"]:
                 manual = ctx["manual"][key]
                 assert manual["tool"] == previous, "a stop on the tool running"
@@ -77,15 +78,15 @@ def _post(ctx: dict, out: Path) -> None:
                     f"%msg TOOL CHANGE: T{number} {ctx['names'][job['tool']]}, SET SPINDLE TO {job['rpm']:g} RPM",
                     f"M6 T{number}",
                 ]
-            text += [
-                f"M3 S{job['rpm']:g}",
-                *(
+            text += [f"M3 S{job['rpm']:g}"]
+            for key in keys:
+                assert sections[key] is job, "a section is one Job"
+                text += [
                     line.format(
                         feed=f"{job['feed']:.3f}", plunge=f"{job['plunge']:.3f}"
                     )
                     for line in lines_of[key]
-                ),
-            ]
+                ]
             previous = number
         text += ["M5", "G17 G90", "M2"]
         (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.prepare_for_sender(text))) + "\n", encoding="utf-8")
@@ -115,12 +116,12 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     }
     # The pin holes on the crowns' centres, a blank's width apart; the #49's
     # full diameter .5 mm and the reamer's 1.0 mm past face D.
-    assert holes["ch-connecting-rod-08-pin@1"] == ([[181.866, -25.4], [181.866, -76.2]], -1.057)
-    assert holes["ch-connecting-rod-08-pin@2"][1] == -1.0
+    assert holes["ch-connecting-rod-07-pin@1"] == ([[181.866, -25.4], [181.866, -76.2]], -1.057)
+    assert holes["ch-connecting-rod-07-pin@2"][1] == -1.0
     # Seven tabs per rod, each .060 thick on the shank's near face; the
     # outline in three levels.
     outline = next(
-        kw for p, c, kw in ctx["expect"] if p == "ch-connecting-rod-09-outline@0" and c == "outline"
+        kw for p, c, kw in ctx["expect"] if p == "ch-connecting-rod-08-outline@0" and c == "outline"
     )
     assert len(outline["tabs"]) == 14
     assert {(t["top"], t["floor"], t["thickness"]) for t in outline["tabs"]} == {
@@ -130,7 +131,7 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     # The saw's two heights, each three steps into the crowns: a step is what
     # the arbor's friction drive carries with its reserve.
     saw = next(
-        kw for p, c, kw in ctx["expect"] if p == "ch-connecting-rod-07-slot" and c == "side_passes"
+        kw for p, c, kw in ctx["expect"] if p == "ch-connecting-rod-06-slot" and c == "side_passes"
     )
     assert (saw["final"], saw["raw"]) == (207.012, 221.744)
     assert saw["max_step"] == pytest.approx(14.732 / 3)
@@ -157,13 +158,14 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
 
 def test_the_saw_is_mounted_and_moved_only_where_its_arbor_clears(ctx) -> None:
     p = PLAN["parameters"]
-    # ch-connecting-rod-06-bore leaves T1 parked over the touch-off station: up, then X, then Y.
-    assert _lines(ctx, "bore")[-3:] == [
+    # ch-connecting-rod-05-finish-2 ends with T2 parked over the touch-off
+    # station after the band: up, then X, then Y.
+    assert _lines(ctx, "band_2")[-3:] == [
         f"G0 Z{p['saw_park_z_mm']:.3f}",
         f"G0 X{p['saw_touch_x_mm']:.3f}",
         "G0 Y-25.400",
     ]
-    # ch-connecting-rod-07-slot rises straight up from the touch-off before any X or Y move, and
+    # ch-connecting-rod-06-slot rises straight up from the touch-off before any X or Y move, and
     # moves between passes at that height (down to a pass only beside the
     # load, 1 mm over the stock top).
     for key in ("slot_light", "slot"):
@@ -235,7 +237,7 @@ def test_the_slot_program_stops_after_a_light_pass_for_the_witness_lines(
     )
     # Then M5, the operator's %msg and M0; the rest restarts on its own M3.
     _post(ctx, tmp_path)
-    text = (tmp_path / "ch-connecting-rod-07-slot.nc").read_text(encoding="utf-8").splitlines()
+    text = (tmp_path / "ch-connecting-rod-06-slot.nc").read_text(encoding="utf-8").splitlines()
     stop = text.index("M0")
     assert text.count("M0") == 1 and "M6" not in " ".join(text)
     assert text[stop - 3 : stop - 1] == ["M5", "%wait"] and "WITNESS LINES" in text[stop - 1]
@@ -264,7 +266,7 @@ def test_each_saw_pass_starts_and_ends_clear_of_the_crowns(ctx, tmp_path) -> Non
             # Not a whole radius: the chord at the deepest limit and 2.54.
             assert end == pytest.approx(p["saw_chord_half_mm"] + 2.54, abs=1e-3)
     _post(ctx, tmp_path)
-    _x, (y_lo, y_hi), _z = _gcode.reach(_gcode.read_program(tmp_path / "ch-connecting-rod-07-slot.nc"))
+    _x, (y_lo, y_hi), _z = _gcode.reach(_gcode.read_program(tmp_path / "ch-connecting-rod-06-slot.nc"))
     assert 174.0 - (y_hi - y_lo) > 9.0
 
 
@@ -408,8 +410,8 @@ def test_x0_is_reprobed_on_the_blank_at_every_clamping_and_reseat() -> None:
     assert "Release and reseat" in op180["instruction"]
     assert "Zero tab X, corner BL" in op180["instruction"]
     # Setup 4: Op 220 probes Y0, Z0 and X0 on load 1; owner ruling 2026-12-11
-    # (#3316) dropped Setup 4's unclamped first-load mic/reseat between
-    # 05-finish-2 and 06-bore so the load stays clamped through Setup 6, and
+    # (#3316) dropped Setup 4's unclamped first-load mic/reseat before the
+    # bore so the load stays clamped through Setup 6, and
     # Setup 7 checks every rod's ring thickness and the first rod's shank
     # thickness. Setup 6 Op 450 probes Z0 and X0 for each later load.
     op220 = finish_f["operations"][0]
@@ -639,7 +641,7 @@ def test_the_thickness_gate_is_the_flats_tolerance_row() -> None:
                 "saw_below_max_mm": 17.78,
                 "saw_clear_z_mm": 29.13,
             },
-            "under the stock top in ch-connecting-rod-07-slot's air proof",
+            "under the stock top in ch-connecting-rod-06-slot's air proof",
         ),
         (
             {
@@ -758,6 +760,15 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: line == "G1 Z-0.250 F{feed}",
             lambda line: "G1 Z-0.500 F{feed}",
             "depth",
+        ),
+        # The first bore's finish lap left at the last rough level: the bores
+        # share 05-finish-2's T1 section with the finish, and the outline
+        # check still sees them.
+        (
+            "bore",
+            lambda line: line == "G1 Z0.635 F{feed}",
+            lambda line: "G1 Z1.397 F{feed}",
+            "outline",
         ),
     ],
 )

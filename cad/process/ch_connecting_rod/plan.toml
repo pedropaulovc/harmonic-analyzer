@@ -16,11 +16,12 @@
 # G54 Y shifted by its width: rough D (ch-connecting-rod-02-rough-1); release and reseat the
 # blanks; finish D (ch-connecting-rod-03-finish-1). Setup 4, F up again (the stack turned back, Y set
 # back): trim the blank's right end to
-# the fork's crown (ch-connecting-rod-04-end-trim); finish F and cut through round the fork's end (ch-connecting-rod-05-finish-2);
-# bore the ring (ch-connecting-rod-06-bore). Setup 5, the same clamping: saw the fork slot (ch-connecting-rod-07-slot);
-# spot, drill and ream the pin hole (ch-connecting-rod-08-pin). Setup 6, the same clamping: cut
+# the fork's crown (ch-connecting-rod-04-end-trim); finish F, cut through round the fork's end and
+# bore the ring with T1, then the ring band with T2 (ch-connecting-rod-05-finish-2, which leaves T2
+# parked for the saw). Setup 5, the same clamping: saw the fork slot (ch-connecting-rod-06-slot);
+# spot, drill and ream the pin hole (ch-connecting-rod-07-pin). Setup 6, the same clamping: cut
 # the outline on seven tabs, the 1/8 in end mill leaving the shank's four
-# corners at its R.0625 (ch-connecting-rod-09-outline). Setup 7, bench: break the rods out, file the
+# corners at its R.0625 (ch-connecting-rod-08-outline). Setup 7, bench: break the rods out, file the
 # stubs, deburr, chamfer the bore's two mouths by hand (they clear MHA-DT-12's cam
 # root: owner audit 2026-11-29, inside-corner seats), inspect. Setup 8: black oxide in the shop, Brownells
 # Oxpho-Blue.
@@ -40,12 +41,12 @@
 # The 5/64 in corner recut and its tool change went with owner ruling
 # 2026-11-23, tool audit Q9 (2 min and one M6 a load). The slot's light
 # pass and its three steps a level, for the owned arbor's friction drive
-# and its reserve, put 5 min a load back (ch-connecting-rod-07-slot 7.5 min, from 2.1).
+# and its reserve, put 5 min a load back (ch-connecting-rod-06-slot 7.5 min, from 2.1).
 #
 # Workholding: the agent's recommendation (option A, the vise; owner's
 # per-part choice pending, 2026-11-21). The plate supports the two blanks'
 # inner edges; nothing cuts into it. A switch to a plate fixture replaces
-# only Setup 6 (ch-connecting-rod-09-outline) and its holding.
+# only Setup 6 (ch-connecting-rod-08-outline) and its holding.
 #
 # The fork slot (.106 ±.002 through the fork's thickness, its floor under the
 # title block's INSIDE CORNERS R.040 MAX) is sawn with the owned 2-3/4 x .064
@@ -69,7 +70,7 @@
 # slot_saw_radial_tir_max_mm). The drive is friction alone (not keyed): the
 # screw at 20 N·m, witness lines, a light first pass and a stop to look at
 # them; the slot is cut in three steps a level (slot_step_max_mm), one step's
-# handbook torque inside half the clamp's friction. ch-connecting-rod-07-slot and its touch-off are
+# handbook torque inside half the clamp's friction. ch-connecting-rod-06-slot and its touch-off are
 # laid out on the record's sizes and those bounds (cam.py checks every move
 # of the saw, the arbor's body, the cap and the screw head against the stock
 # and the vise).
@@ -105,12 +106,12 @@
 #
 # NC (cam:ch_connecting_rod, cad/process/ch_connecting_rod/cam.py):
 # ch-connecting-rod-01-rough-2, ch-connecting-rod-02-rough-1, ch-connecting-rod-03-finish-1, ch-connecting-rod-04-end-trim, ch-connecting-rod-05-finish-2,
-# ch-connecting-rod-06-bore, ch-connecting-rod-07-slot, ch-connecting-rod-08-pin, ch-connecting-rod-09-outline. Program names, the
+# ch-connecting-rod-06-slot, ch-connecting-rod-07-pin, ch-connecting-rod-08-outline. Program names, the
 # [parameters] and the milling_cuts names are a contract with that recipe.
 # Tool numbers are the
 # places in the tools list among the mill's tools: T1 1/2 in end mill, T2 1/8
 # in end mill, T3 #1 centre drill, T4 #49 drill, T5 .0775 reamer, T6 the
-# slitting saw (no tool-setter length; ch-connecting-rod-07-slot loads no tool).
+# slitting saw (no tool-setter length; ch-connecting-rod-06-slot loads no tool).
 title = "Connecting rod"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -192,8 +193,8 @@ end_trim_max_mm = 3.173
 # and the end on the cutter's −X side, conventional.
 # It runs before ch-connecting-rod-05-finish-2, whose end-zone arcs come down on the crowns'
 # apex beside the trimmed end. Owner ruling 2026-12-11 (#3316) dropped Setup
-# 4's unclamped first-load mic between 05-finish-2 and 06-bore: the load stays
-# clamped through Setups 4-6 and Setup 7 checks every rod's ring thickness.
+# 4's unclamped first-load mic before the bore: the load stays clamped
+# through Setups 4-6 and Setup 7 checks every rod's ring thickness.
 end_trim_step_mm = 1.5865
 end_trim_run_past_mm = 0.25
 end_trim_doc_mm = 6.6
@@ -377,10 +378,10 @@ saw_depth_past_arbor_max_mm = 18.05
 saw_chord_half_mm = 28.6739
 # NOT MEASURED: how far the screw's head stands past the cap's lower face
 # (countersunk: normally flush or under). A bounded assumption, .120: the
-# largest, to .005, at which ch-connecting-rod-07-slot's 1.000 in air proof still carries the
+# largest, to .005, at which ch-connecting-rod-06-slot's 1.000 in air proof still carries the
 # head 5 mm over the stock top (cam.py checks it); Setup 5 measures it on
 # the first load, before the spindle starts. The stack below the saw's lower
-# face is the cap plus that (saw_below_max_mm); ch-connecting-rod-07-slot moves between passes
+# face is the cap plus that (saw_below_max_mm); ch-connecting-rod-06-slot moves between passes
 # with that stack 5 mm over the stock top (saw_clear_z_mm; cam.py checks
 # every move of the body, the cap and the screw head, after the saw's first
 # rise from the touch-off, against the stock, the plate and the vise, as cut
@@ -414,7 +415,7 @@ saw_below_plate_top_mm = 14.0462
 # One step of the slot, .193 into the crowns at the full .064 width, takes
 # 8.7 N·m by the handbook's milling power; two steps a level would take
 # 13.1 each, over half the drive, and the whole .580 in one 26: hence
-# slot_step_max_mm (cam.py checks them). ch-connecting-rod-07-slot's first pass is half a step
+# slot_step_max_mm (cam.py checks them). ch-connecting-rod-06-slot's first pass is half a step
 # (slot_light_mm); the file then stops (M0, spindle off) for a look at the
 # witness lines.
 saw_screw_dia_mm = 8.0
@@ -451,19 +452,18 @@ slot_saw_axial_nominal_mm = 0.0346
 slot_saw_radial_tir_max_mm = 0.4064
 # The saw's touch-off station: over the fork against the fixed jaw, the
 # saw's rim 3 mm in over its crown (its centre the crown plus the saw's
-# radius less 3 mm), the cap and its screw beyond the crown. ch-connecting-rod-06-bore ends with
-# T1 parked over it: up to saw_park_z_mm, along X past the crowns, along Y
-# over the fork, its tip 5 mm over the stock top. There the arbor, swapped
-# in for T1 (its lowest point no more than saw_arbor_length_mm from the
-# nose; T1 in its Weldon holder at its 1.43 in projection reaches further, so
-# the arbor is the shorter), hangs higher still, about 32 mm over the stock
-# top. An R8 shank goes up into
-# the spindle from below, so for every change of the arbor the builder jogs
-# Z only, up, until the saw on it clears the blanks; X and Y stay, and Z0
-# is touched again from the saw.
+# radius less 3 mm), the cap and its screw beyond the crown. ch-connecting-rod-05-finish-2 ends,
+# after the band, with T2 parked over it: up to saw_park_z_mm, along X past
+# the crowns, along Y over the fork. There the arbor, swapped in for T2 (its
+# lowest point no more than saw_arbor_length_mm from the nose; T2 in its R8
+# collet at least .75 in out reaches less far, so the park is raised by the
+# difference), hangs at least 5 mm over the stock top. An R8 shank goes up
+# into the spindle from below, so for every change of the arbor the builder
+# jogs Z only, up, until the saw on it clears the blanks; X and Y stay, and
+# Z0 is touched again from the saw.
 saw_touch_x_mm = 218.744
 saw_touch_y_mm = -25.4
-saw_park_z_mm = 11.35
+saw_park_z_mm = 27.148
 # The saw's Z0 touch-off on the fork's F face: the fork's thickness plus
 # the .002 leaf under the saw (cam.py checks it).
 fork_touch_z_mm = 6.147
@@ -549,7 +549,7 @@ eighth_mill_projection_min_mm = 19.05
 # The saw arbor's lowest point from the spindle nose: the record's 1.4 in to
 # the cap's lower face with no saw on (saw_arbor_nose_to_cap_mm) plus the
 # .064 saw is 1.464; taken as 1.5 (saw_arbor_below_nose_mm), plus the screw
-# head's stand bound: the length the T1 park before it (saw_park_z_mm)
+# head's stand bound: the length the T2 park before it (saw_park_z_mm)
 # allows for (cam.py checks them). The saw's own Z is always touched off.
 saw_arbor_below_nose_mm = 38.1
 saw_arbor_length_mm = 41.148
@@ -919,7 +919,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As {{setup.face-f-skim-rough}}: the load's two blanks turned back over together as one stack (F up, D on the plate), so each is back in its {{setup.face-f-skim-rough}} place, the lower number against the fixed jaw, numbers at the left ends; left ends flushed with the 1-2-3 block against the plate's left edge; the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends. Tap the blanks down while closing the vise."
 zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (every load)", y = "the fixed jaw's face", z = "the support plate's top (face D)" }
-datum = "Programs ch-connecting-rod-04-end-trim (T1), ch-connecting-rod-05-finish-2 and ch-connecting-rod-06-bore (T1, T2). Y0 and Z0 probed on the bare plate before the first load ({{op.probe-zero-finish-f}}; Z0 again before each later load in {{op.unload-next-pair}}); X0 probed on the fixed-jaw blank's left end on every load."
+datum = "Programs ch-connecting-rod-04-end-trim (T1) and ch-connecting-rod-05-finish-2 (T1, T2). Y0 and Z0 probed on the bare plate before the first load ({{op.probe-zero-finish-f}}; Z0 again before each later load in {{op.unload-next-pair}}); X0 probed on the fixed-jaw blank's left end on every load."
 diagram = { file = "diagrams/face_f_finish.svg", alt = "From above: the pair F up; the 1/2 in end mill, to scale, on its last end-trim pass, its side on fork 1's crown, fed along +Y. Section through the cutter past the fork ends: its tip just under the plate's top level, in the air." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.25], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -959,34 +959,22 @@ milling_cuts = [
   { name = "end zone", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 0.7112, radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.blank_pitch_mm}}"] },
 ]
 
-[[setups.operations]]
-id = "finish-ring-band-f"
-speed_kind = "spindle"
-tool = "em-eighth"
-drilling = "none"
-sizing = "other"
-instruction = "Same file, `M6 T2` (set 2800): the band round each ring to the finished floor."
-diagram = { file = "diagrams/face_f_finish-band.svg", alt = "From above: the 1/8 in end mill, to scale, at the start of its circle round ring 1's band, F up. Section across the jaws through it: the end mill at the band's finished floor." }
-settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
-milling_cuts = [
-  { name = "band 2", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = 0.254, radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = [0, "{{process.blank_pitch_mm}}"] },
-]
-
 # Owner ruling 2026-12-11 (#3316): Setup 4 stays clamped from 04-end-trim
-# through 06-bore (no unclamped first-load mic/reseat between 05-finish-2 and
-# 06-bore); Setup 7 checks every rod's ring thickness and the first rod's shank
-# thickness.
+# through the bore (no unclamped first-load mic/reseat before it); Setup 7
+# checks every rod's ring thickness and the first rod's shank thickness.
+# The bore runs in ch-connecting-rod-05-finish-2 right after the finish, T1
+# still in, before T2 cuts the band (#4597: no return to T1 after the band).
 # The rough levels are full-width (ae = D): the whole op on the chart
 # slotting rule, as ch-connecting-rod-01-rough-2 (NOT measured; #4076
 # replaces it), the finish circle (a side cut) at that lighter chip load too.
-# ch-connecting-rod-06-bore's speed prints without ✓ (standing page: Chatter).
+# The bore's speed prints without ✓ (standing page: Chatter).
 [[setups.operations]]
 id = "mill-bore"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-connecting-rod-06-bore (`M6 T1`; set 2800): each ring's bore Ø{{cad.strap_bore_dia_in:.4dot}}: at each level a plunge on the bore's centre at 1 in/min and a clockwise circle, to {{process.through_mm:in.3dot}} past the ring's near face; then the finish circle, full depth, entered and left on an arc from the bore's centre, and a spring pass."
+instruction = "Same file, T1 still in (2800 still set): each ring's bore Ø{{cad.strap_bore_dia_in:.4dot}}: at each level a plunge on the bore's centre at 1 in/min and a clockwise circle, to {{process.through_mm:in.3dot}} past the ring's near face; then the finish circle, full depth, entered and left on an arc from the bore's centre, and a spring pass."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 milling_cuts = [
   { name = "bore rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 0.762, radial_woc_mm = "{{process.face_cutter_dia_mm}}", stations_mm = "{{process.blank_mid_mm}}" },
@@ -994,9 +982,22 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "finish-ring-band-f"
+speed_kind = "spindle"
+tool = "em-eighth"
+drilling = "none"
+sizing = "other"
+instruction = "Same file, `M6 T2` (set 2800): the band round each ring to the finished floor."
+diagram = { file = "diagrams/face_f_finish-band.svg", alt = "From above: the 1/8 in end mill, to scale, at the start of its circle round ring 1's band, F up, both bores already cut. Section across the jaws through it: the end mill at the band's finished floor." }
+settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
+milling_cuts = [
+  { name = "band 2", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = 0.254, radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = [0, "{{process.blank_pitch_mm}}"] },
+]
+
+[[setups.operations]]
 id = "park-check-bore"
-instruction = "ch-connecting-rod-06-bore ends with T1 parked for the saw: up to Z{{process.saw_park_z_mm:in.4dot}}, along X past the crowns, along Y in line with the fork against the fixed jaw (X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}; the saw's rim will sit .118 in over its crown). Leave the head there. Every load, still clamped: each bore."
-inspection = "Bore Ø{{cad.strap_bore_dia_min_in:.4dot}}–{{cad.strap_bore_dia_max_in:.4dot}}: telescoping gauge, two places 90° apart, each miked; a bright, even wall (Ra {{cad.strap_bore_finish_ra_uin:d}} µin), no chatter rings or tears by eye and fingernail. Under: run ch-connecting-rod-06-bore again, whole file, same tool and set, once. Still under: fit a sharp T1, run it again and measure. Still under, over, or rings: that rod is scrap; look T1's edges over before the next load."
+instruction = "ch-connecting-rod-05-finish-2 ends with T2 parked for the saw: up to Z{{process.saw_park_z_mm:in.4dot}}, along X past the crowns, along Y in line with the fork against the fixed jaw (X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}; the saw's rim will sit .118 in over its crown). Leave the head there. Every load, still clamped: each bore."
+inspection = "Bore Ø{{cad.strap_bore_dia_min_in:.4dot}}–{{cad.strap_bore_dia_max_in:.4dot}}: telescoping gauge, two places 90° apart, each miked; a bright, even wall (Ra {{cad.strap_bore_finish_ra_uin:d}} µin), no chatter rings or tears by eye and fingernail. Under: run ch-connecting-rod-05-finish-2 again, whole file (the finish and the band cut air), same tools and set, once. Still under: fit a sharp T1, run it again and measure. Still under, over, or rings: that rod is scrap; look T1's edges over before the next load."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.strap_bore_dia_band_mm}}" }]
 
 [[setups]]
@@ -1009,7 +1010,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from {{setup.face-f-finish-end}}: the same load, F up, still clamped."
 zero = { offset = "`G54`", x = "unchanged from {{setup.face-f-finish-end}}", y = "unchanged from {{setup.face-f-finish-end}}", z = "the support plate's top (face D)" }
-datum = "Programs ch-connecting-rod-07-slot (the saw) and ch-connecting-rod-08-pin (T3, T4, T5). Z0 touched again from the saw, then with the 3D probe for T3. ch-connecting-rod-07-slot has no `M6` (the tool setter cannot measure a saw): after a Reset or a power cycle (either clears a tool length offset), touch Z0 again on the saw before it runs again from its start."
+datum = "Programs ch-connecting-rod-06-slot (the saw) and ch-connecting-rod-07-pin (T3, T4, T5). Z0 touched again from the saw, then with the 3D probe for T3. ch-connecting-rod-06-slot has no `M6` (the tool setter cannot measure a saw): after a Reset or a power cycle (either clears a tool length offset), touch Z0 again on the saw before it runs again from its start."
 diagram = { file = "diagrams/fork.svg", alt = "From above: the slitting saw, to scale, horizontal over fork 1 on its light pass, fed along +Y. Section along fork 1: the saw's rim in the crown, its lower face just over the plate's top level, the arbor's cap and body beyond the crown, the fork in the air past the jaws and the plate." }
 # The saw arbor is the shortest tool: its saw's lower face is at least the
 # saw's own thickness below the nose (the shoulder's height below the nose
@@ -1039,7 +1040,7 @@ speed_kind = "other"
 tool = "saw-arbor"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off at its switch, stopped, the head where ch-connecting-rod-06-bore left it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the blanks. Take out T1 in its Weldon holder. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the blanks. Loads after the first: the saw is still clamped on it."
+instruction = "Spindle off at its switch, stopped, the head where ch-connecting-rod-05-finish-2 left it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the blanks. Take out T2 in its R8 collet. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the blanks. Loads after the first: the saw is still clamped on it."
 inspection = "Loads after the first: both witness lines on the saw (drawn below) unbroken. A line broken: the saw has turned on the arbor: do the first-load saw ops below again (wipe, torque, new witness lines, A and R) before any cut."
 gauge_checks = "other"
 
@@ -1052,7 +1053,7 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "check-screw-head"
 instruction = "First load only, before the spindle starts: lay the combination square's blade on edge across the cap's lower face, over the screw's head. If the head stands past the face, measure how far: the calipers' beam end on the head, the depth rod run up to the cap's face."
-inspection = "The head flush with the cap's face or under it, or standing {{process.saw_screw_head_stand_max_mm:in.3dot}} or less: ch-connecting-rod-07-slot moves between its passes, and its air proof runs, with the cap and that much head clear over the stock. More: run no saw program; find what holds the head out (a chip in the countersink, a wrong screw), fix it and measure again."
+inspection = "The head flush with the cap's face or under it, or standing {{process.saw_screw_head_stand_max_mm:in.3dot}} or less: ch-connecting-rod-06-slot moves between its passes, and its air proof runs, with the cap and that much head clear over the stock. More: run no saw program; find what holds the head out (a chip in the countersink, a wrong screw), fix it and measure again."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.saw_screw_head_stand_max_mm}}"] }]
 
 [[setups.operations]]
@@ -1077,7 +1078,7 @@ gauge_checks = [{ gauge = "dial-indicators", offset_band_mm = [-0.4064, 0.4064] 
 
 [[setups.operations]]
 id = "zero-saw-z"
-instruction = "Set `G54` Z0 from saw lower face (Only after homing (`$H`) since `06-bore`, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` from the homed Z first): spindle stopped, LOW tooth over fixed-jaw fork (.118 in over crown), jog Z down (.001 steps) until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf)."
+instruction = "Set `G54` Z0 from saw lower face (Only after homing (`$H`) since `05-finish-2`, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` from the homed Z first): spindle stopped, LOW tooth over fixed-jaw fork (.118 in over crown), jog Z down (.001 steps) until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf)."
 
 [[setups.operations]]
 id = "saw-slot-light-pass"
@@ -1085,7 +1086,7 @@ speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-connecting-rod-07-slot (saw; set 100): one light pass along +Y ({{process.slot_light_mm:in.3dot}} into crowns, lower face at {{process.saw_low_mm:in.4dot}}, conventional), then `M0` with the saw raised clear past the fixed jaw: spindle off at its switch, stopped."
+instruction = "Run ch-connecting-rod-06-slot (saw; set 100): one light pass along +Y ({{process.slot_light_mm:in.3dot}} into crowns, lower face at {{process.saw_low_mm:in.4dot}}, conventional), then `M0` with the saw raised clear past the fixed jaw: spindle off at its switch, stopped."
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 fluid = "saw"
@@ -1112,9 +1113,9 @@ milling_cuts = [
 [[setups.operations]]
 id = "check-slot"
 steps = [
-  { kind = "action", text = "Every load, ch-connecting-rod-07-slot ended, spindle off at its switch, stopped, still clamped: brush burrs from the slot; check witness lines and the fork against the fixed jaw." },
+  { kind = "action", text = "Every load, ch-connecting-rod-06-slot ended, spindle off at its switch, stopped, still clamped: brush burrs from the slot; check witness lines and the fork against the fixed jaw." },
   { kind = "check", text = "Lines unbroken; width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .105 pin enters, the .108 does not." },
-  { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z<the DRO Z − s>`, s = .105 − largest entering pin + .001; rerun ch-connecting-rod-07-slot; recheck. Line broken: redo first-load saw ops before next load." },
+  { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z<the DRO Z − s>`, s = .105 − largest entering pin + .001; rerun ch-connecting-rod-06-slot; recheck. Line broken: redo first-load saw ops before next load." },
 ]
 inspection = "Near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips); depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} (depth rod). Shallow: `G10 L20 P1 X<the DRO X + the shortfall>`, rerun, then `G10 L20 P1 X<the DRO X − the shortfall>`. Over/tine out/deep: REJECT."
 gauge_checks = [
@@ -1135,7 +1136,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-connecting-rod-08-pin (`M6 T3`; set 2800): spot each fork's pin hole on the crown's centre Ø{{process.spot_dia_mm:in.3dot}}."
+instruction = "Run ch-connecting-rod-07-pin (`M6 T3`; set 2800): spot each fork's pin hole on the crown's centre Ø{{process.spot_dia_mm:in.3dot}}."
 rpm = 2800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1189,7 +1190,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from Setups {{setup.face-f-finish-end:d}} and {{setup.face-f-fork-slot:d}}: the same load, F up, still clamped. The outline leaves each rod hanging in its frame on seven tabs, {{process.tab_width_mm:in.3dot}} wide and {{process.tab_thickness_mm:in.3dot}} thick on the shank's near face: two on the ring, five along the shank, alternately top and bottom."
 zero = { offset = "`G54`, unchanged", x = "unchanged from {{setup.face-f-finish-end}}", y = "unchanged from {{setup.face-f-finish-end}}", z = "the plate's top, as set in {{setup.face-f-fork-slot}}" }
-datum = "Program ch-connecting-rod-09-outline (T2). Do not touch Z0 off again."
+datum = "Program ch-connecting-rod-08-outline (T2). Do not touch Z0 off again."
 diagram = { file = "diagrams/outline.svg", alt = "From above: the pair F up; the 1/8 in end mill, to scale, on rod 1's shank edge between two tabs, fed along +X; the outline round each rod through the waste, seven tabs left. Section across the jaws through it: the shank in its band, the end mill just past its near face." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", 1.016], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -1201,7 +1202,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-connecting-rod-09-outline (`M6 T2`, swap drill chuck for 1/8 in R8 collet, T2 ≥.75 in out; set 2800): cut each rod's outline anticlockwise through the waste in levels to .010 past shank near face, lifting past fork end and over seven tabs below {{process.tab_top_mm:in.3dot}}. Plunges at {{process.eighth_plunge_feed_per_min_mm:in.1f}} in/min."
+instruction = "Run ch-connecting-rod-08-outline (`M6 T2`, swap drill chuck for 1/8 in R8 collet, T2 ≥.75 in out; set 2800): cut each rod's outline anticlockwise through the waste in levels to .010 past shank near face, lifting past fork end and over seven tabs below {{process.tab_top_mm:in.3dot}}. Plunges at {{process.eighth_plunge_feed_per_min_mm:in.1f}} in/min."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = ["{{process.rod_start_mm}}", "{{process.outline_end_mm}}"] },
