@@ -1133,22 +1133,25 @@ def _mm(key: tuple[float, float]) -> tuple[float, float]:
     return round(key[0] * MM_PER_INCH, 3), round(key[1] * MM_PER_INCH, 3)
 
 
-def check_rapids_clear(program: Program, z_top: float, open_holes: Iterable[tuple[float, float]] = ()) -> list[Finding]:
+def check_rapids_clear(program: Program, z_top: float, open_holes: Iterable[Sequence[float]] = ()) -> list[Finding]:
     """No rapid move reaches below the stock top, except straight down into a hole
-    this same program has already fed to that depth (expanded peck re-entries)."""
+    this same program has already fed to that depth (expanded peck re-entries).
+    An open hole given as ``(x, y, z)`` has its own stock top ``z`` (one tool
+    spotting holes on two surfaces): no rapid goes under it at that XY."""
     reached: dict[tuple[float, float], float] = {}
-    allowed = {_grid(x, y) for x, y in open_holes}
+    tops = {_grid(h[0], h[1]): (h[2] if len(h) > 2 else z_top) for h in open_holes}
     findings = []
     for m in program.moves:
         xy = _grid(m.end[0], m.end[1])
         if m.motion is not Motion.RAPID:
             reached[xy] = min(reached.get(xy, m.end[2]), m.end[2])
             continue
-        if m.end[2] >= z_top - _TOL_MM:
+        top = tops.get(xy, z_top)
+        if m.end[2] >= top - _TOL_MM:
             continue
-        reentry = xy in allowed and m.end[2] >= reached.get(xy, float("inf")) - _TOL_MM
+        reentry = xy in tops and m.end[2] >= reached.get(xy, float("inf")) - _TOL_MM
         if not reentry:
-            findings.append(Finding(program.name, "rapid", f"G0 to Z{m.end[2]:.3f} at X{m.end[0]:.3f} Y{m.end[1]:.3f} below stock top {z_top:.3f}"))
+            findings.append(Finding(program.name, "rapid", f"G0 to Z{m.end[2]:.3f} at X{m.end[0]:.3f} Y{m.end[1]:.3f} below stock top {top:.3f}"))
     return findings
 
 

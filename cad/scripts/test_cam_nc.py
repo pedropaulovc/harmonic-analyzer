@@ -720,6 +720,16 @@ def test_rapid_below_the_stock_top_is_caught_but_peck_reentry_is_not(tmp_path):
     assert _gcode.check_rapids_clear(pecking, 0.0, [(10.0, 5.0)]) == []
 
 
+def test_a_hole_with_its_own_stock_top_holds_rapids_above_it(tmp_path):
+    # A spot on a boss 2 mm over the section's lower top: the R plane over the
+    # boss passes, a rapid into the boss is caught, a hole on the low top
+    # may still rapid to just above it.
+    over = _program(tmp_path, "G0 X10 Y5 Z5\nG0 Z3\nG1 Z1.5 F100\nG0 Z5\nG0 X40\nG0 Z1\nG1 Z-0.5 F100\nG0 Z5\n")
+    assert _gcode.check_rapids_clear(over, 0.0, [(10.0, 5.0, 2.0), (40.0, 5.0, 0.0)]) == []
+    into = _program(tmp_path, "G0 X10 Y5 Z5\nG0 Z1.8\nG1 Z1.5 F100\nG0 Z5\n")
+    assert [f.check for f in _gcode.check_rapids_clear(into, 0.0, [(10.0, 5.0, 2.0)])] == ["rapid"]
+
+
 def test_slot_cut_from_the_outside_is_caught(tmp_path):
     # Cutter-centre X 9.003 to 35.165 and counter-clockwise: the outside contour.
     program = _program(tmp_path, "G0 X9.003 Y-50 Z5\nG1 Z-12.446 F100\nG3 X35.165 Y-50 I13.081 J0\nG0 Z5\n")

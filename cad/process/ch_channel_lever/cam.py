@@ -19,9 +19,11 @@ side across the jaws on a faced 5/8 in aluminium spoil plate on 1 in
 parallels. Side B up: ch-channel-lever-01-face-b faces B to the hub's thickness, ch-channel-lever-02-pocket-b pockets B
 down to the plate's near face (the 1/2 in end mill's slot and its arc round
 the hub, then the 1/8 in end mill's rings into the bar-to-hub roots), ch-channel-lever-03-bore
-spots and drills the fulcrum bore D, then opens it F (owner ruling 2026-11-24,
-fit audit question 1: no reamer), ch-channel-lever-04-holes spots and drills the #47 and
-#21 holes. Turned over, side A up: ch-channel-lever-05-pocket-a pockets A to the plate's far face,
+spots the fulcrum bore and the #47 and #21 holes in one centre-drill pass
+(each at its own surface), drills the bores D, then opens them F (owner
+ruling 2026-11-24, fit audit question 1: no reamer), ch-channel-lever-04-holes drills the #47 and
+#21 holes (#4598: one centre-drill load per load of four, not two; the bore
+check between the files uses no T3). Turned over, side A up: ch-channel-lever-05-pocket-a pockets A to the plate's far face,
 ch-channel-lever-06-outline cuts the outline on seven tabs with the 1/8 in end mill, which leaves
 the two bar-to-hub roots at its own radius, R.0625, inside the drawing's
 2X R.065 (.060-.070; owner ruling 2026-11-23, tool audit Q9: no 5/64 in
@@ -54,8 +56,8 @@ COMMENT = "MHA-CH-02 channel lever, four per load"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ch-channel-lever-01-face-b", ("face_b",)),
     ("ch-channel-lever-02-pocket-b", (("pocket_b",), ("rings_b",))),
-    ("ch-channel-lever-03-bore", (("bore_spot",), ("bore_drill",), ("bore_open",))),
-    ("ch-channel-lever-04-holes", (("holes_spot",), ("drill_47",), ("drill_21",))),
+    ("ch-channel-lever-03-bore", (("spots",), ("bore_drill",), ("bore_open",))),
+    ("ch-channel-lever-04-holes", (("drill_47",), ("drill_21",))),
     ("ch-channel-lever-05-pocket-a", (("pocket_a",), ("rings_a",))),
     ("ch-channel-lever-06-outline", ("outline",)),
     # Its own program, not a second ch-channel-lever-06-outline section: on the same tool at the
@@ -742,6 +744,10 @@ def context(
             ("drill_21", "spring hole drill"),
         )
     }
+    # One centre-drill section spots the bores and the holes (#4598): one
+    # speed for both cuts, or the section would need two.
+    if speeds["bore_spot"] != speeds["holes_spot"]:
+        raise ValueError("'holes spot' runs at another speed than 'bore spot'")
     # A drill fed in one go (peck = "none") is one peck the hole's depth.
     pecks = {
         key: (lambda peck: peck["step_mm"] if isinstance(peck, dict) else 1e3)(
@@ -985,7 +991,6 @@ def context(
         }
 
     sp_rpm, sp_feed = speeds["bore_spot"]
-    hs_rpm, hs_feed = speeds["holes_spot"]
     bd_rpm, bd_feed = speeds["bore_drill"]
     bo_rpm, bo_feed = speeds["bore_open"]
     d47_rpm, d47_feed = speeds["drill_47"]
@@ -1035,8 +1040,8 @@ def context(
             3,
         ),
         job(
-            "bore_spot",
-            "spot the bores",
+            "spots",
+            "spot the bores, the pin and the spring holes",
             "spot",
             CENTRE_DRILL["body_mm"],
             "drill",
@@ -1049,6 +1054,11 @@ def context(
                 ln
                 for xy in bore_xy
                 for ln in _spot(xy, hub_t, hub_t - spot_depth, clear)
+            ]
+            + [
+                ln
+                for xy in pin_xy + spring_xy
+                for ln in _spot(xy, floor_b, floor_b - spot_depth, clear)
             ],
             tip=centre,
         ),
@@ -1089,24 +1099,6 @@ def context(
                 for ln in _pecked(xy, hub_t, tips["drill-f"], pecks["bore_open"], clear)
             ],
             tip=DRILL_POINT_DEG,
-        ),
-        job(
-            "holes_spot",
-            "spot the pin and spring holes",
-            "spot",
-            CENTRE_DRILL["body_mm"],
-            "drill",
-            hs_rpm,
-            hs_feed,
-            hs_feed,
-            "b",
-            stock,
-            [
-                ln
-                for xy in pin_xy + spring_xy
-                for ln in _spot(xy, floor_b, floor_b - spot_depth, clear)
-            ],
-            tip=centre,
         ),
         job(
             "drill_47",
@@ -1339,38 +1331,48 @@ def context(
                 ]
                 for arc in ("G3", "G2")
             ]
+    # Each hole section: its tool, speed and radius, and its holes, each a
+    # centre, a bottom and its stock top. The pin and spring holes are in the
+    # pocket: its floor is their stock top. The one spot section (#4598)
+    # reaches both tops: no rapid under each hole's own top, nor under the
+    # hub's face away from the holes; nothing but Z and no feed in air under
+    # the hub's face.
+    spots = [(xy, hub_t - spot_depth, hub_t) for xy in bore_xy] + [
+        (xy, floor_b - spot_depth, floor_b) for xy in pin_xy + spring_xy
+    ]
     for name, sections in (
         (
             "ch-channel-lever-03-bore",
             (
+                ("spot", sp_rpm, CENTRE_DRILL["body_mm"] / 2, spots),
                 (
-                    "spot",
-                    sp_rpm,
-                    hub_t - spot_depth,
-                    CENTRE_DRILL["body_mm"] / 2,
-                    bore_xy,
+                    "drill-d",
+                    bd_rpm,
+                    tools["drill-d"] / 2,
+                    [(xy, tips["drill-d"], hub_t) for xy in bore_xy],
                 ),
-                ("drill-d", bd_rpm, tips["drill-d"], tools["drill-d"] / 2, bore_xy),
-                ("drill-f", bo_rpm, tips["drill-f"], tools["drill-f"] / 2, bore_xy),
+                (
+                    "drill-f",
+                    bo_rpm,
+                    tools["drill-f"] / 2,
+                    [(xy, tips["drill-f"], hub_t) for xy in bore_xy],
+                ),
             ),
         ),
         (
             "ch-channel-lever-04-holes",
             (
                 (
-                    "spot",
-                    hs_rpm,
-                    floor_b - spot_depth,
-                    CENTRE_DRILL["body_mm"] / 2,
-                    pin_xy + spring_xy,
+                    "drill-47",
+                    d47_rpm,
+                    tools["drill-47"] / 2,
+                    [(xy, tips["drill-47"], floor_b) for xy in pin_xy],
                 ),
-                ("drill-47", d47_rpm, tips["drill-47"], tools["drill-47"] / 2, pin_xy),
                 (
                     "drill-21",
                     d21_rpm,
-                    tips["drill-21"],
                     tools["drill-21"] / 2,
-                    spring_xy,
+                    [(xy, tips["drill-21"], floor_b) for xy in spring_xy],
                 ),
             ),
         ),
@@ -1380,17 +1382,32 @@ def context(
             hub_t,
             [tn[s[0]] for s in sections],
             [s[1] for s in sections],
-            min(s[2] for s in sections),
+            min(z for s in sections for _xy, z, _top in s[3]),
         )
-        # ch-channel-lever-04-holes's holes are in the pocket: its floor is their stock top.
-        top = hub_t if name == "ch-channel-lever-03-bore" else floor_b
-        for k, (tool, _rpm, bottom, radius, centres) in enumerate(sections):
-            xy = [[_r(x), _r(y)] for x, y in centres]
+        for k, (_tool, _rpm, radius, holes) in enumerate(sections):
+            xy = [[_r(x), _r(y)] for (x, y), _z, _top in holes]
+            top = max(t for _xy, _z, t in holes)
             expect += [
                 [f"{name}@{k}", check, kwargs]
                 for check, kwargs in (
-                    ("holes", {"centres": xy, "z_bottom": _r(bottom)}),
-                    ("rapids_clear", {"z_top": top, "open_holes": xy}),
+                    (
+                        "holes",
+                        {
+                            "centres": [
+                                [*c, _r(z)] for c, (_xy, z, _t) in zip(xy, holes)
+                            ],
+                            "z_bottom": _r(min(z for _xy, z, _t in holes)),
+                        },
+                    ),
+                    (
+                        "rapids_clear",
+                        {
+                            "z_top": top,
+                            "open_holes": [
+                                [*c, t] for c, (_xy, _z, t) in zip(xy, holes)
+                            ],
+                        },
+                    ),
                     ("vertical_below_top", {"z_top": top}),
                     ("air_feed", {"z_top": top}),
                     ("keep_out", {"radius": radius, "boxes": jaws}),
