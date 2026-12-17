@@ -34,7 +34,7 @@ note = "Owner inventory 2026-11-13; lathe boring bar."
 
 # Owner inventory, 2026-11-13: the shop's 90 deg chamfer/countersinking cutter
 # (replaces Harvey 902345-C3).
-# The 3/8 in 82° countersink is tools.riser-countersink (on hand 2026-12-10).
+# The 3/8 in 82° countersink is tools.countersink-82-3-8 (on hand 2026-12-10).
 [tools.chamfer-mill-330ch-1-4-90]
 name = "330CH 1/4 in 90 deg included 2-flute chamfer mill, 2-1/2 in OAL"
 kind = "chamfer_mill"
@@ -202,7 +202,7 @@ kind = "files"
 status = "on_hand"
 source = "owner 2026-11-19"
 
-# --- 82° countersink (riser plan, then the arm-plate plan) -------------------
+# --- 82° countersink (MHA-PD-19 arm plate) -----------------------------------
 
 # Same key as its prechips record in cad/process/shop/, which holds the
 # identity (one fact in one file); this record holds ownership, use and the
@@ -213,7 +213,7 @@ source = "owner 2026-11-19"
 # hacksaw, rail-trim grinder and wheels, 1-3/8 in parallels, HHIP 3901-0079
 # jack) left the buy list with the jig (owner 2026-11-17; #3083 row 20, owner
 # ruling 2026-11-20) and their records are removed.
-[tools.riser-countersink]
+[tools.countersink-82-3-8]
 name = "M.A. Ford 61037502 3/8 in 82° HSS single-flute countersink, 1/4 in shank"
 make = "M.A. Ford"
 sku = "07-055-036"

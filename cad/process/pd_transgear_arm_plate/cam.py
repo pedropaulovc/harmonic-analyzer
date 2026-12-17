@@ -81,7 +81,7 @@ CENTRE_DRILL = {
 }
 # Jobber drills' point (the shop records give the diameter only).
 DRILL_POINT_DEG = 118.0
-# The countersink's included angle (shop riser-countersink: 82°) and K's
+# The countersink's included angle (shop countersink-82-3-8: 82°) and K's
 # chamfer's (the sheet's 45°, the hand countersink's 90°).
 SINK_DEG = 82.0
 CHAMFER_DEG = 90.0

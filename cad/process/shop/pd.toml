@@ -124,7 +124,7 @@ description = "Gauge pin .0625 in, class ZZ"
 description = ".001 in dial indicator on its magnetic base"
 short = "dial indicator"
 [tools.knurl-straight-25tpi]  # MHA-PD-13 STRAIGHT KNURL 25 TPI
-description = "Lathe knurling holder with straight 25 TPI wheel"
+description = "Straight 25 TPI knurl wheels, 3/4 in diameter x 3/8 in wide x 1/4 in hole, in the AXA No. 10 knurling holder"
 short = "straight knurl"
 [tools.knurl-straight-40tpi]  # MHA-PD-08 STRAIGHT KNURL 40 TPI (owner ruling 2026-11-29, #3902)
 description = "Straight 40 TPI knurl wheel, 1/2 in diameter x 3/16 in wide x 3/16 in hole"
@@ -229,6 +229,13 @@ fluid = "form"
 [tools.countersink-90-3-8]  # MHA-PD-13 Ø.27 MAX X 90° BOTH ENDS; inventory tools.countersink-90-3-8
 description = "3/8 in 90° HSS single-flute countersink, 1/4 in shank"
 short = "countersink"
+diameter_mm = 9.525
+# --- MHA-PD-19 transgear arm plate (cad/process/pd_transgear_arm_plate) -----
+# The two screw-head seats for the MHA-PD-VN-56 82° oval heads: a 90° sink
+# under an 82° head bears on a line at its rim, so the angle is the screw's.
+[tools.countersink-82-3-8]  # MHA-PD-19 Ø.312 X 82°; inventory tools.countersink-82-3-8
+description = "3/8 in 82° HSS single-flute countersink, 1/4 in shank"
+short = "82° countersink"
 diameter_mm = 9.525
 [settings.lathe-drill-7-c360]
 tool = "jig-drill-7"

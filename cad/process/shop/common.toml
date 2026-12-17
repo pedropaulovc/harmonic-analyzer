@@ -434,8 +434,8 @@ resolution_mm = 0.005
 # drill pilots the 12 mm and the 82° countersink cuts the Ø.25 × 82° seats.
 # Nominal sizes × 25.4 (#30 .1285 in, #9 .1960 in). The riser's 12 mm drill
 # left the buy list with the oblique jig (owner 2026-11-17; #3083 row 20).
-# The countersink is not owned (cad/config/shop-equipment/, same key); the
-# index-plate and arm-plate plans also name it.
+# The 82° countersink is pd.toml's countersink-82-3-8 (on hand 2026-12-10);
+# only the MHA-PD-19 arm-plate plan names it.
 [tools.riser-drill-30]
 description = "#30 (.1285 in) drill, 115-piece index"
 short = "#30 drill"
@@ -445,9 +445,6 @@ flute_length_mm = 41.275  # ASME B94.11M jobber, 1-5/8 in (owner 2026-12-09: LMS
 description = "#9 (.1960 in) drill, 115-piece index"
 diameter_mm = 4.9784
 flute_length_mm = 61.9125  # ASME B94.11M jobber, 2-7/16 in (owner 2026-12-09: LMS 6955)
-[tools.riser-countersink]
-description = "3/8 in 82° countersink"
-short = "82° countersink"
 
 # Source: ch_rocker_arm_tl_oblique_{pivot,feed}_block/plan.toml (MHA-CH-06-TL-22
 # and TL-32, v50). The blocks also use saw-evolution-14, jig-em-half (the LMS

@@ -233,7 +233,7 @@ def test_non_drill_tools_with_kind_drill_are_refused() -> None:
     document = {
         "tools": [
             {"id": "chamfer", "name": "1/4 in 90° chamfer mill", "ref": "chamfer-mill-carbide-1-4-90"},
-            {"id": "sink", "name": "3/8 in 82° countersink", "ref": "riser-countersink"},
+            {"id": "sink", "name": "3/8 in 82° countersink", "ref": "countersink-82-3-8"},
             {"id": "em", "name": "1/2 in end mill", "ref": "endmill-carbide-3fl-1-2"},
             {"id": "spot", "name": "#2 centre drill", "ref": "jig-spot"},
             {"id": "drill-9", "name": "#9 drill", "ref": "riser-drill-9"},
@@ -258,7 +258,7 @@ def test_non_drill_tools_with_kind_drill_are_refused() -> None:
     }
     assert non_drill_kind_drill_cuts(document, "synthetic") == [
         "synthetic Setup 1 op#1 (csk): kind = \"drill\" used with non-drill tool 'chamfer' (ref 'chamfer-mill-carbide-1-4-90')",
-        "synthetic Setup 1 op#2 (sink): kind = \"drill\" used with non-drill tool 'sink' (ref 'riser-countersink')",
+        "synthetic Setup 1 op#2 (sink): kind = \"drill\" used with non-drill tool 'sink' (ref 'countersink-82-3-8')",
         "synthetic Setup 1 op#3 (cbore): kind = \"drill\" used with non-drill tool 'em' (ref 'endmill-carbide-3fl-1-2')",
         "synthetic Setup 1 op#4 (mystery): kind = \"drill\" used with non-drill tool None (ref '<missing>')",
     ]

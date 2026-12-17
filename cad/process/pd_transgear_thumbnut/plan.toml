@@ -24,11 +24,12 @@
 # collar's pilot (MHA-PD-22) and cuts the knob shaft's stud (MHA-PD-08) to
 # fit the nut's rim, both on their own parts.
 #
-# Not on hand (cad/config/shop-equipment/): the straight 25 TPI knurl wheel
-# and its holder (pd.toml tools.knurl-straight-25tpi) and the 3/8 in 90°
-# countersink (pd.toml tools.countersink-90-3-8), to buy; the neck form tool
-# (pd.toml tools.form-tool-r219), to grind from an owned HSS blank; the
-# radius gauges (gauges.radius-gauges), ordered 2026-11-28, not yet received.
+# Not on hand (cad/config/shop-equipment/): the straight 25 TPI knurl wheels
+# (pd.toml tools.knurl-straight-25tpi, for the owned AXA No. 10 holder), to
+# buy; the neck form tool (pd.toml tools.form-tool-r219), to grind from an
+# owned HSS blank; the radius gauges (gauges.radius-gauges), ordered
+# 2026-11-28, not yet received. The 3/8 in 90° countersink (pd.toml
+# tools.countersink-90-3-8) is on hand.
 title = "Transgear Thumbnut"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
