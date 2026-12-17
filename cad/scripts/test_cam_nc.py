@@ -1041,6 +1041,31 @@ def test_outline_passes_hold_their_offset_direction_levels_and_coverage(tmp_path
     assert any("uncut at Z-2.000" in d for d in stray)
 
 
+def test_an_outline_within_circles_skips_other_work_in_its_tool_section(tmp_path):
+    good = "G0 X5 Y-1 Z5\n" + _loop(-1.0) + _loop(-2.0) + "G0 Z5\n"
+    # A face pass along -X at a level of its own, 30 mm off, before the
+    # outline in the same section.
+    face = "G0 X60 Y40 Z5\nG1 Z-0.5 F100\nG1 X30\nG0 Z5\n"
+    region = [{"centre": (5.0, 5.0), "radius": 12.0}]
+    assert _outline(tmp_path, face + good) != []
+    assert _outline(tmp_path, face + good, within=region) == []
+    # Inside the circles the outline is still judged: a gouge is caught.
+    gouge = good.replace(
+        "G1 X5 Y-1 Z-2.0 F100\nG1 X10 Y-1\nG3 X11 Y0 I0 J1",
+        "G1 X5 Y-0.8 Z-2.0 F100\nG1 X10 Y-0.8\nG3 X11 Y0.2 I0 J1",
+    )
+    assert any(
+        "off every pass offset" in d for d in _outline(tmp_path, face + gouge, within=region)
+    )
+    # A move from outside the circles into them is the outline's to judge:
+    # it reaches in at a pass level, off every offset.
+    straddle = "G0 X30 Y5 Z5\nG1 Z-1.0 F100\nG1 X14\nG0 Z5\n"
+    assert any(
+        "off every pass offset" in d
+        for d in _outline(tmp_path, straddle + good, within=region)
+    )
+
+
 def test_a_step_back_along_an_outline_counts_past_a_posted_rounding_whatever_the_elements_length(tmp_path):
     # The bottom run's tangent spans its 10 mm edge: a step back 0.002 mm, under
     # two inch roundings, is no backward cut; 0.010 is.

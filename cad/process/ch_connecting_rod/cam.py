@@ -25,18 +25,19 @@ Side 2 (the fork's far face) up: ch-connecting-rod-01-rough-2 skims the fork's f
 side 2 to .020 over its floors. Side 1 (the datum face, as bought) up: ch-connecting-rod-02-rough-1
 roughs side 1; the blanks are released and reseated; ch-connecting-rod-03-finish-1 finishes side 1.
 Side 2 up again: ch-connecting-rod-04-end-trim trims the blank's right end to the fork's crown on
-its side-milling setting; ch-connecting-rod-05-finish-2 finishes side 2 and clears the waste beside
-the fork's end through; ch-connecting-rod-06-bore bores
-the ring by interpolation; ch-connecting-rod-07-slot saws the fork slot with the slitting saw
-running horizontally; ch-connecting-rod-08-pin spots, drills and reams the pin hole; ch-connecting-rod-09-outline cuts
+its side-milling setting; ch-connecting-rod-05-finish-2 finishes side 2, clears the waste beside
+the fork's end through and bores the ring by interpolation (T1), then cuts the
+ring band (T2) and leaves T2 parked for the saw (one T1 load for both, #4597);
+ch-connecting-rod-06-slot saws the fork slot with the slitting saw
+running horizontally; ch-connecting-rod-07-pin spots, drills and reams the pin hole; ch-connecting-rod-08-outline cuts
 the outline on seven tabs with the 1/8 in end mill, whose radius is the
 shank's four corners' R.065 (.060-.070; owner ruling 2026-11-23, tool audit
-Q9: no 5/64 cutter). A switch to a plate fixture replaces ch-connecting-rod-09-outline and its setup
+Q9: no 5/64 cutter). A switch to a plate fixture replaces ch-connecting-rod-08-outline and its setup
 only.
 
 Work frames (G54): X0 the blanks' left ends (flush), Y0 the fixed jaw, blank
 k's centre line at Y −(k + ½) × the pitch, the ring's centre
-``ring_from_end_mm`` from the left end. Side 2 up (ch-connecting-rod-01-rough-2, ch-connecting-rod-04-end-trim to ch-connecting-rod-09-outline): Z0 the
+``ring_from_end_mm`` from the left end. Side 2 up (ch-connecting-rod-01-rough-2, ch-connecting-rod-04-end-trim to ch-connecting-rod-08-outline): Z0 the
 support plate's top, which is the datum face (model y → X, model −x → Y,
 model z → Z). Side 1 up (ch-connecting-rod-02-rough-1, ch-connecting-rod-03-finish-1): Z0 the datum face, on top (model y →
 X, model x → Y, model −z → Z), the pair turned over as one stack and Y0
@@ -45,10 +46,10 @@ on the nominal centres.
 
 Toolpath rules (owner rulings 2026-11-16): plunges beside the stock at the
 cutting feed, plunges into metal at the plan's slow feed, real G0 above the
-stock. The slitting saw has no tool-setter length: ch-connecting-rod-07-slot loads no tool, its
+stock. The slitting saw has no tool-setter length: ch-connecting-rod-06-slot loads no tool, its
 Z0 is touched off from the saw's lower face. It runs on the owned R8 stepped
 saw arbor (the body's shoulder above it, the cap and its screw below it),
-driven by the clamp's friction alone: ch-connecting-rod-07-slot's first pass is half a step,
+driven by the clamp's friction alone: ch-connecting-rod-06-slot's first pass is half a step,
 then an M0 stop with the spindle off for a look at the saw's witness lines,
 and one step's handbook torque is held under the clamp's friction torque.
 """
@@ -73,16 +74,15 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ch-connecting-rod-02-rough-1", (("rough_1",), ("band_rough_1",))),
     ("ch-connecting-rod-03-finish-1", (("finish_1",), ("band_1",))),
     ("ch-connecting-rod-04-end-trim", ("end_trim",)),
-    ("ch-connecting-rod-05-finish-2", (("finish_2",), ("band_2",))),
-    ("ch-connecting-rod-06-bore", ("bore",)),
-    ("ch-connecting-rod-07-slot", (("slot_light",), ("slot_line",), ("slot",))),
-    ("ch-connecting-rod-08-pin", (("pin_spot",), ("pin_drill",), ("pin_ream",))),
-    ("ch-connecting-rod-09-outline", ("outline",)),
+    ("ch-connecting-rod-05-finish-2", (("finish_2", "bore"), ("band_2",))),
+    ("ch-connecting-rod-06-slot", (("slot_light",), ("slot_line",), ("slot",))),
+    ("ch-connecting-rod-07-pin", (("pin_spot",), ("pin_drill",), ("pin_ream",))),
+    ("ch-connecting-rod-08-outline", ("outline",)),
 )
 # The end mill and drill-chuck programs load their own first tool (M6, the
 # tool setter); the saw program runs on the saw already on its arbor and
 # touched off, which the tool setter cannot measure.
-LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "ch-connecting-rod-07-slot")
+LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "ch-connecting-rod-06-slot")
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = (
@@ -120,7 +120,7 @@ OUTLINE_TOL_MM = 0.05
 # The 1/8 in outline and the 1/2 in fork contour overlap this far along the
 # fork's sides past the slot's floor.
 FORK_OVERLAP_MM = 1.0
-# ch-connecting-rod-07-slot's first pass takes this share of a step, then stops (M0, spindle off)
+# ch-connecting-rod-06-slot's first pass takes this share of a step, then stops (M0, spindle off)
 # for the witness lines: a light proof of the friction drive.
 LIGHT_PASS_SHARE = 0.5
 # A saw pass may take this share of the friction drive's torque at most: the
@@ -699,7 +699,8 @@ def context(
     r = em / 2
     _agree(plan, "face_cutter_dia_mm", em)
     em_rpm, em_feed = _setting(plan, shop, "rough 2")
-    for name in ("skim 2", "rough 1", "finish 1", "finish 2", "end zone"):
+    # The bore runs in finish 2's Job (ch-connecting-rod-05-finish-2), on its setting.
+    for name in ("skim 2", "rough 1", "finish 1", "finish 2", "end zone", "bore rough", "bore"):
         if _setting(plan, shop, name) != (em_rpm, em_feed):
             raise ValueError(f"'{name}' runs at another setting than 'rough 2'")
     # The end trim runs on its own setting, in its own program. The tool
@@ -779,7 +780,7 @@ def context(
     n_steps = math.ceil(g["slot_depth"] / p["slot_step_max_mm"] - 1e-9)
     slot_steps = [g["slot_depth"] * (k + 1) / n_steps for k in range(n_steps)]
     _agree(plan, "slot_step_mm", slot_steps[0])
-    # ch-connecting-rod-07-slot's first pass, at the near wall's level: a share of a step.
+    # ch-connecting-rod-06-slot's first pass, at the near wall's level: a share of a step.
     slot_light = LIGHT_PASS_SHARE * slot_steps[0]
     _agree(plan, "slot_light_mm", slot_light, RUNOUT_TOL_MM)
     saw_rpm, saw_feed = _setting(plan, shop, "fork slot")
@@ -835,18 +836,18 @@ def context(
     stand = p["saw_screw_head_stand_max_mm"]
     below = cap_t + stand
     _agree(plan, "saw_below_max_mm", below)
-    # ch-connecting-rod-07-slot moves between passes with the stack's lowest point CLEAR_MM over
+    # ch-connecting-rod-06-slot moves between passes with the stack's lowest point CLEAR_MM over
     # the stock top.
     saw_clear = t_max + CLEAR_MM + below
     _agree(plan, "saw_clear_z_mm", saw_clear)
-    # ch-connecting-rod-07-slot's air proof raises Z0 by AIR_PROOF_RAISE_MM, lifting the whole
+    # ch-connecting-rod-06-slot's air proof raises Z0 by AIR_PROOF_RAISE_MM, lifting the whole
     # stack CLEAR_MM over the stock top at the lower level: the stand's bound
     # is the largest that proof tolerates, to STAND_STEP_MM.
     stand_limit = AIR_PROOF_RAISE_MM + saw_zs[0] - cap_t - t_max - CLEAR_MM
     if stand > stand_limit + 1e-6:
         raise ValueError(
             "process.saw_screw_head_stand_max_mm leaves the arbor's stack under "
-            "the stock top in ch-connecting-rod-07-slot's air proof"
+            "the stock top in ch-connecting-rod-06-slot's air proof"
         )
     if stand <= stand_limit - STAND_STEP_MM:
         raise ValueError(
@@ -958,18 +959,20 @@ def context(
     _agree(plan, "saw_touch_y_mm", touch[1])
     # The saw's Z0 on the fork's F face, over the .002 leaf.
     _agree(plan, "fork_touch_z_mm", fork_t + LEAF_MM)
-    # ch-connecting-rod-06-bore leaves T1 parked over that station, its tip CLEAR_MM over the
-    # stock top, and higher by as much as the arbor mounted in its place (its
-    # lowest point no more than saw_arbor_length_mm from the nose; T1's tip
-    # its Weldon holder and its set projection out) hangs lower than T1: the saw
-    # never moves in X or Y on a height the controller does not know.
+    # ch-connecting-rod-05-finish-2 ends with T2 (the band's 1/8 in end mill)
+    # parked over that station, its tip CLEAR_MM over the stock top, and higher
+    # by as much as the arbor mounted in its place (its lowest point no more
+    # than saw_arbor_length_mm from the nose) hangs lower than T2 (its tip the
+    # R8 collet's gauge and at least its least projection out; more out only
+    # lifts the arbor): the saw never moves in X or Y on a height the
+    # controller does not know.
     park_z = (
         t_max
         + CLEAR_MM
         + max(
             0.0,
             p["saw_arbor_length_mm"]
-            - (p["weldon_holder_gauge_mm"] + p["half_mill_projection_mm"]),
+            - (p["r8_collet_gauge_mm"] + p["eighth_mill_projection_min_mm"]),
         )
     )
     _agree(plan, "saw_park_z_mm", park_z)
@@ -992,9 +995,6 @@ def context(
         )
     through = p["through_mm"]
     bore_levels = _levels(ring_far, ring_near - through, level_max)
-    bore_rpm, bore_feed = _setting(plan, shop, "bore")
-    if _setting(plan, shop, "bore rough") != (bore_rpm, bore_feed):
-        raise ValueError("'bore rough' runs at another setting than 'bore'")
     if not math.isclose(_cut(plan, "bore", "radial_woc_mm"), bore_finish, abs_tol=1e-6):
         raise ValueError("'bore' radial_woc_mm is not process.bore_finish_mm")
 
@@ -1377,10 +1377,11 @@ def context(
             _arc("G2", a, c, lead),
             f"G0 Z{clear2:.3f}",
         ]
-    # T1 parked for the saw's mounting and touch-off (Setup 5): up to the
-    # park height, then along X past the crowns, then along Y over the fork
-    # against the fixed jaw.
-    bore += [
+    # T2 parked for the saw's mounting and touch-off (Setup 5) at the end of
+    # ch-connecting-rod-05-finish-2, after the band: up to the park height,
+    # then along X past the crowns, then along Y over the fork against the
+    # fixed jaw.
+    band2 = band2 + [
         f"G0 Z{_r(park_z):.3f}",
         f"G0 X{_r(touch[0]):.3f}",
         f"G0 Y{_r(touch[1]):.3f}",
@@ -1711,20 +1712,6 @@ def context(
             3,
         ),
         job(
-            "bore",
-            "bore the rings",
-            "em-half",
-            em,
-            "endmill",
-            bore_rpm,
-            bore_feed,
-            plunge,
-            "two",
-            stock_two,
-            bore,
-            em_flutes,
-        ),
-        job(
             "slot_light",
             "saw the fork slots, light pass",
             "saw",
@@ -1808,6 +1795,11 @@ def context(
             3,
         ),
     ]
+    # ch-connecting-rod-05-finish-2's T1 section is one Job: the finish, then
+    # the bores, on one setting (checked above), before T2 cuts the band.
+    next(j for j in jobs if j["ops"][0][0] == "finish_2")["ops"].append(
+        ["bore", "bore the rings", bore]
+    )
 
     # Keep-outs: the jaws beside the load from Z0 (side 2 up) or the
     # plate (side 1 up) to their top; the islands below their faces; each
@@ -2077,8 +2069,15 @@ def context(
         t_max,
         [tn["em-half"], tn["em-eighth"]],
         [em_rpm, e8_rpm],
-        end_levels[-1],
+        min(end_levels[-1], bore_levels[-1]),
     )
+    # The rings as T1 leaves them: each an annulus round its bore's wall at
+    # the band's middle (no cut past it), for the finish, the bores and the
+    # band after them.
+    rb = bore_d / 2
+    bored = [
+        {**c, "inner": rb} if c["name"].startswith("ring") else c for c in circles
+    ]
     pts = [q for yc in centres for q in pocket_points(yc, slot_floor_x - r)]
     end_pts = []
     for yc in centres:
@@ -2102,7 +2101,7 @@ def context(
             {
                 "radius": r,
                 "boxes": jaws2 + boxes + frames_of(t_max),
-                "circles": circles,
+                "circles": bored,
             },
         ],
         [f"{name}@1", "rapids_clear", {"z_top": t_max}],
@@ -2119,16 +2118,28 @@ def context(
         [
             f"{name}@1",
             "keep_out",
-            {"radius": r8, "boxes": jaws2 + frames_of(t_max), "circles": circles},
+            {"radius": r8, "boxes": jaws2 + frames_of(t_max), "circles": bored},
         ],
-        # As ch-connecting-rod-01-rough-2 to ch-connecting-rod-03-finish-1's corners and ring.
+        # As ch-connecting-rod-01-rough-2 to ch-connecting-rod-03-finish-1's corners and ring
+        # (the pocket's anticlockwise loops round the ring island).
         [
             f"{name}@0",
             "arcs",
             {
                 "z_top": t_max,
-                "centres": fork_corners + rings,
+                "centres": fork_corners,
                 "part": "inside",
+                "cut": "conventional",
+            },
+        ],
+        [
+            f"{name}@0",
+            "arcs",
+            {
+                "z_top": t_max,
+                "centres": rings,
+                "part": "inside",
+                "radius": ring_re,
                 "cut": "conventional",
             },
         ],
@@ -2160,12 +2171,24 @@ def context(
             for arc, cut in (("G3", "conventional"), ("G2", "climb"))
         ),
     ]
-
-    name = "ch-connecting-rod-06-bore"
-    expect += common(name, t_max, [tn["em-half"]], [bore_rpm], bore_levels[-1])
+    # The bores, in the same T1 section after the finish: each rough and
+    # finish circle inside its bore, the part outside, conventional.
+    expect += [
+        [
+            f"{name}@0",
+            "arcs",
+            {
+                "z_top": t_max,
+                "centres": rings,
+                "radius": radius,
+                "part": "outside",
+                "cut": "conventional",
+            },
+        ]
+        for radius in (rough_rr, finish_rr)
+    ]
     bore_elements = []
     for k, yc in enumerate(centres):
-        rb = bore_d / 2
         # The centre as the post prints it (a radial move in or out is then
         # square to the bore, not a hair against its way); quarters from 45°
         # off the radial moves in and out at 0°.
@@ -2183,10 +2206,8 @@ def context(
                 }
             )
     expect += [
-        [name, "rapids_clear", {"z_top": t_max}],
-        [name, "air_feed", {"z_top": t_max}],
         [
-            name,
+            f"{name}@0",
             "outline",
             {
                 "elements": bore_elements,
@@ -2197,6 +2218,11 @@ def context(
                         "x": [rx - big_r, rx + big_r],
                         "levels": [_r(z) for z in bore_levels],
                     }
+                ],
+                # The finish before the bores in this section runs outside
+                # the rings (check_keep_out keeps it off them).
+                "within": [
+                    {"centre": [_r(rx), _r(yc)], "radius": big_r} for yc in centres
                 ],
                 # Each finish lap's half-circle lead-in and lead-out, inside
                 # the roughed bore at its full depth.
@@ -2213,7 +2239,6 @@ def context(
                 "part": "left",
             },
         ],
-        [name, "keep_out", {"radius": r, "boxes": jaws2}],
     ]
 
     # The arbor round the saw, part by part: its reach from the saw's lower
@@ -2248,7 +2273,7 @@ def context(
             out.append(moved)
         return out
 
-    name = "ch-connecting-rod-07-slot"
+    name = "ch-connecting-rod-06-slot"
     expect += [
         [name, "tool_changes", {"z_top": t_max, "tools": [], "loads_first": False}],
         [name, "spindle", {"rpm": [[saw_rpm]]}],
@@ -2314,7 +2339,7 @@ def context(
                 ]
             )
 
-    name = "ch-connecting-rod-08-pin"
+    name = "ch-connecting-rod-07-pin"
     expect += common(
         name,
         t_max,
@@ -2342,7 +2367,7 @@ def context(
         ]
     expect.append([f"{name}@2", "feed_out", {"z_top": fork_t}])
 
-    name = "ch-connecting-rod-09-outline"
+    name = "ch-connecting-rod-08-outline"
     expect += common(
         name,
         t_max,
