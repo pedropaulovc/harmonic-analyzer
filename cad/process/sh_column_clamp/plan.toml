@@ -994,7 +994,7 @@ machine_ref = "pm-30mv"
 holding = "As {{setup.outside-faces}}: its 1-3/8 in parallels and its work stop stay. A back (K1–K3), mating face M down on both parallels, machined B against the FIXED jaw, machined Top against the MOVING jaw, its LEFT end against the work stop's rod. Close the vise, then tap it down onto both parallels after the final tightening. Its LEFT end becomes the near side N: the hole stations count from it."
 programs = ["sh-column-clamp-back-08-spot", "sh-column-clamp-back-09-drill", "sh-column-clamp-back-10-tap-1", "sh-column-clamp-back-11-tap-2"]
 zero = { offset = "`G54`", x = "the LEFT end (N), the part to +X", y = "the fixed jaw's face (B), +Y toward it", z = "the parallels' top (the mating face)" }
-datum = "Programs sh-column-clamp-back-08-spot to sh-column-clamp-back-11-tap-2. Tap drills at X {{cad.ear_near_x_in:.3f}} and {{cad.ear_far_x_in:.3f}} in, Y −{{cad.ear_height_in:.3f}} in. X0, Y0, Z0 and the work stop stand from {{setup.outside-faces}}. Each file runs on all three backs before the next file: each back goes back in with its scribed N end against the work stop."
+datum = "Programs sh-column-clamp-back-08-spot to sh-column-clamp-back-11-tap-2. Tap drills at X {{cad.ear_near_x_in:.3f}} and {{cad.ear_far_x_in:.3f}} in, Y −{{cad.ear_height_in:.3f}} in. X0, Y0, Z0 and the work stop stand from {{setup.outside-faces}}. Each tool runs on all three backs before the next tool (the two tap files share T5 and run back to back on each back): each back goes back in with its scribed N end against the work stop."
 diagram = { file = "diagrams/drill.svg", alt = "A back, outside face up on the two parallels: the #29 drill through the near tap drill, its point past the mating face between the parallels; the work stop's rod against its LEFT end (N)." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.mating_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.drill_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{process.mating_level_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -1033,7 +1033,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "check-tap-hole-x"
 instruction = "Every back, still clamped after its sh-column-clamp-back-09-drill: read each hole's X from N (calipers from the left end over the largest pin gauge that slips in, less half its Ø). Write both readings on this traveler with the blank's number: {{setup.inspect-deburr-black-enamel}} checks them against the bore."
-inspection = "Near hole {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}} and far hole {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} from N ({{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}} about the bore, which the pair bore in {{setup.seat-check-pair-bore}} puts {{cad.bore_location_in:.3dot}} from N). Outside: the hole is drilled off its place: scrap it and make another from {{setup.saw-blanks}}; take X0 on N again and reset the work stop before the next back."
+inspection = "Near hole {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}} and far hole {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} from N ({{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}} about the bore, which the pair bore in {{setup.seat-check-pair-bore}} puts {{cad.bore_location_in:.3dot}} from N). Outside: scrap it ({{setup.saw-blanks}}); read the other backs' spots (rim + half Ø) before drilling, scrap any outside; re-take X0 and reset the stop before spotting a new one."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ear_near_x_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.ear_far_x_band_mm}}" },
@@ -1042,7 +1042,7 @@ gauge_checks = [
 [[setups.operations]]
 id = "check-tap-hole-y"
 instruction = "First back only, after its X check: unclamp it and check each hole's height on the surface plate before the next back is drilled."
-inspection = "Each hole from B (Y) {{cad.ear_height_min_in:.3dot}}–{{cad.ear_height_max_in:.3dot}}: the part on B on the surface plate, the height gauge over the slip-in pin less half its Ø. Outside: the hole is drilled off its place: scrap it and make another from {{setup.saw-blanks}}; take Y0 on the fixed jaw again and seat B on it before the next back."
+inspection = "Each hole from B (Y) {{cad.ear_height_min_in:.3dot}}–{{cad.ear_height_max_in:.3dot}}: the part on B on the surface plate, the height gauge over the slip-in pin less half its Ø. Outside: scrap it ({{setup.saw-blanks}}); read the other backs' spots (rim + half Ø) before drilling, scrap any outside; re-take Y0 before spotting a new one."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.ear_height_band_mm}}" }]
 
 [[setups.operations]]
@@ -1147,7 +1147,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "check-ear-holes"
 instruction = "First front only (and after any stop or vise move): unclamp and check each hole's X from N (calipers over slip-in pin less half its Ø) and Y from B on the surface plate (height gauge over pin less half its Ø)."
-inspection = "From N: near {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}}, far {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} (MIN EAR WALL {{cad.ear_wall_min_in:.3dot}}); from B: {{cad.ear_height_min_in:.3dot}}–{{cad.ear_height_max_in:.3dot}}.\nStop: Outside: scrap ({{setup.saw-blanks}}); re-probe X0/Y0 and reset stop before next front."
+inspection = "From N: near {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}}, far {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} (MIN EAR WALL {{cad.ear_wall_min_in:.3dot}}); from B: {{cad.ear_height_min_in:.3dot}}–{{cad.ear_height_max_in:.3dot}}.\nStop: Outside: scrap ({{setup.saw-blanks}}). The other fronts were spotted on the same zero: read each spot's centre from N and from B (to its rim plus half its Ø) before drilling it and scrap any outside the band; re-probe X0/Y0 and reset the stop before spotting a replacement."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ear_near_x_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.ear_far_x_band_mm}}" },
