@@ -830,7 +830,7 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"],
 [[setups.operations]]
 id = "degrease-plate"
 steps = [
-  { kind = "action", text = "Before the first blank: mic its mid-length thickness for {{op.check-stack}}. Take the four edge clamps out, each with its screw, O-ring and any shim; they go back finger tight after the last strap is freed." },
+  { kind = "action", text = "Before the first blank: mic its mid-length thickness for {{op.check-stack}}. Take the four edge clamps out, each with its screw, O-ring and any shim; they stay out until the last strap is cut." },
   { kind = "action", text = "Each blank: blow out and wipe the counterbore and its thread. Degrease the plate top over the blank's place and the blank's face 1 with isopropyl alcohol; wipe both dry." },
 ]
 
@@ -974,7 +974,7 @@ steps = [
 id = "clean-strap"
 steps = [
   { kind = "action", text = "Lay strap tape-up on the surface plate; hold flat close to the peel line and peel its tape back on itself along its length. Clean CA spots with acetone, tape adhesive with isopropyl alcohol." },
-  { kind = "action", text = "Peel the plate's tape and wipe the plate. First strap: on through {{op.check-flatness}} and the inspection before the next is bonded. Next blank from {{op.degrease-plate}}." },
+  { kind = "action", text = "Peel the plate's tape, wipe the plate. First strap: on through {{op.check-flatness}} and the inspection before the next is bonded. Next blank from {{op.degrease-plate}}; after the last, the edge clamps back finger tight." },
 ]
 
 [[setups.operations]]
