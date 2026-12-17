@@ -2860,7 +2860,9 @@ def test_base_hole_mill_setup_states_table_orientation() -> None:
     """#2377: DRO Y reaches ~8.74 in (> PM-30MV's 7.09 in Y travel), so 8M-8N
     put MHA-FR-01's hole-table Y axis along mill X with X datum to column."""
     assert "HOLE-TABLE Y ALONG MILL X" in drawing.BANK_STEPS
-    assert "HOLE-TABLE X DATUM TO COLUMN" in drawing.BANK_STEPS
+    assert "TRAM ITS HOLE-TABLE X DATUM FACE PARALLEL TO MILL X, FACING THE COLUMN" in _flat(
+        drawing.BANK_STEPS
+    )
 
 
 def test_arbor_collar_step_match_drills_the_arbor_through_the_collar() -> None:

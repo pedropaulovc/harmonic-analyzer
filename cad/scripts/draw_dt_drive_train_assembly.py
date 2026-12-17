@@ -1970,9 +1970,12 @@ BANK_STEPS = _note_text(
         # #2377: DRO Y reaches ~8.74 in (past PM-30MV's 7.09 in / 180 mm Y
         # reach), so sheet Y lies along mill table X (23 in travel) and sheet X
         # (6.62 in reach) lies along table Y with the X datum face toward the
-        # column and the cantilevered base overhang supported.
+        # column and the cantilevered base overhang supported.  The tram names
+        # its face and what it is trammed to, as 10B does (machinist review
+        # of #4617: "PAD" was an undefined label).
         "8M. PUT MHA-FR-01 (NO CONE SET) ON MILL, HOLE-TABLE Y ALONG MILL X.",
-        "8N. TRAM PAD WITH OVERHANG SUPPORTED, HOLE-TABLE X DATUM TO COLUMN.",
+        "8N. WITH THE MHA-FR-01 OVERHANG SUPPORTED, TRAM ITS HOLE-TABLE X DATUM FACE "
+        "PARALLEL TO MILL X, FACING THE COLUMN.",
         "8P. STAND THE FRONT MHA-DT-02 ALONE ON THE MANDREL, ON THE BASE.",
         "8Q. EDGE-FIND BOTH MHA-FR-01 HOLE-TABLE DATUM FACES (SEE ITS PRINT).",
         f"{DRO_ZERO_STEP}. ZERO DRO X AND Y ON THE 8Q DATUM FACES.",
@@ -2798,8 +2801,8 @@ _CRANK_CONTINUED_HEADING = f"ASSEMBLY SEQUENCE CONT. - CRANK {CODE_KEY_POINTER}"
     (CRANK_CONTINUED_FROM, _CRANK_CONTINUED_HEADING),
 )
 _BANK_CONTINUED_HEADING = "ASSEMBLY SEQUENCE CONT. - CYLINDER BANK"
-BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}U"
-BANK_LAST_FROM = f"{steps.step_number('cylinder-bank-located')}P"
+BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}T"
+BANK_LAST_FROM = f"{steps.step_number('cylinder-bank-located')}L"
 BANK_PRIMARY, BANK_CONTINUED, BANK_LAST = _split_sequence_chain(
     BANK_STEPS,
     (BANK_CONTINUED_FROM, _BANK_CONTINUED_HEADING),
