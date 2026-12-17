@@ -527,8 +527,9 @@ def build(adapter) -> dict[str, str]:
     )
 
     # Tip-block locating dowel (rule-23 retention, owner ruling 2026-11-07
-    # (MHA-DT-00 rubric sample, PR #2248)): the .0630 slip ream
-    # through the plate, match-drilled with MHA-DT-21 at assembly and modelled
+    # (MHA-DT-00 rubric sample, PR #2248)): the #52 slip hole (owner ruling
+    # 2026-11-24, fit audit question 11) through the plate, drilled with
+    # MHA-DT-21 at assembly and modelled
     # at its nominal station, as the lift rod's pin hole is.  Through both
     # ways from the Top plane like the notch cap.
     tip_dowel = SketchDims()

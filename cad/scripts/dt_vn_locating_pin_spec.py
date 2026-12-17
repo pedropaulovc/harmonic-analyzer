@@ -7,7 +7,7 @@ dowel, which locates the MHA-DT-21 cone tip block on the MHA-DT-20 cone
 swing platform beside its single hold-down screw, so the block cannot turn
 on it.  It is bonded (LOCTITE 638) to the floor of the MHA-DT-21 foot's
 blind 1/16 drilled hole and is a slip fit in the MHA-DT-20 plate's #52 thru
-hole, the two drilled at MHA-DT-00 step 2 (owner ruling 2026-11-24, fit
+hole, the two drilled at MHA-DT-00 step 3 (owner ruling 2026-11-24, fit
 audit question 11; was a press in a .0620 ream and a slip in a .0630 ream).
 
 Both holes are made at assembly; each host owns its hole's station,

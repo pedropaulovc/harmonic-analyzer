@@ -1259,12 +1259,15 @@ Catalog specifications checked on September 10, 2026:
   diameter +0.0001 to +0.0003 in over nominal (the family band, positive; a
   search-index summary filing it under "undersized" is wrong), 3/8 in long,
   end shape "Round x Chamfer", Rockwell C47 minimum, ASME B18.8.2, 750 lbf
-  double shear, $12.74 per package of 50. No recommended hole size is stated;
-  `dt_vn_locating_pin_spec.py` owns the .0620 REAM_H7 press hole and checks
-  the press window (.0001 to .0008 in). It is the tip-block locating dowel:
-  pressed to the floor of the MHA-DT-21 foot's blind .0620 ream, a slip fit
-  in the MHA-DT-20 plate's .0630 thru ream, match-drilled at MHA-DT-00
-  step 2. `diag_build_98381A417.py` models the plain nominal cylinder;
+  double shear, $12.74 per package of 50. No recommended hole size is stated.
+  It is the tip-block locating dowel: bonded (LOCTITE 638) to the floor of
+  the MHA-DT-21 foot's blind 1/16 drilled hole and a slip fit in the
+  MHA-DT-20 plate's #52 thru hole, both drilled at MHA-DT-00 step 3 (owner
+  ruling 2026-11-24, fit audit question 11; it was pressed in a .0620 ream
+  and slipped in a .0630 ream). The hosts' specs own each hole and its fit
+  (`dt_cone_tip_block_spec.DOWEL_BOND_CLEARANCE_MM`,
+  `dt_cone_swing_platform_spec.TIP_DOWEL_SLIP_CLEARANCE_MM`).
+  `diag_build_98381A417.py` models the plain nominal cylinder;
   catalogue-only, no vendor model, no replica gate.
 - [90145A299](https://www.mcmaster.com/90145A299/) (`sh-vn-pivot-pin`,
   MHA-SH-VN-58, 40 installed: 20 `RodPin`, 20 `BarPin`; #2339) was read live
