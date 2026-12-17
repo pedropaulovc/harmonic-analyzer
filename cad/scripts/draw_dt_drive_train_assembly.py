@@ -5352,6 +5352,15 @@ def _place_continuation_sheet(adapter: Any, facts: SourceFacts) -> list[str]:
     return _stack_sheet_note_fields(adapter, facts, CONTINUATION_SHEET)
 
 
+def _place_cone_base_sheet(adapter: Any, facts: SourceFacts) -> list[str]:
+    _activate_sheet(adapter, SHEET_NAMES[CONE_BASE_SHEET - 1])
+    _heading(adapter, CONE_BASE_SHEET)
+    _reference_iso(
+        adapter, caption="FINISHED ASSEMBLY", label="cone base reference isometric"
+    )
+    return _stack_sheet_note_fields(adapter, facts, CONE_BASE_SHEET)
+
+
 def _setting_view(
     adapter: Any, *, names: frozenset[str], model_point: tuple[float, float, float],
     centre: tuple[float, float], scale: tuple[float, float], label: str,
@@ -5964,6 +5973,8 @@ def _place_package(
     step("full-detail sheet")
     findings += _place_continuation_sheet(adapter, facts)
     step("continuation sheet")
+    findings += _place_cone_base_sheet(adapter, facts)
+    step("cone base sheet")
     cluster_views = {}
     for cluster in CLUSTER_SHEETS:
         cluster_views[cluster] = _place_cluster_view(adapter, cluster)
