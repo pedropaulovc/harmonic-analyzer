@@ -1390,7 +1390,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     model's depth, and ms-stop-block-06-rebate (Z0) and ms-stop-block-10-thumb (Y0, the fixed jaw) are set on that
     faced mating face: their frames here stand on it, the ``rebate`` and
     ``thumb`` frames moved along model Z. The tap files (ms-stop-block-11-thumb-tap to ms-stop-block-13-plate-tap-2) are a tap
-    guide by hand and cut nothing; the plate holes' #49 pilots are drilled
+    guide by hand and cut nothing; the plate holes' #50 pilots are drilled
     from MHA-MS-03's ms-stop-plate-01-pair-pilot, not here."""
     p = inputs.plan["parameters"]
     (x0, x1), (y0, y1), (_z0, z1) = next(job["stock"] for job in ctx["jobs"] if job["frame"] == "back")
@@ -1451,7 +1451,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
             "name": "plate pilots plugged",
             "kind": "left",
             "within": [[0.0, length], [0.0, floor], [-shift, plug_bottom]],
-            "reason": "the two #2-56 holes are drilled #49 from MHA-MS-03's ms-stop-plate-01-pair-pilot and tapped by hand (Setup 14); the plugs touch the mating-face aim strip, so the box is that strip's below the rebate",
+            "reason": "the two #2-56 holes are drilled #50 from MHA-MS-03's ms-stop-plate-01-pair-pilot and tapped by hand (Setup 14); the plugs touch the mating-face aim strip, so the box is that strip's below the rebate",
             "max_mm": plug_r,
         },
         {

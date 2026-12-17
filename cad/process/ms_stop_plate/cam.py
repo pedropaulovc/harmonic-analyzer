@@ -5,7 +5,7 @@ part's exported ``features.toml`` and the plan/shop TOML, then runs
 :func:`build` inside headless FreeCAD (``freecadcmd``) with that context and
 checks the posted G-code against :func:`expectations`. The plate's sizes and
 both holes come from the feature export (their stations from the locating
-end, their height from the locating edge, the #49 pair pilot's diameter and
+end, their height from the locating edge, the #50 pair pilot's diameter and
 its depth in MHA-MS-02); the stack, the spot, the pecks and the tips from
 ``plan.toml`` ``[parameters]`` and ``milling_cuts``; the drills' diameters
 from ``shop/``. Every path is written here (``rt.custom``). Typed here,
@@ -16,7 +16,7 @@ clearance heights and the vise jaws' depth (keep-out shapes only).
 Route (``plan.toml``): the plate is cut and filed at the bench; on the mill
 it lies seating face down on its finished MHA-MS-02 block, the two gripped
 together across their .84 length on 1 in parallels, locating ends on the
-fixed jaw. ms-stop-plate-01-pair-pilot spots both holes with the #1 centre drill and drills the #49
+fixed jaw. ms-stop-plate-01-pair-pilot spots both holes with the #1 centre drill and drills the #50
 pilots through the plate into the block, .300 below the block face. ms-stop-plate-02-open:
 the plate turned over about its long axis on the same block, its pilots over
 the block's open window; the #41 opens both through into the window.
@@ -54,7 +54,7 @@ LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the files and the scrapers are not).
-CAM_TOOLS = ("spot", "drill-49", "drill-41")
+CAM_TOOLS = ("spot", "drill-50", "drill-41")
 IN = 25.4
 # ANSI #1 combined drill and countersink, 60° included (the carbide set's
 # trade size 1, "for 3/64 in drill bit"): the shop record names the set, not
@@ -290,10 +290,10 @@ def context(
     p = plan["parameters"]
     length, height, thickness = g["length"], g["height"], g["thickness"]
 
-    d49 = _shop_tool(plan, shop, "drill-49")["diameter_mm"]
+    d50 = _shop_tool(plan, shop, "drill-50")["diameter_mm"]
     d41 = _shop_tool(plan, shop, "drill-41")["diameter_mm"]
-    if not math.isclose(d49, g["pilot_dia"], abs_tol=1e-4):
-        raise ValueError(f"#49 Ø{d49} is not the declared pair pilot Ø{g['pilot_dia']}")
+    if not math.isclose(d50, g["pilot_dia"], abs_tol=1e-4):
+        raise ValueError(f"#50 Ø{d50} is not the declared pair pilot Ø{g['pilot_dia']}")
     for hole in g["holes"]:
         if not hole["dia"][0] <= d41 <= hole["dia"][1]:
             raise ValueError(
@@ -301,8 +301,8 @@ def context(
             )
     if not math.isclose(_cut(plan, "plate open", "cutter_dia_mm"), d41, abs_tol=1e-6):
         raise ValueError("'plate open' cutter_dia_mm is not the #41's")
-    if _cut(plan, "pair pilot", "cutter_dia_mm") != d49:
-        raise ValueError("'pair pilot' cutter_dia_mm is not the #49's")
+    if _cut(plan, "pair pilot", "cutter_dia_mm") != d50:
+        raise ValueError("'pair pilot' cutter_dia_mm is not the #50's")
 
     # The stack in the vise: the plate's nominal on the block, below the jaw
     # tops; the pilot's full diameter at the declared depth in the block.
@@ -315,7 +315,7 @@ def context(
             "the stack stands above the jaw tops: the plate is not gripped"
         )
     _agree(plan, "vise_inset_mm", -(p["vise_jaw_width_mm"] - height) / 2)
-    pilot_tip = -(thickness + g["pilot_depth"] + _point(d49))
+    pilot_tip = -(thickness + g["pilot_depth"] + _point(d50))
     _agree(plan, "pilot_tip_height_mm", pilot_tip)
     if p["block_depth_mm"] + pilot_tip + thickness <= 0:
         raise ValueError("the pilot's point breaks through the block's back")
@@ -329,12 +329,12 @@ def context(
         _cut(plan, "pair spot", "cutter_dia_mm"), spot_dia, abs_tol=1e-6
     ):
         raise ValueError("'pair spot' cutter_dia_mm is not process.spot_dia_mm")
-    if spot_dia >= d49:
-        raise ValueError("the spot is not under the #49: it would chamfer the block")
+    if spot_dia >= d50:
+        raise ValueError("the spot is not under the #50: it would chamfer the block")
     spot_depth = _spot_depth(spot_dia)
     if spot_depth - thickness >= g["pilot_depth"]:
         raise ValueError(
-            "the spot reaches past the #49's full-diameter depth in the block"
+            "the spot reaches past the #50's full-diameter depth in the block"
         )
     peck = p["pilot_peck_mm"]
     op = _op_with_cut(plan, "pair pilot")[0]
@@ -417,9 +417,9 @@ def context(
         "feed": speeds["pair spot"][1],
         "plunge": speeds["pair spot"][1],
     }
-    d49_tool = {
-        "tool": "drill-49",
-        "dia": d49,
+    d50_tool = {
+        "tool": "drill-50",
+        "dia": d50,
         "shape": "drill",
         "tip_angle": DRILL_POINT_DEG,
         "rpm": speeds["pair pilot"][0],
@@ -454,14 +454,14 @@ def context(
             ],
         },
         {
-            **d49_tool,
+            **d50_tool,
             "frame": "pair",
             "label": "pair pilot",
             "stock": stocks["pair"],
             "ops": [
                 [
                     "pair_pilot",
-                    "drill both #49 pilots into the block",
+                    "drill both #50 pilots into the block",
                     [
                         line
                         for xy in centres["pair"]
@@ -521,7 +521,7 @@ def context(
             "tool_changes",
             {
                 "z_top": jaw_top,
-                "tools": [tn["spot"], tn["drill-49"]],
+                "tools": [tn["spot"], tn["drill-50"]],
                 "loads_first": True,
             },
         ],
@@ -536,7 +536,7 @@ def context(
     for k, checks in enumerate(
         (
             hole_checks("pair", -spot_depth, CENTRE_DRILL["body_mm"] / 2),
-            hole_checks("pair", pilot_tip, d49 / 2),
+            hole_checks("pair", pilot_tip, d50 / 2),
         )
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
@@ -631,7 +631,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     thickness the sheet's as rolled: the outer face's band, nominal the
     drawing's (the model's). The seating face lies on the block, so the
     outer face (ms-stop-plate-01-pair-pilot's top) moves with the thickness. Both programs cut in
-    their own frames; the #49's run into the block below is not this part."""
+    their own frames; the #50's run into the block below is not this part."""
     g = _geometry(inputs.features)
     f = inputs.features["features"]
     band = f["outer_face"]["thickness"]

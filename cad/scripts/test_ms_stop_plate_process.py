@@ -82,7 +82,7 @@ def _findings(ctx: dict, out: Path) -> list:
 
 
 def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
-    assert ctx["numbers"] == {"spot": 1, "drill-49": 2, "drill-41": 3}
+    assert ctx["numbers"] == {"spot": 1, "drill-50": 2, "drill-41": 3}
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
     assert ctx["manual"] == {}
 
@@ -112,7 +112,7 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
     [
         ("pilot_tip_height_mm", -8.6, "pilot_tip_height_mm"),
         ("open_tip_height_mm", -1.5, "open_tip_height_mm"),
-        ("spot_dia_mm", 1.9, "not under the #49"),
+        ("spot_dia_mm", 1.9, "not under the #50"),
         ("stack_height_mm", 14.0, "stack_height_mm"),
         ("parallel_height_mm", 38.1, "stack_below_jaw_top_mm"),
         ("vise_inset_mm", -60.0, "vise_inset_mm"),
@@ -139,8 +139,8 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
 @pytest.mark.parametrize(
     ("key", "old", "new", "check"),
     [
-        # The #49 pilot stopped short of the block's tap drill depth.
-        ("pair_pilot", "G1 Z-9.193 F{feed}", "G1 Z-8.500 F{feed}", "holes"),
+        # The #50 pilot stopped short of the block's tap drill depth.
+        ("pair_pilot", "G1 Z-9.170 F{feed}", "G1 Z-8.500 F{feed}", "holes"),
         # The #41 stopped inside the plate: the hole is not open through.
         ("plate_open", "G1 Z-2.276 F{feed}", "G1 Z-0.800 F{feed}", "holes"),
         # A rapid down into the plate instead of to the R plane.

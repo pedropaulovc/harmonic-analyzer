@@ -13,7 +13,7 @@
 # block mating face up on 1 in parallels, the plate on it seating face down,
 # the two gripped together across their .84 length, locating ends on the
 # fixed jaw, locating edges flushed with a 1-2-3 block; spot each hole with
-# the #1 carbide centre drill and drill the #49 pilot through the plate into
+# the #1 carbide centre drill and drill the #50 pilot through the plate into
 # the block to its .30 tap-drill depth; Setup 4 (ms-stop-plate-02-open): the plate
 # turned over about its long axis on the same block, so its pilots stand over
 # the block's open window (MHA-MS-02 .336-.470 above its locating edge), and
@@ -45,7 +45,7 @@
 # the ball's centre), the ball's section is .0026-.0066 short of its
 # equator: it meets the plate's edge unless the block stands that far proud
 # of it (the Holding flushes the two on a 1-2-3 block), and even then X0 is
-# off by less than that step, against the #41's .0115 a side over the #49
+# off by less than that step, against the #41's .013 a side over the #50
 # pilot it follows. The probe body (bottom 1.358 over the ball's centre)
 # clears the jaw tops (.25 over the plate) by 1.09; the ball, Ø.118, goes
 # down between the jaws (.84 apart) at the plate's middle. Every program
@@ -62,7 +62,7 @@
 # NC (cam:ms_stop_plate, cad/process/ms_stop_plate/cam.py): ms-stop-plate-01-pair-pilot,
 # ms-stop-plate-02-open. Program names, the [parameters] and the milling_cuts names are a
 # contract with that recipe. Tool numbers are the places in the tools list
-# among the mill's tools: T1 #1 carbide centre drill, T2 #49, T3 #41.
+# among the mill's tools: T1 #1 carbide centre drill, T2 #50, T3 #41.
 title = "Stop plate"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -119,15 +119,15 @@ stack_below_jaw_top_mm = 6.3373
 # The stack centred along the jaws: (jaw width − its .56 along them)/2 in.
 vise_inset_mm = -72.2249
 # Spot: the #1 carbide 60° centre drill (shop centre-drills-carbide-60: 3/64
-# pilot, 1/8 body) to Ø.065, under the #49, so no chamfer reaches the block:
-# its pilot runs about .018 into the block, inside the #49's Ø.073.
+# pilot, 1/8 body) to Ø.065, under the #50, so no chamfer reaches the block:
+# its pilot runs about .018 into the block, inside the #50's Ø.070.
 spot_dia_mm = 1.651
-# #49 pilot: pecks of .050 with full retracts, its cylindrical depth .30
+# #50 pilot: pecks of .050 with full retracts, its cylindrical depth .30
 # below the block face (the MHA-MS-02 tap drill depth; the plate's declared
 # pair_pilot_depth_in_mate) with the plate's nominal .040 above it. cam.py
-# checks the tip: −(1.016 + 7.62 + the #49's 118° point 0.557).
+# checks the tip: −(1.016 + 7.62 + the #50's 118° point 0.534).
 pilot_peck_mm = 1.27
-pilot_tip_height_mm = -9.193
+pilot_tip_height_mm = -9.170
 # #41 opening: its full Ø .4 mm past the thickest plate (.045, the title
 # block's .040 ±.005) into the block's window; cam.py checks the tip:
 # −(1.143 + 0.4 + its point 0.733).
@@ -139,16 +139,17 @@ open_tip_height_mm = -2.276
 # MHA-MG-02 records), over 2800 rpm on all three tools, so 2800; AutoDrill
 # "Suggested drilling feed rates", Brass: 1/16 in .001 in/rev, a size between
 # two columns taking the lower one's feed: 2800 × .001 = 2.8 in/min on the
-# centre drill's 3/64 pilot, the #49 (.073) and the #41 (.096).
+# centre drill's 3/64 pilot, the #50 (.070) and the #41 (.096).
 hole_rpm = 2800
 hole_feed_per_min_mm = 71.12
 # Machine-capacity inputs (mm): heights from the table, tool lengths from
 # spindle nose to tip.
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
-# ASME B94.11M jobber lengths, overall: #49 1-7/8 in, #41 2-1/8 in; the #1
+# Jobber lengths, overall (Triumph Twist Drill wire-size jobber table, read
+# 2026-12-17: #50 1 in flute, 2 in overall; #41 1-3/8 in, 2-3/8 in); the #1
 # combined drill and countersink 1-1/4 in.
-drill_49_oal_mm = 47.625
-drill_41_oal_mm = 53.975
+drill_50_oal_mm = 50.8
+drill_41_oal_mm = 60.325
 centre_drill_oal_mm = 31.75
 
 [plans]
@@ -160,9 +161,9 @@ name = "T1 #1 carbide centre drill, 60°"
 short = "T1 #1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
-id = "drill-49"
-name = "T2 #49 drill"
-ref = "drill-49"
+id = "drill-50"
+name = "T2 #50 drill"
+ref = "drill-50"
 [[tools]]
 id = "drill-41"
 name = "T3 #41 drill"
@@ -324,8 +325,8 @@ machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The finished MHA-MS-02 block (from its traveler's {{setup.block.deburr-pair}}, all but its 2-56 taps) lying on them, its mating face up (the window open upward), its LOCATING END against the FIXED jaw. This plate on it, seating face down, its LOCATING END against the fixed jaw too. Close the jaws lightly across the .84 length, hold a 1-2-3 block against both locating edges and tap the plate until both edges touch it, then tighten. Never grip across the .56 height: it would bend the block's .09 window roof."
 zero = { offset = "`G54`", x = "the locating edges (RIGHT side), the pair to −X", y = "the fixed jaw's face (the locating ends), +Y toward it", z = "the plate's top" }
 datum = "Program ms-stop-plate-01-pair-pilot. Holes at Y −{{cad.clearance_hole_1_station_in:.3f}} and −{{cad.clearance_hole_2_station_in:.3f}}, X −{{cad.clearance_hole_1_height_in:.3f}}."
-diagram = { file = "diagrams/pair.svg", alt = "The MHA-MS-02 block mating face up on two 1 in parallels with this plate on it, the two gripped across their length, locating ends on the fixed jaw; the #49 drill, to scale, at the end of its feed in the pilot by the locating ends, {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} into the block; the 1-2-3 block that flushed the locating edges is taken away before drilling (not shown)." }
-envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", 5.08], y_span_mm = ["{{cad.envelope_x_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.stack_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.stack_height_mm}}", "{{process.pilot_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_49_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
+diagram = { file = "diagrams/pair.svg", alt = "The MHA-MS-02 block mating face up on two 1 in parallels with this plate on it, the two gripped across their length, locating ends on the fixed jaw; the #50 drill, to scale, at the end of its feed in the pilot by the locating ends, {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} into the block; the 1-2-3 block that flushed the locating edges is taken away before drilling (not shown)." }
+envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", 5.08], y_span_mm = ["{{cad.envelope_x_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.stack_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.stack_height_mm}}", "{{process.pilot_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_50_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_x_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.stack_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, "{{cad.envelope_y_mm}}"], section_mm = { y = "{{cad.envelope_x_mm}}", z = "{{process.stack_height_mm}}" }, vise_left = "start" }
 
@@ -344,7 +345,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stop-plate-01-pair-pilot (`M6 T1`, #1 centre drill; set 2800): spot both holes Ø{{process.spot_dia_mm:in.3dot}} in the plate, under the #49."
+instruction = "Run ms-stop-plate-01-pair-pilot (`M6 T1`, #1 centre drill; set 2800): spot both holes Ø{{process.spot_dia_mm:in.3dot}} in the plate, under the #50."
 fluid = "drill"
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"
@@ -356,27 +357,27 @@ milling_cuts = [
 id = "drill-pilots"
 fluid = "drill"
 speed_kind = "spindle"
-tool = "drill-49"
+tool = "drill-50"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = [1.8542, 1.9558], depth_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm}}" }  # MHA-MS-02 2X Ø.073 +.004/0 (DRILLED HOLES)
-instruction = "Same file, `M6 T2`: #49 drill through the plate and into the block, {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} below the block face (its full diameter; the point goes on), pecks of {{process.pilot_peck_mm:in.3dot}} with full retract; set 2800."
+sizing = { kind = "band", band_mm = [1.778, 1.8796], depth_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm}}" }  # MHA-MS-02 2X Ø.070 +.004/0 (DRILLED HOLES)
+instruction = "Same file, `M6 T2`: #50 drill through the plate and into the block, {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} below the block face (its full diameter; the point goes on), pecks of {{process.pilot_peck_mm:in.3dot}} with full retract; set 2800."
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm}}"
 peck = { step_mm = 1.27, retract = "full" }
 milling_cuts = [
-  { name = "pair pilot", kind = "drill", phase = "finish", cutter_dia_mm = 1.8542, flutes = 2, rpm = 2800, feed_mm_min = "{{process.hole_feed_per_min_mm}}", stations_mm = "{{cad.clearance_hole_1_height_mm}}" },
+  { name = "pair pilot", kind = "drill", phase = "finish", cutter_dia_mm = 1.778, flutes = 2, rpm = 2800, feed_mm_min = "{{process.hole_feed_per_min_mm}}", stations_mm = "{{cad.clearance_hole_1_height_mm}}" },
 ]
 
 [[setups.operations]]
 id = "check-pilot-depth"
-instruction = "Unclamp, keep the pair together on the bench, and blow the chips out of both pilots. Check pilot depth in the block: drop the #49 drill shank-end first into each pilot; read the calipers' depth rod from the block face to the drill's end and subtract from the drill's overall length."
-inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.073 ↧ .30). Short: the next op. Deep: scrap the block and keep the plate; make another block to its {{setup.block.deburr-pair}} and run {{setup.pair-pilot-mha-ms}} again with this plate on it."
+instruction = "Unclamp, keep the pair together on the bench, and blow the chips out of both pilots. Check pilot depth in the block: drop the #50 drill shank-end first into each pilot; read the calipers' depth rod from the block face to the drill's end and subtract from the drill's overall length."
+inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.070 ↧ .30). Short: the next op. Deep: scrap the block and keep the plate; make another block to its {{setup.block.deburr-pair}} and run {{setup.pair-pilot-mha-ms}} again with this plate on it."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_band_mm}}" }]
 
 [[setups.operations]]
 id = "rework-short-pilot"
-instruction = "Only if {{op.check-pilot-depth}} found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #49 shank through both), repeat its X/Y/Z touch-offs, then enter `G10 L20 P1 Z<the DRO Z + .0100>`, the probe still in, then Setter reference with current tool. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat {{op.check-pilot-depth}}."
+instruction = "Only if {{op.check-pilot-depth}} found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #50 shank through both), repeat its X/Y/Z touch-offs, then enter `G10 L20 P1 Z<the DRO Z + .0100>`, the probe still in, then Setter reference with current tool. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat {{op.check-pilot-depth}}."
 
 [[setups]]
 id = "open-plates-holes"
@@ -450,7 +451,7 @@ gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.clearance_hole_1_
 
 [[setups.operations]]
 id = "pair-mark"
-instruction = "Pair mark: with the plate on the block, pilots aligned (a #49 shank through both), scribe one short line across the flush locating ends of the plate and the block, where they meet, so they go back together the same way. Send the block back to its own traveler (MHA-MS-02, {{setup.block.tap-plate-holes}}) for its two 2-56 bottoming taps; keep the plate with it."
+instruction = "Pair mark: with the plate on the block, pilots aligned (a #50 shank through both), scribe one short line across the flush locating ends of the plate and the block, where they meet, so they go back together the same way. Send the block back to its own traveler (MHA-MS-02, {{setup.block.tap-plate-holes}}) for its two 2-56 bottoming taps; keep the plate with it."
 
 [[setups]]
 id = "blacken"
@@ -486,4 +487,4 @@ instruction = "Only if still tight: try each screw alone in its block tap; it bi
 
 [[setups.operations]]
 id = "remake-plate"
-instruction = "A plate made again for a block already tapped: {{setup.pair-pilot-mha-ms}} as written, but the #49 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. `G10 L20 P1 Z<the DRO Z − .3000>`, the centre drill still in, then Setter reference with current tool; run the file again from its start: the spot cuts air and the #49's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops {{op.check-pilot-depth:d}}–{{op.rework-short-pilot:d}}; Setups {{setup.open-plates-holes:d}} and {{setup.deburr-inspect-pair-mark:d}} as written, the pair mark scribed anew; the block is not tapped again."
+instruction = "A plate made again for a block already tapped: {{setup.pair-pilot-mha-ms}} as written, but the #50 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. `G10 L20 P1 Z<the DRO Z − .3000>`, the centre drill still in, then Setter reference with current tool; run the file again from its start: the spot cuts air and the #50's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops {{op.check-pilot-depth:d}}–{{op.rework-short-pilot:d}}; Setups {{setup.open-plates-holes:d}} and {{setup.deburr-inspect-pair-mark:d}} as written, the pair mark scribed anew; the block is not tapped again."

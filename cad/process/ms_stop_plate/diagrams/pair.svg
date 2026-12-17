@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 3: looking along the jaws (−X into the page, the fixed jaw on the right): the MHA-MS-02 block mating face up on two 1 in parallels, this plate on it, both gripped across their .84 length, locating ends on the fixed jaw; the #49 drill at the end of its feed in the pilot near the locating ends (ms-stop-plate-01-pair-pilot drills it first). To scale at 300 px/in (11.811 px/mm) from the .84 length (252 px); jaws and parallels broken off below. #49 Ø1.8542 (the plan's milling_cuts "pair pilot") = 21.9 px, its 118° point to Z −9.193 (pilot_tip_height_mm); the drill's length out of the chuck is not on record: broken off. Hand-drawn; styles: prechips.palette. -->
+<!-- Setup 3: looking along the jaws (−X into the page, the fixed jaw on the right): the MHA-MS-02 block mating face up on two 1 in parallels, this plate on it, both gripped across their .84 length, locating ends on the fixed jaw; the #50 drill at the end of its feed in the pilot near the locating ends (ms-stop-plate-01-pair-pilot drills it first). To scale at 300 px/in (11.811 px/mm) from the .84 length (252 px); jaws and parallels broken off below. #50 Ø1.778 (the plan's milling_cuts "pair pilot") = 21.0 px, its 118° point to Z −9.170 (pilot_tip_height_mm); the drill's length out of the chuck is not on record: broken off. Hand-drawn; styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 440" width="600" height="440" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <text class="title" x="12" y="20">{{setup.pair-pilot-mha-ms}}: pair pilot, ms-stop-plate-01-pair-pilot (looking along the jaws)</text>
   <!-- Jaws: moving at the left, fixed at the right; tops 6.34 mm (.25) above the plate's top. -->
@@ -21,13 +21,13 @@
   <rect class="fixture-support" x="184" y="160" width="4" height="156"/>
   <path class="leader" d="M150 64 L184 200"/>
   <text class="label" x="74" y="58">feeler leaves, as needed</text>
-  <!-- Pilots: .150 and .690 from the locating ends (fixed jaw face), .30 below the block face, the #49's point beyond. -->
-  <path class="part-removed" d="M384.1 160 L406 160 L406 262 L395 268.6 L384.1 262 Z"/>
-  <path class="part-removed" d="M222.1 160 L244 160 L244 262 L233 268.6 L222.1 262 Z"/>
-  <!-- The #49 at the end of its feed in the near pilot. -->
-  <path class="cutter" d="M384.1 40 L384.1 262 L395 268.6 L406 262 L406 40 L403.2 36 L397.7 44 L392.3 36 L386.8 44 L384.1 40 Z"/>
+  <!-- Pilots: .150 and .690 from the locating ends (fixed jaw face), .30 below the block face, the #50's point beyond. -->
+  <path class="part-removed" d="M384.6 160 L405.5 160 L405.5 262 L395 268.3 L384.6 262 Z"/>
+  <path class="part-removed" d="M222.6 160 L243.5 160 L243.5 262 L233 268.3 L222.6 262 Z"/>
+  <!-- The #50 at the end of its feed in the near pilot. -->
+  <path class="cutter" d="M384.6 40 L384.6 262 L395 268.3 L405.5 262 L405.5 40 L402.9 36 L397.7 44 L392.4 36 L387.2 44 L384.6 40 Z"/>
   <line class="arrow" x1="370" y1="60" x2="370" y2="120"/>
-  <text class="label" x="226" y="70">#49 drill, set 2800,</text>
+  <text class="label" x="226" y="70">#50 drill, set 2800,</text>
   <text class="label" x="226" y="86">pecks {{process.pilot_peck_mm:in.3dot}}</text>
   <!-- Datums. -->
   <line class="datum" x1="440" y1="36" x2="440" y2="85"/>

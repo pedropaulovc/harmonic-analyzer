@@ -8,8 +8,8 @@
   <!-- Window: .336-.470 from the block's locating edge (now on the right), open upward, .330 deep (66 px). -->
   <rect class="paper" x="78" y="132" width="27" height="66"/>
   <rect class="hidden" x="78" y="132" width="27" height="66"/>
-  <!-- The block's own #49 pilot from Setup 3, .160 from its locating edge, .300 deep. -->
-  <path class="holes" d="M132.7 132 L147.3 132 L147.3 192 L140 196.4 L132.7 192 Z"/>
+  <!-- The block's own #50 pilot from Setup 3, .160 from its locating edge, .300 deep. -->
+  <path class="holes" d="M133 132 L147 132 L147 192 L140 196.2 L133 192 Z"/>
   <path class="leader" d="M92 190 L100 262"/>
   <text class="label" x="30" y="278">MHA-MS-02 window</text>
   <!-- Plate turned over: its locating edge now on the LEFT (X0). -->
