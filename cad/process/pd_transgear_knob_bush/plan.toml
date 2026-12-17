@@ -49,8 +49,7 @@
 # the shoulder, and a bush whose hole has run off is scrapped there. No
 # boring bar on hand trues a Ø.24 hole 1.20 deep (cad/config/shop-equipment/
 # tools-cutting.toml: the MEDA 6045000 set's smallest bar is 3/8 in, the
-# S10R-SCLCR3 has a 10 mm shank, and the Micro 100 BB-180500S, to order,
-# reaches .500 deep), so the hole is not bored true.
+# S10R-SCLCR3 has a 10 mm shank), so the hole is not bored true.
 # Setup 3: the bush turned round, .40 of its Ø.64 section in the 3-jaw over
 # a shim wrap from the shoulder, the parted end (the hub face) out: faced to
 # .866 from the shoulder, read over a .350 gauge block standing on the
