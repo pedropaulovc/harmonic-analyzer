@@ -69,8 +69,9 @@ def test_front_sliver_splits_the_front_ligament_before_outline_rough() -> None:
 
     # Setup 3 CA bead reaches 1/8 inside the front edge, and the bond check
     # uses each remaining front-waste half rather than the unsplit strip.
-    setup3 = PLAN["setups"][2]
-    ca_step = setup3["operations"][5]["steps"][0]["text"]
+    setup3 = next(s for s in PLAN["setups"] if s["id"] == "bond-plate-outline")
+    ca_op = next(op for op in setup3["operations"] if op["id"] == "apply-ca-bead")
+    ca_step = ca_op["steps"][0]["text"]
     assert "1/8 inside the front edge" in ca_step
     pieces = setup3["operations"][-1]["beam"]["bond"]["pieces"]
     front_piece = next(p for p in pieces if "front waste" in p["name"])
