@@ -463,6 +463,68 @@ def _hook_from_contacts(tr: np.ndarray, k0x, k0y, nom: Nominal) -> np.ndarray:
     return nom.hook_arm * np.sin(phi + nom.hook_skew)
 
 
+# #2434 F13: an amplitude bar holds its station on the rocker's top edge by
+# friction alone. The coefficient its oiled foot can count on is the static
+# figure for lubricated steel on steel, Machinery's Handbook 31st ed., p. 173,
+# Table 1 (from Bowden and Tabor, The Friction and Lubrication of Solids, 1950);
+# the same page gives 0.8 for clean, dry steel. MHA-CH-01 and MHA-CH-06 are
+# both oiled steel (their registry finishes).
+OILED_STEEL_STATIC_FRICTION = 0.16
+
+
+def station_hold_friction(
+    nom: Nominal, step_mm: float = 1.0, samples: int = 720
+) -> dict[str, float | bool]:
+    """The friction coefficient an amplitude bar's foot needs to keep its
+    station on the rocker's R800 top edge over a crank turn (#2434 F13).
+
+    The bar is a two-force member: the lever's pin at its top, its notch roof
+    on the arc at its foot, the channel spring loading it in compression, so
+    the arc pushes on the foot along the line from the roof's contact to the
+    top pin. At crank home that line is the arc's normal (the top pin sits at
+    the arc's centre), so nothing drives the bar along the arm. As the cam
+    lifts the rocker's bar side off level, the arc's centre swings off the pin
+    and the line leans off the normal by about the rocker's angle; the foot
+    holds while the tangent of that lean stays under the contact's static
+    friction.
+    The flat roof bridges the concave arc, so the line may pass through
+    either of its corners: both are taken, at every station of the travel
+    and every cam angle of a turn (``hook_displacement``'s poses: the contact
+    rides the rocker, the bar re-tilts to keep its pin on the lever circle).
+    Returns the worst coefficient, where it occurs, and whether a slip there
+    would carry the bar outward, away from the pivot (it carries it inward:
+    the lifted arm slopes up outward and the compressed bar slides down it)."""
+    theta = np.arange(samples) * 2.0 * math.pi / samples
+    tr = rocker_angle(theta, nom)[None, :]
+    stations = _station_grid(nom, step_mm)
+    k0x, k0y = (v[:, None] for v in _rest_contacts(stations, nom))
+    c, s = np.cos(tr), np.sin(tr)
+    kx = k0x * c - k0y * s
+    ky = k0x * s + k0y * c
+    beta = _lever_tilt(kx, ky, nom)
+    sb, cb = np.sin(beta), np.cos(beta)
+    tx = kx - (nom.contact_dx * cb - nom.contact_dy * sb) + nom.bar_len * sb
+    ty = ky - (nom.contact_dx * sb + nom.contact_dy * cb) + nom.bar_len * cb
+    ax, ay = -nom.arc_cy * s, nom.arc_cy * c  # the arc's centre rides the rocker
+    worst = np.zeros_like(kx)
+    for corner in (0.0, 2.0 * nom.contact_dx):  # the roof runs along the bar's x
+        px, py = kx - corner * cb, ky - corner * sb
+        fx, fy, nx, ny = tx - px, ty - py, ax - px, ay - py
+        # the friction the arc must put on the foot along its outward tangent,
+        # over the push along its normal: positive holds back an inward slip
+        ratio = (fx * ny - fy * nx) / (fx * nx + fy * ny)
+        worst = np.where(np.abs(ratio) > np.abs(worst), ratio, worst)
+    at = np.unravel_index(int(np.argmax(np.abs(worst))), worst.shape)
+    return {
+        "coefficient": float(abs(worst[at])),
+        "station_mm": float(stations[at[0]]),
+        "cam_deg": float(math.degrees(theta[at[1]])),
+        "rocker_deg": float(math.degrees(tr[0, at[1]])),
+        "slips_outward": bool(worst[at] < 0.0),
+        "static_friction": OILED_STEEL_STATIC_FRICTION,
+    }
+
+
 def linear_gain(nom: Nominal) -> float:
     """Ideal hook displacement per mm of station per unit cosine: the
     small-angle transfer (hook/bar-pin) * ecc / pin radius."""
@@ -1967,6 +2029,7 @@ def build_report(budget: dict[str, Any] | None = None) -> dict[str, Any]:
         },
         "gain_sensitivities": gain_sensitivities(nom),
         "finite_difference_check": finite_difference_check(nom),
+        "station_hold": station_hold_friction(nom),
         "monte_carlo": monte_carlo(budget, nom, setups),
         "closed_form": (_cf := closed_form_terms(nom, budget, setups)),
         "pair_joint": pair_joint_worst(budget, nom, setups, _cf),
@@ -2063,6 +2126,13 @@ def _print_report(r: dict[str, Any], budget: dict[str, Any]) -> None:
     p(
         f"targets: scatter MAE <= {t['scatter_mae_fs_pct']}  p99 max <= {t['scatter_p99_max_fs_pct']}  "
         f"pair expected worst <= {t['pair_consistency_max_fs_pct']}   (benchmark MAE {r['benchmark']['mae_fs_pct']}, max {r['benchmark']['max_fs_pct']})"
+    )
+    hold = r["station_hold"]
+    p(
+        f"\nstation hold (#2434 F13): the bar's foot needs friction {hold['coefficient']:.3f} "
+        f"(station {hold['station_mm']:.0f} mm, rocker {hold['rocker_deg']:+.2f} deg, a slip carries it "
+        f"{'outward' if hold['slips_outward'] else 'inward'}) against oiled steel's static "
+        f"{hold['static_friction']:.2f}"
     )
     p("\n## 4. Terms that are not part tolerances")
     p(json.dumps(r["closed_form"], indent=2))
@@ -2206,6 +2276,13 @@ def budget_closes(r: dict[str, Any]) -> list[str]:
                 for n in mag["inputs_at_ungated_pose"]
             )
         )
+    hold = r["station_hold"]
+    if hold["coefficient"] >= hold["static_friction"]:
+        bad.append(
+            f"an amplitude bar's foot needs friction {hold['coefficient']:.3f} to hold "
+            f"station {hold['station_mm']:.0f} mm, at or over oiled steel's static "
+            f"{hold['static_friction']:.2f}: it walks along its rocker every turn"
+        )
     if cl["total_mae"] > r["benchmark"]["mae_fs_pct"]:
         bad.append(
             f"total MAE {cl['total_mae']:.3f} > benchmark {r['benchmark']['mae_fs_pct']}"
@@ -2298,6 +2375,7 @@ def readout_procedure(r: dict[str, Any]) -> str:
         )
     )
     tol = r["station_setting_tolerance_mm"]
+    hold = r["station_hold"]
     at_zero = read_ordinate(tol / 2.0, nom)
     at_stop = read_ordinate(nom.d_max - tol / 2.0, nom)
     # The stop reading that sets each station, Michelson's way with the stick
@@ -2372,6 +2450,20 @@ what step 4 subtracts. An idle bar's {rows[0][1]:+.4f} table ordinate becomes
 ${rows[0][1]:.4f}/f$ of the function's unit -- at $f = {scale_all:.3f}$ that is
 {rows[0][1] / scale_all:+.4f}, which is why a scaled-down trial pays more for
 its idle bars.
+
+**Each bar holds its station by friction alone.** Over a turn the rocker
+swings as far as {abs(hold["rocker_deg"]):.1f} deg from level, and the line from the
+bar's foot to its top pin then leans off the rocker's top edge's normal: to
+stay put, the foot needs a friction coefficient of {hold["coefficient"]:.3f}.
+Oiled steel on steel holds about {hold["static_friction"]:.2f}, so the margin is
+thin. Once, before the first trial, set one bar at half scale
+({nom.d_max / 2.0:.0f} mm), crank one full {CRANK_TURNS_PER_PERIOD}-turn period,
+then lay the stick on that arm again with the stop at the same reading: the
+stop's end face must still bear on the arm's outer tip with the stick's 10 end
+on the bar, no light between. A gap means the bar crept
+{"outward" if hold["slips_outward"] else "inward"}: wipe the oil off every
+rocker arm's top edge and every bar's foot notch (clean steel holds about 0.8)
+and repeat the check.
 
 **Bars at the ends of the scale are biased, not centred.** A bar set at
 zero cannot sit below the pivot, so its setting error is one-sided,

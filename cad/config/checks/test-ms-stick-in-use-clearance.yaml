@@ -1,0 +1,22 @@
+# What fails past each numeric check test_ms_stick_in_use_clearance asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+# The MHA-MS-00 stick and stop in their in-use pose along the bank, #3112.
+checks:
+  - id: C-01
+    check: "_interior_lane"
+    kind: gap
+    reason: "the stick cannot lie flat on its rocker arm"
+    source: "the module computes it: the least spacing of two cam slots two stations apart (test_channel_axial_budget._slot_spacing_min) less each neighbouring bar's rigid reach (its rod's printed locations, the notch offset +/-.002, half the .25 bar, its lean to the stick's top face) against the .315 stick at the shop's +/-.005; the bars' floats are pushed open by the stick and not credited; margin 0.228 mm at worst against MARGIN_MIN .001 in, the place the shop reads (tolerance-policy.md). The #2434 pack's 0.44 per side was nominal"
+    basis: worst_case
+  - id: C-02
+    check: "_ear_lane"
+    kind: gap
+    reason: "the stick rides the pivot ear and lifts the registration"
+    source: "the module computes it: at rockers 1 and 20, near the pivot (a bar at zero), the end ear's inner face at its locate band (rocker_bank_layout.EAR_LOCATE_BAND) to the next arm's bar at its slot band and rigid reach, against the .315 stick at +/-.005; the ear's arch, at its .XX height, stands above the stick's lower 10-end corner there; margins 0.803 (south) and 0.397 (north) mm against MARGIN_MIN .001 in"
+    basis: worst_case
+  - id: C-03
+    check: "_column_inner_z"
+    kind: gap
+    reason: "the stop strikes a frame column or its clamp"
+    source: "the module computes it: a plane square to the bank parts the stop and stick on rocker 1 or 20 (arm at END_ARM_FOLLOW_MAX, the stick resting on the arm's far corner, the stop's widest side with the rebate at +.010, its wall, cover, screw heads and thumbscrew head at their bands) from the frame columns (+/-112.014, the base's .XXX socket station, the matched socket's slack, the tube, its cap's flare or a column clamp's back half at its printed depth, grip offset and bore clearance, whichever reaches farther toward the bank); margin 7.72 mm (south) against MARGIN_MIN .001 in"
+    basis: worst_case

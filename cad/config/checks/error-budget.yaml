@@ -1,0 +1,10 @@
+# What fails past each numeric check error_budget asserts outside the
+# accuracy closure (check_register.py, tolerance-policy.md "Checks in spec
+# modules and tests").
+checks:
+  - id: C-01
+    check: "OILED_STEEL_STATIC_FRICTION"
+    kind: joint
+    reason: "the amplitude bar walks along its rocker every turn"
+    source: "Machinery's Handbook 31st ed., p. 173, Table 1 (from Bowden and Tabor, The Friction and Lubrication of Solids, 1950): steel on steel, lubricated, static 0.16 (clean 0.8); MHA-CH-01 and MHA-CH-06 are oiled steel. The demand is error_budget.station_hold_friction: the two-force bar's line to its top pin against the R800 arc's normal over a turn, every station, both notch-roof corners, 0.135 (#2434 F13). Thin margin: READOUT step 1's one-time station-hold check, and wiping the contact dry if a bar creeps"
+    basis: worst_case
