@@ -102,14 +102,19 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     }
     # The bores on the hubs' centres a blank's width apart; the pin and spring
     # holes 5.000 and 6.892 in along each lever's centre line from its bore.
-    assert holes["ch-channel-lever-03-bore@0"][0] == [
+    # One centre-drill section spots all twelve (#4598): the bores on the
+    # hub's face, the holes on the pocket's floor, each to its own depth.
+    spots = holes["ch-channel-lever-03-bore@0"][0]
+    assert [c[:2] for c in spots[:4]] == [
         [11.811, -12.7],
         [11.811, -38.1],
         [11.811, -63.5],
         [11.811, -88.9],
     ]
-    assert [c[0] for c in holes["ch-channel-lever-04-holes@1"][0]] == [138.811] * 4
-    assert [c[0] for c in holes["ch-channel-lever-04-holes@2"][0]] == [186.861] * 4
+    assert [c[0] for c in spots[4:]] == [138.811] * 4 + [186.861] * 4
+    assert {c[2] for c in spots[4:]} == {spots[4][2]} and spots[0][2] > spots[4][2]
+    assert [c[0] for c in holes["ch-channel-lever-04-holes@0"][0]] == [138.811] * 4
+    assert [c[0] for c in holes["ch-channel-lever-04-holes@1"][0]] == [186.861] * 4
     # The D and F drills' full diameters .5 mm into the spoil plate (fit
     # audit question 1, owner ruling 2026-11-24: F drilled, no reamer).
     assert holes["ch-channel-lever-03-bore@2"][1] == -2.461
@@ -154,7 +159,8 @@ def test_the_1_8_end_mill_leaves_the_roots_and_rounds_the_hubs_unchanged(ctx) ->
     """Owner ruling 2026-11-23, tool audit Q9: no 5/64 in cutter; the 1/8 in
     outline leaves the roots at its own R.0625 inside the printed .060-.070.
     The hub rounding is its own program on the same tool, with no tool
-    change: each load runs two M6 fewer (T8 in, T2 back), 12 in all."""
+    change: each load runs two M6 fewer (T8 in, T2 back). One T3 load spots
+    the bores and the holes (#4598): 11 in all."""
     names = [name for name, _ops in RECIPE.PROGRAMS]
     assert names[-2:] == ["ch-channel-lever-06-outline", "ch-channel-lever-07-hub"]
     assert RECIPE.LOAD_FIRST_TOOL == tuple(names[:-1])
@@ -167,7 +173,7 @@ def test_the_1_8_end_mill_leaves_the_roots_and_rounds_the_hubs_unchanged(ctx) ->
     assert changes["ch-channel-lever-06-outline"]["loads_first"] is True
     assert changes["ch-channel-lever-07-hub"]["tools"] == []
     assert changes["ch-channel-lever-07-hub"]["loads_first"] is False
-    assert sum(len(kwargs["tools"]) for kwargs in changes.values()) == 12
+    assert sum(len(kwargs["tools"]) for kwargs in changes.values()) == 11
     band = FEATURES["features"]["outline"]["root_corner_r"]
     assert band == pytest.approx([0.060 * 25.4, 0.070 * 25.4])
     eighth = SHOP["tools"]["endmill-carbide-3fl-1-8"]["diameter_mm"] / 2
@@ -348,6 +354,14 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: line.startswith("G1 Y-83.647"),
             lambda line: "G1 Y-77.662 F{feed}",
             "face",
+        ),
+        # The pin and spring holes spotted at the bores' depth: in the air
+        # over the pocket's floor, one depth for the whole section (#4598).
+        (
+            "spots",
+            lambda line: line == "G1 Z3.732 F{feed}",
+            lambda line: "G1 Z6.043 F{feed}",
+            "holes",
         ),
         # The D drill stopped short of the plate.
         (

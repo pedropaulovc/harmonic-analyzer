@@ -11,8 +11,9 @@
 # lot. Setup 2 first mills the plate's width and faces it to .520; then, side
 # B up, four blanks per load across the jaws on the spoil plate on the 1 in
 # parallels: face B to the hub's thickness (ch-channel-lever-01-face-b); pocket B down
-# to the plate's near face (ch-channel-lever-02-pocket-b); spot, drill D, then F, the fulcrum bores
-# (ch-channel-lever-03-bore); spot and drill the #47 pin holes and the #21 spring holes (ch-channel-lever-04-holes).
+# to the plate's near face (ch-channel-lever-02-pocket-b); spot the fulcrum bores and the pin and
+# spring holes in one centre-drill pass, then drill the bores D, then F
+# (ch-channel-lever-03-bore); drill the #47 pin holes and the #21 spring holes (ch-channel-lever-04-holes).
 # Setup 3, turned over, side A up: pocket A down to the plate's far face
 # (ch-channel-lever-05-pocket-a). Setup 4, the same clamping: cut each lever's outline over the
 # plate on seven tabs (ch-channel-lever-06-outline), then, on the same 1/8 in end mill, round each
@@ -466,7 +467,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in pair of the 6 in parallels on the bed of the 6 in PM vise, one against each jaw; on them the spoil plate, faced side up, 6 in along X, LEFT end to the left, its as-bought long edge against the fixed jaw (the plate ops below set it there once a lot). The jaws grip the four blanks of a load, never the plate; their top stands .237–.260 above the plate's top, at least .040 under the faced B face, so T1 passes over them."
 zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (picked up on every load), +X toward the blanks' right ends", y = "the fixed jaw's face, +Y toward the fixed jaw: the blanks lie at −Y", z = "the spoil plate's top" }
-datum = "Programs ch-channel-lever-01-face-b (T1), ch-channel-lever-02-pocket-b (T1, T2), ch-channel-lever-03-bore (T3, T6, T7), ch-channel-lever-04-holes (T3, T4, T5)."
+datum = "Programs ch-channel-lever-01-face-b (T1), ch-channel-lever-02-pocket-b (T1, T2), ch-channel-lever-03-bore (T3, T6, T7), ch-channel-lever-04-holes (T4, T5)."
 diagram = { file = "diagrams/side_b.svg", alt = "Four blanks across the vise jaws on the spoil plate, B up, still whole rectangles (the outline comes in {{setup.side-a-outline-tabs}}); left of their left ends the 1-2-3 block that flushes them, its 3 in edge across blanks 1–3 and the plate's left edge, then (dashed) across blanks 2–4; what this setup cuts is hatched: B faced all over, each blank's 1/2 in slot along its centre line from past the right end to the hub with its arc round the hub at ±25°, the two 1/8 in rings round the hub at ±55°, then the bore at the hub and the pin and spring holes on the centre line. A 2.5 x detail shows one hub. A section across the jaws shows what rests on what: the 1 in parallels on the vise bed, one against each jaw; the 5/8 in plate faced to .520 on them, against the fixed jaw, its milled edge short of the moving jaw; the blanks on the plate, gripped by the jaws, whose top stands .237–.260 above the plate; T1 facing B on a row over blank 2." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_f_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -600,18 +601,23 @@ instruction = "First load only, still clamped: the pocket's floor, on the blank 
 inspection = "Web near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's B face. Outside: measure on the slot's far side. Still under: `G10 L20 P1 Z<the DRO Z + s>`, s = {{process.plate_offset_mm:in.3dot}} − O, Setter reference with current tool; rerun ch-channel-lever-02-pocket-b, then `G10 L20 P1 Z<the DRO Z − s>`, Setter reference with current tool; measure again. Still over (floor too deep): the load's four are scrap; check Z0 ({{op.probe-z-y-plate}}) first."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.plate_near_face_offset_band_mm}}" }]
 
+# One T3 load spots the bores on the hub's face and the pin and spring holes
+# on the pocket's floor, each spot at its own surface (#4598): the holes'
+# spots moved here from ch-channel-lever-04-holes, which then loads T4 first,
+# so check-bores (no T3) stays at the file boundary between the two.
 [[setups.operations]]
-id = "spot-bores"
+id = "spot-bores-holes"
 fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-channel-lever-03-bore (`M6 T3`, swap to drill chuck; set 2800): spot the four hubs' centres Ø{{process.spot_dia_mm:in.3dot}}."
+instruction = "Run ch-channel-lever-03-bore (`M6 T3`, swap to drill chuck; set 2800): spot the four hubs' centres, then on the web's near face the pin and spring holes, {{cad.bar_pin_hole_location_in:.3f}} and {{cad.spring_hole_location_in:.3f}} from each bore, all Ø{{process.spot_dia_mm:in.3dot}}."
 rpm = 2800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
   { name = "bore spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
+  { name = "holes spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = 138.811 },
 ]
 
 [[setups.operations]]
@@ -655,26 +661,12 @@ inspection = "The offcut enters each of the four bores down to the plate, no tig
 gauge_checks = "other"
 
 [[setups.operations]]
-id = "spot-pin-spring-holes"
-fluid = "drill"
-speed_kind = "spindle"
-tool = "spot"
-drilling = "none"
-sizing = "other"
-instruction = "Run ch-channel-lever-04-holes (`M6 T3`; set 2800): spot the pin and spring holes on the web's near face Ø{{process.spot_dia_mm:in.3dot}}, {{cad.bar_pin_hole_location_in:.3f}} and {{cad.spring_hole_location_in:.3f}} from each bore."
-rpm = 2800
-feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
-milling_cuts = [
-  { name = "holes spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = 138.811 },
-]
-
-[[setups.operations]]
 id = "drill-pin-holes"
 speed_kind = "spindle"
 tool = "drill-47"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4`: #47 drill through each pin hole into the spoil plate, pecks of .050 with full retract; set 2800."
+instruction = "Run ch-channel-lever-04-holes (`M6 T4`; set 2800): #47 drill through each pin hole's spot into the spoil plate, pecks of .050 with full retract."
 diagram = { file = "diagrams/holes-47.svg", alt = "Section across the jaws at the pin holes: the #47 drill, to scale and fed down, through the pocket floor of the blank against the fixed jaw, its full diameter .020 into the spoil plate." }
 rpm = 2800
 feed = "{{process.drill_47_feed_per_min_mm:in.1f}} in/min"
