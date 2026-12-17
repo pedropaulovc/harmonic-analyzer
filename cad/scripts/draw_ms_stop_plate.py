@@ -105,7 +105,7 @@ LOCATING_EDGE_X_MM = 7.0
 # MHA-MS-02, thickness toward -Z). Bands follow PLATE_DRAWING_PRECISION_BY_NAME,
 # clearance holes use the DRILLED HOLES row, and REFERENCE_DIMENSIONS carry
 # analysis bands (receiving sheet range and pair-drill DRO tolerance). Holes
-# open from the #49 pair pilot drilled through the plate into MHA-MS-02.
+# open from the #50 pair pilot drilled through the plate into MHA-MS-02.
 _P = part.PLATE_DRAWING_PRECISION_BY_NAME
 _SPEC = "ms_stop_spec"
 _SELF = "draw_ms_stop_plate"
@@ -293,7 +293,7 @@ requirement(
     },
     precision={"size": _P["RoofChamferSize"], "angle_deg": _P["RoofChamferAngle"]},
 )
-# Clearance holes (2X Ø.094 THRU ALL, SEE NOTE 1) opened from the #49 pair
+# Clearance holes (2X Ø.094 THRU ALL, SEE NOTE 1) opened from the #50 pair
 # pilot; stations (.150), (.690), and (.160) are references governed by the
 # matched-pair screw trial in note 1.
 _CLEARANCE = (
@@ -347,8 +347,8 @@ for _index, (_x, _dim) in enumerate(
             "height_from": ("locating_edge", ((_SELF, "FRONT_KEEP"),)),
             "dimension_type": ("reference", ((_SELF, "REFERENCE_DIMENSIONS"),)),
             "callout": (NOTE_LINK, ((_SELF, "NOTE_LINK"),)),
-            # The pair drill (MHA-MS-02's callout: 2X Ø.073 ↓.30 MATCH-DRILL
-            # FROM MHA-MS-03 STOP PLATE): the #49 pilot through this plate
+            # The pair drill (MHA-MS-02's callout: 2X Ø.070 ↓.30 MATCH-DRILL
+            # FROM MHA-MS-03 STOP PLATE): the #50 pilot through this plate
             # and into the block to .30 below the block's mating face.
             "pair_pilot_dia": (
                 part.PLATE_TAP_DRILL_DIA,

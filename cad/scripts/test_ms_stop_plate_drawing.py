@@ -118,8 +118,8 @@ def test_plate_feature_bands_are_the_printed_ones() -> None:
             [_in(station - 0.005), _in(station + 0.005)], abs=1e-3
         )
         assert hole["height"] == pytest.approx([_in(0.155), _in(0.165)], abs=1e-3)
-        # The pair's #49 pilot, to MHA-MS-02's .30 (.XX) below its mating face.
-        assert hole["pair_pilot_dia"] == pytest.approx(_in(0.073))
+        # The pair's #50 pilot, to MHA-MS-02's .30 (.XX) below its mating face.
+        assert hole["pair_pilot_dia"] == pytest.approx(_in(0.070))
         assert hole["pair_pilot_depth_in_mate"] == pytest.approx(
             [_in(0.29), _in(0.31)], abs=1e-3
         )

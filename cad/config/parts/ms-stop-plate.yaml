@@ -6,4 +6,4 @@ ms-stop-plate:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "sawn and milled .84 x .56 in plate from .040 in brass sheet, closing the stop-block window; two plate-screw holes match-drilled with its ms-stop-block in one #49 pilot pass, then opened to the #2 close clearance (.094) (parts paired, not interchangeable)"
+  process: "sawn and milled .84 x .56 in plate from .040 in brass sheet, closing the stop-block window; two plate-screw holes match-drilled with its ms-stop-block in one #50 pilot pass, then opened to the #2 close clearance (.094) (parts paired, not interchangeable)"

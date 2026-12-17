@@ -64,8 +64,8 @@ def test_native_taps_and_plate_clearance_follow_stock_screws() -> None:
     assert spec.PLATE_TAP_SPEC.end == "blind"
     assert spec.PLATE_TAP_SPEC.depth_mm == spec.PLATE_TAP_DRILL_DEPTH == pytest.approx(_inch(0.300))
     assert spec.PLATE_TAP_SPEC.overrides_mm["ThreadDepth"] == spec.PLATE_TAP_THREAD_DEPTH == pytest.approx(_inch(0.250))
-    # #49 (.073) tap drill and #2 close (.094) clearance.
-    assert spec.PLATE_TAP_SPEC.overrides_mm["TapDrillDiameter"] == spec.PLATE_TAP_DRILL_DIA == pytest.approx(_inch(0.073))
+    # #50 (.070) tap drill and #2 close (.094) clearance.
+    assert spec.PLATE_TAP_SPEC.overrides_mm["TapDrillDiameter"] == spec.PLATE_TAP_DRILL_DIA == pytest.approx(_inch(0.070))
     assert spec.PLATE_CLEARANCE_SPEC.overrides_mm["HoleDiameter"] == spec.PLATE_CLEARANCE_DIA == pytest.approx(_inch(0.094))
     assert spec.THUMB_TAP_SPEC.kind == "tapped" and spec.THUMB_TAP_SPEC.size == "#4-40"
     # Through-all would drill the opposite roof as well as the thick floor.
@@ -106,7 +106,7 @@ def test_print_worst_joint_stack_preserves_bottoming_tap_and_ligaments() -> None
     assert spec.PLATE_SCREW_PENETRATION_MAX < spec.PLATE_FULL_THREAD_MIN
     assert spec.PLATE_TAP_LEAD_MIN == pytest.approx(0.762)
     assert spec.PLATE_TAP_LEAD_MIN >= screw.PITCH
-    assert spec.PLATE_TAP_BACK_WALL_MIN == pytest.approx(3.47642, abs=1e-5)
+    assert spec.PLATE_TAP_BACK_WALL_MIN == pytest.approx(3.49931, abs=1e-5)
     assert spec.ROOF_THICKNESS_MIN == pytest.approx(2.032)
     # The plate stations ride the title block's .XXX (L2): each web loses .001.
     # The rebate's +.010/0 (owner ruling 2026-11-21) leaves the window web
@@ -167,7 +167,7 @@ def test_drilled_holes_are_plus_four_thou_and_the_rebate_plus_ten() -> None:
 
 def test_hole_wizard_callouts_print_three_place_drills_and_two_place_depths() -> None:
     # Run 1119 printed the #49 and #43 tap drills as .07/.09; every native
-    # drill diameter prints .XXX (.073, .089, .094). Rule 3: the tap-drill and
+    # drill diameter prints .XXX (.070, .089, .094). Rule 3: the tap-drill and
     # thread depths print .XX (.30, .25; run 20261124T113015334Z-32b934c2).
     assert block_drawing.COVER_TAP_PRECISION == {
         "hw-tapdrldia": 3,
@@ -183,7 +183,7 @@ def test_hole_wizard_callouts_print_three_place_drills_and_two_place_depths() ->
         (spec.PLATE_TAP_THREAD_DEPTH, ".25"),
     ):
         assert f"{depth_mm / 25.4:.2f}".lstrip("0") == printed
-    for size_mm, printed in ((spec.PLATE_TAP_DRILL_DIA, ".073"), (spec.THUMB_TAP_DRILL, ".089"),
+    for size_mm, printed in ((spec.PLATE_TAP_DRILL_DIA, ".070"), (spec.THUMB_TAP_DRILL, ".089"),
                              (spec.PLATE_CLEARANCE_DIA, ".094")):
         assert f"{size_mm / 25.4:.3f}".lstrip("0") == printed
 
@@ -341,7 +341,7 @@ class _StopMathUtility:
 
 @pytest.mark.parametrize("drawing,cases", [
     (block_drawing, [
-        ("two cover blind taps", "*Back", (0.0184531, 0.004064, 0.0), (0.1238596, 0.172808)),
+        ("two cover blind taps", "*Back", (0.018415, 0.004064, 0.0), (0.124012, 0.172808)),
         ("thumbscrew tap through floor", "*Bottom",
          (0.0117985, 0.0, 0.004318), (0.150478, 0.080112)),
         ("cover mating face", "*Left", (0.010668, 0.012573, 0.0), (0.290616, 0.206844)),
@@ -557,12 +557,12 @@ def test_build_projects_metre_hole_mouths_into_the_native_callout_view(
             )
             wrong_units_x = transform.apply(mouth)[0]
             assert wrong_units_x == pytest.approx(
-                -73.262904 if drawing is plate_drawing else -73.614728
+                -73.262904 if drawing is plate_drawing else -73.462328
             )
             # Preserve the original failing other-rim negative-X signature.
             original = (holes[0][0] + diameter / 2.0, holes[0][1], holes[0][2])
             assert transform.apply(original)[0] == pytest.approx(
-                -19.797528 if drawing is plate_drawing else -18.750728
+                -19.797528 if drawing is plate_drawing else -18.598328
             )
 
 

@@ -574,7 +574,7 @@ requirement(
         "location_from_mating_face": _P["ThumbFromPlate"],
     },
 )
-# The two #2-56 blind plate taps (2X Ø.073 ↧.30, 2-56 UNC ↧.25 and
+# The two #2-56 blind plate taps (2X Ø.070 ↧.30, 2-56 UNC ↧.25 and
 # COVER_HOLE_MATCH_DRILL): the tap drill is match-drilled through the stop
 # plate MHA-MS-03, its master, clamped with the locating ends and edges flush,
 # in that plate's traveler (``made_at = "pair_drill"``); this part's traveler

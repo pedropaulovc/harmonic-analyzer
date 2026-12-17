@@ -10,7 +10,7 @@
 # relief; owner ruling 2026-11-26, #3739 Option A),
 # the roof corners chamfered with the 90° chamfer mill, the
 # #4-40 thumb hole drilled #43 and hand-tapped under the tap guide. The two
-# #2-56 plate holes are pair-piloted #49 from MHA-MS-03 by that part's
+# #2-56 plate holes are pair-piloted #50 from MHA-MS-03 by that part's
 # traveler (its Setups 3-5, the block finished but for them); this traveler
 # then taps them bottoming under the tap guide (Setup 14).
 #
@@ -956,18 +956,18 @@ machine_kind = "other"
 title = "Pair pilot with the plate (MHA-MS-03 traveler, Setups {{setup.plate.pair-pilot-mha-ms:d}}-{{setup.plate.deburr-inspect-pair-mark:d}})"
 machine = "See MHA-MS-03"
 indexing = "none"
-diagram = { file = "diagrams/pair.svg", alt = "This block lying mating face up, the MHA-MS-03 plate on it, locating ends and edges flush, gripped across the .84 length; the #49 drill pilots both plate holes through the plate into the block." }
+diagram = { file = "diagrams/pair.svg", alt = "This block lying mating face up, the MHA-MS-03 plate on it, locating ends and edges flush, gripped across the .84 length; the #50 drill pilots both plate holes through the plate into the block." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
 id = "pilot-with-plate"
-instruction = "MHA-MS-03's traveler, {{setup.plate.pair-pilot-mha-ms}}: the block lying mating face up, its plate on it, LOCATING ENDS AND EDGES FLUSH, gripped across the .84 length; it spots and drills #49 through the plate into the block, {{cad.plate_tap_1_drill_depth_in:.2dot}} below the mating face ({{cad.plate_tap_1_drill_depth_min_in:.2dot}}–{{cad.plate_tap_1_drill_depth_max_in:.2dot}}). Its {{setup.plate.open-plates-holes}} opens only the plate's holes; {{setup.plate.deburr-inspect-pair-mark}} scribes the pair mark across the locating corner onto this mating face. The block comes back piloted; keep it with its plate."
+instruction = "MHA-MS-03's traveler, {{setup.plate.pair-pilot-mha-ms}}: the block lying mating face up, its plate on it, LOCATING ENDS AND EDGES FLUSH, gripped across the .84 length; it spots and drills #50 through the plate into the block, {{cad.plate_tap_1_drill_depth_in:.2dot}} below the mating face ({{cad.plate_tap_1_drill_depth_min_in:.2dot}}–{{cad.plate_tap_1_drill_depth_max_in:.2dot}}). Its {{setup.plate.open-plates-holes}} opens only the plate's holes; {{setup.plate.deburr-inspect-pair-mark}} scribes the pair mark across the locating corner onto this mating face. The block comes back piloted; keep it with its plate."
 
 [[setups.operations]]
 id = "remake-pilot-pair"
-instruction = "A block made again, to pair with a plate whose holes are already open: MHA-MS-03's {{setup.plate.pair-pilot-mha-ms}} only, that plate on this block as above (its centre drill and #49 pass through the plate's open holes and pilot only this block), then its {{op.plate.check-pilot-depth}} depth check and its {{setup.plate.deburr-inspect-pair-mark}} pair mark, scribed anew; its {{setup.plate.open-plates-holes}} is skipped. Then {{setup.tap-plate-holes}} here."
+instruction = "A block made again, to pair with a plate whose holes are already open: MHA-MS-03's {{setup.plate.pair-pilot-mha-ms}} only, that plate on this block as above (its centre drill and #50 pass through the plate's open holes and pilot only this block), then its {{op.plate.check-pilot-depth}} depth check and its {{setup.plate.deburr-inspect-pair-mark}} pair mark, scribed anew; its {{setup.plate.open-plates-holes}} is skipped. Then {{setup.tap-plate-holes}} here."
 
 [[setups]]
 id = "tap-plate-holes"
