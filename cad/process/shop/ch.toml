@@ -185,8 +185,8 @@ feed_unit = "in/min"
 # drill pilots the 12 mm and the 82° countersink cuts the Ø.25 × 82° seats.
 # Nominal sizes × 25.4 (#30 .1285 in, #9 .1960 in). The riser's 12 mm drill
 # left the buy list with the oblique jig (owner 2026-11-17; #3083 row 20).
-# The countersink is not owned (cad/config/shop-equipment/, same key); the
-# index-plate and arm-plate plans also name it.
+# The 82° countersink is pd.toml's countersink-82-3-8 (on hand 2026-12-10);
+# only the MHA-PD-19 arm-plate plan names it.
 [tools.riser-drill-quarter]
 description = "1/4 in drill, 115-piece index"
 diameter_mm = 6.35

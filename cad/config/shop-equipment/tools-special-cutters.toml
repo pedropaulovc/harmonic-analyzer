@@ -28,10 +28,10 @@ flutes = 3
 make = "Form Roll"
 sku = "30-931-225"
 source = "https://www.travers.com/product/form-roll-knurl-30-931-225"
-purchase = "Two Travers 30-931-225, Form Roll HSS straight knurl wheels, 25 pitch, 3/4 in diameter x 3/8 in wide x 1/4 in hole, $19.23 each (read live 2026-11-22), for the AXA No. 10 knurling holder of the owned set (tools.qctp-axa-lms-2280). Owner 2026-11-23, reading the wheels on that holder: \"LAPPED MEDIUM DIAMOND KNURLS. DIMENSIONS: 3/4 X 3/8 X 1/4\", so the holder takes this size."
+purchase = "Two Travers 30-931-225, Form Roll HSS straight knurl wheels, 25 pitch, 3/4 in diameter x 3/8 in wide x 1/4 in hole, $19.23 each (read live 2026-11-22; again 2026-12-17: $19.23, 7 in stock), for the AXA No. 10 knurling holder of the owned set (tools.qctp-axa-lms-2280). Owner 2026-11-23, reading the wheels on that holder: \"LAPPED MEDIUM DIAMOND KNURLS. DIMENSIONS: 3/4 X 3/8 X 1/4\", so the holder takes this size."
 kind = "knurling_tool"
 status = "to_order"
-note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-13 STRAIGHT KNURL 25 TPI."
+note = "Not owned: to buy (the holder is owned). MHA-PD-13 STRAIGHT KNURL 25 TPI: the original's mushroom cap is straight-knurled (operation video 2:07, #3902; owner ruling 2026-11-29 on the cap's form), so the owned diamond wheels would change a historical feature; 25 is a stock Form Roll circular pitch (#2455)."
 
 [tools.knurl-straight-40tpi]
 make = "Form Roll"

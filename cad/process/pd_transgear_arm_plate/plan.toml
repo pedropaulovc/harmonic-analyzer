@@ -73,11 +73,11 @@
 # surface plate, as the platen's does. An owner-correctable choice, stated
 # in the PR.
 #
-# FLAGGED: to buy: the stock (stock.1018-flat-1-4x1-1-2), the over/under
-# reamer set whose .4385 member reams K (tools.reamer-4385, Shars 404-7303),
-# the 3/8 in 82° countersink (tools.riser-countersink) and the pin gauges
-# (gauges.pin-gauges): the .250 for the countersinks, the .450 for K's
-# chamfer and the .438 that stands in K as the plug the calipers read from.
+# FLAGGED: to buy: the stock (stock.1018-flat-1-4x1-1-2). On hand: the
+# over/under reamer set whose .4385 member reams K (tools.reamer-4385, Shars
+# 404-7303), the 3/8 in 82° countersink (tools.countersink-82-3-8) and the
+# pin gauges (gauges.pin-gauges): the .250 for the countersinks, the .450 for
+# K's chamfer and the .438 that stands in K as the plug the calipers read from.
 #
 # K (rule 4, form 2, the bush made to the hole; the owner on the
 # audit: "can the holes not be reamed in the first place"): reamed with the
@@ -343,7 +343,7 @@ ref = "reamer-4385"
 [[tools]]
 id = "sink"
 name = "3/8 in 82° countersink"
-ref = "riser-countersink"
+ref = "countersink-82-3-8"
 [[tools]]
 id = "hand-countersink"
 name = "RD16.5 RotoDrive 90° countersink, deburring set"
@@ -598,7 +598,7 @@ gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] },
 ]
 milling_cuts = [
-  { name = "screw sink", kind = "plunge", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, rpm = 420, feed_mm_min = "{{process.sink_feed_per_min_mm}}", stations_mm = -30.7277 },
+  { name = "screw sink", kind = "plunge", phase = "finish", cutter_dia_mm = 9.525, flutes = 1, rpm = 420, feed_mm_min = "{{process.sink_feed_per_min_mm}}", stations_mm = -30.7277 },
 ]
 
 [[setups.operations]]
