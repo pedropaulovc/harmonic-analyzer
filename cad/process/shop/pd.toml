@@ -230,13 +230,6 @@ fluid = "form"
 description = "3/8 in 90° HSS single-flute countersink, 1/4 in shank"
 short = "countersink"
 diameter_mm = 9.525
-# --- MHA-PD-19 transgear arm plate (cad/process/pd_transgear_arm_plate) -----
-# The two screw-head seats for the MHA-PD-VN-56 82° oval heads: a 90° sink
-# under an 82° head bears on a line at its rim, so the angle is the screw's.
-[tools.countersink-82-3-8]  # MHA-PD-19 Ø.312 X 82°; inventory tools.countersink-82-3-8
-description = "3/8 in 82° HSS single-flute countersink, 1/4 in shank"
-short = "82° countersink"
-diameter_mm = 9.525
 [settings.lathe-drill-7-c360]
 tool = "jig-drill-7"
 material = "lathe-c360"
@@ -273,6 +266,14 @@ material = "lathe-c360"
 sfm = 50
 feed = "cross slide by hand, one firm plunge, then the carriage along by hand"
 fluid = "knurl"
+
+# --- MHA-PD-19 transgear arm plate (cad/process/pd_transgear_arm_plate) -----
+# The two screw-head seats for the MHA-PD-VN-56 82° oval heads: a 90° sink
+# under an 82° head bears on a line at its rim, so the angle is the screw's.
+[tools.countersink-82-3-8]  # MHA-PD-19 Ø.312 X 82°; inventory tools.countersink-82-3-8
+description = "3/8 in 82° HSS single-flute countersink, 1/4 in shank"
+short = "82° countersink"
+diameter_mm = 9.525
 
 # --- MHA-PD-03 platen clip (cad/process/pd_platen_clip/plan.toml) ---
 # The clip's 1/16 downcut end mill and its C26000 setting are in common.toml
