@@ -30,9 +30,10 @@ relief.
 
 - ch-rocker-strap-01-face-1-rough to ch-rocker-strap-04-face-2-finish
   (edge clamps on), on the 2 in Tri Fly the operator loaded and zeroed on
-  its own insert (Op 50; the tool setter cannot measure its inserts, so the
-  files load no tool): one file a face pass, one straight pass centred on
-  the blank: rough face 1 at a fixed Z, rough face 2, finish face 1, finish
+  its own insert (plan load-fly-cutter; the tool setter cannot measure its
+  inserts, so the files load no tool): one file a face pass, one straight
+  pass centred on the blank: rough face 1 at a fixed Z, rough face 2,
+  finish face 1, finish
   face 2 to the finished thickness. The blank is turned over end for end
   (same edge on the fence) between files, released and reseated before the
   finish passes (stress release). A flip is a file boundary, never an M0:
@@ -40,10 +41,12 @@ relief.
   could not be moved out of the operator's way, and the shop's rerun rule
   (Feed Hold: run the file again from its start, cuts made cut air) does
   not hold across a flip. Each file starts and ends with the Tri Fly lifted;
-  the controller is Idle at its end, so the operator jogs it clear.
-- ch-rocker-strap-05-hub (clamped again face 2 up after the thickness
-  check): spot, drill and ream the hub hole into the relief, the tips above
-  the relief's floor.
+  the controller is Idle at its end, so the operator jogs it clear. Every
+  blank of the batch is faced on that one Tri Fly zero before any hub
+  (#4596).
+- ch-rocker-strap-05-hub (every blank faced, each clamped again face 2 up
+  against the fence and end stop on one probe Z0): spot, drill and ream the
+  hub hole into the relief, the tips above the relief's floor.
 - ch-rocker-strap-06-outline (edge clamps off): the blank bonded on blue painter's tape on both
   faces with CA glue between, so Z is the plate top with the tape stack
   under the part; the fence and end stop locate it, a #10-32 screw and
@@ -103,7 +106,7 @@ FACE_PASSES = tuple(ops[0][0] for _name, ops in PROGRAMS[:4])
 # Every program but the faces loads its own first tool (M6, the tool
 # setter): none relies on the tool and length the previous file left. The
 # faces run on the Tri Fly already in the spindle and zeroed on its own
-# insert (plan Op 50): the setter cannot measure its inserts.
+# insert (plan load-fly-cutter): the setter cannot measure its inserts.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name not in FACE_PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (tools off the mill, the saw and the files, are not).
@@ -836,8 +839,8 @@ def context(
             f"the face cutter sweeps Y {face_y - face_r:.2f}..{face_y + face_r:.2f}: not {FACE_CLEAR_MM} mm "
             f"inside the jaws' faces at Y {plate_front:.2f} and {plate_back:.2f}"
         )
-    # Where the Tri Fly's insert sets Z0 (plan Op 50, the plate bare): its
-    # whole sweep off the fence face (the fence stands over the insert's
+    # Where the Tri Fly's insert sets Z0 (plan load-fly-cutter, the plate
+    # bare): its whole sweep off the fence face (the fence stands over the insert's
     # leaf) and the plate's front edge, off the raised end stop (X < 0) and
     # the plate's right end, and off the clamp pockets; the insert turned to
     # -X on bare plate, off the counterbore.
