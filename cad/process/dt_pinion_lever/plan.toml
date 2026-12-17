@@ -573,8 +573,8 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bore_depth_band_mm}}" }]
 
 [[setups.operations]]
 id = "probe-rod-top"
-instruction = "Still clamped, after {{op.check-bore-depth}}: blow the chips out of the window, then the rod's top below face B, for the station check in {{setup.saw-out-deburr-inspect}}, 3D probe. The probe stays in for {{setup.face-b-down-lower}}."
-instruction_detailed = "Blow the chips out of the window round the rod. Console `M6 T99`. MDI `G0 X1.5750 Y.8250` (over frame): face B's place on Z; MDI `G0 X1.5750 Y0` (over the rod's axis, halfway along it): the rod's top's place on Z (Reading a size, a face's place, both; Z0 kept). The rod's top below face B is the second less the first, about −.080 (read against face B here, since {{op.check-bore-depth}} may have moved Z0). Write it down. Raise Z clear; leave the probe in."
+instruction = "Still clamped, after {{op.check-bore-depth}}: blow the chips out of the window; 3D probe, Z0 on face B again (the bore check may have moved it), then the rod's top below face B, for the station check in {{setup.saw-out-deburr-inspect}}. The probe stays in for {{setup.face-b-down-lower}}."
+instruction_detailed = "Blow the chips out of the window round the rod. 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). MDI `G0 X1.5750 Y.8250` (over frame), ball over face B: Z zero (Z0 on face B again, whatever {{op.check-bore-depth}} did to it). MDI `G0 X1.5750 Y0` (over the rod's axis, halfway along it): the rod's top's place on Z (Reading a size, a face's place; no need to bring the zero back, {{setup.face-b-down-lower}} sets its own): the rod's top below face B, about −.080. Write it down. Raise Z clear; leave the probe in."
 
 [[setups.operations]]
 id = "deburr-ref-hole"
