@@ -298,6 +298,25 @@ def test_budget_closes(report):
     }
 
 
+def test_bars_hold_their_stations_by_friction_on_the_oiled_arm(report, nom):
+    """#2434 F13: the bar is a two-force member, so at crank home (its top
+    pin at the arc's centre) the arc pushes its foot square to the arm and
+    nothing drives it along; over a turn the line leans off the arc's normal
+    by about the rocker's swing, and the foot needs that lean's tangent in
+    static friction. Oiled steel's covers it; a smaller figure fails the
+    gate."""
+    home = eb.station_hold_friction(nom, samples=1)  # cam angle 0: crank home
+    assert home["coefficient"] < 1e-3
+    hold = report["station_hold"]
+    swing = np.max(np.abs(eb.rocker_angle(np.arange(720) * math.pi / 360, nom)))
+    assert hold["coefficient"] == pytest.approx(math.tan(swing), rel=0.05)
+    assert hold["coefficient"] < eb.OILED_STEEL_STATIC_FRICTION
+    bad = eb.budget_closes(
+        {**report, "station_hold": {**hold, "static_friction": hold["coefficient"]}}
+    )
+    assert any("walks along its rocker" in b for b in bad), bad
+
+
 def test_closure_fails_when_a_reserved_term_overruns(budget):
     """A reading uncertainty the CAD's pen stroke cannot carry must fail the
     gate through the readout allowance, not pass on scatter alone."""

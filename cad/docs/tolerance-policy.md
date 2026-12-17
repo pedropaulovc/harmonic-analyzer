@@ -477,6 +477,30 @@ current report does not discharge the operating assumptions or waivers below.
   0.20 mm diametral clearance would otherwise be a 2.3 %-of-amplitude step: it becomes a DC
   offset the mean-line zero removes. Fit classes on these joints exist to prevent binding, not
   for accuracy; do not tighten them in the name of accuracy.
+- **Each bar holds its station by friction alone, with a thin margin** (#2434 F13). The bar
+  is a two-force member between its top pin and its foot; at crank home the pin sits at the
+  R800 arc's centre, so the arc pushes the foot square to the arm. As the rocker swings off
+  level over a turn the line leans off the arc's normal by about the swing, and the foot needs
+  that lean's tangent in static friction (report `station_hold`, worst over every station and
+  both notch-roof corners; a slip carries the bar outward). Oiled steel on steel gives 0.16
+  static (Machinery's Handbook 31st ed., p. 173, Table 1); `check:budget` fails if the demand
+  reaches it (check register `error-budget`). The demand sits close under it, so `READOUT.md`
+  step 1 has the builder prove one bar over a full period before the first trial, and wipe the
+  oil off the rocker arms' top edges and the bars' foot notches (clean steel, 0.8) if it creeps.
+  This is documented acceptance plus a commissioning check, not a geometry change.
+- **Some features take more than their equal share, and that is the allocation.** The
+  report's `allowable` is a screening figure (each feature alone at an equal share); the
+  closure is the gate the shares answer to. `spring_rate` (the matched set, #3709),
+  `cam_eccentricity` (capability, above), `cone_flat_clock` and `cone_tip_bond_clock` (owner
+  rulings #4354 and the phasing comb's, above), `station_setting` (the stick's reading
+  resolution) and `rocker_tip_land` take more. `rocker_tip_land` is the MHA-CH-06 outer tip land's
+  location inside the arm's existing J-K profile .020: the MS-00 stop registers each bar on it
+  (#2434), and no procedure step removes it. It enters at the band the arm already prints, not
+  at a band tightened to fit its share, because a check is never closed by tightening a part
+  (#3112). The features under their share (the arm and lever hole positions, the summing
+  hooks, cam phase, mesh lag, key play, the drum axis, the stop face) leave the room it takes. The two-channel
+  gate (`closure.pair_worst`) is the binding limit: read its margin in the current report
+  before loosening any channel-class term.
 
 ### Terms the budget reserves outside the part tolerances
 
@@ -641,6 +665,7 @@ operator forms from step 1; the table is the only data the procedure needs beyon
 | channel phase | same runs, zero-crossing position vs. expected | cam-to-notch, mesh lag | ≤ 0.4° each (0.25° + 0.14° budgeted) |
 | hysteresis | one bar at full scale, crank forward then back slowly | knife edge, wheel bearing, wire preload | proposed: trace width ≤ 1 % of that channel's stroke (an edge rolling-resistance length ≤ 0.005 mm at the derived load) |
 | station table check | one bar alone at each station, k = 0 amplitude vs a full-scale bar | slide-arc height, contact offset, gain curvature | matches the `READOUT.md` table; idle bar reads ≈ 0.029; subtract the read-vs-set vector (20ℓ at k = 0, −ℓ at odd k) from every trial |
+| station hold | one bar at half scale, one full 80-turn period, then the stick laid again at the same reading (`READOUT.md` step 1) | a bar walking along its rocker (#2434 F13) | the stop's end face still bears on the arm's outer tip with the stick's 10 end on the bar; if not, wipe the oil off the arms' top edges and the bars' foot notches and repeat |
 | broad-input benchmark | Michelson's Gaussian ($e^{-(0.1i)^2}$) and half-range rectangle, corrected readout | everything | MAE ≈ 0.7 %, max ≈ 2 % of the greatest term (historical parity) |
 | sparse-input stress | channels 1 and 20 alone | consistency without averaging | expected worst coefficient ≤ 2 % (p99 2.383 reported) |
 | pinion-spring bend coupon (before forming MHA-DT-24) | cut a coupon from the 2325K19 roll along its 50 in length (bend line across the rolling direction, as the part is cut); bend it 90° and 25° over a 7/32 in (Ø5.56) drill-rod mandrel, R2.78, at or under the R2.8 the ±0.5 formed band accepts on both R3.3 bends; then form one leaf and measure its free preset | whether 17-7 PH Condition C takes the tightest radius the drawing accepts at 0.015 in (the R3.3 nominal is proxied from NASA SP-5089 Table XXXI, hardened STA sheet, 0.012-0.016 in, R 0.13 in, and Condition C has less elongation, so the coupon qualifies the band's low limit, not the nominal) | no crack or orange peel on the outside of either bend under a 10× loupe; the free crest preset measures 2.55 ± 0.5 into the flank (the formed band whose every corner the preload and stress gates in `build_dt_drive_train_assembly` walk); a crack moves both nominal radii up until the coupon passes at their low limit, and re-runs the corner gates |
@@ -666,7 +691,8 @@ fails the build if any part lacks material / tolerance class / process, or any m
 lacks a fit class. This is the Gate-E pass. `check:budget` fails the build if the sensitivity
 model disagrees with the exact kinematics, a toleranced nominal no longer resolves to the spec
 constant the CAD builds from, a drawing limit disagrees with the budget, or the Monte Carlo
-leaves its targets.
+leaves its targets. It also fails if an amplitude bar's foot needs as much static friction as
+oiled steel gives (`station_hold`, #2434 F13).
 
 ## Current analytic clearance assertions (kept, being migrated)
 
@@ -680,7 +706,10 @@ check register; one that cannot give the three answers is removed, not kept beca
   set by feel at assembly and locked with the cone-lock-knob (MHA-DT-VN-51); the
   swing stop screw (the shared MHA-SH-VN-52 in its swing-stop occurrence) only limits the disengaged swing;
 - rack-pinion backlash;
-- bushing clearance under the amplitude-bar foot.
+- bushing clearance under the amplitude-bar foot;
+- the MHA-MS-00 stick and stop in their in-use pose along the bank: the stick between the
+  neighbouring bars (and the pivot ear at rockers 1 and 20), the stop clear of the frame
+  columns and their clamps (`test_ms_stick_in_use_clearance`, #3112).
 
 ## Open items the budget exposed
 

@@ -271,6 +271,7 @@ def readout_report(
             budget["critical_features"]["station_setting"]["tolerance"]
         ),
         "cam_home_phase": {"deg": nom.cam_home_deg},
+        "station_hold": error_budget.station_hold_friction(nom),
         "closure": {"nominal_residual_mae": 0.01},
     }
     monkeypatch.setattr(error_budget, "build_report", lambda: report)
