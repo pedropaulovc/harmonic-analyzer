@@ -2139,7 +2139,7 @@ def context(
                 "z_top": t_max,
                 "centres": rings,
                 "part": "inside",
-                "arc": "G3",
+                "radius": ring_re,
                 "cut": "conventional",
             },
         ],
@@ -2171,21 +2171,22 @@ def context(
             for arc, cut in (("G3", "conventional"), ("G2", "climb"))
         ),
     ]
-    # The bores, in the same T1 section after the finish: clockwise inside
-    # each bore, the part outside, conventional.
-    expect.append(
+    # The bores, in the same T1 section after the finish: each rough and
+    # finish circle inside its bore, the part outside, conventional.
+    expect += [
         [
             f"{name}@0",
             "arcs",
             {
                 "z_top": t_max,
                 "centres": rings,
+                "radius": radius,
                 "part": "outside",
-                "arc": "G2",
                 "cut": "conventional",
             },
         ]
-    )
+        for radius in (rough_rr, finish_rr)
+    ]
     bore_elements = []
     for k, yc in enumerate(centres):
         # The centre as the post prints it (a radial move in or out is then

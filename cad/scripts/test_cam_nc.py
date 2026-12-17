@@ -1057,6 +1057,13 @@ def test_an_outline_within_circles_skips_other_work_in_its_tool_section(tmp_path
     assert any(
         "off every pass offset" in d for d in _outline(tmp_path, face + gouge, within=region)
     )
+    # A move from outside the circles into them is the outline's to judge:
+    # it reaches in at a pass level, off every offset.
+    straddle = "G0 X30 Y5 Z5\nG1 Z-1.0 F100\nG1 X14\nG0 Z5\n"
+    assert any(
+        "off every pass offset" in d
+        for d in _outline(tmp_path, straddle + good, within=region)
+    )
 
 
 def test_a_step_back_along_an_outline_counts_past_a_posted_rounding_whatever_the_elements_length(tmp_path):

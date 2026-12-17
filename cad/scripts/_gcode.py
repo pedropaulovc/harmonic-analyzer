@@ -1718,10 +1718,10 @@ def check_outline(
     lead-in may follow it. The direction rule still holds there.
 
     With ``within``, circles (``centre``, ``radius``) the outline's cuts lie
-    in, a feed move with a point outside every one of them is other work in
-    the same tool section (a face or a pocket before a bore), not the
-    outline's: this check skips it, and :func:`check_keep_out` keeps such
-    work out of the part round the outline.
+    in, a feed move wholly outside every one of them is other work in the
+    same tool section (a face or a pocket before a bore), not the outline's:
+    this check skips it, and :func:`check_keep_out` keeps such work out of
+    the part round the outline. A move with any point inside one is judged.
 
     Each of ``tabs`` is a bridge the passes leave standing to hold the part:
     a ``name``, an ``x`` × ``y`` box spanning the outline and every pass's
@@ -1780,9 +1780,10 @@ def check_outline(
         )
 
     def ours(m: Move) -> bool:
-        return not within or all(
-            any(math.dist(c["centre"], q[:2]) <= c["radius"] + _TOL_MM for c in within)
+        return not within or any(
+            math.dist(c["centre"], q[:2]) <= c["radius"] + _TOL_MM
             for q in (m.start, *_xy_points(m))
+            for c in within
         )
 
     moves = [
