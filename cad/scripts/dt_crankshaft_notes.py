@@ -203,15 +203,14 @@ SHEET_NOTES = "\n".join(
     (CROSS_HOLE_NOTE, SPIGOT_NOTE, FIT_NOTE, CENTRE_STUB_NOTE, DRIVE_PIN_RIM_NOTE)
 )
 
-# The Depth names its stack on its own row: a callout below would lift the
-# value into the row above.  No AIR (rule 26).  The two three-place far-end
-# collar stations link note 2 the same way, which names the mate of each
-# face: words on a location dimension gated the machinist review of
-# d40d806387 (rule 7: a location carries its value and band; the mate sits
-# on a linked flag note).
+# The two three-place far-end collar stations link note 2 on their own row
+# (a callout below would lift the value into the row above), which names the
+# mate of each face: words on a location dimension gated the machinist review
+# of d40d806387 (rule 7: a location carries its value and band; the mate sits
+# on a linked flag note).  The Depth prints at the title block's .XX with no
+# words (#2314).
 COLLAR_REAR_MATE = f" {SPIGOT_CALLOUT}"
 COLLAR_SEAT_MATE = f" {SPIGOT_CALLOUT}"
-SHAFT_LENGTH_MATE = " SETS CLEARANCE MHA-DT-31 TO MHA-PD-09"
 # The one Ø.375 ±.010 covers both bare necks by its count alone: a location
 # phrase (BEHIND COLLAR AND AT SEAT STEP) is a prose locator (round-3
 # machinist review), and nX names identical features (ASME Y14.5).

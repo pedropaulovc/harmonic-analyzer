@@ -2,8 +2,12 @@
 # (drawing-guidelines rule 4; owner ruling 2026-11-24: the reason lives here,
 # not on the sheet).  The fit audit's rows for MHA-DT-11 (2026-11-23,
 # each one kept stands on its entry below): the drive-pin holes reamed with no
-# band, the offsets, spigot and overall kept as drawn; the three turned fits
-# became REF under note 3 and are not tight bands.  The (Ø.125) hole for pin
+# band, the offsets and spigot kept as drawn; the three turned fits became
+# REF under note 3 and are not tight bands.  The overall (former N-04) prints
+# at the title block's .XX (#2314): every seat station prints from the far
+# end, so only the short limit spends MHA-DT-31's air to MHA-PD-09, and at
+# -.010 every air stays wider than the former +.000/-.016 left
+# (dt_crank_hub_notes).  The (Ø.125) hole for pin
 # MHA-DT-29 (former N-06) is match-reamed through MHA-DT-10's pin hole at
 # assembly for the pin that joins them: drawing-guidelines rule 4, form 2
 # ("needs no register entry").
@@ -34,11 +38,6 @@ necessity:
     kind: gap
     reason: "the chain wrapping MHA-PD-09 passes over it"
     source: "fit audit 2026-11-23, MHA-DT-11.spigot (kept); dt_crankshaft_spec SPIGOT_DIA_BAND"
-  - id: N-04
-    feature: "sheet 1, FRONT view, far end to dome root 5.06 +.000/-.016"
-    kind: gap
-    reason: "long closes MHA-DT-31's air to MHA-PD-09"
-    source: "fit audit 2026-11-23, MHA-DT-11.overall_length (kept); dt_crankshaft_spec SHAFT_LENGTH_BAND"
   - id: N-05
     feature: "sheet 1, note 1, taper-ream 1:48 with MHA-DT-31 for MHA-DT-09"
     kind: joint

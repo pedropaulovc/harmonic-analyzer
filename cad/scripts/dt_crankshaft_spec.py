@@ -75,11 +75,16 @@ if SEAT_PINION <= POST_BORE_END:
 # no longer set by the shaft end, and the end is left proud of its north face
 # (SHAFT_END_PROUD_RANGE below), not faced at assembly.
 POST_BOSS_SOUTH = POST_BORE_END - dt_cone_pivot_post_spec.CRANK_BOSS_LENGTH
-# The dome-side Depth band: the crank hub is set flush with the dome root, and
-# the hub-air and drive-pin stacks (SEAT_COLLAR_BAND) are proved at this
-# +.000/-.016; the title block's .XX +/-.01 alone would leave the shaft long.
-SHAFT_LENGTH_SHORT_MM = 0.4064
-SHAFT_LENGTH_BAND = (0.00, -SHAFT_LENGTH_SHORT_MM)
+# The dome-side Depth prints at the title block's .XX +/-.01 (#2314): the
+# crank hub is set flush with the dome root and every seat station prints
+# from the far end, so a long shaft moves the seat face away from the hub and
+# only the short limit spends the hub-air and drive-pin stacks
+# (SEAT_COLLAR_BAND); at -.010 they keep more air than the former
+# +.000/-.016 left, and the wheel stays on its pins at +.010.
+SHAFT_LENGTH_BAND = (
+    printed_band_mm(dt_crank_pinion_spec.SHAFT_LENGTH_PLACES, unit=UNIT),
+    -printed_band_mm(dt_crank_pinion_spec.SHAFT_LENGTH_PLACES, unit=UNIT),
+)
 
 # The sprocket seat face's local station (31.67 behind the crank face, machine
 # -183.0 as the drive train's CRANK_FACE_Z, is SEAT_FACE_Z -151.33, which
@@ -527,7 +532,7 @@ DRIVE_PIN_HUB_AIR_WORST, DRIVE_PIN_ENGAGEMENT_WORST = drive_pin_front_clearances
     hub_rear=HUB_LENGTH,
     hub_rear_band=HUB_LENGTH_BAND,
     plate_min=seat_geometry.PLATE + min(seat_geometry.PLATE_BAND),
-)  # 0.432, 0.846
+)  # 0.584, 0.592
 # The bare land behind the collar keeps the bore mouth's edge break at both
 # print limits (JOURNAL_START above).
 if (

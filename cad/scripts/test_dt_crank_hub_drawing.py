@@ -197,13 +197,13 @@ def test_hub_overall_at_the_title_block_keeps_every_rear_face_air_open() -> None
         hub_rear_band=geometry.HUB_LENGTH_BAND,
         plate_min=seat_geometry.PLATE + min(seat_geometry.PLATE_BAND),
     )
-    assert printed_air == pytest.approx(0.432, abs=1e-3)
-    assert printed_engagement == pytest.approx(0.846, abs=1e-3)
+    assert printed_air == pytest.approx(0.584, abs=1e-3)
+    assert printed_engagement == pytest.approx(0.592, abs=1e-3)
     seat_forward = seat_geometry.SEAT_FACE_Z + min(dt_crankshaft_spec.SEAT_COLLAR_BAND)
     plate_thick = seat_geometry.PLATE + max(seat_geometry.PLATE_BAND)
     stack_b = seat_forward - plate_thick - (-183.0 + geometry.HUB_LENGTH)
-    assert stack_b - max(geometry.HUB_LENGTH_BAND) == pytest.approx(0.146, abs=1e-3)
-    assert _stack_a(geometry.RELIEF_LENGTH)["seated_worst"] == pytest.approx(0.470, abs=1e-3)
+    assert stack_b - max(geometry.HUB_LENGTH_BAND) == pytest.approx(0.299, abs=1e-3)
+    assert _stack_a(geometry.RELIEF_LENGTH)["seated_worst"] == pytest.approx(0.622, abs=1e-3)
 
 
 def _stack_a(relief_length: float) -> dict[str, float]:
