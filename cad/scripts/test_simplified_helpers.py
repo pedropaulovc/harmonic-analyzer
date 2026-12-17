@@ -866,10 +866,26 @@ def test_the_package_switches_and_explodes_every_view_before_the_bom(monkeypatch
     """The whole drive-train package over one drawing: no configuration switch
     lands once the BOM table exists, every cluster view is already exploded
     then, every view prints its policy configuration, and each cluster view
-    shows that configuration's explode."""
+    shows that configuration's explode.  Every sheet gets a view, which its
+    title block's property links need (a sheet added without its placement
+    failed natively: "has no view for property links")."""
     drawing, adapter, _seen = _stub_drive_train_sheets(
         monkeypatch, lambda placed: {(1.0, 3.0): (1.0, 4.0)}.get(placed, placed)
     )
+    sheets_with_views: set[str] = set()
+    active_sheet = [""]
+    activate_stub, place_stub = drawing._activate_sheet, drawing.place_view
+
+    def activate(adapter_, name: str) -> None:
+        active_sheet[0] = name
+        activate_stub(adapter_, name)
+
+    def place(*args, **kwargs) -> FakeView:
+        sheets_with_views.add(active_sheet[0])
+        return place_stub(*args, **kwargs)
+
+    monkeypatch.setattr(drawing, "_activate_sheet", activate)
+    monkeypatch.setattr(drawing, "place_view", place)
 
     def reference(sheet: int, orientation: str, scale, role=ViewRole.PLAIN) -> FakeView:
         drawing._activate_sheet(adapter, drawing.SHEET_NAMES[sheet - 1])
@@ -936,6 +952,7 @@ def test_the_package_switches_and_explodes_every_view_before_the_bom(monkeypatch
         "_place_fit_sheet": sheet(drawing.FIT_SHEET),
         "_place_checks_sheet": sheet(drawing.CHECKS_SHEET),
         "_place_continuation_sheet": sheet(drawing.CONTINUATION_SHEET),
+        "_place_cone_base_sheet": sheet(drawing.CONE_BASE_SHEET),
         "_place_setting_sheet": sheet(drawing.SETTING_SHEET),
         "_place_acceptance_sheet": lambda adapter: sheet(drawing.ACCEPTANCE_SHEET)(adapter, None),
         "_place_full_detail_sheet": full_detail,
@@ -977,6 +994,7 @@ def test_the_package_switches_and_explodes_every_view_before_the_bom(monkeypatch
         )
         assert view.configuration == wanted
         assert view.exploded_in in (None, wanted)
+    assert sheets_with_views == set(drawing.SHEET_NAMES)
 
 
 class FakeConfiguredAssembly:

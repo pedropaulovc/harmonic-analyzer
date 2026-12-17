@@ -1,11 +1,11 @@
-"""MHA-DT-00 sheet 16: the setting table's fits and acceptances.
+"""MHA-DT-00 sheet 17: the setting table's fits and acceptances.
 
 R5 machinist review (rule 22, 3/3 runs): every measurable fit and acceptance
 a step or check makes prints in a setting-table row, not only in its step.
 None is a single model dimension a setting view could carry (stack results,
 end plays, gaps, flush and pin-depth limits, the spring-foot station inside
 #1037's centred window, engagements counted in turns from first bite), so each
-is a row the drawing numbers on from sheet 15's rows and places with the
+is a row the drawing numbers on from sheet 16's rows and places with the
 shared general-table helper; its step cites the row in place of the number.
 
 Every cell is a spec symbol or names the instrument; the drawing only numbers
@@ -227,14 +227,14 @@ ACCEPTANCES = (
         "CHECK 5H",
         "MHA-DT-VN-52 TURNS, FIRST BITE TO SHOULDER SEATED",
         f"{PIVOT_SCREW_TURNS} MIN",
-        f"COUNTED AT {_step_ref('other-base-mounting', 'L')}",
+        f"COUNTED AT {_step_ref('other-base-mounting', 'N')}",
     ),
     (
         "stop-screw-engagement",
         "CHECK 5K",
         "MHA-SH-VN-52 SWING STOP TURNS, FIRST BITE TO SEATED",
         f"{STOP_SCREW_TURNS} MIN",
-        f"COUNTED AT {_step_ref('other-base-mounting', 'Q')}",
+        f"COUNTED AT {_step_ref('other-base-mounting', 'S')}",
     ),
     # #3292 (owner ruling 2026-11-21, options 2 + 4): T024 is centred to this
     # row while its bond is wet (1S); after cure it is recorded (1W: owner
@@ -277,14 +277,17 @@ ACCEPTANCES = (
     # readings become a record only; strip and re-bond only if a gear
     # hesitates in the 80-turn running check", so the row records (nothing
     # is set to it, nothing accepted on it: DT-00 machinist round 1 asked
-    # the cell to say so) and the hesitation in check 5C accepts.
+    # the cell to say so) and the hesitation in check 5C accepts.  The cell
+    # reads RECORD ONLY on one line: its two-line 'RECORD ONLY, NO
+    # ACCEPTANCE' touched both row rules (machinist review of #4617, rule
+    # [dwg.layout.text-placement]); step 2F still prints NO ACCEPTANCE.
     (
         "spigot-gear-runout",
         _step_ref("post-and-tip-block", "F"),
         f"{' AND '.join(f'T{teeth:03d}' for teeth in cone_gear.SPIGOT_TEETH)}, "
         f"\u00d8{inch_text(cone_gear.over_pins_pin_dia_mm(cone_gear.SPIGOT_TEETH[0]), 3)} GAUGE PIN, "
         f"SETUP AS T{_LAND_2_TEETH:03d}",
-        "RECORD ONLY, NO ACCEPTANCE",
+        "RECORD ONLY",
         "TEST INDICATOR",
     ),
     # DT-00 machinist round 1 (farm run 7, rule 22): step 23C's look leaf and
