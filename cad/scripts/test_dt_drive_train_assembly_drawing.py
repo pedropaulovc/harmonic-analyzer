@@ -1924,7 +1924,7 @@ def test_cone_station_rows_run_front_to_back() -> None:
     assert row[1:] == (
         "2F",
         "T012 AND T018, \u00d8.040 GAUGE PIN, SETUP AS T024",
-        "RECORD ONLY, NO ACCEPTANCE",
+        "RECORD ONLY",
         "TEST INDICATOR",
     )
     assert "MHA-DT-03-TL-02 BLADES WITH" in steps

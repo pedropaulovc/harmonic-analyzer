@@ -277,14 +277,17 @@ ACCEPTANCES = (
     # readings become a record only; strip and re-bond only if a gear
     # hesitates in the 80-turn running check", so the row records (nothing
     # is set to it, nothing accepted on it: DT-00 machinist round 1 asked
-    # the cell to say so) and the hesitation in check 5C accepts.
+    # the cell to say so) and the hesitation in check 5C accepts.  The cell
+    # reads RECORD ONLY on one line: its two-line 'RECORD ONLY, NO
+    # ACCEPTANCE' touched both row rules (machinist review of #4617, rule
+    # [dwg.layout.text-placement]); step 2F still prints NO ACCEPTANCE.
     (
         "spigot-gear-runout",
         _step_ref("post-and-tip-block", "F"),
         f"{' AND '.join(f'T{teeth:03d}' for teeth in cone_gear.SPIGOT_TEETH)}, "
         f"\u00d8{inch_text(cone_gear.over_pins_pin_dia_mm(cone_gear.SPIGOT_TEETH[0]), 3)} GAUGE PIN, "
         f"SETUP AS T{_LAND_2_TEETH:03d}",
-        "RECORD ONLY, NO ACCEPTANCE",
+        "RECORD ONLY",
         "TEST INDICATOR",
     ),
     # DT-00 machinist round 1 (farm run 7, rule 22): step 23C's look leaf and
