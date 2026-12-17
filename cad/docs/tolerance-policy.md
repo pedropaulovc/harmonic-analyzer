@@ -500,7 +500,9 @@ current report does not discharge the operating assumptions or waivers below.
   (#3112). The features under their share (the arm and lever hole positions, the summing
   hooks, cam phase, mesh lag, key play, the drum axis, the stop face) leave the room it takes. The two-channel
   gate (`closure.pair_worst`) is the binding limit: read its margin in the current report
-  before loosening any channel-class term.
+  before loosening any channel-class term. This paragraph is the allocation record: the
+  keyed-arbor and phasing-comb part specs read `error_budget.yaml`, so a wording edit to its
+  `holds` re-keys those parts, and the figures dated there are the PR #3099 check's.
 
 ### Terms the budget reserves outside the part tolerances
 

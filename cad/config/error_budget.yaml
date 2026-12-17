@@ -243,7 +243,7 @@ critical_features:
     nominal: null
     quantity: ordinate
     class: channel
-    holds: "MHA-CH-06 outer tip land, located BASIC inside the J-K surface profile .020 to A|B|C (+/-.010 in): the MHA-MS-00 stop bears on it to set that channel's bar (MHA-MS-00 steps 11-13A), so each arm's land deviation along the stick moves its bar's every station; READOUT's stick-reading column is the nominal registration (ms_stick_registration), so no procedure step removes it. Allocation (#3112, 2026-12-17): it takes the band the arm already prints, more than its equal share (alone MAE 0.041 / pair p99 1.147 against an equal-share allowable of 0.111 at origin/main f5b473687), and is not tightened to fit that share, since a check is never closed by tightening a part (tolerance-policy.md, 'Some features take more than their equal share'); the features under their share carry it and the closure gates it: scatter MAE 0.248 of 0.30, total MAE 0.420 of 0.7, pair expected worst 1.997 of 2.0, the binding margin (1.959 at PR #3099)"
+    holds: "MHA-CH-06 outer tip land, located BASIC inside the J-K surface profile .020 to A|B|C (+/-.010 in): the MHA-MS-00 stop bears on it to set that channel's bar (MHA-MS-00 steps 11-13A), so each arm's land deviation along the stick moves its bar's every station; READOUT's stick-reading column is the nominal registration (ms_stick_registration), so no procedure step removes it. Allowable check (error_budget.py, 2026-11-18, PR #3099): alone at 0.254 MAE 0.068 / pair p99 1.137 against an equal-share allowable of 0.112, so it takes more than its equal share, as station_setting does; the combined budget closes (pair expected worst 1.959 < 2.0, total MAE 0.497)"
   stop_face_square:
     tolerance: 0.0508
     nominal: null
