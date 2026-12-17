@@ -2089,8 +2089,8 @@ def context(
     # physical top; shift it back to stop_rod_top_max_mm so check_fixtures
     # applies the shop's 1.0 mm floor against the real rod instead of double-counting.
     stop_shift = -float(plan["parameters"]["stop_clear_min_mm"])
-    # Each program's parallels from its own half's reading of the plan (the
-    # fixtures check reads one plan; riser_height_mm binds per half).
+    # Each program's parallels from the plan's setup that runs it (the
+    # fixtures check reads one plan per half; riser_height_mm is shared).
     parallel_heights: dict[str, float] = {}
     for half_plan in plans.values():
         for setup in half_plan["setups"]:

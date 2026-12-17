@@ -47,7 +47,7 @@
 # Ø1.008 bore interpolated on the split line with the 1/2 in carbide end mill
 # (sh-column-clamp-14-pair-bore; sh-column-clamp-15-bore-open opens it if the
 # gauge reads it small), gauged with the telescoping gauges. Setup 11 (two
-# 1-3/8 in parallels; work stop stays on the left against the far end): .020
+# 1-3/8 in parallels; work stop back on the left against the far end): .020
 # faced off the back's mating face (sh-column-clamp-back-16-face-off; .610 ->
 # .590), the drawing's gap between the halves. Setup 12: inspect, the one
 # edge break, black enamel: the owner's Rust-Oleum Flat Black 376855 (owner
@@ -105,7 +105,7 @@
 # operator jogs Z only to push the point home again and to read the depth.
 # FluidNC refuses jogs in the Hold an M0 leaves
 # (wiki.fluidnc.com/en/features/single_block_mode), so each tap stop is its
-# own file ending M30 over its hole (sh-column-clamp-back-08-tap-1, sh-column-clamp-back-09-tap-2).
+# own file ending M30 over its hole (sh-column-clamp-back-10-tap-1, sh-column-clamp-back-11-tap-2).
 #
 # Zeroing: every X/Y and Z zero is the 3D probe (cnc.toml cnc.touch-probe;
 # the shop's standing page prints its touch and loads it); its 3 mm ball
@@ -953,7 +953,6 @@ instruction = "Each front (F1–F3), against the work stop: run sh-column-clamp-
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 inspection = "Depth {{cad.depth_min_in:.3dot}}–{{cad.depth_max_in:.3dot}}, still clamped: the calipers' depth rod from the outside face to the fixed-jaw parallel's top beside the part, at both ends."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.depth_band_mm}}" }]
-diagram = { file = "diagrams/outside.svg", alt = "A front as the setup picture's back: the end mill facing its outside face to the depth." }
 milling_cuts = [
   { name = "outside face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.width_mm}}"] },
 ]
@@ -995,8 +994,8 @@ machine_ref = "pm-30mv"
 holding = "As {{setup.outside-faces}}: its 1-3/8 in parallels and its work stop stay. A back (K1–K3), mating face M down on both parallels, machined B against the FIXED jaw, machined Top against the MOVING jaw, its LEFT end against the work stop's rod. Close the vise, then tap it down onto both parallels after the final tightening. Its LEFT end becomes the near side N: the hole stations count from it."
 programs = ["sh-column-clamp-back-08-spot", "sh-column-clamp-back-09-drill", "sh-column-clamp-back-10-tap-1", "sh-column-clamp-back-11-tap-2"]
 zero = { offset = "`G54`", x = "the LEFT end (N), the part to +X", y = "the fixed jaw's face (B), +Y toward it", z = "the parallels' top (the mating face)" }
-datum = "Programs sh-column-clamp-back-08-spot to sh-column-clamp-back-11-tap-2. Tap drills at X {{cad.ear_near_x_in:.3f}} and {{cad.ear_far_x_in:.3f}} in, Y −{{cad.ear_height_in:.3f}} in. X0, Y0, Z0 and the work stop stand from {{setup.outside-faces}}. Each file runs on all three backs before the next file: every back against the work stop."
-diagram = { file = "diagrams/drill.svg", alt = "The back as in the setup picture: the #29 drill through the near tap drill, its point past the mating face between the parallels; the work stop's rod against its LEFT end (N)." }
+datum = "Programs sh-column-clamp-back-08-spot to sh-column-clamp-back-11-tap-2. Tap drills at X {{cad.ear_near_x_in:.3f}} and {{cad.ear_far_x_in:.3f}} in, Y −{{cad.ear_height_in:.3f}} in. X0, Y0, Z0 and the work stop stand from {{setup.outside-faces}}. Each file runs on all three backs before the next file: each back goes back in with its scribed N end against the work stop."
+diagram = { file = "diagrams/drill.svg", alt = "A back, outside face up on the two parallels: the #29 drill through the near tap drill, its point past the mating face between the parallels; the work stop's rod against its LEFT end (N)." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.mating_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.drill_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{process.mating_level_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{cad.pre_face_depth_mm}}" }, vise_left = "start" }
@@ -1008,7 +1007,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Each back, against the work stop: run sh-column-clamp-back-08-spot (`M6 T2`; set 1800): spot both tap drills Ø{{process.spot_dia_mm:in.3dot}}, under the #29."
+instruction = "Each back, against the work stop: run sh-column-clamp-back-08-spot (`M6 T2`; set 1800): spot both tap drills Ø{{process.spot_dia_mm:in.3dot}}, under the #29. Before unclamping: scribe N on its LEFT end, the end against the work stop; it goes back in that way round for every later file."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1021,7 +1020,7 @@ speed_kind = "spindle"
 tool = "drill-29"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-8-32" }
-instruction = "Each back, against the work stop: run sh-column-clamp-back-09-drill (`M6 T4`; set 1700): #29 drill through both tap drills, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the parallels."
+instruction = "Each back, its scribed N end against the work stop: run sh-column-clamp-back-09-drill (`M6 T4`; set 1700): #29 drill through both tap drills, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the parallels."
 rpm = 1700
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"
@@ -1033,7 +1032,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-tap-hole-x"
-instruction = "Every back, still clamped after its sh-column-clamp-back-09-drill: scribe N on its LEFT end, and read each hole's X from N (calipers from the left end over the largest pin gauge that slips in, less half its Ø). Write both readings on this traveler with the blank's number: {{setup.inspect-deburr-black-enamel}} checks them against the bore."
+instruction = "Every back, still clamped after its sh-column-clamp-back-09-drill: read each hole's X from N (calipers from the left end over the largest pin gauge that slips in, less half its Ø). Write both readings on this traveler with the blank's number: {{setup.inspect-deburr-black-enamel}} checks them against the bore."
 inspection = "Near hole {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}} and far hole {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} from N ({{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}} about the bore, which the pair bore in {{setup.seat-check-pair-bore}} puts {{cad.bore_location_in:.3dot}} from N). Outside: the hole is drilled off its place: scrap it and make another from {{setup.saw-blanks}}; take X0 on N again and reset the work stop before the next back."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ear_near_x_band_mm}}" },
@@ -1042,7 +1041,7 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "check-tap-hole-y"
-instruction = "First back only, then: unclamp, check each hole's height on the surface plate, reclamp as before, its N end against the work stop (X0, Y0 and Z0 stand: the stop, the fixed jaw, the same parallels)."
+instruction = "First back only, after its X check: unclamp it and check each hole's height on the surface plate before the next back is drilled."
 inspection = "Each hole from B (Y) {{cad.ear_height_min_in:.3dot}}–{{cad.ear_height_max_in:.3dot}}: the part on B on the surface plate, the height gauge over the slip-in pin less half its Ø. Outside: the hole is drilled off its place: scrap it and make another from {{setup.saw-blanks}}; take Y0 on the fixed jaw again and seat B on it before the next back."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.ear_height_band_mm}}" }]
 
@@ -1052,7 +1051,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Each back, against the work stop: run sh-column-clamp-back-10-tap-1: `M6 T5`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the near tap drill."
+instruction = "Each back, its scribed N end against the work stop: run sh-column-clamp-back-10-tap-1: `M6 T5`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the near tap drill."
 diagram = { file = "diagrams/tap.svg", alt = "The half as before, outside face up; the 8-32 tap in the T-handle wrench in a tap drill, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{process.tap_point_depth_mm:in.3dot}} below the outside face, through the mating face. From above: the tap in the near hole, the work stop's rod against its LEFT end (N)." }
 
 [[setups.operations]]
@@ -1094,8 +1093,8 @@ machine_ref = "pm-30mv"
 holding = "As {{setup.outside-faces}}: its 1-3/8 in parallels stay (1/8 in thick: the holes fall between them). A front (F1–F3), mating face M down on both parallels, machined B against the FIXED jaw, machined Top against the MOVING jaw, centred. Close the vise, then tap it down onto both parallels after the final tightening. Its RIGHT end becomes the near side N: the hole stations count from it."
 programs = ["sh-column-clamp-front-12-spot", "sh-column-clamp-front-13-drill"]
 zero = { offset = "`G54`", x = "the RIGHT end (N), the part to −X", y = "the fixed jaw's face (B), +Y toward it", z = "the parallels' top (the mating face)" }
-datum = "Programs sh-column-clamp-front-12-spot and sh-column-clamp-front-13-drill. Ear holes at X −{{cad.ear_near_x_in:.3f}} and −{{cad.ear_far_x_in:.3f}} in, Y −{{cad.ear_height_in:.3f}} in. Y0 and Z0 stand from {{setup.outside-faces}} (the fixed jaw, the same parallels); X0 and the work stop move to the RIGHT end. Each file runs on all three fronts before the next file: every front against the work stop; scribe N on its RIGHT end before it leaves this setup."
-diagram = { file = "diagrams/drill.svg", alt = "The front as in the setup picture: the #9 drill through the near ear hole, its point past the mating face between the parallels; the work stop's rod against its RIGHT end (N)." }
+datum = "Programs sh-column-clamp-front-12-spot and sh-column-clamp-front-13-drill. Ear holes at X −{{cad.ear_near_x_in:.3f}} and −{{cad.ear_far_x_in:.3f}} in, Y −{{cad.ear_height_in:.3f}} in. Y0 and Z0 stand from {{setup.outside-faces}} (the fixed jaw, the same parallels); X0 and the work stop move to the RIGHT end. Each file runs on all three fronts before the next file: each front goes back in with its scribed N end against the work stop."
+diagram = { file = "diagrams/drill.svg", alt = "A front, outside face up on the two parallels: the #9 drill through the near ear hole, its point past the mating face between the parallels; the work stop's rod against its RIGHT end (N)." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.mating_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.drill_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_9_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{process.mating_level_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{cad.depth_mm}}" }, vise_left = "start" }
@@ -1122,7 +1121,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Each front, against the work stop: run sh-column-clamp-front-12-spot (`M6 T2`; set 1800): spot both ear holes Ø{{process.spot_dia_mm:in.3dot}}, under the #9."
+instruction = "Each front, against the work stop: run sh-column-clamp-front-12-spot (`M6 T2`; set 1800): spot both ear holes Ø{{process.spot_dia_mm:in.3dot}}, under the #9. Before unclamping: scribe N on its RIGHT end, the end against the work stop; it goes back in that way round for the drill."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1135,7 +1134,7 @@ speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.ear_dia_band_mm}}", depth_mm = "{{cad.depth_mm}}" }
-instruction = "Each front, against the work stop: run sh-column-clamp-front-13-drill (`M6 T3`; set 1200): #9 drill through both ear holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the parallels. Every front: scribe N on its RIGHT end before unclamping."
+instruction = "Each front, its scribed N end against the work stop: run sh-column-clamp-front-13-drill (`M6 T3`; set 1200): #9 drill through both ear holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the parallels."
 rpm = 1200
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"

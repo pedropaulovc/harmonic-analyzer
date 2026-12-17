@@ -234,17 +234,19 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) 
     length = by_title["Other end to the width: two blanks per clamping"]
     assert length["vise_hold"]["parallel_height_mm"] == "{{process.parallel_height_mm}}"
     assert "Before the first pair goes in" in length["operations"][0]["instruction"]
-    # Setups 8 and 9 scribe N on a per-blank op (not only Op 1's first-blank probe).
-    fronts = by_title["Fronts: drill both ear holes"]
-    assert "scribe N" not in fronts["operations"][0]["instruction"].lower()
-    assert any(
-        "scribe N" in op["instruction"] for op in fronts["operations"][1:]
-    )
-    backs = by_title["Backs: drill and tap both ears"]
-    assert "scribe N" not in backs["operations"][0]["instruction"].lower()
-    assert any(
-        "scribe N" in op["instruction"] for op in backs["operations"][1:]
-    )
+    # Setups 8 and 9 unclamp every half between files: the first file scribes
+    # N at the work stop, and each later file seats that scribed end there, so
+    # no half comes back end-for-end between its spot and its drill.
+    for title in ("Backs: drill and tap both ears", "Fronts: drill both ear holes"):
+        runs = [
+            op["instruction"]
+            for op in by_title[title]["operations"]
+            if op["instruction"].startswith("Each ") and "run sh-column-clamp-" in op["instruction"]
+        ]
+        assert len(runs) >= 2, title
+        assert "scribe N" in runs[0], title
+        for later in runs[1:]:
+            assert "scribed N end against the work stop" in later, (title, later)
     # Setup 11 Z0 probe stays clear of the worst-case far #8-32 tapped exit,
     # fixed jaw, far end, and half-bore.
     face_off = by_title["Backs: face the grip offset off the mating face"]
