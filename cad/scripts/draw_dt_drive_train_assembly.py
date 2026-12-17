@@ -1975,7 +1975,7 @@ BANK_STEPS = _note_text(
         # of #4617: "PAD" was an undefined label).
         "8M. PUT MHA-FR-01 (NO CONE SET) ON MILL, HOLE-TABLE Y ALONG MILL X.",
         "8N. WITH THE MHA-FR-01 OVERHANG SUPPORTED, TRAM ITS HOLE-TABLE X DATUM FACE "
-        "PARALLEL TO MILL X, FACING THE COLUMN.",
+        "PARALLEL TO MILL X, TOWARD THE COLUMN.",
         "8P. STAND THE FRONT MHA-DT-02 ALONE ON THE MANDREL, ON THE BASE.",
         "8Q. EDGE-FIND BOTH MHA-FR-01 HOLE-TABLE DATUM FACES (SEE ITS PRINT).",
         f"{DRO_ZERO_STEP}. ZERO DRO X AND Y ON THE 8Q DATUM FACES.",
@@ -2021,7 +2021,7 @@ BANK_STEPS = _note_text(
         "   BESIDE MHA-DT-VN-68, BETWEEN ITS INNER FACE AND GEAR 19'S BACK FACE (SHEET",
         f"   {BANK_SETTINGS_SHEET}, DETAIL A), IS LIGHTLY PINCHED.",
         "9E. SET ITS X (SETTING TABLE ROW 3).",
-        # C6: clamped, not screwed, until checks 4P-4R (8V).
+        # C6: clamped, not screwed, until checks 4Q-4R (8V).
         "9F. CLAMP IT TO MHA-FR-01.",
         "9G. REMOVE THE FEELER.",
         # The MHA-FR-01 pivot seat is not cut here on the DRO: step 23
@@ -2038,8 +2038,8 @@ BANK_STEPS = _note_text(
         f"({acceptance_ref('arbor-dome')}): IT DRIVES THE MANDREL OUT THE FRONT.",
         f"9L. {COVER_BANK}",
         "9M. SPOT MHA-DT-13 THRU EACH MHA-DT-02 TAP WITH #43 DRILL, .02 DEEP.",
-        f"9N. {UNCOVER_BANK}",
-        "9P. BLOW OUT THE CHIPS.",
+        "9N. BLOW OUT THE CHIPS.",
+        f"9P. {UNCOVER_BANK}",
         "9Q. RUN THE FRONT MHA-SH-VN-54 IN TIGHT, THEN THE BACK ONE.",
         "9R. CHECK THAT EACH GEAR TURNS FREE BY HAND.",
         # Rule 23 (rubric sample round 12, #0): MHA-DT-13, set in both crowns
@@ -2168,18 +2168,22 @@ RIG_REWORDINGS: dict[str, tuple[tuple[str, str], ...]] = {
     # between the drum's front end and the front MHA-DT-14, which already
     # rides the front journal land and is pushed back onto the pinned
     # MHA-DT-33, so the stop needs no reach past the collar and the strap.
-    # The front land between the drum and the collar gets a wax film first,
-    # so squeeze-out pushed ahead of the drum cannot bond the strap's
-    # running land ([dwg.assembly.retention]).  The back land is not waxed:
-    # the drum's bore slides over it to the bond, so it is wiped instead.
+    # The parts are degreased first, as 1P-1Q do before their wax, so no
+    # solvent carries the wax onto a bond land.  The front land ahead of the
+    # drum, open between it and the strap held on the collar, then gets a
+    # paste-wax film, so squeeze-out pushed ahead of the drum cannot bond the
+    # strap's running land ([dwg.assembly.retention]); the film is wiped off
+    # after the cure (the last cure line), as 1V does.  The back land is not
+    # waxed: the drum's bore slides over it to the bond, so it is wiped.
+    # Codjiflo r1 on #4617: degrease before the wax, wax only the open span.
     "drum-bonded": (
         (
             "SLIDE MHA-DT-22 INTO MHA-DT-01 AND BOND WITH LOCTITE 638, DRUM FRONT END "
             "AT THE DRUM STATION SETTING; WIPE",
-            f"SLIDE MHA-DT-01 ONTO MHA-DT-22 DRY, TO ITS VIEW {DRUM_VIEW_LETTER} STATION "
-            f"(SHEET {BANK_SETTINGS_SHEET}).\n"
+            "DEGREASE MHA-DT-01'S BORE AND MHA-DT-22'S BOND LANDS.\n"
+            f"SLIDE MHA-DT-01 ON DRY TO ITS VIEW {DRUM_VIEW_LETTER} STATION (SHEET {BANK_SETTINGS_SHEET}).\n"
             "FIND THE PIN GAUGE THAT FILLS ITS GAP TO MHA-DT-14 HELD ON MHA-DT-33.\n"
-            "WAX THE FRONT JOURNAL LAND FROM MHA-DT-01 TO MHA-DT-33.\n"
+            f"COAT THE LAND FROM MHA-DT-01 TO MHA-DT-14 WITH {HANDLE_RELEASE}.\n"
             "SLIDE MHA-DT-01 OFF.\n"
             "BOND MHA-DT-22 INTO MHA-DT-01 WITH LOCTITE 638.\n"
             "AT ONCE, PUSH MHA-DT-01 ON UNTIL IT PINCHES THE PIN GAUGE ON MHA-DT-14.\n"
@@ -2252,6 +2256,9 @@ _RIG_BOND_CURE_LINES = (
     # lifted out by hand, not pushed (Codjiflo r1 on #3721).
     f"IF {_CAM_N}J FAILS, TAKE IT OUT OF ITS SEAT.",
     f"IF {_CAM_N}J FAILED, REDO {_CAM_N} AND {_CAM_N}A-{_CAM_N}L ON BARE METAL.",
+    # The drum bond's release film comes off once every cure check passed, as
+    # 1V does (Codjiflo r1 on #4617).
+    f"WIPE THE {HANDLE_RELEASE} OFF THE FRONT JOURNAL LAND.",
 )
 
 
@@ -2576,7 +2583,7 @@ CHECKS = _note_text(
         # foot (4N).  Codjiflo round 6 on #3550 (r6-10): the Ø.180 foot holes
         # over #8 screws let each pedestal float ±.008 or more, so the refit
         # goes on MHA-DT-VN-62 snug and each pedestal is tapped back to its 4G
-        # readings, X and the front's Y zero (4P), before MHA-DT-VN-62 is
+        # readings, X and the front's Y zero (4Q), before MHA-DT-VN-62 is
         # tightened (4R) and accepted on the indicators still holding those
         # 4G readings (4S; Codjiflo r7-14: the 4G readings, not a .015
         # tripwire, are what the tightening must keep) and, rule 23's
@@ -2587,15 +2594,15 @@ CHECKS = _note_text(
         # #2367 (v48 holistic DFM review): the bank lifts off with the
         # MHA-CH-00 pairs hanging on its cams, so their arms' free ends are
         # first taped into one bundle that comes off and goes back with the
-        # bank (4K-4L), no arm swinging on its rod; the tape comes off (4Q)
+        # bank (4K-4L), no arm swinging on its rod; the tape comes off (4P)
         # before any check turns the gears and the cams move the pairs.
         "4J. UNDRILLED SEATS (4J-4Q): 11/64 TRANSFER-PUNCH THRU EACH FOOT HOLE.",
         f"4K. TAPE THE FREE ENDS OF THE {ROCKER_ARM} ARMS TOGETHER.",
         "4L. WITH THE CONE SET SWUNG OUT, LIFT THE BANK AND TAPED ARMS OFF.",
         "4M. DRILL AND TAP THE SEATS PER MHA-FR-01.",
         "4N. BLOW THE DECK AND THE FOOT UNDERSIDES CLEAN.",
-        "4P. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAP EACH TO ITS 4G READINGS.",
-        f"4Q. REMOVE THE TAPE FROM THE {ROCKER_ARM} ARMS.",
+        "4P. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAKE THE TAPE OFF THE ARMS.",
+        "4Q. TAP EACH MHA-DT-02 TO ITS 4G READINGS.",
         "4R. TIGHTEN MHA-DT-VN-62.",
         "4S. CHECK THAT THE INDICATORS STILL HOLD THE 4G READINGS.",
         "4T. CHECK THAT NEITHER MHA-DT-02 TURNS OR MOVES BY HAND.",

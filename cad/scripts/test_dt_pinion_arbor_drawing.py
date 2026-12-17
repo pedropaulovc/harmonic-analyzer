@@ -1127,7 +1127,7 @@ def test_drum_station_is_the_assembly_setting_not_printed_here() -> None:
     assert "MHA-DT-01 STATION SETTINGS" in sheet
     # Round 13: the station is named by its view on that sheet.
     assert (
-        f"SLIDE MHA-DT-01 ONTO MHA-DT-22 DRY, TO ITS VIEW {package.DRUM_VIEW_LETTER} STATION "
+        f"SLIDE MHA-DT-01 ON DRY TO ITS VIEW {package.DRUM_VIEW_LETTER} STATION "
         f"(SHEET {package.BANK_SETTINGS_SHEET})."
         in " ".join(printed.split())
     )

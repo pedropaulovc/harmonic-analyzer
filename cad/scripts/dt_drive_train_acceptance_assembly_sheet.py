@@ -1,11 +1,11 @@
-"""MHA-DT-00 sheet 16: the setting table's fits and acceptances.
+"""MHA-DT-00 sheet 17: the setting table's fits and acceptances.
 
 R5 machinist review (rule 22, 3/3 runs): every measurable fit and acceptance
 a step or check makes prints in a setting-table row, not only in its step.
 None is a single model dimension a setting view could carry (stack results,
 end plays, gaps, flush and pin-depth limits, the spring-foot station inside
 #1037's centred window, engagements counted in turns from first bite), so each
-is a row the drawing numbers on from sheet 15's rows and places with the
+is a row the drawing numbers on from sheet 16's rows and places with the
 shared general-table helper; its step cites the row in place of the number.
 
 Every cell is a spec symbol or names the instrument; the drawing only numbers

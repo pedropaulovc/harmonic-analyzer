@@ -735,8 +735,8 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
     (lift,) = re.findall(r"4L\. [^.]*\.", check)
     (drill,) = re.findall(r"4M\. [^.]*\.", check)
     (blow,) = re.findall(r"4N\. [^.]*\.", check)
-    (back,) = re.findall(r"4P\. [^.]*\.", check)
-    (untaped,) = re.findall(r"4Q\. [^.]*\.", check)
+    (untaped,) = re.findall(r"4P\. [^.]*\.", check)
+    (back,) = re.findall(r"4Q\. [^.]*\.", check)
     (tighten,) = re.findall(r"4R\. [^.]*\.", check)
     (holds,) = re.findall(r"4S\. [^.]*\.", check)
     (accept,) = re.findall(r"4T\. .*? BY HAND\.", check)
@@ -771,10 +771,10 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
     # r6-10: the Ø.180 foot holes let each pedestal float, so the refit goes
     # on MHA-DT-VN-62 snug and each pedestal is tapped back to its 4G
     # readings (its X set and the front's Y zero) before the tightening.
-    assert back == "4P. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAP EACH TO ITS 4G READINGS."
-    assert untaped.startswith("4Q. REMOVE THE TAPE") and arms in untaped
+    assert back == "4Q. TAP EACH MHA-DT-02 TO ITS 4G READINGS."
+    assert untaped == "4P. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAKE THE TAPE OFF THE ARMS."
     assert tighten == "4R. TIGHTEN MHA-DT-VN-62."
-    # Codjiflo r7-14: the tightening keeps the 4G readings 4P tapped back to.
+    # Codjiflo r7-14: the tightening keeps the 4G readings 4Q tapped back to.
     assert holds == "4S. CHECK THAT THE INDICATORS STILL HOLD THE 4G READINGS."
     # Codjiflo round 4 on #3550 (r4-9, rule 23): the screwed pedestals get
     # their hand check once MHA-DT-VN-62 holds them.
@@ -783,7 +783,7 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
     assert "4C. EASE EACH MHA-DT-02'S HOLD-DOWN" in check
     assert "Y ZERO" in snug and "HOLD-DOWN" in snug and "CLAMP" not in snug
     texts = (
-        snug, tripwire, remedy, spot, taped, lift, drill, blow, back, untaped, tighten, holds,
+        snug, tripwire, remedy, spot, taped, lift, drill, blow, untaped, back, tighten, holds,
         accept,
     )
     order = [check.index(text) for text in texts]
@@ -1592,11 +1592,12 @@ def test_drum_is_bonded_after_the_arbor_passes_the_front_strap() -> None:
 
 def test_drum_station_is_found_dry_and_held_by_a_pin_gauge_stop_when_wet() -> None:
     """#2383: a wet drum pushed to a measured station grabs before it is
-    read.  The station is set dry at its View D setting, a pin gauge is
-    picked to fill the gap to the front strap held on the pinned collar, the
-    front land the strap runs on is waxed, and only then is the drum bonded
-    and pushed onto that gauge, which comes out before the wipe.  The cured
-    drum's redo runs the whole sequence again, to its wipe."""
+    read.  Both parts are degreased before any wax (Codjiflo r1 on #4617),
+    the station is set dry at its View D setting, a pin gauge is picked to
+    fill the gap to the front strap held on the pinned collar, the open front
+    land between them is waxed, and only then is the drum bonded and pushed
+    onto that gauge, which comes out before the wipe.  The wax comes off
+    after the cure; the cured drum's redo runs the whole sequence again."""
     import dt_drive_train_steps as steps
 
     number = steps.step_number("drum-bonded")
@@ -1604,9 +1605,10 @@ def test_drum_station_is_found_dry_and_held_by_a_pin_gauge_stop_when_wet() -> No
     sub = dict(re.findall(rf"(?:^|\s)({number}[A-HJ-NP-Z]?)\. (.*?)(?=\s{number}[A-HJ-NP-Z]\. |$)", body))
     station = f"VIEW {drawing.DRUM_VIEW_LETTER} STATION (SHEET {drawing.BANK_SETTINGS_SHEET})"
     order = [
+        ("DEGREASE", "MHA-DT-01", "MHA-DT-22"),
         ("DRY", station),
         ("PIN GAUGE", "MHA-DT-14", "MHA-DT-33"),
-        ("WAX", "FRONT JOURNAL LAND"),
+        ("COAT THE LAND FROM MHA-DT-01 TO MHA-DT-14", drawing.HANDLE_RELEASE),
         ("SLIDE MHA-DT-01 OFF",),
         ("BOND MHA-DT-22 INTO MHA-DT-01 WITH LOCTITE 638",),
         ("AT ONCE", "GAUGE", "MHA-DT-14"),
@@ -1618,10 +1620,14 @@ def test_drum_station_is_found_dry_and_held_by_a_pin_gauge_stop_when_wet() -> No
     for head, phrases in zip(heads, order, strict=True):
         for phrase in phrases:
             assert phrase in sub[head], (head, phrase)
-    assert "LOCTITE" not in " ".join(sub[head] for head in heads[:4])
-    assert "BACK JOURNAL LAND" not in body and "WAX" not in " ".join(sub[h] for h in heads[4:])
+    assert "LOCTITE" not in " ".join(sub[head] for head in heads[:5])
+    assert "BACK JOURNAL LAND" not in body and "WAX" not in " ".join(sub[h] for h in heads[5:])
     cam = steps.step_number("cam-pins-bonded")
-    assert f"REDO {number}-{heads[-1]} AND {cam}A-{cam}E ON BARE METAL." in _flat(RIG_STEPS)
+    rig = _flat(RIG_STEPS)
+    assert f"REDO {number}-{heads[-1]} AND {cam}A-{cam}E ON BARE METAL." in rig
+    wiped = rig.index(f"WIPE THE {drawing.HANDLE_RELEASE} OFF THE FRONT JOURNAL LAND.")
+    assert rig.index("BONDS UNDISTURBED 24 H TO CURE.") < wiped
+    assert rig.index(f"REDO {number}-{heads[-1]}") < wiped
 
 
 def test_every_hole_made_near_the_hanging_pairs_is_made_under_a_cover() -> None:
@@ -1648,7 +1654,7 @@ def test_every_hole_made_near_the_hanging_pairs_is_made_under_a_cover() -> None:
     )
     sequence = lines(drawing.BANK_STEPS) + lines(rig)
     loaded = next(i for i, line in enumerate(sequence) if "WITH THEIR PAIRS HANGING" in line)
-    cut = re.compile(r"(?:^|: )(?:SPOT|SPOT-DRILL|DRILL AND TAP|MATCH-DRILL)\b")
+    cut = re.compile(r"(?:^|: )(?:SPOT|SPOT-DRILL|DRILL AND TAP|MATCH-DRILL|BLOW)\b")
     covers = (drawing.COVER_BANK, drawing.UNCOVER_BANK)
     holes = [i for i, line in enumerate(sequence) if i > loaded and cut.search(line)]
     assert len(holes) >= 6, holes
@@ -1661,10 +1667,10 @@ def test_every_hole_made_near_the_hanging_pairs_is_made_under_a_cover() -> None:
     tape, lift, untape, tighten = (
         checks.index(f"4K. TAPE THE FREE ENDS OF THE {drawing.ROCKER_ARM} ARMS"),
         checks.index("4L. WITH THE CONE SET SWUNG OUT, LIFT THE BANK AND TAPED ARMS OFF."),
-        checks.index(f"4Q. REMOVE THE TAPE FROM THE {drawing.ROCKER_ARM} ARMS."),
+        checks.index("4P. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAKE THE TAPE OFF THE ARMS."),
         checks.index("4R. TIGHTEN MHA-DT-VN-62."),
     )
-    assert tape < lift < untape < tighten < checks.index("5. CONE SWING SET")
+    assert tape < lift < untape < checks.index("4Q. TAP EACH MHA-DT-02") < tighten
 
 
 def test_torque_shaft_pins_go_in_before_the_cams() -> None:
@@ -2860,7 +2866,7 @@ def test_base_hole_mill_setup_states_table_orientation() -> None:
     """#2377: DRO Y reaches ~8.74 in (> PM-30MV's 7.09 in Y travel), so 8M-8N
     put MHA-FR-01's hole-table Y axis along mill X with X datum to column."""
     assert "HOLE-TABLE Y ALONG MILL X" in drawing.BANK_STEPS
-    assert "TRAM ITS HOLE-TABLE X DATUM FACE PARALLEL TO MILL X, FACING THE COLUMN" in _flat(
+    assert "TRAM ITS HOLE-TABLE X DATUM FACE PARALLEL TO MILL X, TOWARD THE COLUMN" in _flat(
         drawing.BANK_STEPS
     )
 
