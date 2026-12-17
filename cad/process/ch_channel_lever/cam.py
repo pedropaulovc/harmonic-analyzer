@@ -1331,36 +1331,30 @@ def context(
                 ]
                 for arc in ("G3", "G2")
             ]
-    # Each hole section: its tool, speed and radius, its holes (centre, bottom)
-    # and two stock tops: the one no rapid may go under (outside a hole it has
-    # fed) and the one under which it moves along Z alone and feeds no air.
-    # The pin and spring holes are in the pocket: its floor is their stock
-    # top. The one spot section (#4598) reaches both: no rapid under the
-    # pocket's floor, nothing but Z under the hub's face.
-    spot_r = CENTRE_DRILL["body_mm"] / 2
-    spots = [(xy, hub_t - spot_depth) for xy in bore_xy] + [
-        (xy, floor_b - spot_depth) for xy in pin_xy + spring_xy
+    # Each hole section: its tool, speed and radius, and its holes, each a
+    # centre, a bottom and its stock top. The pin and spring holes are in the
+    # pocket: its floor is their stock top. The one spot section (#4598)
+    # reaches both tops: no rapid under each hole's own top, nothing but Z
+    # and no feed in air under the hub's face.
+    spots = [(xy, hub_t - spot_depth, hub_t) for xy in bore_xy] + [
+        (xy, floor_b - spot_depth, floor_b) for xy in pin_xy + spring_xy
     ]
     for name, sections in (
         (
             "ch-channel-lever-03-bore",
             (
-                ("spot", sp_rpm, spot_r, spots, floor_b, hub_t),
+                ("spot", sp_rpm, CENTRE_DRILL["body_mm"] / 2, spots),
                 (
                     "drill-d",
                     bd_rpm,
                     tools["drill-d"] / 2,
-                    [(xy, tips["drill-d"]) for xy in bore_xy],
-                    hub_t,
-                    hub_t,
+                    [(xy, tips["drill-d"], hub_t) for xy in bore_xy],
                 ),
                 (
                     "drill-f",
                     bo_rpm,
                     tools["drill-f"] / 2,
-                    [(xy, tips["drill-f"]) for xy in bore_xy],
-                    hub_t,
-                    hub_t,
+                    [(xy, tips["drill-f"], hub_t) for xy in bore_xy],
                 ),
             ),
         ),
@@ -1371,17 +1365,13 @@ def context(
                     "drill-47",
                     d47_rpm,
                     tools["drill-47"] / 2,
-                    [(xy, tips["drill-47"]) for xy in pin_xy],
-                    floor_b,
-                    floor_b,
+                    [(xy, tips["drill-47"], floor_b) for xy in pin_xy],
                 ),
                 (
                     "drill-21",
                     d21_rpm,
                     tools["drill-21"] / 2,
-                    [(xy, tips["drill-21"]) for xy in spring_xy],
-                    floor_b,
-                    floor_b,
+                    [(xy, tips["drill-21"], floor_b) for xy in spring_xy],
                 ),
             ),
         ),
@@ -1391,19 +1381,32 @@ def context(
             hub_t,
             [tn[s[0]] for s in sections],
             [s[1] for s in sections],
-            min(z for s in sections for _xy, z in s[3]),
+            min(z for s in sections for _xy, z, _top in s[3]),
         )
-        for k, (_tool, _rpm, radius, centres, rapid_top, top) in enumerate(sections):
-            xy = [[_r(x), _r(y)] for (x, y), _z in centres]
-            holes = {
-                "centres": [[x, y, _r(z)] for (x, y), (_c, z) in zip(xy, centres)],
-                "z_bottom": _r(min(z for _xy, z in centres)),
-            }
+        for k, (_tool, _rpm, radius, holes) in enumerate(sections):
+            xy = [[_r(x), _r(y)] for (x, y), _z, _top in holes]
+            top = max(t for _xy, _z, t in holes)
             expect += [
                 [f"{name}@{k}", check, kwargs]
                 for check, kwargs in (
-                    ("holes", holes),
-                    ("rapids_clear", {"z_top": rapid_top, "open_holes": xy}),
+                    (
+                        "holes",
+                        {
+                            "centres": [
+                                [*c, _r(z)] for c, (_xy, z, _t) in zip(xy, holes)
+                            ],
+                            "z_bottom": _r(min(z for _xy, z, _t in holes)),
+                        },
+                    ),
+                    (
+                        "rapids_clear",
+                        {
+                            "z_top": min(t for _xy, _z, t in holes),
+                            "open_holes": [
+                                [*c, t] for c, (_xy, _z, t) in zip(xy, holes)
+                            ],
+                        },
+                    ),
                     ("vertical_below_top", {"z_top": top}),
                     ("air_feed", {"z_top": top}),
                     ("keep_out", {"radius": radius, "boxes": jaws}),

@@ -363,6 +363,13 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: "G1 Z6.043 F{feed}",
             "holes",
         ),
+        # A bore's spot rapided to the pocket's R plane: into the hub's face.
+        (
+            "spots",
+            lambda line: line == "G0 Z8.633",
+            lambda line: "G0 Z6.321",
+            "rapid",
+        ),
         # The D drill stopped short of the plate.
         (
             "bore_drill",
