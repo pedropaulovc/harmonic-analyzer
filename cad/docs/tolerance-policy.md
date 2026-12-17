@@ -482,7 +482,7 @@ current report does not discharge the operating assumptions or waivers below.
   R800 arc's centre, so the arc pushes the foot square to the arm. As the rocker swings off
   level over a turn the line leans off the arc's normal by about the swing, and the foot needs
   that lean's tangent in static friction (report `station_hold`, worst over every station and
-  both notch-roof corners; a slip carries the bar outward). Oiled steel on steel gives 0.16
+  both notch-roof corners; a slip carries the bar inward, down the lifted arm). Oiled steel on steel gives 0.16
   static (Machinery's Handbook 31st ed., p. 173, Table 1); `check:budget` fails if the demand
   reaches it (check register `error-budget`). The demand sits close under it, so `READOUT.md`
   step 1 has the builder prove one bar over a full period before the first trial, and wipe the

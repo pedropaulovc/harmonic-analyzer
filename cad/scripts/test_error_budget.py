@@ -311,6 +311,8 @@ def test_bars_hold_their_stations_by_friction_on_the_oiled_arm(report, nom):
     swing = np.max(np.abs(eb.rocker_angle(np.arange(720) * math.pi / 360, nom)))
     assert hold["coefficient"] == pytest.approx(math.tan(swing), rel=0.05)
     assert hold["coefficient"] < eb.OILED_STEEL_STATIC_FRICTION
+    # the lifted arm slopes up outward, so the compressed bar slides inward
+    assert hold["rocker_deg"] > 0.0 and not hold["slips_outward"]
     bad = eb.budget_closes(
         {**report, "station_hold": {**hold, "static_friction": hold["coefficient"]}}
     )

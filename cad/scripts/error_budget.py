@@ -482,16 +482,18 @@ def station_hold_friction(
     on the arc at its foot, the channel spring loading it in compression, so
     the arc pushes on the foot along the line from the roof's contact to the
     top pin. At crank home that line is the arc's normal (the top pin sits at
-    the arc's centre), so nothing drives the bar along the arm. As the rocker
-    swings down from level, the arc's centre swings off the pin and the line
-    leans off the normal by about the rocker's angle; the foot holds while
-    the tangent of that lean stays under the contact's static friction.
+    the arc's centre), so nothing drives the bar along the arm. As the cam
+    lifts the rocker's bar side off level, the arc's centre swings off the pin
+    and the line leans off the normal by about the rocker's angle; the foot
+    holds while the tangent of that lean stays under the contact's static
+    friction.
     The flat roof bridges the concave arc, so the line may pass through
     either of its corners: both are taken, at every station of the travel
     and every cam angle of a turn (``hook_displacement``'s poses: the contact
     rides the rocker, the bar re-tilts to keep its pin on the lever circle).
     Returns the worst coefficient, where it occurs, and whether a slip there
-    would carry the bar outward, away from the pivot."""
+    would carry the bar outward, away from the pivot (it carries it inward:
+    the lifted arm slopes up outward and the compressed bar slides down it)."""
     theta = np.arange(samples) * 2.0 * math.pi / samples
     tr = rocker_angle(theta, nom)[None, :]
     stations = _station_grid(nom, step_mm)
@@ -508,7 +510,8 @@ def station_hold_friction(
     for corner in (0.0, 2.0 * nom.contact_dx):  # the roof runs along the bar's x
         px, py = kx - corner * cb, ky - corner * sb
         fx, fy, nx, ny = tx - px, ty - py, ax - px, ay - py
-        # along the arc's outward tangent over along its normal
+        # the friction the arc must put on the foot along its outward tangent,
+        # over the push along its normal: positive holds back an inward slip
         ratio = (fx * ny - fy * nx) / (fx * nx + fy * ny)
         worst = np.where(np.abs(ratio) > np.abs(worst), ratio, worst)
     at = np.unravel_index(int(np.argmax(np.abs(worst))), worst.shape)
@@ -517,7 +520,7 @@ def station_hold_friction(
         "station_mm": float(stations[at[0]]),
         "cam_deg": float(math.degrees(theta[at[1]])),
         "rocker_deg": float(math.degrees(tr[0, at[1]])),
-        "slips_outward": bool(worst[at] > 0.0),
+        "slips_outward": bool(worst[at] < 0.0),
         "static_friction": OILED_STEEL_STATIC_FRICTION,
     }
 
