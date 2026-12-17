@@ -245,6 +245,7 @@ def test_the_package_prints_each_numbered_assembly_step_once() -> None:
             drawing.BANK_SHEET,
             drawing.FIT_SHEET,
             drawing.CONTINUATION_SHEET,
+            drawing.CONE_BASE_SHEET,
         )
         for _label, text in field.blocks
         for number in re.findall(r"^(\d+)\. ", text, re.MULTILINE)
@@ -260,10 +261,11 @@ def test_sheet_numbers_are_pinned_where_the_sheets_cite_them() -> None:
         drawing.BANK_SHEET,
         drawing.FIT_SHEET,
         drawing.CONTINUATION_SHEET,
+        drawing.CONE_BASE_SHEET,
         drawing.FULL_DETAIL_SHEET,
         drawing.CHECKS_SHEET,
         drawing.BANK_SETTINGS_SHEET,
-    ) == (7, 8, 9, 10, 11, 12, 13, 14), "the numbered steps read in sheet order"
+    ) == (7, 8, 9, 10, 11, 12, 13, 14, 15), "the numbered steps read in sheet order"
     assert len(names) == drawing.ACCEPTANCE_SHEET == drawing.SETTING_SHEET + 1
     assert drawing.SETTING_SHEET == drawing.BANK_SETTINGS_SHEET + 1
     assert names[drawing.FULL_DETAIL_SHEET - 1] == "FULL-DETAIL SIDE VIEW"
@@ -273,6 +275,10 @@ def test_sheet_numbers_are_pinned_where_the_sheets_cite_them() -> None:
     assert names[drawing.BANK_SHEET - 1] == "ASSEMBLY SEQUENCE CONT. - CRANK + CYLINDER BANK"
     assert names[drawing.CHECKS_SHEET - 1] == "FUNCTIONAL CHECKS"
     assert names[drawing.FIT_SHEET - 1] == "ASSEMBLY SEQUENCE CONT. - CYLINDER BANK + PINION RIG"
+    assert names[drawing.CONTINUATION_SHEET - 1] == "ASSEMBLY SEQUENCE CONT. - PINION RIG"
+    assert names[drawing.CONE_BASE_SHEET - 1] == (
+        "ASSEMBLY SEQUENCE CONT. - PINION RIG + CONE SET ON THE BASE"
+    )
     assert names[drawing.BANK_SETTINGS_SHEET - 1] == "CYLINDER BANK + MHA-DT-01 STATION SETTINGS"
     assert names[drawing.SETTING_SHEET - 1] == "SETTING TABLES + CONE STATIONS"
     assert names[drawing.ACCEPTANCE_SHEET - 1] == "SETTING TABLE CONT. - FITS AND ACCEPTANCES"
@@ -309,6 +315,7 @@ def test_sheet_numbers_are_pinned_where_the_sheets_cite_them() -> None:
         drawing.BANK_SHEET,
         drawing.FIT_SHEET,
         drawing.CONTINUATION_SHEET,
+        drawing.CONE_BASE_SHEET,
     }
     crank = sequence({drawing.CRANK_SHEET})
     for key in ("crank-mesh-checked", "paper-drive-wheel"):
@@ -724,13 +731,15 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
     (tripwire,) = re.findall(r"4G\. [^.]*\. ", check + " ")
     (remedy,) = re.findall(r"4H\. .*? GOING ON\.", check)
     (spot,) = re.findall(r"4J\. [^.]*\.", check)
-    (lift,) = re.findall(r"4K\. [^.]*\.", check)
-    (drill,) = re.findall(r"4L\. [^.]*\.", check)
-    (blow,) = re.findall(r"4M\. [^.]*\.", check)
-    (back,) = re.findall(r"4N\. [^.]*\.", check)
-    (tighten,) = re.findall(r"4P\. [^.]*\.", check)
-    (holds,) = re.findall(r"4Q\. [^.]*\.", check)
-    (accept,) = re.findall(r"4R\. .*? BY HAND\.", check)
+    (taped,) = re.findall(r"4K\. [^.]*\.", check)
+    (lift,) = re.findall(r"4L\. [^.]*\.", check)
+    (drill,) = re.findall(r"4M\. [^.]*\.", check)
+    (blow,) = re.findall(r"4N\. [^.]*\.", check)
+    (back,) = re.findall(r"4P\. [^.]*\.", check)
+    (untaped,) = re.findall(r"4Q\. [^.]*\.", check)
+    (tighten,) = re.findall(r"4R\. [^.]*\.", check)
+    (holds,) = re.findall(r"4S\. [^.]*\.", check)
+    (accept,) = re.findall(r"4T\. .*? BY HAND\.", check)
     # The indicators stand on MHA-FR-01 (4B) and 4G records them at the set.
     assert "4B. ZERO INDICATORS ON MHA-FR-01: EACH MHA-DT-02 IN X, THE FRONT IN Y." in check
     # DT-00 machinist round 1 (farm run 7, rule 22): the tripwire is a sheet
@@ -742,33 +751,41 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
         "CHECK 4G", "EACH MHA-DT-02 X FROM ITS 4B ZERO", ".015 MAX", "DIAL INDICATOR"
     )
     pivot = steps.step_number("other-base-mounting")
-    assert f"STEP {pivot}F-{pivot}J PIVOT SEAT" in remedy
+    assert f"STEP {pivot}F-{pivot}K PIVOT SEAT" in remedy
     # Codjiflo round 4 on #3550 (r4-8): no drill or tap reaches the seat
     # past the MHA-DT-02 upright, so the seat is spotted through the foot
     # hole with the clamps on, and the bank comes off for the drilling and
     # tapping and the chips.  Round 6 (r6-10): the undrilled-seat steps run
-    # once, so a redo goes from 4H to the tightening (4P).  DT-00 machinist
+    # once, so a redo goes from 4H to the tightening (4R).  DT-00 machinist
     # round 1 (rule 22): the drill and the blow-out, the tightening and its
-    # two checks, are a step each.
-    assert spot.startswith("4J. UNDRILLED SEATS (4J-4N):"), spot
+    # two checks, are a step each.  #2367: the lift carries the MHA-CH-00
+    # pairs hanging on the cams, so their arms go off and back as one taped
+    # bundle, untaped before the tightening (and every gear-turning check).
+    assert spot.startswith("4J. UNDRILLED SEATS (4J-4Q):"), spot
     assert "TRANSFER-PUNCH" in spot and "FOOT HOLE" in spot
-    assert "WITH THE CONE SET SWUNG OUT," in lift and "LIFT THE PEDESTAL BANK OFF" in lift
-    assert drill == "4L. DRILL AND TAP THE SEATS PER MHA-FR-01."
-    assert blow == "4M. BLOW THE DECK AND THE FOOT UNDERSIDES CLEAN."
+    arms = f"{drawing.ROCKER_ARM} ARMS"
+    assert "TAPE" in taped and arms in taped
+    assert lift == "4L. WITH THE CONE SET SWUNG OUT, LIFT THE BANK AND TAPED ARMS OFF."
+    assert drill == "4M. DRILL AND TAP THE SEATS PER MHA-FR-01."
+    assert blow == "4N. BLOW THE DECK AND THE FOOT UNDERSIDES CLEAN."
     # r6-10: the Ø.180 foot holes let each pedestal float, so the refit goes
     # on MHA-DT-VN-62 snug and each pedestal is tapped back to its 4G
     # readings (its X set and the front's Y zero) before the tightening.
-    assert back == "4N. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAP EACH TO ITS 4G READINGS."
-    assert tighten == "4P. TIGHTEN MHA-DT-VN-62."
-    # Codjiflo r7-14: the tightening keeps the 4G readings 4N tapped back to.
-    assert holds == "4Q. CHECK THAT THE INDICATORS STILL HOLD THE 4G READINGS."
+    assert back == "4P. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAP EACH TO ITS 4G READINGS."
+    assert untaped.startswith("4Q. REMOVE THE TAPE") and arms in untaped
+    assert tighten == "4R. TIGHTEN MHA-DT-VN-62."
+    # Codjiflo r7-14: the tightening keeps the 4G readings 4P tapped back to.
+    assert holds == "4S. CHECK THAT THE INDICATORS STILL HOLD THE 4G READINGS."
     # Codjiflo round 4 on #3550 (r4-9, rule 23): the screwed pedestals get
     # their hand check once MHA-DT-VN-62 holds them.
-    assert accept == "4R. CHECK THAT NEITHER MHA-DT-02 TURNS OR MOVES BY HAND.", accept
+    assert accept == "4T. CHECK THAT NEITHER MHA-DT-02 TURNS OR MOVES BY HAND.", accept
     # One hold-down word for the clamps (first time) and MHA-DT-VN-62 (redo).
     assert "4C. EASE EACH MHA-DT-02'S HOLD-DOWN" in check
     assert "Y ZERO" in snug and "HOLD-DOWN" in snug and "CLAMP" not in snug
-    texts = (snug, tripwire, remedy, spot, lift, drill, blow, back, tighten, holds, accept)
+    texts = (
+        snug, tripwire, remedy, spot, taped, lift, drill, blow, back, untaped, tighten, holds,
+        accept,
+    )
     order = [check.index(text) for text in texts]
     assert order == sorted(order)
     follow = (
@@ -1416,7 +1433,7 @@ def test_the_pivot_seat_is_transferred_and_trusted() -> None:
         "SPOT-DRILL THE PUNCH MARK.",
         f"DRILL AND TAP {pivot_screw.THREAD} THERE PER MHA-FR-01.",
         "CHECK THAT MHA-DT-20 SWINGS FREELY UNDER THE HEAD WITH NO SHAKE.",
-        f"IF IT SHAKES, REDO {number}K-{number}M WITH "
+        f"IF IT SHAKES, REDO {number}M-{number}P WITH "
         f"{drawing.BOM_PART_NUMBERS['dt-vn-cone-pivot-shim']} SHIM WASHERS",
     ]
     assert f"{number}A." in step
@@ -1482,6 +1499,7 @@ def test_one_code_key_defines_every_code_and_every_step_sheet_points_to_it() -> 
         drawing.BANK_SHEET,
         drawing.FIT_SHEET,
         drawing.CONTINUATION_SHEET,
+        drawing.CONE_BASE_SHEET,
         drawing.CHECKS_SHEET,
     )
     for sheet in step_sheets:
@@ -1570,6 +1588,83 @@ def test_drum_is_bonded_after_the_arbor_passes_the_front_strap() -> None:
         for key in ("arbor-collar-pinned", "drum-bonded", "cluster-hung")
     ]
     assert order == sorted(order)
+
+
+def test_drum_station_is_found_dry_and_held_by_a_pin_gauge_stop_when_wet() -> None:
+    """#2383: a wet drum pushed to a measured station grabs before it is
+    read.  The station is set dry at its View D setting, a pin gauge is
+    picked to fill the gap to the front strap held on the pinned collar, the
+    front land the strap runs on is waxed, and only then is the drum bonded
+    and pushed onto that gauge, which comes out before the wipe.  The cured
+    drum's redo runs the whole sequence again, to its wipe."""
+    import dt_drive_train_steps as steps
+
+    number = steps.step_number("drum-bonded")
+    body = f"{number}. " + _rig_step_body("drum-bonded")
+    sub = dict(re.findall(rf"(?:^|\s)({number}[A-HJ-NP-Z]?)\. (.*?)(?=\s{number}[A-HJ-NP-Z]\. |$)", body))
+    station = f"VIEW {drawing.DRUM_VIEW_LETTER} STATION (SHEET {drawing.BANK_SETTINGS_SHEET})"
+    order = [
+        ("DRY", station),
+        ("PIN GAUGE", "MHA-DT-14", "MHA-DT-33"),
+        ("WAX", "FRONT JOURNAL LAND"),
+        ("SLIDE MHA-DT-01 OFF",),
+        ("BOND MHA-DT-22 INTO MHA-DT-01 WITH LOCTITE 638",),
+        ("AT ONCE", "GAUGE", "MHA-DT-14"),
+        ("REMOVE THE PIN GAUGE",),
+        ("WIPE SQUEEZE-OUT",),
+    ]
+    heads = list(sub)
+    assert len(heads) == len(order), sub
+    for head, phrases in zip(heads, order, strict=True):
+        for phrase in phrases:
+            assert phrase in sub[head], (head, phrase)
+    assert "LOCTITE" not in " ".join(sub[head] for head in heads[:4])
+    assert "BACK JOURNAL LAND" not in body and "WAX" not in " ".join(sub[h] for h in heads[4:])
+    cam = steps.step_number("cam-pins-bonded")
+    assert f"REDO {number}-{heads[-1]} AND {cam}A-{cam}E ON BARE METAL." in _flat(RIG_STEPS)
+
+
+def test_every_hole_made_near_the_hanging_pairs_is_made_under_a_cover() -> None:
+    """#2367: from step 9 the MHA-CH-00 rod and arm pairs hang on their cams,
+    so every spot, drill and tap made on the base beside the bank (the bank's
+    own steps, and the rig's once it stands on the base) is made under a
+    paper cover over the gears and pairs, lifted off with its chips after;
+    the pedestal seats are drilled with the bank lifted off, its arms taped
+    into one bundle that is untaped before the tightening."""
+    import dt_drive_train_steps as steps
+
+    def lines(text: str) -> list[str]:
+        return [
+            body
+            for _head, body in re.findall(
+                r"(?:^|\s)(\d{1,2}[A-HJ-NP-Z]?)\. (.*?)(?=\s\d{1,2}[A-HJ-NP-Z]?\. |$)",
+                _flat(text),
+            )
+        ]
+
+    on_base = range(steps.step_number("rig-located"), len(steps.SEQUENCE) + 1)
+    rig = "\n".join(
+        f"{number}. {_rig_step_body(steps.SEQUENCE[number - 1])}" for number in on_base
+    )
+    sequence = lines(drawing.BANK_STEPS) + lines(rig)
+    loaded = next(i for i, line in enumerate(sequence) if "WITH THEIR PAIRS HANGING" in line)
+    cut = re.compile(r"(?:^|: )(?:SPOT|SPOT-DRILL|DRILL AND TAP|MATCH-DRILL)\b")
+    covers = (drawing.COVER_BANK, drawing.UNCOVER_BANK)
+    holes = [i for i, line in enumerate(sequence) if i > loaded and cut.search(line)]
+    assert len(holes) >= 6, holes
+    for i in holes:
+        before = max(j for j in range(i) if sequence[j] in covers)
+        assert sequence[before] == drawing.COVER_BANK, sequence[i]
+        after = next(j for j in range(i + 1, len(sequence)) if sequence[j] in covers)
+        assert sequence[after] == drawing.UNCOVER_BANK, sequence[i]
+    checks = _flat(drawing.CHECKS)
+    tape, lift, untape, tighten = (
+        checks.index(f"4K. TAPE THE FREE ENDS OF THE {drawing.ROCKER_ARM} ARMS"),
+        checks.index("4L. WITH THE CONE SET SWUNG OUT, LIFT THE BANK AND TAPED ARMS OFF."),
+        checks.index(f"4Q. REMOVE THE TAPE FROM THE {drawing.ROCKER_ARM} ARMS."),
+        checks.index("4R. TIGHTEN MHA-DT-VN-62."),
+    )
+    assert tape < lift < untape < tighten < checks.index("5. CONE SWING SET")
 
 
 def test_torque_shaft_pins_go_in_before_the_cams() -> None:
@@ -2827,5 +2922,5 @@ def test_north_bracket_x_is_located_directly_off_back_pedestal_in_pm30mv_envelop
     assert f"{n}A. TURN MHA-FR-01 90 DEG: HOLE-TABLE X ON MILL X, Y DATUM TO COLUMN." in drawing.BANK_STEPS
     assert f"{n}C. ZERO DRO Y ON Y DATUM, DRO X ON BACK MHA-DT-02 LEFT FOOT SIDE." in drawing.BANK_STEPS
     assert f"{n}F. SET MHA-CH-08 RIGHT SIDE TO X (ROW 6, {n}C ZERO, EDGE FINDER)." in drawing.BANK_STEPS
-    assert f"{n}K. RECHECK Y (ROW 5)." in drawing.BANK_STEPS
-    assert f"{n}L. RECHECK X (ROW 6)." in drawing.BANK_STEPS
+    assert f"{n}M. RECHECK Y (ROW 5)." in drawing.BANK_STEPS
+    assert f"{n}N. RECHECK X (ROW 6)." in drawing.BANK_STEPS

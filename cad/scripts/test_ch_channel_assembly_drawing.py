@@ -125,8 +125,8 @@ def test_every_cross_sheet_step_pointer_lands_on_the_step_it_names() -> None:
         # The left-hub remedy resets the left bracket's ear Y on its existing
         # tap (holding its mill-Y X set), then tightens and rechecks Y (#849).
         (channel_number, f"{north_ref}E"): "SET THE EAR INNER FACE",
-        (channel_number, f"{north_ref}J"): f"SCREW THE {bracket} DOWN",
-        (channel_number, f"{north_ref}K"): "RECHECK Y (ROW 5)",
+        (channel_number, f"{north_ref}L"): f"SCREW THE {bracket} DOWN",
+        (channel_number, f"{north_ref}M"): "RECHECK Y (ROW 5)",
         # ... and that drive-train step names the pinning step it relies on.
         (fitup_number, steps.RODS_PINNED_REF): "ROD FORK",
         # The support is screwed down before the north bracket is set on it.
@@ -265,12 +265,12 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         assert _step_body(key).startswith("NO PASS: "), key
     assert block[-1] == "hub-return"
     # The left bracket is reset by MHA-DT-00's own Y set (10E, holding its
-    # mill-Y X set on the existing tap), screw (10J) and Y recheck (10K)
+    # mill-Y X set on the existing tap), screw (10L) and Y recheck (10M)
     # sub-steps, never its drill-and-tap: the same bracket on its tap.
     for key, ref in (
         ("hub-bracket-reset", f"{steps.NORTH_BRACKET_SET_REF}E"),
-        ("hub-hold-down-tightened", f"{steps.NORTH_BRACKET_SET_REF}J"),
-        ("hub-bracket-rechecked", f"{steps.NORTH_BRACKET_SET_REF}K"),
+        ("hub-hold-down-tightened", f"{steps.NORTH_BRACKET_SET_REF}L"),
+        ("hub-bracket-rechecked", f"{steps.NORTH_BRACKET_SET_REF}M"),
     ):
         assert ref in _step_body(key), key
     # Codjiflo r5 on #4166: the block never touches the bank, whose front
@@ -304,7 +304,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
     # rod or bar; nothing is bonded.
     for block in (steps.ROD_PIN_REMEDY, steps.BAR_PIN_REMEDY):
         assert block[0].endswith("-pin-pushed-out"), block
-        assert _step_body(block[0]).startswith("IF AN ITEM ")
+        assert _step_body(block[0]).startswith("IF STEP ")
         assert block[1:], block
         for key in block[1:]:
             assert _step_body(key).startswith("PIN PUSHED OUT: "), key
@@ -627,10 +627,10 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     assert f"RESET LEFT {bracket} EAR Y PER {steps.NORTH_BRACKET_SET_REF}E" in reset_body
     assert f"HOLD {drawing.ROCKER_PLAN.title} BOTTOM {bracket} LEFT SIDE FACE" in reset_body
     assert _step_body("hub-hold-down-tightened").endswith(
-        f"TIGHTEN THE LEFT {hold_down} PER {steps.NORTH_BRACKET_SET_REF}J."
+        f"TIGHTEN THE LEFT {hold_down} PER {steps.NORTH_BRACKET_SET_REF}L."
     )
     recheck_body = _step_body("hub-bracket-rechecked")
-    assert f"RECHECK PER {steps.NORTH_BRACKET_SET_REF}K" in recheck_body
+    assert f"RECHECK PER {steps.NORTH_BRACKET_SET_REF}M" in recheck_body
     assert f"{drawing.ROCKER_PLAN.title} BOTTOM {bracket} LEFT SIDE FACE" in recheck_body
     assert _step_body("hub-return").endswith(
         f"RETURN TO STEP {steps.step_number('bare-shaft-through-ears')}."
@@ -641,9 +641,9 @@ def test_the_right_bracket_is_set_to_the_ear_span_and_the_end_hubs_checked() -> 
     assert "TURN MHA-FR-01 90 DEG" in dt_steps[f"{number}A"]
     assert "SET THE EAR INNER FACE" in dt_steps[f"{number}E"]
     assert "SET MHA-CH-08 RIGHT SIDE TO X" in dt_steps[f"{number}F"]
-    assert "SCREW THE MHA-CH-08 DOWN" in dt_steps[f"{number}J"]
-    assert dt_steps[f"{number}K"] == "RECHECK Y (ROW 5)."
-    assert dt_steps[f"{number}L"] == "RECHECK X (ROW 6)."
+    assert "SCREW THE MHA-CH-08 DOWN" in dt_steps[f"{number}L"]
+    assert dt_steps[f"{number}M"] == "RECHECK Y (ROW 5)."
+    assert dt_steps[f"{number}N"] == "RECHECK X (ROW 6)."
     x_set = _step_body("south-bracket-x-set")
     assert f"TOP {bracket} RIGHT SIDE FACE" in x_set
     assert f"BOTTOM {bracket} LEFT SIDE FACE" in x_set
@@ -1448,6 +1448,7 @@ def test_each_rod_fork_is_pinned_to_its_arm_at_the_bench_first() -> None:
     order = [
         *steps.KIT_CHECK,
         steps.RODS_PINNED_KEY,
+        "rod-side-gap-kept",
         "rod-pins-dressed",
         "rod-pins-held",
         "rod-arms-swing",
@@ -1496,7 +1497,8 @@ def test_each_rod_fork_is_pinned_to_its_arm_at_the_bench_first() -> None:
         ),
     ):
         assert _step_body(f"{prefix}-pin-pushed-out") == (
-            f"IF AN {drawing.item(host_pin)} SLID IN OR SLIDES IN ITS {seat} BY "
+            f"IF STEP {steps.step_number(f'{prefix}-side-gap-kept')} FAILED, OR AN "
+            f"{drawing.item(host_pin)} SLID IN OR SLIDES IN ITS {seat} BY "
             "HAND, PUSH THAT PIN OUT."
         )
         assert _step_body(f"{prefix}-replaced") == f"PIN PUSHED OUT: REPLACE THAT {host}."
@@ -1506,6 +1508,28 @@ def test_each_rod_fork_is_pinned_to_its_arm_at_the_bench_first() -> None:
     for word in ("BOND", "LOCTITE", "REMAKE", "250°C"):
         assert word not in drawing.FITUP_STEPS, word
     assert not hasattr(drawing, "PIN_BOND_NOTE")
+
+
+def test_each_pin_press_backs_both_blades_and_checks_the_side_gap_after() -> None:
+    """#2524: a pin pressed through a rod fork (bar cheeks) drags the near
+    tine (cheek) toward the slot past its yield; only the running arm (lever)
+    backed it, across the side gap. Each press backs the far blade on the
+    press and fills the near gap with a feeler stack made to the pair, one
+    pair at a time; the next step slides that stack out and requires it to
+    enter again (a narrowed slot fails), and that failure sends the pair to
+    the pin-out remedy, which replaces the part."""
+    for press, check, remedy, blade in (
+        (steps.RODS_PINNED_KEY, "rod-side-gap-kept", steps.ROD_PIN_REMEDY, "TINE"),
+        (steps.BARS_PINNED_KEY, "bar-side-gap-kept", steps.BAR_PIN_REMEDY, "CHEEK"),
+    ):
+        body = _step_body(press)
+        assert "AT A TIME" in body
+        assert f"FAR {blade} BACKED" in body
+        assert "NEAR GAP" in body and "FEELER STACK" in body
+        assert steps.SEQUENCE[steps.SEQUENCE.index(press) + 1] == check
+        assert "NEAR GAP" in _step_body(check) and "SLID OUT" in _step_body(check)
+        assert _step_body(remedy[0]).startswith(f"IF STEP {steps.step_number(check)} FAILED")
+        assert steps.step_number(check) < steps.step_number(remedy[0])
 
 
 def test_the_finished_shaft_is_set_by_its_tip_before_the_screws() -> None:

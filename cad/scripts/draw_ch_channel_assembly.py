@@ -580,7 +580,10 @@ ROCKER_PLAN_POINTERS = (
 # The right end at 4:1: the ear's inner face and the end hub, the air between
 # them centred in the circle on the pivot axis (the end hub clears its ear,
 # #3114). It prints on sheet 4, right of that sheet's step column; its
-# boundary is on view D (sheet 3).
+# boundary is on view D (sheet 3). #2524's near-tine backing lengthened the
+# rocker steps, so the detail stands in the sheet's top right, its hub
+# pointer under the top border, and the short column under its caption
+# holds the bank's last steps.
 DETAIL_LETTER = "A"
 DETAIL_SHEET = SHEET_NAMES[3]
 _DETAIL_CENTRE_Z = (asm.PIVOT_CHAIN_Z[0] + HUB0_SOUTH_FACE_Z) / 2.0
@@ -588,7 +591,7 @@ SOUTH_END = BankView(
     f"DETAIL {DETAIL_LETTER}",
     (4, 1),
     (_PIVOT_X, _PIVOT_Y, _DETAIL_CENTRE_Z),
-    (0.300, 0.165),
+    (0.300, 0.208),
     frozenset(
         {
             "ch-pivot-shaft",
@@ -1168,11 +1171,18 @@ def _fitup_text() -> dict[str, str]:
         # Each rod + arm pair is pinned at the bench, before the drive-train
         # cylinder stack captures the rod rings in their cams; the arms float
         # on the shaft, each located by its rod (#3114), so they go on in any
-        # order.
+        # order. #2524: one pair at a time, the near tine backed as well as
+        # the far one, by the thickest feeler stack that enters its gap below
+        # the pin (the pressed pin's friction there would bend the tine into
+        # the slot); slid out, the same stack must enter again.
         steps.RODS_PINNED_KEY: (
-            f"BEFORE {steps.CYLINDER_STACK_REF}, AT THE BENCH: PRESS ONE {pin} "
-            f"PIN THROUGH EACH {rod} ROD FORK AND THE PIVOT HOLE OF ONE {arm}, "
-            "FAR TINE BACKED."
+            f"BEFORE {steps.CYLINDER_STACK_REF}, AT THE BENCH, ONE {rod} AT A TIME: "
+            f"PRESS ONE {pin} PIN THROUGH ITS ROD FORK AND THE ROD-PIN HOLE OF ONE "
+            f"{arm}, FAR TINE BACKED, {arm} ON IT AND THE NEAR GAP BELOW THE PIN "
+            "FILLED BY THE THICKEST FEELER STACK THAT ENTERS."
+        ),
+        "rod-side-gap-kept": (
+            "CHECK THAT STACK, SLID OUT, STILL ENTERS THE NEAR GAP."
         ),
         "rod-pins-dressed": f"DRESS BOTH ENDS OF EACH {pin} FLUSH WITH THE TINES.",
         "rod-pins-held": f"CHECK EACH {pin} DOES NOT SLIDE IN ITS FORK BY HAND.",
@@ -1181,12 +1191,14 @@ def _fitup_text() -> dict[str, str]:
         ),
         # A pin that slid in by hand rejects its rod (owner ruling 2026-11-28:
         # note 1's press fit on MHA-CH-03 holds; the SLIP-and-bond route is
-        # withdrawn). The pin is bought (sh_vn_pivot_pin_rod_spec), so the
-        # press is kept by a new rod. One action a step (rule 22); every step
-        # after the push-out opens "PIN PUSHED OUT:", as the hub block's open
-        # "NO PASS:", so none reads as main flow.
+        # withdrawn), and so does a tine the press bent into the slot (#2524).
+        # The pin is bought (sh_vn_pivot_pin_rod_spec), so the press is kept by
+        # a new rod. One action a step (rule 22); every step after the
+        # push-out opens "PIN PUSHED OUT:", as the hub block's open "NO
+        # PASS:", so none reads as main flow.
         "rod-pin-pushed-out": (
-            f"IF AN {pin} SLID IN OR SLIDES IN ITS FORK BY HAND, PUSH THAT PIN OUT."
+            f"IF STEP {n('rod-side-gap-kept')} FAILED, OR AN {pin} SLID IN OR "
+            "SLIDES IN ITS FORK BY HAND, PUSH THAT PIN OUT."
         ),
         "rod-replaced": f"PIN PUSHED OUT: REPLACE THAT {rod}.",
         "rod-pin-return": (
@@ -1275,10 +1287,10 @@ def _fitup_text() -> dict[str, str]:
         ),
         "hub-hold-down-tightened": (
             f"NO PASS: TIGHTEN THE LEFT {hold_down} PER "
-            f"{steps.NORTH_BRACKET_SET_REF}J."
+            f"{steps.NORTH_BRACKET_SET_REF}L."
         ),
         "hub-bracket-rechecked": (
-            f"NO PASS: RECHECK PER {steps.NORTH_BRACKET_SET_REF}K AND "
+            f"NO PASS: RECHECK PER {steps.NORTH_BRACKET_SET_REF}M AND "
             f"{rocker_plan_view} BOTTOM {bracket} LEFT SIDE FACE."
         ),
         "hub-span-to-upper-limit": (
@@ -1389,9 +1401,15 @@ def _fitup_text() -> dict[str, str]:
             f"AT THE BENCH, SET THE TOP NOTCH OF EACH {bar} BAR ASTRIDE ONE "
             f"{lever} LEVER."
         ),
+        # #2524, as the rod's: one bar at a time, the near cheek backed by
+        # the thickest feeler stack that enters its gap below the pin.
         steps.BARS_PINNED_KEY: (
-            f"PRESS ONE {bar_pin} PIN THROUGH THE CHEEKS OF EACH {bar} AND THE "
-            f"HOLE OF ITS {lever}, FAR CHEEK BACKED."
+            f"ONE {bar} BAR AT A TIME: PRESS ONE {bar_pin} PIN THROUGH ITS CHEEKS "
+            f"AND THE HOLE OF ITS {lever}, FAR CHEEK BACKED, {lever} ON IT AND THE "
+            "NEAR GAP BELOW THE PIN FILLED BY THE THICKEST FEELER STACK THAT ENTERS."
+        ),
+        "bar-side-gap-kept": (
+            "CHECK THAT STACK, SLID OUT, STILL ENTERS THE NEAR GAP."
         ),
         "bar-pins-dressed": (
             f"DRESS BOTH ENDS OF EACH {bar_pin} FLUSH WITH THE CHEEKS."
@@ -1399,9 +1417,10 @@ def _fitup_text() -> dict[str, str]:
         "bar-pins-held": f"CHECK EACH {bar_pin} DOES NOT SLIDE IN ITS BAR BY HAND.",
         "bars-swing": f"CHECK EACH {bar} SWINGS FREE ON ITS PIN UNDER ITS OWN WEIGHT.",
         # As the rod pin: a bar pin that slid in by hand rejects its bar (owner
-        # ruling 2026-11-28, MHA-CH-01 note 1).
+        # ruling 2026-11-28, MHA-CH-01 note 1), and so does a bent cheek.
         "bar-pin-pushed-out": (
-            f"IF AN {bar_pin} SLID IN OR SLIDES IN ITS BAR BY HAND, PUSH THAT PIN OUT."
+            f"IF STEP {n('bar-side-gap-kept')} FAILED, OR AN {bar_pin} SLID IN OR "
+            "SLIDES IN ITS BAR BY HAND, PUSH THAT PIN OUT."
         ),
         "bar-replaced": f"PIN PUSHED OUT: REPLACE THAT {bar} BAR.",
         "bar-pin-return": (

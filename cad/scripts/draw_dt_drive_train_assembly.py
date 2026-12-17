@@ -213,6 +213,7 @@ SHEET_NAMES = (
     "ASSEMBLY SEQUENCE CONT. - CONE SET + CRANK",
     "ASSEMBLY SEQUENCE CONT. - CRANK + CYLINDER BANK",
     "ASSEMBLY SEQUENCE CONT. - CYLINDER BANK + PINION RIG",
+    "ASSEMBLY SEQUENCE CONT. - PINION RIG",
     "ASSEMBLY SEQUENCE CONT. - PINION RIG + CONE SET ON THE BASE",
     "FULL-DETAIL SIDE VIEW",
     "FUNCTIONAL CHECKS",
@@ -243,40 +244,43 @@ CLUSTER_TITLES: dict[Cluster, str] = {
 # into one-thing sub-steps (rule 22), so a field may end inside a step, at a
 # lettered sub-step, and its pointer names that sub-step.  The numbered steps
 # read in sheet order: 1-2 on sheet 7, 3-6 on sheet 8 (MHA-PD-00 cites 4 and
-# 5 there), 7-23 on 9-11 (split at the sub-steps below); the checks follow the
+# 5 there), 7-23 on 9-12 (split at the sub-steps below); the checks follow the
 # full-detail view (gate review of 042726e87: the steps jumped 6 -> 11 -> 7 ->
 # 8 -> 11).  #2470's two-cure tip bonds outgrew sheet 7, which held 1-5, so
 # sheet 8 was added rather than shrinking sheet 7's view (rule 15; Codjiflo
-# review of PR #2531).
+# review of PR #2531).  #2367's paper covers and #2383's dry-fitted drum stop
+# outgrew sheets 9-11 the same way, so sheet 12 carries the rig's last steps
+# and the cone set on the base.
 SEQUENCE_SHEET = 7
 CRANK_SHEET = 8
 BANK_SHEET = 9
 FIT_SHEET = 10
 CONTINUATION_SHEET = 11
+CONE_BASE_SHEET = 12
 # Every view at 1:2 or smaller prints the teeth/thread-free "Default
 # Simplified" configuration (the policy in _drawing_view_configuration); the
 # user asked for the ENTIRE drive train at 1:2 or larger with every modeled
-# tooth and thread, so sheet 12 carries it.
-FULL_DETAIL_SHEET = 12
-CHECKS_SHEET = 13
+# tooth and thread, so sheet 13 carries it.
+FULL_DETAIL_SHEET = 13
+CHECKS_SHEET = 14
 # The saved pose and free motions print under the cone set sequence's
-# continuation on sheet 7 (DT-00 machinist round 1: sheet 13's fields are
+# continuation on sheet 7 (DT-00 machinist round 1: sheet 14's fields are
 # full with the checks), and sheet 1's heading points there.
 SAVED_POSE_SHEET = SEQUENCE_SHEET
-# Step 9D sets the spring gap beside MHA-DT-VN-68 on sheet 14's Detail A.
-BANK_SETTINGS_SHEET = 14
+# Step 9D sets the spring gap beside MHA-DT-VN-68 on sheet 15's Detail A.
+BANK_SETTINGS_SHEET = 15
 # The DRO targets, feeler stacks and the cone station table: the sheet the
 # steps and checks read their numbers from.
-SETTING_SHEET = 15
+SETTING_SHEET = 16
 # Every other measurable fit and acceptance the steps and checks make (end
 # plays, stack, proud, flush and pin-depth limits, the spring-foot station,
 # the tip gap) prints here as a setting-table row the step cites (R5
-# machinist review, rule 22: they printed only inside step text).  Sheet 15
+# machinist review, rule 22: they printed only inside step text).  Sheet 16
 # has no room for them, and none is a single model dimension a setting view
 # could carry.
-ACCEPTANCE_SHEET = 16
+ACCEPTANCE_SHEET = 17
 # Owner ruling 2026-11-08 (Pedro): one labelled code key defines the cone-gear
-# codes and GEAR 0-19 (code_key_text).  It is the sheet 15 station table,
+# codes and GEAR 0-19 (code_key_text).  It is the sheet 16 station table,
 # titled as the key, and every step sheet's first heading points to it, as
 # sheet 16's table title does (Codjiflo on #3023: its rows use the codes).
 CODE_KEY_HEADING = f"CODE KEY (SHEETS {SEQUENCE_SHEET}-{CHECKS_SHEET}, {ACCEPTANCE_SHEET})"
@@ -1096,6 +1100,16 @@ STACK_GAUGE_BLOCKS = inch_text(_STACK_LENGTH, bank_settings.PLACES)
 # one leaf, was .037 on two); the steps print the setting and the
 # feeler-stack table the leaf.
 BANK_SPRING_FEELER = inch_text(bank.BANK_SPRING_SET, FEELER_PLACES)
+# #2367 (v48 holistic DFM review): from step 9 the MHA-CH-00 rod and rocker
+# arm pairs hang on their cams (MHA-CH-00 pins each rod to its arm before the
+# stack, and a rod's closed ring cannot go on a cam once its neighbour gear
+# is on), so every drill, spot and tap the base takes near the bank after
+# that is made under a paper cover over the gears and their pairs, lifted
+# off with its chips once the hole is made: chips stay out of the 48 DP
+# teeth and the cam slots.  The pedestal seats (check 4M) are drilled with
+# the bank off the base and need none.
+COVER_BANK = "COVER THE MHA-DT-12 GEARS AND THEIR PAIRS WITH PAPER."
+UNCOVER_BANK = "LIFT THE PAPER OFF WITH ITS CHIPS."
 
 # --- sheet 15: the setting tables ----------------------------------------------
 # Every DRO target the bank steps set, with what to measure first and how to
@@ -2004,7 +2018,7 @@ BANK_STEPS = _note_text(
         "   BESIDE MHA-DT-VN-68, BETWEEN ITS INNER FACE AND GEAR 19'S BACK FACE (SHEET",
         f"   {BANK_SETTINGS_SHEET}, DETAIL A), IS LIGHTLY PINCHED.",
         "9E. SET ITS X (SETTING TABLE ROW 3).",
-        # C6: clamped, not screwed, until checks 4N-4P (8V).
+        # C6: clamped, not screwed, until checks 4P-4R (8V).
         "9F. CLAMP IT TO MHA-FR-01.",
         "9G. REMOVE THE FEELER.",
         # The MHA-FR-01 pivot seat is not cut here on the DRO: step 23
@@ -2019,14 +2033,16 @@ BANK_STEPS = _note_text(
         # review r7/r8 of PR #2640: no step removed the mandrel).
         "9K. PUSH MHA-DT-13 IN FROM THE BACK UNTIL EACH DOME STANDS PROUD "
         f"({acceptance_ref('arbor-dome')}): IT DRIVES THE MANDREL OUT THE FRONT.",
-        "9L. SPOT MHA-DT-13 THRU EACH MHA-DT-02 TAP WITH #43 DRILL, .02 DEEP.",
-        "9M. BLOW OUT THE CHIPS.",
-        "9N. RUN THE FRONT MHA-SH-VN-54 IN TIGHT, THEN THE BACK ONE.",
-        "9P. CHECK THAT EACH GEAR TURNS FREE BY HAND.",
+        f"9L. {COVER_BANK}",
+        "9M. SPOT MHA-DT-13 THRU EACH MHA-DT-02 TAP WITH #43 DRILL, .02 DEEP.",
+        f"9N. {UNCOVER_BANK}",
+        "9P. BLOW OUT THE CHIPS.",
+        "9Q. RUN THE FRONT MHA-SH-VN-54 IN TIGHT, THEN THE BACK ONE.",
+        "9R. CHECK THAT EACH GEAR TURNS FREE BY HAND.",
         # Rule 23 (rubric sample round 12, #0): MHA-DT-13, set in both crowns
-        # (9N), ties the two pedestals into one frame on two screws; the
+        # (9Q), ties the two pedestals into one frame on two screws; the
         # bench check covers all three.
-        "9Q. CHECK BY HAND THAT MHA-DT-13 AND BOTH MHA-DT-02 DO NOT MOVE.",
+        "9S. CHECK BY HAND THAT MHA-DT-13 AND BOTH MHA-DT-02 DO NOT MOVE.",
         # #936 P1 b, option A (user ruling 2026-09-26): the back MHA-CH-08 ear
         # is DRO-located (rocker_bank_layout.NORTH_EAR_LOCATE_BAND) on the
         # DRO zero, so the cams and the rocker stations share one datum.
@@ -2034,7 +2050,7 @@ BANK_STEPS = _note_text(
         # and follow their rods); MHA-CH-00 sets the front bracket from it to
         # the ears' span.  Channel assembly MHA-CH-00 cites this step by key
         # (channel_steps.NORTH_BRACKET_SET_REF).  The bracket is a one-screw
-        # static clamp: 10M is its rule-23 bench check (rubric sample round 9).
+        # static clamp: 10P is its rule-23 bench check (rubric sample round 9).
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}. FIT BACK MHA-CH-08, 1 {NORTH_BRACKET_SCREW} (MHA-CH-00, "
         f"{fr_frame_assembly_steps.step_ref(fr_frame_assembly_steps.SUPPORT_SCREWED_KEY)}).",
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}A. TURN MHA-FR-01 90 DEG: HOLE-TABLE X ON MILL X, Y DATUM TO COLUMN.",
@@ -2044,11 +2060,13 @@ BANK_STEPS = _note_text(
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}E. SET THE EAR INNER FACE TO ITS Y (SETTING TABLE ROW 5, {_step_ref(NORTH_BRACKET_SET_KEY, 'C')} ZERO).",
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}F. SET MHA-CH-08 RIGHT SIDE TO X (ROW 6, {_step_ref(NORTH_BRACKET_SET_KEY, 'C')} ZERO, EDGE FINDER).",
         f"{steps.step_number(NORTH_BRACKET_SET_KEY)}G. CLAMP IT.",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}H. DRILL AND TAP THE RAIL THROUGH THE FOOT PER MHA-FR-05 VIEW B.",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}J. SCREW THE MHA-CH-08 DOWN WITH THE {NORTH_BRACKET_SCREW}.",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}K. RECHECK Y (ROW 5).",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}L. RECHECK X (ROW 6).",
-        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}M. CHECK THAT THE MHA-CH-08 DOES NOT TURN ON MHA-FR-05 BY HAND.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}H. {COVER_BANK}",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}J. DRILL AND TAP THE RAIL THROUGH THE FOOT PER MHA-FR-05 VIEW B.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}K. {UNCOVER_BANK}",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}L. SCREW THE MHA-CH-08 DOWN WITH THE {NORTH_BRACKET_SCREW}.",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}M. RECHECK Y (ROW 5).",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}N. RECHECK X (ROW 6).",
+        f"{steps.step_number(NORTH_BRACKET_SET_KEY)}P. CHECK THAT THE MHA-CH-08 DOES NOT TURN ON MHA-FR-05 BY HAND.",
     )
 )
 
@@ -2139,16 +2157,30 @@ RIG_REWORDINGS: dict[str, tuple[tuple[str, str], ...]] = {
             ", ONE PER MHA-DT-14 FOLLOWER SEAT, LOCTITE 638.",
         ),
     ),
-    # The drum is bonded to the setting MHA-DT-22 prints only as a REF:
-    # bond, set the station, wipe.  Round 13: the station is named by its
-    # view, not as "the drum station".
+    # The drum is bonded to the setting MHA-DT-22 prints only as a REF.
+    # Round 13: the station is named by its view, not as "the drum station".
+    # #2383 (v48 holistic DFM review): a wet drum pushed to a measured
+    # station grabs before it is read, so the station is found dry first and
+    # held by a stop the wet push closes on: a pin gauge (the shop's ZZ sets)
+    # between the drum's front end and the front MHA-DT-14, which already
+    # rides the front journal land and is pushed back onto the pinned
+    # MHA-DT-33, so the stop needs no reach past the collar and the strap.
+    # The front land between the drum and the collar gets a wax film first,
+    # so squeeze-out pushed ahead of the drum cannot bond the strap's
+    # running land ([dwg.assembly.retention]).  The back land is not waxed:
+    # the drum's bore slides over it to the bond, so it is wiped instead.
     "drum-bonded": (
         (
             "SLIDE MHA-DT-22 INTO MHA-DT-01 AND BOND WITH LOCTITE 638, DRUM FRONT END "
             "AT THE DRUM STATION SETTING; WIPE",
+            f"SLIDE MHA-DT-01 ONTO MHA-DT-22 DRY, TO ITS VIEW {DRUM_VIEW_LETTER} STATION "
+            f"(SHEET {BANK_SETTINGS_SHEET}).\n"
+            "FIND THE PIN GAUGE THAT FILLS ITS GAP TO MHA-DT-14 HELD ON MHA-DT-33.\n"
+            "WAX THE FRONT JOURNAL LAND FROM MHA-DT-01 TO MHA-DT-33.\n"
+            "SLIDE MHA-DT-01 OFF.\n"
             "BOND MHA-DT-22 INTO MHA-DT-01 WITH LOCTITE 638.\n"
-            f"AT ONCE, SET MHA-DT-01 AT ITS VIEW {DRUM_VIEW_LETTER} STATION (SHEET "
-            f"{BANK_SETTINGS_SHEET}).\nWIPE",
+            "AT ONCE, PUSH MHA-DT-01 ON UNTIL IT PINCHES THE PIN GAUGE ON MHA-DT-14.\n"
+            "REMOVE THE PIN GAUGE.\nWIPE",
         ),
     ),
     # The bond is one step; its cured acceptance prints with the other two
@@ -2185,7 +2217,7 @@ RIG_REWORDINGS: dict[str, tuple[tuple[str, str], ...]] = {
 # about 85-90 % of full strength at 24 h on steel at 22-23 C, gap 0.05 mm
 # or less; MHA-DT-01 is brass, which the TDS does not cover), before 15
 # hangs the straps and 16 pushes the drum.  Each is then accepted by hand,
-# and the drum's station, set wet at 12A, is read again.  A part that
+# and the drum's station, set wet on its pin gauge, is read again.  A part that
 # moves is not held, so it pushes out; a drum cured off its station comes
 # off only hot (TDS, disassembly), brass on bright steel with no wood, epoxy
 # or paint near.  A MHA-DT-15 bond the heat loosens is read by the next check
@@ -2193,6 +2225,11 @@ RIG_REWORDINGS: dict[str, tuple[tuple[str, str], ...]] = {
 # rebond cures before it is read.  These lines print on this sheet only,
 # after step 14, so no part spec or step number changes.
 _RIG_BOND_N = {key: steps.step_number(key) for key in ("drum-bonded", "handle-bonded", "cam-pins-bonded")}
+# The drum's redo runs to its last sub-step (the wipe), lettered from the
+# re-broken step's own line count.
+_DRUM_LAST = _SUB_STEP_LETTERS[
+    _reworded(_flat(_DRUM_BOND_STEP), *RIG_REWORDINGS["drum-bonded"]).count("\n") - 1
+]
 _CAM_N = _RIG_BOND_N["cam-pins-bonded"]
 _RIG_BOND_CURE_LINES = (
     f"LEAVE THE {_RIG_BOND_N['drum-bonded']}, {_RIG_BOND_N['handle-bonded']} AND {_CAM_N} "
@@ -2202,7 +2239,7 @@ _RIG_BOND_CURE_LINES = (
     f"{BANK_SETTINGS_SHEET}).",
     f"IF {_CAM_N}B OR {_CAM_N}C FAILS, AT 250 DEG C TAKE MHA-DT-01 OFF MHA-DT-22.",
     f"IF {_CAM_N}B OR {_CAM_N}C FAILED, REDO "
-    f"{_RIG_BOND_N['drum-bonded']}-{_RIG_BOND_N['drum-bonded']}B AND {_CAM_N}A-{_CAM_N}E "
+    f"{_RIG_BOND_N['drum-bonded']}-{_RIG_BOND_N['drum-bonded']}{_DRUM_LAST} AND {_CAM_N}A-{_CAM_N}E "
     "ON BARE METAL.",
     "CHECK THAT MHA-DT-15 DOES NOT TURN OR SLIDE BY HAND.",
     f"IF {_CAM_N}F FAILS, PUSH MHA-DT-15 OUT.",
@@ -2293,7 +2330,9 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             # Round 15 (#2, rule 26): the stations by gear (sheet 8's key).
             f"{steps.step_number('rig-located')}E AT GEAR 0 AND AT GEAR 19.",
         ),
-        ("rig-set", f"{_RIG_SET_STEP}\nCLAMP BOTH MHA-DT-18."),
+        # #2367: the seats are spotted (20) and drilled beside the bank, whose
+        # pairs hang on their cams, so the bank goes under its cover first.
+        ("rig-set", f"{_RIG_SET_STEP}\nCLAMP BOTH MHA-DT-18.\n{COVER_BANK}"),
         # The seats' drill, tap and depth are the MHA-FR-01 transfer callouts'
         # (build_harmonic_base), so the sheet names the print, never a copy.
         # Rubric sample round 13 (#0, rule 22): as the bank did at 8U-8X, the
@@ -2301,12 +2340,14 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
         # settings, and those settings are rechecked once screwed down.  The
         # 8A-8E reset eases only the MHA-DT-VN-57 rig screws, which cannot move
         # the MHA-DT-24 pad: its 19B gap is reset on its own foot screw
-        # (machinist review r8 of PR #2640).
+        # (machinist review r8 of PR #2640).  #2367: the cover over the bank
+        # (19D) comes off with its chips once the seats are tapped.
         (
             "rig-seats-transferred",
             f"SPOT MHA-FR-01 THRU {slotted} MHA-DT-18 HOLES AND THE MHA-DT-24 FOOT HOLE.\n"
             "LIFT THE RIG AND MHA-DT-24 OFF THE BASE.\n"
             "DRILL AND TAP EACH SEAT PER ITS MHA-FR-01 TRANSFER CALLOUT.\n"
+            f"{UNCOVER_BANK}\n"
             f"REFIT THE RIG AND MHA-DT-24 AT THE {steps.step_number('rig-located')}B-"
             f"{steps.step_number('rig-set')}B SETTINGS.\n"
             f"FIT {slotted}X MHA-DT-VN-57 AND 1X MHA-SH-VN-52 AT THE SPRING FOOT.\n"
@@ -2322,7 +2363,10 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
         # each cam along the rod, tightens its set screw and stakes the tap.
         (
             "cam-collars-set",
-            f"PUT MHA-DT-16 AT PARK, EACH CAM ECCENTRIC DOWN.\n{reworded['cam-collars-set']}",
+            f"PUT MHA-DT-16 AT PARK, EACH CAM ECCENTRIC DOWN.\n{reworded['cam-collars-set']}\n"
+            # #2367: step 22 match-drills the lever on the rig beside the
+            # bank; its cover comes off after the pin's check (22E).
+            f"{COVER_BANK}",
         ),
         # Rubric sample round 4: the hole's station, drill and fit read before
         # the match-drill, insert and peen lines that use them.
@@ -2340,14 +2384,15 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             f"INSERT {LEVER_PIN_NUMBER}, A SLIDING FIT.\n"
             "TRIM BOTH ENDS.\n"
             f"PEEN BOTH ENDS FLUSH WITH THE HUB (SHEET {FULL_DETAIL_SHEET}).\n"
-            f"CHECK THAT {LEVER_NUMBER} DOES NOT TURN OR SLIDE ON {LIFT_ROD_NUMBER} BY HAND.",
+            f"CHECK THAT {LEVER_NUMBER} DOES NOT TURN OR SLIDE ON {LIFT_ROD_NUMBER} BY HAND.\n"
+            f"{UNCOVER_BANK}",
         ),
         # Owner ruling 2026-11-08 (Pedro): step 23 trusts the transfer
         # through the MHA-DT-20 reamed pivot bore, with the cone set at its
         # working position: punch, lift off, spot-drill, drill and tap.  That
         # position is found by feel, where the gears mesh without binding
         # (owner direction 2026-11-11, #2365, superseding the check 4D
-        # leaves).  The swing check (23M) is the only acceptance, and
+        # leaves).  The swing check (23P) is the only acceptance, and
         # DT-00 prints no offset from the pedestal seats (FoFr #2261 owns D1
         # as a transfer).  The stop and lock seats are MHA-FR-01 print holes.
         # Check 5 then sets the swing and clamps it.  Owner ruling 2026-11-24,
@@ -2395,8 +2440,10 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             "CLAMP MHA-DT-20 TO MHA-FR-01.\n"
             "TRANSFER-PUNCH MHA-FR-01 THRU THE MHA-DT-20 PIVOT BORE.\n"
             "LIFT MHA-DT-20 OFF.\n"
+            f"{COVER_BANK}\n"
             "SPOT-DRILL THE PUNCH MARK.\n"
             f"DRILL AND TAP {pivot_screw.THREAD} THERE PER MHA-FR-01.\n"
+            f"{UNCOVER_BANK}\n"
             "RUN OILED MHA-DT-VN-52 THRU MHA-DT-20 UNTIL ITS SHOULDER SEATS.\n"
             "RECORD MHA-DT-VN-52'S TURNS FROM FIRST BITE TO SEATED.\n"
             "CHECK THAT MHA-DT-20 SWINGS FREELY UNDER THE HEAD WITH NO SHAKE.\n"
@@ -2412,7 +2459,7 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             # the sheet 11 field because 23D says IF NOT ... TO THEIR PRINTS
             # in two.
             "IF IT SHAKES, REDO "
-            f"{_step_ref('other-base-mounting', 'K')}-{_step_ref('other-base-mounting', 'M')} "
+            f"{_step_ref('other-base-mounting', 'M')}-{_step_ref('other-base-mounting', 'P')} "
             "WITH MHA-DT-VN-73 SHIM WASHERS (.001 STEPS) UNDER THE HEAD.\n"
             "RUN THE MHA-SH-VN-52 SWING STOP INTO MHA-FR-01 UNTIL IT SEATS.\n"
             "RECORD MHA-SH-VN-52'S TURNS FROM FIRST BITE TO SEATED.\n"
@@ -2515,33 +2562,40 @@ CHECKS = _note_text(
         "4F. SNUG EACH HOLD-DOWN THERE, THE FRONT MHA-DT-02 AT ITS Y ZERO.",
         f"4G. RECORD EACH INDICATOR: EACH X MUST PASS ({acceptance_ref('pedestal-x-tripwire')}).",
         f"4H. IF NOT, RECHECK THE STEP {_step_ref('other-base-mounting', 'F')}-"
-        f"{_step_ref('other-base-mounting', 'J')} PIVOT SEAT BEFORE GOING ON.",
+        f"{_step_ref('other-base-mounting', 'K')} PIVOT SEAT BEFORE GOING ON.",
         # Codjiflo round 4 on #3550 (r4-8): the MHA-DT-02 upright stands .35
         # from its foot hole and 4.18 tall, so no drill, tap or wrench reaches
         # the seat with the pedestal on it.  The seat is spotted through the
         # foot hole while the clamps still hold the 4E set (4J); the cone set
-        # is swung out and the bank lifted off (4K); the seat, tapped through
-        # MHA-FR-01 (its PedestalSeats), is drilled and tapped (4L) and the
+        # is swung out and the bank lifted off (4L); the seat, tapped through
+        # MHA-FR-01 (its PedestalSeats), is drilled and tapped (4M) and the
         # deck and the foot undersides blown clear, so no chip sits under a
-        # foot (4M).  Codjiflo round 6 on #3550 (r6-10): the Ø.180 foot holes
+        # foot (4N).  Codjiflo round 6 on #3550 (r6-10): the Ø.180 foot holes
         # over #8 screws let each pedestal float ±.008 or more, so the refit
         # goes on MHA-DT-VN-62 snug and each pedestal is tapped back to its 4G
-        # readings, X and the front's Y zero (4N), before MHA-DT-VN-62 is
-        # tightened (4P) and accepted on the indicators still holding those
-        # 4G readings (4Q; Codjiflo r7-14: the 4G readings, not a .015
+        # readings, X and the front's Y zero (4P), before MHA-DT-VN-62 is
+        # tightened (4R) and accepted on the indicators still holding those
+        # 4G readings (4S; Codjiflo r7-14: the 4G readings, not a .015
         # tripwire, are what the tightening must keep) and, rule 23's
-        # one-screw static clamp (r4-9, DT-09), by hand (4R).  DT-00
+        # one-screw static clamp (r4-9, DT-09), by hand (4T).  DT-00
         # machinist round 1 (rule 22): the drill and the blow-out, the
-        # tightening and its two checks, are a step each.  4J-4N run on
-        # undrilled seats only, so a redo (5G) goes from 4H straight to 4P.
-        "4J. UNDRILLED SEATS (4J-4N): 11/64 TRANSFER-PUNCH THRU EACH FOOT HOLE.",
-        "4K. WITH THE CONE SET SWUNG OUT, LIFT THE PEDESTAL BANK OFF MHA-FR-01.",
-        "4L. DRILL AND TAP THE SEATS PER MHA-FR-01.",
-        "4M. BLOW THE DECK AND THE FOOT UNDERSIDES CLEAN.",
-        "4N. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAP EACH TO ITS 4G READINGS.",
-        "4P. TIGHTEN MHA-DT-VN-62.",
-        "4Q. CHECK THAT THE INDICATORS STILL HOLD THE 4G READINGS.",
-        "4R. CHECK THAT NEITHER MHA-DT-02 TURNS OR MOVES BY HAND.",
+        # tightening and its two checks, are a step each.  4J-4Q run on
+        # undrilled seats only, so a redo (5G) goes from 4H straight to 4R.
+        # #2367 (v48 holistic DFM review): the bank lifts off with the
+        # MHA-CH-00 pairs hanging on its cams, so their arms' free ends are
+        # first taped into one bundle that comes off and goes back with the
+        # bank (4K-4L), no arm swinging on its rod; the tape comes off (4Q)
+        # before any check turns the gears and the cams move the pairs.
+        "4J. UNDRILLED SEATS (4J-4Q): 11/64 TRANSFER-PUNCH THRU EACH FOOT HOLE.",
+        f"4K. TAPE THE FREE ENDS OF THE {ROCKER_ARM} ARMS TOGETHER.",
+        "4L. WITH THE CONE SET SWUNG OUT, LIFT THE BANK AND TAPED ARMS OFF.",
+        "4M. DRILL AND TAP THE SEATS PER MHA-FR-01.",
+        "4N. BLOW THE DECK AND THE FOOT UNDERSIDES CLEAN.",
+        "4P. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAP EACH TO ITS 4G READINGS.",
+        f"4Q. REMOVE THE TAPE FROM THE {ROCKER_ARM} ARMS.",
+        "4R. TIGHTEN MHA-DT-VN-62.",
+        "4S. CHECK THAT THE INDICATORS STILL HOLD THE 4G READINGS.",
+        "4T. CHECK THAT NEITHER MHA-DT-02 TURNS OR MOVES BY HAND.",
         "5. CONE SWING SET: SWING IN UNTIL A GEAR JUST BINDS.",
         f"5A. EASE OUT IN SMALL STEPS UNTIL {CONE_TURN_CRANK_TURNS} CRANK TURNS RUN FREE.",
         # Rule 23 (rubric sample round 5): the adjustable clamp's acceptance,
@@ -2573,10 +2627,10 @@ CHECKS = _note_text(
         # remedy that follows its check.
         "5F. MHA-DT-02 AND MHA-DT-VN-61 STAY AS SET FROM HERE ON.",
         f"5G. IF ONE LOOSENS, REDO CHECKS 4-8 (A SCREW: STEP {_step_ref('end-play-set', 'V')} FIRST).",
-        f"5H. VERIFY MHA-DT-VN-52'S STEP {_step_ref('other-base-mounting', 'L')} TURNS "
+        f"5H. VERIFY MHA-DT-VN-52'S STEP {_step_ref('other-base-mounting', 'N')} TURNS "
         f"({acceptance_ref('pivot-screw-engagement')}).",
         "5J. CHECK THAT MHA-DT-20 AND THE MHA-DT-VN-52 SHOULDER STAY SEATED.",
-        f"5K. VERIFY MHA-SH-VN-52'S STEP {_step_ref('other-base-mounting', 'Q')} TURNS "
+        f"5K. VERIFY MHA-SH-VN-52'S STEP {_step_ref('other-base-mounting', 'S')} TURNS "
         f"({acceptance_ref('stop-screw-engagement')}).",
         "5L. CHECK THAT ITS HEAD IS FULLY SEATED.",
         # Rubric sample round 2: the notch's reference, the running direction
@@ -2755,17 +2809,25 @@ BANK_PRIMARY, BANK_CONTINUED, BANK_LAST = _split_sequence_chain(
 # moved step 6 to sheet 8, so the bank and rig splits moved on to refill
 # sheets 9-11.  Machinist review r8 of PR #2640 lengthened 9T (now 9K) and
 # step 20, so the splits moved back (9U, now 9L after C6; 16, 18D, 23), and
-# D54's step 14 cure lines moved them back again (15, 18B, 22C).  Step 18E
-# stays on CONTINUATION_SHEET, where the checks' tip-gap reset cites it.
+# D54's step 14 cure lines moved them back again (15, 18B, 22C).  #2367's
+# covers and #2383's drum stop added sheet 12, so the rig splits at whole
+# steps: 13 and 16 (sheets 10-11), 20, 21 and 23 (sheets 11-12), step 23
+# heading its own field.  Step 18E stays on CONTINUATION_SHEET, where the
+# checks' tip-gap reset cites it.
 RIG_SPLITS = (
-    (str(steps.step_number("cluster-hung")), RIG_SEQUENCE_HEADING),
+    (str(steps.step_number("handle-bonded")), RIG_SEQUENCE_HEADING),
     (
-        f"{steps.step_number('rig-located')}B",
+        str(steps.step_number("straps-pinned-to-torque-shaft")),
+        f"{RIG_SEQUENCE_HEADING} {CODE_KEY_POINTER}",
+    ),
+    (str(steps.step_number("rig-seats-transferred")), RIG_SEQUENCE_HEADING),
+    (
+        str(steps.step_number("cam-collars-set")),
         f"{RIG_SEQUENCE_HEADING} {CODE_KEY_POINTER}",
     ),
     (
-        f"{steps.step_number('lever-pin-set')}C",
-        "ASSEMBLY SEQUENCE CONT. - PINION RIG AND CONE SET ON THE BASE",
+        str(steps.step_number("other-base-mounting")),
+        "ASSEMBLY SEQUENCE CONT. - CONE SET ON THE BASE",
     ),
 )
 # The one-thing check lines (rubric sample round 4) run checks 1-5 down
@@ -3488,7 +3550,7 @@ def package_note_fields(facts: SourceFacts) -> tuple[NoteField, ...]:
     heading_lines = len(heading_text(1, ASSEMBLED_HEADING).splitlines())
     # Step 1B slides the keyed MHA-DT-03 gears; T024, T018 and T012 are bonded.
     keyed_gears = facts.count("dt-cone-gear") - len(ROUND_BORE_TEETH)
-    rig_first, rig_second, rig_third, rig_last = _split_sequence_chain(
+    rig_first, rig_second, rig_third, rig_fourth, rig_fifth, rig_last = _split_sequence_chain(
         rig_steps(
             pivot_blocks=facts.count("dt-pinion-pivot-block"),
             cams=facts.count("dt-pinion-cam"),
@@ -3496,7 +3558,13 @@ def package_note_fields(facts: SourceFacts) -> tuple[NoteField, ...]:
         ),
         *RIG_SPLITS,
     )
-    (rig_second_from, _), (rig_third_from, _), (rig_last_from, _) = RIG_SPLITS
+    (
+        (rig_second_from, _),
+        (rig_third_from, _),
+        (rig_fourth_from, _),
+        (rig_fifth_from, _),
+        (rig_last_from, _),
+    ) = RIG_SPLITS
 
     def cont(head: int | str, where: str) -> str:
         return f"\nCONT. STEP {head}: {where}."
@@ -3614,13 +3682,35 @@ def package_note_fields(facts: SourceFacts) -> tuple[NoteField, ...]:
             (
                 (
                     "pinion rig sequence, second continuation",
-                    rig_third + cont(rig_last_from, right),
+                    rig_third + cont(rig_fourth_from, right),
                 ),
             ),
         ),
         NoteField(
             CONTINUATION_SHEET,
             f"sheet {CONTINUATION_SHEET} right note field",
+            ISO_RIGHT_FIELD,
+            (
+                (
+                    "pinion rig sequence, third continuation",
+                    rig_fourth + cont(rig_fifth_from, sheet(CONE_BASE_SHEET)),
+                ),
+            ),
+        ),
+        NoteField(
+            CONE_BASE_SHEET,
+            f"sheet {CONE_BASE_SHEET} left note field",
+            NOTE_FIELD_LEFT,
+            (
+                (
+                    "pinion rig sequence, fourth continuation",
+                    rig_fifth + cont(rig_last_from, right),
+                ),
+            ),
+        ),
+        NoteField(
+            CONE_BASE_SHEET,
+            f"sheet {CONE_BASE_SHEET} right note field",
             ISO_RIGHT_FIELD,
             (
                 ("cone set mounting", rig_last),

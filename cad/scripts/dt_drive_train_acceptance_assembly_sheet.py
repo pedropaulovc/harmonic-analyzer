@@ -227,14 +227,14 @@ ACCEPTANCES = (
         "CHECK 5H",
         "MHA-DT-VN-52 TURNS, FIRST BITE TO SHOULDER SEATED",
         f"{PIVOT_SCREW_TURNS} MIN",
-        f"COUNTED AT {_step_ref('other-base-mounting', 'L')}",
+        f"COUNTED AT {_step_ref('other-base-mounting', 'N')}",
     ),
     (
         "stop-screw-engagement",
         "CHECK 5K",
         "MHA-SH-VN-52 SWING STOP TURNS, FIRST BITE TO SEATED",
         f"{STOP_SCREW_TURNS} MIN",
-        f"COUNTED AT {_step_ref('other-base-mounting', 'Q')}",
+        f"COUNTED AT {_step_ref('other-base-mounting', 'S')}",
     ),
     # #3292 (owner ruling 2026-11-21, options 2 + 4): T024 is centred to this
     # row while its bond is wet (1S); after cure it is recorded (1W: owner

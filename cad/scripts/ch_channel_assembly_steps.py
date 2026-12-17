@@ -112,6 +112,8 @@ KIT_CHECK: tuple[str, ...] = (
 # withdrawn): the pin is pushed out, the part replaced, and the new part goes
 # back to the step that starts it, one action a step (rule 22). Every step
 # after the push-out carries the block's prefix, so none reads as main flow.
+# A near tine or cheek the press bent into its slot (its stack no longer
+# enters, #2524) takes the same block: the rod or bar is replaced.
 ROD_PIN_REMEDY: tuple[str, ...] = (
     "rod-pin-pushed-out",
     "rod-replaced",
@@ -122,6 +124,16 @@ BAR_PIN_REMEDY: tuple[str, ...] = (
     "bar-replaced",
     "bar-pin-return",
 )
+# #2524: the friction of a pressed pin passing through the near tine (or
+# cheek) loads that thin blade toward the slot past its yield, and nothing
+# backed it but the running arm (or lever) across the side gap. Each pair is
+# pressed one at a time with the arm (lever) on the far tine (cheek) and the
+# near gap below the pin filled by the thickest feeler stack that enters, a
+# stack made to the pair (no printed number: the fitter sets it); slid out,
+# the same stack must still enter, so the press did not narrow the slot. A
+# stack that no longer enters sends the pair to the pin remedy.
+ROD_PRESS: tuple[str, ...] = (RODS_PINNED_KEY, "rod-side-gap-kept")
+BAR_PRESS: tuple[str, ...] = (BARS_PINNED_KEY, "bar-side-gap-kept")
 # Each arm's strap is accepted where it works, in its rod's fork: once the
 # rocker bank is on the shaft with the rods in their cams, and before the
 # lever bank's bars sit on the arms, the strap must shake sideways between
@@ -135,7 +147,7 @@ STRAP_SHAKE_REMEDY: tuple[str, ...] = (
 )
 ROCKER_SEQUENCE: tuple[str, ...] = (
     *KIT_CHECK,
-    RODS_PINNED_KEY,
+    *ROD_PRESS,
     "rod-pins-dressed",
     "rod-pins-held",
     "rod-arms-swing",
@@ -183,7 +195,7 @@ LEVER_SEQUENCE: tuple[str, ...] = (
     "bar-straightened",
     "bar-straightened-return",
     "bar-notches-set",
-    BARS_PINNED_KEY,
+    *BAR_PRESS,
     "bar-pins-dressed",
     "bar-pins-held",
     "bars-swing",
