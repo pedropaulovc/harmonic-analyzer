@@ -1334,8 +1334,9 @@ def context(
     # Each hole section: its tool, speed and radius, and its holes, each a
     # centre, a bottom and its stock top. The pin and spring holes are in the
     # pocket: its floor is their stock top. The one spot section (#4598)
-    # reaches both tops: no rapid under each hole's own top, nothing but Z
-    # and no feed in air under the hub's face.
+    # reaches both tops: no rapid under each hole's own top, nor under the
+    # hub's face away from the holes; nothing but Z and no feed in air under
+    # the hub's face.
     spots = [(xy, hub_t - spot_depth, hub_t) for xy in bore_xy] + [
         (xy, floor_b - spot_depth, floor_b) for xy in pin_xy + spring_xy
     ]
@@ -1401,7 +1402,7 @@ def context(
                     (
                         "rapids_clear",
                         {
-                            "z_top": min(t for _xy, _z, t in holes),
+                            "z_top": top,
                             "open_holes": [
                                 [*c, t] for c, (_xy, _z, t) in zip(xy, holes)
                             ],

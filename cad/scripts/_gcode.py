@@ -1139,8 +1139,7 @@ def check_rapids_clear(program: Program, z_top: float, open_holes: Iterable[Sequ
     An open hole given as ``(x, y, z)`` has its own stock top ``z`` (one tool
     spotting holes on two surfaces): no rapid goes under it at that XY."""
     reached: dict[tuple[float, float], float] = {}
-    allowed = {_grid(h[0], h[1]) for h in open_holes}
-    tops = {_grid(h[0], h[1]): h[2] for h in open_holes if len(h) > 2}
+    tops = {_grid(h[0], h[1]): (h[2] if len(h) > 2 else z_top) for h in open_holes}
     findings = []
     for m in program.moves:
         xy = _grid(m.end[0], m.end[1])
@@ -1150,7 +1149,7 @@ def check_rapids_clear(program: Program, z_top: float, open_holes: Iterable[Sequ
         top = tops.get(xy, z_top)
         if m.end[2] >= top - _TOL_MM:
             continue
-        reentry = xy in allowed and m.end[2] >= reached.get(xy, float("inf")) - _TOL_MM
+        reentry = xy in tops and m.end[2] >= reached.get(xy, float("inf")) - _TOL_MM
         if not reentry:
             findings.append(Finding(program.name, "rapid", f"G0 to Z{m.end[2]:.3f} at X{m.end[0]:.3f} Y{m.end[1]:.3f} below stock top {top:.3f}"))
     return findings
