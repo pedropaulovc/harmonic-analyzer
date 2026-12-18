@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <!-- End view (looking +X): the vise jaws, the Ø.500 blank on the vise bed between them, against the fixed jaw, the 1/4 in end mill on its first pass .50 mm short of the round's top centre, the pass into the page. -->
+  <!-- End view (looking -X): the vise jaws, the Ø.500 blank on the vise bed between them, against the fixed jaw, the 1/4 in end mill on its first pass .50 mm short of the round's top centre, the pass into the page. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
   <text class="title" x="14" y="20">{{setup.insert-shanks-square}}: flat 1 on both blanks (to scale, 5 px/mm; end view)</text>
   <path class="fixture-vise" d="M80.0 350.0L605.0 350.0L605.0 300.0L80.0 300.0Z"/>
@@ -15,8 +15,8 @@
   <line class="leader" x1="440.0" y1="150.0" x2="594" y2="120"/>
   <text class="label-halo" x="600" y="124" text-anchor="start">fixed jaw</text>
   <text class="label" x="600" y="124" text-anchor="start">fixed jaw</text>
-  <circle class="leader-dot" cx="180.0" cy="325.0" r="2.2"/>
-  <line class="leader" x1="180.0" y1="325.0" x2="126" y2="280"/>
+  <circle class="leader-dot" cx="180.0" cy="300.0" r="2.2"/>
+  <line class="leader" x1="180.0" y1="300.0" x2="126" y2="280"/>
   <text class="datum-label" x="120" y="284" text-anchor="end">Z0 (vise bed)</text>
   <circle class="leader-dot" cx="355.75" cy="200.56" r="2.2"/>
   <line class="leader" x1="355.75" y1="200.56" x2="414" y2="66"/>
@@ -24,7 +24,7 @@
   <text class="label" x="420" y="70" text-anchor="start">1/4 in end mill, T2 (into the page)</text>
   <line class="datum" x1="380" y1="30" x2="380" y2="72"/>
   <text class="datum-label" x="386" y="44">Y0 (fixed jaw)</text>
-  <text class="datum-label" x="520" y="224">X0 (jaws' left end, near)</text>
+  <text class="datum-label" x="520" y="224">X0 (jaws' left end, far)</text>
   <line class="leader" x1="518" y1="220" x2="480" y2="220"/>
   <circle class="leader-dot" cx="480" cy="220" r="2.2"/>
 </svg>
