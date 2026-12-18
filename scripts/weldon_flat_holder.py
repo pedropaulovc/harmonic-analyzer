@@ -12,6 +12,13 @@ The shank lies parallel to the wheel axis, shank end to the left against a
 stop, flutes to the right past the rest. The lip hooks the rest's right edge,
 which fixes the flat's axial position: the flat's shank-side edge lands at the
 wheel's left face, NAS986 V = .891 from the shank end.
+
+The 1/4-20 nut sits in a pocket open on the arm's UNDERSIDE (insert it from
+below with the shank out), so the plastic roof above it reacts the clamp load.
+
+Shop jig, not a part of the machine: it is in no doit task and no release.
+Kept despite AGENTS.md's no-CadQuery rule by owner ruling 2026-12-17 (Pedro);
+that rule covers stand-ins for shipped SolidWorks parts.
 """
 import sys
 from pathlib import Path
@@ -36,11 +43,11 @@ WALL_TOP = 0.80
 LIP_T = 0.15
 LIP_DROP = 0.30
 STOP_T = 0.20
-ARM_W = 0.64
+ARM_W = 0.80           # arm right end stays 0.09 in left of the wheel
 ARM_GAP = 0.05
 ARM_T = 0.40
-ARM_BACK_Y = 0.05
-SCREW_Y = -0.04
+ARM_BACK_Y = 0.40      # solid back wall behind the nut pocket
+SCREW_Y = 0.03         # just behind top dead centre: biases shank into WALL_Y
 SCREW_HOLE = 0.270     # 1/4-20 clearance
 NUT_AF = 0.4375 + 0.012
 NUT_DEPTH = 0.24
@@ -83,7 +90,7 @@ nut = (
     cq.Workplane("XY")
     .polygon(6, NUT_AF / 0.8660254)
     .extrude(NUT_DEPTH + 0.05)
-    .translate((screw_x, SCREW_Y, ARM_Z1 - NUT_DEPTH))
+    .translate((screw_x, SCREW_Y, ARM_Z0 - 0.05))
 )
 body = body.cut(hole).cut(nut)
 
