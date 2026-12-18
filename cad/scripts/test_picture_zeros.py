@@ -45,13 +45,22 @@ def _cases() -> list[tuple[str, int, str, tuple[str, ...]]]:
 CASES = _cases()
 
 
-def _datum_labels(svg: str) -> str:
-    root = ET.fromstring(svg)
-    return " | ".join(
-        "".join(text.itertext())
-        for text in root.iter(f"{NS}text")
-        if "datum-label" in text.get("class", "").split()
-    )
+def _datum_labels(root: ET.Element) -> str:
+    """Text in the datum-label role, given on the text or an enclosing group
+    (prechips' layouts class the group)."""
+    labels = []
+
+    def walk(element: ET.Element, inherited: bool) -> None:
+        role = inherited or "datum-label" in element.get("class", "").split()
+        if element.tag == f"{NS}text":
+            if role:
+                labels.append("".join(element.itertext()))
+            return
+        for child in element:
+            walk(child, role)
+
+    walk(root, False)
+    return " | ".join(labels)
 
 
 def test_the_scan_sees_the_plans():
@@ -66,10 +75,11 @@ def test_the_scan_sees_the_plans():
     ids=[f"{stem}-setup{number}" for stem, number, _, _ in CASES],
 )
 def test_setup_picture_marks_every_zero(stem, number, picture, axes):
-    svg = (_process_plans.plan_path(stem).parent / picture).read_text(encoding="utf-8")
-    if "data-cad-template" in svg:
+    path = _process_plans.plan_path(stem).parent / picture
+    root = ET.fromstring(path.read_text(encoding="utf-8"))
+    if root.get("data-cad-template") is not None:
         pytest.skip("prechips draws template pictures")
-    labels = _datum_labels(svg)
+    labels = _datum_labels(root)
     missing = [f"{axis.upper()}0" for axis in axes if not re.search(rf"\b{axis.upper()}0\b", labels)]
     assert not missing, (
         f"{stem} Setup {number}: {picture} has no datum-label for {', '.join(missing)} "

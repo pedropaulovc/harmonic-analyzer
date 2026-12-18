@@ -167,8 +167,9 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
      height leader lands on the centreline station where the band applies),
      legend fill consistency, clipping and overlaps.
    - **Setup pictures (`[trv.pictures]`):** per setup, list the holding nouns
-     its text names and check each is drawn (`[trv.pictures.named-holding]`)
-     and nothing else is (`[trv.pictures.no-unnamed]`); measure each tool and
+     its text names and check each is drawn (`[trv.pictures.named-holding]`),
+     each axis of its Zero table is marked at the feature the table names
+     (`[trv.pictures.zeros]`) and nothing else is drawn (`[trv.pictures.no-unnamed]`); measure each tool and
      locator against a part dimension in the same view (`[trv.pictures.scale]`,
      within 5 %, to the apex of a round tool's end arc); check each tool sits
      on a real pass or hole, over the part not a jaw, with its direction
