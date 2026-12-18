@@ -388,18 +388,19 @@ face_step_max_mm = 1.27
 # endmill-ferrous-1-2-var-4fl) at shop
 # settings.endmill-ferrous-1-2-var-4fl-1018-cf-haas (chart setting, NOT
 # measured; #4074 replaces it): every face level no deeper than
-# face_step_max_mm and equal passes across the face no wider than the Haas
-# chart's side-milling ae of 0.5 × D, 6.35 mm, the first with the cutter
-# over the edge so it too takes one pass's width (cam.py checks both). The
-# 3/4 in face takes four passes of 4.89 mm, the .730 faces three of 6.35 mm,
-# the .630 faces three of 5.50 mm, and Setup 6's two-blank stack across Y
-# (1.280 in max) six of 5.50 mm. The faces zigzag (owner ruling
-# 2026-11-16), so every other pass climbs.
+# face_step_max_mm and as few passes across the face as take no more than
+# the Haas chart's side-milling ae of 0.5 × D, 6.35 mm, of stock each, the
+# first with the cutter over the edge so it too takes no more, and the end's
+# flat (inside its .020 × 45° corner chamfer) reaching at least
+# face_overhang_mm past both edges (cam.py checks all three). The 3/4 in,
+# .730 and .630 faces take three passes and Setup 6's two-blank stack across
+# Y (1.280 in max) six, each but the last 6.35 mm wide. The faces zigzag
+# (owner ruling 2026-11-16), so every other pass climbs.
 face_cutter_dia_mm = 12.7
 face_stepover_max_mm = 6.35
-# How far the facing passes reach past both edges of a face together: the
+# The least the end mill's flat end reaches past each edge of a face: the
 # recipe's FACE_OVERHANG_MM (cam.py checks it), restated for the setup
-# pictures, which draw the end mill on one of those passes.
+# pictures, which draw the end mill on one of the passes.
 face_overhang_mm = 0.5
 # Every drill's full diameter this far past the mating face, into the gap
 # between the parallels.

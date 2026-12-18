@@ -130,8 +130,8 @@ left_end_skim_mm = 1.524
 right_end_station_mm = 235.204
 # Facing: the 1/2 in carbide end mill (Haas 03-0060, shop
 # endmill-ferrous-1-2-var-4fl), equal levels no deeper than .040 and two
-# equal passes across the 3/8 edge, each 5.0125 mm (.197 in: 9.525 +
-# cam.py's 0.5 overhang, in two; one would need 10.0), inside the Haas
+# passes across the 3/8 edge, each taking at most 5.0125 mm (.197 in) with
+# the flat end inside its .020 chamfer past both edges (cam.py), inside the Haas
 # chart's side-milling ae of 0.5 × D (6.35 mm) and ap of 1.5 × D (19.05
 # mm): shop settings.endmill-ferrous-1-2-var-4fl-1018-cf-haas, chart
 # setting, NOT measured; #4074 replaces it. The faces zigzag, so every

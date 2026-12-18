@@ -93,7 +93,8 @@ MACHINE_Z_TOP_MM = 0.0
 # Face passes start and finish with the cutter this far clear of the
 # block's corners, so every plunge and stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the flats the jaws grip.
+# The end mill's flat end (inside its corner) reaches at least this far past
+# the flats the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -331,18 +332,19 @@ def context(
             f"'bottom face' cutter Ø{_cut(plan, 'bottom face', 'cutter_dia_mm')}, the end mill is Ø{em}"
         )
 
-    # Faces: two passes, one each side of the axis a cutter radius out, so
-    # each takes half the cutter; together they reach the cutter's radius
-    # past both gripped flats. The plan's cuts declare that width.
+    # Faces: zigzag passes across the flats, each taking at most half the
+    # cutter (the width the plan's cuts declare), the end mill's flat end
+    # reaching equally far past both gripped flats.
+    import _cam_face
+
     woc = em / 2
     for name in ("bottom face", "top face"):
         if not math.isclose(_cut(plan, name, "radial_woc_mm"), woc, abs_tol=1e-3):
             raise ValueError(
                 f"'{name}' radial_woc_mm {_cut(plan, name, 'radial_woc_mm')}: two passes take {woc:.3f}"
             )
-    ys = [_r(woc), _r(-woc)]
-    if woc + em / 2 < af / 2 + FACE_OVERHANG_MM:
-        raise ValueError("the face passes do not reach past the gripped flats")
+    corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+    ys = _cam_face.stations((-af / 2, af / 2), em / 2, corner, woc, FACE_OVERHANG_MM)
     x_run = _r(ac / 2 + em / 2 + APPROACH_MM)
     face_rpm, face_feed = _setting(plan, shop, "bottom face")
     if _setting(plan, shop, "top face") != (face_rpm, face_feed):
@@ -704,6 +706,7 @@ def context(
                         "y": [-hy, hy],
                         "max_engagement": woc,
                         "radius": em / 2,
+                        "corner": corner,
                         "span": ac,
                         "overhang": FACE_OVERHANG_MM,
                     },

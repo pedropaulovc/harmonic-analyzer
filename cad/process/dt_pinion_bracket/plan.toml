@@ -123,10 +123,11 @@ bridge_width_mm = 3.0
 # Facing: the 1/2 in carbide end mill, Haas 03-0060 (shop
 # endmill-ferrous-1-2-var-4fl) at the chart setting
 # endmill-ferrous-1-2-var-4fl-1018-cf-haas (shop common.toml; chart setting,
-# NOT measured; the dechatter session #4074 replaces it), equal passes no
-# wider than the Haas chart's side-milling ae of 0.5 × D, 6.35 mm, the first
-# engaging one stepover and the last overhanging the far edge: six of 5.375
-# mm across the 1-1/4 in bar (five would need 6.45, over the limit); the
+# NOT measured; the dechatter session #4074 replaces it), passes no wider
+# than the Haas chart's side-milling ae of 0.5 × D, 6.35 mm: each pass's bite
+# (the first included) at most that, neighbouring passes' flat ends (inside
+# the .020 corner chamfer) overlapping and the outer ones reaching past both
+# edges: five across the 1-1/4 in bar (31.75 mm of stock at 6.35 a pass); the
 # zigzag climbs on every other pass. Face B comes down to the thickness from
 # the bar's 3/8 in in one level (cam.py checks the skim).
 face_cutter_dia_mm = 12.7

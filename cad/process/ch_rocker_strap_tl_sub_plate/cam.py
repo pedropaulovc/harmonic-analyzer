@@ -130,7 +130,8 @@ MACHINE_Z_TOP_MM = 0.0
 # Side and face passes start and finish with the cutter this far clear of
 # the stock's ends, so every plunge and stepover link there is in the air.
 APPROACH_MM = 2.54
-# Faces reach this far past the fence's and stop's edges.
+# The face cutter's flat end (its radius less its corner, _cam_face.corner_mm)
+# reaches at least this far past the fence's and stop's edges.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -584,11 +585,15 @@ def context(
         raise ValueError(
             f"a {b_max:.3f} mm bar leaves more than the plan's face or floor depth over the tops or Z0"
         )
+    # The fence and stop tops: the fewest passes biting at most the plan's
+    # width, the end mill's flat end past both edges of each. The stop passes
+    # run from the plate's left end in, the fence passes from its back.
+    import _cam_face
+
+    corner1 = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
     face_woc = _cut(plan, "fence and stop tops", "radial_woc_mm")
-    n_f, s_f = _layout(y_back - y0 + 2 * oh, face_woc, "fence and stop tops")
-    fence_ys = [_r(y_back + oh + r1 - s_f * (k + 1)) for k in range(n_f)]
-    n_s, s_s = _layout(x0 - x_left + 2 * oh, face_woc, "fence and stop tops")
-    stop_xs = [_r(x_left - oh - r1 + s_s * (k + 1)) for k in range(n_s)]
+    fence_ys = _cam_face.stations((y0, y_back), r1, corner1, face_woc, oh)
+    stop_xs = [_r(-x) for x in _cam_face.stations((-x0, -x_left), r1, corner1, face_woc, oh)]
     tops = [
         f"G0 Z{clear_b:.3f}",
         f"G0 X{x_lo2:.3f} Y{fence_ys[0]:.3f}",
@@ -1015,6 +1020,7 @@ def context(
                     "y": [y0, y_back],
                     "max_engagement": face_woc,
                     "radius": r1,
+                    "corner": corner1,
                     "span": span,
                     "overhang": oh,
                 },
@@ -1026,6 +1032,7 @@ def context(
                     "y": [y_front, y0],
                     "max_engagement": floor_woc,
                     "radius": r1,
+                    "corner": corner1,
                     "span": span,
                 },
             ],

@@ -211,8 +211,9 @@ strap_tip_x_mm = 145.978
 # holder (shop-equipment holders.end-mill-holder-r8-1-2), its stick-out fixed
 # by the set screw on the shank's flat: 1.43 in (36.32 mm) from the holder's
 # face to the tip (projection_in, owner's calipers 2026-12-09). Two passes
-# along X at the end's final Z, the cutter's centre on the hub's edge at
-# Y +r then -r (r the hub's nominal radius, cad.hub_dia_in/2): each takes at
+# along X at the end's final Z, the cutter's centre on the land's edge at
+# Y +r then -r (r half process.hub_land_max_in, cam.py's _cam_face.stations;
+# the flat end, inside the .020 corner chamfer, 5.84 mm past both sides): each takes at
 # most the cutter's radius, 6.35 mm, of the end (the Haas chart's
 # side-milling ae of 0.5 × D); both conventional with the M3 spindle, the
 # hub on the cutter's left (Y +r along -X, then Y -r along +X; cam.py checks
@@ -220,7 +221,7 @@ strap_tip_x_mm = 145.978
 half_mill_projection_mm = 36.32
 face_cutter_dia_mm = 12.7
 face_woc_mm = 6.35
-face_pass_y_mm = 5.08
+face_pass_y_mm = 5.071
 face_pass_x_mm = 14.0
 # Each end's deepest cut, the cuts' axial_doc_mm: the hub supplied at its
 # longest on the thinnest strap (.097, the drawing's .098 ±.001), the bond

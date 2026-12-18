@@ -4,7 +4,7 @@
        through the hub's axis from the front, 1 in = 200 px, Z0 the strap's
        top at y 330. ch-rocker-arm-02-second-end-holes's first cut: the 1/2 in end mill to scale
        (face_cutter_dia_mm 12.7: 27.5 px in plan, 100 px in section) on its
-       first pass, Y +5.080 (face_pass_y_mm), Z 2.286, fed -X from X +14.000
+       first pass, Y +5.071 (face_pass_y_mm), Z 2.286, fed -X from X +14.000
        to -14.000; drawn at X 0, over the hub. Its square end drawn as the
        near half of the end face, 12 % deep; drawn short to a break line,
        1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder

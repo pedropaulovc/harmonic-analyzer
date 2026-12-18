@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on the 1/2 in parallels, TOP down, N on the fixed jaw; jaw tops 32.245 above the parallels. Z0 the parallels' top. The 1/2 in end mill (50.8 px) on dt-cone-tip-block-04-seat's first level Z54.388 (from seat_raw_max_mm 54.991 to length_target_mm 52.578), on the pass least past the strip, Y-5.850 (L27), running X29.210 to X-8.890: -X, into the page. The foot hole comes next (its own pictures). -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on the 1/2 in parallels, TOP down, N on the fixed jaw; jaw tops 32.245 above the parallels. Z0 the parallels' top. The 1/2 in end mill (50.8 px) on dt-cone-tip-block-04-seat's first level Z54.388 (from seat_raw_max_mm 54.991 to length_target_mm 52.578), on the last pass, Y-11.176 (L27), running X29.210 to X-8.890: -X, into the page. The foot hole comes next (its own pictures). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">{{setup.seat-height-foot-hole}} (dt-cone-tip-block-04-seat, T1): face SEAT to the height, the strip upright TOP down (4 px/mm)</text>
   <rect class="fixture-vise" x="305.3" y="406" width="184.7" height="14"/>
@@ -11,16 +11,16 @@
   <text class="label-on-clamp" x="445" y="396" text-anchor="middle">fixed</text>
   <rect class="part-kept" x="375.3" y="144.89" width="44.7" height="210.31"/>
   <rect class="part-removed" x="375.3" y="135.74" width="44.7" height="9.14"/>
-  <path class="cutter" d="M422 131.55L422 40L414.74 37L407.49 40L400.23 37L392.97 40L385.71 37L378.46 40L371.2 40L371.2 131.55A25.4 6.1 0 0 0 422 131.55Z"/>
-  <circle class="leader" cx="346.6" cy="97.65" r="7"/>
-  <line class="leader" x1="341.6" y1="92.65" x2="351.6" y2="102.65"/>
-  <line class="leader" x1="341.6" y1="102.65" x2="351.6" y2="92.65"/>
+  <path class="cutter" d="M400.7 131.55L400.7 40L393.44 37L386.19 40L378.93 37L371.67 40L364.41 37L357.16 40L349.9 40L349.9 131.55A25.4 6.1 0 0 0 400.7 131.55Z"/>
+  <circle class="leader" cx="325.3" cy="97.65" r="7"/>
+  <line class="leader" x1="320.3" y1="92.65" x2="330.3" y2="102.65"/>
+  <line class="leader" x1="320.3" y1="102.65" x2="330.3" y2="92.65"/>
   <line class="datum" x1="472" y1="355.2" x2="492" y2="355.2"/>
   <text class="datum-label" x="496" y="359.2">Z0 the parallels' top (TOP)</text>
   <text class="label" x="470" y="60">1/2 in end mill, first level Z2.1413; levels</text>
-  <text class="label" x="470" y="76">to Z{{process.length_target_mm:in.4dot}}: SEAT; the pass at Y-.2303, −X</text>
-  <line class="leader" x1="466" y1="76" x2="422.6" y2="107.65"/>
-  <circle class="leader-dot" cx="422.6" cy="107.65" r="2"/>
+  <text class="label" x="470" y="76">to Z{{process.length_target_mm:in.4dot}}: SEAT; the pass at Y-.4400, −X</text>
+  <line class="leader" x1="466" y1="76" x2="400.1" y2="107.65"/>
+  <circle class="leader-dot" cx="400.1" cy="107.65" r="2"/>
   <text class="label" x="520" y="250">N (fixed jaw)</text>
   <line class="leader" x1="516" y1="246" x2="418" y2="235.2"/>
   <circle class="leader-dot" cx="418" cy="235.2" r="2"/>

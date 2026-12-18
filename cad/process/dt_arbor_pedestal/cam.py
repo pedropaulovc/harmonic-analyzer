@@ -136,7 +136,8 @@ MACHINE_Z_TOP_MM = 0.0
 # Face and step passes start and finish with the cutter this far clear of
 # the part's sides, so every plunge and stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# Faces' flat end (the end mill's end inside its corner chamfer) reaches at
+# least this far past the faces the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -244,9 +245,13 @@ def _setting(
     return rpm, feed
 
 
+def _ref(plan: dict[str, Any], tool: str) -> str:
+    """The shop key of the plan's tool ``tool``."""
+    return next(t["ref"] for t in plan["tools"] if t["id"] == tool)
+
+
 def _shop_tool(plan: dict[str, Any], shop: dict[str, Any], tool: str) -> dict[str, Any]:
-    ref = next(t["ref"] for t in plan["tools"] if t["id"] == tool)
-    return shop["tools"][ref]
+    return shop["tools"][_ref(plan, tool)]
 
 
 def _levels(top: float, bottom: float, max_step: float) -> list[float]:
@@ -343,21 +348,6 @@ def _pecked(
         lines.append(f"G1 Z{z:.3f} F{{feed}}")
         previous = z
     return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _between_stations(
@@ -569,8 +559,12 @@ def context(
             f"the shortest blank less the seat skim, {blank_min - seat_skim:.3f}, is not over the height {top:.3f}"
         )
 
+    import _cam_face
+
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
     r = em / 2
+    em_corner = _cam_face.corner_mm(_ref(plan, "em-half"))
+    slot_corner = _cam_face.corner_mm(_ref(plan, "em-slot"))
     # dt-arbor-pedestal-07-pad slots 6061: the 1/2 in HSS end mill at the
     # shop's 6061 slot setting (each level opens with a full-width pass),
     # the same diameter as T1.
@@ -1012,10 +1006,13 @@ def context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    depth_ys = _stations((-bar_x_max, 0.0), r, step_max)
-    width_ys = _stations((-depth_top_max, 0.0), r, step_max)
-    side_ys = _stations((-width, 0.0), r, step_max)
-    far_ys = _stations((-top, 0.0), r, far_step_max)
+    def stations(y: tuple[float, float], step: float) -> list[float]:
+        return _cam_face.stations(y, r, em_corner, step, FACE_OVERHANG_MM)
+
+    depth_ys = stations((-bar_x_max, 0.0), step_max)
+    width_ys = stations((-depth_top_max, 0.0), step_max)
+    side_ys = stations((-width, 0.0), step_max)
+    far_ys = stations((-top, 0.0), far_step_max)
     strap_x = (-height, -(depth - strap))
     faces = {
         "depth": (
@@ -1401,9 +1398,9 @@ def context(
         engagement = far_step_max if key == "far_face" else step_max
         # The pad's face lies between its unfaced rims: each level opens
         # with a slot, and the cutter reaches the rims, not past them.
-        overhang = FACE_OVERHANG_MM
+        overhang, flat_corner = FACE_OVERHANG_MM, em_corner
         if key == "pad":
-            engagement, overhang = em, 0.0
+            engagement, overhang, flat_corner = em, 0.0, slot_corner
         return [
             *[
                 [
@@ -1413,6 +1410,7 @@ def context(
                         "y": list(y),
                         "max_engagement": engagement,
                         "radius": r,
+                        "corner": flat_corner,
                         "span": span,
                         "overhang": overhang,
                     },

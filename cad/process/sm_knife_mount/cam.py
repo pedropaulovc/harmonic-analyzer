@@ -116,7 +116,8 @@ MACHINE_Z_TOP_MM = 0.0
 # Face passes start and finish with the cutter this far clear of the part's
 # ends, so every plunge and stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# The end mill's flat end (inside its corner chamfer) reaches at least this
+# far past both faces the jaws grip (_cam_face.stations lays the passes out).
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -309,21 +310,6 @@ def _ream(xy: tuple[float, float], top: float, tip: float, clear: float) -> list
     ]
 
 
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
-
-
 def _face(
     levels: list[float], top: float, x: tuple[float, float], ys: list[float]
 ) -> list[str]:
@@ -477,6 +463,13 @@ def context(
             "the #25 pilot, the 31/64 drill and the .4990 reamer are not in rising order"
         )
     step_max = p["face_stepover_max_mm"]
+    import _cam_face
+
+    face_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+
+    def stations(y: tuple[float, float]) -> list[float]:
+        return _cam_face.stations(y, r, face_corner, step_max, FACE_OVERHANG_MM)
+
     level_max = p["face_step_max_mm"]
     face_rpm, face_feed = _setting(plan, shop, "back face")
     for name in FACE_CUTS:
@@ -855,7 +848,7 @@ def context(
             [0.0],
             back_skim,
             run((0.0, l_max)),
-            _stations((-w_max, 0.0), r, step_max),
+            stations((-w_max, 0.0)),
             (-w_max, 0.0),
             l_max,
         ),
@@ -863,7 +856,7 @@ def context(
             [0.0],
             under_skim,
             run((0.0, l_max)),
-            _stations((-front_top, 0.0), r, step_max),
+            stations((-front_top, 0.0)),
             (-front_top, 0.0),
             l_max,
         ),
@@ -871,7 +864,7 @@ def context(
             depth_levels,
             front_top,
             run((0.0, l_max)),
-            _stations((-top_top, 0.0), r, step_max),
+            stations((-top_top, 0.0)),
             (-top_top, 0.0),
             l_max,
         ),
@@ -879,7 +872,7 @@ def context(
             [0.0],
             end_skim,
             run((0.0, top_top)),
-            _stations((-depth, 0.0), r, step_max),
+            stations((-depth, 0.0)),
             (-depth, 0.0),
             top_top,
         ),
@@ -887,7 +880,7 @@ def context(
             width_levels,
             end_top,
             run((-top_top, 0.0)),
-            _stations((-depth, 0.0), r, step_max),
+            stations((-depth, 0.0)),
             (-depth, 0.0),
             top_top,
         ),
@@ -895,7 +888,7 @@ def context(
             height_levels,
             top_top,
             run((0.0, width)),
-            _stations((-depth, 0.0), r, step_max),
+            stations((-depth, 0.0)),
             (-depth, 0.0),
             width,
         ),
@@ -1100,6 +1093,7 @@ def context(
                         "max_engagement": step_max,
                         "radius": r,
                         "span": span,
+                        "corner": face_corner,
                         "overhang": FACE_OVERHANG_MM,
                     },
                 ]

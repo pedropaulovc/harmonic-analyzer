@@ -1397,6 +1397,7 @@ def check_face_passes(
     y: tuple[float, float],
     max_engagement: float,
     radius: float,
+    corner: float,
     span: float,
     overhang: float = 0.0,
 ) -> list[Finding]:
@@ -1405,7 +1406,11 @@ def check_face_passes(
     pass, in cutting order, takes at most ``max_engagement`` of stock no
     earlier pass cut (the radial width the plan's force estimate assumes, the
     first pass included); together the cutter (``radius``) clears all of ``y``
-    and reaches ``overhang`` past both edges."""
+    and its flat end (``radius`` less the ``corner`` chamfer's leg or corner
+    radius, ``_cam_face.corner_mm``) sweeps all of it, neighbouring passes'
+    flat ends meeting, and reaches ``overhang`` past both edges: a corner
+    over an edge or between two passes leaves its ramp standing there."""
+    flat = radius - corner
     passes = [
         m for m in program.cutting
         if m.motion is Motion.LINEAR and _close(m.start[2], z) and _close(m.end[2], z)
@@ -1433,12 +1438,15 @@ def check_face_passes(
                     merged[0] = (min(a, merged[0][0]), max(b, merged[0][1]))
             cut = merged
     stations = sorted(m.end[1] for m in passes)
+    for a, b in zip(stations, stations[1:]):
+        if b - a > 2 * flat + _TOL_MM and a + flat < y[1] and b - flat > y[0]:
+            findings.append(Finding(program.name, "face", f"flat ends of passes at Y {a:.3f} and Y {b:.3f} leave Y[{a + flat:.3f},{b - flat:.3f}] uncut"))
     cleared = sum(b - a for a, b in cut)
-    if (cleared < y[1] - y[0] - _TOL_MM or stations[0] - radius > y[0] - overhang + _TOL_MM
-            or stations[-1] + radius < y[1] + overhang - _TOL_MM):
+    if (cleared < y[1] - y[0] - _TOL_MM or stations[0] - flat > y[0] - overhang + _TOL_MM
+            or stations[-1] + flat < y[1] + overhang - _TOL_MM):
         findings.append(Finding(
             program.name, "face",
-            f"cutter covers Y[{stations[0] - radius:.3f},{stations[-1] + radius:.3f}] clearing {cleared:.3f} of "
+            f"flat end covers Y[{stations[0] - flat:.3f},{stations[-1] + flat:.3f}] clearing {cleared:.3f} of "
             f"face Y[{y[0]:.3f},{y[1]:.3f}] ±{overhang:.3f}",
         ))
     return findings

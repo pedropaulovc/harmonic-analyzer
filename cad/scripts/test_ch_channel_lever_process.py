@@ -351,8 +351,8 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
         # A face row skipped: a strip of B left standing.
         (
             "face_b",
-            lambda line: line.startswith("G1 Y-83.647"),
-            lambda line: "G1 Y-77.662 F{feed}",
+            lambda line: line.startswith("G1 Y-88.900"),
+            lambda line: "G1 Y-82.550 F{feed}",
             "face",
         ),
         # The pin and spring holes spotted at the bores' depth: in the air

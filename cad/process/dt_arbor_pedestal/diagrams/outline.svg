@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Plan from above, fixed jaw at the top: +Y up, +X (toward W) right. Y0 the seat at the fixed jaw's face, X0 the bore. One 1-1/4 in parallel of the 6 in set (1/8 in thick) under the foot's near end N against the fixed jaw only: hidden; drawn along the jaw, as schematic in length as the jaws. The pad (Setup 7) on the moving jaw's top under the strap, drawn over it: the 3/4 in bar (X -9.525 to 9.525), its inner end on the foot top (Y -5.080), 1.25 in long (1.20-1.30), to Y -36.830; the moving jaw drawn to past it (its length not on record). The 1/2 in end mill (58.4 px) on dt-arbor-pedestal-08-outline's first far-face level Z 28.702, pass Y -29.205 (wholly over the strap), running +X (NC line 41). It stands over the moving jaw below the strap, 15.5 mm above the jaw tops (foot_grip_mm 13.195); the outline's last level, Z 17.53, is 4.3 mm above them and runs round the pad. -->
+  <!-- Plan from above, fixed jaw at the top: +Y up, +X (toward W) right. Y0 the seat at the fixed jaw's face, X0 the bore. One 1-1/4 in parallel of the 6 in set (1/8 in thick) under the foot's near end N against the fixed jaw only: hidden; drawn along the jaw, as schematic in length as the jaws. The pad (Setup 7) on the moving jaw's top under the strap, drawn over it: the 3/4 in bar (X -9.525 to 9.525), its inner end on the foot top (Y -5.080), 1.25 in long (1.20-1.30), to Y -36.830; the moving jaw drawn to past it (its length not on record). The 1/2 in end mill (58.4 px) on dt-arbor-pedestal-08-outline's first far-face level Z 28.702, pass Y -29.210 (wholly over the strap), running +X (NC line 33). It stands over the moving jaw below the strap, 15.5 mm above the jaw tops (foot_grip_mm 13.195); the outline's last level, Z 17.53, is 4.3 mm above them and runs round the pad. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">{{setup.far-face-depth-flanks}} (dt-arbor-pedestal-08-outline), plan 4.6 px/mm: F faced first, level 1; then the flanks and the crown</text>
   <path class="clamp" d="M43 30L385 30L382 38L385 46L382 54L385 62L385 70L43 70Z"/>
@@ -24,12 +24,12 @@
   <circle class="datum" cx="370" cy="70" r="3.5"/>
   <line class="leader" x1="400" y1="62" x2="373.5" y2="68.5"/>
   <text class="datum-label" x="404" y="66">Y0: the seat (the fixed jaw's face)</text>
-  <circle class="cutter" cx="250" cy="204.34" r="29.21"/>
-  <line class="arrow" x1="285" y1="204.34" x2="345" y2="204.34"/>
-  <line class="leader" x1="400" y1="160" x2="270" y2="184.34"/>
-  <circle class="leader-dot" cx="270" cy="184.34" r="2"/>
+  <circle class="cutter" cx="250" cy="204.37" r="29.21"/>
+  <line class="arrow" x1="285" y1="204.37" x2="345" y2="204.37"/>
+  <line class="leader" x1="400" y1="160" x2="270" y2="184.37"/>
+  <circle class="leader-dot" cx="270" cy="184.37" r="2"/>
   <text class="label" x="404" y="150">1/2 in end mill, far face level 1</text>
-  <text class="label" x="404" y="166">(Z 1.1300), pass Y -1.1498: +X;</text>
+  <text class="label" x="404" y="166">(Z 1.1300), pass Y -1.1500: +X;</text>
   <text class="label" x="404" y="182">F faced first, two levels of {{process.far_face_level_mm:in.3dot}}</text>
   <line class="leader" x1="400" y1="250" x2="302.9" y2="245"/>
   <circle class="leader-dot" cx="302.9" cy="245" r="2"/>

@@ -197,7 +197,8 @@ cutter_tip_below_mm = 1.016
 # two equal levels (13.84 mm from the thickest bar's top to the tip).
 side_max_stepdown_mm = 7.62
 # ch-rocker-strap-tl-sub-plate-02-top, in the vise. The fence and stop tops are faced in three passes each
-# (12.7 mm plus the 0.5 mm overhang at both sides: face_woc_mm a pass), at
+# (_cam_face.stations: at most face_woc_mm a pass, the end mill's end
+# reaching 8.13 mm past both edges of each top), at
 # most the thickest bar's 0.381 mm off; the plate top (Z0) is milled from the
 # bar's top in one level, floor_woc_mm a pass (fifteen over 63.75 mm), at
 # most 2.26 mm deep; the fence and stop walls then take wall_finish_mm.

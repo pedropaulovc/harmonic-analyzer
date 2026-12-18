@@ -173,38 +173,42 @@ foot_level_mm = 0.762
 # ch-pivot-bracket-04-seat): the 1/2 in end mill, Haas 03-0060 (shop
 # endmill-ferrous-1-2-var-4fl), on its chart setting
 # endmill-ferrous-1-2-var-4fl-1018-cf-haas (chart setting, NOT measured;
-# #4074 replaces it): equal passes no wider than face_stepover_max_mm, the
-# Haas chart's side-milling ae of 0.5 × D. Each face cut declares its
-# true stepover, the most any of its passes engages, the first and the last
-# included (cam.py computes all four and the post checks every pass): lying
-# across the 3/4 section 4 passes of lying_stepover_mm, across the .700
-# W-to-raw-E span 3 passes of inboard_stepover_mm, across the .730
-# I-to-raw-foot span 3 passes of width_stepover_mm, upright across the .64
-# width 3 of seat_stepover_mm. The faces zigzag, so every other pass climbs.
+# #4074 replaces it): the fewest passes each biting no more than
+# face_stepover_max_mm, the Haas chart's side-milling ae of 0.5 × D, whose
+# end mill's flat end (inside its .020 corner chamfer) reaches at least .020
+# past both edges of the face and overlaps the next pass's by as much
+# (cam.py's FACE_OVERHANG_MM). Each face cut declares its true stepover, the
+# most any of its passes engages, the first and the last included (cam.py
+# computes all four and the post checks every pass): lying across the 3/4
+# section 3 passes of lying_stepover_mm, across the .700 W-to-raw-E span
+# 3 passes of inboard_stepover_mm, across the .730 I-to-raw-foot span 3 passes of
+# width_stepover_mm, upright across the .64 width 3 of seat_stepover_mm. The faces zigzag, so every other pass climbs.
 # E comes down to the width in equal levels of width_level_mm, the fewest no
 # deeper than face_step_max_mm.
 face_cutter_dia_mm = 12.7
 face_stepover_max_mm = 6.35
-lying_stepover_mm = 4.8875
-inboard_stepover_mm = 6.0933
-width_stepover_mm = 6.3473
-seat_stepover_mm = 5.5853
+lying_stepover_mm = 6.35
+inboard_stepover_mm = 6.35
+width_stepover_mm = 6.35
+seat_stepover_mm = 6.35
 width_level_mm = 0.762
 # ch-pivot-bracket-06-step (the foot end, the step and its wall pass: one operation, on the
 # same chart setting endmill-ferrous-1-2-var-4fl-1018-cf-haas, NOT measured;
-# #4075 replaces it for the wall pass): passes no wider than .200 in, under
-# the Haas chart's side-milling ae of 0.5 × D.
-step_stepover_max_mm = 5.08
+# #4075 replaces it for the wall pass): passes no wider than .165 in, under
+# the Haas chart's side-milling ae of 0.5 × D; .165 also gives the step an
+# even number of passes across the .64 width and holds the wall's scallops
+# to wall_finish_woc_mm (cam.py).
+step_stepover_max_mm = 4.191
 # The step (ch-pivot-bracket-06-step): equal levels from the faced foot end down to the outboard
 # face (8 × 1.2065), each a zigzag of X passes across the width (the facing
 # stations, the last moved onto E's line) from beside the far end to the foot
 # top's station (the cutter's edge on the foot top) and back; the stepovers
 # at that end sweep the foot top from beyond W to E, and the scallops they
-# leave between alternate pairs (at most wall_finish_woc_mm, from the 4.189
+# leave between alternate pairs (at most wall_finish_woc_mm, from the 4.191
 # stations) come off in one full-depth pass along the foot top at the end,
 # from W to E (climb). cam.py computes and checks both, and simulates what
 # that pass meets.
-wall_finish_woc_mm = 0.355
+wall_finish_woc_mm = 0.3557
 step_level_mm = 1.2065
 # The arch (ch-pivot-bracket-05-arch-bore): profiled round the R.32 with the end mill's side, climb
 # (G2, the PM-30MV has ball screws), through the ear and arch_past_mm into
@@ -742,8 +746,8 @@ instruction = "`G54` X0 seat (LEFT end): 3D probe. Y0 and Z0 stand."
 instruction_detailed = "3D probe. Zero tab X, corner BL: on the seat (LEFT end). Probe out."
 
 # ch-pivot-bracket-06-step runs on the Haas 03-0060 chart setting (chart setting, NOT
-# measured; #4074 and #4075 replace it): the wall pass 9.652 deep x 0.355,
-# the foot-end and step passes 4.189 wide, inside the chart's side-milling
+# measured; #4074 and #4075 replace it): the wall pass 9.652 deep x 0.3557,
+# the foot-end and step passes 4.191 wide, inside the chart's side-milling
 # ae 0.5 × D and ap 1.5 × D. Owner (Pedro), 2026-11-22: deep walls, "log new
 # dechatter issues to try deep axial cuts but with shallow radial depth"
 # (#3427); full-width passes, "same log new dechatter issues to try full

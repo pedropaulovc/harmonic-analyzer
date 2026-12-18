@@ -322,7 +322,7 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
     ("key", "old", "new", "check"),
     [
         # The top's first face pass moved in: a wider than half-cutter pass.
-        ("top", "G0 X-8.890 Y0.764", "G0 X-8.890 Y-3.000", "face"),
+        ("top", "G0 X-8.890 Y0.000", "G0 X-8.890 Y-3.000", "face"),
         # The back step's pass stopped short of the fixed-jaw side.
         ("back", "G1 Y8.890 F{feed}", "G1 Y-5.000 F{feed}", "cleared"),
         # A relief pass run into the step face.

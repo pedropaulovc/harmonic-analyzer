@@ -155,8 +155,9 @@ WATTS_PER_HP = 745.7
 # Each holder's nose stands at least this far above the jaw tops at its
 # tool's deepest cut.
 HOLDER_CLEAR_MM = 1.0
-# ch-amplitude-bar-00-riser-face faces this far past both of the riser blocks' ends, wherever the
-# moving jaw closes on them.
+# ch-amplitude-bar-00-riser-face's end mill reaches with its flat end (inside
+# its corner chamfer) this far past both of the riser blocks' ends, wherever
+# the moving jaw closes on them.
 FACE_OVERHANG_MM = 1.0
 # The jaws grip the riser blocks at least this high above their parallels
 # while ch-amplitude-bar-00-riser-face faces them.
@@ -1080,10 +1081,10 @@ def context(
     _agree(plan, "face_cutter_dia_mm", riser_em)
     riser_rpm, riser_feed = _setting(plan, shop, "riser face")
     riser_flutes = shop["settings"][_op_with_cut(plan, "riser face")[0]["settings"]]["flutes"]
-    riser_ys = [r - face_woc]
-    while riser_ys[-1] - r > -length_max - FACE_OVERHANG_MM + 1e-9:
-        riser_ys.append(riser_ys[-1] - face_woc)
-    riser_ys = [_r(y) for y in riser_ys]
+    import _cam_face
+
+    riser_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+    riser_ys = _cam_face.stations((-length_max, 0.0), r, riser_corner, face_woc, FACE_OVERHANG_MM)
     riser_x = (-(r + APPROACH_MM), jaw_w + r + APPROACH_MM)
     jobs.insert(
         0,
@@ -1136,6 +1137,7 @@ def context(
                 "y": [-length_max, 0.0],
                 "max_engagement": face_woc,
                 "radius": r,
+                "corner": riser_corner,
                 "span": 2 * riser_w_max,
                 "overhang": FACE_OVERHANG_MM,
             },

@@ -132,7 +132,8 @@ MACHINE_Z_TOP_MM = 0.0
 # ends, and end passes this far clear of its faces, so every plunge and
 # stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# Faces' flat end (inside the end mill's corner) reaches at least this far
+# past the faces the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -311,21 +312,6 @@ def _pecked(
         lines.append(f"G1 Z{z:.3f} F{{feed}}")
         previous = z
     return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _face(
@@ -816,12 +802,19 @@ def context(
         run_x_flipped[0] - r - APPROACH_MM,
         run_x_flipped[1] + r + APPROACH_MM,
     )
+    import _cam_face
+
+    face_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+
+    def stations(y: tuple[float, float]) -> list[float]:
+        return _cam_face.stations(y, r, face_corner, step_max, FACE_OVERHANG_MM)
+
     faces = {
         "underside": (
             under_levels,
             under_skim,
             face_x,
-            _stations((-sec_z, 0.0), r, step_max),
+            stations((-sec_z, 0.0)),
             (-sec_z, 0.0),
             "underside",
         ),
@@ -829,7 +822,7 @@ def context(
             front_levels,
             front_skim,
             face_x_flipped,
-            _stations((-raw_max, 0.0), r, step_max),
+            stations((-raw_max, 0.0)),
             (-raw_max, 0.0),
             "front",
         ),
@@ -837,7 +830,7 @@ def context(
             top_levels,
             raw_max,
             face_x_flipped,
-            _stations((-depth_top, 0.0), r, step_max),
+            stations((-depth_top, 0.0)),
             (-depth_top, 0.0),
             "top",
         ),
@@ -845,7 +838,7 @@ def context(
             depth_levels,
             depth_top,
             face_x,
-            _stations((-rough, 0.0), r, step_max),
+            stations((-rough, 0.0)),
             (-rough, 0.0),
             "depth",
         ),
@@ -853,19 +846,15 @@ def context(
             height_levels,
             rough,
             face_x,
-            _stations((-depth, 0.0), r, step_max),
+            stations((-depth, 0.0)),
             (-depth, 0.0),
             "height",
         ),
     }
-    # The faces' declared width is the widest pass any of them takes: every
-    # pass of a face is one equal width (the first engages its width, the
-    # cutter overhanging the edge; the last ends FACE_OVERHANG_MM past the
-    # other edge).
-    widest = max(
-        (y[1] - y[0] + FACE_OVERHANG_MM) / len(ys)
-        for _lv, _top, _fx, ys, y, _frame in faces.values()
-    )
+    # The faces' declared width is the widest pass any of them takes: each
+    # face's first pass, the cutter standing out past the edge, bites the
+    # most.
+    widest = max(y[1] - ys[0] + r for _lv, _top, _fx, ys, y, _frame in faces.values())
     if not math.isclose(widest, step_max, abs_tol=PLAN_TOL_MM):
         raise ValueError(
             f"the widest face pass is {widest:.4f}, not process.face_stepover_max_mm"
@@ -1049,6 +1038,7 @@ def context(
                         "y": list(y),
                         "max_engagement": step_max,
                         "radius": r,
+                        "corner": face_corner,
                         "span": blank_min,
                         "overhang": FACE_OVERHANG_MM,
                     },

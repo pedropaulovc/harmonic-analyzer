@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, plan, to scale at 40 px/in (1.575 px/mm) from the bar's 18 x 6 in (bar_length_mm, bar_width_mm). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), seen from above. Drawn on pd-platen-01-bar-skim's pass Y-64.395 (+X), a middle pass, at X136; hatched: the swept patch, the pass centres X-15.938 to 288.226 and Y8.997 to -137.787 plus the cutter's radius. The four relief pockets (pd-platen-02-bar-relief, next) are not drawn: they have their own picture (bar-relief.svg). The 3D probe (a touch-off tool) is not drawn: the edges it touches are marked. The screw jacks' and the step clamps' sizes are not on record: schematic. The 1 in parallels (fixtures.parallels-lms-1232, 1/8 x 1 x 6 in) on edge across the bar, 5 in from each end (x 250 and 570), the bar's full width, their back ends flush with its back edge. The 1-2-3 blocks are 1 x 2 x 3 in, lying flat (block_height_mm 25.4), 2 in along X. -->
+  <!-- Hand picture, plan, to scale at 40 px/in (1.575 px/mm) from the bar's 18 x 6 in (bar_length_mm, bar_width_mm). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), seen from above. Drawn on pd-platen-01-bar-skim's pass Y-67.437 (+X), a middle pass, at X136; hatched: the swept patch, the pass centres X-15.938 to 288.226 and Y8.763 to -143.137 plus the cutter's radius. The four relief pockets (pd-platen-02-bar-relief, next) are not drawn: they have their own picture (bar-relief.svg). The 3D probe (a touch-off tool) is not drawn: the edges it touches are marked. The screw jacks' and the step clamps' sizes are not on record: schematic. The 1 in parallels (fixtures.parallels-lms-1232, 1/8 x 1 x 6 in) on edge across the bar, 5 in from each end (x 250 and 570), the bar's full width, their back ends flush with its back edge. The 1-2-3 blocks are 1 x 2 x 3 in, lying flat (block_height_mm 25.4), 2 in along X. -->
   <rect class="paper" x="0" y="0" width="900" height="480"/>
   <text class="title" x="20" y="24">pd-platen-01-bar-skim: the fixture bar on the table, its top skimmed where the blank goes (to scale, 1 in = 40 px)</text>
   <rect class="fixture-plate" x="50" y="80" width="720" height="240"/>
@@ -19,9 +19,9 @@
   <text class="datum-label" x="202.6" y="76">X0</text>
   <line class="datum" x1="40.55" y1="93.8" x2="776" y2="93.8"/>
   <text class="datum-label" x="780" y="97.8">Y0</text>
-  <circle class="cutter" cx="411.77" cy="195.21" r="10"/>
-  <line class="arrow" x1="425.77" y1="195.21" x2="471.77" y2="195.21"/>
-  <text class="label-halo" x="371.77" y="221.21">1/2 in end mill, pd-platen-01-bar-skim's pass Y-2.5352, +X</text>
+  <circle class="cutter" cx="411.77" cy="200" r="10"/>
+  <line class="arrow" x1="425.77" y1="200" x2="471.77" y2="200"/>
+  <text class="label-halo" x="371.77" y="226">1/2 in end mill, pd-platen-01-bar-skim's pass Y-2.6550, +X</text>
   <text class="label-halo" x="411.77" y="267.03" text-anchor="middle">skimmed {{process.bar_skim_mm:in.3dot}} here (hatched)</text>
   <line class="dims" x1="50" y1="342" x2="197.6" y2="342"/>
   <line class="dims" x1="50" y1="320" x2="50" y2="348"/>

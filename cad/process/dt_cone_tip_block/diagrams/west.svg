@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up (the right end is TOP), 5 px/mm. The block on edge on the 1-1/4 in parallels (31.75; rule T-grip), E down, N on the fixed jaw; jaw tops west_grip_mm 13.195 above the parallels, 3.823 (.1505) under W at width_target_mm 17.018. Z0 the parallels' top (E). The 1/2 in end mill (63.5 px) on dt-cone-tip-block-06-west's first level Z19.660 (from west_raw_max_mm 20.32 to width_target_mm 17.018), on the pass least past the block, Y-5.850 (L28), running X61.468 to X-8.890: -X, into the page. The pinch hole comes next (its own pictures). -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up (the right end is TOP), 5 px/mm. The block on edge on the 1-1/4 in parallels (31.75; rule T-grip), E down, N on the fixed jaw; jaw tops west_grip_mm 13.195 above the parallels, 3.823 (.1505) under W at width_target_mm 17.018. Z0 the parallels' top (E). The 1/2 in end mill (63.5 px) on dt-cone-tip-block-06-west's first level Z19.660 (from west_raw_max_mm 20.32 to width_target_mm 17.018), on the last pass, Y-11.176 (L28), running X61.468 to X-8.890: -X, into the page. The pinch hole comes next (its own pictures). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">{{setup.w-width-pinch-hole}} (dt-cone-tip-block-06-west, T1): face W to the width, the block on edge E down (5 px/mm)</text>
   <rect class="fixture-vise" x="294.12" y="406" width="195.88" height="14"/>
@@ -11,16 +11,16 @@
   <text class="label-on-clamp" x="445" y="396" text-anchor="middle">fixed</text>
   <rect class="part-kept" x="364.12" y="162.16" width="55.88" height="85.09"/>
   <rect class="part-removed" x="364.12" y="149.46" width="55.88" height="12.7"/>
-  <path class="cutter" d="M422.5 141.33L422.5 71.75L415.44 68.75L408.39 71.75L401.33 68.75L394.28 71.75L387.22 68.75L380.17 71.75L373.11 68.75L366.06 71.75L359 71.75L359 141.33A31.75 7.62 0 0 0 422.5 141.33Z"/>
-  <circle class="leader" cx="334.75" cy="108.95" r="7"/>
-  <line class="leader" x1="329.75" y1="103.95" x2="339.75" y2="113.95"/>
-  <line class="leader" x1="329.75" y1="113.95" x2="339.75" y2="103.95"/>
+  <path class="cutter" d="M395.87 141.33L395.87 71.75L388.81 68.75L381.76 71.75L374.7 68.75L367.65 71.75L360.59 68.75L353.54 71.75L346.48 68.75L339.43 71.75L332.37 71.75L332.37 141.33A31.75 7.62 0 0 0 395.87 141.33Z"/>
+  <circle class="leader" cx="308.12" cy="108.95" r="7"/>
+  <line class="leader" x1="303.12" y1="103.95" x2="313.12" y2="113.95"/>
+  <line class="leader" x1="303.12" y1="113.95" x2="313.12" y2="103.95"/>
   <line class="datum" x1="472" y1="247.25" x2="492" y2="247.25"/>
   <text class="datum-label" x="496" y="251.25">Z0 the parallels' top (E)</text>
   <text class="label" x="470" y="60">1/2 in end mill, first level Z.7740; levels to</text>
-  <text class="label" x="470" y="76">Z{{process.width_target_mm:in.4dot}}: W; the pass at Y-.2303, −X</text>
-  <line class="leader" x1="466" y1="76" x2="422.75" y2="108.95"/>
-  <circle class="leader-dot" cx="422.75" cy="108.95" r="2"/>
+  <text class="label" x="470" y="76">Z{{process.width_target_mm:in.4dot}}: W; the pass at Y-.4400, −X</text>
+  <line class="leader" x1="466" y1="76" x2="395.3" y2="108.95"/>
+  <circle class="leader-dot" cx="395.3" cy="108.95" r="2"/>
   <text class="label" x="540" y="120">N (fixed jaw)</text>
   <line class="leader" x1="536" y1="116" x2="418" y2="197.25"/>
   <circle class="leader-dot" cx="418" cy="197.25" r="2"/>

@@ -123,9 +123,10 @@ CENTRE_DRILL = {
 # Face passes start and finish with the cutter this far clear of the blank's
 # ends, so every plunge is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the blank's fence and clamp edges, over
-# the fence, clamps and end stop, which stand below the faced top (the
-# context checks).
+# The face cutter's flat end (its radius less its corner, _cam_face.corner_mm)
+# reaches at least this far past the blank's fence and clamp edges, over the
+# fence, clamps and end stop, which stand below the faced top (the context
+# checks).
 FACE_OVERHANG_MM = 0.5
 # The face cutter's sweep keeps at least this far (1/8 in) inside the vise
 # jaws' faces (the plate's back and front faces), whose tops stand over the
@@ -253,22 +254,6 @@ def _inside(point: tuple[float, float], poly: list[tuple[float, float]]) -> bool
         if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
             inside = not inside
     return inside
-
-
-def _face_pass(width: float, dia: float, woc: float, name: str) -> dict[str, Any]:
-    """One straight face pass over a blank ``width`` wide at Y -width..0, the
-    cutter centred on it: it takes the whole width (the plan cut's radial
-    width) and overhangs both edges by FACE_OVERHANG_MM at least."""
-    if not math.isclose(woc, width, abs_tol=1e-3):
-        raise ValueError(
-            f"'{name}' radial_woc_mm {woc:.3f}: one pass takes the blank's whole {width:.3f} mm"
-        )
-    if dia / 2 - width / 2 < FACE_OVERHANG_MM - 1e-9:
-        raise ValueError(
-            f"'{name}': a {dia:.3f} mm cutter centred on the {width:.3f} mm blank overhangs its edges "
-            f"by {dia / 2 - width / 2:.3f} (< {FACE_OVERHANG_MM})"
-        )
-    return {"woc": width, "y": -width / 2}
 
 
 def _band(feature: dict[str, Any], *names: str) -> float:
@@ -822,10 +807,20 @@ def context(
     face_rpm, face_feed, face_flutes = _setting(plan, shop, "face rough")
     if _setting(plan, shop, "face finish") != (face_rpm, face_feed, face_flutes):
         raise ValueError("'face finish' runs at another setting than 'face rough'")
-    faces = {
-        key: _face_pass(bw, face_dia, _cut(plan, name, "radial_woc_mm"), name)
-        for key, name in (("rough", "face rough"), ("finish", "face finish"))
-    }
+    import _cam_face
+
+    face_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "face-mill"))
+    faces = {}
+    for key, name in (("rough", "face rough"), ("finish", "face finish")):
+        woc = _cut(plan, name, "radial_woc_mm")
+        ys = _cam_face.stations((-bw, 0.0), face_dia / 2, face_corner, woc, FACE_OVERHANG_MM)
+        # One pass a file: the face files hold one each (FACE_PASSES).
+        if len(ys) != 1:
+            raise ValueError(
+                f"'{name}': the {face_dia:.3f} mm cutter faces the {bw:.3f} mm blank in {len(ys)} passes at "
+                f"radial_woc_mm {woc:.3f}; one pass a file takes the blank's whole width"
+            )
+        faces[key] = {"woc": woc, "y": ys[0]}
     face_r = face_dia / 2
     face_y = faces["rough"]["y"]
     # The jaws grip the plate's back face (behind the fence) and its front
@@ -1068,6 +1063,7 @@ def context(
             "rpm": face_rpm,
             "feed": face_feed,
             "dia": face_dia,
+            "corner": face_corner,
             "flutes": face_flutes,
             "y": face_y,
             "woc": {key: layout["woc"] for key, layout in faces.items()},
@@ -1170,6 +1166,7 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
                 "y": (-bw, 0.0),
                 "max_engagement": face["woc"][kind],
                 "radius": face["dia"] / 2,
+                "corner": face["corner"],
                 "span": bl / 2,
                 "overhang": FACE_OVERHANG_MM,
             },

@@ -201,7 +201,8 @@ MACHINE_Z_TOP_MM = 0.0
 # Face passes start and finish with the cutter this far clear of the part's
 # ends, so every plunge and stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# The end mill's flat end (inside its corner chamfer) reaches at least this
+# far past both faces the jaws grip (_cam_face.stations lays the passes out).
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -441,21 +442,6 @@ def _pecked(
     return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
 
 
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
-
-
 def _face(
     levels: list[float], top: float, x: tuple[float, float], ys: list[float]
 ) -> list[str]:
@@ -652,6 +638,9 @@ def _front_context(
         if not hole["dia"][0] <= d9 <= hole["dia"][1]:
             raise ValueError(f"#9 Ø{d9} is outside {hole['name']}'s band {hole['dia']}")
     step_max = p["face_stepover_max_mm"]
+    import _cam_face
+
+    corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
     face_cuts = (
         "bottom face",
         "mating face",
@@ -819,11 +808,11 @@ def _front_context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    square_ys = _stations((-section, 0.0), r, step_max)
-    mating_ys = _stations((-bottom_level, 0.0), r, step_max)
-    top_ys = _stations((-mating_level, 0.0), r, step_max)
-    split_ys = _stations((-height, 0.0), r, step_max)
-    pair_ys = _stations((-pair_max, 0.0), r, step_max)
+    square_ys = _cam_face.stations((-section, 0.0), r, corner, step_max, FACE_OVERHANG_MM)
+    mating_ys = _cam_face.stations((-bottom_level, 0.0), r, corner, step_max, FACE_OVERHANG_MM)
+    top_ys = _cam_face.stations((-mating_level, 0.0), r, corner, step_max, FACE_OVERHANG_MM)
+    split_ys = _cam_face.stations((-height, 0.0), r, corner, step_max, FACE_OVERHANG_MM)
+    pair_ys = _cam_face.stations((-pair_max, 0.0), r, corner, step_max, FACE_OVERHANG_MM)
     faces = {
         "bottom_face": (
             [bottom_level],
@@ -1016,6 +1005,7 @@ def _front_context(
                         "max_engagement": step_max,
                         "radius": r,
                         "span": span,
+                        "corner": corner,
                         "overhang": FACE_OVERHANG_MM,
                     },
                 ]
@@ -1215,6 +1205,9 @@ def _back_context(
                 f"#29 Ø{d29} is outside {hole['name']}'s band {hole['dia']}"
             )
     step_max = p["face_stepover_max_mm"]
+    import _cam_face
+
+    corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
     face_cuts = (
         "bottom face",
         "mating face",
@@ -1538,11 +1531,11 @@ def _back_context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    square_ys = _stations((-section, 0.0), r, step_max)
-    mating_ys = _stations((-bottom_level, 0.0), r, step_max)
-    top_ys = _stations((-mating_level, 0.0), r, step_max)
-    split_ys = _stations((-height, 0.0), r, step_max)
-    pair_ys = _stations((-pair_max, 0.0), r, step_max)
+    square_ys = _cam_face.stations((-section, 0.0), r, corner, step_max, FACE_OVERHANG_MM)
+    mating_ys = _cam_face.stations((-bottom_level, 0.0), r, corner, step_max, FACE_OVERHANG_MM)
+    top_ys = _cam_face.stations((-mating_level, 0.0), r, corner, step_max, FACE_OVERHANG_MM)
+    split_ys = _cam_face.stations((-height, 0.0), r, corner, step_max, FACE_OVERHANG_MM)
+    pair_ys = _cam_face.stations((-pair_max, 0.0), r, corner, step_max, FACE_OVERHANG_MM)
     grip = g["grip"]
     faces = {
         "bottom_face": (
@@ -1870,6 +1863,7 @@ def _back_context(
                         "max_engagement": step_max,
                         "radius": r,
                         "span": span,
+                        "corner": corner,
                         "overhang": FACE_OVERHANG_MM,
                     },
                 ]

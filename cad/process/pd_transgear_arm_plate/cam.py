@@ -92,7 +92,8 @@ SAFE_MM = 1.0
 # Moves between cuts run this far above the stock top (nothing stands over
 # the spoil block's top).
 CLEAR_MM = 5.0
-# A face pass reaches this far past each edge of the blank.
+# A face pass's flat end (inside the end mill's corner) reaches at least
+# this far past each edge of the blank.
 FACE_OVERHANG_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face.
 JAW_DEPTH_MM = IN
@@ -210,21 +211,6 @@ def _plunge(
         back,
         f"G0 Z{clear:.3f}",
     ]
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _face(
@@ -421,7 +407,10 @@ def context(
     if not step < rc:
         raise ValueError("the facing stepover is not under half the cutter")
     face_y = (-(p["blank_width_max_mm"] - half), half)
-    ys = _stations(face_y, rc, step)
+    import _cam_face
+
+    face_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em"))
+    ys = _cam_face.stations(face_y, rc, face_corner, step, FACE_OVERHANG_MM)
     face_x = (left_end_max - rc - 1.5, right_end + rc + 1.5)
     raw_top = p["blank_thickness_max_mm"]
     clear_raw = raw_top + CLEAR_MM
@@ -954,6 +943,7 @@ def context(
                 "y": list(face_y),
                 "max_engagement": step,
                 "radius": rc,
+                "corner": face_corner,
                 "span": p["blank_length_min_mm"],
                 "overhang": FACE_OVERHANG_MM,
             },
@@ -966,6 +956,7 @@ def context(
                 "y": list(face_y),
                 "max_engagement": step,
                 "radius": rc,
+                "corner": face_corner,
                 "span": p["blank_length_min_mm"],
                 "overhang": FACE_OVERHANG_MM,
             },

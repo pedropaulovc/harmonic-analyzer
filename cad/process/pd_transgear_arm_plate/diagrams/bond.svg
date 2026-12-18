@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale. Left: a section across the jaws, from the RIGHT end, 4.5 px/mm (the fixed jaw on the right): the two 1 in parallels against the jaws (1/8 thick, as the other PD plans' parallel_thickness_mm; the parallels' and jaws' length and the jaws' thickness are not on record), the 6061 spoil block 3 x 1 in (spoil_width_mm, spoil_height_mm) on them, its top 5.85 mm over the jaw tops (spoil_over_jaws_mm), the tape stack .28 mm (tape_stack_mm), the blank 1.5 in wide (C edge flush with the block's fixed-jaw edge) and 6.3 mm thick (the bar as supplied); the jaws, parallels and block drawn short to a break line toward the bed. The 1-2-3 block that set the C edge is taken away before any cut and is not drawn. From above, the block's tape is drawn as the tape op lays it: two 1.41 in strips about 3 in long from 1/4 in in from the block's right end, the first knifed flush with the fixed-jaw edge, 2.07 in across in all; 1/4 in past the blank's R end. Holes already cut are drawn as holes; the holes and the outline cut later are not drawn. The 3/8 in end mill to scale (endmill-carbide-3fl-3-8, cutter_dia_mm 9.525 = 42.9 px) on the pass at Y-1.989 (the posted pd-transgear-arm-plate-01-holes pass nearest the blank's middle, wholly over the blank: the passes at Y+19.512 and +15.212 hang 5.2 and .9 mm past the C edge over the fixed jaw, 11.8 mm above its top), at the first level Z5.690 (face_rough_z_mm; then Z5.004, thickness_target_mm), the section at X-20 in mid pass, passing -X. Its square end drawn as the near half of the end face, 12 % deep; its length out of the collet (at least 1.00 in) drawn to a break line, the collet not drawn (no size on record). Hatched: the two levels' removal down to Z5.004. -->
+  <!-- Hand picture, to scale. Left: a section across the jaws, from the RIGHT end, 4.5 px/mm (the fixed jaw on the right): the two 1 in parallels against the jaws (1/8 thick, as the other PD plans' parallel_thickness_mm; the parallels' and jaws' length and the jaws' thickness are not on record), the 6061 spoil block 3 x 1 in (spoil_width_mm, spoil_height_mm) on them, its top 5.85 mm over the jaw tops (spoil_over_jaws_mm), the tape stack .28 mm (tape_stack_mm), the blank 1.5 in wide (C edge flush with the block's fixed-jaw edge) and 6.3 mm thick (the bar as supplied); the jaws, parallels and block drawn short to a break line toward the bed. The 1-2-3 block that set the C edge is taken away before any cut and is not drawn. From above, the block's tape is drawn as the tape op lays it: two 1.41 in strips about 3 in long from 1/4 in in from the block's right end, the first knifed flush with the fixed-jaw edge, 2.07 in across in all; 1/4 in past the blank's R end. Holes already cut are drawn as holes; the holes and the outline cut later are not drawn. The 3/8 in end mill to scale (endmill-carbide-3fl-3-8, cutter_dia_mm 9.525 = 42.9 px) on the pass at Y-2.588 (a posted pd-transgear-arm-plate-01-holes pass by the blank's middle, wholly over the blank: the passes at Y+19.413 and +15.013 hang 5.1 and .7 mm past the C edge over the fixed jaw, 11.8 mm above its top), at the first level Z5.690 (face_rough_z_mm; then Z5.004, thickness_target_mm), the section at X-20 in mid pass, passing -X. Its square end drawn as the near half of the end face, 12 % deep; its length out of the collet (at least 1.00 in) drawn to a break line, the collet not drawn (no size on record). Hatched: the two levels' removal down to Z5.004. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
   <text class="title" x="20" y="22">{{setup.bonded-spoil-block-thickness}}, pd-transgear-arm-plate-01-holes T1: the 3/8 in end mill faces the rear face, first level (to scale)</text>
   <path class="clamp" d="M47.1 232.61L97.1 232.61L97.1 415L89.96 412L82.81 415L75.67 412L68.53 415L61.39 412L54.24 415L47.1 415Z"/>
@@ -22,15 +22,15 @@
   <text class="label-halo" x="183.27" y="260.26" text-anchor="middle">6061 spoil block</text>
   <text class="title" x="20" y="44">section across the jaws at X-.7874, from the RIGHT end, 4.5 px/mm</text>
   <rect class="part-removed" x="268.55" y="176.65" width="171.45" height="5.83"/>
-  <path class="cutter" d="M366.76 174.25L366.76 56L359.61 53L352.47 56L345.32 53L338.18 56L331.04 53L323.89 56L323.89 174.25A21.43 5.14 0 0 0 366.76 174.25Z"/>
-  <circle class="leader" fill="none" cx="295.32" cy="93" r="8"/>
-  <line class="leader" x1="289.66" y1="87.34" x2="300.98" y2="98.66"/>
-  <line class="leader" x1="289.66" y1="98.66" x2="300.98" y2="87.34"/>
-  <text class="label" x="20" y="74">3/8 in end mill, {{fluid.mill}}, on the pass at Y-.0783,</text>
+  <path class="cutter" d="M364.06 174.25L364.06 56L356.91 53L349.77 56L342.62 53L335.48 56L328.34 53L321.19 56L321.19 174.25A21.43 5.14 0 0 0 364.06 174.25Z"/>
+  <circle class="leader" fill="none" cx="292.62" cy="93" r="8"/>
+  <line class="leader" x1="286.96" y1="87.34" x2="298.28" y2="98.66"/>
+  <line class="leader" x1="286.96" y1="98.66" x2="298.28" y2="87.34"/>
+  <text class="label" x="20" y="74">3/8 in end mill, {{fluid.mill}}, on the pass at Y-.1019,</text>
   <text class="label" x="20" y="90">passing −X (⊗, into the page); first level Z{{process.face_rough_z_mm:in.3dot}},</text>
   <text class="label" x="20" y="106">then Z{{process.thickness_target_mm:in.4dot}}; stepover {{process.face_stepover_mm:in.3dot}} max</text>
-  <line class="leader" x1="250" y1="104" x2="321.32" y2="120"/>
-  <circle class="leader-dot" cx="321.32" cy="120" r="2"/>
+  <line class="leader" x1="250" y1="104" x2="318.62" y2="120"/>
+  <circle class="leader-dot" cx="318.62" cy="120" r="2"/>
   <text class="label" x="378" y="112">C edge flush with the</text>
   <text class="label" x="378" y="128">block's fixed-jaw edge</text>
   <line class="leader" x1="420" y1="136" x2="438" y2="190.82"/>
@@ -43,8 +43,8 @@
   <rect class="fixture-plate" x="539.3" y="123.33" width="124.46" height="106.68"/>
   <rect class="bond" x="548.19" y="123.33" width="106.68" height="73.61"/>
   <rect class="part-kept" x="558.92" y="123.33" width="87.08" height="53.34"/>
-  <circle class="cutter" cx="597" cy="152.78" r="6.67"/>
-  <line class="arrow" x1="605" y1="166.78" x2="567" y2="166.78"/>
+  <circle class="cutter" cx="597" cy="153.62" r="6.67"/>
+  <line class="arrow" x1="605" y1="167.62" x2="567" y2="167.62"/>
   <text class="title" x="520" y="44">from above (1.4 px/mm)</text>
   <text class="label" x="520" y="264">blue tape on the block,</text>
   <text class="label" x="520" y="280">1/4 in past the blank</text>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 5 px/mm. The strip lying N down on two 1-1/2 in parallels (190.5 px), seat_raw_max_mm 54.991 (274.96 px) across the jaws, machined TOP against the fixed jaw (x=520), raw SEAT (x=245.04) against the 1/8 in vise rod (Ø3.175 = 15.88 px, r=7.94, cx=237.11, cy=207.56) sitting on a 3rd 1-1/2 in parallel (x=229.17..245.04) against the moving jaw (x=179.17..229.17). Jaw tops lying_grip_mm 6.845 above parallels (y=181.27). Z0 the parallels' top (y=215.5). The 1/2 in end mill (63.5 px) on dt-cone-tip-block-02-depth's first level Z12.226 (Z.4813, y=154.37), pass Y-24.347 (Y-.9585, cx=398.27), running -X into the page. -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 5 px/mm. The strip lying N down on two 1-1/2 in parallels (190.5 px), seat_raw_max_mm 54.991 (274.96 px) across the jaws, machined TOP against the fixed jaw (x=520), raw SEAT (x=245.04) against the 1/8 in vise rod (Ø3.175 = 15.88 px, r=7.94, cx=237.11, cy=207.56) sitting on a 3rd 1-1/2 in parallel (x=229.17..245.04) against the moving jaw (x=179.17..229.17). Jaw tops lying_grip_mm 6.845 above parallels (y=181.27). Z0 the parallels' top (y=215.5). The 1/2 in end mill (63.5 px) on dt-cone-tip-block-02-depth's first level Z12.226 (Z.4813, y=154.37), pass Y-19.050 (Y-.7500, cx=424.75), running -X into the page. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">{{setup.s-depth}} (dt-cone-tip-block-02-depth, T1): face S to depth, TOP fixed + 1/8 in vise rod (5 px/mm)</text>
   <rect class="fixture-vise" x="159.17" y="406" width="430.83" height="14"/>
@@ -13,17 +13,17 @@
   <rect class="part-kept" x="245.04" y="159.62" width="274.96" height="55.88"/>
   <rect class="part-removed" x="245.04" y="151.75" width="274.96" height="7.87"/>
   <circle class="part-rest" cx="237.11" cy="207.56" r="7.94"/>
-  <path class="cutter" d="M430.02 146.75L430.02 50L422.97 47L415.91 50L408.86 47L401.8 50L394.75 47L387.69 50L380.64 47L373.58 50L366.52 50L366.52 146.75A31.75 7.62 0 0 0 430.02 146.75Z"/>
-  <circle class="leader" cx="346.27" cy="124.37" r="7"/>
-  <line class="leader" x1="341.27" y1="119.37" x2="351.27" y2="129.37"/>
-  <line class="leader" x1="341.27" y1="129.37" x2="351.27" y2="119.37"/>
+  <path class="cutter" d="M456.5 146.75L456.5 50L449.45 47L442.39 50L435.34 47L428.28 50L421.23 47L414.17 50L407.12 47L400.06 50L393 50L393 146.75A31.75 7.62 0 0 0 456.5 146.75Z"/>
+  <circle class="leader" cx="372.75" cy="124.37" r="7"/>
+  <line class="leader" x1="367.75" y1="119.37" x2="377.75" y2="129.37"/>
+  <line class="leader" x1="367.75" y1="129.37" x2="377.75" y2="119.37"/>
   <line class="datum" x1="572" y1="215.5" x2="592" y2="215.5"/>
   <text class="datum-label" x="596" y="219.5">Z0 the parallels' top (N)</text>
   <text class="label" x="20" y="60">1/2 in end mill, first level Z.4813, pass at</text>
-  <text class="label" x="20" y="76">Y-.9585 running −X (into the page);</text>
+  <text class="label" x="20" y="76">Y-.7500 running −X (into the page);</text>
   <text class="label" x="20" y="92">levels to Z{{process.depth_target_mm:in.4dot}}: face up becomes S</text>
-  <line class="leader" x1="264" y1="92" x2="368.27" y2="124.37"/>
-  <circle class="leader-dot" cx="368.27" cy="124.37" r="2"/>
+  <line class="leader" x1="264" y1="92" x2="394.75" y2="124.37"/>
+  <circle class="leader-dot" cx="394.75" cy="124.37" r="2"/>
   <text class="label" x="20" y="150">1/8 in vise rod on 3rd</text>
   <text class="label" x="20" y="166">parallel (raw SEAT)</text>
   <line class="leader" x1="150" y1="162" x2="237.11" y2="207.56"/>

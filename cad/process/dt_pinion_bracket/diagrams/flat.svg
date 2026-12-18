@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 540" width="760" height="540" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 5 px/mm. Top: plan from above, +X right, +Y up toward the fixed jaw (at the top): the blank 4.60 long (drawn at the band's middle), 1.25 across the jaws, face B up; X0 its left end (marked L), Y0 the fixed jaw's face. The 1-1/2 in parallels, 1/8 thick and 6 in long, against each jaw, their inner edges dashed under it, standing out past both its ends (17.78 mm each at this length) (process.riser_height_mm, process.parallel_thickness_mm); the jaws run on past the picture. Bottom, 8 px/mm: a section across the jaws (at X 60 for the face pass, across strap 1's flanks at X 31 for the outline), seen from the right end looking −X, so +Y (the fixed jaw) is to the right and +X comes toward you; Z0 face A on the parallels, the jaw tops 6.845 mm over it (process.vise_jaw_height_mm less the 1-1/2 in parallels); the parallels run down to a break line. The 1/2 end mill (shop endmill 1/2, Ø12.7 mm) on dt-pinion-bracket-02-flat's fourth pass, Y-15.150, at its posted Z 9.144 (cad.broad_face_b_thickness_mm), travelling −X (dt-pinion-bracket-02-flat passes at Y 0.975, -4.400, -9.775, -15.150, -20.525, -25.900, each from X-8.890 to X127.000 or back; the first runs +X). This pass stands past the blank only at its ends; the first pass also runs over the fixed jaw, its end 2.30 mm over the jaw top. In plan: pass 4 and an arrow for the stepover to pass 5 (−Y), not every lane. In the section the end mill ends in its 12 % arc and runs up to a break line. -->
+  <!-- Hand picture, to scale at 5 px/mm. Top: plan from above, +X right, +Y up toward the fixed jaw (at the top): the blank 4.60 long (drawn at the band's middle), 1.25 across the jaws, face B up; X0 its left end (marked L), Y0 the fixed jaw's face. The 1-1/2 in parallels, 1/8 thick and 6 in long, against each jaw, their inner edges dashed under it, standing out past both its ends (17.78 mm each at this length) (process.riser_height_mm, process.parallel_thickness_mm); the jaws run on past the picture. Bottom, 8 px/mm: a section across the jaws (at X 60 for the face pass, across strap 1's flanks at X 31 for the outline), seen from the right end looking −X, so +Y (the fixed jaw) is to the right and +X comes toward you; Z0 face A on the parallels, the jaw tops 6.845 mm over it (process.vise_jaw_height_mm less the 1-1/2 in parallels); the parallels run down to a break line. The 1/2 end mill (shop endmill 1/2, Ø12.7 mm) on dt-pinion-bracket-02-flat's fourth pass, Y-19.050, at its posted Z 9.144 (cad.broad_face_b_thickness_mm), travelling −X (dt-pinion-bracket-02-flat passes at Y 0.000, -6.350, -12.700, -19.050, -30.234, each from X-8.890 to X127.000 or back; the first runs +X). This pass stands past the blank only at its ends; the first pass also runs over the fixed jaw and the last over the moving jaw, their ends 2.30 mm over the jaw tops. In plan: pass 4 and an arrow for the stepover to pass 5 (−Y), not every lane. In the section the end mill ends in its 12 % arc and runs up to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="540"/>
-  <text class="title" x="20" y="22">{{setup.face-b-straps-bores}}, dt-pinion-bracket-02-flat T1: the 1/2 end mill faces B to Z .3600, fourth pass at Y-.5965 going −X (5 and 8 px/mm)</text>
+  <text class="title" x="20" y="22">{{setup.face-b-straps-bores}}, dt-pinion-bracket-02-flat T1: the 1/2 end mill faces B to Z .3600, fourth pass at Y-.7500 going −X (5 and 8 px/mm)</text>
   <rect class="clamp" x="20" y="50" width="720" height="30"/>
   <rect class="clamp" x="20" y="238.75" width="720" height="30"/>
   <text class="label-on-clamp" x="28" y="70">fixed jaw</text>
@@ -18,11 +18,11 @@
   <circle class="leader-dot" cx="700" cy="234" r="2"/>
   <circle class="datum" cx="70" cy="80" r="3.5"/>
   <text class="datum-label" x="76" y="94">X0 Y0</text>
-  <circle class="cutter" cx="370" cy="155.75" r="31.75"/>
-  <line class="arrow" x1="330" y1="155.75" x2="280" y2="155.75"/>
-  <text class="label" x="410" y="148.75">1/2 end mill, pass 4: −X</text>
-  <line class="arrow" x1="370" y1="190" x2="370" y2="212"/>
-  <text class="label" x="378" y="207">stepover to pass 5: −Y</text>
+  <circle class="cutter" cx="370" cy="175.25" r="31.75"/>
+  <line class="arrow" x1="330" y1="175.25" x2="280" y2="175.25"/>
+  <text class="label" x="410" y="168.25">1/2 end mill, pass 4: −X</text>
+  <line class="arrow" x1="370" y1="209.5" x2="370" y2="231.5"/>
+  <text class="label" x="378" y="226.5">stepover to pass 5: −Y</text>
   <path class="clamp" d="M507 355.24L567 355.24L567 522L559.5 519L552 522L544.5 519L537 522L529.5 519L522 522L514.5 519L507 522Z"/>
   <path class="fixture-support" d="M481.6 410L507 410L507 522L498.53 519L490.07 522L481.6 522Z"/>
   <path class="clamp" d="M253 355.24L193 355.24L193 522L200.5 519L208 522L215.5 519L223 522L230.5 519L238 522L245.5 519L253 522Z"/>
@@ -37,7 +37,7 @@
   <line class="leader" x1="575" y1="454" x2="494.3" y2="458"/>
   <circle class="leader-dot" cx="494.3" cy="458" r="2"/>
   <rect class="part-removed" x="253" y="333.8" width="254" height="3.05"/>
-  <path class="cutter" d="M436.6 324.66L436.6 285L429.34 282L422.09 285L414.83 282L407.57 285L400.31 282L393.06 285L385.8 282L378.54 285L371.29 282L364.03 285L356.77 282L349.51 285L342.26 282L335 285L335 324.66A50.8 12.19 0 0 0 436.6 324.66Z"/>
+  <path class="cutter" d="M405.4 324.66L405.4 285L398.14 282L390.89 285L383.63 282L376.37 285L369.11 282L361.86 285L354.6 282L347.34 285L340.09 282L332.83 285L325.57 282L318.31 285L311.06 282L303.8 285L303.8 324.66A50.8 12.19 0 0 0 405.4 324.66Z"/>
   <text class="label" x="577" y="325.24">face B to Z</text>
   <text class="label" x="577" y="341.24">{{cad.broad_face_b_thickness_mm:in.4dot}},</text>
   <text class="label" x="577" y="357.24">{{process.face_b_skim_mm:in.3dot}} off</text>

@@ -963,7 +963,7 @@ def test_face_passes_must_zigzag_within_the_engagement_and_cover_the_face(tmp_pa
     # Each pass may take at most the plan's radial width of uncut stock, the
     # first pass included: FreeCAD's MillFace cut its edge line first, nearly
     # full width, while its centres sat within the stepover.
-    kwargs = {"z": 12.0, "y": (-140.0, 0.0), "max_engagement": 15.24, "radius": 9.525, "span": 200.0, "overhang": 0.5}
+    kwargs = {"z": 12.0, "y": (-140.0, 0.0), "max_engagement": 15.24, "radius": 9.525, "corner": 0.0, "span": 200.0, "overhang": 0.5}
     # Ten 14 mm bites from Y0 down, the first cutter 4.475 below Y0, the last
     # reaching 0.5 past -140.
     rows = [9.525 - 14.0 * (k + 1) for k in range(9)] + [-131.025]
@@ -974,10 +974,38 @@ def test_face_passes_must_zigzag_within_the_engagement_and_cover_the_face(tmp_pa
     one_way = "G0 X-30 Y-130.5 Z20\nG1 Z12 F100\nG1 X470\nG0 Z20\nG0 X-30 Y-115.5\nG1 Z12\nG1 X470\nG0 Z20\n"
     details = [f.detail for f in _gcode.check_face_passes(_program(tmp_path, one_way), **kwargs)]
     assert details[0] == "passes at Y -130.500 and Y -115.500 run the same way"
-    assert details[-1].startswith("cutter covers")
+    assert details[-1].startswith("flat end covers")
     # Bites within the engagement but a strip left uncut between two passes.
     gappy = rows[:4] + [rows[4] - 20.0] + [r - 20.0 for r in rows[5:]]
     assert any("clearing" in f.detail for f in _gcode.check_face_passes(_program(tmp_path, _face(gappy)), **kwargs))
+    # The same passes with a .020 x 45 deg corner chamfer: the last pass's
+    # flat end reaches only 0.042 past -140, the chamfer's ramp over the edge.
+    chamfered = {**kwargs, "corner": 0.508}
+    details = [f.detail for f in _gcode.check_face_passes(_program(tmp_path, _face(rows)), **chamfered)]
+    assert details == ["flat end covers Y[-140.042,4.542] clearing 140.000 of face Y[-140.000,0.000] ±0.500"]
+
+
+def test_face_stations_reach_past_both_edges_with_the_flat_end(tmp_path):
+    """The column clamp's 3/4 in blank under the chamfered 1/2 in end mill:
+    three passes (the old layout took four), the flat end 5.842 past the
+    first pass's edge and 4.326 past the last's (the old layout left 7.3 and
+    -0.008), and the passes pass the check that the old layout fails."""
+    import _cam_face
+
+    y, radius, corner = (-19.05, 0.0), 6.35, 0.508
+    rows = _cam_face.stations(y, radius, corner, 6.35, 0.5)
+    assert rows == [0.0, -6.35, -17.534]
+    kwargs = {"z": 12.0, "y": y, "max_engagement": 6.35, "radius": radius, "corner": corner, "span": 200.0, "overhang": 0.5}
+    assert _gcode.check_face_passes(_program(tmp_path, _face(rows)), **kwargs) == []
+    old = [round(-4.8875 * k + 6.35 - 4.8875, 3) for k in range(4)]
+    assert [f.detail[:15] for f in _gcode.check_face_passes(_program(tmp_path, _face(old)), **kwargs)] == ["flat end covers"]
+    # Where the pass count allows, the last pass reaches as far as the first.
+    assert _cam_face.stations((-12.827, 0.0), radius, corner, 6.35, 0.5) == [0.0, -6.35, -12.827]
+    # A face narrower than a bite takes one centred pass.
+    assert _cam_face.stations((-5.0, 0.0), radius, corner, 6.35, 0.5) == [-2.5]
+    assert _cam_face.corner_mm("endmill-ferrous-1-2-var-4fl") == pytest.approx(0.508)
+    assert _cam_face.corner_mm("endmill-ferrous-3-8-var-r015") == pytest.approx(0.381)
+    assert _cam_face.corner_mm("endmill-carbide-3fl-1-2") == 0.0
 
 
 # A 10 x 10 outline whose top edge is a minor arc about (5, -20), anticlockwise
@@ -1931,17 +1959,19 @@ def test_a_setup_whose_milling_stays_off_the_jaws_is_not_held_to_t_grip(tmp_path
     assert cam_nc.grip_findings(report) == []
 
 
-def test_cnc_toml_and_the_machine_alone_of_the_inventory_are_cam_inputs():
-    """The floor's file and the machine definition key every posted set; the
-    inventory's other files do not, so an unrelated record edit leaves every
-    set fresh."""
+def test_cnc_toml_tools_cutting_and_the_machine_alone_of_the_inventory_are_cam_inputs():
+    """The floor's file, the end mills' corners and the machine definition key
+    every posted set; the inventory's other files do not, so an unrelated
+    record edit leaves every set fresh."""
     import _cam_programs
     import _shop_equipment
 
     inputs = _cam_programs.cam_inputs("ms_stop_block")
-    assert [k for k in inputs if k.startswith("shop-equipment/")] == ["shop-equipment/cnc.toml", "shop-equipment/pm-30mv.fcm"]
+    assert [k for k in inputs if k.startswith("shop-equipment/")] == [
+        "shop-equipment/cnc.toml", "shop-equipment/tools-cutting.toml", "shop-equipment/pm-30mv.fcm"]
     assert inputs["shop-equipment/cnc.toml"] == _shop_equipment.DIRECTORY / "cnc.toml"
     assert "jaw-clearance" in _shop_equipment.merge([inputs["shop-equipment/cnc.toml"]])["cnc"]
+    assert "corner_chamfer_in" in _shop_equipment.merge([inputs["shop-equipment/tools-cutting.toml"]])["tools"]["endmill-ferrous-1-2-var-4fl"]
 
 
 # ch-channel-lever-01-face-b leaves KNOWN_JAW_CLEARANCE_VIOLATIONS with #3647, which makes it

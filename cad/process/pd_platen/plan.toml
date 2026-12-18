@@ -180,8 +180,8 @@ bar_front_table_mm = 24.13
 bar_y0_table_mm = 167.767
 bar_jog_lo_mm = 151.439
 bar_jog_hi_mm = 17.653
-face_jog_lo_mm = 139.374
-face_jog_hi_mm = 11.677
+face_jog_lo_mm = 145.224
+face_jog_hi_mm = 11.621
 platen_jog_lo_mm = 152.574
 platen_jog_hi_mm = 18.971
 # Setup 6's Z0 is touched over the spot Setup 5 mics: the middle of the

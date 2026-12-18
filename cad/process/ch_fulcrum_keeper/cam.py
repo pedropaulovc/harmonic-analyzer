@@ -107,6 +107,8 @@ DRILL_POINT_DEG = 118.0
 UNF_1_72_MAJOR_MM = 0.073 * IN
 MACHINE_Z_TOP_MM = 0.0
 APPROACH_MM = 2.54
+# How far the end mill's flat end (inside its corner chamfer) reaches past
+# both edges of every face, at least.
 FACE_OVERHANG_MM = 0.5
 SAFE_MM = 1.0
 CLEAR_MM = 5.0
@@ -288,20 +290,14 @@ def _pecked(
     return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
 
 
-def _stepover(y: tuple[float, float], max_step: float) -> tuple[int, float]:
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    return n, span / n
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    n, step = _stepover(y, max_step)
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
+def _bite(y: tuple[float, float], ys: list[float], radius: float) -> float:
+    """The most stock any pass of a zigzag face across ``y`` at ``ys`` (high
+    to low) takes that no earlier pass cut, the first included."""
+    cut_to, most = y[1], 0.0
+    for c in ys:
+        low = max(y[0], c - radius)
+        most, cut_to = max(most, cut_to - low), min(cut_to, low)
+    return most
 
 
 def _face(
@@ -773,15 +769,22 @@ def context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    lying_ys = _stations((-section, 0.0), r, face_cap)
-    inner_ys = _stations((-west_level, 0.0), r, face_cap)
-    width_face_ys = _stations((-inner_level, 0.0), r, face_cap)
-    seat_ys = _stations((-width, 0.0), r, face_cap)
-    _agree(plan, "lying_stepover_mm", _stepover((-section, 0.0), face_cap)[1])
-    _agree(plan, "inner_stepover_mm", _stepover((-west_level, 0.0), face_cap)[1])
-    _agree(plan, "width_stepover_mm", _stepover((-inner_level, 0.0), face_cap)[1])
-    _agree(plan, "seat_stepover_mm", _stepover((-width, 0.0), face_cap)[1])
-    width_ys = _stations((-width, 0.0), r, step_max)
+    import _cam_face
+
+    em_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+
+    def stations(y: tuple[float, float], max_step: float) -> list[float]:
+        return _cam_face.stations(y, r, em_corner, max_step, FACE_OVERHANG_MM)
+
+    lying_ys = stations((-section, 0.0), face_cap)
+    inner_ys = stations((-west_level, 0.0), face_cap)
+    width_face_ys = stations((-inner_level, 0.0), face_cap)
+    seat_ys = stations((-width, 0.0), face_cap)
+    _agree(plan, "lying_stepover_mm", _bite((-section, 0.0), lying_ys, r))
+    _agree(plan, "inner_stepover_mm", _bite((-west_level, 0.0), inner_ys, r))
+    _agree(plan, "width_stepover_mm", _bite((-inner_level, 0.0), width_face_ys, r))
+    _agree(plan, "seat_stepover_mm", _bite((-width, 0.0), seat_ys, r))
+    width_ys = stations((-width, 0.0), step_max)
     blank_x = run((0.0, blank_max))
     wall_x = foot_top + r
     far_x = top_max + r + APPROACH_MM
@@ -1098,6 +1101,7 @@ def context(
                         "y": list(y),
                         "max_engagement": engagement,
                         "radius": r,
+                        "corner": em_corner,
                         "span": span,
                         "overhang": FACE_OVERHANG_MM,
                     },
