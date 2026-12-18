@@ -30,7 +30,8 @@
   <text class="datum-label" x="300" y="290">Y0 the fixed jaw; X0 the blank's left end (far side)</text>
   <line class="leader" x1="166" y1="378" x2="300" y2="350"/>
   <circle class="leader-dot" cx="166" cy="378" r="2"/>
-  <text class="label" x="300" y="354">O, as bought, on the vise bed: Z0</text>
+  <text class="datum-label" x="300" y="354">Z0 (O, as bought, on the vise bed)</text>
+  <line class="datum" x1="232" y1="380" x2="256" y2="380"/>
   <circle class="datum" cx="168.1" cy="380" r="3.5"/>
   <text class="label" x="300" y="44">Looking along the jaws from the right end;</text>
   <text class="label" x="300" y="60">the fixed jaw on your right. No parallels.</text>

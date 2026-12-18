@@ -17,6 +17,11 @@
   <line class="arrow" x1="304" y1="72.34" x2="304" y2="112.34"/>
   <line class="datum" x1="266.31" y1="142.34" x2="306.31" y2="142.34"/>
   <text class="datum-label" x="262.31" y="147.34" text-anchor="end">Z0 (B)</text>
+  <line class="datum" x1="349.69" y1="115" x2="349.69" y2="245.27"/>
+  <text class="datum-label" x="354" y="130">Y0 (BK, the fixed jaw)</text>
+  <text class="datum-label" x="262" y="200" text-anchor="end">X0 (L, the frame's right end)</text>
+  <line class="leader" x1="264" y1="196" x2="316" y2="160"/>
+  <circle class="leader-dot" cx="316" cy="160" r="2"/>
   <text class="label" x="440" y="70">#43 drill (Ø.089): its full diameter {{process.tap_drill_past_mm:in.3dot}}</text>
   <text class="label" x="440" y="86">past the {{cad.window_bottom_wall_in:.2dot}} bottom rail into the window</text>
   <text class="label" x="440" y="102">(after the centre drill's spot)</text>

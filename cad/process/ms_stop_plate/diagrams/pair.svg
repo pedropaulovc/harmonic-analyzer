@@ -40,4 +40,7 @@
   <text class="label-halo" x="306" y="244" font-size="12">block face</text>
   <text class="label" x="12" y="418">locating edges flushed against a 1-2-3 block before tightening,</text>
   <text class="label" x="12" y="434">then the 1-2-3 block taken away (X0, the near side; not shown)</text>
+  <text class="datum-label" x="12" y="384">X0 (locating edges, near face)</text>
+  <line class="leader" x1="152" y1="369" x2="198" y2="302"/>
+  <circle class="leader-dot" cx="199" cy="300" r="2"/>
 </svg>

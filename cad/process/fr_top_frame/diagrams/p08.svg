@@ -17,7 +17,14 @@
   <line class="leader" x1="40.0" y1="40.0" x2="257.4" y2="119.1"/>
   <circle class="leader-dot" cx="257.4" cy="119.1" r="2.0"/>
   <text class="label" x="40.0" y="36.0">the copes ({{setup.vise-east-west-rails-3}})</text>
-  <text class="label" x="275.1" y="45.8">fixed jaw, Y0 (EAST's inner face); dashed: the 1/2 parallels</text>
+  <text class="label" x="275.1" y="45.8">fixed jaw (EAST's inner face); dashed: the 1/2 parallels</text>
+  <line class="datum" x1="584.0" y1="90.0" x2="624.0" y2="90.0"/>
+  <text class="datum-label" x="628.0" y="94.0">Y0 (fixed jaw)</text>
+  <line class="datum" x1="410.0" y1="210.0" x2="410.0" y2="228.0"/>
+  <text class="datum-label" x="406.0" y="244.0" text-anchor="end">X0 (EAST's middle)</text>
+  <line class="leader" x1="626.0" y1="146.0" x2="530.0" y2="165.6"/>
+  <circle class="leader-dot" cx="530.0" cy="165.6" r="2.0"/>
+  <text class="datum-label" x="628.0" y="150.0">Z0 (parallels' top)</text>
   <rect class="hidden" x="280.5" y="90.0" width="259.1" height="5.4" fill="none"/>
   <rect class="hidden" x="280.5" y="162.9" width="259.1" height="5.4" fill="none"/>
 </svg>

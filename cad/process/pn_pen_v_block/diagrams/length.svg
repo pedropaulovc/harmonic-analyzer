@@ -40,4 +40,7 @@
   <text class="label" x="470" y="390">two inner 7/8 in parallels</text>
   <line class="leader" x1="468" y1="386" x2="338.4" y2="410"/>
   <circle class="leader-dot" cx="338.4" cy="410" r="2"/>
+  <text class="datum-label" x="470" y="350">X0 (blank's axis)</text>
+  <line class="leader" x1="468" y1="346" x2="300" y2="300"/>
+  <circle class="leader-dot" cx="300" cy="300" r="2"/>
 </svg>

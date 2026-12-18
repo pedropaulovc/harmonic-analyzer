@@ -19,6 +19,8 @@
   <line class="dims" x1="470" y1="157" x2="470" y2="173"/>
   <line class="dims" x1="524" y1="157" x2="524" y2="173"/>
   <text class="label" x="532" y="169" text-anchor="start">{{cad.outer_stickout_far_mm:in.2dot}} out of the bush's face</text>
+  <line class="datum" x1="524" y1="118" x2="524" y2="155"/>
+  <text class="datum-label" x="530" y="130">Z0 (the sawn end)</text>
   <text class="label" x="514" y="350" text-anchor="end">AR tool: face the sawn end square,</text>
   <text class="label" x="514" y="366" text-anchor="end">light cuts, toward the {{cad.length_nominal_in:.2dot}} length</text>
   <line class="leader" x1="518" y1="346" x2="540" y2="320"/>

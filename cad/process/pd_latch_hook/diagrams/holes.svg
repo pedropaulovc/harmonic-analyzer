@@ -33,4 +33,6 @@
   <text class="label" x="560.0" y="464.0">spoil plate</text>
   <text class="label" x="814.0" y="347.81">ear</text>
   <text class="label" x="560.0" y="590.0">From the moving jaw's side</text>
+  <line class="datum" x1="532.0" y1="470.0" x2="554.0" y2="470.0"/>
+  <text class="datum-label" x="528.0" y="474.0" text-anchor="end">Z0 (plate top, bare)</text>
 </svg>

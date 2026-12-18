@@ -25,4 +25,6 @@
   <text class="label" x="330" y="336.46">toothed face back on the jaws' step</text>
   <line class="leader" x1="328" y1="332.46" x2="216.2" y2="256.46"/>
   <circle class="leader-dot" cx="216.2" cy="256.46" r="2"/>
+  <line class="datum" x1="424.8" y1="103" x2="424.8" y2="85"/>
+  <text class="datum-label" x="430" y="97">Z0 (parted end)</text>
 </svg>

@@ -45,5 +45,7 @@
   <text class="label" x="312" y="140">W</text>
   <text class="label" x="180" y="140" text-anchor="end">E</text>
   <text class="label" x="404" y="350">Looking down on F.</text>
-  <text class="label" x="404" y="366">Z0 the parallel's top (N, the foot's near end).</text>
+  <text class="datum-label" x="404" y="366">Z0 (the parallel's top: N, the foot's near end)</text>
+  <line class="leader" x1="400" y1="362" x2="360" y2="77.3"/>
+  <circle class="leader-dot" cx="360" cy="77.3" r="2"/>
 </svg>

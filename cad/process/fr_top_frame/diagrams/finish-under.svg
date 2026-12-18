@@ -65,4 +65,12 @@
   <circle class="hidden" cx="594.8" cy="232.0" r="6.8" fill="none"/>
   <circle class="hidden" cx="594.8" cy="111.3" r="6.8" fill="none"/>
   <text class="label" x="40.0" y="482.0">Outrigger bars, their blocks and screws, the jacks and the table as {{setup.table-rough-underside-drill}}.</text>
+  <line class="datum" x1="438.0" y1="238.0" x2="462.0" y2="238.0"/>
+  <line class="datum" x1="450.0" y1="226.0" x2="450.0" y2="250.0"/>
+  <line class="leader" x1="450.0" y1="383.0" x2="450.0" y2="240.0"/>
+  <circle class="leader-dot" cx="450.0" cy="238.0" r="2.0"/>
+  <text class="datum-label" x="450.0" y="396.0" text-anchor="middle">X0 Y0 (socket pattern centre)</text>
+  <line class="leader" x1="156.0" y1="326.0" x2="300.0" y2="305.0"/>
+  <circle class="leader-dot" cx="300.0" cy="305.0" r="2.0"/>
+  <text class="datum-label" x="40.0" y="330.0">Z0 (blocks' top)</text>
 </svg>

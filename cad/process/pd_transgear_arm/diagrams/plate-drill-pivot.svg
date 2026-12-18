@@ -31,4 +31,7 @@
   <text class="title" x="500" y="44">from above (1.6 px/mm)</text>
   <text class="label" x="500" y="290">fixed jaw at the top; the arm off;</text>
   <text class="label" x="500" y="306">the plate's left end X0</text>
+  <line class="datum" x1="488" y1="110" x2="512" y2="110"/>
+  <line class="datum" x1="500" y1="98" x2="500" y2="122"/>
+  <text class="datum-label" x="500" y="80">X0 (left end) Y0 (fixed jaw)</text>
 </svg>

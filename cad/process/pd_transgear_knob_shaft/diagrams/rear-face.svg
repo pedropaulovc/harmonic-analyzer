@@ -17,6 +17,8 @@
   <text class="label" x="548" y="320">AR tool, to the axis</text>
   <line class="datum" x1="380" y1="128" x2="380" y2="80"/>
   <text class="datum-label" x="388" y="74">Z−&lt;L − {{process.length_aim_in:.3dot}}&gt;</text>
+  <line class="datum" x1="384" y1="146" x2="384" y2="132"/>
+  <text class="datum-label" x="390" y="142">Z0 (parted end)</text>
   <text class="label" x="344" y="40">{{process.s7_out_in:.2dot}} out of the jaws (rule)</text>
   <text class="label" x="200" y="357">3-jaw over the brass shim</text>
   <text class="label" x="200" y="373">on the journal; the teeth</text>

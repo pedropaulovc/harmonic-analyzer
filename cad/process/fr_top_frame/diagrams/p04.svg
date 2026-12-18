@@ -23,6 +23,12 @@
   <text class="label" x="40.0" y="88.0">break: the rail runs on to the left (inset)</text>
   <rect class="hidden" x="70.1" y="150.0" width="365.8" height="7.6" fill="none"/>
   <rect class="hidden" x="70.1" y="233.8" width="365.8" height="7.6" fill="none"/>
+  <line class="datum" x1="35.0" y1="150.0" x2="62.0" y2="150.0"/>
+  <line class="datum" x1="47.2" y1="138.0" x2="47.2" y2="165.0"/>
+  <text class="datum-label" x="54.0" y="176.0">X0 (rail's middle) Y0 (fixed jaw)</text>
+  <line class="leader" x1="178.0" y1="222.0" x2="210.0" y2="237.6"/>
+  <circle class="leader-dot" cx="210.0" cy="237.6" r="2.0"/>
+  <text class="datum-label" x="54.0" y="222.0">Z0 (parallels' top)</text>
   <text class="label" x="40.0" y="50.0">X0 the rail's middle; the far end on a jack screw on a 1-2-3 block (inset below)</text>
   <text class="label" x="40.0" y="70.0">The rail top down, its flange on 1/2 parallels (dashed) along both jaws</text>
   <text class="label" x="40.0" y="345.0">Inset, same scale: the rail's far end, 14.75 to the left of its right end</text>

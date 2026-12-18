@@ -36,4 +36,6 @@
   <circle class="leader-dot" cx="328" cy="334" r="2"/>
   <text class="label" x="420" y="330">3/4 in parallels, 1/8 thick, one</text>
   <text class="label" x="420" y="346">against each jaw, part on both</text>
+  <line class="datum" x1="180" y1="287.5" x2="200" y2="287.5"/>
+  <text class="datum-label" x="176" y="291.5" text-anchor="end">Z0 (parallels)</text>
 </svg>

@@ -33,5 +33,12 @@
   <text class="label" x="560.0" y="116.0">R2, top on the fixed jaw</text>
   <line class="leader" x1="560.0" y1="200.0" x2="409.3" y2="204.0"/>
   <circle class="leader-dot" cx="409.3" cy="204.0" r="2.0"/>
-  <text class="label" x="560.0" y="196.0">fixed jaw, Y0</text>
+  <text class="label" x="560.0" y="196.0">fixed jaw</text>
+  <line class="datum" x1="374.1" y1="110.0" x2="374.1" y2="150.0"/>
+  <text class="datum-label" x="380.0" y="128.0">Y0 (fixed jaw)</text>
+  <line class="datum" x1="448.0" y1="259.4" x2="468.0" y2="259.4"/>
+  <text class="datum-label" x="472.0" y="263.0">Z0 (parallels)</text>
+  <line class="leader" x1="483.0" y1="296.0" x2="185.0" y2="220.0"/>
+  <circle class="leader-dot" cx="185.0" cy="220.0" r="2.0"/>
+  <text class="datum-label" x="485.0" y="300.0">X0 (R1's middle, into the page)</text>
 </svg>

@@ -27,4 +27,7 @@
   <text class="label" x="490" y="221">crosswise</text>
   <line class="leader" x1="488" y1="201" x2="264.68" y2="247.02"/>
   <circle class="leader-dot" cx="264.68" cy="247.02" r="2"/>
+  <text class="datum-label" x="490" y="270">Y0 (fixed jaw's face, B)</text>
+  <line class="leader" x1="488" y1="266" x2="450" y2="280"/>
+  <circle class="leader-dot" cx="450" cy="280" r="2"/>
 </svg>

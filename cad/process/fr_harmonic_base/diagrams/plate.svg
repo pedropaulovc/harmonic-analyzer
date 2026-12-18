@@ -75,4 +75,6 @@
   <text class="label" x="600.0" y="52.0">end: block 2 in, plate .75; the end mill</text>
   <text class="label" x="600.0" y="68.0">.030 below the plate</text>
   <text class="label" x="828.0" y="294.0">table</text>
+  <line class="datum" x1="612.0" y1="180.0" x2="636.0" y2="180.0"/>
+  <text class="datum-label" x="608.0" y="184.0" text-anchor="end">Z0 (plate's top)</text>
 </svg>

@@ -35,6 +35,9 @@
   <circle class="datum" cx="100" cy="300" r="3.5"/>
   <text class="datum-label" x="20" y="320">X0 the seat</text>
   <text class="datum-label" x="20" y="336">Z0 the parallels (O)</text>
+  <text class="datum-label" x="532" y="334">Y0 the fixed jaw (L), behind the part</text>
+  <line class="leader" x1="528" y1="330" x2="352" y2="290"/>
+  <circle class="leader-dot" cx="352" cy="290" r="2"/>
   <line class="leader" x1="300" y1="268.75" x2="290" y2="232"/>
   <circle class="leader-dot" cx="300" cy="268.75" r="2"/>
   <text class="label" x="170" y="228">the neck's face: Z {{cad.neck_inner_face_thickness_mm:in.4dot}} ({{process.neck_level_mm:in.3dot}} levels)</text>

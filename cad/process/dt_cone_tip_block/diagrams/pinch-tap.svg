@@ -32,7 +32,11 @@
   <circle class="leader-dot" cx="398.06" cy="197.25" r="2"/>
   <text class="label-halo" x="304.12" y="172.25" text-anchor="end">E up</text>
   <text class="label-halo" x="304.12" y="232.25" text-anchor="end">W down</text>
-  <text class="label" x="540" y="300">N (fixed jaw)</text>
+  <line class="datum" x1="420" y1="162.16" x2="420" y2="181.27"/>
+  <text class="datum-label" x="20" y="280">X0 (SEAT, this end)</text>
+  <line class="leader" x1="160" y1="276" x2="372" y2="225"/>
+  <circle class="leader-dot" cx="372" cy="225" r="2"/>
+  <text class="datum-label" x="540" y="300">Y0 (N, fixed jaw)</text>
   <line class="leader" x1="536" y1="296" x2="418" y2="230"/>
   <circle class="leader-dot" cx="418" cy="230" r="2"/>
   <text class="label" x="20" y="330">the same 1-1/4 in parallels</text>

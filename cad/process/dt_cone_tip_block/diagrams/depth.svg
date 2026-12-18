@@ -19,6 +19,11 @@
   <line class="leader" x1="367.75" y1="129.37" x2="377.75" y2="119.37"/>
   <line class="datum" x1="572" y1="215.5" x2="592" y2="215.5"/>
   <text class="datum-label" x="596" y="219.5">Z0 the parallels' top (N)</text>
+  <line class="datum" x1="520" y1="100" x2="520" y2="181.27"/>
+  <text class="datum-label" x="526" y="110">Y0 (TOP, fixed jaw)</text>
+  <text class="datum-label" x="20" y="125">X0 (sawn face, the far end)</text>
+  <line class="leader" x1="210" y1="121" x2="300" y2="185"/>
+  <circle class="leader-dot" cx="300" cy="185" r="2"/>
   <text class="label" x="20" y="60">1/2 in end mill, first level Z.4813, pass at</text>
   <text class="label" x="20" y="76">Y-.7500 running −X (into the page);</text>
   <text class="label" x="20" y="92">levels to Z{{process.depth_target_mm:in.4dot}}: face up becomes S</text>

@@ -21,4 +21,6 @@
   <line class="arrow" x1="708.02" y1="236.56" x2="708.02" y2="171"/>
   <text class="label" x="440.02" y="296.56">AR tool faces the stub's end</text>
   <text class="label" x="251.25" y="316.56">roughed journal: dialed true beside the collar and near the stub</text>
+  <line class="datum" x1="222.77" y1="86.00" x2="222.77" y2="110.00"/>
+  <text class="datum-label" x="228.0" y="100.0">Z0 (the collar's thrust face)</text>
 </svg>

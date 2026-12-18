@@ -34,4 +34,7 @@
   <text class="label" x="20" y="332">left face</text>
   <line class="leader" x1="60" y1="290" x2="85.4" y2="264"/>
   <circle class="leader-dot" cx="85.4" cy="264" r="2"/>
+  <text class="datum-label" x="130" y="100">Y0 (O.D.'s axis)</text>
+  <line class="leader" x1="140" y1="104" x2="125" y2="170"/>
+  <circle class="leader-dot" cx="125" cy="170" r="2"/>
 </svg>

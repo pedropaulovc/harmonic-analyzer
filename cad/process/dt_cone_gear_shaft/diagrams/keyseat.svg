@@ -13,6 +13,8 @@
   <line class="arrow" x1="344" y1="138" x2="288" y2="138"/>
   <line class="datum" x1="54" y1="61.25" x2="54" y2="114.75"/>
   <text class="datum-label" x="34" y="73.25">X0: the collar's tip-side face</text>
+  <line class="datum" x1="584" y1="150" x2="610" y2="150"/>
+  <text class="datum-label" x="614" y="154">Y0 (the axis)</text>
   <text class="label" x="234" y="226.75">keyseat: from {{cad.keyseat_end_set_in:.2dot}} off the collar to land 1's end</text>
   <line class="leader" x1="334" y1="214.75" x2="364" y2="153"/>
   <circle class="leader-dot" cx="364" cy="153" r="2"/>

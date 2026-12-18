@@ -18,6 +18,9 @@
   <rect class="clamp" x="30" y="188.46" width="93.5" height="18"/>
   <rect class="clamp" x="608.5" y="188.46" width="93.5" height="18"/>
   <line class="datum" x1="179" y1="54" x2="179" y2="274"/>
+  <line class="datum" x1="173.46" y1="73.73" x2="197.46" y2="73.73"/>
+  <line class="datum" x1="185.46" y1="61.73" x2="185.46" y2="85.73"/>
+  <text class="datum-label" x="192" y="90">X0 Y0 (as {{setup.fixture-bar-table}})</text>
   <circle class="cutter" cx="367.51" cy="160.18" r="8.5"/>
   <line class="arrow" x1="379.51" y1="160.18" x2="421.51" y2="160.18"/>
   <text class="label" x="300" y="40">1/2 in end mill, pd-platen-03-face's pass Y-2.5425, +X</text>
@@ -68,4 +71,6 @@
   <text class="label" x="20" y="376">1/2 in end mill, one cut</text>
   <text class="label" x="20" y="392">{{process.face_cut_mm:in.4dot}} deep, passes along X</text>
   <text class="label" x="20" y="408">(into the page)</text>
+  <line class="datum" x1="222" y1="440.82" x2="244" y2="440.82"/>
+  <text class="datum-label" x="218" y="444.82" text-anchor="end">Z0 (cut face)</text>
 </svg>

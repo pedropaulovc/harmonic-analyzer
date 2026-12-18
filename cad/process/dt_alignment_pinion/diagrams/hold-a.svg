@@ -13,7 +13,8 @@
   <rect class="fixture-support" x="533" y="75.4" width="24" height="50"/>
   <rect class="fixture-support" x="533" y="194.6" width="24" height="50"/>
   <path class="hidden" d="M620 150L602.68 160L620 170"/>
-  <text class="datum-label" x="626" y="76">end A</text>
+  <line class="datum" x1="620" y1="82" x2="620" y2="140"/>
+  <text class="datum-label" x="626" y="76">Z0 (end A's face)</text>
   <text class="label" x="20" y="290">3-jaw on the tips over paper, end B .50 in the jaws</text>
   <text class="label" x="380" y="252">steady rest's jaws on the</text>
   <text class="label" x="380" y="268">tips .75 from end A</text>

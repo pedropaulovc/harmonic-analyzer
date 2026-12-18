@@ -22,6 +22,11 @@
   <text class="label" x="497.76" y="475.92">2. feed +X, out past the rear face</text>
   <line class="datum" x1="430" y1="77" x2="430" y2="365"/>
   <text class="datum-label" x="434" y="89">X0</text>
+  <line class="datum" x1="254" y1="351.62" x2="392" y2="351.62"/>
+  <text class="datum-label" x="250" y="356" text-anchor="end">Y0 (tooth tip on the O.D.)</text>
+  <text class="datum-label" x="20" y="230">Z0 (the head's axis)</text>
+  <line class="leader" x1="168" y1="226" x2="250" y2="225"/>
+  <circle class="leader-dot" cx="250" cy="225" r="2"/>
   <text class="label" x="560" y="290">48DP #1 cutter, Ø1-3/4,</text>
   <text class="label" x="560" y="306">on the 7/8 stub arbor</text>
   <line class="leader" x1="558" y1="302" x2="465.36" y2="368.32"/>

@@ -31,4 +31,17 @@
   <circle class="leader-dot" cx="253.1" cy="160.2" r="2.5"/>
   <text class="label" x="16.0" y="388.0">Section across the jaws. The slice is gripped across its 3/4 thickness, on the two as-bought wide faces,</text>
   <text class="label" x="16.0" y="406.0">its 1-1/4 in width along the jaws, end L to the left.</text>
+  <line class="datum" x1="120.0" y1="129.3" x2="158.0" y2="129.3"/>
+  <text class="datum-label" x="116.0" y="133.3" text-anchor="end">Z0 (back face)</text>
+  <line class="datum" x1="238.1" y1="108.0" x2="238.1" y2="138.0"/>
+  <text class="datum-label" x="243.0" y="108.0">Y0 (fixed jaw)</text>
+  <text class="label" x="14.0" y="210.0">From above:</text>
+  <text class="datum-label" x="14.0" y="228.0">X0 (L) Y0</text>
+  <rect class="clamp" x="12.0" y="234.0" width="84.0" height="16.0"/>
+  <text class="label-on-clamp" x="54.0" y="246.5" text-anchor="middle">fixed jaw</text>
+  <rect class="part-kept" x="22.25" y="250.0" width="63.5" height="38.1"/>
+  <rect class="clamp" x="12.0" y="288.1" width="84.0" height="16.0"/>
+  <text class="label-on-clamp" x="54.0" y="300.6" text-anchor="middle">moving jaw</text>
+  <line class="datum" x1="14.25" y1="250.0" x2="30.25" y2="250.0"/>
+  <line class="datum" x1="22.25" y1="242.0" x2="22.25" y2="258.0"/>
 </svg>

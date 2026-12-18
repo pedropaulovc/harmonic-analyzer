@@ -26,6 +26,10 @@
   <!-- First pass: X -.50, fed +Y, out over the fixed jaw. -->
   <circle class="cutter" cx="340" cy="130" r="20"/>
   <line class="arrow" x1="340" y1="106" x2="340" y2="64"/>
+  <line class="datum" x1="368" y1="170" x2="392" y2="170"/>
+  <line class="datum" x1="380" y1="158" x2="380" y2="182"/>
+  <text class="datum-label" x="20" y="150">X0 (middle) Y0 (front)</text>
+  <line class="leader" x1="166" y1="150" x2="376" y2="168"/>
   <text class="label" x="20" y="232">Three passes along Y at X −.5000, 0 and +.5000: +Y, −Y, +Y, each from in front of the blank to behind it,</text>
   <text class="label" x="20" y="248">over both jaw tops. X0 the blank's middle, Y0 its front face, Z0 its top.</text>
   <text class="label" x="20" y="276">Section across the jaws at the slot (from the right end; the front at the left)</text>

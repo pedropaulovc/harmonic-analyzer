@@ -17,6 +17,8 @@
   <path class="hidden" d="M30 76.02H273.84V236.54H30Z"/>
   <line class="datum" x1="30" y1="55.8" x2="30" y2="253.56"/>
   <text class="datum-label" x="28" y="266.56" text-anchor="middle">X0</text>
+  <line class="datum" x1="8" y1="75" x2="52" y2="75"/>
+  <text class="datum-label" x="34" y="46">Y0 (the fixed jaw's face)</text>
   <text class="label" x="16" y="119.64" text-anchor="middle">1</text>
   <text class="label" x="16" y="200.92" text-anchor="middle">2</text>
   <circle class="cutter" cx="380.86" cy="115.64" r="55.88"/>

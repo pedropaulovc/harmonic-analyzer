@@ -75,7 +75,9 @@
 <text class="label" x="510" y="341">moving jaw</text>
 <line class="datum" x1="40" y1="30" x2="40" y2="354"/>
 <rect class="hidden" x="40" y="60" width="396" height="260.9" fill="none"/>
-<text class="label" x="10" y="372">X0 left ends</text>
+<text class="datum-label" x="10" y="372">X0 (left ends)</text>
+<line class="datum" x1="40" y1="60" x2="126" y2="60"/>
+<text class="datum-label" x="130" y="72">Y0 (fixed jaw face)</text>
 <text class="label" x="110" y="372">spoil plate (dashed, 6 x 3.95 in) on 1 in parallels; B faced all over</text>
 <text class="label" x="10" y="390">The blanks stay whole rectangles: the lever outline is cut in {{setup.side-a-outline-tabs}}.</text>
 </g>

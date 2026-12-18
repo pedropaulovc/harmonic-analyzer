@@ -48,6 +48,11 @@
   <text class="datum-label" x="560" y="64">X0: the milled DATUM END</text>
   <line class="datum" x1="40" y1="110" x2="300" y2="110"/>
   <text class="label" x="44" y="94">PLAIN EDGE (rear)</text>
+  <line class="datum" x1="540" y1="102" x2="680" y2="102"/>
+  <text class="datum-label" x="540" y="96">Y0 (bar's rear face)</text>
+  <text class="datum-label" x="330" y="206">Z0 (RULED FACE)</text>
+  <line class="leader" x1="328" y1="198" x2="294" y2="142"/>
+  <circle class="leader-dot" cx="293" cy="140" r="2"/>
   <text class="label" x="200" y="250">RULED EDGE (toward you)</text>
   <line class="arrow" x1="85.7" y1="222" x2="85.7" y2="196"/>
   <path class="leader" d="M85.7 228 L85.7 262"/>

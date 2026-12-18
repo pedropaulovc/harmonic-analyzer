@@ -25,9 +25,11 @@
   <line class="leader" x1="40.0" y1="70.0" x2="79.1" y2="258.2"/>
   <circle class="leader-dot" cx="79.1" cy="258.2" r="2.0"/>
   <text class="label" x="40.0" y="66.0">moving jaw</text>
-  <line class="leader" x1="372.0" y1="300.0" x2="256.0" y2="340.0"/>
-  <circle class="leader-dot" cx="256.0" cy="340.0" r="2.0"/>
-  <text class="label" x="372.0" y="296.0">boss, Y0 Z0 its axis</text>
+  <line class="datum" x1="185.0" y1="300.0" x2="215.0" y2="300.0"/>
+  <line class="datum" x1="200.0" y1="285.0" x2="200.0" y2="315.0"/>
+  <line class="leader" x1="368.0" y1="294.0" x2="216.0" y2="300.0"/>
+  <circle class="leader-dot" cx="216.0" cy="300.0" r="2.0"/>
+  <text class="datum-label" x="372.0" y="296.0">Y0 Z0 (boss's axis)</text>
   <rect class="clamp" x="620.0" y="179.1" width="236.1" height="32.0"/>
   <rect class="clamp" x="620.0" y="388.9" width="236.1" height="32.0"/>
   <rect class="part-kept" x="640.0" y="211.1" width="196.1" height="177.8"/>
@@ -40,7 +42,8 @@
   <text class="label" x="688.8" y="470.9" text-anchor="middle">.960</text>
   <line class="leader" x1="560.0" y1="110.0" x2="640.0" y2="243.1"/>
   <circle class="leader-dot" cx="640.0" cy="243.1" r="2.0"/>
-  <text class="label" x="560.0" y="106.0">X0 the left end, painted T: its top</text>
+  <text class="datum-label" x="560.0" y="106.0">X0 (the left end, painted T: its top)</text>
+  <line class="datum" x1="640.0" y1="205.0" x2="640.0" y2="395.0"/>
   <line class="leader" x1="850.0" y1="250.0" x2="755.3" y2="300.0"/>
   <circle class="leader-dot" cx="755.3" cy="300.0" r="2.0"/>
   <text class="label" x="850.0" y="246.0">the counterbore</text>

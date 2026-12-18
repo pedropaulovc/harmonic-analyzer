@@ -38,4 +38,5 @@
   <text class="label" x="560" y="411">the parallels' right ends</text>
   <line class="arrow" x1="235" y1="45" x2="235" y2="85"/>
   <line class="arrow" x1="512" y1="45" x2="512" y2="85"/>
+  <text class="datum-label" x="200" y="264" text-anchor="middle">Y0 (axis)</text>
 </svg>

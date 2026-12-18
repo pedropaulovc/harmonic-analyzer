@@ -14,5 +14,7 @@
   <text class="label" x="537.5" y="270">AR tool, fed to the axis</text>
   <line class="datum" x1="407.5" y1="120" x2="407.5" y2="72"/>
   <text class="datum-label" x="347.5" y="66">Z−&lt;L − {{process.faced_length_in:.3dot}}&gt;</text>
+  <line class="datum" x1="415" y1="120" x2="415" y2="106"/>
+  <text class="datum-label" x="421" y="118">Z0 (sawn end)</text>
   <text class="label" x="273" y="96">.50 out (rule)</text>
 </svg>

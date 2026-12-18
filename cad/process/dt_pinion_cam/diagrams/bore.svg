@@ -30,6 +30,10 @@
   <circle class="holes" cx="654" cy="300" r="21.51"/>
   <circle class="cutter" cx="654" cy="300" r="21.51"/>
   <line class="datum" x1="636" y1="300" x2="644" y2="300"/>
+  <line class="datum" x1="640" y1="292" x2="640" y2="308"/>
+  <text class="datum-label" x="648" y="398">X0 Y0 (O.D. axis)</text>
+  <line class="leader" x1="690" y1="386" x2="641.5" y2="302"/>
+  <circle class="leader-dot" cx="641.5" cy="302" r="2"/>
   <text class="datum-label" x="540" y="202.9">from above: +X →, +Y ↑</text>
   <text class="label" x="560" y="411.1">bore at X+{{cad.bore_eccentricity_mm:in.4dot}}</text>
   <text class="label" x="560" y="427.1">along the jaws</text>

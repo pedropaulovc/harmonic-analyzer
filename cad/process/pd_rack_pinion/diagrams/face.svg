@@ -10,6 +10,8 @@
   <rect class="part-kept" x="346.2" y="98.12" width="10.62" height="303.75"/>
   <rect class="part-removed" x="356.82" y="98.12" width="0.63" height="303.75"/>
   <line class="centre-line" x1="150" y1="250" x2="740" y2="250"/>
+  <line class="datum" x1="357.45" y1="401.87" x2="357.45" y2="432"/>
+  <text class="datum-label" x="362" y="430">Z0 (the front face)</text>
   <text class="label" x="150" y="470">6 in 4-jaw on the backing plate's four edges (two jaws shown in section)</text>
   <path class="cutter" d="M356.82 310L386.82 322L386.82 410L362.82 410L362.82 334Z"/>
   <line class="arrow" x1="402.82" y1="320" x2="402.82" y2="380"/>

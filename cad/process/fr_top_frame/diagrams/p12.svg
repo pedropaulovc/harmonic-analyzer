@@ -30,4 +30,12 @@
   <line class="leader" x1="40.0" y1="50.0" x2="410.0" y2="110.0"/>
   <circle class="leader-dot" cx="410.0" cy="110.0" r="2.0"/>
   <text class="label" x="40.0" y="46.0">step clamps (two) at the middle, one from each side</text>
+  <line class="datum" x1="385.0" y1="190.0" x2="435.0" y2="190.0"/>
+  <line class="datum" x1="410.0" y1="178.0" x2="410.0" y2="202.0"/>
+  <line class="leader" x1="480.0" y1="293.0" x2="412.0" y2="192.0"/>
+  <circle class="leader-dot" cx="412.0" cy="192.0" r="2.0"/>
+  <text class="datum-label" x="555.0" y="305.0" text-anchor="end">X0 Y0 (CB's middle)</text>
+  <line class="leader" x1="194.0" y1="136.0" x2="330.0" y2="131.0"/>
+  <circle class="leader-dot" cx="330.0" cy="131.0" r="2.0"/>
+  <text class="datum-label" x="80.0" y="140.0">Z0 (blocks' top)</text>
 </svg>

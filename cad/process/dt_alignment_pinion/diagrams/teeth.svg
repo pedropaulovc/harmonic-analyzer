@@ -34,6 +34,8 @@
   <text class="label" x="20" y="597.94">1. in by Y, over the neck</text>
   <line class="datum" x1="610" y1="388" x2="610" y2="560"/>
   <text class="datum-label" x="614" y="574">X0</text>
+  <line class="datum" x1="296" y1="444.5" x2="356" y2="444.5"/>
+  <text class="datum-label" x="296" y="462">Y0 (tooth tip .004 short of the drum)</text>
   <text class="label" x="470" y="300">V-block on its side on a 1-2-3</text>
   <text class="label" x="470" y="316">block behind the drum's middle,</text>
   <text class="label" x="470" y="332">its V on the tips; under it a 1/8</text>

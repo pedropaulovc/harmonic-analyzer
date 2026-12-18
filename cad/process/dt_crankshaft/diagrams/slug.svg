@@ -21,4 +21,6 @@
   <text class="label" x="560" y="246">in toward the centre</text>
   <line class="leader" x1="556" y1="236" x2="528" y2="190"/>
   <circle class="leader-dot" cx="528" cy="190" r="2"/>
+  <line class="datum" x1="517.6" y1="62" x2="517.6" y2="96"/>
+  <text class="datum-label" x="512" y="72" text-anchor="end">Z0 (the faced end)</text>
 </svg>

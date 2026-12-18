@@ -17,6 +17,10 @@
   <line class="leader" x1="289.94" y1="73.15" x2="299.94" y2="63.15"/>
   <line class="datum" x1="472" y1="98.15" x2="492" y2="98.15"/>
   <text class="datum-label" x="496" y="102.15">Z0 E skimmed (high point less {{process.east_skim_mm:in.3dot}})</text>
+  <line class="datum" x1="420" y1="93.58" x2="420" y2="136.33"/>
+  <text class="datum-label" x="20" y="150">X0 (TOP, the far end)</text>
+  <line class="leader" x1="180" y1="146" x2="380" y2="115"/>
+  <circle class="leader-dot" cx="380" cy="115" r="2"/>
   <text class="label" x="496" y="134">jaw tops .250 under E skimmed</text>
   <text class="label" x="496" y="150">(.220 on the narrowest strip)</text>
   <line class="leader" x1="492" y1="130" x2="470" y2="136.33"/>
@@ -25,7 +29,7 @@
   <text class="label" x="20" y="126">the pass at Y-.4400 running −X (into the page)</text>
   <line class="leader" x1="150" y1="100" x2="314.94" y2="58.15"/>
   <circle class="leader-dot" cx="314.94" cy="58.15" r="2"/>
-  <text class="label" x="520" y="250">N (fixed jaw, flat)</text>
+  <text class="datum-label" x="520" y="250">Y0 (N, fixed jaw, flat)</text>
   <line class="leader" x1="516" y1="246" x2="416" y2="155.5"/>
   <circle class="leader-dot" cx="416" cy="155.5" r="2"/>
   <text class="label" x="520" y="310">machined TOP (left end)</text>

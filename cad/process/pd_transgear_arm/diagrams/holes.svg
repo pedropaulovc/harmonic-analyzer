@@ -35,4 +35,7 @@
   <text class="label" x="410" y="248">Y0 the fixed jaw's face; dashed: the outline</text>
   <text class="label" x="410" y="264">({{setup.outline-screwed-down-sub}})</text>
   <text class="label-on-clamp" x="696" y="103" text-anchor="middle">fixed jaw</text>
+  <line class="datum" x1="398" y1="110" x2="422" y2="110"/>
+  <line class="datum" x1="410" y1="98" x2="410" y2="122"/>
+  <text class="datum-label" x="410" y="80">X0 (left end) Y0 (fixed jaw)</text>
 </svg>

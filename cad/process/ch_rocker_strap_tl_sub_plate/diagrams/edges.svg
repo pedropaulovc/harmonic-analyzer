@@ -43,6 +43,10 @@
   <line class="datum" x1="65.4" y1="98.77" x2="65.4" y2="118.77"/>
   <line class="datum" x1="55" y1="108.77" x2="76" y2="108.77"/>
   <text class="datum-label" x="44" y="132">X0 Y0</text>
+  <circle class="datum" cx="270" cy="96" r="3.5"/>
+  <line class="leader" x1="270" y1="96" x2="296" y2="96"/>
+  <circle class="leader-dot" cx="270" cy="96" r="2"/>
+  <text class="datum-label" x="300" y="100">Z0 ({{cad.plate_top_height_mm:in.3dot}} above the underside)</text>
   <text class="label-halo" x="160" y="52">back edge: {{process.back_rough_woc_mm:in.3dot}} roughing passes + {{process.edge_finish_mm:in.3dot}} finish, cutter moving −X</text>
   <text class="label" x="150" y="286">1/2 in end mill, front edge: {{process.edge_rough_woc_mm:in.3dot}} rough + {{process.edge_finish_mm:in.3dot}} finish, cutter moving +X</text>
   <text class="label-halo" x="300" y="229">plate, 3.00 wide</text>

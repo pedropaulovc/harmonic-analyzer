@@ -26,7 +26,12 @@
   <text class="label" x="470.0" y="33.0">ER16 chuck, ER16 collet 4.5 mm:<tspan x="470.0" y="48.0">the #21 2.25 out</tspan></text>
   <line class="leader" x1="470.0" y1="120.0" x2="365.4" y2="149.1"/>
   <circle class="leader-dot" cx="365.4" cy="149.1" r="2.0"/>
-  <text class="label" x="470.0" y="116.0">the cope's deepest point, Z0</text>
+  <text class="datum-label" x="470.0" y="116.0">Z0 (the cope's deepest point)</text>
+  <line class="datum" x1="392.0" y1="150.0" x2="416.0" y2="150.0"/>
+  <line class="datum" x1="330.0" y1="112.0" x2="330.0" y2="137.0"/>
+  <text class="datum-label" x="318.0" y="128.0" text-anchor="end">Y0 (inner side)</text>
+  <line class="datum" x1="860.0" y1="120.0" x2="860.0" y2="148.0"/>
+  <text class="datum-label" x="866.0" y="136.0">X0 (the top face)</text>
   <line class="leader" x1="492.0" y1="178.0" x2="360.7" y2="160.2"/>
   <circle class="leader-dot" cx="360.7" cy="160.2" r="2.0"/>
   <text class="label" x="492.0" y="190.0">#21 pin hole, .50 deep at<tspan x="492.0" y="205.0">full Ø, .675 from the inner side</tspan></text>

@@ -103,4 +103,6 @@
   <line class="leader" x1="737.0" y1="128.0" x2="722.4" y2="136.0"/>
   <circle class="leader-dot" cx="722.4" cy="136.0" r="2.0"/>
   <text class="label" x="740.0" y="132.0">4.00 beyond the cut</text>
+  <line class="datum" x1="588.0" y1="193.4" x2="612.0" y2="193.4"/>
+  <text class="datum-label" x="584.0" y="184.0" text-anchor="end">Z0 (finished underside)</text>
 </svg>

@@ -12,6 +12,8 @@
   <line class="arrow" x1="648" y1="258" x2="648" y2="208"/>
   <text class="label" x="560" y="330" text-anchor="end">back end: DRO Z0 on its face; skims to the length</text>
   <text class="label" x="560" y="346" text-anchor="end">AR tool, to the centre, no pip</text>
+  <line class="datum" x1="600" y1="86" x2="600" y2="117.5"/>
+  <text class="datum-label" x="606" y="98">Z0 (the faced back end)</text>
   <line class="leader" x1="562" y1="326" x2="618" y2="268"/>
   <circle class="leader-dot" cx="618" cy="268" r="2"/>
   <text class="label" x="40" y="60">3-jaw on the 5/8 bar, {{process.end_stickout_mm:in.2f}} in out</text>

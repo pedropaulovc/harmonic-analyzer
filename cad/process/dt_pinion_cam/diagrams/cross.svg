@@ -27,8 +27,12 @@
   <text class="label-halo" x="430" y="391.06">its parallel</text>
   <rect class="part-kept" x="500" y="130" width="63" height="102.2"/>
   <rect class="hidden" x="500" y="172.79" width="63" height="44.63"/>
-  <text class="label" x="615.45" y="173.1">X0: face F,</text>
-  <text class="label" x="615.45" y="189.1">on the left</text>
+  <text class="datum-label" x="615.45" y="173.1">X0: face F,</text>
+  <text class="datum-label" x="615.45" y="189.1">on the left</text>
+  <line class="datum" x1="230" y1="300" x2="230" y2="360"/>
+  <text class="datum-label" x="10" y="345">Y0 (O.D. axis)</text>
+  <line class="leader" x1="108" y1="341" x2="230" y2="335"/>
+  <circle class="leader-dot" cx="230" cy="335" r="2"/>
   <line class="leader" x1="613.45" y1="169.1" x2="500" y2="181.1"/>
   <circle class="leader-dot" cx="500" cy="181.1" r="2"/>
   <text class="label" x="615.45" y="351.06">the jaws' right ends,</text>

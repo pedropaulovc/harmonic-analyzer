@@ -34,4 +34,7 @@
   <line class="datum" x1="330.0" y1="258.43" x2="330.0" y2="79.97"/>
   <line class="leader" x1="261.0" y1="72" x2="330.0" y2="79.97"/>
   <circle class="leader-dot" cx="330.0" cy="79.97" r="2"/>
+  <line class="datum" x1="638.0" y1="190.0" x2="658.0" y2="190.0"/>
+  <text class="datum-label" x="662.0" y="194.0">Y0 Z0</text>
+  <text class="datum-label" x="662.0" y="210.0">(post axis)</text>
 </svg>

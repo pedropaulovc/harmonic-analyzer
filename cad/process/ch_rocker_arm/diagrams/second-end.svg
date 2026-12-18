@@ -34,6 +34,12 @@
   <text class="label" x="690" y="150">tip block</text>
   <line class="leader" x1="380" y1="137" x2="340" y2="180"/>
   <text class="label" x="200" y="194">the hub's Ø{{process.hub_pilot_bore_in:.3dot}} pilot bore (hidden); the F drill opens it later</text>
+  <line class="datum" x1="368" y1="130" x2="392" y2="130"/>
+  <line class="datum" x1="380" y1="118" x2="380" y2="142"/>
+  <text class="datum-label" x="400" y="178">X0 Y0 (the hub's axis)</text>
+  <line class="leader" x1="402" y1="168" x2="386" y2="141"/>
+  <line class="datum" x1="642" y1="330" x2="660" y2="330"/>
+  <text class="datum-label" x="664" y="334">Z0 (strap top)</text>
   <text class="label" x="20" y="214">1/2 in end mill on the first pass along −X, then Y −{{process.face_pass_y_mm:in.3dot}} along +X, as in {{setup.first-hub-end-height}}.</text>
   <text class="label" x="20" y="240">Section through the hub</text>
   <rect class="fixture-support" x="150" y="349.6" width="180" height="70"/>

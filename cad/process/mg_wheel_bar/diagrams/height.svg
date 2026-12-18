@@ -42,6 +42,8 @@
   <line class="fixture-table" x1="470" y1="490" x2="760" y2="490"/>
   <rect class="fixture-vise" x="572.0" y="424.8" width="86.1" height="65.2"/>
   <rect class="part-kept" x="550.6" y="417.4" width="128.8" height="11.2"/>
+  <line class="datum" x1="550.6" y1="420" x2="550.6" y2="456"/>
+  <text class="datum-label" x="545" y="448" text-anchor="end">X0 (milled LEFT end)</text>
   <rect class="fixture-support" x="554.1" y="462" width="14" height="28"/>
   <rect class="fixture-support" x="557.6" y="428.6" width="7" height="33.4"/>
   <rect class="fixture-support" x="661.9" y="462" width="14" height="28"/>

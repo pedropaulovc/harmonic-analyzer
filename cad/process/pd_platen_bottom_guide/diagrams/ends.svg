@@ -63,4 +63,6 @@
   <text class="label" x="20" y="724">arrowed: it runs -Y across the rail to Y-0.974 in (tick). The right end's passes run +Y.</text>
   <line class="leader" x1="500" y1="694" x2="667.62" y2="592.67"/>
   <circle class="leader-dot" cx="667.62" cy="592.67" r="2"/>
+  <line class="datum" x1="280" y1="540" x2="340" y2="540"/>
+  <text class="datum-label" x="344" y="544">Y0 (fixed jaw face, U)</text>
 </svg>

@@ -25,6 +25,8 @@
   <text class="label" x="568.0" y="219.0">into the page</text>
   <line class="datum" x1="217.6" y1="244.8" x2="542.4" y2="244.8"/>
   <text class="datum-label" x="546.4" y="262.8">Z0</text>
+  <line class="datum" x1="380.0" y1="160.0" x2="380.0" y2="300.0"/>
+  <text class="datum-label" x="374.0" y="176.0" text-anchor="end">X0 Y0 (middle)</text>
   <line class="hidden" x1="437.2" y1="160.0" x2="437.2" y2="300.0"/>
   <text class="label" x="30.0" y="60.0">joint line, 1.50 in behind the middle: the foot half</text>
   <text class="label" x="30.0" y="76.0">(right of it) is cut now; the top half was cut in {{setup.side-a-top-half}}</text>

@@ -833,6 +833,18 @@ Every workholding element a setup's Holding, Datum or op text names (jaws,
 parallels or stacks, 1-2-3 block, V-block, angle plate, jack, work stop,
 screws, tap guide) has a drawn or labelled shape in that setup's picture.
 
+### Every zero is marked [trv.pictures.zeros]
+
+Owner 2026-12-17. Each axis the setup's Zero table names (`[trv.setup.zeros]`)
+is marked in that setup's picture at the feature the table names: a datum mark
+on the feature (the fixed jaw's face, the parallels' top, the faced end, the
+X0/Y0 corner from above) and a datum label naming the axis and the feature,
+`Y0 (B)`, `Z0 (parallels)`, `X0 (LEFT) Y0`. An axis whose feature no view
+shows is labelled with a leader onto it. A zero missing from the picture, or
+marked on another feature than the table's, fails. `test_picture_zeros.py`
+(`check:recipe`) refuses a hand-drawn picture with no datum label for an
+axis; prechips marks the zeros of its template pictures.
+
 ### Nothing unnamed is drawn [trv.pictures.no-unnamed]
 
 A drawn fixture the setup text does not use (a work stop where the Datum says

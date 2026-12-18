@@ -25,4 +25,6 @@
   <text class="label" x="20" y="384">the {{process.collet_mm:d}} mm ER-32 collet on the rod</text>
   <line class="leader" x1="150" y1="372" x2="245" y2="250"/>
   <circle class="leader-dot" cx="245" cy="250" r="2"/>
+  <line class="datum" x1="360" y1="146" x2="360" y2="254"/>
+  <text class="datum-label" x="366" y="140">Z0 (the tip's finished plane, {{process.tip_stub_in:.3dot}} back from the faced end)</text>
 </svg>

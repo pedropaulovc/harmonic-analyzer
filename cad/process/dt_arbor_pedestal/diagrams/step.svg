@@ -12,6 +12,9 @@
   <text class="label" x="446" y="302">under F at each jaw (top shown)</text>
   <circle class="datum" cx="400" cy="300" r="3.5"/>
   <text class="datum-label" x="446" y="330">X0 the seat; Z0 the parallels' top (F)</text>
+  <text class="datum-label" x="446" y="354">Y0 (W, the fixed jaw's face, behind)</text>
+  <line class="leader" x1="442" y1="350" x2="300" y2="270"/>
+  <circle class="leader-dot" cx="300" cy="270" r="2"/>
   <text class="label" x="20" y="388">Looking at the moving jaw (from the front): +X right, +Y into the page; W at the fixed jaw behind.</text>
   <path class="part-kept" d="M400 300L84.28 300L84.28 235.74L372.06 235.74L372.06 137.95L400 137.95Z"/>
   <rect class="part-removed" x="84.28" y="137.95" width="287.78" height="97.79"/>

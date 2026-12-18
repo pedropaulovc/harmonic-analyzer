@@ -44,5 +44,10 @@
   <text class="label" x="500" y="290">FAR END to the right (X0);</text>
   <text class="label" x="500" y="306">the pass runs across the jaws,</text>
   <text class="label" x="500" y="322">its axis {{process.chamfer_offset_mm:in.3dot}} outside the far end</text>
+  <line class="datum" x1="112.0" y1="330.0" x2="130.0" y2="330.0"/>
+  <text class="datum-label" x="108.0" y="334.0" text-anchor="end">Z0 (parallels)</text>
+  <line class="datum" x1="688.0" y1="140.0" x2="712.0" y2="140.0"/>
+  <line class="datum" x1="700.0" y1="128.0" x2="700.0" y2="152.0"/>
+  <text class="datum-label" x="694.0" y="118.0" text-anchor="end">X0 (far end) Y0</text>
   <!-- Upright, the finished far end left the chamfer mill's point 0.525 mm over the jaws: issue #3607. -->
 </svg>

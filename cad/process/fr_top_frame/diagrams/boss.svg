@@ -13,4 +13,6 @@
   <circle class="leader-dot" cx="342.0" cy="112.0" r="2.0"/>
   <text class="label" x="470.0" y="56.0">AR tool, facing toward the centre</text>
   <text class="label" x="180.0" y="280.0">1.00 out of the jaw fronts</text>
+  <line class="datum" x1="330.0" y1="232.0" x2="330.0" y2="262.0"/>
+  <text class="datum-label" x="336.0" y="256.0">Z0 (faced end)</text>
 </svg>

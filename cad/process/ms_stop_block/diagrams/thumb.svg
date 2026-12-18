@@ -39,4 +39,15 @@
   <circle class="leader-dot" cx="198.0" cy="253.8" r="2.5"/>
   <text class="label" x="16.0" y="406.0">Section across the jaws through the thumb hole; the locating end faces you (X0 at the right end).</text>
   <line class="arrow" x1="202" y1="70" x2="202" y2="120"/>
+  <line class="datum" x1="104.0" y1="177.6" x2="122.0" y2="177.6"/>
+  <text class="datum-label" x="100.0" y="181.6" text-anchor="end">Z0 (parallels)</text>
+  <text class="label" x="570.0" y="206.0">From above:</text>
+  <text class="datum-label" x="700.0" y="228.0" text-anchor="end">X0 (locating end) Y0</text>
+  <rect class="clamp" x="570.0" y="236.0" width="130.0" height="16.0"/>
+  <text class="label-on-clamp" x="635.0" y="248.5" text-anchor="middle">fixed jaw</text>
+  <rect class="part-kept" x="592.35" y="252.0" width="85.3" height="48.8"/>
+  <rect class="clamp" x="570.0" y="300.8" width="130.0" height="16.0"/>
+  <text class="label-on-clamp" x="635.0" y="313.3" text-anchor="middle">moving jaw</text>
+  <line class="datum" x1="665.65" y1="252.0" x2="689.65" y2="252.0"/>
+  <line class="datum" x1="677.65" y1="240.0" x2="677.65" y2="264.0"/>
 </svg>

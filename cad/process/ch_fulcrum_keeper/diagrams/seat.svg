@@ -15,9 +15,10 @@
   <line class="active-face" x1="130" y1="92.24" x2="199.85" y2="92.24"/>
   <path class="cutter" d="M161.75 84.62L161.75 34L157.78 37L153.81 34L149.84 37L145.87 34L141.91 37L137.94 34L133.97 37L130 34L126.03 37L122.06 34L118.09 37L114.13 34L110.16 37L106.19 34L102.22 37L98.25 34L98.25 84.62A31.75 7.62 0 0 0 161.75 84.62Z"/>
   <text class="label" x="301.28" y="50">1/2 in end mill on the seat's last pass, fed +X (toward you)</text>
-  <line class="leader" x1="195.85" y1="91.24" x2="301.28" y2="75.04"/>
-  <circle class="leader-dot" cx="195.85" cy="91.24" r="2"/>
-  <text class="label" x="301.28" y="79.04">the seat: {{process.seat_skim_mm:in.3dot}} off the sawn end; Z0</text>
+  <circle class="datum" cx="199.85" cy="92.24" r="3.5"/>
+  <line class="leader" x1="199.85" y1="92.24" x2="301.28" y2="75.04"/>
+  <circle class="leader-dot" cx="199.85" cy="92.24" r="2"/>
+  <text class="datum-label" x="301.28" y="79.04">Z0 (the seat): {{process.seat_skim_mm:in.3dot}} off the sawn end</text>
   <text class="label" x="60" y="183.27" text-anchor="end">jaw tops</text>
   <text class="label" x="470" y="216">The seat from above:</text>
   <rect class="part-kept" x="470" y="230" width="92.71" height="69.85"/>

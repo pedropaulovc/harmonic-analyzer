@@ -11,7 +11,14 @@
   <line class="leader" x1="560.0" y1="290.0" x2="348.8" y2="140.8"/>
   <circle class="leader-dot" cx="348.8" cy="140.8" r="2.0"/>
   <text class="label" x="560.0" y="302.0">1/2 in end mill, rows along Y</text>
-  <text class="label" x="275.1" y="55.8">fixed jaw, Y0 (CB's top); dashed: the 6 in 1/2 parallels</text>
+  <text class="label" x="275.1" y="55.8">fixed jaw (CB's top); dashed: the 6 in 1/2 parallels</text>
+  <line class="datum" x1="186.0" y1="100.0" x2="226.0" y2="100.0"/>
+  <text class="datum-label" x="182.0" y="104.0" text-anchor="end">Y0 (fixed jaw)</text>
+  <line class="datum" x1="410.0" y1="209.0" x2="410.0" y2="227.0"/>
+  <text class="datum-label" x="410.0" y="243.0" text-anchor="middle">X0 (CB's middle)</text>
+  <line class="leader" x1="594.0" y1="122.0" x2="535.0" y2="164.8"/>
+  <circle class="leader-dot" cx="535.0" cy="164.8" r="2.0"/>
+  <text class="datum-label" x="596.0" y="118.0">Z0 (parallels' top)</text>
   <rect class="hidden" x="280.5" y="100.0" width="259.1" height="5.4" fill="none"/>
   <rect class="hidden" x="280.5" y="162.1" width="259.1" height="5.4" fill="none"/>
 </svg>

@@ -56,4 +56,10 @@
   <text class="label" x="868.2" y="381.0">plate (nearer)</text>
   <line class="leader" x1="872.6" y1="389.0" x2="866.0" y2="400.8"/>
   <circle class="leader-dot" cx="866.0" cy="400.8" r="2"/>
+  <line class="datum" x1="359.0" y1="240.0" x2="359.0" y2="280.0"/>
+  <text class="datum-label" x="359.0" y="298.0" text-anchor="middle">X0 (midway between the flange's ends)</text>
+  <line class="datum" x1="800.0" y1="160.0" x2="800.0" y2="226.0"/>
+  <text class="datum-label" x="795.0" y="176.0" text-anchor="end">Y0 (the underside, the uprights' faces)</text>
+  <line class="datum" x1="804.0" y1="231.2" x2="830.0" y2="231.2"/>
+  <text class="datum-label" x="834.0" y="235.2">Z0 (pad's front face)</text>
 </svg>

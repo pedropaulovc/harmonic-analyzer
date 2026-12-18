@@ -26,4 +26,9 @@
   <circle class="leader-dot" cx="272.86" cy="159" r="2"/>
   <text class="label" x="20" y="300">jig: 1 in 1018, 4.75 long, Ø.750 shank 2.00 long in the AXA No. 4 holder, head toward the</text>
   <text class="label" x="20" y="316">headstock; 3/8 clearance 1.90 deep from the shank end; 10-32 set screw 1.25 from the front face</text>
+  <line class="datum" x1="616" y1="150" x2="650" y2="150"/>
+  <text class="datum-label" x="616" y="140">X0 (the stub's axis)</text>
+  <line class="datum" x1="250" y1="188.1" x2="250" y2="218"/>
+  <text class="datum-label" x="244" y="214" text-anchor="end">Z0 first: the jig face</text>
+  <text class="datum-label" x="20" y="258">then Z0 (spigot face; work not drawn)</text>
 </svg>

@@ -30,7 +30,13 @@
 <text class="label" x="510" y="341">moving jaw</text>
 <line class="datum" x1="40" y1="30" x2="40" y2="354"/>
 <rect class="hidden" x="40" y="60" width="396" height="260.9" fill="none"/>
-<text class="label" x="10" y="370">X0 left ends</text>
+<text class="datum-label" x="10" y="370">X0 (left ends)</text>
+<line class="datum" x1="40" y1="60" x2="126" y2="60"/>
+<text class="datum-label" x="130" y="71">Y0 (fixed jaw, W shift)</text>
+<text class="datum-label" x="558" y="296">Z0 (spoil</text>
+<text class="datum-label" x="558" y="312">plate top)</text>
+<line class="leader" x1="555" y1="300" x2="436" y2="318"/>
+<circle class="leader-dot" cx="436" cy="318" r="2"/>
 <text class="label" x="130" y="370">spoil plate (dashed outline, 6 x 3.95 in); A up</text>
 <text class="label" x="10" y="390">outline on 7 tabs per lever (small squares)</text>
 <rect class="clamp" x="51.2" y="89.0" width="5" height="8"/>

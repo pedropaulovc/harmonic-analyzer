@@ -38,6 +38,9 @@
   <circle class="holes" cx="640" cy="150" r="5.65"/>
   <circle class="cutter" cx="657.78" cy="150" r="3.97"/>
   <line class="centre-line" x1="560" y1="150" x2="720" y2="150"/>
+  <line class="datum" x1="628" y1="150" x2="652" y2="150"/>
+  <line class="datum" x1="640" y1="88" x2="640" y2="162"/>
+  <text class="datum-label" x="640" y="82" text-anchor="middle">X0 Y0 (the outside's axis)</text>
   <text class="title" x="560" y="56">from above (5 px/mm)</text>
   <text class="label" x="560" y="230">fixed jaw at the top, on</text>
   <text class="label" x="560" y="246">the stub; X0 Y0 the</text>

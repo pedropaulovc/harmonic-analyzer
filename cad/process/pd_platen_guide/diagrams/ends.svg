@@ -44,6 +44,8 @@
   <circle class="cutter" cx="55.17" cy="544.38" r="6.35"/>
   <line class="datum" x1="61.52" y1="514" x2="61.52" y2="570.76"/>
   <text class="datum-label" x="65.52" y="582.76">X0</text>
+  <line class="datum" x1="280" y1="540" x2="345" y2="540"/>
+  <text class="datum-label" x="349" y="544">Y0 (fixed jaw, U)</text>
   <text class="title" x="470" y="600">Left end from above, 3 px/mm</text>
   <path class="part-kept" d="M700 606L775 606L778 610.38L775 614.76L778 619.14L775 623.53L778 627.91L775 632.29L700 632.29Z"/>
   <rect class="part-removed" x="695.43" y="606" width="4.57" height="26.29"/>

@@ -27,9 +27,12 @@
   <line class="dims" x1="345" y1="380" x2="345" y2="354"/>
   <line class="leader" x1="420" y1="300" x2="380" y2="275"/>
   <line class="leader" x1="150" y1="68" x2="240" y2="150"/>
-  <text class="label" x="20" y="96">X0 spigot face</text>
+  <text class="datum-label" x="110" y="96" text-anchor="end">X0 (spigot face)</text>
   <line class="leader" x1="112" y1="92" x2="120" y2="104"/>
-  <text class="label" x="20" y="118">Z0 top corner</text>
+  <text class="datum-label" x="110" y="118" text-anchor="end">Z0 (top corner)</text>
+  <text class="datum-label" x="110" y="190" text-anchor="end">Y0 (axis)</text>
+  <line class="leader" x1="113" y1="187" x2="150" y2="200"/>
+  <circle class="leader-dot" cx="150" cy="200" r="2"/>
   <text class="label" x="20" y="56">F through both corners,</text>
   <text class="label" x="20" y="72">into air below the bar</text>
   <text class="label-on-clamp" x="320" y="60">jaws (behind the bar) from .50;</text>
