@@ -228,7 +228,8 @@ riser_reface_floor_mm = 24.765
 # riser_face_overhang_mm: the pair's inset from the left jaw side, as the
 # vise hold states it; cam.py checks both). Their tops stand over the jaw tops,
 # the jaws grip their lower .77 in (cam.py checks both), and the end mill
-# steps across by riser_face_woc_mm (its radius).
+# steps across by at most riser_face_woc_mm (its radius), its flat end
+# reaching equally far past both blocks' ends (cam.py).
 riser_parallel_height_mm = 25.4
 riser_pair_width_max_mm = 48.768
 riser_face_overhang_mm = -54.9529

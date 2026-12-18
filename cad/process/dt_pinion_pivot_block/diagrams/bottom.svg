@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the RIGHT (west) end: +Y (toward the fixed jaw) right, +X out of the page. Sawn bottom resting lightly on 1 in parallels, raw east edge E (left end X0) plumbed square to jaw tops with combination square + .002 feeler before tightening. The 1/2 in end mill, Haas 03-0060 (12.7 = 50.8 px, drawn 113.8 px long (28.45), short of its 36.32 out of the Weldon holder, square end drawn as the near half of its end face, 12 % deep) on dt-pinion-pivot-block-01-bottom's last pass, Y -6.977, tip at Z0, entering the blank's left end (X0) on its first run along it, +X. The holder is not drawn. -->
+  <!-- 4 px/mm. Across the jaws seen from the RIGHT (west) end: +Y (toward the fixed jaw) right, +X out of the page. Sawn bottom resting lightly on 1 in parallels, raw east edge E (left end X0) plumbed square to jaw tops with combination square + .002 feeler before tightening. The 1/2 in end mill, Haas 03-0060 (12.7 = 50.8 px, drawn 113.8 px long (28.45), short of its 36.32 out of the Weldon holder, square end drawn as the near half of its end face, 12 % deep) on dt-pinion-pivot-block-01-bottom's last pass, Y -12.827, tip at Z0, entering the blank's left end (X0) on its first run along it, +X. The holder is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">{{setup.bottom-face-b}} (dt-pinion-pivot-block-01-bottom), 4 px/mm: 1 in parallels, K fixed, E plumbed; skim B</text>
   <text class="title" x="40" y="50">Across the jaws, from the right (west) end</text>
@@ -21,9 +21,9 @@
   <line class="leader" x1="194" y1="350" x2="270" y2="350"/>
   <text class="label-halo" x="272" y="346">1 in parallels</text>
   <text class="label-halo" x="272" y="362">(rest lightly)</text>
-  <path class="cutter" d="M198.29 183.6L198.29 75.9L147.49 75.9L147.49 183.6A25.4 6.1 0 0 0 198.29 183.6Z"/>
+  <path class="cutter" d="M174.89 183.6L174.89 75.9L124.09 75.9L124.09 183.6A25.4 6.1 0 0 0 174.89 183.6Z"/>
   <text class="label" x="14" y="76">1/2 in end mill,</text>
-  <text class="label" x="14" y="92">pass Y -.2747,</text>
+  <text class="label" x="14" y="92">pass Y -.5050,</text>
   <text class="label" x="14" y="108">tip at Z0;</text>
   <text class="label" x="14" y="124">+X: out of</text>
   <text class="label" x="14" y="140">the page</text>

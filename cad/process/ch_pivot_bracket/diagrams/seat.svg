@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 5. Hand picture at 4.2 px/mm, from the right end, looking -X (I at the far end, X0). The blank upright on the 1 in parallels against each jaw (parallel_height_mm, parallel_thickness_mm), gripped on machined W (fixed jaw) and machined E, machined I plumbed against the 1-2-3 block before tightening (square-check.svg), the jaw tops 19.545 over the parallels (upright_grip_mm); drawn 1.475 long less the seat skim (blank_length_min/max_mm, seat_skim_mm 0.508); W to E .640 (Setup 4); I to raw opposite .730 (Setup 3). Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (parallel_thickness_mm). ch-pivot-bracket-04-seat's first cut (ch-pivot-bracket-04-seat.nc): the pass at Y +0.765 (cutter centre), its edge 7.115 (.280) past W over the fixed jaw, its tip at Z0, fed +X (toward you), X -8.890 to 27.432; the passes at Y -4.821 and -10.406 (seat_stepover_mm 5.585) follow and are not drawn. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). -->
+  <!-- Setup 5. Hand picture at 4.2 px/mm, from the right end, looking -X (I at the far end, X0). The blank upright on the 1 in parallels against each jaw (parallel_height_mm, parallel_thickness_mm), gripped on machined W (fixed jaw) and machined E, machined I plumbed against the 1-2-3 block before tightening (square-check.svg), the jaw tops 19.545 over the parallels (upright_grip_mm); drawn 1.475 long less the seat skim (blank_length_min/max_mm, seat_skim_mm 0.508); W to E .640 (Setup 4); I to raw opposite .730 (Setup 3). Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (parallel_thickness_mm). ch-pivot-bracket-04-seat's first cut (ch-pivot-bracket-04-seat.nc): the pass at Y 0.000 (cutter centre), its edge 6.350 (.250) past W over the fixed jaw, its tip at Z0, fed +X (toward you), X -8.890 to 27.432; the passes at Y -6.350 and -16.256 (each biting at most seat_stepover_mm; the end mill's flat end reaches 5.842 past W and E) follow and are not drawn. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="24">{{setup.seat-hold-down-hole}}, ch-pivot-bracket-04-seat faces the seat, from the right end (4.2 px/mm)</text>
   <rect class="fixture-vise" x="119.72" y="361.92" width="152.28" height="16"/>
@@ -13,7 +13,7 @@
   <rect class="part-removed" x="161.72" y="97.87" width="68.28" height="2.13"/>
   <line class="active-face" x1="161.72" y1="100" x2="230" y2="100"/>
   <line class="hidden" x1="161.72" y1="125.6" x2="230" y2="125.6"/>
-  <path class="cutter" d="M259.88 93.6L259.88 45.4L256.07 48.4L252.26 45.4L248.45 48.4L244.64 45.4L240.83 48.4L237.02 45.4L233.21 48.4L229.4 45.4L225.59 48.4L221.78 45.4L217.97 48.4L214.16 45.4L210.35 48.4L206.54 45.4L206.54 93.6A26.67 6.4 0 0 0 259.88 93.6Z"/>
+  <path class="cutter" d="M256.66 93.6L256.66 45.4L252.85 48.4L249.04 45.4L245.23 48.4L241.42 45.4L237.61 48.4L233.8 45.4L229.99 48.4L226.18 45.4L222.37 48.4L218.56 45.4L214.75 48.4L210.94 45.4L207.13 48.4L203.32 45.4L203.32 93.6A26.67 6.4 0 0 0 256.66 93.6Z"/>
   <line class="arrow" x1="200.54" y1="66.4" x2="176.54" y2="66.4"/>
   <text class="label" x="330" y="64">the seat: {{process.seat_skim_mm:in.3dot}} off the sawn end; Z0</text>
   <line class="leader" x1="326" y1="60" x2="167.72" y2="98.74"/>
@@ -31,12 +31,12 @@
   <text class="label" x="540" y="117">The seat from above (4 px/mm):</text>
   <rect class="part-kept" x="560" y="150" width="74.17" height="65.02"/>
   <rect class="part-removed" x="560" y="150" width="74.17" height="65.02"/>
-  <circle class="cutter" cx="597" cy="146.94" r="25.4"/>
-  <line class="arrow" x1="609" y1="146.94" x2="637" y2="146.94"/>
+  <circle class="cutter" cx="597" cy="150" r="25.4"/>
+  <line class="arrow" x1="609" y1="150" x2="637" y2="150"/>
   <line class="datum" x1="560" y1="144" x2="560" y2="221.02"/>
   <line class="datum" x1="554" y1="150" x2="640.17" y2="150"/>
   <text class="datum-label" x="556" y="233.02" text-anchor="end">X0: I</text>
   <text class="datum-label" x="642.17" y="154">Y0: W</text>
   <text class="label" x="540" y="251.02">1/2 in end mill on the first pass,</text>
-  <text class="label" x="540" y="267.02">Y +.0301, +X; .280 past W</text>
+  <text class="label" x="540" y="267.02">Y 0, +X; .250 past W</text>
 </svg>

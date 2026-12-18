@@ -144,7 +144,8 @@ MACHINE_Z_TOP_MM = 0.0
 # Face passes start and finish with the cutter this far clear of the part's
 # ends, so every plunge and stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# The end mill's flat end (inside its corner) reaches at least this far past
+# the faces the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -324,21 +325,6 @@ def _pecked(
         lines.append(f"G1 Z{z:.3f} F{{feed}}")
         previous = z
     return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _face(
@@ -912,10 +898,17 @@ def context(
     upright_x, upright_y = (-hw, hw), (-face_level, 0.0)
     edge_x, edge_y = (0.0, H), (-face_level, 0.0)
     lying_x, lying_y = (0.0, W), (-H, 0.0)
-    raw_lying_ys = _stations(raw_lying_y, r, step_max)
-    upright_ys = _stations(upright_y, r, step_max)
-    edge_ys = _stations(edge_y, r, step_max)
-    lying_ys = _stations(lying_y, r, step_max)
+    import _cam_face
+
+    em_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+
+    def stations(y: tuple[float, float]) -> list[float]:
+        return _cam_face.stations(y, r, em_corner, step_max, FACE_OVERHANG_MM)
+
+    raw_lying_ys = stations(raw_lying_y)
+    upright_ys = stations(upright_y)
+    edge_ys = stations(edge_y)
+    lying_ys = stations(lying_y)
     # key: (frame, levels, stock top, X run, pass stations, face Y, X span)
     faces = {
         "back_face": (
@@ -1121,6 +1114,7 @@ def context(
                         "y": list(y),
                         "max_engagement": step_max,
                         "radius": r,
+                        "corner": em_corner,
                         "span": span,
                         "overhang": FACE_OVERHANG_MM,
                     },

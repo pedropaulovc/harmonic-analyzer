@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" width="820" height="480" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, both views to scale at 5 px/mm from the sawn blank (1.150 in = 29.21 mm long, 1.250 in = 31.75 mm wide, 3/4 in = 19.05 mm thick). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Shown on pn-pen-v-block-01-bottom-skim's fourth pass, Y-.5965 (-15.151 mm), over the blank at Z.7300 (18.542 mm, bottom_level_mm), the same place in both views; the passes along X step across the jaws. Parallels: the 6 in set's 1-1/4 in pair, 1/8 in thick (flat_parallel_height_mm 31.75, parallel_thickness_mm 3.175; rule T-grip, the plan's Grip note: the jaw tops .5195 above them, .2105 under the cut). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, both views to scale at 5 px/mm from the sawn blank (1.150 in = 29.21 mm long, 1.250 in = 31.75 mm wide, 3/4 in = 19.05 mm thick). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Shown on pn-pen-v-block-01-bottom-skim's fourth pass, Y-.7500 (-19.050 mm), over the blank at Z.7300 (18.542 mm, bottom_level_mm), the same place in both views; the passes along X step across the jaws. Parallels: the 6 in set's 1-1/4 in pair, 1/8 in thick (flat_parallel_height_mm 31.75, parallel_thickness_mm 3.175; rule T-grip, the plan's Grip note: the jaw tops .5195 above them, .2105 under the cut). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="820" height="480"/>
   <text class="title" x="20" y="24">pn-pen-v-block-01-bottom-skim: the bottom face B skimmed first, to scale (5 px/mm)</text>
   <path class="clamp" d="M50 114L300 114L303 118L300 122L303 126L300 130L50 130Z"/>
@@ -9,7 +9,7 @@
   <path class="fixture-support" d="M65 130L285 130L288 133.97L285 137.94L288 141.91L285 145.88L65 145.88Z"/>
   <path class="fixture-support" d="M65 272.88L285 272.88L288 276.85L285 280.82L288 284.79L285 288.75L65 288.75Z"/>
   <rect class="part-kept" x="100" y="130" width="146.05" height="158.75"/>
-  <circle class="cutter" cx="173.03" cy="205.76" r="31.75"/>
+  <circle class="cutter" cx="173.03" cy="225.25" r="31.75"/>
   <text class="title" x="80" y="78">Plan, fixed jaw at the top</text>
   <line class="datum" x1="100" y1="104" x2="100" y2="144"/>
   <text class="datum-label" x="80" y="100" text-anchor="end">X0 Y0</text>
@@ -23,7 +23,7 @@
   <rect class="fixture-support" x="592.88" y="281.25" width="15.88" height="158.75"/>
   <rect class="part-kept" x="450" y="186" width="158.75" height="95.25"/>
   <rect class="part-removed" x="450" y="186" width="158.75" height="2.54"/>
-  <path class="cutter" d="M564.74 180.92L564.74 61.54L560.77 64.54L556.8 61.54L552.83 64.54L548.86 61.54L544.89 64.54L540.92 61.54L536.96 64.54L532.99 61.54L529.02 64.54L525.05 61.54L521.08 64.54L517.11 61.54L513.14 64.54L509.17 61.54L505.2 64.54L501.24 61.54L501.24 180.92A31.75 7.62 0 0 0 564.74 180.92Z"/>
+  <path class="cutter" d="M545.25 180.92L545.25 61.54L541.27 64.54L537.3 61.54L533.34 64.54L529.37 61.54L525.39 64.54L521.42 61.54L517.47 64.54L513.5 61.54L509.52 64.54L505.55 61.54L501.59 64.54L497.62 61.54L493.64 64.54L489.68 61.54L485.7 64.54L481.75 61.54L481.75 180.92A31.75 7.62 0 0 0 545.25 180.92Z"/>
   <line class="datum" x1="648.75" y1="188.54" x2="678.75" y2="188.54"/>
   <text class="datum-label" x="682.75" y="193.54">Z{{process.bottom_level_mm:in.4dot}}, the pass</text>
   <line class="datum" x1="648.75" y1="281.25" x2="678.75" y2="281.25"/>

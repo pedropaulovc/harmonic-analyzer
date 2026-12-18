@@ -836,13 +836,14 @@ def context(
     clear_raw, clear = t_max + CLEAR_MM, hub_t + CLEAR_MM
     safe = _r(hub_t + SAFE_MM)
 
-    # Face B: zigzag along X across the load, each row's first bite at most
-    # the plan's width, past both blank ends and 0.5 mm past both sides.
+    # Face B: zigzag along X across the load from the fixed jaw, each row
+    # biting at most the plan's width, past both blank ends, the end mill's
+    # flat end (inside its corner chamfer) 0.5 mm past both sides.
+    import _cam_face
+
     overhang = 0.5
-    first = -load - r + woc
-    last = overhang - r
-    n_rows = math.ceil((last - first) / woc - 1e-9)
-    rows = [first + (last - first) * k / n_rows for k in range(n_rows + 1)]
+    em_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+    rows = _cam_face.stations((-load, 0.0), r, em_corner, woc, overhang)
     x_a, x_b = -r - APPROACH_MM, x_out
     face = [f"G0 Z{_r(clear_raw):.3f}", f"G0 {_xy(x_a, rows[0])}"]
     face += [f"G0 Z{_r(t_max + SAFE_MM):.3f}", f"G1 Z{_r(hub_t):.3f} F{{feed}}"]
@@ -1270,6 +1271,7 @@ def context(
                 "y": [-load, 0.0],
                 "max_engagement": woc,
                 "radius": r,
+                "corner": em_corner,
                 "span": p["blank_length_min_mm"],
                 "overhang": overhang,
             },

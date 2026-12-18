@@ -166,8 +166,10 @@ width_level_mm = 1.009
 # skim_stepover_max_mm, 6.35 mm (.250 in, the Haas chart's side-milling ae of
 # 0.5 × D), and levels no deeper than .050, on its chart setting
 # (settings.endmill-ferrous-1-2-var-4fl-1018-cf-haas: chart setting, NOT
-# measured; #4074 replaces it); three passes of 4.44 mm across the 1/2 in bar
-# (two would need 6.66, over the limit), and each level starts with the
+# measured; #4074 replaces it); three passes across the 1/2 in bar, the
+# first two taking 6.35 mm each and the third the last .13 mm with the flat
+# end inside the .020 chamfer past the moving-jaw side (two passes cannot
+# reach it), and each level starts with the
 # cutter over the edge, so no pass takes more than the stepover; the
 # zigzag's return passes climb. H, L and the notch
 # (mg-magnifying-bracket-03-notch, mg-magnifying-bracket-04-low) keep passes

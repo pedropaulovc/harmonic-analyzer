@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The 1/2 in end mill Ø12.7 (milling_cuts "top face") = 50.8 px, on ms-stop-block-04-height's second pass, Y −5.850 (over the slice), its end on the last level, .165 over the jaw tops (rule T-grip); two 1-3/8 in parallels (height_riser_height_mm 34.925 = 139.7 px); at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. -->
+  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The 1/2 in end mill Ø12.7 (milling_cuts "top face") = 50.8 px, on ms-stop-block-04-height's second pass, Y 0.000 (centred on the fixed jaw's face), its end on the last level, .165 over the jaw tops (rule T-grip); two 1-3/8 in parallels (height_riser_height_mm 34.925 = 139.7 px); at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="16" y="22">{{setup.top-face-height}} (ms-stop-block-04-height): face the top face down to the height</text>
   <rect class="fixture-vise" x="121.6" y="330.0" width="156.8" height="22.0"/>
@@ -12,11 +12,11 @@
   <rect class="part-kept" x="175.6" y="133.4" width="48.8" height="56.9"/>
   <rect class="part-removed" x="175.6" y="116.1" width="48.8" height="17.3"/>
   <line class="active-face" x1="175.6" y1="133.4" x2="224.4" y2="133.4"/>
-  <path class="cutter" d="M175.6 44 L175.6 127.3 A25.4 6.1 0 0 0 226.4 127.3 L226.4 44 L220.1 40 L207.3 48 L194.7 40 L181.9 48 L175.6 44 Z"/>
-  <line class="arrow" x1="232" y1="70" x2="272" y2="70"/>
+  <path class="cutter" d="M199.0 44 L199.0 127.3 A25.4 6.1 0 0 0 249.8 127.3 L249.8 44 L243.5 40 L230.7 48 L218.1 40 L205.3 48 L199.0 44 Z"/>
+  <line class="arrow" x1="255.4" y1="70" x2="295.4" y2="70"/>
   <text class="label" x="440.0" y="70.0">1/2 in end mill; passes along the jaws, stepping over →</text>
-  <line class="leader" x1="436.0" y1="66.0" x2="185.6" y2="73.4"/>
-  <circle class="leader-dot" cx="185.6" cy="73.4" r="2.5"/>
+  <line class="leader" x1="436.0" y1="66.0" x2="209.0" y2="73.4"/>
+  <circle class="leader-dot" cx="209.0" cy="73.4" r="2.5"/>
   <text class="label" x="440.0" y="110.0">TOP face, faced in levels</text>
   <line class="leader" x1="436.0" y1="106.0" x2="209.8" y2="133.4"/>
   <circle class="leader-dot" cx="209.8" cy="133.4" r="2.5"/>

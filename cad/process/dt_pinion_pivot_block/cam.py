@@ -102,7 +102,8 @@ DRILL_POINT_DEG = 118.0
 # Face passes start and finish with the cutter this far clear of the part's
 # ends, so every plunge and stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# Faces' flat end (the end mill's end inside its corner chamfer) reaches at
+# least this far past the faces the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -178,9 +179,13 @@ def _setting(
     return rpm, feed
 
 
+def _ref(plan: dict[str, Any], tool: str) -> str:
+    """The shop key of the plan's tool ``tool``."""
+    return next(t["ref"] for t in plan["tools"] if t["id"] == tool)
+
+
 def _shop_tool(plan: dict[str, Any], shop: dict[str, Any], tool: str) -> dict[str, Any]:
-    ref = next(t["ref"] for t in plan["tools"] if t["id"] == tool)
-    return shop["tools"][ref]
+    return shop["tools"][_ref(plan, tool)]
 
 
 def _levels(top: float, bottom: float, max_step: float) -> list[float]:
@@ -291,21 +296,6 @@ def _ream(xy: tuple[float, float], top: float, tip: float, clear: float) -> list
         f"G1 Z{r_plane:.3f} F{{feed}}",
         f"G0 Z{clear:.3f}",
     ]
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _face(
@@ -432,12 +422,15 @@ def context(
     _agree(plan, "upright_top_max_mm", upright_top)
     _agree(plan, "front_top_max_mm", t_max)
 
+    import _cam_face
+
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
     d9 = _shop_tool(plan, shop, "drill-9")["diameter_mm"]
     dc = _shop_tool(plan, shop, "drill-c")["diameter_mm"]
     df = _shop_tool(plan, shop, "drill-f")["diameter_mm"]
     dr = _shop_tool(plan, shop, "reamer")["diameter_mm"]
     r = em / 2
+    em_corner = _cam_face.corner_mm(_ref(plan, "em-half"))
     for hole in g["holds"]:
         if not hole["dia"][0] <= d9 <= hole["dia"][1]:
             raise ValueError(f"#9 Ø{d9} is outside {hole['name']}'s band {hole['dia']}")
@@ -692,13 +685,16 @@ def context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
+    def stations(y: tuple[float, float]) -> list[float]:
+        return _cam_face.stations(y, r, em_corner, step_max, FACE_OVERHANG_MM)
+
     # (levels, stock top, cutter-centre X ends, Y stations, face Y, part X span)
     faces = {
         "bottom_face": (
             [0.0],
             bottom_skim,
             run((0.0, w_max)),
-            _stations((-t_max, 0.0), r, step_max),
+            stations((-t_max, 0.0)),
             (-t_max, 0.0),
             w_max,
         ),
@@ -706,7 +702,7 @@ def context(
             east_levels,
             east_skim,
             run((0.0, t_max)),
-            _stations((-edge_top, 0.0), r, step_max),
+            stations((-edge_top, 0.0)),
             (-edge_top, 0.0),
             t_max,
         ),
@@ -714,7 +710,7 @@ def context(
             height_levels,
             edge_top,
             run((0.0, t_max)),
-            _stations((-upright_top, 0.0), r, step_max),
+            stations((-upright_top, 0.0)),
             (-upright_top, 0.0),
             t_max,
         ),
@@ -722,7 +718,7 @@ def context(
             width_levels,
             upright_top,
             run((0.0, t_max)),
-            _stations((-height, 0.0), r, step_max),
+            stations((-height, 0.0)),
             (-height, 0.0),
             t_max,
         ),
@@ -730,7 +726,7 @@ def context(
             depth_levels,
             t_max,
             run((0.0, height)),
-            _stations((-width, 0.0), r, step_max),
+            stations((-width, 0.0)),
             (-width, 0.0),
             height,
         ),
@@ -947,6 +943,7 @@ def context(
                         "y": list(y),
                         "max_engagement": step_max,
                         "radius": r,
+                        "corner": em_corner,
                         "span": span,
                         "overhang": FACE_OVERHANG_MM,
                     },

@@ -14,13 +14,13 @@
   <rect class="part-removed" x="200" y="170" width="37.5" height="37"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 50 px),
        drawn 26.14 mm (102.9 px) of the half_mill_projection_mm 36.32 it stands out of the Weldon holder, on mg-wheel-bar-05-height's
-       first level (Z 19.380, the first of 10; its tip drawn there) on its pass at Y -3.675 (cutter centre), the
-       pass least past the bar's edges: .020 past the moving-jaw edge. Its
+       first level (Z 19.380, the first of 10; its tip drawn there) on its last pass, at Y -9.848 (cutter centre), the
+       one nearest the moving jaw: its flat end .243 past the moving-jaw edge. Its
        square end drawn as the near half of the end face, 12 % deep. The
        holder is not drawn. -->
-  <path class="cutter" d="M248.0 167.7L248.0 64.8L198.0 64.8L198.0 167.7A25.0 6.0 0 0 0 248.0 167.7Z"/>
-  <line class="arrow" x1="243" y1="52" x2="223" y2="52"/>
-  <text class="label" x="258" y="56">stepover Y +.0527 to −.1447 (cutter centre), each pass along the bar</text>
+  <path class="cutter" d="M223.7 167.7L223.7 64.8L173.7 64.8L173.7 167.7A25.0 6.0 0 0 0 223.7 167.7Z"/>
+  <line class="arrow" x1="243" y1="52" x2="199" y2="52"/>
+  <text class="label" x="258" y="56">stepover Y +.0527 to −.3877 (cutter centre), each pass along the bar</text>
   <text class="label" x="258" y="84">1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the Weldon holder, on the first level</text>
   <line class="datum" x1="80" y1="250" x2="150" y2="250"/>
   <text class="datum-label" x="20" y="246">Z0 (T)</text>

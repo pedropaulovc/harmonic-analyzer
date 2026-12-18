@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" width="820" height="480" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, both views to scale at 5 px/mm from the sawn blank (1.750 in = 44.45 mm long, 1.250 in = 31.75 mm wide, 3/8 in = 9.525 mm thick). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Shown on pn-pen-frame-01-back-face's fifth pass, Y-.6569 (-16.685 mm), over the blank at Z.3550 (9.017 mm, face_level_mm), the same place in both views; the passes along X step across the jaws. Parallels: the 6 in set's 1-1/2 in pair, 1/8 in thick (riser_height_mm 38.1, parallel_thickness_mm 3.175). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, both views to scale at 5 px/mm from the sawn blank (1.750 in = 44.45 mm long, 1.250 in = 31.75 mm wide, 3/8 in = 9.525 mm thick). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Shown on pn-pen-frame-01-back-face's fifth pass, Y-.7500 (-19.050 mm), over the blank at Z.3550 (9.017 mm, face_level_mm), the same place in both views; the passes along X step across the jaws. Parallels: the 6 in set's 1-1/2 in pair, 1/8 in thick (riser_height_mm 38.1, parallel_thickness_mm 3.175). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="820" height="480"/>
   <text class="title" x="20" y="24">pn-pen-frame-01-back-face: the back face BK skimmed first, to scale (5 px/mm)</text>
   <path class="clamp" d="M40 114L332 114L335 118L332 122L335 126L332 130L40 130Z"/>
@@ -9,7 +9,7 @@
   <path class="fixture-support" d="M55 130L317 130L320 133.97L317 137.94L320 141.91L317 145.88L55 145.88Z"/>
   <path class="fixture-support" d="M55 272.88L317 272.88L320 276.85L317 280.82L320 284.79L317 288.75L55 288.75Z"/>
   <rect class="part-kept" x="75" y="130" width="222.25" height="158.75"/>
-  <circle class="cutter" cx="186.12" cy="213.43" r="31.75"/>
+  <circle class="cutter" cx="186.12" cy="225.25" r="31.75"/>
   <text class="title" x="80" y="78">Plan, fixed jaw at the top</text>
   <line class="datum" x1="75" y1="104" x2="75" y2="144"/>
   <text class="datum-label" x="68" y="100" text-anchor="end">X0 Y0</text>
@@ -23,7 +23,7 @@
   <rect class="fixture-support" x="592.88" y="249.5" width="15.88" height="190.5"/>
   <rect class="part-kept" x="450" y="201.88" width="158.75" height="47.62"/>
   <rect class="part-removed" x="450" y="201.88" width="158.75" height="2.54"/>
-  <path class="cutter" d="M557.08 196.8L557.08 77.42L553.11 80.42L549.14 77.42L545.17 80.42L541.2 77.42L537.23 80.42L533.26 77.42L529.29 80.42L525.33 77.42L521.36 80.42L517.39 77.42L513.42 80.42L509.45 77.42L505.48 80.42L501.51 77.42L497.54 80.42L493.58 77.42L493.58 196.8A31.75 7.62 0 0 0 557.08 196.8Z"/>
+  <path class="cutter" d="M545.25 196.8L545.25 77.42L541.28 80.42L537.31 77.42L533.34 80.42L529.37 77.42L525.4 80.42L521.43 77.42L517.46 80.42L513.5 77.42L509.53 80.42L505.56 77.42L501.59 80.42L497.62 77.42L493.65 80.42L489.68 77.42L485.71 80.42L481.75 77.42L481.75 196.8A31.75 7.62 0 0 0 545.25 196.8Z"/>
   <line class="datum" x1="648.75" y1="204.42" x2="678.75" y2="204.42"/>
   <text class="datum-label" x="682.75" y="209.42">Z{{process.face_level_mm:in.4dot}}, the pass</text>
   <line class="datum" x1="648.75" y1="249.5" x2="678.75" y2="249.5"/>

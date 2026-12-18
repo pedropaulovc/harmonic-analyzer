@@ -193,13 +193,13 @@ depth_raw_max_mm = 14.6558
 # measured; #4074 replaces it): equal levels no deeper than .050 and equal
 # passes across the face no wider than .192, inside the Haas chart's
 # side-milling ae of 0.5 × D (6.35 mm) and ap of 1.5 × D (19.05 mm). The
-# deepest level any face takes is the underside's one .050; the widest pass
-# the 3/4 in faces' (19.05 + the 0.5 overhang in four: 4.8875; three would
-# need 6.517, over the chart's 6.35). The rail's .624 faces take four too
-# (15.85 + 0.5 in four: 4.088): three of 5.450 would run no shorter (an odd
-# count returns along its last pass to start the next level) and put
-# prechips' bending estimate of the rear face over the finish limit. The
-# rear face's levels stop at .031 (depth_step_max_mm), six of .030: at the
+# deepest level any face takes is the underside's one .050. The passes are
+# laid out for the cutter's flat end (inside its .020 × 45° corner chamfer),
+# which reaches past both gripped faces by at least cam.py's 0.5 (the
+# overhang): each face's first pass, standing out past the fixed jaw's
+# face, takes the whole .192, the widest any pass takes; the 3/4 in, .702
+# and .624 faces take four passes, the .577 face three. The rear face's
+# levels stop at .031 (depth_step_max_mm), six of .030: at the
 # old cutter's .045 the chart's heavier .0034 in/tooth on four flutes bends
 # the .383 rail's free end 0.036 mm (prechips), over the 0.025 finish
 # limit. cam.py checks

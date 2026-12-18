@@ -158,7 +158,8 @@ TAP_GUIDE_OAL_MM = 3.125 * IN
 MACHINE_Z_TOP_MM = 0.0
 # Face passes start and finish with the cutter this far clear of the stock.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# Faces' flat end (the end mill's end inside its corner chamfer) reaches at
+# least this far past the faces the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -272,9 +273,13 @@ def _setting(
     return rpm, feed
 
 
+def _ref(plan: dict[str, Any], tool: str) -> str:
+    """The shop key of the plan's tool ``tool``."""
+    return next(t["ref"] for t in plan["tools"] if t["id"] == tool)
+
+
 def _shop_tool(plan: dict[str, Any], shop: dict[str, Any], tool: str) -> dict[str, Any]:
-    ref = next(t["ref"] for t in plan["tools"] if t["id"] == tool)
-    return shop["tools"][ref]
+    return shop["tools"][_ref(plan, tool)]
 
 
 def _levels(top: float, bottom: float, max_step: float) -> list[float]:
@@ -332,16 +337,6 @@ def _to(frame: dict[str, Any], p: list[float]) -> list[float]:
     """Model point ``p`` in the setup frame."""
     d = [p[i] - frame["origin"][i] for i in range(3)]
     return [sum(axis[i] * d[i] for i in range(3)) for axis in frame["axes"]]
-
-
-def _stations(low: float, high: float, radius: float, woc: float) -> list[float]:
-    """Face pass centres across ``low``..``high``, equally spaced, the fewest
-    no wider apart than ``woc``: the first takes one step of the stock, the
-    last reaches ``FACE_OVERHANG_MM`` past ``high``."""
-    span = high - low + FACE_OVERHANG_MM
-    n = math.ceil(span / woc - 1e-9)
-    step = span / n
-    return [_r(low - radius + step * (k + 1)) for k in range(n)]
 
 
 def _face(
@@ -613,8 +608,11 @@ def context(
             )
     _agree(plan, "blank_x_in", round((strip_min + strip_max) / 2 / IN, 3))
 
+    import _cam_face
+
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
     r = em / 2
+    em_corner = _cam_face.corner_mm(_ref(plan, "em-half"))
     woc = p["face_stepover_max_mm"]
     step = p["face_step_max_mm"]
     face_rpm, face_feed = _setting(plan, shop, "depth face")
@@ -1249,9 +1247,12 @@ def context(
             "ops": [[key, label, lines]],
         }
 
-    ys_top = _stations(-bar_t_max, 0.0, r, woc)
-    ys_seat_raw = _stations(-s_raw_max, 0.0, r, woc)
-    ys_depth = _stations(-depth, 0.0, r, woc)
+    def stations(low: float) -> list[float]:
+        return _cam_face.stations((low, 0.0), r, em_corner, woc, FACE_OVERHANG_MM)
+
+    ys_top = stations(-bar_t_max)
+    ys_seat_raw = stations(-s_raw_max)
+    ys_depth = stations(-depth)
     x_strip = (-r - APPROACH_MM, strip_max + r + APPROACH_MM)
     x_east = (-r - APPROACH_MM, s_raw_max + r + APPROACH_MM)
     x_up = (-r - APPROACH_MM, w_raw_max + r + APPROACH_MM)
@@ -1666,6 +1667,7 @@ def context(
                         "y": list(y),
                         "max_engagement": woc,
                         "radius": r,
+                        "corner": em_corner,
                         "span": span,
                         "overhang": FACE_OVERHANG_MM,
                     },

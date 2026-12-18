@@ -521,9 +521,14 @@ def context(
             )
 
     # ms-stick-01-fixture-face: two passes along the bar's whole top, the first woc wide from the
-    # rear face, the second the rest; both run past both ends.
+    # rear face, the second the rest; both run past both ends. Each pass's
+    # cutter stands 2r - woc past its edge, so the end mill's flat end (inside
+    # its corner) reaches equally far past both.
+    import _cam_face
+
     woc = p["fixture_face_woc_mm"]
-    if not 0 < bar_w - woc <= woc < em:
+    corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+    if not 0 < bar_w - woc <= woc < em - corner:
         raise ValueError(
             "process.fixture_face_woc_mm: the two passes do not face the bar's top"
         )
@@ -531,7 +536,7 @@ def context(
     _same(plan, "fixture face", "axial_doc_mm", face)
     _same(plan, "fixture face", "radial_woc_mm", woc)
     face_y = (r - woc, woc - bar_w - r)
-    face_over = 2 * r - woc
+    face_over = 2 * r - woc - corner
     face_x = (r + PASS_LEAD_MM, -bar_l - r - PASS_LEAD_MM)
     face_lines = [
         f"G0 Z{CLEAR_MM:.3f}",
@@ -1047,6 +1052,7 @@ def context(
                 "max_engagement": woc,
                 "radius": r,
                 "span": bar_l,
+                "corner": corner,
                 "overhang": face_over,
             },
         ],

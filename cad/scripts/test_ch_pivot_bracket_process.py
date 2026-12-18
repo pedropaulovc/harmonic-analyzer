@@ -286,9 +286,9 @@ def _step_with(ctx: dict, change) -> dict:
 @pytest.mark.parametrize(
     ("change", "detail"),
     [
-        # #3269's program: the last station back at the facing's Y-10.406, so
-        # no stepover sweeps the wall's E end and the wall pass meets ~3.9 there.
-        (lambda line: line.replace("Y-16.256", "Y-10.406"), "radial > 0.355"),
+        # #3269's program: the last station back at the one before it, so no
+        # stepover sweeps the wall's E end and the wall pass meets far more there.
+        (lambda line: line.replace("Y-16.256", "Y-6.223"), "radial > 0.356"),
         # The wall pass run +Y, the wall on the cutter's left: conventional.
         (
             lambda line: {"G0 X12.446 Y8.890": "G0 X12.446 Y-25.146"}.get(

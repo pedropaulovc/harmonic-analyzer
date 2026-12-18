@@ -85,6 +85,9 @@ DRILL_POINT_DEG = 118.0
 # Plunges, face entries and drill R planes start this far above the surface
 # they cut: real G0 brings the tool down to it.
 SAFE_MM = 1.0
+# The face end mill's flat end (its radius less its corner chamfer,
+# _cam_face.corner_mm) reaches at least this far past the hub land's edges.
+FACE_OVERHANG_MM = 0.5
 # A 1-2-3 block's width across the strap and length along it (shop-equipment
 # fixtures.blocks-123: 1 x 2 x 3 in); each stands on its 1 x 3 face. The
 # gap blocks are centred on the hub's axis in Y; the tip block on the
@@ -314,7 +317,8 @@ def context(
     ):
         raise ValueError("the hub's land window is outside the drawing's hub band")
 
-    # Faces: two passes, the cutter's centre on the hub's nominal edge.
+    # Faces: _cam_face.stations over the land's widest diameter, two passes
+    # symmetric about the hub's axis (_face posts Y +y then -y).
     dia = _cut(plan, "first end", "cutter_dia_mm")
     radius = dia / 2
     woc = _cut(plan, "first end", "radial_woc_mm")
@@ -328,7 +332,6 @@ def context(
             if _cut(plan, name, key) != value:
                 raise ValueError(f"'{name}' {key} is not 'first end''s")
     _agree(plan, "face_cutter_dia_mm", dia)
-    _agree(plan, "face_pass_y_mm", g["hub_nominal"] / 2)
     _agree(plan, "face_woc_mm", radius)
     # The deepest an end is faced: the longest hub, the most off-centre bond
     # and the thinnest strap, down to the nominal end height.
@@ -341,11 +344,14 @@ def context(
     )
     if not math.isclose(depth, p["face_depth_max_mm"], abs_tol=1e-6):
         raise ValueError("'first end' axial_doc_mm is not process.face_depth_max_mm")
-    y = p["face_pass_y_mm"]
-    # The first pass takes the cutter's radius less the hub's far side's
-    # part, at most the plan's width.
-    if min(y + radius, land_max / 2) - max(y - radius, -land_max / 2) > woc + 1e-6:
-        raise ValueError("a face pass takes more than the plan's radial_woc_mm")
+    import _cam_face
+
+    corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+    ys = _cam_face.stations((-land_max / 2, land_max / 2), radius, corner, woc, FACE_OVERHANG_MM)
+    if len(ys) != 2 or ys[1] != -ys[0]:
+        raise ValueError(f"the hub end's face passes {ys} are not two about its axis")
+    y = ys[0]
+    _agree(plan, "face_pass_y_mm", y)
     x = p["face_pass_x_mm"]
     if x <= land_max / 2 + radius:
         raise ValueError("process.face_pass_x_mm: the passes start on the hub")
@@ -667,6 +673,8 @@ def context(
                     "y": [-land_max / 2, land_max / 2],
                     "max_engagement": woc,
                     "radius": radius,
+                    "corner": corner,
+                    "overhang": FACE_OVERHANG_MM,
                     "span": 2 * land_max / 2,
                 },
             ],

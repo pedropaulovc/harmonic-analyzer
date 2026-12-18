@@ -118,7 +118,8 @@ MACHINE_Z_TOP_MM = 0.0
 # ends, and end passes this far clear of its faces, so every plunge and
 # stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# Faces' flat end (inside the end mill's corner) reaches at least this far
+# past the faces the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -297,21 +298,6 @@ def _pecked(
         lines.append(f"G1 Z{z:.3f} F{{feed}}")
         previous = z
     return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _face(
@@ -744,23 +730,17 @@ def context(
         run_x_flipped[0] - r - APPROACH_MM,
         run_x_flipped[1] + r + APPROACH_MM,
     )
-    square_ys = _stations((-section, 0.0), r, step_max)
-    front_ys = _stations((-height_top, 0.0), r, step_max)
-    height_ys = _stations((-depth_top, 0.0), r, step_max)
-    rail_ys = _stations((-height, 0.0), r, step_max)
+    import _cam_face
+
+    face_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+    face_spans = ((-section, 0.0), (-height_top, 0.0), (-depth_top, 0.0), (-height, 0.0))
+    square_ys, front_ys, height_ys, rail_ys = face_ys = [
+        _cam_face.stations(y, r, face_corner, step_max, FACE_OVERHANG_MM) for y in face_spans
+    ]
     # The faces' declared cut is the deepest level and the widest pass any
-    # of them takes: every level of a face is one equal step, every pass one
-    # equal width (the first engages its width, the cutter overhanging the
-    # edge; the last ends FACE_OVERHANG_MM past the other edge).
-    widest = max(
-        (y[1] - y[0] + FACE_OVERHANG_MM) / len(ys)
-        for y, ys in (
-            ((-section, 0.0), square_ys),
-            ((-height_top, 0.0), front_ys),
-            ((-depth_top, 0.0), height_ys),
-            ((-height, 0.0), rail_ys),
-        )
-    )
+    # of them takes: every level of a face is one equal step, and each face's
+    # first pass, the cutter standing out past the edge, bites the most.
+    widest = max(y[1] - ys[0] + r for y, ys in zip(face_spans, face_ys))
     if not math.isclose(widest, step_max, abs_tol=PLAN_TOL_MM):
         raise ValueError(
             f"the widest face pass is {widest:.4f}, not process.face_stepover_max_mm"
@@ -985,6 +965,7 @@ def context(
                         "y": list(y),
                         "max_engagement": step_max,
                         "radius": r,
+                        "corner": face_corner,
                         "span": blank_min,
                         "overhang": FACE_OVERHANG_MM,
                     },

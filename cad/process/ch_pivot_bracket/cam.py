@@ -125,7 +125,8 @@ MACHINE_Z_TOP_MM = 0.0
 # Face passes start and finish with the cutter this far clear of the part's
 # ends, so every plunge and stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# Faces' passes reach with the end mill's flat end (inside its corner
+# chamfer) at least this far past both edges of the face.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -311,27 +312,14 @@ def _pecked(
     return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
 
 
-def _stepover(y: tuple[float, float], max_step: float) -> tuple[int, float]:
-    """(passes, stepover) of a zigzag face across ``y`` (low, high): equal
-    widths, each at most ``max_step``, reaching ``FACE_OVERHANG_MM`` past
-    both edges. Every pass engages at most the stepover: the first one's
-    edge runs one stepover inside the high edge, the last one's overhangs."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    return n, span / n
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    n, step = _stepover(y, max_step)
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
+def _bite(y: tuple[float, float], ys: list[float], radius: float) -> float:
+    """The most stock any pass of a zigzag face across ``y`` at ``ys`` (high
+    to low) takes that no earlier pass cut, the first included."""
+    cut_to, most = y[1], 0.0
+    for c in ys:
+        low = max(y[0], c - radius)
+        most, cut_to = max(most, cut_to - low), min(cut_to, low)
+    return most
 
 
 def _face(
@@ -832,17 +820,24 @@ def context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
+    import _cam_face
+
+    em_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+
+    def stations(y: tuple[float, float], max_step: float) -> list[float]:
+        return _cam_face.stations(y, r, em_corner, max_step, FACE_OVERHANG_MM)
+
     # The faces at the cap; ch-pivot-bracket-06-step's foot end and step at
-    # their own (unchanged, chart) stepover.
-    lying_ys = _stations((-section, 0.0), r, face_cap)
-    inboard_ys = _stations((-west_level, 0.0), r, face_cap)
-    width_face_ys = _stations((-inboard_level, 0.0), r, face_cap)
-    seat_ys = _stations((-width, 0.0), r, face_cap)
-    _agree(plan, "lying_stepover_mm", _stepover((-section, 0.0), face_cap)[1])
-    _agree(plan, "inboard_stepover_mm", _stepover((-west_level, 0.0), face_cap)[1])
-    _agree(plan, "width_stepover_mm", _stepover((-inboard_level, 0.0), face_cap)[1])
-    _agree(plan, "seat_stepover_mm", _stepover((-width, 0.0), face_cap)[1])
-    width_ys = _stations((-width, 0.0), r, step_max)
+    # their own (chart) stepover.
+    lying_ys = stations((-section, 0.0), face_cap)
+    inboard_ys = stations((-west_level, 0.0), face_cap)
+    width_face_ys = stations((-inboard_level, 0.0), face_cap)
+    seat_ys = stations((-width, 0.0), face_cap)
+    _agree(plan, "lying_stepover_mm", _bite((-section, 0.0), lying_ys, r))
+    _agree(plan, "inboard_stepover_mm", _bite((-west_level, 0.0), inboard_ys, r))
+    _agree(plan, "width_stepover_mm", _bite((-inboard_level, 0.0), width_face_ys, r))
+    _agree(plan, "seat_stepover_mm", _bite((-width, 0.0), seat_ys, r))
+    width_ys = stations((-width, 0.0), step_max)
     blank_x = run((0.0, blank_max))
     # The step: X passes from beside the far end to the foot top's station
     # (the cutter's edge on it) and back; their stepovers at the wall sweep
@@ -1180,6 +1175,7 @@ def context(
                         "y": list(y),
                         "max_engagement": engagement,
                         "radius": r,
+                        "corner": em_corner,
                         "span": span,
                         "overhang": FACE_OVERHANG_MM,
                     },

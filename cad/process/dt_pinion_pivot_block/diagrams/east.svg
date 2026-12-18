@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the right end, the block's front face (+X): +Y (toward the fixed jaw, machined B) right, +X out of the page, K behind (plumbed square to fixed-jaw top). Blank upright on two 1/2 in parallels (50.8 px; moving-side parallel immediately inside the 1-1/8 in riser parallel at x=173.65..186.35, 6.35 px under raw sawn top), edge_top_max_mm 28.194 (112.78 px, x=180..292.78), machined B against fixed jaw (x=292.78), raw sawn top against 3/16 in vise rod (Ø4.7625 = 19.05 px, r=9.53, cx=170.48, cy=286.18) resting on 1-1/8 in parallel (114.30 px tall, x=160.95..173.65, y=295.70..410) against moving jaw (x=110.95..160.95). The 1/2 in end mill (50.8 px, drawn short to a break) on dt-pinion-pivot-block-02-east-end's first level Z 1.270 (Z .0500), pass Y -10.866 (Y -.4278, cx=249.32), entering at K, +X toward you. -->
+  <!-- 4 px/mm. Across the jaws seen from the right end, the block's front face (+X): +Y (toward the fixed jaw, machined B) right, +X out of the page, K behind (plumbed square to fixed-jaw top). Blank upright on two 1/2 in parallels (50.8 px; moving-side parallel immediately inside the 1-1/8 in riser parallel at x=173.65..186.35, 6.35 px under raw sawn top), edge_top_max_mm 28.194 (112.78 px, x=180..292.78), machined B against fixed jaw (x=292.78), raw sawn top against 3/16 in vise rod (Ø4.7625 = 19.05 px, r=9.53, cx=170.48, cy=286.18) resting on 1-1/8 in parallel (114.30 px tall, x=160.95..173.65, y=295.70..410) against moving jaw (x=110.95..160.95). The 1/2 in end mill (50.8 px, drawn short to a break) on dt-pinion-pivot-block-02-east-end's first level Z 1.270 (Z .0500), pass Y -12.700 (Y -.5000, cx=241.98), entering at K, +X toward you. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">{{setup.east-end}} (dt-pinion-pivot-block-02-east-end), 4 px/mm: upright, B fixed + 3/16 in vise rod on 1-1/8 in ||; skim E</text>
   <text class="title" x="40" y="50">Across the jaws, from the right end, the front face (+X toward you; K behind)</text>
@@ -21,12 +21,12 @@
   <text class="datum-label" x="297.78" y="168">Y0 (B)</text>
   <text class="label-halo" x="236.39" y="230" text-anchor="middle">blank</text>
   <text class="label-halo" x="236.39" y="334" text-anchor="middle">west waste</text>
-  <path class="cutter" d="M274.72 129.07L274.72 66L267.46 63L260.2 66L252.95 63L245.69 66L238.43 63L231.18 66L223.92 66L223.92 129.07A25.4 6.1 0 0 0 274.72 129.07Z"/>
+  <path class="cutter" d="M267.38 129.07L267.38 66L260.12 63L252.86 66L245.61 63L238.35 66L231.09 63L223.84 66L216.58 66L216.58 129.07A25.4 6.1 0 0 0 267.38 129.07Z"/>
   <text class="label" x="20" y="84">1/2 in end mill, level 1</text>
-  <text class="label" x="20" y="100">(Z .0500), pass Y -.4278:</text>
+  <text class="label" x="20" y="100">(Z .0500), pass Y -.5000:</text>
   <text class="label" x="20" y="116">+X, out of the page</text>
-  <line class="leader" x1="172" y1="106" x2="223" y2="106"/>
-  <circle class="leader-dot" cx="223" cy="106" r="2"/>
+  <line class="leader" x1="172" y1="106" x2="222" y2="106"/>
+  <circle class="leader-dot" cx="222" cy="106" r="2"/>
   <text class="label" x="12" y="182">3/16 in vise rod</text>
   <text class="label" x="12" y="198">on 1-1/8 in ||</text>
   <text class="label" x="12" y="214">(1/16 in proud)</text>

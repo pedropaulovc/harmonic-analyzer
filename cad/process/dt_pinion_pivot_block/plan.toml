@@ -144,10 +144,12 @@ face_step_max_mm = 1.27
 # Facing: the 1/2 in carbide end mill, Haas 03-0060 (shop
 # endmill-ferrous-1-2-var-4fl) at the chart setting
 # endmill-ferrous-1-2-var-4fl-1018-cf-haas (shop common.toml; chart setting,
-# NOT measured; the dechatter session #4074 replaces it), equal passes across
-# the face no wider than .250 in (half the cutter, the Haas chart's
-# side-milling ae of 0.5 × D), the first engaging one stepover and the last
-# overhanging the far edge; the zigzag climbs on every other pass.
+# NOT measured; the dechatter session #4074 replaces it), passes across the
+# face no wider than .250 in (half the cutter, the Haas chart's side-milling
+# ae of 0.5 × D): each pass's bite (the first included) at most that,
+# neighbouring passes' flat ends (inside the .020 corner chamfer) overlapping
+# and the outer ones reaching past both edges; the zigzag climbs on every
+# other pass.
 face_cutter_dia_mm = 12.7
 face_stepover_max_mm = 6.35
 # Stock tops the programs start from (cam.py checks them): dt-pinion-pivot-block-03-top-holds the longest

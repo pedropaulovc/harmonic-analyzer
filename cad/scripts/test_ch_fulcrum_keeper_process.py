@@ -333,7 +333,7 @@ def _step_with(ctx: dict, change) -> dict:
 @pytest.mark.parametrize(
     ("change", "detail"),
     [
-        (lambda line: line.replace("Y-13.970", "Y-8.120"), "radial > 0.263"),
+        (lambda line: line.replace("Y-13.970", "Y-5.080"), "radial > 0.292"),
         (
             lambda line: {"G0 X12.116 Y8.890": "G0 X12.116 Y-22.860"}.get(
                 line, "G1 Y8.890 F{feed}" if line.startswith("G1 Y-22.860") else line

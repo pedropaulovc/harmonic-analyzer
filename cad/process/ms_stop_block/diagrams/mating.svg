@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- To scale at 4 px/mm (height_top_mm = 18.542 mm = 74.2 px across jaws). The 1/2 in end mill Ø12.7 (milling_cuts "mating face") = 50.8 px, on ms-stop-block-03-mating's second pass, its end on the last level; at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. -->
+  <!-- To scale at 4 px/mm (height_top_mm = 18.542 mm = 74.2 px across jaws). The 1/2 in end mill Ø12.7 (milling_cuts "mating face") = 50.8 px, on ms-stop-block-03-mating's second pass, Y −12.192, its end on the last level; at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="16" y="22">{{setup.mating-face-depth}} (ms-stop-block-03-mating): face the mating face down to the depth</text>
   <!-- Rule T22: machined LOCATING EDGE (square to BACK) sits against the fixed jaw while the 1/8 in vise rod (3.175 mm, 12.7 px) on the third 1-1/2 in parallel bears on the raw top, seating BACK flat on the two inner parallels. -->
@@ -15,11 +15,11 @@
   <rect class="part-kept" x="162.9" y="128.8" width="74.2" height="48.8"/>
   <rect class="part-removed" x="162.9" y="116.6" width="74.2" height="12.2"/>
   <line class="active-face" x1="162.9" y1="128.8" x2="237.1" y2="128.8"/>
-  <path class="cutter" d="M174.6 44 L174.6 122.7 A25.4 6.1 0 0 0 225.4 122.7 L225.4 44 L219.1 40 L206.3 48 L193.7 40 L180.9 48 L174.6 44 Z"/>
-  <line class="arrow" x1="230" y1="70" x2="270" y2="70"/>
+  <path class="cutter" d="M162.9 44 L162.9 122.7 A25.4 6.1 0 0 0 213.7 122.7 L213.7 44 L207.4 40 L194.6 48 L182.0 40 L169.2 48 L162.9 44 Z"/>
+  <line class="arrow" x1="218.3" y1="70" x2="258.3" y2="70"/>
   <text class="label" x="420.0" y="70.0">1/2 in end mill; passes along the jaws, stepping over →</text>
-  <line class="leader" x1="416.0" y1="66.0" x2="176.6" y2="86.6"/>
-  <circle class="leader-dot" cx="176.6" cy="86.6" r="2.5"/>
+  <line class="leader" x1="416.0" y1="66.0" x2="164.9" y2="86.6"/>
+  <circle class="leader-dot" cx="164.9" cy="86.6" r="2.5"/>
   <text class="label" x="420.0" y="110.0">MATING face, faced in levels</text>
   <line class="leader" x1="416.0" y1="106.0" x2="215.2" y2="128.8"/>
   <circle class="leader-dot" cx="215.2" cy="128.8" r="2.5"/>

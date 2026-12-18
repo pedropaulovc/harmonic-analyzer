@@ -155,7 +155,8 @@ MACHINE_Z_TOP_MM = 0.0
 # ends, and end passes this far clear of its faces, so every plunge and
 # stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# Faces' flat end (inside the end mill's corner) reaches at least this far
+# past the faces the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -357,21 +358,6 @@ def _counterbore(xy: list[float], top: float, floor: float, orbit: float) -> lis
         f"G0 Z{r_plane:.3f}",
         f"G0 Z{clear:.3f}",
     ]
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _face(
@@ -1053,7 +1039,10 @@ def context(
         }
 
     face_x = (-bar_max - r - APPROACH_MM, skim + r + APPROACH_MM)
-    bar_ys = _stations((-bar_t, 0.0), r, step_max)
+    import _cam_face
+
+    face_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+    bar_ys = _cam_face.stations((-bar_t, 0.0), r, face_corner, step_max, FACE_OVERHANG_MM)
     beside = (-height - r - APPROACH_MM, r + APPROACH_MM)
     end_xs = [x + r for x in end_faces]
     clamp_names = list(holes)
@@ -1284,6 +1273,7 @@ def context(
                     "y": [-bar_t, 0.0],
                     "max_engagement": step_max,
                     "radius": r,
+                    "corner": face_corner,
                     "span": bar_min,
                     "overhang": FACE_OVERHANG_MM,
                 },

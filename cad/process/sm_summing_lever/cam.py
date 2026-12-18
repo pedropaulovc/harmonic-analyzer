@@ -224,6 +224,9 @@ UNDER_BLANK_MM = 0.254
 # Facing in the vise: the jaws' top over the parallels, the fixed jaw's
 # thickness (for its keep-out).
 JAW_THICK_MM = 25.0
+# The face end mill's flat end (inside its corner chamfer) reaches at least
+# this far past both of the blank's gripped faces (_cam_face.stations).
+FACE_OVERHANG_MM = 0.5
 # The insert blanks in the vise for their flats: on the vise bed, the two
 # end to end along the fixed jaw, the first .25 in from the jaws' left end,
 # .50 in apart; the 1/4 in end mill in two passes .50 mm either side of
@@ -1964,8 +1967,10 @@ def context(
     face_r = rough_dia / 2
     face_step = _cut(plan, "face a", "radial_woc_mm")
     face_doc = _cut(plan, "face a", "axial_doc_mm")
-    n_face = math.ceil((width_max + face_r) / face_step - 1e-9)
-    face_ys = [_r(face_r - face_step * (k + 1)) for k in range(n_face)]
+    import _cam_face
+
+    face_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+    face_ys = _cam_face.stations((-width_max, 0.0), face_r, face_corner, face_step, FACE_OVERHANG_MM)
     face_x = (-face_r - SAFE_MM, length[1] + face_r + SAFE_MM)
     face_a_levels = _levels(
         p["gate_thickness_max_mm"], p["face_a_thickness_mm"], face_doc
@@ -2507,6 +2512,8 @@ def context(
                     "max_engagement": face_step,
                     "radius": face_r,
                     "span": length[1],
+                    "corner": face_corner,
+                    "overhang": FACE_OVERHANG_MM,
                 },
             ]
         )

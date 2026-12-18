@@ -330,7 +330,7 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
         # The end faced below its height (into the strap's share of the length).
         ("face_first", "G1 Z2.286 F{feed}", "G1 Z2.000 F{feed}", "depth"),
         # Both passes on one side: the far half of the end left standing.
-        ("face_second", "G1 Y-5.080", "G1 Y5.080", "face"),
+        ("face_second", "G1 Y-5.071", "G1 Y5.071", "face"),
         # The F drill stopped inside the hub.
         ("bore", "G1 Z-7.236 F{feed}", "G1 Z-4.000 F{feed}", "holes"),
         # The #47 off its BASIC place.

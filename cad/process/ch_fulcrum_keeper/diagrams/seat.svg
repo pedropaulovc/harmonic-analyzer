@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 5. Hand picture at 5 px/mm (1 in = 127 px), from the right end, looking -X (I at the far end, X0). The blank upright on the 1 in parallels against each jaw (parallel_height_mm, parallel_thickness_mm), gripped on machined F (fixed jaw) and machined N, machined I plumbed against the 1-2-3 block before tightening (square-check.svg), the jaw tops 19.545 over the parallels (upright_grip_mm); drawn 1.38 long (blank_length_max_in) less the seat skim (seat_skim_mm 0.508); F to N .550 (Setup 4); I to raw opposite .730 (Setup 3). Jaws' depth and the vise body are not on record: drawn schematic. ch-fulcrum-keeper-04-seat's facing: the last pass, at Y -8.120 (cutter centre), the one least past the part's edges (its edge 0.5 past N), its tip at Z0, fed +X (toward you), X -8.890 to 27.432; drawn in the view from above at X 0, entering at I. The passes at Y +1.527 and -3.297 (seat_stepover_mm 4.823) come before it and are not drawn. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). The #41 foot hole the setup drills after the facing is drawn where it goes (its spot and drill are not drawn). -->
+  <!-- Setup 5. Hand picture at 5 px/mm (1 in = 127 px), from the right end, looking -X (I at the far end, X0). The blank upright on the 1 in parallels against each jaw (parallel_height_mm, parallel_thickness_mm), gripped on machined F (fixed jaw) and machined N, machined I plumbed against the 1-2-3 block before tightening (square-check.svg), the jaw tops 19.545 over the parallels (upright_grip_mm); drawn 1.38 long (blank_length_max_in) less the seat skim (seat_skim_mm 0.508); F to N .550 (Setup 4); I to raw opposite .730 (Setup 3). Jaws' depth and the vise body are not on record: drawn schematic. ch-fulcrum-keeper-04-seat's facing: the last of three passes, at Y -13.970 (cutter centre), on N's line, its tip at Z0, fed +X (toward you), X -8.890 to 27.432; drawn in the view from above at X 0, entering at I. The passes at Y 0.000 and -6.350 before it (each biting at most seat_stepover_mm; the end mill's flat end reaches 5.842 past F and N) are not drawn. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). The #41 foot hole the setup drills after the facing is drawn where it goes (its spot and drill are not drawn). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">{{setup.seat-foot-hole}} (ch-fulcrum-keeper-04-seat): the seat faced</text>
   <rect class="fixture-vise" x="40" y="392" width="249.85" height="18"/>
@@ -13,7 +13,7 @@
   <rect class="part-kept" x="130" y="92.24" width="69.85" height="172.76"/>
   <rect class="part-removed" x="130" y="89.7" width="69.85" height="2.54"/>
   <line class="active-face" x1="130" y1="92.24" x2="199.85" y2="92.24"/>
-  <path class="cutter" d="M191 84.62L191 34L187.03 37L183.06 34L179.09 37L175.12 34L171.16 37L167.19 34L163.22 37L159.25 34L155.28 37L151.31 34L147.34 37L143.38 34L139.41 37L135.44 34L131.47 37L127.5 34L127.5 84.62A31.75 7.62 0 0 0 191 84.62Z"/>
+  <path class="cutter" d="M161.75 84.62L161.75 34L157.78 37L153.81 34L149.84 37L145.87 34L141.91 37L137.94 34L133.97 37L130 34L126.03 37L122.06 34L118.09 37L114.13 34L110.16 37L106.19 34L102.22 37L98.25 34L98.25 84.62A31.75 7.62 0 0 0 161.75 84.62Z"/>
   <text class="label" x="301.28" y="50">1/2 in end mill on the seat's last pass, fed +X (toward you)</text>
   <line class="leader" x1="195.85" y1="91.24" x2="301.28" y2="75.04"/>
   <circle class="leader-dot" cx="195.85" cy="91.24" r="2"/>
@@ -25,9 +25,9 @@
   <text class="datum-label" x="464" y="318" text-anchor="end">X0: I</text>
   <line class="datum" x1="464" y1="230" x2="568.71" y2="230"/>
   <text class="datum-label" x="572.71" y="234">Y0: F</text>
-  <circle class="cutter" cx="470" cy="270.6" r="31.75"/>
-  <line class="arrow" x1="480" y1="270.6" x2="512" y2="270.6"/>
-  <text class="label" x="410" y="339.85">1/2 in end mill: last pass, Y −.3197, fed +X</text>
+  <circle class="cutter" cx="470" cy="299.85" r="31.75"/>
+  <line class="arrow" x1="480" y1="299.85" x2="512" y2="299.85"/>
+  <text class="label" x="410" y="339.85">1/2 in end mill: last pass, Y −.5500, fed +X</text>
   <text class="label" x="410" y="371.28">Looking along the jaws from the right end (−X):</text>
   <text class="label" x="410" y="389.28">I at the far end (X0); F at the fixed jaw, on your right.</text>
 </svg>

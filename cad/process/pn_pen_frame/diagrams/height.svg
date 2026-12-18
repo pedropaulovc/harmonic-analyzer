@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 4 px/mm from the blank's skimmed .355 in (9.017 mm, face_level_mm) thickness. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Drawn at pn-pen-frame-03-height's last level, Z1.5800 (40.132 mm), on its second pass, Y-.1247 (-3.168 mm from fixed jaw Y0; the first, at Y.0626, hangs over the fixed jaw); hatched: the levels from the longest blank's 43.942 (upright_top_max_mm). Machined BK flat against the fixed jaw, T down on two inner 1/2 in parallels (end_parallel_height_mm; rule T-grip, the plan's Grip note: the jaw tops 1.2695 above them, .3105 under the last level), 1/8 in vise rod (part-rest) on a 1 in parallel (end_rod_parallel_height_mm) against the moving jaw pressing raw Front mid-grip. The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, to scale at 4 px/mm from the blank's skimmed .355 in (9.017 mm, face_level_mm) thickness. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). Drawn at pn-pen-frame-03-height's last level, Z1.5800 (40.132 mm), on its second pass, Y-.4050 (-10.287 mm from fixed jaw Y0; the first, at Y.0500, hangs over the fixed jaw); hatched: the levels from the longest blank's 43.942 (upright_top_max_mm). Machined BK flat against the fixed jaw, T down on two inner 1/2 in parallels (end_parallel_height_mm; rule T-grip, the plan's Grip note: the jaw tops 1.2695 above them, .3105 under the last level), 1/8 in vise rod (part-rest) on a 1 in parallel (end_rod_parallel_height_mm) against the moving jaw pressing raw Front mid-grip. The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="780" height="520"/>
   <text class="title" x="20" y="24">pn-pen-frame-03-height, across the jaws, to scale (4 px/mm): T down, BK on fixed jaw + rod, B faced</text>
   <rect class="fixture-vise" x="179.27" y="495" width="228.76" height="14"/>
@@ -13,7 +13,7 @@
   <text class="label-on-clamp" x="224.27" y="335.22" text-anchor="middle">moving jaw</text>
   <text class="label-on-clamp" x="363.03" y="335.22" text-anchor="middle">fixed jaw</text>
   <rect class="part-removed" x="281.97" y="268.43" width="36.07" height="15.24"/>
-  <path class="cutter" d="M330.76 277.58L330.76 182.07L326.53 185.07L322.3 182.07L318.06 185.07L313.83 182.07L309.6 185.07L305.36 182.07L301.13 185.07L296.9 182.07L292.66 185.07L288.43 182.07L284.2 185.07L279.96 182.07L279.96 277.58A25.4 6.1 0 0 0 330.76 277.58Z"/>
+  <path class="cutter" d="M302.28 277.58L302.28 182.07L298.05 185.07L293.82 182.07L289.58 185.07L285.35 182.07L281.12 185.07L276.88 182.07L272.65 185.07L268.42 182.07L264.18 185.07L259.95 182.07L255.72 185.07L251.48 182.07L251.48 277.58A25.4 6.1 0 0 0 302.28 277.58Z"/>
   <line class="datum" x1="318.03" y1="40" x2="318.03" y2="315.22"/>
   <text class="datum-label" x="324" y="52">Y0 fixed jaw (BK)</text>
   <line class="datum" x1="230" y1="444.2" x2="278" y2="444.2"/>
@@ -22,9 +22,9 @@
   <line class="datum" x1="230" y1="283.67" x2="278" y2="283.67"/>
   <text class="datum-label" x="226" y="288.67" text-anchor="end">Z {{cad.top_face_height_mm:in.4dot}}</text>
   <text class="label" x="430" y="142">1/2 in end mill at the last level,</text>
-  <text class="label" x="430" y="158">second pass Y-.1247, into the page</text>
-  <line class="leader" x1="428" y1="168" x2="330.76" y2="233.67"/>
-  <circle class="leader-dot" cx="330.76" cy="233.67" r="2"/>
+  <text class="label" x="430" y="158">second pass Y-.4050, into the page</text>
+  <line class="leader" x1="428" y1="168" x2="302.28" y2="233.67"/>
+  <circle class="leader-dot" cx="302.28" cy="233.67" r="2"/>
   <text class="label" x="450" y="226">T down on two inner 1/2 in parallels,</text>
   <text class="label" x="450" y="242">BK flat against the fixed jaw.</text>
   <text class="label" x="450" y="258">Levels of {{process.face_step_max_mm:in.3dot}} max down to</text>

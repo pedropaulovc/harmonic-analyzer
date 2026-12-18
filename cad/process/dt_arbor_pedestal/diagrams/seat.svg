@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- 3 px/mm. Across the jaws seen from the RIGHT end: +Y (the fixed jaw, W) right, +X out of the page (F faces you; X0, machined N, away). Plan of the seat from above, fixed jaw at the top. The blank stands on two 1/2 in parallels (seat_parallel_height_mm 12.7 = 38.10 px, bridging the vise's central leadscrew channel); jaw tops seat_grip_mm 32.245 (96.74 px) above parallels; blank_length_max_mm 57.912 (173.74 px), seat skim 0.508 (1.52 px). Machined N (away) plumbed square to fixed-jaw top with combination square + .002 feeler before tightening. The 1/2 in end mill (38.1 px, 12 % end arc) on dt-arbor-pedestal-03-seat's one level Z0 (y=169.68), pass Y -11.932 (Y -.4698), running +X toward you; drawn short to a break. -->
+  <!-- 3 px/mm. Across the jaws seen from the RIGHT end: +Y (the fixed jaw, W) right, +X out of the page (F faces you; X0, machined N, away). Plan of the seat from above, fixed jaw at the top. The blank stands on two 1/2 in parallels (seat_parallel_height_mm 12.7 = 38.10 px, bridging the vise's central leadscrew channel); jaw tops seat_grip_mm 32.245 (96.74 px) above parallels; blank_length_max_mm 57.912 (173.74 px), seat skim 0.508 (1.52 px). Machined N (away) plumbed square to fixed-jaw top with combination square + .002 feeler before tightening. The 1/2 in end mill (38.1 px, 12 % end arc) on dt-arbor-pedestal-03-seat's one level Z0 (y=169.68), pass Y -12.700 (Y -.5000), running +X toward you; drawn short to a break. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">{{setup.seat-hold-down-hole}} (dt-arbor-pedestal-03-seat), 3 px/mm: face seat on 1/2 in parallels, N plumbed</text>
   <rect class="fixture-vise" x="64.18" y="380" width="211.63" height="14"/>
@@ -17,14 +17,14 @@
   <rect class="part-kept" x="134.19" y="169.68" width="71.63" height="172.22"/>
   <rect class="part-removed" x="134.19" y="168.16" width="71.63" height="1.52"/>
   <line class="active-face" x1="134.19" y1="169.68" x2="205.81" y2="169.68"/>
-  <path class="cutter" d="M189.06 165.11L189.06 85L150.96 85L150.96 165.11A19.05 4.57 0 0 0 189.06 165.11Z"/>
+  <path class="cutter" d="M186.77 165.11L186.77 85L148.67 85L148.67 165.11A19.05 4.57 0 0 0 186.77 165.11Z"/>
   <line class="leader" x1="290" y1="166" x2="201.81" y2="169.68"/>
   <circle class="leader-dot" cx="201.81" cy="169.68" r="2"/>
   <text class="label" x="294" y="170">the seat: {{process.seat_skim_mm:in.3dot}} off the sawn end; Z0</text>
-  <text class="label" x="294" y="102">1/2 in end mill, Z0, pass Y -.4698:</text>
+  <text class="label" x="294" y="102">1/2 in end mill, Z0, pass Y -.5000:</text>
   <text class="label" x="294" y="118">+X, toward you</text>
-  <line class="leader" x1="290" y1="108" x2="190" y2="120"/>
-  <circle class="leader-dot" cx="190" cy="120" r="2"/>
+  <line class="leader" x1="290" y1="108" x2="186" y2="120"/>
+  <circle class="leader-dot" cx="186" cy="120" r="2"/>
   <text class="label" x="78.19" y="249.16" text-anchor="end">jaw tops</text>
   <text class="label" x="470" y="218">The seat from above:</text>
   <rect class="part-kept" x="520" y="236" width="88.39" height="71.63"/>
@@ -33,7 +33,7 @@
   <line class="datum" x1="514" y1="236" x2="614.39" y2="236"/>
   <text class="datum-label" x="618.39" y="240">Y0: W</text>
   <text class="label" x="370" y="392">Looking along the jaws from the right end: F faces you.</text>
-  <circle class="cutter" cx="520" cy="271.8" r="19.05"/>
+  <circle class="cutter" cx="520" cy="274.09" r="19.05"/>
   <line class="arrow" x1="560" y1="286" x2="600" y2="286"/>
   <text class="label" x="614" y="290">+X</text>
 </svg>

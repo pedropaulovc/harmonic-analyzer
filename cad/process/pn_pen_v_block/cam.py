@@ -150,7 +150,8 @@ MACHINE_Z_TOP_MM = 0.0
 # Face and slot passes start and finish with the cutter this far clear of
 # the part's ends, so every plunge and stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# The end mill's flat end (inside its corner) reaches at least this far past
+# the faces the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # The neck breaks' entry: the chamfer mill's point ramps down this far along
 # X in the air beside the paper end to each pass's level.
@@ -342,21 +343,6 @@ def _pecked(
         lines.append(f"G1 Z{z:.3f} F{{feed}}")
         previous = z
     return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _face(
@@ -1113,11 +1099,18 @@ def context(
     def run(x: tuple[float, float], radius: float = r) -> tuple[float, float]:
         return (x[0] - radius - APPROACH_MM, x[1] + radius + APPROACH_MM)
 
-    bottom_skim_ys = _stations((-wide, 0.0), r, step_max)
-    upright_ys = _stations((-bottom_level, 0.0), r, step_max)
+    import _cam_face
+
+    em_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+
+    def stations(y: tuple[float, float]) -> list[float]:
+        return _cam_face.stations(y, r, em_corner, step_max, FACE_OVERHANG_MM)
+
+    bottom_skim_ys = stations((-wide, 0.0))
+    upright_ys = stations((-bottom_level, 0.0))
     lying_ys = {
-        "back": _stations((-bottom_level, 0.0), r, step_max),
-        "bottom": _stations((-depth, 0.0), r, step_max),
+        "back": stations((-bottom_level, 0.0)),
+        "bottom": stations((-depth, 0.0)),
     }
     step_y = run((-bottom_level, 0.0))
     back_top, front_face_top = wide, front_top
@@ -1396,6 +1389,7 @@ def context(
                         "y": list(y),
                         "max_engagement": step_max,
                         "radius": r,
+                        "corner": em_corner,
                         "span": span,
                         "overhang": FACE_OVERHANG_MM,
                     },

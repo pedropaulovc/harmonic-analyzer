@@ -111,7 +111,8 @@ MACHINE_Z_TOP_MM = 0.0
 # Face passes start and finish with the cutter this far clear of the part's
 # ends, so every plunge and stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# The end mill's flat end (inside its corner) reaches at least this far past
+# the faces the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -294,21 +295,6 @@ def _plunged(
             f"G0 Z{clear:.3f}",
         ]
     return lines
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _face(
@@ -851,10 +837,20 @@ def context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    edge_ys = _stations((-t_max, 0.0), r, skim_step)
-    seat_ys = _stations((-t_max, 0.0), r, skim_step)
-    long_ys = _stations((-long_max, 0.0), r, step_max)
-    neck_ys = _stations((-thick, 0.0), r, step_max)
+    import _cam_face
+
+    def corner(tool: str) -> float:
+        return _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == tool))
+
+    em_corner, neck_corner = corner("em-half"), corner("em-half-long")
+
+    def stations(y: tuple[float, float], c: float, step: float) -> list[float]:
+        return _cam_face.stations(y, r, c, step, FACE_OVERHANG_MM)
+
+    edge_ys = stations((-t_max, 0.0), em_corner, skim_step)
+    seat_ys = stations((-t_max, 0.0), em_corner, skim_step)
+    long_ys = stations((-long_max, 0.0), em_corner, step_max)
+    neck_ys = stations((-thick, 0.0), neck_corner, neck_woc)
 
     # mg-magnifying-bracket-03-notch: H faced across the whole blank, then the notch's upper half;
     # mg-magnifying-bracket-04-low: L faced, then the notch's lower half through mg-magnifying-bracket-03-notch's floor. The
@@ -1278,6 +1274,7 @@ def context(
                         "y": list(y),
                         "max_engagement": step,
                         "radius": r,
+                        "corner": em_corner,
                         "span": span,
                         "overhang": FACE_OVERHANG_MM,
                     },
@@ -1419,6 +1416,7 @@ def context(
                         "y": [-thick, 0.0],
                         "max_engagement": neck_woc,
                         "radius": r,
+                        "corner": neck_corner,
                         "span": neck_in - foot_x - 1.0,
                         "overhang": FACE_OVERHANG_MM,
                     },

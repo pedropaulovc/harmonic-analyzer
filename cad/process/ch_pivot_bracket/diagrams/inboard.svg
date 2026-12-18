@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 3 (ch-pivot-bracket-02-inboard). Rule T22 hand picture at 4.5 px/mm. The blank (west_level_mm 17.78 across jaws, blank_section_mm 19.05 tall) on two inner 1-1/4 in parallels (skim_parallel_height_mm 31.75, parallel_thickness_mm 3.175), machined W against the fixed jaw, 1/8 in vise rod (vise_rod_dia_mm 3.175) on a third 1-1/4 in parallel against the moving jaw; jaw tops 13.195 mm over the parallels (skim_grip_mm; rule T-grip: .2105 in under the .730 cut). Jaws' depth and vise body are not on record: drawn schematic. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line. ch-pivot-bracket-02-inboard's middle pass at Y -5.837 wholly over the blank, its tip at Z 18.542 (inboard_skim_mm 0.508 off the top), fed +X (toward you); the passes at Y +0.257 and -11.930 (6.093 apart, inboard_stepover_mm) are not drawn. -->
+  <!-- Setup 3 (ch-pivot-bracket-02-inboard). Rule T22 hand picture at 4.5 px/mm. The blank (west_level_mm 17.78 across jaws, blank_section_mm 19.05 tall) on two inner 1-1/4 in parallels (skim_parallel_height_mm 31.75, parallel_thickness_mm 3.175), machined W against the fixed jaw, 1/8 in vise rod (vise_rod_dia_mm 3.175) on a third 1-1/4 in parallel against the moving jaw; jaw tops 13.195 mm over the parallels (skim_grip_mm; rule T-grip: .2105 in under the .730 cut). Jaws' depth and vise body are not on record: drawn schematic. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line. ch-pivot-bracket-02-inboard's last of three passes, at Y -17.534, its tip at Z 18.542 (inboard_skim_mm 0.508 off the top), fed +X (toward you); the passes at Y 0.000 and -6.350 before it (each biting at most inboard_stepover_mm; the end mill's flat end reaches 5.842 past the fixed-jaw edge and 5.596 past the moving-jaw edge) are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="24">{{setup.inboard-face-i}}, ch-pivot-bracket-02-inboard: W on fixed jaw + vise rod, skim I (4.5 px/mm)</text>
   <rect class="fixture-vise" x="150" y="367.45" width="205" height="16"/>
@@ -14,8 +14,8 @@
   <rect class="part-kept" x="219.99" y="141.13" width="80.01" height="83.44"/>
   <rect class="part-removed" x="219.99" y="138.84" width="80.01" height="2.29"/>
   <line class="active-face" x1="219.99" y1="141.13" x2="300" y2="141.13"/>
-  <path class="cutter" d="M302.3 134.28L302.3 81.56L298.22 84.56L294.14 81.56L290.06 84.56L285.97 81.56L281.89 84.56L277.81 81.56L273.73 84.56L269.65 81.56L265.57 84.56L261.48 81.56L257.4 84.56L253.32 81.56L249.24 84.56L245.16 81.56L245.16 134.28A28.57 6.86 0 0 0 302.30 134.28Z"/>
-  <line class="arrow" x1="239.16" y1="108.56" x2="215.16" y2="108.56"/>
+  <path class="cutter" d="M249.66 134.28L249.66 81.56L245.58 84.56L241.5 81.56L237.42 84.56L233.33 81.56L229.25 84.56L225.17 81.56L221.09 84.56L217.01 81.56L212.93 84.56L208.84 81.56L204.76 84.56L200.68 81.56L196.6 84.56L192.52 81.56L192.52 134.28A28.57 6.86 0 0 0 249.66 134.28Z"/>
+  <line class="arrow" x1="186.52" y1="108.56" x2="162.52" y2="108.56"/>
   <circle class="datum" cx="300" cy="224.57" r="3.5"/>
   <text class="label" x="315" y="46">1/2 in end mill, each pass along the blank,</text>
   <text class="label" x="315" y="62">this one toward you (+X); stepping −Y</text>

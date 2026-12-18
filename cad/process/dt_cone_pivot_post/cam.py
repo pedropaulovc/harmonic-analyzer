@@ -103,8 +103,9 @@ IN = 25.4
 SPOT_DEG = 90.0
 # Jobber and taper-length drills' point (the shop records give the diameter).
 DRILL_POINT_DEG = 118.0
-# A facing circle's cutter edge runs this far past the end it faces, and
-# still covers the end's centre.
+# A facing circle's flat end (the end mill's end inside its corner chamfer,
+# _cam_face.corner_mm) runs this far past the end it faces, and still
+# covers the end's centre.
 FACE_OVER_MM = 0.5
 # Plunges and drill R planes start this far above the stock top.
 SAFE_MM = 1.0
@@ -528,11 +529,14 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         n = math.ceil((highest - face) / step - 1e-9)
         return [_r(face + k * step) for k in range(n - 1, -1, -1)]
 
-    sleeve_circle = g["sleeve_r"] + FACE_OVER_MM - em / 2
-    pad_circle = g["plug_r"] + FACE_OVER_MM - em / 2
+    import _cam_face
+
+    flat = em / 2 - _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "endmill-1-2"))
+    sleeve_circle = g["sleeve_r"] + FACE_OVER_MM - flat
+    pad_circle = g["plug_r"] + FACE_OVER_MM - flat
     for name, radius in (("sleeve", sleeve_circle), ("pad", pad_circle)):
-        if not 0 < radius < em / 2:
-            raise ValueError(f"the {name} facing circle leaves its centre uncut")
+        if not 0 < radius < flat:
+            raise ValueError(f"the {name} facing circle leaves its centre under the end mill's corner")
 
     # Drills and reamers through: the drill's full diameter and the reamer's
     # past the far face.

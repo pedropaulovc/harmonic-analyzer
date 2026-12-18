@@ -781,10 +781,20 @@ A recipe has five parts (and the as-machined declaration, below):
   radial steps and jack positions come from the part's `plan.toml`
   (`[parameters]`, `milling_cuts`), and cutter diameters, speeds and feeds from
   the shop directory. It also places the part in each setup's work frame and lays out
-  the pass stations and depth levels. Values neither record carries are
+  the pass stations and depth levels. Zigzag face passes come from
+  `_cam_face.stations`: the fewest passes whose bites stay within the plan's
+  stepover and whose flat ends (the end mill's radius less the corner chamfer
+  or radius that `cad/config/shop-equipment/tools-cutting.toml` records,
+  `_cam_face.corner_mm`) overlap and reach past both edges by at least the
+  recipe's face overhang; the last pass reaches as far past its edge as the
+  first where that costs no pass, and only the overhang where stock a later
+  operation cuts lies past it (`Beyond.STOCK`). A corner left over an edge
+  would leave its ramp standing there as a lip.
+  Values neither record carries are
   recipe constants with a stated source: the centre drill's geometry, the S2
   strap clearance, the approach clearance, the saw allowance past the blank
-  end, the face overhang past the bar edges, the safe height above the stock
+  end, the face overhang (the flat end's least reach past the bar edges), the
+  safe height above the stock
   and the facing plunge feed. A part dimension typed into the recipe would let
   the NC drift from the CAD.
 - `build(ctx, rt)`: runs inside `freecadcmd` with the

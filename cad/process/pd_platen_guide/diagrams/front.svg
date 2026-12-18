@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 650" width="780" height="650" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the section to scale at 4 px/mm (101.6 px/in), the plan at 1 px/mm, from the rail's sizes: 9.0678 mm across the jaws (height_raw_max_mm), 11.4808 mm above the parallels after the cut. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, Haas 03-0060, shop endmill-ferrous-1-2-var-4fl), drawn 28.45 mm of the 36.32 it stands out of the Weldon holder (half_mill_projection_mm) to a break line, the holder not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-guide-02-front's pass Y-3.218 (-X) at Z0 (11.481 above parallels), the same place in both views: its last level (five levels, Z1.016, .762, .508, .254, 0); the pass least past the rail's edges (.500 mm past the moving-jaw side, 4.6 mm above the jaws). Hatched: what the cut takes, from 12.7508 mm above the parallels. Rule T22: machined U against the fixed jaw; 1/8 in vise rod (3.175 mm, 12.7 px) on a third 1-1/2 in parallel against the raw top at the moving jaw. -->
+  <!-- Hand picture, the section to scale at 4 px/mm (101.6 px/in), the plan at 1 px/mm, from the rail's sizes: 9.0678 mm across the jaws (height_raw_max_mm), 11.4808 mm above the parallels after the cut. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, Haas 03-0060, shop endmill-ferrous-1-2-var-4fl), drawn 28.45 mm of the 36.32 it stands out of the Weldon holder (half_mill_projection_mm) to a break line, the holder not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-guide-02-front's pass Y-9.929 (-X) at Z0 (11.481 above parallels), the same place in both views: its last level (five levels, Z1.016, .762, .508, .254, 0); the pass least past the rail's edges (7.211 mm past the moving-jaw side, the end mill's flat end 6.703, 4.6 mm above the jaws; the other, Y1.255, 7.605 mm over the fixed jaw). Hatched: what the cut takes, from 12.7508 mm above the parallels. Rule T22: machined U against the fixed jaw; 1/8 in vise rod (3.175 mm, 12.7 px) on a third 1-1/2 in parallel against the raw top at the moving jaw. -->
   <rect class="paper" x="0" y="0" width="780" height="650"/>
   <text class="title" x="20" y="24">pd-platen-guide-02-front: U on fixed jaw + vise rod, skim front face F (to scale, 4 px/mm)</text>
   <rect class="fixture-vise" x="161.03" y="470" width="228.97" height="14"/>
@@ -16,8 +16,8 @@
   <text class="datum-label" x="396" y="304.22">Y0 the fixed</text>
   <text class="datum-label" x="396" y="320.22">jaw's face (U)</text>
   <rect class="part-removed" x="263.73" y="266.6" width="36.27" height="5.08"/>
-  <path class="cutter" d="M312.53 265.58L312.53 157.88L308.30 160.88L304.06 157.88L299.83 160.88L295.60 157.88L291.36 160.88L287.13 157.88L282.90 160.88L278.66 157.88L274.43 160.88L270.20 157.88L265.96 160.88L261.73 157.88L261.73 265.58A25.4 6.1 0 0 0 312.53 265.58Z"/>
-  <line class="centre-line" x1="287.13" y1="143.88" x2="287.13" y2="283.68"/>
+  <path class="cutter" d="M285.69 265.58L285.69 157.88L281.46 160.88L277.22 157.88L272.99 160.88L268.76 157.88L264.52 160.88L260.29 157.88L256.06 160.88L251.82 157.88L247.59 160.88L243.36 157.88L239.12 160.88L234.89 157.88L234.89 265.58A25.4 6.1 0 0 0 285.69 265.58Z"/>
+  <line class="centre-line" x1="260.29" y1="143.88" x2="260.29" y2="283.68"/>
   <line class="datum" x1="125.03" y1="271.68" x2="157.03" y2="271.68"/>
   <text class="datum-label" x="121.03" y="276.68" text-anchor="end">Z0, the</text>
   <text class="datum-label" x="121.03" y="292.68" text-anchor="end">skimmed</text>
@@ -28,16 +28,16 @@
   <rect class="clamp" x="518.59" y="98.25" width="158.67" height="16"/>
   <rect class="part-rest" x="521.73" y="95.07" width="152.4" height="3.18"/>
   <rect class="part-kept" x="460" y="86" width="275.84" height="9.07"/>
-  <circle class="cutter" cx="598" cy="89.22" r="6.35"/>
+  <circle class="cutter" cx="598" cy="95.93" r="6.35"/>
   <line class="arrow" x1="630" y1="126.25" x2="560" y2="126.25"/>
   <line class="datum" x1="734.32" y1="64" x2="734.32" y2="118.25"/>
   <text class="datum-label" x="738.32" y="90">X0</text>
   <text class="label" x="440" y="148.25">Arrowed: this pass runs -X, along the rail;</text>
   <text class="label" x="440" y="164.25">the passes zigzag across it, end to end.</text>
-  <text class="label" x="440" y="188.25">1/2 in end mill, pd-platen-guide-02-front's pass Y-.1267,</text>
+  <text class="label" x="440" y="188.25">1/2 in end mill, pd-platen-guide-02-front's pass Y-.3909,</text>
   <text class="label" x="440" y="204.25">its last level, Z0</text>
-  <line class="leader" x1="438" y1="184.25" x2="312.53" y2="231.68"/>
-  <circle class="leader-dot" cx="312.53" cy="231.68" r="2"/>
+  <line class="leader" x1="438" y1="184.25" x2="285.69" y2="231.68"/>
+  <circle class="leader-dot" cx="285.69" cy="231.68" r="2"/>
   <text class="label" x="440" y="234.25">Machined U on fixed jaw, marked LEFT end at</text>
   <text class="label" x="440" y="250.25">RIGHT; 1/8 in vise rod on raw top at moving jaw.</text>
   <text class="label" x="440" y="266.25">Five levels: {{process.front_skim_mm:in.3dot}} off; it becomes F.</text>

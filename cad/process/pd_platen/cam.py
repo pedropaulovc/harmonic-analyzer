@@ -126,7 +126,8 @@ APPROACH_MM = 2.54
 # measurement 2026-12-08, #4225). The cutter still meets the blank's edge
 # at the cutting feed from the air.
 EDGE_Y_APPROACH_MM = 1.0
-# Faces reach at least this far past the stock's long edges.
+# Faces' flat end (inside the end mill's corner) reaches at least this far
+# past the stock's long edges.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -328,21 +329,6 @@ def _counterbore(
         f"G0 Z{r_plane:.3f}",
         f"G0 Z{clear:.3f}",
     ]
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _face(
@@ -929,7 +915,10 @@ def context(
 
     # pd-platen-01-bar-skim: the bar's top over the seat, passes along X across the bar's
     # whole width; the plunge off the bar's back edge.
-    bar_ys = _stations(bar_y, r, step_max)
+    import _cam_face
+
+    face_corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
+    bar_ys = _cam_face.stations(bar_y, r, face_corner, step_max, FACE_OVERHANG_MM)
     bar_lead = bar_y[1] + r + APPROACH_MM
     if not (free_x[0] <= seat[0] - r and seat[1] + r <= free_x[1]):
         raise ValueError("the bar skim reaches a step clamp's zone")
@@ -938,7 +927,7 @@ def context(
     face_x = (blank_x[0] - r - APPROACH_MM, blank_x[1] + r + APPROACH_MM)
     if not (free_x[0] <= face_x[0] - r and face_x[1] + r <= free_x[1]):
         raise ValueError("the face passes reach a step clamp's zone")
-    face_ys = _stations(blank_y, r, step_max)
+    face_ys = _cam_face.stations(blank_y, r, face_corner, step_max, FACE_OVERHANG_MM)
     # Edges, the plate on the cutter's left: the left edge passes -Y, the
     # right +Y, the front (toward the operator) +X, the back -X. The left
     # and right passes run past the largest blank; the front and back ones,
@@ -1117,6 +1106,7 @@ def context(
                     "y": list(y),
                     "max_engagement": step_max,
                     "radius": r,
+                    "corner": face_corner,
                     "span": span,
                     "overhang": FACE_OVERHANG_MM,
                 },

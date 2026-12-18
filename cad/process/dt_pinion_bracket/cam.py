@@ -122,7 +122,8 @@ DRILL_POINT_DEG = 118.0
 # Face passes start and finish with the cutter this far clear of the part's
 # ends, so every plunge and stepover link is in the air beside it.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# Faces' flat end (the end mill's end inside its corner chamfer) reaches at
+# least this far past the faces the jaws grip.
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
@@ -202,9 +203,13 @@ def _setting(
     return rpm, feed
 
 
+def _ref(plan: dict[str, Any], tool: str) -> str:
+    """The shop key of the plan's tool ``tool``."""
+    return next(t["ref"] for t in plan["tools"] if t["id"] == tool)
+
+
 def _shop_tool(plan: dict[str, Any], shop: dict[str, Any], tool: str) -> dict[str, Any]:
-    ref = next(t["ref"] for t in plan["tools"] if t["id"] == tool)
-    return shop["tools"][ref]
+    return shop["tools"][_ref(plan, tool)]
 
 
 def _levels(top: float, bottom: float, max_step: float) -> list[float]:
@@ -316,21 +321,6 @@ def _reamed(xy: list[float], top: float, tip: float, clear: float) -> list[str]:
         f"G1 Z{r_plane:.3f} F{{feed}}",
         f"G0 Z{clear:.3f}",
     ]
-
-
-def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
-    """Zigzag pass stations across the face ``y`` (low, high), from its high
-    side: each pass takes the same width, at most ``max_step``, and together
-    the cutter reaches ``FACE_OVERHANG_MM`` past both edges."""
-    span = y[1] - y[0] + FACE_OVERHANG_MM
-    n = math.ceil(span / max_step - 1e-9)
-    step = span / n
-    if 2 * radius - step < FACE_OVERHANG_MM:
-        raise ValueError(
-            f"a {step:.3f} stepover leaves the first pass short of the edge"
-        )
-    first = y[1] + radius - step
-    return [_r(first - k * step) for k in range(n)]
 
 
 def _face(
@@ -524,8 +514,11 @@ def context(
     def tool_dia(tool: str) -> float:
         return _shop_tool(plan, shop, tool)["diameter_mm"]
 
+    import _cam_face
+
     em, e8 = tool_dia("em-half"), tool_dia("em-eighth")
     r, r8 = em / 2, e8 / 2
+    em_corner = _cam_face.corner_mm(_ref(plan, "em-half"))
     t = p["parallel_thickness_mm"]
 
     # Both straps along the blank's centre line, end to end; the saw cuts
@@ -781,7 +774,7 @@ def context(
         return tool_spec(tool, dia, "endmill", rpm, feed, flutes=6)
 
     # dt-pinion-bracket-02-flat passes: the blank's whole length along X, its width across Y.
-    flat_ys = _stations((-bar_w, 0.0), r, step_max)
+    flat_ys = _cam_face.stations((-bar_w, 0.0), r, em_corner, step_max, FACE_OVERHANG_MM)
     flat_x = (-r - APPROACH_MM, blank_max + r + APPROACH_MM)
     flat_clear = T + CLEAR_MM
     bores = pivots + arbors
@@ -1046,6 +1039,7 @@ def context(
                         "y": [-bar_w, 0.0],
                         "max_engagement": step_max,
                         "radius": r,
+                        "corner": em_corner,
                         "span": blank_min,
                         "overhang": FACE_OVERHANG_MM,
                     },

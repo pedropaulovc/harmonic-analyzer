@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on two 1/2 in parallels (50.8 px), SEAT down, N against the fixed jaw (x=420), raw S (bar_thickness_max_mm 12.7508 = 51.00 px, x=369.00) against the 3/16 in vise rod (Ø4.7625 = 19.05 px, r=9.53, cx=359.48, cy=282.18) resting on a 1-1/8 in parallel (114.30 px tall, x=349.95..362.65, y=291.70..406) against the moving jaw (x=299.95..349.95); moving-side 1/2 in parallel immediately inside the 1-1/8 in parallel (x=362.65..375.35, 6.35 px under S); jaw tops upright_grip_mm 32.245 above parallels (y=226.22). Bar width 57.277 (229.11 px) skimmed top_skim_mm 2.286 (9.14 px): Z0 54.991 above parallels (y=135.24). The 1/2 in end mill (50.8 px) on dt-cone-tip-block-01-top's first level Z1.524 (Z.0600, y=129.14), pass Y-10.267 (Y-.4042, cx=378.93), running -X into the page. -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on two 1/2 in parallels (50.8 px), SEAT down, N against the fixed jaw (x=420), raw S (bar_thickness_max_mm 12.7508 = 51.00 px, x=369.00) against the 3/16 in vise rod (Ø4.7625 = 19.05 px, r=9.53, cx=359.48, cy=282.18) resting on a 1-1/8 in parallel (114.30 px tall, x=349.95..362.65, y=291.70..406) against the moving jaw (x=299.95..349.95); moving-side 1/2 in parallel immediately inside the 1-1/8 in parallel (x=362.65..375.35, 6.35 px under S); jaw tops upright_grip_mm 32.245 above parallels (y=226.22). Bar width 57.277 (229.11 px) skimmed top_skim_mm 2.286 (9.14 px): Z0 54.991 above parallels (y=135.24). The 1/2 in end mill (50.8 px) on dt-cone-tip-block-01-top's first level Z1.524 (Z.0600, y=129.14), pass Y-6.350 (Y-.2500, cx=394.60), running -X into the page. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">{{setup.top-skim}} (dt-cone-tip-block-01-top, T1): skim TOP, N fixed + 3/16 in vise rod on 1-1/8 in || (4 px/mm)</text>
   <rect class="fixture-vise" x="279.95" y="406" width="210.05" height="14"/>
@@ -13,16 +13,16 @@
   <rect class="part-kept" x="369" y="135.24" width="51" height="219.96"/>
   <rect class="part-removed" x="369" y="126.1" width="51" height="9.14"/>
   <circle class="part-rest" cx="359.48" cy="282.18" r="9.53"/>
-  <path class="cutter" d="M404.33 123.04L404.33 40L397.07 37L389.82 40L382.56 37L375.3 40L368.04 37L360.79 40L353.53 40L353.53 123.04A25.4 6.1 0 0 0 404.33 123.04Z"/>
-  <circle class="leader" cx="328.9" cy="89.65" r="7"/>
-  <line class="leader" x1="323.9" y1="84.65" x2="333.9" y2="94.65"/>
-  <line class="leader" x1="323.9" y1="94.65" x2="333.9" y2="84.65"/>
+  <path class="cutter" d="M420 123.04L420 40L412.74 37L405.49 40L398.23 37L390.97 40L383.71 37L376.46 40L369.2 40L369.2 123.04A25.4 6.1 0 0 0 420 123.04Z"/>
+  <circle class="leader" cx="344.57" cy="89.65" r="7"/>
+  <line class="leader" x1="339.57" y1="84.65" x2="349.57" y2="94.65"/>
+  <line class="leader" x1="339.57" y1="94.65" x2="349.57" y2="84.65"/>
   <line class="datum" x1="472" y1="135.24" x2="492" y2="135.24"/>
   <text class="datum-label" x="496" y="139.24">Z0 TOP skimmed (high point less {{process.top_skim_mm:in.3dot}})</text>
   <text class="label" x="456" y="60">1/2 in end mill, first level Z.0600, {{process.face_step_max_mm:in.3dot}} levels to Z0;</text>
-  <text class="label" x="456" y="76">pass at Y-.4042 running −X (into the page)</text>
-  <line class="leader" x1="452" y1="76" x2="404.9" y2="99.65"/>
-  <circle class="leader-dot" cx="404.9" cy="99.65" r="2"/>
+  <text class="label" x="456" y="76">pass at Y-.2500 running −X (into the page)</text>
+  <line class="leader" x1="452" y1="76" x2="419.5" y2="99.65"/>
+  <circle class="leader-dot" cx="419.5" cy="99.65" r="2"/>
   <text class="label" x="500" y="250">N as bought (fixed jaw)</text>
   <line class="leader" x1="496" y1="246" x2="418" y2="235.2"/>
   <circle class="leader-dot" cx="418" cy="235.2" r="2"/>

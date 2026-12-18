@@ -212,9 +212,11 @@ depth_top_max_mm = 29.591
 # (dt-arbor-pedestal-08-outline) all run at the chart setting
 # settings.endmill-ferrous-1-2-var-4fl-1018-cf-haas (shop common.toml; chart
 # setting, NOT measured; the dechatter sessions #4074 faces and #4075 walls
-# replace it): equal passes no wider than .250 in, half the cutter, the Haas
-# chart's side-milling ae of 0.5 × D, the first engaging one stepover and the
-# last overhanging the far edge; the zigzag climbs on every other pass. The
+# replace it): passes no wider than .250 in, half the cutter, the Haas
+# chart's side-milling ae of 0.5 × D: each pass's bite (the first included)
+# at most that, neighbouring passes' flat ends (inside the .020 corner
+# chamfer) overlapping and the outer ones reaching past both edges; the
+# zigzag climbs on every other pass. The
 # far face's passes stay no wider than .200 in.
 face_cutter_dia_mm = 12.7
 face_stepover_max_mm = 6.35

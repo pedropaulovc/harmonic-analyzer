@@ -100,7 +100,7 @@ def test_freecad_posts_real_rapids_zigzag_faces_and_conventional_edges(tmp_path)
     assert _gcode.check_tool_changes(face, 10.0, [2], loads_first=True) == []
     # FreeCAD's MillFace cuts the box's edge line first: flush with the stock,
     # that pass takes the cutter's full 19.05 mm.
-    kwargs = {"z": 9.0, "y": (0.0, 50.0), "max_engagement": 15.24, "radius": 9.525, "span": 50.0}
+    kwargs = {"z": 9.0, "y": (0.0, 50.0), "max_engagement": 15.24, "radius": 9.525, "corner": 0.0, "span": 50.0}
     assert [f.detail for f in _gcode.check_face_passes(face, **kwargs)] == ["pass at Y 40.475 engages 19.050 > 15.240"]
     inset = _gcode.read_program(tmp_path / "P5_face_inset.nc")
     assert _gcode.check_face_passes(inset, **kwargs, overhang=0.5) == []

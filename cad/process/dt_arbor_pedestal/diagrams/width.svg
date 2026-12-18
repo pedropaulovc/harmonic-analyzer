@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the RIGHT end (the seat end, X0): +Y (the fixed jaw, machined N) right, +X out of the page. Three 1 in parallels (width_riser_height_mm 25.4, rule T-grip: jaw tops .7695 above them, .1705 under E at .940): two under W (x=202.14..214.84, x=307.30..320.00), third against moving jaw (x=189.44..202.14) carrying the 1/8 in vise rod (r=6.35, cx=195.79, cy=252.05) against raw F. Parallels' top y=258.40, jaw tops y=180.22, E y=162.90. Blank across jaws depth_top_mm 29.464 (117.86 px, x=202.14..320.00). The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-02-width's first level Z 24.638 (Z .9700), pass Y -11.705 (Y -.4608, cx=273.18), running +X toward you; drawn short to a break. -->
+  <!-- 4 px/mm. Across the jaws seen from the RIGHT end (the seat end, X0): +Y (the fixed jaw, machined N) right, +X out of the page. Three 1 in parallels (width_riser_height_mm 25.4, rule T-grip: jaw tops .7695 above them, .1705 under E at .940): two under W (x=202.14..214.84, x=307.30..320.00), third against moving jaw (x=189.44..202.14) carrying the 1/8 in vise rod (r=6.35, cx=195.79, cy=252.05) against raw F. Parallels' top y=258.40, jaw tops y=180.22, E y=162.90. Blank across jaws depth_top_mm 29.464 (117.86 px, x=202.14..320.00). The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-02-width's first level Z 24.638 (Z .9700), pass Y -12.700 (Y -.5000, cx=269.20), running +X toward you; drawn short to a break. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">{{setup.face-e-width}} (dt-arbor-pedestal-02-width), 4 px/mm: face E to width, N fixed + 1/8 in vise rod</text>
   <rect class="fixture-vise" x="114.44" y="360" width="280.56" height="14"/>
@@ -15,7 +15,7 @@
   <rect class="part-removed" x="202.14" y="156.8" width="117.86" height="6.1"/>
   <line class="active-face" x1="202.14" y1="162.9" x2="320" y2="162.9"/>
   <circle class="part-rest" cx="195.79" cy="252.05" r="6.35"/>
-  <path class="cutter" d="M298.58 153.75L298.58 61.75L291.32 58.75L284.07 61.75L276.81 58.75L269.55 61.75L262.29 58.75L255.04 61.75L247.78 61.75L247.78 153.75A25.4 6.1 0 0 0 298.58 153.75Z"/>
+  <path class="cutter" d="M294.6 153.75L294.6 61.75L287.34 58.75L280.09 61.75L272.83 58.75L265.57 61.75L258.31 58.75L251.06 61.75L243.8 61.75L243.8 153.75A25.4 6.1 0 0 0 294.6 153.75Z"/>
   <line class="hidden" x1="119.44" y1="180.22" x2="390" y2="180.22"/>
   <text class="label" x="414" y="177.22">jaw tops .1705</text>
   <text class="label" x="414" y="193.22">under E</text>
@@ -23,7 +23,7 @@
   <circle class="leader-dot" cx="310" cy="162.9" r="2"/>
   <text class="label" x="484" y="95.15">E: Z {{cad.east_side_width_mm:in.4dot}}, levels of {{process.face_step_max_mm:in.3dot}} max</text>
   <text class="label" x="20" y="64">1/2 in end mill, level 1 (Z .9700),</text>
-  <text class="label" x="20" y="80">pass Y -.4608: +X, toward you</text>
+  <text class="label" x="20" y="80">pass Y -.5000: +X, toward you</text>
   <line class="leader" x1="175" y1="86" x2="250" y2="131.75"/>
   <circle class="leader-dot" cx="250" cy="131.75" r="2"/>
   <text class="label" x="20" y="196">1/8 in vise rod on</text>

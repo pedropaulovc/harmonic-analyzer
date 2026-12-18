@@ -175,20 +175,22 @@ foot_level_mm = 1.016
 # ch-fulcrum-keeper-04-seat): the 1/2 in end mill, Haas 03-0060 (shop
 # endmill-ferrous-1-2-var-4fl), on its chart setting
 # endmill-ferrous-1-2-var-4fl-1018-cf-haas (chart setting, NOT measured;
-# #4074 replaces it): equal passes no wider than face_stepover_max_mm, the
-# Haas chart's side-milling ae of 0.5 × D. Each face cut declares its
-# true stepover, the most any of its passes engages, the first and the last
-# included (cam.py computes all four and the post checks every pass): lying
-# across the 3/4 section 4 passes of lying_stepover_mm, across the .700
-# F-to-raw-N span 3 passes of inner_stepover_mm, across the .730 I-to-raw-foot
-# span 3 passes of width_stepover_mm, upright across the .55 width 3 of
-# seat_stepover_mm. The faces zigzag, so every other pass climbs.
+# #4074 replaces it): the fewest passes each biting no more than
+# face_stepover_max_mm, the Haas chart's side-milling ae of 0.5 × D, whose
+# end mill's flat end (inside its .020 corner chamfer) reaches at least .020
+# past both edges of the face and overlaps the next pass's by as much
+# (cam.py's FACE_OVERHANG_MM). Each face cut declares its true stepover, the
+# most any of its passes engages, the first and the last included (cam.py
+# computes all four and the post checks every pass): lying across the 3/4
+# section 3 passes of lying_stepover_mm, across the .700 F-to-raw-N span
+# 3 passes of inner_stepover_mm, across the .730 I-to-raw-foot span 3 passes of
+# width_stepover_mm, upright across the .55 width 3 of seat_stepover_mm. The faces zigzag, so every other pass climbs.
 face_cutter_dia_mm = 12.7
 face_stepover_max_mm = 6.35
-lying_stepover_mm = 4.8875
-inner_stepover_mm = 6.0933
-width_stepover_mm = 6.3473
-seat_stepover_mm = 4.8233
+lying_stepover_mm = 6.35
+inner_stepover_mm = 6.35
+width_stepover_mm = 6.35
+seat_stepover_mm = 6.35
 # ch-fulcrum-keeper-06-step (the foot tip, the step and its wall pass: one operation, on the
 # same chart setting endmill-ferrous-1-2-var-4fl-1018-cf-haas, NOT measured;
 # #4075 replaces it for the wall pass): passes no wider than .150 in, under
@@ -201,10 +203,10 @@ step_stepover_max_mm = 3.81
 # the foot top's station (the cutter's edge on the foot top) and back; the
 # stepovers at that end sweep the foot top from beyond F to N, and the
 # scallops they leave between alternate pairs (at most wall_finish_woc_mm,
-# from the 3.6175 stations) come off in one full-depth pass along the foot
+# from the 3.81 stations) come off in one full-depth pass along the foot
 # top at the end, from F to N (climb). cam.py computes and checks both, and
 # simulates what that pass meets.
-wall_finish_woc_mm = 0.263
+wall_finish_woc_mm = 0.2925
 step_level_mm = 1.1974
 # The crown (ch-fulcrum-keeper-05-crown-bore): profiled round the full R.275 with the end mill's side,
 # climb (G2, the PM-30MV has ball screws), through the lug and arch_past_mm
@@ -755,8 +757,8 @@ instruction = "`G54` X0 seat (LEFT end): 3D probe. Y0 and Z0 stand."
 instruction_detailed = "3D probe. Zero tab X, corner BL: on the seat (LEFT end). Probe out."
 
 # ch-fulcrum-keeper-06-step runs on the Haas 03-0060 chart setting (chart setting, NOT
-# measured; #4074 and #4075 replace it): the wall pass 8.382 deep x 0.263,
-# the foot-end and step passes 3.6175 wide, inside the chart's side-milling
+# measured; #4074 and #4075 replace it): the wall pass 8.382 deep x 0.2925,
+# the foot-end and step passes 3.81 wide, inside the chart's side-milling
 # ae 0.5 × D and ap 1.5 × D. Owner (Pedro), 2026-11-22: deep walls, "log new
 # dechatter issues to try deep axial cuts but with shallow radial depth"
 # (#3427); full-width passes, "same log new dechatter issues to try full

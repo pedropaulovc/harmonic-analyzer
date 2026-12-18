@@ -149,7 +149,8 @@ CHAMFER_DEG = 90.0
 MACHINE_Z_TOP_MM = 0.0
 # Face and chamfer passes start and finish this far clear of the stock.
 APPROACH_MM = 2.54
-# Faces reach at least this far past the faces the jaws grip.
+# The end mill's flat end reaches at least this far past both faces the jaws
+# grip (_cam_face.stations lays the passes out).
 FACE_OVERHANG_MM = 0.5
 # Plunges and drill R planes start this far above the stock top.
 SAFE_MM = 1.0
@@ -314,16 +315,6 @@ def _pecked(
         lines.append(f"G1 Z{z:.3f} F{{feed}}")
         previous = z
     return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
-
-
-def _stations(low: float, high: float, radius: float, woc: float) -> list[float]:
-    """Face pass centres across ``low``..``high``, equally spaced, the fewest
-    no wider apart than ``woc``: the first takes one step of the stock, the
-    last reaches ``FACE_OVERHANG_MM`` past ``high``."""
-    span = high - low + FACE_OVERHANG_MM
-    n = math.ceil(span / woc - 1e-9)
-    step = span / n
-    return [_r(low - radius + step * (k + 1)) for k in range(n)]
 
 
 def _face(
@@ -535,6 +526,9 @@ def context(
     if e8 >= slot_height:
         raise ValueError("the rebate cutter is not under the rebate height")
     woc = p["face_stepover_max_mm"]
+    import _cam_face
+
+    corner = _cam_face.corner_mm(next(t["ref"] for t in plan["tools"] if t["id"] == "em-half"))
     if woc > em / 2 + 1e-9:
         raise ValueError("face_stepover_max_mm is over half the face cutter")
     face_rpm, face_feed = _setting(plan, shop, "back face")
@@ -862,10 +856,15 @@ def context(
 
     lying_x = (-em_r - APPROACH_MM, bar_x + em_r + APPROACH_MM)
     upright_x = (-em_r - APPROACH_MM, height + em_r + APPROACH_MM)
-    ys_bar = _stations(-bar_y, 0.0, em_r, woc)
-    ys_mating_max = _stations(-mating_top, 0.0, em_r, woc)
-    ys_height_top = _stations(-height_top, 0.0, em_r, woc)
-    ys_depth = _stations(-depth, 0.0, em_r, woc)
+    # Cut from the low Y side up, as these faces always have: the layout of
+    # the mirrored face, its first pass at the low edge.
+    def low_first(low: float) -> list[float]:
+        return [0.0 - y for y in _cam_face.stations((0.0, -low), em_r, corner, woc, FACE_OVERHANG_MM)]
+
+    ys_bar = low_first(-bar_y)
+    ys_mating_max = low_first(-mating_top)
+    ys_height_top = low_first(-height_top)
+    ys_depth = low_first(-depth)
     stock = {
         "back": ((0.0, bar_x), (-bar_y, 0.0), (-(slice_max - back_skim), back_skim)),
         "edge": ((0.0, bar_x), (-mating_top, 0.0), (-height_top, edge_skim)),
@@ -1152,6 +1151,7 @@ def context(
                         "max_engagement": woc,
                         "radius": em_r,
                         "span": span,
+                        "corner": corner,
                         "overhang": FACE_OVERHANG_MM,
                     },
                 ]

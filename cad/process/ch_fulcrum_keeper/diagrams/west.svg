@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2. Hand picture at 5 px/mm. The 3/4 in blank (blank_section_mm 19.05) lying on a 1-1/4 in parallel against each jaw (skim_parallel_height_mm 31.75, parallel_thickness_mm 3.175), gripped across two opposite cold-finished faces, the jaw tops 13.195 mm over the parallels (skim_grip_mm; rule T-grip: .1805 in under the .700 cut). Jaws' depth and the vise body are not on record: drawn schematic. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). ch-fulcrum-keeper-01-far's pass at Y -8.312 (cutter centre), the one wholly over the blank, its tip at Z 17.780 (west_skim_mm 1.27 off the top), fed +X (toward you); the passes at Y +1.462, -3.425 and -13.200 (4.888 apart, lying_stepover_mm) are not drawn. -->
+  <!-- Setup 2. Hand picture at 5 px/mm. The 3/4 in blank (blank_section_mm 19.05) lying on a 1-1/4 in parallel against each jaw (skim_parallel_height_mm 31.75, parallel_thickness_mm 3.175), gripped across two opposite cold-finished faces, the jaw tops 13.195 mm over the parallels (skim_grip_mm; rule T-grip: .1805 in under the .700 cut). Jaws' depth and the vise body are not on record: drawn schematic. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). ch-fulcrum-keeper-01-far's last of three passes, at Y -17.534 (cutter centre), its tip at Z 17.780 (west_skim_mm 1.27 off the top), fed +X (toward you); the passes at Y 0.000 and -6.350 before it (each biting at most lying_stepover_mm; the end mill's flat end reaches 5.842 past the fixed-jaw edge and 4.326 past the moving-jaw edge) are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">{{setup.far-side-f}} (ch-fulcrum-keeper-01-far): skim F</text>
   <rect class="fixture-vise" x="100" y="360" width="275.25" height="18"/>
@@ -13,8 +13,8 @@
   <rect class="part-kept" x="190" y="112.35" width="95.25" height="88.9"/>
   <rect class="part-removed" x="190" y="106" width="95.25" height="6.35"/>
   <line class="active-face" x1="190" y1="112.35" x2="285.25" y2="112.35"/>
-  <path class="cutter" d="M275.44 104.73L275.44 65.75L271.47 68.75L267.5 65.75L263.53 68.75L259.56 65.75L255.6 68.75L251.63 65.75L247.66 68.75L243.69 65.75L239.72 68.75L235.75 65.75L231.78 68.75L227.81 65.75L223.85 68.75L219.88 65.75L215.91 68.75L211.94 65.75L211.94 104.73A31.75 7.62 0 0 0 275.44 104.73Z"/>
-  <line class="arrow" x1="205.94" y1="87.75" x2="181.94" y2="87.75"/>
+  <path class="cutter" d="M229.33 104.73L229.33 65.75L225.36 68.75L221.39 65.75L217.42 68.75L213.45 65.75L209.49 68.75L205.52 65.75L201.55 68.75L197.58 65.75L193.61 68.75L189.64 65.75L185.67 68.75L181.7 65.75L177.74 68.75L173.77 65.75L169.8 68.75L165.83 65.75L165.83 104.73A31.75 7.62 0 0 0 229.33 104.73Z"/>
+  <line class="arrow" x1="159.83" y1="87.75" x2="135.83" y2="87.75"/>
   <text class="label" x="290" y="38">1/2 in end mill, each pass along the blank,</text>
   <text class="label" x="290" y="54">this one toward you (+X); stepping −Y</text>
   <line class="leader" x1="281.25" y1="109.18" x2="375.25" y2="65.25"/>
