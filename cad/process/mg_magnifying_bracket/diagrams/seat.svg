@@ -32,13 +32,13 @@
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 25.4 px at
        2 px/mm), drawn short to 28.45 (57 px) out of the Weldon holder
        (half_mill_projection_mm 36.32), on
-       mg-magnifying-bracket-02-seat's seat skim (one level, Z0) on its pass at Y -6.977 (cutter
-       centre), the pass least past the blank's sides. Square end drawn as
+       mg-magnifying-bracket-02-seat's seat skim (one level, Z0) on its last pass, at Y -12.827 (cutter
+       centre): its flat end .230 past O. Square end drawn as
        the near half of the end face, 12 % deep. The holder is not drawn.
        The #37 holes: their own op's picture. -->
-  <path class="cutter" d="M161.1 141.2L161.1 87.3L135.7 87.3L135.7 141.2A12.7 3.0 0 0 0 161.1 141.2Z"/>
-  <line class="leader" x1="148.4" y1="100" x2="250" y2="64"/>
-  <circle class="leader-dot" cx="148.4" cy="100" r="2"/>
+  <path class="cutter" d="M149.5 141.2L149.5 87.3L124.1 87.3L124.1 141.2A12.7 3.0 0 0 0 149.5 141.2Z"/>
+  <line class="leader" x1="136.8" y1="100" x2="250" y2="64"/>
+  <circle class="leader-dot" cx="136.8" cy="100" r="2"/>
   <text class="label" x="250" y="60">1/2 in end mill, {{process.half_mill_projection_mm:in.2dot}} out of the Weldon holder</text>
   <line class="leader" x1="160" y1="144.2" x2="250" y2="100"/>
   <circle class="leader-dot" cx="160" cy="144.2" r="2"/>
@@ -68,10 +68,10 @@
   <text class="datum-label" x="470" y="203">Y0: the plate's face (L)</text>
   <!-- The same end mill, the same place: mid-way along its pass (X -27),
        passing +X. -->
-  <circle class="cutter" cx="551.8" cy="230.9" r="19.05"/>
-  <line class="arrow" x1="574" y1="244" x2="598" y2="244"/>
+  <circle class="cutter" cx="551.8" cy="248.5" r="19.05"/>
+  <line class="arrow" x1="574" y1="261.6" x2="598" y2="261.6"/>
   <text class="label" x="464" y="230" text-anchor="end">O</text>
-  <text class="label" x="470" y="274">the #37 drill: its own picture</text>
+  <text class="label" x="470" y="290">the #37 drill: its own picture</text>
   <text class="label" x="470" y="330">Looking along X from the right end:</text>
   <text class="label" x="470" y="346">L on the plate, on your right.</text>
 </svg>

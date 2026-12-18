@@ -26,7 +26,7 @@
   <rect class="holes" x="239.1" y="70" width="4.75" height="5.7"/>
   <rect class="holes" x="214.4" y="70" width="4.75" height="5.7"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 22.9 px) on
-       H's face pass at Y -24.128, mid-way along it, passing -X; the same
+       H's face pass at Y -24.130, mid-way along it, passing -X; the same
        place in the section. -->
   <circle class="cutter" cx="208.6" cy="113.4" r="11.43"/>
   <line class="arrow" x1="194.6" y1="113.4" x2="168.6" y2="113.4"/>
@@ -55,7 +55,7 @@
   <text class="label" x="380" y="92">last a climb pass</text>
   <text class="label" x="380" y="146">the notch, open at F</text>
   <text class="label" x="380" y="196">1/2 in end mill, to scale,</text>
-  <text class="label" x="380" y="212">on H's pass at Y −.9499</text>
+  <text class="label" x="380" y="212">on H's pass at Y −.9500</text>
   <line class="leader" x1="219.6" y1="117.4" x2="376" y2="200"/>
   <text class="title" x="470" y="125">Section through the notch at that pass:</text>
   <rect class="part-kept" x="470" y="279.2" width="217" height="50.8"/>

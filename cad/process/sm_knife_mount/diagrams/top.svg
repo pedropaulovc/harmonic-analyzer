@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 7. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its widest less the U skim (top_top_max_mm 34.29), S to N 1.000, K to F .550. On two 3/4 in parallels (parallel_height_mm 19.05; rule T-grip, the plan's Grip note): the jaw tops 15.3 px (3.823 mm, .1505) under the faced height. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (Haas 03-0060, 1.43 in out of the Weldon holder, half_mill_projection_min_mm; the holder is not drawn). sm-knife-mount-06-top-holes' first cut: the top's first level, Z 33.528 (face_step_max_mm 0.762 down from top_top_max_mm), on the last pass, at Y -8.120 (cutter centre), the one least past the part's edges (0.5 past K), fed +X; in plan at X -4.0, entering at S. The passes at Y +1.527 and -3.297 and the levels down to the height Z 29.718 are not drawn. Datum B and the tap hole, spotted and drilled after the facing, are drawn where they go (their drills are not drawn). -->
+  <!-- Setup 7. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its widest less the U skim (top_top_max_mm 34.29), S to N 1.000, K to F .550. On two 3/4 in parallels (parallel_height_mm 19.05; rule T-grip, the plan's Grip note): the jaw tops 15.3 px (3.823 mm, .1505) under the faced height. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (Haas 03-0060, 1.43 in out of the Weldon holder, half_mill_projection_min_mm; the holder is not drawn). sm-knife-mount-06-top-holes' first cut: the top's first level, Z 33.528 (face_step_max_mm 0.762 down from top_top_max_mm), on the last pass, at Y -14.994 (cutter centre), the one least past the part's edges (its flat end 6.866 past K), fed +X; in plan at X -4.0, entering at S. The passes at Y +1.270 and -3.810 and the levels down to the height Z 29.718 are not drawn. Datum B and the tap hole, spotted and drilled after the facing, are drawn where they go (their drills are not drawn). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">{{setup.top-seat-a-height}} (sm-knife-mount-06-top-holes), 4 px/mm: on edge on 3/4 in parallels, U down, F at the fixed jaw, S at the left</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from N</text>
@@ -11,7 +11,7 @@
   <rect class="fixture-support" x="243.2" y="323.8" width="12.7" height="76.2"/>
   <rect class="part-kept" x="200.0" y="204.9" width="55.9" height="118.9"/>
   <rect class="part-removed" x="200.0" y="186.6" width="55.9" height="18.3"/>
-  <path class="cutter" d="M248.82 183.59L248.82 124L245.19 127L241.56 124L237.93 127L234.31 124L230.68 127L227.05 124L223.42 127L219.79 124L216.16 127L212.53 124L208.91 127L205.28 124L201.65 127L198.02 124L198.02 183.59A25.4 6.1 0 0 0 248.82 183.59Z"/>
+  <path class="cutter" d="M221.32 183.59L221.32 124L217.70 127L214.07 124L210.44 127L206.81 124L203.18 127L199.55 124L195.92 127L192.30 124L188.67 127L185.04 124L181.41 127L177.78 124L174.15 127L170.52 124L170.52 183.59A25.4 6.1 0 0 0 221.32 183.59Z"/>
   <text class="label-on-clamp" x="175.0" y="390.0" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="280.9" y="390.0" text-anchor="middle">fixed</text>
   <line class="datum" x1="255.9" y1="164.9" x2="255.9" y2="200.9"/>
@@ -23,12 +23,12 @@
   <text class="label" x="333.9" y="250.0">jaw tops .151</text>
   <text class="label" x="333.9" y="266.0">under the height</text>
   <text class="label-halo" x="40.0" y="80.0">face the top seat A to the height 1.17;</text>
-  <text class="label-halo" x="40.0" y="98.0">1/2 in end mill on the first level, Y −.3197, fed +X</text>
+  <text class="label-halo" x="40.0" y="98.0">1/2 in end mill on the first level, Y −.5903, fed +X</text>
   <rect class="clamp" x="470.0" y="135.0" width="161.6" height="25.0"/>
   <rect class="clamp" x="470.0" y="215.9" width="161.6" height="25.0"/>
   <rect class="part-kept" x="500.0" y="160.0" width="101.6" height="55.9"/>
-  <circle class="cutter" cx="484" cy="192.48" r="25.4"/>
-  <line class="arrow" x1="480" y1="192.48" x2="506" y2="192.48"/>
+  <circle class="cutter" cx="484" cy="219.98" r="25.4"/>
+  <line class="arrow" x1="480" y1="219.98" x2="506" y2="219.98"/>
   <line class="datum" x1="486.0" y1="160.0" x2="514.0" y2="160.0"/>
   <line class="datum" x1="500.0" y1="148.0" x2="500.0" y2="174.0"/>
   <text class="datum-label" x="500.0" y="128.0" text-anchor="middle">X0 Y0</text>

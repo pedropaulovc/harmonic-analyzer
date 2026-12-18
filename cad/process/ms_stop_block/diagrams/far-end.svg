@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The 1/2 in end mill Ø12.7 (milling_cuts "far end") = 50.8 px, on ms-stop-block-08-far-end's second pass, Y −5.850 (over the block), its end on the last level, Z 21.3360 (the length), .195 over the jaw tops (rule T-grip); two 1-1/8 in parallels (far_parallel_height_mm 28.575 = 114.3 px); at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. Its first pass, Y −12.196, runs over the moving jaw 4.97 mm above its top at this level. The far roof corner is chamfered lying, in Setup 10 (chamfer-far.svg). -->
+  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The 1/2 in end mill Ø12.7 (milling_cuts "far end") = 50.8 px, on ms-stop-block-08-far-end's second pass, Y 0.000 (centred on the fixed jaw's face), its end on the last level, Z 21.3360 (the length), .195 over the jaw tops (rule T-grip); two 1-1/8 in parallels (far_parallel_height_mm 28.575 = 114.3 px); at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. Its first pass, Y −12.192, runs over the moving jaw 4.97 mm above its top at this level. The far roof corner is chamfered lying, in Setup 10 (chamfer-far.svg). -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="16" y="22">{{setup.far-end-length}} (ms-stop-block-08-far-end): face the far end to the length</text>
   <rect class="fixture-vise" x="101.6" y="330.0" width="156.8" height="22.0"/>
@@ -12,10 +12,10 @@
   <rect class="part-kept" x="155.6" y="130.4" width="48.8" height="85.3"/>
   <rect class="part-removed" x="155.6" y="110.6" width="48.8" height="19.8"/>
   <line class="active-face" x1="155.6" y1="130.4" x2="204.4" y2="130.4"/>
-  <path class="cutter" d="M155.6 44 L155.6 124.3 A25.4 6.1 0 0 0 206.4 124.3 L206.4 44 L200.1 40 L187.3 48 L174.7 40 L161.9 48 L155.6 44 Z"/>
+  <path class="cutter" d="M179.0 44 L179.0 124.3 A25.4 6.1 0 0 0 229.8 124.3 L229.8 44 L223.5 40 L210.7 48 L198.1 40 L185.3 48 L179.0 44 Z"/>
   <text class="label" x="300.0" y="60.0">1/2 in end mill; passes along the jaws</text>
-  <line class="leader" x1="296.0" y1="56.0" x2="163.6" y2="98.2"/>
-  <circle class="leader-dot" cx="163.6" cy="98.2" r="2.5"/>
+  <line class="leader" x1="296.0" y1="56.0" x2="187.0" y2="98.2"/>
+  <circle class="leader-dot" cx="187.0" cy="98.2" r="2.5"/>
   <text class="label" x="300.0" y="95.0">FAR END, faced in levels</text>
   <line class="leader" x1="296.0" y1="91.0" x2="184.9" y2="130.4"/>
   <circle class="leader-dot" cx="184.9" cy="130.4" r="2.5"/>
@@ -42,5 +42,5 @@
   <text class="label" x="639.7" y="114.0">MATING</text>
   <text class="label" x="639.7" y="228.1">BACK</text>
   <text class="label" x="16.0" y="406.0">Section across the jaws; the top face to the left (X0). Check the length at the file's end, still clamped.</text>
-  <line class="arrow" x1="164" y1="80" x2="198" y2="80"/>
+  <line class="arrow" x1="187.4" y1="80" x2="221.4" y2="80"/>
 </svg>

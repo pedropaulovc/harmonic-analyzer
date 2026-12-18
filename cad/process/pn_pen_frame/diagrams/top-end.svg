@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 4 px/mm from the blank's skimmed .355 in (9.017 mm, face_level_mm) thickness. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). The pass shown is pn-pen-frame-02-top-end's second, at Y-.1247 (-3.168 mm from fixed jaw Y0; the first, at Y.0626, hangs over the fixed jaw); the pass runs along X, into the page. Blank 1.75 in tall (the longest, blank_y_max_in 44.45 mm) on two inner 1/2 in parallels (end_parallel_height_mm, parallel_thickness_mm; rule T-grip, the plan's Grip note: the jaw tops 1.2695 above them, .3605 under the cut on the shortest blank, .4605 on this one); machined BK flat against the fixed jaw, 1/8 in vise rod (part-rest) on a 1 in parallel (end_rod_parallel_height_mm) against the moving jaw pressing raw Front mid-grip. The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, to scale at 4 px/mm from the blank's skimmed .355 in (9.017 mm, face_level_mm) thickness. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). The pass shown is pn-pen-frame-02-top-end's second, at Y-.4050 (-10.287 mm from fixed jaw Y0; the first, at Y.0500, hangs over the fixed jaw); the pass runs along X, into the page. Blank 1.75 in tall (the longest, blank_y_max_in 44.45 mm) on two inner 1/2 in parallels (end_parallel_height_mm, parallel_thickness_mm; rule T-grip, the plan's Grip note: the jaw tops 1.2695 above them, .3605 under the cut on the shortest blank, .4605 on this one); machined BK flat against the fixed jaw, 1/8 in vise rod (part-rest) on a 1 in parallel (end_rod_parallel_height_mm) against the moving jaw pressing raw Front mid-grip. The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="780" height="520"/>
   <text class="title" x="20" y="24">pn-pen-frame-02-top-end, across the jaws, to scale (4 px/mm): BK on fixed jaw + rod, top end T faced</text>
   <rect class="fixture-vise" x="179.27" y="495" width="228.76" height="14"/>
@@ -13,16 +13,16 @@
   <text class="label-on-clamp" x="224.27" y="335.22" text-anchor="middle">moving jaw</text>
   <text class="label-on-clamp" x="363.03" y="335.22" text-anchor="middle">fixed jaw</text>
   <rect class="part-removed" x="281.97" y="266.4" width="36.07" height="2.03"/>
-  <path class="cutter" d="M330.76 262.34L330.76 166.83L326.53 169.83L322.3 166.83L318.06 169.83L313.83 166.83L309.6 169.83L305.36 166.83L301.13 169.83L296.9 166.83L292.66 169.83L288.43 166.83L284.2 169.83L279.96 166.83L279.96 262.34A25.4 6.1 0 0 0 330.76 262.34Z"/>
+  <path class="cutter" d="M302.28 262.34L302.28 166.83L298.05 169.83L293.82 166.83L289.58 169.83L285.35 166.83L281.12 169.83L276.88 166.83L272.65 169.83L268.42 166.83L264.18 169.83L259.95 166.83L255.72 169.83L251.48 166.83L251.48 262.34A25.4 6.1 0 0 0 302.28 262.34Z"/>
   <line class="datum" x1="318.03" y1="40" x2="318.03" y2="315.22"/>
   <line class="datum" x1="230" y1="268.43" x2="278" y2="268.43"/>
   <text class="datum-label" x="226" y="273.43" text-anchor="end">Z.0000 (T)</text>
   <text class="datum-label" x="324" y="52">Y0 fixed jaw (BK)</text>
   <text class="label" x="430" y="124">1/2 in end mill on the second pass,</text>
-  <text class="label" x="430" y="140">Y-.1247, along X (into the page):</text>
+  <text class="label" x="430" y="140">Y-.4050, along X (into the page):</text>
   <text class="label" x="430" y="156">{{process.end_skim_mm:in.3dot}} off the sawn top; it becomes T</text>
-  <line class="leader" x1="428" y1="150" x2="330.76" y2="218.43"/>
-  <circle class="leader-dot" cx="330.76" cy="218.43" r="2"/>
+  <line class="leader" x1="428" y1="150" x2="302.28" y2="218.43"/>
+  <circle class="leader-dot" cx="302.28" cy="218.43" r="2"/>
   <text class="label" x="450" y="222">Machined BK flat on the fixed jaw;</text>
   <text class="label" x="450" y="238">sawn foot lightly on two inner 1/2 in</text>
   <text class="label" x="450" y="254">parallels (plumbed to 1-2-3 block).</text>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 5. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its widest (blank_width_max_mm 35.052, U to A less the U skim) and longest (end_top_max_mm 28.448 after the skim), K to F .550. On two 7/8 in parallels (end_parallel_height_mm 22.225; rule T-grip, the plan's Grip note): the jaw tops 22.9 px (5.728 mm, .2255) under the skimmed S on the longest blank drawn, .1255 on the shortest. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (Haas 03-0060, 1.43 in out of the Weldon holder, half_mill_projection_min_mm; the holder is not drawn). sm-knife-mount-04-s-end's last pass, at Y -8.120 (cutter centre), the one least past the part's edges (0.5 past K), its tip at Z0 (end_skim_mm 0.762 off the top), fed +X; in plan at X 17.15, mid-width. The passes at Y +1.527 and -3.297 come before it and are not drawn. -->
+  <!-- Setup 5. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its widest (blank_width_max_mm 35.052, U to A less the U skim) and longest (end_top_max_mm 28.448 after the skim), K to F .550. On two 7/8 in parallels (end_parallel_height_mm 22.225; rule T-grip, the plan's Grip note): the jaw tops 22.9 px (5.728 mm, .2255) under the skimmed S on the longest blank drawn, .1255 on the shortest. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (Haas 03-0060, 1.43 in out of the Weldon holder, half_mill_projection_min_mm; the holder is not drawn). sm-knife-mount-04-s-end's last pass, at Y -14.994 (cutter centre), the one least past the part's edges (its flat end 6.866 past K), its tip at Z0 (end_skim_mm 0.762 off the top), fed +X; in plan at X 17.15, mid-width. The passes at Y +1.270 and -3.810 come before it and are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">{{setup.s-end}} (sm-knife-mount-04-s-end), 4 px/mm: upright on 7/8 in parallels, S up, F at the fixed jaw, U at the left; skim S</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from the top seat A's end</text>
@@ -11,7 +11,7 @@
   <rect class="fixture-support" x="243.2" y="311.1" width="12.7" height="88.9"/>
   <rect class="part-kept" x="200.0" y="197.3" width="55.9" height="113.8"/>
   <rect class="part-removed" x="200.0" y="194.3" width="55.9" height="3.0"/>
-  <path class="cutter" d="M248.82 191.2L248.82 106L245.19 109L241.56 106L237.93 109L234.31 106L230.68 109L227.05 106L223.42 109L219.79 106L216.16 109L212.53 106L208.91 109L205.28 106L201.65 109L198.02 106L198.02 191.2A25.4 6.1 0 0 0 248.82 191.2Z"/>
+  <path class="cutter" d="M221.32 191.2L221.32 106L217.70 109L214.07 106L210.44 109L206.81 106L203.18 109L199.55 106L195.92 109L192.30 106L188.67 109L185.04 106L181.41 109L177.78 106L174.15 109L170.52 106L170.52 191.2A25.4 6.1 0 0 0 221.32 191.2Z"/>
   <text class="label-on-clamp" x="175.0" y="390.0" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="280.9" y="390.0" text-anchor="middle">fixed</text>
   <line class="datum" x1="255.9" y1="157.3" x2="255.9" y2="193.3"/>
@@ -23,17 +23,17 @@
   <text class="label" x="333.9" y="234.0">jaw tops .13–.23</text>
   <text class="label" x="333.9" y="250.0">under S</text>
   <text class="label-halo" x="40.0" y="80.0">skim .030 off the S end</text>
-  <text class="label-halo" x="40.0" y="98.0">1/2 in end mill on the last pass, Y −.3197, fed +X</text>
+  <text class="label-halo" x="40.0" y="98.0">1/2 in end mill on the last pass, Y −.5903, fed +X</text>
   <rect class="clamp" x="470.0" y="135.0" width="197.2" height="25.0"/>
   <rect class="clamp" x="470.0" y="215.9" width="197.2" height="25.0"/>
   <rect class="part-kept" x="500.0" y="160.0" width="137.2" height="55.9"/>
-  <circle class="cutter" cx="568.6" cy="192.48" r="25.4"/>
-  <line class="arrow" x1="580" y1="192.48" x2="610" y2="192.48"/>
+  <circle class="cutter" cx="568.6" cy="219.98" r="25.4"/>
+  <line class="arrow" x1="580" y1="219.98" x2="610" y2="219.98"/>
   <line class="datum" x1="486.0" y1="160.0" x2="514.0" y2="160.0"/>
   <line class="datum" x1="500.0" y1="148.0" x2="500.0" y2="174.0"/>
   <text class="datum-label" x="500.0" y="128.0" text-anchor="middle">X0 Y0</text>
   <text class="label-halo" x="494.0" y="191.9" text-anchor="end">U</text>
   <text class="label-halo" x="643.2" y="191.9">top (A)</text>
   <text class="label-on-clamp" x="568.6" y="152.0" text-anchor="middle">fixed jaw (F)</text>
-  <text class="label-on-clamp" x="568.6" y="232.9" text-anchor="middle">moving jaw</text>
+  <text class="label-on-clamp" x="630.0" y="232.9" text-anchor="middle">moving jaw</text>
 </svg>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2. Hand picture at 4.5 px/mm. The 3/4 in blank (blank_section_mm 19.05) on a 1-1/4 in parallel against each jaw (skim_parallel_height_mm 31.75, parallel_thickness_mm 3.175), the jaw tops 13.195 mm over the parallels (skim_grip_mm; rule T-grip: .1805 in under the .700 cut). Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (parallel_thickness_mm). The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). ch-pivot-bracket-01-west's second pass, at Y -6.350 (cutter centre), the one wholly over the blank, its tip at Z 17.780 (west_skim_mm 1.27 off the top), fed +X (toward you); the passes at Y 0.000 and -17.534 (each biting at most lying_stepover_mm; the end mill's flat end reaches 5.842 past the fixed-jaw edge and 4.326 past the moving-jaw edge) are not drawn. -->
+  <!-- Setup 2. Hand picture at 4.5 px/mm. The 3/4 in blank (blank_section_mm 19.05) on a 1-1/4 in parallel against each jaw (skim_parallel_height_mm 31.75, parallel_thickness_mm 3.175), the jaw tops 13.195 mm over the parallels (skim_grip_mm; rule T-grip: .1805 in under the .700 cut). Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (parallel_thickness_mm). The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). ch-pivot-bracket-01-west's last of three passes, at Y -17.534 (cutter centre), its tip at Z 17.780 (west_skim_mm 1.27 off the top), fed +X (toward you); the passes at Y 0.000 and -6.350 before it (each biting at most lying_stepover_mm; the end mill's flat end reaches 5.842 past the fixed-jaw edge and 4.326 past the moving-jaw edge) are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="24">{{setup.west-side-w}}, ch-pivot-bracket-01-west, from the right end (4.5 px/mm)</text>
   <rect class="fixture-vise" x="169.27" y="367.45" width="175.72" height="16"/>
@@ -12,8 +12,8 @@
   <rect class="part-kept" x="214.27" y="144.56" width="85.73" height="80.01"/>
   <rect class="part-removed" x="214.27" y="138.84" width="85.73" height="5.71"/>
   <line class="active-face" x1="214.27" y1="144.56" x2="300" y2="144.56"/>
-  <path class="cutter" d="M300 137.7L300 81.56L295.92 84.56L291.84 81.56L287.75 84.56L283.67 81.56L279.59 84.56L275.51 81.56L271.43 84.56L267.34 81.56L263.26 84.56L259.18 81.56L255.1 84.56L251.02 81.56L246.93 84.56L242.85 81.56L242.85 137.7A28.57 6.86 0 0 0 300 137.7Z"/>
-  <line class="arrow" x1="236.85" y1="108.56" x2="212.85" y2="108.56"/>
+  <path class="cutter" d="M249.67 137.7L249.67 81.56L245.59 84.56L241.51 81.56L237.42 84.56L233.34 81.56L229.26 84.56L225.18 81.56L221.1 84.56L217.01 81.56L212.93 84.56L208.85 81.56L204.77 84.56L200.69 81.56L196.6 84.56L192.52 81.56L192.52 137.7A28.57 6.86 0 0 0 249.67 137.7Z"/>
+  <line class="arrow" x1="186.52" y1="108.56" x2="162.52" y2="108.56"/>
   <circle class="datum" cx="300" cy="224.57" r="3.5"/>
   <text class="label" x="301.17" y="46">1/2 in end mill, each pass along the blank,</text>
   <text class="label" x="301.17" y="62">this one toward you (+X); stepping −Y</text>

@@ -1003,6 +1003,10 @@ def test_face_stations_reach_past_both_edges_with_the_flat_end(tmp_path):
     assert _cam_face.stations((-12.827, 0.0), radius, corner, 6.35, 0.5) == [0.0, -6.35, -12.827]
     # A face narrower than a bite takes one centred pass.
     assert _cam_face.stations((-5.0, 0.0), radius, corner, 6.35, 0.5) == [-2.5]
+    # Stock past the low edge (a fence top faced above its plate): the last
+    # pass reaches only the overhang past it, every bite there counted.
+    assert _cam_face.stations((0.0, 12.7), 6.35, 0.0, 4.5667, 0.5) == [14.483, 9.917, -1.783]
+    assert _cam_face.stations((0.0, 12.7), 6.35, 0.0, 4.5667, 0.5, _cam_face.Beyond.STOCK) == [14.483, 10.167, 5.85]
     assert _cam_face.corner_mm("endmill-ferrous-1-2-var-4fl") == pytest.approx(0.508)
     assert _cam_face.corner_mm("endmill-ferrous-3-8-var-r015") == pytest.approx(0.381)
     assert _cam_face.corner_mm("endmill-carbide-3fl-1-2") == 0.0

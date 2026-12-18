@@ -576,6 +576,10 @@ def test_release_stages_every_cam_output_under_nc_and_refuses_missing_or_stale_o
     cnc.write_bytes(b"[cnc.jaw-clearance]\njaw_clearance_min_mm = 1.0\n")
     machine = cnc.parent / "pm-30mv.fcm"
     machine.write_bytes(b"{}\n")
+    tools = cnc.parent / "tools-cutting.toml"
+    tools.write_bytes(b"[tools]\n")
+    face = tmp_path / "_cam_face.py"
+    face.write_bytes(b"# face\n")
     out = tmp_path / "cad" / "out"
     monkeypatch.setattr(_cam_programs, "CAM_STEMS", (stem,))
     monkeypatch.setattr(_cam_programs, "PROCESS_ROOT", process)
@@ -583,6 +587,8 @@ def test_release_stages_every_cam_output_under_nc_and_refuses_missing_or_stale_o
     monkeypatch.setattr(_cam_programs, "GCODE_PATH", gcode)
     monkeypatch.setattr(_cam_programs, "CNC_EQUIPMENT_PATH", cnc)
     monkeypatch.setattr(_cam_programs, "MACHINE_PATH", machine)
+    monkeypatch.setattr(_cam_programs, "TOOLS_CUTTING_PATH", tools)
+    monkeypatch.setattr(_cam_programs, "FACE_PATH", face)
     monkeypatch.setattr(_process_plans, "PROCESS_ROOT", process)
     monkeypatch.setattr(_process_plans, "SHOP_DIR", process / "shop")
     monkeypatch.setattr(cut_release, "CAD_ROOT", out.parent)
@@ -602,7 +608,8 @@ def test_release_stages_every_cam_output_under_nc_and_refuses_missing_or_stale_o
     inputs = {
         "features": features, "step": step, "plan": process / stem / "plan.toml",
         "shop/common.toml": process / "shop" / "common.toml",
-        "shop-equipment/cnc.toml": cnc, "shop-equipment/pm-30mv.fcm": machine, "recipe": recipe, "runtime": runtime, "gcode": gcode,
+        "shop-equipment/cnc.toml": cnc, "shop-equipment/tools-cutting.toml": tools,
+        "shop-equipment/pm-30mv.fcm": machine, "recipe": recipe, "runtime": runtime, "gcode": gcode, "face": face,
     }
 
     def sha(path: Path) -> str:
@@ -748,6 +755,10 @@ def test_rocker_strap_release_binds_six_program_filenames_traveler_and_source_co
     cnc.write_bytes(b"[cnc.jaw-clearance]\njaw_clearance_min_mm = 1.0\n")
     machine = cnc.parent / "pm-30mv.fcm"
     machine.write_bytes(b"{}\n")
+    tools = cnc.parent / "tools-cutting.toml"
+    tools.write_bytes(b"[tools]\n")
+    face = tmp_path / "_cam_face.py"
+    face.write_bytes(b"# face\n")
     out = tmp_path / "cad" / "out"
 
     monkeypatch.setattr(_cam_programs, "CAM_STEMS", (stem,))
@@ -756,6 +767,8 @@ def test_rocker_strap_release_binds_six_program_filenames_traveler_and_source_co
     monkeypatch.setattr(_cam_programs, "GCODE_PATH", gcode)
     monkeypatch.setattr(_cam_programs, "CNC_EQUIPMENT_PATH", cnc)
     monkeypatch.setattr(_cam_programs, "MACHINE_PATH", machine)
+    monkeypatch.setattr(_cam_programs, "TOOLS_CUTTING_PATH", tools)
+    monkeypatch.setattr(_cam_programs, "FACE_PATH", face)
     monkeypatch.setattr(_process_plans, "PROCESS_ROOT", process)
     monkeypatch.setattr(_process_plans, "SHOP_DIR", process / "shop")
     monkeypatch.setattr(cut_release, "CAD_ROOT", out.parent)
@@ -777,9 +790,11 @@ def test_rocker_strap_release_binds_six_program_filenames_traveler_and_source_co
         "shop/common.toml": process / "shop" / "common.toml",
         "shop-equipment/cnc.toml": cnc,
         "shop-equipment/pm-30mv.fcm": machine,
+        "shop-equipment/tools-cutting.toml": tools,
         "recipe": recipe,
         "runtime": runtime,
         "gcode": gcode,
+        "face": face,
     }
     commit_sha = "1234567890abcdef1234567890abcdef12345678"
 
