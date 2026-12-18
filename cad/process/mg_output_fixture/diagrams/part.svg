@@ -23,7 +23,7 @@
   <path class="cutter" d="M365.3 220.0L384.0 220.0L384.0 370.0L379.3 373.0L374.6 370.0L369.9 373.0L365.3 370.0Z"/>
   <line class="arrow" x1="351.3" y1="350" x2="351.3" y2="290"/>
   <line class="datum" x1="600" y1="90" x2="600" y2="120"/>
-  <text class="label" x="560" y="84">spigot face</text>
+  <text class="datum-label" x="560" y="84">Z0 (spigot face)</text>
   <line class="leader" x1="384.0" y1="358" x2="420" y2="358"/>
   <text class="label" x="424" y="362">P1 blade's tailstock-side face at Z−{{cad.envelope_x_in:.3dot}}</text>
   <line class="dims" x1="384.0" y1="340" x2="600" y2="340"/>

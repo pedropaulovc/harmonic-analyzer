@@ -33,4 +33,9 @@
   <text class="label" x="560" y="110">floor Z+{{cad.cone_boss_socket_floor_in:.2dot}}</text>
   <line class="leader" x1="557" y1="114" x2="352.62" y2="162.26"/>
   <circle class="leader-dot" cx="352.62" cy="162.26" r="2"/>
+  <line class="datum" x1="330.0" y1="250.0" x2="330.0" y2="280.0"/>
+  <text class="datum-label" x="336.0" y="276.0">X0 (cone axis)</text>
+  <line class="datum" x1="638.0" y1="190.0" x2="658.0" y2="190.0"/>
+  <text class="datum-label" x="662.0" y="194.0">Y0 Z0</text>
+  <text class="datum-label" x="662.0" y="210.0">(post axis)</text>
 </svg>

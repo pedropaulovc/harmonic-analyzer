@@ -13,6 +13,8 @@
   <path class="cutter" d="M378.87 328.9L408.87 340.9L408.87 428.9L400.87 425.9L392.87 428.9L384.87 428.9L384.87 352.9Z"/>
   <line class="arrow" x1="424.87" y1="338.9" x2="424.87" y2="388.9"/>
   <text class="datum-label" x="420" y="60">the blank's back face (datum), bonded to the plate</text>
+  <line class="datum" x1="380.78" y1="30" x2="380.78" y2="79"/>
+  <text class="datum-label" x="385" y="42">Z0 (out face)</text>
   <line class="leader" x1="418" y1="56" x2="366" y2="110"/>
   <circle class="leader-dot" cx="366" cy="110" r="2"/>
   <text class="label" x="420" y="120">tape, thick CA, tape</text>

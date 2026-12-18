@@ -33,4 +33,9 @@
   <text class="label" x="250" y="404">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
   <line class="leader" x1="272.09" y1="389" x2="272.09" y2="307.57"/>
   <circle class="leader-dot" cx="272.09" cy="307.57" r="2"/>
+  <line class="datum" x1="330.0" y1="290.0" x2="330.0" y2="320.0"/>
+  <text class="datum-label" x="336.0" y="316.0">X0 (cone axis)</text>
+  <line class="datum" x1="616.0" y1="230.0" x2="636.0" y2="230.0"/>
+  <text class="datum-label" x="640.0" y="234.0">Y0 Z0</text>
+  <text class="datum-label" x="640.0" y="250.0">(post axis)</text>
 </svg>

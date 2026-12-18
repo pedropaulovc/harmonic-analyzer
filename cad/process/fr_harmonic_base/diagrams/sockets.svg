@@ -90,4 +90,6 @@
   <text class="label" x="600.0" y="84.0">the socket's place, from the spot face ({{setup.cross-screw-seats-angle}})</text>
   <text class="label" x="184.0" y="313.6">R1</text>
   <text class="label" x="416.0" y="313.6" text-anchor="end">R2</text>
+  <line class="datum" x1="750.0" y1="228.0" x2="772.0" y2="228.0"/>
+  <text class="datum-label" x="776.0" y="232.0">Z0 (underside)</text>
 </svg>

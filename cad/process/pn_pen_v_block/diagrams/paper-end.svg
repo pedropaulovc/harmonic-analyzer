@@ -17,7 +17,7 @@
   <line class="datum" x1="346.36" y1="40" x2="346.36" y2="225.27"/>
   <text class="datum-label" x="352.36" y="52">Y0 fixed jaw (B)</text>
   <line class="datum" x1="196" y1="195.37" x2="249" y2="195.37"/>
-  <text class="datum-label" x="192" y="200.37" text-anchor="end">Z.0000 (P), {{process.end_skim_mm:in.3dot}} off</text>
+  <text class="datum-label" x="192" y="200.37" text-anchor="end">Z0 (P), {{process.end_skim_mm:in.3dot}} off</text>
   <text class="label" x="470" y="88">1/2 in end mill on the middle pass,</text>
   <text class="label" x="470" y="104">Y-.2500, along X (into the page)</text>
   <line class="leader" x1="468" y1="92" x2="346.36" y2="135.37"/>
@@ -36,4 +36,7 @@
   <text class="label" x="470" y="390">two inner 7/8 in parallels</text>
   <line class="leader" x1="468" y1="386" x2="338.4" y2="410"/>
   <circle class="leader-dot" cx="338.4" cy="410" r="2"/>
+  <text class="datum-label" x="470" y="350">X0 (blank's axis)</text>
+  <line class="leader" x1="468" y1="346" x2="300" y2="300"/>
+  <circle class="leader-dot" cx="300" cy="300" r="2"/>
 </svg>

@@ -25,4 +25,6 @@
   <text class="label" x="520" y="316">length to 2.49-2.51 overall</text>
   <line class="leader" x1="520" y1="288" x2="444" y2="201.5"/>
   <circle class="leader-dot" cx="444" cy="201.5" r="2"/>
+  <line class="datum" x1="438" y1="212" x2="438" y2="240"/>
+  <text class="datum-label" x="432" y="232" text-anchor="end">Z0 (cutting end)</text>
 </svg>

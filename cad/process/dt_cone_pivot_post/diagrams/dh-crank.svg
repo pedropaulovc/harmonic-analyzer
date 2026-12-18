@@ -49,4 +49,9 @@
   <text class="label" x="330" y="444">jack under the sleeve's N end, to touch; lowered before the drill</text>
   <line class="leader" x1="433.69" y1="429" x2="433.69" y2="351.84"/>
   <circle class="leader-dot" cx="433.69" cy="351.84" r="2"/>
+  <line class="datum" x1="330.0" y1="326.0" x2="330.0" y2="356.0"/>
+  <text class="datum-label" x="330.0" y="372.0" text-anchor="middle">X0 (cone axis)</text>
+  <line class="datum" x1="616.0" y1="270.0" x2="636.0" y2="270.0"/>
+  <text class="datum-label" x="640.0" y="274.0">Y0 Z0</text>
+  <text class="datum-label" x="640.0" y="290.0">(post axis)</text>
 </svg>

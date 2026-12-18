@@ -37,6 +37,8 @@
   <rect class="part-kept" x="470" y="180" width="240" height="80"/>
   <rect class="part-removed" x="470" y="180" width="240" height="1.9"/>
   <line class="active-face" x1="470" y1="180" x2="710" y2="180"/>
+  <line class="datum" x1="414" y1="180" x2="466" y2="180"/>
+  <text class="datum-label" x="410" y="184" text-anchor="end">Z0 (the higher top)</text>
   <path class="cutter" d="M610 175.6L610 88L606 91L602 88L598 91L594 88L590 91L586 88L582 91L578 88L574 91L570 88L570 175.6A20 4.8 0 0 0 610 175.6Z"/>
   <text class="label" x="438" y="374">fixed jaw</text>
   <text class="label" x="742" y="374" text-anchor="end">moving jaw</text>

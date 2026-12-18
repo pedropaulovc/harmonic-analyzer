@@ -46,7 +46,11 @@
   <text class="label-halo" x="260.8" y="114" text-anchor="end">B cut to 1.200 over the parallels</text>
   <text class="label" x="260.8" y="114" text-anchor="end">B cut to 1.200 over the parallels</text>
   <circle class="leader-dot" cx="560.0" cy="228.09" r="2.2"/>
-  <line class="leader" x1="560.0" y1="228.09" x2="714" y2="160"/>
-  <text class="label-halo" x="720" y="164" text-anchor="start">P</text>
-  <text class="label" x="720" y="164" text-anchor="start">P</text>
+  <line class="leader" x1="560.0" y1="228.09" x2="690" y2="160"/>
+  <text class="datum-label" x="696" y="164" text-anchor="start">Y0 (P)</text>
+  <line class="datum" x1="630" y1="280.47" x2="648" y2="280.47"/>
+  <text class="datum-label" x="652" y="284.47">Z0 (parallels)</text>
+  <circle class="leader-dot" cx="290" cy="272" r="2.2"/>
+  <line class="leader" x1="290" y1="272" x2="290" y2="305"/>
+  <text class="datum-label" x="228" y="318">X0 (left end, far)</text>
 </svg>

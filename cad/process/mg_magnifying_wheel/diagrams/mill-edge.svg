@@ -20,6 +20,12 @@
   <path class="cutter" d="M224.00 100.81L276.00 100.81L276.00 109.21L267.33 114.81L232.67 114.81L224.00 109.21Z"/>
   <line class="centre-line" x1="250.00" y1="60.00" x2="250.00" y2="395.00"/>
   <circle class="leader-dot" cx="250.00" cy="158.23" r="2.50"/>
+  <line class="datum" x1="250.00" y1="60.00" x2="250.00" y2="98.00"/>
+  <text class="datum-label" x="256" y="72">X0 (the wheel's axis)</text>
+  <line class="datum" x1="262.00" y1="150.90" x2="290.00" y2="150.90"/>
+  <text class="datum-label" x="294" y="155">Z0 (the rim's top)</text>
+  <line class="datum" x1="610.00" y1="60.00" x2="610.00" y2="102.00"/>
+  <text class="datum-label" x="604" y="72" text-anchor="end">Y0 (the rim's mid-width)</text>
   <text class="label" x="20" y="60">#60 drill at X0, over</text>
   <text class="label" x="20" y="76">the rim's top</text>
   <line class="leader" x1="148.00" y1="72.00" x2="247.00" y2="132.91"/>

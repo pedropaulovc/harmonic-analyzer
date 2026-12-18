@@ -42,6 +42,8 @@
   <line class="fixture-table" x1="470" y1="490" x2="760" y2="490"/>
   <rect class="fixture-vise" x="572.0" y="424.8" width="86.1" height="65.2"/>
   <rect class="part-kept" x="549.5" y="416.25" width="130.9" height="17.6"/>
+  <line class="datum" x1="550.3" y1="420" x2="550.3" y2="456"/>
+  <text class="datum-label" x="545" y="448" text-anchor="end">X0 ({{process.left_end_skim_mm:in.3dot}} in from LEFT end)</text>
   <rect class="fixture-support" x="553.0" y="476" width="14" height="14"/>
   <rect class="fixture-support" x="556.5" y="433.85" width="7" height="42.15"/>
   <rect class="fixture-support" x="663.0" y="476" width="14" height="14"/>

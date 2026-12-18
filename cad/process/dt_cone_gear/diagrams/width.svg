@@ -19,4 +19,7 @@
   <text class="label" x="30.0" y="410.0">3-jaw on the outside, paper under the jaws, .15 out</text>
   <line class="leader" x1="32.00" y1="396.00" x2="380.00" y2="377.52"/>
   <circle class="leader-dot" cx="380.00" cy="377.52" r="2.00"/>
+  <line class="datum" x1="470.00" y1="164.00" x2="470.00" y2="194.00"/>
+  <text class="datum-label" x="476.0" y="176.0">Z0 (the parted</text>
+  <text class="datum-label" x="476.0" y="192.0">face's rim)</text>
 </svg>

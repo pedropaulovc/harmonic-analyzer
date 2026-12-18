@@ -35,4 +35,9 @@
   <text class="label" x="40.0" y="420.0">#2 cutter, Ø1.75</text>
   <line class="leader" x1="42.00" y1="406.00" x2="374.41" y2="389.90"/>
   <circle class="leader-dot" cx="374.41" cy="389.90" r="2.00"/>
+  <line class="datum" x1="474.00" y1="306.68" x2="498.00" y2="306.68"/>
+  <text class="datum-label" x="502.0" y="315.0">Y0 (tip at the outside)</text>
+  <text class="datum-label" x="24.0" y="166.0">Z0 (on the arbor's axis)</text>
+  <line class="leader" x1="184.00" y1="166.00" x2="204.00" y2="180.00"/>
+  <circle class="leader-dot" cx="204.00" cy="180.00" r="2.00"/>
 </svg>

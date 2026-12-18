@@ -13,6 +13,8 @@
   <line class="arrow" x1="468" y1="162.6" x2="468" y2="142.8"/>
   <text class="datum-label" x="604" y="101">X0</text>
   <line class="datum" x1="600" y1="105.4" x2="600" y2="123"/>
+  <line class="datum" x1="604" y1="145" x2="648" y2="145"/>
+  <text class="datum-label" x="652" y="149">Y0 (the axis)</text>
   <path class="hidden" d="M21.51 390.84L708.79 390.84"/>
   <text class="label" x="27.51" y="366.84">fixed jaw's top (behind, dashed):</text>
   <text class="label" x="27.51" y="382.84">.1655 under the flat's plane</text>

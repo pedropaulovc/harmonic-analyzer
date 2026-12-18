@@ -112,7 +112,10 @@ across or behind the part in a view is left out of that view, which says so
 in a short callout (owner 2026-11-25: "rod is confusing on side view, better
 to replace with a callout saying its not shown"); it appears in at least one
 view of the picture, and a picture with only that view says in the callout
-which end the locator is on. Touch-off tools (the 3D
+which end the locator is on. Every axis of the setup's Zero table is marked
+where the table puts it, a `datum` mark on the feature and a `datum-label`
+naming the axis (`Y0 (B)`, `Z0 (parallels)`; owner 2026-12-17,
+`[trv.pictures.zeros]`, held by `test_picture_zeros.py`). Touch-off tools (the 3D
 probe, the feeler) are not drawn in a cutting picture. Colour follows what
 moves (owner 2026-11-25: "shouldnt the tap t handle be yellow since it is
 arguably part of the cutter"): the tool's yellow covers the tool and all

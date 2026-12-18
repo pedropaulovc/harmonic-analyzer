@@ -22,4 +22,6 @@
   <text class="label" x="40" y="426">the step toward the chuck</text>
   <line class="leader" x1="240" y1="396" x2="240" y2="372.77"/>
   <circle class="leader-dot" cx="240" cy="372.77" r="2"/>
+  <line class="datum" x1="426" y1="40" x2="426" y2="290"/>
+  <text class="datum-label" x="422" y="50" text-anchor="end">Z0 (the parted end)</text>
 </svg>

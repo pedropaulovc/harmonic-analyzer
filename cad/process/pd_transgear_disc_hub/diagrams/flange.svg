@@ -39,4 +39,6 @@
   <text class="label" x="270" y="440">moving jaw</text>
   <text class="label" x="425" y="440">fixed jaw</text>
   <line class="arrow" x1="408" y1="28" x2="408" y2="60"/>
+  <line class="datum" x1="380" y1="36" x2="380" y2="64"/>
+  <text class="datum-label" x="374" y="50" text-anchor="end">X0 Y0 (pilot's axis)</text>
 </svg>

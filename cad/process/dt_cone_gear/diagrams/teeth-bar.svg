@@ -32,4 +32,9 @@
   <text class="label" x="40.0" y="330.0">#6 cutter, Ø1.75</text>
   <line class="leader" x1="42.00" y1="316.00" x2="422.62" y2="305.40"/>
   <circle class="leader-dot" cx="422.62" cy="305.40" r="2.00"/>
+  <line class="datum" x1="566.00" y1="181.16" x2="592.00" y2="181.16"/>
+  <text class="datum-label" x="596.0" y="185.2">Y0 (tip at the outside)</text>
+  <text class="datum-label" x="24.0" y="136.0">Z0 (on the gear's axis)</text>
+  <line class="leader" x1="178.00" y1="136.00" x2="200.00" y2="150.00"/>
+  <circle class="leader-dot" cx="200.00" cy="150.00" r="2.00"/>
 </svg>

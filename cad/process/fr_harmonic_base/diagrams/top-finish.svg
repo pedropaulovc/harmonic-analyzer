@@ -103,4 +103,6 @@
   <text class="label" x="371.1" y="272.0" text-anchor="middle">C5</text>
   <text class="label" x="184.0" y="313.6">R1</text>
   <text class="label" x="416.0" y="313.6" text-anchor="end">R2</text>
+  <line class="datum" x1="723.0" y1="221.2" x2="747.0" y2="221.2"/>
+  <text class="datum-label" x="723.0" y="240.0">Z0 (finished underside)</text>
 </svg>

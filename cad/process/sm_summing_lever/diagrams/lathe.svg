@@ -20,4 +20,6 @@
   <line class="leader" x1="440.0" y1="161.0" x2="554" y2="80"/>
   <text class="label-halo" x="560" y="84" text-anchor="start">AR tool</text>
   <text class="label" x="560" y="84" text-anchor="start">AR tool</text>
+  <line class="datum" x1="368.42" y1="258" x2="368.42" y2="290"/>
+  <text class="datum-label" x="374" y="280">Z0 (faced end)</text>
 </svg>

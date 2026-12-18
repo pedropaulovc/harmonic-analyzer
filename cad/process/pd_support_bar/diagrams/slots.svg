@@ -42,4 +42,9 @@
   <text class="label" x="150" y="490">jack screw on a 1-2-3 block, between the slots</text>
   <line class="leader" x1="148" y1="486" x2="110" y2="470"/>
   <circle class="leader-dot" cx="110" cy="470" r="2"/>
+  <line class="datum" x1="126" y1="400" x2="282" y2="400"/>
+  <text class="datum-label" x="126" y="394">Y0 (fixed jaw, T)</text>
+  <text class="datum-label" x="560" y="372">Z0 (front face F)</text>
+  <line class="leader" x1="600" y1="376" x2="620" y2="418"/>
+  <circle class="leader-dot" cx="620" cy="418" r="2"/>
 </svg>

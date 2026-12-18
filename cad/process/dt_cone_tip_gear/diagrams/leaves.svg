@@ -21,6 +21,11 @@
   <text class="label" x="520.0" y="316.5">2. feed +X to X{{process.x_end_in:.4dot}}</text>
   <line class="datum" x1="500.00" y1="80.00" x2="500.00" y2="280.00"/>
   <text class="datum-label" x="504.0" y="90.0">X0</text>
+  <line class="datum" x1="504" y1="192.72" x2="536" y2="192.72"/>
+  <text class="datum-label" x="540" y="197">Y0 (bit's tip {{process.first_run_shallow_in:.3dot}} off the leaves)</text>
+  <text class="datum-label" x="20" y="150">Z0 (the gear's axis)</text>
+  <line class="leader" x1="80" y1="157" x2="146" y2="175"/>
+  <circle class="leader-dot" cx="146" cy="175" r="2"/>
   <text class="label" x="330.0" y="70.0">leaves</text>
   <line class="leader" x1="332.00" y1="75.00" x2="470.66" y2="158.08"/>
   <circle class="leader-dot" cx="470.66" cy="158.08" r="2.00"/>

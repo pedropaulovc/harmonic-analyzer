@@ -13,6 +13,9 @@
   <text class="datum-label" x="390.56" y="308" text-anchor="end">X0 hole 1's tooth (E + t)</text>
   <line class="datum" x1="10" y1="200" x2="366.56" y2="200"/>
   <text class="datum-label" x="12" y="192">Z0 the flat top</text>
+  <text class="datum-label" x="20" y="270">Y0 (the tap line: this section)</text>
+  <line class="leader" x1="226" y1="265" x2="300" y2="212"/>
+  <circle class="leader-dot" cx="300" cy="212" r="2"/>
   <text class="label" x="120" y="70">3/64 drill, pecked; its full diameter {{cad.tap_1_drill_depth_in:.3dot}}</text>
   <text class="label" x="120" y="86">under the flat top</text>
   <line class="leader" x1="118" y1="92" x2="401.56" y2="110"/>

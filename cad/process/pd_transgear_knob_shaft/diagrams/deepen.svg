@@ -28,6 +28,13 @@
   <text class="datum-label" x="381.1" y="76.8">X0 F</text>
   <line class="datum" x1="180" y1="82.8" x2="180" y2="54"/>
   <text class="datum-label" x="120" y="48">jaw faces, F 1.33</text>
+  <line class="datum" x1="668.3" y1="150" x2="717" y2="150"/>
+  <text class="datum-label" x="673" y="142">Y0 (axis)</text>
+  <line class="datum" x1="393.1" y1="178.2" x2="425" y2="178.2"/>
+  <text class="datum-label" x="429" y="186">then Y0 (tips' Ø)</text>
+  <line class="leader" x1="455" y1="310" x2="485" y2="262"/>
+  <circle class="leader-dot" cx="455" cy="310" r="2"/>
+  <text class="datum-label" x="489" y="266">Z0 (cutter's central plane, at the axis)</text>
   <text class="label" x="513.1" y="102">tailstock centre</text>
   <text class="label" x="498.7" y="548">Operator's side (−Y) toward the bottom.</text>
 </svg>

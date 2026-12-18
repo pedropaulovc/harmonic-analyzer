@@ -19,6 +19,11 @@
   <line class="leader" x1="339.57" y1="94.65" x2="349.57" y2="84.65"/>
   <line class="datum" x1="472" y1="135.24" x2="492" y2="135.24"/>
   <text class="datum-label" x="496" y="139.24">Z0 TOP skimmed (high point less {{process.top_skim_mm:in.3dot}})</text>
+  <line class="datum" x1="420" y1="135.24" x2="420" y2="226.22"/>
+  <text class="datum-label" x="426" y="205">Y0 (N, fixed jaw)</text>
+  <text class="datum-label" x="20" y="170">X0 (sawn face, the far end)</text>
+  <line class="leader" x1="206" y1="166" x2="380" y2="185"/>
+  <circle class="leader-dot" cx="380" cy="185" r="2"/>
   <text class="label" x="456" y="60">1/2 in end mill, first level Z.0600, {{process.face_step_max_mm:in.3dot}} levels to Z0;</text>
   <text class="label" x="456" y="76">pass at Y-.2500 running −X (into the page)</text>
   <line class="leader" x1="452" y1="76" x2="419.5" y2="99.65"/>

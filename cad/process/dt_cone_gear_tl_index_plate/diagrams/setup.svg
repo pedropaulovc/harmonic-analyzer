@@ -151,6 +151,7 @@
   <line class="datum" x1="90" y1="46" x2="90" y2="431.5"/>
   <text class="datum-label" x="94" y="445.5">X0 blank's left end</text>
   <line class="datum" x1="60" y1="80" x2="437.5" y2="80"/>
+  <text class="datum-label" x="452" y="84">Y0 (fixed jaw's face)</text>
   <circle class="cutter" cx="248.75" cy="124.01" r="3.81"/>
   <line class="leader" x1="480" y1="150" x2="252.75" y2="124.01"/>
   <circle class="leader-dot" cx="252.75" cy="124.01" r="2"/>
@@ -176,7 +177,7 @@
   <rect class="fixture-plate" x="161.06" y="566.65" width="433.39" height="44.45"/>
   <rect class="section" x="155.5" y="544.42" width="444.5" height="22.22"/>
   <line class="datum" x1="675" y1="544.42" x2="710" y2="544.42"/>
-  <text class="label" x="714" y="548.42">Z0</text>
+  <text class="datum-label" x="755" y="536" text-anchor="end">Z0 (blank's top)</text>
   <text class="label" x="75.5" y="720">1 in parallels against both jaws; the spoil plate on them, .05–.08 short of each jaw</text>
   <line class="leader" x1="95.5" y1="708" x2="161.06" y2="679"/>
   <circle class="leader-dot" cx="161.06" cy="679" r="2"/>

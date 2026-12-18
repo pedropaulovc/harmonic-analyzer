@@ -17,11 +17,15 @@
   <line class="leader" x1="303.12" y1="113.95" x2="313.12" y2="103.95"/>
   <line class="datum" x1="472" y1="247.25" x2="492" y2="247.25"/>
   <text class="datum-label" x="496" y="251.25">Z0 the parallels' top (E)</text>
+  <line class="datum" x1="420" y1="149.46" x2="420" y2="181.27"/>
+  <text class="datum-label" x="20" y="170">X0 (SEAT, the far end)</text>
+  <line class="leader" x1="180" y1="166" x2="390" y2="175"/>
+  <circle class="leader-dot" cx="390" cy="175" r="2"/>
   <text class="label" x="470" y="60">1/2 in end mill, first level Z.7740; levels to</text>
   <text class="label" x="470" y="76">Z{{process.width_target_mm:in.4dot}}: W; the pass at Y-.4400, −X</text>
   <line class="leader" x1="466" y1="76" x2="395.3" y2="108.95"/>
   <circle class="leader-dot" cx="395.3" cy="108.95" r="2"/>
-  <text class="label" x="540" y="120">N (fixed jaw)</text>
+  <text class="datum-label" x="540" y="120">Y0 (N, fixed jaw)</text>
   <line class="leader" x1="536" y1="116" x2="418" y2="197.25"/>
   <circle class="leader-dot" cx="418" cy="197.25" r="2"/>
   <text class="label" x="496" y="196">jaw tops .150 under W</text>

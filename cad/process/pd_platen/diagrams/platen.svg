@@ -53,4 +53,6 @@
   <text class="label" x="20" y="510">1/2 in end mill at</text>
   <text class="label" x="20" y="526">Z{{process.thickness_target_mm:in.3dot}}, passes along X</text>
   <text class="label" x="20" y="542">(into the page)</text>
+  <line class="datum" x1="172" y1="641" x2="194" y2="641"/>
+  <text class="datum-label" x="168" y="645" text-anchor="end">Z0 (underside, B)</text>
 </svg>

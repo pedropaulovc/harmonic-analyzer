@@ -10,8 +10,9 @@
   <rect class="part-removed" x="132.23" y="131.34" width="120.9" height="110.24"/>
   <rect class="part-removed" x="70" y="144.45" width="62.23" height="84"/>
   <circle class="cutter" cx="212.24" cy="197.12" r="44.45"/>
-  <line class="datum" x1="70" y1="96.22" x2="70" y2="120.22"/>
-  <text class="datum-label" x="66" y="110.22" text-anchor="end">X0 P</text>
+  <line class="datum" x1="70" y1="98" x2="70" y2="122"/>
+  <line class="datum" x1="46" y1="110" x2="94" y2="110"/>
+  <text class="datum-label" x="20" y="90">X0 (P) Y0 (BACK)</text>
   <line class="arrow" x1="130" y1="302.91" x2="265" y2="302.91"/>
   <text class="title" x="50" y="72">Plan (7 px/mm), the fixed jaw at the top</text>
   <text class="label" x="40" y="330">Gripped flat on machined FRONT and BACK from the steps</text>
@@ -26,7 +27,7 @@
   <rect class="part-removed" x="480.63" y="244.41" width="78.74" height="33.02"/>
   <path class="cutter" d="M544.13 269.81L544.13 150.43L540.16 153.43L536.19 150.43L532.22 153.43L528.25 150.43L524.28 153.43L520.32 150.43L516.35 153.43L512.38 150.43L508.41 153.43L504.44 150.43L500.47 153.43L496.5 150.43L492.53 153.43L488.57 150.43L484.6 153.43L480.63 150.43L480.63 269.81A31.75 7.62 0 0 0 544.13 269.81Z"/>
   <line class="datum" x1="614.61" y1="244.41" x2="644.61" y2="244.41"/>
-  <text class="datum-label" x="648.61" y="249.41">Z.0000 (B)</text>
+  <text class="datum-label" x="648.61" y="249.41">Z0 (B)</text>
   <line class="datum" x1="614.61" y1="277.43" x2="644.61" y2="277.43"/>
   <text class="datum-label" x="648.61" y="282.43">Z-.2600 (floor)</text>
   <text class="title" x="410" y="72">Across the jaws at X.8000 (5 px/mm), fixed jaw right</text>

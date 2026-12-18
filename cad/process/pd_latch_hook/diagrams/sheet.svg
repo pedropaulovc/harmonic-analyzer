@@ -47,4 +47,6 @@
   </g>
   <text class="label" x="856.0" y="578.2">Section across the jaws, 50.8 px/in,</text>
   <text class="label" x="856.0" y="596.2">from the plate's right end; fixed jaw at right</text>
+  <line class="datum" x1="830.0" y1="470.0" x2="852.0" y2="470.0"/>
+  <text class="datum-label" x="826.0" y="474.0" text-anchor="end">Z0 (plate top, bare)</text>
 </svg>

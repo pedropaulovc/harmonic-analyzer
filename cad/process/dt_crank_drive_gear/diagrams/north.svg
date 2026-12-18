@@ -30,4 +30,6 @@
   <text class="label" x="390" y="80.7">strip of paper between the jaws and the turned outside</text>
   <line class="leader" x1="388" y1="76.7" x2="292" y2="99.2"/>
   <circle class="leader-dot" cx="292" cy="99.2" r="2"/>
+  <line class="datum" x1="315" y1="92" x2="315" y2="172"/>
+  <text class="datum-label" x="322" y="190">Z0 (the parted face's rim)</text>
 </svg>

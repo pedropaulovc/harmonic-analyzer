@@ -17,6 +17,9 @@
   <text class="datum-label" x="556" y="199.75" text-anchor="end">X0 TOP</text>
   <line class="datum" x1="560" y1="198" x2="560" y2="265.6"/>
   <text class="datum-label" x="417.3" y="195.75" text-anchor="end">Z0 the parallels' top (E)</text>
+  <text class="datum-label" x="285" y="172">Y0 (N, fixed jaw)</text>
+  <line class="leader" x1="401" y1="170" x2="460" y2="220"/>
+  <circle class="leader-dot" cx="460" cy="220" r="2"/>
   <line class="leader" x1="415.3" y1="199.75" x2="423.3" y2="250"/>
   <circle class="leader-dot" cx="423.3" cy="250" r="2"/>
   <text class="label" x="20" y="60">slitting saw 2-3/4 × {{process.saw_thickness_mm:in.3dot}}, horizontal on the stepped arbor, its lower face at Z{{process.saw_cut_z_mm:in.4dot}};</text>

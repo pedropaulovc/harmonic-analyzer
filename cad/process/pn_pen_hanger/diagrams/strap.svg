@@ -68,4 +68,7 @@
   <text class="label" x="20" y="604">X0 the blank's left end; strap top end {{process.strap_start_mm:in.3dot}} in (.760 wide), foot to the right (.480 wide).</text>
   <text class="label" x="20" y="620">2x #29 screw holes + 2x 1/16 pin pilots drilled through into spoil plate; 14 tabs sawn off in {{setup.break-out-deburr-inspect}}.</text>
   <text class="label" x="20" y="636">Spoil plate under the whole strap: left end {{process.spoil_plate_start_min_mm:in.2dot}}–{{process.spoil_plate_start_max_mm:in.2dot}} inside the blank's, right end past it.</text>
+  <line class="datum" x1="32" y1="80" x2="48" y2="80"/>
+  <line class="datum" x1="40" y1="72" x2="40" y2="88"/>
+  <text class="datum-label" x="20" y="44">X0 (left end) Y0 (fixed jaw)</text>
 </svg>

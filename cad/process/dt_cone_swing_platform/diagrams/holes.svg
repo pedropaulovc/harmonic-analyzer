@@ -26,6 +26,8 @@
   <circle class="leader-dot" cx="28.5" cy="137.8" r="2"/>
   <text class="label" x="150" y="340">each drill this file runs next: its own picture</text>
   <text class="datum-label" x="36" y="69.6" text-anchor="end">X0</text>
+  <line class="datum" x1="567.56" y1="80" x2="600" y2="80"/>
+  <text class="datum-label" x="572" y="74">Y0 (edge E)</text>
   <rect class="part-kept" x="156" y="450" width="439.4" height="38.1"/>
   <rect class="part-removed" x="150" y="450" width="6" height="38.1"/>
   <rect class="fixture-support" x="415.4" y="488.1" width="180" height="60.96"/>

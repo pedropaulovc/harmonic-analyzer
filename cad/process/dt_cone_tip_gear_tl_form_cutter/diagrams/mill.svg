@@ -23,6 +23,8 @@
   <path class="part-kept" d="M175.4 384.12L748 384.12L745 388.09L748 392.06L745 396.03L748 400L745 403.97L748 407.94L745 411.91L748 415.88L175.4 415.88Z"/>
   <rect class="part-removed" x="150" y="384.12" width="25.4" height="31.75"/>
   <line class="centre-line" x1="30" y1="400" x2="750" y2="400"/>
+  <line class="datum" x1="100" y1="400" x2="140" y2="400"/>
+  <text class="datum-label" x="96" y="393" text-anchor="end">Y0 (axis)</text>
   <circle class="cutter" cx="159.53" cy="436.75" r="15.88"/>
   <line class="arrow" x1="184.53" y1="436.75" x2="184.53" y2="396.75"/>
   <circle class="leader-dot" cx="155.08" cy="400" r="3"/>

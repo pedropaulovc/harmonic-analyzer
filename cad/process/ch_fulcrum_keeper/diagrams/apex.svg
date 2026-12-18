@@ -16,6 +16,9 @@
   <text class="datum-label" x="336" y="150.7">X0: I</text>
   <circle class="datum" cx="332" cy="380" r="3.5"/>
   <text class="datum-label" x="338" y="374">Z0 the parallels' top (the seat)</text>
+  <line class="leader" x1="318" y1="300" x2="392" y2="296"/>
+  <circle class="leader-dot" cx="318" cy="300" r="2"/>
+  <text class="datum-label" x="396" y="300">Y0 (F, the fixed jaw, behind)</text>
   <path class="cutter" d="M307.11 62L307.11 184.94L301.55 188.28L296 184.94L296 62L298.77 59L301.55 62L304.33 59Z"/>
   <line class="arrow" x1="282" y1="70" x2="282" y2="100"/>
   <text class="label" x="396" y="70">1/16 drill down into the bore, pecks of {{process.apex_peck_mm:in.3dot}};</text>

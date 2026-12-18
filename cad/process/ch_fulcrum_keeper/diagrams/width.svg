@@ -39,5 +39,8 @@
   <line class="leader" x1="285.25" y1="185.38" x2="375.25" y2="305.5"/>
   <circle class="leader-dot" cx="285.25" cy="185.38" r="2"/>
   <text class="datum-label" x="379.25" y="309.5">Y0 the fixed jaw (I); Z0 the parallels' top (F)</text>
+  <line class="leader" x1="250" y1="150" x2="375.25" y2="152"/>
+  <circle class="leader-dot" cx="250" cy="150" r="2"/>
+  <text class="datum-label" x="379.25" y="156">X0 (LEFT end, the far end)</text>
   <text class="label" x="20" y="392">Seen from the right end, looking −X: X0, the blank's left end, is the far end.</text>
 </svg>

@@ -52,4 +52,7 @@
   <circle class="leader-dot" cx="740" cy="160.63" r="2"/>
   <text class="label" x="50" y="432">fixture bar 1/2 × 6 × 18 6061 on the table, vise off; X0 and Y0 with the 3D probe on its</text>
   <text class="label" x="50" y="448">left end (between the clamps) and its front edge. Front of the table (operator) here.</text>
+  <text class="datum-label" x="560" y="66">Z0 (skimmed bar top)</text>
+  <line class="leader" x1="600" y1="70" x2="612" y2="112"/>
+  <circle class="leader-dot" cx="612" cy="112" r="2"/>
 </svg>

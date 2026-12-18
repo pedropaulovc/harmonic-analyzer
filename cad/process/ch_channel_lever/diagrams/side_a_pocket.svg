@@ -79,7 +79,13 @@
 <text class="label" x="510" y="341">moving jaw</text>
 <line class="datum" x1="40" y1="30" x2="40" y2="354"/>
 <rect class="hidden" x="40" y="60" width="396" height="260.9" fill="none"/>
-<text class="label" x="10" y="372">X0 left ends</text>
+<text class="datum-label" x="10" y="372">X0 (left ends)</text>
+<line class="datum" x1="40" y1="60" x2="116" y2="60"/>
+<text class="datum-label" x="120" y="72">Y0 (fixed jaw, W shift)</text>
+<text class="datum-label" x="558" y="296">Z0 (spoil</text>
+<text class="datum-label" x="558" y="312">plate top)</text>
+<line class="leader" x1="555" y1="300" x2="436" y2="318"/>
+<circle class="leader-dot" cx="436" cy="318" r="2"/>
 <text class="label" x="110" y="372">spoil plate (dashed, 6 x 3.95 in) on the 1 in parallels, as in {{setup.side-b-face-pocket}}</text>
 <text class="label" x="10" y="390">A up, turned over as one stack; the blanks stay whole rectangles (the outline is cut in {{setup.side-a-outline-tabs}}).</text>
 </g>

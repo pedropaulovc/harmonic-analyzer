@@ -18,6 +18,9 @@
   <text class="label" x="523.51" y="270.7">jaw tops</text>
   <circle class="datum" cx="60" cy="330" r="3.5"/>
   <text class="datum-label" x="60" y="356">X0 the seat; Z0 the parallels' top (I)</text>
+  <line class="leader" x1="395" y1="310" x2="518" y2="350"/>
+  <circle class="leader-dot" cx="395" cy="310" r="2"/>
+  <text class="datum-label" x="523.51" y="354">Y0 (F, the fixed jaw, behind)</text>
   <text class="label" x="20" y="390">Looking at the moving jaw. Foot tip in 2 levels of {{process.foot_level_mm:in.3dot}}; the step in levels of {{process.step_level_mm:in.4dot}}.</text>
   <line class="leader" x1="337.2" y1="285.3" x2="518" y2="316"/>
   <circle class="leader-dot" cx="337.2" cy="285.3" r="2"/>

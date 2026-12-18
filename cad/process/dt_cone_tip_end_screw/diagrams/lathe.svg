@@ -14,7 +14,7 @@
   <path class="cutter" d="M740 210.625L484.62 210.625L478.99 220L484.62 229.375L740 229.375L737 220Z"/>
   <line class="arrow" x1="700" y1="190" x2="640" y2="190"/>
   <line class="datum" x1="520" y1="70" x2="520" y2="120"/>
-  <text class="datum-label" x="514" y="82" text-anchor="end">end face as bought: quill scale zero</text>
+  <text class="datum-label" x="514" y="82" text-anchor="end">Z0 (end face as bought): quill scale zero</text>
   <text class="label" x="470" y="410">1/16 drilled {{cad.end_hole_depth_min_in:.2dot}}–{{cad.end_hole_depth_max_in:.2dot}} deep at full</text>
   <text class="label" x="470" y="426">diameter: quill run {{process.drill_depth_mm:in.3dot}} from the lips</text>
   <text class="label" x="470" y="442">on the spot's rim</text>

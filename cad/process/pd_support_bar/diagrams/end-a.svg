@@ -36,4 +36,6 @@
   <text class="datum-label" x="716" y="689.83" text-anchor="end">X0</text>
   <text class="label" x="20" y="690">Arrowed: each pass +Y, across the bar (the bar on the pass's left). The vise rod along the</text>
   <text class="label" x="20" y="706">bottom edge between it and the moving jaw. Each drill after it: its own picture.</text>
+  <line class="datum" x1="380" y1="610" x2="470" y2="610"/>
+  <text class="datum-label" x="376" y="606" text-anchor="end">Y0 (fixed jaw face, T)</text>
 </svg>

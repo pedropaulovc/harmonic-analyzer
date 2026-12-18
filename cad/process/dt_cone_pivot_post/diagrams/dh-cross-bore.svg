@@ -43,4 +43,7 @@
   <text class="label" x="250" y="374">jack {{process.jack_from_top_in:.2dot}} from the top face, to touch</text>
   <line class="leader" x1="267.26" y1="359" x2="267.26" y2="274.03"/>
   <circle class="leader-dot" cx="267.26" cy="274.03" r="2"/>
+  <line class="datum" x1="638.0" y1="190.0" x2="658.0" y2="190.0"/>
+  <text class="datum-label" x="662.0" y="194.0">Y0 Z0</text>
+  <text class="datum-label" x="662.0" y="210.0">(post axis)</text>
 </svg>

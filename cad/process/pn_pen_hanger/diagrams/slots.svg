@@ -50,4 +50,11 @@
   <text class="label" x="462" y="182">(one at each jaw, one inner on each side)</text>
   <line class="leader" x1="480" y1="186" x2="445" y2="270"/>
   <circle class="leader-dot" cx="445" cy="270" r="2"/>
+  <line class="datum" x1="168.5" y1="84" x2="168.5" y2="112"/>
+  <text class="datum-label" x="164" y="96" text-anchor="end">X0 (foot end)</text>
+  <line class="datum" x1="140" y1="115" x2="166" y2="115"/>
+  <text class="datum-label" x="136" y="119" text-anchor="end">Z0 (flange ends)</text>
+  <text class="datum-label" x="471.5" y="122">Y0 (fixed-side packing block's inner face)</text>
+  <line class="leader" x1="467.5" y1="118" x2="410" y2="128"/>
+  <circle class="leader-dot" cx="410" cy="128" r="2"/>
 </svg>

@@ -91,4 +91,6 @@
   <text class="label" x="600.0" y="52.0">the right end: deck down on 3 in blocks;</text>
   <text class="label" x="600.0" y="68.0">heavy line, cut here: the far wall's underside</text>
   <text class="label" x="707.1" y="238.0" text-anchor="middle">the table's front edge</text>
+  <line class="datum" x1="590.0" y1="108.8" x2="612.0" y2="108.8"/>
+  <text class="datum-label" x="586.0" y="112.8" text-anchor="end">Z0 (finished underside)</text>
 </svg>

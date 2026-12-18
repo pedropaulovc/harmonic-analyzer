@@ -12,6 +12,9 @@
   <text class="datum-label" x="308" y="173.69">X0: I</text>
   <circle class="datum" cx="300" cy="380" r="3.5"/>
   <text class="datum-label" x="308" y="376">Z0 the parallels' top (the seat)</text>
+  <line class="leader" x1="285" y1="300" x2="360" y2="293"/>
+  <circle class="leader-dot" cx="285" cy="300" r="2"/>
+  <text class="datum-label" x="364" y="297">Y0 (W, the fixed jaw, behind)</text>
   <text class="label" x="364" y="320">1 in parallels</text>
   <line class="leader" x1="360" y1="316" x2="288" y2="386"/>
   <circle class="leader-dot" cx="288" cy="386" r="2"/>

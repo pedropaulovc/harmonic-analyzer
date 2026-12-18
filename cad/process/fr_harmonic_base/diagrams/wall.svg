@@ -20,6 +20,11 @@
   <text class="label" x="306.8" y="360.0">3/8 end mill at the near edge's pass, feeding along X</text>
   <line class="datum" x1="154.8" y1="250.0" x2="210.8" y2="250.0"/>
   <text class="datum-label" x="150.8" y="240.0">Y0 the far edge</text>
+  <line class="datum" x1="450.0" y1="152.0" x2="450.0" y2="188.0"/>
+  <text class="datum-label" x="456.0" y="166.0">X0 (midway between the sawn ends)</text>
+  <text class="datum-label" x="725.0" y="304.0">Z0 (the wall's top face)</text>
+  <line class="leader" x1="722.0" y1="300.0" x2="707.0" y2="304.0"/>
+  <circle class="leader-dot" cx="707.0" cy="304.0" r="2"/>
   <text class="label" x="725.2" y="226.0">TOP edge at the back</text>
   <text class="label" x="16" y="395">Hatched: removed. The cut edge to 1.550 from the far edge, the ends to 13.160 long.</text>
 </svg>

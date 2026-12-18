@@ -17,7 +17,14 @@
   <line class="leader" x1="420.0" y1="320.0" x2="567.3" y2="123.5"/>
   <circle class="leader-dot" cx="567.3" cy="123.5" r="2.0"/>
   <text class="label" x="420.0" y="332.0">3/8 in end mill, climbing round each R.875 cope</text>
-  <text class="label" x="275.1" y="45.8">fixed jaw, Y0; dashed: the 1/2 parallels under the work</text>
+  <text class="label" x="275.1" y="45.8">fixed jaw; dashed: the 1/2 parallels under the work</text>
+  <line class="datum" x1="140.0" y1="90.0" x2="180.0" y2="90.0"/>
+  <text class="datum-label" x="136.0" y="94.0" text-anchor="end">Y0 (fixed jaw)</text>
+  <line class="datum" x1="410.0" y1="275.0" x2="410.0" y2="293.0"/>
+  <text class="datum-label" x="404.0" y="309.0" text-anchor="end">X0 (EAST's middle)</text>
+  <line class="leader" x1="150.0" y1="246.0" x2="285.0" y2="230.3"/>
+  <circle class="leader-dot" cx="285.0" cy="230.3" r="2.0"/>
+  <text class="datum-label" x="20.0" y="250.0">Z0 (parallels' top)</text>
   <rect class="hidden" x="280.5" y="90.0" width="259.1" height="5.4" fill="none"/>
   <rect class="hidden" x="280.5" y="227.6" width="259.1" height="5.4" fill="none"/>
 </svg>

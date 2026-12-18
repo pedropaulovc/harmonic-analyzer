@@ -43,6 +43,9 @@
   <line class="leader" x1="617.5" y1="315.3" x2="617.5" y2="293.57"/>
   <circle class="leader-dot" cx="617.5" cy="293.57" r="2"/>
   <text class="label" x="540" y="191">From above, fixed jaw at the top:</text>
+  <line class="datum" x1="572" y1="250" x2="598" y2="250"/>
+  <text class="datum-label" x="604" y="212">Y0 (fixed jaw)</text>
+  <line class="leader" x1="606" y1="216" x2="592" y2="249"/>
   <text class="label" x="540" y="361">F toward the fixed jaw; riser hidden</text>
   <text class="label" x="540" y="377">The 1-2-3 block that set the foot</text>
   <text class="label" x="540" y="393">ends flush is taken away before</text>

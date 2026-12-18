@@ -10,6 +10,8 @@
   <text class="label" x="192.3" y="361.25">1 in parallel on edge (cut), under the bar</text>
   <text class="datum-label" x="66" y="134" text-anchor="end">X0</text>
   <text class="datum-label" x="20" y="275.25">Z0 the bar's top</text>
+  <text class="datum-label" x="192" y="192">Y0 (the bar's axis)</text>
+  <line class="datum" x1="324" y1="187.62" x2="505" y2="187.62"/>
   <line class="leader" x1="60" y1="263.25" x2="74" y2="141"/>
   <circle class="leader-dot" cx="74" cy="141" r="2"/>
   <rect class="clamp" x="546.38" y="117.98" width="46" height="225.27"/>

@@ -13,7 +13,7 @@
   <text class="label-on-clamp" x="367.5" y="390" text-anchor="middle">fixed</text>
   <line class="centre-line" x1="300" y1="26" x2="300" y2="297.5"/>
   <path class="cutter" d="M300 86.5L300 71.5L309.4 67.5L318.75 71.5L328.1 67.5L337.5 71.5L346.9 67.5L356.25 71.5L365.6 67.5L375 71.5L375 86.5A37.5 9 0 0 1 300 86.5Z"/>
-  <text class="datum-label" x="252" y="89.5" text-anchor="end">X0 Y0: hex axis</text>
+  <text class="datum-label" x="252" y="85.5" text-anchor="end">X0 Y0: hex axis</text>
   <line class="leader" x1="418" y1="48" x2="368" y2="80"/>
   <circle class="leader-dot" cx="368" cy="80" r="2"/>
   <text class="label" x="420" y="44">1/2 in end mill, first of two</text>
@@ -31,4 +31,6 @@
   <circle class="leader-dot" cx="328" cy="334" r="2"/>
   <text class="label" x="420" y="330">3/4 in parallels, 1/8 thick, one</text>
   <text class="label" x="420" y="346">against each jaw, part on both</text>
+  <line class="datum" x1="236" y1="95.5" x2="258" y2="95.5"/>
+  <text class="datum-label" x="232" y="104" text-anchor="end">Z0 (faced bottom end)</text>
 </svg>

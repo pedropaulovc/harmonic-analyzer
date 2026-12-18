@@ -19,6 +19,9 @@
   <line class="datum" x1="499.6" y1="120" x2="499.6" y2="260"/>
   <line class="datum" x1="560" y1="90" x2="560" y2="290"/>
   <text class="datum-label" x="564" y="102">X0</text>
+  <text class="datum-label" x="130" y="70">Y0 Z0 (01: the axis)</text>
+  <line class="leader" x1="190" y1="76" x2="190" y2="230"/>
+  <circle class="leader-dot" cx="190" cy="230" r="2"/>
   <text class="label" x="20" y="440">head's 3-jaw on the 1/2 in stub,</text>
   <text class="label" x="20" y="456">jaw faces 2.25 from the nose</text>
   <line class="leader" x1="18" y1="436" x2="10" y2="420"/>

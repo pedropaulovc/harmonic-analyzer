@@ -16,6 +16,10 @@
   <line class="centre-line" x1="450" y1="68" x2="450" y2="205"/>
   <line class="centre-line" x1="380" y1="145" x2="380" y2="205"/>
   <text class="label" x="20" y="50">Two #47 holes at X {{cad.ref_hole_neg_x_from_bore_x_in:.2f}} and {{cad.ref_hole_pos_x_from_bore_x_in:.2f}}, Y {{cad.ref_hole_pos_x_from_bore_y_in:.2dot}} from hub axis;</text>
+  <line class="datum" x1="380" y1="92" x2="380" y2="163.7"/>
+  <text class="datum-label" x="375" y="102" text-anchor="end">X0 Y0 (hub axis)</text>
+  <line class="datum" x1="190" y1="170" x2="240" y2="170"/>
+  <text class="datum-label" x="190" y="164">Z0 (strap top)</text>
   <text class="label" x="20" y="66">both drop into the 2.500 gap between the 1-2-3 blocks (.21 clear per side)</text>
   <text class="label" x="490" y="102">#47 drill, one plunge each,</text>
   <text class="label" x="490" y="118">{{process.rod_drill_past_mm:in.3dot}} past underside</text>

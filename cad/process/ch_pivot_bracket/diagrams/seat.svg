@@ -15,9 +15,10 @@
   <line class="hidden" x1="161.72" y1="125.6" x2="230" y2="125.6"/>
   <path class="cutter" d="M256.66 93.6L256.66 45.4L252.85 48.4L249.04 45.4L245.23 48.4L241.42 45.4L237.61 48.4L233.8 45.4L229.99 48.4L226.18 45.4L222.37 48.4L218.56 45.4L214.75 48.4L210.94 45.4L207.13 48.4L203.32 45.4L203.32 93.6A26.67 6.4 0 0 0 256.66 93.6Z"/>
   <line class="arrow" x1="200.54" y1="66.4" x2="176.54" y2="66.4"/>
-  <text class="label" x="330" y="64">the seat: {{process.seat_skim_mm:in.3dot}} off the sawn end; Z0</text>
-  <line class="leader" x1="326" y1="60" x2="167.72" y2="98.74"/>
-  <circle class="leader-dot" cx="167.72" cy="98.74" r="2"/>
+  <text class="datum-label" x="330" y="64">Z0 (the seat): {{process.seat_skim_mm:in.3dot}} off the sawn end</text>
+  <circle class="datum" cx="167.72" cy="100" r="3.5"/>
+  <line class="leader" x1="326" y1="60" x2="167.72" y2="100"/>
+  <circle class="leader-dot" cx="167.72" cy="100" r="2"/>
   <text class="label" x="330" y="84">1/2 in end mill: each pass along X (toward you on</text>
   <text class="label" x="330" y="100">this one), stepping −Y; the #15 drill has its own picture</text>
   <line class="leader" x1="326" y1="140" x2="221.6" y2="125.6"/>

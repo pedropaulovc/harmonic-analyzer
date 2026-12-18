@@ -65,5 +65,6 @@
   <path class="cutter" d="M773.48 163.2L773.48 237L777.45 239.36L781.42 237L781.42 163.2Z"/>
   <text class="label" x="804" y="300">side A</text>
   <text class="label" x="672" y="300">side B</text>
-  <text class="label" x="672" y="460">Y0 midway between sides A and B</text>
+  <line class="datum" x1="760" y1="236" x2="760" y2="412"/>
+  <text class="datum-label" x="672" y="460">Y0 midway between sides A and B</text>
 </svg>

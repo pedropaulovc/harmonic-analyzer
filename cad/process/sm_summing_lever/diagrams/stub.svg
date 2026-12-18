@@ -21,8 +21,7 @@
   <text class="label" x="154.4" y="48" text-anchor="end">1/4 in end mill, T2</text>
   <circle class="leader-dot" cx="315.0" cy="150.0" r="2.2"/>
   <line class="leader" x1="315.0" y1="150.0" x2="560" y2="50"/>
-  <text class="label-halo" x="566" y="54" text-anchor="start">W on the fixed jaw (insert F)</text>
-  <text class="label" x="566" y="54" text-anchor="start">W on the fixed jaw (insert F)</text>
+  <text class="datum-label" x="566" y="54" text-anchor="start">Y0 (W, fixed jaw, insert F)</text>
   <circle class="leader-dot" cx="590.0" cy="150.0" r="2.2"/>
   <line class="leader" x1="590.0" y1="150.0" x2="600" y2="118"/>
   <text class="label-halo" x="606" y="122" text-anchor="start">other insert (balance)</text>
@@ -37,4 +36,10 @@
   <line class="leader" x1="606.78" y1="330.0" x2="637.6" y2="404"/>
   <text class="label-halo" x="643.6" y="408" text-anchor="start">W (shank face)</text>
   <text class="label" x="643.6" y="408" text-anchor="start">W (shank face)</text>
+  <line class="datum" x1="60" y1="220" x2="60" y2="250"/>
+  <text class="datum-label" x="14" y="266">X0 (stub's end)</text>
+  <line class="datum" x1="586" y1="363.22" x2="604" y2="363.22"/>
+  <text class="datum-label" x="582" y="367.22" text-anchor="end">Z0 (S, for -38)</text>
+  <line class="datum" x1="676" y1="296.78" x2="694" y2="296.78"/>
+  <text class="datum-label" x="698" y="300.78">Z0 (-37)</text>
 </svg>

@@ -58,6 +58,8 @@
   <path class="clamp" d="M98.97 380.0L201.69 380.0L201.69 365.6L98.97 365.6Z"/>
   <circle class="leader-dot" cx="452.0" cy="380.0" r="2.2"/>
   <line class="leader" x1="452.0" y1="380.0" x2="446" y2="368"/>
-  <text class="label-halo" x="440" y="372" text-anchor="end">A (Z0)</text>
-  <text class="label" x="440" y="372" text-anchor="end">A (Z0)</text>
+  <text class="datum-label" x="440" y="372" text-anchor="end">Z0 (A)</text>
+  <line class="datum" x1="368" y1="202.87" x2="392" y2="202.87"/>
+  <line class="datum" x1="380" y1="190.87" x2="380" y2="214.87"/>
+  <text class="datum-label" x="380" y="180" text-anchor="middle">X0 (middle rib) Y0 (pivot axis)</text>
 </svg>

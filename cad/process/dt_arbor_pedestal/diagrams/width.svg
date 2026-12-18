@@ -39,5 +39,7 @@
   <circle class="leader-dot" cx="313" cy="310" r="2"/>
   <text class="label" x="440" y="300">three 1 in parallels and the same vise rod</text>
   <text class="label" x="440" y="330">Looking along the jaws from the right end:</text>
-  <text class="label" x="440" y="346">X0 the blank's right end (the seat end).</text>
+  <text class="datum-label" x="440" y="346">X0 (the blank's right end: this face)</text>
+  <line class="leader" x1="436" y1="342" x2="280" y2="220"/>
+  <circle class="leader-dot" cx="280" cy="220" r="2"/>
 </svg>

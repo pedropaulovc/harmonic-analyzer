@@ -21,6 +21,9 @@
   <line class="leader" x1="170" y1="444.2" x2="230" y2="444.2"/>
   <line class="datum" x1="230" y1="283.67" x2="278" y2="283.67"/>
   <text class="datum-label" x="226" y="288.67" text-anchor="end">Z {{cad.top_face_height_mm:in.4dot}}</text>
+  <text class="datum-label" x="226" y="310" text-anchor="end">X0 (the bar's axis)</text>
+  <line class="leader" x1="228" y1="306" x2="300" y2="322"/>
+  <circle class="leader-dot" cx="300" cy="322" r="2"/>
   <text class="label" x="430" y="142">1/2 in end mill at the last level,</text>
   <text class="label" x="430" y="158">second pass Y-.4050, into the page</text>
   <line class="leader" x1="428" y1="168" x2="302.28" y2="233.67"/>

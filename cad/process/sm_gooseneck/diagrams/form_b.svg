@@ -29,6 +29,9 @@
   <line class="leader" x1="626.4" y1="380.0" x2="638.0" y2="436.0"/>
   <line class="datum" x1="460.0" y1="90.0" x2="484.0" y2="90.0"/>
   <text class="datum-label" x="472.0" y="71.0" text-anchor="middle">back edge: Y touched off here</text>
+  <circle class="datum" cx="420.0" cy="330.0" r="3.5"/>
+  <line class="leader" x1="420.0" y1="330.0" x2="446.0" y2="330.0"/>
+  <text class="datum-label" x="450.0" y="334.0">Z0 (plate top)</text>
   <text class="label-halo" x="260.7" y="135.1">stud holes</text>
   <line class="leader" x1="124.0" y1="196.0" x2="282.7" y2="244.4"/>
   <text class="label-halo" x="120.0" y="190.0" text-anchor="end">1/2 in end mill</text>

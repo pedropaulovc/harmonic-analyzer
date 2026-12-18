@@ -110,4 +110,6 @@
   <circle class="leader-dot" cx="860" cy="580" r="2"/>
   <line class="leader" x1="1100" y1="630" x2="1106" y2="580"/>
   <circle class="leader-dot" cx="1106" cy="580" r="2"/>
+  <line class="datum" x1="782" y1="523.8" x2="802" y2="523.8"/>
+  <text class="datum-label" x="778" y="528.8" text-anchor="end">Z0 (plate top)</text>
 </svg>

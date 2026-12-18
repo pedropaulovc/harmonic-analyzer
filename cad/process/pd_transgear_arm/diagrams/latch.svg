@@ -26,4 +26,6 @@
   <text class="label" x="600" y="122">back out every .10</text>
   <line class="leader" x1="640" y1="136" x2="660" y2="205"/>
   <circle class="leader-dot" cx="660" cy="205" r="2"/>
+  <line class="datum" x1="560" y1="66" x2="560" y2="146"/>
+  <text class="datum-label" x="560" y="60" text-anchor="middle">Z0 (square end)</text>
 </svg>

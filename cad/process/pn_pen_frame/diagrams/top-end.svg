@@ -16,7 +16,10 @@
   <path class="cutter" d="M302.28 262.34L302.28 166.83L298.05 169.83L293.82 166.83L289.58 169.83L285.35 166.83L281.12 169.83L276.88 166.83L272.65 169.83L268.42 166.83L264.18 169.83L259.95 166.83L255.72 169.83L251.48 166.83L251.48 262.34A25.4 6.1 0 0 0 302.28 262.34Z"/>
   <line class="datum" x1="318.03" y1="40" x2="318.03" y2="315.22"/>
   <line class="datum" x1="230" y1="268.43" x2="278" y2="268.43"/>
-  <text class="datum-label" x="226" y="273.43" text-anchor="end">Z.0000 (T)</text>
+  <text class="datum-label" x="226" y="273.43" text-anchor="end">Z0 (T, the faced top end)</text>
+  <text class="datum-label" x="226" y="305" text-anchor="end">X0 (the bar's axis)</text>
+  <line class="leader" x1="228" y1="301" x2="300" y2="318"/>
+  <circle class="leader-dot" cx="300" cy="318" r="2"/>
   <text class="datum-label" x="324" y="52">Y0 fixed jaw (BK)</text>
   <text class="label" x="430" y="124">1/2 in end mill on the second pass,</text>
   <text class="label" x="430" y="140">Y-.4050, along X (into the page):</text>

@@ -12,10 +12,12 @@
   <text class="label" x="120.0" y="62.0">1/8 in end mill</text>
   <text class="label" x="50.0" y="292.1">Section across the rebate</text>
   <text class="label" x="50.0" y="308.1">(looking toward the fixed jaw)</text>
-  <text class="label" x="225.0" y="100.0">TOP face: X0</text>
+  <text class="datum-label" x="225.0" y="100.0">X0 (TOP face)</text>
+  <line class="datum" x1="50.0" y1="126.0" x2="50.0" y2="176.0"/>
   <line class="leader" x1="221.0" y1="96.0" x2="50.0" y2="150.0"/>
   <circle class="leader-dot" cx="50.0" cy="150.0" r="2.5"/>
-  <text class="label" x="225.0" y="130.0">MATING face up: Z0</text>
+  <text class="datum-label" x="225.0" y="130.0">Z0 (MATING face)</text>
+  <line class="datum" x1="208.0" y1="120.0" x2="222.0" y2="120.0"/>
   <line class="leader" x1="221.0" y1="126.0" x2="196.5" y2="120.0"/>
   <circle class="leader-dot" cx="196.5" cy="120.0" r="2.5"/>
   <text class="label" x="225.0" y="160.0">roof</text>
@@ -50,4 +52,6 @@
   <text class="label" x="585.3" y="197.7">of both waste ends</text>
   <text class="label" x="450.0" y="334.5">Plan, looking down; the jaws and the rod cut short</text>
   <text class="label" x="16.0" y="406.0">Check the rebate when ms-stop-block-06-rebate ends, still clamped.</text>
+  <line class="datum" x1="462.0" y1="88.0" x2="490.0" y2="88.0"/>
+  <text class="datum-label" x="458.0" y="92.0" text-anchor="end">Y0 (end L)</text>
 </svg>

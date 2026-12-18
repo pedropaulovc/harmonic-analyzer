@@ -21,7 +21,7 @@
   <line class="arrow" x1="608.0" y1="313.0" x2="608.0" y2="248.0"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <line class="datum" x1="560" y1="110" x2="560" y2="150"/>
-  <text class="datum-label" x="490" y="104">end A's faced plane</text>
+  <text class="datum-label" x="490" y="104">Z0 (end A's faced plane)</text>
   <line class="leader" x1="417.0" y1="287.5" x2="400" y2="352"/>
   <text class="label" x="210.0" y="366">the {{process.collet_mm:d}} mm ER-32 collet on plain rod</text>
   <text class="label" x="40" y="84">end B's thread back through the holder</text>

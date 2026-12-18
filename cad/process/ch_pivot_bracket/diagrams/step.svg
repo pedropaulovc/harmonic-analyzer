@@ -31,4 +31,7 @@
   <circle class="leader-dot" cx="154" cy="228.4" r="2"/>
   <text class="label" x="106" y="232.4" text-anchor="end">hold-down hole</text>
   <text class="datum-label" x="138" y="352">X0 the seat; Z0 the parallels' top (I); parallels as in {{setup.arch-bore}}</text>
+  <line class="leader" x1="395" y1="318" x2="456" y2="328"/>
+  <circle class="leader-dot" cx="395" cy="318" r="2"/>
+  <text class="datum-label" x="460" y="334">Y0 (W, the fixed jaw, behind)</text>
 </svg>

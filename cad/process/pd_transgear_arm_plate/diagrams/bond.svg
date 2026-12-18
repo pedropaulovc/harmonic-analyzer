@@ -23,9 +23,9 @@
   <text class="title" x="20" y="44">section across the jaws at X-.7874, from the RIGHT end, 4.5 px/mm</text>
   <rect class="part-removed" x="268.55" y="176.65" width="171.45" height="5.83"/>
   <path class="cutter" d="M364.06 174.25L364.06 56L356.91 53L349.77 56L342.62 53L335.48 56L328.34 53L321.19 56L321.19 174.25A21.43 5.14 0 0 0 364.06 174.25Z"/>
-  <circle class="leader" fill="none" cx="292.62" cy="93" r="8"/>
-  <line class="leader" x1="286.96" y1="87.34" x2="298.28" y2="98.66"/>
-  <line class="leader" x1="286.96" y1="98.66" x2="298.28" y2="87.34"/>
+  <circle class="leader" fill="none" cx="304" cy="93" r="8"/>
+  <line class="leader" x1="298.34" y1="87.34" x2="309.66" y2="98.66"/>
+  <line class="leader" x1="298.34" y1="98.66" x2="309.66" y2="87.34"/>
   <text class="label" x="20" y="74">3/8 in end mill, {{fluid.mill}}, on the pass at Y-.1019,</text>
   <text class="label" x="20" y="90">passing −X (⊗, into the page); first level Z{{process.face_rough_z_mm:in.3dot}},</text>
   <text class="label" x="20" y="106">then Z{{process.thickness_target_mm:in.4dot}}; stepover {{process.face_stepover_mm:in.3dot}} max</text>
@@ -54,8 +54,8 @@
   <line class="datum" x1="618" y1="150" x2="632" y2="150"/>
   <line class="datum" x1="625" y1="143" x2="625" y2="157"/>
   <line class="leader" x1="694" y1="146" x2="631" y2="150"/>
-  <text class="label" x="696" y="150">X0 Y0</text>
-  <text class="label" x="696" y="166">at K</text>
+  <text class="datum-label" x="696" y="150">X0 Y0</text>
+  <text class="datum-label" x="696" y="166">at K</text>
   <text class="label" x="520" y="366">the 1-2-3 block that set the C edge</text>
   <text class="label" x="520" y="382">comes off before the cut</text>
 </svg>

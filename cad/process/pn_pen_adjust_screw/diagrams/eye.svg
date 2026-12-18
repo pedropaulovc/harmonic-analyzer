@@ -18,6 +18,8 @@
   <text class="datum-label" x="224.5" y="418.5" text-anchor="end">X0 head end</text>
   <line class="datum" x1="192.5" y1="175" x2="272.5" y2="175"/>
   <text class="datum-label" x="186.5" y="180" text-anchor="end">Z0 the O.D. top</text>
+  <text class="datum-label" x="192.5" y="198" text-anchor="end">Y0 (the blank's axis)</text>
+  <line class="datum" x1="196.5" y1="193.75" x2="400" y2="193.75"/>
   <line class="dims" x1="270" y1="384.5" x2="270" y2="414.5"/>
   <line class="dims" x1="232.5" y1="408.5" x2="270" y2="408.5"/>
   <text class="label" x="278" y="413.5">{{process.head_overhang_mm:in.2dot}} out past the jaws' left face</text>

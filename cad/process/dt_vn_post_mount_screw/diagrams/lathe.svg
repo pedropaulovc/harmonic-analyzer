@@ -26,6 +26,10 @@
   <line class="dims" x1="360" y1="36" x2="360" y2="52"/>
   <text class="label" x="330" y="40" text-anchor="middle">{{process.bush_out_in:.2dot}}</text>
   <text class="label" x="450" y="56">{{process.head_gap_in:.2dot}}: under-head face to bush face</text>
+  <line class="datum" x1="435" y1="95" x2="435" y2="150"/>
+  <text class="datum-label" x="440" y="110">Z0 (the under-head face)</text>
+  <line class="datum" x1="510" y1="157.9" x2="540" y2="157.9"/>
+  <text class="datum-label" x="544" y="162">X0 (the head's Ø)</text>
   <text class="label" x="450" y="72">{{process.bush_out_in:.2dot}}: bush face to jaw fronts</text>
   <text class="label" x="530" y="290">under-head edge {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}}</text>
   <text class="label" x="530" y="306">× 45°, all round</text>

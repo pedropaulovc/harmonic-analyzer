@@ -21,7 +21,7 @@
   <rect class="paper" x="340" y="151" width="140" height="125"/>
   <path class="dims" d="M340 144 L346 170 L334 200 L346 230 L340 284 M480 144 L486 170 L474 200 L486 230 L480 284"/>
   <text class="label" x="366" y="218">7 in left out</text>
-  <text class="label-halo" x="196" y="194">RULED FACE up</text>
+  <text class="datum-label" x="196" y="194">Z0: RULED FACE up</text>
   <text class="label-halo" x="196" y="212">ZERO END at left</text>
   <text class="label-halo" x="492" y="194">DATUM END at right</text>
   <text class="label-halo" x="492" y="212">(the arrow's end)</text>

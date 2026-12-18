@@ -19,6 +19,9 @@
   <text class="datum-label" x="156" y="144.25" text-anchor="end">Z0</text>
   <line class="datum" x1="292.78" y1="150" x2="292.78" y2="170"/>
   <text class="datum-label" x="297.78" y="168">Y0 (B)</text>
+  <text class="datum-label" x="376" y="280">X0 (K, the back face, behind)</text>
+  <line class="leader" x1="372" y1="276" x2="260" y2="260"/>
+  <circle class="leader-dot" cx="260" cy="260" r="2"/>
   <text class="label-halo" x="236.39" y="230" text-anchor="middle">blank</text>
   <text class="label-halo" x="236.39" y="334" text-anchor="middle">west waste</text>
   <path class="cutter" d="M267.38 129.07L267.38 66L260.12 63L252.86 66L245.61 63L238.35 66L231.09 63L223.84 66L216.58 66L216.58 129.07A25.4 6.1 0 0 0 267.38 129.07Z"/>

@@ -27,4 +27,6 @@
   <text class="label" x="500" y="86">mouth: its point, then its nose</text>
   <line class="leader" x1="600" y1="90" x2="600" y2="174"/>
   <circle class="leader-dot" cx="600" cy="174" r="2"/>
+  <line class="datum" x1="560" y1="110" x2="560" y2="200"/>
+  <text class="datum-label" x="556" y="124" text-anchor="end">Z0 (the nose)</text>
 </svg>

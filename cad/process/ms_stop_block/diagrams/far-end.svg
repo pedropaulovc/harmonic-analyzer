@@ -43,4 +43,9 @@
   <text class="label" x="639.7" y="228.1">BACK</text>
   <text class="label" x="16.0" y="406.0">Section across the jaws; the top face to the left (X0). Check the length at the file's end, still clamped.</text>
   <line class="arrow" x1="187.4" y1="80" x2="221.4" y2="80"/>
+  <line class="datum" x1="104.0" y1="215.7" x2="122.0" y2="215.7"/>
+  <text class="datum-label" x="100.0" y="219.7" text-anchor="end">Z0 (parallels)</text>
+  <line class="datum" x1="558.0" y1="100.0" x2="582.0" y2="100.0"/>
+  <line class="datum" x1="570.0" y1="88.0" x2="570.0" y2="112.0"/>
+  <text class="datum-label" x="556.0" y="116.0" text-anchor="end">X0 (TOP) Y0</text>
 </svg>

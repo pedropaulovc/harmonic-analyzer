@@ -35,4 +35,7 @@
   <text class="label" x="520" y="250">boss Ø1.92 (shaded) roughed</text>
   <text class="label" x="520" y="266">toward Ø{{process.cam_rough_in:.3dot}}, each pass</text>
   <text class="label" x="520" y="282">to Z+{{process.cam_rough_z_in:.3dot}}</text>
+  <text class="datum-label" x="20" y="110">Z0 (each gear's web face)</text>
+  <line class="leader" x1="181" y1="107" x2="255" y2="140"/>
+  <circle class="leader-dot" cx="255" cy="140" r="2"/>
 </svg>

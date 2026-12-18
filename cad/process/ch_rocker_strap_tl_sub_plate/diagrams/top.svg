@@ -43,8 +43,9 @@
   <text class="label" x="500" y="332">Z {{cad.fence_height_in:.3dot}}; fed +X (toward you)</text>
   <line class="leader" x1="498" y1="316" x2="438" y2="316"/>
   <circle class="leader-dot" cx="438" cy="316" r="2"/>
-  <text class="label" x="500" y="372">Z0 .146 above the jaws</text>
+  <text class="datum-label" x="500" y="372">Z0 (plate top) .146 above the jaws</text>
   <line class="leader" x1="498" y1="368" x2="440" y2="360"/>
+  <circle class="datum" cx="440" cy="360" r="3.5"/>
   <circle class="leader-dot" cx="440" cy="360" r="2"/>
   <text class="label" x="500" y="420">1-1/2 in parallels (broken);</text>
   <text class="label" x="500" y="436">plate gripped on its milled edges,</text>

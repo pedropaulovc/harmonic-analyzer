@@ -36,5 +36,7 @@
   <circle class="leader-dot" cx="337" cy="300" r="2"/>
   <text class="label" x="430" y="294">1-1/2 in parallels, 1/8 in thick, at each jaw</text>
   <text class="label" x="430" y="330">Looking along the jaws from the right end:</text>
-  <text class="label" x="430" y="346">X0, the blank's left side, away from you.</text>
+  <text class="datum-label" x="430" y="346">X0 (the blank's left side, away from you)</text>
+  <line class="leader" x1="426" y1="342" x2="250" y2="198"/>
+  <circle class="leader-dot" cx="250" cy="198" r="2"/>
 </svg>

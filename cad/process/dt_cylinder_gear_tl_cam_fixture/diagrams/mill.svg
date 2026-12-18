@@ -33,6 +33,10 @@
   <line class="centre-line" x1="640" y1="113" x2="640" y2="267"/>
   <circle class="cutter" cx="640" cy="203.61" r="7.19"/>
   <circle class="hidden" cx="637.17" cy="152.98" r="1.83"/>
+  <line class="datum" x1="628" y1="190" x2="652" y2="190"/>
+  <line class="datum" x1="640" y1="178" x2="640" y2="194"/>
+  <text class="datum-label" x="646" y="170">X0 Y0</text>
+  <text class="datum-label" x="646" y="184">(axis)</text>
   <text class="title" x="560" y="82">from above (40 px/in)</text>
   <text class="label" x="560" y="300">fixed jaw at the top (+Y);</text>
   <text class="label" x="560" y="316">X0 Y0 the register's axis;</text>

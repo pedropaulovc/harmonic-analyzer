@@ -77,6 +77,8 @@
 </g>
 <g class="datum" fill="#b22" stroke="#b22" stroke-width="2.4">
 <line x1="100" y1="222" x2="100" y2="318" />
+<line x1="76" y1="270" x2="124" y2="270" />
+<line x1="576" y1="359.75" x2="596" y2="359.75" />
 </g>
 <g class="arrow" stroke="#111" stroke-width="1.5" marker-end="url(#prechips-arr)">
 <line x1="120.28" y1="270" x2="127.49" y2="270" />
@@ -102,7 +104,10 @@
 </g>
 <g class="label-on-clamp" fill="#fff" />
 <g class="label-halo" fill="#111" stroke="#fff" stroke-width="4" paint-order="stroke" />
-<g class="datum-label" fill="#b22" font-weight="bold" />
+<g class="datum-label" fill="#b22" font-weight="bold">
+<text x="72" y="275" text-anchor="end" class="datum-label">Y0 (axis)</text>
+<text x="572" y="364" text-anchor="end" class="datum-label">Z0 (top of O.D.)</text>
+</g>
 <g class="title" fill="#555" font-style="italic">
 <text x="20" y="24">In the vise, flats up, seen from above (diameters ×2.9)</text>
 </g>

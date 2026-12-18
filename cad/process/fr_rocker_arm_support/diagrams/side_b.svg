@@ -41,6 +41,9 @@
   <circle class="hidden" cx="76.89" cy="324.6" r="17.1" fill="none"/>
   <circle class="fixture-support" cx="353.11" cy="324.6" r="17.1"/>
   <circle class="hidden" cx="353.11" cy="324.6" r="17.1" fill="none"/>
+  <line class="datum" x1="215.0" y1="241.9" x2="215.0" y2="277.9"/>
+  <line class="datum" x1="197.0" y1="259.9" x2="233.0" y2="259.9"/>
+  <text class="datum-label" x="256.0" y="264.0">X0 Y0 (middle)</text>
   <text class="label" x="62.6" y="430.3">FOOT toward you, studs in the middle T-slot</text>
   <text class="label" x="372.4" y="378.5">front edge</text>
   <text class="label" x="10.0" y="448.0">dashed: outline, pocket wall and boss, under side B; dash-dot: the T-slots; small circle: the datum hole;</text>

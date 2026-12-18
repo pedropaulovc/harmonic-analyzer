@@ -47,6 +47,9 @@
     <circle class="fixture-support" cx="803.11" cy="116.5" r="17.1"/>
     <circle class="hidden" cx="803.11" cy="116.5" r="17.1" fill="none"/>
   </g>
+  <line class="datum" x1="215.0" y1="228.1" x2="215.0" y2="264.1"/>
+  <line class="datum" x1="197.0" y1="246.1" x2="233.0" y2="246.1"/>
+  <text class="datum-label" x="256.0" y="250.0">X0 Y0 (middle)</text>
   <circle class="cutter" cx="357.9" cy="178.3" r="7.1"/>
   <line class="arrow" x1="347.9" y1="178.3" x2="317.9" y2="178.3"/>
   <text class="label" x="62.6" y="423.4">turned: the top face toward you, studs in the front T-slot</text>
