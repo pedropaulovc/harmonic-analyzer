@@ -183,9 +183,13 @@ def test_rule_t_grip_holds_every_vise_setup_but_the_argued_three(ctx, tmp_path) 
         ("skim_parallel_height_mm", 38.1, "skim_grip_mm"),
         ("width_grip_mm", 13.1953, "width_grip_mm"),
         ("width_parallel_height_mm", 31.75, "width_grip_mm"),
-        # The work stop's rod clears the parallels and the upright jaw tops.
+        # The work stop's rod clears the parallels and the upright jaw tops,
+        # and lies between Setup 4's inner parallels (its underside is below
+        # their top there): a centre band nearer either parallel is refused.
         ("stop_rod_top_min_mm", 8.0, "stop rod"),
         ("stop_rod_top_max_mm", 20.0, "stop rod"),
+        ("stop_rod_y_min_mm", 7.5, "inner parallels"),
+        ("stop_rod_y_max_mm", 10.6, "inner parallels"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:

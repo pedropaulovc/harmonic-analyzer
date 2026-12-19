@@ -156,6 +156,9 @@ PLAN_TOL_MM = 0.01
 # How far the work stop's rod is taken to run out from the face it touches
 # (a keep-out shape only; the owned stop's rod is 10 in).
 STOP_REACH_MM = 4 * IN
+# The least side clearance between the work stop's rod and a parallel beside
+# it (author's: .010).
+STOP_SIDE_MM = 0.254
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -732,16 +735,35 @@ def context(
     # The work stop's rod (the plan's [parameters] stop_*): its underside on
     # or over the parallels' top, its top under the upright jaw tops (Setup
     # 5's 1-2-3 block stands on them); set in Setup 2 and left through Setup
-    # 4, it still bears on the blank Setup 4's taller parallels lift.
+    # 4, it still bears on the blank Setup 4's taller parallels lift. There
+    # its underside is below those parallels' top, so across the jaws it lies
+    # in the gap between the two inner parallels (one against the fixed jaw,
+    # the other under the blank's far side at inboard_level), STOP_SIDE_MM
+    # clear of each; in Setups 2-3 it stands on or over their parallels.
     width_step = p["width_parallel_height_mm"] - p["skim_parallel_height_mm"]
     rod_low, rod_high = p["stop_rod_top_min_mm"], p["stop_rod_top_max_mm"]
     if not (
-        max(p["stop_rod_dia_mm"], width_step) <= rod_low < rod_high < upright_grip
+        p["stop_rod_dia_mm"] <= rod_low
+        and width_step < rod_low < rod_high < upright_grip
     ):
         raise ValueError(
             f"the stop rod's top band {rod_low:.3f}-{rod_high:.3f} over the "
             f"parallels leaves its underside below them, reaches the upright "
             f"jaw tops or misses Setup 4's blank, {width_step:.3f} higher"
+        )
+    rod_r = p["stop_rod_dia_mm"] / 2
+    t = p["parallel_thickness_mm"]
+    gap = (t + STOP_SIDE_MM, inboard_level - t - STOP_SIDE_MM)
+    if not (
+        gap[0] <= p["stop_rod_y_min_mm"] - rod_r
+        and p["stop_rod_y_min_mm"] < p["stop_rod_y_max_mm"]
+        and p["stop_rod_y_max_mm"] + rod_r <= gap[1]
+    ):
+        raise ValueError(
+            f"the stop rod's centre band {p['stop_rod_y_min_mm']:.3f}-"
+            f"{p['stop_rod_y_max_mm']:.3f} from the fixed jaw puts it within "
+            f"{STOP_SIDE_MM:.3f} of Setup 4's inner parallels "
+            f"({t:.3f}-{inboard_level - t:.3f} apart)"
         )
     if arch_bottom <= lying_grip or ear <= lying_grip:
         raise ValueError("the arch or the step's floor reaches the jaw tops")

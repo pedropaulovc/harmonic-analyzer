@@ -372,14 +372,21 @@ tap_guide_point_dia_mm = 4.7625
 # stand only .390 apart across the .640 width), under the upright setups'
 # jaw tops (Setup 5's 1-2-3 block check stands on them), and in Setup 4,
 # left from Setup 2, still bearing .250 or more on the blank its 1/8 in
-# taller parallels lift. No cutter comes nearer its top than
-# stop_clear_min_mm (.250): the lowest cut over it, W's skim and the foot
-# end at .700 above their parallels, stands .260 over it. cam.py carries the
-# rod as a keep-out of every cutting program at that height plus that
-# clearance.
+# taller parallels lift. There its underside is .060-.125 below those
+# parallels' top, so Setup 2 sets its centre stop_rod_y_min_mm to
+# stop_rod_y_max_mm (.330-.400) from the fixed jaw: it lies in the .480 gap
+# between Setup 4's inner parallels (one on the fixed jaw, the other under
+# the .730 blank's far side), .010 or more clear of each (.0175 at either
+# end of the band); in Setups 2-3 it stands on or over the parallels. No
+# cutter comes nearer its top than stop_clear_min_mm (.250): the lowest cut
+# over it, W's skim and the foot end at .700 above their parallels, stands
+# .260 over it. cam.py checks both bands and carries the rod as a keep-out
+# of every cutting program at that height plus that clearance.
 stop_rod_dia_mm = 9.525
 stop_rod_top_min_mm = 9.525
 stop_rod_top_max_mm = 11.176
+stop_rod_y_min_mm = 8.382
+stop_rod_y_max_mm = 10.16
 stop_clear_min_mm = 6.35
 
 [[tools]]
@@ -525,9 +532,9 @@ speed_kind = "other"
 tool = "work-stop"
 drilling = "none"
 sizing = "other"
-instruction = "Blank 1: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the blank's LEFT end, centred on it. It stays through {{setup.east-side-width}}."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on {{setup.east-side-width}}'s blank, 1/8 in higher, too. Push blank 2 firmly against the rod."
-gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
+instruction = "Blank 1: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the blank's LEFT end, its centre {{process.stop_rod_y_min_mm:in.3dot}}–{{process.stop_rod_y_max_mm:in.3dot}} from the fixed jaw (calipers, the jaw to the rod's near and far sides, averaged). It stays through {{setup.east-side-width}}."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on {{setup.east-side-width}}'s blank, 1/8 in higher, too, lying between that setup's inner parallels. Push blank 2 firmly against the rod."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }, { gauge = "calipers", band_mm = ["{{process.stop_rod_y_min_mm}}", "{{process.stop_rod_y_max_mm}}"] }]
 
 [[setups.operations]]
 id = "skim-west"
