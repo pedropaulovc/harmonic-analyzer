@@ -685,7 +685,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 id = "raise-z-width"
-instruction = "Before blank 1, the three 3/4 in parallels out and the three 1 in in (as Holding says): `G10 L20 P1 Z<the DRO Z − .2500>` (Z0 up from the 3/4 in parallels' top to the 1 in parallels'), then Setter reference with current tool. X0 and Y0 stand."
+instruction = "Before blank 1, T1 still in from {{op.face-near-end}} (it holds `G54` Z), the three 3/4 in parallels out and the three 1 in in (as Holding says): `G10 L20 P1 Z<the DRO Z − .2500>` (Z0 up from the 3/4 in parallels' top to the 1 in parallels'), then Setter reference with current tool. X0 and Y0 stand."
 
 [[setups.operations]]
 id = "face-e-width"
@@ -908,7 +908,7 @@ instruction_detailed = "Strap or foot over: reclamp against the work stop. The f
 
 [[setups.operations]]
 id = "reset-z-step"
-instruction = "Every part, kept or scrap, before the next goes in: `G10 L20 P1 Z<the DRO Z − t>`, then Setter reference with current tool, and `G10 L20 P1 X<the DRO X + u>`: Z0 is the parallels' top and X0 the work stop's rod again."
+instruction = "Every part, kept or scrap, before the next goes in, the file's last tool still in (it holds `G54` Z): `G10 L20 P1 Z<the DRO Z − t>`, then Setter reference with current tool, and `G10 L20 P1 X<the DRO X + u>`: Z0 is the parallels' top and X0 the work stop's rod again."
 
 [[setups]]
 id = "top-end-apex-hole"
@@ -918,7 +918,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 1/2 in parallels back against the jaws (lower, the jaws would close across the bore). The part upright, the SEAT down on both parallels, the strap up, gripped on W (against the FIXED jaw) and E, N to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The jaws grip the foot and the strap's lower {{process.upright_grip_mm:in.2dot}}, below the bore; the faced top end stands {{process.top_proud_mm:in.2dot}} above the jaw tops."
+holding = "Setup 5's stop off the table, its rod with it. The 1/2 in parallels back against the jaws (lower, the jaws would close across the bore). The part upright, the SEAT down on both parallels, the strap up, gripped on W (against the FIXED jaw) and E, N to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The jaws grip the foot and the strap's lower {{process.upright_grip_mm:in.2dot}}, below the bore; the faced top end stands {{process.top_proud_mm:in.2dot}} above the jaw tops."
 zero = { offset = "`G54`", x = "the near end N (the RIGHT side), the part to −X, set from F and the miked F to N", y = "the fixed jaw's face (W), +Y toward it", z = "the parallels' top (the seat)" }
 datum = "Programs dt-arbor-pedestal-05-top-apex and dt-arbor-pedestal-06-apex-tap. The apex hole at X −{{cad.apex_tap_z_from_min_mm:in.4dot}}, Y −{{cad.apex_tap_lateral_mm:in.4dot}}, the top at Z {{cad.envelope_y_mm:in.4dot}}. Y0 stands from {{setup.near-end-depth}} (the fixed jaw)."
 diagram = { file = "diagrams/apex.svg", alt = "From the front, 3 px/mm: the pedestal upright on the 1/2 in parallels, seat down, the strap up, N to the right, the moving jaw in front as an outline, its top below the bore; the 1/2 in end mill, to scale, on its first level on a pass wholly over the strap, running +X, faces the top end down to the crown's apex height. The #43 drill is the next picture's." }
@@ -1193,7 +1193,7 @@ gauge_checks = [
 [[setups.operations]]
 id = "inspect-crown-holes"
 steps = [
-  { kind = "action", text = "First pedestal only (the programs hold the second): the crown and the hole stations." },
+  { kind = "action", text = "Both pedestals: the hold-down hole's stations (the second took its {{setup.seat-hold-down-hole}} X0 from the stop's rod, not a touch). First pedestal only (the programs hold the second): the crown and the apex hole's station." },
   { kind = "check", text = "Crown R{{cad.crown_radius_min_in:.3dot}}–{{cad.crown_radius_max_in:.3dot}}: calipers from the apex to the bore's near wall, plus half the bore's Ø." },
   { kind = "stop", text = "Crown over its band: {{setup.far-face-depth-flanks}} again (its hold, the pad, its zeros) and run dt-arbor-pedestal-08-outline again as a spring pass; read again." },
 ]

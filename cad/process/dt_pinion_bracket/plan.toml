@@ -605,11 +605,11 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "recut-seat"
-instruction = "If the .157 pin is refused: clear the chips and gauge again. Still refused, or depth short: `G10 L20 P1 Z<the DRO Z + {{cad.follower_seat_depth_mm:in.3dot}} − the depth the rod read>`, then Setter reference with current tool (skip for pin alone), and rerun dt-pinion-bracket-04-edge from its start, then gauge again. If .160 enters, too deep, or .157 still refused after the second run: scrap that strap; check the seat drill and Z0 before the second strap."
+instruction = "If the .157 pin is refused: clear the chips and gauge again. Still refused, or depth short: `G10 L20 P1 Z<the DRO Z + s>`, s = {{cad.follower_seat_depth_mm:in.3dot}} − the depth the rod read (write s down), then Setter reference with current tool (skip for pin alone), and rerun dt-pinion-bracket-04-edge from its start, then gauge again. If .160 enters, too deep, or .157 still refused after the second run: scrap that strap; check the seat drill and Z0 before the second strap."
 
 [[setups.operations]]
 id = "repeat-seat-strap-2"
-instruction = "Unclamp; strap 2 in as Holding says, tapped down while closing the vise. Y0 stands; X0 again on its own apex and the radius written on its face B ({{op.probe-seat-edge}}); Z0 stands (if {{op.recut-seat}} shifted it for strap 1, shift it back: `G10 L20 P1 Z<the DRO Z − that shift>`, then Setter reference with current tool). Check its seating, then run {{op.spot-seat}} to {{op.recut-seat}} again."
+instruction = "Strap 1 kept or scrapped: if {{op.recut-seat}} shifted Z0, first, T6 still in from the file: `G10 L20 P1 Z<the DRO Z − s>`, then Setter reference with current tool. Unclamp; strap 2 in as Holding says, tapped down while closing the vise. Y0 and Z0 stand; X0 again on its own apex and the radius written on its face B ({{op.probe-seat-edge}}, X only). Check its seating, then run {{op.spot-seat}} to {{op.recut-seat}} again."
 inspection = "Seat flank over the fixed jaw's top at each end of the flank (calipers' depth rod) within .003 of strap 1's reading there. Off: unclamp, clear any chip off the far flank and the parallels, tap down, check again."
 gauge_checks = [{ gauge = "calipers", offset_band_mm = [-0.0762, 0.0762] }]
 

@@ -28,7 +28,7 @@
   <line class="leader" x1="366" y1="428" x2="344" y2="394"/>
   <circle class="leader-dot" cx="344" cy="394" r="2"/>
   <text class="label" x="372" y="432">flat 1-3/8 in &amp; 1/2 in bed spacers (capture inner 1 in ||)</text>
-  <text class="label" x="20" y="436">work stop rod behind K: not shown</text>
+  <text class="label" x="20" y="436">work stop rod not shown: behind K (see the plan)</text>
   <rect class="part-kept" x="149.65" y="197.8" width="218.95" height="100.6"/>
   <rect class="part-waste" x="149.65" y="197.8" width="59.44" height="100.6"/>
   <circle class="part-rest" cx="143.3" cy="292.05" r="6.35"/>
@@ -47,8 +47,8 @@
   <text class="label" x="430" y="252">next (centre line)</text>
   <rect class="clamp" x="510" y="115" width="150" height="25"/>
   <rect class="clamp" x="510" y="371.65" width="150" height="25"/>
-  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 38.1 px at 4 px/mm) from the left, its centre 13.97 in front of the fixed jaw (the middle of stop_rod_y_min/max_mm 11.43-16.51), its end on K at X0; drawn short to a break line. -->
-  <path class="stop-rod" d="M510 176.83L560 176.83L560 214.93L510 214.93L505 208.58L515 202.23L505 195.88L515 189.53L505 183.18Z"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 38.1 px at 4 px/mm) from the left, its centre 13.97 in front of the fixed jaw (the middle of stop_rod_y_min/max_mm 11.43-16.51); its square end drawn as a 5 px arc (13 % of its diameter) whose apex is its true end, on K at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M510 176.83L555 176.83A5 19.05 0 0 1 555 214.93L510 214.93L505 208.58L515 202.23L505 195.88L515 189.53L505 183.18Z"/>
   <text class="label" x="430" y="200">stop rod</text>
   <text class="label" x="430" y="216">on K</text>
   <rect class="part-rest" x="510" y="358.95" width="150" height="12.7"/>

@@ -375,21 +375,27 @@ tap_wrench_reach_max_mm = 189.992
 # "Yes, use the work stop for X0 (agent's recommendation)."): the owned HHIP
 # 3900-2125 (cad/config/shop-equipment/ fixtures.work-stop-hhip-3900-2125,
 # rod 3/8 x 10 in) on the table off the vise's end, its rod lying between
-# the jaws against the face X0 names, centred on it; set on blank 1 after
-# its touch-offs, blank 2 pushed against it. Its top stands
-# stop_rod_top_min_mm to stop_rod_top_max_mm (.375-.440) above the
-# parallels' top: its underside clear of the parallels (in Setups 5-8 they
-# stand only .300 apart across the .550 width), under the upright setups'
-# jaw tops (Setup 5's 1-2-3 block check stands on them), and in Setup 4,
-# left from Setup 2, still bearing .250 or more on the blank its 1/8 in
-# taller parallels lift. No cutter comes nearer its top than
+# the jaws against the face X0 names; set on blank 1 after its touch-offs,
+# blank 2 pushed against it. Its top stands stop_rod_top_min_mm to
+# stop_rod_top_max_mm (.375-.440) above the parallels' top: its underside
+# clear of the parallels (in Setups 5-8 they stand only .300 apart across
+# the .550 width), under the upright setups' jaw tops (Setup 5's 1-2-3 block
+# check stands on them), and in Setup 4, left from Setup 2, still bearing
+# .250 or more on the blank its 1/8 in taller parallels lift. There its
+# underside is below those parallels' top, so Setup 2 sets its centre
+# stop_rod_y_min_mm to stop_rod_y_max_mm (.330-.400) from the fixed jaw: it
+# lies in the .480 gap between Setup 4's inner parallels, .010 or more clear
+# of each (Setups 2-3's gaps are wider). No cutter comes nearer its top than
 # stop_clear_min_mm (.200): the lowest cut over it, the foot tip faced to
 # the .650 length over Setup 7's parallels, stands .210 over it (Setup 4's
-# width, .675 over Setup 2's parallels, .235). cam.py carries the rod as a
-# keep-out of every cutting program at that height plus that clearance.
+# width, .675 over Setup 2's parallels, .235). cam.py checks both bands and
+# carries the rod as a keep-out of every cutting program at that height
+# plus that clearance.
 stop_rod_dia_mm = 9.525
 stop_rod_top_min_mm = 9.525
 stop_rod_top_max_mm = 11.176
+stop_rod_y_min_mm = 8.382
+stop_rod_y_max_mm = 10.16
 stop_clear_min_mm = 5.08
 
 [[tools]]
@@ -535,9 +541,9 @@ speed_kind = "other"
 tool = "work-stop"
 drilling = "none"
 sizing = "other"
-instruction = "Blank 1: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the blank's LEFT end, centred on it. It stays through {{setup.near-side-n-width}}."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on {{setup.near-side-n-width}}'s blank, 1/8 in higher, too. Push blank 2 firmly against the rod."
-gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
+instruction = "Blank 1: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the blank's LEFT end, its centre {{process.stop_rod_y_min_mm:in.3dot}}–{{process.stop_rod_y_max_mm:in.3dot}} from the fixed jaw (calipers, the jaw to the rod's near and far sides, averaged). It stays through {{setup.near-side-n-width}}."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on {{setup.near-side-n-width}}'s blank, 1/8 in higher, too, lying between that setup's inner parallels. Push blank 2 firmly against the rod."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }, { gauge = "calipers", band_mm = ["{{process.stop_rod_y_min_mm}}", "{{process.stop_rod_y_max_mm}}"] }]
 
 [[setups.operations]]
 id = "skim-far-side"
@@ -603,7 +609,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 id = "raise-z-near-side"
-instruction = "Before blank 1: `G10 L20 P1 Z<the DRO Z − .1250>` (Z0 up from the 1-1/4 in parallels' top to the 1-3/8 in parallels'), then Setter reference with current tool. X0 and Y0 stand."
+instruction = "Before blank 1, T1 still in from {{op.skim-inner-face}} (it holds `G54` Z): `G10 L20 P1 Z<the DRO Z − .1250>` (Z0 up from the 1-1/4 in parallels' top to the 1-3/8 in parallels'), then Setter reference with current tool. X0 and Y0 stand."
 
 [[setups.operations]]
 id = "face-width"
@@ -878,7 +884,7 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "reset-step"
-instruction = "Every part that took {{op.rework-step}}, kept or scrap, before the next goes in: `G10 L20 P1 X<the DRO X − e>` and `G10 L20 P1 Z<the DRO Z − d>` (the written e and d), then Setter reference with current tool: X0 is the work stop's rod and Z0 the parallels' top again."
+instruction = "Every part that took {{op.rework-step}}, kept or scrap, before the next goes in, T1 still in from the file: `G10 L20 P1 X<the DRO X − e>` and `G10 L20 P1 Z<the DRO Z − d>` (the written e and d), then Setter reference with current tool: X0 is the work stop's rod and Z0 the parallels' top again."
 
 [[setups]]
 id = "crown-hole-tap-1"
