@@ -623,7 +623,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_width_m
 [[setups.operations]]
 id = "probe-top-face"
 instruction = "`G54` Z0 1/8 in down to these parallels' top (`G10`), X0 left end (L): 3D probe. Y0 stands."
-instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z + .1250 − any d {{op.face-mating-depth}} wrote in>` (Z0 down from the 1-1/2 in parallels' top to these 1-3/8 in), then Setter reference with current tool. Clamp slice as Holding. Repeat {{setup.back-face-skim}}'s 3D probe X0 (left end L)."
+instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z + .1250 − every d {{op.face-mating-depth}} wrote in, summed>` (Z0 down from the 1-1/2 in parallels' top to these 1-3/8 in), then Setter reference with current tool. Clamp slice as Holding. Repeat {{setup.back-face-skim}}'s 3D probe X0 (left end L)."
 
 [[setups.operations]]
 id = "face-top-height"
@@ -661,7 +661,7 @@ speed_kind = "other"
 tool = "square"
 drilling = "none"
 sizing = "other"
-instruction = "Before clamping: `G10 L20 P1 Z<the DRO Z + .6250 − any excess {{op.face-top-height}} wrote in>` (Z0 down from the 1-3/8 in parallels' top to these 3/4 in), then Setter reference with current tool. Clamp slice snug as Holding; square TOP (square head on fixed jaw's top, blade down TOP), tap until no light shows, tighten, look again."
+instruction = "Before clamping: `G10 L20 P1 Z<the DRO Z + .6250 − every excess {{op.face-top-height}} wrote in, summed>` (Z0 down from the 1-3/8 in parallels' top to these 3/4 in), then Setter reference with current tool. Clamp slice snug as Holding; square TOP (square head on fixed jaw's top, blade down TOP), tap until no light shows, tighten, look again."
 inspection = "No light between the square's blade and TOP, vise tight."
 gauge_checks = "other"
 
@@ -865,7 +865,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_x_mm}}
 [[setups.operations]]
 id = "probe-far-chamfer"
 instruction = "Before clamping: `G54` Z0 3/8 in up to these parallels' top (`G10`). Clamp block as Holding; 3D probe X0 far end (right). Y0 stands."
-instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z − .3750 − any excess {{op.face-far-end}} wrote in>` (Z0 up from the 1-1/8 in parallels' top to these 1-1/2 in), then Setter reference with current tool. Clamp block as Holding. 3D probe. Zero tab X, corner BR: on the far end (RIGHT), from the right."
+instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z − .3750 − every excess {{op.face-far-end}} wrote in, summed>` (Z0 up from the 1-1/8 in parallels' top to these 1-1/2 in), then Setter reference with current tool. Clamp block as Holding. 3D probe. Zero tab X, corner BR: on the far end (RIGHT), from the right."
 
 [[setups.operations]]
 id = "chamfer-far-roof"
