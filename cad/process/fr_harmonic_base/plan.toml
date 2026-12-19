@@ -1732,7 +1732,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.socket_bosses_near_x_ba
 
 [[setups.operations]]
 id = "finish-under-flip"
-instruction = "Unclamp; turn the frame end for end, deck down (the pocket's painted R now at the back, its W on your left), on the same five blocks; clamp (the clamps back in the front T-slot); console `M6 T99` (3D probe, Measure tool: Z0 stands from the first run); `G54` X0 and Y0 as {{op.probe-under-finish}}, the jog check (short: slide, X0 and Y0 again) and the checks as above; run files 18 and 19 again, the clamps moved between them, then Ops {{op.probe-walls:d}}–{{op.probe-bosses:d}} on this half. Unclamp."
+instruction = "Unclamp; turn the frame end for end, deck down (the pocket's painted R now at the back, its W on your left), on the same five blocks; clamp (the clamps back in the front T-slot); the 3D probe still in from {{op.probe-bosses}} (Z0 stands from the first run); `G54` X0 and Y0 as {{op.probe-under-finish}}, the jog check (short: slide, X0 and Y0 again) and the checks as above; run files 18 and 19 again, the clamps moved between them, then Ops {{op.probe-walls:d}}–{{op.probe-bosses:d}} on this half. Unclamp."
 
 [[setups.operations]]
 id = "check-pocket"

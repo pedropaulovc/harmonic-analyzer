@@ -399,7 +399,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 id = "probe-z-y-plate"
-instruction = "`G54` Z0 the plate's top and Y0 stand; 3D probe in, measured."
+instruction = "Only if {{op.rework-short-pilot}} was run: the file's last tool still in, `G54` Z0 .010 back up (`G10`), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand; 3D probe in, measured."
 instruction_detailed = "Only if {{op.rework-short-pilot}} was run: first, the file's last tool still in, `G10 L20 P1 Z<the DRO Z − .0100>` (its .010 back), then Setter reference with current tool. Console `M6 T99` (3D probe, Measure tool: Z0 stands)."
 
 [[setups.operations]]
@@ -414,7 +414,7 @@ speed_kind = "spindle"
 tool = "drill-41"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.clearance_hole_1_dia_band_mm}}", depth_mm = "{{cad.outer_face_thickness_mm}}" }
-instruction = "The plate was turned over: in the air run the #41 comes down over each pilot's centre; off by a visible amount: Feed Hold and Reset, unclamp, flush the plate against the block again, shift Z0 back, repeat {{op.probe-x-plate}} (3D probe, Measure tool; Y0 and Z0 stand) and air-run again. Run ms-stop-plate-02-open (`M6 T3`, #41; set 2800): open both holes through the plate, the #41's full diameter {{process.open_past_mm:in.3dot}} past the plate into the block's window."
+instruction = "In the air run the #41 comes down over each pilot's centre (the plate turned over); off visibly: Feed Hold, Reset, unclamp, flush the plate on the block again, shift Z0 back, then Setter reference with current tool; repeat {{op.probe-x-plate}} (3D probe, Measure tool) and air-run again. Run ms-stop-plate-02-open (`M6 T3`, #41; set 2800): open both holes through the plate, the #41's full diameter {{process.open_past_mm:in.3dot}} past the plate into the block's window."
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.outer_face_thickness_mm}}"

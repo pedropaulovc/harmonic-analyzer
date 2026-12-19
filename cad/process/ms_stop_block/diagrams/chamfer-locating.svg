@@ -21,4 +21,7 @@
   <text class="label" x="16.0" y="388.0">the point passes over both jaws at the pass's ends, .216 above their tops.</text>
   <text class="label" x="16.0" y="406.0">The back face is on the fixed jaw (behind), the mating face on the moving jaw.</text>
   <line class="arrow" x1="210" y1="110" x2="226" y2="94"/>
+  <path class="stop-rod" d="M140 186L200 186L200 216L140 216L134 206L146 196Z"/>
+  <text class="label" x="20" y="160">work stop rod</text>
+  <line class="leader" x1="70" y1="166" x2="160" y2="196"/>
 </svg>

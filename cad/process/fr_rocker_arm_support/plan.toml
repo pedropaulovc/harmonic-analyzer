@@ -967,7 +967,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0127] }]
 
 [[setups.operations]]
 id = "zero-xy-b-foot"
-instruction = "`G54` X0 Y0 the part's middle: X0 Y{{process.stud_y_mm:in.4dot}} on the datum hole's centre (3D probe)."
+instruction = "Console `M6 T99` (3D probe, Measure tool: Z0 stands). `G54` X0 Y0 the part's middle: X0 Y{{process.stud_y_mm:in.4dot}} on the datum hole's centre (3D probe)."
 instruction_detailed = "Console `M6 T99` (3D probe, Measure tool: Z0 stands from {{setup.side-b-top-half}}). 3D probe 1/2 in down the datum hole (on the middle line, now behind the middle): X0 midway between its walls, then Y midway between them, the middle at Y{{process.stud_y_mm:in.4dot}} (the datum hole's centre; Reading a size)."
 
 [[setups.operations]]

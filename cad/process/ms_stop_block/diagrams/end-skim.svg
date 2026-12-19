@@ -53,4 +53,5 @@
   <line class="datum" x1="558.0" y1="100.0" x2="582.0" y2="100.0"/>
   <line class="datum" x1="570.0" y1="88.0" x2="570.0" y2="112.0"/>
   <text class="datum-label" x="556.0" y="111.0" text-anchor="end">X0 (TOP) Y0</text>
+  <text class="label" x="16.0" y="388.0">Work stop rod not shown in the section.</text>
 </svg>

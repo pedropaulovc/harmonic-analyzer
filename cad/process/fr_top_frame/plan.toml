@@ -1104,7 +1104,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_m
 
 [[setups.operations]]
 id = "probe-side-outer"
-instruction = "`G54` Z0 1/8 in up to these parallels' top (`G10`); 3D probe .25 below EAST's upper side on its copes' innermost points: X0 midway."
+instruction = "`G54` Z0 1/8 in up to these parallels' top (`G10`), then Setter reference with current tool; 3D probe .25 below EAST's upper side on its copes' innermost points: X0 midway."
 instruction_detailed = "`G10 L20 P1 Z<the DRO Z − .1250>` (Z0 up from the 1/2 in parallels' top to these 5/8 in), then Setter reference with current tool. 3D probe, ball .25 below EAST's upper side: X0 midway between EAST's copes' innermost points, touching toward +X in its left cope first, raising to cross over, then toward −X in its right (Reading a size)."
 
 [[setups.operations]]
@@ -1218,7 +1218,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-104.775, 104.775], supports
 
 [[setups.operations]]
 id = "probe-crossbar-side"
-instruction = "Console `M6 T1` (Measure tool), then `G54` Z0 1/8 in down to these parallels' top (`G10`); 3D probe .25 below CB's upper side on its ends: X0 midway."
+instruction = "Console `M6 T1` (Measure tool), then `G54` Z0 1/8 in down to these parallels' top (`G10`), then Setter reference with current tool; 3D probe .25 below CB's upper side on its ends: X0 midway."
 instruction_detailed = "Console `M6 T1` (the 1/2 in end mill, Measure tool: Z0 stands). `G10 L20 P1 Z<the DRO Z + .1250>` (Z0 down from the 5/8 in parallels' top to these 1/2 in), then Setter reference with current tool. 3D probe, ball .25 below CB's upper side: X0 midway between its ends, the left first (Reading a size)."
 
 [[setups.operations]]
@@ -1326,7 +1326,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.boss_faced_len
 [[setups.operations]]
 id = "probe-boss-crest"
 instruction = "B1: 3D probe .20 below the crest: X0 its left end; Y0 midway across it; Z on the crest, half its Ø logged at {{op.face-boss-end-b}}; then the work stop's rod on its left end. B2–B4: against the rod, X0 and Z0 stand; Y0 by half the Ø difference."
-instruction_detailed = "B1: 3D probe, ball .20 below the crest: Zero tab X, corner BL, on the left end; at X.5000, Y0 midway between the sides, the near first (Reading a size), `G0 Y0`; ball on the crest at X.5000: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + half its logged Ø>`, Setter reference with current tool. Work stop, base off the vise's LEFT end, rod between the parallels: tip on the left end, below the bore; locked. B2–B4, against the rod: X0, Z0 stand; d = (its Ø − the last boss's Ø) ÷ 2; `G10 L20 P1 Y<the DRO Y + d>`."
+instruction_detailed = "B1: 3D probe, ball .20 below the crest: Zero tab X, corner BL, on the left end; at X.5000, Y0 midway between the sides, the near first (Reading a size); raise, `G0 Y0`; ball on the crest at X.5000: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + half its logged Ø>`, then Setter reference with current tool. Work stop, base off the vise's LEFT end, rod between the parallels: tip on the left end, below the bore; locked. B2–B4, against the rod: X0, Z0 stand; d = (its Ø − the last boss's Ø) ÷ 2; `G10 L20 P1 Y<the DRO Y + d>`."
 inspection = "B1: the rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): its tip then bears on the end face, clear of the bore."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
