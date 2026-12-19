@@ -97,7 +97,7 @@ rows = [
   ["Faces", "B, the hub's near face, is faced in {{setup.side-b-face-pocket}}; A, the far face, stays as bought. Mark A on each blank in {{setup.saw-mic-blanks-spoil}} and keep it readable."],
   ["Words", "The plate is the aluminium spoil plate the blanks lie on (Z0). The web is the lever's thin section along its bar: the drawing's {{cad.plate_far_face_thickness_nominal_in:.3dot}} section, sliding fit in the notch of MHA-CH-01 ({{cad.plate_far_face_thickness_min_in:.3dot}}–{{cad.plate_far_face_thickness_max_in:.3dot}} thick)."],
   ["Order", "{{setup.side-b-face-pocket}} for all the loads; then Setups {{setup.side-a-pocket:d}} and {{setup.side-a-outline-tabs:d}} back to back on each load (the same clamping) before the next load."],
-  ["Zeros", "`G54` Z0 (the plate's top plus any {{op.mike-hub}} shift written on its left end) stays while vise, parallels and plate stay put. Y0: the fixed jaw, shifted by each {{setup.side-a-pocket}} load's width ({{op.probe-y-side-a}}, arithmetic). X0: probed on the first load only; the plate's LEFT end stays on the work stop's rod and each load is flushed to it."],
+  ["Zeros", "`G54` Z0 (the plate's top plus any {{op.mike-hub}} shift written on its left end) stays while vise, parallels and plate stay put. Y0: the fixed jaw, shifted by each {{setup.side-a-pocket}} load's width ({{op.probe-y-side-a}}, arithmetic). X0: probed on the first load; the plate's LEFT end stays on the work stop's rod, each load flushed to it."],
 ]
 
 [cad]
