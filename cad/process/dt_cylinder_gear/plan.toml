@@ -157,7 +157,17 @@
 #   on it. It stays where it stands (a clean rag over it, beyond the cutter's
 #   reach in X) until the saw's Z is set, and both tools find it by its
 #   machine position (CNCjs MPos, taken with the probe in Op 230), which no
-#   G54 change moves. It is lifted away before the saw runs.
+#   G54 change moves. It is lifted away before the saw runs (the saw's disc
+#   sweeps past X4.06 at the end of its pass).
+# - The second load does not probe the block again (owner 2026-12-19: a
+#   height already known is arithmetic, not a touch): Zb is its top's place
+#   in the frame whose Z0 is the gang's axis, and neither moves (the head
+#   stays bolted, the block stands on the same clean table), so the second
+#   load's probe-set Z0 on the axis brings the same Zb back. Only its place
+#   in Y matters there, to .05 (the cutter's teeth reach .075 onto its .35
+#   top, its nut stands .05 off the face), so it is stood back by sliding
+#   its face onto the probe's ball parked at the written Ye (the probe's
+#   light), not by a probing cycle.
 # - The notch goes through the last space cut (any space serves: the notch is
 #   the gear's only clock, and the cam is turned to it).
 # - The over-pins are read with the gang on the arbor, the micrometer over
@@ -900,6 +910,14 @@ tool = "probe"
 drilling = "none"
 sizing = "other"
 instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); ball over it: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + half blank 5's tips (card)>` (the crest at half the tips over the axis) and Setter reference with current tool: Z0 the axis. `G0 X{{process.x_touch_in:.4dot}} Y0`; `G0 Z3.0000`."
+
+[[setups.operations]]
+id = "restand-gauge-block"
+speed_kind = "other"
+tool = "probe"
+drilling = "none"
+sizing = "other"
+instruction = "Second load only, no touch, and skip {{op.probe-gauge-block}}: Xb, Ye and Zb stand from the first load (Z0 is the axis again). `G53 G0 X<Xb> Y<Ye − .0600>`, `G0 Z<Zb − .3500>`; stand the 4.000 block on end just behind the ball, wide faces toward you, and slide it toward you until its face meets the ball (the probe's light); `G0 Z3.0000`; probe out. The block stays, a rag over it."
 
 [[setups.operations]]
 id = "probe-gauge-block"

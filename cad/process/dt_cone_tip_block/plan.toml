@@ -107,6 +107,11 @@
 # (standing page), so Y0, the fixed jaw's face, stands from Setup 2 through
 # Setup 10. Taken again in every setup: X0 and Z0, each on a face the block
 # is turned to (Setup 7 has no Z0; Setup 10's is the saw's own tooth).
+# The second strip (Setup 10's spacer) takes no Y0 in Setup 2 (the jaw
+# stands; owner 2026-12-19: the fixed jaw's Y is arithmetic, not a touch),
+# only its X0 (its sawn face, placed by eye) and Z0 (its own raw bar edge);
+# in Setup 3 it lies on the same 1-1/2 in parallels, whose top is the Z0 the
+# first strip's reading set, so it takes only its X0.
 #
 # Grip (rule T-grip, owner ruling, Pedro, 2026-12-12: "aim for 1/8 in above
 # the jaws after the cut, never less"; cad/config/shop-equipment/cnc.toml
@@ -723,7 +728,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-01-top (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2f}} in out; set 2800): skim TOP to Z0 in equal levels ≤ {{process.face_step_max_mm:in.3dot}}. Edge patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun. Unclamp; mark TOP. Repeat Ops {{op.probe-top:d}}–{{op.skim-top:d}} for the second strip ({{setup.saw-slit}}'s spacer)."
+instruction = "Run dt-cone-tip-block-01-top (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2f}} in out; set 2800): skim TOP to Z0 in equal levels ≤ {{process.face_step_max_mm:in.3dot}}. Edge patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun. Unclamp; mark TOP. Repeat Ops {{op.probe-top:d}}–{{op.skim-top:d}} for the second strip ({{setup.saw-slit}}'s spacer), its X0 and Z0 only: Y0 (the fixed jaw) stands."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 inspection = "Both strips' TOP cut clean across, no bar-edge patch left, by eye."
 gauge_checks = "other"
@@ -772,7 +777,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "pick-block-spacer"
-instruction = "Repeat Ops {{op.measure-n-to-top:d}}–{{op.face-s-depth:d}} for the second strip to the same depth check. Compare both middle readings written on S: the thicker strip is the block from here on; the thinner is {{setup.saw-slit}}'s vise spacer (nothing else is done to it)."
+instruction = "Second strip, clamped as Holding says: only its X0 by {{op.probe-depth}} (Z0, the parallels' top, and Y0 stand; no reading needed), then {{op.face-s-depth}} to the same depth check. Compare both middle readings written on S: the thicker strip is the block from here on; the thinner is {{setup.saw-slit}}'s vise spacer (nothing else is done to it)."
 inspection = "Spacer no thicker than the block and at most {{process.spacer_under_max_mm:in.3dot}} thinner. Thinner by more: write the difference on it for {{setup.saw-slit}} to shim."
 gauge_checks = "other"
 
