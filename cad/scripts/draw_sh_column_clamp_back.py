@@ -8,7 +8,7 @@ lives in ``_drawing_common``.  Dimension import and curation live in
 The sheet prints decimal inch (the part's ``drawing_unit: in``) and runs at
 2:1 (the arc is 1.890 ear tip to ear tip); the isometric carries an explicit
 1:1 override so it stays clear of the title block.  Two views in third-angle
-projection: the top view (the .590 x 1.890 plan carrying the column-relief
+projection: the top view (the .665 x 1.890 plan carrying the column-relief
 arc, the bore axis centre-marked .020 past the split face) and, projected to
 its right, the split face (the 1.890 x .630 face the relief opens into,
 turned so its 1.890 runs up the sheet beside the plan's, with the bore
@@ -123,9 +123,9 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (2.0, 1.0)
 _M = SHEET_SCALE[0] / 1000.0  # model mm -> sheet meters
 
-# Sheet layout (meters).  The model bbox runs -15.5..-0.5 in X (back face to
+# Sheet layout (meters).  The model bbox runs -17.4..-0.5 in X (back face to
 # split face; the bore axis is X = 0), +/-8 in Y (height) and +/-24 in Z
-# (width); each view centres on that bbox.  At 2:1 the top view is 30 x 96 mm
+# (width); each view centres on that bbox.  At 2:1 the top view is 34 x 96 mm
 # with +X right and +Z down, so the split face is its right edge and the bore
 # axis sits 1 mm right of it, level with the view centre.  The split-face view
 # is the *Right view (looking -X) turned a quarter turn counterclockwise: +Z
@@ -272,7 +272,7 @@ requirement(
     },
     precision={"grip_offset": _P["GripOffset"]},
 )
-# The back face: the depth .59 from the split face (TOP_KEEP "Depth").
+# The back face: the depth .665 from the split face (TOP_KEEP "Depth").
 requirement(
     "back_face",
     kind="face",

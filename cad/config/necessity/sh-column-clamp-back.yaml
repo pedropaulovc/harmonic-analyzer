@@ -10,9 +10,9 @@ necessity:
     feature: "sheet 1, split-face view, 2X #8-32 tap station .689 ±.004 from the bore axis"
     kind: gap
     reason: "#8 screw line from MHA-SH-01 holes closes past ruled shortfall"
-    source: "owner ruling 2026-11-08 (Pedro), #2144 item 12.3 (kept; RV-02); sh_column_clamp_fit: at ±.005 the screw-line shortfall is 0.090 mm against the ruled 0.053 (sh-column-clamp-front RV-02)"
+    source: "owner ruling 2026-11-08 (Pedro), #2144 item 12.3 (kept; RV-02); sh_column_clamp_fit: at ±.005 the screw-line shortfall is 0.100 mm against the ruled 0.062 (sh-column-clamp-front RV-02)"
   - id: N-02
     feature: "sheet 1, split-face view, 2X #8-32 tap height .315 ±.004"
     kind: gap
     reason: "#8 screw line from MHA-SH-01 holes closes past ruled shortfall"
-    source: "owner ruling 2026-11-08 (Pedro), #2144 item 12.3 (kept; RV-02); sh_column_clamp_fit: at ±.005 the screw-line shortfall is 0.090 mm against the ruled 0.053 (sh-column-clamp-front RV-02)"
+    source: "owner ruling 2026-11-08 (Pedro), #2144 item 12.3 (kept; RV-02); sh_column_clamp_fit: at ±.005 the screw-line shortfall is 0.100 mm against the ruled 0.062 (sh-column-clamp-front RV-02)"

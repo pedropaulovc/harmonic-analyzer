@@ -206,9 +206,9 @@ The contract:
   `travelers/<part slug>-traveler.pdf`.
 - **NC: one recipe, one program set, one manifest.** `<family>/cam.py` posts
   every program of the family once into `cad/out/nc/<family>/` (a release:
-  `nc/<family>/`): the programs every blank runs (`sh-column-clamp-01-bottom` to `sh-column-clamp-05-length`), then each
+  `nc/<family>/`): the programs every blank runs (`sh-column-clamp-01-bottom` to `sh-column-clamp-06-face`), then each
   part's own (`sh-column-clamp-front-*`, `sh-column-clamp-back-*`) and the
-  bolted pair's (`sh-column-clamp-14-pair-bore`, `sh-column-clamp-15-bore-open`). Its `context` is given each part's features, plan
+  bolted pair's (`sh-column-clamp-13-pair-bore`, `sh-column-clamp-14-bore-open`). Its `context` is given each part's features, plan
   view and STEP by id, derives the shared programs from every part and
   refuses to post unless they agree move for move and check for check. The
   one `manifest.json` records every part's bundle (`features/<part stem>`,
