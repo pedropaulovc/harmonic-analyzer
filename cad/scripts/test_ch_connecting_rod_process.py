@@ -416,9 +416,18 @@ def test_x0_is_touched_once_and_the_work_stop_holds_the_left_ends(tmp_path) -> N
     ):
         op = next(op for op in setup["operations"] if op["id"] == op_id)
         assert op["gauge_checks"] == [{"gauge": "feeler-gauges", "nogo_mm": 0.0508}], op_id
-    # Setup 4's clamping holds through Setup 6.
+    # Setup 4's clamping holds through Setup 6 (owner ruling 2026-12-11,
+    # #3316), and Setup 7 gauges every rod's ring and the shank thickness.
     for op in finish_f["operations"]:
         assert "unclamp" not in op.get("instruction", "").lower()
+    bench_checks = {
+        check["band_mm"]
+        for op in PLAN["setups"][6]["operations"]
+        for check in op.get("gauge_checks", ())
+        if isinstance(check, dict) and isinstance(check.get("band_mm"), str)
+    }
+    assert "{{cad.ring_far_face_thickness_band_mm}}" in bench_checks
+    assert "{{cad.shank_far_face_thickness_band_mm}}" in bench_checks
 
     # Every program keeps out of the rod, on the seam only; F's finished ring
     # face, the lowest cut over it, meets a rod promised a clearance more
@@ -687,7 +696,7 @@ def test_the_thickness_gate_is_the_flats_tolerance_row() -> None:
         ({"end_trim_run_past_mm": 0.254}, "thickest blank plus its run-past"),
         ({"end_trim_step_mm": 2.0}, "even step"),
         ({"stop_rod_under_top_min_mm": 2.0}, "stop_rod_top_max_mm"),
-        ({"stop_rod_dia_mm": 3.0}, "stop rod's top band"),
+        ({"stop_rod_dia_mm": 3.5}, "stop rod's top band"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(changes, detail) -> None:

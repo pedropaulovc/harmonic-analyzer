@@ -97,7 +97,7 @@ rows = [
   ["Faces", "B, the hub's near face, is faced in {{setup.side-b-face-pocket}}; A, the far face, stays as bought. Mark A on each blank in {{setup.saw-mic-blanks-spoil}} and keep it readable."],
   ["Words", "The plate is the aluminium spoil plate the blanks lie on (Z0). The web is the lever's thin section along its bar: the drawing's {{cad.plate_far_face_thickness_nominal_in:.3dot}} section, sliding fit in the notch of MHA-CH-01 ({{cad.plate_far_face_thickness_min_in:.3dot}}–{{cad.plate_far_face_thickness_max_in:.3dot}} thick)."],
   ["Order", "{{setup.side-b-face-pocket}} for all the loads; then Setups {{setup.side-a-pocket:d}} and {{setup.side-a-outline-tabs:d}} back to back on each load (the same clamping) before the next load."],
-  ["Zeros", "`G54` Z0 (the plate's top plus any {{op.mike-hub}} shift written on its left end) stays while the vise, parallels and plate stay put; Y0 is the fixed jaw's face in {{setup.side-b-face-pocket}} and is shifted for each {{setup.side-a-pocket}} load by its width ({{op.probe-y-side-a}}, arithmetic); X0 is probed on the first load only: the plate's LEFT end stays on the work stop's rod and every load's ends are flushed to it."],
+  ["Zeros", "`G54` Z0 (the plate's top plus any {{op.mike-hub}} shift written on its left end) stays while vise, parallels and plate stay put. Y0: the fixed jaw, shifted by each {{setup.side-a-pocket}} load's width ({{op.probe-y-side-a}}, arithmetic). X0: probed on the first load only; the plate's LEFT end stays on the work stop's rod and each load is flushed to it."],
 ]
 
 [cad]
@@ -250,7 +250,8 @@ jaw_top_max_mm = 6.604
 # the load) and is stoned between loads, so the rod is what keeps it in X:
 # each load pushes the plate's end back onto the rod, and the 1-2-3 block
 # that flushes the blanks' ends, set across blanks 1-3 and then 2-4 (both
-# over the rod), bears on the plate's end there too. The first load's
+# over the rod), 2 in up with its lower face resting on the rod's top,
+# bears on the plate's end above the rod too. The first load's
 # touch-off on its fixed-jaw blank then holds for every later load, and for
 # side A after the flip (the ends stay left). The rod lies wholly on the
 # plate's end, under its top: its top stop_rod_drop_min_mm to
@@ -577,12 +578,12 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Every lot, the plate alone (vise a quarter turn open): work stop, its base bolted to the table off the vise's LEFT end, its rod between the jaws about 2 in in front of the fixed jaw (under blanks 2 and 3 once they go on), its tip pushed on the plate's LEFT end, wholly under the plate's top. Lock it; it stays for every load and side A."
-inspection = "Rod's top {{process.stop_rod_drop_min_mm:in.3dot}}–{{process.stop_rod_drop_max_mm:in.3dot}} under the plate's top (the calipers' end on the plate's top at its LEFT end, the depth rod down onto the rod's top): the 1-2-3 block's face covers it, and no cut comes near it. Over or under: loosen the rod, set it again and re-check."
+inspection = "Rod's top {{process.stop_rod_drop_min_mm:in.3dot}}–{{process.stop_rod_drop_max_mm:in.3dot}} under the plate's top (the calipers' end on the plate's top at its LEFT end, the depth rod down onto the rod's top): the 1-2-3 block, resting on it, bears on the plate's end above it, and no cut comes near it. Over or under: loosen the rod, set it again and re-check."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_drop_min_mm}}", "{{process.stop_rod_drop_max_mm}}"] }]
 
 [[setups.operations]]
 id = "load-blanks-b-up"
-instruction = "Every load: push the plate's LEFT end onto the work stop's rod and brush the plate clean of chips and burrs. Lay the load's four blanks side by side across the jaws on it, B up, numbers to the left, the lowest number against the fixed jaw. Flush the left ends with a 1-2-3 block's 3 in edge set twice, overlapping (across blanks 1–3, then across blanks 2–4), its 1 in side up and down and its top edge with the blanks' tops, so its face also bears on the plate's left end over the rod; feel all four ends flush. Close the vise on the blanks, tapping them down onto the plate; take the block away."
+instruction = "Every load: push the plate's LEFT end onto the work stop's rod and brush the plate clean of chips and burrs. Lay the load's four blanks side by side across the jaws on it, B up, numbers to the left, the lowest number against the fixed jaw. Flush the left ends with a 1-2-3 block's 3 in edge set twice, overlapping (across blanks 1–3, then across blanks 2–4), its 2 in side up and down and its lower face resting on the rod's top, so its face bears on the plate's left end above the rod and on the blanks' ends; feel all four ends flush. Close the vise on the blanks, tapping them down onto the plate; take the block away."
 inspection = "Closed: a .002 leaf does not enter between the rod's tip and the plate's LEFT end. Enters: open the vise, push the plate onto the rod, flush the ends again and close it again."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
@@ -780,11 +781,11 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.blank_length_m
 [[setups.operations]]
 id = "probe-y-side-a"
 instruction = "Every load, before its four go in: `G54` Y0 from W, this load's width, by `G10` from J, the jaw's `G54` Y written in {{op.probe-z-y-plate}} (the fixed jaw has not moved: no touch). Z0 stays."
-instruction_detailed = "W = the sum of the four widths written on this load's blanks in {{setup.saw-mic-blanks-spoil}}. Axes stopped: Status, note `G54` Y (mm): N. `G10 L20 P1 Y<the DRO Y + d>`, d = (N − J) ÷ 25.4 + (W − 4.0000), which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Status: `G54` Y reads J + (4.0000 − W) × 25.4, within .003 (Status prints mm); else work d out again and send the difference. Example: the first side-A load, N = J, W = 3.9940: `G10 L20 P1 Y<the DRO Y − .0060>`, then `G54` Y reads J + .152."
+instruction_detailed = "W = the sum of the four widths written on this load's blanks in {{setup.saw-mic-blanks-spoil}}. Axes stopped: Status, note `G54` Y (mm): N. `G10 L20 P1 Y<the DRO Y + d>`, d = (N − J) ÷ 25.4 + (W − 4.0000), which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Status: `G54` Y reads J + (4.0000 − W) × 25.4, within .003 (Status prints mm); else repeat with this `G54` Y as N. Example: the first side-A load, N = J, W = 3.9940: `G10 L20 P1 Y<the DRO Y − .0060>`, then `G54` Y reads J + .152."
 
 [[setups.operations]]
 id = "flip-blanks-a-up"
-instruction = "Every load: push the plate's LEFT end onto the work stop's rod. Turn the four over together as one stack (A up) and lay them on the plate, left ends to the left. Flush the left ends with the 1-2-3 block as in {{op.load-blanks-b-up}} (its face over the rod too) and close the vise on the blanks, tapping them down onto the plate; take the block away. X0 stands."
+instruction = "Every load: push the plate's LEFT end onto the work stop's rod. Turn the four over together as one stack (A up) and lay them on the plate, left ends to the left. Flush the left ends with the 1-2-3 block as in {{op.load-blanks-b-up}} (resting on the rod) and close the vise on the blanks, tapping them down onto the plate; take the block away. X0 stands."
 inspection = "Closed: a .002 leaf does not enter between the rod's tip and the plate's LEFT end. Enters: open the vise, push the plate onto the rod, flush the ends again and close it again."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 

@@ -630,7 +630,7 @@ def context(
     _agree(plan, "stop_rod_top_min_mm", t_min - p["stop_rod_under_top_max_mm"])
     _agree(plan, "stop_rod_top_max_mm", t_max - p["stop_rod_under_top_min_mm"])
     rod_low, rod_high = p["stop_rod_top_min_mm"], p["stop_rod_top_max_mm"]
-    if not (rod_low - p["stop_rod_dia_mm"] < 0.0 < rod_low < rod_high <= t_min):
+    if not (rod_high - p["stop_rod_dia_mm"] < 0.0 < rod_low < rod_high <= t_min):
         raise ValueError(
             f"the stop rod's top band {rod_low:.3f}-{rod_high:.3f} over the plate "
             f"stands over the thinnest blank or leaves its underside over the plate"
