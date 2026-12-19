@@ -6,6 +6,10 @@
   <text class="title" x="400" y="48">Across the jaws, 4 px/mm, from the top face (+X toward you)</text>
   <rect class="clamp" x="40" y="60" width="270" height="30"/>
   <rect class="clamp" x="40" y="329.3" width="270" height="30"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 57.15 px at 6 px/mm) from the left, its centre 13.97 in front of the fixed jaw (the middle of stop_rod_y_min/max_mm 11.43-16.51), its end on B at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M56 145.25L100 145.25L100 202.4L56 202.4L51 192.88L61 183.35L51 173.83L61 164.3L51 154.78Z"/>
+  <text class="label" x="4" y="222">work stop</text>
+  <text class="label" x="4" y="238">rod on B</text>
   <rect class="part-kept" x="100" y="90" width="150.9" height="239.3"/>
   <rect class="hidden" x="100" y="90" width="150.9" height="19.1"/>
   <rect class="hidden" x="100" y="310.2" width="150.9" height="19.1"/>
@@ -18,7 +22,7 @@
   <text class="datum-label" x="104" y="104">X0 Y0</text>
   <text class="label-on-clamp" x="175" y="80" text-anchor="middle">fixed jaw: west end W</text>
   <text class="label-on-clamp" x="175" y="349" text-anchor="middle">moving jaw: east end E</text>
-  <text class="label-halo" x="94" y="178" text-anchor="end">B</text>
+  <text class="label-halo" x="94" y="128" text-anchor="end">B</text>
   <text class="label-halo" x="256" y="220">top</text>
   <text class="label-halo" x="236" y="128">lift bore</text>
   <text class="label-halo" x="224" y="268">pivot bore</text>
@@ -29,7 +33,7 @@
   <rect class="fixture-support" x="470" y="267.6" width="12.7" height="152.4"/>
   <rect class="fixture-support" x="616.8" y="267.6" width="12.7" height="152.4"/>
   <line class="datum" x1="500" y1="267.6" x2="600" y2="267.6"/>
-  <text class="datum-label" x="550" y="290" text-anchor="middle">Z0 = K</text>
+  <text class="datum-label" x="520" y="290" text-anchor="middle">Z0 = K</text>
   <text class="label-on-clamp" x="654.5" y="410" text-anchor="middle">W</text>
   <text class="label-on-clamp" x="445" y="410" text-anchor="middle">E</text>
   <line class="leader" x1="684" y1="330" x2="626" y2="330"/>
@@ -37,6 +41,13 @@
   <text class="label-halo" x="686" y="342">parallels</text>
   <rect class="part-kept" x="470" y="222.9" width="159.5" height="44.7"/>
   <rect class="holes" x="513.15" y="222.9" width="25.5" height="44.7"/>
+  <!-- The work stop's rod seen end-on behind B, as Setup 6's picture: hidden by the block above K, its lower part showing between the parallels; the F drill, in front of it, drawn over it. -->
+  <circle class="hidden" cx="573.62" cy="264.3" r="19.05"/>
+  <path class="stop-rod" d="M554.86 267.6A19.05 19.05 0 0 0 592.38 267.6Z"/>
+  <line class="leader" x1="560" y1="300" x2="572" y2="283"/>
+  <circle class="leader-dot" cx="572" cy="283" r="2"/>
+  <text class="label" x="490" y="312">work stop rod</text>
+  <text class="label" x="490" y="328">behind B</text>
   <path class="cutter" d="M612.96 120L612.96 271.6L599.9 279.44L586.84 271.6L586.84 120L595.55 117L604.25 120Z"/>
   <circle class="cutter" cx="213.4" cy="134.4" r="19.58"/>
   <line class="arrow" x1="569.9" y1="130" x2="569.9" y2="170"/>

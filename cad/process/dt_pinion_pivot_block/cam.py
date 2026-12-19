@@ -36,16 +36,26 @@ spots both bores, drills the pivot bore C and the lift bore F through, and
 reams the pivot bore .2510 (owner ruling 2026-11-24, fit audit question 12;
 fit audit F26).
 
+Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
+use the work stop for X0"): the owned work stop's rod, set once on blank 1's
+back face in dt-pinion-pivot-block-02-east-end, lies between the jaws against
+the left face X0 names through dt-pinion-pivot-block-05-front-bores (K, K, K,
+then B), so no later clamping takes an X0 touch-off. The plan's stop_* band
+is checked here, and the rod is a keep-out of every program it stands in,
+with the plan's clearance above its highest top (``_stop_rod``).
+dt-pinion-pivot-block-01-bottom runs before it is set.
+
 Work frames (G54), each set in its setup:
 - dt-pinion-pivot-block-01-bottom: X0 the east bar edge (the left end), Y0 the fixed jaw (the back
   face), Z0 the faced bottom face B.
-- dt-pinion-pivot-block-02-east-end: X0 the back face, Y0 the fixed jaw (B), Z0 the faced east end.
-- dt-pinion-pivot-block-03-top-holds: X0 the back face, Y0 the fixed jaw (finished east end E), Z0
-  the parallels' top (B).
-- dt-pinion-pivot-block-04-width: X0 the back face, Y0 the fixed jaw (the top face), Z0 the parallels'
-  top (the east end).
-- dt-pinion-pivot-block-05-front-bores: X0 the bottom face B, Y0 the fixed jaw (the west end), Z0 the
-  parallels' top (the back face).
+- dt-pinion-pivot-block-02-east-end: X0 the back face (the work stop's rod), Y0 the fixed jaw (B),
+  Z0 the faced east end.
+- dt-pinion-pivot-block-03-top-holds: X0 the back face (the rod), Y0 the fixed jaw (finished east
+  end E), Z0 the parallels' top (B).
+- dt-pinion-pivot-block-04-width: X0 the back face (the rod), Y0 the fixed jaw (the top face), Z0
+  the parallels' top (the east end).
+- dt-pinion-pivot-block-05-front-bores: X0 the bottom face B (the rod), Y0 the fixed jaw (the west
+  end), Z0 the parallels' top (the back face).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock; the
@@ -120,6 +130,9 @@ PARALLEL_LENGTH_MM = 6 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 FACE_CUTS = ("bottom face", "height", "east end", "width", "front face")
+# How far the work stop's rod is taken to run out from the face it touches
+# (a keep-out shape only; the owned stop's rod is 10 in).
+STOP_REACH_MM = 4 * IN
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -204,6 +217,25 @@ def _box(
     name: str, x: tuple[float, float], y: tuple[float, float], z_top: float
 ) -> dict[str, Any]:
     return {"name": name, "x": [x[0], x[1]], "y": [y[0], y[1]], "z_top": z_top}
+
+
+def _stop_rod(p: dict[str, Any], bed: float) -> dict[str, Any]:
+    """The work stop's rod as a keep-out (owner ruling 2026-11-24: "Yes, use
+    the work stop for X0"): out from X0 on the left, across the plan's band
+    of its place in front of the fixed jaw, up to its highest top (the
+    plan's band over the 1/2 in parallels; ``bed`` the vise bed's Z in the
+    setup's frame), and above that the clearance the plan promises
+    (process.stop_clear_min_mm): a cutter that comes nearer the rod's top
+    than that is a finding."""
+    r = p["stop_rod_dia_mm"] / 2
+    y = (-(p["stop_rod_y_max_mm"] + r), -(p["stop_rod_y_min_mm"] - r))
+    top = (
+        bed
+        + p["short_parallel_height_mm"]
+        + p["stop_rod_top_max_mm"]
+        + p["stop_clear_min_mm"]
+    )
+    return _box("work stop rod", (-STOP_REACH_MM, 0.0), y, top)
 
 
 def _agree(plan: dict[str, Any], key: str, value: float) -> None:
@@ -559,6 +591,52 @@ def context(
         raise ValueError(
             "process.upright_rod_riser_height_mm + upright_vise_rod_dia_mm must stay inside the upright grip below the jaw tops"
         )
+    # The work stop's rod (the plan's [parameters] stop_*): set once on
+    # blank 1's K in dt-pinion-pivot-block-02-east-end and left through
+    # dt-pinion-pivot-block-05-front-bores, so one height and one place
+    # across the jaws serve four setups. Heights over the vise bed: its top
+    # under the jaw tops (the square plumbs K above them in
+    # dt-pinion-pivot-block-02-east-end); its end bearing on each setup's
+    # left face, axis on or over the face's lower edge (the parallels' top)
+    # and top under the face's least top as clamped; its underside over the
+    # 1 in parallels it lies across in dt-pinion-pivot-block-03-top-holds.
+    # Across the jaws, wholly on each left face and clear of the fixed-jaw
+    # 1-1/2 in parallel it dips beside in dt-pinion-pivot-block-05-front-bores.
+    stop_d = p["stop_rod_dia_mm"]
+    stop_r = stop_d / 2
+    short = p["short_parallel_height_mm"]
+    stop_low = short + p["stop_rod_top_min_mm"]
+    stop_high = short + p["stop_rod_top_max_mm"]
+    if not stop_low < stop_high < p["vise_jaw_height_mm"]:
+        raise ValueError(
+            f"the stop rod's top band {stop_low:.3f}-{stop_high:.3f} over the bed "
+            f"reaches the jaw tops {p['vise_jaw_height_mm']:.3f}"
+        )
+    left_faces = {
+        # setup: (its left face's lower edge, its least top as clamped)
+        "east-end": (short, short + w_min),
+        "top-holds": (p["parallel_height_mm"], p["parallel_height_mm"] + l_min - bottom_skim),
+        "width": (short, short + w_min - east_skim),
+        "front-bores": (p["riser_height_mm"], p["riser_height_mm"] + t_min),
+    }
+    for setup, (low, top) in left_faces.items():
+        if stop_low - stop_r < low or stop_high > top:
+            raise ValueError(
+                f"the stop rod's end misses {setup}'s left face "
+                f"({low:.3f}-{top:.3f} over the bed)"
+            )
+    if stop_low - stop_d <= p["parallel_height_mm"]:
+        raise ValueError("the stop rod's underside reaches top-holds' 1 in parallels")
+    stop_y_low, stop_y_high = p["stop_rod_y_min_mm"], p["stop_rod_y_max_mm"]
+    if not (
+        t <= stop_y_low - stop_r
+        and stop_y_low < stop_y_high
+        and stop_y_high + stop_r <= min(height, l_min - bottom_skim)
+    ):
+        raise ValueError(
+            f"the stop rod's place {stop_y_low:.3f}-{stop_y_high:.3f} in front of "
+            f"the fixed jaw leaves a left face or reaches the fixed-jaw parallel"
+        )
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -903,8 +981,17 @@ def context(
             rod_z_top=rod_dia,
         ),
         "west_end": jaws(upright_grip, (0.0, t_max), (-height, -height)),
-        "front_face": jaws(lying_grip, (0.0, height), (-width, -width)),
+        # B sits against the work stop where dt-pinion-pivot-block-02-east-end
+        # centred the bar's thickness: the jaws and parallels centre there.
+        "front_face": jaws(lying_grip, (0.0, t_max), (-width, -width)),
     }
+    # The work stop's rod in every program it stands in, from the vise bed's Z
+    # in each frame (dt-pinion-pivot-block-02-east-end's Z0, the faced east
+    # end, stands lowest over the bed on the narrowest bar).
+    keep["east_end"].append(_stop_rod(p, -(w_min - east_skim) - short))
+    keep["top_face"].append(_stop_rod(p, -p["parallel_height_mm"]))
+    keep["west_end"].append(_stop_rod(p, -short))
+    keep["front_face"].append(_stop_rod(p, -p["riser_height_mm"]))
     top_mid = t_max / 2
     top_span = (top_mid - PARALLEL_LENGTH_MM / 2, top_mid + PARALLEL_LENGTH_MM / 2)
     flat_spacer_z_top = t - p["parallel_height_mm"]
@@ -924,7 +1011,7 @@ def context(
             flat_spacer_z_top,
         ),
     ]
-    bore_keep = keep["front_face"] + parallels((0.0, height), (-width, -width))
+    bore_keep = keep["front_face"] + parallels((0.0, t_max), (-width, -width))
 
     tn = numbers
     expect: list[list[Any]] = []
@@ -1057,9 +1144,19 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
+        # _stop_rod's box adds stop_clear_min_mm over the rod's top; the
+        # fixtures check takes the real rod, with the shop's own floor, in
+        # every program but dt-pinion-pivot-block-01-bottom (before the stop).
         overrides={
+            name: {"z_shifts": {"work stop rod": -p["stop_clear_min_mm"]}}
+            for name, _ops in PROGRAMS[1:]
+        }
+        | {
             # Front bores clear the 1/8 in fixed-jaw parallel horizontally by 0.970 mm.
-            "dt-pinion-pivot-block-05-front-bores": {"side_clearances": {"fixed-jaw parallel": 0.9}},
+            "dt-pinion-pivot-block-05-front-bores": {
+                "side_clearances": {"fixed-jaw parallel": 0.9},
+                "z_shifts": {"work stop rod": -p["stop_clear_min_mm"]},
+            },
         },
     )
     return {
