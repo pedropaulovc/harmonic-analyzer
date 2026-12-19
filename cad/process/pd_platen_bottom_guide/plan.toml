@@ -526,7 +526,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 id = "probe-front"
-instruction = "In `G55` (`G54` kept for {{setup.rear-face-depth}}): copy `G54` Y0; console `M6 T99` (Measure tool); probe X0 ({{process.left_end_skim_mm:in.3dot}} left of marked LEFT end at right) and Z0 (high point less {{process.front_skim_mm:in.3dot}}); then MDI `G54`, then Setter reference with current tool."
+instruction = "`G54` active: copy `G54` Y0 into `G55`; console `M6 T99` (Measure tool); MDI `G55`, probe X0 ({{process.left_end_skim_mm:in.3dot}} left of marked LEFT end at right) and Z0 (high point less {{process.front_skim_mm:in.3dot}}); then MDI `G54`, then Setter reference with current tool (`G54` kept for {{setup.rear-face-depth}})."
 instruction_detailed = "`G54` active: `G10 L20 P2 Y<the DRO Y>` (`G55` Y0 as `G54`'s, the fixed jaw). Console `M6 T99` (3D probe, Measure tool). MDI `G55`: the widget's zeros go to `G55`. Zero tab X, corner BR: on the marked LEFT end (at right), from the right; then `G10 L20 P2 X<the DRO X + {{process.left_end_skim_mm:in.4dot}}>` (the end skim). Raise Z clear; ball over face up at both ends and middle: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G55` Z, mm). Then `G10 L20 P2 Z<the DRO Z + d>`, d = {{process.front_skim_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4. MDI `G54`, then Setter reference with current tool. Probe out."
 
 [[setups.operations]]
@@ -535,7 +535,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-bottom-guide-02-front (`M6 T1`; 2800; it runs in `G55`): face the face up down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; mark this face F (the front face) with marking fluid."
+instruction = "Run pd-platen-bottom-guide-02-front (`M6 T1`; 2800; it runs in `G55`): face the face up down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Proving it in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched). Unclamp; mark this face F (the front face) with marking fluid."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "front face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.left_end_skim_mm}}", "{{process.right_end_station_mm}}"] },
@@ -569,9 +569,9 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-bottom-guide-03-height (`M6 T1`; 2800; it runs in `G55`): face the top down to Z {{process.height_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.height_raw_max_mm:in.3dot}} (the thickest bar: a thinner one cuts air first). Unclamp; calipers the height."
+instruction = "Run pd-platen-bottom-guide-03-height (`M6 T1`; 2800; it runs in `G55`): face the top down to Z {{process.height_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.height_raw_max_mm:in.3dot}} (a thinner bar cuts air first). Proving it in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched). Unclamp; calipers the height."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, U to top, calipers at both ends and middle. Over: re-clamp clean, rerun. Still over by d (middle − {{process.height_target_mm:in.4dot}}): `G10 L20 P2 Z<the DRO Z + d>`, then MDI `G54`, then Setter reference with current tool; rerun. Under: scrap."
+inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, U to top, calipers at both ends and middle. Over: re-clamp clean, rerun. Still over by d (middle − {{process.height_target_mm:in.4dot}}): MDI `G55`, `G10 L20 P2 Z<the DRO Z + d>` (no setter reference), MDI `G54`; rerun. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_height_band_mm}}" }]
 milling_cuts = [
   { name = "height", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.left_end_skim_mm}}", "{{process.right_end_station_mm}}"] },
