@@ -111,22 +111,25 @@ probe_check_mode_start = true
 # Resume program (PR #40 section 5; the macros 4 and 5 are the fallback,
 # Appendix C); the posts restate the modal state after it
 # (_gcode.check_tool_change_resume).
-sender = "CNCjs 1.11.5, Tool Change Policy \"Ignore M6 commands (Default)\": an M6 pauses the file with a banner; the cncjs-probe 0.2.1 widget at /probe/ runs every probe step (Tool change tab: Z zero + setter reference, Status, Setter check, Setter reference with current tool, Go to tool change, Measure tool, Setter press test; Zero tab: XY zeros) and reads the policy back into its Setup line (\"M6 policy: Ignore M6\"); the CNCjs macros 0-6 send the same G-code as the fallback (manual Appendix C)"
+sender = "CNCjs 1.11.5, Tool Change Policy \"Ignore M6 commands (Default)\": an M6 pauses the file with a banner; the cncjs-probe 0.2.4 widget at /probe/ runs every probe step (Tool change tab: Z zero + setter reference, Status, Setter check, Setter reference with current tool, Go to tool change, Measure tool, Setter press test; Zero tab: XY zeros) and reads the policy back into its Setup line (\"M6 policy: Ignore M6\"); the CNCjs macros 0-6 send the same G-code as the fallback (manual Appendix C)"
 # The widget's (and macros') fixed positions, in machine mm (PR #40 README
 # table): every XY move at Z -5, the tool swap and setter search start at
-# Z -85 over the setter. Each step forces G21 G94 G90 G49 and works in G54
-# only.
+# Z -85 over the setter. Each step runs in G21 G94 G90 G49 and writes the
+# active work offset, G54 to G59 (cncjs-probe 0.2.2 on; 0.2.1 forced G54).
 tool_setter_mpos_mm = { x = -531.006, y = -150.781 }
 travel_mpos_z_mm = -5.0
 tool_change_mpos_z_mm = -85.0
 # The setter reference: Z zero + setter reference or Setter reference with
-# current tool (macro 0 or 3) stores R = setter trigger - G54 Z in G59.3 Z
-# and a copy of G54 Z in G59.3 X; Measure tool (macro 5) sets G54 Z = new
-# trigger - R and alarms (ALARM 5, after 0.1 mm up) when G54 Z no longer
-# equals the copy or no reference is stored. So any other Z0 set or shift
-# needs Setter reference with current tool, the same tool in, right
-# afterwards (PR #40 section 6).
-setter_reference = "G59.3 Z = setter trigger - G54 Z; G59.3 X = G54 Z (interlock)"
+# current tool (macro 0 or 3) stores R = setter trigger - the active offset's
+# Z in G59.3 Z, a copy of that Z in G59.3 X and the offset's number (1-6,
+# G54-G59) in G59.3 Y; Measure tool (macro 5) sets the active Z = new
+# trigger - R and (0.2.4) moves every other G54-G59 Z by the same tool
+# length difference, and alarms (ALARM 5, after 0.1 mm up) when the active
+# Z no longer equals the copy, the active offset is not the stored one, or
+# no reference is stored. So any other Z0 set or shift, or a return to
+# another offset, needs Setter reference with current tool, the same tool
+# in, right afterwards (PR #40 section 6; cncjs-probe 0.2.2 and PR #12).
+setter_reference = "G59.3 Z = setter trigger - active offset Z; G59.3 X = active offset Z (interlock); G59.3 Y = active offset 1-6"
 # Every traveler reads the inch work position off this display (cad/process/shop/standing.toml
 # "Units" and "Shifting a zero"); every posted file runs G20.
 display_units = "CNCjs units dropdown set to G20 (inches): the DRO shows the work and machine position in inches"
@@ -145,6 +148,7 @@ cite = [
   "Owner's FluidNC v4.1.1 config.yaml, exported 2026-12-07 (C:/Users/pedro/OneDrive/Share/Seattle Makers/fluidnc-config.2026-12-07.tmp.yaml): axes x/y/z max_rate_mm_per_min 3000/3000/2000, acceleration_mm_per_sec2 200/200/250, max_travel_mm 531/180/356, soft_limits true, homing positive_direction true, mpos_mm 0; spindle NoSpindle (no atc); probe section pin gpio.5:low:pu, toolsetter_pin gpio.21:pu, check_mode_start true, no probe_hard_limit.",
   "pedropaulovc/cncjs-whb04b6-el400-integration PR #38 (docs/probing-manual, head 014da763): README pin table: 3D probe Pn:P, normally open, jack P5, probe/pin gpio.5:low:pu (XUNKUANER WP-500); toolsetter Pn:T, normally closed, Z jack P21, probe/toolsetter_pin gpio.21:pu (Bobbercycle), at machine X -531.006 Y -150.781; XY travel at Z -5, swap and search from Z -85; macros 0-6 (Appendix A); Tool Change Policy Ignore M6, Resume after macros 4 and 5 (section 5); the G59.3 setter reference and ALARM 5 interlock (sections 1, 6); validation 2026-12-06/07 (Appendix B).",
   "pedropaulovc/cncjs-whb04b6-el400-integration docs/probing/README.md on main 6586163 (\"Version 2026-12-09\", PR #44, cncjs-probe 0.2.1): FluidNC 4.1.1 and CNCjs 1.11.5, XUNKUANER WP-500 3D probe and Bobbercycle toolsetter; same pins, positions, macros and procedure as PR #38/#40, plus the widget's M6 policy readback and %wait before each M6 and M0 (section 5). Owner ruling 2026-12-11 (Pedro): every traveler follows this manual.",
+  "pedropaulovc/cncjs-probe v0.2.2 release notes (2026-12-17): \"Offset-writing blocks no longer force G54: Zero, Z zero + setter reference, Setter reference with current tool, and Measure tool write to the active WCS via G10 L2 P0, store #5220 (1-6) in G59.3 Y, interlock against #[5203 + #5220 * 20] and #5220\". pedropaulovc/cncjs-probe PR #12 (0.2.4): Measure tool shifts the Z of every work offset G54-G59 by the tool-length difference (G10 L2 P1..P6), then sets the active Z to trigger - R. Owner decision 2026-12-19 (Pedro), relayed by Main: the shop runs 0.2.4.",
 ]
 
 # The XUNKUANER WP-500's calibration, which every traveler uses (owner

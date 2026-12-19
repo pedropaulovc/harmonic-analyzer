@@ -706,9 +706,10 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   hand-tap files retract with `G53 G0 Z`.
 - Not kept by a reset: a `G43.1` tool length offset (FluidNC v4.1.1
   `GCode.cpp` 70-73, `gc_init` clears the parser state). The shop sets none:
-  every tool-change step sends `G49`, and Measure tool moves `G54` Z by the
-  new tool's length difference against the setter reference in `G59.3`, both
-  saved in the controller (cncjs-whb04b6-el400-integration PR #40). So
+  every tool-change step sends `G49`, and Measure tool moves the Z of every
+  work offset, `G54` to `G59`, by the new tool's length difference against
+  the setter reference in `G59.3`, both saved in the controller
+  (cncjs-whb04b6-el400-integration PR #40; cncjs-probe 0.2.4). So
   after a Reset, or a homing, the travelers run the interrupted file again
   from its start: `G54` already carries the tool in the spindle. A file that
   loads a tool opens with its `M6`, where the operator runs the cncjs-probe
