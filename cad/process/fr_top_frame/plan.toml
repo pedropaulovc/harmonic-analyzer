@@ -1219,7 +1219,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-104.775, 104.775], supports
 [[setups.operations]]
 id = "probe-crossbar-side"
 instruction = "Console `M6 T1` (Measure tool), then `G54` Z0 1/8 in down to these parallels' top (`G10`); 3D probe .25 below CB's upper side on its ends: X0 midway."
-instruction_detailed = "The tap guide out: console `M6 T1` (the 1/2 in end mill, Measure tool: Z0 stands). `G10 L20 P1 Z<the DRO Z + .1250>` (Z0 down from the 5/8 in parallels' top to these 1/2 in), then Setter reference with current tool. 3D probe, ball .25 below CB's upper side: X0 midway between its ends, the left first (Reading a size)."
+instruction_detailed = "Console `M6 T1` (the 1/2 in end mill, Measure tool: Z0 stands). `G10 L20 P1 Z<the DRO Z + .1250>` (Z0 down from the 5/8 in parallels' top to these 1/2 in), then Setter reference with current tool. 3D probe, ball .25 below CB's upper side: X0 midway between its ends, the left first (Reading a size)."
 
 [[setups.operations]]
 id = "mill-crossbar-sides"
