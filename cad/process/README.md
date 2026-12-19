@@ -265,7 +265,9 @@ insert's materials, and its operations print the hand, holder and insert.
 
 `standing.toml` is the shop's **standing instructions** page (owner
 2026-11-25): what is common sense on every traveler (units, speeds, homing
-and what follows a homing again, Feed Hold, tool changes, proving a file, burrs, the
+and what follows a homing again, Feed Hold, tool changes, the zeros that
+stand between blanks and setups, the once-per-session vise check, `G55` for
+a zero off the vise, proving a file, burrs, the
 work stop, picture colours, what to do on a failed check and on chatter in a
 cut whose speed is not proven, the finishing
 chemicals' hazards, and that a traveler is
@@ -295,6 +297,12 @@ written without it):
    - homing once, homing again, and any zero re-check or recovery after a
      homing again (owner 2026-12-02: the standing row covers it; no setup
      prints an "After homing again" branch);
+   - a re-touch of the fixed jaw's Y0 or a parallel-top Z0 between blanks or
+     setups, and a touch after a change of parallels (owner 2026-12-12 and
+     2026-12-19, row Zeros that stand: the step prints only its
+     `` `G10 L20 P1 Z<the DRO Z − .1250>` `` of the nominal height difference
+     and the setter reference), and any vise check of its own (row Session
+     check: one per session, about the vise moving, not homing);
    - Feed Hold / Reset, including "(the controller keeps G54...)";
    - "(the tool setter measures it)" and "tool lengths from the tool setter";
    - "press Cycle Start only with hands clear" at an M6 stop (row Tool
@@ -698,9 +706,10 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   hand-tap files retract with `G53 G0 Z`.
 - Not kept by a reset: a `G43.1` tool length offset (FluidNC v4.1.1
   `GCode.cpp` 70-73, `gc_init` clears the parser state). The shop sets none:
-  every tool-change step sends `G49`, and Measure tool moves `G54` Z by the
-  new tool's length difference against the setter reference in `G59.3`, both
-  saved in the controller (cncjs-whb04b6-el400-integration PR #40). So
+  every tool-change step sends `G49`, and Measure tool moves the Z of every
+  work offset, `G54` to `G59`, by the new tool's length difference against
+  the setter reference in `G59.3`, both saved in the controller
+  (cncjs-whb04b6-el400-integration PR #40; cncjs-probe 0.2.4). So
   after a Reset, or a homing, the travelers run the interrupted file again
   from its start: `G54` already carries the tool in the spindle. A file that
   loads a tool opens with its `M6`, where the operator runs the cncjs-probe
@@ -715,6 +724,16 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   the standing row "After homing again" runs the interrupted file again from
   its start and no setup prints its own re-check; a part that a stall or a
   crash moved is set up again from its first step.
+- The vise is another matter (owner, Pedro, 2026-12-19): the stored `G54`
+  is only as good as the vise under it, and the shop's mill is shared. The
+  zeros on the vise (the fixed jaw's Y0, a parallel-top Z0) stand between
+  blanks and setups, a change of parallels moves Z0 by the nominal height
+  difference, and one check per session (the standing row "Session check")
+  sets Y0 on the fixed jaw and Z0 on the fixed-jaw parallel and, from how far
+  the stored `G54` moved, tells within .0010 whether the vise moved (then any
+  other zero still standing from before is taken again). A setup whose zero
+  is not on the vise runs in `G55` so `G54` survives it, with every tool
+  measured there so `G54` Z keeps up.
 
 ## NC programs (FreeCAD CAM)
 

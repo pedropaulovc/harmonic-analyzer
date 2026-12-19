@@ -43,6 +43,9 @@
 # - Work stop: tools.work-stop-hhip-3900-2125 (common.toml); the clamp
 #   family's touch-off rule (CodeRabbit on #3510, 2026-11-24: a rod left locked
 #   from the setup before can lie under the end mill at the next Z0 touch).
+# - Zeros that stand, the session check and a zero off the vise: owner
+#   rulings 2026-12-12 ("offsets are still valid no need to redo probe") and
+#   2026-12-19 (shop-wide; see the rows' own comments).
 # - Fluids: none here. cad/process/shop/fluids.toml (owner 2026-11-30, the
 #   fluids review) gives each operation's product by material and operation,
 #   and every cutting operation's settings print it (or Dry), so the page
@@ -71,7 +74,7 @@ all_unproven_note = ""
 [standing]
 title = "Shop standing instructions"
 intro = "These hold for every traveler in this shop. A traveler does not repeat them; where one of its steps differs, the step says so."
-pointer = "Shop standing instructions apply (shop-standing-instructions.pdf: units, a failed check, chatter, homing, Feed Hold and the reset switch, tool changes on the setter, zeroing with the 3D probe, proving a file, burrs, the work stop, finishing chemicals, picture colours, the shop values travelers use). Read them before the first setup; this sheet does not repeat them."
+pointer = "Shop standing instructions apply (shop-standing-instructions.pdf: units, a failed check, chatter, homing, Feed Hold, the reset switch, tool changes, 3D-probe zeroing, zeros that stand, the session vise check, proving a file, burrs, the work stop, finishing chemicals, picture colours, shop values). Read them before the first setup; this sheet does not repeat them."
 legend = true
 notes = ["standing-every", "standing-mill", "standing-lathe", "standing-shop-values"]
 
@@ -132,15 +135,21 @@ rows = [
   # Prechecks: the owner's probing manual, pedropaulovc/
   # cncjs-whb04b6-el400-integration docs/probing/README.md ("Version
   # 2026-12-09", main 6586163, PR #44; first merged as PR #40 2026-12-08),
-  # sections 2-3: the cncjs-probe 0.2.1 widget's Tool change and
+  # sections 2-3: the cncjs-probe widget's Tool change and
   # Zero tabs run every step; the CNCjs macros are the fallback (Appendix C,
-  # the same G-code under the same names). Every widget step forces G21 G94
+  # the same G-code under the same names). The widget is 0.2.4 (owner
+  # decision 2026-12-19, relayed by Main; pedropaulovc/cncjs-probe PR #12):
+  # since 0.2.2 every offset-writing step (Zero, Z zero + setter reference,
+  # Setter reference with current tool, Measure tool) works in the active
+  # offset G54-G59 and the setter reference records which (G59.3 Y), and
+  # 0.2.4's Measure tool moves the Z of every offset G54-G59 by the tool's
+  # length difference. Every widget step runs in G21 G94
   # G90 G49, and CNCjs shows the modal units: G20 after one keeps the DRO and
   # every typed value in inches. Its moves and a file's G53 retract count
   # from home (cnc.toml cnc.pm-30mv-controller tool_setter_mpos_mm). Status
   # prints that record's probe_pin and toolsetter_pin (test_traveler_zeroing
   # pins them). The setter lock: the setter buttons stay off until a Setter
-  # press test passes in the page (section 1). 0.2.1 reads the Tool Change
+  # press test passes in the page (section 1). The widget reads the Tool Change
   # Policy back into its Setup line ("M6 policy: Ignore M6"); any other
   # reading keeps Resume program locked at an M6 (section 2 step 4).
   ["Switching on", "CNCjs units at `G20` (inches), again after any reset (it wakes in `G21`) and after every widget step (each leaves `G21`). Home the mill (`$H`) once: the widget and any file's `G53` retract count from home. Tool Change Policy \"Ignore `M6` commands\"; the Probe widget's Setup line reads \"`M6` policy: Ignore `M6`\" (otherwise set it in the Tool widget, then close and reopen the port, never during a paused file). Probe widget, Tool change tab: Status shows `gpio.5:low:pu` (probe), `gpio.21:pu` (setter), `TLO` 0; State OK if Z0 kept. Each page load: setter top clean, Setter press test. No widget: same-named macros."],
@@ -172,10 +181,12 @@ rows = [
   # Change Policy "Ignore M6"); the widget's M6 panel runs Go to tool change
   # and Measure tool, and its Resume program stays off until a Measure
   # finished with the reference OK; CNCjs's toolbar Resume is not gated
-  # (PR #40 section 5). Measure tool sets G54 Z = the new tool's setter
-  # trigger - the stored reference, so Z0 stays on the work, and its
-  # interlock stops with ALARM 5 when Z0 changed since the last reference or
-  # none is stored (sections 1, 7). The file resumes in its own G20 and
+  # (PR #40 section 5). Measure tool sets the active offset's Z = the new
+  # tool's setter trigger - the stored reference, so Z0 stays on the work,
+  # and (0.2.4) moves every other offset's Z by the same length difference;
+  # its interlock stops with ALARM 5 when Z0 changed since the last
+  # reference, the reference is another offset's, or none is stored
+  # (sections 1, 7). The file resumes in its own G20 and
   # spindle speed (_gcode.check_tool_change_resume).
   # A step's console `M6 T<n>` (T99 the 3D probe) is the same change by
   # hand: under "Ignore M6" FluidNC only stores the tool number (GCode.cpp
@@ -184,7 +195,7 @@ rows = [
   # Measure tool (its interlock would stop it, or its Z0 is about to be
   # replaced): delegated ruling 2026-12-08 (Main; owner question timed out,
   # default applied), no precedent; the owner may reverse it on #2144.
-  ["Tool changes", "A file's `M6` or a step's console `M6 T<n>` (`T99` the 3D probe), on the Tool change tab: the spindle off at its switch and stopped (Spindle row), Go to tool change, swap the tool, Measure tool, `G20`; State OK, `G54` Z moved by the length difference. The head parks over the setter: X and Y over the work before any Z move. A file: spindle on again if the new tool cuts, then the widget's Resume program, not CNCjs's. `ALARM 5` from Measure tool: unlock, Status, `G20`, the setup's Z0 tool in, Z0 again as its step set it, its setter reference, then the tool change again. A tool loaded to set a new Z0, or for Z-free readings: Go to tool change, swap, `G20`, no Measure tool. Press Cycle Start only with hands clear."],
+  ["Tool changes", "A file's `M6` or a step's console `M6 T<n>` (`T99` the 3D probe), on the Tool change tab: the spindle off at its switch and stopped (Spindle row), Go to tool change, swap the tool, Measure tool, `G20`; State OK, every offset's Z (`G54` to `G59`) moved by the length difference. The head parks over the setter: X and Y over the work before any Z move. A file: spindle on again if the new tool cuts, then the widget's Resume program, not CNCjs's. `ALARM 5` from Measure tool: unlock, Status, `G20`, the setup's Z0 tool in, Z0 again as its step set it, its setter reference, then the tool change again. A tool loaded to set a new Z0, or for Z-free readings: Go to tool change, swap, `G20`, no Measure tool (not the 3D probe that goes in before a `G55` setup, nor in the Session check: those rows measure it). Press Cycle Start only with hands clear."],
   # A value the builder works out inside a line to type (#4009): written
   # `Z<...>` so a line sent as printed fails. FluidNC reads a parenthesis
   # as a comment, so the old `Z(the DRO Z + d)` sent as printed was a valid
@@ -263,6 +274,66 @@ rows = [
   # #4253 applies it to every plan's one- and two-sided readings; the owner
   # reviews it on #2144.
   ["Reading a size", "Two opposite faces a step names, its zero kept: axes stopped, Status, note `G54` X (Y alike; mm, as `$#` prints it). Zero tab: X on the first face, Status, note `G54` X; X on the opposite face from its other side, Status, note `G54` X: the size is these last two notes apart ÷ 25.4, latched on both faces. Then `G20` and, axes stopped, `G10 L20 P1 X<the DRO X + d>`, d = (the last note − the first note) ÷ 25.4; Status: `G54` X reads the first note again, within .003 mm. A step's X0 midway between them: no first note; after the last two, `G20` and `G10 L20 P1 X<the DRO X + e>`, e = (the last note − the one before) ÷ 50.8; the middle at a value v the step names: `X<the DRO X + e + v>`. A face's place, the zero kept: the first note, then one face's: the face stands at X (the last note − the first) ÷ 25.4, the face itself (no radius to add); the zero back as above. A hole's or a pin's middle: the first note, then its two opposite faces': the middle at X (their mean − the first note) ÷ 25.4; the zero back as above. Z alike: Z zero + setter reference in place of the Zero tab; once Z0 is back, Setter reference with current tool. A move typed between the touches: `G20` first. A step that still reads the DRO where the probe stopped is read this way instead: its reading is the face's place, plus or minus the .0571 the step adds; X0 at one face and half the DRO at the other is the X0 midway above."],
+  # Zeros that stand (owner, Pedro, 2026-12-12, on the column clamp's v57
+  # sheet: "the offsets are still valid no need to redo probe"; 2026-12-19,
+  # shop-wide: the fixed jaw's Y and a parallel-top Z are arithmetic, not
+  # touches). The vise, its fixed jaw and the fixed-jaw parallel stay put
+  # between blanks and setups, and homing brings the stored G54 back (row
+  # "Home again only after"). A change of parallels is the nominal height
+  # difference (LittleMachineShop 1232, nominal heights trusted; row
+  # Parallels), shifted as "Shifting a zero" says and followed by its setter
+  # reference; the pattern is sh_column_clamp op raise-z-height (1-1/4 in to
+  # 1-3/8 in: `Z<the DRO Z − .1250>`). The shop values block's example
+  # (parallel top to jaw top) is the same convention.
+  ["Zeros that stand", "The vise, its fixed jaw and the parallel against that jaw stay put from blank to blank and setup to setup, and homing brings the stored `G54` back: a Y0 on the fixed jaw and a Z0 on a parallel's top stand, no touch. A step zeroes again only on a face that moved (the blank's own raw or sawn face, a skimmed or new face, a flipped part) or where it calls for a precision pickup. Other parallels under the next setup: no touch either; Z0 moves by d, the two parallels' nominal height difference (Parallels row; between a parallel's top and the jaw top, the jaw top 1.7695 less that parallel's height), axes stopped: `G10 L20 P1 Z<the DRO Z − d>` up, `+ d` down, then Setter reference with current tool."],
+  # The session check (owner, Pedro, 2026-12-19: one check touch per session
+  # guards the standing zeros against a moved vise; the mill is a shared
+  # Seattle Makers machine, so the vise may have moved between sessions).
+  # It is about the vise, not homing: the 2026-12-02 ruling stands (homing
+  # brings G54 back, nothing is re-checked after it). It runs before the
+  # first setup that keeps a standing G54 vise zero, per axis: a session
+  # that opens on the blank's own Z0 or in G55 has not yet relied on one
+  # (Codjiflo on #4624). Its touches SET Y0 on the fixed jaw and Z0 on this
+  # setup's parallel (Codjiflo on #4624, round 2): restoring the stored G54
+  # instead would carry the last setup's own offsets (a Y0 at the jaw +
+  # .4400, a Z0 on other parallels) into a setup that expects the plain
+  # face, and a shift op written to carry Z0 from an earlier parallel would
+  # then move it twice, so it is skipped. The probe goes in with Measure
+  # tool so G54 Z is the probe's on the stored Z0; the G54 notes before and
+  # after each touch then give where the stored G54 had that face, as
+  # "Reading a size" reads a face's place, and comparing that with where the
+  # setup that last set it put the face tells a moved vise; a moved vise
+  # moved any other zero still standing from before (the work stop's X0).
+  # Fixed-jaw Y touches probe toward +Y (corner BL, as the plans' own).
+  # The .0010 tolerance (delegated ruling 2026-12-19, Main, no precedent; the
+  # owner may reverse it on #2144): above what an unmoved vise can read, below a move that
+  # matters. The probe's five slow touches on stock spread .012 mm, about
+  # .0005 (cnc.toml cnc.touch-probe, the probing manual's Appendix D); a
+  # parallel of the same height in the other's place adds the pair's
+  # matching, .0004 (fixtures.parallels-lms-1232: "pairs matched within
+  # .0004"). .0009 at most from an unmoved vise, so .0010; Y has only the
+  # probe's spread in it.
+  ["Session check", "Before a session's first setup that keeps a vise zero standing in `G54` (each axis, the fixed jaw's Y0 or a parallel-top Z0, the first time the session keeps it), and again after anything that can move the vise (the vise off the table, its swivel or hold-down nuts loosened, a crash), the blank not yet in: `G54` selected, console `M6 T99` with Measure tool (on `ALARM 5`, the Tool changes row, and Z is not compared); Status, note `G54` Y and Z. Y: Zero tab, Y, corner BL (toward +Y) on the fixed jaw's face, the ball above the parallel. Z: Z zero + setter reference on the top of the parallel against that jaw. Status, note `G54` Y and Z again. Y0 is now on the fixed jaw and Z0 on this setup's parallel: the setup goes on from them with its own offsets (to the jaw top: Zeros that stand) and skips any shift that would carry Z0 from an earlier parallel. Each axis's two notes apart ÷ 25.4 is where the stored `G54` had that face; against where the setup that last set it put the face (0 for the face it was on; a parallel taller by d at + d, shorter at − d; under a jaw-top Z0, − (jaw top 1.7695 − its height); a zero on no vise face, not compared), off by more than .0010 means the vise moved: take again any other zero still standing from before (the work stop's X0). A homing alone needs no check: it brings the stored `G54` back."],
+  # A zero off the vise (owner, Pedro, 2026-12-19): a setup that would
+  # overwrite G54 with a reference not on the vise (an angle plate, a part
+  # flipped and picked up on its own faces) runs in G55, so G54 survives for
+  # the next vise setup; fr_harmonic_base's sockets already use G55-G58.
+  # cncjs-probe 0.2.4 (owner decision 2026-12-19, relayed by Main; PR #12):
+  # every widget step works in the active offset, so the G55 zeros are the
+  # widget's own, and Measure tool moves every offset's Z by the length
+  # difference from the tool last measured or referenced. Z zero + setter
+  # reference in G55 replaces G54's reference, so G54 Z keeps up only if it
+  # already matched the tool that zeroes G55 and every later tool is
+  # measured (Codjiflo on #4624, round 2): the probe goes in with Measure
+  # tool while G54 is still selected, every G55 tool change measures, and a
+  # tool the setter cannot measure leaves G54 Z behind. Back in G54 the
+  # reference is taken again with the last measured tool still in (another
+  # tool is measured in G55 first, or Measure tool in G54 alarms on G55's
+  # reference). The page's lines write P1 (G54) and Reading a size notes
+  # G54: in G55 they take P2 and G55, or a G55 prove-in-air or reading would
+  # move G54 instead. G54 is selected before any DRO read or P1 line: with
+  # G55 active the DRO shows G55's coordinates.
+  ["A zero off the vise", "A setup whose zero is not on the vise (an angle plate, a part flipped and picked up again on its own faces) runs in `G55`. Before leaving `G54`: the 3D probe in with Measure tool, so `G54` Z follows it. Select `G55` and take the setup's zeros there with the widget (every widget step works in the selected offset). While `G55` is selected, every line this page writes with `P1` takes `P2`, and Reading a size notes `G55`, not `G54`. Every tool change in `G55` takes Measure tool, which moves `G54` Z with it; a tool the setter cannot measure (a slitting saw, a face mill, a fly cutter) leaves `G54` Z behind: the next vise setup takes its Z0 again. Back on the vise, this session or a later one, with the last measured tool still in (another tool: Measure tool in `G55` first): select `G54` before any DRO reading or `P1` line, then Setter reference with current tool, no touch; `G54`'s zeros stand."],
   ["Work stop", "HHIP stop, its 3/8 rod between the jaws: lock it on the first part after the touch-offs, later parts against it; slide it out before a touch-off beside the work."],
   # Fisher spring tap guide (#3336; tools.tap-guide-fisher): reversible straight
   # 3/16 in cylindrical plunger (1/2 in travel) that bottoms internally against
@@ -330,7 +401,7 @@ rows = [
 [notes.standing-shop-values]
 title = "Shop values the travelers use"
 rows = [
-  ["How a traveler uses them", "By name, with its value; a number that adds one shows its terms. After Z zero + setter reference on a 1-1/4 parallel's top, `G10 L20 P1 Z<the DRO Z − .5195>` (parallel 1.2500 − jaw top 1.7695), then Setter reference with current tool, puts Z0 on the jaw top."],
+  ["How a traveler uses them", "By name, with its value; a number that adds one shows its terms. After Z zero + setter reference on a 1-1/4 parallel's top, `G10 L20 P1 Z<the DRO Z − .5195>` (parallel 1.2500 − jaw top 1.7695), then Setter reference with current tool, puts Z0 on the jaw top. Other parallels move Z0 the same way, by the nominal height difference (Zeros that stand)."],
   ["Probe radius", ".0571: half the WP-500's calibrated effective tip, 2.903 mm, at the widget's slow find, 30 mm/min."],
   ["Probe body", "Ø1.654, 2.008 long; its bottom face 1.358 above the ball's centre: the WP-500 vendor's nominal drawing."],
   ["Ball radius", ".0592: half the WP-500's ruby ball, Ø3.007 mm miked; where a step places the ball's centre, never as a probe radius."],
