@@ -5,17 +5,26 @@
   <path class="fixture-support" d="M30 300L550 300L547 307.27L550 314.55L547 321.82L550 329.09L547 336.36L550 343.64L547 350.91L550 358.18L547 365.45L550 372.73L547 380L550 387.27L547 394.55L550 401.82L547 409.09L550 416.36L547 423.64L550 430.91L547 438.18L550 445.45L547 452.73L550 460L542.97 457L535.95 460L528.92 457L521.89 460L514.86 457L507.84 460L500.81 457L493.78 460L486.76 457L479.73 460L472.7 457L465.68 460L458.65 457L451.62 460L444.59 457L437.57 460L430.54 457L423.51 460L416.49 457L409.46 460L402.43 457L395.41 460L388.38 457L381.35 460L374.32 457L367.3 460L360.27 457L353.24 460L346.22 457L339.19 460L332.16 457L325.14 460L318.11 457L311.08 460L304.05 457L297.03 460L290 457L282.97 460L275.95 457L268.92 460L261.89 457L254.86 460L247.84 457L240.81 460L233.78 457L226.76 460L219.73 457L212.7 460L205.68 457L198.65 460L191.62 457L184.59 460L177.57 457L170.54 460L163.51 457L156.49 460L149.46 457L142.43 460L135.41 457L128.38 460L121.35 457L114.32 460L107.3 457L100.27 460L93.24 457L86.22 460L79.19 457L72.16 460L65.14 457L58.11 460L51.08 457L44.05 460L37.03 457L30 460L27 452.73L30 445.45L27 438.18L30 430.91L27 423.64L30 416.36L27 409.09L30 401.82L27 394.55L30 387.27L27 380L30 372.73L27 365.45L30 358.18L27 350.91L30 343.64L27 336.36L30 329.09L27 321.82L30 314.55L27 307.27Z"/>
   <line class="hidden" x1="30" y1="231.55" x2="560" y2="231.55"/>
   <path class="part-kept" d="M200.0 150.0L480.0 150.0A75.0 75.0 0 0 1 480.0 300.0L200.0 300.0A75.0 75.0 0 0 1 200.0 150.0Z"/>
+  <!-- The work stop's 3/8 in rod (process.stop_rod_dia_mm 9.525, 95.25 px at 10 px/mm), cut through its axis by the left section (it lies along the jaws, centred on the strap's thickness at Y-4.572), resting on both jaw tops' inner edges 9.144 apart: its axis 1.334 mm over the jaw tops, its top 6.096 over them (inside process.stop_rod_top_min/max_mm 4.826-6.604), its flat end on the pivot apex at X-7.500; drawn short to a break line. In the right section it lies behind the strap: its end dashed. -->
+  <path class="stop-rod" d="M90 170.59L125 170.59L125 265.84L90 265.84L95 253.94L85 242.03L95 230.12L85 218.22L95 206.31L85 194.4L95 182.5Z"/>
   <circle class="holes" cx="200" cy="225" r="31.88"/>
   <circle class="holes" cx="480" cy="225" r="39.69"/>
   <text class="label" x="40" y="478">1-1/2 in parallels, the far flank on them</text>
   <line class="leader" x1="120" y1="466" x2="140" y2="430"/>
   <circle class="leader-dot" cx="140" cy="430" r="2"/>
-  <text class="label" x="10" y="209.55">jaw tops</text>
-  <text class="label" x="10" y="225.55">(dashed, behind)</text>
-  <text class="datum-label" x="118" y="262" text-anchor="end">X0 the pivot</text>
-  <text class="datum-label" x="118" y="278" text-anchor="end">bore's axis</text>
-  <line class="leader" x1="121" y1="262" x2="198" y2="252"/>
+  <text class="label" x="10" y="209.55">jaw tops,</text>
+  <text class="label" x="10" y="225.55">dashed,</text>
+  <text class="label" x="10" y="241.55">behind</text>
+  <text class="datum-label" x="118" y="282" text-anchor="end">X0 the pivot</text>
+  <text class="datum-label" x="118" y="296" text-anchor="end">bore's axis</text>
+  <line class="leader" x1="121" y1="282" x2="198" y2="252"/>
   <circle class="leader-dot" cx="198" cy="252" r="2"/>
+  <text class="label" x="10" y="56">work stop's 3/8 rod, resting</text>
+  <text class="label" x="10" y="72">on the jaw tops' edges, its</text>
+  <text class="label" x="10" y="88">end on the pivot apex (strap</text>
+  <text class="label" x="10" y="104">2 goes against it)</text>
+  <line class="leader" x1="160" y1="108" x2="118" y2="173"/>
+  <circle class="leader-dot" cx="118" cy="173" r="2"/>
   <line class="datum" x1="200" y1="221" x2="200" y2="261"/>
   <text class="datum-label" x="117" y="138" text-anchor="end">Z0 the</text>
   <text class="datum-label" x="117" y="154" text-anchor="end">seat flank</text>
@@ -24,6 +33,7 @@
   <path class="clamp" d="M608.56 231.55L558.56 231.55L558.56 460L565.7 457L572.85 460L579.99 457L587.13 460L594.27 457L601.42 460L608.56 460Z"/>
   <path class="fixture-support" d="M608.56 300L640.31 300L640.31 460L632.37 457L624.43 460L616.5 457L608.56 460Z"/>
   <rect class="part-kept" x="608.56" y="150" width="91.44" height="150"/>
+  <circle class="hidden" cx="654.28" cy="218.21" r="47.63"/>
   <text class="label-on-clamp" x="704" y="249.55">fixed</text>
   <text class="label-on-clamp" x="558.56" y="249.55">mov.</text>
   <text class="datum-label" x="750" y="480" text-anchor="end">Y0 face A, at the fixed jaw</text>

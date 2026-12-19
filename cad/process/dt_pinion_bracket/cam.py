@@ -13,9 +13,10 @@ operations. Every path is written here (``rt.custom``): straight lines and
 arcs a recipe can state exactly. Typed here, because neither record carries
 them: the trade-size 1 centre drill's catalogue geometry (it sets the spot
 depth), the twist drills' 118° point, the approach, safe and clearance
-heights, the face overhang, the vise jaws' depth and the parallels' length
-(keep-out shapes only) and the share of a printed band the posted outline
-may use.
+heights, the face overhang, the vise jaws' depth, the parallels' length and
+the work stop rod's reach (keep-out shapes only), the rim of the rod's end
+the pivot apex keeps inside, and the share of a printed band the posted
+outline may use.
 
 Route (plan text in ``plan.toml``): two straps from one sawn blank of 3/8 x
 1-1/4 in 1018 flat, end to end along it, face A (the bar's cold-finished
@@ -40,13 +41,24 @@ face) down.
   and the MHA-DT-19 shaft together at assembly (owner ruling 2026-11-21,
   MHA-DT-00 STEP 16, SHAFT DRILL SET).
 
+Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
+use the work stop for X0"): in dt-pinion-bracket-04-edge the owned work
+stop's 3/8 in rod rests on both jaw tops' inner edges (wider than the strap
+between them, it cannot drop into the gap), its end on the first strap's
+pivot apex, so the second strap goes against it and takes no X0 touch-off.
+The rod is a keep-out of that program, with the plan's clearance above its
+highest top; the band check refuses a rod top that would not rest there or
+would bear on the apex at its end's rim.
+
 Work frames (G54), each set in its setup:
 - dt-pinion-bracket-02-flat: X0 the blank's LEFT end, Y0 the fixed jaw's face (the bar's edge,
   the blank at -Y), Z0 the parallels' top (face A). The straps' pivot bores at
   ``first_pivot_mm`` and one ``part_pitch_mm`` on, on the blank's centre line.
-- dt-pinion-bracket-04-edge: X0 the pivot bore's axis (the pivot end's apex found with the 3D
-  probe, plus the end's radius), Y0 the fixed jaw's face (face A), Z0 the
-  seat flank (the top).
+- dt-pinion-bracket-04-edge: X0 the pivot bore's axis (the first strap's pivot end's apex found
+  with the 3D probe, plus the end's radius; the second strap's apex against
+  the rod, X0 shifted by the difference of the radii), Y0 the fixed jaw's
+  face (face A, standing from dt-pinion-bracket-02-flat), Z0 the seat flank
+  (the top).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, plunges into metal (the outline
@@ -147,6 +159,12 @@ PLAN_TOL_MM = 0.01
 # The posted outline's cutter centre may stray from its offset by this share
 # of the end radius's printed band; the rest is the machine's.
 BAND_FRACTION = 0.1
+# How far the work stop's rod is taken to run out from the apex it touches
+# (a keep-out shape only; the owned stop's rod is 10 in).
+STOP_REACH_MM = 4 * IN
+# The pivot apex bears at least this far inside the rim of the rod's end (a
+# sawn or chamfered end; author's).
+STOP_RIM_MM = 1.0
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -483,6 +501,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("follower_seat: its Y is not its height from the pivot bore")
     return {
         "thickness": thickness,
+        "thickness_band": b["thickness"],
         "width": far_x - seat_x,
         "seat_x": seat_x,
         "far_x": far_x,
@@ -671,10 +690,43 @@ def context(
         raise ValueError("the probe's ball reaches the parallel beside the blank")
 
     # dt-pinion-bracket-04-edge: Z0 the seat flank, the far flank on the parallels at -W; X0 the
-    # pivot bore's axis, the probe widget zeroing X on the pivot end's apex and
-    # the operator offsetting by the radius measured on each strap; the plan's
-    # worked example is the drawing's printed radius, its band's middle.
+    # pivot bore's axis, the probe widget zeroing X on the first strap's pivot
+    # end's apex and the operator offsetting by the radius measured on it; the
+    # plan's worked example is the drawing's printed radius, its band's middle.
     _agree(plan, "pivot_apex_x_mm", -sum(g["radius_band"]) / 2)
+    # The work stop's rod (the plan's [parameters] stop_*), its end on the
+    # first strap's pivot apex, holds the second strap's X0. The jaws close on
+    # the strap, so their gap is its thickness: the rod, wider than every
+    # thickness in the band, rests on both jaw tops' inner edges, its axis
+    # sqrt(r² − (T/2)²) over them, and the measured top (over the jaw tops)
+    # falls in the plan's band for every thickness. The apex stands R − grip
+    # over the jaw tops (the far flank on the parallels, the bore R above it):
+    # for every radius and every rod top in the band it bears on the rod's
+    # flat end at least STOP_RIM_MM inside the rim.
+    rod_dia = p["stop_rod_dia_mm"]
+    rod_low, rod_high = p["stop_rod_top_min_mm"], p["stop_rod_top_max_mm"]
+    thin, thick = g["thickness_band"]
+    if not rod_dia > thick:
+        raise ValueError(
+            f"the stop rod Ø{rod_dia:.3f} drops between the jaws on a {thick:.3f} strap"
+        )
+    resting = [
+        rod_dia / 2 + math.sqrt((rod_dia / 2) ** 2 - (gap / 2) ** 2)
+        for gap in (thick, thin)
+    ]
+    apex_low, apex_high = (radius - grip for radius in g["radius_band"])
+    if not (
+        0 < apex_low
+        and rod_low <= resting[0] <= resting[1] <= rod_high
+        and rod_high - rod_dia <= apex_low - STOP_RIM_MM
+        and apex_high + STOP_RIM_MM <= rod_low
+    ):
+        raise ValueError(
+            f"the stop rod's top band {rod_low:.3f}-{rod_high:.3f} over the jaw "
+            f"tops misses the rod resting on their edges ({resting[0]:.3f}-"
+            f"{resting[1]:.3f}) or bears on the pivot apex ({apex_low:.3f}-"
+            f"{apex_high:.3f} over them) within {STOP_RIM_MM:.1f} of its end's rim"
+        )
     seat = g["seat"]
     d26 = tool_dia("drill-26")
     # The spot's mouth under the #26, so the drill takes it out.
@@ -951,7 +1003,24 @@ def context(
     flat_span = ((0.0, blank_min), (-bar_w, 0.0))
     edge_span = ((-R, C + R), (-T, 0.0))
     flat_keep = jaws(*flat_span, 0.0) + parallels(*flat_span, 0.0)
-    edge_keep = jaws(*edge_span, -W) + parallels(*edge_span, -W)
+    # The work stop's rod, left of the first strap's pivot apex (the smallest
+    # radius brings it nearest the cuts), across the jaws' gap, up to the
+    # band's highest top over the jaw tops, and above that the clearance the
+    # plan promises (process.stop_clear_min_mm): a cutter that comes nearer the
+    # rod than that is a finding.
+    rod_tip = -g["radius_band"][0]
+    edge_keep = (
+        jaws(*edge_span, -W)
+        + parallels(*edge_span, -W)
+        + [
+            _box(
+                "work stop rod",
+                (rod_tip - STOP_REACH_MM, rod_tip),
+                (-T / 2 - rod_dia / 2, -T / 2 + rod_dia / 2),
+                -W + grip + rod_high + p["stop_clear_min_mm"],
+            )
+        ]
+    )
 
     # The outline's elements: each strap's arbor end from the bridge, the
     # seat flank, the pivot end (two quarters), the far flank and the arbor
@@ -1202,6 +1271,13 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
+        # The rod's keep-out adds stop_clear_min_mm over its top; the fixtures
+        # check takes the real rod, with the shop's own floor.
+        overrides={
+            "dt-pinion-bracket-04-edge": {
+                "z_shifts": {"work stop rod": -p["stop_clear_min_mm"]}
+            }
+        },
     )
     return {
         "stem": STEM,
