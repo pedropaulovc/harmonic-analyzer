@@ -43,6 +43,9 @@
 # - Work stop: tools.work-stop-hhip-3900-2125 (common.toml); the clamp
 #   family's touch-off rule (CodeRabbit on #3510, 2026-11-24: a rod left locked
 #   from the setup before can lie under the end mill at the next Z0 touch).
+# - Zeros that stand, the session check and a zero off the vise: owner
+#   rulings 2026-12-12 ("offsets are still valid no need to redo probe") and
+#   2026-12-19 (shop-wide; see the rows' own comments).
 # - Fluids: none here. cad/process/shop/fluids.toml (owner 2026-11-30, the
 #   fluids review) gives each operation's product by material and operation,
 #   and every cutting operation's settings print it (or Dry), so the page
@@ -71,7 +74,7 @@ all_unproven_note = ""
 [standing]
 title = "Shop standing instructions"
 intro = "These hold for every traveler in this shop. A traveler does not repeat them; where one of its steps differs, the step says so."
-pointer = "Shop standing instructions apply (shop-standing-instructions.pdf: units, a failed check, chatter, homing, Feed Hold and the reset switch, tool changes on the setter, zeroing with the 3D probe, proving a file, burrs, the work stop, finishing chemicals, picture colours, the shop values travelers use). Read them before the first setup; this sheet does not repeat them."
+pointer = "Shop standing instructions apply (shop-standing-instructions.pdf: units, a failed check, chatter, homing, Feed Hold and the reset switch, tool changes on the setter, zeroing with the 3D probe, zeros that stand, the session vise check, proving a file, burrs, the work stop, finishing chemicals, picture colours, the shop values travelers use). Read them before the first setup; this sheet does not repeat them."
 legend = true
 notes = ["standing-every", "standing-mill", "standing-lathe", "standing-shop-values"]
 
@@ -263,6 +266,43 @@ rows = [
   # #4253 applies it to every plan's one- and two-sided readings; the owner
   # reviews it on #2144.
   ["Reading a size", "Two opposite faces a step names, its zero kept: axes stopped, Status, note `G54` X (Y alike; mm, as `$#` prints it). Zero tab: X on the first face, Status, note `G54` X; X on the opposite face from its other side, Status, note `G54` X: the size is these last two notes apart ÷ 25.4, latched on both faces. Then `G20` and, axes stopped, `G10 L20 P1 X<the DRO X + d>`, d = (the last note − the first note) ÷ 25.4; Status: `G54` X reads the first note again, within .003 mm. A step's X0 midway between them: no first note; after the last two, `G20` and `G10 L20 P1 X<the DRO X + e>`, e = (the last note − the one before) ÷ 50.8; the middle at a value v the step names: `X<the DRO X + e + v>`. A face's place, the zero kept: the first note, then one face's: the face stands at X (the last note − the first) ÷ 25.4, the face itself (no radius to add); the zero back as above. A hole's or a pin's middle: the first note, then its two opposite faces': the middle at X (their mean − the first note) ÷ 25.4; the zero back as above. Z alike: Z zero + setter reference in place of the Zero tab; once Z0 is back, Setter reference with current tool. A move typed between the touches: `G20` first. A step that still reads the DRO where the probe stopped is read this way instead: its reading is the face's place, plus or minus the .0571 the step adds; X0 at one face and half the DRO at the other is the X0 midway above."],
+  # Zeros that stand (owner, Pedro, 2026-12-12, on the column clamp's v57
+  # sheet: "the offsets are still valid no need to redo probe"; 2026-12-19,
+  # shop-wide: the fixed jaw's Y and a parallel-top Z are arithmetic, not
+  # touches). The vise, its fixed jaw and the fixed-jaw parallel stay put
+  # between blanks and setups, and homing brings the stored G54 back (row
+  # "Home again only after"). A change of parallels is the nominal height
+  # difference (LittleMachineShop 1232, nominal heights trusted; row
+  # Parallels), shifted as "Shifting a zero" says and followed by its setter
+  # reference; the pattern is sh_column_clamp op raise-z-height (1-1/4 in to
+  # 1-3/8 in: `Z<the DRO Z − .1250>`). The shop values block's example
+  # (parallel top to jaw top) is the same convention.
+  ["Zeros that stand", "The vise, its fixed jaw and the parallel against that jaw stay put from blank to blank and setup to setup, and homing brings the stored `G54` back: a Y0 on the fixed jaw and a Z0 on a parallel's top stand, no touch. A step zeroes again only on a face that moved (the blank's own raw or sawn face, a skimmed or new face, a flipped part) or where it calls for a precision pickup. Other parallels under the next setup: no touch either; Z0 moves by d, the two parallels' nominal height difference (Parallels row), axes stopped: `G10 L20 P1 Z<the DRO Z − d>` up to taller ones, `+ d` down to shorter ones, then Setter reference with current tool."],
+  # The session check (owner, Pedro, 2026-12-19: one check touch per session
+  # guards the standing zeros against a moved vise; the mill is a shared
+  # Seattle Makers machine, so the vise may have moved between sessions).
+  # It is about the vise, not homing: the 2026-12-02 ruling stands (homing
+  # brings G54 back, nothing is re-checked after it). The probe goes in with
+  # Measure tool, so G54 Z is the probe's on the stored Z0; each face is read
+  # as "Reading a size" reads a face's place, the zero kept, so the check
+  # leaves G54 and the setter reference as it found them.
+  # The .0010 tolerance (delegated ruling 2026-12-19, Main, no precedent; the
+  # owner may reverse it on #2144): above what an unmoved vise can read, below a move that
+  # matters. The probe's five slow touches on stock spread .012 mm, about
+  # .0005 (cnc.toml cnc.touch-probe, the probing manual's Appendix D); a
+  # parallel of the same height in the other's place adds the pair's
+  # matching, .0004 (fixtures.parallels-lms-1232: "pairs matched within
+  # .0004"). .0009 at most from an unmoved vise, so .0010; Y has only the
+  # probe's spread in it.
+  ["Session check", "At a session's first mill setup, and after anything that can move the vise (the vise off the table, its swivel or hold-down nuts loosened, a crash), before the first blank goes in: console `M6 T99` with Measure tool (the 3D probe on the stored Z0). Read the fixed jaw's face in Y (Zero tab, Y, the ball above the parallel) and the top of the parallel against it in Z (Z zero + setter reference), each as Reading a size reads a face's place, the zero kept. Compare each with where the setup's Datum puts that face in `G54`: 0 where it is the zero; for a parallel of another size, the nominal height difference; a zero the setup takes on the blank anyway is not compared. Both within .0010: the vise has not moved, every zero stands. Either off by more: the vise moved; take again every zero the setup names, a standing one too, and later setups keep the new ones. A homing alone needs no check: it brings the stored `G54` back."],
+  # A zero off the vise (owner, Pedro, 2026-12-19): a setup that would
+  # overwrite G54 with a reference not on the vise (an angle plate, a part
+  # flipped and picked up on its own faces) runs in G55, so G54 survives for
+  # the next vise setup; fr_harmonic_base's sockets already use G55-G58. The
+  # widget's Measure tool moves only G54 Z (probing manual PR #40 sections
+  # 1 and 7), so a G55 setup's Z handling is its step's own, as
+  # fr_harmonic_base's ops spell it.
+  ["A zero off the vise", "A setup whose zero is not on the vise (an angle plate, a part flipped and picked up again on its own faces) sets and runs it in `G55` (`P2` in its lines), so `G54` stays on the vise for the next vise setup, which selects `G54` again. Measure tool moves only `G54` Z: the step says how its `G55` zero is set and how its Z follows a tool change."],
   ["Work stop", "HHIP stop, its 3/8 rod between the jaws: lock it on the first part after the touch-offs, later parts against it; slide it out before a touch-off beside the work."],
   # Fisher spring tap guide (#3336; tools.tap-guide-fisher): reversible straight
   # 3/16 in cylindrical plunger (1/2 in travel) that bottoms internally against
@@ -330,7 +370,7 @@ rows = [
 [notes.standing-shop-values]
 title = "Shop values the travelers use"
 rows = [
-  ["How a traveler uses them", "By name, with its value; a number that adds one shows its terms. After Z zero + setter reference on a 1-1/4 parallel's top, `G10 L20 P1 Z<the DRO Z − .5195>` (parallel 1.2500 − jaw top 1.7695), then Setter reference with current tool, puts Z0 on the jaw top."],
+  ["How a traveler uses them", "By name, with its value; a number that adds one shows its terms. After Z zero + setter reference on a 1-1/4 parallel's top, `G10 L20 P1 Z<the DRO Z − .5195>` (parallel 1.2500 − jaw top 1.7695), then Setter reference with current tool, puts Z0 on the jaw top. Other parallels move Z0 the same way, by the nominal height difference (Zeros that stand)."],
   ["Probe radius", ".0571: half the WP-500's calibrated effective tip, 2.903 mm, at the widget's slow find, 30 mm/min."],
   ["Probe body", "Ø1.654, 2.008 long; its bottom face 1.358 above the ball's centre: the WP-500 vendor's nominal drawing."],
   ["Ball radius", ".0592: half the WP-500's ruby ball, Ø3.007 mm miked; where a step places the ball's centre, never as a probe radius."],
