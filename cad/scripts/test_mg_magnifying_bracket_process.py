@@ -13,6 +13,7 @@ guards.
 from __future__ import annotations
 
 import copy
+import re
 import tomllib
 from pathlib import Path
 
@@ -133,6 +134,31 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert _findings(ctx, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
+
+
+# A part-coordinate move (a G53 machine move is not one).
+_MOVE = re.compile(r"^G[0-3]\b.*[XYZ]")
+
+
+def test_the_seat_file_cuts_in_g55_and_changes_tools_in_g54(ctx, tmp_path) -> None:
+    """Setup 3 runs off the vise in G55 so G54 keeps the vise frame for
+    Setup 4. Every move of its file runs in G55 (the runtime restates G54
+    after each M6, so a move left there would cut at the vise bed's
+    height), and every M6 finds G54 active, the offset the plan takes the
+    setter reference on (Measure tool checks the active offset's Z against
+    it). Every other file runs in G54 only."""
+    _post(ctx, tmp_path)
+    for name, _groups in RECIPE.PROGRAMS:
+        wcs, moves, stops = "G54", set(), set()
+        for line in (tmp_path / f"{name}.nc").read_text(encoding="utf-8").splitlines():
+            words = _gcode.strip_comments(line).split()
+            wcs = next((w for w in reversed(words) if w in {"G54", "G55"}), wcs)
+            if "M6" in words:
+                stops.add(wcs)
+            elif _MOVE.match(" ".join(words)):
+                moves.add(wcs)
+        cuts = {"G55"} if name == "mg-magnifying-bracket-02-seat" else {"G54"}
+        assert (moves, stops) == (cuts, {"G54"}), name
 
 
 @pytest.mark.parametrize(

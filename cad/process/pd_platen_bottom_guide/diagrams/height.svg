@@ -2,6 +2,7 @@
   <!-- Hand picture, the section to scale at 4 px/mm (101.6 px/in), the plan at 1 px/mm, from the rail's sizes: 14.6558 mm across the jaws (depth_raw_max_mm), 15.8496 mm above the parallels after the cut. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, Haas 03-0060, shop endmill-ferrous-1-2-var-4fl), drawn 28.45 mm of the 36.32 it stands out of the Weldon holder (half_mill_projection_mm) to a break line, the holder not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-bottom-guide-03-height's pass Y-14.609 (+X) at Z15.850, the same place in both views: its last level (two, Z16.840 and 15.850), from the thickest bar (height_raw_max_mm 17.8308); the pass least past the rail's edges (6.303 mm past the moving-jaw side, over that jaw, the end mill's flat end 5.795; the first, Y1.463, 7.81 mm over the fixed jaw). Hatched: what the cut takes, from 17.8308 mm above the parallels. Rule T22: machined U down on two inner 1-3/8 in parallels, machined F against the fixed jaw, 1/8 in vise rod on third 1-3/8 in parallel against raw rear at moving jaw. Rule T-grip: the 1-3/8 in parallels (square_parallel_height_mm 34.925) leave the jaw tops 10.0203 mm above them, the last level 5.829 mm (.2295) over them. -->
   <rect class="paper" x="0" y="0" width="780" height="650"/>
   <text class="title" x="20" y="24">pd-platen-bottom-guide-03-height: U down, F on fixed jaw + vise rod, face top (to scale, 4 px/mm)</text>
+  <text class="label" x="20" y="44">work stop rod not shown (see from above)</text>
   <rect class="fixture-vise" x="138.68" y="470" width="251.32" height="14"/>
   <rect class="clamp" x="138.68" y="290.22" width="90" height="179.78"/>
   <rect class="clamp" x="300" y="290.22" width="90" height="179.78"/>
@@ -34,6 +35,7 @@
   <rect class="clamp" x="518.46" y="103.84" width="158.67" height="16"/>
   <rect class="part-rest" x="521.6" y="100.66" width="152.4" height="3.18"/>
   <rect class="part-kept" x="460" y="86" width="275.59" height="14.66"/>
+  <path class="stop-rod" d="M442 90.76L458.8 90.76A1.2 4.765 0 0 1 458.8 100.29L442 100.29L440 97.91L444 95.53L440 93.14Z"/>
   <circle class="cutter" cx="598" cy="100.61" r="6.35"/>
   <line class="arrow" x1="560" y1="131.84" x2="630" y2="131.84"/>
   <line class="datum" x1="734.07" y1="64" x2="734.07" y2="123.84"/>
@@ -63,4 +65,10 @@
   <rect class="fixture-support" x="696.19" y="612.6" width="50.8" height="25.4"/>
   <rect class="fixture-support" x="715.24" y="529.78" width="12.7" height="82.82"/>
   <text class="title" x="20" y="514.75">From the front (1 px/mm): the end jacks as {{setup.underside}}</text>
+  <!-- The work stop's 3/8 in rod as Setup 2 locked it, its top drawn .430 in (10.92 mm) over the 1-1/4 in parallels' top, against the sawn right end, at the left. -->
+  <path class="stop-rod" d="M442 522.03L458.8 522.03A1.2 4.765 0 0 1 458.8 531.56L442 531.56L440 529.18L444 526.8L440 524.41Z"/>
+  <text class="label" x="20" y="530.75">work stop's rod, as locked in {{setup.underside}},</text>
+  <text class="label" x="20" y="546.75">on the sawn right end, at the left</text>
+  <line class="leader" x1="290" y1="538.75" x2="446" y2="528"/>
+  <circle class="leader-dot" cx="446" cy="528" r="2"/>
 </svg>

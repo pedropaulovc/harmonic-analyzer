@@ -133,7 +133,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
         ("left_clamp_end_mm", 170.0, "left_clamp_end_mm"),
         ("pickup_reach_min_mm", 70.0, "pickup_reach_min_mm"),
-        ("z_touch_right_x_mm", 150.0, "z_touch_right_x_mm"),
+        ("lying_z_step_mm", 6.35, "lying_z_step_mm"),
+        ("height_riser_height_mm", 38.105, "Z0 would not stand"),
         ("parallel_thickness_mm", 8.0, "reaches the parallels"),
         ("half_mill_projection_mm", 12.0, "holder would reach"),
         ("tap_stack_max_mm", 280.0, "tap_stack_max_mm"),
@@ -185,3 +186,24 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, changes)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_only_the_first_setup_touches_z_and_the_parallels_carry_it() -> None:
+    # Owner 2026-12-12 and 2026-12-19: Z0 is the parallels' top; Setup 3
+    # raises Setup 2's by the parallels' nominal step with `G10` (then the
+    # setter reference), and Setups 4 and 5, on the same parallels, keep it.
+    mill = [s for s in PLAN["setups"] if s.get("machine_ref") == "pm-30mv"]
+    texts = {
+        s["id"]: " ".join(
+            op.get("instruction", "") + " " + op.get("instruction_detailed", "")
+            for op in s["operations"]
+        )
+        for s in mill
+    }
+    touching = {sid for sid, text in texts.items() if "Z zero" in text}
+    assert touching == {"top-face-edge"}
+    # The raise, by the step cam.py agrees with the parallels (the setter
+    # reference after it is test_traveler_zeroing's rule).
+    raise_z = "`G10 L20 P1 Z<the DRO Z − {{process.lying_z_step_mm:in.4dot}}>`"
+    assert raise_z in texts["left-end-two-hanger"]
+    assert "G10 L20 P1 Z" not in texts["right-end-length-two"] + texts["bottom-face-height-edge"]

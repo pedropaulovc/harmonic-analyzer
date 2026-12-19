@@ -56,11 +56,11 @@ _LITERAL = r"[−+-]?\d*\.\d+"
 _BINDING = r"[−+-]?\{\{(?:cad|process)\.\w+(?::[^}]*)?\}\}"
 VALUE = rf"(?:{_BINDING}|{_LITERAL})"
 # An entry the operator types: a whole code span.
-SPAN_ENTRY = re.compile(rf"`G10 L20 P1 ([XYZ])({VALUE})`")
+SPAN_ENTRY = re.compile(rf"`G10 L20 P[1-6] ([XYZ])({VALUE})`")
 # An offset from the DRO; one whose n is a single number, and the widget
 # zero it offsets (a Z one after Z zero + setter reference, an X or Y one
 # after the Zero tab).
-DRO_OFFSET = re.compile(r"`G10 L20 P1 ([XYZ])<the DRO \1 ([^`<>]*)>`")
+DRO_OFFSET = re.compile(r"`G10 L20 P[1-6] ([XYZ])<the DRO \1 ([^`<>]*)>`")
 NUMBER_OFFSET = re.compile(rf"([+−-]) ({VALUE})")
 WIDGET_ZERO = {"X": re.compile(r"\bZero tab\b"), "Y": re.compile(r"\bZero tab\b"), "Z": re.compile(r"\bZ zero \+ setter reference\b")}
 # A reading off the DRO: every axis value in a clause that opens with

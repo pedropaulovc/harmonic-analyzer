@@ -2,6 +2,7 @@
   <!-- Hand picture, the section to scale at 4 px/mm (101.6 px/in), the plan at 1 px/mm, from the rail's sizes: 12.7000 mm across the jaws, 9.0678 mm above the parallels after the cut. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, Haas 03-0060, shop endmill-ferrous-1-2-var-4fl), drawn 28.45 mm of the 36.32 it stands out of the Weldon holder (half_mill_projection_mm) to a break line, the holder not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-guide-01-underside's pass Y-13.955 (+X) at Z9.068, the same place in both views: its last level (two, Z9.322 and 9.068; drawn as one); the last pass, 7.605 mm past the moving-jaw side (the end mill's flat end 7.097), 2.2 mm over that jaw's top; the first pass, Y1.255, hangs as far over the fixed jaw. Hatched: what the cut takes, from 9.5758 mm above the parallels. The section is seen from the RIGHT end, the fixed jaw on the right. The vise jaws' thickness is not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm), jaw width 158.6738 mm (vise_jaw_width_mm); the parallels 1/8 in thick (parallel_thickness_mm), 6 in long, the 1-1/2 in pair of fixtures.parallels-lms-1232 (riser_height_mm 38.1). -->
   <rect class="paper" x="0" y="0" width="780" height="650"/>
   <text class="title" x="20" y="24">pd-platen-guide-01-underside: the face up skimmed {{process.underside_skim_mm:in.3dot}}: it becomes the underside U (to scale, 4 px/mm)</text>
+  <text class="label" x="20" y="44">work stop rod not shown (see from above)</text>
   <rect class="fixture-vise" x="159.2" y="470" width="230.8" height="14"/>
   <rect class="clamp" x="159.2" y="290.22" width="90" height="179.78"/>
   <rect class="clamp" x="300" y="290.22" width="90" height="179.78"/>
@@ -24,10 +25,11 @@
   <rect class="clamp" x="518.59" y="70" width="158.67" height="16"/>
   <rect class="clamp" x="518.59" y="98.7" width="158.67" height="16"/>
   <rect class="part-kept" x="460" y="86" width="275.84" height="12.7"/>
+  <path class="stop-rod" d="M442 87.59L458.8 87.59A1.2 4.765 0 0 1 458.8 97.11L442 97.11L440 94.73L444 92.35L440 89.97Z"/>
   <circle class="cutter" cx="581.52" cy="99.95" r="6.35"/>
   <line class="arrow" x1="561.52" y1="128.7" x2="631.52" y2="128.7"/>
   <line class="datum" x1="461.52" y1="64" x2="461.52" y2="120.7"/>
-  <text class="datum-label" x="457.52" y="90" text-anchor="end">X0</text>
+  <text class="datum-label" x="457.52" y="78" text-anchor="end">X0</text>
   <text class="label" x="440" y="150.7">Arrowed: this pass runs +X, along the rail;</text>
   <text class="label" x="440" y="166.7">the passes zigzag across it, end to end.</text>
   <text class="label" x="440" y="190.7">1/2 in end mill, the file's pass Y-.5494,</text>
@@ -57,4 +59,11 @@
   <text class="label" x="20" y="569.53">the vise is closed</text>
   <line class="leader" x1="300" y1="549.53" x2="467.65" y2="546.6"/>
   <circle class="leader-dot" cx="467.65" cy="546.6" r="2"/>
+  <!-- The work stop's 3/8 in rod (9.525 mm) along the rail against the LEFT end, its top drawn .180 in (4.57 mm) over the parallels' top, the middle of the plan's band. -->
+  <path class="stop-rod" d="M442 522.03L458.8 522.03A1.2 4.765 0 0 1 458.8 531.56L442 531.56L440 529.18L444 526.8L440 524.41Z"/>
+  <text class="label" x="20" y="593.53">work stop's 3/8 in rod on the LEFT end,</text>
+  <text class="label" x="20" y="609.53">its top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} over the</text>
+  <text class="label" x="20" y="625.53">parallels' top; locked after the touch-offs</text>
+  <line class="leader" x1="290" y1="605.53" x2="446" y2="528"/>
+  <circle class="leader-dot" cx="446" cy="528" r="2"/>
 </svg>

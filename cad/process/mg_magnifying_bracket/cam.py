@@ -19,10 +19,10 @@ retract.
 
 Route (the agent's, for speed; plan text in ``plan.toml``): one blank of 1/2 ×
 2-1/4 in 1018 flat, sawn 4.75-4.80 long, the bar's length along the bracket's
-height (the neck), its width across the foot. mg-magnifying-bracket-01-width, on edge on the 1 in
-parallels: face the bar's upper edge to the foot's length (the free end F;
+height (the neck), its width across the foot. mg-magnifying-bracket-01-width, on edge on the vise
+bed: face the bar's upper edge to the foot's length (the free end F;
 the lower, as-bought edge stays as the outer face O). mg-magnifying-bracket-02-seat, upright on the
-vise bed: face the seat, spot and drill the two #37 mounting holes down from
+table against the angle plate: face the seat, spot and drill the two #37 mounting holes down from
 it, through the foot into the notch's waste. mg-magnifying-bracket-03-notch, lying on the 1-1/2 in
 parallels (one under the seat end, one under the sawn end), gripped across its
 length (the seat on the fixed jaw, a rod on the sawn end): face the high side
@@ -37,11 +37,11 @@ MAX; mg-magnifying-bracket-03-notch's cutter left its R.25 there). mg-magnifying
 side: profile the nose R.217 and spot and drill #7 through for the tap; mg-magnifying-bracket-07-lever-tap
 is the hand-tap stop.
 
-Work frames (G54), each set in its setup:
+Work frames (G54 unless named), each set in its setup:
 - mg-magnifying-bracket-01-width: X0 the blank's seat end (left), Y0 the fixed jaw (L), Z0 the
-  parallels (O).
-- mg-magnifying-bracket-02-seat: X0 the free end F (right, the part to -X), Y0 the fixed jaw (L), Z0
-  the faced seat.
+  vise bed (O).
+- mg-magnifying-bracket-02-seat, in G55 (:data:`SEAT_WCS`): X0 the free end F (right, the part to
+  -X), Y0 the angle plate's face (L), Z0 the faced seat.
 - mg-magnifying-bracket-03-notch: X0 the outer face O (left), Y0 the fixed jaw (the seat), Z0 the
   parallels (L).
 - mg-magnifying-bracket-04-low: X0 O (right, the part to -X), Y0 the fixed jaw (the seat), Z0 the
@@ -131,6 +131,21 @@ OFFCUT_CLEAR_MM = IN
 OUTLINE_TOL_MM = 0.01
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
+# mg-magnifying-bracket-02-seat runs in G55 (owner 2026-12-19: a setup off
+# the vise runs in G55, so G54, the vise frame, survives into Setup 4). The
+# grbl post opens in G54 and the runtime restates G54 after every M6
+# (_gcode.RESUME_LINE), so each of its sections names G55 before it moves,
+# as fr_harmonic_base's socket files name theirs, and goes back to G54
+# after its last move: the plan takes the setter reference on G54
+# (probe-seat), and every M6's Measure tool checks the active offset's Z
+# against it (it shifts every offset's Z, G55 with it).
+SEAT_WCS = "G55"
+
+
+def _in_seat_wcs(lines: list[str]) -> list[str]:
+    """A section of mg-magnifying-bracket-02-seat: ``lines`` in
+    :data:`SEAT_WCS`, then back to G54 for the M6 after it."""
+    return [SEAT_WCS, *lines, "G54"]
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -849,6 +864,7 @@ def context(
 
     edge_ys = stations((-t_max, 0.0), em_corner, skim_step)
     seat_ys = stations((-t_max, 0.0), em_corner, skim_step)
+    seat_face = _face([0.0], seat_skim, run((-width, 0.0)), seat_ys)
     long_ys = stations((-long_max, 0.0), em_corner, step_max)
     neck_ys = stations((-thick, 0.0), neck_corner, neck_woc)
 
@@ -1035,7 +1051,7 @@ def context(
                 [
                     "seat",
                     "face the seat",
-                    _face([0.0], seat_skim, run((-width, 0.0)), seat_ys),
+                    _in_seat_wcs(seat_face),
                 ]
             ],
         },
@@ -1048,7 +1064,7 @@ def context(
                 [
                     "mount_spot",
                     "spot the mounting holes",
-                    _plunged(mount_xy, 0.0, -spots["mount spot"], CLEAR_MM),
+                    _in_seat_wcs(_plunged(mount_xy, 0.0, -spots["mount spot"], CLEAR_MM)),
                 ]
             ],
         },
@@ -1061,7 +1077,7 @@ def context(
                 [
                     "mount_drill",
                     "drill the mounting holes #37",
-                    _plunged(mount_xy, 0.0, mount_tip, CLEAR_MM),
+                    _in_seat_wcs(_plunged(mount_xy, 0.0, mount_tip, CLEAR_MM)),
                 ]
             ],
         },

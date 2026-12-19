@@ -14,6 +14,7 @@ guards.
 from __future__ import annotations
 
 import copy
+import re
 import tomllib
 from pathlib import Path
 
@@ -214,6 +215,10 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("spoil_drill_max_mm", 0.5, "deeper into the plate"),
         ("holes_bond_area_mm2", 100.0, "holes_bond_area_mm2"),
         ("holes_tip_z_mm", -1.5, "holes_tip_z_mm"),
+        # The work stop's rod: its top too near the deepest cut, or its end
+        # off the plate's end.
+        ("stop_rod_top_under_plate_min_mm", 1.0, "stop rod"),
+        ("stop_rod_top_under_plate_max_mm", 4.0, "stop rod"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -284,3 +289,58 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(context, label, *pick_change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_the_plate_takes_its_zeros_once_and_goes_back_against_the_work_stop() -> None:
+    # Owner 2026-12-12: a zero is taken again only where its face moved;
+    # owner 2026-11-24: the work stop holds X0. The sheet's setup takes the
+    # plate's zeros, then sets the rod; the former's takes no touch-off (the
+    # plate goes back against the rod, on the same parallels); the holes'
+    # takes X0 and Y0 on the hand-placed hook only, Z0 standing.
+    touch = re.compile(r"3D probe|Zero tab|Z zero")
+    setups = {s["id"]: s["operations"] for s in PLAN["setups"]}
+
+    def touches(ops: list[dict]) -> list[int]:
+        return [
+            i
+            for i, op in enumerate(ops)
+            if touch.search(
+                op.get("instruction", "")
+                + op.get("instruction_detailed", "")
+                + "".join(s["text"] for s in op.get("steps", ()))
+            )
+        ]
+
+    sheet = setups["cnc-mill-bond-blank"]
+    (stop,) = [i for i, op in enumerate(sheet) if op.get("tool") == "work-stop"]
+    assert touches(sheet) and max(touches(sheet)) < stop
+    assert not touches(setups["cnc-mill-bond-die"])
+    holes = setups["cnc-mill-bond-hooks"]
+    assert touches(holes)
+    assert not any("Z zero" in op.get("instruction_detailed", "") for op in holes)
+
+    # The rod is a keep-out of the two files cut while it stands, not of the
+    # holes, cut after it comes off.
+    rods = {
+        program
+        for program, check, kwargs in _context()["expect"]
+        if check == "keep_out"
+        and any(box["name"] == "work stop rod" for box in kwargs["boxes"])
+    }
+    assert rods == {RECIPE.PROGRAMS[0][0], RECIPE.PROGRAMS[1][0]}
+
+
+def test_a_work_stop_rod_set_too_high_meets_the_former_run_outs(context, tmp_path) -> None:
+    # The former's passes run out past X0 over the rod at every level; the
+    # sheet's never leave the plate. A rod whose top stands only .040 under
+    # the plate top lies within the clearance under the last level.
+    high = copy.deepcopy(context)
+    for _program, check, kwargs in high["expect"]:
+        if check == "keep_out":
+            for box in kwargs["boxes"]:
+                if box["name"] == "work stop rod":
+                    box["z_top"] = -1.016 + P["stop_clear_min_mm"]
+    _post(high, tmp_path)
+    hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
+    assert hits and all("work stop rod" in str(f) for f in hits)
+    assert {f.program for f in hits} == {f"{RECIPE.PROGRAMS[1][0]}.nc"}

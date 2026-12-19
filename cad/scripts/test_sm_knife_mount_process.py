@@ -13,6 +13,7 @@ and seeded faults show each check catches what it guards.
 from __future__ import annotations
 
 import copy
+import re
 import tomllib
 from pathlib import Path
 
@@ -216,6 +217,13 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) 
         ("vise_rod_dia_mm", 12.0, "vise rod"),
         ("tap_stack_max_mm", 272.0, "tap_stack_max_mm"),
         ("vise_bore_inset_mm", -60.0, "vise_bore_inset_mm"),
+        # The work stop's rod: its underside below the parallels, its top over
+        # Setup 5's jaw tops, its side over the fixed-jaw parallel, or past
+        # the .550 depth's far edge.
+        ("stop_rod_top_min_mm", 8.0, "stop rod"),
+        ("stop_rod_top_max_mm", 23.0, "stop rod"),
+        ("stop_rod_off_jaw_mm", 2.54, "stop rod"),
+        ("stop_rod_off_jaw_mm", 5.5, "stop rod"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -338,3 +346,94 @@ def test_a_tap_file_that_lowers_the_guide_is_caught(context, tmp_path) -> None:
     seeded["manual"]["tap_stud"]["gcode"].insert(2, "G0 Z5.000")
     _post(seeded, tmp_path)
     assert "tap_stop" in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_the_first_piece_takes_the_zeros_and_the_rest_go_against_the_work_stop() -> None:
+    # Owner 2026-12-12 (on the sh_column_clamp sheet): a zero is taken again
+    # only where its face moved; owner 2026-11-24: the work stop holds X0. A
+    # setup that moves the stop sets it after its first piece's touch-offs;
+    # Setups 3 and 4 keep Setup 2's rod and take no X0 touch; Setup 8 has no
+    # stop and keeps the X0 probe on A (the bore is .824 BASIC from it).
+    setups = {setup["id"]: setup for setup in PLAN["setups"]}
+    touch = re.compile(r"Zero tab|Z zero")
+    x_touch = re.compile(r"Zero tab X")
+
+    def ops_where(setup_id: str, pattern: re.Pattern[str]) -> list[int]:
+        return [
+            i
+            for i, op in enumerate(setups[setup_id]["operations"])
+            if pattern.search(op.get("instruction_detailed", ""))
+        ]
+
+    def stops(setup_id: str) -> list[int]:
+        operations = setups[setup_id]["operations"]
+        return [i for i, op in enumerate(operations) if op.get("tool") == "work-stop"]
+
+    for setup_id in ("back-face-k", "s-end", "n-end-width", "top-seat-a-height"):
+        (stop,) = stops(setup_id)
+        touches = ops_where(setup_id, touch)
+        assert touches and max(touches) < stop, setup_id
+        instruction = setups[setup_id]["operations"][stop]["instruction"]
+        assert instruction.startswith(("First piece", "Blank 1")), setup_id
+    for setup_id in ("underside-u", "front-face-f-depth"):
+        assert not stops(setup_id) and not ops_where(setup_id, x_touch), setup_id
+        assert "work stop stand from" in setups[setup_id]["datum"], setup_id
+    assert not stops("knife-bore-drill-31")
+    assert ops_where("knife-bore-drill-31", x_touch)
+
+    # Every program but the bore's and the tap file keeps out of the rod, on
+    # the side its X0 face names, with the plan's clearance over its top.
+    ctx = _context()
+    rods: dict[str, list[dict]] = {}
+    for program, check, kwargs in ctx["expect"]:
+        if check == "keep_out":
+            rods.setdefault(program.partition("@")[0], []).extend(
+                box for box in kwargs["boxes"] if box["name"] == "work stop rod"
+            )
+    assert {name for name, boxes in rods.items() if boxes} == {
+        name for name, _ops in RECIPE.PROGRAMS
+    } - {"sm-knife-mount-07-stud-tap", "sm-knife-mount-08-bore"}
+    for name, boxes in rods.items():
+        assert all((box["x"][0] == 0.0) == (name == "sm-knife-mount-05-width") for box in boxes), name
+
+
+def test_a_parallel_change_moves_z0_by_its_nominal_step() -> None:
+    # Owner ruling 2026-12-19: Z0 follows a parallel change by the nominal
+    # height difference, written in with `G10` and no touch: Setup 7's 3/4 in
+    # from Setup 6's 1 in, Setup 8's 1-1/2 in from Setup 7's 3/4 in.
+    p = PLAN["parameters"]
+    ops = {op["id"]: op for setup in PLAN["setups"] for op in setup.get("operations", ())}
+    shift = re.compile(r"`G10 L20 P1 Z<the DRO Z ([+−]) (\.\d{4})>`")
+    for op_id, before, after in (
+        ("lower-z-top-seat", "width_parallel_height_mm", "parallel_height_mm"),
+        ("raise-z-bore", "parallel_height_mm", "riser_height_mm"),
+    ):
+        sign, value = shift.search(ops[op_id]["instruction"]).groups()
+        rise = (p[after] - p[before]) / IN
+        # Taller parallels raise Z0: `− d`; shorter lower it: `+ d`.
+        assert (sign == "−") == (rise > 0), op_id
+        assert float(value) == pytest.approx(abs(rise), abs=5e-5), op_id
+    for op_id in ("probe-top-seat", "probe-bore"):
+        assert "Z zero" not in ops[op_id].get("instruction_detailed", ""), op_id
+    # The setter reference after a Z0 shift needs a tool whose length Z0
+    # reflects: Setup 6's end mill (still in) for Setup 7, for Setup 8 a
+    # cutter loaded with Measure tool before the shift (the tap guide is in
+    # after Setup 7, and the probe for the X0 pick goes in without one), and
+    # for Setup 7's shift-back the #25 measured back in (its shank gauged the
+    # tap drill's depth).
+    for op_id in ("raise-z-bore", "load-tap-guide"):
+        text = ops[op_id]["instruction"]
+        assert re.search(r"console `M6 T\d`.*`G10 L20 P1 Z", text), op_id
+    assert "end mill still in" in ops["lower-z-top-seat"]["instruction"]
+
+
+def test_a_work_stop_rod_set_too_high_meets_the_depth_cut(tmp_path) -> None:
+    # F at the .550 depth (Setup 4) is the lowest cut over the rod: a rod top
+    # over the plan's band lies under it.
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["stop_rod_top_max_mm"] = 11.0
+    high = _context(plan)
+    _post(high, tmp_path)
+    hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
+    assert hits and all("work stop rod" in str(f) for f in hits)
+    assert {f.program for f in hits} == {"sm-knife-mount-03-front.nc"}

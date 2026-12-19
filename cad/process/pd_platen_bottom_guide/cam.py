@@ -36,14 +36,17 @@ holes through from one zero; pd-platen-bottom-guide-06-tap-1 to pd-platen-bottom
 tapping by hand. The five platen taps and four rack-screw holes are made at
 MHA-PD-00 (``made_at = "assembly"``), not here.
 
-Work frames (G54), each set in its setup; X0 is always the finished left
-end (the sawn end plus the left-end skim):
+Work frames, each set in its setup; X0 is always the finished left end (the
+sawn end plus the left-end skim). The files run in G54 but 02 and 03, whose
+marked LEFT end is at the right: they select G55 after each tool change's
+resume line, so G54 keeps Setup 2's X0 (held by the work stop) and Z0:
 - pd-platen-bottom-guide-01-underside: +X along the rail, Y0 the fixed jaw (a cold-finished face), Z0 the skimmed underside.
-- pd-platen-bottom-guide-02-front: marked LEFT end at the right (rail to -X), Y0 the fixed jaw (U), Z0 the faced front face.
-- pd-platen-bottom-guide-03-height: marked LEFT end at the right (rail to -X), Y0 the fixed jaw (F), Z0 the parallels' top (U), set from the
-  calipered height.
-- pd-platen-bottom-guide-04-depth: +X along the rail, Y0 the fixed jaw (U), Z0 the shim's top (F), set from the miked thickness.
-- pd-platen-bottom-guide-05-ends-drill: the same, Z0 moved down by the shim's reading to the parallels' top (F).
+- pd-platen-bottom-guide-02-front (G55): marked LEFT end at the right (rail to -X), Y0 the fixed jaw (U), Z0 the faced front face.
+- pd-platen-bottom-guide-03-height (G55): marked LEFT end at the right (rail to -X), Y0 the fixed jaw (F), Z0 the parallels' top (U),
+  set from the miked height t.
+- pd-platen-bottom-guide-04-depth: +X along the rail, Y0 the fixed jaw (U), Z0 the shim's top (F): Setup 2's Z0 (U) written
+  down by t, up by the parallels' nominal step and by the shim's miked reading s.
+- pd-platen-bottom-guide-05-ends-drill: the same, Z0 04's less s, the parallels' top (F).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock. The
@@ -92,6 +95,9 @@ ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the tap and the files are not).
 CAM_TOOLS = ("em-half", "spot", "drill-43", "tap-guide")
+# Operations whose files run in G55 (marked LEFT end at the right): their
+# first line selects it, after the tool change's resume line restates G54.
+WORK_OFFSETS = {"front_face": "G55", "top_face": "G55"}
 IN = 25.4
 # The Fisher tap guide's overall length, 3 1/8 in (its sellers' size,
 # cad/config/shop-equipment/ tools.tap-guide-fisher): the most it stands
@@ -133,6 +139,11 @@ PECK_REENTRY_MM = 0.5
 # fixtures.parallels-lms-1232).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 6 * IN
+# The work stop's rod as a keep-out: how far it is taken to run out from the
+# end it touches (a keep-out shape only; the owned stop's rod is 10 in), and
+# the least its top stands over the rail's seat in any setup it locates.
+STOP_REACH_MM = 4 * IN
+STOP_BEAR_MIN_MM = 0.125 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 # The #43 drill against the tap drill's printed band: the shop records the
@@ -609,6 +620,39 @@ def context(
     _agree(plan, "shim_thickness_max_mm", jaw_h - grip_min - riser)
     jaw_w = p["vise_jaw_width_mm"]
     _agree(plan, "vise_overhang_mm", (blank_max - jaw_w) / 2)
+    # The work stop (the plan's [parameters] stop_*): its top in the band over
+    # Setup 2's 1-1/4 in parallels' top, bearing at least STOP_BEAR_MIN_MM on
+    # the rail over the 1-1/2 in parallels and the thickest shim (Setup 5);
+    # set in Setup 2 with the depth rod from the raw face up, a drop that
+    # puts it in the band on any bar the gate lets in. The plan's clearance
+    # is the least any program's lowest level leaves over its highest top
+    # (the keep-outs below hold the files to it), not under the shop's floor.
+    under_par = p["underside_parallel_height_mm"]
+    step_square = p["square_parallel_height_mm"] - under_par
+    step_riser = riser - under_par
+    rod_low, rod_high = p["stop_rod_top_min_mm"], p["stop_rod_top_max_mm"]
+    bear = rod_low - step_riser - p["shim_thickness_max_mm"]
+    if not 0 < rod_low < rod_high or bear < STOP_BEAR_MIN_MM:
+        raise ValueError(
+            f"the stop rod's top band {rod_low:.3f}-{rod_high:.3f} over the 1-1/4 in parallels "
+            f"bears {bear:.3f} on the rail over the thickest shim, under {STOP_BEAR_MIN_MM:.3f}"
+        )
+    _agree(plan, "stop_rod_drop_min_mm", section_max - rod_high)
+    _agree(plan, "stop_rod_drop_max_mm", section_min - rod_low)
+    shim_min = p["shim_thickness_min_mm"]
+    stop_clear = min(
+        section_min - under_skim - rod_high,  # 01: the skimmed U, thinnest bar
+        section_min - front_skim + step_square - rod_high,  # 02: the skimmed F
+        height + step_square - rod_high,  # 03: the height
+        depth + step_riser + shim_min - rod_high,  # 04: the depth, thinnest shim
+    )
+    _agree(plan, "stop_clear_min_mm", stop_clear)
+    floor = cam_nc.jaw_clearance_min_mm()
+    if stop_clear < floor:
+        raise ValueError(
+            f"the stop rod's top stands {stop_clear:.3f} under the lowest cut over it, "
+            f"under the shop's jaw-clearance floor {floor}"
+        )
     t = p["parallel_thickness_mm"]
     # The tap stack's ceiling (the tap guide's reach out of its collet plus
     # the tap's in its wrench): spindle-to-table maximum less the tool-change
@@ -803,7 +847,8 @@ def context(
                     [
                         key,
                         f"face the {key.replace('_', ' ')}",
-                        _face(levels, top, fx, ys),
+                        ([WORK_OFFSETS[key]] if key in WORK_OFFSETS else [])
+                        + _face(levels, top, fx, ys),
                     ]
                 ],
             }
@@ -946,7 +991,30 @@ def context(
             0.0,
         )
     ]
-    pb05_keep = jaws(grip, height) + parallels
+    # The work stop's rod, along the rail against its left end, up to the
+    # plan's highest top over Setup 2's 1-1/4 in parallels' top: on the sawn
+    # LEFT end in pd-platen-bottom-guide-01-underside and
+    # pd-platen-bottom-guide-04-depth, on the sawn right end (the longest to
+    # the shortest blank) in 02 and 03, drawn back from the LEFT end in 05.
+    # Where Z0 is a skimmed face the parallels' top is the thinnest bar's
+    # seat below it; on the shim, the thinnest shim's under it.
+    back = p["stop_draw_back_mm"]
+
+    def stop_rod(name: str, end: tuple[float, float], across: float, base: float) -> dict[str, Any]:
+        return _box(name, (end[0] - STOP_REACH_MM, end[1]), (-across, 0.0), base + rod_high)
+
+    sawn_left = (-left_skim, -left_skim)
+    sawn_right = (-(blank_max - left_skim), -(blank_min - left_skim))
+    keep["underside"].append(stop_rod("work stop rod", sawn_left, section, -(section_min - under_skim)))
+    keep["front_face"].append(
+        stop_rod("work stop rod", sawn_right, height_top, -(section_min - front_skim) - step_square)
+    )
+    keep["top_face"].append(stop_rod("work stop rod", sawn_right, depth_top, -step_square))
+    keep["rear_face"].append(stop_rod("work stop rod", sawn_left, height, -step_riser - shim_min))
+    drawn_back = (-left_skim - back, -left_skim - back)
+    pb05_keep = jaws(grip, height) + parallels + [
+        stop_rod("work stop rod drawn back", drawn_back, height, -step_riser)
+    ]
 
     tn = numbers
     expect: list[list[Any]] = []

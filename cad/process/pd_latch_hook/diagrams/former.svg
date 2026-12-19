@@ -13,6 +13,10 @@
   <path class="part-kept" d="M82.0,527.0 L667.6,527.0 L667.6,389.58 L445.54,389.58 L433.79,392.01 A38.03,38.03 0 0 1 409.31,388.89 L312.39,341.25 A173.44,173.44 0 0 0 140.54,352.01 L82.0,390.52 L82.0,527.0 Z"/>
   <circle class="cutter" cx="630.0" cy="374.88" r="12.7"/>
   <line class="arrow" x1="606.0" y1="374.88" x2="558.0" y2="374.88"/>
+  <!-- The work stop's rod, Ø9.525 mm (stop_rod_dia_mm), left from Setup 2: its tip on the plate's left end (X0), centred between the jaws; 12.5 mm of its length drawn, the tip a shallow arc 5 px (13 % of the diameter) deep with its apex on X0, the far end a break line where it is drawn short. Its top stands .060-.090 under the plate top (stop_rod_top_under_plate_*), under the passes' run-outs past X0, which cam:pd_latch_hook keeps .050 or more over it; the section, at X5.5118, does not show it. -->
+  <path class="stop-rod" d="M25 344.95L65 344.95A5 19.05 0 0 1 65 383.05L25 383.05L20 376.7L30 370.35L20 364L30 357.65L20 351.3Z"/>
+  <line class="leader" x1="45.0" y1="383.05" x2="84.0" y2="594.0"/>
+  <text class="label" x="86.0" y="600.0">work stop rod, left from {{setup.cnc-mill-bond-blank}}: under the run-outs</text>
   <line class="datum" x1="70.0" y1="54.0" x2="70.0" y2="650.0"/>
   <text class="datum-label" x="70.0" y="50.0">X0: plate's left end</text>
   <line class="datum" x1="38.0" y1="110.0" x2="710.0" y2="110.0"/>
@@ -36,6 +40,7 @@
   <path class="leader" d="M987.56,385.29 L990.89,379.29 L994.23,385.29 L997.56,379.29 L1000.89,385.29 L1004.23,379.29 L1007.56,385.29"/>
   <text class="label" x="856.0" y="578.2">Section across the jaws at X5.5118, 50.8 px/in,</text>
   <text class="label" x="856.0" y="596.2">from the plate's right end; fixed jaw at right</text>
+  <text class="label" x="856.0" y="614.2">work stop rod not shown (see from above)</text>
   <line class="datum" x1="830.0" y1="470.0" x2="852.0" y2="470.0"/>
   <text class="datum-label" x="826.0" y="474.0" text-anchor="end">Z0 (plate top, bare)</text>
 </svg>

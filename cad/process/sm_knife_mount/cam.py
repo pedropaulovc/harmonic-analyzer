@@ -40,8 +40,19 @@ Work frames (G54), each set in its setup:
 - sm-knife-mount-04-s-end: X0 the underside U, Y0 the fixed jaw (F), Z0 the faced S end.
 - sm-knife-mount-05-width: X0 the underside U (the right), Y0 the fixed jaw (F), Z0 the
   parallels' top (S).
-- sm-knife-mount-06-top-holes, sm-knife-mount-07-stud-tap: X0 the S end, Y0 the fixed jaw (F), Z0 the parallels' top (U).
-- sm-knife-mount-08-bore: X0 the top seat A, Y0 the fixed jaw (S), Z0 the parallels' top (K).
+- sm-knife-mount-06-top-holes, sm-knife-mount-07-stud-tap: X0 the S end, Y0 the fixed jaw (F), Z0 the parallels' top (U):
+  sm-knife-mount-05-width's Z0 lowered by the parallels' nominal step (`G10`).
+- sm-knife-mount-08-bore: X0 the top seat A, Y0 the fixed jaw (S), Z0 the parallels' top (K):
+  sm-knife-mount-06-top-holes's Z0 raised by the parallels' nominal step (`G10`).
+
+Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
+use the work stop for X0"): in Setups 2-7 the owned work stop's rod lies
+between the jaws against the face X0 names (S on the left in Setups 2-4, set
+once; U on the left in Setup 5 and on the right in Setup 6; S on the left in
+Setup 7), so only a setup's first piece takes an X0 touch-off. The rod is a
+keep-out of every program but the bore's and the tap file, with the plan's
+clearance above its highest top (``_stop_rod``). sm-knife-mount-08-bore takes
+X0 on A by the probe for every piece (the bore is .824 BASIC from A).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock; the
@@ -141,6 +152,9 @@ WEB_MIN_MM = 1.5
 # clearance in their holes, so a good part never reads outside it.
 TAP_SPACING_GROSS_MM = 0.254
 FACE_CUTS = ("back face", "underside", "depth", "s end", "width", "height")
+# How far the work stop's rod is taken to run out from the face it touches
+# (a keep-out shape only; the owned stop's rod is 10 in).
+STOP_REACH_MM = 4 * IN
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -216,6 +230,23 @@ def _box(
     name: str, x: tuple[float, float], y: tuple[float, float], z_top: float
 ) -> dict[str, Any]:
     return {"name": name, "x": [x[0], x[1]], "y": [y[0], y[1]], "z_top": z_top}
+
+
+def _stop_rod(
+    p: dict[str, Any],
+    side: int,
+    y: tuple[float, float],
+    base: float = 0.0,
+) -> dict[str, Any]:
+    """The work stop's rod as a keep-out (owner ruling 2026-11-24: "Yes, use
+    the work stop for X0"): anywhere between the jaws (``y``), out from X0 on
+    its ``side`` (-1 left, +1 right), from the parallels' top (``base``) up to
+    the plan's highest rod top, and above that the clearance the plan
+    promises (process.stop_clear_min_mm): a cutter that comes nearer the
+    rod's top than that is a finding."""
+    x = (-STOP_REACH_MM, 0.0) if side < 0 else (0.0, STOP_REACH_MM)
+    top = base + p["stop_rod_top_max_mm"] + p["stop_clear_min_mm"]
+    return _box("work stop rod", x, y, top)
 
 
 def _agree(plan: dict[str, Any], key: str, value: float) -> None:
@@ -607,6 +638,26 @@ def context(
             raise ValueError(
                 f"vise rod Ø{rod_dia:.3f} does not sit inside the {grip:.3f} grip"
             )
+    # The work stop's rod (the plan's [parameters] stop_*): its underside on
+    # or over the parallels' top (in Setups 5-7 they stand only the depth
+    # less two parallels apart), its top under Setup 5's jaw tops (the
+    # square's blade lies along U above them). Its side stop_rod_off_jaw_mm
+    # off the fixed jaw leaves the fixed-jaw parallel's top clear beside it
+    # (the calipers' depth rod reads sizes to it) and keeps the rod wholly on
+    # the face it bears on: the depth upright and on edge, and S in Setup 3,
+    # only the thinnest bar less the K skim across.
+    stop_dia, off_jaw = p["stop_rod_dia_mm"], p["stop_rod_off_jaw_mm"]
+    rod_low, rod_high = p["stop_rod_top_min_mm"], p["stop_rod_top_max_mm"]
+    if not (
+        stop_dia <= rod_low < rod_high < end_grip
+        and p["parallel_thickness_mm"] < off_jaw
+        and off_jaw + stop_dia < min(depth, t_min - back_skim)
+    ):
+        raise ValueError(
+            f"the stop rod (top {rod_low:.3f}-{rod_high:.3f} over the parallels, "
+            f"side {off_jaw:.3f} off the fixed jaw) leaves the parallels, reaches "
+            f"Setup 5's jaw tops, covers the fixed-jaw parallel or runs off its face"
+        )
     jaw_w = p["vise_jaw_width_mm"]
     for key, along in (
         ("vise_long_inset_mm", l_max),
@@ -1072,6 +1123,21 @@ def context(
         "top_face": jaws(edge_grip, (0.0, width), (-depth, -depth)),
         "bore": jaws(lying_grip, (0.0, height), (-width, -width)),
     }
+    # The work stop's rod, from the parallels' top under it: S on the left in
+    # Setups 2-4 (set over Setup 2's 1-3/8 in parallels, Setup 4's again, and
+    # left there for Setup 3, whose 3/4 in parallels stand lower; the thinnest
+    # bar or narrowest piece puts the parallels highest under a faced Z0), U
+    # on the left in Setup 5 and on the right in Setup 6, S on the left in
+    # Setup 7. The bore (Setup 8) has none.
+    lying_step = p["broad_parallel_height_mm"] - p["parallel_height_mm"]
+    keep["back_face"].append(_stop_rod(p, -1, (-w_max, 0.0), -(t_min - back_skim)))
+    keep["underside"].append(
+        _stop_rod(p, -1, (-front_top, 0.0), lying_step - (w_min - under_skim))
+    )
+    keep["front_face"].append(_stop_rod(p, -1, (-top_top, 0.0)))
+    keep["s_end"].append(_stop_rod(p, -1, (-depth, 0.0), -(l_min - end_skim)))
+    keep["n_end"].append(_stop_rod(p, 1, (-depth, 0.0)))
+    keep["top_face"].append(_stop_rod(p, -1, (-depth, 0.0)))
     top_keep = keep["top_face"] + parallels((0.0, width), (-depth, -depth))
     bore_keep = keep["bore"] + parallels((0.0, height), (-width, -width))
 
@@ -1220,6 +1286,12 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
+        # _stop_rod's box adds stop_clear_min_mm over the rod's top; the
+        # fixtures check takes the real rod.
+        overrides={
+            name: {"z_shifts": {"work stop rod": -p["stop_clear_min_mm"]}}
+            for name, _ops in PROGRAMS
+        },
     )
     return {
         "stem": STEM,

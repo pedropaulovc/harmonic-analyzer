@@ -42,7 +42,7 @@
   <text class="label" x="250" y="60">1/2 in end mill, {{process.half_mill_projection_mm:in.2dot}} out of the Weldon holder</text>
   <line class="leader" x1="160" y1="144.2" x2="250" y2="100"/>
   <circle class="leader-dot" cx="160" cy="144.2" r="2"/>
-  <text class="datum-label" x="250" y="96">Z0 (the seat: {{process.seat_skim_mm:in.3dot}} off the sawn end)</text>
+  <text class="datum-label" x="250" y="96">G55 Z0 (the seat: {{process.seat_skim_mm:in.3dot}} off the sawn end)</text>
   <line class="datum" x1="164" y1="144.2" x2="182" y2="144.2"/>
   <line class="leader" x1="160" y1="150.5" x2="250" y2="122"/>
   <circle class="leader-dot" cx="160" cy="150.5" r="2"/>
@@ -64,9 +64,9 @@
   <text class="label" x="470" y="186">The seat from above:</text>
   <rect class="part-kept" x="470" y="210" width="162.8" height="38.1"/>
   <line class="datum" x1="632.8" y1="204" x2="632.8" y2="254.1"/>
-  <text class="datum-label" x="638.8" y="252.1">X0: F</text>
+  <text class="datum-label" x="638.8" y="252.1">G55 X0: F</text>
   <line class="datum" x1="464" y1="210" x2="638.8" y2="210"/>
-  <text class="datum-label" x="470" y="203">Y0: the plate's face (L)</text>
+  <text class="datum-label" x="470" y="203">G55 Y0: the plate's face (L)</text>
   <!-- The same end mill, the same place: mid-way along its pass (X -27),
        passing +X. -->
   <circle class="cutter" cx="551.8" cy="248.5" r="19.05"/>

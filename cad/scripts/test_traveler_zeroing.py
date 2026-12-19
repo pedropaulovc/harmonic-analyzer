@@ -68,7 +68,7 @@ EDGE_FINDER = re.compile(r"\bedge[- ]?find(?:er|ing)?\b|\bedge[- ]?found\b|\bthe
 # A Z zero set at a hand touch: a G10 L20 that is not a shift at the stopped
 # tool, in a string that drags a tool on a leaf or a block.
 HAND_TOUCH = re.compile(r"\bfeeler\b|\bleaf\b|\bdrag(?:s|ging)?\b", re.IGNORECASE)
-Z_SET = re.compile(r"G10 L20 P1 Z(?!<the DRO Z)")
+Z_SET = re.compile(r"G10 L20 P[1-6] Z(?!<the DRO Z)")
 # A plate or puck on the work: a plan never zeroes on one (the 3D probe does).
 PLATE_ON_WORK = re.compile(r"\b(?:Z|touch) plate\b|\bpuck\b|\bZ<T\b", re.IGNORECASE)
 # A stop-based touch or a reading taken where the probe stopped (#4253).
@@ -78,13 +78,16 @@ STOP_READ = re.compile(
     r"|\baverage (?:the two |[XYZ] )?(?:DRO )?(?:[XYZ] )?readings?\b",
     re.IGNORECASE,
 )
-# A touch entry: a G10 L20 P1 that sets the zero where the ball stands
-# instead of offsetting the widget's zero from the DRO (#4476).
-TOUCH_ENTRY = re.compile(r"G10 L20 P1 ([XYZ])(?!<the DRO \1\b)")
+# A touch entry: a G10 L20 P1 (or P2-P6, a G55-G59 setup) that sets the zero
+# where the ball stands instead of offsetting the widget's zero from the DRO
+# (#4476).
+TOUCH_ENTRY = re.compile(r"G10 L20 P[1-6] ([XYZ])(?!<the DRO \1\b)")
 # A Z0 shift and its setter reference. The reference must come before the
 # shift's sentence ends and before the file runs again (a run on the old
 # reference is what the reference guards); alternatives ("-37 …, -38 …,
 # then Setter reference with current tool") share one.
+# A G55-G59 setup's shift (P2-P6) is left out: those setups take their
+# setter reference back on `G54` before a file's `M6` measures there.
 Z_SHIFT = re.compile(r"G10 L20 P1 Z<the DRO Z[^<>]*>")
 SETTER_REFERENCE = re.compile(r"\bsetter reference with current tool\b", re.IGNORECASE)
 SHIFT_END = re.compile(r"\b(?:re-?)?run\b|\.(?:\s|$)", re.IGNORECASE)
@@ -149,6 +152,9 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
 # tool and its file loads none: its own tip is set off the work's outside
 # on a leaf, which neither the probe nor the setter can stand in for.
 _CUTTER_TIP = "the cutter is the tool and its file loads none: its own tooth's tip is set off the work's outside on the leaf, which the probe cannot stand in for"
+# A socket's zero carried by a `G0` to its transferred X and Y: the spindle
+# stands on that place and the offset is set there; no probe touches.
+_G0_CARRIED = "a zero carried by a `G0`: the spindle is moved to the socket's transferred X and Y and the socket's offset is set where it stands; no probe touches there"
 KEEP_SET_XY: dict[str, dict[str, str]] = {
     "dt_alignment_pinion": {
         "until the {{process.leaf_in:.3dot}} leaf just drags: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
@@ -168,6 +174,10 @@ KEEP_SET_XY: dict[str, dict[str, str]] = {
     "dt_cylinder_gear": {
         "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
         "until the {{process.leaf_in:.3dot}} leaf just drags between the saw's rim and that tip (it stands {{process.saw_tip_drop_in:.4dot}} inside the tips' circle at the space): `G10 L20 P1 Y<{{process.saw_tip_drop_in:.4dot}} − {{process.leaf_in:.4dot}}>`": "the slitting saw is the tool and its file loads none: its own rim is set off a tooth tip on the leaf, which the probe cannot stand in for",
+    },
+    "fr_harmonic_base": {
+        "`G10 L20 P3 X0 Y0` (`G56`)": _G0_CARRIED,
+        "`G10 L20 P5 X0 Y0` (`G58`)": _G0_CARRIED,
     },
     "pd_feed_rack": {
         "Then `G10 L20 P1 X0`: X0 is on the tooth": "no touch: the spindle stands where `G0` put it from the probed X0, so the line carries that zero over to the tooth exactly",
@@ -440,6 +450,7 @@ def test_plan_probe_radii_are_the_inventory_radius() -> None:
         "3D probe on the face from the left: `G10 L20 P1 X-.1000`.",
         # A touch entry (#4476): the widget sets the zero, an offset moves it.
         "3D probe on the fixed jaw's face from −Y: `G10 L20 P1 Y-.0571`.",
+        "In `G55`, 3D probe on the marked end from the right: `G10 L20 P2 X.0571`.",
         "on the part's RIGHT end (N) toward −X, `G10 L20 P1 X.0571` (right end .0000 + probe radius .0571).",
         "Zero tab Y, corner BL, on the fixed jaw; `G10 L20 P1 Y<the mean of the two pre-face depths − .0571>`.",
         "3D probe on the LEFT end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`.",
