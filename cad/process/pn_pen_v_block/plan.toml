@@ -574,8 +574,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.far_end_length_
 
 [[setups.operations]]
 id = "probe-back"
-instruction = "`G54` Z0 from {{setup.far-end-length}}'s 7/8 in parallels' top down 1/8 in to these 3/4 in parallels', taking back any shifts written in {{op.face-far-end}} (no touch): `G10 L20 P1 Z<the DRO Z + .1250 − the shifts>`, Setter reference with current tool. Clamp blank as Holding; 3D probe X0 P (RIGHT end). Y0 stands."
-instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z + .1250 − the shifts>` (Z0 on the 3/4 in parallels' top; the shifts {{op.face-far-end}} wrote, summed, else 0), Setter reference with current tool. Clamp blank as Holding. 3D probe. Zero tab X, corner BR: ball .10 below blank top, on P (RIGHT end), from the right."
+instruction = "The 1/2 in end mill (T1) still in (the tool `G54` Z is measured for): `G54` Z0 from {{setup.far-end-length}}'s 7/8 in parallels' top down 1/8 in to these 3/4 in parallels', taking back any shifts written in {{op.face-far-end}} (no touch): `G10 L20 P1 Z<the DRO Z + .1250 − the shifts>`, Setter reference with current tool. Clamp blank as Holding; 3D probe X0 P (RIGHT end). Y0 stands."
+instruction_detailed = "Before clamping, T1 still in: `G10 L20 P1 Z<the DRO Z + .1250 − the shifts>` (Z0 on the 3/4 in parallels' top; the shifts {{op.face-far-end}} wrote, summed, else 0), Setter reference with current tool. Clamp blank as Holding. 3D probe. Zero tab X, corner BR: ball .10 below blank top, on P (RIGHT end), from the right."
 
 [[setups.operations]]
 id = "skim-back"
@@ -584,7 +584,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run pn-pen-v-block-04-back (`M6 T1`; set 2800): skim back face {{process.back_skim_mm:in.3dot}} to Z {{process.back_level_mm:in.4dot}} and cut back neck step {{process.back_step_depth_mm:in.3dot}} deep from P to {{cad.neck_steps_station_in:.3dot}}. Check cleanup still clamped; once clean, unclamp and mark face BACK."
-inspection = "No extruded patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun and recheck. Once clean, write each shift back (`G10 L20 P1 Z<the DRO Z − .0100>`, Setter reference with current tool): {{setup.front-face-depth-neck}} steps Z0 from these parallels' top."
+inspection = "No extruded patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun and recheck; write each .0100 down for {{setup.front-face-depth-neck}}, which takes them back."
 gauge_checks = "other"
 settings = "pn-em-half-c360"
 milling_cuts = [
@@ -611,8 +611,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.far_end_length_
 
 [[setups.operations]]
 id = "probe-front"
-instruction = "`G54` Z0 up 3/8 in from {{setup.back-face-neck-step}}'s 3/4 in parallels' top to these 1-1/8 in parallels' (no touch): `G10 L20 P1 Z<the DRO Z − .3750>`, Setter reference with current tool. Clamp blank as Holding; 3D probe X0 P (LEFT end). Y0 stands."
-instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z − .3750>` (Z0 on the 1-1/8 in parallels' top), Setter reference with current tool. Clamp blank as Holding. 3D probe. Zero tab X, corner BL: ball .10 below blank top, on P (LEFT end)."
+instruction = "The 1/2 in end mill (T1) still in (the tool `G54` Z is measured for): `G54` Z0 up 3/8 in from {{setup.back-face-neck-step}}'s 3/4 in parallels' top to these 1-1/8 in parallels', taking back any patch shifts written in {{op.skim-back}} (no touch): `G10 L20 P1 Z<the DRO Z − .3750 − the shifts>`, Setter reference with current tool. Clamp blank as Holding; 3D probe X0 P (LEFT end). Y0 stands."
+instruction_detailed = "Before clamping, T1 still in: `G10 L20 P1 Z<the DRO Z − .3750 − the shifts>` (Z0 on the 1-1/8 in parallels' top; the shifts {{op.skim-back}} wrote, summed, else 0), Setter reference with current tool. Clamp blank as Holding. 3D probe. Zero tab X, corner BL: ball .10 below blank top, on P (LEFT end)."
 
 [[setups.operations]]
 id = "face-front"

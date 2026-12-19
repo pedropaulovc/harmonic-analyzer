@@ -544,7 +544,7 @@ feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 id = "swap-cams"
-instruction = "Jog Z up clear, back the tap out, blow out the hole and the bore. Swap the cams: the second at the jaws' RIGHT ends per {{setup.drill-tap-set-screw}} Holding, the shank back in its bore; the drilled cam at the LEFT ends. No touch for Y0 or Z0 (same jaw and parallels); d = its tagged O.D. − the drilled cam's (equal tags: skip): `G10 L20 P1 Y<the DRO Y + d/2>`, then `G10 L20 P1 Z<the DRO Z − 1.11 × d>`, then Setter reference with current tool. Then {{op.orient-shank}} and its X0 as {{op.probe-x-z}}."
+instruction = "Jog Z up clear, back the tap out, blow out the hole and bore. Swap the cams: the second at the jaws' RIGHT ends per Holding, shank in its bore; the drilled cam at the LEFT ends. d = its tagged O.D. − the drilled cam's: Y0 `G10 L20 P1 Y<the DRO Y + d/2>`. Then {{op.orient-shank}} and X0 as {{op.probe-x-z}}, no Z touch. d not 0: console `M6 T1` with Measure tool, `G10 L20 P1 Z<the DRO Z − 1.11 × d>`, then Setter reference with current tool. Then Ops {{op.spot-set-screw:d}}–{{op.tap-set-screw:d}} on it."
 
 [[setups]]
 id = "deburr-inspect-oil"
