@@ -10,9 +10,14 @@ necessity:
     feature: "sheet 1, split-face view, 2X #8-32 tap station .689 ±.004 from the bore axis"
     kind: gap
     reason: "#8 screw line from MHA-SH-01 holes closes past ruled shortfall"
-    source: "owner ruling 2026-11-08 (Pedro), #2144 item 12.3 (kept; RV-02); sh_column_clamp_fit: at ±.005 the screw-line shortfall is 0.090 mm against the ruled 0.053 (sh-column-clamp-front RV-02)"
+    source: "owner ruling 2026-11-08 (Pedro), #2144 item 12.3 (kept; RV-02); sh_column_clamp_fit: at ±.005 the screw-line shortfall is 0.100 mm against the ruled 0.062 (sh-column-clamp-front RV-02)"
   - id: N-02
     feature: "sheet 1, split-face view, 2X #8-32 tap height .315 ±.004"
     kind: gap
     reason: "#8 screw line from MHA-SH-01 holes closes past ruled shortfall"
-    source: "owner ruling 2026-11-08 (Pedro), #2144 item 12.3 (kept; RV-02); sh_column_clamp_fit: at ±.005 the screw-line shortfall is 0.090 mm against the ruled 0.053 (sh-column-clamp-front RV-02)"
+    source: "owner ruling 2026-11-08 (Pedro), #2144 item 12.3 (kept; RV-02); sh_column_clamp_fit: at ±.005 the screw-line shortfall is 0.100 mm against the ruled 0.062 (sh-column-clamp-front RV-02)"
+  - id: N-03
+    feature: "sheet 1, top view, depth .665 (back face to split face) at the title block's .XXX ±.005"
+    kind: gap
+    reason: "#8 screw line from MHA-SH-01 holes closes past ruled shortfall"
+    source: "owner ruling 2026-12-18 (Pedro): the back blank grows to the front's .685 (ARC_DEPTH), so the depth is .685 less the .020 grip offset, .665, off the .01 grid; sh_column_clamp_fit: the #8-32 tap wanders .3° over the deepest printed depth, and at .XX ±.01 the screw-line shortfall is 0.0625 mm against the ruled 0.062 (sh-column-clamp-front RV-02)"

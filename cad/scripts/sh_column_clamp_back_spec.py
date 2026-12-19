@@ -70,9 +70,10 @@ EAR_STATION_DIMENSIONS = ("EarHole1Z", "EarHole2Z")
 # Places and explicit bands on those dimensions.
 # * GripOffset .020 at the title block's .XXX (GRIP_OFFSET_BAND, .005): the
 #   grip budget in sh_column_clamp_fit; the face gap stays open at its least.
-# * Depth .59 at the title block's .XX: the back wall (bore to back face) is
-#   GripOffset + Depth less the largest seated bore radius (WALLS_WORST
-#   below), and the tap's wander runs its deepest .60.
+# * Depth .665 at the title block's .XXX (off the .01 grid; the front's .685
+#   less the grip offset, owner ruling 2026-12-18): the back wall (bore to
+#   back face) is GripOffset + Depth less the largest seated bore radius
+#   (WALLS_WORST below), and the tap's wander runs its deepest .670.
 # * EarHole1Z .689 +/-.004 (EAR_STATION_BAND): the ear stations line up with
 #   the front arc's clearance holes (sh_column_clamp_fit.SCREW_FLOAT).
 # * BoreDia prints (Ø1.008) as a reference nominal under its matched

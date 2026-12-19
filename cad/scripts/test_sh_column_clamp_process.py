@@ -163,7 +163,7 @@ def test_one_tool_number_means_one_tool_in_every_file(context) -> None:
         order = [called[name][0] for name in setup.get("programs", ())]
         loads = [tool for k, tool in enumerate(order) if not k or order[k - 1] != tool]
         assert len(loads) == len(set(loads)), (setup["title"], order)
-    assert [called[name][0] for name in PROGRAMS[5:13]] == [1, 1, 2, 4, 5, 5, 2, 3]
+    assert [called[name][0] for name in PROGRAMS[5:12]] == [1, 2, 4, 5, 5, 2, 3]
     for stop in context["manual"].values():
         assert stop["tool"] == 5
         assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"
@@ -182,14 +182,16 @@ def test_both_halves_holes_come_from_one_zero_at_the_near_side(context) -> None:
     front_holes = next(
         kwargs["centres"]
         for program, check, kwargs in context["expect"]
-        if program == "sh-column-clamp-front-12-spot" and check == "holes"
+        if program == "sh-column-clamp-front-11-spot" and check == "holes"
     )
     back_holes = [context["manual"][key]["at"] for key in ("back.tap_1", "back.tap_2")]
     assert [[-x, y] for x, y in front_holes] == back_holes
 
 
 def test_the_shared_programs_are_posted_once_and_cut_every_blank_alike(context) -> None:
-    assert PROGRAMS[:5] == tuple(RECIPE.SHARED)
+    # Owner ruling 2026-12-18: the back grows to the front's .685, so the
+    # outside face is cut alike on all six too.
+    assert PROGRAMS[:6] == tuple(RECIPE.SHARED)
     keys = [op[0] for job in context["jobs"] for op in job["ops"]]
     assert len(keys) == len(set(keys))
     assert [key for key in keys if "." not in key] == list(RECIPE.SHARED.values())
@@ -258,9 +260,9 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) 
     # Clear of far end (X=0) and fixed jaw (Y=0)
     assert px_in - probe_r_in > 0.02
     assert -py_in - probe_r_in > 0.04
-    # Clear of worst-case far tapped hole (width_min 1.880 - ear_far_max 1.638 - wander .0031 = .2389;
-    # ear_y_min .311 - wander .0031 = .3079)
-    hole_dist = ((px_in - 0.2389) ** 2 + (py_in - (-0.3079)) ** 2) ** 0.5
+    # Clear of worst-case far tapped hole (width_min 1.880 - ear_far_max 1.638 - wander .0035 = .2385;
+    # ear_y_min .311 - wander .0035 = .3075; the tap's wander over the .670 deepest back)
+    hole_dist = ((px_in - 0.2385) ** 2 + (py_in - (-0.3075)) ** 2) ** 0.5
     assert hole_dist > probe_r_in + tap_major_r_in + 0.02
     # Every hand-authored diagram with a work stop uses class="stop-rod".
     diag_dir = _process_plans.plan_path(STEM).parent / "diagrams"
@@ -357,20 +359,20 @@ def test_a_rewrite_inside_one_clock_tick_is_read_again(tmp_path) -> None:
 
 
 def test_a_depth_remedy_puts_z0_back_only_after_the_recut() -> None:
-    # Each outside face is a file of its own (owner 2026-12-16): the remedy
-    # re-runs it with Z0 lowered, re-checks, then puts Z0 back for the next
-    # half.
+    # One file faces every outside face (owner 2026-12-16, one depth since
+    # 2026-12-18): each half's remedy re-runs it with Z0 lowered, re-checks,
+    # then puts Z0 back for the next blank.
     remedies = [
         operation["instruction"]
         for setup in PLAN["setups"]
         for operation in setup["operations"]
-        if operation["instruction"].startswith("Depth over")
+        if re.match(r"A (front|back)'s depth over", operation["instruction"])
     ]
     assert len(remedies) == 2
     for text in remedies:
-        assert text.index("again and re-check") < text.index(
+        assert text.index("sh-column-clamp-06-face again and re-check") < text.index(
             "`G10 L20 P1 Z<the DRO Z − the written excess>`"
-        ) < text.index("Z0 goes back for the next half")
+        ) < text.index("Z0 goes back for the next blank")
     # Both of Setup 6's texts put Z0 back after an oversize re-cut for the next pair.
     (width,) = [
         operation
@@ -482,14 +484,14 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
                 box for box in kwargs["boxes"] if box["name"] == "work stop rod"
             )
     no_stop = {
-        "sh-column-clamp-14-pair-bore",
-        "sh-column-clamp-15-bore-open",
+        "sh-column-clamp-13-pair-bore",
+        "sh-column-clamp-14-bore-open",
     }
     assert all(not rods[name] for name in no_stop)
     assert all(rods[name] for name in set(rods) - no_stop)
     assert set(rods) == set(PROGRAMS) - {
-        "sh-column-clamp-back-10-tap-1",
-        "sh-column-clamp-back-11-tap-2",
+        "sh-column-clamp-back-09-tap-1",
+        "sh-column-clamp-back-10-tap-2",
     }
     # Lying, the stacks' top is Z0: the rod's box stands the clearance over it.
     assert [box["z_top"] for box in rods["sh-column-clamp-03-height"]] == [
@@ -498,19 +500,21 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
     # Work stop is on the right only for the fronts' holes (Setup 9), on the
     # left for Setups 2-8 (the outside faces and the backs' holes) and 11
     # (back face-off against the far end).
-    assert rods["sh-column-clamp-front-12-spot"][0]["x"][0] == 0.0
-    assert rods["sh-column-clamp-front-13-drill"][0]["x"][0] == 0.0
-    for name in ("sh-column-clamp-front-06-face", "sh-column-clamp-back-07-face",
-                 "sh-column-clamp-back-09-drill", "sh-column-clamp-back-16-face-off"):
+    assert rods["sh-column-clamp-front-11-spot"][0]["x"][0] == 0.0
+    assert rods["sh-column-clamp-front-12-drill"][0]["x"][0] == 0.0
+    for name in ("sh-column-clamp-06-face", "sh-column-clamp-back-08-drill",
+                 "sh-column-clamp-back-15-face-off"):
         assert rods[name][0]["x"][1] == 0.0, name
-    # A rod set .033 higher than the plan allows is under the face-off's cut.
+    # A rod set .068 higher than the plan allows is under Setup 4's top-face
+    # cut at .630, the lowest facing cut over it since the back's face-off
+    # rose to .665 (owner ruling 2026-12-18).
     plan = copy.deepcopy(PLAN)
-    plan["parameters"]["stop_rod_top_max_mm"] = 12.0
+    plan["parameters"]["stop_rod_top_max_mm"] = 12.9
     high = _context(plan)
     _post(high, tmp_path)
     hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
     assert hits and all("work stop rod" in str(f) for f in hits)
-    assert {f.program for f in hits} == {"sh-column-clamp-back-16-face-off.nc"}
+    assert {f.program for f in hits} == {"sh-column-clamp-03-height.nc"}
 
 
 def test_each_halfs_other_half_depth_matches_the_mates_manifest() -> None:
@@ -554,14 +558,14 @@ def test_each_halfs_other_half_depth_matches_the_mates_manifest() -> None:
         ("back", "bore_finish_stock_mm", 0.05, "leaves a core"),
         ("back", "bore_feed_per_min_mm", 565.4, "bore_feed_per_min_mm"),
         ("back", "pair_jaw_span_mm", 100.0, "pair_jaw_span_mm"),
-        ("back", "back_parallel_end_mm", 12.0, "under the bore"),
+        ("back", "parallel_thickness_mm", 4.5, "parallel reaches under the bore"),
         ("back", "pair_jaw_inset_mm", 55.33, "tips off the vise bed"),
         ("back", "pair_jaw_inset_mm", 110.0, "past an end of the front's parallel"),
         ("back", "vise_pair_inset_mm", -55.33, "vise_pair_inset_mm"),
         ("back", "spacer_block_width_mm", 38.1, "screw heads"),
-        ("back", "screw_length_mm", 33.0, "stand out"),
+        ("back", "screw_length_mm", 35.0, "stand out"),
         ("back", "screw_tip_least_pair_mm", 0.762, "screw_tip_least_pair_mm"),
-        ("back", "screw_tip_below_min_mm", 0.762, "least pair's screw tip"),
+        ("back", "screw_tip_below_min_mm", 2.8, "least pair's screw tip"),
         ("back", "screw_tip_below_min_mm", 0.0254, "caliper repeatability"),
         ("back", "bore_mill_projection_min_mm", 25.4, "holder's face"),
         ("back", "grip_offset_mm", 0.635, "export's grip offset"),
@@ -616,7 +620,7 @@ def test_each_half_ear_drill_reaches_its_plan_tip_height(context, half) -> None:
     [
         # The first face pass moved onto the part's middle: a full-width slot.
         (
-            "front.outside_face",
+            "outside_face",
             lambda line: line.startswith("G0 X") and " Y" in line,
             lambda line: line.split(" Y")[0] + " Y-8.001",
             "face",
@@ -631,7 +635,7 @@ def test_each_half_ear_drill_reaches_its_plan_tip_height(context, half) -> None:
         # A tap drill's peck re-entry rapided past the depth already drilled.
         (
             "back.ear_drill",
-            lambda line: line == "G0 Z9.898",
+            lambda line: line == "G0 Z8.755",
             lambda line: "G0 Z7.000",
             "rapid",
         ),

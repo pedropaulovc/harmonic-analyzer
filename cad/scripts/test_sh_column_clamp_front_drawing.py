@@ -233,11 +233,12 @@ def test_owner_ruled_shortfalls_are_declared_and_stated() -> None:
     assert "#2144" in entries["RV-03"].reason
     # The printed values, from the computed worst cases at the sheet's three
     # inch places, rounded never in the part's favour: the least wall down,
-    # the screw line's excess up, inside the owner's ruled 0.053 mm.
+    # the screw line's excess up, inside the owner's ruled 0.062 mm
+    # (2026-12-18; 0.053 before the back grew to the front's depth).
     assert spec.EAR_WALL_MIN == 0.072
     assert _in(0.072) <= spec.WALLS_WORST["ear to bore"] < _in(0.073)
     assert spec.SCREW_LINE_SHORT_MAX == 0.003
-    assert _in(0.002) < fit.SCREW_LINE_SHORTFALL <= 0.053 < _in(0.003)
+    assert _in(0.002) < fit.SCREW_LINE_SHORTFALL <= 0.062 < _in(0.003)
     assert spec.DRAWING_NOTES.split("\n") == [
         f"1. {spec.EAR_WALL_NOTE}.",
         f"2. {spec.SCREW_LINE_NOTE}.",

@@ -245,8 +245,10 @@ if clamp_position_zone(CLAMP_POSITION_BAND) + BACK_ARC_TAP_ZONE > CLAMP_HOLE_FLO
 # the recommendation accepted: "Accept the ~0.046 shortfall as ruled,
 # consistent with RV-02 (0.053) on the clamp front screw line; the worst case
 # needs every wander term to stack against the band limits." With the
-# stations' rounding to the printed .001 charged (clamp_position_zone) it is
-# 0.0500; it may not grow. The MHA-MG-08 wheel bar's identical screw line is
+# stations' rounding to the printed .001 charged (clamp_position_zone) it was
+# 0.0500; owner ruling 2026-12-18 (Pedro) re-capped it at 0.060 when the
+# MHA-SH-02 back grew to the front's .685 and its tap's wander with it
+# (+0.0093): 0.0594 now; it may not grow. The MHA-MG-08 wheel bar's identical screw line is
 # held in test_mg_wheel_bar_drawing.
 CLAMP_BAR_HOLE_WANDER = BAR_DEPTH_MAX * math.tan(math.radians(EAR_DRILL_WANDER_DEG))
 CLAMP_SCREW_LINE_DEMAND = (
@@ -256,7 +258,7 @@ CLAMP_SCREW_LINE_DEMAND = (
     + CLAMP_BAR_HOLE_WANDER
 )
 CLAMP_SCREW_LINE_SHORTFALL = CLAMP_SCREW_LINE_DEMAND - CLAMP_HOLE_FLOAT / 2.0
-CLAMP_SCREW_LINE_SHORTFALL_RULED = 0.051
+CLAMP_SCREW_LINE_SHORTFALL_RULED = 0.060
 if not 0.0 < round(CLAMP_SCREW_LINE_SHORTFALL, 3) <= CLAMP_SCREW_LINE_SHORTFALL_RULED:
     raise AssertionError(
         f"clamp screw-line shortfall {CLAMP_SCREW_LINE_SHORTFALL:.4f} is not the "

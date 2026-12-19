@@ -270,8 +270,8 @@ def test_clamp_screw_line_wander_shortfall_stays_the_owner_ruled_value() -> None
         + mg_wheel_bar_spec.DRILL_RUNOFF
     )
     shortfall = demand - (geom.CLAMP_HOLE_DIA - SHANK_DIA) / 2.0
-    assert shortfall == pytest.approx(0.0527, abs=1e-4)
-    assert 0.0 < round(shortfall, 3) <= 0.053
+    assert shortfall == pytest.approx(0.0620, abs=1e-4)
+    assert 0.0 < round(shortfall, 3) <= 0.063
     import _config
     from sh_column_clamp_fit import note_text, stated_max
 

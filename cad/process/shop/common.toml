@@ -399,6 +399,10 @@ flute_length_mm = 44.45  # ASME B94.11M jobber, 1-3/4 in (owner 2026-12-09: LMS 
 description = "8-32 UNC plug tap; small T-handle tap wrench with a centre hole in its top"
 short = "#8-32 tap"
 tap_drill_mm = 3.4544
+[tools.jig-tap-8-32-bottoming]
+description = "8-32 UNC bottoming tap (1–2 chamfered threads); small T-handle tap wrench with a centre hole in its top"
+short = "#8-32 bottoming tap"
+tap_drill_mm = 3.4544
 [tools.jig-files]
 description = "10 in mill second-cut and 8 in smooth files"
 short = "file"

@@ -52,10 +52,11 @@ COLUMN_MATE = "MHA-FR-03 COLUMN"
 # for #290 (rulings B2/B3, 2026-10-31):
 # * the front arc's ear-to-bore web, .072 against the .080 wall target
 #   (sh-column-clamp-front RV-01, sh_column_clamp_front_spec.EAR_WALL_NOTE);
-# * the screw line, which can come up to 0.053 mm short of the front hole's
+# * the screw line, which can come up to 0.062 mm short of the front hole's
 #   screw float once both ear holes' drill wander is added
 #   (sh-column-clamp-front RV-02, SCREW_LINE_SHORTFALL below and
-#   sh_column_clamp_front_spec.SCREW_LINE_NOTE).
+#   sh_column_clamp_front_spec.SCREW_LINE_NOTE; 0.053 until the owner ruling
+#   of 2026-12-18 grew the back to the front's depth).
 # The back arc's back-wall shortfall (sh-column-clamp-back RV-01) retired: at
 # the inch bands every back-arc wall meets the .080 target.
 
@@ -83,13 +84,14 @@ def note_text(value_in: float) -> str:
     return text[1:] if text.startswith("0.") else text
 
 
-# The front arc's Depth prints .685 at three places (it sets the clamp screws'
-# engagement, and .685 is off the .01 grid); the back arc's .59 Depth prints
-# the title block's .XX, the back wall and the tap's wander taking its +/-.01.
+# Both arcs' Depths print at three places, the title block's .XXX: the
+# front's .685 sets the clamp screws' engagement, the back's .665 (one blank
+# with the front through the outside-face facing, owner ruling 2026-12-18)
+# sets the back wall and the tap's wander, and both are off the .01 grid.
 # Both arcs' Hole Wizard callouts print their drill diameters at three places
 # (the front's Ø.196, the back's .136).
 FRONT_DEPTH_PLACES = 3
-BACK_DEPTH_PLACES = 2
+BACK_DEPTH_PLACES = 3
 EAR_HOLE_CALLOUT_PLACES = 3
 
 # (min, max) diametral clearance of EITHER arc's bore on its column,
@@ -175,7 +177,7 @@ COLUMN_OD_MAX = COLUMN_DIA + COLUMN_OD_PLUS_IN * MM_PER_IN  # 25.527
 BORE_RADIUS_MAX = (COLUMN_OD_MAX + BORE_DIAMETRAL_CLEARANCE[1]) / 2.0  # 12.9159
 
 # drawing-guidelines.md rule 17 (walls and webs): realistic drill wander on
-# the .59-.69 deep ear holes, the repository's 0.3 deg angular allowance
+# the .665-.685 deep ear holes, the repository's 0.3 deg angular allowance
 # (fr_top_frame_spec.KEEPER_TAP_DRILL_WANDER_DEG), charged over each hole's
 # full printed depth in every direction: the shop may enter from either face.
 EAR_DRILL_WANDER_DEG = 0.3
@@ -187,21 +189,23 @@ FRONT_EAR_WANDER = EAR_DRILL_DRIFT_PER_MM * (
 )  # 0.0918
 BACK_EAR_WANDER = EAR_DRILL_DRIFT_PER_MM * (
     BLOCK_DEPTH + printed_deviations(BLOCK_DEPTH, BACK_DEPTH_PLACES, unit=UNIT)[1]
-)  # 0.0798
+)  # 0.0891
 
 # The screw line at its worst: the printed ear mismatch plus both holes'
 # wander, in any direction, against the front hole's float.  Owner-ruled
-# short (above, sh-column-clamp-front RV-02) at up to 0.053 mm: ruled on the
-# 17.9 mm arc as 0.283 + 0.096 + 0.081 = 0.460 against 0.407.  At the inch
-# bands (+/-.004 on the ear stations and heights, the front Depth at .XXX and
-# the back's at .XX) it is 0.2874 + 0.0918 + 0.0798 = 0.4590 against 0.4064,
-# i.e. 0.0525 mm; the front sheet states it as .003 at its three places
-# (rounded up).  The floor still holds -- the printed bands alone never bind
-# the screw (EAR_SCREW_MISMATCH_MAX < SCREW_FLOAT above) -- and the shortfall
-# may not grow past the ruled value.
+# short (above, sh-column-clamp-front RV-02): first at up to 0.053 mm (ruled
+# on the 17.9 mm arc as 0.283 + 0.096 + 0.081 = 0.460 against 0.407), then
+# at up to 0.062 mm by owner ruling 2026-12-18 (Pedro), which accepted the
+# +0.0093 mm of wander the back's longer tap adds when it grew to the
+# front's .685 (one blank for both halves).  At the inch bands (+/-.004 on
+# the ear stations and heights, both Depths at .XXX) it is 0.2874 + 0.0918 +
+# 0.0891 = 0.4683 against 0.4064, i.e. 0.0618 mm; the front sheet states it
+# as .003 at its three places (rounded up).  The floor still holds -- the
+# printed bands alone never bind the screw (EAR_SCREW_MISMATCH_MAX <
+# SCREW_FLOAT above) -- and the shortfall may not grow past the ruled value.
 SCREW_LINE_DEMAND = EAR_SCREW_MISMATCH_MAX + FRONT_EAR_WANDER + BACK_EAR_WANDER
-SCREW_LINE_SHORTFALL = SCREW_LINE_DEMAND - SCREW_FLOAT  # 0.0525
-SCREW_LINE_SHORTFALL_RULED = 0.053
+SCREW_LINE_SHORTFALL = SCREW_LINE_DEMAND - SCREW_FLOAT  # 0.0618
+SCREW_LINE_SHORTFALL_RULED = 0.062
 if not 0.0 < round(SCREW_LINE_SHORTFALL, 3) <= SCREW_LINE_SHORTFALL_RULED:
     raise AssertionError(
         f"screw-line shortfall {SCREW_LINE_SHORTFALL:.4f} is not the owner-ruled "

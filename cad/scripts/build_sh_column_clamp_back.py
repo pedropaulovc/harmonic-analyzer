@@ -3,10 +3,11 @@ r"""Reproduction script: column clamp, BACK semi-arc (book ch. 21/22, ch30).
 The rear half of the two-piece black collar clamping the platen support bar
 to each front column (ch30 p005 quarter view): its relief wraps the column's
 back half and its two #8-32 tapped ear holes take the clamp-screw threads (the
-screw stack is bar -> front arc -> this shell). Depth .610 spans the
-column-axis plane to the back face, a .106 back wall past the Ø1.008 bore;
-the mating face stops .020 short of the column axis so the clamp grips
-(user ruling 2026-10-14; sh_column_clamp_fit).
+screw stack is bar -> front arc -> this shell). Depth .685 spans the
+column-axis plane to the back face, the front arc's own depth so both halves
+start from one blank (owner ruling 2026-12-18), a .181 back wall past the
+Ø1.008 bore; the mating face stops .020 short of the column axis so the
+clamp grips (user ruling 2026-10-14; sh_column_clamp_fit).
 Geometry: _clamp_arc.py; layout: sh_column_clamp_back_geom.py.
 
 Run (SolidWorks already open)::

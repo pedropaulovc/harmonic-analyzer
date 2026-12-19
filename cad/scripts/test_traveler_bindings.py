@@ -155,6 +155,12 @@ def _is_adapter_derived_band_field(feat: dict[str, Any], field: str, suffix: str
         k in feat for k in ("at", "plane", "station", "center", "centre", "rise", "height", "x_from_pivot", "z_from_pivot")
     ):
         return True
+    # clamp_half's outside-face distance from the bore axis (a front's depth,
+    # a back's depth plus its grip offset): alike for both halves, so a family
+    # plan's shared outside-face op binds it (sh_column_clamp, owner ruling
+    # 2026-12-18).
+    if field == "axis_depth" and "axis" in feat:
+        return True
     # Fit/thread/station adapter shorthands backed by explicit manifest fields.
     if field in ("clearance", "clearance_ref") and any(
         k in feat for k in ("diametral_clearance", "mate", "fit", "open_to")

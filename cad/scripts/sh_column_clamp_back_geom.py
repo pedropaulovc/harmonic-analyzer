@@ -13,19 +13,23 @@ Envelope constants mirror ``_clamp_arc`` (the shared semi-arc builder) through
 
 from __future__ import annotations
 
+from _column_clamp_interface import ARC_DEPTH
 from _hole_spec import HoleSpec, blind_cut_dia_mm
 
-# Column axis to the back face, .610 (was .551, a .047 wall past the column):
-# user ruling 2026-10-14, a .106 nominal wall that holds the .080 target at
-# the printed worst case (sh_column_clamp_back_spec.WALLS_WORST).
-DEPTH = 15.494  # .610
+# Column axis to the back face: the front arc's own .685 (ARC_DEPTH), owner
+# ruling 2026-12-18 (Pedro), so all six clamp blanks are one blank, faced to
+# one depth, through the outside-face facing (cad/process/sh_column_clamp).
+# The front's depth is not free: the shared platen-back plane fixes it for
+# both clamped bars, so the back grows to it (was .610, user ruling
+# 2026-10-14; .551 before that).
+DEPTH = ARC_DEPTH  # .685
 # The mating face stops this far short of the column axis (user ruling
 # 2026-10-14). With both half-bores at Ø1.008 and both mating faces on the
 # axis the faces met before the bores closed on the Ø1.000 column, so the
 # clamp could not grip; the offset keeps a gap between the faces once the
 # screws seat both bores on the column (sh_column_clamp_fit.GRIP_GAP_MIN).
 GRIP_OFFSET = 0.508  # .020
-BLOCK_DEPTH = DEPTH - GRIP_OFFSET  # .590: mating face to back face
+BLOCK_DEPTH = DEPTH - GRIP_OFFSET  # .665: mating face to back face
 # The Ø.164 clamp-screw shanks THREAD IN here (back arc = last in the stack):
 # tapped #8-32 through (nearest UNC to the ~Ø4 screw; US customary fastener
 # policy). The tapped length is BLOCK_DEPTH.

@@ -18,6 +18,7 @@ import sh_column_clamp_back_geom as geom
 import sh_column_clamp_back_notes as notes
 import sh_column_clamp_back_spec as spec
 import sh_column_clamp_fit as fit
+from _column_clamp_interface import ARC_DEPTH
 from _gtol_face import FaceGeometry
 from _drawing_contract import PRECISION_MIGRATED_DRAWINGS
 from _paths import CAD_ROOT
@@ -107,7 +108,8 @@ def test_geometry_mirrors_the_shared_builder() -> None:
     assert spec.ARC_HEIGHT == 2.0 * _clamp_arc.ARC_HALF_H
     assert spec.COLUMN_BORE == _clamp_arc.COLUMN_BORE
     assert spec.EAR_HOLE_Z == _clamp_arc.EAR_HOLE_Z
-    assert part.DEPTH == geom.DEPTH == 15.494  # .610
+    # Owner ruling 2026-12-18: the back's depth is the front's (one blank).
+    assert part.DEPTH == geom.DEPTH == ARC_DEPTH == 17.399  # .685
     assert part.GRIP_OFFSET == geom.GRIP_OFFSET == 0.508  # .020
     assert geom.BLOCK_DEPTH == geom.DEPTH - geom.GRIP_OFFSET
     assert part.HOLE_SPEC is geom.HOLE_SPEC
@@ -149,17 +151,17 @@ def test_column_limit_is_the_a513_dom_table_row() -> None:
 
 def test_walls_at_the_largest_column_and_drill_wander() -> None:
     # Independent oracle from inch literals: the largest A513 column (1.005)
-    # at the loosest .012 clearance, the printed .XX limits and the +/-.004
+    # at the loosest .012 clearance, the printed .XXX depth and the +/-.004
     # bands, and 0.3 deg of drill wander over the through tap's deepest
-    # printed length (.59 + .01).
+    # printed length (.665 + .005).
     r_bore = _in(1.005 + 0.012) / 2.0
-    wander = _in(0.600) * math.tan(math.radians(0.3))
+    wander = _in(0.670) * math.tan(math.radians(0.3))
     reach = 4.166 / 2.0 + wander
-    back_wall = _in(0.020 - 0.005) + _in(0.590 - 0.010) - r_bore
-    assert math.isclose(spec.WALLS_WORST["back wall"], back_wall)  # 2.1971 (.0865)
+    back_wall = _in(0.020 - 0.005) + _in(0.665 - 0.005) - r_bore
+    assert math.isclose(spec.WALLS_WORST["back wall"], back_wall)  # 4.2291 (.1665)
     assert math.isclose(
         spec.WALLS_WORST["ear to bore"], _in(0.689 - 0.004) - reach - r_bore
-    )  # 2.320 (.0914), the least ear wall
+    )  # 2.311 (.0910), the least ear wall
     # The .XX width (1.89 +/-.01) about the .945 +/-.010 AnchorZ centre:
     # the bore's one lateral locator carries its own band, which the near
     # side wall charges.
@@ -182,20 +184,21 @@ def test_screw_line_shortfall_is_the_owner_ruled_one() -> None:
     # Independent oracle from inch literals: the printed Ø.196 front hole at
     # its least on the #8 screw major 4.1656, against the printed
     # station/height mismatch hypot(.008, .008) plus 0.3 deg of wander down
-    # both through holes (front .685 + .005, back .590 + .005), in any
+    # both through holes (front .685 + .005, back .665 + .005), in any
     # direction.
     float_ = (_in(0.196) - 4.1656) / 2.0  # 0.4064 (.016)
     drift = math.tan(math.radians(0.3))
     mismatch = math.hypot(_in(0.008), _in(0.008))
-    demand = mismatch + (_in(0.690) + _in(0.600)) * drift  # 0.4589
+    demand = mismatch + (_in(0.690) + _in(0.670)) * drift  # 0.4682
     assert math.isclose(fit.SCREW_FLOAT, float_)
     assert math.isclose(fit.SCREW_LINE_DEMAND, demand)
-    assert math.isclose(fit.SCREW_LINE_SHORTFALL, demand - float_)  # 0.0525
-    # Owner-ruled (sh-column-clamp-front RV-02) as up to 0.053 mm; the +/-.004
-    # ear bands keep it inside. The printed bands alone still leave the screw
+    assert math.isclose(fit.SCREW_LINE_SHORTFALL, demand - float_)  # 0.0618
+    # Owner-ruled (sh-column-clamp-front RV-02) as up to 0.053 mm, grown to
+    # 0.062 by the back's longer tap (ruling 2026-12-18); the +/-.004 ear
+    # bands keep it inside. The printed bands alone still leave the screw
     # float.
-    assert fit.SCREW_LINE_SHORTFALL_RULED == 0.053
-    assert round(demand - float_, 3) == 0.053
+    assert fit.SCREW_LINE_SHORTFALL_RULED == 0.062
+    assert round(demand - float_, 3) == 0.062
     assert mismatch < float_
 
 
@@ -338,7 +341,7 @@ def test_arc_feature_bands_are_the_printed_ones() -> None:
     mating = features["mating_face"]
     assert mating["grip_offset"] == pytest.approx([_in(0.015), _in(0.025)])
     assert mating["note"] == notes.GRIP_NOTE_TEXT
-    assert features["back_face"]["depth"] == pytest.approx([_in(0.58), _in(0.60)])
+    assert features["back_face"]["depth"] == pytest.approx([_in(0.66), _in(0.67)])
     for name in ("bottom_face", "top_face"):
         assert features[name]["height"] == pytest.approx([_in(0.62), _in(0.64)])
     assert features["far_side"]["width"] == pytest.approx([_in(1.88), _in(1.90)])

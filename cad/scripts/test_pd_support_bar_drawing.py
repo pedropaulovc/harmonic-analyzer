@@ -539,8 +539,10 @@ def test_round_counterbores_are_the_5_16_orbit_and_clear_the_head() -> None:
 def test_clamp_screw_line_wander_shortfall_stays_the_owner_ruled_value() -> None:
     """Owner ruling 2026-11-20 (#1988): with drill wander charged (the
     MHA-SH-02 back-arc tap's and this bar's through hole's, 0.3 deg), the
-    clamp screw stands up to 0.051 past its hole's radial float at the worst
-    corner, as on the MHA-MG-08 wheel bar; the shortfall may not grow."""
+    clamp screw stands past its hole's radial float at the worst corner, as
+    on the MHA-MG-08 wheel bar: up to 0.060 since owner ruling 2026-12-18
+    grew the back-arc tap to .665 (0.051 before); the shortfall may not
+    grow."""
     from sh_column_clamp_fit import BACK_EAR_WANDER
 
     wander = spec.BAR_DEPTH_MAX * math.tan(math.radians(0.3))
@@ -555,13 +557,13 @@ def test_clamp_screw_line_wander_shortfall_stays_the_owner_ruled_value() -> None
     assert part.CLAMP_SCREW_LINE_SHORTFALL == pytest.approx(
         demand - part.CLAMP_HOLE_FLOAT / 2.0
     )
-    assert part.CLAMP_SCREW_LINE_SHORTFALL == pytest.approx(0.0500, abs=1e-4)
-    assert part.CLAMP_SCREW_LINE_SHORTFALL_RULED == 0.051
+    assert part.CLAMP_SCREW_LINE_SHORTFALL == pytest.approx(0.0594, abs=1e-4)
+    assert part.CLAMP_SCREW_LINE_SHORTFALL_RULED == 0.060
     # Rule 20: the sheet states it, rounded up, and RV-03 declares that note.
     from sh_column_clamp_fit import note_text, stated_max
 
     stated = note_text(stated_max(part.CLAMP_SCREW_LINE_SHORTFALL))
-    assert stated == ".002"
+    assert stated == ".003"
     note = " ".join(drawing.SCREW_LINE_NOTE.split())
     assert note.startswith("1. ")
     assert f"OFFSET UP TO {stated} OVER #8" in note
